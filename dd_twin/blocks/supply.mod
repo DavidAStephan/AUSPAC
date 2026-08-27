@@ -95,6 +95,14 @@ AU_QNM_ABS
 AU_YHAT_NM_DEM
 AU_YHAT_NMK_GAP
 AU_YHAT_DW_GAP
+// ---- M5 STEP D: the non-mining market gap yhat_nm and its expenditure chain ----
+AU_IV_STOCK
+AU_IV_GAP
+AU_IV_AG
+AU_IV_M
+AU_YHAT_DOM
+AU_YHAT_NM
+AU_EPS_Q
 ;
 
 varexo
@@ -130,6 +138,8 @@ AU_YHAT_US
 res_AU_YHAT_AG_GAP
 res_AU_YHAT_NMK_GAP
 res_AU_YHAT_DW_GAP
+res_AU_IV_STOCK
+res_AU_EPS_Q          // M5 STEP D: production's eps_q, carried by AU_EPS_Q so ONE residual
 ;
 
 parameters
@@ -158,6 +168,9 @@ au_phi_msub au_w_m au_w_m_ne au_w_m_e
 au_theta_dem au_w_qn_nm au_kappa_mqc au_rho_abs
 au_rho_nmk au_beta_nmk_xed au_beta_nmk_c au_rho_dw au_beta_dw_c
 au_yhat_nmdem_const
+// ---- M5 STEP D. All READ from model_object.json by supply.m, asserted to 1e-12.
+au_lambda_iv au_psi_iv au_chi_ivag au_chi_ivm au_chi_ivmcap
+au_w_qn_ag au_ag_xag_c au_w_qn_m au_w_nm_g au_rho_ynm
 ;
 
 // Placeholders only. supply.m OVERWRITES all five calibrated values from
@@ -199,6 +212,11 @@ au_theta_dem = 0; au_w_qn_nm = 0.583; au_kappa_mqc = 0; au_rho_abs = 0.90;
 au_rho_nmk = 0.2134; au_beta_nmk_xed = 0.08; au_beta_nmk_c = 0.12;
 au_rho_dw = 0.945; au_beta_dw_c = 0.053;
 au_yhat_nmdem_const = 0;
+
+// M5 STEP D placeholders — supply.m overwrites every one from the compiled model.
+au_lambda_iv = 0.2553; au_psi_iv = 0.1978; au_chi_ivag = 1; au_chi_ivm = 1; au_chi_ivmcap = 1;
+au_w_qn_ag = 0.0213; au_ag_xag_c = 0.489347; au_w_qn_m = 0.118; au_w_nm_g = 0.577098;
+au_rho_ynm = 0.3;
 
 model;
 
@@ -482,8 +500,16 @@ model;
   // by zero-meaning the gap on history. That is production's SS = 0, arrived at by
   // normalisation rather than by construction, and it is disclosed rather than absorbed.
   [name='AU_YHAT_NM_DEM']
+  // ⛔ M5 STEP D, D7 — THE `+ w_qn_nm*eps_q` TERM RESTORED. I DROPPED IT AT M5 STEP B+C
+  // (committed 00289825) and found it while scoping STEP D; recorded against my own step
+  // rather than buried. It is production's own shock and it is SHARED: yhat_nm (:2278)
+  // carries `+ eps_q` and yhat_nm_dem (:3156) carries `+ w_qn_nm*eps_q` — ONE residual at a
+  // FIXED relative loading. Giving AU_YHAT_NM an independent residual while this equation
+  // had none would lose a correlation production imposes BY CONSTRUCTION, which is why the
+  // two are one step.
   AU_YHAT_NM_DEM = au_yhat_nmdem_const + AU_Q_NM_DEM_L
-                 - au_w_qn_nm*AU_QN_NM_L - au_kappa_mqc*AU_QNM_ABS;
+                 - au_w_qn_nm*AU_QN_NM_L - au_kappa_mqc*AU_QNM_ABS
+                 + au_w_qn_nm*AU_EPS_Q;
 
   // [K] ⭑⭑⭑ THE NON-MARKET UTILISATION GAP (au_pac.mod:2285) — FROZEN UNTIL NOW.
   // /100 on AU_YHAT_US is the twin's standing bridge for this state (AU_YHAT_US is
@@ -502,5 +528,82 @@ model;
   [name='AU_YHAT_DW_GAP']
   AU_YHAT_DW_GAP = au_rho_dw*AU_YHAT_DW_GAP(-1)
                  + au_beta_dw_c*AU_YHAT_NM_DEM(-1) + res_AU_YHAT_DW_GAP;
+
+  // ======================================================================
+  // M5 STEP D — `yhat_nm`, THE NON-MINING MARKET GAP THAT EVERY h-VECTOR READS FIRST.
+  // Pre-registered in DECISION_RULE_M5D.md. ⭑ Production's LIVE yhat_nm (:2278) fills the
+  // h_pac_*_var_yhat_nm_lag_1 slot in pac_c (:2127), pac_pQ_nm (:2207) and pac_ib_m
+  // (:2395) — 26.34 % of pQ_nm's |h|, 24.95 % of ih's, 14.92 % of n_nm's. The twin fills
+  // that slot with AU_Y_GAP, its AGGREGATE gap: the UP-yhat_nm substitution, disclosed at
+  // belief_core_decl.inc:20-21 and never paid.
+  // ⛔ THIS STEP BUILDS THE OBJECT AND DOES **NOT** REPOINT THE SLOT. AU_YHAT_NM is INERT
+  // here: no equation reads it, and DECISION_RULE_M5D.md P2 is the positive test of that
+  // (an additive one-directional block has a falsifiable IRF signature — none). The repoint
+  // is STEP E, measured on its own, because it is the change that moves every IRF and
+  // confounding it with a build would make neither testable (§1.-78). ⭑ Same build-then-read
+  // split this milestone used across STEP A and STEP B+C.
+  // ⛔ UNITS: FRACTION, the twin's convention; every g_* carries its visible /100.
+
+  // [D1] inventory stock (au_pac.mod:3113) — reads the twin's LIVE AGGREGATE gap, which is
+  // production's own object here (yhat_au), NOT the substitution this step is about.
+  [name='AU_IV_STOCK']
+  AU_IV_STOCK = (1 - au_lambda_iv)*AU_IV_STOCK(-1) + au_psi_iv*AU_Y_GAP(-1) + res_AU_IV_STOCK;
+
+  // [D2] the ln_Q contribution: changes-in-inventories/GDP (au_pac.mod:3115).
+  [name='AU_IV_GAP']
+  AU_IV_GAP = AU_IV_STOCK - AU_IV_STOCK(-1);
+
+  // [D3] farm inventories (au_pac.mod:3117). ⭑ AU_YHAT_AG_GAP is M5 STEP B+C's — this leg
+  // is the reason STEP D could not have been done before it.
+  [name='AU_IV_AG']
+  AU_IV_AG = au_chi_ivag*(au_w_qn_ag - au_chi_xag*au_eta_xag*au_w_x*au_w_x_ag_val*au_ag_xag_c)
+             *AU_YHAT_AG_GAP;
+
+  // [D4] mining inventories (au_pac.mod:3119). ⚠ chi_ivmcap = 1 IN THE COMPILED MODEL, and
+  // production's own comment on that line calls 0 the "default" — READ THE VALUE, NOT THE
+  // COMMENT (CLAUDE.md: model state is never established by prose). Both legs are live.
+  [name='AU_IV_M']
+  AU_IV_M = au_chi_ivm*(au_w_qn_m - au_chi_xsup*au_eta_xm*au_w_x*au_w_x_res*au_mn_xres_c)*AU_QM_GAP
+          + au_chi_ivmcap*(au_w_qn_m - au_chi_xsup*au_eta_xm*au_w_x*au_w_x_res*au_mn_xres_c)*AU_QNM_CYC;
+
+  // [D5] the expenditure-side domestic gap (au_pac.mod:3110).
+  // ⭑ GOVERNMENT ENTERS ASYMMETRICALLY AND IT IS PRODUCTION'S ECONOMICS, NOT A TYPO:
+  // consumption at (1 - w_nm_g)*w_gc — the MARKET-INPUT slice only, because govt
+  // consumption is mostly its own (non-market) wages — while govt INVESTMENT enters at the
+  // full w_gi, because building a school is a purchase from the construction industry.
+  // Same asymmetry SCOPING_M5_STEP_B.md §4.2 measured on m_g = 0.3109 vs m_gi = 0.6866.
+  // ⭑ AU_IG is M5 STEP B+C's; before it this equation could not be written either.
+  [name='AU_YHAT_DOM']
+  AU_YHAT_DOM = au_w_c*(diff(log(AU_HH_COR)) - au_g_c/100)
+              + au_w_ib*(diff(log(AU_IB)) - au_g_ib/100)
+              + au_w_ih*(diff(log(AU_IH)) - au_g_ih/100)
+              + (1 - au_w_nm_g)*au_w_gc*(diff(log(AU_G)) - au_g_g/100)
+              + au_w_gi*(diff(log(AU_IG)) - au_g_g/100)
+              + au_w_x*(diff(log(AU_X)) - au_g_x/100)
+              - au_w_m*(diff(log(AU_M)) - au_g_m/100)
+              + (AU_IV_GAP - AU_IV_GAP(-1))
+              + (AU_IV_AG  - AU_IV_AG(-1))
+              + (AU_IV_M   - AU_IV_M(-1));
+
+  // [D6] ⭑⭑⭑ THE DAMPED MARKET OUTPUT-GAP PROXY (au_pac.mod:2278). Production's own comment
+  // calls it a "belief-seam reader only" object — and the seam is the h-vector's FIRST SLOT.
+  // AU_EPS_Q is production's eps_q and is SHARED with AU_YHAT_NM_DEM above at au_w_qn_nm
+  // (D7): ONE shock, TWO loadings, as production has it.
+  [name='AU_YHAT_NM']
+  AU_YHAT_NM = au_rho_ynm*AU_YHAT_NM(-1)
+             + (AU_YHAT_DOM - au_w_ib*au_w_ib_m*diff(log(AU_IB_M)) + AU_EPS_Q);
+
+  // [D8] ⛔⛔ THE SHOCK CARRIER, AND IT EXISTS BECAUSE THE CONTAINER REQUIRES IT.
+  // Production's eps_q appears in TWO equations — yhat_nm (:2278) at 1 and yhat_nm_dem
+  // (:3156) at w_qn_nm. The twin's dd/PF container inverts identities on history through
+  // `calibrateresiduals`, which enforces a strict ONE-RESIDUAL-PER-EQUATION map and ABORTS
+  // on a residual used twice ("Each residual should appear in only one equation"). That is
+  // a real constraint of the container, NOT a defect in the port: the first attempt at D7
+  // wrote res_AU_YHAT_NM into both equations and the pilot aborted on exactly this line.
+  // ⭑ The carrier expresses production's structure EXACTLY — one shock, two loadings —
+  // without a second residual, and it is the AU_S_GAP_LAG / AU_I_GAP_LAG one-line-identity
+  // idiom (§1.-181(4), policy.mod:167) applied to a shock rather than a lag.
+  [name='AU_EPS_Q']
+  AU_EPS_Q = res_AU_EPS_Q;
 
 end;

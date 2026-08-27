@@ -765,7 +765,8 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A
          'AU_IG', 'AU_IAD_E_L', ...   % M5 STEP B+C
          'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
-         'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP'};
+         'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...
+         'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_AG', 'AU_IV_M', 'AU_YHAT_DOM', 'AU_YHAT_NM', 'AU_EPS_Q'};
 % ---- P63 (R3): production's mining capital / time-to-build capacity chain on HISTORY ----
 % (au_pac.mod:2409/2416/2464; every constant READ). De-drifted growth: dln_k_m = (1-d-g)*dln_k_m(-1)
 % + (d+g)*(dln_ib_m - g). Zero start (the first years biased toward zero; disclosed). The consumption
@@ -921,6 +922,53 @@ assert(abs(mean(YNMD(isfinite(YNMD)))) < 1e-10, ...
     'build_dbase: AU_YHAT_NM_DEM normalisation did not converge (mean %.3e)', ...
     mean(YNMD(isfinite(YNMD))));
 
+% ---- M5 STEP D: yhat_nm and its expenditure chain (DECISION_RULE_M5D.md).
+% ⭑ The object that fills the h-vector's FIRST slot in production (h_pac_*_var_yhat_nm_lag_1,
+% 26.34 % of pQ_nm's |h|). Built INERT here — nothing reads AU_YHAT_NM; the expectation
+% repoint is STEP E, measured on its own.
+d5 = struct();
+for f = {'lambda_iv','psi_iv','chi_ivag','chi_ivm','chi_ivmcap','w_qn_ag','ag_xag_c', ...
+         'w_qn_m','w_nm_g','rho_ynm'}
+    d5.(f{1}) = pprod(f{1});
+end
+IVS = zz(); IVG = zz(); IVA = zz(); IVM = zz(); YDOM = zz(); YNM = zz();
+% the two constant netting factors, production's own bracketed expressions
+nf_ag = d5.chi_ivag*(d5.w_qn_ag - m5.chi_xag*m5.eta_xag*m5.w_x*m5.w_x_ag_val*d5.ag_xag_c);
+nf_m  =            (d5.w_qn_m  - m5.chi_xsup*m5.eta_xm*m5.w_x*m5.w_x_res*m5.mn_xres_c);
+k0 = find(isfinite(AU_Y_GAP) & isfinite(dC) & isfinite(dIG) & isfinite(dQNMC), 1);
+IVS(k0) = 0; IVG(k0) = 0; YDOM(k0) = 0; YNM(k0) = 0;
+IVA(k0) = nf_ag*AGG(k0);
+IVM(k0) = d5.chi_ivm*nf_m*fin(AU_QM_GAP(k0)) + d5.chi_ivmcap*nf_m*fin(AU_QNM_CYC(k0));
+for t = k0+1:nT
+    IVS(t)  = (1 - d5.lambda_iv)*IVS(t-1) + d5.psi_iv*fin(AU_Y_GAP(t-1));
+    IVG(t)  = IVS(t) - IVS(t-1);
+    IVA(t)  = nf_ag*AGG(t);
+    IVM(t)  = d5.chi_ivm*nf_m*fin(AU_QM_GAP(t)) + d5.chi_ivmcap*nf_m*fin(AU_QNM_CYC(t));
+    YDOM(t) = m5.w_c *fin(dC(t)  - m5.g_c/100) ...
+            + m5.w_ib*fin(dIB(t) - m5.g_ib/100) ...
+            + m5.w_ih*fin(dIH(t) - m5.g_ih/100) ...
+            + (1 - d5.w_nm_g)*m5.w_gc*fin(dG(t)  - m5.g_g/100) ...
+            + m5.w_gi*fin(dIG(t) - m5.g_g/100) ...
+            + m5.w_x *fin(dX(t)  - m5.g_x/100) ...
+            - m5.w_m *fin(dM(t)  - m5.g_m/100) ...
+            + (IVG(t) - IVG(t-1)) + (IVA(t) - IVA(t-1)) + (IVM(t) - IVM(t-1));
+    YNM(t)  = d5.rho_ynm*YNM(t-1) + (YDOM(t) - m5.w_ib*m5.w_ib_m*fin(dIBM(t)));
+end
+AU_IV_STOCK = IVS;  AU_IV_GAP = IVG;  AU_IV_AG = IVA;  AU_IV_M = IVM;
+AU_YHAT_DOM = YDOM; AU_YHAT_NM = YNM;
+% AU_EPS_Q — production's eps_q, ZERO on history: it is a pure shock, so its realised path
+% over the sample is zero by construction and the two equations that read it hold exactly.
+AU_EPS_Q = zeros(nT, 1);
+
+fprintf('build_dbase: M5 STEP D yhat_nm chain (DECISION_RULE_M5D.md)\n');
+fprintf('  AU_YHAT_NM sd %.6f  vs AU_Y_GAP sd %.6f  (ratio %.2f — the P7 unit test)\n', ...
+    std(YNM(isfinite(YNM))), std(AU_Y_GAP(isfinite(AU_Y_GAP))), ...
+    std(YNM(isfinite(YNM)))/std(AU_Y_GAP(isfinite(AU_Y_GAP))));
+fprintf('  corr(AU_YHAT_NM, AU_Y_GAP) = %+.4f   AU_YHAT_DOM sd %.6f\n', ...
+    corr(YNM(isfinite(YNM)&isfinite(AU_Y_GAP)), AU_Y_GAP(isfinite(YNM)&isfinite(AU_Y_GAP))), ...
+    std(YDOM(isfinite(YDOM))));
+fprintf('  inventory netting factors: ag %+.6f  mining %+.6f\n', nf_ag, nf_m);
+
 % ---- M5 STEP B+C, TIER B: the non-market supply chain on history (GATE 2, ruled).
 % Every one is a cumulator or an AR(1) in objects the twin already carries — no new data.
 f5 = struct();
@@ -1011,7 +1059,8 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_KB_NM AU_WDR_DD AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A
                  AU_IG AU_IAD_E_L ...   % M5 STEP B+C
                  AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG_CAP AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
-                 AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP], q1, names);
+                 AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP ...
+                 AU_IV_STOCK AU_IV_GAP AU_IV_AG AU_IV_M AU_YHAT_DOM AU_YHAT_NM AU_EPS_Q], q1, names);
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...

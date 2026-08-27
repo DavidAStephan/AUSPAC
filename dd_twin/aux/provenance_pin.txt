@@ -109,3 +109,15 @@ DERIVED  au_yhat_nmdem_const   # DECLARED NORMALISATION, not production's: fixes
 #          construction leaves behind. Solved in data/build_dbase.m and read from
 #          supply_calib.mat so the equation and the history cannot disagree
 #          (the au_g_world doctrine, M5 STEP A).
+
+# --- M5 STEP D (DECISION_RULE_M5D.md): yhat_nm and its expenditure/inventory chain.
+# All READ from dynare/aux/model_object.json by blocks/supply.m and ASSERTED to 1e-12.
+PORTED   au_ag_xag_c   # = production ag_xag_c (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_ivag   # = production chi_ivag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_ivm   # = production chi_ivm (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_ivmcap   # = production chi_ivmcap (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_lambda_iv   # = production lambda_iv (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_psi_iv   # = production psi_iv (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_ynm   # = production rho_ynm (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_qn_ag   # = production w_qn_ag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_qn_m   # = production w_qn_m (au_pac.mod), READ via pprod, asserted 1e-12

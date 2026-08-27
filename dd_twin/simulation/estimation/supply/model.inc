@@ -71,11 +71,32 @@ AU_Q_NM_DEM_L = AU_Q_NM_DEM_L(-1)+au_w_c*(au_m_cnr*(diff(log(AU_HH_COR))-au_g_c/
 AU_QNM_ABS = au_rho_abs*AU_QNM_ABS(-1)+AU_QNM_CYC*(1-au_rho_abs);
 
 [name='AU_YHAT_NM_DEM']
-AU_YHAT_NM_DEM = AU_Q_NM_DEM_L+au_yhat_nmdem_const-AU_QN_NM_L*au_w_qn_nm-AU_QNM_ABS*au_kappa_mqc;
+AU_YHAT_NM_DEM = AU_Q_NM_DEM_L+au_yhat_nmdem_const-AU_QN_NM_L*au_w_qn_nm-AU_QNM_ABS*au_kappa_mqc+au_w_qn_nm*AU_EPS_Q;
 
 [name='AU_YHAT_NMK_GAP']
 AU_YHAT_NMK_GAP = au_rho_nmk*AU_YHAT_NMK_GAP(-1)+au_beta_nmk_xed*AU_YHAT_US/100+AU_YHAT_NM_DEM(-1)*au_beta_nmk_c+res_AU_YHAT_NMK_GAP;
 
 [name='AU_YHAT_DW_GAP']
 AU_YHAT_DW_GAP = AU_YHAT_DW_GAP(-1)*au_rho_dw+AU_YHAT_NM_DEM(-1)*au_beta_dw_c+res_AU_YHAT_DW_GAP;
+
+[name='AU_IV_STOCK']
+AU_IV_STOCK = (1-au_lambda_iv)*AU_IV_STOCK(-1)+au_psi_iv*AU_Y_GAP(-1)+res_AU_IV_STOCK;
+
+[name='AU_IV_GAP']
+AU_IV_GAP = AU_IV_STOCK-AU_IV_STOCK(-1);
+
+[name='AU_IV_AG']
+AU_IV_AG = AU_YHAT_AG_GAP*au_chi_ivag*(au_w_qn_ag-au_w_x_ag_val*au_w_x*au_eta_xag*au_chi_xag*au_ag_xag_c);
+
+[name='AU_IV_M']
+AU_IV_M = AU_QM_GAP*au_chi_ivm*(au_w_qn_m-au_mn_xres_c*au_w_x_res*au_eta_xm*au_chi_xsup*au_w_x)+AU_QNM_CYC*(au_w_qn_m-au_mn_xres_c*au_w_x_res*au_eta_xm*au_chi_xsup*au_w_x)*au_chi_ivmcap;
+
+[name='AU_YHAT_DOM']
+AU_YHAT_DOM = au_w_c*(diff(log(AU_HH_COR))-au_g_c/100)+au_w_ib*(diff(log(AU_IB))-au_g_ib/100)+(diff(log(AU_IH))-au_g_ih/100)*au_w_ih+(diff(log(AU_G))-au_g_g/100)*au_w_gc*(1-au_w_nm_g)+au_w_gi*(diff(log(AU_IG))-au_g_g/100)+au_w_x*(diff(log(AU_X))-au_g_x/100)-au_w_m*(diff(log(AU_M))-au_g_m/100)+AU_IV_GAP-AU_IV_GAP(-1)+AU_IV_AG-AU_IV_AG(-1)+AU_IV_M-AU_IV_M(-1);
+
+[name='AU_YHAT_NM']
+AU_YHAT_NM = au_rho_ynm*AU_YHAT_NM(-1)+AU_EPS_Q+AU_YHAT_DOM-diff(log(AU_IB_M))*au_w_ib*au_w_ib_m;
+
+[name='AU_EPS_Q']
+AU_EPS_Q = res_AU_EPS_Q;
 

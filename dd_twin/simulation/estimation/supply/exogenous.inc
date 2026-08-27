@@ -1,6 +1,7 @@
 varexo
 	AU_EFF_L
 	AU_ELS_L
+	AU_EPS_Q
 	AU_G
 	AU_HD_GAP
 	AU_HH_COR
@@ -13,6 +14,10 @@ varexo
 	AU_IB_NM
 	AU_IG
 	AU_IH
+	AU_IV_AG
+	AU_IV_GAP
+	AU_IV_M
+	AU_IV_STOCK
 	AU_K
 	AU_KB
 	AU_KB_NM
@@ -41,13 +46,17 @@ varexo
 	AU_X_AG_USE
 	AU_X_RES_USE
 	AU_YHAT_AG_GAP
+	AU_YHAT_DOM
 	AU_YHAT_DW_GAP
+	AU_YHAT_NM
 	AU_YHAT_NMK_GAP
 	AU_YHAT_NM_DEM
 	AU_YHAT_US
 	AU_YSTAR_L
 	AU_Y_GAP
+	res_AU_EPS_Q
 	res_AU_HD_GAP
+	res_AU_IV_STOCK
 	res_AU_KB
 	res_AU_KB_NM
 	res_AU_KH

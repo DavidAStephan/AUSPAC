@@ -1,11 +1,11 @@
 dd-twin PARITY EXHIBIT §6.2 — monetary 100bp IRF, twin-PF vs certified ll-R1 (walled)
 and ll-R2 (context). Register §1.-86; rule DECISION_RULE_62.md, pre-registered.
-run stamp: 2026-08-27 13:59:07
+run stamp: 2026-08-27 14:52:21
 
 R6: a PF path certifies EXISTENCE only, never parity or uniqueness. No pin, battery
 item or conformance verdict may cite a PF path where a stochastic object exists.
 HORIZON DISCLOSURE (§1.-85): every forward number below carries the phase-2 LEG C
-horizon error, READ from pf_phase2_report.txt: 2.306e-10 (wall 1e-3).
+horizon error, READ from pf_phase2_report.txt: 2.298e-10 (wall 1e-3).
 G1 CHAIN (§1.-66): ll R1 stoch = ll PF at 1.55e-3 rel @100bp, so certified R1
 stochastic IRFs anchor a PF-vs-PF comparison without a stochastic MCE solve.
 BASELINE: see the SETUP block below — res_carry / res_window / trend are READ from
@@ -40,8 +40,8 @@ SETUP (the §1.-85 configuration, via pf_exhibit_setup):
   shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
 
 SOLVES (correctness legs, not parity):
-  no-shock: converged true, iter 5, relative residual 7.716e-16 (wall 1e-10) : true
-  shocked : converged true, iter 5, relative residual 8.767e-16 (wall 1e-10) : true
+  no-shock: converged true, iter 5, relative residual 7.961e-16 (wall 1e-10) : true
+  shocked : converged true, iter 5, relative residual 7.307e-16 (wall 1e-10) : true
   NEGATIVE CONTROL (maxit = 3): relative residual Inf — the wall FIRES : true
 
 --- THE EIGHT LEGS (peaks over Q1-60). TIER 1 = SIGN, BLOCKS. TIER 3 = rel miss against
