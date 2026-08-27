@@ -249,6 +249,51 @@ series.
 
 ---
 
+## §4.2 ⭑⭑⭑ PRODUCTION ROUTES PUBLIC GFCF **THREE WAYS, ON TWO AXES** — raised by the principal
+
+*"Isn't public GFCF part of non-market industry GVA, at least in a mapping sense?"* — the question
+is right, and production's answer is a **split**, not a yes or no. Every value compiled `[stated]`:
+
+| # | axis | route | coefficient |
+|---|---|---|---:|
+| **1** | **DEMAND** — whose output is bought | `dln_ig` → `dln_Q_nm_dem` (`:3150`) | `w_gi*m_gi` = 0.04 × **0.6866** = **0.0275** |
+| **2** | **DEMAND** — non-market slice of the same dollar | `dln_ig` → `ln_QN_g` (`:2435`) | `w_gi*n_gi` = 0.04 × **0.0192** |
+| **3** | ⭑ **SUPPLY** — the capital it creates | `dln_ig` → `dln_k_g` (`:2429`) → `ln_K_g` (`:2431`) → **`ln_QN_nmk`** (`:2493`) | `kappa_qk_g` = **0.1079** |
+
+⇒ **AS AN EXPENDITURE FLOW, PUBLIC GFCF IS MOSTLY *MARKET* VA, NOT NON-MARKET.** `m_gi = 0.6866`
+is the *"market VA content of GENERAL-GOVERNMENT GFCF"* (`:1502`, DERIVED from the I-O bridge), and
+the non-market content of the same dollar is **`n_gi = 0.0192`** — *"its own I-O column"* (`:1645`).
+Building a school is overwhelmingly a **purchase from the construction industry**.
+⇒ ⭑ **AS A CAPITAL STOCK, THE PRINCIPAL'S MAPPING IS EXACTLY RIGHT AND PRODUCTION CARRIES IT**:
+`ln_QN_nmk = kappa_qk_g*ln_K_g(-1) + …` — **public capital is the driver of non-market POTENTIAL
+output.** The link is real; it runs through the stock, not the flow.
+
+⭑⭑ **THE CONTRAST WITH GOVERNMENT *CONSUMPTION* IS THE PROOF THAT THIS IS DELIBERATE**, and it
+runs the other way: `m_g = 0.3109` market content against `w_nm_g = 0.5771` non-market
+(`:1501`/`:1640`). **Government consumption is mostly its own wages ⇒ mostly non-market GVA.
+Government investment is mostly buying things ⇒ mostly market GVA.** Production has the asymmetry
+and it is the right economics.
+
+### 4.3 ⛔ WHAT THIS CHANGES FOR THE TWIN — TWO CONSEQUENCES, ONE OF THEM NEW
+
+1. **`FINDINGS_M5_GOVT_INVESTMENT.md` §3 STANDS, and is now better grounded.** Route 1 is a
+   *demand-content* term on a different axis from the GVA partition, so adding it double-counts
+   nothing in `AU_IB_*`. ⚠ **But it is ONE OF THREE**: routes 2 and 3 land in the **non-market
+   block the twin does not have** — and `AU_YHAT_NMK_GAP` is one of the four frozen states. **So
+   public investment's supply-side effect is part of the SAME M5 quasi-industry work**, not a
+   separate item. The twin carries **no public-capital stock and no non-market potential object of
+   any name** — the only non-market name in its object is the frozen `AU_YHAT_NMK_GAP` itself
+   `[stated: twin object]`.
+2. ⭑⭑⭑ **NEW, AND IT IS A FIDELITY GAP IN THE TWIN'S FISCAL BLOCK.** `chi_gnmk = 1`, so
+   `ln_QN_gc_target` (`:3096`) cumulates **`dln_y_star_nmk` — NON-MARKET potential — at FULL
+   weight**, and the `(1-chi_gnmk)*dln_y_star` leg is **multiplied by zero**. The twin's
+   fiscal target equation reads **`AU_YSTAR_L`, the AGGREGATE potential** (`fiscal.mod:108`), and P66's
+   comment says only *"potential output"* — **the non-market specificity was lost, undisclosed.**
+   ⚠ **Bounded, not fatal:** `dln_y_star_nmk` (`:2427`) is `kappa_qk_g` public-capital growth plus
+   `(1-kappa_qk_g)` aggregate potential, so at `kappa_qk_g = 0.1079` the twin's stand-in is
+   **~89 % right** — but the missing 11 % **is exactly the `ln_K_g` channel**, i.e. the feedback
+   from public investment to government spending. **Recorded here; not fixed, and not this step.**
+
 ## §5 ⚖ WHAT THIS MEANS FOR THE NEXT STEP
 
 | | share of gross |weight| |
@@ -266,7 +311,9 @@ series.
    sits inside `AU_IB_NM`/`AU_IB_M` before adding a separate `dln_ig` term.
 2. ⭑ **Put §3.3's `iad_e` question to the principal — it is now 1.1 %, not 23 %.** §3.1's
    identity substitution and §3.2's estimator reading did the rest.
-3. **Then pre-register B and C as ONE step** (§0.1), with `dln_k_dw`, `dln_x_res_use`,
+3. **Then pre-register B and C as ONE step** (§0.1) — and note §4.2/§4.3: the non-market block
+   that routes 2 and 3 need is the SAME `AU_YHAT_NMK_GAP` work, so `ln_K_g` belongs in that rule
+   rather than in a separate fiscal step., with `dln_k_dw`, `dln_x_res_use`,
    `dln_x_ag_use` and the two live laws in a single rule — because the loop means no smaller unit
    closes.
 
