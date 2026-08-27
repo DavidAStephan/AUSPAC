@@ -60,6 +60,15 @@
 var
 AU_I10Y_GAP
 AU_S_GAP
+// ⭑⭑⭑ M4 STEP C (B4). The FX lag state, LIVE at last. It is declared by every block that
+// includes the shared belief core, but NO block owned a live law for it, so `aggregate()`
+// resolved it EXOGENOUS-FROM-DBASE and it was `varexo` in the joint model -- FROZEN under
+// every shock. A frozen state's h contributes EXACTLY 0.000e+00 to any IRF (measured,
+// probes/m4a_hprobe.m, eleven variants), and s_gap_lag carries 3.46 % of pQ_nm's belief
+// vector -- MORE THAN HALF of what M4 STEP B's whole milestone bought that block.
+// ⭑ THE PRECEDENT IS EXACT AND ONE FILE OVER: policy.mod:167 does this for the other core
+// lag-state (AU_I_GAP_LAG = AU_I_GAP(-1)). This is not a new idiom.
+AU_S_GAP_LAG
 AU_RKB_GAP
 ;
 
@@ -162,6 +171,19 @@ model;
   - au_s_uip*AU_I10Y_GAP
   - au_s_tot*(AU_PCOM_L - AU_PCOM_BAR)
   + res_AU_S_GAP;
+
+  // ⭑⭑⭑ M4 STEP C (B4) — THE FX LAG STATE'S LIVE LAW, AND IT IS AN IDENTITY.
+  // ⛔ PRODUCTION HAS NO LIVE `s_gap_lag` VARIABLE AT ALL. Its expectation multiplies
+  // **s_gap(-2)** directly, through h_pac_*_var_s_gap_lag_lag_1 (au_pac.mod:2127). So the
+  // faithful twin object is exactly this identity: AU_S_GAP_LAG(-1) is then AU_S_GAP(-2),
+  // which is production's object term for term. NO new data, NO new parameter, NO estimate.
+  // ⛔ AND NO RESIDUAL. This is an identity, not a behavioural equation -- a residual would
+  // let the "lag" drift away from the actual lag. policy.mod:168 makes the same choice for
+  // the same object class, and it is copied rather than reinvented.
+  // ⚠ The COMPANION keeps its own law in belief_core_eqns.inc and is NOT cherrypicked, so
+  // the mint still sees production's belief form. That is the Zimic split, unchanged.
+  [name='AU_S_GAP_LAG']
+  AU_S_GAP_LAG = AU_S_GAP(-1);
 
   // THE BUSINESS USER COST, given a realized law at last. This equation is what makes
   // the investment rate channel live: `AU_RKB_GAP` is non-mining investment's kind-ll

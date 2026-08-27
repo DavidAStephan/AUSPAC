@@ -75,6 +75,7 @@ var
 	AU_RKB_GAP
 	AU_RW_L
 	AU_S_GAP
+	AU_S_GAP_LAG
 	AU_TAU_PAYG_GAP
 	AU_U
 	AU_U_GAP
@@ -999,7 +1000,6 @@ varexo
 	AU_POP_L
 	AU_QM_TREND
 	AU_REST_DEM
-	AU_S_GAP_LAG
 	AU_UBAR
 	AU_WDR_L
 	AU_YHAT_DW_GAP
@@ -1213,6 +1213,9 @@ model;
 
 	[blockname='',name='AU_S_GAP']
 	AU_S_GAP =  au_s_rho*AU_S_GAP(-1)-AU_I10Y_GAP*au_s_uip-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+res_AU_S_GAP;
+
+	[blockname='',name='AU_S_GAP_LAG']
+	AU_S_GAP_LAG =  AU_S_GAP(-1);
 
 	[blockname='',name='AU_RKB_GAP']
 	AU_RKB_GAP =  AU_I10Y_GAP*au_rkb_i10y+au_rkb_ar_L1*AU_RKB_GAP(-1)-au_rkb_fisher*(AU_PIBAR-au_pi_ss)+res_AU_RKB_GAP;

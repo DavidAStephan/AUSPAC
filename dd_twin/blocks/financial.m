@@ -6,6 +6,14 @@ rng(20260820, 'twister');
 
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 
+% ⭑⭑⭑ M4 STEP C (B4). The FX lag state's history, set HERE because this block now owns its
+% LIVE law and runs BEFORE every block that includes the shared belief core (run_pilot.m:131
+% against 140+). belief_core_dbase.m's `need('AU_S_GAP_LAG')` then correctly SKIPS its own
+% construction, so there is exactly ONE definition of the series rather than two that can drift.
+% ⭑ policy.m:45 does the identical thing for the other core lag-state (AU_I_GAP_LAG); this is
+% that line, copied, not a new idiom.
+dbase.AU_S_GAP_LAG = dbase.AU_S_GAP.lag(1);
+
 ok       = find(isfinite(dbase.AU_I10Y_GAP.data) & isfinite(dbase.AU_I_GAP.data) ...
               & isfinite(dbase.AU_S_GAP.data) & isfinite(dbase.AU_RKB_GAP.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
@@ -377,7 +385,7 @@ fprintf(fid, '\nFINANCIAL BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('financial', fullfile('..', 'simulation', 'estimation', 'financial'), ...
-    {'AU_I10Y_GAP', 'AU_S_GAP', 'AU_RKB_GAP'}, false);
+    {'AU_I10Y_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_RKB_GAP'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('financial block: FX PORTED, user-cost estimated, cherrypicked\n');

@@ -1,0 +1,27 @@
+# frozen_states_pin.txt — the CHECK F ratchet (dd_twin/aux/check_frozen_states.py).
+#
+# A belief-core state that is NOT endogenous in dd_twin/model/consumption_joint.mod is one the
+# live model CANNOT MOVE. Its h — however faithfully minted against production's frozen literal
+# — contributes EXACTLY 0.000e+00 to any IRF (measured, dd_twin/probes/m4a_hprobe.m, eleven
+# variants). Check B cannot see this: it compares COEFFICIENTS, not what the model can move.
+#
+# ⭑ EVERY FROZEN STATE NEEDS A VERDICT, and EXPECTED must NAME THE MILESTONE THAT OWNS IT.
+# A row that cannot name one is a to-do, not a licence — the §0 doctrine of
+# WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md, applied to a second ledger.
+#
+# FORMAT   EXPECTED|OPEN | <twin state> | <milestone> — <why it cannot be live YET>
+#          SHARE | <block> | <max inert % of |h| allowed>     (monotone DOWNWARD)
+
+EXPECTED | AU_YHAT_NMK_GAP | M3 — production's LIVE yhat_nmk_gap (au_pac.mod:2285, endo #71) reads yhat_nm_dem, which the twin does not construct. This is the non-market quasi-industry, the content of the WITHDRAWN PD-1 row, and it is M3's own §6 item 2. The BELIEF law IS ported (a pure demand AR on b_yhat_us/b_yhat_nm) — it is the LIVE side that is missing.
+EXPECTED | AU_YHAT_DW_GAP  | M3 — production's LIVE yhat_dw_gap (au_pac.mod:2288, endo #72) reads ph_gap and yhat_nm_dem; the twin has no house-price index (S-3) and no non-mining demand gap. Same milestone and same shape as AU_YHAT_NMK_GAP: the belief law is ported, the live one is not.
+EXPECTED | AU_G_GAP        | M4/SCOPING — production's LIVE g_dem_gap (au_pac.mod:2645) is g_dem_gap(-1) + (dln_g - g_g), and the twin HAS both ingredients (AU_G endo, au_g_g = 0.75 = production's g_g exactly). ⛔ REFUSED AT M4 STEP C ON A UNIT QUESTION, not on cost: dln_g (:3098) has steady state g_g = 0.75 (reads PERCENT) while the same equation adds a LOG-LEVEL error-correction term, and phi_g_belief*b_g_gap enters the FRACTION b_yhat_nm (:2075) with NO bridge. Writing it would mean CHOOSING a bridge, which CLAUDE.md names as the seam behind repeated 100x errors. Worth 0.20–0.91 % per block. DECISION_RULE_M4C.md §2.2.
+EXPECTED | AU_PI_M         | M4 — LANDED IN THE BELIEF CORE AT M4 STEP B AND FROZEN IN THE JOINT MODEL, recorded against that step rather than buried. Production's LIVE pi_m is au_pac.mod:3056, a two-way weighted composite of energy and non-energy import prices; the twin has no import-price block. Worth 0.11 % of pQ_nm and ≤0.01 % elsewhere.
+
+# ---- the per-block inert share, ratcheted DOWNWARD. Baselines measured 2026-08-27 on the
+# ---- M4 STEP C tree, AFTER AU_S_GAP_LAG went live (it is why pQ_nm is 10.58 and not 14.04).
+SHARE | c      |  4.60
+SHARE | ih     | 11.52
+SHARE | ib_nm  |  1.03
+SHARE | n_nm   |  0.21
+SHARE | pQ_nm  | 10.58
+SHARE | ib_m   |  0.00
