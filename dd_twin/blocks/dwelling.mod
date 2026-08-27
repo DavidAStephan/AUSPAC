@@ -314,7 +314,10 @@ model;
   // aggregate gap CHANGE (replaces the twin's GDP-growth leg au_ih_dy, retired at 0), and
   // kappa_ih_pop on population growth as a HOST regressor (production reads the TREND
   // dln_pop_bar; the twin's AU_POP_L growth is actual — disclosed). c_eg*dln_ph(-1) and
-  // b_ph_ih: no house-price series (S-3) / dead.
+  // b_ph_ih: dead. ⚠ [superseded 2026-08-27] this line also said "no house-price series (S-3)";
+  // P69 CLEARED that data (SCOPING_P69_DATA.md: data/house_price_spliced_ext.csv, 267 obs,
+  // 1959Q3-2026Q1, zero blanks). The house-price legs are UNPORTED, not UNAVAILABLE, and P69's
+  // own open question is the dwelling DEFLATOR (p_IH_level - p_C_level), not the price index.
   [name='AU_DWL_PAC']
   diff(log(AU_IH)) = au_ecm_pac_ih*(AU_IH_TARGET(-1) - log(AU_IH(-1)))
   + au_ih_pac_L1*diff(log(AU_IH(-1)))
