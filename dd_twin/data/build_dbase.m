@@ -1044,6 +1044,26 @@ fprintf('  AU_YHAT_NM_DEM   sd %.6f  (AU_Y_GAP sd %.6f — SAME unit class, the 
     std(YNMD(isfinite(YNMD))), std(AU_Y_GAP(isfinite(AU_Y_GAP))));
 fprintf('  AU_YHAT_NMK_GAP  sd %.6f   AU_YHAT_DW_GAP sd %.6f\n', ...
     std(NMK(isfinite(NMK))), std(DW(isfinite(DW))));
+% ⭑⭑⭑ M5 STEP E: THE GAP-STATIONARITY REPORT, and it is here because it is the measurement
+% that REFUSED half of that step (DECISION_RULE_M5E.md §2). A `sd` alone said AU_YHAT_NM_DEM was
+% 3.4x AU_Y_GAP and looked like a same-unit-class pass; the TREND said the object walks -10.85 pp
+% across the sample and is not a gap at all, while DETRENDED it is only 1.32x. Production makes
+% the same difference stationary BY CONSTRUCTION (dln_Q_nm_dem SS = w_qn_nm*g_qnm, au_pac.mod:3728,
+% cancels ln_QN_nm's g_qnm trend at :2486); the twin puts one side on a ported constant
+% (au_w_qn_nm*au_g_qnm, supply.mod:485) and the other on its own data, so a wedge accumulates.
+% ⚠ NO GUARD READS THIS. Check F asks whether a state CAN move, Check J whether a coefficient is
+% weightless, Check B whether coefficients match — none asks whether a series called a gap behaves
+% like one. Printed rather than asserted because the bound is unadjudicated; DECISION_RULE_M5E.md
+% §7 scopes the ratchet. AU_Y_GAP is the negative control: -0.05 pp over the same sample.
+for gs = {'AU_Y_GAP', AU_Y_GAP; 'AU_YHAT_NM', YNM; 'AU_YHAT_NM_DEM', YNMD}'
+    gnm = gs{1}; gx = gs{2}(:); gk = isfinite(gx); gt = (1:sum(gk))';
+    gb = [ones(numel(gt),1) gt] \ gx(gk);
+    gr = gx(gk) - [ones(numel(gt),1) gt]*gb;
+    fprintf(['  GAP-STATIONARITY %-16s sd %.6f  trend %+.6f/q  %+7.2f pp over sample' ...
+             '  sd(detrended) %.6f  corr(AU_Y_GAP) %+.3f\n'], ...
+        gnm, std(gx(gk)), gb(2), 100*gb(2)*numel(gt), std(gr), ...
+        corr(gx(gk & isfinite(AU_Y_GAP(:))), AU_Y_GAP(gk & isfinite(AU_Y_GAP(:)))));
+end
 fprintf('  AU_IG            sd(dln) %.6f   share of GDP at end %.4f\n', ...
     std(dIG(isfinite(dIG))), AU_IG(find(isfinite(AU_IG),1,'last'))/AU_YER(find(isfinite(AU_YER),1,'last')));
 

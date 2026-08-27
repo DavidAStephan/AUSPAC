@@ -171,6 +171,17 @@ model;
   // production's ln_m_ne_eq (:3007) in twin states, production's TIMING: the index
   // contemporaneous, the output gap at (-1). The relative import price rides the S_GAP
   // proxy at gamma_m_w (unchanged convention).
+  // ⛔⛔ M5 STEP E: THE OUTPUT-GAP OBJECT IS NOT REPOINTED, AND THE REFUSAL IS MEASURED.
+  // ⚠ AND THE DRIVER'S §2.3 CLAIM THAT "THE TWIN READS IT CONTEMPORANEOUSLY" IS FALSE -- the
+  // (-1) below has been production's timing since this equation was written.
+  // Production's :3008 reads chi_m_cyc*(yhat_nm_dem(-1)/w_qn_nm) and chi_m_cyc_w ALREADY
+  // carries the /w_qn_nm fold (= 0.5/0.583 = 0.857633), so the coefficient is right and the
+  // OBJECT is wrong -- exactly as the driver says. But AU_YHAT_NM_DEM cannot be spent: it
+  // TRENDS -0.0828 %/q, -10.85 pp across the sample (sd 0.0341; sd 0.0133 DETRENDED; corr with
+  // AU_Y_GAP only +0.095), because AU_Q_NM_DEM_L carries the ported drift au_w_qn_nm*au_g_qnm
+  // (supply.mod:485) while AU_QN_NM_L trends at the twin's own data rate. Production makes the
+  // same difference stationary BY CONSTRUCTION (au_pac.mod:3728 vs :2486). Wiring it would put
+  // a -10.85 pp drift straight into this LEVEL target. DECISION_RULE_M5E.md §2.
   [name='AU_IMP_TARGET', rename='AU_M_tmp->AU_M_O']
   AU_M_tmp = au_imp_tar_const + au_m_abs*AU_IAD_L + gamma_m_w*AU_S_GAP
            + chi_m_cyc_w*AU_Y_GAP(-1) + res_AU_M_O;

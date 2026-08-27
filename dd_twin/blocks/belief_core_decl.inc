@@ -16,13 +16,14 @@
 //   ibar
 //   pibar_us
 //   pi_us_gap
-// SUBSTITUTED, disclosed, NOT claimed as a port:
-//   b_yhat_nm -> AU_Y_GAP  production's is the NON-MINING market gap, the twin's is
-//   the AGGREGATE gap. M3 replaces it.
+// ⭑ PAID AT M5 STEP E: b_yhat_nm -> AU_YHAT_NM. The slot now carries production's
+//   NON-MINING MARKET gap (au_pac.mod:2278), not the twin's AGGREGATE gap. The
+//   aggregate AU_Y_GAP remains LIVE and unchanged for every reader whose production
+//   counterpart reads yhat_au. NO SUBSTITUTED ROWS REMAIN IN THIS CORE.
 
 
 var
-AU_Y_GAP        // b_yhat_nm      fraction
+AU_YHAT_NM      // b_yhat_nm      fraction
 AU_I_GAP        // b_i_gap        percent
 AU_I_GAP_LAG    // b_i_gap_lag    percent
 AU_PI_GAP       // b_pi_au_gap    percent
@@ -40,7 +41,7 @@ AU_PI_M         // pi_m           percent
 ;
 
 varexo
-res_bc_y_gap         // shock to AU_Y_GAP
+res_bc_yhat_nm       // shock to AU_YHAT_NM
 res_bc_i_gap         // shock to AU_I_GAP
 res_bc_i_gap_lag     // shock to AU_I_GAP_LAG
 res_bc_pi_gap        // shock to AU_PI_GAP

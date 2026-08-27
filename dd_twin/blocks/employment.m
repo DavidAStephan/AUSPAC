@@ -12,7 +12,8 @@ dbase.AU_DLN_N1 = dseries([NaN; dln_n(1:end-1)], dbase.dates(1), 'AU_DLN_N1');  
 dbase.AU_DLN_N2 = dseries([NaN; NaN; dln_n(1:end-2)], dbase.dates(1), 'AU_DLN_N2'); % AU_DLN_N1(-1)
 
 ok       = find(isfinite(dbase.AU_N.data) & isfinite(dbase.AU_YER.data) ...
-              & isfinite(dbase.AU_Y_GAP.data) & isfinite(dbase.AU_NSTAR_L.data));
+              & isfinite(dbase.AU_Y_GAP.data) & isfinite(dbase.AU_NSTAR_L.data) ...
+              & isfinite(dbase.AU_YHAT_NM.data));   % AU_YHAT_NM added M5 STEP E
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -92,7 +93,11 @@ assert(std(dbase.AU_DPOP_BAR.data(isfinite(dbase.AU_DPOP_BAR.data))) > 1e-5, ...
 % ⚠ Seed 0, not the first forcing value: AU_N_HAT is a zero-mean gap driven by two zero-mean
 % forcings, so seeding at a forcing level injects a spurious initial condition.
 rho_nh = pprod('rho_n_aux'); a_nhy = pprod('a_n_y'); a_nhp = pprod('a_n_pop');
-fy = dbase.AU_Y_GAP.data;  fp = dbase.AU_DPOP_BAR.data;
+% ⭑⭑⭑ M5 STEP E: THE FORCING IS AU_YHAT_NM, matching the equation, which now reads
+% production's own yhat_nm. ⛔ §6 trap 2 -- the equation and the history must agree, and it
+% broke WALL 1 at both of the last two steps. A history left on AU_Y_GAP would be a series
+% the equation cannot generate.
+fy = dbase.AU_YHAT_NM.data;  fp = dbase.AU_DPOP_BAR.data;
 nh = nan(size(fy));
 i0 = find(isfinite(fy) & isfinite(fp), 1);
 nh(1:i0) = 0;

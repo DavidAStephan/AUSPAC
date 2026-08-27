@@ -91,6 +91,13 @@ AU_DPOP_BAR
 @#include "belief_core_decl.inc"
 
 varexo
+// ⭑ M5 STEP E: AU_Y_GAP IS EXOGENOUS HERE AGAIN. It was varexo, became a companion member
+// (a var_model member must be endogenous), and at M5 STEP E the member became AU_YHAT_NM --
+// production's actual var_yhat_nm (aux_consumption.mod:143 lists it; `yhat_au` is an UNTAGGED
+// identity there, :180, and is NOT a member). What still reads AU_Y_GAP in this block is LIVE
+// and its production counterpart genuinely reads yhat_au, so exogenous-from-dbase is correct
+// and cherrypick resolves it against identities/model.inc:8.
+AU_Y_GAP
 AU_NSTAR_L
 AU_YER
 res_AU_N
@@ -170,7 +177,7 @@ au_n_ygap_sr = -0.0396;   // b5_n / w_qn_nm
 // The companion is now the SHARED CORE plus this block's own two states. `structural` is
 // REQUIRED: the core's laws are contemporaneously triangular (production's own A0).
 // ⭑⭑⭑ M4 STEP B: the core's new state. This block already carries the FX/anchor trio.
-var_model(model_name = esat_n, structural, eqtags = ['AU_N_O', 'AU_N_HAT', 'AU_DPOP_BAR', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR', 'AU_PI_M']);
+var_model(model_name = esat_n, structural, eqtags = ['AU_N_O', 'AU_N_HAT', 'AU_DPOP_BAR', 'AU_YHAT_NM', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR', 'AU_PI_M']);
 
 // SIMPLE target, kind DECLARED (§1.-46). growth = the companion's growth member, so
 // the growth-neutrality term is the one the dd form prescribes.
@@ -226,7 +233,10 @@ model;
   // rho_n_aux + a_n_y = 0.743 + 0.257 = 1 EXACTLY: a partial adjustment with UNIT long-run
   // weight on the gap, the same shape as var_ih and var_ib. Asserted in employment.m.
   [name='AU_N_HAT']
-  AU_N_HAT = au_n_hat_rho*AU_N_HAT(-1) + au_n_hat_y*AU_Y_GAP(-1)
+  // ⭑⭑⭑ M5 STEP E: the gap is AU_YHAT_NM. aux_employment_nm.mod:200 writes
+  // a_n_y*yhat_nm(-1) RAW -- var_n carries no w_qn_* split -- so au_n_hat_y is untouched and
+  // only the object moves. Worth 14.92 % of this block's |h|.
+  AU_N_HAT = au_n_hat_rho*AU_N_HAT(-1) + au_n_hat_y*AU_YHAT_NM(-1)
            + au_n_hat_pop*AU_DPOP_BAR(-1) + res_b_nhat;
 
   // production's var_dln_pop_bar (aux_employment_nm.mod:196-197), which is IDENTICAL to the
@@ -273,6 +283,12 @@ model;
   + au_n_pac_L2*AU_DLN_N2
   + au_n_pac_L3*AU_DLN_N2(-1)
   + pac_expectation(pac_n)
+  // ⛔⛔ M5 STEP E: NOT REPOINTED, REFUSED ON A MEASUREMENT. Production's :2257 reads
+  // (yhat_nm_dem/w_qn_nm)*b5_n and au_n_ygap_sr ALREADY carries the /w_qn_nm fold
+  // (employment.m:41) -- the coefficient is right, the object is wrong. But the twin's
+  // AU_YHAT_NM_DEM TRENDS -10.85 pp across the sample (sd 0.0341, sd 0.0133 DETRENDED),
+  // against production's, which is stationary BY CONSTRUCTION (:3728 cancels :2486). This is
+  // a LEVEL leg, so it would inherit the whole trend. DECISION_RULE_M5E.md §2.
   + au_n_ygap_sr*AU_Y_GAP
   + au_n_dy*diff(log(AU_YER))
   + res_AU_N;

@@ -117,6 +117,13 @@ AU_TAU_PAYG_GAP
 
 
 varexo
+// ⭑ M5 STEP E: AU_Y_GAP IS EXOGENOUS HERE AGAIN. It was a companion member; at M5 STEP E the
+// member became AU_YHAT_NM -- production's actual var_yhat_nm (aux_consumption.mod:143 lists
+// it, while `yhat_au` is an UNTAGGED identity there, :180, and is NOT a member). What still
+// reads AU_Y_GAP in this block is LIVE and its production counterpart genuinely reads yhat_au
+// (:2134 b3_c, :2137 yh_ratio_hat, :3348 tau_PAYG_gap), so exogenous-from-dbase is correct and
+// cherrypick resolves it against identities/model.inc:8.
+AU_Y_GAP
 AU_YSTAR_L
 AU_G
 AU_QNM_CYC
@@ -248,7 +255,7 @@ au_c_tw_u_live = -0.0005; au_c_tw_y_live = 0.03;
 //     pi_m 0.01 % of |h| -- 0.45 pp for this block.
 var_model(model_name = esat_consumption, structural, eqtags = [
     'AU_HH_OCOR_L', 'AU_YH_RATIO', 'AU_TAU_PAYG_GAP',
-    'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP',
+    'AU_YHAT_NM', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP',
     'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP',
     'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_PIBAR', 'AU_PI_M']);
 
@@ -358,9 +365,12 @@ model;
   // ⚠ w_qn_c_sum IS RETIRED, not re-valued. consumption.m keeps the collapsed number as a LOCAL
   // for the SEVEN-STATE pv chain ONLY, which must not move (it sets the LIVE target weights).
   [name='AU_YH_RATIO']
+  // ⭑⭑⭑ M5 STEP E: the non-mining slot is AU_YHAT_NM, production's own yhat_nm
+  // (aux_consumption.mod:228 writes w_qn_nm*yhat_nm(-1)). NO weight moves -- the five still
+  // sum to EXACTLY 1.0 -- so a_yh_y is neither re-scaled nor redistributed, only re-pointed.
   AU_YH_RATIO = rho_yh_aux*AU_YH_RATIO(-1)
               + a_yh_y*( bc_w_qn_m*AU_QM_GAP(-1)
-                       + (bc_w_qn_nm + bc_w_qn_ag)*AU_Y_GAP(-1)
+                       + (bc_w_qn_nm + bc_w_qn_ag)*AU_YHAT_NM(-1)
                        + bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)
                        + bc_w_qn_dw*AU_YHAT_DW_GAP(-1) )
               + a_yh_u*(AU_U_GAP(-1)/100) + res_AU_YH_RATIO;
@@ -399,6 +409,9 @@ model;
   // weight 1.0 exactly. The 2.13 % under-load is paid here.
   // ⛔ NO BRIDGE on the income leg (both FRACTION); the /100 on AU_U_GAP stays.
   [name='AU_YH_RATIO_LIVE', rename='AU_YH_RATIO_tmp->AU_YH_RATIO']
+  // ⭑ M5 STEP E: THIS ONE CORRECTLY STAYS ON AU_Y_GAP -- production's LIVE :2137 reads
+  // yhat_au(-1), and the BELIEF law above now reads yhat_nm. The two laws pointing at two
+  // different objects IS the Zimic split; making them agree would destroy it.
   AU_YH_RATIO_tmp = rho_yh_aux*AU_YH_RATIO_tmp(-1) + a_yh_y*AU_Y_GAP(-1)
                   + a_yh_u*(AU_U_GAP(-1)/100) + res_AU_YH_RATIO;
 
@@ -413,6 +426,7 @@ model;
   // idiom, as AU_HH_OCOR_TARGET), so the JOINT model runs the live law while
   // the companion mint sees the belief AR above.
   [name='AU_TAU_PAYG_LIVE', rename='AU_TAU_PAYG_tmp->AU_TAU_PAYG_GAP']
+  // ⭑ M5 STEP E: STAYS. Production's :3348 reads alpha_tau*yhat_au(-1) -- the AGGREGATE gap.
   AU_TAU_PAYG_tmp = rho_tau_PAYG*AU_TAU_PAYG_tmp(-1) + alpha_tau*AU_Y_GAP(-1) + res_c_taupayg;
 
   // The COMPOSITE target. Each gap leg carries ONE combined coefficient au_c_tw_*
@@ -460,7 +474,16 @@ model;
   // ⇒ Expect IRFs to move. TOTALGAP is NOT measured by the block check and is unknown until the
   // full battery runs (workflow §5 predicts it worsens; that is recorded, not gating).
   AU_HH_TARGET_tmp = AU_HH_OCOR_L + au_c_tw_i_live*AU_I_GAP + au_c_tw_pi_live*AU_PI_GAP
-               + au_c_tw_yh_live*AU_YH_RATIO + au_c_tw_y_live*AU_Y_GAP + au_c_tw_u_live*AU_U_GAP
+  // ⭑⭑⭑ M5 STEP E, AND THIS IS THE STEP'S ONE GENUINE JUDGEMENT CALL. au_c_tw_y_live =
+  // a_c_yh*wpv(iY) (consumption.m:310), and the `iY` state in that pv chain is unambiguously
+  // b_yhat_nm: its row is A1(iY,[iY iI iPI]) = [lambda_q, -sigma_q, sigma_q] (consumption.m:269),
+  // which is b_yhat_nm's law (au_pac.mod:2075) and no other state's. Leaving this on AU_Y_GAP
+  // after the split would multiply a pv weight by a SERIES DIFFERENT FROM THE STATE WHOSE LAW
+  // GENERATED THAT WEIGHT. ⚠ It is a LIVE-model change and is disclosed as one, not free.
+  // ⚠ NOT touched: A1(iYH,iY) still carries the retired collapsed w_qn_c_sum = 0.9787
+  // (consumption.m:268, disclosed at :78). Re-pointing the STATE is this step; re-weighting the
+  // pv chain is not, and folding one into the other would hide it.
+               + au_c_tw_yh_live*AU_YH_RATIO + au_c_tw_y_live*AU_YHAT_NM + au_c_tw_u_live*AU_U_GAP
                + au_c_tw_tau*AU_TAU_PAYG_GAP;
 
   // The PAC host. EC on the FULL composite target (§1.-74, unchanged); speeds
@@ -490,6 +513,8 @@ model;
   [name='AU_CONSUMPTION_PAC']
   diff(log(AU_HH_COR)) = au_ecm_pac_consumption*(AU_HH_TARGET(-1) - log(AU_HH_COR(-1)))
   + au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))
+  // ⭑ M5 STEP E: STAYS. :2134 is yhat_au*b3_c, and b3_c carries NO /w_qn_nm fold
+  // (consumption.m:91) -- the signature that separates the yhat_au legs from the yhat_nm_dem ones.
   + b3_c*AU_Y_GAP
   + alpha_c_wb*diff(AU_WB_L(-1))
   + pac_expectation(pac_consumption)

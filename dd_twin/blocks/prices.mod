@@ -167,6 +167,13 @@ AU_PQ_HAT
 ;
 
 varexo
+// ⭑ M5 STEP E: AU_Y_GAP IS EXOGENOUS HERE AGAIN. It was varexo, became a companion member
+// (a var_model member must be endogenous), and at M5 STEP E the member became AU_YHAT_NM --
+// production's actual var_yhat_nm (aux_consumption.mod:143 lists it; `yhat_au` is an UNTAGGED
+// identity there, :180, and is NOT a member). What still reads AU_Y_GAP in this block is LIVE
+// and its production counterpart genuinely reads yhat_au, so exogenous-from-dbase is correct
+// and cherrypick resolves it against identities/model.inc:8.
+AU_Y_GAP
 AU_YER
 AU_COE
 AU_W
@@ -354,7 +361,7 @@ au_pq_uck_sr  =  0.001878;  // placeholder; = gamma_uck_nm/100, derived in price
 //     6.60 pp, the whole of pQ_nm's remaining gap bar tau_GST_gap (4.84 %, NOT M4 work).
 var_model(model_name = esat_pq, structural, eqtags = [
     'AU_PQ_O', 'AU_PIW_GAP', 'AU_PQ_HAT',
-    'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP',
+    'AU_YHAT_NM', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP',
     // ⭑ M3 STAGE B: the three OTHER sector gaps join the companion. They MUST, because the
     // core's AU_PI_GAP and AU_U_GAP now READ them (production's four-sector VA-weighted
     // combination, au_pac.mod:2103/:2106) instead of collapsing the combination onto
@@ -463,7 +470,12 @@ model;
   // argument and is open to the same objection, but it is a host leg landed under P55 and this is
   // a belief-layer port. NOT touched here.
   [name='AU_PQ_HAT']
-  AU_PQ_HAT = au_pq_hat_rho*AU_PQ_HAT(-1) + au_pq_hat_y*AU_Y_GAP(-1) + au_pq_hat_i*AU_I_GAP(-1)
+  // ⭑⭑⭑ M5 STEP E: the gap is AU_YHAT_NM (aux_pQ_nm.mod:212, a_pQ_y*yhat_nm(-1) RAW). This
+  // CLOSES the item the comment above scoped out in its own last line: the BELIEF form was
+  // repointed here, and the HOST leg au_pq_ygap_sr is a different object again (yhat_nm_dem,
+  // :2211) and is REFUSED at this step -- see its own comment. 26.34 % of this block's |h|,
+  // the largest single slot in the twin.
+  AU_PQ_HAT = au_pq_hat_rho*AU_PQ_HAT(-1) + au_pq_hat_y*AU_YHAT_NM(-1) + au_pq_hat_i*AU_I_GAP(-1)
             + au_pq_hat_pi*AU_PI_GAP(-1) + au_pq_hat_u*(AU_U_GAP(-1)/100)
             + au_pq_hat_w*AU_PIW_GAP(-1) + res_b_pqhat;
 
@@ -505,6 +517,11 @@ model;
   + pac_expectation(pac_pq)
   + au_pq_ulc_sr*diff(log(AU_COE/AU_YER))
   - au_pq_ulc_sr*AU_PIBAR/100
+  // ⛔⛔ M5 STEP E: NOT REPOINTED, REFUSED ON A MEASUREMENT -- and this is the leg the
+  // AU_PQ_HAT comment above flagged as "open to the same objection". Production's :2211 reads
+  // (yhat_nm_dem/w_qn_nm)*b2_pQ and au_pq_ygap_sr already folds /w_qn_nm/100 (prices.m:56).
+  // The twin's AU_YHAT_NM_DEM TRENDS -10.85 pp across the sample where production's is
+  // stationary by construction, and this is a LEVEL leg. DECISION_RULE_M5E.md §2.
   + au_pq_ygap_sr*AU_Y_GAP
   + au_pq_uck_sr*diff(AU_RKB_GAP)
   + res_AU_PQ;

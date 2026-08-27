@@ -119,7 +119,16 @@ HOST_BRIDGE = {'pQ_nm': 100.0}
 # twin state -> production state. A NAME MATCH IS A HYPOTHESIS; each of these was checked
 # against both .mod files. Unmapped names are reported, never silently dropped.
 STATE = {
-    'AU_Y_GAP': 'yhat_nm', 'AU_I_GAP': 'i_gap', 'AU_I_GAP_LAG': 'i_gap_lag',
+    # ⭑⭑⭑ M5 STEP E. THIS EDIT IS BECAUSE THE OBJECT GENUINELY CHANGED, NOT TO KEEP A SCORE,
+    # and the driver (§2.4) requires that distinction to be stated here rather than assumed.
+    # The twin's companion member was AU_Y_GAP -- its AGGREGATE gap -- standing in for
+    # production's var_yhat_nm. M5 STEP E renamed the member to AU_YHAT_NM and bound it to the
+    # LIVE yhat_nm built at STEP D (au_pac.mod:2278, supply.mod:592). The RIGHT-HAND SIDE of
+    # this row is UNCHANGED: it mapped to 'yhat_nm' before and maps to 'yhat_nm' now, so the
+    # measurement is the same measurement and the score cannot move by this edit alone.
+    # ⛔ AU_Y_GAP gets NO entry: after the split it is not a companion member at all. If it
+    # ever reappears on the twin side, the unmapped-name report must surface it, not silence.
+    'AU_YHAT_NM': 'yhat_nm', 'AU_I_GAP': 'i_gap', 'AU_I_GAP_LAG': 'i_gap_lag',
     'AU_PI_GAP': 'pi_au_gap', 'AU_U_GAP': 'u_gap', 'AU_YH_RATIO': 'yh_ratio_hat',
     'AU_TAU_PAYG_GAP': 'tau_PAYG_gap', 'AU_RKB_GAP': 'rKB_hat', 'AU_PIW_GAP': 'pi_w_gap',
     'AU_IB_M_O': 'ib_m_hat',

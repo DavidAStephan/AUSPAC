@@ -238,3 +238,14 @@ DEFECT | eps_wdr | govt_consumption_pct | OPEN | tiers 13 (SIGN + magnitude). Ne
 DEFECT | eps_pibar_au | gdp_pct                | OPEN | NEW at M2. eps_pibar_au is a PERMANENT shock and carries 8 of the pre-M2 DEFECTs; §7 of the M2 driver measured its solver floor at 0.0580 (86 % of the ln(1.07) band), the largest of the 54 legs, so an exact port must land within ~1.7 % here. Candidate blocks: pQ / wages (the nominal chain), M4.
 DEFECT | eps_tot_perm | govt_consumption_pct   | OPEN | NEW at M2. eps_tot_perm is the other PERMANENT shock (floor 0.0495, 73 % of band). Government consumption is production's ECM (rule P66); the mining belief channel now transmits the commodity trend where it previously minted EXACTLY ZERO, so this leg moved for a reason the port explains. Candidate block: fiscal, M5.
 DEFECT | eps_wdr       | gdp_pct               | OPEN | NEW at M2. ⚠ shock_base_of.m's lr_AU_WDR_L case NETS gamma_x_w*dSG out of AU_X_O, so any new term reaching AU_X_O contaminates the eps_wdr normalisation base unless netted there too (standing trap, M2 driver §4). CHECK THAT FIRST before attributing this to a block.
+
+# ---------------------------------------------------------------------------------------------
+# ADJUDICATED 2026-08-27 (M5 STEP E, DECISION_RULE_M5E.md). ONE line, and it is PRE-EXISTING DEBT
+# SURFACED, NOT DAMAGE THIS STEP DID. eps_wdr/imports_pct was already DEFECT before M5 STEP E
+# (before-image: twin -0.012684 @Q11 against certified +0.251706 @Q200) and already had no row --
+# the §1.-166 re-adjudication named it only inside a COMMENT block (line ~179) and never wrote the
+# row, so Check Z's S3 has been reporting UNPINNED since then and nobody adjudicated it. Fixing a
+# guard finding that says 'adjudicate this' is not re-pinning a ratchet: OPEN licenses nothing and
+# Check Z still FAILS on it. Leaving it would be driver §6 trap 9 -- a standing red that trains you
+# to skip the guard.
+DEFECT | eps_wdr | imports_pct | OPEN | imports: SIGN + magnitude (tiers 13). Twin -0.019352 @Q9 against certified +0.251706 @Q200 -- production's response is a slow BUILD to a positive peak at the horizon, the twin's is a small early NEGATIVE. ⚠ shock_base_of.m's lr_AU_WDR_L case NETS gamma_x_w*dSG out of AU_X_O, the same caveat carried on eps_wdr/gdp_pct, so the import leg inherits a contaminated base as well as its own gap. Candidate block: imports. NOT touched at M5 STEP E -- the step moved this leg only from -0.012684 to -0.019352 with no verdict change.

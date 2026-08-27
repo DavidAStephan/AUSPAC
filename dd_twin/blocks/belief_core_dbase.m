@@ -60,7 +60,11 @@ function dbase = belief_core_dbase(dbase, pprod)
     if need('AU_YHAT_NMK_GAP')
         rho = pprod('rho_nmk'); bx = pprod('beta_nmk_xed'); bc = pprod('beta_nmk_c');
         fus = dbase.AU_YHAT_US.data / 100;     % AU_YHAT_US is PERCENT, the state FRACTION
-        fy  = dbase.AU_Y_GAP.data;             % stands in for b_yhat_nm, as everywhere
+        % ⭑ M5 STEP E: b_yhat_nm IS AU_YHAT_NM now -- the substitution is paid.
+        % ⚠ THIS BRANCH IS DEAD since M5 STEP B+C ships AU_YHAT_NMK_GAP from build_dbase.m,
+        % so need() stands down. It is repointed anyway: a dead branch left reading the old
+        % object is a stale artefact that reads as a fix, this repo's dominant failure mode.
+        fy  = dbase.AU_YHAT_NM.data;
         x = nan(size(fy));
         i0 = find(isfinite(fy) & isfinite(fus), 1);
         x(1:i0) = 0;                            % zero-mean gap: seed at 0, not at a forcing level

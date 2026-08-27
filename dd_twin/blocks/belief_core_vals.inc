@@ -16,9 +16,10 @@
 //   ibar
 //   pibar_us
 //   pi_us_gap
-// SUBSTITUTED, disclosed, NOT claimed as a port:
-//   b_yhat_nm -> AU_Y_GAP  production's is the NON-MINING market gap, the twin's is
-//   the AGGREGATE gap. M3 replaces it.
+// ⭑ PAID AT M5 STEP E: b_yhat_nm -> AU_YHAT_NM. The slot now carries production's
+//   NON-MINING MARKET gap (au_pac.mod:2278), not the twin's AGGREGATE gap. The
+//   aggregate AU_Y_GAP remains LIVE and unchanged for every reader whose production
+//   counterpart reads yhat_au. NO SUBSTITUTED ROWS REMAIN IN THIS CORE.
 
 
 bc_lambda_q               = 0.6769;
@@ -71,6 +72,6 @@ bc_beta_pc_m_belief       = 0.0193;
 // frozen literal h_pac_pQ_nm_var_pi_m_lag_1 = +3.194e-04.
 bc_rho_pm                 = 0.223;  // satellite; rho_pm_ne x 1 = 0.223
 bc_b_pm_s_belief          = 54.9;  // satellite; b_sr_pm x 100 = 54.94
-// DERIVED. AU_U_GAP is PERCENT and AU_Y_GAP is FRACTION, so the *100 is the
-// VISIBLE cross-class bridge the two-unit-classes doctrine requires.
+// DERIVED. AU_U_GAP is PERCENT and AU_YHAT_NM/AU_QM_GAP are FRACTION, so the *100 is
+// the VISIBLE cross-class bridge the two-unit-classes doctrine requires.
 bc_okun_map            = -11.43;

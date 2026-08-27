@@ -66,9 +66,14 @@ AU_IB_NM_HAT
 @#include "belief_core_decl.inc"
 
 varexo
-// ⚠ AU_Y_GAP WAS DECLARED HERE AND IS NOW ENDOGENOUS: it is a companion member, and a
-// var_model member must be endogenous. It is NOT cherrypicked, so the joint model still
-// takes AU_Y_GAP's LIVE law from blocks/supply.mod.
+// ⚠ AU_Y_GAP IS EXOGENOUS HERE AGAIN, AND THE ROUND TRIP IS THE ZIMIC SPLIT ARRIVING.
+// It was varexo, became a companion member (a var_model member must be endogenous), and at
+// M5 STEP E the companion member became AU_YHAT_NM -- production's actual var_yhat_nm. What
+// is left reading AU_Y_GAP in this block is the HOST leg au_binv_ygap*diff(AU_Y_GAP(-1)),
+// which is a LIVE regressor, not a companion state, so exogenous-from-dbase is correct and
+// cherrypick resolves it against the joint model's live identity (identities/model.inc:8).
+// ⭑ The idiom is imports.mod:47's; diff() on a varexo is dwelling.mod:326 / fiscal.mod:154.
+AU_Y_GAP
 res_b_ibhat
 // ⚠ AU_YER is GONE from this block as of §1.-77 and its absence is the point: the scale
 // driver moved from observed GDP to effective trend labour supply, so nothing here reads
@@ -165,7 +170,7 @@ au_binv_hat_w   = 1.0;
 // this companion carried, while the one state it did carry (rKB_hat) is 5.29 %.
 // `structural` is REQUIRED: the core's laws are contemporaneously triangular.
 // ⭑⭑⭑ M4 STEP B: the core's new state. This block already carries the FX/anchor trio.
-var_model(model_name = esat_binv, structural, eqtags = ['AU_IB_NM_O', 'AU_RKB_GAP', 'AU_IB_NM_HAT', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR', 'AU_PI_M']);
+var_model(model_name = esat_binv, structural, eqtags = ['AU_IB_NM_O', 'AU_RKB_GAP', 'AU_IB_NM_HAT', 'AU_YHAT_NM', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR', 'AU_PI_M']);
 
 pac_model(auxiliary_model_name = esat_binv, discount = au_beta_discount_binv, model_name = pac_binv);
 
@@ -226,15 +231,18 @@ model;
   // forcing term exactly. rho_ib_aux + (1-rho_ib_aux) = 1: a partial adjustment with UNIT
   // long-run weight, the same shape as var_ih and var_n, and the same CES unit elasticity
   // au_binv_scale already imposes. Asserted in business_inv.m.
-  // ⚠ SUBSTITUTION, DISCLOSED, NOT CLAIMED AS A PORT: AU_Y_GAP stands in for yhat_nm, the
-  // NON-MINING market gap. An OBJECT difference, not a unit one -- no bridge repairs it. It
-  // costs 10.71 % of this block's weight in ACCURACY, not in presence, and M3 STAGE B replaces
-  // it. ⭑ NOTE var_ib carries NO w_qn_* split at all, so if this block overshoots the way `ih`
-  // appeared to, the w_qn_* hypothesis cannot be the explanation.
+  // ⭑⭑⭑ M5 STEP E: THE SUBSTITUTION IS PAID. This leg read AU_Y_GAP, the twin's AGGREGATE
+  // gap, where aux_business_inv_nm.mod:192 writes yhat_nm -- the NON-MINING MARKET gap. It was
+  // disclosed here as an OBJECT difference no bridge could repair, worth 10.71 % of this
+  // block's |h|, and it is now production's own object (au_pac.mod:2278, built at M5 STEP D).
+  // ⛔ THE COEFFICIENT DOES NOT MOVE. var_ib carries NO w_qn_* split, so there is nothing to
+  // re-weight: (1-rho_ib_aux) multiplies the gap raw in production and raw here.
+  // ⚠ AND THE HOST LEG BELOW IS A DIFFERENT OBJECT AGAIN -- au_binv_ygap reads production's
+  // yhat_nm_dem (:2231), not yhat_nm. See its own comment; it is NOT repointed at this step.
   // ⭑ THIS PAYS THE rho_ib_aux S-3 DEBT: ported at production's compiled value, not estimated.
   [name='AU_IB_NM_HAT']
   AU_IB_NM_HAT = rho_ib_aux_w*AU_IB_NM_HAT(-1)
-               + (1 - rho_ib_aux_w)*(AU_Y_GAP(-1) + sigma_nm_w*AU_RKB_GAP(-1)) + res_b_ibhat;
+               + (1 - rho_ib_aux_w)*(AU_YHAT_NM(-1) + sigma_nm_w*AU_RKB_GAP(-1)) + res_b_ibhat;
 
   // The COMPOSITE target, BELIEF form -- what the mint sees.
   [name='AU_IB_NM_TARGET']
@@ -332,6 +340,16 @@ model;
   + au_ib_nm_pac_L1*diff(log(AU_IB_NM(-1)))
   + au_ib_nm_pac_L2*AU_DLN_IB1(-1)
   + pac_expectation(pac_binv)
+  // ⛔⛔ M5 STEP E: THIS LEG IS *NOT* REPOINTED, AND THE REFUSAL IS MEASURED. Production's
+  // :2231 reads ((yhat_nm_dem(-1)-yhat_nm_dem(-2))/w_qn_nm)*b3_ib, and au_binv_ygap ALREADY
+  // carries the /w_qn_nm fold (business_inv.m:144) -- so the coefficient is right and the
+  // OBJECT is wrong. The twin's AU_YHAT_NM_DEM cannot be spent: it TRENDS -0.0828 %/q,
+  // -10.85 pp across the sample, because AU_Q_NM_DEM_L carries the ported drift
+  // au_w_qn_nm*au_g_qnm (supply.mod:485, +0.4373 %/q, realising +0.366) while AU_QN_NM_L
+  // trends at the twin's own data rate (+0.770 %/q => +0.449 %/q share-scaled). Production
+  // makes the same difference stationary BY CONSTRUCTION (:3728 vs :2486). Through diff()
+  // the trend becomes a CONSTANT: wiring it would add a permanent -0.098 %/q bias to
+  // non-mining business-investment growth. DECISION_RULE_M5E.md §2; FINDINGS_M5_STEP_E.md.
   + au_binv_ygap*diff(AU_Y_GAP(-1))
   + au_binv_kacc*AU_Q_GAP(-1)
   + res_AU_IB_NM;

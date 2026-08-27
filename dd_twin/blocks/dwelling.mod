@@ -85,8 +85,13 @@ AU_IH_HAT
 
 varexo
 AU_POP_L
-// ⚠ AU_Y_GAP moved from varexo to the CORE's endogenous set: a var_model member must be
-// endogenous. NOT cherrypicked, so the joint model keeps supply.mod's LIVE law.
+// ⭑ M5 STEP E: AU_Y_GAP IS EXOGENOUS HERE AGAIN. It was varexo, became a companion member
+// (a var_model member must be endogenous), and at M5 STEP E the member became AU_YHAT_NM --
+// production's actual var_yhat_nm (aux_consumption.mod:143 lists it; `yhat_au` is an UNTAGGED
+// identity there, :180, and is NOT a member). What still reads AU_Y_GAP in this block is LIVE
+// and its production counterpart genuinely reads yhat_au, so exogenous-from-dbase is correct
+// and cherrypick resolves it against identities/model.inc:8.
+AU_Y_GAP
 AU_YER
 AU_ELS_L
 res_AU_IH
@@ -182,7 +187,7 @@ a_ih_hd_w    = 0.301;
 // h_pac_ih_* spans 20 states -- 19 shared core + ih_hat -- against the 3 this block carried,
 // which is why its REPRODUCED score was 1.1 % (Check B, register 1.-173(7)).
 // ⭑⭑⭑ M4 STEP B: the core's new state. This block already carries the FX/anchor trio.
-var_model(model_name = esat_ih, structural, eqtags = ['AU_IH_O', 'AU_HD_GAP', 'AU_IH_HAT', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR', 'AU_PI_M']);
+var_model(model_name = esat_ih, structural, eqtags = ['AU_IH_O', 'AU_HD_GAP', 'AU_IH_HAT', 'AU_YHAT_NM', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR', 'AU_PI_M']);
 
 pac_model(auxiliary_model_name = esat_ih, discount = au_beta_discount_ih, model_name = pac_ih);
 
@@ -286,8 +291,12 @@ model;
   // three sectors did not exist -- is GONE.
   // ⛔ NO BRIDGE: all four gaps are FRACTION and the weights are dimensionless.
   AU_IH_HAT = au_ih_hat_rho*AU_IH_HAT(-1)
+            // ⭑⭑⭑ M5 STEP E: the non-mining slot is AU_YHAT_NM, production's own yhat_nm
+            // (aux_housing_inv.mod:171 writes w_qn_nm*yhat_nm(-1)). Worth 24.95 % of this
+            // block's |h| -- the second-largest share in the twin. NO weight changes: the
+            // four still sum to EXACTLY 1.0, so a_ih_y is neither re-scaled nor redistributed.
             + au_ih_hat_y*( bc_w_qn_m*AU_QM_GAP(-1)
-                          + (bc_w_qn_nm + bc_w_qn_ag)*AU_Y_GAP(-1)
+                          + (bc_w_qn_nm + bc_w_qn_ag)*AU_YHAT_NM(-1)
                           + bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)
                           + bc_w_qn_dw*AU_YHAT_DW_GAP(-1) )
             + au_ih_hat_i*AU_I_GAP(-1) + au_ih_hat_pi*AU_PI_GAP(-1) + res_b_ihhat;
@@ -322,6 +331,10 @@ model;
   diff(log(AU_IH)) = au_ecm_pac_ih*(AU_IH_TARGET(-1) - log(AU_IH(-1)))
   + au_ih_pac_L1*diff(log(AU_IH(-1)))
   + pac_expectation(pac_ih)
+  // ⭑ M5 STEP E: THIS LEG CORRECTLY STAYS ON AU_Y_GAP. Production's :2186 is
+  // b3_ih*(yhat_au - yhat_au(-1)) -- the AGGREGATE gap -- and au_ih_ygap_sr = b3_ih with NO
+  // /w_qn_nm fold (dwelling.m:30). The absent fold is the signature: the four legs that DO
+  // carry it read yhat_nm_dem, these two do not. A global rename would be a category error.
   + au_ih_ygap_sr*diff(AU_Y_GAP)
   + au_ih_pop*diff(AU_POP_L)
   + au_ih_dy*diff(log(AU_YER))

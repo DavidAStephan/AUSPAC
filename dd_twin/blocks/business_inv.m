@@ -10,7 +10,8 @@ dbase.AU_IB_NM_tmp = log(dbase.AU_IB_NM);   % the O-target block is written in l
 
 % Ranges DERIVED from where every input of this block is observed.
 ok       = find(isfinite(dbase.AU_IB_NM.data) & isfinite(dbase.AU_RKB_GAP.data) ...
-              & isfinite(dbase.AU_ELS_L.data) & isfinite(dbase.AU_Y_GAP.data));   % §1.-77
+              & isfinite(dbase.AU_ELS_L.data) & isfinite(dbase.AU_Y_GAP.data) ...
+              & isfinite(dbase.AU_YHAT_NM.data));   % §1.-77; AU_YHAT_NM added M5 STEP E
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -85,7 +86,11 @@ assert(abs(dbase.AU_Q_GAP.data(find(isfinite(dbase.AU_Q_GAP.data),1,'last'))) < 
 rho_ibh   = pprod('rho_ib_aux');
 snw       = -pprod('sigma_nm') / pprod('uc_k_ss');          % == sigma_nm_w, rebuilt from source
 assert(abs(snw - pval('sigma_nm_w')) < 1e-12, 'AU_IB_NM_HAT history: sigma_nm_w rebuilt differently');
-force_ibh = dbase.AU_Y_GAP.data + snw * dbase.AU_RKB_GAP.data;
+% ⭑⭑⭑ M5 STEP E: THE FORCING IS AU_YHAT_NM, matching the equation, which now reads
+% production's own yhat_nm. ⛔ §6 trap 2 -- the equation and the history must agree, and it
+% broke WALL 1 at both of the last two steps. A history left on AU_Y_GAP would be a series
+% the equation cannot generate.
+force_ibh = dbase.AU_YHAT_NM.data + snw * dbase.AU_RKB_GAP.data;
 ibh = nan(size(force_ibh));
 i0  = find(isfinite(force_ibh), 1);
 ibh(1:i0) = force_ibh(i0);                                   % stationary start: no launch transient

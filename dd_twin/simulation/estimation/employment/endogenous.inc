@@ -6,6 +6,6 @@ var
 	AU_N_HAT
 	AU_N_O
 	AU_N_TARGET
-	AU_Y_GAP
+	AU_YHAT_NM
 	pe_n_hat
 	pe_n_o;

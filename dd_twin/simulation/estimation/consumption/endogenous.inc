@@ -8,8 +8,8 @@ var
 	AU_TAU_PAYG_GAP
 	AU_U_GAP
 	AU_WB_L
+	AU_YHAT_NM
 	AU_YH_RATIO
-	AU_Y_GAP
 	pe_c_tau
 	pe_i_gap
 	pe_ocor

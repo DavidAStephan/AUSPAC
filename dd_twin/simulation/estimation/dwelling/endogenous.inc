@@ -8,7 +8,7 @@ var
 	AU_PI_GAP
 	AU_QM_GAP
 	AU_YHAT_DW_GAP
+	AU_YHAT_NM
 	AU_YHAT_NMK_GAP
-	AU_Y_GAP
 	pe_ih_hat
 	pe_ih_o;

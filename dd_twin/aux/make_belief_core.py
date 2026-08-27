@@ -30,7 +30,8 @@ emitted -- they are listed in the generated header with the milestone that owns 
   piQ (DATA: non-mining VA deflator) · pi_m (M4: import-price block) ·
   yhat_nmk_gap, yhat_dw_gap (M3: the quasi-industries).
 One is SUBSTITUTED and says so: production's yhat_nm is the NON-MINING market gap; the twin's
-AU_Y_GAP is the AGGREGATE gap. That is disclosed, not claimed as a port, and M3 replaces it.
+AU_Y_GAP was the AGGREGATE gap. ⭑ PAID AT M5 STEP E: the row now names AU_YHAT_NM,
+production's own yhat_nm (au_pac.mod:2278), and no SUBSTITUTED row remains in this core.
 """
 import json, os, re, sys
 
@@ -41,7 +42,16 @@ OUT  = os.path.join(ROOT, 'dd_twin', 'blocks')
 # production b_* state -> (twin name, unit class). A NAME MATCH IS A HYPOTHESIS; every row here
 # was checked against both .mod files (register 1.-173(3), CONSTRUCTIBILITY_INVENTORY_M2.md).
 CORE = [
-    ('b_yhat_nm',   'AU_Y_GAP',      'fraction'),
+    # ⭑⭑⭑ M5 STEP E (DECISION_RULE_M5E.md). THE SUBSTITUTION IS PAID. This state IS
+    # production's var_yhat_nm -- an eqtags MEMBER of every satellite companion
+    # (aux_consumption.mod:143), while `yhat_au` is an UNTAGGED identity there (:180) and
+    # is NOT a member. So the h-slot h_pac_*_var_yhat_nm_lag_1 has always been this row,
+    # and until M5 STEP E the twin bound it to AU_Y_GAP, its AGGREGATE gap. STEP D built
+    # the LIVE AU_YHAT_NM (au_pac.mod:2278, supply.mod:592); this row now names it.
+    # ⛔ THIS IS A ZIMIC SPLIT, NOT A GLOBAL RENAME. AU_Y_GAP survives as the twin's LIVE
+    # aggregate gap and every equation whose production counterpart reads `yhat_au` still
+    # reads it (consumption :2134/:2137/:3348, dwelling :2186, iv_stock :3113).
+    ('b_yhat_nm',   'AU_YHAT_NM',    'fraction'),
     ('b_i_gap',     'AU_I_GAP',      'percent'),
     ('b_i_gap_lag', 'AU_I_GAP_LAG',  'percent'),
     ('b_pi_au_gap', 'AU_PI_GAP',     'percent'),
@@ -211,9 +221,10 @@ def main():
            "".join(f"//   {n:14} {w:5} {why}\n" for n, w, why in BLOCKED) +
            "// NOT EMITTED -- WEIGHTLESS, not blocked (|h| < 0.1 % of every block's vector):\n" +
            "".join(f"//   {n}\n" for n in ZERO_WEIGHT) +
-           "// SUBSTITUTED, disclosed, NOT claimed as a port:\n"
-           "//   b_yhat_nm -> AU_Y_GAP  production's is the NON-MINING market gap, the twin's is\n"
-           "//   the AGGREGATE gap. M3 replaces it.\n")
+           "// ⭑ PAID AT M5 STEP E: b_yhat_nm -> AU_YHAT_NM. The slot now carries production's\n"
+           "//   NON-MINING MARKET gap (au_pac.mod:2278), not the twin's AGGREGATE gap. The\n"
+           "//   aggregate AU_Y_GAP remains LIVE and unchanged for every reader whose production\n"
+           "//   counterpart reads yhat_au. NO SUBSTITUTED ROWS REMAIN IN THIS CORE.\n")
 
     # ---- declarations ---------------------------------------------------------------
     decl = [hdr, "\nvar"]
@@ -250,8 +261,8 @@ def main():
         note = f"  // satellite; {cn} x {mult:g} = {par[cn]*mult!r}" if cn in par else "  // satellite"
         vals.append(f"bc_{n:22} = {par[n]!r};{note}")
     okun = par['okun_coeff'] * (par['w_okun_m'] + par['w_okun_nm'] + par['w_okun_nmk']) * 100
-    vals.append("// DERIVED. AU_U_GAP is PERCENT and AU_Y_GAP is FRACTION, so the *100 is the")
-    vals.append("// VISIBLE cross-class bridge the two-unit-classes doctrine requires.")
+    vals.append("// DERIVED. AU_U_GAP is PERCENT and AU_YHAT_NM/AU_QM_GAP are FRACTION, so the *100 is")
+    vals.append("// the VISIBLE cross-class bridge the two-unit-classes doctrine requires.")
     vals.append(f"bc_okun_map            = {okun!r};")
     vals.append("")
     open(os.path.join(OUT, 'belief_core_vals.inc'), 'w').write("\n".join(vals))
@@ -266,9 +277,15 @@ def main():
          "",
          "  // b_yhat_nm (au_pac.mod:2075). The delta*b_yhat_us and phi_g_belief*b_g_gap legs are",
          "  // PORTED here -- earlier per-block companions DROPPED them (0.6 %/0.4 % of h).",
-         "  [name='AU_Y_GAP']",
-         "  AU_Y_GAP = bc_lambda_q*AU_Y_GAP(-1) - bc_sigma_q*(AU_I_GAP(-1) - AU_PI_GAP(-1))",
-         "           + bc_delta*(AU_YHAT_US(-1)/100) + bc_phi_g_belief*AU_G_GAP(-1) + res_bc_y_gap;",
+         "  // ⭑⭑⭑ M5 STEP E: THE STATE IS AU_YHAT_NM, NOT AU_Y_GAP. Only the NAME moved -- every",
+         "  // coefficient, lag and leg below is byte-identical to what shipped before, which is why",
+         "  // DECISION_RULE_M5E.md P2 predicts the minted h-vectors are UNCHANGED to 1e-12. What",
+         "  // changes is which LIVE series the joint model multiplies those h by: production's",
+         "  // yhat_nm (:2278) instead of the twin's aggregate yhat_au. corr(AU_YHAT_NM, AU_Y_GAP)",
+         "  // = +0.34 -- a genuinely different series, which is the whole point of the step.",
+         "  [name='AU_YHAT_NM']",
+         "  AU_YHAT_NM = bc_lambda_q*AU_YHAT_NM(-1) - bc_sigma_q*(AU_I_GAP(-1) - AU_PI_GAP(-1))",
+         "           + bc_delta*(AU_YHAT_US(-1)/100) + bc_phi_g_belief*AU_G_GAP(-1) + res_bc_yhat_nm;",
          "",
          "  // b_i_gap (:2097). Production writes -beta_u_belief*(100*b_u_gap) with b_u_gap in",
          "  // FRACTION; AU_U_GAP is already PERCENT, so the 100 lives in the state's units.",
@@ -280,9 +297,9 @@ def main():
          "  AU_I_GAP_LAG = AU_I_GAP(-1) + res_bc_i_gap_lag;",
          "",
          "  // b_pi_au_gap (:2103). ⭑ M3 STAGE B RESTORED THE FOUR-SECTOR DISTRIBUTION. This leg",
-         "  // read kappa_pi_belief*AU_Y_GAP at FULL weight -- exact in the AGGREGATE but with the",
-         "  // industry distribution lost, and it gave AU_Y_GAP a COMPONENT's law (b_yhat_nm,",
-         "  // :2075) together with an AGGREGATE's weight. That is the mechanical reason AU_Y_GAP",
+         "  // read kappa_pi_belief*(the y slot) at FULL weight -- exact in the AGGREGATE but with the",
+         "  // industry distribution lost, and it gave this slot a COMPONENT's law (b_yhat_nm,",
+         "  // :2075) together with an AGGREGATE's weight. That is the mechanical reason the slot",
          "  // read 2.06x in c, 1.63x in ih and 1.58x in pQ_nm, and why AU_QM_GAP -- read by NO",
          "  // equation -- minted EXACTLY ZERO in every block (Check J's class, in the core).",
          "  // ⛔ NO BRIDGE HERE: the weights are dimensionless and sum to EXACTLY 1.0 (w_qn_ag is",
@@ -301,7 +318,7 @@ def main():
          "  [name='AU_PI_GAP']",
          "  AU_PI_GAP = bc_lambda_pi_belief*AU_PI_GAP(-1)",
          "            + bc_kappa_pi_belief*( bc_w_qn_m*AU_QM_GAP(-1)",
-         "                                 + (bc_w_qn_nm + bc_w_qn_ag)*AU_Y_GAP(-1)",
+         "                                 + (bc_w_qn_nm + bc_w_qn_ag)*AU_YHAT_NM(-1)",
          "                                 + bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)",
          "                                 + bc_w_qn_dw*AU_YHAT_DW_GAP(-1) )",
          "            + bc_gamma_oil_belief*(100*AU_DPCOM(-1))",
@@ -313,7 +330,7 @@ def main():
          "  // splitting the combination preserves the total exactly and changes no unit.",
          "  [name='AU_U_GAP']",
          "  AU_U_GAP = bc_rho_u_gap*AU_U_GAP(-1)",
-         "           + bc_okun_map*( bc_w_okun_m*AU_QM_GAP + bc_w_okun_nm*AU_Y_GAP",
+         "           + bc_okun_map*( bc_w_okun_m*AU_QM_GAP + bc_w_okun_nm*AU_YHAT_NM",
          "                         + bc_w_okun_nmk*AU_YHAT_NMK_GAP )",
          "           + res_bc_u_gap;",
          "",
@@ -325,11 +342,11 @@ def main():
          "",
          "  // b_yhat_nmk_gap (:2090). DEMAND-DRIVEN: intl-education world demand (b_yhat_us) plus",
          "  // market demand (b_yhat_nm). ⚠ AU_YHAT_US is the twin's PERCENT copy of a production",
-         "  // FRACTION state, so the /100 bridge is the same one AU_Y_GAP's own law carries.",
+         "  // FRACTION state, so the /100 bridge is the same one AU_YHAT_NM's own law carries.",
          "  [name='AU_YHAT_NMK_GAP']",
          "  AU_YHAT_NMK_GAP = bc_rho_nmk*AU_YHAT_NMK_GAP(-1)",
          "                  + bc_beta_nmk_xed*(AU_YHAT_US(-1)/100)",
-         "                  + bc_beta_nmk_c*AU_Y_GAP(-1) + res_bc_yhat_nmk_gap;",
+         "                  + bc_beta_nmk_c*AU_YHAT_NM(-1) + res_bc_yhat_nmk_gap;",
          "",
          "  // b_yhat_dw_gap (:2093). A PURE AR(1) in the BELIEF block -- production's LIVE",
          "  // yhat_dw_gap (:2288) additionally reads ph_gap and yhat_nm_dem, and THAT is the law",

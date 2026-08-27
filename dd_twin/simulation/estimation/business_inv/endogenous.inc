@@ -6,6 +6,6 @@ var
 	AU_IB_NM_TARGET
 	AU_Q_GAP
 	AU_RKB_GAP
-	AU_Y_GAP
+	AU_YHAT_NM
 	pe_ibhat
 	pe_ibnm_o;

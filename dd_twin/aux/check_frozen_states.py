@@ -86,7 +86,11 @@ def main():
     frozen = []
     for s in states:
         live = (s in var) and (s in has_eq)
-        if NEG and s == 'AU_Y_GAP':      # the negative control: fake the busiest LIVE state frozen
+        # ⭑⭑⭑ M5 STEP E: REPOINTED FROM AU_Y_GAP TO AU_YHAT_NM. The core state was renamed,
+        # so this control would have named a state that is no longer in core_states() and
+        # would have SILENTLY STOPPED FIRING -- a control that cannot fail is worse than no
+        # control (driver §6 trap 9). DECISION_RULE_M5E.md P6 is the positive test of it.
+        if NEG and s == 'AU_YHAT_NM':    # the negative control: fake the busiest LIVE state frozen
             live = False
         if not live:
             frozen.append(s)
@@ -95,7 +99,7 @@ def main():
     ok = True
     print("dd-twin CHECK F -- the FROZEN-BELIEF-STATE guard (production's Check J, one level up)")
     if NEG:
-        print("  ⚠ NEGATIVE CONTROL MODE: AU_Y_GAP -- ENDOGENOUS and the busiest state in every")
+        print("  ⚠ NEGATIVE CONTROL MODE: AU_YHAT_NM -- ENDOGENOUS and the busiest state in every")
         print("    vector -- is forced frozen in memory. THIS MUST FAIL.")
     print(f"  core declares {len(states)} state(s); {len(frozen)} are NOT endogenous in the joint model\n")
 
