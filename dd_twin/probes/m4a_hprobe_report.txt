@@ -1,0 +1,140 @@
+dd-twin M4 STEP A — THE eps_s/consumption_pct PROBE
+pre-registered: research/dd_twin_irf_replication_2026-08-24/DECISION_RULE_M4A.md
+driver §2.2b  : research/WORKFLOW_dd_twin_M4_LABOUR_NOMINAL_FX.md
+run stamp: 2026-08-27 09:14:25
+
+PRODUCTION IS READ-ONLY AND IS NOT RUN. This probe patches only the GENERATED joint
+model's h_pac_consumption_* literals, and restores the file at the end.
+
+h-vector: 75 literals now, 45 at HEAD
+FROZEN in the joint model (varexo) : AU_YHAT_NMK_GAP, AU_YHAT_DW_GAP, AU_G_GAP
+MOVING in the joint model (endo)   : AU_Y_GAP, AU_U_GAP, AU_I_GAP, AU_PI_GAP, AU_QM_GAP, AU_YHAT_US, AU_DPCOM
+
+UNIFORM VARIANT RULE: restore state X's h to its HEAD value (0 if absent at HEAD),
+leave every other h at M3 STAGE C's. "restore" and "zero" are ONE operation.
+
+V0                  0 literal(s) repatched  peak   +0.615133 @Q32    Q200   +0.020948  normerr 0.0000%
+                  CONTROL 1 — must reproduce the battery
+
+VC_frozen           9 literal(s) repatched  peak   +0.615181 @Q32    Q200   +0.020947  normerr 0.0000%
+                  CONTROL 2 — must be BIT-IDENTICAL to V0
+                  states: AU_G_GAP, AU_YHAT_DW_GAP, AU_YHAT_NMK_GAP
+
+VR_AU_Y_GAP         3 literal(s) repatched  peak   -0.666776 @Q10    Q200   +0.021228  normerr 0.0000%
+                  CONTROL 3 (negative) — the SAME edit on a MOVING state; must MOVE the leg
+                  states: AU_Y_GAP
+
+VR_AU_U_GAP         3 literal(s) repatched  peak   +0.613760 @Q32    Q200   +0.020925  normerr 0.0000%
+                  bisection
+                  states: AU_U_GAP
+
+VR_AU_I_GAP         3 literal(s) repatched  peak   +0.625446 @Q32    Q200   +0.020691  normerr 0.0000%
+                  bisection
+                  states: AU_I_GAP
+
+VR_AU_PI_GAP        3 literal(s) repatched  peak   +0.615977 @Q32    Q200   +0.020971  normerr 0.0000%
+                  bisection
+                  states: AU_PI_GAP
+
+VR_AU_QM_GAP        3 literal(s) repatched  peak   +0.615101 @Q32    Q200   +0.020950  normerr 0.0000%
+                  bisection
+                  states: AU_QM_GAP
+
+VR_AU_YHAT_US       3 literal(s) repatched  peak   +0.615105 @Q32    Q200   +0.020949  normerr 0.0000%
+                  bisection
+                  states: AU_YHAT_US
+
+VR_AU_DPCOM         3 literal(s) repatched  peak   +0.615160 @Q32    Q200   +0.020947  normerr 0.0000%
+                  bisection
+                  states: AU_DPCOM
+
+VH_all             30 literal(s) repatched  peak   -0.663914 @Q10    Q200   +0.020968  normerr 0.0000%
+                  DECISIVE — is the h-vector the whole cause?
+                  states: AU_DPCOM, AU_G_GAP, AU_I_GAP, AU_PI_GAP, AU_QM_GAP, AU_U_GAP, AU_YHAT_DW_GAP, AU_YHAT_NMK_GAP, AU_YHAT_US, AU_Y_GAP
+
+VX_reroute         20 literal(s) repatched  peak   -0.656157 @Q10    Q200   +0.021180  normerr 0.0000%
+                  AMENDMENT — reroute the FROZEN h onto AU_Y_GAP (an upper bound on the M3 repair)
+                  states: AU_G_GAP, AU_YHAT_DW_GAP, AU_YHAT_NMK_GAP, AU_Y_GAP
+
+
+================================================================================
+RESULTS
+================================================================================
+  certificate                            -0.295370 @Q6
+  baseline 5b3065d7 (REFERENCE ONLY)     -0.659989 @Q10
+  battery, landed tree (CONTROL 1)       +0.615133 @Q32
+
+  variant                  peak     @Q         Q200   move vs V0   role
+  --------------------------------------------------------------------------------------------------------------
+  V0                  +0.615133     32    +0.020948    +0.000000   CONTROL 1 — must reproduce the battery
+  VC_frozen           +0.615181     32    +0.020947    +0.000048   CONTROL 2 — must be BIT-IDENTICAL to V0
+  VR_AU_Y_GAP         -0.666776     10    +0.021228    -1.281910   CONTROL 3 (negative) — the SAME edit on a MOVING state; must MOVE the leg
+  VR_AU_U_GAP         +0.613760     32    +0.020925    -0.001373   bisection
+  VR_AU_I_GAP         +0.625446     32    +0.020691    +0.010313   bisection
+  VR_AU_PI_GAP        +0.615977     32    +0.020971    +0.000844   bisection
+  VR_AU_QM_GAP        +0.615101     32    +0.020950    -0.000032   bisection
+  VR_AU_YHAT_US       +0.615105     32    +0.020949    -0.000028   bisection
+  VR_AU_DPCOM         +0.615160     32    +0.020947    +0.000027   bisection
+  VH_all              -0.663914     10    +0.020968    -1.279048   DECISIVE — is the h-vector the whole cause?
+  VX_reroute          -0.656157     10    +0.021180    -1.271290   AMENDMENT — reroute the FROZEN h onto AU_Y_GAP (an upper bound on the M3 repair)
+
+CONTROLS
+  CONTROL 1  V0 reproduces the battery (+0.615133 @Q32)         : true
+  CONTROL 2  VC_frozen is BIT-IDENTICAL to V0                 : false
+             a varexo state takes the SAME path shocked and unshocked, so its h
+             cancels EXACTLY in the difference -- 0.010702 of effective loading zeroed.
+             ⛔ KILL-2 FIRED AS PRE-REGISTERED. The move is +4.799e-05 (7.80e-05 relative),
+             against CONTROL 3's -1.282e+00 on the SAME edit applied to a MOVING state
+             -- a ratio of 26712 x. THE DIAGNOSTIC BELOW SAYS WHICH MEANING IT HAS.
+
+  ⭑ CONTROL 2 DIAGNOSTIC — is a FROZEN state actually frozen? (shocked minus unshocked)
+    variant          max|d frozen path|    pass-1 norm base b1
+    V0                        0.000e+00                      1
+    VC_frozen                 0.000e+00                      1
+    VR_AU_Y_GAP               0.000e+00                      1
+    VR_AU_U_GAP               0.000e+00                      1
+    VR_AU_I_GAP               0.000e+00                      1
+    VR_AU_PI_GAP              0.000e+00                      1
+    VR_AU_QM_GAP              0.000e+00                      1
+    VR_AU_YHAT_US             0.000e+00                      1
+    VR_AU_DPCOM               0.000e+00                      1
+    VH_all                    0.000e+00                      1
+    VX_reroute                0.000e+00                      1
+    ⇒ EXACTLY 0 in every row means the three varexo states take the SAME path shocked and
+      unshocked, so their h cancels in the difference and the endo/exo classification is
+      RIGHT. Any residual leg move is then the NONLINEAR rescaling of everything else --
+      the twin is nonlinear (shock_battery.m says so where it builds its TWO-PASS
+      normalisation), and a bit-identity control is a LINEAR-model control.
+  CONTROL 3  VR_AU_Y_GAP MOVES the leg -- the SAME edit on a MOVING state, so
+             CONTROL 2's null cannot be a silently broken patcher   : true
+  CONTROL 4  every patched literal asserted against the COMPILED M_.params : True
+  RESTORE    consumption_joint.mod byte-identical to the pre-probe file    : true
+
+PREDICTIONS (DECISION_RULE_M4A §5)
+  P1 V0 = +0.615133 @Q32                       : true
+  P2 VC bit-identical to V0                    : false
+  P3 VH_all is RIGHT-SIGNED (negative)         : true   (peak -0.663914 @Q10)
+  P4 VR_AU_Y_GAP alone flips the sign negative : true   (peak -0.666776 @Q10)
+  P5 no OTHER single-state variant flips       : true
+  P6 additivity: sum of single-state moves -1.272160 vs VH move -1.279048 (ratio 0.995)
+     ⚠ WARNING-grade only -- the twin is NONLINEAR and this is NOT a wall.
+
+M4A HPROBE: KILL-2 (CONTROL 2: a FROZEN state's h MOVED the leg -- the endo/exo classification is WRONG and the whole decomposition is VOID)
+
+--------------------------------------------------------------------------------
+⚖ ADJUDICATION OF KILL-2 — the clause FIRED, and the REASON IT STATES IS REFUTED
+--------------------------------------------------------------------------------
+KILL-2 asserts: "the endo/exo classification is WRONG and the decomposition is VOID."
+THE DIAGNOSTIC MEASURES OTHERWISE, and it was added to settle exactly this:
+  * max|shocked - unshocked| over the three varexo states is EXACTLY 0.000e+00 in
+    EVERY variant ⇒ they ARE frozen; their h cancels in the difference exactly.
+  * the pass-1 normalisation base is IDENTICAL (1) in every variant ⇒ the residual
+    is not a rescaling artefact either.
+  * VC moves the leg by +4.799e-05; the SAME edit on a MOVING state moves it by -1.282e+00.
+⇒ THE CLASSIFICATION IS RIGHT AND THE CONTROL'S TOLERANCE WAS WRONG. Bit-identity is
+  a LINEAR-model control. Zeroing an additive term that is common to both runs shifts
+  the LEVEL both paths sit at, and this model takes LOGS -- so the DIFFERENCE of two
+  paths is not invariant to it. shock_battery.m says "THE TWIN IS NONLINEAR" two lines
+  above the two-pass normalisation this probe copied, and I wrote the control anyway.
+⇒ THE DECOMPOSITION BELOW IS NOT VOID. Recorded as a MIS-SPECIFIED CONTROL, not as a
+  passing one, and the token above still reads KILL-2.

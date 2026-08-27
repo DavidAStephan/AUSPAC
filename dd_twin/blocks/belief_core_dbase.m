@@ -16,6 +16,15 @@ function dbase = belief_core_dbase(dbase, pprod)
 
     need = @(n) ~ismember(n, dbase.name);
 
+    % ⭑ M4 STEP B. `pcore` reads a bc_* value out of the GENERATED belief_core_vals.inc.
+    % ⛔ WHY NOT `pprod`: rho_pm and b_pm_s_belief are ABSENT from the compiled production model
+    % -- they live only in the satellite dynare/aux/aux_consumption.mod, which is the whole of
+    % FINDINGS_M4_STEP_A.md §6.2 and the reason DECISION_RULE_M4B.md §0 had to be ruled. Reading
+    % them from the generated .inc means the history and the EQUATION use ONE source; a second
+    % hand-copy here is exactly this repo's dominant failure mode.
+    corevals = fileread(fullfile(fileparts(mfilename('fullpath')), 'belief_core_vals.inc'));
+    pcore = @(nm) local_pcore(corevals, nm);
+
     % AU_S_GAP_LAG — production's b_s_gap_lag (au_pac.mod:2084) is a pure lag copy.
     if need('AU_S_GAP_LAG')
         s = dbase.AU_S_GAP.data;
@@ -87,11 +96,44 @@ function dbase = belief_core_dbase(dbase, pprod)
         dbase.AU_YHAT_DW_GAP = dseries(x, dbase.dates(1), 'AU_YHAT_DW_GAP');
     end
 
+    % ---- M4 STEP B. AU_PI_M is the MILESTONE state, and it is the EASIEST of the constructed
+    % ones: unlike AU_YHAT_NMK_GAP / AU_YHAT_DW_GAP it has REAL OBSERVED FORCING (the twin's own
+    % FX gap), so its history is its own ported law run on data -- no proxy, no stand-in.
+    % ⛔⛔ THE /100 IS THE SAME LOAD-BEARING BRIDGE THE EQUATION CARRIES, FOR THE SAME REASON:
+    % production's b_pm_s_belief = 54.9 is calibrated on a FRACTION s_gap and AU_S_GAP is
+    % PERCENT (build_dbase.m:603-604). Omitting it here would make the HISTORY 100x too
+    % volatile while the EQUATION was right -- the two must agree or the NLS fits a fiction.
+    % ⚠ AU_PI_M is a LEVEL (an inflation rate, mean pi_ss_au), NOT a zero-mean gap, so it seeds
+    % at bc_pi_ss_au rather than at 0 -- the AU_PIBAR class, not the AU_YHAT_NMK_GAP class.
+    if need('AU_PI_M')
+        rho = pcore('rho_pm'); bpm = pcore('b_pm_s_belief'); pss = pcore('pi_ss_au');
+        sg  = dbase.AU_S_GAP.data;
+        x   = nan(size(sg));
+        i0  = find(isfinite(sg), 1);
+        x(1:i0+1) = pss;                        % the state's own mean, not zero
+        for t = i0+2:numel(sg)
+            if isfinite(sg(t-1)) && isfinite(sg(t-2))
+                x(t) = rho*x(t-1) + (1-rho)*pss + bpm*((sg(t-1) - sg(t-2))/100);
+            else
+                x(t) = x(t-1);
+            end
+        end
+        dbase.AU_PI_M = dseries(x, dbase.dates(1), 'AU_PI_M');
+    end
+
     % The guard the comment above promises. A constant series here would be a silent
     % wired-but-weightless channel, so it is an ERROR, not a warning.
-    for nm = {'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP'}
+    for nm = {'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_PI_M'}
         d = dbase.(nm{1}).data; d = d(isfinite(d));
         assert(~isempty(d) && std(d) > 0, ...
             'belief_core_dbase: %s has no variation — it would mint a loading of exactly zero', nm{1});
     end
+end
+
+function v = local_pcore(txt, nm)
+% Parse `bc_<nm> = <value>;` out of the GENERATED belief_core_vals.inc. Never a default:
+% a missing value is an ERROR, for the reason make_belief_core.py refuses one.
+    t = regexp(txt, ['(?m)^\s*bc_' nm '\s*=\s*(-?[\d.]+(?:[eE][-+]?\d+)?)\s*;'], 'tokens', 'once');
+    assert(~isempty(t), 'belief_core_dbase: bc_%s not found in belief_core_vals.inc', nm);
+    v = str2double(t{1});
 end

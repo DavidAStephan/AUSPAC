@@ -163,3 +163,17 @@ SCOPED   dd_twin/blocks/dwelling.m|AU_I_GAP|6b2b9cd43e           # "no native AR
 SCOPED   dd_twin/blocks/employment.m|AU_N_HAT|760f69fa38         # the history std() > 0 assert again. AU_N_HAT is driven by its own lag, AU_Y_GAP(-1) and AU_DPOP_BAR(-1).
 SCOPED   dd_twin/blocks/employment.m|AU_DPOP_BAR|3ae2f86224      # A PROXIMITY HIT: the flagged line is a report label for a DIFFERENT parameter ("au_n_dy <- RETIRED: production has no GDP-growth host leg"). It says nothing about AU_DPOP_BAR, which carries production's var_dln_pop_bar at rho_pop = 0.5579.
 SCOPED   dd_twin/blocks/employment.m|AU_N_TARGET|4302da1cde      # "there is NO _LIVE twin" is a claim about the absence of a ZIMIC RENAME, not about drivers. It is TRUE and load-bearing: production's belief and live employment targets agree on every leg this port carries, so a rename would be decoration (unlike dwelling and business_inv, which both need one). AU_N_TARGET = AU_N_O + au_n_hat_w*AU_N_HAT.
+
+# --- M3 STAGE C (2026-08-27, register §1.-178) ------------------------------------------------
+# ⭑ CHECK T FIRED ON FIVE NEW CANDIDATES, ALL OF THEM THIS STEP'S OWN NEW PROSE, and FOUR were
+# fixed by REWRITING rather than by pinning — the pin header's own instruction:
+#   * consumption.mod:309 AU_I_GAP / AU_I_GAP_LAG matched `own residual` inside "plus the core's
+#     own residual on the lag copy" — a POSITIVE statement about what the core ADDS, which read
+#     as an absence claim to the guard and would have read that way to a person. Reworded.
+#   * consumption.mod:222 AU_S_GAP / AU_PIBAR matched `have no` inside "have NO reader anywhere in
+#     the core". True of the BELIEF CORE and false of the JOINT MODEL, where all three carry LIVE
+#     laws — the §1.-173 belief-vs-live class, and Check T resolves drivers in the JOINT model.
+#     Reworded to put the scope inside the sentence instead of leaving it to the reader.
+# The one below is genuinely SCOPED and could not be reworded away without losing the point.
+SCOPED      dd_twin/blocks/consumption.mod|AU_YH_RATIO|fd9f6fc066            # the subject is the RETIRED PARAMETER w_qn_c_sum ("the collapsed sum has no reader here"), not AU_YH_RATIO's drivers — which C6 has just INCREASED from one to five (AU_QM_GAP, AU_Y_GAP, AU_YHAT_NMK_GAP, AU_YHAT_DW_GAP, AU_U_GAP), exactly as the same comment says two lines up
+SCOPED      dd_twin/blocks/consumption.mod|AU_Y_GAP|b6ae600b48            # the subject is THE BELIEF VAR's lack of a `yhat_au` STATE ("the belief VAR has no yhat_au state") — a true absence claim about a DIFFERENT object, and the reason production's companion writes the four-sector combination out by hand while its LIVE law (au_pac.mod:2137) loads the aggregate. It is not a claim about AU_Y_GAP's drivers, which the same paragraph relies on being live.

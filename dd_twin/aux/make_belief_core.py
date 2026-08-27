@@ -32,7 +32,7 @@ emitted -- they are listed in the generated header with the milestone that owns 
 One is SUBSTITUTED and says so: production's yhat_nm is the NON-MINING market gap; the twin's
 AU_Y_GAP is the AGGREGATE gap. That is disclosed, not claimed as a port, and M3 replaces it.
 """
-import json, os, sys
+import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OBJ  = os.path.join(ROOT, 'dynare', 'aux', 'model_object.json')
@@ -53,12 +53,27 @@ CORE = [
     # PURE AR(1). Both are constructible with ZERO new data. The BLOCKED rows are WITHDRAWN.
     ('b_yhat_nmk_gap','AU_YHAT_NMK_GAP','fraction'),
     ('b_yhat_dw_gap', 'AU_YHAT_DW_GAP', 'fraction'),
-    ('b_s_gap',     'AU_S_GAP',      'fraction'),
-    ('b_s_gap_lag', 'AU_S_GAP_LAG',  'fraction'),
+    # ⛔⛔ RELABELLED `percent` AT M4 STEP B, AND THE OLD LABEL WAS WRONG, NOT MERELY IMPRECISE.
+    # build_dbase.m:603-604 builds AU_S_GAP = -(100*log(twi) - mean) -- a 100x log deviation.
+    # Independently, shock_index.csv normalises a 10 % appreciation to target_size -10.0000 on
+    # q1_AU_S_GAP against production's own impulse_R0 -0.094184 on the SAME object: -10 vs
+    # -0.094 is the two unit classes side by side. Production's s_gap is FRACTION.
+    # ⭑ It was INERT until this step because NO core equation read the state -- which is exactly
+    # the inertness var_pi_m removes. See nc_m4b_control.py legs A1-A3.
+    ('b_s_gap',     'AU_S_GAP',      'percent'),
+    ('b_s_gap_lag', 'AU_S_GAP_LAG',  'percent'),
     ('b_g_gap',     'AU_G_GAP',      'fraction'),
     ('b_yhat_us',   'AU_YHAT_US',    'percent'),   # TWIN class; production's b_yhat_us is FRACTION -> /100 bridges below
     ('dln_pcom',    'AU_DPCOM',      'percent'),
     ('pibar_au',    'AU_PIBAR',      'percent'),
+    # ⭑⭑⭑ M4 STEP B. pi_m was a BLOCKED row and ITS REASON WAS MISCLASSIFIED: it cited
+    # au_pac.mod:3056, the LIVE import-price law (a two-way weighted composite), for a row this
+    # generator builds from the BELIEF block. aux_consumption.mod:216's var_pi_m is an AR(1) in
+    # a Delta-s ERPT leg and reads ONLY s_gap and s_gap_lag -- BOTH ALREADY IN THE CORE. That is
+    # the same error M3 STAGE B withdrew for b_yhat_nmk_gap / b_yhat_dw_gap, and it is the M4
+    # driver's own trap §6.8: CLASSIFY FROM THE EQUATION THE INSTRUMENT READS.
+    # ⭑ pi_m has no b_* copy; like dln_pcom / pibar_au it is companion-only in production.
+    ('pi_m',        'AU_PI_M',       'percent'),
 ]
 # ⛔ DELIBERATELY NOT IN THE CORE, and NOT because they are blocked -- because they are
 # WEIGHTLESS. Measured across all six of production's frozen vectors: `ibar`, `pibar_us`,
@@ -69,8 +84,15 @@ CORE = [
 ZERO_WEIGHT = ['ibar', 'pibar_us', 'pi_us_gap']
 BLOCKED = [
     ('piQ',          'DATA', 'the non-mining VA deflator; the twin AU_PQ is au_cpi (build_dbase.m:57)'),
-    ('pi_m',         'M4',   'the import-price block (au_pac.mod:3056 is a two-way weighted composite)'),
 ]
+# ⛔ WITHDRAWN AT M4 STEP B, recorded rather than deleted:
+#   ('pi_m', 'M4', 'the import-price block (au_pac.mod:3056 is a two-way weighted composite)')
+# The reason cited the LIVE law for a row built from the BELIEF block (see the CORE entry). The
+# ACTUAL blocker was never the import-price block -- it was PROVENANCE: rho_pm and
+# b_pm_s_belief are ABSENT from the compiled model and live only in the satellite. SAT_PARAMS
+# below is the ruled mechanism for that (DECISION_RULE_M4B.md §0).
+# ⚠ `piQ` HITS THE SAME PROVENANCE WALL when its DATA question is answered: rho_piQ is
+# satellite-only too. Its row stays DATA because the SERIES is the binding constraint.
 # ⚠ WEIGHT IS NOT COUNT. By COUNT the shared core is 88 % of the belief layer's state-slots;
 # by WEIGHT it is 30 %, and it swings from 0.8 % (ib_m) to 75.8 % (ib_nm) across blocks. The
 # other 70 % lives in each block's OWN TARGET LAW -- var_c, var_ib, var_ih, var_n, var_piQ,
@@ -82,12 +104,65 @@ PARAMS = ['lambda_q', 'sigma_q', 'delta', 'phi_g_belief', 'rho_g_belief', 'rho_s
           'rho_u_gap', 'okun_coeff', 'lambda_q_us_belief', 'w_okun_m', 'w_okun_nm',
           'w_okun_nmk', 'w_qn_m', 'w_qn_nm', 'w_qn_ag', 'w_qn_nmk', 'w_qn_dw',
           'rho_nmk', 'rho_dw', 'beta_nmk_xed', 'beta_nmk_c', 'lambda_ibar', 'lambda_pibar', 'lambda_pibar_us', 'lambda_pi_us',
-          'kappa_pi_us', 'i_ss', 'pi_ss_au', 'pi_ss_us', 'rho_pcom']
+          'kappa_pi_us', 'i_ss', 'pi_ss_au', 'pi_ss_us', 'rho_pcom',
+          # M4 STEP B: the loading ONTO pi_m. ⭑ Production's compiled model carries the loading
+          # onto the blocked states but NOT their own laws -- which is the whole shape of §6.2's
+          # provenance finding.
+          'beta_pc_m_belief']
+
+# ⭑⭑⭑ SATELLITE-READ COEFFICIENTS — the M4 STEP B mechanism, ruled in DECISION_RULE_M4B.md §0.
+#
+# WHY THIS EXISTS. production's au_pac.mod carries a companion copy (`*_belief`) of every
+# coefficient for the states this core already emits. For the two BLOCKED states it carries the
+# LOADING ONTO them (alpha_pc_belief, beta_pc_m_belief) but NOT THEIR OWN LAWS: `rho_pm`,
+# `b_pm_s_belief` and `rho_piQ` are ABSENT from the compiled model and exist only in the
+# satellite. So `pi_m` cannot be emitted from model_object.json alone.
+#
+# ⭑ THE RULING, AND WHY IT IS A NARROWING RATHER THAN A LICENCE. dynare/aux/aux_consumption.mod
+# IS production, IS read-only, and this generator ALREADY reads it for every equation it emits,
+# cited line by line. Only its VALUES came from elsewhere. Three conditions hold:
+#   (1) the value is PARSED here, never typed  -- the never-hand-copy rule, extended;
+#   (2) every value prints a COMPILED CROSS-CHECK on every run, so a divergence is VISIBLE;
+#   (3) the port is accepted ONLY against production's own frozen literals (Check B's pi_m row).
+# ⛔ It does NOT license reading the satellite for anything a compiled value exists for. Where
+# both exist the COMPILED MODEL WINS -- Check N's doctrine, unchanged.
+#
+# ⚠⚠ AND (2) IS NOT DECORATION. `b_pm_s_belief = 54.9` while its OWN comment derives it as
+# b_sr_pm x 100 = 54.94. A twin that DERIVED the value would not reproduce production's
+# companion. Nothing else guards these: Check N PASSes and never names them, because its S1
+# compares SHARED names and these are satellite-only by construction.
+# ⚠ THE OVERRIDE EXISTS SO THE NEGATIVE CONTROL NEED NOT TOUCH PRODUCTION. Its first version
+# edited dynare/aux/aux_consumption.mod in place and restored it byte-identically -- which
+# WORKED, and which is still the wrong shape for a file the charter calls READ-ONLY. The
+# control now points this variable at a TEMP COPY instead. Production is never written.
+SAT_FILE = os.environ.get('DD_TWIN_SAT_FILE') or os.path.join(ROOT, 'dynare', 'aux', 'aux_consumption.mod')
+SAT_PARAMS = ['rho_pm', 'b_pm_s_belief']
+SAT_CROSSCHECK = {
+    # satellite name -> (compiled name, multiplier, what the relation is)
+    'rho_pm':         ('rho_pm_ne', 1.0,   'the live NON-ENERGY import-price AR; the satellite matches it'),
+    'b_pm_s_belief':  ('b_sr_pm',   100.0, 'the satellite comments it as b_sr_pm x100 (fraction->percent); '
+                                           'it is ROUNDED, so a derivation would NOT reproduce production'),
+}
+
+
+def read_satellite(names, path):
+    """Parse `name = value;` assignments out of a production satellite .mod. Never a default."""
+    txt = re.sub(r'//[^\n]*', '', open(path).read())
+    out = {}
+    for n in names:
+        m = re.search(r'(?<![A-Za-z0-9_])' + re.escape(n) + r'\s*=\s*(-?[\d.]+(?:[eE][-+]?\d+)?)\s*;', txt)
+        if m:
+            out[n] = float(m.group(1))
+    return out
 
 BANNER = ("// ============================================================================\n"
           "// GENERATED by dd_twin/aux/make_belief_core.py -- DO NOT EDIT BY HAND.\n"
           "// Regenerate after any change to dynare/aux/model_object.json.\n"
-          "// Every value below is read from THE COMPILED PRODUCTION MODEL; every equation is\n"
+          "// Every value below is read from PRODUCTION -- from the COMPILED MODEL\n"
+          "// (dynare/aux/model_object.json) except the two marked `satellite` in\n"
+          "// belief_core_vals.inc, which exist ONLY in dynare/aux/aux_consumption.mod and are\n"
+          "// PARSED from it with a compiled cross-check printed on every run (M4 STEP B).\n"
+          "// Every equation is\n"
           "// production's own INSULATED BELIEF VAR (au_pac.mod:2074-2108), cited per line.\n"
           "// ============================================================================\n")
 
@@ -103,6 +178,30 @@ def main():
         print("make_belief_core: ABSENT from the compiled model, refusing to emit a default:",
               ", ".join(missing), file=sys.stderr)
         return 1
+
+    # ---- the SATELLITE-read coefficients (DECISION_RULE_M4B.md §0) ----------------------
+    sat = read_satellite(SAT_PARAMS, SAT_FILE)
+    sat_missing = [n for n in SAT_PARAMS if n not in sat]
+    if sat_missing:
+        print("make_belief_core: ABSENT from the satellite too, refusing to emit a default:",
+              ", ".join(sat_missing), file=sys.stderr)
+        return 1
+    # ⭑ CONDITION (2): print the compiled cross-check for EVERY satellite value, EVERY run.
+    # A divergence must be VISIBLE at generation time, not discovered by a failing IRF later.
+    xchk = []
+    for n in SAT_PARAMS:
+        cn, mult, why = SAT_CROSSCHECK[n]
+        if cn in par:
+            derived = par[cn] * mult
+            rel = abs(sat[n] - derived) / abs(derived) if derived else float('inf')
+            xchk.append(f"  {n:16} = {sat[n]!r:22} satellite  |  {cn} x {mult:g} = {derived!r}"
+                        f"  ->  {'EXACT' if rel < 1e-12 else f'DIVERGES {100*rel:.3f} %'}")
+            xchk.append(f"  {'':16}   {why}")
+        else:
+            xchk.append(f"  {n:16} = {sat[n]!r:22} satellite  |  no compiled counterpart ({cn} absent)")
+    print("make_belief_core: SATELLITE-READ COEFFICIENTS (ruled M4 STEP B; parsed, never typed)")
+    print("\n".join(xchk))
+    par = dict(par, **sat)
     stamp = d.get('stamp', {})
 
     hdr = (BANNER +
@@ -125,6 +224,12 @@ def main():
         decl.append(f"res_bc_{tn[3:].lower():14}// shock to {tn}")
     decl.append(";\n\nparameters")
     decl += [f"bc_{n}" for n in PARAMS]
+    # ⭑ M4 STEP B. The SATELLITE-read values need a DECLARATION as well as a value, and the
+    # first version of this change emitted only the value -- Dynare then failed the whole block
+    # with `Unknown symbol: bc_rho_pm`. Cheap to fix, cheap to miss: nc_m4b_control.py leg F1
+    # now asserts every bc_* the EQUATIONS use is DECLARED, MATLAB-free, before any run.
+    decl += [f"bc_{n}   // SATELLITE-read (dynare/aux/aux_consumption.mod); see the vals file"
+             for n in SAT_PARAMS]
     decl.append("bc_okun_map   // = okun_coeff*(w_okun_m+w_okun_nm+w_okun_nmk)*100, the VISIBLE bridge")
     decl.append(";\n")
     open(os.path.join(OUT, 'belief_core_decl.inc'), 'w').write("\n".join(decl))
@@ -133,6 +238,17 @@ def main():
     vals = [hdr, ""]
     for n in PARAMS:
         vals.append(f"bc_{n:22} = {par[n]!r};")
+    vals.append("")
+    vals.append("// ⭑⭑⭑ SATELLITE-READ (ruled M4 STEP B, DECISION_RULE_M4B.md §0). These two live ONLY in")
+    vals.append("// dynare/aux/aux_consumption.mod -- production's compiled model carries the LOADING onto")
+    vals.append("// pi_m (beta_pc_m_belief) but NOT pi_m's own law. PARSED from that file, never typed; the")
+    vals.append("// generator PRINTS a compiled cross-check for each on every run, and REFUSES a default.")
+    vals.append("// ⛔ ACCEPTANCE IS NOT THE PARSE -- it is Check B's pi_m row against production's OWN")
+    vals.append("// frozen literal h_pac_pQ_nm_var_pi_m_lag_1 = +3.194e-04.")
+    for n in SAT_PARAMS:
+        cn, mult, _ = SAT_CROSSCHECK[n]
+        note = f"  // satellite; {cn} x {mult:g} = {par[cn]*mult!r}" if cn in par else "  // satellite"
+        vals.append(f"bc_{n:22} = {par[n]!r};{note}")
     okun = par['okun_coeff'] * (par['w_okun_m'] + par['w_okun_nm'] + par['w_okun_nmk']) * 100
     vals.append("// DERIVED. AU_U_GAP is PERCENT and AU_Y_GAP is FRACTION, so the *100 is the")
     vals.append("// VISIBLE cross-class bridge the two-unit-classes doctrine requires.")
@@ -172,16 +288,24 @@ def main():
          "  // ⛔ NO BRIDGE HERE: the weights are dimensionless and sum to EXACTLY 1.0 (w_qn_ag is",
          "  // folded into non-mining exactly as production writes (w_qn_nm + w_qn_ag)), so",
          "  // kappa_pi_belief is untouched. A /100 or *100 anywhere in this leg is an ERROR.",
-         "  // The gamma_oil_belief leg IS ported: AU_DPCOM exists. The",
-         "  // alpha_pc_belief and beta_pc_m_belief legs read piQ/pi_m and are NOT ported -- DATA",
-         "  // and M4 respectively, named in the header.",
+         "  // The gamma_oil_belief leg IS ported: AU_DPCOM exists.",
+         "  // ⭑⭑⭑ M4 STEP B PORTED THE beta_pc_m_belief LEG -- production's own",
+         "  // beta_pc_m*(pi_m(-1) - pibar_au(-1)) at aux_consumption.mod:192. It carries NO bridge:",
+         "  // AU_PI_M and AU_PIBAR are BOTH percent, as are production's pi_m and pibar_au.",
+         "  // ⚠⚠ THE alpha_pc_belief LEG IS STILL NOT PORTED and the cost is DISCLOSED, not hidden:",
+         "  // it reads piQ, the non-mining VA deflator, which is DATA-blocked (build_dbase.m:57 --",
+         "  // the twin AU_PQ is au_cpi). Production writes alpha_pc*(piQ - pibar_au) +",
+         "  // beta_pc_m*(pi_m - pibar_au), so it loads pibar_au at -(alpha_pc_belief +",
+         "  // beta_pc_m_belief) = -0.0191 where the twin loads -beta_pc_m_belief = -0.0193.",
+         "  // ⇒ EXPECT Check B to read pibar_au at ~1.01, and that 1.01 IS the missing piQ leg.",
          "  [name='AU_PI_GAP']",
          "  AU_PI_GAP = bc_lambda_pi_belief*AU_PI_GAP(-1)",
          "            + bc_kappa_pi_belief*( bc_w_qn_m*AU_QM_GAP(-1)",
          "                                 + (bc_w_qn_nm + bc_w_qn_ag)*AU_Y_GAP(-1)",
          "                                 + bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)",
          "                                 + bc_w_qn_dw*AU_YHAT_DW_GAP(-1) )",
-         "            + bc_gamma_oil_belief*(100*AU_DPCOM(-1)) + res_bc_pi_gap;",
+         "            + bc_gamma_oil_belief*(100*AU_DPCOM(-1))",
+         "            + bc_beta_pc_m_belief*(AU_PI_M(-1) - AU_PIBAR(-1)) + res_bc_pi_gap;",
          "",
          "  // b_u_gap (:2106). CONTEMPORANEOUS Okun combination over THREE sector gaps (there is",
          "  // no dwellings employment leg in production). bc_okun_map carries the *100 -- the",
@@ -238,6 +362,23 @@ def main():
          "  // loads omega_pibar*pi_au(-1); the companion's does not. The mint must see THIS one.",
          "  [name='AU_PIBAR']",
          "  AU_PIBAR = bc_lambda_pibar*AU_PIBAR(-1) + (1-bc_lambda_pibar)*bc_pi_ss_au + res_bc_pibar;",
+         "",
+         "  // ⭑⭑⭑ M4 STEP B — var_pi_m (aux_consumption.mod:216), THE MILESTONE STATE. It is the",
+         "  // ONLY route by which AU_S_GAP, AU_S_GAP_LAG and AU_PIBAR carry ANY weight: without it",
+         "  // they have no reader in the core and mint EXACTLY ZERO, which is Check J's class and",
+         "  // is why prices.mod:341-345 and DECISION_RULE_M3C.md §2 both excluded them.",
+         "  // ⛔⛔ THE /100 IS LOAD-BEARING AND IS NOT DECORATION. production's b_pm_s_belief = 54.9",
+         "  // is calibrated on a FRACTION s_gap; the twin's AU_S_GAP is PERCENT",
+         "  // (build_dbase.m:603-604 builds it as -(100*log(twi) - mean), and shock_index.csv",
+         "  // normalises a 10 % appreciation to -10.0000 against production's own impulse_R0 of",
+         "  // -0.094184 on the same object). WITHOUT THE BRIDGE THIS CHANNEL IS 100x TOO STRONG.",
+         "  // ⛔ AND IT IS HALF OF A COMPENSATING PAIR: check_belief_fidelity.py must carry the",
+         "  // matching `s_gap`/`s_gap_lag` x100 BRIDGE_CONST entries. Fixing either alone is WORSE",
+         "  // than fixing neither -- the yhat_us class, documented in Check B's own comment.",
+         "  // ⭑ NO bridge on the AR or constant legs: AU_PI_M and bc_pi_ss_au are BOTH percent.",
+         "  [name='AU_PI_M']",
+         "  AU_PI_M = bc_rho_pm*AU_PI_M(-1) + (1-bc_rho_pm)*bc_pi_ss_au",
+         "          + bc_b_pm_s_belief*((AU_S_GAP(-1) - AU_S_GAP_LAG(-1))/100) + res_bc_pi_m;",
          "",
          ""]
     open(os.path.join(OUT, 'belief_core_eqns.inc'), 'w').write("\n".join(E))

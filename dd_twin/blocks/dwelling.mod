@@ -181,7 +181,8 @@ a_ih_hd_w    = 0.301;
 // The companion is now the SHARED CORE plus this block's own two states. Production's
 // h_pac_ih_* spans 20 states -- 19 shared core + ih_hat -- against the 3 this block carried,
 // which is why its REPRODUCED score was 1.1 % (Check B, register 1.-173(7)).
-var_model(model_name = esat_ih, structural, eqtags = ['AU_IH_O', 'AU_HD_GAP', 'AU_IH_HAT', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR']);
+// ⭑⭑⭑ M4 STEP B: the core's new state. This block already carries the FX/anchor trio.
+var_model(model_name = esat_ih, structural, eqtags = ['AU_IH_O', 'AU_HD_GAP', 'AU_IH_HAT', 'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP', 'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_PIBAR', 'AU_PI_M']);
 
 pac_model(auxiliary_model_name = esat_ih, discount = au_beta_discount_ih, model_name = pac_ih);
 

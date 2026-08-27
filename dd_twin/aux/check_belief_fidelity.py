@@ -160,6 +160,17 @@ STATE = {
     'AU_HH_TARGET': 'c_hat',
     'AU_N_HAT': 'n_hat',
     'AU_PQ_HAT': 'piQ_hat',
+    # ⭑⭑⭑ M4 STEP B (DECISION_RULE_M4B.md B2). ⛔⛔ THESE FOUR HAD NO ENTRY, so each was counted
+    # TWICE IN OPPOSITE DIRECTIONS -- `EXTRA` on the twin side and MISSING on production's. That
+    # is the EXACT instrument defect M3 STAGE B corrected for AU_QM_GAP, still live in four more
+    # places (FINDINGS_M3_STAGE_C.md §3 measured the cost of fixing it and DEFERRED it to M4).
+    # ⭑ THIS IS AN INSTRUMENT CORRECTION AND IS RECORDED AS ONE, NEVER AS A GAIN.
+    # ⭑ It lands WITH the pi_m port and not before, because pi_m is what gives these states a
+    # reader: until M4 STEP B they minted EXACTLY ZERO and the rows would have scored INERT.
+    'AU_S_GAP':     's_gap',
+    'AU_S_GAP_LAG': 's_gap_lag',
+    'AU_PIBAR':     'pibar_au',
+    'AU_PI_M':      'pi_m',
 }
 
 # Unit bridges, each DERIVED and stated. comparable_twin_h = h_eff * bridge.
@@ -185,7 +196,20 @@ STATE = {
 #            printed ratio, so `yhat_us ratio 1.0 ok` would have described a model 100x wrong.
 #            Both were fixed in the same change, 2026-08-26. Fixing either alone is worse than
 #            fixing neither, because it makes a correct model read as broken.
+#   s_gap    ⭑⭑⭑ M4 STEP B, AND IT IS THE OTHER HALF OF A COMPENSATING PAIR -- the same class
+#            as `yhat_us` above, and it must NEVER be added without the /100 that
+#            belief_core_eqns.inc's var_pi_m carries (nor that /100 without this).
+#            Production's s_gap is FRACTION (CLAUDE.md's own unit table). The twin's AU_S_GAP
+#            is PERCENT: build_dbase.m:603-604 builds it as -(100*log(twi) - mean), and
+#            shock_index.csv normalises a 10 % appreciation to target_size -10.0000 on
+#            q1_AU_S_GAP against production's impulse_R0 -0.094184 on the SAME object -- -10
+#            vs -0.094, the two unit classes side by side. Same derivation as u_gap -> x100.
+#            ⚠ belief_core_decl.inc LABELLED BOTH `fraction` until M4 STEP B. It was inert only
+#            because no core equation read the state, which is what var_pi_m changes.
+#            ⛔ NO entry for pibar_au or pi_m: PERCENT on both sides.
 BRIDGE_CONST = {'u_gap': ('x100', 100.0),
+                's_gap': ('x100', 100.0),
+                's_gap_lag': ('x100', 100.0),
                 'yhat_us': ('x100', 100.0),
                 'pcom_bar': ('x0.01', 0.01),
                 'pcom_gap': ('x0.01', 0.01),

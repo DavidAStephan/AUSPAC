@@ -59,6 +59,27 @@
 //   are composition terms; its belief companion holds wt_H_real_gap as a pure
 //   sink). Twin object: diff(log(AU_HH_DIR(-1))) net of trend labour-income growth
 //   diff(AU_YSTAR_L(-1)) — the P50 mean-zero construction; transfers dropped.
+//
+// WHAT CHANGED AT M3 STAGE C (2026-08-27, register §1.-178; DECISION_RULE_M3C.md):
+//   * ⭑⭑⭑ THE COMPANION IS NOW THE SHARED BELIEF CORE. This block was the LAST of the six
+//     still carrying its OWN duplicate laws for the five core states, which is why STAGE B's
+//     four-sector un-collapse never reached it and `c` stayed the only LIVE block below 90 %
+//     (FINDINGS_M3_STAGE_B.md §7.1). Members go 8 -> 14: the block's own three
+//     (AU_HH_OCOR_L, AU_YH_RATIO, AU_TAU_PAYG_GAP) plus ELEVEN core states.
+//   * ⛔ AU_S_GAP / AU_S_GAP_LAG / AU_PIBAR are the three core states DELIBERATELY LEFT OUT --
+//     no reader exists for them in the core because their only production route is var_pi_m,
+//     which the core does not emit (M4). See the var_model comment for the measurement.
+//   * ⛔ NO NEW COMPONENT AND NO AU_C_HAT. Production's own frozen literal
+//     h_pac_c_var_c_hat_lag_1 = 0.0000000000000000 (au_pac.mod:988) and rho_c_aux = 0, so
+//     c_hat is a STATIC combination of the other states -- exactly the shape AU_HH_TARGET
+//     already has. An AU_C_HAT state would be decoration. The five loose components stay.
+//   * ⭑⭑ AMENDMENT C6: AU_YH_RATIO (production's var_yh) gains the SAME four-sector combination.
+//     It is STAGE B's C7 one law removed, and it carries 61.8 % of this block's belief weight.
+//     The retired w_qn_c_sum ALSO dropped agriculture, so AU_Y_GAP was over-loaded 1.6195x there
+//     on top of the core's own collapse. Measured separately from C1-C5, as C7 was.
+//   * the ten companion-law parameters this block owned are RETIRED (the core's bc_* literals
+//     replace them, verified equal to 0.00e+00 by dd_twin/aux/nc_m3c_control.py before the
+//     edit); the pv chain in consumption.m keeps them as LOCALS and asserts the equality.
 
 @#define pac_params = ["au_beta_discount_consumption", "au_ecm_pac_consumption", "au_hh_cor_pac_L1"]
 @#define pac_vals   = [0.98, 0.20, 0.10]
@@ -77,14 +98,23 @@ AU_HH_COR_tmp
 AU_TAU_PAYG_tmp
 AU_HH_TARGET_tmp
 AU_HH_TARGET
-AU_I_GAP
-AU_I_GAP_LAG
-AU_PI_GAP
+AU_YH_RATIO_tmp
+// ⚠ AU_I_GAP, AU_I_GAP_LAG, AU_PI_GAP, AU_Y_GAP and AU_U_GAP ARE NO LONGER DECLARED HERE.
+// M3 STAGE C moves them to the SHARED BELIEF CORE, whose laws are production's own b_* block
+// with the FOUR-SECTOR VA distribution intact. This block's hand-rolled duplicates COLLAPSED
+// that distribution onto AU_Y_GAP, which is why AU_Y_GAP read 2.06x here while ih and pQ_nm --
+// already on the core -- read in-band after STAGE B.
 AU_YH_RATIO
-AU_Y_GAP
-AU_U_GAP
 AU_TAU_PAYG_GAP
 ;
+
+// ---- THE SHARED BELIEF CORE (register §1.-173/-177). 88 % of the belief layer is the SAME
+// states rebuilt six times, so it is built ONCE and included. GENERATED from the compiled
+// production model by dd_twin/aux/make_belief_core.py -- never edited here. `consumption` was
+// the LAST of the six blocks still carrying its own copy (DECISION_RULE_M3B.md §6.0), and that
+// is the whole content of M3 STAGE C.
+@#include "belief_core_decl.inc"
+
 
 varexo
 AU_YSTAR_L
@@ -93,11 +123,10 @@ AU_QNM_CYC
 AU_HH_DIR
 res_AU_HH_OCOR
 res_AU_HH_COR
-res_AU_I_GAP
-res_c_pigap
+// ⚠ res_AU_I_GAP / res_c_pigap / res_c_ygap / res_c_ugap ARE RETIRED WITH THEIR EQUATIONS.
+// The core declares res_bc_* for the same five states (belief_core_decl.inc). A declared-but-
+// unread name is what Check N S3 exists to catch, so they go with the laws that owned them.
 res_AU_YH_RATIO
-res_c_ygap
-res_c_ugap
 res_c_taupayg
 ;
 
@@ -111,22 +140,20 @@ au_consumption_tar_const
 
 au_hh_ypot
 // ---- PORTED companion coefficients (production belief VAR; set by consumption.m) ----
-lambda_q
-sigma_q
-a1_i
-a2_i
-alpha_i_belief
-beta_u_belief
-lambda_pi_belief
-kappa_pi_belief
-rho_u_gap
-au_okun_map
+// ⚠ M3 STAGE C: lambda_q / sigma_q / a1_i / a2_i / alpha_i_belief / beta_u_belief /
+// lambda_pi_belief / kappa_pi_belief / rho_u_gap / au_okun_map ARE RETIRED. The five laws they
+// parameterised are now the shared core's, at the core's OWN bc_* literals -- which
+// dd_twin/aux/nc_m3c_control.py verified equal to these ten, to 0.00e+00, BEFORE the migration.
+// consumption.m keeps them as a LOCAL `bel` struct for the pv chain only (see the comment on
+// au_c_tw_*_live below), and ASSERTS each equals its bc_* twin, so the two cannot drift.
 rho_tau_PAYG
 alpha_tau
 rho_yh_aux
 a_yh_y
 a_yh_u
-w_qn_c_sum
+// ⚠ M3 STAGE C C6: w_qn_c_sum IS RETIRED. AU_YH_RATIO now carries production's four-sector
+// split at the core's own bc_w_qn_* weights, so the collapsed sum has no reader here. It
+// survives as a LOCAL in consumption.m for the seven-state pv chain alone.
 w_nm_g
 phi_fo_w_qn_m
 // ---- PORTED host coefficients ----
@@ -161,11 +188,10 @@ au_hh_ypot = 1;
 
 // Placeholders — every one of these is OVERWRITTEN by consumption.m from
 // dynare/aux/model_object.json before anything is minted or evaluated.
-lambda_q = 0.68;   sigma_q = 0.004;  a1_i = 0.93;  a2_i = 0.0;
-alpha_i_belief = 0.03;  beta_u_belief = 0.05;
-lambda_pi_belief = 0.26;  kappa_pi_belief = 5.1;
-rho_u_gap = 0.83;  au_okun_map = -11.4;  rho_tau_PAYG = 0.92;  alpha_tau = 0.05;
-rho_yh_aux = 0.78;  a_yh_y = 0.12;  a_yh_u = -0.07;  w_qn_c_sum = 0.98;
+// ⚠ M3 STAGE C: the ten core-law placeholders are gone with their parameters; the core's own
+// literals arrive through belief_core_vals.inc below.
+rho_tau_PAYG = 0.92;  alpha_tau = 0.05;
+rho_yh_aux = 0.78;  a_yh_y = 0.12;  a_yh_u = -0.07;
 b3_c = 0.03;
 w_nm_g = 0.58;
 phi_fo_w_qn_m = 0.0826;   % P63: phi_fo*w_qn_m, the foreign-owned mining slice of the income base (READ)
@@ -176,12 +202,55 @@ au_c_tw_i = -0.01;  au_c_tw_pi = 0.01;  au_c_tw_yh = 1.0;  au_c_tw_tau = -0.24;
 au_c_tw_i_live = -0.01; au_c_tw_pi_live = 0.01; au_c_tw_yh_live = 0.09;
 au_c_tw_u_live = -0.0005; au_c_tw_y_live = 0.03;
 
+@#include "belief_core_vals.inc"
+
 // The companion: production's belief VAR, state-mapped. AU_I_GAP_LAG is a member
 // (production's AR(2) rate belief) but NOT a target component — a2_i = 0 in the
 // compiled model, so its pv weight is provably zero and consumption.m asserts it.
 // `structural`: production's belief VAR is triangular-A0 (contemporaneous slack
-// in the rate law, contemporaneous Okun in the u law) — the design2 units' idiom.
-var_model(model_name = esat_consumption, structural, eqtags = ['AU_HH_OCOR_L', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_YH_RATIO', 'AU_Y_GAP', 'AU_U_GAP', 'AU_TAU_PAYG_GAP']);
+// in the rate law, contemporaneous Okun in the u law) — the design2 units' idiom, and it is
+// REQUIRED once the core is in: the core's own laws carry the same triangular A0.
+//
+// ⭑⭑ M3 STAGE C: the companion is now the SHARED CORE plus this block's own THREE states.
+// The three new sector gaps (AU_QM_GAP, AU_YHAT_NMK_GAP, AU_YHAT_DW_GAP) MUST be members,
+// because the core's AU_PI_GAP and AU_U_GAP now READ them (production's four-sector VA
+// combination, au_pac.mod:2103/:2106) instead of collapsing the combination onto AU_Y_GAP.
+// A state the target's components depend on that is NOT a member cannot carry h weight --
+// the §1.-97 / §1.-173(4) mechanism.
+//
+// ⛔ THREE CORE STATES ARE DELIBERATELY OMITTED, and this DEPARTS from the dwelling/business_inv/
+// employment template, on the blocks/prices.mod:341-345 precedent and for a MEASURED reason:
+// no equation IN THE SHARED BELIEF CORE reads AU_S_GAP, AU_S_GAP_LAG or AU_PIBAR, because their
+// ONLY route to any target in production runs through `var_pi_m`
+// (aux_consumption.mod:216, b_pm_s_belief*(s_gap(-1) - s_gap_lag(-1))) and thence into
+// pi_au_gap via beta_pc_m*(pi_m(-1) - pibar_au(-1)) (:192) -- and pi_m is NOT EMITTED by the
+// core, named M4 in belief_core_decl.inc:11.
+// ⚠ THAT IS A STATEMENT ABOUT THE BELIEF CORE'S EQUATIONS, NOT ABOUT THE JOINT MODEL. All three
+// states carry LIVE laws there (prices.mod's AU_PIBAR on AU_PQ, financial.mod's AU_S_GAP on
+// AU_I10Y_GAP and the commodity pair) and they move. Belief and live are different objects --
+// confusing them is the §1.-173 class, and Check T resolves drivers in the JOINT model, so the
+// scope has to be written into the sentence rather than left to the reader.
+// Measured consequence, not a prediction: those
+// three states mint EXACTLY 0.000000 in all three blocks that carry them today (Check B,
+// ib_nm / ih / n_nm). Including them here would ship three more wired-and-weightless channels
+// -- STAGE B's own KILL-4. Their production weight (s_gap 0.15 %, s_gap_lag 0.27 %,
+// pibar_au 0.02 %) is recorded as MISSING against the milestone M4, which is the honest
+// verdict; INERT would read as a defect the twin created.
+// ⭑⭑⭑ [superseded 2026-08-27] M4 STEP B PAID IT. The exclusion above named its own ending
+// condition -- "the core does not emit pi_m" -- and belief_core_eqns.inc now does, so the three
+// states have a reader and join the tags with AU_PI_M. The paragraph is kept, not deleted:
+// it is the record of a correctly-reasoned temporary omission, which is a different thing from
+// a licence. See DECISION_RULE_M4B.md.
+// ⭑⭑⭑ M4 STEP B: DECISION_RULE_M3C.md §2 excluded AU_S_GAP/AU_S_GAP_LAG/AU_PIBAR because they
+//     minted EXACTLY ZERO -- their only route to any target runs through var_pi_m, which the
+//     core did not emit. M4 STEP B emits it, so the condition for exclusion is GONE and all
+//     four join. Production loads them at s_gap 0.15 %, s_gap_lag 0.27 %, pibar_au 0.02 %,
+//     pi_m 0.01 % of |h| -- 0.45 pp for this block.
+var_model(model_name = esat_consumption, structural, eqtags = [
+    'AU_HH_OCOR_L', 'AU_YH_RATIO', 'AU_TAU_PAYG_GAP',
+    'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP',
+    'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP',
+    'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_PIBAR', 'AU_PI_M']);
 
 pac_model(auxiliary_model_name = esat_consumption, discount = au_beta_discount_consumption, model_name = pac_consumption);
 
@@ -230,48 +299,108 @@ model;
   [name='AU_HH_OCOR_L']
   diff(AU_HH_OCOR_L) = au_hh_ocor_drift + au_hh_ocor_ar_L1*diff(AU_HH_OCOR_L(-1)) + res_AU_HH_OCOR;
 
-  // ---- PORTED perceived laws: production's belief VAR, state-mapped ----------
-  // UNITS: AU_I_GAP, AU_PI_GAP, AU_U_GAP percent; AU_Y_GAP, AU_YH_RATIO,
-  // AU_TAU_PAYG_GAP fraction. Every cross-class coupling carries a VISIBLE bridge.
+  // ---- THE SHARED BELIEF CORE: production's PERCEIVED laws, not its realized ones, and the
+  // two DIFFER BY DESIGN (au_pac.mod:2072 'INSULATED BELIEF VAR'). GENERATED from the compiled
+  // model by dd_twin/aux/make_belief_core.py. ⛔ NONE of these may be cherrypicked -- the joint
+  // model must keep its LIVE laws (supply's AU_Y_GAP, policy's AU_I_GAP, prices' AU_PI_GAP and
+  // AU_U_GAP) and the mint must see these. That is the Zimic split this block already makes for
+  // AU_TAU_PAYG_GAP, one file down.
+  //
+  // ⭑⭑⭑ M3 STAGE C REPLACED FIVE HAND-ROLLED DUPLICATES HERE, and the five differ from the core
+  // in exactly the ways the core's header discloses. The two forms are ALGEBRAICALLY IDENTICAL
+  // when the sector gaps are equal and the dropped legs are zero -- checked, MATLAB-free and
+  // BEFORE this edit, by dd_twin/aux/nc_m3c_control.py (worst |core - block| 3.6e-15 over 200
+  // draws; its negative control, a 1e-6 perturbation of bc_w_qn_nmk, visibly FAILS). So this is
+  // a DISTRIBUTION change, not a re-parameterisation. What the core adds, each disclosed by the
+  // duplicate it replaces:
+  //   * AU_PI_GAP / AU_U_GAP: production's FOUR-SECTOR and THREE-SECTOR VA-weighted gap
+  //     combinations (au_pac.mod:2103/:2106) in place of the full-weight collapse onto
+  //     AU_Y_GAP. ⭑ THAT COLLAPSE IS THE DEFECT: it gave AU_Y_GAP a COMPONENT's law
+  //     (b_yhat_nm, :2075) together with an AGGREGATE's weight -- the pairing production never
+  //     has -- and it is the mechanical reason AU_Y_GAP read 2.06x in this block. STAGE B fixed
+  //     it for the four blocks that already included the core; this block was the last holdout.
+  //   * AU_Y_GAP: the bc_delta*AU_YHAT_US and bc_phi_g_belief*AU_G_GAP legs the duplicate
+  //     dropped (production h shares 0.6 % / 0.4 %).
+  //   * AU_PI_GAP: the bc_gamma_oil_belief*AU_DPCOM leg the duplicate dropped. Its
+  //     alpha_pc/beta_pc_m siblings are still NOT ported -- they read piQ (DATA) and pi_m (M4).
+  //   * AU_I_GAP / AU_I_GAP_LAG: IDENTICAL. The core additionally SHOCKS the pure-lag copy
+  //     (res_bc_i_gap_lag), which the duplicate did not.
+  // ⛔ NO BRIDGE CHANGES. The five w_qn_* sum to EXACTLY 1 and the three w_okun_* to EXACTLY 1,
+  // so kappa_pi_belief and bc_okun_map's *100 are untouched. A /100 or *100 anywhere in the
+  // un-collapsed legs would be an error, and NC-M3C's L1 leg is what proves it.
+  @#include "belief_core_eqns.inc"
 
-  // b_i_gap (au_pac.mod:2097): AR(2) + inflation + CONTEMPORANEOUS slack.
-  // Production writes -beta_u_belief*(100*b_u_gap) with b_u_gap in FRACTION; twin
-  // AU_U_GAP is already PERCENT, so the mapped leg is -beta_u_belief*AU_U_GAP with
-  // no bridge — the 100 lives in the state's units. consumption.m asserts this.
-  [name='AU_I_GAP']
-  AU_I_GAP = a1_i*AU_I_GAP(-1) + a2_i*AU_I_GAP_LAG(-1) + alpha_i_belief*AU_PI_GAP(-1)
-           - beta_u_belief*AU_U_GAP + res_AU_I_GAP;
-
-  [name='AU_I_GAP_LAG']
-  AU_I_GAP_LAG = AU_I_GAP(-1);
-
-  // b_pi_au_gap (:2103): the four-sector VA-weighted gap combo equals the
-  // aggregate gap by def_yhat_au, so the mapped leg is kappa_pi_belief*AU_Y_GAP —
-  // exact in the aggregate, industry distribution lost (disclosed). The
-  // alpha_pc/beta_pc_m/gamma_oil legs read piQ/pi_m/pcom states this companion
-  // does not carry — DROPPED, disclosed (their h_pac_c shares are < 0.01 %).
-  [name='AU_PI_GAP']
-  AU_PI_GAP = lambda_pi_belief*AU_PI_GAP(-1) + kappa_pi_belief*AU_Y_GAP(-1) + res_c_pigap;
-
-  // b_u_gap (:2106): CONTEMPORANEOUS Okun combination. au_okun_map =
-  // okun_coeff*(w_okun_m+w_okun_nm+w_okun_nmk)*100 — the *100 is the visible
-  // fraction->percent bridge (AU_U_GAP percent, AU_Y_GAP fraction).
-  [name='AU_U_GAP']
-  AU_U_GAP = rho_u_gap*AU_U_GAP(-1) + au_okun_map*AU_Y_GAP + res_c_ugap;
-
-  // b_yhat_nm (:2075) mapped onto the aggregate gap: lambda_q own-lag and the
-  // -sigma_q real-rate leg (both states percent, sigma_q is per-percent — no
-  // bridge). The delta*b_yhat_us and phi_g_belief*b_g_gap legs are DROPPED,
-  // disclosed (production h shares 0.6 % / 0.4 %).
-  [name='AU_Y_GAP']
-  AU_Y_GAP = lambda_q*AU_Y_GAP(-1) - sigma_q*(AU_I_GAP(-1) - AU_PI_GAP(-1)) + res_c_ygap;
-
-  // The belief income-ratio law — production's own (§1.-51), UNCHANGED. UNITS:
-  // AU_Y_GAP fraction (no bridge); AU_U_GAP percent vs production's fraction
-  // u_gap -> VISIBLE /100.
+  // ⭑⭑⭑ production's var_yh (aux_consumption.mod:227-228), VERBATIM in the twin's namespace:
+  //     yh_ratio_hat = rho_yh_aux*yh_ratio_hat(-1)
+  //                  + a_yh_y*( w_qn_m*q_m_gap(-1) + w_qn_nm*yhat_nm(-1)
+  //                           + w_qn_nmk*yhat_nmk_gap(-1) + w_qn_dw*yhat_dw_gap(-1) )
+  //                  + a_yh_u*u_gap(-1)
+  //
+  // ⭑⭑ M3 STAGE C AMENDMENT C6 — THE FOUR-SECTOR COMBINATION, RESTORED HERE TOO. This is the
+  // SAME amendment STAGE B made for `ih` (C7, dwelling.mod's AU_IH_HAT), one law removed: the
+  // collapse existed a SECOND time, inside the state that carries 61.8 % of THIS block's belief
+  // weight. Until STAGE B built AU_YHAT_NMK_GAP and AU_YHAT_DW_GAP the twin had nowhere to put
+  // three of the four legs.
+  // ⛔ THE LINE THIS REPLACES HAD **THREE** DEFECTS, all measured before the edit:
+  //   1. it collapsed the four sector gaps onto AU_Y_GAP -- the C7 class;
+  //   2. it used `w_qn_c_sum = w_qn_m + w_qn_nm + w_qn_nmk + w_qn_dw = 0.9787`, which DROPS
+  //      AGRICULTURE. Production's satellite writes w_qn_nm = 0.6043 (aux_consumption.mod:135),
+  //      which is the compiled w_qn_nm + w_qn_ag = 0.5830 + 0.0213 EXACTLY -- the satellites fold
+  //      agriculture into non-mining, exactly as production's own b_pi_au_gap does;
+  //   3. so AU_Y_GAP was loaded at 0.12*0.9787 = 0.117444 where production loads
+  //      0.12*0.6043 = 0.072516 -- an over-load of 1.6195x, and most of the 2.06x Check B read.
+  // ⛔ NO BRIDGE ON THE FOUR GAP LEGS: all four are FRACTION and the weights are dimensionless.
+  // The /100 on AU_U_GAP STAYS -- AU_U_GAP is PERCENT against production's FRACTION u_gap.
+  // A bridge on a gap leg, or a missing one on the u leg, is an error.
+  // ⭑ THE FIVE WEIGHTS SUM TO EXACTLY 1 (dd_twin/aux/nc_m3c_control.py L1, |diff| 0.0), so this
+  // REDISTRIBUTES a_yh_y rather than re-scaling it -- the distinction that separates STAGE B's C7
+  // from the variant PORT_SPEC_ih.md §B.1 refused.
+  // ⚠ w_qn_c_sum IS RETIRED, not re-valued. consumption.m keeps the collapsed number as a LOCAL
+  // for the SEVEN-STATE pv chain ONLY, which must not move (it sets the LIVE target weights).
   [name='AU_YH_RATIO']
-  AU_YH_RATIO = rho_yh_aux*AU_YH_RATIO(-1) + a_yh_y*w_qn_c_sum*AU_Y_GAP(-1)
+  AU_YH_RATIO = rho_yh_aux*AU_YH_RATIO(-1)
+              + a_yh_y*( bc_w_qn_m*AU_QM_GAP(-1)
+                       + (bc_w_qn_nm + bc_w_qn_ag)*AU_Y_GAP(-1)
+                       + bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)
+                       + bc_w_qn_dw*AU_YHAT_DW_GAP(-1) )
               + a_yh_u*(AU_U_GAP(-1)/100) + res_AU_YH_RATIO;
+
+  // ⭑⭑⭑ THE LIVE LAW — production's OWN, au_pac.mod:2137, and it is a DIFFERENT EQUATION from
+  // the belief one above. That is not an approximation in the twin; it is production's shape:
+  //     yh_ratio_hat = rho_yh_aux*yh_ratio_hat(-1) + yhat_au(-1)*a_yh_y + u_gap(-1)*a_yh_u
+  // The LIVE law loads **yhat_au** — ONE AGGREGATE VARIABLE — while the COMPANION (var_yh,
+  // aux_consumption.mod:227-228) writes the four-sector combination out by hand, because the
+  // belief VAR has no yhat_au state. `def_yhat_au` (aux_consumption.mod:180) is exactly that
+  // combination, so the two forms are the SAME OBJECT written twice. The twin's AU_Y_GAP IS the
+  // AGGREGATE gap (belief_core_decl.inc:19-21 discloses the substitution in the other direction:
+  // production's b_yhat_nm is the NON-MINING gap), so `a_yh_y*AU_Y_GAP(-1)` at FULL weight is
+  // production's live leg ported EXACTLY.
+  //
+  // ⛔⛔ THIS SPLIT WAS ADDED AFTER C6 WAS MEASURED AND IT REPAIRS A DEFECT C6 INTRODUCED.
+  // AU_YH_RATIO is CHERRYPICKED (its companion law used to be its only law), so C6's four-sector
+  // BELIEF form went into the JOINT MODEL as the live law too — where AU_YHAT_NMK_GAP and
+  // AU_YHAT_DW_GAP are **EXOGENOUS** and do not move under a shock. That routed
+  // w_qn_nmk + w_qn_dw = 0.2777 of the live income channel through FROZEN states and cut the
+  // moving part to 0.7223. That is Check J's class -- a coefficient multiplying a state that never
+  // moves -- created by a change made to fix Check J's class in the belief layer.
+  // ⛔⛔ A CAUSAL CLAIM THAT STOOD HERE IS WITHDRAWN. It read: "Measured consequence:
+  // eps_s/consumption_pct went from -0.660 @Q10 to +0.580 @Q31 -- a TIER-1 SIGN INVERSION."
+  // The inversion is REAL, but THIS SPLIT DOES NOT FIX IT: with the frozen states removed the leg
+  // is +0.615 @Q32, still wrong-signed. The routing was a real defect and NOT the cause. See
+  // FINDINGS_M3_STAGE_C.md 7.1a. ⭑ A mechanism that explains a number's DIRECTION is not its
+  // CAUSE, and the only way to tell is to remove the mechanism and look.
+  // ⭑ THE FIX IS A PORT, NOT A TUNE, AND ITS CASE DOES NOT REST ON THAT LEG: the twin now
+  // carries BOTH of production's forms, each where
+  // production puts it, which is the same Zimic split this block already makes for
+  // AU_TAU_PAYG_GAP and AU_HH_TARGET. The mint sees the four-sector belief law; the joint model
+  // runs the aggregate live law.
+  // ⭑ AND IT IS STRICTLY MORE FAITHFUL THAN WHAT STOOD BEFORE C6: the pre-C6 live weight was
+  // w_qn_c_sum = 0.9787, which DROPPED AGRICULTURE. Production's live leg is a_yh_y*yhat_au at
+  // weight 1.0 exactly. The 2.13 % under-load is paid here.
+  // ⛔ NO BRIDGE on the income leg (both FRACTION); the /100 on AU_U_GAP stays.
+  [name='AU_YH_RATIO_LIVE', rename='AU_YH_RATIO_tmp->AU_YH_RATIO']
+  AU_YH_RATIO_tmp = rho_yh_aux*AU_YH_RATIO_tmp(-1) + a_yh_y*AU_Y_GAP(-1)
+                  + a_yh_u*(AU_U_GAP(-1)/100) + res_AU_YH_RATIO;
 
   // Belief tau_PAYG law (aux_consumption.mod var_tau_PAYG_gap): plain AR — the
   // companion member, exactly production's belief/live split: the h is minted

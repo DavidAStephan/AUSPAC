@@ -430,6 +430,16 @@ cherrypicked, so the joint is untouched by them.
 
 ### 4.3 Declarations to REMOVE from `consumption.mod`
 
+> ⚠ **[superseded] 2026-08-27 (M4 STEP A, driver §3.5).** This section reads as a plan for
+> objects that are still present. **M3 STAGE C executed it**: `res_c_pigap`, `res_c_ygap` and
+> `res_c_ugap` — and the five duplicate core laws, and the ten parameters — **no longer exist in
+> `dd_twin/blocks/consumption.mod`** (`DECISION_RULE_M3C.md` C1/C2). The section is left in place
+> as the record of what was removed and why; every "**Remove from**" below is **DONE**, not
+> pending. ⭑ Their `claim_names_pin.txt` rows were written when they did not exist *yet* and now
+> describe them as not existing *yet* again — the same words for the opposite fact. Those reasons
+> are corrected in the pin (a REASON restatement, not a ratchet loosening: the same names in the
+> same file remain adjudicated).
+
 The core declares `AU_Y_GAP`, `AU_I_GAP`, `AU_I_GAP_LAG`, `AU_PI_GAP`, `AU_U_GAP`
 `[stated: belief_core_decl.inc:26-32]`. `consumption.mod:80-85` declares four of them and
 `consumption.mod:96-100` declares their residuals. **Remove from `consumption.mod`:**

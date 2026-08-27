@@ -1,6 +1,6 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-08-27 06:56:36
+run stamp: 2026-08-27 09:45:56
 
 R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;
 the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).
@@ -16,17 +16,17 @@ BASELINE: the shipped default (res_carry = 'none') — the §1.-101 configuratio
 
 K1 compile: M_.maximum_lead = 1 (preprocessed; must be 1) | orig_maximum_endo_lead = 39
    (predicted H-1 = 39) | AUX_ENDO_LEAD auxiliaries = 38 (predicted H-2 = 38) | maximum_lag
-   1 unchanged : true | endogenous 197 (MCE before the extension: 137) | AU_I10Y_GAP is eq#50
+   1 unchanged : true | endogenous 198 (MCE before the extension: 137) | AU_I10Y_GAP is eq#50
    K1 : true
 
-K2 the map, BOTH directions (pf_map_twin): dropped 44 (before 41) | MCE-only 86 (before 49,
+K2 the map, BOTH directions (pf_map_twin): dropped 46 (before 41) | MCE-only 88 (before 49,
    predicted before + 38 lead auxiliaries = 87) | PE states 6 (before 10) | auxiliaries
-   reconstructed 51 (lead auxiliaries are NOT reconstructable from history — non-finite
+   reconstructed 52 (lead auxiliaries are NOT reconstructable from history — non-finite
    beyond `last` — and are skipped, correctly: a lead auxiliary's INITIAL column is never read)
    K2 : false
 
 K3 the seed solve, ramped to 2T = 400: converged false (1 iter, final rung), stopping rule
-   dynatol.f 4.401e-11, absolute Inf, CORRECTNESS relres Inf on AU_IAD_L @Q90 (wall 1e-10) : false
+   dynatol.f 4.429e-11, absolute Inf, CORRECTNESS relres Inf on AU_IAD_L @Q90 (wall 1e-10) : false
    ⚠ the ramp DIED at rung T = 150
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):

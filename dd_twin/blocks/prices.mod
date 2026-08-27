@@ -336,13 +336,22 @@ au_pq_uck_sr  =  0.001878;  // placeholder; = gamma_uck_nm/100, derived in price
 // triangular (AU_U_GAP loads AU_Y_GAP at t, AU_I_GAP loads AU_U_GAP at t -- belief_core_eqns.inc),
 // which is production's own A0 (aux_pQ_nm.mod:166,175). Omitting it silently changes what the
 // mint solves.
-// ⛔ FOUR CORE STATES ARE DELIBERATELY OMITTED, and this DEPARTS from the dwelling template.
-// AU_QM_GAP, AU_S_GAP, AU_S_GAP_LAG and AU_PIBAR have NO route to this target once the core's
-// aggregate substitution collapses production's four-sector combos onto AU_Y_GAP, and once pi_m
-// is not emitted (belief_core_decl.inc:11). Including them would mint a column of EXACT ZEROS --
-// the wired-and-weightless class Check J and WALL 6 exist to catch. Their weight (11.0 %) is
-// recorded as MISSING with a named milestone (M3 for q_m_gap, M4 for the FX pair and pibar_au),
-// which is the honest verdict; INERT would read as a defect the twin created.
+// ⛔ [superseded 2026-08-27, M4 STEP B] THIS PARAGRAPH DESCRIBED FOUR DELIBERATE OMISSIONS AND
+// ALL FOUR ARE NOW IN THE TAGS. It read: "AU_QM_GAP, AU_S_GAP, AU_S_GAP_LAG and AU_PIBAR have
+// NO route to this target once the core's aggregate substitution collapses production's
+// four-sector combos onto AU_Y_GAP, and once pi_m is not emitted (belief_core_decl.inc:11).
+// Including them would mint a column of EXACT ZEROS -- the wired-and-weightless class Check J
+// and WALL 6 exist to catch. Their weight (11.0 %) is recorded as MISSING with a named
+// milestone (M3 for q_m_gap, M4 for the FX pair and pibar_au)."
+// ⭑ IT WAS RIGHT WHEN WRITTEN, AND BOTH ITS CONDITIONS HAVE SINCE BEEN PAID. M3 STAGE B
+// un-collapsed the four-sector combination, which gave AU_QM_GAP a route; M4 STEP B emits
+// pi_m, which gives the FX pair and AU_PIBAR one. The omission was never a preference -- it
+// named the exact condition under which it would end, and the condition ended. Kept rather
+// than deleted so the reasoning is on the record.
+// ⭑⭑⭑ M4 STEP B: prices.mod:341-345 made exactly the M3C call for exactly these states, for the
+//     same reason, and it is GONE for the same reason. ⭑ THIS IS THE BLOCK THE MILESTONE IS
+//     FOR: production loads s_gap_lag 3.46 %, s_gap 2.84 %, pibar_au 0.19 %, pi_m 0.11 % --
+//     6.60 pp, the whole of pQ_nm's remaining gap bar tau_GST_gap (4.84 %, NOT M4 work).
 var_model(model_name = esat_pq, structural, eqtags = [
     'AU_PQ_O', 'AU_PIW_GAP', 'AU_PQ_HAT',
     'AU_Y_GAP', 'AU_I_GAP', 'AU_I_GAP_LAG', 'AU_PI_GAP', 'AU_U_GAP',
@@ -352,7 +361,7 @@ var_model(model_name = esat_pq, structural, eqtags = [
     // AU_Y_GAP. A state the target's components depend on that is NOT a companion member
     // cannot carry h weight -- the §1.-97 / §1.-173(4) mechanism.
     'AU_QM_GAP', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP',
-    'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM']);
+    'AU_G_GAP', 'AU_YHAT_US', 'AU_DPCOM', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_PIBAR', 'AU_PI_M']);
 
 pac_model(auxiliary_model_name = esat_pq, discount = au_beta_discount_pq, model_name = pac_pq);
 

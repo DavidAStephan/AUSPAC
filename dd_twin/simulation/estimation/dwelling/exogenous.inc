@@ -9,6 +9,7 @@ varexo
 	AU_I_GAP_LAG
 	AU_PIBAR
 	AU_PI_GAP
+	AU_PI_M
 	AU_POP_L
 	AU_QM_GAP
 	AU_S_GAP

@@ -488,7 +488,13 @@ frep('    What remains absent on the income side is wealth and house prices\n');
 % pval_block.m for why that is structural rather than an oversight. P48 (§1.-136)
 % replaced the natively-estimated au_i_gap_ar_L1 with PRODUCTION'S OWN belief
 % a1_i — the wedge below is now production's belief-vs-Taylor split, ported.
-perceived_ar = pval_block(root, 'consumption_block_report.txt', 'a1_i');
+% ⚠ M3 STAGE C (2026-08-27): the name is `bc_a1_i`, not `a1_i`. The consumption block no longer
+% owns the rate-belief law at all — it is the SHARED BELIEF CORE's, at the core's own literal
+% (belief_core_vals.inc, generated from the compiled model). SAME NUMBER, SAME OBJECT, new
+% owner. This line HARD-FAILED the first STAGE C pilot run, which is the README's P49 trap (3)
+% firing exactly as it warns: monetary_irf / phase_probe / pilot_gate / brake_* / fragility_probe
+% read consumption's parameter NAMES and are consumers to update when the block's set changes.
+perceived_ar = pval_block(root, 'consumption_block_report.txt', 'bc_a1_i');
 frep('  - a BELIEF/REALIZED PERSISTENCE WEDGE, which is structural and not a bug: the agents''\n');
 frep('    perceived rate law (consumption.mod''s var_model, PORTED belief a1_i %.4f) is a\n', ...
      perceived_ar);
