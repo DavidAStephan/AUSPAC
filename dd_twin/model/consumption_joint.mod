@@ -50,6 +50,7 @@ var
 	AU_I_GAP_LAG
 	AU_K
 	AU_KB
+	AU_KB_NM
 	AU_KH
 	AU_M
 	AU_M_O
@@ -71,6 +72,7 @@ var
 	AU_PROD_TR
 	AU_QM_GAP
 	AU_QNM_CYC
+	AU_QN_NM_L
 	AU_Q_GAP
 	AU_RKB_GAP
 	AU_RW_L
@@ -81,6 +83,8 @@ var
 	AU_U_GAP
 	AU_W
 	AU_WB_L
+	AU_WDR_CAP
+	AU_WDR_DD
 	AU_W_O
 	AU_X
 	AU_XDD
@@ -131,6 +135,7 @@ parameters
 	au_ces_alpha
 	au_ces_gamma_l
 	au_ces_sigma
+	au_chi_wdrcap
 	au_consumption_tar_const
 	au_delta_h
 	au_delta_k
@@ -159,6 +164,7 @@ parameters
 	au_g_m
 	au_g_pac_L1
 	au_g_share
+	au_g_world
 	au_g_x
 	au_g_y
 	au_hh_cor_pac_L1
@@ -181,6 +187,7 @@ parameters
 	au_ih_ygap_sr
 	au_imp_tar_const
 	au_kappa_qk_m
+	au_kappa_xq
 	au_lambda_pcom
 	au_lambda_pibar
 	au_lambda_q_us
@@ -219,6 +226,7 @@ parameters
 	au_rho_hd
 	au_rho_pcom
 	au_rho_qm
+	au_rho_wdrcap
 	au_rkb_ar_L1
 	au_rkb_fisher
 	au_rkb_i10y
@@ -984,10 +992,14 @@ au_g_share = 1;
 au_ces_alpha = 0.35;
 au_ces_gamma_l = -2.433931586342517;
 au_ces_sigma = 0.5366;
+au_chi_wdrcap = 1;
 au_delta_h = 0.00718;
 au_delta_k = 0.0134;
+au_g_world = 1.299392424242424;
+au_kappa_xq = 0.24;
 au_okun = 13.08313533112524;
 au_rho_hd = 0.714;
+au_rho_wdrcap = 0.9;
 au_u_rho = 0.8331907666657435;
 
 
@@ -1022,6 +1034,7 @@ varexo
 	res_AU_IH_O
 	res_AU_I_GAP
 	res_AU_KB
+	res_AU_KB_NM
 	res_AU_KH
 	res_AU_M
 	res_AU_M_O
@@ -1354,6 +1367,18 @@ model;
 
 	[blockname='',name='AU_HD_GAP']
 	AU_HD_GAP =  au_rho_hd*AU_HD_GAP(-1)+diff(AU_POP_L-log(AU_KH))+res_AU_HD_GAP;
+
+	[blockname='',name='AU_KB_NM']
+	AU_KB_NM =  AU_IB_NM+(1-au_delta_k)*AU_KB_NM(-1)+res_AU_KB_NM;
+
+	[blockname='',name='AU_WDR_DD']
+	AU_WDR_DD =  AU_WDR_DD(-1)+diff(AU_WDR_L)-au_g_world/100;
+
+	[blockname='',name='AU_WDR_CAP']
+	AU_WDR_CAP =  au_rho_wdrcap*AU_WDR_CAP(-1)+AU_WDR_DD*(1-au_rho_wdrcap);
+
+	[blockname='',name='AU_QN_NM_L']
+	AU_QN_NM_L =  AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM)-AU_ELS_L)))+au_kappa_xq*(AU_WDR_DD*(1-au_chi_wdrcap)+AU_WDR_CAP*au_chi_wdrcap);
 
 	[blockname='',name='AU_YER', type='longrun']
 	AU_YER =  AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_G + AU_REST_DEM + res_AU_YER;

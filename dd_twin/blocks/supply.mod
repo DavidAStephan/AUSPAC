@@ -77,6 +77,10 @@ AU_PROD_TR
 AU_U_GAP
 AU_U
 AU_HD_GAP
+AU_KB_NM
+AU_WDR_DD
+AU_WDR_CAP
+AU_QN_NM_L
 ;
 
 varexo
@@ -89,8 +93,10 @@ AU_EFF_L
 AU_UBAR
 AU_Y_GAP
 AU_POP_L
+AU_WDR_L
 res_AU_KB
 res_AU_KH
+res_AU_KB_NM
 res_AU_U_GAP
 res_AU_HD_GAP
 ;
@@ -104,6 +110,10 @@ au_ces_gamma_l
 au_u_rho
 au_okun
 au_rho_hd
+au_kappa_xq
+au_rho_wdrcap
+au_chi_wdrcap
+au_g_world
 ;
 
 // Placeholders only. supply.m OVERWRITES all five calibrated values from
@@ -118,6 +128,12 @@ au_ces_alpha   = 0.35;
 au_ces_gamma_l = 4.5;
 au_u_rho       = 0.80;
 au_okun        = 0.50;
+// M5 STEP A placeholders. supply.m OVERWRITES all four from dynare/aux/model_object.json
+// (the compiled production model) and ASSERTS equality to 1e-12 in the block report.
+au_kappa_xq    = 0.24;
+au_rho_wdrcap  = 0.90;
+au_chi_wdrcap  = 1.00;
+au_g_world     = 0.75;
 au_rho_hd      = 0.714;   // placeholder; supply.m overwrites from supply_calib.mat
 
 model;
@@ -191,6 +207,67 @@ model;
              + (au_ces_sigma/(au_ces_sigma - 1))
                * log( au_ces_alpha*exp(((au_ces_sigma - 1)/au_ces_sigma)*(log(AU_K) - AU_ELS_L))
                       + (1 - au_ces_alpha) );
+
+  // ============================================================================
+  // ⭑⭑⭑ M5 STEP A — THE NON-MINING-MARKET SECTOR POTENTIAL (DECISION_RULE_M5A.md).
+  // ADDITIVE ONLY: nothing above changes, and NOTHING IN THE TWIN READS THESE FOUR YET.
+  // They exist because production's yhat_nm_dem (:3156) needs ln_QN_nm, and both frozen
+  // quasi-industries need yhat_nm_dem. FINDINGS_M5_SCOPING.md §3 is the measurement.
+  // ⛔ AU_YSTAR_L ABOVE IS DELIBERATELY UNTOUCHED. It is the AGGREGATE potential and must
+  // keep AGGREGATE capital; swapping its input for AU_KB_NM would be a category error
+  // dressed as a fidelity gain.
+  // ============================================================================
+
+  // ---- non-mining-market capital, production's ln_K_nm (:2465-2466). This is the AU_KB
+  // line with the MINING FLOW REMOVED — production's CES input excludes mining AND
+  // dwellings, and the twin's AU_K = AU_KB + AU_KH includes both. The residual is here for
+  // the same reason AU_KB's and AU_KH's are: so the identity can be INVERTED and walled
+  // against build_dbase.m's own accumulation, not because anything is meant to drive it.
+  [name='AU_KB_NM']
+  AU_KB_NM = (1 - au_delta_k)*AU_KB_NM(-1) + AU_IB_NM + res_AU_KB_NM;
+
+  // ---- de-drifted world demand, au_pac.mod:2470 verbatim:
+  //        ln_wdr_dd = ln_wdr_dd(-1) + (dln_wdr - g_world),  SS = 0
+  // ⚠⚠ THE /100 IS THE VISIBLE BRIDGE AND IT IS LOAD-BEARING. g_world = g_y = 0.75 is %/q
+  // (au_pac.mod:1198 -> :1194), while AU_WDR_L is a FRACTION log level — build_dbase.m:310
+  // builds it as ln_wdr_obs_x100/100, its own visible bridge. Taking the deviation in
+  // FRACTION is what lets au_kappa_xq below port 1:1 with NO second bridge. fiscal.mod:97
+  // and exports.mod:162-168 carry the identical idiom on the identical 0.75.
+  // ⚠ ONE diff() of a single argument — never two diff() terms combined with a minus, the
+  // shape that aborts dynare-preprocessor 7.0 (§1.-73/§1.-78), as AU_HD_GAP above notes.
+  // NO RESIDUAL: an identity in a series the twin already carries.
+  [name='AU_WDR_DD']
+  AU_WDR_DD = AU_WDR_DD(-1) + (diff(AU_WDR_L) - au_g_world/100);
+
+  // ---- gradual capacity absorption, au_pac.mod:2472 verbatim. SS = 0, long-run gain 1:
+  // capacity follows a permanent world-demand shift with a build lag instead of jumping
+  // with it. NO RESIDUAL, same reason.
+  [name='AU_WDR_CAP']
+  AU_WDR_CAP = au_rho_wdrcap*AU_WDR_CAP(-1) + (1 - au_rho_wdrcap)*AU_WDR_DD;
+
+  // ---- and the sector potential itself: au_pac.mod:2482, term for term.
+  //   ln_QN_nm = (ln_N_eff + ln_lambdaN)
+  //            + (sigma/(sigma-1))*log( alpha*exp(((sigma-1)/sigma)*(ln_K_nm - le)) + (1-alpha) )
+  //            + kappa_xq*((1 - chi_wdrcap)*ln_wdr_dd + chi_wdrcap*ln_wdr_cap)
+  // ⭑ AU_ELS_L IS THE RIGHT LABOUR INPUT AND THAT IS PRODUCTION'S OWN CHOICE, not a twin
+  // simplification: ln_N_eff (:2468) is pop x partrate x hours x (1-u*) and ln_lambdaN
+  // (:2670) is labour-augmenting technology — BOTH AGGREGATE. Production uses aggregate
+  // labour and SECTORAL CAPITAL here. Only the capital needed splitting.
+  // ⭑ au_ces_sigma / au_ces_alpha are production's sigma_nm / alpha_nm exactly (supply.m
+  // reads C.sigma_nm / C.alpha_nm), so this CES and AU_YSTAR_L's are the same function.
+  // ⛔ NO NEW LEVEL CONSTANT: au_ces_gamma_l is REUSED, so AU_YSTAR_L - AU_QN_NM_L is
+  // EXACTLY the capital narrowing plus the capacity term and nothing else. A second gamma
+  // would be a normalisation CHOICE, and declining to make one is the minimal-choice
+  // option — disclosed here rather than buried.
+  // ⛔ au_chi_wdrcap = 1 in the compiled model, so the (1 - au_chi_wdrcap)*AU_WDR_DD leg is
+  // MULTIPLIED BY ZERO. It is written anyway — present and weightless — so the port is
+  // verbatim and Check J's class is VISIBLE here rather than silently dropped.
+  [name='AU_QN_NM_L']
+  AU_QN_NM_L = au_ces_gamma_l + AU_ELS_L
+             + (au_ces_sigma/(au_ces_sigma - 1))
+               * log( au_ces_alpha*exp(((au_ces_sigma - 1)/au_ces_sigma)*(log(AU_KB_NM) - AU_ELS_L))
+                      + (1 - au_ces_alpha) )
+             + au_kappa_xq*((1 - au_chi_wdrcap)*AU_WDR_DD + au_chi_wdrcap*AU_WDR_CAP);
 
   // ---- trend labour productivity: potential output per TREND head. This is the object
   // the price block's target is a markup over (§1.-75), so it is the single most

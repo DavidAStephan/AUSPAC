@@ -436,6 +436,76 @@ AU_KB   = pim_stock(AU_IB_M + AU_IB_NM, delta_k, (1 - sh_dw)*kabs_q);
 AU_KH   = pim_stock(AU_IH,              delta_h, sh_dw       *kabs_q);
 AU_K    = AU_KB + AU_KH;
 
+% ⭑⭑⭑ M5 STEP A — THE NON-MINING-MARKET CAPITAL STOCK, production's ln_K_nm (:2465-2466).
+% This is the AU_KH line one column over: the SAME pim_stock idiom, the SAME kabs_q anchor,
+% the SAME 2025 row of data/market_sector_capital.csv that sh_dw above is read from — only the
+% share and the flow differ. Copied, not reinvented.
+% ⭑ THE SHARE IS DATA, NOT A CHOICE. That file's partition is additive and VERIFIED:
+%   k_market + k_dwellings + k_pubadm + k_edu + k_health = k_all  (2025, exactly), and
+%   k_nonmining_market = k_market - k_mining. So k_nonmining_market is market, EX-mining,
+% EX-dwellings — production's own `nm` partition, the one w_qn_nm = 0.583 weights.
+% ⛔ AND THE FLOW IS AU_IB_NM ALONE, not AU_IB_M + AU_IB_NM. That is the whole point: the
+% twin's AU_K feeds the CES with mining AND dwelling capital included, where production's
+% ln_QN_nm (:2482) is fed ln_K_nm. FINDINGS_M5_SCOPING.md §3.1 measured that as one of the
+% only two differences between AU_YSTAR_L and production's sector potential.
+sh_nm     = 3623683/8888463;   % k_nonmining_market/k_all, 2025 (data/market_sector_capital.csv)
+AU_KB_NM  = pim_stock(AU_IB_NM, delta_k, sh_nm*kabs_q);
+
+% ---- world demand, de-drifted and then absorbed. au_pac.mod:2470 and :2472 verbatim.
+%   ln_wdr_dd  = ln_wdr_dd(-1) + (dln_wdr - g_world)          SS = 0
+%   ln_wdr_cap = rho_wdrcap*ln_wdr_cap(-1) + (1-rho_wdrcap)*ln_wdr_dd    SS = 0, LR gain 1
+% ⚠ THE /100 IS THE VISIBLE BRIDGE AND IT IS LOAD-BEARING. g_world = g_y = 0.75 is %/q
+% (au_pac.mod:1198, :1194), while AU_WDR_L is a FRACTION log level — line 310 above builds it
+% as ln_wdr_obs_x100/100, its own visible bridge. So the deviation is taken in FRACTION and
+% AU_WDR_DD / AU_WDR_CAP are FRACTION, which is what lets au_kappa_xq port 1:1 into a
+% FRACTION-log AU_QN_NM_L with no second bridge. fiscal.mod:97 and exports.mod:162 carry the
+% identical idiom on the identical 0.75.
+% ⛔⛔ THE DRIFT IS THE TWIN'S OWN SAMPLE MEAN, **NOT** PRODUCTION'S g_world, AND THAT IS A
+% DECLARED NORMALISATION — made in response to a MEASUREMENT, not chosen up front.
+% DECISION_RULE_M5A.md P2 predicted AU_QN_NM_L would grow within 0.02 pp/q of AU_YSTAR_L.
+% Built with production's g_world = 0.75 %/q (au_pac.mod:1198, g_world = g_y) IT FAILED at
+% 0.1401 pp, and the decomposition put the whole miss in ONE leg: the twin's AU_WDR_L grows
+% +1.2994 %/q on 1993Q1-2026Q1 against that ported 0.75, so 0.5494 pp/q of pure drift
+% survived the de-drifting and kappa_xq = 0.24 carried 0.1319 pp of it straight into sector
+% potential growth. The capital split — this step's actual content — was +0.0183 pp, INSIDE
+% the tolerance.
+% ⭑ WHY THE SAMPLE MEAN IS THE FAITHFUL CHOICE AND 0.75 IS NOT. Production DEFINES ln_wdr_dd
+% (:2470) as de-drifted world demand with **SS = 0**, and it IS that in production because
+% dln_wdr = g_world + eps_wdr + eps_gprod (:2956) makes world demand grow at exactly g_world
+% by construction. On the twin's OBSERVED world-demand series it does not: g_world = g_y is
+% production's ASSUMPTION that world demand grows at the DOMESTIC BGP, and the data says
+% 5.3 %/yr, not 3 %. De-drifting at 0.75 therefore ships a TRENDING "gap" — not production's
+% object — and feeds a spurious +0.49 pp/yr into non-mining-market potential, which would
+% corrupt M5 STEP B's yhat_nm_dem at the root.
+% ⛔ THE HISTORY AND THE EQUATION MUST USE THE SAME NUMBER. supply.mod's AU_WDR_DD carries NO
+% residual, so a divergence here would be a hard inconsistency rather than a drift. That is
+% why au_g_world goes into supply_calib.mat below and blocks/supply.m reads it from there —
+% the same ONE-SOURCE rule the other five calibrated constants already follow.
+% ⚠ Production's own 0.75 is recorded here as the value this REPLACES, and why.
+rho_wdrcap = 0.90;   % au_pac.mod, compiled
+wdrraw     = [NaN; diff(AU_WDR_L)];
+au_g_world = 100*mean(wdrraw, 'omitnan');   % %/q, the twin's OWN world-demand drift
+wdrdev     = wdrraw - au_g_world/100;       % => AU_WDR_DD is stationary BY CONSTRUCTION
+% ⭑ The cumulate-then-demean idiom is blocks/belief_core_dbase.m's AU_G_GAP construction,
+% copied line for line rather than re-invented — same shape, same SS=0 demeaning, same
+% NaN handling at the head of the sample.
+i0w        = find(isfinite(wdrdev), 1);
+assert(~isempty(i0w) && all(isfinite(wdrdev(i0w:end))), ...
+       'build_dbase: AU_WDR_L has interior gaps — the AU_WDR_DD cumulation would propagate NaN');
+cw         = zeros(size(wdrdev));
+for t = i0w:numel(wdrdev)
+    cw(t) = cw(max(t-1, 1)) + wdrdev(t);
+end
+cw(1:i0w-1) = NaN;
+AU_WDR_DD  = cw - mean(cw(isfinite(cw)));          % SS = 0, as production's ln_wdr_dd is
+% LR gain 1: the absorption state is seeded AT the de-drifted level so it starts on its own
+% long-run relation rather than converging to it from an arbitrary zero.
+AU_WDR_CAP = nan(size(AU_WDR_DD));
+AU_WDR_CAP(i0w) = AU_WDR_DD(i0w);
+for t = i0w+1:numel(AU_WDR_DD)
+    AU_WDR_CAP(t) = rho_wdrcap*AU_WDR_CAP(t-1) + (1 - rho_wdrcap)*AU_WDR_DD(t);
+end
+
 % The scarcity gap itself, production's law evaluated on the twin's own data (§1.-96).
 % Written as ONE diff of a difference — dlog(POP/KH) — which is also the single-unary-op
 % form blocks/supply.mod must use (the §1.-73/§1.-78 preprocessor-abort shape).
@@ -489,12 +559,36 @@ AU_YSTAR_L = log(au_ces_gamma) + AU_ELS_L + (sigma_nm/(sigma_nm - 1)) * ...
 AU_Y_GAP   = log(AU_YER) - AU_YSTAR_L;                         % FRACTION class (0.01 = 1pp)
 AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L;                          % TREND log labour productivity
 
+% ---- THE NON-MINING-MARKET SECTOR POTENTIAL. au_pac.mod:2482 term for term, on the twin's
+% own inputs. Same CES, same sigma_nm/alpha_nm (supply.m reads both from supply_calib.mat,
+% which is the compiled model's own pair), same AGGREGATE effective labour — production's
+% ln_N_eff (:2468) is pop x partrate x hours x (1-u*) and ln_lambdaN (:2670) is aggregate
+% labour-augmenting technology, so production ITSELF uses aggregate labour and sectoral
+% capital here. Only the capital was missing, and AU_KB_NM above is it.
+% ⛔ NO NEW LEVEL CONSTANT. au_ces_gamma_l is REUSED, so AU_YSTAR_L - AU_QN_NM_L is EXACTLY
+% the capital narrowing plus the capacity term and nothing else. A second gamma would be a
+% normalisation CHOICE; declining to make one is the minimal-choice option, and it is
+% disclosed here rather than buried.
+% ⛔ chi_wdrcap = 1 in the compiled model, so the (1-chi_wdrcap)*AU_WDR_DD leg is multiplied
+% by ZERO. It is written anyway — present and weightless — so the port is verbatim and Check
+% J's class is VISIBLE rather than silently dropped.
+kappa_xq_p   = 0.24;   % au_pac.mod, compiled
+chi_wdrcap_p = 1.00;   % au_pac.mod, compiled
+xi_nm        = (sigma_nm - 1)/sigma_nm;
+AU_QN_NM_L   = log(au_ces_gamma) + AU_ELS_L ...
+             + (1/xi_nm)*log( alpha_nm*exp(xi_nm*(log(AU_KB_NM) - AU_ELS_L)) ...
+                              + (1 - alpha_nm) ) ...
+             + kappa_xq_p*((1 - chi_wdrcap_p)*AU_WDR_DD + chi_wdrcap_p*AU_WDR_CAP);
+
 % ONE SOURCE for the five calibrated supply constants. blocks/supply.mod carries
 % placeholders and blocks/supply.m overwrites them from this file, so the constants the
 % series were BUILT with and the constants the model SOLVES with cannot diverge.
 au_ces_gamma_l = log(au_ces_gamma);
 save(fullfile(root, 'supply_calib.mat'), 'delta_k', 'delta_h', 'sigma_nm', 'alpha_nm', ...
-     'au_ces_gamma_l', 'au_rho_hd');
+     'au_ces_gamma_l', 'au_rho_hd', 'au_g_world');   % M5 STEP A: au_g_world is a DECLARED
+     % normalisation (see the AU_WDR_DD block above), so it ships from the SAME one source as
+     % the constants the series were built with. A second hand-copy is what this file exists
+     % to prevent.
 
 supply_construction_report(root, T.date, AU_U, AU_UBAR, AU_U_GAP, AU_K, AU_KB, AU_KH, ...
     kabs_q, AU_IB_M + AU_IB_NM + AU_IH, delta_k, delta_h, sigma_nm, alpha_nm, ...
@@ -611,7 +705,8 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_KB','AU_KH','AU_K','AU_ELS_L','AU_NSTAR_L', ...
          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_POP_L','AU_HD_GAP', ...
          'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', 'AU_PCOM_BAR', 'AU_DPCOM', ...
-         'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD'};
+         'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD', ...
+         'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L'};   % M5 STEP A
 % ---- P63 (R3): production's mining capital / time-to-build capacity chain on HISTORY ----
 % (au_pac.mod:2409/2416/2464; every constant READ). De-drifted growth: dln_k_m = (1-d-g)*dln_k_m(-1)
 % + (d+g)*(dln_ib_m - g). Zero start (the first years biased toward zero; disclosed). The consumption
@@ -661,7 +756,8 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_KB AU_KH AU_K AU_ELS_L AU_NSTAR_L ...
                  AU_NSUP_L AU_LSUP_L AU_EFF_L AU_POP_L AU_HD_GAP ...
                  AU_DLN_KM AU_DLN_KM_L(:,1) AU_DLN_KM_L(:,2) AU_DLN_KM_L(:,3) AU_DLN_KM_L(:,4) AU_DLN_KM_L(:,5) AU_DLN_KM_L(:,6) AU_DLN_KM_L(:,7) AU_DLN_KM_L(:,8) AU_DLN_KM_L(:,9) AU_DLN_KM_L(:,10) AU_DLN_KM_L(:,11) AU_DLN_KM_L(:,12) AU_DLN_KM_L(:,13) AU_DLN_KM_L(:,14) AU_DLN_KM_L(:,15) AU_QNM_CYC AU_PCOM_BAR AU_DPCOM ...
-                 AU_QM_TREND AU_IB AU_QM_GAP AU_XDD], q1, names);
+                 AU_QM_TREND AU_IB AU_QM_GAP AU_XDD ...
+                 AU_KB_NM AU_WDR_DD AU_WDR_CAP AU_QN_NM_L], q1, names);   % M5 STEP A
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
@@ -670,7 +766,8 @@ for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N'
          'AU_PQ','AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W','AU_PIBAR','AU_PI_GAP', ...
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L','AU_G','AU_U','AU_U_GAP','AU_Y_GAP', ...
          'AU_K','AU_ELS_L','AU_NSTAR_L','AU_YSTAR_L','AU_PROD_TR', ...
-         'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_UBAR','AU_POP_L','AU_HD_GAP'}
+         'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_UBAR','AU_POP_L','AU_HD_GAP', ...
+         'AU_KB_NM','AU_WDR_DD','AU_WDR_CAP','AU_QN_NM_L'}
     x = dbase{v{1}}.data; ok = find(isfinite(x));
     fprintf('  %-10s observed %s..%s (%d obs)\n', v{1}, ...
         char(dbase.dates(ok(1))), char(dbase.dates(ok(end))), numel(ok));

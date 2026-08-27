@@ -7,6 +7,7 @@ varexo
 	AU_IH
 	AU_K
 	AU_KB
+	AU_KB_NM
 	AU_KH
 	AU_LSUP_L
 	AU_NSTAR_L
@@ -14,9 +15,13 @@ varexo
 	AU_POP_L
 	AU_UBAR
 	AU_U_GAP
+	AU_WDR_CAP
+	AU_WDR_DD
+	AU_WDR_L
 	AU_YSTAR_L
 	AU_Y_GAP
 	res_AU_HD_GAP
 	res_AU_KB
+	res_AU_KB_NM
 	res_AU_KH
 	res_AU_U_GAP;

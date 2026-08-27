@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-08-27 10:11:08
+run stamp: 2026-08-27 11:15:49
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -98,5 +98,23 @@ WHAT THIS BLOCK OWES THE GATE (new walls this pass):
   split it had NONE, because AU_U feeds no other equation. Live, still not
   structural.
   each with a negative control that can be seen failing (§1.-56).
+
+M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
+  PORTED from the compiled production model, each asserted to 1e-12:
+    au_kappa_xq      = 0.2400000000
+    au_rho_wdrcap    = 0.9000000000
+    au_chi_wdrcap    = 1.0000000000
+  data-side CES re-derivation |resid| = 0.000e+00   (wall 1e-12)
+
+  ESTIMATED (native to the twin, disclosed — deliberately NOT production's value):
+    au_g_world       = 1.2993924242   (twin sample mean of dlog(AU_WDR_L), %%/q)
+  ⛔ au_g_world = 1.299392 %/q is a DECLARED NORMALISATION (twin sample mean of
+     dlog(AU_WDR_L)), NOT production's ported g_world = 0.7500 %/q. Production defines
+     ln_wdr_dd (:2470) as SS=0 and 0.75 does not deliver that on this series; using it
+     put +0.1319 pp/q of pure drift into sector potential. P2 FAILED on that build.
+  P2  mean growth  AU_QN_NM_L +0.7541 %/q  vs  AU_YSTAR_L +0.7285 %/q  (|gap| 0.0256 pp)
+  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.3905  min +0.3600  max +0.4374
+  ⛔ NOTHING READS AU_QN_NM_L YET. It is built for M5 STEP B (yhat_nm_dem);
+     the acceptance test is that EVERY existing IRF leg is unchanged (P4).
 
 SUPPLY BLOCK: ESTIMATED

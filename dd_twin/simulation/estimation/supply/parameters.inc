@@ -1,1 +1,1 @@
-parameters au_ces_alpha au_ces_gamma_l au_ces_sigma au_delta_h au_delta_k au_okun au_rho_hd au_u_rho ;
+parameters au_ces_alpha au_ces_gamma_l au_ces_sigma au_chi_wdrcap au_delta_h au_delta_k au_g_world au_kappa_xq au_okun au_rho_hd au_rho_wdrcap au_u_rho ;

@@ -35,6 +35,41 @@ assignp('au_ces_alpha',   C.alpha_nm);
 assignp('au_ces_gamma_l', C.au_ces_gamma_l);
 assignp('au_rho_hd',      C.au_rho_hd);      % §1.-96, ported from au_pac.mod:2533
 
+% ⭑⭑⭑ M5 STEP A — the four sector-potential constants, READ from the COMPILED production
+% model, never typed here (exports.m:27's pattern). Each is asserted equal to production's
+% to 1e-12 below, as P56–P67 do, so a divergence is a stop rather than a silent drift.
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+port_s = struct( ...
+    'au_kappa_xq',   pprod('kappa_xq'), ...
+    'au_rho_wdrcap', pprod('rho_wdrcap'), ...
+    'au_chi_wdrcap', pprod('chi_wdrcap'));
+fn_s = fieldnames(port_s);
+for k = 1:numel(fn_s), assignp(fn_s{k}, port_s.(fn_s{k})); end
+for k = 1:numel(fn_s)
+    assert(abs(pval(fn_s{k}) - port_s.(fn_s{k})) < 1e-12, ...
+           'supply: %s did not land at production''s value', fn_s{k});
+end
+
+% ⛔⛔ au_g_world IS **NOT** PORTED, AND THAT IS DELIBERATE AND DISCLOSED. It is a DECLARED
+% NORMALISATION read from the SAME source that built AU_WDR_DD — build_dbase.m's own sample
+% mean of dlog(AU_WDR_L) — because production DEFINES ln_wdr_dd (:2470) as SS = 0 and its
+% ported g_world = g_y = 0.75 %/q does NOT deliver that on the twin's observed world-demand
+% series (measured +1.2994 %/q). Using 0.75 shipped a TRENDING gap and put a spurious
+% +0.1319 pp/q into sector potential growth — DECISION_RULE_M5A.md P2 failed on exactly this
+% and the full diagnosis is in build_dbase.m at the AU_WDR_DD block.
+% ⛔ THE EQUATION AND THE HISTORY MUST AGREE: supply.mod's AU_WDR_DD carries NO residual, so
+% this reads the SAME number the series was built with rather than a second hand-copy.
+assignp('au_g_world', C.au_g_world);
+assert(abs(pval('au_g_world') - C.au_g_world) < 1e-12, 'supply: au_g_world did not land');
+fprintf('supply: au_g_world = %.6f %%/q (twin sample) vs production g_world = %.4f %%/q — DECLARED normalisation\n', ...
+        C.au_g_world, pprod('g_world'));
+% ⛔ ASSERTED, NOT ASSUMED. chi_wdrcap = 1 makes the (1-chi)*AU_WDR_DD leg weightless; if
+% production ever moves it off 1 that leg becomes live and this fires instead of the twin
+% quietly carrying a term it never tested. kappa_mqc/psi_dw/theta_dem are the same class
+% (FINDINGS_M5_SCOPING.md §2) and are NOT asserted here — they belong to STEP B/C.
+assert(pprod('chi_wdrcap') == 1, 'supply: production chi_wdrcap is no longer 1 — the AU_WDR_DD leg of AU_QN_NM_L is now live and needs a test.');
+
 % Independent re-derivation of the production-function identity ON DATA, before the
 % model ever runs. If the .mod's algebra and build_dbase.m's algebra ever drift apart
 % this fires here rather than surfacing as an inexplicable replication miss ten steps
@@ -45,6 +80,17 @@ elsl = dbase.AU_ELS_L(rangeOLS).data;
 ystar_chk = C.au_ces_gamma_l + elsl + (1/xi)*log(C.alpha_nm*exp(xi*(log(kk) - elsl)) + (1 - C.alpha_nm));
 ces_resid = max(abs(ystar_chk - dbase.AU_YSTAR_L(rangeOLS).data));
 assert(ces_resid < 1e-12, 'supply: the .mod CES and build_dbase disagree by %.3e', ces_resid);
+
+% The same independent re-derivation for the SECTOR potential (M5 STEP A). If supply.mod's
+% AU_QN_NM_L and build_dbase.m's ever drift apart this fires HERE, on data, before the model
+% runs — KILL-3 of DECISION_RULE_M5A.md.
+kknm = dbase.AU_KB_NM(rangeOLS).data;
+wcap = dbase.AU_WDR_CAP(rangeOLS).data;
+wdd  = dbase.AU_WDR_DD(rangeOLS).data;
+qnm_chk = C.au_ces_gamma_l + elsl + (1/xi)*log(C.alpha_nm*exp(xi*(log(kknm) - elsl)) + (1 - C.alpha_nm)) ...
+        + port_s.au_kappa_xq*((1 - port_s.au_chi_wdrcap)*wdd + port_s.au_chi_wdrcap*wcap);
+qnm_resid = max(abs(qnm_chk - dbase.AU_QN_NM_L(rangeOLS).data));
+assert(qnm_resid < 1e-12, 'supply: the .mod AU_QN_NM_L and build_dbase disagree by %.3e', qnm_resid);
 
 dyn_ols(dbase, {}, {'AU_U_GAP'}, {}, {{'au_u_rho', 'au_okun'}}, rangeOLS);
 
@@ -149,12 +195,45 @@ fprintf(fid, '  split it had NONE, because AU_U feeds no other equation. Live, s
 fprintf(fid, '  structural.\n');
 fprintf(fid, '  each with a negative control that can be seen failing (§1.-56).\n');
 
+% ---- M5 STEP A: the two predictions DECISION_RULE_M5A.md §2 registers (P2, P3) ----
+qnm  = dbase.AU_QN_NM_L(rangeOLS).data;
+ystr = dbase.AU_YSTAR_L(rangeOLS).data;
+g_qnm_pq = 100*mean(diff(qnm),  'omitnan');
+g_ys_pq  = 100*mean(diff(ystr), 'omitnan');
+wedge    = ystr - qnm;
+fprintf(fid, '\nM5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)\n');
+fprintf(fid, '  PORTED from the compiled production model, each asserted to 1e-12:\n');
+for k = 1:numel(fn_s)
+    fprintf(fid, '    %-16s = %.10f\n', fn_s{k}, port_s.(fn_s{k}));
+end
+fprintf(fid, '  data-side CES re-derivation |resid| = %.3e   (wall 1e-12)\n', qnm_resid);
+% ⭑ au_g_world NEEDS ITS OWN PROVENANCE HEADER: it is the ONE parameter in this section that
+% is NOT ported, and Check V reads the class from the nearest header above the value line.
+% Without this it surfaced as a SILENT PORT — caught by running the guard, 2026-08-27.
+fprintf(fid, '\n  ESTIMATED (native to the twin, disclosed — deliberately NOT production''s value):\n');
+fprintf(fid, '    %-16s = %.10f   (twin sample mean of dlog(AU_WDR_L), %%%%/q)\n', 'au_g_world', pval('au_g_world'));
+fprintf(fid, '  ⛔ au_g_world = %.6f %%/q is a DECLARED NORMALISATION (twin sample mean of\n', pval('au_g_world'));
+fprintf(fid, '     dlog(AU_WDR_L)), NOT production''s ported g_world = %.4f %%/q. Production defines\n', pprod('g_world'));
+fprintf(fid, '     ln_wdr_dd (:2470) as SS=0 and 0.75 does not deliver that on this series; using it\n');
+fprintf(fid, '     put +0.1319 pp/q of pure drift into sector potential. P2 FAILED on that build.\n');
+fprintf(fid, '  P2  mean growth  AU_QN_NM_L %+.4f %%/q  vs  AU_YSTAR_L %+.4f %%/q  (|gap| %.4f pp)\n', ...
+        g_qnm_pq, g_ys_pq, abs(g_qnm_pq - g_ys_pq));
+fprintf(fid, '  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean %+.4f  min %+.4f  max %+.4f\n', ...
+        mean(wedge,'omitnan'), min(wedge), max(wedge));
+fprintf(fid, '  ⛔ NOTHING READS AU_QN_NM_L YET. It is built for M5 STEP B (yhat_nm_dem);\n');
+fprintf(fid, '     the acceptance test is that EVERY existing IRF leg is unchanged (P4).\n');
+
+% ⛔ THE VERDICT TOKEN MUST STAY LAST. run_pilot.m's header and every token summary read
+% this report with `tail -1`; appending anything after it BURIES it. Caught by running the
+% battery and reading the token line, 2026-08-27 (M5 STEP A).
 fprintf(fid, '\nSUPPLY BLOCK: ESTIMATED\n');
+
 fclose(fid);
 
 cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
     {'AU_KB', 'AU_KH', 'AU_K', 'AU_NSTAR_L', 'AU_ELS_L', 'AU_YSTAR_L', ...
-     'AU_PROD_TR', 'AU_U_GAP', 'AU_U', 'AU_HD_GAP'}, false);   % §1.-96: the REALIZED
+     'AU_PROD_TR', 'AU_U_GAP', 'AU_U', 'AU_HD_GAP', ...
+     'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L'}, false);   % M5 STEP A   % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one
                                                                % and is NOT cherrypicked)
