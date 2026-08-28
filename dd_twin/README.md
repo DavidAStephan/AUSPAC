@@ -655,10 +655,15 @@ for the production model.**
     the same convention `AU_I_GAP` already follows. The two persistences differ a lot and the gap
     is REPORTED, never assumed away: `au_hd_gap_ar_L1` = 0.9870 estimated against a ported
     `au_rho_hd` = 0.714. Different objects, so a comparator, not a conflict.
-  - ⚠⚠ **Two ll components, two UNIT CLASSES, in one target**: `a_ih_hd_w` = 0.301 with NO bridge
-    (FRACTION both sides) three lines from `a_ih_uc_w` = −0.004966 which carries a `/100` because
-    `AU_I_GAP` is PERCENT. Each bridge visible at its own weight — the place this block could
-    silently acquire a 100×.
+  - ⚠⚠ **Two ll components, two UNIT CLASSES, in one target** [superseded 2026-08-28]: this read
+    "`a_ih_hd_w` = 0.301 with NO bridge (FRACTION both sides) three lines from `a_ih_uc_w` =
+    −0.004966 which carries a `/100` because `AU_I_GAP` is PERCENT". ⭐ **M6 STAGE 7 STEP B
+    RETIRED `a_ih_uc_w`**: the live dwelling target stopped substituting `AU_I_GAP` for
+    production's `uc_h_gap` and now carries `au_ih_uc` on the FRACTION-class `AU_UC_H_GAP`, plus
+    `au_ih_ph` on `AU_PH_GAP`. **The target is now uniformly FRACTION and carries no bridge at
+    all.** ⛔ That does not retire the doctrine — it is exactly why the edit had to move the
+    coefficient and the object *together*, since `a_ih_uc_w` on a fraction regressor is 100×
+    under-weighted and nothing in the guard set would have caught it.
   - ⚠⚠⚠ **A MATERIALLY LOADED COMPONENT CAN MOVE THE STANDARD IRF BY ALMOST NOTHING, AND THAT IS
     NOT A WIRING FAILURE.** WALL 6 reads the new component at ratio 1.882 — LARGER than the
     incumbent user-cost component — yet parity 1's dwelling leg moved only 31.24 → 31.47 % of

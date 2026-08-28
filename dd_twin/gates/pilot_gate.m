@@ -175,7 +175,23 @@ repvars = {'AU_HH_COR', true; 'AU_HH_OCOR_L', false; 'AU_YER', true; ...
            ... % is not walled is a port nothing tests — and AU_U_GAP, which they now
            ... % DETERMINE, is already the worst leg on this wall.
            'AU_N_LEVEL', false; 'AU_LFP_GAP', false; 'AU_H_GAP', false; ...
-           'AU_H_STAR_GAP', false};
+           'AU_H_STAR_GAP', false; ...
+           ... % ⭑ M6 STEP s_bar: production's RER trend (au_pac.mod:2381). Walled for the
+           ... % SAME reason STAGE 3's four are -- and walling it is not a formality here:
+           ... % AU_S_BAR is a RESIDUAL-FREE identity, so its replication gap is the ONLY
+           ... % thing that can catch its history disagreeing with its equation (§6 trap 2,
+           ... % which broke WALL 1 twice). A residual would have hidden exactly that.
+           'AU_S_BAR', false; ...
+           ... % ⭑ M6 STAGE 7 STEP A: the rate chain and the house-price/user-cost chain.
+           ... % FOUR of these are RESIDUAL-FREE identities -- AU_I_AU, AU_PH_EQ, AU_PH_GAP
+           ... % and AU_UC_H_GAP -- so their replication gap is the ONLY thing that can catch a
+           ... % history disagreeing with its equation: there is no residual to absorb the error
+           ... % (§6 trap 2, which broke WALL 1 twice). ⚠ This sentence first named THREE and
+           ... % omitted AU_PH_EQ; corrected by REPHRASING rather than pinning, which is Check R's
+           ... % standing instruction and the right treatment for a claim that was simply wrong.
+           'AU_I_AU', false; 'AU_I_LH', false; ...
+           'AU_TAU_PROP_GAP', false; 'AU_TAU_STAMP_GAP', false; 'AU_UC_TREND', false; ...
+           'AU_PH_EQ', false; 'AU_DLN_PH', false; 'AU_PH_GAP', false; 'AU_UC_H_GAP', false};
 for k = 1:size(repvars,1)
     v = repvars{k,1}; takelog = repvars{k,2};
     a = sim{v}(start_date:end_date).data; b = dbase{v}(start_date:end_date).data;

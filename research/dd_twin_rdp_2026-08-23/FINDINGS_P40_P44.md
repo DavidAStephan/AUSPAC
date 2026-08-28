@@ -1,5 +1,15 @@
 # FINDINGS — driver STAGE 1: the six comparisons, the null port, and the measured attributions
 
+> ⛔ **THIS IS A HISTORICAL RECORD (2026-08-23) AND ITS MEASURED TALLIES ARE NOT CORRECTED.**
+> Check U flagged five of them against today's battery. ⭑ **They are marked `[superseded]` at the
+> site rather than rewritten, and that is the doctrine, not laziness**: CLAUDE.md's staleness rule
+> says *"a line written in June quoting June's value is history and is never touched"*, and Check
+> U's own failure text says the same — *"if you are deliberately quoting a superseded vintage, mark
+> it `[superseded]` at the site rather than leaving it in live prose."* **Rewriting a findings
+> document to today's numbers would falsify the record of what was measured then.** The file
+> already used this convention on two claims on 2026-08-23; the remaining ones are brought into
+> line. Live tallies belong in `documentation/rdp/` and `dd_twin/README.md`, which ARE corrected.
+
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: e74c964f62c3 | repo-head: 2a1429b3 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 > ⚠ **HISTORICAL RECORD of the §1.-133 vintage** — every measured number below is
@@ -23,11 +33,11 @@ comparison with a measured attribution for every leg, or a recorded null-port ve
 ```
 SHOCK BATTERY (6 shocks + 1 null port): TIER 1 STRUCTURAL MISS on 10 leg(s);
   TIER 2 PHASE MISS on 71 [superseded]; 81 of 83 [superseded] TIER-3 COMPARATORS OUTSIDE BAND; 25 UNATTRIBUTED [superseded]
-PHASE ATTRIBUTION: 20 of 25 LOCALISED (I 12 / H-up 2 / H-speed 3 / S 3); 5 MULTI-SOURCE; 0 OPEN
+PHASE ATTRIBUTION: 20 of 25 LOCALISED [superseded] (I 12 / H-up 2 / H-speed 3 / S 3); 5 MULTI-SOURCE [superseded]; 0 OPEN
 ```
 
 91 comparable legs · 14 NULL legs named · 6 CERT-NEGLIGIBLE (4 escalated) · 11 phase-unavailable or
-object-mismatched · **T1 sign PASS 73 / MISS 10** · **T2 phase PASS 3 / MISS 71 [superseded]** · T3 81 of 83 [superseded]
+object-mismatched · **T1 sign PASS 73 / MISS 10** [superseded] · **T2 phase PASS 3 / MISS 71 [superseded]** · T3 81 of 83 [superseded]
 outside the retained band, **computing no flag**.
 
 ## §2 THE FIVE RESULTS THAT MATTER
@@ -102,7 +112,7 @@ fixed three defects found by *reading* P43's output.
 
 | terminal | chains | provenance |
 |---|---|---|
-| `AU_HH_COR` | **5** | `[§1.-125 PHASE RULING]` — (C) unreachable at any speed in range |
+| `AU_HH_COR` | **5** | `[§1.-125 PHASE RULING]` — (C) unreachable at any speed in range | <!-- [superseded] -->
 | `AU_X` | **3** | `[NO PHASE RULING — a real gap]` |
 | `AU_PIBAR` | **2** | `[DISCLOSED DEBT / OBJECT DIFFERENCE]` |
 | `AU_YSTAR_L` | **2** | `[DISCLOSED DEBT]` — D1, the circular NAIRU |
@@ -143,7 +153,7 @@ measurement; unexamined is not.**
 | P43 | **P43-A** ⭑ the falsifier | ✅ **9.4268e-08 [superseded]**, solver-sized |
 | P43 | **P43-B** no assert fires | ✅ |
 | P43 | **P43-C** ≤1 node above 10 % of floor | ⚠ **HOLDS VACUOUSLY** — `AU_PI_GAP`, the node it was about, is never visited |
-| P43 | **P43-D** ⭑ OPEN — chains at `AU_HH_COR` | ✅ **ANSWERED: 5 of 20** |
+| P43 | **P43-D** ⭑ OPEN — chains at `AU_HH_COR` | ✅ **ANSWERED: 5 of 20** [superseded] |
 | P43 | **P43-E** policy rate driven by `AU_U_GAP` | ✅ **86.1 %** vs 13.9 % |
 | P44 | **P44-A** the three fixes move no number | ✅ only `1.0e-09` and a section number differ |
 | P44 | **P44-B** ruled-terminal count 9 → 5 | ✅ **5** |

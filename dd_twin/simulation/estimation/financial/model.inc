@@ -31,3 +31,12 @@ AU_PI_US = AU_PI_US_GAP+AU_PIBAR_US;
 [name='AU_I_US']
 AU_I_US = AU_IBAR_US+AU_PI_US_GAP(-1)*au_alpha_i_us+AU_YHAT_US(-1)/100*au_beta_i_us+res_AU_I_US;
 
+[name='AU_S_BAR']
+AU_S_BAR = AU_PCOM_BAR*(-au_theta_rer_com)*100;
+
+[name='AU_I_AU']
+AU_I_AU = AU_I_GAP+AU_IBAR;
+
+[name='AU_I_LH']
+AU_I_LH = au_rho_lh*AU_I_LH(-1)+(1-au_rho_lh)*(AU_I_AU*au_omega_lh+au_spread_lh)+res_AU_I_LH;
+

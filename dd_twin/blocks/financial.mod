@@ -88,6 +88,44 @@ AU_PI_US_GAP
 AU_PI_US
 AU_I_US
 // ======================================================================
+// ⭑⭑⭑ M6 STEP `s_bar` — PRODUCTION'S RER TREND, au_pac.mod:2381, VERBATIM.
+// Pre-registered in DECISION_RULE_M6_SBAR.md. ONE equation, no new data.
+// ⛔ IT IS INERT IN THE MODEL AND THAT IS THE POINT, NOT A DEFECT. Production's ONLY
+// readers of s_bar are e_level (:2623) and de_level (:2632), and BOTH are spine-blocked
+// (§1.-193: e_level error-corrects to pQ_level_nm_cyc under PPPANCHOR=1). So there is no
+// live twin reader to manufacture, and porting one would be the wired-but-weightless
+// class this programme guards against.
+// ⭐ WHAT IT DOES PAY IS THE **REPORTED** OBJECT. The certificate's real_exchange_rate_pct
+// column is `100*s_gap + s_bar` — read at the generator, make_shock_csvs.m:128, not
+// carried from a comment — while the twin's leg map (parity/shock_legs.m) was AU_S_GAP
+// ALONE. The twin has been scoring a DIFFERENT OBJECT than the certificate on that leg
+// for the whole equivalence programme. This equation is the missing term.
+// ⛔ NOT the FX legs in dln_x (:2967) — production reads its own STATIONARY s_gap there,
+// and the twin's au_x_fx leg is already a faithful 1:1 port. Adding s_bar to it would be
+// a defect. See DECISION_RULE_M6_SBAR.md §5 for the three-row scoping.
+AU_S_BAR
+// ======================================================================
+// ⭑⭑⭑ M6 STAGE 7 STEP A — THE DOMESTIC RATE CHAIN. Pre-registered in
+// DECISION_RULE_M6_S7A.md. au_pac.mod:2260 and :3199.
+// ⭐ i_au = i_gap + ibar IS A PURE IDENTITY AND BOTH INPUTS WERE ALREADY HERE --
+// AU_I_GAP from the policy block and AU_IBAR ported at M6 STAGE 5. financial.m's own
+// report called AU_IBAR "INERT BY CONSTRUCTION (its reader i_au is blocked)"; that is
+// what this equation unblocks, and the sentence is corrected there.
+// ⛔⛔ i_lh DROPS PRODUCTION'S i_10y LEG, AND THE DROP IS LICENSED BY A MEASUREMENT AND A
+// CLOSED RULING, NOT BY CONVENIENCE. Production writes
+//     i_lh = rho_lh*i_lh(-1) + (1-rho_lh)*(omega_lh*i_au + (1-omega_lh)*i_10y + spread_lh)
+// and omega_lh = 1 IN THE COMPILED MODEL, so (1-omega_lh)*i_10y is multiplied by EXACTLY
+// ZERO. ⭑ §6 trap 11 says a structural zero is WRITTEN OUT AND ASSERTED -- but only when
+// BOTH its objects exist, and production's i_10y LEVEL does not exist in the twin and
+// cannot: i_10y IS i_10y_eh exactly (chi_i10y_u = chi_i10y_pv = 0), and i_10y_eh is the
+// CLOSED R-B3 RULING (§1.-89, KILLED at K6 §1.-101). So the leg is DROPPED and
+// au_omega_lh == 1 is asserted live in financial.m -- if production ever moves it, the
+// twin breaks loudly instead of silently mis-weighting the anchor.
+// ⚠ CONTRAST, and it is the reason both idioms appear in this step: alpha_ph_y = 0 in the
+// house-price equation IS written out and asserted, because AU_Y_GAP exists.
+AU_I_AU
+AU_I_LH
+// ======================================================================
 ;
 
 varexo
@@ -110,6 +148,8 @@ res_AU_IBAR_US
 res_AU_USTP_GAP
 res_AU_PI_US_GAP
 res_AU_I_US
+// ---- M6 STAGE 7 STEP A ---- (AU_I_AU is an IDENTITY and carries NO residual)
+res_AU_I_LH
 ;
 
 parameters
@@ -136,6 +176,19 @@ au_kappa_pi_us
 au_alpha_i_us
 au_beta_i_us
 au_s_pi
+// ---- M6 STEP `s_bar` ----
+// ⭑ NAME CHECKED IN BOTH DIRECTIONS AGAINST ALL 529 COMPILED TWIN PARAMETERS BEFORE IT WAS
+// CHOSEN (G18 / Check D): `au_theta_rer_com` neither contains nor is contained in any of
+// them. dyn_ols resolves parameters by SUBSTRING (parse_ols_style_equation.m:322, strfind),
+// so a containment either way hands an OLS equation a vector where it expects a scalar —
+// and §1.-194 measured that the CRASH is the lucky case.
+au_theta_rer_com
+// ---- M6 STAGE 7 STEP A: the domestic rate chain. All READ from model_object.json by
+// financial.m and asserted to 1e-12. Names checked in BOTH directions against all
+// compiled twin parameters AND against each other before they were chosen (G18/Check D).
+au_rho_lh
+au_spread_lh
+au_omega_lh
 ;
 
 // IMPOSED, overwritten by financial.m with the expectations-hypothesis weights
@@ -271,6 +324,46 @@ model;
   // the mint still sees production's belief form. That is the Zimic split, unchanged.
   [name='AU_S_GAP_LAG']
   AU_S_GAP_LAG = AU_S_GAP(-1);
+
+  // ⭑⭑⭑ M6 STEP `s_bar` — au_pac.mod:2381, `s_bar = - theta_rer_com * pcom_bar`.
+  // theta_rer_com = 0.214, READ from model_object.json by financial.m and asserted to
+  // 1e-12, never typed. RESIDUAL-FREE: production carries no shock on this equation, so a
+  // residual would let the trend drift away from the commodity trend that defines it. The
+  // precedent is one equation up (AU_S_GAP_LAG) and at §1.-193 (piQ_phil_rep).
+  // ⛔⛔ THE `100*` IS THE ONE BRIDGE AND IT IS VISIBLE ON PURPOSE. Production's pcom_bar is
+  // PERCENT — proved by au_pac.mod:2623, which adds `100*(s_gap - s_gap(-1))` and
+  // `(s_bar - s_bar(-1))` in the SAME sum, so s_bar shares e_level's percent class — while
+  // the twin's AU_PCOM_BAR is FRACTION, because build_dbase.m:153 sets AU_PCOM_L = log(pcom)
+  // as a RAW log and :868 sets bar = level. ⭑ The same direction is already documented 40
+  // lines up for au_s_tot ("x100 x100 … the twin's commodity gap is FRACTION where
+  // production's pcom_gap is PERCENT") — an INDEPENDENT confirmation, not a restatement.
+  // A missing 100* here would be a 100x error on the reported RER.
+  // ⚠ DISCLOSED LEVEL WEDGE: production's pcom_bar is DE-DRIFTED with SS=0 (au_pac.mod:3566)
+  // and the twin's AU_PCOM_BAR history is the RAW log index, so AU_S_BAR's LEVEL carries a
+  // constant offset. Its RESPONSE is exact — the map is linear — and every consumer added
+  // in this step reads a DEVIATION. ⛔ That invariance does NOT survive into a target
+  // equation, which is a second reason the export/import repoint is NOT done here.
+  [name='AU_S_BAR']
+  AU_S_BAR = - au_theta_rer_com * 100 * AU_PCOM_BAR;
+
+  // ⭑⭑⭑ M6 STAGE 7 STEP A — au_pac.mod:2260, `i_au = i_gap + ibar`, VERBATIM.
+  // A pure IDENTITY: no residual, no parameter, no bridge. AU_I_GAP and AU_IBAR are both
+  // PERCENT per quarter (AU_IBAR was ported at STAGE 5 as production's i_ss = 1.0491 %/q),
+  // and so is production's i_au. ⛔ A /100 or *100 anywhere on this line would be an error.
+  [name='AU_I_AU']
+  AU_I_AU = AU_I_GAP + AU_IBAR;
+
+  // ⭑⭑⭑ M6 STAGE 7 STEP A — au_pac.mod:3199, the household lending rate.
+  // The i_10y leg is DROPPED, not written out -- see the declaration block above for why
+  // (omega_lh = 1 makes it exactly zero, and production's i_10y LEVEL is a closed ruling
+  // the twin cannot carry). au_omega_lh is nonetheless PORTED and MULTIPLIED, not folded
+  // away, so the twin tracks production's own weight on i_au rather than assuming it.
+  // ⛔ ALL PERCENT, NO BRIDGE: i_lh, i_au and spread_lh are all %/q in production and
+  // AU_I_LH/AU_I_AU are the same class here.
+  [name='AU_I_LH']
+  AU_I_LH = au_rho_lh*AU_I_LH(-1)
+          + (1 - au_rho_lh)*(au_omega_lh*AU_I_AU + au_spread_lh)
+          + res_AU_I_LH;
 
   // THE BUSINESS USER COST, given a realized law at last. This equation is what makes
   // the investment rate channel live: `AU_RKB_GAP` is non-mining investment's kind-ll

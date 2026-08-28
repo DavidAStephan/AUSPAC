@@ -356,9 +356,22 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{155 endogenous variables} (104 declared, 51 preprocessor
-auxiliaries), \textbf{50 exogenous shocks} and \textbf{300 parameters}, across thirteen blocks
-carrying \textbf{seven} error-correcting PAC hosts.  Three of the ten equations the twin
+The twin compiles to \textbf{219 endogenous variables} (157 declared, 62 preprocessor
+auxiliaries), \textbf{81 exogenous shocks} and \textbf{547 parameters}, across thirteen blocks
+carrying \textbf{seven} error-correcting PAC hosts.%
+% ⛔ CHECK I. These five numbers are READ from dd_twin/aux/twin_model_object.json (counts:
+% endo 219, orig_endo 157, aux 62, exo 81, param 547) after the M6 STAGE 7 STEP C battery, and
+% they MOVE EVERY TIME A PORT LANDS. Superseded vintages: "155 (104 declared, 51 auxiliaries),
+% 50 exogenous shocks and 300 parameters" [superseded], from before M6 STAGES 1-5; then
+% "210 / 76 / 530" [superseded], correct for exactly as long as M6 STEP s_bar was the last
+% thing to land.
+% ⚠⚠ AND THAT SECOND VINTAGE IS THE POINT. The line above this one USED TO SAY "do not correct
+% this sentence except immediately after a battery, or it simply acquires a NEWER wrong
+% vintage" — and the author who wrote that warning then landed nine more equations and left the
+% sentence at 210/76/530. ⭐ THE PRE-COMMIT CHECK I GATE CAUGHT IT AND BLOCKED THE COMMIT.
+% That is the whole argument for a mechanical guard over a written instruction: the
+% instruction was present, correct, prominent, and ignored by its own author.
+  Three of the ten equations the twin
 originally encoded as PAC hosts --- the wage curve, and the export and import equations --- are
 \emph{not} PAC blocks in the \emph{ll} model: they carry no forward expectation and no
 growth-neutrality term, and they are now ported in the reduced-form the \emph{ll} model itself
@@ -380,10 +393,16 @@ survived several re-pin cycles in the \emph{ll} model.
 \FloatBarrier
 Its quantitative results are not, and this paper states that plainly rather than leaving it to
 be inferred.  Across the ten standard shocks, comparing the twin against the certified
-\emph{ll} answers leg by leg: the \textbf{sign} of the response agrees on \textbf{73} of 83
-decidable legs and misses on \textbf{10}; the \textbf{peak quarter} agrees on \textbf{4} of 74
-and misses on \textbf{70}; and \textbf{82} of 83 relative-magnitude comparisons sit outside a
-one-per-cent reference band.  Those magnitude bands are printed comparators and compute no
+\emph{ll} answers leg by leg: the \textbf{sign} of the response agrees on \textbf{69} of 83
+decidable legs and misses on \textbf{14}; the \textbf{peak quarter} agrees on \textbf{12} of 74
+and misses on \textbf{62}; and \textbf{81} of 83 relative-magnitude comparisons sit outside a
+one-per-cent reference band.%
+% ⛔ CHECK U. All five tallies READ from parity/shock_battery_report.txt after the M6 STEP s_bar
+% battery. The superseded vintage read 73 / 10 / 4 / 70 / 82 [superseded]. ⭑ THE SIGN TALLY WENT
+% DOWN (73 -> 69) AND THAT IS NOT A REGRESSION THE PROSE SHOULD HIDE: M6 STAGE 3 retired the
+% twin's reduced-form Okun for production's accounting identity, and §1.-192 measured the drop as
+% an inconsistency BECOMING VISIBLE rather than one being introduced. The peak-quarter tally rose
+% 4 -> 12 over the same stages.  Those magnitude bands are printed comparators and compute no
 pass/fail flag, which means---in the words the project register uses---\emph{the twin ships with
 no blocking test that its responses are the right size}.  The misses are measured and attributed
 rather than unexplained: they trace to belief-layer content that is absent from the twin by
@@ -393,9 +412,13 @@ the fidelity-first ruling (register \S1.-136) --- and every leg carries a writte
 or is reported as not localised.
 
 One result runs the other way and is worth recording.  On a permanent one-per-cent population
-increase the twin's long-run output multiplier is \textbf{$+0.833$ per cent} against the
-certified $+0.963$---a thirteen-per-cent miss, in a battery where misses of fifty to five hundred
-per cent are ordinary.  The twin reproduces the \emph{ll} model's long-run supply arithmetic closely
+increase the twin's long-run output multiplier is \textbf{$+0.7317$ per cent} against the
+certified $+0.963$---a twenty-four-per-cent miss, in a battery where misses of fifty to five hundred
+per cent are ordinary.%
+% ⛔ CHECK U. READ from parity/shock_battery_report.txt. Superseded: $+0.833$, described as "a
+% thirteen-per-cent miss" [superseded]. ⭑ THE DERIVED CLAUSE WAS UPDATED WITH THE NUMBER, which is
+% the whole of §6 trap 14: (0.963 - 0.7317)/0.963 = 24.0 %, so "thirteen-per-cent" would have gone
+% false the moment the multiplier moved and NOTHING in the guard set reads an adjective.  The twin reproduces the \emph{ll} model's long-run supply arithmetic closely
 and its short-run demand transmission poorly, and the reader should treat those two facts
 separately.
 

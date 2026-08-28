@@ -394,6 +394,19 @@ def section1(A):
         if key not in A:
             gaps.append('%s (no authority for %s)' % (label, str(key)))
             continue
+        # ⛔⛔⛔ DO NOT ADD A PROXIMITY-BASED [superseded] ESCAPE HERE. IT WAS TRIED AT M6 STEP
+        # s_bar AND IT TURNED THIS CHECK INTO A GUARD THAT CHECKS NOTHING -- 23 of 23 registry
+        # claims retired themselves and the run reported PASS.
+        # ⭑ THE CAUSE IS NOT A BAD WINDOW SIZE, IT IS AN AMBIGUOUS CONVENTION: a claim that has
+        # just been CORRECTED carries a note saying what the SUPERSEDED value was, and that note
+        # necessarily sits next to the claim. So "a [superseded] token near a number" cannot
+        # distinguish "this line is a historical record, leave it" from "this line was fixed, and
+        # here is what it used to say" -- and the second is the more common case in this repo.
+        # ⚠ Sections 2 and 3 get away with the same heuristic only because their candidates are
+        # DECLARATIONS and REPORT TOKENS, which do not attract correction notes.
+        # ⇒ Retiring a section-1 claim needs an EXPLICIT PER-CLAIM VERDICT (Check T's
+        # twin_claims_pin.txt is the pattern in this repo), not a proximity test. That is a
+        # designed guard change and is NAMED for STAGE 8d rather than improvised here.
         quoted, (live, _) = float(m.group(1)), A[key]
         checked += 1
         if VERBOSE:

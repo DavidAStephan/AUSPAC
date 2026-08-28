@@ -72,6 +72,38 @@ AU_HD_GAP
 // The block's OWN target law, ported as an EQUATION (see below). 49.3 % of production's
 // h_pac_ih_* weight sits on ih_hat, and the shared core cannot supply it.
 AU_IH_HAT
+// ======================================================================
+// ⭑⭑⭑ M6 STAGE 7 STEP A — PRODUCTION'S HOUSE-PRICE / USER-COST CHAIN, SEVEN EQUATIONS.
+// Pre-registered in DECISION_RULE_M6_S7A.md. au_pac.mod :3204 :3210 :3427 :3431 :3435 :3440
+// and :3351.
+// ⭐⭐⭐ THE UNIT IS THIS SMALL BECAUSE THREE COEFFICIENTS ARE ZERO, AND THAT WAS MEASURED,
+// NOT ASSUMED. Production's ph_eq (:3435) is written
+//     ph_eq = beta_phy*(wt_H_real_gap + tr_H_real_gap + prop_H_real_gap)
+//           + beta_phuc*uc_h_gap(-1) + beta_rent_ph*p_Qdw_level(-1)
+//           - theta_uc*uc_trend(-1) - theta_stamp*tau_stamp_gap(-1)
+// and beta_phy = beta_phuc = beta_rent_ph = 0 IN THE COMPILED MODEL. ⇒ ph_eq reduces
+// EXACTLY to the last two terms, and the house-price block's ENTIRE dependency on the
+// fiscal sector accounts, on uc_h_gap and on p_Qdw_level VANISHES. A dependency scan that
+// reads the equation TEXT calls this a five-row simultaneous block; reading the VALUES
+// makes it a chain. (Production's own comment at :3204 says "ph_eq inert".)
+// ⛔⛔ BUT a_ih_uc IS NOT ZERO, AND CLAUDE.md AND THE DRIVER BOTH SAY IT IS. Driver §3.1:
+// "uc_h_gap was built and then multiplied by a_ih_uc = 0 (Check J's founding case): port it
+// zero-weighted with a live assertion that it is still zero." ⭑ THAT ASSERTION WOULD FAIL.
+// au_pac.mod:2027 reads `a_ih_uc = -0.4966;  // Composite housing user-cost loading in
+// ih_hat (XM-H1, LIVE).` CLAUDE.md's sentence is a true record of Check J's FOUNDING CASE;
+// the parameter was turned on afterwards. uc_h_gap is a LIVE channel and is ported as one.
+// READ THE VALUE, NOT THE COMMENT -- and here the stale comment is in CLAUDE.md itself.
+// ⚠ INERT IN THIS PASS BY DESIGN: nothing reads these seven until STEP B repoints the LIVE
+// dwelling target. That inertness is the CONTROL -- it is what will make STEP B's IRF
+// movement attributable to the repoint and to nothing else (the M5 STEP D->E pattern).
+AU_TAU_PROP_GAP
+AU_TAU_STAMP_GAP
+AU_UC_TREND
+AU_PH_EQ
+AU_DLN_PH
+AU_PH_GAP
+AU_UC_H_GAP
+// ======================================================================
 // ⚠ AU_I_GAP IS NO LONGER DECLARED HERE. The SHARED BELIEF CORE supplies it, with
 // production's real b_i_gap law (au_pac.mod:2097) instead of the bare AR(1) this block
 // used to carry. See the include below.
@@ -98,6 +130,20 @@ res_AU_IH
 res_AU_IH_O
 res_AU_HD_GAP
 res_b_ihhat
+// ---- M6 STAGE 7 STEP A ----
+// ⭑ AU_I_LH and AU_PI_GAP are read from the dbase: the financial block (pilot step 4b)
+// runs BEFORE this one (step 7a), and aggregate() resolves both against their live owners
+// in the joint model. AU_PH_EQ, AU_PH_GAP and AU_UC_H_GAP are IDENTITIES and carry NO
+// residual -- a residual on any of them would let a defined object drift off its definition.
+AU_I_LH
+// ⛔ AU_PI_GAP IS **NOT** DECLARED HERE. It is already a `var` supplied by the shared belief
+// core (belief_core_decl.inc), and re-declaring it varexo aborts the preprocessor with
+// "Symbol AU_PI_GAP declared twice with different types". Measured, not guessed: that is
+// exactly how this step's first compile failed.
+res_AU_TAU_PROP_GAP
+res_AU_TAU_STAMP_GAP
+res_AU_UC_TREND
+res_AU_DLN_PH
 ;
 
 parameters
@@ -115,10 +161,36 @@ au_dwl_tar_const
 @#endfor
 
 au_dwl_scale
-a_ih_uc_w
+// ⭑⭑⭑ M6 STAGE 7 STEP B: a_ih_uc_w IS RETIRED AND REPLACED BY au_ih_uc, AND THE RENAME IS
+// THE SAFETY MECHANISM, NOT COSMETICS. a_ih_uc_w was a_ih_uc/100, and the /100 existed ONLY
+// because it multiplied AU_I_GAP, which is PERCENT. It now multiplies AU_UC_H_GAP, which is
+// FRACTION, so the correct loading is production's RAW a_ih_uc. ⛔ THE COEFFICIENT AND THE
+// OBJECT CHANGE TOGETHER OR NEITHER DOES: a_ih_uc_w on AU_UC_H_GAP is 100x UNDER-weighted and
+// a_ih_uc on AU_I_GAP is 100x OVER-weighted, and NOTHING in the guard set would catch either
+// (sane magnitude, unchanged sign, not a belief object). Retiring the name makes the pairing
+// impossible to get wrong by leaving one half of the edit undone.
+au_ih_uc
+au_ih_ph
+au_ih_ceg
 a_ih_hd_w
 au_ih_ygap_sr
 au_ih_pop
+// ---- M6 STAGE 7 STEP A: the house-price / user-cost chain. All READ from
+// model_object.json by dwelling.m and asserted to 1e-12 (au_lh_anchor is DERIVED from
+// production's own SS expression at au_pac.mod:3614, not typed). Names checked in BOTH
+// directions against every compiled twin parameter AND against each other (G18/Check D).
+au_rho_tau_prop
+au_rho_tau_stamp
+au_rho_uc_tr
+au_theta_uc
+au_theta_stamp
+au_rho_ph
+au_alpha_ph_y
+au_alpha_ph_r
+au_lambda_ph
+au_alpha_ph_hd
+au_c_eg_h
+au_lh_anchor
 ;
 
 @#for el in 1:length(pac_params)
@@ -152,16 +224,26 @@ au_dwl_scale = 1.0;
 // P61 (R3) placeholders, set by dwelling.m from model_object.json:
 au_ih_ygap_sr = 0.2179;   // b3_ih on diff(AU_Y_GAP)
 au_ih_pop     = 1.0;      // kappa_ih_pop on diff(AU_POP_L)
-a_ih_uc_w    = -0.004966;
+au_ih_uc     = -0.4966;   // = production a_ih_uc, RAW (no /100): AU_UC_H_GAP is FRACTION.
+au_ih_ph     =  0.0434;   // = production a_ih_ph, RAW: AU_PH_GAP is FRACTION too.
+au_ih_ceg    =  0.5481;   // = production c_eg (au_pac.mod:2186), the host's capital-gains
+                          // momentum leg. Placeholder; dwelling.m READS and asserts it.
+                          // BOTH are overwritten by dwelling.m from model_object.json and
+                          // asserted to 1e-12; these literals are placeholders, as elsewhere.
 
 // ⚠⚠ THE SCARCITY WEIGHT, AND IT CARRIES **NO** BRIDGE — WHICH IS THE POINT (§1.-96;
 // rule research/dd_twin_ih_port_2026-08-22/DECISION_RULE.md). Production loads
 // a_ih_hd*hd_gap at a_ih_hd = 0.301 (au_pac.mod:2192), and hd_gap is FRACTION class:
 // an accumulation of log differences. The twin's AU_HD_GAP is the same construction on
 // the twin's own dwelling stock, so the loading ports at its face value. Contrast
-// a_ih_uc_w three lines up, which DOES carry a /100 because AU_I_GAP is PERCENT class.
-// Two ll components, two unit classes, each bridge visible at its own weight — the
-// two-unit-class doctrine, and precisely where this block could acquire a silent 100x.
+// the RETIRED a_ih_uc_w, which DID carry a /100 because AU_I_GAP is PERCENT class.
+// ⚠ [superseded 2026-08-28, M6 STAGE 7 STEP B] this said "a_ih_uc_w three lines up", present
+// tense. a_ih_uc_w is GONE: the live target now multiplies the FRACTION-class AU_UC_H_GAP at
+// production's RAW au_ih_uc, and au_ih_ph on AU_PH_GAP is fraction-on-fraction too.
+// ⭐ SO THE TARGET IS NOW UNIFORMLY FRACTION AND CARRIES NO BRIDGE AT ALL -- which does not
+// make the doctrine less relevant, it makes it the reason the STEP B edit had to move the
+// coefficient and the object TOGETHER: this is precisely where the block could acquire a
+// silent 100x, and retiring the name is what makes half an edit impossible.
 //
 // ⚠ RAW AND LAGGED, NOT PV-ANCHORED, and that is read from the compiled model rather
 // than assumed: the live target carries `a_ih_hd*hd_gap(-1)` with no present-value
@@ -261,7 +343,11 @@ model;
   //    the same channel through the legs the live model retired ... Divergent by construction."
   // In the SATELLITE those legs are LIVE: a_ih_i = -0.004966, a_ih_pi = +0.003132
   // (aux_housing_inv.mod:110). The twin already carries the identical number by a second route --
-  // a_ih_uc_w = a_ih_uc/100 = -0.004966 -- the same object twice. Omitting them was a PORT ERROR;
+  // au_ih_uc/100 = -0.004966 -- the same object twice. Omitting them was a PORT ERROR;
+  // ⚠ [superseded 2026-08-28] this read "a_ih_uc_w = a_ih_uc/100"; a_ih_uc_w is RETIRED at
+  // M6 STAGE 7 STEP B because the live target now multiplies the FRACTION-class AU_UC_H_GAP
+  // and takes production's RAW a_ih_uc. The /100 moved into dwelling.m's cross-check assert,
+  // which is where it belongs: the satellite's a_ih_i is genuinely the per-PERCENT object.
   // restoring them is a PORT, not a tune (PORT_SPEC_ih.md §B.2).
   // ⚠ a_ih_u = 0 EXACTLY in BOTH models, so the slack leg is genuinely not written.
   // ⚠ DISCLOSED: adding a_ih_pi does NOT improve the score against the frozen literal (it moves
@@ -312,18 +398,38 @@ model;
   // target leaks into the live one — consumption "exploded to +3.35 % @Q60 and PARITY 1/2/3
   // walls failed" (consumption.mod:283).
   [name='AU_IH_TARGET_LIVE', rename='AU_IH_TARGET_tmp->AU_IH_TARGET']
-  AU_IH_TARGET_tmp = AU_IH_O + a_ih_uc_w*AU_I_GAP + a_ih_hd_w*AU_HD_GAP;
+  // ⭑⭑⭑ M6 STAGE 7 STEP B — THE REPOINT. Until now this line SUBSTITUTED AU_I_GAP for
+  // production's uc_h_gap and carried NO house-price leg at all. Production's live housing
+  // expectation (au_pac.mod:2181) adds exactly the legs the COMPANION does not carry:
+  //     a_ih_uc*uc_h_gap(-1) + a_ih_hd*hd_gap(-1) + a_ih_ph*ph_gap(-1)
+  //                          - a_ih_pnew*((p_IH_level(-1) - p_C_level(-1))/100)
+  // STEP A built uc_h_gap and ph_gap; this line stops substituting for the first and stops
+  // omitting the second.
+  // ⛔ NO BRIDGE ON EITHER NEW LEG, and that is the whole hazard: AU_UC_H_GAP and AU_PH_GAP
+  // are both FRACTION, as are production's uc_h_gap and ph_gap, so au_ih_uc and au_ih_ph are
+  // production's RAW loadings. The retired a_ih_uc_w carried a /100 ONLY for AU_I_GAP.
+  // ⛔ a_ih_pnew STAYS ABSENT AND DISCLOSED: it needs the dwelling DEFLATOR
+  // (p_IH_level - p_C_level), which is P69's own OPEN question and is NOT the house-price
+  // index P69 cleared -- the M6 driver warns in as many words against conflating them, and
+  // both p_IH_level and p_C_level are among the seven production deflator LEVELS measured
+  // absent from the twin (STAGE7_SCOPING.md §1).
+  AU_IH_TARGET_tmp = AU_IH_O + au_ih_uc*AU_UC_H_GAP + a_ih_hd_w*AU_HD_GAP + au_ih_ph*AU_PH_GAP;
 
   // The PAC host. The b3_ih-analogue short-run demand leg is kept and ESTIMATED:
   // production carries b3_ih*(yhat_au - yhat_au(-1)) = 0.2179 on the change in the
   // output gap; the twin's object is GDP GROWTH, a different object (no potential),
-  // disclosed. Production's c_eg*dln_ph and kappa_ih_pop*dln_pop_bar legs need a
-  // house-price index and a population trend and are NOT ported.
+  // disclosed. ⚠ [superseded 2026-08-28, M6 STAGE 7 STEP C] this read "Production's c_eg*dln_ph
+  // and kappa_ih_pop*dln_pop_bar legs need a house-price index and a population trend and are
+  // NOT ported". ⭐ c_eg*dln_ph(-1) IS PORTED NOW, as au_ih_ceg on AU_DLN_PH: P69 cleared the
+  // data and STEP A built the state. kappa_ih_pop is ported as au_ih_pop (on AU_POP_L growth,
+  // an actual where production reads the trend — that difference is still disclosed).
   // P61 (R3): production's host (au_pac.mod:2186) — b0_ih/b1_ih (b2_ih = 0), b3_ih on the
   // aggregate gap CHANGE (replaces the twin's GDP-growth leg au_ih_dy, retired at 0), and
   // kappa_ih_pop on population growth as a HOST regressor (production reads the TREND
-  // dln_pop_bar; the twin's AU_POP_L growth is actual — disclosed). c_eg*dln_ph(-1) and
-  // b_ph_ih: dead. ⚠ [superseded 2026-08-27] this line also said "no house-price series (S-3)";
+  // dln_pop_bar; the twin's AU_POP_L growth is actual — disclosed). ⚠ [superseded 2026-08-28]
+  // this said "c_eg*dln_ph(-1) and b_ph_ih: dead". ⭐ c_eg IS LIVE (0.5481) AND NOW PORTED —
+  // calling it "dead" confused "the twin cannot build it" with "production does not use it",
+  // and only b_ph_ih is actually zero in the compiled model. ⚠ [superseded 2026-08-27] this line also said "no house-price series (S-3)";
   // P69 CLEARED that data (SCOPING_P69_DATA.md: data/house_price_spliced_ext.csv, 267 obs,
   // 1959Q3-2026Q1, zero blanks). The house-price legs are UNPORTED, not UNAVAILABLE, and P69's
   // own open question is the dwelling DEFLATOR (p_IH_level - p_C_level), not the price index.
@@ -338,6 +444,21 @@ model;
   + au_ih_ygap_sr*diff(AU_Y_GAP)
   + au_ih_pop*diff(AU_POP_L)
   + au_ih_dy*diff(log(AU_YER))
+  // ⭑⭑⭑ M6 STAGE 7 STEP C — production's CAPITAL-GAINS MOMENTUM leg, c_eg*dln_ph(-1)
+  // (au_pac.mod:2186). It was previously listed in this block as NOT PORTED alongside
+  // kappa_ih_pop, on the ground that it "needs a house-price index"; P69 cleared that data on
+  // 2026-08-27 and STAGE 7 STEP A built AU_DLN_PH, so the leg is UNPORTED-no-longer.
+  // ⛔ NO BRIDGE: diff(log(AU_IH)) is FRACTION, production's dln_ph is FRACTION (its own
+  // comment at :3204 says so) and AU_DLN_PH is the same object, so c_eg carries 1:1.
+  // ⚠ IT IS THE SAME NUMBER AS c_eg_h (0.5481), which appears in uc_h_gap as the expected
+  // capital gain — production carries the coefficient under TWO names for the two places the
+  // same expectation enters. Both are READ separately from model_object.json, never shared,
+  // so if production ever splits them the twin follows without an edit.
+  // ⛔ b_ph_ih's Tobin-Q leg is STILL NOT PORTED and is now the ONLY absent host leg: it is
+  // ZERO in the compiled model (b_ph_ih = 0, zeroed when the relative-price channel moved to
+  // the target) AND one of its two objects, p_IH_level - p_C_level, does not exist in the twin.
+  // §6 trap 11 licenses DROPPING rather than writing out precisely when both conditions hold.
+  + au_ih_ceg*AU_DLN_PH(-1)
   + res_AU_IH;
 
   // The O-target's structural equation: desired dwelling capital scales with EFFECTIVE
@@ -352,5 +473,77 @@ model;
   // x trend employment x trend hours, with the NAIRU margin live inside it.
   [name='AU_DWL_TARGET', rename='AU_IH_tmp->AU_IH_O']
   AU_IH_tmp = au_dwl_tar_const + au_dwl_scale*AU_ELS_L(-1) + res_AU_IH_O;
+
+  // ======================================================================
+  // ⭑⭑⭑ M6 STAGE 7 STEP A — PRODUCTION'S HOUSE-PRICE / USER-COST CHAIN.
+  // Every coefficient READ from model_object.json by dwelling.m. See the declaration block
+  // for why this is seven equations and not twelve (beta_phy = beta_phuc = beta_rent_ph = 0)
+  // and for the a_ih_uc correction to CLAUDE.md.
+
+  // au_pac.mod:3432 — property/land-tax RATE gap. Exogenous AR(1), FRACTION class (it enters
+  // uc_h_gap with NO /100 beside terms that have one).
+  [name='AU_TAU_PROP_GAP']
+  AU_TAU_PROP_GAP = au_rho_tau_prop*AU_TAU_PROP_GAP(-1) + res_AU_TAU_PROP_GAP;
+
+  // au_pac.mod:3352 — stamp-duty rate gap. Exogenous AR(1), FRACTION (it enters ph_eq
+  // against theta_stamp beside theta_uc*uc_trend, which is fraction by its own /100).
+  [name='AU_TAU_STAMP_GAP']
+  AU_TAU_STAMP_GAP = au_rho_tau_stamp*AU_TAU_STAMP_GAP(-1) + res_AU_TAU_STAMP_GAP;
+
+  // au_pac.mod:3441 — trend real user cost: a slowly-reverting accumulator of the real-rate
+  // gap. ⛔ THE /100 IS PRODUCTION'S OWN AND IS THE ONE BRIDGE HERE: AU_I_GAP and AU_PI_GAP
+  // are PERCENT (%/q, build_dbase.m:76 and :286, matching production's i_gap and pi_au_gap)
+  // and uc_trend is FRACTION. Dropping it would be a 100x error; adding a second would too.
+  [name='AU_UC_TREND']
+  AU_UC_TREND = au_rho_uc_tr*AU_UC_TREND(-1)
+              + (1 - au_rho_uc_tr)*((AU_I_GAP(-1) - AU_PI_GAP(-1))/100)
+              + res_AU_UC_TREND;
+
+  // au_pac.mod:3436 — the house-price LEVEL fundamentals target. ⭐ THE THREE ZERO LEGS ARE
+  // NOT WRITTEN, AND THAT IS THE ONE PLACE IN THIS STEP WHERE §6 TRAP 11 DOES NOT APPLY:
+  // a structural zero is written out and asserted ONLY when BOTH its objects exist, and
+  // beta_phy's three income gaps, beta_phuc's uc_h_gap-at-lag and beta_rent_ph's
+  // p_Qdw_level are NOT ALL IN THE TWIN (wt_H_real_gap, tr_H_real_gap, prop_H_real_gap and
+  // p_Qdw_level are unported STAGE-7 rows). dwelling.m asserts all three are zero in the
+  // COMPILED PRODUCTION MODEL, so if production ever turns one on this block breaks loudly.
+  // ⛔ IDENTITY, NO RESIDUAL: ph_eq is a definition, and a residual would let it drift off it.
+  [name='AU_PH_EQ']
+  AU_PH_EQ = - au_theta_uc*AU_UC_TREND(-1) - au_theta_stamp*AU_TAU_STAMP_GAP(-1);
+
+  // au_pac.mod:3205 — REAL house-price growth. FRACTION class (production's own comment:
+  // "alpha_ph_r is pp-on-pp; the real-rate gap is percent-class, dln_ph fraction-class"),
+  // which is why the rate forcing carries an explicit /100 and the hd/EC legs do not.
+  // ⭐ alpha_ph_y = 0 IS WRITTEN OUT AND ASSERTED, unlike ph_eq's three: AU_Y_GAP EXISTS in
+  // this block, so §6 trap 11 applies in full and the leg is carried at its true weight.
+  [name='AU_DLN_PH']
+  AU_DLN_PH = au_rho_ph*AU_DLN_PH(-1)
+            + au_alpha_ph_y*AU_Y_GAP(-1)
+            + au_alpha_ph_r*((AU_I_GAP(-1) - AU_PI_GAP(-1))/100)
+            - au_lambda_ph*(AU_PH_GAP(-1) - AU_PH_EQ(-1))
+            + au_alpha_ph_hd*AU_HD_GAP(-1)
+            + res_AU_DLN_PH;
+
+  // au_pac.mod:3210 — a clean RW accumulator; the -lambda_ph term in AU_DLN_PH supplies the
+  // reversion (effective root 1 - lambda_ph = 0.816).
+  // ⛔ IDENTITY, NO RESIDUAL. This is what forces the twin's constructed history to satisfy
+  // the accumulation exactly, and it is the reason AU_DLN_PH's history is built as
+  // diff(AU_PH_GAP) rather than the two being constructed independently (§6 trap 2).
+  [name='AU_PH_GAP']
+  AU_PH_GAP = AU_PH_GAP(-1) + AU_DLN_PH;
+
+  // au_pac.mod:3428 — the composite housing user-cost gap: real lending rate above its
+  // anchor, plus the property-tax gap, minus expected capital gain.
+  // ⛔ TWO /100 BRIDGES, BOTH PRODUCTION'S OWN: AU_I_LH and AU_PI_GAP are PERCENT and
+  // uc_h_gap is FRACTION. AU_TAU_PROP_GAP and AU_DLN_PH are ALREADY fraction and take NONE --
+  // a third /100 here would be the error, and their absence is deliberate rather than an
+  // oversight. au_lh_anchor is production's own SS expression i_ss + (1-omega_lh)*tp_ss +
+  // spread_lh (au_pac.mod:3614), DERIVED in dwelling.m from the compiled model, never typed.
+  // ⛔ IDENTITY, NO RESIDUAL.
+  [name='AU_UC_H_GAP']
+  AU_UC_H_GAP = (AU_I_LH - au_lh_anchor)/100
+              - AU_PI_GAP/100
+              + AU_TAU_PROP_GAP
+              - au_c_eg_h*AU_DLN_PH(-1);
+  // ======================================================================
 
 end;

@@ -67,11 +67,18 @@ assert(abs(pval('au_ih_hat_i')  - (-0.004966)) < 1e-12 && ...
        abs(pval('au_ih_hat_pi') -   0.003132)  < 1e-12, ...
     ['var_ih: the satellite rate/inflation pair moved. aux_housing_inv.mod:110 is the source ' ...
      'of record; re-read it and re-pin this assert deliberately.']);
-% ⭑ AND THE SAME NUMBER BY A SECOND ROUTE, as a live cross-check: the twin's a_ih_uc_w is
-% a_ih_uc/100 and production's satellite a_ih_i are the SAME OBJECT (register §1.-50(a)).
-assert(abs(pval('a_ih_uc_w') - pval('au_ih_hat_i')) < 1e-9, ...
-    'var_ih: a_ih_uc_w (%.9f) and the satellite a_ih_i (%.9f) should be the same object', ...
-    pval('a_ih_uc_w'), pval('au_ih_hat_i'));
+% ⭑ AND THE SAME NUMBER BY A SECOND ROUTE, as a live cross-check: production's LIVE a_ih_uc
+% divided by 100 and its SATELLITE a_ih_i are the SAME OBJECT (register §1.-50(a)).
+% ⚠ REWRITTEN AT M6 STAGE 7 STEP B. It read `pval('a_ih_uc_w') - pval('au_ih_hat_i')`, and
+% a_ih_uc_w is RETIRED: the live target no longer multiplies AU_I_GAP (percent) but
+% AU_UC_H_GAP (fraction), so the loading is production's RAW a_ih_uc. The /100 that USED to
+% live in the parameter now lives HERE, in the comparison, which is where it belongs -- the
+% satellite's a_ih_i really is the per-PERCENT object. ⛔ The cross-check is KEPT rather than
+% deleted: it is independent evidence that the two routes agree, and §1.-77's doctrine is that
+% throwing away a corroborating measurement destroys evidence.
+assert(abs(pval('au_ih_uc')/100 - pval('au_ih_hat_i')) < 1e-9, ...
+    'var_ih: au_ih_uc/100 (%.9f) and the satellite a_ih_i (%.9f) should be the same object', ...
+    pval('au_ih_uc')/100, pval('au_ih_hat_i'));
 assert(abs(pval('au_ih_hat_rho') + pval('au_ih_hat_y') - 1) < 1e-12, ...
     'var_ih: rho_ih_aux + a_ih_y must be exactly 1 (unit long-run weight) — production changed shape');
 % AU_IH_HAT is a CONSTRUCTED companion state, so PAC's NLS needs a history: run its own law on
@@ -105,6 +112,180 @@ end
 dbase.AU_IH_HAT = dseries(ihh, dbase.dates(1), 'AU_IH_HAT');
 assert(std(dbase.AU_IH_HAT.data(isfinite(dbase.AU_IH_HAT.data))) > 0, 'AU_IH_HAT has no variation');
 set_param_value('au_ih_pop',     pprod('kappa_ih_pop'));
+
+% ⭑⭑⭑ M6 STAGE 7 STEP B — the two LIVE-target loadings, READ rather than left as .mod
+% literals. au_ih_uc replaces the retired a_ih_uc_w (see the assert above and dwelling.mod).
+set_param_value('au_ih_uc', pprod('a_ih_uc'));
+set_param_value('au_ih_ph', pprod('a_ih_ph'));
+% ⭑ M6 STAGE 7 STEP C — production's capital-gains momentum leg in the HOST (au_pac.mod:2186).
+set_param_value('au_ih_ceg', pprod('c_eg'));
+assert(abs(pval('au_ih_ceg') - pprod('c_eg')) < 1e-12, 'dwelling: STAGE 7C c_eg failed to set');
+% ⚠ c_eg and c_eg_h are the SAME NUMBER in production (0.5481) but TWO PARAMETERS -- the same
+% expected-capital-gain coefficient in the host and in uc_h_gap. They are READ SEPARATELY and
+% never aliased, so a future production split propagates with no edit here. This asserts they
+% currently agree, which is a fact worth knowing rather than an identity worth assuming.
+if abs(pprod('c_eg') - pprod('c_eg_h')) > 1e-12
+    fprintf('NOTE dwelling: production c_eg (%.6f) and c_eg_h (%.6f) have DIVERGED — they were equal when STAGE 7C was written.\n', ...
+            pprod('c_eg'), pprod('c_eg_h'));
+end
+assert(abs(pval('au_ih_uc') - pprod('a_ih_uc')) < 1e-12 && ...
+       abs(pval('au_ih_ph') - pprod('a_ih_ph')) < 1e-12, ...
+    'dwelling: STAGE 7B loadings failed to set');
+
+% ======================================================================
+% ⭑⭑⭑ M6 STAGE 7 STEP A — PRODUCTION'S HOUSE-PRICE / USER-COST CHAIN.
+% Pre-registered in DECISION_RULE_M6_S7A.md. READ, asserted, never typed.
+% ⛔ ABOVE THE dyn_ols CALL BELOW, because dyn_ols PARSES THE .mod and any state its
+% equations can reach must have a history first (§1.-194, which cost three pilot aborts).
+port_hp = struct('au_rho_tau_prop',  pprod('rho_tau_prop'), ...    % au_pac.mod:3432
+                 'au_rho_tau_stamp', pprod('rho_tau_stamp'), ...   % au_pac.mod:3352
+                 'au_rho_uc_tr',     pprod('rho_uc_tr'), ...       % au_pac.mod:3441
+                 'au_theta_uc',      pprod('theta_uc'), ...        % au_pac.mod:3436
+                 'au_theta_stamp',   pprod('theta_stamp'), ...
+                 'au_rho_ph',        pprod('rho_ph'), ...          % au_pac.mod:3205
+                 'au_alpha_ph_y',    pprod('alpha_ph_y'), ...
+                 'au_alpha_ph_r',    pprod('alpha_ph_r'), ...
+                 'au_lambda_ph',     pprod('lambda_ph'), ...
+                 'au_alpha_ph_hd',   pprod('alpha_ph_hd'), ...
+                 'au_c_eg_h',        pprod('c_eg_h'), ...          % au_pac.mod:3428
+                 'au_lh_anchor',     pprod('i_ss') + (1 - pprod('omega_lh'))*pprod('tp_ss') ...
+                                     + pprod('spread_lh'));        % au_pac.mod:3614, DERIVED
+fn_hp = fieldnames(port_hp);
+for k = 1:numel(fn_hp), set_param_value(fn_hp{k}, port_hp.(fn_hp{k})); end
+hpworst = 0; hpname = '';
+for k = 1:numel(fn_hp)
+    d = abs(pval(fn_hp{k}) - port_hp.(fn_hp{k}));
+    if d > hpworst, hpworst = d; hpname = fn_hp{k}; end
+end
+assert(hpworst < 1e-12, 'dwelling: STAGE 7A house-price port failed, worst |diff| %.3e on %s', hpworst, hpname);
+
+% ⛔⛔ THE THREE ZERO LEGS OF ph_eq ARE ASSERTED AGAINST THE COMPILED PRODUCTION MODEL, NOT
+% ASSUMED. AU_PH_EQ omits beta_phy's three income gaps, beta_phuc's uc_h_gap and
+% beta_rent_ph's p_Qdw_level -- an omission that is FAITHFUL only while those three weights
+% are exactly zero. If production turns one on, the twin's house-price target silently loses
+% a channel and every stability and identity test still passes. This is the whole reason the
+% unit is seven equations instead of twelve, so it is the assertion that carries the step.
+assert(pprod('beta_phy') == 0 && pprod('beta_phuc') == 0 && pprod('beta_rent_ph') == 0, ...
+    ['dwelling: ph_eq''s zero legs are NO LONGER ZERO (beta_phy %.6g, beta_phuc %.6g, ' ...
+     'beta_rent_ph %.6g). AU_PH_EQ omits them and is now an INCOMPLETE port -- and the ' ...
+     'omitted legs reach the fiscal sector accounts and p_Qdw_level, which are unported. ' ...
+     'Re-scope STAGE 7 before proceeding.'], ...
+    pprod('beta_phy'), pprod('beta_phuc'), pprod('beta_rent_ph'));
+
+% ⭑ AND THE CONVERSE, RECORDED BECAUSE THE DRIVER AND CLAUDE.md BOTH GET IT WRONG: a_ih_uc
+% is NOT zero. Driver §3.1 says to "port it zero-weighted with a live assertion that it is
+% still zero"; that assertion would FAIL. au_pac.mod:2027 is `a_ih_uc = -0.4966; // ...
+% (XM-H1, LIVE)`. CLAUDE.md describes Check J's FOUNDING CASE, which was true when written.
+assert(pprod('a_ih_uc') ~= 0, ...
+    'dwelling: a_ih_uc is 0 after all — re-read au_pac.mod:2027 and re-scope STEP B.');
+
+% ---- HISTORIES ----------------------------------------------------------------------
+nT_hp = dbase.nobs;
+% The two tax-rate gaps are UNOBSERVED AR(1)s with no counterpart series, exactly like
+% AU_USTP_GAP at STAGE 5: history = their steady state, which production states is 0.
+dbase.AU_TAU_PROP_GAP  = dseries(zeros(nT_hp,1), dbase.dates(1), 'AU_TAU_PROP_GAP');
+dbase.AU_TAU_STAMP_GAP = dseries(zeros(nT_hp,1), dbase.dates(1), 'AU_TAU_STAMP_GAP');
+
+% AU_UC_TREND is DRIVEN, so its history is generated by its own ported law (§6 trap 2).
+uc_rr = (dbase.AU_I_GAP.data - dbase.AU_PI_GAP.data)/100;     % the /100 is production's own
+uc_f  = isfinite(uc_rr);
+uc_tr = nan(nT_hp,1); uc_i0 = find(uc_f,1); uc_tr(1:uc_i0) = 0;
+for t = uc_i0+1:nT_hp
+    if uc_f(t-1), uc_tr(t) = port_hp.au_rho_uc_tr*uc_tr(t-1) + (1-port_hp.au_rho_uc_tr)*uc_rr(t-1);
+    else,         uc_tr(t) = uc_tr(t-1); end
+end
+dbase.AU_UC_TREND = dseries(uc_tr, dbase.dates(1), 'AU_UC_TREND');
+
+% ⭑⭑⭑ AU_PH_GAP — THE ONE CONSTRUCTION CHOICE IN THIS STEP, AND PRODUCTION'S OWN STEADY
+% STATE IS WHAT SETTLES IT. au_pac.mod:3616 says `ph_gap = 0;  // housing prices at trend at
+% SS` and :3615 says `dln_ph = 0;  // zero real housing price growth at SS`. ⇒ ph_gap IS the
+% deviation of the REAL house price FROM ITS TREND, by production's own definition -- not a
+% raw level. P69's data is a NOMINAL index with a strong trend (real growth ~ +0.8 %/q since
+% 1993), so accumulating it raw would put a TRENDING object into a slot production defines as
+% trendless: §1.-193's ln_P refusal in a new costume. The trend is therefore removed, and
+% that removal is a DECLARED NORMALISATION (the M5 STEP A idiom), disclosed in the report.
+% ⛔ AU_DLN_PH IS BUILT AS diff(AU_PH_GAP), NOT INDEPENDENTLY. AU_PH_GAP's equation is a
+% RESIDUAL-FREE identity, so the accumulation must hold to machine precision; building the
+% two separately is exactly how §6 trap 2 broke WALL 1 twice.
+ph_T   = readtable(fullfile('..', '..', 'data', 'house_price_spliced_ext.csv'));
+ph_d   = datetime(ph_T.date);
+ph_q   = year(ph_d)*4 + floor((month(ph_d)-1)/3);            % integer quarter index
+ph_v   = log(ph_T.ph_spliced(:));
+% ⛔ ALIGNED THROUGH char(dates), THE IDIOM THIS FILE ALREADY USES (see the range line in the
+% report below), NOT through the dates object's internals. Positional splicing of two
+% independently sourced series is EXACTLY Check Y's class -- the guard that fired on
+% fiscal.m:36 -- so the join is on the DATE, and how many quarters matched is asserted.
+ph_ds  = char(dbase.dates(1));                               % e.g. '1993Q2'
+tk     = sscanf(ph_ds, '%dQ%d');
+assert(numel(tk) == 2, 'dwelling: could not parse dbase start date "%s"', ph_ds);
+t0q    = tk(1)*4 + (tk(2)-1);
+ph_al  = nan(nT_hp,1);
+for t = 1:nT_hp
+    j = find(ph_q == t0q + (t-1), 1);
+    if ~isempty(j), ph_al(t) = ph_v(j); end
+end
+assert(sum(isfinite(ph_al)) > 100, ...
+    ['dwelling: the house-price join matched only %d of %d quarters from %s -- a DATE ' ...
+     'ALIGNMENT failure, not a data gap (the file carries 267 obs to 2026Q1).'], ...
+    sum(isfinite(ph_al)), nT_hp, ph_ds);
+ph_cpi = log(dbase.AU_PQ.data);                               % the twin's CPI == AU_PQ
+ph_re  = ph_al - ph_cpi;                                      % log REAL house price
+ph_ok  = isfinite(ph_re);
+assert(sum(ph_ok) > 100, 'dwelling: real house-price series has only %d usable obs', sum(ph_ok));
+ph_idx = (1:nT_hp)';
+ph_b   = [ones(sum(ph_ok),1) ph_idx(ph_ok)] \ ph_re(ph_ok);   % linear trend
+ph_gp  = nan(nT_hp,1);
+ph_gp(ph_ok) = ph_re(ph_ok) - ([ones(sum(ph_ok),1) ph_idx(ph_ok)] * ph_b);
+% ⛔⛔ CONTROL C2, ASSERTED ON DATA BEFORE THE MODEL RUNS, AND IT MUST FAIL FOR THE RAW
+% SERIES. If the de-trend were a no-op the normalisation would be decoration; this measures
+% that the raw real house price carries a large per-quarter drift and the de-trended one
+% does not. A comment could not have caught a no-op here.
+c2_raw = ph_b(2);                                             % raw drift, log per quarter
+c2_det = [ones(sum(ph_ok),1) ph_idx(ph_ok)] \ ph_gp(ph_ok);
+assert(abs(c2_raw) > 1e-4, ...
+    ['dwelling: CONTROL C2 DID NOT FIRE -- the raw real house price drifts only %.2e/q, so ' ...
+     'the de-trend is a no-op and AU_PH_GAP needs no normalisation. K3.'], c2_raw);
+assert(abs(c2_det(2)) < 1e-10, ...
+    'dwelling: de-trended AU_PH_GAP still drifts %.2e/q -- the normalisation failed', c2_det(2));
+dbase.AU_PH_GAP = dseries(ph_gp, dbase.dates(1), 'AU_PH_GAP');
+ph_dl = [NaN; diff(ph_gp)];
+dbase.AU_DLN_PH = dseries(ph_dl, dbase.dates(1), 'AU_DLN_PH');
+
+% AU_PH_EQ and AU_UC_H_GAP are IDENTITIES -- their histories are exactly their definitions.
+ph_eqh = nan(nT_hp,1);
+ph_eqh(2:end) = -port_hp.au_theta_uc*uc_tr(1:end-1) ...
+                - port_hp.au_theta_stamp*zeros(nT_hp-1,1);
+dbase.AU_PH_EQ = dseries(ph_eqh, dbase.dates(1), 'AU_PH_EQ');
+uch = nan(nT_hp,1);
+uch(2:end) = (dbase.AU_I_LH.data(2:end) - port_hp.au_lh_anchor)/100 ...
+           - dbase.AU_PI_GAP.data(2:end)/100 ...
+           + zeros(nT_hp-1,1) ...
+           - port_hp.au_c_eg_h*ph_dl(1:end-1);
+dbase.AU_UC_H_GAP = dseries(uch, dbase.dates(1), 'AU_UC_H_GAP');
+% ⭑ KILL-3: every driven state must MOVE, or the chain is decoration.
+for nmk = {'AU_UC_TREND','AU_PH_GAP','AU_DLN_PH','AU_PH_EQ','AU_UC_H_GAP'}
+    vv = dbase.(nmk{1}).data; vv = vv(isfinite(vv));
+    assert(~isempty(vv) && std(vv) > 1e-8, 'dwelling: %s is degenerate', nmk{1});
+end
+
+% ⛔⛔ M6 STAGE 7 STEP B — THE 100x GUARD, ASSERTED ON THE SERIES BEFORE THE MODEL RUNS
+% (the KILL-2 idiom). ⚠ IT SITS HERE, NOT BESIDE THE set_param_value CALLS ABOVE, AND THE
+% FIRST ARRANGEMENT DID NOT: it read dbase.AU_UC_H_GAP forty lines BEFORE the history block
+% that creates it, and the pilot aborted with "dseries::subsref: Unknown public method".
+% ⭑ That is §1.-194's lesson in a second costume -- there it was a dyn_ols regressor built
+% too late, here an ASSERTION reading a series built too late. A check placed above the thing
+% it checks is not a check.
+% The reason the guard exists: the ONLY thing separating a correct repoint from a 100x error
+% is which UNIT CLASS the new regressor is in. AU_UC_H_GAP is two /100-bridged rate terms plus
+% two already-fraction terms, so it MUST be fraction-scaled -- far smaller than the PERCENT
+% AU_I_GAP it replaces. au_ih_uc is production's RAW a_ih_uc and assumes exactly that.
+uc_chk = dbase.AU_UC_H_GAP.data;  ig_chk = dbase.AU_I_GAP.data;
+uc_chk = uc_chk(isfinite(uc_chk)); ig_chk = ig_chk(isfinite(ig_chk));
+assert(std(uc_chk) < std(ig_chk)/10, ...
+    ['dwelling: sd(AU_UC_H_GAP) = %.5f is not FRACTION-scaled against sd(AU_I_GAP) = %.5f. ' ...
+     'au_ih_uc is production''s RAW a_ih_uc and assumes a fraction regressor; if AU_UC_H_GAP ' ...
+     'is percent-class this repoint is a 100x error.'], std(uc_chk), std(ig_chk));
+% ======================================================================
 
 % Target: constant estimated, accelerator elasticity imposed at 1 (in the .mod).
 dbase = dyn_ols(dbase, {'AU_DWL_TARGET', 'AU_IH_O'}, {'AU_DWL_TARGET'}, {}, ...
@@ -198,9 +379,31 @@ end
 fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (unit LR elasticity; production imposes a_ih_y == 1-rho_ih_aux)\n', ...
         'au_dwl_scale', pval('au_dwl_scale'));
-fprintf(fid, '  %-24s = %+.10f   (= a_ih_uc/100, production a_ih_uc = -0.4966; the /100 is\n', ...
-        'a_ih_uc_w', pval('a_ih_uc_w'));
-fprintf(fid, '                              the percent/q -> fraction bridge, in ONE place)\n');
+% ⛔ §6 TRAP 14, CAUGHT IN THIS FILE'S OWN REPORT AND FIXED. This line read "(= a_ih_uc/100,
+% ... the /100 is the percent/q -> fraction bridge)" -- true of the RETIRED a_ih_uc_w and FALSE
+% of au_ih_uc, which is production's RAW loading because AU_UC_H_GAP is FRACTION. I substituted
+% the VARIABLE and left the PROSE, printing -0.4966 under a sentence describing -0.004966.
+% ⭑ The number is now DERIVED FROM THE VALUE rather than asserted beside it.
+fprintf(fid, '  %-24s = %+.10f   (= production a_ih_uc RAW, no bridge: it multiplies\n', ...
+        'au_ih_uc', pval('au_ih_uc'));
+fprintf(fid, '                              AU_UC_H_GAP, which is FRACTION. M6 STAGE 7 STEP B\n');
+fprintf(fid, '                              retired a_ih_uc_w = %+.6f, whose /100 existed ONLY\n', pval('au_ih_uc')/100);
+fprintf(fid, '                              because it multiplied the PERCENT AU_I_GAP.)\n');
+% ⛔ CHECK V CAUGHT au_ih_ph AS A SILENT PORT — a LIVE parameter reaching the joint model with
+% no provenance tag in any block report. ⭑ THAT IS §1.-193's LESSON REPEATED BY THE SAME
+% AUTHOR: I tagged au_ih_uc (it replaced a line that already had one) and forgot its NEW
+% sibling, which had no line to inherit. The guard is the only thing that would have caught it.
+fprintf(fid, '  %-24s = %+.10f   (= production a_ih_ph, RAW: AU_PH_GAP is FRACTION, as is\n', ...
+        'au_ih_ph', pval('au_ih_ph'));
+fprintf(fid, '                              production''s ph_gap. PORTED at M6 STAGE 7 STEP B —\n');
+fprintf(fid, '                              the house-price leg of the live dwelling target,\n');
+fprintf(fid, '                              which the twin had OMITTED entirely until now.)\n');
+fprintf(fid, '  %-24s = %+.10f   (= production c_eg, RAW: the HOST''s capital-gains momentum\n', ...
+        'au_ih_ceg', pval('au_ih_ceg'));
+fprintf(fid, '                              leg c_eg*dln_ph(-1), au_pac.mod:2186. PORTED at M6\n');
+fprintf(fid, '                              STAGE 7 STEP C — it was listed NOT PORTED here on the\n');
+fprintf(fid, '                              ground that it "needs a house-price index"; P69\n');
+fprintf(fid, '                              cleared that and STEP A built AU_DLN_PH.)\n');
 fprintf(fid, '  %-24s = %+.10f   (= a_ih_hd, production''s own loading on hd_gap, NO bridge —\n', ...
         'a_ih_hd_w', pval('a_ih_hd_w'));
 fprintf(fid, '                              both sides FRACTION class; §1.-96)\n');
@@ -254,7 +457,7 @@ fprintf(fid, '  au_hd_gap_ar_L1 = %+.10f   PERCEIVED (estimated here, a speed)\n
 fprintf(fid, '  au_rho_hd       = %+.10f   REALIZED  (ported, au_pac.mod:2533, a theory persistence)\n', Chd.au_rho_hd);
 fprintf(fid, '  a_ih_hd_w       = %+.10f   the loading, RAW and lagged — production''s own\n', pval('a_ih_hd_w'));
 fprintf(fid, '    (a_ih_hd = 0.301, au_pac.mod:2192). FRACTION class both sides, so NO /100\n');
-fprintf(fid, '    bridge — unlike a_ih_uc_w = %+.6f, which carries one because AU_I_GAP is\n', pval('a_ih_uc_w'));
+fprintf(fid, '    bridge — and NEITHER does au_ih_uc = %+.6f any more: at M6 STAGE 7 STEP B\n', pval('au_ih_uc'));
 fprintf(fid, '    PERCENT. Two ll components, two unit classes, each bridge at its own weight.\n');
 fprintf(fid, '  ⚠ NOT ported, and why: a_ih_ph (0.0434, house-price gap) and a_ih_pnew (0.1736,\n');
 fprintf(fid, '    new-dwelling relative price) need a house-price index and an IH deflator, and\n');
@@ -263,6 +466,43 @@ fprintf(fid, '    absences, unchanged. a_ih_i/a_ih_pi/a_ih_u are 0 in the live m
 fprintf(fid, '    declaring any of them would be the Check-J invented-weight failure mode.\n');
 
 fprintf(fid, '\nDWELLING BLOCK: PORTED\n');
+
+fprintf(fid, '\nM6 STAGE 7 STEP A — PRODUCTION''S HOUSE-PRICE / USER-COST CHAIN, PORTED\n');
+fprintf(fid, '(au_pac.mod :3205 :3210 :3352 :3428 :3432 :3436 :3441). READ from\n');
+fprintf(fid, 'dynare/aux/model_object.json, asserted to 1e-12, never typed:\n');
+for nmh = fn_hp'
+    fprintf(fid, '  %-24s = %+.10f\n', nmh{1}, pval(nmh{1}));
+end
+fprintf(fid, '  worst |twin - production| = %.3e   (au_lh_anchor is DERIVED from\n', hpworst);
+fprintf(fid, '  production''s own SS expression at au_pac.mod:3614, not typed)\n');
+fprintf(fid, '  ⭐ SEVEN EQUATIONS, NOT TWELVE, AND THE REASON IS MEASURED: beta_phy,\n');
+fprintf(fid, '  beta_phuc and beta_rent_ph are ALL EXACTLY ZERO in the compiled model, so\n');
+fprintf(fid, '  ph_eq reduces to -theta_uc*uc_trend(-1) - theta_stamp*tau_stamp_gap(-1) and\n');
+fprintf(fid, '  the block''s whole dependency on the fiscal sector accounts, on uc_h_gap and\n');
+fprintf(fid, '  on p_Qdw_level VANISHES. A scan that reads the equation TEXT calls this a\n');
+fprintf(fid, '  five-row simultaneous block; reading the VALUES makes it a chain. All three\n');
+fprintf(fid, '  zeros are ASSERTED against the compiled production model above.\n');
+fprintf(fid, '  ⛔ a_ih_uc = %+.4f — NOT ZERO. The M6 driver §3.1 and CLAUDE.md both say it\n', pprod('a_ih_uc'));
+fprintf(fid, '  is 0 and instruct porting uc_h_gap "zero-weighted with a live assertion that\n');
+fprintf(fid, '  it is still zero"; THAT ASSERTION WOULD FAIL. au_pac.mod:2027 tags it\n');
+fprintf(fid, '  "XM-H1, LIVE". CLAUDE.md records Check J''s FOUNDING CASE, true when written.\n');
+fprintf(fid, '  ⚠ INERT IN THIS PASS BY DESIGN: nothing reads these seven until STEP B\n');
+fprintf(fid, '  repoints the LIVE dwelling target from its AU_I_GAP substitute onto\n');
+fprintf(fid, '  AU_UC_H_GAP and adds the a_ih_ph*AU_PH_GAP leg. The inertness IS the control.\n');
+fprintf(fid, '  ⭑ DECLARED NORMALISATION on AU_PH_GAP: production defines ph_gap as the\n');
+fprintf(fid, '  deviation from TREND (au_pac.mod:3616 "housing prices at trend at SS", :3615\n');
+fprintf(fid, '  "zero real housing price growth at SS"), while P69''s series is a NOMINAL\n');
+fprintf(fid, '  index. History = log(ph) - log(AU_PQ), LINEARLY DE-TRENDED; AU_DLN_PH is built\n');
+fprintf(fid, '  as diff(AU_PH_GAP) so the residual-free accumulator identity holds exactly.\n');
+fprintf(fid, '  CONTROL C2 (on data, before the model runs): raw real drift %+.5f log/q,\n', c2_raw);
+fprintf(fid, '  de-trended drift %+.2e log/q — the de-trend is load-bearing, not decoration.\n', c2_det(2));
+fprintf(fid, '  ⚠ DISCLOSED, NOT GATED: sd(AU_DLN_PH) = %.5f. The ported law has effective\n', std(ph_dl(isfinite(ph_dl))));
+fprintf(fid, '  root 1-lambda_ph = %.3f (half-life ~%.1f q) while the de-trended house-price\n', ...
+        1-port_hp.au_lambda_ph, log(0.5)/log(1-port_hp.au_lambda_ph));
+fprintf(fid, '  gap has decade-long swings, so res_AU_DLN_PH is EXPECTED to be large. That is\n');
+fprintf(fid, '  an honest statement about the object, not a failed port: production carries\n');
+fprintf(fid, '  eps_ph precisely because production does not explain it either.\n');
+
 fclose(fid);
 
 % ⚠ THE COMPOSITE TARGET'S OWN EQUATION MUST BE CHERRYPICKED EXPLICITLY (§1.-74).
@@ -271,7 +511,10 @@ fclose(fid);
 % variable, omitting it leaves the joint model DECLARING that variable with no
 % equation to define it.
 cherrypick('dwelling', fullfile('..', 'simulation', 'estimation', 'dwelling'), ...
-    {'AU_DWL_PAC', 'AU_DWL_TARGET', 'AU_IH_TARGET_LIVE', 'AU_IH_HAT'}, false);   % the LIVE target via Zimic rename, never the belief form; AU_IH_HAT because its companion law is its ONLY law (the AU_YH_RATIO case) — a state left out here is resolved exogenous-from-dbase and the channel is dead
+    {'AU_DWL_PAC', 'AU_DWL_TARGET', 'AU_IH_TARGET_LIVE', 'AU_IH_HAT', ...
+     ... % ---- M6 STAGE 7 STEP A: the house-price / user-cost chain ----
+     'AU_TAU_PROP_GAP', 'AU_TAU_STAMP_GAP', 'AU_UC_TREND', 'AU_PH_EQ', ...
+     'AU_DLN_PH', 'AU_PH_GAP', 'AU_UC_H_GAP'}, false);   % the LIVE target via Zimic rename, never the belief form; AU_IH_HAT because its companion law is its ONLY law (the AU_YH_RATIO case) — a state left out here is resolved exogenous-from-dbase and the channel is dead
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('dwelling block: estimated, cherrypicked\n');

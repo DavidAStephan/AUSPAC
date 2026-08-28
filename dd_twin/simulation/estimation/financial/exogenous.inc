@@ -2,7 +2,9 @@ varexo
 	AU_I10Y_GAP
 	AU_IBAR
 	AU_IBAR_US
+	AU_I_AU
 	AU_I_GAP
+	AU_I_LH
 	AU_PCOM_BAR
 	AU_PCOM_L
 	AU_PIBAR
@@ -16,6 +18,7 @@ varexo
 	res_AU_I10Y
 	res_AU_IBAR
 	res_AU_IBAR_US
+	res_AU_I_LH
 	res_AU_I_US
 	res_AU_PIBAR_US
 	res_AU_PI_US_GAP

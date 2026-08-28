@@ -635,8 +635,19 @@ switch tgt
   % absorption index, competitiveness, and the output gap at production's (-1) timing.
   case 'AU_M_O'
     P = {'AU_IAD_L', 'au_m_abs'; 'AU_S_GAP', 'gamma_m_w'; 'AU_Y_GAP', 'chi_m_cyc_w'};
-  case 'AU_IH_TARGET'  % = AU_IH_O + a_ih_uc_w*AU_I_GAP + a_ih_hd_w*AU_HD_GAP     (:723)
-    P = {'AU_IH_O', ''; 'AU_I_GAP', 'a_ih_uc_w'; 'AU_HD_GAP', 'a_ih_hd_w'};
+  % ⭑⭑⭑ M6 STAGE 7 STEP B — REPOINTED. The live dwelling target no longer SUBSTITUTES
+  % AU_I_GAP for production's uc_h_gap, and it no longer omits the house-price leg:
+  %   AU_IH_TARGET = AU_IH_O + au_ih_uc*AU_UC_H_GAP + a_ih_hd_w*AU_HD_GAP + au_ih_ph*AU_PH_GAP
+  % ⛔ THIS NODE ABORTED THE WHOLE PHASE-ATTRIBUTION RUN on the first STEP B pass, because it
+  % pval'd the RETIRED a_ih_uc_w. That is §1.-192's class EXACTLY -- an instrument hardcoding a
+  % parameter name a port retires -- and §6 trap 7 names the remedy in as many words: WHEN A
+  % STAGE RENAMES OR RETIRES A STATE, GREP THE GUARDS FOR IT. I did not, and the battery found
+  % it, which is the same way §1.-192 found its three.
+  % ⚠ THE DECOMPOSITION IS NOW THREE-WAY, NOT TWO: a node that silently kept two legs would
+  % under-attribute the target's movement and the shortfall would land in the residual column.
+  case 'AU_IH_TARGET'
+    P = {'AU_IH_O', ''; 'AU_UC_H_GAP', 'au_ih_uc'; 'AU_HD_GAP', 'a_ih_hd_w'; ...
+         'AU_PH_GAP', 'au_ih_ph'};
 end
 dg = s1{tgt}(rs).data - s0{tgt}(rs).data;
 [~, gq] = max(abs(dg)); gp = dg(gq);

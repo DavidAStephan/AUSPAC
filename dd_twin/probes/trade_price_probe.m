@@ -188,9 +188,28 @@ SC{end+1} = add_scan('R8c twin gamma_m_w carries NO (1-beta0_pm) factor', ...
 SC{end+1} = add_scan('R10 twin AU_PQ is a CPI, disclosed', ...
     has(dbb, 'AU_PQ\s*=\s*T\.au_cpi') && has(dbb, 'OBJECT MISMATCH, disclosed'), ...
     'build_dbase.m:180/:57 — no VA deflator in the panel');
+% ⛔⛔ R11's PREMISE IS NOW HISTORICAL, AND THE PROBE SAYS SO RATHER THAN REPORTING A FALSE
+% SCAN. This probe (§1.-168/-169) was written against a twin that did NOT carry s_bar, and
+% R11 asserted exactly that as its own BASELINE precondition -- `~has(modt,'AU_S_BAR')`.
+% ⭐ M6 STEP s_bar LANDED AU_S_BAR (financial.mod, au_pac.mod:2381), so the scan's third
+% conjunct is now FALSE BY CONSTRUCTION and R11 would report a failure that means the
+% OPPOSITE of what it reads: not "the twin regressed" but "the twin gained the object this
+% probe recommended". ⭑ THE PRECEDENT IS perm_closure_probe.m at §1.-192, and it is copied
+% rather than reinvented: a probe whose left-hand side no longer exists ASSERTS ITS OWN
+% PREMISE AND STOPS. ⛔ The two FX/foreign-price conjuncts are UNCHANGED and still true --
+% AU_PCM_F and AU_E_LEVEL remain absent (spine-blocked, §1.-193) -- so the probe's actual
+% subject matter is untouched; only its baseline is.
+% ⚠ NOT deleted, and NOT weakened to pass. The measurements this probe produced stand as
+% the record (standing workflow §10: measurements survive, verdicts are superseded).
+if has(modt, 'AU_S_BAR')
+    error(['trade_price_probe: PREMISE VOID -- this probe''s R11 baseline asserts the twin ' ...
+           'does NOT carry AU_S_BAR, and M6 STEP s_bar landed it. Re-running this probe ' ...
+           'against the current twin compares against a baseline that no longer exists. ' ...
+           'Its recorded results stand; re-scope it before re-running.']);
+end
 SC{end+1} = add_scan('R11 twin has NO foreign price level and NO nominal FX level', ...
-    ~has(modt, 'AU_PCM_F') && ~has(modt, 'AU_E_LEVEL') && ~has(modt, 'AU_S_BAR'), ...
-    'scanned for the three names; none present');
+    ~has(modt, 'AU_PCM_F') && ~has(modt, 'AU_E_LEVEL'), ...
+    'scanned for the two names; neither present (the AU_S_BAR conjunct is retired above)');
 
 nscan = numel(SC); nok = 0;
 for k = 1:nscan
