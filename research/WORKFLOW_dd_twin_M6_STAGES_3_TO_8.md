@@ -2,7 +2,15 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1(joint): sha1(dd_twin/model/consumption_joint.mod)=22dbd1892563 | repo-head: 80a10c95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-27 -->
 
-**Invoke in a NEW session:** *"read and implement research/WORKFLOW_dd_twin_M6_STAGES_3_TO_8.md"*
+> ⛔⛔⛔ **STAGES 3, 4 AND 5 ARE DONE (§1.-192, §1.-193, §1.-194). FOR EVERYTHING THAT REMAINS THE
+> LIVE DRIVER IS `research/WORKFLOW_dd_twin_M6_STAGES_6_TO_8.md`.** ⭑⭑⭑ **AND ITS STAGE ORDER IS
+> DIFFERENT FROM THIS FILE'S, ON A MEASUREMENT**: a portability closure gives **STAGE 6 = 2 of 36
+> rows portable** against **STAGE 7 = 38 of 70**, so the order is now `s_bar` → 7 → 8 → 6. This
+> file's §3.5/§3.6 work-lists are carried forward there by `file:line` and remain the record;
+> **its ordering is superseded.** ⛔ A new session should open the STAGES 6–8 file.
+
+**Invoke in a NEW session:** *"read and implement research/WORKFLOW_dd_twin_M6_STAGES_6_TO_8.md"*
+[superseded] *"read and implement research/WORKFLOW_dd_twin_M6_STAGES_3_TO_8.md"*
 
 **Companion to `research/WORKFLOW_dd_twin_M6_LONG_RUN.md`, which it EXTENDS, not replaces.** That
 document's §0 (why long runs stop), §2 (the stop list), §4 (the operational rules) and §6 (the traps)
