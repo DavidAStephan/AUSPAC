@@ -1,11 +1,11 @@
 au_ecm_pac_w = 0.055;
 au_w_anchor = 0.5021;
 au_w_hom = 1;
-au_w_o_ar_L1 = 0.1738517885211689;
-au_w_o_drift = 0.007471744362760788;
+au_w_o_ar_L1 = 0.1751713733196541;
+au_w_o_drift = 0.007464502479469695;
 au_w_pac_L1 = 0.4979;
 au_w_prod_sr = 0.5021;
 au_w_prod_tr = 1;
 au_w_rw_gap = 0.03;
 au_w_slack = -0.00183405663053253;
-au_wage_tar_const = -5.683703172448868;
+au_wage_tar_const = -5.683694372436492;

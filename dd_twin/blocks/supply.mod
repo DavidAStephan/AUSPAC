@@ -103,6 +103,11 @@ AU_IV_M
 AU_YHAT_DOM
 AU_YHAT_NM
 AU_EPS_Q
+// ---- M6 STAGE 3: the labour block. u_gap is production's IDENTITY now (gate G4) ----
+AU_N_LEVEL
+AU_LFP_GAP
+AU_H_GAP
+AU_H_STAR_GAP
 ;
 
 varexo
@@ -140,6 +145,14 @@ res_AU_YHAT_NMK_GAP
 res_AU_YHAT_DW_GAP
 res_AU_IV_STOCK
 res_AU_EPS_Q          // M5 STEP D: production's eps_q, carried by AU_EPS_Q so ONE residual
+// ---- M6 STAGE 3 ----
+// ⭑ AU_N is the EMPLOYMENT block's PAC host. Block-local it is exogenous; in the joint
+// model it resolves to that host, which is what makes u_gap an identity in employment
+// exactly as production's is. AU_NSTAR_L is already declared above.
+AU_N
+res_AU_LFP_GAP        // production's eps_lfp (au_pac.mod:2731)
+res_AU_H_GAP          // production's eps_h   (au_pac.mod:2736)
+res_AU_H_STAR_GAP     // production's eps_hstar (au_pac.mod:3447)
 ;
 
 parameters
@@ -148,8 +161,18 @@ au_delta_h
 au_ces_sigma
 au_ces_alpha
 au_ces_gamma_l
-au_u_rho
-au_okun
+// ⛔⛔ au_u_rho AND au_okun ARE GONE WITH THE EQUATION THEY PARAMETERISED (gate G4).
+// They were the twin's only ESTIMATED slack relation and production has no counterpart
+// for them at all; see the AU_U_GAP block below. [superseded]
+// ---- M6 STAGE 3: production's labour constants, every one PORTED (supply.m reads them
+// from model_object.json and asserts each to 1e-12; none is typed as a value here).
+au_phi_lfp
+au_rho_lfp
+au_alpha_lfp_u
+au_rho_h
+au_alpha_h_y
+au_lambda_h
+au_rho_hstar
 au_rho_hd
 au_kappa_xq
 au_rho_wdrcap
@@ -183,8 +206,14 @@ au_delta_h     = 0.00718;
 au_ces_sigma   = 0.5366;
 au_ces_alpha   = 0.35;
 au_ces_gamma_l = 4.5;
-au_u_rho       = 0.80;
-au_okun        = 0.50;
+// Placeholders only — supply.m overwrites every one from the compiled production model.
+au_phi_lfp     = 0.5;
+au_rho_lfp     = 0.85;
+au_alpha_lfp_u = -0.15;
+au_rho_h       = 0.7;
+au_alpha_h_y   = 0.5;
+au_lambda_h    = 0.1;
+au_rho_hstar   = 0.9;
 // M5 STEP A placeholders. supply.m OVERWRITES all four from dynare/aux/model_object.json
 // (the compiled production model) and ASSERTS equality to 1e-12 in the block report.
 au_kappa_xq    = 0.24;
@@ -360,13 +389,79 @@ model;
   [name='AU_PROD_TR']
   AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L;
 
-  // ---- OKUN. A POSITIVE output gap LOWERS the unemployment gap, so au_okun is
-  // expected positive and is REPORTED rather than imposed. Units: AU_Y_GAP is a
-  // fraction and AU_U_GAP is in pp, so au_okun is "pp of unemployment per unit of log
-  // output gap" — the bridge is inside the coefficient by construction and is stated
-  // here rather than written as /100.
+  // ======================================================================
+  // ⭑⭑⭑ M6 STAGE 3, GATE G4 — THE REDUCED-FORM OKUN IS RETIRED FOR PRODUCTION'S
+  // LABOUR-MARKET ACCOUNTING IDENTITY. Pre-registered in
+  // research/dd_twin_irf_replication_2026-08-24/DECISION_RULE_M6S3.md.
+  //
+  // ⛔ WHAT WAS HERE, AND WHY IT HAD TO GO. [superseded]
+  //     AU_U_GAP = au_u_rho*AU_U_GAP(-1) - au_okun*AU_Y_GAP + res_AU_U_GAP;
+  // with both coefficients ESTIMATED by dyn_ols in supply.m. It was the twin's ONLY
+  // reduced-form slack relation, and production has NO COUNTERPART FOR IT AT ALL — not a
+  // different calibration, not a simplification, no equation. Production's live
+  // unemployment gap (au_pac.mod:2684) is an ACCOUNTING IDENTITY:
+  //       u_gap = -ln_n_level + phi_lfp*lfp_gap
+  // and au_pac.mod:2608 (ln_N = ln_N_star + ln_n_level) makes ln_n_level the employment
+  // gap by production's own algebra. The twin has both halves already.
+  //
+  // ⚠⚠ THE BELIEF CORE'S AU_U_GAP IS A DIFFERENT EQUATION AND IS NOT TOUCHED.
+  // belief_core_eqns.inc carries production's b_u_gap (au_pac.mod:2106), a contemporaneous
+  // Okun combination over three SECTOR gaps. That is the perceived law; this is the
+  // realized one. THE LIVE AND BELIEF LAWS DIFFERING IS THE ZIMIC SPLIT WORKING, exactly
+  // as the income-ratio pair does since §1.-188 — and confusing the two cost §1.-173 two
+  // reversals. The core is not cherrypicked; this equation is.
+  //
+  // ⛔ UNITS — ONE VISIBLE 100x, AND IT IS THE ONLY BRIDGE IN THIS EQUATION.
+  // AU_N_LEVEL and AU_LFP_GAP are FRACTION, production's own class for ln_n_level and
+  // lfp_gap. AU_U_GAP is PERCENT and MUST STAY SO: AU_UBAR is percent, and thirty-two
+  // belief loadings in the joint model were minted against that convention
+  // (check_belief_fidelity.py's BRIDGE_CONST carries `u_gap: x100`). Changing the class
+  // here would be a 100x error across the whole belief layer at once.
+  //
+  // ⚠ THE AGGREGATION IS DISCLOSED, NOT HIDDEN. Production DETERMINES ln_n_level at
+  // au_pac.mod:2196 as a four-sector VA-weighted composite (ln_n_level_nm, ln_N_nmk,
+  // ln_N_m, ln_N_ag); three of the four are STAGE 8 quasi-industries. The twin's single
+  // aggregate employment host stands in for the composite. So au_pac.mod:2194 adjudicates
+  // SUBST and au_pac.mod:2684 adjudicates PORT — the equation is reproduced term for term,
+  // one of its inputs is a substituted object, and the two classes are what keep that
+  // visible instead of counting one twin series twice.
+  //
+  // ⭑ res_AU_U_GAP IS KEPT AND IS ZERO BY CONSTRUCTION ON HISTORY. Production's identity
+  // carries no shock; the twin keeps the residual so the inversion container and every
+  // harness line that blanks it are untouched, and build_dbase.m repoints the SERIES to
+  // this identity so the residual inverts to ~0 rather than absorbing the 0.39 pp wedge.
+  // That the repoint is load-bearing is not asserted — supply.m measures it as control C1.
+  [name='AU_N_LEVEL']
+  AU_N_LEVEL = log(AU_N) - AU_NSTAR_L;
+
   [name='AU_U_GAP']
-  AU_U_GAP = au_u_rho*AU_U_GAP(-1) - au_okun*AU_Y_GAP + res_AU_U_GAP;
+  AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;
+
+  // ---- production's lfp_gap (au_pac.mod:2731): the discouraged-worker feedback from the
+  // LAGGED unemployment gap. ⛔ Production reads u_gap(-1) in FRACTION; AU_U_GAP is
+  // PERCENT, so the /100 is written here — the same bridge every other consumer of this
+  // state already carries.
+  [name='AU_LFP_GAP']
+  AU_LFP_GAP = au_rho_lfp*AU_LFP_GAP(-1) + au_alpha_lfp_u*AU_U_GAP(-1)/100 + res_AU_LFP_GAP;
+
+  // ---- production's h_gap (au_pac.mod:2736): labour hoarding, error-correcting to trend
+  // hours. ⚠ IT READS yhat_au — THE AGGREGATE OUTPUT GAP, i.e. AU_Y_GAP — and NOT the
+  // object M5 STEP E repointed the employment and consumption targets to. Production
+  // writes alpha_h_y*yhat_au(-1) and that is what is here.
+  // ⭑ A LEAF IN PRODUCTION TOO: h_gap is read by ZERO production equations, so a twin
+  // AU_H_GAP that nothing reads REPRODUCES that inertness rather than manufacturing it.
+  [name='AU_H_GAP']
+  AU_H_GAP = au_rho_h*AU_H_GAP(-1) + au_alpha_h_y*AU_Y_GAP(-1)
+           - au_lambda_h*(AU_H_GAP(-1) - AU_H_STAR_GAP(-1)) + res_AU_H_GAP;
+
+  // ---- production's h_star_gap (au_pac.mod:3447): the trend-hours target AU_H_GAP
+  // corrects to. A pure AR(0.9) on eps_hstar with SS = 0 and no data behind it, so it is
+  // ZERO on history and the error-correction leg above collapses to -au_lambda_h*lag —
+  // which is what production's does too. Written out and carried rather than folded away,
+  // because a channel only a shock can open must still be visible.
+  [name='AU_H_STAR_GAP']
+  AU_H_STAR_GAP = au_rho_hstar*AU_H_STAR_GAP(-1) + res_AU_H_STAR_GAP;
+  // ======================================================================
 
   // ---- the unemployment RATE, reconstituted. Carried because it is what production's
   // certified battery reports (u_gap, u_meas_rep), so the parity harness can compare an

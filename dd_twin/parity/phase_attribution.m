@@ -458,15 +458,37 @@ switch name
            '-AU_YSTAR_L   [potential]',   b(q), b(q)/dg(q), 'AU_YSTAR_L'};
 
   case 'AU_U_GAP'
-    % AU_U_GAP = au_u_rho*AU_U_GAP(-1) - au_okun*AU_Y_GAP   (:846)
-    % CONVOLUTION form (rule P42 §1): the own lag is propagation, not source.
-    eqtxt = 'AU_U_GAP = au_u_rho*AU_U_GAP(-1) - au_okun*AU_Y_GAP   (:846)  [AR-convolved]';
-    du = s1.AU_U_GAP(rs).data - s0.AU_U_GAP(rs).data;
-    dy = s1.AU_Y_GAP(rs).data - s0.AU_Y_GAP(rs).data;
-    c  = convolve_ar(pval('au_u_rho'), -pval('au_okun') * dy);
-    resid = max(abs(c - du));                       % ABSOLUTE (rule P43 §1)
-    K = pval('au_okun') / max(1 - pval('au_u_rho'), eps);   % the AR geometric sum
-    tab = {'-au_okun*AU_Y_GAP  [the output gap]', c(q), c(q)/du(q), 'AU_Y_GAP'};
+    % ⭑⭑⭑ M6 STAGE 3, GATE G4 — THIS NODE WAS REWRITTEN BECAUSE THE EQUATION IT
+    % DECOMPOSES WAS RETIRED, AND THE RETIREMENT BROKE THIS INSTRUMENT FIRST.
+    % [superseded] the reduced-form Okun node:
+    %     AU_U_GAP = au_u_rho*AU_U_GAP(-1) - au_okun*AU_Y_GAP   [AR-convolved]
+    %     c = convolve_ar(pval('au_u_rho'), -pval('au_okun')*dy);
+    % ⚠ THE FAILURE MODE IS WORTH RECORDING: retiring au_u_rho/au_okun from supply.mod
+    % made pval() throw here, and PHASE ATTRIBUTION ABORTED on a run whose pilot gate was
+    % ALL PASS. Driver §6 trap 8 — "when a stage renames or retires a state, grep the
+    % guards for it" — names exactly this, and it was still missed until the battery ran.
+    %
+    % AU_U_GAP is now production's accounting identity (au_pac.mod:2684), so there is NO
+    % own lag and NO convolution: the own-lag propagation moved into AU_LFP_GAP, which is
+    % its own node's business. Two CONTEMPORANEOUS sources:
+    %     AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )
+    %     AU_N_LEVEL = log(AU_N) - AU_NSTAR_L
+    % ⭑ AU_NSTAR_L is exogenous, so it differences to zero between the two runs and the
+    % employment term is carried entirely by log(AU_N). It is written out anyway, because
+    % a term dropped for being zero in THIS experiment is a term nobody checks in the next.
+    eqtxt = ['AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)' ...
+             '  [identity, contemporaneous]'];
+    du  = s1.AU_U_GAP(rs).data    - s0.AU_U_GAP(rs).data;
+    dn  = log(s1.AU_N(rs).data)   - log(s0.AU_N(rs).data);
+    dns = s1.AU_NSTAR_L(rs).data  - s0.AU_NSTAR_L(rs).data;
+    dl  = s1.AU_LFP_GAP(rs).data  - s0.AU_LFP_GAP(rs).data;
+    phi = pval('au_phi_lfp');
+    a   = -100 * (dn - dns);
+    b   =  100 * phi * dl;
+    resid = max(abs(a + b - du));                   % ABSOLUTE (rule P43 §1)
+    K = 100 + 100*abs(phi);                         % the node's own coefficient scale
+    tab = {'-100*AU_N_LEVEL        [employment gap]',  a(q), a(q)/du(q), 'AU_N'
+           '+100*phi_lfp*AU_LFP_GAP [participation]',  b(q), b(q)/du(q), 'AU_LFP_GAP'};
 
   case 'AU_I_GAP'
     % AU_I_GAP = au_taylor_rho*AU_I_GAP(-1) + au_taylor_pi_r*AU_PI_GAP(-1)

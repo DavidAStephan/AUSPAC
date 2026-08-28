@@ -5,6 +5,8 @@ varexo
 	AU_G
 	AU_HD_GAP
 	AU_HH_COR
+	AU_H_GAP
+	AU_H_STAR_GAP
 	AU_IAD
 	AU_IAD_E
 	AU_IAD_E_L
@@ -24,10 +26,13 @@ varexo
 	AU_KH
 	AU_K_DW_G
 	AU_K_DW_USE
+	AU_LFP_GAP
 	AU_LSUP_L
 	AU_M
+	AU_N
 	AU_NSTAR_L
 	AU_NSUP_L
+	AU_N_LEVEL
 	AU_POP_L
 	AU_QM_GAP
 	AU_QNM_ABS
@@ -56,10 +61,13 @@ varexo
 	AU_Y_GAP
 	res_AU_EPS_Q
 	res_AU_HD_GAP
+	res_AU_H_GAP
+	res_AU_H_STAR_GAP
 	res_AU_IV_STOCK
 	res_AU_KB
 	res_AU_KB_NM
 	res_AU_KH
+	res_AU_LFP_GAP
 	res_AU_U_GAP
 	res_AU_YHAT_AG_GAP
 	res_AU_YHAT_DW_GAP

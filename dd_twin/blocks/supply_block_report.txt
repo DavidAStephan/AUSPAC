@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-08-27 16:07:36
+run stamp: 2026-08-28 17:03:06
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -42,7 +42,7 @@ imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
   au_ces_alpha             = +0.3500000000
   au_delta_k               = +0.0134000000
   au_delta_h               = +0.0071800000
-  au_ces_gamma_l           = -2.4339315863
+  au_ces_gamma_l           = -2.3754386269
   sigma_nm and alpha_nm are the pair au_pac.mod:2480 writes into ln_QN_nm;
   sigma_ces = 0.5178 is a DIFFERENT object (the aggregate labour-FOC estimate)
   and is a comparator only. gamma is pinned by the wp1044 §3.1.2 normalisation
@@ -51,25 +51,38 @@ imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
   wall able to fail.
   CES identity re-derived on data before the model ran: max|diff| = 0.000e+00
 
-estimated (dyn_ols):
-  au_u_rho                 = +0.8331907667   (unemployment-gap persistence)
-  au_okun                  = +13.0831353311   (Okun: pp of unemployment per unit of log output gap)
-  sign check — a POSITIVE output gap must LOWER unemployment, au_okun > 0 : true
-  implied LONG-RUN Okun ratio = 0.7843 pp per 1% output gap
+estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.
+  The reduced-form Okun this block used to estimate is RETIRED. It was the
+  twin's only estimated slack relation and production has NO COUNTERPART FOR
+  IT AT ALL — au_pac.mod:2684 makes the unemployment gap an ACCOUNTING
+  IDENTITY, u_gap = -ln_n_level + phi_lfp*lfp_gap, and au_pac.mod:2608 makes
+  ln_n_level = ln_N - ln_N_star. Both halves already existed in the twin.
+  [superseded] the estimates it used to print (au_u_rho, au_okun) and the
+  0.5 / 0.66 Okun-ratio comparators that went with them.
 
-comparators (WARNINGS, never walls): the conventional Okun ratio is 0.5 and
-§1.-61 measured production's IMPLIED ratio at 0.66. Production has no single
-Okun coefficient to borrow — its unemployment comes out of a labour-supply
-block — so this is estimated, not ported. §1.-75's values on the filter gap
-were 0.9565 / 1.7651; they are NOT comparable, because the gap they were
-estimated on is a different object.
+ported labour constants (every one READ from model_object.json, asserted 1e-12):
+  au_phi_lfp               = +0.5000000000
+  au_rho_lfp               = +0.8500000000
+  au_alpha_lfp_u           = -0.1500000000
+  au_rho_h                 = +0.7000000000
+  au_alpha_h_y             = +0.5000000000
+  au_lambda_h              = +0.1000000000
+  au_rho_hstar             = +0.9000000000
+  worst |twin - production| over the seven = 0.000e+00
 
-⚠ THE OKUN ESTIMATE IS A GENUINE FREE ESTIMATE, AND UNDER ONE OF THE REJECTED
-DESIGNS IT WOULD NOT HAVE BEEN. Had the NAIRU been identified from the output
-gap (design (b) above), these coefficients would have BEEN the identifying
-restriction and this regression a tautology. The NAIRU is built from the
-unemployment rate alone and the output gap from the production function alone,
-so their agreement is evidence.
+CONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:
+  arm A  shipped history satisfies the identity : sd 0.000e+00  max 0.000e+00 pp
+  arm B  RETIRED history against the same identity: sd 0.3886  max 1.0643 pp
+  ratio sd(B)/sd(A) = 1.747e+307  — arm B fired : true
+  ⭑ Had the history been left on the observed gap, res_AU_U_GAP would have
+  absorbed that wedge and the identity would have been decoration.
+
+⚠ WHAT THE RETIREMENT COSTS, STATED RATHER THAN LEFT TO THE ROW COUNT. The
+twin's AU_U_GAP is no longer the observed unemployment gap; it is what
+production's identity implies from employment and participation. The two
+agree closely but not exactly, and the difference is REPORTED by build_dbase
+rather than filtered away. AU_UBAR is unchanged and is still a TREND OF THE
+UNEMPLOYMENT RATE — the NAIRU debt this header records is NOT paid by G4.
 
 UNITS, and they matter more here than anywhere else in the twin:
   AU_Y_GAP   FRACTION class (0.01 = 1pp), matching production's yhat_nm_dem
@@ -112,8 +125,8 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
      dlog(AU_WDR_L)), NOT production's ported g_world = 0.7500 %/q. Production defines
      ln_wdr_dd (:2470) as SS=0 and 0.75 does not deliver that on this series; using it
      put +0.1319 pp/q of pure drift into sector potential. P2 FAILED on that build.
-  P2  mean growth  AU_QN_NM_L +0.7541 %/q  vs  AU_YSTAR_L +0.7285 %/q  (|gap| 0.0256 pp)
-  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.3905  min +0.3600  max +0.4374
+  P2  mean growth  AU_QN_NM_L +0.7533 %/q  vs  AU_YSTAR_L +0.7291 %/q  (|gap| 0.0242 pp)
+  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.3740  min +0.3437  max +0.4195
   ⛔ NOTHING READS AU_QN_NM_L YET. It is built for M5 STEP B (yhat_nm_dem);
      the acceptance test is that EVERY existing IRF leg is unchanged (P4).
 

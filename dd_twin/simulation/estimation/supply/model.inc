@@ -20,7 +20,7 @@ AU_YSTAR_L = AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(au_ces_al
 AU_PROD_TR = AU_YSTAR_L-AU_NSTAR_L;
 
 [name='AU_U_GAP']
-AU_U_GAP = au_u_rho*AU_U_GAP(-1)-au_okun*AU_Y_GAP+res_AU_U_GAP;
+AU_U_GAP = 100*(au_phi_lfp*AU_LFP_GAP-AU_N_LEVEL)+res_AU_U_GAP;
 
 [name='AU_U']
 AU_U = AU_UBAR+AU_U_GAP;
@@ -80,7 +80,7 @@ AU_YHAT_NMK_GAP = au_rho_nmk*AU_YHAT_NMK_GAP(-1)+au_beta_nmk_xed*AU_YHAT_US/100+
 AU_YHAT_DW_GAP = AU_YHAT_DW_GAP(-1)*au_rho_dw+AU_YHAT_NM_DEM(-1)*au_beta_dw_c+res_AU_YHAT_DW_GAP;
 
 [name='AU_IV_STOCK']
-AU_IV_STOCK = (1-au_lambda_iv)*AU_IV_STOCK(-1)+au_psi_iv*AU_Y_GAP(-1)+res_AU_IV_STOCK;
+AU_IV_STOCK = (1-au_lambda_iv)*AU_IV_STOCK(-1)+AU_Y_GAP(-1)*au_psi_iv+res_AU_IV_STOCK;
 
 [name='AU_IV_GAP']
 AU_IV_GAP = AU_IV_STOCK-AU_IV_STOCK(-1);
@@ -99,4 +99,16 @@ AU_YHAT_NM = au_rho_ynm*AU_YHAT_NM(-1)+AU_EPS_Q+AU_YHAT_DOM-diff(log(AU_IB_M))*a
 
 [name='AU_EPS_Q']
 AU_EPS_Q = res_AU_EPS_Q;
+
+[name='AU_N_LEVEL']
+AU_N_LEVEL = log(AU_N)-AU_NSTAR_L;
+
+[name='AU_LFP_GAP']
+AU_LFP_GAP = au_rho_lfp*AU_LFP_GAP(-1)+au_alpha_lfp_u*AU_U_GAP(-1)/100+res_AU_LFP_GAP;
+
+[name='AU_H_GAP']
+AU_H_GAP = au_rho_h*AU_H_GAP(-1)+au_alpha_h_y*AU_Y_GAP(-1)-au_lambda_h*(AU_H_GAP(-1)-AU_H_STAR_GAP(-1))+res_AU_H_GAP;
+
+[name='AU_H_STAR_GAP']
+AU_H_STAR_GAP = AU_H_STAR_GAP(-1)*au_rho_hstar+res_AU_H_STAR_GAP;
 

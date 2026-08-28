@@ -63,7 +63,10 @@ hd_gap | AU_HD_GAP | PORT | housing-demand gap
 ln_n_level_nm | AU_N | PORT | PAC host
 n_hat | AU_N_TARGET | SUBST | ⛔ A DIFFERENT DRIVING OBJECT: production reads NON-MINING demand (yhat_nm_dem/w_qn_nm), the real wage and dln_pop_bar*a_n_pop; the twin reads the AGGREGATE output gap and AU_NSTAR_L only (§1.-168(3)/(4), ten mechanical scans)
 pac_expectation_pac_n_nm | pe_n_o+pe_n_hat | PARTIAL | ⭑ M3 STAGE A (§1.-176): the loose AU_Y_GAP leg is replaced by ONE component carrying production's whole var_n + var_dln_pop_bar, on the SHARED BELIEF CORE. Check B REPRODUCED 14.92 -> 99.99 %, sign 1/1 -> 8/8, MISSING 7 -> 0, every scored state at ratio 1.00. NOT `PORT`: the comparator is DORMANT (kappa_pac_n, au_pac.mod:2250) and AU_Y_GAP still substitutes for yhat_nm
-u_gap | AU_U_GAP | SUBST | ⛔ NOT THE SAME EQUATION: production's u_gap is an ACCOUNTING IDENTITY on a cyclical employment composite (-ln_n_level + phi_lfp*lfp_gap) reading no output gap; the twin's is an estimated Okun law on the aggregate output gap reading no employment object (§1.-168(2), 10/10 scans). The twin has NO participation object at all
+# [superseded] M6 STAGE 3, GATE G4 — this row is REPLACED by the `u_gap | AU_U_GAP | PORT` line in the
+# M6 STAGE 3 section below, and it is COMMENTED OUT rather than deleted so the change of verdict is
+# readable in place. It read, correctly at the time:
+#   u_gap | AU_U_GAP | SUBST | ⛔ NOT THE SAME EQUATION: production's u_gap is an ACCOUNTING IDENTITY on a cyclical employment composite (-ln_n_level + phi_lfp*lfp_gap) reading no output gap; the twin's is an estimated Okun law on the aggregate output gap reading no employment object (§1.-168(2), 10/10 scans). The twin has NO participation object at all
 u_meas_rep | AU_U | PARTIAL | the measured rate; P40 C4 records the eps_ustar object break
 
 # ---- prices ------------------------------------------------------------------------------------
@@ -137,7 +140,11 @@ ln_wdr_cap | AU_WDR_CAP | PORT | au_pac.mod:2472 = rho_wdrcap*lag + (1-rho_wdrca
 pcom_gap | AU_PCOM_GAP | PORT | au_pac.mod:2378 = pcom_level - pcom_bar; twin consumption_joint.mod:1312 = AU_PCOM_L - AU_PCOM_BAR. ⭑ THE LIVE identity, not mining.mod:196's AR law — that one is the BELIEF companion and is NOT cherrypicked, the Zimic split. Reading the block file instead of the joint model would have adjudicated this wrongly.
 ln_QN_nm | AU_QN_NM_L | PARTIAL | au_pac.mod:2482, the non-mining CES. The twin (:1570) reproduces every term — labour-augmented effective labour, the sigma/(sigma-1) CES core, and kappa_xq*((1-chi_wdrcap)*wdr_dd + chi_wdrcap*wdr_cap) — but ADDS au_ces_gamma_l, a DECLARED NORMALISATION from M5 STEP A rather than production's own level. Same reasoning that keeps yhat_nm_dem PARTIAL: an added constant that is not production's is not a completed port.
 pQ_level | AU_PQ | SUBST | au_pac.mod:2115 is a FOUR-SECTOR composite (w_pq_nm*pQ_level_nm + mining + non-market + dwellings). The twin has no sector price levels, and AU_PQ is au_cpi (build_dbase.m:57) — already SUBST for pQ_level_nm. This row records the SECOND, larger substitution: the composite itself is absent, not merely mis-measured.
-ln_n_level | AU_N | SUBST | au_pac.mod:2196 is the share-weighted aggregation of FOUR sector employment levels (nm, nmk, m, ag). The twin's AU_N is a single aggregate and is already PORTed against ln_n_level_nm (the NON-MINING host). ⇒ the aggregation is ABSENT, and the twin's one series is doing both jobs. ⛔ NOT counted twice.
+# [superseded] M6 STAGE 3 — replaced by `ln_n_level | AU_N_LEVEL | SUBST` below. The VERDICT is
+# unchanged (SUBST, for the same four-sector reason); what moved is the twin equation it names,
+# because AU_N_LEVEL now exists as production's own gap object and AU_N is the LEVEL. Commented
+# out rather than deleted so the re-pointing is readable in place. It read:
+#   ln_n_level | AU_N | SUBST | au_pac.mod:2196 is the share-weighted aggregation of FOUR sector employment levels (nm, nmk, m, ag). The twin's AU_N is a single aggregate and is already PORTed against ln_n_level_nm (the NON-MINING host). ⇒ the aggregation is ABSENT, and the twin's one series is doing both jobs. ⛔ NOT counted twice.
 # ⛔⛔ THREE ROWS WERE WRITTEN HERE AND WITHDRAWN BY CHECK C's OWN S2, WHICH IS THE GUARD WORKING.
 #   pi_m -> AU_PI_M, dln_wdr -> AU_WDR_L, ln_wdr -> AU_WDR_L were adjudicated SUBST on the strength
 #   of the twin CARRYING THOSE OBJECTS. It does — but not as EQUATIONS. AU_WDR_L is OBSERVED DATA
@@ -188,3 +195,37 @@ ln_Q_nm_dem | AU_Q_NM_DEM_L | DDFORM | au_pac.mod:3152 = ln_Q_nm_dem(-1) + dln_Q
 # ⇒ THEY STAY UNADJUDICATED. This file's own rule: leave what you cannot defend.
 ln_QN | AU_YSTAR_L | SUBST | au_pac.mod:2369 = ln_QN(-1) + dln_y_star, the AGGREGATE potential level. ⭑ IT INHERITS ITS OWN GROWTH RATE'S VERDICT: dln_y_star is already SUBST against AU_YSTAR_L because production's potential is a FIVE-WAY VA-weighted sum the twin does not carry. A level accumulated from a substituted growth rate is substituted too — it is NOT DDFORM, because DDFORM requires the QUANTITY to be reproduced and this one is not.
 ln_ib_m_cyc | AU_IB_M | DDFORM | au_pac.mod:2403 = ln_ib_m_cyc(-1) + dln_ib_m, the DE-DRIFTED mining-investment level against :2401's trending one. Both fold into the twin's single raw AU_IB_M, whose growth law is already PORT against dln_ib_m. The pair level/cyc differing only by the trend IS the ll -> dd residue.
+
+# ---- M6 STAGE 3: LABOUR AND SLACK (gate G4 paid) ------------------------------------------------
+# Pre-registered in research/dd_twin_irf_replication_2026-08-24/DECISION_RULE_M6S3.md.
+#
+# ⛔⛔ TWO CORRECTIONS TO THE STAGE DRIVER, BOTH MADE BEFORE ACTING ON IT.
+# (1) WORKFLOW_dd_twin_M6_STAGES_3_TO_8.md §3.1 says of au_pac.mod:2605 `ln_N_star`: "it is a
+#     trend+cycle recomposition and is already adjudicated DDFORM". IT IS NOT. The trend+cycle
+#     recomposition is `ln_N` (au_pac.mod:2608), adjudicated DDFORM above; `ln_N_star` is the TREND
+#     ACCUMULATOR and M6 STAGE 2's own tail comment names it, by name, as one of the rows it
+#     deliberately left UNADJUDICATED. The driver conflated the two. `ln_N_star` is adjudicated
+#     below — as SUBST, not DDFORM, because the quantity is NOT reproduced.
+# (2) The stage's own pre-registration proposed SUBST rows for `u_star_gap` and `nairu_rep` against
+#     the twin's NAIRU object AU_UBAR. ⛔ REFUTED BY THIS GUARD BEFORE THEY WERE WRITTEN: S2 demands
+#     a twin EQUATION and AU_UBAR is an exogenous data series with no equation at all. ⭑ AN OBJECT
+#     THE TWIN HAS IS NOT AN EQUATION THE TWIN REPRODUCES — the same refusal Check C's S2 handed
+#     M6 STAGE 1 for three of its rows. They stay UNADJUDICATED and the reason is now on file.
+#
+# ⭑ WHAT MADE THE TREND ROWS ADJUDICABLE AFTER ALL: the twin carries NAMED LEVEL IDENTITIES for
+# trend employment and effective labour — AU_NSTAR_L = AU_NSUP_L + log(1 - AU_UBAR/100) and
+# AU_ELS_L = log(1 - AU_UBAR/100) + AU_EFF_L + AU_LSUP_L. Production ACCUMULATES the same two
+# quantities from modelled growth rates. Same quantity, different construction, counterpart present
+# ⇒ SUBST, on the `ln_QN | AU_YSTAR_L` precedent three rows above. ⛔ NOT coverage.
+
+u_gap | AU_U_GAP | PORT | au_pac.mod:2684 = -ln_n_level + phi_lfp*lfp_gap, the labour-market accounting IDENTITY. ⭐ GATE G4: this RETIRES the twin's reduced-form Okun (blocks/supply.mod, au_u_rho/au_okun, dyn_ols-ESTIMATED), which had NO production counterpart at all — not a different calibration, no equation. phi_lfp = 0.5 PORTED and asserted to 1e-12. ⛔ ONE VISIBLE 100x: AU_N_LEVEL and AU_LFP_GAP are FRACTION, AU_U_GAP is PERCENT and must stay so — thirty-two belief loadings were minted against that convention (check_belief_fidelity.py BRIDGE_CONST `u_gap: x100`). ⚠ The identity is reproduced TERM FOR TERM; one of its two inputs is a SUBST object, and the next row is what keeps that visible.
+ln_n_level | AU_N_LEVEL | SUBST | au_pac.mod:2196 DETERMINES the employment gap as a FOUR-SECTOR VA-weighted composite (ln_n_level_nm, ln_N_nmk, ln_N_m, ln_N_ag); three of the four are gate-G12 STAGE 8 quasi-industries. The twin's AU_N_LEVEL = log(AU_N) - AU_NSTAR_L is production's OWN algebra from au_pac.mod:2608 applied to a SINGLE aggregate employment host. Counterpart present, object different ⇒ SUBST, NOT coverage. ⚠ AU_N and AU_N_LEVEL are different twin equations, so this does not disturb the ln_N DDFORM row above.
+lfp_gap | AU_LFP_GAP | PORT | au_pac.mod:2731 = rho_lfp*lag + alpha_lfp_u*u_gap(-1) + eps_lfp, the discouraged-worker feedback. Both constants PORTED (0.85, -0.15) and asserted. ⭑ Its HISTORY is not new data: build_dbase.m has been running detrend_cyc on log(participation_rate_sa) since §1.-76 and keeping only the trend — the gap is the residual of that same decomposition, measured sd 0.00747 and trendless to +0.000003/q. ⚠ VISIBLE /100 on AU_U_GAP(-1): production reads u_gap in FRACTION.
+h_gap | AU_H_GAP | PORT | au_pac.mod:2736 = rho_h*lag + alpha_h_y*yhat_au(-1) - lambda_h*(lag - h_star_gap(-1)) + eps_h, labour hoarding error-correcting to trend hours. rho_h/alpha_h_y/lambda_h PORTED. ⚠ IT READS yhat_au — the AGGREGATE gap, AU_Y_GAP — and NOT the object M5 STEP E repointed the employment and consumption targets to. ⭑ h_gap is read by ZERO production equations, so a twin AU_H_GAP that nothing reads REPRODUCES production's own inertness rather than manufacturing a weightless channel.
+h_star_gap | AU_H_STAR_GAP | PORT | au_pac.mod:3447 = rho_hstar*lag + eps_hstar, the trend-hours target AU_H_GAP corrects to. rho_hstar = 0.9 PORTED. A pure shock process with SS = 0 and no data behind it, so ZERO on history and the EC leg collapses to -lambda_h*lag — which is what production's does too. Written out and carried rather than folded away: a channel only a shock can open must still be visible.
+ln_N_star | AU_NSTAR_L | SUBST | au_pac.mod:2605 = ln_N_star(-1) + dln_n_star_bar + g_pop, trend employment ACCUMULATED from a modelled trend growth rate. The twin computes the same quantity as a LEVEL IDENTITY on exogenous labour-supply data. ⛔ NOT DDFORM: DDFORM requires the twin to compute production's quantity through the ll->dd rewrite, and here the construction differs in substance, not in form. See the correction note above.
+dln_n_star_bar | AU_NSTAR_L | SUBST | au_pac.mod:2711 = dln_pop_bar + dln_emprate + dln_lfp_star + share_n_nmk*nmk_trend - lambda_hyst*sigma_ces*rw_gap. The GROWTH of the quantity the row above substitutes, so it inherits that verdict — the twin's trend employment has no modelled growth rate, it has a level identity. ⚠ lambda_hyst = 0 is a CLOSED item (register §5) and is not re-litigated here.
+ln_N_eff | AU_ELS_L | SUBST | au_pac.mod:2468 = ln_N_eff(-1) + dln_pop_bar + dln_emprate + dln_lfp_star + dln_h_star + g_y, the CES labour INPUT level accumulated from four trend growth rates. The twin's AU_ELS_L is the same quantity as a LEVEL IDENTITY on exogenous data. ⭑ The stage driver's own suggestion ("the twin's AU_ELS_L stands in — adjudicate the relation before building"), and the answer is SUBST.
+dln_emprate | AU_NSTAR_L | SUBST | au_pac.mod:2717 = -(u_star_gap - u_star_gap(-1))/(100 - u_star_ss), the growth of the (1-u*) factor. The twin carries that factor as log(1 - AU_UBAR/100) INSIDE AU_NSTAR_L, from an HP trend of the unemployment rate rather than from a calibrated AR(0.97) NAIRU gap. Counterpart present inside a named equation, object different ⇒ SUBST.
+dln_n_1 | AU_DLN_N1 | PORT | au_pac.mod:2743 = dln_n(-1). ⭑ FREE BY SUBSTITUTION, no code: dln_n is ALREADY DDFORM against AU_N above (production's (ln_n_level - ln_n_level(-1)) + g_pop IS the twin's diff(log(AU_N))), so dln_n(-1) IS employment.mod's existing AU_DLN_N1 = diff(log(AU_N(-1))), verbatim.
+dln_n_2 | AU_DLN_N2 | PORT | au_pac.mod:2746 = dln_n_1(-1), and the twin writes AU_DLN_N2 = AU_DLN_N1(-1). Same substitution. ⛔ dln_n_3 (au_pac.mod:2749) is NOT adjudicated: the twin's host reads AU_DLN_N2(-1) INLINE and names no equation for it, and an object the twin HAS is not an equation the twin REPRODUCES.

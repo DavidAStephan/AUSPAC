@@ -162,8 +162,30 @@ frep('\nWHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:\n');
 frep('  policy rate  AU_I_GAP   peak %+.6f %%/q @Q%d\n', dR_pk, dR_q);
 frep('  long rate    AU_I10Y_GAP peak %+.6f %%/q @Q%d\n', dL_pk, dL_q);
 frep('  unemployment AU_U_GAP   peak %+.6f pp  @Q%d\n', dU_pk, dU_q);
-frep('The rule REACTS and in the right direction — spending raises output, unemployment\n');
-frep('falls, the rate rises. It is simply not enough to overturn the direct demand boost:\n');
+% ⛔⛔ M6 STAGE 3: THIS SENTENCE WAS A HARDCODED CLAIM ABOUT THREE NUMBERS PRINTED ONE
+% LINE ABOVE IT, AND GATE G4 MADE IT FALSE WHILE THE NUMBERS REGENERATED CORRECTLY.
+% It read: "The rule REACTS and in the right direction — spending raises output,
+% unemployment falls, the rate rises." [superseded] After the Okun retirement the same
+% run printed unemployment +0.43 pp and the policy rate -0.045 %/q directly above it.
+% ⭑ THE FIX IS NOT TO RESTATE THE SENTENCE. It is to DERIVE it, so it cannot go stale
+% again — the project's own rule that a superseded tool which still runs is a hazard and
+% one that checks itself against the artefact is not.
+frep('The rule REACTS: unemployment %s and the policy rate %s. ⭑ DERIVED from the three\n', ...
+     sgnword(dU_pk, 'RISES', 'FALLS'), sgnword(dR_pk, 'RISES', 'FALLS'));
+frep('numbers above, never asserted — this sentence was hardcoded until M6 STAGE 3 and\n');
+frep('gate G4 falsified it while the numbers themselves stayed correct.\n');
+if dU_pk > 0
+    frep('⛔⛔ AND THE UNEMPLOYMENT SIGN IS WRONG AGAINST THE CERTIFICATE, which has a\n');
+    frep('SPENDING INCREASE LOWERING unemployment. This is M6 STAGE 3''s headline cost and it\n');
+    frep('is NAMED, not absorbed: the twin''s AU_U_GAP is now production''s identity in the\n');
+    frep('EMPLOYMENT gap (au_pac.mod:2684), and production determines that gap at :2196 as a\n');
+    frep('FOUR-SECTOR composite whose NON-MARKET leg ln_N_nmk carries share_n_nmk = 0.31 —\n');
+    frep('the very sector government spending drives. The twin''s single aggregate employment\n');
+    frep('host has no non-market leg at all, so spending cannot reach employment the way\n');
+    frep('production''s does. ⇒ BLOCKED ON STAGE 8 (gate G12, the quasi-industries), and the\n');
+    frep('coverage pin records it as ln_n_level | AU_N_LEVEL | SUBST.\n');
+end
+frep('The reaction is not enough to overturn the direct demand boost:\n');
 frep('consumption''s only rate channel is the kind-ll AU_I_GAP component of its target at\n');
 frep('au_c_tw_i, and business investment''s is AU_RKB_GAP through the long rate, both small\n');
 frep('against a 1pp-of-GDP spending impulse. ⚠ AND THE EH DERIVATION UNDERSTATES THE LONG\n');
@@ -188,3 +210,9 @@ end
 fclose(fid);
 fprintf('govt_shock: report written to %s\n', report);
 type(report);
+
+function w = sgnword(x, pos, neg)
+% ⭑ One place where a sign becomes a word, so no report sentence can disagree with the
+% number it sits beside. M6 STAGE 3.
+if x > 0, w = pos; elseif x < 0, w = neg; else, w = 'does not move'; end
+end

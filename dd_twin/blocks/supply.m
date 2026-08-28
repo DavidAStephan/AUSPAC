@@ -147,9 +147,69 @@ qnm_chk = C.au_ces_gamma_l + elsl + (1/xi)*log(C.alpha_nm*exp(xi*(log(kknm) - el
 qnm_resid = max(abs(qnm_chk - dbase.AU_QN_NM_L(rangeOLS).data));
 assert(qnm_resid < 1e-12, 'supply: the .mod AU_QN_NM_L and build_dbase disagree by %.3e', qnm_resid);
 
-dyn_ols(dbase, {}, {'AU_U_GAP'}, {}, {{'au_u_rho', 'au_okun'}}, rangeOLS);
+% ⭑⭑⭑ M6 STAGE 3, GATE G4 — THE OKUN dyn_ols IS GONE. [superseded]
+%     dyn_ols(dbase, {}, {'AU_U_GAP'}, {}, {{'au_u_rho', 'au_okun'}}, rangeOLS);
+% AU_U_GAP is production's accounting identity now (au_pac.mod:2684), so there is nothing
+% left in this block to estimate. THIS BLOCK NOW ESTIMATES NOTHING AT ALL, and that is the
+% point of the stage: the twin's last reduced-form slack relation had no production
+% counterpart to be a simplification OF.
+%
+% ---- production's labour constants, READ from the compiled model and asserted to 1e-12,
+% never typed (exports.m:27 / M5 STEP A doctrine).
+port_l = struct( ...
+    'au_phi_lfp',     pprod('phi_lfp'), ...      % au_pac.mod:2684
+    'au_rho_lfp',     pprod('rho_lfp'), ...      % au_pac.mod:2731
+    'au_alpha_lfp_u', pprod('alpha_lfp_u'), ...  % au_pac.mod:2731
+    'au_rho_h',       pprod('rho_h'), ...        % au_pac.mod:2736
+    'au_alpha_h_y',   pprod('alpha_h_y'), ...    % au_pac.mod:2736
+    'au_lambda_h',    pprod('lambda_h'), ...     % au_pac.mod:2736
+    'au_rho_hstar',   pprod('rho_hstar'));       % au_pac.mod:3447
+fn_l = fieldnames(port_l);
+for k = 1:numel(fn_l), assignp(fn_l{k}, port_l.(fn_l{k})); end
+lworst = 0; lworstname = '';
+for k = 1:numel(fn_l)
+    d = abs(pval(fn_l{k}) - port_l.(fn_l{k}));
+    if d > lworst, lworst = d; lworstname = fn_l{k}; end
+end
+assert(lworst < 1e-12, 'supply: M6 STAGE 3 labour port failed, worst |diff| %.3e on %s', ...
+       lworst, lworstname);
 
-okun = pval('au_okun'); urho = pval('au_u_rho');
+% ⛔ ASSERTED, NOT ASSUMED — the same idiom as chi_wdrcap/theta_dem above. If production
+% ever moves phi_lfp off 0.5 the identity's participation leg changes weight, and this
+% says so rather than the twin quietly carrying a stale number.
+assert(abs(pprod('phi_lfp') - 0.5) < 1e-12, ...
+    'supply: production phi_lfp has moved off 0.5 — the u_gap identity''s participation leg needs re-reading');
+
+% ======================================================================
+% ⭑ CONTROL C1 (DECISION_RULE_M6S3.md §7) — THE HISTORY REPOINT IS LOAD-BEARING, AND
+% THIS MUST **FAIL** IN ITS SECOND ARM OR THE WHOLE STAGE IS MEASURING NOTHING.
+%
+% The identity carries res_AU_U_GAP, so it can absorb ANY history. Driver §6 trap 2 —
+% "the equation and the history must agree" — broke WALL 1 twice, and a residual is
+% exactly what hides it. So compute the residual the identity implies BOTH ways, on data,
+% before the model runs:
+%   arm A  the SHIPPED history (build_dbase.m's repoint)     -> must be ~0
+%   arm B  the RETIRED history (observed AU_U - AU_UBAR)     -> must be ~0.39 pp
+% ⚠ Judged by its OWN printed figures, side by side, never by a guard's overall verdict
+% (driver §4.3: an instrument that did not run reads exactly like one that ran and found
+% nothing).
+c1ok  = isfinite(dbase.AU_U_GAP.data) & isfinite(dbase.AU_N_LEVEL.data) ...
+      & isfinite(dbase.AU_LFP_GAP.data) & isfinite(dbase.AU_U_OBS.data) ...
+      & isfinite(dbase.AU_UBAR.data);
+idty  = 100*( -dbase.AU_N_LEVEL.data(c1ok) + pval('au_phi_lfp')*dbase.AU_LFP_GAP.data(c1ok) );
+c1_A  = dbase.AU_U_GAP.data(c1ok) - idty;                                   % shipped
+c1_B  = (dbase.AU_U_OBS.data(c1ok) - dbase.AU_UBAR.data(c1ok)) - idty;      % retired
+fprintf(['supply C1: residual the identity implies — arm A (shipped history) sd %.3e ' ...
+         'max %.3e ; arm B (retired history) sd %.4f max %.4f pp\n'], ...
+    std(c1_A), max(abs(c1_A)), std(c1_B), max(abs(c1_B)));
+assert(max(abs(c1_A)) < 1e-10, ...
+    'supply C1 arm A: the shipped AU_U_GAP history does NOT satisfy its own identity (max %.3e) — the repoint did not land', ...
+    max(abs(c1_A)));
+assert(std(c1_B) > 100*std(c1_A) && std(c1_B) > 0.05, ...
+    ['supply C1 arm B DID NOT FAIL (sd %.3e). A control that stops firing is worse than no ' ...
+     'control (driver §6 trap 8): if the retired history also satisfies the identity, the ' ...
+     'repoint bought nothing and every number in M6 STAGE 3 is measuring the wrong thing.'], std(c1_B));
+% ======================================================================
 
 fid = fopen('supply_block_report.txt', 'w');
 fprintf(fid, 'dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun\n');
@@ -203,24 +263,32 @@ fprintf(fid, '  potential), NOT to centre the gap — which is what leaves the g
 fprintf(fid, '  wall able to fail.\n');
 fprintf(fid, '  CES identity re-derived on data before the model ran: max|diff| = %.3e\n\n', ces_resid);
 
-fprintf(fid, 'estimated (dyn_ols):\n');
-fprintf(fid, '  %-24s = %+.10f   (unemployment-gap persistence)\n', 'au_u_rho', urho);
-fprintf(fid, '  %-24s = %+.10f   (Okun: pp of unemployment per unit of log output gap)\n', 'au_okun', okun);
-fprintf(fid, '  sign check — a POSITIVE output gap must LOWER unemployment, au_okun > 0 : %s\n', string(okun > 0));
-fprintf(fid, '  implied LONG-RUN Okun ratio = %.4f pp per 1%% output gap\n', okun/(1-urho)/100);
-fprintf(fid, '\ncomparators (WARNINGS, never walls): the conventional Okun ratio is 0.5 and\n');
-fprintf(fid, '§1.-61 measured production''s IMPLIED ratio at 0.66. Production has no single\n');
-fprintf(fid, 'Okun coefficient to borrow — its unemployment comes out of a labour-supply\n');
-fprintf(fid, 'block — so this is estimated, not ported. §1.-75''s values on the filter gap\n');
-fprintf(fid, 'were 0.9565 / 1.7651; they are NOT comparable, because the gap they were\n');
-fprintf(fid, 'estimated on is a different object.\n');
+fprintf(fid, 'estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.\n');
+fprintf(fid, '  The reduced-form Okun this block used to estimate is RETIRED. It was the\n');
+fprintf(fid, '  twin''s only estimated slack relation and production has NO COUNTERPART FOR\n');
+fprintf(fid, '  IT AT ALL — au_pac.mod:2684 makes the unemployment gap an ACCOUNTING\n');
+fprintf(fid, '  IDENTITY, u_gap = -ln_n_level + phi_lfp*lfp_gap, and au_pac.mod:2608 makes\n');
+fprintf(fid, '  ln_n_level = ln_N - ln_N_star. Both halves already existed in the twin.\n');
+fprintf(fid, '  [superseded] the estimates it used to print (au_u_rho, au_okun) and the\n');
+fprintf(fid, '  0.5 / 0.66 Okun-ratio comparators that went with them.\n');
+fprintf(fid, '\nported labour constants (every one READ from model_object.json, asserted 1e-12):\n');
+for nm = fn_l'
+    fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
+end
+fprintf(fid, '  worst |twin - production| over the seven = %.3e\n', lworst);
+fprintf(fid, '\nCONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:\n');
+fprintf(fid, '  arm A  shipped history satisfies the identity : sd %.3e  max %.3e pp\n', std(c1_A), max(abs(c1_A)));
+fprintf(fid, '  arm B  RETIRED history against the same identity: sd %.4f  max %.4f pp\n', std(c1_B), max(abs(c1_B)));
+fprintf(fid, '  ratio sd(B)/sd(A) = %.3e  — arm B fired : %s\n', std(c1_B)/max(std(c1_A),realmin), string(std(c1_B) > 0.05));
+fprintf(fid, '  ⭑ Had the history been left on the observed gap, res_AU_U_GAP would have\n');
+fprintf(fid, '  absorbed that wedge and the identity would have been decoration.\n');
 
-fprintf(fid, '\n⚠ THE OKUN ESTIMATE IS A GENUINE FREE ESTIMATE, AND UNDER ONE OF THE REJECTED\n');
-fprintf(fid, 'DESIGNS IT WOULD NOT HAVE BEEN. Had the NAIRU been identified from the output\n');
-fprintf(fid, 'gap (design (b) above), these coefficients would have BEEN the identifying\n');
-fprintf(fid, 'restriction and this regression a tautology. The NAIRU is built from the\n');
-fprintf(fid, 'unemployment rate alone and the output gap from the production function alone,\n');
-fprintf(fid, 'so their agreement is evidence.\n');
+fprintf(fid, '\n⚠ WHAT THE RETIREMENT COSTS, STATED RATHER THAN LEFT TO THE ROW COUNT. The\n');
+fprintf(fid, 'twin''s AU_U_GAP is no longer the observed unemployment gap; it is what\n');
+fprintf(fid, 'production''s identity implies from employment and participation. The two\n');
+fprintf(fid, 'agree closely but not exactly, and the difference is REPORTED by build_dbase\n');
+fprintf(fid, 'rather than filtered away. AU_UBAR is unchanged and is still a TREND OF THE\n');
+fprintf(fid, 'UNEMPLOYMENT RATE — the NAIRU debt this header records is NOT paid by G4.\n');
 
 fprintf(fid, '\nUNITS, and they matter more here than anywhere else in the twin:\n');
 fprintf(fid, '  AU_Y_GAP   FRACTION class (0.01 = 1pp), matching production''s yhat_nm_dem\n');
@@ -293,7 +361,9 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', ...
      'AU_YHAT_NM_DEM', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...   % M5 STEP B+C
      'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_AG', 'AU_IV_M', 'AU_YHAT_DOM', ...
-     'AU_YHAT_NM', 'AU_EPS_Q'}, false);   % M5 STEP D   % §1.-96: the REALIZED
+     'AU_YHAT_NM', 'AU_EPS_Q', ...   % M5 STEP D
+     'AU_N_LEVEL', 'AU_LFP_GAP', 'AU_H_GAP', 'AU_H_STAR_GAP'}, false);   % M6 STAGE 3
+                                                               % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one
                                                                % and is NOT cherrypicked)

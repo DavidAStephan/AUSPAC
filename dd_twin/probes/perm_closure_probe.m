@@ -133,7 +133,24 @@ frep('==========================================================================
 twmod = fileread(fullfile(pwd, 'consumption_joint.mod'));
 prmod = fileread(fullfile(repo, 'dynare', 'au_pac.mod'));
 grab = @(txt, pat) regexp(txt, pat, 'match', 'once');
+% ⛔⛔⛔ M6 STAGE 3, GATE G4 — THIS PROBE'S PREMISE IS NOW HISTORICAL, AND IT SAYS SO
+% INSTEAD OF SILENTLY PRODUCING NUMBERS FROM IT.
+% The whole investigation (§1.-168) rested on the twin's u_gap closure being an ESTIMATED
+% OKUN REGRESSION where production's is an ACCOUNTING IDENTITY. Gate G4 retired the Okun
+% and the twin now runs production's identity, so P2's control (au_okun = 0 kills the
+% entire unemployment response) is STRUCTURALLY VOID — there is no such coefficient any
+% more, and the employment leg enters through an identity with no free coefficient at all.
+% ⭑ The project's own rule is that a superseded tool which still runs is a hazard and one
+% that checks itself against the authoritative artefact is not. So this asserts its own
+% premise against the compiled twin and STOPS, rather than reporting a comparison whose
+% left-hand side no longer exists. Its FINDINGS remain valid AS A RECORD OF §1.-168.
 tw_u   = grab(twmod, 'AU_U_GAP\s*=\s*au_u_rho[^;]*;');
+assert(~isempty(tw_u), ['perm_closure_probe: the twin''s AU_U_GAP is NO LONGER the ' ...
+    'reduced-form Okun this probe was written to compare. M6 STAGE 3 (gate G4) replaced ' ...
+    'it with production''s own identity u_gap = -ln_n_level + phi_lfp*lfp_gap, which is ' ...
+    'the very thing this probe measured the ABSENCE of. Its P2 control (au_okun = 0) can ' ...
+    'no longer fire, so the probe is a HISTORICAL RECORD and must not be re-run for a ' ...
+    'verdict. See FINDINGS_M6_STAGE3.md.']);
 tw_nt  = grab(twmod, 'AU_N_TARGET\s*=\s*AU_N_O[^;]*;');
 tw_no  = grab(twmod, 'AU_N_O\s*=\s*res_AU_N_O[^;]*;');
 pr_u   = grab(prmod, '\n\tu_gap\s*=\s*-ln_n_level[^;]*;');

@@ -1,5 +1,5 @@
 dd-twin policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)
-run stamp: 2026-08-27 16:07:34
+run stamp: 2026-08-28 17:03:04
 estimation range 1995Q1..2025Q4 (DERIVED — AU_U_GAP ends a quarter before the panel)
 
 === WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================
@@ -75,16 +75,16 @@ twin_model_object.json — which the seal cycle re-exports, so by the next run t
 "archive" is the PORTED value (visible today in consumption_block_report.txt,
 whose ARCHIVED NATIVE au_ecm_pac_consumption is byte-identical to its PORTED one).
 Reduced form (dyn_ols is linear in parameters and (1-rho)*alpha is not):
-  au_taylor_rho    native  +0.9615795805  (s.e. 0.017699)
-  au_taylor_pi_r   native  +0.0411117118  (s.e. 0.013966)
-  au_taylor_u_r    native  -0.0228738145  (s.e. 0.013825)
-  R2               native  0.966674
+  au_taylor_rho    native  +0.9641356941  (s.e. 0.019205)
+  au_taylor_pi_r   native  +0.0436150093  (s.e. 0.014385)
+  au_taylor_u_r    native  -0.0113955523  (s.e. 0.011172)
+  R2               native  0.966206
 STRUCTURAL long-run coefficients of the native fit, against what SHIPS:
-  smoothing   rho     native +0.961580   ->  PORTED +0.957600
-  inflation   alpha   native +1.070048   ->  PORTED +0.300100   (x0.280)
-  slack       beta_u  native +0.595356   ->  PORTED +0.644000   (x1.082)
-  ⚠ The native fit's inflation response is 3.57x production's and its slack
-    response 0.92x. Under §1.-136 these are COMPARATORS, and the re-estimation
+  smoothing   rho     native +0.964136   ->  PORTED +0.957600
+  inflation   alpha   native +1.216112   ->  PORTED +0.300100   (x0.247)
+  slack       beta_u  native +0.317741   ->  PORTED +0.644000   (x2.027)
+  ⚠ The native fit's inflation response is 4.05x production's and its slack
+    response 0.49x. Under §1.-136 these are COMPARATORS, and the re-estimation
     phase — not this port — is where they are re-litigated against the
     recreated baseline. A number outside a comparator obliges re-verification
     and disclosure, never tuning (ruled 2026-08-18).

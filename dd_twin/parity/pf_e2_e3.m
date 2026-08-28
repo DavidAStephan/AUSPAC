@@ -210,10 +210,21 @@ frep('prod R1 %.2f. FR-BDF comparator: TR ~ half of peak GDP/inflation. WARNINGS
 KS = [1 4 8 12 16];
 E3 = cell(numel(KS), 1);
 E3ok = true;
+% ⭑⭑⭑ M6 STAGE 3: THIS LOOP USED TO `break` ON A FAILED SOLVE AND THEN THE REPORT BELOW
+% INDEXED E3{ki} FOR EVERY k ANYWAY, so a single non-converging k-leg took the WHOLE PF
+% BATTERY down with "Index in position 2 exceeds array bounds" — a stack trace where a
+% measurement belonged. It was latent from the day it was written and only fired when
+% gate G4 changed the model enough to stall one leg.
+% ⛔ THE REPAIR IS NOT TO MAKE THE FAILURE QUIET. `void` still fires, the failing k is
+% NAMED with its own residual, and its column reports NaN — an instrument that dies tells
+% you less than one that says which leg died and why (driver §4.3).
+k3ok = true(1, numel(KS));  k3res = nan(1, numel(KS));
+k3stop = true(1, numel(KS)); k3wall = true(1, numel(KS));
 for ki = 1:numel(KS)
     k = KS(ki);
     if k == 1
         E3{ki} = pfleg(ooSR);            % k=1 IS the SR leg
+        k3res(ki) = 0;
         continue
     end
     a3 = S.a;
@@ -221,11 +232,46 @@ for ki = 1:numel(KS)
     a3.Xall(k, S.ishk) = S.a.Xall(k, S.ishk) + S.shock;
     b3 = S.fullb; b3.guess = ooSR.endo_simul;
     [o3, d3] = pf_solve_twin(T, a3, b3);
-    E3ok = E3ok && d3.ok && d3.relres < 1e-10;
-    if ~d3.ok, break; end
-    E3{ki} = pfleg(o3);
+    k3ok(ki)  = d3.ok && d3.relres < 1e-10;
+    k3stop(ki) = d3.ok;                  % the solver's STOPPING flag
+    k3wall(ki) = d3.relres < 1e-10;      % the CORRECTNESS wall
+    k3res(ki) = d3.relres;
+    E3ok = E3ok && k3ok(ki);
+    if d3.ok
+        E3{ki} = pfleg(o3);
+    else
+        E3{ki} = nan(size(E3{1}));       % keep the shape so the report can still print
+    end
 end
 if ~E3ok, void = true; end
+frep('\nE3 k-sweep SOLVES (a failed leg is NAMED, not a stack trace — M6 STAGE 3):\n');
+% ⭑⭑⭑ THE TWO FLAGS ARE REPORTED SEPARATELY, AND THE DISTINCTION IS §1.-111's.
+% `stopping` is the solver's own termination flag; `wall` is this exhibit's CORRECTNESS
+% residual test. §1.-111 established that the twin's PF stopping rule is a VALUE, not a
+% correctness statement — a leg can stall by the stopping rule with a residual comfortably
+% inside the wall. Collapsing the two into one boolean is what made the M6 STAGE 3
+% regression read as "PF fails to solve" when the residual said otherwise.
+% ⛔ THE VOID CONDITION IS UNCHANGED: it is still stopping AND wall. Reporting the two
+% separately is a DISCLOSURE, never a relaxation — a wall widened to admit one's own
+% result is the thing this project forbids.
+for ki = 1:numel(KS)
+    frep('  k=%-3d stopping %-5s  correctness wall %-5s  relative residual %.3e\n', ...
+         KS(ki), string(k3stop(ki)), string(k3wall(ki)), k3res(ki));
+end
+if any(~k3stop & k3wall)
+    frep('  ⚠ at least one k-leg STALLED BY THE STOPPING RULE while its residual was INSIDE\n');
+    frep('  the correctness wall — §1.-111''s class. E3 stays VOID (the condition is\n');
+    frep('  unchanged), but this is a solver stall, NOT evidence the twin cannot solve.\n');
+end
+if ~E3ok
+    % ⛔ M6 STAGE 3: THIS LINE USED TO SAY "did not meet the 1e-10 correctness wall", AND
+    % ONCE THE TWO FLAGS WERE REPORTED SEPARATELY IT CONTRADICTED THE TABLE THREE LINES
+    % ABOVE IT — k=8 MEETS the correctness wall and fails only the STOPPING flag. That is
+    % the identical defect this stage found in govt_shock.m: a hardcoded sentence about
+    % numbers printed beside it. Stated as the void CONDITION, which is what it tests.
+    frep('  ⛔ at least one k-leg failed the VOID CONDITION (stopping AND wall), so E3 is VOID.\n');
+    frep('  Its column below is NaN. This is a DISCLOSURE, not a pass.\n');
+end
 
 VN3 = {'GDP %','pi %/q','ln_C %','ln_IB %','i_10y pp ann','s_gap %'};
 c3  = [1 2 6 7 4 5];
@@ -286,7 +332,14 @@ frep('  drifting-policy-gap substrate (D1/D3), so option (b) is the recorded sta
 
 frep('\n');
 if void
-    frep('PF E2/E3 (§6.3): VOID — a correctness leg failed; nothing adjudicated from this run\n');
+    % ⭑ M6 STAGE 3: the token names WHICH condition failed rather than asserting the
+    % correctness one, for the same reason as the line above.
+    if exist('k3stop', 'var') && any(~k3stop & k3wall)
+        frep(['PF E2/E3 (§6.3): VOID — a k-leg STALLED BY THE STOPPING RULE with its residual ' ...
+              'INSIDE the wall (§1.-111); nothing adjudicated from this run\n']);
+    else
+        frep('PF E2/E3 (§6.3): VOID — a correctness leg failed; nothing adjudicated from this run\n');
+    end
 elseif allpass
     frep('PF E2/E3 (§6.3): ALL WALLS PASS\n');
 else

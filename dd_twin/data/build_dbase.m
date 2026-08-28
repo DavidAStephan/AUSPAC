@@ -414,6 +414,22 @@ UGAPl = Ul - UBARl;
 [LFPR_TR, lfp_c, rl] = detrend_cyc(log(LFPRl), UGAPl, LT1, LT2, LT3, LC1, LC2);
 [HRS_TR,  hrs_c, rh] = detrend_cyc(log(HRSl),  UGAPl, LT1, LT2, LT3, LC1, LC2);
 
+% ⭑⭑⭑ M6 STAGE 3. THE GAPS OF THAT SAME DECOMPOSITION, WHICH THIS FILE HAS BEEN COMPUTING
+% AND THROWING AWAY SINCE §1.-76. detrend_cyc returns the TREND and the cyclical
+% COEFFICIENT; the GAP is the one line below it, and it is production's own object:
+%   lfp_gap  au_pac.mod:2731   participation-rate gap  (FRACTION, SS = 0)
+%   h_gap    au_pac.mod:2736   hours-per-worker gap    (FRACTION, SS = 0)
+% ⛔ FRACTION, NOT PERCENT. Production writes both as log deviations and reads lfp_gap
+% into u_gap (:2684) alongside ln_n_level, which is also a log deviation. The twin's
+% AU_U_GAP is PERCENT, so the bridge lives in supply.mod's identity as a VISIBLE 100*
+% and NOT in either of these series. A percent series here would be the 100x error this
+% project has paid for three times.
+% ⚠ These are the DEVIATION FROM THE FITTED TREND, so they carry the cyclical term the
+% trend excludes PLUS the regression residual — that is what a gap IS here, and it is the
+% same construction AU_U_GAP's own UGAPl uses one line above.
+LFPGAPl = log(LFPRl) - LFPR_TR;
+HGAPl   = log(HRSl)  - HRS_TR;
+
 % Trend employment. LF/LFPR is population, so the ACTUAL participation rate cancels
 % and only the TREND one survives — which is why no ERP series is needed here at all
 % (data/abs_3101_erp_q.csv ends 2025Q3, a quarter before the labour panel, and would
@@ -451,8 +467,61 @@ AU_POP_L   = align_on(lk, log(POPl), mk);                    % log population, m
 au_rho_hd  = 0.714;                                          % au_pac.mod:2533, PORTED not estimated
 
 AU_UBAR    = align_on(lk, UBARl,        mk);
-AU_U_GAP   = AU_U - AU_UBAR;                                   % PERCENT class (pp)
 AU_NSTAR_L = align_on(lk, log(NSTARl),  mk);
+AU_LFP_GAP = align_on(lk, LFPGAPl,      mk);                   % au_pac.mod:2731, FRACTION
+AU_H_GAP   = align_on(lk, HGAPl,        mk);                   % au_pac.mod:2736, FRACTION
+% h_star_gap (au_pac.mod:3447) is a pure AR(0.9) on eps_hstar with SS = 0 and NO data
+% behind it, so ON HISTORY, with the shock unfired, IT IS ZERO. Written out rather than
+% dropped: AU_H_GAP's error-correction leg reads it, and a state that is present and
+% zero is the form this programme requires for a channel that only a shock can open.
+AU_H_STAR_GAP = zeros(size(AU_UBAR));
+AU_H_STAR_GAP(~isfinite(AU_UBAR)) = NaN;
+
+% ======================================================================
+% ⭑⭑⭑ M6 STAGE 3, GATE G4 — THE UNEMPLOYMENT GAP IS PRODUCTION'S IDENTITY NOW,
+% AND SO ITS HISTORY MOVES WITH ITS EQUATION.
+%
+% WHAT THIS REPLACES. AU_U_GAP was AU_U - AU_UBAR, the observed unemployment rate less
+% its own HP trend, feeding a reduced-form Okun (blocks/supply.mod) with NO production
+% counterpart at all. Production has no such equation: au_pac.mod:2684 makes the
+% unemployment gap an ACCOUNTING IDENTITY,
+%       u_gap = -ln_n_level + phi_lfp*lfp_gap                      phi_lfp = 0.5
+% and au_pac.mod:2608 makes ln_n_level its own residual, ln_N - ln_N_star. The twin has
+% both halves already: AU_N (employment) and AU_NSTAR_L (trend employment).
+%
+% ⛔⛔ THE EQUATION AND THE HISTORY MUST AGREE (driver §6 trap 2; it broke WALL 1 twice).
+% supply.mod's AU_U_GAP is now that identity, so the SERIES must be the identity's value
+% and not the observed gap. Leaving the observed gap here would hand calibrateresiduals a
+% 0.39 pp residual and make the identity decoration — DECISION_RULE_M6S3.md §7 turns
+% exactly that into control C1 and requires it to be SHOWN, not asserted.
+%
+% ⛔ THE 100x IS HERE, VISIBLE, AND IT IS THE ONLY ONE. AU_N_LEVEL and AU_LFP_GAP are
+% FRACTION (production's own class for ln_n_level and lfp_gap); AU_U_GAP is PERCENT,
+% because AU_UBAR is percent and thirty-two h-loadings were minted against that
+% convention (check_belief_fidelity.py's BRIDGE_CONST carries `u_gap: x100`).
+%
+% ⚠ AND IT IS A DISCLOSED AGGREGATION. Production DETERMINES ln_n_level at :2196 as a
+% four-sector VA-weighted composite whose three non-market legs are STAGE 8
+% quasi-industries. The twin's single aggregate host stands in for the composite, so
+% :2194 adjudicates SUBST while :2684 adjudicates PORT.
+au_phi_lfp   = 0.5;                                            % au_pac.mod:2684, PORTED
+AU_N_LEVEL   = log(AU_N) - AU_NSTAR_L;                         % au_pac.mod:2608 rearranged; FRACTION
+AU_U_GAP     = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP );    % au_pac.mod:2684; PERCENT
+% AU_U is the RECONSTITUTED rate its own equation already says it is (supply.mod: "the
+% unemployment RATE, reconstituted ... so the parity harness can compare an unemployment
+% response"). That equation carries no residual, so its history follows the gap's.
+% ⭑ The OBSERVED rate is kept under its own name: it is what AU_UBAR is filtered from and
+% what the construction report compares against, and losing it would hide the comparison.
+AU_U_OBS     = AU_U;
+AU_U         = AU_UBAR + AU_U_GAP;
+fprintf(['  M6S3 u_gap identity: corr(new, observed gap) %+.4f  sd %.4f -> %.4f pp' ...
+         '  (ratio %.4f)  max|d| %.4f pp\n'], ...
+    corr(AU_U_GAP(isfinite(AU_U_GAP) & isfinite(AU_U_OBS)), ...
+         AU_U_OBS(isfinite(AU_U_GAP) & isfinite(AU_U_OBS)) - AU_UBAR(isfinite(AU_U_GAP) & isfinite(AU_U_OBS))), ...
+    std(AU_U_OBS(isfinite(AU_U_OBS)) - AU_UBAR(isfinite(AU_U_OBS))), std(AU_U_GAP(isfinite(AU_U_GAP))), ...
+    std(AU_U_GAP(isfinite(AU_U_GAP)))/std(AU_U_OBS(isfinite(AU_U_OBS)) - AU_UBAR(isfinite(AU_U_OBS))), ...
+    max(abs(AU_U_GAP(isfinite(AU_U_GAP)) - (AU_U_OBS(isfinite(AU_U_GAP)) - AU_UBAR(isfinite(AU_U_GAP))))));
+% ======================================================================
 lstar_l    = align_on(lk, log(LSTARl),  mk);
 hrs_q      = align_on(lk, HRSl,         mk);
 kabs_q     = align_on(lk, L.capital_nonfarm_cvm_annual_interp, mk) / M_PER_BN;   % $m -> $bn, ANNUAL INTERP
@@ -625,7 +694,11 @@ save(fullfile(root, 'supply_calib.mat'), 'delta_k', 'delta_h', 'sigma_nm', 'alph
      % the constants the series were built with. A second hand-copy is what this file exists
      % to prevent.
 
-supply_construction_report(root, T.date, AU_U, AU_UBAR, AU_U_GAP, AU_K, AU_KB, AU_KH, ...
+% ⭑ M6 STAGE 3: the report is handed the OBSERVED rate and the OBSERVED gap, deliberately.
+% Its whole content is how AU_UBAR is filtered from the unemployment RATE and what that
+% filter's end-of-sample bias is; feeding it the reconstituted identity would make that
+% diagnosis compare the object to itself. The identity's own comparison is printed above.
+supply_construction_report(root, T.date, AU_U_OBS, AU_UBAR, AU_U_OBS - AU_UBAR, AU_K, AU_KB, AU_KH, ...
     kabs_q, AU_IB_M + AU_IB_NM + AU_IH, delta_k, delta_h, sigma_nm, alpha_nm, ...
     au_ces_gamma, ibase, re, rl, rh, lfp_c, hrs_c, AU_Y_GAP, AU_PROD_TR, AU_YER, AU_N, ...
     AU_NSTAR_L, ld, UBARl, Ul);
@@ -758,6 +831,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W','AU_PIBAR','AU_PI_GAP', ...
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L', ...
          'AU_G','AU_U','AU_UBAR','AU_U_GAP','AU_YSTAR_L','AU_Y_GAP','AU_PROD_TR', ...
+         'AU_LFP_GAP','AU_H_GAP','AU_H_STAR_GAP','AU_N_LEVEL','AU_U_OBS', ...   % M6 STAGE 3
          'AU_KB','AU_KH','AU_K','AU_ELS_L','AU_NSTAR_L', ...
          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_POP_L','AU_HD_GAP', ...
          'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', 'AU_PCOM_BAR', 'AU_DPCOM', ...
@@ -1072,6 +1146,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W AU_PIBAR AU_PI_GAP ...
                  AU_X AU_M AU_WDR_L AU_YHAT_US AU_ABS AU_IAD_L ...
                  AU_G AU_U AU_UBAR AU_U_GAP AU_YSTAR_L AU_Y_GAP AU_PROD_TR ...
+                 AU_LFP_GAP AU_H_GAP AU_H_STAR_GAP AU_N_LEVEL AU_U_OBS ...   % M6 STAGE 3
                  AU_KB AU_KH AU_K AU_ELS_L AU_NSTAR_L ...
                  AU_NSUP_L AU_LSUP_L AU_EFF_L AU_POP_L AU_HD_GAP ...
                  AU_DLN_KM AU_DLN_KM_L(:,1) AU_DLN_KM_L(:,2) AU_DLN_KM_L(:,3) AU_DLN_KM_L(:,4) AU_DLN_KM_L(:,5) AU_DLN_KM_L(:,6) AU_DLN_KM_L(:,7) AU_DLN_KM_L(:,8) AU_DLN_KM_L(:,9) AU_DLN_KM_L(:,10) AU_DLN_KM_L(:,11) AU_DLN_KM_L(:,12) AU_DLN_KM_L(:,13) AU_DLN_KM_L(:,14) AU_DLN_KM_L(:,15) AU_QNM_CYC AU_PCOM_BAR AU_DPCOM ...
@@ -1088,6 +1163,7 @@ fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
 for v = {'AU_IB_M','AU_PCOM_L','AU_I_GAP','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N', ...
          'AU_PQ','AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W','AU_PIBAR','AU_PI_GAP', ...
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L','AU_G','AU_U','AU_U_GAP','AU_Y_GAP', ...
+         'AU_LFP_GAP','AU_H_GAP','AU_N_LEVEL', ...   % M6 STAGE 3: KILL-3 reads these counts
          'AU_K','AU_ELS_L','AU_NSTAR_L','AU_YSTAR_L','AU_PROD_TR', ...
          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_UBAR','AU_POP_L','AU_HD_GAP', ...
          'AU_KB_NM','AU_WDR_DD','AU_WDR_CAP','AU_QN_NM_L','AU_IG','AU_IAD_E_L','AU_Q_NM_DEM_L','AU_YHAT_NM_DEM'}

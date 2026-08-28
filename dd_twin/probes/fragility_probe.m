@@ -97,7 +97,16 @@ frep('   dwelling, prices, unemployment, employment, term structure, FX peak, an
 ARM_A = {'au_c_tw_i','au_c_tw_pi','au_c_tw_yh','au_c_tw_y','au_c_tw_u','au_binv_ygap','sigma_nm_w', ...
          'a_ih_uc_w','a_ih_hd_w','au_ih_dy','a_pQ_w_w','a_pQ_i_w','a_pQ_y_w','a_pQ_u_w', ...
          'au_pq_ulc_sr','au_w_slack','au_w_prod_sr','au_taylor_rho','au_taylor_pi_r', ...
-         'au_taylor_u_r','au_okun','au_u_rho','au_rkb_i10y','au_i10y_i0','au_s_uip'};
+         'au_taylor_u_r','au_phi_lfp','au_rho_lfp','au_rkb_i10y','au_i10y_i0','au_s_uip'};
+% ⭑ M6 STAGE 3, GATE G4: `au_okun` and `au_u_rho` are RETIRED with the reduced-form Okun
+% they parameterised — pval() would now throw and this probe would abort, exactly as
+% phase_attribution did. [superseded] They are replaced by the two constants that carry
+% the slack channel in their place: au_phi_lfp (the participation weight in production's
+% u_gap identity, au_pac.mod:2684) and au_rho_lfp (the participation gap's own
+% persistence, au_pac.mod:2731). ⚠ NOT AN EQUIVALENT SUBSTITUTION AND NOT CLAIMED AS ONE:
+% the retired pair spanned the WHOLE unemployment response, while these two span only its
+% participation leg — the employment leg now enters through an IDENTITY with no free
+% coefficient to perturb, which is precisely what makes it an identity.
 ARM_B = {'au_ecm_pac_consumption','au_hh_cor_pac_L1','au_ecm_pac_binv','au_ib_nm_pac_L1', ...
          'au_ecm_pac_ih','au_ih_pac_L1','au_ecm_pac_pq','au_pq_pac_L1'};
 

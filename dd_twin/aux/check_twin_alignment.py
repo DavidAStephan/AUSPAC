@@ -103,7 +103,16 @@ def scan_text(src, fname):
     # Y-S3: raw .data extracted from two sources then combined positionally.
     datavars = {}
     for i, ln in enumerate(lines):
-        m = re.search(r'\b(\w+)\s*=\s*(\w+)(?:\.\w+)*\s*\([^)]*\)\s*\.data\b', ln)
+        # ⭑ M6 STAGE 3: STRIP AN ELEMENTWISE WRAPPER BEFORE READING THE BASE OBJECT.
+        # `dn = log(s1.AU_N(rs).data)` was being read as base `log`, so differencing it
+        # against `dns = s1.AU_NSTAR_L(rs).data` looked like TWO artefacts when both come
+        # from the SAME simulation over the SAME range. That is the identical class as the
+        # adjudicated govt_shock.m:138 false positive documented below — one run pair, one
+        # date — and the fix is the same one: read the base object, not the syntax around it.
+        # ⛔ log/exp/abs/sqrt/real are ELEMENTWISE and cannot re-date a series, so removing
+        # them cannot hide a genuine date-blind concatenation. NC3 still fires (it subtracts
+        # two genuinely different artefacts), which is what proves the guard did not go soft.
+        m = re.search(r'\b(\w+)\s*=\s*(?:(?:log|exp|abs|sqrt|real)\s*\(\s*)?(\w+)(?:\.\w+)*\s*\([^)]*\)\s*\.data\b', ln)
         if m:
             # ⚠ THE BASE OBJECT, NOT THE DOTTED PATH. sim1.AU_G and sim1.AU_YER are two FIELDS OF
             # ONE simulation, aligned by construction; dbase.X and otherdb.Y are two ARTEFACTS that
