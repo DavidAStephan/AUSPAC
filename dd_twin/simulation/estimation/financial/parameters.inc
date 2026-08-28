@@ -1,1 +1,1 @@
-parameters au_i10y_i0 au_i10y_i1 au_pi_ss au_rkb_ar_L1 au_rkb_fisher au_rkb_i10y au_s_rho au_s_tot au_s_uip ;
+parameters au_alpha_i_us au_beta_i_us au_i10y_i0 au_i10y_i1 au_iss_dom au_iss_us au_kappa_pi_us au_lam_ibar_dom au_lam_ibarus au_lam_pibarus au_lambda_pi_us au_pi_ss au_piss_us au_rho_ustp au_rkb_ar_L1 au_rkb_fisher au_rkb_i10y au_s_pi au_s_rho au_s_tot au_s_uip ;

@@ -70,6 +70,24 @@ AU_S_GAP
 // lag-state (AU_I_GAP_LAG = AU_I_GAP(-1)). This is not a new idiom.
 AU_S_GAP_LAG
 AU_RKB_GAP
+// ======================================================================
+// ⭑⭑⭑ M6 STAGE 5 — PRODUCTION'S FOREIGN BLOCK, SEVEN EQUATIONS, VERBATIM.
+// Pre-registered in DECISION_RULE_M6S5.md. This is ledger row UP-financial (c),
+// "the FOREIGN BLOCK absent (pibar_us, ibar_us, ustp_gap, pi_us, cp_gap) -- ex PD-8",
+// and the reason UP-financial-null carries 123 legs with the ground "the whole shock is
+// a NULL PORT until the UIP foreign leg ports".
+// ⛔ THEY ARE LANDED WITH THE alpha_s_pi LEG BELOW AND NOT BEFORE IT. Their only LIVE
+// twin reader is AU_S_GAP; without that leg all seven are inert, and porting an inert
+// state is the wired-but-weightless class this programme guards against. No smaller unit
+// closes -- the M5 STEP B+C precedent, for the same reason.
+AU_PIBAR_US
+AU_IBAR
+AU_IBAR_US
+AU_USTP_GAP
+AU_PI_US_GAP
+AU_PI_US
+AU_I_US
+// ======================================================================
 ;
 
 varexo
@@ -80,6 +98,18 @@ AU_PCOM_BAR
 res_AU_I10Y
 res_AU_S_GAP
 res_AU_RKB_GAP
+// ---- M6 STAGE 5 ----
+// ⚠ AU_YHAT_US is the twin's PERCENT copy of production's FRACTION yhat_us -- the belief
+// core's own declaration says so (belief_core_decl.inc). Every coefficient that multiplies
+// it below therefore carries a VISIBLE /100, and a leg without one is a 100x error.
+AU_YHAT_US
+AU_PI_GAP
+res_AU_PIBAR_US
+res_AU_IBAR
+res_AU_IBAR_US
+res_AU_USTP_GAP
+res_AU_PI_US_GAP
+res_AU_I_US
 ;
 
 parameters
@@ -92,11 +122,38 @@ au_rkb_i10y
 au_rkb_ar_L1
 au_rkb_fisher
 au_pi_ss
+// ---- M6 STAGE 5: production's foreign block + the alpha_s_pi leg. Placeholders only --
+// financial.m overwrites every one from model_object.json and asserts each to 1e-12.
+au_lam_pibarus
+au_piss_us
+au_lam_ibar_dom
+au_iss_dom
+au_lam_ibarus
+au_iss_us
+au_rho_ustp
+au_lambda_pi_us
+au_kappa_pi_us
+au_alpha_i_us
+au_beta_i_us
+au_s_pi
 ;
 
 // IMPOSED, overwritten by financial.m with the expectations-hypothesis weights
 // derived from the policy block's estimated AR(2). The values here are placeholders
 // and are asserted against in the block report.
+// ---- M6 STAGE 5 placeholders (financial.m overwrites and asserts every one) ----
+au_lam_pibarus = 0.93;
+au_piss_us        = 0.5;
+au_lam_ibar_dom     = 0.985;
+au_iss_dom            = 1.0491;
+au_lam_ibarus  = 0.985;
+au_iss_us         = 0.625;
+au_rho_ustp        = 0.9;
+au_lambda_pi_us    = 0.6529;
+au_kappa_pi_us     = 0.0131;
+au_alpha_i_us      = 0.5;
+au_beta_i_us       = 0.5;
+au_s_pi            = 0.01;
 au_i10y_i0 = 0.10;
 au_i10y_i1 = 0.05;
 
@@ -160,16 +217,46 @@ model;
   //                                         rejects the imposition (rule P65 §5). The register
   //                                         forbids imposing against a significant estimate.
   //   alpha_s_nfa   0.000844 -> S-3, NOT PORTED: the twin carries no NFA stock (disclosed)
-  // ABSENT AND DISCLOSED, all foreign: pi_us_gap, the US real-long leg (ibar_us, ustp_gap,
-  // pi_us) and cp_gap/i_ss/tp_ss. The twin's legs are the DOMESTIC halves of production's
-  // differentials, which is the ledger's "foreign rate absent (ex PD-8)" row, unchanged.
+  // ⭑⭑⭑ M6 STAGE 5 FALSIFIED THE SENTENCE THAT STOOD HERE. [superseded] "ABSENT AND
+  // DISCLOSED, all foreign: pi_us_gap, the US real-long leg (ibar_us, ustp_gap, pi_us) and
+  // cp_gap/i_ss/tp_ss. The twin's legs are the DOMESTIC halves of production's
+  // differentials, which is the ledger's 'foreign rate absent (ex PD-8)' row, unchanged."
+  // ⇒ SIX OF THOSE SEVEN NOW EXIST as production's own equations, declared and written
+  // above: AU_PI_US_GAP, AU_IBAR_US, AU_USTP_GAP, AU_PI_US, AU_IBAR (i_ss) and AU_PIBAR_US.
+  // ⛔ STILL ABSENT: cp_gap (the sovereign premium -- STAGE 7, it is driven by w_G/b_G) and
+  // tp_ss (it belongs to the term-premium object tp, which is the CLOSED R-B3 ruling).
+  // ⚠ SO THE alpha_s_pi LEG IS NO LONGER A DOMESTIC HALF: it is production's exact
+  // differential. The alpha_s_rlong leg still is a half, for the reasons in financial.m.
   // SIGN: AU_S_GAP < 0 is an APPRECIATION, so a rise in the domestic rate must LOWER it —
   // the fx_ok wall tests that on the simulated IRF, never on the coefficient (§1.-60: a
   // wrong sign passed every magnitude gate in production once already).
+  // ⭑⭑⭑ M6 STAGE 5: THE alpha_s_pi LEG IS LIVE, AND IT IS THE FIRST OF PRODUCTION'S FIVE
+  // s_gap LEGS THE TWIN CARRIES AS AN EXACT DIFFERENTIAL. production writes
+  // alpha_s_pi*(pi_au_gap - pi_us_gap) with alpha_s_pi = 0.01; pi_au_gap = pi_au - pibar_au
+  // (au_pac.mod:2265) and the twin's AU_PI_GAP is that shape term for term, while
+  // AU_PI_US_GAP below is production's own pi_us_gap. ⇒ BOTH HALVES ARE PRODUCTION'S OBJECTS
+  // AND THERE IS NO SUBSTITUTION ANYWHERE IN THIS LEG. Both PERCENT, so NO bridge.
+  // ⭑ P65 §5's refusal does NOT bind here and the distinction matters: it priced imposing
+  // a DIFFERENTIAL coefficient on the AU HALF ALONE (alpha_s_rlong, t = -3.34). This leg's
+  // other half now exists, so it is a port, not an imposition on half an object.
+  // ⛔ alpha_s_rlong IS STILL NOT PORTED, and M6 STAGE 5 did not change that: its AU half
+  // needs i_10y_eh, which is a CLOSED RULING (R-B3 §1.-89, RB3A KILLED at K6 §1.-101 --
+  // option (b), the perceived-AR sum, is the recorded PERMANENT stance), plus cp_gap
+  // (STAGE 7) and pi_c (spine-blocked, §1.-193). See the block report.
   [name='AU_S_GAP']
   AU_S_GAP = au_s_rho*AU_S_GAP(-1)
   - au_s_uip*AU_I10Y_GAP
   - au_s_tot*(AU_PCOM_L - AU_PCOM_BAR)
+  // ⛔⛔ TWO ADDITIVE REGRESSORS SHARING ONE PARAMETER, NOT au_s_pi*(A - B), AND THAT IS THE
+  // DOCUMENTED IDIOM RATHER THAN A PREFERENCE. Written as one bracketed difference, dyn_ols's
+  // parser dies in evalNode: "Operands to the short-circuit AND (&&) ... must be convertible
+  // to logical scalars" (parse_ols_style_equation:323, isnan(X)||isinf(X)). prices.mod:508
+  // records the SAME class from the other direction -- "combining a unary-op term with another
+  // term inside ONE regressor is the shape the abort was measured on. Two ADDITIVE regressors
+  // sharing one parameter are algebraically identical and safe." Measured again here.
+  // ⭑ The two forms are the same equation; only the parser can tell them apart.
+  + au_s_pi*AU_PI_GAP
+  - au_s_pi*AU_PI_US_GAP
   + res_AU_S_GAP;
 
   // ⭑⭑⭑ M4 STEP C (B4) — THE FX LAG STATE'S LIVE LAW, AND IT IS AN IDENTITY.
@@ -210,6 +297,57 @@ model;
   // to a belief state `b_pibar_au` that DOES NOT EXIST (grep count 0), and the anchor's only
   // belief entry is alpha_pc_belief = -0.0002 — negligible. The mechanism is this term, and it
   // is the financial block's. PROBE_P67A has the full derivation.
+  // ======================================================================
+  // ⭑⭑⭑ M6 STAGE 5 — PRODUCTION'S FOREIGN BLOCK, VERBATIM. Seven equations, every constant
+  // READ from model_object.json by financial.m and asserted to 1e-12.
+  //
+  // ⛔⛔ THE ONE BRIDGE, AND IT IS THE ONLY PLACE A 100x COULD ENTER THIS BLOCK.
+  // production's yhat_us is FRACTION; the twin's AU_YHAT_US is its PERCENT copy
+  // (belief_core_decl.inc, and AU_YHAT_NM's own law already carries the same /100). So both
+  // legs that multiply it -- kappa_pi_us in AU_PI_US_GAP and beta_i_us in AU_I_US -- divide
+  // by 100 VISIBLY. financial.m asserts the bridged loading on data before the model runs.
+  // ⭑ Everything else here is PERCENT on both sides: pibar_us, ibar, ibar_us, ustp_gap,
+  // pi_us_gap, pi_us and i_us are all %/q or pp in production, and so are these.
+
+  // pibar_us (au_pac.mod:2338): the US inflation anchor, AR toward pi_ss_us.
+  [name='AU_PIBAR_US']
+  AU_PIBAR_US = au_lam_pibarus*AU_PIBAR_US(-1)
+              + (1 - au_lam_pibarus)*au_piss_us + res_AU_PIBAR_US;
+
+  // ibar (au_pac.mod:2329): the DOMESTIC neutral nominal rate, AR toward i_ss.
+  // ⚠ Its only production readers are i_au (blocked -- the credit chain's external reader is
+  // uc_k, STAGE 7) and the belief h-vectors. It is carried because the block is ported as a
+  // BLOCK and production's own i_ss anchors the US differential's scale; its inertness in
+  // the twin is DISCLOSED here rather than discovered later.
+  [name='AU_IBAR']
+  AU_IBAR = au_lam_ibar_dom*AU_IBAR(-1) + (1 - au_lam_ibar_dom)*au_iss_dom + res_AU_IBAR;
+
+  // ibar_us (au_pac.mod:3336): the US neutral nominal rate, AR toward i_ss_us.
+  [name='AU_IBAR_US']
+  AU_IBAR_US = au_lam_ibarus*AU_IBAR_US(-1)
+             + (1 - au_lam_ibarus)*au_iss_us + res_AU_IBAR_US;
+
+  // ustp_gap (au_pac.mod:3342): the US 10Y term-premium gap, SS = 0.
+  [name='AU_USTP_GAP']
+  AU_USTP_GAP = au_rho_ustp*AU_USTP_GAP(-1) + res_AU_USTP_GAP;
+
+  // pi_us_gap (au_pac.mod:2326). ⛔ THE /100 IS THE FRACTION->PERCENT BRIDGE ON yhat_us.
+  [name='AU_PI_US_GAP']
+  AU_PI_US_GAP = au_lambda_pi_us*AU_PI_US_GAP(-1)
+               + au_kappa_pi_us*(AU_YHAT_US(-1)/100) + res_AU_PI_US_GAP;
+
+  // pi_us (au_pac.mod:2271): an IDENTITY, no residual, exactly as production writes it.
+  [name='AU_PI_US']
+  AU_PI_US = AU_PI_US_GAP + AU_PIBAR_US;
+
+  // i_us (au_pac.mod:3339): the US policy rate. ⛔ SAME /100 ON THE ACTIVITY LEG.
+  // ⚠ Its only production reader is pv_i_uip, a belief-VAR PV literal the twin does not
+  // carry, so it is inert here and that is disclosed rather than implied by a row count.
+  [name='AU_I_US']
+  AU_I_US = AU_IBAR_US + au_alpha_i_us*AU_PI_US_GAP(-1)
+          + au_beta_i_us*(AU_YHAT_US(-1)/100) + res_AU_I_US;
+  // ======================================================================
+
   [name='AU_RKB_GAP']
   AU_RKB_GAP = au_rkb_i10y*AU_I10Y_GAP + au_rkb_ar_L1*AU_RKB_GAP(-1)
   - au_rkb_fisher*(AU_PIBAR - au_pi_ss)

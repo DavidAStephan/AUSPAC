@@ -1,0 +1,46 @@
+# param_shadow_pin.txt — the Check D ratchet (dd_twin/aux/check_param_shadowing.py, M6 STAGE 5).
+#
+# Dynare 7.0's dyn_ols parser resolves a parameter node by SUBSTRING:
+#     matlab/ols/parse_ols_style_equation.m:322
+#     X = M_.params(not(cellfun('isempty', strfind(M_.param_names, node.name))));
+# so a parameter whose name CONTAINS another parameter's name shadows it, and every OLS
+# equation reading the SHORTER name gets a vector where it expects a scalar.
+#
+# ⛔ THE CRASH IS THE LUCKY CASE. It fires only when the shadowed parameter is read by a
+# dyn_ols-estimated equation. A shadowed parameter read only by the .mod resolves correctly
+# in the preprocessor and sits silently until somebody writes an OLS equation over it.
+#
+# FORMAT   <short><<long> | EXPECTED | why it is safe today
+#
+# ⭑ EVERY ROW BELOW IS PRE-EXISTING AND WAS FOUND BY THE GUARD'S FIRST RUN. None is
+# adjudicated SAFE in general — each is EXPECTED, meaning "this pair exists and no OLS
+# equation currently reads the shorter name". ⚠ THAT IS A STATEMENT ABOUT TODAY'S dyn_ols
+# CALLS, NOT ABOUT THE NAMES. Adding an OLS equation over any short name below re-opens it.
+#
+# ⭑ M6 STAGE 5 RENAMED ITS OWN FOUR OFFENDERS RATHER THAN PINNING THEM (au_pi_ss_us,
+# au_lambda_ibar_us, au_lambda_pibar_us, au_i_ss_us -> au_piss_us, au_lam_ibarus,
+# au_lam_pibarus, au_iss_us) and ALSO renamed M6 STAGE 3's au_rho_hstar -> au_rhoh_star,
+# which had shadowed au_rho_h and did NOT fire only because that stage retired the block's
+# last dyn_ols call. A new parameter should be RENAMED, not pinned.
+
+au_c_tw_i<au_c_tw_i_live | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_c_tw_i`.
+au_c_tw_pi<au_c_tw_pi_live | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_c_tw_pi`.
+au_c_tw_yh<au_c_tw_yh_live | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_c_tw_yh`.
+au_chi_ivm<au_chi_ivmcap | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_chi_ivm`.
+au_chi_xag<au_chi_xagcap | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_chi_xag`.
+au_delta_k<au_delta_k_g | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_delta_k`.
+au_delta_k<au_delta_k_m | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_delta_k`.
+au_ecm_pac_m<au_ecm_pac_mining | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_ecm_pac_m`.
+au_g_iad<au_g_iad_e | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_g_iad`.
+au_g_iad<au_g_iad_s | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_g_iad`.
+au_m_g<au_m_gi | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_m_g`.
+au_pq_ulc<au_pq_ulc_sr | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_pq_ulc`.
+au_psi_qm<au_psi_qm_wd | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_psi_qm`.
+au_rho_h<au_rho_hd | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_rho_h`.
+au_w_ib<au_w_ib_m | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_w_ib`.
+au_w_m<au_w_m_e | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_w_m`.
+au_w_m<au_w_m_ne | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_w_m`.
+au_w_x<au_w_x_ag_val | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_w_x`.
+au_w_x<au_w_x_res | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_w_x`.
+bc_w_qn_nm<bc_w_qn_nmk | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `bc_w_qn_nm`.
+w_nm_g<au_w_nm_g | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `w_nm_g`.

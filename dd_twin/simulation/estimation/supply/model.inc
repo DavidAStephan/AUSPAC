@@ -110,5 +110,5 @@ AU_LFP_GAP = au_rho_lfp*AU_LFP_GAP(-1)+au_alpha_lfp_u*AU_U_GAP(-1)/100+res_AU_LF
 AU_H_GAP = au_rho_h*AU_H_GAP(-1)+au_alpha_h_y*AU_Y_GAP(-1)-au_lambda_h*(AU_H_GAP(-1)-AU_H_STAR_GAP(-1))+res_AU_H_GAP;
 
 [name='AU_H_STAR_GAP']
-AU_H_STAR_GAP = AU_H_STAR_GAP(-1)*au_rho_hstar+res_AU_H_STAR_GAP;
+AU_H_STAR_GAP = AU_H_STAR_GAP(-1)*au_rhoh_star+res_AU_H_STAR_GAP;
 

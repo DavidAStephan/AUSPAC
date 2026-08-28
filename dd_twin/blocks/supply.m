@@ -163,7 +163,7 @@ port_l = struct( ...
     'au_rho_h',       pprod('rho_h'), ...        % au_pac.mod:2736
     'au_alpha_h_y',   pprod('alpha_h_y'), ...    % au_pac.mod:2736
     'au_lambda_h',    pprod('lambda_h'), ...     % au_pac.mod:2736
-    'au_rho_hstar',   pprod('rho_hstar'));       % au_pac.mod:3447
+    'au_rhoh_star',   pprod('rho_hstar'));       % au_pac.mod:3447
 fn_l = fieldnames(port_l);
 for k = 1:numel(fn_l), assignp(fn_l{k}, port_l.(fn_l{k})); end
 lworst = 0; lworstname = '';

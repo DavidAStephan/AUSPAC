@@ -172,7 +172,7 @@ au_alpha_lfp_u
 au_rho_h
 au_alpha_h_y
 au_lambda_h
-au_rho_hstar
+au_rhoh_star
 au_rho_hd
 au_kappa_xq
 au_rho_wdrcap
@@ -213,7 +213,7 @@ au_alpha_lfp_u = -0.15;
 au_rho_h       = 0.7;
 au_alpha_h_y   = 0.5;
 au_lambda_h    = 0.1;
-au_rho_hstar   = 0.9;
+au_rhoh_star   = 0.9;
 // M5 STEP A placeholders. supply.m OVERWRITES all four from dynare/aux/model_object.json
 // (the compiled production model) and ASSERTS equality to 1e-12 in the block report.
 au_kappa_xq    = 0.24;
@@ -460,7 +460,7 @@ model;
   // which is what production's does too. Written out and carried rather than folded away,
   // because a channel only a shock can open must still be visible.
   [name='AU_H_STAR_GAP']
-  AU_H_STAR_GAP = au_rho_hstar*AU_H_STAR_GAP(-1) + res_AU_H_STAR_GAP;
+  AU_H_STAR_GAP = au_rhoh_star*AU_H_STAR_GAP(-1) + res_AU_H_STAR_GAP;
   // ======================================================================
 
   // ---- the unemployment RATE, reconstituted. Carried because it is what production's

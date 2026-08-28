@@ -2,11 +2,32 @@
 AU_I10Y_GAP = au_i10y_i0*AU_I_GAP+au_i10y_i1*AU_I_GAP(-1)+res_AU_I10Y;
 
 [name='AU_S_GAP']
-AU_S_GAP = au_s_rho*AU_S_GAP(-1)-AU_I10Y_GAP*au_s_uip-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+res_AU_S_GAP;
+AU_S_GAP = au_s_rho*AU_S_GAP(-1)-AU_I10Y_GAP*au_s_uip-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP+res_AU_S_GAP;
 
 [name='AU_S_GAP_LAG']
 AU_S_GAP_LAG = AU_S_GAP(-1);
 
 [name='AU_RKB_GAP']
 AU_RKB_GAP = AU_I10Y_GAP*au_rkb_i10y+au_rkb_ar_L1*AU_RKB_GAP(-1)-au_rkb_fisher*(AU_PIBAR-au_pi_ss)+res_AU_RKB_GAP;
+
+[name='AU_PIBAR_US']
+AU_PIBAR_US = au_lam_pibarus*AU_PIBAR_US(-1)+(1-au_lam_pibarus)*au_piss_us+res_AU_PIBAR_US;
+
+[name='AU_IBAR']
+AU_IBAR = au_lam_ibar_dom*AU_IBAR(-1)+(1-au_lam_ibar_dom)*au_iss_dom+res_AU_IBAR;
+
+[name='AU_IBAR_US']
+AU_IBAR_US = au_lam_ibarus*AU_IBAR_US(-1)+(1-au_lam_ibarus)*au_iss_us+res_AU_IBAR_US;
+
+[name='AU_USTP_GAP']
+AU_USTP_GAP = au_rho_ustp*AU_USTP_GAP(-1)+res_AU_USTP_GAP;
+
+[name='AU_PI_US_GAP']
+AU_PI_US_GAP = au_lambda_pi_us*AU_PI_US_GAP(-1)+au_kappa_pi_us*AU_YHAT_US(-1)/100+res_AU_PI_US_GAP;
+
+[name='AU_PI_US']
+AU_PI_US = AU_PI_US_GAP+AU_PIBAR_US;
+
+[name='AU_I_US']
+AU_I_US = AU_IBAR_US+AU_PI_US_GAP(-1)*au_alpha_i_us+AU_YHAT_US(-1)/100*au_beta_i_us+res_AU_I_US;
 

@@ -1,5 +1,5 @@
 dd-twin financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-08-28 17:32:36
+run stamp: 2026-08-28 18:20:03
 estimation range: 1995Q1..2026Q1 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -34,7 +34,7 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
 === P65: THE FX EQUATION IS PRODUCTION'S OWN (au_pac.mod:2878), READ not typed ====
   au_s_rho         = +0.7750000000   <- rho_s          (persistence, unit-free)
   au_s_uip         = +0.3400358480   ⛔ NOT PORTED — CALIBRATED (disclosed), see below
-     free estimate conditional on the ported legs: -1.043891 (se 0.785055, t -1.33) —
+     free estimate conditional on the ported legs: -1.043264 (se 0.785126, t -1.33) —
      INSIGNIFICANT and wrong-signed at the point estimate. Production's ToT channel
      absorbs the commodity-driven FX variation this leg was proxying, so it is no
      longer identified. Coefficient policy: CALIBRATE where unidentified, disclose.
@@ -61,10 +61,45 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
        count is a FLOOR, not a debt P65 was ever going to pay.
   PORT LANDED (live values equal production's x the stated bridge to 1e-12) : true
   NATIVE FIT — comparator only, re-derived this cycle (no "="):
-    au_s_rho native +0.942008  ported +0.775000
-    au_s_uip JOINT native fit (with the native rho) +0.340036 ; re-fitted against the
+    au_s_rho native +0.941993  ported +0.775000
+    au_s_uip JOINT native fit (with the native rho) +0.340539 ; re-fitted against the
       ported coefficients +0.340036 — the shipped value (a split pair would be R1 §3)
   NOT PORTED, S-3: alpha_s_nfa +0.000844 (the twin carries no NFA stock).
+
+M6 STAGE 5 — PRODUCTION'S FOREIGN BLOCK, PORTED (au_pac.mod:2271/2326/2329/2338/3336/3339/3342)
+plus the alpha_s_pi differential leg of s_gap (au_pac.mod:2877). READ from
+dynare/aux/model_object.json, asserted to 1e-12, never typed:
+  au_lam_pibarus           = +0.9300000000
+  au_piss_us               = +0.5000000000
+  au_lam_ibar_dom          = +0.9850000000
+  au_iss_dom               = +1.0491000000
+  au_lam_ibarus            = +0.9850000000
+  au_iss_us                = +0.6250000000
+  au_rho_ustp              = +0.9000000000
+  au_lambda_pi_us          = +0.6529000000
+  au_kappa_pi_us           = +0.0131000000
+  au_alpha_i_us            = +0.5000000000
+  au_beta_i_us             = +0.5000000000
+  au_s_pi                  = +0.0100000000
+  worst |twin - production| over the twelve = 0.000e+00
+  ⛔ THE ONE BRIDGE: au_kappa_pi_us and au_beta_i_us multiply AU_YHAT_US/100.
+  production's yhat_us is FRACTION, the twin's AU_YHAT_US is its PERCENT copy
+  (belief_core_decl.inc), and KILL-2 asserts the direction from the SERIES:
+  sd(AU_YHAT_US) = 1.8331 (percent) -> /100 = 0.01833 (fraction).
+  ⭑ WHAT THIS PAYS: ledger row UP-financial (c), "the FOREIGN BLOCK absent
+  (pibar_us, ibar_us, ustp_gap, pi_us, cp_gap) -- ex PD-8", and the ground under
+  UP-financial-null's 123 legs. cp_gap is NOT in this port -- it is STAGE 7.
+  ⛔ alpha_s_rlong REMAINS NOT PORTED and M6 STAGE 5 did NOT change that. Its US
+  half is now EXACT (ibar_us, ustp_gap, pi_us all land here); its AU half needs
+  i_10y_eh, which is a CLOSED RULING (R-B3 §1.-89; the RB3A probe was KILLED at K6,
+  §1.-101, and option (b) -- the perceived-AR sum -- is the PERMANENT stance), plus
+  cp_gap (STAGE 7) and pi_c (spine-blocked, §1.-193). ⭑ P65's t = -3.34 was measured
+  on the AU HALF ALONE and does not bound a genuine differential, so the refusal is
+  carried on the CLOSED RULING, not on that statistic.
+  ⚠ INERT BY CONSTRUCTION, DISCLOSED: AU_IBAR (its reader i_au is blocked), AU_I_US
+  (its reader pv_i_uip is a belief-VAR literal the twin does not carry) and
+  AU_USTP_GAP (its reader tp is the closed ruling). They are carried because the
+  block is ported as a BLOCK; the row count does not imply they transmit.
   ABSENT, all FOREIGN and disclosed (the ledger's ex PD-8 row, unchanged): pi_us_gap,
   the US real-long leg (ibar_us/ustp_gap/pi_us), cp_gap/i_ss/tp_ss. The twin's legs are
   the DOMESTIC halves of production's differentials.
