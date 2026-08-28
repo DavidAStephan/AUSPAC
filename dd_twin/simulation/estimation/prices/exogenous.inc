@@ -5,6 +5,7 @@ varexo
 	AU_I_GAP
 	AU_I_GAP_LAG
 	AU_PIBAR
+	AU_PIQ_PHIL_REP
 	AU_PIW_GAP
 	AU_PI_GAP
 	AU_PI_M
@@ -23,6 +24,7 @@ varexo
 	AU_YHAT_NMK_GAP
 	AU_YHAT_NM_DEM
 	AU_YHAT_US
+	AU_Y_GAP
 	res_AU_PIW_GAP
 	res_AU_PQ
 	res_AU_PQ_O

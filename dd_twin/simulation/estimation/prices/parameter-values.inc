@@ -1,4 +1,6 @@
 au_ecm_pac_pq = 0.2577;
+au_gamma_yed_w = 0.3;
+au_lambda_yed = 0.5;
 au_pq_hat_i = -0.021;
 au_pq_hat_pi = 0.007;
 au_pq_hat_rho = 0.334;
@@ -12,6 +14,7 @@ au_pq_ulc = 1;
 au_pq_ulc_sr = 0.3488;
 au_pq_ygap_sr = -0.001303602058319039;
 au_price_tar_const = 5.699698067380041;
+au_theta_yed = 0.4286;
 h_pac_pq_component1_constant = 0.004666926436306424;
 h_pac_pq_component1_var_AUX_DIFF_10_lag_1 = 0.01614803761022775;
 h_pac_pq_component1_var_AU_DPCOM_lag_1 = 0;

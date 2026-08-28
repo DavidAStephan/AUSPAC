@@ -229,3 +229,36 @@ ln_N_eff | AU_ELS_L | SUBST | au_pac.mod:2468 = ln_N_eff(-1) + dln_pop_bar + dln
 dln_emprate | AU_NSTAR_L | SUBST | au_pac.mod:2717 = -(u_star_gap - u_star_gap(-1))/(100 - u_star_ss), the growth of the (1-u*) factor. The twin carries that factor as log(1 - AU_UBAR/100) INSIDE AU_NSTAR_L, from an HP trend of the unemployment rate rather than from a calibrated AR(0.97) NAIRU gap. Counterpart present inside a named equation, object different ⇒ SUBST.
 dln_n_1 | AU_DLN_N1 | PORT | au_pac.mod:2743 = dln_n(-1). ⭑ FREE BY SUBSTITUTION, no code: dln_n is ALREADY DDFORM against AU_N above (production's (ln_n_level - ln_n_level(-1)) + g_pop IS the twin's diff(log(AU_N))), so dln_n(-1) IS employment.mod's existing AU_DLN_N1 = diff(log(AU_N(-1))), verbatim.
 dln_n_2 | AU_DLN_N2 | PORT | au_pac.mod:2746 = dln_n_1(-1), and the twin writes AU_DLN_N2 = AU_DLN_N1(-1). Same substitution. ⛔ dln_n_3 (au_pac.mod:2749) is NOT adjudicated: the twin's host reads AU_DLN_N2(-1) INLINE and names no equation for it, and an object the twin HAS is not an equation the twin REPRODUCES.
+
+# ---- M6 STAGE 4: THE PRICE CORE. ONE ROW, AND THE STAGE'S PRODUCT IS THE BLOCKER MAP ------------
+# Pre-registered in research/dd_twin_irf_replication_2026-08-24/DECISION_RULE_M6S4.md.
+#
+# ⭑⭑⭑ WHY ONLY ONE. A portability closure over the stage's 34 rows (one-hop against twin
+# availability, then iterated to a FIXPOINT because a row blocked only by another blocked STAGE-4
+# row is just as blocked) leaves SIX, and the STAGE-3 scope rule — port a row in the stage where
+# its twin-side READER exists — leaves ONE. ⛔ The transitive-closure test was tried first and
+# DISCARDED: with 303 equations in one simultaneous block (§1.-171, a macro model is not a DAG) it
+# returns 32 of 34 and means nothing.
+#
+# ⛔⛔ THE BINDING CONSTRAINT IS `piQ`'s DATA BLOCKER, AND IT IS NOT ONE MISSING ROW. Production's
+# price core is a SYSTEM of nine deflators; the twin has ONE price level, AU_PQ, which is the CPI
+# (build_dbase.m:57) and is already SUBST against both pQ_level_nm and pQ_level. G3 is CLOSED
+# NEGATIVE and EARNED (§1.-191): the repo has the VOLUME side of industry GVA and no current-price
+# side to divide it by.
+#
+# ⭑ NOT ADJUDICATED HERE, AND THE REASON IS S2's: for 29 of the 34 rows THE TWIN HAS NO
+# COUNTERPART EQUATION TO NAME. A mapping whose twin side does not exist is refused by Check C's
+# S2 — the same refusal that took three rows off M6 STAGE 1 and two off M6 STAGE 3. Leaving them
+# UNADJUDICATED is this file's own rule: leave what you cannot defend.
+#
+# ⛔ ln_P (au_pac.mod:2617) IS DELIBERATELY NOT ADJUDICATED. production writes
+# ln_P = ln_P_star + pQ_level, and pQ_level is a DE-DRIFTED level with SS = 0. The twin's AU_PQ is
+# a RAW CPI index, so the only available form would put a raw level into a slot reserved for a
+# de-drifted deviation — the two differ by a cumulated trend, which no visible /100 fixes. READ THE
+# EQUATION, NOT THE SERIES NAME. ln_P_star, whose only reader it is, is held back with it rather
+# than shipped inert.
+#
+# ⭑ pi_Q_dw and p_Qdw_level are RE-SEQUENCED to STAGE 7, where their nearest live reader ph_eq
+# lands. Porting them now is the s_COE case from M6 STAGE 3 exactly: a state nothing reads.
+
+piQ_phil_rep | AU_PIQ_PHIL_REP | PORT | au_pac.mod:3454 = lambda_yed*lag + (1 - lambda_yed)*pibar_au + theta_yed*yhat_au(-1) + gamma_yed_w*pi_w_gap(-1), the report-only GDP-deflator activity Phillips. All three constants PORTED and asserted to 1e-12. ⭑ THE ONLY STAGE-4 ROW WHOSE INPUTS THE TWIN ALREADY CARRIES AND WHOSE PRODUCTION READER CLOSURE IS EMPTY — production's own comment is "report-only ... Routes nothing live", so a twin equation nothing reads REPRODUCES that inertness rather than manufacturing a weightless channel (the AU_H_GAP adjudication from M6 STAGE 3, applied again). ⛔ NO BRIDGE ANYWHERE: piQ_phil_rep, pibar_au and pi_w_gap are all PERCENT and so are AU_PIBAR and AU_PIW_GAP; the activity leg is production's percent-per-FRACTION coefficient on yhat_au and AU_Y_GAP is the same fraction class, so theta_yed carries 1:1 and a /100 there would be an error. ⚠ It reads the LIVE AU_PIW_GAP and AU_PIBAR in the joint model (the block file's own copies are the perceived AR and the belief core's companion, neither cherrypicked) — the Zimic split, which is what production reads here too.

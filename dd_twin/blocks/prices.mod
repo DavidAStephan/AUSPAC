@@ -164,6 +164,8 @@ AU_PIW_tmp
 // order-of-magnitude `scale` misses. NONE of the core's equations is cherrypicked.
 // ⭑ THE BLOCK'S OWN TARGET LAW, production's var_piQ_hat, as ONE state.
 AU_PQ_HAT
+// ⭑ M6 STAGE 4: production's report-only GDP-deflator activity Phillips (au_pac.mod:3454).
+AU_PIQ_PHIL_REP
 ;
 
 varexo
@@ -177,6 +179,11 @@ AU_COE
 AU_W
 AU_PROD_TR
 AU_RKB_GAP
+// ⭑ M6 STAGE 4: AU_Y_GAP RETURNS TO THIS BLOCK, AND IT IS READ. §1.-189 removed it when its last
+// reader was repointed, on the rule that a declared-but-unread exogenous is a HARD Dynare error
+// and therefore a free liveness check. production's piQ_phil_rep reads yhat_au -- the AGGREGATE
+// output gap -- so the declaration comes back with a reader, not ahead of one.
+AU_Y_GAP
 res_AU_PQ
 res_AU_PQ_O
 res_AU_PIW_GAP
@@ -206,6 +213,11 @@ au_price_tar_const
 au_pq_ulc
 au_pq_ygap_sr
 au_pq_uck_sr
+// ⭑ M6 STAGE 4: production's report-only deflator Phillips (au_pac.mod:3454). Placeholders only —
+// prices.m overwrites all three from model_object.json and asserts each to 1e-12.
+au_lambda_yed
+au_theta_yed
+au_gamma_yed_w
 ;
 
 // ---- THE SHARED BELIEF CORE (register 1.-173): 88 % of the belief layer is the SAME states
@@ -540,5 +552,36 @@ model;
   // cherrypick time. Same single-unary-op rule as the host above.
   [name='AU_PRICE_TARGET', rename='AU_PQ_tmp->AU_PQ_O']
   AU_PQ_tmp = au_price_tar_const + au_pq_ulc*(log(AU_W(-1)) - AU_PROD_TR(-1)) + res_AU_PQ_O;
+
+  // ======================================================================
+  // ⭑ M6 STAGE 4 — production's REPORT-ONLY GDP-deflator activity Phillips, verbatim
+  // (au_pac.mod:3454). Pre-registered in DECISION_RULE_M6S4.md.
+  //     piQ_phil_rep = lambda_yed*piQ_phil_rep(-1) + (1 - lambda_yed)*pibar_au
+  //                  + theta_yed*yhat_au(-1) + gamma_yed_w*pi_w_gap(-1)
+  //
+  // ⭑ WHY THIS ONE AND ALMOST NOTHING ELSE IN THE STAGE. It is the only STAGE-4 row whose
+  // every input the twin already carries AND whose production reader closure is EMPTY —
+  // production's own comment on :3453 is "report-only ... Routes nothing live". A twin
+  // equation that nothing reads therefore REPRODUCES production's inertness instead of
+  // manufacturing a weightless channel, which is the same adjudication AU_H_GAP got at
+  // M6 STAGE 3. Every other portable candidate is blocked on the substituted VA-deflator
+  // spine (G3, closed negative and EARNED) or on STAGE 5/6/8 -- the map is in the rule.
+  //
+  // ⛔ UNITS: EVERY TERM IS PERCENT AND THERE IS NO BRIDGE ANYWHERE IN THIS EQUATION.
+  // production's piQ_phil_rep, pibar_au and pi_w_gap are all %/q, and so are the twin's
+  // AU_PIBAR and AU_PIW_GAP. ⚠ THE ONE EXCEPTION IS THE ACTIVITY LEG: yhat_au is a
+  // FRACTION and so is AU_Y_GAP, so theta_yed carries over 1:1 -- production applies a
+  // percent-per-fraction coefficient and the twin does the same. A /100 or *100 on that
+  // leg would be an error, and it is written here rather than left to be re-derived.
+  //
+  // ⚠ AU_PIW_GAP AND AU_PIBAR ARE THE **LIVE** LAWS IN THE JOINT MODEL, WHICH IS WHAT
+  // PRODUCTION READS HERE. In THIS file AU_PIW_GAP is the perceived AR and AU_PIBAR the
+  // belief core's companion; neither is cherrypicked, so the joint model takes the live
+  // rename (AU_PIW_LIVE) and the policy block's anchor. That is the Zimic split working,
+  // and getting it backwards is what cost §1.-173 two reversals.
+  [name='AU_PIQ_PHIL_REP']
+  AU_PIQ_PHIL_REP = au_lambda_yed*AU_PIQ_PHIL_REP(-1) + (1 - au_lambda_yed)*AU_PIBAR
+                  + au_theta_yed*AU_Y_GAP(-1) + au_gamma_yed_w*AU_PIW_GAP(-1);
+  // ======================================================================
 
 end;

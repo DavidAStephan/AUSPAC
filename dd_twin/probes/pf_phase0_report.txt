@@ -1,5 +1,5 @@
 dd-twin PF PHASE-0 PROBE — can the twin be solved by perfect foresight? (§1.-80)
-run stamp: 2026-08-28 17:08:22
+run stamp: 2026-08-28 17:33:30
 
 LEG 1 the PF variant is the SAME MODEL, differing only in the option line:
       same line count true; differing lines: 1
@@ -10,20 +10,20 @@ LEG 1 the PF variant is the SAME MODEL, differing only in the option line:
       joint model has carried it since §1.-70.
 LEG 1 : true
 
-LEG 2 backward baseline: 201 endogenous, 70 exogenous, maximum_lag 1, maximum_lead 0
+LEG 2 backward baseline: 202 endogenous, 70 exogenous, maximum_lag 1, maximum_lead 0
       horizon 60 quarters from 2026Q1
       ⚠ maximum_lead = 0 IS WHAT MAKES THIS PROBE DECISIVE: with no leads the
       stacked PF system is block lower-triangular, so its solution is unique and
       must EQUAL the backward recursion. Any disagreement is a harness defect.
 
-      initial conditions: 201 of 201 endogenous from the inverted history (ALL of
+      initial conditions: 202 of 202 endogenous from the inverted history (ALL of
       them, auxiliaries included — see the code note)
-      comparison set: 139 of 201; simul_backward_model does not return the 62
+      comparison set: 140 of 202; simul_backward_model does not return the 62
       AUX_* auxiliaries, which are deterministic functions of the rest
 
 LEG 3 perfect_foresight_setup/solver on the twin, 60 quarters:
       initial guess: FLAT at the launch value (deliberately bad — see the header)
-      converged = true   wall = 3.6 s
+      converged = true   wall = 5.3 s
 
 LEG 4 THE WALL — PF must reproduce the backward recursion (no leads => same system):
       all finite = true

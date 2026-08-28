@@ -19,3 +19,6 @@ AU_PIW_GAP = res_AU_PIW_GAP+100*(diff(log(AU_W))-diff(AU_PROD_TR))-AU_PIBAR;
 [name='AU_PQ_HAT']
 AU_PQ_HAT = au_pq_hat_rho*AU_PQ_HAT(-1)+AU_YHAT_NM(-1)*au_pq_hat_y+AU_I_GAP(-1)*au_pq_hat_i+AU_PI_GAP(-1)*au_pq_hat_pi+AU_U_GAP(-1)/100*au_pq_hat_u+AU_PIW_GAP(-1)*au_pq_hat_w+res_b_pqhat;
 
+[name='AU_PIQ_PHIL_REP']
+AU_PIQ_PHIL_REP = au_lambda_yed*AU_PIQ_PHIL_REP(-1)+AU_PIBAR*(1-au_lambda_yed)+au_theta_yed*AU_Y_GAP(-1)+AU_PIW_GAP(-1)*au_gamma_yed_w;
+
