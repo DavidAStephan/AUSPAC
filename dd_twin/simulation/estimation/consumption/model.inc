@@ -26,7 +26,7 @@ AU_HH_YPOT = exp(AU_YSTAR_L)*(1-phi_fo_w_qn_m*AU_QNM_CYC)-w_nm_g*AU_G;
 AU_WB_L = log(AU_HH_DIR)-AU_YSTAR_L-au_wb_l_launch;
 
 [name='AU_HH_TARGET_LIVE', rename='AU_HH_TARGET_tmp->AU_HH_TARGET']
-AU_HH_TARGET = AU_TAU_PAYG_GAP*au_c_tw_tau+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+AU_YH_RATIO*au_c_tw_yh_live+AU_YHAT_NM*au_c_tw_y_live+AU_U_GAP*au_c_tw_u_live;
+AU_HH_TARGET = AU_TAU_PAYG_GAP*au_c_tw_tau+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+AU_YH_RATIO*au_c_tw_yh_live+AU_YHAT_NM*au_c_tw_y_live+AU_U_GAP*au_c_tw_u_live+beta_cl*AU_WT_H_REAL_GAP(-1)-beta_cl*AU_YH_INC_AGG(-1)+beta_ct*AU_TR_H_REAL_GAP(-1)-beta_ct*AU_TR_H_FISC(-1)-AU_YH_INC_AGG(-1)*beta_ct+beta_cp*AU_PROP_H_REAL_GAP(-1)-AU_YH_INC_AGG(-1)*beta_cp+au_c_w*AU_WEALTH_GAP(-1)-AU_YH_INC_AGG(-1)*au_c_w;
 
 [name='AU_YH_RATIO_LIVE', rename='AU_YH_RATIO_tmp->AU_YH_RATIO']
 AU_YH_RATIO = res_AU_YH_RATIO+a_yh_u*AU_U_GAP(-1)/100+rho_yh_aux*AU_YH_RATIO(-1)+a_yh_y*AU_Y_GAP(-1);

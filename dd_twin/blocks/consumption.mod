@@ -18,6 +18,8 @@
 //     AU_HH_OCOR_L is the twin's carrier of that permanent-income content) and the
 //     a_c_PAYG tau leg. Production's wealth/HtM target legs (a_c_w, beta_cl/ct/cp)
 //     read states the twin lacks — NOT ported, recorded for stage 5.
+//     ⭐ SUPERSEDED AT M6 STAGE 7 STEP G (2026-08-29): those four legs ARE now ported, into the
+//     LIVE target only. The states they read landed at STAGE 7 STEPS E and F. See STEP G below.
 //   * host: EC speed and lag PORTED (b0_c, b1_c); b3_c*AU_Y_GAP short-run leg
 //     ADDED; b2_c NOT added (0, CLOSED NEGATIVE 2026-08-18, principal-directed).
 //   * every ported value is READ from dynare/aux/model_object.json by
@@ -57,7 +59,10 @@
 //   (au_pac.mod:2134, 0.18 READ) — production's labour-income transmission into
 //   consumption lives in the HOST, not the target (its target legs beta_cl/ct/cp
 //   are composition terms; its belief companion holds wt_H_real_gap as a pure
-//   sink). Twin object: diff(log(AU_HH_DIR(-1))) net of trend labour-income growth
+//   sink). ⚠ THE HOST HALF OF THAT SENTENCE IS NOW MEASURED TO BE INERT (STEP G): production's
+//   ln_c_level carries the same states again at b_HtM = b_HtM_tr = b_HtM_pr = alpha_c_w = 0,
+//   all four EXACTLY. The composition states reach consumption through the TARGET alone.
+//   Twin object: diff(log(AU_HH_DIR(-1))) net of trend labour-income growth
 //   diff(AU_YSTAR_L(-1)) — the P50 mean-zero construction; transfers dropped.
 //
 // WHAT CHANGED AT M3 STAGE C (2026-08-27, register §1.-178; DECISION_RULE_M3C.md):
@@ -80,6 +85,24 @@
 //   * the ten companion-law parameters this block owned are RETIRED (the core's bc_* literals
 //     replace them, verified equal to 0.00e+00 by dd_twin/aux/nc_m3c_control.py before the
 //     edit); the pv chain in consumption.m keeps them as LOCALS and asserts the equality.
+
+// WHAT CHANGED AT M6 STAGE 7 STEP G (2026-08-29, register §1.-201;
+// research/dd_twin_m6_2026-08-29/PREREG_M6_S7G_CHAT_LIVE_TARGET.md):
+//   * ⭑⭑⭑ THE LIVE TARGET GAINS PRODUCTION'S FOUR INCOME-COMPOSITION TILTS (au_pac.mod:2140):
+//     beta_cl on wt_H_real_gap, beta_ct on (tr_H_real_gap - tr_H_fisc), beta_cp on
+//     prop_H_real_gap and a_c_w on wealth_gap, each NET of yh_inc_agg. Every state landed at
+//     STAGE 7 STEPS E and F; six new varexo, four new parameters, ONE equation touched.
+//   * ⭐ THE FOUR PROPENSITIES SUM TO EXACTLY 1.0 (1 - sum = 0.0, bit-exact), so the block is a
+//     pure COMPOSITION TILT and the aggregate loading on yh_inc_agg is EXACTLY -1. The driver
+//     that scoped this step said -0.9800; that is corrected here and in the register.
+//   * ⛔⛔ THE BELIEF COMPANION IS UNTOUCHED AND MUST STAY SO -- production's own Zimic split.
+//   * ⛔⛔ `a_c_w` IS RENAMED `au_c_w` FOR CHECK D: it is a SUBSTRING of this block's own
+//     `alpha_c_wb`, and this file calls dyn_ols, whose parser resolves parameters by strfind.
+//   * ⚠ G22 answered by measurement, not by ruling: NO second consumption pass is needed. The
+//     six states get no dbase history (this block loads the COLD dbase.mat by construction) and
+//     enter only an equation that is neither estimated nor evaluated here.
+//   * ⚠ G23 RAISED: this equation's PRE-EXISTING gap legs are contemporaneous where production
+//     lags every c_hat regressor. NOT fixed inside a port step; STEP G's own legs are at (-1).
 
 @#define pac_params = ["au_beta_discount_consumption", "au_ecm_pac_consumption", "au_hh_cor_pac_L1"]
 @#define pac_vals   = [0.98, 0.20, 0.10]
@@ -135,6 +158,25 @@ res_AU_HH_COR
 // unread name is what Check N S3 exists to catch, so they go with the laws that owned them.
 res_AU_YH_RATIO
 res_c_taupayg
+// ⭑⭑⭑ M6 STAGE 7 STEP G: the FOUR income-composition legs of production's LIVE c_hat
+// (au_pac.mod:2140) need six household states. All six are ENDOGENOUS in the joint model --
+// fiscal.mod builds them ([H9] [H10] [H11] [H13] [H17]) and tr_H_fisc at :542 -- and are
+// declared varexo HERE, the established cross-block idiom: fiscal.mod itself declares
+// AU_HH_COR / AU_HH_OCOR_L / AU_IH / AU_PH_GAP varexo while they are endogenous elsewhere,
+// and this file already reads a LAGGED varexo (AU_Y_GAP(-1), AU_TAU_PAYG_LIVE).
+// ⛔⛔ NO dbase HISTORY IS BUILT FOR THEM, AND THAT IS THE DESIGN, NOT AN OVERSIGHT.
+// consumption.m loads dbase.mat -- the COLD data bridge -- where every other block loads
+// dbase_updated.mat, so this block can NEVER see a later block's series (warm run or cold).
+// The six states enter ONLY AU_HH_TARGET_LIVE, which is neither dyn_ols-estimated (:253,
+// AU_HH_OCOR_TARGET alone) nor equation.evaluate'd (:318, the BELIEF target). If that is
+// wrong the block aborts here and G22's option (C) -- a second consumption pass after fiscal
+// -- is required; that is the step's P1/K1 and it is the reason this comment is falsifiable.
+AU_WT_H_REAL_GAP
+AU_TR_H_REAL_GAP
+AU_PROP_H_REAL_GAP
+AU_YH_INC_AGG
+AU_TR_H_FISC
+AU_WEALTH_GAP
 ;
 
 parameters
@@ -182,6 +224,21 @@ au_c_tw_pi_live
 au_c_tw_yh_live
 au_c_tw_u_live
 au_c_tw_y_live
+// ---- M6 STAGE 7 STEP G: production's income-composition tilts (au_pac.mod:2140) ----
+// ⭐ THESE FOUR SUM TO EXACTLY 1.0 (measured: 1 - sum = 0.0, bit-exact). That is an
+// ADDING-UP RESTRICTION, not a coincidence: the P1/F3 recomposition is a pure TILT of the
+// COMPOSITION of household income, and the aggregate loading on yh_inc_agg is exactly -1.
+// consumption.m asserts it. ⛔ The driver said -0.9800; it is -1.0.
+beta_cl
+beta_ct
+beta_cp
+// ⛔⛔ CHECK D RENAME, AND IT WOULD HAVE CRASHED THE PILOT. Production's name is `a_c_w`,
+// which is a SUBSTRING of this block's own `alpha_c_wb`. Dynare's OLS parser resolves a
+// parameter node with strfind (parse_ols_style_equation.m:322 -- Check D's founding defect),
+// and THIS file calls dyn_ols, so the production name would have handed a 2-vector to a
+// scalar test. `au_c_w` is collision-free against all 632 compiled twin parameters, as are
+// the three beta_c* above. consumption.m asserts au_c_w == production's a_c_w.
+au_c_w
 ;
 
 @#for el in 1:length(pac_params)
@@ -208,6 +265,8 @@ au_wb_l_launch = 0;   % placeholder — set by consumption.m to the dbase launch
 au_c_tw_i = -0.01;  au_c_tw_pi = 0.01;  au_c_tw_yh = 1.0;  au_c_tw_tau = -0.24;
 au_c_tw_i_live = -0.01; au_c_tw_pi_live = 0.01; au_c_tw_yh_live = 0.09;
 au_c_tw_u_live = -0.0005; au_c_tw_y_live = 0.03;
+// STEP G placeholders -- consumption.m SETS all four from model_object.json.
+beta_cl = 0.51; beta_ct = 0.27; beta_cp = 0.09; au_c_w = 0.12;
 
 @#include "belief_core_vals.inc"
 
@@ -484,7 +543,37 @@ model;
   // (consumption.m:268, disclosed at :78). Re-pointing the STATE is this step; re-weighting the
   // pv chain is not, and folding one into the other would hide it.
                + au_c_tw_yh_live*AU_YH_RATIO + au_c_tw_y_live*AU_YHAT_NM + au_c_tw_u_live*AU_U_GAP
-               + au_c_tw_tau*AU_TAU_PAYG_GAP;
+               + au_c_tw_tau*AU_TAU_PAYG_GAP
+  // ⭑⭑⭑ M6 STAGE 7 STEP G — PRODUCTION'S FOUR INCOME-COMPOSITION TILTS (au_pac.mod:2140):
+  //     + a_c_w  *(wealth_gap(-1)      - yh_inc_agg(-1))
+  //     + beta_cl*(wt_H_real_gap(-1)   - yh_inc_agg(-1))
+  //     + beta_ct*(tr_H_real_gap(-1)   - tr_H_fisc(-1) - yh_inc_agg(-1))
+  //     + beta_cp*(prop_H_real_gap(-1) - yh_inc_agg(-1))
+  // RUN-RULE 12: written as ADDITIVE REGRESSORS SHARING ONE PARAMETER, never p*(A - B). The four
+  // AU_YH_INC_AGG terms are deliberately NOT folded into one coefficient -- each production leg
+  // stays visible one-to-one, and Dynare sums them to exactly -1.0*AU_YH_INC_AGG(-1).
+  // ⭐ THE ADDING-UP RESTRICTION IS THE POINT. beta_cl+beta_ct+beta_cp+au_c_w = 1.0 EXACTLY, so
+  // this block is a pure COMPOSITION TILT: move all four income gaps and yh_inc_agg together by x
+  // and it contributes ZERO. Net tilts against the normalised w_sav shares are wt -0.244553,
+  // (tr - tr_fisc) +0.143188, prop -0.017967, wealth +0.119332 -- the labour MPC sits BELOW the
+  // labour income share, so a wage-led income mix tilts the target DOWN. consumption.m asserts
+  // all of it (controls C1 and C3).
+  // ⛔⛔ LIVE TARGET ONLY -- THE BELIEF TARGET ABOVE MUST NOT GAIN THESE. It is production's own
+  // Zimic split, not a simplification: yh_inc_agg is HOST-ONLY, aux_consumption.mod carries
+  // wt_H_real_gap as a pure SINK (:108-118), the frozen literal
+  // h_pac_c_var_wt_H_real_gap_lag_1 = 0 EXACTLY, and dynare/aux/zero_loaded_verdicts.txt records
+  // the seam as EXPECTED. Re-minting the companion with these states would DIVERGE from
+  // production, and Check B would only say so after the fact.
+  // ⚠ TIMING: (-1), production-verbatim, matching this equation's ANCHOR leg (AU_HH_OCOR_L
+  // carries log(AU_HH_YPOT(-1)), au_pac.mod:2140's own ln_QN_cyc(-1) timing). The PRE-EXISTING
+  // gap legs above are CONTEMPORANEOUS where production's c_hat lags every regressor -- an
+  // API-forced shape on the BELIEF target (a `component` appears bare) that the live target
+  // inherited by mirroring. That one-lag seam is REAL, is NOT this step's, and is raised as G23.
+               + beta_cl*AU_WT_H_REAL_GAP(-1)   - beta_cl*AU_YH_INC_AGG(-1)
+               + beta_ct*AU_TR_H_REAL_GAP(-1)   - beta_ct*AU_TR_H_FISC(-1)
+                                                - beta_ct*AU_YH_INC_AGG(-1)
+               + beta_cp*AU_PROP_H_REAL_GAP(-1) - beta_cp*AU_YH_INC_AGG(-1)
+               + au_c_w *AU_WEALTH_GAP(-1)      - au_c_w *AU_YH_INC_AGG(-1);
 
   // The PAC host. EC on the FULL composite target (§1.-74, unchanged); speeds
   // PORTED (b0_c, b1_c — §1.-136); b3_c*AU_Y_GAP is production's contemporaneous

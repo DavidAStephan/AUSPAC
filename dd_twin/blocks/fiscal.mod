@@ -376,19 +376,34 @@ model;
   // is exactly what lets G20 stand un-adjudicated here.
   //   yhat_au        FRACTION -> AU_Y_GAP            FRACTION  : NO bridge (build_dbase.m:663)
   //   tau_GST/PAYG   (G20)    -> AU_TAU_*_GAP        same      : NO bridge, by construction
-  //   dln_x - g_x    PERCENT  -> diff(log(AU_X))-g/100 FRACTION: x100  — MEASURED, not argued:
-  //       production yhat_dom (:3110) is w_c*(dln_c-g_c)+... and the twin's AU_YHAT_DOM is
-  //       au_w_c*(diff(log(AU_HH_COR))-au_g_c/100)+... — SAME coefficient, regressor /100.
-  //       So production's ln_*_level is 100*log and its dln_* are %/q. [stated]
+  //   dln_x - g_x    ⛔⛔⛔ REFUTED AT M6 STAGE 7 STEP G3 (2026-08-29). THIS LINE USED TO SAY:
+  //       "PERCENT -> diff(log(AU_X))-g/100 FRACTION: x100 — MEASURED, not argued: production
+  //        yhat_dom (:3110) is w_c*(dln_c-g_c)+... and the twin's AU_YHAT_DOM is
+  //        au_w_c*(diff(log(AU_HH_COR))-au_g_c/100)+... — SAME coefficient, regressor /100.
+  //        So production's ln_*_level is 100*log and its dln_* are %/q. [stated]"
+  //     ⭐ THE MEASUREMENT WAS RIGHT AND THE INFERENCE WAS BACKWARDS. Production says so in its
+  //     own declaration comment, au_pac.mod:71:
+  //        "dln_c // Consumption growth: de-drifted Delta ln_c_level plus the %/q drift g_y;
+  //         live uses take (dln_c - g_c) into yhat_dom, import IAD, ln_Q_E."
+  //     and in the definition, :2353: dln_c = (ln_c_level - ln_c_level(-1)) + g_y + ..., with
+  //     g_c = g_y = 0.75. ⇒ (dln_c - g_c) = Delta ln_c_level EXACTLY: the drift production adds
+  //     is the drift it subtracts, so the deviation never leaves the log scale and ONLY THE
+  //     CONSTANT is %/q. Production needs no bridge; the twin needs /100 on au_g_c because it
+  //     substitutes diff(log(X)) for dln_c and must scale the CONSTANT down to meet it.
+  //     ⇒ (dln_z - g_z) is FRACTION for every z, and production's ln_*_level are PLAIN LOGS.
+  //     ⛔ The x100 is REMOVED from [H12] and [H17], which were LIVE and cost three TIER-1 walls.
+  //     ⚠ SIX MORE INSTANCES OF THE SAME ERROR SURVIVE IN THIS FILE ([S7] AU_B_G x2,
+  //       [S9] AU_B_H x2, [S8] AU_B_F, [H5] AU_MAPU_HAT). They are DYNAMIC SINKS; they are fixed
+  //       at STEP G4, separately, so that the live repair stays a single-variable experiment.
   //   pcom_level     PERCENT  -> AU_PCOM_L           FRACTION  : x100 AND de-meaned, see [S16]
   //
-  // ⛔⛔ A SECOND G20-CLASS 100x CANDIDATE, INSIDE b_H, NOT ACTED ON. Production's b_H
-  // (:3251) is w_c*(yhat_au - (dln_c - g_c)): by the two measured rows above yhat_au is
-  // FRACTION and (dln_c - g_c) is PERCENT, SUBTRACTED INSIDE ONE BRACKET. A +1pp output
-  // gap and a +1pp consumption-growth deviation therefore enter b_H a factor of 100 apart.
-  // ⭑ Each leg is bridged to its OWN production class, so [S9] reproduces production's
-  // bracket INCLUDING the seam. Production is READ-ONLY and G5 forbids re-estimation.
-  // Recorded for M8 beside G20; NOT resolved here.
+  // ⛔⛔⛔ G21 IS WITHDRAWN AT M6 STAGE 7 STEP G3 (2026-08-29), BY THE REFUTATION ABOVE. This
+  // paragraph used to raise b_H (:3251) as "A SECOND G20-CLASS 100x CANDIDATE ... yhat_au is
+  // FRACTION and (dln_c - g_c) is PERCENT, SUBTRACTED INSIDE ONE BRACKET". (dln_c - g_c) IS
+  // FRACTION -- it is Delta ln_c_level -- so production's bracket is fraction minus fraction and
+  // THERE IS NO SEAM IN PRODUCTION. The seam was the TWIN's own [S9], introduced by the same
+  // inference, and it is one of the six sinks fixed at STEP G4. ⭐ G21 was raised off an
+  // inference, not a measurement; a gate row is not evidence.
   //
   // ⭐ DEVIATION FORM. Production carries tau_*, w_* and i_* as LEVELS with non-zero SS.
   // The twin carries deviations, so tau_G_ss / w_G_ss / (i_ss+tp_ss) drop out of the laws
@@ -452,9 +467,15 @@ model;
   // multiplies a deviation by a LEVEL. Production solves at order=1 where the cross-term
   // vanishes; the twin also runs a PERFECT-FORESIGHT leg where it does not. Writing
   // AU_I_G_GAP/100*(au_w_G_ss + AU_W_G_GAP(-1)) is exact in BOTH.
+  // ⛔⛔⛔ M6 STAGE 7 STEP G4 (2026-08-29): THE TWO x100 THESE LEGS CARRIED ARE REMOVED. Same
+  // refuted inference as [H12]/[H17] (see :382). production's (dln_g - g_g) IS Delta ln_g_level,
+  // a plain log difference, because the g it adds is the g it subtracts. ⭐ AND AU_B_G WAS NOT A
+  // SINK: it feeds AU_TAU_G_GAP (:2000) -> AU_TR_H_REAL_GAP -> the LIVE c_hat at beta_ct, a path
+  // STEP G itself opened. At x100 a 1 % government-consumption growth deviation moved the
+  // consumption target by -0.176 in LOG units; at the right scale, -0.00176.
   [name='AU_B_G']
-  AU_B_G = - au_w_gc*100*(diff(log(AU_G)) - au_g_g/100)
-           - au_w_gi*100*(diff(log(AU_IG)) - au_g_g/100)
+  AU_B_G = - au_w_gc*(diff(log(AU_G)) - au_g_g/100)
+           - au_w_gi*(diff(log(AU_IG)) - au_g_g/100)
            + au_alpha_bG_y*AU_Y_GAP
            - AU_TAU_G_GAP
            + AU_I_G_GAP/100*(au_w_G_ss + AU_W_G_GAP(-1))
@@ -463,16 +484,20 @@ model;
            + au_w_bG_cit*AU_TAU_CIT_GAP
            + AU_REV_RES_GAP/100;
 
-  // [S9] households (au_pac.mod:3251) — carries the SECOND G20-class 100x candidate; see
-  // the block header. Ported with each leg in its own production class.
+  // [S9] households (au_pac.mod:3251). ⛔⛔⛔ STEP G4: this equation used to carry what STEP F
+  // raised as G20's sibling -- "the SECOND G20-class 100x candidate, INSIDE b_H". ⭐ THE SEAM WAS
+  // NEVER PRODUCTION'S. (dln_c - g_c) = Delta ln_c_level is FRACTION (au_pac.mod:71), so
+  // production's w_c*(yhat_au - (dln_c - g_c)) is fraction minus fraction. The 100x was the
+  // TWIN's, put here by the inference refuted at :382. G21 is WITHDRAWN, not deferred to M8.
   [name='AU_B_H']
-  AU_B_H = au_w_c*(AU_Y_GAP - 100*(diff(log(AU_HH_COR)) - au_g_c/100))
-         - au_w_ih*100*(diff(log(AU_IH)) - au_g_ih/100)
+  AU_B_H = au_w_c*(AU_Y_GAP - (diff(log(AU_HH_COR)) - au_g_c/100))
+         - au_w_ih*(diff(log(AU_IH)) - au_g_ih/100)
          + AU_I_H_GAP/100*(-(au_w_F_ss + au_w_G_ss + au_w_N_ss));
 
   // [S10] firms (au_pac.mod:3245).
+  // ⛔ STEP G4: x100 removed, same cause as [S7]/[S9].
   [name='AU_B_F']
-  AU_B_F = - au_w_ib*100*(diff(log(AU_IB)) - au_g_ib/100)
+  AU_B_F = - au_w_ib*(diff(log(AU_IB)) - au_g_ib/100)
            - AU_TAU_F_GAP
            + AU_I_F_GAP/100*au_w_F_ss;
 
@@ -605,10 +630,18 @@ model;
   // consumption target at beta_cl 0.5135, beta_ct 0.2735, beta_cp 0.0937, a_c_w 0.1193.
   //
   // ⭐ UNITS: the STEP E rule, unchanged -- every regressor bridged into PRODUCTION's own class,
-  // then production's coefficient VERBATIM. Two seams are new and both are the AU_PCOM_L class:
-  //   ln_c_level  -> 100*(log(AU_HH_COR) - AU_HH_OCOR_L)
-  //   ln_ih_level -> 100*(log(AU_IH)     - AU_IH_O)
-  // Production's ln_*_level are STATIONARY, SS = 0, 100*log objects; the twin's AU_HH_COR and
+  // then production's coefficient VERBATIM.
+  // ⛔⛔⛔ SUPERSEDED AT M6 STAGE 7 STEP G3 (2026-08-29). THIS PARAGRAPH WAS WRONG AND IT WAS A
+  // LIVE 100x. It read:
+  //     "Two seams are new and both are the AU_PCOM_L class:
+  //        ln_c_level  -> 100*(log(AU_HH_COR) - AU_HH_OCOR_L)
+  //        ln_ih_level -> 100*(log(AU_IH)     - AU_IH_O)
+  //      Production's ln_*_level are STATIONARY, SS = 0, 100*log objects; ..."
+  // ⭐ THEY ARE NOT THE AU_PCOM_L CLASS. pcom_level really is percent -- production divides it by
+  // 100 itself (:3385) -- whereas production's ln_*_level are PLAIN LOGS. See the refutation at
+  // :382 below and in [H12]. The x100 is REMOVED from both; the RIGHT half of the paragraph, that
+  // the twin must de-trend against the block's OWN O-target rather than read a raw $bn level,
+  // STANDS and is what those two expressions still do. The twin's AU_HH_COR and
   // AU_IH are RAW TRENDING $bn levels. Reading them directly would inject both a large constant
   // AND AN I(1) TREND INTO A GAP -- which production's own wealth_gap comment forbids in terms
   // ("the true ln_K_dw is I(1)/trending and must not enter a gap"). ⭐ The stationary counterpart
@@ -650,10 +683,12 @@ model;
   AU_MAPI_HAT = au_rho_mapi*AU_MAPI_HAT(-1) + (1 - au_rho_mapi)*AU_PH_GAP + res_AU_MAPI;
 
   // [H5] macroprudential USAGE (au_pac.mod:3417) -- reads dwelling-investment growth.
-  // ⛔ x100: production's (dln_ih - g_ih) is PERCENT, the twin's log-diff is FRACTION.
+  // ⛔⛔ STEP G4: THIS COMMENT WAS WRONG AND IS CORRECTED. It said "x100: production's
+  // (dln_ih - g_ih) is PERCENT, the twin's log-diff is FRACTION". (dln_ih - g_ih) is
+  // Delta ln_ih_level -- FRACTION -- so no bridge is needed. See :382.
   [name='AU_MAPU_HAT']
   AU_MAPU_HAT = au_rho_mapu*AU_MAPU_HAT(-1)
-              + (1 - au_rho_mapu)*100*(diff(log(AU_IH)) - au_g_ih/100)
+              + (1 - au_rho_mapu)*(diff(log(AU_IH)) - au_g_ih/100)   // STEP G4: x100 removed
               + res_AU_MAPU;
 
   // [H6] the disposable-income trend gap (au_pac.mod:3421): a DRIFTLESS RANDOM WALK on its own
@@ -708,13 +743,27 @@ model;
                      + res_AU_PROP_H;
 
   // [H12] the SAVING gap (au_pac.mod:3399). ⭐ ln_c_level is production's STATIONARY consumption
-  // level; the twin's counterpart is log(AU_HH_COR) de-trended by its OWN O-target AU_HH_OCOR_L,
-  // x100 for the percent class. IDENTITY, no residual.
+  // level; the twin's counterpart is log(AU_HH_COR) de-trended by its OWN O-target AU_HH_OCOR_L.
+  // IDENTITY, no residual.
+  // ⛔⛔⛔ M6 STAGE 7 STEP G3 (2026-08-29): THE `x100 for the percent class` THIS LINE USED TO
+  // CARRY WAS A 100x ERROR, AND IT WAS LIVE. It came from the inference at :382 that
+  // "production's ln_*_level is 100*log", which production REFUTES in its own declaration
+  // comment (au_pac.mod:71): "dln_c // ... de-drifted Delta ln_c_level plus the %/q drift g_y;
+  // live uses take (dln_c - g_c) ...". The g CANCELS -- (dln_c - g_c) = Delta ln_c_level, a plain
+  // log difference -- so only the DRIFT CONSTANT is %/q and ln_c_level is FRACTION. The twin's
+  // /100 on au_g_c is a fact about the twin's own g constant, not about production's level.
+  // ⭐ IT COST THREE TIER-1 WALLS. STEP G routed this into the consumption target through
+  // fwstock_gap (0.95 carry) and wealth_gap (a_c_w = 0.1193); at x100 the loop drove the host's
+  // EFFECTIVE EC speed to b0_c x 7.16 = 1.436/quarter and every IRF peak in the battery moved to
+  // Q19x. At the right scale the loop is worth 0.0616 and the speed is 0.213. Arithmetic in
+  // research/dd_twin_m6_2026-08-29/PREREG_M6_S7G_CHAT_LIVE_TARGET.md §A3.
+  // ⚠ THE AU_PCOM_L x100 BRIDGES ARE A DIFFERENT CASE AND STAY: pcom_level IS percent, and
+  // production divides it by 100 itself (au_pac.mod:3385).
   [name='AU_S_H_GAP']
   AU_S_H_GAP = au_w_sav_l*AU_WT_H_REAL_GAP
              + au_w_sav_t*AU_TR_H_REAL_GAP
              + au_w_sav_p*AU_PROP_H_REAL_GAP
-             - au_c_share_sav*100*(log(AU_HH_COR) - AU_HH_OCOR_L);
+             - au_c_share_sav*(log(AU_HH_COR) - AU_HH_OCOR_L);
 
   // [H13] AGGREGATE household income (au_pac.mod:3406) -- transfers enter NET of the fiscal
   // component (production's Ricardian netting). IDENTITY.
@@ -755,11 +804,17 @@ model;
   // ⛔ The zero-weighted nfa_gdp leg is DROPPED rather than written out -- trap 11's condition
   // FAILS here because nfa_gdp does not exist in the twin and is STAGE 6's own object. That is
   // the i_lh treatment, and it is why this row is PARTIAL rather than PORT.
-  // ⭐ ln_ih_level is the housing QUANTITY leg (production's XM-P4). Same de-trending as [H12].
+  // ⭐ ln_ih_level is the housing QUANTITY leg (production's XM-P4). Same de-trending as [H12],
+  // and the SAME 100x correction at STEP G3 -- see [H12]'s note for the refutation. ⭐ The weights
+  // are their own confirmation: production loads kappa_ph = 1 on ph_gap, which its own dln_ph
+  // comment calls "fraction-class", against kappa_ihq = 0.1 here. At 100*log the QUANTITY leg
+  // would outweigh the PRICE leg 10:1 inside a composite wealth gap whose price leg carries the
+  // unit weight; at plain log it is 1:10, which is what a wealth gap dominated by revaluation
+  // looks like.
   [name='AU_WEALTH_GAP']
   AU_WEALTH_GAP = au_rho_wlth*AU_WEALTH_GAP(-1)
                 + (1 - au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)
-                                   + au_kappa_ihq*100*(log(AU_IH(-1)) - AU_IH_O(-1))
+                                   + au_kappa_ihq*(log(AU_IH(-1)) - AU_IH_O(-1))
                                    - au_kappa_debt*AU_D2Y_GAP(-1)
                                    + au_kappa_fw*AU_FWSTOCK_GAP(-1));
 

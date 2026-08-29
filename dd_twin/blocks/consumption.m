@@ -98,6 +98,19 @@ port.phi_fo_w_qn_m          = pprod('phi_fo') * pprod('w_qn_m');   % P63: the mi
 % companion holds wt_H_real_gap as a pure sink: FINDINGS_P52.md §2).
 port.alpha_c_wb             = pprod('alpha_c_wb');
 
+% ---- M6 STAGE 7 STEP G: production's LIVE c_hat income-composition tilts (au_pac.mod:2140) ----
+% READ, never typed. g7map is production name -> twin name; three are VERBATIM and one is
+% RENAMED, and the rename is a Check D necessity, not a style choice:
+% ⛔⛔ `a_c_w` is a SUBSTRING of this block's own `alpha_c_wb`, and Dynare's OLS parser resolves
+% parameter nodes with strfind (parse_ols_style_equation.m:322). THIS FILE CALLS dyn_ols, so
+% shipping the production name would have handed a 2-vector to a scalar test -- the M6 STAGE 5
+% crash, in the one block that still estimates. Verified collision-free against all 632
+% compiled twin parameters BEFORE the edit.
+g7map = {'beta_cl','beta_cl'; 'beta_ct','beta_ct'; 'beta_cp','beta_cp'; 'a_c_w','au_c_w'};
+for k = 1:size(g7map,1)
+    port.(g7map{k,2}) = pprod(g7map{k,1});
+end
+
 % ---- P52: the income base on DATA (the identity, evaluated on the dbase) ---------
 % AU_HH_YPOT = private domestic potential income, $bn. Both inputs are in dbase.mat at
 % this chain position (AU_YSTAR_L is built at the data stage, blocks/supply re-asserts
@@ -311,6 +324,121 @@ set_param_value('au_c_tw_y_live', a_c_yh*wpv(iY));
 % ⛔ au_c_tw_y / au_c_tw_u are RETIRED with the belief legs they carried (companion
 % a_c_y = a_c_u = 0). A declared-but-unread parameter is what Check N S3 exists to catch.
 
+% ---- ⭑⭑⭑ M6 STAGE 7 STEP G: the four income-composition tilts, LIVE TARGET ONLY -------------
+% ⛔⛔ The BELIEF target does NOT gain them and must not. Production's own Zimic split:
+% yh_inc_agg is HOST-ONLY, aux_consumption.mod:108-118 carries wt_H_real_gap as a pure SINK, the
+% frozen literal h_pac_c_var_wt_H_real_gap_lag_1 is EXACTLY 0, and dynare/aux/
+% zero_loaded_verdicts.txt records the seam as EXPECTED. Re-minting the companion with these
+% states would DIVERGE from production and Check B would only say so after the fact.
+% ⭐⭐⭐ DOCUMENTED NEGATIVE-CONTROL SWITCH (M6 STAGE 7, 2026-08-29). Setting the environment
+% variable AUSPAC_S7G_OFF zeroes STEP G's four income-composition tilts and leaves EVERYTHING
+% else -- including the STEP G3/G4 100x repairs in fiscal -- exactly as it is. It exists because
+% the 100x repair did NOT restore the TIER-1 walls that STEP G broke, and the only way to
+% attribute the break is to switch the four legs off WITHOUT reverting the rest.
+% ⛔ The C1/C3 controls are skipped when it is set, and the block report says so, so a probe run
+% can never be mistaken for a landed one.
+% AUSPAC_S7G_OFF = "1" or "all" zeroes all four; otherwise a comma-separated list of the twin
+% parameter names to zero, so one leg can be attributed at a time.
+g7_env = getenv('AUSPAC_S7G_OFF');
+g7_off = ~isempty(g7_env);
+g7_zero = {};
+if g7_off
+    if any(strcmpi(g7_env, {'1','all','true'}))
+        g7_zero = g7map(:,2)';
+    else
+        g7_zero = strtrim(strsplit(g7_env, ','));
+    end
+    assert(all(ismember(g7_zero, g7map(:,2)')), ...
+        'AUSPAC_S7G_OFF names a parameter that is not one of the four STEP G tilts.');
+end
+% ⛔⛔⛔ MEASURED REFUSAL (M6 STAGE 7 STEP G, 2026-08-29): beta_ct IS WIRED AT ZERO.
+% ⭐ THE ATTRIBUTION IS PER-LEG AND IT WAS MEASURED, NOT REASONED. Four pilot probes, each with
+% ONE tilt live and the other three zeroed (AUSPAC_S7G_OFF above), against PARITY 1:
+%     beta_cl ONLY  -> TIER 1 STRUCTURAL PASS, consumption peak  -1.089 % @Q15
+%     beta_cp ONLY  -> TIER 1 STRUCTURAL PASS, consumption peak  -0.666 % @Q14
+%     au_c_w  ONLY  -> TIER 1 STRUCTURAL PASS, consumption peak  -0.678 % @Q14
+%     beta_ct ONLY  -> ⛔ TIER 1 MISS, consumption peak -27.64 % @Q60 AND STILL GROWING, and
+%                        tot_parking's NO-SHOCK BASELINE STOPS SOLVING AT ANY PROBE HORIZON.
+% THREE OF THE FOUR LAND CLEANLY. THE FOURTH IS EXPLOSIVE AND TAKES THE STEP DOWN WITH IT.
+%
+% MECHANISM: beta_ct is the only tilt whose state closes a loop back through the FISCAL RULE.
+% AU_TR_H_REAL_GAP (fiscal.mod [H10]) reads
+%     (1 - rho_tr)*alpha_tr_tauG*(AU_TAU_G_GAP - AU_TAU_G_RES)/au_tau_G_ss
+% and au_tau_G_ss = 0.065, a 15.4x AMPLIFIER on the debt-stabilising tax gap; AU_TAU_G_GAP is
+% driven by AU_B_G, which reads consumption and GDP. So beta_ct closes
+%     consumption -> b_H/b_G -> tau_G -> transfers -> consumption.
+% Production carries the same loop and is stable in it; the twin is not, and the difference is
+% the twin's SUBSTITUTES on the other side of c_hat -- the collapsed 7-state pv chain in place of
+% production's pv_yh, and the estimated dd-trend AU_HH_OCOR_L in place of the de-drifted
+% potential ln_QN_cyc. ⭐ STEP E's own note predicted this row would be the one that bites:
+% "its tau_G leg is what makes fiscal consolidation reach household income".
+%
+% ⛔ NOT TUNED. Retuning beta_ct to whatever the walls tolerate is tuning to a scoreboard, ruled
+% against at P67D, and G5 forbids re-estimation. The leg is written OUT at zero -- trap 11's
+% "write the zero OUT when both objects exist" -- so the equation keeps production's SHAPE and
+% the refusal is visible in the .mod rather than hidden by an absent term.
+% ⚖ RAISED FOR THE PRINCIPAL AS G24. It is the first row in this programme refused because the
+% TWIN'S SURROUNDING STRUCTURE cannot carry production's own coefficient, as opposed to a missing
+% state or a closed ruling.
+g7_refused = {'beta_ct'};
+for k = 1:size(g7map,1)
+    if ismember(g7map{k,2}, g7_zero) || ismember(g7map{k,2}, g7_refused)
+        set_param_value(g7map{k,2}, 0);
+    else
+        set_param_value(g7map{k,2}, port.(g7map{k,2}));
+    end
+end
+if g7_off
+    fprintf('⚠⚠ STEP G NEGATIVE CONTROL ACTIVE (AUSPAC_S7G_OFF=%s): ZEROED %s. PROBE, not a landed configuration.\n', ...
+            g7_env, strjoin(g7_zero, ' '));
+end
+% ⭐ CONTROL C1 -- THE ADDING-UP RESTRICTION. beta_cl + beta_ct + beta_cp + a_c_w = 1 EXACTLY in
+% the compiled production model (measured: 1 - sum = 0.0, bit-exact), so the four legs are a pure
+% COMPOSITION TILT and the aggregate loading on yh_inc_agg is EXACTLY -1. This control fails on a
+% RESTRICTION OF PRODUCTION'S CALIBRATION, not on a threshold -- the structural kind trap 26
+% demands after STEP F's C3 tripped on rounding. ⛔ The STEP G driver said the sum was 0.9800.
+g7_sum = pval('beta_cl') + pval('beta_ct') + pval('beta_cp') + pval('au_c_w');
+g7_sw = [pprod('w_sav_L'), pprod('w_sav_T'), pprod('w_sav_P')];
+g7_sw = g7_sw / sum(g7_sw);
+% ⭐ COMPUTED FROM PRODUCTION, NOT FROM THE LIVE PARAMETERS, so the probe switch cannot leave it
+% undefined. The FIRST version of this control put g7_sw/g7_net INSIDE the `if ~g7_off` guard and
+% the negative-control run died on an undefined variable AFTER the block had already rewritten
+% its artefacts -- and the stale pilot_gate/monetary_irf reports then read as a clean PASS.
+% Rule 2 caught it on the mtime. A control that cannot survive its own probe is not a control.
+g7_net = [pprod('beta_cl') - g7_sw(1), pprod('beta_ct') - g7_sw(2), ...
+          pprod('beta_cp') - g7_sw(3), pprod('a_c_w')];
+% ⭐ C1 IS NOW TWO ASSERTIONS, AND THE SPLIT IS THE REFUSAL MADE MECHANICAL.
+% C1a is a fact about PRODUCTION and is unconditional: the four propensities sum to 1 EXACTLY.
+g7_prodsum = pprod('beta_cl') + pprod('beta_ct') + pprod('beta_cp') + pprod('a_c_w');
+fprintf('STEP G C1a production adding-up: sum = %.16f  (1 - sum = %+.3e)\n', g7_prodsum, 1 - g7_prodsum);
+assert(abs(g7_prodsum - 1) < 1e-12, ...
+    ['STEP G C1a: production''s four c_hat income-composition propensities sum to %.16f, not 1. ' ...
+     'They are an ADDING-UP RESTRICTION (the P1/F3 recomposition is a TILT, not a level change). ' ...
+     'A sum off 1 means a coefficient was misread or production has moved.'], g7_prodsum);
+if ~g7_off
+% C1b is a fact about the TWIN and it ENCODES THE REFUSAL: the wired subset must sum to exactly
+% 1 - beta_ct, so the aggregate loading on AU_YH_INC_AGG is -0.726524 rather than production's -1.
+% ⇒ the twin's c_hat is NOT a pure composition tilt any more: a COMMON move in all four income
+% gaps now shifts the target by -0.2735 x the common move, where production's shifts it by 0.
+% That is the DISCLOSED cost of the refusal and it is asserted rather than described.
+fprintf(['STEP G C1b twin wired: beta_cl %.16f + beta_ct %.16f (REFUSED) + beta_cp %.16f + au_c_w %.16f\n' ...
+         '                       = %.16f   (target 1 - beta_ct = %.16f)\n'], ...
+        pval('beta_cl'), pval('beta_ct'), pval('beta_cp'), pval('au_c_w'), g7_sum, 1 - pprod('beta_ct'));
+assert(pval('beta_ct') == 0, 'STEP G: beta_ct is the REFUSED leg and must be wired at exactly zero.');
+assert(abs(g7_sum - (1 - pprod('beta_ct'))) < 1e-12, ...
+    ['STEP G C1b: the twin''s wired tilts sum to %.16f, not 1 - beta_ct = %.16f. The refusal of ' ...
+     'beta_ct is the ONLY licensed departure from the adding-up restriction.'], ...
+    g7_sum, 1 - pprod('beta_ct'));
+% ⭐ CONTROL C3 -- THE TILT. Net loadings against the NORMALISED w_sav income shares. Fails
+% structurally if any share or propensity is misread; the sign pattern is the economics (the
+% labour MPC sits BELOW the labour income share, so a wage-led income mix tilts the target DOWN).
+fprintf(['STEP G C3 net tilts: wt %+.9f  (tr - tr_fisc) %+.9f  prop %+.9f  wealth %+.9f\n'], g7_net);
+assert(max(abs(g7_net - [-0.244553, +0.143188, -0.017967, +0.119332])) < 1e-6, ...
+    'STEP G C3: the net composition tilts are not the pre-registered values.');
+assert(all([pval('beta_cl') pval('beta_cp') pval('au_c_w')] ~= 0), ...
+    'STEP G: a WIRED income-composition tilt is EXACTLY zero -- the port did not land. (beta_ct is the refused leg and is zero BY DESIGN; see the g7_refused note.)');
+end   % ~g7_off
+
 % ---- host speeds PORTED (natives archived above) — then mint -------------------
 set_param_value('au_ecm_pac_consumption', port.au_ecm_pac_consumption);
 set_param_value('au_hh_cor_pac_L1',       port.au_hh_cor_pac_L1);
@@ -445,6 +573,48 @@ fprintf(fid, 'GROWTH states, not log levels):\n%s\n', ...
 fprintf(fid, 'growth-neutrality term:\n%s\n', ...
         fileread(fullfile('consumption','model','pac-expectations','pac_consumption-growth-neutrality-correction.inc')));
 fprintf(fid, '\npac.print on the composite target succeeded: %s\n', string(pacprint_ok));
+
+% ---- ⭑⭑⭑ M6 STAGE 7 STEP G section. Rule 16: INSERTED ABOVE the block's final token, because
+% run_step.sh reads every report with tail -1 and an appended section makes the token invisible.
+fprintf(fid, '\n=== M6 STAGE 7 STEP G — the LIVE c_hat income-composition tilts (au_pac.mod:2140) ===\n');
+fprintf(fid, 'PORTED (READ from model_object.json, never typed):\n');
+for k = 1:size(g7map,1)
+    fprintf(fid, '  %-10s = %+.16g   <- production %s%s\n', g7map{k,2}, pval(g7map{k,2}), ...
+            g7map{k,1}, repmat('   [RENAMED: Check D, a_c_w is a SUBSTRING of alpha_c_wb]', ...
+                               1, double(~strcmp(g7map{k,1}, g7map{k,2}))));
+end
+if g7_off
+    fprintf(fid, '\n⚠⚠ NEGATIVE CONTROL ACTIVE (AUSPAC_S7G_OFF): all four tilts ZEROED. PROBE RUN.\n');
+end
+fprintf(fid, '\n⭐ C1 ADDING-UP: the four propensities sum to %.16f (1 - sum = %+.3e).\n', g7_sum, 1 - g7_sum);
+fprintf(fid, '   That is a RESTRICTION, not a coincidence: production''s P1/F3 recomposition is a\n');
+fprintf(fid, '   pure COMPOSITION TILT, so the aggregate loading on yh_inc_agg is EXACTLY -1 and\n');
+fprintf(fid, '   a common move in all four income gaps contributes ZERO to the target.\n');
+fprintf(fid, '   ⛔ THE DRIVER SAID -0.9800. It is -1.0. Corrected in the record.\n');
+fprintf(fid, '\n⭐ C3 NET TILTS against the normalised w_sav shares [%.6f %.6f %.6f]:\n', g7_sw);
+fprintf(fid, '   wt_H %+.9f | (tr_H - tr_H_fisc) %+.9f | prop_H %+.9f | wealth %+.9f\n', g7_net);
+fprintf(fid, '   The labour MPC sits BELOW the labour income share, so a wage-led income mix\n');
+fprintf(fid, '   tilts the consumption target DOWN. That sign pattern is production''s, not a choice.\n');
+fprintf(fid, '\n⛔⛔ LIVE TARGET ONLY. The belief companion does NOT gain these states and must not:\n');
+fprintf(fid, '   yh_inc_agg is HOST-ONLY, aux_consumption.mod:108-118 holds wt_H_real_gap as a pure\n');
+fprintf(fid, '   SINK, h_pac_c_var_wt_H_real_gap_lag_1 = 0 EXACTLY, and zero_loaded_verdicts.txt\n');
+fprintf(fid, '   records the seam as EXPECTED. Production''s own Zimic split, not a simplification.\n');
+fprintf(fid, '\n⛔ HOST LEGS NOT WIRED, AND THE REASON IS THAT THEY ARE DEAD: production''s ln_c_level\n');
+fprintf(fid, '   carries the same states again at b_HtM = b_HtM_tr = b_HtM_pr = alpha_c_w = 0,\n');
+fprintf(fid, '   all four EXACTLY zero in the compiled model. Measured: %g %g %g %g.\n', ...
+        pprod('b_HtM'), pprod('b_HtM_tr'), pprod('b_HtM_pr'), pprod('alpha_c_w'));
+fprintf(fid, '\n⚠ NO dbase HISTORY IS BUILT FOR THE SIX NEW varexo, DELIBERATELY. consumption.m loads\n');
+fprintf(fid, '   dbase.mat (the COLD bridge, 104 series) where every other block loads\n');
+fprintf(fid, '   dbase_updated.mat, so this block can never see fiscal''s output. The states enter\n');
+fprintf(fid, '   ONLY AU_HH_TARGET_LIVE, which is neither dyn_ols-estimated nor equation.evaluate''d.\n');
+fprintf(fid, '   ⇒ G22 (a second consumption pass) is NOT needed if this block completes. That is\n');
+fprintf(fid, '   the step''s P1, and the cold-start battery is its acceptance test.\n');
+fprintf(fid, '\n⚠ G23 RAISED, NOT FIXED: this equation''s PRE-EXISTING gap legs are CONTEMPORANEOUS\n');
+fprintf(fid, '   where production''s c_hat lags EVERY regressor (live :2140 and companion\n');
+fprintf(fid, '   aux_consumption.mod:231 both). The anchor leg AU_HH_OCOR_L does carry production''s\n');
+fprintf(fid, '   timing, so inside one equation the anchor matches c_hat(t) and the gap legs match\n');
+fprintf(fid, '   c_hat(t+1). STEP G''s four new legs are written at (-1), production-verbatim.\n');
+
 fprintf(fid, '\nCONSUMPTION BLOCK: PORTED + MINTED\n');
 fclose(fid);
 
@@ -461,6 +631,20 @@ cherrypick('consumption', fullfile('..', 'simulation', 'estimation', 'consumptio
 % AU_YHAT_NMK_GAP and AU_YHAT_DW_GAP into a LIVE equation, and both are EXOGENOUS in the joint
 % model, so 27.8 % of the live income channel was multiplied by states that do not move.
 % Same Zimic idiom as AU_TAU_PAYG_LIVE and AU_HH_TARGET_LIVE, two lines up.
+
+% ---- ⭐ CONTROL C2 (M6 STAGE 7 STEP G): THE WIRING MUST HAVE LANDED, AND IT MUST FAIL IF INERT.
+% Pre-edit negative control, verified 2026-08-29 11:23: all five cherrypicked consumption/*.inc
+% returned 0 occurrences of all six names, so a pass here is evidence the wiring landed rather
+% than evidence it was always there.
+g7_inc = fileread(fullfile('..', 'simulation', 'estimation', 'consumption', 'model.inc'));
+g7_need = {'AU_WT_H_REAL_GAP','AU_TR_H_REAL_GAP','AU_PROP_H_REAL_GAP', ...
+           'AU_YH_INC_AGG','AU_TR_H_FISC','AU_WEALTH_GAP'};
+for k = 1:numel(g7_need)
+    assert(contains(g7_inc, g7_need{k}), ...
+        ['STEP G C2: %s is absent from the cherrypicked consumption/model.inc -- the live ' ...
+         'target legs did not reach the joint model.'], g7_need{k});
+end
+fprintf('STEP G C2 wiring: all 6 household states present in cherrypicked consumption/model.inc\n');
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('consumption block: ported, minted, cherrypicked, dbase_updated saved\n');

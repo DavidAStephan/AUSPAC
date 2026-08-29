@@ -18,8 +18,25 @@
 # .mod files; equations I could not defend are deliberately LEFT OUT and report UNADJUDICATED.
 
 # ---- consumption -------------------------------------------------------------------------------
+# ⛔⛔⛔ M6 STAGE 7 STEP G (2026-08-29): THIS `PORT` LINE IS FALSE TODAY, AND IT IS CHECK C's OWN
+# STATED LIMIT REALISED -- "relation = PORT is a human claim ... A wrong PORT line would pass."
+# Production's ln_c_level (au_pac.mod:2134) carries THREE LIVE legs the twin's host does not:
+#   alpha_DSR*((DSR_gap - DSR_gap(-1))/100)          = -0.1006, state AU_DSR_GAP     (STEP F)
+#   alpha_dep*((dep_inc_gap - dep_inc_gap(-1))/100)  = +0.05,   state AU_DEP_INC_GAP (STEP F)
+#   alpha_c_wb*(w_sav_T/w_sav_L)*diff(tr_H_real_gap(-1)) = 0.18 x 0.171875, state AU_TR_H_REAL_GAP
+# ⭐ AU_DSR_GAP and AU_DEP_INC_GAP are read by NOTHING in the joint model -- live states with real
+# production coefficients, sitting inert. That is Check J's class one level up, in a place neither
+# Check J nor the twin's Check F looks: a LIVE HOST LEG. The register argues the opposite in its own
+# b2_c adjudication ("the cash-flow channel remains explicit in alpha_DSR/alpha_dep, MARTIN-sized"),
+# so the twin has no consumption cash-flow channel at all.
+# ⛔ NOT DEMOTED TO PARTIAL, and the reason is G7: demoting drops COVERAGE 94 -> 93 and breaks Check
+# C's monotone ratchet, which no session may re-pin. The constructive fix is to LAND the three legs
+# (STEP G2, pre-registered at research/dd_twin_m6_2026-08-29/PREREG_M6_S7G2_HOST_CASHFLOW.md and NOT
+# executed this session -- STEP G's own wall break consumed the batteries). ⚖ FOR THE PRINCIPAL:
+# either land G2 or rule the demotion, but this line must not stay unexamined a third session.
 ln_c_level | AU_HH_COR | PORT | PAC host; speeds ported P56/P63 (consumption_block_report: PORT LANDED to 1e-12)
-c_hat | AU_HH_TARGET | PARTIAL | the NW-L wealth/HtM/DSR/deposit/property-income legs are absent (UP-consumption-remainder), and phi_fo's mining slice of the income base is owed
+c_hat | AU_HH_TARGET | PARTIAL | au_pac.mod:2140. M6 STAGE 7 STEP G (2026-08-29) LANDED THREE OF THE FOUR INCOME-COMPOSITION TILTS into the LIVE target -- beta_cl on wt_H_real_gap, beta_cp on prop_H_real_gap, a_c_w on wealth_gap, each net of yh_inc_agg, at production's exact values. The states landed at STEPS E/F. ⭐ The four propensities sum to EXACTLY 1.0 in production (bit-exact), an ADDING-UP RESTRICTION making the block a pure COMPOSITION TILT; the driver that scoped the step said 0.9800. ⛔ STILL PARTIAL, NOW FOR TWO NAMED REASONS. (1) beta_ct IS A MEASURED REFUSAL: per-leg pilot probes put it ALONE at PARITY 1 TIER 1 MISS with consumption -27.64 % @Q60 and tot_parking's no-shock baseline failing to solve, because it is the only tilt closing a loop through the fiscal rule (consumption -> b_H/b_G -> tau_G -> tr_H -> consumption, 15.4x amplified by /tau_G_ss). Wired at zero, NOT tuned; twin_structure_pin S4:beta_ct carries it OPEN; G24. (2) the pv_yh leg: production's a_c_yh*yh_ratio_hat + a_c_yh*a_c_pv*(pv_yh - yh_ratio_hat) collapses to pv_yh(-1) EXACTLY at a_c_yh = a_c_pv = 1, where the twin runs a 7-state pv reduced form -- b_*-blocked, STAGE 8a. ⚠ ALSO OWED, and it is NOT a coefficient: the twin's pre-existing gap legs are CONTEMPORANEOUS where production lags every c_hat regressor (G23); STEP G's own four legs are at (-1), production-verbatim.
+# ⛔⛔ ln_c_level's PORT LINE IS FALSE TODAY AND IS LEFT UNCHANGED DELIBERATELY -- see the note above it.
 yh_ratio_hat | AU_YH_RATIO | PORT | belief-companion income-ratio state
 tau_PAYG_gap | AU_TAU_PAYG_GAP | PORT | LIVE since §1.-137
 tau_GST_gap | AU_TAU_GST_GAP | PORT | M6 STAGE 7 STEP D, 2026-08-29. The SIBLING of the row above and adjudicated on the same ground: the identical law shape, the SAME alpha_tau, and an IDENTICAL dependency set (eps_*, yhat_au). ZIMIC SPLIT, both forms ported to their two homes -- belief AR(1) (aux_pQ_nm.mod:208) into the companion the mint sees, live +alpha_tau*yhat_au(-1) (au_pac.mod:3345) into the joint model, exactly as production's own comment at :3345 prescribes. Check B: the slot reads 0.014476 against production's frozen 0.014476, ratio 1.00. WALL 1 replication 0.000e+00. ⛔ THE 'no GST series' BLOCKER THAT BLOCKED THIS ROW FOR FIVE WEEKS WAS REFUTED WITHOUT NEW DATA: the state needs no series -- its history is generated from production's own live law on AU_Y_GAP with zero innovations, the construction the sibling has used since M3. ⚠ AND THE Check B RATIO CANNOT SETTLE THE STATE'S UNIT CLASS, which is why no claim about it is made here: the h-loading is a function of the companion's COEFFICIENT matrix, not its data, so the slot reads 1.00 for any class chosen. The construction is unit-COVARIANT instead. See research/dd_twin_m6_2026-08-29/PREREG_M6_S7D_TAU_GST.md §1.

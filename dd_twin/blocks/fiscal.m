@@ -129,8 +129,8 @@ for t = e7t0:e7t1
     dlnIH = log(E.AU_IH(t)) - log(E.AU_IH(t-1));
 
     % --- SCC 1: {b_G, tau_G, w_G} solved in closed form (see fiscal.mod [S7]/[S8]/[S13])
-    X = - pval('au_w_gc')*100*(dlnG  - gg) ...
-        - pval('au_w_gi')*100*(dlnIG - gg) ...
+    X = - pval('au_w_gc')*(dlnG  - gg) ...   % STEP G4: x100 removed, see fiscal.mod [S7]
+        - pval('au_w_gi')*(dlnIG - gg) ...
         + pval('au_alpha_bG_y')*yg ...
         + iG(t)/100*(wGss + wG(t-1)) ...
         + pval('au_w_c')*E.AU_TAU_GST_GAP(t) ...
@@ -145,9 +145,9 @@ for t = e7t0:e7t1
     tGr(t) = ((1-r1)*tGr(t-1) + r2*rev(t)/100 + r1*kap*wGr(t-1)) / (1 + r2);
     wGr(t) = ero*wGr(t-1) - tGr(t) + rev(t)/100;
 
-    bF(t) = -pval('au_w_ib')*100*(dlnIB - gib) - tF(t) + iF(t)/100*wFss;
-    bH(t) =  pval('au_w_c')*(yg - 100*(dlnC - gc)) ...
-           - pval('au_w_ih')*100*(dlnIH - gih) + iH(t)/100*(-(wFss + wGss + wNss));
+    bF(t) = -pval('au_w_ib')*(dlnIB - gib) - tF(t) + iF(t)/100*wFss;   % STEP G4: x100 removed
+    bH(t) =  pval('au_w_c')*(yg - (dlnC - gc)) ...                     % STEP G4: x100 removed
+           - pval('au_w_ih')*(dlnIH - gih) + iH(t)/100*(-(wFss + wGss + wNss));
     bN(t) =  iN(t)/100*wNss;                      % structural zero (w_N_ss = 0)
     wF(t) = rws*wF(t-1) + bF(t);
     wH(t) = rws*wH(t-1) + bH(t);
@@ -257,8 +257,10 @@ f7t0 = find(f7ok, 1, 'first'); f7t1 = find(f7ok, 1, 'last');
 assert(~isempty(f7t0) && f7t1 > f7t0 + 8, 'fiscal STEP F: no usable window for the household chain');
 
 % ⭐⭐⭐ CONTROL C3, ON THE DATA, BEFORE THE MODEL RUNS — AND IT FIRED ON ITS FIRST RUN.
-% WHAT IT GUARDS: production's ln_c_level / ln_ih_level are STATIONARY, SS = 0, 100*log objects
-% (each EC-corrects to a stationary target inside production). The twin's AU_HH_COR / AU_IH are
+% WHAT IT GUARDS: production's ln_c_level / ln_ih_level are STATIONARY, SS = 0 objects that each
+% EC-correct to a stationary target inside production. ⛔ STEP G4 CORRECTION: they are PLAIN LOGS,
+% not "100*log" as this comment said -- au_pac.mod:71 and :2353 settle it and the eight x100
+% factors that inference produced are gone. The twin's AU_HH_COR / AU_IH are
 % RAW TRENDING $bn levels whose logs EC to the TRENDING dd-targets AU_HH_OCOR_L / AU_IH_O, so the
 % structural counterpart is the EC GAP log(X) - X_O. Getting that wrong would route an I(1) object
 % into wealth_gap and s_H_gap — which production's own wealth_gap comment forbids in terms ("the
@@ -325,7 +327,7 @@ for t = f7t0:f7t1
     blr(t)  = pval('au_rho_blr')*blr(t-1)  + (1-pval('au_rho_blr'))*(E2.AU_I_LH(t) - f7_lh_anchor);
     mapi(t) = pval('au_rho_mapi')*mapi(t-1)+ (1-pval('au_rho_mapi'))*E2.AU_PH_GAP(t);
     dlnih   = log(E2.AU_IH(t)) - log(E2.AU_IH(t-1));
-    mapu(t) = pval('au_rho_mapu')*mapu(t-1)+ (1-pval('au_rho_mapu'))*100*(dlnih - gih);
+    mapu(t) = pval('au_rho_mapu')*mapu(t-1)+ (1-pval('au_rho_mapu'))*(dlnih - gih);   % STEP G4: x100 removed
     dyb(t)  = dyb(t-1);
     tog(t)  = pval('au_rho_to')*tog(t-1) + pval('au_a_to_ph')*E2.AU_DLN_PH(t-1) ...
             - pval('au_a_to_stamp')*E2.AU_TAU_STAMP_GAP(t-1) - pval('au_a_to_r')*(ig1/100);
@@ -341,7 +343,7 @@ for t = f7t0:f7t1
     d2y(t)  = pval('au_rho_d2y')*d2y(t-1) + pval('au_a_d2y_to')*tog(t-1);
     depi(t) = pval('au_rho_dep_inc')*depi(t-1) + (1-pval('au_rho_dep_inc'))*pval('au_dep2y_ss')*idep(t);
     shg(t)  = pval('au_w_sav_l')*wth(t) + pval('au_w_sav_t')*trh(t) + pval('au_w_sav_p')*prh(t) ...
-            - pval('au_c_share_sav')*100*(log(E2.AU_HH_COR(t)) - E2.AU_HH_OCOR_L(t));
+            - pval('au_c_share_sav')*(log(E2.AU_HH_COR(t)) - E2.AU_HH_OCOR_L(t));   % STEP G3: the x100 removed, see fiscal.mod [H12]
     yhi(t)  = (pval('au_w_sav_l')*wth(t) + pval('au_w_sav_t')*(trh(t) - trH(t)) ...
              + pval('au_w_sav_p')*prh(t))/wsum;
     % ---- wave 3
@@ -353,7 +355,7 @@ for t = f7t0:f7t1
     % ---- wave 4
     wlt(t)  = pval('au_rho_wlth')*wlt(t-1) + (1-pval('au_rho_wlth'))* ...
               (pval('au_kappa_ph')*E2.AU_PH_GAP(t-1) ...
-             + pval('au_kappa_ihq')*100*(log(E2.AU_IH(t-1)) - E2.AU_IH_O(t-1)) ...
+             + pval('au_kappa_ihq')*(log(E2.AU_IH(t-1)) - E2.AU_IH_O(t-1)) ...   % STEP G3: the x100 removed
              - pval('au_kappa_debt')*d2y(t-1) + pval('au_kappa_fw')*fws(t-1));
 end
 
@@ -600,11 +602,44 @@ end
 fprintf(fid, '\n=== DERIVED, STEP F ===\n');
 fprintf(fid, '  %-24s = %+.16g   <- i_ss + (1-omega_lh)*tp_ss + spread_lh (au_pac.mod:3614)\n', 'au_lh_anchor', pval('au_lh_anchor'));
 
+% ---- ⭐⭐⭐ CONTROL E1 (M6 STAGE 7 STEP G4): THE 100x CANNOT COME BACK SILENTLY -------------
+% STEP F bridged production's ln_*_level and (dln_z - g_z) objects with a x100 on the inference
+% that "production's ln_*_level is 100*log". Production REFUTES it in its own declaration comment
+% (au_pac.mod:71): dln_c is "de-drifted Delta ln_c_level plus the %/q drift g_y; live uses take
+% (dln_c - g_c)" -- the drift cancels, only the CONSTANT is %/q, and the deviation is a plain log
+% difference. EIGHT factors carried the error; two were LIVE through the STEP G c_hat wiring and
+% a third (AU_B_G) became live through it, and together they cost three TIER-1 walls.
+% ⛔ This assertion re-reads THIS BLOCK'S OWN .mod and fails if any `100*` multiplies a log
+% difference or an O-target deviation again. It fails STRUCTURALLY -- on the presence of a token,
+% not on a threshold. NEGATIVE CONTROL: it fired on 8 hits on the file as it stood before STEP G3.
+% ⚠ The AU_PCOM_L bridges are DELIBERATELY EXEMPT and must stay: pcom_level really is percent and
+% production divides it by 100 itself (au_pac.mod:3385). They are matched by PCOM_OK below.
+f7_src   = fileread('fiscal.mod');
+f7_body  = regexprep(f7_src, '(?m)^\s*//.*$', '');            % strip comment lines
+f7_hits  = regexp(f7_body, '100\s*\*\s*\(\s*(diff\s*\(\s*)?log\s*\(', 'match');
+assert(isempty(f7_hits), ...
+    ['STEP G4 CONTROL E1: %d surviving `100*(log(...)` or `100*(diff(log(...))` factor(s) in ' ...
+     'fiscal.mod. Production''s ln_*_level are PLAIN LOGS and (dln_z - g_z) is FRACTION ' ...
+     '(au_pac.mod:71, :2353). A x100 here is a 100x error, not a bridge.'], numel(f7_hits));
+% ⭐⭐⭐ E1b — AND THE SAME TEST ON THIS FILE. The .mod and this script's MATLAB replication of it
+% are TWO ENCODINGS OF ONE EQUATION SET, and STEP G4's first battery died because I fixed the .mod
+% and left the replication at x100: WALL 1 caught it at 6.742e-04 against a 1e-6 wall, one whole
+% battery late. A guard that reads only one of the two files cannot see that class.
+f7_mbody = regexprep(fileread('fiscal.m'), '(?m)^\s*%.*$', '');       % strip comment lines
+f7_mhits = regexp(f7_mbody, '100\s*\*\s*\(\s*(dln|log\s*\()', 'match');
+assert(isempty(f7_mhits), ...
+    ['STEP G4 CONTROL E1b: %d surviving `100*(dln...` or `100*(log(...` factor(s) in fiscal.m. ' ...
+     'The .mod and this replication must encode the SAME equation; WALL 1 catches the ' ...
+     'divergence, but only after a full battery.'], numel(f7_mhits));
+fprintf('STEP G4 E1: no surviving x100 on a log-level or log-difference object in fiscal.mod OR fiscal.m\n');
+
 fprintf(fid, '\n⭐ UNITS — every regressor bridged into PRODUCTION''s own class, coefficient VERBATIM.\n');
 fprintf(fid, '  yhat_au FRACTION -> AU_Y_GAP FRACTION : no bridge\n');
 fprintf(fid, '  dln_x - g_x PERCENT -> diff(log)-g/100 : x100. MEASURED, not argued — production\n');
 fprintf(fid, '    yhat_dom (:3110) and the twin''s AU_YHAT_DOM share the coefficient and differ by\n');
-fprintf(fid, '    /100 on the regressor, so production''s ln_*_level is 100*log.\n');
+fprintf(fid, '    /100 on the regressor. ⛔ STEP G4: the CONCLUSION drawn from that in STEP F --\n');
+fprintf(fid, '    "so production''s ln_*_level is 100*log" -- is REFUTED; see the STEP G3/G4\n');
+fprintf(fid, '    section below. The /100 is a fact about the TWIN''s own g constant.\n');
 fprintf(fid, '  pcom_level PERCENT, SS=0 -> AU_PCOM_L RAW log : x100 AND de-meaned by\n');
 fprintf(fid, '    the DECLARED NORMALISATION au_pcom_norm — value and reason in the DERIVED\n');
 fprintf(fid, '    section above, at full precision.\n');
@@ -638,6 +673,28 @@ for i = 1:numel(M_.param_names)
         fprintf(fid, '  %-52s = %+.16f\n', nm, M_.params(i));
     end
 end
+fprintf(fid, '\n⭐⭐⭐ M6 STAGE 7 STEP G3/G4 — EIGHT 100x FACTORS REMOVED, AND THE INFERENCE THAT\n');
+fprintf(fid, 'PUT THEM HERE IS REFUTED BY PRODUCTION''S OWN WORDS.\n');
+fprintf(fid, '  STEP F argued [stated]: "production yhat_dom (:3110) and the twin''s AU_YHAT_DOM\n');
+fprintf(fid, '  share the coefficient and differ by /100 on the regressor, SO production''s\n');
+fprintf(fid, '  ln_*_level is 100*log and its dln_* are %%/q." The measurement is right; the\n');
+fprintf(fid, '  INFERENCE IS BACKWARDS. au_pac.mod:71 declares dln_c as "de-drifted Delta\n');
+fprintf(fid, '  ln_c_level plus the %%/q drift g_y; live uses take (dln_c - g_c)", and :2353 gives\n');
+fprintf(fid, '  dln_c = (ln_c_level - ln_c_level(-1)) + g_y with g_c = g_y = 0.75. The drift\n');
+fprintf(fid, '  CANCELS. Production needs no bridge; the TWIN needs /100 on its own g CONSTANT.\n');
+fprintf(fid, '  ⇒ (dln_z - g_z) is FRACTION for every z and ln_*_level are PLAIN LOGS.\n');
+fprintf(fid, '  REMOVED: [H12] AU_S_H_GAP, [H17] AU_WEALTH_GAP (LIVE via STEP G, G3);\n');
+fprintf(fid, '           [S7] AU_B_G x2, [S9] AU_B_H x2, [S8] AU_B_F, [H5] AU_MAPU_HAT (G4).\n');
+fprintf(fid, '  ⛔ NOT TOUCHED, and the contrast is the point: the AU_PCOM_L x100 in\n');
+fprintf(fid, '  AU_REV_RES_GAP and AU_PROP_H_REAL_GAP are CORRECT -- pcom_level IS percent and\n');
+fprintf(fid, '  production divides it by 100 itself (:3385). One bridge wrong, one right.\n');
+fprintf(fid, '  ⚖ G21 IS WITHDRAWN. It raised b_H''s w_c*(yhat_au - (dln_c - g_c)) as a 100x seam\n');
+fprintf(fid, '  INSIDE PRODUCTION. There is none: both legs are fraction. The seam was the twin''s.\n');
+fprintf(fid, '  ⭐ AU_B_G WAS NOT A SINK. It feeds AU_TAU_G_GAP -> AU_TR_H_REAL_GAP -> the LIVE\n');
+fprintf(fid, '  c_hat at beta_ct -- a path STEP G opened. At x100 a 1%% government-consumption\n');
+fprintf(fid, '  growth deviation moved the consumption target by -0.176 in LOG units.\n');
+fprintf(fid, '  E1 above now re-reads this .mod and refuses to let the factor return.\n');
+
 fprintf(fid, '\nFISCAL BLOCK: PORTED\n');
 fclose(fid);
 

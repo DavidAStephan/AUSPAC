@@ -1,5 +1,5 @@
 dd-twin fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-08-29 10:46:22
+run stamp: 2026-08-29 13:17:33
 estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -109,7 +109,7 @@ plus a c_hat re-mint is what makes it live — a separate step, its own pre-regi
   yf_N         : = -tau_N, hence zero too.
   ⚠ trap 21 distinction: these zeros are EXPECTED and ADJUDICATED. A zero on AU_B_G
   would be a FAILED port. Both are asserted, in opposite directions.
-  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 4.280989e-01 > 0. PASSED.
+  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 8.225492e-03 > 0. PASSED.
 
 === M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (17 of 23 rows) ===
 au_pac.mod:3354-:3443. The other 6 sit in business_inv (2), dwelling (3), financial (1).
@@ -121,7 +121,7 @@ above, not assumed). ⇒ STEP F cannot move TOTALGAP either. ⭐ The c_hat RE-MI
 what makes BOTH steps live: beta_cl 0.5135 / beta_ct 0.2735 / beta_cp 0.0937 /
 a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc direct.
 ⭐ CONTROLS (each must FAIL if the chain is inert): std(AU_WT_H_REAL_GAP) = 1.344135e-02,
-  std(AU_WEALTH_GAP) = 1.834789e+00. Both > 0. PASSED.
+  std(AU_WEALTH_GAP) = 3.984861e-02. Both > 0. PASSED.
 ⭐⭐⭐ CONTROL C3, ON THE DATA, AND IT FIRED ON ITS FIRST RUN — the abort is on the record.
   It guards the two seams where production's ln_c_level / ln_ih_level are STATIONARY
   SS=0 objects and the twin's AU_HH_COR / AU_IH are RAW TRENDING levels. Getting it
@@ -200,7 +200,9 @@ a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc dir
   yhat_au FRACTION -> AU_Y_GAP FRACTION : no bridge
   dln_x - g_x PERCENT -> diff(log)-g/100 : x100. MEASURED, not argued — production
     yhat_dom (:3110) and the twin's AU_YHAT_DOM share the coefficient and differ by
-    /100 on the regressor, so production's ln_*_level is 100*log.
+    /100 on the regressor. ⛔ STEP G4: the CONCLUSION drawn from that in STEP F --
+    "so production's ln_*_level is 100*log" -- is REFUTED; see the STEP G3/G4
+    section below. The /100 is a fact about the TWIN's own g constant.
   pcom_level PERCENT, SS=0 -> AU_PCOM_L RAW log : x100 AND de-meaned by
     the DECLARED NORMALISATION au_pcom_norm — value and reason in the DERIVED
     section above, at full precision.
@@ -231,5 +233,27 @@ cancel. Four objects are carried because production has four and yf_*/b_* read t
 separately, but they are identical. Disclosed rather than four copies pretending to differ.
 
 minted PAC expectation parameters:
+
+⭐⭐⭐ M6 STAGE 7 STEP G3/G4 — EIGHT 100x FACTORS REMOVED, AND THE INFERENCE THAT
+PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
+  STEP F argued [stated]: "production yhat_dom (:3110) and the twin's AU_YHAT_DOM
+  share the coefficient and differ by /100 on the regressor, SO production's
+  ln_*_level is 100*log and its dln_* are %/q." The measurement is right; the
+  INFERENCE IS BACKWARDS. au_pac.mod:71 declares dln_c as "de-drifted Delta
+  ln_c_level plus the %/q drift g_y; live uses take (dln_c - g_c)", and :2353 gives
+  dln_c = (ln_c_level - ln_c_level(-1)) + g_y with g_c = g_y = 0.75. The drift
+  CANCELS. Production needs no bridge; the TWIN needs /100 on its own g CONSTANT.
+  ⇒ (dln_z - g_z) is FRACTION for every z and ln_*_level are PLAIN LOGS.
+  REMOVED: [H12] AU_S_H_GAP, [H17] AU_WEALTH_GAP (LIVE via STEP G, G3);
+           [S7] AU_B_G x2, [S9] AU_B_H x2, [S8] AU_B_F, [H5] AU_MAPU_HAT (G4).
+  ⛔ NOT TOUCHED, and the contrast is the point: the AU_PCOM_L x100 in
+  AU_REV_RES_GAP and AU_PROP_H_REAL_GAP are CORRECT -- pcom_level IS percent and
+  production divides it by 100 itself (:3385). One bridge wrong, one right.
+  ⚖ G21 IS WITHDRAWN. It raised b_H's w_c*(yhat_au - (dln_c - g_c)) as a 100x seam
+  INSIDE PRODUCTION. There is none: both legs are fraction. The seam was the twin's.
+  ⭐ AU_B_G WAS NOT A SINK. It feeds AU_TAU_G_GAP -> AU_TR_H_REAL_GAP -> the LIVE
+  c_hat at beta_ct -- a path STEP G opened. At x100 a 1% government-consumption
+  growth deviation moved the consumption target by -0.176 in LOG units.
+  E1 above now re-reads this .mod and refuses to let the factor return.
 
 FISCAL BLOCK: PORTED

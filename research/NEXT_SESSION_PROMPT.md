@@ -1,20 +1,33 @@
-# ⛔⛔ NEXT SESSION — M6 STAGE 7 **STEP G**: THE `c_hat` LIVE-TARGET WIRING. It is an ARCHITECTURE step, not a port, and §3 tells you why. Then STAGE 8, then STAGE 6.
+# ⛔⛔ NEXT SESSION — M6 STAGE 7 **STEP G2** (the `ln_c_level` cash-flow legs, pre-registered and unexecuted), then the 32 one-hop rows, then STAGE 8. ⚖ **AND FOUR GATE ROWS ARE WAITING, ONE OF THEM ON WORK ALREADY LANDED.**
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin: `endo 275 (aux 63) | exo 100 | param 632`, `mod_sha1 400c7573e58a` | repo-head: 6928a6c0 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-29 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin: `endo 275 (aux 63) | exo 100 | param 636`, `mod_sha1 6c6ad151a220` | repo-head: f1c94ba3 + DIRTY | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-29 -->
 
 **Invoke in a NEW session:** *"read and implement research/NEXT_SESSION_PROMPT.md"*
 
-Successor to **STEP E** (fiscal sector accounts, §1.-198), **STEP F** (household income/wealth
-chain, §1.-199) and **STEP H** (four financial rows, §1.-200) — all DONE and all **uncommitted**.
-⭐ **All three are reproducibility-SEALED** (rule 9): two batteries each, 136 legs identical
-run-to-run, token blocks differing only in the tag name. Earlier drivers remain the
-record: `git show 6928a6c0:research/NEXT_SESSION_PROMPT.md`.
+Successor to **STEP G** (§1.-201), which landed three of production's four `c_hat` income-composition
+tilts, **refused the fourth on a measurement**, and removed **eight 100× factors** from `fiscal`.
+STEPS D/E/F/H are committed and pushed at `f1c94ba3`; **STEP G's tree is dirty and uncommitted.**
+Earlier drivers remain the record: `git show f1c94ba3:research/NEXT_SESSION_PROMPT.md`.
 `WORKFLOW_dd_twin_M6_STAGES_6_TO_8.md`, `WORKFLOW_dd_twin_M6_LONG_RUN.md` §0/§2/§4/§6 and
-`WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md` are live — ⛔ **but see §2: that workflow now has THREE
-statements this programme has measured to be false, and one of them is in the previous driver I
-wrote myself.**
+`WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md` are live — with the corrections in §2.
 
-⛔ **READ §5 BEFORE TOUCHING ANYTHING.** Rules 14–16 are new and each one was paid for.
+⛔ **READ §5 BEFORE TOUCHING ANYTHING.** Rules 18–20 are new and each one was paid for.
+
+---
+
+## §0.5 ⚖⚖⚖ START HERE — FOUR THINGS ARE THE PRINCIPAL'S, AND ONE OF THEM DECIDES WHETHER LAST SESSION'S WORK STAYS
+
+| # | question | what happens if it is not answered |
+|---|---|---|
+| **G19** ⚖⚖ | **DO THE RATCHETS BIND OR DISCLOSE?** ⭐ **STEP G MOVED THEM: `TOTALGAP` 99 → 100, `INSIDE` 12 → 11, `shock_battery` TIER 1 MISS 12 → 14.** It was landed under the standing default **DISCLOSE** and stop-list rule 3. **If the ruling is BIND, STEP G must be reverted** — `AUSPAC_S7G_OFF=all` reproduces the pre-STEP-G behaviour exactly and the revert is one line in `consumption.m`. | the twin ships a step that made its headline ratchet worse |
+| **G24** ⚖⚖ **NEW** | **IS THREE-QUARTERS OF A COMPOSITION TILT BETTER THAN NONE?** `beta_ct` is refused on a measurement (§1.-201(2)); the twin's `yh_inc_agg` loading is **−0.7265** where production's is **−1.0**, so a common income move shifts the twin's target where production's does not. The alternative is to revert all four and wait for STAGE 8a. | a disclosed asymmetry stays in the live target |
+| **G25** ⚖ **NEW** | ⛔ **`ln_c_level`'s `PORT` LINE IS FALSE TODAY** (§1.-201(5)). Land **STEP G2** — pre-registered at `research/dd_twin_m6_2026-08-29/PREREG_M6_S7G2_HOST_CASHFLOW.md` — or **rule the demotion to `PARTIAL`**, which costs COVERAGE 94 → 93 and breaks Check C's ratchet (G7). | a false `PORT` line survives a third session |
+| **G10** ⚖ | `DDFORM` rows can never become `PORT`, so `COVERAGE = 100 %` is unreachable as written. **Unchanged since M6 opened.** | `DDFORM` keeps adding to nothing |
+
+⭐ **ANSWERED, NO RULING NEEDED — do not re-open:** **G22** (no second `consumption` pass: measured,
+§1.-201(6)). ⚖ **WITHDRAWN: G21** — it claimed a 100× seam inside production's `b_H`; there is none,
+the seam was the twin's, and the gate row was raised off an inference rather than a measurement.
+⚖ **CARRIED: G2, G5, G6, G7, G12, G13, G14, G16, G18, G20, G23.**
 
 ---
 
@@ -22,187 +35,81 @@ wrote myself.**
 
 | | value | how to re-verify |
 |---|---|---|
-| repo head | `6928a6c0` **+ an UNCOMMITTED STEP D+E+F tree** | `git log --oneline -1; git status --porcelain` |
-| twin joint model | `endo 275 (aux 63) | exo 100 | param 632`, `mod_sha1 400c7573e58a` | `build_joint` count line |
+| repo head | `f1c94ba3` **+ an UNCOMMITTED STEP G tree** | `git log --oneline -1; git status --porcelain` |
+| twin joint model | `endo 275 (aux 63) | exo 100 | param 636`, `mod_sha1 6c6ad151a220` | `build_joint` count line |
 | Check C | **COVERAGE 94/377 = 24.9 %**; SUBST 19, PARTIAL 56, DDFORM 13, **UNADJUDICATED 195** | `check_coverage.py` |
 | Check B | **MEAN(LIVE) 100.0 % / 99.9 % / sign 33-33 / missing 0** | `check_belief_fidelity.py` |
 | Check F | frozen **2** (`AU_G_GAP`, `AU_PI_M`) | `check_frozen_states.py` |
-| ratchets | `TOTALGAP` **100** (pin 99), `INSIDE` **11** (pin 12), DEFECT 35, UNPORTED 65 | `check_equivalence.py` |
-| guards | `B/C/D/F/L/R/S/T/V/Y` **PASS**; `X` **1 OPEN** (`S4:hpac_structural` — pre-existing, attributed, NOT re-pinned per G7); `Z`(38)/`U`/`W` FAIL, all pre-existing | the sweep in §5 |
+| ratchets | `TOTALGAP` **100** (pin 99), `INSIDE` **11** (pin 12), **DEFECT 37, UNPORTED 63** | `check_equivalence.py` |
+| guards | `B/C/D/F/L/R/S/T/V/Y` **PASS**; `X` **2 OPEN** (`S4:hpac_structural` pre-existing + **`S4:beta_ct`, seeded OPEN BY DESIGN** — a refused port is an unpaid debt, not an EXPECTED zero); `Z`(**40**)/`U`/`W` FAIL | the sweep in §5 |
 | production guards | Checks **E/I/J/M/N/P**, appendix B and 4.8 all **PASS** | untouched; re-run if you touch `dynare/` |
 
-⚠ **THE TREE IS DIRTY AND NOTHING IS COMMITTED. The human commits.** Three steps' work is
-uncommitted: STEP D (`tau_GST_gap`), STEP E (27 fiscal rows), STEP F (23 household rows).
+⚠ **THE TREE IS DIRTY AND STEP G IS UNCOMMITTED. The human commits.** STEPS D/E/F/H are in at
+`f1c94ba3`; the dirty tree is STEP G — three `c_hat` tilts, one measured refusal, eight 100×
+factors removed from `fiscal`, and the guard/pin updates that go with them.
 
 ---
 
-## §1 ⚖ GATES — carried: **G2, G5, G6, G7, G10, G12, G13, G14, G16, G18, G19, G20, G21.**
+## §1 ⚖ GATES — the live rows are in **§0.5**, at the top, because one of them decides whether STEP G stays.
 
-**G15 further discharged**: `s_bar` → STAGE 7 A/B/C → D → E → **F**; the order **7 → 8 → 6** stands.
-
-| # | question | ⭑ **DEFAULT** |
-|---|---|---|
-| **G10** ⚖ | `DDFORM` rows can never become `PORT`, so `COVERAGE = 100 %` is unreachable as written. **STILL THE PRINCIPAL'S.** | Proposed **(a) done reads `PORT + DDFORM`**. Until ruled, `DDFORM` adds to nothing. |
-| **G19** ⚖ | **DO THE RATCHETS BIND OR DISCLOSE?** ⭑ **STEPS D, E and F have now ALL failed to exercise it** — each moved `TOTALGAP` by zero, and E and F *could not* have moved it (§2). STEP C (`au_ih_ceg`, one line) remains the only test case. ⭐ **STEP G is the first step in three that WILL move it.** | ⭑ **DEFAULT: DISCLOSE.** |
-| **G20** ⚖ | `tau_GST_gap`'s unit class is internally inconsistent *inside production* (six FRACTION readings to two PERCENT). Ported verbatim at D/E/F, never adjudicated. | ⭑ **PORT VERBATIM AND DISCLOSE.** M8. |
-| **G21** ⚖ | `b_H` (`:3251`) subtracts a PERCENT from a FRACTION inside one bracket: `w_c*(yhat_au − (dln_c − g_c))`. Both classes MEASURED (§1.-198(6)). | ⭑ **SAME AS G20** — ported verbatim, each leg in its own production class. M8. |
-| **G22** ⭑⭑ **NEW** | ⭐ **DOES THE PILOT GET A SECOND `consumption` PASS?** STEP G needs one and the reason is a genuine **CYCLE** (§3.2), not a placement mistake. This changes the pilot's shape. | ⭑ **PROPOSED: yes, option (C) of §3.2, with a cold-start-equals-warm-start acceptance test.** Principal's call. |
+**G15 further discharged**: `s_bar` → STAGE 7 A/B/C → D → E → F → H → **G**; the order **7 → 8 → 6** stands.
 
 ---
 
-## §2 ⛔⛔ THREE MEASURED CORRECTIONS TO STANDING DOCUMENTS — read before re-scoping anything
+## §2 ⛔⛔ MEASURED CORRECTIONS TO STANDING DOCUMENTS — read before re-scoping anything
 
-1. ⛔⛔ **`M6_STAGES_6_TO_8.md` §3.1's acceptance clause is REFUTED** (§1.-198). It says *"Expect
-   `TOTALGAP` to move — this is the biggest live block left."* The sector accounts **are** the
-   biggest block left and are **NOT live in the twin**. Measured: **0 of 136 legs moved.**
-2. ⛔ **`M6_STAGES_6_TO_8.md` §3.3's row *"`nfa_gdp` blocks `wealth_gap` — STAGE 6"* is WRONG**
-   (§1.-199). **`kappa_nfa = 0` exactly**, a CLOSED item in CLAUDE.md's own list. `wealth_gap` was
-   never STAGE 6's and **is now ported**.
-3. ⛔⛔⛔ **AND ONE IN THE PREVIOUS DRIVER, WHICH I WROTE.** Its §3.2 says the `c_hat` re-mint
-   *"IS A BELIEF-CORE CHANGE AND THE ONLY STEP IN STAGE 7 THAT MOVES CHECK B."* **It is neither.**
-   Production's own comment (`aux/aux_consumption.mod:111–117`) and its Check J verdict
-   (`aux/zero_loaded_verdicts.txt:16`) both say the income-composition legs are a **DOCUMENTED
-   SEAM**: they live **only in the live `c_hat`**, never in the belief companion, and
-   `h_pac_c_var_wt_H_real_gap_lag_1 = 0` on **both** sides. ⇒ **STEP G does not touch the belief
-   core and does not move Check B. It moves `TOTALGAP`.** See §3.1.
+1. ⛔⛔ **`M6_STAGES_6_TO_8.md` §3.1's acceptance clause is REFUTED** (§1.-198): the sector accounts
+   are the biggest block left and were **NOT live in the twin** — 0 of 136 legs moved. ⭐ **STEP G
+   turned part of that block live** (`AU_B_G` reaches `c_hat` now), so the clause is now *conditionally*
+   true, for a reason the clause did not give.
+2. ⛔ **`M6_STAGES_6_TO_8.md` §3.3's `nfa_gdp` blocks `wealth_gap` row is WRONG** (§1.-199).
+   `kappa_nfa = 0` exactly; `wealth_gap` was never STAGE 6's and is ported.
+3. ⛔⛔⛔ **THE STEP G DRIVER (mine) HAD THREE ERRORS, ALL FOUND BEFORE EDITING** (§1.-201):
+   the four propensities sum to **1.0**, not 0.9800; the *"each new regressor must be a declared
+   component"* constraint governs the **belief** target, not the live one; and the `consumption`↔`fiscal`
+   **cycle does not bind** — `consumption.m` loads the COLD `dbase.mat`, so no history is needed and
+   **G22 needs no second pass.**
+4. ⛔⛔⛔ **`fiscal.mod:382`'s `[stated]` unit inference is REFUTED** and with it **G21**. Production's
+   `ln_*_level` are **plain logs**; only the drift constant is %/q, and it cancels
+   (`au_pac.mod:71`, `:2353`). Eight 100× factors removed. ⭐ **A gate row raised off an inference is
+   not evidence** — G21 stood for two weeks on one.
 
 ---
 
-## §3 THE WORK — STEP G, and it is the step that finally moves the IRFs
+## §3 THE WORK — in order
 
-### 3.1 ⭐⭐⭐ WHAT STEP G IS, EXACTLY
+### 3.1 ⭐ STEP G2, AND IT IS ALREADY PRE-REGISTERED
+`research/dd_twin_m6_2026-08-29/PREREG_M6_S7G2_HOST_CASHFLOW.md`, written and **not executed**.
+Three LIVE legs of production's `ln_c_level` the twin's host lacks, all three states already present:
+`alpha_DSR = −0.1006` on `(DSR_gap − DSR_gap(-1))/100`, `alpha_dep = +0.05` on the deposit analogue,
+and `alpha_c_wb*(w_sav_T/w_sav_L)` on `diff(tr_H_real_gap(-1))`. ⭐ **`AU_DSR_GAP` and
+`AU_DEP_INC_GAP` are read by NOTHING today.** ⚠ Read the prereg's §4 controls **and** rule 20 below:
+its D-controls were written before STEP G measured that a faithful port can be explosive, so **run
+the per-leg probes FIRST** (`AUSPAC_S7G_OFF` is the working precedent) rather than landing all three.
 
-Production's **live** consumption target `c_hat` (`au_pac.mod:2140`) carries four
-income-composition legs the twin does not have:
-
-```
-+ beta_cl*(wt_H_real_gap(-1)   - yh_inc_agg(-1))
-+ beta_ct*(tr_H_real_gap(-1)   - tr_H_fisc(-1) - yh_inc_agg(-1))
-+ beta_cp*(prop_H_real_gap(-1) - yh_inc_agg(-1))
-+ a_c_w  *(wealth_gap(-1)      - yh_inc_agg(-1))
-```
-
-⭐ **Every state on the right-hand side now EXISTS in the twin** — `wt_H_real_gap`,
-`tr_H_real_gap`, `prop_H_real_gap`, `yh_inc_agg`, `wealth_gap` landed at STEP F;
-`tr_H_fisc` at STEP E. **Their weights are live and substantial, measured from the compiled
-model:** `beta_cl = 0.5134840981707649`, `beta_ct = 0.273475702191506`,
-`beta_cp = 0.0937084573942923`, `a_c_w = 0.11933174224343678`.
-
-⛔ **THE BELIEF COMPANION MUST NOT GAIN THEM.** That is a **Zimic split**, and it is production's
-own design, not a simplification: `aux_consumption.mod` carries `wt_H_real_gap` as a **pure sink**
-(no companion equation reads it) precisely because `yh_inc_agg` is **host-only**. The frozen
-literal `h_pac_c_var_wt_H_real_gap_lag_1 = 0` and `zero_loaded_verdicts.txt:16` both record it as
-**EXPECTED**. ⇒ wire the **LIVE** target only. ⚠ **If you re-mint the companion with these states,
-you will diverge from production and Check B will tell you — but only after the fact.**
-
-⭑ **RUN-RULE 12 APPLIES THROUGHOUT AND IS NOT OPTIONAL HERE.** Write each difference as
-**additive regressors sharing one parameter** — `+beta_cl*wt_H … −beta_cl*yh_inc_agg` — never
-`p*(A − B)`. With four legs sharing one `yh_inc_agg` term, the aggregate loading on `yh_inc_agg`
-is `−(beta_cl + beta_ct + beta_cp + a_c_w) = −0.9800`, which is worth asserting explicitly.
-
-⚠ **MEASURED API CONSTRAINT, already on file** (`consumption.mod`, 2026-08-20): *"the target
-equation of a `pac_target_info` block may contain NOTHING but declared components"*. Each new
-regressor must therefore be a **declared component** of the consumption target block.
-
-### 3.2 ⛔⛔⛔ THE BUILD-ORDER CYCLE — SOLVE THIS FIRST, IT IS THE WHOLE DIFFICULTY
-
-`consumption` runs at **PILOT step 3**; the states it must read are built in `fiscal` at **step
-7f**. And the dependency is genuinely **cyclic**, not a placement mistake:
-
-- `fiscal`'s household chain reads `AU_HH_COR` **and `AU_HH_OCOR_L`** — *consumption's own
-  O-target* — plus `AU_PH_GAP`/`AU_IH_O` (dwelling 7a) and `AU_TAU_GST_GAP` (prices 7c).
-- `consumption`'s target would read `AU_WT_H_REAL_GAP` … — *fiscal's* output.
-
-⇒ **No single-pass ordering satisfies both.** And `dyn_ols` **parses the `.mod`** (rule 11), so
-`consumption` cannot compile past its first call without those histories.
-
-| option | verdict |
-|---|---|
-| **(A)** build the chain early in `build_dbase` | ⛔ **impossible on a fresh clone** — the chain reads `AU_I_LH`, `AU_I10Y_GAP`, `AU_IH_O`, `AU_HH_OCOR_L`, `AU_TAU_GST_GAP`, all *estimated block outputs*, not data |
-| **(B)** reorder so `fiscal` precedes `consumption` | ⛔ **impossible** — `fiscal` needs `consumption`'s `AU_HH_OCOR_L`. That IS the cycle. |
-| **(C)** ⭐ **a SECOND `consumption` pass after `fiscal`**, formalised in `run_pilot` | ⭑ **RECOMMENDED.** Honest, explicit, and testable. Needs G22. |
-| **(D)** rely on the persistent `dbase_updated.mat` | ⛔⛔ **DO NOT.** It makes a fresh clone's first run differ from every later one — the silent-fragility class this repo's guards exist to catch. It would "work" on your machine and fail for the next reader. |
-
-⭐ **THE ACCEPTANCE TEST FOR (C) WRITES ITSELF, AND IT IS THE ONE THAT MATTERS:**
-`rm dd_twin/data/dbase_updated.mat` (a **COLD START**) must reproduce a warm start
-**bit-identically** — same `mod_sha1`, same dims, all 136 legs identical. ⛔ **If you implement (C)
-without that test you have not implemented (C), you have implemented (D) with extra steps.**
+### 3.2 ⭐ THEN THE 32 ONE-HOP ROWS — the track that needs no ruling
+A one-hop closure re-measured at the end of STEP F returned **36 rows whose every read already
+exists in the twin**; STEP H took four. ⭐ **Re-measure it — STEP G added readers, and the closure
+moves when readers move** (rule 18). The next clean cluster is `supply`'s labour/potential objects:
+`u_star_gap` `:2714`, `lfp_star_gap` `:3450`, `dln_h_star` `:2720`, `ln_pot_trend` `:2476`.
+⛔ **NOT `dln_lambdaN` `:2673` or `ln_lambdaN_LR` `:2667`** — the twin's `AU_PROD_TR` is measured
+trend labour productivity where production's `ln_lambdaN` is labour-augmenting technical progress;
+porting them adds **SUBST, not COVERAGE**, and re-litigates a settled substitution.
+⛔ **NOT `dln_pop_bar` `:3333`** — already correctly present (§1.-199).
+⛔ **NOT `b_g_gap`, `b_s_gap`, `b_yhat_dw_gap`, `b_yhat_us`** — the insulated belief VAR, STAGE 8a.
 
 ### 3.3 ⛔ WHAT STAYS BLOCKED IN STAGE 7 — do not re-open
-
 | blocker | blocks | class |
 |---|---|---|
-| `i_10y` **LEVEL** via `wacc` (**74.94 %**) | `uc_k`, `rp_k`, `cg_k`, `uc_k_gap`, `dln_uc_k`, the corporate credit chain | ⛔ **CLOSED RULING** (R-B3), not data. `PARTIAL` only, permanently. |
-| the `b_*` belief-VAR states | `pv_yh`, `pv_r_lh_gap` ⇒ `dln_c_star_bar`, `ln_C_star`, `ln_C`, **`dln_ih_star_bar`** | **STAGE 8a** — closed item |
+| `i_10y` **LEVEL** via `wacc` (74.94 %) | `uc_k`, `rp_k`, `cg_k`, the corporate credit chain | ⛔ **CLOSED RULING** (R-B3), `PARTIAL` permanently |
+| the `b_*` belief-VAR states | `pv_yh`, `pv_r_lh_gap` ⇒ `dln_c_star_bar`, `ln_C`, `dln_ih_star_bar` | **STAGE 8a** |
 | `pQ_level_nm` / `p_IB_level` + the seven absent deflator LEVELs | `rp_k`, `pi_c` | ⛔ **spine-blocked** (§1.-193) |
 
-⭐ **`dln_ih_star_bar` is blocked on EXACTLY ONE LEG, not three** (§1.-199): `lambda_hyst = 0`
-kills its `kappa_mort` and `kappa_ph_hyst` legs, leaving it exactly
-`kappa_ih_inc*(pv_yh − pv_yh(-1))`. Sharper than the previous driver said.
-⛔ **`nfa_gdp` is NOT on this list any more** — see §2 item 2.
+⭐ **`pv_yh` is now the blocker that matters most**: it is the reason `c_hat` stays `PARTIAL` **and**
+one of the two named reasons `beta_ct` could not be carried. STAGE 8a is no longer just a coverage
+step — it is what would let G24 be re-tried.
 
-### 3.4 AFTER STEP G — the remaining STAGE 7 rows, then STAGE 8
-
-Once STEP G lands, STAGE 7's portable set is exhausted apart from the 8 spine/ruling-blocked rows
-in §3.3. ⭐ **Re-run the closure before trusting any count** (§5 rule 14 and the method note in
-`STAGE7_SCOPING.md` §1 **plus the two corrections in §5 rule 15**). Then **STAGE 8**
-(`M6_STAGES_6_TO_8.md` §3.2, 84 rows + guard work), then **STAGE 6** (36 rows, expected mostly
-BLOCKED on the spine).
-
-### 3.5 ⭐ A PARALLEL TRACK THAT DOES **NOT** HIT THE CYCLE — 40 ONE-HOP ROWS
-
-If G22 stalls, **STAGE 7 is not the only thing available.** A one-hop closure over the whole
-inventory (shocks free, normalised names — see rule 15), **re-measured at the end of STEP F with
-the four `b_*` belief-VAR rows already excluded**, returns **36 rows whose every read already
-exists in the twin — of which STEP H took FOUR, leaving 32**, none of them in the `consumption`↔`fiscal` cycle: cheap AR(1)s, accumulators
-and identities across `supply`, `mining`, `prices`, `wages`, `exports`, `financial` and `policy`.
-
-⛔ **DO NOT TOUCH `b_g_gap`, `b_s_gap`, `b_yhat_dw_gap`, `b_yhat_us`** — the insulated belief VAR
-is a CLOSED item and they are STAGE 8a. (They are already excluded from the 36.)
-
-⭐ **THE FOUR `financial` ROWS ARE DONE — that was STEP H** (`tp`, `lev_nfc_gap`, `i_COE`,
-`nfa_bar`, §1.-200). ⭑ The next clean cluster is `supply`'s labour/potential objects: `u_star_gap` `:2714`
-(`rho_ustar` 0.97), `lfp_star_gap` `:3450` (`rho_lfpstar` 0.97), `ln_lambdaN_LR` `:2667`,
-`dln_lambdaN` `:2673` (= `diff(AU_PROD_TR)`, since `ln_lambdaN` is `PORT`→`AU_PROD_TR`),
-`dln_h_star` `:2720` (reads `AU_H_STAR_GAP`, `PORT`), `ln_pot_trend` `:2476` (reads only `g_y`).
-⛔ **`dln_pop_bar` `:3333` is NOT one of them — see §3.6.**
-⛔⛔ **AND NEITHER ARE `dln_lambdaN` `:2673` OR `ln_lambdaN_LR` `:2667`, WHICH LOOK CHEAPEST OF ALL.**
-The twin's `AU_PROD_TR` is `AU_YSTAR_L − AU_NSTAR_L` — **measured trend labour productivity** —
-where production's `ln_lambdaN` is **labour-augmenting technical progress**. The mismatch is
-already measured (M6 STAGE 3 §9) and already recorded: the `rw_gap` pin adjudicates `AU_RW_L`
-**SUBST** partly *because* `dln_prod` is substituted by `diff(AU_PROD_TR)`. ⇒ porting them adds
-**SUBST, not COVERAGE**, and re-litigates a settled substitution. **Left unadjudicated deliberately
-(§1.-200(5)).**
-
-⭑ Sample of the rest, with their production lines: `dln_k` `:2366`, `ln_QN_cyc` `:2371`,
-`cf_ibm_gap` `:2387`, `ln_K_m` `:2411`, `pi_w_m` `:2449`, `pi_w_nmk` `:2452`, `ln_pot_trend`
-`:2476`, `ln_K_dw` `:2529`, `ln_IB_star` `:2593` (reads `dln_ib_star_bar`, ported at STEP F),
-`ln_P_star` `:2614`, `g_dem_gap` `:2645`, `p_oil_usd_level` `:2651`, `dln_lambdaN` `:2673`,
-`u_star_gap` `:2714`, `tp` `:2819`, `lev_nfc_gap` `:2842`, `nfa_bar` `:2941`, `dln_wdr` `:2956`,
-`cn_gap` `:3088`, `dln_pop_bar` `:3333`, `lfp_star_gap` `:3450`.
-⚠ Expect most to be **sinks** like STEPS E and F — run trap 25's grep first and predict accordingly.
-
-### 3.6 ⭐ CHECK X's `AU_DPOP_BAR` DEBT IS PAID — AND IT IS A WORKED EXAMPLE OF THE RIGHT ANSWER
-
-For many runs Check X S3 reported: *"`AU_DPOP_BAR` carries its PERCEIVED AR(1) into the joint model
-as if it were the realized law and is NOT in the pin."* ⭐ **Adjudicated EXPECTED at the end of
-STEP F, with a proof from BOTH production files**: live `au_pac.mod:3333` and the belief companion
-`aux_employment_nm.mod` carry the **same law shape at the same `rho_pop = 0.5579`**, and the twin's
-`employment.mod:249` uses that value tagged `// = rho_pop`. There is only ONE law, so no Zimic
-rename is warranted — the `AU_PCOM_BAR` case exactly.
-⛔ **So `dln_pop_bar` is NOT a portable row: it is already correctly present.** A dependency scan
-would have offered it; the pin now says why not.
-⚠ **The pin carries its own expiry:** re-verify if production ever de-syncs the two again — that is
-precisely what happened for 25 days before §1.-55 — and ⛔ **the sibling `AU_PCOM_GAP` is the
-OPPOSITE case and must not be pinned by analogy** (its belief and live laws genuinely differ, which
-is why that one DOES carry a rename).
-
-⭐ **Check X is therefore at ONE open item, `S4:hpac_structural`, and it is ATTRIBUTED rather than
-inherited blind:** the `h_pac_*` exactly-zero count was **124 at committed HEAD `6928a6c0`** against
-a pin of **100**, and is **125** now — so **124 of 125 predate this whole session**, the one new
-entry is `h_pac_pq_component1_var_AU_TAU_GST_GAP_lag_1` (**STEP D's**), and **STEPS E and F added
-none**. ⛔ **NOT re-pinned (G7)** — taking 100 → 125 would make a pre-existing 24-count drift the
-new baseline and destroy the evidence that it drifted, the same reasoning that keeps Check W frozen.
+### 3.4 THEN STAGE 8 (`M6_STAGES_6_TO_8.md` §3.2, 84 rows), THEN STAGE 6 (36 rows, mostly spine-blocked).
 
 ---
 
@@ -234,7 +141,7 @@ exist (`b_N`, `dln_ib_star_bar`, `alpha_wtH_u`); **DROP** it only when one canno
 
 ---
 
-## §5 ⛔ HOW TO RUN — rules 14, 15 and 16 are new
+## §5 ⛔ HOW TO RUN — rules 18, 19 and 20 are new, and each one cost a battery or a false result
 
 ```
 zsh dd_twin/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B   ~1 min
@@ -268,39 +175,35 @@ for g in check_belief_fidelity check_frozen_states check_coverage check_provenan
 17. ⛔⛔⛔ **NEW, AND IT COST STEP H A WHOLE BATTERY — A BLOCK CHECK CAN PASS ON A *WARM* DBASE WHILE THE FULL PILOT DIES ON A *COLD* ONE.** `run_block_check.sh` loads `dbase_updated.mat` from the PREVIOUS run (rule 5), so a read of a series an EARLIER block creates **succeeds in the block check and fails in the pilot**. STEP H read `dbase.AU_I_AU` from above the block that creates it; the block check passed, the battery died at PILOT step 4b and took `PILOT`/`PHASE ATTRIBUTION`/`EQUIVALENCE` with it. ⭐ **A GREEN BLOCK CHECK IS NOT EVIDENCE THAT THE PILOT WILL RUN.** And it is the same warm-vs-cold hazard that makes option (D) unacceptable in §3.2 — it arrived unprompted, one step later.
 16. ⛔⛔ **DO NOT APPEND A REPORT SECTION BELOW A BLOCK'S FINAL TOKEN.** `run_step.sh` reads every report with `tail -1`, so an appended section makes the token invisible to the summary — a self-inflicted stale-artefact. **Re-emit the token last** (STEP F does this in three blocks), or insert above it.
 
+18. ⛔⛔⛔ **NEW — A `.mod` FIX WITHOUT ITS `.m` REPLICATION COSTS A WHOLE BATTERY, AND WALL 1 IS WHAT CATCHES IT.** STEP G4 removed six factors from `fiscal.mod` and left them in `fiscal.m`'s MATLAB replication; the pilot died at `WALL 1 replication worst = 6.742e-04 on AU_U_GAP` (wall 1e-6) — twenty minutes in. ⭐ **The `.mod` and the block's `.m` are TWO ENCODINGS OF ONE EQUATION SET.** Every equation edit is two edits. `fiscal.m`'s CONTROL **E1/E1b** now greps both files inside the block; write the equivalent for any block you touch.
+19. ⛔⛔⛔ **NEW — RULE 2's REAL FAILURE MODE IS A PROBE THAT ABORTS *AFTER* THE BLOCK HAS WRITTEN ITS ARTEFACTS.** A negative-control run died on an undefined variable in the report section, i.e. *after* `consumption` had already re-cherrypicked; `pilot_gate_report.txt` and `monetary_irf_report.txt` still read `ALL PASS` **with numbers bit-identical to the previous run**, which is precisely what made them look like a real result. ⭐ **Check the after-image's mtime against the run's START, every time — and treat "bit-identical to the last run" as a STALENESS signal, not a finding.** And: **a control that cannot survive its own probe is not a control** — compute a control's quantities OUTSIDE any switch that can disable it.
+20. ⛔⛔⛔ **NEW, AND IT IS THE STEP'S BIGGEST LESSON — A FAITHFUL PORT OF PRODUCTION'S OWN COEFFICIENT CAN BE EXPLOSIVE IN THE TWIN, AND ONLY A PER-LEG PROBE TELLS YOU WHICH ONE.** STEP G wired four tilts production-verbatim; three pass every wall and the fourth (`beta_ct`) alone drives consumption to −27.64 % @Q60 and stops `tot_parking`'s no-shock baseline solving. The cause is not the coefficient but **what the twin substitutes on the other side of the equation**. ⭐ **Wire a multi-leg port behind a documented per-leg switch from the start** (`AUSPAC_S7G_OFF` in `consumption.m` is the working precedent) — the four probes that attributed this cost ~10 minutes; the batteries that failed to attribute it cost five.
+
 ---
 
-## §6 ⚖ OPEN FOR THE PRINCIPAL — none of these is a session's to take
+## §6 ⚖ OPEN FOR THE PRINCIPAL — the live four are in **§0.5**; these are the rest
 
 1. **G10, the definition of done.** `DDFORM` can never be `PORT`, so `COVERAGE = 100 %` is
    unreachable as written. Unchanged since M6 opened.
-2. **G19 — do the ratchets BIND or DISCLOSE?** ⛔ **Three consecutive steps have now failed to
-   exercise it** (D, E, F all moved `TOTALGAP` by zero, and E/F *could not* have). STEP C
-   (`au_ih_ceg`) is still the only test case. ⭐ **STEP G is the first step since C that will
-   actually move a ratchet — decide before it lands, not after.**
-3. **G20 and G21 — TWO candidate 100× seams *inside production*.** `tau_GST_gap`'s unit class
-   (six FRACTION readings to two PERCENT) and `b_H`'s FRACTION-minus-PERCENT bracket. Both ported
-   verbatim and unit-covariantly; neither acted on. **M8.**
-4. ⛔ **CHECK W IS NOT RE-FROZEN, DELIBERATELY — three unattributed token regressions.**
-   `pf_monetary_irf` (*"TIER 1 STRUCTURAL WALLS PASS; 8 of 8"* → *"STRUCTURAL MISS"*),
-   `tot_parking` (*"ALL WALLS PASS"* → *"WALL FAILURE"*), and `PF BATTERY: ABORTED` (first at
-   `S7C`). ⭐ **STEPS E and F both confirmed all three UNCHANGED and added none.** Re-freezing
-   would make them the new baseline and destroy the evidence that they ARE regressions.
-   ⇒ re-freeze **only together with an adjudication of all three**.
-5. ⭐ **NEW — G22: DOES THE PILOT GET A SECOND `consumption` PASS?** §3.2. It is the only honest
-   way to close a **genuine cycle**, and it changes the pilot's shape.
-6. ⭐ **WIRE `cp_gap` INTO `AU_I10Y_GAP`?** `cp_gap` exists twin-side since STEP E. Production's
-   `i_10y_eh = pv_i + tp + cp_gap` (`:2833`) while the twin's object is documented
-   (`financial.mod:252`) as the analogue of **`pv_i` alone**. A genuine fidelity gain **and a LIVE
-   change with IRF consequences** (it feeds `s_gap` and `AU_RKB_GAP`). ⛔ Not taken silently inside
-   a port step. It does **not** unblock `alpha_s_rlong` — that is the closed R-B3 ruling.
-7. **G16's data search** — ABS 5204 T45/46, or GOS by industry, to complete the income approach
-   (COE T48 and CFC T47 are already in the repo). **Worth ~85 equations**; a human with a browser
-   closes it. ⛔ **Do not proxy.**
+2. **G20 — `tau_GST_gap`'s unit class inside production** (six FRACTION readings to two PERCENT).
+   Ported verbatim and unit-covariantly; M8. ⚠ **Its former sibling G21 is WITHDRAWN** — it was
+   raised off an inference and the measurement refutes it (§1.-201(3)). Treat G20 the same way
+   before acting on it: **measure, do not infer.**
+3. **G23 — the one-lag seam in the live consumption target.** Production lags every `c_hat`
+   regressor; the twin's pre-existing gap legs are contemporaneous while STEP G's four are at `(-1)`.
+   API-forced on the BELIEF target, inherited by mirroring on the LIVE one. A live change with IRF
+   consequences; not taken inside a port step.
+4. ⛔ **CHECK W IS NOT RE-FROZEN, DELIBERATELY — three unattributed token regressions**
+   (`pf_monetary_irf`, `tot_parking`, `PF BATTERY: ABORTED`). STEPS E, F, H **and G** all confirmed
+   the three UNCHANGED and added none. Re-freeze only together with an adjudication of all three.
+5. ⭐ **WIRE `cp_gap` INTO `AU_I10Y_GAP`?** Production's `i_10y_eh = pv_i + tp + cp_gap` (`:2833`)
+   where the twin's object is the analogue of `pv_i` alone. A genuine fidelity gain **and** a LIVE
+   change with IRF consequences. ⚠ **STEP G raises the stakes**: `AU_CP_GAP` is downstream of
+   `AU_B_G`, which STEP G made live, so this is no longer an isolated wiring question.
+6. **G16's data search** — ABS 5204 T45/46, or GOS by industry, to complete the income approach.
+   **Worth ~85 equations**; a human with a browser closes it. ⛔ **Do not proxy.**
 
----
-
-## §7 ⛔ TRAPS — `M6_STAGES_6_TO_8.md` §6 items 1–16 and earlier drivers' 17–23 are binding. **24–28 are new.**
+## §7 ⛔ TRAPS — `M6_STAGES_6_TO_8.md` §6 items 1–16 and earlier drivers' 17–30 are binding. **31–33 are new.**
 
 24. ⛔⛔⛔ **A ZERO COEFFICIENT MAKES A ROW PORTABLE, AND A TEXT-LEVEL DEPENDENCY SCAN CANNOT SEE IT.** §4, six cases. Its converse is trap 11's boundary: write the zero OUT when both objects exist, DROP it only when one cannot — and a dropped leg makes the row `PARTIAL`.
 25. ⛔⛔ **A PORTED BLOCK CAN BE COMPLETELY FAITHFUL AND STILL CHANGE NOTHING — CHECK THE READER GRAPH *BEFORE* PREDICTING.** STEPS E and F ported **50 equations** at 1e-12 fidelity and moved **zero** of 136 legs, because nothing in the twin reads them. ⭐ **The five-minute grep — "is any of these names read by an existing twin equation?" — belongs in every pre-registration**, because it decides which instruments *can* move and therefore which predictions are falsifiable at all. It is also what licensed the sharper claim: a sink is **block-triangular**, so the prediction was "bit-identical", not "same verdicts".
@@ -312,6 +215,11 @@ for g in check_belief_fidelity check_frozen_states check_coverage check_provenan
 30. ⛔⛔⛔ **NEW — RULE 2 IS NOT A FORMALITY; IT IS THE ONLY THING BETWEEN YOU AND REPORTING AN ABORTED RUN AS A PASS.** After STEP H's pilot aborted, `diff_legs.py` returned *"no leg changed — IDENTICAL"* and `pilot_gate_report.txt` still read `ALL PASS` — **both from artefacts the aborted run never rewrote.** ⭐ **Check the after-image's mtime against the run's START TIME, every time, before believing any diff.**
 
 ---
+
+
+31. ⛔⛔⛔ **NEW — THE READER GRAPH MUST BE RE-MEASURED AFTER EVERY STEP THAT ADDS A READER.** Trap 25 says check the reader graph before predicting. STEP G shows the sharper form: I called six equations "sinks" **quoting STEP E's own measurement**, and `AU_B_G` had four readers and reached the live `c_hat` — *because STEP G had just opened that path*. A sink is a property of a graph, and a port changes the graph. ⭐ Count readers in `consumption_joint.mod` at the time you make the claim, not at the time someone else made it.
+32. ⛔⛔ **NEW — A GATE ROW RAISED OFF AN INFERENCE IS NOT EVIDENCE.** G21 stood for two weeks as "a 100× seam inside production", reasoned from a unit inference that production's own declaration comment refutes in one line (`au_pac.mod:71`). It cost a real 100× in the twin, in eight places. ⭐ **Before deferring a seam to M8, spend the five minutes to read the object's declaration.** G20 is the remaining row of this shape.
+33. ⛔⛔ **NEW — "BIT-IDENTICAL TO THE PREVIOUS RUN" IS A STALENESS SIGNAL BEFORE IT IS A FINDING.** A probe that changes a live coefficient and returns numbers identical to 16 significant figures has almost certainly not run. Check the mtime first; only then reason about the model. (Rule 19.)
 
 ## §8 WHAT IS **NOT** IN THIS PROGRAMME
 ⛔ No re-estimation (G5; that is M8). ⛔ **No ratchet re-pinned, in either direction** (G7).
