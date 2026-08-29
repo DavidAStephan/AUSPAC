@@ -226,6 +226,22 @@ assert(std(sb_pcb(sb_fin)) > 1e-6, ...
 % ======================================================================
 
 % ======================================================================
+% ⭑ M6 STAGE 7 STEP F — production's COST-OF-EQUITY SPREAD (au_pac.mod:2838).
+% ⛔ ABOVE THE dyn_ols CALLS, for the §1.-194 reason (run-rule 11).
+port_coe = struct('au_rho_coe', pprod('rho_COE'), 'au_s_coe_ss', pprod('s_COE_ss'));
+fn_coe = fieldnames(port_coe);
+for k = 1:numel(fn_coe), set_param_value(fn_coe{k}, port_coe.(fn_coe{k})); end
+coe_worst = 0;
+for k = 1:numel(fn_coe)
+    coe_worst = max(coe_worst, abs(pval(fn_coe{k}) - port_coe.(fn_coe{k})));
+end
+assert(coe_worst < 1e-12, 'financial STEP F: s_COE port failed, worst |diff| %.3e', coe_worst);
+% DEVIATION FORM: history is 0 throughout, s_COE's stated steady state. The AU_USTP_GAP idiom.
+dbase.AU_S_COE_GAP = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_S_COE_GAP');
+dbase.res_AU_S_COE = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'res_AU_S_COE');
+
+
+% ======================================================================
 % ⭑⭑⭑ M6 STAGE 7 STEP A — THE DOMESTIC RATE CHAIN (au_pac.mod:2260, :3199).
 % Pre-registered in DECISION_RULE_M6_S7A.md. READ, asserted, never typed.
 % ⛔ ABOVE THE dyn_ols CALLS, for the §1.-194 reason.
@@ -272,6 +288,90 @@ for t = rc_i0+1:nT
     end
 end
 dbase.AU_I_LH = dseries(rc_lh, dbase.dates(1), 'AU_I_LH');
+
+% ---- M6 STAGE 7 STEP H: tp, lev_nfc_gap, i_COE, nfa_bar.
+% ⛔⛔⛔ THIS BLOCK MUST SIT **AFTER** THE STEP A RATE CHAIN ABOVE AND BEFORE THE dyn_ols CALLS
+% BELOW, AND BOTH HALVES OF THAT ARE LOAD-BEARING. It reads dbase.AU_I_AU, which the STEP A
+% block CREATES a few lines up; placed before it, the full pilot dies with
+% "dseries::subsref: Unknown public method" on a COLD dbase.
+% ⭐⭐ AND THE BLOCK CHECK DOES NOT CATCH THAT — IT PASSED. run_block_check.sh loads
+% dbase_updated.mat from the PREVIOUS run (run-rule 5), which already contained AU_I_AU from an
+% earlier pilot, so the read succeeded on a WARM dbase and failed only on the COLD one. That is
+% the same warm-vs-cold hazard that makes option (D) unacceptable for STEP G's build-order cycle:
+% a thing that works on your machine because the artefact is already there.
+h7map = {'rho_tp','au_rho_tp'; 'beta1_tp','au_beta1_tp'; 'beta2_tp','au_beta2_tp'; ...
+         'rho_lev','au_rho_lev'; 'alpha_lev_y','au_alpha_lev_y'; ...
+         'theta_nfa','au_theta_nfa'; 'chi_nfa_i','au_chi_nfa_i'; 'phi_fo','au_phi_fo'; ...
+         'w_qn_m','au_wqn_m'; 'omega_coe','au_omega_coe'; 'i_ss','au_i_ss'; 'tp_ss','au_tp_ss'};
+h7worst = 0; h7worstname = '';
+for k = 1:size(h7map,1)
+    set_param_value(h7map{k,2}, pprod(h7map{k,1}));
+    d = abs(pval(h7map{k,2}) - pprod(h7map{k,1}));
+    if d > h7worst, h7worst = d; h7worstname = h7map{k,2}; end
+end
+assert(h7worst < 1e-12, 'financial STEP H: port failed, worst |diff| %.3e on %s', h7worst, h7worstname);
+% ⛔ ASSERTED, NOT ASSUMED. beta1_tp = 0 is CHECK J's FOUNDING CASE ("built, then never
+% estimated, shipped inert"). If production ever estimates it, tp gains a domestic-cycle leg and
+% this fires rather than the twin carrying an untested channel.
+assert(pprod('beta1_tp') == 0, ...
+    'financial STEP H: production beta1_tp is no longer 0 — tp has a live domestic-cycle leg');
+
+% au_pcom_norm — the SAME DECLARED NORMALISATION fiscal.m sets, computed from the SAME series so
+% the two blocks cannot silently diverge. Production's pcom_bar has SS = 0 (au_pac.mod:3769); the
+% twin's AU_PCOM_BAR is a RAW log level (build_dbase.m:868 sets it = AU_PCOM_L).
+h7_pcl  = dbase.AU_PCOM_L.data;
+h7_norm = mean(h7_pcl(isfinite(h7_pcl)));
+set_param_value('au_pcom_norm', h7_norm);
+assert(abs(pval('au_pcom_norm') - h7_norm) < 1e-12, 'financial STEP H: au_pcom_norm did not land');
+
+% -------- HISTORIES, each by its own ported law.
+h7in = {'AU_Y_GAP','AU_USTP_GAP','AU_I_AU','AU_I10Y_GAP','AU_PCOM_BAR'};
+H = struct(); for k = 1:numel(h7in), H.(h7in{k}) = dbase.(h7in{k}).data; end
+nTh = dbase.nobs; hok = true(nTh,1);
+for k = 1:numel(h7in), hok = hok & isfinite(H.(h7in{k})); end
+hok(2:end) = hok(2:end) & hok(1:end-1); hok(1) = false;
+h0 = find(hok,1,'first'); h1 = find(hok,1,'last');
+assert(~isempty(h0) && h1 > h0 + 8, 'financial STEP H: no usable window');
+tpg = nan(nTh,1); lev = nan(nTh,1); coe = nan(nTh,1); nfa = nan(nTh,1);
+tpg(h0-1) = 0; lev(h0-1) = 0; nfa(h0-1) = 0;
+h7_ero = 1 - pval('au_theta_nfa') + pval('au_chi_nfa_i')*((pval('au_i_ss') + pval('au_tp_ss'))/100);
+for t = h0:h1
+    tpg(t) = pval('au_rho_tp')*tpg(t-1) + pval('au_beta1_tp')*H.AU_Y_GAP(t-1) ...
+           + pval('au_beta2_tp')*H.AU_USTP_GAP(t);
+    lev(t) = pval('au_rho_lev')*lev(t-1) + pval('au_alpha_lev_y')*H.AU_Y_GAP(t-1);
+    coe(t) = pval('au_omega_coe')*(H.AU_I_AU(t) - pval('au_i_ss')) ...
+           + (1 - pval('au_omega_coe'))*H.AU_I10Y_GAP(t) + 0;   % AU_S_COE_GAP history is 0
+    nfa(t) = h7_ero*nfa(t-1) - pval('au_phi_fo')*pval('au_wqn_m')*100*(H.AU_PCOM_BAR(t) - h7_norm);
+end
+dbase.AU_TP_GAP      = dseries(tpg, dbase.dates(1), 'AU_TP_GAP');
+dbase.AU_LEV_NFC_GAP = dseries(lev, dbase.dates(1), 'AU_LEV_NFC_GAP');
+dbase.AU_I_COE_GAP   = dseries(coe, dbase.dates(1), 'AU_I_COE_GAP');
+dbase.AU_NFA_BAR     = dseries(nfa, dbase.dates(1), 'AU_NFA_BAR');
+dbase.res_AU_TP  = dseries(zeros(nTh,1), dbase.dates(1), 'res_AU_TP');
+dbase.res_AU_LEV = dseries(zeros(nTh,1), dbase.dates(1), 'res_AU_LEV');
+% ⭐ CONTROLS — each must FAIL if the row is inert (trap 21).
+h7s = @(nm) std(dbase.(nm).data(isfinite(dbase.(nm).data)));
+h7_tp_std = h7s('AU_TP_GAP'); h7_lev_std = h7s('AU_LEV_NFC_GAP');
+h7_coe_std = h7s('AU_I_COE_GAP'); h7_nfa_std = h7s('AU_NFA_BAR');
+% ⭐⭐ AU_TP_GAP IS AN ASSERTED *ZERO*, NOT A NON-ZERO — AND THE CONTROL IS WHAT ESTABLISHED IT.
+% My first version demanded std > 0 like the other three and ABORTED the block. Investigating
+% rather than relaxing it: production's tp has exactly two drivers besides its own lag, and IN THE
+% TWIN BOTH ARE DEAD ON HISTORY — beta1_tp = 0 (Check J's founding case, asserted above), and
+% AU_USTP_GAP is IDENTICALLY ZERO on history by its own coverage-pin adjudication (SS = 0, the
+% shock unfired). ⇒ tp inherits the AU_USTP_GAP / pibar_us status exactly: a channel ONLY A SHOCK
+% CAN OPEN, which must still be VISIBLE. Its history is legitimately zero and is asserted so.
+% ⚠ trap 21's distinction, and it is the reason this is not a failed port: a zero here is EXPECTED
+% and derived from two adjudicated zeros upstream, whereas a zero on AU_I_COE_GAP or AU_NFA_BAR
+% would mean I had mis-wired a state that genuinely moves — those three keep the > 0 controls.
+assert(h7_tp_std < 1e-12, ...
+    ['financial STEP H: AU_TP_GAP is NOT zero (std %.3e) — one of its two upstream zeros ' ...
+     '(beta1_tp, or AU_USTP_GAP''s all-zero history) has changed and tp now has a live driver ' ...
+     'on history. Re-read the adjudication before trusting this row.'], h7_tp_std);
+assert(h7_lev_std > 1e-10, 'financial STEP H: CONTROL — AU_LEV_NFC_GAP inert (std %.3e)', h7_lev_std);
+assert(h7_coe_std > 1e-10, 'financial STEP H: CONTROL — AU_I_COE_GAP inert (std %.3e)', h7_coe_std);
+assert(h7_nfa_std > 1e-10, 'financial STEP H: CONTROL — AU_NFA_BAR inert (std %.3e)', h7_nfa_std);
+h7_win = sprintf('%s..%s', char(dbase.dates(h0)), char(dbase.dates(h1)));
+
 % ⭑ KILL-3: the driven state must actually MOVE, or the port is decoration.
 assert(std(rc_lh(isfinite(rc_lh))) > 1e-6, ...
     'financial: AU_I_LH is degenerate -- the rate chain would be a dead channel');
@@ -700,12 +800,49 @@ fprintf(fid, 'policy block makes for AU_I_GAP. This is what makes the investment
 fprintf(fid, '\nFINANCIAL BLOCK: PORTED\n');
 fclose(fid);
 
+fid_fc = fopen('financial_block_report.txt', 'a');
+fprintf(fid_fc, '\n=== M6 STAGE 7 STEP F: s_COE, the cost-of-equity spread (PORTED, READ not typed) ===\n');
+fprintf(fid_fc, '  %-24s = %+.16g   <- production rho_COE\n', 'au_rho_coe', pval('au_rho_coe'));
+fprintf(fid_fc, '  %-24s = %+.16g   <- production s_COE_ss (the SS the deviation form drops)\n', 'au_s_coe_ss', pval('au_s_coe_ss'));
+fprintf(fid_fc, '  ⚠ INERT: its only production reader is i_COE, blocked at 85%% on the CLOSED R-B3\n');
+fprintf(fid_fc, '  ruling. History 0 throughout (its stated SS) — the AU_USTP_GAP idiom.\n');
+% ⛔ RE-EMIT THE BLOCK TOKEN LAST. run_step.sh reads each report with `tail -1`, so an appended
+% section that ends below the token makes the token INVISIBLE to the summary — a self-inflicted
+% version of the stale-artefact class. Caught by running the block check and reading the tail.
+fprintf(fid_fc, '\n=== M6 STAGE 7 STEP H: tp, lev_nfc_gap, i_COE, nfa_bar ===\n');
+fprintf(fid_fc, 'Window %s. Worst |diff| on %d ported values: %.3e on %s\n', h7_win, size(h7map,1), h7worst, h7worstname);
+for k = 1:size(h7map,1)
+    fprintf(fid_fc, '  %-20s = %+.16g   <- production %s\n', h7map{k,2}, pval(h7map{k,2}), h7map{k,1});
+end
+fprintf(fid_fc, '  %-20s = %+.16g   <- DERIVED, mean(AU_PCOM_L); fiscal.m computes the same\n', 'au_pcom_norm', pval('au_pcom_norm'));
+fprintf(fid_fc, '⛔ beta1_tp = 0 is CHECK J''S FOUNDING CASE and is STILL zero — asserted against\n');
+fprintf(fid_fc, '  the compiled model, not assumed. tp''s domestic-cycle leg is a DEAD CHANNEL,\n');
+fprintf(fid_fc, '  written out rather than dropped (trap 11: AU_Y_GAP exists).\n');
+fprintf(fid_fc, '⛔ i_COE is PARTIAL PERMANENTLY: (1-omega_coe) = 0.85 of its anchor is the i_10y\n');
+fprintf(fid_fc, '  LEVEL, the CLOSED R-B3 ruling. ⭐ It is reachable ONLY because STEP F ported\n');
+fprintf(fid_fc, '  s_COE. It does NOT unblock wacc — i_LB_firms/i_BBB still need s_LB_firms/s_BBB.\n');
+fprintf(fid_fc, '⛔ nfa_bar carries the au_pcom_norm class for the THIRD time: x100 AND the declared\n');
+fprintf(fid_fc, '  normalisation, because production''s pcom_bar has SS = 0 and AU_PCOM_BAR is raw.\n');
+fprintf(fid_fc, '⚠ ALL FOUR ARE SINKS (trap 25, checked before building): nothing in the twin reads\n');
+fprintf(fid_fc, '  them, so this step cannot move TOTALGAP.\n');
+fprintf(fid_fc, '⭐ CONTROLS. THREE must FAIL IF INERT: std AU_LEV_NFC_GAP %.4e, AU_I_COE_GAP %.4e,\n', h7_lev_std, h7_coe_std);
+fprintf(fid_fc, '  AU_NFA_BAR %.4e — all > 0. ⭐⭐ AU_TP_GAP is the OPPOSITE assertion (std %.3e,\n', h7_nfa_std, h7_tp_std);
+fprintf(fid_fc, '  must be ZERO) and the control is what established that: tp''s only two drivers\n');
+fprintf(fid_fc, '  besides its own lag are BOTH DEAD ON HISTORY in the twin — beta1_tp = 0 (Check\n');
+fprintf(fid_fc, '  J''s founding case) and AU_USTP_GAP identically zero by its own pin. ⇒ tp is a\n');
+fprintf(fid_fc, '  channel ONLY A SHOCK CAN OPEN, the AU_USTP_GAP/pibar_us idiom, and its history is\n');
+fprintf(fid_fc, '  legitimately zero. My first control demanded non-zero and rightly aborted.\n');
+fprintf(fid_fc, '\nFINANCIAL BLOCK: PORTED\n');
+fclose(fid_fc);
+
 cherrypick('financial', fullfile('..', 'simulation', 'estimation', 'financial'), ...
     {'AU_I10Y_GAP', 'AU_S_GAP', 'AU_S_GAP_LAG', 'AU_RKB_GAP', ...
      'AU_PIBAR_US', 'AU_IBAR', 'AU_IBAR_US', 'AU_USTP_GAP', ...
      'AU_PI_US_GAP', 'AU_PI_US', 'AU_I_US', ...        % M6 STAGE 5
      'AU_S_BAR', ...                                   % M6 STEP s_bar
-     'AU_I_AU', 'AU_I_LH'}, false);                    % M6 STAGE 7 STEP A
+     'AU_I_AU', 'AU_I_LH', ...                        % M6 STAGE 7 STEP A
+     'AU_S_COE_GAP', ...                               % M6 STAGE 7 STEP F
+     'AU_TP_GAP', 'AU_LEV_NFC_GAP', 'AU_I_COE_GAP', 'AU_NFA_BAR'}, false);   % M6 S7H
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('financial block: FX PORTED, user-cost estimated, cherrypicked\n');

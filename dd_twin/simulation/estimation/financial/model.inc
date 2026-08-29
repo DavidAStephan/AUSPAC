@@ -40,3 +40,18 @@ AU_I_AU = AU_I_GAP+AU_IBAR;
 [name='AU_I_LH']
 AU_I_LH = au_rho_lh*AU_I_LH(-1)+(1-au_rho_lh)*(AU_I_AU*au_omega_lh+au_spread_lh)+res_AU_I_LH;
 
+[name='AU_S_COE_GAP']
+AU_S_COE_GAP = au_rho_coe*AU_S_COE_GAP(-1)+res_AU_S_COE;
+
+[name='AU_TP_GAP']
+AU_TP_GAP = au_rho_tp*AU_TP_GAP(-1)+au_beta1_tp*AU_Y_GAP(-1)+AU_USTP_GAP*au_beta2_tp+res_AU_TP;
+
+[name='AU_LEV_NFC_GAP']
+AU_LEV_NFC_GAP = au_rho_lev*AU_LEV_NFC_GAP(-1)+AU_Y_GAP(-1)*au_alpha_lev_y+res_AU_LEV;
+
+[name='AU_I_COE_GAP']
+AU_I_COE_GAP = AU_S_COE_GAP+au_omega_coe*(AU_I_AU-au_i_ss)+AU_I10Y_GAP*(1-au_omega_coe);
+
+[name='AU_NFA_BAR']
+AU_NFA_BAR = (1-au_theta_nfa+au_chi_nfa_i*(au_i_ss+au_tp_ss)/100)*AU_NFA_BAR(-1)-100*au_phi_fo*au_wqn_m*(AU_PCOM_BAR-au_pcom_norm);
+

@@ -57,6 +57,9 @@ AU_Q_GAP
 // 18.4 % is this one equation -- which is why ib_nm is the block the core does most for,
 // and why M2a/M2c failed: they hand-rolled a private five-state VAR instead of using it.
 AU_IB_NM_HAT
+// ---- M6 STAGE 7 STEP F (au_pac.mod:2806, :2809) ----
+AU_DLN_IB_AGG_L1
+AU_DLN_IB_STAR_BAR
 ;
 
 // ---- THE SHARED BELIEF CORE (register §1.-173): 12 states, GENERATED from the compiled
@@ -81,6 +84,9 @@ AU_KB
 res_AU_IB_NM
 res_AU_IB_NM_O
 res_AU_RKB_GAP
+// ---- M6 STAGE 7 STEP F: cross-block reads, resolved by the joint model ----
+AU_IB
+AU_Y_GAP
 ;
 
 parameters
@@ -106,6 +112,9 @@ au_binv_kacc
 au_theta_kq
 au_uc_k_ss
 au_q_gap_launch
+// ---- M6 STAGE 7 STEP F. READ from model_object.json by business_inv.m, asserted to 1e-12.
+au_hyst_lam
+au_kappa_ib_y
 ;
 
 @#for el in 1:length(pac_params)
@@ -394,5 +403,27 @@ model;
   // stock-flow closure the twin has not got — and that closure is a NAMED DEBT.
   [name='AU_BINV_TARGET', rename='AU_IB_NM_tmp->AU_IB_NM_O']
   AU_IB_NM_tmp = au_binv_tar_const + au_binv_scale*AU_ELS_L(-1) + res_AU_IB_NM_O;
+
+
+  // ⭑ M6 STAGE 7 STEP F (au_pac.mod:2809): production's dln_ib_1 = dln_ib(-1), the AGGREGATE
+  // business-investment growth lag.
+  // ⛔⛔ NOT AU_DLN_IB1, WHICH IS A DIFFERENT OBJECT. This block already carries
+  // AU_DLN_IB1 = diff(log(AU_IB_NM(-1))) -- the NON-MINING lag inside the PAC host. Production's
+  // dln_ib_1 lags the AGGREGATE (ln_ib_level = w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_cyc,
+  // au_pac.mod:2143). A name match would have silently substituted one for the other.
+  // ⭑ x100 AND NO DRIFT TERM, and that is exact rather than approximate: production's
+  // dln_ib = (ln_ib_level - ln_ib_level(-1)) + g_ib with ln_ib_level a DE-DRIFTED 100*log, so
+  // dln_ib = 100*(dlog IB - g_ib/100) + g_ib = 100*dlog IB identically. The g_ib legs cancel.
+  [name='AU_DLN_IB_AGG_L1']
+  AU_DLN_IB_AGG_L1 = 100*diff(log(AU_IB(-1)));
+
+  // ⭑ M6 STAGE 7 STEP F (au_pac.mod:2806): dln_ib_star_bar = lambda_hyst*kappa_ib_y*yhat_au.
+  // ⛔⛔ A STRUCTURAL ZERO: lambda_hyst = 0 is a CLOSED register item (§5), so this object is
+  // IDENTICALLY ZERO in production too. WRITTEN OUT rather than dropped because §6 trap 11's
+  // condition holds -- AU_Y_GAP exists in the twin -- and business_inv.m ASSERTS lambda_hyst is
+  // still zero against the compiled production model, so re-opening that ruling fires a gate.
+  // ⚠ trap 21: this zero is EXPECTED and adjudicated, unlike a zero on a state that should solve.
+  [name='AU_DLN_IB_STAR_BAR']
+  AU_DLN_IB_STAR_BAR = au_hyst_lam*au_kappa_ib_y*AU_Y_GAP;
 
 end;

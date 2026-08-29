@@ -108,6 +108,36 @@ assert(std(dbase.AU_IB_NM_HAT.data(isfinite(dbase.AU_IB_NM_HAT.data))) > 0, ...
 % host — production puts it there too (§1.-77). ⚠ It loads the CHANGE in the output gap,
 % not its level: §1.-78 corrected that, and the correction is what makes the baseline
 % usable. See the report block and the host equation in business_inv.mod.
+% ======================================================================
+% ⭑ M6 STAGE 7 STEP F — production's dln_ib_1 (au_pac.mod:2809) and dln_ib_star_bar (:2806).
+% ⛔ ABOVE THE dyn_ols CALL (run-rule 11): dyn_ols PARSES the .mod, so both new states need
+% histories before it runs.
+port_f = struct('au_hyst_lam', pprod('lambda_hyst'), 'au_kappa_ib_y', pprod('kappa_ib_y'));
+fnf = fieldnames(port_f);
+for k = 1:numel(fnf), set_param_value(fnf{k}, port_f.(fnf{k})); end
+f_worst = 0;
+for k = 1:numel(fnf), f_worst = max(f_worst, abs(pval(fnf{k}) - port_f.(fnf{k}))); end
+assert(f_worst < 1e-12, 'business_inv STEP F: port failed, worst |diff| %.3e', f_worst);
+% ⛔ ASSERTED, NOT ASSUMED. lambda_hyst = 0 is a CLOSED register item; if it is ever re-opened,
+% dln_ib_star_bar goes live and this fires instead of the twin carrying an untested channel.
+assert(pprod('lambda_hyst') == 0, ...
+    'business_inv STEP F: production lambda_hyst is no longer 0 — dln_ib_star_bar is LIVE and needs a test');
+
+% HISTORIES. dln_ib = 100*dlog(AU_IB) EXACTLY (the de-drifted 100*log cancels the g_ib legs).
+ib_l   = log(dbase.AU_IB.data);
+d_ib   = [NaN; 100*diff(ib_l)];
+dbase.AU_DLN_IB_AGG_L1  = dseries([NaN; d_ib(1:end-1)], dbase.dates(1), 'AU_DLN_IB_AGG_L1');
+dbase.AU_DLN_IB_STAR_BAR = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_DLN_IB_STAR_BAR');
+% P5 / trap 21: the structural zero is ASSERTED, and its live counterpart must NOT be zero.
+sb_chk = dbase.AU_DLN_IB_STAR_BAR.data;
+assert(max(abs(sb_chk(isfinite(sb_chk)))) < 1e-12, ...
+    'business_inv STEP F: AU_DLN_IB_STAR_BAR is not zero — lambda_hyst leaked in');
+l1_chk = dbase.AU_DLN_IB_AGG_L1.data; l1_chk = l1_chk(isfinite(l1_chk));
+assert(std(l1_chk) > 1e-8, ...
+    'business_inv STEP F: CONTROL — AU_DLN_IB_AGG_L1 has no variation (std %.3e); the lag is dead', std(l1_chk));
+f_dlnib_std = std(l1_chk);
+% ======================================================================
+
 dbase = dyn_ols(dbase, {'AU_BINV_TARGET', 'AU_IB_NM_O'}, {'AU_BINV_TARGET'}, {}, ...
                 {{'au_binv_tar_const'}}, rangeOLS);
 
@@ -301,9 +331,23 @@ fclose(fid);
 % wall stays green (the AU_YH_RATIO case). ⛔ NO SHARED-CORE STATE is cherrypicked -- each has
 % a LIVE law in policy/supply/prices/financial/fiscal/mining and the joint model keeps those.
 % AU_IB_NM_TARGET_LIVE carries the Zimic rename and is what the joint model actually runs.
+fid_f = fopen('business_inv_block_report.txt', 'a');
+fprintf(fid_f, '\n=== M6 STAGE 7 STEP F: dln_ib_1 and dln_ib_star_bar (PORTED, READ not typed) ===\n');
+fprintf(fid_f, '  %-24s = %+.16g   <- production lambda_hyst (CLOSED = 0)\n', 'au_hyst_lam', pval('au_hyst_lam'));
+fprintf(fid_f, '  %-24s = %+.16g   <- production kappa_ib_y\n', 'au_kappa_ib_y', pval('au_kappa_ib_y'));
+fprintf(fid_f, '  ⛔ AU_DLN_IB_STAR_BAR is a STRUCTURAL ZERO (lambda_hyst = 0, CLOSED register item),\n');
+fprintf(fid_f, '  written out rather than dropped and ASSERTED zero against the compiled model.\n');
+fprintf(fid_f, '  ⛔⛔ AU_DLN_IB_AGG_L1 IS NOT AU_DLN_IB1. This block already carried\n');
+fprintf(fid_f, '  AU_DLN_IB1 = diff(log(AU_IB_NM(-1))), the NON-MINING lag inside the PAC host;\n');
+fprintf(fid_f, '  production dln_ib_1 lags the AGGREGATE. A name match would have substituted one\n');
+fprintf(fid_f, '  for the other silently. CONTROL: std(AU_DLN_IB_AGG_L1) = %.6e > 0.\n', f_dlnib_std);
+fprintf(fid_f, '\nBUSINESS INV BLOCK: PORTED\n');   % re-emitted last: run_step.sh reads `tail -1`
+fclose(fid_f);
+
 cherrypick('business_inv', fullfile('..', 'simulation', 'estimation', 'business_inv'), ...
     {'AU_BINV_PAC', 'AU_BINV_TARGET', 'AU_IB_NM_TARGET_LIVE', 'AU_DLN_IB1', 'AU_Q_GAP', ...
-     'AU_IB_NM_HAT'}, false);
+     'AU_IB_NM_HAT', ...
+     'AU_DLN_IB_AGG_L1', 'AU_DLN_IB_STAR_BAR'}, false);   % M6 STAGE 7 STEP F
 
 % ⭑ The laws must ARRIVE, not just be listed: a missing cherrypick "does not fail loudly"
 % (§1.-99) and the mint reads PARAMETERS, so Check B would read GREEN over a dead channel.

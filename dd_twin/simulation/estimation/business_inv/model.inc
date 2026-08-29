@@ -22,3 +22,9 @@ AU_Q_GAP = AU_ELS_L-AU_RKB_GAP*au_theta_kq/au_uc_k_ss-log(AU_KB)-au_q_gap_launch
 [name='AU_IB_NM_HAT']
 AU_IB_NM_HAT = rho_ib_aux_w*AU_IB_NM_HAT(-1)+(1-rho_ib_aux_w)*(AU_YHAT_NM(-1)+AU_RKB_GAP(-1)*sigma_nm_w)+res_b_ibhat;
 
+[name='AU_DLN_IB_AGG_L1']
+AU_DLN_IB_AGG_L1 = 100*diff(log(AU_IB(-1)));
+
+[name='AU_DLN_IB_STAR_BAR']
+AU_DLN_IB_STAR_BAR = au_hyst_lam*au_kappa_ib_y*AU_Y_GAP;
+

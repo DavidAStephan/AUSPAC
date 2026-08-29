@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)
-run stamp: 2026-08-28 21:23:42
+run stamp: 2026-08-29 10:46:35
 shock: PERMANENT +10.0% commodity price level (pin convention), applied to res_AU_PCOM_BAR at Q1 (P63: the TREND; the level converges at lambda_pcom)
 horizon: 150 quarters from 2026Q1 (DERIVED)
   T_shk   = 150  (§1.-91: the SHOCKED path's own solvable horizon, probed like the
@@ -29,9 +29,9 @@ AU_IB_M_O            0.000000   0.049470   0.093267   0.094824
 log(AU_IB_M)         0.000000   0.040060   0.092339   0.094824
 log(AU_YER)          0.000059   0.002374   0.003693   0.004515
 log(AU_HH_COR)       0.000002   0.000349   0.000548  -0.001579
-log(AU_IH)           0.000013   0.000227   0.000322   0.000375
+log(AU_IH)           0.000013   0.000227   0.000323   0.000375
 log(AU_N)           -0.000002   0.000348  -0.000050  -0.000165
-log(AU_PQ)          -0.000021  -0.000352  -0.000924  -0.004404
+log(AU_PQ)          -0.000021  -0.000352  -0.000919  -0.004376
 
 WALL T1 the commodity shock is permanent: |Q150 - shock| = 1.665e-16 on the TREND AU_PCOM_BAR (wall 1e-9) : true
         the LEVEL AU_PCOM_L at Q150: 0.095310 (converging at lambda_pcom; |gap| 1.985e-08 — reported, P63)
@@ -54,14 +54,14 @@ WALL T3 long-run elasticity dlog(IB_M)/dlog(PCOM) = 0.994900 vs the IMPOSED thet
 WALL T4 consumption inherits the ToT gain THROUGH PRIVATE POTENTIAL INCOME and through
         nothing else — its target is unit-elastic in AU_HH_YPOT(-1) (P52), so the two
         long-run responses must coincide: dlog C @Q150 = -0.001579 vs dlog(AU_HH_YPOT) = -0.002231,
-        |diff| = 6.515e-04 (wall 5e-3) : true
-        disclosed wedge, NOT a wall since P52: dlog(AU_HH_DIR) = 0.001829 (the pre-P52 object)
+        |diff| = 6.516e-04 (wall 5e-3) : true
+        disclosed wedge, NOT a wall since P52: dlog(AU_HH_DIR) = 0.001828 (the pre-P52 object)
         ⚠ REPLACES the old inertness control, which FIRED when the wage block gave
         consumption this channel. Widening it would have hidden the new coupling.
         RESTATED at P52 from AU_HH_DIR to AU_HH_YPOT — the T6 precedent, not a widening.
 WALL T6 the real product wage equals TREND labour productivity in the long run
-        (both unit elasticities IMPOSED, tested end to end): dlog W -0.002410 -
-        dlog P -0.004404 - dAU_PROD_TR 0.002076 = 8.281e-05 (wall 5e-3) : true
+        (both unit elasticities IMPOSED, tested end to end): dlog W -0.002384 -
+        dlog P -0.004376 - dAU_PROD_TR 0.002077 = 8.414e-05 (wall 5e-3) : true
         ⚠ RESTATED at §1.-76. It compared against ACTUAL dlog(Y/N) until then, which
         stopped being what the model imposes when §1.-75 moved the PRICE target to
         trend unit labour cost. It kept passing only because the filter AU_PROD_TR
@@ -69,7 +69,7 @@ WALL T6 the real product wage equals TREND labour productivity in the long run
         7.4e-03. The wall was right and the model was wrong — the WAGE target now
         reads trend productivity too, a port of production's dln_prod = dln_lambdaN.
         DISCLOSED, not walled: the trend-vs-measured productivity wedge at Q150 is
-        dAU_PROD_TR 0.002076 - dlog(Y/N) 0.004680 = -2.603e-03. Nothing in the twin restricts
+        dAU_PROD_TR 0.002077 - dlog(Y/N) 0.004680 = -2.603e-03. Nothing in the twin restricts
         it: potential output responds to the capital a permanent commodity boom
         builds, while ACTUAL output is demand-determined and the employment
         target's output elasticity is 0.666. A supply-side channel from potential
@@ -77,13 +77,13 @@ WALL T6 the real product wage equals TREND labour productivity in the long run
 
 WALL T6 DIAGNOSIS (§1.-78) — the residual is REPORTED, not explained away:
              Q       dlogW    residual resid/dlogW   dU_GAP pp
-            20    0.000443  -1.076e-04     -0.2430    0.026302
-            40    0.000580  -3.210e-05     -0.0553    0.002793
-            60    0.000799  -1.449e-05     -0.0181    0.004166
-            80    0.000555  -3.106e-05     -0.0559    0.007342
-           100   -0.000070  -5.352e-05      0.7640    0.009565
-           120   -0.000929  -7.057e-05      0.0759    0.010710
-           150   -0.002410  -8.281e-05      0.0344    0.010991
+            20    0.000444  -1.085e-04     -0.2447    0.026301
+            40    0.000585  -3.328e-05     -0.0569    0.002792
+            60    0.000807  -1.567e-05     -0.0194    0.004165
+            80    0.000567  -3.231e-05     -0.0570    0.007341
+           100   -0.000054  -5.483e-05      1.0102    0.009564
+           120   -0.000909  -7.191e-05      0.0791    0.010709
+           150   -0.002384  -8.414e-05      0.0353    0.010990
         The ABSOLUTE residual grows and the RATIO falls, monotonically in both
         directions. That is the signature of an error correction CHASING an
         exponentially growing nominal level, not of a restriction that is absent.
@@ -95,7 +95,7 @@ WALL T6 DIAGNOSIS (§1.-78) — the residual is REPORTED, not explained away:
         MEAN-REVERTS.
         ⚠⚠ §1.-79 GAVE THE TWIN A TAYLOR RULE AND THE GAP STILL DOES NOT CLOSE — it
         only CLOSES BY ABOUT TWO THIRDS. Measured across the two runs at the same
-        horizon convention: the T6 residual went 4.085e-02 -> 8.281e-05 and the terminal
+        horizon convention: the T6 residual went 4.085e-02 -> 8.414e-05 and the terminal
         slack divergence -2.6038pp -> +0.0110pp, both about a 64%% reduction, and the
         nominal spiral more than halved (dlog P at the horizon 0.2142 -> -0.0044). The
         rule is production's own form at freely estimated coefficients that land
@@ -108,7 +108,7 @@ WALL T6 DIAGNOSIS (§1.-78) — the residual is REPORTED, not explained away:
         exogenous to the shock. THE ATTRIBUTION MOVES FROM "no policy rule" TO "the
         NAIRU is not structural" — §1.-76's named debt, and its circularity result
         bounds how it can be paid. Cumulated slack push on dlog W to
-        Q150 = -0.001917, against a T6 residual of -0.000083 — the channel is an order of
+        Q150 = -0.001917, against a T6 residual of -0.000084 — the channel is an order of
         magnitude larger than the miss, so it is amply able to account for it.
         ⚠ §1.-78 DID NOT CREATE THIS. At §1.-77's import elasticity the same defect
         measured 3.443e-03 at Q142 — under the 5e-3 wall, and passing. Imposing the
@@ -117,13 +117,13 @@ WALL T6 DIAGNOSIS (§1.-78) — the residual is REPORTED, not explained away:
         THE WALL IS DOING ITS JOB, and it has now done it twice: it survived the
         Taylor rule that was supposed to close it and named the next debt instead.
 WALL T5a dwelling investment's impact response IS its GDP-growth leg:
-        |dlog IH(1) - au_ih_dy*dlog Y(1) - au_ih_ygap_sr*(dlog Y(1) - dY*(1))| = 1.104e-16 (wall 1e-9; RESTATED at P61, the Newton's reachable
+        |dlog IH(1) - au_ih_dy*dlog Y(1) - au_ih_ygap_sr*(dlog Y(1) - dY*(1))| = 5.480e-16 (wall 1e-9; RESTATED at P61, the Newton's reachable
         floor on a 1e5-scale identity — not a modelling tolerance) : true
 WALL T5 SELF-CHECK: AU_YER's identity carries 8 components; the reference models 7 and
         declares 1 exogenous (AU_REST_DEM). No component is unaccounted for : true
 WALL T5b GDP inherits mining through the SIMULTANEOUS identity (AU_YER = AU_HH_COR +
         AU_IB_M + AU_IB_NM + AU_IH + AU_REST_DEM). Impact (Q2, the first quarter mining moves — P63) dlog(Y) simulated 0.00036197 vs
-        the exact identity solution 0.00036197, |diff| = 5.323e-16 (wall 1e-9) : true
+        the exact identity solution 0.00036197, |diff| = 1.810e-16 (wall 1e-9) : true
         first-order reading s_ibm/(1 - (au_ih_dy+au_ih_ygap_sr)*s_ih - b3_c*s_c) = 0.028401/(1 - 0.2179*0.053647 - 0.0265*0.516515) = 0.029140,
         against a simulated ratio of 0.069158 — the linearisation misses by 1.37e+00 relative
         on a 10% shock, which is why the wall is stated on the exact solution.
@@ -152,8 +152,8 @@ STEP 3 BEFORE/AFTER (§1.-87 — the ruled criterion is the VERDICT above; legac
   settled transition the legacy band read as invalidity (§1.-84(5)).
   T2/T3 RE-READ under the ruled criterion: T_valid = Q150 < T_ec = Q217, so T2/T3
   are UNAVAILABLE — a measured finding for the principal, not adjudicated here.
-  Legacy-fine-horizon context (what the walls would read at Q150): T1 1.985e-08; T4 3.408e-03;
-  T6 8.281e-05 (walls 1e-9 / 5e-3 / 5e-3).
+  Legacy-fine-horizon context (what the walls would read at Q150): T1 1.985e-08; T4 3.406e-03;
+  T6 8.414e-05 (walls 1e-9 / 5e-3 / 5e-3).
 
 NEGATIVE CONTROL (§1.-87): the §1.-82 drift re-injected (+0.010012/q on res_AU_PCOM_BAR, the trend — P63) —
   control horizon Q400; ruled criterion reads T_valid = Q171, firing: IB_M

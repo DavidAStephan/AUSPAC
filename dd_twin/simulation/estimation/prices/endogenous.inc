@@ -8,6 +8,7 @@ var
 	AU_PQ_HAT
 	AU_PQ_O
 	AU_PQ_TARGET
+	AU_TAU_GST_GAP
 	AU_U_GAP
 	AU_YHAT_NM
 	pe_pq_hat

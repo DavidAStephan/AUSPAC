@@ -2,6 +2,7 @@ varexo
 	AU_DPCOM
 	AU_ELS_L
 	AU_G_GAP
+	AU_IB
 	AU_IB_NM
 	AU_IB_NM_HAT
 	AU_IB_NM_O
@@ -21,6 +22,7 @@ varexo
 	AU_YHAT_NMK_GAP
 	AU_YHAT_NM_DEM
 	AU_YHAT_US
+	AU_Y_GAP
 	res_AU_IB_NM
 	res_AU_IB_NM_O
 	res_b_ibhat;

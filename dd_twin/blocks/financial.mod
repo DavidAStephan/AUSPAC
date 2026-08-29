@@ -125,6 +125,13 @@ AU_S_BAR
 // house-price equation IS written out and asserted, because AU_Y_GAP exists.
 AU_I_AU
 AU_I_LH
+// ---- M6 STAGE 7 STEP F: production's cost-of-equity spread (au_pac.mod:2838).
+AU_S_COE_GAP
+// ---- M6 STAGE 7 STEP H (au_pac.mod:2819, :2842, :2851, :2941) ----
+AU_TP_GAP
+AU_LEV_NFC_GAP
+AU_I_COE_GAP
+AU_NFA_BAR
 // ======================================================================
 ;
 
@@ -150,6 +157,11 @@ res_AU_PI_US_GAP
 res_AU_I_US
 // ---- M6 STAGE 7 STEP A ---- (AU_I_AU is an IDENTITY and carries NO residual)
 res_AU_I_LH
+res_AU_S_COE   // M6 STAGE 7 STEP F -- production's eps_COE
+// ---- M6 STAGE 7 STEP H ----
+AU_Y_GAP
+res_AU_TP
+res_AU_LEV
 ;
 
 parameters
@@ -189,7 +201,27 @@ au_theta_rer_com
 au_rho_lh
 au_spread_lh
 au_omega_lh
+// ---- M6 STAGE 7 STEP F. READ from model_object.json by financial.m, asserted to 1e-12.
+au_rho_coe
+au_s_coe_ss
+// ---- M6 STAGE 7 STEP H. READ from model_object.json by financial.m, asserted to 1e-12.
+// ⭑ au_i_ss and au_pcom_norm are ALSO declared in fiscal.mod — the multi-block pattern
+// au_g_y already uses across three files. Both blocks set them from the SAME source
+// (the compiled model / mean(AU_PCOM_L)), so they cannot silently diverge.
+au_rho_tp au_beta1_tp au_beta2_tp au_rho_lev au_alpha_lev_y
+au_theta_nfa au_chi_nfa_i au_phi_fo au_wqn_m au_omega_coe
+au_i_ss au_tp_ss au_pcom_norm
 ;
+
+// M6 STAGE 7 STEP F placeholders -- financial.m overwrites both from the compiled model.
+au_rho_coe = 0.92;
+au_s_coe_ss = 0.8;
+
+// M6 STAGE 7 STEP H placeholders — financial.m overwrites every one from the compiled model.
+au_rho_tp = 0.8807; au_beta1_tp = 0.0; au_beta2_tp = 0.3;
+au_rho_lev = 0.934; au_alpha_lev_y = 0.4971;
+au_theta_nfa = 0.025; au_chi_nfa_i = 0.5; au_phi_fo = 0.7; au_wqn_m = 0.118;
+au_omega_coe = 0.15; au_i_ss = 1.0491; au_tp_ss = 0.3; au_pcom_norm = 0.0;
 
 // IMPOSED, overwritten by financial.m with the expectations-hypothesis weights
 // derived from the policy block's estimated AR(2). The values here are placeholders
@@ -445,5 +477,70 @@ model;
   AU_RKB_GAP = au_rkb_i10y*AU_I10Y_GAP + au_rkb_ar_L1*AU_RKB_GAP(-1)
   - au_rkb_fisher*(AU_PIBAR - au_pi_ss)
   + res_AU_RKB_GAP;
+
+
+  // ⭑ M6 STAGE 7 STEP F: production's COST-OF-EQUITY SPREAD (au_pac.mod:2838), a pure AR(1)
+  // toward a calibrated steady state:  s_COE = (1-rho_COE)*s_COE_ss + rho_COE*s_COE(-1) + eps_COE.
+  // DEVIATION FORM, so the s_COE_ss anchor drops out of the law and lives in the parameter;
+  // the history is therefore 0 throughout, its stated steady state. That is the AU_USTP_GAP /
+  // pibar_us idiom from M6 STAGE 5: a channel only a shock can open must still be VISIBLE.
+  // ⚠ INERT AND SAID SO: its ONLY production reader is i_COE (au_pac.mod:2850), which is
+  // blocked at 85 % on the CLOSED R-B3 ruling (i_10y IS i_10y_eh). Porting it does NOT unblock
+  // that chain and is not intended to -- it removes one more UNADJUDICATED row and makes the
+  // remaining blocker exactly one object rather than two.
+  [name='AU_S_COE_GAP']
+  AU_S_COE_GAP = au_rho_coe*AU_S_COE_GAP(-1) + res_AU_S_COE;
+
+
+  // ======================================================================
+  // M6 STAGE 7 STEP H — four rows the one-hop closure returned as portable, three of them
+  // reached only because STEP F ported s_COE. ⛔ ALL FOUR ARE SINKS (trap 25, checked BEFORE
+  // building): nothing in the twin reads them, so this step cannot move TOTALGAP either.
+  // ⭑ nfa_bar's only production reader is s_gap's alpha_s_nfa leg, which is NOT ported (S-3);
+  // lev_nfc_gap's and i_COE's are the corporate credit chain, blocked on the CLOSED R-B3 ruling.
+
+  // [H1] TERM PREMIUM (au_pac.mod:2819). DEVIATION FORM: (1-rho_tp)*tp_ss drops out.
+  // ⛔⛔ beta1_tp = 0 IS CHECK J's FOUNDING CASE AND IT IS STILL ZERO — production's own
+  // "built, then never estimated, shipped inert" example (CLAUDE.md's closed list). The
+  // domestic-cycle leg is therefore a DEAD CHANNEL, WRITTEN OUT rather than dropped (§6 trap 11:
+  // AU_Y_GAP exists) and ASSERTED still-zero in financial.m against the compiled model.
+  // ⭑ NO BRIDGE on the US leg: production's ustp_gap and the twin's AU_USTP_GAP are both
+  // PERCENT with SS = 0 (AU_USTP_GAP was ported at M6 STAGE 5 on exactly that basis).
+  [name='AU_TP_GAP']
+  AU_TP_GAP = au_rho_tp*AU_TP_GAP(-1)
+            + au_beta1_tp*AU_Y_GAP(-1)
+            + au_beta2_tp*AU_USTP_GAP
+            + res_AU_TP;
+
+  // [H2] NON-FINANCIAL-CORPORATE LEVERAGE gap (au_pac.mod:2842). yhat_au is FRACTION and
+  // AU_Y_GAP is FRACTION, so no bridge — STEP D's finding, reused rather than re-derived.
+  [name='AU_LEV_NFC_GAP']
+  AU_LEV_NFC_GAP = au_rho_lev*AU_LEV_NFC_GAP(-1) + au_alpha_lev_y*AU_Y_GAP(-1) + res_AU_LEV;
+
+  // [H3] COST OF EQUITY (au_pac.mod:2851) — the blended cash+long anchor, an IDENTITY with no
+  // residual. ⭐ IT IS REACHABLE ONLY BECAUSE STEP F PORTED s_COE: this equation reads i_au,
+  // i_10y and s_COE, and s_COE was the one missing piece.
+  // DEVIATION FORM: production's SS is omega_coe*i_ss + (1-omega_coe)*(i_ss+tp_ss) + s_COE_ss,
+  // so every constant cancels and only the three deviations survive.
+  // ⛔ PARTIAL, PERMANENTLY, AND THE SHARE IS MEASURED: (1-omega_coe) = 0.85 of this anchor is
+  // the i_10y LEVEL, which the twin approximates by AU_I10Y_GAP (the analogue of pv_i alone).
+  // That is the CLOSED R-B3 ruling, not a data gap — do NOT open a search for i_10y. Landing
+  // i_COE does not unblock wacc: i_LB_firms and i_BBB still need s_LB_firms and s_BBB.
+  [name='AU_I_COE_GAP']
+  AU_I_COE_GAP = au_omega_coe*(AU_I_AU - au_i_ss)
+               + (1 - au_omega_coe)*AU_I10Y_GAP
+               + AU_S_COE_GAP;
+
+  // [H4] EQUILIBRIUM NFA/GDP TREND (au_pac.mod:2941) — the foreign-owned-mining trend.
+  // ⛔⛔ TWO BRIDGES ON THE COMMODITY LEG, BOTH VISIBLE, AND THIS IS THE au_pcom_norm CLASS FOR
+  // THE THIRD TIME: production's pcom_bar is PERCENT with SS = 0 (au_pac.mod:2374 / :3769) while
+  // the twin's AU_PCOM_BAR is a RAW log level — build_dbase.m:868 sets AU_PCOM_BAR = AU_PCOM_L
+  // ("bar = level, gap zero"), so it carries the same non-zero mean as AU_PCOM_L. Reading it
+  // directly would inject a constant of order 100*3.98 into the NFA trend. ⇒ x100 for the class
+  // AND the au_pcom_norm DECLARED NORMALISATION for the level, exactly as STEP E's rev_res_gap.
+  // ⭑ The (i_ss + tp_ss)/100 factor is PRODUCTION'S OWN visible bridge, ported unchanged.
+  [name='AU_NFA_BAR']
+  AU_NFA_BAR = (1 - au_theta_nfa + au_chi_nfa_i*((au_i_ss + au_tp_ss)/100))*AU_NFA_BAR(-1)
+             - au_phi_fo*au_wqn_m*100*(AU_PCOM_BAR - au_pcom_norm);
 
 end;

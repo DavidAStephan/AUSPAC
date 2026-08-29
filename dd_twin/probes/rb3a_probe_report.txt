@@ -1,6 +1,6 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-08-28 21:32:40
+run stamp: 2026-08-29 10:54:21
 
 R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;
 the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).
@@ -16,35 +16,35 @@ BASELINE: the shipped default (res_carry = 'none') — the §1.-101 configuratio
 
 K1 compile: M_.maximum_lead = 1 (preprocessed; must be 1) | orig_maximum_endo_lead = 39
    (predicted H-1 = 39) | AUX_ENDO_LEAD auxiliaries = 38 (predicted H-2 = 38) | maximum_lag
-   1 unchanged : true | endogenous 261 (MCE before the extension: 137) | AU_I10Y_GAP is eq#50
+   1 unchanged : true | endogenous 317 (MCE before the extension: 137) | AU_I10Y_GAP is eq#52
    K1 : true
 
-K2 the map, BOTH directions (pf_map_twin): dropped 56 (before 41) | MCE-only 98 (before 49,
+K2 the map, BOTH directions (pf_map_twin): dropped 57 (before 41) | MCE-only 99 (before 49,
    predicted before + 38 lead auxiliaries = 87) | PE states 6 (before 10) | auxiliaries
-   reconstructed 60 (lead auxiliaries are NOT reconstructable from history — non-finite
+   reconstructed 61 (lead auxiliaries are NOT reconstructable from history — non-finite
    beyond `last` — and are skipped, correctly: a lead auxiliary's INITIAL column is never read)
    K2 : false
 
 K3 the seed solve, ramped to 2T = 400: converged true (4 iter, final rung), stopping rule
-   dynatol.f 6.489e-11, absolute 3.274e-10, CORRECTNESS relres 2.700e-14 on AU_HH_YPOT @Q398 (wall 1e-10) : true
+   dynatol.f 6.489e-11, absolute 3.274e-10, CORRECTNESS relres 2.649e-14 on AU_HH_YPOT @Q398 (wall 1e-10) : true
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
    converged true in 4 iterations (before: 17), last move 1.1e-05 (before 8.2e-05), contraction
    modulus ~0.03 (before ~0.58) | fixed-point solve: absolute 5.093e-11 (before 1.164e-10),
-   CORRECTNESS relres 1.267e-15 (before 6.621e-16; wall 1e-10) : true
+   CORRECTNESS relres 1.259e-15 (before 6.621e-16; wall 1e-10) : true
    moves: 9.4e-01 9.7e-03 3.3e-04 1.1e-05
    K4 : true   (P-H2: iterations within +-2 of 17 AND modulus within 0.05 of 0.58 : false)
 
-K5 LEG B at T = 200: no-shock converged true (4 iter) relres 3.930e-15 | shocked true (4 iter) relres
-   4.044e-15 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
-   relres 3.423e-03 FIRES : true
+K5 LEG B at T = 200: no-shock converged true (4 iter) relres 4.096e-15 | shocked true (4 iter) relres
+   3.994e-15 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
+   relres 3.417e-03 FIRES : true
    K5 : true
 
 K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, consumption IRF
-   worst relative difference 3.784e-09 (wall 1e-3 UNWIDENED; before 1.177e-04) : true, worst at Q100
-   profile every 10th quarter: Q10 1.78e-13 Q20 0.00e+00 Q30 1.78e-13 Q40 3.55e-13 Q50 3.55e-13 Q60 5.68e-12 Q70 3.54e-11 Q80 1.40e-10 Q90 4.23e-10 Q100 9.95e-10
+   worst relative difference 3.780e-09 (wall 1e-3 UNWIDENED; before 1.177e-04) : true, worst at Q100
+   profile every 10th quarter: Q10 0.00e+00 Q20 0.00e+00 Q30 1.78e-13 Q40 3.55e-13 Q50 4.44e-13 Q60 5.51e-12 Q70 3.53e-11 Q80 1.40e-10 Q90 4.23e-10 Q100 9.94e-10
    REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the
-   10y IRF = 8.212e-09 and on s_gap = 6.289e-09
+   10y IRF = 8.215e-09 and on s_gap = 6.293e-09
    K6 : true
 
    ⚠⚠ §1.-101's ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108, rule DECISION_RULE_REOPEN.md).

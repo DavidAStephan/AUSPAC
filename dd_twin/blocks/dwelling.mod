@@ -103,6 +103,10 @@ AU_PH_EQ
 AU_DLN_PH
 AU_PH_GAP
 AU_UC_H_GAP
+// ---- M6 STAGE 7 STEP F (au_pac.mod:2816, :2539, :2541) ----
+AU_DLN_IH_L1
+AU_PI_Q_DW
+AU_P_QDW_LEVEL
 // ======================================================================
 // ⚠ AU_I_GAP IS NO LONGER DECLARED HERE. The SHARED BELIEF CORE supplies it, with
 // production's real b_i_gap law (au_pac.mod:2097) instead of the bare AR(1) this block
@@ -144,6 +148,9 @@ res_AU_TAU_PROP_GAP
 res_AU_TAU_STAMP_GAP
 res_AU_UC_TREND
 res_AU_DLN_PH
+// ---- M6 STAGE 7 STEP F ----
+res_AU_PI_Q_DW
+AU_PIW_GAP
 ;
 
 parameters
@@ -191,6 +198,9 @@ au_lambda_ph
 au_alpha_ph_hd
 au_c_eg_h
 au_lh_anchor
+// ---- M6 STAGE 7 STEP F. READ from model_object.json by dwelling.m, asserted to 1e-12.
+au_rho_pdw
+au_phi_w_pdw
 ;
 
 @#for el in 1:length(pac_params)
@@ -545,5 +555,25 @@ model;
               + AU_TAU_PROP_GAP
               - au_c_eg_h*AU_DLN_PH(-1);
   // ======================================================================
+
+
+  // ⭑ M6 STAGE 7 STEP F (au_pac.mod:2816): dln_ih_1 = dln_ih(-1). Same exact x100 identity as
+  // AU_DLN_IB_AGG_L1 -- production's ln_ih_level is a DE-DRIFTED 100*log, so the g_ih legs cancel
+  // and dln_ih = 100*dlog IH identically.
+  [name='AU_DLN_IH_L1']
+  AU_DLN_IH_L1 = 100*diff(log(AU_IH(-1)));
+
+  // ⭑ M6 STAGE 7 STEP F (au_pac.mod:2539/:2541): the DWELLING-SERVICES deflator, re-sequenced
+  // into STAGE 7 under trap 16 -- its nearest live reader is ph_eq, which landed in this block
+  // at STEP A. rho_pdw and phi_w_pdw PORTED and asserted to 1e-12; no bridge, percent on percent.
+  // ⚠ INERT AND SAID SO: ph_eq's beta_rent_ph is EXACTLY ZERO (§1.-196), so nothing in the twin
+  // reads these two today. They are carried because the object is real and cheap, and because an
+  // absence here would be the silent kind -- the AU_S_BAR / piQ_phil_rep adjudication again.
+  [name='AU_PI_Q_DW']
+  AU_PI_Q_DW = au_rho_pdw*AU_PI_Q_DW(-1) + au_phi_w_pdw*AU_PIW_GAP + res_AU_PI_Q_DW;
+
+  // ...and its cumulated LEVEL. A residual-free accumulator, ported verbatim.
+  [name='AU_P_QDW_LEVEL']
+  AU_P_QDW_LEVEL = AU_P_QDW_LEVEL(-1) + AU_PI_Q_DW;
 
 end;

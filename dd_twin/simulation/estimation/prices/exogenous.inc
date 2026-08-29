@@ -16,6 +16,7 @@ varexo
 	AU_RKB_GAP
 	AU_S_GAP
 	AU_S_GAP_LAG
+	AU_TAU_GST_GAP
 	AU_U_GAP
 	AU_W
 	AU_YER
@@ -28,4 +29,5 @@ varexo
 	res_AU_PIW_GAP
 	res_AU_PQ
 	res_AU_PQ_O
-	res_b_pqhat;
+	res_b_pqhat
+	res_pq_taugst;

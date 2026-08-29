@@ -11,18 +11,25 @@
 // file carries a full set of certified `1pp govt eps_g` legs (yhat_au, ln_C, ln_IB,
 // ln_N, pi_au, piQ) that the twin has never been compared against.
 //
-// WHAT THE DECOMPOSITION IS, and it is checkable rather than assumed. At 2026Q1 the
-// demand identity closes as: consumption 51.4%, business investment 20.0%, dwellings
-// 5.3%, net exports +0.6%, government consumption 22.9%, and a remainder of −0.16% of
-// GDP. That remainder is inventories plus the statistical discrepancy. ⚠ PUBLIC
-// INVESTMENT IS NOT SEPARATELY IDENTIFIED — the remainder is far too small to contain
-// it, so it already sits inside one of the investment series. Disclosed rather than
-// double-counted, and it is why this block ships government CONSUMPTION only.
+// WHAT THE DECOMPOSITION IS, and it is checkable rather than assumed — the arithmetic is
+// COMPUTED in fiscal.m and printed to the block report, not asserted here.
+// ⛔ THE "−0.16% remainder" TEXT THAT STOOD HERE UNTIL 2026-08-29 WAS WRONG AND ITS
+// INFERENCE WAS BACKWARDS. It claimed public investment "already sits inside one of the
+// investment series" because the remainder was "far too small to contain it". Measured
+// (fiscal.m, 1993Q1-2025Q4, n=132, ABS 5206 SA chain-volume GFCF): the remainder IS
+// AU_REST_DEM and it is +4.25% of GDP, the twin's AU_IB_M+AU_IB_NM+AU_IH tracks PRIVATE
+// GFCF (corr 0.9968) and AU_REST_DEM tracks PUBLIC GFCF. ⇒ public investment is IN THE
+// REMAINDER. The block ships consumption plus (since M5 STEP B+C) public GFCF; the reason
+// it ever shipped consumption alone was scope, never double-counting.
 //
 // THE PRECONDITION does not apply in its usual form: production's government block has
-// no PAC target whose gap loadings could be read. What it does have is a fiscal rule
-// the twin deliberately does not port — the twin has no debt, no deficit and no tax
-// block, so a rule reacting to any of them would be reacting to nothing. NAMED DEBT.
+// no PAC target whose gap loadings could be read.
+//
+// ⭐⭐⭐ THE NAMED DEBT IS PAID (M6 STAGE 7 STEP E, 2026-08-29). This header used to end:
+// "the twin deliberately does not port [production's fiscal rule] — the twin has no debt,
+// no deficit and no tax block, so a rule reacting to any of them would be reacting to
+// nothing. NAMED DEBT." ⇒ IT NOW HAS ALL THREE. The 27-row sector-account system is at
+// the foot of the model block; read its header there for what it is and is not.
 
 @#define pac_params = ["au_ecm_pac_g", "au_g_pac_L1"]
 @#define pac_vals   = [0.98, 0.05, 0.20]
@@ -45,6 +52,58 @@ AU_NMK_TREND
 AU_YSTAR_NMK_G
 AU_QN_G_L
 AU_QN_GC_TARGET
+// ---- M6 STAGE 7 STEP E: THE FISCAL SECTOR ACCOUNTS (au_pac.mod:3212-3281, :2951/:2953,
+// :3371, :3459). 27 rows. DEVIATION FORM: production carries tau_*, w_* and i_* as LEVELS
+// with non-zero steady states, so the twin carries their deviations. See the header note.
+AU_I_F_GAP
+AU_I_G_GAP
+AU_I_H_GAP
+AU_I_N_GAP
+AU_TAU_F_GAP
+AU_TAU_N_GAP
+AU_TAU_G_GAP
+AU_B_F
+AU_B_G
+AU_B_H
+AU_B_N
+AU_W_F_GAP
+AU_W_G_GAP
+AU_W_H_GAP
+AU_W_N_GAP
+AU_W_G_RES
+AU_TAU_G_RES
+AU_TR_H_FISC
+AU_B_ROW
+AU_REV_RES_GAP
+AU_GOV_DEBT_RES
+AU_TAU_CIT_GAP
+AU_CP_GAP
+AU_YF_F
+AU_YF_G
+AU_YF_H
+AU_YF_N
+// ---- M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (au_pac.mod:3354-:3443).
+// 17 of production's 23-row chain; the other 6 sit in business_inv/dwelling/financial.
+// They are HERE because production has them in ONE contiguous block with the sector
+// accounts above, AND because they read tau_G/tau_G_res/tr_H_fisc, which this block
+// creates at PILOT step 7f -- the last one. Build order, not preference.
+AU_I_DEP_GAP
+AU_DEP_INC_GAP
+AU_BLR_HAT
+AU_MAPI_HAT
+AU_MAPU_HAT
+AU_DY_BAR_GAP
+AU_TO_GAP
+AU_D2Y_GAP
+AU_WT_H_REAL_GAP
+AU_TR_H_REAL_GAP
+AU_PROP_H_REAL_GAP
+AU_S_H_GAP
+AU_YH_INC_AGG
+AU_YH_DIS_REP
+AU_DSR_GAP
+AU_FWSTOCK_GAP
+AU_WEALTH_GAP
 ;
 
 varexo
@@ -54,6 +113,41 @@ res_AU_G_O
 res_AU_IG
 res_AU_NMK_TREND
 res_AU_YSTAR_NMK_G
+// ---- M6 STAGE 7 STEP E: cross-block reads (resolved by the joint model, exactly as
+// AU_YSTAR_L above) and the ONE shock production carries in this system (eps_tau_CIT).
+AU_Y_GAP
+AU_I10Y_GAP
+AU_TAU_GST_GAP
+AU_TAU_PAYG_GAP
+AU_PCOM_L
+AU_HH_COR
+AU_IB
+AU_IH
+res_fisc_taucit
+// ---- M6 STAGE 7 STEP F: cross-block reads + production's own shocks ----
+AU_I_AU
+AU_I_LH
+AU_PH_GAP
+AU_DLN_PH
+AU_TAU_STAMP_GAP
+AU_I_GAP
+AU_U_GAP
+AU_IH
+AU_IH_O
+AU_HH_OCOR_L
+res_AU_I_DEP
+res_AU_DEP_INC
+res_AU_BLR
+res_AU_MAPI
+res_AU_MAPU
+res_AU_DY_BAR
+res_AU_TO
+res_AU_D2Y
+res_AU_WT_H
+res_AU_TR_H
+res_AU_PROP_H
+res_AU_DSR
+res_AU_FW
 ;
 
 parameters
@@ -70,6 +164,27 @@ au_g_share
 // 1e-12; au_ig_tar_const is the one DECLARED NORMALISATION (a level, like au_fisc_tar_const).
 au_g_y au_rho_ig au_b_ig au_delta_k_g au_rho_nt au_kappa_qk_g au_chi_gnmk
 au_w_gc au_w_nm_g au_w_gi au_n_gi au_ig_tar_const
+// ---- M6 STAGE 7 STEP E. Every one READ from model_object.json by fiscal.m and asserted
+// to 1e-12, never typed. au_pcom_norm is the one DECLARED NORMALISATION (see [S16]).
+au_rho_i_asset au_w_F_ss au_w_G_ss au_w_N_ss
+au_rho_stab_1 au_rho_stab_2 au_tau_G_ss au_tauG_ygap au_kappa_wG_stab au_alpha_bG_y
+au_w_c au_w_bG_payg au_w_bG_cit au_w_ib au_g_ib au_w_ih au_g_ih au_g_c
+au_rho_wealth_smooth au_pi_ss au_rho_tr au_alpha_tr_tauG
+au_chi_cit_gdp au_chi_roy_gdp au_rho_tau_CIT au_cit_ygap
+au_rho_cp au_phi_db au_phi_df au_pcom_norm
+// ---- M6 STAGE 7 STEP F. All READ from model_object.json by fiscal.m, asserted to 1e-12.
+// ⭑ FOUR names differ from production's on purpose, to avoid Check D substring shadowing
+// (dyn_ols resolves parameters by SUBSTRING): rho_dep -> au_rho_idep (rho_dep is a substring
+// of rho_dep_inc), alpha_tr_tau -> au_alpha_tr_payg (substring of alpha_tr_tauG),
+// alpha_wtH_tau -> au_alpha_wth_payg, rho_w -> au_rho_wlth (substring of rho_wealth_smooth).
+au_i_ss au_lh_anchor au_g_ih
+au_rho_idep au_omega_dep au_spread_dep au_rho_dep_inc au_dep2y_ss
+au_rho_blr au_rho_mapi au_rho_mapu au_rho_to au_a_to_ph au_a_to_stamp au_a_to_r
+au_rho_d2y au_a_d2y_to au_rho_wth au_alpha_wth_y au_alpha_wth_u au_alpha_wth_payg
+au_alpha_tr_u au_alpha_tr_payg au_w_sav_l au_w_sav_t au_w_sav_p au_c_share_sav
+au_rho_dsr au_d2y_ss au_kappa_dsr_d2y au_theta_fw au_s_fw au_alpha_fw_y au_alpha_fw_i
+au_rho_wlth au_kappa_ph au_kappa_ihq au_kappa_debt au_kappa_fw au_kappa_nfa
+au_rho_prop_h au_alpha_prop_y au_alpha_prop_ph au_alpha_prop_i au_alpha_prop_com
 ;
 
 @#for el in 1:length(pac_params)
@@ -94,6 +209,34 @@ au_g_y = 0.75; au_rho_ig = 0.85; au_b_ig = 0.05; au_delta_k_g = 0.01229;
 au_rho_nt = 0.95; au_kappa_qk_g = 0.1079; au_chi_gnmk = 1.0;
 au_w_gc = 0.20; au_w_nm_g = 0.577098; au_w_gi = 0.04; au_n_gi = 0.019174845957;
 au_ig_tar_const = 0.0;
+
+// M6 STAGE 7 STEP E placeholders — fiscal.m overwrites every one from the compiled model.
+au_rho_i_asset = 0.983; au_w_F_ss = -7.0; au_w_G_ss = -0.9; au_w_N_ss = 0.0;
+au_rho_stab_1 = 0.1; au_rho_stab_2 = 0.1; au_tau_G_ss = 0.065;
+au_tauG_ygap = 0.05; au_kappa_wG_stab = 0.25; au_alpha_bG_y = 0.3;
+au_w_c = 0.55; au_w_bG_payg = 0.47; au_w_bG_cit = 0.2;
+au_w_ib = 0.13; au_g_ib = 0.75; au_w_ih = 0.06; au_g_ih = 0.75; au_g_c = 0.75;
+au_rho_wealth_smooth = 0.98; au_pi_ss = 0.625; au_rho_tr = 0.5; au_alpha_tr_tauG = 0.4;
+au_chi_cit_gdp = 0.011; au_chi_roy_gdp = 0.009; au_rho_tau_CIT = 0.94; au_cit_ygap = 0.05;
+au_rho_cp = 0.85; au_phi_db = 0.3; au_phi_df = 0.15;
+au_pcom_norm = 0.0;   // DECLARED NORMALISATION, set by fiscal.m from the data. See [S16].
+
+// M6 STAGE 7 STEP F placeholders — fiscal.m overwrites every one from the compiled model.
+au_i_ss = 1.0491; au_lh_anchor = 0.0; au_g_ih = 0.75;
+au_rho_idep = 0.8; au_omega_dep = 0.7; au_spread_dep = -0.15;
+au_rho_dep_inc = 0.2897; au_dep2y_ss = 3.1939;
+au_rho_blr = 0.9; au_rho_mapi = 0.85; au_rho_mapu = 0.8;
+au_rho_to = 0.75; au_a_to_ph = 0.5; au_a_to_stamp = 1.5; au_a_to_r = 0.5;
+au_rho_d2y = 0.68; au_a_d2y_to = 0.1;
+au_rho_wth = 0.766; au_alpha_wth_y = 0.5; au_alpha_wth_u = 0.0; au_alpha_wth_payg = -0.4;
+au_alpha_tr_u = 0.3; au_alpha_tr_payg = -0.4;
+au_w_sav_l = 0.896; au_w_sav_t = 0.154; au_w_sav_p = 0.132; au_c_share_sav = 0.826;
+au_rho_dsr = 0.2897; au_d2y_ss = 5.9098; au_kappa_dsr_d2y = 0.05;
+au_theta_fw = 0.05; au_s_fw = 0.0625; au_alpha_fw_y = 0.1; au_alpha_fw_i = -0.675;
+au_rho_wlth = 0.9; au_kappa_ph = 1.0; au_kappa_ihq = 0.1; au_kappa_debt = 0.3;
+au_kappa_fw = 0.5; au_kappa_nfa = 0.0;
+au_rho_prop_h = 0.644; au_alpha_prop_y = 0.377; au_alpha_prop_ph = 0.256;
+au_alpha_prop_i = 0.5; au_alpha_prop_com = 0.01;
 
 // P66: the companion is KEPT for the inversion and WALL 1 (nothing reads it as a PAC
 // expectation any more — production's govt equation is not a PAC block).
@@ -204,5 +347,420 @@ model;
                   + au_chi_gnmk*AU_YSTAR_NMK_G
                   + (1 - au_chi_gnmk)*diff(AU_YSTAR_L)
                   + (au_g_g - au_g_y)/100;
+
+  // ======================================================================
+  // M6 STAGE 7 STEP E — THE FISCAL SECTOR ACCOUNTS. 27 rows, au_pac.mod:3212-3281
+  // plus :2951/:2953 (resource-fiscal), :3371 (CIT) and :3459 (sovereign premium).
+  //
+  // ⭐ THIS PAYS THE NAMED DEBT IN THIS FILE'S OWN HEADER: "the twin has no debt, no
+  // deficit and no tax block, so a rule reacting to any of them would be reacting to
+  // nothing." It now has all three.
+  //
+  // ⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live twin objects and
+  // is READ BY NOTHING. Production's four escape routes are all closed twin-side today:
+  //   tr_H_fisc/tau_G -> tr_H_real_gap -> c_hat  : consumption.mod:19 — the beta_cl/ct/cp
+  //                                                legs "read states the twin lacks"
+  //   tau_G           -> ph_eq                   : same, not wired
+  //   cp_gap          -> i_10y_eh -> s_gap       : AU_I10Y_GAP reads AU_I_GAP only, and
+  //                                                alpha_s_rlong is S-3 (financial.mod:252)
+  //   tau_CIT_gap     -> uc_k                    : uc_k is spine-blocked (p_IB_level)
+  // ⇒ It CANNOT move TOTALGAP in isolation, and the acceptance clause of
+  // WORKFLOW_dd_twin_M6_STAGES_6_TO_8.md §3.1 ("Expect TOTALGAP to move — this is the
+  // biggest live block left") is WITHDRAWN for this step. It is the biggest block left;
+  // it is not yet live. §3.2 plus a c_hat re-mint is what makes it live, and that is a
+  // separate step with its own pre-registration.
+  //
+  // ⭐ UNITS — THE RULE, AND IT IS G20's DOCTRINE GENERALISED. Every regressor is bridged
+  // into PRODUCTION's own class, then production's coefficient is applied VERBATIM. That
+  // is unit-covariant: correct whatever class production's object turns out to be, which
+  // is exactly what lets G20 stand un-adjudicated here.
+  //   yhat_au        FRACTION -> AU_Y_GAP            FRACTION  : NO bridge (build_dbase.m:663)
+  //   tau_GST/PAYG   (G20)    -> AU_TAU_*_GAP        same      : NO bridge, by construction
+  //   dln_x - g_x    PERCENT  -> diff(log(AU_X))-g/100 FRACTION: x100  — MEASURED, not argued:
+  //       production yhat_dom (:3110) is w_c*(dln_c-g_c)+... and the twin's AU_YHAT_DOM is
+  //       au_w_c*(diff(log(AU_HH_COR))-au_g_c/100)+... — SAME coefficient, regressor /100.
+  //       So production's ln_*_level is 100*log and its dln_* are %/q. [stated]
+  //   pcom_level     PERCENT  -> AU_PCOM_L           FRACTION  : x100 AND de-meaned, see [S16]
+  //
+  // ⛔⛔ A SECOND G20-CLASS 100x CANDIDATE, INSIDE b_H, NOT ACTED ON. Production's b_H
+  // (:3251) is w_c*(yhat_au - (dln_c - g_c)): by the two measured rows above yhat_au is
+  // FRACTION and (dln_c - g_c) is PERCENT, SUBTRACTED INSIDE ONE BRACKET. A +1pp output
+  // gap and a +1pp consumption-growth deviation therefore enter b_H a factor of 100 apart.
+  // ⭑ Each leg is bridged to its OWN production class, so [S9] reproduces production's
+  // bracket INCLUDING the seam. Production is READ-ONLY and G5 forbids re-estimation.
+  // Recorded for M8 beside G20; NOT resolved here.
+  //
+  // ⭐ DEVIATION FORM. Production carries tau_*, w_* and i_* as LEVELS with non-zero SS.
+  // The twin carries deviations, so tau_G_ss / w_G_ss / (i_ss+tp_ss) drop out of the laws
+  // and survive only where production multiplies BY a level — see [S8]'s w_G(-1).
+
+  // [S1]-[S4] ⭐ THE FOUR SECTOR BORROWING RATES ARE ONE LAW IN DEVIATION FORM.
+  // au_pac.mod:3212/:3215/:3218/:3221. i_F_prem/i_H_prem/i_N_prem are PURE LEVEL SHIFTS
+  // ((1-rho_i_asset)*prem against an SS of i_10y_ss+prem) and CANCEL. Written four times
+  // because production has four objects and yf_*/b_* read them separately — but they are
+  // identical, disclosed rather than four copies pretending to differ.
+  // ⛔ PARTIAL, PERMANENTLY: production reads the i_10y LEVEL; the twin has AU_I10Y_GAP,
+  // documented (financial.mod:252) as the analogue of pv_i alone, where production's
+  // i_10y_eh = pv_i + tp + cp_gap. The ground is the CLOSED R-B3 ruling, not data.
+  [name='AU_I_F_GAP']
+  AU_I_F_GAP = (1 - au_rho_i_asset)*AU_I10Y_GAP + au_rho_i_asset*AU_I_F_GAP(-1);
+
+  [name='AU_I_G_GAP']
+  AU_I_G_GAP = (1 - au_rho_i_asset)*AU_I10Y_GAP + au_rho_i_asset*AU_I_G_GAP(-1);
+
+  [name='AU_I_H_GAP']
+  AU_I_H_GAP = (1 - au_rho_i_asset)*AU_I10Y_GAP + au_rho_i_asset*AU_I_H_GAP(-1);
+
+  [name='AU_I_N_GAP']
+  AU_I_N_GAP = (1 - au_rho_i_asset)*AU_I10Y_GAP + au_rho_i_asset*AU_I_N_GAP(-1);
+
+  // [S5]/[S6] ⛔⛔ STRUCTURAL ZEROS, PORTED VERBATIM AND ASSERTED. au_pac.mod:3236/:3239 are
+  // tau_. = (1-rho_stab_1)*tau_.(-1) + rho_stab_1*tau_._ss — NO shock and NO driver. In
+  // deviation form that is pure decay from zero, so tau_F and tau_N are identically zero in
+  // every IRF, IN PRODUCTION TOO. They are inert channels, and so are the tau_F/tau_N legs
+  // of b_F, yf_F, yf_H and yf_N. ⭑ Ported zero-weighted with a LIVE assertion in fiscal.m
+  // that each is still zero — the uc_h_gap precedent — so a future production change fires
+  // a gate instead of being carried silently. ⚠ trap 21: a zero here is EXPECTED and
+  // ADJUDICATED; a zero on AU_B_G would be a failed port. The two are not the same event.
+  [name='AU_TAU_F_GAP']
+  AU_TAU_F_GAP = (1 - au_rho_stab_1)*AU_TAU_F_GAP(-1);
+
+  [name='AU_TAU_N_GAP']
+  AU_TAU_N_GAP = (1 - au_rho_stab_1)*AU_TAU_N_GAP(-1);
+
+  // [S7] the government transfer rule (au_pac.mod:3242): output gap + flow feedback
+  // (FR-BDF eq.125) + the target-form stock leg. This one IS live — it reads AU_Y_GAP.
+  [name='AU_TAU_G_GAP']
+  AU_TAU_G_GAP = (1 - au_rho_stab_1)*AU_TAU_G_GAP(-1)
+               - au_tauG_ygap*AU_Y_GAP
+               + au_rho_stab_2*AU_B_G
+               + au_rho_stab_1*au_kappa_wG_stab*AU_W_G_GAP(-1);
+
+  // [S8] ⭐⭐⭐ GOVERNMENT NET LENDING (au_pac.mod:3248) — the row the driver's §3.1 names as
+  // "the one thing to get right", and the SCC partner of [S7] and [S12].
+  // ⭐ G20 IS THE DEFAULT AND IS NOT ADJUDICATED HERE: w_c, w_bG_payg and w_bG_cit are
+  // ported VERBATIM with NO bridge, so AU_B_G reproduces production's leg whatever
+  // tau_GST_gap's unit class turns out to be (§1.-197(4), unit-covariant).
+  // ⚠ A CORRECTION TO THE DRIVER, recorded rather than passed on: §3.1 says all THREE are
+  // "TAX-BASE SHARES OF GDP — production says so in its own comments at :1243 and :1244".
+  // Those two comments cover w_bG_payg and w_bG_cit ONLY. w_c is declared at :1487 among
+  // the EXPENDITURE weights (beside w_ib, w_ih, w_g, w_gc) and carries no such comment —
+  // it is the consumption expenditure share, which b_G REUSES as the GST base. The port is
+  // unaffected; the justification is, and nobody should later lean on a comment that is
+  // not there.
+  // ⭐ THE PRODUCT IS WRITTEN OUT IN FULL: production's (i_G - (i_ss+tp_ss))/100 * w_G(-1)
+  // multiplies a deviation by a LEVEL. Production solves at order=1 where the cross-term
+  // vanishes; the twin also runs a PERFECT-FORESIGHT leg where it does not. Writing
+  // AU_I_G_GAP/100*(au_w_G_ss + AU_W_G_GAP(-1)) is exact in BOTH.
+  [name='AU_B_G']
+  AU_B_G = - au_w_gc*100*(diff(log(AU_G)) - au_g_g/100)
+           - au_w_gi*100*(diff(log(AU_IG)) - au_g_g/100)
+           + au_alpha_bG_y*AU_Y_GAP
+           - AU_TAU_G_GAP
+           + AU_I_G_GAP/100*(au_w_G_ss + AU_W_G_GAP(-1))
+           + au_w_c*AU_TAU_GST_GAP
+           + au_w_bG_payg*AU_TAU_PAYG_GAP
+           + au_w_bG_cit*AU_TAU_CIT_GAP
+           + AU_REV_RES_GAP/100;
+
+  // [S9] households (au_pac.mod:3251) — carries the SECOND G20-class 100x candidate; see
+  // the block header. Ported with each leg in its own production class.
+  [name='AU_B_H']
+  AU_B_H = au_w_c*(AU_Y_GAP - 100*(diff(log(AU_HH_COR)) - au_g_c/100))
+         - au_w_ih*100*(diff(log(AU_IH)) - au_g_ih/100)
+         + AU_I_H_GAP/100*(-(au_w_F_ss + au_w_G_ss + au_w_N_ss));
+
+  // [S10] firms (au_pac.mod:3245).
+  [name='AU_B_F']
+  AU_B_F = - au_w_ib*100*(diff(log(AU_IB)) - au_g_ib/100)
+           - AU_TAU_F_GAP
+           + AU_I_F_GAP/100*au_w_F_ss;
+
+  // [S11] ⛔⛔ A THIRD STRUCTURAL ZERO (au_pac.mod:3254). w_N_ss = 0, so b_N is IDENTICALLY
+  // ZERO — and w_N_ss=0 is already an ADJUDICATED zero in production's own Check J ratchet
+  // (dynare/aux/zero_loaded_pin.txt:96). What is new is the CONSEQUENCE: b_N, w_N and the
+  // financial-sector leg of b_ROW are inert. Ported verbatim, asserted zero in fiscal.m.
+  [name='AU_B_N']
+  AU_B_N = AU_I_N_GAP/100*au_w_N_ss;
+
+  // [S12]-[S15] SECTOR NET WORTH. w_F/w_H/w_N keep production's 0.98 smoothing law
+  // (au_pac.mod:3257/:3275/:3278); w_G (:3264) instead carries the NOMINAL-GROWTH erosion
+  // factor exp(-(g_y+pi_ss_au)/100) — production's own documented asymmetry, ported as
+  // found rather than harmonised. In deviation form the (1-rho)*w_._ss terms drop out.
+  [name='AU_W_F_GAP']
+  AU_W_F_GAP = au_rho_wealth_smooth*AU_W_F_GAP(-1) + AU_B_F;
+
+  [name='AU_W_G_GAP']
+  AU_W_G_GAP = exp(-(au_g_y + au_pi_ss)/100)*AU_W_G_GAP(-1) + AU_B_G;
+
+  [name='AU_W_H_GAP']
+  AU_W_H_GAP = au_rho_wealth_smooth*AU_W_H_GAP(-1) + AU_B_H;
+
+  [name='AU_W_N_GAP']
+  AU_W_N_GAP = au_rho_wealth_smooth*AU_W_N_GAP(-1) + AU_B_N;
+
+  // [S16] RESOURCE-FISCAL FLOW (au_pac.mod:2951), pp of GDP.
+  // ⛔⛔ THE ONE PLACE A NAME MATCH WOULD HAVE BEEN WRONG. Production's pcom_level has
+  // SS = 0 (au_pac.mod:3770) — a de-drifted real price. The twin's AU_PCOM_L is
+  // log(pcom) RAW (build_dbase.m:153), a level whose mean is of order +4.5. Reading it
+  // directly would inject 100*4.5 = 450 pp of GDP into AU_REV_RES_GAP and thence into
+  // AU_B_G. ⭑ au_pcom_norm is a DECLARED NORMALISATION carrying that mean — the
+  // au_fisc_tar_const / au_ig_tar_const idiom this block already uses twice — set by
+  // fiscal.m from the data, never typed. x100 is the FRACTION->PERCENT bridge, the same
+  // one financial.mod's au_s_tot carries on the same series.
+  [name='AU_REV_RES_GAP']
+  AU_REV_RES_GAP = au_chi_cit_gdp*100*(AU_PCOM_L - au_pcom_norm)
+                 + au_chi_roy_gdp*100*(AU_PCOM_L(-1) - au_pcom_norm);
+
+  // [S17] terminal accumulator (au_pac.mod:2953). Reporting in substance; production keeps
+  // it un-tagged because the self-lag makes it dynamic, and so does the twin.
+  [name='AU_GOV_DEBT_RES']
+  AU_GOV_DEBT_RES = AU_GOV_DEBT_RES(-1) - AU_REV_RES_GAP;
+
+  // [S18]/[S19] THE RESOURCE-ONLY TWINS (au_pac.mod:3267/:3272). P2's linear-superposition
+  // pair: they mirror [S12]/[S7] on the resource-driven component alone, so that
+  // tr_H_fisc can net commodity windfalls out of tau_G EXACTLY (the closed
+  // "windfalls stay non-recycled" ruling). w_G_res replaces the 0.98 smoothing with the
+  // same erosion factor as w_G, which is what keeps the superposition exact.
+  [name='AU_W_G_RES']
+  AU_W_G_RES = exp(-(au_g_y + au_pi_ss)/100)*AU_W_G_RES(-1)
+             - AU_TAU_G_RES
+             + AU_REV_RES_GAP/100;
+
+  [name='AU_TAU_G_RES']
+  AU_TAU_G_RES = (1 - au_rho_stab_1)*AU_TAU_G_RES(-1)
+               + au_rho_stab_2*(-AU_TAU_G_RES + AU_REV_RES_GAP/100)
+               + au_rho_stab_1*au_kappa_wG_stab*AU_W_G_RES(-1);
+
+  // [S20] FISCAL TRANSFERS TO HOUSEHOLDS (au_pac.mod:3269). /tau_G_ss is production's
+  // log-income elasticity form; the (1-rho_tr) scaling makes the LEVEL converge to unit
+  // elasticity. The -tau_G_res(-1) term nets the resource-driven component out exactly.
+  // ⭑ In deviation form (tau_G(-1) - tau_G_ss - tau_G_res(-1)) is (AU_TAU_G_GAP(-1) -
+  // AU_TAU_G_RES(-1)) — the SS cancels against the subtraction, nothing is dropped.
+  // ⛔ THIS IS THE ROW THAT MAKES THE BLOCK LIVE LATER: production routes it into c_hat
+  // via beta_ct. The twin's consumption target does not carry that leg yet (§3.2 + re-mint).
+  [name='AU_TR_H_FISC']
+  AU_TR_H_FISC = au_rho_tr*AU_TR_H_FISC(-1)
+               + (1 - au_rho_tr)*au_alpha_tr_tauG
+                 *(AU_TAU_G_GAP(-1) - AU_TAU_G_RES(-1))/au_tau_G_ss;
+
+  // [S21] the rest of the world closes the four sector balances (au_pac.mod:3281).
+  // ⚠ b_N is identically zero ([S11]), so this is -(b_F + b_G + b_H) in substance. Written
+  // with all four terms because production has four; the inertness is asserted, not assumed.
+  [name='AU_B_ROW']
+  AU_B_ROW = -(AU_B_F + AU_B_G + AU_B_H + AU_B_N);
+
+  // [S22] CIT rate gap (au_pac.mod:3371) — the automatic-stabiliser channel, distinct from
+  // the commodity-windfall chi_cit_gdp route in [S16]. The ONE shock this system carries.
+  // ⭑ alpha_tau is SHARED with tau_GST_gap's live law and needs NO bridge for the same
+  // reason (production's yhat_au and the twin's AU_Y_GAP are both FRACTION).
+  [name='AU_TAU_CIT_GAP']
+  AU_TAU_CIT_GAP = au_rho_tau_CIT*AU_TAU_CIT_GAP(-1)
+                 + au_cit_ygap*AU_Y_GAP(-1)
+                 + res_fisc_taucit;
+
+  // [S23] SOVEREIGN / COUNTRY RISK PREMIUM (au_pac.mod:3459). w_G is net WORTH, so debt up
+  // => (w_G - w_G_ss) < 0 => premium up. Both legs lagged.
+  // ⛔ NAMED SO NOBODY RE-HOPES (driver §3.1): this is the AU half of alpha_s_rlong's
+  // missing leg and landing it does NOT unblock that leg — i_10y_eh is the closed R-B3
+  // ruling. ⭑ Nor is cp_gap wired into AU_I10Y_GAP here: production's i_10y_eh is
+  // pv_i + tp + cp_gap and the twin's AU_I10Y_GAP is documented as the analogue of pv_i
+  // ALONE, so adding it would be a real fidelity gain AND a LIVE change with IRF
+  // consequences (it feeds s_gap and AU_RKB_GAP). Scoped for the principal, not taken
+  // silently inside a port step.
+  [name='AU_CP_GAP']
+  AU_CP_GAP = au_rho_cp*AU_CP_GAP(-1)
+            - au_phi_db*AU_W_G_GAP(-1)
+            - au_phi_df*AU_B_G(-1);
+
+  // [S24]-[S27] SECTOR NET INTEREST/TRANSFER FLOWS (au_pac.mod:3224-:3233). REPORTING-ONLY
+  // in production and in the twin. G13 says port these last and adjudicate rather than
+  // assume — adjudicated here: nothing reads them on either side, and they are carried so
+  // the sector-account system is complete rather than silently truncated.
+  // ⚠ yf_G's only driver is AU_I_G_GAP; yf_N reduces to -AU_TAU_N_GAP because w_N_ss = 0,
+  // and AU_TAU_N_GAP is itself identically zero ([S6]) — so AU_YF_N is a THIRD asserted
+  // zero. Written in production's form, asserted in fiscal.m.
+  [name='AU_YF_F']
+  AU_YF_F = AU_I_F_GAP*au_w_F_ss - AU_TAU_F_GAP;
+
+  [name='AU_YF_G']
+  AU_YF_G = AU_I_G_GAP*au_w_G_ss;
+
+  [name='AU_YF_H']
+  AU_YF_H = AU_I_H_GAP*(-(au_w_F_ss + au_w_G_ss + au_w_N_ss))
+          + AU_TAU_F_GAP + AU_TAU_N_GAP + AU_TAU_G_GAP;
+
+  [name='AU_YF_N']
+  AU_YF_N = AU_I_N_GAP*au_w_N_ss - AU_TAU_N_GAP;
+
+
+  // ======================================================================
+  // M6 STAGE 7 STEP F — THE HOUSEHOLD INCOME / WEALTH CHAIN (au_pac.mod:3354-:3443).
+  //
+  // ⛔⛔ LIKE THE SECTOR ACCOUNTS ABOVE, THIS IS STILL A DYNAMIC SINK. Production's one route
+  // from this chain into the live model is ph_eq's beta_phy*(wt_H + tr_H + prop_H), and
+  // beta_phy is EXACTLY ZERO (§1.-196; dwelling.mod:81 records it). ⇒ nothing in the twin reads
+  // these 17 states yet, so this step CANNOT move TOTALGAP either. ⭐ The c_hat RE-MINT is what
+  // makes BOTH steps live -- production routes wt_H/tr_H/prop_H/yh_inc_agg/wealth_gap into the
+  // consumption target at beta_cl 0.5135, beta_ct 0.2735, beta_cp 0.0937, a_c_w 0.1193.
+  //
+  // ⭐ UNITS: the STEP E rule, unchanged -- every regressor bridged into PRODUCTION's own class,
+  // then production's coefficient VERBATIM. Two seams are new and both are the AU_PCOM_L class:
+  //   ln_c_level  -> 100*(log(AU_HH_COR) - AU_HH_OCOR_L)
+  //   ln_ih_level -> 100*(log(AU_IH)     - AU_IH_O)
+  // Production's ln_*_level are STATIONARY, SS = 0, 100*log objects; the twin's AU_HH_COR and
+  // AU_IH are RAW TRENDING $bn levels. Reading them directly would inject both a large constant
+  // AND AN I(1) TREND INTO A GAP -- which production's own wealth_gap comment forbids in terms
+  // ("the true ln_K_dw is I(1)/trending and must not enter a gap"). ⭐ The stationary counterpart
+  // is the EC gap against the block's OWN O-target, a MODEL object rather than a normalisation
+  // constant, which is why it is preferred to the au_pcom_norm device used for AU_PCOM_L.
+
+  // [H1] DEPOSIT RATE (au_pac.mod:3443). DEVIATION FORM: production's SS is
+  // i_dep_ss = omega_dep*i_ss + (1-omega_dep)*(i_ss+tp_ss) + spread_dep, so the constant legs
+  // cancel exactly and only the two rate GAPS survive.
+  // ⛔ PARTIAL, and unlike BLR/DSR below the degradation is REAL: (1-omega_dep) = 0.30 is a
+  // GENUINELY non-zero loading on i_10y, which the twin approximates by AU_I10Y_GAP. Contrast
+  // i_lh, whose i_10y coefficient is EXACTLY zero (omega_lh = 1) -- see [H3].
+  [name='AU_I_DEP_GAP']
+  AU_I_DEP_GAP = au_rho_idep*AU_I_DEP_GAP(-1)
+               + (1 - au_rho_idep)*(au_omega_dep*(AU_I_AU - au_i_ss)
+                                  + (1 - au_omega_dep)*AU_I10Y_GAP)
+               + res_AU_I_DEP;
+
+  // [H2] deposit income gap (au_pac.mod:3368). Its (i_dep - anchor) bracket IS [H1] exactly.
+  [name='AU_DEP_INC_GAP']
+  AU_DEP_INC_GAP = au_rho_dep_inc*AU_DEP_INC_GAP(-1)
+                 + (1 - au_rho_dep_inc)*au_dep2y_ss*AU_I_DEP_GAP
+                 + res_AU_DEP_INC;
+
+  // [H3] BANK LENDING RATE gap (au_pac.mod:3411). The bracket (i_lh - (i_ss + (1-omega_lh)*tp_ss
+  // + spread_lh)) is i_lh MINUS ITS OWN STEADY STATE, and au_lh_anchor is that SS -- DERIVED by
+  // dwelling.m from production's own expression, never typed.
+  // ⭐ PORT, NOT PARTIAL, AND THE RULE IS WORTH STATING: PARTIAL propagates to a reader ONLY when
+  // the upstream difference is NON-ZERO. AU_I_LH is adjudicated PARTIAL because production's
+  // (1-omega_lh)*i_10y leg is dropped -- but omega_lh = 1 EXACTLY, so the dropped leg is worth
+  // ZERO and AU_I_LH IS production's i_lh numerically. Its readers are therefore undegraded.
+  [name='AU_BLR_HAT']
+  AU_BLR_HAT = au_rho_blr*AU_BLR_HAT(-1)
+             + (1 - au_rho_blr)*(AU_I_LH - au_lh_anchor)
+             + res_AU_BLR;
+
+  // [H4] macroprudential INTENSITY (au_pac.mod:3414) -- reads the house-price gap directly.
+  [name='AU_MAPI_HAT']
+  AU_MAPI_HAT = au_rho_mapi*AU_MAPI_HAT(-1) + (1 - au_rho_mapi)*AU_PH_GAP + res_AU_MAPI;
+
+  // [H5] macroprudential USAGE (au_pac.mod:3417) -- reads dwelling-investment growth.
+  // ⛔ x100: production's (dln_ih - g_ih) is PERCENT, the twin's log-diff is FRACTION.
+  [name='AU_MAPU_HAT']
+  AU_MAPU_HAT = au_rho_mapu*AU_MAPU_HAT(-1)
+              + (1 - au_rho_mapu)*100*(diff(log(AU_IH)) - au_g_ih/100)
+              + res_AU_MAPU;
+
+  // [H6] the disposable-income trend gap (au_pac.mod:3421): a DRIFTLESS RANDOM WALK on its own
+  // shock, SS = 0, so its history is 0 throughout. The AU_USTP_GAP idiom.
+  [name='AU_DY_BAR_GAP']
+  AU_DY_BAR_GAP = AU_DY_BAR_GAP(-1) + res_AU_DY_BAR;
+
+  // [H7] HOUSING TURNOVER (au_pac.mod:3354). ⭑ a_to_stamp = 1.50 is a CLOSED register item --
+  // ported, not re-litigated. ⛔ The /100 on the rate leg is PRODUCTION'S OWN.
+  [name='AU_TO_GAP']
+  AU_TO_GAP = au_rho_to*AU_TO_GAP(-1)
+            + au_a_to_ph*AU_DLN_PH(-1)
+            - au_a_to_stamp*AU_TAU_STAMP_GAP(-1)
+            - au_a_to_r*(AU_I_GAP(-1)/100)
+            + res_AU_TO;
+
+  // [H8] household DEBT-TO-INCOME gap (au_pac.mod:3357).
+  [name='AU_D2Y_GAP']
+  AU_D2Y_GAP = au_rho_d2y*AU_D2Y_GAP(-1) + au_a_d2y_to*AU_TO_GAP(-1) + res_AU_D2Y;
+
+  // [H9] WAGE+TRANSFER real-income gap (au_pac.mod:3375).
+  // ⛔ alpha_wtH_u = 0 in the compiled model, so the SLACK leg is a DEAD CHANNEL. WRITTEN OUT
+  // rather than dropped (trap 11: AU_U_GAP exists), and fiscal.m asserts it is still zero.
+  [name='AU_WT_H_REAL_GAP']
+  AU_WT_H_REAL_GAP = au_rho_wth*AU_WT_H_REAL_GAP(-1)
+                   + au_alpha_wth_y*AU_Y_GAP(-1)
+                   + au_alpha_wth_u*AU_U_GAP(-1)
+                   + au_alpha_wth_payg*AU_TAU_PAYG_GAP(-1)
+                   + res_AU_WT_H;
+
+  // [H10] TRANSFER real-income gap (au_pac.mod:3380) -- ⭐ THE ROW THAT CONSUMES STEP E. Its
+  // tau_G leg is what makes fiscal consolidation reach household income, and it reads
+  // AU_TAU_G_GAP / AU_TAU_G_RES, both ported at STEP E. In deviation form production's
+  // (tau_G(-1) - tau_G_ss - tau_G_res(-1)) is exactly (AU_TAU_G_GAP(-1) - AU_TAU_G_RES(-1)).
+  [name='AU_TR_H_REAL_GAP']
+  AU_TR_H_REAL_GAP = au_rho_tr*AU_TR_H_REAL_GAP(-1)
+                   + au_alpha_tr_u*AU_U_GAP(-1)
+                   + au_alpha_tr_payg*AU_TAU_PAYG_GAP(-1)
+                   + (1 - au_rho_tr)*au_alpha_tr_tauG
+                     *(AU_TAU_G_GAP(-1) - AU_TAU_G_RES(-1))/au_tau_G_ss
+                   + res_AU_TR_H;
+
+  // [H11] PROPERTY income gap (au_pac.mod:3385). ⛔ TWO bridges on the commodity leg and both
+  // are visible: production's own /100, and the x100 + au_pcom_norm that [S16] establishes for
+  // AU_PCOM_L (raw log(pcom) against a production object whose SS is 0).
+  [name='AU_PROP_H_REAL_GAP']
+  AU_PROP_H_REAL_GAP = au_rho_prop_h*AU_PROP_H_REAL_GAP(-1)
+                     + au_alpha_prop_y*AU_Y_GAP(-1)
+                     + au_alpha_prop_ph*AU_PH_GAP(-1)
+                     + au_alpha_prop_i*(AU_I_GAP(-1)/100)
+                     + au_alpha_prop_com*(100*(AU_PCOM_L(-1) - au_pcom_norm)/100)
+                     + res_AU_PROP_H;
+
+  // [H12] the SAVING gap (au_pac.mod:3399). ⭐ ln_c_level is production's STATIONARY consumption
+  // level; the twin's counterpart is log(AU_HH_COR) de-trended by its OWN O-target AU_HH_OCOR_L,
+  // x100 for the percent class. IDENTITY, no residual.
+  [name='AU_S_H_GAP']
+  AU_S_H_GAP = au_w_sav_l*AU_WT_H_REAL_GAP
+             + au_w_sav_t*AU_TR_H_REAL_GAP
+             + au_w_sav_p*AU_PROP_H_REAL_GAP
+             - au_c_share_sav*100*(log(AU_HH_COR) - AU_HH_OCOR_L);
+
+  // [H13] AGGREGATE household income (au_pac.mod:3406) -- transfers enter NET of the fiscal
+  // component (production's Ricardian netting). IDENTITY.
+  [name='AU_YH_INC_AGG']
+  AU_YH_INC_AGG = (au_w_sav_l*AU_WT_H_REAL_GAP
+                 + au_w_sav_t*(AU_TR_H_REAL_GAP - AU_TR_H_FISC)
+                 + au_w_sav_p*AU_PROP_H_REAL_GAP)/(au_w_sav_l + au_w_sav_t + au_w_sav_p);
+
+  // [H14] the DISPOSABLE-income reporting bridge (au_pac.mod:3408) -- puts the fiscal transfer
+  // component back in. REPORTING-ONLY on both sides. IDENTITY.
+  [name='AU_YH_DIS_REP']
+  AU_YH_DIS_REP = AU_YH_INC_AGG
+                + au_w_sav_t*AU_TR_H_FISC/(au_w_sav_l + au_w_sav_t + au_w_sav_p)
+                - AU_TAU_PAYG_GAP;
+
+  // [H15] DEBT-SERVICE RATIO gap (au_pac.mod:3362). Same (i_lh - anchor) bracket as [H3], and
+  // PORT on the same ground.
+  [name='AU_DSR_GAP']
+  AU_DSR_GAP = au_rho_dsr*AU_DSR_GAP(-1)
+             + (1 - au_rho_dsr)*au_d2y_ss*(AU_I_LH - au_lh_anchor)
+             + au_kappa_dsr_d2y*AU_D2Y_GAP
+             + res_AU_DSR;
+
+  // [H16] FINANCIAL WEALTH, a STOCK-FLOW accumulation (au_pac.mod:3388). (1-theta_fw) is the
+  // accumulation carry and s_fw the structural flow-to-stock rate; alpha_fw_y/alpha_fw_i are
+  // production's DISCLOSED revaluation proxies (it has no equity-price object either).
+  [name='AU_FWSTOCK_GAP']
+  AU_FWSTOCK_GAP = (1 - au_theta_fw)*AU_FWSTOCK_GAP(-1)
+                 + au_s_fw*AU_S_H_GAP(-1)
+                 + au_alpha_fw_y*AU_Y_GAP(-1)
+                 + au_alpha_fw_i*(AU_I_GAP(-1)/100)
+                 + res_AU_FW;
+
+  // [H17] ⭐ COMPOSITE WEALTH (au_pac.mod:3392) -- the deepest row of the chain, wave 4.
+  // ⛔⛔ IT IS A STAGE-7 ROW, NOT STAGE 6, AND THAT IS A CORRECTION TO THE STANDING WORKFLOW.
+  // M6_STAGES_6_TO_8.md §3.3 lists nfa_gdp as its blocker; kappa_nfa = 0 EXACTLY and is a CLOSED
+  // register item, so the nfa_gdp leg is worth nothing and the row was never STAGE 6's.
+  // ⛔ The zero-weighted nfa_gdp leg is DROPPED rather than written out -- trap 11's condition
+  // FAILS here because nfa_gdp does not exist in the twin and is STAGE 6's own object. That is
+  // the i_lh treatment, and it is why this row is PARTIAL rather than PORT.
+  // ⭐ ln_ih_level is the housing QUANTITY leg (production's XM-P4). Same de-trending as [H12].
+  [name='AU_WEALTH_GAP']
+  AU_WEALTH_GAP = au_rho_wlth*AU_WEALTH_GAP(-1)
+                + (1 - au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)
+                                   + au_kappa_ihq*100*(log(AU_IH(-1)) - AU_IH_O(-1))
+                                   - au_kappa_debt*AU_D2Y_GAP(-1)
+                                   + au_kappa_fw*AU_FWSTOCK_GAP(-1));
 
 end;

@@ -37,3 +37,12 @@ AU_PH_GAP = AU_DLN_PH+AU_PH_GAP(-1);
 [name='AU_UC_H_GAP']
 AU_UC_H_GAP = AU_TAU_PROP_GAP+(AU_I_LH-au_lh_anchor)/100-AU_PI_GAP/100-AU_DLN_PH(-1)*au_c_eg_h;
 
+[name='AU_DLN_IH_L1']
+AU_DLN_IH_L1 = 100*diff(log(AU_IH(-1)));
+
+[name='AU_PI_Q_DW']
+AU_PI_Q_DW = au_rho_pdw*AU_PI_Q_DW(-1)+au_phi_w_pdw*AU_PIW_GAP+res_AU_PI_Q_DW;
+
+[name='AU_P_QDW_LEVEL']
+AU_P_QDW_LEVEL = AU_PI_Q_DW+AU_P_QDW_LEVEL(-1);
+

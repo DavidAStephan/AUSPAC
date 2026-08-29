@@ -1,5 +1,5 @@
 dd-twin financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-08-28 21:22:32
+run stamp: 2026-08-29 10:45:43
 estimation range: 1995Q1..2026Q1 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -215,5 +215,46 @@ FXRTWI with "318 obs" — that is the FILE's row count; the SERIES has 14 observ
 WIRING CHANGE: AU_RKB_GAP's realized law moves here from blocks/business_inv.mod,
 which keeps its PERCEIVED AR(1) uncherrypicked — the same belief/realized split the
 policy block makes for AU_I_GAP. This is what makes the investment rate channel live.
+
+FINANCIAL BLOCK: PORTED
+
+=== M6 STAGE 7 STEP F: s_COE, the cost-of-equity spread (PORTED, READ not typed) ===
+  au_rho_coe               = +0.92   <- production rho_COE
+  au_s_coe_ss              = +0.8   <- production s_COE_ss (the SS the deviation form drops)
+  ⚠ INERT: its only production reader is i_COE, blocked at 85% on the CLOSED R-B3
+  ruling. History 0 throughout (its stated SS) — the AU_USTP_GAP idiom.
+
+=== M6 STAGE 7 STEP H: tp, lev_nfc_gap, i_COE, nfa_bar ===
+Window 1993Q2..2025Q4. Worst |diff| on 12 ported values: 0.000e+00 on 
+  au_rho_tp            = +0.8807   <- production rho_tp
+  au_beta1_tp          = +0   <- production beta1_tp
+  au_beta2_tp          = +0.3   <- production beta2_tp
+  au_rho_lev           = +0.9340000000000001   <- production rho_lev
+  au_alpha_lev_y       = +0.4971   <- production alpha_lev_y
+  au_theta_nfa         = +0.025   <- production theta_nfa
+  au_chi_nfa_i         = +0.5   <- production chi_nfa_i
+  au_phi_fo            = +0.7   <- production phi_fo
+  au_wqn_m             = +0.118   <- production w_qn_m
+  au_omega_coe         = +0.15   <- production omega_coe
+  au_i_ss              = +1.0491   <- production i_ss
+  au_tp_ss             = +0.3   <- production tp_ss
+  au_pcom_norm         = +3.984970491344492   <- DERIVED, mean(AU_PCOM_L); fiscal.m computes the same
+⛔ beta1_tp = 0 is CHECK J'S FOUNDING CASE and is STILL zero — asserted against
+  the compiled model, not assumed. tp's domestic-cycle leg is a DEAD CHANNEL,
+  written out rather than dropped (trap 11: AU_Y_GAP exists).
+⛔ i_COE is PARTIAL PERMANENTLY: (1-omega_coe) = 0.85 of its anchor is the i_10y
+  LEVEL, the CLOSED R-B3 ruling. ⭐ It is reachable ONLY because STEP F ported
+  s_COE. It does NOT unblock wacc — i_LB_firms/i_BBB still need s_LB_firms/s_BBB.
+⛔ nfa_bar carries the au_pcom_norm class for the THIRD time: x100 AND the declared
+  normalisation, because production's pcom_bar has SS = 0 and AU_PCOM_BAR is raw.
+⚠ ALL FOUR ARE SINKS (trap 25, checked before building): nothing in the twin reads
+  them, so this step cannot move TOTALGAP.
+⭐ CONTROLS. THREE must FAIL IF INERT: std AU_LEV_NFC_GAP 2.0278e-02, AU_I_COE_GAP 4.9849e-01,
+  AU_NFA_BAR 6.6783e+01 — all > 0. ⭐⭐ AU_TP_GAP is the OPPOSITE assertion (std 0.000e+00,
+  must be ZERO) and the control is what established that: tp's only two drivers
+  besides its own lag are BOTH DEAD ON HISTORY in the twin — beta1_tp = 0 (Check
+  J's founding case) and AU_USTP_GAP identically zero by its own pin. ⇒ tp is a
+  channel ONLY A SHOCK CAN OPEN, the AU_USTP_GAP/pibar_us idiom, and its history is
+  legitimately zero. My first control demanded non-zero and rightly aborted.
 
 FINANCIAL BLOCK: PORTED
