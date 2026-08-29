@@ -75,6 +75,7 @@ AU_N_tmp
 AU_N_TARGET
 AU_DLN_N1
 AU_DLN_N2
+AU_DLN_N3   // M6 STAGE 7 STEP I -- production's dln_n_3 (au_pac.mod:2749)
 // The block's OWN target law, ported as an EQUATION (production's var_n,
 // aux_employment_nm.mod:199-200). n_hat carries 30.0 % and dln_pop_bar 54.7 % of
 // production's h_pac_n_nm_* weight -- 84.7 % between them, and the shared core supplies
@@ -274,6 +275,15 @@ model;
   AU_DLN_N1 = diff(log(AU_N(-1)));
   [name='AU_DLN_N2']
   AU_DLN_N2 = AU_DLN_N1(-1);
+  // ⭐ M6 STAGE 7 STEP I: production's dln_n_3 (au_pac.mod:2749), the third rung of the same
+  // lag chain, written exactly as production writes it. ⛔ INERT ON ARRIVAL AND INERT IN
+  // PRODUCTION TOO: dln_n_3 is read by ZERO production equations and is classed
+  // REPORTING-ONLY in the coverage inventory, so a twin AU_DLN_N3 that nothing reads
+  // REPRODUCES that inertness rather than manufacturing it -- the AU_H_GAP precedent nine
+  // equations up in supply.mod. The host below deliberately still stops at AU_DLN_N2, which
+  // is production's own au_n_pac_L2 structure.
+  [name='AU_DLN_N3']
+  AU_DLN_N3 = AU_DLN_N2(-1);
 
   [name='AU_EMP_PAC']
   diff(log(AU_N)) = au_ecm_pac_n*(AU_N_TARGET(-1) - log(AU_N(-1)))

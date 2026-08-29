@@ -32,6 +32,109 @@ for nm = {'lambda_pcom','rho_pcom','b_us_pcom','delta_k_m','g_y','kappa_qk_m'}
 end
 for k = 4:16, set_param_value(sprintf('au_w_ttb%d', k), pprod(sprintf('w_ttb%d', k))); end
 
+% ---- ⭐⭐⭐ M6 STAGE 7 STEP J: production's CHINA IP GAP (au_pac.mod:3088) and its dln_pcom leg.
+% ⛔ coverage_map_pin.txt adjudicated dln_pcom PARTIAL on "no cn_gap series — a DATA blocker".
+% Production's own equation refutes it: cn_gap = rho_cn*cn_gap(-1) + eps_cn, SS = 0, EXACTLY TWO
+% drivers (its lag and eps_cn) and NO DATA. Same class as b_yhat_nmk_gap's withdrawn BLOCKED row.
+j8map = {'rho_cn','au_rho_cn'; 'b_cn_pcom','au_b_cn_pcom'};
+j8worst = 0; j8worstname = '';
+for k = 1:size(j8map,1)
+    set_param_value(j8map{k,2}, pprod(j8map{k,1}));
+    d = abs(pval(j8map{k,2}) - pprod(j8map{k,1}));
+    if d > j8worst, j8worst = d; j8worstname = j8map{k,2}; end
+end
+assert(j8worst < 1e-12, 'mining STEP J (J1): port failed, worst |diff| %.3e on %s', j8worst, j8worstname);
+% ⭐ CONTROL J2 -- THE HISTORY IS ZERO, AND THE PREMISE IS ASSERTED SEPARATELY FROM THE ZERO.
+% AU_CN_GAP has SS = 0 and only its own unfired shock, so a zero history is EXPECTED and DERIVED
+% (trap 21) -- the `== 0` form, not the `> 0` form that would abort a CORRECT port. But a zero
+% PERSISTENCE would be a different failure entirely: the state could not carry a shock at all.
+assert(pprod('rho_cn') ~= 0, ...
+    'mining STEP J (J2): production rho_cn is EXACTLY zero — AU_CN_GAP could not carry a shock.');
+assert(pprod('b_cn_pcom') ~= 0, ...
+    'mining STEP J (J2): production b_cn_pcom is EXACTLY zero — this would be a Check J row, not a port.');
+dbase.AU_CN_GAP = dseries(zeros(dbase.nobs,1), dbase.dates(1), 'AU_CN_GAP');
+dbase.res_AU_CN = dseries(zeros(dbase.nobs,1), dbase.dates(1), 'res_AU_CN');
+% ⭐⭐⭐ CONTROL J3 -- THE LEG REACHES THE LIVE EQUATION AND **NOT THE MINT**, AND THE MIDDLE
+% CLAUSE IS THE LOAD-BEARING ONE. ⛔ mining.mod does NOT include the belief core: it carries ONE
+% AU_DPCOM which is BOTH the live law AND an eqtags MEMBER of esat_mining. So "the belief law is
+% untouched" is not available as a reason here. What makes this safe is a property of var_model:
+% THE COMPANION MATRIX SPANS ONLY THE MEMBER STATES, so a non-member regressor contributes
+% NOTHING to the minted h-vector. That is also why Check B already reads ib_m 100.00 % despite
+% this equation carrying a US leg production's pure-AR(1) var_dln_pcom does not have.
+% ⇒ AU_CN_GAP must stay OUT of the eqtags list, and this asserts it.
+% ⛔ MEASURED ON CODE LINES ONLY. Trap 22 has been paid TWICE this session -- STEP G2's D4 fired
+% on 18 comment occurrences of `diff(`, and STEP I's I-C3 aborted on the comment explaining a
+% rejected name. The comment above this equation names AU_CN_GAP repeatedly.
+j8_src  = fileread('mining.mod');
+j8_ln   = splitlines(j8_src);
+j8_code = strjoin(j8_ln(~startsWith(strtrim(j8_ln), '//')), newline);
+assert(count(j8_code, 'au_b_cn_pcom*AU_CN_GAP(-1)/100') == 1, ...
+    'mining STEP J (J3): the China leg is not present exactly once in mining.mod''s live AU_DPCOM.');
+j8_tags = extractBetween(j8_code, 'eqtags = [', ']');
+assert(numel(j8_tags) == 1 && ~contains(j8_tags{1}, 'AU_CN_GAP'), ...
+    ['mining STEP J (J3): AU_CN_GAP is an eqtags MEMBER of esat_mining. It must not be — a member ' ...
+     'would put a leg into the minted h-vector that production''s pure-AR(1) var_dln_pcom lacks.']);
+j8_core = fileread(fullfile('belief_core_eqns.inc'));
+assert(~contains(j8_core, 'AU_CN_GAP'), 'mining STEP J (J3): AU_CN_GAP reached the shared belief core.');
+fprintf('STEP J: au_rho_cn %.4f / au_b_cn_pcom %.4f; AU_CN_GAP zero on history, NOT an esat_mining member\n', ...
+        pval('au_rho_cn'), pval('au_b_cn_pcom'));
+
+% ---- ⭐ M6 STAGE 7 STEP L1: production's cf_ibm_gap (au_pac.mod:2387), the UNFOLD of theta_ibm.
+% Production has no `theta_ibm`. It has TWO named objects -- the resource-rent share s_rent_m and
+% the cash-flow loading theta_ibm_cf -- and the twin carried only their product, so half of mining
+% GOS accruing to the FIXED factor was invisible in the twin's files. Both are READ, never typed.
+% ⛔ ABOVE THE dyn_ols CALL (run-rule 11): dyn_ols PARSES the .mod, so the new state needs a
+% history before it runs.
+l1map = {'s_rent_m','au_s_rent_m'; 'theta_ibm_cf','au_ibm_cf_load'};
+l1worst = 0; l1worstname = '';
+for k = 1:size(l1map,1)
+    set_param_value(l1map{k,2}, pprod(l1map{k,1}));
+    d = abs(pval(l1map{k,2}) - pprod(l1map{k,1}));
+    if d > l1worst, l1worst = d; l1worstname = l1map{k,2}; end
+end
+assert(l1worst < 1e-12, 'mining STEP L1: port failed, worst |diff| %.3e on %s', l1worst, l1worstname);
+% ⭐⭐⭐ CONTROL L1-C1 -- THE UNFOLD IS ASSERTED WITH `==`, NOT A TOLERANCE, AND THAT IS THE POINT.
+% (1 - au_s_rent_m) is exactly 0.5; multiplication by 0.5 is exact in IEEE-754 (a halving); and
+% nearest(1.9898)/2 == nearest(0.9949) because the rounding grid on [1,2) is exactly twice that on
+% [0.5,1). So au_ibm_cf_load*(0.5*P) == theta_ibm*P for EVERY double P, and the live target's
+% arithmetic is unchanged bit for bit. A tolerance here would hide a genuine re-scale; `==` cannot.
+assert(pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')) == pval('theta_ibm'), ...
+    ['mining STEP L1 (C1): the unfold is NOT bit-exact -- au_ibm_cf_load*(1-au_s_rent_m) = %.17g ' ...
+     'against theta_ibm = %.17g. The live target''s arithmetic has changed and P4 is refuted.'], ...
+    pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')), pval('theta_ibm'));
+% ⛔ theta_ibm STAYS LIVE: it is the BELIEF law's coefficient (mining.mod's AU_IB_M_O, an
+% esat_mining eqtags member = production's var_ib_m). Asserting it is still there is asserting
+% that this step unfolded the LIVE target and left the companion alone.
+l1_src  = fileread('mining.mod');
+l1_ln   = splitlines(l1_src);
+l1_code = strjoin(l1_ln(~startsWith(strtrim(l1_ln), '//')), newline);
+assert(count(l1_code, 'AU_IB_M_O = theta_ibm*(AU_PCOM_GAP(-1) + AU_PCOM_BAR(-1))') == 1, ...
+    'mining STEP L1 (C1): the BELIEF law no longer carries theta_ibm -- the unfold hit the wrong equation.');
+assert(count(l1_code, 'theta_ibm*AU_PCOM_L') == 0, ...
+    'mining STEP L1 (C1): the live target still carries the FOLDED theta_ibm -- the rewrite half-landed.');
+% ⭐⭐ CONTROL L1-C2 -- THE NON-MEMBER ARGUMENT, ASSERTED. §2.6.1 of the driver: mining.mod does
+% NOT include the belief core, so "the belief law is untouched" is not by itself the safety
+% argument. What makes a new live regressor safe for the mint is a property of var_model -- THE
+% COMPANION MATRIX SPANS ONLY THE MEMBER STATES, so a non-member contributes nothing to the minted
+% h-vector. AU_CF_IBM_GAP must stay OUT of the eqtags list. Same control STEP J wrote for AU_CN_GAP.
+% ⛔ MEASURED ON CODE LINES ONLY (trap 22/37): the comment above the equation names it four times.
+l1_tags = extractBetween(l1_code, 'eqtags = [', ']');
+assert(numel(l1_tags) == 1 && ~contains(l1_tags{1}, 'AU_CF_IBM_GAP'), ...
+    ['mining STEP L1 (C2): AU_CF_IBM_GAP is an eqtags MEMBER of esat_mining. It must not be -- a ' ...
+     'member would put a leg into the minted h-vector that production''s var_ib_m lacks.']);
+l1_core = fileread(fullfile('belief_core_eqns.inc'));
+assert(~contains(l1_core, 'AU_CF_IBM_GAP'), 'mining STEP L1 (C2): AU_CF_IBM_GAP reached the shared belief core.');
+% HISTORY. The cash flow is a deterministic map of AU_PCOM_L, so its history is that map -- and it
+% MUST carry variation: this is a LIVE object with data behind it, so the `> 0` form is the right
+% one here (trap 29's boundary; a `== 0` control would pass on a broken port).
+l1_cf = (1 - pval('au_s_rent_m')) * dbase.AU_PCOM_L.data;
+dbase.AU_CF_IBM_GAP = dseries(l1_cf, dbase.dates(1), 'AU_CF_IBM_GAP');
+l1_cff = l1_cf(isfinite(l1_cf));
+assert(std(l1_cff) > 1e-8, ...
+    'mining STEP L1: CONTROL -- AU_CF_IBM_GAP has no variation (std %.3e); the cash-flow leg is dead', std(l1_cff));
+fprintf('STEP L1 mining: au_s_rent_m %.4f au_ibm_cf_load %.4f; unfold BIT-EXACT vs theta_ibm %.6f; AU_CF_IBM_GAP std %.4f\n', ...
+        pval('au_s_rent_m'), pval('au_ibm_cf_load'), pval('theta_ibm'), std(l1_cff));
+
 % Target: constant estimated, commodity elasticity imposed at theta_ibm (in the .mod).
 dbase = dyn_ols(dbase, {'AU_MINING_TARGET', 'AU_IB_M_O'}, {'AU_MINING_TARGET'}, {}, ...
                 {{'au_mining_tar_const'}}, rangeOLS);
@@ -138,6 +241,18 @@ fprintf(fid, 'estimated:\n');
 for nm = {'au_mining_tar_const'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
+fprintf(fid, '\nported (READ from the compiled model):\n');
+fprintf(fid, '  %-24s = %+.10f   (production s_rent_m -- resource-rent share of mining GOS to the\n', ...
+        'au_s_rent_m', pval('au_s_rent_m'));
+fprintf(fid, '                              FIXED factor; au_pac.mod:1543)\n');
+fprintf(fid, '  %-24s = %+.10f   (production theta_ibm_cf -- target loading on the quasi-rent cash\n', ...
+        'au_ibm_cf_load', pval('au_ibm_cf_load'));
+fprintf(fid, '                              flow; au_pac.mod:1544. NO /100: production divides cf_ibm_gap\n');
+fprintf(fid, '                              by 100 because pcom_level is PERCENT; AU_PCOM_L is a plain log)\n');
+fprintf(fid, '  M6 STAGE 7 STEP L1: these two UNFOLD theta_ibm, which production does not have.\n');
+fprintf(fid, '  au_ibm_cf_load*(1-au_s_rent_m) = %+.10f == theta_ibm, asserted BIT-EXACT (==, not a\n', ...
+        pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')));
+fprintf(fid, '  tolerance). theta_ibm STAYS as the BELIEF law''s coefficient -- a different equation.\n');
 fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (= theta_ibm_cf*(1-s_rent_m)/100 * 100, production 1.9898/0.5)\n', ...
         'theta_ibm', pval('theta_ibm'));
@@ -178,11 +293,31 @@ fprintf(fid, 'because production writes ln_Leff_cyc into ib_m_hat with coefficie
 fprintf(fid, '(au_pac.mod:2389): desired mining capital scales one-for-one with the effective\n');
 fprintf(fid, 'labour-supply input, so capital DEEPENS with population, the NAIRU, participation\n');
 fprintf(fid, 'and hours. This is one of three legs of the twin''s first SUPPLY -> DEMAND channel.\n');
+fprintf(fid, '\n=== M6 STAGE 7 STEP J: cn_gap (au_pac.mod:3088) ===\n');
+for k = 1:size(j8map,1)
+    fprintf(fid, '  %-14s = %+.16g   <- production %s\n', j8map{k,2}, pval(j8map{k,2}), j8map{k,1});
+end
+fprintf(fid, '⛔⛔ A `DATA blocker` THAT WAS NOT ONE. coverage_map_pin.txt held dln_pcom at PARTIAL\n');
+fprintf(fid, '   because "production''s b_cn_pcom China-IP leg is absent (no cn_gap series) — a DATA\n');
+fprintf(fid, '   blocker". Production''s own equation refutes it: cn_gap = rho_cn*cn_gap(-1) + eps_cn,\n');
+fprintf(fid, '   SS = 0, EXACTLY TWO drivers (its lag and eps_cn), NO DATA. The AU_H_STAR_GAP /\n');
+fprintf(fid, '   AU_USTP_GAP / AU_LFP_STAR_GAP idiom -- a channel only a shock can open.\n');
+fprintf(fid, '   ⇒ dln_pcom moves PARTIAL -> PORT, and cn_gap is a new PORT row: TWO for one edit.\n');
+fprintf(fid, '⭐ A LIVE CHANNEL AT b_cn_pcom = 1.0014 (China IP -> commodity prices -> mining, ToT,\n');
+fprintf(fid, '   exports), and STILL zero predicted IRF movement: AU_CN_GAP is identically zero on\n');
+fprintf(fid, '   history and eps_cn is not one of the ten certified shocks. Both halves are the point.\n');
+fprintf(fid, '⛔ THE /100 ON THE US LEG IS NOT A 100x SEAM and the check is recorded in mining.mod:\n');
+fprintf(fid, '   AU_DPCOM is diff(AU_PCOM_L), a PLAIN LOG DIFFERENCE (FRACTION), where production''s\n');
+fprintf(fid, '   dln_pcom is %%/q. b_us*(100*yhat_us)/100 = b_us*(AU_YHAT_US/100), exactly the line.\n');
+fprintf(fid, '⭑ J3 asserts AU_CN_GAP is NOT an esat_mining eqtags member. mining.mod has ONE AU_DPCOM\n');
+fprintf(fid, '   serving as BOTH the live law and a companion member, so the mint is only safe\n');
+fprintf(fid, '   because a NON-MEMBER regressor contributes nothing to the companion matrix.\n');
+
 fprintf(fid, '\nMINING BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...
-    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC'}, false);
+    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_CN_GAP', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('mining block: estimated, cherrypicked\n');

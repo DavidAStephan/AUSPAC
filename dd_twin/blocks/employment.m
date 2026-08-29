@@ -10,6 +10,19 @@ dbase.AU_N_tmp = log(dbase.AU_N);   % the O-target block is written in logs
 dln_n = [NaN; diff(log(dbase.AU_N.data))];
 dbase.AU_DLN_N1 = dseries([NaN; dln_n(1:end-1)], dbase.dates(1), 'AU_DLN_N1');   % diff(log(AU_N(-1)))
 dbase.AU_DLN_N2 = dseries([NaN; NaN; dln_n(1:end-2)], dbase.dates(1), 'AU_DLN_N2'); % AU_DLN_N1(-1)
+% ⭐ M6 STAGE 7 STEP I: production's dln_n_3 (au_pac.mod:2749) = AU_DLN_N2(-1), one rung deeper.
+dbase.AU_DLN_N3 = dseries([NaN; NaN; NaN; dln_n(1:end-3)], dbase.dates(1), 'AU_DLN_N3');
+% ⭐ CONTROL I-C1 -- THE CHAIN MUST ACTUALLY BE A CHAIN, and it must fail if the shift is wrong.
+% Each rung is the previous one lagged once, so on the overlap AU_DLN_N3(t) == AU_DLN_N2(t-1)
+% EXACTLY. An off-by-one here is invisible in every gate (the series still moves, still has the
+% right variance) and would be exactly the silent kind -- this is the only place it can be caught.
+si_n2 = dbase.AU_DLN_N2.data; si_n3 = dbase.AU_DLN_N3.data;
+si_k  = isfinite(si_n3(2:end)) & isfinite(si_n2(1:end-1));
+assert(sum(si_k) > 8, 'employment STEP I: no usable overlap to test the AU_DLN_N3 lag chain.');
+si_d  = max(abs(si_n3([false; si_k]) - si_n2([si_k; false])));
+assert(si_d < 1e-14, ...
+    'employment STEP I C1: AU_DLN_N3 is not AU_DLN_N2 lagged once (max |diff| %.3e).', si_d);
+fprintf('STEP I employment: AU_DLN_N3 = AU_DLN_N2(-1) on history to %.1e\n', si_d);
 
 ok       = find(isfinite(dbase.AU_N.data) & isfinite(dbase.AU_YER.data) ...
               & isfinite(dbase.AU_Y_GAP.data) & isfinite(dbase.AU_NSTAR_L.data) ...
@@ -266,6 +279,16 @@ if isfile(incp)
 else
     fprintf(fid, '\nunrolled PAC expectation: .inc ABSENT (pac.print ok = %s)\n', string(pacprint_ok));
 end
+fprintf(fid, '\n=== M6 STAGE 7 STEP I: dln_n_3 (au_pac.mod:2749) ===\n');
+fprintf(fid, '  AU_DLN_N3 = AU_DLN_N2(-1), production verbatim. No parameter, no residual.\n');
+fprintf(fid, '⛔ INERT ON ARRIVAL -- AND INERT IN PRODUCTION TOO. dln_n_3 is read by ZERO\n');
+fprintf(fid, '   production equations and is REPORTING-ONLY in the coverage inventory, so a twin\n');
+fprintf(fid, '   AU_DLN_N3 that nothing reads REPRODUCES that inertness rather than inventing it.\n');
+fprintf(fid, '   The host still stops at AU_DLN_N2 -- production''s own au_n_pac_L2 structure.\n');
+fprintf(fid, '⭑ CONTROL I-C1 asserts the chain IS a chain on history (AU_DLN_N3(t) == AU_DLN_N2(t-1)\n');
+fprintf(fid, '   to 1e-14). An off-by-one lag is invisible to every gate -- right variance, right\n');
+fprintf(fid, '   movement -- so this assertion is the only place it could ever be caught.\n');
+
 fprintf(fid, '\nEMPLOYMENT BLOCK: PORTED\n');
 fclose(fid);
 
@@ -275,7 +298,7 @@ fclose(fid);
 % ⚠ AU_N_TARGET stays the BELIEF form -- unlike dwelling there is NO _LIVE twin, because
 % production's belief and live employment targets agree on every leg this port carries (§3.3).
 cherrypick('employment', fullfile('..', 'simulation', 'estimation', 'employment'), ...
-    {'AU_EMP_PAC', 'AU_EMP_TARGET', 'AU_N_TARGET', 'AU_DLN_N1', 'AU_DLN_N2', ...
+    {'AU_EMP_PAC', 'AU_EMP_TARGET', 'AU_N_TARGET', 'AU_DLN_N1', 'AU_DLN_N2', 'AU_DLN_N3', ...
      'AU_N_HAT', 'AU_DPOP_BAR'}, false);
 
 % ⭑ E7: THE ONE PLACE A GREEN CHECK B WOULD NOT BE PROOF. If a law is omitted from the

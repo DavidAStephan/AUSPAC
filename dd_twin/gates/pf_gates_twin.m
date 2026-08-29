@@ -146,7 +146,18 @@ if ~(w3a && w3b && w3c), allpass = false; end
 iibm = find(strcmp(M_.endo_names, 'AU_IB_M'), 1);
 dibm = log(ooP.endo_simul(iibm, S.mlP+(1:T))) - log(ooC.endo_simul(iibm, S.mlP+(1:T)));
 frep('  W3d mining long-run elasticity @Q190 = %.4f vs imposed theta_ibm = %.4f — REPORTED,\n', ...
-     dibm(190)/pshk, pval('theta_ibm'));
+% ⭐⭐ M6 STAGE 7 STEP L1 RECOMPOSES THIS, AND THE REASON IS A REAL CONSEQUENCE OF THAT STEP.
+% The mining live target used to read a single folded coefficient theta_ibm; STEP L1 UNFOLDED it
+% into production's own two factors, au_ibm_cf_load (= theta_ibm_cf) and au_s_rent_m (= s_rent_m),
+% via the named cash-flow object AU_CF_IBM_GAP. theta_ibm still exists -- but only in mining.mod's
+% BELIEF law, which is deliberately NOT cherrypicked, so it NO LONGER REACHES THE JOINT MODEL and
+% pval('theta_ibm') now errors. ⛔ THIS WALL'S PREMISE WAS INVALIDATED BY AN EDIT IN ANOTHER FILE,
+% and it was caught by the COLD run_pilot probe aborting here, not by any guard.
+% ⭐ THE NUMBER IS UNCHANGED, BIT FOR BIT: mining.m asserts au_ibm_cf_load*(1-au_s_rent_m) ==
+% theta_ibm with `==` rather than a tolerance, and the unfold is exact in IEEE-754 (halving is
+% exact and nearest(1.9898)/2 == nearest(0.9949)). The imposed long-run elasticity this wall tests
+% is the PRODUCT, so writing the product is the faithful expression of the same wall.
+     dibm(190)/pshk, pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')));
 frep('    not walled (slow EC: parity 2 needed Q346 for 5.4e-08 agreement; the transition\n');
 frep('    is incomplete at Q190 by construction)\n');
 

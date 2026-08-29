@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-08-29 13:17:01
+run stamp: 2026-08-29 20:17:33
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -68,6 +68,9 @@ ported labour constants (every one READ from model_object.json, asserted 1e-12):
   au_alpha_h_y             = +0.5000000000
   au_lambda_h              = +0.1000000000
   au_rhoh_star             = +0.9000000000
+  au_lfpstar_rho           = +0.9700000000
+  au_rho_ustar             = +0.9700000000
+  au_u_star_ss             = +4.5000000000
   worst |twin - production| over the seven = 0.000e+00
 
 CONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:
@@ -129,5 +132,40 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.3740  min +0.3437  max +0.4195
   ⛔ NOTHING READS AU_QN_NM_L YET. It is built for M5 STEP B (yhat_nm_dem);
      the acceptance test is that EVERY existing IRF leg is unchanged (P4).
+
+=== M6 STAGE 7 STEP I: lfp_star_gap, dln_h_star ===
+  au_lfpstar_rho = +0.97   <- production rho_lfpstar (au_pac.mod:3450)
+  AU_DLN_H_STAR = AU_H_STAR_GAP - AU_H_STAR_GAP(-1), production :2720 verbatim (no parameter).
+⛔ BOTH ARE INERT ON ARRIVAL and BOTH ARE ASSERTED ZERO ON HISTORY. The zero is EXPECTED
+   and DERIVED (trap 21): AU_LFP_STAR_GAP has SS = 0 and only its own shock, and
+   AU_H_STAR_GAP is zeros by construction (build_dbase.m:477). A `> 0` control here
+   would have aborted a CORRECT port -- STEP H's AU_TP_GAP lesson, applied in advance.
+⛔ AU_LFP_STAR_GAP IS NOT AU_LFP_GAP. Production's lfp_star_gap (:3450) is the TREND
+   participation gap; lfp_gap (:2731) is the CYCLICAL discouraged-worker feedback.
+   Two objects one word apart -- trap 27.
+⛔ dln_h_star IS PORTED AS AN EQUATION AND DELIBERATELY NOT WIRED. Its production reader
+   ln_N_eff maps to AU_ELS_L, which EXISTS -- so the reader test calls this row USEFUL,
+   not inert. But AU_ELS_L already carries AU_LSUP_L, trend labour supply IN HOURS, so
+   wiring it would DOUBLE-COUNT HOURS. The equation lands; the wiring does not.
+⚠ lfp_star_gap's only production reader is dln_lfp_star -- UNADJUDICATED, STAGE 8b.
+
+=== M6 STAGE 7 STEP K: u_star_gap, nairu_rep (au_pac.mod:2714, :2726) ===
+  au_rho_ustar = +0.97   <- production rho_ustar
+  au_u_star_ss = +4.5   <- production u_star_ss
+⭐⭐ THE TRANSMISSION WAS NEVER THE GAP; THE PROCESS WAS. Production reaches activity
+   through dln_emprate = -(Delta u_star_gap)/(100 - u_star_ss); the twin writes
+   log(1 - AU_UBAR/100). MEASURED equivalent: exact derivative -0.0104712042 vs production's
+   linearised -0.0104712042, relative difference 6.65e-10. Production LINEARISES the log; the
+   twin takes the EXACT one. What the twin lacked was the stationary AR(0.97) STATE.
+⭑ ADDITIVE, AND THE DATA TREND IS KEPT. AU_UBAR is unchanged; the gap is added, is
+   ZERO on history, and AU_UBAR_EFF == AU_UBAR on history is ASSERTED (U2) -- which is
+   the assertion that this step cannot move WALL 1.
+⛔ THE CIRCULARITY HALF OF D1 IS UNTOUCHED (production's defect as much as the twin's).
+⛔⛔ AND THE SHOCK ARMS ARE DELIBERATELY UNCHANGED. shock_defs.m still shocks AU_UBAR as
+   a permanent level (ARM A) and its 0.97 decay (ARM B). ARM A's stated justification is
+   now FALSE -- a production-faithful stationary alternative exists -- but changing the
+   arms changes WHAT THE TWIN IS SCORED ON for 13 eps_ustar legs, and improving a score
+   by changing the test is ruled against at P67D. Structure lands here; the arms are a
+   separate step with the principal sighted.
 
 SUPPLY BLOCK: ESTIMATED

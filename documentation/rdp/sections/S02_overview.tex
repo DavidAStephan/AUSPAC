@@ -356,18 +356,48 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{275 endogenous variables} (212 declared, 63 preprocessor
-auxiliaries), \textbf{100 exogenous shocks} and \textbf{636 parameters}, across thirteen blocks
+The twin compiles to \textbf{289 endogenous variables} (225 declared, 64 preprocessor
+auxiliaries), \textbf{105 exogenous shocks} and \textbf{649 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
 % ⛔ CHECK I. These five numbers are READ from dd_twin/aux/twin_model_object.json (counts:
-% endo 275, orig_endo 212, aux 63, exo 100, param 636) after the M6 STAGE 7 STEP G battery, and
+% endo 289, orig_endo 225, aux 64, exo 105, param 649) after the M6 STAGE 7 STEP L1 battery, and
 % they MOVE EVERY TIME A PORT LANDS. Superseded vintages: "155 (104 declared, 51 auxiliaries),
 % 50 exogenous shocks and 300 parameters" [superseded], from before M6 STAGES 1-5; then
 % "210 / 76 / 530" [superseded], correct for exactly as long as M6 STEP s_bar was the last
 % thing to land; then "219 / 81 / 547" [superseded], correct until M6 STAGE 7 STEP D landed
 % tau_GST_gap on 2026-08-29; then "220 / 82 / 552" [superseded], correct until STAGE 7 STEPS
 % E, F and H landed 54 further rows the same day; then "275 / 212 / 63 / 100 / 632" [superseded],
-% correct for the few hours between the STEP H battery and STEP G's four new parameters.
+% correct for the few hours between the STEP H battery and STEP G's four new parameters; then
+% "276 / 212 / 64 / 100 / 636" was NEVER WRITTEN, because STEP G2 corrected the sentence in the
+% same commit that made it stale -- the first step in this series to do so [current].
+% ⭐ STEP G2's numbers move for a reason worth recording: THREE parameters (au_c_dsr, au_c_dep,
+% au_c_trwb) and ONE auxiliary. The auxiliary is the preprocessor's, not the author's --
+% AU_TR_H_REAL_GAP(-2) is a two-period lag and Dynare mints a lag state for it, which is why
+% endo and aux each move by one while orig_endo does not move at all.
+% ⭐ STEP I then moved FIVE declared variables (AU_S_LB_GAP, AU_S_BBB_GAP, AU_LFP_STAR_GAP,
+% AU_DLN_H_STAR, AU_DLN_N3), THREE shocks and FIVE parameters, and NO auxiliary at all -- the
+% mirror image of STEP G2, and the contrast is the useful part: orig_endo moves when an AUTHOR
+% adds an equation, aux moves when the PREPROCESSOR needs a deeper lag than one already present.
+% AU_DLN_N2(-1) minted none because that lag already existed. ⛔ THIRD CONSECUTIVE STEP TO
+% CORRECT THIS SENTENCE IN THE SAME COMMIT THAT MADE IT STALE -- the streak the note below says
+% no written instruction ever achieved. STEP J then added ONE equation, ONE shock and TWO
+% parameters (cn_gap) and again NO auxiliary: AU_CN_GAP(-1) is a one-period lag on a state whose
+% own law already carries one, so the preprocessor needs nothing new. STEP K added three
+% equations, one shock and two parameters (u_star_gap, its AU_UBAR_EFF definition and nairu_rep)
+% and, again, no auxiliary. ⛔ FOURTH CONSECUTIVE STEP TO CORRECT THIS SENTENCE IN THE SAME COMMIT
+% THAT MADE IT STALE, against five consecutive vintages caught by the gate before that.
+% ⭐⭐⭐ STEP L1 IS THE FIFTH CONSECUTIVE, AND ITS ARITHMETIC IS THE MOST INSTRUCTIVE OF THE FIVE
+% BECAUSE THE PARAMETER COUNT WENT THE WRONG WAY BY ONE AGAINST A PRE-REGISTERED PREDICTION.
+% The step added FOUR declared equations (AU_CF_IBM_GAP, AU_X_GAP, AU_IB_STAR_L, AU_DLN_LFP_STAR),
+% so orig_endo moves 221 -> 225 and endo 285 -> 289. No auxiliary: all four are contemporaneous or
+% one-period lags on states that already carry one, which is the STEP I/J/K pattern again. No
+% shock: none of the four has a residual. ⛔ BUT PARAMETERS LANDED AT 649, NOT THE 650
+% PRE-REGISTERED, and the missing one is the finding: the step UNFOLDED the mining target's folded
+% theta_ibm into production's own au_ibm_cf_load and au_s_rent_m, and theta_ibm's ONLY REMAINING
+% READER IS THE BELIEF LAW, WHICH IS NOT CHERRYPICKED. So the joint model GAINED two parameters
+% and LOST one. ⭐ A PORT CAN REMOVE A LIVE NAME, and nothing in the twin's guard set predicted
+% that: it surfaced when the COLD run_pilot aborted inside tot_parking.m on pval('theta_ibm'),
+% a WALL whose premise an edit in another file had silently invalidated.
 % ⭐⭐⭐ AND CHECK I HAS NOW CAUGHT **FIVE** CONSECUTIVE VINTAGES, EXACTLY AS THE NOTE BELOW
 % PREDICTED. The STEP D author read that note, believed it, corrected the sentence to
 % 220/82/552 — and then landed STEPS E, F and H behind it, so the freshly corrected sentence

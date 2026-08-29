@@ -70,8 +70,25 @@ def main():
         for m in re.finditer(r"\[[^\]]*?\bname='([^']+)'", raw.split('//')[0]):
             twin_names.add(m.group(1))
 
+    # ---- ⭐⭐⭐ M6 STAGE 8a: THE SECOND NAMESPACE, and it is a DIFFERENT namespace ------------
+    # Production's INSULATED BELIEF VAR (au_pac.mod:2075-2109) is reproduced verbatim in
+    # dd_twin/blocks/belief_core_eqns.inc, generated from the compiled production model. But the
+    # core is NEVER cherrypicked -- deliberately: the joint model must run its LIVE laws while the
+    # mint sees the BELIEF ones (the Zimic split). So those twelve equations could never be
+    # resolved by S2 above and sat UNADJUDICATED with no way out.
+    # ⛔⛔ AND RESOLVING THEM AGAINST THE JOINT MODEL WOULD BE A CATEGORY ERROR THAT PASSES.
+    # Thirteen of the core's fifteen names ALSO exist in consumption_joint.mod -- as the LIVE laws.
+    # Joint `AU_YHAT_NM` is au_pac.mod:2278, NOT b_yhat_nm at :2075, and the two differ BY DESIGN.
+    # So relation MINT resolves HERE and nowhere else. NC4 below is what keeps the two apart.
+    core_names = set()
+    core_path = os.path.join(REPO, 'dd_twin', 'blocks', 'belief_core_eqns.inc')
+    for raw in open(core_path):
+        for m in re.finditer(r"\[[^\]]*?\bname='([^']+)'", raw.split('//')[0]):
+            core_names.add(m.group(1))
+
     # ---- S2 pin sanity --------------------------------------------------------------------
     bad = 0
+    n_mint_rows = 0
     for i, raw in enumerate(open(PIN), 1):
         if raw.strip().startswith('#') or '|' not in raw:
             continue
@@ -79,11 +96,22 @@ def main():
         if p[0] not in prod_names:
             fails.append(f'S2: {PIN}:{i} maps `{p[0]}`, which is NOT a production equation in the REGIME=0 build')
             bad += 1
+        rel = p[2] if len(p) > 2 else ''
+        # ⭑ MINT rows resolve against the BELIEF CORE, every other relation against the JOINT model.
+        # The two name sets OVERLAP but are not the same set, which is exactly why the routing is
+        # by RELATION and never by "try one, fall back to the other" -- a fallback would silently
+        # accept the live-law mapping this relation exists to forbid.
+        if rel.startswith('MINT'):
+            n_mint_rows += 1
+            where, wname = core_names, 'the BELIEF CORE (belief_core_eqns.inc)'
+        else:
+            where, wname = twin_names, 'the JOINT model (consumption_joint.mod)'
         for t in p[1].replace('+', ' ').split():
-            if t not in twin_names:
-                fails.append(f'S2: {PIN}:{i} maps to twin equation `{t}`, which does NOT exist')
+            if t not in where:
+                fails.append(f'S2: {PIN}:{i} maps to twin equation `{t}`, which does NOT exist in {wname}')
                 bad += 1
-    P(f'  S2 every pin line names REAL equations on both sides : {bad == 0}')
+    P(f'  S2 every pin line names REAL equations on both sides : {bad == 0}'
+      f'   ({n_mint_rows} MINT row(s) resolved against the belief core)')
 
     # ---- S3/S4 the counts -----------------------------------------------------------------
     port = sum(r['relation'] == 'PORT' for r in rows)
@@ -104,6 +132,15 @@ def main():
     # standing workflow's definition of done should read PORT + DDFORM. Until it is ruled, DDFORM
     # is reported beside coverage and added to nothing.
     ddf  = sum(r['relation'].startswith('DDFORM') for r in rows)
+    # ⭑⭑⭑ MINT (M6 STAGE 8a). The FIFTH class. Production's INSULATED BELIEF VAR is reproduced by
+    # dd_twin/blocks/belief_core_eqns.inc, which is GENERATED from the compiled production model and
+    # never cherrypicked into the joint. ⛔ NOT COVERAGE, and for a sharper reason than DDFORM's:
+    # the twin does carry production's EQUATION here, but it carries it in the BELIEF namespace,
+    # feeding the mint rather than the simulated model. Calling that PORT would let the coverage
+    # number be raised by equations the joint model never runs. MINT-PARTIAL is the same relation
+    # with named legs missing (b_pi_au_gap's piQ leg, DATA-blocked).
+    mnt  = sum(r['relation'] == 'MINT' for r in rows)
+    mntp = sum(r['relation'].startswith('MINT-') for r in rows)
     una  = sum(r['relation'] == 'UNADJUDICATED' for r in rows)
     live = sum(r['liveness'] == 'LIVE' for r in rows)
     now  = sum(r['blocker'] == 'NONE' for r in rows)
@@ -113,7 +150,13 @@ def main():
     P(f'  S4   and the object DIFFERS or is incomplete, so fidelity is NOT achieved')
     P(f'  S4   NOT coverage, reported beside it: DDFORM {ddf} -- the `ll -> dd` rewrite folds')
     P(f'  S4   production\'s equation into a named twin one; the QUANTITY is reproduced, not the EQUATION')
+    P(f'  S4   NOT coverage, reported beside it: MINT {mnt} + MINT-PARTIAL {mntp} -- production\'s')
+    P(f'  S4   INSULATED BELIEF VAR, reproduced in the BELIEF namespace (never cherrypicked), so')
+    P(f'  S4   the mint sees it and the simulated joint model does not')
     P(f'  S4 UNADJUDICATED {una} ; PORTABLE NOW (all reads exist in the twin) {now}')
+    P(f'  S4 ⚠ `PORTABLE NOW` is the `blocker == NONE` TEXT column and is documented to fail in BOTH')
+    P(f'  S4   directions (§4 of the STAGE 7 driver, six measured cases). A one-hop closure over the')
+    P(f'  S4   reference graph returns ~44, not {now}. DO NOT SCOPE FROM THIS NUMBER.')
 
     rat = load_ratchet()
     if 'COVERAGE' in rat and port < rat['COVERAGE']:
@@ -133,6 +176,39 @@ def main():
     P(f'  NEGATIVE CONTROL NC2: a real production name IS                          : {nc2}')
     if not (nc1 and nc2):
         fails.append('CONTROL: the name set is not behaving -- S2 cannot be trusted')
+
+    # ---- ⭐⭐⭐ M6 STAGE 8a CONTROLS. MINT's whole claim is that the belief namespace is a
+    # DIFFERENT namespace from the joint model's. If that ever stops being true, MINT is
+    # meaningless and these two controls are what say so.
+    nc3 = 'AU_NOT_A_CORE_EQUATION' not in core_names     # MINT resolution discriminates at all
+    # ⭐ NC4 IS THE ONE THAT MATTERS AND IT FIRES ON THE REAL FAILURE MODE. The belief core must
+    # contain at least one named equation the JOINT model does not, and the joint must contain at
+    # least one the core does not. If someone "simplifies" S2 to resolve MINT against the joint
+    # model -- or cherrypicks the core into it -- the two sets collapse and the category error this
+    # relation exists to forbid becomes silently available again.
+    # ⭑ MEASURED 2026-08-29: 13 of the core's 15 names ALSO exist in the joint, as the LIVE laws.
+    # Only AU_G_GAP and AU_PI_M are core-only. So the sets overlap heavily and NC4 is genuinely
+    # load-bearing rather than trivially true.
+    # ⛔⛔ AND THE TEST IS SET INEQUALITY, NOT "core_only IS NON-EMPTY". The obvious form --
+    # demand that the core names at least one equation the joint lacks -- is TRUE TODAY only
+    # because AU_G_GAP and AU_PI_M are Check F's FROZEN pair, and THIS PROGRAMME INTENDS TO PAY
+    # THEM. The moment they gain joint laws, core_only empties and that form would fire on a
+    # SUCCESS. `core_names != twin_names` survives it: the joint carries ~199 equations the core
+    # never will, so the sets stay distinct for a reason that cannot be paid off.
+    # ⚠ STATED LIMIT, honestly: with core_only empty the control still catches a full collapse
+    # (someone assigning core_names = twin_names) but no longer catches a partial one.
+    core_only  = core_names - twin_names
+    joint_only = twin_names - core_names
+    nc4 = bool(core_names) and core_names != twin_names
+    P(f'  NEGATIVE CONTROL NC3: a bogus core name does not resolve for MINT             : {nc3}')
+    P(f'  NEGATIVE CONTROL NC4: belief and joint namespaces are DISTINCT sets           : {nc4}'
+      f'  (core-only {sorted(core_only)}, {len(joint_only)} joint-only)')
+    if not nc3:
+        fails.append('CONTROL NC3: the belief-core name set accepts anything -- MINT cannot be trusted')
+    if not nc4:
+        fails.append('CONTROL NC4: the belief core and the joint model no longer name DIFFERENT '
+                     'equation sets -- MINT resolution has collapsed into the joint namespace, '
+                     'which is the category error the relation exists to forbid')
 
     P()
     for f in fails:

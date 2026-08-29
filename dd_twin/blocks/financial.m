@@ -372,6 +372,62 @@ assert(h7_coe_std > 1e-10, 'financial STEP H: CONTROL — AU_I_COE_GAP inert (st
 assert(h7_nfa_std > 1e-10, 'financial STEP H: CONTROL — AU_NFA_BAR inert (std %.3e)', h7_nfa_std);
 h7_win = sprintf('%s..%s', char(dbase.dates(h0)), char(dbase.dates(h1)));
 
+% ---- ⭐ M6 STAGE 7 STEP I: the two CORPORATE CREDIT SPREADS (au_pac.mod:2845, :2848) --------
+% ⛔ BOTH ARE SINKS AND THAT IS WHY THEY ARE HERE. Measured before building (trap 25): nothing
+% in the twin reads either, so this step cannot move one of the 136 equivalence legs -- it buys
+% COVERAGE at zero IRF risk. What it buys the NEXT step is specific: s_LB_firms and s_BBB were
+% TWO OF THE THREE remaining blockers on production's corporate credit chain.
+% ⛔ THE THIRD IS NOT REMOVED: i_LB_firms and i_BBB both read the i_10y LEVEL (CLOSED R-B3).
+h8map = {'rho_LB_firms','au_rho_lb'; 'kappa_lev_LB','au_kappa_lev_lb'; ...
+         'rho_BBB','au_rho_bbb';     'kappa_lev_BBB','au_kappa_lev_bbb'};
+h8worst = 0; h8worstname = '';
+for k = 1:size(h8map,1)
+    set_param_value(h8map{k,2}, pprod(h8map{k,1}));
+    d = abs(pval(h8map{k,2}) - pprod(h8map{k,1}));
+    if d > h8worst, h8worst = d; h8worstname = h8map{k,2}; end
+end
+assert(h8worst < 1e-12, 'financial STEP I: port failed, worst |diff| %.3e on %s', h8worst, h8worstname);
+% ⭐ CONTROL C3 -- THE DEVIATION FORM IS ONLY VALID WHILE THE ANCHORS ARE CONSTANTS.
+% Production writes (1 - rho_X)*s_X_ss + ..., and the twin carries the GAP, so that anchor
+% CANCELS EXACTLY. The moment either steady state stops being a calibrated constant the
+% cancellation stops holding and the twin is silently wrong by a level. Asserted, not assumed.
+assert(abs(pprod('s_LB_firms_ss') - 0.25) < 1e-12 && abs(pprod('s_BBB_ss') - 0.05) < 1e-12, ...
+    ['financial STEP I C3: production''s spread steady states moved off (0.25, 0.05). The twin ' ...
+     'carries these two rows in DEVIATION FORM, which is only exact while the anchors are constants.']);
+% ⭐ CONTROL C3b -- AND THE ANCHOR MUST NOT HAVE BEEN WRITTEN INTO THE .mod BY MISTAKE.
+% rule 18: the .mod and this file are two encodings of one equation set.
+h8_src = fileread('financial.mod');
+h8_eqs = extractBetween(h8_src, "[name='AU_S_LB_GAP']", 'res_AU_S_BBB;');
+assert(numel(h8_eqs) == 1, 'financial STEP I C3b: the two STEP I equations are not uniquely delimited.');
+assert(~contains(h8_eqs{1}, '0.25') && ~contains(h8_eqs{1}, '0.05'), ...
+    ['financial STEP I C3b: a steady-state ANCHOR literal appears inside the STEP I equations. ' ...
+     'They are DEVIATION FORM -- the anchor must cancel, not be written.']);
+% -------- HISTORIES, each by its own ported law, driven by the AU_LEV_NFC_GAP path built above.
+slb = nan(nTh,1); sbb = nan(nTh,1); slb(h0-1) = 0; sbb(h0-1) = 0;
+for t = h0:h1
+    slb(t) = pval('au_rho_lb') *slb(t-1) + pval('au_kappa_lev_lb') *lev(t-1);
+    sbb(t) = pval('au_rho_bbb')*sbb(t-1) + pval('au_kappa_lev_bbb')*lev(t-1);
+end
+dbase.AU_S_LB_GAP  = dseries(slb, dbase.dates(1), 'AU_S_LB_GAP');
+dbase.AU_S_BBB_GAP = dseries(sbb, dbase.dates(1), 'AU_S_BBB_GAP');
+dbase.res_AU_S_LB  = dseries(zeros(nTh,1), dbase.dates(1), 'res_AU_S_LB');
+dbase.res_AU_S_BBB = dseries(zeros(nTh,1), dbase.dates(1), 'res_AU_S_BBB');
+% ⭐ CONTROL C1b -- BOTH MUST MOVE. Unlike AU_TP_GAP above, neither of these has a dead driver:
+% their single driver AU_LEV_NFC_GAP is asserted non-degenerate three lines up, and both
+% kappa_lev_* are non-zero in the compiled model. A zero here would mean a mis-wired state, which
+% is trap 21's distinction and the reason these get the > 0 form where tp gets the == 0 form.
+% ⛔⛔ NOT h7s(). THAT ANONYMOUS FUNCTION CAPTURES `dbase` BY VALUE AT ITS DEFINITION (line ~353),
+% which is BEFORE these two series exist, so it aborts with "dseries::subsref: Unknown public
+% method" on a name that is demonstrably present. Measured, run S7J1. A MATLAB closure is a
+% SNAPSHOT of the workspace, not a reference to it -- compute from the local vectors instead.
+h8_slb_std = std(slb(isfinite(slb))); h8_sbb_std = std(sbb(isfinite(sbb)));
+assert(pprod('kappa_lev_LB') ~= 0 && pprod('kappa_lev_BBB') ~= 0, ...
+    'financial STEP I: a kappa_lev_* is EXACTLY zero in production -- this would be a Check J row, not a port.');
+assert(h8_slb_std > 1e-10, 'financial STEP I: CONTROL — AU_S_LB_GAP inert (std %.3e)', h8_slb_std);
+assert(h8_sbb_std > 1e-10, 'financial STEP I: CONTROL — AU_S_BBB_GAP inert (std %.3e)', h8_sbb_std);
+fprintf('STEP I spreads: au_rho_lb %.4f / au_kappa_lev_lb %.4f / au_rho_bbb %.4f / au_kappa_lev_bbb %.4f (std %.3e / %.3e)\n', ...
+        pval('au_rho_lb'), pval('au_kappa_lev_lb'), pval('au_rho_bbb'), pval('au_kappa_lev_bbb'), h8_slb_std, h8_sbb_std);
+
 % ⭑ KILL-3: the driven state must actually MOVE, or the port is decoration.
 assert(std(rc_lh(isfinite(rc_lh))) > 1e-6, ...
     'financial: AU_I_LH is degenerate -- the rate chain would be a dead channel');
@@ -797,6 +853,28 @@ fprintf(fid, '(2023Q1-2026Q2) and is unusable. Verified, not assumed.\n');
 fprintf(fid, '\nWIRING CHANGE: AU_RKB_GAP''s realized law moves here from blocks/business_inv.mod,\n');
 fprintf(fid, 'which keeps its PERCEIVED AR(1) uncherrypicked — the same belief/realized split the\n');
 fprintf(fid, 'policy block makes for AU_I_GAP. This is what makes the investment rate channel live.\n');
+fprintf(fid, '\n=== M6 STAGE 7 STEP I: s_LB_firms, s_BBB (au_pac.mod:2845, :2848) ===\n');
+fprintf(fid, 'Production''s two CORPORATE CREDIT SPREADS, ported in DEVIATION FORM (the AU_S_COE_GAP\n');
+fprintf(fid, 'idiom): production writes (1-rho_X)*s_X_ss + rho_X*s_X(-1) + kappa_lev_X*lev_nfc_gap(-1),\n');
+fprintf(fid, 'and the twin carries the GAP, so the anchor CANCELS EXACTLY.\n');
+for k = 1:size(h8map,1)
+    fprintf(fid, '  %-18s = %+.16g   <- production %s\n', h8map{k,2}, pval(h8map{k,2}), h8map{k,1});
+end
+fprintf(fid, '  histories over %s: std(AU_S_LB_GAP) = %.4e, std(AU_S_BBB_GAP) = %.4e\n', ...
+        h7_win, h8_slb_std, h8_sbb_std);
+fprintf(fid, '⛔ BOTH ARE SINKS, AND THAT IS THE STEP''S PREMISE, MEASURED BEFORE BUILDING (trap 25):\n');
+fprintf(fid, '   nothing in the twin reads either, so this step cannot move one of the 136\n');
+fprintf(fid, '   equivalence legs. It buys COVERAGE at ZERO IRF risk. That is a PREDICTION (P2),\n');
+fprintf(fid, '   not a hope -- any leg that moves is the step''s kill clause.\n');
+fprintf(fid, '⭐ WHAT IT BUYS THE NEXT STEP: s_LB_firms and s_BBB were TWO OF THE THREE remaining\n');
+fprintf(fid, '   blockers on production''s corporate credit chain, so i_LB_firms and i_BBB become\n');
+fprintf(fid, '   reachable. ⛔ THE THIRD IS NOT REMOVED and will not be -- both read the i_10y\n');
+fprintf(fid, '   LEVEL, the CLOSED R-B3 ruling, so they will land PARTIAL when they land.\n');
+fprintf(fid, '⭑ NO BRIDGE on the leverage leg: AU_LEV_NFC_GAP IS production''s lev_nfc_gap (its own\n');
+fprintf(fid, '   pin line records yhat_au and AU_Y_GAP both FRACTION), so kappa_lev_* is verbatim.\n');
+fprintf(fid, '⭑ C3 asserts production''s anchors are still the CONSTANTS 0.25 / 0.05 -- the deviation\n');
+fprintf(fid, '   form is exact only while they are; C3b asserts neither literal reached the .mod.\n');
+
 fprintf(fid, '\nFINANCIAL BLOCK: PORTED\n');
 fclose(fid);
 
@@ -842,7 +920,8 @@ cherrypick('financial', fullfile('..', 'simulation', 'estimation', 'financial'),
      'AU_S_BAR', ...                                   % M6 STEP s_bar
      'AU_I_AU', 'AU_I_LH', ...                        % M6 STAGE 7 STEP A
      'AU_S_COE_GAP', ...                               % M6 STAGE 7 STEP F
-     'AU_TP_GAP', 'AU_LEV_NFC_GAP', 'AU_I_COE_GAP', 'AU_NFA_BAR'}, false);   % M6 S7H
+     'AU_TP_GAP', 'AU_LEV_NFC_GAP', 'AU_I_COE_GAP', 'AU_NFA_BAR', ...        % M6 S7H
+     'AU_S_LB_GAP', 'AU_S_BBB_GAP'}, false);   % M6 S7I
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('financial block: FX PORTED, user-cost estimated, cherrypicked\n');

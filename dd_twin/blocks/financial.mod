@@ -132,6 +132,9 @@ AU_TP_GAP
 AU_LEV_NFC_GAP
 AU_I_COE_GAP
 AU_NFA_BAR
+// ---- M6 STAGE 7 STEP I: the two corporate credit spreads (au_pac.mod:2845, :2848).
+AU_S_LB_GAP
+AU_S_BBB_GAP
 // ======================================================================
 ;
 
@@ -162,6 +165,9 @@ res_AU_S_COE   // M6 STAGE 7 STEP F -- production's eps_COE
 AU_Y_GAP
 res_AU_TP
 res_AU_LEV
+// ---- M6 STAGE 7 STEP I -- production's eps_LB_firms / eps_BBB
+res_AU_S_LB
+res_AU_S_BBB
 ;
 
 parameters
@@ -211,6 +217,8 @@ au_s_coe_ss
 au_rho_tp au_beta1_tp au_beta2_tp au_rho_lev au_alpha_lev_y
 au_theta_nfa au_chi_nfa_i au_phi_fo au_wqn_m au_omega_coe
 au_i_ss au_tp_ss au_pcom_norm
+// ---- M6 STAGE 7 STEP I. READ from model_object.json by financial.m, asserted to 1e-12.
+au_rho_lb au_kappa_lev_lb au_rho_bbb au_kappa_lev_bbb
 ;
 
 // M6 STAGE 7 STEP F placeholders -- financial.m overwrites both from the compiled model.
@@ -222,6 +230,9 @@ au_rho_tp = 0.8807; au_beta1_tp = 0.0; au_beta2_tp = 0.3;
 au_rho_lev = 0.934; au_alpha_lev_y = 0.4971;
 au_theta_nfa = 0.025; au_chi_nfa_i = 0.5; au_phi_fo = 0.7; au_wqn_m = 0.118;
 au_omega_coe = 0.15; au_i_ss = 1.0491; au_tp_ss = 0.3; au_pcom_norm = 0.0;
+
+// M6 STAGE 7 STEP I placeholders — financial.m overwrites all four from the compiled model.
+au_rho_lb = 0.7997; au_kappa_lev_lb = 0.0115; au_rho_bbb = 0.7611; au_kappa_lev_bbb = 0.0191;
 
 // IMPOSED, overwritten by financial.m with the expectations-hypothesis weights
 // derived from the policy block's estimated AR(2). The values here are placeholders
@@ -542,5 +553,31 @@ model;
   [name='AU_NFA_BAR']
   AU_NFA_BAR = (1 - au_theta_nfa + au_chi_nfa_i*((au_i_ss + au_tp_ss)/100))*AU_NFA_BAR(-1)
              - au_phi_fo*au_wqn_m*100*(AU_PCOM_BAR - au_pcom_norm);
+
+  // ======================================================================
+  // ⭐ M6 STAGE 7 STEP I — THE TWO CORPORATE CREDIT SPREADS (au_pac.mod:2845, :2848).
+  // ⛔ BOTH ARE SINKS, CHECKED BEFORE BUILDING (trap 25), AND THAT IS THE WHOLE POINT OF
+  // TAKING THEM NOW: nothing in the twin reads either, so this step CANNOT move a single one
+  // of the 136 equivalence legs. It buys COVERAGE at exactly zero IRF risk, and it buys the
+  // NEXT step something specific -- s_LB_firms and s_BBB were TWO OF THE THREE remaining
+  // blockers on production's corporate credit chain, so i_LB_firms and i_BBB become reachable.
+  // ⛔ THE THIRD BLOCKER IS NOT REMOVED AND WILL NOT BE: i_LB_firms and i_BBB both read the
+  // i_10y LEVEL, the CLOSED R-B3 ruling, so they will land PARTIAL when they land.
+  //
+  // ⭑ DEVIATION FORM, the AU_S_COE_GAP idiom eight equations up. Production writes
+  //     s_X = (1 - rho_X)*s_X_ss + rho_X*s_X(-1) + kappa_lev_X*lev_nfc_gap(-1) + eps_X
+  // and the twin carries the GAP, so the (1 - rho_X)*s_X_ss anchor CANCELS EXACTLY and the
+  // history is 0 throughout -- the AU_USTP_GAP / pibar_us idiom. financial.m asserts that
+  // production's two steady states are still the CONSTANTS 0.25 and 0.05, because the moment
+  // either stops being constant the anchor stops cancelling and the twin is silently wrong.
+  //
+  // ⭑ NO BRIDGE ON THE LEVERAGE LEG, and this is READ rather than re-derived: AU_LEV_NFC_GAP
+  // two equations up IS production's lev_nfc_gap (its pin line records "NO BRIDGE — production's
+  // yhat_au and the twin's AU_Y_GAP are both FRACTION"), so kappa_lev_* carries over verbatim.
+  [name='AU_S_LB_GAP']
+  AU_S_LB_GAP = au_rho_lb*AU_S_LB_GAP(-1) + au_kappa_lev_lb*AU_LEV_NFC_GAP(-1) + res_AU_S_LB;
+
+  [name='AU_S_BBB_GAP']
+  AU_S_BBB_GAP = au_rho_bbb*AU_S_BBB_GAP(-1) + au_kappa_lev_bbb*AU_LEV_NFC_GAP(-1) + res_AU_S_BBB;
 
 end;

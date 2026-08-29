@@ -5,7 +5,10 @@ pac_expectation_pac_mining = h_pac_mining_constant + h_pac_mining_var_AU_IB_M_O_
 diff(log(AU_IB_M)) = au_ecm_pac_mining*(AU_IB_M_O(-1)-log(AU_IB_M(-1)))+au_ib_m_pac_L1*diff(log(AU_IB_M(-1)))+pac_expectation_pac_mining+pac_mining_pac_growth_neutrality_correction*diff(AU_IB_M_O(-1))+au_ib_m_pcom_sr*diff(AU_PCOM_L)+res_AU_IB_M;
 
 [name='AU_MINING_TARGET', rename='AU_IB_M_tmp->AU_IB_M_O']
-AU_IB_M_O = res_AU_IB_M_O+au_mining_tar_const+theta_ibm*AU_PCOM_L+au_ibm_leff*AU_ELS_L;
+AU_IB_M_O = res_AU_IB_M_O+au_mining_tar_const+au_ibm_cf_load*AU_CF_IBM_GAP+au_ibm_leff*AU_ELS_L;
+
+[name='AU_CF_IBM_GAP']
+AU_CF_IBM_GAP = AU_PCOM_L*(1-au_s_rent_m);
 
 [name='AU_YHAT_US']
 AU_YHAT_US = au_lambda_q_us*AU_YHAT_US(-1)+res_AU_YHAT_US;
@@ -17,7 +20,10 @@ AU_PCOM_L = AU_DPCOM+AU_PCOM_L(-1)-au_lambda_pcom*(AU_PCOM_L(-1)-AU_PCOM_BAR(-1)
 AU_PCOM_BAR = AU_PCOM_BAR(-1)+res_AU_PCOM_BAR;
 
 [name='AU_DPCOM']
-AU_DPCOM = AU_DPCOM(-1)*au_rho_pcom+AU_YHAT_US*au_b_us_pcom/100+res_AU_PCOM;
+AU_DPCOM = AU_DPCOM(-1)*au_rho_pcom+AU_YHAT_US*au_b_us_pcom/100+AU_CN_GAP(-1)*au_b_cn_pcom/100+res_AU_PCOM;
+
+[name='AU_CN_GAP']
+AU_CN_GAP = au_rho_cn*AU_CN_GAP(-1)+res_AU_CN;
 
 [name='AU_PCOM_GAP_LIVE', rename='AU_PCOM_GAP_tmp->AU_PCOM_GAP']
 AU_PCOM_GAP = AU_PCOM_L-AU_PCOM_BAR;

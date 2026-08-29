@@ -60,6 +60,8 @@ AU_IB_NM_HAT
 // ---- M6 STAGE 7 STEP F (au_pac.mod:2806, :2809) ----
 AU_DLN_IB_AGG_L1
 AU_DLN_IB_STAR_BAR
+// ---- M6 STAGE 7 STEP L1 (au_pac.mod:2593) ----
+AU_IB_STAR_L
 ;
 
 // ---- THE SHARED BELIEF CORE (register §1.-173): 12 states, GENERATED from the compiled
@@ -115,6 +117,11 @@ au_q_gap_launch
 // ---- M6 STAGE 7 STEP F. READ from model_object.json by business_inv.m, asserted to 1e-12.
 au_hyst_lam
 au_kappa_ib_y
+// M6 STAGE 7 STEP L1 -- the BGP investment drift on the ln_IB_star accumulator (production g_ib,
+// au_pac.mod:1196 = g_y). %/q here as in production; the accumulator is a plain log, so /100.
+// ⚠ DECLARED HERE, not inherited: a block compiles against its OWN .mod (trap 35), and this
+// parameter's other homes are exports.mod and supply.mod. business_inv.m READS it from production.
+au_g_ib
 ;
 
 @#for el in 1:length(pac_params)
@@ -425,5 +432,25 @@ model;
   // ⚠ trap 21: this zero is EXPECTED and adjudicated, unlike a zero on a state that should solve.
   [name='AU_DLN_IB_STAR_BAR']
   AU_DLN_IB_STAR_BAR = au_hyst_lam*au_kappa_ib_y*AU_Y_GAP;
+
+  // ⭐⭐ M6 STAGE 7 STEP L1 (au_pac.mod:2593): ln_IB_star = ln_IB_star(-1) + dln_ib_star_bar + g_ib.
+  // ⭐⭐⭐ WHY THIS ROW IS WORTH TAKING AT ALL, AND IT IS A MEASUREMENT: until this equation
+  // existed, AU_DLN_IB_STAR_BAR WAS READ BY NO EQUATION IN THE JOINT MODEL. It occurred three
+  // times in consumption_joint.mod -- its var declaration, its own name tag, its own LHS -- and
+  // ZERO times as a regressor. A live declared state, carrying production's own coefficients,
+  // with no consumer: Check J's class one level up, inside the twin, where neither production's
+  // Check J nor the twin's Check F looks. This gives it its production reader.
+  // ⛔ PORTED AND DELIBERATELY NOT WIRED -- the AU_DLN_H_STAR precedent (supply.mod). Production's
+  // only reader is ln_IB = ln_IB_star + ln_ib_level, and the twin's AU_IB is pinned DDFORM:
+  // AU_IB = AU_IB_M + AU_IB_NM, an identity over two investment components with no star/level
+  // split to wire into. The equation lands; the wiring does not, and the distinction is the point.
+  // ⚠ AN OPEN UNIT QUESTION, DISCLOSED RATHER THAN GUESSED -- the ln_pot_trend shape. This
+  // accumulator is a PLAIN LOG (twin convention), so the drift is au_g_ib/100. The unit class of
+  // AU_DLN_IB_STAR_BAR itself is UNDETERMINED, because au_hyst_lam = 0 makes it identically zero
+  // and there is nothing to check a 100x choice against until lambda_hyst is re-opened.
+  // business_inv.m's STEP F assertion on lambda_hyst == 0 is what makes that safe: re-opening the
+  // ruling fires there, before this accumulator can carry a mis-scaled channel.
+  [name='AU_IB_STAR_L']
+  AU_IB_STAR_L = AU_IB_STAR_L(-1) + AU_DLN_IB_STAR_BAR + au_g_ib/100;
 
 end;

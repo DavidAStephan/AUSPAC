@@ -25,10 +25,27 @@ RATCHET, NOT THRESHOLD. frozen_states_pin.txt carries an EXPECTED/OPEN verdict p
 naming the milestone that owns it, and pins the worst per-block inert share. The guard fails on
 the NEXT frozen state, or on a share that RISES -- never by restating the known ones.
 
+⭐⭐⭐ SECTION F3 (added 2026-08-29, M6 STAGE 7 STEP L1) -- THE CHERRYPICK LEAK, AND IT WAS FOUND
+BY WALKING INTO IT. STEP L1 ported production's cf_ibm_gap into mining.mod, gave it an equation,
+compiled the block, rebuilt the joint model and ran Check B. Everything passed: abort counter 0,
+"MINING BLOCK: PORTED", MEAN(LIVE) 100.0 %. And the new state had reached consumption_joint.mod as
+a **varexo** -- because its name was missing from mining.m's cherrypick() list, so `aggregate()`
+never carried its equation across. A ported state, simulated as an exogenous zero.
+
+⛔ MEASURED AT THE TIME: Checks F, X, V and D ALL PASSED and NOT ONE OF THEM NAMED IT. Check F
+itself could not, because F1 reads only the twelve BELIEF-CORE states; this state is a LIVE one.
+That is the same shape as Check F's own founding gap one level further out: the guard asked "can
+the twin move the states its h multiplies?" and nothing asked "did the twin's own ported equations
+reach the model that simulates them?".
+
+⭑ RATCHET, NOT PROHIBITION. A block law that is deliberately NOT shipped is legitimate and the
+twin has several -- a perceived companion law that balances a rename pair, the insulated belief
+VAR. So F3 pins a DELIBERATE/OPEN verdict per name and fires on the NEXT one.
+
     python3 dd_twin/aux/check_frozen_states.py
     python3 dd_twin/aux/check_frozen_states.py --negative   # must FAIL: a LIVE state faked frozen
 """
-import json, os, re, sys
+import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 G = lambda *p: os.path.join(ROOT, *p)
@@ -63,9 +80,9 @@ def joint_liveness():
 
 
 def read_pin():
-    v, shares = {}, {}
+    v, shares, leaks = {}, {}, {}
     if not os.path.exists(PIN):
-        return v, shares
+        return v, shares, leaks
     for L in open(PIN):
         L = L.split('#')[0].strip()
         if not L:
@@ -73,9 +90,29 @@ def read_pin():
         p = [x.strip() for x in L.split('|')]
         if p[0] == 'SHARE' and len(p) >= 3:
             shares[p[1]] = float(p[2])
+        elif p[0] == 'LEAK' and len(p) >= 4:
+            leaks[p[1]] = (p[2], p[3])
         elif len(p) >= 3:
             v[p[1]] = (p[0], p[2])
-    return v, shares
+    return v, shares, leaks
+
+
+def block_laws():
+    """Every variable a block .mod gives a LAW to, mapped to the block:equation-tag that writes it.
+
+    The LHS of a named equation IS the claim "this block determines this variable". `diff(` and
+    `log(` wrappers are stripped; a `_tmp` rename dummy resolves to itself and is never exogenous.
+    """
+    laws = {}
+    for f in sorted(glob.glob(G('dd_twin', 'blocks', '*.mod'))):
+        b = os.path.basename(f)[:-4]
+        src = re.sub(r'//[^\n]*', '', open(f).read())
+        for m in re.finditer(r"\[[^\]]*?name='([^']+)'[^\]]*\]\s*\n\s*([^\n;]*?)\s*=", src):
+            tag, lhs = m.group(1), m.group(2)
+            v = re.match(r'^\s*(?:diff\()?\s*(?:log\()?\s*([A-Z][A-Z0-9_]*)', lhs)
+            if v:
+                laws.setdefault(v.group(1), []).append(f"{b}:{tag}")
+    return laws
 
 
 def main():
@@ -95,7 +132,7 @@ def main():
         if not live:
             frozen.append(s)
 
-    verdicts, pinned_shares = read_pin()
+    verdicts, pinned_shares, leak_verdicts = read_pin()
     ok = True
     print("dd-twin CHECK F -- the FROZEN-BELIEF-STATE guard (production's Check J, one level up)")
     if NEG:
@@ -150,12 +187,51 @@ def main():
         print(f"  {flag} {b:8} {tot:10.5f} {pct:8.2f}% {('' if pinv is None else f'{pinv:7.2f}%'):>9}   "
               + (", ".join(names) if names else "-"))
 
+    # ---- F3: THE CHERRYPICK LEAK ------------------------------------------------------------
+    print("\n  F3 A BLOCK LAW THAT NEVER REACHED THE JOINT MODEL (the cherrypick leak)")
+    laws = block_laws()
+    leaked = sorted(v for v in laws if v in exo and v not in var)
+    for v in leaked:
+        vd, why = leak_verdicts.get(v, (None, ''))
+        if vd is None:
+            ok = False
+            print(f"    ✗ {v:22} LEAKED -- written by {', '.join(laws[v])}, but VAREXO in the joint")
+            print(f"      {'':22} model. Add its equation name to that block's cherrypick() list, or")
+            print(f"      {'':22} pin `LEAK | {v} | DELIBERATE | <why>` if it is deliberately unshipped.")
+        elif vd != 'DELIBERATE':
+            ok = False
+            print(f"    ! {v:22} {vd:11} {why[:70]}")
+        else:
+            print(f"      {v:22} {vd:11} {why[:70]}")
+    if not leaked:
+        print(f"    all {len(laws)} block-determined variable(s) are ENDOGENOUS in the joint model")
+    for v in leak_verdicts:
+        if v not in leaked:
+            print(f"    ⭑ {v:22} NO LONGER LEAKED -- prune its LEAK pin line")
+
+    # ⭐ NC2 RUNS ON EVERY INVOCATION, not behind a flag, and it is SYNTHETIC rather than a
+    # hand-picked real name: a detector whose only evidence is that it currently reports zero is
+    # indistinguishable from a detector that cannot report anything (§1.-56). This injects the
+    # exact historical defect -- a variable with a block law, present in exo and absent from var --
+    # and requires the same expression that produced `leaked` to surface it.
+    nc2_name = next((v for v in sorted(laws) if v in var), None)
+    nc2_ok = False
+    if nc2_name:
+        fake_var = set(var) - {nc2_name}
+        fake_exo = set(exo) | {nc2_name}
+        nc2_ok = nc2_name in sorted(v for v in laws if v in fake_exo and v not in fake_var)
+
     print("\n  ⚠ STATED LIMIT: an |h| SHARE IS NOT A VARIANCE CONTRIBUTION. This says 'this weight")
     print("    cannot move', NOT 'this much of the IRF is wrong'. Check J's own limit, inherited.")
 
     print("\n  NEGATIVE CONTROL (must behave as stated)")
     print(f"    NC1 a state with a var declaration but NO equation counts as FROZEN : "
           f"{bool(exo) and all(s not in has_eq for s in frozen)}")
+    print(f"    NC2 F3 surfaces a SYNTHETIC leak injected into a copy of the liveness sets"
+          f" ({nc2_name}) : {nc2_ok}")
+    if not nc2_ok:
+        ok = False
+        print("    ✗ NC2 FAILED -- F3's detector cannot see the defect it exists for.")
 
     print()
     if NEG:

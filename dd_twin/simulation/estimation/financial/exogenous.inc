@@ -14,8 +14,10 @@ varexo
 	AU_PI_GAP
 	AU_PI_US_GAP
 	AU_RKB_GAP
+	AU_S_BBB_GAP
 	AU_S_COE_GAP
 	AU_S_GAP
+	AU_S_LB_GAP
 	AU_TP_GAP
 	AU_USTP_GAP
 	AU_YHAT_US
@@ -29,7 +31,9 @@ varexo
 	res_AU_PIBAR_US
 	res_AU_PI_US_GAP
 	res_AU_RKB_GAP
+	res_AU_S_BBB
 	res_AU_S_COE
 	res_AU_S_GAP
+	res_AU_S_LB
 	res_AU_TP
 	res_AU_USTP_GAP;

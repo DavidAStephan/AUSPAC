@@ -1,5 +1,7 @@
 varexo
+	AU_DEP_INC_GAP
 	AU_DPCOM
+	AU_DSR_GAP
 	AU_G
 	AU_G_GAP
 	AU_HH_DIR

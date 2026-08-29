@@ -27,6 +27,7 @@ varexo
 	AU_K_DW_G
 	AU_K_DW_USE
 	AU_LFP_GAP
+	AU_LFP_STAR_GAP
 	AU_LSUP_L
 	AU_M
 	AU_N
@@ -41,6 +42,8 @@ varexo
 	AU_Q_NM_DEM_L
 	AU_S_GAP
 	AU_UBAR
+	AU_UBAR_EFF
+	AU_USTAR_GAP
 	AU_U_GAP
 	AU_WDR_CAP
 	AU_WDR_DD
@@ -68,6 +71,8 @@ varexo
 	res_AU_KB_NM
 	res_AU_KH
 	res_AU_LFP_GAP
+	res_AU_LFP_STAR
+	res_AU_USTAR
 	res_AU_U_GAP
 	res_AU_YHAT_AG_GAP
 	res_AU_YHAT_DW_GAP

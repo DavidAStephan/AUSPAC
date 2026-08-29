@@ -111,6 +111,26 @@ for k = 1:size(g7map,1)
     port.(g7map{k,2}) = pprod(g7map{k,1});
 end
 
+% ---- M6 STAGE 7 STEP G2: production's LIVE HOST cash-flow legs (au_pac.mod:2134) ----
+% READ, never typed -- the phi_fo_w_qn_m idiom nine lines up.
+% ⛔⛔⛔ AND THE FOLD IS FORCED BY DYNARE'S PAC GRAMMAR. Production's own expressions
+% (alpha_DSR*(DSR_gap - DSR_gap(-1))/100 and alpha_c_wb*(w_sav_T/w_sav_L)*diff(...)) were written
+% verbatim FIRST and the preprocessor rejected the block: "Unsupported expression in PAC
+% equation" (run S7I1, 2026-08-29). The PAC additive-part parser takes each non-EC term ONLY as
+% <one parameter>*<one variable> -- no parameter products, no /100, no parenthesised (A - B).
+% That is the standing rule "write a difference as TWO ADDITIVE REGRESSORS SHARING ONE PARAMETER",
+% and it is a PAC-host grammar constraint, not a dyn_ols one as previously recorded.
+% ⭑ THE BRIDGES DO NOT DISAPPEAR, THEY MOVE HERE, and the block report prints production's inputs
+% beside every folded value so the /100 stays visible to a reader.
+%   au_c_dsr  = alpha_DSR/100   : DSR_gap is PERCENT on both sides, so the /100 is production's own
+%   au_c_dep  = alpha_dep/100   : same
+%   au_c_trwb = alpha_c_wb*w_sav_T/w_sav_L : the THIRD element of production's alpha_c_wb bracket.
+%               tr_H_real_gap is FRACTION on both sides, so this one takes NO /100 -- the two unit
+%               classes sit in adjacent legs and the asymmetry is production's, read not inferred.
+port.au_c_dsr  = pprod('alpha_DSR') / 100;
+port.au_c_dep  = pprod('alpha_dep') / 100;
+port.au_c_trwb = pprod('alpha_c_wb') * pprod('w_sav_T') / pprod('w_sav_L');
+
 % ---- P52: the income base on DATA (the identity, evaluated on the dbase) ---------
 % AU_HH_YPOT = private domestic potential income, $bn. Both inputs are in dbase.mat at
 % this chain position (AU_YSTAR_L is built at the data stage, blocks/supply re-asserts
@@ -439,6 +459,113 @@ assert(all([pval('beta_cl') pval('beta_cp') pval('au_c_w')] ~= 0), ...
     'STEP G: a WIRED income-composition tilt is EXACTLY zero -- the port did not land. (beta_ct is the refused leg and is zero BY DESIGN; see the g7_refused note.)');
 end   % ~g7_off
 
+% ---- ⭐⭐⭐ M6 STAGE 7 STEP G2: THE THREE LIVE HOST CASH-FLOW LEGS (au_pac.mod:2134) ----------
+% ⭐⭐⭐ PER-LEG SWITCH FROM THE START, and it exists BECAUSE OF STEP G. STEP G wired four
+% verbatim production coefficients at once; three passed every wall and beta_ct alone drove
+% consumption to -27.64 % @Q60. Four per-leg probes attributed it in ten minutes; the two full
+% batteries that preceded them attributed nothing. ⛔ THE LESSON IS NOT "beta_ct IS BAD" -- it is
+% that a FAITHFUL PORT OF PRODUCTION'S OWN COEFFICIENT CAN BE EXPLOSIVE IN THE TWIN, because what
+% differs is the twin's SUBSTITUTES on the other side of the equation, and only a per-leg probe
+% says which leg. G2 wires THREE legs, so it has exactly that shape and gets the same instrument
+% BEFORE it is needed rather than after.
+% AUSPAC_S7G2_OFF = "1"/"all" zeroes all three; otherwise a comma-separated list of the twin
+% parameter names, so one leg can be attributed at a time. It leaves EVERYTHING else -- STEP G's
+% tilts included -- exactly as it is.
+% ⛔ D1/D3 are computed OUTSIDE this switch (rule 19: a control that cannot survive its own probe
+% is not a control); only the LANDED-configuration assertion is skipped, and the report says so.
+g8off_env = getenv('AUSPAC_S7G2_OFF');
+g8_off    = ~isempty(g8off_env);
+g8_zero   = {};
+g8names   = {'au_c_dsr', 'au_c_dep', 'au_c_trwb'};
+if g8_off
+    if any(strcmpi(g8off_env, {'1','all','true'}))
+        g8_zero = g8names;
+    else
+        g8_zero = strtrim(strsplit(g8off_env, ','));
+    end
+    assert(all(ismember(g8_zero, g8names)), ...
+        'AUSPAC_S7G2_OFF names a parameter that is not one of the three STEP G2 host legs.');
+end
+% ⭐ CONTROL D1 -- SIGN AND SIZE, AND THE SIGNS ARE THE ECONOMICS. Mortgage debt-service is a
+% drag on consumption and deposit interest income is an offset, so alpha_DSR < 0 < alpha_dep is a
+% STRUCTURAL claim about production's calibration, not a threshold (trap 26). Read from the
+% compiled production object, computed OUTSIDE the switch.
+% ⭑ Asserted on PRODUCTION's own values, before the /100 fold, so the test is about the
+% economics and not about an arithmetic step this file performs.
+assert(pprod('alpha_DSR') < 0 && pprod('alpha_dep') > 0, ...
+    'STEP G2 D1: the cash-flow signs are not (alpha_DSR < 0 < alpha_dep) -- read %+.6g / %+.6g.', ...
+    pprod('alpha_DSR'), pprod('alpha_dep'));
+assert(abs(pprod('alpha_DSR')) > 1e-6 && abs(pprod('alpha_dep')) > 1e-6, ...
+    'STEP G2 D1: a cash-flow coefficient is numerically dead -- this would be a Check J case, not a port.');
+% ⭑ AND THE FOLD MUST PRESERVE THE SIGN AND THE FACTOR. A /100 that silently became a /1 or a
+% sign flip in the fold is exactly the 100x class this programme has hit eight times.
+assert(abs(port.au_c_dsr - pprod('alpha_DSR')/100) < 1e-18 && ...
+       abs(port.au_c_dep - pprod('alpha_dep')/100) < 1e-18, ...
+    'STEP G2 D1: a folded cash-flow coefficient is not production''s value over 100.');
+% ⭐ CONTROL D3 -- THE TRANSFERS WEIGHT, AND IT PINS THE FOLD TO fiscal.mod's TWO PARAMETERS.
+% The fold could otherwise drift from au_w_sav_t / au_w_sav_l, which live in a different block
+% file; asserting BOTH inputs against production catches that divergence HERE.
+assert(abs(pprod('w_sav_T') - 0.154) < 1e-15 && abs(pprod('w_sav_L') - 0.896) < 1e-15, ...
+    'STEP G2 D3: production w_sav_T/w_sav_L moved off (0.154, 0.896) -- fiscal.mod holds those literals too.');
+assert(abs(port.au_c_trwb - 0.18*0.154/0.896) < 1e-15, ...
+    'STEP G2 D3: the folded transfers weight is not alpha_c_wb*w_sav_T/w_sav_L.');
+assert(abs(port.alpha_c_wb - 0.18) < 1e-15, ...
+    'STEP G2 D3: alpha_c_wb is no longer 0.18 -- the new bracket element must not re-scale the wage-bill leg.');
+% ⛔ AND alpha_c_wb ITSELF MUST STILL BE SET SEPARATELY. The folded au_c_trwb carries the same
+% 0.18; if a future edit re-pointed the wage-bill leg at the fold, the transfers weight would
+% silently multiply it. These are two legs sharing one production coefficient, not one leg.
+assert(~isequal(port.au_c_trwb, port.alpha_c_wb), ...
+    'STEP G2 D3: au_c_trwb equals alpha_c_wb -- the w_sav_T/w_sav_L factor was lost in the fold.');
+% ⭐⭐⭐ CONTROL D4 -- THE TWO-ENCODING CONTROL (rule 18). STEP G4 lost a whole battery because six
+% factors left fiscal.mod and stayed in fiscal.m: the .mod and this script are TWO ENCODINGS OF
+% ONE EQUATION SET. This block does not replicate the host numerically, so the equivalent duty is
+% that the three legs cannot leave the .mod without this file failing.
+g8_src = fileread('consumption.mod');
+g8_need = {'au_c_dsr *AU_DSR_GAP           - au_c_dsr *AU_DSR_GAP(-1)', ...
+           'au_c_dep *AU_DEP_INC_GAP       - au_c_dep *AU_DEP_INC_GAP(-1)', ...
+           'au_c_trwb*AU_TR_H_REAL_GAP(-1) - au_c_trwb*AU_TR_H_REAL_GAP(-2)'};
+for k = 1:numel(g8_need)
+    assert(count(g8_src, g8_need{k}) == 1, ...
+        ['STEP G2 D4: consumption.mod does not carry EXACTLY ONE copy of the host leg `%s`. ' ...
+         'The .mod and this file are two encodings of one equation set.'], g8_need{k});
+end
+% ⛔ AND THE DIFFERENCES MUST STAY EXPLICIT, MEASURED ON THE HOST EQUATION'S CODE ALONE.
+% §1.-73's pac_host_probe records that a SECOND diff() in a PAC host crashes the preprocessor;
+% this host already carries two, so the three new legs had to be written out longhand. ⛔ The
+% count MUST exclude comment lines -- consumption.mod says "diff(" twenty times, eighteen of
+% them while explaining why the legs are not written that way, and a naive whole-file count
+% fires on its own documentation.
+g8_host = extractBetween(g8_src, "[name='AU_CONSUMPTION_PAC']", '+ res_AU_HH_COR;');
+assert(numel(g8_host) == 1, 'STEP G2 D4: the host equation is not uniquely delimited in consumption.mod.');
+g8_hl   = splitlines(g8_host{1});
+g8_code = strjoin(g8_hl(~startsWith(strtrim(g8_hl), '//')), newline);
+% ⚠ MEASURED, NOT ASSUMED: the count is THREE, not two -- the LHS `diff(log(AU_HH_COR))` is
+% itself a diff() and the standing note that "the host already carries two" forgot it. Three
+% compile today, so the hazard is not a hard ceiling of two; the three new legs are written
+% longhand because PRODUCTION writes them longhand and because adding diff() calls to this host
+% is the recorded crash class, not because two is a proven wall.
+assert(count(g8_code, 'diff(') == 3, ...
+    ['STEP G2 D4: the host carries %d diff() calls, not 3 (the LHS, the lagged host, and ' ...
+     'the wage-bill leg). The G2 legs must stay longhand.'], count(g8_code, 'diff('));
+fprintf('STEP G2 D4: all three host legs present in consumption.mod; host diff() count = 3\n');
+
+for k = 1:numel(g8names)
+    if ismember(g8names{k}, g8_zero)
+        set_param_value(g8names{k}, 0);
+    else
+        set_param_value(g8names{k}, port.(g8names{k}));
+    end
+end
+if g8_off
+    fprintf('⚠⚠ STEP G2 NEGATIVE CONTROL ACTIVE (AUSPAC_S7G2_OFF=%s): ZEROED %s. PROBE, not a landed configuration.\n', ...
+            g8off_env, strjoin(g8_zero, ' '));
+else
+    assert(all(cellfun(@(n) pval(n) ~= 0, g8names)), ...
+        'STEP G2: a wired host cash-flow leg is EXACTLY zero -- the port did not land.');
+    fprintf('STEP G2 host cash-flow legs LIVE: au_c_dsr %+.8g  au_c_dep %+.8g  au_c_trwb %+.8g\n', ...
+            pval('au_c_dsr'), pval('au_c_dep'), pval('au_c_trwb'));
+end
+
 % ---- host speeds PORTED (natives archived above) — then mint -------------------
 set_param_value('au_ecm_pac_consumption', port.au_ecm_pac_consumption);
 set_param_value('au_hh_cor_pac_L1',       port.au_hh_cor_pac_L1);
@@ -615,6 +742,40 @@ fprintf(fid, '   aux_consumption.mod:231 both). The anchor leg AU_HH_OCOR_L does
 fprintf(fid, '   timing, so inside one equation the anchor matches c_hat(t) and the gap legs match\n');
 fprintf(fid, '   c_hat(t+1). STEP G''s four new legs are written at (-1), production-verbatim.\n');
 
+fprintf(fid, '\n---- M6 STAGE 7 STEP G2: THE HOST CASH-FLOW LEGS (au_pac.mod:2134) ----\n');
+fprintf(fid, 'Until this step the twin had NO consumption cash-flow channel, while the register''s own\n');
+fprintf(fid, 'b2_c->0 adjudication justified that zero by saying "the cash-flow channel remains explicit\n');
+fprintf(fid, 'in alpha_DSR/alpha_dep". It did not. AU_DSR_GAP and AU_DEP_INC_GAP were LIVE states with\n');
+fprintf(fid, 'real production coefficients read by NOTHING -- Check J''s class one level up, on a LIVE\n');
+fprintf(fid, 'HOST LEG, where neither Check J nor the twin''s Check F looks.\n');
+% ⛔ THE PROVENANCE STRING IS THE PRODUCTION EXPRESSION, NOT THE TWIN NAME. A first version of
+% this loop printed "<- production au_c_dsr", and PRODUCTION HAS NO SUCH PARAMETER -- a report
+% line asserting a provenance that does not exist is precisely what Check V exists to catch.
+g8prov = {'alpha_DSR/100', 'alpha_dep/100', 'alpha_c_wb*w_sav_T/w_sav_L'};
+for k = 1:numel(g8names)
+    fprintf(fid, '  %-12s = %+.16g   <- production %s%s\n', g8names{k}, pval(g8names{k}), ...
+            g8prov{k}, repmat('   [ZEROED: AUSPAC_S7G2_OFF probe]', 1, double(ismember(g8names{k}, g8_zero))));
+end
+fprintf(fid, '  production inputs, so the folds stay legible: alpha_DSR %+.6g / alpha_dep %+.6g /\n', ...
+        pprod('alpha_DSR'), pprod('alpha_dep'));
+fprintf(fid, '  alpha_c_wb %.6g x w_sav_T/w_sav_L = %.6f/%.6f. All READ, never typed.\n', ...
+        pprod('alpha_c_wb'), pprod('w_sav_T'), pprod('w_sav_L'));
+fprintf(fid, '⛔ THE FOLD IS FORCED BY DYNARE''S PAC GRAMMAR, NOT CHOSEN. Production''s own\n');
+fprintf(fid, '  expressions were written verbatim first and the preprocessor rejected the block with\n');
+fprintf(fid, '  "Unsupported expression in PAC equation" (run S7I1). The PAC additive-part parser\n');
+fprintf(fid, '  accepts each non-EC term ONLY as <one parameter>*<one variable>: no parameter\n');
+fprintf(fid, '  products, no /100, no parenthesised (A - B). Hence two additive regressors per leg.\n');
+fprintf(fid, '⭑ THE DISCLOSURE ABOVE THE HOST IS CORRECTED, NOT JUST EXTENDED. :2134 puts ONE\n');
+fprintf(fid, '  alpha_c_wb on a THREE-element bracket; diff(AU_WB_L(-1)) substitutes for the first two\n');
+fprintf(fid, '  and the third is now restored, so "the transfers term is dropped" is retired as FALSE.\n');
+fprintf(fid, '⭑ NO NEW UNIT BRIDGE. The /100 on both rate gaps carries over verbatim (au_d2y_ss,\n');
+fprintf(fid, '  au_dep2y_ss, au_rho_dsr, au_rho_dep_inc, au_kappa_dsr_d2y are all BIT-EQUAL to\n');
+fprintf(fid, '  production''s); tr_H_real_gap is FRACTION on both sides and gets none.\n');
+if g8_off
+    fprintf(fid, '\n⚠⚠ STEP G2 NEGATIVE CONTROL ACTIVE (AUSPAC_S7G2_OFF=%s): PROBE RUN, NOT A LANDED\n', g8off_env);
+    fprintf(fid, '   CONFIGURATION. The landed-configuration assertion is skipped; D1/D3/D4 still ran.\n');
+end
+
 fprintf(fid, '\nCONSUMPTION BLOCK: PORTED + MINTED\n');
 fclose(fid);
 
@@ -645,6 +806,24 @@ for k = 1:numel(g7_need)
          'target legs did not reach the joint model.'], g7_need{k});
 end
 fprintf('STEP G C2 wiring: all 6 household states present in cherrypicked consumption/model.inc\n');
+
+% ---- ⭐⭐⭐ CONTROL D2 (M6 STAGE 7 STEP G2): THE SINK CONTROL, AND IT IS NARROWED ON PURPOSE.
+% The G2 prereg claimed all THREE states were read by nothing. Re-measured pre-edit in
+% dd_twin/model/consumption_joint.mod on 2026-08-29:
+%     AU_DSR_GAP      3 occurrences (decl, name= tag, own law :2105)  -> 0 readers  SINK
+%     AU_DEP_INC_GAP  3 occurrences (decl, name= tag, own law :2066)  -> 0 readers  SINK
+%     AU_TR_H_REAL_GAP 6 occurrences -> 4 READERS  -> ⛔ NOT A SINK
+% ⛔⛔ AU_TR_H_REAL_GAP STOPPED BEING A SINK AT STEP G, which added the beta_ct reader at :1634.
+% That is trap 31 verbatim -- a sink is a property of a GRAPH and a port CHANGES the graph -- and
+% the prereg walked into it four hours after the trap was written, for this very state. So D2
+% covers the TWO rate-gap states only; a three-state form would have passed on STEP G's work.
+g8_inc = fileread(fullfile('..', 'simulation', 'estimation', 'consumption', 'model.inc'));
+for nm = {'AU_DSR_GAP','AU_DEP_INC_GAP'}
+    assert(contains(g8_inc, nm{1}), ...
+        ['STEP G2 D2: %s is absent from the cherrypicked consumption/model.inc -- the host ' ...
+         'cash-flow legs did not reach the joint model, and the state is still a sink.'], nm{1});
+end
+fprintf('STEP G2 D2 sink control: AU_DSR_GAP and AU_DEP_INC_GAP now reach the joint model\n');
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('consumption block: ported, minted, cherrypicked, dbase_updated saved\n');

@@ -4,6 +4,7 @@ au_binv_scale = 1;
 au_binv_tar_const = -4.695347884581626;
 au_binv_ygap = 1.183533447684391;
 au_ecm_pac_binv = 0.096;
+au_g_ib = 0.75;
 au_hyst_lam = 0;
 au_ib_nm_pac_L1 = 0.33;
 au_ib_nm_pac_L2 = 0.11;

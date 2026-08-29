@@ -1,5 +1,5 @@
 dd-twin financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-08-29 13:17:00
+run stamp: 2026-08-29 20:17:31
 estimation range: 1995Q1..2026Q1 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -215,6 +215,28 @@ FXRTWI with "318 obs" — that is the FILE's row count; the SERIES has 14 observ
 WIRING CHANGE: AU_RKB_GAP's realized law moves here from blocks/business_inv.mod,
 which keeps its PERCEIVED AR(1) uncherrypicked — the same belief/realized split the
 policy block makes for AU_I_GAP. This is what makes the investment rate channel live.
+
+=== M6 STAGE 7 STEP I: s_LB_firms, s_BBB (au_pac.mod:2845, :2848) ===
+Production's two CORPORATE CREDIT SPREADS, ported in DEVIATION FORM (the AU_S_COE_GAP
+idiom): production writes (1-rho_X)*s_X_ss + rho_X*s_X(-1) + kappa_lev_X*lev_nfc_gap(-1),
+and the twin carries the GAP, so the anchor CANCELS EXACTLY.
+  au_rho_lb          = +0.7997   <- production rho_LB_firms
+  au_kappa_lev_lb    = +0.0115   <- production kappa_lev_LB
+  au_rho_bbb         = +0.7611   <- production rho_BBB
+  au_kappa_lev_bbb   = +0.0191   <- production kappa_lev_BBB
+  histories over 1993Q2..2025Q4: std(AU_S_LB_GAP) = 9.0564e-04, std(AU_S_BBB_GAP) = 1.3384e-03
+⛔ BOTH ARE SINKS, AND THAT IS THE STEP'S PREMISE, MEASURED BEFORE BUILDING (trap 25):
+   nothing in the twin reads either, so this step cannot move one of the 136
+   equivalence legs. It buys COVERAGE at ZERO IRF risk. That is a PREDICTION (P2),
+   not a hope -- any leg that moves is the step's kill clause.
+⭐ WHAT IT BUYS THE NEXT STEP: s_LB_firms and s_BBB were TWO OF THE THREE remaining
+   blockers on production's corporate credit chain, so i_LB_firms and i_BBB become
+   reachable. ⛔ THE THIRD IS NOT REMOVED and will not be -- both read the i_10y
+   LEVEL, the CLOSED R-B3 ruling, so they will land PARTIAL when they land.
+⭑ NO BRIDGE on the leverage leg: AU_LEV_NFC_GAP IS production's lev_nfc_gap (its own
+   pin line records yhat_au and AU_Y_GAP both FRACTION), so kappa_lev_* is verbatim.
+⭑ C3 asserts production's anchors are still the CONSTANTS 0.25 / 0.05 -- the deviation
+   form is exact only while they are; C3b asserts neither literal reached the .mod.
 
 FINANCIAL BLOCK: PORTED
 

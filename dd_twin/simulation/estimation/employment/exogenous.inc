@@ -1,5 +1,6 @@
 varexo
 	AU_DLN_N1
+	AU_DLN_N2
 	AU_DPCOM
 	AU_DPOP_BAR
 	AU_G_GAP

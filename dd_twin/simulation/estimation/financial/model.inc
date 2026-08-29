@@ -55,3 +55,9 @@ AU_I_COE_GAP = AU_S_COE_GAP+au_omega_coe*(AU_I_AU-au_i_ss)+AU_I10Y_GAP*(1-au_ome
 [name='AU_NFA_BAR']
 AU_NFA_BAR = (1-au_theta_nfa+au_chi_nfa_i*(au_i_ss+au_tp_ss)/100)*AU_NFA_BAR(-1)-100*au_phi_fo*au_wqn_m*(AU_PCOM_BAR-au_pcom_norm);
 
+[name='AU_S_LB_GAP']
+AU_S_LB_GAP = au_rho_lb*AU_S_LB_GAP(-1)+AU_LEV_NFC_GAP(-1)*au_kappa_lev_lb+res_AU_S_LB;
+
+[name='AU_S_BBB_GAP']
+AU_S_BBB_GAP = au_rho_bbb*AU_S_BBB_GAP(-1)+AU_LEV_NFC_GAP(-1)*au_kappa_lev_bbb+res_AU_S_BBB;
+

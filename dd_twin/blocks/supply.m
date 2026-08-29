@@ -163,7 +163,10 @@ port_l = struct( ...
     'au_rho_h',       pprod('rho_h'), ...        % au_pac.mod:2736
     'au_alpha_h_y',   pprod('alpha_h_y'), ...    % au_pac.mod:2736
     'au_lambda_h',    pprod('lambda_h'), ...     % au_pac.mod:2736
-    'au_rhoh_star',   pprod('rho_hstar'));       % au_pac.mod:3447
+    'au_rhoh_star',   pprod('rho_hstar'), ...    % au_pac.mod:3447
+    'au_lfpstar_rho', pprod('rho_lfpstar'), ... % au_pac.mod:3450 — M6 STAGE 7 STEP I
+    'au_rho_ustar',   pprod('rho_ustar'), ...   % au_pac.mod:2714 — M6 STAGE 7 STEP K
+    'au_u_star_ss',   pprod('u_star_ss'));      % au_pac.mod:2726 — M6 STAGE 7 STEP K
 fn_l = fieldnames(port_l);
 for k = 1:numel(fn_l), assignp(fn_l{k}, port_l.(fn_l{k})); end
 lworst = 0; lworstname = '';
@@ -349,6 +352,181 @@ fprintf(fid, '     the acceptance test is that EVERY existing IRF leg is unchang
 % ⛔ THE VERDICT TOKEN MUST STAY LAST. run_pilot.m's header and every token summary read
 % this report with `tail -1`; appending anything after it BURIES it. Caught by running the
 % battery and reading the token line, 2026-08-27 (M5 STEP A).
+% ---- ⭐ M6 STAGE 7 STEP I: lfp_star_gap (au_pac.mod:3450) and dln_h_star (:2720) ----------
+% ⛔ BOTH INERT ON ARRIVAL, BOTH ZERO ON HISTORY, AND BOTH FACTS WERE MEASURED BEFORE BUILDING.
+% ⭐⭐ THE ZERO IS EXPECTED AND DERIVED, WHICH IS TRAP 21's DISTINCTION AND THE REASON THESE GET
+% THE `== 0` CONTROL WHERE STEP H's spreads get `> 0`:
+%   AU_LFP_STAR_GAP is a pure AR(0.97) on its OWN shock with SS = 0 and no data behind it -- the
+%     AU_H_STAR_GAP / AU_USTP_GAP / pibar_us idiom, a channel ONLY A SHOCK CAN OPEN.
+%   AU_DLN_H_STAR is the exact first difference of AU_H_STAR_GAP, which build_dbase.m:477 sets
+%     to ZEROS by construction. A difference of a constant zero is zero.
+% ⛔ A `> 0` control here would ABORT THE BLOCK on a correct port -- STEP H's AU_TP_GAP lesson,
+% applied in advance this time rather than discovered by a failed run.
+si_n = dbase.nobs;
+si_hs = dbase.AU_H_STAR_GAP.data;
+si_dh = [NaN; si_hs(2:end) - si_hs(1:end-1)];
+dbase.AU_LFP_STAR_GAP = dseries(zeros(si_n,1), dbase.dates(1), 'AU_LFP_STAR_GAP');
+dbase.AU_DLN_H_STAR   = dseries(si_dh, dbase.dates(1), 'AU_DLN_H_STAR');
+% ---- ⭐ M6 STAGE 7 STEP L1: production's dln_lfp_star (au_pac.mod:2723), the exact first
+% difference of AU_LFP_STAR_GAP. Same zero, same derivation, same control form as AU_DLN_H_STAR.
+si_lfp = dbase.AU_LFP_STAR_GAP.data;
+si_dlfp = [NaN; si_lfp(2:end) - si_lfp(1:end-1)];
+dbase.AU_DLN_LFP_STAR = dseries(si_dlfp, dbase.dates(1), 'AU_DLN_LFP_STAR');
+dbase.res_AU_LFP_STAR = dseries(zeros(si_n,1), dbase.dates(1), 'res_AU_LFP_STAR');
+% ⭐ CONTROL I-C1 — the port is production's coefficient.
+assert(abs(pval('au_lfpstar_rho') - pprod('rho_lfpstar')) < 1e-12, ...
+    'supply STEP I: au_lfpstar_rho did not land production''s rho_lfpstar.');
+% ⭐ CONTROL I-C2 — THE ZERO IS ASSERTED, AND ITS PREMISE IS ASSERTED SEPARATELY. If
+% AU_H_STAR_GAP ever gains a non-zero history, AU_DLN_H_STAR stops being zero and this fires
+% rather than the twin carrying a channel nobody re-read.
+si_hsf = si_hs(isfinite(si_hs));
+assert(~isempty(si_hsf) && max(abs(si_hsf)) < 1e-12, ...
+    ['supply STEP I C2: AU_H_STAR_GAP is NO LONGER ZERO on history (max |.| = %.3e). ' ...
+     'AU_DLN_H_STAR''s zero is DERIVED from that zero -- re-read the adjudication.'], ...
+    max(abs(si_hsf)));
+si_dhf = si_dh(isfinite(si_dh));
+assert(max(abs(si_dhf)) < 1e-12, 'supply STEP I C2: AU_DLN_H_STAR is not zero (max %.3e).', max(abs(si_dhf)));
+% ⭐ CONTROL L1-C6 -- THE SAME TWO-PART FORM FOR dln_lfp_star, AND THE PREMISE IS ASSERTED
+% SEPARATELY FROM THE CONCLUSION. AU_LFP_STAR_GAP is a pure AR(0.97) on its OWN unfired shock with
+% SS = 0, so a zero history is EXPECTED and DERIVED (trap 21/29) -- the `== 0` form, not the `> 0`
+% form that would ABORT the block on a correct port. If AU_LFP_STAR_GAP ever gains a non-zero
+% history, THE PREMISE fires here rather than the twin carrying a channel nobody re-read.
+si_lfpf = si_lfp(isfinite(si_lfp));
+assert(~isempty(si_lfpf) && max(abs(si_lfpf)) < 1e-12, ...
+    ['supply STEP L1 C6: AU_LFP_STAR_GAP is NO LONGER ZERO on history (max |.| = %.3e). ' ...
+     'AU_DLN_LFP_STAR''s zero is DERIVED from that zero -- re-read the adjudication.'], max(abs(si_lfpf)));
+si_dlfpf = si_dlfp(isfinite(si_dlfp));
+assert(max(abs(si_dlfpf)) < 1e-12, 'supply STEP L1 C6: AU_DLN_LFP_STAR is not zero (max %.3e).', max(abs(si_dlfpf)));
+% ⛔ AND THE ROW IS NOT WIRED. Measured on CODE LINES only (trap 22/37): AU_DLN_LFP_STAR must
+% appear exactly twice in supply.mod -- its var declaration and its own equation -- and NOWHERE
+% ELSE, because AU_LSUP_L already carries trend participation and a second term would double-count.
+sl_src  = fileread('supply.mod');
+sl_ln   = splitlines(sl_src);
+sl_code = strjoin(sl_ln(~startsWith(strtrim(sl_ln), '//')), newline);
+% ⛔⛔ THE FIRST VERSION OF THIS CONTROL ABORTED THE BLOCK ON A CORRECT PORT, and the reason is
+% rule 26 exactly: its number ("expected 2") was written from a DRAFT and never run. The true
+% unwired count is THREE -- var declaration, [name=] tag, LHS -- as AU_DLN_H_STAR one row up also
+% is. ⭐ SO IT IS REWRITTEN STRUCTURALLY RATHER THAN RE-NUMBERED. A count is a bookkeeping fact
+% about a file's layout; what the port actually claims is that NO OTHER EQUATION READS this state.
+% This asserts that shape directly, so a re-tagging or a reformat cannot break it and a WIRING
+% cannot slip past it.
+sl_hits = sl_ln(~startsWith(strtrim(sl_ln), '//') & contains(sl_ln, 'AU_DLN_LFP_STAR'));
+sl_hits = strtrim(sl_hits);
+sl_ok   = strcmp(sl_hits, 'AU_DLN_LFP_STAR') ...                       % the var declaration
+        | startsWith(sl_hits, '[name=''AU_DLN_LFP_STAR''') ...          % its own equation tag
+        | startsWith(sl_hits, 'AU_DLN_LFP_STAR =');                     % its own LHS
+assert(all(sl_ok), ...
+    ['supply STEP L1 C6: AU_DLN_LFP_STAR is READ by another equation in supply.mod (offending ' ...
+     'line: "%s"). It is ported DELIBERATELY UNWIRED -- AU_LSUP_L already carries trend ' ...
+     'participation, so wiring this would DOUBLE-COUNT it.'], strjoin(sl_hits(~sl_ok), ' | '));
+assert(numel(sl_hits) == 3, ...
+    'supply STEP L1 C6: AU_DLN_LFP_STAR has %d code lines, not the 3 an unwired port has.', numel(sl_hits));
+% ⭐ CONTROL I-C3 — AND THE NAME COLLISION MUST NOT COME BACK. `au_rho_lfp` is a SUBSTRING of
+% the production-natural spelling `au_rho_lfpstar`, and this block calls dyn_ols. Check D would
+% catch it only after a compile; this catches it here, in the file that owns both names.
+% ⛔⛔ MEASURED ON CODE LINES ONLY, AND THE FIRST VERSION OF THIS CONTROL DID NOT DO THAT AND
+% ABORTED THE BLOCK ON ITS OWN DOCUMENTATION (run S7J3). supply.mod names `au_rho_lfpstar` in
+% the comment that explains why the spelling was REJECTED, and a whole-file `contains` cannot
+% tell an explanation from a use. That is trap 22, hit for the SECOND time in one session --
+% STEP G2's control D4 fired on eighteen comment occurrences of `diff(` for the same reason.
+% ⭐ A CONTROL MUST BE MEASURED ON CODE, NOT ON THE PROSE THAT DESCRIBES IT.
+si_src  = fileread('supply.mod');
+si_ln   = splitlines(si_src);
+si_code = strjoin(si_ln(~startsWith(strtrim(si_ln), '//')), newline);
+assert(~contains(si_code, 'au_rho_lfpstar') && ~contains(si_code, 'au_rho_lfps'), ...
+    ['supply STEP I C3: a shadowed spelling of the trend-participation persistence is back in ' ...
+     'supply.mod. `au_rho_lfp` is a SUBSTRING of it and Dynare''s OLS parser resolves by strfind.']);
+fprintf(['STEP I/L1 supply: au_lfpstar_rho %.4f; AU_LFP_STAR_GAP, AU_DLN_H_STAR and ' ...
+         'AU_DLN_LFP_STAR asserted ZERO on history; AU_DLN_LFP_STAR unwired (2 code refs)\n'], ...
+        pval('au_lfpstar_rho'));
+
+fprintf(fid, '\n=== M6 STAGE 7 STEP I: lfp_star_gap, dln_h_star ===\n');
+fprintf(fid, '  au_lfpstar_rho = %+.16g   <- production rho_lfpstar (au_pac.mod:3450)\n', pval('au_lfpstar_rho'));
+fprintf(fid, '  AU_DLN_H_STAR = AU_H_STAR_GAP - AU_H_STAR_GAP(-1), production :2720 verbatim (no parameter).\n');
+fprintf(fid, '⛔ BOTH ARE INERT ON ARRIVAL and BOTH ARE ASSERTED ZERO ON HISTORY. The zero is EXPECTED\n');
+fprintf(fid, '   and DERIVED (trap 21): AU_LFP_STAR_GAP has SS = 0 and only its own shock, and\n');
+fprintf(fid, '   AU_H_STAR_GAP is zeros by construction (build_dbase.m:477). A `> 0` control here\n');
+fprintf(fid, '   would have aborted a CORRECT port -- STEP H''s AU_TP_GAP lesson, applied in advance.\n');
+fprintf(fid, '⛔ AU_LFP_STAR_GAP IS NOT AU_LFP_GAP. Production''s lfp_star_gap (:3450) is the TREND\n');
+fprintf(fid, '   participation gap; lfp_gap (:2731) is the CYCLICAL discouraged-worker feedback.\n');
+fprintf(fid, '   Two objects one word apart -- trap 27.\n');
+fprintf(fid, '⛔ dln_h_star IS PORTED AS AN EQUATION AND DELIBERATELY NOT WIRED. Its production reader\n');
+fprintf(fid, '   ln_N_eff maps to AU_ELS_L, which EXISTS -- so the reader test calls this row USEFUL,\n');
+fprintf(fid, '   not inert. But AU_ELS_L already carries AU_LSUP_L, trend labour supply IN HOURS, so\n');
+fprintf(fid, '   wiring it would DOUBLE-COUNT HOURS. The equation lands; the wiring does not.\n');
+fprintf(fid, '⚠ lfp_star_gap''s only production reader is dln_lfp_star -- UNADJUDICATED, STAGE 8b.\n');
+
+% ---- ⭐⭐⭐ M6 STAGE 7 STEP K: production's NAIRU GAP (au_pac.mod:2714) ----------------------
+% ⭐ CONTROL U1 -- production's coefficients, and rho_ustar asserted NON-ZERO separately. A dead
+% persistence is a DIFFERENT failure from a zero history: the state could not carry a shock at all.
+assert(abs(pval('au_rho_ustar') - pprod('rho_ustar')) < 1e-12 && ...
+       abs(pval('au_u_star_ss') - pprod('u_star_ss')) < 1e-12, ...
+    'supply STEP K (U1): the NAIRU-gap port did not land production''s values.');
+assert(pprod('rho_ustar') ~= 0, ...
+    'supply STEP K (U1): production rho_ustar is EXACTLY zero — AU_USTAR_GAP could not carry a shock.');
+% ---- HISTORIES. SS = 0 and res_AU_USTAR unfired, so the gap is identically zero and AU_UBAR_EFF
+% is AU_UBAR exactly. That is the EXPECTED and DERIVED zero of trap 21, hence the `== 0` form.
+sk_n = dbase.nobs;
+dbase.AU_USTAR_GAP = dseries(zeros(sk_n,1), dbase.dates(1), 'AU_USTAR_GAP');
+dbase.res_AU_USTAR = dseries(zeros(sk_n,1), dbase.dates(1), 'res_AU_USTAR');
+dbase.AU_UBAR_EFF  = dseries(dbase.AU_UBAR.data, dbase.dates(1), 'AU_UBAR_EFF');
+dbase.AU_NAIRU_REP = dseries(pval('au_u_star_ss')*ones(sk_n,1), dbase.dates(1), 'AU_NAIRU_REP');
+% ⭐⭐ CONTROL U2 -- AND THE SECOND CLAUSE IS WHAT PROTECTS THE BASELINE. If AU_UBAR_EFF ever
+% differs from AU_UBAR on history, this step has moved WALL 1 and the "additive, zero on history"
+% premise is dead. Asserting it here is cheaper than discovering it in the pilot gate.
+sk_g = dbase.AU_USTAR_GAP.data;
+assert(max(abs(sk_g(isfinite(sk_g)))) < 1e-12, 'supply STEP K (U2): AU_USTAR_GAP is not zero on history.');
+sk_d = dbase.AU_UBAR_EFF.data - dbase.AU_UBAR.data;
+assert(max(abs(sk_d(isfinite(sk_d)))) < 1e-12, ...
+    ['supply STEP K (U2): AU_UBAR_EFF differs from AU_UBAR on history — this step would move the ' ...
+     'baseline, and its whole premise is that it cannot.']);
+% ⭐⭐⭐ CONTROL U3 -- THE CLAIM THE WHOLE STEP RESTS ON, COMPUTED RATHER THAN BELIEVED.
+% The twin writes log(1 - u/100) where production writes -(Delta u)/(100 - u_star_ss). Those are
+% the same channel only because production LINEARISES the log at u_star_ss. If that ever stops
+% being true -- production re-specifying dln_emprate, or u_star_ss moving far from the data mean --
+% the twin's exact log is no longer production's channel and this port's premise is void.
+sk_u  = pval('au_u_star_ss'); sk_h = 1e-6;
+sk_ex = (log(1 - (sk_u + sk_h)/100) - log(1 - sk_u/100)) / sk_h;
+sk_li = -1/(100 - sk_u);
+assert(abs(sk_ex - sk_li)/abs(sk_li) < 1e-4, ...
+    ['supply STEP K (U3): the twin''s exact log(1-u/100) is NO LONGER production''s linearised ' ...
+     '-1/(100-u_star_ss) channel (exact %.10f vs linear %.10f). The port''s premise is void.'], ...
+    sk_ex, sk_li);
+% ⭐ CONTROL U4 -- EVERY NAIRU CONSUMER READS THE SAME OBJECT, ON CODE LINES ONLY.
+% ⛔ Trap 22 has now been paid FOUR times in this session, and it very nearly took this control
+% too: a whole-file count of `log(1 - AU_UBAR/100)` returns 3, the third being a COMMENT written
+% at STEP I. On code lines it is 0 after the rewire. A consumer left on the bare object would be
+% a silent half-port -- the NAIRU shock would reach two of three places.
+sk_src  = fileread('supply.mod');
+sk_ln   = splitlines(sk_src);
+sk_code = strjoin(sk_ln(~startsWith(strtrim(sk_ln), '//')), newline);
+assert(count(sk_code, 'AU_UBAR_EFF = AU_UBAR + AU_USTAR_GAP') == 1, ...
+    'supply STEP K (U4): AU_UBAR_EFF is not defined exactly once.');
+assert(count(sk_code, 'log(1 - AU_UBAR/100)') == 0 && count(sk_code, 'AU_U = AU_UBAR + AU_U_GAP') == 0, ...
+    ['supply STEP K (U4): a NAIRU consumer still reads the BARE AU_UBAR. All three -- AU_NSTAR_L, ' ...
+     'AU_ELS_L and AU_U -- must read AU_UBAR_EFF or the shock reaches only part of the model.']);
+fprintf('STEP K: au_rho_ustar %.4f / au_u_star_ss %.2f; AU_UBAR_EFF == AU_UBAR on history; log-vs-linear rel diff %.2e\n', ...
+        pval('au_rho_ustar'), pval('au_u_star_ss'), abs(sk_ex - sk_li)/abs(sk_li));
+
+fprintf(fid, '\n=== M6 STAGE 7 STEP K: u_star_gap, nairu_rep (au_pac.mod:2714, :2726) ===\n');
+fprintf(fid, '  au_rho_ustar = %+.16g   <- production rho_ustar\n', pval('au_rho_ustar'));
+fprintf(fid, '  au_u_star_ss = %+.16g   <- production u_star_ss\n', pval('au_u_star_ss'));
+fprintf(fid, '⭐⭐ THE TRANSMISSION WAS NEVER THE GAP; THE PROCESS WAS. Production reaches activity\n');
+fprintf(fid, '   through dln_emprate = -(Delta u_star_gap)/(100 - u_star_ss); the twin writes\n');
+fprintf(fid, '   log(1 - AU_UBAR/100). MEASURED equivalent: exact derivative %.10f vs production''s\n', sk_ex);
+fprintf(fid, '   linearised %.10f, relative difference %.2e. Production LINEARISES the log; the\n', sk_li, abs(sk_ex-sk_li)/abs(sk_li));
+fprintf(fid, '   twin takes the EXACT one. What the twin lacked was the stationary AR(0.97) STATE.\n');
+fprintf(fid, '⭑ ADDITIVE, AND THE DATA TREND IS KEPT. AU_UBAR is unchanged; the gap is added, is\n');
+fprintf(fid, '   ZERO on history, and AU_UBAR_EFF == AU_UBAR on history is ASSERTED (U2) -- which is\n');
+fprintf(fid, '   the assertion that this step cannot move WALL 1.\n');
+fprintf(fid, '⛔ THE CIRCULARITY HALF OF D1 IS UNTOUCHED (production''s defect as much as the twin''s).\n');
+fprintf(fid, '⛔⛔ AND THE SHOCK ARMS ARE DELIBERATELY UNCHANGED. shock_defs.m still shocks AU_UBAR as\n');
+fprintf(fid, '   a permanent level (ARM A) and its 0.97 decay (ARM B). ARM A''s stated justification is\n');
+fprintf(fid, '   now FALSE -- a production-faithful stationary alternative exists -- but changing the\n');
+fprintf(fid, '   arms changes WHAT THE TWIN IS SCORED ON for 13 eps_ustar legs, and improving a score\n');
+fprintf(fid, '   by changing the test is ruled against at P67D. Structure lands here; the arms are a\n');
+fprintf(fid, '   separate step with the principal sighted.\n');
+
 fprintf(fid, '\nSUPPLY BLOCK: ESTIMATED\n');
 
 fclose(fid);
@@ -362,7 +540,10 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      'AU_YHAT_NM_DEM', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...   % M5 STEP B+C
      'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_AG', 'AU_IV_M', 'AU_YHAT_DOM', ...
      'AU_YHAT_NM', 'AU_EPS_Q', ...   % M5 STEP D
-     'AU_N_LEVEL', 'AU_LFP_GAP', 'AU_H_GAP', 'AU_H_STAR_GAP'}, false);   % M6 STAGE 3
+     'AU_N_LEVEL', 'AU_LFP_GAP', 'AU_H_GAP', 'AU_H_STAR_GAP', ...        % M6 STAGE 3
+     'AU_LFP_STAR_GAP', 'AU_DLN_H_STAR', ...                              % M6 STAGE 7 STEP I
+     'AU_USTAR_GAP', 'AU_UBAR_EFF', 'AU_NAIRU_REP', ...   % M6 STAGE 7 STEP K
+     'AU_DLN_LFP_STAR'}, false);                        % M6 STAGE 7 STEP L1
                                                                % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one

@@ -473,9 +473,16 @@ switch name
     % its own node's business. Two CONTEMPORANEOUS sources:
     %     AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )
     %     AU_N_LEVEL = log(AU_N) - AU_NSTAR_L
-    % ⭑ AU_NSTAR_L is exogenous, so it differences to zero between the two runs and the
-    % employment term is carried entirely by log(AU_N). It is written out anyway, because
-    % a term dropped for being zero in THIS experiment is a term nobody checks in the next.
+    % ⭑ AU_NSTAR_L differences to zero between the two runs, so the employment term is carried
+    % entirely by log(AU_N). It is written out anyway, because a term dropped for being zero in
+    % THIS experiment is a term nobody checks in the next.
+    % ⭐⭐ AND THAT FORESIGHT HAS NOW PAID. This note used to justify the zero by saying
+    % "AU_NSTAR_L is exogenous". M6 STAGE 7 STEP K made that FALSE: AU_NSTAR_L reads AU_UBAR_EFF,
+    % which carries the ENDOGENOUS AU_USTAR_GAP (production's u_star_gap, au_pac.mod:2714).
+    % The CONCLUSION still holds — AU_USTAR_GAP is identically zero on history and no CERTIFIED
+    % shock fires res_AU_USTAR — but it holds for a NUMERICAL reason now, not a STRUCTURAL one,
+    % and the day a NAIRU shock joins the certified set `dns` stops being zero. ⭑ The code
+    % already computes it, which is the whole reason the term was written out.
     eqtxt = ['AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)' ...
              '  [identity, contemporaneous]'];
     du  = s1.AU_U_GAP(rs).data    - s0.AU_U_GAP(rs).data;

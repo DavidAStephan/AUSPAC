@@ -108,6 +108,15 @@ AU_N_LEVEL
 AU_LFP_GAP
 AU_H_GAP
 AU_H_STAR_GAP
+// ---- M6 STAGE 7 STEP I (au_pac.mod:3450, :2720) ----
+AU_LFP_STAR_GAP
+AU_DLN_H_STAR
+// M6 STAGE 7 STEP L1 (au_pac.mod:2723)
+AU_DLN_LFP_STAR
+// ---- M6 STAGE 7 STEP K (au_pac.mod:2714, :2726) ----
+AU_USTAR_GAP
+AU_UBAR_EFF
+AU_NAIRU_REP
 ;
 
 varexo
@@ -153,6 +162,8 @@ AU_N
 res_AU_LFP_GAP        // production's eps_lfp (au_pac.mod:2731)
 res_AU_H_GAP          // production's eps_h   (au_pac.mod:2736)
 res_AU_H_STAR_GAP     // production's eps_hstar (au_pac.mod:3447)
+res_AU_LFP_STAR       // M6 STAGE 7 STEP I -- production's eps_lfpstar (au_pac.mod:3450)
+res_AU_USTAR          // M6 STAGE 7 STEP K -- production's eps_ustar (au_pac.mod:2714)
 ;
 
 parameters
@@ -173,6 +184,14 @@ au_rho_h
 au_alpha_h_y
 au_lambda_h
 au_rhoh_star
+// ⛔⛔ M6 STAGE 7 STEP I -- THE NAME IS A CHECK D DECISION. Production's parameter is
+// `rho_lfpstar`, and the natural twin spelling `au_rho_lfpstar` is SHADOWED by `au_rho_lfp`
+// six lines up (AU_LFP_GAP's own persistence) -- Dynare's OLS parser resolves by strfind and
+// THIS BLOCK CALLS dyn_ols three times. `au_rho_lfps` and `au_rho_lfpst` fail the same way.
+// `au_lfpstar_rho` is clean against all 1015 compiled twin names in BOTH directions.
+au_lfpstar_rho
+// ---- M6 STAGE 7 STEP K. READ from model_object.json by supply.m, asserted to 1e-12.
+au_rho_ustar au_u_star_ss
 au_rho_hd
 au_kappa_xq
 au_rho_wdrcap
@@ -214,6 +233,8 @@ au_rho_h       = 0.7;
 au_alpha_h_y   = 0.5;
 au_lambda_h    = 0.1;
 au_rhoh_star   = 0.9;
+au_lfpstar_rho = 0.97;   // M6 STAGE 7 STEP I placeholder -- supply.m READS it from the compiled model
+au_rho_ustar = 0.97; au_u_star_ss = 4.5;   // M6 STAGE 7 STEP K placeholders -- supply.m READS both
 // M5 STEP A placeholders. supply.m OVERWRITES all four from dynare/aux/model_object.json
 // (the compiled production model) and ASSERTS equality to 1e-12 in the block report.
 au_kappa_xq    = 0.24;
@@ -299,20 +320,69 @@ model;
   // production's own wiring: dln_n_star_bar carries dln_emprate, which IS the NAIRU
   // margin (au_pac.mod:2711), into trend employment and hence into potential output.
   // ⚠ It does NOT make the NAIRU structural — see the header. It makes it LIVE.
+  // ---- ⭐⭐⭐ M6 STAGE 7 STEP K: production's NAIRU GAP (au_pac.mod:2714), and the HALF OF D1
+  // THAT IS ACTUALLY A GAP. shock_battery.m:169 records the debt as a convention mismatch --
+  // "production's u_star_gap is AR(0.97) and STATIONARY; the twin's AU_UBAR is an exogenous
+  // LEVEL with no law at all". That is right, and it is only half the story.
+  //
+  // ⭐⭐ THE TRANSMISSION IS **NOT** THE GAP; THE PROCESS IS. Production's NAIRU reaches real
+  // activity through exactly one channel, dln_emprate = -(u_star_gap - u_star_gap(-1))/(100 -
+  // u_star_ss) (:2717), accumulated into ln_N_eff (:2468) and dln_n_star_bar (:2711). The twin
+  // writes log(1 - AU_UBAR/100) in the two counterpart equations. MEASURED: d log(1-u/100)/du at
+  // u = u_star_ss = 4.5 is -0.0104712590 against production's -1/(100-u_star_ss) =
+  // -0.0104712042, a relative difference of 5.2e-06. PRODUCTION LINEARISES THE LOG; THE TWIN
+  // TAKES THE EXACT ONE. supply.m asserts this rather than trusting the comment.
+  // ⇒ The obvious reading of D1 -- "replace the level form with production's growth form" --
+  // would be WRONG TWICE: it would discard a measured data trend AND swap an exact log for a
+  // linearisation. What the twin actually lacked is the STATIONARY AR(0.97) STATE.
+  //
+  // ⭑ ADDITIVE, AND THE DATA TREND IS KEPT. AU_UBAR stays exactly what it is; the gap is ADDED,
+  // is IDENTICALLY ZERO ON HISTORY (SS = 0, res_AU_USTAR unfired), and so changes NOTHING about
+  // the baseline -- supply.m asserts AU_UBAR_EFF == AU_UBAR on history to 1e-12.
+  // ⛔ THE CIRCULARITY HALF OF D1 IS UNTOUCHED AND CANNOT BE FIXED HERE: shock_battery.m calls it
+  // "production's defect as much as the twin's", potential being defined off a gap measured
+  // against potential. This closes the CONVENTION half only.
+  // ⛔⛔ AND THE SHOCK DEFINITION IS DELIBERATELY NOT CHANGED. shock_defs.m:34/37 still shock
+  // AU_UBAR as a permanent level (ARM A) and its 0.97 decay (ARM B). ARM A's stated justification
+  // -- "the only [convention] available without importing a production parameter" -- is now FALSE,
+  // but changing the arms changes WHAT THE TWIN IS SCORED ON for 13 eps_ustar legs, and improving
+  // a score by changing the test is the thing ruled against at P67D. Structure here; the
+  // measurement and any change to the arms is a separate step with the principal sighted.
+  [name='AU_USTAR_GAP']
+  AU_USTAR_GAP = au_rho_ustar*AU_USTAR_GAP(-1) + res_AU_USTAR;
+
+  // ⭑ ONE PLACE FOR THE CONCEPT. The NAIRU is read in THREE equations below; three separate
+  // `AU_UBAR + AU_USTAR_GAP` expressions would be three places for a future edit to diverge.
+  [name='AU_UBAR_EFF']
+  AU_UBAR_EFF = AU_UBAR + AU_USTAR_GAP;
+
+  // production's nairu_rep (:2726), report-only: the time-varying NAIRU LEVEL in pp. ⚠ INERT by
+  // construction -- production's own is report-only too, so a twin counterpart that nothing reads
+  // REPRODUCES that rather than manufacturing it.
+  [name='AU_NAIRU_REP']
+  AU_NAIRU_REP = au_u_star_ss + AU_USTAR_GAP;
+
   [name='AU_NSTAR_L']
-  AU_NSTAR_L = AU_NSUP_L + log(1 - AU_UBAR/100);
+  AU_NSTAR_L = AU_NSUP_L + log(1 - AU_UBAR_EFF/100);
 
   [name='AU_ELS_L']
-  AU_ELS_L = AU_EFF_L + AU_LSUP_L + log(1 - AU_UBAR/100);
+  AU_ELS_L = AU_EFF_L + AU_LSUP_L + log(1 - AU_UBAR_EFF/100);
 
   // ---- the production function. This is au_pac.mod:2480's algebraic form verbatim:
   //   ln_QN_nm = le + (sigma/(sigma-1))*log( alpha*exp(((sigma-1)/sigma)*(ln_K - le)) + (1-alpha) )
   // with le the log of effective labour. Written on the RATIO (log K - le) so every
   // term inside the exponential is O(1) whatever the level of the stock.
-  // AU_ELS_L is exogenous: it is trend efficiency x trend employment x trend hours, and
-  // all three are trends. Capital is NOT — that is where potential output becomes
-  // endogenous, and it is deliberate (memory project_capital_in_potential_output:
-  // potential reads ACTUAL capital, a standing production ruling).
+  // ⚠ M6 STAGE 7 STEP K CORRECTED THIS SENTENCE. It said "AU_ELS_L is exogenous: it is trend
+  // efficiency x trend employment x trend hours, and all three are trends." That was TRUE until
+  // STEP K and is now FALSE: AU_ELS_L reads AU_UBAR_EFF, which carries the ENDOGENOUS
+  // AU_USTAR_GAP. ⭐ Check T caught it — the closure test is exactly what that guard is for.
+  // ⭑ THE PRACTICAL CONSEQUENCE IS STILL NIL, AND THAT IS A DIFFERENT CLAIM FROM THE OLD ONE:
+  // AU_USTAR_GAP is identically zero on history and no CERTIFIED shock fires res_AU_USTAR, so
+  // AU_ELS_L still differences to zero across every experiment the parity harness runs today.
+  // It is a channel only a NAIRU shock can open, and opening it was STEP K's whole point.
+  // Capital is the OTHER non-trend input — that is where potential output became endogenous
+  // first, and it is deliberate (memory project_capital_in_potential_output: potential reads
+  // ACTUAL capital, a standing production ruling).
   [name='AU_YSTAR_L']
   AU_YSTAR_L = au_ces_gamma_l + AU_ELS_L
              + (au_ces_sigma/(au_ces_sigma - 1))
@@ -382,10 +452,14 @@ model;
 
   // ---- trend labour productivity: potential output per TREND head. This is the object
   // the price block's target is a markup over (§1.-75), so it is the single most
-  // consequential equation in the block. AU_NSTAR_L is exogenous, so the only channel
-  // by which a shock reaches trend productivity is the capital stock — four orders of
-  // magnitude below the certified inflation response, computed in
-  // data/supply_construction_report.txt rather than asserted.
+  // consequential equation in the block. ⚠ M6 STAGE 7 STEP K CORRECTED THE NEXT SENTENCE: it
+  // said "AU_NSTAR_L is exogenous", which was true until STEP K and is now FALSE — AU_NSTAR_L
+  // reads AU_UBAR_EFF, which carries the ENDOGENOUS AU_USTAR_GAP. ⇒ trend productivity now has
+  // TWO channels by which a shock can reach it: the capital stock (four orders of magnitude
+  // below the certified inflation response, computed in data/supply_construction_report.txt
+  // rather than asserted) and, NEW, a NAIRU shock through AU_USTAR_GAP. ⭑ The second is
+  // identically zero across every experiment the parity harness runs today, because no
+  // CERTIFIED shock fires res_AU_USTAR — a channel only a NAIRU shock can open.
   [name='AU_PROD_TR']
   AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L;
 
@@ -461,13 +535,55 @@ model;
   // because a channel only a shock can open must still be visible.
   [name='AU_H_STAR_GAP']
   AU_H_STAR_GAP = au_rhoh_star*AU_H_STAR_GAP(-1) + res_AU_H_STAR_GAP;
+
+  // ---- ⭐ M6 STAGE 7 STEP I: two more of production's labour-supply trend rows.
+  // ⛔ BOTH ARE INERT ON ARRIVAL AND BOTH ARE ZERO ON HISTORY, and both facts were measured
+  // BEFORE building rather than discovered after (trap 25, and STEP H's AU_TP_GAP lesson).
+
+  // [I1] production's lfp_star_gap (au_pac.mod:3450): the TREND participation-rate gap, a pure
+  // AR(0.97) on its own shock with SS = 0. ⛔ NOT AU_LFP_GAP six equations up -- that is
+  // production's CYCLICAL lfp_gap (:2731), a discouraged-worker feedback from the unemployment
+  // gap. Two different objects whose names differ by one word (trap 27).
+  // ⚠ INERT ON ARRIVAL AND SAID SO. ⭐ M6 STAGE 7 STEP L1 CORRECTS THE REST OF THIS SENTENCE,
+  // which said its only production reader dln_lfp_star "is UNADJUDICATED and belongs to STAGE 8b".
+  // STEP I itself unblocked it and STEP L1 landed it as [I3] below; a count in a standing comment
+  // is a claim and decays like any other (trap 23). Carried then because the object is real and
+  // cheap, and because its absence would be the silent kind.
+  [name='AU_LFP_STAR_GAP']
+  AU_LFP_STAR_GAP = au_lfpstar_rho*AU_LFP_STAR_GAP(-1) + res_AU_LFP_STAR;
+
+  // [I2] production's dln_h_star (au_pac.mod:2720): trend average-hours GROWTH, the exact
+  // first difference of the trend-hours target directly above. No parameter, no residual --
+  // production writes h_star_gap - h_star_gap(-1) and so does this.
+  // ⛔⛔ PORTED AS AN EQUATION AND DELIBERATELY NOT WIRED, AND THE DISTINCTION IS THE POINT.
+  // Its production readers include ln_N_eff, whose twin counterpart AU_ELS_L EXISTS -- so the
+  // reader test classes this row USEFUL, not inert. But AU_ELS_L = AU_EFF_L + AU_LSUP_L +
+  // log(1 - AU_UBAR/100) and AU_LSUP_L IS ALREADY TREND LABOUR SUPPLY IN HOURS. Adding a
+  // trend-hours growth term would DOUBLE-COUNT HOURS. The equation lands; the wiring does not.
+  [name='AU_DLN_H_STAR']
+  AU_DLN_H_STAR = AU_H_STAR_GAP - AU_H_STAR_GAP(-1);
+
+  // [I3] ⭐ M6 STAGE 7 STEP L1: production's dln_lfp_star (au_pac.mod:2723), the exact first
+  // difference of the trend-participation gap two equations up. No parameter, no residual --
+  // production writes lfp_star_gap - lfp_star_gap(-1) and so does this.
+  // ⛔⛔ PORTED AND DELIBERATELY NOT WIRED, FOR EXACTLY THE REASON [I2] GIVES ONE ROW UP. Its
+  // production readers include ln_N_eff and dln_n_star_bar, whose twin counterparts AU_ELS_L and
+  // AU_NSTAR_L both EXIST -- so the reader test classes this row USEFUL, not inert. But
+  // AU_ELS_L = AU_EFF_L + AU_LSUP_L + log(1 - AU_UBAR_EFF/100) and AU_LSUP_L IS ALREADY TREND
+  // LABOUR SUPPLY IN HOURS, which is participation x population x hours. Adding a trend-
+  // participation growth term would DOUBLE-COUNT PARTICIPATION. Same verdict, same reason, one
+  // row later. The equation lands; the wiring does not.
+  [name='AU_DLN_LFP_STAR']
+  AU_DLN_LFP_STAR = AU_LFP_STAR_GAP - AU_LFP_STAR_GAP(-1);
   // ======================================================================
 
   // ---- the unemployment RATE, reconstituted. Carried because it is what production's
   // certified battery reports (u_gap, u_meas_rep), so the parity harness can compare an
   // unemployment response instead of recording a registry gap.
   [name='AU_U']
-  AU_U = AU_UBAR + AU_U_GAP;
+  // ⭑ M6 STAGE 7 STEP K: reads AU_UBAR_EFF, so a NAIRU shock moves the REPORTED unemployment
+  // rate as production's does (nairu_rep = u_star_ss + u_star_gap, :2726). Identical on history.
+  AU_U = AU_UBAR_EFF + AU_U_GAP;
 
   // ======================================================================
   // M5 STEP B+C — THE MARKET DEMAND AGGREGATE `yhat_nm_dem`, AND THE TWO

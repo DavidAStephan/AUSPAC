@@ -52,6 +52,8 @@ var
 AU_X
 AU_X_O
 AU_X_tmp
+// ⭐ M6 STAGE 7 STEP L1: production's x_gap (au_pac.mod:2964), named rather than inline.
+AU_X_GAP
 AU_QM_GAP
 AU_XDD
 AU_IB
@@ -166,13 +168,29 @@ model;
   // growth-neutrality correction — production has neither.
   [name='AU_EXP_ECM']
   diff(log(AU_X)) = au_g_x/100
-  + au_ecm_pac_x*(AU_X_O(-1) - log(AU_X(-1)))
+  + au_ecm_pac_x*AU_X_GAP(-1)
   + au_x_pac_L1*(diff(log(AU_X(-1))) - au_g_x/100)
   + au_x_us*AU_YHAT_US/100
   + au_x_fx*AU_S_GAP/100
   + au_x_qm_sr*diff(AU_QM_GAP)
   - au_x_xdd*AU_XDD
   + res_AU_X;
+
+  // ⭐ M6 STAGE 7 STEP L1 -- production's x_gap (au_pac.mod:2964) VERBATIM:
+  //     x_gap = ln_x_eq - ln_x_level
+  // The twin carried this gap INLINE inside the ECM above and never named it, so production's
+  // own object had no counterpart to point at. Naming it changes no arithmetic: the ECM now
+  // reads AU_X_GAP(-1) where it read (AU_X_O(-1) - log(AU_X(-1))), the same expression.
+  // ⭐ THE PAC-HOST GRAMMAR CONSTRAINT (rule 12) DOES NOT BIND HERE, AND THAT WAS CHECKED RATHER
+  // THAN ASSUMED: AU_EXP_ECM carries no pac_expectation and no growth-neutrality correction --
+  // production's export equation is a plain ECM and so is this one. In a PAC host Dynare
+  // recognises the error-correction term STRUCTURALLY and this substitution would be refused.
+  // ⚠ IT LANDS `PARTIAL`, NOT `PORT`, AND THE REASON IS UPSTREAM. ln_x_eq -> AU_X_O is pinned
+  // SUBST: the twin substitutes gamma_x_w*AU_S_GAP for production's price-competitiveness LEVEL
+  // gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100), which is spine-blocked. That difference is
+  // NON-ZERO, so it propagates (driver §4). Naming a gap does not close a substitution.
+  [name='AU_X_GAP']
+  AU_X_GAP = AU_X_O - log(AU_X);
 
   // production's ln_x_eq (:2960) in twin states. The OLS constant is the only estimated
   // object; the farm leg rides the world-demand trend at w_x_ag (disclosed above).

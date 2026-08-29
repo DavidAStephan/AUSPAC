@@ -1,4 +1,5 @@
 varexo
+	AU_DLN_IB_STAR_BAR
 	AU_DPCOM
 	AU_ELS_L
 	AU_G_GAP
@@ -6,6 +7,7 @@ varexo
 	AU_IB_NM
 	AU_IB_NM_HAT
 	AU_IB_NM_O
+	AU_IB_STAR_L
 	AU_I_GAP
 	AU_I_GAP_LAG
 	AU_KB

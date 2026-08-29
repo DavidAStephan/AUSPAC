@@ -28,3 +28,6 @@ AU_DLN_IB_AGG_L1 = 100*diff(log(AU_IB(-1)));
 [name='AU_DLN_IB_STAR_BAR']
 AU_DLN_IB_STAR_BAR = au_hyst_lam*au_kappa_ib_y*AU_Y_GAP;
 
+[name='AU_IB_STAR_L']
+AU_IB_STAR_L = AU_DLN_IB_STAR_BAR+AU_IB_STAR_L(-1)+au_g_ib/100;
+

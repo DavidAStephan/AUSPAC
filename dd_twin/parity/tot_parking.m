@@ -145,7 +145,18 @@ d_ibm   = log(sim1.AU_IB_M(rs).data)   - log(sim0.AU_IB_M(rs).data);
 d_C     = log(sim1.AU_HH_COR(rs).data) - log(sim0.AU_HH_COR(rs).data);
 d_Y     = log(sim1.AU_YER(rs).data)    - log(sim0.AU_YER(rs).data);
 
-theta = pval('theta_ibm');
+% ⭐⭐ M6 STAGE 7 STEP L1 RECOMPOSES THIS, AND THE REASON IS A REAL CONSEQUENCE OF THAT STEP.
+% The mining live target used to read a single folded coefficient theta_ibm; STEP L1 UNFOLDED it
+% into production's own two factors, au_ibm_cf_load (= theta_ibm_cf) and au_s_rent_m (= s_rent_m),
+% via the named cash-flow object AU_CF_IBM_GAP. theta_ibm still exists -- but only in mining.mod's
+% BELIEF law, which is deliberately NOT cherrypicked, so it NO LONGER REACHES THE JOINT MODEL and
+% pval('theta_ibm') now errors. ⛔ THIS WALL'S PREMISE WAS INVALIDATED BY AN EDIT IN ANOTHER FILE,
+% and it was caught by the COLD run_pilot probe aborting here, not by any guard.
+% ⭐ THE NUMBER IS UNCHANGED, BIT FOR BIT: mining.m asserts au_ibm_cf_load*(1-au_s_rent_m) ==
+% theta_ibm with `==` rather than a tolerance, and the unfold is exact in IEEE-754 (halving is
+% exact and nearest(1.9898)/2 == nearest(0.9949)). The imposed long-run elasticity this wall tests
+% is the PRODUCT, so writing the product is the faithful expression of the same wall.
+theta = pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m'));
 frep('shock: PERMANENT +%.1f%% commodity price level (pin convention), applied to res_AU_PCOM_BAR at Q1 (P63: the TREND; the level converges at lambda_pcom)\n', shock_pct);
 frep('horizon: %d quarters from %s (DERIVED)\n', T, char(last+1));
 frep('  T_shk   = %d  (§1.-91: the SHOCKED path''s own solvable horizon, probed like the\n', T_shk);

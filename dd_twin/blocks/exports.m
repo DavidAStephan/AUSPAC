@@ -60,6 +60,21 @@ for fn = fieldnames(port_x)'
     port_ok = port_ok && abs(pval(fn{1}) - port_x.(fn{1})) < 1e-12;
 end
 
+% ---- ⭐ M6 STAGE 7 STEP L1: production's x_gap (au_pac.mod:2964), named rather than inline.
+% ⚠ THE CONTROL SITS HERE; THE HISTORY SITS BELOW THE dyn_ols CALLS, and the split is deliberate
+% -- see the note beside the history for why AU_X_O does not exist until dyn_ols has written it.
+% ⭐ CONTROL L1-C3 -- THE REWRITE IS ALL-OR-NOTHING, MEASURED ON CODE LINES ONLY (trap 22/37).
+% Pre-edit measurement, run before this control was written (rule 26): the inline form occurred
+% EXACTLY ONCE and 'AU_X_GAP' occurred ZERO times in exports.mod. A half-landed rewrite -- the
+% named state declared but the ECM still carrying the inline difference -- would leave the twin
+% with a live gap nothing reads, which is precisely the Check-J class this programme keeps finding.
+x1_src  = fileread('exports.mod');
+x1_ln   = splitlines(x1_src);
+x1_code = strjoin(x1_ln(~startsWith(strtrim(x1_ln), '//')), newline);
+assert(count(x1_code, 'AU_X_O(-1) - log(AU_X(-1))') == 0, ...
+    'exports STEP L1 (C3): the ECM still carries the INLINE error-correction difference.');
+assert(count(x1_code, 'au_ecm_pac_x*AU_X_GAP(-1)') == 1, ...
+    'exports STEP L1 (C3): the ECM does not read au_ecm_pac_x*AU_X_GAP(-1) exactly once.');
 % Target: the ONLY estimated object is the OLS constant — it absorbs the level of
 % production's ln_QN_m and the units of the substituted farm leg. Every slope imposed,
 % so dyn_ols moves the imposed regressors to the left-hand side and fits the constant.
@@ -68,6 +83,26 @@ dbase = dyn_ols(dbase, {'AU_EXP_TARGET', 'AU_X_O'}, {'AU_EXP_TARGET'}, {}, ...
 
 % Perceived-law companion (standalone-only; balances the tmp/rename pair — not shipped).
 dyn_ols(dbase, {}, {'AU_X_O'}, {}, {{'au_x_o_drift', 'au_x_o_ar_L1'}}, rangeOLS);
+
+% HISTORY for AU_X_GAP, and it sits HERE rather than with the C3 control above for a reason that
+% cost a battery one block over: AU_X_O IS NOT IN THE COLD dbase. It is not built by
+% data/build_dbase.m -- it is the FITTED O-target, and it does not exist until the dyn_ols
+% directly above has estimated au_exp_tar_const and written it back. Reading it earlier works on
+% the WARM dbase_updated a block check loads and dies on the COLD one the pilot builds
+% (run-rule 17; business_inv's STEP L1 block hit exactly this and the pilot aborted on
+% `dseries::subsref: Unknown public method`). ⛔ A HISTORY MUST BE READ BELOW WHERE IT IS WRITTEN.
+% ⚠ Run-rule 11 asks for histories ABOVE dyn_ols because dyn_ols parses the .mod; that applies to
+% states the ESTIMATED equations read, and neither fitted equation reads AU_X_GAP -- the ECM that
+% does is not estimated here (nothing in this block is fitted by NLS).
+% ⭐ THE `> 0` FORM IS DELIBERATE AND IS TRAP 29's BOUNDARY: unlike the two inert rows in this
+% tranche, AU_X_GAP is a LIVE gap with data on both sides, so a zero would be a DEAD CHANNEL, not
+% a derived zero. A `== 0` control would pass on a broken port.
+x1_gap  = dbase.AU_X_O.data - log(dbase.AU_X.data);
+dbase.AU_X_GAP = dseries(x1_gap, dbase.dates(1), 'AU_X_GAP');
+x1_gapf = x1_gap(isfinite(x1_gap));
+assert(~isempty(x1_gapf) && std(x1_gapf) > 1e-8, ...
+    'exports STEP L1 (C4): AU_X_GAP has no variation (std %.3e); the error-correction channel is dead', std(x1_gapf));
+fprintf('STEP L1 exports: AU_X_GAP named (was inline); std %.6f over %d finite obs\n', std(x1_gapf), numel(x1_gapf));
 
 dbase.res_AU_X = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_X');
 
@@ -127,7 +162,7 @@ fprintf(fid, '\nEXPORTS BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('exports', fullfile('..', 'simulation', 'estimation', 'exports'), ...
-    {'AU_EXP_ECM', 'AU_EXP_TARGET', 'AU_IB', 'AU_QM_GAP', 'AU_XDD'}, false);
+    {'AU_EXP_ECM', 'AU_EXP_TARGET', 'AU_X_GAP', 'AU_IB', 'AU_QM_GAP', 'AU_XDD'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('exports block: ported (production ECM), cherrypicked\n');

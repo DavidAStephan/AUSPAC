@@ -8,10 +8,10 @@ AU_KH = (1-au_delta_h)*AU_KH(-1)+AU_IH+res_AU_KH;
 AU_K = AU_KB+AU_KH;
 
 [name='AU_NSTAR_L']
-AU_NSTAR_L = AU_NSUP_L+log(1-AU_UBAR/100);
+AU_NSTAR_L = AU_NSUP_L+log(1-AU_UBAR_EFF/100);
 
 [name='AU_ELS_L']
-AU_ELS_L = log(1-AU_UBAR/100)+AU_EFF_L+AU_LSUP_L;
+AU_ELS_L = log(1-AU_UBAR_EFF/100)+AU_EFF_L+AU_LSUP_L;
 
 [name='AU_YSTAR_L']
 AU_YSTAR_L = AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_K)-AU_ELS_L))+1-au_ces_alpha);
@@ -23,7 +23,7 @@ AU_PROD_TR = AU_YSTAR_L-AU_NSTAR_L;
 AU_U_GAP = 100*(au_phi_lfp*AU_LFP_GAP-AU_N_LEVEL)+res_AU_U_GAP;
 
 [name='AU_U']
-AU_U = AU_UBAR+AU_U_GAP;
+AU_U = AU_UBAR_EFF+AU_U_GAP;
 
 [name='AU_HD_GAP']
 AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1)+diff(AU_POP_L-log(AU_KH))+res_AU_HD_GAP;
@@ -111,4 +111,22 @@ AU_H_GAP = au_rho_h*AU_H_GAP(-1)+au_alpha_h_y*AU_Y_GAP(-1)-au_lambda_h*(AU_H_GAP
 
 [name='AU_H_STAR_GAP']
 AU_H_STAR_GAP = AU_H_STAR_GAP(-1)*au_rhoh_star+res_AU_H_STAR_GAP;
+
+[name='AU_LFP_STAR_GAP']
+AU_LFP_STAR_GAP = au_lfpstar_rho*AU_LFP_STAR_GAP(-1)+res_AU_LFP_STAR;
+
+[name='AU_DLN_H_STAR']
+AU_DLN_H_STAR = AU_H_STAR_GAP-AU_H_STAR_GAP(-1);
+
+[name='AU_USTAR_GAP']
+AU_USTAR_GAP = au_rho_ustar*AU_USTAR_GAP(-1)+res_AU_USTAR;
+
+[name='AU_UBAR_EFF']
+AU_UBAR_EFF = AU_USTAR_GAP+AU_UBAR;
+
+[name='AU_NAIRU_REP']
+AU_NAIRU_REP = AU_USTAR_GAP+au_u_star_ss;
+
+[name='AU_DLN_LFP_STAR']
+AU_DLN_LFP_STAR = AU_LFP_STAR_GAP-AU_LFP_STAR_GAP(-1);
 

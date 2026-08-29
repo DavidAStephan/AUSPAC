@@ -177,6 +177,18 @@ AU_PROP_H_REAL_GAP
 AU_YH_INC_AGG
 AU_TR_H_FISC
 AU_WEALTH_GAP
+// ---- ⭐ M6 STAGE 7 STEP G2: the two cash-flow states of production's LIVE HOST
+// (au_pac.mod:2134, alpha_DSR / alpha_dep). Both are ENDOGENOUS in the joint model --
+// fiscal.mod builds them ([H13] AU_DSR_GAP, [H-dep] AU_DEP_INC_GAP) -- and varexo HERE,
+// the same cross-block idiom as the six STEP G states above.
+// ⛔⛔ AND THE PREMISE ABOVE IS WEAKER FOR THESE TWO, DELIBERATELY SO. STEP G's six enter
+// AU_HH_TARGET_LIVE ONLY, which is neither dyn_ols-estimated nor equation.evaluate'd.
+// THESE TWO ENTER THE PAC HOST, which pac.initialize / pac.update.expectation do touch, and
+// neither is in the COLD dbase.mat this block loads (measured 2026-08-29: absent from
+// dbase.mat, present in dbase_updated.mat). If the host cannot carry a history-less varexo
+// the block ABORTS HERE -- that is STEP G2's KQ5, and it is why this comment is falsifiable.
+AU_DSR_GAP
+AU_DEP_INC_GAP
 ;
 
 parameters
@@ -239,6 +251,27 @@ beta_cp
 // scalar test. `au_c_w` is collision-free against all 632 compiled twin parameters, as are
 // the three beta_c* above. consumption.m asserts au_c_w == production's a_c_w.
 au_c_w
+// ---- ⭐ M6 STAGE 7 STEP G2: production's LIVE HOST cash-flow coefficients (au_pac.mod:2134).
+// ⛔⛔⛔ THESE ARE FOLDED, AND THE FOLD IS FORCED BY DYNARE'S PAC GRAMMAR, NOT CHOSEN.
+// Writing production's own expressions -- alpha_DSR*(AU_DSR_GAP - AU_DSR_GAP(-1))/100 and
+// alpha_c_wb*au_wsav_tl*(...) -- was tried FIRST and the preprocessor rejected the whole block
+// with "Unsupported expression in PAC equation" (measured: run S7I1, 2026-08-29). The PAC
+// additive-part parser accepts each non-EC term ONLY as `<one parameter> * <one variable>`:
+// no parameter PRODUCTS, no division by 100, no parenthesised (A - B). That is exactly why
+// the standing rule says WRITE A DIFFERENCE AS TWO ADDITIVE REGRESSORS SHARING ONE PARAMETER.
+// So each production coefficient is folded ONCE, in consumption.m, READ and never typed:
+//     au_c_dsr  = alpha_DSR  / 100          (production -0.1006, PERCENT -> fraction)
+//     au_c_dep  = alpha_dep  / 100          (production +0.05,   PERCENT -> fraction)
+//     au_c_trwb = alpha_c_wb * w_sav_T/w_sav_L   (0.18 x 0.171875; tr_H_real_gap is FRACTION,
+//                                                 so it takes NO /100 -- see the host note)
+// ⭑ The /100 has NOT disappeared; it moved from the equation into a read fold, and the block
+// report prints both production inputs beside each folded value so the bridge stays visible.
+// ⭑ Names checked against all 636 compiled twin parameters in BOTH directions -- `au_w_sav_tl`,
+// the natural spelling for the third, is SHADOWED by fiscal.mod's `au_w_sav_t` (Check D's
+// founding defect) and was rejected for that reason.
+au_c_dsr
+au_c_dep
+au_c_trwb
 ;
 
 @#for el in 1:length(pac_params)
@@ -267,6 +300,8 @@ au_c_tw_i_live = -0.01; au_c_tw_pi_live = 0.01; au_c_tw_yh_live = 0.09;
 au_c_tw_u_live = -0.0005; au_c_tw_y_live = 0.03;
 // STEP G placeholders -- consumption.m SETS all four from model_object.json.
 beta_cl = 0.51; beta_ct = 0.27; beta_cp = 0.09; au_c_w = 0.12;
+// STEP G2 placeholders -- consumption.m SETS both from model_object.json.
+au_c_dsr = -0.001006; au_c_dep = 0.0005; au_c_trwb = 0.030938;
 
 @#include "belief_core_vals.inc"
 
@@ -597,8 +632,18 @@ model;
   [name='AU_WB_L']
   AU_WB_L = log(AU_HH_DIR) - AU_YSTAR_L - au_wb_l_launch;
 
-  // P53: + alpha_c_wb x real wage-bill growth, LAGGED and net of trend labour-income
-  // growth (production :2134; the transfers term is dropped, disclosed).
+  // P53: + alpha_c_wb x real wage-bill growth, LAGGED and net of trend labour-income growth.
+  // ⭐⭐⭐ M6 STAGE 7 STEP G2 CORRECTS THIS DISCLOSURE, WHICH WAS TOO BROAD. Production's
+  // :2134 puts ONE alpha_c_wb on a THREE-ELEMENT BRACKET:
+  //     alpha_c_wb*( (pi_w(-1)-pi_c(-1))/100 + diff(ln_n_level(-1))
+  //                  + (w_sav_T/w_sav_L)*diff(tr_H_real_gap(-1)) )
+  // -- real wage growth, employment growth, transfers. `diff(AU_WB_L(-1))` substitutes for the
+  // FIRST TWO ONLY; the third is restored below at production's own weight. So the standing
+  // claim "the transfers term is dropped" is now FALSE and is replaced by the narrower and
+  // true one: the substitution is (elements 1+2) <- diff(AU_WB_L(-1)).
+  // ⛔ NOT A DOUBLE-COUNT, and this was checked rather than assumed (trap 27): AU_WB_L =
+  // log(AU_HH_DIR) - AU_YSTAR_L and AU_HH_DIR is the identity AU_COE/AU_PQ (prices.mod:140) --
+  // COMPENSATION OF EMPLOYEES, which contains no transfers.
   [name='AU_CONSUMPTION_PAC']
   diff(log(AU_HH_COR)) = au_ecm_pac_consumption*(AU_HH_TARGET(-1) - log(AU_HH_COR(-1)))
   + au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))
@@ -606,6 +651,34 @@ model;
   // (consumption.m:91) -- the signature that separates the yhat_au legs from the yhat_nm_dem ones.
   + b3_c*AU_Y_GAP
   + alpha_c_wb*diff(AU_WB_L(-1))
+  // ---- ⭐⭐⭐ M6 STAGE 7 STEP G2: production's THREE LIVE HOST CASH-FLOW LEGS (au_pac.mod:2134).
+  // Until now the twin had NO consumption cash-flow channel at all, while the register's own
+  // b2_c->0 adjudication justified that zero by saying "the cash-flow channel remains explicit
+  // in alpha_DSR/alpha_dep". It did not. AU_DSR_GAP and AU_DEP_INC_GAP were live states with
+  // real production coefficients read by NOTHING -- Check J's class one level up, on a LIVE
+  // HOST LEG, where neither Check J nor the twin's Check F looks.
+  //
+  // ⭑ EXPLICIT DIFFERENCES, NEVER diff(). Production writes the first two this way itself, and
+  // §1.-73's pac_host_probe records diff() calls in a PAC host as a preprocessor crash class.
+  // ⚠ The standing note said "this host already carries two". Measured: it carries THREE --
+  // the LHS diff(log(AU_HH_COR)) is one and was not being counted. Three compile, so two is
+  // not a proven ceiling; the legs are longhand because PRODUCTION writes them longhand.
+  //
+  // ⭑ UNITS, and there is no new bridge. Production divides DSR_gap and dep_inc_gap by 100, so
+  // both are PERCENT; the twin's laws are (AU_I_LH - au_lh_anchor)*au_d2y_ss and
+  // AU_I_DEP_GAP*au_dep2y_ss on the same percent rate gaps, with au_d2y_ss / au_dep2y_ss /
+  // au_rho_dsr / au_rho_dep_inc / au_kappa_dsr_d2y ALL BIT-EQUAL to production's. So the /100
+  // carries over VERBATIM. tr_H_real_gap is FRACTION on BOTH sides (production's law loads
+  // u_gap and a tau_G ratio; the twin's loads AU_U_GAP and the same ratio) and production
+  // divides it by nothing -- so it gets no /100 either. G20's class, read rather than inferred.
+  //
+  // ⭑ EACH DIFFERENCE IS TWO ADDITIVE REGRESSORS SHARING ONE PARAMETER, and that is a HARD
+  // REQUIREMENT of Dynare's PAC additive-part parser, measured at run S7I1: `p*(A - B)`,
+  // `p*A/100` and `p1*p2*A` are ALL rejected as "Unsupported expression in PAC equation".
+  // STEP G's AU_HH_TARGET_LIVE already writes its beta_c* legs in exactly this shape.
+  + au_c_dsr *AU_DSR_GAP           - au_c_dsr *AU_DSR_GAP(-1)
+  + au_c_dep *AU_DEP_INC_GAP       - au_c_dep *AU_DEP_INC_GAP(-1)
+  + au_c_trwb*AU_TR_H_REAL_GAP(-1) - au_c_trwb*AU_TR_H_REAL_GAP(-2)
   + pac_expectation(pac_consumption)
   + res_AU_HH_COR;
 

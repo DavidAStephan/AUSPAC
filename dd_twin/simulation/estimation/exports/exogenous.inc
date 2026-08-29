@@ -14,6 +14,7 @@ varexo
 	AU_WDR_L
 	AU_X
 	AU_XDD
+	AU_X_GAP
 	AU_X_O
 	AU_YHAT_US
 	res_AU_X

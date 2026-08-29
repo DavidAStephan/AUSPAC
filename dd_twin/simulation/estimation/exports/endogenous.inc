@@ -3,4 +3,5 @@ var
 	AU_QM_GAP
 	AU_X
 	AU_XDD
+	AU_X_GAP
 	AU_X_O;

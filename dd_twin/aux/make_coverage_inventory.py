@@ -26,6 +26,8 @@ COLUMNS
   twin_eq        the ADJUDICATED twin counterpart, or ABSENT, or UNADJUDICATED
   relation       PORT (same object, production's coefficients) | SUBST (a DIFFERENT object stands in
                  -- counterpart present, fidelity NOT achieved) | PARTIAL (some terms only) |
+                 MINT (production's INSULATED BELIEF VAR, reproduced in belief_core_eqns.inc, which
+                 the joint model never cherrypicks -- the mint sees it, the simulated model does not) |
                  DDFORM (the `ll -> dd` rewrite folds production's equation into a named twin one:
                  the QUANTITY is reproduced, the EQUATION is not -- gate G9, 2026-08-27) | ABSENT.
                  ⭑ COVERAGE COUNTS **PORT** ONLY. This column exists because "an equation is present"
@@ -348,6 +350,7 @@ def main():
     sub = sum(r['relation'].startswith('SUBST') for r in rows)
     par = sum(r['relation'].startswith('PARTIAL') for r in rows)
     ddf = sum(r['relation'].startswith('DDFORM') for r in rows)
+    mnt = sum(r['relation'].startswith('MINT') for r in rows)
     now = sum(r['blocker'] == 'NONE' for r in rows)
     print(f"coverage_inventory.csv written: {n} production equations in the REGIME=0 build")
     print(f"  LIVE {liv}   REPORTING-ONLY {n-liv}")
@@ -356,7 +359,13 @@ def main():
           f"   [+ SUBST {sub}, PARTIAL {par} -- counterpart present, fidelity NOT achieved]")
     print(f"  DDFORM {ddf} -- the `ll -> dd` rewrite folds production's equation into a named twin"
           f" one (gate G9); the QUANTITY is reproduced, not the EQUATION. NEVER added to COVERAGE.")
+    print(f"  MINT {mnt} -- production's INSULATED BELIEF VAR (au_pac.mod:2075-2109), reproduced in"
+          f" dd_twin/blocks/belief_core_eqns.inc, which the joint model NEVER cherrypicks (M6 STAGE"
+          f" 8a). The mint sees production's equation; the simulated model does not. NOT COVERAGE.")
     print(f"  PORTABLE NOW (every variable it reads already exists in the twin) {now}")
+    print(f"  ⚠ PORTABLE NOW is the `blocker == NONE` TEXT column and fails in BOTH directions"
+          f" (six measured cases). A one-hop closure over the reference graph returns ~44, not {now}."
+          f" DO NOT SCOPE FROM IT.")
     from collections import Counter
     wc = Counter(str(r['wave']) for r in rows)
     order = sorted((k for k in wc if k.isdigit()), key=int)

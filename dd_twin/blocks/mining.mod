@@ -44,8 +44,12 @@ AU_IB_M
 AU_IB_M_O
 AU_IB_M_tmp
 AU_PCOM_L
+// ⭐ M6 STAGE 7 STEP L1: production's cf_ibm_gap (au_pac.mod:2387), the QUASI-RENT cash flow.
+AU_CF_IBM_GAP
 AU_PCOM_BAR
 AU_DPCOM
+// ---- M6 STAGE 7 STEP J: production's China IP-yoy gap leaf (au_pac.mod:3088) ----
+AU_CN_GAP
 // M2 (PORT_SPEC_ib_m.md §7.2): production's transitory commodity gap, pcom_gap.
 // BELIEF form below; the LIVE identity arrives via the Zimic rename on AU_PCOM_GAP_tmp.
 AU_PCOM_GAP
@@ -77,6 +81,7 @@ res_AU_IB_M
 res_AU_IB_M_O
 res_AU_PCOM
 res_AU_PCOM_BAR
+res_AU_CN              // M6 STAGE 7 STEP J -- production's eps_cn
 ;
 
 parameters
@@ -90,11 +95,17 @@ au_mining_tar_const
 
 theta_ibm
 au_ibm_leff
+// M6 STAGE 7 STEP L1 -- production's two named factors behind theta_ibm, READ by mining.m
+au_s_rent_m
+au_ibm_cf_load
 // P63 (R3): production's commodity bar/gap split and time-to-build mining capacity — READ by mining.m
 au_lambda_q_us
 au_lambda_pcom
 au_rho_pcom
 au_b_us_pcom
+// ---- M6 STAGE 7 STEP J. READ from model_object.json by mining.m, asserted to 1e-12.
+au_rho_cn
+au_b_cn_pcom
 au_delta_k_m
 au_g_y
 au_kappa_qk_m
@@ -130,6 +141,20 @@ au_mining_tar_const = 0.0;
 // percent-class (a log-deviation x100), so the elasticity with respect to
 // log(pcom) is 100x that. The unit bridge is visible here and nowhere else.
 theta_ibm = 0.994900;
+// ---- ⭐ M6 STAGE 7 STEP L1: theta_ibm UNFOLDED into production's own two factors.
+// Production does not have a `theta_ibm`. It has cf_ibm_gap = (1 - s_rent_m)*pcom_level
+// (au_pac.mod:2387) and then ib_m_hat = theta_ibm_cf*(cf_ibm_gap/100) + ... (:2389). The twin
+// carried only the PRODUCT, so the resource-rent share -- the economics of the row, that half
+// of mining gross operating surplus accrues to the FIXED factor and cannot fund capex -- was
+// invisible in this file. These two names make it visible and are READ from the compiled model.
+// ⭐ THE UNFOLD IS BIT-EXACT, not equal-to-tolerance: (1 - au_s_rent_m) is 0.5, halving is exact
+// in IEEE-754, and nearest(1.9898)/2 == nearest(0.9949) because the rounding grid on [1,2) is
+// exactly twice that on [0.5,1). mining.m asserts it with `==`, not a tolerance.
+// ⛔ theta_ibm IS NOT RETIRED. It is still the BELIEF law's coefficient (AU_IB_M_O below, an
+// esat_mining eqtags MEMBER = production's var_ib_m). That equation is a different equation from
+// the live target and is deliberately untouched.
+au_s_rent_m    = 0.50;
+au_ibm_cf_load = 1.9898;
 // IMPOSED at 1: production's ln_Leff_cyc enters ib_m_hat with coefficient EXACTLY 1
 // (au_pac.mod:2389). Desired mining capital scales one-for-one with the effective
 // labour-supply input, which is what makes capital deepen with population, the NAIRU,
@@ -137,6 +162,8 @@ theta_ibm = 0.994900;
 au_ibm_leff = 1.0;
 // P63 placeholders (set by mining.m from model_object.json):
 au_lambda_q_us = 0.8057; au_lambda_pcom = 0.1; au_rho_pcom = 0.3839; au_b_us_pcom = 0.2895; au_delta_k_m = 0.0154; au_g_y = 0.75; au_kappa_qk_m = 0.51;
+// M6 STAGE 7 STEP J placeholders -- mining.m overwrites both from the compiled model.
+au_rho_cn = 0.365; au_b_cn_pcom = 1.0014;
 au_w_ttb4 = 0.05; au_w_ttb5 = 0.05; au_w_ttb6 = 0.05; au_w_ttb7 = 0.05; au_w_ttb8 = 0.05; au_w_ttb9 = 0.05; au_w_ttb10 = 0.05; au_w_ttb11 = 0.05; au_w_ttb12 = 0.05; au_w_ttb13 = 0.05; au_w_ttb14 = 0.05; au_w_ttb15 = 0.05; au_w_ttb16 = 0.05;
 
 // The companion: the O-target in LEVELS (so the kind below is dl), and NOTHING
@@ -239,8 +266,33 @@ model;
 
   [name='AU_PCOM_BAR']
   AU_PCOM_BAR = AU_PCOM_BAR(-1) + res_AU_PCOM_BAR;
+  // ---- ⭐⭐⭐ M6 STAGE 7 STEP J: production's CHINA IP GAP (au_pac.mod:3088), and the `DATA
+  // blocker` that was not one. coverage_map_pin.txt adjudicated dln_pcom PARTIAL because
+  // "production's b_cn_pcom China-IP leg is absent (no cn_gap series) — a DATA blocker".
+  // ⛔ THAT REASON IS REFUTED BY PRODUCTION'S OWN EQUATION: cn_gap is `rho_cn*cn_gap(-1) +
+  // eps_cn` with SS = 0 (au_pac.mod:3088, :3598) -- a PURE AR(1) LEAF ON ITS OWN SHOCK with
+  // EXACTLY TWO drivers, its lag and eps_cn. It needs NO DATA AT ALL. That is the
+  // AU_H_STAR_GAP / AU_USTP_GAP / AU_LFP_STAR_GAP idiom this file's neighbours already carry
+  // four times over: a channel only a shock can open, which must still be VISIBLE.
+  // ⭐ Same misclassification class as b_yhat_nmk_gap's WITHDRAWN BLOCKED row -- a verdict
+  // reasoned from what the object's NAME suggests it needs, not from the equation the model
+  // writes. Classify from the equation the instrument reads.
+  [name='AU_CN_GAP']
+  AU_CN_GAP = au_rho_cn*AU_CN_GAP(-1) + res_AU_CN;
+
+  // ⛔⛔ THE /100 ON THE US LEG IS CORRECT AND IS NOT A 100x SEAM, AND THE CHECK IS WORTH
+  // LEAVING HERE BECAUSE THE NEXT READER WILL REACH FOR THE SAME CONCLUSION I DID. Production
+  // writes b_us_pcom*(100*yhat_us) and this writes au_b_us_pcom*AU_YHAT_US/100 at the SAME
+  // coefficient 0.2895 -- a x100 against a /100, which LOOKS like a seam. It is not:
+  // build_dbase.m:869 sets AU_DPCOM = diff(AU_PCOM_L), a PLAIN LOG DIFFERENCE (FRACTION),
+  // where production's dln_pcom is %/q, and belief_core_eqns.inc:77 confirms it independently
+  // by writing 100*AU_DPCOM(-1) to reach production's class. Composing the two bridges:
+  // b_us*(100*yhat_us)/100 = b_us*yhat_us = b_us*(AU_YHAT_US/100). Exactly this line.
+  // ⇒ THE CHINA LEG TAKES THE SAME /100, for the LHS class alone: cn_gap is PERCENT (pp) on
+  // both sides, so it needs no bridge of its own.
   [name='AU_DPCOM']
-  AU_DPCOM = au_rho_pcom*AU_DPCOM(-1) + au_b_us_pcom*AU_YHAT_US/100 + res_AU_PCOM;
+  AU_DPCOM = au_rho_pcom*AU_DPCOM(-1) + au_b_us_pcom*AU_YHAT_US/100
+           + au_b_cn_pcom*AU_CN_GAP(-1)/100 + res_AU_PCOM;
   [name='AU_PCOM_L']
   AU_PCOM_L = AU_PCOM_L(-1) + AU_DPCOM - au_lambda_pcom*(AU_PCOM_L(-1) - AU_PCOM_BAR(-1));
 
@@ -304,6 +356,20 @@ model;
   // effective labour-supply input, so capital DEEPENS with pop/NAIRU/participation/hours".
   // Contemporaneous, as production writes it, not lagged like the other two.
   [name='AU_MINING_TARGET', rename='AU_IB_M_tmp->AU_IB_M_O']
-  AU_IB_M_tmp = au_mining_tar_const + theta_ibm*AU_PCOM_L + au_ibm_leff*AU_ELS_L + res_AU_IB_M_O;
+  AU_IB_M_tmp = au_mining_tar_const + au_ibm_cf_load*AU_CF_IBM_GAP + au_ibm_leff*AU_ELS_L + res_AU_IB_M_O;
+
+  // ⭐ M6 STAGE 7 STEP L1 -- production's cf_ibm_gap (au_pac.mod:2387) VERBATIM, in twin units:
+  //     cf_ibm_gap = (1 - s_rent_m) * pcom_level
+  // the cash flow to REPRODUCIBLE mining capital, net of the resource rent accruing to the fixed
+  // factor. ⚠ UNIT CLASS, and it is the SAME disclosure theta_ibm already carried above, not a new
+  // bridge: production's pcom_level is PERCENT and is divided by 100 where it is used, while the
+  // twin's AU_PCOM_L is a PLAIN LOG (fraction). So AU_CF_IBM_GAP is a FRACTION and au_ibm_cf_load
+  // is production's theta_ibm_cf UNCHANGED, with no /100 anywhere.
+  // ⛔⛔ IT MUST NOT BECOME AN esat_mining EQTAGS MEMBER. mining.mod does not include the belief
+  // core, so "the belief law is untouched" is not the safety argument here; the argument is that
+  // the companion matrix spans only MEMBER states, so a non-member regressor contributes nothing
+  // to the minted h-vector. mining.m control L1-C2 asserts the membership, on code lines only.
+  [name='AU_CF_IBM_GAP']
+  AU_CF_IBM_GAP = (1 - au_s_rent_m)*AU_PCOM_L;
 
 end;

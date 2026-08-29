@@ -1,4 +1,6 @@
 varexo
+	AU_CF_IBM_GAP
+	AU_CN_GAP
 	AU_DLN_KM
 	AU_DLN_KM_L1
 	AU_DLN_KM_L10
@@ -24,6 +26,7 @@ varexo
 	AU_PCOM_L
 	AU_QNM_CYC
 	AU_YHAT_US
+	res_AU_CN
 	res_AU_IB_M
 	res_AU_IB_M_O
 	res_AU_PCOM

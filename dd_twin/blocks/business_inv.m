@@ -121,7 +121,11 @@ assert(f_worst < 1e-12, 'business_inv STEP F: port failed, worst |diff| %.3e', f
 % ⛔ ASSERTED, NOT ASSUMED. lambda_hyst = 0 is a CLOSED register item; if it is ever re-opened,
 % dln_ib_star_bar goes live and this fires instead of the twin carrying an untested channel.
 assert(pprod('lambda_hyst') == 0, ...
-    'business_inv STEP F: production lambda_hyst is no longer 0 — dln_ib_star_bar is LIVE and needs a test');
+    ['business_inv STEP F: production lambda_hyst is no longer 0 — dln_ib_star_bar is LIVE and needs a ' ...
+     'test. ⛔ M6 STAGE 7 STEP L1 ADDED A SECOND REASON THIS MUST FIRE: AU_IB_STAR_L accumulates ' ...
+     'AU_DLN_IB_STAR_BAR, whose UNIT CLASS is undetermined while the coefficient is zero. Settle the ' ...
+     'percent-vs-fraction bridge BEFORE re-opening lambda_hyst, or the accumulator gains a 100x.']);
+
 
 % HISTORIES. dln_ib = 100*dlog(AU_IB) EXACTLY (the de-drifted 100*log cancels the g_ib legs).
 ib_l   = log(dbase.AU_IB.data);
@@ -132,6 +136,34 @@ dbase.AU_DLN_IB_STAR_BAR = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_DLN
 sb_chk = dbase.AU_DLN_IB_STAR_BAR.data;
 assert(max(abs(sb_chk(isfinite(sb_chk)))) < 1e-12, ...
     'business_inv STEP F: AU_DLN_IB_STAR_BAR is not zero — lambda_hyst leaked in');
+
+% ---- ⭐ M6 STAGE 7 STEP L1 (au_pac.mod:2593): the ln_IB_star accumulator, which gives
+% AU_DLN_IB_STAR_BAR its FIRST reader. Measured pre-edit: that state occurred three times in
+% consumption_joint.mod (var declaration, name tag, own LHS) and ZERO times as a regressor.
+% ⛔⛔⛔ IT SITS **BELOW** THE LINE THAT CREATES AU_DLN_IB_STAR_BAR, AND THAT IS NOT COSMETIC.
+% The first version of this block sat ABOVE it, beside the lambda_hyst assertion it belongs with
+% conceptually. The block check PASSED -- because run_block_check.sh loads a WARM dbase_updated in
+% which the previous run had already stored the state -- and the COLD pilot died on
+% `dseries::subsref: Unknown public method` at exactly this read. Run-rule 17, and the same
+% warm/cold split that cost STEP H a battery. A history must be READ below where it is WRITTEN,
+% not merely somewhere in the same file.
+set_param_value('au_g_ib', pprod('g_ib'));
+assert(abs(pval('au_g_ib') - pprod('g_ib')) < 1e-12, ...
+    'business_inv STEP L1: au_g_ib did not land production''s g_ib.');
+% ⭐ CONTROL L1-C5 -- THE ZERO IS DERIVED AND THE PREMISE IS ASSERTED SEPARATELY (the STEP I C2
+% idiom, trap 29). AU_IB_STAR_L's history is pure cumulative drift BECAUSE AU_DLN_IB_STAR_BAR is
+% identically zero; if that ever stops being true, the PREMISE assertion fires, not the conclusion.
+sb_zero = dbase.AU_DLN_IB_STAR_BAR.data;
+assert(max(abs(sb_zero(isfinite(sb_zero)))) < 1e-12, ...
+    ['business_inv STEP L1 (C5): AU_DLN_IB_STAR_BAR is NO LONGER ZERO on history. AU_IB_STAR_L''s ' ...
+     'pure-drift history is DERIVED from that zero — re-read the unit-class disclosure first.']);
+l1_n   = dbase.nobs;
+l1_ibs = (0:l1_n-1)' * (pval('au_g_ib')/100);
+dbase.AU_IB_STAR_L = dseries(l1_ibs, dbase.dates(1), 'AU_IB_STAR_L');
+% and the drift must actually be a drift -- a zero g_ib would make the accumulator dead.
+assert(pval('au_g_ib') > 0, 'business_inv STEP L1 (C5): au_g_ib is not positive; the accumulator is dead.');
+fprintf('STEP L1 business_inv: au_g_ib %.4f %%/q; AU_IB_STAR_L is pure drift over %d obs (AU_DLN_IB_STAR_BAR asserted 0)\n', ...
+        pval('au_g_ib'), l1_n);
 l1_chk = dbase.AU_DLN_IB_AGG_L1.data; l1_chk = l1_chk(isfinite(l1_chk));
 assert(std(l1_chk) > 1e-8, ...
     'business_inv STEP F: CONTROL — AU_DLN_IB_AGG_L1 has no variation (std %.3e); the lag is dead', std(l1_chk));
@@ -347,7 +379,8 @@ fclose(fid_f);
 cherrypick('business_inv', fullfile('..', 'simulation', 'estimation', 'business_inv'), ...
     {'AU_BINV_PAC', 'AU_BINV_TARGET', 'AU_IB_NM_TARGET_LIVE', 'AU_DLN_IB1', 'AU_Q_GAP', ...
      'AU_IB_NM_HAT', ...
-     'AU_DLN_IB_AGG_L1', 'AU_DLN_IB_STAR_BAR'}, false);   % M6 STAGE 7 STEP F
+     'AU_DLN_IB_AGG_L1', 'AU_DLN_IB_STAR_BAR', ...   % M6 STAGE 7 STEP F
+     'AU_IB_STAR_L'}, false);                        % M6 STAGE 7 STEP L1
 
 % ⭑ The laws must ARRIVE, not just be listed: a missing cherrypick "does not fail loudly"
 % (§1.-99) and the mint reads PARAMETERS, so Check B would read GREEN over a dead channel.
