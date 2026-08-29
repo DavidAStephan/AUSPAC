@@ -1,5 +1,5 @@
 dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
-run stamp: 2026-08-29 21:25:31
+run stamp: 2026-08-29 23:02:32
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -14,7 +14,7 @@ THE TRANSFORM, generated from the compiled backward model (never hand-written):
   R-B3(a) financial/FX extension OFF: the 10y keeps its perceived-law EH weights (option (b))
 
 LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
-      295 endogenous (was 291 — one PE state per PAC host)
+      300 endogenous (was 296 — one PE state per PAC host)
       ⚠ maximum_lead = 1 is the PREPROCESSED lead: orig_maximum_endo_lead = 1, carried by 0
       AUX_ENDO_LEAD auxiliaries (R-B3(a): 0 before the financial extension; their terminal
       column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)
@@ -32,16 +32,16 @@ LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
           of which 4 had a DIFFERENT value under the MCE model's own definition —
           a shared name is not a shared definition, so this is counted, not assumed)
 
-      dropped: AUX_DIFF_515 AUX_DIFF_LAG_505 AUX_DIFF_541 AUX_DIFF_LAG_545 AUX_DIFF_525 AUX_DIFF_727 
-               AUX_DIFF_843 AUX_DIFF_LAG_848 AUX_DIFF_1983 AUX_DIFF_LAG_920 AUX_DIFF_1148 AUX_DIFF_1264 
-               AUX_DIFF_LAG_1269 AUX_DIFF_1288 AUX_DIFF_1294 AUX_DIFF_1444 AUX_DIFF_1560 AUX_DIFF_LAG_1565 
-               AUX_DIFF_1637 AUX_DIFF_1776 AUX_DIFF_888 AUX_DIFF_1812 AUX_DIFF_LAG_1799 AUX_DIFF_1814 
-               AUX_DIFF_1882 AUX_DIFF_1909 AUX_DIFF_LAG_1919 AUX_DIFF_1933 AUX_DIFF_1995 AUX_DIFF_LAG_2074 
-               AUX_DIFF_2008 AUX_DIFF_LAG_2015 AUX_DIFF_2024 AUX_DIFF_387 AUX_DIFF_LAG_2149 AUX_DIFF_2065 
-               AUX_DIFF_LAG_2106 AUX_DIFF_2670 AUX_DIFF_390 AUX_DIFF_574 AUX_DIFF_2781 AUX_ENDO_LAG_168_1 
-               AUX_ENDO_LAG_54_1 AUX_ENDO_LAG_177_1 AUX_ENDO_LAG_67_1 AUX_ENDO_LAG_70_1 AUX_ENDO_LAG_205_1 AUX_ENDO_LAG_115_1 
-               AUX_ENDO_LAG_132_1 AUX_ENDO_LAG_148_1 AUX_EXO_LAG_881_0 AUX_EXO_LAG_877_0 AUX_EXO_LAG_882_0 AUX_EXO_LAG_886_0 
-               AUX_EXO_LAG_878_0 
+      dropped: AUX_DIFF_515 AUX_DIFF_LAG_505 AUX_DIFF_541 AUX_DIFF_LAG_545 AUX_DIFF_525 AUX_DIFF_732 
+               AUX_DIFF_848 AUX_DIFF_LAG_853 AUX_DIFF_1988 AUX_DIFF_LAG_925 AUX_DIFF_1153 AUX_DIFF_1269 
+               AUX_DIFF_LAG_1274 AUX_DIFF_1293 AUX_DIFF_1299 AUX_DIFF_1449 AUX_DIFF_1565 AUX_DIFF_LAG_1570 
+               AUX_DIFF_1642 AUX_DIFF_1781 AUX_DIFF_893 AUX_DIFF_1817 AUX_DIFF_LAG_1804 AUX_DIFF_1819 
+               AUX_DIFF_1887 AUX_DIFF_1914 AUX_DIFF_LAG_1924 AUX_DIFF_1938 AUX_DIFF_2000 AUX_DIFF_LAG_2079 
+               AUX_DIFF_2013 AUX_DIFF_LAG_2020 AUX_DIFF_2029 AUX_DIFF_387 AUX_DIFF_LAG_2154 AUX_DIFF_2070 
+               AUX_DIFF_LAG_2111 AUX_DIFF_2675 AUX_DIFF_390 AUX_DIFF_574 AUX_DIFF_2786 AUX_ENDO_LAG_172_1 
+               AUX_ENDO_LAG_55_1 AUX_ENDO_LAG_181_1 AUX_ENDO_LAG_68_1 AUX_ENDO_LAG_71_1 AUX_ENDO_LAG_209_1 AUX_ENDO_LAG_118_1 
+               AUX_ENDO_LAG_135_1 AUX_ENDO_LAG_152_1 AUX_EXO_LAG_887_0 AUX_EXO_LAG_883_0 AUX_EXO_LAG_888_0 AUX_EXO_LAG_892_0 
+               AUX_EXO_LAG_884_0 
 
 STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = 160) — PINNED at the
 historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the
@@ -58,11 +58,11 @@ Published vintage: research/dd_twin_scale_hygiene_2026-08-22/before/probes/.
      the §1.-95 correctness test)                                                                 OLD gate  
 
 LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 6.100e-11, absolute residual 1.673e-10 (ok = true, 4 iter),
-      CORRECTNESS relres = 1.009e-14 on AU_WB_L @Q400 (wall 1e-10) : true
+      CORRECTNESS relres = 1.007e-14 on AU_WB_L @Q400 (wall 1e-10) : true
       terminal-condition fixed point: absolute 4.293e-10 (ok = true), CORRECTNESS relres = 7.912e-15 (wall 1e-10) : true
 
-HISTORICAL SEED (trend-OFF, RAMPED at P64): relres 8.884e-14 (wall 1e-10) : true ; fixed point relres 6.718e-15 : true
-      PESTARH (the PINNED record's terminal condition, one per host) = [1.547955148553e-04  -3.903722636842e-17  1.390571616424e-04  2.275728682423e-05  4.851845799956e-07  -5.216377074808e-03]
+HISTORICAL SEED (trend-OFF, RAMPED at P64): relres 8.895e-14 (wall 1e-10) : true ; fixed point relres 6.905e-15 : true
+      PESTARH (the PINNED record's terminal condition, one per host) = [1.547955148554e-04  -3.903722636842e-17  1.390571616424e-04  2.275728682425e-05  4.851845799956e-07  -5.216377074808e-03]
   baseline (stopping rule §1.-95) false     Inf         1.071e-09    Inf         201   NaN        NaN       
   + [obsolete] scale-aware wall   false     Inf         1.071e-09    Inf         201   NaN        NaN       
   + continuous continuation       false     Inf         1.236e-09    Inf         201   NaN        NaN       
@@ -83,9 +83,9 @@ HISTORICAL SEED (trend-OFF, RAMPED at P64): relres 8.884e-14 (wall 1e-10) : true
 
 LEG B the forward twin SOLVES from the twin's own history, 200 quarters:
       converged = true   iterations = 4
-      absolute residual 3.638e-12 against a DERIVED wall of 2.076e-11, worst on AU_KB @ Q139
+      absolute residual 3.638e-12 against a DERIVED wall of 2.076e-11, worst on AU_K @ Q122
       ⚠ THE ASSERTION IS THE RELATIVE ONE. Worst residual relative to its own
-      equation's scale, over every equation and period = 3.500e-15 (wall 1e-10) : true
+      equation's scale, over every equation and period = 3.589e-15 (wall 1e-10) : true
         worst on AU_WB_L @ Q200
       An absolute wall on this model is not a correctness test: 1e-9 is 0.54 ULP of
       the scale AU_COE is written on, so it was BELOW the double-precision floor
@@ -144,10 +144,10 @@ held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition)
 
 LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 200 vs 400, compared
       over the first 100 quarters — the window a parity exercise would report:
-      worst relative difference in the consumption IRF = 4.102e-10 (wall 1e-3) : true
+      worst relative difference in the consumption IRF = 4.098e-10 (wall 1e-3) : true
       ⚠ WHERE the two horizons disagree is the evidence about WHY. Worst at Q100 of
       the 100-quarter window; profile of |IRF(2T)-IRF(T)|, every 5th quarter:
-        Q5 8.88e-14  Q10 0.00e+00  Q15 0.00e+00  Q20 0.00e+00  Q25 8.88e-14  Q30 2.66e-13  Q35 0.00e+00  Q40 1.78e-13  Q45 1.78e-13  Q50 1.78e-13  Q55 7.99e-13  Q60 1.42e-12  Q65 3.02e-12  Q70 6.04e-12  Q75 1.13e-11  Q80 2.05e-11  Q85 3.64e-11  Q90 6.38e-11  Q95 1.10e-10  Q100 1.89e-10  
+        Q5 0.00e+00  Q10 0.00e+00  Q15 8.88e-14  Q20 8.88e-14  Q25 1.78e-13  Q30 1.78e-13  Q35 8.88e-14  Q40 8.88e-14  Q45 1.78e-13  Q50 8.88e-14  Q55 7.11e-13  Q60 1.51e-12  Q65 3.29e-12  Q70 6.13e-12  Q75 1.12e-11  Q80 2.05e-11  Q85 3.64e-11  Q90 6.37e-11  Q95 1.10e-10  Q100 1.89e-10  
       A terminal wedge decays BACKWARD at (1-ec)*beta and would be concentrated
       late. A profile that grows steadily from the FIRST quarters is truncation of
       the FORWARD SUMS THEMSELVES: at AU_G's ec = 0.0284 the sum needs ~141
@@ -155,7 +155,7 @@ LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 200 vs 400, comp
       even the window's edge (Q100) keeps 100 quarters of horizon beyond it.
       §1.-84(6)'s "the required horizon and the usable horizon are almost the same
       number" was true AT T = 80 and is what this raise removes.
-      REPORT-ONLY context: over the 40-quarter parity window the same read is 7.722e-13
+      REPORT-ONLY context: over the 40-quarter parity window the same read is 3.861e-13
 
 THE HORIZON LADDER — REPORT-ONLY since §1.-87 (was a wall §1.-81..86; retired by the
 principal, LEG C's G3 form above is the sole wall; the ladder is kept for the shape
@@ -165,13 +165,13 @@ of the horizon dependence and the disclosure it produces):
   60     2.7614e-04     2.6884e-04     6.002e-04
   80     7.2909e-06     7.0521e-06     1.585e-05
   100    2.3882e-07     2.3089e-07     5.191e-07
-  120    7.9337e-09     7.7057e-09     1.724e-08
-  140    2.2800e-10     2.2800e-10     4.955e-10
+  120    7.9337e-09     7.7056e-09     1.724e-08
+  140    2.2808e-10     2.2808e-10     4.957e-10
   160    0.0000e+00     NaN            0.000e+00
   successive-step ratio over the last three rungs rho = 0.0315 (geometric requires
     0 < rho < 1) ; steps monotonically decreasing : true
   ⚠ THE DISCLOSURE. Geometric extrapolation of the remaining horizon error beyond
-  T = 160: 7.4108e-12 pp on the consumption IRF, i.e. 1.611e-11 RELATIVE to the peak of
+  T = 160: 7.4151e-12 pp on the consumption IRF, i.e. 1.612e-11 RELATIVE to the peak of
   0.4601%. Every forward number this twin reports carries that error, and §6.2 may
   use one only with the disclosure attached. This is NOT a claim of horizon
   independence; it is a measured bound on horizon dependence.
@@ -185,20 +185,20 @@ of the horizon dependence and the disclosure it produces):
 REPORT-ONLY — THE LADDER CONTINUED BEYOND T = 160 (no wall; scored against the
 pre-registered prediction from the blip attribution, pf_blip_report.txt):
   T      max|IRF-IRF400|  step           step ratio
-  160    7.9048e-12       7.0166e-12     NaN
-  180    9.7700e-13       7.9936e-13     0.114
-  200    3.5527e-13       3.5527e-13     0.444
-  220    2.6645e-13       1.7764e-13     0.500
-  240    2.6645e-13       1.7764e-13     1.000
-  260    2.6645e-13       2.6645e-13     1.500
-  280    2.6645e-13       1.7764e-13     0.667
-  300    1.7764e-13       8.8818e-14     0.500
-  320    1.7764e-13       1.7764e-13     2.000
-  340    1.7764e-13       1.7764e-13     1.000
-  360    1.7764e-13       1.7764e-13     1.000
-  380    1.7764e-13       1.7764e-13     1.000
+  160    7.9936e-12       7.1054e-12     NaN
+  180    8.8818e-13       7.1054e-13     0.100
+  200    1.7764e-13       3.5527e-13     0.500
+  220    2.6645e-13       2.6645e-13     0.750
+  240    1.7764e-13       1.7764e-13     0.667
+  260    3.5527e-13       1.7764e-13     1.000
+  280    1.7764e-13       2.6645e-13     1.500
+  300    3.5527e-13       2.6645e-13     1.000
+  320    2.6645e-13       1.7764e-13     0.667
+  340    3.5527e-13       2.6645e-13     1.500
+  360    1.7764e-13       1.7764e-13     0.667
+  380    2.6645e-13       2.6645e-13     1.500
   400    0.0000e+00       NaN            NaN
-  steps monotone beyond T = 160 : false ; successive ratios in [0.114, 2.000]
+  steps monotone beyond T = 160 : false ; successive ratios in [0.100, 1.500]
   scored vs the pre-registered band 0.15..0.55 per 20q (slowest mode 0.375):
     all ratios in band = false ; step sizes are printed so a reader can see where
     the sequence approaches the solver's own floor (LEG B's relative residual

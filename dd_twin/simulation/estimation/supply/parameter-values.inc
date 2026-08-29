@@ -33,6 +33,7 @@ au_g_world = 1.299392424242424;
 au_g_x = 0.75;
 au_g_y = 0.75;
 au_kappa_mqc = 0;
+au_kappa_qh = 0.95;
 au_kappa_xq = 0.24;
 au_lambda_h = 0.1;
 au_lambda_iv = 0.2553;

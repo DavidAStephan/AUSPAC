@@ -44,9 +44,9 @@ seams are the five findings documents in `research/dd_twin_m6_2026-08-29/`.
 
 | | value | how to re-verify |
 |---|---|---|
-| repo head | **`e5a18608` (L1 and its five predecessors COMMITTED and PUSHED); tree DIRTY with **STEP L2** only** | `git log --oneline -1; git status --porcelain` |
-| twin joint model | **`endo 291 (aux 64) | orig_endo 227 | exo 105 | param 649`, `mod_sha1 447844a2bb2d`** (STEP L2) | `build_joint` count line |
-| Check C | **COVERAGE 107/377 = 28.4 %**; SUBST 19, PARTIAL 57, DDFORM 13, **MINT 11 + MINT-PARTIAL 1**, **UNADJUDICATED 169** | `check_coverage.py` |
+| repo head | **`662c0e94`; tree DIRTY with STEPS L3 / L4a / STAGE 8b TRANCHE 1** | `git log --oneline -1; git status --porcelain` |
+| twin joint model | **`endo 296 (aux 64) | orig_endo 232 | exo 105 | param 650`, `mod_sha1 81c2819b66fc`** (STAGE 8b tranche 1) | `build_joint` count line |
+| Check C | **COVERAGE 112/377 = 29.7 %**; SUBST 24, PARTIAL 57, DDFORM 13, **MINT 11 + MINT-PARTIAL 1**, **UNADJUDICATED 159** | `check_coverage.py` |
 | Check B | **MEAN(LIVE) 100.0 % / 99.9 % / sign 33-33 / missing 0** | `check_belief_fidelity.py` |
 | Check F | frozen **2** (`AU_G_GAP`, `AU_PI_M`) | `check_frozen_states.py` |
 | ratchets | `TOTALGAP` **99 (AT pin)**, `INSIDE` **12 (AT pin)**, DEFECT **33**, UNPORTED **66** | `check_equivalence.py` |
@@ -237,7 +237,12 @@ legs**; two batteries, token blocks identical apart from the tag. See
 + (AU_IB_M + AU_IB_NM)`, **two-stock**, with a **state-dependent I/K** where production fixes it at
 `delta_k + g_y/100`. **Production linearises, the twin is exact — trap 39's exact shape.** MEASURE
 the two forms against each other before deciding which is the fidelity gap; the honest verdict may
-be **DDFORM**, not PORT. ⇒ **REMAINING: `pQ_level_nm_cyc`, `ln_QN_cyc`.**
+be **DDFORM**, not PORT. ⇒ ⭐⭐⭐ **THE CLOSURE IS CLOSED.** STEP L3 REFUSED both remaining rows and the ground is
+IMPOSSIBILITY, not preference: `pQ_level_nm_cyc` needs a **VA deflator the twin's panel does not
+have** and `ln_QN_cyc` needs the **five-way VA potential** the twin does not carry. Both adjudicated
+**SUBST**, no model change, no battery (rule 10). Building either would have breached §8's *"no object
+substituted for a missing one"*. ⭐ Re-measured closure: **33 rows, 8 USEFUL — and all four remaining
+USEFUL rows are §3.2's traps.**
 
 ⭐⭐ **STEP L2 LANDED `dln_k` AND `dln_c` AND IS SEALED.** `dln_k` → `AU_DLN_KAGG` (**PORT**, unwired)
 and `dln_c` → `AU_DLN_C` (**PARTIAL**). COVERAGE 106 → 107; **zero leg verdicts, zero peaks, zero
@@ -293,7 +298,7 @@ nothing to check a 100× choice against until 8b lands.**
 
 | # | step | rows | batteries |
 |---|---|---|---|
-| **2** | **STAGE 8b** — the quasi-industries | ~40 | 3–5 |
+| **2** | **STAGE 8b** — the quasi-industries. ⭐ **TRANCHE 1 LANDED (5 rows, COVERAGE 107→112) and 8b IS NOW SCOPED:** 44 unadjudicated → **30 reachable in 6 waves, 14 blocked, and 11 of those hang off ONE simultaneous cycle** (`yhat_nmk_dem` ↔ `ln_Q_nmk_dem` ↔ `dln_Q_nmk_dem`). ⛔⛔ **AND THE SCOPING'S REAL RESULT: 8b IS MOSTLY NOT A PORTING JOB** — 8 of wave 0's 13 rows need **sector VA objects the twin does not have** (agriculture, non-market, dwellings VA; sector wage inflation). | ~25 left | 2–4 |
 | **3** | **STAGE 8c** — nominal shares + tilt satellites | 24 | 1 |
 | **4** | **STAGE 8d** — documentation and guard debt (U, W, I, X) | — | 0–1 |
 | **5** | **STAGE 8e** — the sweep, then the M7 driver | — | 2 |

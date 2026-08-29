@@ -356,11 +356,11 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{291 endogenous variables} (227 declared, 64 preprocessor
-auxiliaries), \textbf{105 exogenous shocks} and \textbf{649 parameters}, across thirteen blocks
+The twin compiles to \textbf{296 endogenous variables} (232 declared, 64 preprocessor
+auxiliaries), \textbf{105 exogenous shocks} and \textbf{650 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
 % ⛔ CHECK I. These five numbers are READ from dd_twin/aux/twin_model_object.json (counts:
-% endo 291, orig_endo 227, aux 64, exo 105, param 649) after the M6 STAGE 7 STEP L2 battery, and
+% endo 296, orig_endo 232, aux 64, exo 105, param 650) after the M6 STAGE 8b TRANCHE 1 battery, and
 % they MOVE EVERY TIME A PORT LANDS. Superseded vintages: "155 (104 declared, 51 auxiliaries),
 % 50 exogenous shocks and 300 parameters" [superseded], from before M6 STAGES 1-5; then
 % "210 / 76 / 530" [superseded], correct for exactly as long as M6 STEP s_bar was the last
@@ -404,6 +404,10 @@ carrying \textbf{seven} error-correcting PAC hosts.%
 % time -- AU_DLN_C's definition contains diff(log(AU_HH_COR)) inside supply.mod and exports.mod,
 % files whose transform_unary_ops setting differs, and guessing a preprocessor outcome is what made
 % STEP L1's parameter prediction wrong. It landed unchanged at 64.
+% ⭐ STAGE 8b TRANCHE 1 IS THE SEVENTH CONSECUTIVE. Five declared equations (AU_KM_L, AU_KDW_L,
+% AU_DLN_YSTAR_DW_REP, AU_YHAT_NONFARM, AU_Q_DIV_L) take orig_endo 227 -> 232 and endo 291 -> 296;
+% ONE parameter (au_kappa_qh); no shock; and again no auxiliary, because every new lag is a
+% one-period lag on a state that already carries one.
 % ⭐⭐⭐ AND CHECK I HAS NOW CAUGHT **FIVE** CONSECUTIVE VINTAGES, EXACTLY AS THE NOTE BELOW
 % PREDICTED. The STEP D author read that note, believed it, corrected the sentence to
 % 220/82/552 — and then landed STEPS E, F and H behind it, so the freshly corrected sentence

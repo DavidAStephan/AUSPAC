@@ -115,6 +115,11 @@ AU_DLN_H_STAR
 AU_DLN_LFP_STAR
 // M6 STAGE 7 STEP L2 (au_pac.mod:2366)
 AU_DLN_KAGG
+// M6 STAGE 8b TRANCHE 1 (au_pac.mod:2528, :2535, :3143, :3129)
+AU_KDW_L
+AU_DLN_YSTAR_DW_REP
+AU_YHAT_NONFARM
+AU_Q_DIV_L
 // ---- M6 STAGE 7 STEP K (au_pac.mod:2714, :2726) ----
 AU_USTAR_GAP
 AU_UBAR_EFF
@@ -207,6 +212,8 @@ au_g_world
 // ---- M5 STEP B+C. ALL READ from dynare/aux/model_object.json by supply.m and asserted
 // equal to production's to 1e-12 in the block report. Placeholders below are never used.
 au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m au_g_qnm au_g_iad_s au_g_iad_e
+// M6 STAGE 8b TRANCHE 1 -- READ from production's kappa_qh by supply.m
+au_kappa_qh
 au_chi_csup au_eta_xm au_b_xres au_chi_xsup au_chi_xdd au_mn_xres_c
 au_rho_ag au_eta_xag au_chi_xagcap au_chi_xag
 au_w_c au_m_cnr au_s_crent au_m_crent
@@ -254,6 +261,7 @@ au_rho_hd      = 0.714;   // placeholder; supply.m overwrites from supply_calib.
 // model and ASSERTS equality to 1e-12. au_yhat_nmdem_const is the ONE exception: it is a
 // DECLARED NORMALISATION estimated on history (see the equation), not a ported value.
 au_g_y = 0.75; au_g_c = 0.75; au_g_ib = 0.75; au_g_ih = 0.75; au_g_g = 0.75;
+au_kappa_qh = 0.95;   // placeholder; supply.m READS production's kappa_qh
 au_g_x = 0.75; au_g_m = 0.75; au_g_qnm = 0.75; au_g_iad_s = 0.0075; au_g_iad_e = 0.0075;
 au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;
 au_mn_xres_c = 0.735062; au_rho_ag = 0.6766; au_eta_xag = 1;
@@ -612,6 +620,53 @@ model;
   [name='AU_DLN_KAGG']
   AU_DLN_KAGG = (1 - au_delta_k - au_g_y/100)*AU_DLN_KAGG(-1)
               + (au_delta_k + au_g_y/100)*(diff(log(AU_IB)) - au_g_ib/100);
+
+  // ======================================================================
+  // ⭐ M6 STAGE 8b TRANCHE 1 -- wave 0's PORTABLE rows. The scoping that chose these five out of
+  // wave 0's thirteen is in PREREG_M6_S7L4_STAGE8B_WAVE0.md: the other eight need sector VA
+  // objects the twin does not have (the pin's own dln_y_star note -- "a two-way mining/non-mining
+  // split and NO non-market, agriculture or dwellings-VA objects"), so 8b is largely a
+  // MODEL-BUILDING job and only this part of it is genuinely a port. ⛔ ALL FIVE ARE UNWIRED:
+  // every production reader is itself unadjudicated and in a later wave.
+
+  // production's ln_K_dw (au_pac.mod:2528) = ln_K_dw(-1) + dln_k_dw + g_y. AU_K_DW_G is the twin's
+  // already-PORTED dln_k_dw. FRACTION, /100 bridge visible.
+  [name='AU_KDW_L']
+  AU_KDW_L = AU_KDW_L(-1) + AU_K_DW_G + au_g_y/100;
+
+  // production's dln_y_star_dw_rep (au_pac.mod:2535) = kappa_qh*dln_k_dw(-1), the dwelling-services
+  // potential growth. One parameter, READ. ⚠ production calls it `_rep` and it is REPORTING there
+  // too, so a twin counterpart nothing reads REPRODUCES that rather than manufacturing a channel.
+  [name='AU_DLN_YSTAR_DW_REP']
+  AU_DLN_YSTAR_DW_REP = au_kappa_qh*AU_K_DW_G(-1);
+
+  // production's yhat_nonfarm (au_pac.mod:3143) = yhat_au - w_qn_ag*yhat_ag_gap. au_w_qn_ag was
+  // ALREADY live at production's 0.0213; supply.m re-asserts it because this row now depends on it.
+  [name='AU_YHAT_NONFARM']
+  AU_YHAT_NONFARM = AU_Y_GAP - au_w_qn_ag*AU_YHAT_AG_GAP;
+
+  // ⭐⭐ production's ln_Q_div (au_pac.mod:3129), the DIVISIA expenditure measure of output.
+  // ⛔⛔ IT IS **NOT** `AU_YHAT_DOM + drift`, AND THAT SHORTCUT IS THE WHOLE RISK OF THIS ROW.
+  // The two sum the same seven expenditure growths and the same three inventory deltas, but
+  // yhat_dom carries government consumption at (1 - w_nm_g)*w_gc -- THE MARKET-INPUT SLICE ONLY --
+  // where ln_Q_div carries the FULL w_gc. That asymmetry is production's own economics and the
+  // yhat_dom pin note already records it, so writing this as AU_YHAT_DOM + au_g_y/100 would drop
+  // it silently, with no count and no gate moving. supply.m's control C3 asserts the government
+  // term here is au_w_gc and NOT (1 - au_w_nm_g)*au_w_gc.
+  [name='AU_Q_DIV_L']
+  AU_Q_DIV_L = AU_Q_DIV_L(-1)
+             + au_w_c*(AU_DLN_C - au_g_c/100)
+             + au_w_ib*(diff(log(AU_IB)) - au_g_ib/100)
+             + au_w_ih*(diff(log(AU_IH)) - au_g_ih/100)
+             + au_w_gc*(diff(log(AU_G)) - au_g_g/100)
+             + au_w_gi*(diff(log(AU_IG)) - au_g_g/100)
+             + au_w_x*(diff(log(AU_X)) - au_g_x/100)
+             - au_w_m*(diff(log(AU_M)) - au_g_m/100)
+             + (AU_IV_GAP - AU_IV_GAP(-1))
+             + (AU_IV_AG  - AU_IV_AG(-1))
+             + (AU_IV_M   - AU_IV_M(-1))
+             + au_g_y/100;
+  // ======================================================================
   // ======================================================================
 
   // ---- the unemployment RATE, reconstituted. Carried because it is what production's

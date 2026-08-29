@@ -135,6 +135,28 @@ assert(std(l1_cff) > 1e-8, ...
 fprintf('STEP L1 mining: au_s_rent_m %.4f au_ibm_cf_load %.4f; unfold BIT-EXACT vs theta_ibm %.6f; AU_CF_IBM_GAP std %.4f\n', ...
         pval('au_s_rent_m'), pval('au_ibm_cf_load'), pval('theta_ibm'), std(l1_cff));
 
+% ---- ⭐ M6 STAGE 8b TRANCHE 1: production's ln_K_m (au_pac.mod:2410), the mining capital LEVEL.
+% Accumulated from AU_DLN_KM, which the twin already ports as production's dln_k_m. Zero start:
+% the object is a de-drifted-free LEVEL whose own level is never read (it is UNWIRED), so only its
+% increments carry meaning. ⛔ Built here, ABOVE the dyn_ols call (run-rule 11) and BELOW the dbase
+% load that supplies AU_DLN_KM (run-rule 29).
+b8_dkm = dbase.AU_DLN_KM.data;
+b8_inc = b8_dkm + pval('au_g_y')/100;
+b8_inc(~isfinite(b8_inc)) = 0;
+dbase.AU_KM_L = dseries(cumsum(b8_inc), dbase.dates(1), 'AU_KM_L');
+% ⭐ CONTROL 8b-C4 -- an accumulator must accumulate: finite everywhere and NOT constant.
+b8_km = dbase.AU_KM_L.data;
+assert(all(isfinite(b8_km)), 'mining STAGE 8b: AU_KM_L is not finite');
+assert(std(b8_km) > 1e-8, 'mining STAGE 8b: AU_KM_L is constant (std %.3e); the accumulator is dead', std(b8_km));
+% ⭐ CONTROL 8b-C2 -- UNWIRED, asserted STRUCTURALLY (trap 40), on code lines only (trap 22).
+b8_ln  = splitlines(fileread('mining.mod'));
+b8_hit = strtrim(b8_ln(~startsWith(strtrim(b8_ln), '//') & contains(b8_ln, 'AU_KM_L')));
+b8_ok  = strcmp(b8_hit,'AU_KM_L') | startsWith(b8_hit,'[name=''AU_KM_L''') | startsWith(b8_hit,'AU_KM_L =');
+assert(all(b8_ok), ['mining STAGE 8b (C2): AU_KM_L is READ by another equation in mining.mod ' ...
+    '(offending line: "%s"). It is ported UNWIRED -- its production reader ln_QN_m is in a later wave.'], ...
+    strjoin(b8_hit(~b8_ok), ' | '));
+fprintf('STAGE 8b mining: AU_KM_L accumulated (std %.4f), UNWIRED\n', std(b8_km));
+
 % Target: constant estimated, commodity elasticity imposed at theta_ibm (in the .mod).
 dbase = dyn_ols(dbase, {'AU_MINING_TARGET', 'AU_IB_M_O'}, {'AU_MINING_TARGET'}, {}, ...
                 {{'au_mining_tar_const'}}, rangeOLS);
@@ -317,7 +339,7 @@ fprintf(fid, '\nMINING BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...
-    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_CN_GAP', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC'}, false);
+    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_KM_L', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_CN_GAP', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('mining block: estimated, cherrypicked\n');

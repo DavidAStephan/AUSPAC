@@ -275,6 +275,9 @@ fprintf(fid, '  ln_n_level = ln_N - ln_N_star. Both halves already existed in th
 fprintf(fid, '  [superseded] the estimates it used to print (au_u_rho, au_okun) and the\n');
 fprintf(fid, '  0.5 / 0.66 Okun-ratio comparators that went with them.\n');
 fprintf(fid, '\nported labour constants (every one READ from model_object.json, asserted 1e-12):\n');
+fprintf(fid, '  %-24s = %+.10f   (production kappa_qh, au_pac.mod -- the dwelling-services\n', 'au_kappa_qh', pval('au_kappa_qh'));
+fprintf(fid, '                              potential loading on lagged dwelling-capital growth.\n');
+fprintf(fid, '                              M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)\n');
 for nm = fn_l'
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
@@ -507,6 +510,80 @@ fprintf(['STEP L2 supply: AU_DLN_KAGG ported UNWIRED. corr vs twin dlog(AU_KB) =
          'mean|diff| = %.5f, twin I/KB %.6f..%.6f vs production''s FIXED %.6f\n'], ...
         l2_corr, l2_mad, min(l2_ikf), max(l2_ikf), l2_winv);
 
+% ---- ⭐ M6 STAGE 8b TRANCHE 1: wave 0's five PORTABLE rows (four of them here).
+% ⭐ CONTROL 8b-C1 -- the one new coefficient is READ, and the one this tranche newly DEPENDS on is
+% re-asserted. au_w_qn_ag was already live; a row now rests on it, so it is checked here rather
+% than assumed to have stayed right.
+set_param_value('au_kappa_qh', pprod('kappa_qh'));
+assert(abs(pval('au_kappa_qh') - pprod('kappa_qh')) < 1e-12, ...
+    'supply STAGE 8b (C1): au_kappa_qh did not land production''s kappa_qh');
+assert(abs(pval('au_w_qn_ag') - pprod('w_qn_ag')) < 1e-12, ...
+    'supply STAGE 8b (C1): au_w_qn_ag has drifted from production''s w_qn_ag (%.10f vs %.10f)', ...
+    pval('au_w_qn_ag'), pprod('w_qn_ag'));
+
+% HISTORIES. Read BELOW every input's own write (run-rule 29).
+b8n   = dbase.nobs;
+b8kdw = dbase.AU_K_DW_G.data;
+b8inc = b8kdw + pval('au_g_y')/100; b8inc(~isfinite(b8inc)) = 0;
+dbase.AU_KDW_L = dseries(cumsum(b8inc), dbase.dates(1), 'AU_KDW_L');
+dbase.AU_DLN_YSTAR_DW_REP = dseries([NaN; pval('au_kappa_qh')*b8kdw(1:end-1)], dbase.dates(1), 'AU_DLN_YSTAR_DW_REP');
+dbase.AU_YHAT_NONFARM = dseries(dbase.AU_Y_GAP.data - pval('au_w_qn_ag')*dbase.AU_YHAT_AG_GAP.data, ...
+                                dbase.dates(1), 'AU_YHAT_NONFARM');
+% AU_Q_DIV_L's increments are the same seven growths + three inventory deltas the host uses, with
+% government at the FULL au_w_gc. Built from the dbase rather than from AU_YHAT_DOM, deliberately.
+b8g = @(x) [NaN; diff(log(x))];
+b8d = pval('au_w_c') *(b8g(dbase.AU_HH_COR.data) - pval('au_g_c') /100) ...
+    + pval('au_w_ib')*(b8g(dbase.AU_IB_M.data + dbase.AU_IB_NM.data) - pval('au_g_ib')/100) ...
+    + pval('au_w_ih')*(b8g(dbase.AU_IH.data) - pval('au_g_ih')/100) ...
+    + pval('au_w_gc')*(b8g(dbase.AU_G.data)  - pval('au_g_g') /100) ...
+    + pval('au_w_gi')*(b8g(dbase.AU_IG.data) - pval('au_g_g') /100) ...
+    + pval('au_w_x') *(b8g(dbase.AU_X.data)  - pval('au_g_x') /100) ...
+    - pval('au_w_m') *(b8g(dbase.AU_M.data)  - pval('au_g_m') /100) ...
+    + [NaN; diff(dbase.AU_IV_GAP.data)] + [NaN; diff(dbase.AU_IV_AG.data)] + [NaN; diff(dbase.AU_IV_M.data)] ...
+    + pval('au_g_y')/100;
+b8d(~isfinite(b8d)) = 0;
+dbase.AU_Q_DIV_L = dseries(cumsum(b8d), dbase.dates(1), 'AU_Q_DIV_L');
+
+% ⭐ CONTROL 8b-C4 -- accumulators must accumulate; maps must vary. The `> 0` form throughout:
+% every one of these is a LIVE object with data behind it, so a zero is a DEAD channel, not a
+% derived zero (trap 29's boundary -- the inert rows in earlier steps take the `== 0` form instead).
+for b8c = {{'AU_KDW_L', dbase.AU_KDW_L.data}, {'AU_DLN_YSTAR_DW_REP', dbase.AU_DLN_YSTAR_DW_REP.data}, ...
+           {'AU_YHAT_NONFARM', dbase.AU_YHAT_NONFARM.data}, {'AU_Q_DIV_L', dbase.AU_Q_DIV_L.data}}
+    b8nm = b8c{1}{1}; b8v = b8c{1}{2}; b8v = b8v(isfinite(b8v));
+    assert(~isempty(b8v) && std(b8v) > 1e-8, ...
+        'supply STAGE 8b (C4): %s has no variation (std %.3e); the object is dead', b8nm, std(b8v));
+end
+
+% ⭐⭐⭐ CONTROL 8b-C3 -- AU_Q_DIV_L MUST NOT HAVE SILENTLY BECOME AU_YHAT_DOM. Production's
+% ln_Q_div carries government consumption at the FULL w_gc; yhat_dom carries it at the MARKET-INPUT
+% SLICE (1 - w_nm_g)*w_gc. Writing this row as `AU_YHAT_DOM + drift` is the shortcut the equation
+% invites and it would drop production's asymmetry with NO count and NO gate moving. Measured on
+% code lines only (trap 22).
+b8src = splitlines(fileread('supply.mod'));
+b8code = strjoin(b8src(~startsWith(strtrim(b8src), '//')), newline);
+b8div = extractBetween(b8code, "[name='AU_Q_DIV_L']", ';');
+assert(numel(b8div) == 1, 'supply STAGE 8b (C3): AU_Q_DIV_L is not present exactly once');
+assert(contains(b8div{1}, 'au_w_gc*(diff(log(AU_G))'), ...
+    'supply STAGE 8b (C3): AU_Q_DIV_L does not carry government at the FULL au_w_gc.');
+assert(~contains(b8div{1}, 'au_w_nm_g'), ...
+    ['supply STAGE 8b (C3): AU_Q_DIV_L carries the (1 - au_w_nm_g) MARKET-INPUT SLICE on government. ' ...
+     'That is yhat_dom''s weight, not ln_Q_div''s -- production writes the FULL w_gc here (:3129).']);
+assert(~contains(b8div{1}, 'AU_YHAT_DOM'), ...
+    'supply STAGE 8b (C3): AU_Q_DIV_L was written in terms of AU_YHAT_DOM, which drops the government asymmetry.');
+
+% ⭐ CONTROL 8b-C2 -- all four UNWIRED, asserted STRUCTURALLY (trap 40).
+for b8n2 = {'AU_KDW_L','AU_DLN_YSTAR_DW_REP','AU_YHAT_NONFARM','AU_Q_DIV_L'}
+    b8nm2 = b8n2{1};
+    b8h = strtrim(b8src(~startsWith(strtrim(b8src), '//') & contains(b8src, b8nm2)));
+    b8o = strcmp(b8h, b8nm2) | startsWith(b8h, ['[name=''' b8nm2 '''']) | startsWith(b8h, [b8nm2 ' =']) ...
+        | startsWith(b8h, '+ ') | startsWith(b8h, '- ');   % the accumulator's own continuation lines
+    assert(all(b8o), ['supply STAGE 8b (C2): %s is READ by another equation (offending line: "%s"). ' ...
+        'All five rows of this tranche are ported UNWIRED -- every production reader is itself ' ...
+        'unadjudicated and in a later 8b wave.'], b8nm2, strjoin(b8h(~b8o), ' | '));
+end
+fprintf('STAGE 8b supply: au_kappa_qh %.4f; AU_KDW_L/AU_DLN_YSTAR_DW_REP/AU_YHAT_NONFARM/AU_Q_DIV_L built, all UNWIRED\n', ...
+        pval('au_kappa_qh'));
+
 fprintf(fid, '\n=== M6 STAGE 7 STEP I: lfp_star_gap, dln_h_star ===\n');
 fprintf(fid, '  au_lfpstar_rho = %+.16g   <- production rho_lfpstar (au_pac.mod:3450)\n', pval('au_lfpstar_rho'));
 fprintf(fid, '  AU_DLN_H_STAR = AU_H_STAR_GAP - AU_H_STAR_GAP(-1), production :2720 verbatim (no parameter).\n');
@@ -521,7 +598,12 @@ fprintf(fid, '⛔ dln_h_star IS PORTED AS AN EQUATION AND DELIBERATELY NOT WIRED
 fprintf(fid, '   ln_N_eff maps to AU_ELS_L, which EXISTS -- so the reader test calls this row USEFUL,\n');
 fprintf(fid, '   not inert. But AU_ELS_L already carries AU_LSUP_L, trend labour supply IN HOURS, so\n');
 fprintf(fid, '   wiring it would DOUBLE-COUNT HOURS. The equation lands; the wiring does not.\n');
-fprintf(fid, '⚠ lfp_star_gap''s only production reader is dln_lfp_star -- UNADJUDICATED, STAGE 8b.\n');
+fprintf(fid, '⚠ lfp_star_gap was INERT ON ARRIVAL. ⭐ M6 STEP L1 CORRECTED THE REST OF THIS LINE,\n');
+fprintf(fid, '  which read "its only production reader is dln_lfp_star -- UNADJUDICATED, STAGE 8b":\n');
+fprintf(fid, '  STEP I unblocked that row and STEP L1 landed it (PORT, deliberately unwired).\n');
+fprintf(fid, '  ⛔ THE SAME DECAYED CLAIM LIVED IN THREE ARTEFACTS -- supply.mod, coverage_map_pin.txt\n');
+fprintf(fid, '  and this report -- and STEP L1 corrected only the first two. Trap 23s real shape is\n');
+fprintf(fid, '  not that a claim decays but that it decays in every copy independently.\n');
 
 % ---- ⭐⭐⭐ M6 STAGE 7 STEP K: production's NAIRU GAP (au_pac.mod:2714) ----------------------
 % ⭐ CONTROL U1 -- production's coefficients, and rho_ustar asserted NON-ZERO separately. A dead
@@ -611,7 +693,8 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      'AU_LFP_STAR_GAP', 'AU_DLN_H_STAR', ...                              % M6 STAGE 7 STEP I
      'AU_USTAR_GAP', 'AU_UBAR_EFF', 'AU_NAIRU_REP', ...   % M6 STAGE 7 STEP K
      'AU_DLN_LFP_STAR', ...                          % M6 STAGE 7 STEP L1
-     'AU_DLN_KAGG'}, false);                          % M6 STAGE 7 STEP L2
+     'AU_DLN_KAGG', ...                             % M6 STAGE 7 STEP L2
+     'AU_KDW_L', 'AU_DLN_YSTAR_DW_REP', 'AU_YHAT_NONFARM', 'AU_Q_DIV_L'}, false);   % M6 STAGE 8b
                                                                % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one

@@ -46,6 +46,8 @@ AU_IB_M_tmp
 AU_PCOM_L
 // ⭐ M6 STAGE 7 STEP L1: production's cf_ibm_gap (au_pac.mod:2387), the QUASI-RENT cash flow.
 AU_CF_IBM_GAP
+// M6 STAGE 8b (au_pac.mod:2410): the mining capital LEVEL
+AU_KM_L
 AU_PCOM_BAR
 AU_DPCOM
 // ---- M6 STAGE 7 STEP J: production's China IP-yoy gap leaf (au_pac.mod:3088) ----
@@ -371,5 +373,15 @@ model;
   // to the minted h-vector. mining.m control L1-C2 asserts the membership, on code lines only.
   [name='AU_CF_IBM_GAP']
   AU_CF_IBM_GAP = (1 - au_s_rent_m)*AU_PCOM_L;
+
+  // ⭐ M6 STAGE 8b TRANCHE 1: production's ln_K_m (au_pac.mod:2410),
+  //     ln_K_m = ln_K_m(-1) + dln_k_m + g_y
+  // the mining capital LEVEL, accumulated from the growth rate the twin already ports as
+  // AU_DLN_KM. ⚠ UNIT CLASS FRACTION with the /100 bridge visible (production's g_y is %/q).
+  // ⛔ PORTED UNWIRED: production's reader is ln_QN_m (:2462), which is still UNADJUDICATED and
+  // sits in a later 8b wave together with ln_pot_trend, whose UNIT CLASS cannot be settled until
+  // exactly those readers exist. The equation lands; the wiring waits for the wave that needs it.
+  [name='AU_KM_L']
+  AU_KM_L = AU_KM_L(-1) + AU_DLN_KM + au_g_y/100;
 
 end;

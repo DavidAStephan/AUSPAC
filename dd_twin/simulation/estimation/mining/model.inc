@@ -10,6 +10,9 @@ AU_IB_M_O = res_AU_IB_M_O+au_mining_tar_const+au_ibm_cf_load*AU_CF_IBM_GAP+au_ib
 [name='AU_CF_IBM_GAP']
 AU_CF_IBM_GAP = AU_PCOM_L*(1-au_s_rent_m);
 
+[name='AU_KM_L']
+AU_KM_L = au_g_y/100+AU_DLN_KM+AU_KM_L(-1);
+
 [name='AU_YHAT_US']
 AU_YHAT_US = au_lambda_q_us*AU_YHAT_US(-1)+res_AU_YHAT_US;
 

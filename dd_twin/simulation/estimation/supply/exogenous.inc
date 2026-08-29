@@ -24,6 +24,7 @@ varexo
 	AU_K
 	AU_KB
 	AU_KB_NM
+	AU_KDW_L
 	AU_KH
 	AU_K_DW_G
 	AU_K_DW_USE
@@ -40,6 +41,7 @@ varexo
 	AU_QNM_ABS
 	AU_QNM_CYC
 	AU_QN_NM_L
+	AU_Q_DIV_L
 	AU_Q_NM_DEM_L
 	AU_S_GAP
 	AU_UBAR
