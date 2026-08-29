@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-08-29 23:21:32
+run stamp: 2026-08-30 07:56:47
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -175,5 +175,34 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
    arms changes WHAT THE TWIN IS SCORED ON for 13 eps_ustar legs, and improving a score
    by changing the test is ruled against at P67D. Structure lands here; the arms are a
    separate step with the principal sighted.
+
+=== M6 STAGE 8b TRANCHE 2: the non-market demand VA level, PORTED ===
+  AU_Q_NMK_DEM_L = production dln_Q_nmk_dem (:3183) + ln_Q_nmk_dem (:3185), FUSED,
+  exactly as AU_Q_NM_DEM_L fuses their MARKET siblings :3150/:3152.
+  Every coefficient below is READ from production's compiled object, never typed,
+  and asserted equal to 1e-12 by control 8b2-C1.
+  au_w_qn_nmk = +0.1849   <- production w_qn_nmk
+  au_n_cnr = +0.12876808834   <- production n_cnr
+  au_n_crent = +0.001939559326246896   <- production n_crent
+  au_n_ib = +0.021478928388   <- production n_ib
+  au_phi_mcapex_nmk = +0.021478928388   <- production phi_mcapex_nmk (EQUAL to au_n_ib => dln_ib_m cancels)
+  au_n_ih = +0.017625658707   <- production n_ih
+  au_n_xoth = +0.07450665033001562   <- production n_xoth
+  au_n_xres = +0.006828370051   <- production n_xres
+  au_n_xag = +0.007054584432   <- production n_xag
+  au_n_gi = +0.019174845957   <- production n_gi. ⛔ Live in the JOINT model via fiscal.mod,
+   but a block compiles against its OWN .mod -- trap 35, and it cost a block check
+   (`Unknown symbol: au_n_gi`). Declared in supply.mod too, and re-asserted, not set.
+⛔ THERE IS NO nmk CYCLE. The edge closing dln_Q_nmk_dem -> ln_Q_nmk_dem ->
+   yhat_nmk_dem -> dln_Q_nmk_dem is -theta_dem_nmk*yhat_nmk_dem(-1), and it fails
+   twice: theta_dem_nmk = 0.0 (au_pac.mod:1678, in production's ratcheted zero
+   set), AND it is a LAG, which can never be a simultaneity. One lag-blind edge in
+   make_coverage_inventory.py was reporting TWELVE rows blocked; the stage closure
+   goes from 25-reachable/14-blocked to 36/3 once contemporaneous edges are used.
+⛔ PARTIAL, NOT PORT: production's -theta_dem_nmk*yhat_nmk_dem(-1) leg is DROPPED
+   because AU_YHAT_NMK_DEM does not exist yet (trap 11: write a zero OUT when both
+   objects exist, DROP it only when one cannot). Numerically identical -- the
+   coefficient is zero -- and CONTROL 8b2-C3 FIRES the day that object is built.
+⭐ UNWIRED: nothing reads AU_Q_NMK_DEM_L, so ZERO parity legs are predicted to move.
 
 SUPPLY BLOCK: ESTIMATED

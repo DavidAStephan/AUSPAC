@@ -120,6 +120,8 @@ AU_KDW_L
 AU_DLN_YSTAR_DW_REP
 AU_YHAT_NONFARM
 AU_Q_DIV_L
+// M6 STAGE 8b TRANCHE 2 (au_pac.mod:3183 + :3185, FUSED as the market sibling is)
+AU_Q_NMK_DEM_L
 // ---- M6 STAGE 7 STEP K (au_pac.mod:2714, :2726) ----
 AU_USTAR_GAP
 AU_UBAR_EFF
@@ -214,6 +216,18 @@ au_g_world
 au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m au_g_qnm au_g_iad_s au_g_iad_e
 // M6 STAGE 8b TRANCHE 1 -- READ from production's kappa_qh by supply.m
 au_kappa_qh
+// M6 STAGE 8b TRANCHE 2 -- the NON-MARKET domestic-content shares. All READ from
+// production by supply.m and asserted to 1e-12.
+// ⛔⛔ au_n_gi IS DECLARED HERE AND THAT COST A BLOCK CHECK. It is already live in the
+// JOINT model at production's exact 0.019174845957, declared in fiscal.mod:167 -- and I
+// checked existence against twin_model_object.json, which IS the joint namespace, and
+// concluded it needed no declaration. TRAP 35: a block compiles against its OWN .mod, and
+// a joint-model artefact does not tell you what a block file declares. The preprocessor
+// said `Unknown symbol: au_n_gi` and the abort counter was the only line of the block
+// check that did not read green. supply.mod already re-declares au_w_gc / au_w_nm_g /
+// au_w_gi for exactly this reason; au_n_gi simply had no prior reader in this block.
+au_n_cnr au_n_crent au_n_ib au_phi_mcapex_nmk au_n_ih
+au_n_xoth au_n_xres au_n_xag au_w_qn_nmk au_n_gi
 au_chi_csup au_eta_xm au_b_xres au_chi_xsup au_chi_xdd au_mn_xres_c
 au_rho_ag au_eta_xag au_chi_xagcap au_chi_xag
 au_w_c au_m_cnr au_s_crent au_m_crent
@@ -262,6 +276,11 @@ au_rho_hd      = 0.714;   // placeholder; supply.m overwrites from supply_calib.
 // DECLARED NORMALISATION estimated on history (see the equation), not a ported value.
 au_g_y = 0.75; au_g_c = 0.75; au_g_ib = 0.75; au_g_ih = 0.75; au_g_g = 0.75;
 au_kappa_qh = 0.95;   // placeholder; supply.m READS production's kappa_qh
+// TRANCHE 2 placeholders; supply.m READS production's n_cnr/n_crent/n_ib/phi_mcapex_nmk/
+// n_ih/n_xoth/n_xres/n_xag/w_qn_nmk and overwrites every one. Never used as written.
+au_n_cnr = 0.1; au_n_crent = 0.002; au_n_ib = 0.02; au_phi_mcapex_nmk = 0.02;
+au_n_ih = 0.018; au_n_xoth = 0.075; au_n_xres = 0.007; au_n_xag = 0.007;
+au_w_qn_nmk = 0.1849; au_n_gi = 0.019174845957;   // fiscal.mod:211's value; supply.m re-asserts it
 au_g_x = 0.75; au_g_m = 0.75; au_g_qnm = 0.75; au_g_iad_s = 0.0075; au_g_iad_e = 0.0075;
 au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;
 au_mn_xres_c = 0.735062; au_rho_ag = 0.6766; au_eta_xag = 1;
@@ -666,6 +685,54 @@ model;
              + (AU_IV_AG  - AU_IV_AG(-1))
              + (AU_IV_M   - AU_IV_M(-1))
              + au_g_y/100;
+
+  // ⭐⭐⭐ M6 STAGE 8b TRANCHE 2: production's dln_Q_nmk_dem (au_pac.mod:3183) and
+  // ln_Q_nmk_dem (:3185), FUSED into one accumulator exactly as AU_Q_NM_DEM_L below fuses
+  // their MARKET siblings :3150 and :3152. The NON-MARKET demand-side VA level.
+  //
+  // ⛔⛔⛔ THE DRIVER SENT THIS ROW HERE AS PART OF A "SIMULTANEOUS CYCLE". THERE IS NO CYCLE.
+  // The only edge closing dln_Q_nmk_dem -> ln_Q_nmk_dem -> yhat_nmk_dem -> dln_Q_nmk_dem is
+  // `- theta_dem_nmk*yhat_nmk_dem(-1)`, and it fails to close it TWICE OVER:
+  //   (1) theta_dem_nmk = 0 (au_pac.mod:1678, "CANDIDATE 2026-08-08"), and the zero is already
+  //       in production's own ratcheted Check-J zero set -- §4's dominant error class, case 7;
+  //   (2) it is a LAG. A predetermined reference can never be a simultaneity. The inventory
+  //       reports it as one only because make_coverage_inventory.py:178 builds `reads` with a
+  //       token scan that records no lag information.
+  // ⭐ ONE LAG-BLIND EDGE WAS REPORTING TWELVE ROWS BLOCKED: re-running the stage closure with
+  // contemporaneous edges only takes STAGE 8b from 25-reachable/14-blocked to 36/3.
+  //
+  // ⭐ THE MINING-CAPEX PAIR CANCELS EXACTLY, FOR THE SECOND TIME IN THIS FILE. n_ib and
+  // phi_mcapex_nmk are the same number to every printed digit (0.021478928388), so the C4
+  // add-back annihilates the subtraction it offsets and dln_ib_m drops out of production's own
+  // equation. BOTH LEGS ARE WRITTEN ANYWAY, present and self-cancelling, on the AU_Q_NM_DEM_L /
+  // chi_wdrcap precedent: Check J's class stays VISIBLE, and if production ever separates the
+  // two values this equation is already right.
+  //
+  // ⛔ ONE LEG OF PRODUCTION'S IS **DROPPED**, AND IT COSTS THIS ROW ITS `PORT`.
+  // The market sibling WRITES its `- au_theta_dem*AU_YHAT_NM_DEM(-1)` because AU_YHAT_NM_DEM
+  // exists. AU_YHAT_NMK_DEM does NOT exist yet, so `- au_theta_dem_nmk*AU_YHAT_NMK_DEM(-1)`
+  // cannot be written. Trap 11's boundary: write a structural zero OUT when both objects exist,
+  // DROP it only when one cannot -- and a dropped leg makes the row PARTIAL. Numerically the row
+  // is IDENTICAL to production's, because the dropped coefficient is exactly zero.
+  // ⭐ supply.m's CONTROL 8b2-C3 is a SELF-ASSERTING DEBT GUARD: it asserts AU_YHAT_NMK_DEM is
+  // still absent from this file, so THE DAY THAT OBJECT IS BUILT THE CONTROL FIRES and names the
+  // leg to restore. A dropped term that nothing watches is how a PARTIAL outlives its cause.
+  //
+  // ⚠ NO IMPORT TERM, and that is production's economics, not an omission: :3183 has no
+  // -phi_msub*w_m*(...) leg because the non-market sector has no import content in this model.
+  [name='AU_Q_NMK_DEM_L']
+  AU_Q_NMK_DEM_L = AU_Q_NMK_DEM_L(-1)
+    + au_w_c*( au_n_cnr*(AU_DLN_C - au_g_c/100)
+             + au_s_crent*(au_n_crent - au_n_cnr)*AU_K_DW_USE )
+    + au_w_ib*au_n_ib*( (diff(log(AU_IB)) - au_g_ib/100) - au_w_ib_m*diff(log(AU_IB_M)) )
+    + au_w_ib*au_phi_mcapex_nmk*au_w_ib_m*diff(log(AU_IB_M))
+    + au_w_ih*au_n_ih*(diff(log(AU_IH)) - au_g_ih/100)
+    + au_w_gc*au_w_nm_g*(diff(log(AU_G)) - au_g_g/100)
+    + au_w_gi*au_n_gi*(diff(log(AU_IG)) - au_g_g/100)
+    + au_w_x*( au_n_xoth*(diff(log(AU_X)) - au_g_x/100)
+             + au_w_x_res*(au_n_xres - au_n_xoth)*AU_X_RES_USE
+             + au_w_x_ag_val*(au_n_xag - au_n_xoth)*AU_X_AG_USE )
+    + au_w_qn_nmk*au_g_y/100;
   // ======================================================================
   // ======================================================================
 
