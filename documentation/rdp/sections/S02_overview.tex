@@ -356,11 +356,11 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{289 endogenous variables} (225 declared, 64 preprocessor
+The twin compiles to \textbf{291 endogenous variables} (227 declared, 64 preprocessor
 auxiliaries), \textbf{105 exogenous shocks} and \textbf{649 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
 % ⛔ CHECK I. These five numbers are READ from dd_twin/aux/twin_model_object.json (counts:
-% endo 289, orig_endo 225, aux 64, exo 105, param 649) after the M6 STAGE 7 STEP L1 battery, and
+% endo 291, orig_endo 227, aux 64, exo 105, param 649) after the M6 STAGE 7 STEP L2 battery, and
 % they MOVE EVERY TIME A PORT LANDS. Superseded vintages: "155 (104 declared, 51 auxiliaries),
 % 50 exogenous shocks and 300 parameters" [superseded], from before M6 STAGES 1-5; then
 % "210 / 76 / 530" [superseded], correct for exactly as long as M6 STEP s_bar was the last
@@ -398,6 +398,12 @@ carrying \textbf{seven} error-correcting PAC hosts.%
 % and LOST one. ⭐ A PORT CAN REMOVE A LIVE NAME, and nothing in the twin's guard set predicted
 % that: it surfaced when the COLD run_pilot aborted inside tot_parking.m on pval('theta_ibm'),
 % a WALL whose premise an edit in another file had silently invalidated.
+% ⭐ STEP L2 IS THE SIXTH CONSECUTIVE, and its arithmetic is the plainest of the six: TWO declared
+% equations (AU_DLN_KAGG, AU_DLN_C), so orig_endo 225 -> 227 and endo 289 -> 291, with NO new
+% parameter, NO new shock and NO auxiliary. ⚠ The aux was deliberately NOT pre-registered this
+% time -- AU_DLN_C's definition contains diff(log(AU_HH_COR)) inside supply.mod and exports.mod,
+% files whose transform_unary_ops setting differs, and guessing a preprocessor outcome is what made
+% STEP L1's parameter prediction wrong. It landed unchanged at 64.
 % ⭐⭐⭐ AND CHECK I HAS NOW CAUGHT **FIVE** CONSECUTIVE VINTAGES, EXACTLY AS THE NOTE BELOW
 % PREDICTED. The STEP D author read that note, believed it, corrected the sentence to
 % 220/82/552 — and then landed STEPS E, F and H behind it, so the freshly corrected sentence

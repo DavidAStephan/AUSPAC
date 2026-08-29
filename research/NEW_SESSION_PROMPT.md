@@ -44,9 +44,9 @@ seams are the five findings documents in `research/dd_twin_m6_2026-08-29/`.
 
 | | value | how to re-verify |
 |---|---|---|
-| repo head | **`e4cc5365`, tree DIRTY — now SIX sealed steps (G2, 8a, I, J, K, **L1**)** | `git log --oneline -1; git status --porcelain` |
-| twin joint model | **`endo 289 (aux 64) | orig_endo 225 | exo 105 | param 649`, `mod_sha1 99994a817467`** (STEP L1) | `build_joint` count line |
-| Check C | **COVERAGE 106/377 = 28.1 %**; SUBST 19, PARTIAL 56, DDFORM 13, **MINT 11 + MINT-PARTIAL 1**, **UNADJUDICATED 171** | `check_coverage.py` |
+| repo head | **`e5a18608` (L1 and its five predecessors COMMITTED and PUSHED); tree DIRTY with **STEP L2** only** | `git log --oneline -1; git status --porcelain` |
+| twin joint model | **`endo 291 (aux 64) | orig_endo 227 | exo 105 | param 649`, `mod_sha1 447844a2bb2d`** (STEP L2) | `build_joint` count line |
+| Check C | **COVERAGE 107/377 = 28.4 %**; SUBST 19, PARTIAL 57, DDFORM 13, **MINT 11 + MINT-PARTIAL 1**, **UNADJUDICATED 169** | `check_coverage.py` |
 | Check B | **MEAN(LIVE) 100.0 % / 99.9 % / sign 33-33 / missing 0** | `check_belief_fidelity.py` |
 | Check F | frozen **2** (`AU_G_GAP`, `AU_PI_M`) | `check_frozen_states.py` |
 | ratchets | `TOTALGAP` **99 (AT pin)**, `INSIDE` **12 (AT pin)**, DEFECT **33**, UNPORTED **66** | `check_equivalence.py` |
@@ -237,7 +237,24 @@ legs**; two batteries, token blocks identical apart from the tag. See
 + (AU_IB_M + AU_IB_NM)`, **two-stock**, with a **state-dependent I/K** where production fixes it at
 `delta_k + g_y/100`. **Production linearises, the twin is exact — trap 39's exact shape.** MEASURE
 the two forms against each other before deciding which is the fidelity gap; the honest verdict may
-be **DDFORM**, not PORT. ⇒ **REMAINING: `dln_k`, `dln_c`, `pQ_level_nm_cyc`, `ln_QN_cyc`.** Small and attributable first; the two that touch the consumption
+be **DDFORM**, not PORT. ⇒ **REMAINING: `pQ_level_nm_cyc`, `ln_QN_cyc`.**
+
+⭐⭐ **STEP L2 LANDED `dln_k` AND `dln_c` AND IS SEALED.** `dln_k` → `AU_DLN_KAGG` (**PORT**, unwired)
+and `dln_c` → `AU_DLN_C` (**PARTIAL**). COVERAGE 106 → 107; **zero leg verdicts, zero peaks, zero
+sign flips, worst relative move 1.5e-10**; the whole token block differs from the previous sealed
+battery in ONE line, the dimensions.
+⛔⛔ **THE `dln_k` MEASUREMENT REFUTED THE EASY READING:** production's linearised recursion and the
+twin's exact level PIM correlate only **+0.6904** with `mean|diff| = 0.472 %/q` against an sd of
+0.36–0.41, and their means differ **in sign** ⇒ **NOT `DDFORM`**. The mechanism is a **BGP
+assumption**: production fixes `I/K` at 0.020900 while the twin's runs **0.012527–0.029594**.
+⚠⚠ **NAMED HAZARD FOR 8b: it must CHOOSE between `AU_DLN_KAGG` and `AU_KB_NM` and must not leave
+both live.**
+⭐⭐⭐ **AND `dln_c` FOUND A LIVE MISSING CHANNEL:** production's `dln_c` carries a rent leg
+`chi_csup*s_crent*(yhat_dw_gap − yhat_dw_gap(-1))` with **`chi_csup = 1`, `s_crent = 0.217552`,
+NEITHER ZERO**, and the twin's consumption growth has no such term — while `AU_YHAT_DW_GAP` is a live
+twin state and both parameters are live and used elsewhere. **Portable, live, absent, and invisible
+until the object had a name.** ⚠ It also puts `yhat_dom → AU_YHAT_DOM PORT` in question (production's
+`yhat_dom` reads the FULL `dln_c`) — **recorded with evidence, deliberately not re-pinned** (trap 32). Small and attributable first; the two that touch the consumption
 target and the price spine last, each with its own battery.
 
 ### 3.2 THE 24 INERT ROWS — batch by block, one battery per 4–6, when MATLAB is otherwise idle

@@ -1,6 +1,6 @@
 varexo
+	AU_DLN_C
 	AU_G
-	AU_HH_COR
 	AU_IB
 	AU_IB_M
 	AU_IB_NM

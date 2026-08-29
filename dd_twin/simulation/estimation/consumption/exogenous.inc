@@ -4,6 +4,7 @@ varexo
 	AU_DSR_GAP
 	AU_G
 	AU_G_GAP
+	AU_HH_COR
 	AU_HH_DIR
 	AU_HH_OCOR_L
 	AU_HH_YPOT

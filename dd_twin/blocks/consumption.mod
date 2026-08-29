@@ -117,6 +117,8 @@ AU_HH_YPOT
 AU_WB_L
 AU_HH_OCOR_L
 AU_HH_COR
+// ⭐ M6 STAGE 7 STEP L2: production's dln_c (au_pac.mod:2353), named rather than inline.
+AU_DLN_C
 AU_HH_COR_tmp
 AU_TAU_PAYG_tmp
 AU_HH_TARGET_tmp
@@ -681,6 +683,27 @@ model;
   + au_c_trwb*AU_TR_H_REAL_GAP(-1) - au_c_trwb*AU_TR_H_REAL_GAP(-2)
   + pac_expectation(pac_consumption)
   + res_AU_HH_COR;
+
+  // ⭐⭐ M6 STAGE 7 STEP L2: production's dln_c (au_pac.mod:2353), which the twin computed INLINE
+  // at four separate sites and never named. Production writes
+  //     dln_c = (ln_c_level - ln_c_level(-1)) + g_y + chi_csup*s_crent*(yhat_dw_gap - yhat_dw_gap(-1))
+  // and ALL FIVE of its consumers read `(dln_c - g_c)`, with g_c = g_y = 0.75. Naming the object
+  // changes NO arithmetic: the four twin consumers now read (AU_DLN_C - au_g_c/100) where they
+  // read (diff(log(AU_HH_COR)) - au_g_c/100), the identical expression.
+  // ⚠ UNIT CLASS: FRACTION (a plain log difference), where production's dln_c is %/q. The /100 on
+  // au_g_c at each consumer is the visible bridge, and it is the one that was already there.
+  // ⭐⭐⭐ WHAT NAMING IT EXPOSES, AND IT IS THE REASON THIS ROW IS WORTH MORE THAN ITS COVERAGE
+  // POINT: production's dln_c carries a RENT LEG, chi_csup*s_crent*(yhat_dw_gap - yhat_dw_gap(-1)),
+  // and BOTH coefficients are LIVE AND MATERIAL -- chi_csup = 1, s_crent = 0.217552, neither zero.
+  // This equation carries no such term. AU_YHAT_DW_GAP is a live twin state and au_chi_csup /
+  // au_s_crent are live twin parameters USED ELSEWHERE (supply.mod's AU_Q_NM_DEM_L), so the leg is
+  // PORTABLE and simply absent. It was invisible while the object had no name.
+  // ⇒ THIS ROW IS `PARTIAL`, not PORT, and the missing term is named rather than left implicit.
+  // ⛔ THE LEG IS NOT ADDED HERE. Wiring a live channel into consumption growth MOVES IRFs, and a
+  // port step whose pre-registered prediction is "nothing moves" is the wrong place for it (G23's
+  // doctrine: do not fix a seam inside a port step). It is recorded for its own step.
+  [name='AU_DLN_C']
+  AU_DLN_C = diff(log(AU_HH_COR));
 
   // P52: PRIVATE DOMESTIC POTENTIAL INCOME — the level whose log-linearisation is
   // production's live c_hat income base (ln_QN_cyc − ln_QN_g)/norm_c_inc. Aggregate

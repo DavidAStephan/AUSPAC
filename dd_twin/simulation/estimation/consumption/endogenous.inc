@@ -1,4 +1,5 @@
 var
+	AU_DLN_C
 	AU_HH_COR
 	AU_HH_OCOR_L
 	AU_HH_TARGET

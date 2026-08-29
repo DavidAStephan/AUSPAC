@@ -440,6 +440,73 @@ fprintf(['STEP I/L1 supply: au_lfpstar_rho %.4f; AU_LFP_STAR_GAP, AU_DLN_H_STAR 
          'AU_DLN_LFP_STAR asserted ZERO on history; AU_DLN_LFP_STAR unwired (2 code refs)\n'], ...
         pval('au_lfpstar_rho'));
 
+% ---- ⭐⭐⭐ M6 STAGE 7 STEP L2: production's dln_k (au_pac.mod:2366), the LOG-LINEARISED PIM.
+% ⛔ PORTED WITH A MEASUREMENT, because the twin already has an EXACT counterpart and the two are
+% NOT the same series. Everything below is RECOMPUTED here rather than quoted from the .mod comment
+% or from the findings document -- a number in a standing comment is a claim and decays (trap 23).
+l2map = {'delta_k','au_delta_k'; 'g_y','au_g_y'; 'g_ib','au_g_ib'};
+l2worst = 0; l2worstname = '';
+for k = 1:size(l2map,1)
+    set_param_value(l2map{k,2}, pprod(l2map{k,1}));
+    d = abs(pval(l2map{k,2}) - pprod(l2map{k,1}));
+    if d > l2worst, l2worst = d; l2worstname = l2map{k,2}; end
+end
+% ⭐ CONTROL L2-C2 -- the three coefficients are production's, READ not typed.
+assert(l2worst < 1e-12, 'supply STEP L2 (C2): port failed, worst |diff| %.3e on %s', l2worst, l2worstname);
+
+% HISTORY. The recursion is seeded at its steady state (0) and driven by the twin's OWN investment
+% growth, exactly as the .mod equation will run it. FRACTION class throughout: the twin's
+% diff(log(AU_IB)) is a plain log difference and au_g_ib is %/q, hence the visible /100.
+l2_ib   = dbase.AU_IB_M.data + dbase.AU_IB_NM.data;
+l2_dib  = [NaN; diff(log(l2_ib))];
+l2_n    = numel(l2_dib);
+l2_wlag = 1 - pval('au_delta_k') - pval('au_g_y')/100;
+l2_winv =     pval('au_delta_k') + pval('au_g_y')/100;
+l2_k    = nan(l2_n,1); l2_k(1) = 0;
+for t = 2:l2_n
+    if isfinite(l2_dib(t)), l2_k(t) = l2_wlag*l2_k(t-1) + l2_winv*(l2_dib(t) - pval('au_g_ib')/100);
+    else,                   l2_k(t) = l2_k(t-1); end
+end
+dbase.AU_DLN_KAGG = dseries(l2_k, dbase.dates(1), 'AU_DLN_KAGG');
+
+% ⭐⭐⭐ CONTROL L2-C3 -- THE DISCLOSURE IS MEASURED HERE, AND IT IS A BAND RATHER THAN A POINT.
+% The claim this row ships is "production's linearised recursion and the twin's exact level PIM are
+% RELATED BUT MATERIALLY DIFFERENT objects". Both a correlation of ~1 and one of ~0 would falsify
+% that claim, in opposite directions, so a point assertion would be the wrong instrument.
+l2_kb   = log(dbase.AU_KB.data);
+l2_dkb  = [NaN; l2_kb(2:end) - l2_kb(1:end-1)] - pval('au_g_ib')/100;
+l2_ok   = isfinite(l2_k) & isfinite(l2_dkb); l2_ok(1:8) = false;   % drop the recursion's burn-in
+l2_corr = corr(l2_k(l2_ok), l2_dkb(l2_ok));
+l2_mad  = mean(abs(l2_k(l2_ok) - l2_dkb(l2_ok)));
+assert(l2_corr > 0.40 && l2_corr < 0.95, ...
+    ['supply STEP L2 (C3): corr(ported recursion, twin dlog(AU_KB)) = %.4f is OUTSIDE the band ' ...
+     '[0.40, 0.95] this row''s disclosure asserts. Above it the two forms would be equivalent and ' ...
+     'the row should be DDFORM; below it they would be unrelated and the port would need a reason ' ...
+     'this file does not carry. Either way the disclosure must be re-read, not the band widened.'], l2_corr);
+% and the I/K ratio production FIXES must genuinely VARY in the twin -- that is the mechanism.
+l2_ik = [NaN; l2_ib(2:end)./exp(l2_kb(1:end-1))];
+l2_ikf = l2_ik(l2_ok);
+assert(std(l2_ikf) > 1e-6, ...
+    'supply STEP L2 (C3): the twin''s I/K ratio does not vary; production''s fixed-weight assumption would be exact and the disclosure is wrong.');
+
+% ⭐ CONTROL L2-C1 -- AU_DLN_KAGG IS UNWIRED, asserted STRUCTURALLY from the start rather than by a
+% count (trap 40: STEP L1's count-based version of this control aborted the block on a CORRECT
+% port). Every code line mentioning it must be one of the three shapes an unwired port has.
+l2_ln   = splitlines(fileread('supply.mod'));
+l2_hits = strtrim(l2_ln(~startsWith(strtrim(l2_ln), '//') & contains(l2_ln, 'AU_DLN_KAGG')));
+l2_shape = strcmp(l2_hits, 'AU_DLN_KAGG') ...
+         | startsWith(l2_hits, '[name=''AU_DLN_KAGG''') ...
+         | startsWith(l2_hits, 'AU_DLN_KAGG =') ...
+         | startsWith(l2_hits, '+ (au_delta_k');                 % the equation's continuation line
+assert(all(l2_shape), ...
+    ['supply STEP L2 (C1): AU_DLN_KAGG is READ by another equation in supply.mod (offending line: ' ...
+     '"%s"). It is ported DELIBERATELY UNWIRED -- the twin already reaches non-mining capital ' ...
+     'EXACTLY via AU_KB_NM, and two disagreeing capital objects must not both go live. STAGE 8b ' ...
+     'must CHOOSE.'], strjoin(l2_hits(~l2_shape), ' | '));
+fprintf(['STEP L2 supply: AU_DLN_KAGG ported UNWIRED. corr vs twin dlog(AU_KB) = %+.4f, ' ...
+         'mean|diff| = %.5f, twin I/KB %.6f..%.6f vs production''s FIXED %.6f\n'], ...
+        l2_corr, l2_mad, min(l2_ikf), max(l2_ikf), l2_winv);
+
 fprintf(fid, '\n=== M6 STAGE 7 STEP I: lfp_star_gap, dln_h_star ===\n');
 fprintf(fid, '  au_lfpstar_rho = %+.16g   <- production rho_lfpstar (au_pac.mod:3450)\n', pval('au_lfpstar_rho'));
 fprintf(fid, '  AU_DLN_H_STAR = AU_H_STAR_GAP - AU_H_STAR_GAP(-1), production :2720 verbatim (no parameter).\n');
@@ -543,7 +610,8 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      'AU_N_LEVEL', 'AU_LFP_GAP', 'AU_H_GAP', 'AU_H_STAR_GAP', ...        % M6 STAGE 3
      'AU_LFP_STAR_GAP', 'AU_DLN_H_STAR', ...                              % M6 STAGE 7 STEP I
      'AU_USTAR_GAP', 'AU_UBAR_EFF', 'AU_NAIRU_REP', ...   % M6 STAGE 7 STEP K
-     'AU_DLN_LFP_STAR'}, false);                        % M6 STAGE 7 STEP L1
+     'AU_DLN_LFP_STAR', ...                          % M6 STAGE 7 STEP L1
+     'AU_DLN_KAGG'}, false);                          % M6 STAGE 7 STEP L2
                                                                % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one

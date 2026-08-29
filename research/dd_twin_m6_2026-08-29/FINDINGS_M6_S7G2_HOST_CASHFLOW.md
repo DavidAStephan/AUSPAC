@@ -1,5 +1,7 @@
 # FINDINGS — M6 STAGE 7 STEP G2 (the `ln_c_level` host cash-flow legs) **and** STAGE 8a (the `MINT` relation)
 
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: e5a18608 (committed) | flags: REGIME=0 COMFX=0 OPS=0 | stamped retroactively 2026-08-29: this document was written in the same session as its step but predates the stamp discipline being applied to it; the model-sha1 is the one that was live throughout that session -->
+
 <!-- twin: endo 276 (aux 64) / orig_endo 212 / exo 100 / param 639 | mod_sha1 9447e9f91115 | repo-head: e4cc5365 + dirty | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-29 -->
 
 Successor to STEP G (§1.-201). Driver: `research/NEXT_SESSION_PROMPT.md`, steps **1** and **3** of its

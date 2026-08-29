@@ -67,7 +67,12 @@ AU_S_GAP
 AU_PCOM_L
 AU_PCOM_BAR
 AU_QNM_CYC
-AU_HH_COR
+// ⛔ M6 STAGE 7 STEP L2 REMOVED AU_HH_COR FROM THIS BLOCK'S DECLARATIONS, and the removal is a
+// CONSEQUENCE worth naming: naming production's dln_c as AU_DLN_C left this block reading the
+// GROWTH object and never the LEVEL, so Dynare's `not used in model block` check fired -- a
+// declared-but-unread variable. The check is right and the declaration is gone rather than
+// bypassed with `nostrict`. ⭐ Naming an object can ORPHAN ITS INPUT'S DECLARATION.
+AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
 AU_IB_M
 AU_IB_NM
 AU_IH
@@ -158,7 +163,7 @@ model;
   // the twin's five components, deviation-form FRACTION growths (g's are %/q -> /100).
   // The IG, k_dw_use and x_res/x_ag sub-terms are absent (no series, disclosed).
   [name='AU_XDD']
-  AU_XDD = au_xdd_c*(diff(log(AU_HH_COR)) - au_g_c/100)
+  AU_XDD = au_xdd_c*(AU_DLN_C - au_g_c/100)
          + au_xdd_ib*(diff(log(AU_IB)) - au_g_ib/100)
          + au_xdd_ih*(diff(log(AU_IH)) - au_g_ih/100)
          + au_xdd_g*(diff(log(AU_G)) - au_g_g/100)

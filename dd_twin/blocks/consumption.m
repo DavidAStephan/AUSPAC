@@ -139,6 +139,31 @@ dbase.AU_HH_YPOT = dseries(exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*d
 assert(all(dbase.AU_HH_YPOT.data(isfinite(dbase.AU_HH_YPOT.data)) > 0), ...
     'P52: the private potential-income base must be positive everywhere it is defined.');
 
+% ---- ⭐⭐ M6 STAGE 7 STEP L2: production's dln_c (au_pac.mod:2353), named rather than inline.
+% ⛔ ABOVE THE dyn_ols CALL (run-rule 11) and BELOW the dbase load that supplies AU_HH_COR
+% (run-rule 29, written after STEP L1 read a history above its own write and died on the cold
+% pilot). AU_HH_COR is a DATA series from build_dbase.m, so this read is cold-safe.
+l2_c   = log(dbase.AU_HH_COR.data);
+l2_dc  = [NaN; l2_c(2:end) - l2_c(1:end-1)];
+dbase.AU_DLN_C = dseries(l2_dc, dbase.dates(1), 'AU_DLN_C');
+% ⭐ CONTROL L2-C5 -- a LIVE object with data on both sides, so the `> 0` form is the right one
+% (trap 29's boundary). A `== 0` control here would pass on a broken port.
+l2_dcf = l2_dc(isfinite(l2_dc));
+assert(~isempty(l2_dcf) && std(l2_dcf) > 1e-8, ...
+    'consumption STEP L2 (C5): AU_DLN_C has no variation (std %.3e); the consumption-growth object is dead', std(l2_dcf));
+% ⭐⭐⭐ CONTROL L2-C6 -- THE RENT LEG'S ABSENCE IS ASSERTED FROM LIVE VALUES, NOT FROM A READING.
+% Production's dln_c carries chi_csup*s_crent*(yhat_dw_gap - yhat_dw_gap(-1)) and this block does
+% NOT. That makes the row PARTIAL -- but only while those coefficients are NON-ZERO, so the verdict
+% is derived rather than asserted. ⛔ THIS IS THE INVERSE OF THE STEP F / STEP J IDIOM: there a
+% structural ZERO justified writing a term out; here a NON-ZERO justifies recording one as MISSING.
+% If production ever zeroes either, this fires and the row becomes a PORT candidate.
+assert(pprod('chi_csup') ~= 0 && pprod('s_crent') ~= 0, ...
+    ['consumption STEP L2 (C6): production chi_csup or s_crent is now ZERO — dln_c''s rent leg is ' ...
+     'no longer a live omission and the row''s PARTIAL verdict must be re-adjudicated as PORT.']);
+fprintf(['STEP L2 consumption: AU_DLN_C named (was inline at 4 sites); std %.6f over %d obs. ' ...
+         'PARTIAL — production''s rent leg chi_csup*s_crent = %.6f is LIVE and absent here\n'], ...
+        std(l2_dcf), numel(l2_dcf), pprod('chi_csup')*pprod('s_crent'));
+
 % ---- assertions: the port's premises, checked against the compiled model ------
 assert(pprod('a2_i') == 0, ...
     'P48: a2_i ~= 0 — AU_I_GAP_LAG must become a target component; the omission premise died.');
@@ -784,7 +809,7 @@ fclose(fid);
 % because their companion laws are their ONLY laws — every other companion state
 % keeps its live law from its own block in the joint model.
 cherrypick('consumption', fullfile('..', 'simulation', 'estimation', 'consumption'), ...
-    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_YPOT', 'AU_WB_L', 'AU_HH_TARGET_LIVE', 'AU_YH_RATIO_LIVE', 'AU_TAU_PAYG_LIVE'}, false);
+    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_YPOT', 'AU_WB_L', 'AU_HH_TARGET_LIVE', 'AU_YH_RATIO_LIVE', 'AU_TAU_PAYG_LIVE', 'AU_DLN_C'}, false);
 % ⭑⭑ M3 STAGE C C6b: `AU_YH_RATIO` -> `AU_YH_RATIO_LIVE`. This state now has TWO laws, because
 % PRODUCTION has two: the COMPANION's four-sector var_yh (aux_consumption.mod:227-228), which the
 % mint must see, and the LIVE au_pac.mod:2137, which loads the aggregate yhat_au and is what the

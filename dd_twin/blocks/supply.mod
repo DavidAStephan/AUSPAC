@@ -113,6 +113,8 @@ AU_LFP_STAR_GAP
 AU_DLN_H_STAR
 // M6 STAGE 7 STEP L1 (au_pac.mod:2723)
 AU_DLN_LFP_STAR
+// M6 STAGE 7 STEP L2 (au_pac.mod:2366)
+AU_DLN_KAGG
 // ---- M6 STAGE 7 STEP K (au_pac.mod:2714, :2726) ----
 AU_USTAR_GAP
 AU_UBAR_EFF
@@ -136,7 +138,12 @@ res_AU_KB_NM
 res_AU_U_GAP
 res_AU_HD_GAP
 // ---- M5 STEP B+C inputs (all dbase series; endogenous in the joint model) ----
-AU_HH_COR
+// ⛔ M6 STAGE 7 STEP L2 REMOVED AU_HH_COR FROM THIS BLOCK'S DECLARATIONS, and the removal is a
+// CONSEQUENCE worth naming: naming production's dln_c as AU_DLN_C left this block reading the
+// GROWTH object and never the LEVEL, so Dynare's `not used in model block` check fired -- a
+// declared-but-unread variable. The check is right and the declaration is gone rather than
+// bypassed with `nostrict`. ⭐ Naming an object can ORPHAN ITS INPUT'S DECLARATION.
+AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
 AU_IB
 AU_G
 AU_X
@@ -575,6 +582,36 @@ model;
   // row later. The equation lands; the wiring does not.
   [name='AU_DLN_LFP_STAR']
   AU_DLN_LFP_STAR = AU_LFP_STAR_GAP - AU_LFP_STAR_GAP(-1);
+
+  // [I4] ⭐⭐⭐ M6 STAGE 7 STEP L2: production's dln_k (au_pac.mod:2366), the LOG-LINEARISED
+  // perpetual-inventory recursion — ported with a MEASUREMENT beside it, because the twin already
+  // has an exact counterpart and THE TWO ARE NOT THE SAME SERIES.
+  //     production   dln_k = (1 - delta_k - g_y/100)*dln_k(-1) + (delta_k + g_y/100)*(dln_ib - g_ib)
+  //     twin         AU_KB = (1 - au_delta_k)*AU_KB(-1) + (AU_IB_M + AU_IB_NM) + res_AU_KB
+  // ⛔⛔ MEASURED OVER 124 QUARTERS OF THE TWIN'S OWN HISTORY, AND THE GAP IS NOT A LINEARISATION
+  // WEDGE: corr(prod recursion, 100*dlog(AU_KB)) = +0.6904, mean|diff| = 0.47168 %/q against an sd
+  // of 0.36-0.41, and the two means differ IN SIGN (+0.380 vs -0.092 de-drifted). supply.m
+  // RECOMPUTES this rather than trusting the comment, and asserts the correlation stays in a BAND.
+  // ⭐ THE MECHANISM IS A BGP ASSUMPTION, NOT ROUNDING. Production fixes the investment weight at
+  // the BGP ratio delta_k + g_y/100 = 0.020900; the twin's ACTUAL I/KB runs 0.012527 to 0.029594,
+  // +/-48 % around it, and the twin's dln_ib averages +1.073 %/q against the imposed g_ib = 0.75.
+  // ⇒ this row is NOT DDFORM: the twin does not reproduce production's quantity.
+  // ⛔ PORTED AND DELIBERATELY NOT WIRED, and here the "not wired" is load-bearing rather than
+  // tidy. Production's ONLY reader of dln_k besides the ZERO-READER reporting object ln_K is
+  // dln_k_nm = (dln_k - w_ib_m*dln_k_m)/(1 - w_ib_m) — non-mining capital obtained by SUBTRACTING
+  // mining from an aggregate — and the twin already carries that object accumulated DIRECTLY and
+  // exactly, as AU_KB_NM, which is what feeds the sector CES AU_QN_NM_L.
+  // ⚠⚠ NAMED HAZARD FOR STAGE 8b: the day 8b wires dln_k_nm it must CHOOSE between this recursion
+  // and AU_KB_NM. It must not end with both live — that would be two disagreeing capital objects
+  // in one model, which is the seam this programme keeps finding one step too late.
+  // ⚠ UNIT CLASS: FRACTION, where production's dln_k is %/q. Both bridges are VISIBLE as the
+  // convention requires; au_delta_k is already a per-quarter fraction. Same form as AU_K_DW_G
+  // above, which has carried production's linearised PIM in this file since the dwelling port.
+  // ⛔ NAME: `AU_DLN_K` was REJECTED before compiling — it is a SUBSTRING of AU_DLN_KM and its
+  // fifteen lag states, the direction of the shadowing check that actually bites.
+  [name='AU_DLN_KAGG']
+  AU_DLN_KAGG = (1 - au_delta_k - au_g_y/100)*AU_DLN_KAGG(-1)
+              + (au_delta_k + au_g_y/100)*(diff(log(AU_IB)) - au_g_ib/100);
   // ======================================================================
 
   // ---- the unemployment RATE, reconstituted. Carried because it is what production's
@@ -603,7 +640,7 @@ model;
   // ⭑ The twin's existing gap objects are already on this convention and PROVE it:
   //   AU_Y_GAP    = log(AU_YER) - AU_YSTAR_L                       (build_dbase.m:559)
   //   AU_QM_GAP   = ... + au_psi_qm_wd*AU_YHAT_US(-1)/100          (exports.mod)
-  //   AU_XDD      = au_xdd_c*(diff(log(AU_HH_COR)) - au_g_c/100)   (exports.mod)
+  //   AU_XDD      = au_xdd_c*(AU_DLN_C - au_g_c/100)   (exports.mod)   [M6 S7L2 named it]
   //   belief_core_eqns.inc:67-68 sums bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1) ALONGSIDE
   //   (bc_w_qn_nm + bc_w_qn_ag)*AU_Y_GAP(-1) — the same weighted average, so the two
   //   states are necessarily in the SAME unit as AU_Y_GAP. [stated]
@@ -680,7 +717,7 @@ model;
   // is inert; written and zero-weighted.
   [name='AU_Q_NM_DEM_L']
   AU_Q_NM_DEM_L = AU_Q_NM_DEM_L(-1)
-    + au_w_c*( au_m_cnr*(diff(log(AU_HH_COR)) - au_g_c/100)
+    + au_w_c*( au_m_cnr*(AU_DLN_C - au_g_c/100)
              + au_s_crent*(au_m_crent - au_m_cnr)*AU_K_DW_USE )
     + au_w_ib*au_m_ib*( (diff(log(AU_IB)) - au_g_ib/100) - au_w_ib_m*diff(log(AU_IB_M)) )
     + au_w_ib*au_phi_mcapex_dom*au_w_ib_m*diff(log(AU_IB_M))
@@ -785,7 +822,7 @@ model;
   // Same asymmetry SCOPING_M5_STEP_B.md §4.2 measured on m_g = 0.3109 vs m_gi = 0.6866.
   // ⭑ AU_IG is M5 STEP B+C's; before it this equation could not be written either.
   [name='AU_YHAT_DOM']
-  AU_YHAT_DOM = au_w_c*(diff(log(AU_HH_COR)) - au_g_c/100)
+  AU_YHAT_DOM = au_w_c*(AU_DLN_C - au_g_c/100)
               + au_w_ib*(diff(log(AU_IB)) - au_g_ib/100)
               + au_w_ih*(diff(log(AU_IH)) - au_g_ih/100)
               + (1 - au_w_nm_g)*au_w_gc*(diff(log(AU_G)) - au_g_g/100)

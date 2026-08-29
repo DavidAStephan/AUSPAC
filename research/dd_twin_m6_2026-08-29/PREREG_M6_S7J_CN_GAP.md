@@ -1,5 +1,7 @@
 # PRE-REGISTRATION — M6 STAGE 7 STEP J: `cn_gap`, and the DATA blocker that is not one
 
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: e5a18608 (committed) | flags: REGIME=0 COMFX=0 OPS=0 | stamped retroactively 2026-08-29: this document was written in the same session as its step but predates the stamp discipline being applied to it; the model-sha1 is the one that was live throughout that session -->
+
 <!-- twin: endo 281 (aux 64) / orig_endo 217 / exo 103 / param 644 | mod_sha1 c0b16dc359ac | repo-head: e4cc5365 + dirty | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-29 -->
 
 **Written BEFORE any edit.** Successor to STEP I. Driver step 1, the first of the ten USEFUL rows.

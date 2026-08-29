@@ -121,6 +121,7 @@ AU_TAU_GST_GAP
 AU_TAU_PAYG_GAP
 AU_PCOM_L
 AU_HH_COR
+AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
 AU_IB
 AU_IH
 res_fisc_taucit
@@ -490,7 +491,7 @@ model;
   // production's w_c*(yhat_au - (dln_c - g_c)) is fraction minus fraction. The 100x was the
   // TWIN's, put here by the inference refuted at :382. G21 is WITHDRAWN, not deferred to M8.
   [name='AU_B_H']
-  AU_B_H = au_w_c*(AU_Y_GAP - (diff(log(AU_HH_COR)) - au_g_c/100))
+  AU_B_H = au_w_c*(AU_Y_GAP - (AU_DLN_C - au_g_c/100))
          - au_w_ih*(diff(log(AU_IH)) - au_g_ih/100)
          + AU_I_H_GAP/100*(-(au_w_F_ss + au_w_G_ss + au_w_N_ss));
 
