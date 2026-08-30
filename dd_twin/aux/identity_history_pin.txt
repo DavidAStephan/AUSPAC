@@ -1,0 +1,69 @@
+# identity_history_pin.txt — the CHECK H ratchet (dd_twin/aux/check_identity_histories.py).
+#
+# An equation with a `res_*` term can absorb ANY history: the residual IS the gap. An equation
+# WITHOUT one cannot. Its hand-built history in a `.m` file is a SECOND ENCODING of the same
+# algebra, and until 2026-08-30 nothing asserted the two agreed. M6 STAGE 8 D3 added one term to
+# `AU_DLN_C`, six residual-free identities read it, and `pilot_gate.m`'s WALL 1 reported the
+# damage as 46 of 58 series degrading AT ONCE WITH NO ATTRIBUTION — three pilot runs to name.
+#
+# ⭑ EVERY NON-CLEAN ROW NEEDS A VERDICT, AND THE VERDICT MUST NAME ITS EVIDENCE.
+# A row that cannot name one is pinned OPEN — a to-do, not a licence.
+#
+# FORMAT   <VERDICT> | <equation name> | <value> | <why, with the file:line that proves it>
+#
+#   HEAD        the history is clean from its SECOND evaluable observation onward; the first is an
+#               initialisation artefact. The check asserts the TAIL, not a magnitude — so the row
+#               fails if it ever degrades anywhere but that one observation. <value> = the pinned
+#               first-observation residual, for the record only.
+#   ZIMIC       the history satisfies the BLOCK's law, the joint model compiles the LIVE law, and
+#               the two differ by design (the Zimic split). <value> = the measured joint-law wedge,
+#               ratcheted as a CEILING. ⚠ A RECORD, NOT AN ABSOLUTION.
+#   CONVENTION  the history is DELIBERATELY built to disagree with the compiled equation, for a
+#               reason recorded in code. <value> = ceiling.
+#   OPEN        measured, not adjudicated. <value> = ceiling. Does not fail the check; must not grow.
+#   NOEVAL      the equation references an object the dbase does not carry, so it cannot be
+#               evaluated at all. Ratcheted as a SET.
+#
+# A ceiling row re-opens if the residual more than DOUBLES (CEIL_SLACK = 2.0).
+
+# ── HEAD: one observation each, at the first evaluable index (measured 2026-08-30) ────────────
+HEAD | AU_S_H_GAP    | 4.322e-02 | consumption_joint.mod:2222. Exactly ONE observation over 1e-8, at the first evaluable index; every later observation is at machine zero. The check asserts the tail.
+HEAD | AU_YH_INC_AGG | 1.189e-03 | consumption_joint.mod:2225. Same shape — one observation, then machine zero.
+HEAD | AU_YH_DIS_REP | 8.530e-04 | consumption_joint.mod:2228. Same shape. It reads AU_YH_INC_AGG, so it inherits that row's first-observation artefact.
+
+# ── ZIMIC: the history encodes the BLOCK law, the joint model the LIVE law ────────────────────
+# ⭑ PROVEN FROM VALUES, not inferred. Each history was checked against its block's own equation
+#   and satisfies it to machine precision, while disagreeing with the joint model's by the wedge
+#   pinned here. The histories are built by `equation.evaluate(dbase, {...})` INSIDE the block's
+#   namespace (dwelling.m:347, business_inv.m:253, consumption.m:598), so they can only ever
+#   encode the block law. This is the Zimic split working as designed.
+ZIMIC | AU_IB_NM_TARGET | 6.783e-01 | history satisfies business_inv.mod:268 `AU_IB_NM_O + au_binv_hat_w*AU_IB_NM_HAT` to 4.44e-16; joint consumption_joint.mod:1853 is the unfolded live law `AU_IB_NM_O + sigma_nm_w*AU_RKB_GAP`. ⚠ rel 1.49e-01 is the LARGEST wedge in the model and nobody owns it yet.
+ZIMIC | AU_HH_TARGET    | 1.054e-01 | history satisfies consumption.mod:547's BELIEF form (au_c_tw_i/_pi/_yh/_tau); joint consumption_joint.mod:1724 is the LIVE form (au_c_tw_*_live plus the beta_c* wealth/income legs). consumption.mod:551-556 documents the split in writing: putting the belief y-weight in the live target "creates a demand feedback production does not have" — measured at P48, consumption exploded to +3.35 % @Q60.
+ZIMIC | AU_IH_TARGET    | 3.996e-02 | history satisfies dwelling.mod:402 `AU_IH_O + au_ih_hat_w*AU_IH_HAT` to 2.20e-16; joint consumption_joint.mod:1949 is the unfolded live law (au_ih_uc*UC_H_GAP + a_ih_hd_w*HD_GAP + au_ih_ph*PH_GAP).
+
+# ── CONVENTION: the history is deliberately built to disagree ─────────────────────────────────
+# ⭐⭐ READ THIS ONE TWICE. The compiled equation defines the gap as the difference of two series
+#    the DATA BUILDER SETS EQUAL, so the model's own definition forces AU_PCOM_GAP to ZERO —
+#    while the history is deliberately given variation so the PAC estimator has a regressor.
+#    Both halves are documented in code; NOTHING had ever put them side by side. rel = 1.00 says
+#    the residual IS the whole series. It is a real tension, recorded, not resolved here.
+CONVENTION | AU_PCOM_GAP | 4.826e-01 | build_dbase.m:868 `AU_PCOM_BAR = AU_PCOM_L;  % history convention: bar = level (gap zero)`, so consumption_joint.mod:1778's `AU_PCOM_L - AU_PCOM_BAR` is identically 0 on the history. mining.m:300-317 then builds a VARYING AU_PCOM_GAP because "PAC's NLS reads a series for every var_model", asserting std>0 or it "would mint a loading of exactly zero" (Check J's class). The two conventions are individually justified and mutually inconsistent.
+
+# ── NOEVAL: PAC expectation objects. No dbase history exists for any of them, by construction ──
+# They are model-internal expectation variables minted by the PAC layer, not observable series.
+# The SET is ratcheted: a NEW un-evaluable equation means either a series left the dbase or a new
+# equation reads an object no history carries, and both need a verdict.
+NOEVAL | pac_expectation_pac_mining | - | the mining PAC host's expectation object
+NOEVAL | pe_c_tau   | - | consumption belief component
+NOEVAL | pe_i_gap   | - | consumption belief component
+NOEVAL | pe_ibhat   | - | business-investment belief component
+NOEVAL | pe_ibnm_o  | - | business-investment belief component
+NOEVAL | pe_ih_hat  | - | dwelling belief component
+NOEVAL | pe_ih_o    | - | dwelling belief component
+NOEVAL | pe_n_hat   | - | employment belief component
+NOEVAL | pe_n_o     | - | employment belief component
+NOEVAL | pe_ocor    | - | consumption belief component
+NOEVAL | pe_pi_gap  | - | consumption belief component
+NOEVAL | pe_pq_hat  | - | pQ_nm belief component
+NOEVAL | pe_pq_o    | - | pQ_nm belief component
+NOEVAL | pe_yh      | - | consumption belief component

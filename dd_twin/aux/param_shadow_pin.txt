@@ -45,3 +45,12 @@ au_w_x<au_w_x_res | EXPECTED | pre-existing at the guard's first run; no dyn_ols
 bc_w_qn_nm<bc_w_qn_nmk | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `bc_w_qn_nm`.
 w_nm_g<au_w_nm_g | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `w_nm_g`.
 au_w_qn_nm<au_w_qn_nmk | EXPECTED | M6 STAGE 8b TRANCHE 2 introduced au_w_qn_nmk. ⭐ VERIFIED, NOT INFERRED: supply.m runs NO dyn_ols at all — its own report line reads "estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4", and the block's only dyn_ols call is commented out and marked [superseded]. Both names are read exclusively by cherrypicked IDENTITIES (AU_Q_NM_DEM_L at supply.mod:855, AU_Q_NMK_DEM_L at :735), which never go through dyn_ols substring resolution. Stronger ground than the bc_w_qn_nm<bc_w_qn_nmk pair above, which rests on "no dyn_ols equation CURRENTLY reads" it. ⚠ The day supply.m gains a dyn_ols call this pair must be re-adjudicated, not assumed.
+
+# ---- M6 STAGE 8 ITEM C (2026-08-30) ----
+# ⭐ NO NEW PAIR WAS PINNED HERE, AND THAT IS THE ENTRY. Item C first named production's
+# pi_ss_au `au_pi_ss_au`, which Check D reported as SHORT-INSIDE-LONG against fiscal.mod's
+# existing au_pi_ss -- the DANGEROUS direction, because dyn_ols resolves by substring and
+# prices.m does run dyn_ols. The parameter was RENAMED to au_piss_au instead of adjudicated:
+# mining.mod:461 already carries au_piss_us for production's pi_ss_us, so a clean sibling name
+# existed and renaming beats pinning whenever one does. Recorded so the next author reaches for
+# the rename first rather than for this file.

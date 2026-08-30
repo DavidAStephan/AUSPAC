@@ -710,13 +710,28 @@ model;
   //
   // ⛔ ONE LEG OF PRODUCTION'S IS **DROPPED**, AND IT COSTS THIS ROW ITS `PORT`.
   // The market sibling WRITES its `- au_theta_dem*AU_YHAT_NM_DEM(-1)` because AU_YHAT_NM_DEM
-  // exists. AU_YHAT_NMK_DEM does NOT exist yet, so `- au_theta_dem_nmk*AU_YHAT_NMK_DEM(-1)`
-  // cannot be written. Trap 11's boundary: write a structural zero OUT when both objects exist,
-  // DROP it only when one cannot -- and a dropped leg makes the row PARTIAL. Numerically the row
-  // is IDENTICAL to production's, because the dropped coefficient is exactly zero.
-  // ⭐ supply.m's CONTROL 8b2-C3 is a SELF-ASSERTING DEBT GUARD: it asserts AU_YHAT_NMK_DEM is
-  // still absent from this file, so THE DAY THAT OBJECT IS BUILT THE CONTROL FIRES and names the
-  // leg to restore. A dropped term that nothing watches is how a PARTIAL outlives its cause.
+  // exists. `- au_theta_dem_nmk*AU_YHAT_NMK_DEM(-1)` is not written here. Trap 11's boundary:
+  // write a structural zero OUT when both objects exist, DROP it only when one cannot -- and a
+  // dropped leg makes the row PARTIAL. Numerically the row is IDENTICAL to production's,
+  // because the dropped coefficient is exactly zero.
+  //
+  // ⛔⛔ AMENDED 2026-08-30 (M6 STAGE 8 ITEM D), AND THE REASON CHANGED CLASS.
+  // This paragraph said "AU_YHAT_NMK_DEM does NOT exist yet". ⭐ IT EXISTS NOW, at
+  // fiscal.mod's [D2], and Check T is what refused to let that claim stand unamended in a file
+  // this step never opened. What blocks the restore is no longer the object's absence but
+  // BUILD ORDER: fiscal is run_pilot.m's LAST block and supply is step 4c, and exactly ONE of
+  // the chain's inputs -- AU_NMK_RESID, built in fiscal.m's [B1] section -- is missing from a
+  // COLD dbase when this block runs. (⚠ NOT AU_K_G_L: build_dbase.m:1099 builds that in the
+  // DATA layer. The first draft of this amendment said otherwise and was withdrawn before the
+  // result.) ⛔ That is a DEFERRAL WITH A NAMED COST, NOT AN IMPOSSIBILITY, and §8 forbids
+  // recording a preference as one: moving AU_NMK_RESID to build_dbase.m beside its only input
+  // AU_NMK_TREND and relocating the chain here is a DATA-LAYER change for EXACTLY ZERO
+  // numerical content, theta_dem_nmk being 0. The row therefore stays PARTIAL and the trade
+  // stays visible.
+  // ⭐ supply.m's CONTROL 8b2-C3 is UNCHANGED and still passes -- it guards THIS file's text.
+  // fiscal.m's CONTROL C-D4 now watches the REAL precondition (AU_NMK_RESID absent from
+  // build_dbase.m) and fires the day the deferral ends. A dropped term that nothing watches is
+  // how a PARTIAL outlives its cause; this one is watched from both sides.
   //
   // ⚠ NO IMPORT TERM, and that is production's economics, not an omission: :3183 has no
   // -phi_msub*w_m*(...) leg because the non-market sector has no import content in this model.

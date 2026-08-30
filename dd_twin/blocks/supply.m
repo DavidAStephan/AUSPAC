@@ -531,8 +531,10 @@ dbase.AU_YHAT_NONFARM = dseries(dbase.AU_Y_GAP.data - pval('au_w_qn_ag')*dbase.A
                                 dbase.dates(1), 'AU_YHAT_NONFARM');
 % AU_Q_DIV_L's increments are the same seven growths + three inventory deltas the host uses, with
 % government at the FULL au_w_gc. Built from the dbase rather than from AU_YHAT_DOM, deliberately.
+% ⭐ ITEM B: the consumption leg reads dbase.AU_DLN_C, not log(AU_HH_COR) -- the two stopped being
+% equal when consumption.mod gained production's rent leg, and AU_Q_DIV_L is residual-free.
 b8g = @(x) [NaN; diff(log(x))];
-b8d = pval('au_w_c') *(b8g(dbase.AU_HH_COR.data) - pval('au_g_c') /100) ...
+b8d = pval('au_w_c') *(dbase.AU_DLN_C.data - pval('au_g_c') /100) ...
     + pval('au_w_ib')*(b8g(dbase.AU_IB_M.data + dbase.AU_IB_NM.data) - pval('au_g_ib')/100) ...
     + pval('au_w_ih')*(b8g(dbase.AU_IH.data) - pval('au_g_ih')/100) ...
     + pval('au_w_gc')*(b8g(dbase.AU_G.data)  - pval('au_g_g') /100) ...
@@ -625,11 +627,16 @@ assert(pprod('n_ib') == pprod('phi_mcapex_nmk'), ...
      'in supply.mod claiming they do is now false and must be corrected.'], ...
     pprod('n_ib'), pprod('phi_mcapex_nmk'));
 
-% HISTORY. Read BELOW every input's own write (run-rule 29). AU_DLN_C = diff(log(AU_HH_COR))
-% EXACTLY (consumption.mod:706), so the consumption leg is built from AU_HH_COR, as TRANCHE 1's
-% AU_Q_DIV_L is. AU_K_DW_USE / AU_X_RES_USE / AU_X_AG_USE all come from build_dbase.m.
+% HISTORY. Read BELOW every input's own write (run-rule 29).
+% ⛔ THE PREMISE THIS COMMENT USED TO CARRY IS NOW FALSE AND IS RETIRED RATHER THAN SUPPLEMENTED.
+% It said "AU_DLN_C = diff(log(AU_HH_COR)) EXACTLY (consumption.mod:706), so the consumption leg
+% is built from AU_HH_COR". At M6 STAGE 8 ITEM B consumption.mod gained production's rent leg,
+% so the two are NO LONGER equal and this leg reads the named object. AU_Q_NMK_DEM_L is a
+% RESIDUAL-FREE identity: rebuilding dln_c inline here would make its history encode a different
+% equation from consumption_joint.mod:2399, with no residual to absorb the difference.
+% AU_K_DW_USE / AU_X_RES_USE / AU_X_AG_USE all come from build_dbase.m.
 b82g = @(x) [NaN; diff(log(x))];
-b82d = pval('au_w_c')*( pval('au_n_cnr')*(b82g(dbase.AU_HH_COR.data) - pval('au_g_c')/100) ...
+b82d = pval('au_w_c')*( pval('au_n_cnr')*(dbase.AU_DLN_C.data - pval('au_g_c')/100) ...
                       + pval('au_s_crent')*(pval('au_n_crent') - pval('au_n_cnr'))*dbase.AU_K_DW_USE.data ) ...
      + pval('au_w_ib')*pval('au_n_ib')*( (b82g(dbase.AU_IB_M.data + dbase.AU_IB_NM.data) - pval('au_g_ib')/100) ...
                                         - pval('au_w_ib_m')*b82g(dbase.AU_IB_M.data) ) ...
@@ -662,16 +669,22 @@ assert(all(b82o), ['supply STAGE 8b2 (C2): AU_Q_NMK_DEM_L is READ by another equ
     'through it ln_Q_nmk / dln_Q_nmk / ln_N_nmk) is itself unadjudicated.'], strjoin(b82h(~b82o), ' | '));
 
 % ⭐⭐⭐ CONTROL 8b2-C3 -- THE SELF-ASSERTING DEBT GUARD, AND THE POINT OF THIS STEP'S HONESTY.
-% Production's :3183 carries `- theta_dem_nmk*yhat_nmk_dem(-1)`. AU_YHAT_NMK_DEM does not exist, so
-% the leg is DROPPED, not written out -- trap 11's boundary, and it is why the row is PARTIAL and
-% not PORT. Numerically nothing is lost: theta_dem_nmk == 0. But a dropped term that nothing
-% watches is exactly how a PARTIAL outlives its cause, so THE DAY AU_YHAT_NMK_DEM IS BUILT THIS
-% CONTROL FIRES and names the leg to restore.
+% Production's :3183 carries `- theta_dem_nmk*yhat_nmk_dem(-1)`; the leg is DROPPED here, not
+% written out -- trap 11's boundary, and it is why the row is PARTIAL and not PORT. Numerically
+% nothing is lost: theta_dem_nmk == 0. A dropped term that nothing watches is exactly how a
+% PARTIAL outlives its cause, so this control watches supply.mod's own text.
+% ⛔⛔ AMENDED 2026-08-30 (M6 STAGE 8 ITEM D). This comment said AU_YHAT_NMK_DEM "does not
+% exist"; it EXISTS NOW, at fiscal.mod's [D2], and Check T refused to let the stale claim stand.
+% THE CONTROL BELOW IS DELIBERATELY UNCHANGED AND STILL PASSES, because what it actually tests
+% is whether THIS FILE reads the object -- and this file still cannot. fiscal is run_pilot.m's
+% LAST block and supply is step 4c, and one chain input (AU_NMK_RESID, built in fiscal.m) is
+% absent from a COLD dbase here. That is a DEFERRAL WITH A NAMED COST, not an impossibility
+% (§8), and fiscal.m's NEW CONTROL C-D4 watches the real precondition from the other side.
 assert(pprod('theta_dem_nmk') == 0, ...
     ['supply STAGE 8b2 (C3): theta_dem_nmk is NO LONGER ZERO (%.12f). The leg dropped from ' ...
      'AU_Q_NMK_DEM_L is now LIVE and the row is understated, not merely PARTIAL.'], pprod('theta_dem_nmk'));
 assert(~any(contains(b82code, 'AU_YHAT_NMK_DEM')), ...
-    ['supply STAGE 8b2 (C3): AU_YHAT_NMK_DEM now EXISTS in supply.mod. Restore production''s ' ...
+    ['supply STAGE 8b2 (C3): AU_YHAT_NMK_DEM is now READ IN supply.mod. Restore production''s ' ...
      'dropped leg to AU_Q_NMK_DEM_L -- `- au_theta_dem_nmk*AU_YHAT_NMK_DEM(-1)` -- exactly as ' ...
      'AU_Q_NM_DEM_L writes its own, and re-pin dln_Q_nmk_dem from PARTIAL to PORT.']);
 
@@ -799,9 +812,13 @@ fprintf(fid, '   set), AND it is a LAG, which can never be a simultaneity. One l
 fprintf(fid, '   make_coverage_inventory.py was reporting TWELVE rows blocked; the stage closure\n');
 fprintf(fid, '   goes from 25-reachable/14-blocked to 36/3 once contemporaneous edges are used.\n');
 fprintf(fid, '⛔ PARTIAL, NOT PORT: production''s -theta_dem_nmk*yhat_nmk_dem(-1) leg is DROPPED\n');
-fprintf(fid, '   because AU_YHAT_NMK_DEM does not exist yet (trap 11: write a zero OUT when both\n');
+fprintf(fid, '   because this block cannot READ AU_YHAT_NMK_DEM (trap 11: write a zero OUT when both\n');
 fprintf(fid, '   objects exist, DROP it only when one cannot). Numerically identical -- the\n');
-fprintf(fid, '   coefficient is zero -- and CONTROL 8b2-C3 FIRES the day that object is built.\n');
+fprintf(fid, '   coefficient is zero -- and CONTROL 8b2-C3 FIRES the day this file reads it.\n');
+fprintf(fid, '   ⛔ AMENDED 2026-08-30: AU_YHAT_NMK_DEM now EXISTS (fiscal.mod [D2]). What blocks\n');
+fprintf(fid, '   the restore is BUILD ORDER, not absence -- AU_NMK_RESID is built in fiscal.m and\n');
+fprintf(fid, '   so is missing from a COLD dbase here. A DEFERRAL WITH A NAMED COST, not an\n');
+fprintf(fid, '   impossibility; fiscal.m CONTROL C-D4 watches that precondition from the far side.\n');
 fprintf(fid, '⭐ UNWIRED: nothing reads AU_Q_NMK_DEM_L, so ZERO parity legs are predicted to move.\n');
 
 fprintf(fid, '\nSUPPLY BLOCK: ESTIMATED\n');

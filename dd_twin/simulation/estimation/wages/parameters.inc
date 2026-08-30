@@ -1,1 +1,1 @@
-parameters au_ecm_pac_w au_w_anchor au_w_hom au_w_o_ar_L1 au_w_o_drift au_w_pac_L1 au_w_prod_sr au_w_prod_tr au_w_rw_gap au_w_slack au_wage_tar_const ;
+parameters au_ecm_pac_w au_g_y au_w_anchor au_w_hom au_w_o_ar_L1 au_w_o_drift au_w_pac_L1 au_w_prod_sr au_w_prod_tr au_w_rw_gap au_w_slack au_wage_mspill au_wage_tar_const ;

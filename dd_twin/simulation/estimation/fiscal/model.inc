@@ -172,3 +172,18 @@ AU_DLN_G_REP = diff(log(AU_G))*100;
 [name='AU_G_DEM_GAP']
 AU_G_DEM_GAP = AU_G_DEM_GAP(-1)+100*(diff(log(AU_G))-au_g_g/100);
 
+[name='AU_EPS_NMK']
+AU_EPS_NMK = AU_YHAT_NMK_GAP-au_rho_nmk*AU_YHAT_NMK_GAP(-1)-au_beta_nmk_xed*AU_YHAT_US/100-au_beta_nmk_c*AU_YHAT_NM_DEM(-1);
+
+[name='AU_QN_NMK_L']
+AU_QN_NMK_L = AU_NMK_RESID+AU_K_G_L(-1)*au_kappa_qk_g+(1-au_kappa_qk_g)*(au_g_y/100+AU_YSTAR_L(-1))+au_g_y*au_kappa_qk_g/100;
+
+[name='AU_YHAT_NMK_DEM']
+AU_YHAT_NMK_DEM = au_yhat_nmkdem_const+AU_Q_NMK_DEM_L-AU_QN_NMK_L*au_w_qn_nmk+AU_EPS_NMK*au_w_qn_nmk;
+
+[name='AU_Q_NMK_L']
+AU_Q_NMK_L = AU_QN_NMK_L+AU_YHAT_NMK_DEM/au_w_qn_nmk;
+
+[name='AU_DLN_Q_NMK']
+AU_DLN_Q_NMK = AU_Q_NMK_L-AU_Q_NMK_L(-1);
+

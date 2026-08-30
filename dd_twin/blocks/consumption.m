@@ -144,25 +144,51 @@ assert(all(dbase.AU_HH_YPOT.data(isfinite(dbase.AU_HH_YPOT.data)) > 0), ...
 % (run-rule 29, written after STEP L1 read a history above its own write and died on the cold
 % pilot). AU_HH_COR is a DATA series from build_dbase.m, so this read is cold-safe.
 l2_c   = log(dbase.AU_HH_COR.data);
-l2_dc  = [NaN; l2_c(2:end) - l2_c(1:end-1)];
+l2_dc0 = [NaN; l2_c(2:end) - l2_c(1:end-1)];
+% ⭐⭐⭐ M6 STAGE 8 ITEM B — THE RENT LEG, ported from production's dln_c (au_pac.mod:2353).
+% UNBRIDGED: supply.mod:783 already carries the identical bracket into AU_K_DW_USE, whose
+% AU_K_DW_G is unambiguously FRACTION. NO /100 (four independent lines, PREREG §2 of D3).
+% ⛔ NaN-GUARDED TO 0, AND THAT IS A DESIGN DECISION, NOT A CONVENIENCE. AU_YHAT_DW_GAP is NaN
+% before build_dbase.m's M5 recursion seeds at i0; adding an unguarded NaN leg would make
+% AU_DLN_C NaN over that whole head and SHORTEN ITS PANEL. Control L2-C7 below asserts it did
+% not. The guard is build_dbase.m's own `fin = @(x) fillmissing(x,'constant',0)` convention,
+% already applied to every other leg of the same recursion.
+l2_dw   = dbase.AU_YHAT_DW_GAP.data;
+% ⛔ pprod, NOT pval: STEP L2 sits ABOVE this block's own dynare compile, so the live global M_
+% is still the PREVIOUS model and pval would read a parameter set that does not yet contain
+% these two. pprod reads dynare/aux/model_object.json -- and it is the SAME source
+% data/build_dbase.m uses for its inline copy of this leg, so the two cannot diverge by
+% construction. Control B-C4 below asserts the compiled twin literals match, after the compile.
+l2_rent = pprod('chi_csup')*pprod('s_crent')*[NaN; l2_dw(2:end) - l2_dw(1:end-1)];
+l2_rent = fillmissing(l2_rent, 'constant', 0);
+l2_dc   = l2_dc0 + l2_rent;
 dbase.AU_DLN_C = dseries(l2_dc, dbase.dates(1), 'AU_DLN_C');
 % ⭐ CONTROL L2-C5 -- a LIVE object with data on both sides, so the `> 0` form is the right one
 % (trap 29's boundary). A `== 0` control here would pass on a broken port.
 l2_dcf = l2_dc(isfinite(l2_dc));
 assert(~isempty(l2_dcf) && std(l2_dcf) > 1e-8, ...
     'consumption STEP L2 (C5): AU_DLN_C has no variation (std %.3e); the consumption-growth object is dead', std(l2_dcf));
-% ⭐⭐⭐ CONTROL L2-C6 -- THE RENT LEG'S ABSENCE IS ASSERTED FROM LIVE VALUES, NOT FROM A READING.
-% Production's dln_c carries chi_csup*s_crent*(yhat_dw_gap - yhat_dw_gap(-1)) and this block does
-% NOT. That makes the row PARTIAL -- but only while those coefficients are NON-ZERO, so the verdict
-% is derived rather than asserted. ⛔ THIS IS THE INVERSE OF THE STEP F / STEP J IDIOM: there a
-% structural ZERO justified writing a term out; here a NON-ZERO justifies recording one as MISSING.
-% If production ever zeroes either, this fires and the row becomes a PORT candidate.
+% ⭐⭐⭐ CONTROL L2-C6 -- INVERTED AT ITEM B, AND THE INVERSION IS THE POINT. Until this step C6
+% asserted the rent leg's ABSENCE was justified while chi_csup and s_crent stayed NON-ZERO. The
+% leg is now PRESENT, so the same two values must be asserted in the same direction for the
+% opposite reason: if production ever zeroes either, the term this block now carries becomes a
+% leg production does NOT have, and that is a defect in the other direction.
+% ⛔ A control whose justification has flipped must be REWRITTEN, not deleted -- deleting it
+% would silently retire the only test of the coefficients the ported leg depends on.
 assert(pprod('chi_csup') ~= 0 && pprod('s_crent') ~= 0, ...
-    ['consumption STEP L2 (C6): production chi_csup or s_crent is now ZERO — dln_c''s rent leg is ' ...
-     'no longer a live omission and the row''s PARTIAL verdict must be re-adjudicated as PORT.']);
-fprintf(['STEP L2 consumption: AU_DLN_C named (was inline at 4 sites); std %.6f over %d obs. ' ...
-         'PARTIAL — production''s rent leg chi_csup*s_crent = %.6f is LIVE and absent here\n'], ...
-        std(l2_dcf), numel(l2_dcf), pprod('chi_csup')*pprod('s_crent'));
+    ['consumption STEP L2 (C6): production chi_csup or s_crent is now ZERO — the rent leg this ' ...
+     'block PORTS into AU_DLN_C is a leg production no longer has, and must be removed.']);
+% ⭐⭐ CONTROL L2-C7 (ITEM B, negative) -- THE PANEL MUST NOT SHORTEN. D3's control C7, written
+% for a hypothesis that turned out to be WRONG, is still the right control: a rent leg that
+% carries AU_YHAT_DW_GAP's NaN head into AU_DLN_C would shorten its panel, and that is a real
+% defect that would otherwise surface only as a gate wall 20 minutes later.
+assert(sum(isfinite(l2_dc)) == sum(isfinite(l2_dc0)), ...
+    ['consumption STEP L2 (C7): the rent leg SHORTENED AU_DLN_C''s panel, %d finite obs against ' ...
+     '%d before. The NaN guard is not doing its job.'], sum(isfinite(l2_dc)), sum(isfinite(l2_dc0)));
+fprintf(['STEP L2 consumption: AU_DLN_C named; std %.6f over %d obs. ITEM B: production''s rent ' ...
+         'leg chi_csup*s_crent = %.6f is now PORTED (sd %.6e, %.2f %% of consumption-growth sd)\n'], ...
+        std(l2_dcf), numel(l2_dcf), pprod('chi_csup')*pprod('s_crent'), ...
+        std(l2_rent(isfinite(l2_rent))), 100*std(l2_rent(isfinite(l2_rent)))/std(l2_dcf));
 
 % ---- assertions: the port's premises, checked against the compiled model ------
 assert(pprod('a2_i') == 0, ...
@@ -800,6 +826,29 @@ if g8_off
     fprintf(fid, '\n⚠⚠ STEP G2 NEGATIVE CONTROL ACTIVE (AUSPAC_S7G2_OFF=%s): PROBE RUN, NOT A LANDED\n', g8off_env);
     fprintf(fid, '   CONFIGURATION. The landed-configuration assertion is skipped; D1/D3/D4 still ran.\n');
 end
+
+% ⭐ CONTROL L2-C4 (ITEM B, structural) -- POST-COMPILE, because it reads the compiled twin
+% literals. consumption.mod hard-codes au_chi_csup/au_s_crent (supply.mod:285/288's values) while
+% the HISTORY above and data/build_dbase.m's inline copy both read pprod(). Three encodings of one
+% coefficient pair; this pins them together, so a change to production's values that reached the
+% .mod but not the histories (or the reverse) aborts the block instead of surfacing as a wall.
+assert(abs(pval('au_chi_csup') - pprod('chi_csup')) < 1e-12 && ...
+       abs(pval('au_s_crent')  - pprod('s_crent'))  < 1e-12, ...
+    ['consumption (B-C4): au_chi_csup/au_s_crent (%.12g/%.12g) disagree with production ' ...
+     '(%.12g/%.12g) — build_dbase.m''s inline rent leg has silently diverged from this one.'], ...
+    pval('au_chi_csup'), pval('au_s_crent'), pprod('chi_csup'), pprod('s_crent'));
+
+fprintf(fid, '\n⭐ M6 STAGE 8 ITEM B — THE RENT LEG OF production''s dln_c, PORTED (READ from\n');
+fprintf(fid, '  dynare/aux/model_object.json). Both already existed in the joint model via\n');
+fprintf(fid, '  supply.mod:231/233, so the joint parameter count does NOT move; they are declared\n');
+fprintf(fid, '  here because a block compiles against its OWN .mod (trap 35).\n');
+fprintf(fid, '  %-16s = %+.16g   <- production chi_csup\n', 'au_chi_csup', pval('au_chi_csup'));
+fprintf(fid, '  %-16s = %+.16g   <- production s_crent\n', 'au_s_crent',  pval('au_s_crent'));
+fprintf(fid, '⭑ UNBRIDGED, and that is checkable rather than asserted: supply.mod:783 already\n');
+fprintf(fid, '  carries the identical bracket into AU_K_DW_USE, whose AU_K_DW_G is FRACTION.\n');
+fprintf(fid, '⛔ THE COST WAS NEVER IN THIS BLOCK. AU_DLN_C is read by SIX residual-free identities\n');
+fprintf(fid, '  with histories in three other files, and FIVE more read those. CHECK H\n');
+fprintf(fid, '  (aux/check_identity_histories.py) verifies all eleven in two seconds.\n');
 
 fprintf(fid, '\nCONSUMPTION BLOCK: PORTED + MINTED\n');
 fclose(fid);

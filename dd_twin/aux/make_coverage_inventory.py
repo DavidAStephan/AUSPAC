@@ -39,14 +39,25 @@ COLUMNS
                  | REGIME | -- (already ported)
                  ⛔⛔ THIS COLUMN HAS THREE DOCUMENTED FAILURE MODES, NOT ONE. Two are now fixed
                  mechanically; the first cannot be and must be checked by hand every time.
-                   (1) ⛔ IT IS TEXT, NOT VALUES -- and it fails in BOTH directions. Seven measured
+                   (1) ⚖ IT IS TEXT, NOT VALUES -- and it fails in BOTH directions. Seven measured
                        cases: `i_lh`(omega_lh=1 => the leg is x0), `ph_eq`(beta_phy=beta_phuc=
                        beta_rent_ph=0), `b_N`/`w_N`/`yf_N`(w_N_ss=0), `nfa_gdp`(kappa_nfa=0),
                        `dln_ib_star_bar` and `dln_ih_star_bar`(lambda_hyst=0), `dln_Q_nmk_dem`
-                       (theta_dem_nmk=0). ⭐ AND THE INVERSE IS ALSO AN ERROR CLASS: a NON-ZERO
-                       coefficient can prove a leg MISSING (`dln_c`'s chi_csup*s_crent, `pi_w`'s
-                       kappa_spill*share_n_m). ⚠ NOT MECHANISABLE HERE -- this generator never reads
-                       a parameter VALUE. Adjudicate from `model_facts.py`, never from this column.
+                       (theta_dem_nmk=0).
+                       ✅ THE ZERO DIRECTION IS NOW MECHANISED (2026-08-30, successor session).
+                       `live_reads()` substitutes the COMPILED parameter values and DIFFERENTIATES:
+                       an edge survives only if perturbing the variable moves the RHS. All SEVEN
+                       cases above are re-derived with no hand input (control NC-E), including that
+                       `dln_Q_nmk_dem`'s edge is a LAG. ⚠ ONE REFINEMENT: `w_N` does NOT read `i_N`
+                       (:3278 reads `b_N`); it reaches it only through `b_N`. Prose was loose.
+                       ⛔⛔ THE INVERSE DIRECTION IS **NOT** MECHANISED AND CANNOT BE FROM HERE:
+                       a NON-ZERO coefficient proving a leg MISSING (`dln_c`'s chi_csup*s_crent,
+                       `pi_w`'s kappa_spill*share_n_m) is a claim about the TWIN's equation, not
+                       production's. Those stay hand-adjudicated from `model_facts.py`.
+                       ⭐ WHY IT BELONGS IN `blocker` TOO, THOUGH §2(2) FORBIDS RELAXING IT FOR LAGS:
+                       a lag is not a relaxation because `AU_X(-1)` still needs `AU_X` declared -- but
+                       a ZERO COEFFICIENT IS NOT A LAG. The term is not in the equation at any lag,
+                       so no name is needed. Both columns get the pruned set.
                    (2) ✅ FIXED: LAG-BLINDNESS. See `reads_contemp` -- it is fixed in `wave`, and
                        DELIBERATELY NOT in the existence test; a lag-only blocker is reported as
                        `UPSTREAM-LAG:` so it is visibly separable without being called portable.
@@ -90,13 +101,17 @@ variable through the reader graph. ⚠ Production's own comments have been WRONG
 (ln_K_g, and the 2026-07-28 case) -- which is why the algorithm decides and no comment is trusted.
 ⚠ REPORTING-ONLY is a SORT ORDER, not an exemption: under the charter reset it still ports.
 """
-import csv, os, re, sys
+import csv, json, math, os, random, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PROD = os.path.join(REPO, 'dynare', 'au_pac.mod')
 TWIN = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint.mod')
 OUT  = os.path.join(REPO, 'dd_twin', 'aux', 'coverage_inventory.csv')
 PIN  = os.path.join(REPO, 'dd_twin', 'aux', 'coverage_map_pin.txt')
+# ⛔ THE COMPILED production object. Parameter VALUES are read from HERE and never parsed out of
+# the .mod -- CLAUDE.md's "look model state up, don't grep for it". Production is READ-ONLY and
+# frozen, so this cannot drift under us; the freshness question belongs to model_facts.py --check.
+POBJ = os.path.join(REPO, 'dynare', 'aux', 'model_object.json')
 
 # the CERTIFIED build's flags -- au_pac.mod:19-58 @#ifndef defaults, verified against
 # model_object.json's stamp ("DYN_FLAGS empty => .mod @#ifndef defaults").
@@ -153,6 +168,111 @@ def preprocess(lines):
     return live
 
 
+def macros(lines):
+    """@#define NAME = "value" collected under the SAME condition stack preprocess() uses.
+
+    ⚠ preprocess() marks EVERY `@#` line False -- they are directives, not equations -- so the
+    defines cannot be recovered from its output. Missing this left `pi_w`'s `@{WAGE_PV}`
+    unexpanded, and `pi_w` is the equation whose `gamma_w = 0` breaks SCC0 apart.
+    """
+    out, stack = {}, []
+    for raw in lines:
+        t = raw.strip()
+        if not t.startswith('@#'):
+            continue
+        d = t[2:].strip()
+        if d.startswith(('if ', 'if(')):
+            c = _eval(d[2:])
+            stack.append((c, c))
+        elif d.startswith(('ifndef', 'ifdef')):
+            stack.append((True, True))
+        elif d.startswith('elseif'):
+            if stack:
+                _, taken = stack[-1]
+                c = (not taken) and _eval(d[6:])
+                stack[-1] = (c, taken or c)
+        elif d.startswith('else'):
+            if stack:
+                _, taken = stack[-1]
+                stack[-1] = (not taken, True)
+        elif d.startswith('endif'):
+            if stack:
+                stack.pop()
+        elif d.startswith('define') and all(c for c, _ in stack):
+            m = re.match(r'define\s+(\w+)\s*=\s*"([^"]*)"', d)
+            if m:
+                out[m.group(1)] = m.group(2)
+    return out
+
+
+# ---- THE ZERO-EDGE PRUNE ----------------------------------------------------------------------
+# ⭐⭐⭐ A TEXT EDGE MULTIPLIED BY EXACTLY ZERO IS NOT AN EDGE. §6.1 of the STAGE 8 driver
+# catalogues seven cases where the `blocker` column read TEXT and a coefficient VALUE refuted it.
+# `wave` and `scc` are built from the same text and nobody had asked them the same question --
+# which is how `SCC0` was reported as ONE simultaneous block of FIFTEEN equations when
+# `gamma_w = 0` (`pi_w` <- `pi_c`) and `alpha_pib = 0` (`pi_ib` <- `piQ`) make it FIVE and ten
+# singletons.
+#
+# METHOD: substitute the compiled parameter values, evaluate the RHS at two points differing in
+# ONE variable, keep the edge iff the value MOVES. The equations are linear in the variables, so
+# the finite difference is EXACT -- this is a derivative, not a heuristic.
+#
+# ⚠ FAIL-SAFE, NOT FAIL-QUIET. An equation that cannot be differentiated keeps EVERY text edge and
+# is COUNTED in the run summary. A pruner that silently drops rows is worse than one that fails
+# (the TAG_RE lesson, register §1.-170(8)).
+LAGSYM_RE = re.compile(r'([A-Za-z_]\w*)\s*\(\s*([+-]\s*\d+)\s*\)')
+# `diff(x)` is Dynare's difference operator. Modelled as the IDENTITY: it preserves dependence on
+# the contemporaneous symbol, which is the only thing this pass asks about. Four equations
+# (ln_c_level, ln_ih_level, ln_ib_level_nm, ln_n_level_nm) die without it.
+_FUNCS = {'log': math.log, 'exp': math.exp, 'sqrt': math.sqrt, 'abs': abs, 'diff': (lambda z: z)}
+
+
+def _param_values():
+    """the COMPILED production parameters. ⛔ Never parsed from the .mod -- CLAUDE.md's rule."""
+    with open(POBJ) as fh:
+        return {p['name']: p['value'] for p in json.load(fh)['param']}
+
+
+def dead_reads(rhs, lhs, names, pval, macro):
+    """Names in `rhs` whose coefficient is EXACTLY ZERO. (set, None) or (None, reason)."""
+    expr = rhs.replace(';', ' ')
+    for k, v in macro.items():
+        expr = expr.replace('@{%s}' % k, v)
+    if '@{' in expr:
+        return None, 'unexpanded macro'
+    expr = LAGSYM_RE.sub(lambda m: '%s__%s%d' % (m.group(1),
+                                                 'L' if '-' in m.group(2) else 'F',
+                                                 abs(int(m.group(2).replace(' ', '')))), expr)
+    syms = sorted({t for t in re.findall(r'[A-Za-z_]\w*', expr)})
+    unknown = [t for t in syms if t not in pval and t not in _FUNCS]
+    rng = random.Random(1731)
+    base = {t: rng.uniform(1.0, 2.0) for t in unknown}
+    env = dict(pval); env.update(base); env.update(_FUNCS)
+    try:
+        f0 = eval(expr, {'__builtins__': {}}, env)
+    except Exception as exc:
+        return None, 'eval:%s' % type(exc).__name__
+    # ⭐ ACCOUNT PER ROOT NAME, NOT PER SYMBOL. `x` and `x(-1)` are two symbols of ONE edge in the
+    # reference graph, and the graph asks "does this equation depend on x AT ALL". So a root is
+    # DEAD only if EVERY one of its occurrences is dead -- LIVE AT ANY LAG WINS. Getting this
+    # backwards would prune `pi_w` off `pi_w(-1)`-style rows and understate the graph.
+    live_root, seen_root = set(), set()
+    for t in unknown:
+        root = re.sub(r'__[LF]\d+$', '', t)
+        if root not in names or root == lhs:
+            continue
+        seen_root.add(root)
+        env2 = dict(env); env2[t] = base[t] + 1.0
+        try:
+            f1 = eval(expr, {'__builtins__': {}}, env2)
+        except Exception:
+            live_root.add(root)           # undifferentiable term -> FAIL SAFE, keep the edge
+            continue
+        if f1 != f0:
+            live_root.add(root)
+    return seen_root - live_root, None
+
+
 def _eval(expr):
     e = expr.strip().replace('&&', ' and ').replace('||', ' or ').replace('!', ' not ')
     e = e.replace(' not =', ' !=')                  # undo damage to '!='
@@ -205,8 +325,15 @@ def contemp_reads(rhs, lhs, names):
     return out
 
 
-def equations(lines, live, names):
-    """[(eq_name, line, lhs, reads set, section)] -- a tag, then the body up to its ';'."""
+def equations(lines, live, names, pval=None, macro=None):
+    """[(eq_name, line, lhs, reads set, section)] -- a tag, then the body up to its ';'.
+
+    ⭐ WITH `pval`/`macro` GIVEN, EDGES WHOSE COEFFICIENT IS EXACTLY ZERO ARE PRUNED from both
+    `reads` and `reads_contemp` (see dead_reads). Without them the behaviour is the old pure-text
+    scan -- which is what audit_port_claims.py wants, since it audits COEFFICIENTS and needs the
+    unpruned token set. Each row carries `dead` (what was pruned) and `undiff` (fail-safe: the
+    body could not be differentiated, so every text edge was KEPT and is counted in the summary).
+    """
     eqs, section, in_decl = [], '', False
     i = 0
     while i < len(lines):
@@ -243,8 +370,18 @@ def equations(lines, live, names):
             rhs = body.split('=', 1)[1] if '=' in body else body
             reads = {t for t in re.findall(r'[A-Za-z_][A-Za-z0-9_]*', rhs)
                      if t in names and t != lhs}
+            contemp = contemp_reads(rhs, lhs, names) & reads
+            dead, undiff = set(), ''
+            if pval is not None:
+                d, why = dead_reads(rhs, lhs, names, pval, macro or {})
+                if d is None:
+                    undiff = why                 # FAIL SAFE: keep every text edge, and COUNT it
+                else:
+                    dead = d & reads
+                    reads = reads - dead
+                    contemp = contemp - dead
             eqs.append(dict(name=m.group(1), line=j + 1, lhs=lhs, reads=reads,
-                            reads_contemp=contemp_reads(rhs, lhs, names) & reads,
+                            reads_contemp=contemp, dead=dead, undiff=undiff,
                             section=section))
             i = j + 1
             continue
@@ -396,7 +533,11 @@ def main():
     # construction, so a `varexo` name in the RHS says nothing about portability. Before this,
     # SIX UNADJUDICATED rows were reported blocked by shocks alone.
     pexo = declared(pl, plive, kinds=('varexo',))
-    peqs = equations(pl, plive, pnames)
+    # ⭐ PRODUCTION equations are pruned of zero-coefficient edges; the TWIN's are NOT -- `teqs` is
+    # used only to collect the names the twin DECLARES, and pruning would drop declared names.
+    pmac = macros(pl)
+    pval = _param_values()
+    peqs = equations(pl, plive, pnames, pval, pmac)
     pdyn = dynamic_set(pl, plive, pnames)
 
     readers = {}
@@ -424,6 +565,14 @@ def main():
     tnorm = {norm(v): v for v in sorted(tvars, reverse=True)}
 
     pin = read_pin()
+    # production VARIABLE -> the relation pinned for the equation that DEFINES it. Keyed on the
+    # LHS, not the equation name: `blocker` lists variables, and def_p_IB_level defines p_IB_level.
+    pin_rel = {}
+    for e in peqs:
+        p = pin.get(e['name'], {})
+        rel = (p.get('relation') or '').split('-')[0]
+        if rel in ('PORT', 'SUBST', 'PARTIAL', 'DDFORM') and e['lhs']:
+            pin_rel[e['lhs']] = rel
     rows = []
     for e in peqs:
         cand = tnorm.get(norm(e['lhs'] or e['name']), '')
@@ -441,17 +590,45 @@ def main():
             # ⭐ EXISTENCE, not simultaneity: a name read only at a LAG still has to be DECLARED,
             # so it stays in `missing`. It is reported under a DISTINCT prefix so the two are
             # separable without either being called portable. See the `blocker` column doc.
+            #
+            # ⭐⭐⭐ EXISTENCE IS DECIDED BY THE PIN FIRST, AND BY norm() ONLY AS A FALLBACK
+            # (2026-08-30, successor session). `norm()` strips the twin's `AU_` PREFIX but not
+            # production's `_au` SUFFIX, so norm('pibar_au')='pibar_au' never matched
+            # norm('AU_PIBAR')='pibar' -- and `pibar_au` has been pinned PORT to AU_PIBAR, live in
+            # policy.mod:142, throughout. MEASURED: 92 blocker entries across 66 equations named an
+            # upstream the pin ITSELF asserts is present. Larger than all three Phase-A defects
+            # combined. ⛔ NOT CIRCULAR: coverage_map_pin.txt is a hand-adjudicated RULING file and
+            # Check C's S2 independently verifies every name it cites is real on BOTH sides. The
+            # heuristic about names is what failed; the adjudication is what is trusted.
             missing = sorted(r for r in e['reads']
-                             if norm(r) not in tnorm and r not in pexo)
+                             if norm(r) not in tnorm and r not in pexo
+                             and pin_rel.get(r, '') not in ('PORT', 'DDFORM'))
+            # ⛔⛔ AND THE SPLIT THAT MUST NOT BE COLLAPSED. The pin's `relation` says WHAT KIND of
+            # counterpart exists, and PORT is the only kind that makes the upstream usable:
+            #   PORT/DDFORM  the name is there AND faithful               -> not a blocker
+            #   SUBST        the name is there, THE OBJECT IS NOT PRODUCTION'S  -> still blocks
+            #   PARTIAL      the name is there, THE EQUATION IS INCOMPLETE      -> still blocks
+            # The last two get their own prefix rather than being folded into plain UPSTREAM:,
+            # because "the twin has no such name" and "the twin has a SUBSTITUTE for it" are
+            # different problems with different fixes. ⭐ Same idiom, and same reason, as
+            # UPSTREAM-LAG: §2(2)'s decisive case was that collapsing dln_Q_nmk_dem's blocker to
+            # NONE "would have replaced a true warning with a false all-clear".
+            # ⚠ 21 of these are pQ_level_nm / pQ_level_nm_cyc -- THE VA-DEFLATOR IMPOSSIBILITY.
+            # Naming it in the column is the point: not "blocked", but "blocked by the one thing
+            # the twin's panel cannot supply" (build_dbase.m:57, AU_PQ is au_cpi).
+            subst_only = missing and all(pin_rel.get(r, '') in ('SUBST', 'PARTIAL')
+                                         for r in missing)
             lag_only = missing and not (set(missing) & e['reads_contemp'])
             blocker = ('NONE' if not missing else
-                       ('UPSTREAM-LAG:' if lag_only else 'UPSTREAM:') + ','.join(missing[:6]))
+                       ('UPSTREAM-SUBST:' if subst_only else
+                        'UPSTREAM-LAG:' if lag_only else 'UPSTREAM:') + ','.join(missing[:6]))
         rows.append(dict(eq_name=e['name'], line=e['line'], lhs=e['lhs'], section=e['section'],
                          in_regime0='TRUE', liveness=liveness, twin_eq=twin_eq,
                          relation=relation, twin_candidate=cand, blocker=blocker,
                          wave='', n_reads=len(e['reads']), reads=' '.join(sorted(e['reads'])),
                          n_reads_contemp=len(e['reads_contemp']),
-                         reads_contemp=' '.join(sorted(e['reads_contemp']))))
+                         reads_contemp=' '.join(sorted(e['reads_contemp'])),
+                         dead_edges=' '.join(sorted(e['dead'])), undiff=e['undiff']))
 
     # ---- topological levelling on the CONDENSATION -------------------------------------------
     # ⭐⭐⭐ WAVE IS COMPUTED FROM THE CONTEMPORANEOUS SET, AND FROM NOTHING ELSE. `wave` asks
@@ -548,6 +725,18 @@ def main():
     now = sum(r['blocker'] == 'NONE' for r in rows)
     print(f"coverage_inventory.csv written: {n} production equations in the REGIME=0 build")
     print(f"  LIVE {liv}   REPORTING-ONLY {n-liv}")
+    # ⭐ THE ZERO-EDGE PRUNE, REPORTED. A text edge multiplied by exactly 0 is not an edge; these
+    # counts are how you see the prune working rather than trusting that it did.
+    ndead = sum(len(r['dead_edges'].split()) for r in rows)
+    neqd  = sum(1 for r in rows if r['dead_edges'])
+    nund  = sum(1 for r in rows if r['undiff'])
+    print(f"  ZERO-EDGE PRUNE: {ndead} edge(s) in {neqd} equation(s) dropped -- production's"
+          f" coefficient is EXACTLY 0, so the edge is not in the graph (see `dead_edges`)")
+    if nund:
+        print(f"  ⚠ FAIL-SAFE: {nund} equation(s) could not be differentiated and KEPT every text"
+              f" edge: {' '.join(r['eq_name'] for r in rows if r['undiff'])}")
+    else:
+        print(f"  ✅ every equation differentiated; 0 fail-safe rows")
     print(f"  mapping ADJUDICATED {adj}/{n}   (UNADJUDICATED {n-adj})")
     print(f"  COVERAGE (relation=PORT) {prt}/{n} = {100.0*prt/n:.1f} %"
           f"   [+ SUBST {sub}, PARTIAL {par} -- counterpart present, fidelity NOT achieved]")

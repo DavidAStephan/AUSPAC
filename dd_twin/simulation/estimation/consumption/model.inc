@@ -35,5 +35,5 @@ AU_YH_RATIO = res_AU_YH_RATIO+a_yh_u*AU_U_GAP(-1)/100+rho_yh_aux*AU_YH_RATIO(-1)
 AU_TAU_PAYG_GAP = res_c_taupayg+rho_tau_PAYG*AU_TAU_PAYG_GAP(-1)+AU_Y_GAP(-1)*alpha_tau;
 
 [name='AU_DLN_C']
-AU_DLN_C = diff(log(AU_HH_COR));
+AU_DLN_C = diff(log(AU_HH_COR))+au_chi_csup*au_s_crent*(AU_YHAT_DW_GAP-AU_YHAT_DW_GAP(-1));
 

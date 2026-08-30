@@ -252,3 +252,40 @@ TRUE        dd_twin/blocks/supply.m|AU_Q_NM_DEM_L|cabbe87cbf   # M6 STAGE 8b TRA
 TRUE        dd_twin/blocks/supply.m|AU_Q_NMK_DEM_L|7be256d51a   # M6 STAGE 8b TRANCHE 2: control C5's claim that AU_Q_NMK_DEM_L is a LIVE object with data behind every leg, so a zero std would be a DEAD channel rather than a derived zero. Verified against the drivers: all ten (AU_DLN_C, AU_G, AU_IB, AU_IB_M, AU_IG, AU_IH, AU_K_DW_USE, AU_X, AU_X_AG_USE, AU_X_RES_USE) carry history from build_dbase.m, and every coefficient multiplying them is production's own non-zero share. Trap 29's boundary applied deliberately: the `> 0` form, not the `== 0` form the inert rows of earlier steps take.
 TRUE        dd_twin/blocks/supply.m|AU_Q_NMK_DEM_L|afc8b62e45   # M6 STAGE 8b TRANCHE 2: the block report's claim that nothing reads AU_Q_NMK_DEM_L, so zero parity legs are predicted to move. Verified STRUCTURALLY by control C2 (every non-comment supply.mod line mentioning the name is its declaration, its [name=] tag or its own LHS) and CONFIRMED by measurement: diff_legs.py reported 0 of 136 legs changed on verdict, peak quarter or value, against both a pre-run snapshot and git HEAD, while mod_sha1 moved 81c2819b66fc -> 0633c0ed9193.
 TRUE        dd_twin/blocks/supply.mod|AU_Q_NMK_DEM_L|727dab5cf6   # M6 STAGE 8b TRANCHE 2: the equation comment's claims. (a) THE MINING-CAPEX CANCELLATION — n_ib == phi_mcapex_nmk == 0.021478928388, read from the compiled production object and asserted by control C4, so the two dln_ib_m legs annihilate and both are written anyway on the AU_Q_NM_DEM_L / chi_wdrcap precedent. (b) THERE IS NO nmk CYCLE — theta_dem_nmk = 0 AND the edge is a lag; see the AU_Q_NMK_DEM_L|cabbe87cbf entry above for the two proofs. (c) THE DROPPED LEG — production's -theta_dem_nmk*yhat_nmk_dem(-1) is dropped because AU_YHAT_NMK_DEM does not exist, which is trap 11's boundary and is why the row is PARTIAL; control C3 asserts that absence so it FIRES the day the object is built.
+
+# ── M6 STAGE 8 ITEM B (2026-08-30) — consumption.mod's rent-leg unit note ─────────────────────
+# The comment claims supply.mod:783 already carries the identical au_chi_csup bracket into
+# AU_K_DW_USE, whose AU_K_DW_G is unambiguously FRACTION. All three verified from VALUES on the
+# dbase, not from the names: max|AU_K_DW_G| = 0.0039, max|AU_K_DW_USE| = 0.0059,
+# max|AU_YHAT_DW_GAP| = 0.0381 — every one O(1e-2), so fraction-class (a percent-class object of
+# the same economic size would be O(1)). Laws read from supply.mod:778 / :783 / :899.
+TRUE   dd_twin/blocks/consumption.mod|AU_K_DW_G|3b781ad94a
+TRUE   dd_twin/blocks/consumption.mod|AU_K_DW_USE|3b781ad94a
+TRUE   dd_twin/blocks/consumption.mod|AU_YHAT_DW_GAP|3b781ad94a
+
+# ---- ⭐⭐ M6 STAGE 8 ITEMS C + D (2026-08-30) --------------------------------------------------
+# ⭐⭐⭐ CHECK T EARNED ITS KEEP AGAIN, AND IN A FILE THIS STEP NEVER OPENED. Four claims in
+# supply.mod / supply.m read "AU_YHAT_NMK_DEM does not exist yet", and item D made every one of
+# them FALSE. They were REWRITTEN, not pinned away: a comment asserting an invariant is a
+# falsifiable claim about the code (§5 trap 13), and pinning a false claim SUPERSEDED would be
+# exactly the staleness this guard exists to stop. The rewritten text says what is now true —
+# the object exists in fiscal.mod and BUILD ORDER, not absence, is what defers the restore —
+# and the two entries below pin the amended paragraphs, which are SCOPED because they describe
+# a build-order fact rather than the joint model's reference graph.
+SCOPED dd_twin/blocks/supply.mod|AU_YHAT_NMK_DEM|150c94a4de   # the AMENDED paragraph. It no longer claims the object is absent; it states that THIS BLOCK cannot read it, which is a fact about run_pilot.m's order (fiscal is step 7f, supply step 4c) and about AU_NMK_RESID being built in fiscal.m — not a claim about AU_YHAT_NMK_DEM's drivers in the joint model. Verified from run_pilot.m:136/:168 and fiscal.m's [B1] section.
+SCOPED dd_twin/blocks/fiscal.mod|AU_YHAT_NMK_DEM|ae743b8b33   # fiscal.mod [D]'s header paragraph, same subject from the other side. It records the WITHDRAWAL of my own first reading (that AU_K_G_L is built in fiscal.m — build_dbase.m:1099 builds it in the DATA layer, 3 code-line occurrences, measured) and names the single remaining blocker. A build-order statement, not a driver claim.
+SCOPED dd_twin/blocks/fiscal.m|AU_K_G_L|126c75e666            # CONTROL C-D4's header, same paragraph, naming the three objects the withdrawn reading listed.
+SCOPED dd_twin/blocks/fiscal.m|AU_NMK_RESID|126c75e666        # same paragraph.
+SCOPED dd_twin/blocks/fiscal.m|AU_YHAT_NMK_DEM|126c75e666     # same paragraph.
+TRUE   dd_twin/blocks/fiscal.m|AU_NMK_RESID|9a8989cdc2        # the C-D4 report line: "AU_NMK_RESID still absent from build_dbase.m code". MEASURED, not asserted — the control itself computes it with a word-boundary regexp over comment-stripped lines and reads 0. That IS the claim.
+# ---- item C. AU_PI_IB's and AU_P_IB_L's drivers, and the piQ-substitution paragraph ------------
+TRUE   dd_twin/blocks/prices.mod|AU_PI_IB|0d66e052d3          # "AU_PI_M IS FROZEN, so AU_PI_IB moves only on its own residual." VERIFIED from the compiled joint model, not inferred: AU_PI_M is in consumption_joint.mod's varexo block (line 1583 region) and Check F lists it as one of the twin's two remaining frozen states. AU_PI_IB's only other drivers are its own lag and AU_PIBAR, so on any shock but res_AU_PI_IB and res_AU_PIBAR it is dead.
+TRUE   dd_twin/blocks/prices.mod|AU_PIBAR|e13353a967          # "the twin has no piQ NAME: its single inflation rate AU_PI_GAP + AU_PIBAR is 100*diff(log(AU_PQ))." VERIFIED from policy.mod:123, which defines AU_PI_GAP = 100*diff(log(AU_PQ)) - AU_PIBAR, so the sum is identically 100*diff(log(AU_PQ)). The claim is about what the twin CARRIES, and it is why alpha_pib*piQ is omitted rather than written as a substitute at weight zero.
+TRUE   dd_twin/blocks/prices.mod|AU_PI_GAP|e13353a967         # same paragraph, same verification.
+TRUE   dd_twin/blocks/prices.mod|AU_PQ|e13353a967             # same paragraph; AU_PQ is the VA price level the identity is built on.
+SCOPED dd_twin/blocks/prices.m|AU_PI_IB|18dde8a23c            # CONTROL C-C2's header. It is about alpha_pib and b_ECM_pib — PRODUCTION parameter values read via pprod — not about AU_PI_IB's drivers.
+SCOPED dd_twin/blocks/prices.m|AU_P_IB_L|18dde8a23c           # same paragraph.
+SCOPED dd_twin/blocks/prices.m|AU_P_IB_L|b06b64da1f           # CONTROL C-C1's header: a statement about the history satisfying a residual-free law, asserted on data at 1e-12, not a driver claim.
+SCOPED dd_twin/blocks/prices.m|AU_PI_IB|1e2468e13e            # the "NO DATA" construction note: a statement about the twin's PANEL (no business-investment deflator) and about the seeding choice, not about the equation's drivers.
+SCOPED dd_twin/blocks/prices.m|AU_PIBAR|0ed002b9c1            # the report block's piQ paragraph, the prices.m echo of prices.mod|e13353a967 above.
+SCOPED dd_twin/blocks/prices.m|AU_PI_GAP|0ed002b9c1           # same paragraph.

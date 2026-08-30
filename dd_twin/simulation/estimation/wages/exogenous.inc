@@ -1,4 +1,6 @@
 varexo
+	AU_DLN_KM
+	AU_IB_M
 	AU_PIBAR
 	AU_PQ
 	AU_PROD_TR

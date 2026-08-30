@@ -9,6 +9,7 @@ var
 	AU_TAU_PAYG_GAP
 	AU_U_GAP
 	AU_WB_L
+	AU_YHAT_DW_GAP
 	AU_YHAT_NM
 	AU_YH_RATIO
 	pe_c_tau

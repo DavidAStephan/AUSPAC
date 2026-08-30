@@ -878,9 +878,19 @@ for t = 2:numel(AU_QM_GAP)
     AU_QM_GAP(t) = rho_qm*AU_QM_GAP(t-1) + psi_qm_wd*yl/100;
 end
 dl = @(x) [NaN; diff(log(x))];
-AU_XDD = pprod('w_c')*pprod('mn_iad_cnr')*(dl(AU_HH_COR) - pprod('g_c')/100) + pprod('w_ib')*pprod('mn_iad_ib')*(dl(AU_IB) - pprod('g_ib')/100) ...
+% ⭐⭐⭐ M6 STAGE 8 ITEM B — AU_XDD IS NO LONGER FINISHED HERE. Production's dln_c carries a rent
+% leg chi_csup*s_crent*(yhat_dw_gap - yhat_dw_gap(-1)), and AU_XDD's consumption leg reads dln_c,
+% so AU_XDD now needs AU_YHAT_DW_GAP(t) -- which is `DW(t)`, computed INSIDE the M5 fixed point
+% below. Its only in-file reader is XRES(t), also inside that loop and AFTER KDWU(t), so the
+% rent term is added there and AU_XDD joins the fixed point.
+% ⛔ THE BASE STAYS OUT HERE ON PURPOSE. Computing the whole of AU_XDD inside the loop would
+% restrict it to t >= i0+1 and SHORTEN ITS PANEL; keeping the rent-free base full-length and
+% adding only the rent inside the loop leaves every period outside the recursion at rent = 0,
+% which is the same NaN-guard convention consumption.m applies to AU_DLN_C itself.
+AU_XDD_BASE = pprod('w_c')*pprod('mn_iad_cnr')*(dl(AU_HH_COR) - pprod('g_c')/100) + pprod('w_ib')*pprod('mn_iad_ib')*(dl(AU_IB) - pprod('g_ib')/100) ...
        + pprod('w_ih')*pprod('mn_iad_ih')*(dl(AU_IH) - pprod('g_ih')/100) + pprod('w_gc')*pprod('mn_iad_g')*(dl(AU_G) - pprod('g_g')/100) ...
        + pprod('chi_xddx')*pprod('mn_iad_xoth')*pprod('w_x')*(dl(AU_X) - pprod('g_x')/100);
+AU_XDD = AU_XDD_BASE;   % overwritten period-by-period inside the M5 loop
 
 % ======================================================================
 % M5 STEP B+C — THE MARKET DEMAND AGGREGATE, ON HISTORY.
@@ -938,6 +948,7 @@ for iter = 1:200
     KDWG(:) = NaN; KDWU(:) = NaN; XRES(:) = NaN; AGG(:) = 0; XAGC(:) = NaN; XAGU(:) = NaN;
     IADv(:) = NaN; IADE(:) = NaN; QDEM(:) = NaN; QABS(:) = NaN; YNMD(:) = NaN;
     NMK(:) = NaN; DW(:) = NaN;
+    AU_XDD = AU_XDD_BASE;                          % ITEM B: rent added per-t below
     i0 = find(isfinite(AU_QN_NM_L) & isfinite(dIADL) & isfinite(dIADE) & isfinite(dQNMC), 1);
     KDWG(i0) = 0; KDWU(i0) = 0; QABS(i0) = 0; NMK(i0) = 0; DW(i0) = 0; AGG(i0) = 0;
     QDEM(i0) = m5.w_qn_nm*AU_QN_NM_L(i0);          % seed so the gap starts at ~0
@@ -951,6 +962,13 @@ for iter = 1:200
         KDWG(t) = (1 - delta_h - m5.g_y/100)*KDWG(t-1) ...
                 + (delta_h + m5.g_y/100)*fin(dIH(t) - m5.g_ih/100);
         KDWU(t) = KDWG(t) + m5.chi_csup*(DW(t) - DW(t-1));
+        % ⭐ ITEM B: production's dln_c rent leg. NaN-guarded to 0 on the same convention as
+        % fin() uses on every other leg here, so a quarter without AU_YHAT_DW_GAP contributes
+        % nothing rather than poisoning the path. AU_XDD's consumption weight is
+        % w_c*mn_iad_cnr, which is the joint model's au_xdd_c (consumption_joint.mod:2066).
+        rdw = DW(t) - DW(t-1); if ~isfinite(rdw), rdw = 0; end
+        b_rent = m5.chi_csup*m5.s_crent*rdw;
+        AU_XDD(t) = AU_XDD_BASE(t) + pprod('w_c')*pprod('mn_iad_cnr')*b_rent;
         % [C] resource-export use (b_xres = 0; AU_S_GAP leg inert, bridge shown)
         sg = AU_S_GAP(t); if ~isfinite(sg), sg = 0; end
         XRES(t) = m5.eta_xm*fin(dQNMC(t)) + m5.b_xres*sg/100 ...
@@ -969,7 +987,7 @@ for iter = 1:200
         IADE(t) = fin(dIADE(t)) - g_iad_e;
         % [H] the demand aggregate. The mining-capex pair is written out and cancels.
         QDEM(t) = QDEM(t-1) ...
-          + m5.w_c*( m5.m_cnr*fin(dC(t) - m5.g_c/100) ...
+          + m5.w_c*( m5.m_cnr*fin(dC(t) + b_rent - m5.g_c/100) ...
                    + m5.s_crent*(m5.m_crent - m5.m_cnr)*KDWU(t) ) ...
           + m5.w_ib*m5.m_ib*( fin(dIB(t) - m5.g_ib/100) - m5.w_ib_m*fin(dIBM(t)) ) ...
           + m5.w_ib*m5.phi_mcapex_dom*m5.w_ib_m*fin(dIBM(t)) ...
@@ -996,6 +1014,12 @@ assert(abs(mean(YNMD(isfinite(YNMD)))) < 1e-10, ...
     'build_dbase: AU_YHAT_NM_DEM normalisation did not converge (mean %.3e)', ...
     mean(YNMD(isfinite(YNMD))));
 
+% ⭐ ITEM B: the rent leg as a full vector. DW is COMPLETE by here -- the M5 fixed point above
+% has converged -- so unlike AU_XDD this loop needs no re-ordering. NaN-guarded to 0 on the same
+% convention, so AU_YHAT_DOM's panel is unchanged.
+RENTV = m5.chi_csup*m5.s_crent*[NaN; DW(2:end) - DW(1:end-1)];
+RENTV = fillmissing(RENTV, 'constant', 0);
+
 % ---- M5 STEP D: yhat_nm and its expenditure chain (DECISION_RULE_M5D.md).
 % ⭑ The object that fills the h-vector's FIRST slot in production (h_pac_*_var_yhat_nm_lag_1,
 % 26.34 % of pQ_nm's |h|). Built INERT here — nothing reads AU_YHAT_NM; the expectation
@@ -1018,7 +1042,7 @@ for t = k0+1:nT
     IVG(t)  = IVS(t) - IVS(t-1);
     IVA(t)  = nf_ag*AGG(t);
     IVM(t)  = d5.chi_ivm*nf_m*fin(AU_QM_GAP(t)) + d5.chi_ivmcap*nf_m*fin(AU_QNM_CYC(t));
-    YDOM(t) = m5.w_c *fin(dC(t)  - m5.g_c/100) ...
+    YDOM(t) = m5.w_c *fin(dC(t) + RENTV(t) - m5.g_c/100) ...
             + m5.w_ib*fin(dIB(t) - m5.g_ib/100) ...
             + m5.w_ih*fin(dIH(t) - m5.g_ih/100) ...
             + (1 - d5.w_nm_g)*m5.w_gc*fin(dG(t)  - m5.g_g/100) ...

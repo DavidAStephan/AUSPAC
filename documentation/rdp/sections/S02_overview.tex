@@ -356,12 +356,12 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{304 endogenous variables} (240 declared, 64 preprocessor
-auxiliaries), \textbf{108 exogenous shocks} and \textbf{662 parameters}, across thirteen blocks
+The twin compiles to \textbf{311 endogenous variables} (247 declared, 64 preprocessor
+auxiliaries), \textbf{109 exogenous shocks} and \textbf{668 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
 % ⛔ CHECK I. These five numbers are READ from dd_twin/aux/twin_model_object.json (counts:
-% endo 304, orig_endo 240, aux 64, exo 108, param 662) after the M6 STAGE 8 DEEP PUSH TRANCHE B1
-% battery (mod_sha1 b4951bd33991), and
+% endo 311, orig_endo 247, aux 64, exo 109, param 668) after the M6 STAGE 8 ITEMS C+D battery
+% (mod_sha1 2e25c50f933a), and
 % they MOVE EVERY TIME A PORT LANDS. Superseded vintages: "155 (104 declared, 51 auxiliaries),
 % 50 exogenous shocks and 300 parameters" [superseded], from before M6 STAGES 1-5; then
 % "210 / 76 / 530" [superseded], correct for exactly as long as M6 STEP s_bar was the last
@@ -372,7 +372,29 @@ carrying \textbf{seven} error-correcting PAC hosts.%
 % "276 / 212 / 64 / 100 / 636" was NEVER WRITTEN, because STEP G2 corrected the sentence in the
 % same commit that made it stale -- the first step in this series to do so; then
 % "297 / 233 / 64 / 105 / 659" [superseded], correct until M6 STAGE 8 DEEP PUSH TRANCHE B1
-% landed seven INERT ports on 2026-08-30 (four in fiscal.mod, three in mining.mod) [current].
+% landed seven INERT ports on 2026-08-30 (four in fiscal.mod, three in mining.mod); then
+% "304 / 240 / 64 / 108 / 662" [superseded], correct until STAGE 8 STEP D2 added the mining-
+% investment wage spillover to wages.mod on 2026-08-30; then "304 / 240 / 64 / 108 / 663"
+% [superseded], correct until M6 STAGE 8 ITEMS C+D landed SEVEN inert ports on 2026-08-30 --
+% the BI-deflator pair pi_ib/p_IB_level in prices.mod and five of the non-market VA chain in
+% fiscal.mod [current].
+% ⭑ ITEMS C+D MOVED FOUR OF THE FIVE COUNTS, and the parameter count is again the one that
+% caught its own author out. ELEVEN parameter names were added across the two blocks, but FIVE
+% were already declared elsewhere in the twin (au_rho_nmk / au_beta_nmk_xed / au_beta_nmk_c at
+% supply.mod:296, au_w_qn_nmk / au_w_qn_nm at supply.mod:283), so the JOINT model gained six,
+% and a sixth row reverted under default 3.6 gave one back: 663 -> 668, against a
+% pre-registered 674. ⛔ EXACTLY the failure D2 recorded two steps earlier, and the lines that
+% refute it were read and quoted IN THE SAME SESSION while checking a shadow pair. A
+% measurement already taken is not evidence unless it is applied.
+% ⭑ exo 108 -> 109 is ONE residual, res_AU_PI_IB. Item D added FIVE equations and ZERO shocks,
+% because production's eps_nmk -- which drives three of its equations -- was recovered by
+% INVERTING the twin's already-ported AU_YHAT_NMK_GAP rather than by building a carrier
+% (measured exact at 2.1684e-18).
+% ⭑ D2 MOVED **ONE** COUNT AND ONLY ONE, and the reason is worth keeping: the leg needs TWO
+% parameters, au_wage_mspill and au_g_y, but au_g_y was ALREADY declared in four other blocks,
+% so the JOINT model gained one, not two. The step's own pre-registration predicted 664 and was
+% WRONG for exactly that reason. endo/orig_endo/aux/exo do not move: a new TERM in an existing
+% equation creates no variable, and diff(log(AU_IB_M)) already had its auxiliary from mining.
 % ⭐ aux stayed at 64 across all seven. It is a PREPROCESSOR OUTCOME and this file has now
 % been wrong about it three times, so it is never predicted -- only recorded after the run.
 % ⭐ STEP G2's numbers move for a reason worth recording: THREE parameters (au_c_dsr, au_c_dep,

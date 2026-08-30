@@ -55,6 +55,13 @@ AU_POT_TREND
 AU_NMK_RESID
 AU_DLN_G_REP
 AU_G_DEM_GAP
+// ---- M6 STAGE 8 ITEM D: the non-market (nmk) VA chain. au_pac.mod :2493 :3189 :2497
+// :2499 :3124, plus the eps_nmk carrier. See the [D] block at the foot of the model.
+AU_EPS_NMK
+AU_QN_NMK_L
+AU_YHAT_NMK_DEM
+AU_Q_NMK_L
+AU_DLN_Q_NMK
 AU_YSTAR_NMK_G
 AU_QN_G_L
 AU_QN_GC_TARGET
@@ -156,6 +163,13 @@ res_AU_PROP_H
 res_AU_DSR
 res_AU_FW
 res_AU_NMK_RESID       // M6 STAGE 8 B1 -- production's eps_y_nmk (au_pac.mod:2479)
+// ---- M6 STAGE 8 ITEM D: cross-block reads, resolved by the joint model exactly as
+// AU_YSTAR_L above. All five are built by blocks that run BEFORE fiscal in run_pilot.m
+// (supply is step 4c, fiscal is step 7f), so every one has a history when this block runs.
+AU_YHAT_NMK_GAP        // supply.mod:887, production's yhat_nmk_gap (au_pac.mod:2285)
+AU_YHAT_US             // PERCENT class -- the /100 bridge is visible at the point of use
+AU_YHAT_NM_DEM         // supply.mod:882
+AU_Q_NMK_DEM_L         // supply.mod:723, production's ln_Q_nmk_dem (au_pac.mod:3185)
 ;
 
 parameters
@@ -172,6 +186,12 @@ au_g_share
 // 1e-12; au_ig_tar_const is the one DECLARED NORMALISATION (a level, like au_fisc_tar_const).
 au_g_y au_rho_ig au_b_ig au_delta_k_g au_rho_nt au_kappa_qk_g au_chi_gnmk
 au_w_gc au_w_nm_g au_w_gi au_n_gi au_ig_tar_const
+// ---- M6 STAGE 8 ITEM D. All READ from model_object.json by fiscal.m via pprod and
+// asserted to 1e-12 (CONTROL C-D3); au_yhat_nmkdem_const is the one DECLARED
+// NORMALISATION, the au_yhat_nmdem_const idiom of supply.mod:880 applied to the
+// non-market sibling.
+au_rho_nmk au_beta_nmk_xed au_beta_nmk_c
+au_w_qn_nmk au_yhat_nmkdem_const
 // ---- M6 STAGE 7 STEP E. Every one READ from model_object.json by fiscal.m and asserted
 // to 1e-12, never typed. au_pcom_norm is the one DECLARED NORMALISATION (see [S16]).
 au_rho_i_asset au_w_F_ss au_w_G_ss au_w_N_ss
@@ -217,6 +237,13 @@ au_g_y = 0.75; au_rho_ig = 0.85; au_b_ig = 0.05; au_delta_k_g = 0.01229;
 au_rho_nt = 0.95; au_kappa_qk_g = 0.1079; au_chi_gnmk = 1.0;
 au_w_gc = 0.20; au_w_nm_g = 0.577098; au_w_gi = 0.04; au_n_gi = 0.019174845957;
 au_ig_tar_const = 0.0;
+
+// M6 STAGE 8 ITEM D placeholders — fiscal.m overwrites every one from the compiled model.
+au_rho_nmk = 0.2134;
+au_beta_nmk_xed = 0.08;
+au_beta_nmk_c = 0.12;
+au_w_qn_nmk = 0.1849;
+au_yhat_nmkdem_const = 0.0;   // DECLARED NORMALISATION, set by fiscal.m from the data. See [D2].
 
 // M6 STAGE 7 STEP E placeholders — fiscal.m overwrites every one from the compiled model.
 au_rho_i_asset = 0.983; au_w_F_ss = -7.0; au_w_G_ss = -0.9; au_w_N_ss = 0.0;
@@ -869,5 +896,143 @@ model;
   // fiscal.m's CONTROL B1-C2 asserts AU_G_GAP is still absent from this file.
   [name='AU_G_DEM_GAP']
   AU_G_DEM_GAP = AU_G_DEM_GAP(-1) + 100*(diff(log(AU_G)) - au_g_g/100);
+
+  // ==================================================================================
+  // [D] ⭐⭐⭐ M6 STAGE 8 ITEM D — THE NON-MARKET (nmk) VA CHAIN.
+  // au_pac.mod :2493 (ln_QN_nmk), :3189 (yhat_nmk_dem), :2497 (ln_Q_nmk), :2499
+  // (dln_Q_nmk) and :3124 (sup_rec_E), plus the eps_nmk carrier [D0].
+  //
+  // ⛔ THE CHAIN IS HERE AND NOT IN supply.mod, AND IT IS BUILD ORDER, NOT PREFERENCE.
+  // [D1] reads AU_K_G_L, AU_NMK_RESID and AU_POT_TREND's algebra, all constructed in
+  // fiscal.m, and AU_K_G_L descends from AU_IG which is THIS block's own behavioural
+  // equation ([F2]). fiscal is run_pilot.m's LAST block (step 7f) and supply is step 4c,
+  // so the chain can read supply's objects and supply can never read these.
+  //
+  // ⛔⛔ AU_Q_NMK_DEM_L's DROPPED LEG STAYS DROPPED, AND IT IS A DEFERRAL, NOT AN IMPOSSIBILITY.
+  // supply.mod:723 omits production's `- theta_dem_nmk*yhat_nmk_dem(-1)` because
+  // AU_YHAT_NMK_DEM did not exist. It exists NOW. ⛔ The first version of this comment said
+  // supply could never read it because AU_K_G_L / AU_NMK_RESID / AU_POT_TREND are all built in
+  // fiscal.m. THAT IS FALSE AND WAS WITHDRAWN BEFORE THE RESULT: build_dbase.m:1099 builds
+  // AU_K_G_L in the DATA layer, available to every block. ⭑ Exactly ONE object blocks it —
+  // AU_NMK_RESID, built in this file's [B1] section, hence absent from a COLD dbase at
+  // supply.m time. The route is short (move AU_NMK_RESID and AU_POT_TREND into build_dbase.m
+  // beside their only input AU_NMK_TREND, then relocate this chain to supply.mod) and its cost
+  // is a DATA-LAYER change for exactly ZERO numerical content, theta_dem_nmk being 0. §8 forbids
+  // recording a preference as an impossibility, so the row stays PARTIAL and the deferral is
+  // named. supply.m's CONTROL 8b2-C3 is untouched and still passes; fiscal.m's NEW CONTROL C-D4
+  // asserts the REAL precondition -- AU_NMK_RESID absent from build_dbase.m -- so the guard
+  // fires the day supply CAN read this chain rather than the day a string appears in a file.
+  //
+  // ⛔ UNITS: FRACTION throughout, the twin's convention, with every g_* bridged by a
+  // visible /100 and AU_YHAT_US (PERCENT) bridged where it is read. Production's whole
+  // nmk family is PERCENT; the twin's counterpart is production's / 100, exactly as
+  // AU_Q_NMK_DEM_L (supply.mod:723) and AU_YHAT_NM_DEM (supply.mod:882) already are.
+  // ⭑ NONE OF THE SIX IS READ BY ANYTHING LIVE. That is the tranche's whole prediction.
+
+  // [D0] ⭐⭐⭐ production's eps_nmk, AND IT NEEDS NO NEW RESIDUAL.
+  // eps_nmk drives THREE of production's equations — yhat_nmk_gap (:2285) at 1,
+  // yhat_nmk_dem (:3189) at w_qn_nmk and sup_rec_E (:3124) at phi_sup_rec*w_qn_nmk — and
+  // the twin's dd/PF container enforces ONE residual per equation. The obvious answer is a
+  // carrier variable (the AU_EPS_Q pattern, supply.mod:976). It is not needed, and the
+  // reason is mining.mod:415-434's, one level up: AU_YHAT_NMK_GAP (supply.mod:887) is
+  // production's :2285 ported WHOLE, so inverting it recovers the shock EXACTLY —
+  //   AU_EPS_NMK == res_AU_YHAT_NMK_GAP   at every date, identically.
+  // ⭑ MEASURED on dbase_updated.mat BEFORE this equation was written: max |residual| =
+  // 2.1684e-18. fiscal.m's CONTROL C-D1 re-measures it and carries the power test — every
+  // single-parameter perturbation of the three coefficients is >= 1e15 x larger.
+  // ⭐ Reading the inversion is STRICTLY BETTER than a carrier: supply.mod is not touched,
+  // no live equation is edited, no second residual is created, and nothing can drift by hand.
+  // ⛔ THE DEBT THIS CREATES IS GUARDED: CONTROL C-D1 asserts the identity to 1e-12, so if
+  // AU_YHAT_NMK_GAP ever gains a driver this stops being production's eps_nmk and the
+  // control fires instead of the error propagating.
+  [name='AU_EPS_NMK']
+  AU_EPS_NMK = AU_YHAT_NMK_GAP - au_rho_nmk*AU_YHAT_NMK_GAP(-1)
+             - au_beta_nmk_xed*AU_YHAT_US/100 - au_beta_nmk_c*AU_YHAT_NM_DEM(-1);
+
+  // [D1] au_pac.mod:2493  NON-MARKET POTENTIAL LEVEL
+  //   ln_QN_nmk = kappa_qk_g*ln_K_g(-1) + ln_nmk_resid
+  //             + (1-kappa_qk_g)*(ln_pot_trend + ln_QN_cyc(-1)) + kappa_qk_g*g_y.
+  // ⭑ THE COMPOSITE COLLAPSES, EXACTLY. ln_pot_trend(t) = ln_pot_trend(t-1) + g_y and
+  // ln_QN_cyc(t) = ln_QN_cyc(t-1) + (dln_y_star - g_y) (:2371), so their sum is the RAW
+  // potential level and ln_pot_trend(t) + ln_QN_cyc(t-1) == ln_QN(t-1) + g_y identically.
+  // The twin works in raw levels, so that composite IS AU_YSTAR_L(-1) + au_g_y/100 and
+  // AU_POT_TREND is not needed here — which is what [B1a]'s own comment predicted.
+  // ⛔⛔ THIS ROW IS `SUBST`, NOT `PORT`, AND THE ALGEBRA ABOVE IS NOT WHY. The algebra is
+  // exact; the OBJECT substituted into it is not production's. AU_YSTAR_L is the twin's CES
+  // potential and the pin already adjudicates it SUBST for ln_QN_cyc, so this row INHERITS
+  // that verdict. An argued SUBST beats an unargued PORT (default 3.2).
+  // ⭐ AU_K_G_L HAD ZERO READERS UNTIL THIS LINE. fiscal.m's CONTROL C-D2 is the structural
+  // proof of that, measured before the edit: three comment-stripped occurrences, all of them
+  // its own declaration, tag and law.
+  [name='AU_QN_NMK_L']
+  AU_QN_NMK_L = au_kappa_qk_g*AU_K_G_L(-1) + AU_NMK_RESID
+              + (1 - au_kappa_qk_g)*(AU_YSTAR_L(-1) + au_g_y/100)
+              + au_kappa_qk_g*au_g_y/100;
+
+  // [D2] au_pac.mod:3189  REALIZED NON-MARKET GAP
+  //   yhat_nmk_dem = ln_Q_nmk_dem - w_qn_nmk*ln_QN_nmk + w_qn_nmk*eps_nmk.
+  // ⭑ au_yhat_nmkdem_const IS A DECLARED NORMALISATION, NOT A PORTED VALUE, and it is the
+  // au_yhat_nmdem_const idiom of supply.mod:880 applied to the non-market sibling: the twin's
+  // AU_QN_NMK_L is a RAW log level (AU_YSTAR_L carries au_ces_gamma_l) while AU_Q_NMK_DEM_L
+  // is a deviation, so the difference of the two carries a level offset production does not
+  // have. fiscal.m sets it by zero-meaning the gap on history. That is production's SS = 0,
+  // arrived at by normalisation rather than by construction, and it is DISCLOSED rather
+  // than absorbed.
+  [name='AU_YHAT_NMK_DEM']
+  AU_YHAT_NMK_DEM = au_yhat_nmkdem_const + AU_Q_NMK_DEM_L
+                  - au_w_qn_nmk*AU_QN_NMK_L + au_w_qn_nmk*AU_EPS_NMK;
+
+  // [D3] au_pac.mod:2497  ln_Q_nmk = ln_QN_nmk + yhat_nmk_dem/w_qn_nmk.
+  // Realised non-market VA level = its potential plus the gap, re-scaled out of the
+  // VA-weighted gap into own-sector units. Production's division, verbatim.
+  [name='AU_Q_NMK_L']
+  AU_Q_NMK_L = AU_QN_NMK_L + AU_YHAT_NMK_DEM/au_w_qn_nmk;
+
+  // [D4] au_pac.mod:2499  dln_Q_nmk = ln_Q_nmk - ln_Q_nmk(-1).
+  // ⚠ Written as an explicit lag difference rather than diff(...) so it creates no auxiliary
+  // variable, the mining [B1e] idiom. ⛔ Production's ONLY reader of this object is ln_N_nmk
+  // (:2501), which is HELD BACK: it reads dln_lambdaN, a SUBST, and it is the one
+  // IRF-moving row of the chain because it feeds ln_n_level at share_n_nmk. Inertness is
+  // not a reason to refuse the port (§8); it IS a reason to say so here.
+  [name='AU_DLN_Q_NMK']
+  AU_DLN_Q_NMK = AU_Q_NMK_L - AU_Q_NMK_L(-1);
+
+  // [D5] ⛔⛔⛔ au_pac.mod:3124 sup_rec_E — BUILT, MEASURED, AND REVERTED. NOT a refusal on
+  // impossibility: the equation ported cleanly and every other check passed. It broke a WALL,
+  // and the wall is what took the judgement out of my hands (default 3.6).
+  //   AU_SUP_REC_E = au_phi_sup_rec*(au_w_qn_nm*AU_EPS_Q + au_w_qn_nmk*AU_EPS_NMK);
+  // Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ratchet at pin — and
+  // pf_phase2_probe.m:259's LIVE SEED assertion, WHICH PASSED AT 1.012e-14 THE RUN BEFORE,
+  // failed at CORRECTNESS relres = 2.600e-03 on AU_SUP_REC_E @Q187 against a wall of 1e-10.
+  // The probe then stopped, taking LEG B, the terminal-condition table and LEG C with it —
+  // 170 lines of evidence a later session needs.
+  //
+  // ⭐⭐⭐ THE CAUSE IS A MEASUREMENT ARTEFACT, AND IT IS THE MIRROR IMAGE OF THE ONE §1.-95
+  // FIXED. pf_resid_twin.m:19-21 scales each equation's residual by "the largest absolute
+  // value, over t-1/t/t+1, of the endogenous variables that actually appear in it", and guards
+  // the degenerate case with S(S == 0 | ~isfinite(S)) = 1. ⛔ THAT GUARD CATCHES ONLY
+  // **EXACTLY** ZERO. This equation's three variables are all NEAR zero and none is exactly
+  // zero, so the denominator sits around 1e-7 while the numerator sits at the solver's ordinary
+  // absolute floor (1.746e-10 — the same order the probe reports as `ok = true` for the whole
+  // system in the very same line). ⇒ THE SOLVE IS AS ACCURATE AS IT ALWAYS WAS; the RATIO is
+  // not. §1.-95 replaced an ABSOLUTE wall because an absolute wall is meaningless on a
+  // HUGE-scale equation. A RELATIVE wall is meaningless on a NEAR-ZERO-scale one, and this is
+  // the twin's first equation small enough to show it.
+  //
+  // ⚖ WHY REVERTED RATHER THAN DISCLOSED. Default 3.4 (disclose and keep) governs a RATCHET on
+  // a port step; 3.6 governs a WALL, and the driver's own test settles which this is — "does a
+  // script compute a pass/fail flag from it?" pf_phase2_probe.m:259 is an assert.
+  // ⛔ A wall exists precisely so that "it failed for a benign reason" is not the porter's call.
+  // The row is worth ONE coverage point and both its inputs are identically zero on history, so
+  // nothing was bought with it; the probe's three lost legs are a real cost.
+  // ⭑ WHAT WOULD LET IT LAND, for whoever owns STAGE 8d: widen pf_resid_twin.m's degenerate
+  // guard from S == 0 to a scale FLOOR, so an equation whose own variables sit at the solver's
+  // noise level is judged ABSOLUTELY rather than relatively. That is a change to the PROBE, it
+  // must be argued on its own evidence, and it must not be smuggled in under a port.
+  // ⚠ AU_EPS_NMK [D0] STAYS, and that was CHECKED not assumed: it is read by [D2], and its own
+  // equation carries AU_YHAT_US, which is PERCENT-class and O(1), so its scale is nowhere near
+  // this wall. So are AU_QN_NMK_L, AU_YHAT_NMK_DEM and AU_Q_NMK_L (all O(5)) and AU_DLN_Q_NMK
+  // (which carries AU_Q_NMK_L). AU_SUP_REC_E was the only new equation ALL of whose variables
+  // sit at the noise floor, and it is the only one that tripped.
 
 end;

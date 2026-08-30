@@ -25,3 +25,9 @@ AU_PIQ_PHIL_REP = au_lambda_yed*AU_PIQ_PHIL_REP(-1)+AU_PIBAR*(1-au_lambda_yed)+A
 [name='AU_TAU_GST_LIVE', rename='AU_TAU_GST_tmp->AU_TAU_GST_GAP']
 AU_TAU_GST_GAP = res_pq_taugst+au_tau_gst_rho*AU_TAU_GST_GAP(-1)+au_tau_gst_y*AU_Y_GAP(-1);
 
+[name='AU_PI_IB']
+AU_PI_IB = au_rho_pib*AU_PI_IB(-1)+AU_PI_M*au_beta_pib_m+AU_PIBAR*(1-au_rho_pib-au_alpha_pib-au_beta_pib_m)+res_AU_PI_IB;
+
+[name='AU_P_IB_L']
+AU_P_IB_L = AU_P_IB_L(-1)+AU_PI_IB-AU_PIBAR+au_piss_au;
+

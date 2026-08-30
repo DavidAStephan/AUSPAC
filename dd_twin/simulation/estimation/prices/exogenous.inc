@@ -8,10 +8,12 @@ varexo
 	AU_PIQ_PHIL_REP
 	AU_PIW_GAP
 	AU_PI_GAP
+	AU_PI_IB
 	AU_PI_M
 	AU_PQ_HAT
 	AU_PQ_O
 	AU_PROD_TR
+	AU_P_IB_L
 	AU_QM_GAP
 	AU_RKB_GAP
 	AU_S_GAP
@@ -27,6 +29,7 @@ varexo
 	AU_YHAT_US
 	AU_Y_GAP
 	res_AU_PIW_GAP
+	res_AU_PI_IB
 	res_AU_PQ
 	res_AU_PQ_O
 	res_b_pqhat

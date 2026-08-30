@@ -33,7 +33,25 @@
 //   lambda_rw     0.03     -> au_w_rw_gap   on diff(AU_RW_L(-1))   1:1 (S-3(e) at P55, now paid)
 //   lambda_rw_lvl 0.055    -> au_ecm_pac_w  on AU_RW_L(-1)         1:1 (name kept)
 //   gamma_w       0        -> no leg (DEAD in production)
-//   kappa_spill*share_n_m 0.007816 -> NOT PORTED: no mining capital stock in the twin (S-3(d))
+//   kappa_spill*share_n_m 0.007816 -> au_wage_mspill  on (diff(log(AU_IB_M)) - au_g_y/100
+//                             - AU_DLN_KM)   1:1, no net bridge
+// ⭑⭑ M6 STAGE 8 D2 (2026-08-30) PORTED THE MINING-INVESTMENT WAGE SPILLOVER, and the line
+// above replaces one that read "NOT PORTED: no mining capital stock in the twin (S-3(d))".
+// That sentence was WRONG, and mining.m:139 had already said so in as many words: mining.mod
+// carries AU_DLN_KM (:329, production's dln_k_m PIM :2409 verbatim), AU_DLN_KM_L1..L15, and
+// AU_KM_L (:408). kappa_spill = 0.3908 and share_n_m = 0.02 are BOTH compiled and NEITHER is
+// zero, so the omission was §6.1's inverse error class -- a non-zero production coefficient
+// proving a twin leg missing -- and coverage_map_pin.txt:105 already named it as one of the
+// two reasons pi_w is PARTIAL. (The other, the -kappa_w*pv_u_gap substitution, STANDS: this
+// port does NOT lift pi_w to PORT and COVERAGE does not move.)
+//   TWO THINGS THE TERM DEPENDS ON, both asserted by wages.m rather than assumed:
+//   * NO NET UNIT BRIDGE. Production's pi_w is PERCENT and its leg carries an explicit *100 on
+//     a fraction bracket; this LHS is diff(log(AU_W)), i.e. pi_w/100. The two cancel EXACTLY,
+//     so the coefficient is kappa_spill*share_n_m UNRESCALED. A /100 here would be 100x wrong.
+//   * THE DE-DRIFT IS REQUIRED. production's dln_ib_m has SS 0 (:2401 puts the drift in the
+//     level); the twin's diff(log(AU_IB_M)) has SS au_g_y/100. mining.mod:329 de-drifts it in
+//     exactly this way inside the PIM, and that is the form reused here. Without it the leg
+//     would add a CONSTANT to steady-state wage inflation.
 // AU_RW_L = log(AU_W) - log(AU_PQ) - AU_PROD_TR - au_wage_tar_const is production's
 // ln_rw_level in LOG units (the real product wage net of trend productivity, as a deviation
 // from its estimated mean). Its constant is the OLS markup the twin has always estimated for
@@ -65,6 +83,8 @@ AU_PQ
 AU_U_GAP
 AU_PROD_TR
 AU_PIBAR
+AU_IB_M
+AU_DLN_KM
 res_AU_W
 res_AU_W_O
 ;
@@ -81,6 +101,8 @@ au_w_anchor
 au_w_rw_gap
 au_w_hom
 au_w_prod_tr
+au_wage_mspill
+au_g_y
 ;
 
 // Placeholders — every ported value is OVERWRITTEN by wages.m from model_object.json.
@@ -97,6 +119,9 @@ au_wage_tar_const = 0.0;
 
 au_w_hom     = 1.0;
 au_w_prod_tr = 1.0;
+
+au_wage_mspill  = 0.007816;   // kappa_spill*share_n_m, OVERWRITTEN by wages.m
+au_g_y       = 0.75;       // production's g_y, %/q; the de-drift only (mining.mod:329's idiom)
 
 // The companion of the wage norm (kept for STEP 5 / the inversion; no PAC reads it now).
 var_model(model_name = esat_w, eqtags = ['AU_W_O']);
@@ -120,6 +145,7 @@ model;
   + au_w_slack*AU_U_GAP(-1)
   - au_w_rw_gap*diff(AU_RW_L(-1))
   - au_ecm_pac_w*AU_RW_L(-1)
+  + au_wage_mspill*(diff(log(AU_IB_M)) - au_g_y/100 - AU_DLN_KM)
   + res_AU_W;
 
   // The O-target's structural equation (kept): the wage norm is the price level times

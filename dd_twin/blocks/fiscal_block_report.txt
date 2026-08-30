@@ -1,5 +1,5 @@
 dd-twin fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-08-30 12:17:34
+run stamp: 2026-08-30 19:06:13
 estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -278,5 +278,55 @@ PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
   ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the four, so
   the tranche predicts 0 of 136 parity legs move. Recording it here so a later
   reader knows the zero was PREDICTED, not discovered.
+
+=== M6 STAGE 8 ITEM D: THE NON-MARKET (nmk) VA CHAIN, FIVE INERT PORTED ROWS ===
+  au_pac.mod:2493 ln_QN_nmk     -> AU_QN_NMK_L     (SUBST: inherits AU_YSTAR_L)
+  au_pac.mod:3189 yhat_nmk_dem  -> AU_YHAT_NMK_DEM (PORT + declared normalisation)
+  au_pac.mod:2497 ln_Q_nmk      -> AU_Q_NMK_L      (PORT)
+  au_pac.mod:2499 dln_Q_nmk     -> AU_DLN_Q_NMK    (PORT; explicit lag, no aux var)
+  and the eps_nmk INVERSION AU_EPS_NMK, which is not a production equation.
+  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod from the compiled model:
+  au_rho_nmk               = +0.2134   <- production rho_nmk
+  au_beta_nmk_xed          = +0.08   <- production beta_nmk_xed
+  au_beta_nmk_c            = +0.12   <- production beta_nmk_c
+  au_w_qn_nmk              = +0.1849   <- production w_qn_nmk
+  au_kappa_qk_g            = +0.1079   <- production kappa_qk_g
+  DECLARED NORMALISATION, not a ported value (the au_yhat_nmdem_const idiom):
+  au_yhat_nmkdem_const     = +0.9153196757526553   <- zero-means the gap on history
+  history window: 1993Q3..2026Q1
+  CONTROL C-D1 (eps_nmk inversion EXACT: max |x| 2.168e-18 < 1e-12)          : PASS
+  CONTROL C-D1 POWER (same inversion at rho = 0: max |x| 2.499e-03 > 1e-6)   : PASS
+  CONTROL C-D2 (AU_QN_NMK_L's law READS AU_K_G_L(-1) -- its first reader) : PASS
+  CONTROL C-D3 (6 coefficients == pprod to 1e-12, worst 0.000e+00)            : PASS
+  CONTROL C-D4 (AU_NMK_RESID still absent from build_dbase.m code)       : PASS
+  ⭐ C-D1 CARRIES ITS OWN POWER TEST because a zero is only evidence if a
+  non-zero was possible. Measured before it was written: true 2.1684e-18 against
+  rho=0 2.4994e-03, beta_nmk_xed=0 7.0644e-03, beta_nmk_c=0 7.5860e-03.
+  ⭐ AU_EPS_NMK NEEDS NO CARRIER AND NO NEW RESIDUAL. Production's eps_nmk drives
+  THREE equations and the container forbids one residual in two; inverting
+  AU_YHAT_NMK_GAP (supply.mod:887) recovers it EXACTLY, so supply.mod is not
+  touched at all. The mining [B1] idiom, one level up.
+  ⛔⛔⛔ A SIXTH ROW, sup_rec_E (au_pac.mod:3124), WAS BUILT AND THEN REVERTED, AND
+  IT IS NOT A REFUSAL ON IMPOSSIBILITY -- IT PORTED CLEANLY AND BROKE A WALL.
+  Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ratchet at pin, and
+  pf_phase2_probe.m:259 -- which PASSED at relres 1.012e-14 the run before -- failed
+  at CORRECTNESS relres 2.600e-03 on AU_SUP_REC_E @Q187 against a 1e-10 wall, then
+  stopped, taking LEG B, the terminal-condition table and LEG C with it.
+  ⭐ CAUSE, and it is the MIRROR IMAGE of the artefact 1.-95 fixed: pf_resid_twin.m
+  divides each residual by its own equation's scale and guards only S == 0 EXACTLY.
+  sup_rec_E's three variables are all NEAR zero and none is exactly zero, so the
+  denominator is ~1e-7 while the numerator is the solver's ordinary absolute floor
+  (1.746e-10 -- reported `ok = true` for the whole system on the same line). An
+  ABSOLUTE wall is meaningless on a huge-scale equation; a RELATIVE one is
+  meaningless on a near-zero-scale one. Reverted under default 3.6 -- walls block,
+  and "it failed for a benign reason" is not the porter's call. See fiscal.mod [D5].
+  ⛔ AU_Q_NMK_DEM_L's DROPPED LEG STAYS DROPPED and dln_Q_nmk_dem stays PARTIAL.
+  This is a DEFERRAL WITH A NAMED COST, not an impossibility: build_dbase.m:1099
+  builds AU_K_G_L in the data layer, so only AU_NMK_RESID -- built HERE -- keeps
+  the chain out of supply. Moving it to build_dbase.m is a DATA-LAYER change for
+  exactly zero numerical content (theta_dem_nmk = 0), which the principal owns.
+  CONTROL C-D4 watches that precondition, so it fires the day the deferral ends.
+  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the five, so
+  this tranche shares TRANCHE B1's prediction -- 0 of 136 parity legs move.
 
 FISCAL BLOCK: PORTED

@@ -274,11 +274,26 @@ au_c_w
 au_c_dsr
 au_c_dep
 au_c_trwb
+// ⭐ M6 STAGE 8 ITEM B — the rent leg of production's dln_c. Both are PORTED and both already
+// exist in the joint model (supply.mod:231/233), so duplicating the declaration here adds NO
+// parameter to the joint count: trap 35's remedy, since a block compiles against its OWN .mod.
+// ⭑ Names checked against all 663 compiled twin parameters in BOTH directions before the first
+// compile — neither contains, nor is contained by, any other (this block runs dyn_ols, which
+// resolves by substring, so short-inside-long would have been the dangerous direction).
+au_chi_csup
+au_s_crent
 ;
 
 @#for el in 1:length(pac_params)
 @{pac_params[el]} = @{pac_vals[el]};
 @#endfor
+
+// ⭐ ITEM B: values are supply.mod:285/288's literals VERBATIM. consumption.m's control B-C4
+// asserts both against production's own chi_csup / s_crent, so the inline rent leg that
+// data/build_dbase.m must recompute (it runs before every block and cannot read dbase.AU_DLN_C)
+// cannot silently diverge from the parameterised one here.
+au_chi_csup = 1;
+au_s_crent = 0.217552;
 
 au_hh_ocor_drift = 0.005;
 au_hh_ocor_ar_L1 = 0.30;
@@ -698,12 +713,19 @@ model;
   // This equation carries no such term. AU_YHAT_DW_GAP is a live twin state and au_chi_csup /
   // au_s_crent are live twin parameters USED ELSEWHERE (supply.mod's AU_Q_NM_DEM_L), so the leg is
   // PORTABLE and simply absent. It was invisible while the object had no name.
-  // ⇒ THIS ROW IS `PARTIAL`, not PORT, and the missing term is named rather than left implicit.
-  // ⛔ THE LEG IS NOT ADDED HERE. Wiring a live channel into consumption growth MOVES IRFs, and a
-  // port step whose pre-registered prediction is "nothing moves" is the wrong place for it (G23's
-  // doctrine: do not fix a seam inside a port step). It is recorded for its own step.
+  // ⇒ ⭐ M6 STAGE 8 ITEM B: THE LEG IS NOW HERE. It was recorded above for its own step and this
+  // is that step. Ported term-for-term, UNBRIDGED: supply.mod:783 already carries the identical
+  // bracket au_chi_csup*(AU_YHAT_DW_GAP - AU_YHAT_DW_GAP(-1)) into AU_K_DW_USE, whose AU_K_DW_G is
+  // unambiguously FRACTION, and check_belief_fidelity.py's BRIDGE dict has no entry for
+  // yhat_dw_gap (missing = same class, measured state ratio exactly 1.00). NO /100.
+  // ⛔ THE COST IS NOT IN THIS FILE. AU_DLN_C is read by SIX RESIDUAL-FREE IDENTITIES whose
+  // histories are hand-built in THREE other files -- data/build_dbase.m (twice), blocks/fiscal.m,
+  // blocks/supply.m (twice) -- and a residual-free identity has NOTHING to absorb a history that
+  // disagrees with its equation. A first attempt (D3) added this one term without them and died on
+  // WALL 1 with 46 of 58 series degrading at once. Those six, and the FIVE second-round identities
+  // that read them, are verified by dd_twin/aux/check_identity_histories.py (CHECK H).
   [name='AU_DLN_C']
-  AU_DLN_C = diff(log(AU_HH_COR));
+  AU_DLN_C = diff(log(AU_HH_COR)) + au_chi_csup*au_s_crent*(AU_YHAT_DW_GAP - AU_YHAT_DW_GAP(-1));
 
   // P52: PRIVATE DOMESTIC POTENTIAL INCOME — the level whose log-linearisation is
   // production's live c_hat income base (ln_QN_cyc − ln_QN_g)/norm_c_inc. Aggregate

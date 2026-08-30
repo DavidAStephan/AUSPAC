@@ -85,6 +85,17 @@ e7ok = true(nT,1);
 for k = 1:numel(e7in), e7ok = e7ok & isfinite(E.(e7in{k})); end
 % growth terms need t-1 as well
 e7ok(2:end) = e7ok(2:end) & e7ok(1:end-1);  e7ok(1) = false;
+% ⛔⛔⛔ M6 STAGE 8 ITEM B — AU_DLN_C IS LOADED **AFTER** e7ok AND DELIBERATELY NOT IN e7in.
+% Putting it in the list SHIFTS THE WHOLE FISCAL WINDOW BY ONE QUARTER, and this is measured,
+% not feared. AU_DLN_C is a growth object so it is NaN at t=1; the shift on the line above reads
+% e7ok(1:end-1) BEFORE e7ok(1) is forced false, so a t=1 NaN propagates into e7ok(2) and moves
+% e7t0. Every accumulator in the SCC loop below (gdr, bG, bF, bH, wG, ...) then integrates over
+% a different span. Measured cost of getting this wrong: AU_REV_RES_GAP 1.11e-15 -> 1.212e+00,
+% AU_B_F -> 9.663e-03, AU_B_H -> 4.700e-03 — and that last number is EXACTLY the residual the
+% reverted D3 attempt recorded for AU_B_H, so this is very likely what D3 hit as well.
+% ⭑ The window must be set by the DATA the accounts need, not by a derived series that carries a
+% differencing NaN. AU_DLN_C is finite wherever AU_HH_COR's growth is, which e7ok already covers.
+E.AU_DLN_C = dbase.AU_DLN_C.data;
 e7t0 = find(e7ok, 1, 'first'); e7t1 = find(e7ok, 1, 'last');
 assert(~isempty(e7t0) && e7t1 > e7t0 + 8, 'fiscal STEP E: no usable window for the accounts');
 
@@ -124,7 +135,11 @@ for t = e7t0:e7t1
 
     dlnG  = log(E.AU_G(t))  - log(E.AU_G(t-1));
     dlnIG = log(E.AU_IG(t)) - log(E.AU_IG(t-1));
-    dlnC  = log(E.AU_HH_COR(t)) - log(E.AU_HH_COR(t-1));
+    % ⭐ M6 STAGE 8 ITEM B: production's dln_c carries a rent leg, so this leg must READ the
+    % named object rather than rebuild it from AU_HH_COR. AU_B_H is a RESIDUAL-FREE identity --
+    % it has nothing to absorb a history that disagrees with consumption_joint.mod:2135 -- and
+    % so are AU_W_H_GAP and AU_B_ROW, which this same SCC loop computes downstream of dlnC.
+    dlnC  = E.AU_DLN_C(t);
     dlnIB = log(E.AU_IB(t)) - log(E.AU_IB(t-1));
     dlnIH = log(E.AU_IH(t)) - log(E.AU_IH(t-1));
 
@@ -491,6 +506,146 @@ assert(b1_hits == 0, ...
 b1_win = sprintf('%s..%s', char(dbase.dates(b1t0)), char(dbase.dates(b1t1)));
 
 
+% ======================================================================================
+% M6 STAGE 8 ITEM D — THE NON-MARKET (nmk) VA CHAIN (au_pac.mod :2493 :3189 :2497 :2499
+% :3124) plus the eps_nmk inversion [D0].
+% ⛔ STILL ABOVE EVERY dyn_ols CALL IN THIS FILE (run-rule 13): dyn_ols PARSES the .mod, so
+% the six new endogenous names must already exist in dbase when it runs.
+% ⭑ THE PREDICTION THESE SIX SHARE with item C's two: nothing live reads any of them, so 0 of
+% 136 parity legs move while mod_sha1 and the counts line both change (trap 25).
+% ⛔⛔ TRAP 10 IS WHY THIS SECTION BUILDS ITS OWN WINDOW GATE AND TOUCHES NEITHER e7in NOR
+% b1_ok. A NaN at t=1 dropped into an existing gate list shifts that gate's whole sample by a
+% quarter -- measured at item A as AU_REV_RES_GAP 1.11e-15 -> 1.212e+00. The gate below is
+% built from the DATA, separates the CONTEMPORANEOUS reads from the LAGGED ones, and is used
+% by nothing else.
+% ======================================================================================
+d8map = {'rho_nmk','au_rho_nmk'; 'beta_nmk_xed','au_beta_nmk_xed'; 'beta_nmk_c','au_beta_nmk_c'; ...
+         'w_qn_nmk','au_w_qn_nmk'; 'kappa_qk_g','au_kappa_qk_g'; 'g_y','au_g_y'};
+d8worst = 0; d8worstname = '';
+for k = 1:size(d8map, 1)
+    set_param_value(d8map{k,2}, pprod_e(d8map{k,1}));
+    d = abs(pval(d8map{k,2}) - pprod_e(d8map{k,1}));
+    if d > d8worst, d8worst = d; d8worstname = d8map{k,2}; end
+end
+assert(d8worst < 1e-12, ...
+    'fiscal D (C-D3): port failed, worst |diff| %.3e on %s', d8worst, d8worstname);
+
+d8_rho  = pval('au_rho_nmk');   d8_bxed = pval('au_beta_nmk_xed');
+d8_bc   = pval('au_beta_nmk_c'); d8_wnmk = pval('au_w_qn_nmk');
+d8_kqk  = pval('au_kappa_qk_g'); d8_gy   = pval('au_g_y')/100;   % FRACTION bridge, visible
+
+d8_yg  = dbase.AU_YHAT_NMK_GAP.data;   d8_yus = dbase.AU_YHAT_US.data;
+d8_ynd = dbase.AU_YHAT_NM_DEM.data;    d8_qd  = dbase.AU_Q_NMK_DEM_L.data;
+d8_kg  = dbase.AU_K_G_L.data;          d8_nr  = dbase.AU_NMK_RESID.data;
+d8_ys  = dbase.AU_YSTAR_L.data;
+
+% ⭑ THE GATE, SPLIT THE WAY THE EQUATIONS READ. Contemporaneous reads must be finite at t;
+% lagged reads must be finite at t-1. Written this way rather than as one AND-shifted mask so
+% that AU_YSTAR_L's terminal NaN costs the window nothing it is not actually owed.
+d8_now = isfinite(d8_yg) & isfinite(d8_yus) & isfinite(d8_nr) & isfinite(d8_qd);
+d8_lag = isfinite(d8_yg) & isfinite(d8_ynd) & isfinite(d8_kg) & isfinite(d8_ys);
+d8_ok  = false(nT, 1);
+d8_ok(2:end) = d8_now(2:end) & d8_lag(1:end-1);
+d8t0 = find(d8_ok, 1, 'first'); d8t1 = find(d8_ok, 1, 'last');
+assert(~isempty(d8t0) && d8t1 > d8t0 + 8, 'fiscal D: no usable window');
+
+d8_eps = nan(nT,1); d8_qn = nan(nT,1); d8_raw = nan(nT,1);
+for t = find(d8_ok).'
+    % [D0] production's eps_nmk, recovered by inverting AU_YHAT_NMK_GAP (supply.mod:887)
+    d8_eps(t) = d8_yg(t) - d8_rho*d8_yg(t-1) ...
+              - d8_bxed*d8_yus(t)/100 - d8_bc*d8_ynd(t-1);
+    % [D1] ln_QN_nmk, with ln_pot_trend + ln_QN_cyc(-1) collapsed to AU_YSTAR_L(-1) + g_y
+    d8_qn(t)  = d8_kqk*d8_kg(t-1) + d8_nr(t) ...
+              + (1 - d8_kqk)*(d8_ys(t-1) + d8_gy) + d8_kqk*d8_gy;
+    % [D2] the gap, before its declared normalisation
+    d8_raw(t) = d8_qd(t) - d8_wnmk*d8_qn(t) + d8_wnmk*d8_eps(t);
+end
+
+% ⭑ THE DECLARED NORMALISATION (supply.mod:880's au_yhat_nmdem_const idiom). AU_QN_NMK_L is a
+% RAW log level and AU_Q_NMK_DEM_L is a deviation, so their difference carries a level offset
+% production does not have. Zero-meaned on history: production's SS = 0, reached by
+% normalisation rather than construction, DISCLOSED rather than absorbed.
+d8_const = -mean(d8_raw(d8_ok));
+set_param_value('au_yhat_nmkdem_const', d8_const);
+d8_yd = d8_raw + d8_const;
+d8_q  = d8_qn + d8_yd/d8_wnmk;                               % [D3] ln_Q_nmk
+d8_dq = nan(nT,1); d8_dq(2:end) = d8_q(2:end) - d8_q(1:end-1);   % [D4] dln_Q_nmk
+
+dbase.AU_EPS_NMK      = dseries(d8_eps, dbase.dates(1), 'AU_EPS_NMK');
+dbase.AU_QN_NMK_L     = dseries(d8_qn,  dbase.dates(1), 'AU_QN_NMK_L');
+dbase.AU_YHAT_NMK_DEM = dseries(d8_yd,  dbase.dates(1), 'AU_YHAT_NMK_DEM');
+dbase.AU_Q_NMK_L      = dseries(d8_q,   dbase.dates(1), 'AU_Q_NMK_L');
+dbase.AU_DLN_Q_NMK    = dseries(d8_dq,  dbase.dates(1), 'AU_DLN_Q_NMK');
+
+% ⭐⭐⭐ CONTROL C-D1 — THE INVERSION IS EXACT, AND THE CONTROL CARRIES ITS OWN POWER TEST.
+% [D0] claims AU_EPS_NMK == res_AU_YHAT_NMK_GAP identically. The twin's AU_YHAT_NMK_GAP history
+% is generated by its own law with an unfired shock, so the inversion must return MACHINE ZERO
+% -- and if it does not, either that history has stopped satisfying supply.mod:887 or one of
+% the three coefficients is not production's, and either way [D5] and [D2] are reading
+% something that is no longer production's eps_nmk.
+% ⛔ A ZERO IS ONLY EVIDENCE IF A NON-ZERO WAS POSSIBLE. The second half re-runs the inversion
+% with rho DELIBERATELY WRONG and asserts the residual EXCEEDS the wall. Measured 2026-08-30
+% before this was written (rule 20): true 2.1684e-18, rho=0 2.4994e-03, beta_nmk_xed=0
+% 7.0644e-03, beta_nmk_c=0 7.5860e-03 -- every perturbation >= 1e15 x the true residual.
+d8_e = d8_eps(d8_ok);
+assert(max(abs(d8_e)) < 1e-12, ...
+    ['fiscal D (C-D1): the eps_nmk inversion is NOT exact (max |x| %.3e). AU_EPS_NMK is no ' ...
+     'longer production''s eps_nmk -- either AU_YHAT_NMK_GAP (supply.mod:887) gained a driver ' ...
+     'or a coefficient is not production''s. [D2] and [D5] must not be trusted until it is.'], ...
+    max(abs(d8_e)));
+d8_null = d8_yg(d8_ok) - 0*d8_yg(find(d8_ok)-1) ...
+        - d8_bxed*d8_yus(d8_ok)/100 - d8_bc*d8_ynd(find(d8_ok)-1);
+assert(max(abs(d8_null)) > 1e-6, ...
+    ['fiscal D (C-D1 power): the inversion returns machine zero even with rho set to 0, so ' ...
+     'the test above has NO POWER and its pass means nothing (null max |x| %.3e).'], ...
+    max(abs(d8_null)));
+
+% ⭐⭐ CONTROL C-D2 — STRUCTURAL, AND IT IS THE ROW'S WHOLE MOTIVATION. AU_K_G_L had ZERO
+% readers in the joint model: measured on comment-stripped lines BEFORE the edit (rule 19/20),
+% it occurred exactly 3 times in fiscal.mod -- its `var` declaration, its [name=] tag and its
+% own law -- and [D1] is what gives it its first one. Structural, not counted on a number that
+% could drift (rule 19 prefers this form; a `count(...) == 2` once aborted a CORRECT port).
+% ⛔⛔ WORD BOUNDARIES, NOT `contains`: `contains(code,'AU_K_G_L')` is safe here but
+% `contains(code,'AU_K_G_G')` would not be, and the file's own B1-C2 records what that costs.
+d8_src  = strsplit(fileread('fiscal.mod'), newline);
+d8_code = d8_src(~startsWith(strtrim(d8_src), '//'));
+d8_qnln = d8_code(~cellfun(@isempty, ...
+    regexp(d8_code, '(?<![A-Za-z0-9_])AU_QN_NMK_L(?![A-Za-z0-9_])\s*=', 'once')));
+assert(numel(d8_qnln) == 1, ...
+    'fiscal D (C-D2): expected exactly one AU_QN_NMK_L law in fiscal.mod, found %d', numel(d8_qnln));
+assert(~isempty(regexp(strjoin(d8_qnln, ' '), ...
+        '(?<![A-Za-z0-9_])AU_K_G_L\(-1\)', 'once')), ...
+    ['fiscal D (C-D2) FAILED: AU_QN_NMK_L''s law does not read AU_K_G_L(-1). Giving the ' ...
+     'public-capital stock its FIRST reader is what this row is for; without that leg the ' ...
+     'row is a de-drifted trend with a name.']);
+
+% ⛔⛔ CONTROL C-D4 — THE BUILD-ORDER DEBT GUARD, AND ITS FIRST VERSION NAMED THE WRONG OBJECT.
+% supply.mod:723 DROPS production's `- theta_dem_nmk*yhat_nmk_dem(-1)` because AU_YHAT_NMK_DEM
+% did not exist; it exists now, in THIS file, and supply.m still cannot read it. I first wrote
+% that as an IMPOSSIBILITY resting on AU_K_G_L / AU_NMK_RESID / AU_POT_TREND all being built
+% here. ⭐ THE COUNT I RAN TO WRITE THIS CONTROL REFUTED IT: build_dbase.m:1099 builds AU_K_G_L
+% in the DATA layer (3 code-line occurrences), so it is available to every block, supply
+% included. Withdrawn before the result. EXACTLY ONE object blocks the restore -- AU_NMK_RESID,
+% built in this file's [B1] section and therefore absent from a COLD dbase at supply time --
+% and §8 forbids recording a preference as an impossibility, so the row stays PARTIAL and the
+% deferral is NAMED: move AU_NMK_RESID (and AU_POT_TREND) into build_dbase.m beside their only
+% input AU_NMK_TREND, then relocate this chain to supply.mod. That is a DATA-LAYER change for
+% exactly ZERO numerical content (theta_dem_nmk = 0), which is the principal's trade to make.
+% ⭑ supply.m's CONTROL 8b2-C3 is untouched and still passes. This one watches the REAL
+% precondition, so it fires the day supply CAN read the chain.
+d8_bd   = strsplit(fileread(fullfile('..', 'data', 'build_dbase.m')), newline);
+d8_bdc  = d8_bd(~startsWith(strtrim(d8_bd), '%'));
+d8_bdh  = sum(~cellfun(@isempty, ...
+    regexp(d8_bdc, '(?<![A-Za-z0-9_])AU_NMK_RESID(?![A-Za-z0-9_])', 'once')));
+assert(d8_bdh == 0, ...
+    ['fiscal D (C-D4) FIRED: AU_NMK_RESID now occurs in build_dbase.m code (%d site(s)), so ' ...
+     'its history exists BEFORE supply.m runs and the whole nmk chain is constructible there. ' ...
+     'The build-order deferral that keeps AU_Q_NMK_DEM_L PARTIAL is over: restore ' ...
+     '`- au_theta_dem_nmk*AU_YHAT_NMK_DEM(-1)` to supply.mod:723 and re-pin dln_Q_nmk_dem ' ...
+     'from PARTIAL to PORT.'], d8_bdh);
+
+d8_win = sprintf('%s..%s', char(dbase.dates(d8t0)), char(dbase.dates(d8t1)));
+
 
 dbase = dyn_ols(dbase, {'AU_FISC_TARGET', 'AU_G_O'}, {'AU_FISC_TARGET'}, {}, ...
                 {{'au_fisc_tar_const'}}, rangeOLS);
@@ -826,6 +981,56 @@ fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads an
 fprintf(fid, '  the tranche predicts 0 of 136 parity legs move. Recording it here so a later\n');
 fprintf(fid, '  reader knows the zero was PREDICTED, not discovered.\n');
 
+fprintf(fid, '\n=== M6 STAGE 8 ITEM D: THE NON-MARKET (nmk) VA CHAIN, FIVE INERT PORTED ROWS ===\n');
+fprintf(fid, '  au_pac.mod:2493 ln_QN_nmk     -> AU_QN_NMK_L     (SUBST: inherits AU_YSTAR_L)\n');
+fprintf(fid, '  au_pac.mod:3189 yhat_nmk_dem  -> AU_YHAT_NMK_DEM (PORT + declared normalisation)\n');
+fprintf(fid, '  au_pac.mod:2497 ln_Q_nmk      -> AU_Q_NMK_L      (PORT)\n');
+fprintf(fid, '  au_pac.mod:2499 dln_Q_nmk     -> AU_DLN_Q_NMK    (PORT; explicit lag, no aux var)\n');
+fprintf(fid, '  and the eps_nmk INVERSION AU_EPS_NMK, which is not a production equation.\n');
+fprintf(fid, '  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod from the compiled model:\n');
+fprintf(fid, '  %-24s = %+.16g   <- production rho_nmk\n',       'au_rho_nmk',      pval('au_rho_nmk'));
+fprintf(fid, '  %-24s = %+.16g   <- production beta_nmk_xed\n',  'au_beta_nmk_xed', pval('au_beta_nmk_xed'));
+fprintf(fid, '  %-24s = %+.16g   <- production beta_nmk_c\n',    'au_beta_nmk_c',   pval('au_beta_nmk_c'));
+fprintf(fid, '  %-24s = %+.16g   <- production w_qn_nmk\n',      'au_w_qn_nmk',     pval('au_w_qn_nmk'));
+fprintf(fid, '  %-24s = %+.16g   <- production kappa_qk_g\n',    'au_kappa_qk_g',   pval('au_kappa_qk_g'));
+fprintf(fid, '  DECLARED NORMALISATION, not a ported value (the au_yhat_nmdem_const idiom):\n');
+fprintf(fid, '  %-24s = %+.16g   <- zero-means the gap on history\n', 'au_yhat_nmkdem_const', pval('au_yhat_nmkdem_const'));
+fprintf(fid, '  history window: %s\n', d8_win);
+fprintf(fid, '  CONTROL C-D1 (eps_nmk inversion EXACT: max |x| %.3e < 1e-12)          : PASS\n', max(abs(d8_eps(d8_ok))));
+fprintf(fid, '  CONTROL C-D1 POWER (same inversion at rho = 0: max |x| %.3e > 1e-6)   : PASS\n', max(abs(d8_null)));
+fprintf(fid, '  CONTROL C-D2 (AU_QN_NMK_L''s law READS AU_K_G_L(-1) -- its first reader) : PASS\n');
+fprintf(fid, '  CONTROL C-D3 (6 coefficients == pprod to 1e-12, worst %.3e)            : PASS\n', d8worst);
+fprintf(fid, '  CONTROL C-D4 (AU_NMK_RESID still absent from build_dbase.m code)       : PASS\n');
+fprintf(fid, '  ⭐ C-D1 CARRIES ITS OWN POWER TEST because a zero is only evidence if a\n');
+fprintf(fid, '  non-zero was possible. Measured before it was written: true 2.1684e-18 against\n');
+fprintf(fid, '  rho=0 2.4994e-03, beta_nmk_xed=0 7.0644e-03, beta_nmk_c=0 7.5860e-03.\n');
+fprintf(fid, '  ⭐ AU_EPS_NMK NEEDS NO CARRIER AND NO NEW RESIDUAL. Production''s eps_nmk drives\n');
+fprintf(fid, '  THREE equations and the container forbids one residual in two; inverting\n');
+fprintf(fid, '  AU_YHAT_NMK_GAP (supply.mod:887) recovers it EXACTLY, so supply.mod is not\n');
+fprintf(fid, '  touched at all. The mining [B1] idiom, one level up.\n');
+fprintf(fid, '  ⛔⛔⛔ A SIXTH ROW, sup_rec_E (au_pac.mod:3124), WAS BUILT AND THEN REVERTED, AND\n');
+fprintf(fid, '  IT IS NOT A REFUSAL ON IMPOSSIBILITY -- IT PORTED CLEANLY AND BROKE A WALL.\n');
+fprintf(fid, '  Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ratchet at pin, and\n');
+fprintf(fid, '  pf_phase2_probe.m:259 -- which PASSED at relres 1.012e-14 the run before -- failed\n');
+fprintf(fid, '  at CORRECTNESS relres 2.600e-03 on AU_SUP_REC_E @Q187 against a 1e-10 wall, then\n');
+fprintf(fid, '  stopped, taking LEG B, the terminal-condition table and LEG C with it.\n');
+fprintf(fid, '  ⭐ CAUSE, and it is the MIRROR IMAGE of the artefact 1.-95 fixed: pf_resid_twin.m\n');
+fprintf(fid, '  divides each residual by its own equation''s scale and guards only S == 0 EXACTLY.\n');
+fprintf(fid, '  sup_rec_E''s three variables are all NEAR zero and none is exactly zero, so the\n');
+fprintf(fid, '  denominator is ~1e-7 while the numerator is the solver''s ordinary absolute floor\n');
+fprintf(fid, '  (1.746e-10 -- reported `ok = true` for the whole system on the same line). An\n');
+fprintf(fid, '  ABSOLUTE wall is meaningless on a huge-scale equation; a RELATIVE one is\n');
+fprintf(fid, '  meaningless on a near-zero-scale one. Reverted under default 3.6 -- walls block,\n');
+fprintf(fid, '  and "it failed for a benign reason" is not the porter''s call. See fiscal.mod [D5].\n');
+fprintf(fid, '  ⛔ AU_Q_NMK_DEM_L''s DROPPED LEG STAYS DROPPED and dln_Q_nmk_dem stays PARTIAL.\n');
+fprintf(fid, '  This is a DEFERRAL WITH A NAMED COST, not an impossibility: build_dbase.m:1099\n');
+fprintf(fid, '  builds AU_K_G_L in the data layer, so only AU_NMK_RESID -- built HERE -- keeps\n');
+fprintf(fid, '  the chain out of supply. Moving it to build_dbase.m is a DATA-LAYER change for\n');
+fprintf(fid, '  exactly zero numerical content (theta_dem_nmk = 0), which the principal owns.\n');
+fprintf(fid, '  CONTROL C-D4 watches that precondition, so it fires the day the deferral ends.\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the five, so\n');
+fprintf(fid, '  this tranche shares TRANCHE B1''s prediction -- 0 of 136 parity legs move.\n');
+
 fprintf(fid, '\nFISCAL BLOCK: PORTED\n');
 fclose(fid);
 
@@ -853,7 +1058,11 @@ cherrypick('fiscal', fullfile('..', 'simulation', 'estimation', 'fiscal'), ...
      ... % list in the SAME EDIT as the equation. A ported equation left off it reaches the
      ... % joint model as a varexo WITH EVERY GUARD PASSING; Check F's F3 is the backstop,
      ... % not the method.
-     'AU_POT_TREND', 'AU_NMK_RESID', 'AU_DLN_G_REP', 'AU_G_DEM_GAP'}, false);   % M5 TIER B + M6 S7E/S7F + S8 B1
+     'AU_POT_TREND', 'AU_NMK_RESID', 'AU_DLN_G_REP', 'AU_G_DEM_GAP', ...
+     ... % ---- M6 STAGE 8 ITEM D: the non-market VA chain. RULE 15 again -- the six names go
+     ... % in THIS list in the SAME EDIT as the equations.
+     'AU_EPS_NMK', 'AU_QN_NMK_L', 'AU_YHAT_NMK_DEM', ...
+     'AU_Q_NMK_L', 'AU_DLN_Q_NMK'}, false);   % M5 TIER B + M6 S7E/S7F + S8 B1 + S8 D
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('fiscal block: estimated, cherrypicked\n');

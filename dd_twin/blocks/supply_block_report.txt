@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-08-30 12:17:00
+run stamp: 2026-08-30 19:05:35
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -200,9 +200,13 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
    make_coverage_inventory.py was reporting TWELVE rows blocked; the stage closure
    goes from 25-reachable/14-blocked to 36/3 once contemporaneous edges are used.
 ⛔ PARTIAL, NOT PORT: production's -theta_dem_nmk*yhat_nmk_dem(-1) leg is DROPPED
-   because AU_YHAT_NMK_DEM does not exist yet (trap 11: write a zero OUT when both
+   because this block cannot READ AU_YHAT_NMK_DEM (trap 11: write a zero OUT when both
    objects exist, DROP it only when one cannot). Numerically identical -- the
-   coefficient is zero -- and CONTROL 8b2-C3 FIRES the day that object is built.
+   coefficient is zero -- and CONTROL 8b2-C3 FIRES the day this file reads it.
+   ⛔ AMENDED 2026-08-30: AU_YHAT_NMK_DEM now EXISTS (fiscal.mod [D2]). What blocks
+   the restore is BUILD ORDER, not absence -- AU_NMK_RESID is built in fiscal.m and
+   so is missing from a COLD dbase here. A DEFERRAL WITH A NAMED COST, not an
+   impossibility; fiscal.m CONTROL C-D4 watches that precondition from the far side.
 ⭐ UNWIRED: nothing reads AU_Q_NMK_DEM_L, so ZERO parity legs are predicted to move.
 
 SUPPLY BLOCK: ESTIMATED

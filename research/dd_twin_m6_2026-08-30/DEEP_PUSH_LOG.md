@@ -419,3 +419,100 @@ throughout — eleven consecutive steps. Two seals, four batteries, `dynare/` ne
 - ⛔ **The driver's measured "11 waves"** is **13**.
 - ⛔ **D1's hypothesis** that the two sign-inverted business-investment DEFECTs were caused by the
   capital object — **not supported**; both barely moved.
+
+---
+
+# SUCCESSOR SESSION, 2026-08-30 — `SCC0` CLOSED AS A SCOPING QUESTION
+
+Pre-registration `PREREG_SCC0_ZERO_EDGE_PRUNE.md`; findings `FINDINGS_M6_S8_SCC0.md`; register
+**§1.-211**. **MATLAB-FREE. No `.mod` or `.m` edited. `dynare/` READ-ONLY and only read.**
+
+### What landed
+One file: `dd_twin/aux/make_coverage_inventory.py` (plus its regenerated
+`dd_twin/aux/coverage_inventory.csv`). Two fixes, pre-registered separately.
+
+| | before | after |
+|---|---|---|
+| simultaneous blocks | `SCC0(15)` | **`SCC0(5)`** — `pQ_level_nm cg_k dln_uc_k rp_k uc_k` |
+| waves | 0–13 | **0–16** |
+| zero-valued edges pruned | — | **95 in 45 equations**; **0** undifferentiable |
+| `blocker` naming a PRESENT upstream | **92 entries / 66 equations** | **0 plain; 12 rows `UPSTREAM-SUBST:`** |
+| `PORTABLE NOW` | 7 | **10** |
+| **COVERAGE** | **111/377** | **111/377 — UNCHANGED** |
+| **UNADJUDICATED** | **150** | **150 — UNCHANGED** |
+| guards | baseline | **bit-identical to session start** |
+
+### What the legs did
+**Nothing — deliberately.** No MATLAB ran, no battery, no ratchet touched. `TOTALGAP` 99 and
+`INSIDE` 12 are untouched at pin. COVERAGE unmoved **is** the result: a scoping fix that moved it
+would have reached the pin, which is what kill clause 1 existed to catch.
+
+### What got WORSE
+Nothing measurable. The honest debit is **an adjudication that removes a hoped-for prize**: §3 of the
+driver treated `SCC0` as *"the last structural wall"* to be broken. It is not a wall — it is an
+**impossibility** (`rp_k` is a difference of two price levels, one of which the panel lacks) plus a
+**queue**. The Jorgenson relative-price-of-capital channel is **not portable**, and `uc_k` can only
+ever land `PARTIAL` with `chi_rpk*rp_k` (0.024739) and `−(1−delta_k)*cg_k` (−0.9866) **dropped**.
+
+### Refusals and downgrades
+- **`rp_k` and `cg_k` refused on IMPOSSIBILITY** (§8), same class as `pQ_level_nm_cyc` / `ln_QN_cyc`.
+  **Not a preference** — no VA deflator exists in the twin's panel, and CPI is a different object.
+- **No downgrades.** No pin verdict was changed in either direction.
+
+### Withdrawn or corrected
+- ⛔ **The driver's §3 premise** — *"these fifteen port TOGETHER or not at all"*. **Refuted**: ten of
+  the fifteen are a topological queue, freed by two compiled zeros.
+- ⛔ **The driver's name for the block** — *"the nominal price/cost core"*. It is the **capital
+  user-cost loop**.
+- ⛔ **The driver's §3.1 hypothesis** that `pi_c`/`pi_g`/`pi_ib` may be live under other names.
+  **Every non-zero coefficient of all three is UNMATCHED** across the twin's 662 parameters.
+- ⛔ **§2(1)'s "Not mechanisable"** — half-superseded. The **ZERO** direction is mechanised; the
+  **NON-ZERO** direction is not and cannot be from here (it is a claim about the *twin's* equation).
+- ⛔ **My own P2** — 108/46 predicted, 95/45 measured; **my unit was wrong**, not the tool
+  (per-symbol vs per-edge). Kill clause 5 fired and was resolved before anything was adjudicated.
+- ⛔ **My own P5** — the prune did **not** raise `PORTABLE NOW`. Chasing that null is what found the
+  `_au` suffix defect.
+- ⚠ **§6.1 case 3's prose** — `w_N` does **not** read `i_N`; it reaches it only through `b_N`.
+
+### What I would do next
+1. **D2** — `pi_w`'s `kappa_spill*share_n_m` spillover. Closes a `PARTIAL`. ⛔ `pi_w` **is** a PAC
+   host ⇒ rule 14, every new term must be `param*var`.
+2. **D3** — `dln_c`'s `chi_csup*s_crent` rent leg; `dln_c` feeds five other rows.
+3. **`pi_ib` + `def_p_IB_level`** at waves 1–2 — the cheapest genuinely new pair the prune exposed.
+   Blocked only on `p_IB_star_level`'s VA-deflator leg ⇒ a **`PARTIAL` with one disclosed dropped
+   leg**, not an impossibility. ⭐ Do **not** batch it with D2/D3: it is IRF-moving.
+4. **`wacc`**, if `uc_k`-as-`PARTIAL` is wanted — it hangs off `i_BBB`/`i_LB_firms` (both
+   `UPSTREAM-SUBST:i_10y`) and `i_COE` (`PARTIAL`).
+
+### Genuinely blocked (added to the list above)
+- **`rp_k`, `cg_k`, and the capital-gains half of `uc_k`** — the VA-deflator impossibility.
+- **`piQ`, `pi_c`, `pi_m_ne`, `pi_m_e`, and all five `share_Q*_nom`** — the same impossibility, at
+  four independent points. The VA deflator is the **numéraire of production's whole nominal block**;
+  `SCC0(5)`'s transitive closure is **79 equations, 43 UNADJUDICATED**.
+
+
+---
+
+## ⭐ ADDENDUM 2026-08-30, a SEPARATE session driven by `research/NEW_SESSION_PROMPT.md`
+
+Not part of the deep push; recorded here because it is the same programme and the same day.
+Full records: `PREREG/FINDINGS_M6_S8_D2_WAGE_SPILLOVER.md`,
+`PREREG/FINDINGS_M6_S8_D3_CONSUMPTION_RENT.md`, register **§1.-212** and **§1.-213**.
+
+**D2 LANDED AND SEALED.** `wages.mod`'s `AU_WAGE_PC` gains production's mining-investment wage
+spillover. `param 662 -> 663`, `mod_sha1 739c32df9895 -> 23a8a7a13680`; `endo`/`orig_endo`/`aux`/`exo`
+unchanged. 114 of 136 legs moved; **the one verdict change is `eps_tot_perm/cpi_inflation_qtr_pp`
+going `DEFECT -> ATTRIBUTED(unported:pQ)` on a SIGN FLIP that is a repair** (certified +0.196527 @Q1,
+twin -0.014700 -> +0.012065). `TOTALGAP` 99 and `INSIDE` 12 both still AT pin; `DEFECT` 33 -> 32;
+`UNPORTED` 66 -> 67; **Check Z 37 -> 36**. Sealed on `DQB1`/`DQB2`, token blocks differing only in
+the tag, 0 of 136 legs different between them.
+
+**D3 REVERTED** on `PILOT GATE: FAIL` / `WALL 1 replication 2.265e-02 on AU_U_GAP`. The cause is the
+finding: **`AU_DLN_C` is read by six RESIDUAL-FREE identities whose histories are hand-built in three
+files, two of them in `data/build_dbase.m`.** The tree was returned to D2's sealed state with
+`git checkout --` on the four D3 files and a restoring battery `DQB3` run on it.
+
+**What this session recommends next, ahead of any further port:** a
+`check_identity_histories.py` that evaluates every residual-free equation of the joint model against
+`dbase_updated.mat` and ratchets the set. Nothing in the battery does this today, and WALL 1 catches
+it only as an unattributed uniform degradation across dozens of series.

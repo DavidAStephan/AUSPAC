@@ -1,56 +1,22 @@
-# ⛔⛔ NEXT SESSION — **BREAK THE ONE SIMULTANEOUS BLOCK. IT IS THE LAST STRUCTURAL WALL.**
+# ⭐⭐ NEXT SESSION — **A WALL FAILED FOR A REASON THAT IS ABOUT THE INSTRUMENT. FIX THE INSTRUMENT FIRST, ON ITS OWN EVIDENCE.**
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin: see §1 (the counts moved twice this session) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-30, M6 STAGE 8 DEEP PUSH -->
+<!-- twin: endo 311 (aux 64) | orig_endo 247 | exo 109 | param 668 | mod_sha1 2e25c50f933a -->
+<!-- flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-30, successor to "THE IDENTITY CHECK EXISTS NOW" -->
 
 **Invoke in a NEW session:** *"read and implement research/NEW_SESSION_PROMPT.md"*
 
-⛔ **THIS FILE REPLACES ITS OWN PREVIOUS VERSION** ("fix the lag-blind scoping tool, then take the 8b
-tail"). **That tool is now FIXED and its work-list was wrong by a factor of ~15** — read §2 before
-scoping anything. `research/DEEP_PUSH_dd_twin_M6_STAGE8.md` is the deep-push driver this session
-ran; **everything factual in its §5 (how to run), §6 (guard repairs) and §7 (recovery) still holds
-and is not repeated here in full.** Its §4 Phases A and B are DONE.
+⛔ **THIS FILE REPLACES ITS OWN PREVIOUS VERSION.** That one's items **C and D are DONE and SEALED**
+(§1.-216). What still holds from `research/DEEP_PUSH_dd_twin_M6_STAGE8.md`: **§5 (how to run), §6
+(guard repairs), §7 (recovery)** — still accurate, not repeated here. Its §2 (the economics of
+batching) and §3 (the pre-authorised defaults, including the STOP LIST §3.9) also still stand.
 
 ---
 
-## §0 ⛔⛔⛔ THE TREE IS DIRTY AND **NOTHING IS COMMITTED**. READ THIS FIRST.
+## §0 ⚠ THE TREE IS DIRTY AND DELIBERATELY SO
 
-The deep-push session was told to *"commit at every landable step"*. **The harness refused every
-`git commit`**, and `CLAUDE.md`'s own hard rule agrees with the refusal (*"Never commit, push,
-branch, or stash unless the user asks. The human commits."*). No workaround was attempted.
-
-⇒ **There are FOUR landable checkpoints sitting in one dirty tree.** They are **file-disjoint** and
-can be committed separately, oldest first. `research/dd_twin_m6_2026-08-30/DEEP_PUSH_LOG.md` names
-the exact file set and the finding for each.
-
-| # | what | files |
-|---|---|---|
-| 1 | **Phase A1+A2** — the scoping tool | `dd_twin/aux/make_coverage_inventory.py`, `dd_twin/aux/coverage_inventory.csv`, `PREREG_DEEP_PUSH_PHASE_A.md` |
-| 2 | **Phase A3** — the `PORT` audit | `dd_twin/aux/audit_port_claims.py`, `PREREG_DEEP_PUSH_A3_PORT_AUDIT.md`, two pin notes |
-| 3 | **Tranche B1** — 7 inert ports | `blocks/fiscal.{mod,m}`, `blocks/mining.{mod,m}`, `aux/coverage_map_pin.txt`, `documentation/rdp/sections/S02_overview.tex`, `PREREG_DEEP_PUSH_B1_INERT.md` |
-| 4 | **D1** — the accelerator's capital object | `blocks/business_inv.{mod,m}`, `PREREG_DEEP_PUSH_D1_KACC.md` |
-
-Plus `research/open project issues.md` (§1.-208, §1.-209, §1.-210), `DEEP_PUSH_LOG.md` and this file.
-
-### ⛔⛔ BUT THE FOUR ARE **NOT** CLEANLY SEPARABLE, AND HERE IS THE HONEST PICTURE
-Only the **source** files split four ways. The tree also carries **~50 REGENERATED ARTEFACTS** —
-every `blocks/*_block_report.txt`, `simulation/estimation/*/*.inc`, `model/consumption_joint*.mod`,
-`parity/*`, `gates/pilot_gate_report.txt`, `aux/twin_model_object.json` — and **those reflect the
-state after ALL FOUR checkpoints**, because they are written by the batteries, not by the edits.
-⇒ **Committing checkpoint 1 alone would pair its source with checkpoint 4's artefacts.**
-
-⭐ **RECOMMENDED: ONE COMMIT for the whole session.** It is sealed as a unit (two batteries at
-`mod_sha1 739c32df9895` with identical token blocks), the log names every finding separately, and
-the register carries three entries. **If you want four commits anyway**, commit the four source sets
-in order and put **every regenerated artefact in the last one** — do not try to split them.
-
-⚠ **`coverage_inventory.csv` is touched by checkpoints 1, 2 and 3.** Check C's S1 freshness leg
-compares committed against regenerated, so **regenerate before committing**
-(`python3 dd_twin/aux/make_coverage_inventory.py`) or let Check C do it and commit what it writes.
-⚠ **Four `.done` tokens and four `.blockcheck` files are untracked** (`DPX1/DPX2/DPY1/DPY2`,
-`DPb1/DPb2/DPb3/DPb7`). The repo **tracks 161 of these already**, so they are evidence, not
-detritus — `DPX1`/`DPX2` are Tranche B1's seal and `DPY1`/`DPY2` are D1's. ⛔ `DPb1.blockcheck` is
-the **aborted** first fiscal check (my control killing a correct port); keep it or drop it, but do
-not mistake it for a failure of the port.
+`CLAUDE.md`: *"Never commit, push, branch or stash unless the user asks. The human commits."*
+The tree carries D2 (sealed), the D3 revert, the SCC0 work, items A + B, and now items C + D.
+⭑ The `.mod`/`.m` state matches the last battery pair (`NBT2`/`NBT3`) exactly.
 
 ---
 
@@ -58,135 +24,123 @@ not mistake it for a failure of the port.
 
 | | value | how to re-verify |
 |---|---|---|
-| tree | ⛔ **DIRTY, 4 checkpoints uncommitted** | `git status --porcelain` |
-| twin joint model | `endo 304 (aux 64) \| orig_endo 240 \| exo 108 \| param 662`, `mod_sha1 739c32df9895` | `build_joint` count line |
-| Check C | **COVERAGE 111/377 = 29.4 %**; UNADJUDICATED **150**; PORTABLE NOW 7 | `check_coverage.py` |
+| twin joint model | `endo 311 (aux 64) \| orig_endo 247 \| exo 109 \| param 668`, `mod_sha1 2e25c50f933a` | `build_joint` count line |
+| Check C | **COVERAGE 116/377 = 30.8 %**; SUBST 30, PARTIAL 60, UNADJUDICATED 144; **PORTABLE NOW 11** | `check_coverage.py` |
 | Check B | MEAN(LIVE) 100.0 % / 99.9 % / sign 33-33 / missing 0 | `check_belief_fidelity.py` |
 | Check F | frozen **2** (`AU_G_GAP`, `AU_PI_M`) | `check_frozen_states.py` |
-| ratchets | `TOTALGAP` **99 (AT pin, 11 steps)**, `INSIDE` **12 (AT pin)**, DEFECT 33, UNPORTED 66 | `check_equivalence.py` |
-| guards | `B/C/D/F/L/R/S/T/V/Y` PASS; `X` **2 OPEN** by design; `U`/`W` FAIL; **`Z` FAIL at 37, not 36** | the §5 sweep |
-| ⚠ Check Z's 37th | `unported:exports ROSE 4 → 5` — `eps_tot_perm/gdp_pct` **re-attributed** off `mining` (which fell 1 → 0) at D1. UNPORTED total unchanged at 66. **Disclosed and kept under default 3.4.** ⛔ **Do not re-pin it** (G7) | §1.-210(6) |
-| RDP | `S02_overview.tex` current at 304/240/64/108/662 | `check_paper_dims.py` |
+| Check H | **PASS** — 150 residual-free eqs, 135 evaluated, 7 pinned, 14 NOEVAL | `check_identity_histories.py` |
+| ratchets | `TOTALGAP` **99 (AT pin, 14 steps)**, `INSIDE` **12 (AT pin)**, DEFECT **34**, UNPORTED **65** | `check_equivalence.py` |
+| guards | `B/C/D/F/H/L/R/S/T/V/Y` PASS; `X` **2 OPEN** by design; `U`/`W` FAIL; **`Z` FAIL at 37** | the §5 sweep |
+| Check I | **PASS** — `S02_overview.tex` current, eleventh consecutive step | `check_paper_dims.py` |
+
+⛔ **Check Z is 37 and is NOT to be re-pinned** (G7). It has not moved since §1.-215.
 
 ---
 
-## §2 ⭐⭐⭐ THE SCOPING TOOL IS FIXED, AND WHAT IT NOW SAYS CHANGES THE PLAN
+## §2 ⭐⭐⭐ THE FIRST ITEM IS A REPAIR TO AN INSTRUMENT, AND IT IS CHEAP
 
-`make_coverage_inventory.py` had **three** defects, all in the columns every scoping decision is made
-from. Two are fixed mechanically; **the first cannot be and you must still check it by hand.**
+`pf_resid_twin.m:19-21` scales each equation's residual by *"the largest absolute value, over
+t−1/t/t+1, of the endogenous variables that actually appear in it"* and guards the degenerate case
+with `S(S == 0 | ~isfinite(S)) = 1`. ⛔ **That guard catches only EXACTLY zero.**
 
-1. ⛔ **THE `blocker` COLUMN IS TEXT, NOT VALUES — SEVEN MEASURED CASES, BOTH DIRECTIONS.** Not
-   mechanisable: the generator never reads a parameter value. **Adjudicate from `model_facts.py`.**
-   ⭐ And the inverse is also an error class: a **non-zero** coefficient can prove a leg MISSING.
-2. ✅ **LAG-BLINDNESS — FIXED, but NOT where the old driver said.** New `reads_contemp` column;
-   **`wave` computed from it, `blocker` deliberately NOT.** `wave` asks *"must these port together?"*
-   (a lag **is** a relaxation); `blocker` asks *"does the twin carry the name?"* (a lag is **not** —
-   `AU_X(-1)` needs `AU_X` declared). ⭐ Nine rows are lag-only blockers and the old prescription
-   would have called them all `PORTABLE NOW`; **five are the `pv_*` rows blocked on `b_*` belief
-   states**, already ruled correctly excluded at §1.-206(3). They now read `UPSTREAM-LAG:`.
-3. ✅ **SHOCK-BLINDNESS — FIXED.** A production `eps_*` maps to a twin `res_*` and is never a blocker.
+At §1.-216 a ported equation (`sup_rec_E`) whose three variables all sit at the solver's noise
+level — none of them exactly zero — produced `relres = 2.600e-03` from an absolute residual of
+**1.746e-10**, the solver's ordinary floor, **which the same line reports as `ok = true` for the
+whole system**. `pf_phase2_probe.m:259` asserted, the probe stopped, and 170 lines of evidence
+(LEG B, the terminal-condition table, LEG C, and `rb3a_probe` with them) were lost.
 
-### ⭐⭐⭐ AND `CYCLE` WAS THREE VERDICTS UNDER ONE NAME — THIS IS THE PLAN-CHANGING PART
-Levelling alone cannot separate *(a)* genuinely inside a simultaneous block, *(b)* **merely queued
-behind** one, *(c)* reading a name nothing defines. The tool now condenses the strongly-connected
-components and levels the **condensation**, with a new `scc` column and an honest `BLOCKED`.
+⭐ **This is §1.-95's artefact inverted.** An ABSOLUTE wall is meaningless on a HUGE-scale equation —
+that is why §1.-94/-95 replaced it. A RELATIVE wall is meaningless on a NEAR-ZERO-scale one. The
+twin now has equations small enough for the second half to bite.
 
-| | before | after |
-|---|---|---|
-| rows called `CYCLE` / blocked | **221** | **BLOCKED 0** |
-| genuine simultaneous blocks | not computed | ⭐ **ONE, of 15 equations** |
-| waves | 0–3, then a 221-row wall | **0–13, no wall** |
+**THE WORK:** widen the degenerate guard from `S == 0` to a **scale FLOOR**, so an equation whose own
+variables sit at the solver's noise level is judged ABSOLUTELY rather than relatively.
 
-⇒ **THE REMAINDER IS NOT A TANGLE. IT IS A QUEUE BEHIND ONE BLOCK.**
+⛔ **ARGUE IT ON ITS OWN EVIDENCE AND DO NOT LAND IT UNDER A PORT.** A change to a wall is exactly the
+change that must not ride along with the thing it would let through. Pre-register it, pick the floor
+from measurement (what IS the twin's noise level, per equation class?), and show a negative control:
+**a floor loose enough to hide a real 1e-3 disagreement must fail.**
+⭑ The row it unblocks is recorded verbatim in `coverage_map_pin.txt`, equation included:
+`AU_SUP_REC_E = au_phi_sup_rec*(au_w_qn_nm*AU_EPS_Q + au_w_qn_nmk*AU_EPS_NMK);` — worth **+1
+COVERAGE** and nothing else, so it is the *test case*, not the reason.
 
 ---
 
-## §3 ⭐⭐⭐ THE WORK — **`SCC0` FIRST. IT IS THE ONLY THING STANDING BETWEEN HERE AND THE TAIL.**
+## §3 THE WORK AFTER THAT
 
-### 3.1 THE ONE SIMULTANEOUS BLOCK — the nominal price/cost core, at wave 6
+### **A — `ln_N_nmk` (au_pac.mod:2501), the nmk chain's last row**
+⭐ Its whole upstream chain is now live (`AU_DLN_Q_NMK` landed at §1.-216). ⛔ **It is the ONE
+IRF-moving row of the chain** — it feeds `ln_n_level` at `share_n_nmk = 0.31` — so it gets **its own
+battery, never batched** (§2 of the deep-push driver). It reads `dln_lambdaN`, a SUBST, so it is
+**PARTIAL at best**; land it and class it honestly (default 3.2). ⛔ **G12 keeps Tier C — the wiring
+into `ln_n_level` — OUT.**
 
-`cg_k` `def_p_IB_level` `dln_uc_k` `dln_ulc` `pQ_level_nm` `p_Qg_level` `piQ` `pi_c` `pi_g` `pi_ib`
-`pi_m_ne` `pi_w` `pi_w_nmk` `rp_k` `uc_k` — **13 UNADJUDICATED, 1 SUBST (`pQ_level_nm`), 1 PARTIAL
-(`pi_w`)**. Find them with `awk -F, '$NF!=""' dd_twin/aux/coverage_inventory.csv` (the `scc` column).
+### **B — the `AU_NMK_RESID` data-layer move. ⛔ THE PRINCIPAL'S CALL, NOT A PORTER'S.**
+`supply.mod:723` still drops production's `- theta_dem_nmk*yhat_nmk_dem(-1)`, and `dln_Q_nmk_dem`
+is still PARTIAL. ⭑ **The object now EXISTS** (`fiscal.mod` [D2]); what blocks the restore is that
+`AU_NMK_RESID` is built in `fiscal.m`, so it is absent from a COLD dbase when `supply.m` runs.
+**Route:** move `AU_NMK_RESID` and `AU_POT_TREND` into `build_dbase.m` beside their only input
+`AU_NMK_TREND`, then relocate the nmk chain to `supply.mod`. **Cost: a DATA-LAYER change — the class
+built and reverted at §1.-213 — for EXACTLY ZERO numerical content (`theta_dem_nmk = 0`) and one
+coverage point.** `fiscal.m`'s CONTROL C-D4 fires the day someone takes it.
 
-**These fifteen port TOGETHER or not at all** — that is what an SCC means, and it is the one place in
-the remainder where the driver's *"never batch two IRF-moving changes"* rule collides with the
-graph. ⭐ **The resolution is the `AU_Q_NMK_DEM_L` precedent: land the block, then attribute with
-`run_pilot` and per-leg switches, not with another battery.**
-
-⛔ **BEFORE PLANNING IT, RUN THE VALUES TEST ON ALL FIFTEEN.** §2(1): the `blocker` column is text.
-Three of the fifteen (`pi_c`, `pi_g`, `pi_ib`) are deflator-inflation rows whose production
-coefficients may already be live in the twin under other names — **check with
-`audit_port_claims.py`'s method against all 662 twin parameter values, never by name** (§6.2).
-⚠ `pQ_level_nm` is **SUBST for a reason that is a real impossibility** — the twin's panel has no VA
-deflator, `AU_PQ` is `au_cpi` (`build_dbase.m:57`). **That is a §3.1 impossibility, not a preference,
-and it may make the whole SCC a PARTIAL block.** Say so if it does; do not build a substitute (§8).
-
-### 3.2 IF `SCC0` IS TOO BIG FOR ONE SESSION — the ready alternatives, in value order
-| | what | why it is ready |
-|---|---|---|
-| **D2** | `pi_w`'s mining-wage spillover, `kappa_spill*share_n_m` at 0.3908 × 0.02 | closes the `pi_w` PARTIAL; ⛔ `pi_w` **IS a PAC host** ⇒ rule 14, every new term must be `param*var` |
-| **D3** | the consumption rent leg, `chi_csup*s_crent` at 1 × 0.217552 | closes `dln_c`'s PARTIAL, and `dln_c` feeds five other rows |
-| **C** | the `nmk` chain (`ln_QN_nmk` → `ln_Q_nmk` → `dln_Q_nmk` + `sup_rec_E`) | ⭐ `AU_Q_NMK_DEM_L` already landed; **`yhat_nmk_dem`, `yhat_nmk_gap` and `sup_rec_E` share `eps_nmk`** ⇒ do all three in one tranche |
-| **B2** | `tilt_cst` / `tilt_gds` / `tilt_svc` | inert, but ~15 new `o_*` I-O parameters each |
-
-### 3.3 ⭐⭐ A CARRIER MAY NOT BE NEEDED — CHECK FOR AN ACCUMULATOR FIRST
-Tranche B1's `eps_tot_perm` case is the pattern: two equations shared a production shock, the twin's
-container forbids that, and the answer was **not** a carrier. `AU_PCOM_BAR` is a driftless RW ported
-as *"the eps_tot_perm carrier"*, so `eps_tot_perm ≡ AU_PCOM_BAR − AU_PCOM_BAR(-1)` **identically**.
-⭐ **Before building a carrier for `eps_nmk` in Phase C, look for an equation the twin already
-carries whose innovation IS that shock.** A carrier is a new residual that must be tied by hand and
-can drift; an accumulator's difference cannot. ⛔ **If you do use one, guard it structurally** —
-`mining.m`'s CONTROL B1-C1 asserts the RW is still a RW, because the day it gains a drift the
-readers **silently stop reading production's shock and no gate would catch it.**
+### **C — `pi_ih` + `def_p_IH_level`, `pi_ib`'s exact siblings**
+au_pac.mod:3070 and :2316, the same shape as §1.-216's item C at `rho_pih`/`alpha_pih`/`beta_pih_m`/
+`b_ECM_pih`. ⚠ **Re-derive, do not assume symmetry**: `p_IH_star_level` may not have `p_IB_star_level`'s
+VA-deflator blocker, and if it does not, the row is a **PORT rather than a PARTIAL** and the ECM leg
+must be written. Read :2319 before writing anything.
 
 ---
 
-## §4 ⚠ THREE THINGS RECORDED THIS SESSION THAT ARE SOMEONE'S NEXT STEP
+## §4 ⚠ STILL SOMEONE'S NEXT STEP — six carried forward, all still true
 
-1. ⭐⭐ **`AU_IAD` AND `AU_IAD_E` ARE STRUCTURALLY EXOGENOUS.** Both are declared endogenous but are
-   exact functions of `varexo` data indices (`AU_IAD_E = diff(AU_IAD_E_L) − au_g_iad_e`,
-   `supply.mod:824`), where production's `iad`/`iad_e` are **equations driven by live demand
-   components**. That is **Check F's class one level down** — *the coefficient is right and the state
-   cannot move* — and **Check F does not see it because both are endogenous BY DECLARATION.**
-   ⇒ it also blocks `ln_d_iad_e`, which the deep-push driver listed as a free inert port.
-   **This is worth its own step and possibly a new Check F leg.**
-2. ⚠ **`read_pin()` IS LAST-WRITER-WINS AND `ln_QN_gc_target` IS PINNED TWICE** (pin L119 against
-   `AU_G_O`, L157 against `AU_QN_GC_TARGET`). Both `PORT` today, so COVERAGE is unaffected — but the
-   file would adjudicate by line order if they ever disagreed. **Now printed as an advisory by the
-   generator; deliberately NOT made blocking in the session that found it**, because a new failing
-   leg must be validated against a clean baseline first. **Make it blocking, from a clean tree.**
-3. ⚠ **PRODUCTION'S `pcm_f_level` MAY CARRY A LATENT 100×.** `beta_pcmf_us*(pibar_us(-1) −
-   pi_ss_us)/100` is a **fraction-scaled** term added to a **percent-class** level beside a
-   percent-class commodity leg. **Ported verbatim** — `dynare/` is READ-ONLY and a twin that "fixed"
-   it would stop reproducing production. **It is the principal's call, and it is now written down.**
+1. ⭐⭐ **`AU_IAD` AND `AU_IAD_E` ARE STRUCTURALLY EXOGENOUS** (`supply.mod:824`) — Check F's class one
+   level down, and Check F cannot see it. Blocks `ln_d_iad_e`. **Worth its own step and a new Check F leg.**
+2. ⚠ **`read_pin()` IS LAST-WRITER-WINS AND `ln_QN_gc_target` IS PINNED TWICE** (L119/L157). Both
+   `PORT` today. **Make it blocking, from a clean tree.**
+3. ⚠ **PRODUCTION'S `pcm_f_level` MAY CARRY A LATENT 100×**. Ported verbatim; `dynare/` is READ-ONLY.
+   **The principal's call, and it is written down.**
+4. ⭐⭐ **`AU_IB_NM_TARGET`'s ZIMIC WEDGE IS 14.9 % AND NOBODY OWNS IT.** Check H's largest pinned row;
+   `AU_HH_TARGET` (1.8 %) and `AU_IH_TARGET` (1.1 %) are the same class and much smaller.
+5. ⭐⭐ **THE TWIN'S ToT → UNEMPLOYMENT SIGN IS A 0.5 % NEAR-TIE.** `eps_tot_perm/unemployment_*` has
+   `twin_lobe_ratio = 0.995` against `cert_lobe_ratio = 0.422`. **Fixing the leg means fixing WHY the
+   lobes are tied, not chasing the sign.**
+6. ⭑ **`AU_PCOM_GAP` is `CONVENTION` at rel = 1.00** — `consumption_joint.mod` defines it as the
+   difference of two series `build_dbase.m:868` sets EQUAL, while `mining.m:300-317` deliberately
+   gives it variation. Both halves justified in code and contradictory. **Recorded, not resolved;
+   it belongs to whoever owns the mining PAC estimator.**
 
 ---
 
-## §5 ⛔ HOW TO RUN, AND THE FOUR TRAPS THIS SESSION ADDED
+## §5 ⛔ THE TRAPS — carried forward, plus three this session earned
 
-**`research/DEEP_PUSH_dd_twin_M6_STAGE8.md` §5/§6/§7 remain the reference and are still accurate.**
-Four additions, each measured this session:
+`DEEP_PUSH_dd_twin_M6_STAGE8.md` §5/§6/§7 remain the reference. Still live: never write `ABORTED`
+into a block report; never use MATLAB `contains` for a name control; *"it must move"* is the wrong
+control for anything whose only driver is an unfired shock; **a tag differing only in CASE is not a
+fresh tag**; `dq` is not a smallness test; **a NaN at t=1 in a window-gate list shifts the whole
+sample**; **`pval` is useless above a block's own compile — use `pprod`**; **on a leg with
+`lobe_ratio → 1` the reported sign is not a stable statistic**; **a comment asserting an invariant is
+a falsifiable claim about the code.**
 
-1. ⛔⛔⛔ **NEVER WRITE THE WORD `ABORTED` INTO A BLOCK REPORT.** `run_step.sh`'s abort summary is
-   literally `grep -h "ABORTED\|UNREGENERATED" <TAG>_*.log`, and block reports are `type`d into the
-   pilot log. A sentence *describing* an abort adds a **permanent false abort to the token block that
-   IS the seal** (rules 9/10). Caught by grepping my own pilot log and finding exactly one hit: my
-   own sentence. ⭐ **Prose in a report is not inert; it is an input to a mechanical check.**
-2. ⛔⛔ **NEVER USE MATLAB `contains` FOR A NAME CONTROL. USE A NON-WORD LOOKAROUND.**
-   `(?<![A-Za-z0-9_])NAME(?![A-Za-z0-9_])`. Measured: `contains(code,'AU_G_GAP')` hits
-   **`AU_TAU_G_GAP` seven times**; `contains(code,'AU_P_FUEL_USD_L')` hits the equation's **own
-   residual**; and `AU_KB` is a **prefix of `AU_KB_NM`**, which would make a swap control
-   self-contradictory. **Three separate misfires in one session, all caught by running the count
-   first** (rule 20).
-3. ⛔⛔ ***"IT MUST MOVE" IS THE WRONG CONTROL FOR ANYTHING WHOSE ONLY DRIVER IS AN UNFIRED SHOCK.***
-   B1's C1 killed the block on a **correct** port because `AU_NMK_TREND` is identically zero on
-   history by construction. ⭐ **The fix is to INVERT the control, not weaken it** — assert the zero
-   **and** the upstream reason, so the guard fires when the upstream gains a history. This file
-   already had the idiom (`AU_DY_BAR_GAP`, `AU_PIBAR_US`); it is now the fourth occurrence.
-4. ⭐ **A TAG THAT DIFFERS FROM AN EARLIER ONE ONLY IN CASE IS NOT A FRESH TAG.** macOS is
-   case-insensitive, so `DPB1_*.log` would glob `DPb1_*.log` and inherit its aborts. Use a
-   different **letter**, not a different case.
+**Added 2026-08-30 (items C/D):**
+
+14. ⭐⭐⭐ **BEFORE PORTING AN EQUATION, ASK WHAT ITS OWN SCALE WILL BE.** The twin's PF correctness
+    test is RELATIVE, and an equation all of whose variables sit at the solver's noise floor will
+    trip it however correct the port is. ⭑ **Check every variable in a new equation for an O(1)
+    anchor.** At §1.-216 six of seven rows had one (`AU_YHAT_US`, `AU_YSTAR_L`, `AU_PIBAR`) and the
+    seventh — a combination of two identically-zero shocks — did not, and it was the only one that
+    failed. **This is checkable in seconds from the dbase, before the first edit.**
+15. ⛔⛔⛔ **A MEASUREMENT YOU HAVE ALREADY TAKEN IS NOT EVIDENCE UNLESS YOU APPLY IT — AND THIS IS THE
+    SECOND CONSECUTIVE STEP TO GET THE PARAMETER COUNT WRONG THIS WAY.** §1.-212(7) recorded it at D2
+    (`au_g_y` already declared in four blocks); §1.-216(13) repeated it (FIVE of eleven names already
+    declared at `supply.mod:283/296` — **lines read and quoted earlier in the same session**).
+    ⭑ **Before predicting `param`, grep the other twelve blocks for every new name and subtract.**
+    It costs one command and it has now cost two pre-registrations.
+16. ⭐⭐ **A GUARD THAT READS A BUILD ARTEFACT IS STALE EXACTLY AS LONG AS THAT ARTEFACT IS.** Check D
+    parses the COMPILED joint model, so it kept reporting a shadow pair after the rename until the
+    blocks were re-run. ⭑ **Re-run the block before believing a guard's verdict on a name you just
+    changed** — and prefer **renaming to pinning** whenever a clean sibling name exists
+    (`au_piss_us` → `au_piss_au`), because a rename removes the hazard and a pin only records it.
 
 ---
 
@@ -194,7 +148,11 @@ Four additions, each measured this session:
 Mark claims `[stated]` / `[inferred]` / `[assumed-absent]`. **Pre-register before editing**, with
 predictions, kill clauses and **a control shown to FAIL** — and **run a negative control's count
 before writing it into the pre-registration**. **Record a kill as fully as a landing.** **Amend a
-mis-specified clause the moment you find it — before the result, in the document, saying why.**
+mis-specified clause the moment you find it — before the result** — and then **honour the stopping
+rule you wrote**.
 ⛔ **`dynare/` is READ-ONLY.** ⛔ **No ratchet re-pinned, in either direction** (G7).
-⛔ **The STOP LIST** (`DEEP_PUSH_dd_twin_M6_STAGE8.md` §3.9) stands: the NAIRU shock arms,
-`shock_defs.m`, any write or run in `dynare/`, and the closed items.
+⛔ **The STOP LIST** (`DEEP_PUSH_dd_twin_M6_STAGE8.md` §3.9) stands.
+⛔ **NO OBJECT SUBSTITUTED FOR A MISSING ONE** (§8). **Inertness never justifies a refusal;
+IMPOSSIBILITY does — and §1.-216 adds the third case: a WALL does, and it is not the porter's call.**
+⭑ **`documentation/rdp/sections/S02_overview.tex` MUST BE FIXED IN THE SAME COMMIT** as any step
+that changes a variable, shock or parameter count. Current for **eleven** consecutive steps.
