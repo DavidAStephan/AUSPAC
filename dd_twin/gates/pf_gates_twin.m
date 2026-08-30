@@ -366,6 +366,154 @@ frep('    near 1 = a permanent LEVEL shock is permanently changing a GROWTH RATE
 frep('    recursion can revert and which W3e would then be correctly reporting as an economic\n');
 frep('    defect rather than a numerical one.\n');
 
+% ⭐⭐⭐ W3d7 — WHICH HALF OF THE GAP? W3d6 localises the employment host's non-neutrality on
+% AU_YHAT_NM_DEM (Q190/Q50 = 1.277), and register §1.-220 rules that the fix is ALIGNMENT and
+% never au_theta_dem (which is LOCKED at 0 by Check A, dd_twin/aux/check_zero_lock.py). But the
+% gap is a DIFFERENCE OF TWO INDEPENDENTLY-BUILT OBJECTS,
+%   AU_YHAT_NM_DEM = const + AU_Q_NM_DEM_L - au_w_qn_nm*AU_QN_NM_L
+%                    - au_kappa_mqc*AU_QNM_ABS + au_w_qn_nm*AU_EPS_Q
+% and nothing measured says WHICH ONE MOVES.
+% ⛔ THE HISTORY ANSWER DOES NOT TRANSFER. §1.-220 measured the SAMPLE drift at -7.85 pp and
+% exonerated the potential side (0.7549 %/q against au_g_qnm 0.75) -- but every g_j and g_qnm
+% CONSTANT cancels in a deviation experiment, so that verdict has NO FORCE here. This measures
+% the deviation split directly.
+% ⚠ AND AU_NSTAR_L's EXACT NEUTRALITY IS NOT EVIDENCE FOR AU_QN_NM_L's. They are different
+% objects: AU_QN_NM_L is a CES in AU_ELS_L AND log(AU_KB_NM), and capital responds to a permanent
+% shock where trend employment does not.
+% ⛔ REPORTED, NOT WALLED. ⚠ Inline loop, never a local function (trap 20: a local function has
+% its own workspace and cannot see frep).
+frep('  W3d7 WHICH HALF of AU_YHAT_NM_DEM carries the growing deviation? The gap is a\n');
+frep('  DIFFERENCE of two independently-built objects, and the HISTORY verdict does NOT\n');
+frep('  transfer -- every g_j / g_qnm CONSTANT cancels in a deviation experiment (§1.-220).\n');
+frep('    %-32s %-13s %-13s %-13s %s\n', 'term', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
+iQDM = find(strcmp(M_.endo_names, 'AU_Q_NM_DEM_L'), 1);
+iQNL = find(strcmp(M_.endo_names, 'AU_QN_NM_L'), 1);
+iQAB = find(strcmp(M_.endo_names, 'AU_QNM_ABS'), 1);
+iEPQ = find(strcmp(M_.endo_names, 'AU_EPS_Q'), 1);
+w7   = {};
+rec7 = zeros(1, T);
+if ~isempty(iQDM)
+    t7 = dev(iQDM);                          w7(end+1,:) = {'AU_Q_NM_DEM_L (DEMAND)', t7};      rec7 = rec7 + t7;
+end
+if ~isempty(iQNL)
+    t7 = -pv_('au_w_qn_nm')*dev(iQNL);       w7(end+1,:) = {'- au_w_qn_nm*AU_QN_NM_L (POTL)', t7}; rec7 = rec7 + t7;
+end
+if ~isempty(iQAB)
+    t7 = -pv_('au_kappa_mqc')*dev(iQAB);     w7(end+1,:) = {'- au_kappa_mqc*AU_QNM_ABS', t7};   rec7 = rec7 + t7;
+end
+if ~isempty(iEPQ)
+    t7 = pv_('au_w_qn_nm')*dev(iEPQ);        w7(end+1,:) = {'+ au_w_qn_nm*AU_EPS_Q', t7};       rec7 = rec7 + t7;
+end
+if ~isempty(iYND), w7(end+1,:) = {'= AU_YHAT_NM_DEM (the gap)', dev(iYND)}; end
+for k7 = 1:size(w7,1)
+    v7 = w7{k7,2};
+    j50 = v7(min(50,numel(v7))); j100 = v7(min(100,numel(v7))); j190 = v7(min(190,numel(v7)));
+    if abs(j50) > 0, r7 = j190/j50; else, r7 = NaN; end
+    frep('    %-32s %-13.3e %-13.3e %-13.3e %.3f\n', w7{k7,1}, j50, j100, j190, r7);
+end
+% ⭑ THE FLOW TEST. A LEVEL deviation can only GROW while its FLOW deviation is non-zero. If a
+% level is still climbing at Q190 its flow has not died, and THAT is the object that never stops.
+frep('    FLOWS -- a LEVEL deviation can only grow while its FLOW deviation is NON-ZERO:\n');
+frep('    %-32s %-13s %-13s %-13s %s\n', 'flow', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
+f7 = {};
+if ~isempty(iQDM), f7(end+1,:) = {'d(AU_Q_NM_DEM_L)', diff(dev(iQDM))}; end
+if ~isempty(iQNL), f7(end+1,:) = {'au_w_qn_nm*d(AU_QN_NM_L)', pv_('au_w_qn_nm')*diff(dev(iQNL))}; end
+if ~isempty(iYND), f7(end+1,:) = {'d(AU_YHAT_NM_DEM)', diff(dev(iYND))}; end
+for k7 = 1:size(f7,1)
+    v7 = f7{k7,2};
+    j50 = v7(min(50,numel(v7))); j100 = v7(min(100,numel(v7))); j190 = v7(min(190,numel(v7)));
+    if abs(j50) > 0, r7 = j190/j50; else, r7 = NaN; end
+    frep('    %-32s %-13.3e %-13.3e %-13.3e %.3f\n', f7{k7,1}, j50, j100, j190, r7);
+end
+% ⭐⭐ CONTROL (the identity itself) plus a NEGATIVE CONTROL that must FIRE. An identity test
+% designed to pass is not a control; forcing au_w_qn_nm to 1.0 proves the test HAS POWER.
+if ~isempty(iYND)
+    r7ok = max(abs(dev(iYND) - rec7));
+    bad7 = zeros(1, T);
+    if ~isempty(iQDM), bad7 = bad7 + dev(iQDM); end
+    if ~isempty(iQNL), bad7 = bad7 - 1.0*dev(iQNL); end
+    if ~isempty(iEPQ), bad7 = bad7 + pv_('au_w_qn_nm')*dev(iEPQ); end
+    r7bad = max(abs(dev(iYND) - bad7));
+    frep('    CONTROL (the identity itself): max |dev(AU_YHAT_NM_DEM) - sum of terms| = %.3e\n', r7ok);
+    frep('    NEGATIVE CONTROL (au_w_qn_nm forced to 1.0): residual = %.3e -- MUST be >> the\n', r7bad);
+    frep('      line above, or the identity test has no power and neither does the split.\n');
+    frep('    au_theta_dem = %.1f (LOCKED, Check A / §1.-220) -- the demand EC leg is INERT here\n', pv_('au_theta_dem'));
+end
+frep('    ⭑ DEMAND term grows while POTENTIAL dies = the expenditure accumulator never stops,\n');
+frep('    and §2A is a demand-side alignment job.\n');
+frep('    ⭑ POTENTIAL term grows = the CES supply block is itself non-neutral and §2A moves\n');
+frep('    UPSTREAM, which AU_NSTAR_L being exactly 0.000e+00 does NOT rule out (different object).\n');
+frep('    ⭑ BOTH flows ~0 at Q190 while the LEVEL still grows = the object is misunderstood; STOP.\n');
+
+% ⭐⭐⭐ W3d8 — WHICH DEMAND LEG NEVER STOPS? W3d7 puts the whole growing deviation on
+% AU_Q_NM_DEM_L (ratio 1.259, against 0.940 and 4%% of the magnitude for the potential side), so
+% the accumulator is the object. AU_Q_NM_DEM_L is a SUM OF WEIGHTED COMPONENT GROWTH DEVIATIONS.
+% ⛔ AFTER A PERMANENT LEVEL SHOCK EVERY COMPONENT'S GROWTH RATE MUST RETURN TO BASELINE, so
+% every leg's deviation must go to 0. A leg whose deviation does NOT die is a component whose
+% GROWTH RATE has been permanently changed, and that is the defect.
+% ⭑ THIS IS THE SIMULATION ANALOGUE OF §1.-220's HISTORY DECOMPOSITION (where IMPORTS dominated
+% at -17.28 pp of -7.85 pp total). ⚠ The two need not agree and agreement is not assumed: the
+% history measures MIS-SET CONSTANTS g_j, which CANCEL here. A leg can be the history culprit and
+% innocent here, or the reverse.
+% ⚠ Every g_j/100 and the g_qnm/100 re-add are CONSTANTS and cancel in the deviation, so they are
+% omitted from each leg below rather than written and subtracted.
+% ⛔ REPORTED, NOT WALLED. ⚠ Inline loop, never a local function (trap 20).
+frep('  W3d8 WHICH DEMAND LEG never stops? AU_Q_NM_DEM_L is a SUM of weighted component growth\n');
+frep('  deviations; after a PERMANENT LEVEL shock every one must die. A leg that does not is a\n');
+frep('  component whose GROWTH RATE is permanently changed. (g_j and g_qnm CONSTANTS cancel.)\n');
+frep('    %-34s %-13s %-13s %-13s %s\n', 'leg', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
+gi_ = @(n) find(strcmp(M_.endo_names, n), 1);
+dlv = @(i) diff(log(ooP.endo_simul(i, S.mlP+(1:T)))) - diff(log(ooC.endo_simul(i, S.mlP+(1:T))));
+lvd = @(i) dev(i);
+iC_=gi_('AU_DLN_C'); iIB=gi_('AU_IB'); iIBM=gi_('AU_IB_M'); iIH=gi_('AU_IH');
+iG_=gi_('AU_G');     iIG=gi_('AU_IG'); iX_=gi_('AU_X');     iM_=gi_('AU_M');
+iKDW=gi_('AU_K_DW_USE'); iXRS=gi_('AU_X_RES_USE'); iXAG=gi_('AU_X_AG_USE');
+iIAD=gi_('AU_IAD'); iIADE=gi_('AU_IAD_E');
+% ⛔⛔ TIMING, AND I GOT IT WRONG THE FIRST TIME -- K1 FIRED (identity residual 4.163e-05
+% against a flow of ~1e-06). diff(dev(X))(k) = dev(k+1) - dev(k), so element k is period
+% k+1. dlv() is already a difference and lands on k+1 by construction, but a LEVEL-type
+% regressor (AU_DLN_C, the three *_USE, the two absorption indices) had to be taken at
+% k+1 too and I sliced it 1:T-1, which is period k. ⭑ THAT IS CHECK Y's OWN DEFECT CLASS
+% -- a date misalignment inside a diagnostic -- met in a gate script Check Y does not scan.
+% tr_ = contemporaneous (k+1); lg_ = lagged one period (k), for the theta_dem leg alone,
+% which reads AU_YHAT_NM_DEM(-1). lg_ is x0 today and is written correctly anyway.
+w8 = {}; rec8 = zeros(1, T-1); tr_ = @(v) v(2:T); lg_ = @(v) v(1:T-1);
+w8(end+1,:) = {'CONSUMPTION w_c*m_cnr*dln_c', pv_('au_w_c')*pv_('au_m_cnr')*tr_(lvd(iC_))};
+w8(end+1,:) = {'  rent w_c*s_crent*(dm)*K_DW_USE', pv_('au_w_c')*pv_('au_s_crent')*(pv_('au_m_crent')-pv_('au_m_cnr'))*tr_(lvd(iKDW))};
+w8(end+1,:) = {'BUS INV w_ib*m_ib*(dln_ib-wm*dib_m)', pv_('au_w_ib')*pv_('au_m_ib')*(dlv(iIB)-pv_('au_w_ib_m')*dlv(iIBM))};
+w8(end+1,:) = {'  mining capex w_ib*phi*w_ib_m*dib_m', pv_('au_w_ib')*pv_('au_phi_mcapex_dom')*pv_('au_w_ib_m')*dlv(iIBM)};
+w8(end+1,:) = {'DWELLINGS w_ih*m_ih*dln_ih', pv_('au_w_ih')*pv_('au_m_ih')*dlv(iIH)};
+w8(end+1,:) = {'GOVT CONS w_gc*m_g*dln_g', pv_('au_w_gc')*pv_('au_m_g')*dlv(iG_)};
+w8(end+1,:) = {'GOVT INV w_gi*m_gi*dln_ig', pv_('au_w_gi')*pv_('au_m_gi')*dlv(iIG)};
+w8(end+1,:) = {'EXPORTS w_x*m_xoth*dln_x', pv_('au_w_x')*pv_('au_m_xoth')*dlv(iX_)};
+w8(end+1,:) = {'  res exp w_x*w_x_res*(dm)*X_RES_USE', pv_('au_w_x')*pv_('au_w_x_res')*(pv_('au_m_xres')-pv_('au_m_xoth'))*tr_(lvd(iXRS))};
+w8(end+1,:) = {'  ag exp w_x*w_x_ag_val*(dm)*X_AG_USE', pv_('au_w_x')*pv_('au_w_x_ag_val')*(pv_('au_m_xag')-pv_('au_m_xoth'))*tr_(lvd(iXAG))};
+w8(end+1,:) = {'IMPORTS -phi_msub*w_m*(dln_m-absorp)', -pv_('au_phi_msub')*pv_('au_w_m')*(dlv(iM_)-(pv_('au_w_m_ne')*tr_(lvd(iIAD))+pv_('au_w_m_e')*tr_(lvd(iIADE))))};
+w8(end+1,:) = {'theta_dem leg (LOCKED at 0)', -pv_('au_theta_dem')*lg_(lvd(iYND))};
+for k8 = 1:size(w8,1), rec8 = rec8 + w8{k8,2}; end
+if ~isempty(iQDM), w8(end+1,:) = {'= d(AU_Q_NM_DEM_L) (the flow)', diff(dev(iQDM))}; end
+for k8 = 1:size(w8,1)
+    v8 = w8{k8,2};
+    j50 = v8(min(50,numel(v8))); j100 = v8(min(100,numel(v8))); j190 = v8(min(190,numel(v8)));
+    if abs(j50) > 0, r8 = j190/j50; else, r8 = NaN; end
+    frep('    %-34s %-13.3e %-13.3e %-13.3e %.3f\n', w8{k8,1}, j50, j100, j190, r8);
+end
+% ⭐⭐ CONTROL plus a NEGATIVE CONTROL that must FIRE, same doctrine as W3d7: an identity test
+% designed to pass is not a control. Dropping the IMPORTS leg must blow the residual up.
+if ~isempty(iQDM)
+    r8ok  = max(abs(diff(dev(iQDM)) - rec8));
+    kimp = find(strncmp(w8(:,1), 'IMPORTS', 7), 1);   % ⛔ BY NAME, never a hardcoded index
+    assert(~isempty(kimp), 'W3d8: IMPORTS leg not found -- the negative control has no subject');
+    r8bad = max(abs(diff(dev(iQDM)) - (rec8 - w8{kimp,2})));
+    frep('    CONTROL (the identity itself): max |d(dev AU_Q_NM_DEM_L) - sum of legs| = %.3e\n', r8ok);
+    frep('    NEGATIVE CONTROL (IMPORTS leg dropped): residual = %.3e -- MUST be >> the line\n', r8bad);
+    frep('      above, or the leg decomposition has no power.\n');
+end
+frep('    ⭑ A leg whose Q190 is at the solver floor has DIED and is innocent. The leg still\n');
+frep('    carrying magnitude at Q190 is the component whose growth rate never returned.\n');
+frep('    ⚠ The history culprit (IMPORTS, -17.28 pp, §1.-220) need NOT be the culprit here:\n');
+frep('    the history measures MIS-SET CONSTANTS g_j, and every constant CANCELS in a deviation.\n');
+
 % W3e: PE reversion under the permanent shock; slow-ec hosts reported, not walled
 frep('  W3e PE jumpers revert under the PERMANENT shock (wall 5e-2 relative for hosts with\n');
 frep('  ec >= 0.05; slower hosts REPORTED — the ~141q-sum family, §1.-84(6) arithmetic):\n');
