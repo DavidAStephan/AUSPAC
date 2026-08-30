@@ -1,11 +1,11 @@
 dd-twin PARITY EXHIBIT §6.2 — monetary 100bp IRF, twin-PF vs certified ll-R1 (walled)
 and ll-R2 (context). Register §1.-86; rule DECISION_RULE_62.md, pre-registered.
-run stamp: 2026-08-28 21:07:55
+run stamp: 2026-08-30 23:22:06
 
 R6: a PF path certifies EXISTENCE only, never parity or uniqueness. No pin, battery
 item or conformance verdict may cite a PF path where a stochastic object exists.
 HORIZON DISCLOSURE (§1.-85): every forward number below carries the phase-2 LEG C
-horizon error, READ from pf_phase2_report.txt: 4.127e-10 (wall 1e-3).
+horizon error, READ from pf_phase2_report.txt: 1.324e-10 (wall 1e-3).
 G1 CHAIN (§1.-66): ll R1 stoch = ll PF at 1.55e-3 rel @100bp, so certified R1
 stochastic IRFs anchor a PF-vs-PF comparison without a stochastic MCE solve.
 BASELINE: see the SETUP block below — res_carry / res_window / trend are READ from
@@ -35,37 +35,37 @@ SETUP (the §1.-85 configuration, via pf_exhibit_setup):
     res_decay = 1, trend true, eff_regime terminal, rest_g bgp — the carry is INERT for the
     eight legs below, which difference a shocked run against this same baseline.
   transform: 6 PAC hosts, beta = 0.9800 (READ from model_object.json)
-  PESTAR derived ONCE at 2T = 400 (fp 4 iterations, last move 7.2e-06), held fixed in
+  PESTAR derived ONCE at 2T = 400 (fp 2 iterations, last move 0.0e+00), held fixed in
   shocked AND unshocked runs (§1.-85 doctrine; per-run derivation measured 10x wrong)
   shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
 
 SOLVES (correctness legs, not parity):
-  no-shock: converged true, iter 5, relative residual 7.547e-16 (wall 1e-10) : true
-  shocked : converged true, iter 5, relative residual 7.832e-16 (wall 1e-10) : true
-  NEGATIVE CONTROL (maxit = 3): relative residual 3.357e-03 — the wall FIRES : true
+  no-shock: converged true, iter 5, relative residual 7.066e-16 (wall 1e-10) : true
+  shocked : converged true, iter 5, relative residual 7.460e-16 (wall 1e-10) : true
+  NEGATIVE CONTROL (maxit = 3): relative residual 4.261e-03 — the wall FIRES : true
 
 --- THE EIGHT LEGS (peaks over Q1-60). TIER 1 = SIGN, BLOCKS. TIER 3 = rel miss against
     the RETAINED 5e-02 reference band, COMPARATOR ONLY since §1.-120 — the `band` column
     is REPORTED and blocks NOTHING. Peak quarter reported, never walled. R2 context.
   leg             twin-PF peak           certified R1         rel miss  sign   band   vs R2 rel 
-  consumption       -0.2664 %    @Q12       -0.5267 @Q8       0.4941 true   false    0.6424
-  business inv      -2.4250 %    @Q10       -2.3207 @Q10      0.0450 true   true     0.0089
-  dwelling inv      -0.2018 %    @Q5        -0.9703 @Q6       0.7920 true   false    0.7827
-  prices (pi)       +0.0270 %/q  @Q1        -0.0951 @Q4       1.2836 false  false    1.3595
-  unemployment      +0.0367 pp   @Q6        +0.2880 @Q10      0.8725 true   false    0.9012
+  consumption       -0.4596 %    @Q13       -0.5267 @Q8       0.1273 true   false    0.3830
+  business inv      -2.4384 %    @Q10       -2.3207 @Q10      0.0507 true   false    0.0035
+  dwelling inv      -0.4541 %    @Q5        -0.9703 @Q6       0.5320 true   false    0.5111
+  prices (pi)       +0.0307 %/q  @Q1        -0.0951 @Q4       1.3225 false  false    1.4087
+  unemployment      +0.0449 pp   @Q6        +0.2880 @Q10      0.8441 true   false    0.8793
   term structure    +0.4854 pp ann @Q1        +0.2753          0.7632 true   false    0.8605
-  exchange rate     -0.1292 %    @Q8        -1.7500 @Q7       0.9261 true   false    0.9175
-  GDP               -0.3103 %    @Q10       -0.5991 @Q8       0.4820 true   false    0.5570
+  exchange rate     -0.1289 %    @Q8        -1.7500 @Q7       0.9263 true   false    0.9177
+  GDP               -0.3740 %    @Q11       -0.5991 @Q8       0.3757 true   false    0.4661
 
 WALL fx_ok — the AUD APPRECIATES on a tightening over Q1-12 in the FORWARD regime
-  (s_gap <= 0 throughout, peak negative): true   [path Q1/Q2/Q4/Q8/Q12 = -0.0410/-0.0711/-0.1082/-0.1292/-0.1210]
-employment (AU_N): peak -0.0432% @Q6 — certified ln_N under eps_i is ABSENT from both
+  (s_gap <= 0 throughout, peak negative): true   [path Q1/Q2/Q4/Q8/Q12 = -0.0410/-0.0711/-0.1081/-0.1289/-0.1203]
+employment (AU_N): peak -0.0531% @Q6 — certified ln_N under eps_i is ABSENT from both
   artefacts (parity-1 registry gap, unchanged); sign leg: employment FALLS : true
 
 --- CONTEXT: the forward/backward ratio (the rule's pre-stated open question) ---
-  twin backward (R0) consumption peak  -0.5686% @Q12
-  twin forward  (PF) consumption peak  -0.2664% @Q12
-  ratio forward/backward               0.4686  (§1.-85 reference ratio 0.374, measured
+  twin backward (R0) consumption peak  -1.3099% @Q18
+  twin forward  (PF) consumption peak  -0.4596% @Q13
+  ratio forward/backward               0.3509  (§1.-85 reference ratio 0.374, measured
     there at the probe's own horizons; recomputed here, never quoted)
   ll R1/R0 consumption ratio           0.7239  (pin components: -0.5267 / -0.7276)
 
@@ -103,9 +103,9 @@ exit criterion) — the exhibit is measured, pre-registered, disclosed; not a bl
 
 --- THE TWO TIERS, SINCE §1.-120 ---
   TIER 1 STRUCTURAL (BLOCKS): sign on all 8 legs, fx_ok, employment falls : false
-  TIER 3 MAGNITUDE (COMPARATOR, NO FLAG): 7 of 8 legs outside the 5e-02 reference band;
+  TIER 3 MAGNITUDE (COMPARATOR, NO FLAG): 8 of 8 legs outside the 5e-02 reference band;
     worst prices (pi) at 26x the band. ⚠⚠ THIS EXHIBIT NO LONGER BLOCKS ON WHETHER THE TWIN'S
     FORWARD RESPONSES ARE THE RIGHT SIZE. Disclosed here, at every read.
 
 PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL MISS — a SIGN or
-  DIRECTION leg failed, which is a REGRESSION (7 of 8 legs also outside the band)
+  DIRECTION leg failed, which is a REGRESSION (8 of 8 legs also outside the band)

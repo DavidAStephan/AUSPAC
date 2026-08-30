@@ -100,6 +100,12 @@ if binfo.fin.on
 else
     frep('  R-B3(a) financial/FX extension OFF: the 10y keeps its perceived-law EH weights (option (b))\n');
 end
+if isfield(binfo, 'anchor') && binfo.anchor
+    frep('  ⭐⭐ FORWARD-ONLY ANCHOR OVERRIDE **ON**: au_omega_pibar = 0 in this variant ONLY\n');
+    frep('    (production 0.30; the backward twin is untouched). PREREG_PF_ANCHOR_OMEGA0.md.\n');
+else
+    frep('  anchor override OFF: au_omega_pibar keeps production''s 0.30 in the forward variant\n');
+end
 frep('\n');
 
 % -------------------------------------------------- the backward side, for reference
@@ -360,11 +366,28 @@ end
 % THE CHECK THAT MAKES THE RELABELLING FALSIFIABLE (§1.-95): correction #1 is now a
 % no-op by construction, so rows 1 and 2 must agree bit-for-bit on every column. If they
 % ever diverge, 'relative' is not doing what this note claims and the table is wrong.
-r12 = abs(sres{1}.d20.absres - sres{2}.d20.absres) + abs(sres{1}.d20.tolf - sres{2}.d20.tolf);
+% ⛔⛔⛔ Inf == Inf AND NaN == NaN MUST COUNT AS AGREEMENT, AND UNTIL 2026-08-30 THEY DID NOT.
+% Rows 1 and 2 are the §1.-80 historical record: BOTH are EXPECTED to diverge at 2*T_ATT on a
+% cold trend-OFF seed, and both do -- identically, in every column (absres Inf / Inf, tolf
+% 1.069e-09 / 1.069e-09, iter 201 / 201, hz NaN / NaN). That is PRECISELY what this check
+% demands. But the old form computed abs(Inf - Inf) = NaN, and NaN == 0 is false, so
+% ⭐ THE CHECK REPORTED A FAILURE EXACTLY WHEN THE PROPERTY IT TESTS FOR WAS TRUE --
+% and `if ~ok12, allpass = false` then made it the ONLY false flag in the probe, which
+% failed PF PHASE-2, which tripped pf_monetary_irf's `PHASE-2 not at PASS` assert, which is
+% the standing `PF BATTERY: ABORTED`. One NaN gated the entire forward stack.
+% ⭑ THE AUTHOR ALREADY HANDLED THIS CLASS ONE LINE DOWN, for the hz column
+% (`if isnan(hz1) && isnan(hz2), r12hz = 0`). Only the absres column was left unguarded --
+% the same defect, caught in one place and missed in the other.
+% ⭑ EVERY OTHER GATING FLAG WAS ALREADY TRUE: okA (leads compile), okB/okBrel (LEG B
+% converges, relres 6.8e-16 with its negative control firing), okFP (the terminal fixed
+% point converges), okC (horizon-insensitive to 2.1e-10 against a 1e-3 wall).
+eqcol = @(a,b) isequaln(a,b) || (isinf(a) && isinf(b) && sign(a) == sign(b));
+r12   = double(~eqcol(sres{1}.d20.absres, sres{2}.d20.absres)) ...
+      + double(~eqcol(sres{1}.d20.tolf,   sres{2}.d20.tolf));   % 0 = agree, counts disagreeing columns
 if isnan(sres{1}.hz) && isnan(sres{2}.hz), r12hz = 0; else, r12hz = abs(sres{1}.hz - sres{2}.hz); end
 ok12 = (r12 == 0) && (r12hz == 0);
 frep('\n  ROW 1 == ROW 2 (correction #1 is a no-op once the scale is hygienic — the\n');
-frep('  falsifiable form of this table''s relabelling): residual+wall delta %.3e, LEG C\n', r12);
+frep('  falsifiable form of this table''s relabelling): %g disagreeing column(s), LEG C\n', r12);
 frep('  delta %.3e : %s\n', r12hz, string(ok12));
 if ~ok12, allpass = false; end
 frep('\n  READING (restated at §1.-95). Rows 1-2 no longer reproduce §1.-80''s failure and\n');
@@ -425,12 +448,20 @@ frep('THE TERMINAL CONDITION, derived from the twin''s own drift to a fixed poin
 frep('held fixed at every horizon (§1.-70''s pinning doctrine on a boundary condition):\n');
 [~, tbl]  = pf_termpe(binfo, full.ooT0.endo_simul, mlP, T);
 [~, tbl0] = pf_termpe(binfo, sres{4}.ooT0.endo_simul, mlP, T_ATT);   % the row-4 record, at ITS OWN horizon
-frep('  %-12s %-8s %-11s %-13s %-13s %s\n', 'host', 'ec', 'g (/q)', 'PE* terminal', ...
+frep('  %-12s %-8s %-11s %-11s %-13s %-13s %s\n', 'host', 'ec', 'g (/q)', 'g_tail', 'PE* terminal', ...
      'PE_T under 0', '(1-ec)*beta  half-life q');
 for k = 1:numel(tbl)
     aa = (1-tbl(k).ec)*binfo.beta;
-    frep('  %-12s %-8.4f %-11.3e %-13.3e %-13.3e %.4f       %.1f\n', tbl(k).host, tbl(k).ec, ...
-         tbl(k).g, tbl(k).pestar, tbl0(k).pe_T_zeroterm, aa, log(0.5)/log(aa));
+    frep('  %-12s %-8.4f %-11.3e %-11.3e %-13.3e %-13.3e %.4f       %.1f\n', tbl(k).host, tbl(k).ec, ...
+         tbl(k).g, tbl(k).g_tail, tbl(k).pestar, tbl0(k).pe_T_zeroterm, aa, log(0.5)/log(aa));
+end
+if isfield(tbl, 'mode')
+    frep('  ⭐ TERMINAL-CONDITION MODE: **%s**.  `g` is the STRUCTURAL balanced-growth drift\n', upper(tbl(1).mode));
+    frep('  (AU_ELS_L''s exogenous trend, plus au_pi_ss/100 for a host classified NOMINAL);\n');
+    frep('  `g_tail` is the OLD estimate, the mean drift over the path''s LAST 20 quarters.\n');
+    frep('  ⛔ WHERE THEY DIVERGE, g_tail IS THE CONTAMINATED ONE: it is measured on the part\n');
+    frep('  of the path that has drifted furthest from balanced growth, so it pins PE* from the\n');
+    frep('  very quantity PE* is supposed to anchor. That self-reference is what this replaces.\n');
 end
 frep('  ⚠ §1.-80 pinned PE_{T+1} = 0. The fifth column is what that does, measured on the\n');
 frep('  otherwise identical row-4 solve (at its own historical horizon T = %d): every one\n', T_ATT);
@@ -483,6 +514,101 @@ for k = 1:binfo.n_hosts
     frep('    %-12s %-11.3e %-11.3e %-11.3e %-11.3e %.2f\n', binfo.hosts{k}, gs(1), gs(2), gs(3), gs(4), sp);
 end
 frep('  worst spread across windows, relative to the window mean = %.2f\n', driftspread);
+
+% ⭐⭐⭐ WHICH HALF OF THE TARGET DECAYS, AND IS IT NOMINAL OR REAL?
+% The table above says FIVE of six hosts have a constant drift to pin to and ONE does not.
+% That asymmetry is not random: four of the five working O-targets are driven by REAL
+% trending objects that grow at g_y (log(AU_HH_YPOT), AU_ELS_L x2, AU_NSTAR_L), while
+% AU_PQ_O is driven by the NOMINAL wage, log(AU_W(-1)) - AU_PROD_TR(-1)
+% (consumption_joint.mod:2079). So the hypothesis under test is that the decay is in the
+% TRENDING half of the price target and is NOMINAL in origin.
+% ⛔ THIS TABLE CAN KILL THAT HYPOTHESIS: if AU_PQ_O's drift is stable and AU_PQ_HAT's is
+% the one that decays, the problem is in the GAP half and the reading above is wrong.
+% PRE-REGISTERED 2026-08-30: AU_PQ_O spread >= 1.0, AU_PQ_HAT < 0.3, AU_PROD_TR < 0.2,
+% and the three REAL drivers < 0.2 each.
+frep('\n  ⭐ COMPONENT DECOMPOSITION -- which half of the price target loses its drift, and\n');
+frep('  is the loss NOMINAL or REAL? Same four windows, same statistic.\n');
+frep('    %-16s %-11s %-11s %-11s %-11s %s\n', 'series', ...
+     sprintf('Q%d-%d', wins{1}(1), wins{1}(end)), sprintf('Q%d-%d', wins{2}(1), wins{2}(end)), ...
+     sprintf('Q%d-%d', wins{3}(1), wins{3}(end)), sprintf('Q%d-%d', wins{4}(1), wins{4}(end)), ...
+     'spread/|mean|');
+% {name, take log?, one-line role}
+dcmp = { 'AU_PQ_TARGET', false, 'the failing target, for reference'
+         'AU_PQ_O',      false, 'its TRENDING half  <- markup over nominal ULC'
+         'AU_PQ_HAT',    false, 'its GAP half'
+         'AU_W',         true,  'the NOMINAL wage that drives AU_PQ_O'
+         'AU_PROD_TR',   false, 'trend productivity, the REAL half of the same markup'
+         'AU_PIBAR',     false, 'the inflation anchor'
+         'AU_HH_YPOT',   true,  'a WORKING host driver (REAL potential output)'
+         'AU_ELS_L',     false, 'a WORKING host driver (REAL effective labour supply)'
+         'AU_NSTAR_L',   false, 'a WORKING host driver (REAL potential employment)'
+         'AU_PQ',         true,  'REALIZED inflation (x100 = %/q) -- what feeds back at omega'
+         'AU_RW_L',       false, 'the REAL PRODUCT WAGE -- the price ECM error AND the wage drag'
+         'PE_MCE_AU_PQ',  false, 'the price host PE state (the PV of future target changes)' };
+for k = 1:size(dcmp,1)
+    ii = find(strcmp(M_.endo_names, dcmp{k,1}), 1);
+    if isempty(ii), frep('    %-16s (not in the MCE model)\n', dcmp{k,1}); continue; end
+    v = Y2(ii, mlP+(1:2*T));
+    if dcmp{k,2}
+        if any(v <= 0), frep('    %-16s (non-positive, log skipped)\n', dcmp{k,1}); continue; end
+        v = log(v);
+    end
+    dv = diff(v); gsv = cellfun(@(w) mean(dv(w)), wins);
+    spv = (max(gsv)-min(gsv)) / max(abs(mean(gsv)), eps);
+    frep('    %-16s %-11.3e %-11.3e %-11.3e %-11.3e %.2f   %s\n', ...
+         dcmp{k,1}, gsv(1), gsv(2), gsv(3), gsv(4), spv, dcmp{k,3});
+end
+% ⭐⭐⭐ IS THE ANCHOR DE-ANCHORING? consumption_joint.mod:1797 makes AU_PIBAR a blend of
+% au_pi_ss and LAGGED REALIZED inflation at au_omega_pibar = 0.30, and production's own
+% comment calls it "SS-exact (pi_au = pi_ss_au at SS)" -- a FIXED POINT, not an attractor.
+% If realized inflation runs BELOW au_pi_ss on the no-shock path, the blend drags the anchor
+% down, which lowers nominal wage growth, which lowers realized inflation again. The LEVELS
+% below settle whether that loop is actually running. Constant AU_PIBAR == au_pi_ss would
+% falsify it.
+frep('\n  ⭐ IS THE NOMINAL ANCHOR HOLDING? LEVELS at the four window midpoints (%%/q).\n');
+iPB = find(strcmp(M_.endo_names, 'AU_PIBAR'), 1);
+iPQ = find(strcmp(M_.endo_names, 'AU_PQ'), 1);
+pss = M_.params(find(strcmp(M_.param_names, 'au_pi_ss'), 1));
+if ~isempty(iPB) && ~isempty(iPQ)
+    pbv = Y2(iPB, mlP+(1:2*T));
+    pqi = [NaN, 100*diff(log(Y2(iPQ, mlP+(1:2*T))))];
+    frep('    %-22s %-11s %-11s %-11s %-11s\n', 'series', 'Q76', 'Q176', 'Q276', 'Q392');
+    mid = cellfun(@(w) round(mean([w(1) w(end)])), wins);
+    frep('    %-22s %-11.4f %-11.4f %-11.4f %-11.4f\n', 'AU_PIBAR (the anchor)', pbv(mid));
+    frep('    %-22s %-11.4f %-11.4f %-11.4f %-11.4f\n', 'realized 100*dlog(AU_PQ)', pqi(mid));
+    frep('    %-22s %-11.4f %-11.4f %-11.4f %-11.4f\n', 'au_pi_ss (where it should sit)', repmat(pss,1,4));
+    frep('  ⇒ anchor moves %+.4f %%/q over the horizon, against a FIXED au_pi_ss = %.4f.\n', ...
+         pbv(mid(end)) - pbv(mid(1)), pss);
+end
+% ⭐⭐⭐ THE NOMINAL BLOCK'S LEVELS -- is anything settling at all, or is there a near-unit root?
+% au_pq_ulc = 1 (consumption_joint.mod), so the price target chases nominal ULC ONE-FOR-ONE and
+% the price ECM's error term (AU_PQ_TARGET - log(AU_PQ)) IS the real product wage AU_RW_L, up to
+% constants. The wage law's own steady state is  w = pibar/100 + g_prod - 0.1095*AU_RW_L  (from
+% au_w_pac_L1 = 0.4979 and au_ecm_pac_w = 0.055), so a real wage that does not settle puts a
+% PERMANENT wedge in nominal wage growth. A slow MONOTONE decay over 400 quarters with no
+% settling is the signature of an eigenvalue very close to 1 in this block; a level that
+% converges falsifies that reading.
+frep('\n  ⭐ THE NOMINAL BLOCK''S LEVELS -- is anything settling? (window midpoints)\n');
+lvl = {'AU_RW_L', 'the real product wage (the ECM error AND the wage drag)'
+       'PE_MCE_AU_PQ', 'the price host PE state'
+       'AU_PIBAR', 'the anchor'};
+mid = cellfun(@(w) round(mean([w(1) w(end)])), wins);
+frep('    %-16s %-11s %-11s %-11s %-11s %s\n', 'series', 'Q76','Q176','Q276','Q392', 'settling?');
+for k = 1:size(lvl,1)
+    ii = find(strcmp(M_.endo_names, lvl{k,1}), 1);
+    if isempty(ii), frep('    %-16s (absent)\n', lvl{k,1}); continue; end
+    v  = Y2(ii, mlP+(1:2*T)); vm = v(mid);
+    % "settling" = the LAST window step is small relative to the FIRST
+    step1 = abs(vm(2)-vm(1)); step3 = abs(vm(4)-vm(3));
+    if step1 > 0, rat = step3/step1; else, rat = NaN; end
+    frep('    %-16s %-11.5f %-11.5f %-11.5f %-11.5f last/first step = %.2f   %s\n', ...
+         lvl{k,1}, vm(1), vm(2), vm(3), vm(4), rat, lvl{k,2});
+end
+frep('  ⭑ last/first step << 1 means the level is CONVERGING; ~1 means a near-unit root and the\n');
+frep('  400-quarter window is nowhere near long enough to pin a terminal condition.\n');
+frep('  ⭑ READ IT THIS WAY: a stable REAL driver beside a decaying NOMINAL one localises the\n');
+frep('  terminal-condition failure to the twin''s nominal anchor rather than to the dd form or\n');
+frep('  to the MCE transform. The opposite pattern falsifies that reading.\n');
 frep('  ⚠ A spread of order 1 or more means the target has NO asymptotic drift, so NO\n');
 frep('  constant terminal condition is correct — which is §1.-72''s "no balanced growth\n');
 frep('  path", seen from the forward side. It is not a defect of the transform: production''s\n');

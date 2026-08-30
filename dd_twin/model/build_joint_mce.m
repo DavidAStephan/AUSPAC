@@ -60,8 +60,30 @@ function info = build_joint_mce(opts)
 % probe runs both settings and asserts the OFF setting is byte-identical to the
 % pre-extension generator.
 FIN_DEFAULT = false;  % OFF until rb3a_probe PASSES (DECISION_RULE §3 K-ladder); flipped only on a recorded PASS
+% ⭐⭐⭐ ANCHOR_DEFAULT — au_omega_pibar = 0 in the FORWARD variant ONLY (2026-08-30).
+% ⛔ THIS MAKES THE FORWARD TWIN DELIBERATELY DIFFER FROM PRODUCTION ON ONE COEFFICIENT, and
+% it is the principal's call, recorded in PREREG_PF_ANCHOR_OMEGA0.md, not assumed here.
+% WHY. consumption_joint.mod:1797 blends the fixed target with LAGGED REALIZED inflation at
+% au_omega_pibar = 0.30, and :2109's wage law reads the anchor at au_w_anchor. That closes a
+% loop -- realized pi down -> anchor down -> wage growth down -> nominal ULC down -> AU_PQ_O
+% drift down -> the PV of target changes down -> realized pi down. MEASURED on the no-shock
+% 2T=400 path: the anchor tracks (1-omega)*pi_ss + omega*pi_realized to +0.015 (so it FOLLOWS
+% rather than leads), realized inflation starts at 1.12 %/q, overshoots the 0.625 target and is
+% still falling at 0.149 by Q392, and AU_PQ_TARGET's four-window drift spread is 1.51 against
+% 0.00-0.05 for the other five hosts. A PF solve needs a constant asymptotic drift to pin its
+% terminal condition; that host has none.
+% ⚠ PRODUCTION IS NOT THEREBY WRONG. omega = 0.30 is its estimated de-anchoring weight and is
+% harmless in a BACKWARD STOCHASTIC solve, where a slow loop never gets 400 quarters to run. It
+% is the deterministic FORWARD solve that exposes it -- which is the twin's whole purpose.
+ANCHOR_DEFAULT = false;  % OFF until this probe records a PASS -- the FIN_DEFAULT idiom exactly
 if nargin < 1 || ~isstruct(opts), opts = struct(); end
 if ~isfield(opts, 'fin') || isempty(opts.fin), opts.fin = FIN_DEFAULT; end
+% ⭑ The env var makes the TEST explicit and reproducible without flipping the committed
+% default, which must stay production-faithful until a PASS is recorded:
+%     DD_TWIN_ANCHOR0=1 matlab -batch "run('dd_twin/probes/run_pf_battery.m')"
+if ~isfield(opts, 'anchor') || isempty(opts.anchor)
+    opts.anchor = ANCHOR_DEFAULT || strcmp(getenv('DD_TWIN_ANCHOR0'), '1');
+end
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 src  = fullfile(root, 'model', 'consumption_joint.mod');
@@ -150,6 +172,28 @@ txt2 = regexprep(txt2, '^var\n', ['var' newline vblock], 'once', 'lineanchors');
 assert(contains(txt2, newvars{1}), 'build_joint_mce: failed to declare the MCE variables');
 txt2 = regexprep(txt2, 'end;\s*$', [strjoin(neweqs, newline) newline 'end;' newline]);
 
+% ---- the FORWARD-ONLY anchor override (see ANCHOR_DEFAULT above) --------------------
+% Rewrites the PARAMETER ASSIGNMENT, not the equation: the de-anchoring TERM stays visible in
+% the .mod so a reader sees production's structure and sees it multiplied by zero, which is
+% this repo's standing preference (trap 11 -- write a structural zero OUT when both objects
+% exist). ⛔ Word-boundary regexp, never a bare replace: `au_omega_pibar` is a substring of
+% nothing today, but the guard costs nothing and Check D exists because that changes.
+anchor_hits = 0;
+if opts.anchor
+    % ⛔ ONE output. regexprep returns only the string -- asking for a second is
+    % "Too many output arguments", which is exactly how this line failed on its first run.
+    txt2 = regexprep(txt2, ...
+        '(?<![A-Za-z0-9_])au_omega_pibar(?![A-Za-z0-9_])\s*=\s*[^;]+;', ...
+        'au_omega_pibar = 0;   // FORWARD-VARIANT OVERRIDE (build_joint_mce): production 0.30', ...
+        'once');
+    anchor_hits = ~isempty(regexp(txt2, 'FORWARD-VARIANT OVERRIDE', 'once'));
+    assert(anchor_hits == 1, ...
+        ['build_joint_mce: the anchor override did NOT reach the generated MCE model. The ' ...
+         'assignment `au_omega_pibar = ...;` was not found in consumption_joint.mod -- so the ' ...
+         'forward variant would silently keep production''s 0.30 and the test would report a ' ...
+         'null result as a failure.']);
+end
+
 fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);
 
 info = struct('n_hosts', numel(hosts), 'beta', beta, ...
@@ -158,7 +202,7 @@ info = struct('n_hosts', numel(hosts), 'beta', beta, ...
               'target',{arrayfun(@(h) h.target, hosts, 'UniformOutput', false)}, ...
               'npe',   {arrayfun(@(h) numel(h.pe), hosts)}, ...
               'fin',   fin, ...
-              'file',  dst);
+              'file',  dst, 'anchor', opts.anchor);
 fprintf('build_joint_mce: %d PAC hosts rewritten to the m=1 forward recursion at beta = %.4f\n', ...
         numel(hosts), beta);
 if fin.on

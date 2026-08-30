@@ -1,6 +1,6 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-08-30 20:32:44
+run stamp: 2026-08-30 23:23:38
 
 R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;
 the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).
@@ -29,22 +29,22 @@ K3 the seed solve, ramped to 2T = 400: converged true (4 iter, final rung), stop
    dynatol.f 6.156e-11, absolute 3.638e-10, CORRECTNESS relres 2.725e-14 on AU_HH_YPOT @Q400 (wall 1e-10) : true
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
-   converged true in 4 iterations (before: 17), last move 4.6e-05 (before 8.2e-05), contraction
-   modulus ~0.03 (before ~0.58) | fixed-point solve: absolute 6.985e-10 (before 1.164e-10),
-   CORRECTNESS relres 1.409e-14 (before 6.621e-16; wall 1e-10) : true
-   moves: 9.4e-01 4.1e-02 1.2e-03 4.6e-05
+   converged true in 2 iterations (before: 17), last move 0.0e+00 (before 8.2e-05), contraction
+   modulus ~NaN (before ~0.58) | fixed-point solve: absolute 1.455e-11 (before 1.164e-10),
+   CORRECTNESS relres 1.160e-15 (before 6.621e-16; wall 1e-10) : true
+   moves: 1.0e+00 0.0e+00
    K4 : true   (P-H2: iterations within +-2 of 17 AND modulus within 0.05 of 0.58 : false)
 
-K5 LEG B at T = 200: no-shock converged true (4 iter) relres 3.192e-15 | shocked true (4 iter) relres
-   3.184e-15 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
-   relres 4.219e-03 FIRES : true
+K5 LEG B at T = 200: no-shock converged true (4 iter) relres 1.082e-14 | shocked true (4 iter) relres
+   1.085e-14 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
+   relres 4.273e-03 FIRES : true
    K5 : true
 
 K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, consumption IRF
-   worst relative difference 1.791e-08 (wall 1e-3 UNWIDENED; before 1.177e-04) : true, worst at Q100
-   profile every 10th quarter: Q10 0.00e+00 Q20 1.78e-13 Q30 7.99e-13 Q40 2.58e-12 Q50 6.13e-12 Q60 3.29e-12 Q70 6.02e-11 Q80 4.33e-10 Q90 2.08e-09 Q100 8.14e-09
+   worst relative difference 2.580e-08 (wall 1e-3 UNWIDENED; before 1.177e-04) : true, worst at Q100
+   profile every 10th quarter: Q10 0.00e+00 Q20 3.55e-13 Q30 1.15e-12 Q40 3.91e-12 Q50 6.48e-12 Q60 7.37e-12 Q70 1.17e-10 Q80 6.63e-10 Q90 2.99e-09 Q100 1.17e-08
    REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the
-   10y IRF = 7.965e-09 and on s_gap = 1.017e-08
+   10y IRF = 1.211e-08 and on s_gap = 1.543e-08
    K6 : true
 
    ⚠⚠ §1.-101's ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108, rule DECISION_RULE_REOPEN.md).

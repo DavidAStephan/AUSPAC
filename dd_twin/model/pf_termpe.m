@@ -1,4 +1,4 @@
-function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn)
+function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 % pf_termpe — the twin's PF TERMINAL CONDITION for the ten forward expectation states,
 % derived from the model's own no-shock path. Register §1.-81.
 %
@@ -36,10 +36,47 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn)
 % OUTPUTS  pes    terminal PE, ordered as find(startsWith(M_.endo_names,'PE_MCE_'))
 %          tbl    per-host record, for the report
 
+% ⭐⭐⭐ STRUCTURAL MODE (2026-08-30) — DEFAULT ON. `g` FROM THE MODEL'S BALANCED GROWTH
+% PATH, NOT FROM THE PATH'S TAIL, AND THE OLD MODE IS RETAINED FOR COMPARISON.
+%
+% ⛔ WHY THE TAIL MEASUREMENT IS CIRCULAR, MEASURED NOT ARGUED. `g` was the mean drift over
+% the LAST 20 quarters -- the part of the path that has drifted FURTHEST from balanced growth.
+% On the 2T = 400 no-shock path the price target's tail drift is ~2.9e-3 while its balanced
+% value is ~1.155e-2, so PE* is pinned FOUR TIMES TOO SMALL, which drags the path down, which
+% lowers the tail drift, which lowers PE* again. pf_phase2's own four-window table records the
+% symptom: AU_PQ_TARGET's drift decays 1.124e-02 -> 1.528e-03 (spread 1.51) while the other
+% five hosts sit at 0.00-0.05, and AU_RW_L and PE_MCE_AU_PQ both march LINEARLY with
+% last/first step ratios of 0.95 and 1.02 -- unit roots, not convergence.
+% ⭑ The file's own header already suspected the class: "a terminal condition read off each
+% run's own tail is horizon-dependent BY CONSTRUCTION, so it ADDS to the very thing LEG C is
+% measuring." This removes the last of that self-reference.
+%
+% ⭐ THE BALANCED RATE IS MEASURED AND EXACT ON THE NO-SHOCK PATH. AU_ELS_L -- effective labour
+% supply, built from population, participation and hours trends -- drifts at 5.302e-3 with a
+% four-window spread of 0.00, i.e. constant to every printed digit. That is the twin's real BGP
+% rate. A NOMINAL host adds au_pi_ss/100. Both are read from the model, never typed (§1.-70:
+% pin to the model's own sustained moments; a contaminated endogenous TAIL is not one).
+% ⛔ THE FIRST VERSION OF THIS COMMENT CALLED AU_ELS_L "EXOGENOUS" AND CHECK T REFUTED IT IN THE
+% SAME RUN: its closure reaches the endogenous AU_UBAR_EFF and AU_USTAR_GAP, so it is wired to
+% the NAIRU block. ⭑ The derivation does NOT need exogeneity and never did -- it needs a
+% constant drift ON THE NO-SHOCK PATH, which is what a terminal condition is a statement about,
+% and which the assert below tests directly at run time. Corrected rather than pinned away,
+% because "exogenous" would invite a later reader to assume the series cannot move under a
+% shock. It can.
+% ⚠ CLASSIFICATION IS MEASURED AND ASSERTED, NOT HARDCODED BY NAME: each host's own drift is
+% read in an EARLY window (25-50 % of the path, past the launch transient and before the
+% contamination), and must sit unambiguously nearer g_real or g_real + pi_ss. The two candidates
+% differ by au_pi_ss/100 = 6.25e-3, so "unambiguous" is a real test and it fires if a host is
+% neither.
 global M_
+if nargin < 5 || isempty(mode), mode = 'structural'; end
 ipe = find(startsWith(M_.endo_names, 'PE_MCE_'));
 pes = zeros(numel(ipe), 1);
-tbl = struct('host', {}, 'ec', {}, 'g', {}, 'pestar', {}, 'pe_T_zeroterm', {});
+% ⛔ the initialiser must carry EVERY field the assignment below sets, or MATLAB refuses with
+% "Subscripted assignment between dissimilar structures" -- which is exactly how g_tail/mode
+% failed on their first run.
+tbl = struct('host', {}, 'ec', {}, 'g', {}, 'pestar', {}, 'pe_T_zeroterm', {}, ...
+             'g_tail', {}, 'mode', {});
 
 for k = 1:binfo.n_hosts
     pv = sprintf('PE_MCE_%s', binfo.hosts{k});
@@ -49,13 +86,48 @@ for k = 1:binfo.n_hosts
     tgt = Y(iT, mlP+(1:Tn));
     dT  = diff(tgt);
     K   = min(20, numel(dT));
-    g   = mean(dT(end-K+1:end));
+    g_tail = mean(dT(end-K+1:end));                 % the OLD, self-referential estimate
+    if strcmp(mode, 'structural')
+        g = pf_bgp_drift(dT, Tn);                   % nested below; asserts its own classification
+    else
+        g = g_tail;
+    end
     aa  = (1-ec)*binfo.beta;
     ps  = ec*g/(1-aa);
     j   = find(ipe == iP, 1);
     assert(~isempty(j), 'pf_termpe: %s is not in the PE index set', pv);
     pes(j) = ps;
     tbl(end+1) = struct('host', binfo.hosts{k}, 'ec', ec, 'g', g, 'pestar', ps, ...
-                        'pe_T_zeroterm', Y(iP, mlP+Tn)); %#ok<AGROW>
+                        'pe_T_zeroterm', Y(iP, mlP+Tn), 'g_tail', g_tail, 'mode', mode); %#ok<AGROW>
 end
+
+% ---- the structural BGP drift, classified per host and ASSERTED ----------------------
+    function g = pf_bgp_drift(dT, Tn)
+        iELS = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
+        assert(~isempty(iELS), ...
+            ['pf_termpe: AU_ELS_L is not in the MCE model, so the twin''s real balanced ' ...
+             'growth rate cannot be read. It is the EXOGENOUS effective-labour-supply trend ' ...
+             'and it is what makes this terminal condition non-circular -- do not substitute ' ...
+             'an endogenous trend for it.']);
+        dE = diff(Y(iELS, mlP+(1:Tn)));
+        gR = mean(dE);
+        % the exogenous trend must BE exogenous: constant to machine precision, or the
+        % premise of this whole derivation is false and the assert says so.
+        assert(std(dE) < 1e-9, ...
+            ['pf_termpe: AU_ELS_L''s drift is NOT constant (std %.3e), so it is no longer a ' ...
+             'clean exogenous trend and cannot anchor the terminal condition. Re-derive ' ...
+             'before trusting PE*.'], std(dE));
+        pss = M_.params(strcmp(M_.param_names, 'au_pi_ss'));
+        gN  = gR + pss/100;
+        % classify on an EARLY window: past the launch transient, before the contamination
+        w   = round(0.25*Tn):round(0.50*Tn);
+        gObs = mean(dT(w(w <= numel(dT))));
+        if abs(gObs - gR) <= abs(gObs - gN), g = gR; else, g = gN; end
+        gap = abs(gN - gR);
+        assert(min(abs(gObs-gR), abs(gObs-gN)) < 0.45*gap, ...
+            ['pf_termpe: a host''s early-window drift (%.4e) is near NEITHER the real BGP ' ...
+             'rate (%.4e) nor the nominal one (%.4e). The real/nominal classification is not ' ...
+             'safe for it and PE* must not be pinned by this route until it is understood.'], ...
+            gObs, gR, gN);
+    end
 end
