@@ -82,7 +82,13 @@ res_b_ibhat
 // realised output any more. Dynare enforces this — a declared-but-unread exogenous is a
 // hard preprocessor ERROR ("AU_YER not used in model block"), a free liveness check.
 AU_ELS_L
-AU_KB
+// ⭐ M6 STAGE 8 DEEP PUSH D1: AU_KB (TOTAL business capital) REPLACED BY AU_KB_NM
+// (NON-MINING), which is production's ln_K_nm exactly. ⛔ THE OLD DECLARATION HAD TO GO,
+// NOT JUST THE READ: AU_Q_GAP was AU_KB's ONLY code site in this block, so leaving it
+// declared makes it a declared-but-unread exogenous and Dynare refuses to preprocess
+// (trap 22 — the same free liveness check the AU_YER note above describes).
+// ⚠ AU_KB stays LIVE in the joint model: AU_K = AU_KB + AU_KH still reads it.
+AU_KB_NM
 res_AU_IB_NM
 res_AU_IB_NM_O
 res_AU_RKB_GAP
@@ -342,11 +348,24 @@ model;
   // what it multiplies MUST be a proportional user-cost gap.
   // ⚠ THE SAME BRIDGE IS BUILT TWICE — here and in business_inv.m's q_raw on the dbase.
   // They change together or the launch constant and au_binv_kacc decouple.
-  // ⚠ AU_KB is TOTAL business capital; production's ln_K_nm is non-mining.
+  // ⭐⭐ M6 STAGE 8 DEEP PUSH D1 — THE CAPITAL OBJECT IS NOW PRODUCTION'S.
+  // This line read log(AU_KB), TOTAL business capital (mining + non-mining), where
+  // production's accelerator (au_pac.mod:2231) measures the Tobin-q gap against
+  // ln_K_nm, NON-MINING capital: lambda_kacc*((ln_N_eff(-1) + ln_lambdaN(-1))
+  //                                            - theta_kq*rKB_hat(-1) - ln_K_nm(-1)).
+  // The twin has that object EXACTLY as AU_KB_NM (supply.mod:441), and mining capex is
+  // both large and violently cyclical, so the difference is not cosmetic: the old form
+  // injected the mining investment cycle into the NON-MINING accelerator.
+  // ⭐ THIS IS THE CHOICE supply.m's STEP L2 CONTROL ASKED FOR IN WRITING — "the twin
+  // already reaches non-mining capital EXACTLY via AU_KB_NM, and two disagreeing capital
+  // objects must not both go live. STAGE 8b must CHOOSE." It is now chosen.
+  // ⛔ THE BRIDGE IS BUILT TWICE (see the note above) and business_inv.m's q_raw was
+  // changed in the SAME edit. That is no longer a convention: CONTROL D1-C1 in
+  // business_inv.m now READS THIS LINE and asserts the two name the same object.
   [name='AU_DLN_IB1']
   AU_DLN_IB1 = diff(log(AU_IB_NM(-1)));
   [name='AU_Q_GAP']
-  AU_Q_GAP = AU_ELS_L - au_theta_kq*AU_RKB_GAP/au_uc_k_ss - log(AU_KB) - au_q_gap_launch;
+  AU_Q_GAP = AU_ELS_L - au_theta_kq*AU_RKB_GAP/au_uc_k_ss - log(AU_KB_NM) - au_q_gap_launch;
 
   [name='AU_BINV_PAC']
   diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1) - log(AU_IB_NM(-1)))

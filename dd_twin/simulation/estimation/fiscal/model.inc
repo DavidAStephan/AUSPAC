@@ -160,3 +160,15 @@ AU_FWSTOCK_GAP = (1-au_theta_fw)*AU_FWSTOCK_GAP(-1)+au_s_fw*AU_S_H_GAP(-1)+AU_Y_
 [name='AU_WEALTH_GAP']
 AU_WEALTH_GAP = au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(AU_PH_GAP(-1)*au_kappa_ph+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw);
 
+[name='AU_POT_TREND']
+AU_POT_TREND = au_g_y/100+AU_POT_TREND(-1);
+
+[name='AU_NMK_RESID']
+AU_NMK_RESID = AU_NMK_TREND+AU_NMK_RESID(-1)+res_AU_NMK_RESID;
+
+[name='AU_DLN_G_REP']
+AU_DLN_G_REP = diff(log(AU_G))*100;
+
+[name='AU_G_DEM_GAP']
+AU_G_DEM_GAP = AU_G_DEM_GAP(-1)+100*(diff(log(AU_G))-au_g_g/100);
+

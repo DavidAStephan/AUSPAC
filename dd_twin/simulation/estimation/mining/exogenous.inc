@@ -22,14 +22,20 @@ varexo
 	AU_IB_M
 	AU_IB_M_O
 	AU_KM_L
+	AU_PCM_F_L
 	AU_PCOM_BAR
 	AU_PCOM_GAP
 	AU_PCOM_L
+	AU_PIBAR_US
+	AU_P_FUEL_USD_L
+	AU_P_OIL_USD_L
 	AU_QNM_CYC
 	AU_YHAT_US
 	res_AU_CN
 	res_AU_IB_M
 	res_AU_IB_M_O
+	res_AU_PCM_F_L
 	res_AU_PCOM
 	res_AU_PCOM_BAR
+	res_AU_P_FUEL_USD_L
 	res_AU_YHAT_US;

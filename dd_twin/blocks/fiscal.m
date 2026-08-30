@@ -389,6 +389,108 @@ assert(max(abs(f7_dyb(isfinite(f7_dyb)))) < 1e-12, 'fiscal STEP F: AU_DY_BAR_GAP
 f7_win = sprintf('%s..%s', char(dbase.dates(f7t0)), char(dbase.dates(f7t1)));
 
 
+% ======================================================================================
+% M6 STAGE 8 DEEP PUSH — TRANCHE B1. FOUR INERT PORTS (au_pac.mod :2476 :2479 :2643 :2645).
+% ⛔ STILL ABOVE EVERY dyn_ols CALL IN THIS FILE (run-rule 13): dyn_ols PARSES the .mod, so
+% the four new endogenous names and res_AU_NMK_RESID must already exist in dbase when it runs.
+% ⭑ THE PREDICTION THESE FOUR SHARE: nothing live reads any of them, so 0 of 136 parity legs
+% move while mod_sha1 and the counts line both change. That is falsifiable precisely BECAUSE
+% they are unwired (trap 25) — a port that cannot move anything is the only kind whose "nothing
+% happened" is a result rather than an absence of evidence.
+% ======================================================================================
+b1map = {'g_y','au_g_y'; 'g_g','au_g_g'; 'rho_nt','au_rho_nt'};
+b1worst = 0; b1worstname = '';
+for k = 1:size(b1map, 1)
+    set_param_value(b1map{k,2}, pprod_e(b1map{k,1}));
+    d = abs(pval(b1map{k,2}) - pprod_e(b1map{k,1}));
+    if d > b1worst, b1worst = d; b1worstname = b1map{k,2}; end
+end
+assert(b1worst < 1e-12, 'fiscal B1: port failed, worst |diff| %.3e on %s', b1worst, b1worstname);
+
+b1_gy  = pval('au_g_y')/100;      % FRACTION: production's g_y is %/q, this file divides by 100
+b1_gg  = pval('au_g_g')/100;
+b1_G   = dbase.AU_G.data;
+b1_nmt = dbase.AU_NMK_TREND.data;
+b1_ok  = isfinite(b1_G) & isfinite(b1_nmt);
+b1_ok(2:end) = b1_ok(2:end) & b1_ok(1:end-1);  b1_ok(1) = false;
+b1t0 = find(b1_ok, 1, 'first'); b1t1 = find(b1_ok, 1, 'last');
+assert(~isempty(b1t0) && b1t1 > b1t0 + 8, 'fiscal B1: no usable window');
+
+b1_pot = nan(nT,1); b1_res = nan(nT,1); b1_rep = nan(nT,1); b1_gap = nan(nT,1);
+b1_pot(b1t0-1) = 0; b1_res(b1t0-1) = 0; b1_gap(b1t0-1) = 0;   % deviations start at SS
+for t = b1t0:b1t1
+    dlnG       = log(b1_G(t)) - log(b1_G(t-1));
+    b1_pot(t)  = b1_pot(t-1) + b1_gy;                      % [B1a] ln_pot_trend
+    b1_res(t)  = b1_res(t-1) + b1_nmt(t);                  % [B1b] ln_nmk_resid, eps unfired
+    b1_rep(t)  = 100*dlnG;                                 % [B1c] dln_G_rep == dln_g
+    b1_gap(t)  = b1_gap(t-1) + 100*(dlnG - b1_gg);         % [B1d] g_dem_gap
+end
+dbase.AU_POT_TREND     = dseries(b1_pot, dbase.dates(1), 'AU_POT_TREND');
+dbase.AU_NMK_RESID     = dseries(b1_res, dbase.dates(1), 'AU_NMK_RESID');
+dbase.AU_DLN_G_REP     = dseries(b1_rep, dbase.dates(1), 'AU_DLN_G_REP');
+dbase.AU_G_DEM_GAP     = dseries(b1_gap, dbase.dates(1), 'AU_G_DEM_GAP');
+dbase.res_AU_NMK_RESID = dseries(zeros(nT,1), dbase.dates(1), 'res_AU_NMK_RESID');
+
+% ⛔⛔ CONTROL B1-C1, AND ITS FIRST VERSION FIRED ON A CORRECT PORT. I wrote it over all three
+% stochastic rows; it aborted the block on AU_NMK_RESID (std 0.000e+00). THE PORT IS FINE AND
+% THE CONTROL WAS WRONG: build_dbase.m:1055/1062 sets NMT(j0) = 0 and NMT(t) = rho_nt*NMT(t-1),
+% i.e. AU_NMK_TREND is IDENTICALLY ZERO on history by construction ("own shock only; SS = 0"),
+% so its accumulation must be zero too. ⭐ THE FIX IS TO INVERT THE CONTROL, not to weaken it --
+% the same move fiscal STEP F already makes for AU_DY_BAR_GAP and financial.m for AU_PIBAR_US:
+% a channel only a shock can open must still be VISIBLE, and its zero ASSERTED so that a
+% nonzero is a finding rather than a surprise. ⚠ This is the fourth time in this programme a
+% control has aborted a correct port on a wrong criterion; the pattern is that "it must move"
+% is the wrong test for anything whose only driver is an unfired shock.
+for nm = {'AU_DLN_G_REP','AU_G_DEM_GAP'}
+    d = dbase.(nm{1}).data; d = d(isfinite(d));
+    assert(std(d) > 1e-8, ...
+        'fiscal B1: CONTROL C1 FAILED — %s has no variation (std %.3e); the port is inert', ...
+        nm{1}, std(d));
+end
+% AU_POT_TREND's own test: its first difference must be EXACTLY au_g_y/100 everywhere.
+b1_dpot = diff(b1_pot(b1t0:b1t1));
+assert(max(abs(b1_dpot - b1_gy)) < 1e-14, 'fiscal B1: AU_POT_TREND is not a pure g_y trend');
+
+% ⭐ CONTROL B1-C1b — THE INVERTED HALF, AND IT CARRIES ITS OWN DEBT GUARD. AU_NMK_RESID is
+% EXPECTED exactly zero on history, and the reason is upstream: AU_NMK_TREND is exactly zero.
+% Both are asserted, in that order, so that the day AU_NMK_TREND acquires a history -- an
+% estimated care-economy trend, or its shock fired in a scenario -- THE SECOND ASSERT FIRES and
+% names AU_NMK_RESID as the row whose "must move" test has to be restored. Without the upstream
+% half this would be an unexplained zero that a later reader would be right to distrust.
+b1_nres = dbase.AU_NMK_RESID.data; b1_nres = b1_nres(isfinite(b1_nres));
+b1_ntr  = b1_nmt(isfinite(b1_nmt));
+assert(max(abs(b1_ntr)) < 1e-12, ...
+    ['fiscal B1 (C1b): AU_NMK_TREND is NO LONGER identically zero on history (max |x| %.3e). ' ...
+     'That is a change in build_dbase.m, not here -- and it means AU_NMK_RESID should now MOVE. ' ...
+     'Restore it to the "must vary" control above.'], max(abs(b1_ntr)));
+assert(max(abs(b1_nres)) < 1e-12, ...
+    ['fiscal B1 (C1b): AU_NMK_RESID is nonzero (max |x| %.3e) while its only driver ' ...
+     'AU_NMK_TREND is zero. That is arithmetically impossible for a pure accumulation, so the ' ...
+     'history construction above is wrong.'], max(abs(b1_nres)));
+
+% ⛔⛔ CONTROL B1-C2 — A STRUCTURAL DEBT GUARD, and it is the reason [B1d] is a NEW object.
+% g_dem_gap is production's PERCENT-class cumulated government-demand gap; the twin's FROZEN
+% AU_G_GAP is the belief companion's FRACTION-class b_g_gap. No single scale is faithful to
+% both (the h-ratio test read 3.46 against 0.747), so this step builds g_dem_gap in ITS OWN
+% class and leaves the frozen state alone. THE DAY SOMEONE WIRES AU_G_GAP THROUGH THIS FILE,
+% THIS CONTROL FIRES and names the 100x adjudication that must happen first.
+% ⚠ Measured on CODE ONLY (rule 19) — the comments above and in fiscal.mod name AU_G_GAP.
+b1_src  = strsplit(fileread('fiscal.mod'), newline);
+b1_code = b1_src(~startsWith(strtrim(b1_src), '//'));
+% ⛔⛔ WORD BOUNDARIES, NOT `contains`, AND THIS ONE WOULD HAVE FIRED IMMEDIATELY.
+% `contains(code,'AU_G_GAP')` matches AU_TAU_G_GAP -- SEVEN live sites in this very file -- so
+% the control would have aborted the block on an unrelated tax-gap state. Measured before it
+% was written into the pre-registration (rule 20); it reads 0 with the lookaround and 7 without.
+b1_hits = sum(~cellfun(@isempty, ...
+    regexp(b1_code, '(?<![A-Za-z0-9_])AU_G_GAP(?![A-Za-z0-9_])', 'once')));
+assert(b1_hits == 0, ...
+    ['fiscal B1: CONTROL C2 FIRED — AU_G_GAP now occurs in fiscal.mod code (%d site(s)). ' ...
+     'The frozen government gap has been wired through this block. Re-adjudicate the ' ...
+     'b_g_gap(FRACTION) vs g_dem_gap(PERCENT) 100x BEFORE trusting AU_G_DEM_GAP beside it.'], ...
+    b1_hits);
+b1_win = sprintf('%s..%s', char(dbase.dates(b1t0)), char(dbase.dates(b1t1)));
+
+
 
 dbase = dyn_ols(dbase, {'AU_FISC_TARGET', 'AU_G_O'}, {'AU_FISC_TARGET'}, {}, ...
                 {{'au_fisc_tar_const'}}, rangeOLS);
@@ -695,6 +797,35 @@ fprintf(fid, '  c_hat at beta_ct -- a path STEP G opened. At x100 a 1%% governme
 fprintf(fid, '  growth deviation moved the consumption target by -0.176 in LOG units.\n');
 fprintf(fid, '  E1 above now re-reads this .mod and refuses to let the factor return.\n');
 
+fprintf(fid, '\n=== M6 STAGE 8 DEEP PUSH, TRANCHE B1: FOUR INERT PORTED ROWS ===\n');
+fprintf(fid, '  au_pac.mod:2476 ln_pot_trend  -> AU_POT_TREND   (FRACTION, /100 bridge visible)\n');
+fprintf(fid, '  au_pac.mod:2479 ln_nmk_resid  -> AU_NMK_RESID   (class INHERITED from AU_NMK_TREND)\n');
+fprintf(fid, '  au_pac.mod:2643 dln_G_rep     -> AU_DLN_G_REP   (PERCENT; the two g_g legs cancel)\n');
+fprintf(fid, '  au_pac.mod:2645 g_dem_gap     -> AU_G_DEM_GAP   (PERCENT, production''s own class)\n');
+fprintf(fid, '  ONE PARAMETER PER LINE (rule 17): check_provenance''s VALLINE regex matches only\n');
+fprintf(fid, '  the FIRST assignment on a line, and packing two per line hid four silent ports.\n');
+fprintf(fid, '  %-24s = %+.16g   <- production g_y\n',    'au_g_y',    pval('au_g_y'));
+fprintf(fid, '  %-24s = %+.16g   <- production g_g\n',    'au_g_g',    pval('au_g_g'));
+fprintf(fid, '  %-24s = %+.16g   <- production rho_nt\n', 'au_rho_nt', pval('au_rho_nt'));
+fprintf(fid, '  history window: %s\n', b1_win);
+fprintf(fid, '  CONTROL B1-C1  (AU_DLN_G_REP and AU_G_DEM_GAP MOVE on history)       : PASS\n');
+fprintf(fid, '  CONTROL B1-C1b (AU_NMK_RESID EXACTLY zero, BECAUSE AU_NMK_TREND is)   : PASS\n');
+fprintf(fid, '  ⭐ C1b is the INVERTED form. The first version of C1 required all three to\n');
+fprintf(fid, '  vary and KILLED THE BLOCK ON A CORRECT PORT: build_dbase.m:1062 makes\n');
+% ⛔⛔ THE WORD ABOVE IS DELIBERATELY *NOT* THE A-WORD, AND THAT IS NOT PEDANTRY.
+% run_step.sh's battery summary is literally `grep -h "ABORTED|UNREGENERATED" <TAG>_*.log`,
+% and this report is `type`d into the pilot log. Writing the word here would have added a
+% PERMANENT FALSE ABORT to every future battery's token block -- the block whose
+% line-by-line diff is the SEAL (run-rule 9/10). Found by grepping my own pilot log for
+% ABORTED and finding exactly one hit, which was this sentence.
+fprintf(fid, '  AU_NMK_TREND identically zero on history, so its accumulation must be zero.\n');
+fprintf(fid, '  The upstream half of C1b is a DEBT GUARD: the day AU_NMK_TREND gains a\n');
+fprintf(fid, '  history it fires and names the control that has to be restored.\n');
+fprintf(fid, '  CONTROL B1-C2 (AU_G_GAP still absent from fiscal.mod code): PASS\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the four, so\n');
+fprintf(fid, '  the tranche predicts 0 of 136 parity legs move. Recording it here so a later\n');
+fprintf(fid, '  reader knows the zero was PREDICTED, not discovered.\n');
+
 fprintf(fid, '\nFISCAL BLOCK: PORTED\n');
 fclose(fid);
 
@@ -717,7 +848,12 @@ cherrypick('fiscal', fullfile('..', 'simulation', 'estimation', 'fiscal'), ...
      'AU_I_DEP_GAP', 'AU_DEP_INC_GAP', 'AU_BLR_HAT', 'AU_MAPI_HAT', 'AU_MAPU_HAT', ...
      'AU_DY_BAR_GAP', 'AU_TO_GAP', 'AU_D2Y_GAP', 'AU_WT_H_REAL_GAP', ...
      'AU_TR_H_REAL_GAP', 'AU_PROP_H_REAL_GAP', 'AU_S_H_GAP', 'AU_YH_INC_AGG', ...
-     'AU_YH_DIS_REP', 'AU_DSR_GAP', 'AU_FWSTOCK_GAP', 'AU_WEALTH_GAP'}, false);   % M5 TIER B + M6 S7E/S7F
+     'AU_YH_DIS_REP', 'AU_DSR_GAP', 'AU_FWSTOCK_GAP', 'AU_WEALTH_GAP', ...
+     ... % ---- M6 STAGE 8 DEEP PUSH, TRANCHE B1. RULE 15 / TRAP 22: the name goes in THIS
+     ... % list in the SAME EDIT as the equation. A ported equation left off it reaches the
+     ... % joint model as a varexo WITH EVERY GUARD PASSING; Check F's F3 is the backstop,
+     ... % not the method.
+     'AU_POT_TREND', 'AU_NMK_RESID', 'AU_DLN_G_REP', 'AU_G_DEM_GAP'}, false);   % M5 TIER B + M6 S7E/S7F + S8 B1
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('fiscal block: estimated, cherrypicked\n');

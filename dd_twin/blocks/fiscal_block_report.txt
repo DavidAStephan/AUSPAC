@@ -1,5 +1,5 @@
 dd-twin fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-08-30 07:57:22
+run stamp: 2026-08-30 12:17:34
 estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -255,5 +255,28 @@ PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
   c_hat at beta_ct -- a path STEP G opened. At x100 a 1% government-consumption
   growth deviation moved the consumption target by -0.176 in LOG units.
   E1 above now re-reads this .mod and refuses to let the factor return.
+
+=== M6 STAGE 8 DEEP PUSH, TRANCHE B1: FOUR INERT PORTED ROWS ===
+  au_pac.mod:2476 ln_pot_trend  -> AU_POT_TREND   (FRACTION, /100 bridge visible)
+  au_pac.mod:2479 ln_nmk_resid  -> AU_NMK_RESID   (class INHERITED from AU_NMK_TREND)
+  au_pac.mod:2643 dln_G_rep     -> AU_DLN_G_REP   (PERCENT; the two g_g legs cancel)
+  au_pac.mod:2645 g_dem_gap     -> AU_G_DEM_GAP   (PERCENT, production's own class)
+  ONE PARAMETER PER LINE (rule 17): check_provenance's VALLINE regex matches only
+  the FIRST assignment on a line, and packing two per line hid four silent ports.
+  au_g_y                   = +0.75   <- production g_y
+  au_g_g                   = +0.75   <- production g_g
+  au_rho_nt                = +0.95   <- production rho_nt
+  history window: 1993Q3..2026Q1
+  CONTROL B1-C1  (AU_DLN_G_REP and AU_G_DEM_GAP MOVE on history)       : PASS
+  CONTROL B1-C1b (AU_NMK_RESID EXACTLY zero, BECAUSE AU_NMK_TREND is)   : PASS
+  ⭐ C1b is the INVERTED form. The first version of C1 required all three to
+  vary and KILLED THE BLOCK ON A CORRECT PORT: build_dbase.m:1062 makes
+  AU_NMK_TREND identically zero on history, so its accumulation must be zero.
+  The upstream half of C1b is a DEBT GUARD: the day AU_NMK_TREND gains a
+  history it fires and names the control that has to be restored.
+  CONTROL B1-C2 (AU_G_GAP still absent from fiscal.mod code): PASS
+  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the four, so
+  the tranche predicts 0 of 136 parity legs move. Recording it here so a later
+  reader knows the zero was PREDICTED, not discovered.
 
 FISCAL BLOCK: PORTED

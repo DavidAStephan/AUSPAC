@@ -35,7 +35,26 @@ COLUMNS
                  22 %-coverage model came to be described as a port (§1.-170).
   twin_candidate the generator's name-normalisation guess -- a hypothesis, never a verdict
   blocker        NONE (every variable it reads already exists in the twin -> PORTABLE NOW)
-                 | UPSTREAM:<var,...> | DATA:<series> (from the pin) | REGIME | -- (already ported)
+                 | UPSTREAM:<var,...> | UPSTREAM-LAG:<var,...> | DATA:<series> (from the pin)
+                 | REGIME | -- (already ported)
+                 ⛔⛔ THIS COLUMN HAS THREE DOCUMENTED FAILURE MODES, NOT ONE. Two are now fixed
+                 mechanically; the first cannot be and must be checked by hand every time.
+                   (1) ⛔ IT IS TEXT, NOT VALUES -- and it fails in BOTH directions. Seven measured
+                       cases: `i_lh`(omega_lh=1 => the leg is x0), `ph_eq`(beta_phy=beta_phuc=
+                       beta_rent_ph=0), `b_N`/`w_N`/`yf_N`(w_N_ss=0), `nfa_gdp`(kappa_nfa=0),
+                       `dln_ib_star_bar` and `dln_ih_star_bar`(lambda_hyst=0), `dln_Q_nmk_dem`
+                       (theta_dem_nmk=0). ⭐ AND THE INVERSE IS ALSO AN ERROR CLASS: a NON-ZERO
+                       coefficient can prove a leg MISSING (`dln_c`'s chi_csup*s_crent, `pi_w`'s
+                       kappa_spill*share_n_m). ⚠ NOT MECHANISABLE HERE -- this generator never reads
+                       a parameter VALUE. Adjudicate from `model_facts.py`, never from this column.
+                   (2) ✅ FIXED: LAG-BLINDNESS. See `reads_contemp` -- it is fixed in `wave`, and
+                       DELIBERATELY NOT in the existence test; a lag-only blocker is reported as
+                       `UPSTREAM-LAG:` so it is visibly separable without being called portable.
+                   (3) ✅ FIXED: SHOCK NAMES COUNTED AS UNPORTABLE READS. A production `eps_*` maps
+                       to a twin `res_*` residual and is NEVER a blocker. Six UNADJUDICATED rows
+                       listed only shocks: `ln_nmk_resid` `pcm_f_level` `p_oil_usd_level`
+                       `p_fuel_usd_level` `dln_wdr` `sup_rec_E`. Production `varexo` names are now
+                       excluded from both the blocker and the wave computation.
   wave           the PORT ORDER, computed by topological levelling on the reference graph, NOT by
                  judgement: wave 1 = every variable it reads already exists in the twin; wave k = it
                  becomes portable once waves 1..k-1 have landed. `wave 0` = already ported.
@@ -43,6 +62,26 @@ COLUMNS
                  residuals" (§1.-166..-169): the order falls out of the graph.
   n_reads        how many declared variables the RHS reads
   reads          those variables
+  reads_contemp  ⭐⭐⭐ THE SAME SET WITH LAG INFORMATION KEPT (M6 STAGE 8 DEEP PUSH, 2026-08-30).
+                 A name is CONTEMPORANEOUS if SOME occurrence in the RHS is not immediately followed
+                 by a `(-k)`. `reads` is a plain token scan and records NO lag information, so a
+                 predetermined reference was indistinguishable from a simultaneous one -- and
+                 `reads` drove `blocker`, `wave` and Check C's `PORTABLE NOW`. Register §1.-206(2):
+                 the only edge closing `dln_Q_nmk_dem -> ln_Q_nmk_dem -> yhat_nmk_dem ->
+                 dln_Q_nmk_dem` is `- theta_dem_nmk*yhat_nmk_dem(-1)`, a LAG, and a predetermined
+                 reference CAN NEVER BE A SIMULTANEITY. ONE such edge was reporting TWELVE rows
+                 blocked.
+                 ⛔⛔ WHICH COLUMN THE FIX BELONGS IN IS NOT THE SAME QUESTION FOR `wave` AND
+                 `blocker`, AND THE DEEP-PUSH DRIVER'S A1 CONFLATED THEM. Amended before the edit
+                 with the reason given (PREREG_DEEP_PUSH_PHASE_A.md):
+                   `wave`    asks "must these port TOGETHER?"  -> a lag edge IS a relaxation. FIXED.
+                   `blocker` asks "does the twin CARRY the name?" -> a lag is NOT a relaxation:
+                             `AU_X(-1)` cannot be written unless `AU_X` is declared.
+                 ⭐ The decisive evidence is that `dln_Q_nmk_dem` LANDED `PARTIAL`: its
+                 `blocker = UPSTREAM:yhat_nmk_dem` was CORRECT -- the leg had to be DROPPED for want
+                 of `AU_YHAT_NMK_DEM` -- while its `wave = CYCLE` was false. Collapsing that blocker
+                 to NONE would have replaced a true warning with a false all-clear.
+  n_reads_contemp how many of them are contemporaneous
 
 LIVENESS is the transitive test dynare/aux/check_structural_claims.py already implements and the
 pre-commit hook already trusts: a variable is DYNAMIC if it appears under a lead/lag operator, or is
@@ -123,13 +162,16 @@ def _eval(expr):
         return True                                  # unknown condition -> assume live, never silently drop
 
 
-def declared(lines, live):
-    """Declared endogenous + exogenous names."""
+def declared(lines, live, kinds=('var', 'varexo')):
+    """Declared names. `kinds` selects the declaration blocks to read.
+
+    ⚠ `varexo` startswith-matches `var` too, so ORDER THE TEST LONGEST-FIRST when asking for one
+    kind. `_decl_kind` below does that; do not inline a bare startswith here."""
     names, in_decl = set(), False
     for raw, ok in zip(lines, live):
         code = strip_comment(raw)
         if DECL_RE.match(code):
-            in_decl = code.strip().startswith(('var', 'varexo'))
+            in_decl = _decl_kind(code) in kinds
         if in_decl and ok:
             for t in re.findall(r'[A-Za-z_][A-Za-z0-9_]*', re.sub(r'\([^)]*\)', '', code)):
                 if t not in ('var', 'varexo', 'parameters', 'log_deflator'):
@@ -137,6 +179,30 @@ def declared(lines, live):
         if in_decl and ';' in code:
             in_decl = False
     return names
+
+
+def _decl_kind(code):
+    """'var' | 'varexo' | 'parameters' | None -- LONGEST KEYWORD FIRST."""
+    t = code.strip()
+    for k in ('varexo', 'parameters', 'var'):
+        if t.startswith(k) and (len(t) == len(k) or not (t[len(k)].isalnum() or t[len(k)] == '_')):
+            return k
+    return None
+
+
+# ⭐⭐⭐ THE LAG-AWARE READ SCAN (M6 STAGE 8 DEEP PUSH). A name counts as CONTEMPORANEOUS if SOME
+# occurrence of it is NOT immediately followed by a `(-k)`. ⚠ "SOME", not "every": a RHS carrying
+# both `x` and `x(-1)` is genuinely simultaneous in `x`, and a rule that demanded every occurrence
+# be contemporaneous would DROP real simultaneity and understate the cycle. Control NC-C.
+LAGREF_RE = re.compile(r'\b([A-Za-z_]\w*)\b(\s*\(\s*-\s*\d+\s*\))?')
+
+
+def contemp_reads(rhs, lhs, names):
+    out = set()
+    for m in LAGREF_RE.finditer(rhs):
+        if not m.group(2) and m.group(1) != lhs and m.group(1) in names:
+            out.add(m.group(1))
+    return out
 
 
 def equations(lines, live, names):
@@ -177,7 +243,9 @@ def equations(lines, live, names):
             rhs = body.split('=', 1)[1] if '=' in body else body
             reads = {t for t in re.findall(r'[A-Za-z_][A-Za-z0-9_]*', rhs)
                      if t in names and t != lhs}
-            eqs.append(dict(name=m.group(1), line=j + 1, lhs=lhs, reads=reads, section=section))
+            eqs.append(dict(name=m.group(1), line=j + 1, lhs=lhs, reads=reads,
+                            reads_contemp=contemp_reads(rhs, lhs, names) & reads,
+                            section=section))
             i = j + 1
             continue
         i += 1
@@ -247,7 +315,29 @@ def norm(n):
     return n
 
 
+
+def _pin_duplicates():
+    """{production eq_name: [twin_eq(relation), ...]} for names pinned more than once."""
+    seen = {}
+    for raw in open(PIN):
+        if raw.strip().startswith('#') or '|' not in raw:
+            continue
+        p = [x.strip() for x in raw.split('|')]
+        if len(p) >= 2 and p[0]:
+            seen.setdefault(p[0], []).append(f"{p[1]}({p[2] if len(p) > 2 else '?'})")
+    return {k: v for k, v in seen.items() if len(v) > 1}
+
+
 def read_pin():
+    # ⚠⚠ LAST WRITER WINS, AND THAT IS A SILENT DEFECT WHEN A NAME IS PINNED TWICE.
+    # The map is keyed by PRODUCTION equation name, so two rows for one production equation
+    # leave only the second visible and the first is discarded WITHOUT A WORD. Measured
+    # 2026-08-30 (M6 STAGE 8 DEEP PUSH): `ln_QN_gc_target` is pinned twice, at pin L119
+    # against AU_G_O and at L157 against AU_QN_GC_TARGET. Both are PORT, so COVERAGE is
+    # unaffected TODAY -- but if the two ever disagreed on `relation`, the file's own
+    # adjudication would be decided by line order. Reported below; deliberately NOT made
+    # blocking in the same session that found it, because a new failing leg has to be
+    # validated against a clean baseline first. See DEEP_PUSH_LOG.md.
     m = {}
     if not os.path.isfile(PIN):
         return m
@@ -261,10 +351,51 @@ def read_pin():
     return m
 
 
+
+def _scc(nodes, edges):
+    """Strongly-connected components (iterative Tarjan). Singletons included, size 1."""
+    idx, low, on, stk, out, counter = {}, {}, {}, [], [], [0]
+    for root in nodes:
+        if root in idx:
+            continue
+        work = [(root, iter(edges.get(root, ())))]
+        idx[root] = low[root] = counter[0]; counter[0] += 1
+        stk.append(root); on[root] = True
+        while work:
+            v, it = work[-1]
+            pushed = False
+            for wnode in it:
+                if wnode not in idx:
+                    idx[wnode] = low[wnode] = counter[0]; counter[0] += 1
+                    stk.append(wnode); on[wnode] = True
+                    work.append((wnode, iter(edges.get(wnode, ()))))
+                    pushed = True
+                    break
+                if on.get(wnode):
+                    low[v] = min(low[v], idx[wnode])
+            if pushed:
+                continue
+            work.pop()
+            if work:
+                low[work[-1][0]] = min(low[work[-1][0]], low[v])
+            if low[v] == idx[v]:
+                comp = []
+                while True:
+                    x = stk.pop(); on[x] = False; comp.append(x)
+                    if x == v:
+                        break
+                out.append(comp)
+    return out
+
+
 def main():
     pl = open(PROD).read().splitlines()
     plive = preprocess(pl)
     pnames = declared(pl, plive)
+    # ⭐ A PRODUCTION SHOCK IS NEVER A BLOCKER. `eps_*` maps to a twin `res_*` residual by
+    # construction, so a `varexo` name in the RHS says nothing about portability. Before this,
+    # SIX UNADJUDICATED rows were reported blocked by shocks alone.
+    pexo = declared(pl, plive, kinds=('varexo',))
     peqs = equations(pl, plive, pnames)
     pdyn = dynamic_set(pl, plive, pnames)
 
@@ -307,36 +438,99 @@ def main():
         elif p.get('relation', '').startswith('DATA'):
             blocker = p['relation']
         else:
-            missing = sorted(r for r in e['reads'] if norm(r) not in tnorm)
-            blocker = 'NONE' if not missing else 'UPSTREAM:' + ','.join(missing[:6])
+            # ⭐ EXISTENCE, not simultaneity: a name read only at a LAG still has to be DECLARED,
+            # so it stays in `missing`. It is reported under a DISTINCT prefix so the two are
+            # separable without either being called portable. See the `blocker` column doc.
+            missing = sorted(r for r in e['reads']
+                             if norm(r) not in tnorm and r not in pexo)
+            lag_only = missing and not (set(missing) & e['reads_contemp'])
+            blocker = ('NONE' if not missing else
+                       ('UPSTREAM-LAG:' if lag_only else 'UPSTREAM:') + ','.join(missing[:6]))
         rows.append(dict(eq_name=e['name'], line=e['line'], lhs=e['lhs'], section=e['section'],
                          in_regime0='TRUE', liveness=liveness, twin_eq=twin_eq,
                          relation=relation, twin_candidate=cand, blocker=blocker,
-                         wave='', n_reads=len(e['reads']), reads=' '.join(sorted(e['reads']))))
+                         wave='', n_reads=len(e['reads']), reads=' '.join(sorted(e['reads'])),
+                         n_reads_contemp=len(e['reads_contemp']),
+                         reads_contemp=' '.join(sorted(e['reads_contemp']))))
 
-    # ---- topological levelling: wave 1 is portable now; wave k needs waves 1..k-1 -------------
+    # ---- topological levelling on the CONDENSATION -------------------------------------------
+    # ⭐⭐⭐ WAVE IS COMPUTED FROM THE CONTEMPORANEOUS SET, AND FROM NOTHING ELSE. `wave` asks
+    # "must these equations port TOGETHER?", and a predetermined reference can never be a
+    # simultaneity -- so a lag edge must not manufacture a `CYCLE`. Production shocks are excluded
+    # for the same reason they are excluded from `blocker`: they are never ported, they are
+    # re-issued as twin `res_*`.
+    #
+    # ⭐⭐⭐ AND `CYCLE` IS NOT ONE VERDICT, IT IS THREE, WHICH IS WHY THE OLD COLUMN WAS UNUSABLE
+    # FOR SCOPING (M6 STAGE 8 DEEP PUSH, 2026-08-30). Levelling alone cannot separate
+    #   (a) an equation genuinely inside a simultaneous block -- it ports WITH the block;
+    #   (b) an equation merely QUEUED BEHIND one -- it ports on its own, AFTER the block;
+    #   (c) an equation reading a name NOTHING defines -- genuinely, structurally blocked.
+    # The old column called all three `CYCLE`. Measured here: of 83 such rows, exactly ONE
+    # 19-equation block is real (the nominal price/cost core) and 64 were only queued behind it.
+    # So: condense the strongly-connected components FIRST, then level the condensation. Every
+    # row then gets a finite wave, `scc` names the block it must port with, and `BLOCKED` means
+    # what it says.
     have = {v for v in tnorm}                       # normalised names the twin already carries
-
-    byname = {r['eq_name']: r for r in rows}
     lhs_norm = {r['eq_name']: norm(r['lhs']) for r in rows}
-    reads_norm = {r['eq_name']: {norm(x) for x in r['reads'].split()} for r in rows}
+    reads_norm = {r['eq_name']: {norm(x) for x in r['reads_contemp'].split()
+                                 if x not in pexo} for r in rows}
     for r in rows:
         r['wave'] = 0 if r['relation'] == 'PORT' else None
+        r['scc'] = ''
         if r['relation'] == 'PORT':
             have.add(lhs_norm[r['eq_name']])
-    w = 0
+
+    todo = [r for r in rows if r['wave'] is None]
+    defines = {}                                    # normalised lhs -> the rows that define it
+    for r in todo:
+        defines.setdefault(lhs_norm[r['eq_name']], []).append(r['eq_name'])
+    byname = {r['eq_name']: r for r in rows}
+
+    # dependency edges among the not-yet-ported rows, on names the twin does NOT already carry
+    dep = {r['eq_name']: {t for x in reads_norm[r['eq_name']] if x not in have
+                          for t in defines.get(x, []) if t != r['eq_name']} for r in todo}
+    # a read that neither the twin carries nor any production equation defines can never be met
+    unmet = {r['eq_name']: {x for x in reads_norm[r['eq_name']]
+                            if x not in have and x not in defines} for r in todo}
+
+    comp = _scc([r['eq_name'] for r in todo], dep)
+    cid, cname = {}, {}
+    for k, c in enumerate(sorted(comp, key=lambda c: (-len(c), sorted(c)[0]))):
+        for n in c:
+            cid[n] = k
+        cname[k] = c
+    # a component is BLOCKED if any member has an unmeetable read, or depends on a blocked one
+    blocked = {k for k, c in cname.items() if any(unmet[n] for n in c)}
+    changed = True
+    while changed:
+        changed = False
+        for k, c in cname.items():
+            if k in blocked:
+                continue
+            if any(cid[t] in blocked for n in c for t in dep[n]):
+                blocked.add(k); changed = True
+
+    w, done = 0, set()
     while True:
         w += 1
-        newly = [r for r in rows if r['wave'] is None and reads_norm[r['eq_name']] <= have]
-        if not newly or w > 40:
+        newly = [k for k, c in cname.items()
+                 if k not in done and k not in blocked
+                 and all(cid[t] in done or t in c for n in c for t in dep[n])]
+        if not newly or w > 60:
             break
-        for r in newly:
-            r['wave'] = w
-        for r in newly:
-            have.add(lhs_norm[r['eq_name']])
+        for k in newly:
+            for n in cname[k]:
+                byname[n]['wave'] = w
+                if len(cname[k]) > 1:
+                    byname[n]['scc'] = f'SCC{k}({len(cname[k])})'
+            done.add(k)
+    for k in blocked:
+        for n in cname[k]:
+            byname[n]['wave'] = 'BLOCKED'
+            byname[n]['scc'] = f'SCC{k}({len(cname[k])})' if len(cname[k]) > 1 else ''
     for r in rows:
         if r['wave'] is None:
-            r['wave'] = 'CYCLE'                      # simultaneous block -- ports together, not in order
+            r['wave'] = 'BLOCKED'                    # levelling stalled: report it, never hide it
 
     with open(OUT, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
@@ -369,9 +563,25 @@ def main():
     from collections import Counter
     wc = Counter(str(r['wave']) for r in rows)
     order = sorted((k for k in wc if k.isdigit()), key=int)
-    print("  PORT ORDER (topological levelling on the reference graph):")
+    print("  PORT ORDER (topological levelling on the SCC CONDENSATION of the contemporaneous graph):")
     print("    " + '  '.join(f"wave {k}: {wc[k]}" for k in order)
-          + (f"  |  CYCLE (simultaneous block, ports together): {wc.get('CYCLE',0)}" if wc.get('CYCLE') else ''))
+          + (f"  |  BLOCKED (reads a name nothing defines): {wc.get('BLOCKED',0)}"
+             if wc.get('BLOCKED') else '  |  BLOCKED: 0'))
+    blocks = Counter(r['scc'] for r in rows if r['scc'])
+    if blocks:
+        print("  SIMULTANEOUS BLOCKS (these port TOGETHER; every other row ports on its own):")
+        for k, n in sorted(blocks.items(), key=lambda kv: -kv[1]):
+            waves = {str(r['wave']) for r in rows if r['scc'] == k}
+            print(f"    {k}  {n} equation(s)  at wave {'/'.join(sorted(waves))}")
+    else:
+        print("  SIMULTANEOUS BLOCKS: none -- the contemporaneous graph is a DAG")
+    dupes = _pin_duplicates()
+    if dupes:
+        print(f"  ⚠ ADVISORY -- {len(dupes)} production equation(s) pinned MORE THAN ONCE in "
+              f"coverage_map_pin.txt. read_pin() is last-writer-wins, so the earlier row(s) are")
+        print(f"    silently discarded. Not blocking, but the file is adjudicating by line order:")
+        for k, v in sorted(dupes.items()):
+            print(f"      {k}  ->  {' | '.join(v)}")
     print(f"  twin equations parsed: {len(teqs)}")
     return 0
 

@@ -49,6 +49,12 @@ AU_QN_G_TARGET
 AU_K_G_G
 AU_K_G_L
 AU_NMK_TREND
+// ---- M6 STAGE 8 DEEP PUSH, TRANCHE B1: four INERT ports (nothing live reads them yet).
+// au_pac.mod :2476 :2479 :2643 :2645. See the [B1] block at the foot of the model.
+AU_POT_TREND
+AU_NMK_RESID
+AU_DLN_G_REP
+AU_G_DEM_GAP
 AU_YSTAR_NMK_G
 AU_QN_G_L
 AU_QN_GC_TARGET
@@ -149,6 +155,7 @@ res_AU_TR_H
 res_AU_PROP_H
 res_AU_DSR
 res_AU_FW
+res_AU_NMK_RESID       // M6 STAGE 8 B1 -- production's eps_y_nmk (au_pac.mod:2479)
 ;
 
 parameters
@@ -818,5 +825,49 @@ model;
                                    + au_kappa_ihq*(log(AU_IH(-1)) - AU_IH_O(-1))
                                    - au_kappa_debt*AU_D2Y_GAP(-1)
                                    + au_kappa_fw*AU_FWSTOCK_GAP(-1));
+
+  // ==================================================================================
+  // [B1] ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — FOUR INERT PORTS. Nothing live reads any
+  // of these four yet, which is exactly why they can share ONE falsifiable prediction:
+  // 0 of 136 parity legs move while mod_sha1 and the counts line both change (trap 25).
+  // Scoped with the FIXED coverage inventory — the old one called all four `CYCLE`.
+  // ==================================================================================
+
+  // [B1a] au_pac.mod:2476  ln_pot_trend = ln_pot_trend(-1) + g_y.
+  // The deterministic potential-output trend. FRACTION class: production's g_y is %/q and
+  // this file's own idiom divides it (au_g_g/100 at [AU_FISC_ECM], AU_QN_G_L, AU_B_G), so
+  // /100 is the twin's bridge and it is visible here.
+  // ⚠ DISCLOSED: its ONLY production reader is ln_QN_nmk (:2482), which re-adds a trend to a
+  // de-drifted cycle — and in the twin's RAW-LEVELS world that composite is
+  // AU_YSTAR_L(-1) + au_g_y/100 directly, so this object may never acquire a reader. Inertness
+  // is not a reason to refuse a port (§8); it IS a reason to say so in the file.
+  [name='AU_POT_TREND']
+  AU_POT_TREND = AU_POT_TREND(-1) + au_g_y/100;
+
+  // [B1b] au_pac.mod:2479  ln_nmk_resid = ln_nmk_resid(-1) + nmk_trend + eps_y_nmk.
+  // The non-market (care-economy) VA residual level. NO UNIT CHOICE IS MADE HERE: the class is
+  // INHERITED from AU_NMK_TREND, which is production's nmk_trend ported exactly at
+  // au_rho_nt = rho_nt = 0.95, so no bridge appears and none is needed.
+  [name='AU_NMK_RESID']
+  AU_NMK_RESID = AU_NMK_RESID(-1) + AU_NMK_TREND + res_AU_NMK_RESID;
+
+  // [B1c] au_pac.mod:2643  dln_G_rep = (dln_g - g_g) + g_g.
+  // Production's report-only realised government growth. The two g_g legs CANCEL IDENTICALLY,
+  // so the equation IS dln_g, and dln_g is PERCENT — hence the x100 on the twin's
+  // fraction-class diff(log(AU_G)). Exactly the AU_DLN_IB_L1/AU_DLN_IH_L1 treatment, whose pin
+  // row carries the algebra: dln_g = 100*(dlog G - g_g/100) + g_g = 100*dlog G identically.
+  [name='AU_DLN_G_REP']
+  AU_DLN_G_REP = 100*diff(log(AU_G));
+
+  // [B1d] au_pac.mod:2645  g_dem_gap = g_dem_gap(-1) + (dln_g - g_g).
+  // The stationary cumulated government-demand gap (SS = 0). PERCENT, production's own class.
+  // ⛔⛔ THIS IS A NEW OBJECT AND IT DELIBERATELY DOES NOT REPOINT THE FROZEN AU_G_GAP.
+  // That 100x is a settled question BETWEEN TWO PRODUCTION OBJECTS — b_g_gap is FRACTION and
+  // g_dem_gap is PERCENT, and the h-ratio test read 3.46 against 0.747 — so no choice of scale
+  // for AU_G_GAP is faithful to both. Building g_dem_gap in its OWN class leaves that
+  // adjudication where it is and gives the eventual repoint a correctly-scaled object to use.
+  // fiscal.m's CONTROL B1-C2 asserts AU_G_GAP is still absent from this file.
+  [name='AU_G_DEM_GAP']
+  AU_G_DEM_GAP = AU_G_DEM_GAP(-1) + 100*(diff(log(AU_G)) - au_g_g/100);
 
 end;

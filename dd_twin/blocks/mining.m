@@ -157,6 +157,121 @@ assert(all(b8_ok), ['mining STAGE 8b (C2): AU_KM_L is READ by another equation i
     strjoin(b8_hit(~b8_ok), ' | '));
 fprintf('STAGE 8b mining: AU_KM_L accumulated (std %.4f), UNWIRED\n', std(b8_km));
 
+% ======================================================================================
+% ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — THE THREE FOREIGN PRICE LEVELS.
+% au_pac.mod :2620 pcm_f_level, :2651 p_oil_usd_level, :2657 p_fuel_usd_level.
+% ⛔ ABOVE THE dyn_ols CALL (run-rule 13) and BELOW the dbase load that supplies AU_DPCOM,
+% AU_PCOM_BAR and AU_PIBAR_US. ⭐ AU_PIBAR_US is safe to read here because run_pilot.m runs
+% `financial` BEFORE `mining` (:131 vs :140), so its history is already in dbase_updated.
+% ⚠ ASSERTED rather than assumed, because that ordering is a property of another file.
+% ======================================================================================
+b1map = {'beta_fp','au_beta_fp'; 'beta_pcmf_us','au_beta_pcmf_us'; ...
+         'beta_pcmf_com','au_beta_pcmf_com'; 'pi_ss_us','au_piss_us'};
+b1worst = 0; b1worstname = '';
+for k = 1:size(b1map, 1)
+    set_param_value(b1map{k,2}, pprod(b1map{k,1}));
+    d = abs(pval(b1map{k,2}) - pprod(b1map{k,1}));
+    if d > b1worst, b1worst = d; b1worstname = b1map{k,2}; end
+end
+assert(b1worst < 1e-12, 'mining B1: port failed, worst |diff| %.3e on %s', b1worst, b1worstname);
+
+b1_dpcom = dbase.AU_DPCOM.data;
+b1_pbar  = dbase.AU_PCOM_BAR.data;
+b1_pius  = dbase.AU_PIBAR_US.data;
+assert(any(isfinite(b1_pius)), ...
+    ['mining B1: AU_PIBAR_US has no finite history. run_pilot.m must run `financial` BEFORE ' ...
+     '`mining`; if that order changed, AU_PCM_F_L cannot be built here.']);
+
+% ⭐⭐⭐ eps_tot_perm WITHOUT A CARRIER, AND IT IS AN IDENTITY RATHER THAN AN APPROXIMATION.
+% p_oil_usd_level and p_fuel_usd_level BOTH read production's eps_tot_perm, and the container
+% forbids one residual in two equations. AU_PCOM_BAR = AU_PCOM_BAR(-1) + res_AU_PCOM_BAR is
+% production's pcom_bar ported (the pin calls it "the eps_tot_perm carrier"), so
+%     eps_tot_perm == AU_PCOM_BAR - AU_PCOM_BAR(-1)    at every date, in every simulation.
+b1_eps = [NaN; diff(b1_pbar)];
+
+% x100: production's dln_pcom and these price levels are PERCENT; the twin's AU_DPCOM and
+% AU_PCOM_BAR are FRACTION (build_dbase.m:153 sets AU_PCOM_L = log(pcom)). The bridge is here
+% and in mining.mod, at the point of use, never inside a coefficient.
+b1_oil_inc  = 100*b1_dpcom + 100*b1_eps;
+b1_fuel_inc = pval('au_beta_fp')*b1_oil_inc;
+b1_pcmf_inc = pval('au_beta_pcmf_us')*([NaN; b1_pius(1:end-1)] - pval('au_piss_us'))/100 ...
+            + pval('au_beta_pcmf_com')*100*[NaN; b1_dpcom(1:end-1)];
+b1_oil_inc(~isfinite(b1_oil_inc))   = 0;
+b1_fuel_inc(~isfinite(b1_fuel_inc)) = 0;
+b1_pcmf_inc(~isfinite(b1_pcmf_inc)) = 0;
+dbase.AU_P_OIL_USD_L  = dseries(cumsum(b1_oil_inc),  dbase.dates(1), 'AU_P_OIL_USD_L');
+dbase.AU_P_FUEL_USD_L = dseries(cumsum(b1_fuel_inc), dbase.dates(1), 'AU_P_FUEL_USD_L');
+dbase.AU_PCM_F_L      = dseries(cumsum(b1_pcmf_inc), dbase.dates(1), 'AU_PCM_F_L');
+dbase.res_AU_P_FUEL_USD_L = dseries(zeros(dbase.nobs,1), dbase.dates(1), 'res_AU_P_FUEL_USD_L');
+dbase.res_AU_PCM_F_L      = dseries(zeros(dbase.nobs,1), dbase.dates(1), 'res_AU_PCM_F_L');
+
+% ⛔⛔ TWO HISTORY CONVENTIONS THAT ARE NOT MINE AND MUST BE ASSERTED, NOT ASSUMED.
+% (1) financial.m:162 sets AU_PIBAR_US to the CONSTANT au_piss_us on history ("production gives
+%     them AR laws toward a CALIBRATED SS with no data behind them"), so the US-inflation leg
+%     (AU_PIBAR_US(-1) - au_piss_us) IS EXACTLY ZERO on history. AU_PCM_F_L's history is
+%     therefore its commodity leg alone. The leg is WRITTEN OUT rather than dropped -- a channel
+%     only a shock can open must still be visible (financial.m's own AU_H_STAR_GAP idiom) --
+%     and the zero is asserted so a nonzero becomes a finding rather than a surprise.
+% (2) build_dbase.m:868 sets AU_PCOM_BAR = AU_PCOM_L ("bar = level, gap zero"), so ON HISTORY
+%     res_AU_PCOM_BAR and AU_DPCOM are THE SAME SERIES and the oil level's two legs coincide:
+%     its history is 200*diff(AU_PCOM_L), not production's two independent innovations. ⭐ IN
+%     SIMULATION THEY SEPARATE CORRECTLY, because res_AU_PCOM_BAR is its own shock there. This
+%     is a property of the twin's history convention, disclosed rather than discovered later.
+b1_uslag = [NaN; b1_pius(1:end-1)] - pval('au_piss_us');
+b1_uslag = b1_uslag(isfinite(b1_uslag));
+assert(max(abs(b1_uslag)) < 1e-12, ...
+    ['mining B1: AU_PIBAR_US is no longer constant on history (max |dev| %.3e). The ' ...
+     'US-inflation leg of AU_PCM_F_L is now LIVE on history -- re-read financial.m:162 and ' ...
+     'confirm the level is the one production means before trusting AU_PCM_F_L.'], ...
+    max(abs(b1_uslag)));
+
+% ⭐ CONTROL B1-C3 -- an accumulator must accumulate (trap 21: an inert port scores like a
+% perfect one). Finite everywhere, and NOT constant. ⚠ All three survive this test through
+% their COMMODITY leg only, per (1) above.
+for nm = {'AU_P_OIL_USD_L','AU_P_FUEL_USD_L','AU_PCM_F_L'}
+    d = dbase.(nm{1}).data;
+    assert(all(isfinite(d)), 'mining B1: %s is not finite', nm{1});
+    assert(std(d) > 1e-8, 'mining B1: %s is constant (std %.3e); the accumulator is dead', ...
+        nm{1}, std(d));
+end
+
+% ⛔⛔ CONTROL B1-C1 -- A SELF-ASSERTING DEBT GUARD, and it is the price of not building a
+% carrier. The eps_tot_perm identity above holds ONLY while AU_PCOM_BAR is a driftless random
+% walk whose single innovation is res_AU_PCOM_BAR. THE DAY IT GAINS A DRIFT OR A SECOND DRIVER,
+% AU_P_OIL_USD_L and AU_P_FUEL_USD_L SILENTLY STOP READING PRODUCTION'S SHOCK -- no gate would
+% catch it, because both equations would still solve, still revert and still be in band.
+% ⚠ Measured on CODE, not on the comments describing it (rule 19), and STRUCTURALLY: the exact
+% RHS, not a count.
+b1_ln   = splitlines(fileread('mining.mod'));
+b1_code = strtrim(b1_ln(~startsWith(strtrim(b1_ln), '//')));
+b1_bar  = b1_code(startsWith(b1_code, 'AU_PCOM_BAR ='));
+assert(numel(b1_bar) == 1, ...
+    'mining B1 (C1): expected exactly one AU_PCOM_BAR law in mining.mod, found %d', numel(b1_bar));
+b1_rhs  = erase(strtrim(erase(extractAfter(b1_bar{1}, '='), ';')), ' ');
+assert(strcmp(b1_rhs, 'AU_PCOM_BAR(-1)+res_AU_PCOM_BAR'), ...
+    ['mining B1: CONTROL C1 FIRED -- AU_PCOM_BAR is no longer a driftless RW (RHS is now "%s"). ' ...
+     'AU_P_OIL_USD_L and AU_P_FUEL_USD_L read (AU_PCOM_BAR - AU_PCOM_BAR(-1)) AS production''s ' ...
+     'eps_tot_perm; that identity is now BROKEN. Build an explicit carrier before going further.'], ...
+    b1_rhs);
+
+% ⭐ CONTROL B1-C2 -- UNWIRED, asserted STRUCTURALLY on code lines only (the 8b-C2 pattern).
+% ⛔⛔ WORD BOUNDARIES ARE LOAD-BEARING HERE AND I CAUGHT THIS BEFORE RUNNING IT (rule 20).
+% A plain `contains` matches res_AU_P_FUEL_USD_L and res_AU_PCM_F_L -- the equations' OWN
+% residuals -- so the control would have aborted a CORRECT port on its own shock name. That is
+% trap 22's class exactly, and the fiscal.m twin of this control was worse: `contains AU_G_GAP`
+% hits AU_TAU_G_GAP seven times. Matched with explicit non-word lookaround, never `contains`.
+for nm = {'AU_P_OIL_USD_L','AU_P_FUEL_USD_L','AU_PCM_F_L'}
+    b1_pat = ['(?<![A-Za-z0-9_])' nm{1} '(?![A-Za-z0-9_])'];
+    h  = b1_code(~cellfun(@isempty, regexp(b1_code, b1_pat, 'once')));
+    ok = strcmp(h, nm{1}) | startsWith(h, ['[name=' char(39) nm{1} char(39)]) ...
+       | startsWith(h, [nm{1} ' =']);
+    assert(all(ok), ['mining B1 (C2): %s is READ by another equation in mining.mod ' ...
+        '(offending line: "%s"). All three are ported UNWIRED and the tranche predicts ' ...
+        '0 of 136 parity legs move.'], nm{1}, strjoin(h(~ok), ' | '));
+end
+fprintf('B1 mining: 3 foreign price levels accumulated, UNWIRED (oil std %.4f)\n', ...
+    std(dbase.AU_P_OIL_USD_L.data));
+
 % Target: constant estimated, commodity elasticity imposed at theta_ibm (in the .mod).
 dbase = dyn_ols(dbase, {'AU_MINING_TARGET', 'AU_IB_M_O'}, {'AU_MINING_TARGET'}, {}, ...
                 {{'au_mining_tar_const'}}, rangeOLS);
@@ -335,11 +450,39 @@ fprintf(fid, '⭑ J3 asserts AU_CN_GAP is NOT an esat_mining eqtags member. mini
 fprintf(fid, '   serving as BOTH the live law and a companion member, so the mint is only safe\n');
 fprintf(fid, '   because a NON-MEMBER regressor contributes nothing to the companion matrix.\n');
 
+fprintf(fid, '\n=== M6 STAGE 8 DEEP PUSH, TRANCHE B1: THREE FOREIGN PRICE LEVELS ===\n');
+fprintf(fid, '  au_pac.mod:2651 p_oil_usd_level  -> AU_P_OIL_USD_L    PERCENT, x100 bridge visible\n');
+fprintf(fid, '  au_pac.mod:2657 p_fuel_usd_level -> AU_P_FUEL_USD_L   PERCENT\n');
+fprintf(fid, '  au_pac.mod:2620 pcm_f_level      -> AU_PCM_F_L        PERCENT\n');
+fprintf(fid, '  ONE PARAMETER PER LINE (rule 17), each READ from model_object.json, never typed:\n');
+fprintf(fid, '  %-24s = %+.16g   <- production beta_fp\n',        'au_beta_fp',       pval('au_beta_fp'));
+fprintf(fid, '  %-24s = %+.16g   <- production beta_pcmf_us\n',   'au_beta_pcmf_us',  pval('au_beta_pcmf_us'));
+fprintf(fid, '  %-24s = %+.16g   <- production beta_pcmf_com\n',  'au_beta_pcmf_com', pval('au_beta_pcmf_com'));
+fprintf(fid, '  %-24s = %+.16g   <- production pi_ss_us\n',       'au_piss_us',       pval('au_piss_us'));
+fprintf(fid, '  eps_tot_perm NEEDED NO CARRIER: AU_PCOM_BAR is production''s pcom_bar, a driftless\n');
+fprintf(fid, '  RW, so (AU_PCOM_BAR - AU_PCOM_BAR(-1)) IS eps_tot_perm identically at every date.\n');
+fprintf(fid, '  CONTROL B1-C1 (AU_PCOM_BAR still a driftless RW -- the identity debt guard): PASS\n');
+fprintf(fid, '  CONTROL B1-C2 (all three UNWIRED, structural, code lines only)              : PASS\n');
+fprintf(fid, '  CONTROL B1-C3 (all three accumulate: finite and non-constant)               : PASS\n');
+fprintf(fid, '  CONTROL B1-C4 (AU_PIBAR_US still CONSTANT on history, so the US leg is 0)  : PASS\n');
+fprintf(fid, '  ⚠ TWO HISTORY CONVENTIONS DISCLOSED, not discovered later: AU_PIBAR_US is a\n');
+fprintf(fid, '  constant on history (financial.m:162), so AU_PCM_F_L moves through its\n');
+fprintf(fid, '  COMMODITY leg alone; and AU_PCOM_BAR = AU_PCOM_L on history\n');
+fprintf(fid, '  (build_dbase.m:868), so the oil level''s two legs COINCIDE on history and\n');
+fprintf(fid, '  separate only in simulation, where res_AU_PCOM_BAR is its own shock.\n');
+fprintf(fid, '  PRODUCTION OWN /100 ON THE US-INFLATION LEG IS REPRODUCED VERBATIM. It makes that\n');
+fprintf(fid, '  leg 100x smaller than the neighbouring commodity leg scale. dynare/ is READ-ONLY;\n');
+fprintf(fid, '  recorded so the question stays visible rather than silently fixed.\n');
+
 fprintf(fid, '\nMINING BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...
-    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_KM_L', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_CN_GAP', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC'}, false);
+    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_KM_L', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_CN_GAP', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', ...
+     ... % M6 STAGE 8 DEEP PUSH, TRANCHE B1 -- rule 15 / trap 22: the name goes in THIS list
+     ... % in the SAME EDIT as the equation, or the port reaches the joint model as a varexo
+     ... % with every guard passing.
+     'AU_P_OIL_USD_L', 'AU_P_FUEL_USD_L', 'AU_PCM_F_L'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('mining block: estimated, cherrypicked\n');

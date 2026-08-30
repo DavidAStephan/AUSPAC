@@ -21,9 +21,12 @@ var
 	AU_IB_M
 	AU_IB_M_O
 	AU_KM_L
+	AU_PCM_F_L
 	AU_PCOM_BAR
 	AU_PCOM_GAP
 	AU_PCOM_L
+	AU_P_FUEL_USD_L
+	AU_P_OIL_USD_L
 	AU_QNM_CYC
 	AU_YHAT_US
 	pac_expectation_pac_mining;

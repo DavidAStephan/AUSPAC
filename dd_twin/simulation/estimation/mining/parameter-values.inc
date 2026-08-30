@@ -1,5 +1,8 @@
 au_b_cn_pcom = 1.0014;
 au_b_us_pcom = 0.2895;
+au_beta_fp = 0.9253;
+au_beta_pcmf_com = 0.1;
+au_beta_pcmf_us = 1;
 au_delta_k_m = 0.0154;
 au_ecm_pac_mining = 0.1269;
 au_g_y = 0.75;
@@ -11,6 +14,7 @@ au_kappa_qk_m = 0.51;
 au_lambda_pcom = 0.1;
 au_lambda_q_us = 0.8057;
 au_mining_tar_const = -9.833405523820481;
+au_piss_us = 0.5;
 au_rho_cn = 0.365;
 au_rho_pcom = 0.3839;
 au_s_rent_m = 0.5;

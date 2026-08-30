@@ -17,7 +17,7 @@ AU_IB_NM_TARGET = AU_IB_NM_O+AU_RKB_GAP*sigma_nm_w;
 AU_DLN_IB1 = diff(log(AU_IB_NM(-1)));
 
 [name='AU_Q_GAP']
-AU_Q_GAP = AU_ELS_L-AU_RKB_GAP*au_theta_kq/au_uc_k_ss-log(AU_KB)-au_q_gap_launch;
+AU_Q_GAP = AU_ELS_L-AU_RKB_GAP*au_theta_kq/au_uc_k_ss-log(AU_KB_NM)-au_q_gap_launch;
 
 [name='AU_IB_NM_HAT']
 AU_IB_NM_HAT = rho_ib_aux_w*AU_IB_NM_HAT(-1)+(1-rho_ib_aux_w)*(AU_YHAT_NM(-1)+AU_RKB_GAP(-1)*sigma_nm_w)+res_b_ibhat;

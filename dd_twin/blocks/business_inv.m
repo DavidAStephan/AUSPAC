@@ -73,11 +73,62 @@ dbase = belief_core_dbase(dbase, pprod);
 % the declared lag state and the q-gap, with observed HISTORY on the dbase
 dln_ib = [NaN; diff(log(dbase.AU_IB_NM.data))];
 dbase.AU_DLN_IB1 = dseries([NaN; dln_ib(1:end-1)], dbase.dates(1), 'AU_DLN_IB1');
-q_raw  = dbase.AU_ELS_L.data - pprod('theta_kq')*dbase.AU_RKB_GAP.data/pprod('uc_k_ss') - log(dbase.AU_KB.data);   % P67C: /uc_k_ss, matching business_inv.mod's AU_Q_GAP. The SAME bridge is built in both places and they move together.
+q_raw  = dbase.AU_ELS_L.data - pprod('theta_kq')*dbase.AU_RKB_GAP.data/pprod('uc_k_ss') - log(dbase.AU_KB_NM.data);   % P67C: /uc_k_ss, matching business_inv.mod's AU_Q_GAP. M6 STAGE 8 D1: AU_KB_NM (production's ln_K_nm), NOT the total AU_KB. The SAME bridge is built in both places and CONTROL D1-C1 below now ENFORCES it.
 q_launch = q_raw(find(isfinite(q_raw), 1, 'last'));
 assert(isfinite(q_launch), 'P62: no finite launch value for the q-gap');
 set_param_value('au_q_gap_launch', q_launch);
 dbase.AU_Q_GAP = dseries(q_raw - q_launch, dbase.dates(1), 'AU_Q_GAP');
+
+% ======================================================================================
+% ⭐⭐ M6 STAGE 8 DEEP PUSH D1 — CONTROLS. The accelerator's capital object is now
+% production's ln_K_nm (AU_KB_NM), not the total AU_KB. au_pac.mod:2231.
+% ======================================================================================
+% ⛔⛔ CONTROL D1-C1 — THE CROSS-FILE BRIDGE CHECK, AND IT MAKES A STANDING COMMENT INTO A
+% CHECK. business_inv.mod:345 has warned since P67C that "the same bridge is built twice --
+% here and in business_inv.m's q_raw -- and they change together or the launch constant and
+% au_binv_kacc decouple." A comment cannot enforce that. This reads the .mod's AU_Q_GAP line
+% and asserts it names THE SAME capital object q_raw above reads, so editing either side alone
+% now FAILS instead of silently decoupling the launch constant from the equation it centres.
+d1_ln   = splitlines(fileread('business_inv.mod'));
+d1_code = strtrim(d1_ln(~startsWith(strtrim(d1_ln), '//')));
+d1_qg   = d1_code(startsWith(d1_code, 'AU_Q_GAP ='));
+assert(numel(d1_qg) == 1, 'D1 (C1): expected exactly one AU_Q_GAP law, found %d', numel(d1_qg));
+d1_tok  = regexp(d1_qg{1}, 'log\(\s*(AU_[A-Z0-9_]+)\s*\)', 'tokens', 'once');
+assert(~isempty(d1_tok), 'D1 (C1): AU_Q_GAP no longer contains a log(AU_*) capital term');
+assert(strcmp(d1_tok{1}, 'AU_KB_NM'), ...
+    ['D1: CONTROL C1 FIRED -- business_inv.mod''s AU_Q_GAP measures the q-gap against %s ' ...
+     'while q_raw above reads AU_KB_NM. THE BRIDGE IS BUILT TWICE AND THE TWO HALVES HAVE ' ...
+     'DECOUPLED: au_q_gap_launch would centre a different series from the one the equation ' ...
+     'uses. Change both or neither.'], d1_tok{1});
+
+% ⭐ CONTROL D1-C2 -- the swap is COMPLETE, not partial. AU_KB must be gone from this block's
+% code (it was AU_Q_GAP's only site, so a leftover declaration is a Dynare preprocessor error),
+% and AU_KB_NM must appear exactly twice: its declaration and the AU_Q_GAP line.
+% ⚠ NON-WORD LOOKAROUND, NOT `contains`: AU_KB IS A PREFIX OF AU_KB_NM, so `contains` would
+% make this control self-contradictory -- it would find "AU_KB" inside the very line that
+% proves the swap succeeded. Same trap that would have misfired both of tranche B1's controls.
+d1_kb   = d1_code(~cellfun(@isempty, regexp(d1_code, '(?<![A-Za-z0-9_])AU_KB(?![A-Za-z0-9_])', 'once')));
+assert(isempty(d1_kb), ...
+    ['D1 (C2): AU_KB still occurs in business_inv.mod code (%s). The swap is partial: either ' ...
+     'a read was missed or the declaration was left behind.'], strjoin(d1_kb, ' | '));
+d1_nm   = d1_code(~cellfun(@isempty, regexp(d1_code, '(?<![A-Za-z0-9_])AU_KB_NM(?![A-Za-z0-9_])', 'once')));
+assert(numel(d1_nm) == 2, ...
+    'D1 (C2): expected AU_KB_NM at exactly 2 code sites (declaration + AU_Q_GAP), found %d', ...
+    numel(d1_nm));
+
+% ⭐ CONTROL D1-C3 -- the swap changed an OBJECT, not just a name. The two capital histories
+% must actually differ, and the recomputed launch constant must actually move. A silent no-op
+% here would mean AU_KB and AU_KB_NM are the same series, which would make the whole repair
+% meaningless -- and would be worth knowing.
+d1_kb_h = dbase.AU_KB.data;  d1_nm_h = dbase.AU_KB_NM.data;
+d1_both = isfinite(d1_kb_h) & isfinite(d1_nm_h);
+assert(any(d1_both), 'D1 (C3): no overlapping history for AU_KB and AU_KB_NM');
+d1_gap  = max(abs(log(d1_kb_h(d1_both)) - log(d1_nm_h(d1_both))));
+assert(d1_gap > 1e-6, ...
+    ['D1 (C3): log(AU_KB) and log(AU_KB_NM) are the same series to %.3e. The repair is a ' ...
+     'no-op, which means the twin''s two capital objects do not differ -- read them.'], d1_gap);
+fprintf(['D1 business_inv: q-gap capital AU_KB -> AU_KB_NM (production''s ln_K_nm). ' ...
+         'max|log KB - log KB_NM| = %.4f, au_q_gap_launch = %+.6f\n'], d1_gap, pval('au_q_gap_launch'));
 assert(abs(dbase.AU_Q_GAP.data(find(isfinite(dbase.AU_Q_GAP.data),1,'last'))) < 1e-12, 'P62: AU_Q_GAP not zero at launch');
 
 % ---- AU_IB_NM_HAT: a CONSTRUCTED companion state, so PAC's NLS needs a history. Run its own

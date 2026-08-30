@@ -356,11 +356,12 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{297 endogenous variables} (233 declared, 64 preprocessor
-auxiliaries), \textbf{105 exogenous shocks} and \textbf{659 parameters}, across thirteen blocks
+The twin compiles to \textbf{304 endogenous variables} (240 declared, 64 preprocessor
+auxiliaries), \textbf{108 exogenous shocks} and \textbf{662 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
 % ⛔ CHECK I. These five numbers are READ from dd_twin/aux/twin_model_object.json (counts:
-% endo 297, orig_endo 233, aux 64, exo 105, param 659) after the M6 STAGE 8b TRANCHE 2 battery, and
+% endo 304, orig_endo 240, aux 64, exo 108, param 662) after the M6 STAGE 8 DEEP PUSH TRANCHE B1
+% battery (mod_sha1 b4951bd33991), and
 % they MOVE EVERY TIME A PORT LANDS. Superseded vintages: "155 (104 declared, 51 auxiliaries),
 % 50 exogenous shocks and 300 parameters" [superseded], from before M6 STAGES 1-5; then
 % "210 / 76 / 530" [superseded], correct for exactly as long as M6 STEP s_bar was the last
@@ -369,7 +370,11 @@ carrying \textbf{seven} error-correcting PAC hosts.%
 % E, F and H landed 54 further rows the same day; then "275 / 212 / 63 / 100 / 632" [superseded],
 % correct for the few hours between the STEP H battery and STEP G's four new parameters; then
 % "276 / 212 / 64 / 100 / 636" was NEVER WRITTEN, because STEP G2 corrected the sentence in the
-% same commit that made it stale -- the first step in this series to do so [current].
+% same commit that made it stale -- the first step in this series to do so; then
+% "297 / 233 / 64 / 105 / 659" [superseded], correct until M6 STAGE 8 DEEP PUSH TRANCHE B1
+% landed seven INERT ports on 2026-08-30 (four in fiscal.mod, three in mining.mod) [current].
+% ⭐ aux stayed at 64 across all seven. It is a PREPROCESSOR OUTCOME and this file has now
+% been wrong about it three times, so it is never predicted -- only recorded after the run.
 % ⭐ STEP G2's numbers move for a reason worth recording: THREE parameters (au_c_dsr, au_c_dep,
 % au_c_trwb) and ONE auxiliary. The auxiliary is the preprocessor's, not the author's --
 % AU_TR_H_REAL_GAP(-2) is a two-period lag and Dynare mints a lag state for it, which is why

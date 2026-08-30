@@ -74,6 +74,11 @@ AU_DLN_KM_L14
 AU_DLN_KM_L15
 AU_QNM_CYC
 AU_YHAT_US
+// ---- M6 STAGE 8 DEEP PUSH, TRANCHE B1: three INERT price-LEVEL ports, au_pac.mod
+// :2620 :2651 :2657. PERCENT class -- see the [B1] block at the foot of the model.
+AU_PCM_F_L
+AU_P_OIL_USD_L
+AU_P_FUEL_USD_L
 ;
 
 varexo
@@ -84,6 +89,12 @@ res_AU_IB_M_O
 res_AU_PCOM
 res_AU_PCOM_BAR
 res_AU_CN              // M6 STAGE 7 STEP J -- production's eps_cn
+// ---- M6 STAGE 8 B1. AU_PIBAR_US is ENDOGENOUS in financial.mod and an INPUT here, so
+// it is varexo IN THIS BLOCK -- the same pattern as AU_ELS_L above and as AU_PCOM_BAR in
+// financial.mod/exports.mod. trap 35: a block compiles against its OWN .mod.
+AU_PIBAR_US
+res_AU_PCM_F_L         // production's eps_pcm_f  (au_pac.mod:2620)
+res_AU_P_FUEL_USD_L    // production's eps_pfuel  (au_pac.mod:2657)
 ;
 
 parameters
@@ -124,6 +135,13 @@ au_w_ttb13
 au_w_ttb14
 au_w_ttb15
 au_w_ttb16
+// ---- M6 STAGE 8 B1. All READ from model_object.json by mining.m, asserted to 1e-12.
+// au_piss_us is production's pi_ss_us, already carried under that name in financial.mod;
+// declaring it here too is the normal cross-block duplication Check D adjudicates.
+au_beta_fp
+au_beta_pcmf_us
+au_beta_pcmf_com
+au_piss_us
 ;
 
 @#for el in 1:length(pac_params)
@@ -166,6 +184,11 @@ au_ibm_leff = 1.0;
 au_lambda_q_us = 0.8057; au_lambda_pcom = 0.1; au_rho_pcom = 0.3839; au_b_us_pcom = 0.2895; au_delta_k_m = 0.0154; au_g_y = 0.75; au_kappa_qk_m = 0.51;
 // M6 STAGE 7 STEP J placeholders -- mining.m overwrites both from the compiled model.
 au_rho_cn = 0.365; au_b_cn_pcom = 1.0014;
+// M6 STAGE 8 B1 placeholders -- mining.m overwrites all four from the compiled model.
+au_beta_fp = 0.9253;
+au_beta_pcmf_us = 1.0;
+au_beta_pcmf_com = 0.1;
+au_piss_us = 0.5;
 au_w_ttb4 = 0.05; au_w_ttb5 = 0.05; au_w_ttb6 = 0.05; au_w_ttb7 = 0.05; au_w_ttb8 = 0.05; au_w_ttb9 = 0.05; au_w_ttb10 = 0.05; au_w_ttb11 = 0.05; au_w_ttb12 = 0.05; au_w_ttb13 = 0.05; au_w_ttb14 = 0.05; au_w_ttb15 = 0.05; au_w_ttb16 = 0.05;
 
 // The companion: the O-target in LEVELS (so the kind below is dl), and NOTHING
@@ -383,5 +406,60 @@ model;
   // exactly those readers exist. The equation lands; the wiring waits for the wave that needs it.
   [name='AU_KM_L']
   AU_KM_L = AU_KM_L(-1) + AU_DLN_KM + au_g_y/100;
+
+  // ==================================================================================
+  // [B1] ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — THE THREE FOREIGN PRICE LEVELS.
+  // au_pac.mod :2620, :2651, :2657. All three are members of production's
+  //   var(log_deflator = LT_RW) pcm_f_level e_level pcm_aud_level p_oil_usd_level ... (:1992)
+  // family. ⭑ UNIT CLASS PERCENT, and the choice is NOT free: the twin's only existing member
+  // of that family is AU_P_QDW_LEVEL, whose input AU_PI_Q_DW is pinned "no bridge, percent on
+  // percent". So these follow their own sibling, and the x100 bridges below sit on the twin's
+  // FRACTION-class commodity objects (AU_DPCOM, AU_PCOM_BAR), visibly, at the point of use.
+  // ⛔ NONE OF THE THREE IS READ BY ANYTHING LIVE. That is the tranche's whole prediction.
+  //
+  // ⭐⭐⭐ THE SHARED SHOCK NEEDS NO CARRIER, AND THAT IS EXACT RATHER THAN CONVENIENT.
+  // p_oil_usd_level and p_fuel_usd_level BOTH read production's eps_tot_perm, and the twin's
+  // container forbids one residual in two equations. The obvious answer is a carrier variable
+  // (the AU_EPS_Q pattern from M5 STEP D). It is not needed: the pin already records
+  //   pcom_bar | AU_PCOM_BAR | PORT | driftless RW; the eps_tot_perm carrier
+  // and the law above is AU_PCOM_BAR = AU_PCOM_BAR(-1) + res_AU_PCOM_BAR, so
+  //   eps_tot_perm  ==  AU_PCOM_BAR - AU_PCOM_BAR(-1)     IDENTICALLY, at every date.
+  // Reading the difference is STRICTLY BETTER than a carrier: a carrier is a new residual that
+  // must then be tied to res_AU_PCOM_BAR by hand and can drift; this cannot. It also preserves
+  // production's structure — ONE permanent ToT innovation driving pcom_bar, oil and fuel together.
+  // ⚠ Written as an explicit lag difference rather than diff(...) so it creates no auxiliary
+  // variable and the identity is legible where it is used.
+  // ⛔ THE DEBT THIS CREATES IS GUARDED: mining.m CONTROL B1-C1 asserts AU_PCOM_BAR is still a
+  // driftless RW with no second driver. The day it gains one, these two equations silently stop
+  // reading production's eps_tot_perm — and the control fires instead of the error propagating.
+
+  // [B1e] au_pac.mod:2651  p_oil_usd_level = p_oil_usd_level(-1) + dln_pcom + eps_tot_perm.
+  [name='AU_P_OIL_USD_L']
+  AU_P_OIL_USD_L = AU_P_OIL_USD_L(-1)
+                 + 100*AU_DPCOM
+                 + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1));
+
+  // [B1f] au_pac.mod:2657
+  //   p_fuel_usd_level = p_fuel_usd_level(-1) + beta_fp*(dln_pcom + eps_tot_perm) + eps_pfuel.
+  [name='AU_P_FUEL_USD_L']
+  AU_P_FUEL_USD_L = AU_P_FUEL_USD_L(-1)
+                  + au_beta_fp*(100*AU_DPCOM + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1)))
+                  + res_AU_P_FUEL_USD_L;
+
+  // [B1g] au_pac.mod:2620
+  //   pcm_f_level = pcm_f_level(-1) + beta_pcmf_us*(pibar_us(-1) - pi_ss_us)/100
+  //               + beta_pcmf_com*dln_pcom(-1) + eps_pcm_f.
+  // ⚠ PRODUCTION'S OWN /100 IS REPRODUCED VERBATIM AND IS NOT MINE TO ADJUDICATE. pibar_us is
+  // percent and pi_ss_us = 0.5 is percent, so beta_pcmf_us*(pibar_us(-1) - pi_ss_us)/100 is a
+  // FRACTION-scaled term added to a PERCENT-class level, while the neighbouring commodity leg
+  // beta_pcmf_com*dln_pcom(-1) is percent — i.e. on a units reading the US-inflation leg is 100x
+  // smaller than the commodity leg's scale. That may be deliberate damping or a latent 100x in
+  // production; either way dynare/ is READ-ONLY and a twin that "fixed" it would no longer be
+  // reproducing production. Ported as written, and recorded so the question stays visible.
+  [name='AU_PCM_F_L']
+  AU_PCM_F_L = AU_PCM_F_L(-1)
+             + au_beta_pcmf_us*(AU_PIBAR_US(-1) - au_piss_us)/100
+             + au_beta_pcmf_com*100*AU_DPCOM(-1)
+             + res_AU_PCM_F_L;
 
 end;
