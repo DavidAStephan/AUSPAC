@@ -152,8 +152,8 @@ rather than ports:
    own step rather than being discovered inside a seven-equation edit.
 3. **`ln_N_nmk` reads `dln_lambdaN`**, pinned SUBST, so it lands PARTIAL at best — and it is the
    **only IRF-moving row in the chain**, since it is what would give the twin's employment aggregate
-   the non-market leg whose absence makes a spending increase *raise* twin unemployment
-   (`eps_g/unemployment_*`: certified −0.385, twin +0.142). ⛔ G12 keeps its Tier C wiring out.
+   the non-market leg whose absence is a plausible cause of the twin's understated response.
+   ⛔⛔ **AND THE MOTIVATION AS EVERY PREVIOUS DRIVER STATES IT IS FALSE — RE-MEASURED FROM `parity/equivalence_legs.csv` ON 2026-08-30.** They say *"a spending increase RAISES unemployment in the twin (certified −0.385, twin **+0.142**)"*; **`+0.142` appears nowhere in the artefact.** `eps_g/unemployment_gap_pp` is **certified −0.384994 @Q6 against a twin −0.117094 @Q5** — **the SIGN IS RIGHT.** The real defects are different and there are two: the magnitude is **~30 % of certified**, and the path is **biphasic**, carrying a late POSITIVE lobe `+0.108 @Q17` production does not have. ⭐ This SHARPENS the case for the row rather than weakening it — a missing non-market employment leg plausibly causes a too-small response and a spurious late lobe, and was never a plausible cause of a sign inversion that is not there. **Pre-register against −0.117 @Q5 and the +0.108 @Q17 lobe, not against a sign flip.** ⛔ G12 keeps its Tier C wiring out.
 
 ## §8 ⭐ RECOMMENDATION TO THE PRINCIPAL — FIX THE SCOPING INSTRUMENT
 
