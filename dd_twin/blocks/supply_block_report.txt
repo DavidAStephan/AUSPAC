@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-08-30 19:05:35
+run stamp: 2026-08-30 20:21:11
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -208,5 +208,51 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
    so is missing from a COLD dbase here. A DEFERRAL WITH A NAMED COST, not an
    impossibility; fiscal.m CONTROL C-D4 watches that precondition from the far side.
 ⭐ UNWIRED: nothing reads AU_Q_NMK_DEM_L, so ZERO parity legs are predicted to move.
+
+=== M6 STAGE 8 ITEM E: PRODUCTION'S THREE DIVISION COMPOSITION TILTS ===
+  au_pac.mod:3159 tilt_cst -> AU_TILT_CST   (PORT)
+  au_pac.mod:3161 tilt_gds -> AU_TILT_GDS   (PORT)
+  au_pac.mod:3163 tilt_svc -> AU_TILT_SVC   (PORT)
+  REPORT-ONLY IN PRODUCTION'S OWN DECLARATIONS (au_pac.mod:167-169), and their only
+  readers yhat_*_rep are report-only too -- so the twin reproduces production's
+  inertness instead of manufacturing a weightless channel.
+  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod:
+  au_theta_tilt      = +0.05   <- production theta_tilt
+  au_o_cst_c         = +0.017809337548   <- production o_cst_c
+  au_o_cst_ib        = +0.225677161498   <- production o_cst_ib
+  au_o_cst_g         = +0.023313814201   <- production o_cst_g
+  au_o_cst_x         = +0.026296925979   <- production o_cst_x
+  au_s_div_cst       = +0.129752   <- production s_div_cst
+  au_o_gds_c         = +0.061002559327   <- production o_gds_c
+  au_o_gds_ib        = +0.074922083956   <- production o_gds_ib
+  au_o_gds_g         = +0.029055167573   <- production o_gds_g
+  au_o_gds_x         = +0.066187871437   <- production o_gds_x
+  au_s_div_gds       = +0.138829   <- production s_div_gds
+  au_o_svc_c         = +0.409104754443   <- production o_svc_c
+  au_o_svc_ib        = +0.324709913852   <- production o_svc_ib
+  au_o_svc_g         = +0.258517474708   <- production o_svc_g
+  au_o_svc_x         = +0.298295524453   <- production o_svc_x
+  au_s_div_svc       = +0.731419   <- production s_div_svc
+  CONTROL E-C1  (o_div partition HOLDS on ib and g, to 1e-12)            : PASS
+  CONTROL E-C1b (and does NOT hold on c or x -- asserted as an inequality) : PASS
+  CONTROL E-C2  (sum s_div_* == 1 exactly: 1)                : PASS
+  CONTROL E-C3  (phi_mcapex_dom == m_ib, so both dln_ib_m legs cancel)   : PASS
+  CONTROL E-C4  (the demand bracket is in its TWO-LEG form, structurally) : PASS
+  CONTROL E-C5  (all three MOVE: std 4.4949e-03 2.8420e-03 1.4630e-02)      : PASS
+  ⛔⛔ THE THREE DO NOT SUM TO ZERO, AND I CHECKED BECAUSE I EXPECTED THEM TO.
+  sum(s_div_*) = 1 EXACTLY, so they would telescope to zero if sum_div o_div_z == m_z
+  for every leg z. Measured: ib 0.000e+00 and g 5.551e-17 HOLD; c 9.568e-02 and
+  x 2.548e-01 FAIL. Structural, not a mis-port -- dln_Q_nm_dem carries the dwelling-
+  rent term on consumption and the resource/ag terms on exports, and the tilts do
+  not. E-C1/E-C1b assert BOTH directions so the reasoning cannot outlive its evidence.
+  ⭐ THE DEMAND BRACKET IS THIS FILE'S OWN ACCUMULATOR: production subtracts
+  s_div*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1)), which is exactly
+  the demand block X, and diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1) is
+  X/100 identically. Written as TWO legs, not collapsed: collapsing is correct today
+  (theta_dem = 0) and silently wrong the day it moves. E-C4 asserts the form.
+  ⭐ THIRD EXACT MINING-CAPEX CANCELLATION IN THIS FILE (after AU_Q_NM_DEM_L and
+  AU_Q_NMK_DEM_L): (o_div_ib/m_ib)*phi_mcapex_dom == o_div_ib, so dln_ib_m drops out
+  of production's own equation. BOTH legs written anyway, on their precedent.
+  ⛔ PORTED UNWIRED: nothing live reads any of the three.
 
 SUPPLY BLOCK: ESTIMATED

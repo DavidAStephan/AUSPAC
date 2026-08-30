@@ -541,3 +541,34 @@ dln_Q_nmk | AU_DLN_Q_NMK | PORT | au_pac.mod:2499 = ln_Q_nmk - ln_Q_nmk(-1). Wri
 # level is judged ABSOLUTELY rather than relatively. A change to the PROBE, to be argued on its
 # own evidence and NOT smuggled in under a port. The equation, verbatim, for whoever does:
 #   AU_SUP_REC_E = au_phi_sup_rec*(au_w_qn_nm*AU_EPS_Q + au_w_qn_nmk*AU_EPS_NMK);
+
+# ---- ⭑⭑ M6 STAGE 8 ITEM E (2026-08-30): two price levels + the three division tilts, 5 rows ----
+# All five read by nothing live, in the TWIN and in PRODUCTION, so they share ONE falsifiable
+# prediction (0 of 136 legs move). Pre-registered in
+# research/dd_twin_m6_2026-08-30/PREREG_STAGE8_E_TILTS.md.
+# ⛔ WHY NOT pi_ih, WHICH THE DRIVER SENT ME TO: alpha_pih = 0.256, where alpha_pib = 0. The
+# alpha_pib*piQ leg that ITEM C could OMIT as a true zero is here one of the equation's LARGEST
+# loadings, and the twin has no piQ -- its one inflation rate is the CPI-for-VA-deflator
+# SUBSTITUTION recorded at pQ_level_nm above. Landing pi_ih would mean writing that substitution
+# at a LIVE 0.256 weight, which is a modelling decision and not a port. DEFERRED to a step that
+# argues it on its own evidence; the scoping is in the pre-registration's §0.
+def_p_M_level | AU_P_M_L | PORT | au_pac.mod:2302 = p_M_level(-1) + (pi_m - pibar_au) + pi_ss_au, the IMPORT-price LEVEL accumulator. Structurally IDENTICAL to AU_P_IB_L (the ITEM C row above), with pi_m in place of pi_ib, and both inputs already live in prices.mod. PERCENT class, NO bridge -- the AU_P_QDW_LEVEL family convention that mining's [B1e/f/g] also follows. NO NEW PARAMETER: it reuses au_piss_au, ported for ITEM C. prices.m CONTROL E-C6 asserts the history satisfies this residual-free law to 1e-12 AND that the accumulator accumulates. ⭐ THIS IS THE OBJECT WHOSE ABSENCE FORCED ITEM C's DROPPED ECM LEG, and it pays HALF that debt: p_IB_star_level (:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level, so the import half now EXISTS. ⛔ AND NO MORE THAN HALF -- pQ_level_nm is the VA deflator the twin's panel has never carried -- so pi_ib STAYS PARTIAL and def_p_IB_star_level stays UNADJUDICATED. Writing the rest would substitute AU_PQ (a CPI) at omega_pib = 0.678. Recorded so nobody reads this row as closing that debt. ⚠ AU_PI_M is FROZEN, so this level moves only with AU_PIBAR and its own history until the twin gains an import-price block
+ln_P_star | AU_P_STAR_L | PORT | au_pac.mod:2614 = ln_P_star(-1) + (pibar_au - pi_ss_au), the TARGET price level: a deterministic accumulator of the inflation-target gap with ONE live input. ⚠ THE SIGN IS THE MIRROR of every other member of this family -- they carry (inflation - target) + pi_ss, this carries (target - pi_ss) -- and that is production's arithmetic, not a transcription slip, because ln_P (:2616) is the TARGET path ln_P_star + pQ_level. prices.m CONTROL E-C6 checks the two laws SEPARATELY against their own written forms, precisely so that one control assuming a shared sign could not hide an error in whichever it got wrong. NO NEW PARAMETER. ⛔ PORTED UNWIRED AND IT WILL STAY THAT WAY: its only production reader ln_P needs pQ_level, which is adjudicated SUBST
+tilt_cst | AU_TILT_CST | PORT | au_pac.mod:3159. Construction composition tilt: an AR(1-theta_tilt) = AR(0.95) cumulant of o_cst-weighted demand legs NET of the division's share of the whole non-mining market demand block. ⛔ REPORT-ONLY IN PRODUCTION'S OWN DECLARATION (au_pac.mod:167), and its only reader yhat_cst_rep (:3165) is report-only too -- so the twin REPRODUCES production's inertness rather than manufacturing a weightless channel, the AU_H_GAP / AU_PIQ_PHIL_REP adjudication. ⭐⭐ THE DEMAND BRACKET IS THE TWIN'S OWN ACCUMULATOR, EXACTLY: production subtracts s_div_cst*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1)) and :3186 makes dln_Q_nm_dem = X - theta_dem*yhat_nm_dem(-1) + w_qn_nm*g_qnm, so the bracket IS the demand block X; supply.mod:855's AU_Q_NM_DEM_L carries X/100 - au_theta_dem*AU_YHAT_NM_DEM(-1) and NO g_qnm term, so diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1) == X/100 identically. ⛔ WRITTEN AS TWO LEGS, NOT COLLAPSED: theta_dem = 0 today so the second leg is invisible, and collapsing would be correct today and SILENTLY WRONG the day theta_dem moves. supply.m CONTROL E-C4 asserts the two-leg form STRUCTURALLY. ⭐ THIRD EXACT MINING-CAPEX CANCELLATION IN THIS FILE: phi_mcapex_dom == m_ib to every printed digit, so (o_cst_ib/m_ib)*phi_mcapex_dom == o_cst_ib and dln_ib_m drops out of production's own equation; BOTH legs written anyway on the AU_Q_NM_DEM_L / AU_Q_NMK_DEM_L precedent. ⭑ o_cst_ib is reused on THREE legs (business investment, housing, public investment) because production has no separate o_cst_ih or o_cst_ig. UNITS FRACTION throughout, no bridge -- (dln_z - g_z) is fraction in production for every z (the STEP G3/G4 finding) and production declares the tilt "fraction, SS=0" itself. All 16 coefficients PORTED via pprod, asserted to 1e-12
+tilt_gds | AU_TILT_GDS | PORT | au_pac.mod:3161, the goods sibling of tilt_cst above; same form, same controls, same cancellation, s_div_gds = 0.138829
+tilt_svc | AU_TILT_SVC | PORT | au_pac.mod:3163, the services sibling and the largest at s_div_svc = 0.731419 -- measured std 1.5139e-02 on history against 4.4096e-03 (cst) and 2.8955e-03 (gds), which is the ordering the shares imply
+# ⛔⛔ AND A CONTROL I PROPOSED THAT MY OWN MEASUREMENT KILLED BEFORE IT WAS WRITTEN DOWN.
+# I hypothesised the three tilts SUM IDENTICALLY TO ZERO: each adds w_z*o_div_z*(dln_z-g_z) and
+# subtracts s_div_div*X, and sum(s_div_*) = 1 EXACTLY, so the sum telescopes to zero IF
+# sum_div o_div_z == m_z for every demand leg z. Measured before writing it into the
+# pre-registration (rule 20):
+#     z = ib   0.625309159306 vs m_ib   0.625309159306   |diff| 0.000e+00   HOLDS
+#     z = g    0.310886456482 vs m_g    0.310886456482   |diff| 5.551e-17   HOLDS
+#     z = c    0.487916651318 vs m_cnr  0.583593099397   |diff| 9.568e-02   FAILS
+#     z = x    0.390780321869 vs m_xoth 0.645614813588   |diff| 2.548e-01   FAILS
+# ⇒ THEY DO NOT SUM TO ZERO, and the two failures are STRUCTURAL rather than a mis-port:
+# dln_Q_nm_dem carries sub-legs the tilts do not -- the dwelling-rent term
+# s_crent*(m_crent-m_cnr)*dln_k_dw_use on consumption, and the resource/agriculture export terms
+# on x. supply.m CONTROLS E-C1 and E-C1b assert BOTH directions, so if production ever completes
+# the partition the control FIRES and this reasoning is re-derived instead of outliving its
+# evidence. Second control this programme has killed by measuring it first.

@@ -688,6 +688,140 @@ assert(~any(contains(b82code, 'AU_YHAT_NMK_DEM')), ...
      'dropped leg to AU_Q_NMK_DEM_L -- `- au_theta_dem_nmk*AU_YHAT_NMK_DEM(-1)` -- exactly as ' ...
      'AU_Q_NM_DEM_L writes its own, and re-pin dln_Q_nmk_dem from PARTIAL to PORT.']);
 
+
+% ======================================================================================
+% ⭑⭑ M6 STAGE 8 ITEM E — PRODUCTION'S THREE DIVISION COMPOSITION TILTS (au_pac.mod:3159,
+% :3161, :3163). Report-only in production's OWN declarations (:167-169), so the twin
+% reproduces its inertness rather than manufacturing a channel.
+% ⛔ This file runs NO dyn_ols (its own report line says so), so trap 17's ordering rule is
+% vacuous here -- but the histories are built above the cherrypick regardless.
+% ======================================================================================
+tlp = {'au_theta_tilt','theta_tilt'; ...
+       'au_o_cst_c','o_cst_c'; 'au_o_cst_ib','o_cst_ib'; 'au_o_cst_g','o_cst_g'; 'au_o_cst_x','o_cst_x'; ...
+       'au_s_div_cst','s_div_cst'; ...
+       'au_o_gds_c','o_gds_c'; 'au_o_gds_ib','o_gds_ib'; 'au_o_gds_g','o_gds_g'; 'au_o_gds_x','o_gds_x'; ...
+       'au_s_div_gds','s_div_gds'; ...
+       'au_o_svc_c','o_svc_c'; 'au_o_svc_ib','o_svc_ib'; 'au_o_svc_g','o_svc_g'; 'au_o_svc_x','o_svc_x'; ...
+       'au_s_div_svc','s_div_svc'};
+tlworst = 0; tlname = '';
+for k = 1:size(tlp,1)
+    set_param_value(tlp{k,1}, pprod(tlp{k,2}));
+    d = abs(pval(tlp{k,1}) - pprod(tlp{k,2}));
+    if d > tlworst, tlworst = d; tlname = tlp{k,1}; end
+end
+assert(tlworst < 1e-12, 'supply ITEM E: port failed, worst |diff| %.3e on %s', tlworst, tlname);
+
+% ⭐⭐ CONTROL E-C1 / E-C1b — THE PARTITION, IN BOTH DIRECTIONS, AND I RAN IT BECAUSE I EXPECTED
+% THE OPPOSITE ANSWER. Each tilt adds w_z*o_div_z*(dln_z-g_z) and subtracts s_div_div*X, and
+% sum(s_div_*) = 1 EXACTLY, so the three would sum to ZERO if sum_div o_div_z == m_z for every
+% demand leg z. It holds on TWO legs and fails on two, and the failures are STRUCTURAL:
+% dln_Q_nm_dem carries sub-legs the tilts do not (the dwelling-rent term on consumption, the
+% resource/agriculture terms on exports). ⛔ BOTH DIRECTIONS ARE ASSERTED, so if production ever
+% completes the partition the control FIRES and the "they do not sum to zero" reasoning in
+% supply.mod's [E] header has to be re-derived instead of quietly outliving its evidence.
+% ⭑ Measured 2026-08-30 BEFORE this was written into the pre-registration (rule 20):
+%     ib 0.000e+00 | g 5.551e-17 | c 9.568e-02 | x 2.548e-01
+tl_sum = @(z) pprod(['o_cst_' z]) + pprod(['o_gds_' z]) + pprod(['o_svc_' z]);
+for tlk = {{'ib','m_ib'}, {'g','m_g'}}
+    z = tlk{1}{1}; m = tlk{1}{2};
+    d = abs(tl_sum(z) - pprod(m));
+    assert(d < 1e-12, ['supply ITEM E (E-C1): the o_div partition NO LONGER holds on leg %s ' ...
+        '(|sum_div o_div_%s - %s| = %.3e). The tilts'' relationship to dln_Q_nm_dem has changed.'], ...
+        z, z, m, d);
+end
+for tlk = {{'c','m_cnr'}, {'x','m_xoth'}}
+    z = tlk{1}{1}; m = tlk{1}{2};
+    d = abs(tl_sum(z) - pprod(m));
+    assert(d > 1e-3, ['supply ITEM E (E-C1b) FIRED: the o_div partition NOW HOLDS on leg %s ' ...
+        '(|diff| = %.3e), which it did not when this was written. The three tilts may now SUM ' ...
+        'TO ZERO -- re-derive supply.mod [E]''s header before trusting it.'], z, d);
+end
+
+% ⭐ CONTROL E-C2 — the three division shares partition the sector exactly.
+tl_sdiv = pprod('s_div_cst') + pprod('s_div_gds') + pprod('s_div_svc');
+assert(abs(tl_sdiv - 1) < 1e-12, ...
+    'supply ITEM E (E-C2): s_div_* no longer sums to 1 (%.15g)', tl_sdiv);
+
+% ⭐ CONTROL E-C3 — the mining-capex cancellation, asserted so both written legs stay justified.
+assert(abs(pprod('phi_mcapex_dom') - pprod('m_ib')) < 1e-12, ...
+    ['supply ITEM E (E-C3): phi_mcapex_dom (%.12f) and m_ib (%.12f) have SEPARATED. The two ' ...
+     'dln_ib_m legs in each tilt no longer cancel, so they are now LIVE and the equations must ' ...
+     'be re-read rather than assumed self-annihilating.'], pprod('phi_mcapex_dom'), pprod('m_ib'));
+
+% the histories. b82g is the log-difference helper defined above; the demand bracket is this
+% file's own accumulator, in the two-leg form the .mod writes (see [E]'s header).
+tl_brk = [NaN; diff(dbase.AU_Q_NM_DEM_L.data)] ...
+       + pval('au_theta_dem')*[NaN; dbase.AU_YHAT_NM_DEM.data(1:end-1)];
+tl_leg = @(oc, oib, og, ox) ...
+      pval('au_w_c') *oc *(dbase.AU_DLN_C.data - pval('au_g_c')/100) ...
+    + pval('au_w_ib')*oib*( (b82g(dbase.AU_IB.data) - pval('au_g_ib')/100) ...
+                            - pval('au_w_ib_m')*b82g(dbase.AU_IB_M.data) ) ...
+    + pval('au_w_ib')*(oib/pval('au_m_ib'))*pval('au_phi_mcapex_dom')*pval('au_w_ib_m')*b82g(dbase.AU_IB_M.data) ...
+    + pval('au_w_ih')*oib*(b82g(dbase.AU_IH.data) - pval('au_g_ih')/100) ...
+    + pval('au_w_gc')*og *(b82g(dbase.AU_G.data)  - pval('au_g_g')/100) ...
+    + pval('au_w_gi')*oib*(b82g(dbase.AU_IG.data) - pval('au_g_g')/100) ...
+    + pval('au_w_x') *ox *(b82g(dbase.AU_X.data)  - pval('au_g_x')/100);
+tl_names = {'AU_TILT_CST','AU_TILT_GDS','AU_TILT_SVC'};
+tl_pfx   = {'cst','gds','svc'};
+tl_rho   = 1 - pval('au_theta_tilt');
+tl_std   = zeros(1,3);
+for k = 1:3
+    z = tl_pfx{k};
+    f = tl_leg(pval(['au_o_' z '_c']), pval(['au_o_' z '_ib']), ...
+               pval(['au_o_' z '_g']), pval(['au_o_' z '_x'])) ...
+        - pval(['au_s_div_' z])*tl_brk;
+    % ⛔⛔ THE SEED IS AT i0-1, NOT i0, AND CHECK H IS WHY. The obvious form -- seed x(1:i0)=0
+    % and run from i0+1 -- IMPOSES x(i0)=0, so the equation does NOT hold at i0: its own first
+    % evaluable date. That is the HEAD class (AU_S_H_GAP and two siblings are PINNED for exactly
+    % it), and Check H caught all three tilts at rel 2.5-4.6 % in two seconds, breaching at
+    % EXACTLY ONE index each and machine-zero after. ⭐ FIXED RATHER THAN PINNED: seeding one
+    % index earlier lets the recursion itself produce x(i0), so the equation holds at every
+    % evaluable date and the pin gains no row. A pin would have recorded the artefact; this
+    % removes it.
+    ok = isfinite(f);
+    x  = nan(numel(f),1); i0 = find(ok, 1); x(1:i0-1) = 0;   % SS = 0, production's own
+    for t = i0:numel(f)
+        if ok(t), x(t) = tl_rho*x(t-1) + f(t); else, x(t) = tl_rho*x(t-1); end
+    end
+    % ⚠ i0 IS 3, NOT 2, AND THE REASON IS THE TWO-LEG BRACKET ITSELF: au_theta_dem is 0 and
+    % AU_YHAT_NM_DEM is NaN at t=1, and 0*NaN is NaN in floating point, so the zero-weighted leg
+    % costs ONE observation at the head. Measured, not inferred. Kept anyway -- E-C4's two-leg
+    % form is the point, and one quarter of a 133-quarter panel is the right price for an
+    % equation that stays correct when theta_dem moves.
+    dbase.(tl_names{k}) = dseries(x, dbase.dates(1), tl_names{k});
+    xv = x(isfinite(x)); tl_std(k) = std(xv);
+end
+
+% ⭐ CONTROL E-C5 — the three MUST move. ⚠ "it must move" is the wrong control for anything whose
+% only driver is an unfired shock (the B1-C1 lesson), and it is the RIGHT one here for exactly
+% that reason: these have NO shock at all, so their entire content is live demand flows and a
+% zero would mean those flows are not reaching them.
+for k = 1:3
+    assert(tl_std(k) > 1e-8, ...
+        'supply ITEM E (E-C5): %s has no variation (std %.3e); the demand legs are not reaching it', ...
+        tl_names{k}, tl_std(k));
+end
+
+% ⭐⭐ CONTROL E-C4 — STRUCTURAL, on CODE LINES ONLY (rule 19/trap 22), word-boundary regexp and
+% never `contains`. The demand bracket is written as TWO legs -- diff(AU_Q_NM_DEM_L) plus
+% au_theta_dem*AU_YHAT_NM_DEM(-1) -- and au_theta_dem is 0 today, so a later tidy-up could
+% collapse it to the first leg alone and be correct until theta_dem moves. This asserts it cannot.
+tl_src  = splitlines(fileread('supply.mod'));
+tl_code = tl_src(~startsWith(strtrim(tl_src), '//'));
+tl_txt  = strjoin(tl_code, ' ');
+for k = 1:3
+    z = tl_pfx{k};
+    tl_need = sprintf('au_s_div_%s\\*\\(\\s*diff\\(AU_Q_NM_DEM_L\\)\\s*\\+\\s*au_theta_dem\\*AU_YHAT_NM_DEM\\(-1\\)\\s*\\)', z);
+    assert(~isempty(regexp(tl_txt, tl_need, 'once')), ...
+        ['supply ITEM E (E-C4): %s''s demand bracket is not in the TWO-LEG form. It must read ' ...
+         '`- au_s_div_%s*( diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1) )`. Collapsing ' ...
+         'it to diff(...) alone is correct only while theta_dem == 0.'], tl_names{k}, z);
+end
+
+fprintf(['ITEM E supply: three division tilts built UNWIRED. theta_tilt = %.2f (AR %.2f); ' ...
+         'sum s_div = %.12f; std = [%.4e %.4e %.4e]\n'], ...
+        pval('au_theta_tilt'), tl_rho, tl_sdiv, tl_std(1), tl_std(2), tl_std(3));
+
 fprintf(['STAGE 8b2 supply: AU_Q_NMK_DEM_L built UNWIRED. theta_dem_nmk = %.1f (the "cycle" edge, ' ...
          'and it is a LAG); n_ib == phi_mcapex_nmk = %.12f so dln_ib_m cancels, both legs written\n'], ...
         pprod('theta_dem_nmk'), pprod('n_ib'));
@@ -821,6 +955,39 @@ fprintf(fid, '   so is missing from a COLD dbase here. A DEFERRAL WITH A NAMED C
 fprintf(fid, '   impossibility; fiscal.m CONTROL C-D4 watches that precondition from the far side.\n');
 fprintf(fid, '⭐ UNWIRED: nothing reads AU_Q_NMK_DEM_L, so ZERO parity legs are predicted to move.\n');
 
+fprintf(fid, '\n=== M6 STAGE 8 ITEM E: PRODUCTION''S THREE DIVISION COMPOSITION TILTS ===\n');
+fprintf(fid, '  au_pac.mod:3159 tilt_cst -> AU_TILT_CST   (PORT)\n');
+fprintf(fid, '  au_pac.mod:3161 tilt_gds -> AU_TILT_GDS   (PORT)\n');
+fprintf(fid, '  au_pac.mod:3163 tilt_svc -> AU_TILT_SVC   (PORT)\n');
+fprintf(fid, '  REPORT-ONLY IN PRODUCTION''S OWN DECLARATIONS (au_pac.mod:167-169), and their only\n');
+fprintf(fid, '  readers yhat_*_rep are report-only too -- so the twin reproduces production''s\n');
+fprintf(fid, '  inertness instead of manufacturing a weightless channel.\n');
+fprintf(fid, '  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod:\n');
+for tlk = 1:size(tlp,1)
+    fprintf(fid, '  %-18s = %+.16g   <- production %s\n', tlp{tlk,1}, pval(tlp{tlk,1}), tlp{tlk,2});
+end
+fprintf(fid, '  CONTROL E-C1  (o_div partition HOLDS on ib and g, to 1e-12)            : PASS\n');
+fprintf(fid, '  CONTROL E-C1b (and does NOT hold on c or x -- asserted as an inequality) : PASS\n');
+fprintf(fid, '  CONTROL E-C2  (sum s_div_* == 1 exactly: %.15g)                : PASS\n', tl_sdiv);
+fprintf(fid, '  CONTROL E-C3  (phi_mcapex_dom == m_ib, so both dln_ib_m legs cancel)   : PASS\n');
+fprintf(fid, '  CONTROL E-C4  (the demand bracket is in its TWO-LEG form, structurally) : PASS\n');
+fprintf(fid, '  CONTROL E-C5  (all three MOVE: std %.4e %.4e %.4e)      : PASS\n', tl_std(1), tl_std(2), tl_std(3));
+fprintf(fid, '  ⛔⛔ THE THREE DO NOT SUM TO ZERO, AND I CHECKED BECAUSE I EXPECTED THEM TO.\n');
+fprintf(fid, '  sum(s_div_*) = 1 EXACTLY, so they would telescope to zero if sum_div o_div_z == m_z\n');
+fprintf(fid, '  for every leg z. Measured: ib 0.000e+00 and g 5.551e-17 HOLD; c 9.568e-02 and\n');
+fprintf(fid, '  x 2.548e-01 FAIL. Structural, not a mis-port -- dln_Q_nm_dem carries the dwelling-\n');
+fprintf(fid, '  rent term on consumption and the resource/ag terms on exports, and the tilts do\n');
+fprintf(fid, '  not. E-C1/E-C1b assert BOTH directions so the reasoning cannot outlive its evidence.\n');
+fprintf(fid, '  ⭐ THE DEMAND BRACKET IS THIS FILE''S OWN ACCUMULATOR: production subtracts\n');
+fprintf(fid, '  s_div*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1)), which is exactly\n');
+fprintf(fid, '  the demand block X, and diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1) is\n');
+fprintf(fid, '  X/100 identically. Written as TWO legs, not collapsed: collapsing is correct today\n');
+fprintf(fid, '  (theta_dem = 0) and silently wrong the day it moves. E-C4 asserts the form.\n');
+fprintf(fid, '  ⭐ THIRD EXACT MINING-CAPEX CANCELLATION IN THIS FILE (after AU_Q_NM_DEM_L and\n');
+fprintf(fid, '  AU_Q_NMK_DEM_L): (o_div_ib/m_ib)*phi_mcapex_dom == o_div_ib, so dln_ib_m drops out\n');
+fprintf(fid, '  of production''s own equation. BOTH legs written anyway, on their precedent.\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads any of the three.\n');
+
 fprintf(fid, '\nSUPPLY BLOCK: ESTIMATED\n');
 
 fclose(fid);
@@ -840,7 +1007,9 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      'AU_DLN_LFP_STAR', ...                          % M6 STAGE 7 STEP L1
      'AU_DLN_KAGG', ...                             % M6 STAGE 7 STEP L2
      'AU_KDW_L', 'AU_DLN_YSTAR_DW_REP', 'AU_YHAT_NONFARM', 'AU_Q_DIV_L', ...   % M6 STAGE 8b
-     'AU_Q_NMK_DEM_L'}, false);   % M6 STAGE 8b TRANCHE 2
+     'AU_Q_NMK_DEM_L', ...   % M6 STAGE 8b TRANCHE 2
+     ... % ---- M6 STAGE 8 ITEM E: the three division composition tilts. RULE 15.
+     'AU_TILT_CST', 'AU_TILT_GDS', 'AU_TILT_SVC'}, false);
                                                                % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one

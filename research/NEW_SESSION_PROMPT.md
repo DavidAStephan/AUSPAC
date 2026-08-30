@@ -1,6 +1,6 @@
 # ⭐⭐ NEXT SESSION — **A WALL FAILED FOR A REASON THAT IS ABOUT THE INSTRUMENT. FIX THE INSTRUMENT FIRST, ON ITS OWN EVIDENCE.**
 
-<!-- twin: endo 311 (aux 64) | orig_endo 247 | exo 109 | param 668 | mod_sha1 2e25c50f933a -->
+<!-- twin: endo 317 (aux 65) | orig_endo 252 | exo 109 | param 684 | mod_sha1 96411c2ead07 -->
 <!-- flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-30, successor to "THE IDENTITY CHECK EXISTS NOW" -->
 
 **Invoke in a NEW session:** *"read and implement research/NEW_SESSION_PROMPT.md"*
@@ -15,8 +15,8 @@ batching) and §3 (the pre-authorised defaults, including the STOP LIST §3.9) a
 ## §0 ⚠ THE TREE IS DIRTY AND DELIBERATELY SO
 
 `CLAUDE.md`: *"Never commit, push, branch or stash unless the user asks. The human commits."*
-The tree carries D2 (sealed), the D3 revert, the SCC0 work, items A + B, and now items C + D.
-⭑ The `.mod`/`.m` state matches the last battery pair (`NBT2`/`NBT3`) exactly.
+⭑ §1.-211..-216 are COMMITTED and PUSHED (`fc2546a1`). The tree now carries ITEM E only.
+⭑ The `.mod`/`.m` state matches the last battery pair (`NBT4`/`NBT5`) exactly.
 
 ---
 
@@ -24,14 +24,14 @@ The tree carries D2 (sealed), the D3 revert, the SCC0 work, items A + B, and now
 
 | | value | how to re-verify |
 |---|---|---|
-| twin joint model | `endo 311 (aux 64) \| orig_endo 247 \| exo 109 \| param 668`, `mod_sha1 2e25c50f933a` | `build_joint` count line |
-| Check C | **COVERAGE 116/377 = 30.8 %**; SUBST 30, PARTIAL 60, UNADJUDICATED 144; **PORTABLE NOW 11** | `check_coverage.py` |
+| twin joint model | `endo 317 (aux 65) \| orig_endo 252 \| exo 109 \| param 684`, `mod_sha1 96411c2ead07` | `build_joint` count line |
+| Check C | **COVERAGE 121/377 = 32.1 %**; SUBST 30, PARTIAL 60, UNADJUDICATED 139; **PORTABLE NOW 11** | `check_coverage.py` |
 | Check B | MEAN(LIVE) 100.0 % / 99.9 % / sign 33-33 / missing 0 | `check_belief_fidelity.py` |
 | Check F | frozen **2** (`AU_G_GAP`, `AU_PI_M`) | `check_frozen_states.py` |
-| Check H | **PASS** — 150 residual-free eqs, 135 evaluated, 7 pinned, 14 NOEVAL | `check_identity_histories.py` |
-| ratchets | `TOTALGAP` **99 (AT pin, 14 steps)**, `INSIDE` **12 (AT pin)**, DEFECT **34**, UNPORTED **65** | `check_equivalence.py` |
+| Check H | **PASS** — 154 residual-free eqs, 140 evaluated, 7 pinned, 14 NOEVAL | `check_identity_histories.py` |
+| ratchets | `TOTALGAP` **99 (AT pin, 15 steps)**, `INSIDE` **12 (AT pin)**, DEFECT **34**, UNPORTED **65** | `check_equivalence.py` |
 | guards | `B/C/D/F/H/L/R/S/T/V/Y` PASS; `X` **2 OPEN** by design; `U`/`W` FAIL; **`Z` FAIL at 37** | the §5 sweep |
-| Check I | **PASS** — `S02_overview.tex` current, eleventh consecutive step | `check_paper_dims.py` |
+| Check I | **PASS** — `S02_overview.tex` current, twelfth consecutive step | `check_paper_dims.py` |
 
 ⛔ **Check Z is 37 and is NOT to be re-pinned** (G7). It has not moved since §1.-215.
 
@@ -84,11 +84,16 @@ is still PARTIAL. ⭑ **The object now EXISTS** (`fiscal.mod` [D2]); what blocks
 built and reverted at §1.-213 — for EXACTLY ZERO numerical content (`theta_dem_nmk = 0`) and one
 coverage point.** `fiscal.m`'s CONTROL C-D4 fires the day someone takes it.
 
-### **C — `pi_ih` + `def_p_IH_level`, `pi_ib`'s exact siblings**
-au_pac.mod:3070 and :2316, the same shape as §1.-216's item C at `rho_pih`/`alpha_pih`/`beta_pih_m`/
-`b_ECM_pih`. ⚠ **Re-derive, do not assume symmetry**: `p_IH_star_level` may not have `p_IB_star_level`'s
-VA-deflator blocker, and if it does not, the row is a **PORT rather than a PARTIAL** and the ECM leg
-must be written. Read :2319 before writing anything.
+### **C — ⛔ `pi_ih` IS NOT A PORT, AND THE SCOPING IS DONE. DO NOT RE-DERIVE IT.**
+§1.-217 re-derived it as this file's previous version asked. `p_IH_star_level` (:2319) has **exactly**
+`p_IB_star_level`'s VA-deflator blocker, so that half is symmetric — but **`alpha_pih = 0.256` where
+`alpha_pib = 0`**. The `alpha_pib*piQ` leg §1.-216 could OMIT as a true zero is here one of the
+equation's LARGEST loadings, and the twin has no `piQ`: its single inflation rate is the
+CPI-for-VA-deflator SUBSTITUTION at `coverage_map_pin.txt:99`. ⇒ **landing `pi_ih` means writing that
+substitution at a LIVE 0.256 weight — a modelling decision, not a port, and the principal's.**
+⭑ Whoever takes it should take the WHOLE question at once: `pi_m_ne` (:3042), `pi_m_e` (:3052) and
+`pi_x` (:3081) all read `piQ` too, at `alpha_pm_ne`/`alpha_pm_e`/`alpha_px`. One ruling settles four
+rows; four separate substitutions is how a disclosed weakness becomes an undisclosed one.
 
 ---
 

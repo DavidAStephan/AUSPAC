@@ -322,6 +322,53 @@ assert(pibl_rng > 1e-8, ...
     'prices ITEM C (C-C1): AU_P_IB_L does not accumulate (range %.3e)', pibl_rng);
 % ======================================================================
 
+% ======================================================================
+% ⭑ M6 STAGE 8 ITEM E — THE TWO REMAINING PRICE-LEVEL ACCUMULATORS (au_pac.mod:2302, :2614).
+% ⛔ TRAP 17 / rule 13: still ABOVE every dyn_ols call in this file.
+% ⭑ NO NEW PARAMETER. Both reuse au_piss_au, ported for [C] immediately above, so there is
+% nothing to port here and CONTROL E-C6 is purely about the two histories.
+% Both are normalised to 0 at the launch date -- the AU_P_QDW_LEVEL / AU_PCM_F_L convention
+% for this family, and the same choice AU_P_IB_L made above.
+pml  = nan(size(Mp)); pml(i0c)  = 0;
+psl  = nan(size(Mp)); psl(i0c)  = 0;
+for t = i0c+1:numel(Mp)
+    if finc(t)
+        pml(t) = pml(t-1) + (Mp(t) - Bq(t)) + port_pib.au_piss_au;    % [E1] p_M_level
+        psl(t) = psl(t-1) + (Bq(t) - port_pib.au_piss_au);            % [E2] ln_P_star
+    else
+        pml(t) = pml(t-1); psl(t) = psl(t-1);
+    end
+end
+dbase.AU_P_M_L    = dseries(pml, dbase.dates(1), 'AU_P_M_L');
+dbase.AU_P_STAR_L = dseries(psl, dbase.dates(1), 'AU_P_STAR_L');
+
+% ⭐ CONTROL E-C6 — both are residual-free, so each history must satisfy its own law to machine
+% precision or calibrateresiduals has nothing to absorb the difference; and each accumulator
+% must ACCUMULATE (the 8b2-C5 class -- a level that does not move is Check J's blind spot
+% wearing a name). Asserted on DATA, before the model runs.
+% ⚠ THE SIGNS ARE OPPOSITE BY CONSTRUCTION AND THAT IS PRODUCTION'S ARITHMETIC: [E1] carries
+% (inflation - target) + pi_ss like every other level in this family, [E2] carries
+% (target - pi_ss). A control that assumed one form for both would have hidden a sign error in
+% whichever it got wrong, so they are checked separately against their own written laws.
+chk_e = nan(size(Mp)); chk_s = nan(size(Mp));
+for t = i0c+1:numel(Mp)
+    if finc(t) && finc(t-1)
+        chk_e(t) = pml(t) - (pml(t-1) + (Mp(t) - Bq(t)) + port_pib.au_piss_au);
+        chk_s(t) = psl(t) - (psl(t-1) + (Bq(t) - port_pib.au_piss_au));
+    end
+end
+assert(max(abs(chk_e(isfinite(chk_e)))) < 1e-12, ...
+    'prices ITEM E (E-C6): AU_P_M_L does not satisfy its own residual-free law (max %.3e)', ...
+    max(abs(chk_e(isfinite(chk_e)))));
+assert(max(abs(chk_s(isfinite(chk_s)))) < 1e-12, ...
+    'prices ITEM E (E-C6): AU_P_STAR_L does not satisfy its own residual-free law (max %.3e)', ...
+    max(abs(chk_s(isfinite(chk_s)))));
+pml_rng = max(pml(isfinite(pml))) - min(pml(isfinite(pml)));
+psl_rng = max(psl(isfinite(psl))) - min(psl(isfinite(psl)));
+assert(pml_rng > 1e-8, 'prices ITEM E (E-C6): AU_P_M_L does not accumulate (range %.3e)', pml_rng);
+assert(psl_rng > 1e-8, 'prices ITEM E (E-C6): AU_P_STAR_L does not accumulate (range %.3e)', psl_rng);
+% ======================================================================
+
 % ---- the SHARED BELIEF CORE: assert a sample of its generated coefficients against the compiled
 % production model, because a generated file that stops being regenerated is exactly the staleness
 % hazard the twin's guards exist for.
@@ -724,6 +771,24 @@ fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads either object -- AU_P_IB_
 fprintf(fid, '  reader IS the dropped ECM leg -- so this pair shares item D''s prediction that 0 of\n');
 fprintf(fid, '  136 parity legs move.\n');
 
+fprintf(fid, '\n=== M6 STAGE 8 ITEM E: THE TWO REMAINING PRICE-LEVEL ACCUMULATORS ===\n');
+fprintf(fid, '  au_pac.mod:2302 def_p_M_level -> AU_P_M_L     (PORT)\n');
+fprintf(fid, '  au_pac.mod:2614 ln_P_star     -> AU_P_STAR_L  (PORT)\n');
+fprintf(fid, '  NO NEW PARAMETER: both reuse au_piss_au, ported for ITEM C above.\n');
+fprintf(fid, '  CONTROL E-C6 (both satisfy their residual-free laws; both ACCUMULATE): PASS\n');
+fprintf(fid, '    range(AU_P_M_L) = %.6e   range(AU_P_STAR_L) = %.6e\n', pml_rng, psl_rng);
+fprintf(fid, '  ⚠ THE TWO SIGNS ARE OPPOSITE AND IT IS PRODUCTION''S ARITHMETIC: E1 carries\n');
+fprintf(fid, '  (inflation - target) + pi_ss like every other level in this family, E2 carries\n');
+fprintf(fid, '  (target - pi_ss). Checked separately against their own written laws, because one\n');
+fprintf(fid, '  control assuming a shared form would hide a sign error in whichever it got wrong.\n');
+fprintf(fid, '  ⭐ AU_P_M_L PAYS HALF OF ITEM C''s DROPPED-ECM DEBT AND NO MORE: p_IB_star_level\n');
+fprintf(fid, '  (au_pac.mod:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level, so the\n');
+fprintf(fid, '  import half now exists and the VA-deflator half still does not. pi_ib STAYS\n');
+fprintf(fid, '  PARTIAL; writing the rest would substitute AU_PQ (a CPI) at omega_pib = 0.678,\n');
+fprintf(fid, '  which is a modelling decision and not a port.\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads either. AU_P_STAR_L will stay that way --\n');
+fprintf(fid, '  its only production reader ln_P (:2616) needs pQ_level, which is SUBST.\n');
+
 fprintf(fid, '\nPRICES BLOCK: PORTED\n');
 fclose(fid);
 
@@ -740,7 +805,9 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      'AU_TAU_GST_LIVE', ...   % M6 STAGE 7 STEP D -- the LIVE form, as AU_PIW_LIVE
      ... % ---- M6 STAGE 8 ITEM C: the BI-deflator pair. RULE 15 -- the names go in THIS list
      ... % in the SAME EDIT as the equations, which is the lesson the block below records twice.
-     'AU_PI_IB', 'AU_P_IB_L'}, false);
+     'AU_PI_IB', 'AU_P_IB_L', ...
+     ... % ---- M6 STAGE 8 ITEM E: the two remaining price-level accumulators. RULE 15 again.
+     'AU_P_M_L', 'AU_P_STAR_L'}, false);
 % ⛔⛔⛔ AU_TAU_GST_LIVE WAS OMITTED ON THIS PORT'S FIRST PASS AND CHECK S CAUGHT IT -- the SECOND
 % time this exact block has paid for this exact class (see AU_PQ_HAT's note below, which records
 % the first). The joint model resolved AU_TAU_GST_GAP EXOGENOUS-FROM-DBASE, so production's

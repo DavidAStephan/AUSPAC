@@ -181,6 +181,9 @@ AU_TAU_GST_tmp
 // See the [C] block at the foot of the model.
 AU_PI_IB
 AU_P_IB_L
+// ⭑ M6 STAGE 8 ITEM E: the two remaining price-level accumulators, au_pac.mod :2302 and :2614.
+AU_P_M_L
+AU_P_STAR_L
 ;
 
 varexo
@@ -724,6 +727,40 @@ model;
   // sink today. Inertness is not a reason to refuse a port (§8); it IS a reason to say so.
   [name='AU_P_IB_L']
   AU_P_IB_L = AU_P_IB_L(-1) + (AU_PI_IB - AU_PIBAR) + au_piss_au;
+  // ======================================================================
+
+  // ======================================================================
+  // [E] ⭑ M6 STAGE 8 ITEM E — THE TWO REMAINING PRICE-LEVEL ACCUMULATORS.
+  // Same family, same PERCENT class, same absence of any bridge as [C] above and as
+  // AU_P_QDW_LEVEL (dwelling.mod:576) and mining.mod's [B1e/f/g]. Both are read by nothing
+  // live, which is the tranche's whole falsifiable prediction.
+
+  // [E1] au_pac.mod:2302  p_M_level = p_M_level(-1) + (pi_m - pibar_au) + pi_ss_au.
+  // The IMPORT-price LEVEL accumulator — structurally identical to AU_P_IB_L above, with
+  // pi_m in place of pi_ib, and both its inputs are already live here.
+  // ⭐ THIS IS THE OBJECT WHOSE ABSENCE FORCED [C]'s DROPPED ECM LEG, and building it pays
+  // HALF that debt: p_IB_star_level (:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level,
+  // so the (1-omega_pib) half now exists. ⛔ THE OTHER HALF STILL DOES NOT — pQ_level_nm is the
+  // VA deflator the twin's panel has never carried — so pi_ib STAYS PARTIAL and
+  // def_p_IB_star_level stays UNADJUDICATED. Writing it would mean substituting AU_PQ (a CPI)
+  // at omega_pib = 0.678, which is a modelling decision and not a port. Recorded here so the
+  // half-payment is visible and nobody reads this row as closing that debt.
+  // ⚠ AU_PI_M IS FROZEN, exactly as for AU_PI_IB, so this level moves only with AU_PIBAR and
+  // its own history until the twin gains an import-price block.
+  [name='AU_P_M_L']
+  AU_P_M_L = AU_P_M_L(-1) + (AU_PI_M - AU_PIBAR) + au_piss_au;
+
+  // [E2] au_pac.mod:2614  ln_P_star = ln_P_star(-1) + (pibar_au - pi_ss_au).
+  // The target price LEVEL: a deterministic accumulator of the inflation-target gap, with ONE
+  // live input. Note the sign is the MIRROR of the accumulators above — they carry
+  // (inflation - target) + pi_ss, this carries (target - pi_ss) — and that is production's
+  // arithmetic, not a transcription slip: ln_P is the TARGET path, ln_P_star + pQ_level.
+  // ⛔ PORTED UNWIRED, and it will STAY unwired for a reason worth naming: its only production
+  // reader is ln_P (:2616) = ln_P_star + pQ_level, and pQ_level is adjudicated SUBST (AU_PQ is
+  // a CPI, production's pQ_level a four-sector VA composite). Inertness never justifies a
+  // refusal (§8); it does oblige saying so.
+  [name='AU_P_STAR_L']
+  AU_P_STAR_L = AU_P_STAR_L(-1) + (AU_PIBAR - au_piss_au);
   // ======================================================================
 
 end;

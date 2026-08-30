@@ -126,6 +126,11 @@ AU_Q_NMK_DEM_L
 AU_USTAR_GAP
 AU_UBAR_EFF
 AU_NAIRU_REP
+// ---- M6 STAGE 8 ITEM E: production's three DIVISION COMPOSITION TILTS (au_pac.mod:3159,
+// :3161, :3163). Report-only in production's own declarations (:167-169). ----
+AU_TILT_CST
+AU_TILT_GDS
+AU_TILT_SVC
 ;
 
 varexo
@@ -241,6 +246,11 @@ au_yhat_nmdem_const
 // ---- M5 STEP D. All READ from model_object.json by supply.m, asserted to 1e-12.
 au_lambda_iv au_psi_iv au_chi_ivag au_chi_ivm au_chi_ivmcap
 au_w_qn_ag au_ag_xag_c au_w_qn_m au_w_nm_g au_rho_ynm
+// ---- M6 STAGE 8 ITEM E: the three division composition tilts (au_pac.mod:3159/:3161/:3163) ----
+au_theta_tilt
+au_o_cst_c au_o_cst_ib au_o_cst_g au_o_cst_x au_s_div_cst
+au_o_gds_c au_o_gds_ib au_o_gds_g au_o_gds_x au_s_div_gds
+au_o_svc_c au_o_svc_ib au_o_svc_g au_o_svc_x au_s_div_svc
 ;
 
 // Placeholders only. supply.m OVERWRITES all five calibrated values from
@@ -296,6 +306,18 @@ au_theta_dem = 0; au_w_qn_nm = 0.583; au_kappa_mqc = 0; au_rho_abs = 0.90;
 au_rho_nmk = 0.2134; au_beta_nmk_xed = 0.08; au_beta_nmk_c = 0.12;
 au_rho_dw = 0.945; au_beta_dw_c = 0.053;
 au_yhat_nmdem_const = 0;
+
+// M6 STAGE 8 ITEM E placeholders — supply.m overwrites every one from the compiled model via
+// pprod and asserts to 1e-12 (CONTROL E-C1/C2/C3). Sixteen new names; every one was tested
+// against all 668 compiled twin parameters BEFORE the equations were written, and none was
+// already declared and none shadows an existing name (trap 15/16).
+au_theta_tilt = 0.05;
+au_o_cst_c = 0.017809337548; au_o_cst_ib = 0.225677161498;
+au_o_cst_g = 0.023313814201; au_o_cst_x = 0.026296925979; au_s_div_cst = 0.129752;
+au_o_gds_c = 0.061002559327; au_o_gds_ib = 0.074922083956;
+au_o_gds_g = 0.029055167573; au_o_gds_x = 0.066187871437; au_s_div_gds = 0.138829;
+au_o_svc_c = 0.409104754443; au_o_svc_ib = 0.324709913852;
+au_o_svc_g = 0.258517474708; au_o_svc_x = 0.298295524453; au_s_div_svc = 0.731419;
 
 // M5 STEP D placeholders — supply.m overwrites every one from the compiled model.
 au_lambda_iv = 0.2553; au_psi_iv = 0.1978; au_chi_ivag = 1; au_chi_ivm = 1; au_chi_ivmcap = 1;
@@ -748,6 +770,93 @@ model;
              + au_w_x_res*(au_n_xres - au_n_xoth)*AU_X_RES_USE
              + au_w_x_ag_val*(au_n_xag - au_n_xoth)*AU_X_AG_USE )
     + au_w_qn_nmk*au_g_y/100;
+  // ======================================================================
+  // [E] ⭑⭑ M6 STAGE 8 ITEM E — PRODUCTION'S THREE DIVISION COMPOSITION TILTS.
+  // au_pac.mod:3159 / :3161 / :3163. Construction, goods and services: AR(1-theta_tilt) =
+  // AR(0.95) cumulants of o_*-weighted demand legs, NET of the division's own share of the
+  // whole non-mining market demand block.
+  //
+  // ⛔ REPORT-ONLY, AND THAT IS PRODUCTION'S OWN WORD, NOT AN INFERENCE. au_pac.mod:167-169
+  // declares each as "report-only: AR(0.95) cumulant of o_cst-weighted demand legs", and their
+  // only readers -- yhat_cst_rep/yhat_gds_rep/yhat_svc_rep (:3165-3169) -- are report-only too.
+  // So the twin REPRODUCES production's inertness instead of manufacturing a weightless
+  // channel: the AU_H_GAP / AU_PIQ_PHIL_REP adjudication.
+  //
+  // ⭐⭐ THE DEMAND BRACKET **IS** THIS FILE'S OWN ACCUMULATOR, EXACTLY.
+  // Production subtracts  s_div*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1)),
+  // and :3186 gives  dln_Q_nm_dem = X - theta_dem*yhat_nm_dem(-1) + w_qn_nm*g_qnm  for the
+  // demand block X -- so the bracket is X itself. AU_Q_NM_DEM_L (:855 below) carries
+  // X/100 - au_theta_dem*AU_YHAT_NM_DEM(-1) and NO g_qnm term at all, so
+  //   diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1)  ==  X/100
+  // identically. ⛔ WRITTEN IN THAT TWO-LEG FORM DELIBERATELY. au_theta_dem is 0 today, so it
+  // could be collapsed to diff(AU_Q_NM_DEM_L) alone -- and that would be correct today and
+  // SILENTLY WRONG the day theta_dem moves. supply.m's CONTROL E-C4 asserts the two-leg form
+  // structurally so it cannot be collapsed by a later tidy-up.
+  //
+  // ⭐ THE MINING-CAPEX PAIR CANCELS EXACTLY, FOR THE THIRD TIME IN THIS FILE.
+  // phi_mcapex_dom == m_ib to every printed digit (0.625309159306, difference 0.000e+00), so
+  // (o_div_ib/m_ib)*phi_mcapex_dom == o_div_ib and the add-back annihilates the subtraction:
+  // dln_ib_m drops out of production's own equation. BOTH LEGS ARE WRITTEN ANYWAY, on the
+  // AU_Q_NM_DEM_L / AU_Q_NMK_DEM_L precedent -- Check J's class stays VISIBLE, and if
+  // production ever separates the two values these equations are already right.
+  //
+  // ⛔⛔ THE THREE DO **NOT** SUM TO ZERO, AND I CHECKED BECAUSE I EXPECTED THEM TO.
+  // Each adds w_z*o_div_z*(dln_z-g_z) and subtracts s_div_div*X, and sum(s_div_*) = 1 EXACTLY,
+  // so the sum telescopes to zero IF sum_div o_div_z == m_z for every leg z. Measured:
+  //   z = ib   0.625309159306 vs m_ib   0.625309159306   |diff| 0.000e+00   HOLDS
+  //   z = g    0.310886456482 vs m_g    0.310886456482   |diff| 5.551e-17   HOLDS
+  //   z = c    0.487916651318 vs m_cnr  0.583593099397   |diff| 9.568e-02   FAILS
+  //   z = x    0.390780321869 vs m_xoth 0.645614813588   |diff| 2.548e-01   FAILS
+  // The two failures are STRUCTURAL, not a mis-port: dln_Q_nm_dem carries sub-legs the tilts do
+  // not -- the dwelling-rent term s_crent*(m_crent-m_cnr)*dln_k_dw_use on consumption, and the
+  // resource/agriculture export terms on x. supply.m's CONTROLS E-C1/E-C1b assert BOTH
+  // directions, so if production ever completes the partition the control fires and this
+  // paragraph has to be re-derived rather than quietly outliving its evidence.
+  //
+  // ⛔ UNITS: FRACTION throughout, no bridge anywhere. (dln_z - g_z) is FRACTION in production
+  // for every z (the STEP G3/G4 finding: the drift cancels, and it is the TWIN that needs /100
+  // on its own g constant), and production declares each tilt "fraction, SS=0" itself.
+  // ⭑ o_div_ib is production's INVESTMENT share and it is deliberately reused on THREE legs --
+  // business investment, housing and public investment. That is production's specification at
+  // :3159, not a copy-paste: it has no separate o_div_ih or o_div_ig.
+
+  // [E3] au_pac.mod:3159  tilt_cst. Construction.
+  [name='AU_TILT_CST']
+  AU_TILT_CST = (1 - au_theta_tilt)*AU_TILT_CST(-1)
+    + au_w_c *au_o_cst_c *(AU_DLN_C - au_g_c/100)
+    + au_w_ib*au_o_cst_ib*( (diff(log(AU_IB)) - au_g_ib/100) - au_w_ib_m*diff(log(AU_IB_M)) )
+    + au_w_ib*(au_o_cst_ib/au_m_ib)*au_phi_mcapex_dom*au_w_ib_m*diff(log(AU_IB_M))
+    + au_w_ih*au_o_cst_ib*(diff(log(AU_IH)) - au_g_ih/100)
+    + au_w_gc*au_o_cst_g *(diff(log(AU_G))  - au_g_g/100)
+    + au_w_gi*au_o_cst_ib*(diff(log(AU_IG)) - au_g_g/100)
+    + au_w_x *au_o_cst_x *(diff(log(AU_X))  - au_g_x/100)
+    - au_s_div_cst*( diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1) );
+
+  // [E4] au_pac.mod:3161  tilt_gds. Goods.
+  [name='AU_TILT_GDS']
+  AU_TILT_GDS = (1 - au_theta_tilt)*AU_TILT_GDS(-1)
+    + au_w_c *au_o_gds_c *(AU_DLN_C - au_g_c/100)
+    + au_w_ib*au_o_gds_ib*( (diff(log(AU_IB)) - au_g_ib/100) - au_w_ib_m*diff(log(AU_IB_M)) )
+    + au_w_ib*(au_o_gds_ib/au_m_ib)*au_phi_mcapex_dom*au_w_ib_m*diff(log(AU_IB_M))
+    + au_w_ih*au_o_gds_ib*(diff(log(AU_IH)) - au_g_ih/100)
+    + au_w_gc*au_o_gds_g *(diff(log(AU_G))  - au_g_g/100)
+    + au_w_gi*au_o_gds_ib*(diff(log(AU_IG)) - au_g_g/100)
+    + au_w_x *au_o_gds_x *(diff(log(AU_X))  - au_g_x/100)
+    - au_s_div_gds*( diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1) );
+
+  // [E5] au_pac.mod:3163  tilt_svc. Services -- the largest, s_div_svc = 0.731419.
+  [name='AU_TILT_SVC']
+  AU_TILT_SVC = (1 - au_theta_tilt)*AU_TILT_SVC(-1)
+    + au_w_c *au_o_svc_c *(AU_DLN_C - au_g_c/100)
+    + au_w_ib*au_o_svc_ib*( (diff(log(AU_IB)) - au_g_ib/100) - au_w_ib_m*diff(log(AU_IB_M)) )
+    + au_w_ib*(au_o_svc_ib/au_m_ib)*au_phi_mcapex_dom*au_w_ib_m*diff(log(AU_IB_M))
+    + au_w_ih*au_o_svc_ib*(diff(log(AU_IH)) - au_g_ih/100)
+    + au_w_gc*au_o_svc_g *(diff(log(AU_G))  - au_g_g/100)
+    + au_w_gi*au_o_svc_ib*(diff(log(AU_IG)) - au_g_g/100)
+    + au_w_x *au_o_svc_x *(diff(log(AU_X))  - au_g_x/100)
+    - au_s_div_svc*( diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1) );
+  // ======================================================================
+
   // ======================================================================
   // ======================================================================
 

@@ -14,6 +14,8 @@ varexo
 	AU_PQ_O
 	AU_PROD_TR
 	AU_P_IB_L
+	AU_P_M_L
+	AU_P_STAR_L
 	AU_QM_GAP
 	AU_RKB_GAP
 	AU_S_GAP

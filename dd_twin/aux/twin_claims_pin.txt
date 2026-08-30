@@ -289,3 +289,9 @@ SCOPED dd_twin/blocks/prices.m|AU_P_IB_L|b06b64da1f           # CONTROL C-C1's h
 SCOPED dd_twin/blocks/prices.m|AU_PI_IB|1e2468e13e            # the "NO DATA" construction note: a statement about the twin's PANEL (no business-investment deflator) and about the seeding choice, not about the equation's drivers.
 SCOPED dd_twin/blocks/prices.m|AU_PIBAR|0ed002b9c1            # the report block's piQ paragraph, the prices.m echo of prices.mod|e13353a967 above.
 SCOPED dd_twin/blocks/prices.m|AU_PI_GAP|0ed002b9c1           # same paragraph.
+
+# ---- ⭑ M6 STAGE 8 ITEM E (2026-08-30) ---------------------------------------------------------
+# Only two claims this time, both in prices.m's CONTROL E-C6 header, and both are about the
+# ARITHMETIC of the two new accumulators rather than about what drives them in the joint model.
+TRUE   dd_twin/blocks/prices.m|AU_P_M_L|fde793974d      # "AU_P_M_L carries (inflation - target) + pi_ss like every other level in this family". VERIFIED from the written laws, not asserted: AU_P_IB_L (prices.mod, ITEM C), AU_P_QDW_LEVEL (dwelling.mod:576) and mining.mod's [B1e/f/g] all accumulate an inflation-minus-anchor increment, and AU_P_M_L is written the same way against production's au_pac.mod:2302. Its drivers ARE AU_PI_M and AU_PIBAR, exactly as the claim implies.
+TRUE   dd_twin/blocks/prices.m|AU_P_STAR_L|ef324fd514   # "AU_P_STAR_L carries (target - pi_ss)" -- the MIRROR sign, and the claim exists precisely to stop a later reader 'correcting' it. VERIFIED from au_pac.mod:2614 (ln_P_star = ln_P_star(-1) + (pibar_au - pi_ss_au)) and from its purpose at :2616 (ln_P = ln_P_star + pQ_level, the TARGET price path). Its only driver IS AU_PIBAR, which is what makes the sign the whole content of the row. ⭑ The two are checked by SEPARATE controls for this reason: one control assuming a shared form would hide a sign error in whichever it got wrong.
