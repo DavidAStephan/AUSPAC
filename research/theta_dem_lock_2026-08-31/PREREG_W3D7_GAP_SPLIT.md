@@ -164,3 +164,102 @@ which is the trap this session already walked past once.
   not fire here, and the diagnostic is purely additive.
 - ⛔ No model file edited, no rebuild, no ratchet re-pinned. `gates/pf_gates_twin.m` is a gate
   script; the added blocks are REPORTED, never walled.
+
+---
+
+# W3d9 — WHY potential absorbs only 4 %. ⭐⭐⭐ THE ANSWER IS A SPECIFICATION, NOT A COEFFICIENT.
+
+Controls: CES reconstruction **2.665e-15**; negative control (`au_ces_alpha` forced to 0.5)
+**4.987e-05** — ten orders of magnitude. Counterfactual attribution (one input permanent, the rest
+at control; the CES is nonlinear so the interaction is reported, not assumed away):
+
+```
+channel                          Q50        Q100       Q190       Q190/Q50
+LABOUR only (AU_ELS_L)           0.000e+00  0.000e+00  0.000e+00  ---
+CAPITAL only (log AU_KB_NM)      1.129e-04  4.186e-05  1.062e-04  0.940
+WORLD CAP only (AU_WDR_*)        0.000e+00  0.000e+00  0.000e+00  ---
+  INTERACTION (nonlinear)        0.000e+00  0.000e+00  0.000e+00  ---
+= AU_QN_NM_L reconstructed       1.129e-04  4.186e-05  1.062e-04  0.940
+= AU_QN_NM_L from the solve      1.129e-04  4.186e-05  1.062e-04  0.940
+```
+
+**CAPITAL IS THE ONLY LIVE CHANNEL.** Labour and world capacity are **exactly zero**.
+
+## ⛔⛔ MY FIRST READING OF THIS WAS WRONG AND I CAUGHT IT BEFORE PUBLISHING
+
+I put `dev(log AU_IB)` beside `dev(log AU_KB_NM)` — 1.064e-02 against 2.120e-04 — and drafted a
+**"50× broken accumulation chain"**. ⛔ **`AU_KB_NM` accumulates from `AU_IB_NM`, not `AU_IB`**
+(`supply.mod:464`), and `AU_IB` carries MINING capex, which is exactly what a commodity shock
+moves most. Measured:
+
+| object | dev @Q190 |
+|---|---|
+| `AU_IB_M` mining | **9.482e-02** |
+| `AU_IB` total | 1.064e-02 |
+| **`AU_IB_NM`** ← the object that accumulates | **2.973e-04** |
+| `AU_KB_NM` capital | 2.120e-04 |
+
+**Pass-through capital/investment = 0.713, not 0.02.** The accumulation chain is FINE. The 50× was
+**composition**, and the claim would have been false. ⭑ The lesson is the register's own: **name
+the object the equation actually reads, then measure it** — the same class as §1.-220's
+`pprod`-vs-`pval`.
+
+## ⭐⭐⭐ THE REAL BREAK IS ONE LINK EARLIER, AND IT IS STRUCTURAL
+
+The chain, measured end to end:
+
+```
+demand parks       +1.539e-03  (VA units)
+  -> AU_IB_NM      +2.973e-04
+  -> AU_KB_NM      +2.120e-04   (pass-through 0.713 — this link WORKS)
+  -> AU_QN_NM_L    +1.062e-04   => x w_qn_nm = 6.190e-05 = 4.0 % of the demand rise
+```
+
+**The break is `demand -> AU_IB_NM`.** And the reason is in the equations, not in any coefficient:
+
+1. **The demand accelerator is in DIFFERENCES.** `consumption_joint_pf.mod:1902` —
+   `au_binv_ygap*diff(AU_YHAT_NM_DEM(-1))`. Production is the same shape:
+   `au_pac.mod:2231` — `b3_ib*((yhat_nm_dem(-1) - yhat_nm_dem(-2))/w_qn_nm)`. `[stated]`
+   ⇒ **A gap that PARKS at a constant has zero difference and calls forth EXACTLY ZERO
+   investment.** The parked gap is self-sustaining.
+2. **The long-run capital anchor contains NO demand term.** `consumption_joint_pf.mod:1914` —
+   `AU_Q_GAP = AU_ELS_L - AU_RKB_GAP*au_theta_kq/au_uc_k_ss - log(AU_KB_NM) - au_q_gap_launch`:
+   **labour, minus user cost, minus capital.** Production is the same:
+   `au_pac.mod:2231` — `lambda_kacc*((ln_N_eff(-1) + ln_lambdaN(-1)) - theta_kq*rKB_hat(-1) -
+   ln_K_nm(-1))`. `[stated]` And `dev(AU_ELS_L)` here is **exactly 0.000e+00**.
+
+⇒ **NON-MINING POTENTIAL IS ANCHORED ON LABOUR AND USER COST. DEMAND REACHES INVESTMENT ONLY
+THROUGH A DIFFERENCED ACCELERATOR. SO A PERMANENTLY HIGHER DEMAND GAP CANNOT RAISE POTENTIAL —
+BY CONSTRUCTION.** That is the third branch of W3d9's own interpretation note, and it is a
+**SPECIFICATION verdict, not a coefficient one.**
+
+## ⚠⚠ WHAT IS *NOT* SETTLED — AND IT IS THE DECISION, SO IT IS THE PRINCIPAL'S
+
+**The twin is FAITHFUL here.** Both the differenced accelerator and the labour-anchored q-gap are
+production's own, cited above. So the open question is:
+
+> **Does production's `yhat_nm_dem` also park after a permanent shock, and is production simply
+> never asked the question because nothing in its battery runs a 190-quarter permanent-shock
+> deterministic solve?**
+
+`[unverified]` — and I did not try to settle it by inference. ⛔ **I cannot run production**
+(`dynare/` is READ-ONLY and an earlier session already recorded that instrument as impossible),
+so this needs either a principal ruling or a READ-ONLY production experiment the principal
+authorises.
+
+⚠ **It matters because the two possible fixes are very different:**
+- If production parks too, this is a **shared specification gap** and fixing the twin is a
+  deliberate deviation — exactly the licence the session prompt grants (*"we can deviate if we
+  find errors/discrepancies in the production code"*), but it is a large call.
+- If production does NOT park, something else in the twin differs and that difference is the
+  defect — a porting question, not a design one.
+
+⛔ **AND NOTE WHAT IS ALREADY RULED OUT:** the obvious lever for "make the parked gap close" is
+`au_theta_dem`, and §1.-220 rules it out and Check A locks it. The parked gap is precisely the
+symptom `theta_dem` was invented to hide. **This finding is why that ruling matters.**
+
+## ➡ THE NEXT STEP, NAMED
+Not another diagnostic — the measurement is complete and the chain is closed end to end. The next
+step is **the ruling above**. If the principal wants it narrowed first, the cheapest real evidence
+is whether production's `yhat_nm_dem` is COINTEGRATED with `w_qn_nm*ln_QN_nm` by construction or
+only by the `g_qnm` trend alignment (§1.-220) — the first would close it, the second would not.

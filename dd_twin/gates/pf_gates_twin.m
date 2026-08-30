@@ -514,6 +514,81 @@ frep('    carrying magnitude at Q190 is the component whose growth rate never re
 frep('    ⚠ The history culprit (IMPORTS, -17.28 pp, §1.-220) need NOT be the culprit here:\n');
 frep('    the history measures MIS-SET CONSTANTS g_j, and every constant CANCELS in a deviation.\n');
 
+% ⭐⭐⭐ W3d9 — WHY DOES POTENTIAL ABSORB ONLY 4%%? W3d7 measures a permanent shock raising the
+% demand aggregate by 1.539e-03 and the potential term by 6.190e-05. A gap that PARKS non-zero is
+% a PERMANENT forcing on the employment host, which is W3d6's exact standoff, and in the long run
+% potential should absorb essentially ALL of a permanent demand increase. AU_QN_NM_L is
+%   au_ces_gamma_l + AU_ELS_L
+%   + (s/(s-1))*log( a*exp(((s-1)/s)*(log(AU_KB_NM) - AU_ELS_L)) + (1-a) )
+%   + au_kappa_xq*((1 - au_chi_wdrcap)*AU_WDR_DD + au_chi_wdrcap*AU_WDR_CAP)
+% so it has exactly THREE channels: labour, sectoral CAPITAL, and world-demand capacity.
+% ⛔ THE CES IS NONLINEAR, SO THERE IS NO ADDITIVE DECOMPOSITION. This attributes by
+% COUNTERFACTUAL: recompute potential with ONE input on its permanent path and the others held at
+% their CONTROL path. The three need not sum to the total and the shortfall is reported as an
+% INTERACTION term rather than asserted to be zero.
+% ⚠ AU_NSTAR_L being exactly 0.000e+00 is NOT evidence about any of these -- different object.
+% ⛔ REPORTED, NOT WALLED. ⚠ Inline loop, never a local function (trap 20).
+frep('  W3d9 WHY does POTENTIAL absorb only 4%% of a permanent demand increase? AU_QN_NM_L has\n');
+frep('  THREE channels: labour, sectoral CAPITAL, world-demand capacity. The CES is NONLINEAR,\n');
+frep('  so this attributes by COUNTERFACTUAL (one input permanent, the rest at control).\n');
+frep('    %-34s %-13s %-13s %-13s %s\n', 'channel', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
+iELS = gi_('AU_ELS_L'); iKBN = gi_('AU_KB_NM'); iWDC = gi_('AU_WDR_CAP'); iWDD = gi_('AU_WDR_DD');
+sg_ = pv_('au_ces_sigma'); al_ = pv_('au_ces_alpha');
+kx_ = pv_('au_kappa_xq');  cw_ = pv_('au_chi_wdrcap');
+rng9 = S.mlP+(1:T);
+elsP = ooP.endo_simul(iELS,rng9); elsC = ooC.endo_simul(iELS,rng9);
+kbnP = log(ooP.endo_simul(iKBN,rng9)); kbnC = log(ooC.endo_simul(iKBN,rng9));
+wdcP = ooP.endo_simul(iWDC,rng9); wdcC = ooC.endo_simul(iWDC,rng9);
+wddP = ooP.endo_simul(iWDD,rng9); wddC = ooC.endo_simul(iWDD,rng9);
+ces9 = @(e,k,wd,wc) e + (sg_/(sg_-1))*log( al_*exp(((sg_-1)/sg_)*(k - e)) + (1-al_) ) ...
+                      + kx_*((1-cw_)*wd + cw_*wc);
+base9 = ces9(elsC,kbnC,wddC,wdcC);
+w9 = {};
+w9(end+1,:) = {'LABOUR only (AU_ELS_L)',      ces9(elsP,kbnC,wddC,wdcC) - base9};
+w9(end+1,:) = {'CAPITAL only (log AU_KB_NM)', ces9(elsC,kbnP,wddC,wdcC) - base9};
+w9(end+1,:) = {'WORLD CAP only (AU_WDR_*)',   ces9(elsC,kbnC,wddP,wdcP) - base9};
+sum9 = w9{1,2} + w9{2,2} + w9{3,2};
+tot9 = ces9(elsP,kbnP,wddP,wdcP) - base9;
+w9(end+1,:) = {'  INTERACTION (nonlinear)', tot9 - sum9};
+w9(end+1,:) = {'= AU_QN_NM_L (reconstructed)', tot9};
+if ~isempty(iQNL), w9(end+1,:) = {'= AU_QN_NM_L (from the solve)', dev(iQNL)}; end
+w9(end+1,:) = {'RAW dev(AU_ELS_L)',       elsP - elsC};
+w9(end+1,:) = {'RAW dev(log AU_KB_NM)',   kbnP - kbnC};
+w9(end+1,:) = {'RAW dev(AU_WDR_CAP)',     wdcP - wdcC};
+% ⛔⛔ AU_KB_NM ACCUMULATES FROM AU_IB_NM (supply.mod:464), NOT AU_IB. I compared capital to
+% AU_IB first and nearly published a 50x "broken accumulation chain" off it -- AU_IB carries
+% MINING capex, which is exactly what a commodity shock moves most. The comparable object is
+% AU_IB_NM, and AU_IB / AU_IB_M are kept beside it so the composition is VISIBLE rather than
+% assumed. Long run K* = I_NM/delta, so dev(log AU_KB_NM) must equal dev(log AU_IB_NM).
+iIBN = gi_('AU_IB_NM');
+if ~isempty(iIBN), w9(end+1,:) = {'RAW dev(log AU_IB_NM) <- accumulates', log(ooP.endo_simul(iIBN,rng9)) - log(ooC.endo_simul(iIBN,rng9))}; end
+if ~isempty(iIB),  w9(end+1,:) = {'RAW dev(log AU_IB) total for scale', log(ooP.endo_simul(iIB,rng9))  - log(ooC.endo_simul(iIB,rng9))}; end
+if ~isempty(iIBM), w9(end+1,:) = {'RAW dev(log AU_IB_M) mining', log(ooP.endo_simul(iIBM,rng9)) - log(ooC.endo_simul(iIBM,rng9))}; end
+if ~isempty(iQDM), w9(end+1,:) = {'RAW dev(AU_Q_NM_DEM_L) target', dev(iQDM)}; end
+for k9 = 1:size(w9,1)
+    v9 = w9{k9,2};
+    j50 = v9(min(50,numel(v9))); j100 = v9(min(100,numel(v9))); j190 = v9(min(190,numel(v9)));
+    if abs(j50) > 0, r9 = j190/j50; else, r9 = NaN; end
+    frep('    %-34s %-13.3e %-13.3e %-13.3e %.3f\n', w9{k9,1}, j50, j100, j190, r9);
+end
+% ⭐⭐ CONTROL plus a NEGATIVE CONTROL that must FIRE. The reconstruction must reproduce the
+% solve's own AU_QN_NM_L; and a deliberately wrong CES share must break it.
+if ~isempty(iQNL)
+    r9ok  = max(abs(tot9 - dev(iQNL)));
+    bad9  = @(e,k,wd,wc) e + (sg_/(sg_-1))*log( 0.5*exp(((sg_-1)/sg_)*(k - e)) + 0.5 ) ...
+                           + kx_*((1-cw_)*wd + cw_*wc);
+    r9bad = max(abs((bad9(elsP,kbnP,wddP,wdcP) - bad9(elsC,kbnC,wddC,wdcC)) - dev(iQNL)));
+    frep('    CONTROL (CES reconstruction): max |recon - dev(AU_QN_NM_L)| = %.3e\n', r9ok);
+    frep('    NEGATIVE CONTROL (au_ces_alpha forced to 0.5): residual = %.3e -- MUST be >> the\n', r9bad);
+    frep('      line above, or the reconstruction is not reading the CES at all.\n');
+    frep('    au_ces_alpha = %.4f  au_ces_sigma = %.4f  au_kappa_xq = %.4f  au_chi_wdrcap = %.1f\n', al_, sg_, kx_, cw_);
+end
+frep('    ⭑ CAPITAL flat while demand parks 1.5e-03 = the accumulation chain does not transmit,\n');
+frep('    and §2A moves to investment -> AU_KB_NM -> AU_QN_NM_L rather than to the demand block.\n');
+frep('    ⭑ CAPITAL rising but potential still short = the CES ELASTICITY is the binding term.\n');
+frep('    ⭑ ALL THREE flat = potential is exogenous to demand BY CONSTRUCTION, which is a\n');
+frep('    SPECIFICATION verdict and not a coefficient one.\n');
+
 % W3e: PE reversion under the permanent shock; slow-ec hosts reported, not walled
 frep('  W3e PE jumpers revert under the PERMANENT shock (wall 5e-2 relative for hosts with\n');
 frep('  ec >= 0.05; slower hosts REPORTED — the ~141q-sum family, §1.-84(6) arithmetic):\n');
