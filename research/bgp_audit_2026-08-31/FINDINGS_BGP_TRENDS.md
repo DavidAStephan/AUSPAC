@@ -129,3 +129,74 @@ constant** — which is a data-layer decision, and the reason this stops here fo
   from here and its steady state makes the question invisible to its own battery.
 - `[inferred]`, NOT measured: that `AU_PROD_TR`'s 0.134 pp/q shortfall contributes to the W3d3/W3d4
   nominal chain. It is a plausible route and it is NOT evidence until attributed.
+
+---
+
+# ⛔⛔⛔ CORRECTION — §2 CONDITION 1's VERDICT IS WITHDRAWN. I MEASURED THE WRONG OBJECT.
+
+**I read `au_g_world = 1.2994` and the history drift, called Condition 1 VIOLATED, and committed
+it. That verdict is WRONG and is withdrawn.** `au_g_world` is the **history de-drifting constant**
+in `AU_WDR_DD`. It is **not** the object that sets the forward projection, and BGP is a statement
+about the projection.
+
+## THE TWIN ALREADY IMPLEMENTS THE PRINCIPAL'S CONDITION 1, AND CITES PRODUCTION FOR IT
+
+`parity/twin_baseline.m` — `opts.wdr_window`, **DEFAULT `'bgp'`**, ruled §1.-84 and shipped:
+
+> *"production IMPOSES `g_world = g_y` (`au_pac.mod:1198`); `dln_wdr = g_world + eps_wdr` (`:2956`),
+> so history's faster world-trade growth rides SHOCKS. Under `'bgp'` the projection's `AU_WDR_L`
+> carries the twin's OWN derived common rate `g_y* = g_EFF(effreg) + g_LSUP`. DISCLOSED
+> IMPOSITION: the export share stops drifting BY CONSTRUCTION, which is what a BGP requires."*
+
+`opts.rest_growth = 'bgp'` (default) grows `AU_REST_DEM` at the same `g_y*`. `AU_WDR_L` is
+**`varexo`** — it has no law; the projection is where its growth rate is set. ⇒ **The export share
+does NOT drift in the forward solve.** §4's +0.3868 pp/q wedge is a **HISTORY** measurement and
+does not carry to the projection, which is what I failed to distinguish.
+
+⭑ And production handles history the same way — the excess **rides shocks** (`eps_wdr`). The twin
+putting it in the CONSTANT instead is a real representation difference from production, but it is
+a **history** choice, not a BGP violation.
+
+## ⭐⭐⭐ THE REAL DISCREPANCY WITH PRODUCTION, NOW SHARP
+
+The twin imposes a BGP; it **derives the RATE from its own history** where production imposes 0.75:
+
+```
+g_EFF terminal   +0.1491 %/q   (the SHIPPED default; trailing constant run = 16 q)
+g_EFF full       +0.3710 %/q
+g_LSUP           +0.3747 %/q
+g_NSUP           +0.4384 %/q
+
+g_y* = g_EFF(terminal) + g_LSUP = +0.5239 %/q   <-- AU_WDR_L is projected at THIS
+production g_y   = g_prod + g_pop = 0.40 + 0.35 = +0.7500 %/q
+DISCREPANCY                                       -0.2261 pp/q
+  of which productivity: 0.1491 vs 0.40  =>  -0.2509
+           labour      : 0.3747 vs 0.35  =>  +0.0247   (fine — the principal's condition 2
+                                                        HOLDS for the CES labour input)
+```
+
+⇒ **The whole gap is the PRODUCTIVITY trend, and it is one already-supported option.**
+
+⭐⭐ **`opts.eff_regime = 'full'` gives `g_y* = 0.3710 + 0.3747 = 0.7457 %/q` — production's 0.75
+to within 0.004 pp/q.** `'full'` is already implemented and already kept "as an option for
+sensitivity". The shipped `'terminal'` was ruled at §1.-83 on a real argument: `AU_EFF_L` is the
+wp1044 Eq-7 **broken** deterministic trend (breaks 2002Q2 / 2008Q3 + COVID), so the full-sample
+mean "averages ACROSS the breaks and describes no regime the economy was ever in".
+
+**So this is a genuine, live tension and it is the principal's to settle:**
+- `'terminal'` (0.1491): the current regime, econometrically defensible — but **a 16-quarter
+  trailing run as a PERMANENT growth rate**, and it puts the twin's BGP 0.23 pp/q under production.
+- `'full'` (0.3710): averages across structural breaks — but lands `g_y*` at **0.7457 ≈ production's
+  0.75**, which is exactly the principal's stated requirement.
+
+## WHAT SURVIVES THE CORRECTION, UNCHANGED
+- **Condition 3 HOLDS** — `AU_ELS_L` +0.7823, and the twin does carry labour-augmenting technical
+  change (`lEbar`), in both CES slots as production's is.
+- **Condition 2 HOLDS for the CES input** (`g_LSUP` 0.3747 vs `g_pop` 0.35) but **`AU_NSTAR_L`
+  +0.4733 vs 0.35 and `AU_PROD_TR` +0.2657 vs 0.40 remain OFF**, exactly offsetting. That is a
+  DIFFERENT object — the employment target's trend anchor — and the price-target trend bias noted
+  in §2 stands.
+- **`AU_QNM_CYC` trends +0.2341 in history where a CYCLE should be SS = 0** — untouched by any of
+  the above and still an open oddity.
+- **§3's 28× coupling stands** and is now *reinforced*: `au_g_world` must NOT be moved to 0.75 as a
+  one-liner. It is the history constant, it is doing a job, and the BGP question was never its.
