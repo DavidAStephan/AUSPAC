@@ -1,6 +1,6 @@
 au_ecm_pac_n = 0.5034;
-au_emp_scale = 0.996898039967119;
-au_emp_tar_const = 0.01245445693774788;
+au_emp_scale = 1;
+au_emp_tar_const = 0.005079055949436556;
 au_n_dpop_rho = 0.5579;
 au_n_dy = 0;
 au_n_hat_pop = 1;

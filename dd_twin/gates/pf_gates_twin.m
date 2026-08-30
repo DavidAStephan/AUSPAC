@@ -170,6 +170,128 @@ frep('  W3d mining long-run elasticity @Q190 = %.4f vs imposed theta_ibm = %.4f 
 frep('    not walled (slow EC: parity 2 needed Q346 for 5.4e-08 agreement; the transition\n');
 frep('    is incomplete at Q190 by construction)\n');
 
+% ⭐⭐⭐ W3d2 — DOES THE PERMANENT SHOCK PERMANENTLY CHANGE A TARGET'S *DRIFT*?
+% This is the diagnostic W3e needs and did not have. A permanent LEVEL shock must shift a
+% target's LEVEL and leave its GROWTH RATE untouched: that is nominal/real neutrality, and it
+% is what makes PE revert (PE is the PV of FUTURE dTARGET, so a permanent drift change gives a
+% permanent PE deviation that no discounting can remove). If the drift deviation is ~0 at Q190
+% and PE still has not reverted, the fault is in PE's own recursion; if the drift deviation
+% PERSISTS, the model is not neutral to this shock and W3e is reporting a real economic defect
+% rather than a numerical one. ⛔ REPORTED, NOT WALLED — it is a new measurement and it must
+% earn a wall before it gets one.
+frep('  W3d2 does the PERMANENT shock permanently change a target''s DRIFT? (deviation in\n');
+frep('  dTARGET, permanent-shock path minus control; a NEUTRAL model returns to ~0)\n');
+frep('    %-12s %-13s %-13s %-13s %s\n', 'host', 'd(dTGT) Q50', 'd(dTGT) Q100', 'd(dTGT) Q190', 'Q190/Q50');
+for k = 1:S.binfo.n_hosts
+    it = find(strcmp(M_.endo_names, S.binfo.target{k}), 1);
+    if isempty(it), continue; end
+    tp = ooP.endo_simul(it, S.mlP+(1:T));
+    tc = ooC.endo_simul(it, S.mlP+(1:T));
+    dp = diff(tp); dc = diff(tc); dd = dp - dc;          % deviation in the DRIFT
+    q = @(n) dd(min(n, numel(dd)));
+    if abs(q(50)) > 0, rr = q(190)/q(50); else, rr = NaN; end
+    frep('    %-12s %-13.3e %-13.3e %-13.3e %.3f\n', S.binfo.hosts{k}, q(50), q(100), q(190), rr);
+end
+% ⭐⭐⭐ W3d3 — DECOMPOSE THE PRICE TARGET'S DRIFT DEVIATION INTO ITS TWO FACTORS.
+% AU_PQ_O = const + au_pq_ulc*(log(AU_W(-1)) - AU_PROD_TR(-1)) with au_pq_ulc = 1, so
+%     d(dTARGET_PQ)  ==  d(dlog AU_W)  -  d(dAU_PROD_TR)      (+ tw*d(dAU_PQ_HAT), tw = 0.01)
+% exactly. W3d2 shows the LHS grows after a permanent shock while every other host's dies.
+% This says WHICH factor does it. ⛔ AU_PROD_TR is the prior suspect on two independent
+% grounds: it is the ONLY object appearing in BOTH the wage law (au_w_prod_sr*diff(AU_PROD_TR))
+% and AU_PQ_O, and its own no-shock drift was measured still in transition (four-window spread
+% 0.45-0.55, RISING 4.8e-4 -> 9.0e-4) where every other real trend is flat to 0.00.
+% ⭑ The identity is also a CONTROL: the two factors must reconstruct the total to ~1e-12, and
+% if they do not then AU_PQ_O is not what this file believes it is.
+frep('  W3d3 which FACTOR of the price target does it? (au_pq_ulc = 1, so the target''s\n');
+frep('  drift IS d(dlog AU_W) - d(dAU_PROD_TR), up to tw*d(dAU_PQ_HAT) at tw = 0.01)\n');
+frep('    %-16s %-13s %-13s %-13s %s\n', 'factor', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
+iW  = find(strcmp(M_.endo_names, 'AU_W'), 1);
+iPT = find(strcmp(M_.endo_names, 'AU_PROD_TR'), 1);
+iPO = find(strcmp(M_.endo_names, 'AU_PQ_O'), 1);
+iPH = find(strcmp(M_.endo_names, 'AU_PQ_HAT'), 1);
+w3d3 = struct('nm', {}, 'v', {});
+if ~isempty(iW)
+    dw = diff(log(ooP.endo_simul(iW, S.mlP+(1:T)))) - diff(log(ooC.endo_simul(iW, S.mlP+(1:T))));
+    w3d3(end+1) = struct('nm', 'd(dlog AU_W)', 'v', dw);
+end
+if ~isempty(iPT)
+    dp = diff(ooP.endo_simul(iPT, S.mlP+(1:T))) - diff(ooC.endo_simul(iPT, S.mlP+(1:T)));
+    w3d3(end+1) = struct('nm', 'd(dAU_PROD_TR)', 'v', dp);
+end
+if ~isempty(iPH)
+    dh = diff(ooP.endo_simul(iPH, S.mlP+(1:T))) - diff(ooC.endo_simul(iPH, S.mlP+(1:T)));
+    w3d3(end+1) = struct('nm', 'd(dAU_PQ_HAT)', 'v', dh);
+end
+if ~isempty(iPO)
+    do_ = diff(ooP.endo_simul(iPO, S.mlP+(1:T))) - diff(ooC.endo_simul(iPO, S.mlP+(1:T)));
+    w3d3(end+1) = struct('nm', 'd(dAU_PQ_O)', 'v', do_);
+end
+for k = 1:numel(w3d3)
+    v = w3d3(k).v; q = @(n) v(min(n, numel(v)));
+    if abs(q(50)) > 0, rr = q(190)/q(50); else, rr = NaN; end
+    frep('    %-16s %-13.3e %-13.3e %-13.3e %.3f\n', w3d3(k).nm, q(50), q(100), q(190), rr);
+end
+% the identity control: d(dAU_PQ_O) must equal d(dlog AU_W) - d(dAU_PROD_TR) to machine zero
+if ~isempty(iW) && ~isempty(iPT) && ~isempty(iPO)
+    % ⛔ AU_PQ_O READS ITS FACTORS AT LAG -1 (consumption_joint.mod: au_pq_ulc*(log(AU_W(-1))
+    % - AU_PROD_TR(-1))), so the identity holds SHIFTED BY ONE PERIOD. The first version of
+    % this control differenced contemporaneously and reported 2.498e-05 -- which was MY
+    % misalignment, not a property of AU_PQ_O. The control was right to fire; the defect was
+    % in the control. Aligned here, and the residual is the real test.
+    lhs = w3d3(end).v(2:end); rhs = w3d3(1).v(1:end-1) - w3d3(2).v(1:end-1);
+    idres = max(abs(lhs - rhs));
+    frep('    CONTROL (the identity itself): max |d(dAU_PQ_O) - [d(dlog AU_W) - d(dAU_PROD_TR)]|\n');
+    frep('      = %.3e -- if this is not ~0, AU_PQ_O is not au_pq_ulc*(log AU_W - AU_PROD_TR)\n', idres);
+end
+% ⭐⭐⭐ W3d4 — WHICH TERM OF THE WAGE LAW DIVERGES? W3d3 shows d(dlog AU_W) TRIPLES between
+% Q50 and Q190 while d(dAU_PROD_TR) dies, so the non-neutrality enters through the WAGE
+% equation. consumption_joint.mod's wage law is
+%   dlog(AU_W) = au_w_pac_L1*dlog(AU_W(-1)) + au_w_anchor*AU_PIBAR/100
+%              + au_w_prod_sr*diff(AU_PROD_TR) + au_w_slack*AU_U_GAP(-1)
+%              - au_w_rw_gap*diff(AU_RW_L(-1)) - au_ecm_pac_w*AU_RW_L(-1)
+%              + au_wage_mspill*(diff(log(AU_IB_M)) - au_g_y/100 - AU_DLN_KM) + res_AU_W
+% ⭑ THE PRIOR IS AU_RW_L, ON A MEASUREMENT ALREADY IN HAND: pf_phase2's nominal-levels table
+% has AU_RW_L marching LINEARLY with a last/first step ratio of 0.95 -- a unit root. A level
+% with a unit root entering at -au_ecm_pac_w gives a LINEARLY GROWING drag on wage growth,
+% which is the shape W3d4's parent row actually has. ⛔ REPORTED, NOT WALLED.
+frep('  W3d4 which TERM of the WAGE law diverges? (each term''s own deviation, permanent\n');
+frep('  minus control; the wage law is where W3d3 localised the non-neutrality)\n');
+frep('    %-22s %-13s %-13s %-13s %s\n', 'term', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
+% ⛔ NO LOCAL FUNCTION HERE. A local function in a MATLAB *script* has its OWN workspace and
+% cannot see `frep`, the script's anonymous handle -- which is exactly how the first version of
+% this block aborted the battery ("Undefined function 'frep'"). An inline loop has no scope to
+% get wrong.
+dev = @(i) ooP.endo_simul(i, S.mlP+(1:T)) - ooC.endo_simul(i, S.mlP+(1:T));
+iRW = find(strcmp(M_.endo_names, 'AU_RW_L'), 1);
+iUG = find(strcmp(M_.endo_names, 'AU_U_GAP'), 1);
+iPB = find(strcmp(M_.endo_names, 'AU_PIBAR'), 1);
+iBM = find(strcmp(M_.endo_names, 'AU_IB_M'), 1);
+iKM = find(strcmp(M_.endo_names, 'AU_DLN_KM'), 1);
+pv_ = @(n) M_.params(strcmp(M_.param_names, n));
+w4 = {};
+if ~isempty(iRW)
+    w4(end+1,:) = {'AU_RW_L (the LEVEL)', dev(iRW)};
+    w4(end+1,:) = {'  x -au_ecm_pac_w', -pv_('au_ecm_pac_w')*dev(iRW)};
+end
+if ~isempty(iUG), w4(end+1,:) = {'  au_w_slack*AU_U_GAP', pv_('au_w_slack')*dev(iUG)}; end
+if ~isempty(iPB), w4(end+1,:) = {'  au_w_anchor*PIBAR/100', pv_('au_w_anchor')*dev(iPB)/100}; end
+if ~isempty(iBM) && ~isempty(iKM)
+    mb = diff(log(ooP.endo_simul(iBM, S.mlP+(1:T)))) - diff(log(ooC.endo_simul(iBM, S.mlP+(1:T))));
+    km = dev(iKM);
+    w4(end+1,:) = {'  mspill bracket', pv_('au_wage_mspill')*(mb - km(2:end))};
+end
+for k4 = 1:size(w4,1)
+    v4 = w4{k4,2};
+    g50 = v4(min(50, numel(v4))); g100 = v4(min(100, numel(v4))); g190 = v4(min(190, numel(v4)));
+    if abs(g50) > 0, rr4 = g190/g50; else, rr4 = NaN; end
+    frep('    %-22s %-13.3e %-13.3e %-13.3e %.3f\n', w4{k4,1}, g50, g100, g190, rr4);
+end
+frep('    ⭑ A term whose Q190/Q50 is >= 1 while the others die IS the non-neutrality''s route\n');
+frep('    ⭑ Q190/Q50 near 0 = the drift deviation dies and the model IS neutral to this shock;\n');
+frep('    near 1 = a permanent LEVEL shock is permanently changing a GROWTH RATE, which no PE\n');
+frep('    recursion can revert and which W3e would then be correctly reporting as an economic\n');
+frep('    defect rather than a numerical one.\n');
+
 % W3e: PE reversion under the permanent shock; slow-ec hosts reported, not walled
 frep('  W3e PE jumpers revert under the PERMANENT shock (wall 5e-2 relative for hosts with\n');
 frep('  ec >= 0.05; slower hosts REPORTED — the ~141q-sum family, §1.-84(6) arithmetic):\n');

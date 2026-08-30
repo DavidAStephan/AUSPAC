@@ -125,12 +125,59 @@ end
 dbase.AU_N_HAT = dseries(nh, dbase.dates(1), 'AU_N_HAT');
 assert(std(dbase.AU_N_HAT.data(isfinite(dbase.AU_N_HAT.data))) > 0, 'AU_N_HAT has no variation');
 
-% Target: constant AND scale elasticity estimated. The elasticity is estimated here
-% and imposed in every other twin block, deliberately — the twin has no productivity
-% trend to impose unit homogeneity against, so log N* on log Y is the cointegrating
-% regression that stands in for it. Disclosed in the report and in employment.mod.
+% ⭐⭐⭐ THE FREE ESTIMATE IS STILL RUN — AS A COMPARATOR — AND THE ELASTICITY IS THEN IMPOSED
+% AT 1. Register: PREREG_PF_EMP_SCALE.md (2026-08-31).
+%
+% ⛔ WHY THE FREE ESTIMATE COULD NOT STAY IN THE MODEL. dyn_ols returns
+% au_emp_scale = 0.996898039967119. Every other O-target in the twin tracks its own trend
+% one-for-one (au_binv_scale 1, au_dwl_scale 1, au_hh_ypot 1, au_pq_ulc 1); this was the ONLY
+% one left free. AU_NSTAR_L drifts at 4.485e-03/q, so at 0.9969 the target drifts at
+% 4.472e-03 -- a shortfall of 1.3e-05 EVERY QUARTER, FOREVER. Over the 133-quarter backward
+% sample that is invisible; over a 400-quarter deterministic forward solve it is an UNBOUNDED
+% GAP, and the forward solve is what this twin is for.
+% ⭐ THE CHAIN, MEASURED END TO END in pf_gates_twin's W3d2/W3d3/W3d4:
+%   scale 0.9969 -> AU_N_LEVEL = log(AU_N) - AU_NSTAR_L diverges LINEARLY
+%   -> AU_U_GAP deviation grows 6.356x (W3d4) -> au_w_slack*AU_U_GAP drags wage growth
+%   -> d(dlog AU_W) grows 2.979x (W3d3) -> the price target's drift falls (W3d2, 1.453x)
+%   -> PE_MCE_AU_PQ cannot revert -> WALL W3e FAILS.
+% ⭑ AND IT HID BECAUSE A **CONSTANT** DRIFT ERROR IS INVISIBLE TO A DRIFT-**SPREAD** TEST:
+% AU_N scores 0.00 on pf_phase2's four-window spread. Its drift is perfectly constant -- at the
+% wrong value. Four other hypotheses died on that distinction before this one was found.
+%
+% ⭑ THIS IS A CORRECTION **TOWARD** PRODUCTION, NOT A DEVIATION. This file's own report already
+% said so: "Production imposes that unit elasticity BY CONSTRUCTION (its trend employment is an
+% identity, not a regression), and the twin's data does not reject it." CLAUDE.md's coefficient
+% policy is explicit -- "impose theory targets, estimate speeds and short-run dynamics" -- and a
+% long-run unit elasticity of employment to TREND EMPLOYMENT is a theory target.
+% ⭑ THE EVIDENCE IS PRESERVED, NOT DESTROYED, which was the original author's whole reason for
+% leaving it free: the free estimate is still computed and REPORTED below. 0.9969 against a
+% theory value of 1 is a CONFIRMATION, and it is imposed BECAUSE the data does not reject it.
 dbase = dyn_ols(dbase, {'AU_EMP_TARGET', 'AU_N_O'}, {'AU_EMP_TARGET'}, {}, ...
                 {{'au_emp_tar_const', 'au_emp_scale'}}, rangeOLS);
+emp_scale_free = pval('au_emp_scale');            % kept for the report; NOT used by the model
+emp_const_free = pval('au_emp_tar_const');
+
+% ⭑ IMPOSE THE COINTEGRATING VECTOR, THEN RE-ESTIMATE THE INTERCEPT AGAINST IT. Leaving the
+% jointly-fitted constant would shift the target's LEVEL as well as its drift, which is not what
+% is being tested: with the slope pinned at 1 the intercept is the sample mean of the residual
+% object. Same rangeOLS window as the free fit, so the two are comparable.
+set_param_value('au_emp_scale', 1);
+emp_lhs = dbase.AU_N_O(rangeOLS).data;
+emp_rhs = dbase.AU_NSTAR_L(rangeOLS-1).data;
+emp_ok  = isfinite(emp_lhs) & isfinite(emp_rhs);
+assert(sum(emp_ok) > 20, 'employment: too few usable observations to re-fit au_emp_tar_const');
+set_param_value('au_emp_tar_const', mean(emp_lhs(emp_ok) - emp_rhs(emp_ok)));
+
+% CONTROL E1 — the imposition reached the model and the drift shortfall is GONE.
+assert(pval('au_emp_scale') == 1, 'employment E1: au_emp_scale is not 1 after imposition');
+% CONTROL E2 — the free estimate must be CLOSE to 1, or imposing it is not a confirmation but
+% an override, and the disclosure below would be false. 0.9969 is 0.31 % away; 5 % is generous
+% and would still fire on a genuinely different number.
+assert(abs(emp_scale_free - 1) < 0.05, ...
+    ['employment E2: the FREE estimate of au_emp_scale is %.6f, more than 5 %% from the theory ' ...
+     'value of 1. Imposing 1 would then be OVERRIDING the data rather than confirming it, and ' ...
+     'the report''s claim that "the data does not reject it" would be false. Re-adjudicate.'], ...
+    emp_scale_free);
 
 % Single-equation companion: OLS, not SUR. SUR's efficiency gain is defined only
 % across equations with different residuals and there is one equation here.
@@ -222,9 +269,28 @@ fprintf(fid, '  it regressed a NON-demeaned population series and got rho 0.9863
 fprintf(fid, '  a_n_rw %+.4f on AU_RW_L(-1) is STILL NOT PORTED -- M4 (the real wage is entangled with employment).\n', pprod('a_n_rw'));
 fprintf(fid, '  (a marginal kind-ll contribution; recorded, not risked).\n\n');
 fprintf(fid, 'estimated:\n');
-for nm = {'au_emp_tar_const','au_emp_scale','au_n_o_drift','au_n_o_ar_L1'}
+for nm = {'au_emp_tar_const','au_n_o_drift','au_n_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
+fprintf(fid, '\n⭐⭐⭐ au_emp_scale IS NOW IMPOSED AT 1, AND THE FREE ESTIMATE IS KEPT AS A COMPARATOR.\n');
+fprintf(fid, '  free (dyn_ols, rangeOLS)  au_emp_scale = %+.12f   au_emp_tar_const = %+.10f\n', emp_scale_free, emp_const_free);
+fprintf(fid, '  IMPOSED                   au_emp_scale = %+.12f   au_emp_tar_const = %+.10f\n', pval('au_emp_scale'), pval('au_emp_tar_const'));
+fprintf(fid, '  CONTROL E1 (the imposition reached the model)                     : PASS\n');
+fprintf(fid, '  CONTROL E2 (the free estimate is within 5%% of 1, so this CONFIRMS): PASS\n');
+fprintf(fid, '⛔ WHY. Every other O-target in the twin tracks its trend one-for-one (au_binv_scale,\n');
+fprintf(fid, 'au_dwl_scale, au_hh_ypot, au_pq_ulc all 1); this was the ONLY one left free. AU_NSTAR_L\n');
+fprintf(fid, 'drifts at 4.485e-03/q, so at 0.9969 the target drifted at 4.472e-03 -- short by\n');
+fprintf(fid, '1.3e-05 EVERY QUARTER, FOREVER. Invisible over 133 backward quarters; an UNBOUNDED GAP\n');
+fprintf(fid, 'over a 400-quarter deterministic forward solve, which is what this twin is for.\n');
+fprintf(fid, '⭐ MEASURED CHAIN (pf_gates_twin W3d2/W3d3/W3d4): AU_N_LEVEL diverges linearly ->\n');
+fprintf(fid, 'AU_U_GAP deviation grows 6.356x -> d(dlog AU_W) grows 2.979x -> the price target''s\n');
+fprintf(fid, 'drift falls 1.453x -> PE_MCE_AU_PQ cannot revert -> WALL W3e FAILS.\n');
+fprintf(fid, '⭑ IT HID BECAUSE A CONSTANT DRIFT ERROR IS INVISIBLE TO A DRIFT-SPREAD TEST: AU_N\n');
+fprintf(fid, 'scores 0.00 on pf_phase2''s four-window spread. Perfectly constant, at the wrong value.\n');
+fprintf(fid, '⭑ A CORRECTION TOWARD PRODUCTION, NOT A DEVIATION -- this report already said\n');
+fprintf(fid, 'production imposes the unit elasticity BY CONSTRUCTION. CLAUDE.md: "impose theory\n');
+fprintf(fid, 'targets, estimate speeds and short-run dynamics". The evidence the free estimate gave\n');
+fprintf(fid, 'is PRESERVED above rather than destroyed, which was the reason it was left free.\n');
 fprintf(fid, '\n⚠⚠ THE SCALE DRIVER CHANGED AT §1.-77, AND THE FREE ESTIMATE IS THE RESULT.\n');
 fprintf(fid, 'Until then the O-target was an accelerator on OBSERVED output and au_emp_scale was\n');
 fprintf(fid, 'the ONE twin target elasticity that was estimated — 0.6661 — disclosed at §1.-73\n');
@@ -234,6 +300,7 @@ fprintf(fid, 'VOID: the twin has a supply block, and production''s own decomposi
 fprintf(fid, 'ln_N = ln_N_star + ln_n_level (au_pac.mod:2607) with ln_N_star = population x\n');
 fprintf(fid, 'participation x (1 - u*), i.e. TREND EMPLOYMENT, the PAC block error-correcting\n');
 fprintf(fid, 'only the GAP on top of it. The driver is now AU_NSTAR_L.\n');
+fprintf(fid, '[SUPERSEDED 2026-08-31 -- the elasticity is now IMPOSED, see the block above]\n');
 fprintf(fid, 'THE ELASTICITY WAS LEFT FREE RATHER THAN IMPOSED, and it comes out at\n');
 fprintf(fid, '  au_emp_scale = %+.10f  against the theory value of 1.\n', pval('au_emp_scale'));
 fprintf(fid, 'Production imposes that unit elasticity BY CONSTRUCTION (its trend employment is\n');
