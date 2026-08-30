@@ -1,6 +1,6 @@
 dd-twin PF GATES — §6.5 PF half: zero-path/guess-independence, jumper reversion,
 permanent-shock I(1) parking. Register §1.-86; rule DECISION_RULE_65.md.
-run stamp: 2026-08-31 07:03:09
+run stamp: 2026-08-31 07:32:43
 
 R6: PF certifies EXISTENCE only; machinery gates, never conformance evidence.
 HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative. Trend-OFF
@@ -65,6 +65,27 @@ AU_PCOM_L is the twin's driftless-RW I(1) accumulator, §1.-82 = production pcom
       au_w_slack*AU_U_GAP  -2.121e-06    -8.424e-06    -1.347e-05    6.350
       au_w_anchor*PIBAR/100 -4.724e-06    -5.792e-06    -7.543e-06    1.597
       mspill bracket       -6.385e-06    -2.277e-06    -2.837e-07    0.044
+  W3d5 the gap's FORCING: AU_N_LEVEL = log(AU_N) - AU_NSTAR_L, and its two halves
+  (the U_GAP<->LFP_GAP loop root is 0.775, so a growing deviation must come from here)
+    series                 Q50           Q100          Q190          Q190/Q50
+    AU_N_LEVEL (forcing)   -1.704e-05    -6.665e-05    -1.098e-04    6.440
+      log(AU_N)            -1.704e-05    -6.665e-05    -1.098e-04    6.440
+      AU_NSTAR_L           0.000e+00     0.000e+00     0.000e+00     NaN
+      AU_N_TARGET          7.415e-05     3.626e-05     6.458e-06     0.087
+    AU_U_GAP (for scale)   1.156e-03     4.593e-03     7.343e-03     6.350
+  W3d6 the EMPLOYMENT HOST, term by term -- which one carries a growing deviation?
+    term                     Q50           Q100          Q190          Q190/Q50
+    ECM error (TGT - logN)   9.120e-05     1.029e-04     1.162e-04     1.274
+      x au_ecm_pac_n         4.591e-05     5.180e-05     5.850e-05     1.274
+    AU_YHAT_NM_DEM           1.156e-03     1.305e-03     1.477e-03     1.277
+      x au_n_ygap_sr         -4.581e-05    -5.172e-05    -5.851e-05    1.277
+    diff(log(AU_YER))        3.670e-05     1.765e-05     5.605e-06     0.153
+    PE_MCE_AU_N              -3.234e-07    -6.657e-07    -6.622e-08    0.205
+    ⭑ The ECM error is the SYMPTOM (it is TARGET minus the diverging host). A term whose
+    own deviation GROWS while the target's dies is the CAUSE.
+    ⭑ log(AU_N) growing while AU_NSTAR_L is flat = the PAC host overshoots its target.
+    ⭑ AU_NSTAR_L growing = potential employment is itself non-neutral, and the defect is
+    UPSTREAM in the supply block rather than in the employment host at all.
     ⭑ A term whose Q190/Q50 is >= 1 while the others die IS the non-neutrality's route
     ⭑ Q190/Q50 near 0 = the drift deviation dies and the model IS neutral to this shock;
     near 1 = a permanent LEVEL shock is permanently changing a GROWTH RATE, which no PE

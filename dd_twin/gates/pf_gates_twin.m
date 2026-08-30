@@ -286,6 +286,80 @@ for k4 = 1:size(w4,1)
     if abs(g50) > 0, rr4 = g190/g50; else, rr4 = NaN; end
     frep('    %-22s %-13.3e %-13.3e %-13.3e %.3f\n', w4{k4,1}, g50, g100, g190, rr4);
 end
+% ⭐⭐⭐ W3d5 — WHY DOES THE GAP'S FORCING GROW? AU_U_GAP = 100*(phi*AU_LFP_GAP - AU_N_LEVEL)
+% and AU_LFP_GAP = rho*AU_LFP_GAP(-1) + alpha*AU_U_GAP(-1)/100, a CLOSED LOOP whose own AR root
+% is rho + phi*alpha = 0.85 + 0.5*(-0.15) = 0.775 -- MEASURED from the compiled model and
+% comfortably stable. ⛔ A STABLE SYSTEM'S DEVIATION CAN ONLY GROW IF ITS FORCING GROWS, and the
+% forcing is AU_N_LEVEL = log(AU_N) - AU_NSTAR_L. §1.-219 imposed au_emp_scale = 1 so AU_N's
+% TARGET now drifts at exactly AU_NSTAR_L's rate (4.485e-03, measured) -- and the gap STILL
+% diverges. So exactly one of two things is true, and they are MUTUALLY EXCLUSIVE:
+%   log(AU_N) grows while AU_NSTAR_L is flat -> the PAC host overshoots its own target
+%   AU_NSTAR_L grows                         -> potential employment is itself non-neutral and
+%                                               the defect is UPSTREAM, in the supply block
+% ⛔ REPORTED, NOT WALLED.
+frep('  W3d5 the gap''s FORCING: AU_N_LEVEL = log(AU_N) - AU_NSTAR_L, and its two halves\n');
+frep('  (the U_GAP<->LFP_GAP loop root is 0.775, so a growing deviation must come from here)\n');
+frep('    %-22s %-13s %-13s %-13s %s\n', 'series', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
+iNL = find(strcmp(M_.endo_names, 'AU_N_LEVEL'), 1);
+iNS = find(strcmp(M_.endo_names, 'AU_NSTAR_L'), 1);
+iNN = find(strcmp(M_.endo_names, 'AU_N'), 1);
+iNT = find(strcmp(M_.endo_names, 'AU_N_TARGET'), 1);
+w5 = {};
+if ~isempty(iNL), w5(end+1,:) = {'AU_N_LEVEL (forcing)', dev(iNL)}; end
+if ~isempty(iNN), w5(end+1,:) = {'  log(AU_N)', log(ooP.endo_simul(iNN,S.mlP+(1:T))) - log(ooC.endo_simul(iNN,S.mlP+(1:T)))}; end
+if ~isempty(iNS), w5(end+1,:) = {'  AU_NSTAR_L', dev(iNS)}; end
+if ~isempty(iNT), w5(end+1,:) = {'  AU_N_TARGET', dev(iNT)}; end
+if ~isempty(iUG), w5(end+1,:) = {'AU_U_GAP (for scale)', dev(iUG)}; end
+for k5 = 1:size(w5,1)
+    v5 = w5{k5,2};
+    h50 = v5(min(50,numel(v5))); h100 = v5(min(100,numel(v5))); h190 = v5(min(190,numel(v5)));
+    if abs(h50) > 0, r5 = h190/h50; else, r5 = NaN; end
+    frep('    %-22s %-13.3e %-13.3e %-13.3e %.3f\n', w5{k5,1}, h50, h100, h190, r5);
+end
+% ⭐⭐⭐ W3d6 — THE EMPLOYMENT HOST, TERM BY TERM. W3d5 shows log(AU_N) diverging from a target
+% that RETURNS to baseline (0.087) while AU_NSTAR_L is EXACTLY neutral (0.000e+00). A PAC host
+% with an ECM speed of 0.5034 cannot drift away from its own target unless some OTHER term in
+% it carries a growing deviation. The MCE host is
+%   diff(log(AU_N)) = au_ecm_pac_n*(TARGET(-1) - log(AU_N(-1))) + au_n_pac_L1*diff(log(AU_N(-1)))
+%                   + au_n_pac_L2*AU_DLN_N2 + au_n_pac_L3*AU_DLN_N2(-1)
+%                   + au_n_ygap_sr*AU_YHAT_NM_DEM + au_n_dy*diff(log(AU_YER))
+%                   + PE_MCE_AU_N + res_AU_N
+% ⭑ THE PRIOR IS AU_YHAT_NM_DEM, AND IT IS DOCUMENTED RATHER THAN GUESSED: prices.mod records
+% from M5 STEP E that "the twin's AU_YHAT_NM_DEM TRENDS -10.85 pp across the sample where
+% production's is stationary by construction" -- a demand GAP that trends. ⚠ BUT A TREND IS NOT
+% A DEVIATION: the same trend in both paths cancels. This measures the DEVIATION, which is the
+% only thing that can drive the permanent-minus-control gap. ⛔ REPORTED, NOT WALLED.
+frep('  W3d6 the EMPLOYMENT HOST, term by term -- which one carries a growing deviation?\n');
+frep('    %-24s %-13s %-13s %-13s %s\n', 'term', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
+iYND = find(strcmp(M_.endo_names, 'AU_YHAT_NM_DEM'), 1);
+iYER = find(strcmp(M_.endo_names, 'AU_YER'), 1);
+iPEN = find(strcmp(M_.endo_names, 'PE_MCE_AU_N'), 1);
+w6 = {};
+if ~isempty(iNT) && ~isempty(iNN)
+    ecmerr = dev(iNT) - (log(ooP.endo_simul(iNN,S.mlP+(1:T))) - log(ooC.endo_simul(iNN,S.mlP+(1:T))));
+    w6(end+1,:) = {'ECM error (TGT - logN)', ecmerr};
+    w6(end+1,:) = {'  x au_ecm_pac_n', pv_('au_ecm_pac_n')*ecmerr};
+end
+if ~isempty(iYND)
+    w6(end+1,:) = {'AU_YHAT_NM_DEM', dev(iYND)};
+    w6(end+1,:) = {'  x au_n_ygap_sr', pv_('au_n_ygap_sr')*dev(iYND)};
+end
+if ~isempty(iYER)
+    dy = diff(log(ooP.endo_simul(iYER,S.mlP+(1:T)))) - diff(log(ooC.endo_simul(iYER,S.mlP+(1:T))));
+    w6(end+1,:) = {'diff(log(AU_YER))', dy};
+end
+if ~isempty(iPEN), w6(end+1,:) = {'PE_MCE_AU_N', dev(iPEN)}; end
+for k6 = 1:size(w6,1)
+    v6 = w6{k6,2};
+    j50 = v6(min(50,numel(v6))); j100 = v6(min(100,numel(v6))); j190 = v6(min(190,numel(v6)));
+    if abs(j50) > 0, r6 = j190/j50; else, r6 = NaN; end
+    frep('    %-24s %-13.3e %-13.3e %-13.3e %.3f\n', w6{k6,1}, j50, j100, j190, r6);
+end
+frep('    ⭑ The ECM error is the SYMPTOM (it is TARGET minus the diverging host). A term whose\n');
+frep('    own deviation GROWS while the target''s dies is the CAUSE.\n');
+frep('    ⭑ log(AU_N) growing while AU_NSTAR_L is flat = the PAC host overshoots its target.\n');
+frep('    ⭑ AU_NSTAR_L growing = potential employment is itself non-neutral, and the defect is\n');
+frep('    UPSTREAM in the supply block rather than in the employment host at all.\n');
 frep('    ⭑ A term whose Q190/Q50 is >= 1 while the others die IS the non-neutrality''s route\n');
 frep('    ⭑ Q190/Q50 near 0 = the drift deviation dies and the model IS neutral to this shock;\n');
 frep('    near 1 = a permanent LEVEL shock is permanently changing a GROWTH RATE, which no PE\n');
