@@ -237,7 +237,7 @@ python3 dd_twin/aux/check_frozen_states.py --negative    # NOTE: --negative, not
 for g in check_belief_fidelity check_frozen_states check_coverage check_provenance \
          check_claim_names check_twin_claims check_cherrypick check_ledger_freshness \
          check_twin_structure check_twin_alignment check_param_shadowing check_equivalence \
-         check_twin_irf check_frozen_parity; do printf "%-26s " "$g"; \
+         check_twin_irf check_frozen_parity check_zero_lock; do printf "%-26s " "$g"; \
   python3 dd_twin/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1; done
 ```
 
