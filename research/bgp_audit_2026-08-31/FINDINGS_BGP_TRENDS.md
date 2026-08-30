@@ -1,0 +1,131 @@
+# BGP AUDIT — world demand, labour, and labour-augmenting technical change
+
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 5e1834ad | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-31 -->
+
+**Principal's instruction (2026-08-31):**
+> *"make sure that you are modelling world demand properly in line with production. we need world
+> variables to also grow at the potential rate of the domestic economy (population + productivity)
+> for a balanced growth path. also labour should be growing at population, and then total labour
+> inputs (incorporating labour-augmenting technical change) should grow at pop + productivity"*
+
+⚠ **FIRST, A DISTINCTION THE W3d9 RESULT DOES NOT SUPPORT.** W3d9 reports `dev(AU_ELS_L)` and
+`dev(AU_WDR_CAP)` as **exactly 0.000e+00**. Those are **DEVIATIONS in a shock experiment** — "does
+not respond to *this* shock" — **not growth rates**. Nothing in W3d9 says these objects do not
+grow. The BGP question is separate and is audited here on its own terms.
+
+## §1 PRODUCTION'S CONVENTION — the principal's statement, verified
+
+| | production | citation |
+|---|---|---|
+| `g_y = g_prod + g_pop` | 0.40 + 0.35 = **0.75** | `au_pac.mod:1195` region |
+| `g_world = g_y` | **0.75** | *"world-demand / non-resource-export drift = BGP"* |
+| effective labour in the CES | `(ln_N_eff + ln_lambdaN)`, **in both slots** | `au_pac.mod:2482` |
+| world demand de-drift | `ln_wdr_dd = ln_wdr_dd(-1) + (dln_wdr - g_world)` | `:2470` |
+| export target | `ln_x_eq = (1-w_x_res-w_x_ag)*beta_x*ln_wdr + w_x_res*ln_QN_m + w_x_ag*ln_Q_ag + ...` | `:2961` |
+
+**Production's BGP closes because `g_world = g_y` AND the export target's weights sum to 1**, so
+every component trends at 0.75 and so does the target. `[stated]`
+
+## §2 THE THREE CONDITIONS, MEASURED ON THE TWIN'S OWN dbase
+
+### ⛔ CONDITION 1 — world variables grow at domestic potential: **VIOLATED**
+
+`au_g_world = 1.299392424242424` **LIVE** (`simulation/estimation/supply/parameter-values.inc:32`,
+the authoritative cherrypick per Check V) against `au_g_y = 0.75`. **Wedge 0.5494 pp/q.**
+⚠ `blocks/supply.mod:281` still reads `au_g_world = 0.75` — the block placeholder is NOT what
+compiles, which is Check V's whole point.
+
+The data agrees with the parameter and not with the BGP: `AU_WDR_L` grows **+1.2994 %/q**.
+
+### ✅ CONDITION 3 — total labour inputs grow at pop + productivity: **HOLDS**
+
+`AU_ELS_L = lEbar + lstar_l` (`build_dbase.m:660`, *"log effective trend labour"*) — trend
+efficiency plus trend labour. **The twin DOES carry labour-augmenting technical change**; it is
+folded into `AU_ELS_L`, which is production's `(ln_N_eff + ln_lambdaN)` under another name, and it
+sits in **both** CES slots exactly as production's does. ⭑ This corrects a standing note that *"the
+twin's CES has no labour-augmenting term"* — the term is present, it is `lEbar`.
+
+### ⛔ CONDITION 2 — labour grows at population: **SPLIT IS WRONG, SUM IS RIGHT**
+
+```
+series        measured   BGP     wedge     what it is
+AU_EFF_L       +0.3710   0.40    -0.029    labour-augmenting efficiency   OK
+AU_LSUP_L      +0.3747   0.35    +0.025    trend hours (the CES input)    OK
+AU_ELS_L       +0.7823   0.75    +0.032    EFFECTIVE labour               OK
+AU_NSUP_L      +0.4384   0.35    +0.088    trend heads                    OFF
+AU_NSTAR_L     +0.4733   0.35    +0.123    trend EMPLOYMENT               OFF
+AU_PROD_TR     +0.2657   0.40    -0.134    trend PRODUCTIVITY             OFF
+```
+
+⭑ **`AU_NSTAR_L` and `AU_PROD_TR` are EXACTLY OFFSETTING** — 0.4733 + 0.2657 = 0.7390 =
+`AU_YSTAR_L`. The *sum* is nearly right; the *split* is wrong by ±0.13 pp/q. The sample cause is
+real (Australian participation rose 1993–2026), but **projecting +0.123 pp/q of participation
+growth forward for 190 quarters is not defensible — participation is bounded above.**
+
+⚠ **AND `AU_PROD_TR` FEEDS THE PRICE TARGET.** `AU_PQ_O = au_pq_ulc*(log AU_W - AU_PROD_TR)`. A
+trend productivity of 0.2657 instead of 0.40 biases the price target's trend **+0.134 pp/q
+upward, forever.** ⚠ `[inferred]` that this contributes to the W3d3/W3d4 nominal chain — measured
+attribution NOT done, and it must not be asserted without one.
+
+## §3 ⛔⛔ THE NAIVE FIX IS MEASURABLY HARMFUL — THIS IS THE MAIN RESULT
+
+`AU_WDR_DD` feeds `AU_WDR_CAP` feeds `AU_QN_NM_L` at `au_kappa_xq = 0.24`. Setting
+`au_g_world = 1.299392 -> 0.75`:
+
+```
+AU_WDR_DD gains a trend of            +0.5494 %/q
+AU_WDR_CAP inherits it (LR gain 1)    +0.5494 %/q
+x au_kappa_xq = 0.24  => AU_QN_NM_L   +0.1319 %/q
+AU_QN_NM_L: 0.7549 -> 0.8868   against au_g_qnm = 0.75
+potential/demand trend wedge: -0.0049 -> -0.1368 pp/q      A 28x WORSENING
+```
+
+⇒ **The `au_g_world = 1.2994` normalisation is what currently KEEPS `AU_QN_NM_L` aligned with
+`au_g_qnm`** — the alignment §1.-220 measured as nearly correct (0.7549 vs 0.75). Imposing
+production's constant WITHOUT re-anchoring the world-demand series would break the one trend
+alignment the twin currently has. **Do not do it as a one-liner.**
+
+## §4 THE LIVE BGP VIOLATION IN EXPORTS — measured
+
+`consumption_joint_pf.mod:2121`:
+`AU_X_O = const + au_x_wdr_eff*AU_WDR_L + au_w_x_res*(AU_QNM_CYC + AU_QM_TREND) + gamma_x_w*AU_S_GAP`
+
+⭑ **The weights DO sum to 1** — `au_x_wdr_eff + au_w_x_res = 0.484212 + 0.515788 = 1.000000`, the
+same structure as production's. **The violation is that the COMPONENTS trend differently:**
+
+```
+au_x_wdr_eff*AU_WDR_L         = 0.484212 x 1.2994 = +0.6292 %/q   (AU_WDR_L should be 0.75)
+au_w_x_res*(QNM_CYC+QM_TREND) = 0.515788 x 0.9841 = +0.5076 %/q   (AU_QNM_CYC is a CYCLE
+                                                                   and trends +0.2341!)
+IMPLIED AU_X_O trend  = +1.1368 %/q     BGP requires +0.7500     WEDGE +0.3868 pp/q
+measured AU_X_O       = +1.0182 %/q
+measured log(AU_X)    = +0.9503 %/q
+```
+
+⇒ **Exports grow ~0.95–1.02 %/q against a domestic economy at 0.75 %/q. The export share rises
+~0.20–0.27 pp/q FOREVER** — over a 190q PF solve, +38–51 % in logs. **A genuine, live BGP
+violation, and not confined to a normalisation.** It is also a contributor to §1.-220's history
+drift, where EXPORTS scored **+4.34 pp**.
+
+⚠⚠ **AND `au_x_wdr_eff = 0.484212` IS ESTIMATED — AGAINST A REGRESSOR TRENDING AT 1.2994.** An
+estimated coefficient on a mis-trended regressor is **not a structural elasticity**; it is part
+elasticity and part trend correction. To reproduce today's export trend with `AU_WDR_L` at 0.75 it
+would have to be **0.323183 (×0.667)**. So `au_g_world` and `au_x_wdr_eff` **cannot be moved
+independently** — they are one bundle.
+
+## §5 THE CLASS — this is §1.-220's finding, three equations over
+Production assumes each growth rate equals its BGP constant **by construction of the steady
+state**, and never runs these equations on raw data. The twin does, so the assumption becomes
+testable — and it fails in **both directions**:
+- **demand components**: constant kept at production's 0.75, data disagrees ⇒ history drift (§1.-220)
+- **world demand**: constant CHANGED to the data's 1.2994 ⇒ BGP broken (here)
+
+**Neither choice is safe on its own. The object that has to change is the SERIES' trend, not the
+constant** — which is a data-layer decision, and the reason this stops here for a ruling.
+
+## §6 NOT CLAIMED
+- No model file edited. No rebuild. Nothing re-pinned.
+- `[unverified]`: whether production's own `dln_wdr` data grows at 0.75. Production is READ-ONLY
+  from here and its steady state makes the question invisible to its own battery.
+- `[inferred]`, NOT measured: that `AU_PROD_TR`'s 0.134 pp/q shortfall contributes to the W3d3/W3d4
+  nominal chain. It is a plausible route and it is NOT evidence until attributed.
