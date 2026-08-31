@@ -59,6 +59,8 @@ attribution, T7 parity-1 phase refresh, T8 Check X adjudication, T9 porting tran
 (the time sink), T10 RDP current, T11 traps consolidated, T12 S9 re-estimation scope.
 
 ## THE EXIT CHECKLIST ("production ready" — do not declare it without all of these)
+**STATUS 2026-08-31 (§1.-234): 6/6 MET — see `research/overnight_2026-08-31/PRODUCTION_READY_DECLARATION.md`, PROVISIONAL under the §A delegation; the principal confirms or countermands in the register.**
+
 1. Every structural wall passes or carries a dated ruling (W3e carries §1.-231's per-host
    adjudication; T7 remains S7's object).
 2. Every ratchet at pin, or re-pinned under a quoted principal authorization (none issued;
