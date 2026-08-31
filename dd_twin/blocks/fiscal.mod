@@ -137,6 +137,14 @@ AU_HH_COR
 AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
 AU_IB
 AU_IH
+// ---- T4 (overnight ladder, PREREG_T4_FISCAL_DEDRIFT.md, §1.-235): the demand identity's
+// ONE rate (declared/built at S10 in supply/build_dbase — a cross-block read here, resolved
+// by the joint model exactly as AU_YSTAR_L above). The B_F/B_G/B_H flow-gap de-drifts read
+// it so the projection subtracts the rate the flows actually grow at (history ≡ 0.75
+// bit-identically — the one-rate premise supply.m asserts; fiscal.m seam-asserts too).
+// %/q, /100 bridges visible in the equations. The relative pairings (au_g_g − au_g_y),
+// the exp(−(g_y+π)/100) discounting and every host anchor STAY on the constants.
+AU_G_QNM
 res_fisc_taucit
 // ---- M6 STAGE 7 STEP F: cross-block reads + production's own shocks ----
 AU_I_AU
@@ -508,9 +516,19 @@ model;
   // SINK: it feeds AU_TAU_G_GAP (:2000) -> AU_TR_H_REAL_GAP -> the LIVE c_hat at beta_ct, a path
   // STEP G itself opened. At x100 a 1 % government-consumption growth deviation moved the
   // consumption target by -0.176 in LOG units; at the right scale, -0.00176.
+  // ---- T4 (PREREG_T4_FISCAL_DEDRIFT.md, §1.-235): the three balance equations' flow
+  // de-drifts read the ONE rate AU_G_QNM (S10's series) — the hardcoded 0.75s subtracted
+  // a rate the g* projection never grows at (+1.2e-3/q on B_H's legs, removed ≥99 % by
+  // this repair; C1b closes 1.79e-10). ⚠ SCORED HONESTLY: the PARKED fiscal LEVELS
+  // (TAU_G +0.078 / TR_H_REAL_GAP +0.58 / W_G_GAP +0.42) are NOT this class — the P2
+  // kill fired and the term-by-term attribution names parked BASELINE drivers flowing
+  // through this (correctly ported) accounting: AU_Y_GAP +6.7 %, the AU_I_*_GAP complex
+  // −0.103, AU_REV_RES_GAP +1.30 (the T4-successor lead; the G24 beta_ct landmine claim
+  // transfers THERE). History ≡ 0.75 bit-identically; fiscal.m's history recursion uses
+  // the same constants and seam-asserts them against the dbase series.
   [name='AU_B_G']
-  AU_B_G = - au_w_gc*(diff(log(AU_G)) - au_g_g/100)
-           - au_w_gi*(diff(log(AU_IG)) - au_g_g/100)
+  AU_B_G = - au_w_gc*(diff(log(AU_G)) - AU_G_QNM/100)
+           - au_w_gi*(diff(log(AU_IG)) - AU_G_QNM/100)
            + au_alpha_bG_y*AU_Y_GAP
            - AU_TAU_G_GAP
            + AU_I_G_GAP/100*(au_w_G_ss + AU_W_G_GAP(-1))
@@ -525,14 +543,14 @@ model;
   // production's w_c*(yhat_au - (dln_c - g_c)) is fraction minus fraction. The 100x was the
   // TWIN's, put here by the inference refuted at :382. G21 is WITHDRAWN, not deferred to M8.
   [name='AU_B_H']
-  AU_B_H = au_w_c*(AU_Y_GAP - (AU_DLN_C - au_g_c/100))
-         - au_w_ih*(diff(log(AU_IH)) - au_g_ih/100)
+  AU_B_H = au_w_c*(AU_Y_GAP - (AU_DLN_C - AU_G_QNM/100))
+         - au_w_ih*(diff(log(AU_IH)) - AU_G_QNM/100)
          + AU_I_H_GAP/100*(-(au_w_F_ss + au_w_G_ss + au_w_N_ss));
 
   // [S10] firms (au_pac.mod:3245).
   // ⛔ STEP G4: x100 removed, same cause as [S7]/[S9].
   [name='AU_B_F']
-  AU_B_F = - au_w_ib*(diff(log(AU_IB)) - au_g_ib/100)
+  AU_B_F = - au_w_ib*(diff(log(AU_IB)) - AU_G_QNM/100)
            - AU_TAU_F_GAP
            + AU_I_F_GAP/100*au_w_F_ss;
 

@@ -111,6 +111,17 @@ ero = exp(-(pval('au_g_y') + pval('au_pi_ss'))/100);
 rws = pval('au_rho_wealth_smooth');
 gg  = pval('au_g_g')/100; gc = pval('au_g_c')/100;
 gib = pval('au_g_ib')/100; gih = pval('au_g_ih')/100;
+% ---- T4 (PREREG_T4_FISCAL_DEDRIFT.md): the B_F/B_G/B_H equations now read the varexo
+% AU_G_QNM in their flow de-drifts. ⛔ THE EQUATIONS AND THIS HISTORY RECURSION MUST AGREE:
+% the recursion below keeps the constants (gg/gc/gib/gih), which is bit-identical to the
+% series ONLY while the one-rate premise holds — seam-asserted here, not assumed (the
+% supply.m pattern; a divergence means production split its rates and the port must stop).
+gqh = dbase.AU_G_QNM.data;
+gqh = gqh(isfinite(gqh));
+assert(all(abs(gqh/100 - gg) < 1e-12) && abs(gc-gg) < 1e-15 && abs(gib-gg) < 1e-15 ...
+       && abs(gih-gg) < 1e-15, ...
+       'fiscal: dbase AU_G_QNM/100 does not equal the g_j constants — the T4 paired seam broke');
+fprintf('fiscal: AU_G_QNM history = %.6f %%/q (= the g_j constants, seam-asserted; T4)\n', gqh(1));
 wFss = pval('au_w_F_ss'); wGss = pval('au_w_G_ss'); wNss = pval('au_w_N_ss');
 
 % all states start from their steady state (deviation 0) at the first usable date

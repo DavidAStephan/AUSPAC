@@ -458,7 +458,8 @@ if opts.trend
     % principal's one-rate packet, ruled 2026-08-31): the varexo AU_G_QNM is the demand
     % identity's ONE de-drift/READD rate (%/q, AU_G_WORLD's class — every reader keeps its
     % /100 bridge; it replaced the retired parameter au_g_qnm AND the seven per-leg 0.75
-    % constants inside AU_Q_NM_DEM_L only). Its HISTORY is production's g_qnm = 0.75
+    % constants inside AU_Q_NM_DEM_L; since T4 (§1.-235) the B_F/B_G/B_H fiscal flow
+    % de-drifts read it too). Its HISTORY is production's g_qnm = 0.75
     % (paired with build_dbase's QDEM recursion, seam-asserted in supply.m together with
     % the one-rate premise across all 8 production g_j); under 'bgp' the PROJECTION carries
     % g_y* = g_EFF(effreg) + g_LSUP, so the identity is homogeneous on the projection and

@@ -73,3 +73,31 @@ does NOT move except stamps; if it does, §B.4(W) applies — full re-freeze wit
 `dynare/` READ-ONLY. `theta_dem` LOCKED. The relative-pairing/discount/anchor STAY rows
 held. Kills recorded as fully as landings. Commit per §A.2 only on the green state, with
 the register entry (§1.-23x) in the same commit.
+
+---
+
+# RESULTS — battery `T4A` (2026-08-31), scored against §3
+
+| # | predicted | measured | verdict |
+|---|---|---|---|
+| P1 | de-drift legs +1.1e-3/+2.3e-4/+4.5e-4 (×/÷2.5) | **+1.1804e-3 / +2.5040e-4 / +4.6411e-4** — within 10 % of desk on all three | **HELD** |
+| P2 | post-repair: every fiscal gap falls ≥ 90 % | ⛔ **THE KILL FIRED (< 50 %): the gaps fell only 2–4 %** (B_H 3.007e-2 → 2.888e-2, TAU_G 7.797e-2 → 7.752e-2, TR 0.582 → 0.579). **Attribution (the kill's duty, measured term-by-term):** the repair's OWN legs fell ≥ 99 % (post-repair −2.5e-6/−1.8e-6/−1.5e-6 vs the +1.2e-3 class; C1b live-form closes 1.791e-10; the constant-form C1 now FAILS by exactly 1.183e-3 — the control proving the repair compiled). **The parked LEVELS belong to a SECOND, unrepaired class: parked baseline drivers flowing through correctly-ported accounting — `AU_Y_GAP` +6.74e-2 (a +6.7 % output-gap LEVEL parked late in the no-shock trend-ON projection), the `AU_I_H/G/F_GAP` complex at −0.1035 (all three IDENTICAL ⇒ one upstream object), `AU_REV_RES_GAP` +1.295 — with the tax stabilizer (TAU_G/GST/PAYG/CIT) responding.** My prereg mis-attributed the levels to the de-drift class; the de-drift class was real but an order smaller. The G24-landmine claim TRANSFERS to this new lead (TR's park is stabilizer-driven, not de-drift-driven) — the run-1 probe comment saying T4 clears it is WITHDRAWN | **MISSED as written; kill fired; attributed** |
+| P3 | history bit-identical; PILOT ALL PASS | PILOT ALL PASS; fiscal.m seam assert in-log | **HELD** |
+| P4 | triple moves < 0.003; walls hold | **0.0005 / 0.0072 / 0.0066 — UNCHANGED at the printed digits; ALL THREE walls pass** | **HELD** |
+| P5 | ratchets at pin; RBA1 class | TOTALGAP 99 = pin, INSIDE 12 = pin; category line identical; **102 value moves, 0 sign flips, 0 verdict transitions** | **HELD** |
+| P6 | 0 aborts; gObs ≤ 0.1 moves | 0 aborts; **gObs margins IDENTICAL to S12A's six lines** | **HELD** |
+| P7 | dims unchanged | endo 317 \| exo 112 \| param 680 \| mod_sha1 4b72c8e435eb | **HELD** |
+
+**Controls:** C1 (constant form) fired post-repair at 1.183e-3 exactly as §2's note requires;
+C1b (live form) 1.791e-10; the fiscal.m paired seam asserted. C3: 9 of the 11 frozen
+reports moved CONTENT with the battery (the projection baseline shifted slightly through
+the transfers feed) — §B.4(W) applied: the record RE-FROZEN AND RE-SEALED from the T4A
+set (`--register=§1.-235`), Check W PASS.
+
+**Disposition:** **T4 STANDS** — a correct, complete repair of its own object (the fiscal
+de-drift class, ≥99 % removed), with P2's magnitude prediction refuted and the kill
+honoured: the parked fiscal LEVELS are a DIFFERENT object, now named and measured —
+**the parked no-shock baseline drivers (Y_GAP +6.7 %, the shared I-gap complex −0.103,
+REV_RES +1.30)** — recorded as the T4-successor lead (the §1.-103/T7 LEVEL-park family
+seen on the BASELINE; nothing walls projection gap LEVELS today). Goes to the morning
+packet and the next driver; NOT chased tonight.

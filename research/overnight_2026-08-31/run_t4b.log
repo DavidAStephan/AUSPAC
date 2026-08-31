@@ -1,0 +1,50 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+68 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+Provided data and model are not consistent in equations:
+
+   Equation | Residual  | Equation name
+   -------- | --------- | -------------
+     22     | 0.0020026 |   AU_KM_L    
+
+Please check model and dataset.
+
+T4 FISCAL DE-DRIFT PROBE — the projection bias of the B_*/tax/transfer chain,
+measured on the shipped trend-ON baseline. PREREG_T4_FISCAL_DEDRIFT.md.
+run stamp: 2026-08-31 19:39:22
+
+baseline: shipped defaults, trend=true, res_carry 'none'; solves to Q400
+resolved: eff_regime=rba qnm_dedrift=bgp
+
+LATE-WINDOW MEANS (last 40q), raw and x1e4:
+  AU_B_F              +7.2418e-03   (  +72.418 x1e4)
+  AU_B_G              +5.7358e-03   (  +57.358 x1e4)
+  AU_B_H              +2.8884e-02   ( +288.836 x1e4)
+  AU_TAU_G_GAP        +7.7523e-02   ( +775.229 x1e4)
+  AU_TR_H_REAL_GAP    +5.7878e-01   (+5787.839 x1e4)
+  AU_TR_H_FISC        +4.0134e-01   (+4013.351 x1e4)
+  AU_W_G_GAP          +4.2175e-01   (+4217.494 x1e4)
+  AU_YF_H             -7.3997e-01   (-7399.708 x1e4)
+  AU_TAU_F_GAP        +0.0000e+00   (   +0.000 x1e4)
+
+CONSUMPTION-SIDE CONTRIBUTIONS:
+  target beta_ct*TR(-1)        =  +0.0000e+00   (beta_ct = 0.0000 — G24: 0 means the TARGET leg is inert TODAY)
+  host au_c_trwb*diff(TR)      =  +3.0864e-06   (au_c_trwb = 0.0309; a DRIFT in TR feeds the host)
+  drift(TR_H_REAL_GAP) late    =  +9.9763e-05 /q
+  drift(AU_W_G_GAP) late       =  -2.3908e-05 /q  (the debt-gap still accumulating?)
+
+C1 the three B_* equations reproduced leg by leg: max |resid| = 1.183e-03 (< 1e-9) : false
+
+THE DE-DRIFT LEGS ALONE (late means; the P1 desk prediction was +1.1e-3/+2.3e-4/+4.5e-4):
+  B_H de-drift legs   +1.1804e-03
+  B_F de-drift leg    +2.5040e-04
+  B_G de-drift legs   +4.6411e-04  (raw, BEFORE the stabilizer's claw-back)
+
+MATERIALITY (prereg: beta_ct-leg >= 1e-4 OR host-trwb leg >= 1e-4 OR any gap >= 1e-3):
+  VERDICT: true
+
+T4 FISCAL DE-DRIFT PROBE: MATERIAL — branch (iii), the repair proceeds under its prereg

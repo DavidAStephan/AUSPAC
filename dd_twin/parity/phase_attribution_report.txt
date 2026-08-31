@@ -1,13 +1,13 @@
 dd-twin STAGE 1b — MEASURED ATTRIBUTION for the legs shock_battery left UNATTRIBUTED
 rules DECISION_RULE_P41.md (built it) + DECISION_RULE_P42.md (fixed it), both
 pre-registered and neither edited after its run
-run stamp: 2026-08-31 18:57:44
+run stamp: 2026-08-31 19:36:18
 
 baseline: T = 200 from 2026Q1 ; res_carry 'hosts' / window 12 / decay 1 ; trend true
 
 P43-A — THE FALSIFIER, MEASURED BEFORE THE DERIVED FLOOR IS TRUSTED:
   the BASELINE path's OWN AU_PI_GAP identity residual, no differencing:
-    max |100*diff(log(AU_PQ)) - AU_PIBAR - AU_PI_GAP| over Q1-200 = 9.9958e-08
+    max |100*diff(log(AU_PQ)) - AU_PIBAR - AU_PI_GAP| over Q1-200 = 9.9940e-08
   the solver's own absolute Newton tolerance dynatol.f              = 1.0e-09
   amplified by this node's coefficient scale K = 101 (the %/q vs log-level
     100x unit bridge), two solves                                   = 2.0200e-07
@@ -25,7 +25,7 @@ eps_c / gdp_pct   [tiers 2 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_YER        AU_YER = C+IB_M+IB_NM+IH+X-M+G+REST+res   (consumption_joint.mod:855)
-             decomposed at its own peak quarter Q1 (abs identity residual 5.68e-13 against a
+             decomposed at its own peak quarter Q1 (abs identity residual 6.11e-13 against a
              DERIVED floor 1.40e-08 = 2*K(7)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                AU_HH_COR                                          +6.991995   +132.7 %
                AU_IB_M                                            +0.000000     +0.0 %
@@ -101,7 +101,7 @@ eps_c / unemployment_rate_pp   [tiers 2 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q4 (abs identity residual 3.12e-16 against a
+             decomposed at its own peak quarter Q4 (abs identity residual 2.15e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            -0.351614   +107.5 %
                +100*phi_lfp*AU_LFP_GAP [participation]            +0.024419     -7.5 %
@@ -130,7 +130,7 @@ eps_c / unemployment_gap_pp   [tiers 2 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q4 (abs identity residual 3.12e-16 against a
+             decomposed at its own peak quarter Q4 (abs identity residual 2.15e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            -0.351614   +107.5 %
                +100*phi_lfp*AU_LFP_GAP [participation]            +0.024419     -7.5 %
@@ -159,7 +159,7 @@ eps_c / policy_rate_ann_pp   [tiers 2 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q7 (abs identity residual 5.66e-16 against a
+             decomposed at its own peak quarter Q7 (abs identity residual 5.02e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.002200     +8.3 %
                au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.024389    +91.7 %
@@ -168,7 +168,7 @@ eps_c / policy_rate_ann_pp   [tiers 2 missed]
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q4 (abs identity residual 3.12e-16 against a
+             decomposed at its own peak quarter Q4 (abs identity residual 2.15e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            -0.351614   +107.5 %
                +100*phi_lfp*AU_LFP_GAP [participation]            +0.024419     -7.5 %
@@ -197,7 +197,7 @@ eps_c / policy_rate_qtr_pp   [tiers 2 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q7 (abs identity residual 5.66e-16 against a
+             decomposed at its own peak quarter Q7 (abs identity residual 5.02e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.002200     +8.3 %
                au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.024389    +91.7 %
@@ -206,7 +206,7 @@ eps_c / policy_rate_qtr_pp   [tiers 2 missed]
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q4 (abs identity residual 3.12e-16 against a
+             decomposed at its own peak quarter Q4 (abs identity residual 2.15e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            -0.351614   +107.5 %
                +100*phi_lfp*AU_LFP_GAP [participation]            +0.024419     -7.5 %
@@ -230,19 +230,19 @@ eps_c / policy_rate_qtr_pp   [tiers 2 missed]
 eps_s / gdp_pct   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   -1.298211 @Q4
-  twin        -1.148866 @Q4
+  twin        -1.148870 @Q4
   THE DERIVED REFERENCE CLOSURE, followed from AU_YER until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_YER        AU_YER = C+IB_M+IB_NM+IH+X-M+G+REST+res   (consumption_joint.mod:855)
-             decomposed at its own peak quarter Q4 (abs identity residual 7.11e-13 against a
+             decomposed at its own peak quarter Q4 (abs identity residual 6.11e-13 against a
              DERIVED floor 1.40e-08 = 2*K(7)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               AU_HH_COR                                          -0.353057     +4.5 %
+               AU_HH_COR                                          -0.353054     +4.5 %
                AU_IB_M                                            +0.000000     -0.0 %
-               AU_IB_NM                                           -0.913535    +11.5 %
+               AU_IB_NM                                           -0.913533    +11.5 %
                AU_IH                                              -0.013362     +0.2 %
-               AU_X                                               -6.287147    +79.4 %
-               AU_M                                               -0.351223     +4.4 %
+               AU_X                                               -6.287149    +79.4 %
+               AU_M                                               -0.351221     +4.4 %
                AU_G                                               -0.000005     +0.0 %
              → AU_X dominates at 79.4 %; it peaks @Q4 against this node's Q4,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
@@ -265,7 +265,7 @@ eps_s / gdp_pct   [tiers 2 missed]
 eps_s / dwelling_investment_pct   [tiers 12 missed]
 --------------------------------------------------------------------------------
   certified   -1.168421 @Q4
-  twin        -0.397085 @Q8
+  twin        -0.397084 @Q8
   SHAPE 3 — the PAC host AU_IH over its composite target AU_IH_TARGET.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
@@ -311,7 +311,7 @@ eps_s / exports_pct   [tiers 2 missed]
 eps_s / imports_pct   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +0.703869 @Q14
-  twin        +1.064672 @Q25
+  twin        +1.064674 @Q25
   SHAPE 3 — the PAC host AU_M over its composite target AU_M_O.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
@@ -339,7 +339,7 @@ eps_s / unemployment_rate_pp   [tiers 2 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 1.94e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.50e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            +0.497387   +112.9 %
                +100*phi_lfp*AU_LFP_GAP [participation]            -0.056785    -12.9 %
@@ -368,7 +368,7 @@ eps_s / unemployment_gap_pp   [tiers 2 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 1.94e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.50e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            +0.497387   +112.9 %
                +100*phi_lfp*AU_LFP_GAP [participation]            -0.056785    -12.9 %
@@ -397,7 +397,7 @@ eps_s / policy_rate_ann_pp   [tiers 2 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q30 (abs identity residual 5.01e-16 against a
+             decomposed at its own peak quarter Q30 (abs identity residual 4.99e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.004211     +9.2 %
                au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.041442    +90.8 %
@@ -406,7 +406,7 @@ eps_s / policy_rate_ann_pp   [tiers 2 missed]
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 1.94e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.50e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            +0.497387   +112.9 %
                +100*phi_lfp*AU_LFP_GAP [participation]            -0.056785    -12.9 %
@@ -435,7 +435,7 @@ eps_s / policy_rate_qtr_pp   [tiers 2 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q30 (abs identity residual 5.01e-16 against a
+             decomposed at its own peak quarter Q30 (abs identity residual 4.99e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.004211     +9.2 %
                au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.041442    +90.8 %
@@ -444,7 +444,7 @@ eps_s / policy_rate_qtr_pp   [tiers 2 missed]
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 1.94e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.50e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            +0.497387   +112.9 %
                +100*phi_lfp*AU_LFP_GAP [participation]            -0.056785    -12.9 %
@@ -496,7 +496,7 @@ eps_pibar_au / policy_rate_ann_pp   [tiers 12 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q19 (abs identity residual 4.38e-16 against a
+             decomposed at its own peak quarter Q19 (abs identity residual 3.61e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       -0.006327    -38.8 %
                au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.022644   +138.8 %
@@ -505,7 +505,7 @@ eps_pibar_au / policy_rate_ann_pp   [tiers 12 missed]
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q9 (abs identity residual 2.98e-16 against a
+             decomposed at its own peak quarter Q9 (abs identity residual 2.64e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            -0.148598   +115.5 %
                +100*phi_lfp*AU_LFP_GAP [participation]            +0.019937    -15.5 %
@@ -534,7 +534,7 @@ eps_pibar_au / policy_rate_qtr_pp   [tiers 12 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q19 (abs identity residual 4.38e-16 against a
+             decomposed at its own peak quarter Q19 (abs identity residual 3.61e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       -0.006327    -38.8 %
                au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.022644   +138.8 %
@@ -543,7 +543,7 @@ eps_pibar_au / policy_rate_qtr_pp   [tiers 12 missed]
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q9 (abs identity residual 2.98e-16 against a
+             decomposed at its own peak quarter Q9 (abs identity residual 2.64e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            -0.148598   +115.5 %
                +100*phi_lfp*AU_LFP_GAP [participation]            +0.019937    -15.5 %
@@ -567,7 +567,7 @@ eps_pibar_au / policy_rate_qtr_pp   [tiers 12 missed]
 eps_ustar (ARM A) / imports_pct   [tiers 12 missed]
 --------------------------------------------------------------------------------
   certified   +0.721533 @Q13
-  twin        +1.344495 @Q27
+  twin        +1.344494 @Q27
   SHAPE 3 — the PAC host AU_M over its composite target AU_M_O.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
@@ -594,7 +594,7 @@ eps_pop_bar (ARM B) / unemployment_rate_pp   [tiers 12 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q1 (abs identity residual 2.01e-16 against a
+             decomposed at its own peak quarter Q1 (abs identity residual 2.22e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            +0.989595   +100.0 %
                +100*phi_lfp*AU_LFP_GAP [participation]            +0.000000     +0.0 %
@@ -623,7 +623,7 @@ eps_pop_bar (ARM B) / unemployment_gap_pp   [tiers 12 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q1 (abs identity residual 2.01e-16 against a
+             decomposed at its own peak quarter Q1 (abs identity residual 2.22e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                -100*AU_N_LEVEL        [employment gap]            +0.989595   +100.0 %
                +100*phi_lfp*AU_LFP_GAP [participation]            +0.000000     +0.0 %
@@ -733,7 +733,7 @@ eps_wdr / policy_rate_ann_pp   [tiers 2 missed]
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q17 (abs identity residual 7.63e-16 against a
+             decomposed at its own peak quarter Q17 (abs identity residual 5.54e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
                au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.000685     +9.7 %
                au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.006384    +90.3 %

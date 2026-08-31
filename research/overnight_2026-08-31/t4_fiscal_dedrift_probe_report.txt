@@ -1,0 +1,43 @@
+T4 FISCAL DE-DRIFT PROBE — the projection bias of the B_*/tax/transfer chain,
+measured on the shipped trend-ON baseline. PREREG_T4_FISCAL_DEDRIFT.md.
+run stamp: 2026-08-31 21:34:14
+
+baseline: shipped defaults, trend=true, res_carry 'none'; solves to Q400
+resolved: eff_regime=rba qnm_dedrift=bgp
+
+LATE-WINDOW MEANS (last 40q), raw and x1e4:
+  AU_B_F              +7.2418e-03   (  +72.418 x1e4)
+  AU_B_G              +5.7358e-03   (  +57.358 x1e4)
+  AU_B_H              +2.8884e-02   ( +288.836 x1e4)
+  AU_TAU_G_GAP        +7.7523e-02   ( +775.229 x1e4)
+  AU_TR_H_REAL_GAP    +5.7878e-01   (+5787.839 x1e4)
+  AU_TR_H_FISC        +4.0134e-01   (+4013.351 x1e4)
+  AU_W_G_GAP          +4.2175e-01   (+4217.494 x1e4)
+  AU_YF_H             -7.3997e-01   (-7399.708 x1e4)
+  AU_TAU_F_GAP        +0.0000e+00   (   +0.000 x1e4)
+
+CONSUMPTION-SIDE CONTRIBUTIONS:
+  target beta_ct*TR(-1)        =  +0.0000e+00   (beta_ct = 0.0000 — G24: 0 means the TARGET leg is inert TODAY)
+  host au_c_trwb*diff(TR)      =  +3.0864e-06   (au_c_trwb = 0.0309; a DRIFT in TR feeds the host)
+  drift(TR_H_REAL_GAP) late    =  +9.9763e-05 /q
+  drift(AU_W_G_GAP) late       =  -2.3908e-05 /q  (the debt-gap still accumulating?)
+
+C1 constant-form reconstruction: max |resid| = 1.183e-03 (pre-T4: < 1e-9 = identity;
+   post-T4: MUST FAIL by ~1e-3 — the control that proves the repair compiled) : false
+C1b LIVE-form (AU_G_QNM) reconstruction: max |resid| = 1.791e-10 (< 1e-9) : true
+
+TERM-BY-TERM late-window means (the P2-kill attribution — who carries the levels):
+  B_H: w_c*Y_GAP +3.7061e-02 | -w_c*(dlnC-gq) -2.5065e-06 | -w_ih*(dlnIH-gq) -4.4343e-07 | I_H leg -8.1749e-03
+  B_F: -w_ib*(dlnIB-gq) -1.7778e-06 | -TAU_F -0.0000e+00 | w_F_ss*I_F/100 +7.2436e-03
+  B_G: G-legs -1.4500e-06 | alpha*Y_GAP +2.0215e-02 | -TAU_G -7.7523e-02 | I_G*(W_G+w_ss)/100 +4.9487e-04 | GST +1.8543e-02 | PAYG +1.9811e-02 | CIT +1.1244e-02 | REV/100 +1.2952e-02
+  drivers: AU_Y_GAP +6.7385e-02 | AU_I_H_GAP -1.0348e-01 | AU_I_G_GAP -1.0348e-01 | AU_I_F_GAP -1.0348e-01 | AU_REV_RES_GAP +1.2952e+00
+
+THE DE-DRIFT LEGS ALONE (late means; the P1 desk prediction was +1.1e-3/+2.3e-4/+4.5e-4):
+  B_H de-drift legs   +1.1804e-03
+  B_F de-drift leg    +2.5040e-04
+  B_G de-drift legs   +4.6411e-04  (raw, BEFORE the stabilizer's claw-back)
+
+MATERIALITY (prereg: beta_ct-leg >= 1e-4 OR host-trwb leg >= 1e-4 OR any gap >= 1e-3):
+  VERDICT: true
+
+T4 FISCAL DE-DRIFT PROBE: MATERIAL — branch (iii), the repair proceeds under its prereg
