@@ -1,0 +1,35 @@
+S3 PI IMPACT ATTRIBUTION — the twin-PF monetary impact inflation decomposed leg by
+leg, vs the backward regime and the retired-Okun counterfactual. PREREG_S3_EXHIBITS.md.
+run stamp: 2026-08-31 18:36:30
+
+SOLVES: base relres 6.701e-16, shocked 7.461e-16 (wall 1e-10) : true
+
+(i) AU_PQ LAW, shocked-minus-base, %/q (x100), Q1-12. LEG-SUM CONTROL: max |sum - total|
+    over Q1-12 = 1.479e-15 (< 1e-9; res_AU_PQ is unshocked so the identity must close) : true
+    leg           Q1        Q2        Q3        Q4        Q5        Q6        Q7        Q8
+    ecm      +0.0000   -0.0079   -0.0151   -0.0174   -0.0161   -0.0128   -0.0089   -0.0056
+    pemce    -0.0014   -0.0019   -0.0010   -0.0021   -0.0041   -0.0060   -0.0071   -0.0071
+    ulc      +0.0157   +0.0206   +0.0197   +0.0151   +0.0093   +0.0045   +0.0017   +0.0004
+    ygap     +0.0001   +0.0001   +0.0002   +0.0002   +0.0003   +0.0003   +0.0003   +0.0003
+    uck      +0.0164   +0.0031   -0.0000   -0.0007   -0.0008   -0.0008   -0.0008   -0.0007
+    L1       +0.0000   +0.0094   +0.0071   +0.0033   -0.0005   -0.0036   -0.0056   -0.0062
+    TOTAL    +0.0308   +0.0233   +0.0108   -0.0016   -0.0120   -0.0184   -0.0203   -0.0189
+    largest Q1 leg: uck
+
+(ii/iii) SLACK AT IMPACT — identity-Okun actual vs retired-Okun counterfactual (pp):
+    quarter                       +1        +2        +3        +4        +5        +6        +7        +8
+    u_dev (identity, live)   +0.0057   +0.0151   +0.0264   +0.0363   +0.0417   +0.0413   +0.0357   +0.0269
+    u_cf (retired Okun)      +0.0066   +0.0209   +0.0414   +0.0657   +0.0907   +0.1144   +0.1354   +0.1534
+    wage slack leg x100      -0.0000   -0.0010   -0.0028   -0.0048   -0.0067   -0.0076   -0.0076   -0.0065
+    P-B1: mean|u_dev| / mean|u_cf| over Q1-4 = 0.620 (predicted < 0.20) : false
+
+(iv) BACKWARD (R0), same shock, same objects:
+    quarter                       +1        +2        +3        +4        +5        +6        +7        +8
+    pi dev %/q               +0.0192   +0.0363   +0.0284   +0.0065   -0.0165   -0.0316   -0.0352   -0.0304
+    u_dev pp                 -0.0002   +0.0046   +0.0207   +0.0581   +0.1069   +0.1480   +0.1674   +0.1625
+    y_dev x100               -0.0076   -0.1058   -0.2137   -0.3093   -0.3797   -0.4217   -0.4461   -0.4699
+    backward pi peak -0.0504 %/q @Q14 (negative = disinflation, sign leg true)
+
+PF pi peak +0.0308 %/q @Q1 — the DIRECTION leg's object (certified R1 -0.0951 @Q4)
+
+S3 PI IMPACT ATTRIBUTION: MEASURED

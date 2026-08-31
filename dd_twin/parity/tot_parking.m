@@ -884,5 +884,10 @@ end
 function s = ifelse_t7(fired)
 % the token names T7 when it is the (expected, §1.-103) failing wall, so a reader does not
 % mistake the red token for a regression of the parking walls themselves
-if fired, s = ' — T7 LEVEL WALL (§1.-103, fails by design until option B/C)'; else, s = ''; end
+% [superseded] "fails by design until option B/C" — §1.-232 (2026-08-31, the principal's
+% delegated ruling) took OPTION A: the W3/T7 park is ACCEPTED PERMANENTLY as the shared
+% specification property §1.-222 measured in production's own committed path (theta_dem = 0
+% compiled there too; the R2 closure was KILLED on its own clause, §1.-226). The wall KEEPS
+% FIRING — it documents the park at every battery — and its verdict now cites the ruling.
+if fired, s = ' — T7 LEVEL WALL (§1.-103; RULED PERMANENT, option A §1.-232: production parks too, §1.-222)'; else, s = ''; end
 end

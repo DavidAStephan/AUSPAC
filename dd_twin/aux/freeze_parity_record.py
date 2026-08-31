@@ -110,7 +110,18 @@ def main():
             f.write('     cutover, in the same commit as the handover register entry.\n')
         f.write('taken:  %s\n' % datetime.date.today().isoformat())
         f.write('twin model consumption_joint.mod sha256: %s\n' % sha(mod))
-        f.write('register: the twin battery as of §1.-122 (2026-08-23)\n\n')
+        # The register citation is the freeze's provenance and MUST move with each
+        # re-freeze (the first vintage hardcoded §1.-122 and the line went stale at the
+        # §1.-232 re-freeze -- CLAUDE.md's staleness doctrine). Passed on the command
+        # line so a refresh cannot silently reuse the old citation.
+        regarg = [a.split('=', 1)[1] for a in sys.argv if a.startswith('--register=')]
+        if not do_seal and not regarg:
+            sys.exit('freeze_parity_record: pass --register="<register entry + date>" -- the '
+                     'freeze citation must name the decision that took it.')
+        if regarg:
+            f.write('register: %s\n\n' % regarg[0])
+        else:
+            f.write('register: (unchanged from the freeze; see the taking entry above)\n\n')
         f.write('%-34s %-64s %10s\n' % ('file', 'sha256', 'bytes'))
         for base, rel, h, n in rows:
             f.write('%-34s %-64s %10d\n' % (base, h, n))

@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.3 — E2 double shock + E3 forward guidance (twin-R0 and
 twin-PF). Register §1.-86; rule DECISION_RULE_63.md, pre-registered.
-run stamp: 2026-08-31 18:07:56
+run stamp: 2026-08-31 18:55:45
 
 R6: PF certifies EXISTENCE only, never parity/uniqueness; scenario exhibit, never
 gate evidence. HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative.
@@ -73,27 +73,25 @@ E3 k-sweep SOLVES (a failed leg is NAMED, not a stack trace — M6 STAGE 3):
   k=12  stopping true   correctness wall true   relative residual 6.726e-16
   k=16  stopping true   correctness wall true   relative residual 8.385e-16
   ⚠ at least one k-leg STALLED BY THE STOPPING RULE while its residual was INSIDE
-  the correctness wall — §1.-111's class. E3 stays VOID (the condition is
-  unchanged), but this is a solver stall, NOT evidence the twin cannot solve.
-  ⛔ at least one k-leg failed the VOID CONDITION (stopping AND wall), so E3 is VOID.
-  Its column below is NaN. This is a DISCLOSURE, not a pass.
+  the correctness wall — §1.-111's class. Under R4-4 (§1.-226(1), applied here at
+  S3) the leg is CORRECT and adjudicates; the stall is disclosed, not gated on.
 === E3, twin-PF: +100bp dated quarter k, announced Q1 — peaks over Q1-60 ===
 var                   k=1        k=4        k=8       k=12       k=16
-GDP %             -0.3613    -0.3666        NaN    -0.3665    -0.3664
-pi %/q            +0.0308    +0.0217        NaN    +0.0186    +0.0192
-ln_C %            -0.4506    -0.4542        NaN    -0.4518    -0.4536
-ln_IB %           -2.1141    -2.1456        NaN    -2.1184    -2.1117
-i_10y pp ann      +0.4854    +0.4845        NaN    +0.4816    +0.4817
-s_gap %           -0.1290    -0.1283        NaN    -0.1280    -0.1281
+GDP %             -0.3613    -0.3666    -0.3664    -0.3665    -0.3664
+pi %/q            +0.0308    +0.0217    +0.0177    +0.0186    +0.0192
+ln_C %            -0.4506    -0.4542    -0.4520    -0.4518    -0.4536
+ln_IB %           -2.1141    -2.1456    -2.1303    -2.1184    -2.1117
+i_10y pp ann      +0.4854    +0.4845    +0.4822    +0.4816    +0.4817
+s_gap %           -0.1290    -0.1283    -0.1280    -0.1280    -0.1281
 
 IMPACT (Q1, announcement-quarter) response:
 var                   k=1        k=4        k=8       k=12       k=16
-GDP %             -0.0511    -0.0250        NaN    -0.0067    -0.0037
-pi %/q            +0.0308    +0.0066        NaN    +0.0018    +0.0010
-ln_C %            -0.0907    -0.0390        NaN    -0.0079    -0.0037
-ln_IB %           -0.1377    -0.0955        NaN    -0.0360    -0.0221
-i_10y pp ann      +0.4854    +0.0000        NaN    +0.0000    +0.0000
-s_gap %           -0.0410    +0.0001        NaN    +0.0000    +0.0000
+GDP %             -0.0511    -0.0250    -0.0127    -0.0067    -0.0037
+pi %/q            +0.0308    +0.0066    +0.0033    +0.0018    +0.0010
+ln_C %            -0.0907    -0.0390    -0.0172    -0.0079    -0.0037
+ln_IB %           -0.1377    -0.0955    -0.0586    -0.0360    -0.0221
+i_10y pp ann      +0.4854    +0.0000    +0.0000    +0.0000    +0.0000
+s_gap %           -0.0410    +0.0001    +0.0000    +0.0000    +0.0000
 
 WALL E3a no-FG-puzzle: max_k>1 peak / k=1 peak — GDP 1.015, pi 0.704 (wall <= 1.5) : true
   (production measured 1.060 / 1.021; monotone GROWTH in k would refute the family
@@ -102,7 +100,7 @@ WALL E3a no-FG-puzzle: max_k>1 peak / k=1 peak — GDP 1.015, pi 0.704 (wall <= 
 WALL E3b the BACKWARD twin cannot react before a k=8 dated shock: max|ln_C dev| over
   Q1-7 = 0.000e+00 (wall 1e-12) : true
 WALL E3c the PF twin DOES react before it (anticipation): max|ln_C IRF| over Q1-7 =
-  NaN % (wall > 1e-6) : false
+  1.790e-01 % (wall > 1e-6) : true
   The pair is the visible-failing control: one construction, fires on exactly one side.
 
 10y IMPACT declines with k (production 0.2755 -> 0.1478 ann.): twin-PF false
@@ -114,4 +112,4 @@ WALL E3c the PF twin DOES react before it (anticipation): max|ln_C IRF| over Q1-
   (10y impact 0.4020 -> 0.2915 over k = 1..16) and failed LEG C at 1.510e-03 on the
   drifting-policy-gap substrate (D1/D3), so option (b) is the recorded stance, not interim.
 
-PF E2/E3 (§6.3): VOID — a k-leg STALLED BY THE STOPPING RULE with its residual INSIDE the wall (§1.-111); nothing adjudicated from this run
+PF E2/E3 (§6.3): WALLS MISS — MEASURED, ATTRIBUTED

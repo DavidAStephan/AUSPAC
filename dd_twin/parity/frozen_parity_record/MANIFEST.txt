@@ -8,22 +8,22 @@ edited after cutover carries nothing. These hashes are what make it evidence.
 
 SEALED: yes
   -- sealed at cutover. Any drift against the live reports is now a FAILURE.
-taken:  2026-08-24
-twin model consumption_joint.mod sha256: d7168456d220d4b4fd2d6d4a3ee783fd1ede0f22867751d567a873bdb2ce148f
-register: the twin battery as of §1.-122 (2026-08-23)
+taken:  2026-08-31
+twin model consumption_joint.mod sha256: 065e9619c791c848e8b49b670fd858d1db1241a723ac3af978b64bdd99c36e80
+register: §1.-232 re-freeze (2026-08-31) — the post-S10/S3 production-ready baseline, taken from the fully-regenerated S12A capstone battery (0 aborts; 136 legs bit-identical to pre-battery; objective 3 walled; exhibit chain adjudicated; T7 token carries the option-A ruling). The ORIGINAL 2026-08-24 §1.-122 freeze — the last-certified-ll parity anchor — is preserved in git at ca113981 and is superseded as the LIVE reference, not as history.
 
 file                               sha256                                                                bytes
-pf_phase0_report.txt               4ae62c728c76002cdb0808835198517ae09ef02a834f9ba849be9a40502e0b9d       2908
-pf_phase2_report.txt               8c4d9e836338eaad45c181712b1d4d267dcbc4c5253d7858a89231aa8fb17857      16149
-pf_monetary_irf_report.txt         f2d1a91a419aef13679b151e052c06f70df55e4c674783903ce784859929de1b       8106
-pf_e2_e3_report.txt                160b6562ce438ce4a96d1ae8217c0d644f97edadf58b8e50581f311647cfcfb5       6881
-pf_gates_twin_report.txt           9fc09df36ac913e90c213b632a9b15f13072955f89a7a59e80f28b5370044104       4581
-pilot_gate_report.txt              2422a9e60ff7549969fcb2412eb1ec4ac97ce00a8dea3cb173ba9f7614e6de3c      12278
-monetary_irf_report.txt            1161ddb990879c20294878b3b501608bcabc1b7eb781f9f28a04e14d7b982bdd      16556
-tot_parking_report.txt             063bbf5ae8dbdb35add9388ed27f0e09ff5e347da04b26cf1cbe94dc6648b23c      13815
-govt_shock_report.txt              43348ce535784ea509065edc13cb459a12618006da41dd410ab3c6c56d93abcf       3619
-cutover_package_report.txt         dbd3a14f6d94bb3f2e1170112d0ed22f2e5564815b8bbe7c11b5217d290536fc      11368
-rb3a_probe_report.txt              e30b9262606aa931e33b2530b57b6b8b001104eccdc49d4311bfd0e9721a6c1a       6061
+pf_phase0_report.txt               4f98872ac030ca4f3aac2d3b7960dd1b0a1aeee3c2d4fbe50893281d62aba971       2910
+pf_phase2_report.txt               bd1f3a78c71ad15e1e3618fccd00311b61c7ba868e62c8d11bceceeb27555a1c      20631
+pf_monetary_irf_report.txt         d33ab78b10f97b2f17fb79cf9c9ea438744a16603ee3cb24a38d4f115568e4cd       8116
+pf_e2_e3_report.txt                84e0b9bac5723be9e3baf24146236d63d0b7d8b92a9e3ee70c6d416885378312       7609
+pf_gates_twin_report.txt           125493dd2e13e94dfa193315bd18afbe513fde92c61569ea06be79dc02abdbd0      14188
+pilot_gate_report.txt              65fdbe044e30e07fb2f9e9e78bfa89f5eb5eeafb200f78a38db1d0a0c9625108      12125
+monetary_irf_report.txt            0319120fbb0fa09f8fdd4dcd01ea1d4efa730937f5987954b2d30aaddcd2d3a7      16878
+tot_parking_report.txt             cad160832822c419dc3fd6fe10c903d2820c2c466970aa222a15f24d829019c7      15518
+govt_shock_report.txt              7076702fe412418290b9d3e46fee5205725da3dd6b70726686f04c0cd8bc76a7       3753
+cutover_package_report.txt         acb8eef1a39bf9c99ee400de0644156490fa42d7f49764d64da8893bd5a7c9d5      11390
+rb3a_probe_report.txt              1ae0d99d12cffc41088f63001ffd95b8a26107e34542609a3ef9d9b9a2fc5ff0       5967
 
 source paths (under dd_twin/):
   pf_phase0_report.txt               <- probes/pf_phase0_report.txt
@@ -41,12 +41,12 @@ source paths (under dd_twin/):
 VERDICT TOKENS AT THE TIME OF FREEZING:
   pf_phase0_report.txt               PF PHASE-0 PROBE: PASS — the twin solves under perfect foresight
   pf_phase2_report.txt               PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
-  pf_monetary_irf_report.txt         PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL WALLS PASS; 8 of 8
-  pf_e2_e3_report.txt                PF E2/E3 (§6.3): ALL WALLS PASS
+  pf_monetary_irf_report.txt         PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL MISS — a SIGN or
+  pf_e2_e3_report.txt                PF E2/E3 (§6.3): WALLS MISS — MEASURED, ATTRIBUTED
   pf_gates_twin_report.txt           PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
   pilot_gate_report.txt              PILOT GATE: ALL PASS
   monetary_irf_report.txt            PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 7 of 7 TIER-3 COMPARATORS OUTSIDE BAND
-  tot_parking_report.txt             PARITY 2 (permanent ToT parking): ALL WALLS PASS
+  tot_parking_report.txt             PARITY 2 (permanent ToT parking): WALL FAILURE — T7 LEVEL WALL (§1.-103; RULED PERMANENT, option A §1.-232: production parks too, §1.-222)
   govt_shock_report.txt              PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
   cutover_package_report.txt         CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
   rb3a_probe_report.txt              RB3A PROBE: KILL at K0 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)

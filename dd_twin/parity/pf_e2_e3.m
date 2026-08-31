@@ -92,14 +92,20 @@ frep('Backward realized-rate tracking: peak dev %+.4f vs anchor peak %+.4f %%/q 
 frep('the rule REACTING to the downturn — the mechanism, not an error term).\n\n');
 
 % ================================ PF legs ========================================
+% ---- S3 (2026-08-31, PREREG_S3_EXHIBITS.md): the four solve gates and the k-sweep gate
+% below are re-pointed to the CORRECTNESS residual alone under R4-4 (§1.-226(1) — the
+% class ruling that re-pointed pf_gates_twin.m:62/:88/:126): the solver's stopping flag
+% is a VALUE, not a correctness statement (§1.-111), and gating on `d.ok &&` voided a
+% k-leg whose residual was 5.046e-11, INSIDE the 1e-10 wall. The stopping flags stay
+% REPORTED (the §1.-192(5) disclosure), never gated on.
 b0 = S.fullb; b0.guess = S.ooT0.endo_simul;
 [oo0, d0] = pf_solve_twin(T, S.a, b0);
-ok = d0.ok && d0.relres < 1e-10;
+ok = d0.relres < 1e-10;
 
 % SR: the plain Q1 impulse
 b1 = S.fullb; b1.shock = true; b1.guess = oo0.endo_simul;
 [ooSR, dSR] = pf_solve_twin(T, S.a, b1);
-ok = ok && dSR.ok && dSR.relres < 1e-10;
+ok = ok && dSR.relres < 1e-10;
 
 % TR: the SAME open-loop anchor residuals as the backward leg (the construction is the
 % anchor path; what differs between regimes is the expectations, exactly as in
@@ -113,7 +119,7 @@ aTR.Xall = S.a.Xall;
 aTR.Xall(1:T, S.ishk) = S.a.Xall(1:T, S.ishk) + resTR;
 bt = S.fullb; bt.guess = ooSR.endo_simul;
 [ooTR, dTR] = pf_solve_twin(T, aTR, bt);
-trPFok = dTR.ok && dTR.relres < 1e-10;
+trPFok = dTR.relres < 1e-10;      % R4-4: correctness alone; dTR.ok reported below
 if trPFok
     devPF = ooTR.endo_simul(igix, S.mlP+(1:T))' - base_ig;
     [~, qtp] = max(abs(devPF(W40)));
@@ -128,7 +134,7 @@ aE2.Xall = S.a.Xall;
 aE2.Xall(1:T, S.ishk) = S.a.Xall(1:T, S.ishk) + resTR;
 b2 = S.fullb; b2.shock = true; b2.guess = ooTR.endo_simul;
 [ooE2, dE2] = pf_solve_twin(T, aE2, b2);
-ok = ok && dE2.ok && dE2.relres < 1e-10;
+ok = ok && dE2.relres < 1e-10;    % R4-4: correctness alone
 
 % negative control — instance #4 of the class: the E2 solve stopped at 3 iterations,
 % COLD start (a warm-started control can genuinely converge in 3 and cannot fire —
@@ -232,13 +238,13 @@ for ki = 1:numel(KS)
     a3.Xall(k, S.ishk) = S.a.Xall(k, S.ishk) + S.shock;
     b3 = S.fullb; b3.guess = ooSR.endo_simul;
     [o3, d3] = pf_solve_twin(T, a3, b3);
-    k3ok(ki)  = d3.ok && d3.relres < 1e-10;
-    k3stop(ki) = d3.ok;                  % the solver's STOPPING flag
+    k3stop(ki) = d3.ok;                  % the solver's STOPPING flag — REPORTED, not gated
     k3wall(ki) = d3.relres < 1e-10;      % the CORRECTNESS wall
+    k3ok(ki)  = k3wall(ki);              % R4-4 (§1.-226(1)): correctness alone gates
     k3res(ki) = d3.relres;
     E3ok = E3ok && k3ok(ki);
-    if d3.ok
-        E3{ki} = pfleg(o3);
+    if k3wall(ki)
+        E3{ki} = pfleg(o3);              % a stalled-but-correct path is a CORRECT path
     else
         E3{ki} = nan(size(E3{1}));       % keep the shape so the report can still print
     end
@@ -251,17 +257,19 @@ frep('\nE3 k-sweep SOLVES (a failed leg is NAMED, not a stack trace — M6 STAGE
 % correctness statement — a leg can stall by the stopping rule with a residual comfortably
 % inside the wall. Collapsing the two into one boolean is what made the M6 STAGE 3
 % regression read as "PF fails to solve" when the residual said otherwise.
-% ⛔ THE VOID CONDITION IS UNCHANGED: it is still stopping AND wall. Reporting the two
-% separately is a DISCLOSURE, never a relaxation — a wall widened to admit one's own
-% result is the thing this project forbids.
+% [superseded] "THE VOID CONDITION IS UNCHANGED: it is still stopping AND wall" — the M6
+% STAGE 3 stance, correct THEN (no class ruling stood, and self-serving relaxation is
+% forbidden). §1.-226(1) then RULED the class (R4-4) and re-pointed the identical
+% conflation in pf_gates_twin.m; S3 (PREREG_S3_EXHIBITS.md) applies the same ruling here:
+% the void condition is the CORRECTNESS wall alone, and the stopping flag is disclosure.
 for ki = 1:numel(KS)
     frep('  k=%-3d stopping %-5s  correctness wall %-5s  relative residual %.3e\n', ...
          KS(ki), string(k3stop(ki)), string(k3wall(ki)), k3res(ki));
 end
 if any(~k3stop & k3wall)
     frep('  ⚠ at least one k-leg STALLED BY THE STOPPING RULE while its residual was INSIDE\n');
-    frep('  the correctness wall — §1.-111''s class. E3 stays VOID (the condition is\n');
-    frep('  unchanged), but this is a solver stall, NOT evidence the twin cannot solve.\n');
+    frep('  the correctness wall — §1.-111''s class. Under R4-4 (§1.-226(1), applied here at\n');
+    frep('  S3) the leg is CORRECT and adjudicates; the stall is disclosed, not gated on.\n');
 end
 if ~E3ok
     % ⛔ M6 STAGE 3: THIS LINE USED TO SAY "did not meet the 1e-10 correctness wall", AND
@@ -269,8 +277,8 @@ if ~E3ok
     % ABOVE IT — k=8 MEETS the correctness wall and fails only the STOPPING flag. That is
     % the identical defect this stage found in govt_shock.m: a hardcoded sentence about
     % numbers printed beside it. Stated as the void CONDITION, which is what it tests.
-    frep('  ⛔ at least one k-leg failed the VOID CONDITION (stopping AND wall), so E3 is VOID.\n');
-    frep('  Its column below is NaN. This is a DISCLOSURE, not a pass.\n');
+    frep('  ⛔ at least one k-leg failed the CORRECTNESS wall (relres >= 1e-10, the R4-4 void\n');
+    frep('  condition), so E3 is VOID. Its column below is NaN. A DISCLOSURE, not a pass.\n');
 end
 
 VN3 = {'GDP %','pi %/q','ln_C %','ln_IB %','i_10y pp ann','s_gap %'};
