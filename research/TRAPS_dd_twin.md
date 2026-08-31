@@ -86,6 +86,26 @@ compiled parameter set.
 55. A tool that writes provenance takes the provenance as an INPUT (the freeze script's
     `--register=`); a hardcoded citation is future stale prose.
 
+**56-58 (this session's, 2026-09-01, §1.-237..-240):**
+56. ⭐ **Writing regex-bearing MATLAB through a Python heredoc HALVES THE BACKSLASHES**, and
+    `sprintf` then eats what is left (`\s` is not a sprintf escape), so `\(` becomes a
+    capture group and `\+` a quantifier — **the control FIRES ON CORRECT CODE**. Build
+    regex patterns by CONCATENATION, and treat a control that fires on a file you just
+    wrote as a bug in the control until proven otherwise. (T9 tranche 2, T9B-C3.)
+57. **An identity that runs through `log()` or a division can never be asserted `== 0`.**
+    Tranche 1's rows are additions of the same doubles and ARE bit-exact; tranche 2's went
+    through a log and a divide and measured 9.949e-16. A control that cannot pass on correct
+    code is not strict, it is mis-coded — 1e-12 is this project's identity wall. ⛔ Correcting
+    it AFTER seeing the number is legitimate ONLY when the pre-registration already said
+    "machine precision", and the correction is then written in three places.
+58. ⭐⭐ **A guard that refuses your port is the finding.** Two rows died that way in one
+    night — `dln_k_nm` on `supply.m`'s L2-C1 (AU_DLN_KAGG must stay unwired; "STAGE 8b must
+    CHOOSE") and `i_LB_firms`/`i_BBB` on the closed `i_10y`-LEVEL ruling — and both refusals
+    are better records than the ports would have been. ⚠ Note L2-C1's shape: the row would
+    itself have been UNWIRED, so nothing economic would have gone wrong *today*; what would
+    have gone wrong is that a "ported unwired" claim in the file would have become FALSE and
+    the next port would have extended from it.
+
 ## §3 THE STANDING TABLES (by reference, still canonical where they live)
 - The guard-repair recipes (V/T/D/C break on every port step): DEEP_PUSH §6.
 - The blocker-column error class (zeros both directions, 7 measured cases): DEEP_PUSH §6.1.

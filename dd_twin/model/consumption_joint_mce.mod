@@ -60,6 +60,7 @@ var
 	AU_EPS_Q
 	AU_FWSTOCK_GAP
 	AU_G
+	AU_GN_L
 	AU_GOV_DEBT_RES
 	AU_G_DEM_GAP
 	AU_G_O
@@ -144,11 +145,13 @@ var
 	AU_PIBAR_US
 	AU_PIQ_PHIL_REP
 	AU_PIW_GAP
+	AU_PI_G
 	AU_PI_GAP
 	AU_PI_IB
 	AU_PI_Q_DW
 	AU_PI_US
 	AU_PI_US_GAP
+	AU_PI_W_NMK
 	AU_POT_TREND
 	AU_PQ
 	AU_PQ_HAT
@@ -161,6 +164,7 @@ var
 	AU_P_M_L
 	AU_P_OIL_USD_L
 	AU_P_QDW_LEVEL
+	AU_P_QG_L
 	AU_P_STAR_L
 	AU_QM_GAP
 	AU_QNM_ABS
@@ -284,6 +288,7 @@ parameters
 	au_alpha_i_us
 	au_alpha_lev_y
 	au_alpha_lfp_u
+	au_alpha_pg
 	au_alpha_ph_hd
 	au_alpha_ph_r
 	au_alpha_ph_y
@@ -514,6 +519,7 @@ parameters
 	au_pq_ulc_sr
 	au_pq_ygap_sr
 	au_price_tar_const
+	au_prod_pub
 	au_psi_iv
 	au_psi_qm
 	au_psi_qm_wd
@@ -544,6 +550,7 @@ parameters
 	au_rho_nt
 	au_rho_pcom
 	au_rho_pdw
+	au_rho_pg
 	au_rho_ph
 	au_rho_pib
 	au_rho_prop_h
@@ -562,6 +569,7 @@ parameters
 	au_rho_wdrcap
 	au_rho_wealth_smooth
 	au_rho_wlth
+	au_rho_wnmk
 	au_rho_wth
 	au_rho_ynm
 	au_rhoh_star
@@ -1343,6 +1351,7 @@ h_pac_n_component2_var_AU_YHAT_NMK_GAP_lag_1 = 4.596049066988335e-05;
 h_pac_n_component2_var_AU_YHAT_NM_lag_1 = 0.1596555229533936;
 h_pac_n_component2_var_AU_YHAT_US_lag_1 = 2.260057757981985e-06;
 pac_n_component1_pac_growth_neutrality_correction = -0.001523585158421881;
+au_alpha_pg = 0.54;
 au_alpha_pib = 0;
 au_beta_pib_m = 0.0927;
 au_ecm_pac_pq = 0.2577;
@@ -1363,7 +1372,10 @@ au_pq_ulc = 1;
 au_pq_ulc_sr = 0.3488;
 au_pq_ygap_sr = -0.001303602058319039;
 au_price_tar_const = 5.699698067380041;
+au_prod_pub = 0;
+au_rho_pg = 0;
 au_rho_pib = 0.4659;
+au_rho_wnmk = 0.1957;
 au_tau_gst_rho = 0.9;
 au_tau_gst_y = 0.05;
 au_theta_yed = 0.4286;
@@ -1698,10 +1710,12 @@ varexo
 	res_AU_PIBAR
 	res_AU_PIBAR_US
 	res_AU_PIW_GAP
+	res_AU_PI_G
 	res_AU_PI_GAP
 	res_AU_PI_IB
 	res_AU_PI_Q_DW
 	res_AU_PI_US_GAP
+	res_AU_PI_W_NMK
 	res_AU_PQ
 	res_AU_PQ_O
 	res_AU_PROP_H
@@ -1990,6 +2004,14 @@ model;
 	AU_MN_L =  log(AU_M)+AU_P_M_L/100;
 	[blockname='',name='AU_IBN_L']
 	AU_IBN_L =  log(AU_IB)+AU_P_IB_L/100;
+	[blockname='',name='AU_PI_W_NMK']
+	AU_PI_W_NMK =  au_rho_wnmk*AU_PI_W_NMK(-1)+diff(log(AU_W))*100*(1-au_rho_wnmk)+res_AU_PI_W_NMK;
+	[blockname='',name='AU_PI_G']
+	AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub)+AU_PIBAR*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
+	[blockname='',name='AU_P_QG_L']
+	AU_P_QG_L =  au_piss_au+AU_P_QG_L(-1)+AU_PI_G-AU_PIBAR;
+	[blockname='',name='AU_GN_L']
+	AU_GN_L =  log(AU_G)+AU_P_QG_L/100;
 	[blockname='',name='AU_W']
 	diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)+au_w_slack*AU_U_GAP(-1)-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;
 	[blockname='',name='AU_RW_L']

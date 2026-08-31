@@ -187,6 +187,11 @@ AU_P_STAR_L
 // ---- T9 TRANCHE 2: the two NOMINAL expenditure levels whose deflator this block has ----
 AU_MN_L
 AU_IBN_L
+// ---- T13: the GOVERNMENT-DEFLATOR CASCADE, four rows, one chain ----
+AU_PI_W_NMK
+AU_PI_G
+AU_P_QG_L
+AU_GN_L
 ;
 
 varexo
@@ -211,6 +216,11 @@ AU_Y_GAP
 // exports.mod -- which carry their LAWS in the joint model -- run after this block.
 AU_M
 AU_IB
+// ⭑ T13: government final consumption, read by AU_GN_L. build_dbase.m:328, so cold-safe here
+// even though fiscal.mod -- which carries its LAW in the joint model -- runs after this block.
+AU_G
+res_AU_PI_W_NMK
+res_AU_PI_G
 res_AU_PQ
 res_AU_PQ_O
 res_AU_PIW_GAP
@@ -262,6 +272,14 @@ au_rho_pib
 au_alpha_pib
 au_beta_pib_m
 au_piss_au
+// ---- T13: the four government-deflator cascade constants. ALL READ from production via
+// pprod() and asserted to 1e-12 in prices.m; two of them are ZERO and are written OUT rather
+// than folded away (trap 11), so the equations keep production's shape and CONTROL T13-C3
+// FIRES the day production moves either off zero.
+au_rho_wnmk
+au_alpha_pg
+au_rho_pg
+au_prod_pub
 ;
 
 // ---- THE SHARED BELIEF CORE (register 1.-173): 88 % of the belief layer is the SAME states
@@ -803,6 +821,64 @@ model;
   // [F2] au_pac.mod:2917  ln_IBN = ln_IB + p_IB_level/100.
   [name='AU_IBN_L']
   AU_IBN_L = log(AU_IB) + AU_P_IB_L/100;
+  // ======================================================================
+
+  // ======================================================================
+  // [G] ⭑⭑⭑ T13 — THE GOVERNMENT-DEFLATOR CASCADE. Pre-registration:
+  // research/t9_2026-08-31/PREREG_T13_GOVT_DEFLATOR_CASCADE.md
+  //     pi_w_nmk (:2452) -> pi_g (:3107) -> p_Qg_level (:2117) -> ln_GN (:2921)
+  //
+  // ⛔⛔ TWO UNIT BRIDGES IN OPPOSITE DIRECTIONS IN ONE CHAIN, and that is the hazard this
+  // section was scoped around. Production's pi_w / pi_w_nmk / pi_g / pibar_au / pi_ss_au /
+  // p_Qg_level are ALL PERCENT (%/q), so [G2] and [G3] carry NO bridge at all. But the twin
+  // has NO VARIABLE HOLDING production's pi_w -- AU_W is the wage LEVEL, and wages.mod:49
+  // says it in its own words: "this LHS is diff(log(AU_W)), i.e. pi_w/100". So [G1] needs a
+  // visible x100, and [G4] the usual /100 the other way. ⭐ The x100 is NOT a new pattern
+  // here: AU_PIW_LIVE above already writes 100*(diff(log(AU_W)) - diff(AU_PROD_TR)).
+  // prices.m CONTROL T13-C2 asserts BOTH bridges STRUCTURALLY, by regexp over this file's
+  // code lines, built by CONCATENATION and never sprintf (trap 56).
+  //
+  // ⚠ AU_PIBAR HERE IS THE BELIEF FORM and is not cherrypicked, so the JOINT model takes the
+  // LIVE law from the policy block -- the identical standing AU_P_IB_L / AU_P_M_L /
+  // AU_P_STAR_L already have, and they are adjudicated PORT on it.
+  //
+  // ⚠⚠ DISCLOSED, NOT DISCOVERED LATER: pi_w_nmk and pi_g are LIVE in production and this
+  // chain sits on top of a wage host the coverage pin adjudicates PARTIAL. In the TWIN the
+  // chain is PORTED UNWIRED -- nothing reads any of the four -- which is the tranche's own
+  // falsifiable prediction, not a claim that the partiality does not matter.
+
+  // [G1] au_pac.mod:2452  pi_w_nmk = rho_wnmk*pi_w_nmk(-1) + (1-rho_wnmk)*pi_w + eps_wnmk.
+  // The PUBLIC-SECTOR wage follower: an AR(1) toward aggregate wage inflation.
+  [name='AU_PI_W_NMK']
+  AU_PI_W_NMK = au_rho_wnmk*AU_PI_W_NMK(-1)
+              + (1 - au_rho_wnmk)*100*diff(log(AU_W))
+              + res_AU_PI_W_NMK;
+
+  // [G2] au_pac.mod:3107  pi_g = rho_pg*pi_g(-1) + alpha_pg*(pi_w_nmk - prod_pub)
+  //                              + (1 - rho_pg - alpha_pg)*pibar_au + eps_pg.
+  // The GOVERNMENT consumption deflator: public wages plus a Baumol productivity term,
+  // anchored on the inflation target. ⛔ au_rho_pg = 0 and au_prod_pub = 0 in production, and
+  // BOTH ARE WRITTEN OUT rather than folded away -- the equation keeps production's shape and
+  // T13-C3 fires the day either moves.
+  [name='AU_PI_G']
+  AU_PI_G = au_rho_pg*AU_PI_G(-1)
+          + au_alpha_pg*(AU_PI_W_NMK - au_prod_pub)
+          + (1 - au_rho_pg - au_alpha_pg)*AU_PIBAR
+          + res_AU_PI_G;
+
+  // [G3] au_pac.mod:2117  p_Qg_level = p_Qg_level(-1) + (pi_g - pibar_au) + pi_ss_au.
+  // The government-deflator LEVEL accumulator -- the same family, sign and trending offset as
+  // AU_P_IB_L and AU_P_M_L above, with pi_g in place of pi_ib / pi_m. Residual-free.
+  [name='AU_P_QG_L']
+  AU_P_QG_L = AU_P_QG_L(-1) + (AU_PI_G - AU_PIBAR) + au_piss_au;
+
+  // [G4] au_pac.mod:2921  ln_GN = ln_G + p_Qg_level/100. Nominal government consumption.
+  // ⚠ Same LEVEL-BASE disclosure as [F]: AU_G is an ACTUAL level in $bn (build_dbase.m:328)
+  // where production's ln_G is a deviation accumulator, so this row carries the twin's base
+  // and its FIRST DIFFERENCE is production's exactly. T13-C1 tests the growth, not the level,
+  // and no normalising constant is invented.
+  [name='AU_GN_L']
+  AU_GN_L = log(AU_G) + AU_P_QG_L/100;
   // ======================================================================
 
 end;

@@ -9,21 +9,21 @@ edited after cutover carries nothing. These hashes are what make it evidence.
 SEALED: yes
   -- sealed at cutover. Any drift against the live reports is now a FAILURE.
 taken:  2026-09-01
-twin model consumption_joint.mod sha256: cf5337c07eab5f946a175a902cbbf43324516c7ae37636b49995cf9771a12938
-register: §1.-239 re-freeze (2026-09-01, T9 tranche 2) — the T9B battery set. Three rows landed (ln_d_iad_e -> AU_D_IAD_E, ln_MN -> AU_MN_L, ln_IBN -> AU_IBN_L), endo 321 -> 324. WHAT MOVED IN THE RECORD WAS READ BEFORE RE-FREEZING, and it is three things, none of them economics: (i) the dimension counts and the AUX_* bookkeeping derived from them (pf_phase0 321->324/256->259, pf_phase2 325->328 and its MCE-only/auxiliary partition, rb3a 363->366); (ii) SOLVER NOISE at 1e-15/1e-16 in relative residuals and identity controls, every one of them 5-7 orders inside its wall (pf_gates_twin ramp-A 7.36e-16 -> 5.71e-16, the CES reconstruction 2.665e-15 -> 3.553e-15, pf_monetary no-shock 6.517e-16 -> 7.859e-16); and (iii) ONE QUALITATIVE CHANGE, AND IT IS AN IMPROVEMENT: pf_e2_e3 k=8 goes stopping FALSE -> TRUE with its residual 5.772e-11 -> 8.490e-16, so the disclosed stall paragraph is gone and no k-leg stalls any more. The leg was already CORRECT under the R4-4 re-point (§1.-231) whose criterion is the correctness residual, so its ADJUDICATION is unchanged; the mechanism is that three more endogenous change the stacked Newton system size and it now reaches tolerance instead of stalling one iteration short. All eleven verdict tokens identical; diff_legs 136 legs IDENTICAL. Prior freezes: §1.-238 at bef03305 (T9A set), §1.-235 at a54ac065, §1.-232 at e5f605cb, the ORIGINAL §1.-122 last-certified-ll anchor at ca113981.
+twin model consumption_joint.mod sha256: d78171a9c36ebd441b4654ce02ab30d9fca2e77b07bc8f37a5ed750ac817b241
+register: §1.-241 re-freeze (2026-09-01, T13 the government-deflator cascade) — the T13A battery set. Four rows landed (pi_w_nmk -> AU_PI_W_NMK, pi_g -> AU_PI_G, p_Qg_level -> AU_P_QG_L, ln_GN -> AU_GN_L), endo 324 -> 328, exo 112 -> 114, param 680 -> 684. WHAT MOVED WAS READ BEFORE RE-FREEZING AND IT IS DIMENSION BOOKKEEPING AND NOTHING ELSE: pf_phase0 (324->328 endogenous, 112->114 exogenous, 259->263 comparison set), pf_phase2 (328->332 in the MCE extension plus AUX_* renumbering), rb3a (366->370). ⭐ pf_monetary_irf, pf_e2_e3 and pf_gates_twin show ZERO non-stamp drift this time — the PF solve is bit-stable across the landing, unlike the T9B set where the added variables shifted the stacked Newton residuals at 1e-16. No verdict, no wall, no economic quantity, no IRF peak. All eleven tokens identical; diff_legs 136 legs IDENTICAL even with two NEW EXOGENOUS SHOCKS added, which was the tranche prediction most at risk. Prior freezes: §1.-239 at 9938416c (T9B set), §1.-238 at bef03305 (T9A set), §1.-235 at a54ac065, §1.-232 at e5f605cb, the ORIGINAL §1.-122 last-certified-ll anchor at ca113981.
 
 file                               sha256                                                                bytes
-pf_phase0_report.txt               ca1200c2834e0419eb6b339d6a427256b7d359aadfcf5ffc4f33c132617cf38b       2911
-pf_phase2_report.txt               5ed36a366e6de5971f5a82f0809a06400ee99d65c5d390f4ea7ad497f44f4f0a      20647
-pf_monetary_irf_report.txt         d7c1efe5983af1b4b21658b7c6f0d7f5ccb6a18353a98068ef150353df913ede       8116
-pf_e2_e3_report.txt                30c7f3712bf6550b470a96a396411f707905970171165e59f756e8c3252c60dd       7359
-pf_gates_twin_report.txt           67ca240e2bef0bd49ec5126ac955ccb4a0923f13a164bebb51c820db4578ef51      14188
-pilot_gate_report.txt              ba034d6bfb82300dc4223bab912e953df6db01b1de99ae39a0e19d383de10013      12125
-monetary_irf_report.txt            86d3e37853f439d6b4a73920c56bb11b5f85c944646f27b373d7748cf913757d      16878
-tot_parking_report.txt             a45a7ca65e0140e3db82add65e1006f0d15b28a711e1e40a3ede702c42352c7e      15518
-govt_shock_report.txt              442d701d6cfa14a2d55946fdc5b63f3ca49f98a004ee58126228fa2075459aff       3753
-cutover_package_report.txt         f28bd99d405588b94db0c460e85cb8b8e0087a4556d9efb65517ce42f5d152cd      11390
-rb3a_probe_report.txt              4866deff6efb0fcb97b9df1ad4d34487c538c86ffb75a963e5bc70594b37a6b9       5967
+pf_phase0_report.txt               e3099c138c8a7d3d49b6875897858809d6b76b8023448dd97bf9161ba891d928       2911
+pf_phase2_report.txt               16445674637b2bcf020ddb7925246195b1f1f8a9bf3b1442c287ac28637657f9      20647
+pf_monetary_irf_report.txt         0f24bce3c54a812003024bf0d63a6d31c5c88388e169bdaa7c6946fb03bc3ddb       8116
+pf_e2_e3_report.txt                ae2fc8c60eb1e813b51f9f204e6062e18856c62154b6cb9e8824943073308317       7359
+pf_gates_twin_report.txt           c13e0236f9d675b687bd853c1aaadb3219e3f1ffe527295be55ce22494da72aa      14188
+pilot_gate_report.txt              2a4bf614e6e300277163fc77d04f682eab3ca9b2ada06eaa25aa9952be9a3f94      12125
+monetary_irf_report.txt            1fa78978a4f6a5c63347aee0929f77e751d12ef9724b9b05ba61e3e38d359f36      16878
+tot_parking_report.txt             d585e64163f5526a377d10e916904cdec67ae3eec6ec8e4ca61932dcb935e743      15518
+govt_shock_report.txt              c87db94dce310be7fcada7b3c2e159ed433fd5940245b024faa5aac143045ce4       3753
+cutover_package_report.txt         7d412fc1c65345ea6b4f6b7bc9c13326b5b515517c0e16901a5f71c1f3769e43      11390
+rb3a_probe_report.txt              f35ba88285547e87544fc692d7bef3641b750ad9190e04ff95182f7a671630ca       5967
 
 source paths (under dd_twin/):
   pf_phase0_report.txt               <- probes/pf_phase0_report.txt

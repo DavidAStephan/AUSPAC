@@ -1,3 +1,4 @@
+au_alpha_pg = 0.54;
 au_alpha_pib = 0;
 au_beta_pib_m = 0.0927;
 au_ecm_pac_pq = 0.2577;
@@ -18,7 +19,10 @@ au_pq_ulc = 1;
 au_pq_ulc_sr = 0.3488;
 au_pq_ygap_sr = -0.001303602058319039;
 au_price_tar_const = 5.699698067380041;
+au_prod_pub = 0;
+au_rho_pg = 0;
 au_rho_pib = 0.4659;
+au_rho_wnmk = 0.1957;
 au_tau_gst_rho = 0.9;
 au_tau_gst_y = 0.05;
 au_theta_yed = 0.4286;

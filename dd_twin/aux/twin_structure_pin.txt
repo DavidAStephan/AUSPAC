@@ -107,6 +107,19 @@ S3:AU_YHAT_US | EXPECTED | THE SPLIT IS CORRECT AND IS DISTRIBUTED ACROSS TWO BL
 S4:au_b_xres | EXPECTED | = production b_xres = 0 (au_pac.mod:2976). The s_gap leg of dln_x_res_use, which at 0 collapses the resource-export capacity term onto diff(AU_QNM_CYC) alone. Written with its visible PERCENT->FRACTION /100 bridge so the leg is portable the day production estimates it. Asserted in supply.m.
 S4:au_kappa_mqc | EXPECTED | = production kappa_mqc = 0 (au_pac.mod:3156). The mining-absorption leg of yhat_nm_dem. AU_QNM_ABS is built anyway (au_pac.mod:3154 is production's equation and rho_abs = 0.90 is real), so only its LOADING is zero — the state exists and moves. Asserted in supply.m.
 S4:au_theta_dem | EXPECTED | = production theta_dem = 0 (au_pac.mod:3150). The -theta_dem*yhat_nm_dem(-1) self-reference, i.e. demand error-correcting to potential. At 0 the demand aggregate is a driftless accumulation with NO error correction, which is production's own specification and is why AU_YHAT_NM_DEM's sd (0.0343) is larger than the output gap's (0.0100). Asserted in supply.m.
+
+# au_rho_pg / au_prod_pub — T13's government-deflator cascade (2026-09-01, §1.-241). BOTH are
+#   production's own zeros and both are WRITTEN OUT rather than folded away, so prices.mod [G2]
+#   keeps production's shape (trap 11's condition is satisfied: AU_PI_G's own lag exists, and
+#   au_prod_pub multiplies nothing that is missing).
+#   ⭐ THE ADJUDICATION IS NOT A PROMISE, IT IS A CONTROL. prices.m CONTROL T13-C3b asserts
+#   `pprod('rho_pg') == 0 && pprod('prod_pub') == 0` against the COMPILED PRODUCTION MODEL on
+#   every run — a RESTRICTION, not a threshold (the E-C1b pattern) — so the day production moves
+#   either off zero the block ABORTS with a message telling the reader to re-derive [G2]'s header
+#   before the cascade is trusted. That is why these are EXPECTED and not OPEN: the zero is
+#   production's, it is asserted live, and it cannot go stale silently.
+S4:au_rho_pg | EXPECTED | = production rho_pg = 0 (au_pac.mod:3107): the government deflator has NO own-lag there either, so pi_g is a static blend of public wages and the inflation anchor; written OUT at zero so [G2] keeps production's shape, and prices.m CONTROL T13-C3b asserts the production zero live on every run.
+S4:au_prod_pub | EXPECTED | = production prod_pub = 0 (au_pac.mod:3107): the Baumol public-productivity term is dead in production too, so alpha_pg*(pi_w_nmk - prod_pub) reduces to alpha_pg*pi_w_nmk; written OUT rather than dropped, and asserted live by the same CONTROL T13-C3b.
 # ---- M6 STAGE 8 ITEM C (2026-08-30): the BI-deflator's piQ weight -------------------------------
 # ⭑ THE CONTRAST WITH THE LEG NEXT TO IT IS THE ENTRY. AU_PI_IB has TWO zero-or-missing legs and
 # they are DIFFERENT CLASSES, which is exactly what trap 11's boundary is about:

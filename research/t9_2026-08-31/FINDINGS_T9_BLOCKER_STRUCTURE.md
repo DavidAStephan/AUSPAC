@@ -147,7 +147,21 @@ later move of either constant is visible instead of silent.
 the blocker list, which unblocks `share_g_nom` and `share_ig_nom` and removes one of the
 nine members of family B. **What it costs:** `exo 112 → 114` and four parameters.
 
-## §5 WHY THE CASCADE WAS NOT EXECUTED TONIGHT, STATED PLAINLY
+## §5 ⭐ SUPERSEDED THE SAME NIGHT — THE CASCADE WAS EXECUTED AFTER ALL (§1.-241)
+
+⚠ **This section's deferral was reversed within hours of being written, and the original
+reasoning is kept below rather than deleted.** The revision and its three reasons are in
+`PREREG_T13_GOVT_DEFLATOR_CASCADE.md` §0; in short: the deferral was mine and not the
+principal's, no §A fence covers the row, and there was no night's delay to be had — the
+instruction was to keep going. **T13 LANDED**: four rows, `COVERAGE 128 → 132/377 = 35.0 %`,
+`diff_legs` 136 legs IDENTICAL with two new exogenous shocks in the model, three guards fired
+after the battery and all three were adjudicated with reasons. ⭐ **`p_Qg_level` has left the
+blocker list**, so family B below is now EIGHT members, not nine — and the ceilings in §1 are
+unchanged, which is the first test §1's closure arithmetic has passed across a landing.
+
+**The original reasoning, kept as written:**
+
+## §5 (as written) WHY THE CASCADE WAS NOT EXECUTED TONIGHT, STATED PLAINLY
 
 It is not a reporting port. `pi_w_nmk` and `pi_g` are **LIVE** in production, they sit on top
 of a wage host the pin adjudicates **PARTIAL**, they add two exogenous residuals, and the

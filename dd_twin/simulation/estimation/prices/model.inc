@@ -43,3 +43,15 @@ AU_MN_L = log(AU_M)+AU_P_M_L/100;
 [name='AU_IBN_L']
 AU_IBN_L = log(AU_IB)+AU_P_IB_L/100;
 
+[name='AU_PI_W_NMK']
+AU_PI_W_NMK = au_rho_wnmk*AU_PI_W_NMK(-1)+diff(log(AU_W))*100*(1-au_rho_wnmk)+res_AU_PI_W_NMK;
+
+[name='AU_PI_G']
+AU_PI_G = au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub)+AU_PIBAR*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
+
+[name='AU_P_QG_L']
+AU_P_QG_L = au_piss_au+AU_P_QG_L(-1)+AU_PI_G-AU_PIBAR;
+
+[name='AU_GN_L']
+AU_GN_L = log(AU_G)+AU_P_QG_L/100;
+
