@@ -1,6 +1,6 @@
 # ⭐⭐⭐ THE PRODUCTION-READINESS RUN. THE PRINCIPAL HAS COMMISSIONED **G10 ITSELF**: TAKE THE TWIN AS FAR TOWARD PRODUCTION-READY AS ONE SESSION CAN, **IMPLEMENTING YOUR OWN RECOMMENDATIONS AS YOU GO, WITHOUT PAUSING FOR REVIEW.** THIS DRIVER DEFINES WHAT "PRODUCTION READY" *MEANS* AS AN EIGHT-PART CHECKABLE EXIT TEST, THEN RUNS A SEVEN-PHASE LADDER AGAINST IT.
 
-<!-- repo-head: SEE §1, tree state SEE §1 | twin: endo 330 (aux 65) | exo 115 | param 683
+<!-- repo-head: 57f3f734 (tree CLEAN, pushed) | twin: endo 330 (aux 65) | exo 115 | param 683
      REGIME=0 | COVERAGE 133/377 = 35.3 % | written: 2026-09-01 -->
 
 **Invoke in a NEW session:** *"read and implement research/NEW_SESSION_PROMPT.md"*
@@ -132,12 +132,13 @@ useless.
 
 | | value | re-verify with |
 |---|---|---|
-| head | see `git log`; the tree should be **CLEAN** and pushed | `git status && git log --oneline -6` |
+| head | **`57f3f734`**, tree CLEAN, pushed. Before it: `4684a923` (driver) · `f2738333` (§1.-243 T16 STOP) · `e260fca1` | `git status && git log --oneline -6` |
 | twin | `endo 330 (aux 65) \| exo 115 \| param 683`; **COVERAGE 133/377 = 35.3 %**, UNADJUDICATED 126 | `check_coverage`, `twin_model_object.json` |
-| guards | **12 PASS + A GREEN + H PASS**, X 1 (`beta_ct`), Z 33 by design, **U FAIL + W FAIL deliberately** (PHASE 0 clears them) | `zsh dd_twin/aux/run_guard_sweep.sh` |
+| guards | **13 PASS + A GREEN + H PASS** (16 total), X 1 (`beta_ct`), Z 33 by design, **U FAIL + W FAIL deliberately** (PHASE 0 clears them) | `zsh dd_twin/aux/run_guard_sweep.sh` |
 | walls | triple **0.0004 / 0.0072 / 0.0066** vs 0.013 / 0.022 / 0.020 — PASS | the coherence probe |
 | ⚠ PF | **1 abort**: `PF PHASE-2 PROBE: FAIL`, a negative control that flipped. **Fully attributed** — see S0.2 | `dd_twin/probes/pf_phase2_report.txt` |
-| the last three sessions | §1.-243 (T16 `pv_yh` + T17 + T18 scoping, a STOP commit) · §1.-244 (U1/U2/U3) | `research/open project issues.md` |
+| the last two entries | **§1.-243** (T16 `pv_yh` + T17 + T18 scoping — a **STOP** commit) · **§1.-244** (U1 Check H + U2 the `AU_I10Y_GAP` reduction + U3 the knife-edge audit) | `research/open project issues.md` |
+| ⭐ one run owed | `research/u1_2026-09-01/u2_i10y_park_probe.m` is **written and unrun** — one MATLAB run decides whether the −0.103 park is structural or a calibrated residual. Cheap; do it early | the probe |
 
 **Read before planning:** `research/t16_2026-09-01/STOP_REPORT.md` (the T16 ask, and the P4 kill),
 `research/u1_2026-09-01/FINDINGS_U1_U3.md` (Check H, the knife-edge audit, the `AU_I10Y_GAP`
