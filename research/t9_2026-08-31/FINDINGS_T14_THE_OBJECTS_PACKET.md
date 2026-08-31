@@ -76,9 +76,27 @@ non-mining VA deflator series, or rule that the twin will not carry one?
 Step 6, +10 rows, and it is neither a data blocker nor a ruling: the twin carries `AU_S_GAP`,
 a **gap**, where production carries the nominal exchange-rate **LEVEL** (`:2627`, a
 random-walk accumulator of the gap change plus `s_bar` plus a PPP anchor under `PPPANCHOR`).
-Everything it reads the twin already has. ⚠ It is the head of the FX/commodity price-level
+~~Everything it reads the twin already has.~~ ⚠ It is the head of the FX/commodity price-level
 chain (`pcm_aud_level`, `p_oil_aud_level`, `p_fuel_aud_level`, `pi_au_trad`), so its +10 is
 the chain, not the row.
+
+> ⛔⛔ **CORRECTION, 2026-09-01 (T18 scoping). THE STRUCK SENTENCE IS FALSE, AND IT CONTRADICTS
+> THIS PACKET'S OWN TABLE.** `e_level` reads five things and **two are absent**:
+> `pQ_level_nm_cyc` — adjudicated **SUBST** (`AU_PQ`, a CPI, stands in), and **SUBST does not
+> count for reachability**, so this row *is* behind the earned DATA blocker of §2.5 — and
+> `pcm_aud_level`, which the twin has no counterpart for. Both enter through **one** leg, the
+> PPP anchor, and it is **LIVE**: `au_pac.mod:39` sets `@#define PPPANCHOR = 1`.
+> ⭑ The **table above is right and this prose was wrong**: step 6 already sits *after* step 5
+> (`pQ_level`), which is exactly the dependency the sentence denies. **Where a packet's prose
+> and its own table disagree, the table is the measurement.**
+> ⭑ What remains available is a **PARTIAL** port with the PPP leg dropped — buildable today,
+> and `PARTIAL` counts for reachability — but it removes production's **only** level anchor on
+> a random-walk accumulator, leaving the twin's nominal FX level with no long-run tie to
+> relative prices. That is a live-channel change and belongs to §5's data decision, not to an
+> agent. Full working: `research/t16_2026-09-01/FINDINGS_T18_E_LEVEL_SCOPING.md`.
+> ⚠ That memo also records, and refutes, a **cycle** claim of its own author's: `e_level` ↔
+> `pcm_aud_level` is **not** a cycle (`wave` 1 and 2, `scc` empty), because `wave` relaxes lag
+> edges where `blocker` does not.
 
 ### 2.5 The three that are already ruled, and stay ruled
 | object | status | consequence |

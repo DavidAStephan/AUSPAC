@@ -161,14 +161,45 @@ fprintf('STEP L1 mining: au_s_rent_m %.4f au_ibm_cf_load %.4f; unfold BIT-EXACT 
         pval('au_s_rent_m'), pval('au_ibm_cf_load'), pval('theta_ibm'), std(l1_cff));
 
 % ---- ⭐ M6 STAGE 8b TRANCHE 1: production's ln_K_m (au_pac.mod:2410), the mining capital LEVEL.
-% Accumulated from AU_DLN_KM, which the twin already ports as production's dln_k_m. Zero start:
-% the object is a de-drifted-free LEVEL whose own level is never read (it is UNWIRED), so only its
-% increments carry meaning. ⛔ Built here, ABOVE the dyn_ols call (run-rule 11) and BELOW the dbase
-% load that supplies AU_DLN_KM (run-rule 29).
+% Accumulated from AU_DLN_KM. Zero start: the object is a LEVEL whose own level is never read (it
+% is UNWIRED), so only its increments carry meaning. ⛔ Built here, ABOVE the dyn_ols call
+% (run-rule 11) and BELOW the dbase load that supplies AU_DLN_KM (run-rule 29).
+%
+% ⭐⭐⭐ THE RE-TREND RATE IS au_g_km AND NOT au_g_y — CORRECTED 2026-09-01 (U1), AND CHECK H IS
+% WHAT FOUND IT. This line was written at §1.-204 (STAGE 8b, commit 6d8b112b) against the
+% equation as it then stood, which re-trended at au_g_y. ⛔ BGP2 (§1.-222..-225, commit
+% 1cc38a7e) MOVED THE EQUATION TO au_g_km AND DID NOT MOVE THIS LINE — the `.m`/`.mod`
+% replication rule (run-rule 8) missed by one file, which is precisely Check H's founding class.
+% ⭑ WHY au_g_km IS THE RIGHT RATE HERE, THOUGH PRODUCTION USES g_y: production's ln_K_m
+% (au_pac.mod:2411) re-trends a RAW dln_k_m at g_y, but BGP2 DE-DRIFTS the twin's AU_DLN_KM by
+% au_g_km/100 (mining.mod:337), so the level must RE-TREND at THE SAME RATE or it is not the
+% capital level at all — mining.mod:416 says exactly that. The de-drift and the re-trend are one
+% decision, and CONTROL 8b-C5 below reads the rate OUT OF THE .mod rather than trusting this line.
+% ⚠ MEASURED COST OF THE MISMATCH, exactly: (au_g_km - au_g_y)/100 = -0.0020026 per quarter, which
+% is Check H's reported max residual 2.003e-03 to five significant figures, and the identical
+% 0.0020026 that has been sitting in every PF Newton-failure diagnostic since 08-31.
 b8_dkm = dbase.AU_DLN_KM.data;
-b8_inc = b8_dkm + pval('au_g_y')/100;
+b8_inc = b8_dkm + pval('au_g_km')/100;
 b8_inc(~isfinite(b8_inc)) = 0;
 dbase.AU_KM_L = dseries(cumsum(b8_inc), dbase.dates(1), 'AU_KM_L');
+% ---- ⭐⭐ CONTROL 8b-C5 (U1, 2026-09-01): THE HISTORY'S RE-TREND RATE IS READ OUT OF THE .mod.
+% The defect this replaces was invisible for a day because TWO FILES each held the rate and only
+% one was updated. So the rate is no longer asserted equal to a name typed here -- it is PARSED
+% from mining.mod's own AU_KM_L equation, and the history is rebuilt to match whatever that says.
+% ⚠ trap 56: the pattern is built by CONCATENATION, never through sprintf.
+c5_src = fileread('mining.mod');
+c5_eq  = regexp(c5_src, ['\[name=''AU_KM_L''\](.*?);'], 'tokens', 'once');
+assert(~isempty(c5_eq), '8b-C5: could not locate the AU_KM_L equation in mining.mod.');
+c5_rate = regexp(regexprep(c5_eq{1}, '\s+', ''), ...
+                 ['\+' '(au_g_[A-Za-z0-9_]+)' '/100'], 'tokens', 'once');
+assert(~isempty(c5_rate), ...
+    '8b-C5: mining.mod''s AU_KM_L equation has no `+ au_g_*/100` re-trend term to match.');
+assert(strcmp(c5_rate{1}, 'au_g_km'), ...
+    ['8b-C5: mining.mod re-trends AU_KM_L at `%s` but this history is built with au_g_km. ' ...
+     'The .m/.mod replication rule (run-rule 8) has been missed again -- rebuild the history ' ...
+     'from the .mod''s rate, do not change this assert.'], c5_rate{1});
+fprintf('8b-C5: AU_KM_L re-trend rate READ from mining.mod = %s (history matches)\n', c5_rate{1});
+
 % ⭐ CONTROL 8b-C4 -- an accumulator must accumulate: finite everywhere and NOT constant.
 b8_km = dbase.AU_KM_L.data;
 assert(all(isfinite(b8_km)), 'mining STAGE 8b: AU_KM_L is not finite');

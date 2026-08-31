@@ -1,0 +1,49 @@
+#!/bin/zsh
+# run_guard_sweep.sh — THE CANONICAL dd-twin GUARD SWEEP.
+#
+# ⭐⭐⭐ WHY THIS FILE EXISTS, and it is the fix for a root cause rather than for one guard.
+# Until 2026-09-01 the sweep list lived ONLY in the §E command block of
+# research/NEW_SESSION_PROMPT.md — a PROSE driver that is rewritten from scratch every
+# session. `check_identity_histories.py` (CHECK H) was never in that list, was in no other
+# automated path either (not run_step.sh, not run_block_check.sh, not .githooks/pre-commit),
+# and was therefore NEVER RUN. It had been FAILING since 2026-08-31: BGP2 moved the AU_KM_L
+# re-trend rate in mining.mod to au_g_km and left mining.m's history on au_g_y, so the
+# history disagreed with its own compiled equation by exactly (au_g_km - au_g_y)/100 =
+# -0.0020026 per quarter — the identical 0.0020026 that sat in every PF Newton-failure
+# diagnostic for a day while every other guard stayed green.
+#
+# ⛔ THE LESSON IS NOT "ADD CHECK H". It is that a list of guards kept in prose is a list
+# that silently shrinks. The list belongs in code, where a guard can only leave it by an
+# edit that shows up in a diff.
+#
+#   zsh dd_twin/aux/run_guard_sweep.sh
+#
+# Judge by the printed verdicts, never by the exit code (§1.-66). Guards that are FAILING
+# BY DESIGN at any moment (e.g. U and W between a landing and its re-pin) are still run and
+# still printed — this script states the state, it does not decide whether the state is ok.
+set -u
+cd "$(dirname "$0")/../.."
+
+GUARDS=(
+  check_belief_fidelity      # B  belief-vector fidelity vs production's frozen h
+  check_frozen_states        # F  a belief state the LIVE model cannot move
+  check_coverage             # C  the full-fidelity COVERAGE ratchet
+  check_provenance           # V
+  check_claim_names          # R
+  check_twin_claims          # T  absence-claims contradicted by the compiled model
+  check_cherrypick           # S
+  check_ledger_freshness     # L
+  check_twin_structure       # X  zero-loaded / structural ratchet
+  check_twin_alignment       # Y
+  check_param_shadowing      # D
+  check_equivalence          # Z  the DEFECT ratchet
+  check_twin_irf             # U  the twin-IRF pin
+  check_frozen_parity        # W  the SEALED parity record
+  check_zero_lock            # A
+  check_identity_histories   # H  ⭐ ADDED 2026-09-01 (U1). See the header. It was in NO path.
+)
+
+for g in "${GUARDS[@]}"; do
+  printf "%-28s " "$g"
+  python3 dd_twin/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1
+done

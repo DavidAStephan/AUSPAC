@@ -1,0 +1,57 @@
+====================================================================================================
+U3 — KNIFE-EDGE AUDIT: which twin guards sit close enough to a threshold to flip on noise?
+====================================================================================================
+flagging anything within 5 % of its threshold
+
+guard                    item                            current    threshold    margin  kind
+----------------------------------------------------------------------------------------------------
+pf_termpe (PF)           AU_PQ -> REAL                9.9500e-01   1.0000e+00     0.50%  BINARY + NARRATES  ⛔ KNIFE-EDGE
+F  frozen-states         n_nm INERT%                  2.0000e-01   2.1000e-01     4.76%  continuous  ⛔ KNIFE-EDGE
+pf_termpe (PF)           AU_PQ -> NOMINAL             7.0000e-01   1.0000e+00    30.00%  BINARY + NARRATES
+pf_termpe (PF)           AU_PQ -> NOMINAL             6.7400e-01   1.0000e+00    32.60%  BINARY + NARRATES
+pf_termpe (PF)           AU_PQ -> NOMINAL             6.5300e-01   1.0000e+00    34.70%  BINARY + NARRATES
+pf_termpe (PF)           AU_N -> REAL                 6.2200e-01   1.0000e+00    37.80%  BINARY + NARRATES
+pf_termpe (PF)           AU_N -> REAL                 6.1800e-01   1.0000e+00    38.20%  BINARY + NARRATES
+H  identity-histories    AU_HH_TARGET (ZIMIC)         1.0640e-01   2.1080e-01    49.53%  continuous
+H  identity-histories    AU_IH_TARGET (ZIMIC)         4.0310e-02   7.9920e-02    49.56%  continuous
+H  identity-histories    AU_PCOM_GAP (CONVENTION)     4.8260e-01   9.6520e-01    50.00%  continuous
+H  identity-histories    AU_IB_NM_TARGET (ZIMIC)      6.7810e-01   1.3566e+00    50.01%  continuous
+F  frozen-states         ib_nm INERT%                 4.8000e-01   1.0300e+00    53.40%  continuous
+BGP coherence            triple leg                   6.6000e-03   2.0000e-02    67.00%  continuous
+BGP coherence            triple leg                   7.2000e-03   2.2000e-02    67.27%  continuous
+pf_termpe (PF)           AU_HH_COR -> REAL            2.5400e-01   1.0000e+00    74.60%  BINARY + NARRATES
+pf_termpe (PF)           AU_HH_COR -> REAL            1.5400e-01   1.0000e+00    84.60%  BINARY + NARRATES
+pf_termpe (PF)           AU_IB_M -> REAL              1.2900e-01   1.0000e+00    87.10%  BINARY + NARRATES
+F  frozen-states         c INERT%                     4.5000e-01   4.6000e+00    90.22%  continuous
+pf_termpe (PF)           AU_HH_COR -> REAL            9.2000e-02   1.0000e+00    90.80%  BINARY + NARRATES
+F  frozen-states         ih INERT%                    9.1000e-01   1.1520e+01    92.10%  continuous
+pf_termpe (PF)           AU_IB_NM -> REAL             7.5000e-02   1.0000e+00    92.50%  BINARY + NARRATES
+F  frozen-states         pQ_nm INERT%                 7.5000e-01   1.0580e+01    92.91%  continuous
+pf_termpe (PF)           AU_IB_NM -> REAL             6.9000e-02   1.0000e+00    93.10%  BINARY + NARRATES
+pf_termpe (PF)           AU_IB_NM -> REAL             4.9000e-02   1.0000e+00    95.10%  BINARY + NARRATES
+pf_termpe (PF)           AU_HH_COR -> REAL            3.3000e-02   1.0000e+00    96.70%  BINARY + NARRATES
+pf_termpe (PF)           AU_IH -> REAL                3.2000e-02   1.0000e+00    96.80%  BINARY + NARRATES
+BGP coherence            triple leg                   4.0000e-04   1.3000e-02    96.92%  continuous
+pf_termpe (PF)           AU_N -> REAL                 1.7000e-02   1.0000e+00    98.30%  BINARY + NARRATES
+pf_termpe (PF)           AU_IH -> REAL                1.4000e-02   1.0000e+00    98.60%  BINARY + NARRATES
+pf_termpe (PF)           AU_IH -> REAL                1.3000e-02   1.0000e+00    98.70%  BINARY + NARRATES
+pf_termpe (PF)           AU_IB_NM -> REAL             5.0000e-03   1.0000e+00    99.50%  BINARY + NARRATES
+pf_termpe (PF)           AU_IB_M -> REAL              3.0000e-03   1.0000e+00    99.70%  BINARY + NARRATES
+pf_termpe (PF)           AU_IH -> REAL                2.0000e-03   1.0000e+00    99.80%  BINARY + NARRATES
+pf_termpe (PF)           AU_N -> REAL                 2.0000e-03   1.0000e+00    99.80%  BINARY + NARRATES
+H  identity-histories    AU_YH_INC_AGG (HEAD tail)    2.7760e-17   1.0000e-10   100.00%  continuous
+H  identity-histories    AU_S_H_GAP (HEAD tail)       0.0000e+00   1.0000e-10   100.00%  continuous
+H  identity-histories    AU_YH_DIS_REP (HEAD tail)    0.0000e+00   1.0000e-10   100.00%  continuous
+pf_termpe (PF)           AU_IB_M -> REAL              0.0000e+00   1.0000e+00   100.00%  BINARY + NARRATES
+
+⇒ 2 of 38 measurable margins are inside 5 %.
+   ⛔ pf_termpe (PF) / AU_PQ -> REAL: margin 0.50 %  (gObs +2.7981e-03)
+   ⛔ F  frozen-states / n_nm INERT%: margin 4.76 %  (monotone downward)
+
+GUARDS WITH NO CONTINUOUS MARGIN — listed, not omitted:
+   Z  equivalence       a COUNT of OPEN DEFECT rows (33) against a ratchet at ZERO — set-valued
+   T  twin-claims       a SET of unadjudicated claims — set-valued
+   C  coverage          COVERAGE >= 26 and UNADJUDICATED <= 324 — ratchets with enormous headroom
+   X  twin-structure    a SET of OPEN zero-loaded parameters
+   B  belief-fidelity   per-state ratio band (0.5, 2.0) with an H_FLOOR; margin is per-state and is reported by the guard itself as `ok`/`scale`
+   U/W                  currently FAILING BY DESIGN pending the T16 ruling — a margin is meaningless
