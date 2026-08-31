@@ -9,21 +9,21 @@ edited after cutover carries nothing. These hashes are what make it evidence.
 SEALED: yes
   -- sealed at cutover. Any drift against the live reports is now a FAILURE.
 taken:  2026-08-31
-twin model consumption_joint.mod sha256: 783895069131e5709fe16fb936ca9461ff5a8f25f3690975f52dc2c89a6db2e3
-register: §1.-235 re-freeze (2026-08-31, overnight T4) — the T4A battery set (the fiscal de-drift repair landed: B_F/B_G/B_H flow de-drifts on AU_G_QNM; 0 aborts, walls pass, ratchets at pin). Prior freezes: §1.-232 at e5f605cb (S12A set), the ORIGINAL §1.-122 last-certified-ll anchor at ca113981.
+twin model consumption_joint.mod sha256: 63926ee59685b2e64f39846ce89ae4e88994339f5a200a4f31c8e51062169ffb
+register: §1.-238 re-freeze (2026-08-31, T9 tranche 1) — the T9A battery set. The four REPORTING-ONLY division rows (yhat_{cst,gds,svc}_rep + yhat_sat_sum_rep) took the twin from 317 to 321 endogenous, and the ONLY content that moved in the record is that dimension count and the auxiliary-variable indices derived from it (pf_phase0 317->321 and 252->256, pf_phase2 321->325 plus AUX_* renumbering, rb3a 359->363). No verdict, no wall and no economic quantity moved; diff_legs is 136 legs IDENTICAL. Prior freezes: §1.-235 at a54ac065 (T4A set), §1.-232 at e5f605cb (S12A set), the ORIGINAL §1.-122 last-certified-ll anchor at ca113981.
 
 file                               sha256                                                                bytes
-pf_phase0_report.txt               58a1354c6596b110231b28d16c8650789581ceedd7635fa4922f63a5481b46d6       2910
-pf_phase2_report.txt               087c6ee6477e92177024d578b4896bc9d134b623264b7a2dbdb092da1164cec6      20636
-pf_monetary_irf_report.txt         a6f3fd32b261e06c9f1e0e1d63b8480aa9ce4e0ba7fc673199241b9d4da522e4       8116
-pf_e2_e3_report.txt                e962b6ea29a2c3a30084a838c6f1c0881f4a54136d0bc44c1baed2954921fd45       7609
-pf_gates_twin_report.txt           4447dab7ce4380364b6dda32f2ab0a9f9d92c2ca19aa2bb5fd5ba8af59157940      14188
-pilot_gate_report.txt              fd9664277f546222b15a486983731a2aaefb255b49f5801259c8695fbbbd0211      12125
-monetary_irf_report.txt            049f7a4dfd0b344c22cb6ee448b0edd54d0646a01d183f84b360c4074bebfd39      16878
-tot_parking_report.txt             51380b1d9c3c7c52cc29693cb72e7cfb8d9caaad847f40897986080b62c8be65      15518
-govt_shock_report.txt              6904f89f10eeedd98390b6fe6e0ee2e1184b236d3c58b8df5e40e6fd61536940       3753
-cutover_package_report.txt         0ee852babafc727768e72fb9ba5e4405d605fe1b64334449c820563a63ecee51      11390
-rb3a_probe_report.txt              6d89ae1d5e5d5ed00b167307148fa7c7b6a86748e9b9942171ac591ae6c0490b       5967
+pf_phase0_report.txt               0111ad2d1ca80a54d1cad750967d7884fb145a66d05be546aa72afb3bb3a305c       2910
+pf_phase2_report.txt               e5a2ebf04d6a07433edd9636d6d2bbcb13b43240d851ec2fc6d93c15c91653cf      20636
+pf_monetary_irf_report.txt         057d3de6b7beac7cf672bb1d06d7ecf9e35dcbddcce698a2a55abae9667bd2ae       8116
+pf_e2_e3_report.txt                6a82de5cb2f1b6fde565777fb8c47e88b71300f8af30ac04e09dce76c99ee036       7609
+pf_gates_twin_report.txt           942eb593469f28e2530962a929d4132d4cc064d4f3224c1a52500b145726d33f      14188
+pilot_gate_report.txt              0be306782fa4c8eab09fa158631ed15d94b9a6ae445c98d899b54770eb13850d      12125
+monetary_irf_report.txt            0ee8e3dc5eef6c63dcfa8b8b124c98ca94d27421eff5861b6f150b6962f65e56      16878
+tot_parking_report.txt             51ea26616f40e01ea91dc74be9af1cbdc689ee9e5c182267c4e6898e611ea238      15518
+govt_shock_report.txt              23182a6d71b2047b5f01bb383e1267cc20c8890ceac1662fe99ede7b7ca7462f       3753
+cutover_package_report.txt         32aa15aa07bf3d78126392adfa7b9a805290039aee5c7aac21b8d5d0408ea421      11390
+rb3a_probe_report.txt              461fd1a0e56915858270386a351d99df665d35697ed7db4e610a8d156a061883       5967
 
 source paths (under dd_twin/):
   pf_phase0_report.txt               <- probes/pf_phase0_report.txt

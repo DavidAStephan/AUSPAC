@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-08-31 22:41:02
+run stamp: 2026-08-31 23:17:00
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -255,6 +255,29 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   ⭐ THIRD EXACT MINING-CAPEX CANCELLATION IN THIS FILE (after AU_Q_NM_DEM_L and
   AU_Q_NMK_DEM_L): (o_div_ib/m_ib)*phi_mcapex_dom == o_div_ib, so dln_ib_m drops out
   of production's own equation. BOTH legs written anyway, on their precedent.
+
+=== T9 TRANCHE 1 (G13): THE THREE DIVISION REPORTING GAPS AND THEIR SUM ===
+  au_pac.mod:3165 yhat_cst_rep     -> AU_YHAT_CST_REP       (PORT)
+  au_pac.mod:3167 yhat_gds_rep     -> AU_YHAT_GDS_REP       (PORT)
+  au_pac.mod:3169 yhat_svc_rep     -> AU_YHAT_SVC_REP       (PORT)
+  au_pac.mod:3171 yhat_sat_sum_rep -> AU_YHAT_SAT_SUM_REP   (PORT)
+  REPORTING-ONLY in production too, and they read only objects this block already
+  carries (the three tilts above + AU_YHAT_NM_DEM). FRACTION throughout, no bridge.
+  ALGEBRAIC (no own lag), so no seed and none of the Check-H head artefact the tilts
+  needed the i0-1 seed for -- histories built by direct evaluation.
+  CONTROL T9-C1 (sat_sum collapses to the TILT SUM, an identity of sum s_div == 1:
+                 max|diff| = 2.776e-17, wall 1e-12)                       : PASS
+  CONTROL T9-C2 (and it is NOT vacuously zero: std = 2.077540e-02, floor 1e-6) : PASS
+  CONTROL T9-C3 (the four rows internally consistent: 0.0e+00)             : PASS
+  ⭐⭐ PRODUCTION CALLS yhat_sat_sum_rep AN "adding-up trap: == 0" AND IT IS NOT ZERO.
+  T9-C1 shows why: sum(s_div_*) = 1 EXACTLY, so the definition collapses to the sum of
+  the three tilts -- which E-C1b above already measured as NON-zero, because the o_div
+  partition fails on the c and x legs. So this row is the SIZE of that incompleteness,
+  and T9-C2 is the control that would have refused the row had it been vacuous.
+  ⛔ NOT TAKEN in this tranche: ln_q_{cst,gds,svc}_rep (au_pac.mod:3176-3180). They read
+  ln_QN_nm_cyc, production's NON-MINING capacity, and the twin's similarly-spelled
+  AU_QNM_CYC is the MINING time-to-build chain (mining.mod:368). A NAME COLLISION,
+  established by reading both equations rather than matching names (trap 42).
   ⛔ PORTED UNWIRED: nothing live reads any of the three.
 
 SUPPLY BLOCK: ESTIMATED

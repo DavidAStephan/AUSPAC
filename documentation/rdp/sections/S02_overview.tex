@@ -356,11 +356,16 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{317 endogenous variables} (252 declared, 65 preprocessor
+The twin compiles to \textbf{321 endogenous variables} (256 declared, 65 preprocessor
 auxiliaries), \textbf{112 exogenous shocks} and \textbf{680 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
 % ⛔ CHECK I. These five numbers are READ from dd_twin/aux/twin_model_object.json (counts:
-% endo 317, orig_endo 252, aux 65, exo 112, param 680) after the S10A battery (Stage 2:
+% endo 321, orig_endo 256, aux 65, exo 112, param 680) after the T9A battery (T9 tranche 1,
+% register §1.-238: four REPORTING-ONLY division rows — yhat_{cst,gds,svc}_rep and
+% yhat_sat_sum_rep — ported into supply.mod; endo 317 -> 321 and orig_endo 252 -> 256, with
+% aux, exo and param all unmoved because the rows are algebraic and carry no new parameter).
+% Prior vintage: "317 endogenous variables (252 declared, ...)" [superseded], correct for
+% exactly the S10A battery (Stage 2:
 % exo 111 -> 112 is AU_G_QNM, the demand identity's one-rate series exogenised; param
 % 681 -> 680 is au_g_qnm retired — PREREG_S10_ONE_RATE.md).
 % Prior vintage: "111 exogenous shocks and 681 parameters" [superseded], correct for
@@ -527,6 +532,38 @@ per cent are ordinary.%
 % in the guard set reads an adjective.  The twin reproduces the \emph{ll} model's long-run supply arithmetic closely
 and its short-run demand transmission poorly, and the reader should treat those two facts
 separately.
+
+\paragraph{The de-drift repairs, and the coherence walls that now hold.}
+A second round of work on the twin, completed 2026-08-31, was not about closing the parity gap
+above but about a different and more basic property: whether the twin's \emph{projection} grows
+coherently.  Four seams were found in which a rate constant had been frozen into an identity
+where a live series belonged --- world demand, import absorption, the demand identity's own
+growth rate, and the fiscal flow accumulators --- and each was repaired by pointing the identity
+at the series rather than at the constant, under a written pre-registration with a control that
+had to fail before the repair could be believed.%
+% ⛔ Register \S1.-228 (S1, world demand), \S1.-229 (S2, import absorption), \S1.-230 (S10, the
+% one-rate demand identity: AU_G_QNM exogenised, au_g_qnm retired), \S1.-235 (T4, the B_F/B_G/B_H
+% fiscal flow de-drifts). Each carries a prereg + scored results file under research/. The T4
+% entry is the one to read first if only one is read: its P2 kill FIRED, and the attribution that
+% followed named a SECOND class the prereg had mis-attributed.
+\ These are fidelity restorations, not tuning: the histories are bit-identical
+across every repair --- asserted at the seam --- so no estimate in the twin was re-fitted and
+none became sample-invalid.  What changed is the environment the estimated and ported speeds
+operate in on a counterfactual path.
+
+The result is a three-part balanced-growth coherence check that now passes on walls it did not
+previously meet.  On the twin's no-shock trend-on projection the economy-wide gap between
+potential and expenditure growth is \textbf{0.0005} per cent per quarter against a wall of
+0.013; the gap between potential and sector value-added growth is \textbf{0.0072} against 0.022;
+and the gap between sector value-added and sector potential is \textbf{0.0066} against 0.020.%
+% ⛔ CHECK U. All three READ from dd_twin/probes/bgp_coherence_probe_report.txt, whose generator
+% recomputes them on every battery; registered in check_twin_irf.py's claim registry IN THIS SAME
+% EDIT (the K3 rule: "a twin number in a .tex is registered IN THE SAME EDIT, or it is an
+% unguarded claim that LOOKS guarded"). The second and third walls were ARMED at M8A and S10
+% respectively -- they are recent, and they are walls, not comparator bands.
+\ ⚠ The third of these is measured at the \emph{sector} level and not economy-wide,
+because the twin carries no value-added aggregate distinct from its expenditure sum; the probe
+reports that limitation rather than hiding it.
 
 \paragraph{What this means for the rest of the paper.}
 Every parameter value, dimension, elasticity and impulse response reported below is computed on

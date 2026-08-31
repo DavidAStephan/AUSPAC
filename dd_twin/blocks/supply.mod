@@ -131,6 +131,12 @@ AU_NAIRU_REP
 AU_TILT_CST
 AU_TILT_GDS
 AU_TILT_SVC
+// ---- T9 TRANCHE 1 (G13's reporting-only rows): the three DIVISIONAL REPORTING GAPS and
+// their sum (au_pac.mod:3165, :3167, :3169, :3171). REPORTING-ONLY in production too. ----
+AU_YHAT_CST_REP
+AU_YHAT_GDS_REP
+AU_YHAT_SVC_REP
+AU_YHAT_SAT_SUM_REP
 ;
 
 varexo
@@ -898,6 +904,45 @@ model;
     + au_w_gi*au_o_svc_ib*(diff(log(AU_IG)) - au_g_g/100)
     + au_w_x *au_o_svc_x *(diff(log(AU_X))  - au_g_x/100)
     - au_s_div_svc*( diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1) );
+
+  // ---- T9 TRANCHE 1 (G13): the three DIVISIONAL REPORTING GAPS, and their sum ---------
+  // ⛔ REPORTING-ONLY, and that is production's own classification, not a twin convenience:
+  // au_pac.mod declares yhat_cst_rep/yhat_gds_rep/yhat_svc_rep/yhat_sat_sum_rep among its
+  // reporting variables and nothing live reads them. They re-split the MARKET demand-side
+  // output gap across production's three statistical divisions -- a proportional share
+  // s_div_div of the aggregate gap, plus that division's composition tilt above.
+  //
+  // ⛔ UNITS: FRACTION throughout, NO BRIDGE ANYWHERE, and a /100 here would be the error.
+  // The tilts are fraction/SS=0 (see [E]'s header) and AU_YHAT_NM_DEM is the fraction gap
+  // the same tilts subtract at au_theta_dem*AU_YHAT_NM_DEM(-1) two lines up.
+  //
+  // ⭑ ALGEBRAIC, no own lag: unlike the tilts these need no seed and have no head artefact,
+  // which is why supply.m builds their histories by direct evaluation rather than recursion
+  // (the Check H class the tilts' i0-1 seed exists for does not arise here).
+
+  // [E6] au_pac.mod:3165  yhat_cst_rep. Construction.
+  [name='AU_YHAT_CST_REP']
+  AU_YHAT_CST_REP = au_s_div_cst*AU_YHAT_NM_DEM + AU_TILT_CST;
+
+  // [E7] au_pac.mod:3167  yhat_gds_rep. Goods.
+  [name='AU_YHAT_GDS_REP']
+  AU_YHAT_GDS_REP = au_s_div_gds*AU_YHAT_NM_DEM + AU_TILT_GDS;
+
+  // [E8] au_pac.mod:3169  yhat_svc_rep. Services -- the largest, au_s_div_svc = 0.731419.
+  [name='AU_YHAT_SVC_REP']
+  AU_YHAT_SVC_REP = au_s_div_svc*AU_YHAT_NM_DEM + AU_TILT_SVC;
+
+  // [E9] au_pac.mod:3171  yhat_sat_sum_rep. ⭐⭐ PRODUCTION CALLS THIS THE "adding-up trap:
+  // == 0" AND IT IS **NOT** ZERO -- in production or here -- AND THIS BLOCK ALREADY MEASURED
+  // WHY. Because au_s_div_cst + au_s_div_gds + au_s_div_svc = 1 EXACTLY, the definition
+  // collapses algebraically to tilt_cst + tilt_gds + tilt_svc; and CONTROL E-C1/E-C1b above
+  // establishes that the o_div partition holds on the ib and g legs and FAILS on c (9.568e-02)
+  // and x (2.548e-01), because dln_Q_nm_dem carries sub-legs the tilts do not (the
+  // dwelling-rent term on consumption, the resource/agriculture terms on exports).
+  // ⇒ this row is the SIZE of that incompleteness, made visible. supply.m's CONTROL T9-C1
+  // asserts the collapse to 1e-12 and T9-C2 asserts the row is not vacuously zero.
+  [name='AU_YHAT_SAT_SUM_REP']
+  AU_YHAT_SAT_SUM_REP = AU_YHAT_CST_REP + AU_YHAT_GDS_REP + AU_YHAT_SVC_REP - AU_YHAT_NM_DEM;
   // ======================================================================
 
   // ======================================================================

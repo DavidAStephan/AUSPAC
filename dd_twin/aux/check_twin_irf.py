@@ -166,6 +166,22 @@ def authority():
             if m:
                 A[('p1pct', leg)] = (float(m.group(1)), None)
 
+    # ---- the BALANCED-GROWTH COHERENCE TRIPLE (bgp_coherence_probe_report.txt) --------
+    # ⭑ ADDED 2026-08-31 with T10, in the SAME EDIT as the RDP §2 paragraph that quotes these
+    # three numbers -- the K3 rule this registry's own S11 block states. All three are WALLED
+    # (0.013 / 0.022 / 0.020 %/q), so a doc left holding a superseded value would be claiming a
+    # wall result, which is the worst class of stale number this file exists to catch.
+    t = rd('probes/bgp_coherence_probe_report.txt')
+    if t is None:
+        missing.append('probes/bgp_coherence_probe_report.txt')
+    else:
+        for key, lhs in (('econ',   r'g\(POTENTIAL\) - g\(EXPENDITURE\)'),
+                         ('sector', r'g\(POTENTIAL\) - g\(sector VA\)'),
+                         ('trans',  r'g\(sector VA\) - g\(sector POTL\)')):
+            m = re.search(r'\|\s*%s\s*\|\s*=\s*([\d.]+) %%/q' % lhs, t)
+            if m:
+                A[('bgp', key)] = (float(m.group(1)), None)
+
     # ---- the PF horizon wall (pf_phase2_report.txt) ----------------------------------
     t = rd('probes/pf_phase2_report.txt')
     if t is None:
@@ -344,6 +360,19 @@ REGISTRY = [
      r'and \\textbf\{(\d+)\} of 83 relative-magnitude', ('sb', 't3out')),
     ('RDP twin pop multiplier', 'documentation/rdp/sections/S02_overview.tex',
      r'long-run output multiplier is \\textbf\{\$\+([\d.]+)\$ per cent\}', ('sb', 'pop gdp lr')),
+    # -- ⭑ T10 (2026-08-31): §2's de-drift paragraph quotes the BALANCED-GROWTH COHERENCE
+    #    TRIPLE. Registered in the same edit as the prose (K3). Each regex is anchored on its
+    #    own sentence clause, not on a bare number -- the §1.-133 lesson that an unanchored
+    #    claim regex in a file describing TWO models will happily guard the wrong one.
+    ('RDP coherence economy-wide', 'documentation/rdp/sections/S02_overview.tex',
+     r'potential and expenditure growth is \\textbf\{([\d.]+)\} per cent per quarter',
+     ('bgp', 'econ')),
+    ('RDP coherence sector VA', 'documentation/rdp/sections/S02_overview.tex',
+     r'potential and sector value-added growth is \\textbf\{([\d.]+)\} against 0\.022',
+     ('bgp', 'sector')),
+    ('RDP coherence transition', 'documentation/rdp/sections/S02_overview.tex',
+     r'sector value-added and sector potential is \\textbf\{([\d.]+)\} against 0\.020',
+     ('bgp', 'trans')),
     # -- S11's PROVENANCE paragraph repeats the three parity tallies. K3: a twin number in a
     #    .tex is registered IN THE SAME EDIT, or it is an unguarded claim that LOOKS guarded.
     ('RDP S11 T1 pass', 'documentation/rdp/sections/S11_properties.tex',

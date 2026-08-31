@@ -852,6 +852,64 @@ for k = 1:3
          'it to diff(...) alone is correct only while theta_dem == 0.'], tl_names{k}, z);
 end
 
+% ======================================================================================
+% ⭑⭑⭑ T9 TRANCHE 1 (G13's reporting-only rows) — THE THREE DIVISIONAL REPORTING GAPS AND
+% THEIR SUM (au_pac.mod:3165, :3167, :3169, :3171 -> AU_YHAT_{CST,GDS,SVC}_REP and
+% AU_YHAT_SAT_SUM_REP). Pre-registration:
+% research/t9_2026-08-31/PREREG_T9_TRANCHE1_YHAT_REP.md
+%
+% ⭑ ALGEBRAIC, so the histories are built by DIRECT EVALUATION, not recursion. That is not a
+% shortcut: these rows have no own lag, so they have no seed and none of the head artefact
+% the tilts' i0-1 seed exists for (Check H's class). Nothing to pin.
+% ⛔ FRACTION throughout; a /100 anywhere here would be the error, not the fix (trap 40).
+yr_names = {'AU_YHAT_CST_REP','AU_YHAT_GDS_REP','AU_YHAT_SVC_REP'};
+yr_nmdem = dbase.AU_YHAT_NM_DEM.data;
+yr_sum   = zeros(numel(yr_nmdem), 1);
+yr_tsum  = zeros(numel(yr_nmdem), 1);
+for k = 1:3
+    z  = tl_pfx{k};
+    tk = dbase.(tl_names{k}).data;
+    xr = pval(['au_s_div_' z])*yr_nmdem + tk;
+    dbase.(yr_names{k}) = dseries(xr, dbase.dates(1), yr_names{k});
+    yr_sum  = yr_sum  + xr;
+    yr_tsum = yr_tsum + tk;
+end
+yr_sat = yr_sum - yr_nmdem;
+dbase.AU_YHAT_SAT_SUM_REP = dseries(yr_sat, dbase.dates(1), 'AU_YHAT_SAT_SUM_REP');
+
+% ⭐⭐ CONTROL T9-C1 — STRUCTURAL, and it is an IDENTITY CONSEQUENCE of the port rather than a
+% threshold (rule 19 / trap 26). sum(au_s_div_*) == 1 EXACTLY (tl_sdiv, asserted above), so
+%   yhat_sat_sum_rep == (sum s_div)*yhat_nm_dem + sum tilt - yhat_nm_dem == sum tilt.
+% It fails on a mistyped s_div, a dropped term or a sign error. 1e-12 is an identity wall and
+% is NOT to be widened.
+yr_ok  = isfinite(yr_sat) & isfinite(yr_tsum);
+yr_c1  = max(abs(yr_sat(yr_ok) - yr_tsum(yr_ok)));
+assert(yr_c1 < 1e-12, ['supply T9-C1: AU_YHAT_SAT_SUM_REP does not collapse to the tilt sum ' ...
+    '(max|diff| %.3e). sum(s_div) = %.12f. The four new rows are not production''s.'], yr_c1, tl_sdiv);
+
+% ⭐⭐ CONTROL T9-C2 — AND IT MUST BE ABLE TO FAIL. Production's comment calls this row an
+% "adding-up trap: == 0". It is NOT zero, in production or here, and E-C1/E-C1b above already
+% measured why: the o_div partition holds on ib and g and FAILS on c and x. If this row were
+% identically zero the port would be vacuous AND E-C1b's reasoning would be falsified, so the
+% assertion below is the one that decides whether the row may land at all (prereg K3).
+% ⚠ Run-rule 20: the value is printed on PASS as well as failure (traps 45/48), so the next
+% marginal case is a measurement for free.
+yr_satstd = std(yr_sat(isfinite(yr_sat)));
+assert(yr_satstd > 1e-6, ['supply T9-C2 FIRED: AU_YHAT_SAT_SUM_REP is vacuously zero ' ...
+    '(std %.3e). The o_div partition has CLOSED -- the row is not a port, and supply.mod [E]''s ' ...
+    'E-C1b header has to be re-derived.'], yr_satstd);
+
+% ⭐ CONTROL T9-C3 — the definition itself, asserted so a later edit to one of the four cannot
+% silently desynchronise them from the row that sums them.
+yr_c3v = yr_sum - yr_nmdem - yr_sat;            % trap 26: no chained indexing on a call
+yr_c3  = max(abs(yr_c3v(isfinite(yr_sat))));
+assert(yr_c3 == 0, 'supply T9-C3: the four T9 rows are not internally consistent (%.3e)', yr_c3);
+
+fprintf(['T9 TRANCHE 1 supply: four REPORTING-ONLY division rows built. C1 collapse |diff| = ' ...
+         '%.3e (wall 1e-12); C2 std(sat_sum) = %.6e (floor 1e-6, and NON-ZERO is the result); ' ...
+         'C3 = %.1e\n'], yr_c1, yr_satstd, yr_c3);
+% ======================================================================================
+
 fprintf(['ITEM E supply: three division tilts built UNWIRED. theta_tilt = %.2f (AR %.2f); ' ...
          'sum s_div = %.12f; std = [%.4e %.4e %.4e]\n'], ...
         pval('au_theta_tilt'), tl_rho, tl_sdiv, tl_std(1), tl_std(2), tl_std(3));
@@ -1020,6 +1078,29 @@ fprintf(fid, '  (theta_dem = 0) and silently wrong the day it moves. E-C4 assert
 fprintf(fid, '  ⭐ THIRD EXACT MINING-CAPEX CANCELLATION IN THIS FILE (after AU_Q_NM_DEM_L and\n');
 fprintf(fid, '  AU_Q_NMK_DEM_L): (o_div_ib/m_ib)*phi_mcapex_dom == o_div_ib, so dln_ib_m drops out\n');
 fprintf(fid, '  of production''s own equation. BOTH legs written anyway, on their precedent.\n');
+
+fprintf(fid, '\n=== T9 TRANCHE 1 (G13): THE THREE DIVISION REPORTING GAPS AND THEIR SUM ===\n');
+fprintf(fid, '  au_pac.mod:3165 yhat_cst_rep     -> AU_YHAT_CST_REP       (PORT)\n');
+fprintf(fid, '  au_pac.mod:3167 yhat_gds_rep     -> AU_YHAT_GDS_REP       (PORT)\n');
+fprintf(fid, '  au_pac.mod:3169 yhat_svc_rep     -> AU_YHAT_SVC_REP       (PORT)\n');
+fprintf(fid, '  au_pac.mod:3171 yhat_sat_sum_rep -> AU_YHAT_SAT_SUM_REP   (PORT)\n');
+fprintf(fid, '  REPORTING-ONLY in production too, and they read only objects this block already\n');
+fprintf(fid, '  carries (the three tilts above + AU_YHAT_NM_DEM). FRACTION throughout, no bridge.\n');
+fprintf(fid, '  ALGEBRAIC (no own lag), so no seed and none of the Check-H head artefact the tilts\n');
+fprintf(fid, '  needed the i0-1 seed for -- histories built by direct evaluation.\n');
+fprintf(fid, '  CONTROL T9-C1 (sat_sum collapses to the TILT SUM, an identity of sum s_div == 1:\n');
+fprintf(fid, '                 max|diff| = %.3e, wall 1e-12)                       : PASS\n', yr_c1);
+fprintf(fid, '  CONTROL T9-C2 (and it is NOT vacuously zero: std = %.6e, floor 1e-6) : PASS\n', yr_satstd);
+fprintf(fid, '  CONTROL T9-C3 (the four rows internally consistent: %.1e)             : PASS\n', yr_c3);
+fprintf(fid, '  ⭐⭐ PRODUCTION CALLS yhat_sat_sum_rep AN "adding-up trap: == 0" AND IT IS NOT ZERO.\n');
+fprintf(fid, '  T9-C1 shows why: sum(s_div_*) = 1 EXACTLY, so the definition collapses to the sum of\n');
+fprintf(fid, '  the three tilts -- which E-C1b above already measured as NON-zero, because the o_div\n');
+fprintf(fid, '  partition fails on the c and x legs. So this row is the SIZE of that incompleteness,\n');
+fprintf(fid, '  and T9-C2 is the control that would have refused the row had it been vacuous.\n');
+fprintf(fid, '  ⛔ NOT TAKEN in this tranche: ln_q_{cst,gds,svc}_rep (au_pac.mod:3176-3180). They read\n');
+fprintf(fid, '  ln_QN_nm_cyc, production''s NON-MINING capacity, and the twin''s similarly-spelled\n');
+fprintf(fid, '  AU_QNM_CYC is the MINING time-to-build chain (mining.mod:368). A NAME COLLISION,\n');
+fprintf(fid, '  established by reading both equations rather than matching names (trap 42).\n');
 fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads any of the three.\n');
 
 fprintf(fid, '\nSUPPLY BLOCK: ESTIMATED\n');
@@ -1043,7 +1124,9 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      'AU_KDW_L', 'AU_DLN_YSTAR_DW_REP', 'AU_YHAT_NONFARM', 'AU_Q_DIV_L', ...   % M6 STAGE 8b
      'AU_Q_NMK_DEM_L', ...   % M6 STAGE 8b TRANCHE 2
      ... % ---- M6 STAGE 8 ITEM E: the three division composition tilts. RULE 15.
-     'AU_TILT_CST', 'AU_TILT_GDS', 'AU_TILT_SVC'}, false);
+     'AU_TILT_CST', 'AU_TILT_GDS', 'AU_TILT_SVC', ...
+     ... % ---- T9 TRANCHE 1 (G13): the three division reporting gaps + their sum. RULE 15.
+     'AU_YHAT_CST_REP', 'AU_YHAT_GDS_REP', 'AU_YHAT_SVC_REP', 'AU_YHAT_SAT_SUM_REP'}, false);
                                                                % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one
