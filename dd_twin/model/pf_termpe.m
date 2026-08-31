@@ -88,7 +88,7 @@ for k = 1:binfo.n_hosts
     K   = min(20, numel(dT));
     g_tail = mean(dT(end-K+1:end));                 % the OLD, self-referential estimate
     if strcmp(mode, 'structural')
-        g = pf_bgp_drift(dT, Tn);                   % nested below; asserts its own classification
+        g = pf_bgp_drift(dT, Tn, binfo.hosts{k}, binfo.target{k});   % nested below; asserts its own classification
     else
         g = g_tail;
     end
@@ -102,7 +102,10 @@ for k = 1:binfo.n_hosts
 end
 
 % ---- the structural BGP drift, classified per host and ASSERTED ----------------------
-    function g = pf_bgp_drift(dT, Tn)
+    function g = pf_bgp_drift(dT, Tn, hostnm, tgtnm)
+        % BGP2 diagnostics: the assert below now NAMES the host/target it fired on — its
+        % first firing (BGP2 run 4) burned a battery run identifying the host by hand.
+        if nargin < 3, hostnm = '?'; tgtnm = '?'; end
         iELS = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
         assert(~isempty(iELS), ...
             ['pf_termpe: AU_ELS_L is not in the MCE model, so the twin''s real balanced ' ...
@@ -124,10 +127,22 @@ end
         gObs = mean(dT(w(w <= numel(dT))));
         if abs(gObs - gR) <= abs(gObs - gN), g = gR; else, g = gN; end
         gap = abs(gN - gR);
-        assert(min(abs(gObs-gR), abs(gObs-gN)) < 0.45*gap, ...
-            ['pf_termpe: a host''s early-window drift (%.4e) is near NEITHER the real BGP ' ...
-             'rate (%.4e) nor the nominal one (%.4e). The real/nominal classification is not ' ...
-             'safe for it and PE* must not be pinned by this route until it is understood.'], ...
-            gObs, gR, gN);
+        if ~(min(abs(gObs-gR), abs(gObs-gN)) < 0.45*gap)
+            % BGP2/R2 diagnostics: the full drift PROFILE decides between "a transient the
+            % window has not outlived" (drift converging toward gR or gN late) and "a
+            % structurally mixed drift" (parked between them). Printed INTO the error so a
+            % failing battery run is itself the measurement.
+            wins = [0.10 0.25; 0.25 0.50; 0.50 0.75; 0.75 0.95];
+            prof = '';
+            for wi = 1:size(wins,1)
+                ww = round(wins(wi,1)*Tn):round(wins(wi,2)*Tn);
+                ww = ww(ww >= 1 & ww <= numel(dT));
+                prof = sprintf('%s  [%3.0f-%3.0f%%%%] %+.4e', prof, 100*wins(wi,1), 100*wins(wi,2), mean(dT(ww)));
+            end
+            error(['pf_termpe: host %s (target %s): early-window drift (%.4e) is near NEITHER the real BGP ' ...
+                   'rate (%.4e) nor the nominal one (%.4e). Classification unsafe; PE* must not be pinned by ' ...
+                   'this route until understood. DRIFT PROFILE:%s  [tail 20q] %+.4e'], ...
+                  hostnm, tgtnm, gObs, gR, gN, prof, mean(dT(end-min(19,numel(dT)-1):end)));
+        end
     end
 end

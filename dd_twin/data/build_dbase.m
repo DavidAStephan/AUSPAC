@@ -845,13 +845,19 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
 % (au_pac.mod:2409/2416/2464; every constant READ). De-drifted growth: dln_k_m = (1-d-g)*dln_k_m(-1)
 % + (d+g)*(dln_ib_m - g). Zero start (the first years biased toward zero; disclosed). The consumption
 % block reads AU_QNM_CYC (P52's phi_fo slice) BEFORE mining runs, so the state is born here.
-delta_k_m = pprod('delta_k_m'); g_y = pprod('g_y'); kappa_qk_m = pprod('kappa_qk_m');
+delta_k_m = pprod('delta_k_m'); kappa_qk_m = pprod('kappa_qk_m');
+% BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): the DLN_KM chain is de-drifted by the TWIN'S OWN
+% mining-capital BGP rate au_g_km = 0.175 (RBA, §1.-221) + derived g_LSUP — NOT production's
+% g_y = 0.75. The .mod law (mining.mod AU_DLN_KM/AU_KM_L) carries the same constant; mining.m
+% re-runs this recursion against the compiled value and asserts < 1e-9 (the residual-free seam).
+g_km = 0.175 + 100*mean(diff(AU_LSUP_L(isfinite(AU_LSUP_L))));
+assert(isfinite(g_km) && g_km > 0.3 && g_km < 0.8, 'BGP2: derived g_km = %.4f is implausible', g_km);
 w_ttb = arrayfun(@(k) pprod(sprintf('w_ttb%d', k)), 4:16);
 dln_ibm = [NaN; diff(log(AU_IB_M))];
 AU_DLN_KM = zeros(size(AU_IB_M));
 for t = 2:numel(AU_IB_M)
     if isfinite(dln_ibm(t))
-        AU_DLN_KM(t) = (1 - delta_k_m - g_y/100)*AU_DLN_KM(t-1) + (delta_k_m + g_y/100)*(dln_ibm(t) - g_y/100);
+        AU_DLN_KM(t) = (1 - delta_k_m - g_km/100)*AU_DLN_KM(t-1) + (delta_k_m + g_km/100)*(dln_ibm(t) - g_km/100);
     else
         AU_DLN_KM(t) = AU_DLN_KM(t-1);
     end

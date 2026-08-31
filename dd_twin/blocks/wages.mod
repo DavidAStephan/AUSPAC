@@ -102,7 +102,10 @@ au_w_rw_gap
 au_w_hom
 au_w_prod_tr
 au_wage_mspill
-au_g_y
+// BGP2 (2026-08-31): the mspill de-drift moves in LOCKSTEP with mining.mod's DLN_KM chain —
+// same constant (au_g_km, the twin's mining-capital BGP rate) in both blocks, or the
+// projection cancellation (dln IB_M − g − DLN_KM → 0) breaks and wages inherit a drag.
+au_g_km
 ;
 
 // Placeholders — every ported value is OVERWRITTEN by wages.m from model_object.json.
@@ -121,7 +124,7 @@ au_w_hom     = 1.0;
 au_w_prod_tr = 1.0;
 
 au_wage_mspill  = 0.007816;   // kappa_spill*share_n_m, OVERWRITTEN by wages.m
-au_g_y       = 0.75;       // production's g_y, %/q; the de-drift only (mining.mod:329's idiom)
+au_g_km      = 0.556;      // BGP2 placeholder; wages.m DERIVES 0.175 (RBA) + 100*mean(diff(AU_LSUP_L)) — mining.mod:329's idiom, same constant
 
 // The companion of the wage norm (kept for STEP 5 / the inversion; no PAC reads it now).
 var_model(model_name = esat_w, eqtags = ['AU_W_O']);
@@ -145,7 +148,7 @@ model;
   + au_w_slack*AU_U_GAP(-1)
   - au_w_rw_gap*diff(AU_RW_L(-1))
   - au_ecm_pac_w*AU_RW_L(-1)
-  + au_wage_mspill*(diff(log(AU_IB_M)) - au_g_y/100 - AU_DLN_KM)
+  + au_wage_mspill*(diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)
   + res_AU_W;
 
   // The O-target's structural equation (kept): the wage norm is the price level times

@@ -1,5 +1,5 @@
 dd-twin fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-08-31 10:08:44
+run stamp: 2026-08-31 13:19:18
 estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -121,7 +121,7 @@ above, not assumed). ⇒ STEP F cannot move TOTALGAP either. ⭐ The c_hat RE-MI
 what makes BOTH steps live: beta_cl 0.5135 / beta_ct 0.2735 / beta_cp 0.0937 /
 a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc direct.
 ⭐ CONTROLS (each must FAIL if the chain is inert): std(AU_WT_H_REAL_GAP) = 1.344135e-02,
-  std(AU_WEALTH_GAP) = 3.984861e-02. Both > 0. PASSED.
+  std(AU_WEALTH_GAP) = 3.995401e-02. Both > 0. PASSED.
 ⭐⭐⭐ CONTROL C3, ON THE DATA, AND IT FIRED ON ITS FIRST RUN — the abort is on the record.
   It guards the two seams where production's ln_c_level / ln_ih_level are STATIONARY
   SS=0 objects and the twin's AU_HH_COR / AU_IH are RAW TRENDING levels. Getting it
@@ -129,7 +129,7 @@ a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc dir
   forbids in terms ("the true ln_K_dw is I(1)/trending and must not enter a gap").
                     raw sd    raw drift   det sd    det drift
   log(AU_IH)        0.1921    +0.5597    0.1158    -0.2658
-  log(AU_HH_COR)    0.2682    +0.9092    0.0427    +0.1180
+  log(AU_HH_COR)    0.2682    +0.9092    0.0440    +0.1245
   ⛔⛔ MY FIRST C3 USED THE WRONG CRITERION and it is recorded, not quietly replaced:
   it asserted |slope(raw)| > 10*|slope(de-trended)| — a SLOPE RATIO, a poor proxy for
   stationarity. It aborted the block on AU_IH (ratio 2.1). Right outcome, wrong test.
@@ -292,10 +292,10 @@ PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
   au_w_qn_nmk              = +0.1849   <- production w_qn_nmk
   au_kappa_qk_g            = +0.1079   <- production kappa_qk_g
   DECLARED NORMALISATION, not a ported value (the au_yhat_nmdem_const idiom):
-  au_yhat_nmkdem_const     = +0.9153196757526553   <- zero-means the gap on history
+  au_yhat_nmkdem_const     = +0.9155185777914733   <- zero-means the gap on history
   history window: 1993Q3..2026Q1
-  CONTROL C-D1 (eps_nmk inversion EXACT: max |x| 2.168e-18 < 1e-12)          : PASS
-  CONTROL C-D1 POWER (same inversion at rho = 0: max |x| 2.499e-03 > 1e-6)   : PASS
+  CONTROL C-D1 (eps_nmk inversion EXACT: max |x| 1.735e-18 < 1e-12)          : PASS
+  CONTROL C-D1 POWER (same inversion at rho = 0: max |x| 2.542e-03 > 1e-6)   : PASS
   CONTROL C-D2 (AU_QN_NMK_L's law READS AU_K_G_L(-1) -- its first reader) : PASS
   CONTROL C-D3 (6 coefficients == pprod to 1e-12, worst 0.000e+00)            : PASS
   CONTROL C-D4 (AU_NMK_RESID still absent from build_dbase.m code)       : PASS

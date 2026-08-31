@@ -1,5 +1,5 @@
 au_ecm_pac_x = 0.3749;
-au_exp_tar_const = 4.354004868879771;
+au_exp_tar_const = 4.341892604159839;
 au_g_c = 0.75;
 au_g_g = 0.75;
 au_g_ib = 0.75;

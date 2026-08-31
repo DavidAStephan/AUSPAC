@@ -158,8 +158,9 @@ frep('  with which the twin''s own DATA agree to -0.0363 %%/q on the one like-fo
 frep('  (§1.-81; the g_pop/g_prod rows are an OBJECT MISMATCH and are not compared).\n');
 frep('  Which question the extrapolation should answer — "the regime the economy is in" or\n');
 frep('  "production''s calibration" — was a principal ruling, and §1.-83 RULED IT\n');
-frep('  (delegated): opts.eff_regime defaults to ''terminal'', ''full'' kept for\n');
-frep('  sensitivity. opts.trend itself stays default-FALSE.\n');
+frep('  (delegated): opts.eff_regime then defaulted to ''terminal'', ''full'' kept for\n');
+frep('  sensitivity; §1.-221 (2026-08-31) re-ruled the shipped default to ''rba''.\n');
+frep('  opts.trend itself stays default-FALSE.\n');
 frep('\n⚠ This probe is DIAGNOSTIC. It walls nothing, fixes nothing, flips no default.\n');
 frep('\nEFF REGIME PROBE: MEASURED\n');
 fclose(fid);

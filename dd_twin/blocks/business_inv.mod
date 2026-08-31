@@ -394,6 +394,15 @@ model;
   // drift: sd(diff) 0.008252 against AU_Y_GAP's 0.007489, a 1.10x change against 3.39x on the
   // three LEVEL legs. Production's :2231 is ((yhat_nm_dem(-1)-yhat_nm_dem(-2))/w_qn_nm)*b3_ib.
   + au_binv_ygap*diff(AU_YHAT_NM_DEM(-1))
+  // ⛔ R2 LEVEL LEG (au_binv_ylev*AU_YHAT_NM_DEM(-1)) LANDED HERE 2026-08-31 AND WAS REVERTED
+  // BY ITS OWN PRE-REGISTERED KILL CLAUSE THE SAME DAY (PREREG_R2_DEMAND_CLOSURE.md P4): at
+  // the 30-80q-half-life calibration (0.05/w_qn_nm) it pushed eps_c/business_investment from
+  // INSIDE the certificate band (+0.644 vs cert +0.615) to +0.735, regressing BOTH ratchets
+  // from pin (TOTALGAP 99->100, INSIDE 12->11). Good moves recorded in the same battery (two
+  // eps_s policy-rate legs flipped TOWARD the certificate; eps_tot_perm capex peak Q124->Q48).
+  // A resize that saves the ratchet (~0.025) provably misses the half-life window — the
+  // closure-speed-vs-band-fidelity trade is the PRINCIPAL'S, presented with the numbers.
+  // Do not re-land without a ruling.
   + au_binv_kacc*AU_Q_GAP(-1)
   + res_AU_IB_NM;
 

@@ -275,6 +275,17 @@ def comp_loadings(twin, aux):
             continue
         sm = re.match(r'h_pac_.+?_var_(.+)_lag_\d+$', pname)
         out.setdefault(sm.group(1) if sm else var, []).append(pname)
+    # F1b form (BGP1, 2026-08-31): production's OWN REGIME=0 mining equation feeds the -b0
+    # own-target slot a SCALED state -- h*(theta_ibm_cf*(1-s_rent_m)*pcom_level(-1)/100) at
+    # au_pac.mod:2396, "the COMMODITY COMPONENT of the target ... NOT the full ib_m_hat" --
+    # and the twin's patched joint carries the analogous bracketed form
+    # h*(au_ibm_cf_load*(1-au_s_rent_m)*AU_PCOM_L(-1)). The slot is attributed by its
+    # PARAMETER NAME; the bracket is production's state substitution, not a different loading,
+    # so the effective coefficient stays the h literal itself.
+    for t in re.finditer(r'(h_pac_[A-Za-z0-9_]+_var_[A-Za-z0-9_]+_lag_\d+)\s*\*\s*\(', m.group(1)):
+        pname = t.group(1)
+        sm = re.match(r'h_pac_.+?_var_(.+)_lag_\d+$', pname)
+        out.setdefault(sm.group(1) if sm else pname, []).append(pname)
     return out
 
 

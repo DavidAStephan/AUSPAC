@@ -32,6 +32,31 @@ for nm = {'lambda_pcom','rho_pcom','b_us_pcom','delta_k_m','g_y','kappa_qk_m'}
 end
 for k = 4:16, set_param_value(sprintf('au_w_ttb%d', k), pprod(sprintf('w_ttb%d', k))); end
 
+% ---- BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): au_g_km, the mining-capital BGP rate ----
+% DERIVED never typed (except the RBA 0.175, an imposed institutional assumption with its
+% citation, §1.-221): the rate mining capex grows at on the twin's OWN balanced path,
+% g_EFF(rba) + g_LSUP. Replaces production's au_g_y = 0.75 in the DLN_KM/KM_L chain and in
+% wages.mod's mspill de-drift (same constant in both blocks, guarded by Check D).
+g_km = 0.175 + 100*mean(diff(dbase.AU_LSUP_L.data(isfinite(dbase.AU_LSUP_L.data))));
+assert(isfinite(g_km) && g_km > 0.3 && g_km < 0.8, 'BGP2: derived au_g_km = %.4f is implausible', g_km);
+set_param_value('au_g_km', g_km);
+% ⛔ THE .mod<->HISTORY SEAM, GUARDED MECHANICALLY: the DLN_KM chain is residual-free, so the
+% law's constant and build_dbase's must be IDENTICAL. Re-run the recursion here with the
+% COMPILED constant over the stored history and assert against the stored series.
+dkm_chk = dbase.AU_DLN_KM.data; ibm_chk = dbase.AU_IB_M.data;
+dln_chk = [NaN; diff(log(ibm_chk))];
+rec = zeros(size(ibm_chk)); dkm_par = pval('au_delta_k_m'); gkm_par = pval('au_g_km');
+for t = 2:numel(ibm_chk)
+    if isfinite(dln_chk(t))
+        rec(t) = (1 - dkm_par - gkm_par/100)*rec(t-1) + (dkm_par + gkm_par/100)*(dln_chk(t) - gkm_par/100);
+    else
+        rec(t) = rec(t-1);
+    end
+end
+seam = max(abs(rec(isfinite(dkm_chk)) - dkm_chk(isfinite(dkm_chk))));
+assert(seam < 1e-9, ['BGP2 SEAM: the compiled au_g_km recursion does not reproduce the dbase''s ' ...
+    'AU_DLN_KM (max |diff| %.3e) — build_dbase.m and mining.mod carry DIFFERENT constants'], seam);
+
 % ---- ⭐⭐⭐ M6 STAGE 7 STEP J: production's CHINA IP GAP (au_pac.mod:3088) and its dln_pcom leg.
 % ⛔ coverage_map_pin.txt adjudicated dln_pcom PARTIAL on "no cn_gap series — a DATA blocker".
 % Production's own equation refutes it: cn_gap = rho_cn*cn_gap(-1) + eps_cn, SS = 0, EXACTLY TWO
@@ -474,15 +499,50 @@ fprintf(fid, '  PRODUCTION OWN /100 ON THE US-INFLATION LEG IS REPRODUCED VERBAT
 fprintf(fid, '  leg 100x smaller than the neighbouring commodity leg scale. dynare/ is READ-ONLY;\n');
 fprintf(fid, '  recorded so the question stays visible rather than silently fixed.\n');
 
-fprintf(fid, '\nMINING BLOCK: PORTED\n');
-fclose(fid);
-
 cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...
     {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_KM_L', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_CN_GAP', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', ...
      ... % M6 STAGE 8 DEEP PUSH, TRANCHE B1 -- rule 15 / trap 22: the name goes in THIS list
      ... % in the SAME EDIT as the equation, or the port reaches the joint model as a varexo
      ... % with every guard passing.
      'AU_P_OIL_USD_L', 'AU_P_FUEL_USD_L', 'AU_PCM_F_L'}, false);
+
+% ================= BGP1 (2026-08-31, PREREG_BGP_COHERENCE.md; production F1b) =================
+% The h expectation's own-target slot must be fed the COMMODITY COMPONENT of the target --
+% production's own REGIME=0 form, au_pac.mod:2396: the -b0 loading multiplies
+% theta_ibm_cf*(1-s_rent_m)*pcom_level(-1)/100, "what the companion actually forecasts, NOT
+% the full ib_m_hat". Its F1b comment names the failure the un-patched joint had: "Feeding it
+% the FULL target would cancel the EC completely and so ZERO the long-run effect of every
+% target driver the companion does not carry -- above all ln_Leff_cyc." The cherrypick's Zimic
+% rename (AU_IB_M_tmp->AU_IB_M_O) collapses belief-law and live-law into one symbol, so the
+% UNPATCHED unfolding fed the h literal the full trending target: measured, the host then has
+% NO balanced growth path and projection capex is EXACTLY FLAT (bgp_split_probe 2026-08-31,
+% register 1.-223(2)). The patch rewrites the generated .inc AFTER cherrypick, guarded both
+% sides; theta_ibm deliberately does not reach the joint (S7L1), so the joint-available bridge
+% au_ibm_cf_load*(1-au_s_rent_m) = theta_ibm is used and ASSERTED numerically first.
+assert(abs(pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')) - pval('theta_ibm')) < 1e-12, ...
+    'mining BGP1 patch: the joint-side bridge cf_load*(1-s_rent) no longer equals theta_ibm');
+incf = fullfile('..', 'simulation', 'estimation', 'mining', 'model.inc');
+inctxt = fileread(incf);
+oldterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*AU_IB_M_O(-1)';
+newterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*AU_PCOM_L(-1))';
+assert(count(inctxt, oldterm) == 1, ...
+    'mining BGP1 patch: expected exactly ONE pre-image in model.inc, found %d', count(inctxt, oldterm));
+inctxt = strrep(inctxt, oldterm, newterm);
+assert(count(inctxt, newterm) == 1 && count(inctxt, oldterm) == 0, ...
+    'mining BGP1 patch: post-image check failed');
+fh = fopen(incf, 'w'); fwrite(fh, inctxt); fclose(fh);
+
+fprintf(fid, '\nBGP1 F1b PATCH (2026-08-31): the h own-target slot in the cherrypicked\n');
+fprintf(fid, '  pac_expectation now multiplies the COMMODITY COMPONENT of the target,\n');
+fprintf(fid, '  au_ibm_cf_load*(1-au_s_rent_m)*AU_PCOM_L(-1) = %.4f*AU_PCOM_L(-1),\n', ...
+    pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')));
+fprintf(fid, '  production''s own REGIME=0 form (au_pac.mod:2396, the F1b comment). Unpatched,\n');
+fprintf(fid, '  the joint fed the FULL trending target into the -b0 slot and the host had no\n');
+fprintf(fid, '  balanced growth path (projection capex exactly flat). Guarded: pre-image\n');
+fprintf(fid, '  count==1, post-image count==1, bridge identity < 1e-12.\n');
+
+fprintf(fid, '\nMINING BLOCK: PORTED\n');
+fclose(fid);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('mining block: estimated, cherrypicked\n');

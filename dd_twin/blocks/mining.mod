@@ -121,6 +121,11 @@ au_rho_cn
 au_b_cn_pcom
 au_delta_k_m
 au_g_y
+// BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): the mining-capital BGP rate — the rate mining
+// capex grows at on the twin's OWN balanced path (RBA 0.175 + derived g_LSUP), replacing
+// production's au_g_y = 0.75 in the DLN_KM/KM_L chain. DERIVED in mining.m, never typed;
+// the literal below is a placeholder. au_g_y itself stays for any production-relative use.
+au_g_km
 au_kappa_qk_m
 au_w_ttb4
 au_w_ttb5
@@ -182,6 +187,7 @@ au_ibm_cf_load = 1.9898;
 au_ibm_leff = 1.0;
 // P63 placeholders (set by mining.m from model_object.json):
 au_lambda_q_us = 0.8057; au_lambda_pcom = 0.1; au_rho_pcom = 0.3839; au_b_us_pcom = 0.2895; au_delta_k_m = 0.0154; au_g_y = 0.75; au_kappa_qk_m = 0.51;
+au_g_km = 0.556;   // BGP2 placeholder — mining.m DERIVES 0.175 (RBA) + 100*mean(diff(AU_LSUP_L)) and overwrites
 // M6 STAGE 7 STEP J placeholders -- mining.m overwrites both from the compiled model.
 au_rho_cn = 0.365; au_b_cn_pcom = 1.0014;
 // M6 STAGE 8 B1 placeholders -- mining.m overwrites all four from the compiled model.
@@ -326,7 +332,9 @@ model;
   // quarter lags are DECLARED STATES with observed history (the P60 lesson: no inline lag
   // deeper than two). AU_QNM_CYC cumulates the de-drifted capacity growth (SS = 0).
   [name='AU_DLN_KM']
-  AU_DLN_KM = (1 - au_delta_k_m - au_g_y/100)*AU_DLN_KM(-1) + (au_delta_k_m + au_g_y/100)*(diff(log(AU_IB_M)) - au_g_y/100);
+  // BGP2: all three au_g_y slots (decay, weight, de-drift) move to au_g_km TOGETHER — the PI
+  // approximation is linearised around the rate capex actually grows at on the twin's BGP.
+  AU_DLN_KM = (1 - au_delta_k_m - au_g_km/100)*AU_DLN_KM(-1) + (au_delta_k_m + au_g_km/100)*(diff(log(AU_IB_M)) - au_g_km/100);
   [name='AU_DLN_KM_L1']
   AU_DLN_KM_L1 = AU_DLN_KM(-1);
   [name='AU_DLN_KM_L2']
@@ -405,7 +413,7 @@ model;
   // sits in a later 8b wave together with ln_pot_trend, whose UNIT CLASS cannot be settled until
   // exactly those readers exist. The equation lands; the wiring waits for the wave that needs it.
   [name='AU_KM_L']
-  AU_KM_L = AU_KM_L(-1) + AU_DLN_KM + au_g_y/100;
+  AU_KM_L = AU_KM_L(-1) + AU_DLN_KM + au_g_km/100;   // BGP2: re-trend matches the de-drift, so KM_L stays the true capital level
 
   // ==================================================================================
   // [B1] ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — THE THREE FOREIGN PRICE LEVELS.

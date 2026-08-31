@@ -200,3 +200,48 @@ mean "averages ACROSS the breaks and describes no regime the economy was ever in
   the above and still an open oddity.
 - **§3's 28× coupling stands** and is now *reinforced*: `au_g_world` must NOT be moved to 0.75 as a
   one-liner. It is the history constant, it is doing a job, and the BGP question was never its.
+
+---
+
+# ⭐⭐⭐ MEASUREMENT UPDATE (2026-08-31, later session) — THE TWO OPEN ITEMS ARE MEASURED ON THE SHIPPED PROJECTION. BOTH ARE LIVE, AND NEITHER IS WHAT THE PROSE ABOVE GUESSED.
+
+Instrument: `dd_twin/probes/bgp_split_probe.m` (pre-registered predictions in its header;
+report `probes/bgp_split_probe_report.txt`, controls P3/NC1/NC2 all held, run on the shipped
+`eff_regime='rba'` baseline, solves to Q400). `[stated]` throughout unless marked.
+
+## 1. The `AU_PROD_TR` price-target claim — SPLIT INTO A REFUTED HALF AND A MEASURED HALF
+
+- **The `[inferred]` W3d3/W3d4 route above is REFUTED, from evidence already on disk**:
+  `pf_gates_twin_report.txt` W3d3's own factor table shows `d(dAU_PROD_TR)` DECAYING
+  (1.877e-05 → 1.857e-06, Q190/Q50 ratio **0.099**) while the growing factor is the WAGE level.
+  A trend constant cancels in a deviation experiment (§1.-220's rule) — the history bias
+  cannot feed a deviation-based chain, and measured, it does not.
+- **But the split error IS live in the projection's own trend**: measured
+  `g(AU_PROD_TR) = +0.0958 %/q` against the RBA-implied 0.175 — because the projection extends
+  `AU_NSUP_L` (heads) at its full-sample mean **+0.4485** while `AU_EFF_L + AU_LSUP_L` carries
+  0.175 + 0.3810. P1's identity held (`g_EFF + g_LSUP − g_NSUP` = 0.1075, measured 0.0958,
+  within tolerance). **The per-head trend productivity the price/wage system sees is 0.096 %/q,
+  not the imposed 0.175 — the heads-vs-hours split error propagates forward through `g_NSUP`,
+  the same +0.123 pp/q participation drift §2 called indefensible over 190 quarters.**
+
+## 2. `AU_QNM_CYC` — NOT a plain defect. A false embedded assumption, live in BOTH directions
+
+- HISTORY (+0.2341 %/q): mining capex grew **+1.0489 %/q** in-sample against the de-drift
+  constant `au_g_y = 0.75` — the mining boom through production's own construction
+  (`build_dbase.m:866`, every constant READ). Not a coding error.
+- PROJECTION (**−0.3820 %/q, forever**): measured `g(dln AU_IB_M)` late = **+0.0000** — mining
+  capex is FLAT — so the de-drift reads 0 − 0.75 and the "cycle" drifts at
+  `au_kappa_qk_m × (0 − 0.0075)` = −0.3825 predicted, −0.3820 measured (P2 held).
+- **Why capex is flat is structural, not numerical**: the mining PAC's target-LEVEL forcing
+  cancels EXACTLY — `au_ecm_pac_mining = +0.1269` against the frozen
+  `h_pac_mining_var_AU_IB_M_O_lag_1 = −0.1269` (both production's own literals,
+  `consumption_joint.mod:1085/:1114`) — so `AU_IB_M` error-corrects to a CONSTANT while its
+  O-target grows with `AU_ELS_L` at unit elasticity (`au_ibm_leff = 1`). The GN correction
+  (0.1011) would give at most ~0.06 %/q growth; measured is 0.
+- ⇒ **The defect is the assumption `dln(AU_IB_M) = au_g_y` embedded in the de-drift — false in
+  history (faster) and in the projection (flat, structurally).** Any fix chooses what mining
+  capex should grow at in the twin's long run — a specification RULING (adjacent to the §2A
+  fork), not a mechanical repair. It enters the export target at `au_w_x_res = 0.5158`, so the
+  −0.38 %/q drift feeds a −0.197 %/q export-target trend leg. `[stated]` for the numbers;
+  the export-consequence arithmetic is composition, not a new run.
+

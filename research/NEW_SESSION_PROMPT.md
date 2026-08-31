@@ -1,5 +1,16 @@
 # ⭐⭐⭐ NEXT SESSION — **THE REMAINING WORKFLOW TO A PRODUCTION-READY TWIN. THE §2A ROOT CAUSE IS FULLY DIAGNOSED AND NEEDS A RULING, NOT MORE DIAGNOSIS.**
 
+> ⚠ **[superseded] PARTIALLY EXECUTED 2026-08-31 (register §1.-222 / §1.-223 — read those first).**
+> DONE: §3A's narrowing (**production's `yhat_nm_dem` parks too** — `theta_dem = 0` compiled, and
+> production's own committed `pf_phase0_results.mat` shows the gap at 37 % of peak @Q395 and
+> RISING; `research/yhat_park_ruling_2026-08-31/`) + both stale probe reports stamped; §3B's two
+> items MEASURED on the shipped projection (`probes/bgp_split_probe.m` — both LIVE:
+> `g(AU_PROD_TR)` 0.0958 vs 0.175, `g(AU_QNM_CYC)` −0.382 %/q; both fixes are RULINGS, evidence
+> in `bgp_audit_2026-08-31/FINDINGS_BGP_TRENDS.md`'s MEASUREMENT UPDATE); §3E's **guard U is
+> GREEN** (per-vintage S1 pins — the checker's own named design — plus corrected live claims in
+> README/S02/S11). REMAINING: the §2A ruling itself (A), the §3B ruling(s), §3C, §3D, W (blocked
+> on C/D), §3F, and §4's exit criteria incl. the un-diagnosed teardown segfault.
+
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin: endo 317 (aux 65) | orig_endo 252 | exo 109 | param 684 | repo-head: 3e1539ee | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-31 -->
 
 **Invoke in a NEW session:** *"read and implement research/NEW_SESSION_PROMPT.md"*

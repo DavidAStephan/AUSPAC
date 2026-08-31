@@ -1,5 +1,5 @@
 dd-twin wages — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host
-run stamp: 2026-08-31 10:08:39
+run stamp: 2026-08-31 13:19:12
 estimation range: target/companion 1995Q1..2025Q4 (the only estimated objects)
 
 WHY NOT A PAC HOST (wages.mod header): production's wage equation (au_pac.mod:2707) is a
@@ -15,8 +15,9 @@ this block's pibar indexation. The architecture kept here is production's own.
   au_w_slack               = -0.00183405663053 <- -kappa_w*pv_coef(b_u_gap)*1e-4 on AU_U_GAP(-1)
   au_w_rw_gap              = +0.0300000000   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)
   au_ecm_pac_w             = +0.0550000000   <- lambda_rw_lvl  on AU_RW_L(-1) = ln_rw_level(-1)
-  au_wage_mspill           = +0.007816   <- kappa_spill*share_n_m on (diff(log(AU_IB_M)) - au_g_y/100 - AU_DLN_KM)
-  au_g_y                   = +0.75   <- g_y, THE DE-DRIFT ONLY (mining.mod:329 idiom); no other leg reads it here
+  au_wage_mspill           = +0.007816   <- kappa_spill*share_n_m on (diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)
+  au_g_km                  = +0.549743053408994   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod
+  au_g_km                  = +0.549743053408994   <- BGP2: the twin's mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)
   PORT LANDED (live values equal production's to 1e-12) : true
   WALL — SLACK SIGN: au_w_slack < 0, a rise in unemployment must CUT wage growth : true
   gamma_w = 0 in production (asserted) -> no price-indexation leg.
@@ -33,19 +34,19 @@ this block's pibar indexation. The architecture kept here is production's own.
     diff(log(AU_W)) = pi_w/100. The two cancel EXACTLY, so au_wage_mspill is
     kappa_spill*share_n_m UNRESCALED. A /100 here would be 100x wrong, a *100 10000x.
   ⭑ THE DE-DRIFT IS REQUIRED: production's dln_ib_m has SS 0 (:2401 puts the drift in the
-    LEVEL); diff(log(AU_IB_M)) has SS au_g_y/100. Without the subtraction the leg would add
-    a CONSTANT +5.862e-05 to steady-state wage growth. mining.mod:329 de-drifts identically.
+    LEVEL); diff(log(AU_IB_M)) has SS au_g_km/100. Without the subtraction the leg would add
+    a CONSTANT +4.297e-05 to steady-state wage growth. mining.mod:329 de-drifts identically.
   C1 au_pac.mod:pi_w still carries kappa_spill*share_n_m (comments stripped) : true
      >> pi_w = lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * @{WAGE_PV} + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) - lambda_rw_lvl * ln_rw_level(-1) + eps_w;
   C2 BOTH production coefficients non-zero (else the leg does not exist)    : true
   C3 PIM IDENTITY on the twin's own history: the ported bracket equals
-     ((1-a)/a)*diff(AU_DLN_KM), a = delta_k_m + g_y/100 = 0.022900. max dev 2.2204e-16 : true
+     ((1-a)/a)*diff(AU_DLN_KM), a = delta_k_m + g_y/100 = 0.020897. max dev 1.4225e-16 : true
      (NC-1, RUN before this control was written: fed the UN-de-drifted growth the same
-      identity fails by 7.5000e-03 = exactly au_g_y/100, so C3 tests the OBJECT.)
-  C4 the bracket MOVES (a dead-channel guard): sd 0.082256 on history : true
-     leg sd = au_wage_mspill x that = 0.000643 fraction/q = 0.0643 pp/q of wage inflation
-  C5 STRUCTURAL DEBT GUARD: mining.mod:AU_DLN_KM still de-drifts by au_g_y/100 : true
-     >> AU_DLN_KM = (1 - au_delta_k_m - au_g_y/100)*AU_DLN_KM(-1) + (au_delta_k_m + au_g_y/100)*(diff(log(AU_IB_M)) - au_g_y/100);
+      identity fails by 5.4974e-03 = exactly au_g_km/100, so C3 tests the OBJECT.)
+  C4 the bracket MOVES (a dead-channel guard): sd 0.082478 on history : true
+     leg sd = au_wage_mspill x that = 0.000645 fraction/q = 0.0645 pp/q of wage inflation
+  C5 STRUCTURAL DEBT GUARD: mining.mod:AU_DLN_KM de-drifts by au_g_km/100, lockstep both sides : true
+     >> AU_DLN_KM = (1 - au_delta_k_m - au_g_km/100)*AU_DLN_KM(-1) + (au_delta_k_m + au_g_km/100)*(diff(log(AU_IB_M)) - au_g_km/100);
   ⚠ pi_w STAYS PARTIAL AND COVERAGE DOES NOT MOVE. coverage_map_pin.txt:105 names TWO
     differences; D2 closes only the first. The second — production's -kappa_w*pv_u_gap
     replaced by the one-lag au_w_slack*AU_U_GAP(-1) — is the belief-architecture row and is

@@ -380,8 +380,8 @@ def close(paper, live):
     return abs(float(paper) - float(live)) <= tol * (1 + 1e-9)
 
 
-def section1(A):
-    fails, checked, gaps = [], 0, []
+def section1(A, pin):
+    fails, checked, gaps, retired = [], 0, [], []
     for label, rel, pat, key in REGISTRY:
         path = os.path.join(REPO, rel)
         if not os.path.exists(path):
@@ -405,16 +405,26 @@ def section1(A):
         # ⚠ Sections 2 and 3 get away with the same heuristic only because their candidates are
         # DECLARATIONS and REPORT TOKENS, which do not attract correction notes.
         # ⇒ Retiring a section-1 claim needs an EXPLICIT PER-CLAIM VERDICT (Check T's
-        # twin_claims_pin.txt is the pattern in this repo), not a proximity test. That is a
-        # designed guard change and is NAMED for STAGE 8d rather than improvised here.
+        # twin_claims_pin.txt is the pattern in this repo), not a proximity test.
+        # ⭑ IMPLEMENTED 2026-08-31 per that note (the design the STAGE 8d deferral named): the
+        # pin key is  S1|<label>|<quoted-text>  -- the QUOTED VALUE IS PART OF THE KEY, so a pin
+        # retires exactly ONE vintage of one claim and self-expires the moment the document's
+        # number changes. Only HISTORICAL (a dated record of its own pass) and SUPERSEDED (a live
+        # doc deliberately quoting an old vintage, marked at the site) retire a stale claim, and
+        # a retired claim is PRINTED, never silent.
         quoted, (live, _) = float(m.group(1)), A[key]
         checked += 1
         if VERBOSE:
             print('    %-34s quoted %-12s live %s' % (label, quoted, live))
         if not close(quoted, live):
+            pkey = 'S1|%s|%s' % (label, m.group(1))
+            if pin.get(pkey) in ('HISTORICAL', 'SUPERSEDED'):
+                retired.append('  %-34s quoted %-12s vs live %-12s  pinned %s'
+                               % (label, quoted, live, pin.get(pkey)))
+                continue
             fails.append('  %-34s quoted %-12s vs live %-12s  [%s]'
                          % (label, quoted, live, rel))
-    return fails, checked, gaps
+    return fails, checked, gaps, retired
 
 
 # ==================================================== SECTION 2: the declared defaults
@@ -436,6 +446,10 @@ DEFAULTS = [
      r"if ~isfield\(opts, 'trend'\), opts\.trend = (\w+);", r'`opts\.trend` \(DEFAULT (\w+) since'),
     ('eff_regime', 'parity/twin_baseline.m',
      r"^\s{4}effreg = '(\w+)';", r"`opts\.eff_regime`[^\n]*DEFAULT '(\w+)'"),
+    ('nsup_mode', 'parity/twin_baseline.m',
+     r"^\s{4}nsupmode = '(\w+)';", r"`opts\.nsup_mode`[^\n]*DEFAULT '(\w+)'"),
+    ('qm_trend_mode', 'parity/twin_baseline.m',
+     r"^\s{4}qmmode = '(\w+)';", r"`opts\.qm_trend_mode`[^\n]*DEFAULT '(\w+)'"),
     ('rest_growth', 'parity/twin_baseline.m',
      r"^\s{4}restg = '(\w+)';", r"DEFAULT '(\w+)': flipped with wdr_window"),
 ]
@@ -444,7 +458,7 @@ DEFAULTS = [
 # CANDIDATE. Deliberately over-inclusive: a [superseded] marker is what retires one, and that
 # is adjudicated in the pin, not guessed here.
 CANDIDATE = re.compile(
-    r'(?i)(?:^|[^`\w])(res_carry|res_window|res_decay|opts\.trend|eff_regime|rest_growth)\b'
+    r'(?i)(?:^|[^`\w])(res_carry|res_window|res_decay|opts\.trend|eff_regime|rest_growth|nsup_mode|qm_trend_mode)\b'
     r'[^\n]{0,80}?\bdefaults?\b[^\n]{0,40}?'
     r"(?:'([a-z_]+)'|\b(\d+(?:\.\d+)?)\b|\b(true|false)\b)")
 
@@ -659,7 +673,7 @@ def main():
         return 1
     print('  authority: %d quantities read from the twin\'s own generated reports' % len(A))
 
-    f1, c1, gaps = section1(A)
+    f1, c1, gaps, retired = section1(A, load_pin())
     print('\n  S1 EXHIBIT NUMBERS: %d registry claim(s) checked' % c1)
     if gaps:
         print('    NOTE %d registry entr(ies) found no claim to check (registry drift, or the'
@@ -667,6 +681,11 @@ def main():
         print('    doc was reworded -- an unguarded claim is meant to be VISIBLE here):')
         for g in gaps:
             print('      - %s' % g)
+    if retired:
+        print('    NOTE %d stale claim(s) RETIRED by explicit per-vintage pin (printed, never'
+              % len(retired))
+        print('    silent; the pin self-expires if the document\'s number changes):')
+        print('\n'.join(retired))
     if f1:
         print('\n  S1 STALE:')
         print('\n'.join(f1))

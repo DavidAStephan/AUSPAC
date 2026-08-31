@@ -261,6 +261,9 @@ nat_ec_b = pval('au_ecm_pac_binv'); nat_L1_b = pval('au_ib_nm_pac_L1'); nat_yg_b
 set_param_value('au_ecm_pac_binv', pprod('b0_ib'));
 set_param_value('au_ib_nm_pac_L1', pprod('b1_ib'));
 set_param_value('au_binv_ygap',    pprod('b3_ib') / pprod('w_qn_nm'));
+% ⛔ R2's au_binv_ylev was set here 2026-08-31 and REVERTED by its pre-registered kill clause
+% the same day (see the host equation's comment in business_inv.mod). Do not re-land without
+% a ruling on the closure-speed-vs-certificate-band trade.
 pac.update.expectation('pac_binv');
 port_ok = abs(pval('au_ecm_pac_binv') - pprod('b0_ib')) < 1e-12 && abs(pval('au_ib_nm_pac_L1') - pprod('b1_ib')) < 1e-12 ...
        && abs(pval('au_binv_ygap') - pprod('b3_ib')/pprod('w_qn_nm')) < 1e-12 && abs(pval('au_ib_nm_pac_L2') - pprod('b2_ib')) < 1e-12 ...

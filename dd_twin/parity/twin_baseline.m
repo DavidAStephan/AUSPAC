@@ -299,8 +299,9 @@ if opts.trend
     % extrapolation in the log IS a constant growth rate. The drift is DERIVED from the
     % same history the inversion above uses — never typed, and never read from production.
     %
-    % ⚠ `opts.eff_regime` (§1.-82 ITEM 2; DEFAULT 'terminal' — RULED at §1.-83,
-    % principal-delegated "implement what you recommend" on the ITEM 2 measurement):
+    % ⚠ `opts.eff_regime` (§1.-82 ITEM 2; DEFAULT 'rba' since §1.-221 — the RBA's
+    % imposed 0.7 %/yr. 'terminal' was the default RULED at §1.-83, principal-delegated
+    % "implement what you recommend" on the ITEM 2 measurement, and stays a sensitivity mode):
     % `AU_EFF_L` is the wp1044 Eq-7 BROKEN deterministic trend (breaks 2002Q2 / 2008Q3
     % + COVID level shifts), so its full-sample mean drift averages ACROSS the breaks
     % and describes no regime the economy was ever in; the projection extrapolates the
@@ -388,6 +389,32 @@ if opts.trend
         assert(any(strcmp(restg, {'flat', 'bgp'})), ...
                'twin_baseline: opts.rest_growth must be ''flat'' or ''bgp''');
     end
+    % ⚠ `opts.nsup_mode` (BGP1, register §1.-223 follow-up; DEFAULT 'bgp' — RULED 2026-08-31,
+    % the principal's "one g_y* everywhere" package): the projection extends AU_NSUP_L (trend
+    % HEADS) at the SAME derived rate as AU_LSUP_L (trend HOURS), so hours-per-head and
+    % participation are CONSTANT in the long run and per-head trend productivity equals the
+    % imposed per-hour rate. The full-sample alternative ('sample', the pre-BGP1 behaviour)
+    % projects the sample's participation rise (+0.4485 vs 0.3810 %/q) forward for 190
+    % quarters, which is bounded above economically and put the price/wage system's
+    % AU_PROD_TR at 0.096 %/q against the RBA's 0.175 (bgp_split_probe, 2026-08-31).
+    nsupmode = 'bgp';
+    if isfield(opts, 'nsup_mode')
+        nsupmode = opts.nsup_mode;
+        assert(any(strcmp(nsupmode, {'sample', 'bgp'})), ...
+               'twin_baseline: opts.nsup_mode must be ''sample'' or ''bgp''');
+    end
+    % ⚠ `opts.qm_trend_mode` (BGP2, PREREG_BGP2_ONE_RATE.md; DEFAULT 'bgp' — RULED 2026-08-31,
+    % "everything grows at our assumed pop+prody rates"): the projection extends AU_QM_TREND
+    % at g_y* = g_EFF + g_LSUP, so the export target's capacity leg trends at the SAME rate as
+    % the rest of the economy. 'sample' keeps the history-ramp slope (production's g_qm = 0.75,
+    % which is production's OWN g_y and coheres only with production's BGP, not the twin's).
+    % The HISTORY ramp is untouched (the wdr_window precedent: projection rate, not history).
+    qmmode = 'bgp';
+    if isfield(opts, 'qm_trend_mode')
+        qmmode = opts.qm_trend_mode;
+        assert(any(strcmp(qmmode, {'sample', 'bgp'})), ...
+               'twin_baseline: opts.qm_trend_mode must be ''sample'' or ''bgp''');
+    end
     gder = struct();                       % per-series derived drifts, in loop order
     % ⚠ AU_QM_TREND joined this list at P64 (rule P64 §4(2)). It is the mining-capacity
     % TREND the export target reads at w_x_res, and P64 pass 1 declared it an ENDOGENOUS
@@ -397,7 +424,9 @@ if opts.trend
     % §1.-107's rule that a pinned leg must pin every option that gains a default). As an
     % exogenous its drift is DERIVED below from its own history like the rest — that
     % history is a deterministic g_qm ramp, so mean(diff(h)) IS g_qm/100, never typed.
-    TRENDS = {'AU_NSUP_L', 'AU_LSUP_L', 'AU_EFF_L', 'AU_WDR_L', 'AU_QM_TREND'};
+    % AU_LSUP_L is derived FIRST: AU_NSUP_L under nsup_mode='bgp' and AU_WDR_L under
+    % wdr_window='bgp' both read gder.AU_LSUP_L (order asserted at each use).
+    TRENDS = {'AU_LSUP_L', 'AU_NSUP_L', 'AU_EFF_L', 'AU_WDR_L', 'AU_QM_TREND'};
     for k = 1:numel(TRENDS)
         j = find(strcmp(exon, TRENDS{k}), 1);
         assert(~isempty(j), 'twin_baseline: %s is not an exogenous of the joint model', TRENDS{k});
@@ -419,6 +448,19 @@ if opts.trend
                    'only %d quarters — it is no longer a deterministic broken trend and the ' ...
                    'terminal-regime derivation does not apply'], runlen);
             g = gT;
+        end
+        if strcmp(TRENDS{k}, 'AU_NSUP_L') && strcmp(nsupmode, 'bgp')
+            % heads track hours (see the nsup_mode block above): the SAME derived g_LSUP,
+            % never a typed number.
+            assert(isfield(gder, 'AU_LSUP_L'), ...
+                   'twin_baseline: AU_NSUP_L must be derived after AU_LSUP_L');
+            g = gder.AU_LSUP_L;
+        end
+        if strcmp(TRENDS{k}, 'AU_QM_TREND') && strcmp(qmmode, 'bgp')
+            % the capacity ramp grows at the twin's own g_y* (see the qm_trend_mode block above)
+            assert(isfield(gder, 'AU_EFF_L') && isfield(gder, 'AU_LSUP_L'), ...
+                   'twin_baseline: AU_QM_TREND must be derived after AU_EFF_L and AU_LSUP_L');
+            g = gder.AU_EFF_L + gder.AU_LSUP_L;
         end
         if strcmp(TRENDS{k}, 'AU_WDR_L')
             switch wdrwin
@@ -459,9 +501,12 @@ init = dbase_mod(firstobservedperiod(dbase_mod):last);
 % are only resolved inside `if opts.trend`, so they are reported as 'n/a' when trend is off —
 % stating "the option did not apply" rather than quoting a default that never ran.
 desc = struct('res_carry', res_carry, 'res_window', res_window, 'res_decay', res_decay, ...
-              'trend', opts.trend, 'eff_regime', 'n/a', 'rest_g', 'n/a');
+              'trend', opts.trend, 'eff_regime', 'n/a', 'rest_g', 'n/a', 'nsup_mode', 'n/a', ...
+              'qm_trend_mode', 'n/a');
 if opts.trend
     desc.eff_regime = effreg;
     desc.rest_g     = restg;
+    desc.nsup_mode  = nsupmode;
+    desc.qm_trend_mode = qmmode;
 end
 end

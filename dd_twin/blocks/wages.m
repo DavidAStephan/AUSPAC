@@ -65,13 +65,26 @@ c1_ok   = ~isempty(regexp(pw_line, 'kappa_spill\s*\*\s*share_n_m', 'once'));
 assert(c1_ok, 'wages C1: au_pac.mod:pi_w no longer carries kappa_spill*share_n_m — the port is void.');
 
 % C5 — THE STRUCTURAL DEBT GUARD (§6.1's "guard the debt structurally").  The ported bracket
-% de-drifts diff(log(AU_IB_M)) by au_g_y/100 because production's dln_ib_m has SS 0 (:2401).
-% That is mining.mod:329's own convention, and this port is only correct while mining KEEPS it.
+% de-drifts diff(log(AU_IB_M)) by the SAME constant mining.mod's AU_DLN_KM uses — that shared
+% convention is the invariant, and this port is only correct while the two blocks move in
+% LOCKSTEP. ⚠ UPGRADED at BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): the constant is now
+% au_g_km (the twin's mining-capital BGP rate, RBA 0.175 + derived g_LSUP) in BOTH files —
+% production's au_g_y = 0.75 was the constant while production's BGP was the reference; the
+% principal's one-g_y* ruling moved it, and THIS control fired on the change exactly as
+% designed (BGP2 battery, first run — the abort is on record). The upgraded form asserts BOTH
+% halves of the lockstep, which the old one-sided form did not.
 mn_src  = regexprep(fileread('mining.mod'), '//[^\n]*', '');
 mn_line = regexp(mn_src, '^\s*AU_DLN_KM\s*=[^;]*;', 'match', 'lineanchors', 'once');
 assert(~isempty(mn_line), 'wages C5: mining.mod AU_DLN_KM equation not found');
-c5_ok   = ~isempty(regexp(mn_line, 'diff\(log\(AU_IB_M\)\)\s*-\s*au_g_y\s*/\s*100', 'once'));
-assert(c5_ok, 'wages C5: mining.mod no longer de-drifts diff(log(AU_IB_M)) by au_g_y/100 — the wage spillover bracket is now mis-specified.');
+c5_ok   = ~isempty(regexp(mn_line, 'diff\(log\(AU_IB_M\)\)\s*-\s*au_g_km\s*/\s*100', 'once'));
+assert(c5_ok, 'wages C5: mining.mod no longer de-drifts diff(log(AU_IB_M)) by au_g_km/100 — the wage spillover bracket is now mis-specified.');
+% ⚠ regex lesson (BGP2 run 2 abort, on record): the bracket has NESTED parens
+% (diff(log(AU_IB_M)) ...), so '\([^)]*\)' truncates at the first ')' and misses au_g_km.
+% Match the whole source LINE carrying the mspill term instead.
+wg_src  = regexprep(fileread('wages.mod'), '//[^\n]*', '');
+wg_line = regexp(wg_src, '^[^\n]*au_wage_mspill\s*\*[^\n]*$', 'match', 'lineanchors', 'once');
+assert(~isempty(wg_line) && ~isempty(regexp(wg_line, 'au_g_km\s*/\s*100', 'once')), ...
+    'wages C5b: wages.mod''s mspill line does not carry au_g_km/100 — the lockstep is broken on the WAGES side.');
 
 port_w = struct( ...
     'au_w_pac_L1',  lambda_w, ...                      % 1:1 — lagged own wage inflation
@@ -80,8 +93,9 @@ port_w = struct( ...
     'au_w_slack',  -kappa_w * pv_bu * 1e-4, ...        % fraction->pp (x0.01) then percent->fraction (/100)
     'au_w_rw_gap',  lambda_rw, ...                     % 1:1 — on diff(AU_RW_L(-1)) = rw_gap(-1)
     'au_ecm_pac_w', lambda_rw_lvl, ...                 % 1:1 — on AU_RW_L(-1) = ln_rw_level(-1)
-    'au_wage_mspill',  kappa_spill * share_n_m, ...       % D2 — 1:1, NO net bridge (see below)
-    'au_g_y',       g_y_prod);                         % the DE-DRIFT only, %/q (mining.mod:329)
+    'au_wage_mspill',  kappa_spill * share_n_m);          % D2 — 1:1, NO net bridge (see below)
+% BGP2: au_g_y left the block (the de-drift is au_g_km now, set below); g_y_prod stays a
+% local for report prose only.
 
 if isfolder(sprintf('%s/+wages', pwd())), rmdir('+wages', 's'); end
 if isfolder(sprintf('%s/wages', pwd())), rmdir('wages', 's'); end
@@ -98,6 +112,9 @@ dyn_ols(dbase, {}, {'AU_W_O'}, {}, {{'au_w_o_drift', 'au_w_o_ar_L1'}}, rangeOLS)
 
 % ---- THE PORT (no NLS stage exists to order against) ----------------------------------
 for fn = fieldnames(port_w)', set_param_value(fn{1}, port_w.(fn{1})); end
+% BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): the mspill de-drift constant, IDENTICAL to
+% mining.m's derivation (0.175 RBA + derived g_LSUP); Check D guards the cross-block pair.
+set_param_value('au_g_km', 0.175 + 100*mean(diff(dbase.AU_LSUP_L.data(isfinite(dbase.AU_LSUP_L.data)))));
 port_ok = true;
 for fn = fieldnames(port_w)'
     port_ok = port_ok && abs(pval(fn{1}) - port_w.(fn{1})) < 1e-12;
@@ -105,15 +122,18 @@ end
 slack_ok = pval('au_w_slack') < 0;
 
 % ---- D2 CONTROLS ON THE DATA: is AU_DLN_KM the object the port assumes, and can it move? ---
-% The ported bracket is  (diff(log(AU_IB_M)) - au_g_y/100) - AU_DLN_KM, i.e. production's
+% The ported bracket is  (diff(log(AU_IB_M)) - au_g_km/100) - AU_DLN_KM, i.e. production's
 % (dln_ib_m - dln_k_m).  Given mining.mod:329's PIM  dln_k = (1-a)dln_k(-1) + a*dln_ib  with
-% a = delta_k_m + g_y/100, that bracket is IDENTICALLY ((1-a)/a)*diff(dln_k).  C3 checks the
-% identity on the twin's own history, so it tests the OBJECT and not the arithmetic: fed the
-% UN-de-drifted growth it fails by exactly au_g_y/100 = 7.5e-3 (negative control NC-1, run).
+% a = delta_k_m + au_g_km/100, that bracket is IDENTICALLY ((1-a)/a)*diff(dln_k).  C3 checks
+% the identity on the twin's own history, so it tests the OBJECT and not the arithmetic: fed
+% the UN-de-drifted growth it fails by exactly au_g_km/100 (negative control NC-1, run).
+% BGP2: BOTH the bracket's constant and the PIM's `a` moved to au_g_km with the dbase
+% construction — mixing the constants makes the identity fail by construction, which run 3 of
+% the BGP2 battery would have shown had the port_w crash not fired first.
 d2_ib   = dbase.AU_IB_M.data;
 d2_dk   = dbase.AU_DLN_KM.data;
-d2_a    = pprod('delta_k_m') + pprod('g_y')/100;
-d2_brk  = diff(log(d2_ib)) - pval('au_g_y')/100 - d2_dk(2:end);      % the ported bracket
+d2_a    = pprod('delta_k_m') + pval('au_g_km')/100;
+d2_brk  = diff(log(d2_ib)) - pval('au_g_km')/100 - d2_dk(2:end);     % the ported bracket
 d2_idn  = ((1 - d2_a)/d2_a) * (d2_dk(2:end) - d2_dk(1:end-1));       % the PIM identity
 d2_fin  = isfinite(d2_brk) & isfinite(d2_idn);
 d2_c3   = max(abs(d2_brk(d2_fin) - d2_idn(d2_fin)));                 % C3
@@ -158,8 +178,9 @@ fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_w) on diff(AU_PROD_TR) = dln_prod 
 fprintf(fid, '  %-24s = %+.14f <- -kappa_w*pv_coef(b_u_gap)*1e-4 on AU_U_GAP(-1)\n', 'au_w_slack', pval('au_w_slack'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)\n', 'au_w_rw_gap', pval('au_w_rw_gap'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_rw_lvl  on AU_RW_L(-1) = ln_rw_level(-1)\n', 'au_ecm_pac_w', pval('au_ecm_pac_w'));
-fprintf(fid, '  %-24s = %+.16g   <- kappa_spill*share_n_m on (diff(log(AU_IB_M)) - au_g_y/100 - AU_DLN_KM)\n', 'au_wage_mspill', pval('au_wage_mspill'));
-fprintf(fid, '  %-24s = %+.16g   <- g_y, THE DE-DRIFT ONLY (mining.mod:329 idiom); no other leg reads it here\n', 'au_g_y', pval('au_g_y'));
+fprintf(fid, '  %-24s = %+.16g   <- kappa_spill*share_n_m on (diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)\n', 'au_wage_mspill', pval('au_wage_mspill'));
+fprintf(fid, '  %-24s = %+.16g   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod\n', 'au_g_km', pval('au_g_km'));
+fprintf(fid, '  %-24s = %+.16g   <- BGP2: the twin''s mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)\n', 'au_g_km', pval('au_g_km'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
 fprintf(fid, '  WALL — SLACK SIGN: au_w_slack < 0, a rise in unemployment must CUT wage growth : %s\n', string(slack_ok));
 fprintf(fid, '  gamma_w = 0 in production (asserted) -> no price-indexation leg.\n');
@@ -175,18 +196,18 @@ fprintf(fid, '    and its leg carries an EXPLICIT *100 on a fraction bracket; th
 fprintf(fid, '    diff(log(AU_W)) = pi_w/100. The two cancel EXACTLY, so au_wage_mspill is\n');
 fprintf(fid, '    kappa_spill*share_n_m UNRESCALED. A /100 here would be 100x wrong, a *100 10000x.\n');
 fprintf(fid, '  ⭑ THE DE-DRIFT IS REQUIRED: production''s dln_ib_m has SS 0 (:2401 puts the drift in the\n');
-fprintf(fid, '    LEVEL); diff(log(AU_IB_M)) has SS au_g_y/100. Without the subtraction the leg would add\n');
-fprintf(fid, '    a CONSTANT %+.3e to steady-state wage growth. mining.mod:329 de-drifts identically.\n', kappa_spill*share_n_m*pval('au_g_y')/100);
+fprintf(fid, '    LEVEL); diff(log(AU_IB_M)) has SS au_g_km/100. Without the subtraction the leg would add\n');
+fprintf(fid, '    a CONSTANT %+.3e to steady-state wage growth. mining.mod:329 de-drifts identically.\n', kappa_spill*share_n_m*pval('au_g_km')/100);
 fprintf(fid, '  C1 au_pac.mod:pi_w still carries kappa_spill*share_n_m (comments stripped) : %s\n', string(c1_ok));
 fprintf(fid, '     >> %s\n', strtrim(regexprep(pw_line, '\s+', ' ')));
 fprintf(fid, '  C2 BOTH production coefficients non-zero (else the leg does not exist)    : %s\n', string(kappa_spill ~= 0 && share_n_m ~= 0));
 fprintf(fid, '  C3 PIM IDENTITY on the twin''s own history: the ported bracket equals\n');
 fprintf(fid, '     ((1-a)/a)*diff(AU_DLN_KM), a = delta_k_m + g_y/100 = %.6f. max dev %.4e : %s\n', d2_a, d2_c3, string(d2_c3ok));
 fprintf(fid, '     (NC-1, RUN before this control was written: fed the UN-de-drifted growth the same\n');
-fprintf(fid, '      identity fails by 7.5000e-03 = exactly au_g_y/100, so C3 tests the OBJECT.)\n');
+fprintf(fid, '      identity fails by %.4e = exactly au_g_km/100, so C3 tests the OBJECT.)\n', pval('au_g_km')/100);
 fprintf(fid, '  C4 the bracket MOVES (a dead-channel guard): sd %.6f on history : %s\n', d2_sd, string(d2_c4ok));
 fprintf(fid, '     leg sd = au_wage_mspill x that = %.6f fraction/q = %.4f pp/q of wage inflation\n', d2_leg, 100*d2_leg);
-fprintf(fid, '  C5 STRUCTURAL DEBT GUARD: mining.mod:AU_DLN_KM still de-drifts by au_g_y/100 : %s\n', string(c5_ok));
+fprintf(fid, '  C5 STRUCTURAL DEBT GUARD: mining.mod:AU_DLN_KM de-drifts by au_g_km/100, lockstep both sides : %s\n', string(c5_ok));
 fprintf(fid, '     >> %s\n', strtrim(regexprep(mn_line, '\s+', ' ')));
 fprintf(fid, '  ⚠ pi_w STAYS PARTIAL AND COVERAGE DOES NOT MOVE. coverage_map_pin.txt:105 names TWO\n');
 fprintf(fid, '    differences; D2 closes only the first. The second — production''s -kappa_w*pv_u_gap\n');

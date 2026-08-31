@@ -1515,9 +1515,14 @@ for the production model.**
   - ⚠ **THE §6.2 EXHIBIT IS RE-PINNED BY THIS PASS** [superseded — re-pinned again at §1.-137's
     consumption fidelity port] — twin-PF business inv −0.0703 @Q11 → −0.0783 @Q12, GDP −0.1554
     @Q20 → −0.1590 @Q19, parity-1 business inv 6.45 → 7.41 % of certified (+14.88 %). Every peak
-    keeps its SIGN and its `wall` column. **Prose quoting the old peaks is stale.** ⚠ **P49
-    (§1.-137) re-pinned the exhibit again**: business inv **−0.1049**, GDP **−0.1952**, parity-1
-    business inv **12.47 %** — read the live reports, never this paragraph, for current values.
+    keeps its SIGN and its `wall` column. **Prose quoting the old peaks is stale.** ⚠ P49
+    (§1.-137) re-pinned the exhibit a second time [superseded — re-pinned again after the RBA1
+    battery]: business inv −0.1049, GDP −0.1952, parity-1 business inv 12.47 %; RBA1 (§1.-221):
+    −2.4384 / −0.3747 / 178.63 %. ⚠ **The BGP1 battery (§1.-223 follow-up) re-pinned the
+    exhibit again**: business inv **−2.1165**, GDP **−0.3643**, parity-1 business inv
+    **176.16 %** — ⚠ these carry the STANDING `pf_monetary_irf` DIRECTION failure
+    (NEW_SESSION_PROMPT §3C; the frozen record shows the exhibit once passed) — read the
+    live reports, never this paragraph, for current values.
   - ⭑ **PREDICATE PROVENANCE TURNED AN UNPREDICTABLE NUMBER INTO A PREDICTED ONE, IN THREE PASSES.**
     Rule P16 §0.3 caught *before any run* that the "23.3 %" in circulation was measured at
     `res_window` = **1**, not the shipped **12**, so it predicted only the mover and the direction.
