@@ -1,5 +1,5 @@
 [name='AU_IMP_ECM']
-diff(log(AU_M)) = au_g_m/100+au_ecm_pac_m*(AU_M_O(-1)-log(AU_M(-1)))+au_m_pac_L1*(diff(log(AU_M(-1)))-au_g_m/100)+diff(AU_IAD_L)-au_g_iad+res_AU_M;
+diff(log(AU_M)) = au_g_m/100+au_ecm_pac_m*(AU_M_O(-1)-log(AU_M(-1)))+au_m_pac_L1*(diff(log(AU_M(-1)))-au_g_m/100)+diff(AU_IAD_L)-AU_G_IAD+res_AU_M;
 
 [name='AU_IMP_TARGET', rename='AU_M_tmp->AU_M_O']
 AU_M_O = res_AU_M_O+au_imp_tar_const+AU_IAD_L*au_m_abs+gamma_m_w*AU_S_GAP+chi_m_cyc_w*AU_YHAT_NM_DEM(-1);

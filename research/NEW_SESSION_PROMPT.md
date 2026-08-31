@@ -1,89 +1,77 @@
-# ⭐⭐⭐ NEXT SESSION — **S1 IS LANDED (the triple sits ≤ 0.036 %/q of g_y*). ONE DECISION GATES EVERYTHING: THE PF BATTERY ABORTS AT `pf_termpe`'s AU_PQ CLASSIFICATION (by 0.8 % of its gap). PRESENT §1's PACKET; ON THE RULING, EXECUTE IT, THEN S2 (the IAD seam).**
+# ⭐⭐⭐ NEXT SESSION — **S1+S2 ARE LANDED AND THE PF BATTERY IS CLEAN (0 aborts; both walls re-armed 0.013/0.116 and PASSING). EVERY REMAINING BGP GAP IS ONE OBJECT: THE HARDCODED-0.75 DEMAND CONSTANTS (g_c…g_m, g_qnm). PRESENT §1's ONE-RATE PACKET; ON THE RULING, EXECUTE IT (S10) — OTHERWISE S3 (§3C exhibits).**
 
-<!-- repo-head: 19a136a6 + the §1.-226/-227/-228 sessions (uncommitted, awaiting the principal's commit) | twin: endo 317 (aux 65) | exo 110 | param 684 | mod_sha1 6bb6a5414cf8 | flags: REGIME=0 | written: 2026-08-31 -->
+<!-- repo-head: 0ab7a0dd + the §1.-229 session (uncommitted, awaiting the principal's commit) | twin: endo 317 (aux 65) | exo 111 | param 681 | mod_sha1 6caf7d01fbcb | flags: REGIME=0 | written: 2026-08-31 -->
 
 **Invoke in a NEW session:** *"read and implement research/NEW_SESSION_PROMPT.md"*
-**The standing plan is `research/WORKFLOW_dd_twin_PRODUCTION_READY.md` (STAGE 2)** — S1 row
-LANDED §1.-228; this driver carries the S1A abort packet (§1) and S2 (§2). Full record:
-`research/bgp_coherence_2026-08-31/PREREG_S1_WDR_SEAM.md` (prereg + scored RESULTS).
+**The standing plan is `research/WORKFLOW_dd_twin_PRODUCTION_READY.md` (STAGE 2)** — S1
+LANDED §1.-228, S2 LANDED §1.-229 (both walls re-armed at measured×3); this driver carries
+the S10 one-rate packet (§1) and S3 (§2). Full record: `research/bgp_coherence_2026-08-31/`
+(PREREG_S1_WDR_SEAM.md, PREREG_S2_IAD_SEAM.md — preregs + scored RESULTS).
 
 ## ⛔ THE OBJECTIVES, unchanged and controlling
 1. A production-ready dd-form twin with a PF solver, ECB-BASE style.
 2. Replicate production; deviate only on pre-registered technical/economic grounds.
 3. The BGP: g(potential) = g(VA) = g(expenditure) *"to a very small degree of precision"*.
-   **After S1 the triple reads 0.0040 / 0.0342 / 0.0309 %/q** — the remaining VA-side seam
-   is S2's IAD object; finishing S2 should put all three at the economy pair's class.
+   **The triple reads 0.0043 / 0.0386 / 0.0351 %/q with dispersion ≈ 0** — the whole
+   residual is §1's one object; on a 'yes' ruling the sector legs land at the economy
+   pair's ~0.005 class and objective 3 is finished.
 
 ## §0 STATE AT HANDOVER — verify every line
 | | value | re-verify |
 |---|---|---|
-| head/tree | `19a136a6` + THREE uncommitted sessions (§1.-226/-227/-228). The human commits | `git status` |
-| S1 | **LANDED** (§1.-228): de-drift rate = varexo `AU_G_WORLD` (history ≡ 1.2994 seam-asserted; projection = g_y* under `wdr_dedrift_mode='bgp'`, Check U S2). Blend drift **0.0000**; sector-potential wedge **0.0048**; NC-S1 control fires at −0.7434 | seam probe S1/NC-S1 rows |
-| ratchets | TOTALGAP 99 = pin, INSIDE 12 = pin, Z 36 standing; S1A: 114 value moves, **0 flips, 0 verdict transitions** | `check_equivalence.py`, `diff_legs` |
+| head/tree | `0ab7a0dd` (§1.-226..-228 committed & pushed) + the §1.-229 session uncommitted. The human commits | `git status` |
+| S1+S2 | de-drift rates are varexos: `AU_G_WORLD` (%/q, /100 bridge) and `AU_G_IAD` (FRACTION/q, no bridge — TWO unit classes, declared); history ≡ the retired constants (seam-asserted both sides), projection = g_y* under `wdr_dedrift_mode`/`iad_dedrift_mode` ('bgp' defaults, Check U S2), `AU_IAD_E_L` extended in the paired half | seam probe S1/S2/NC rows |
+| PF | **BATTERY CLEAN — 0 aborts, phase-2 PASS, reports FRESH** (the S1A AU_PQ abort HEALED at S2A: wall distance 1.006 → 0.361, measured by the gObs success-print). Standing: pf_monetary DIRECTION (8-of-8 comparators), pf_e2_e3 VOID, W3e 2 hosts, Check W — all S3's | tokens + MTIMES (trap 43) |
+| coherence | **WALLS RE-ARMED ×3 AND PASS**: economy 0.0043 < **0.013**, sector 0.0386 < **0.116**; transition 0.0351 REPORTED (= §1's object); every component within 0.019 of g_y* = 0.556 | `run_bgp_coherence_probe` |
+| ratchets | TOTALGAP 99 = pin, INSIDE 12 = pin, Z 36 standing; S2A: 115 value moves, 0 flips, 0 verdict transitions | `check_equivalence.py`, `diff_legs` |
 | guards | 12 PASS (incl. U) + A GREEN; X 2 by design; W FAIL (standing, S3) | the sweep |
-| coherence | **WALLS PASS — BOTH pairs**: economy **0.0040** (<0.05), sector VA **0.0342** (<0.20), transition **0.0309** REPORTED (S2's object). Every component ≤ 0.036 of g_y* = 0.5560 | `run_bgp_coherence_probe` |
-| baseline | the §1.-103 boom is REPAIRED in the trend-ON baseline: parked-gap mean **+15.18 % → −0.26 %**, drift +0.0607 → **−0.0180** (S7's packet input) | `s1_pq_drift_attribution_report.txt` |
-| ⛔ PF | **BATTERY ABORTS at phase-2** — `pf_termpe` refuses AU_PQ (§1). ⚠ `S1A.done`'s pf_monetary/pf_e2_e3/pf_gates tokens quote **14:57–14:58 STALE files** — trap 18; **check MTIMES, never trust those three tokens** | mtimes + `S1A_pf.log` |
-| dead ends (do not re-open) | moving `au_g_world`'s VALUE (28×-fence); slowing `AU_WDR_L`'s projection (breaks the export share, §1.-84); R2 closure; the g_j one-rate change; the capital-transition story | §1.-226/-227/-228 |
+| leads (recorded, not chased) | **AU_N is the thinnest terminal-PE margin: 0.622 of the 0.45 wall** (target drift 3.81e-03 vs real 5.56e-03 — why does the employment target drift BELOW g_y*?); PB-7 gap drift +0.0205 (small, the S7 packet's object) | `S2A_pf.log` gObs prints |
+| dead ends (do not re-open) | moving `au_g_world`'s VALUE (28×-fence); slowing `AU_WDR_L`'s projection (§1.-84); R2 closure; the capital-transition story. ⚠ §1.-227(4)'s g_j ruling-out is **premise-dead post-S1** but reopening it is EXACTLY §1's packet — the principal's, never a session's | §1.-226..-229 |
 
-## §1 ⛔ THE DECISION PACKET — the PF abort (present BEFORE any edit; the ruling executes it)
-**The fact** (`PREREG_S1_WDR_SEAM.md` RESULTS; `s1_pq_drift_attribution_report.txt`):
-`pf_termpe/pf_bgp_drift` classifies each host target's drift against {gR = 5.560e-03,
-gN = 1.181e-02}, wall 0.45·gap = 2.81e-03. AU_PQ's PF-path drift is **1.4639e-02 — 2.83e-03
-from gN: failed by 0.8 % of the gap**, profile rising to 1.59e-02. The same leg passed the
-same morning; S1's repaired baseline moved the WAGE system (backward-window dlog W 0.449 →
-0.929 %/q; `AU_PROD_TR` and `AU_YSTAR_L` untouched — no WDR term). The PF path runs hotter
-than the backward path (1.46 vs 0.75e-02 — the §1.-218 drift-spread/W3d3-4 wage-level class).
-**Be precise about what the classifier is saying**: the PF nominal system drifts ABOVE every
-coherent rate — gN + 2.8e-03, and the semantically-correct ULC rate for this target
-(`au_pi_ss/100 = 6.25e-03`, since `AU_PQ_TARGET = W − PROD_TR` at `au_pq_ulc = 1`) is even
-further below. **Adding the ULC rate to the menu would NOT pass this path** — the abort is
-the classifier correctly refusing a hot nominal path. The heat is S3's standing object.
-**The options** (all touch P1-SEALED machinery or its consequences — the principal's):
-  (a) **Leave the abort standing and open S3 now** — its exhibits are the frozen 14:57
-      vintage anyway; S3 owns pf_monetary DIRECTION + W3e + the wage chain, and fixing the
-      hot drift there is what would re-pass the classifier honestly. S2 (a trend-ON
-      measurement + repair with its own battery) still ABORTS at phase-2 until then —
-      tolerable if the principal accepts batteries reading "PF ABORTED, attributed".
-  (b) **Widen/annotate the classifier wall** (e.g. 0.45 → 0.50, or pin AU_PQ's
-      classification 'nominal' with a dated note) to unblock the battery while S3 works.
-      Cosmetic; discloses rather than fixes; one line in sealed machinery.
-  (c) **S2 first under (a)'s acceptance** — S2's own walls (coherence, ratchets, pilot)
-      are all measurable without the PF half.
-⚠ Whatever is ruled: `pf_termpe` prints gObs only ON FAILURE — propose adding the per-host
-gObs print on SUCCESS too (instrumentation, not behaviour), so the next marginal move is
-visible before it crosses a wall.
+## §1 ⛔ THE ONE-RATE PACKET (S10) — present BEFORE any edit; the ruling executes it
+**The measured fact** (§1.-229(2), desk-confirmed to 0.001): with both seams repaired and
+dispersion D = +0.002, the ENTIRE remaining VA wedge (+0.0386) is the READD
+non-homogeneity — `AU_Q_NM_DEM_L`'s legs de-drift at production's `g_j = 0.75` and re-add
+`w_qn_nm·g_qnm/100` with `g_qnm` hardcoded 0.75, while the twin's economy grows at
+g* ≈ 0.556 and Σ(w_j·m_j) = 0.4693 ≠ w_qn_nm = 0.5830. Production never sees this (one
+rate everywhere, and its g_qnm is DERIVED from the adding-up identity, §1.-220(2) — the
+twin hardcodes it, §1.-220(7) named the lost guarantee).
+**The design on the table**: the §1.-228/-229 exogenized-rate pattern applied to the
+demand-identity constant set — the g_j de-drifts and the READD's g_qnm carried by rate
+series (history ≡ 0.75, projection = g_y*), or equivalently g_qnm RE-DERIVED from the
+adding-up identity at the projection's own rates (production's guarantee restored). On a
+'yes': the identity becomes homogeneous on the projection, VA ≡ g* by algebra, and the
+triple lands at ~0.005 everywhere — objective 3 done.
+**What the ruling must weigh** (say all three):
+  1. It re-opens fenced §1.-227(4) — legitimately (its arithmetic premise inverted post-S1:
+     at D ≈ 0 the one-rate change now delivers coherence instead of worsening it), but the
+     fence is the principal's to lift, not a session's.
+  2. ⚠ THE BLAST RADIUS: the g_j appear in the PAC hosts' growth anchors and the fiscal
+     chains' RELATIVE pairings (`au_g_g − au_g_y` classes) that production's calibration
+     cancels — the BGP2 prereg's warning. The pre-edit sweep of EVERY g_j reader is
+     mandatory prereg content; hosts' anchors likely stay constants (an ECM's growth is set
+     by its target's drift — §1.-229's g(M) arithmetic is the worked example) and only the
+     IDENTITY's de-drifts move. Scope decides, not assumption.
+  3. Alternative orderings: S3 first (the exhibits are now regenerating cleanly), or S10
+     first (finishes objective 3). Both are open; the ladder has no forced order left.
 
-## §2 S2 — THE IAD LEVEL SEAM (execute after §1 is ruled; the ladder's next repair)
-The import-adjustment levels (`AU_IAD`, `AU_IAD_E`) inside `consumption_joint.mod:2402`'s
-imports leg carry ≈ **−0.05 %/q** of scaled VA drift (§1.-227 PB-3; the whole honest VA
-wedge is now 0.0342 with imports growth contributing +0.032 — re-measure first, S1 moved
-the baseline). **Scope FIRST**: what the IAD levels are, their equations and drivers, how
-the projection sets them (`AU_IAD_E_L` is a varexo — how does `twin_baseline` treat it?),
-and production's analogue (`au_pac.mod` — the fidelity reference; if production's is
-flat/stationary on projection and the twin's drifts, it is the S1/F1b REPAIR class again —
-the `AU_G_WORLD` pattern is now the worked example, §1.-228(1)). **Pre-register before
-editing**: predicted honest-VA wedge after (target: the economy pair's ~0.01 class), the
-seam probe's PB-1 identity and PB-4 CES kills, a control shown to FAIL, the leg-move class
-(RBA1: value-only, 0 flips), ratchets at pin. Battery tag `S2A`. **On success re-arm the
-sector wall TIGHTER at new-measured×3** (session-executable with disclosure; widening is
-the principal's) and re-measure the transition pair — objective 3 delivered if it lands.
+## §2 S3 — §3C exhibits (execute if §1 rules 'not yet' or after S10)
+pf_monetary DIRECTION (frozen record as a LEAD — diff against `frozen_parity_record/`),
+W3e's two hosts (diagnostics in `pf_gates_twin_report.txt`), pf_e2_e3's `d.ok &&` check
+(`grep -n "\.ok &&" dd_twin/parity/pf_e2_e3.m` — the ruled R4-4 re-point applies if found),
+the AU_PQ classifier lead (now un-gating, but the ULC-rate menu question stands), and the
+NEW AU_N margin lead (§0). Check W re-freeze (S4) follows S3.
 
-## §3 THEN — S3 per the workflow (now also carries the classifier question, §1)
-pf_monetary DIRECTION (frozen record as a LEAD), W3e's two hosts, pf_e2_e3's `d.ok &&`
-check (`grep -n "\.ok &&" dd_twin/parity/pf_e2_e3.m`), and the AU_PQ terminal-PE ruling.
-
-## §5 ⛔ TRAPS — all of `DEEP_PUSH_dd_twin_M6_STAGE8.md` §5/§6/§7, driver-29..42, plus:
-43. **A battery abort STALLS downstream report regeneration and the token block quotes the
-    stale files anyway** (§1.-228(4), trap 18's compounding form): after ANY abort line,
-    mtime-check every report the tokens quote before reading one as this run's verdict.
-44. **T = 800 backward solves DO NOT EXIST** — the iterative backward solver dies past
-    ~Q400 (the coherence probe's ladder caps there); only the PF stacked Newton reaches
-    800. And Dynare's own failure-diagnostic path crashes on a missing
-    `dynamic_backward_model_for_simulation` — that error means THE SOLVE FAILED, not path.
-45. **A classifier that prints only on failure leaves no before-record** — you cannot
-    measure how close the previous pass was after the fact (§1's instrumentation note).
-    When a wall is pass/fail on a continuous number, get the number printed on PASS.
+## §5 ⛔ TRAPS — all of `DEEP_PUSH_dd_twin_M6_STAGE8.md` §5/§6/§7, driver-29..45, plus:
+46. **Two compensating errors make a walled number look better than the model is** —
+    §1.-229's worked example: repairing one RAISED the wall pair 0.034 → 0.039 by design,
+    and the ruling to disclose beat the temptation to keep the accidental cancellation.
+    When a repair worsens a wall, FIRST ask what second error the old state was netting.
+47. **A varexo held flat is a de-drift seam waiting to fire** (AU_IAD_E_L): every
+    `diff(EXO_LEVEL) − constant` object reads 0 − c ≠ 0 the moment trend-ON extends other
+    series. Sweep for the shape when adding any trend mode.
+48. **Success-margin prints turn the NEXT marginal failure into a measurement** — the gObs
+    print (trap 45's remedy) measured the S1A→S2A healing (1.006 → 0.361) for free.
 
 ## §6 COMMANDS
 ```
@@ -94,16 +82,17 @@ for g in check_belief_fidelity check_frozen_states check_coverage check_provenan
   python3 dd_twin/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1; done
 
 zsh dd_twin/run_step.sh <TAG>       # full battery ~20 min; READ THE .done ABORT LINES FIRST, THEN MTIMES (trap 43)
-matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"    # both walls
-matlab -batch "run('dd_twin/probes/run_bgp_sector_seam_probe.m')"  # seam decomposition + S1/NC-S1 rows
+matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"    # both walls (re-armed 0.013/0.116)
+matlab -batch "run('dd_twin/probes/run_bgp_sector_seam_probe.m')"  # seam decomposition + S1/S2/NC rows
 python3 dd_twin/aux/diff_legs.py <before.csv>   # LEG VERDICTS, never totals — snapshot equivalence_legs.csv FIRST
+grep "pf_termpe:" dd_twin/<TAG>_pf.log          # the terminal-PE margins, printed on SUCCESS since S2
 ```
 
 ## §7 NON-NEGOTIABLES
 Mark claims `[stated]`/`[inferred]`/`[assumed-absent]`. **Pre-register before editing**
 (predictions, kill clauses, a control shown to FAIL). **Record a kill as fully as a
-landing.** **Honour the stopping rule you wrote** (§1.-228 honoured stop-and-report; keep
-doing it). ⛔ `dynare/` READ-ONLY. ⛔ No ratchet pin moves without a fresh quoted
-authorization (none stands). Wall re-arming tighter after a repair is executable with
-disclosure; widening is the principal's. ⛔ `theta_dem` stays LOCKED (Check A). ⛔ The human
-commits — the dirty tree is §1.-226/-227/-228's.
+landing.** **Honour the stopping rule you wrote.** ⛔ `dynare/` READ-ONLY. ⛔ No ratchet pin
+moves without a fresh quoted authorization (none stands). Wall re-arming tighter after a
+repair is executable with disclosure; widening is the principal's (the walls now sit at
+0.013/0.116 — measured×3, §1.-229(5)). ⛔ `theta_dem` stays LOCKED (Check A). ⛔ The human
+commits — the dirty tree is §1.-229's.

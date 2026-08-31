@@ -5,6 +5,7 @@ varexo
 	AU_ELS_L
 	AU_EPS_Q
 	AU_G
+	AU_G_IAD
 	AU_G_WORLD
 	AU_HD_GAP
 	AU_H_GAP

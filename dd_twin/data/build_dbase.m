@@ -845,6 +845,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD', ...
          'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A
          'AU_G_WORLD', ...   % S1 (Stage 2): the de-drift rate series, %/q
+         'AU_G_IAD', ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
          'AU_IG', 'AU_IAD_E_L', ...   % M5 STEP B+C
          'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
          'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...
@@ -937,6 +938,14 @@ assert(m5.phi_mcapex_dom == m5.m_ib, ...
 % the two absorption indices' own steady growth. Both weight sets sum to 1 and every
 % component drifts at g/100, so both drifts are g_y/100 exactly.
 g_iad_s = m5.g_y/100;   g_iad_e = m5.g_y/100;
+% ---- S2 (Stage 2, PREREG_S2_IAD_SEAM.md): the de-drift rate as a SERIES. supply.mod's
+% AU_IAD/AU_IAD_E and imports.mod's flow leg now read the varexo AU_G_IAD instead of the
+% three retired 0.0075 parameters, so the projection can carry g_y* while history keeps
+% THIS constant. ⛔ THE PAIRED TREATMENT: the series is the SAME g_iad_s the IADv/IADE
+% history recursion below uses, in the SAME scope — history bit-identical by construction;
+% supply.m and imports.m each seam-assert the saved series (g_y/100 and Σw·g_i/100, the
+% same number by the weights-sum-to-1 identity). FRACTION/q — the 0.0075 unit class.
+AU_G_IAD = g_iad_s * ones(numel(AU_YER), 1);
 
 nT   = numel(AU_YER);
 zz   = @() nan(nT,1);
@@ -1191,6 +1200,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_QM_TREND AU_IB AU_QM_GAP AU_XDD ...
                  AU_KB_NM AU_WDR_DD AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A
                  AU_G_WORLD ...   % S1 (Stage 2): the de-drift rate series, %/q
+                 AU_G_IAD ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
                  AU_IG AU_IAD_E_L ...   % M5 STEP B+C
                  AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG_CAP AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
                  AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP ...

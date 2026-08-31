@@ -18,10 +18,11 @@
 //   b0_m_ne 0.0480 -> au_ecm_pac_m (name kept: harness reads it)  1:1 on the log gap
 //   b1_m_ne 0.0804 -> au_m_pac_L1  on (dlog M(-1) - g_m/100)      1:1
 //   g_m     0.75   -> au_g_m       drift, %/q -> /100
-//   iad            -> (diff(AU_IAD_L) - au_g_iad): the import-content-weighted absorption
+//   iad            -> (diff(AU_IAD_L) - AU_G_IAD): the import-content-weighted absorption
 //                     growth DEVIATION. AU_IAD_L is the twin's port of ln_d_iad_ne
-//                     (§1.-78); au_g_iad = SUM_i w_iad_i*g_i/100 is DERIVED, the index's
-//                     own steady growth. Both sides FRACTION, no bridge.
+//                     (§1.-78); the de-drift rate is the varexo AU_G_IAD since S2 (its
+//                     history = SUM_i w_iad_i*g_i/100, DERIVED and asserted by imports.m;
+//                     the projection carries g_y*). Both sides FRACTION, no bridge.
 //   ⚠ TIMING is production's (:3007): AU_IAD_L contemporaneous in the target (the old
 //     twin target lagged it), AU_Y_GAP enters at (-1), the price leg contemporaneous.
 //
@@ -43,6 +44,12 @@ AU_IAD_L
 ;
 
 varexo
+// ---- S2 (Stage 2, PREREG_S2_IAD_SEAM.md): the IAD de-drift rate, FRACTION/q. Replaces
+// the parameter au_g_iad — one constant cannot serve a 0.75-history and a ~0.556
+// projection (the S1/AU_G_WORLD class). History ≡ production's g_y/100 (= the retired
+// constant's value, bit-identical; imports.m re-derives Σw_iad_i·g_i/100 and asserts the
+// dbase series equals it); the projection carries g_y* (twin_baseline iad_dedrift_mode).
+AU_G_IAD
 AU_S_GAP
 // ⭑ M6 STAGE 1: AU_Y_GAP IS GONE FROM THIS BLOCK. Its last reader was the host's short-run gap
 // leg, which now reads AU_YHAT_NM_DEM -- production's own object at that site. A declared-but-
@@ -71,7 +78,7 @@ chi_m_cyc_w
 au_ecm_pac_m
 au_m_pac_L1
 au_g_m
-au_g_iad
+// [superseded] `au_g_iad` was declared here until S2 — now the varexo AU_G_IAD above.
 
 // --- the I-O import-content primitives, PORTED from au_pac.mod, and the six index
 // weights DERIVED from them with production's own algebra (unchanged from §1.-78).
@@ -92,7 +99,6 @@ au_m_abs         = 1.00;
 au_ecm_pac_m     = 0.0480;
 au_m_pac_L1      = 0.0804;
 au_g_m           = 0.75;
-au_g_iad         = 0.0075;
 
 // ---------------------------------------------------------------------------
 // THE IMPORT-CONTENT-WEIGHTED FINAL-DEMAND INDEX — production's construction,
@@ -169,7 +175,7 @@ model;
   diff(log(AU_M)) = au_g_m/100
   + au_ecm_pac_m*(AU_M_O(-1) - log(AU_M(-1)))
   + au_m_pac_L1*(diff(log(AU_M(-1))) - au_g_m/100)
-  + (diff(AU_IAD_L) - au_g_iad)
+  + (diff(AU_IAD_L) - AU_G_IAD)
   + res_AU_M;
 
   // production's ln_m_ne_eq (:3007) in twin states, production's TIMING: the index

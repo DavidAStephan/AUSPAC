@@ -151,6 +151,12 @@ AU_WDR_L
 // the projection carries the rate twin_baseline gives AU_WDR_L itself (production's
 // g_world = g_y restriction, au_pac.mod:1198/:2956 — dln_wdr − g_world = 0 absent shocks).
 AU_G_WORLD
+// ---- S2 (Stage 2, PREREG_S2_IAD_SEAM.md): the IAD de-drift rate, FRACTION/q (the 0.0075
+// unit class — a DIFFERENT class from AU_G_WORLD's %/q; the declarations say so, trap 40).
+// History ≡ m5.g_y/100 = 0.0075 (the same constant the IADv/IADE history recursion uses —
+// paired, seam-asserted in supply.m); the projection carries g_y* under twin_baseline's
+// iad_dedrift_mode, with AU_IAD_E_L extended at the same rate (the paired half).
+AU_G_IAD
 res_AU_KB
 res_AU_KH
 res_AU_KB_NM
@@ -228,7 +234,10 @@ au_chi_wdrcap
 // derives it and supply.m seam-asserts the dbase series against it).
 // ---- M5 STEP B+C. ALL READ from dynare/aux/model_object.json by supply.m and asserted
 // equal to production's to 1e-12 in the block report. Placeholders below are never used.
-au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m au_g_qnm au_g_iad_s au_g_iad_e
+// [superseded] `au_g_iad_s`/`au_g_iad_e` were in this list until S2 (Stage 2, 2026-08-31,
+// PREREG_S2_IAD_SEAM.md): the IAD de-drift rate is now the varexo AU_G_IAD below — one
+// constant cannot serve a 0.75-history and a ~0.556 projection (the S1/AU_G_WORLD class).
+au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m au_g_qnm
 // M6 STAGE 8b TRANCHE 1 -- READ from production's kappa_qh by supply.m
 au_kappa_qh
 // M6 STAGE 8b TRANCHE 2 -- the NON-MARKET domestic-content shares. All READ from
@@ -300,7 +309,7 @@ au_kappa_qh = 0.95;   // placeholder; supply.m READS production's kappa_qh
 au_n_cnr = 0.1; au_n_crent = 0.002; au_n_ib = 0.02; au_phi_mcapex_nmk = 0.02;
 au_n_ih = 0.018; au_n_xoth = 0.075; au_n_xres = 0.007; au_n_xag = 0.007;
 au_w_qn_nmk = 0.1849; au_n_gi = 0.019174845957;   // fiscal.mod:211's value; supply.m re-asserts it
-au_g_x = 0.75; au_g_m = 0.75; au_g_qnm = 0.75; au_g_iad_s = 0.0075; au_g_iad_e = 0.0075;
+au_g_x = 0.75; au_g_m = 0.75; au_g_qnm = 0.75;
 au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;
 au_mn_xres_c = 0.735062; au_rho_ag = 0.6766; au_eta_xag = 1;
 au_chi_xagcap = 1; au_chi_xag = 1;
@@ -961,10 +970,19 @@ model;
   // VOLUME series exists in the repo. That is TRUE and IRRELEVANT — this equation reads no
   // volume, and neither does AU_IAD_L. With both indices present the import term below
   // collapses onto aggregate AU_M EXACTLY, and the residue is ZERO, not 1.1%.
+  // ---- S2 (Stage 2, PREREG_S2_IAD_SEAM.md): the de-drift rate is the SERIES AU_G_IAD
+  // (FRACTION/q — the 0.0075 unit class; NO /100 bridge here, deliberately: AU_IAD_L is a
+  // fraction log level and production's g_j are already /100-bridged at this seam's twin,
+  // trap 40). Production's iad de-drifts each component at its own g_j (all 0.75) and is 0
+  // absent shocks; on the twin's projection the components grow at g_y* ≈ 0.556, so the
+  // 0.75 constants shipped AU_IAD ≡ −0.194 %/q and AU_IAD_E ≡ −0.75 %/q forever. History
+  // keeps the constant (AU_G_IAD's history ≡ m5.g_y/100, the SAME number the IADv/IADE
+  // history recursion uses — paired, seam-asserted); the projection carries g_y* and grows
+  // AU_IAD_E_L at the same rate (twin_baseline iad_dedrift_mode).
   [name='AU_IAD']
-  AU_IAD = diff(AU_IAD_L) - au_g_iad_s;
+  AU_IAD = diff(AU_IAD_L) - AU_G_IAD;
   [name='AU_IAD_E']
-  AU_IAD_E = diff(AU_IAD_E_L) - au_g_iad_e;
+  AU_IAD_E = diff(AU_IAD_E_L) - AU_G_IAD;
 
   // [H] ⭑⭑⭑ THE DEMAND AGGREGATE (au_pac.mod:3150 accumulated by :3152).
   // ⭑ THE MINING-CAPEX PAIR CANCELS EXACTLY. phi_mcapex_dom and m_ib are the same number

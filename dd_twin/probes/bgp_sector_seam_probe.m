@@ -35,8 +35,8 @@ T = 400;
 [init0, iv0, exon0, last0, desc0] = twin_baseline(T, struct('res_carry','none', 'trend', true));
 sim0 = simul_backward_model(init0, T, iv0);
 frep('baseline: shipped defaults, trend=true, res_carry ''none''; solves to Q%d\n', T);
-frep('resolved: eff_regime=%s nsup=%s qm=%s wdr_dedrift=%s\n\n', desc0.eff_regime, desc0.nsup_mode, ...
-     desc0.qm_trend_mode, desc0.wdr_dedrift_mode);
+frep('resolved: eff_regime=%s nsup=%s qm=%s wdr_dedrift=%s iad_dedrift=%s\n\n', desc0.eff_regime, ...
+     desc0.nsup_mode, desc0.qm_trend_mode, desc0.wdr_dedrift_mode, desc0.iad_dedrift_mode);
 
 nms   = sim0.name;
 pv    = @(nm) M_.params(strcmp(M_.param_names, nm));
@@ -174,6 +174,29 @@ ncdrift = lw(diff(blendN));
 frep('NC-S1 ''sample'' control blend drift = %+.4f %%/q  (must land in -0.743 ± 0.02, the\n', ncdrift);
 frep('  pre-S1 read — the control FIRES) : %s   [resolved wdr_dedrift=%s]\n\n', ...
      string(abs(ncdrift - (-0.743)) < 0.02), descN.wdr_dedrift_mode);
+
+% ---------------- 7. S2: THE IAD DE-DRIFT SEAM (PREREG_S2_IAD_SEAM.md) -------------
+% AU_IAD / AU_IAD_E are FRACTION flows; ×100 => %/q (lw does the ×100). Under
+% iad_dedrift_mode='bgp' (shipped) AU_G_IAD carries g_y* and AU_IAD_E_L extends at the
+% same rate: AU_IAD_E must be 0 EXACTLY (paired construction) and AU_IAD is component
+% dispersion only. The 'sample' control (NC-S2) holds the pre-S2 constants/flat level and
+% MUST reproduce the pre-S2 reads (IAD ≈ −0.194, IAD_E ≈ −0.750 %/q).
+iad0  = lw(cur(fetch('AU_IAD')));
+iade0 = lw(cur(fetch('AU_IAD_E')));
+frep('S2  AU_IAD late (shipped ''bgp'')   = %+.4f %%/q  (P1 band |.| < 0.02)  : %s\n', ...
+     iad0, string(abs(iad0) < 0.02));
+frep('S2  AU_IAD_E late (shipped ''bgp'') = %+.4f %%/q  (P1: 0 EXACTLY, <1e-4) : %s\n', ...
+     iade0, string(abs(iade0) < 1e-4));
+[initI, ivI, ~, lastI, descI] = twin_baseline(T, struct('res_carry','none', 'trend', true, ...
+                                                        'iad_dedrift_mode', 'sample'));
+simI   = simul_backward_model(initI, T, ivI);
+fetchI = @(v) seam_fetch(v, simI.name, simI, ivI, lastI, T);
+iadN  = lw(cur(fetchI('AU_IAD')));
+iadeN = lw(cur(fetchI('AU_IAD_E')));
+frep('NC-S2 ''sample'' control: AU_IAD = %+.4f (pre-S2 -0.194 ± 0.02) : %s ; AU_IAD_E = %+.4f\n', ...
+     iadN, string(abs(iadN - (-0.194)) < 0.02), iadeN);
+frep('  (pre-S2 -0.750 ± 0.02) : %s — the control FIRES  [resolved iad_dedrift=%s]\n\n', ...
+     string(abs(iadeN - (-0.750)) < 0.02), descI.iad_dedrift_mode);
 
 if pb1 && pb4
     frep('BGP SECTOR SEAM PROBE: MEASURED (PB-1 and PB-4 kills both held)\n');

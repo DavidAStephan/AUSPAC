@@ -59,10 +59,10 @@ AU_X_AG_CAP = au_eta_xag*diff(AU_ELS_L);
 AU_X_AG_USE = AU_X_AG_CAP*au_chi_xagcap+au_eta_xag*au_chi_xag*(AU_YHAT_AG_GAP-AU_YHAT_AG_GAP(-1));
 
 [name='AU_IAD']
-AU_IAD = diff(AU_IAD_L)-au_g_iad_s;
+AU_IAD = diff(AU_IAD_L)-AU_G_IAD;
 
 [name='AU_IAD_E']
-AU_IAD_E = diff(AU_IAD_E_L)-au_g_iad_e;
+AU_IAD_E = diff(AU_IAD_E_L)-AU_G_IAD;
 
 [name='AU_Q_NM_DEM_L']
 AU_Q_NM_DEM_L = AU_Q_NM_DEM_L(-1)+au_w_c*((AU_DLN_C-au_g_c/100)*au_m_cnr+AU_K_DW_USE*au_s_crent*(au_m_crent-au_m_cnr))+(diff(log(AU_IB))-au_g_ib/100-au_w_ib_m*diff(log(AU_IB_M)))*au_w_ib*au_m_ib+diff(log(AU_IB_M))*au_w_ib_m*au_w_ib*au_phi_mcapex_dom+(diff(log(AU_IH))-au_g_ih/100)*au_w_ih*au_m_ih+(diff(log(AU_G))-au_g_g/100)*au_w_gc*au_m_g+(diff(log(AU_IG))-au_g_g/100)*au_w_gi*au_m_gi+au_w_x*((diff(log(AU_X))-au_g_x/100)*au_m_xoth+AU_X_RES_USE*au_w_x_res*(au_m_xres-au_m_xoth)+AU_X_AG_USE*au_w_x_ag_val*(au_m_xag-au_m_xoth))-au_w_m*au_phi_msub*(diff(log(AU_M))-au_g_m/100-(AU_IAD*au_w_m_ne+AU_IAD_E*au_w_m_e))-au_theta_dem*AU_YHAT_NM_DEM(-1)+au_w_qn_nm*au_g_qnm/100;

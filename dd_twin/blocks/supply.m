@@ -95,9 +95,17 @@ assert(m5worst < 1e-12, 'supply: M5 STEP B+C port failed, worst |diff| %.3e on %
        m5worst, m5worstname);
 
 % The two absorption indices' own steady growth. Both weight sets sum to exactly 1 and
-% every component drifts at g_y, so both drifts are g_y/100 — DERIVED, not typed.
-assignp('au_g_iad_s', pprod('g_y')/100);
-assignp('au_g_iad_e', pprod('g_y')/100);
+% every component drifts at g_y, so both HISTORY drifts are g_y/100 — DERIVED, not typed.
+% [superseded] until S2 (Stage 2, 2026-08-31) this assigned the parameters au_g_iad_s /
+% au_g_iad_e; the de-drift rate is now the varexo AU_G_IAD (PREREG_S2_IAD_SEAM.md — the
+% S1/AU_G_WORLD class: history keeps this constant, the projection carries g_y*).
+% ⛔ THE EQUATION AND THE HISTORY MUST AGREE: AU_IAD/AU_IAD_E carry NO residual, so the
+% dbase series is SEAM-ASSERTED against the same production g_y the history recursion used.
+giadh = dbase.AU_G_IAD.data;
+assert(all(abs(giadh(isfinite(giadh)) - pprod('g_y')/100) < 1e-12), ...
+       'supply: dbase AU_G_IAD history does not equal production g_y/100 — the paired seam broke');
+fprintf('supply: AU_G_IAD history = %.6f fraction/q (= production g_y/100, seam-asserted)\n', ...
+        pprod('g_y')/100);
 
 % ⭑ THE MINING-CAPEX PAIR. phi_mcapex_dom and m_ib being EQUAL is what makes the C4
 % add-back annihilate the subtraction it offsets, so dln_ib_m leaves dln_Q_nm_dem

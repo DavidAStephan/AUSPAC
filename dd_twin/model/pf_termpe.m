@@ -127,6 +127,13 @@ end
         gObs = mean(dT(w(w <= numel(dT))));
         if abs(gObs - gR) <= abs(gObs - gN), g = gR; else, g = gN; end
         gap = abs(gN - gR);
+        % S2-session instrumentation (principal-ruled 2026-08-31, print-only — §1.-228's
+        % trap 45): the margin is printed on SUCCESS too, so the next marginal move is
+        % visible BEFORE it crosses the 0.45 wall. The S1A abort had no before-record.
+        if g == gR, cls = 'REAL'; else, cls = 'NOMINAL'; end
+        fprintf('pf_termpe: %s (%s) gObs %+.4e -> %s (distance %.3f of the 0.45 wall)\n', ...
+                hostnm, tgtnm, gObs, cls, ...
+                min(abs(gObs-gR), abs(gObs-gN)) / (0.45*gap));
         if ~(min(abs(gObs-gR), abs(gObs-gN)) < 0.45*gap)
             % BGP2/R2 diagnostics: the full drift PROFILE decides between "a transient the
             % window has not outlived" (drift converging toward gR or gN late) and "a

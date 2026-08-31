@@ -1,64 +1,69 @@
 dd-twin BGP SECTOR SEAM PROBE — drift(AU_Q_NM_DEM_L) decomposed, the CES transition
 arithmetic, and the unit-coherent triple. PREREG_M8A_SECTOR_SEAMS.md.
-run stamp: 2026-08-31 16:44:15
+run stamp: 2026-08-31 17:35:21
 
 baseline: shipped defaults, trend=true, res_carry 'none'; solves to Q400
-resolved: eff_regime=rba nsup=bgp qm=bgp wdr_dedrift=bgp
+resolved: eff_regime=rba nsup=bgp qm=bgp wdr_dedrift=bgp iad_dedrift=bgp
 
 LEG DECOMPOSITION of drift(AU_Q_NM_DEM_L), late window (last 40q), %/q SCALED units:
   leg (consumption_joint.mod:2402 verbatim)                                 late mean
-  CONS  w_c*(m_cnr*(dlnC-g) + K_DW_USE*s_crent*(m_crent-m_cnr))               -0.0516
-  BUSI  w_ib*m_ib*(dlnIB-g-w_ibm*dlnIBM)                                      -0.0258
+  CONS  w_c*(m_cnr*(dlnC-g) + K_DW_USE*s_crent*(m_crent-m_cnr))               -0.0527
+  BUSI  w_ib*m_ib*(dlnIB-g-w_ibm*dlnIBM)                                      -0.0247
   MINI  w_ibm*w_ib*phi_mcapex*dlnIBM                                          +0.0095
-  DWEL  w_ih*m_ih*(dlnIH-g)                                                   -0.0091
-  GOVC  w_gc*m_g*(dlnG-g)                                                     -0.0121
-  GOVI  w_gi*m_gi*(dlnIG-g)                                                   -0.0054
-  EXPT  w_x*(m_xoth*(dlnX-g) + X_RES_USE*w_xres*(m_xres-m_xoth) + X_AG_USE*w_xag*(m_xag-m_xoth))    -0.0364
-  IMPT  -w_m*phi_msub*(dlnM-g-(IAD*w_mne+IADE*w_me))                          -0.0029
-  THETA -theta_dem*YHAT(-1)  [LOCKED 0]                                       +0.0000
+  DWEL  w_ih*m_ih*(dlnIH-g)                                                   -0.0088
+  GOVC  w_gc*m_g*(dlnG-g)                                                     -0.0119
+  GOVI  w_gi*m_gi*(dlnIG-g)                                                   -0.0053
+  EXPT  w_x*(m_xoth*(dlnX-g) + X_RES_USE*w_xres*(m_xres-m_xoth) + X_AG_USE*w_xag*(m_xag-m_xoth))    -0.0363
+  IMPT  -w_m*phi_msub*(dlnM-g-(IAD*w_mne+IADE*w_me))                          +0.0407
+  THETA -theta_dem*YHAT(-1)  [LOCKED 0]                                       -0.0000
   READD w_qn_nm*g_qnm/100                                                     +0.4373
-  = drift(AU_Q_NM_DEM_L)                                                      +0.3034
-PB-1 IDENTITY (per-quarter, whole path): max |drift - sum of legs| = 6.753e-11 (< 1e-9) : true
-NC  IMPORTS leg dropped: residual 2.821e-03 — MUST be >> the identity error : true
+  = drift(AU_Q_NM_DEM_L)                                                      +0.3479
+PB-1 IDENTITY (per-quarter, whole path): max |drift - sum of legs| = 5.943e-11 (< 1e-9) : true
+NC  IMPORTS leg dropped: residual 2.885e-03 — MUST be >> the identity error : true
 
 STRUCTURE vs DISPERSION (PB-2): Sigma(w_j*m_j) = 0.4693 vs w_qn_nm = 0.5830 — the
 identity is NOT homogeneous of degree 1; production never sees this (its world has
 ONE rate, 0.75). common-g structural piece at g* = +0.5560: +0.3462 %/q; dispersion
-D = measured − structural = -0.0428 %/q (prereg band −0.056 ± 0.010)
+D = measured − structural = +0.0017 %/q (prereg band −0.056 ± 0.010)
   component growths vs the ONE 0.75 constant (late window, %/q):
-    AU_DLN_C(dln)   +0.5541
-    AU_IB           +0.5497
+    AU_DLN_C(dln)   +0.5581
+    AU_IB           +0.5634
     AU_IB_M         +0.5560
-    AU_IH           +0.5527
-    AU_G            +0.5547
-    AU_IG           +0.5546
-    AU_X            +0.5575
-    AU_M            +0.5405
+    AU_IH           +0.5598
+    AU_G            +0.5581
+    AU_IG           +0.5581
+    AU_X            +0.5582
+    AU_M            +0.5743
   use-share drifts (enter via (m-m) deviation legs): K_DW_USE -0.0000  X_RES_USE -0.0000  X_AG_USE +0.0000 %/q
 
 CES ARITHMETIC (PB-4, exact local weights — not the alpha=0.35 approximation):
-  local pi_K late = 0.4980 (alpha 0.35, sigma 0.5366);  g(KB_NM) late = +0.5465 %/q
-  (1-pi_K)*g(ELS) + pi_K*g(KB) + kappa*g(WDR) = +0.5513  vs  g(QN_NM_L) = +0.5513 : gap 0.0000 (< 0.01) : true
-PB-5 g(KB_NM) across windows Q41-120/121-220/221-320/last-80: +0.5495 +0.5576 +0.5484 +0.5466 %/q
+  local pi_K late = 0.4833 (alpha 0.35, sigma 0.5366);  g(KB_NM) late = +0.5674 %/q
+  (1-pi_K)*g(ELS) + pi_K*g(KB) + kappa*g(WDR) = +0.5615  vs  g(QN_NM_L) = +0.5615 : gap 0.0000 (< 0.01) : true
+PB-5 g(KB_NM) across windows Q41-120/121-220/221-320/last-80: +0.5633 +0.5771 +0.5693 +0.5676 %/q
   RISING toward g* = a launch transition converging (the launch K/I ratio is below
-  its BGP value; investment grows at +0.5497 while the stock compounds slowly) : false
+  its BGP value; investment grows at +0.5634 while the stock compounds slowly) : false
 
 THE UNIT-COHERENT TRIPLE (PB-6 — AU_Q_NM_DEM_L is share-SCALED; its drift/0.583 is
 the growth rate comparable to the others; the coherence probe's 0.2717/0.1032 rows
 mixed unit classes and are [superseded] by these):
-  g(POTENTIAL AU_YSTAR_L)        = +0.5546 %/q
-  g(sector VA, HONEST)           = +0.5204 %/q   (scaled drift +0.3034 / w)
-  g(sector POTL AU_QN_NM_L)      = +0.5513 %/q
-  g(EXPENDITURE AU_YER)          = +0.5586 %/q
-  |g(POT) - g(VA)|   = 0.0342 %/q   <- the WALL candidate (was printed 0.2717)
-  |g(VA)  - g(QN)|   = 0.0309 %/q   <- the TRANSITION pair, reported (was 0.1032)
-  |g(POT) - g(YER)|  = 0.0040 %/q   <- the walled economy pair, unchanged
+  g(POTENTIAL AU_YSTAR_L)        = +0.5581 %/q
+  g(sector VA, HONEST)           = +0.5967 %/q   (scaled drift +0.3479 / w)
+  g(sector POTL AU_QN_NM_L)      = +0.5615 %/q
+  g(EXPENDITURE AU_YER)          = +0.5538 %/q
+  |g(POT) - g(VA)|   = 0.0386 %/q   <- the WALL candidate (was printed 0.2717)
+  |g(VA)  - g(QN)|   = 0.0351 %/q   <- the TRANSITION pair, reported (was 0.1032)
+  |g(POT) - g(YER)|  = 0.0043 %/q   <- the walled economy pair, unchanged
 
-PB-7 drift(AU_YHAT_NM_DEM) late = -0.0180 %/q (scaled); AU_EPS_Q drift = +0.0000
+PB-7 drift(AU_YHAT_NM_DEM) late = +0.0205 %/q (scaled); AU_EPS_Q drift = +0.0000
   (the §1.-103 baseline-boom account seen from the sector side; consistency, not a wall)
 
 S1  WDR blend drift late (shipped 'bgp') = +0.0000 %/q  (P1 band |.| < 0.01) : true
 NC-S1 'sample' control blend drift = -0.7434 %/q  (must land in -0.743 ± 0.02, the
   pre-S1 read — the control FIRES) : true   [resolved wdr_dedrift=sample]
+
+S2  AU_IAD late (shipped 'bgp')   = +0.0012 %/q  (P1 band |.| < 0.02)  : true
+S2  AU_IAD_E late (shipped 'bgp') = -0.0000 %/q  (P1: 0 EXACTLY, <1e-4) : true
+NC-S2 'sample' control: AU_IAD = -0.1945 (pre-S2 -0.194 ± 0.02) : true ; AU_IAD_E = -0.7500
+  (pre-S2 -0.750 ± 0.02) : true — the control FIRES  [resolved iad_dedrift=sample]
 
 BGP SECTOR SEAM PROBE: MEASURED (PB-1 and PB-4 kills both held)

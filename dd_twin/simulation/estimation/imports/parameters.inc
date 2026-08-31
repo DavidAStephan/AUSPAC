@@ -1,1 +1,1 @@
-parameters au_ecm_pac_m au_g_iad au_g_m au_imp_tar_const au_m_abs au_m_pac_L1 chi_m_cyc_w gamma_m_w w_iad_c w_iad_g w_iad_ibm w_iad_ibnm w_iad_ig w_iad_ih w_iad_x ;
+parameters au_ecm_pac_m au_g_m au_imp_tar_const au_m_abs au_m_pac_L1 chi_m_cyc_w gamma_m_w w_iad_c w_iad_g w_iad_ibm w_iad_ibnm w_iad_ig w_iad_ih w_iad_x ;

@@ -433,6 +433,27 @@ if opts.trend
         assert(any(strcmp(wdrded, {'sample', 'bgp'})), ...
                'twin_baseline: opts.wdr_dedrift_mode must be ''sample'' or ''bgp''');
     end
+    % ⚠ `opts.iad_dedrift_mode` (S2, Stage 2, PREREG_S2_IAD_SEAM.md; DEFAULT 'bgp' — the
+    % principal's same-day ruling "IAD repair now, disclose rise"): the varexo AU_G_IAD is
+    % the IAD de-drift rate (FRACTION/q, the 0.0075 unit class — a DIFFERENT class from
+    % AU_G_WORLD's %/q; supply.mod's AU_IAD/AU_IAD_E and imports.mod's flow leg read it,
+    % replacing three retired 0.0075 parameters). Its HISTORY is production's g_y/100
+    % (paired with the IADv/IADE history recursion, seam-asserted in supply.m/imports.m);
+    % under 'bgp' the PROJECTION carries g_y* = g_EFF(effreg) + g_LSUP AND AU_IAD_E_L (a
+    % varexo level with no law) is EXTENDED at the same rate — the paired half that makes
+    % AU_IAD_E exactly 0 on the projection, production's own property (au_pac.mod:2993/
+    % :2996 de-drift each component at its own g_j, so iad = iad_e = 0 absent shocks).
+    % ⚠ DISCLOSED (the ruling): repairing the IAD objects EXPOSES the hardcoded-g_qnm
+    % non-homogeneity in AU_Q_NM_DEM_L, so the walled VA pair RISES ≈ 0.034 → ~0.05 —
+    % attributed, not hidden; the one-rate demand-identity design is the principal's next
+    % packet. 'sample' holds both at terminal (the pre-S2 behaviour, the failing control).
+    % INERT unless opts.trend is true.
+    iadded = 'bgp';
+    if isfield(opts, 'iad_dedrift_mode')
+        iadded = opts.iad_dedrift_mode;
+        assert(any(strcmp(iadded, {'sample', 'bgp'})), ...
+               'twin_baseline: opts.iad_dedrift_mode must be ''sample'' or ''bgp''');
+    end
     gder = struct();                       % per-series derived drifts, in loop order
     % ⚠ AU_QM_TREND joined this list at P64 (rule P64 §4(2)). It is the mining-capacity
     % TREND the export target reads at w_x_res, and P64 pass 1 declared it an ENDOGENOUS
@@ -516,6 +537,24 @@ if opts.trend
                abs(X0(1, j)/100 - gder.AU_WDR_L) < 1e-15, ...
                'twin_baseline: the de-drift rate does not match AU_WDR_L''s own projection rate');
     end
+    if strcmp(iadded, 'bgp')
+        % The IAD de-drift RATE series and its PAIRED level (see the iad_dedrift_mode
+        % block above). AU_G_IAD is FRACTION/q — set to g_y* directly, NO ×100 (the
+        % 0.0075 unit class; AU_G_WORLD above is the %/q class and carries the ×100 —
+        % the two lines differ deliberately and this comment is the visible bridge note).
+        assert(isfield(gder, 'AU_EFF_L') && isfield(gder, 'AU_LSUP_L'), ...
+               'twin_baseline: AU_G_IAD must be set after AU_EFF_L and AU_LSUP_L are derived');
+        giad = gder.AU_EFF_L + gder.AU_LSUP_L;
+        j = find(strcmp(exon, 'AU_G_IAD'), 1);
+        assert(~isempty(j), 'twin_baseline: AU_G_IAD is not an exogenous of the joint model');
+        X0(:, j) = giad;
+        % AU_IAD_E_L (a varexo log level with no law) extends at the SAME rate, so
+        % diff(AU_IAD_E_L) − AU_G_IAD = 0 exactly on the projection — production's
+        % iad_e = 0 absent shocks, restored by construction rather than approximated.
+        j = find(strcmp(exon, 'AU_IAD_E_L'), 1);
+        assert(~isempty(j), 'twin_baseline: AU_IAD_E_L is not an exogenous of the joint model');
+        X0(:, j) = Xterm(last).data(j) + giad * (1:T)';
+    end
     if strcmp(restg, 'bgp')
         j = find(strcmp(exon, 'AU_REST_DEM'), 1);
         assert(~isempty(j), 'twin_baseline: AU_REST_DEM is not an exogenous of the joint model');
@@ -535,12 +574,13 @@ init = dbase_mod(firstobservedperiod(dbase_mod):last);
 % stating "the option did not apply" rather than quoting a default that never ran.
 desc = struct('res_carry', res_carry, 'res_window', res_window, 'res_decay', res_decay, ...
               'trend', opts.trend, 'eff_regime', 'n/a', 'rest_g', 'n/a', 'nsup_mode', 'n/a', ...
-              'qm_trend_mode', 'n/a', 'wdr_dedrift_mode', 'n/a');
+              'qm_trend_mode', 'n/a', 'wdr_dedrift_mode', 'n/a', 'iad_dedrift_mode', 'n/a');
 if opts.trend
     desc.eff_regime = effreg;
     desc.rest_g     = restg;
     desc.nsup_mode  = nsupmode;
     desc.qm_trend_mode = qmmode;
     desc.wdr_dedrift_mode = wdrded;
+    desc.iad_dedrift_mode = iadded;
 end
 end

@@ -10,8 +10,9 @@
 % and reports that number beside the imposed one — the free estimate on the RIGHT OBJECT
 % is evidence (§1.-77's au_emp_scale doctrine).
 %
-% ⚠⚠ PROVENANCE: the report tags the host speeds PORTED, au_g_iad DERIVED, the constant
-% ESTIMATED, au_m_abs / gamma_m_w / chi_m_cyc_w IMPOSED (Check V).
+% ⚠⚠ PROVENANCE: the report tags the host speeds PORTED, AU_G_IAD's history DERIVED (a
+% varexo since S2 — seam-asserted, not assigned), the constant ESTIMATED,
+% au_m_abs / gamma_m_w / chi_m_cyc_w IMPOSED (Check V).
 
 rng(20260820, 'twister');
 
@@ -95,13 +96,19 @@ port_m = struct( ...
     'au_ecm_pac_m', pprod('b0_m_ne'), ...
     'au_m_pac_L1',  pprod('b1_m_ne'), ...
     'au_g_m',       pprod('g_m'));
-% au_g_iad — the index's own steady growth, DERIVED from the six shipped weights and
-% production's component drifts (all %/q -> /100): the deviation-form iad leg needs it.
+% The index's own steady HISTORY growth, DERIVED from the six shipped weights and
+% production's component drifts (all %/q -> /100). [superseded] until S2 (Stage 2,
+% 2026-08-31, PREREG_S2_IAD_SEAM.md) this was assigned to the parameter au_g_iad; the
+% de-drift rate is now the varexo AU_G_IAD, and the derivation is KEPT as the SEAM CHECK:
+% the dbase series must equal this derived value at every quarter (the equation and the
+% history must agree — AU_IAD_L's deviation leg has its de-drift in the exo now).
 g_iad_val = (pval('w_iad_c')*pprod('g_c') + (pval('w_iad_ibnm')+pval('w_iad_ibm'))*pprod('g_ib') ...
            + pval('w_iad_ih')*pprod('g_ih') + pval('w_iad_g')*pprod('g_g') ...
            + pval('w_iad_x')*pprod('g_x') + pval('w_iad_ig')*pprod('g_g')) / 100;
 for fn = fieldnames(port_m)', set_param_value(fn{1}, port_m.(fn{1})); end
-set_param_value('au_g_iad', g_iad_val);
+giadh_m = dbase.AU_G_IAD.data;
+assert(all(abs(giadh_m(isfinite(giadh_m)) - g_iad_val) < 1e-12), ...
+       'imports: dbase AU_G_IAD history does not equal the derived SUM_i w_iad_i*g_i/100 — the paired seam broke');
 port_ok = true;
 for fn = fieldnames(port_m)'
     port_ok = port_ok && abs(pval(fn{1}) - port_m.(fn{1})) < 1e-12;
@@ -159,8 +166,9 @@ fprintf(fid, '  %-24s = %+.10f   <- b1_m_ne on (dlog M(-1) - g_m/100)\n', 'au_m_
 fprintf(fid, '  %-24s = %+.10f   <- g_m (%%/q; /100 in the fraction host)\n', 'au_g_m', pval('au_g_m'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n\n', string(port_ok));
 fprintf(fid, 'derived (production arithmetic on READ values — the derivation is the tag):\n');
-fprintf(fid, '  %-24s = %+.10f   = SUM_i w_iad_i*g_i/100, the index''s own steady growth\n', 'au_g_iad', pval('au_g_iad'));
-fprintf(fid, '                              (the deviation-form iad leg: diff(AU_IAD_L) - au_g_iad)\n\n');
+fprintf(fid, '  %-24s = %+.10f   = SUM_i w_iad_i*g_i/100, the index''s steady HISTORY growth\n', 'AU_G_IAD (history)', g_iad_val);
+fprintf(fid, '                              (varexo since S2; seam-asserted against the dbase series;\n');
+fprintf(fid, '                               the deviation-form iad leg: diff(AU_IAD_L) - AU_G_IAD)\n\n');
 
 fprintf(fid, '=== THE FREE ESTIMATE ON THE RIGHT OBJECT (kept, §1.-78 doctrine) ======\n');
 fprintf(fid, '  au_m_abs FREE on the weighted index   = %+.6f  (OLS s.e. %.6f, R2 %.6f)\n', ...

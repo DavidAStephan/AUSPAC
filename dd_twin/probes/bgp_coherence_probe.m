@@ -36,7 +36,11 @@ frep('small degree of precision". baseline: shipped defaults, trend=true, res_ca
 % investment and sector potential rise in LOCKSTEP; the no-shock demand gap is driftless, so the
 % leg cannot see this wedge; closing it via that route needs c ≈ 45). The sector leg stays
 % reported-not-walled; its instrument is the M8/BGP3 re-scope, not a demand-gap closure.
-WALL_TOL = 0.05;   % %/q; economy-level potential-vs-expenditure pair
+% ⭐ S2 RE-ARM (2026-08-31, the Stage-2 ladder's documented hand-off — tightening is
+% session-executable with disclosure, widening is the principal's): after S1+S2 the pair
+% measures 0.0043 (S2A seam/coherence probes); the wall moves 0.05 -> 0.013 = 3x measured
+% (the same doctrine that set 0.05 at 3.5x the then-measured 0.0143 [superseded]).
+WALL_TOL = 0.013;   % %/q; economy-level potential-vs-expenditure pair — re-armed at S2
 % ⭐ M8A (2026-08-31, PREREG_M8A_SECTOR_SEAMS.md; the principal's "implement your
 % recommendation" ruling on §1.-226): the sector rows below are now UNIT-COHERENT —
 % AU_Q_NM_DEM_L is share-SCALED (the gap subtracts w_qn_nm*AU_QN_NM_L), so its raw drift
@@ -49,10 +53,17 @@ WALL_TOL = 0.05;   % %/q; economy-level potential-vs-expenditure pair
 % stays REPORTED. [superseded] its pre-S1 carrier was the kappa_xq*WDR_CAP capacity
 % term (-0.178 %/q) — REPAIRED at S1 (Stage 2, PREREG_S1_WDR_SEAM.md: the de-drift
 % rate is the varexo AU_G_WORLD; the blend is flat on the projection, measured 0.0000).
-% The residual transition pair (~0.031) is carried by the VA side's IAD-level seam
-% (~-0.05 scaled, §1.-227) and the imports growth leg — S2's scoped object; walling an
-% unrepaired seam would only restate it.
-WALL_TOL_SECT = 0.20;   % %/q; |g(POTENTIAL) - g(sector VA, honest)| — armed at M8A
+% [superseded] the IAD-level seam (~-0.05 scaled) — REPAIRED at S2 (PREREG_S2_IAD_SEAM.md:
+% AU_G_IAD; both IAD flows ~0 on the projection, dispersion D collapsed to +0.002).
+% The residual transition pair (~0.035) is now PURELY the READD non-homogeneity with
+% g_qnm hardcoded at production's 0.75 — the principal's one-rate packet; walling an
+% unruled design question would only restate it.
+% ⭐ S2 RE-ARM (2026-08-31, same hand-off): after S1 (the WDR seam) and S2 (the IAD seam,
+% PREREG_S2_IAD_SEAM.md) the pair measures 0.0386 with dispersion D ≈ +0.002 — the residual
+% wedge is PURELY the READD non-homogeneity (Sigma(w*m) = 0.4693 vs w_qn_nm = 0.5830 with
+% g_qnm hardcoded 0.75), the principal's one-rate packet. The wall moves 0.20 -> 0.116 =
+% 3x measured (0.20 = 3.1x the pre-S1 0.0644 [superseded]).
+WALL_TOL_SECT = 0.116;   % %/q; |g(POTENTIAL) - g(sector VA, honest)| — re-armed at S2
 
 T = 0;
 for cand = [400 300 240 160]
@@ -70,8 +81,8 @@ if T == 0
     fclose(fid); type(report); return
 end
 prc = (last0+1):(last0+T);
-frep('solves to Q%d; late window = last 40 quarters. resolved: eff_regime=%s nsup=%s qm=%s wdr_dedrift=%s\n\n', ...
-     T, desc0.eff_regime, desc0.nsup_mode, desc0.qm_trend_mode, desc0.wdr_dedrift_mode);
+frep('solves to Q%d; late window = last 40 quarters. resolved: eff_regime=%s nsup=%s qm=%s wdr_dedrift=%s iad_dedrift=%s\n\n', ...
+     T, desc0.eff_regime, desc0.nsup_mode, desc0.qm_trend_mode, desc0.wdr_dedrift_mode, desc0.iad_dedrift_mode);
 
 nms = sim0.name;
 src = @(v) local_src(v, nms, sim0, iv0, prc);
@@ -110,8 +121,8 @@ frep('\nTHE TRIPLE (the ruling''s own test; sector legs UNIT-COHERENT since M8A 
 frep('the 0.2717/0.1032 vintage mixed unit classes and is [superseded]):\n');
 frep('  |g(POTENTIAL) - g(EXPENDITURE)|  = %.4f %%/q   (WALLED, %.3f)\n', abs(gpot - gyer), WALL_TOL);
 frep('  |g(POTENTIAL) - g(sector VA)|    = %.4f %%/q   (WALLED, %.3f — armed at M8A)\n', abs(gpot - gqdem), WALL_TOL_SECT);
-frep('  |g(sector VA) - g(sector POTL)|  = %.4f %%/q   (REPORTED: the WDR seam is REPAIRED\n', abs(gqdem - gqpot));
-frep('     at S1; the residual is the VA side''s IAD/imports seam — S2''s object)\n');
+frep('  |g(sector VA) - g(sector POTL)|  = %.4f %%/q   (REPORTED: WDR + IAD seams REPAIRED\n', abs(gqdem - gqpot));
+frep('     at S1/S2; the residual is the g_qnm non-homogeneity — the principal''s one-rate packet)\n');
 frep('  ⚠ the twin carries NO economy-wide VA aggregate distinct from the expenditure sum\n');
 frep('  (AU_YER is C+I+G+X-M+REST, consumption_joint.mod:2493); the VA leg of the triple is\n');
 frep('  therefore tested at the SECTOR level, reported not hidden. [stated]\n');
