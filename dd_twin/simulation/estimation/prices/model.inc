@@ -55,3 +55,6 @@ AU_P_QG_L = au_piss_au+AU_P_QG_L(-1)+AU_PI_G-AU_PIBAR;
 [name='AU_GN_L']
 AU_GN_L = log(AU_G)+AU_P_QG_L/100;
 
+[name='AU_PI_W_M']
+AU_PI_W_M = au_rho_wm*AU_PI_W_M(-1)+diff(log(AU_W))*100*(1-au_rho_wm)+au_theta_wm*100*(diff(log(AU_IB_M))-AU_DLN_KM)+res_AU_PI_W_M;
+

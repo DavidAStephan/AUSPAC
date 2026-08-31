@@ -1,9 +1,11 @@
 varexo
 	AU_COE
+	AU_DLN_KM
 	AU_DPCOM
 	AU_G
 	AU_G_GAP
 	AU_IB
+	AU_IB_M
 	AU_I_GAP
 	AU_I_GAP_LAG
 	AU_M
@@ -14,6 +16,7 @@ varexo
 	AU_PI_GAP
 	AU_PI_IB
 	AU_PI_M
+	AU_PI_W_M
 	AU_PI_W_NMK
 	AU_PQ_HAT
 	AU_PQ_O
@@ -39,6 +42,7 @@ varexo
 	res_AU_PIW_GAP
 	res_AU_PI_G
 	res_AU_PI_IB
+	res_AU_PI_W_M
 	res_AU_PI_W_NMK
 	res_AU_PQ
 	res_AU_PQ_O

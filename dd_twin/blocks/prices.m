@@ -442,7 +442,8 @@ fprintf(['T9 TRANCHE 2 prices: AU_MN_L / AU_IBN_L built UNWIRED. C1 growth-decom
 % ⛔ FOUR NEW PARAMETERS, ALL READ FROM PRODUCTION AND NEVER TYPED, two of them ZERO and
 % written OUT rather than folded away (trap 11).
 g13p = {'au_rho_wnmk','rho_wnmk'; 'au_alpha_pg','alpha_pg'; 'au_rho_pg','rho_pg'; ...
-        'au_prod_pub','prod_pub'};
+        'au_prod_pub','prod_pub'; ...
+        'au_rho_wm','rho_wm'; 'au_theta_wm','theta_wm'};   % T15 [G5], the mining sibling
 g13worst = 0; g13name = '';
 for k = 1:size(g13p,1)
     set_param_value(g13p{k,1}, pprod(g13p{k,2}));
@@ -547,6 +548,61 @@ fprintf(['T13 prices: the government-deflator cascade built UNWIRED. C1 law %.3e
          'C2 both bridges present structurally; C3 port %.1e; C4 residuals exactly 0; ' ...
          'std = %.4e %.4e %.4e %.4e, range(P_QG_L) %.4e\n'], ...
         g13c1, g13worst, g13std(1), g13std(2), g13std(3), g13std(4), g13rng);
+
+% ---- ⭑ T15 [G5]: AU_PI_W_M, the MINING sibling of [G1]. Same AR(1)-toward-pi_w form, the same
+% x100 wage bridge, plus production's OWN x100 on the capex spillover (fraction -> percent).
+g15_ibm = log(dbase.AU_IB_M.data);
+g15_cap = [NaN; 100*((g15_ibm(2:end) - g15_ibm(1:end-1)) - dbase.AU_DLN_KM.data(2:end))];
+g15_ok  = isfinite(g13_piw) & isfinite(g15_cap);
+g15_i0  = find(g15_ok, 1);
+pwm = nan(size(Bq)); pwm(1:g15_i0-1) = 0;      % the early-seed convention (Check H's head class)
+for t = g15_i0:numel(Bq)
+    if g15_ok(t)
+        pwm(t) = pval('au_rho_wm')*pwm(t-1) + (1 - pval('au_rho_wm'))*g13_piw(t) ...
+               + pval('au_theta_wm')*g15_cap(t);
+    else
+        pwm(t) = pwm(t-1);
+    end
+end
+dbase.AU_PI_W_M     = dseries(pwm, dbase.dates(1), 'AU_PI_W_M');
+dbase.res_AU_PI_W_M = dseries(zeros(size(Bq)), dbase.dates(1), 'res_AU_PI_W_M');
+
+% ⭐ CONTROL T15-C1 — the history satisfies its own written law at EVERY evaluable date.
+g15c1 = 0;
+for t = g15_i0:numel(Bq)
+    if g15_ok(t)
+        g15c1 = max(g15c1, abs(pwm(t) - (pval('au_rho_wm')*pwm(t-1) ...
+                 + (1 - pval('au_rho_wm'))*g13_piw(t) + pval('au_theta_wm')*g15_cap(t))));
+    end
+end
+assert(g15c1 < 1e-12, 'prices T15 (C1): AU_PI_W_M does not satisfy its own law (max %.3e)', g15c1);
+
+% ⭐⭐ CONTROL T15-C2 — BOTH x100 bridges visible, structurally, on code lines. Concatenation,
+% never sprintf (trap 56).
+assert(~isempty(regexp(g13txt, '\(1 - au_rho_wm\)\*100\*diff\(log\(AU_W\)\)', 'once')), ...
+    'prices T15 (C2a): [G5] does not carry a VISIBLE x100 on diff(log(AU_W)).');
+assert(~isempty(regexp(g13txt, 'au_theta_wm\*\(100\*\(diff\(log\(AU_IB_M\)\) - AU_DLN_KM\)\)', 'once')), ...
+    ['prices T15 (C2b): [G5]''s capex leg does not carry production''s OWN x100 on ' ...
+     '(diff(log(AU_IB_M)) - AU_DLN_KM). Both are FRACTION log differences and pi_w_m is PERCENT.']);
+
+% ⭐ CONTROL T15-C4 — the residual is exactly zero on history by construction.
+assert(max(abs(dbase.res_AU_PI_W_M.data)) == 0, 'prices T15 (C4): res_AU_PI_W_M is not identically zero');
+
+% ⭐⭐ CONTROL T15-C5 — theta_wm = 0.0013 is SMALL, and a leg too small to see is Check J's
+% class wearing a coefficient. This MEASURES the capex leg's share of the row's own variation
+% instead of assuming it is visible. ⚠ Run-rule 20: the ratio is printed before the threshold is
+% trusted, and if it came back under the floor the FINDING would be that production's own
+% mining-capex wage spillover is numerically inert -- worth more than the row (prereg K3).
+g15_legstd = std(pval('au_theta_wm')*g15_cap(isfinite(g15_cap)));
+g15_std    = std(pwm(isfinite(pwm)));
+g15_share  = g15_legstd / g15_std;
+assert(g15_std > 1e-6, 'prices T15: AU_PI_W_M does not move (std %.3e)', g15_std);
+assert(g15_share > 1e-3, ['prices T15 (C5) FIRED: the mining-capex leg contributes %.3e of ' ...
+    'AU_PI_W_M''s variation -- production''s own spillover is numerically INERT. Record the ' ...
+    'measurement, keep the leg (it is production''s shape), adjudicate the row EXPECTED-inert.'], g15_share);
+fprintf(['T15 prices: AU_PI_W_M built UNWIRED (production reads it nowhere either). C1 law ' ...
+         '%.3e; C2 both x100 bridges present; C4 residual exactly 0; std %.4e, capex-leg ' ...
+         'share of variation %.4e (floor 1e-3)\n'], g15c1, g15_std, g15_share);
 % ======================================================================
 
 % ---- the SHARED BELIEF CORE: assert a sample of its generated coefficients against the compiled
@@ -990,6 +1046,7 @@ fprintf(fid, '  the twin carries no pi_c / pi_x / pi_ih / pi_g.\n');
 
 fprintf(fid, '\n=== T13 [G]: THE GOVERNMENT-DEFLATOR CASCADE ===\n');
 fprintf(fid, '  au_pac.mod:2452 pi_w_nmk   -> AU_PI_W_NMK  (PORT)\n');
+fprintf(fid, '  au_pac.mod:2449 pi_w_m     -> AU_PI_W_M    (PORT, T15 -- the MINING sibling)\n');
 fprintf(fid, '  au_pac.mod:3107 pi_g       -> AU_PI_G      (PORT)\n');
 fprintf(fid, '  au_pac.mod:2117 p_Qg_level -> AU_P_QG_L    (PORT)\n');
 fprintf(fid, '  au_pac.mod:2921 ln_GN      -> AU_GN_L      (PORT)\n');
@@ -1006,6 +1063,13 @@ fprintf(fid, '  CONTROL T13-C3 (the four constants equal production to 1e-12: wo
 fprintf(fid, '  CONTROL T13-C3b (production rho_pg and prod_pub are EXACTLY zero -- a RESTRICTION,\n');
 fprintf(fid, '                   not a threshold, so it FIRES the day either moves)         : PASS\n');
 fprintf(fid, '  CONTROL T13-C4 (both new residuals are EXACTLY zero on history)             : PASS\n');
+fprintf(fid, '  CONTROL T15-C1 (AU_PI_W_M satisfies its own law: %.1e)                      : PASS\n', g15c1);
+fprintf(fid, '  CONTROL T15-C2 (BOTH x100 bridges in [G5] present structurally -- the wage one\n');
+fprintf(fid, '                  and PRODUCTION''S OWN on the capex leg)                      : PASS\n');
+fprintf(fid, '  CONTROL T15-C5 (the capex leg is NOT too small to see: it carries %.4e of\n', g15_share);
+fprintf(fid, '                  AU_PI_W_M''s variation, floor 1e-3 -- MEASURED, not assumed) : PASS\n');
+fprintf(fid, '  ⚠ pi_w_m IS READ BY NOTHING IN PRODUCTION (au_pac.mod:2450, "additive; aggregate\n');
+fprintf(fid, '  pi_w never recomposed"), so it is PORTED UNWIRED here BECAUSE IT IS UNWIRED THERE.\n');
 fprintf(fid, '  std = %.4e %.4e %.4e %.4e ; range(AU_P_QG_L) = %.4e\n', ...
         g13std(1), g13std(2), g13std(3), g13std(4), g13rng);
 fprintf(fid, '  ⛔⛔ TWO UNIT BRIDGES IN OPPOSITE DIRECTIONS IN ONE CHAIN. production''s pi_w /\n');
@@ -1042,7 +1106,9 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % ---- T9 TRANCHE 2 [F]: the two nominal expenditure levels. RULE 15 a third time.
      'AU_MN_L', 'AU_IBN_L', ...
      ... % ---- T13 [G]: the government-deflator cascade. RULE 15 a fourth time.
-     'AU_PI_W_NMK', 'AU_PI_G', 'AU_P_QG_L', 'AU_GN_L'}, false);
+     'AU_PI_W_NMK', 'AU_PI_G', 'AU_P_QG_L', 'AU_GN_L', ...
+     ... % ---- T15 [G5]: the mining wage satellite. RULE 15 a fifth time.
+     'AU_PI_W_M'}, false);
 % ⛔⛔⛔ AU_TAU_GST_LIVE WAS OMITTED ON THIS PORT'S FIRST PASS AND CHECK S CAUGHT IT -- the SECOND
 % time this exact block has paid for this exact class (see AU_PQ_HAT's note below, which records
 % the first). The joint model resolved AU_TAU_GST_GAP EXOGENOUS-FROM-DBASE, so production's

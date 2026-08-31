@@ -188,6 +188,8 @@ AU_P_STAR_L
 AU_MN_L
 AU_IBN_L
 // ---- T13: the GOVERNMENT-DEFLATOR CASCADE, four rows, one chain ----
+// ---- T15: AU_PI_W_M, the MINING sibling of AU_PI_W_NMK ----
+AU_PI_W_M
 AU_PI_W_NMK
 AU_PI_G
 AU_P_QG_L
@@ -219,6 +221,11 @@ AU_IB
 // ⭑ T13: government final consumption, read by AU_GN_L. build_dbase.m:328, so cold-safe here
 // even though fiscal.mod -- which carries its LAW in the joint model -- runs after this block.
 AU_G
+// ⭑ T15: the mining-capex wage-spillover leg's two inputs. Both build_dbase.m series
+// (AU_IB_M :837, AU_DLN_KM :867), so cold-safe here even though mining.mod runs after.
+AU_IB_M
+AU_DLN_KM
+res_AU_PI_W_M
 res_AU_PI_W_NMK
 res_AU_PI_G
 res_AU_PQ
@@ -276,6 +283,9 @@ au_piss_au
 // pprod() and asserted to 1e-12 in prices.m; two of them are ZERO and are written OUT rather
 // than folded away (trap 11), so the equations keep production's shape and CONTROL T13-C3
 // FIRES the day production moves either off zero.
+// ---- T15: the mining wage satellite's two constants (READ from production) ----
+au_rho_wm
+au_theta_wm
 au_rho_wnmk
 au_alpha_pg
 au_rho_pg
@@ -853,6 +863,26 @@ model;
   AU_PI_W_NMK = au_rho_wnmk*AU_PI_W_NMK(-1)
               + (1 - au_rho_wnmk)*100*diff(log(AU_W))
               + res_AU_PI_W_NMK;
+
+  // [G5] ⭑ T15 — au_pac.mod:2449  pi_w_m = rho_wm*pi_w_m(-1) + (1-rho_wm)*pi_w
+  //                                        + theta_wm*(100*(dln_ib_m - dln_k_m)) + eps_wm.
+  // The MINING wage satellite, [G1]'s sibling: the same AR(1) toward aggregate wage inflation,
+  // plus a build-phase capex spillover. ⛔ TWO x100 BRIDGES AND BOTH ARE MANDATORY: the first is
+  // [G1]'s (AU_W is the wage LEVEL, so percent pi_w is 100*diff(log(AU_W))); the SECOND is
+  // PRODUCTION'S OWN -- it writes 100*(dln_ib_m - dln_k_m) because those are fraction log
+  // differences and pi_w_m is percent, and the twin's diff(log(AU_IB_M)) and AU_DLN_KM are the
+  // same fraction class, so that x100 TRANSFERS UNCHANGED rather than being re-derived.
+  // ⚠ pi_w_m IS READ BY NOTHING IN PRODUCTION -- checked over the whole reference graph, and
+  // production's own :2450 comment says it ("additive; aggregate pi_w never recomposed"). So it
+  // is PORTED UNWIRED here BECAUSE IT IS UNWIRED THERE, which is a stronger statement than the
+  // usual one. ⚠ Same disclosure as [G1]: it sits on a wage host adjudicated PARTIAL.
+  // ⭐ theta_wm = 0.0013 is small, and prices.m CONTROL T15-C5 MEASURES the capex leg's share of
+  // this row's variation rather than assuming it is visible -- an invisible leg is Check J's class.
+  [name='AU_PI_W_M']
+  AU_PI_W_M = au_rho_wm*AU_PI_W_M(-1)
+            + (1 - au_rho_wm)*100*diff(log(AU_W))
+            + au_theta_wm*(100*(diff(log(AU_IB_M)) - AU_DLN_KM))
+            + res_AU_PI_W_M;
 
   // [G2] au_pac.mod:3107  pi_g = rho_pg*pi_g(-1) + alpha_pg*(pi_w_nmk - prod_pub)
   //                              + (1 - rho_pg - alpha_pg)*pibar_au + eps_pg.
