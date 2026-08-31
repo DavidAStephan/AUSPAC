@@ -55,15 +55,26 @@ WALL_TOL = 0.013;   % %/q; economy-level potential-vs-expenditure pair — re-ar
 % rate is the varexo AU_G_WORLD; the blend is flat on the projection, measured 0.0000).
 % [superseded] the IAD-level seam (~-0.05 scaled) — REPAIRED at S2 (PREREG_S2_IAD_SEAM.md:
 % AU_G_IAD; both IAD flows ~0 on the projection, dispersion D collapsed to +0.002).
-% The residual transition pair (~0.035) is now PURELY the READD non-homogeneity with
-% g_qnm hardcoded at production's 0.75 — the principal's one-rate packet; walling an
-% unruled design question would only restate it.
+% [superseded] the residual transition pair (~0.035) was PURELY the READD non-homogeneity
+% with g_qnm hardcoded at production's 0.75 — REPAIRED at S10 (PREREG_S10_ONE_RATE.md,
+% the principal's one-rate packet ruled 2026-08-31: AU_Q_NM_DEM_L's de-drifts and READD
+% all carry the ONE varexo AU_G_QNM; history 0.75, projection g_y*).
 % ⭐ S2 RE-ARM (2026-08-31, same hand-off): after S1 (the WDR seam) and S2 (the IAD seam,
 % PREREG_S2_IAD_SEAM.md) the pair measures 0.0386 with dispersion D ≈ +0.002 — the residual
 % wedge is PURELY the READD non-homogeneity (Sigma(w*m) = 0.4693 vs w_qn_nm = 0.5830 with
 % g_qnm hardcoded 0.75), the principal's one-rate packet. The wall moves 0.20 -> 0.116 =
 % 3x measured (0.20 = 3.1x the pre-S1 0.0644 [superseded]).
-WALL_TOL_SECT = 0.116;   % %/q; |g(POTENTIAL) - g(sector VA, honest)| — re-armed at S2
+% ⭐ S10 RE-ARM (2026-08-31, PREREG_S10_ONE_RATE.md's pre-registered hand-off, executed on
+% the principal's one-rate ruling): with AU_Q_NM_DEM_L on the ONE rate AU_G_QNM the pair
+% measures 0.0072 (S10A). The wall moves 0.116 -> 0.022 = 3x measured (tightening,
+% session-executable with disclosure). [superseded] 0.116 was 3x the S2A 0.0386.
+WALL_TOL_SECT = 0.022;   % %/q; |g(POTENTIAL) - g(sector VA, honest)| — re-armed at S10
+% ⭐ S10 ARMS THE TRANSITION PAIR (same pre-registered hand-off): |g(VA) - g(sector POTL)|
+% measured 0.0066 at S10A (was 0.0351 REPORTED — P3/§1.-226 declined to wall an unmoved
+% wedge; S10 moved it). Armed at 0.020 = 3x measured, the same doctrine. With this the
+% whole triple is WALLED — objective 3's "very small degree of precision" is enforced,
+% not just reported.
+WALL_TOL_TRANS = 0.020;  % %/q; |g(sector VA) - g(sector POTL)| — ARMED at S10
 
 T = 0;
 for cand = [400 300 240 160]
@@ -81,8 +92,8 @@ if T == 0
     fclose(fid); type(report); return
 end
 prc = (last0+1):(last0+T);
-frep('solves to Q%d; late window = last 40 quarters. resolved: eff_regime=%s nsup=%s qm=%s wdr_dedrift=%s iad_dedrift=%s\n\n', ...
-     T, desc0.eff_regime, desc0.nsup_mode, desc0.qm_trend_mode, desc0.wdr_dedrift_mode, desc0.iad_dedrift_mode);
+frep('solves to Q%d; late window = last 40 quarters. resolved: eff_regime=%s nsup=%s qm=%s wdr_dedrift=%s iad_dedrift=%s qnm_dedrift=%s\n\n', ...
+     T, desc0.eff_regime, desc0.nsup_mode, desc0.qm_trend_mode, desc0.wdr_dedrift_mode, desc0.iad_dedrift_mode, desc0.qnm_dedrift_mode);
 
 nms = sim0.name;
 src = @(v) local_src(v, nms, sim0, iv0, prc);
@@ -121,8 +132,8 @@ frep('\nTHE TRIPLE (the ruling''s own test; sector legs UNIT-COHERENT since M8A 
 frep('the 0.2717/0.1032 vintage mixed unit classes and is [superseded]):\n');
 frep('  |g(POTENTIAL) - g(EXPENDITURE)|  = %.4f %%/q   (WALLED, %.3f)\n', abs(gpot - gyer), WALL_TOL);
 frep('  |g(POTENTIAL) - g(sector VA)|    = %.4f %%/q   (WALLED, %.3f — armed at M8A)\n', abs(gpot - gqdem), WALL_TOL_SECT);
-frep('  |g(sector VA) - g(sector POTL)|  = %.4f %%/q   (REPORTED: WDR + IAD seams REPAIRED\n', abs(gqdem - gqpot));
-frep('     at S1/S2; the residual is the g_qnm non-homogeneity — the principal''s one-rate packet)\n');
+frep('  |g(sector VA) - g(sector POTL)|  = %.4f %%/q   (WALLED, %.3f — armed at S10; the\n', abs(gqdem - gqpot), WALL_TOL_TRANS);
+frep('     WDR/IAD/one-rate seams REPAIRED at S1/S2/S10: AU_Q_NM_DEM_L carries the ONE rate AU_G_QNM)\n');
 frep('  ⚠ the twin carries NO economy-wide VA aggregate distinct from the expenditure sum\n');
 frep('  (AU_YER is C+I+G+X-M+REST, consumption_joint.mod:2493); the VA leg of the triple is\n');
 frep('  therefore tested at the SECTOR level, reported not hidden. [stated]\n');
@@ -140,9 +151,10 @@ nc2 = abs(g_qs - 0.75) < 5e-3;
 frep('NC2 qm_trend_mode=''sample'' derives the history ramp 0.75: %+.4f : %s\n', g_qs, string(nc2));
 
 if WALL_TOL > 0
-    ok = nc1 && nc2 && abs(gpot - gyer) < WALL_TOL && abs(gpot - gqdem) < WALL_TOL_SECT;
-    if ok, frep('\nBGP COHERENCE PROBE: WALLS PASS (economy %.3f, sector %.3f %%/q — BOTH pairs)\n', WALL_TOL, WALL_TOL_SECT);
-    else,  frep('\nBGP COHERENCE PROBE: WALL FAILURE (economy %.3f, sector %.3f %%/q)\n', WALL_TOL, WALL_TOL_SECT); end
+    ok = nc1 && nc2 && abs(gpot - gyer) < WALL_TOL && abs(gpot - gqdem) < WALL_TOL_SECT ...
+         && abs(gqdem - gqpot) < WALL_TOL_TRANS;
+    if ok, frep('\nBGP COHERENCE PROBE: WALLS PASS (economy %.3f, sector %.3f, transition %.3f %%/q — ALL THREE pairs)\n', WALL_TOL, WALL_TOL_SECT, WALL_TOL_TRANS);
+    else,  frep('\nBGP COHERENCE PROBE: WALL FAILURE (economy %.3f, sector %.3f, transition %.3f %%/q)\n', WALL_TOL, WALL_TOL_SECT, WALL_TOL_TRANS); end
 else
     if nc1 && nc2, frep('\nBGP COHERENCE PROBE: MEASURED (wall unset — first-run measurement pass)\n');
     else,          frep('\nBGP COHERENCE PROBE: CONTROLS FAILED — measurements are NOT evidence\n'); end

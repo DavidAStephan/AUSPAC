@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (twin-R0 vs certified ll R0)
-run stamp: 2026-08-31 17:24:21
+run stamp: 2026-08-31 18:02:15
 
 CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   yhat_au    peak  +0.5820 @Q5
@@ -14,16 +14,16 @@ horizon: 60 quarters from 2026Q1
 
 TWIN R0:
   leg        twin peak              certified peak         sign match
-  yhat_au    +2.730094 @Q5         +0.5820 @Q5        true
-  ln_C       -1.100598 @Q24        -0.3590 @Q13       true
-  ln_IB      +1.007221 @Q30        -0.4180 @Q14       false
-  ln_N       -0.381397 @Q18        +0.2740 @Q7        false
+  yhat_au    +2.730277 @Q5         +0.5820 @Q5        true
+  ln_C       -1.100405 @Q24        -0.3590 @Q13       true
+  ln_IB      +1.006280 @Q30        -0.4180 @Q14       false
+  ln_N       -0.381374 @Q18        +0.2740 @Q7        false
   pi_au      -0.333121 @Q1         -0.0039 @Q14       true
 
 WALL G1 GDP RISES on a government spending increase : true
 WALL G2 the impact response satisfies the demand identity EXACTLY:
         dY 6.588344 vs dC 0.089322 + dIB 0.000000 + dIH 0.076158 + dX -0.050819 - dM 0.632028 + dG 7.105710
-        |residual| = 7.105e-15 : true
+        |residual| = 2.842e-14 : true
         impact multiplier dY/dG = 0.9272
 
 --- ATTRIBUTION ---
@@ -41,9 +41,9 @@ freely estimated coefficients that come out close to production's (rho 0.9616 vs
 still miss.
 
 WHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:
-  policy rate  AU_I_GAP   peak -0.045169 %/q @Q23
-  long rate    AU_I10Y_GAP peak -0.021925 %/q @Q23
-  unemployment AU_U_GAP   peak -0.351839 pp  @Q5
+  policy rate  AU_I_GAP   peak -0.045163 %/q @Q23
+  long rate    AU_I10Y_GAP peak -0.021922 %/q @Q23
+  unemployment AU_U_GAP   peak -0.351837 pp  @Q5
 The rule REACTS: unemployment FALLS and the policy rate FALLS. ⭑ DERIVED from the three
 numbers above, never asserted — this sentence was hardcoded until M6 STAGE 3 and
 gate G4 falsified it while the numbers themselves stayed correct.

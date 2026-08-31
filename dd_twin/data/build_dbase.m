@@ -846,6 +846,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A
          'AU_G_WORLD', ...   % S1 (Stage 2): the de-drift rate series, %/q
          'AU_G_IAD', ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
+         'AU_G_QNM', ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q
          'AU_IG', 'AU_IAD_E_L', ...   % M5 STEP B+C
          'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
          'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...
@@ -946,6 +947,16 @@ g_iad_s = m5.g_y/100;   g_iad_e = m5.g_y/100;
 % supply.m and imports.m each seam-assert the saved series (g_y/100 and Σw·g_i/100, the
 % same number by the weights-sum-to-1 identity). FRACTION/q — the 0.0075 unit class.
 AU_G_IAD = g_iad_s * ones(numel(AU_YER), 1);
+% ---- S10 (Stage 2, PREREG_S10_ONE_RATE.md): the demand identity's ONE rate as a SERIES.
+% supply.mod's AU_Q_NM_DEM_L now reads the varexo AU_G_QNM in every de-drift AND the READD
+% (production's one-rate homogeneity restored; au_g_qnm retired — it was the READD's only
+% form), so the projection can carry g_y* (twin_baseline qnm_dedrift_mode) while history
+% keeps THIS constant. ⛔ THE PAIRED TREATMENT: the series is the SAME m5.g_qnm the QDEM
+% history recursion below uses (and production's g_j are ONE rate, so it equals every
+% m5.g_* the recursion's legs subtract — supply.m asserts that premise across all 8);
+% history bit-identical by construction. %/q — the 0.75 unit class, /100 bridges live in
+% the equations, NOT here (AU_G_IAD above is the fraction class; the two lines differ).
+AU_G_QNM = m5.g_qnm * ones(numel(AU_YER), 1);
 
 nT   = numel(AU_YER);
 zz   = @() nan(nT,1);
@@ -1171,7 +1182,9 @@ fprintf('  AU_YHAT_NMK_GAP  sd %.6f   AU_YHAT_DW_GAP sd %.6f\n', ...
 % across the sample and is not a gap at all, while DETRENDED it is only 1.32x. Production makes
 % the same difference stationary BY CONSTRUCTION (dln_Q_nm_dem SS = w_qn_nm*g_qnm, au_pac.mod:3728,
 % cancels ln_QN_nm's g_qnm trend at :2486); the twin puts one side on a ported constant
-% (au_w_qn_nm*au_g_qnm, supply.mod:485) and the other on its own data, so a wedge accumulates.
+% (au_w_qn_nm*AU_G_QNM/100 since S10 — history ≡ the same ported 0.75, so this HISTORY
+% measurement is unchanged by the exogenisation) and the other on its own data, so a wedge
+% accumulates.
 % ⚠ NO GUARD READS THIS. Check F asks whether a state CAN move, Check J whether a coefficient is
 % weightless, Check B whether coefficients match — none asks whether a series called a gap behaves
 % like one. Printed rather than asserted because the bound is unadjudicated; DECISION_RULE_M5E.md
@@ -1201,6 +1214,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_KB_NM AU_WDR_DD AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A
                  AU_G_WORLD ...   % S1 (Stage 2): the de-drift rate series, %/q
                  AU_G_IAD ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
+                 AU_G_QNM ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q
                  AU_IG AU_IAD_E_L ...   % M5 STEP B+C
                  AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG_CAP AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
                  AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP ...

@@ -1521,10 +1521,10 @@ for the production model.**
     −2.4384 / −0.3747 / 178.63 %. ⚠ The BGP1 battery (§1.-223 follow-up) re-pinned the
     exhibit again [superseded — regenerated at §1.-226's trend-ON terminal PE, the first
     completed PF battery on the post-BGP2 model]: business inv −2.1165, GDP −0.3643. ⚠
-    **The Stage-2 regenerations**: business inv **−2.1164**, GDP **−0.3618** (the S2A
-    battery, Stage 2 S1+S2 — the two de-drift-seam repairs' trend-ON baseline shifts;
-    GDP was −0.3641 at §1.-226/S1A [superseded]);
-    parity-1 business inv **176.05 %** (was 176.16 at §1.-226, then 175.97 at S1A
+    **The Stage-2 regenerations**: business inv **−2.1164**, GDP **−0.3613** (the S10A
+    battery, Stage 2 S1+S2+S10 — the de-drift-seam repairs and the one-rate demand
+    identity; GDP was −0.3618 at S2A, −0.3641 at §1.-226/S1A [superseded]);
+    parity-1 business inv **175.97 %** (was 176.05 at S2A, 176.16 at §1.-226
     [superseded]) — ⚠ these carry
     the STANDING `pf_monetary_irf`
     DIRECTION failure (NEW_SESSION_PROMPT §3C; the frozen record shows the exhibit once

@@ -157,6 +157,16 @@ AU_G_WORLD
 // paired, seam-asserted in supply.m); the projection carries g_y* under twin_baseline's
 // iad_dedrift_mode, with AU_IAD_E_L extended at the same rate (the paired half).
 AU_G_IAD
+// ---- S10 (Stage 2, PREREG_S10_ONE_RATE.md, the principal's one-rate packet): the demand
+// identity's ONE de-drift/READD rate, %/q (the 0.75 unit class — AU_G_WORLD's class, NOT
+// AU_G_IAD's fraction class; every reader keeps its visible /100 bridge). Production's
+// identity is homogeneous because ONE rate serves every leg and the READD (its g_qnm is
+// DERIVED from the adding-up identity, §1.-220(2)); the twin's hardcoded 0.75 set rode a
+// ~0.556 projection and carried the whole +0.0386 VA wedge (§1.-229(2), desk-confirmed).
+// History ≡ production's g_qnm = 0.75 (the same constant build_dbase's QDEM recursion
+// uses — paired, seam-asserted in supply.m WITH the one-rate premise assert); the
+// projection carries g_y* under twin_baseline's qnm_dedrift_mode.
+AU_G_QNM
 res_AU_KB
 res_AU_KH
 res_AU_KB_NM
@@ -237,7 +247,12 @@ au_chi_wdrcap
 // [superseded] `au_g_iad_s`/`au_g_iad_e` were in this list until S2 (Stage 2, 2026-08-31,
 // PREREG_S2_IAD_SEAM.md): the IAD de-drift rate is now the varexo AU_G_IAD below — one
 // constant cannot serve a 0.75-history and a ~0.556 projection (the S1/AU_G_WORLD class).
-au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m au_g_qnm
+// [superseded] `au_g_qnm` was in this list until S10 (Stage 2, 2026-08-31,
+// PREREG_S10_ONE_RATE.md): the demand identity's rate is now the varexo AU_G_QNM above —
+// its one reader was AU_Q_NM_DEM_L's READD, which now shares the identity's ONE rate. The
+// other g_j stay: their remaining readers are host anchors, fiscal relative pairings and
+// accumulation/discount constants (the prereg's STAY rows), not the identity.
+au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m
 // M6 STAGE 8b TRANCHE 1 -- READ from production's kappa_qh by supply.m
 au_kappa_qh
 // M6 STAGE 8b TRANCHE 2 -- the NON-MARKET domestic-content shares. All READ from
@@ -309,7 +324,7 @@ au_kappa_qh = 0.95;   // placeholder; supply.m READS production's kappa_qh
 au_n_cnr = 0.1; au_n_crent = 0.002; au_n_ib = 0.02; au_phi_mcapex_nmk = 0.02;
 au_n_ih = 0.018; au_n_xoth = 0.075; au_n_xres = 0.007; au_n_xag = 0.007;
 au_w_qn_nmk = 0.1849; au_n_gi = 0.019174845957;   // fiscal.mod:211's value; supply.m re-asserts it
-au_g_x = 0.75; au_g_m = 0.75; au_g_qnm = 0.75;
+au_g_x = 0.75; au_g_m = 0.75;
 au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;
 au_mn_xres_c = 0.735062; au_rho_ag = 0.6766; au_eta_xag = 1;
 au_chi_xagcap = 1; au_chi_xag = 1;
@@ -998,22 +1013,29 @@ model;
   // because dln_m = w_m_ne*dln_m_ne + w_m_e*dln_m_e + g_m is an exact accounting identity.
   // ⚠ theta_dem = 0 in the compiled model, so the -theta_dem*yhat_nm_dem(-1) self-reference
   // is inert; written and zero-weighted.
+  // ---- S10 (Stage 2, PREREG_S10_ONE_RATE.md): every de-drift and the READD share the ONE
+  // rate AU_G_QNM (%/q, /100 bridges visible) — production's homogeneity restored: with one
+  // rate, legs growing at that rate contribute zero and the identity drifts at exactly
+  // w_qn_nm·rate/100. History ≡ 0.75 (bit-identical to the retired constant form); the
+  // projection carries g_y* (qnm_dedrift_mode='bgp'). The hardcoded-0.75 form carried
+  // +0.0379 %/q of spurious VA growth on the projection: (0.75−g*)·(w_qn_nm−Σw·m)/100
+  // with Σw·m = 0.4693 ≠ w_qn_nm = 0.5830 (§1.-229(2), desk-confirmed to 0.001).
   [name='AU_Q_NM_DEM_L']
   AU_Q_NM_DEM_L = AU_Q_NM_DEM_L(-1)
-    + au_w_c*( au_m_cnr*(AU_DLN_C - au_g_c/100)
+    + au_w_c*( au_m_cnr*(AU_DLN_C - AU_G_QNM/100)
              + au_s_crent*(au_m_crent - au_m_cnr)*AU_K_DW_USE )
-    + au_w_ib*au_m_ib*( (diff(log(AU_IB)) - au_g_ib/100) - au_w_ib_m*diff(log(AU_IB_M)) )
+    + au_w_ib*au_m_ib*( (diff(log(AU_IB)) - AU_G_QNM/100) - au_w_ib_m*diff(log(AU_IB_M)) )
     + au_w_ib*au_phi_mcapex_dom*au_w_ib_m*diff(log(AU_IB_M))
-    + au_w_ih*au_m_ih*(diff(log(AU_IH)) - au_g_ih/100)
-    + au_w_gc*au_m_g*(diff(log(AU_G)) - au_g_g/100)
-    + au_w_gi*au_m_gi*(diff(log(AU_IG)) - au_g_g/100)
-    + au_w_x*( au_m_xoth*(diff(log(AU_X)) - au_g_x/100)
+    + au_w_ih*au_m_ih*(diff(log(AU_IH)) - AU_G_QNM/100)
+    + au_w_gc*au_m_g*(diff(log(AU_G)) - AU_G_QNM/100)
+    + au_w_gi*au_m_gi*(diff(log(AU_IG)) - AU_G_QNM/100)
+    + au_w_x*( au_m_xoth*(diff(log(AU_X)) - AU_G_QNM/100)
              + au_w_x_res*(au_m_xres - au_m_xoth)*AU_X_RES_USE
              + au_w_x_ag_val*(au_m_xag - au_m_xoth)*AU_X_AG_USE )
-    - au_phi_msub*au_w_m*( (diff(log(AU_M)) - au_g_m/100)
+    - au_phi_msub*au_w_m*( (diff(log(AU_M)) - AU_G_QNM/100)
                          - (au_w_m_ne*AU_IAD + au_w_m_e*AU_IAD_E) )
     - au_theta_dem*AU_YHAT_NM_DEM(-1)
-    + au_w_qn_nm*au_g_qnm/100;
+    + au_w_qn_nm*AU_G_QNM/100;
 
   // [I] smoothed mining capacity (au_pac.mod:3154). kappa_mqc = 0 downstream, so this is
   // inert today; written because the equation is production's and the zero is production's.

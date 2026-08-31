@@ -75,7 +75,10 @@ assert(pprod('chi_wdrcap') == 1, 'supply: production chi_wdrcap is no longer 1 �
 
 % ⭑⭑⭑ M5 STEP B+C — the demand aggregate's constants. Same doctrine: READ from the
 % compiled production model, never typed, each asserted to 1e-12. FIFTY-ONE values.
-m5names = {'g_y','g_c','g_ib','g_ih','g_g','g_x','g_m','g_qnm','chi_csup','eta_xm', ...
+% [superseded] 'g_qnm' was in this list until S10 (Stage 2, 2026-08-31,
+% PREREG_S10_ONE_RATE.md): the parameter is retired — the demand identity's rate is the
+% varexo AU_G_QNM, seam-asserted below. The other g_j stay (host anchors etc., STAY rows).
+m5names = {'g_y','g_c','g_ib','g_ih','g_g','g_x','g_m','chi_csup','eta_xm', ...
     'b_xres','chi_xsup','chi_xdd','mn_xres_c','rho_ag','eta_xag','chi_xagcap','chi_xag', ...
     'w_c','m_cnr','s_crent','m_crent','w_ib','m_ib','w_ib_m','phi_mcapex_dom','w_ih', ...
     'm_ih','w_gc','m_g','w_gi','m_gi','w_x','m_xoth','w_x_res','m_xres','w_x_ag_val', ...
@@ -106,6 +109,23 @@ assert(all(abs(giadh(isfinite(giadh)) - pprod('g_y')/100) < 1e-12), ...
        'supply: dbase AU_G_IAD history does not equal production g_y/100 — the paired seam broke');
 fprintf('supply: AU_G_IAD history = %.6f fraction/q (= production g_y/100, seam-asserted)\n', ...
         pprod('g_y')/100);
+
+% ---- S10 (Stage 2, PREREG_S10_ONE_RATE.md): the demand identity's ONE rate. %/q class.
+% ⛔ THE EQUATION AND THE HISTORY MUST AGREE: AU_Q_NM_DEM_L carries no residual, so the
+% dbase series is SEAM-ASSERTED against production's compiled g_qnm — the SAME constant
+% build_dbase's QDEM history recursion uses (the paired treatment).
+gqh = dbase.AU_G_QNM.data;
+assert(all(abs(gqh(isfinite(gqh)) - pprod('g_qnm')) < 1e-12), ...
+       'supply: dbase AU_G_QNM history does not equal production g_qnm — the paired seam broke');
+% ⛔ THE ONE-RATE PREMISE, ASSERTED NOT ASSUMED: replacing per-leg constants with ONE series
+% is history-bit-identical ONLY because production's g_j are identically one rate
+% (au_pac.mod:1195-1201,1610). If production ever splits its rates this fires instead of
+% the twin silently misporting a leg.
+gjall = cellfun(pprod, {'g_y','g_c','g_ib','g_ih','g_g','g_x','g_m','g_qnm'});
+assert(all(abs(gjall - gjall(1)) < 1e-12), ...
+       'supply: production''s g_j are no longer ONE rate — the AU_G_QNM one-rate port premise broke');
+fprintf('supply: AU_G_QNM history = %.6f %%/q (= production g_qnm, seam-asserted; one-rate premise held across 8 g_j)\n', ...
+        pprod('g_qnm'));
 
 % ⭑ THE MINING-CAPEX PAIR. phi_mcapex_dom and m_ib being EQUAL is what makes the C4
 % add-back annihilate the subtraction it offsets, so dln_ib_m leaves dln_Q_nm_dem

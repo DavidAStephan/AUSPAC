@@ -357,11 +357,14 @@ place, still runnable, and hashed into the parity record
 \end{table}
 
 The twin compiles to \textbf{317 endogenous variables} (252 declared, 65 preprocessor
-auxiliaries), \textbf{111 exogenous shocks} and \textbf{681 parameters}, across thirteen blocks
+auxiliaries), \textbf{112 exogenous shocks} and \textbf{680 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
 % ⛔ CHECK I. These five numbers are READ from dd_twin/aux/twin_model_object.json (counts:
-% endo 317, orig_endo 252, aux 65, exo 111, param 681) after the S2A battery (Stage 2:
-% exo 110 -> 111 is AU_G_IAD, the IAD de-drift rate exogenised; param 684 -> 681 is
+% endo 317, orig_endo 252, aux 65, exo 112, param 680) after the S10A battery (Stage 2:
+% exo 111 -> 112 is AU_G_QNM, the demand identity's one-rate series exogenised; param
+% 681 -> 680 is au_g_qnm retired — PREREG_S10_ONE_RATE.md).
+% Prior vintage: "111 exogenous shocks and 681 parameters" [superseded], correct for
+% exactly the S2A battery (exo 110 -> 111 AU_G_IAD; param 684 -> 681
 % au_g_iad/au_g_iad_s/au_g_iad_e retired — PREREG_S2_IAD_SEAM.md).
 % Prior vintages: "110 exogenous shocks and 684 parameters" [superseded], correct for
 % exactly the S1A battery (exo 109 -> 110 AU_G_WORLD, param 685 -> 684 au_g_world retired,
@@ -506,12 +509,14 @@ the fidelity-first ruling (register \S1.-136) --- and every leg carries a writte
 or is reported as not localised.
 
 One result runs the other way and is worth recording.  On a permanent one-per-cent population
-increase the twin's long-run output multiplier is \textbf{$+0.722$ per cent} against the
+increase the twin's long-run output multiplier is \textbf{$+0.721$ per cent} against the
 certified $+0.963$---a twenty-five-per-cent miss, in a battery where misses of fifty to five hundred
 per cent are ordinary.%
-% ⛔ CHECK U. READ from parity/shock_battery_report.txt after the S2A battery (Stage 2
-% S1+S2, the two de-drift seam repairs; 0.723 -> 0.720825 (S1A) -> 0.721864 (S2A) at the
-% trend-ON baseline shifts). Prior: the BGP2 battery (§1.-225;
+% ⛔ CHECK U. READ from parity/shock_battery_report.txt after the S10A battery (Stage 2
+% S1+S2+S10, the de-drift seam repairs and the one-rate demand identity; 0.723 ->
+% 0.720825 (S1A) -> 0.721864 (S2A) -> 0.721272 (S10A) at the trend-ON baseline shifts;
+% the derived twenty-five-per-cent clause recomputed and unchanged).
+% Prior: the BGP2 battery (§1.-225;
 % BGP1's F1b repair then BGP2's one-rate alignment each moved this leg TOWARD the
 % certificate: 0.678 -> 0.714 -> 0.723 [superseded]). Earlier vintage note (BGP1, §1.-223
 % follow-up; the F1b mining-expectation repair moved this leg TOWARD the certificate).

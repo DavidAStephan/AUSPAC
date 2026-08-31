@@ -445,14 +445,33 @@ if opts.trend
     % :2996 de-drift each component at its own g_j, so iad = iad_e = 0 absent shocks).
     % ⚠ DISCLOSED (the ruling): repairing the IAD objects EXPOSES the hardcoded-g_qnm
     % non-homogeneity in AU_Q_NM_DEM_L, so the walled VA pair RISES ≈ 0.034 → ~0.05 —
-    % attributed, not hidden; the one-rate demand-identity design is the principal's next
-    % packet. 'sample' holds both at terminal (the pre-S2 behaviour, the failing control).
+    % attributed, not hidden; that non-homogeneity was then repaired at S10 (the block
+    % below). 'sample' holds both at terminal (the pre-S2 behaviour, the failing control).
     % INERT unless opts.trend is true.
     iadded = 'bgp';
     if isfield(opts, 'iad_dedrift_mode')
         iadded = opts.iad_dedrift_mode;
         assert(any(strcmp(iadded, {'sample', 'bgp'})), ...
                'twin_baseline: opts.iad_dedrift_mode must be ''sample'' or ''bgp''');
+    end
+    % ⚠ `opts.qnm_dedrift_mode` (S10, Stage 2, PREREG_S10_ONE_RATE.md; DEFAULT 'bgp' — the
+    % principal's one-rate packet, ruled 2026-08-31): the varexo AU_G_QNM is the demand
+    % identity's ONE de-drift/READD rate (%/q, AU_G_WORLD's class — every reader keeps its
+    % /100 bridge; it replaced the retired parameter au_g_qnm AND the seven per-leg 0.75
+    % constants inside AU_Q_NM_DEM_L only). Its HISTORY is production's g_qnm = 0.75
+    % (paired with build_dbase's QDEM recursion, seam-asserted in supply.m together with
+    % the one-rate premise across all 8 production g_j); under 'bgp' the PROJECTION carries
+    % g_y* = g_EFF(effreg) + g_LSUP, so the identity is homogeneous on the projection and
+    % VA grows at g* by algebra — the READD non-homogeneity (+0.0379 %/q of spurious VA
+    % growth: (0.75−g*)·(w_qn_nm−Σw·m)/100, §1.-229(2)) is gone, and AU_YHAT_NM_DEM's
+    % +0.0205 projection drift (PB-7) goes with it. 'sample' holds the terminal history
+    % constant — the pre-S10 behaviour, kept as the failing control (NC-S10).
+    % INERT unless opts.trend is true.
+    qnmded = 'bgp';
+    if isfield(opts, 'qnm_dedrift_mode')
+        qnmded = opts.qnm_dedrift_mode;
+        assert(any(strcmp(qnmded, {'sample', 'bgp'})), ...
+               'twin_baseline: opts.qnm_dedrift_mode must be ''sample'' or ''bgp''');
     end
     gder = struct();                       % per-series derived drifts, in loop order
     % ⚠ AU_QM_TREND joined this list at P64 (rule P64 §4(2)). It is the mining-capacity
@@ -555,6 +574,19 @@ if opts.trend
         assert(~isempty(j), 'twin_baseline: AU_IAD_E_L is not an exogenous of the joint model');
         X0(:, j) = Xterm(last).data(j) + giad * (1:T)';
     end
+    if strcmp(qnmded, 'bgp')
+        % The demand identity's ONE de-drift/READD rate (see the qnm_dedrift_mode block
+        % above). A RATE, not a log level: the column is the constant 100·g_y* (%/q —
+        % supply.mod's readers divide by 100, the visible bridge; AU_G_WORLD's line class,
+        % NOT AU_G_IAD's fraction class). g_y* is the SAME derived sum every 'bgp' trend
+        % above uses, so each leg's (dln − AU_G_QNM/100) nets to ~0 and the READD re-adds
+        % w_qn_nm·g*/100 — homogeneity by construction.
+        assert(isfield(gder, 'AU_EFF_L') && isfield(gder, 'AU_LSUP_L'), ...
+               'twin_baseline: AU_G_QNM must be set after AU_EFF_L and AU_LSUP_L are derived');
+        j = find(strcmp(exon, 'AU_G_QNM'), 1);
+        assert(~isempty(j), 'twin_baseline: AU_G_QNM is not an exogenous of the joint model');
+        X0(:, j) = 100 * (gder.AU_EFF_L + gder.AU_LSUP_L);
+    end
     if strcmp(restg, 'bgp')
         j = find(strcmp(exon, 'AU_REST_DEM'), 1);
         assert(~isempty(j), 'twin_baseline: AU_REST_DEM is not an exogenous of the joint model');
@@ -574,7 +606,8 @@ init = dbase_mod(firstobservedperiod(dbase_mod):last);
 % stating "the option did not apply" rather than quoting a default that never ran.
 desc = struct('res_carry', res_carry, 'res_window', res_window, 'res_decay', res_decay, ...
               'trend', opts.trend, 'eff_regime', 'n/a', 'rest_g', 'n/a', 'nsup_mode', 'n/a', ...
-              'qm_trend_mode', 'n/a', 'wdr_dedrift_mode', 'n/a', 'iad_dedrift_mode', 'n/a');
+              'qm_trend_mode', 'n/a', 'wdr_dedrift_mode', 'n/a', 'iad_dedrift_mode', 'n/a', ...
+              'qnm_dedrift_mode', 'n/a');
 if opts.trend
     desc.eff_regime = effreg;
     desc.rest_g     = restg;
@@ -582,5 +615,6 @@ if opts.trend
     desc.qm_trend_mode = qmmode;
     desc.wdr_dedrift_mode = wdrded;
     desc.iad_dedrift_mode = iadded;
+    desc.qnm_dedrift_mode = qnmded;
 end
 end

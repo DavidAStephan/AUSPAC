@@ -374,7 +374,6 @@ parameters
 	au_g_km
 	au_g_m
 	au_g_pac_L1
-	au_g_qnm
 	au_g_share
 	au_g_x
 	au_g_y
@@ -1556,7 +1555,6 @@ au_delta_h = 0.00718;
 au_delta_k = 0.0134;
 au_eta_xag = 1;
 au_eta_xm = 1;
-au_g_qnm = 0.75;
 au_kappa_mqc = 0;
 au_kappa_qh = 0.95;
 au_kappa_xq = 0.24;
@@ -1627,6 +1625,7 @@ varexo
 	AU_EFF_L
 	AU_G_GAP
 	AU_G_IAD
+	AU_G_QNM
 	AU_G_WORLD
 	AU_IAD_E_L
 	AU_LSUP_L
@@ -2175,7 +2174,7 @@ model;
 	[blockname='',name='AU_IAD_E']
 	AU_IAD_E =  diff(AU_IAD_E_L)-AU_G_IAD;
 	[blockname='',name='AU_Q_NM_DEM_L']
-	AU_Q_NM_DEM_L =  AU_Q_NM_DEM_L(-1)+au_w_c*((AU_DLN_C-au_g_c/100)*au_m_cnr+AU_K_DW_USE*au_s_crent*(au_m_crent-au_m_cnr))+(diff(log(AU_IB))-au_g_ib/100-au_w_ib_m*diff(log(AU_IB_M)))*au_w_ib*au_m_ib+diff(log(AU_IB_M))*au_w_ib_m*au_w_ib*au_phi_mcapex_dom+(diff(log(AU_IH))-au_g_ih/100)*au_w_ih*au_m_ih+(diff(log(AU_G))-au_g_g/100)*au_w_gc*au_m_g+(diff(log(AU_IG))-au_g_g/100)*au_w_gi*au_m_gi+au_w_x*((diff(log(AU_X))-au_g_x/100)*au_m_xoth+AU_X_RES_USE*au_w_x_res*(au_m_xres-au_m_xoth)+AU_X_AG_USE*au_w_x_ag_val*(au_m_xag-au_m_xoth))-au_w_m*au_phi_msub*(diff(log(AU_M))-au_g_m/100-(AU_IAD*au_w_m_ne+AU_IAD_E*au_w_m_e))-au_theta_dem*AU_YHAT_NM_DEM(-1)+au_w_qn_nm*au_g_qnm/100;
+	AU_Q_NM_DEM_L =  AU_Q_NM_DEM_L(-1)+au_w_c*(au_m_cnr*(AU_DLN_C-AU_G_QNM/100)+AU_K_DW_USE*au_s_crent*(au_m_crent-au_m_cnr))+au_w_ib*au_m_ib*(diff(log(AU_IB))-AU_G_QNM/100-au_w_ib_m*diff(log(AU_IB_M)))+diff(log(AU_IB_M))*au_w_ib_m*au_w_ib*au_phi_mcapex_dom+au_w_ih*au_m_ih*(diff(log(AU_IH))-AU_G_QNM/100)+au_w_gc*au_m_g*(diff(log(AU_G))-AU_G_QNM/100)+au_w_gi*au_m_gi*(diff(log(AU_IG))-AU_G_QNM/100)+au_w_x*(au_m_xoth*(diff(log(AU_X))-AU_G_QNM/100)+AU_X_RES_USE*au_w_x_res*(au_m_xres-au_m_xoth)+AU_X_AG_USE*au_w_x_ag_val*(au_m_xag-au_m_xoth))-au_w_m*au_phi_msub*(diff(log(AU_M))-AU_G_QNM/100-(AU_IAD*au_w_m_ne+AU_IAD_E*au_w_m_e))-au_theta_dem*AU_YHAT_NM_DEM(-1)+AU_G_QNM*au_w_qn_nm/100;
 	[blockname='',name='AU_QNM_ABS']
 	AU_QNM_ABS =  au_rho_abs*AU_QNM_ABS(-1)+AU_QNM_CYC*(1-au_rho_abs);
 	[blockname='',name='AU_YHAT_NM_DEM']
