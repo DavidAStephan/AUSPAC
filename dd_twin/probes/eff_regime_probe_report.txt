@@ -1,5 +1,5 @@
 dd-twin EFF-REGIME PROBE — ITEM 2, the terminal-regime g_prod (§1.-82, diagnostic only)
-run stamp: 2026-08-21 18:41:36
+run stamp: 2026-08-31 10:06:28
 decision rule PRE-REGISTERED at research/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_item2.md
 ⚠ MEASURES BOTH regardless of the shipped default. At this probe's first run the default
 was 'full' and the choice was flagged; §1.-83 then RULED (principal-delegated) that the
@@ -13,29 +13,35 @@ COMPARATORS (production, read from dynare/aux/model_object.json; WARNINGS never 
 C1  INERTNESS CONTROL: trend=false innov0 under 'full' vs 'terminal' — max|diff| =
     0.000e+00 (must be EXACTLY 0) : true
 
-THE DERIVED RATES (read back off each projection — never typed):
-  AU_EFF_L drift, 'full'     = 0.325785 %/q  (full-sample mean, crosses two breaks)
-  AU_EFF_L drift, 'terminal' = 0.144188 %/q  (trailing constant segment, post-2008Q3)
+THE RATES (read back off each projection — never typed, INCLUDING the imposed one):
+  AU_EFF_L drift, 'full'     = 0.305823 %/q  (full-sample mean, crosses two breaks)
+  AU_EFF_L drift, 'terminal' = 0.149149 %/q  (trailing constant segment, post-2008Q3)
+  AU_EFF_L drift, 'rba'      = 0.175000 %/q  (IMPOSED: RBA long-run 0.7 %%/yr) <-- SHIPPED
   C2 (>=8 bit-equal trailing diffs) asserted inside twin_baseline: HELD
+  ⭐ CONTROL: the imposed rate must read back EXACTLY 0.175000 %/q, and the two derived
+  modes must be UNCHANGED by the new default — if a sensitivity mode moved, the option
+  is overriding what it is supposed to leave alone.
+    rba reads back 0.175000 : true
+    full/terminal distinct from rba and from each other : true
 
 SIDE BY SIDE (trend-ON; each configuration's own last-40 window):
-                             full           terminal
-  solves to                  Q300           Q400
-  GDP growth late (%/q)      0.71432        0.57058
-  gap to production g_y      -0.0357        -0.1794
+                             full           terminal       rba           
+  solves to                  Q400           Q400           Q400          
+  GDP growth late (%/q)      0.63984        0.49254        0.51620       
+  gap to production g_y      -0.11016       -0.25746       -0.23380      
 
   growth differentials vs GDP, late window (%/q):
-  component      full           terminal
-  AU_HH_COR      -0.00294       -0.02257
-  AU_IB_M        -0.00820       -0.04607
-  AU_IB_NM       -0.01227       -0.05301
-  AU_IH          -0.01639       -0.07046
-  AU_X           0.04925        0.15474
-  AU_M           0.03536        0.15069
-  AU_G           0.00267        0.00007
-  WORST |differential|   0.04925        0.15474
-  MEAN  |differential|   0.01815        0.07109
-  T_valid, finer partition   Q58          Q64
+  component                  full           terminal       rba           
+  AU_HH_COR                  0.04917        0.04270        0.04410       
+  AU_IB_M                    -0.63984       -0.49254       -0.51620      
+  AU_IB_NM                   0.07105        0.07275        0.07305       
+  AU_IH                      0.05534        0.04967        0.05122       
+  AU_X                       -0.11675       -0.04494       -0.05615      
+  AU_M                       0.04239        0.06916        0.06510       
+  AU_G                       0.03351        0.02522        0.02711       
+  WORST |differential|       0.63984        0.49254        0.51620       
+  MEAN  |differential|       0.14401        0.11385        0.11899       
+  T_valid, finer partition   Q6             Q6             Q6            
 
 THE TENSION, stated for the principal and not adjudicated here:
   the terminal regime is the BGP-consistent choice — a full-sample average across two

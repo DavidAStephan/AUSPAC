@@ -315,11 +315,30 @@ if opts.trend
     % 0.636 vs 0.779, worst differential 0.373 vs 0.248, finer T_valid Q183 vs Q73).
     % 'full' is kept as an option for sensitivity, not as a shipped path. The option
     % is INERT unless opts.trend is true.
-    effreg = 'terminal';
+    % ⭐⭐⭐ `'rba'` (2026-08-31, PRINCIPAL'S RULING — research/rba_prod_2026-08-31/): the
+    % long-run productivity assumption is IMPOSED at the RBA's own 0.7 %/yr = 0.175 %/q,
+    % replacing a rate derived from the twin's history. This is a DISCLOSED CALIBRATION with
+    % an INSTITUTIONAL CITATION, and CLAUDE.md's coefficient policy is the warrant: a long-run
+    % growth rate is a theory/assumption target, not a speed (§1.-219 imposed au_emp_scale = 1
+    % on the same reasoning). ⛔ IT DOES NOT IMPOSE A STYLISED FACT AGAINST AN ESTIMATE: 0.175
+    % sits BETWEEN the twin's own candidates and NEAREST the shipped one --
+    %   terminal 0.1491 (0.60 %/yr, the post-GFC regime, 67 of the last 70 quarters)
+    %   RBA      0.1750 (0.70 %/yr)  <-- +0.0259 pp/q from shipped, toward the institution
+    %   full     0.3710 (1.48 %/yr, contaminated by a 1993-2002 surge of 3.56 %/yr)
+    %   production g_prod 0.4000 (1.60 %/yr)
+    % ⛔ THE VALUE IS TYPED AND THAT IS CORRECT. The "DERIVED never typed" discipline in this
+    % function governs ESTIMATES; an imposed institutional assumption MUST be typed. It is
+    % typed ONCE, here, with its citation, and asserted below.
+    % ⛔ HISTORY IS UNTOUCHED — AU_EFF_L's history is data (a broken deterministic trend) and
+    % stays data. Only the PROJECTION drift changes, which is `wdr_window = 'bgp'`'s own
+    % doctrine: history is data, the projection is the BGP.
+    % 'terminal' (§1.-83) and 'full' remain as SENSITIVITY modes, unchanged.
+    G_PROD_RBA = 0.175 / 100;          % 0.7 %/yr, RBA long-run productivity assumption
+    effreg = 'rba';
     if isfield(opts, 'eff_regime')
         effreg = opts.eff_regime;
-        assert(any(strcmp(effreg, {'full', 'terminal'})), ...
-               'twin_baseline: opts.eff_regime must be ''full'' or ''terminal''');
+        assert(any(strcmp(effreg, {'full', 'terminal', 'rba'})), ...
+               'twin_baseline: opts.eff_regime must be ''full'', ''terminal'' or ''rba''');
     end
     % ⚠ `opts.wdr_window` (§1.-83 STAGE 3; DEFAULT 'half2' — RULED §1.-84 under the
     % session delegation "read and implement", disclosed as delegated in
@@ -386,6 +405,11 @@ if opts.trend
         h = h(isfinite(h));
         assert(numel(h) > 8, 'twin_baseline: %s has too little history to derive a drift', TRENDS{k});
         g = mean(diff(h));
+        if strcmp(TRENDS{k}, 'AU_EFF_L') && strcmp(effreg, 'rba')
+            g = G_PROD_RBA;                      % IMPOSED, not derived (see the block above)
+            assert(abs(g - 0.00175) < 1e-15, ...
+                   'twin_baseline: the RBA productivity assumption is no longer 0.175 %%/q');
+        end
         if strcmp(TRENDS{k}, 'AU_EFF_L') && strcmp(effreg, 'terminal')
             d1 = diff(h);
             gT = d1(end);

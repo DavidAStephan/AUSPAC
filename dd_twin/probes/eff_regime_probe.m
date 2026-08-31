@@ -60,9 +60,14 @@ frep('    %.3e (must be EXACTLY 0) : %s\n\n', c1, string(c1 == 0));
 % every series comes from whichever of {simulation output, exogenous path} carries it.
 COMP = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G'};
 SIGN = [ 1, 1, 1, 1, 1, -1, 1];
-CFG  = {'full', 'terminal'};
+% ⭐ 'rba' JOINED THIS LIST 2026-08-31 (principal's ruling, research/rba_prod_2026-08-31/).
+% §1.-107's rule, quoted in this file's own lineage: A PINNED LEG MUST PIN EVERY OPTION THAT
+% GAINS A DEFAULT. 'rba' is now the shipped default, so the sensitivity record MUST cover it
+% or it stops describing the shipped path. The loop is generalised over numel(CFG) rather
+% than hardcoded at 2, so the next mode costs one list entry.
+CFG  = {'full', 'terminal', 'rba'};
 R    = struct();
-for c = 1:2
+for c = 1:numel(CFG)
     Tc = 0; simc = []; lastc = []; ivc = [];
     for cand = [400 300 240 160]
         try
@@ -93,32 +98,47 @@ end
 
 % C2 is asserted inside twin_baseline (trailing segment >= 8 bit-equal diffs); reaching
 % this line under 'terminal' means it held. Report the two derived rates.
-frep('THE DERIVED RATES (read back off each projection — never typed):\n');
+frep('THE RATES (read back off each projection — never typed, INCLUDING the imposed one):\n');
 frep('  AU_EFF_L drift, ''full''     = %.6f %%/q  (full-sample mean, crosses two breaks)\n', 100*R.full.g_eff);
 frep('  AU_EFF_L drift, ''terminal'' = %.6f %%/q  (trailing constant segment, post-2008Q3)\n', 100*R.terminal.g_eff);
-frep('  C2 (>=8 bit-equal trailing diffs) asserted inside twin_baseline: HELD\n\n');
+frep('  AU_EFF_L drift, ''rba''      = %.6f %%/q  (IMPOSED: RBA long-run 0.7 %%%%/yr) <-- SHIPPED\n', 100*R.rba.g_eff);
+frep('  C2 (>=8 bit-equal trailing diffs) asserted inside twin_baseline: HELD\n');
+frep('  ⭐ CONTROL: the imposed rate must read back EXACTLY 0.175000 %%/q, and the two derived\n');
+frep('  modes must be UNCHANGED by the new default — if a sensitivity mode moved, the option\n');
+frep('  is overriding what it is supposed to leave alone.\n');
+frep('    rba reads back 0.175000 : %s\n', string(abs(100*R.rba.g_eff - 0.175) < 1e-9));
+frep('    full/terminal distinct from rba and from each other : %s\n\n', ...
+     string(abs(R.full.g_eff-R.rba.g_eff) > 1e-9 && abs(R.terminal.g_eff-R.rba.g_eff) > 1e-9));
 
 frep('SIDE BY SIDE (trend-ON; each configuration''s own last-40 window):\n');
-frep('  %-26s %-14s %s\n', '', 'full', 'terminal');
-frep('  %-26s Q%-13d Q%d\n', 'solves to', R.full.T, R.terminal.T);
-frep('  %-26s %-14.5f %.5f\n', 'GDP growth late (%/q)', 100*R.full.gY, 100*R.terminal.gY);
-frep('  %-26s %+-14.4f %+.4f\n', 'gap to production g_y', 100*R.full.gY - g_y_p, 100*R.terminal.gY - g_y_p);
-frep('\n  growth differentials vs GDP, late window (%%/q):\n');
-frep('  %-14s %-14s %s\n', 'component', 'full', 'terminal');
-wf = 0; wt = 0; af = []; at = [];
-for i = 1:numel(COMP)
-    df = NaN; dt = NaN;
-    xf = R.full.D.(COMP{i});     if all(xf > 0), df = mean(diff(log(xf(R.full.T-40:R.full.T)))) - R.full.gY; end
-    xt = R.terminal.D.(COMP{i}); if all(xt > 0), dt = mean(diff(log(xt(R.terminal.T-40:R.terminal.T)))) - R.terminal.gY; end
-    frep('  %-14s %-14.5f %.5f\n', COMP{i}, 100*df, 100*dt);
-    wf = max(wf, abs(df)); wt = max(wt, abs(dt)); af(end+1) = abs(df); at(end+1) = abs(dt); %#ok<SAGROW>
+hdr = '  %-26s'; for c = 1:numel(CFG), hdr = [hdr ' %-14s']; end
+frep([hdr '\n'], '', CFG{:});
+row = @(lab, v) frep(['  %-26s' repmat(' %-14.5f', 1, numel(CFG)) '\n'], lab, v{:});
+Tc_ = cell(1,numel(CFG)); gY_ = cell(1,numel(CFG)); gp_ = cell(1,numel(CFG));
+for c = 1:numel(CFG)
+    Tc_{c} = R.(CFG{c}).T; gY_{c} = 100*R.(CFG{c}).gY; gp_{c} = 100*R.(CFG{c}).gY - g_y_p;
 end
-frep('  WORST |differential|   %-14.5f %.5f\n', 100*wf, 100*wt);
-frep('  MEAN  |differential|   %-14.5f %.5f\n', 100*mean(af), 100*mean(at));
+frep(['  %-26s' repmat(' Q%-13d', 1, numel(CFG)) '\n'], 'solves to', Tc_{:});
+row('GDP growth late (%/q)', gY_);
+row('gap to production g_y', gp_);
+frep('\n  growth differentials vs GDP, late window (%%/q):\n');
+frep([hdr '\n'], 'component', CFG{:});
+W = zeros(1,numel(CFG)); A = zeros(numel(COMP), numel(CFG));
+for i = 1:numel(COMP)
+    vv = cell(1,numel(CFG));
+    for c = 1:numel(CFG)
+        Rc = R.(CFG{c}); x = Rc.D.(COMP{i}); dd = NaN;
+        if all(x > 0), dd = mean(diff(log(x(Rc.T-40:Rc.T)))) - Rc.gY; end
+        vv{c} = 100*dd; W(c) = max(W(c), abs(dd)); A(i,c) = abs(dd);
+    end
+    frep(['  %-26s' repmat(' %-14.5f', 1, numel(CFG)) '\n'], COMP{i}, vv{:});
+end
+row('WORST |differential|', num2cell(100*W));
+row('MEAN  |differential|', num2cell(100*mean(A,1)));
 
 % T_valid on the finer partition, both ways (bgp_probe's own criterion)
-bv = [inf inf];
-for c = 1:2
+bv = inf(1, numel(CFG));
+for c = 1:numel(CFG)
     Dc = R.(CFG{c}).D; Yc = R.(CFG{c}).Y;
     for i = 1:numel(COMP)
         sh = SIGN(i) * Dc.(COMP{i}) ./ Yc;
@@ -126,7 +146,9 @@ for c = 1:2
         if ~isempty(b), bv(c) = min(bv(c), b); end
     end
 end
-frep('  T_valid, finer partition   Q%-11d Q%d\n\n', bv(1)-1, bv(2)-1);
+bvc = num2cell(bv - 1);   % ⚠ MATLAB forbids chained indexing on a call — num2cell(x){:} is a
+                          % syntax error, not a style point. Assign, then expand.
+frep(['  %-26s' repmat(' Q%-13d', 1, numel(CFG)) '\n\n'], 'T_valid, finer partition', bvc{:});
 
 frep('THE TENSION, stated for the principal and not adjudicated here:\n');
 frep('  the terminal regime is the BGP-consistent choice — a full-sample average across two\n');
