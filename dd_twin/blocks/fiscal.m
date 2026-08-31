@@ -689,6 +689,10 @@ assert(pprod('phi_g') == 0, ['fiscal: production phi_g is nonzero — the govern
        'has an output-gap leg again and the C-2 ruling must be re-read']);
 port_g = struct('au_ecm_pac_g', pprod('b0_g'), 'au_g_pac_L1', pprod('rho_g'), 'au_g_g', pprod('g_g'));
 for fn = fieldnames(port_g)', set_param_value(fn{1}, port_g.(fn{1})); end
+% ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
+% Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
+% expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
+r1_probe = r1_native('fiscal', {'au_ecm_pac_g', nat_ec_g; 'au_g_pac_L1', nat_L1_g});
 port_g_ok = true;
 for fn = fieldnames(port_g)'
     port_g_ok = port_g_ok && abs(pval(fn{1}) - port_g.(fn{1})) < 1e-12;
@@ -762,6 +766,11 @@ fprintf(fid, '  %-24s = %+.10f   <- b0_g   on the log gap\n', 'au_ecm_pac_g', pv
 fprintf(fid, '  %-24s = %+.10f   <- rho_g  on the DEVIATION (dlog G(-1) - g_g/100)\n', 'au_g_pac_L1', pval('au_g_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- g_g    (%%/q; /100 in the fraction host)\n', 'au_g_g', pval('au_g_g'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_g_ok));
+if r1_probe
+    fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
+                  '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...
+                  '  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).\n'], char(9888));
+end
 fprintf(fid, '  phi_g = 0 in production, ASSERTED not assumed — the whole subject of the ledger''s\n');
 fprintf(fid, '  C-2 row. NO output-gap leg: production''s government spending does NOT chase the cycle.\n');
 fprintf(fid, '  NATIVE FIT — comparator only (no "="): au_ecm_pac_g native %+.6f ported %+.6f ;\n', nat_ec_g, pval('au_ecm_pac_g'));

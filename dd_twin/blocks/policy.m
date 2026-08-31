@@ -108,6 +108,11 @@ nat_beta  = -nat_u_r / (1 - nat_rho);   % sign flipped so it is comparable with 
 % ---- then the PORT overwrites, before anything downstream reads the rule -------------
 for fn = fieldnames(port)', set_param_value(fn{1}, port.(fn{1})); end
 
+% ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
+% Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the live
+% rho/pi_r/u_r read below are the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
+r1_probe = r1_native('policy', {'au_taylor_rho', nat_rho; 'au_taylor_pi_r', nat_pi_r; 'au_taylor_u_r', nat_u_r});
+
 rho  = pval('au_taylor_rho');
 pi_r = pval('au_taylor_pi_r');
 u_r  = pval('au_taylor_u_r');
@@ -174,6 +179,11 @@ fprintf(fid, '  lambda_i     (au_pac.mod:2291)   %+.10f\n', lambda_i);
 fprintf(fid, '  alpha_i_live (au_pac.mod:1176)   %+.10f\n', alpha_i_live);
 fprintf(fid, '  beta_u       (au_pac.mod:1179)   %+.10f\n', beta_u);
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n\n', string(port_ok));
+if r1_probe
+    fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
+                  '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...
+                  '  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).\n'], char(9888));
+end
 
 fprintf(fid, 'THE NOMINAL ANCHOR, also READ (au_pac.mod:2335). ⚠ These three were TYPED\n');
 fprintf(fid, 'LITERALS in policy.mod while build_dbase.m read the same three from\n');

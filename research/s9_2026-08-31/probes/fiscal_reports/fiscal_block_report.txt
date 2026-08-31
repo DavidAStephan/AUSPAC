@@ -1,0 +1,335 @@
+dd-twin fiscal — government consumption, SIMPLE kind=dd target
+run stamp: 2026-08-31 22:35:40
+estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
+
+SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
+a behavioural block: the twin gives it the standard long-run closure (a stable
+government SHARE of output, unit elasticity IMPOSED) and lets res_AU_G be the eps_g
+analogue. That is what opens the third parity exercise.
+
+estimated:
+=== P66: PRODUCTION'S OWN GOVT-CONSUMPTION ECM (au_pac.mod:3098), READ not typed ===
+  au_ecm_pac_g             = -0.0042028808   <- b0_g   on the log gap
+  au_g_pac_L1              = -0.1312030023   <- rho_g  on the DEVIATION (dlog G(-1) - g_g/100)
+  au_g_g                   = +0.7500000000   <- g_g    (%/q; /100 in the fraction host)
+  PORT LANDED (live values equal production's to 1e-12) : false
+⚠ S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the
+  live speeds above are the block's OWN NATIVE FIT. PROBE RUN, never a landed
+  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).
+  phi_g = 0 in production, ASSERTED not assumed — the whole subject of the ledger's
+  C-2 row. NO output-gap leg: production's government spending does NOT chase the cycle.
+  NATIVE FIT — comparator only (no "="): au_ecm_pac_g native -0.004203 ported -0.004203 ;
+    au_g_pac_L1 native -0.131203 ported -0.131203
+  ⭑ THE TARGET OBJECT CHANGED, and that is what pays C-2: the twin read LAGGED ACTUAL
+  GDP (a share rule, so G MOVED WITH the cycle — opposite-signed to production by
+  construction); production's ln_QN_gc_target cumulates POTENTIAL growth at
+  (g_g - g_y) = 0, so its level IS potential. The twin now reads AU_YSTAR_L(-1).
+
+estimated:
+  au_fisc_tar_const        = -1.6680120876
+  au_g_o_drift             = +0.0072069445
+  au_g_o_ar_L1             = +0.0593727921
+
+imposed (disclosed):
+  au_g_share               = +1.0000000000   (stable government share in the long run)
+
+DEMAND DECOMPOSITION at 2026Q1, checkable arithmetic rather than an assumption:
+  government consumption share of GDP = 0.2290
+  AU_REST_DEM (the remainder after C, IB_M, IB_NM, IH, X-M and G) = +4.2544 % of GDP at 2025Q4
+  ⭑ COMPUTED, not asserted. This line read a HARDCODED "-0.16 %" until 2026-08-27,
+    under a heading promising "checkable arithmetic rather than an assumption".
+  ⛔ AND ITS INFERENCE WAS BACKWARDS. It said public investment "already sits inside
+    one of the investment series" because the remainder was "far too small". Measured
+    over 1993Q1-2025Q4 (n=132) against ABS 5206 SA chain-volume GFCF: the twin's
+    AU_IB_M+AU_IB_NM+AU_IH tracks PRIVATE GFCF (mean gap +1.64 $bn, corr 0.9968) and
+    NOT all sectors (-20.21 $bn), while AU_REST_DEM tracks PUBLIC GFCF (+1.28 $bn).
+  ⇒ PUBLIC INVESTMENT IS IN THE REMAINDER, NOT IN THE INVESTMENT SERIES. The block
+    still ships CONSUMPTION only, but the reason is scope, not double-counting — and
+    dln_ig (au_pac.mod:3102) is therefore PORTABLE without double-counting AU_IB_*.
+
+=== M6 STAGE 7 STEP E: THE FISCAL SECTOR ACCOUNTS — THE NAMED DEBT, PAID ===
+The line that stood here until 2026-08-29 read: "NAMED DEBT: production's fiscal RULE
+is not ported. The twin has no debt, no deficit and no tax block, so a rule reacting to
+any of them would be reacting to nothing." ⭐ IT NOW HAS ALL THREE. 27 rows ported from
+au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2025Q4.
+  PORT LANDED (all 29 values equal production's to 1e-12): worst |diff| 0.000e+00 on 
+
+=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P63 under R3) ===
+  au_rho_i_asset           = +0.983   <- production rho_i_asset
+  au_w_F_ss                = -7   <- production w_F_ss
+  au_w_G_ss                = -0.9   <- production w_G_ss
+  au_w_N_ss                = +0   <- production w_N_ss
+  au_rho_stab_1            = +0.1   <- production rho_stab_1
+  au_rho_stab_2            = +0.1   <- production rho_stab_2
+  au_tau_G_ss              = +0.065   <- production tau_G_ss
+  au_tauG_ygap             = +0.05   <- production alpha_tauG_y
+  au_kappa_wG_stab         = +0.25   <- production kappa_wG_stab
+  au_alpha_bG_y            = +0.3   <- production alpha_bG_y
+  au_w_c                   = +0.55   <- production w_c
+  au_w_bG_payg             = +0.47   <- production w_bG_payg
+  au_w_bG_cit              = +0.2   <- production w_bG_cit
+  au_w_ib                  = +0.13   <- production w_ib
+  au_g_ib                  = +0.75   <- production g_ib
+  au_w_ih                  = +0.06   <- production w_ih
+  au_g_ih                  = +0.75   <- production g_ih
+  au_g_c                   = +0.75   <- production g_c
+  au_rho_wealth_smooth     = +0.98   <- production rho_wealth_smooth
+  au_pi_ss                 = +0.625   <- production pi_ss_au
+  au_rho_tr                = +0.5   <- production rho_tr
+  au_alpha_tr_tauG         = +0.4   <- production alpha_tr_tauG
+  au_chi_cit_gdp           = +0.011   <- production chi_cit_gdp
+  au_chi_roy_gdp           = +0.008999999999999999   <- production chi_roy_gdp
+  au_rho_tau_CIT           = +0.9399999999999999   <- production rho_tau_CIT
+  au_cit_ygap              = +0.05   <- production alpha_tau
+  au_rho_cp                = +0.85   <- production rho_cp
+  au_phi_db                = +0.3   <- production phi_db
+  au_phi_df                = +0.15   <- production phi_df
+
+=== DERIVED (computed from the data by this script, not read and not typed) ===
+  au_pcom_norm             = +3.984970491344492   <- mean(AU_PCOM_L) over the finite sample. DECLARED
+    NORMALISATION: production's pcom_level has SS = 0 (au_pac.mod:3770) where the
+    twin's AU_PCOM_L is RAW log(pcom) (build_dbase.m:153). Without it a constant of
+    ~398 pp of GDP enters AU_REV_RES_GAP and thence AU_B_G.
+
+⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live twin objects and is
+READ BY NOTHING. Production's four escape routes are all closed twin-side today:
+  tr_H_fisc/tau_G -> tr_H_real_gap -> c_hat : consumption.mod:19, the beta_cl/ct/cp
+                                             legs "read states the twin lacks"
+  tau_G           -> ph_eq                  : same, not wired
+  cp_gap          -> i_10y_eh -> s_gap      : AU_I10Y_GAP reads AU_I_GAP only, and
+                                             alpha_s_rlong is S-3 (financial.mod:252)
+  tau_CIT_gap     -> uc_k                   : uc_k is spine-blocked (p_IB_level)
+⇒ IT CANNOT MOVE TOTALGAP IN ISOLATION. WORKFLOW_dd_twin_M6_STAGES_6_TO_8.md §3.1's
+acceptance clause ("Expect TOTALGAP to move — this is the biggest live block left") is
+WITHDRAWN for this step: it IS the biggest block left, and it is NOT yet live. §3.2
+plus a c_hat re-mint is what makes it live — a separate step, its own pre-registration.
+
+⭐ THE THREE STRUCTURAL ZEROS, PORTED VERBATIM AND ASSERTED LIVE (max |dev| 0.000e+00):
+  tau_F, tau_N : (1-rho)*lag + rho*ss — NO shock, NO driver. Identically zero in
+                 deviation form, IN PRODUCTION TOO. So are their legs in b_F/yf_F/yf_H/yf_N.
+  b_N, w_N     : w_N_ss = 0, already an ADJUDICATED zero in production's own Check J
+                 ratchet (dynare/aux/zero_loaded_pin.txt:96). NEW here is the CONSEQUENCE.
+  yf_N         : = -tau_N, hence zero too.
+  ⚠ trap 21 distinction: these zeros are EXPECTED and ADJUDICATED. A zero on AU_B_G
+  would be a FAILED port. Both are asserted, in opposite directions.
+  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 8.225492e-03 > 0. PASSED.
+
+=== M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (17 of 23 rows) ===
+au_pac.mod:3354-:3443. The other 6 sit in business_inv (2), dwelling (3), financial (1).
+Window 1995Q3..2025Q4. Worst |diff| on 44 ported values: 0.000e+00 on 
+  au_lh_anchor DERIVED from production i_ss + (1-omega_lh)*tp_ss + spread_lh = +1.6674
+⛔⛔ STILL A DYNAMIC SINK. Production's only route from this chain into the live model
+is ph_eq's beta_phy*(wt_H + tr_H + prop_H), and beta_phy is EXACTLY ZERO (asserted
+above, not assumed). ⇒ STEP F cannot move TOTALGAP either. ⭐ The c_hat RE-MINT is
+what makes BOTH steps live: beta_cl 0.5135 / beta_ct 0.2735 / beta_cp 0.0937 /
+a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc direct.
+⭐ CONTROLS (each must FAIL if the chain is inert): std(AU_WT_H_REAL_GAP) = 1.344135e-02,
+  std(AU_WEALTH_GAP) = 3.995401e-02. Both > 0. PASSED.
+⭐⭐⭐ CONTROL C3, ON THE DATA, AND IT FIRED ON ITS FIRST RUN — the abort is on the record.
+  It guards the two seams where production's ln_c_level / ln_ih_level are STATIONARY
+  SS=0 objects and the twin's AU_HH_COR / AU_IH are RAW TRENDING levels. Getting it
+  wrong routes an I(1) object into wealth_gap/s_H_gap, which production's own comment
+  forbids in terms ("the true ln_K_dw is I(1)/trending and must not enter a gap").
+                    raw sd    raw drift   det sd    det drift
+  log(AU_IH)        0.1921    +0.5597    0.1158    -0.2658
+  log(AU_HH_COR)    0.2682    +0.9092    0.0440    +0.1245
+  ⛔⛔ MY FIRST C3 USED THE WRONG CRITERION and it is recorded, not quietly replaced:
+  it asserted |slope(raw)| > 10*|slope(de-trended)| — a SLOPE RATIO, a poor proxy for
+  stationarity. It aborted the block on AU_IH (ratio 2.1). Right outcome, wrong test.
+  ⭐ AND THE MEASUREMENT IT FORCED IS A REAL, DISCLOSED FIDELITY LIMIT: the AU_IH gap
+  is only 1.7x tighter than its raw level and still carries ~2.3 sd of drift, because
+  AU_IH_O is an ESTIMATED dd-target where production's ih_hat is a stationary PAC
+  target. ⇒ wealth_gap's housing-QUANTITY leg carries MORE low-frequency content in
+  the twin than in production. That is one of the reasons wealth_gap is PARTIAL.
+  ⚠ C3 carries a NEGATIVE CONTROL (de-mean-only must NOT pass the drift test), so it
+  cannot be vacuously true — the §1.-121 class.
+⛔ DEAD LEGS, ASSERTED NOT ASSUMED: alpha_wtH_u = 0 (wt_H's slack leg) and
+  kappa_nfa = 0 (wealth_gap's nfa_gdp leg). ⭐ THE SECOND IS A CORRECTION TO THE
+  STANDING WORKFLOW: M6_STAGES_6_TO_8.md §3.3 files wealth_gap under STAGE 6 with
+  nfa_gdp as its blocker. The coefficient is ZERO and is a CLOSED register item, so
+  the row was never STAGE 6's. It is ported here, PARTIAL (the zero-weighted leg is
+  DROPPED, not written out, because nfa_gdp cannot exist in the twin yet — i_lh's rule).
+
+=== PORTED, STEP F (READ from model_object.json — never typed) ===
+  au_i_ss                  = +1.0491   <- production i_ss
+  au_g_ih                  = +0.75   <- production g_ih
+  au_rho_idep              = +0.8   <- production rho_dep
+  au_omega_dep             = +0.7   <- production omega_dep
+  au_spread_dep            = -0.15   <- production spread_dep
+  au_rho_dep_inc           = +0.2897   <- production rho_dep_inc
+  au_dep2y_ss              = +3.1939   <- production dep2y_ss
+  au_rho_blr               = +0.9   <- production rho_BLR
+  au_rho_mapi              = +0.85   <- production rho_MAPI
+  au_rho_mapu              = +0.8   <- production rho_MAPU
+  au_rho_to                = +0.75   <- production rho_to
+  au_a_to_ph               = +0.5   <- production a_to_ph
+  au_a_to_stamp            = +1.5   <- production a_to_stamp
+  au_a_to_r                = +0.5   <- production a_to_r
+  au_rho_d2y               = +0.68   <- production rho_d2y
+  au_a_d2y_to              = +0.1   <- production a_d2y_to
+  au_rho_wth               = +0.766   <- production rho_wtH
+  au_alpha_wth_y           = +0.5   <- production alpha_wtH_y
+  au_alpha_wth_u           = +0   <- production alpha_wtH_u
+  au_alpha_wth_payg        = -0.4   <- production alpha_wtH_tau
+  au_alpha_tr_u            = +0.3   <- production alpha_tr_u
+  au_alpha_tr_payg         = -0.4   <- production alpha_tr_tau
+  au_rho_prop_h            = +0.644   <- production rho_prop
+  au_alpha_prop_y          = +0.377   <- production alpha_prop_y
+  au_alpha_prop_ph         = +0.256   <- production alpha_prop_ph
+  au_alpha_prop_i          = +0.5   <- production alpha_prop_i
+  au_alpha_prop_com        = +0.01   <- production alpha_prop_com
+  au_w_sav_l               = +0.896   <- production w_sav_L
+  au_w_sav_t               = +0.154   <- production w_sav_T
+  au_w_sav_p               = +0.132   <- production w_sav_P
+  au_c_share_sav           = +0.826   <- production c_share_sav
+  au_rho_dsr               = +0.2897   <- production rho_DSR
+  au_d2y_ss                = +5.9098   <- production d2y_ss
+  au_kappa_dsr_d2y         = +0.05   <- production kappa_dsr_d2y
+  au_theta_fw              = +0.05   <- production theta_fw
+  au_s_fw                  = +0.0625   <- production s_fw
+  au_alpha_fw_y            = +0.1   <- production alpha_fw_y
+  au_alpha_fw_i            = -0.675   <- production alpha_fw_i
+  au_rho_wlth              = +0.9   <- production rho_w
+  au_kappa_ph              = +1   <- production kappa_ph
+  au_kappa_ihq             = +0.1   <- production kappa_ihq
+  au_kappa_debt            = +0.3   <- production kappa_debt
+  au_kappa_fw              = +0.5   <- production kappa_fw
+  au_kappa_nfa             = +0   <- production kappa_nfa
+
+=== DERIVED, STEP F ===
+  au_lh_anchor             = +1.6674   <- i_ss + (1-omega_lh)*tp_ss + spread_lh (au_pac.mod:3614)
+
+⭐ UNITS — every regressor bridged into PRODUCTION's own class, coefficient VERBATIM.
+  yhat_au FRACTION -> AU_Y_GAP FRACTION : no bridge
+  dln_x - g_x PERCENT -> diff(log)-g/100 : x100. MEASURED, not argued — production
+    yhat_dom (:3110) and the twin's AU_YHAT_DOM share the coefficient and differ by
+    /100 on the regressor. ⛔ STEP G4: the CONCLUSION drawn from that in STEP F --
+    "so production's ln_*_level is 100*log" -- is REFUTED; see the STEP G3/G4
+    section below. The /100 is a fact about the TWIN's own g constant.
+  pcom_level PERCENT, SS=0 -> AU_PCOM_L RAW log : x100 AND de-meaned by
+    the DECLARED NORMALISATION au_pcom_norm — value and reason in the DERIVED
+    section above, at full precision.
+
+⛔⛔ TWO THINGS RECORDED AND DELIBERATELY NOT ACTED ON (production is READ-ONLY, G5):
+  1. G20 stands as the default: w_c/w_bG_payg/w_bG_cit ported verbatim, no bridge.
+     ⚠ BUT A DRIVER CORRECTION: NEXT_SESSION_PROMPT.md §3.1 says all THREE are
+     "TAX-BASE SHARES OF GDP — production says so in its own comments at :1243 and
+     :1244". Those comments cover w_bG_payg and w_bG_cit ONLY. w_c is declared at
+     :1487 among the EXPENDITURE weights (beside w_ib/w_ih/w_g/w_gc) with no such
+     comment — it is the consumption expenditure share that b_G REUSES as the GST
+     base. The port is unaffected; the JUSTIFICATION is.
+  2. ⭐ A SECOND G20-CLASS 100x CANDIDATE, INSIDE b_H (:3251). It is
+     w_c*(yhat_au - (dln_c - g_c)): yhat_au is FRACTION and (dln_c - g_c) is PERCENT,
+     SUBTRACTED INSIDE ONE BRACKET, so a +1pp output gap and a +1pp consumption-growth
+     deviation enter b_H a factor of 100 apart. Ported with each leg in its own
+     production class, so AU_B_H reproduces the seam exactly. FOR M8, beside G20.
+
+⛔ PARTIAL, PERMANENTLY, FOR 20 OF THE 27: everything reading i_F/i_G/i_H/i_N inherits
+the CLOSED R-B3 ruling (i_10y IS i_10y_eh; chi_i10y_u = chi_i10y_pv = 0). The twin has
+AU_I10Y_GAP, the analogue of pv_i ALONE where production's i_10y_eh = pv_i + tp + cp_gap.
+That is a RULING, not a data gap — do not open a search for i_10y.
+⭑ cp_gap is NOT wired into AU_I10Y_GAP here. It would be a real fidelity gain AND a
+LIVE change with IRF consequences (AU_I10Y_GAP feeds s_gap and AU_RKB_GAP). SCOPED FOR
+THE PRINCIPAL, not taken silently inside a port step.
+⭑ In deviation form i_F/i_G/i_H/i_N are ONE law — the premia are pure level shifts and
+cancel. Four objects are carried because production has four and yf_*/b_* read them
+separately, but they are identical. Disclosed rather than four copies pretending to differ.
+
+minted PAC expectation parameters:
+
+⭐⭐⭐ M6 STAGE 7 STEP G3/G4 — EIGHT 100x FACTORS REMOVED, AND THE INFERENCE THAT
+PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
+  STEP F argued [stated]: "production yhat_dom (:3110) and the twin's AU_YHAT_DOM
+  share the coefficient and differ by /100 on the regressor, SO production's
+  ln_*_level is 100*log and its dln_* are %/q." The measurement is right; the
+  INFERENCE IS BACKWARDS. au_pac.mod:71 declares dln_c as "de-drifted Delta
+  ln_c_level plus the %/q drift g_y; live uses take (dln_c - g_c)", and :2353 gives
+  dln_c = (ln_c_level - ln_c_level(-1)) + g_y with g_c = g_y = 0.75. The drift
+  CANCELS. Production needs no bridge; the TWIN needs /100 on its own g CONSTANT.
+  ⇒ (dln_z - g_z) is FRACTION for every z and ln_*_level are PLAIN LOGS.
+  REMOVED: [H12] AU_S_H_GAP, [H17] AU_WEALTH_GAP (LIVE via STEP G, G3);
+           [S7] AU_B_G x2, [S9] AU_B_H x2, [S8] AU_B_F, [H5] AU_MAPU_HAT (G4).
+  ⛔ NOT TOUCHED, and the contrast is the point: the AU_PCOM_L x100 in
+  AU_REV_RES_GAP and AU_PROP_H_REAL_GAP are CORRECT -- pcom_level IS percent and
+  production divides it by 100 itself (:3385). One bridge wrong, one right.
+  ⚖ G21 IS WITHDRAWN. It raised b_H's w_c*(yhat_au - (dln_c - g_c)) as a 100x seam
+  INSIDE PRODUCTION. There is none: both legs are fraction. The seam was the twin's.
+  ⭐ AU_B_G WAS NOT A SINK. It feeds AU_TAU_G_GAP -> AU_TR_H_REAL_GAP -> the LIVE
+  c_hat at beta_ct -- a path STEP G opened. At x100 a 1% government-consumption
+  growth deviation moved the consumption target by -0.176 in LOG units.
+  E1 above now re-reads this .mod and refuses to let the factor return.
+
+=== M6 STAGE 8 DEEP PUSH, TRANCHE B1: FOUR INERT PORTED ROWS ===
+  au_pac.mod:2476 ln_pot_trend  -> AU_POT_TREND   (FRACTION, /100 bridge visible)
+  au_pac.mod:2479 ln_nmk_resid  -> AU_NMK_RESID   (class INHERITED from AU_NMK_TREND)
+  au_pac.mod:2643 dln_G_rep     -> AU_DLN_G_REP   (PERCENT; the two g_g legs cancel)
+  au_pac.mod:2645 g_dem_gap     -> AU_G_DEM_GAP   (PERCENT, production's own class)
+  ONE PARAMETER PER LINE (rule 17): check_provenance's VALLINE regex matches only
+  the FIRST assignment on a line, and packing two per line hid four silent ports.
+  au_g_y                   = +0.75   <- production g_y
+  au_g_g                   = +0.75   <- production g_g
+  au_rho_nt                = +0.95   <- production rho_nt
+  history window: 1993Q3..2026Q1
+  CONTROL B1-C1  (AU_DLN_G_REP and AU_G_DEM_GAP MOVE on history)       : PASS
+  CONTROL B1-C1b (AU_NMK_RESID EXACTLY zero, BECAUSE AU_NMK_TREND is)   : PASS
+  ⭐ C1b is the INVERTED form. The first version of C1 required all three to
+  vary and KILLED THE BLOCK ON A CORRECT PORT: build_dbase.m:1062 makes
+  AU_NMK_TREND identically zero on history, so its accumulation must be zero.
+  The upstream half of C1b is a DEBT GUARD: the day AU_NMK_TREND gains a
+  history it fires and names the control that has to be restored.
+  CONTROL B1-C2 (AU_G_GAP still absent from fiscal.mod code): PASS
+  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the four, so
+  the tranche predicts 0 of 136 parity legs move. Recording it here so a later
+  reader knows the zero was PREDICTED, not discovered.
+
+=== M6 STAGE 8 ITEM D: THE NON-MARKET (nmk) VA CHAIN, FIVE INERT PORTED ROWS ===
+  au_pac.mod:2493 ln_QN_nmk     -> AU_QN_NMK_L     (SUBST: inherits AU_YSTAR_L)
+  au_pac.mod:3189 yhat_nmk_dem  -> AU_YHAT_NMK_DEM (PORT + declared normalisation)
+  au_pac.mod:2497 ln_Q_nmk      -> AU_Q_NMK_L      (PORT)
+  au_pac.mod:2499 dln_Q_nmk     -> AU_DLN_Q_NMK    (PORT; explicit lag, no aux var)
+  and the eps_nmk INVERSION AU_EPS_NMK, which is not a production equation.
+  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod from the compiled model:
+  au_rho_nmk               = +0.2134   <- production rho_nmk
+  au_beta_nmk_xed          = +0.08   <- production beta_nmk_xed
+  au_beta_nmk_c            = +0.12   <- production beta_nmk_c
+  au_w_qn_nmk              = +0.1849   <- production w_qn_nmk
+  au_kappa_qk_g            = +0.1079   <- production kappa_qk_g
+  DECLARED NORMALISATION, not a ported value (the au_yhat_nmdem_const idiom):
+  au_yhat_nmkdem_const     = +0.9155185777914733   <- zero-means the gap on history
+  history window: 1993Q3..2026Q1
+  CONTROL C-D1 (eps_nmk inversion EXACT: max |x| 1.735e-18 < 1e-12)          : PASS
+  CONTROL C-D1 POWER (same inversion at rho = 0: max |x| 2.542e-03 > 1e-6)   : PASS
+  CONTROL C-D2 (AU_QN_NMK_L's law READS AU_K_G_L(-1) -- its first reader) : PASS
+  CONTROL C-D3 (6 coefficients == pprod to 1e-12, worst 0.000e+00)            : PASS
+  CONTROL C-D4 (AU_NMK_RESID still absent from build_dbase.m code)       : PASS
+  ⭐ C-D1 CARRIES ITS OWN POWER TEST because a zero is only evidence if a
+  non-zero was possible. Measured before it was written: true 2.1684e-18 against
+  rho=0 2.4994e-03, beta_nmk_xed=0 7.0644e-03, beta_nmk_c=0 7.5860e-03.
+  ⭐ AU_EPS_NMK NEEDS NO CARRIER AND NO NEW RESIDUAL. Production's eps_nmk drives
+  THREE equations and the container forbids one residual in two; inverting
+  AU_YHAT_NMK_GAP (supply.mod:887) recovers it EXACTLY, so supply.mod is not
+  touched at all. The mining [B1] idiom, one level up.
+  ⛔⛔⛔ A SIXTH ROW, sup_rec_E (au_pac.mod:3124), WAS BUILT AND THEN REVERTED, AND
+  IT IS NOT A REFUSAL ON IMPOSSIBILITY -- IT PORTED CLEANLY AND BROKE A WALL.
+  Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ratchet at pin, and
+  pf_phase2_probe.m:259 -- which PASSED at relres 1.012e-14 the run before -- failed
+  at CORRECTNESS relres 2.600e-03 on AU_SUP_REC_E @Q187 against a 1e-10 wall, then
+  stopped, taking LEG B, the terminal-condition table and LEG C with it.
+  ⭐ CAUSE, and it is the MIRROR IMAGE of the artefact 1.-95 fixed: pf_resid_twin.m
+  divides each residual by its own equation's scale and guards only S == 0 EXACTLY.
+  sup_rec_E's three variables are all NEAR zero and none is exactly zero, so the
+  denominator is ~1e-7 while the numerator is the solver's ordinary absolute floor
+  (1.746e-10 -- reported `ok = true` for the whole system on the same line). An
+  ABSOLUTE wall is meaningless on a huge-scale equation; a RELATIVE one is
+  meaningless on a near-zero-scale one. Reverted under default 3.6 -- walls block,
+  and "it failed for a benign reason" is not the porter's call. See fiscal.mod [D5].
+  ⛔ AU_Q_NMK_DEM_L's DROPPED LEG STAYS DROPPED and dln_Q_nmk_dem stays PARTIAL.
+  This is a DEFERRAL WITH A NAMED COST, not an impossibility: build_dbase.m:1099
+  builds AU_K_G_L in the data layer, so only AU_NMK_RESID -- built HERE -- keeps
+  the chain out of supply. Moving it to build_dbase.m is a DATA-LAYER change for
+  exactly zero numerical content (theta_dem_nmk = 0), which the principal owns.
+  CONTROL C-D4 watches that precondition, so it fires the day the deferral ends.
+  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the five, so
+  this tranche shares TRANCHE B1's prediction -- 0 of 136 parity legs move.
+
+FISCAL BLOCK: PORTED

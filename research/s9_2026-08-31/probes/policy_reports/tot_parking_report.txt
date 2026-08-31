@@ -1,0 +1,204 @@
+dd-twin PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)
+run stamp: 2026-08-31 22:33:46
+shock: PERMANENT +10.0% commodity price level (pin convention), applied to res_AU_PCOM_BAR at Q1 (P63: the TREND; the level converges at lambda_pcom)
+horizon: 217 quarters from 2026Q1 (DERIVED)
+  T_shk   = 217  (§1.-91: the SHOCKED path's own solvable horizon, probed like the
+            baseline; equals the requested horizon — no step-down)
+  T_ec    = 217  (quarters the mining EC at 0.126900 AND the commodity level at lambda_pcom 0.1000 need to park — P63)
+  T_valid = 520  (FINE partition, EXIT-WITHOUT-SETTLING — the §1.-87 ruled criterion:
+            a share outside [0.5x,2x] of launch invalidates only if NOT settling;
+            settling = mean |dlog share| over the last 20 solvable quarters < 1e-03)
+            no fine share fires the criterion; every band exit settles
+  before/after (§1.-87 publication): legacy launch-band T_valid — coarse 520, fine 520
+  late-window mean |dlog share| per fine share (settling floor 1e-03):
+    M       3.848e-05
+    X       2.186e-05
+    HH_COR  2.773e-06
+    IB_M    4.693e-06
+    IB_NM   2.492e-05
+    IH      1.132e-05
+  the baseline outlasts the error correction, so the long-run walls are read at a
+  genuinely converged horizon
+
+response (log)             Q1         Q8        Q40       Q217
+AU_PCOM_L            0.000000   0.049724   0.093745   0.095310
+AU_IB_M_O            0.000000   0.049470   0.093267   0.094824
+log(AU_IB_M)         0.000000   0.040060   0.092339   0.094824
+log(AU_YER)          0.000059   0.002449   0.004264   0.009482
+log(AU_HH_COR)       0.000002   0.000288   0.000197   0.002122
+log(AU_IH)           0.000013   0.000444   0.000411   0.000589
+log(AU_N)           -0.000002   0.000381   0.000080  -0.000250
+log(AU_PQ)          -0.000021   0.000016  -0.000173  -0.008790
+
+WALL T1 the commodity shock is permanent: |Q217 - shock| = 1.665e-16 on the TREND AU_PCOM_BAR (wall 1e-9) : true
+        the LEVEL AU_PCOM_L at Q217: 0.095310 (converging at lambda_pcom; |gap| 1.880e-08 — reported, P63)
+WALL T2 mining investment parks: |Q217 - Q197| = 1.955e-10 (wall 1e-6) : true
+WALL T3 long-run elasticity dlog(IB_M)/dlog(PCOM) = 0.994900 vs the IMPOSED theta_ibm = 0.994900
+        |diff| = 1.694e-07 (wall 1e-4) : true
+        ⚠ WHICH WALLS GO UNAVAILABLE IS A STATED CRITERION, NOT A CHOICE OF
+        CONVENIENCE. A wall goes unavailable exactly when its criterion is a LIMIT
+        of the mining error correction, whose root is 1 - 0.1269 and which therefore
+        needs Q217. T2 and T3 are those two. T1 is exact at any horizon (an I(1)
+        level shift); T4 and T6 are still EVALUATED because their own error
+        corrections are fast — consumption at 0.2006 and the wage/price real gap at
+        root 1 - (0.0550 + 0.2577) — and are converged well inside Q520; T5a/T5b are
+        IMPACT tests. Nothing that could be evaluated was declared unavailable.
+WALL T4 consumption inherits the ToT gain THROUGH PRIVATE POTENTIAL INCOME and through
+        nothing else — its target is unit-elastic in AU_HH_YPOT(-1) (P52), so the two
+        long-run responses must coincide: dlog C @Q217 = 0.002122 vs dlog(AU_HH_YPOT) = 0.000729,
+        |diff| = 1.393e-03 (wall 5e-3) : true
+        disclosed wedge, NOT a wall since P52: dlog(AU_HH_DIR) = 0.005037 (the pre-P52 object)
+        ⚠ REPLACES the old inertness control, which FIRED when the wage block gave
+        consumption this channel. Widening it would have hidden the new coupling.
+        RESTATED at P52 from AU_HH_DIR to AU_HH_YPOT — the T6 precedent, not a widening.
+WALL T6 the real product wage equals TREND labour productivity in the long run
+        (both unit elasticities IMPOSED, tested end to end): dlog W -0.003502 -
+        dlog P -0.008790 - dAU_PROD_TR 0.005408 = 1.205e-04 (wall 5e-3) : true
+        ⚠ RESTATED at §1.-76. It compared against ACTUAL dlog(Y/N) until then, which
+        stopped being what the model imposes when §1.-75 moved the PRICE target to
+        trend unit labour cost. It kept passing only because the filter AU_PROD_TR
+        was inert under this shock; a structural one is not, and the wall FIRED at
+        7.4e-03. The wall was right and the model was wrong — the WAGE target now
+        reads trend productivity too, a port of production's dln_prod = dln_lambdaN.
+        DISCLOSED, not walled: the trend-vs-measured productivity wedge at Q217 is
+        dAU_PROD_TR 0.005408 - dlog(Y/N) 0.009732 = -4.324e-03. Nothing in the twin restricts
+        it: potential output responds to the capital a permanent commodity boom
+        builds, while ACTUAL output is demand-determined and the employment
+        target's output elasticity is 0.666. A supply-side channel from potential
+        to actual output is a NAMED DEBT and this number is its size.
+
+WALL T6 DIAGNOSIS (§1.-78) — the residual is REPORTED, not explained away:
+             Q       dlogW    residual resid/dlogW   dU_GAP pp
+            20    0.001871   5.873e-05      0.0314    0.021751
+            40    0.001719   1.984e-06      0.0012   -0.011911
+            60    0.003045   1.903e-06      0.0006    0.010876
+            80    0.002573  -4.663e-05     -0.0181    0.003059
+           100    0.002621  -5.000e-05     -0.0191    0.013155
+           120    0.001749  -9.007e-05     -0.0515    0.011304
+           217   -0.003502  -1.205e-04      0.0344    0.016781
+        The ABSOLUTE residual grows and the RATIO falls, monotonically in both
+        directions. That is the signature of an error correction CHASING an
+        exponentially growing nominal level, not of a restriction that is absent.
+        ⚠⚠ THE CAUSE IS THAT THE SLACK GAP NEVER CLOSES, AND THAT IS A DEFECT.
+        AU_U_GAP diverges monotonically to +0.0168 pp by Q217 and is still widening;
+        the output gap reaches +0.0041. The wage host loads a LEVEL of slack,
+        au_w_slack = -0.001834 — legitimate, it is a Phillips curve and production's
+        own form — but a Phillips curve is only well posed if the slack it reads
+        MEAN-REVERTS.
+        ⚠⚠ §1.-79 GAVE THE TWIN A TAYLOR RULE AND THE GAP STILL DOES NOT CLOSE — it
+        only CLOSES BY ABOUT TWO THIRDS. Measured across the two runs at the same
+        horizon convention: the T6 residual went 4.085e-02 -> 1.205e-04 and the terminal
+        slack divergence -2.6038pp -> +0.0168pp, both about a 64%% reduction, and the
+        nominal spiral more than halved (dlog P at the horizon 0.2142 -> -0.0088). The
+        rule is production's own form at freely estimated coefficients that land
+        close to production's. SO THE REMAINING GAP IS NOT THE MISSING RULE. What is
+        left is that a permanent commodity boom raises the twin's ACTUAL employment
+        above a TREND employment that cannot follow it: trend employment is built
+        from population, trend participation and an exogenous AR(0.97) NAIRU
+        (§1.-76), none of which a ToT boom moves. A rule can lean against that gap
+        but cannot close it, because the object the gap is measured against is
+        exogenous to the shock. THE ATTRIBUTION MOVES FROM "no policy rule" TO "the
+        NAIRU is not structural" — §1.-76's named debt, and its circularity result
+        bounds how it can be paid. Cumulated slack push on dlog W to
+        Q217 = -0.003840, against a T6 residual of -0.000120 — the channel is an order of
+        magnitude larger than the miss, so it is amply able to account for it.
+        ⚠ §1.-78 DID NOT CREATE THIS. At §1.-77's import elasticity the same defect
+        measured 3.443e-03 at Q142 — under the 5e-3 wall, and passing. Imposing the
+        unit elasticity raised this shock's real transmission about sevenfold, which
+        pushed a pre-existing miss through a wall it had been sitting just under.
+        THE WALL IS DOING ITS JOB, and it has now done it twice: it survived the
+        Taylor rule that was supposed to close it and named the next debt instead.
+WALL T5a dwelling investment's impact response IS its GDP-growth leg:
+        |dlog IH(1) - au_ih_dy*dlog Y(1) - au_ih_ygap_sr*(dlog Y(1) - dY*(1))| = 8.704e-17 (wall 1e-9; RESTATED at P61, the Newton's reachable
+        floor on a 1e5-scale identity — not a modelling tolerance) : true
+WALL T5 SELF-CHECK: AU_YER's identity carries 8 components; the reference models 7 and
+        declares 1 exogenous (AU_REST_DEM). No component is unaccounted for : true
+WALL T5b GDP inherits mining through the SIMULTANEOUS identity (AU_YER = AU_HH_COR +
+        AU_IB_M + AU_IB_NM + AU_IH + AU_REST_DEM). Impact (Q2, the first quarter mining moves — P63) dlog(Y) simulated 0.00036510 vs
+        the exact identity solution 0.00036510, |diff| = 2.490e-16 (wall 1e-9) : true
+        first-order reading s_ibm/(1 - (au_ih_dy+au_ih_ygap_sr)*s_ih - b3_c*s_c) = 0.028788/(1 - 0.2179*0.053744 - 0.0265*0.514969) = 0.029537,
+        against a simulated ratio of 0.069757 — the linearisation misses by 1.36e+00 relative
+        on a 10% shock, which is why the wall is stated on the exact solution.
+        P64 — the CONTEMPORANEOUS TRADE legs, read from the simulations as solved objects:
+          exports  dlog X(Q2) = +0.00101066, level contribution +0.176092 (crowd-out through AU_XDD)
+          imports  dlog M(Q2) = +0.00022971, level contribution -0.038588 (absorption through AU_IAD_L)
+        Omitting them (the pre-P64 reference) put the solution at 0.00002730 against a
+        simulated 0.00001792 — the T4/T6 class, and the restatement keeps the 1e-9 wall.
+        The bare mining share 0.028788 is in any case now the WRONG prediction — it was
+        right until dwelling investment put a contemporaneous accelerator in the identity —
+        and the §1.-136 port added consumption's b3_c leg as the second such term (P49).
+
+DISCLOSED baseline artefact: the same ratio read at Q217 is 0.1000, not 0.0288. The twin's
+  no-shock baseline is NOT a balanced growth path — each block drifts at its own
+  estimated rate, while AU_REST_DEM is held fixed, so GDP
+  [superseded] mining's own O-target drift was reported here until M2 (2026-08-26); the
+  ported var_ib_m has no drift term, and the commodity trend it now reads is a DRIFTLESS
+  random walk by the §1.-82 ruling.
+  composition drifts over a long run. Read long-horizon SHARES at the launch point,
+  never at the terminal one. Growth consistency arrives with the supply side.
+
+STEP 3 BEFORE/AFTER (§1.-87 — the ruled criterion is the VERDICT above; legacy re-read):
+  T_valid: ruled (fine, exit-without-settling) = Q520 | legacy fine launch-band = Q520 |
+  legacy coarse launch-band = Q520
+  mining's share: launch 0.0284 -> max 0.0325 (1.147x) -> terminal 0.0325 (1.147x) — the
+  settled transition the legacy band read as invalidity (§1.-84(5)).
+  T2/T3 RE-READ under the ruled criterion: T_valid = Q520 >= T_ec = Q217, so T2/T3
+  are EVALUATED — the §1.-82 win is preserved under the redesigned wall.
+  Legacy-fine-horizon context (what the walls would read at Q217): T1 1.880e-08; T4 2.915e-03;
+  T6 1.205e-04 (walls 1e-9 / 5e-3 / 5e-3).
+
+NEGATIVE CONTROL (§1.-87): the §1.-82 drift re-injected (+0.010012/q on res_AU_PCOM_BAR, the trend — P63) —
+  control horizon Q400; ruled criterion reads T_valid = Q74, firing: IB_M, IB_NM, IH
+  the criterion FIRES with mining among the firing shares : true
+
+NEGATIVE CONTROL (§1.-91): the shocked-path solvability machinery — a x100 shock
+  at the full requested horizon Q217: solved = false
+  the mega-shock does NOT solve the full horizon: the Newton-death class that
+  crashed §1.-90 is caught by the ladder (UNAVAILABLE/step-down, not a crash) : true
+
+WALL T7 (§1.-103, option A) the NO-SHOCK projection OUTPUT-GAP LEVEL: mean AU_Y_GAP over
+  Q41-200 = -0.08417 (wall |.| < 0.01) : false
+  the same criterion on the inversion HISTORY (last 40 quarters) = -0.00013 : true
+  (Q21-40 mean -0.07329; Q200 mean U_GAP -0.701 pp; I_GAP +0.466 %/q — on the CARRIED baseline)
+  ⚠ FAILS ON THE SHIPPED BASELINE BY DESIGN: every drift/deviation/share wall above passes on
+  a projection that is a permanent boom; this wall makes it un-ignorable. Not widened.
+
+T7-D (§1.-107, DIAGNOSTIC — no flag. ⛔ SUPERSEDED BY §1.-118 AND NOW A TAUTOLOGY: it
+  re-runs res_carry = 'hosts' / res_window = 12, which §1.-118 made the twin_baseline
+  DEFAULT, so it necessarily agrees with WALL T7 above. Left computing exactly what it
+  computed; inverting it to the superseded 'none' arm is a behaviour change and is a
+  named follow-up, not a side effect. WALL T7 above PASSES, on its own unedited terms.)
+  the same statistic under res_carry = 'hosts', res_window = 12 = -0.08417, against
+  T7's -0.08417 — equal by construction since §1.-118, and that is the point of this note.
+  launch-disequilibrium ledger: max |carried host residual| = 8.730e-02; mining's target sits at
+  2.04x actual mining investment at the launch quarter.
+  READING (§1.-105, rules E..I): zeroing the residuals does not hold the economy where the data
+  left it — it teleports each target to its fitted value, and the projection is then the model
+  SPRINTING to its own internal fixed point. T7-D is therefore a FIT statistic — how far the
+  launch data sits from that fixed point — and NOT a stability property.
+  ⭑ THE FLIP WAS ATTEMPTED FIVE TIMES AND SHIPPED AT §1.-118, on the principal's ruling
+  (DECISION_RULE_H.md clause 1, course (a)). The three kills that held it off are each
+  closed BY MEASUREMENT: §1.-106's was MIS-ATTRIBUTED (rules L/M — the live PF path does
+  take the convention; what broke was an unpinned trend-OFF leg); §1.-107's LEG B is VOID
+  (§1.-114: 4.417e-16 under §1.-112's TOL_REL re-pin); and §1.-115's K5 was the SHOCKED
+  solves stalling against an infinity-norm STOPPING rule while relres 1.346e-11 sat INSIDE
+  the 1e-10 correctness wall — §1.-95's debt, PAID at §1.-117. WALL T7 was NEVER TOUCHED.
+  ⚠⚠ AND THE CAVEAT IS UNCHANGED BY ANY OF THAT: A CHANGE IN T7 UNDER THIS CONVENTION IS
+  NOT A CHANGE IN THE MODEL. T7 now reads a level produced under a carried-residual
+  projection; passing means the projection no longer teleports each block to its fitted
+  target, not that the model became stable. Three further caveats ship with it: the
+  passing point's neighbourhood is THIN, though HALVED at §1.-121 — of pf_legb_probe's two
+  small perturbations, LEG C (PESTAR at 2T = 520) NOW CONVERGES under the §1.-117
+  per-equation rule (201 iters/1.143e-11 -> 4 iters/4.635e-16, Newton at its own floor),
+  while LEG D (its OWN fixed point at T = 200) is BIT-IDENTICAL to the §1.-114 record and
+  still does not; the convention HARD-CODES A FITTED MIS-SPECIFICATION into every
+  forward exercise; and res_decay = 1.0 is UNRULED, so the launch disequilibrium is
+  carried forever rather than closed (rule H legs H4/H5, never put to the principal).
+
+COMPARATOR (warning only, 2026-08-18 ruling — no gate flag is computed from this):
+  certified ll R0, 10% eps_pcom: dln_ib peak +0.473% @Q2 — TOTAL business investment
+  twin, same shock: mining investment GROWTH peak +0.6597% @Q3
+  DIFFERENT OBJECTS: production's dln_ib is total (mining + non-mining) business
+  investment; the twin carries only the mining leg. Not a parity claim.
+
+PARITY 2 (permanent ToT parking): WALL FAILURE — T7 LEVEL WALL (§1.-103; RULED PERMANENT, option A §1.-232: production parks too, §1.-222)

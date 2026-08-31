@@ -355,6 +355,10 @@ nat_ec_ih = pval('au_ecm_pac_ih'); nat_L1_ih = pval('au_ih_pac_L1'); nat_dy_ih =
 set_param_value('au_ecm_pac_ih', pprod('b0_ih'));
 set_param_value('au_ih_pac_L1',  pprod('b1_ih'));
 set_param_value('au_ih_dy',      0);
+% ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
+% Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
+% expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
+r1_probe = r1_native('dwelling', {'au_ecm_pac_ih', nat_ec_ih; 'au_ih_pac_L1', nat_L1_ih; 'au_ih_dy', nat_dy_ih});
 pac.update.expectation('pac_ih');
 port_ok = abs(pval('au_ecm_pac_ih') - pprod('b0_ih')) < 1e-12 && abs(pval('au_ih_pac_L1') - pprod('b1_ih')) < 1e-12 ...
        && pval('au_ih_dy') == 0 && abs(pval('au_ih_ygap_sr') - pprod('b3_ih')) < 1e-12 && abs(pval('au_ih_pop') - pprod('kappa_ih_pop')) < 1e-12;
@@ -403,6 +407,11 @@ fprintf(fid, '  %-24s = %+.10f   <- w_qn_dw\n',  'bc_w_qn_dw',  pval('bc_w_qn_dw
 fprintf(fid, '       sum = %.12f (asserted EXACTLY 1: a_ih_y stays a UNIT long-run elasticity)\n', ...
         pval('bc_w_qn_m')+pval('bc_w_qn_nm')+pval('bc_w_qn_ag')+pval('bc_w_qn_nmk')+pval('bc_w_qn_dw'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+if r1_probe
+    fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
+                  '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...
+                  '  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).\n'], char(9888));
+end
 fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
 fprintf(fid, '  au_ecm_pac_ih native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_ih, pval('au_ecm_pac_ih'), pval('au_ecm_pac_ih')/nat_ec_ih);
 fprintf(fid, '  au_ih_pac_L1  native %+.10f   ported %+.10f\n', nat_L1_ih, pval('au_ih_pac_L1'));

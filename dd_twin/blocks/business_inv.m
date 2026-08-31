@@ -270,6 +270,10 @@ set_param_value('au_binv_ygap',    pprod('b3_ib') / pprod('w_qn_nm'));
 % (The λ ≈ ε_K·c ≈ 0.015/q ⇒ t½ ≈ 46 q sizing arithmetic behind the re-land is REFUTED by
 % the R2B2 measurement — realized closure an order of magnitude slower; the slope and the
 % kill are in PREREG_R2_DEMAND_CLOSURE.md's RESULTS-R2B2 block.)
+% ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
+% Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
+% expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
+r1_probe = r1_native('business_inv', {'au_ecm_pac_binv', nat_ec_b; 'au_ib_nm_pac_L1', nat_L1_b; 'au_binv_ygap', nat_yg_b});
 pac.update.expectation('pac_binv');
 port_ok = abs(pval('au_ecm_pac_binv') - pprod('b0_ib')) < 1e-12 && abs(pval('au_ib_nm_pac_L1') - pprod('b1_ib')) < 1e-12 ...
        && abs(pval('au_binv_ygap') - pprod('b3_ib')/pprod('w_qn_nm')) < 1e-12 && abs(pval('au_ib_nm_pac_L2') - pprod('b2_ib')) < 1e-12 ...
@@ -308,6 +312,11 @@ fprintf(fid, 'imposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   the ll component''s target weight, 1 BY CONSTRUCTION; a NAMED parameter so\n', 'au_binv_hat_w', pval('au_binv_hat_w'));
 fprintf(fid, '       pilot_gate WALL 6 can read the channel (a literal 1 would make it invisible to that guard).\n');
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+if r1_probe
+    fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
+                  '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...
+                  '  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).\n'], char(9888));
+end
 fprintf(fid, 'derived (the q-gap''s launch value — a re-centring CONSTANT, no economics; P57 class):\n');
 fprintf(fid, '  %-24s = %+.10f   (AU_Q_GAP zero at launch; cold-init kick = lambda_kacc x 0)\n', 'au_q_gap_launch', pval('au_q_gap_launch'));
 fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');

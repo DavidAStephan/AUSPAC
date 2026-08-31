@@ -502,6 +502,10 @@ set_param_value('au_pi_ss', pprod('pi_ss_au'));
 for fn = fieldnames(port_s)', set_param_value(fn{1}, port_s.(fn{1})); end
 
 
+% ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
+% Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
+% expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
+r1_probe = r1_native('financial', {'au_s_rho', nat_s_rho});
 port_s_ok = true;
 for fn = fieldnames(port_s)'
     port_s_ok = port_s_ok && abs(pval(fn{1}) - port_s.(fn{1})) < 1e-12;
@@ -653,6 +657,11 @@ fprintf(fid, '     ⛔ SCOPE: UP-financial cannot be closed by coefficient porti
 fprintf(fid, '       twin carries a FOREIGN BLOCK (pi_us_gap, a US real long rate). Its residual\n');
 fprintf(fid, '       count is a FLOOR, not a debt P65 was ever going to pay.\n');
 fprintf(fid, '  PORT LANDED (live values equal production''s x the stated bridge to 1e-12) : %s\n', string(port_s_ok));
+if r1_probe
+    fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
+                  '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...
+                  '  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).\n'], char(9888));
+end
 fprintf(fid, '  NATIVE FIT — comparator only, re-derived this cycle (no "="):\n');
 fprintf(fid, '    au_s_rho native %+.6f  ported %+.6f\n', nat_s_rho, pval('au_s_rho'));
 fprintf(fid, '    au_s_uip JOINT native fit (with the native rho) %+.6f ; re-fitted against the\n', nat_s_uip);

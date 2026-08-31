@@ -1,0 +1,285 @@
+dd-twin financial / FX — term structure (EH identity), exchange rate, user cost
+run stamp: 2026-08-31 22:31:18
+estimation range: 1995Q1..2026Q1 (DERIVED)
+
+NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
+EH IDENTITY i_10y_eh = pv_i + tp + cp_gap (au_pac.mod:2834), not an error-correction
+block. The §1.-72/§1.-73 precondition does not apply — there is no target to read
+gap loadings off — and reaching for a composite target here would invent a block
+production does not have.
+
+IMPOSED, DERIVED from the policy block's TAYLOR RULE own-lag persistence
+au_taylor_rho = 0.957600 (§1.-79 built the rule; ⚠ P54 PORTED its speeds, so this is
+now production's lambda_i and no longer the native fit — the weights below move
+with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
+  au_i10y_i0               = +0.4854053822   (weight on i_gap_t)
+  au_i10y_i1               = +0.0000000000   (weight on i_gap_{t-1})
+  ⚠ THE RULE'S TWO REACTION LEGS ARE EXCLUDED FROM THIS EXPECTATION, and the
+  direction of the bias is stated rather than left to be discovered: after a
+  tightening slack rises, and a rule that leans against slack cuts SOONER than the
+  own-lag root alone implies. The true expected path therefore decays FASTER and
+  the long-rate response derived here is an UPPER BOUND. Closing it needs a joint
+  expectation over {i_gap, pi_gap, u_gap}, which needs the supply block's own AR —
+  and supply is estimated AFTER this block. NAMED DEBT, not an oversight.
+  control (RESTATED at §1.-79 — see the code comment; the old truncated-vs-infinite
+  leg FIRED and its premise was wrong, so it was corrected, not widened): the
+  weights moved off their placeholders AND the matrix recursion reproduces an
+  independent explicit forward iteration, |diff| = 0.000e+00 : true
+  DISCLOSED, not walled: a 10-year rate spans 82.3%% of the expected policy path
+  (truncated 40q sum 19.4162 against the infinite-horizon sum 23.5849). At a policy
+  smoothing parameter of 0.9576 the path matters well beyond ten years. That is
+  economics, not an error — and walling it would force the rule's persistence
+  down to make a wall pass, which is exactly backwards.
+
+=== P65: THE FX EQUATION IS PRODUCTION'S OWN (au_pac.mod:2878), READ not typed ====
+  au_s_rho         = +0.9419932539   <- rho_s          (persistence, unit-free)
+  au_s_uip         = +0.3400358480   ⛔ NOT PORTED — CALIBRATED (disclosed), see below
+     free estimate conditional on the ported legs: +0.340539 (se 0.709605, t +0.48) —
+     INSIGNIFICANT and wrong-signed at the point estimate. Production's ToT channel
+     absorbs the commodity-driven FX variation this leg was proxying, so it is no
+     longer identified. Coefficient policy: CALIBRATE where unidentified, disclose.
+     The value is the twin's OWN P64-shipped estimate (+0.340036), identified BEFORE the
+     ToT leg entered — read from p64_step/twin_model_object_p64.json, never typed.
+     ⚠ "Never impose against a SIGNIFICANT estimate" does NOT bind here: |t| = 0.48.
+                              coefficients. production alpha_s_uip = +0.018500 multiplies pv_i_uip,
+                              a BELIEF-VAR PV over twelve belief states (au_pac.mod:2864), NOT the
+                              long rate. AU_I10Y_GAP is the twin's analogue of pv_i and is the
+                              alpha_s_rlong leg's object; loading it for BOTH (P65 pass 1) flipped
+                              the §11.1 ruled 10y sign. The real leg is P67's (UP-belief). S-3.
+  au_s_tot         = +3.0000000000   <- beta_s_tot    x100 x100 on (AU_PCOM_L - AU_PCOM_BAR)
+  ⛔ NOT PORTED, and each object is NAMED (rule P65 §5):
+     alpha_s_pi    +0.010000  multiplies (pi_au_gap - pi_us_gap), a DIFFERENTIAL
+     alpha_s_rlong +0.020000  multiplies the AU MINUS US real long rate, a DIFFERENTIAL
+     alpha_s_uip   +0.018500  multiplies pv_i_uip, a BELIEF-VAR PV (au_pac.mod:2864) — P67
+     alpha_s_nfa   +0.000844  multiplies an NFA stock the twin has no series for
+     ⭑ MEASURED COST of imposing a DIFFERENTIAL's coefficient on one half: with
+       alpha_s_rlong imposed on the AU half alone, the free contemporaneous rate
+       coefficient is driven to -2.7396 at t = -3.34 — the data REJECTS it, and the
+       register forbids imposing a stylised fact against a significant estimate.
+     ⛔ SCOPE: UP-financial cannot be closed by coefficient porting at all until the
+       twin carries a FOREIGN BLOCK (pi_us_gap, a US real long rate). Its residual
+       count is a FLOOR, not a debt P65 was ever going to pay.
+  PORT LANDED (live values equal production's x the stated bridge to 1e-12) : false
+⚠ S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the
+  live speeds above are the block's OWN NATIVE FIT. PROBE RUN, never a landed
+  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).
+  NATIVE FIT — comparator only, re-derived this cycle (no "="):
+    au_s_rho native +0.941993  ported +0.941993
+    au_s_uip JOINT native fit (with the native rho) +0.340539 ; re-fitted against the
+      ported coefficients +0.340036 — the shipped value (a split pair would be R1 §3)
+  NOT PORTED, S-3: alpha_s_nfa +0.000844 (the twin carries no NFA stock).
+
+M6 STAGE 5 — PRODUCTION'S FOREIGN BLOCK, PORTED (au_pac.mod:2271/2326/2329/2338/3336/3339/3342)
+plus the alpha_s_pi differential leg of s_gap (au_pac.mod:2877). READ from
+dynare/aux/model_object.json, asserted to 1e-12, never typed:
+  au_lam_pibarus           = +0.9300000000
+  au_piss_us               = +0.5000000000
+  au_lam_ibar_dom          = +0.9850000000
+  au_iss_dom               = +1.0491000000
+  au_lam_ibarus            = +0.9850000000
+  au_iss_us                = +0.6250000000
+  au_rho_ustp              = +0.9000000000
+  au_lambda_pi_us          = +0.6529000000
+  au_kappa_pi_us           = +0.0131000000
+  au_alpha_i_us            = +0.5000000000
+  au_beta_i_us             = +0.5000000000
+  au_s_pi                  = +0.0100000000
+  worst |twin - production| over the twelve = 0.000e+00
+  ⛔ THE ONE BRIDGE: au_kappa_pi_us and au_beta_i_us multiply AU_YHAT_US/100.
+  production's yhat_us is FRACTION, the twin's AU_YHAT_US is its PERCENT copy
+  (belief_core_decl.inc), and KILL-2 asserts the direction from the SERIES:
+  sd(AU_YHAT_US) = 1.8331 (percent) -> /100 = 0.01833 (fraction).
+  ⭑ WHAT THIS PAYS: ledger row UP-financial (c), "the FOREIGN BLOCK absent
+  (pibar_us, ibar_us, ustp_gap, pi_us, cp_gap) -- ex PD-8", and the ground under
+  UP-financial-null's 123 legs. cp_gap is NOT in this port -- it is STAGE 7.
+  ⛔ alpha_s_rlong REMAINS NOT PORTED and M6 STAGE 5 did NOT change that. Its US
+  half is now EXACT (ibar_us, ustp_gap, pi_us all land here); its AU half needs
+  i_10y_eh, which is a CLOSED RULING (R-B3 §1.-89; the RB3A probe was KILLED at K6,
+  §1.-101, and option (b) -- the perceived-AR sum -- is the PERMANENT stance), plus
+  cp_gap (STAGE 7) and pi_c (spine-blocked, §1.-193). ⭑ P65's t = -3.34 was measured
+  on the AU HALF ALONE and does not bound a genuine differential, so the refusal is
+  carried on the CLOSED RULING, not on that statistic.
+  ⚠ INERT BY CONSTRUCTION, DISCLOSED: AU_I_US
+  (its reader pv_i_uip is a belief-VAR literal the twin does not carry) and
+  AU_USTP_GAP (its reader tp is the closed ruling). They are carried because the
+  block is ported as a BLOCK; the row count does not imply they transmit.
+  ABSENT, all FOREIGN and disclosed (the ledger's ex PD-8 row, unchanged): pi_us_gap,
+  the US real-long leg (ibar_us/ustp_gap/pi_us), cp_gap/i_ss/tp_ss. The twin's legs are
+  the DOMESTIC halves of production's differentials.
+
+M6 STEP s_bar — PRODUCTION'S RER TREND, PORTED (au_pac.mod:2381)
+READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:
+  au_theta_rer_com         = +0.2140000000   <- theta_rer_com
+  worst |twin - production| = 0.000e+00
+  ⛔ THE ONE BRIDGE: 100* on AU_PCOM_BAR. production's pcom_bar is PERCENT --
+  au_pac.mod:2623 sums 100*(s_gap - s_gap(-1)) AND (s_bar - s_bar(-1)) in ONE
+  expression, so s_bar shares e_level's percent class -- while the twin's
+  AU_PCOM_BAR is a RAW LOG (build_dbase.m:153) and so FRACTION. KILL-2 asserts
+  that direction FROM THE SERIES: max|AU_PCOM_BAR| = 4.9190 (< 20 => fraction).
+  ⛔ INERT IN THE MODEL, BY CONSTRUCTION AND ON PURPOSE. production's only
+  readers of s_bar are e_level (:2623) and de_level (:2632); BOTH are
+  spine-blocked (§1.-193), so there is no live twin reader to manufacture.
+  ⭐ WHAT IT PAYS IS THE REPORTED OBJECT: the certificate's real_exchange_rate_pct
+  is 100*s_gap + s_bar (make_shock_csvs.m:128, read at the GENERATOR), while the
+  twin's leg map was AU_S_GAP ALONE -- a different object, for the whole
+  equivalence programme.
+  LEG MAP AS IT STANDS ON DISK RIGHT NOW (read, not asserted): AU_S_GAP + AU_S_BAR (the certificate's object)
+  ⚠ DISCLOSED LEVEL WEDGE: production's pcom_bar is de-drifted SS=0
+  (au_pac.mod:3566); the twin's history is the raw log index. The RESPONSE is
+  exact (the map is linear) and every consumer reads a DEVIATION -- but that
+  invariance does NOT survive into a target equation, which is why the
+  export/import competitiveness repoint is STAGE 6's and is not done here.
+  ⛔ AND NOT dln_x's FX leg (au_pac.mod:2967): production reads its own
+  STATIONARY s_gap there, so the twin's au_x_fx leg is already faithful and
+  adding s_bar to it would be a DEFECT. DECISION_RULE_M6_SBAR.md §5.
+
+M6 STAGE 7 STEP A — THE DOMESTIC RATE CHAIN, PORTED (au_pac.mod:2260, :3199)
+READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:
+  au_rho_lh                = +0.7917000000
+  au_spread_lh             = +0.6183000000
+  au_omega_lh              = +1.0000000000
+  worst |twin - production| = 0.000e+00
+  ⭐ AU_I_AU = AU_I_GAP + AU_IBAR is a PURE IDENTITY -- no residual, no
+  parameter, no bridge (all three objects are %/q). It is what turns AU_IBAR
+  from inert into a live input: the STAGE 5 report's "its reader i_au is
+  blocked" is [superseded] above.
+  ⛔ AU_I_LH DROPS production's (1-omega_lh)*i_10y leg. omega_lh = 1.000000
+  EXACTLY, so that leg is multiplied by ZERO -- and §6 trap 11 permits DROPPING
+  rather than writing out only because production's i_10y LEVEL does not exist
+  in the twin and cannot: i_10y IS i_10y_eh (chi_i10y_u = chi_i10y_pv = 0) and
+  i_10y_eh is the CLOSED R-B3 ruling (§1.-89, KILLED at K6 §1.-101). CONTROL C4
+  asserts omega_lh == 1 against the compiled production model, so a change there
+  breaks this block loudly instead of silently mis-weighting the anchor.
+  history: AU_I_AU exact; AU_I_LH GENERATED BY ITS OWN LAW on that forcing,
+  burn-in at production's SS 1.667400 %/q (au_pac.mod:3614), sd 0.410080.
+  ⭑ COMPARATOR, NOT AN INPUT: corr(AU_I_LH, data/au_mortgage_rate_q.csv / 4)
+  = +0.7094. The actual series is ANNUAL per cent and stops at 2024Q4, so it is
+  NOT used to build the history -- but discarding the comparison would destroy
+  evidence (§1.-77). It is reported and not fitted to.
+
+=== P67B: PRODUCTION'S FISHER TERM IN THE USER COST (au_pac.mod:2774) ====
+  au_rkb_fisher    = +0.7671788148   <- PORTED: = 1 - au_rkb_ar_L1, so the LONG-RUN gain on
+                     the anchor is EXACTLY 1, production's Jorgenson identity inside uc_k
+                     (au_pac.mod:2772, a STATIC identity). P67D; it was 1.0 [superseded],
+                     which gave long-run gain 1/(1-ar) = 1.3035. LR check = 1.0000000000
+  au_pi_ss         = +0.6250000000   <- pi_ss_au, READ from model_object.json
+  A +1pp inflation anchor cuts the REAL user cost 1-for-1, which is what drives
+  production's certified +5.122% business-investment response to eps_pibar_au.
+  ⚠ NOT a belief object: §1.-149 attributed this cluster to `b_pibar_au`, which does
+  NOT EXIST in au_pac.mod (grep count 0), and the anchor's only belief entry is
+  alpha_pc_belief = -0.0002 — negligible. See PROBE_P67A.
+
+estimated (dyn_ols):
+  au_rkb_i10y              = +0.7209358307
+  au_rkb_ar_L1             = +0.2328211852
+
+=== P67E PRECONDITION: THE SIGNIFICANCE OF THE RATE LEG (driver §3.2) ====
+  au_rkb_i10y    = +0.7209358307   se 0.131341   t    +5.49   SIGNIFICANT at |t| >= 2
+  au_rkb_ar_L1   = +0.2328211852   se 0.085386   t    +2.73   SIGNIFICANT at |t| >= 2
+  LONG-RUN GAIN au_rkb_i10y/(1-au_rkb_ar_L1) = 0.939723
+  COMPARATOR (a WARNING, never a wall — no flag is computed from it):
+    production uc_k reads wacc at coefficient 1; wacc loads i_10y at 0.749360 and
+    i_au at 0.250640 (they sum to 1.000000). DERIVED from model_object.json, never typed.
+    twin / production long-rate weight = 1.2540x
+  ⚠⚠ AND THE COMPARISON IS NOT LIKE-FOR-LIKE, WHICH IS THE POINT: production's user
+    cost carries a CASH-RATE leg at 0.250640 that the twin's AU_RKB_GAP DOES NOT HAVE
+    AT ALL. The twin's single 10y leg is therefore proxying BOTH, and a long-run
+    gain ABOVE 0.74936 is what an estimated single-rate proxy SHOULD produce. Trimming
+    it to 0.74936 without adding the cash leg would remove the whole cash-rate channel
+    from the user cost, not correct an overshoot. Stated here so the P67E branch
+    choice is made on the OBJECT and not on the ratio alone.
+
+comparators (WARNINGS, never walls — no gate flag is computed from these):
+  the same term structure FITTED rather than imposed: +1.148121 on i_gap_t, -0.284007 on
+  i_gap_{t-1}, against the imposed +0.485405 / +0.000000. Divergence here is a statement
+  about the term premium's correlation with the policy path, not a defect.
+  production alpha_s_uip = 0.0185 (on pv_i_uip, a DIFFERENT object — production's
+  UIP leg reads a PV of expected short rates, not a 10y gap; not comparable term
+  by term, printed so the order of magnitude is visible)
+  production rho_s = 0.775 vs the twin's au_s_rho above (same object class)
+
+⚠ THE COMPARISON THIS SETS UP, stated before it was run: production's pv_i is the PV
+of the BELIEF VAR's expected short rate at a1_i = 0.93, far more persistent than the
+twin's realized AR(2) (L1+L2 = 0.9576). The EH mapping is IDENTICAL in both; the
+perceived persistence is not. So the twin's long rate should move roughly a third of
+production's on the same shock, and that gap is attributable to the belief/realized
+wedge alone. Measured in parity/monetary_irf_report.txt.
+
+THE TERM PREMIUM IS THE RESIDUAL, deliberately: res_AU_I10Y inverts on history to the
+EH residual, so the parity exercise (all residuals zero) gives the PURE expectations
+response, and the same residual is the term-premium shock an eps_tp leg will need.
+
+OBJECT MISMATCH, disclosed: AU_S_GAP is the NOMINAL trade-weighted index (spliced
+FXRTWI_full, 225 obs); production's s_gap is a REAL exchange rate gap. A real TWI
+needs a foreign price LEVEL the bridge does not carry. ⚠ The Step-4 prompt named
+FXRTWI with "318 obs" — that is the FILE's row count; the SERIES has 14 observations
+(2023Q1-2026Q2) and is unusable. Verified, not assumed.
+
+WIRING CHANGE: AU_RKB_GAP's realized law moves here from blocks/business_inv.mod,
+which keeps its PERCEIVED AR(1) uncherrypicked — the same belief/realized split the
+policy block makes for AU_I_GAP. This is what makes the investment rate channel live.
+
+=== M6 STAGE 7 STEP I: s_LB_firms, s_BBB (au_pac.mod:2845, :2848) ===
+Production's two CORPORATE CREDIT SPREADS, ported in DEVIATION FORM (the AU_S_COE_GAP
+idiom): production writes (1-rho_X)*s_X_ss + rho_X*s_X(-1) + kappa_lev_X*lev_nfc_gap(-1),
+and the twin carries the GAP, so the anchor CANCELS EXACTLY.
+  au_rho_lb          = +0.7997   <- production rho_LB_firms
+  au_kappa_lev_lb    = +0.0115   <- production kappa_lev_LB
+  au_rho_bbb         = +0.7611   <- production rho_BBB
+  au_kappa_lev_bbb   = +0.0191   <- production kappa_lev_BBB
+  histories over 1993Q2..2025Q4: std(AU_S_LB_GAP) = 9.0564e-04, std(AU_S_BBB_GAP) = 1.3384e-03
+⛔ BOTH ARE SINKS, AND THAT IS THE STEP'S PREMISE, MEASURED BEFORE BUILDING (trap 25):
+   nothing in the twin reads either, so this step cannot move one of the 136
+   equivalence legs. It buys COVERAGE at ZERO IRF risk. That is a PREDICTION (P2),
+   not a hope -- any leg that moves is the step's kill clause.
+⭐ WHAT IT BUYS THE NEXT STEP: s_LB_firms and s_BBB were TWO OF THE THREE remaining
+   blockers on production's corporate credit chain, so i_LB_firms and i_BBB become
+   reachable. ⛔ THE THIRD IS NOT REMOVED and will not be -- both read the i_10y
+   LEVEL, the CLOSED R-B3 ruling, so they will land PARTIAL when they land.
+⭑ NO BRIDGE on the leverage leg: AU_LEV_NFC_GAP IS production's lev_nfc_gap (its own
+   pin line records yhat_au and AU_Y_GAP both FRACTION), so kappa_lev_* is verbatim.
+⭑ C3 asserts production's anchors are still the CONSTANTS 0.25 / 0.05 -- the deviation
+   form is exact only while they are; C3b asserts neither literal reached the .mod.
+
+FINANCIAL BLOCK: PORTED
+
+=== M6 STAGE 7 STEP F: s_COE, the cost-of-equity spread (PORTED, READ not typed) ===
+  au_rho_coe               = +0.92   <- production rho_COE
+  au_s_coe_ss              = +0.8   <- production s_COE_ss (the SS the deviation form drops)
+  ⚠ INERT: its only production reader is i_COE, blocked at 85% on the CLOSED R-B3
+  ruling. History 0 throughout (its stated SS) — the AU_USTP_GAP idiom.
+
+=== M6 STAGE 7 STEP H: tp, lev_nfc_gap, i_COE, nfa_bar ===
+Window 1993Q2..2025Q4. Worst |diff| on 12 ported values: 0.000e+00 on 
+  au_rho_tp            = +0.8807   <- production rho_tp
+  au_beta1_tp          = +0   <- production beta1_tp
+  au_beta2_tp          = +0.3   <- production beta2_tp
+  au_rho_lev           = +0.9340000000000001   <- production rho_lev
+  au_alpha_lev_y       = +0.4971   <- production alpha_lev_y
+  au_theta_nfa         = +0.025   <- production theta_nfa
+  au_chi_nfa_i         = +0.5   <- production chi_nfa_i
+  au_phi_fo            = +0.7   <- production phi_fo
+  au_wqn_m             = +0.118   <- production w_qn_m
+  au_omega_coe         = +0.15   <- production omega_coe
+  au_i_ss              = +1.0491   <- production i_ss
+  au_tp_ss             = +0.3   <- production tp_ss
+  au_pcom_norm         = +3.984970491344492   <- DERIVED, mean(AU_PCOM_L); fiscal.m computes the same
+⛔ beta1_tp = 0 is CHECK J'S FOUNDING CASE and is STILL zero — asserted against
+  the compiled model, not assumed. tp's domestic-cycle leg is a DEAD CHANNEL,
+  written out rather than dropped (trap 11: AU_Y_GAP exists).
+⛔ i_COE is PARTIAL PERMANENTLY: (1-omega_coe) = 0.85 of its anchor is the i_10y
+  LEVEL, the CLOSED R-B3 ruling. ⭐ It is reachable ONLY because STEP F ported
+  s_COE. It does NOT unblock wacc — i_LB_firms/i_BBB still need s_LB_firms/s_BBB.
+⛔ nfa_bar carries the au_pcom_norm class for the THIRD time: x100 AND the declared
+  normalisation, because production's pcom_bar has SS = 0 and AU_PCOM_BAR is raw.
+⚠ ALL FOUR ARE SINKS (trap 25, checked before building): nothing in the twin reads
+  them, so this step cannot move TOTALGAP.
+⭐ CONTROLS. THREE must FAIL IF INERT: std AU_LEV_NFC_GAP 2.0278e-02, AU_I_COE_GAP 4.9849e-01,
+  AU_NFA_BAR 6.6783e+01 — all > 0. ⭐⭐ AU_TP_GAP is the OPPOSITE assertion (std 0.000e+00,
+  must be ZERO) and the control is what established that: tp's only two drivers
+  besides its own lag are BOTH DEAD ON HISTORY in the twin — beta1_tp = 0 (Check
+  J's founding case) and AU_USTP_GAP identically zero by its own pin. ⇒ tp is a
+  channel ONLY A SHOCK CAN OPEN, the AU_USTP_GAP/pibar_us idiom, and its history is
+  legitimately zero. My first control demanded non-zero and rightly aborted.
+
+FINANCIAL BLOCK: PORTED

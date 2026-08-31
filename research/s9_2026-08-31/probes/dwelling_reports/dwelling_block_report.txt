@@ -1,0 +1,229 @@
+dd-twin dwelling investment — COMPOSITE (Design II) target
+run stamp: 2026-08-31 22:38:50
+estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
+
+PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
+  a_ih_i  = 0        a_ih_pi = 0       a_ih_u = 0       -> DEAD, not declared
+  a_ih_uc = -0.4966  a_ih_hd = 0.301   a_ih_ph = 0.0434 a_ih_pnew = 0.1736 -> LIVE
+  verdict: DESIGN II. The live content is entirely HOUSING-SPECIFIC — the
+  rate/inflation/slack legs consumption loads are all zero here, so a composite
+  built by analogy with consumption would have declared the wrong components.
+
+=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P61 under R3) ====
+  au_ecm_pac_ih            = +0.0693158978   <- b0_ih
+  au_ih_pac_L1             = +0.2454794898   <- b1_ih (b2_ih = 0 asserted)
+  au_ih_ygap_sr            = +0.2179000000   <- b3_ih on diff(AU_Y_GAP) (aggregate gap change, fraction)
+  au_ih_pop                = +1.0000000000   <- kappa_ih_pop on diff(AU_POP_L) (production: TREND dln_pop_bar — disclosed)
+  au_ih_dy                 = +0.4220051771   <- RETIRED: production has no GDP-growth host leg
+  au_ih_hat_rho            = +0.6990000000   <- rho_ih_aux  (var_ih own lag; rho + a_ih_y == 1 asserted)
+  au_ih_hat_y              = +0.3010000000   <- a_ih_y      (the FULL income elasticity; the a_ih_y*w_qn_nm variant was REFUSED)
+  au_ih_hat_i              = -0.0049660000   <- a_ih_i  READ FROM THE SATELLITE aux_housing_inv.mod:110 via psat(), NOT pprod()
+  au_ih_hat_pi             = +0.0031320000   <- a_ih_pi READ FROM THE SATELLITE (the signed pair). ⛔ pprod() returns 0 for both --
+       the LIVE model retires them because it routes the rate through uc_h_gap, which the COMPANION
+       does not carry. Check N adjudicates the divergence DELIBERATE (satellite_fidelity_pin.txt:57-58).
+imposed (disclosed):
+  au_ih_hat_w              = +1.0000000000   the ll component's target weight, 1 BY CONSTRUCTION (production's companion
+       target IS ih_hat). Written as a NAMED parameter so pilot_gate WALL 6 can read the channel.
+  the FOUR-SECTOR VA WEIGHTS (C7), all READ from model_object.json by make_belief_core.py:
+  bc_w_qn_m                = +0.1180000000   <- w_qn_m
+  bc_w_qn_nm               = +0.5830000000   <- w_qn_nm
+  bc_w_qn_ag               = +0.0213000000   <- w_qn_ag  (production writes (w_qn_nm + w_qn_ag); the satellites
+       fold agriculture into non-mining, which is why aux_*.mod carry w_qn_nm = 0.6043)
+  bc_w_qn_nmk              = +0.1849000000   <- w_qn_nmk
+  bc_w_qn_dw               = +0.0928000000   <- w_qn_dw
+       sum = 1.000000000000 (asserted EXACTLY 1: a_ih_y stays a UNIT long-run elasticity)
+  PORT LANDED (live values equal production's to 1e-12) : false
+⚠ S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the
+  live speeds above are the block's OWN NATIVE FIT. PROBE RUN, never a landed
+  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).
+NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
+  au_ecm_pac_ih native +0.0693158978   ported +0.0693158978   ratio 1.00x
+  au_ih_pac_L1  native +0.2454794898   ported +0.2454794898
+  au_ih_dy      native +0.4220051771   retired 0
+NOT PORTED, S-3, sized: c_eg +0.5481 on dln_ph(-1), a_ih_ph +0.0434, a_ih_pnew +0.1736 — no house-price /
+  IH-deflator series in the twin (UP-housing); rho_ih_aux +0.6990 (target AR; LR gap response 3.32x impact).
+
+estimated:
+  au_dwl_tar_const         = -5.1474667746
+  au_ih_o_drift            = +0.0067142007
+  au_ih_o_ar_L1            = +0.1057767979
+
+imposed (disclosed):
+  au_dwl_scale             = +1.0000000000   (unit LR elasticity; production imposes a_ih_y == 1-rho_ih_aux)
+  au_ih_uc                 = -0.4966000000   (= production a_ih_uc RAW, no bridge: it multiplies
+                              AU_UC_H_GAP, which is FRACTION. M6 STAGE 7 STEP B
+                              retired a_ih_uc_w = -0.004966, whose /100 existed ONLY
+                              because it multiplied the PERCENT AU_I_GAP.)
+  au_ih_ph                 = +0.0433904021   (= production a_ih_ph, RAW: AU_PH_GAP is FRACTION, as is
+                              production's ph_gap. PORTED at M6 STAGE 7 STEP B —
+                              the house-price leg of the live dwelling target,
+                              which the twin had OMITTED entirely until now.)
+  au_ih_ceg                = +0.5481000000   (= production c_eg, RAW: the HOST's capital-gains momentum
+                              leg c_eg*dln_ph(-1), au_pac.mod:2186. PORTED at M6
+                              STAGE 7 STEP C — it was listed NOT PORTED here on the
+                              ground that it "needs a house-price index"; P69
+                              cleared that and STEP A built AU_DLN_PH.)
+  a_ih_hd_w                = +0.3010000000   (= a_ih_hd, production's own loading on hd_gap, NO bridge —
+                              both sides FRACTION class; §1.-96)
+
+(the old "comparators vs production" table is the NATIVE FIT section above since P61)
+
+SUBSTITUTED, disclosed: AU_I_GAP (real CASH-rate gap) for production's uc_h_gap
+(a real HOUSING-LOAN-rate gap). Tighter than it looks — Australian mortgages are
+predominantly variable-rate and priced off the cash rate — but it drops the
+property-tax lever and the capital-gains term. Observed GDP stands in for
+ln_Leff_cyc as the scale driver (same substitution class as business investment).
+DISCLOSED ABSENCES, all LIVE in production and all needing data the bridge has not
+got: hd_gap (a_ih_hd = 0.301, dwellings per capita), ph_gap (a_ih_ph = 0.0434) and
+the new-dwelling relative price (a_ih_pnew = 0.1736). They are NOT wired at zero —
+a component over a weight the twin cannot construct would be a Check-J channel.
+
+FIRST LIVE POLICY-RATE CHANNEL INTO TWIN INVESTMENT. §1.-72 measured that no policy
+innovation could then reach investment by any path (mining sigma_ibm = 0; AU_RKB_GAP
+driven by its own residual AT THAT TIME). This component opened the first one.
+⚠ CORRECTED AT §1.-97: the tail "It is NOT a term structure" [superseded] read as a
+standing claim that the twin had none. §1.-74 built blocks/financial.mod — AU_RKB_GAP
+reads AU_I10Y_GAP at 0.6811 and the twin HAS a term structure. Found by Check T.
+
+minted PAC expectation parameters:
+  h_pac_ih_component1_constant                         = +0.0047244240069990
+  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0081174587191260
+  h_pac_ih_component1_var_AU_HD_GAP_lag_1              = +0.0000000000000000
+  h_pac_ih_component1_var_AU_IH_HAT_lag_1              = +0.0000000000000000
+  h_pac_ih_component1_var_AU_YHAT_NM_lag_1             = +0.0000000000000000
+  h_pac_ih_component1_var_AU_I_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_I_GAP_LAG_lag_1           = +0.0000000000000000
+  h_pac_ih_component1_var_AU_PI_GAP_lag_1              = +0.0000000000000000
+  h_pac_ih_component1_var_AU_U_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_QM_GAP_lag_1              = +0.0000000000000000
+  h_pac_ih_component1_var_AU_YHAT_NMK_GAP_lag_1        = +0.0000000000000000
+  h_pac_ih_component1_var_AU_YHAT_DW_GAP_lag_1         = +0.0000000000000000
+  h_pac_ih_component1_var_AU_S_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_S_GAP_LAG_lag_1           = +0.0000000000000000
+  h_pac_ih_component1_var_AU_G_GAP_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_YHAT_US_lag_1             = +0.0000000000000000
+  h_pac_ih_component1_var_AU_DPCOM_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_PIBAR_lag_1               = +0.0000000000000000
+  h_pac_ih_component1_var_AU_PI_M_lag_1                = +0.0000000000000000
+  pac_ih_component1_pac_growth_neutrality_correction   = +0.1171860016954278
+  h_pac_ih_component2_constant                         = +0.0000046412843309
+  h_pac_ih_component2_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
+  h_pac_ih_component2_var_AU_HD_GAP_lag_1              = +0.0000000000000000
+  h_pac_ih_component2_var_AU_IH_HAT_lag_1              = +0.0130121980172112
+  h_pac_ih_component2_var_AU_YHAT_NM_lag_1             = +0.0080975398175329
+  h_pac_ih_component2_var_AU_I_GAP_lag_1               = -0.0007491498462001
+  h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1           = +0.0000000000000000
+  h_pac_ih_component2_var_AU_PI_GAP_lag_1              = +0.0000866975481523
+  h_pac_ih_component2_var_AU_U_GAP_lag_1               = +0.0001009792697052
+  h_pac_ih_component2_var_AU_QM_GAP_lag_1              = +0.0017161139347145
+  h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0013653467968738
+  h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0038710951097162
+  h_pac_ih_component2_var_AU_S_GAP_lag_1               = +0.0000003586952898
+  h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1           = -0.0000010042160335
+  h_pac_ih_component2_var_AU_G_GAP_lag_1               = +0.0005346048063628
+  h_pac_ih_component2_var_AU_YHAT_US_lag_1             = +0.0000094027016408
+  h_pac_ih_component2_var_AU_DPCOM_lag_1               = +0.0000613959135008
+  h_pac_ih_component2_var_AU_PIBAR_lag_1               = -0.0000094474415131
+  h_pac_ih_component2_var_AU_PI_M_lag_1                = +0.0000020213865836
+
+unrolled PAC expectation:
+// This file has been generated by Dynare (31-Aug-2026 22:38:50).
+h_pac_ih_component1_constant+au_ih_hat_w*h_pac_ih_component2_constant + (h_pac_ih_component1_var_AUX_DIFF_10_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IH_O(-1))
+ + (h_pac_ih_component1_var_AU_HD_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_HD_GAP_lag_1)*AU_HD_GAP(-1)
+ + (h_pac_ih_component1_var_AU_IH_HAT_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_IH_HAT_lag_1)*AU_IH_HAT(-1)
+ + (h_pac_ih_component1_var_AU_YHAT_NM_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_YHAT_NM_lag_1)*AU_YHAT_NM(-1)
+ + (h_pac_ih_component1_var_AU_I_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_ih_component1_var_AU_I_GAP_LAG_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1)*AU_I_GAP_LAG(-1)
+ + (h_pac_ih_component1_var_AU_PI_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_PI_GAP_lag_1)*AU_PI_GAP(-1)
+ + (h_pac_ih_component1_var_AU_U_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_U_GAP_lag_1)*AU_U_GAP(-1)
+ + (h_pac_ih_component1_var_AU_QM_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_QM_GAP_lag_1)*AU_QM_GAP(-1)
+ + (h_pac_ih_component1_var_AU_YHAT_NMK_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1)*AU_YHAT_NMK_GAP(-1)
+ + (h_pac_ih_component1_var_AU_YHAT_DW_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1)*AU_YHAT_DW_GAP(-1)
+ + (h_pac_ih_component1_var_AU_S_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_S_GAP_lag_1)*AU_S_GAP(-1)
+ + (h_pac_ih_component1_var_AU_S_GAP_LAG_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1)*AU_S_GAP_LAG(-1)
+ + (h_pac_ih_component1_var_AU_G_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_G_GAP_lag_1)*AU_G_GAP(-1)
+ + (h_pac_ih_component1_var_AU_YHAT_US_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_YHAT_US_lag_1)*AU_YHAT_US(-1)
+ + (h_pac_ih_component1_var_AU_DPCOM_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_DPCOM_lag_1)*AU_DPCOM(-1)
+ + (h_pac_ih_component1_var_AU_PIBAR_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_PIBAR_lag_1)*AU_PIBAR(-1)
+ + (h_pac_ih_component1_var_AU_PI_M_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_PI_M_lag_1)*AU_PI_M(-1)
+
+
+pac.print on the composite target succeeded: true
+
+§1.-77 — THE SCALE DRIVER IS NOW EFFECTIVE TREND LABOUR SUPPLY. Until then this
+block's own comment said "matching production's ln_Leff_cyc(-1)" while the
+equation read observed GDP — a comment claiming a port that had not been made.
+Production: ih_hat = rho*ih_hat(-1) + ln_Leff_cyc(-1)*a_ih_y + ... with
+a_ih_y = 1 - rho_ih_aux = 0.3010 EXACTLY, a unit long-run elasticity
+(au_pac.mod:2192). ⚠ Production is explicit about why it is the EXOGENOUS labour
+trend and NOT capital-inclusive potential: "housing chased its own capital ->
++1.43 overshoot". The twin honours that distinction — dwelling reads AU_ELS_L,
+business investment reads AU_YSTAR_L, exactly as production splits them.
+
+THE SCARCITY GAP (§1.-96), perceived vs realized persistence:
+  au_hd_gap_ar_L1 = +0.9872712712   PERCEIVED (estimated here, a speed)
+  au_rho_hd       = +0.7140000000   REALIZED  (ported, au_pac.mod:2533, a theory persistence)
+  a_ih_hd_w       = +0.3010000000   the loading, RAW and lagged — production's own
+    (a_ih_hd = 0.301, au_pac.mod:2192). FRACTION class both sides, so NO /100
+    bridge — and NEITHER does au_ih_uc = -0.496600 any more: at M6 STAGE 7 STEP B
+    PERCENT. Two ll components, two unit classes, each bridge at its own weight.
+  ⚠ NOT ported, and why: a_ih_ph (0.0434, house-price gap) and a_ih_pnew (0.1736,
+    new-dwelling relative price) need a house-price index and an IH deflator, and
+    NEITHER exists anywhere in data/ (all three quarterly files checked). Disclosed
+    absences, unchanged. a_ih_i/a_ih_pi/a_ih_u are 0 in the live model — DEAD, and
+    declaring any of them would be the Check-J invented-weight failure mode.
+
+DWELLING BLOCK: PORTED
+
+M6 STAGE 7 STEP A — PRODUCTION'S HOUSE-PRICE / USER-COST CHAIN, PORTED
+(au_pac.mod :3205 :3210 :3352 :3428 :3432 :3436 :3441). READ from
+dynare/aux/model_object.json, asserted to 1e-12, never typed:
+  au_rho_tau_prop          = +0.9000000000
+  au_rho_tau_stamp         = +0.9500000000
+  au_rho_uc_tr             = +0.9500000000
+  au_theta_uc              = +4.0000000000
+  au_theta_stamp           = +2.0000000000
+  au_rho_ph                = +0.5114000000
+  au_alpha_ph_y            = +0.0000000000
+  au_alpha_ph_r            = -0.8253000000
+  au_lambda_ph             = +0.1840000000
+  au_alpha_ph_hd           = +0.8547000000
+  au_c_eg_h                = +0.5481000000
+  au_lh_anchor             = +1.6674000000
+  worst |twin - production| = 0.000e+00   (au_lh_anchor is DERIVED from
+  production's own SS expression at au_pac.mod:3614, not typed)
+  ⭐ SEVEN EQUATIONS, NOT TWELVE, AND THE REASON IS MEASURED: beta_phy,
+  beta_phuc and beta_rent_ph are ALL EXACTLY ZERO in the compiled model, so
+  ph_eq reduces to -theta_uc*uc_trend(-1) - theta_stamp*tau_stamp_gap(-1) and
+  the block's whole dependency on the fiscal sector accounts, on uc_h_gap and
+  on p_Qdw_level VANISHES. A scan that reads the equation TEXT calls this a
+  five-row simultaneous block; reading the VALUES makes it a chain. All three
+  zeros are ASSERTED against the compiled production model above.
+  ⛔ a_ih_uc = -0.4966 — NOT ZERO. The M6 driver §3.1 and CLAUDE.md both say it
+  is 0 and instruct porting uc_h_gap "zero-weighted with a live assertion that
+  it is still zero"; THAT ASSERTION WOULD FAIL. au_pac.mod:2027 tags it
+  "XM-H1, LIVE". CLAUDE.md records Check J's FOUNDING CASE, true when written.
+  ⚠ INERT IN THIS PASS BY DESIGN: nothing reads these seven until STEP B
+  repoints the LIVE dwelling target from its AU_I_GAP substitute onto
+  AU_UC_H_GAP and adds the a_ih_ph*AU_PH_GAP leg. The inertness IS the control.
+  ⭑ DECLARED NORMALISATION on AU_PH_GAP: production defines ph_gap as the
+  deviation from TREND (au_pac.mod:3616 "housing prices at trend at SS", :3615
+  "zero real housing price growth at SS"), while P69's series is a NOMINAL
+  index. History = log(ph) - log(AU_PQ), LINEARLY DE-TRENDED; AU_DLN_PH is built
+  as diff(AU_PH_GAP) so the residual-free accumulator identity holds exactly.
+  CONTROL C2 (on data, before the model runs): raw real drift +0.00798 log/q,
+  de-trended drift +1.49e-18 log/q — the de-trend is load-bearing, not decoration.
+  ⚠ DISCLOSED, NOT GATED: sd(AU_DLN_PH) = 0.02073. The ported law has effective
+  root 1-lambda_ph = 0.816 (half-life ~3.4 q) while the de-trended house-price
+  gap has decade-long swings, so res_AU_DLN_PH is EXPECTED to be large. That is
+  an honest statement about the object, not a failed port: production carries
+  eps_ph precisely because production does not explain it either.
+
+=== M6 STAGE 7 STEP F: dln_ih_1, pi_Q_dw, p_Qdw_level (PORTED, READ not typed) ===
+  au_rho_pdw               = +0.6848   <- production rho_pdw
+  au_phi_w_pdw             = +0.09669999999999999   <- production phi_w_pdw
+  CONTROLS: std(AU_PI_Q_DW) = 1.099797e-01, std(AU_DLN_IH_L1) = 4.209052e+00. Both > 0.
+  ⚠ INERT AND SAID SO: ph_eq's beta_rent_ph is EXACTLY ZERO, so nothing in the twin
+  reads the dwelling deflator today. Carried because the object is real and cheap.
+
+DWELLING BLOCK: PORTED

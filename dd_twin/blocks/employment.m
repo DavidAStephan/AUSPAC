@@ -196,6 +196,10 @@ port_n_host = struct('au_ecm_pac_n', pprod('b0_n'), 'au_n_pac_L1', pprod('b1_n')
 for fn = fieldnames(port_n_host)', set_param_value(fn{1}, port_n_host.(fn{1})); end
 % ⚠⚠⚠ RE-MINT AT THE PORTED SPEEDS (§1.-143(5)): h and the GN correction are functions of the
 % host's own EC and lag coefficients; nls left them at the native fit.
+% ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
+% Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
+% expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
+r1_probe = r1_native('employment', {'au_ecm_pac_n', nat_ec_n; 'au_n_pac_L1', nat_L1_n; 'au_n_dy', nat_dy_n});
 pac.update.expectation('pac_n');
 port_ok = abs(pval('au_ecm_pac_n') - pprod('b0_n')) < 1e-12 && abs(pval('au_n_pac_L1') - pprod('b1_n')) < 1e-12 ...
        && pval('au_n_dy') == 0 && abs(pval('au_n_ygap_sr') - port_n_pre.au_n_ygap_sr) < 1e-12 ...
@@ -259,6 +263,11 @@ fprintf(fid, '       Inherited substitution (build_dbase.m:403-405, dwelling.mod
 fprintf(fid, '       std(AU_DPOP_BAR) = %.3e (KILL-3 floor 1e-5)\n', std(dbase.AU_DPOP_BAR.data(isfinite(dbase.AU_DPOP_BAR.data))));
 fprintf(fid, '  %-24s = %+.10f   <- RETIRED: production has no GDP-growth host leg\n', 'au_n_dy', pval('au_n_dy'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+if r1_probe
+    fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
+                  '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...
+                  '  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).\n'], char(9888));
+end
 fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
 fprintf(fid, '  au_ecm_pac_n  native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_n, pval('au_ecm_pac_n'), pval('au_ecm_pac_n')/nat_ec_n);
 fprintf(fid, '  au_n_pac_L1   native %+.10f   ported %+.10f\n', nat_L1_n, pval('au_n_pac_L1'));

@@ -80,3 +80,34 @@ raw, estimators read `get_series` (the standing doctrine).
 ## §5 WHAT OPENING S9 COSTS
 Nothing until R2: R1 is measurement on machinery that exists. The principal's opening
 word can therefore be cheap: "run R1" produces the decision table with no model change.
+
+---
+
+## §6 STATUS — S9 IS OPEN; R1 IS DONE (added 2026-08-31, register §1.-237)
+
+The principal opened S9 in the session-launch message of 2026-08-31 (*"S9 is OPEN — run R1
+(the re-estimation decision table) first, before T9"*). **R1 is delivered** and its output
+supersedes §4's R1 row as the live description of that stage:
+
+- the table: `research/s9_2026-08-31/FINDINGS_S9_R1_DECISION_TABLE.md`
+- its pre-registration (verdict rule fixed before the runs):
+  `research/s9_2026-08-31/PREREG_S9_R1_SPEED_ADJUDICATION.md`
+- the evidence: `R1_probe_matrix.txt`, `probes/` (eight runs), and the instrument
+  `dd_twin/r1_native.m` (default-off, twice asserted inert by full battery)
+
+**Two things in R1's result change this memo's own §4 plan and are recorded here so the
+next session does not re-derive them:**
+
+1. ⛔ **R2 cannot start on the PAC hosts.** `pac.estimate.nls` returns no standard errors,
+   so four of the seven Class-A hosts — `dwelling`, `mining`, `employment`,
+   `business_inv`, i.e. **every adjustment-cost speed in the model** — have no
+   significance evidence at all, and both governing doctrines are tests on significance.
+   **R2 needs a prior step: an inference method for NLS-estimated PAC host speeds**
+   (numerical Hessian at the optimum, or a bootstrap through `pac.estimate.nls`).
+2. ⭐ **The one row R1 recommends is narrower than a block.** Not "re-estimate policy" —
+   the Taylor rule's three speeds decompose, and only the **inflation leg** is a live
+   question (native α 1.216 vs ported 0.3001, reduced-form t = +3.03; smoothing is 0.7 %
+   apart and the native slack response is insignificant at t = −1.02).
+
+§2's deferred questions are unchanged, except that §2.3's ordering now has R1's evidence
+behind it and §4's R3 (the closure question) is untouched by this stage.

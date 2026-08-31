@@ -352,6 +352,10 @@ nat_ec_m = pval('au_ecm_pac_mining'); nat_L1_m = pval('au_ib_m_pac_L1'); nat_pc_
 set_param_value('au_ecm_pac_mining', pprod('b0_ibm'));
 set_param_value('au_ib_m_pac_L1',    pprod('b1_ibm'));
 set_param_value('au_ib_m_pcom_sr',   pprod('b3_ibm'));   % b3_ibm*(dln_pcom/100): percent->fraction, so 1:1 on diff(AU_PCOM_L)
+% ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
+% Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
+% expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
+r1_probe = r1_native('mining', {'au_ecm_pac_mining', nat_ec_m; 'au_ib_m_pac_L1', nat_L1_m; 'au_ib_m_pcom_sr', nat_pc_m});
 pac.update.expectation('pac_mining');
 port_ok = abs(pval('au_ecm_pac_mining') - pprod('b0_ibm')) < 1e-12 && abs(pval('au_ib_m_pac_L1') - pprod('b1_ibm')) < 1e-12 ...
        && abs(pval('au_ib_m_pcom_sr') - pprod('b3_ibm')) < 1e-12 && abs(pval('au_lambda_pcom') - pprod('lambda_pcom')) < 1e-12;
@@ -388,6 +392,11 @@ fprintf(fid, '  %-24s = %+.10f   <- delta_k_m (mining PIM)\n', 'au_delta_k_m', p
 fprintf(fid, '  %-24s = %+.10f   <- kappa_qk_m (capacity returns to reproducible capital)\n', 'au_kappa_qk_m', pval('au_kappa_qk_m'));
 fprintf(fid, '  au_w_ttb4..16 <- w_ttb4..16 (time-to-build weights), sum %.6f\n', sum(arrayfun(@(k) pval(sprintf('au_w_ttb%d',k)), 4:16)));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+if r1_probe
+    fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
+                  '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...
+                  '  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).\n'], char(9888));
+end
 fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
 fprintf(fid, '  au_ecm_pac_mining native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_m, pval('au_ecm_pac_mining'), pval('au_ecm_pac_mining')/nat_ec_m);
 fprintf(fid, '  au_ib_m_pac_L1    native %+.10f   ported %+.10f\n', nat_L1_m, pval('au_ib_m_pac_L1'));
