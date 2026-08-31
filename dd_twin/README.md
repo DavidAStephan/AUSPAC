@@ -1,5 +1,9 @@
 # dd_twin — the parallel genuine-dd model on the native Dynare ECB stack
 
+> **Fresh clone?** `BOOTSTRAP.md` (this folder) is the verified from-clone recipe — one
+> command, no gitignored inputs needed for the twin battery (T1/§1.-233, CLEAN1-verified:
+> 136 legs value-identical to the reference tree from a cold clone).
+
 > ⚠⚠ **P49 TRAPS (§1.-137, 2026-08-24).** (1) **A single block driver is NOT a unit of re-run —
 > the CHAIN is.** `blocks/consumption.m` is head-of-chain: it saves `data/dbase_updated.mat` from
 > `dbase.mat`, and every later block driver reads and re-saves it. Running one driver alone drops

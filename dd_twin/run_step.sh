@@ -5,7 +5,10 @@
 #   a done-token in dd_twin/<Pnn>.done; tokens summarised at the end. Judge by report tokens.
 S=$1
 M=/Applications/MATLAB_R2026a.app/bin/matlab
-cd /Users/davidstephan/Documents/AUSPAC
+# T1 (§1.-233): derive the repo root from THIS script's location — the previous hardcoded
+# `cd /Users/davidstephan/Documents/AUSPAC` made a clean-checkout battery silently run
+# against the MAIN tree, which is exactly the defect the clean-checkout leg exists to catch.
+cd "$(dirname "$0")/.."
 rm -f dd_twin/$S.done
 $M -batch "run('dd_twin/run_pilot.m')"                    > dd_twin/${S}_pilot.log 2>&1
 $M -batch "run('dd_twin/probes/run_pf_battery.m')"        > dd_twin/${S}_pf.log 2>&1
