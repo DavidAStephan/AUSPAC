@@ -403,6 +403,17 @@ model;
   // A resize that saves the ratchet (~0.025) provably misses the half-life window — the
   // closure-speed-vs-band-fidelity trade is the PRINCIPAL'S, presented with the numbers.
   // Do not re-land without a ruling.
+  // ⛔⛔ RE-LANDED 2026-08-31 under the principal's option-(a) ruling AND KILLED THE SAME
+  // DAY BY THE HALF-LIFE CLAUSE THE DRIVER KEPT ALIVE (battery R2B2; the full scoring in
+  // PREREG_R2_DEMAND_CLOSURE.md's RESULTS-R2B2 block): at 0.05/w_qn_nm the W3 park does
+  // NOT decay (dev ratio Q190/Q50 = 1.186, was 1.265) and the coherence probe's sector-VA
+  // wedge is UNMOVED (0.2714 vs 0.2717) — the no-shock demand gap is nearly driftless, so
+  // a level leg cannot see the wedge. The c=0 vs c=0.05 battery pair MEASURES the slope:
+  // reaching t½ 30-80q needs c ≈ 0.44 (band leg ≈ +1.4 vs cert +0.615), the VA wedge
+  // needs c ≈ 45 — no defensible calibration, resize declined on measurement, the ONE
+  // authorized re-pin NOT executed. The closure-design question returns to the principal
+  // with the slope in hand. Do not re-land THIS DESIGN; option (c) (capital-anchor) and
+  // the BGP3/M8 re-scope are the live alternatives.
   + au_binv_kacc*AU_Q_GAP(-1)
   + res_AU_IB_NM;
 

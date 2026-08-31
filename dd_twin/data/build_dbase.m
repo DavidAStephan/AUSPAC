@@ -590,6 +590,13 @@ rho_wdrcap = 0.90;   % au_pac.mod, compiled
 wdrraw     = [NaN; diff(AU_WDR_L)];
 au_g_world = 100*mean(wdrraw, 'omitnan');   % %/q, the twin's OWN world-demand drift
 wdrdev     = wdrraw - au_g_world/100;       % => AU_WDR_DD is stationary BY CONSTRUCTION
+% ---- S1 (Stage 2, PREREG_S1_WDR_SEAM.md): the de-drift rate as a SERIES. supply.mod's
+% AU_WDR_DD now reads the varexo AU_G_WORLD instead of a parameter, so the projection can
+% carry its own rate (twin_baseline wdr_dedrift_mode) while history keeps THIS constant.
+% ⛔ THE PAIRED TREATMENT: the series is the SAME au_g_world wdrdev is built with, in the
+% SAME scope — AU_WDR_DD's history is bit-identical by construction, and blocks/supply.m
+% seam-asserts the saved series against supply_calib's au_g_world (BGP2's C1 class).
+AU_G_WORLD = au_g_world * ones(size(AU_WDR_L));   % %/q, constant over history
 % ⭑ The cumulate-then-demean idiom is blocks/belief_core_dbase.m's AU_G_GAP construction,
 % copied line for line rather than re-invented — same shape, same SS=0 demeaning, same
 % NaN handling at the head of the sample.
@@ -837,6 +844,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', 'AU_PCOM_BAR', 'AU_DPCOM', ...
          'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD', ...
          'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A
+         'AU_G_WORLD', ...   % S1 (Stage 2): the de-drift rate series, %/q
          'AU_IG', 'AU_IAD_E_L', ...   % M5 STEP B+C
          'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
          'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...
@@ -1182,6 +1190,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_DLN_KM AU_DLN_KM_L(:,1) AU_DLN_KM_L(:,2) AU_DLN_KM_L(:,3) AU_DLN_KM_L(:,4) AU_DLN_KM_L(:,5) AU_DLN_KM_L(:,6) AU_DLN_KM_L(:,7) AU_DLN_KM_L(:,8) AU_DLN_KM_L(:,9) AU_DLN_KM_L(:,10) AU_DLN_KM_L(:,11) AU_DLN_KM_L(:,12) AU_DLN_KM_L(:,13) AU_DLN_KM_L(:,14) AU_DLN_KM_L(:,15) AU_QNM_CYC AU_PCOM_BAR AU_DPCOM ...
                  AU_QM_TREND AU_IB AU_QM_GAP AU_XDD ...
                  AU_KB_NM AU_WDR_DD AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A
+                 AU_G_WORLD ...   % S1 (Stage 2): the de-drift rate series, %/q
                  AU_IG AU_IAD_E_L ...   % M5 STEP B+C
                  AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG_CAP AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
                  AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP ...

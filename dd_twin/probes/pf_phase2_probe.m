@@ -196,8 +196,11 @@ mlP  = a.mlP;
 frep('STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = %d) — PINNED at the\n', 2*T_ATT);
 frep('historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the\n');
 frep('§1.-87 default flip must not silently re-baseline a pinned record): this table is\n');
-frep('the §1.-80/§1.-84 record, its terminal PE derived at 2T = %d on the SAME trend-OFF\n', 2*T);
-frep('baseline. ⚠ SINCE §1.-95 ONLY THE **LEG C** COLUMN IS COMPARABLE TO THE PUBLISHED\n');
+frep('the §1.-80/§1.-84 record. ⚠ ROW 5 RE-RECORDED 2026-08-31 (the principal''s trend-ON\n');
+frep('terminal-PE authorization, §1.-225(3)): its termPE is now the LIVE trend-ON PESTAR —\n');
+frep('the trend-off PESTARH is underivable (negative control below); superseded vintages:\n');
+frep('tail-mode 8.137e-03 (§1.-85), structural-mode trend-off = 0 = row 4 (BGP1).\n');
+frep('⚠ SINCE §1.-95 ONLY THE **LEG C** COLUMN IS COMPARABLE TO THE PUBLISHED\n');
 frep('§1.-85 TABLE: rows 1-2 were statements about ABSOLUTE tolerances on units the §1.-94\n');
 frep('scale-hygiene pass replaced, so every row now runs the §1.-95 stopping rule and the\n');
 frep('abs-resid/wall/iter columns are NOT the published ones. Rows 1 and 2 must be\n');
@@ -220,8 +223,10 @@ frep('  %-31s %-9s %-11s %-12s %-11s %-5s %-10s %-10s\n', '   the §1.-95 correc
 %     is exactly what §1.-94 + §1.-95 made unnecessary. That identity is CHECKED below,
 %     so the row is not merely relabelled — it is a falsifiable statement.
 %   - The LEG C column is DIMENSIONLESS (a relative IRF difference), so rows 3-5 are the
-%     part of the pinned record that CAN survive a units change, and row 5 is still
-%     required to reproduce §1.-85's published 8.137e-03.
+%     part of the pinned record that CAN survive a units change. ["row 5 must reproduce
+%     §1.-85's 8.137e-03" is superseded: the 2026-08-30 structural mode zeroed the
+%     trend-off PESTARH, and the 2026-08-31 trend-ON ruling re-records row 5 — see the
+%     negative-control block.]
 %   - The abs-resid / wall / iter columns are NOT comparable to the published table and
 %     are labelled as such in the report. The published §1.-85/§1.-88 vintage is archived
 %     at research/dd_twin_scale_hygiene_2026-08-22/before/probes/pf_phase2_report.txt.
@@ -253,9 +258,9 @@ stages = { ...
 % the achieved ABSOLUTE residual did not move with the units (3.725e-09 -> 3.9788e-09 on
 % the same equation AU_COE), and this seed stalled bit-exactly for 195 iterations at a
 % relative residual of 2.2e-12 — comfortably inside the RELWALL that has gated LEG B all
-% along. ⚠ The STAGED ATTRIBUTION below and the HISTORICAL trend-OFF legs keep
-% 'derived'/'absolute': they are a PINNED record (§1.-85 row 5 = 8.137e-03) and
-% re-defining their modes would silently re-baseline it.
+% along. ⚠ The STAGED ATTRIBUTION below and the HISTORICAL trend-OFF legs are a PINNED
+% record (§1.-85's; row 5 re-recorded 2026-08-31 under the trend-ON terminal-PE
+% authorization) and re-defining their stopping modes would silently re-baseline it.
 LIVEB = struct('tolmode','relative','auxinit',true);
 [ooP, dP] = pf_solve_ramp(2*T, a, LIVEB);
 frep(['\nLIVE SEED (tolmode ''relative'', §1.-95): stopping rule dynatol.f = %.3e, absolute ' ...
@@ -274,9 +279,9 @@ assert(dPS.relres < RELWALL, ...
        'pf_phase2_probe: the terminal-condition fixed point missed the RELATIVE wall (relres %.3e)', dPS.relres);
 PESTAR = dPS.termPE;
 
-% HISTORICAL PESTAR for the pinned attribution's row 5 — derived on the trend-OFF
-% baseline exactly as §1.-85 did (cold seed converges there; the historical behaviour
-% IS the record being reproduced).
+% THE HISTORICAL (trend-OFF) SEED — the pinned attribution's baseline solve, kept where
+% it still solves (ruled 2026-08-31; the PESTARH derivation that followed it is RETIRED
+% and demoted to a negative control below).
 % ⚠ ALSO 'relative' SINCE §1.-95, AND FOR THE SAME REASON. Under 'derived' this leg
 % stalled BIT-EXACTLY at 1.41176e-09 for 198 iterations against a 1e-9 wall — the §1.-94
 % defect in the one place that had been PINNED. PESTARH is a terminal condition
@@ -293,31 +298,66 @@ PESTAR = dPS.termPE;
 % the failure — the §1.-88 finding ("a single T -> 2T grow-continuation is too far") arriving on
 % the other baseline. ⚠ NO WALL MOVED: RELWALL is unchanged and every assertion below is the one
 % that was there.
-% ⚠⚠⚠ §1.-107: THIS LEG REPRODUCES A PINNED RECORD (§1.-85 row 5), so the terminal condition it
-% derives is PRINTED — a seed change that silently moved PESTARH would be exactly the
-% re-baselining that comment forbids, and it is now visible instead of assumed.
+% ⛔⛔⛔ THE TREND-OFF PESTAR DERIVATION IS RETIRED — RULED 2026-08-31 (the principal's
+% authorization, NEW_SESSION_PROMPT.md §"THE AUTHORIZATION"; register §1.-225(3)): the
+% trend-off no-shock path runs an UNANCHORED DISINFLATION SPIRAL (the mining capacity
+% chain's mechanical drag — capex growth 0 < au_g_km when every trend is flat — feeding
+% slack while the adaptive PIBAR follows realized inflation down), so `pf_termpe`'s
+% structural classifier CORRECTLY refuses to classify AU_PQ there (early drift near
+% neither gR = 0 nor gR + pi_ss/100). Phase-2's PESTAR is the TREND-ON one above — the
+% twin's actual BGP, where gR = drift(AU_ELS_L) is real again.
+% ⚠ WHAT STAYS: the trend-off SEED solve below — it still solves, and it remains the
+% pinned §1.-85/§1.-88 record's baseline for the staged-attribution rows.
+% ⚠ WHAT REPLACES THE DERIVATION: a NEGATIVE CONTROL (§1.-56: a control that does not
+% visibly fail proves nothing). The retired derivation is run and must STILL FAIL with
+% the classification error; its message carries the drift profile (trap 33 — the failing
+% call is itself the measurement). If it ever PASSES, the spiral healed silently —
+% almost certainly a model change — and that must be attributed before P1-class results
+% are trusted, so allpass goes false.
+% ⚠ SUPERSEDED HISTORY, kept visible rather than overwritten: PESTARH was the trend-off
+% terminal condition. Under tail mode it produced §1.-85's row-5 record (LEG C
+% 8.137e-03) [superseded]; under structural mode (2026-08-30) it was ZERO for all six
+% hosts (every host classified REAL at gR = 0), making row 5 identical to row 4 (BGP1:
+% both 1.003e-05) [superseded].
 [ooPH, dPH] = pf_solve_ramp(2*T, aH, struct('tolmode','relative','auxinit',true));
 assert(dPH.relres < RELWALL, ...
        'pf_phase2_probe: the HISTORICAL seed solve missed the RELATIVE wall (relres %.3e)', dPH.relres);
 pstarOptH = struct('tolmode','relative','auxinit',true, 'guess', ooPH.endo_simul);
-[~, dPSH, ~] = pf_solve_fp(2*T, aH, pstarOptH, binfo, FP_TOL, FP_MAX);
-frep(['\nHISTORICAL SEED (trend-OFF, RAMPED at P64): relres %.3e (wall %.0e) : %s ; ' ...
-      'fixed point relres %.3e : %s\n'], dPH.relres, RELWALL, string(dPH.relres < RELWALL), ...
-      dPSH.relres, string(dPSH.relres < RELWALL));
-assert(dPSH.relres < RELWALL, ...
-       'pf_phase2_probe: the HISTORICAL fixed point missed the RELATIVE wall (relres %.3e)', dPSH.relres);
-PESTARH = dPSH.termPE;
-% PESTARH is a VECTOR (one terminal PE per host), so it is printed as one line — a %.12e
-% with a vector argument silently repeats the whole label per element.
-frep('      PESTARH (the PINNED record''s terminal condition, one per host) = [%s]\n', ...
-     strjoin(arrayfun(@(v) sprintf('%.12e', v), PESTARH(:)', 'UniformOutput', false), '  '));
+frep('\nHISTORICAL SEED (trend-OFF, RAMPED at P64): relres %.3e (wall %.0e) : %s\n', ...
+     dPH.relres, RELWALL, string(dPH.relres < RELWALL));
+frep('NEGATIVE CONTROL — the RETIRED trend-off PESTAR derivation (ruled 2026-08-31, the\n');
+frep('principal''s trend-ON terminal-PE authorization; register §1.-225(3)) must STILL FAIL\n');
+frep('on the classification assert — the disinflation spiral is real, not fixed by accident:\n');
+ctrlFired = false; ctrlMsg = '';
+try
+    pf_solve_fp(2*T, aH, pstarOptH, binfo, FP_TOL, FP_MAX);
+catch MEH
+    ctrlFired = contains(MEH.message, 'near NEITHER');
+    ctrlMsg   = MEH.message;
+end
+if ctrlFired
+    frep('  the control FIRES (classification refused on the trend-off path) : true\n');
+    frep('  the error, verbatim (the drift profile is the measurement):\n    %s\n', ...
+         strrep(ctrlMsg, sprintf('\n'), sprintf('\n    ')));
+else
+    frep('  ⛔ the control DID NOT FIRE — the trend-off derivation no longer fails.\n');
+    frep('  The spiral healed silently (a model change?). Attribute before trusting any\n');
+    frep('  trend-ON re-record; this probe FAILS until it is understood.\n');
+    if ~isempty(ctrlMsg), frep('  (it errored, but not on the classification: %s)\n', ctrlMsg); end
+    allpass = false;
+end
 
 sres = cell(size(stages,1), 1);
 for s = 1:size(stages,1)
     o = stages{s,2};
     base = struct('tolmode', o.tolmode);
     if isfield(o,'auxinit'), base.auxinit = o.auxinit; end
-    if isfield(o,'termpe') && o.termpe, base.termPE = PESTARH; end   % the PINNED trend-OFF PESTAR
+    % ⚠ RE-RECORDED 2026-08-31 under the principal's trend-ON terminal-PE authorization
+    % (NEW_SESSION_PROMPT.md §"THE AUTHORIZATION"; register §1.-225(3)): row 5 now imposes
+    % the LIVE trend-ON PESTAR — the ruled terminal condition — on the pinned trend-off
+    % attribution solves. The trend-off PESTARH is underivable (see the negative control)
+    % and its superseded records are quoted in the comment block above the control.
+    if isfield(o,'termpe') && o.termpe, base.termPE = PESTAR; end
     contfn = @(Y) [Y, repmat(Y(:,end), 1, T_ATT)];   % §1.-80's pad: the UNSOLVED last column
     if isfield(o,'cont') && o.cont
         contfn = @(Y) pf_grow_continue(Y, mlP, T_ATT, 2*T_ATT, aH.mldP);
@@ -396,7 +436,10 @@ frep('  — an absolute wall below the reachable floor — so correction #1 is n
 frep('  the two rows are identical by construction (checked above). Rows 3-5 are\n');
 frep('  corrections that are RIGHT and were never the blocker; the LEG C column is what\n');
 frep('  they are worth, it is dimensionless, and it is the part of the pinned §1.-85\n');
-frep('  record that survives a units change. Row 5 must still read 8.137e-03.\n\n');
+frep('  record that survives a units change. ⚠ "Row 5 must still read 8.137e-03" is\n');
+frep('  RETIRED [superseded]: that was the tail-mode trend-off PESTARH vintage, which the\n');
+frep('  2026-08-30 structural mode already zeroed (BGP1: row 5 = row 4 = 1.003e-05) and\n');
+frep('  the 2026-08-31 trend-ON ruling re-records — row 5 now carries the LIVE PESTAR.\n\n');
 
 % ------------------- the full configuration at the RAISED horizon (§1.-85): T = 200/400
 % ⚠ RAMPED since §1.-88: the staged rows now live on the PINNED trend-OFF baseline, so

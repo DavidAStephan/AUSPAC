@@ -379,7 +379,6 @@ parameters
 	au_g_pac_L1
 	au_g_qnm
 	au_g_share
-	au_g_world
 	au_g_x
 	au_g_y
 	au_gamma_yed_w
@@ -1564,7 +1563,6 @@ au_eta_xm = 1;
 au_g_iad_e = 0.0075;
 au_g_iad_s = 0.0075;
 au_g_qnm = 0.75;
-au_g_world = 1.299392424242424;
 au_kappa_mqc = 0;
 au_kappa_qh = 0.95;
 au_kappa_xq = 0.24;
@@ -1634,6 +1632,7 @@ au_yhat_nmdem_const = 0.03333051533160688;
 varexo
 	AU_EFF_L
 	AU_G_GAP
+	AU_G_WORLD
 	AU_IAD_E_L
 	AU_LSUP_L
 	AU_NSUP_L
@@ -2159,7 +2158,7 @@ model;
 	[blockname='',name='AU_KB_NM']
 	AU_KB_NM =  AU_IB_NM+(1-au_delta_k)*AU_KB_NM(-1)+res_AU_KB_NM;
 	[blockname='',name='AU_WDR_DD']
-	AU_WDR_DD =  AU_WDR_DD(-1)+diff(AU_WDR_L)-au_g_world/100;
+	AU_WDR_DD =  AU_WDR_DD(-1)+diff(AU_WDR_L)-AU_G_WORLD/100;
 	[blockname='',name='AU_WDR_CAP']
 	AU_WDR_CAP =  au_rho_wdrcap*AU_WDR_CAP(-1)+AU_WDR_DD*(1-au_rho_wdrcap);
 	[blockname='',name='AU_QN_NM_L']

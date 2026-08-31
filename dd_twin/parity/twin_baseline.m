@@ -415,6 +415,24 @@ if opts.trend
         assert(any(strcmp(qmmode, {'sample', 'bgp'})), ...
                'twin_baseline: opts.qm_trend_mode must be ''sample'' or ''bgp''');
     end
+    % ⚠ `opts.wdr_dedrift_mode` (S1, Stage 2, PREREG_S1_WDR_SEAM.md; DEFAULT 'bgp' — the
+    % Stage-2 ladder's S1 repair, executing the M8A hand-off): the varexo AU_G_WORLD is the
+    % world-demand de-drift rate supply.mod's AU_WDR_DD subtracts (%/q; it replaced the
+    % parameter au_g_world). Its HISTORY is the sample-mean normalisation (1.2994, untouched
+    % — the 28×-harm fence, FINDINGS_BGP_TRENDS.md §3); under 'bgp' the PROJECTION carries
+    % g_y* = g_EFF(effreg) + g_LSUP — production's g_world = g_y restriction (au_pac.mod:1198;
+    % dln_wdr = g_world + eps_wdr, :2956, nets the de-drift to ZERO absent shocks) on the
+    % twin's own derived rate, the SAME sum AU_WDR_L's 'bgp' projection carries, so the
+    % cancellation is exact and AU_WDR_CAP stops ramping (the measured −0.74 %/q blend drift,
+    % −0.178 %/q on sector potential — bgp_sector_seam_probe, §1.-227). 'sample' holds the
+    % terminal history constant — the pre-S1 behaviour, kept as the failing control (NC-S1).
+    % INERT unless opts.trend is true (trend-OFF holds every exo at terminal, = 'sample').
+    wdrded = 'bgp';
+    if isfield(opts, 'wdr_dedrift_mode')
+        wdrded = opts.wdr_dedrift_mode;
+        assert(any(strcmp(wdrded, {'sample', 'bgp'})), ...
+               'twin_baseline: opts.wdr_dedrift_mode must be ''sample'' or ''bgp''');
+    end
     gder = struct();                       % per-series derived drifts, in loop order
     % ⚠ AU_QM_TREND joined this list at P64 (rule P64 §4(2)). It is the mining-capacity
     % TREND the export target reads at w_x_res, and P64 pass 1 declared it an ENDOGENOUS
@@ -483,6 +501,21 @@ if opts.trend
         gder.(TRENDS{k}) = g;
         X0(:, j) = Xterm(last).data(j) + g * (1:T)';
     end
+    if strcmp(wdrded, 'bgp')
+        % The de-drift RATE series (see the wdr_dedrift_mode block above). A RATE, not a
+        % log level: the column is set to the constant 100·g_y* (%/q — supply.mod divides
+        % by 100, the visible bridge), NOT ramped like the TRENDS levels above. g_y* is the
+        % SAME derived sum AU_WDR_L's own projection used, so diff(AU_WDR_L) − AU_G_WORLD/100
+        % nets to zero on the projection by construction — asserted, not assumed (C2).
+        j = find(strcmp(exon, 'AU_G_WORLD'), 1);
+        assert(~isempty(j), 'twin_baseline: AU_G_WORLD is not an exogenous of the joint model');
+        assert(isfield(gder, 'AU_EFF_L') && isfield(gder, 'AU_LSUP_L'), ...
+               'twin_baseline: AU_G_WORLD must be set after AU_EFF_L and AU_LSUP_L are derived');
+        X0(:, j) = 100 * (gder.AU_EFF_L + gder.AU_LSUP_L);
+        assert(strcmp(wdrwin, 'bgp') == false || ...
+               abs(X0(1, j)/100 - gder.AU_WDR_L) < 1e-15, ...
+               'twin_baseline: the de-drift rate does not match AU_WDR_L''s own projection rate');
+    end
     if strcmp(restg, 'bgp')
         j = find(strcmp(exon, 'AU_REST_DEM'), 1);
         assert(~isempty(j), 'twin_baseline: AU_REST_DEM is not an exogenous of the joint model');
@@ -502,11 +535,12 @@ init = dbase_mod(firstobservedperiod(dbase_mod):last);
 % stating "the option did not apply" rather than quoting a default that never ran.
 desc = struct('res_carry', res_carry, 'res_window', res_window, 'res_decay', res_decay, ...
               'trend', opts.trend, 'eff_regime', 'n/a', 'rest_g', 'n/a', 'nsup_mode', 'n/a', ...
-              'qm_trend_mode', 'n/a');
+              'qm_trend_mode', 'n/a', 'wdr_dedrift_mode', 'n/a');
 if opts.trend
     desc.eff_regime = effreg;
     desc.rest_g     = restg;
     desc.nsup_mode  = nsupmode;
     desc.qm_trend_mode = qmmode;
+    desc.wdr_dedrift_mode = wdrded;
 end
 end

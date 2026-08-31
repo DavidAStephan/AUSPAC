@@ -27,6 +27,9 @@ pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 set_param_value('au_ib_nm_pac_L2', pprod('b2_ib'));
 set_param_value('au_binv_kacc',    pprod('lambda_kacc'));
 set_param_value('au_theta_kq',     pprod('theta_kq'));
+% ⛔ R2's au_binv_ylev re-land (2026-08-31, option (a)) was set HERE — before the NLS, or
+% the estimator cannot evaluate SSR on the initial guess (measured, R2B run 1) — and was
+% KILLED the same day by the half-life clause (R2B2; see business_inv.mod's host comment).
 % ⭑ P67C (DECISION_RULE_P67C.md): the CES user-cost bridge is /uc_k_ss, NOT /100.
 % production's rKB_hat (au_pac.mod:2153) is rho*rKB_hat(-1) + a_rKB_uc*(uc_k_gap(-1)/100)
 % with a_rKB_uc = 100*(1-rho_rKB_aux)/uc_k_ss DERIVED (:4004), so the 100 cancels and the
@@ -264,6 +267,9 @@ set_param_value('au_binv_ygap',    pprod('b3_ib') / pprod('w_qn_nm'));
 % ⛔ R2's au_binv_ylev was set here 2026-08-31 and REVERTED by its pre-registered kill clause
 % the same day (see the host equation's comment in business_inv.mod). Do not re-land without
 % a ruling on the closure-speed-vs-certificate-band trade.
+% (The λ ≈ ε_K·c ≈ 0.015/q ⇒ t½ ≈ 46 q sizing arithmetic behind the re-land is REFUTED by
+% the R2B2 measurement — realized closure an order of magnitude slower; the slope and the
+% kill are in PREREG_R2_DEMAND_CLOSURE.md's RESULTS-R2B2 block.)
 pac.update.expectation('pac_binv');
 port_ok = abs(pval('au_ecm_pac_binv') - pprod('b0_ib')) < 1e-12 && abs(pval('au_ib_nm_pac_L1') - pprod('b1_ib')) < 1e-12 ...
        && abs(pval('au_binv_ygap') - pprod('b3_ib')/pprod('w_qn_nm')) < 1e-12 && abs(pval('au_ib_nm_pac_L2') - pprod('b2_ib')) < 1e-12 ...

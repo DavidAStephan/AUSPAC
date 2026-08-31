@@ -51,18 +51,21 @@ for k = 1:numel(fn_s)
            'supply: %s did not land at production''s value', fn_s{k});
 end
 
-% ⛔⛔ au_g_world IS **NOT** PORTED, AND THAT IS DELIBERATE AND DISCLOSED. It is a DECLARED
-% NORMALISATION read from the SAME source that built AU_WDR_DD — build_dbase.m's own sample
-% mean of dlog(AU_WDR_L) — because production DEFINES ln_wdr_dd (:2470) as SS = 0 and its
-% ported g_world = g_y = 0.75 %/q does NOT deliver that on the twin's observed world-demand
-% series (measured +1.2994 %/q). Using 0.75 shipped a TRENDING gap and put a spurious
-% +0.1319 pp/q into sector potential growth — DECISION_RULE_M5A.md P2 failed on exactly this
-% and the full diagnosis is in build_dbase.m at the AU_WDR_DD block.
+% ⛔⛔ THE WORLD-DEMAND DE-DRIFT RATE IS **NOT** PORTED AND — since S1 (Stage 2, 2026-08-31,
+% PREREG_S1_WDR_SEAM.md) — NOT A PARAMETER. It is the varexo AU_G_WORLD: production's ONE
+% g_world serves history and projection because dln_wdr = g_world + eps_wdr makes the
+% de-drift net to zero absent shocks; the twin runs on REAL data, where the history
+% demeaning constant (the sample mean, C.au_g_world = 1.2994 %/q, the declared
+% normalisation — 28×-harm fence, FINDINGS_BGP_TRENDS.md §3) cannot equal the projection
+% rate (~0.556 %/q). One constant shipped a −0.74 %/q AU_WDR_CAP ramp on the projection
+% (§1.-227); the series carries each regime's own rate.
 % ⛔ THE EQUATION AND THE HISTORY MUST AGREE: supply.mod's AU_WDR_DD carries NO residual, so
-% this reads the SAME number the series was built with rather than a second hand-copy.
-assignp('au_g_world', C.au_g_world);
-assert(abs(pval('au_g_world') - C.au_g_world) < 1e-12, 'supply: au_g_world did not land');
-fprintf('supply: au_g_world = %.6f %%/q (twin sample) vs production g_world = %.4f %%/q — DECLARED normalisation\n', ...
+% the dbase series is SEAM-ASSERTED against the SAME calib constant AU_WDR_DD's history was
+% built with (BGP2's C1 class) rather than trusted as a second hand-copy.
+gwh = dbase.AU_G_WORLD.data;
+assert(all(abs(gwh(isfinite(gwh)) - C.au_g_world) < 1e-12), ...
+       'supply: dbase AU_G_WORLD history does not equal supply_calib au_g_world — the paired seam broke');
+fprintf('supply: AU_G_WORLD history = %.6f %%/q (twin sample, seam-asserted) vs production g_world = %.4f %%/q — DECLARED normalisation\n', ...
         C.au_g_world, pprod('g_world'));
 % ⛔ ASSERTED, NOT ASSUMED. chi_wdrcap = 1 makes the (1-chi)*AU_WDR_DD leg weightless; if
 % production ever moves it off 1 that leg becomes live and this fires instead of the twin
@@ -336,15 +339,18 @@ for k = 1:numel(fn_s)
     fprintf(fid, '    %-16s = %.10f\n', fn_s{k}, port_s.(fn_s{k}));
 end
 fprintf(fid, '  data-side CES re-derivation |resid| = %.3e   (wall 1e-12)\n', qnm_resid);
-% ⭑ au_g_world NEEDS ITS OWN PROVENANCE HEADER: it is the ONE parameter in this section that
-% is NOT ported, and Check V reads the class from the nearest header above the value line.
-% Without this it surfaced as a SILENT PORT — caught by running the guard, 2026-08-27.
+% ⭑ THE DE-DRIFT RATE NEEDS ITS OWN PROVENANCE HEADER: it is the ONE object in this section
+% that is NOT ported, and Check V reads the class from the nearest header above the value
+% line. As the parameter au_g_world it surfaced as a SILENT PORT (caught 2026-08-27); since
+% S1 (Stage 2, 2026-08-31) it is the varexo AU_G_WORLD, seam-asserted above.
 fprintf(fid, '\n  ESTIMATED (native to the twin, disclosed — deliberately NOT production''s value):\n');
-fprintf(fid, '    %-16s = %.10f   (twin sample mean of dlog(AU_WDR_L), %%%%/q)\n', 'au_g_world', pval('au_g_world'));
-fprintf(fid, '  ⛔ au_g_world = %.6f %%/q is a DECLARED NORMALISATION (twin sample mean of\n', pval('au_g_world'));
+fprintf(fid, '    %-16s = %.10f   (varexo; history = twin sample mean of dlog(AU_WDR_L), %%%%/q)\n', 'AU_G_WORLD', C.au_g_world);
+fprintf(fid, '  ⛔ AU_G_WORLD''s history = %.6f %%/q is a DECLARED NORMALISATION (twin sample mean of\n', C.au_g_world);
 fprintf(fid, '     dlog(AU_WDR_L)), NOT production''s ported g_world = %.4f %%/q. Production defines\n', pprod('g_world'));
 fprintf(fid, '     ln_wdr_dd (:2470) as SS=0 and 0.75 does not deliver that on this series; using it\n');
 fprintf(fid, '     put +0.1319 pp/q of pure drift into sector potential. P2 FAILED on that build.\n');
+fprintf(fid, '  ⭑ S1 (PREREG_S1_WDR_SEAM.md): the rate is a SERIES so the projection can carry its\n');
+fprintf(fid, '     own rate (twin_baseline wdr_dedrift_mode) without touching this history constant.\n');
 fprintf(fid, '  P2  mean growth  AU_QN_NM_L %+.4f %%/q  vs  AU_YSTAR_L %+.4f %%/q  (|gap| %.4f pp)\n', ...
         g_qnm_pq, g_ys_pq, abs(g_qnm_pq - g_ys_pq));
 fprintf(fid, '  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean %+.4f  min %+.4f  max %+.4f\n', ...

@@ -32,7 +32,7 @@ AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1)+diff(AU_POP_L-log(AU_KH))+res_AU_HD_GAP;
 AU_KB_NM = AU_IB_NM+(1-au_delta_k)*AU_KB_NM(-1)+res_AU_KB_NM;
 
 [name='AU_WDR_DD']
-AU_WDR_DD = AU_WDR_DD(-1)+diff(AU_WDR_L)-au_g_world/100;
+AU_WDR_DD = AU_WDR_DD(-1)+diff(AU_WDR_L)-AU_G_WORLD/100;
 
 [name='AU_WDR_CAP']
 AU_WDR_CAP = au_rho_wdrcap*AU_WDR_CAP(-1)+AU_WDR_DD*(1-au_rho_wdrcap);

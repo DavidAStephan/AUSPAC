@@ -29,7 +29,6 @@ au_g_ib = 0.75;
 au_g_ih = 0.75;
 au_g_m = 0.75;
 au_g_qnm = 0.75;
-au_g_world = 1.299392424242424;
 au_g_x = 0.75;
 au_g_y = 0.75;
 au_kappa_mqc = 0;

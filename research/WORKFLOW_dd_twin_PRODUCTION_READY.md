@@ -1,13 +1,13 @@
-# WORKFLOW — dd-twin PRODUCTION READY
+# WORKFLOW — dd-twin PRODUCTION READY · STAGE 2
 
-<!-- repo-head at writing: 1cc38a7e | written: 2026-08-31 | supersedes the §3 queue of the 2026-08-31 NEW_SESSION_PROMPT vintages; the FULL_FIDELITY_PORT workflow's M-numbering is retired with COVERAGE work folded into M7 here -->
+<!-- repo-head at writing: 19a136a6 + the §1.-226/-227 session (uncommitted) | written: 2026-08-31 | supersedes this file's stage-1 ladder (kept below as the sealed record); the driver NEW_SESSION_PROMPT.md executes milestones of THIS ladder -->
 
 **THE STANDING MULTI-SESSION PLAN.** A session driver (`NEW_SESSION_PROMPT.md`) executes one
-or a few milestones of this workflow and rewrites itself for the next session; this file holds
-the mandate, the full milestone ladder, the acceptance tests, and the exit checklist. Update
-the milestone table's status column as milestones seal; do not renumber.
+or a few milestones and rewrites itself for the next session; this file holds the mandate,
+the milestone ladder, the acceptance tests, and the exit checklist. Update the status column
+as milestones seal; do not renumber within a stage.
 
-## THE MANDATE (the principal's rulings, verbatim anchors)
+## THE MANDATE (the principal's rulings, verbatim anchors — unchanged)
 1. **The product**: a production-ready dd-form twin with a PF solver, ECB-BASE style — *"a
    working twin … way more important than irf matching production, maybe production has
    errors!"*
@@ -15,56 +15,69 @@ the milestone table's status column as milestones seal; do not renumber.
    should not be afraid of making changes where we think there are technical or economic
    reasons for changing them."* Every deviation is pre-registered, measured, and carries the
    ruling that licenses it.
-3. **The BGP requirement** (2026-08-31): *"a balanced growth path where everything is growing
-   at our assumed pop+prody rates … (to a very small degree of precision) growth in potential
-   is the same as growth in value-added is the same as the growth in expenditure."* The
-   acceptance instrument is `dd_twin/probes/bgp_coherence_probe.m` (armed 0.05 %/q on the
-   economy pair; the sector leg arms at M2).
-4. **The 2026-08-31 authorization** (see NEW_SESSION_PROMPT §"THE AUTHORIZATION"): the R2
-   closure at full strength with the one-leg band cost accepted and the two ratchets re-pinned
-   (the single sanctioned pin move); trend-ON terminal PE; BGP3 instrumented-then-scoped.
+3. **The BGP requirement**: *"a balanced growth path where everything is growing at our
+   assumed pop+prody rates … (to a very small degree of precision) growth in potential is
+   the same as growth in value-added is the same as the growth in expenditure."* The
+   acceptance instrument is `dd_twin/probes/bgp_coherence_probe.m` — **both pairs walled and
+   PASSING since M8A** (economy 0.0143 < 0.05; sector 0.0644 < 0.20). Stage 2 exists to
+   shrink the remaining measured seams to the economy pair's precision.
+4. **2026-08-31 rulings consumed**: trend-ON terminal PE (SEALED); the R2 level-leg closure
+   (KILLED by measurement — do not re-land that design; §1.-226); M8A (*"implement your
+   recommendation"*) — the wedge decomposed at its source, walls armed (§1.-227).
 
 ## THE DISCIPLINE (unchanged, every milestone)
-Pre-register (predictions, kill clauses, a control shown to FAIL) → edit → `run_step.sh <TAG>`
-→ wait on the `.done` token, read the ABORT lines first → score EVERY prediction, misses as
-fully as hits → `diff_legs` (verdicts, never totals; adjudicate every sign flip individually)
-→ guard sweep → tallies (Check U will name what went stale; the S02 dimension sentence moves
-in the SAME commit as any dims change) → register entry → memory. Kills are recorded and
-reverts verified bit-identically (`R2REV` is the worked example). `dynare/` is READ-ONLY.
-`theta_dem` stays locked. No pin moves outside milestone M2's authorized act.
+Pre-register (predictions, kill clauses, a control shown to FAIL) → edit → battery →
+read the `.done` ABORT lines first → score EVERY prediction, misses as fully as hits →
+`diff_legs` (verdicts, never totals) → guard sweep → tallies (Check U names what went
+stale; S02 dims move in the same commit) → register entry → memory. Kills recorded and
+reverts verified bit-identically. `dynare/` READ-ONLY. `theta_dem` LOCKED. **No ratchet
+pin moves without a fresh quoted principal authorization** (§1.-226 is the worked example
+of one whose premise died in measurement: the pin then does NOT move). Wall re-arming
+after a repair (tighter, at new-measured×3) is the documented hand-off and is
+session-executable with disclosure; wall WIDENING is the principal's.
 
-## THE MILESTONE LADDER
+## THE STAGE-2 LADDER
 
-| # | milestone | acceptance test | status |
-|---|---|---|---|
-| **M1** | **Trend-ON terminal PE** — phase-2's PESTAR derived on the trend-ON baseline; the trend-off spiral retired; pinned PF legs re-recorded citing the authorization | PF battery completes 0 aborts; every host classifies unambiguously (< 0.45·gap); the negative control (trend-off derivation) still fails; PF-side reports current again | **OPEN — the driver's P1** |
-| **M2** | **The demand→potential closure, re-landed** — `au_binv_ylev = 0.05/w`; the ONE authorized re-pin of TOTALGAP/INSIDE with the ruling quoted; W3 park t½ scored 30–80 q (one resize licensed) | park DECAYS (ratio Q190/Q50 < 1); regression confined to the predicted set (eps_c/business-inv + two near-zero govt flips); ratchets re-pinned once, dated | **OPEN — the driver's P2** |
-| **M3** | **The sector triple closed** — sector-VA coherence wedge shrinks post-closure; the sector leg's wall armed at measured×3 | `bgp_coherence_probe`: WALLS PASS on BOTH pairs | **OPEN — the driver's P3** |
-| **M4** | **§3C exhibits** — `pf_monetary_irf` DIRECTION (8/8 outside band; the frozen record shows it once passed) and W3e's AU_PQ/AU_IB_NM jumpers, diffed against `dd_twin/parity/frozen_parity_record/` ON THE POST-M1 MODEL (the record is an older model — a lead, not a target) | DIRECTION leg passes or the miss is attributed to a named, ruled cause; W3e adjudicated | OPEN |
-| **M5** | **Check W re-frozen** — the principal re-freezes the parity record once M4 resolves | Check W PASS | OPEN (principal act) |
-| **M6** | **Check Z's standing debts** — the 36 findings: retire the stale pin lines it names, adjudicate the OPEN/UNPINNED defect rows in `equivalence_pin.txt` (OPEN or a rule that fixes each), incl. the disclosed `consumption-remainder 1→2` | Check Z PASS or every finding carries a dated adjudication | OPEN |
-| **M7** | **Porting resumes** (background throughout) — COVERAGE 121/377, ceiling ≈49 % without the non-mining VA deflator (ABS does not publish one); 63 of 139 unadjudicated rows reachable; the `piQ` ruling settles 4 rows at once | COVERAGE ratchet climbs; every port sealed by its block battery | BACKGROUND |
-| **M8** | **BGP3** — the remaining production-0.75 seams (gov-capital chain `AU_K_G_G`/`AU_YSTAR_NMK_G`, fiscal discount `exp(−(g_y+π)/100)`, dwelling KDWG), scoped from what the coherence probe measures AFTER M2/M3 | either aligned to g_y* with the paired history treatment, or measured second-order and disclosed | INSTRUMENTED |
-| **M9** | **The teardown segfault** — MATLAB exits 137 ~3 s after `run_pf_gates_only` writes its report; time-boxed diagnosis (≤1 session-hour), else accepted in writing under the report-token doctrine | diagnosed, or a dated written acceptance | OPEN |
-| **M10** | **Re-estimation phase opens** — *"recreate production first, then we re-estimate as we go"*: with the structure sealed, revisit the ported speeds/companions against the twin's own data; the §2A-class specification questions (production's own parked gap) become estimation questions | the principal opens it; out of scope until M1–M6 seal | PARKED |
+| # | milestone | the measured object (from §1.-227's probes) | acceptance test | status |
+|---|---|---|---|---|
+| **S1** | **The WDR capacity seam** — `AU_QN_NM_L` reads `kappa_xq*AU_WDR_CAP` (κ = 0.24) and the blend drifts ≈ **−0.74 %/q** on the projection, dragging sector potential **−0.178 %/q**; labour+capital CES alone sits ON g_y* (+0.5714). Scope `AU_WDR_CAP`'s construction and projection mode; the `AU_QM_TREND` 'bgp' mode (BGP2) is the candidate pattern, with the PAIRED history treatment. ⚠ the WDR trend is the recorded I(2)/trending series (the Phase-5 pause) — scope BEFORE sizing; production's treatment of wdr-in-potential is the fidelity reference | sector-potential wedge \|g(QN_NM_L) − g_y*\| falls from 0.163 to ≤ ~0.05; the CES arithmetic still closes (< 0.01, the seam probe's PB-4 form); battery clean, ratchets at pin (legs moving beyond a predicted set ⇒ stop, principal) | **LANDED §1.-228** (S1A): the rate exogenised as `AU_G_WORLD` (`wdr_dedrift_mode`, Check U S2); wedge **0.163 → 0.0048**, triple 0.0040/0.0342/0.0309, blend flat 0.0000, ratchets at pin, 0 flips. ⛔ **PF phase-2 ABORTED** on `pf_termpe`'s AU_PQ classification (by 0.8 % of its gap; measured + attributed in `PREREG_S1_WDR_SEAM.md` RESULTS) — **stop-and-report: S2 waits on the principal's adjudication**; the ULC-rate classifier lead is S3's |
+| **S2** | **The IAD level seam** — the import-adjustment levels (`AU_IAD`, `AU_IAD_E`) inside `consumption_joint.mod:2402` carry ≈ **−0.05 %/q** of the scaled VA drift (the whole honest VA wedge is −0.059); the imports GROWTH part contributes +0.032. Scope what the IAD levels are, why the projection holds them non-zero, and production's analogue | honest VA wedge \|g(POT) − g(VA)\| falls from 0.0644 toward the economy pair's ~0.01–0.02; then RE-ARM the sector wall tighter at new-measured×3 (the hand-off pattern, disclosed) | OPEN |
+| **S3** | **§3C exhibits** — `pf_monetary_irf` DIRECTION (7-of-8 outside band; the frozen record shows it once passed — diff against `frozen_parity_record/` as a LEAD on the POST-P1 model) and W3e's two false hosts (AU_IB_NM 0.129, AU_PQ 0.977; the W3d2–d8 diagnostics are already in the report). ⚠ also check `pf_e2_e3.m` for the `d.ok &&` conflation class P1 re-pointed in `pf_gates_twin` (its VOID is a stalled-but-correct k-leg, §1.-111). **⚠ S1 added the gating item: `pf_termpe/pf_bgp_drift` refuses AU_PQ (drift 1.4639e-02, 0.8 % of gap outside the 0.45 wall) and the PF battery aborts at phase-2 — the {gR, gN} menu lacks the ULC-class rate `au_pi_ss/100` for `AU_PQ_TARGET = W − PROD_TR` (§1.-228(4), a change to P1-SEALED machinery = the principal's)** | DIRECTION passes or the miss carries a named, ruled cause; W3e adjudicated economic-vs-numerical per host; pf_e2_e3 adjudicates or its gate is re-pointed under R4-4; the AU_PQ terminal-PE classification carries a ruling | OPEN — **now gates the PF battery (S1A aborted there)** |
+| **S4** | **Check W re-frozen** — the principal re-freezes the parity record once S3 resolves | Check W PASS | OPEN (principal act) |
+| **S5** | **Check Z's standing debts** — the 36 findings: retire the stale pin notes it names (e.g. `eps_tot_perm/govt_consumption_pct` no longer appears), adjudicate the UNPINNED defect rows | Check Z PASS or every finding carries a dated adjudication | OPEN |
+| **S6** | **Porting resumes** (background) — COVERAGE 121/377, ceiling ≈ 49 % without the NM deflator | COVERAGE climbs; every port sealed by its block battery | BACKGROUND |
+| **S7** | **The baseline boom packet** — the no-shock demand gap drifts **+0.0607 %/q** (PB-7, AU_EPS_Q flat; the §1.-103 launch-disequilibrium account) and the W3 SHOCK park stands (T7 fails by design). One decision packet for the principal: §1.-103's options A/B/C, now WITH the measured fact that no demand-side closure design can reach the sector wedge (§1.-226/-227) and the R2 slope in hand | the principal rules; the ruling's implementation gets its own prereg | OPEN (principal decision packet — assemble AFTER S1/S2 shrink the seams) |
+| **S8** | **The teardown segfault** — MATLAB exits 137 after `run_pf_gates_only`; time-boxed ≤ 1 session-hour, else accepted in writing under the report-token doctrine | diagnosed, or a dated written acceptance | OPEN |
+| **S9** | **Re-estimation phase opens** — *"recreate production first, then we re-estimate as we go"*: the §2A-class parked-gap specification questions AND the killed closure's design question (options (b)/(c)) become estimation questions here | the principal opens it; out of scope until S1–S5 seal | PARKED |
 
 ## THE EXIT CHECKLIST ("production ready" — do not declare it without all of these)
-1. Every structural wall passes (W3e and `tot_parking` T7 are the open ones; M2 is expected
-   to move T7 — re-measure, and if it still fails, §1.-103's option A wall gets its own
-   adjudication with the launch-disequilibrium residual priced).
-2. Every ratchet at pin, or re-pinned under a quoted principal authorization (M2's is the
-   only one issued).
+1. Every structural wall passes or carries a dated ruling (open: W3e, T7 — S3/S7's objects).
+2. Every ratchet at pin, or re-pinned under a quoted principal authorization (none issued;
+   §1.-226's died with its premise).
 3. Guards A–Z green or OPEN with dated adjudications (X's 2 are OPEN by design).
-4. The BGP coherent — the coherence probe's BOTH pairs walled and passing; every deviation
+4. The BGP coherent — the coherence probe walls BOTH pairs (armed and passing since M8A);
+   after S1/S2 the walls re-arm at the tighter measured×3 and still pass; every deviation
    from production carries its ruling.
 5. `documentation/rdp/sections/S02_overview.tex` current — dims move in the same commit,
    tallies refreshed whenever Check U names them.
-6. Reproducibility — M9 closed; the battery 0-abort on a clean checkout.
+6. Reproducibility — S8 closed; the battery 0-abort on a clean checkout.
 
-## STANDING HAZARDS (the short list; the long one is the driver's §5 + DEEP_PUSH §5-§7)
+## STANDING HAZARDS (the short list; the long one is the driver's §5 + DEEP_PUSH §5–§7)
 - The `.done` token block's abort lines are the truth; head tokens can be stale.
-- PF-side reports are only as fresh as the last COMPLETED PF battery — check run stamps.
 - A guard firing on a ruled change is the guard working: upgrade, never delete.
-- Verify control regexes OFFLINE before a battery; nested parens ate one run.
+- `d.ok` is a STOPPING rule; `d.relres` is the CORRECTNESS test (§1.-95/R4-4) — three
+  gates were re-pointed at P1; pf_e2_e3 may carry the same class (S3 checks).
+- **Unit classes bite the instruments too**: the sector wedge was 76 % a probe artefact
+  (share-scaled drift vs growth rate, §1.-227). Any new probe row states its units.
+- An authorization premised on an arithmetic estimate dies with the estimate — score the
+  premise before the irreversible half (§1.-226).
+- A licensed resize may be declined on a measured slope; the before/after battery pair IS
+  the mechanical check (trap 35 cuts both ways).
 - Two derivations of "one" rate (trap 32) — unify the read if it ever binds.
-- `pf_solve_fp` converges to tolerance: read the SPLIT, not the third decimal.
+
+## STAGE 1 — SEALED RECORD (2026-08-23 → 2026-08-31; do not re-open)
+M1 trend-ON terminal PE **SEALED** (§1.-226; PE1/PE1b) · M2 demand→potential closure
+**KILLED by measurement** (§1.-226; R2B2/R2C — c-slope: t½ window needs c ≈ 0.44, VA wedge
+c ≈ 45; re-pin not executed) · M3 sector triple **RESOLVED at M8A** (§1.-227: 76 % units
+artefact; walls armed BOTH pairs) · M4–M10 carried into S3–S9 above. Details: the register
+§1.-222…-227 and `research/bgp_coherence_2026-08-31/`.

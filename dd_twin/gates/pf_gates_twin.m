@@ -59,7 +59,13 @@ bW = S.fullb;
 % cold flat guess that §1.-88 measured as divergent, reading VOID for a seed that was correct.
 if d100.ok || d100.relres < 1e-10, bW.guess = pf_grow_continue(oo100.endo_simul, S.mlP, 100, T, S.a.mldP); end
 [ooW, dW] = pf_solve_twin(T, S.a, bW);
-okw1solve = dC.ok && dW.ok && dC.relres < 1e-10 && dW.relres < 1e-10;
+% §1.-95/R4-4 RE-POINTED 2026-08-31 (the class's next instance — P63 above applied it to
+% the SEED and these three gates were missed, the same defect caught in one place and
+% missed in another): d.ok is the STOPPING rule, d.relres the CORRECTNESS test. On the
+% post-BGP2 model chain-B stalls at relres 2.85e-12 — CORRECT, inside the wall by 35x —
+% and the conflated gate read the whole run VOID. d.ok stays PRINTED (disclosure); the
+% wall is relres alone, and NC3 below shows it firing.
+okw1solve = dC.relres < 1e-10 && dW.relres < 1e-10;
 
 w1dev = 0;
 for i = 1:size(ooC.endo_simul, 1)
@@ -85,7 +91,7 @@ if ~w1, allpass = false; end
 % ============================ W2: jumper reversion (transitory shock) ============
 bs = S.fullb; bs.shock = true; bs.guess = ooC.endo_simul;
 [ooS, dS] = pf_solve_twin(T, S.a, bs);
-okS = dS.ok && dS.relres < 1e-10;
+okS = dS.relres < 1e-10;   % §1.-95/R4-4 re-point 2026-08-31 (see W1's note)
 if ~okS, void = true; end
 
 Wrev = 186:190;
@@ -123,7 +129,7 @@ aP.Xall = S.a.Xall;
 aP.Xall(1, ipc) = S.a.Xall(1, ipc) + pshk;
 bP = S.fullb; bP.guess = ooC.endo_simul;
 [ooP, dP] = pf_solve_twin(T, aP, bP);
-okP = dP.ok && dP.relres < 1e-10;
+okP = dP.relres < 1e-10;   % §1.-95/R4-4 re-point 2026-08-31 (see W1's note)
 if ~okP, void = true; end
 
 % P63 RESTATEMENT (the T4/T6 precedent): the object that PARKS FLAT is the TREND AU_PCOM_BAR;

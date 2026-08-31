@@ -144,6 +144,13 @@ AU_UBAR
 AU_Y_GAP
 AU_POP_L
 AU_WDR_L
+// ---- S1 (Stage 2, PREREG_S1_WDR_SEAM.md): the world-demand de-drift RATE, %/q. ONE
+// constant cannot serve a 1.2994 history and a ~0.556 projection (§1.-224's lesson), so
+// the rate is a SERIES: history ≡ build_dbase.m's derived sample mean (the SAME constant
+// AU_WDR_DD's history is built with — the paired treatment, seam-asserted in supply.m);
+// the projection carries the rate twin_baseline gives AU_WDR_L itself (production's
+// g_world = g_y restriction, au_pac.mod:1198/:2956 — dln_wdr − g_world = 0 absent shocks).
+AU_G_WORLD
 res_AU_KB
 res_AU_KH
 res_AU_KB_NM
@@ -215,7 +222,10 @@ au_rho_hd
 au_kappa_xq
 au_rho_wdrcap
 au_chi_wdrcap
-au_g_world
+// [superseded] `au_g_world` was declared here until S1 (Stage 2, 2026-08-31): the de-drift
+// rate is now the varexo AU_G_WORLD above, and the parameter is retired — its one reader
+// was the AU_WDR_DD equation. The derived value still lives in supply_calib.mat (build_dbase
+// derives it and supply.m seam-asserts the dbase series against it).
 // ---- M5 STEP B+C. ALL READ from dynare/aux/model_object.json by supply.m and asserted
 // equal to production's to 1e-12 in the block report. Placeholders below are never used.
 au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m au_g_qnm au_g_iad_s au_g_iad_e
@@ -278,7 +288,6 @@ au_rho_ustar = 0.97; au_u_star_ss = 4.5;   // M6 STAGE 7 STEP K placeholders -- 
 au_kappa_xq    = 0.24;
 au_rho_wdrcap  = 0.90;
 au_chi_wdrcap  = 1.00;
-au_g_world     = 0.75;
 au_rho_hd      = 0.714;   // placeholder; supply.m overwrites from supply_calib.mat
 
 // M5 STEP B+C placeholders — supply.m OVERWRITES every one from the compiled production
@@ -463,18 +472,28 @@ model;
   [name='AU_KB_NM']
   AU_KB_NM = (1 - au_delta_k)*AU_KB_NM(-1) + AU_IB_NM + res_AU_KB_NM;
 
-  // ---- de-drifted world demand, au_pac.mod:2470 verbatim:
+  // ---- de-drifted world demand, au_pac.mod:2470 verbatim in SHAPE:
   //        ln_wdr_dd = ln_wdr_dd(-1) + (dln_wdr - g_world),  SS = 0
-  // ⚠⚠ THE /100 IS THE VISIBLE BRIDGE AND IT IS LOAD-BEARING. g_world = g_y = 0.75 is %/q
-  // (au_pac.mod:1198 -> :1194), while AU_WDR_L is a FRACTION log level — build_dbase.m:310
-  // builds it as ln_wdr_obs_x100/100, its own visible bridge. Taking the deviation in
-  // FRACTION is what lets au_kappa_xq below port 1:1 with NO second bridge. fiscal.mod:97
-  // and exports.mod:162-168 carry the identical idiom on the identical 0.75.
+  // with g_world generalised to the SERIES AU_G_WORLD (S1, Stage 2, PREREG_S1_WDR_SEAM.md).
+  // Production's g_world serves both regimes because dln_wdr = g_world + eps_wdr (:2956)
+  // makes the de-drift net to ZERO absent shocks. The twin runs on REAL data: the history
+  // demeaning constant (sample mean 1.2994 %/q, the declared normalisation — 28×-harm fence
+  // in research/bgp_audit_2026-08-31/FINDINGS_BGP_TRENDS.md §3) cannot equal the projection
+  // rate (~0.556 %/q), and the one-constant form shipped a −0.74 %/q ramp into AU_WDR_CAP
+  // and −0.178 %/q into sector potential on the projection (bgp_sector_seam_probe, §1.-227).
+  // AU_G_WORLD's history ≡ that same derived constant (DD history bit-identical); its
+  // projection carries the rate AU_WDR_L itself grows at, so the de-drift nets to zero
+  // absent shocks — production's own property, restored.
+  // ⚠⚠ THE /100 IS THE VISIBLE BRIDGE AND IT IS LOAD-BEARING. AU_G_WORLD is %/q
+  // (au_pac.mod:1198 -> :1194 units), while AU_WDR_L is a FRACTION log level —
+  // build_dbase.m:310 builds it as ln_wdr_obs_x100/100, its own visible bridge. Taking the
+  // deviation in FRACTION is what lets au_kappa_xq below port 1:1 with NO second bridge.
+  // fiscal.mod:97 and exports.mod:162-168 carry the identical idiom on their 0.75.
   // ⚠ ONE diff() of a single argument — never two diff() terms combined with a minus, the
   // shape that aborts dynare-preprocessor 7.0 (§1.-73/§1.-78), as AU_HD_GAP above notes.
   // NO RESIDUAL: an identity in a series the twin already carries.
   [name='AU_WDR_DD']
-  AU_WDR_DD = AU_WDR_DD(-1) + (diff(AU_WDR_L) - au_g_world/100);
+  AU_WDR_DD = AU_WDR_DD(-1) + (diff(AU_WDR_L) - AU_G_WORLD/100);
 
   // ---- gradual capacity absorption, au_pac.mod:2472 verbatim. SS = 0, long-run gain 1:
   // capacity follows a permanent world-demand shift with a build lag instead of jumping

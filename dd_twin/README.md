@@ -1518,11 +1518,15 @@ for the production model.**
     keeps its SIGN and its `wall` column. **Prose quoting the old peaks is stale.** ⚠ P49
     (§1.-137) re-pinned the exhibit a second time [superseded — re-pinned again after the RBA1
     battery]: business inv −0.1049, GDP −0.1952, parity-1 business inv 12.47 %; RBA1 (§1.-221):
-    −2.4384 / −0.3747 / 178.63 %. ⚠ **The BGP1 battery (§1.-223 follow-up) re-pinned the
-    exhibit again**: business inv **−2.1165**, GDP **−0.3643**, parity-1 business inv
-    **176.16 %** — ⚠ these carry the STANDING `pf_monetary_irf` DIRECTION failure
-    (NEW_SESSION_PROMPT §3C; the frozen record shows the exhibit once passed) — read the
-    live reports, never this paragraph, for current values.
+    −2.4384 / −0.3747 / 178.63 %. ⚠ The BGP1 battery (§1.-223 follow-up) re-pinned the
+    exhibit again [superseded — regenerated at §1.-226's trend-ON terminal PE, the first
+    completed PF battery on the post-BGP2 model]: business inv −2.1165, GDP −0.3643. ⚠
+    **The §1.-226 (P1 trend-ON) regeneration**: business inv **−2.1164**, GDP **−0.3641**;
+    after the S1A battery (Stage 2 S1, the WDR de-drift repair's trend-ON baseline shift)
+    parity-1 business inv **175.97 %** (was 176.16 at §1.-226 [superseded]) — ⚠ these carry
+    the STANDING `pf_monetary_irf`
+    DIRECTION failure (NEW_SESSION_PROMPT §3C; the frozen record shows the exhibit once
+    passed) — read the live reports, never this paragraph, for current values.
   - ⭑ **PREDICATE PROVENANCE TURNED AN UNPREDICTABLE NUMBER INTO A PREDICTED ONE, IN THREE PASSES.**
     Rule P16 §0.3 caught *before any run* that the "23.3 %" in circulation was measured at
     `res_window` = **1**, not the shipped **12**, so it predicted only the mover and the direction.

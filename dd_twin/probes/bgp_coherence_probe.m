@@ -31,7 +31,28 @@ frep('small degree of precision". baseline: shipped defaults, trend=true, res_ca
 % (measured 0.27) is NOT walled: it is the OPEN Ruling-2 object (the demand->potential closure,
 % killed-and-awaiting-ruling — PREREG_R2_DEMAND_CLOSURE.md); walling it today would only
 % restate the known open item. Arm it when Ruling 2 lands.
-WALL_TOL = 0.05;   % %/q; economy-level potential-vs-expenditure pair only (see above)
+% ⛔ 2026-08-31 LATER: Ruling 2's option (a) LANDED AND WAS KILLED BY MEASUREMENT (RESULTS-R2B2;
+% §1.-226): the wedge is INVARIANT to the level-leg closure (0.2714 vs 0.2717 at full strength —
+% investment and sector potential rise in LOCKSTEP; the no-shock demand gap is driftless, so the
+% leg cannot see this wedge; closing it via that route needs c ≈ 45). The sector leg stays
+% reported-not-walled; its instrument is the M8/BGP3 re-scope, not a demand-gap closure.
+WALL_TOL = 0.05;   % %/q; economy-level potential-vs-expenditure pair
+% ⭐ M8A (2026-08-31, PREREG_M8A_SECTOR_SEAMS.md; the principal's "implement your
+% recommendation" ruling on §1.-226): the sector rows below are now UNIT-COHERENT —
+% AU_Q_NM_DEM_L is share-SCALED (the gap subtracts w_qn_nm*AU_QN_NM_L), so its raw drift
+% divided by w_qn_nm is the growth rate comparable to g(POT)/g(YER). The old mixed-units
+% sector reads 0.2717/0.1032 are [superseded]; honest measurements 0.0644/0.1041
+% (bgp_sector_seam_probe_report.txt). THE SECTOR WALL IS ARMED on |g(POT)-g(VA honest)|
+% at 0.20 = 3.1x the measured 0.0644 (production's wall-setting doctrine, the economy
+% pair's 3.5x class). It can fire on numbers of this object's scale: the superseded
+% mixed-units read (0.2717) would have failed it. The TRANSITION pair |g(VA)-g(QN)|
+% stays REPORTED. [superseded] its pre-S1 carrier was the kappa_xq*WDR_CAP capacity
+% term (-0.178 %/q) — REPAIRED at S1 (Stage 2, PREREG_S1_WDR_SEAM.md: the de-drift
+% rate is the varexo AU_G_WORLD; the blend is flat on the projection, measured 0.0000).
+% The residual transition pair (~0.031) is carried by the VA side's IAD-level seam
+% (~-0.05 scaled, §1.-227) and the imports growth leg — S2's scoped object; walling an
+% unrepaired seam would only restate it.
+WALL_TOL_SECT = 0.20;   % %/q; |g(POTENTIAL) - g(sector VA, honest)| — armed at M8A
 
 T = 0;
 for cand = [400 300 240 160]
@@ -49,8 +70,8 @@ if T == 0
     fclose(fid); type(report); return
 end
 prc = (last0+1):(last0+T);
-frep('solves to Q%d; late window = last 40 quarters. resolved: eff_regime=%s nsup=%s qm=%s\n\n', ...
-     T, desc0.eff_regime, desc0.nsup_mode, desc0.qm_trend_mode);
+frep('solves to Q%d; late window = last 40 quarters. resolved: eff_regime=%s nsup=%s qm=%s wdr_dedrift=%s\n\n', ...
+     T, desc0.eff_regime, desc0.nsup_mode, desc0.qm_trend_mode, desc0.wdr_dedrift_mode);
 
 nms = sim0.name;
 src = @(v) local_src(v, nms, sim0, iv0, prc);
@@ -65,11 +86,16 @@ row = @(lab, g) frep('%-34s %+10.4f %+12.4f\n', lab, g, g - gy_star);
 w_qn_nm = M_.params(strcmp(M_.param_names, 'au_w_qn_nm'));
 gpot  = lw(src('AU_YSTAR_L'));
 gyer  = lwl(src('AU_YER'));
-gqdem = lw(src('AU_Q_NM_DEM_L'));
-gqpot = w_qn_nm * lw(src('AU_QN_NM_L')) / w_qn_nm;   % QN_NM_L is a log level; w cancels in growth
+% M8A units repair: AU_Q_NM_DEM_L's raw drift is SHARE-SCALED; /w_qn_nm gives the growth
+% rate. gqdem_sc kept and printed so the superseded 0.2899-class read stays visible.
+gqdem_sc = lw(src('AU_Q_NM_DEM_L'));
+gqdem = gqdem_sc / w_qn_nm;
+gqpot = lw(src('AU_QN_NM_L'));   % QN_NM_L is an UNSCALED log level — already a growth rate
 row('POTENTIAL  AU_YSTAR_L', gpot);
 row('POTENTIAL  AU_QN_NM_L (sector)', gqpot);
-row('VA (sect.) AU_Q_NM_DEM_L', gqdem);
+row('VA (sect.) AU_Q_NM_DEM_L /w', gqdem);
+frep('%-34s %+10.4f %12s   (share-scaled drift, NOT growth — the pre-M8A row [superseded])\n', ...
+     '  (raw scaled drift)', gqdem_sc, '');
 row('EXPEND.    AU_YER (GDP)', gyer);
 frep('\n');
 COMP = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G','AU_REST_DEM'};
@@ -80,10 +106,12 @@ capleg = lw(src('AU_QNM_CYC')) + lw(src('AU_QM_TREND'));
 frep('\n%-34s %+10.4f %+12.4f   (export target''s capacity leg)\n', ...
      '  AU_QNM_CYC + AU_QM_TREND', capleg, capleg - gy_star);
 
-frep('\nTHE TRIPLE (the ruling''s own test):\n');
-frep('  |g(POTENTIAL) - g(EXPENDITURE)|  = %.4f %%/q\n', abs(gpot - gyer));
-frep('  |g(POTENTIAL) - g(sector VA)|    = %.4f %%/q\n', abs(gpot - gqdem));
-frep('  |g(sector VA) - g(sector POTL)|  = %.4f %%/q\n', abs(gqdem - gqpot));
+frep('\nTHE TRIPLE (the ruling''s own test; sector legs UNIT-COHERENT since M8A —\n');
+frep('the 0.2717/0.1032 vintage mixed unit classes and is [superseded]):\n');
+frep('  |g(POTENTIAL) - g(EXPENDITURE)|  = %.4f %%/q   (WALLED, %.3f)\n', abs(gpot - gyer), WALL_TOL);
+frep('  |g(POTENTIAL) - g(sector VA)|    = %.4f %%/q   (WALLED, %.3f — armed at M8A)\n', abs(gpot - gqdem), WALL_TOL_SECT);
+frep('  |g(sector VA) - g(sector POTL)|  = %.4f %%/q   (REPORTED: the WDR seam is REPAIRED\n', abs(gqdem - gqpot));
+frep('     at S1; the residual is the VA side''s IAD/imports seam — S2''s object)\n');
 frep('  ⚠ the twin carries NO economy-wide VA aggregate distinct from the expenditure sum\n');
 frep('  (AU_YER is C+I+G+X-M+REST, consumption_joint.mod:2493); the VA leg of the triple is\n');
 frep('  therefore tested at the SECTOR level, reported not hidden. [stated]\n');
@@ -101,10 +129,9 @@ nc2 = abs(g_qs - 0.75) < 5e-3;
 frep('NC2 qm_trend_mode=''sample'' derives the history ramp 0.75: %+.4f : %s\n', g_qs, string(nc2));
 
 if WALL_TOL > 0
-    ok = nc1 && nc2 && abs(gpot - gyer) < WALL_TOL;
-    frep('\n(sector-VA leg reported, NOT walled: the OPEN Ruling-2 object — see the WALL_TOL note)\n');
-    if ok, frep('\nBGP COHERENCE PROBE: WALLS PASS (tol %.3f %%/q, economy pair)\n', WALL_TOL);
-    else,  frep('\nBGP COHERENCE PROBE: WALL FAILURE (tol %.3f %%/q, economy pair)\n', WALL_TOL); end
+    ok = nc1 && nc2 && abs(gpot - gyer) < WALL_TOL && abs(gpot - gqdem) < WALL_TOL_SECT;
+    if ok, frep('\nBGP COHERENCE PROBE: WALLS PASS (economy %.3f, sector %.3f %%/q — BOTH pairs)\n', WALL_TOL, WALL_TOL_SECT);
+    else,  frep('\nBGP COHERENCE PROBE: WALL FAILURE (economy %.3f, sector %.3f %%/q)\n', WALL_TOL, WALL_TOL_SECT); end
 else
     if nc1 && nc2, frep('\nBGP COHERENCE PROBE: MEASURED (wall unset — first-run measurement pass)\n');
     else,          frep('\nBGP COHERENCE PROBE: CONTROLS FAILED — measurements are NOT evidence\n'); end

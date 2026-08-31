@@ -450,6 +450,8 @@ DEFAULTS = [
      r"^\s{4}nsupmode = '(\w+)';", r"`opts\.nsup_mode`[^\n]*DEFAULT '(\w+)'"),
     ('qm_trend_mode', 'parity/twin_baseline.m',
      r"^\s{4}qmmode = '(\w+)';", r"`opts\.qm_trend_mode`[^\n]*DEFAULT '(\w+)'"),
+    ('wdr_dedrift_mode', 'parity/twin_baseline.m',
+     r"^\s{4}wdrded = '(\w+)';", r"`opts\.wdr_dedrift_mode`[^\n]*DEFAULT '(\w+)'"),
     ('rest_growth', 'parity/twin_baseline.m',
      r"^\s{4}restg = '(\w+)';", r"DEFAULT '(\w+)': flipped with wdr_window"),
 ]
@@ -458,7 +460,7 @@ DEFAULTS = [
 # CANDIDATE. Deliberately over-inclusive: a [superseded] marker is what retires one, and that
 # is adjudicated in the pin, not guessed here.
 CANDIDATE = re.compile(
-    r'(?i)(?:^|[^`\w])(res_carry|res_window|res_decay|opts\.trend|eff_regime|rest_growth|nsup_mode|qm_trend_mode)\b'
+    r'(?i)(?:^|[^`\w])(res_carry|res_window|res_decay|opts\.trend|eff_regime|rest_growth|nsup_mode|qm_trend_mode|wdr_dedrift_mode)\b'
     r'[^\n]{0,80}?\bdefaults?\b[^\n]{0,40}?'
     r"(?:'([a-z_]+)'|\b(\d+(?:\.\d+)?)\b|\b(true|false)\b)")
 
