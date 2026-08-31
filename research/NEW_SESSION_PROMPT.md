@@ -1,8 +1,8 @@
-# ⭐⭐⭐ THE LADDER, CONTINUED — S9 IS OPEN AND **R1 IS DELIVERED**; T9 RAN TWO TRANCHES AND THEN **MEASURED WHY THE TRANCHES WERE GETTING SMALLER**; T10 LANDED. THIS SESSION RUNS **T13 (the government-deflator cascade, fully pre-scoped)** AND **T14 (the eight-objects packet)**. THE §A DELEGATION CARRIES FORWARD VERBATIM.
+# ⭐⭐⭐ THE LADDER, CONTINUED — S9 R1 DELIVERED, FOUR PORTING TRANCHES LANDED, THE ONE-HOP FRONTIER IS **CLOSED** (every remaining row sits behind a NAMED blocker), AND THE OBJECTS PACKET NOW PRICES G10. THIS SESSION RUNS **T16 (STAGE 8a / `pv_yh` — the highest-value object in the model, and it pays the G24 debt at the same time)** AND **T17 (R1's inference step, so R2 can begin)**. THE §A DELEGATION CARRIES FORWARD VERBATIM.
 
-<!-- repo-head: 9938416c + this driver (tree CLEAN, pushed) | twin: endo 324 (aux 65) |
-     exo 112 | param 680 | mod_sha1 3db420df5733 | REGIME=0 | COVERAGE 128/377 = 34.0 %
-     written: 2026-09-01, very late. -->
+<!-- repo-head: 1b9e61e7 + this driver (tree CLEAN, pushed) | twin: endo 329 (aux 65) |
+     exo 115 | param 686 | mod_sha1 c46eba2835d6 | REGIME=0 | COVERAGE 133/377 = 35.3 %
+     written: 2026-09-01, ~01:40. -->
 
 **Invoke in a NEW session:** *"read and implement research/NEW_SESSION_PROMPT.md"*
 
@@ -10,102 +10,102 @@
 **The delegation (the principal, 2026-08-31):** *"commit and push then write a next session
 prompt, can you make it a very long one, i want to go to bed so i wnt to setup a very long
 series of stages that you can run (including implementing your recommendations as we go
-without my review)"* — licensing, for this ladder's stages: (1) implementing the agent's own
-recommendations with prereg + alternatives + kills recorded; (2) commit+push per LANDED
-stage on the green state, register entry in the same commit, never force; (3) wall re-arms
-at measured×3 and reconciled ratchet re-pins, each disclosed.
-**The second instruction (the principal, 2026-08-31, same night):** *"Also: S9 is OPEN — run
-R1 (the re-estimation decision table) first, before T9."* — **CONSUMED**; R1 is delivered
-(§1.-237) and morning-packet item 3 is struck.
+without my review)"* — licensing: (1) implementing the agent's own recommendations with
+prereg + alternatives + kills recorded; (2) commit+push per LANDED stage on the green state,
+register entry in the same commit, never force; (3) wall re-arms at measured×3 and
+reconciled ratchet re-pins, each disclosed.
+**The second instruction (same night):** *"Also: S9 is OPEN — run R1 (the re-estimation
+decision table) first, before T9."* — **CONSUMED** (§1.-237).
 **The fences (unchanged, all held):** `dynare/` READ-ONLY; `theta_dem` LOCKED; the DEFECT
 ratchet at ZERO; K6's frozen registry; the SEALED record moves only as a register decision
-with `--register=` from ONE battery set (traps 54/55); the ULC menu + W3e floor stay NOT
-TAKEN; closed items closed; never tune into a comparator band. **G10 remains PROVISIONAL**
-(§1.-234) until the principal's own word lands — DO NOT upgrade it yourself.
-⚠ **If the principal has replied by the time you read this, their message OUTRANKS this
-driver — re-plan from it.** The morning packet (§D) is what they will react to.
+with `--register=` from ONE battery set (traps 54/55); ULC menu + W3e floor NOT TAKEN;
+closed items closed; never tune into a comparator band. **G10 remains PROVISIONAL**
+(§1.-234) — DO NOT upgrade it yourself.
+⚠ **If the principal has replied, their message OUTRANKS this driver — re-plan from it.**
+⭐ **And note a lesson from last night, recorded at §1.-241:** an agent deferral is not a
+principal deferral. If you scope something and then defer it "for the principal's eye", check
+whether any §A fence actually covers it — twice last night the honest answer was no, and the
+work was done instead of held.
 
 ## §B THE PROTOCOL (unchanged)
 Verify §0. One stage at a time, one MATLAB at a time, batteries in background with a poll on
-the `.done` token (ABORT lines first, then MTIMES — trap 43). ⭐ **Block-check before you
-spend a battery**: both of tonight's guard firings were caught that way, in two minutes each,
-and one of them refused a whole row. Model/data edits get a prereg FIRST (mechanism
-[stated], predictions with bands, kill clauses, a control that must FIRE, the §A quote);
-measurement stages get findings memos. Any edit to blocks/data/simulation/twin_baseline ⇒
-FULL battery + coherence probe + `diff_legs` against a snapshot taken BEFORE the edit +
-the 15-guard sweep. Preserve at every commit: PILOT ALL PASS; PF 0 aborts; walls
-0.013/0.022/0.020 PASS; TOTALGAP 99 / INSIDE 12 at pin; sweep 13 PASS + A GREEN + **W PASS**
-(a content move in a frozen report ⇒ **read what moved**, then re-freeze from that battery's
-own full set, `--register=` in the same commit); Z ≤ 33 all-adjudicated; X = 1 (`beta_ct`).
-Blocked ⇒ record G14-style, move on. **STOP the ladder** (STOP_REPORT.md, commit, end) on: a
-wall FAIL; a pin move outside §A; unpredicted sign flips/verdict transitions; PILOT
-bit-identity broken; a NEW PF abort resisting one attribution pass. At budget end: rewrite
-this driver, update MEMORY, commit+push.
+the `.done` token (ABORT lines first, then MTIMES — trap 43). ⭐⭐ **BLOCK-CHECK BEFORE YOU
+SPEND A BATTERY.** Last night that caught four separate things in two minutes each: a guard
+that refused a whole row, a mis-coded control, a `sprintf`-eaten regex, and a missing
+parameter declaration. Model/data edits get a prereg FIRST (mechanism [stated], predictions
+with bands, kill clauses, a control that must FIRE, the §A quote). Any edit to
+blocks/data/simulation/twin_baseline ⇒ FULL battery + coherence probe + `diff_legs` against a
+snapshot taken BEFORE the edit + the 15-guard sweep. Preserve at every commit: PILOT ALL
+PASS; PF 0 aborts; walls 0.013/0.022/0.020 PASS; TOTALGAP 99 / INSIDE 12 at pin; sweep
+13 PASS + A GREEN + **W PASS** (a content move in a frozen report ⇒ **read what moved**, then
+re-freeze from that battery's own full set, `--register=` in the same commit); Z ≤ 33;
+X = 1 (`beta_ct`). Blocked ⇒ record G14-style, move on. **STOP the ladder** (STOP_REPORT.md,
+commit, end) on: a wall FAIL; a pin move outside §A; unpredicted sign flips/verdict
+transitions; PILOT bit-identity broken; a NEW PF abort resisting one attribution pass.
+At budget end: rewrite this driver, update MEMORY, commit+push.
 
 ## §0 STATE AT HANDOVER — verify every line
 | | value | re-verify |
 |---|---|---|
-| head | `9938416c` + this driver, tree CLEAN, pushed. Tonight: `8c33b917` (§1.-237 R1), `bef03305` (§1.-238 T9 tranche 1 + T10), `9938416c` (§1.-239 T9 tranche 2) | `git status && git log --oneline -5` |
-| twin | `endo 324 (aux 65) \| exo 112 \| param 680 \| mod_sha1 3db420df5733`; COVERAGE **128/377 = 34.0 %**, UNADJUDICATED 132 | `check_coverage`, `T9B.done` |
-| green state | 13 PASS + A GREEN + W PASS; X 1 (`beta_ct`, the G24 debt, by design); Z FAIL(33) by design; TOTALGAP 99/99; INSIDE 12/12; triple **0.0005/0.0072/0.0066** three walls PASS | the §E sweep + the coherence probe |
-| ⭐ **S9 R1** | **DELIVERED.** `policy`'s INFLATION leg is the one RE-ESTIMATE CANDIDATE (α 1.216 vs 0.3001, reduced-form t +3.03; the only probe ever to pass a TIER-2 phase wall). `financial` conditional. `dwelling`+`fiscal` KEEP-PORTED. `mining`/`employment`/`business_inv` BLOCKED | `FINDINGS_S9_R1_DECISION_TABLE.md` |
-| ⛔ **R1's PRECONDITION FINDING** | `pac.estimate.nls` returns **NO standard errors**, so all four PAC hosts — every adjustment-cost speed in the model — have no significance evidence. **R2 cannot begin on them** without an inference step (numerical Hessian or bootstrap) | `+pac/+estimate/nls.m` |
-| ⭐⭐ **T9's headline** | **The remaining port is ~EIGHT missing/substituted objects, not 132 rows** — and in every case the twin carries a GAP where production carries a LEVEL, or a substitute for the exact object. Ceilings: **36.9 %** as things stand, 45.4 % with the VA deflator, 41.1 % with Tier C, **52.5 %** with both. Three of the eight are already ruled/earned ⇒ the open set is **FIVE** | `FINDINGS_T9_BLOCKER_STRUCTURE.md` |
+| head | `1b9e61e7` + this driver, CLEAN, pushed. Last night: `8c33b917` (§1.-237 R1) · `bef03305` (§1.-238 T9 tr.1 + T10) · `9938416c` (§1.-239 T9 tr.2) · `96da3740` (§1.-240 the blocker structure) · `cd809189` (§1.-241 T13) · `1b9e61e7` (§1.-242 T15 + T14) | `git log --oneline -7` |
+| twin | `endo 329 (aux 65) \| exo 115 \| param 686 \| mod_sha1 c46eba2835d6`; **COVERAGE 133/377 = 35.3 %**, UNADJUDICATED 127 | `check_coverage` |
+| green state | 13 PASS + A GREEN + W PASS; X 1 (`beta_ct`, by design); Z FAIL(33) by design; TOTALGAP 99/99; INSIDE 12/12; triple **0.0005/0.0072/0.0066** three walls PASS | the §E sweep + the coherence probe |
+| ⭐ **the frontier is CLOSED** | Set A is **six rows and every one is an adjudicated refusal** — `dln_k_nm`+`ln_K_nm` (supply.m L2-C1), `i_LB_firms`+`i_BBB`+`wacc` (the closed `i_10y`-LEVEL ruling R-B3 §1.-89), `ln_IHN` (`p_IH_level` absent). **No row is portable without building an object first** | re-run the closure (§E) |
+| ⭐⭐ **the objects packet** | The greedy build order with a ceiling per step: `ln_Leff_cyc` +8 → 39.0 %, `pQ_level_nm` +7, **`pv_yh` +6 → 42.4 %**, `dln_y_star_ag` +5, `pQ_level` +11 → 46.7 %, `e_level` +10 → 49.3 %, `pi_m` +9, `pQ_level_nm_cyc` +6 → **53.3 % at eight**; twelve → **59.4 %**; ~36 rows no object unlocks | `FINDINGS_T14_THE_OBJECTS_PACKET.md` |
+| ⭐ **S9 R1** | DELIVERED. `policy`'s **inflation leg** is the one RE-ESTIMATE CANDIDATE (α 1.216 vs 0.3001, reduced-form t +3.03; the only probe ever to pass a TIER-2 phase wall). `financial` conditional; `dwelling`+`fiscal` KEEP-PORTED; `mining`/`employment`/`business_inv` BLOCKED | `FINDINGS_S9_R1_DECISION_TABLE.md` |
+| ⛔ **R2's blocker** | `pac.estimate.nls` returns **NO standard errors** ⇒ no significance evidence on ANY adjustment-cost speed. **R2 cannot begin on the PAC hosts** | `+pac/+estimate/nls.m` |
 | the probe switch | `dd_twin/r1_native.m` + `AUSPAC_R1_NATIVE`, default OFF, asserted inert by two full batteries. Reusable for any per-host counterfactual | the file |
-| dead ends | all of §1.-226..-239's, plus: `dln_k_nm` (refused by supply.m L2-C1); `i_LB_firms`/`i_BBB` (closed `i_10y`-LEVEL ruling); `ln_P`/`ln_IHN` (SUBST or absent deflator); the nominal overlay as a family (five siblings have no deflator); grepping `AU_S_LB_FIRMS` (trap 42 — it is `AU_S_LB_GAP`) | the register + the pin |
+| dead ends | §1.-226..-242's, plus: `dln_k_nm`/`ln_K_nm`; `i_LB_firms`/`i_BBB`/`wacc`; `ln_P`, `ln_IHN`; the nominal overlay as a family; grepping `AU_S_LB_FIRMS` (it is `AU_S_LB_GAP`); `AU_QNM_CYC` is MINING, not `ln_QN_nm_cyc` | the register + the pin |
 
 ## §C THE STAGES FOR THIS SESSION
 
-### T13 — THE GOVERNMENT-DEFLATOR CASCADE (pre-scoped; the whole tranche is already read)
-`FINDINGS_T9_BLOCKER_STRUCTURE.md` **§4 carries the verified form, the verified parameter
-list and the named trap.** Do not re-derive it; verify it and build.
-```
-pi_w_nmk (:2452)  ->  pi_g (:3107)  ->  p_Qg_level (:2117)  ->  ln_GN (:2921)
-```
-- new parameters, all READ from production, never typed: `au_rho_wnmk` 0.1957, `au_alpha_pg`
-  0.54, `au_rho_pg` **0**, `au_prod_pub` **0**. ⚠ Write the two zeros OUT (trap 11).
-- new residuals: `res_AU_PI_W_NMK`, `res_AU_PI_G` ⇒ `exo 112 → 114`.
-- ⛔⛔ **TWO UNIT BRIDGES IN OPPOSITE DIRECTIONS IN ONE CHAIN.** The twin has **no** variable
-  holding production's `pi_w`: `AU_W` is the wage LEVEL and `wages.mod:49` says
-  *"this LHS is `diff(log(AU_W))`, i.e. `pi_w/100`"* — so row 1 needs a visible **×100**,
-  and `ln_GN` needs the usual **/100**. Carry a structural regex control for **both**, on
-  the T9B-C3 pattern (which was proved able to fire in both perturbation directions).
-- homes: rows 1-3 in `prices.mod` (it has `AU_W`, `AU_PIBAR`, `au_piss_au`); row 4 needs
-  `AU_G` — check the declaration before choosing, and prefer the block that already has it.
-- ⚠ `pi_w_nmk`/`pi_g` are **LIVE** in production and sit on a wage host adjudicated
-  **PARTIAL**. That is why last session scoped and did not land them. Say so in the prereg
-  and predict the twin-side inertness explicitly.
-**Acceptance.** COVERAGE 128 → 132; `diff_legs` 0 moves; walls unchanged; `p_Qg_level`
-leaves the blocker list (re-run the closure and show it).
+### T16 — STAGE 8a / `pv_yh` (the highest-value object in the model, twice over)
+⭐⭐ **The single strongest item on the board, and last night's packet is why.** `pv_yh`
+(`au_pac.mod:2753`) is **step 3 of the greedy build order (+6 rows)** *and* it is the object
+whose collapse into a 7-state chain is why `beta_ct` was refused — **G24, Check X's one
+standing OPEN item** (§1.-201, §1.-232). Nothing on record had connected those two facts
+until §1.-242. **STAGE 8a therefore buys twice what its own register entry claims: it pays
+the consumption debt AND unblocks six port rows.**
+**Order (from `S9_REESTIMATION_SCOPE.md` §2.3, which already fixed it):** STAGE 8a port →
+`beta_ct` re-land (retry the §1.-232-recorded probe set) → only then any re-estimation.
+⚠ T4 already cleared this path's worst landmine (§1.-235: the fiscal de-drift bias that would
+have injected ≈ +0.16 into the consumption target via `beta_ct` is repaired).
+**Start by reading**, not by editing: what production's `pv_yh` is, what the twin's 7-state
+substitute is, and why the collapse happened. Then prereg.
 
-### T14 — THE EIGHT-OBJECTS PACKET (report-only; the successor to G10)
-`FINDINGS_T9_BLOCKER_STRUCTURE.md` §2A names the class. Turn it into the packet the
-principal can rule on: **one page per open object** (the NM VA deflator; `e_level`, the
-nominal FX level; `dln_lambdaN`; `dln_emprate`; `ln_Q`) with, for each: what production's
-object is, what the twin substitutes today and why, how many rows it holds up (re-derive,
-don't quote), what building it would need (data? an equation? a ruling?), and what it would
-cost in dimensions. ⛔ **No recommendation to build any of them** — the packet exists so the
-principal can price *done*, which is G10's own question. Sweep only; no battery.
+### T17 — R1's INFERENCE STEP (so R2 can begin at all)
+`pac.estimate.nls` gives point estimates only, so **every adjustment-cost speed in the model
+has no standard error** and both governing doctrines (*"never impose against a SIGNIFICANT
+estimate"*; *"estimate speeds, calibrate only where unidentified"*) are untestable on them.
+Build one: a **numerical Hessian at the NLS optimum**, or a residual/parametric bootstrap
+through `pac.estimate.nls`. Report-only until it works; then it is its own stage, and it
+turns R1's four BLOCKED rows into decidable ones.
 
-### OPTIONAL, only if T13/T14 seal early
-- **R1's inference step** (the §0 precondition): a numerical Hessian at the NLS optimum or a
-  residual bootstrap through `pac.estimate.nls`, so the four PAC hosts gain standard errors
-  and R2 becomes possible. Report-only until it works; then it is its own stage.
-- More T9 tranches — but read `FINDINGS_T9_BLOCKER_STRUCTURE.md` §2 point 3 first: the
-  one-hop frontier is exhausted and one-row tranches are poor value against a 20-minute
-  battery. **Cascades only.**
+### OPTIONAL, only if T16/T17 seal early
+- **`e_level`** (objects packet step 6, +10) — the cleanest single open object: neither a data
+  blocker nor a ruling, and everything it reads the twin already has. ⚠ It is the head of the
+  FX/commodity price-level chain, so the +10 is the chain, not the row.
+- ⛔ **NOT `ln_Leff_cyc`** (step 1, +8) without a ruling: it is a **SUBST**, so building it
+  puts a second labour aggregate beside `AU_ELS_L` — the same "two disagreeing objects" shape
+  that made `supply.m`'s L2-C1 refuse `dln_k_nm`. Expect a guard to refuse it too. **Scope it
+  and put it to the principal**, do not land it.
 
 ## §D THE MORNING PACKET (append to; never consume)
-1. **G10**: confirm or countermand the PROVISIONAL production-ready declaration (§1.-234) —
-   one word. ⭐ **It can now be priced**: `FINDINGS_T9_BLOCKER_STRUCTURE.md` says what
-   finishing the port would actually mean (five open objects; a 52.5 % ceiling on the
-   current roadmap).
-2. **S9's pick**: R1's table is delivered and the set to re-estimate is the principal's.
-   The narrow recommendation is **the policy block's inflation leg only**.
-3. **The R2 blocker**: no standard errors on any PAC host speed. R2 cannot start on them.
+1. **G10**: confirm or countermand the PROVISIONAL declaration (§1.-234) — one word.
+   ⭐ **It can now be priced**: `FINDINGS_T14_THE_OBJECTS_PACKET.md` gives *done* a number at
+   every step — 35.3 % today, 39.0 % for one object, 53.3 % for eight, 59.4 % for twelve, and
+   ~36 rows no object unlocks. The packet **recommends nothing**, by design.
+2. **S9's pick**: R1's table is delivered; the set to re-estimate is the principal's. The
+   narrow recommendation is **the policy block's inflation leg only** — and note it is the one
+   place where a *significant* AU estimate (t = 3.03) and production's calibration straddle
+   unity on the Taylor principle.
+3. **The R2 blocker**: no standard errors on any PAC host speed (T17 above).
 4. **The T4-successor lead** (parked no-shock baseline LEVELS: `AU_Y_GAP` +6.7 %, the
    identical `AU_I_H/G/F_GAP` complex −0.103, `AU_REV_RES_GAP` +1.30) — still unchased.
-5. Standing not-taken packets: the ULC classifier menu; the W3e economic floor; a K6
+5. **⭐ A decision the packet surfaces**: steps 2/5/8 of the build order are **one DATA
+   decision, not three modelling ones** — does the project acquire an AU non-mining VA
+   deflator series, or rule that the twin will not carry one?
+6. Standing not-taken packets: the ULC classifier menu; the W3e economic floor; a K6
    R4-2-style batch for T6's proposed attributions.
 
 ## §E COMMANDS + TRAPS
@@ -122,20 +122,20 @@ python3 dd_twin/aux/diff_legs.py <before.csv>    # snapshot equivalence_legs.csv
 python3 dd_twin/aux/freeze_parity_record.py '--register=<entry>'  # SEALED: flip to `no`, freeze, then --seal
 python3 dynare/aux/check_paper_dims.py           # Check I after ANY dims move — it WILL fire
 ```
-**Traps**: `research/TRAPS_dd_twin.md` (1-55). The ones tonight hit, in order of how much
-they cost: **42** (a name grep is not a disproof — `AU_QNM_CYC` is MINING, not production's
-non-mining `ln_QN_nm_cyc`; `AU_S_LB_GAP` is not `AU_S_LB_FIRMS`); **35/41** (block=own-.mod);
-**40** (the two unit classes — every bridge visible); **15** (cherrypick in the SAME edit);
-**26** (no chained indexing on a call); **54/55** (freeze from ONE set, `--register=` as an
-input). ⭐ **And one that is new tonight and belongs in the registry: writing regex-bearing
-MATLAB through a Python heredoc HALVES THE BACKSLASHES** — `sprintf` then eats what is left
-and the control fires on correct code. Build regex patterns by **concatenation**, and treat a
-control that fires on a file you just wrote as a bug in the control until proven otherwise.
+**The closure** (re-derive it, never quote it — every landing moves it): the method is in
+`FINDINGS_T9_BLOCKER_STRUCTURE.md` §1 and the greedy order in `FINDINGS_T14_...` §4.
+**Traps**: `research/TRAPS_dd_twin.md` (**1-58**; 56-58 were added last night). The ones that
+cost the most: **42** (a name grep is not a disproof — `AU_QNM_CYC` is MINING; `AU_S_LB_GAP`
+is not `AU_S_LB_FIRMS`); **56** (a Python heredoc halves MATLAB regex backslashes and
+`sprintf` eats the rest — build patterns by **concatenation**); **57** (an identity through
+`log()` or a divide can never be `== 0`); **58** (**a guard that refuses your port is the
+finding**); **40** (two unit classes, every bridge visible — last night a single chain
+carried two ×100s in *opposite* directions); **35/41**, **15**, **11**, **54/55**.
 
 ## §F NON-NEGOTIABLES
 Mark claims `[stated]`/`[inferred]`/`[assumed-absent]`. Prereg before edits; a control shown
 to FAIL; kills recorded as fully as landings; the stopping rule honoured. ⭐ **A guard firing
-on your change is the guard WORKING — read what it says, and if it refuses a row, the
-refusal is the finding.** Two rows died that way tonight and both are better records than
-the ports would have been. Commits per §A only. The morning packet's items are the
-principal's — appended to, never consumed, by this session.
+on your change is the guard WORKING** — read what it says; if it refuses a row, the refusal
+is the finding. Last night four guards fired on landed work and every one was adjudicated
+with a reason and none was silenced. Commits per §A only. The morning packet's items are the
+principal's — appended to, never consumed.
