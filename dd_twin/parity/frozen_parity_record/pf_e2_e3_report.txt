@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.3 — E2 double shock + E3 forward guidance (twin-R0 and
 twin-PF). Register §1.-86; rule DECISION_RULE_63.md, pre-registered.
-run stamp: 2026-08-31 23:28:54
+run stamp: 2026-09-01 00:08:46
 
 R6: PF certifies EXISTENCE only, never parity/uniqueness; scenario exhibit, never
 gate evidence. HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative.
@@ -30,7 +30,7 @@ Backward realized-rate tracking: peak dev +0.2506 vs anchor peak +0.2500 %/q (th
 the rule REACTING to the downturn — the mechanism, not an error term).
 
 PF realized-rate tracking: peak dev +0.2502 %/q @Q2 vs anchor peak +0.2500 (rule live)
-SOLVES: base/SR/TR/E2 relative residuals 6.52e-16 / 7.46e-16 / 7.49e-16 / 6.79e-16 (wall 1e-10)
+SOLVES: base/SR/TR/E2 relative residuals 7.86e-16 / 7.46e-16 / 8.19e-16 / 7.46e-16 (wall 1e-10)
 NEGATIVE CONTROL (maxit = 3 on E2): rel resid 6.12e-03 — the wall FIRES : true
 
 === E2, twin-R0 (backward) — peaks over Q1-40 ===
@@ -69,12 +69,9 @@ prod R1 0.53. FR-BDF comparator: TR ~ half of peak GDP/inflation. WARNINGS only.
 E3 k-sweep SOLVES (a failed leg is NAMED, not a stack trace — M6 STAGE 3):
   k=1   stopping true   correctness wall true   relative residual 0.000e+00
   k=4   stopping true   correctness wall true   relative residual 4.931e-12
-  k=8   stopping false  correctness wall true   relative residual 5.772e-11
-  k=12  stopping true   correctness wall true   relative residual 7.370e-16
+  k=8   stopping true   correctness wall true   relative residual 8.490e-16
+  k=12  stopping true   correctness wall true   relative residual 7.295e-16
   k=16  stopping true   correctness wall true   relative residual 7.847e-16
-  ⚠ at least one k-leg STALLED BY THE STOPPING RULE while its residual was INSIDE
-  the correctness wall — §1.-111's class. Under R4-4 (§1.-226(1), applied here at
-  S3) the leg is CORRECT and adjudicates; the stall is disclosed, not gated on.
 === E3, twin-PF: +100bp dated quarter k, announced Q1 — peaks over Q1-60 ===
 var                   k=1        k=4        k=8       k=12       k=16
 GDP %             -0.3613    -0.3666    -0.3664    -0.3665    -0.3664

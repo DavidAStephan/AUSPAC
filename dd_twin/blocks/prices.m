@@ -369,6 +369,72 @@ assert(pml_rng > 1e-8, 'prices ITEM E (E-C6): AU_P_M_L does not accumulate (rang
 assert(psl_rng > 1e-8, 'prices ITEM E (E-C6): AU_P_STAR_L does not accumulate (range %.3e)', psl_rng);
 % ======================================================================
 
+% ======================================================================
+% ⭑⭑⭑ T9 TRANCHE 2 [F] — THE TWO NOMINAL EXPENDITURE LEVELS (au_pac.mod:2912, :2917).
+% Pre-registration: research/t9_2026-08-31/PREREG_T9_TRANCHE2_NOMINAL_AND_IDENTITIES.md
+% ⛔ TRAP 17 / rule 13: still ABOVE every dyn_ols call in this file.
+% ⛔ NO NEW PARAMETER: the deflators are already built above and the real levels are dbase
+% series (AU_M at build_dbase.m:307, AU_IB at :890).
+% ⛔⛔ THE /100 IS THE ONE REAL RISK AND IT IS THE PERCENT->LOG BRIDGE (trap 40): AU_P_M_L and
+% AU_P_IB_L are PERCENT-class accumulators, log(AU_M) and log(AU_IB) are LOGS.
+mnl  = log(dbase.AU_M.data)  + pml / 100;
+ibnl = log(dbase.AU_IB.data) + dbase.AU_P_IB_L.data / 100;
+dbase.AU_MN_L  = dseries(mnl,  dbase.dates(1), 'AU_MN_L');
+dbase.AU_IBN_L = dseries(ibnl, dbase.dates(1), 'AU_IBN_L');
+
+% ⭐⭐ CONTROL T9B-C1 — THE GROWTH DECOMPOSITION, and it is chosen precisely because it is
+% LEVEL-BASE INVARIANT. The twin's AU_M / AU_IB are ACTUAL levels where production's
+% ln_m_level / ln_IB are deviation accumulators (both adjudicated DDFORM), so these two rows
+% carry the twin's own base; their FIRST DIFFERENCE is production's exactly, and that is the
+% only content a nominal log level has. A std() test would pass on a wrong bridge; this does
+% not -- it fails on a missing or folded /100, a dropped term, or a wrong operand.
+t9b_d = @(v) v(2:end) - v(1:end-1);
+t9b_c1m = t9b_d(mnl)  - t9b_d(log(dbase.AU_M.data))  - t9b_d(pml)/100;
+t9b_c1b = t9b_d(ibnl) - t9b_d(log(dbase.AU_IB.data)) - t9b_d(dbase.AU_P_IB_L.data)/100;
+t9b_c1  = max([max(abs(t9b_c1m(isfinite(t9b_c1m)))), max(abs(t9b_c1b(isfinite(t9b_c1b))))]);
+% ⚠⚠ THE WALL IS 1e-12, NOT EXACT EQUALITY, AND THE CORRECTION IS DISCLOSED RATHER THAN
+% QUIETLY MADE. This control was first coded `== 0` and measured 9.949e-16 on the block check
+% -- i.e. it FIRED on floating-point rounding. Exact equality is arithmetically IMPOSSIBLE for
+% this identity (it goes through log() and a division, unlike the tranche-1 rows which are
+% additions of the same doubles), so `== 0` was never a testable control. The
+% PRE-REGISTRATION's own wording is "to machine precision"; 1e-12 is this project's standing
+% identity wall and the one every sibling control here uses (C-C1, E-C6, T9-C1). ⛔ This is a
+% MIS-CODED control corrected to match its own pre-registration -- not a wall widened to reach
+% green -- and the amendment was made AFTER seeing 9.949e-16, which is why it is written here.
+assert(t9b_c1 < 1e-12, ...
+    'prices T9 [F] (T9B-C1): the nominal rows do not decompose into their own terms (max %.3e)', t9b_c1);
+
+% ⭐⭐ CONTROL T9B-C3 — STRUCTURAL, ON CODE LINES ONLY (rule 19, the supply.m E-C4 pattern), so
+% it tests the EQUATION rather than the number the equation produced. The percent->log bridge
+% must be VISIBLE in prices.mod: a later tidy-up that folds /100 into a literal would be
+% numerically identical today and silently wrong the day either deflator changes class.
+t9b_src  = splitlines(fileread('prices.mod'));
+t9b_code = t9b_src(~startsWith(strtrim(t9b_src), '//'));
+t9b_txt  = strjoin(t9b_code, ' ');
+for t9bk = {{'AU_MN_L', 'AU_M', 'AU_P_M_L'}, {'AU_IBN_L', 'AU_IB', 'AU_P_IB_L'}}
+    nm = t9bk{1}{1}; rl = t9bk{1}{2}; df = t9bk{1}{3};
+    % ⚠ BUILT BY CONCATENATION, NOT sprintf, AND THAT IS THE FIX FOR A REAL FAILURE: the
+    % first version used sprintf and MATLAB ATE THE REGEX BACKSLASHES ('\s' is not a
+    % sprintf escape), turning \( \) into a capture group and \+ into a quantifier. The
+    % control FIRED on a correctly-written .mod -- caught here rather than by a battery.
+    need = [nm '\s*=\s*log\(' rl '\)\s*\+\s*' df '/100\s*;'];
+    assert(~isempty(regexp(t9b_txt, need, 'once')), ...
+        ['prices T9 [F] (T9B-C3): %s is not written as `log(%s) + %s/100`. The percent->log ' ...
+         'bridge must be VISIBLE -- folding it into a literal is trap 40''s class.'], nm, rl, df);
+end
+
+% ⭐ Both must move -- stated as a FLOOR, not as evidence of correctness (a log level of a
+% growing series must move; T9B-C1 above is what tests the port). Printed on PASS so the next
+% marginal case is a measurement for free (traps 45/48).
+t9b_mnstd  = std(mnl(isfinite(mnl)));
+t9b_ibnstd = std(ibnl(isfinite(ibnl)));
+assert(t9b_mnstd > 1e-4 && t9b_ibnstd > 1e-4, ...
+    'prices T9 [F]: a nominal level does not move (std %.3e / %.3e)', t9b_mnstd, t9b_ibnstd);
+fprintf(['T9 TRANCHE 2 prices: AU_MN_L / AU_IBN_L built UNWIRED. C1 growth-decomposition ' ...
+         'max|diff| = %.3e (wall 1e-12); C3 bridge present structurally; std = ' ...
+         '%.4e / %.4e\n'], t9b_c1, t9b_mnstd, t9b_ibnstd);
+% ======================================================================
+
 % ---- the SHARED BELIEF CORE: assert a sample of its generated coefficients against the compiled
 % production model, because a generated file that stops being regenerated is exactly the staleness
 % hazard the twin's guards exist for.
@@ -789,6 +855,25 @@ fprintf(fid, '  which is a modelling decision and not a port.\n');
 fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads either. AU_P_STAR_L will stay that way --\n');
 fprintf(fid, '  its only production reader ln_P (:2616) needs pQ_level, which is SUBST.\n');
 
+fprintf(fid, '\n=== T9 TRANCHE 2 [F]: THE TWO NOMINAL EXPENDITURE LEVELS ===\n');
+fprintf(fid, '  au_pac.mod:2912 ln_MN  -> AU_MN_L   (PORT)\n');
+fprintf(fid, '  au_pac.mod:2917 ln_IBN -> AU_IBN_L  (PORT)\n');
+fprintf(fid, '  NO NEW PARAMETER. The deflators are built above; the real levels are dbase series\n');
+fprintf(fid, '  (AU_M build_dbase.m:307, AU_IB :890), so both are cold-safe here.\n');
+fprintf(fid, '  CONTROL T9B-C1 (the GROWTH decomposition, LEVEL-BASE INVARIANT: max|diff| = %.3e,\n', t9b_c1);
+fprintf(fid, '                  wall 1e-12 -- see prices.m for why it is not EXACT 0)   : PASS\n');
+fprintf(fid, '  CONTROL T9B-C3 (the percent->log /100 bridge is VISIBLE in prices.mod, asserted\n');
+fprintf(fid, '                  STRUCTURALLY by regexp over code lines, not by its number) : PASS\n');
+fprintf(fid, '  std(AU_MN_L) = %.6e   std(AU_IBN_L) = %.6e   (floor 1e-4)\n', t9b_mnstd, t9b_ibnstd);
+fprintf(fid, '  ⚠ THE LEVEL BASE IS THE TWIN''S, NOT PRODUCTION''S, AND NO CONSTANT IS INVENTED.\n');
+fprintf(fid, '  AU_M / AU_IB are ACTUAL levels in $bn where production''s ln_m_level / ln_IB are\n');
+fprintf(fid, '  deviation accumulators (both adjudicated DDFORM), so these rows carry the twin''s\n');
+fprintf(fid, '  base and their FIRST DIFFERENCE is production''s exactly -- which is why C1 tests\n');
+fprintf(fid, '  the growth and std() is only a floor.\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED. Their five overlay siblings (ln_YEN/XN/CN/IHN/GN) CANNOT follow:\n');
+fprintf(fid, '  p_C_level / p_X_level / p_IH_level / p_Qg_level have no twin counterpart, because\n');
+fprintf(fid, '  the twin carries no pi_c / pi_x / pi_ih / pi_g.\n');
+
 fprintf(fid, '\nPRICES BLOCK: PORTED\n');
 fclose(fid);
 
@@ -807,7 +892,9 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % in the SAME EDIT as the equations, which is the lesson the block below records twice.
      'AU_PI_IB', 'AU_P_IB_L', ...
      ... % ---- M6 STAGE 8 ITEM E: the two remaining price-level accumulators. RULE 15 again.
-     'AU_P_M_L', 'AU_P_STAR_L'}, false);
+     'AU_P_M_L', 'AU_P_STAR_L', ...
+     ... % ---- T9 TRANCHE 2 [F]: the two nominal expenditure levels. RULE 15 a third time.
+     'AU_MN_L', 'AU_IBN_L'}, false);
 % ⛔⛔⛔ AU_TAU_GST_LIVE WAS OMITTED ON THIS PORT'S FIRST PASS AND CHECK S CAUGHT IT -- the SECOND
 % time this exact block has paid for this exact class (see AU_PQ_HAT's note below, which records
 % the first). The joint model resolved AU_TAU_GST_GAP EXOGENOUS-FROM-DBASE, so production's

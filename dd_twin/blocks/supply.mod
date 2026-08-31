@@ -137,6 +137,9 @@ AU_YHAT_CST_REP
 AU_YHAT_GDS_REP
 AU_YHAT_SVC_REP
 AU_YHAT_SAT_SUM_REP
+// ---- T9 TRANCHE 2: one accumulator over an object this block already carries ----
+// ⛔ AU_DLN_K_NM IS NOT HERE, AND ITS ABSENCE IS A RULING, NOT AN OMISSION -- see [E10] below.
+AU_D_IAD_E
 ;
 
 varexo
@@ -943,6 +946,37 @@ model;
   // asserts the collapse to 1e-12 and T9-C2 asserts the row is not vacuously zero.
   [name='AU_YHAT_SAT_SUM_REP']
   AU_YHAT_SAT_SUM_REP = AU_YHAT_CST_REP + AU_YHAT_GDS_REP + AU_YHAT_SVC_REP - AU_YHAT_NM_DEM;
+
+  // ---- T9 TRANCHE 2: two identities over objects already here -------------------------
+  // Pre-registration: research/t9_2026-08-31/PREREG_T9_TRANCHE2_NOMINAL_AND_IDENTITIES.md
+  // ⛔ PORTED UNWIRED, both of them, and that is said rather than discovered: nothing in the
+  // twin reads either. Inertness is not a reason to refuse a port (§8); it IS a reason to
+  // say so, and it is the tranche's own falsifiable prediction (P1).
+
+  // [E10] ⛔⛔ au_pac.mod:2423  dln_k_nm = (dln_k - w_ib_m*dln_k_m)/(1 - w_ib_m) IS **NOT**
+  // PORTED, AND THE REASON IS THIS BLOCK'S OWN RULING RATHER THAN A MISSING OBJECT.
+  // It was written, and supply.m's CONTROL L2-C1 refused it on the block check before a single
+  // battery was spent: that control asserts AU_DLN_KAGG is READ BY NOTHING here, because it is
+  // "ported DELIBERATELY UNWIRED -- the twin already reaches non-mining capital EXACTLY via
+  // AU_KB_NM, and two disagreeing capital objects must not both go live. STAGE 8b must CHOOSE."
+  // ⭐ THE GUARD WAS RIGHT AND IT WAS NOT SILENCED. Every read the row needs exists
+  // (AU_DLN_KAGG PORT, AU_DLN_KM PORT, au_w_ib_m ported) -- so this is a row blocked by a
+  // DESIGN DECISION the twin has deliberately deferred, not by absence, and choosing between
+  // the two capital objects is STAGE 8b's, not a reporting tranche's.
+  // ⚠ Note the shape of the trap: AU_DLN_K_NM would itself have been UNWIRED, so nothing
+  // economic would have gone wrong today -- but AU_DLN_KAGG's "unwired" claim in this file
+  // would have become FALSE, and the next port would have extended from it.
+
+  // [E11] au_pac.mod:3024  ln_d_iad_e = ln_d_iad_e(-1) + iad_e.
+  // The cumulated ENERGY import-absorption gap -- a plain accumulator of AU_IAD_E, which this
+  // block defines. ⚠ Its input is adjudicated PARTIAL (the q_iad_* caveat on the pin's iad_e
+  // line), so the EQUATION is production's while the series it accumulates is production's
+  // only in part; that is recorded on the pin line rather than hidden by the port.
+  // ⛔ Unlike the tranche-1 rows this one HAS an own lag, so its history is a RECURSION and
+  // its seed sits one index EARLY (supply.m) -- the Check H head class the three tilts are
+  // seeded that way for.
+  [name='AU_D_IAD_E']
+  AU_D_IAD_E = AU_D_IAD_E(-1) + AU_IAD_E;
   // ======================================================================
 
   // ======================================================================

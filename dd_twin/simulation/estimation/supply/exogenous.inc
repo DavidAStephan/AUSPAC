@@ -1,6 +1,7 @@
 varexo
 	AU_DLN_C
 	AU_DLN_KAGG
+	AU_D_IAD_E
 	AU_EFF_L
 	AU_ELS_L
 	AU_EPS_Q

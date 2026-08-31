@@ -570,6 +570,45 @@ yhat_cst_rep | AU_YHAT_CST_REP | PORT | au_pac.mod:3165 = s_div_cst*yhat_nm_dem 
 yhat_gds_rep | AU_YHAT_GDS_REP | PORT | au_pac.mod:3167, the goods sibling; same form, same units, au_s_div_gds = 0.138829
 yhat_svc_rep | AU_YHAT_SVC_REP | PORT | au_pac.mod:3169, the services sibling and the largest, au_s_div_svc = 0.731419
 yhat_sat_sum_rep | AU_YHAT_SAT_SUM_REP | PORT | au_pac.mod:3171 = yhat_cst_rep + yhat_gds_rep + yhat_svc_rep - yhat_nm_dem. ⭐⭐ PRODUCTION CALLS IT AN "adding-up trap: == 0" AND IT IS NOT ZERO -- and the reason is measured immediately below this block. Because sum(s_div_*) = 1 EXACTLY the definition collapses algebraically to tilt_cst + tilt_gds + tilt_svc, so this row IS the size of the o_div partition's incompleteness on the c and x legs. supply.m CONTROL T9-C1 asserts the collapse to 1e-12 and T9-C2 asserts the row is not vacuously zero -- the second is the control that decides whether the row may land at all, and if the partition ever closes it FIRES and this line is re-derived rather than left to outlive its evidence
+
+# ---- T9 TRANCHE 2, 2026-08-31 --------------------------------------------------------------------
+# Scoped over the REFERENCE GRAPH, not the `blocker` column (documented to fail in both directions):
+# an UNADJUDICATED row is a candidate only if every read that is itself an equation is adjudicated
+# PORT/PARTIAL/DDFORM -- ⛔ SUBST EXCLUDED, because a substituted input changes the object. Nine rows
+# survived; three land below and the other six are adjudicated in the comment block after them.
+ln_d_iad_e | AU_D_IAD_E | PORT | au_pac.mod:3024 = ln_d_iad_e(-1) + iad_e, the cumulated ENERGY import-absorption gap. A plain accumulator of AU_IAD_E, which supply.mod defines. ⚠ Its input is adjudicated PARTIAL (the q_iad_* caveat on the iad_e line above), so the EQUATION is production's while the series it accumulates is production's only in part -- recorded here rather than hidden by the port. ⛔ Unlike the T9 tranche-1 rows this one HAS an own lag, so its history is a RECURSION and its seed sits one index EARLY (supply.m), which is the Check H head class the three tilts are seeded that way for; CONTROL T9B-C4 asserts the law holds at EVERY evaluable date INCLUDING the first, and that it accumulates (range 2.0449e-01). PORTED UNWIRED: nothing in the twin reads it
+ln_MN | AU_MN_L | PORT | au_pac.mod:2912 = ln_m_level + p_M_level/100, nominal imports. ⛔⛔ THE /100 IS THE PERCENT->LOG BRIDGE and it is written VISIBLY: p_M_level is PERCENT-class, log(AU_M) is a LOG, and a folded or missing bridge would inflate the deflator's contribution 100-fold (trap 40). prices.m CONTROL T9B-C3 asserts the bridge STRUCTURALLY by regexp over code lines -- measured to FIRE on both a `*0.01` folding and a deleted bridge, so it is a control that can fail. ⚠ THE LEVEL BASE IS THE TWIN'S: AU_M is an ACTUAL level in $bn (build_dbase.m:307) where production's ln_m_level is a deviation accumulator (adjudicated DDFORM above), so this row carries the twin's base and its FIRST DIFFERENCE -- the only content a nominal log level has -- is production's exactly. CONTROL T9B-C1 asserts that decomposition and is LEVEL-BASE INVARIANT by construction (9.949e-16 against a 1e-12 identity wall); ⛔ NO normalising constant is invented, because an invented constant would make the level LOOK like production's while resting on a number nothing checks. PORTED UNWIRED
+ln_IBN | AU_IBN_L | PORT | au_pac.mod:2917 = ln_IB + p_IB_level/100, nominal business investment. Identical construction, units, controls and level-base disclosure to ln_MN above; AU_IB is build_dbase.m:890 and is also adjudicated DDFORM
+# ⛔⛔ SIX ROWS SCOPED IN THIS TRANCHE AND NOT TAKEN. Each has its verdict, so the next porting
+# session does not re-derive them:
+#  * dln_k_nm (:2423) -- WRITTEN, then REFUSED BY THE TWIN'S OWN GUARD on the block check, before a
+#    battery was spent. supply.m CONTROL L2-C1 asserts AU_DLN_KAGG is READ BY NOTHING there: it is
+#    "ported DELIBERATELY UNWIRED -- the twin already reaches non-mining capital EXACTLY via
+#    AU_KB_NM, and two disagreeing capital objects must not both go live. STAGE 8b must CHOOSE."
+#    ⭐ Every read the row needs EXISTS (dln_k -> AU_DLN_KAGG PORT, dln_k_m -> AU_DLN_KM PORT,
+#    au_w_ib_m ported), so it is blocked by a DEFERRED DESIGN DECISION, not by absence -- and the
+#    guard was not silenced. ⚠ AU_DLN_K_NM would itself have been unwired, so nothing economic
+#    would have gone wrong today; what would have gone wrong is that AU_DLN_KAGG's "unwired" claim
+#    would have become FALSE and the next port would have extended from it.
+#  * i_LB_firms (:2854) and i_BBB (:2857) -- BLOCKED ON A CLOSED RULING. Both read i_10y as a
+#    LEVEL, at weights 1-omega_lb = 0.4812 and 1-omega_bbb = 0.9000. financial.mod:399-402 records
+#    that "production's i_10y LEVEL is a closed ruling the twin cannot carry" (R-B3 §1.-89; the
+#    RB3A probe KILLED at K6 §1.-101, option (b) the permanent stance) -- which is why AU_I_LH drops
+#    that leg, and it MAY only do so because omega_lh = 1 makes the weight EXACTLY zero. It is not
+#    zero here. ⭐ The corporate SPREADS themselves are ported (AU_S_LB_GAP / AU_S_BBB_GAP); they
+#    were first recorded absent by grepping `AU_S_LB_FIRMS`, which is trap 42 in its purest form.
+#    What blocks these two rates is the ANCHOR, not the spread.
+#  * pi_w_m (:2449) and pi_w_nmk (:2452) -- NOT TAKEN. Portable on reads (pi_w -> AU_W, PARTIAL) but
+#    they need three new parameters and are LIVE sector wage satellites sitting on top of an
+#    aggregate wage host that is itself only PARTIAL. A later tranche, once that is resolved or
+#    explicitly accepted.
+#  * ln_IHN (:2919) -- BLOCKED: p_IH_level has no twin counterpart (no pi_ih), the same absence that
+#    keeps five of its overlay siblings (ln_YEN/XN/CN/IHN/GN) out. prices.mod's [E] header says the
+#    same thing from the other side -- it built the two accumulators it could.
+#  * sup_rec_E (:3124) -- PORTABLE, DEFERRED FOR A BUILD-ORDER REASON. It reads AU_EPS_Q (supply.mod)
+#    and AU_EPS_NMK (fiscal.mod), so its only correct home is fiscal.mod, which runs LAST; putting
+#    it in supply.mod would abort a COLD pilot on a history that does not exist yet -- the hazard
+#    fiscal.m's CONTROL C-D4 already watches from the far side. Needs au_phi_sup_rec = 1. Next.
 # ⛔⛔ AND A CONTROL I PROPOSED THAT MY OWN MEASUREMENT KILLED BEFORE IT WAS WRITTEN DOWN.
 # I hypothesised the three tilts SUM IDENTICALLY TO ZERO: each adds w_z*o_div_z*(dln_z-g_z) and
 # subtracts s_div_div*X, and sum(s_div_*) = 1 EXACTLY, so the sum telescopes to zero IF

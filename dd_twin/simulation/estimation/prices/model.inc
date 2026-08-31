@@ -37,3 +37,9 @@ AU_P_M_L = au_piss_au+AU_P_M_L(-1)+AU_PI_M-AU_PIBAR;
 [name='AU_P_STAR_L']
 AU_P_STAR_L = AU_P_STAR_L(-1)+AU_PIBAR-au_piss_au;
 
+[name='AU_MN_L']
+AU_MN_L = log(AU_M)+AU_P_M_L/100;
+
+[name='AU_IBN_L']
+AU_IBN_L = log(AU_IB)+AU_P_IB_L/100;
+

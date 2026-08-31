@@ -908,6 +908,45 @@ assert(yr_c3 == 0, 'supply T9-C3: the four T9 rows are not internally consistent
 fprintf(['T9 TRANCHE 1 supply: four REPORTING-ONLY division rows built. C1 collapse |diff| = ' ...
          '%.3e (wall 1e-12); C2 std(sat_sum) = %.6e (floor 1e-6, and NON-ZERO is the result); ' ...
          'C3 = %.1e\n'], yr_c1, yr_satstd, yr_c3);
+% ======================================================================
+
+% ======================================================================
+% ⭑⭑⭑ T9 TRANCHE 2 [E10]/[E11] — TWO IDENTITIES OVER OBJECTS THIS BLOCK ALREADY CARRIES
+% (au_pac.mod:2423 dln_k_nm, :3024 ln_d_iad_e). Pre-registration:
+% research/t9_2026-08-31/PREREG_T9_TRANCHE2_NOMINAL_AND_IDENTITIES.md
+% ⛔ NO NEW PARAMETER: au_w_ib_m is already ported and asserted elsewhere in this file.
+% ⛔⛔ [E10] dln_k_nm IS NOT PORTED. It was written and CONTROL L2-C1 above REFUSED it on this
+% block check -- AU_DLN_KAGG is ported DELIBERATELY UNWIRED and giving it a reader, even an inert
+% one, makes that claim false. The guard was right and was not silenced; the row is adjudicated
+% BLOCKED on the L2 ruling (supply.mod [E10] carries the full note). Every read it needs EXISTS,
+% so this is a DESIGN decision deferred to STAGE 8b, not an absence.
+
+% [E11] AU_D_IAD_E — a RECURSION, unlike tranche 1's algebraic rows, so the seed sits one index
+% EARLY: seeding x(1:i0)=0 and running from i0+1 would IMPOSE x(i0)=0 and the equation would not
+% hold at its own first evaluable date. That is Check H's head class, and the three tilts above
+% are seeded this way for exactly it -- fixed rather than pinned.
+die_f  = dbase.AU_IAD_E.data;
+die_ok = isfinite(die_f);
+die_i0 = find(die_ok, 1);
+die_x  = nan(numel(die_f), 1); die_x(1:die_i0-1) = 0;
+for t = die_i0:numel(die_f)
+    if die_ok(t), die_x(t) = die_x(t-1) + die_f(t); else, die_x(t) = die_x(t-1); end
+end
+dbase.AU_D_IAD_E = dseries(die_x, dbase.dates(1), 'AU_D_IAD_E');
+
+% ⭐ CONTROL T9B-C4 — the recursion satisfies its own law at EVERY evaluable date INCLUDING the
+% first, which is the whole point of the early seed.
+die_chk = nan(numel(die_f),1);
+for t = die_i0:numel(die_f)
+    if die_ok(t), die_chk(t) = die_x(t) - (die_x(t-1) + die_f(t)); end
+end
+die_c4 = max(abs(die_chk(isfinite(die_chk))));
+assert(die_c4 < 1e-12, 'supply T9 [E11] (T9B-C4): AU_D_IAD_E does not satisfy its own law (%.3e)', die_c4);
+die_rng = max(die_x(isfinite(die_x))) - min(die_x(isfinite(die_x)));
+assert(die_rng > 1e-8, 'supply T9 [E11] (T9B-C4): AU_D_IAD_E does not accumulate (range %.3e)', die_rng);
+
+fprintf(['T9 TRANCHE 2 supply: AU_D_IAD_E built UNWIRED (AU_DLN_K_NM REFUSED by L2-C1). ' ...
+         'C4 law %.1e, range %.4e\n'], die_c4, die_rng);
 % ======================================================================================
 
 fprintf(['ITEM E supply: three division tilts built UNWIRED. theta_tilt = %.2f (AR %.2f); ' ...
@@ -1101,6 +1140,23 @@ fprintf(fid, '  ⛔ NOT TAKEN in this tranche: ln_q_{cst,gds,svc}_rep (au_pac.mo
 fprintf(fid, '  ln_QN_nm_cyc, production''s NON-MINING capacity, and the twin''s similarly-spelled\n');
 fprintf(fid, '  AU_QNM_CYC is the MINING time-to-build chain (mining.mod:368). A NAME COLLISION,\n');
 fprintf(fid, '  established by reading both equations rather than matching names (trap 42).\n');
+
+fprintf(fid, '\n=== T9 TRANCHE 2: TWO IDENTITIES OVER OBJECTS THIS BLOCK ALREADY CARRIES ===\n');
+fprintf(fid, '  au_pac.mod:3024 ln_d_iad_e  -> AU_D_IAD_E    (PORT)\n');
+fprintf(fid, '  ⛔⛔ au_pac.mod:2423 dln_k_nm -> AU_DLN_K_NM   REFUSED, and by THIS FILE''S OWN GUARD.\n');
+fprintf(fid, '  It was written; CONTROL L2-C1 refused it on the block check, before a battery was\n');
+fprintf(fid, '  spent: AU_DLN_KAGG is ported DELIBERATELY UNWIRED because the twin already reaches\n');
+fprintf(fid, '  non-mining capital EXACTLY via AU_KB_NM, and two disagreeing capital objects must\n');
+fprintf(fid, '  not both go live -- "STAGE 8b must CHOOSE". Every read the row needs EXISTS, so it\n');
+fprintf(fid, '  is blocked by a DEFERRED DESIGN DECISION, not by absence. The guard was not silenced.\n');
+fprintf(fid, '  CONTROL T9B-C4  (AU_D_IAD_E satisfies its recursion at EVERY evaluable date\n');
+fprintf(fid, '                   including the first -- the early seed, Check H''s head class:\n');
+fprintf(fid, '                   %.1e; and it accumulates, range %.4e)                  : PASS\n', die_c4, die_rng);
+fprintf(fid, '  ⛔ PORTED UNWIRED: nothing in the twin reads either, and that is the tranche''s own\n');
+fprintf(fid, '  falsifiable prediction (P1: zero legs move). Inertness never justifies refusing a\n');
+fprintf(fid, '  port; it does oblige saying so.\n');
+fprintf(fid, '  ⚠ AU_D_IAD_E''s input AU_IAD_E is adjudicated PARTIAL, so the EQUATION is\n');
+fprintf(fid, '  production''s while the series it accumulates is production''s only in part.\n');
 fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads any of the three.\n');
 
 fprintf(fid, '\nSUPPLY BLOCK: ESTIMATED\n');
@@ -1126,7 +1182,9 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      ... % ---- M6 STAGE 8 ITEM E: the three division composition tilts. RULE 15.
      'AU_TILT_CST', 'AU_TILT_GDS', 'AU_TILT_SVC', ...
      ... % ---- T9 TRANCHE 1 (G13): the three division reporting gaps + their sum. RULE 15.
-     'AU_YHAT_CST_REP', 'AU_YHAT_GDS_REP', 'AU_YHAT_SVC_REP', 'AU_YHAT_SAT_SUM_REP'}, false);
+     'AU_YHAT_CST_REP', 'AU_YHAT_GDS_REP', 'AU_YHAT_SVC_REP', 'AU_YHAT_SAT_SUM_REP', ...
+     ... % ---- T9 TRANCHE 2: the accumulator. RULE 15. (AU_DLN_K_NM refused by L2-C1.)
+     'AU_D_IAD_E'}, false);
                                                                % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one

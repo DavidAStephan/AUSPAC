@@ -184,6 +184,9 @@ AU_P_IB_L
 // ⭑ M6 STAGE 8 ITEM E: the two remaining price-level accumulators, au_pac.mod :2302 and :2614.
 AU_P_M_L
 AU_P_STAR_L
+// ---- T9 TRANCHE 2: the two NOMINAL expenditure levels whose deflator this block has ----
+AU_MN_L
+AU_IBN_L
 ;
 
 varexo
@@ -202,6 +205,12 @@ AU_RKB_GAP
 // and therefore a free liveness check. production's piQ_phil_rep reads yhat_au -- the AGGREGATE
 // output gap -- so the declaration comes back with a reader, not ahead of one.
 AU_Y_GAP
+// ⭑ T9 TRANCHE 2: the two REAL expenditure levels the nominal rows below multiply by a
+// deflator. Both are built in data/build_dbase.m (:307 imports, :890 total business
+// investment), so a COLD pilot has their histories here even though imports.mod and
+// exports.mod -- which carry their LAWS in the joint model -- run after this block.
+AU_M
+AU_IB
 res_AU_PQ
 res_AU_PQ_O
 res_AU_PIW_GAP
@@ -761,6 +770,39 @@ model;
   // refusal (§8); it does oblige saying so.
   [name='AU_P_STAR_L']
   AU_P_STAR_L = AU_P_STAR_L(-1) + (AU_PIBAR - au_piss_au);
+  // ======================================================================
+
+  // ======================================================================
+  // [F] ⭑ T9 TRANCHE 2 -- THE TWO NOMINAL EXPENDITURE LEVELS WHOSE DEFLATOR EXISTS HERE.
+  // Pre-registration: research/t9_2026-08-31/PREREG_T9_TRANCHE2_NOMINAL_AND_IDENTITIES.md
+  //
+  // ⛔⛔ THE /100 IS THE WHOLE RISK IN THIS PAIR AND IT IS WRITTEN VISIBLY. p_M_level and
+  // p_IB_level are PERCENT-class (production divides by 100 at :2912/:2917 for exactly this
+  // reason); ln_m_level and ln_IB are LOGS. A folded or missing bridge would inflate the
+  // deflator's contribution 100-fold -- trap 40's class -- so prices.m's CONTROL T9B-C3
+  // asserts the bridge STRUCTURALLY, by regexp over this file's code lines, rather than by
+  // reading the number it produces.
+  //
+  // ⚠ THE LEVEL BASE IS THE TWIN'S, NOT PRODUCTION'S, AND NO CONSTANT IS INVENTED TO HIDE IT.
+  // Production's ln_m_level / ln_IB are deviation accumulators; AU_M and AU_IB are ACTUAL
+  // levels in $bn (build_dbase.m), which is why both are adjudicated DDFORM. So these two rows
+  // carry the twin's own base and their FIRST DIFFERENCE -- the only content a nominal log
+  // level has -- is production's exactly. CONTROL T9B-C1 asserts that decomposition, and it is
+  // base-invariant by construction, which is why it is the correctness test and std() is not.
+  //
+  // ⛔ PORTED UNWIRED: nothing in the twin reads either. Their five overlay siblings
+  // (ln_YEN/XN/CN/IHN/GN) are NOT here and cannot be -- p_C_level, p_X_level, p_IH_level and
+  // p_Qg_level have no twin counterpart, because the twin carries no pi_c / pi_x / pi_ih /
+  // pi_g. [E]'s header above says the same thing from the other side: it built the two
+  // accumulators it could.
+
+  // [F1] au_pac.mod:2912  ln_MN = ln_m_level + p_M_level/100.
+  [name='AU_MN_L']
+  AU_MN_L = log(AU_M) + AU_P_M_L/100;
+
+  // [F2] au_pac.mod:2917  ln_IBN = ln_IB + p_IB_level/100.
+  [name='AU_IBN_L']
+  AU_IBN_L = log(AU_IB) + AU_P_IB_L/100;
   // ======================================================================
 
 end;

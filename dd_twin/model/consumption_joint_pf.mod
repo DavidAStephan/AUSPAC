@@ -49,6 +49,7 @@ var
 	AU_DPOP_BAR
 	AU_DSR_GAP
 	AU_DY_BAR_GAP
+	AU_D_IAD_E
 	AU_ELS_L
 	AU_EPS_NMK
 	AU_EPS_Q
@@ -72,6 +73,7 @@ var
 	AU_IB
 	AU_IBAR
 	AU_IBAR_US
+	AU_IBN_L
 	AU_IB_M
 	AU_IB_M_O
 	AU_IB_NM
@@ -115,6 +117,7 @@ var
 	AU_M
 	AU_MAPI_HAT
 	AU_MAPU_HAT
+	AU_MN_L
 	AU_M_O
 	AU_N
 	AU_NAIRU_REP
@@ -2104,6 +2107,12 @@ model;
 	[blockname='',name='AU_P_STAR_L']
 	AU_P_STAR_L =  AU_P_STAR_L(-1)+AU_PIBAR-au_piss_au;
 
+	[blockname='',name='AU_MN_L']
+	AU_MN_L =  log(AU_M)+AU_P_M_L/100;
+
+	[blockname='',name='AU_IBN_L']
+	AU_IBN_L =  log(AU_IB)+AU_P_IB_L/100;
+
 	[blockname='',name='AU_W']
 	diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)+au_w_slack*AU_U_GAP(-1)-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;
 
@@ -2499,6 +2508,9 @@ model;
 
 	[blockname='',name='AU_YHAT_SAT_SUM_REP']
 	AU_YHAT_SAT_SUM_REP =  AU_YHAT_SVC_REP+AU_YHAT_CST_REP+AU_YHAT_GDS_REP-AU_YHAT_NM_DEM;
+
+	[blockname='',name='AU_D_IAD_E']
+	AU_D_IAD_E =  AU_D_IAD_E(-1)+AU_IAD_E;
 
 	[blockname='',name='AU_YER', type='longrun']
 	AU_YER =  AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_G + AU_REST_DEM + res_AU_YER;
