@@ -51,6 +51,13 @@ session-executable with disclosure; wall WIDENING is the principal's.
 | **S8** | **The teardown segfault** — MATLAB exits 137 after `run_pf_gates_only`; time-boxed ≤ 1 session-hour, else accepted in writing under the report-token doctrine | diagnosed, or a dated written acceptance | **ACCEPTED IN WRITING §1.-232** (`research/s3_exhibits_2026-08-31/S8_TEARDOWN_ACCEPTANCE.md`): the stack is `_pthread_tsd_cleanup` in MATLAB's own `_pthread_exit` — no repo/Dynare frame, strictly post-report-write; re-opens only on a repo-frame stack or a pre-token crash |
 | **S9** | **Re-estimation phase opens** — *"recreate production first, then we re-estimate as we go"*: the §2A-class parked-gap specification questions AND the killed closure's design question (options (b)/(c)) become estimation questions here | the principal opens it; out of scope until S1–S5 seal | PARKED |
 
+## THE OVERNIGHT LADDER (2026-08-31 → 09-01)
+The T1–T12 ladder in `research/NEW_SESSION_PROMPT.md` extends this workflow under the
+principal's standing §A delegation (quoted there): T1 clean-checkout battery (exit leg 6),
+T2 provisional G10, T3 AU_N margin, T4 fiscal de-drift class, T5 NMK READD, T6 tier-3
+attribution, T7 parity-1 phase refresh, T8 Check X adjudication, T9 porting tranches
+(the time sink), T10 RDP current, T11 traps consolidated, T12 S9 re-estimation scope.
+
 ## THE EXIT CHECKLIST ("production ready" — do not declare it without all of these)
 1. Every structural wall passes or carries a dated ruling (W3e carries §1.-231's per-host
    adjudication; T7 remains S7's object).
