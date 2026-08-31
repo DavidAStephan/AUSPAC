@@ -124,6 +124,11 @@ AU_TAU_PAYG_tmp
 AU_HH_TARGET_tmp
 AU_HH_TARGET
 AU_YH_RATIO_tmp
+// ⭐⭐⭐ T16 / STAGE 8a: production's pv_yh (au_pac.mod:2753), the 15-leg belief-VAR PV literal.
+// It has NO companion counterpart -- production's var_c carries a_c_yh*yh_ratio_hat(-1) and no
+// PV term -- so this state is LIVE-ONLY: it is absent from esat_consumption's eqtags and from
+// pac_target_info, and it is cherrypicked into the joint model on its own name.
+AU_PV_YH
 // ⚠ AU_I_GAP, AU_I_GAP_LAG, AU_PI_GAP, AU_Y_GAP and AU_U_GAP ARE NO LONGER DECLARED HERE.
 // M3 STAGE C moves them to the SHARED BELIEF CORE, whose laws are production's own b_* block
 // with the FOUR-SECTOR VA distribution intact. This block's hand-rolled duplicates COLLAPSED
@@ -233,11 +238,16 @@ au_c_tw_i
 au_c_tw_pi
 au_c_tw_yh
 au_c_tw_tau
+// ⭐⭐⭐ T16 / STAGE 8a RETIRED au_c_tw_yh_live / au_c_tw_u_live / au_c_tw_y_live. They were
+// the three PV shares of the SEVEN-STATE reduced form in consumption.m, and AU_PV_YH replaces
+// the whole collapse with production's own literal at unit weight (a_c_yh = a_c_pv = 1 makes
+// production's income block EXACTLY pv_yh(-1)). A declared-but-unread name is what Check N S3
+// exists to catch, so they go with the chain that owned them -- the res_AU_I_GAP precedent above.
+// ⭑ The two survivors now hold the DIRECT c_hat legs alone (a_c_i/100, a_c_pi/100), which makes
+// them EQUAL to their belief twins -- production's live c_hat and companion var_c load a_c_i and
+// a_c_pi identically. consumption.m asserts that equality (CONTROL C-T16d).
 au_c_tw_i_live
 au_c_tw_pi_live
-au_c_tw_yh_live
-au_c_tw_u_live
-au_c_tw_y_live
 // ---- M6 STAGE 7 STEP G: production's income-composition tilts (au_pac.mod:2140) ----
 // ⭐ THESE FOUR SUM TO EXACTLY 1.0 (measured: 1 - sum = 0.0, bit-exact). That is an
 // ADDING-UP RESTRICTION, not a coincidence: the P1/F3 recomposition is a pure TILT of the
@@ -313,8 +323,7 @@ alpha_c_wb = 0.18;
 au_wb_l_launch = 0;   % placeholder — set by consumption.m to the dbase launch value of log(AU_HH_DIR) - AU_YSTAR_L
 // Placeholders only -- consumption.m SETS every one from the compiled model.
 au_c_tw_i = -0.01;  au_c_tw_pi = 0.01;  au_c_tw_yh = 1.0;  au_c_tw_tau = -0.24;
-au_c_tw_i_live = -0.01; au_c_tw_pi_live = 0.01; au_c_tw_yh_live = 0.09;
-au_c_tw_u_live = -0.0005; au_c_tw_y_live = 0.03;
+au_c_tw_i_live = -0.01; au_c_tw_pi_live = 0.01;
 // STEP G placeholders -- consumption.m SETS all four from model_object.json.
 beta_cl = 0.51; beta_ct = 0.27; beta_cp = 0.09; au_c_w = 0.12;
 // STEP G2 placeholders -- consumption.m SETS both from model_object.json.
@@ -571,6 +580,78 @@ model;
   // only (au_c_tw_y_live = a_c_yh*wpv(Y)); the live potential-level income leg is
   // stage-5 named work. Every other leg is identical in production's live and
   // belief c_hat. Cherrypicked via the Zimic rename idiom; the mint never sees it.
+  // ⭐⭐⭐ T16 / STAGE 8a — PRODUCTION'S pv_yh (au_pac.mod:2753), PORTED.
+  // ⭑ WHAT THIS OBJECT IS, DERIVED NOT ASSUMED. pv_yh is the discounted present value of the
+  // household income-ratio gap under production's INSULATED BELIEF VAR:
+  //     pv_yh_t = (1 - beta_c) * sum_k beta_c^k E_(t-1)[ yh_ratio_hat_(t+k) ]
+  //             = w' x_(t-1) ,  w' = (1 - beta_c) e_yh' (I - beta_c F)^-1 F
+  // with F the companion's reduced form. research/t16_2026-09-01/ reconstructs production's
+  // fifteen coefficients from that formula to max |diff| = 4.9e-13 (CONTROL P1), and the closed
+  // form on the dominant leg is exact by hand: (1-beta)*rho_yh_aux/(1-beta*rho_yh_aux)
+  // = 0.153374953520 against the literal's 0.153374953520.
+  //
+  // ⭐⭐ THE DESIGN FORK THE DRIVER NAMED IS NOT A FORK, AND THAT IS A MEASUREMENT.
+  // (a) copy production's literal vs (b) re-derive from the twin's own belief core: ROUTE T runs
+  // (b) over belief_core_eqns.inc's fifteen states + AU_YH_RATIO's companion law and returns
+  // (a)'s numbers to 4.9e-13 on every leg the twin can carry. §1.-136 FULL FIDELITY FIRST and
+  // internal consistency AGREE here, so the literal is written and the choice costs nothing.
+  // The reason is structural: the twin's core IS production's belief VAR, and Check B is what
+  // has been holding it there.
+  //
+  // ⛔⛔ WHAT IT REPLACES, AND WHY THAT IS NOT A SMALL THING. consumption.m built a HAND-MADE
+  // SEVEN-STATE reduced form ([YH Y U I ILAG PI TAU], a P48-era object that is NOT the belief
+  // core) and collapsed the PV into three parameters. Measured against production in its OWN
+  // convention and with Check B's own unit bridges: b_yhat_nm +46.4 %, b_i_gap +41.1 %,
+  // b_pi_au_gap +41.1 %, b_u_gap -37.3 %, and ELEVEN states it cannot see at all = 13.8 % of the
+  // PV weight mass (b_yhat_dw_gap alone 6.6 %). Separately it used wpv = (1-b)e'(I-bF)^-1 with
+  // NO trailing F -- the t-dated PV where production's is (t-1)-dated; on the own-AR leg the two
+  // differ by exactly 1/rho_yh_aux = 1.2759984688, verified to ten digits, which is what
+  // identifies that gap as a CONVENTION and not an error.
+  //
+  // ⚠⚠ UNITS (trap 40). Every cross-class bridge below is VISIBLE, and each is Check B's own
+  // adjudicated BRIDGE_CONST entry, not a fresh guess: u_gap / s_gap / s_gap_lag / yhat_us are
+  // PERCENT in the twin against production's FRACTION (=> /100); AU_DPCOM is FRACTION against
+  // production's PERCENT dln_pcom (=> *100). pi_au_gap, i_gap, yhat_nm, q_m_gap, yhat_nmk_gap,
+  // yhat_dw_gap and yh_ratio_hat need NO bridge -- same class both sides.
+  //
+  // ⛔⛔ THREE OF PRODUCTION'S FIFTEEN LEGS ARE REFUSED, EACH CITING AN UPHELD RULING.
+  //   b_g_gap (1.620 % of sum|coef|) -- frozen_states_pin.txt:17 rules the bridge question
+  //     INCOMMENSURABLE BETWEEN TWO PRODUCTION OBJECTS (g_dem_gap PERCENT vs b_g_gap FRACTION)
+  //     and says reopening it "needs a RULING ABOUT PRODUCTION, which is READ-ONLY". So the leg
+  //     is written against the FROZEN varexo AU_G_GAP, which IS the b_g_gap slot in production's
+  //     own units and therefore needs NO bridge choice. It contributes EXACTLY 0.000e+00 to any
+  //     IRF (Check F's measured founding fact) but keeps production's shape and comes alive by
+  //     itself if the slot is ever unfrozen -- trap 11's idiom, both objects exist.
+  //   pi_m (0.002 %) -- NOT written. The joint model's AU_PI_M is a varexo whose zero is NOT
+  //     pi_ss_au, so the literal's DEVIATION form (pi_m(-1) - pi_ss_au) has no faithful joint
+  //     reading: writing it injects a CONSTANT -2.95e-06 into an equation whose steady state
+  //     must be 0 (au_pac.mod:3531 "pv_yh = 0 at SS (gap model)"). Refused for 0.002 % of mass.
+  //   piQ (0.0001 %) -- NOT written. DATA blocker, belief_core_decl.inc names it: the twin's
+  //     AU_PQ is au_cpi, not a non-mining VA deflator.
+  // => coefficient mass WRITTEN 99.998 % ; mass that can MOVE 98.378 %. Both are reported,
+  // because Check F's F2 exists to keep exactly that distinction visible.
+  //
+  // ⛔ THE STATES READ ARE LIVE, NOT BELIEF -- INHERITED, NOT INTRODUCED. Production's pv_yh
+  // reads the insulated b_* states; the twin's joint model carries none (Design II keeps the
+  // core mint-only, Check C NC4). So this equation reads the twin's LIVE states of the same
+  // name -- which is EXACTLY what the collapse it replaces already did (au_c_tw_*_live multiply
+  // live joint states). The port inherits the substitution rather than creating it, and it is
+  // why coverage_map_pin.txt adjudicates this row PARTIAL and COVERAGE does NOT move.
+  [name='AU_PV_YH']
+  AU_PV_YH = +0.153374953520*AU_YH_RATIO(-1)
+           + 0.047939909352*AU_YHAT_NM(-1)
+           - 0.033395127595*(AU_U_GAP(-1)/100)
+           + 0.022209168407*AU_YHAT_DW_GAP(-1)
+           + 0.007222000817*AU_QM_GAP(-1)
+           + 0.006295684247*(AU_YHAT_US(-1)/100)
+           + 0.005754057174*AU_YHAT_NMK_GAP(-1)
+           + 0.004584151597*AU_G_GAP(-1)
+           - 0.001728858060*AU_I_GAP(-1)
+           + 0.000202790341*AU_PI_GAP(-1)
+           - 0.000246045400*(AU_S_GAP_LAG(-1)/100)
+           + 0.000046643678*(AU_S_GAP(-1)/100)
+           + 0.000001455582*(100*AU_DPCOM(-1));
+
   [name='AU_HH_TARGET_LIVE', rename='AU_HH_TARGET_tmp->AU_HH_TARGET']
   // ⚠ THIS EQUATION's COEFFICIENTS ARE UNCHANGED IN VALUE: only the parameter NAMES move, and
   // consumption.m sets each *_live to exactly what the shared parameter held before.
@@ -584,17 +665,30 @@ model;
   // their target legs (pe_c_ygap, pe_c_ugap), taking the joint model 153 -> 151 endogenous.
   // ⇒ Expect IRFs to move. TOTALGAP is NOT measured by the block check and is unknown until the
   // full battery runs (workflow §5 predicts it worsens; that is recorded, not gating).
+  // ⭐⭐⭐ T16 / STAGE 8a REWROTE THE INCOME LEG OF THIS EQUATION, AND IT IS A SIMPLIFICATION.
+  // Production's LIVE c_hat (au_pac.mod:2140) carries
+  //     + yh_ratio_hat(-1)*a_c_yh + a_c_yh*a_c_pv*(pv_yh(-1) - yh_ratio_hat(-1))
+  // and BOTH parameters are 1 in the compiled model, so that block collapses ALGEBRAICALLY to
+  // EXACTLY pv_yh(-1) at unit weight. consumption.m asserts a_c_yh == a_c_pv == 1 against the
+  // compiled model (CONTROL C-T16a) and aborts if either moves, because the whole port rests
+  // on that identity.
+  // ⇒ THREE parameters retire (au_c_tw_yh_live / au_c_tw_y_live / au_c_tw_u_live -- the PV
+  // shares of the seven-state chain) and ONE state at unit weight replaces them. The M5 STEP E
+  // judgement call recorded here -- which series au_c_tw_y_live should multiply -- is RESOLVED
+  // rather than re-argued: production's literal names its own states, so the question of which
+  // twin series carries a collapsed pv weight no longer arises.
+  // ⭑ THE TWO SURVIVORS NOW HOLD THE DIRECT c_hat LEGS ALONE, a_c_i/100 and a_c_pi/100, which
+  // makes them EQUAL to their belief twins au_c_tw_i / au_c_tw_pi -- production's live c_hat and
+  // its companion var_c load a_c_i and a_c_pi identically (aux_consumption.mod:96-97).
+  // consumption.m asserts that equality (CONTROL C-T16d); it fires if production's two loadings
+  // ever diverge.
+  // ⚠ ONE LAG IS RECOVERED, NOT TWO. Production's EC reads c_hat(-1), c_hat reads pv_yh(-1) and
+  // pv_yh reads its states at (-1) => x_(t-3). Before this step the twin's target read its states
+  // CONTEMPORANEOUSLY, so its EC saw x_(t-1); it now sees x_(t-2). The remaining one-lag seam is
+  // G23, which is this equation's pre-existing contemporaneous-regressor shape and is NOT this
+  // step's to close.
   AU_HH_TARGET_tmp = AU_HH_OCOR_L + au_c_tw_i_live*AU_I_GAP + au_c_tw_pi_live*AU_PI_GAP
-  // ⭑⭑⭑ M5 STEP E, AND THIS IS THE STEP'S ONE GENUINE JUDGEMENT CALL. au_c_tw_y_live =
-  // a_c_yh*wpv(iY) (consumption.m:310), and the `iY` state in that pv chain is unambiguously
-  // b_yhat_nm: its row is A1(iY,[iY iI iPI]) = [lambda_q, -sigma_q, sigma_q] (consumption.m:269),
-  // which is b_yhat_nm's law (au_pac.mod:2075) and no other state's. Leaving this on AU_Y_GAP
-  // after the split would multiply a pv weight by a SERIES DIFFERENT FROM THE STATE WHOSE LAW
-  // GENERATED THAT WEIGHT. ⚠ It is a LIVE-model change and is disclosed as one, not free.
-  // ⚠ NOT touched: A1(iYH,iY) still carries the retired collapsed w_qn_c_sum = 0.9787
-  // (consumption.m:268, disclosed at :78). Re-pointing the STATE is this step; re-weighting the
-  // pv chain is not, and folding one into the other would hide it.
-               + au_c_tw_yh_live*AU_YH_RATIO + au_c_tw_y_live*AU_YHAT_NM + au_c_tw_u_live*AU_U_GAP
+               + AU_PV_YH
                + au_c_tw_tau*AU_TAU_PAYG_GAP
   // ⭑⭑⭑ M6 STAGE 7 STEP G — PRODUCTION'S FOUR INCOME-COMPOSITION TILTS (au_pac.mod:2140):
   //     + a_c_w  *(wealth_gap(-1)      - yh_inc_agg(-1))

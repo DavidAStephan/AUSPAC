@@ -1,0 +1,51 @@
+========================================================================================================
+T16 STEP 1 -- ROUTE T (twin belief core, 16 states) and ROUTE C (today's 7-state collapse)
+========================================================================================================
+ROUTE T weights converted to PRODUCTION units via the core's own VISIBLE bridges
+  (w_prod[k] = w_twin[k] * D_k ; D = 100 for u/s/s_lag/yhat_us, 1/100 for dpcom, else 1)
+
+production leg                 literal  ROUTE T (prod units)     abs diff        rel
+b_yhat_nm               0.047939909352        0.047939909352    -1.01e-13   2.11e-12
+b_g_gap                 0.004584151597        0.004584151597    -1.74e-13   3.79e-11
+b_s_gap                 0.000046643678        0.000046643678    -3.68e-13   7.88e-09
+b_s_gap_lag            -0.000246045400       -0.000246045400     4.90e-13   1.99e-09
+b_q_m_gap               0.007222000817        0.007222000817    -3.85e-13   5.33e-11
+b_yhat_nmk_gap          0.005754057174        0.005754057174     3.28e-13   5.71e-11
+b_yhat_dw_gap           0.022209168407        0.022209168407     4.48e-13   2.02e-11
+b_i_gap                -0.001728858060       -0.001728858060    -3.18e-13   1.84e-10
+b_i_gap_lag        (absent from literal)        0.000000000000                        
+b_pi_au_gap             0.000202790341        0.000202790341    -2.43e-13   1.20e-09
+b_u_gap                -0.033395127595       -0.033395127595    -1.68e-13   5.02e-12
+b_yhat_us               0.006295684247        0.006295684247     4.62e-13   7.33e-11
+pi_m_dev                0.000004717580        0.000004717580     2.80e-13   5.94e-08
+dln_pcom                0.000001455582        0.000001455582    -2.02e-14   1.39e-08
+pibar_dev          (absent from literal)       -0.000031915544                        
+yh_ratio_hat            0.153374953520        0.153374953520    -2.24e-13   1.46e-12
+piQ_dev                -0.000000200157       NOT IN THE TWIN   <- the DATA blocker
+
+ROUTE T: max|abs diff| vs literal = 4.899e-13 ; sum|diff| = 4.008e-12 = 0.0000 % of sum|literal| (0.283005764)
+
+--------------------------------------------------------------------------------------------------------
+ROUTE C -- what the twin runs TODAY (consumption.m:265-277)
+--------------------------------------------------------------------------------------------------------
+state                      ROUTE C weight             literal   ratio C/literal
+YH(=yh_ratio_hat)          0.195706205844      0.153374953520            1.2760
+Y(=b_yhat_nm)              0.066682614981      0.047939909352            1.3910
+U(=b_u_gap)               -0.000198972663     -0.033395127595            0.0060
+I(=b_i_gap)               -0.002318140272     -0.001728858060            1.3409
+ILAG                       0.000000000000                 n/a               nan
+PI(=b_pi_au_gap)           0.000271911539      0.000202790341            1.3409
+TAU                        0.000000000000                 n/a               nan
+
+STATES ROUTE C CANNOT SEE AT ALL (present in the literal, absent from the 7-state F):
+   b_g_gap            +0.004584151597   ( 1.620 % of |coef| mass)
+   b_s_gap            +0.000046643678   ( 0.016 % of |coef| mass)
+   b_s_gap_lag        -0.000246045400   ( 0.087 % of |coef| mass)
+   b_q_m_gap          +0.007222000817   ( 2.552 % of |coef| mass)
+   b_yhat_nmk_gap     +0.005754057174   ( 2.033 % of |coef| mass)
+   b_yhat_dw_gap      +0.022209168407   ( 7.848 % of |coef| mass)
+   b_yhat_us          +0.006295684247   ( 2.225 % of |coef| mass)
+   piQ_dev            -0.000000200157   ( 0.000 % of |coef| mass)
+   pi_m_dev           +0.000004717580   ( 0.002 % of |coef| mass)
+   dln_pcom           +0.000001455582   ( 0.001 % of |coef| mass)
+   => 10 states, 16.383 % of the literal's coefficient mass

@@ -228,3 +228,58 @@ production's favour** — which is exactly the input the principal needs to deci
 | `dd_twin/r1_native.m` | the instrument, default-off and asserted inert |
 
 **S9 R1: COMPLETE — the decision table is the principal's.**
+
+---
+
+# ⭐⭐⭐ APPENDED 2026-09-01 (T17) — THE FOUR BLOCKED ROWS, RE-OPENED WITH THE NUMBERS
+
+**Nothing above is rewritten.** Every verdict in this file was correct on the evidence available
+when it was made, and the reason those four rows read BLOCKED is recorded there as it stood.
+This section adds what changed, and it is not a new measurement — it is a **correction to a
+premise**.
+
+## The premise that was wrong
+
+This table's blocker, carried forward into the session driver and into `MEMORY.md`, was:
+
+> `pac.estimate.nls` returns **NO standard errors** ⇒ no significance evidence on ANY
+> adjustment-cost speed. **R2 cannot begin on the PAC hosts.**
+
+`+pac/+estimate/nls.m` (Dynare 7.0) computes a **White–Domowitz HAC covariance** at lines 224-238,
+stores `oo_.pac.<model>.covariance` and `.student` at 247-248, and **prints** `Estimates` /
+`t-statistic` / `Std. Error` via `dyn_table` at 266-268. The block runs **after** the optimiser
+branch, so it applies to `'annealing'` too. The scoping cited line 244 (`.residual`); the
+covariance is five lines below it. ⭐ **The t-statistics were already printed in
+`dd_twin/T15A_pilot.log` — this session's own predecessor battery — for all five PAC hosts.**
+
+## What the numbers decide
+
+Full table, method and limits: `research/t16_2026-09-01/FINDINGS_T17_NLS_INFERENCE.md`.
+`z = (ported − native)/se`.
+
+| row | native EC speed | se | t_nat | ported | z | verdict |
+|---|---|---|---|---|---|---|
+| `business_inv` | 0.024752 | 0.023164 | 1.07 | 0.0960 | +3.08 | **KEEP PORTED — decided** |
+| `dwelling` | 0.069316 | 0.047502 | 1.46 | 0.5397 | +9.90 | **KEEP PORTED — decided** |
+| `employment` | 0.046719 | 0.031151 | 1.50 | 0.5034 | +14.66 | **KEEP PORTED — decided** |
+| `mining` | 0.013531 | 0.003905 | **3.47** | 0.1269 | **+29.03** | ⚖ **ESCALATED to the principal** |
+
+**Three of the four decide KEEP-PORTED, and for a measured reason rather than an absent one:** the
+twin's own data cannot distinguish those three speeds from zero, so under the 2026-06-14 doctrine
+they cannot bind against production's value. That is a stronger KEEP than R1 could write.
+
+`mining` is the single row where the twin's data is both **informative** (t = 3.47) and in
+**conflict** with the ported value. It joins the packet, it does not move: §1.-136 FULL FIDELITY
+FIRST is a standing ruling and needs one line from the principal.
+
+⭐ **AND ONE ROW THIS TABLE NEVER SCOPED.** `prices` (`au_ecm_pac_pq`) also has a **significant**
+native estimate (t = 2.71) rejecting its ported value (z = +10.0). It was not among R1's four
+because R1 scoped the PAC *adjustment-cost* hosts; it belongs beside `mining` in the packet.
+
+⇒ **the re-estimation candidate set is three legs, not one:** `policy`'s inflation leg (R1's own
+pick, t = +3.03), `mining`'s EC speed, and `prices`' EC speed.
+
+⚠ **Read `FINDINGS_T17_NLS_INFERENCE.md` §4 before acting on any of it.** `z` is a ONE-SAMPLE
+statistic and overstates; native and ported are not estimates of the same object; `'annealing'` is
+seeded but not global; and §1.-237's own lesson — *a closer leg is not fidelity* — applies with
+force, since `mining`'s native speed is a **9.4× slower** error correction than the ported one.

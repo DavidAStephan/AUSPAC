@@ -1,0 +1,41 @@
+====================================================================================================
+T16 STEP 1 -- RECONSTRUCTING production's pv_yh LITERAL FROM THE BELIEF COMPANION
+====================================================================================================
+beta_c = 0.95   states = 17   [stated] au_pac.mod:2074-2109 + aux_consumption.mod
+
+ANALYTIC PRE-CHECK  (1-beta)*rho_yh/(1-beta*rho_yh) = 0.153374953520
+                    literal yh_ratio_hat coefficient = 0.153374953520
+                    |diff| = 2.238e-13   MATCH
+  (yh_ratio_hat has no feedback INTO the companion, so its own PV weight is closed-form.)
+
+ROUTE P variant [var_yh non-mining weight = w_qn_nm+w_qn_ag (satellite 0.6043)]
+    max |abs diff| over the 15 legs = 4.899e-13   max |rel diff| = 1.499e-06
+ROUTE P variant [var_yh non-mining weight = w_qn_nm alone (compiled 0.5830)]
+    max |abs diff| over the 15 legs = 1.273e-03   max |rel diff| = 2.656e-02
+
+----------------------------------------------------------------------------------------------------
+ROUTE P -- THE CONTROL, best variant: var_yh non-mining weight = w_qn_nm+w_qn_ag (satellite 0.6043)
+----------------------------------------------------------------------------------------------------
+leg                 literal (au_pac.mod:2753)          reconstructed      abs diff        rel
+b_g_gap                        0.004584151597         0.004584151597     -1.74e-13   3.79e-11
+b_s_gap                        0.000046643678         0.000046643678     -3.68e-13   7.88e-09
+b_s_gap_lag                   -0.000246045400        -0.000246045400      4.90e-13   1.99e-09
+b_yhat_nm                      0.047939909352         0.047939909352     -1.01e-13   2.11e-12
+b_q_m_gap                      0.007222000817         0.007222000817     -3.85e-13   5.33e-11
+b_yhat_nmk_gap                 0.005754057174         0.005754057174      3.28e-13   5.71e-11
+b_yhat_dw_gap                  0.022209168407         0.022209168407      4.48e-13   2.02e-11
+b_i_gap                       -0.001728858060        -0.001728858060     -3.18e-13   1.84e-10
+b_pi_au_gap                    0.000202790341         0.000202790341     -2.43e-13   1.20e-09
+b_u_gap                       -0.033395127595        -0.033395127595     -1.68e-13   5.02e-12
+b_yhat_us                      0.006295684247         0.006295684247      4.62e-13   7.33e-11
+piQ_dev                       -0.000000200157        -0.000000200157      3.00e-13   1.50e-06
+pi_m_dev                       0.000004717580         0.000004717580      2.80e-13   5.94e-08
+dln_pcom                       0.000001455582         0.000001455582     -2.02e-14   1.39e-08
+yh_ratio_hat                   0.153374953520         0.153374953520     -2.24e-13   1.46e-12
+
+legs present in the companion but ABSENT from the literal (should be ~0):
+  b_i_gap_lag        reconstructed = 0.000000000000e+00
+  pibar_dev          reconstructed = -3.158481315914e-05
+
+CONTROL P1  max|abs diff| = 4.899e-13  vs tolerance 1e-09  ==> PASS
+sum |literal coefficients| = 0.283005763507

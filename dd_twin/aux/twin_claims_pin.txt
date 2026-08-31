@@ -300,3 +300,18 @@ TRUE   dd_twin/blocks/prices.m|AU_P_STAR_L|ef324fd514   # "AU_P_STAR_L carries (
 SCOPED dd_twin/model/pf_termpe.m|AU_ELS_L|48229ebcba   # ⛔ CORRECTED BEFORE IT WAS TRUSTED. My comment called AU_ELS_L "the EXOGENOUS effective-labour-supply trend" and CHECK T REFUTED THAT IN THE SAME RUN: [class X] closure reaches endogenous AU_UBAR_EFF and AU_USTAR_GAP, i.e. it is wired to the NAIRU block and is NOT exogenous in the reference graph. The comment is rewritten. What survives is the narrower claim the derivation actually needs and which IS measured: on the NO-SHOCK 2T=400 path AU_ELS_L's drift is 5.302e-03 in all four windows (spread 0.00, printed twice in pf_phase2_report's own table), and pf_termpe asserts std(dE) < 1e-9 at run time so it REFUSES rather than pinning a wrong PE* if that ever stops holding. SCOPED because the surviving statement is about a measured path property, not about what drives AU_ELS_L in the joint model. ⭑ The distinction is load-bearing: a no-shock BGP rate is exactly the right anchor for a terminal condition even if the series is endogenous under shocks -- but calling it exogenous would have invited someone to assume it cannot move at all.
 SCOPED      dd_twin/blocks/prices.m|AU_W|a0b7de9a83                          # T13: the claim is that the twin has no variable holding production's PI_W (a rate); AU_W is the wage LEVEL and the rate is 100*diff(log(AU_W)) — it is a UNITS statement, not a claim about AU_W's drivers
 SCOPED      dd_twin/blocks/prices.mod|AU_W|02f0dc092b                        # T13: same claim in the .mod — a UNITS statement about pi_w's absence as a variable, not about AU_W's drivers; wages.mod:49 is quoted as its source
+
+# ⭐⭐⭐ T16 / STAGE 8a (2026-09-01) — FOUR CLAIMS ABOUT AU_PV_YH, ALL SCOPED. Check T flagged
+# them [class D] because AU_PV_YH plainly HAS thirteen drivers in the joint model. None of the
+# four says otherwise: each is about a DIFFERENT model (production's companion) or a DIFFERENT
+# file (the cherrypicked model.inc). Detection being over-inclusive on exactly this shape is the
+# guard behaving as designed, so they are adjudicated once here rather than reworded to hide.
+# ⭑ THE SUBSTANTIVE CLAIM IS VERIFIED, NOT ASSERTED: `pv` occurs ONCE in the whole of
+# dynare/aux/aux_consumption.mod, at :88, and it is a COMMENT recording c_hat:pv_yh as a pinned
+# MISSING-OK forward object. Production's companion var_c (:232) carries a_c_yh*yh_ratio_hat(-1)
+# and no PV term whatever. That asymmetry is production's own Zimic split and it is the reason
+# AU_PV_YH goes into the LIVE target and must never enter the BELIEF one.
+SCOPED dd_twin/blocks/consumption.m|AU_PV_YH|ca966a236b   # the retirement note for au_c_tw_y_live: "the collapsed weight has no meaning" is a claim about a PARAMETER that no longer exists, not about AU_PV_YH's drivers.
+SCOPED dd_twin/blocks/consumption.m|AU_PV_YH|b9455aab94   # "production's pv_yh is LIVE-ONLY -- var_c has no PV term" — a claim about PRODUCTION'S COMPANION (aux_consumption.mod:232), verified above. It is the justification for cherrypicking AU_PV_YH, and it says nothing about the twin's joint reference graph.
+SCOPED dd_twin/blocks/consumption.m|AU_PV_YH|8cb4e0c04e   # CONTROL C-T16c(1): "the BELIEF target must NOT read it". A claim about which of the twin's TWO target equations may read AU_PV_YH — and it is enforced by a regex assert in the same file, so it is a control, not prose.
+SCOPED dd_twin/blocks/consumption.m|AU_PV_YH|16feeb235b   # CONTROL C-T16c(2): the abort text for the OPPOSITE failure — AU_PV_YH ABSENT from the cherrypicked consumption/model.inc (Check F's F3 leak). A claim about a FILE's contents, asserted at run time to be FALSE.

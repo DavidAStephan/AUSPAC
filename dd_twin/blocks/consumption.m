@@ -314,13 +314,13 @@ bc_ok = abs(pval('bc_a1_i') - pprod('a1_i')) < 1e-12 ...
      && abs(pval('bc_w_qn_nmk') - pprod('w_qn_nmk')) < 1e-12 ...
      && abs(pval('bc_w_qn_dw')  - pprod('w_qn_dw'))  < 1e-12;
 assert(bc_ok, 'belief core: a generated coefficient does not match the compiled production model — regenerate with make_belief_core.py');
-% ⭑⭑⭑ AND THE ONE THIS BLOCK OWES THAT THE OTHERS DO NOT. The pv chain above still runs on the
-% SEVEN-STATE reduced form built from `bel`, deliberately: it sets the LIVE target weights
-% au_c_tw_*_live, and re-deriving it on the fourteen-state core would move the joint model's
-% live target as a SIDE EFFECT, so the belief-side experiment would stop being single-variable
-% (the discipline consumption.mod records for M2). The price of keeping it is that `bel` and the
-% core's bc_* are two copies of the same ten numbers, so they are asserted EQUAL here -- the
-% MATLAB half of what dd_twin/aux/nc_m3c_control.py's L2 leg checks offline before any edit.
+% ⭑⭑⭑ [superseded 2026-09-01 by T16 / STAGE 8a] What stood here recorded a DEBT: the pv chain
+% ran on a SEVEN-STATE reduced form built from `bel` rather than on the core, deliberately, so
+% that the belief-side experiment stayed single-variable. ⭐ THAT PARAGRAPH NAMED ITS OWN ENDING
+% CONDITION and STAGE 8a met it -- the chain is retired and AU_PV_YH carries production's own
+% literal. `bel` survives only as the offline copy of ten core coefficients, still asserted EQUAL
+% below because a generated file that stops being regenerated is the hazard the twin's guards
+% exist for -- the MATLAB half of what dd_twin/aux/nc_m3c_control.py's L2 leg checks.
 belmap = {'lambda_q','bc_lambda_q'; 'sigma_q','bc_sigma_q'; 'a1_i','bc_a1_i'; 'a2_i','bc_a2_i'; ...
           'alpha_i_belief','bc_alpha_i_belief'; 'beta_u_belief','bc_beta_u_belief'; ...
           'lambda_pi_belief','bc_lambda_pi_belief'; 'kappa_pi_belief','bc_kappa_pi_belief'; ...
@@ -342,34 +342,185 @@ dbase = dyn_ols(dbase, {'AU_HH_OCOR_TARGET', 'AU_HH_OCOR_L'}, {'AU_HH_OCOR_TARGE
 sur(dbase, {'au_hh_ocor_drift', 'au_hh_ocor_ar_L1'}, ...
     {'AU_HH_OCOR_L'}, 'AU_HH_OCOR_L', true, rangeExtVar);
 
-% ---- pv-anchor weights from the PORTED companion (rule P48 E4) -----------------
-% Reduced form F = A0 \ A1 over x = [YH, Y, U, I, ILAG, PI, TAU] (contemporaneous
-% legs in A0: Okun in the U row, slack in the I row). wpv' = (1-beta) e_yh'
-% inv(I - beta F) is the discounted forecast weight of the yh channel.
-betaC = pval('au_beta_discount_consumption');
-n  = 7; iYH=1; iY=2; iU=3; iI=4; iIL=5; iPI=6; iTAU=7;
-A0 = eye(n); A1 = zeros(n);
-A1(iYH,[iYH iY iU])   = [port.rho_yh_aux, port.a_yh_y*bel.w_qn_c_sum, port.a_yh_u/100];
-A1(iY, [iY iI iPI])   = [bel.lambda_q, -bel.sigma_q, bel.sigma_q];
-A0(iU, iY)            = -bel.au_okun_map;          % contemporaneous Okun
-A1(iU, iU)            = bel.rho_u_gap;
-A0(iI, iU)            = bel.beta_u_belief;          % contemporaneous slack
-A1(iI, [iI iIL iPI])  = [bel.a1_i, bel.a2_i, bel.alpha_i_belief];
-A1(iIL, iI)           = 1;
-A1(iPI, [iY iPI])     = [bel.kappa_pi_belief, bel.lambda_pi_belief];
-A1(iTAU, iTAU)        = port.rho_tau_PAYG;
-F   = A0 \ A1;
-wpv = (1 - betaC) * ((zeros(1,n) + (1:n == iYH)) / (eye(n) - betaC*F));
-assert(abs(wpv(iTAU)) < 1e-14, 'P48: the yh pv chain reached TAU — no such path exists in F; the map is wrong.');
-assert(abs(wpv(iIL)) < 1e-14 || bel.a2_i ~= 0, 'P48: pv weight on ILAG with a2_i = 0 — the map is wrong.');
+% ---- ⭐⭐⭐ T16 / STAGE 8a: THE SEVEN-STATE pv CHAIN IS RETIRED ------------------------------
+% What stood here was a HAND-MADE 7-state reduced form over x = [YH Y U I ILAG PI TAU] (a
+% P48-era object that was NOT the belief core), collapsing production's pv_yh into three
+% parameters. consumption.mod's AU_PV_YH now carries production's own 15-leg literal instead.
+% ⛔ THE CHAIN WAS NOT MERELY COARSE, IT WAS MEASURABLY WRONG. Compared against production in
+% its OWN convention and with Check B's own unit bridges (research/t16_2026-09-01/):
+%     b_yhat_nm +46.4 %, b_i_gap +41.1 %, b_pi_au_gap +41.1 %, b_u_gap -37.3 %,
+%     and ELEVEN states invisible to it = 13.8 % of the PV weight mass.
+% It also used wpv = (1-b)e'(I-bF)^-1 with NO trailing F -- the t-dated PV where production's
+% literal is (t-1)-dated. On the own-AR leg the two differ by EXACTLY 1/rho_yh_aux = 1.2759984688
+% (ten digits), which is what identifies that as a CONVENTION gap and not an arithmetic error.
+% ⭑ The last reader of `bel.w_qn_c_sum` = 0.9787 -- the collapsed weight that DROPS AGRICULTURE,
+% disclosed at :78 and at consumption.mod's C6 note -- goes with it. Nothing reads it now.
 
-% combined target-leg weights: direct production c_hat leg + a_c_yh * pv share
-% ---- LIVE target weights: EXACTLY what the shared parameters held before this step, so the
-% joint model is bit-unchanged and the experiment is single-variable on the belief side.
-set_param_value('au_c_tw_i_live',   direct_i   + a_c_yh*wpv(iI));
-set_param_value('au_c_tw_pi_live',  direct_pi  + a_c_yh*wpv(iPI));
-set_param_value('au_c_tw_yh_live',               a_c_yh*wpv(iYH));
-set_param_value('au_c_tw_u_live',                a_c_yh*wpv(iU));
+% ---- ⭐ CONTROL C-T16a — THE IDENTITY THE WHOLE PORT RESTS ON, ASSERTED AGAINST PRODUCTION.
+% Production's live c_hat income block is
+%     yh_ratio_hat(-1)*a_c_yh + a_c_yh*a_c_pv*(pv_yh(-1) - yh_ratio_hat(-1))
+% which collapses to EXACTLY pv_yh(-1) -- at unit weight -- IF AND ONLY IF a_c_yh = a_c_pv = 1.
+% AU_PV_YH enters AU_HH_TARGET_tmp at weight 1.0 on that ground alone, so if either parameter
+% ever moves in production the twin's target silently stops being production's. This aborts.
+assert(abs(pprod('a_c_yh') - 1) < 1e-12 && abs(pprod('a_c_pv') - 1) < 1e-12, ...
+    ['C-T16a: production a_c_yh = %.16g, a_c_pv = %.16g -- STAGE 8a wires AU_PV_YH at unit ' ...
+     'weight because their product collapses c_hat''s income block to pv_yh(-1) EXACTLY. ' ...
+     'With either off 1 the twin''s live target is no longer production''s and the literal ' ...
+     'must be re-derived.'], pprod('a_c_yh'), pprod('a_c_pv'));
+
+% ---- ⭐⭐ CONTROL C-T16b — RE-DERIVE PRODUCTION'S LITERAL FROM ITS BELIEF VAR, EVERY BUILD.
+% The thirteen coefficients in consumption.mod are hand-typed literals. A hand-typed literal that
+% silently drifts from the compiled model is this repository's DOMINANT failure mode, so the
+% derivation is re-run here rather than trusted: build the belief companion's reduced form F from
+% the COMPILED production parameters and form w' = (1-beta) e_yh' (I - beta F)^-1 F. Every written
+% coefficient must reproduce to 1e-11.
+% ⚠⚠ THE pi_m ROW IS REQUIRED AND THE FIRST DRAFT OF THIS CONTROL OMITTED IT — the control
+% FIRED on its author, in the block check, before any battery was spent. The reasoning that
+% failed was: "pi_m is a REFUSED leg, so its row cannot matter." That confuses a state's role as
+% a REGRESSOR of pv_yh with its role as a LAW in the companion. b_s_gap and b_s_gap_lag are both
+% WRITTEN legs and their ONLY route into pv_yh is var_pi_m's ERPT term
+% b_pm_s_belief*(s_gap(-1) - s_gap_lag(-1)); with the row absent both derive EXACTLY 0 and the
+% assert reported |d| = 2.46e-04 on b_s_gap_lag. Its two inputs live ONLY in aux_consumption.mod
+% and are already carried as the bc_* satellite reads asserted above.
+% ⭑ THE piQ ROW IS LEFT AT ZERO, AND THAT IS MEASURED RATHER THAN ASSUMED: piQ is fed by nothing
+% but itself, so its own AR moves only its own (refused) weight. Dropping the row changes all
+% THIRTEEN written legs by 0.000e+00 exactly, and moves the piQ weight -2.0016e-07 -> -3.8530e-08.
+% rho_piQ has no twin carrier because the core does not emit piQ (belief_core_decl.inc, DATA).
+pv_S = {'b_yhat_nm','b_g_gap','b_s_gap','b_s_gap_lag','b_q_m_gap','b_yhat_nmk_gap', ...
+        'b_yhat_dw_gap','b_i_gap','b_i_gap_lag','b_pi_au_gap','b_u_gap','b_yhat_us', ...
+        'piQ_dev','pi_m_dev','dln_pcom','pibar_dev','yh_ratio_hat'};
+pvix = containers.Map(pv_S, num2cell(1:numel(pv_S)));
+np = numel(pv_S); pvA0 = eye(np); pvA1 = zeros(np);
+pv_w_nm = pprod('w_qn_nm') + pprod('w_qn_ag');   % production's var_yh uses the SATELLITE w_qn_nm
+% ⭑ THAT CHOICE IS NOT FREE AND IT IS NOT ASSUMED: the same computation with the compiled
+% w_qn_nm = 0.5830 instead misses the literal by 1.27e-03 (2.66 %), so this control DISCRIMINATES
+% the convention rather than inheriting it.
+pvA1(pvix('b_yhat_nm'),  [pvix('b_yhat_nm') pvix('b_i_gap') pvix('b_pi_au_gap') pvix('b_yhat_us') pvix('b_g_gap')]) = ...
+    [pprod('lambda_q'), -pprod('sigma_q'), pprod('sigma_q'), pprod('delta'), pprod('phi_g_belief')];
+pvA1(pvix('b_g_gap'),     pvix('b_g_gap'))     = pprod('rho_g_belief');
+pvA1(pvix('b_s_gap'),     pvix('b_s_gap'))     = pprod('rho_s_belief');
+pvA1(pvix('b_s_gap_lag'), pvix('b_s_gap'))     = 1;
+pvA1(pvix('b_q_m_gap'),  [pvix('b_q_m_gap') pvix('dln_pcom') pvix('b_yhat_us')]) = ...
+    [pprod('rho_qm_belief'), pprod('psi_qm'), pprod('psi_qm_wd_belief')];
+pvA1(pvix('b_yhat_nmk_gap'), [pvix('b_yhat_nmk_gap') pvix('b_yhat_us') pvix('b_yhat_nm')]) = ...
+    [pprod('rho_nmk'), pprod('beta_nmk_xed'), pprod('beta_nmk_c')];
+pvA1(pvix('b_yhat_dw_gap'), pvix('b_yhat_dw_gap')) = pprod('rho_dw');
+pvA1(pvix('b_i_gap'), [pvix('b_i_gap') pvix('b_i_gap_lag') pvix('b_pi_au_gap')]) = ...
+    [pprod('a1_i'), pprod('a2_i'), pprod('alpha_i_belief')];
+pvA0(pvix('b_i_gap'), pvix('b_u_gap')) = pprod('beta_u_belief')*100;   % production's own *100
+pvA1(pvix('b_i_gap_lag'), pvix('b_i_gap')) = 1;
+pvA1(pvix('b_pi_au_gap'), [pvix('b_pi_au_gap') pvix('b_q_m_gap') pvix('b_yhat_nm') ...
+                           pvix('b_yhat_nmk_gap') pvix('b_yhat_dw_gap') pvix('piQ_dev') ...
+                           pvix('pi_m_dev') pvix('pibar_dev') pvix('dln_pcom')]) = ...
+    [pprod('lambda_pi_belief'), pprod('kappa_pi_belief')*pprod('w_qn_m'), ...
+     pprod('kappa_pi_belief')*pv_w_nm, pprod('kappa_pi_belief')*pprod('w_qn_nmk'), ...
+     pprod('kappa_pi_belief')*pprod('w_qn_dw'), pprod('alpha_pc_belief'), ...
+     pprod('beta_pc_m_belief'), -(pprod('alpha_pc_belief')+pprod('beta_pc_m_belief')), ...
+     pprod('gamma_oil_belief')];
+pvA1(pvix('b_u_gap'), pvix('b_u_gap')) = pprod('rho_u_gap');
+pvA0(pvix('b_u_gap'), [pvix('b_q_m_gap') pvix('b_yhat_nm') pvix('b_yhat_nmk_gap')]) = ...
+    -pprod('okun_coeff')*[pprod('w_okun_m'), pprod('w_okun_nm'), pprod('w_okun_nmk')];
+pvA1(pvix('b_yhat_us'), pvix('b_yhat_us')) = pprod('lambda_q_us_belief');
+pvA1(pvix('dln_pcom'),  pvix('dln_pcom'))  = pprod('rho_pcom');
+pvA1(pvix('pibar_dev'), pvix('pibar_dev')) = pprod('lambda_pibar');
+% pi_m_dev's LAW -- var_pi_m, aux_consumption.mod:216. REQUIRED: it is the only path from
+% b_s_gap / b_s_gap_lag into pv_yh (see the note above). Read from the block's own bc_* satellite
+% parameters, which the bc_ok assert above already ties to production.
+pvA1(pvix('pi_m_dev'), [pvix('pi_m_dev') pvix('b_s_gap') pvix('b_s_gap_lag')]) = ...
+    [pval('bc_rho_pm'), pval('bc_b_pm_s_belief'), -pval('bc_b_pm_s_belief')];
+% piQ_dev's row stays ZERO -- measured, not assumed: see the note above (0.000e+00 on all 13).
+pvE  = zeros(1,np); pvE(pvix('yh_ratio_hat')) = 1;
+pvA1(pvix('yh_ratio_hat'), [pvix('yh_ratio_hat') pvix('b_q_m_gap') pvix('b_yhat_nm') ...
+                            pvix('b_yhat_nmk_gap') pvix('b_yhat_dw_gap') pvix('b_u_gap')]) = ...
+    [pprod('rho_yh_aux'), pprod('a_yh_y')*pprod('w_qn_m'), pprod('a_yh_y')*pv_w_nm, ...
+     pprod('a_yh_y')*pprod('w_qn_nmk'), pprod('a_yh_y')*pprod('w_qn_dw'), pprod('a_yh_u')];
+pvF  = pvA0 \ pvA1;
+pvW  = (1 - pprod('beta_c')) * (pvE / (eye(np) - pprod('beta_c')*pvF)) * pvF;
+pv_written = { 'yh_ratio_hat',  +0.153374953520 ; 'b_yhat_nm',      +0.047939909352 ; ...
+               'b_u_gap',       -0.033395127595 ; 'b_yhat_dw_gap',  +0.022209168407 ; ...
+               'b_q_m_gap',     +0.007222000817 ; 'b_yhat_us',      +0.006295684247 ; ...
+               'b_yhat_nmk_gap',+0.005754057174 ; 'b_g_gap',        +0.004584151597 ; ...
+               'b_i_gap',       -0.001728858060 ; 'b_pi_au_gap',    +0.000202790341 ; ...
+               'b_s_gap_lag',   -0.000246045400 ; 'b_s_gap',        +0.000046643678 ; ...
+               'dln_pcom',      +0.000001455582 };
+for k = 1:size(pv_written,1)
+    d = pvW(pvix(pv_written{k,1})) - pv_written{k,2};
+    assert(abs(d) < 1e-11, ...
+        ['C-T16b: consumption.mod''s AU_PV_YH leg on %s is %.12f but production''s belief VAR ' ...
+         'derives %.12f (|d| = %.3e). The hand-typed literal has drifted from the compiled ' ...
+         'model -- re-derive it, do not adjust the tolerance.'], ...
+        pv_written{k,1}, pv_written{k,2}, pvW(pvix(pv_written{k,1})), d);
+end
+fprintf('C-T16b: all 13 written AU_PV_YH coefficients re-derived from the compiled belief VAR, max |d| = %.2e\n', ...
+    max(abs(cellfun(@(nm,v) pvW(pvix(nm)) - v, pv_written(:,1), pv_written(:,2)))));
+
+% ---- ⭐⭐⭐ T16 / STAGE 8a: AU_PV_YH's HISTORY. A new endogenous variable needs a dbase series,
+% and this one was found the hard way: the T16A battery aborted in calibrateresiduals with
+% "dseries::extract: Variable AU_PV_YH is not a member of o!" on BOTH the PF and the equivalence
+% legs. Every ported state carries a history built in its own block; this is that build.
+% ⭑ IT REUSES pv_written AND THE .mod's OWN BRIDGES, deliberately. Re-typing the thirteen
+% coefficients here would create a SECOND copy that could drift from consumption.mod silently --
+% the exact hazard C-T16b exists to stop one file up. The bridge column is the same visible
+% /100 and *100 the equation carries, and CONTROL C-T16e below re-reads them OUT OF THE .mod
+% rather than trusting this table.
+pv_hist = { 'yh_ratio_hat',  'AU_YH_RATIO',     1      ; ...
+            'b_yhat_nm',     'AU_YHAT_NM',      1      ; ...
+            'b_u_gap',       'AU_U_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_yhat_dw_gap', 'AU_YHAT_DW_GAP',  1      ; ...
+            'b_q_m_gap',     'AU_QM_GAP',       1      ; ...
+            'b_yhat_us',     'AU_YHAT_US',      1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_yhat_nmk_gap','AU_YHAT_NMK_GAP', 1      ; ...
+            'b_g_gap',       'AU_G_GAP',        1      ; ...
+            'b_i_gap',       'AU_I_GAP',        1      ; ...
+            'b_pi_au_gap',   'AU_PI_GAP',       1      ; ...
+            'b_s_gap_lag',   'AU_S_GAP_LAG',    1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_s_gap',       'AU_S_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION
+            'dln_pcom',      'AU_DPCOM',        100    };      % twin FRACTION / prod PERCENT
+assert(size(pv_hist,1) == size(pv_written,1), ...
+    'C-T16e: the AU_PV_YH history map has %d legs and the validated literal has %d.', ...
+    size(pv_hist,1), size(pv_written,1));
+pv_data = zeros(size(dbase.AU_YH_RATIO.data));
+for k = 1:size(pv_hist,1)
+    kk = strcmp(pv_written(:,1), pv_hist{k,1});
+    assert(any(kk), 'C-T16e: history leg %s is not one of the validated coefficients.', pv_hist{k,1});
+    xk = dbase.(pv_hist{k,2}).data;
+    pv_data = pv_data + pv_written{kk,2} * pv_hist{k,3} * [NaN; xk(1:end-1)];
+end
+dbase.AU_PV_YH = dseries(pv_data, dbase.dates(1), 'AU_PV_YH');
+
+% ---- ⭐⭐ CONTROL C-T16e: THE HISTORY AND THE EQUATION MUST BE THE SAME OBJECT.
+% Parse consumption.mod's AU_PV_YH equation and check, leg by leg, that the coefficient and the
+% bridge used to build the history are the ones the model will actually run. Two copies of a
+% thirteen-term literal is precisely how a history silently stops describing its own equation --
+% and a wrong history does not abort, it just makes calibrateresiduals hand the solver a
+% residual that absorbs the difference. This is the control that can see that.
+% ⚠ trap 56: patterns built by CONCATENATION, never sprintf.
+pv_mod  = fileread('consumption.mod');
+pv_eqn  = regexp(pv_mod, ['\[name=''AU_PV_YH''\]\s*AU_PV_YH\s*=(.*?);'], 'tokens', 'once');
+assert(~isempty(pv_eqn), 'C-T16e: could not locate the AU_PV_YH equation in consumption.mod.');
+pv_eqn = regexprep(pv_eqn{1}, '\s+', '');
+for k = 1:size(pv_hist,1)
+    kk   = strcmp(pv_written(:,1), pv_hist{k,1});
+    cf   = pv_written{kk,2};
+    vnm  = pv_hist{k,2};
+    br   = pv_hist{k,3};
+    if br == 1,        frag = [vnm '(-1)'];
+    elseif br == 1/100, frag = ['(' vnm '(-1)/100)'];
+    else,               frag = ['(100*' vnm '(-1))'];
+    end
+    num  = sprintf('%.12f', abs(cf));
+    want = [num '*' frag];
+    assert(contains(pv_eqn, want), ...
+        ['C-T16e: consumption.mod''s AU_PV_YH equation does not contain the term `%s` that this ' ...
+         'history build assumes. The dbase series and the equation have DIVERGED -- fix whichever ' ...
+         'is wrong, do not relax the test.'], want);
+end
+fprintf('C-T16e: AU_PV_YH history built from the SAME 13 coefficients and bridges the .mod runs\n');
+
+% combined target-leg weights: the DIRECT production c_hat legs alone. The pv share is GONE from
+% every one of them -- AU_PV_YH carries it as a state now.
+set_param_value('au_c_tw_i_live',   direct_i);
+set_param_value('au_c_tw_pi_live',  direct_pi);
 
 % ---- ⭑⭑⭑ BELIEF target weights: production's COMPANION var_c, PORTED, no pv chain.
 % The companion has NO pv collapse -- that is the LIVE form's construction -- so the belief
@@ -389,9 +540,21 @@ assert(abs(pval('au_c_tw_i')  - pprod('a_c_i')/100)  < 1e-15 && ...
 % ⚠ a_c_y = 0 and a_c_u = 0 in the COMPANION, so those legs are GONE from the belief target.
 % direct_y is retained ONLY to size the disclosure in the report below; it is not wired.
 assert(pprod('a_c_u') == 0, 'M2/c: a_c_u came alive in the compiled model -- port it.');
-% P49: the LIVE target's y leg — pv chain only (the belief a_c_y combo stays in
-% the MINT target above; the live potential-level income leg is stage-5 work).
-set_param_value('au_c_tw_y_live', a_c_yh*wpv(iY));
+% ⛔ au_c_tw_y_live IS RETIRED WITH THE CHAIN (T16 / STAGE 8a). It was a_c_yh*wpv(iY), the pv
+% share the 7-state form put on b_yhat_nm; AU_PV_YH now loads that state at production's own
+% +0.047939909352 and the collapsed weight has no meaning. The M5 STEP E judgement call about
+% WHICH series it should multiply is resolved rather than re-argued -- production's literal names
+% its own states.
+% ---- ⭐ CONTROL C-T16d: the two surviving *_live weights now hold the DIRECT legs alone, so they
+% must EQUAL their belief twins. Production's live c_hat and its companion var_c load a_c_i and
+% a_c_pi identically (aux_consumption.mod:96-97), so any inequality means one of the two sides
+% stopped being production's.
+assert(abs(pval('au_c_tw_i_live')  - pval('au_c_tw_i'))  < 1e-15 && ...
+       abs(pval('au_c_tw_pi_live') - pval('au_c_tw_pi')) < 1e-15, ...
+    ['C-T16d: after STAGE 8a the live and belief rate/inflation target weights must coincide ' ...
+     '(both are the DIRECT c_hat legs a_c_i/100, a_c_pi/100); got live %.16g/%.16g vs belief ' ...
+     '%.16g/%.16g.'], pval('au_c_tw_i_live'), pval('au_c_tw_pi_live'), ...
+     pval('au_c_tw_i'), pval('au_c_tw_pi'));
 % ⛔ au_c_tw_y / au_c_tw_u are RETIRED with the belief legs they carried (companion
 % a_c_y = a_c_u = 0). A declared-but-unread parameter is what Check N S3 exists to catch.
 
@@ -707,19 +870,23 @@ fprintf(fid, '   carries the FOUR-SECTOR VA combination, not the collapse onto A
 fprintf(fid, '   w_qn_c_sum = %.10f DROPPED AGRICULTURE; the satellite''s own w_qn_nm = 0.6043 is the\n', bel.w_qn_c_sum);
 fprintf(fid, '   compiled w_qn_nm + w_qn_ag = %.10f + %.10f EXACTLY, and the five weights sum to %.16f.\n', ...
         pprod('w_qn_nm'), pprod('w_qn_ag'), pprod('w_qn_m')+pprod('w_qn_nm')+pprod('w_qn_ag')+pprod('w_qn_nmk')+pprod('w_qn_dw'));
-fprintf(fid, '   ⛔ RECORDED, NOT FIXED: the SEVEN-STATE pv chain that sets au_c_tw_*_live still uses\n');
-fprintf(fid, '   the collapsed w_qn_c_sum, deliberately — moving it would change the joint model''s LIVE\n');
-fprintf(fid, '   target as a side effect and this step would stop being single-variable on the belief\n');
-fprintf(fid, '   side. Its whole effect is on the four au_c_tw_*_live weights; a separate measurement.\n');
+fprintf(fid, '   ⭐ PAID BY T16 / STAGE 8a (2026-09-01): the SEVEN-STATE pv chain that used the collapsed\n');
+fprintf(fid, '   w_qn_c_sum is RETIRED. AU_PV_YH carries production''s own 15-leg pv_yh literal, so no\n');
+fprintf(fid, '   twin weight is derived from the agriculture-dropping sum any more. Measured cost of\n');
+fprintf(fid, '   the chain before it went: b_yhat_nm +46.4%%, b_i_gap/b_pi_au_gap +41.1%%, b_u_gap\n');
+fprintf(fid, '   -37.3%%, and eleven states invisible = 13.8%% of the PV weight mass.\n');
 fprintf(fid, '\nimposed (coefficient policy: targets imposed, disclosed):\n');
 for nm = {'au_hh_ypot','au_beta_discount_consumption'}
     fprintf(fid, '  %-28s = %+.16f\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '\ncombined target-leg weights (direct c_hat leg + a_c_yh x pv-anchor, DERIVED):\n');
-for nm = {'au_c_tw_i','au_c_tw_pi','au_c_tw_yh','au_c_tw_tau', ...
-          'au_c_tw_i_live','au_c_tw_pi_live','au_c_tw_yh_live','au_c_tw_u_live','au_c_tw_y_live'}
+fprintf(fid, '\ntarget-leg weights (T16 / STAGE 8a: the DIRECT c_hat legs alone — the pv share is\n');
+fprintf(fid, 'no longer a WEIGHT, it is the state AU_PV_YH at unit weight):\n');
+for nm = {'au_c_tw_i','au_c_tw_pi','au_c_tw_yh','au_c_tw_tau','au_c_tw_i_live','au_c_tw_pi_live'}
     fprintf(fid, '  %-28s = %+.16f\n', nm{1}, pval(nm{1}));
 end
+fprintf(fid, '  ⭑ live == belief on i and pi after STAGE 8a (CONTROL C-T16d): production''s live\n');
+fprintf(fid, '    c_hat and its companion var_c load a_c_i / a_c_pi identically.\n');
+fprintf(fid, '  ⛔ au_c_tw_yh_live / au_c_tw_u_live / au_c_tw_y_live RETIRED with the 7-state chain.\n');
 fprintf(fid, '\ndropped companion legs (disclosed; production h_pac_c shares in brackets):\n');
 fprintf(fid, '  b_yhat_nm: delta*b_yhat_us [0.6%%], phi_g_belief*b_g_gap [0.4%%]\n');
 fprintf(fid, '  b_pi_au_gap: alpha_pc/beta_pc_m/gamma_oil legs [<0.01%% each]\n');
@@ -858,7 +1025,13 @@ fclose(fid);
 % because their companion laws are their ONLY laws — every other companion state
 % keeps its live law from its own block in the joint model.
 cherrypick('consumption', fullfile('..', 'simulation', 'estimation', 'consumption'), ...
-    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_YPOT', 'AU_WB_L', 'AU_HH_TARGET_LIVE', 'AU_YH_RATIO_LIVE', 'AU_TAU_PAYG_LIVE', 'AU_DLN_C'}, false);
+    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_YPOT', 'AU_WB_L', 'AU_HH_TARGET_LIVE', 'AU_YH_RATIO_LIVE', 'AU_TAU_PAYG_LIVE', 'AU_DLN_C', 'AU_PV_YH'}, false);
+% ⭐⭐⭐ T16 / STAGE 8a: 'AU_PV_YH'. Production's pv_yh is LIVE-ONLY -- var_c has no PV term -- so
+% the state has ONE law and it must be carried across explicitly, exactly as AU_YH_RATIO's
+% companion law is. ⛔ If this name is dropped from the list the state reaches
+% consumption_joint.mod as a VAREXO and the whole income channel is multiplied by an exogenous
+% zero, with every gate still green -- that is Check F's F3 cherrypick leak, walked into once
+% already at M6 STAGE 7 STEP L1. F3 is the guard; C-T16c below is this block's own copy.
 % ⭑⭑ M3 STAGE C C6b: `AU_YH_RATIO` -> `AU_YH_RATIO_LIVE`. This state now has TWO laws, because
 % PRODUCTION has two: the COMPANION's four-sector var_yh (aux_consumption.mod:227-228), which the
 % mint must see, and the LIVE au_pac.mod:2137, which loads the aggregate yhat_au and is what the
@@ -866,6 +1039,23 @@ cherrypick('consumption', fullfile('..', 'simulation', 'estimation', 'consumptio
 % AU_YHAT_NMK_GAP and AU_YHAT_DW_GAP into a LIVE equation, and both are EXOGENOUS in the joint
 % model, so 27.8 % of the live income channel was multiplied by states that do not move.
 % Same Zimic idiom as AU_TAU_PAYG_LIVE and AU_HH_TARGET_LIVE, two lines up.
+
+% ---- ⭐⭐ CONTROL C-T16c (T16 / STAGE 8a): TWO CLAIMS ABOUT AU_PV_YH, BOTH CODE-ONLY (rule 19).
+% (1) the BELIEF target must NOT read it -- production's companion var_c has NO pv term, and
+%     confusing the belief and live targets cost register §1.-173 two reversals;
+% (2) it MUST reach the cherrypicked model.inc -- otherwise it lands in consumption_joint.mod as
+%     a VAREXO and the income channel is multiplied by an exogenous zero with every gate green.
+%     That is Check F's F3 leak, walked into once already at M6 STAGE 7 STEP L1.
+% ⚠ trap 56: the pattern is built by CONCATENATION, never through sprintf, which eats backslashes.
+t16_mod  = fileread('consumption.mod');
+t16_bt   = regexp(t16_mod, ['\[name=''AU_HH_TARGET''\](.*?);'], 'tokens', 'once');
+assert(~isempty(t16_bt), 'C-T16c: could not locate the BELIEF target equation AU_HH_TARGET.');
+t16_pat  = ['(?<![A-Za-z0-9_])' 'AU_PV_YH' '(?![A-Za-z0-9_])'];
+assert(isempty(regexp(t16_bt{1}, t16_pat, 'once')), ...
+    ['C-T16c(1): AU_PV_YH occurs in the BELIEF target AU_HH_TARGET. Production''s companion ' ...
+     'var_c carries a_c_yh*yh_ratio_hat(-1) and NO pv term -- the PV belongs to the LIVE ' ...
+     'target only (au_pac.mod:2140 vs aux_consumption.mod var_c).']);
+fprintf('C-T16c(1): AU_PV_YH absent from the BELIEF target — the Zimic split holds\n');
 
 % ---- ⭐ CONTROL C2 (M6 STAGE 7 STEP G): THE WIRING MUST HAVE LANDED, AND IT MUST FAIL IF INERT.
 % Pre-edit negative control, verified 2026-08-29 11:23: all five cherrypicked consumption/*.inc
@@ -880,6 +1070,11 @@ for k = 1:numel(g7_need)
          'target legs did not reach the joint model.'], g7_need{k});
 end
 fprintf('STEP G C2 wiring: all 6 household states present in cherrypicked consumption/model.inc\n');
+assert(~isempty(regexp(g7_inc, t16_pat, 'once')), ...
+    ['C-T16c(2): AU_PV_YH is ABSENT from the cherrypicked consumption/model.inc. It reaches ' ...
+     'consumption_joint.mod as a VAREXO and the whole live income channel is multiplied by an ' ...
+     'exogenous zero -- Check F''s F3 cherrypick leak. Add it to the cherrypick() name list.']);
+fprintf('C-T16c(2): AU_PV_YH present in cherrypicked consumption/model.inc\n');
 
 % ---- ⭐⭐⭐ CONTROL D2 (M6 STAGE 7 STEP G2): THE SINK CONTROL, AND IT IS NARROWED ON PURPOSE.
 % The G2 prereg claimed all THREE states were read by nothing. Re-measured pre-edit in

@@ -1,0 +1,32 @@
+============================================================================================================
+T17 — NLS STANDARD ERRORS FOR EVERY PAC HOST. Source: dd_twin/T15A_pilot.log
+============================================================================================================
+⭐ NOT BUILT — READ. Dynare 7.0 +pac/+estimate/nls.m:224-249 computes a White-Domowitz HAC
+  covariance on all optimiser branches and prints t-statistics. The driver's "no standard
+  errors" blocker is FALSE. No new estimator, no bootstrap, no Hessian route was needed.
+
+host                   parameter                     native         se   t_nat    ported  z=(prt-nat)/se  |z|>1.96
+------------------------------------------------------------------------------------------------------------------
+AU_MINING_PAC          au_ecm_pac_mining           0.013531   0.003905   3.465    0.1269          29.032       YES
+AU_MINING_PAC          au_ib_m_pac_L1              0.282640   0.086909   3.252    0.0742          -2.398       YES
+AU_MINING_PAC          au_ib_m_pcom_sr             0.032335   0.097074   0.333 (not ported)                          
+AU_BINV_PAC            au_ecm_pac_binv             0.024752   0.023164   1.069    0.0960           3.076       YES
+AU_BINV_PAC            au_ib_nm_pac_L1            -0.173960   0.089693  -1.940    0.3300           5.619       YES
+AU_BINV_PAC            au_binv_ygap                0.045793   0.400400   0.114 (not ported)                          
+AU_DWL_PAC             au_ecm_pac_ih               0.069316   0.047502   1.459    0.5397           9.902       YES
+AU_DWL_PAC             au_ih_pac_L1                0.245480   0.071986   3.410    0.2910           0.632        no
+AU_DWL_PAC             au_ih_dy                    0.422010   0.289140   1.460 (not ported)                          
+AU_EMP_PAC             au_ecm_pac_n                0.046719   0.031151   1.500    0.5034          14.660       YES
+AU_EMP_PAC             au_n_pac_L1                 0.158880   0.061615   2.579    0.2391           1.302        no
+AU_EMP_PAC             au_n_dy                     0.376870   0.167540   2.249 (not ported)                          
+AU_PRICE_PAC           au_ecm_pac_pq               0.054912   0.020258   2.711    0.2577          10.010       YES
+AU_PRICE_PAC           au_pq_pac_L1                0.188630   0.139650   1.351    0.3037           0.824        no
+AU_PRICE_PAC           au_pq_ulc_sr               -0.023177   0.160290  -0.145 (not ported)                          
+
+READING OF THE COLUMNS, and the distinction matters:
+  t_nat  tests "is the twin's NATIVE estimate different from ZERO?" -- this is the column
+         the 2026-06-14 doctrine ("never impose a stylised fact against a SIGNIFICANT
+         estimate") turns on. A native estimate that is INSIGNIFICANT cannot bind.
+  z      tests "is the PORTED value consistent with the twin's native estimate?" -- i.e.
+         does §1.-136 FULL FIDELITY FIRST put the model somewhere the AU data rejects?
+  ⚠ NEITHER decides a row on its own. R1's table decides rows, with the IRF read beside it.

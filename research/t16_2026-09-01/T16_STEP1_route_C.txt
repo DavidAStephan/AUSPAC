@@ -1,0 +1,40 @@
+====================================================================================================
+T16 STEP 1 -- ROUTE C vs PRODUCTION, CONVENTION-MATCHED AND UNIT-BRIDGED
+====================================================================================================
+(i) TIMING. The two conventions differ by ONE INFORMATION LAG of the belief companion:
+      production  pv_yh_t = E_(t-1)[P_t] : weight on yh_ratio_hat = 0.153374953520
+      consumption.m wpv    = P_t          : weight on yh_ratio_hat = 0.195706205844
+      ratio = 1.2759984688   1/rho_yh_aux = 1.2759984688
+    -> on the OWN-AR leg the two differ by exactly 1/rho_yh_aux, as the algebra requires.
+
+(ii) TRUNCATION. ROUTE C (7 states) against production (17) IN ROUTE C'S OWN CONVENTION:
+
+state                   ROUTE C (prod units)   PRODUCTION t-dated     ratio      error
+YH  yh_ratio_hat              0.195706205844       0.195706205844    1.0000     +0.0 %
+Y   b_yhat_nm                 0.066682614981       0.045542913884    1.4642    +46.4 %
+U   b_u_gap                  -0.019897266299      -0.031725371215    0.6272    -37.3 %
+I   b_i_gap                  -0.002318140272      -0.001642415157    1.4114    +41.1 %
+ILAG b_i_gap_lag              0.000000000000       0.000000000000       nan           
+PI  b_pi_au_gap               0.000271911539       0.000192650824    1.4114    +41.1 %
+TAU tau_PAYG_gap              0.000000000000      (not in prod F)                     
+
+STATES ROUTE C CANNOT SEE (production t-dated weights, production units):
+   b_g_gap            +0.004354944017   ( 1.366 % of |weight| mass)
+   b_s_gap            +0.000044311494   ( 0.014 % of |weight| mass)
+   b_s_gap_lag        -0.000233743130   ( 0.073 % of |weight| mass)
+   b_q_m_gap          +0.006860900776   ( 2.152 % of |weight| mass)
+   b_yhat_nmk_gap     +0.005466354316   ( 1.714 % of |weight| mass)
+   b_yhat_dw_gap      +0.021098709987   ( 6.616 % of |weight| mass)
+   b_yhat_us          +0.005980900035   ( 1.876 % of |weight| mass)
+   piQ_dev            -0.000000190149   ( 0.000 % of |weight| mass)
+   pi_m_dev           +0.000004481701   ( 0.001 % of |weight| mass)
+   dln_pcom           +0.000001382803   ( 0.000 % of |weight| mass)
+   pibar_dev          -0.000030005573   ( 0.009 % of |weight| mass)
+   => 11 states, 13.822 % of the PV weight mass
+
+SUMMARY OF THE TRUNCATION ERROR (convention held fixed, units bridged):
+   YH  yh_ratio_hat          +0.00 %
+   Y   b_yhat_nm            +46.42 %
+   U   b_u_gap              -37.28 %
+   I   b_i_gap              +41.14 %
+   PI  b_pi_au_gap          +41.14 %
