@@ -76,7 +76,7 @@ pes = zeros(numel(ipe), 1);
 % "Subscripted assignment between dissimilar structures" -- which is exactly how g_tail/mode
 % failed on their first run.
 tbl = struct('host', {}, 'ec', {}, 'g', {}, 'pestar', {}, 'pe_T_zeroterm', {}, ...
-             'g_tail', {}, 'mode', {});
+             'g_tail', {}, 'mode', {}, 'dist', {}, 'cls', {});
 
 for k = 1:binfo.n_hosts
     pv = sprintf('PE_MCE_%s', binfo.hosts{k});
@@ -88,9 +88,14 @@ for k = 1:binfo.n_hosts
     K   = min(20, numel(dT));
     g_tail = mean(dT(end-K+1:end));                 % the OLD, self-referential estimate
     if strcmp(mode, 'structural')
-        g = pf_bgp_drift(dT, Tn, binfo.hosts{k}, binfo.target{k});   % nested below; asserts its own classification
+        % ⭐ S0.2 (2026-09-01, register §1.-245): the nested classifier now RETURNS its
+        % normalised distance to the 0.45 wall as well as g, so the MARGIN can travel with
+        % the VERDICT into the report instead of living only in stdout. Trap 62: a binary
+        % guard near its threshold reports a CAUSE it cannot see, and the only cure is to
+        % put the margin where the verdict is read. NO CLASSIFICATION LOGIC IS CHANGED.
+        [g, gdist, gcls] = pf_bgp_drift(dT, Tn, binfo.hosts{k}, binfo.target{k});   % nested below; asserts its own classification
     else
-        g = g_tail;
+        g = g_tail; gdist = NaN; gcls = 'tail';
     end
     aa  = (1-ec)*binfo.beta;
     ps  = ec*g/(1-aa);
@@ -98,11 +103,12 @@ for k = 1:binfo.n_hosts
     assert(~isempty(j), 'pf_termpe: %s is not in the PE index set', pv);
     pes(j) = ps;
     tbl(end+1) = struct('host', binfo.hosts{k}, 'ec', ec, 'g', g, 'pestar', ps, ...
-                        'pe_T_zeroterm', Y(iP, mlP+Tn), 'g_tail', g_tail, 'mode', mode); %#ok<AGROW>
+                        'pe_T_zeroterm', Y(iP, mlP+Tn), 'g_tail', g_tail, 'mode', mode, ...
+                        'dist', gdist, 'cls', gcls); %#ok<AGROW>
 end
 
 % ---- the structural BGP drift, classified per host and ASSERTED ----------------------
-    function g = pf_bgp_drift(dT, Tn, hostnm, tgtnm)
+    function [g, dist, cls] = pf_bgp_drift(dT, Tn, hostnm, tgtnm)
         % BGP2 diagnostics: the assert below now NAMES the host/target it fired on — its
         % first firing (BGP2 run 4) burned a battery run identifying the host by hand.
         if nargin < 3, hostnm = '?'; tgtnm = '?'; end
@@ -131,9 +137,12 @@ end
         % trap 45): the margin is printed on SUCCESS too, so the next marginal move is
         % visible BEFORE it crosses the 0.45 wall. The S1A abort had no before-record.
         if g == gR, cls = 'REAL'; else, cls = 'NOMINAL'; end
+        % ⚠ `dist` is computed for REPORTING ONLY and the pass/fail expression below is left
+        % BYTE-IDENTICAL to what it was, so this cannot move a verdict by a rounding step.
+        % dist < 1 is the accept region; dist -> 1.000 from either side is TOO CLOSE TO CALL.
+        dist = min(abs(gObs-gR), abs(gObs-gN)) / (0.45*gap);
         fprintf('pf_termpe: %s (%s) gObs %+.4e -> %s (distance %.3f of the 0.45 wall)\n', ...
-                hostnm, tgtnm, gObs, cls, ...
-                min(abs(gObs-gR), abs(gObs-gN)) / (0.45*gap));
+                hostnm, tgtnm, gObs, cls, dist);
         if ~(min(abs(gObs-gR), abs(gObs-gN)) < 0.45*gap)
             % BGP2/R2 diagnostics: the full drift PROFILE decides between "a transient the
             % window has not outlived" (drift converging toward gR or gN late) and "a

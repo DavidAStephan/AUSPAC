@@ -43,23 +43,68 @@
 #   RETIRED 2026-08-25 | eps_tot_perm | dwelling_investment_pct | was OPEN | now ATTRIBUTED(unported:housing), tiers 23
 #   RETIRED 2026-08-25 | eps_tot_perm | exports_pct | was OPEN | now ATTRIBUTED(unported:exports), tier 3 only
 # ---------------------------------------------------------------------------------------------
+# ---------------------------------------------------------------------------------------------
+# ⭐⭐⭐ RE-MEASURED 2026-09-01 (G10 PHASE 1 / S1.1; register §1.-245). THE PIN HAD DECAYED AGAIN,
+# EXACTLY AS §1.-166 RECORDS IT DECAYING BEFORE, AND AGAIN NOTHING FAILED.
+#
+# ⛔ WHAT S1.1 EXPECTED TO FIND, AND WHAT WAS ACTUALLY THERE. The driver asked for the 33 OPEN
+# DEFECT rows to be "adjudicated -- fixed or ruled with a written reason". MEASURED: all 33 were
+# ALREADY pinned with a verdict AND a written cause, and ZERO were UNPINNED. That job was done.
+# The real defect was one level down: `check_equivalence.py` verifies that a pin LINE EXISTS with
+# a VERDICT and NEVER READS THE NOTE'S CONTENT, so a note may quote numbers the leg no longer has
+# and the guard stays silent. §1.-166 fixed the LIST and built nothing that would catch the next
+# drift; this is the next drift.
+#
+# THE AUDIT: research/g10_2026-09-01/audit_z_pin_freshness.py -- every `<value> @Q<quarter>` pair
+# written in a DEFECT note, matched against that leg's live cert/twin in
+# dd_twin/parity/equivalence_legs.csv. GRADED, because "not equal" spans two different things:
+#     MATCH  quarter equal and value within the precision it was written to
+#     DRIFT  a stale DIGIT -- quarter within one (or 5 %) and value within 5 %; story intact
+#     STALE  the quarter or the magnitude has MOVED -- the note's STORY is in question
+#
+#   33 DEFECT rows | 20 quote a (value @ quarter) pair | 40 pairs checked
+#   ⛔ 9 rows HARD-STALE (rewritten below, live numbers, verdict UNCHANGED at OPEN)
+#   ⚠ 10 rows DRIFT only (digits moved, story intact -- left standing, disclosed, not rewritten)
+#   13 rows quote no number and cannot go stale this way
+#
+# ⭐ WHAT THE NINE ACTUALLY SAY, and it is the most useful thing in this file: THE TWIN HAS MOVED
+# A LONG WAY UNDER THE PORTS, IN BOTH DIRECTIONS, AND THE PIN WAS STILL DESCRIBING THE OLD MODEL.
+#   MAGNITUDE PAID (4): eps_wdr/policy_rate_ann_pp 5.6x -> 1.13x . eps_tot_perm/business_investment_pct
+#     43 % -> 100.1 % . eps_tot_perm/imports_pct 21 % -> 76 % . eps_s/imports_pct 1.8x -> 1.48x
+#   REGRESSED TO A SIGN MISS (2): eps_g/policy_rate_ann_pp (an overshoot crossed zero) .
+#     eps_wdr/business_investment_pct (whose note explicitly said "a PHASE defect, NOT a sign one")
+#   REGRESSED IN BOTH (1): eps_g/exports_pct -- "magnitude close, phase 5q LATE" is now 29 % of
+#     magnitude, 17 quarters EARLY
+#   DIRECTION INVERTED (1): eps_c/policy_rate_ann_pp -- "the twin OVERSHOOTS" is now an undershoot
+#   MINOR (1): eps_i/exports_pct 7x -> 8.2x short
+#
+# ⛔ NOTHING BELOW IS RE-PINNED TO MAKE A GUARD PASS. Every verdict stays OPEN, the ratchet stays
+# at ZERO, and no row leaves the DEFECT set. Only the DESCRIPTIONS change, from false to true.
+# Each rewritten note carries its own superseded text in brackets (§G: correct in place and keep
+# the wrong version visible) -- for eps_wdr/business_investment_pct that record is the point, since
+# the note was itself a correction of §1.-163(6) and the leg has since moved back to §1.-163(6)'s
+# side.
+#
+# ⚠ THE GUARD THAT SHOULD HAVE CAUGHT THIS NOW EXISTS and is in run_guard_sweep.sh, so the next
+# decay fails a check instead of being found by hand two sessions later.
+# ---------------------------------------------------------------------------------------------
 DEFECT | eps_wdr      | real_exchange_rate_pct  | OPEN | financial (C-1): production's s_gap carries a world-demand/ToT leg; the twin's AU_S_GAP has one driver (the domestic 10y). Certified +0.019 is 2x the negligibility floor, so the sign counts. Port item UP-financial; SIGN not licensed.
 DEFECT | eps_g        | imports_pct             | OPEN | imports: cert FALLS (−0.53) on a G boom — production's import content excludes government consumption; the twin's absorption basis includes AU_G. Port item UP-imports.
 DEFECT | eps_tot_perm | unemployment_rate_pp    | OPEN | inherits gdp_pct's decomposition -> exports (the missing resource-export leg).
 DEFECT | eps_tot_perm | unemployment_gap_pp     | OPEN | inherits gdp_pct (Okun) -> exports.
-DEFECT | eps_c        | policy_rate_ann_pp      | OPEN | policy + pQ: the twin OVERSHOOTS (+0.2278 @Q14 vs certified +0.1821 @Q11). Same family as the eps_g policy legs — the §1.-79 perceived/realized persistence wedge, which is also what makes the twin's 10y 2.33x hot (FINDINGS_P67E_PRECONDITION.md §4).
+DEFECT | eps_c        | policy_rate_ann_pp      | OPEN | policy + pQ: twin +0.106268 @Q7 against certified +0.182090 @Q11 — the twin UNDERSHOOTS at 58 % of certified magnitude, 4 quarters EARLY. [RE-MEASURED 2026-09-01; the prior note said the twin OVERSHOOTS at +0.2278 @Q14 and the DIRECTION has since inverted — see the 2026-09-01 block above.] The §1.-79 perceived/realized persistence wedge remains the candidate cause but no longer explains the sign of the magnitude error. Candidate blocks {policy, belief-architecture}.
 DEFECT | eps_c        | policy_rate_qtr_pp      | OPEN | inherits policy_rate_ann_pp (quarterly bridge).
-DEFECT | eps_s        | imports_pct             | OPEN | imports: twin +1.29164 @Q20 against certified +0.70386 @Q14 — sign ok, 20 quarters of phase and 1.8x magnitude. Port item UP-imports.
+DEFECT | eps_s        | imports_pct             | OPEN | imports: twin +1.042002 @Q25 against certified +0.703869 @Q14 — sign ok, 11 quarters LATE, 1.48x magnitude. [RE-MEASURED 2026-09-01; was +1.29164 @Q20 at 1.8x — the magnitude gap has NARROWED and the phase gap with it.] Port item UP-imports.
 DEFECT | eps_pibar_au | exports_pct             | OPEN | exports: an ABSENT CHANNEL, not a wrong-signed one. The twin's cert-signed lobe is +0.01145, 2.1 % of the certified +0.54226 — AU_X_O carries world demand alone. §1.-163(6)'s reading of this leg STANDS (§3.1 sweep). Port item UP-exports.
 DEFECT | eps_pibar_au | real_exchange_rate_pct  | OPEN | financial: an ABSENT CHANNEL. The twin's cert-signed lobe is +0.01628, 1.8 % of the certified +0.91857 — AU_S_GAP carries one driver. §1.-163(6)'s reading STANDS. Port item UP-financial.
-DEFECT | eps_wdr      | business_investment_pct | OPEN | ib_nm. ⭑ TIER-1 MISS IS A LOBE CROSSING and ⛔ §1.-163(6)'s "flipped to -0.249, cert +0.145" IS CORRECTED: the twin RISES +0.11736 @Q7 against a certified +0.14544 @Q41 — right sign, 81 % of magnitude, 34 quarters EARLY. This is a PHASE defect, not a sign one.
-DEFECT | eps_wdr      | policy_rate_ann_pp      | OPEN | policy: twin +0.14071 @Q200 against certified +0.02520 @Q47. The permanent-shock policy path does not settle where production's does.
-DEFECT | eps_i        | exports_pct             | OPEN | exports: twin -0.07639 @Q13 against certified -0.56533 @Q9 — 7x short. Port item UP-exports.
-DEFECT | eps_g        | exports_pct             | OPEN | exports: twin -0.05310 @Q24 against certified -0.05777 @Q19 — magnitude close, phase 5 quarters late. Port item UP-exports.
-DEFECT | eps_g        | policy_rate_ann_pp      | OPEN | policy: the twin OVERSHOOTS (+0.44155 @Q15 vs certified +0.24950 @Q11) — the §1.-79 wedge, as eps_c's policy legs.
+DEFECT | eps_wdr      | business_investment_pct | OPEN | ib_nm: twin -0.128212 @Q25 against certified +0.145443 @Q41 — a SIGN MISS (tiers 123), 16 quarters early. ⛔ [RE-MEASURED 2026-09-01. THE PRIOR NOTE EXPLICITLY DENIED THIS — it read '+0.11736 @Q7, right sign, 81 % of magnitude ... a PHASE defect, NOT a sign one' — and it is now false. ⭐ It was itself a correction of §1.-163(6)'s '-0.249, cert +0.145'; the leg has since returned to §1.-163(6)'s side, so the ORIGINAL reading now describes the model better than the correction did.] Port item UP-ib_nm.
+DEFECT | eps_wdr      | policy_rate_ann_pp      | OPEN | policy: twin +0.028498 @Q17 against certified +0.025202 @Q47 — 113 % of certified magnitude, 30 quarters EARLY. [RE-MEASURED 2026-09-01; was +0.14071 @Q200, i.e. 5.6x certified. The MAGNITUDE defect is essentially PAID and what remains is PHASE.] Inherits the worse Taylor input unemployment_gap_pp -> employment.
+DEFECT | eps_i        | exports_pct             | OPEN | exports: twin -0.069283 @Q16 against certified -0.565289 @Q9 — 8.2x short, 7 quarters late. [RE-MEASURED 2026-09-01; was -0.07639 @Q13 at 7x short. Small drift, same story.] Port item UP-exports.
+DEFECT | eps_g        | exports_pct             | OPEN | exports: twin -0.016672 @Q2 against certified -0.057784 @Q19 — 29 % of magnitude, 17 quarters EARLY. ⛔ [RE-MEASURED 2026-09-01. BOTH HALVES OF THE PRIOR NOTE ARE NOW FALSE: it read 'magnitude close, phase 5 quarters LATE' from -0.05310 @Q24. The magnitude is no longer close and the phase error has changed sign. A REGRESSION on this leg.] Port item UP-exports.
+DEFECT | eps_g        | policy_rate_ann_pp      | OPEN | policy: twin -0.059143 @Q23 against certified +0.249476 @Q11 — a SIGN MISS (tiers 123). ⛔ [RE-MEASURED 2026-09-01. The prior note read 'the twin OVERSHOOTS (+0.44155 @Q15)'; the leg has since crossed zero, so an overshoot became a sign flip. A REGRESSION, and the largest single change among the nine re-measured rows.] Inherits the worse Taylor input unemployment_gap_pp -> employment.
 DEFECT | eps_g        | policy_rate_qtr_pp      | OPEN | inherits policy_rate_ann_pp (quarterly bridge).
-DEFECT | eps_tot_perm | business_investment_pct | OPEN | ib_nm / exports: twin +1.14971 @Q17 against certified +2.67029 @Q55 — 43 % of magnitude, 38 quarters early. Inherits the missing resource-export leg.
-DEFECT | eps_tot_perm | imports_pct             | OPEN | imports: twin +0.35169 @Q87 against certified +1.64216 @Q114 — 21 % of magnitude. Inherits gdp/exports.
+DEFECT | eps_tot_perm | business_investment_pct | OPEN | mining: twin +2.672780 @Q200 against certified +2.670277 @Q55 — 100.1 % of certified MAGNITUDE and 145 quarters late, so tiers_missed is now 2 ALONE. [RE-MEASURED 2026-09-01; was +1.14971 @Q17 at 43 % of magnitude, 38 quarters early. The magnitude defect is PAID and the leg has become a pure PHASE defect that peaks AT THE HORIZON.] ⚠ A Q200 peak is the horizon itself — read it as 'has not turned', not as a located peak. Port item UP-mining.
+DEFECT | eps_tot_perm | imports_pct             | OPEN | imports: twin +1.243755 @Q200 against certified +1.642191 @Q114 — 76 % of magnitude, 86 quarters late, peaking AT THE HORIZON. [RE-MEASURED 2026-09-01; was +0.35169 @Q87 at 21 % of magnitude. The magnitude gap has NARROWED substantially.] Inherits gdp/exports. Port item UP-imports.
 
 # ---------------------------------------------------------------------------------------------
 # ADJUDICATED 2026-08-31 (register §1.-232; S5 of WORKFLOW_dd_twin_PRODUCTION_READY.md; the

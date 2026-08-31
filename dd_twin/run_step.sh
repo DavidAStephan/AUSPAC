@@ -17,12 +17,41 @@ $M -batch "run('dd_twin/parity/run_shock_battery.m')"     > dd_twin/${S}_sb.log 
 $M -batch "run('dd_twin/parity/run_phase_attribution.m')" > dd_twin/${S}_pa.log 2>&1
 $M -batch "addpath('dd_twin/aux'); export_twin_model_object" > dd_twin/${S}_export.log 2>&1
 $M -batch "run('dd_twin/parity/run_equivalence_battery.m')" > dd_twin/${S}_equiv.log 2>&1
+# ⭐⭐⭐ S1.3 (2026-09-01, register §1.-245) — THE GUARD SWEEP IS PART OF THE BATTERY.
+# WHY: until 2026-09-01 the sweep list lived only in the §E command block of a PROSE session
+# driver, so `check_identity_histories` (CHECK H) was in NO automated path at all and had been
+# FAILING for a day on a REAL .m/.mod replication defect while every other guard stayed green
+# (§1.-244 U1). run_guard_sweep.sh put the list in code; this puts the LIST IN THE BATTERY, so
+# a battery cannot be spent without the sweep being run and RECORDED in the .done token.
+# ⚠ IT RUNS LAST, AND THAT ORDERING IS LOAD-BEARING: every guard here reads a report that the
+# legs above regenerate, and U1 recorded a false alarm from reading `check_equivalence` while
+# the equivalence leg was still writing its token (trap 43's cousin — a report is evidence only
+# once the run that writes it has finished).
+# ⚠ The sweep STATES the state; it does not decide whether the state is acceptable. Guards that
+# are failing BY DESIGN (U and W between a landing and its re-pin) print and do not abort — so
+# this never gates a battery, it only makes the battery's guard state undeniable.
+zsh dd_twin/aux/run_guard_sweep.sh > dd_twin/${S}_guards.log 2>&1
 {
 echo "== $S TOKENS =="
+# ⭐⭐⭐ MTIME BESIDE EVERY TOKEN (2026-09-01, G10 PHASE 0; register §1.-245). TRAP 43 SAYS
+# "report mtimes are the only proof a gate ran", and until now this token block printed the
+# TOKEN and not the MTIME -- so a report that did NOT regenerate printed exactly like one that
+# did. MEASURED, on this very battery: `pf_monetary_irf`, `pf_e2_e3` and `pf_gates_twin`
+# DELIBERATELY REFUSE to run while pf_phase2 is not at PASS (pf_monetary_irf.m:30 asserts it --
+# correct behaviour, since a PF exhibit built on a terminal condition whose derivation is in
+# question would be a fabricated number). Their three tokens had therefore been printing
+# UNCHANGED across THREE consecutive batteries (T16A, U1A, G0A) from files last written at
+# 01:18-01:19, describing a PRE-T16 model -- including a "REGRESSION" claim that has not been
+# re-measured since. Nothing was hidden and nothing was wrong; the token block simply could not
+# show it. It can now: an old timestamp is visible at a glance.
 for f in blocks/consumption_block_report.txt blocks/prices_block_report.txt blocks/wages_block_report.txt blocks/policy_block_report.txt blocks/employment_block_report.txt blocks/dwelling_block_report.txt blocks/business_inv_block_report.txt blocks/mining_block_report.txt blocks/exports_block_report.txt blocks/imports_block_report.txt blocks/fiscal_block_report.txt blocks/financial_block_report.txt gates/pilot_gate_report.txt parity/monetary_irf_report.txt parity/tot_parking_report.txt parity/govt_shock_report.txt parity/cutover_package_report.txt probes/pac_host_probe_report.txt blocks/step5_belief_layer_report.txt probes/pf_phase0_report.txt probes/pf_phase2_report.txt parity/pf_monetary_irf_report.txt parity/pf_e2_e3_report.txt gates/pf_gates_twin_report.txt probes/rb3a_probe_report.txt parity/shock_battery_report.txt parity/phase_attribution_report.txt parity/equivalence_report.txt; do
-  printf "%-40s %s\n" "$f" "$(tail -1 dd_twin/$f | cut -c1-300)"
+  printf "%-40s [%s] %s\n" "$f" "$(date -r dd_twin/$f '+%m-%d %H:%M' 2>/dev/null || echo '  MISSING  ')" "$(tail -1 dd_twin/$f | cut -c1-260)"
 done
+echo "-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and"
+echo "--   its token describes whatever model it was last written against (trap 43)."
 grep -h "ABORTED\|UNREGENERATED" dd_twin/${S}_*.log | head -5
 grep -h "terminal-condition fixed point" dd_twin/probes/pf_phase2_report.txt | head -1
 grep -h "endo " dd_twin/${S}_export.log | head -1
+echo "== $S GUARD SWEEP (dd_twin/aux/run_guard_sweep.sh; ${S}_guards.log) =="
+cat dd_twin/${S}_guards.log
 } > dd_twin/$S.done

@@ -279,6 +279,35 @@ assert(dPS.relres < RELWALL, ...
        'pf_phase2_probe: the terminal-condition fixed point missed the RELATIVE wall (relres %.3e)', dPS.relres);
 PESTAR = dPS.termPE;
 
+% ⭐⭐ S0.2 (2026-09-01, register §1.-245) — THE MARGIN NOW TRAVELS WITH THE VERDICT.
+% `pf_termpe` classifies every PAC host REAL-vs-NOMINAL on a BINARY test
+%   min(|gObs-gR|,|gObs-gN|) < 0.45*|gN-gR|
+% and it NARRATES a mechanism when a host flips. On 2026-09-01 one such narration
+% ("the spiral healed silently") was refuted by the guard's own numbers: AU_PQ's trend-off
+% drift moved 0.79 % and the 0.45 boundary sat INSIDE that move (trap 62). The distance was
+% computed all along and printed to stdout only, so the verdict reached the report and the
+% margin did not. It does now, for EVERY host, on SUCCESS as well as failure — a reader can
+% see the next marginal flip coming instead of learning about it from a wrong story.
+% ⚠ REPORTING ONLY. No wall, no classification and no pass/fail flag is touched here.
+frep(['\n      PER-HOST CLASSIFICATION MARGIN (trend-ON; distance 1.000 IS the 0.45 wall,\n' ...
+      '      < 1 accepts, and a distance NEAR 1.000 from EITHER side is TOO CLOSE TO CALL —\n' ...
+      '      the verdict there is a coin-flip on the last digit, not a finding):\n']);
+frep('      %-22s %-10s %-9s %s\n', 'host', 'class', 'distance', 'reading');
+tb = dPS.termpe_tbl;
+for kk = 1:numel(tb)
+    if isnan(tb(kk).dist), rd = 'n/a (tail mode)';
+    elseif tb(kk).dist > 0.95, rd = '⚠ TOO CLOSE TO CALL';
+    else,                      rd = 'unambiguous';
+    end
+    frep('      %-22s %-10s %9.3f %s\n', tb(kk).host, tb(kk).cls, tb(kk).dist, rd);
+end
+dmarg = [tb.dist]; dmarg = dmarg(~isnan(dmarg));
+if ~isempty(dmarg)
+    [wmx, wi] = max(dmarg);
+    frep('      tightest margin: %s at distance %.4f (%.2f %% of the wall)\n', ...
+         tb(wi).host, wmx, 100*wmx);
+end
+
 % THE HISTORICAL (trend-OFF) SEED — the pinned attribution's baseline solve, kept where
 % it still solves (ruled 2026-08-31; the PESTARH derivation that followed it is RETIRED
 % and demoted to a negative control below).
@@ -328,9 +357,12 @@ frep('\nHISTORICAL SEED (trend-OFF, RAMPED at P64): relres %.3e (wall %.0e) : %s
 frep('NEGATIVE CONTROL — the RETIRED trend-off PESTAR derivation (ruled 2026-08-31, the\n');
 frep('principal''s trend-ON terminal-PE authorization; register §1.-225(3)) must STILL FAIL\n');
 frep('on the classification assert — the disinflation spiral is real, not fixed by accident:\n');
-ctrlFired = false; ctrlMsg = '';
+ctrlFired = false; ctrlMsg = ''; dFPH = [];
 try
-    pf_solve_fp(2*T, aH, pstarOptH, binfo, FP_TOL, FP_MAX);
+    % S0.2: the fp result is now CAPTURED rather than discarded, so that when the control
+    % does NOT fire the message below can quote the classification margin from the SAME call
+    % path that failed to fire — not from a re-derivation on a neighbouring path.
+    [~, dFPH] = pf_solve_fp(2*T, aH, pstarOptH, binfo, FP_TOL, FP_MAX);
 catch MEH
     ctrlFired = contains(MEH.message, 'near NEITHER');
     ctrlMsg   = MEH.message;
@@ -340,9 +372,49 @@ if ctrlFired
     frep('  the error, verbatim (the drift profile is the measurement):\n    %s\n', ...
          strrep(ctrlMsg, sprintf('\n'), sprintf('\n    ')));
 else
-    frep('  ⛔ the control DID NOT FIRE — the trend-off derivation no longer fails.\n');
-    frep('  The spiral healed silently (a model change?). Attribute before trusting any\n');
-    frep('  trend-ON re-record; this probe FAILS until it is understood.\n');
+    % ⭐⭐⭐ REWRITTEN 2026-09-01 (S0.2, register §1.-245). THE PREVIOUS MESSAGE READ:
+    %     "The spiral healed silently (a model change?)."
+    % ⛔ THAT WAS A CAUSAL CLAIM THIS PROBE'S OWN NUMBERS REFUTE, and it is corrected here
+    % rather than deleted, because the wrong version is the useful part of the record.
+    % MEASURED on the run that first printed it (T16A): pf_termpe classifies on
+    % min(|gObs-gR|,|gObs-gN|) < 0.45*|gN-gR| with gR = 0 and gN = 6.25e-03, so the boundary
+    % is 2.8125e-03. AU_PQ's trend-off early-window drift went 2.8205e-03 (distance 1.0028,
+    % REFUSED) -> 2.7981e-03 (distance 0.9949, ACCEPTED). THE DRIFT MOVED 0.79 % AND THE
+    % THRESHOLD SITS INSIDE THAT MOVE. The drift is still parked almost exactly midway
+    % between the real and nominal BGP rates, which IS the pathology this control was built
+    % to catch. Nothing healed; a BINARY verdict crossed a knife-edge (trap 62).
+    % ⚠ NO PASS/FAIL LOGIC AND NO VERDICT IS CHANGED HERE: `allpass = false` stays, and the
+    % 0.45 wall is untouched. A false STATEMENT is corrected; a ruling is not made.
+    frep('  ⛔ the control DID NOT FIRE — the trend-off derivation did not raise the\n');
+    frep('  classification error, so this probe FAILS until the reason is attributed.\n');
+    frep('  ⚠ READ THE MARGIN BEFORE READING A CAUSE. This control''s trigger is pf_termpe''s\n');
+    frep('  BINARY REAL/NOMINAL test at distance 1.000. A non-firing at distance NEAR 1.000\n');
+    frep('  means TOO CLOSE TO CALL — a knife-edge crossed — and NOT that the disinflation\n');
+    frep('  spiral was fixed. Only a distance comfortably below 1 would support "healed",\n');
+    frep('  and even then the drift profile below, not this flag, is the evidence.\n');
+    if ~isempty(dFPH) && isfield(dFPH, 'termpe_tbl')
+        tbh = dFPH.termpe_tbl;
+        frep('  the trend-off classification margins from THIS call:\n');
+        for kk = 1:numel(tbh)
+            if isnan(tbh(kk).dist), rd = 'n/a (tail mode)';
+            elseif tbh(kk).dist > 0.95, rd = '⚠ TOO CLOSE TO CALL — verdict not robust';
+            else,                       rd = 'unambiguous';
+            end
+            frep('    %-22s %-10s distance %8.4f  %s\n', tbh(kk).host, tbh(kk).cls, tbh(kk).dist, rd);
+        end
+        dh = [tbh.dist]; dh = dh(~isnan(dh));
+        if ~isempty(dh)
+            [hmx, hi] = max(dh);
+            if hmx > 0.95
+                hrd = 'A KNIFE-EDGE, NOT A REPAIR — attribute the margin, do not read a cause.';
+            else
+                hrd = 'the non-firing is NOT a knife-edge; a real change is the likelier reading.';
+            end
+            frep('    tightest: %s at %.4f. ⇒ %s\n', tbh(hi).host, hmx, hrd);
+        end
+    else
+        frep('    (no classification table available from the call — margin not measurable here)\n');
+    end
     if ~isempty(ctrlMsg), frep('  (it errored, but not on the classification: %s)\n', ctrlMsg); end
     allpass = false;
 end

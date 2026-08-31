@@ -40,7 +40,7 @@ for it = 1:maxit
     % CORRECTNESS test. Accept a stalled-but-correct inner solve instead of
     % discarding it; a solve that is neither ok nor correct still returns early.
     if ~d.ok && ~(isfield(d, 'relres') && d.relres < 1e-10), return; end
-    newPE = pf_termpe(binfo, oo.endo_simul, a.mlP, Tn);
+    [newPE, tblPE] = pf_termpe(binfo, oo.endo_simul, a.mlP, Tn);
     sc    = max(abs(oo.endo_simul(a.ipe, a.mlP+(1:Tn))), [], 2);
     fp(end+1) = max(abs(newPE - termPE) ./ max(sc, eps)); %#ok<AGROW>
     termPE = newPE;
@@ -52,4 +52,11 @@ o = opt; o.termPE = termPE; o.guess = oo.endo_simul;
 [oo, d] = pf_solve_twin(Tn, a, o);
 d.fp    = fp;
 d.termPE = termPE;
+% ⭐ S0.2 (2026-09-01, register §1.-245). The per-host CLASSIFICATION TABLE — including each
+% host's normalised distance to pf_termpe's 0.45 wall — is returned so a CALLER can print the
+% MARGIN beside the VERDICT. Trap 62: pf_termpe's REAL/NOMINAL call is BINARY, it narrates a
+% mechanism when it flips, and on 2026-09-01 it narrated one its own numbers refuted. The
+% margin existed all along in stdout; what was missing was a route into the report a reader
+% actually reads. ⚠ REPORTING ONLY — nothing here is read by any solve.
+d.termpe_tbl = tblPE;
 end

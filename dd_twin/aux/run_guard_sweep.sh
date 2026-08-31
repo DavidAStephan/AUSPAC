@@ -41,6 +41,10 @@ GUARDS=(
   check_frozen_parity        # W  the SEALED parity record
   check_zero_lock            # A
   check_identity_histories   # H  ⭐ ADDED 2026-09-01 (U1). See the header. It was in NO path.
+  check_pin_freshness        # Q  ⭐ ADDED 2026-09-01 (G10 S1.1). Check Z reads that a pin LINE
+                             #    exists; it never reads the NOTE. Nine of twenty notes were
+                             #    describing legs the model no longer had — the §1.-166 decay,
+                             #    recurring, with nothing built to catch it. This is that guard.
 )
 
 for g in "${GUARDS[@]}"; do

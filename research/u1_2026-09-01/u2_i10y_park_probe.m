@@ -86,5 +86,22 @@ type(report);
 function x = u2_fetch(v, nms, sim0, iv0, last0, T)
     if ismember(v, nms), s = sim0.(v); else, s = iv0.(v); end
     x = s(last0:(last0+T)).data;
-    assert(all(isfinite(x)), 'u2_probe: %s non-finite', v);
+    % ⚠⚠ REPAIRED 2026-09-01 (PHASE 0), AND THE REPAIR IS ITSELF PART OF THE ANSWER.
+    % The original assert demanded finiteness over the WHOLE fetch window last0:(last0+T),
+    % whose FIRST element is the last HISTORY quarter (2025Q4). That killed this probe on its
+    % first run — at `res_AU_I10Y`, the very series it was written to measure. MEASURED, not
+    % inferred: `res_AU_I10Y` is NaN over ALL 115 history quarters (1997Q2..2025Q4) because it
+    % is one of the 68 exogenous Dynare reports as "missing in the database" — it is NEVER
+    % CALIBRATED — while over the 400-quarter projection it is finite and EXACTLY ZERO.
+    % ⇒ the correct window for the assert is the PROJECTION, which is the only part any
+    % statistic in this probe reads (LATE = (T-39):T maps to indices 361:400, i.e. periods
+    % last0+360..last0+399, all projection). The history slot is reported, never asserted:
+    % an uncalibrated residual is legitimately absent from history and that is a FINDING about
+    % the model, not a fault in the fetch. ⛔ NOT WIDENED TO SILENCE IT — a non-finite value
+    % anywhere in the projection still aborts, which is the case that would matter.
+    assert(all(isfinite(x(2:end))), 'u2_probe: %s non-finite IN THE PROJECTION', v);
+    if ~isfinite(x(1))
+        fprintf(['u2_probe: %s is non-finite in the last HISTORY quarter (uncalibrated on ' ...
+                 'history); the projection is finite and is what is measured.\n'], v);
+    end
 end

@@ -1,5 +1,5 @@
 dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
-run stamp: 2026-09-01 08:12:58
+run stamp: 2026-09-01 08:55:52
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -65,13 +65,37 @@ LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 7.000e-10, ab
       CORRECTNESS relres = 1.173e-15 on AU_HH_YPOT @Q376 (wall 1e-10) : true
       terminal-condition fixed point: absolute 1.164e-10 (ok = true), CORRECTNESS relres = 1.255e-15 (wall 1e-10) : true
 
+      PER-HOST CLASSIFICATION MARGIN (trend-ON; distance 1.000 IS the 0.45 wall,
+      < 1 accepts, and a distance NEAR 1.000 from EITHER side is TOO CLOSE TO CALL —
+      the verdict there is a coin-flip on the last digit, not a finding):
+      host                   class      distance  reading
+      AU_HH_COR              REAL           0.033 unambiguous
+      AU_IB_M                REAL           0.000 unambiguous
+      AU_IB_NM               REAL           0.005 unambiguous
+      AU_IH                  REAL           0.002 unambiguous
+      AU_N                   REAL           0.622 unambiguous
+      AU_PQ                  NOMINAL        0.700 unambiguous
+      tightest margin: AU_PQ at distance 0.7004 (70.04 % of the wall)
+
 HISTORICAL SEED (trend-OFF, RAMPED at P64): relres 8.375e-14 (wall 1e-10) : true
 NEGATIVE CONTROL — the RETIRED trend-off PESTAR derivation (ruled 2026-08-31, the
 principal's trend-ON terminal-PE authorization; register §1.-225(3)) must STILL FAIL
 on the classification assert — the disinflation spiral is real, not fixed by accident:
-  ⛔ the control DID NOT FIRE — the trend-off derivation no longer fails.
-  The spiral healed silently (a model change?). Attribute before trusting any
-  trend-ON re-record; this probe FAILS until it is understood.
+  ⛔ the control DID NOT FIRE — the trend-off derivation did not raise the
+  classification error, so this probe FAILS until the reason is attributed.
+  ⚠ READ THE MARGIN BEFORE READING A CAUSE. This control's trigger is pf_termpe's
+  BINARY REAL/NOMINAL test at distance 1.000. A non-firing at distance NEAR 1.000
+  means TOO CLOSE TO CALL — a knife-edge crossed — and NOT that the disinflation
+  spiral was fixed. Only a distance comfortably below 1 would support "healed",
+  and even then the drift profile below, not this flag, is the evidence.
+  the trend-off classification margins from THIS call:
+    AU_HH_COR              REAL       distance   0.0919  unambiguous
+    AU_IB_M                REAL       distance   0.0000  unambiguous
+    AU_IB_NM               REAL       distance   0.0687  unambiguous
+    AU_IH                  REAL       distance   0.0141  unambiguous
+    AU_N                   REAL       distance   0.0019  unambiguous
+    AU_PQ                  REAL       distance   0.9949  ⚠ TOO CLOSE TO CALL — verdict not robust
+    tightest: AU_PQ at 0.9949. ⇒ A KNIFE-EDGE, NOT A REPAIR — attribute the margin, do not read a cause.
   baseline (stopping rule §1.-95) false     Inf         1.078e-09    Inf         201   NaN        NaN       
   + [obsolete] scale-aware wall   false     Inf         1.078e-09    Inf         201   NaN        NaN       
   + continuous continuation       false     Inf         1.260e-09    Inf         201   NaN        NaN       
