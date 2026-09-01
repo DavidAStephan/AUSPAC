@@ -1,6 +1,6 @@
 # next_session.md — THE AUSPAC ENTRY POINT AND THE NEXT SESSION
 
-<!-- repo-head: the PQ1 commit (tree CLEAN, pushed) | written: 2026-09-01
+<!-- repo-head: 92bae7c0 (tree CLEAN, pushed) | written: 2026-09-01
      twin: endo 333 (aux 67) | exo 116 | param 688 | mod_sha1 37693375f9ac
      REGIME=0 | COVERAGE 133/377 = 35.3 % -->
 
@@ -38,11 +38,11 @@ measurements ⇒ **the artefact the claim cites**, rulings ⇒ **`research/open 
 | head | last substantive commit is the **PQ1** commit; tree CLEAN and pushed | `git status && git log --oneline -8` |
 | twin | `endo 333 (aux 67) \| exo 116 \| param 688 \| mod_sha1 37693375f9ac` | `python3 dd_twin/aux/check_repoint_readiness.py` |
 | coverage | **133/377 = 35.3 %** — ⛔ **UNCHANGED by PQ1, and that is a RULING, not a slip (§1.-256(6))** | `python3 dd_twin/aux/check_coverage.py` |
-| guards | **17 guards, FIFTEEN PASS.** `X` 1 OPEN (`S4:beta_ct`, correct); `Z` FAIL **28** (all pinned OPEN by design, **down from 33**); **`W` FAIL — ⚖ AWAITING A PRINCIPAL DECISION, see §2** | `zsh dd_twin/aux/run_guard_sweep.sh` |
+| guards | **17 guards, SIXTEEN CLEAN.** `X` 1 OPEN (`S4:beta_ct`, correct) and `Z` FAIL **28** (all pinned OPEN by design, **down from 33**). ⭐ `W` is **PASS** — the record was re-frozen against `PQ1F` by principal decision (§1.-257) | `zsh dd_twin/aux/run_guard_sweep.sh` |
 | battery | **`PQ1F`, 0 ABORTS.** PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** ALL THREE pairs | `dd_twin/PQ1F.done` |
 | PF | **PHASE-2 PASS**; ⭐ **`pf_monetary_irf` TIER 1 STRUCTURAL WALLS PASS** and **`pf_e2_e3` ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | ⚠ **TOTALGAP 100, INSIDE 11** — **BELOW** the old 99/12 bar, landed on a stated judgement | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-256**; ⚖ §1.-254 carries the principal's three standing rulings | `research/open project issues.md` |
+| register | latest **§1.-257**; ⚖ §1.-254 carries the principal's three standing rulings | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ WHAT IS AND IS NOT TRUE NOW
 
@@ -61,14 +61,15 @@ the CPI is now downstream at `rho_pc = 0.6609` with **21.62 % of its core weight
 
 ---
 
-# §2 ⚖ THE ONE THING THAT NEEDS THE PRINCIPAL, AND IT IS SMALL
+# §2 THE AUTHORIZATION — AND NOTHING IS PENDING
 
-**Check W fails because PQ1 IMPROVED two tokens of a SEALED parity record**
-(`TIER 1 STRUCTURAL MISS → WALLS PASS`, `WALLS MISS → ALL WALLS PASS`), and
-`freeze_parity_record.py` refuses by design: *"the record is SEALED. It is evidence and must not
-be re-taken. If a post-cutover re-run is genuinely needed, that is a register decision, not a
-command-line flag."* ⇒ **either re-freeze against `PQ1F`, or leave W failing as the standing
-marker that the record predates the split.** ⛔ **Do not unseal it on your own initiative.**
+⭐ **THERE IS NO OPEN DECISION WAITING ON THE PRINCIPAL.** The one item §1.-256 referred up — the
+SEALED parity record, which PQ1 had *improved* two tokens of — was **decided and executed at
+§1.-257**: re-frozen against `PQ1F`, Check W **PASS**, the §1.-232 cutover vintage still
+recoverable by `git show` because all 12 files are git-tracked.
+⚠ **The seal is LIVE again**, so `freeze_parity_record.py` will refuse the next re-take too. If a
+further stage improves a token, that is another register decision — **do not unseal on your own
+initiative.**
 
 **Standing authorization, 2026-09-01, verbatim:** *"write a promt.md file for a new session that
 goes as far as possible in making the twin version production ready. write into the instructions
