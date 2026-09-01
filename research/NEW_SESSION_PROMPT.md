@@ -1,11 +1,9 @@
-# ⛔ SUPERSEDED — THE DRIVER IS NOW `research/next_session_2sept.md`
+# POINTER — this is not the driver.
 
-<!-- repo-head: afcd08dc | written: 2026-09-02 -->
+**The one driver is `research/workflow_sep2.md`.**
 
-**Invoke in a NEW session:** *"read and implement research/next_session_2sept.md"*
+Invoke in a new session: *"read and implement research/workflow_sep2.md"*
 
----
-
-This file is a **pointer**, not a driver. There is exactly **one** driver, because **two prose
-drivers is how a ruling silently disappears** (§1.-244). `research/next_session.md` is now a
-pointer too.
+⛔ There is exactly one prose driver, because **two is how a ruling silently disappears**
+(register §1.-244). Do not restore content here; if the driver is renamed again, this file
+must be reduced to a pointer **in the same commit**.
