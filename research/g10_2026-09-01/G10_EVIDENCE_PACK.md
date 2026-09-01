@@ -1,5 +1,28 @@
 # G10 EVIDENCE PACK — IS THE dd-TWIN PRODUCTION READY?
 
+> # ⚠⚠⚠ ADDENDUM 2026-09-01 (LATER THE SAME DAY) — STAGE PQ1 MOVED FOUR THINGS THIS PACK ASSERTS
+>
+> ⛔ **THE BODY BELOW IS NOT EDITED AND MUST NOT BE.** It is the evidence the G10 word was given
+> on at §1.-254, and its measurements were TRUE WHEN TAKEN. Rewriting a dated evidence record to
+> match a later state would destroy the thing it exists to be. This addendum exists so that no
+> reader quotes a superseded line as current. Register entry: **§1.-256**; commit `b1c96974`.
+>
+> | the pack says | as of PQ1 |
+> |---|---|
+> | *"`pf_monetary_irf`'s **DIRECTION leg fails**"* (and §7's "T16 did **not** fix it") | ⭐⭐⭐ **CLOSED.** `TIER 1 STRUCTURAL WALLS PASS`. Prices `+0.0309 %/q @Q1 (sign FALSE)` → `−0.0104 %/q @Q9 (sign TRUE)`, the other seven legs unchanged to 3–4 dp. `pf_e2_e3` also went `WALLS MISS` → **ALL WALLS PASS** |
+> | **Z** carries **33** OPEN by design | **28** — five DEFECTs closed; still all pinned OPEN by design |
+> | `endo 330 (aux 65) \| exo 115 \| param 683 \| ef004854ab30`; **TOTALGAP/INSIDE 99/12** | `endo 333 (aux 67) \| exo 116 \| param 688 \| 37693375f9ac`; ⚠ **TOTALGAP/INSIDE 100/11**, deliberately below the old bar, case written into `equivalence_pin.txt` |
+> | §9's *"the objects packet's **~+24 rows**"* for this split | ⛔ **REFUTED. Coverage is UNCHANGED at 133/377 = 35.3 %.** Coverage counts **PORT ONLY** and `pQ_level_nm → AU_PQ_NM` stays **SUBST** — `dfd_ipd` is an EXPENDITURE deflator, `pQ_level_nm` a VALUE-ADDED price, and §1.-245(7) rules that substitution PERMANENT. **The "+24 rows" figure should be retired wherever it appears.** |
+>
+> ⭐ **WHAT DOES NOT CHANGE, AND IT IS THE PACK'S CENTRAL CLAIM:** the coverage **CEILING** and the
+> reason G10 was declarable — *"a ruled cap is a production-ready property; an unruled one is a
+> hole"* — are untouched. PQ1 bought **fidelity, not coverage**, which is what §1.-254(2)
+> authorized it for. ⚠ **AND IT ADDED ONE REGRESSION:** `eps_pibar_au/policy_rate_ann_pp`,
+> tiers 23 → 123, attributable to the FROZEN `AU_PI_M` carrying 21.62 % of the CPI's core weight.
+> ⚖ **AND ONE OPEN DECISION:** Check W now FAILS because PQ1 **improved** two tokens of the
+> **SEALED** parity record; re-freezing is a register decision, not a command-line flag.
+
+
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b7e55738 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-01, updated 2026-09-01 after §1.-249 -->
 <!-- twin: endo 330 (aux 65) | exo 115 | param 683 | mod_sha1 ef004854ab30 | COVERAGE 133/377 = 35.3 % -->
 <!-- batteries this session: G0A (PHASE 0, landed) · G24A (S1.2 probe, killed and reverted) · CLEAN2 (cold clone, E7) · B1A (§1.-249 OPTION B, landed, 0 aborts) -->
