@@ -1,6 +1,6 @@
 dd-twin STAGE 1 — THE SIX REMAINING CERTIFIED SHOCKS, plus the eps_ibar_us NULL PORT
 driver research/NEXT_SESSION_dd_twin_RDP.md §2; rule DECISION_RULE_P40.md (pre-registered)
-run stamp: 2026-09-01 17:07:16
+run stamp: 2026-09-01 18:52:57
 
 CERTIFIED ANCHOR (driver §2 — verify the anchor, do NOT re-run production):
   git hash-object dynare/au_pac.mod = 81152876c356c591092d579de017fe671ace2b20
@@ -163,9 +163,8 @@ EPS_S — 10% exchange-rate APPRECIATION
   gdp_deflator_inflation_qtr_pp   -1.414108 @Q1         <NULL — no twin counterpart>   NULL LEG, NAMED
   policy_rate_ann_pp              -0.361490 peak @Q12      -0.175252 @Q9     T1 sign PASS ; T2 phase MISS (twin Q9)
                                    T3 relative miss 0.5152 = 52x the 1e-02 band — COMPARATOR, NO FLAG
-                                   ↪ ALREADY ADJUDICATED (tier(s) 2): Check Z pin carries this leg,
-                                      verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
-                                      NOT copied here, so it cannot drift from its own pin.
+                                   ⛔ UNATTRIBUTED — NEW FINDING (tier(s) 2). No registry entry covers
+                                      this leg at this tier, and the registry is FROZEN (rule P40 K6).
   policy_rate_qtr_pp              -0.090373 peak @Q12      -0.043813 @Q9     T1 sign PASS ; T2 phase MISS (twin Q9)
                                    T3 relative miss 0.5152 = 52x the 1e-02 band — COMPARATOR, NO FLAG
                                    ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) 2): DUPLICATE of policy_rate_ann_pp (twin = 0.25 x sibling, worst relative residual 0.00e+00 < 1e-4)
@@ -885,10 +884,10 @@ SUMMARY — the three tiers, and the attribution ledger
 
   ATTRIBUTION (driver criterion 1: every leg measured-attributed or it is not done)
     blocking-tier misses ATTRIBUTED to a frozen registry entry : 44
-    ⛔ UNATTRIBUTED — NEW FINDINGS                             : 4
+    ⛔ UNATTRIBUTED — NEW FINDINGS                             : 5
     ⊂ duplicate of a sibling leg (measured, not named)         : 7
     ⊘ non-primary arm — printed, not in the token (P40 C5)     : 1
-    ↪ already adjudicated in the Check Z pin (read-only)       : 8
+    ↪ already adjudicated in the Check Z pin (read-only)       : 7
       -- registry-uncovered misses, total                      : 20
 
     CONTROLS on the §1.-250 reclassifiers (D-2/D-4 MUST refuse; D-5 must not resolve):
@@ -905,6 +904,7 @@ SUMMARY — the three tiers, and the attribution ledger
     registry entry after the fact (rule P40 K6).
       eps_c / gdp_pct                         tiers 2 missed  (cert +0.776937 @Q2, twin +0.755012 @Q1)
       eps_c / imports_pct                     tiers 2 missed  (cert +1.203761 @Q1, twin +1.006062 @Q2)
+      eps_s / policy_rate_ann_pp              tiers 2 missed  (cert -0.361490 @Q12, twin -0.175252 @Q9)
       eps_pop_bar (ARM B) / unemployment_rate_pp            tiers 12 missed  (cert -0.210923 @Q3, twin +0.989596 @Q1)
       eps_wdr / unemployment_rate_pp            tiers 2 missed  (cert -0.011024 @Q10, twin -0.039406 @Q6)
 
@@ -922,4 +922,4 @@ SUMMARY — the three tiers, and the attribution ledger
      (§1.-125). NOT that D1 is settled, NOT that AU_PIW_GAP works. Nothing here is
      conformance evidence for production, in either direction (R6).
 
-SHOCK BATTERY (6 shocks + 1 null port): TIER 1 STRUCTURAL MISS on 10 leg(s); TIER 2 PHASE MISS on 63; 82 of 83 TIER-3 COMPARATORS OUTSIDE BAND; 4 UNATTRIBUTED
+SHOCK BATTERY (6 shocks + 1 null port): TIER 1 STRUCTURAL MISS on 10 leg(s); TIER 2 PHASE MISS on 63; 82 of 83 TIER-3 COMPARATORS OUTSIDE BAND; 5 UNATTRIBUTED

@@ -195,6 +195,11 @@ AU_P_IB_L
 // ⭑ M6 STAGE 8 ITEM E: the two remaining price-level accumulators, au_pac.mod :2302 and :2614.
 AU_P_M_L
 AU_P_STAR_L
+// ⭑⭑⭑ STAGE A (driver PHASE A1/A2, 2026-09-01): the three objects the AU_PQ SPLIT unblocked.
+// See the [A] block at the foot of the model. All three are RESIDUAL-FREE.
+AU_PQ_NM_CYC
+AU_P_QNM_L
+AU_P_IB_STAR_L
 // ---- T9 TRANCHE 2: the two NOMINAL expenditure levels whose deflator this block has ----
 AU_MN_L
 AU_IBN_L
@@ -335,6 +340,14 @@ au_rho_pib
 au_alpha_pib
 au_beta_pib_m
 au_piss_au
+// ⭑⭑ STAGE A: the two constants of the ECM leg [C] had to DROP until the twin had a VA
+// deflator. Placeholders only — prices.m overwrites both from model_object.json via pprod
+// and asserts each to 1e-12. ⚠ NAMED `au_pib_wq`, NOT `au_omega_pib`: the latter is a
+// SUBSTRING of the existing `au_omega_pibar` and dyn_ols resolves parameter names by
+// substring (Check D). This follows the au_piss_au/au_piss_us precedent three lines below —
+// renaming beats pinning when a clean name exists.
+au_pib_wq
+au_b_ecm_pib
 // ---- T13: the four government-deflator cascade constants. ALL READ from production via
 // pprod() and asserted to 1e-12 in prices.m; two of them are ZERO and are written OUT rather
 // than folded away (trap 11), so the equations keep production's shape and CONTROL T13-C3
@@ -399,6 +412,8 @@ au_rho_pib    = 0.4659;
 au_alpha_pib  = 0.0;
 au_beta_pib_m = 0.0927;
 au_piss_au   = 0.625;
+au_pib_wq     = 0.678;    // = omega_pib   (compiled, exact)
+au_b_ecm_pib  = 0.07;     // = b_ECM_pib   (compiled, exact — NOT zero, which is the whole point)
 
 // IMPOSED target coefficients (coefficient policy), every one disclosed:
 //  * long-run homogeneity of the desired price level in nominal unit labour cost;
@@ -872,14 +887,22 @@ model;
   // moves only on its own residual until the twin gains an import-price block. That is the
   // state of the twin, disclosed here, not a defect in this port.
   //
-  // ⛔⛔ ONE LEG IS **DROPPED** AND IT COSTS THIS ROW ITS `PORT`.
-  // production's `b_ECM_pib*(p_IB_star_level(-1) - p_IB_level(-1))` cannot be written:
-  // p_IB_star_level (:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level and the twin
-  // has NO VA DEFLATOR -- the same impossibility that refused pQ_level_nm_cyc and rp_k.
-  // Trap 11's boundary: write a structural zero OUT when both objects exist, DROP it only
-  // when one CANNOT, and a dropped leg makes the row PARTIAL. ⛔ AND THE DEBT IS REAL, NOT
-  // COSMETIC: b_ECM_pib = 0.07, NOT zero -- §6.1's inverse error class, where a NON-ZERO
-  // coefficient is what proves a leg missing. prices.m's CONTROL C-C2 asserts both halves.
+  // ⭐⭐⭐ [PAID 2026-09-01 BY STAGE A. THE PARAGRAPH THIS REPLACES IS KEPT VERBATIM BELOW,
+  // because a superseded claim that is deleted leaves no record that it was ever believed.]
+  // WHAT STOOD HERE, AND WAS TRUE WHEN WRITTEN:
+  //     "⛔⛔ ONE LEG IS **DROPPED** AND IT COSTS THIS ROW ITS `PORT`. production's
+  //      `b_ECM_pib*(p_IB_star_level(-1) - p_IB_level(-1))` cannot be written: p_IB_star_level
+  //      (:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level and the twin has NO VA
+  //      DEFLATOR -- the same impossibility that refused pQ_level_nm_cyc and rp_k."
+  // ⛔ THE IMPOSSIBILITY WAS REAL AND IT ENDED FOR A NAMED REASON: stage PQ1 made AU_PQ_NM
+  // endogenous, so the twin HAS a VA deflator (a RULED substitute for one — see [A]). The leg
+  // is now WRITTEN, below, against AU_P_IB_STAR_L built at [A2b].
+  // ⭑ WHAT IS UNCHANGED: b_ECM_pib = 0.07, NOT zero -- §6.1's inverse error class, where a
+  // NON-ZERO coefficient is what proves a leg missing. It is what made this a real debt rather
+  // than a cosmetic one, and prices.m's CONTROL C-C2 still asserts both halves.
+  // ⚠ AND THE ROW IS NOT CLEAN: the star level is SUBST (67.8 % of it is the substituted VA
+  // deflator), so the LEG is production's but ONE OF ITS INPUTS IS NOT production's object.
+  // That is disclosed at [A2b] and adjudicated in coverage_map_pin.txt, not papered over here.
   //
   // ⛔ ONE LEG IS **OMITTED**, WHICH IS A DIFFERENT THING, AND IT IS STATED NOT INFERRED.
   // production's `alpha_pib*piQ` has alpha_pib = 0 identically (:1189 region, "@prov-exempt
@@ -899,6 +922,7 @@ model;
   [name='AU_PI_IB']
   AU_PI_IB = au_rho_pib*AU_PI_IB(-1) + au_beta_pib_m*AU_PI_M
            + (1 - au_rho_pib - au_alpha_pib - au_beta_pib_m)*AU_PIBAR
+           + au_b_ecm_pib*(AU_P_IB_STAR_L(-1) - AU_P_IB_L(-1))
            + res_AU_PI_IB;
 
   // au_pac.mod:2310  p_IB_level = p_IB_level(-1) + (pi_ib - pibar_au) + pi_ss_au.
@@ -918,13 +942,17 @@ model;
   // [E1] au_pac.mod:2302  p_M_level = p_M_level(-1) + (pi_m - pibar_au) + pi_ss_au.
   // The IMPORT-price LEVEL accumulator — structurally identical to AU_P_IB_L above, with
   // pi_m in place of pi_ib, and both its inputs are already live here.
-  // ⭐ THIS IS THE OBJECT WHOSE ABSENCE FORCED [C]'s DROPPED ECM LEG, and building it pays
+  // ⭐ THIS IS THE OBJECT WHOSE ABSENCE FORCED [C]'s DROPPED ECM LEG, and building it paid
   // HALF that debt: p_IB_star_level (:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level,
-  // so the (1-omega_pib) half now exists. ⛔ THE OTHER HALF STILL DOES NOT — pQ_level_nm is the
-  // VA deflator the twin's panel has never carried — so pi_ib STAYS PARTIAL and
-  // def_p_IB_star_level stays UNADJUDICATED. Writing it would mean substituting AU_PQ (a CPI)
-  // at omega_pib = 0.678, which is a modelling decision and not a port. Recorded here so the
-  // half-payment is visible and nobody reads this row as closing that debt.
+  // so the (1-omega_pib) half exists here.
+  // ⭐⭐ [2026-09-01, STAGE A: THE OTHER HALF NOW EXISTS TOO, and the objection this paragraph
+  // raised is ANSWERED rather than overridden.] What stood here was: "THE OTHER HALF STILL DOES
+  // NOT ... Writing it would mean substituting AU_PQ (a CPI) at omega_pib = 0.678, which is a
+  // modelling decision and not a port." ⛔ THAT OBJECTION WAS CORRECT AND IS NOW MOOT ON ITS OWN
+  // TERMS: the substitute is NOT a CPI. It is AU_PQ_NM, which §1.-245(7) ruled FOR THIS PURPOSE
+  // (a domestic-absorption deflator, chosen over a CPI on a controlled test). The star level is
+  // built at [A2b] and pi_ib's ECM leg at [C]. ⚠ The substitution is still a substitution — the
+  // DFD-vs-VA import-price wedge is a ruled PERMANENT cap — so [A2b] is SUBST, not PORT.
   // ⚠ AU_PI_M IS FROZEN, exactly as for AU_PI_IB, so this level moves only with AU_PIBAR and
   // its own history until the twin gains an import-price block.
   [name='AU_P_M_L']
@@ -941,6 +969,64 @@ model;
   // refusal (§8); it does oblige saying so.
   [name='AU_P_STAR_L']
   AU_P_STAR_L = AU_P_STAR_L(-1) + (AU_PIBAR - au_piss_au);
+  // ======================================================================
+
+  // ======================================================================
+  // [A] ⭑⭑⭑ STAGE A — THE THREE OBJECTS THE AU_PQ SPLIT UNBLOCKED.
+  // Driver research/next_session.md §3 PHASE A; prereg
+  // research/aupq_a1a2_2026-09-01/PREREG_A1_A2_VA_DEFLATOR_COMPANIONS.md.
+  //
+  // ⭐⭐⭐ WHAT CHANGED, AND IT IS ONE FACT. Stage PQ1 made AU_PQ_NM — the §1.-245(7) RULED
+  // substitute for production's non-mining market VA deflator (ABS 5206 T5 dfd_ipd) —
+  // ENDOGENOUS, hosting the price PAC equation. Three objects that this file previously
+  // recorded as IMPOSSIBLE became CONSTRUCTIBLE by that single change. [C]'s header said the
+  // ECM leg "cannot be written ... the twin has NO VA DEFLATOR", and [E1] said writing the
+  // star level "would mean substituting AU_PQ (a CPI) at omega_pib = 0.678, which is a
+  // modelling decision and not a port". ⭑ THE SECOND OBJECTION IS ANSWERED, NOT OVERRIDDEN:
+  // the substitute is no longer a CPI. It is AU_PQ_NM, the object §1.-245(7) ruled FOR THIS
+  // PURPOSE. Both comments are corrected in place below rather than left to outlive their cause.
+  //
+  // ⛔ WHAT IS STILL TRUE AND IS NOT FIXED HERE: DFD is an EXPENDITURE deflator and
+  // pQ_level_nm is a VALUE-ADDED price. They differ by the import-price wedge and §1.-245(7)
+  // ruled that cap PERMANENT. Every object below INHERITS that cap. That is why [A1] can only
+  // ever reach SUBST (coverage_map_pin.txt:101) and is NOT priced in coverage.
+  //
+  // ⛔ UNITS — the one real risk, and every bridge is VISIBLE (two-unit-class doctrine).
+  // AU_PQ_NM is an INDEX; production's pQ_level_nm and pi_ss_au are PERCENT (%/q). So the
+  // difference carries an explicit 100* at each site. There is no implicit rescale anywhere.
+
+  // [A1] au_pac.mod:2220
+  //      pQ_level_nm_cyc = pQ_level_nm_cyc(-1) + (pQ_level_nm - pQ_level_nm(-1) - pi_ss_au)
+  // The DE-DRIFTED (SS = 0) VA-deflator companion. `pQ_level_nm - pQ_level_nm(-1)` IS
+  // 100*diff(log(AU_PQ_NM)) because the twin hosts production's own PAC equation in
+  // diff(log(·)) form — the same object in difference, not an approximation of it.
+  // ⛔ READ BY NOTHING TODAY, deliberately and disclosed: its value is that it is ONE OF
+  // e_level's TWO BLOCKERS (the other is pcm_aud_level). Inertness never justifies a refusal
+  // (§8); it does oblige saying so. Its landing is the prereg's CONTROL A-1 — it must move
+  // ZERO equivalence legs, which is what makes [A2]'s leg attribution exact in a shared stage.
+  [name='AU_PQ_NM_CYC']
+  AU_PQ_NM_CYC = AU_PQ_NM_CYC(-1) + 100*diff(log(AU_PQ_NM)) - au_piss_au;
+
+  // [A2a] production's pQ_level_nm AS A LEVEL ON THIS FAMILY'S BASE. Same difference as [A1],
+  // WITHOUT the de-drifting: production's pQ_level_nm trends at pi_ss_au, and so must this,
+  // because [A2b] pairs it against AU_P_M_L, which carries production's own +pi_ss_au.
+  // ⭐⭐ WHY A SEPARATE OBJECT AND NOT `100*log(AU_PQ_NM)` INLINE — this is the whole reason
+  // the pair works. AU_PQ_NM is an INDEX: its raw log level carries an arbitrary base
+  // (~100*log(100) = 460.5). AU_P_IB_L and AU_P_M_L are NORMALISED TO 0 AT THE LAUNCH DATE
+  // (the AU_P_QDW_LEVEL / AU_PCM_F_L convention this family already uses). Writing the index's
+  // raw log level into [A2b] would inject a ~460 constant into an ECM gap whose steady state
+  // must be 0. The accumulator INHERITS the family normalisation instead, so NO new constant
+  // is calibrated and none is invented — prices.m CONTROL A-C2 asserts the gap is exactly 0
+  // at the launch date, which is the test that this reasoning is right.
+  [name='AU_P_QNM_L']
+  AU_P_QNM_L = AU_P_QNM_L(-1) + 100*diff(log(AU_PQ_NM));
+
+  // [A2b] au_pac.mod:2313  p_IB_star_level = omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level.
+  // Production term for term at omega_pib = 0.678. ⛔ SUBST, NOT PORT: 67.8 % of this object
+  // IS the substituted VA deflator, so it inherits that verdict on the pQ_level_nm_cyc rule
+  // (coverage_map_pin.txt:101). Adjudicated in the pin, not assumed here.
+  [name='AU_P_IB_STAR_L']
+  AU_P_IB_STAR_L = au_pib_wq*AU_P_QNM_L + (1 - au_pib_wq)*AU_P_M_L;
   // ======================================================================
 
   // ======================================================================

@@ -152,6 +152,7 @@ var
 	AU_PQ
 	AU_PQ_HAT
 	AU_PQ_NM
+	AU_PQ_NM_CYC
 	AU_PQ_O
 	AU_PQ_TARGET
 	AU_PROD_TR
@@ -159,10 +160,12 @@ var
 	AU_PV_YH
 	AU_P_FUEL_USD_L
 	AU_P_IB_L
+	AU_P_IB_STAR_L
 	AU_P_M_L
 	AU_P_OIL_USD_L
 	AU_P_QDW_LEVEL
 	AU_P_QG_L
+	AU_P_QNM_L
 	AU_P_STAR_L
 	AU_QM_GAP
 	AU_QNM_ABS
@@ -303,6 +306,7 @@ parameters
 	au_alpha_wth_u
 	au_alpha_wth_y
 	au_b_cn_pcom
+	au_b_ecm_pib
 	au_b_ig
 	au_b_us_pcom
 	au_b_xres
@@ -504,6 +508,7 @@ parameters
 	au_phi_msub
 	au_phi_w_pdw
 	au_pi_ss
+	au_pib_wq
 	au_piss_au
 	au_piss_us
 	au_pq_hat_gst
@@ -1354,6 +1359,7 @@ h_pac_n_component2_var_AU_YHAT_US_lag_1 = 2.260057757981985e-06;
 pac_n_component1_pac_growth_neutrality_correction = -0.001523585158421881;
 au_alpha_pg = 0.54;
 au_alpha_pib = 0;
+au_b_ecm_pib = 0.07000000000000001;
 au_beta_pib_m = 0.0927;
 au_ecm_pac_pq = 0.2577;
 au_gamma_yed_w = 0.3;
@@ -1363,6 +1369,7 @@ au_pc_omega = 0.2162;
 au_pc_rho = 0.6609;
 au_pc_w_nm = 0.8484;
 au_pc_w_nmk = 0.1516;
+au_pib_wq = 0.678;
 au_piss_au = 0.625;
 au_pq_hat_gst = 0.05;
 au_pq_hat_i = -0.021;
@@ -2126,7 +2133,7 @@ model;
 	AU_TAU_GST_GAP =  res_pq_taugst+au_tau_gst_rho*AU_TAU_GST_GAP(-1)+au_tau_gst_y*AU_Y_GAP(-1);
 
 	[blockname='',name='AU_PI_IB']
-	AU_PI_IB =  au_rho_pib*AU_PI_IB(-1)+AU_PI_M*au_beta_pib_m+AU_PIBAR*(1-au_rho_pib-au_alpha_pib-au_beta_pib_m)+res_AU_PI_IB;
+	AU_PI_IB =  au_rho_pib*AU_PI_IB(-1)+AU_PI_M*au_beta_pib_m+AU_PIBAR*(1-au_rho_pib-au_alpha_pib-au_beta_pib_m)+au_b_ecm_pib*(AU_P_IB_STAR_L(-1)-AU_P_IB_L(-1))+res_AU_PI_IB;
 
 	[blockname='',name='AU_P_IB_L']
 	AU_P_IB_L =  AU_P_IB_L(-1)+AU_PI_IB-AU_PIBAR+au_piss_au;
@@ -2160,6 +2167,15 @@ model;
 
 	[blockname='',name='AU_PQ']
 	diff(log(AU_PQ)) =  au_pc_rho*diff(log(AU_PQ(-1)))+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_NM))*au_pc_w_nm+au_pc_w_nmk*AU_PI_G/100)+AU_PI_M*au_pc_omega/100)+AU_TAU_GST_GAP*au_pc_gst/100+res_AU_PQ_C;
+
+	[blockname='',name='AU_PQ_NM_CYC']
+	AU_PQ_NM_CYC =  AU_PQ_NM_CYC(-1)+100*diff(log(AU_PQ_NM))-au_piss_au;
+
+	[blockname='',name='AU_P_QNM_L']
+	AU_P_QNM_L =  100*diff(log(AU_PQ_NM))+AU_P_QNM_L(-1);
+
+	[blockname='',name='AU_P_IB_STAR_L']
+	AU_P_IB_STAR_L =  AU_P_QNM_L*au_pib_wq+AU_P_M_L*(1-au_pib_wq);
 
 	[blockname='',name='AU_W']
 	diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)+au_w_slack*AU_U_GAP(-1)-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;

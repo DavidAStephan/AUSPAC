@@ -295,9 +295,19 @@ assert(pprod('alpha_pib') == 0, ...
 assert(pprod('b_ECM_pib') ~= 0, ...
     ['prices ITEM C (C-C2): b_ECM_pib is now ZERO. The dropped ECM leg was the ONLY reason ' ...
      'AU_PI_IB is PARTIAL and the only reason AU_P_IB_L has no reader. Re-pin pi_ib PORT.']);
+% ⭐ CONTROL A-C5 (STAGE A, the INVERSE class extended rather than replaced). The ECM leg
+% below is written ONLY because both of its constants are live in production. If either ever
+% goes to zero the leg becomes a structural zero that should be written OUT (trap 11), and
+% this is what says so before anything is built.
+assert(pprod('omega_pib') ~= 0 && pprod('omega_pib') ~= 1, ...
+    ['prices STAGE A (A-C5): omega_pib = %.12g is degenerate. The p_IB star level is a ' ...
+     'BLEND of the VA deflator and the import price; at 0 or 1 it is one of them and ' ...
+     'AU_P_IB_STAR_L should be re-written, not re-weighted.'], pprod('omega_pib'));
 port_pib = struct('au_rho_pib',    pprod('rho_pib'), ...
                   'au_alpha_pib',  pprod('alpha_pib'), ...
                   'au_beta_pib_m', pprod('beta_pib_m'), ...
+                  'au_pib_wq',     pprod('omega_pib'), ...
+                  'au_b_ecm_pib',  pprod('b_ECM_pib'), ...
                   'au_piss_au',   pprod('pi_ss_au'));
 fn_pib = fieldnames(port_pib);
 for k = 1:numel(fn_pib), set_param_value(fn_pib{k}, port_pib.(fn_pib{k})); end
@@ -316,25 +326,136 @@ assert(pibworst < 1e-12, 'prices ITEM C: port failed, worst |diff| %.3e on %s', 
 % carry for years. Exactly the reason AU_PIQ_PHIL_REP seeds the same way.
 Mp = dbase.AU_PI_M.data; Bq = dbase.AU_PIBAR.data;
 finc = isfinite(Mp) & isfinite(Bq);
-pib = nan(size(Mp)); i0c = find(finc, 1); pib(1:i0c) = Bq(i0c);
+i0c = find(finc, 1);
 w_bar = 1 - port_pib.au_rho_pib - port_pib.au_alpha_pib - port_pib.au_beta_pib_m;
+
+% ======================================================================
+% ⭑⭑⭑ STAGE A (2026-09-01) — THE VA-DEFLATOR OBJECTS, BUILT BEFORE THE pi_ib RECURSION.
+% ⛔⛔ THE ORDERING IS FORCED AND IT IS TRAP 7.7's CLASS. Adding the ECM leg makes AU_PI_IB and
+% AU_P_IB_L MUTUALLY RECURSIVE -- pib(t) now reads the gap at t-1, and pibl(t) reads pib(t) --
+% so the two loops that used to run in sequence MUST merge into one. And the gap needs
+% AU_P_M_L, which ITEM E built BELOW this point, so [E1]'s loop moves UP to here. ITEM E keeps
+% its dseries assignment and its controls; only the arithmetic's POSITION changed, and it is
+% byte-for-byte the same arithmetic (CONTROL A-1 predicts AU_P_M_L's history is UNCHANGED).
+% Both are normalised to 0 at the launch date -- the AU_P_QDW_LEVEL / AU_PCM_F_L convention.
+pml  = nan(size(Mp)); pml(i0c)  = 0;
+psl  = nan(size(Mp)); psl(i0c)  = 0;
 for t = i0c+1:numel(Mp)
     if finc(t)
-        pib(t) = port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t);
+        pml(t) = pml(t-1) + (Mp(t) - Bq(t)) + port_pib.au_piss_au;    % [E1] p_M_level
+        psl(t) = psl(t-1) + (Bq(t) - port_pib.au_piss_au);            % [E2] ln_P_star
     else
-        pib(t) = pib(t-1);
+        pml(t) = pml(t-1); psl(t) = psl(t-1);
     end
 end
-% the LEVEL accumulator, au_pac.mod:2310, normalised to 0 at the launch date (the
-% AU_P_QDW_LEVEL / AU_PCM_F_L convention for this family)
-pibl = nan(size(Mp)); pibl(i0c) = 0;
+
+% [A1]/[A2a] the two VA-deflator levels. ⛔ THE 100* IS THE PERCENT BRIDGE AND IT IS THE ONE
+% REAL RISK HERE (trap 40): AU_PQ_NM is an INDEX, au_piss_au is %/q. dpq IS production's
+% (pQ_level_nm - pQ_level_nm(-1)), because the twin hosts the same PAC equation in diff(log)
+% form. ⚠ AU_PQ_NM's LAST quarter is NaN by construction (source ends 2025Q4, panel reaches
+% 2026Q1), so the carry-forward guard is the AU_DLN_KM / AU_QNM_CYC idiom, not defensiveness.
+pqnm = dbase.AU_PQ_NM.data;
+dpq  = [NaN; 100*diff(log(pqnm))];
+pqnml = nan(size(Mp)); pqnml(i0c) = 0;      % pQ_level_nm  on the family's launch base
+pqcyc = nan(size(Mp)); pqcyc(i0c) = 0;      % pQ_level_nm_cyc, de-drifted, SS = 0
 for t = i0c+1:numel(Mp)
-    if finc(t), pibl(t) = pibl(t-1) + (pib(t) - Bq(t)) + port_pib.au_piss_au;
-    else,       pibl(t) = pibl(t-1); end
+    if isfinite(dpq(t))
+        pqnml(t) = pqnml(t-1) + dpq(t);
+        pqcyc(t) = pqcyc(t-1) + dpq(t) - port_pib.au_piss_au;
+    else
+        pqnml(t) = pqnml(t-1); pqcyc(t) = pqcyc(t-1);
+    end
 end
+pqnml(~isfinite(pqnm)) = NaN; pqcyc(~isfinite(pqnm)) = NaN;
+% [A2b] the star level. 0 at the launch date BY CONSTRUCTION, because all three of pqnml, pml
+% and pibl are -- which is exactly why no normalising constant is calibrated (CONTROL A-C2).
+pibstar = port_pib.au_pib_wq*pqnml + (1 - port_pib.au_pib_wq)*pml;
+
+% the pi_ib law and its LEVEL accumulator (au_pac.mod:3067, :2310), now ONE recursion.
+pib  = nan(size(Mp)); pib(1:i0c)  = Bq(i0c);
+pibl = nan(size(Mp)); pibl(i0c) = 0;
+necm = 0;                                    % quarters where the gap was not yet finite
+for t = i0c+1:numel(Mp)
+    if finc(t)
+        gap = pibstar(t-1) - pibl(t-1);
+        if ~isfinite(gap), gap = 0; necm = necm + 1; end
+        pib(t)  = port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t) ...
+                  + port_pib.au_b_ecm_pib*gap;
+        pibl(t) = pibl(t-1) + (pib(t) - Bq(t)) + port_pib.au_piss_au;
+    else
+        pib(t) = pib(t-1); pibl(t) = pibl(t-1);
+    end
+end
+% ⭐ CONTROL A-C2 — the ECM gap is EXACTLY ZERO at the launch date. This is the test that the
+% launch-base normalisation argument in prices.mod [A2a] is right; if a raw index log level
+% had leaked in anywhere this is ~460, not ~0.
+assert(abs(pibstar(i0c) - pibl(i0c)) < 1e-12, ...
+    ['prices STAGE A (A-C2): the ECM gap is %.6e at the launch date, not 0. The star level ' ...
+     'and AU_P_IB_L are on DIFFERENT bases, so the leg injects a constant into an ECM whose ' ...
+     'steady state must be zero.'], abs(pibstar(i0c) - pibl(i0c)));
+assert(necm == 0, ...
+    ['prices STAGE A (A-C2): the ECM gap was non-finite in %d quarter(s) after launch and was ' ...
+     'substituted with 0. The history then does NOT satisfy the written law there.'], necm);
+% ⭐ CONTROL A-C3 — the gap must MOVE. A leg multiplied by a constant is Check J's
+% wired-and-weightless class wearing a name (the 8b2-C5 idiom).
+ecm_rng = max(pibstar(isfinite(pibstar)) - pibl(isfinite(pibstar))) ...
+        - min(pibstar(isfinite(pibstar)) - pibl(isfinite(pibstar)));
+assert(ecm_rng > 1e-8, ...
+    'prices STAGE A (A-C3): the ECM gap does not move (range %.3e) -- the leg is inert', ecm_rng);
 dbase.AU_PI_IB     = dseries(pib,  dbase.dates(1), 'AU_PI_IB');
 dbase.AU_P_IB_L    = dseries(pibl, dbase.dates(1), 'AU_P_IB_L');
 dbase.res_AU_PI_IB = dseries(zeros(size(pib)), dbase.dates(1), 'res_AU_PI_IB');
+dbase.AU_PQ_NM_CYC   = dseries(pqcyc,   dbase.dates(1), 'AU_PQ_NM_CYC');
+dbase.AU_P_QNM_L     = dseries(pqnml,   dbase.dates(1), 'AU_P_QNM_L');
+dbase.AU_P_IB_STAR_L = dseries(pibstar, dbase.dates(1), 'AU_P_IB_STAR_L');
+
+% ⭐⭐ CONTROL A-C4 — THE LEG MUST ACTUALLY BITE, and this is the control that can be SEEN TO
+% FAIL. pib is recomputed WITHOUT the ECM term and the two must DIFFER. If they agree to
+% machine precision the leg is dead and landing it proves nothing -- the §1.-56 lesson that a
+% control which cannot visibly fail proves nothing, applied to this stage's own claim.
+pib0 = nan(size(Mp)); pib0(1:i0c) = Bq(i0c);
+for t = i0c+1:numel(Mp)
+    if finc(t)
+        pib0(t) = port_pib.au_rho_pib*pib0(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t);
+    else
+        pib0(t) = pib0(t-1);
+    end
+end
+ecm_bite = max(abs(pib(isfinite(pib)) - pib0(isfinite(pib0))));
+assert(ecm_bite > 1e-10, ...
+    ['prices STAGE A (A-C4): AU_PI_IB is UNCHANGED (max |diff| %.3e) by an ECM leg with ' ...
+     'b_ECM_pib = %.4g. The leg is inert; do not claim it closes the dropped-leg debt.'], ...
+    ecm_bite, port_pib.au_b_ecm_pib);
+
+% ⭐ CONTROL A-C6 — the three STAGE A objects are RESIDUAL-FREE, so each history must satisfy
+% its own written law to machine precision (the C-C1 / E-C6 idiom). AU_PI_IB is checked too:
+% its residual is set identically ZERO below, so its history must satisfy the law INCLUDING
+% the new ECM term or that zero is a lie.
+chk_a1 = nan(size(Mp)); chk_a2 = nan(size(Mp)); chk_a3 = nan(size(Mp)); chk_a4 = nan(size(Mp));
+for t = i0c+1:numel(Mp)
+    if isfinite(dpq(t)) && isfinite(pqcyc(t)) && isfinite(pqcyc(t-1))
+        chk_a1(t) = pqcyc(t) - (pqcyc(t-1) + dpq(t) - port_pib.au_piss_au);
+        chk_a2(t) = pqnml(t) - (pqnml(t-1) + dpq(t));
+    end
+    if isfinite(pibstar(t))
+        chk_a3(t) = pibstar(t) - (port_pib.au_pib_wq*pqnml(t) + (1 - port_pib.au_pib_wq)*pml(t));
+    end
+    if finc(t) && finc(t-1) && isfinite(pibstar(t-1))
+        chk_a4(t) = pib(t) - (port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) ...
+                    + w_bar*Bq(t) + port_pib.au_b_ecm_pib*(pibstar(t-1) - pibl(t-1)));
+    end
+end
+for a6 = {{chk_a1,'AU_PQ_NM_CYC'}, {chk_a2,'AU_P_QNM_L'}, {chk_a3,'AU_P_IB_STAR_L'}, {chk_a4,'AU_PI_IB'}}
+    v6 = a6{1}{1}; n6 = a6{1}{2}; w6 = max(abs(v6(isfinite(v6))));
+    assert(~isempty(w6) && w6 < 1e-12, ...
+        'prices STAGE A (A-C6): %s does not satisfy its own written law (max %.3e)', n6, w6);
+end
+% ⭐ and each new level must ACCUMULATE (the 8b2-C5 class).
+for a7 = {{pqcyc,'AU_PQ_NM_CYC'}, {pqnml,'AU_P_QNM_L'}, {pibstar,'AU_P_IB_STAR_L'}}
+    v7 = a7{1}{1}; n7 = a7{1}{2}; f7 = v7(isfinite(v7));
+    assert(max(f7) - min(f7) > 1e-8, ...
+        'prices STAGE A (A-C6): %s does not move (range %.3e)', n7, max(f7) - min(f7));
+end
 
 % ⭐ CONTROL C-C1 — AU_P_IB_L IS RESIDUAL-FREE, so its history must satisfy its own law to
 % machine precision or calibrateresiduals has nothing to absorb the difference. Asserted on
@@ -365,16 +486,11 @@ assert(pibl_rng > 1e-8, ...
 % nothing to port here and CONTROL E-C6 is purely about the two histories.
 % Both are normalised to 0 at the launch date -- the AU_P_QDW_LEVEL / AU_PCM_F_L convention
 % for this family, and the same choice AU_P_IB_L made above.
-pml  = nan(size(Mp)); pml(i0c)  = 0;
-psl  = nan(size(Mp)); psl(i0c)  = 0;
-for t = i0c+1:numel(Mp)
-    if finc(t)
-        pml(t) = pml(t-1) + (Mp(t) - Bq(t)) + port_pib.au_piss_au;    % [E1] p_M_level
-        psl(t) = psl(t-1) + (Bq(t) - port_pib.au_piss_au);            % [E2] ln_P_star
-    else
-        pml(t) = pml(t-1); psl(t) = psl(t-1);
-    end
-end
+% ⛔⛔ THE LOOP THAT STOOD HERE MOVED UP, into the STAGE A block above ITEM C's recursion, and
+% NOTHING ABOUT ITS ARITHMETIC CHANGED. It had to: STAGE A's ECM leg makes ITEM C read
+% AU_P_M_L, and a value cannot be read before it is built. pml/psl are already in scope here,
+% so this section keeps its dseries assignment and BOTH of its controls -- E-C6 still
+% re-derives each law from scratch, which is exactly what proves the move was arithmetic-free.
 dbase.AU_P_M_L    = dseries(pml, dbase.dates(1), 'AU_P_M_L');
 dbase.AU_P_STAR_L = dseries(psl, dbase.dates(1), 'AU_P_STAR_L');
 
@@ -1027,30 +1143,40 @@ incp = fullfile('prices','model','pac-expectations','pac_pq-expression.inc');
 if isfile(incp), fprintf(fid, '\nunrolled PAC expectation:\n%s\n', fileread(incp)); end
 fprintf(fid, '\npac.print on the composite target succeeded: %s\n', string(pacprint_ok));
 fprintf(fid, '\n=== M6 STAGE 8 ITEM C: THE BUSINESS-INVESTMENT DEFLATOR PAIR ===\n');
-fprintf(fid, '  au_pac.mod:3067 pi_ib          -> AU_PI_IB   (PARTIAL: the ECM leg is DROPPED)\n');
+fprintf(fid, '  au_pac.mod:3067 pi_ib          -> AU_PI_IB   (the ECM leg is WRITTEN, STAGE A 2026-09-01)\n');
 fprintf(fid, '  au_pac.mod:2310 def_p_IB_level -> AU_P_IB_L  (PORT)\n');
 fprintf(fid, '  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod:\n');
 fprintf(fid, '  %-20s = %+.16g   <- production rho_pib\n',    'au_rho_pib',    pval('au_rho_pib'));
 fprintf(fid, '  %-20s = %+.16g   <- production alpha_pib\n',  'au_alpha_pib',  pval('au_alpha_pib'));
 fprintf(fid, '  %-20s = %+.16g   <- production beta_pib_m\n', 'au_beta_pib_m', pval('au_beta_pib_m'));
 fprintf(fid, '  %-20s = %+.16g   <- production pi_ss_au\n',   'au_piss_au',   pval('au_piss_au'));
+fprintf(fid, '  %-20s = %+.16g   <- production omega_pib\n', 'au_pib_wq',    pval('au_pib_wq'));
+fprintf(fid, '  %-20s = %+.16g   <- production b_ECM_pib\n', 'au_b_ecm_pib', pval('au_b_ecm_pib'));
 fprintf(fid, '  UNITS: PERCENT throughout, NO bridge -- the AU_P_QDW_LEVEL family convention.\n');
 fprintf(fid, '  CONTROL C-C1 (AU_P_IB_L satisfies its residual-free law; both series MOVE): PASS\n');
 fprintf(fid, '    std(AU_PI_IB) = %.6e   range(AU_P_IB_L) = %.6e\n', pib_std, pibl_rng);
 fprintf(fid, '  CONTROL C-C2 (alpha_pib == 0 AND b_ECM_pib ~= 0, BOTH directions of 6.1): PASS\n');
 fprintf(fid, '    alpha_pib = %+.16g (the OMITTED leg is a true zero)\n', pprod('alpha_pib'));
-fprintf(fid, '    b_ECM_pib = %+.16g (the DROPPED leg is a true debt -- why this row is PARTIAL)\n', pprod('b_ECM_pib'));
-fprintf(fid, '  ⛔ THE DROPPED LEG: b_ECM_pib*(p_IB_star_level(-1) - p_IB_level(-1)). Its target\n');
-fprintf(fid, '  (au_pac.mod:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level.\n');
-fprintf(fid, '  ⭐⭐ [superseded 2026-09-01, PQ1] THIS PARAGRAPH USED TO READ "and the twin has NO VA\n');
-fprintf(fid, '  DEFLATOR -- the impossibility that already refused pQ_level_nm_cyc and rp_k". THAT IS\n');
-fprintf(fid, '  NO LONGER TRUE: AU_PQ_NM is the twin''s VA deflator and it is now endogenous. BOTH\n');
-fprintf(fid, '  halves of p_IB_star_level therefore EXIST (AU_P_M_L paid the import half at STAGE 8\n');
-fprintf(fid, '  ITEM E), so this leg is no longer IMPOSSIBLE -- it is merely NOT YET WRITTEN.\n');
-fprintf(fid, '  ⛔ IT IS STILL DROPPED AND THE ROW IS STILL PARTIAL, and the reason has CHANGED from\n');
-fprintf(fid, '  an impossibility to a SCOPE decision: writing it is a new port with its own target,\n');
-fprintf(fid, '  history and controls, and PQ1 does not smuggle it in. Recorded so the next session\n');
-fprintf(fid, '  reads this as AVAILABLE WORK rather than as a closed impossibility.\n');
+fprintf(fid, '    b_ECM_pib = %+.16g (LIVE -- and now WRITTEN, not dropped)\n', pprod('b_ECM_pib'));
+fprintf(fid, '\n  ⭐⭐⭐ STAGE A (2026-09-01): THE DROPPED ECM LEG IS PAID.\n');
+fprintf(fid, '  b_ECM_pib*(p_IB_star_level(-1) - p_IB_level(-1)) is now IN the equation. Its target\n');
+fprintf(fid, '  (au_pac.mod:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level, and BOTH halves\n');
+fprintf(fid, '  now exist: AU_P_M_L paid the import half at STAGE 8 ITEM E, and AU_P_QNM_L (STAGE A)\n');
+fprintf(fid, '  pays the VA half off AU_PQ_NM, which PQ1 made endogenous.\n');
+fprintf(fid, '  ⛔ THE ROW IS NOT CLEAN AND THIS IS THE HONEST STATEMENT OF IT: AU_P_IB_STAR_L is\n');
+fprintf(fid, '  67.8%% the SUBSTITUTED VA deflator (DFD-IPD for a value-added price, ruled PERMANENT\n');
+fprintf(fid, '  at §1.-245(7)), so the LEG is production''s but ONE OF ITS INPUTS IS NOT production''s\n');
+fprintf(fid, '  OBJECT. Adjudicated in coverage_map_pin.txt, not decided here.\n');
+fprintf(fid, '  ⚠ AND THE LEG CHANGES NO IRF TODAY: AU_PI_IB -> AU_P_IB_L -> AU_IBN_L is a\n');
+fprintf(fid, '  REPORTING-ONLY chain, so 0 of 136 parity legs move. CONTROL A-C4 asserts the leg\n');
+fprintf(fid, '  bites on the HISTORY (the equation changed); the legs say nothing downstream reads\n');
+fprintf(fid, '  it. Those are DIFFERENT claims and conflating them is how a dead channel reads as a\n');
+fprintf(fid, '  confirmed one -- the AU_TAU_GST_LIVE lesson, which this stage then paid AGAIN.\n');
+fprintf(fid, '  CONTROL A-C2 (ECM gap EXACTLY 0 at the launch date; no invented constant): PASS\n');
+fprintf(fid, '  CONTROL A-C3 (the ECM gap MOVES -- not Check J''s weightless class): range %.6e\n', ecm_rng);
+fprintf(fid, '  CONTROL A-C4 (AU_PI_IB history CHANGES vs the no-ECM recomputation): max|d| %.6e\n', ecm_bite);
+fprintf(fid, '  CONTROL A-C6 (all four written laws hold on history to 1e-12): PASS\n');
+fprintf(fid, '  CONTROL A-C7 (all three STAGE A names are in the cherrypick list): PASS\n');
 fprintf(fid, '  ⛔ THE OMITTED LEG IS A DIFFERENT THING: alpha_pib*piQ at alpha_pib = 0. The twin\n');
 fprintf(fid, '  has no piQ NAME (AU_PI_GAP + AU_PIBAR is a CPI-for-VA SUBSTITUTION), so writing it\n');
 fprintf(fid, '  would import a SUBST for zero numerical content -- the AU_YHAT_DW_GAP/psi_dw\n');
@@ -1071,11 +1197,13 @@ fprintf(fid, '  ⚠ THE TWO SIGNS ARE OPPOSITE AND IT IS PRODUCTION''S ARITHMETI
 fprintf(fid, '  (inflation - target) + pi_ss like every other level in this family, E2 carries\n');
 fprintf(fid, '  (target - pi_ss). Checked separately against their own written laws, because one\n');
 fprintf(fid, '  control assuming a shared form would hide a sign error in whichever it got wrong.\n');
-fprintf(fid, '  ⭐ AU_P_M_L PAYS HALF OF ITEM C''s DROPPED-ECM DEBT AND NO MORE: p_IB_star_level\n');
-fprintf(fid, '  (au_pac.mod:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level, so the\n');
-fprintf(fid, '  import half now exists and the VA-deflator half still does not. pi_ib STAYS\n');
-fprintf(fid, '  PARTIAL; writing the rest would substitute AU_PQ (a CPI) at omega_pib = 0.678,\n');
-fprintf(fid, '  which is a modelling decision and not a port.\n');
+fprintf(fid, '  ⭐ AU_P_M_L PAID HALF OF ITEM C''s ECM DEBT; STAGE A (2026-09-01) PAID THE REST.\n');
+fprintf(fid, '  p_IB_star_level (au_pac.mod:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level.\n');
+fprintf(fid, '  This item built the import half; AU_P_QNM_L built the VA half off AU_PQ_NM, and\n');
+fprintf(fid, '  AU_P_IB_STAR_L composes them. ⛔ [The sentence that stood here -- "writing the rest\n');
+fprintf(fid, '  would substitute AU_PQ (a CPI) at omega_pib = 0.678, which is a modelling decision\n');
+fprintf(fid, '  and not a port" -- was RIGHT when written and is now MOOT ON ITS OWN TERMS: the\n');
+fprintf(fid, '  substitute is NOT a CPI, it is AU_PQ_NM, ruled for this purpose at §1.-245(7).]\n');
 fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads either. AU_P_STAR_L will stay that way --\n');
 fprintf(fid, '  its only production reader ln_P (:2616) needs pQ_level, which is SUBST.\n');
 
@@ -1239,7 +1367,38 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % while every stability and identity test passed trivially -- the AU_TAU_GST_LIVE defect
      ... % below, on a variable the policy rule reads. CONTROL PQ1-C checks it from the compiled
      ... % joint model rather than trusting this line.
-     'AU_CPI'}, false);
+     'AU_CPI', ...
+     ... % ---- STAGE A (2026-09-01): the three VA-deflator objects. RULE 15 a SEVENTH time, and
+     ... % ⛔⛔ IT WAS PAID AGAIN ON THIS STAGE'S FIRST PASS. The equations were written into
+     ... % prices.mod and these three names were NOT added here, so the joint model came back
+     ... % `endo 334 | exo 117` with AU_P_IB_STAR_L a VAREXO and AU_PQ_NM_CYC / AU_P_QNM_L absent
+     ... % ENTIRELY. Every wall passed: PILOT GATE ALL PASS, all three BGP walls, both PF walls,
+     ... % and `diff_legs` reported 136 legs IDENTICAL. ⚠⚠ AND THE IDENTICAL-LEGS RESULT ALMOST
+     ... % READ AS CONFIRMATION -- the AU_PI_IB chain IS a reporting-only sink, so "0 legs moved"
+     ... % had a ready and WRONG explanation sitting beside the true one. Checks S and F named it
+     ... % from two sides (S: "EXOGENOUS in consumption_joint.mod"; F3: "LEAKED -- written by
+     ... % prices:AU_P_IB_STAR_L, but VAREXO in the joint"). CONTROL A-C7 below now asserts it
+     ... % before a battery is ever spent.
+     'AU_PQ_NM_CYC', 'AU_P_QNM_L', 'AU_P_IB_STAR_L'}, false);
+% ⭐⭐ CONTROL A-C7 (STAGE A) — THE CHERRYPICK-LIST REGRESSION GUARD, AND IT CLOSES A GAP CHECK S
+% STRUCTURALLY CANNOT SEE. check_cherrypick.py:103 tests `v in joint_exo and v not in joint_endo`,
+% so it catches a dropped equation ONLY when something still READS the name. An equation dropped
+% together with ALL of its readers -- exactly AU_PQ_NM_CYC and AU_P_QNM_L on this stage's first
+% pass -- leaves NO trace in the joint model and is INVISIBLE to it. This assert runs in the block,
+% before the joint model exists, and needs no joint model to be right.
+stageA_names = {'AU_PQ_NM_CYC', 'AU_P_QNM_L', 'AU_P_IB_STAR_L'};
+cp_src = fileread('prices.mod');
+for a7n = stageA_names
+    assert(~isempty(regexp(cp_src, ['\[name=''' a7n{1} '''\]'], 'once')), ...
+        'prices STAGE A (A-C7): %s is in the cherrypick list but has NO equation in prices.mod', a7n{1});
+end
+cp_self = fileread([mfilename('fullpath') '.m']);
+for a7n = stageA_names
+    assert(numel(strfind(cp_self, ['''' a7n{1} ''''])) >= 2, ...
+        ['prices STAGE A (A-C7): %s has an equation in prices.mod but does NOT appear in the ' ...
+         'cherrypick list. aggregate() will resolve it EXOGENOUS-FROM-DBASE (or drop it entirely ' ...
+         'if nothing reads it) and every wall will pass on a dead channel. RULE 15.'], a7n{1});
+end
 % ⛔⛔⛔ AU_TAU_GST_LIVE WAS OMITTED ON THIS PORT'S FIRST PASS AND CHECK S CAUGHT IT -- the SECOND
 % time this exact block has paid for this exact class (see AU_PQ_HAT's note below, which records
 % the first). The joint model resolved AU_TAU_GST_GAP EXOGENOUS-FROM-DBASE, so production's

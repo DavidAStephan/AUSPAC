@@ -26,7 +26,7 @@ AU_PIQ_PHIL_REP = au_lambda_yed*AU_PIQ_PHIL_REP(-1)+AU_PIBAR*(1-au_lambda_yed)+A
 AU_TAU_GST_GAP = res_pq_taugst+au_tau_gst_rho*AU_TAU_GST_GAP(-1)+au_tau_gst_y*AU_Y_GAP(-1);
 
 [name='AU_PI_IB']
-AU_PI_IB = au_rho_pib*AU_PI_IB(-1)+AU_PI_M*au_beta_pib_m+AU_PIBAR*(1-au_rho_pib-au_alpha_pib-au_beta_pib_m)+res_AU_PI_IB;
+AU_PI_IB = au_rho_pib*AU_PI_IB(-1)+AU_PI_M*au_beta_pib_m+AU_PIBAR*(1-au_rho_pib-au_alpha_pib-au_beta_pib_m)+au_b_ecm_pib*(AU_P_IB_STAR_L(-1)-AU_P_IB_L(-1))+res_AU_PI_IB;
 
 [name='AU_P_IB_L']
 AU_P_IB_L = AU_P_IB_L(-1)+AU_PI_IB-AU_PIBAR+au_piss_au;
@@ -60,4 +60,13 @@ AU_PI_W_M = au_rho_wm*AU_PI_W_M(-1)+diff(log(AU_W))*100*(1-au_rho_wm)+au_theta_w
 
 [name='AU_CPI']
 diff(log(AU_PQ)) = au_pc_rho*diff(log(AU_PQ(-1)))+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_NM))*au_pc_w_nm+au_pc_w_nmk*AU_PI_G/100)+AU_PI_M*au_pc_omega/100)+AU_TAU_GST_GAP*au_pc_gst/100+res_AU_PQ_C;
+
+[name='AU_PQ_NM_CYC']
+AU_PQ_NM_CYC = AU_PQ_NM_CYC(-1)+100*diff(log(AU_PQ_NM))-au_piss_au;
+
+[name='AU_P_QNM_L']
+AU_P_QNM_L = 100*diff(log(AU_PQ_NM))+AU_P_QNM_L(-1);
+
+[name='AU_P_IB_STAR_L']
+AU_P_IB_STAR_L = AU_P_QNM_L*au_pib_wq+AU_P_M_L*(1-au_pib_wq);
 

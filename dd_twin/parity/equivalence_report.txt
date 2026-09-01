@@ -1,9 +1,9 @@
 dd-twin EQUIVALENCE TEST — all ten certified shocks, every leg adjudicated
 driver research/NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md; rule DECISION_RULE_P51.md (pre-registered)
-run stamp: 2026-09-01 17:11:58
+run stamp: 2026-09-01 18:58:00
 
 CERTIFIED ANCHOR: git hash-object dynare/au_pac.mod = 81152876c356c591092d579de017fe671ace2b20 ; ANCHOR HOLDS : true
-TWIN .mod: git hash-object = 37693375f9accd9307f94db97c0cb313e8db10cc
+TWIN .mod: git hash-object = dfa3b24663f3af9dec21bef68eed36333c685343
 
 THE RULED BAND: CERTIFICATE = sign exact & |dq| <= 1 & |ln(twin/cert)| <= 0.0677 (=7 %)
                 DIAGNOSTIC  = sign exact & |dq| <= 8 & |ln(twin/cert)| <= 0.3075 (=36 %) -> NEAR(chain)
@@ -262,14 +262,25 @@ EPS_PIBAR_AU — inflation target +1pp
                                       (financial.mod:160-164). The twin is not a different object -- it is SHORT 
                                       NAMED TERMS. REMAINING, each named: (a) s_bar = -theta_rer_com*pcom_bar 
                                       (au_pac.mod:2381) ABSENT ENTIRELY -- §1.-169 measured that restoring it takes 
-                                      eps_tot_perm/RER from lr -3.086 to -0.0019, INSIDE; (b) three of production's 
-                                      five s_gap legs NOT PORTED by disclosed ruling P65 §5 (alpha_s_pi, 
-                                      alpha_s_rlong, alpha_s_nfa -- the data rejected imposing differential 
-                                      coefficients on the AU half); (c) the FOREIGN BLOCK absent (pibar_us, ibar_us, 
-                                      ustp_gap, pi_us, cp_gap) -- ex PD-8; (d) production's 10y form -- ex PD-7. ⭑ 
-                                      §1.-169(6) attributes TWO EXPORT DEFECTS to this row's (a)+(b): eps_i's RER is 
-                                      10.4x too small and eps_pibar_au's is WRONG-SIGNED. [inferred], superposition 
-                                      not re-solve. SIGN NOT LICENSED.
+                                      eps_tot_perm/RER from lr -3.086 to -0.0019, INSIDE; (b) [CORRECTED 2026-09-01, 
+                                      D2: it read "three of production's five s_gap legs NOT PORTED ... (alpha_s_pi, 
+                                      alpha_s_rlong, alpha_s_nfa)". alpha_s_pi IS PORTED and has been for some time 
+                                      -- consumption_joint.mod:1967 carries +au_s_pi*AU_PI_GAP - 
+                                      au_s_pi*AU_PI_US_GAP, which IS production's alpha_s_pi*(pi_au_gap - pi_us_gap) 
+                                      at a COMMON coefficient, and au_s_pi = alpha_s_pi = 0.01 bit-equal. 
+                                      AU_PI_US_GAP is endogenous at :1988, not frozen. P65 §5's ruling was against 
+                                      imposing DIFFERENT coefficients on the two halves, which is not the same thing 
+                                      as dropping the leg.] TWO of production's five s_gap legs are genuinely ABSENT 
+                                      -- alpha_s_rlong = 0.02 (the long REAL-RATE differential) and alpha_s_nfa = 
+                                      0.000844 (the NFA gap) -- and one more is SUBSTITUTED rather than absent: 
+                                      production's -alpha_s_uip*pv_i_uip against the twin's -au_s_uip*AU_I10Y_GAP. 
+                                      beta_s_tot's ToT leg is PORTED (au_s_tot, :1967) with a 1e4 coefficient ratio 
+                                      on a DIFFERENT expression that nobody has yet measured in a common unit -- see 
+                                      equivalence_pin.txt's eps_wdr/real_exchange_rate_pct row; (c) the FOREIGN BLOCK 
+                                      absent (pibar_us, ibar_us, ustp_gap, pi_us, cp_gap) -- ex PD-8; (d) 
+                                      production's 10y form -- ex PD-7. ⭑ §1.-169(6) attributes TWO EXPORT DEFECTS to 
+                                      this row's (a)+(b): eps_i's RER is 10.4x too small and eps_pibar_au's is 
+                                      WRONG-SIGNED. [inferred], superposition not re-solve. SIGN NOT LICENSED.
 
 
 ================================================================================
@@ -350,14 +361,25 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                       (financial.mod:160-164). The twin is not a different object -- it is SHORT 
                                       NAMED TERMS. REMAINING, each named: (a) s_bar = -theta_rer_com*pcom_bar 
                                       (au_pac.mod:2381) ABSENT ENTIRELY -- §1.-169 measured that restoring it takes 
-                                      eps_tot_perm/RER from lr -3.086 to -0.0019, INSIDE; (b) three of production's 
-                                      five s_gap legs NOT PORTED by disclosed ruling P65 §5 (alpha_s_pi, 
-                                      alpha_s_rlong, alpha_s_nfa -- the data rejected imposing differential 
-                                      coefficients on the AU half); (c) the FOREIGN BLOCK absent (pibar_us, ibar_us, 
-                                      ustp_gap, pi_us, cp_gap) -- ex PD-8; (d) production's 10y form -- ex PD-7. ⭑ 
-                                      §1.-169(6) attributes TWO EXPORT DEFECTS to this row's (a)+(b): eps_i's RER is 
-                                      10.4x too small and eps_pibar_au's is WRONG-SIGNED. [inferred], superposition 
-                                      not re-solve. SIGN NOT LICENSED.
+                                      eps_tot_perm/RER from lr -3.086 to -0.0019, INSIDE; (b) [CORRECTED 2026-09-01, 
+                                      D2: it read "three of production's five s_gap legs NOT PORTED ... (alpha_s_pi, 
+                                      alpha_s_rlong, alpha_s_nfa)". alpha_s_pi IS PORTED and has been for some time 
+                                      -- consumption_joint.mod:1967 carries +au_s_pi*AU_PI_GAP - 
+                                      au_s_pi*AU_PI_US_GAP, which IS production's alpha_s_pi*(pi_au_gap - pi_us_gap) 
+                                      at a COMMON coefficient, and au_s_pi = alpha_s_pi = 0.01 bit-equal. 
+                                      AU_PI_US_GAP is endogenous at :1988, not frozen. P65 §5's ruling was against 
+                                      imposing DIFFERENT coefficients on the two halves, which is not the same thing 
+                                      as dropping the leg.] TWO of production's five s_gap legs are genuinely ABSENT 
+                                      -- alpha_s_rlong = 0.02 (the long REAL-RATE differential) and alpha_s_nfa = 
+                                      0.000844 (the NFA gap) -- and one more is SUBSTITUTED rather than absent: 
+                                      production's -alpha_s_uip*pv_i_uip against the twin's -au_s_uip*AU_I10Y_GAP. 
+                                      beta_s_tot's ToT leg is PORTED (au_s_tot, :1967) with a 1e4 coefficient ratio 
+                                      on a DIFFERENT expression that nobody has yet measured in a common unit -- see 
+                                      equivalence_pin.txt's eps_wdr/real_exchange_rate_pct row; (c) the FOREIGN BLOCK 
+                                      absent (pibar_us, ibar_us, ustp_gap, pi_us, cp_gap) -- ex PD-8; (d) 
+                                      production's 10y form -- ex PD-7. ⭑ §1.-169(6) attributes TWO EXPORT DEFECTS to 
+                                      this row's (a)+(b): eps_i's RER is 10.4x too small and eps_pibar_au's is 
+                                      WRONG-SIGNED. [inferred], superposition not re-solve. SIGN NOT LICENSED.
 
 
 ================================================================================
@@ -435,14 +457,25 @@ EPS_POP_BAR — population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_
                                       (financial.mod:160-164). The twin is not a different object -- it is SHORT 
                                       NAMED TERMS. REMAINING, each named: (a) s_bar = -theta_rer_com*pcom_bar 
                                       (au_pac.mod:2381) ABSENT ENTIRELY -- §1.-169 measured that restoring it takes 
-                                      eps_tot_perm/RER from lr -3.086 to -0.0019, INSIDE; (b) three of production's 
-                                      five s_gap legs NOT PORTED by disclosed ruling P65 §5 (alpha_s_pi, 
-                                      alpha_s_rlong, alpha_s_nfa -- the data rejected imposing differential 
-                                      coefficients on the AU half); (c) the FOREIGN BLOCK absent (pibar_us, ibar_us, 
-                                      ustp_gap, pi_us, cp_gap) -- ex PD-8; (d) production's 10y form -- ex PD-7. ⭑ 
-                                      §1.-169(6) attributes TWO EXPORT DEFECTS to this row's (a)+(b): eps_i's RER is 
-                                      10.4x too small and eps_pibar_au's is WRONG-SIGNED. [inferred], superposition 
-                                      not re-solve. SIGN NOT LICENSED.
+                                      eps_tot_perm/RER from lr -3.086 to -0.0019, INSIDE; (b) [CORRECTED 2026-09-01, 
+                                      D2: it read "three of production's five s_gap legs NOT PORTED ... (alpha_s_pi, 
+                                      alpha_s_rlong, alpha_s_nfa)". alpha_s_pi IS PORTED and has been for some time 
+                                      -- consumption_joint.mod:1967 carries +au_s_pi*AU_PI_GAP - 
+                                      au_s_pi*AU_PI_US_GAP, which IS production's alpha_s_pi*(pi_au_gap - pi_us_gap) 
+                                      at a COMMON coefficient, and au_s_pi = alpha_s_pi = 0.01 bit-equal. 
+                                      AU_PI_US_GAP is endogenous at :1988, not frozen. P65 §5's ruling was against 
+                                      imposing DIFFERENT coefficients on the two halves, which is not the same thing 
+                                      as dropping the leg.] TWO of production's five s_gap legs are genuinely ABSENT 
+                                      -- alpha_s_rlong = 0.02 (the long REAL-RATE differential) and alpha_s_nfa = 
+                                      0.000844 (the NFA gap) -- and one more is SUBSTITUTED rather than absent: 
+                                      production's -alpha_s_uip*pv_i_uip against the twin's -au_s_uip*AU_I10Y_GAP. 
+                                      beta_s_tot's ToT leg is PORTED (au_s_tot, :1967) with a 1e4 coefficient ratio 
+                                      on a DIFFERENT expression that nobody has yet measured in a common unit -- see 
+                                      equivalence_pin.txt's eps_wdr/real_exchange_rate_pct row; (c) the FOREIGN BLOCK 
+                                      absent (pibar_us, ibar_us, ustp_gap, pi_us, cp_gap) -- ex PD-8; (d) 
+                                      production's 10y form -- ex PD-7. ⭑ §1.-169(6) attributes TWO EXPORT DEFECTS to 
+                                      this row's (a)+(b): eps_i's RER is 10.4x too small and eps_pibar_au's is 
+                                      WRONG-SIGNED. [inferred], superposition not re-solve. SIGN NOT LICENSED.
 
 
 ================================================================================
@@ -604,14 +637,25 @@ EPS_I — 100bp policy-rate tightening (1 quarter)
                                       (financial.mod:160-164). The twin is not a different object -- it is SHORT 
                                       NAMED TERMS. REMAINING, each named: (a) s_bar = -theta_rer_com*pcom_bar 
                                       (au_pac.mod:2381) ABSENT ENTIRELY -- §1.-169 measured that restoring it takes 
-                                      eps_tot_perm/RER from lr -3.086 to -0.0019, INSIDE; (b) three of production's 
-                                      five s_gap legs NOT PORTED by disclosed ruling P65 §5 (alpha_s_pi, 
-                                      alpha_s_rlong, alpha_s_nfa -- the data rejected imposing differential 
-                                      coefficients on the AU half); (c) the FOREIGN BLOCK absent (pibar_us, ibar_us, 
-                                      ustp_gap, pi_us, cp_gap) -- ex PD-8; (d) production's 10y form -- ex PD-7. ⭑ 
-                                      §1.-169(6) attributes TWO EXPORT DEFECTS to this row's (a)+(b): eps_i's RER is 
-                                      10.4x too small and eps_pibar_au's is WRONG-SIGNED. [inferred], superposition 
-                                      not re-solve. SIGN NOT LICENSED.
+                                      eps_tot_perm/RER from lr -3.086 to -0.0019, INSIDE; (b) [CORRECTED 2026-09-01, 
+                                      D2: it read "three of production's five s_gap legs NOT PORTED ... (alpha_s_pi, 
+                                      alpha_s_rlong, alpha_s_nfa)". alpha_s_pi IS PORTED and has been for some time 
+                                      -- consumption_joint.mod:1967 carries +au_s_pi*AU_PI_GAP - 
+                                      au_s_pi*AU_PI_US_GAP, which IS production's alpha_s_pi*(pi_au_gap - pi_us_gap) 
+                                      at a COMMON coefficient, and au_s_pi = alpha_s_pi = 0.01 bit-equal. 
+                                      AU_PI_US_GAP is endogenous at :1988, not frozen. P65 §5's ruling was against 
+                                      imposing DIFFERENT coefficients on the two halves, which is not the same thing 
+                                      as dropping the leg.] TWO of production's five s_gap legs are genuinely ABSENT 
+                                      -- alpha_s_rlong = 0.02 (the long REAL-RATE differential) and alpha_s_nfa = 
+                                      0.000844 (the NFA gap) -- and one more is SUBSTITUTED rather than absent: 
+                                      production's -alpha_s_uip*pv_i_uip against the twin's -au_s_uip*AU_I10Y_GAP. 
+                                      beta_s_tot's ToT leg is PORTED (au_s_tot, :1967) with a 1e4 coefficient ratio 
+                                      on a DIFFERENT expression that nobody has yet measured in a common unit -- see 
+                                      equivalence_pin.txt's eps_wdr/real_exchange_rate_pct row; (c) the FOREIGN BLOCK 
+                                      absent (pibar_us, ibar_us, ustp_gap, pi_us, cp_gap) -- ex PD-8; (d) 
+                                      production's 10y form -- ex PD-7. ⭑ §1.-169(6) attributes TWO EXPORT DEFECTS to 
+                                      this row's (a)+(b): eps_i's RER is 10.4x too small and eps_pibar_au's is 
+                                      WRONG-SIGNED. [inferred], superposition not re-solve. SIGN NOT LICENSED.
 
 
 ================================================================================

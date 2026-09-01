@@ -356,9 +356,15 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{333 endogenous variables} (266 declared, 67 preprocessor
-auxiliaries), \textbf{116 exogenous shocks} and \textbf{688 parameters}, across thirteen blocks
+The twin compiles to \textbf{336 endogenous variables} (269 declared, 67 preprocessor
+auxiliaries), \textbf{116 exogenous shocks} and \textbf{690 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
+% ⭐ UPDATED 2026-09-01 after battery A1A2B (STAGE A, driver PHASE A1/A2): the three
+% VA-deflator objects AU_PQ_NM_CYC / AU_P_QNM_L / AU_P_IB_STAR_L are endogenous and
+% au_pib_wq / au_b_ecm_pib are live => 333/266/688 -> 336/269/690. exo is UNCHANGED at 116.
+% ⚠ It read 117 for one battery (A1A2) because AU_P_IB_STAR_L landed as a VAREXO -- the
+% cherrypick-list omission Checks S and F caught. A dimension triple is a cheap tripwire
+% for that class and it is why this comment records the exo count even though it did not move.
 % ⛔ CHECK I. These five numbers are READ from dd_twin/aux/twin_model_object.json (counts:
 % endo 329, orig_endo 264, aux 65, exo 115, param 686) after the T15A battery (pi_w_m ->
 % AU_PI_W_M, the mining wage satellite and the LAST one-hop row; register §1.-242).

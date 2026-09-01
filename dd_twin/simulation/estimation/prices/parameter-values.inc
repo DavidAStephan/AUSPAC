@@ -1,5 +1,6 @@
 au_alpha_pg = 0.54;
 au_alpha_pib = 0;
+au_b_ecm_pib = 0.07000000000000001;
 au_beta_pib_m = 0.0927;
 au_ecm_pac_pq = 0.2577;
 au_gamma_yed_w = 0.3;
@@ -9,6 +10,7 @@ au_pc_omega = 0.2162;
 au_pc_rho = 0.6609;
 au_pc_w_nm = 0.8484;
 au_pc_w_nmk = 0.1516;
+au_pib_wq = 0.678;
 au_piss_au = 0.625;
 au_pq_hat_gst = 0.05;
 au_pq_hat_i = -0.021;
