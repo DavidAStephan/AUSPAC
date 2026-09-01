@@ -115,3 +115,129 @@ and no new substitution beyond the one already ruled.
 ⚠ **T18's ruling is not overridden — its premise is gone.** T18 refused *"a PARTIAL that removes
 production's only FX level anchor"*. **This is not that build.** The branch T18 declined to take
 unilaterally is branch (i), and branch (i) is no longer the cheapest route to a live `e_level`.
+
+---
+
+# ⛔⛔⛔ ADDENDUM, SAME DAY, BY ITS AUTHOR — §5's RECOMMENDATION IS **WRONG**, AND MY OWN CONTROL KILLED IT
+
+<!-- written 2026-09-01 after battery PHB1 ABORTED. The body above is left UNEDITED on the
+     §1.-256 precedent: a dated record must not be rewritten to match a later state. -->
+
+**PHASE B WAS BUILT AND IS REVERTED.** Battery `PHB1` aborted at PILOT step 7c with **my own
+pre-registered control firing**:
+
+```
+prices PHASE B (B-C2): the launch-date PPP residual is 7.268607e+01, not 0.
+AU_E_L is not on the family base and the anchor injects a constant into a
+steady state that must be zero.
+```
+
+## §A1 WHAT §1-§3 GOT WRONG — SET MEMBERSHIP IS NOT COMMENSURABILITY
+
+§2's table checked that every name `e_level` reads **exists** in the twin. It does. **That is
+necessary and it is not sufficient**, and the gap has a name in this repo already — it is
+**Check N S2's stated limit**, quoted in `CLAUDE.md`:
+
+> ⚠ *"set membership is not specification equivalence."*
+
+I verified the objects were **present** and never asked whether their **level bases were
+commensurable**. The PPP anchor reads `s_bar` **IN LEVELS**:
+
+```
+- lambda_ppp * (pcm_aud_level(-1) - pQ_level_nm_cyc(-1) - s_bar(-1))
+```
+
+⛔ **and the twin's `s_bar` is 72.69 percentage points off production's base.**
+
+## §A2 THE MEASUREMENT — SETTLED BY ARITHMETIC, NO SECOND BATTERY
+
+From the single number the control printed (driver trap §7.5: *some "one run" questions are
+arithmetic*). `ppp0 = pcmA(i0) - pqcyc(i0) - sbr(i0) - pcmf(i0)`, with `eL(i0) = 0` and
+`pqcyc(i0) = 0` by construction, so `ppp0 = -sbr(i0)`:
+
+| quantity | value | source |
+|---|---|---|
+| `AU_S_BAR` at the launch date | **−72.686 %** | the control's own residual |
+| implied `AU_PCOM_BAR` | **+3.3965** | `= 72.686 / (theta_rer_com × 100)`, `theta_rer_com = 0.214` |
+| implied commodity price level | **≈ 29.9** | `exp(3.3965)` — a **raw index level** |
+
+⇒ **`AU_PCOM_L = log(pcom)` (`build_dbase.m:152`) is a RAW LOG LEVEL**, while production's
+`pcom_bar` is a **DEVIATION with `pcom_bar = 0` at SS** (`au_pac.mod:3769`). `AU_S_BAR` inherits
+that base through its own (correctly disclosed) `×100` bridge.
+
+⭐ **AND THIS IS WHY THE MISMATCH WAS INVISIBLE UNTIL NOW.** Every existing use of `AU_S_BAR` —
+including the `(AU_S_BAR - AU_S_BAR(-1))` leg **in this very equation** — is a **DIFFERENCE**, and
+a difference is **base-invariant**. `financial.m` even says *"AU_S_BAR is not currently a
+regressor anywhere"*. **The PPP anchor is the first object in the twin to read `s_bar` as a
+LEVEL**, and a level is exactly where an arbitrary base stops cancelling.
+
+## §A3 ⇒ `e_level` HAS A **SECOND** BLOCKER, AND §3's RECOMMENDATION IS WITHDRAWN
+
+The body above says the full port needs `pQ_level_nm_cyc` (closed by STAGE A) and
+`pcm_aud_level` (available, because `AU_PCM_F_L` is live). **Both are true. Neither is enough.**
+
+⛔ **THE FULL PORT ALSO NEEDS `s_bar` ON PRODUCTION'S ZERO BASE**, and re-basing a **live** twin
+object is a modelling decision — *"a data decision, not an agent's"*, which is **exactly what T18
+ruled and what this memo talked itself out of**. ⇒ **T18's ruling is REINSTATED on new and better
+grounds:** it named the right fence, and the reason it gave (branch (ii) is blocked) was right
+even though the blocker it named (`pcm_aud_level`) was not the binding one.
+
+## §A4 WHAT THE NEXT SESSION SHOULD ACTUALLY DO
+
+⛔ **DO NOT rebuild PHASE B as specified above.** The three live options, none an agent's call:
+1. **Re-base `AU_PCOM_BAR`/`AU_S_BAR`** to production's SS=0 deviation convention. ⚠ It is a
+   **live** object with existing consumers; every one of them uses it in **differences** today,
+   so re-basing is *plausibly* inert — **but that is `[inferred]`, not measured**, and it changes
+   a live channel. It also needs the reported RER (`make_shock_csvs.m:128`,
+   `100*s_gap + s_bar`) re-checked, since **that** consumer reads it as a level.
+2. **Port `e_level` with the PPP leg dropped** — T18's branch (i), **REFUSED** by T18.
+3. **Leave `e_level` unported** and take PHASE C's trade prices behind a different route.
+
+⭐ **AND THE CHEAP MEASUREMENT THAT WOULD INFORM (1):** grep every consumer of `AU_S_BAR` and
+`AU_PCOM_BAR` and classify each as level-reading or difference-reading. If **all** are
+differences except the reported RER, option 1 is a one-line normalisation with one disclosed
+consumer — a much smaller decision than this memo assumed in the other direction.
+
+## §A5 THE LESSON, AND IT IS ABOUT THIS DOCUMENT
+
+⭐⭐⭐ **THE PREREG'S CONTROL KILLED THE PREREG'S OWN RECOMMENDATION, ON THE FIRST RUN, BEFORE ANY
+NUMBER COULD BE BELIEVED.** B-C2 was written because §3 of `PREREG_PHASE_B_E_LEVEL.md` demanded a
+control that *"can be SEEN TO FAIL"*, and its stated failure mode — *"if a raw index log level had
+leaked in anywhere this is O(100), not O(0)"* — is **precisely what happened**, just one object
+further upstream than I was looking. **The body of this memo is left unedited above so the
+over-confident version stays visible.**
+
+## §A6 ⭐⭐ THE CHEAP MEASUREMENT §A4 ASKED FOR — DONE, AND IT NARROWS THE DECISION SHARPLY
+
+Every consumer of the two objects in `dd_twin/model/consumption_joint.mod`, classified
+level-reading vs difference-reading. **Read, not inferred.**
+
+**`AU_S_BAR` — ZERO CONSUMERS IN THE JOINT MODEL.** It is declared (`:186`), has its own equation
+(`:2000`) and **nothing reads it**, confirming `financial.m`'s own note (*"AU_S_BAR is not
+currently a regressor anywhere"*). ⇒ **re-basing `AU_S_BAR` alone is INERT in the model.** Its one
+consumer is outside the model: the certificate's reported RER, `100*s_gap + s_bar`
+(`make_shock_csvs.m:128`), which reads it as a **LEVEL**.
+
+**`AU_PCOM_BAR` — FOUR CONSUMERS, THREE BASE-INVARIANT AND ONE NOT:**
+
+| consumer | form | base-sensitive? |
+|---|---|---|
+| `AU_PCOM_L` (`:1860`) | `- au_lambda_pcom*(AU_PCOM_L(-1) - AU_PCOM_BAR(-1))` — a gap between two levels on the **same** base | ✅ invariant |
+| `AU_PCOM_GAP` (`:1872`) | `AU_PCOM_L - AU_PCOM_BAR` | ✅ invariant |
+| `AU_P_OIL_USD_L` (`:1926`) | `100*(AU_PCOM_BAR - AU_PCOM_BAR(-1))` — a **difference** | ✅ invariant |
+| `pac_expectation_pac_mining` | `h_pac_mining_var_AU_PCOM_BAR_lag_1 * AU_PCOM_BAR(-1)` at **0.12625281** | ⛔ **LEVEL loading — NOT invariant** |
+
+⇒ **THE DECISION IS NOW TWO NAMED ITEMS, NOT AN OPEN-ENDED "MODELLING DECISION":**
+1. **Re-basing `AU_S_BAR`** costs **nothing in the model** and changes **one certificate
+   comparison** (the reported RER). ⚠ That comparison is how `§1.-169(3)/(11)` measured `s_bar`
+   taking `eps_tot_perm/RER` from `lr −3.086` to `−0.0019` — **so it is not a free change**, it is
+   a change to a leg the register has already reasoned about.
+2. **Re-basing `AU_PCOM_BAR`** hits **one live belief loading** — the mining PAC expectation's
+   level term at `0.1263`. Everything else about it is a difference and cancels.
+
+⭐ **AND A THIRD ROUTE THE MEMO HAD NOT CONSIDERED, now that (1) is measured:** because `AU_S_BAR`
+has **no model consumers at all**, the anchor could be written against an `AU_S_BAR` re-based **at
+its own definition** (`AU_S_BAR = -au_theta_rer_com*100*(AU_PCOM_BAR - <base>)`) **without touching
+`AU_PCOM_BAR`** — leaving the mining h-loading untouched and confining the change to the one
+certificate consumer. ⛔ **Still a decision, because `<base>` is a normalisation choice and the
+certificate leg is live — but it is a ONE-LINE, ONE-CONSUMER decision, not a re-architecture.**

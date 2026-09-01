@@ -1,6 +1,6 @@
 # next_session.md — THE AUSPAC ENTRY POINT. STAGE A IS LANDED; THE KEYSTONE IS NEXT.
 
-<!-- repo-head: a82d5c9c (tree DIRTY, UNCOMMITTED — see §1.2) | written: 2026-09-01
+<!-- repo-head: af98139f + this commit (tree CLEAN) | written: 2026-09-01
      twin: endo 336 (aux 67) | exo 116 | param 690 | mod_sha1 dfa3b24663f3
      REGIME=0 | COVERAGE 133/377 = 35.3 % | guards 15 clean, W referred up -->
 
@@ -37,14 +37,14 @@ shipped with a **false §2.1** that a ten-minute measurement refuted (§1.-258(5
 
 | | value | re-verify with |
 |---|---|---|
-| head | `a82d5c9c`, **tree DIRTY and UNCOMMITTED** | `git status && git log --oneline -4` |
+| head | latest commit, **tree CLEAN** | `git status && git log --oneline -4` |
 | twin | `endo 336 (aux 67) \| exo 116 \| param 690 \| mod_sha1 dfa3b24663f3` | `python3 dd_twin/aux/check_repoint_readiness.py` |
 | coverage | **133/377 = 35.3 %** — ⛔ **UNCHANGED by STAGE A, deliberately** (§1.-258(2)) | `python3 dd_twin/aux/check_coverage.py` |
 | guards | **17 guards, FIFTEEN CLEAN.** `X` 1 OPEN (`S4:beta_ct`, correct); `Z` FAIL **28** (pinned OPEN by design); **`W` FAIL — referred up, §1.2** | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| battery | **`A1A2B`, 0 ABORTS.** PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** all three pairs | `dd_twin/A1A2B.done` |
+| battery | **`PHB1R`, 0 ABORTS** (the PHASE B revert, bit-identical to `A1A2B`). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/PHB1R.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER 1 walls **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | **TOTALGAP 100, INSIDE 11 — neither moved in STAGE A** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-258** | `research/open project issues.md` |
+| register | latest **§1.-259** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ WHAT IS AND IS NOT TRUE — THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
@@ -58,6 +58,12 @@ shipped with a **false §2.1** that a ten-minute measurement refuted (§1.-258(5
 - ⛔ **ONE REAL REGRESSION IS STILL OPEN:** `eps_pibar_au/policy_rate_ann_pp`, tiers 23 → 123.
   Cause named: the CPI is downstream at `rho_pc = 0.6609` with **21.62 % of its core weight on the
   FROZEN `AU_PI_M`**. **It ends when the twin gains an import-price block — §3 PHASE C.**
+- ⛔⛔⛔ **PHASE B WAS BUILT AND REVERTED, AND §1.-258(6)'s RECOMMENDATION IS WITHDRAWN.** The
+  previous version of THIS FILE said the `e_level` decision had "dissolved" and told you to build
+  the full port. **It was built; my own control killed it on the first run** (§1.-259). `e_level`
+  has a **SECOND blocker nobody had named**: `s_bar` is on a **raw-log base 72.69 pp** off
+  production's `pcom_bar = 0` SS convention, and the PPP anchor is the first object in the twin to
+  read it **as a level**. **Read §3 PHASE B before touching it.**
 - ⛔ **THE PREVIOUS DRIVER'S §2.1 WAS WRONG AND IS REPLACED BY §2 BELOW.** It said the honest PORT
   ceiling is *"far lower"* than 53.3 %. **It is far HIGHER.** See §2.
 - **R6 stands:** a PF path certifies **EXISTENCE only**, never parity or uniqueness.
@@ -129,39 +135,49 @@ leg**, **one of `e_level`'s two blockers**, **five stale verdicts** and **three 
 
 # §3 THE LADDER — PHASE B IS NOW THE HEAD OF IT
 
-## ⭐⭐⭐ PHASE B — `e_level` + `pcm_aud_level`. **THE DECISION DISSOLVED; BUILD THE FULL PORT.**
+## ⛔⛔ PHASE B — `e_level`. **BUILT, REVERTED, AND IT NEEDS A DECISION THAT IS NOT AN AGENT'S.**
 
-`research/e_level_2026-09-01/FINDINGS_PHASE_B_E_LEVEL_REOPENED.md`. **Read it; do not re-derive.**
+`research/e_level_2026-09-01/FINDINGS_PHASE_B_E_LEVEL_REOPENED.md` — **read §A1-A6, the addendum.
+The body above them is the version that was REFUTED and is kept deliberately.** Register §1.-259.
 
-T18 ruled this the principal's because **both** branches were bad: (i) a PARTIAL that **removes
-production's only level anchor on a random-walk accumulator**, or (ii) a FULL port needing
-`pcm_aud_level`, *"mutual with `e_level` through the PPP leg"*.
+⛔ **DO NOT REBUILD IT AS THE PREVIOUS DRIVER SPECIFIED.** That version *was* built (`PHB1`) and
+aborted at PILOT step 7c on its own pre-registered control:
 
-⭐⭐ **BRANCH (ii) IS AVAILABLE TODAY, AND T18 DID NOT CHECK WHY.** `pcm_aud_level`
-(`au_pac.mod:2648`) is a **two-term identity** — `pcm_f_level + e_level` — and **`pcm_f_level` is
-ALREADY PORTED AND LIVE** as `AU_PCM_F_L` (`consumption_joint.mod:1928`). STAGE A supplied the
-other blocker, `AU_PQ_NM_CYC`. ⇒ **the FULL port, PPP anchor included, is buildable — and it ADDS
-production's anchor rather than removing it.** The pair is **not** a cycle (T18 §1.1: lag edges,
-`wave` 1 vs 2, `scc` empty), so it resolves recursively in time.
+```
+prices PHASE B (B-C2): the launch-date PPP residual is 7.268607e+01, not 0.
+```
 
-**Everything it needs, checked:** `AU_S_GAP` ✅ (⚠ **the ×100 bridge DISAPPEARS** — `AU_S_GAP` is
-PERCENT where `s_gap` is FRACTION, so production's `100*(s_gap - s_gap(-1))` **is**
-`AU_S_GAP - AU_S_GAP(-1)`; it needs the **comment**, not the multiplier) · `AU_S_BAR` ✅ PORT ·
-`AU_PQ_NM_CYC` ✅ NEW · `AU_PCM_F_L` ✅ LIVE · `lambda_ppp = 0.0937` live · `eps_e_lvl` = new varexo.
+⭐ **WHY, SETTLED BY ARITHMETIC FROM THAT ONE NUMBER.** The residual **is** `−s_bar(i0)`, so
+**`AU_S_BAR` at the launch date is −72.686 %** ⇒ `AU_PCOM_BAR = +3.3965` ⇒ a commodity level of
+**≈ 29.9, a RAW INDEX**. `AU_PCOM_L = log(pcom)` (`build_dbase.m:152`) is a **raw log level**;
+production's `pcom_bar` is a **deviation, 0 at SS** (`au_pac.mod:3769`). **The PPP anchor is the
+first object in the twin to read `s_bar` as a LEVEL** — every other use, including the
+`(AU_S_BAR − AU_S_BAR(-1))` leg in the same equation, is a **difference and base-invariant**,
+which is exactly why a 72.69 pp base error had never surfaced.
 
-⭐ **WHY IT IS THE KEYSTONE — `pcm_aud_level` has SEVEN production readers, three named debts:**
-1. **The twin's OWN price PAC is missing a leg**: production's `pQ_level_nm` (`:2211`) carries
-   `theta_rer*(pcm_aud_level(-1) - pQ_level_nm_cyc(-1))` at **`theta_rer = 0.0067`, live**;
-   `AU_PRICE_PAC` has no such term. **Both inputs would exist after this phase.**
-2. **The `eps_pibar_au/exports_pct` DEFECT** — `ln_x_eq` (`:2961`) reads both relative-price legs.
-3. **`p_M_ne_star_level` / `pi_m_ne`** — the head of PHASE C.
-⛔ `pcost_nm_rel` is **not** a debt: `theta_cost = 0` is closed.
+⛔ **THE SCOPING ERROR, NAMED SO IT IS NOT REPEATED:** the memo checked that every object
+`e_level` reads **EXISTS**. It does. **That is necessary and not sufficient** — it is Check N S2's
+stated limit, quoted in `CLAUDE.md`: ***"set membership is not specification equivalence."***
 
-⚠ **THE RISKS, STATED:** it introduces a **new FX feedback loop** the twin has never carried
-(FX level → commodity AUD price → FX level, at one lag); the histories are a **joint recursion**
-(build them in one loop — the `pib`/`pibl` merge in `prices.m` is the worked precedent); and every
-row lands **PARTIAL/SUBST, not PORT**, because `AU_PQ_NM_CYC` is SUBST. **Coverage will not move.
-Build it for the three debts.**
+⚖ **THE DECISION, AND IT IS NOW TWO NAMED ITEMS WITH THEIR COSTS MEASURED** (§A6):
+
+| | consumer count | cost of re-basing |
+|---|---|---|
+| `AU_S_BAR` | ⭐ **ZERO in the joint model** (declared `:186`, law `:2000`, read by nothing) | **one CERTIFICATE consumer**: the reported RER `100*s_gap + s_bar` (`make_shock_csvs.m:128`), read as a LEVEL — and that is the leg §1.-169(3)/(11) measured taking `eps_tot_perm/RER` from `lr −3.086` to `−0.0019` |
+| `AU_PCOM_BAR` | four; **three base-INVARIANT** (`:1860`, `:1872`, `:1926`) | **one live belief loading**: `h_pac_mining_var_AU_PCOM_BAR_lag_1 = 0.12625281`, a **level** term in the mining PAC expectation |
+
+⭐ **THE ROUTE THAT LOOKS BEST, AND IT IS STILL THE PRINCIPAL'S:** because `AU_S_BAR` has **no
+model consumers at all**, re-base it **at its own definition** — leaving `AU_PCOM_BAR` and the
+mining h-loading untouched — which confines the change to **one certificate consumer**. ⛔ Still a
+decision: `<base>` is a normalisation choice on a live reported leg. **A one-line, one-consumer
+decision, not a re-architecture.**
+
+⚠ **WHAT IS STILL TRUE AND WORTH THE WORK ONCE IT IS SETTLED:** `pcm_aud_level` really is a
+two-term identity with `AU_PCM_F_L` already live, `AU_PQ_NM_CYC` really does exist, the units
+really are percent throughout, and production's SS really is clean. **Only the `s_bar` base
+blocks it.** The three debts it pays are unchanged: the twin's own price PAC is missing
+`theta_rer*(pcm_aud_level(-1) − pQ_level_nm_cyc(-1))` at `theta_rer = 0.0067` live; the
+`eps_pibar_au/exports_pct` DEFECT; and the head of PHASE C.
 
 ## PHASE C — THE TRADE-PRICE BLOCK. Gated by B. Closes `AU_PI_M` and the standing regression.
 
@@ -330,6 +346,14 @@ report-writing block sits **inside** its `fopen`/`fclose` window; a `.mod` place
 `AU_PI_IB` and `AU_P_IB_L` mutually recursive, so their two loops had to **merge**, and
 `AU_P_M_L`'s construction had to **move above** them.
 
+**§7.10 ⭐⭐⭐ SET MEMBERSHIP IS NOT COMMENSURABILITY — CHECK THE BASE, NOT JUST THE NAME.**
+PHASE B was scoped by verifying every object `e_level` reads exists in the twin. All did. The port
+still died, because `AU_S_BAR` sits on a **raw-log base 72.69 pp** off production's `pcom_bar = 0`
+SS convention, and the PPP anchor is the **first** twin object to read it **as a LEVEL**. ⛔ **A
+base error is invisible to every difference-reading consumer**, so it can sit undetected for
+months and surface only when the first level-reader arrives. ⇒ **when a port reads something as a
+LEVEL, measure its base against production's steady state before scoping.** (Register §1.-259.)
+
 **§7.9 ⚠ THE OLD ONES THAT STILL BITE.** **56** build regexes by concatenation, never `sprintf`;
 write MATLAB through a *quoted* shell heredoc. **35/41** a block compiles against its OWN `.mod`.
 **40** two unit classes (percent vs fraction), every bridge **visible**. **58** a guard that
@@ -360,5 +384,12 @@ of STAGE A are a **refuted driver claim** (§2), a **prediction confirmed for th
 
 ⭐⭐ **PREFER A PROBE SWITCH TO AN EDIT — AND A CLONE TO A PROBE SWITCH.**
 
-**The one thing that would waste the next session:** re-deriving PHASE B. `e_level`'s two blockers
-are **measured and gone**; `AU_PCM_F_L` is **already live**. **Read §3 PHASE B and build it.**
+**The one thing that would waste the next session:** rebuilding PHASE B as the last driver
+specified. **It was built and it aborted** — `e_level` has a **third** blocker, the `s_bar` level
+base, and it needs a one-line decision that is **not an agent's**. **Read §3 PHASE B and §A1-A6 of
+the findings memo before touching `e_level`.**
+
+⭐ **AND THE TRAP THAT PRODUCED THAT WASTED BATTERY IS WORTH MORE THAN THE BATTERY:** the scoping
+checked that every object `e_level` reads **EXISTS**, and never asked whether their **level bases
+were commensurable**. ***Set membership is not specification equivalence.*** When you scope a port
+against a LEVEL, check the base, not just the name.
