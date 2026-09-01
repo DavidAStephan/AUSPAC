@@ -184,6 +184,44 @@ AU_IH = align_on(dkey, D.I_dw_cvm_sa, mk) / M_PER_BN;   % $m -> $bn
 
 AU_N   = T.au_employment / PER_MILLION;              % persons -> millions of persons
 AU_PQ  = T.au_cpi;
+
+% ---- AU_PQ_NM: the RULED substitute for production's non-mining VA deflator -----------
+% ⭐⭐⭐ REGISTER §1.-245(7) RULED THIS SERIES AND §1.-251 BUILDS IT. ABS 5206 Table 5
+% DOMESTIC FINAL DEMAND implicit price deflator (A2303726A), data/au_domestic_deflators_q.csv.
+%
+% WHY IT EXISTS. Production's price PAC equation is hosted on `pQ_level_nm`, the NON-MINING
+% MARKET VA DEFLATOR. ABS publishes quarterly industry gross value added ONLY in chain volume
+% (abs_5206_industry_gva.xlsx Index cell B6: "Table 6 ... Chain volume measures"), so the
+% implicit-deflator ratio CANNOT be formed and no quarterly AU non-mining VA deflator exists to
+% acquire. §1.-245(7) ruled the substitution PERMANENT and ruled the substitute to be `dfd_ipd`
+% rather than a CPI, on two grounds: (i) data/pac_blocks/results_ces_nm_deflator_retest.txt
+% (2026-06-02) is a controlled test in which ONLY the deflator changes, and DFD gives sigma_nm
+% 0.5451 / t 12.88 / R^2 0.6145 (GATE-1a PASS) against the GDP-IPD's 0.1175 / DW 0.321 (FAIL) --
+% sigma moved 4.6x on nothing but the deflator swap, because a domestic ABSORPTION deflator
+% strips the mining/ToT export-price contamination that disqualifies both the CPI and the GDP
+% IPD; and (ii) production's OWN gamma_ulc_nm / gamma_uck_nm were identified against `dfd_ipd`,
+% so this is the §1.-136 FULL FIDELITY direction rather than a twin-local invention.
+%
+% ⚠⚠ THE RESIDUAL WEDGE IS DISCLOSED AND NOT CLOSED, and it is not cosmetic: DFD is an
+% EXPENDITURE deflator and pQ_level_nm is a VALUE-ADDED price. They differ by the import-price
+% wedge, and no quarterly AU series closes that gap. A ruled cap, and still a cap.
+%
+% ⛔⛔ IT IS BUILT INERT AND NOTHING READS IT YET, DELIBERATELY. Wiring it is a SPLIT of AU_PQ's
+% double duty (§1.-251): AU_PQ is CORRECT as a CPI where AU_PIBAR and AU_PI_GAP read it, and
+% WRONG as a VA deflator where consumption_joint.mod:2096's PAC equation and AU_RW_L read it.
+% That split moves a live keystone and every leg with it, so it is a stage of its own. Landing
+% the SERIES separately is what makes the later swap attributable: `diff_legs` must report
+% 136 legs IDENTICAL on THIS commit, which proves the data introduction moved nothing, so when
+% the swap moves legs nobody has to wonder which change did it.
+% ⚠ NOT `P`: this script already binds `P` to the manual/ABS panel and reads it again at
+% AU_X/AU_M/AU_G and the TWI, all BELOW this line. Shadowing it here would have handed those
+% four reads a table with no such columns. Caught before the first run; named PDEF instead.
+PDEF     = readtable(fullfile(root, '..', '..', 'data', 'au_domestic_deflators_q.csv'));
+AU_PQ_NM = align_on(qkey(PDEF.date), PDEF.dfd_ipd, mk);   % index, same class as AU_PQ (au_cpi)
+% ⚠ 266 source rows, 1959Q3-2025Q4, against a panel reaching 2026Q1 -- so the LAST quarter is
+% NaN by construction. align_on does not interpolate on purpose (see its header): a missing
+% quarter must stay visible as a NaN so derived ranges SHRINK rather than data being invented.
+% The same is true of AU_IB_M and AU_IH, which also end 2025Q4.
 AU_COE = T.au_coe / M_PER_BN;                        % $m -> $bn
 % Nominal compensation PER EMPLOYEE — the wage block's host (§1.-74 Phase B). With
 % AU_N it reconstitutes AU_COE through an identity, which is what makes unit labour
@@ -834,7 +872,7 @@ ln_twi      = 100*log(twi);
 AU_S_GAP    = -(ln_twi - mean(ln_twi, 'omitnan'));   % NEGATIVE = APPRECIATION
 
 names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP', ...
-         'AU_IB_M','AU_PCOM_L','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N','AU_PQ', ...
+         'AU_IB_M','AU_PCOM_L','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N','AU_PQ','AU_PQ_NM', ...
          'AU_COE','AU_PIW_GAP','AU_I10Y_GAP','AU_S_GAP','AU_W','AU_PIBAR','AU_PI_GAP', ...
          'AU_X','AU_M','AU_WDR_L','AU_YHAT_US','AU_ABS','AU_IAD_L', ...
          'AU_G','AU_U','AU_UBAR','AU_U_GAP','AU_YSTAR_L','AU_Y_GAP','AU_PROD_TR', ...
@@ -1202,7 +1240,7 @@ fprintf('  AU_IG            sd(dln) %.6f   share of GDP at end %.4f\n', ...
     std(dIG(isfinite(dIG))), AU_IG(find(isfinite(AU_IG),1,'last'))/AU_YER(find(isfinite(AU_YER),1,'last')));
 
 dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
-                 AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP AU_IH AU_N AU_PQ ...
+                 AU_IB_M AU_PCOM_L AU_IB_NM AU_RKB_GAP AU_IH AU_N AU_PQ AU_PQ_NM ...
                  AU_COE AU_PIW_GAP AU_I10Y_GAP AU_S_GAP AU_W AU_PIBAR AU_PI_GAP ...
                  AU_X AU_M AU_WDR_L AU_YHAT_US AU_ABS AU_IAD_L ...
                  AU_G AU_U AU_UBAR AU_U_GAP AU_YSTAR_L AU_Y_GAP AU_PROD_TR ...
