@@ -4,6 +4,10 @@
      twin: endo 338 (aux 67) | exo 117 | param 691 | mod_sha1 493fea9ad729
      REGIME=0 | COVERAGE 134/377 = 35.5 % | guards 16 of 17 clean | register §1.-263 -->
 
+<!-- PRODUCTION model stamp (model_facts.py --stamp; its `repo-head` is the vintage of the
+     exported model object, NOT this file's head, which is afcd08dc above):
+     model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 -->
+
 **Invoke in a NEW session:** *"read and implement research/next_session_2sept.md"*
 
 > ⛔ **THIS IS THE ONE DRIVER.** `research/next_session.md` and `research/NEW_SESSION_PROMPT.md`
