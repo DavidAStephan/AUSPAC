@@ -1,8 +1,8 @@
 # G10 EVIDENCE PACK — IS THE dd-TWIN PRODUCTION READY?
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: e44e6a8d | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-01 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b7e55738 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-01, updated 2026-09-01 after §1.-249 -->
 <!-- twin: endo 330 (aux 65) | exo 115 | param 683 | mod_sha1 ef004854ab30 | COVERAGE 133/377 = 35.3 % -->
-<!-- batteries this session: G0A (PHASE 0, landed) · G24A (S1.2 probe, killed and reverted) · CLEAN2 (cold clone, E7) -->
+<!-- batteries this session: G0A (PHASE 0, landed) · G24A (S1.2 probe, killed and reverted) · CLEAN2 (cold clone, E7) · B1A (§1.-249 OPTION B, landed, 0 aborts) -->
 
 ⛔ **THIS PACK DOES NOT DECLARE G10 MET. The word is the principal's** (§1.-234 made it
 PROVISIONAL). What follows is the evidence that makes the decision a one-liner: each of the eight
@@ -12,17 +12,26 @@ criteria, its measurement, **MET / NOT MET**, and for every unmet one **what it 
 
 # §0 THE ONE-LINE ANSWER
 
-> **SIX of eight MET, one MET-in-substance-but-not-mechanically (E4), and ONE NOT MET (E2) —
-> and E2 is a RULING, not a build.**
+> **SEVEN of eight MET, and the eighth (E4) is MET IN SUBSTANCE but not mechanically.**
+> ⭐ **E2 CLEARED ON 2026-09-01 (§1.-249)** — and it cleared *on the merits*, not by waiver.
 
-That single item is also what makes the Check W re-freeze **impossible** rather than merely
-undone, and what keeps three PF exhibits from running at all. **It is a ruling, not a build**, and
-it is by a wide margin the highest-value thing the principal can do next.
+⭐⭐ **WHAT CHANGED SINCE THE FIRST DRAFT OF THIS PACK.** E2's single abort was the PF phase-2
+negative control, which had been testing a **binary proxy** (*does `pf_termpe` throw?*) for a
+question the classifier was never asked. Under the principal's ruling (**OPTION B**, §1.-248) it
+was **re-pointed** at the thing it means — measured directly, `AU_PQ`'s trend-off drift is parked
+at `p = 0.44770` between the two BGP rates, **+0.2977 inside a pre-registered band** — so a
+control that tests the spiral now **passes**. **Nobody had to dismiss anything.** Battery `B1A`
+carries **0 aborts**; the Check W re-freeze, previously *mechanically impossible*, was **taken**;
+and the three blocked PF exhibits ran for the first time since 01:19.
+
+⛔ **THE ONE THING THAT DID NOT CHANGE: `pf_termpe`'s own 0.45 classifier.** It is a live safety
+assert on the terminal condition, it was behaving correctly, and it was not touched. **No safety
+wall was moved.**
 
 | # | criterion | verdict | one-line reason |
 |---|---|---|---|
-| **E1** | GUARDS CLEAN | ✅ **MET** | 17 guards; the 3 non-passing all carry adjudicated verdicts *with reasons in their own pins*, and the automation gap is closed |
-| **E2** | BATTERY CLEAN (0 aborts) | ⛔ **NOT MET** | 1 PF abort, which additionally **blocks 3 further exhibits from running at all** |
+| **E1** | GUARDS CLEAN | ✅ **MET, and stronger** | 17 guards; **Check W repaired FAIL → PASS** (re-freeze taken) and **Check U repaired** after it fired on the unblocked exhibits; the 2 non-passing carry adjudicated verdicts *with reasons in their own pins* |
+| **E2** | BATTERY CLEAN (0 aborts) | ✅ **MET** (§1.-249) | battery `B1A`: **0 aborts**. The control is satisfied **on its merits** — the spiral is measured PRESENT — and the 3 blocked exhibits ran |
 | **E3** | WALLS PASS | ✅ **MET** | PILOT ALL PASS; triple 0.0004 / 0.0072 / 0.0066 against 0.013 / 0.022 / 0.020 |
 | **E4** | EVERY LEG ATTRIBUTED | ⚠ **SUBSTANCE MET, COUNT NOT** | all 19 explained; the battery still prints 19 because rule P40 K6 makes the registry unwritable after the fact |
 | **E5** | DEFECTS RULED | ✅ **MET, and stronger than at handover** | all 33 carry written verdicts — and as of today they are all **true**, which 9 were not |
@@ -38,11 +47,15 @@ it is by a wide margin the highest-value thing the principal can do next.
 
 ```
 B PASS · F PASS · C PASS · V PASS · R PASS · T PASS · S PASS · L PASS · Y PASS · D PASS
-U PASS · H PASS · Q PASS · A GREEN
+U PASS · H PASS · Q PASS · A GREEN · W PASS
 X  1 OPEN  (S4:beta_ct)
 Z  FAIL    (33 findings, all pinned OPEN by design — the ratchet is at ZERO)
-W  FAIL    (mechanically impossible to re-freeze — §2)
 ```
+⭐ **UPDATED 2026-09-01 (§1.-249): W went FAIL → PASS** — the re-freeze that was *mechanically
+impossible* was taken from one battery set (§2.5). **Only ONE guard is now non-passing besides Z's
+by-design ratchet.** ⚠ **And Check U was FAIL in between**: unblocking the PF exhibits fired it on
+a stale README claim it had been unable to see for four batteries. Repaired, with a control.
+[superseded: the pre-§1.-249 block above the update read `U PASS ... W FAIL`.]
 
 **The criterion reads: *"Every guard either PASSES or carries an adjudicated verdict with a reason
 in its pin. No guard failing without a pin line; no guard outside automation."*** All three
@@ -52,7 +65,7 @@ conditions now hold:
 |---|---|---|
 | **X** | OPEN, `beta_ct` | `twin_structure_pin.txt` — and **rewritten today** with the measured retry (§1.-246): the refusal's *verdict* confirmed, its *mechanism* refuted |
 | **Z** | 33 OPEN DEFECT rows | `equivalence_pin.txt` — every row carries a named cause, and **9 of them were corrected today** from descriptions that were no longer true |
-| **W** | FAIL | `frozen_parity_record/MANIFEST.txt` — the impossibility written into the manifest itself today, so the guard's failure carries its reason where the guard is read |
+| **W** | ⭐ **PASS** (§1.-249) | re-frozen from the `B1A` set; the manifest records the lift, quotes the superseded impossibility block, and warns that hand-added prose there does **not** survive the next freeze — the durable home is the `register:` line |
 
 ⭐ **The "no guard outside automation" clause is CLOSED this session.** `run_guard_sweep.sh` is now
 called by `run_step.sh` after every battery and its full output is recorded **in the `.done`
@@ -65,59 +78,85 @@ to discriminate); Check U **repaired** FAIL → PASS; the sweep wired into the b
 
 ---
 
-# §2 E2 — BATTERY CLEAN ⛔ **NOT MET**, and it costs more than one line of a report
+# §2 E2 — BATTERY CLEAN ✅ **MET** (§1.-249), and it cleared ON THE MERITS
 
-`dd_twin/G0A.done`: pilot 0 aborts · **PF 1 abort** · rb3a 0 · shock 0 · phase-attribution 0 ·
-export 0 · equivalence 0.
+`dd_twin/B1A.done`: pilot 0 aborts · **PF 0 aborts** · rb3a 0 · shock 0 · phase-attribution 0 ·
+export 0 · equivalence 0. **`PF PHASE-2 PROBE: PASS`.**
 
-**The abort:** `PF PHASE-2 PROBE: FAIL`. Its negative control — which asserts that the *retired*
-trend-off terminal-PE derivation still fails — **did not fire**. `pf_termpe` classifies each host
-on the binary test `min(|gObs−gR|, |gObs−gN|) < 0.45·|gN−gR|`, boundary **2.8125e-03**, and
-`AU_PQ`'s trend-off drift moved **2.8205e-03 (distance 1.0028, refused) → 2.7981e-03 (distance
-0.9949, accepted)**. **The drift moved 0.79 % and the threshold sits inside that move.** Nothing
-healed; a binary verdict crossed a knife-edge.
+### §2.1 WHAT THE ABORT WAS, AND WHY IT WAS NOT A MODEL DEFECT
 
-### §2.1 ⭐⭐ THE COST IS THREE EXHIBITS, NOT ONE ABORT — AND THAT WAS NOT PREVIOUSLY RECORDED
+The PF phase-2 **negative control** asserts that the *retired* trend-off terminal-PE derivation
+still fails — i.e. that the unanchored disinflation spiral is still present. It tested that by a
+**proxy**: *does `pf_termpe` throw?* `pf_termpe` classifies on
+`min(|gObs−gR|, |gObs−gN|) < 0.45·|gN−gR|`, and writing `p = (gObs−gR)/(gN−gR)` it refuses exactly
+when `p ∈ [0.45, 0.55]`. `AU_PQ` went **`p = 0.45128` (refused) → `p = 0.44770` (accepted)**: the
+drift moved **0.79 %** and `p` crossed the edge by **0.0023**. The proxy flipped; the pathology did
+not move. On the same run the other five hosts sat at `|p| ≤ 0.04137`. **Trap 62.**
 
-`pf_monetary_irf.m:30` asserts `PF PHASE-2 PROBE: PASS` as its own precondition and **refuses to
-run otherwise** — correct behaviour — taking `pf_e2_e3` and `pf_gates_twin` with it. So since T16:
+### §2.2 ⭐⭐⭐ HOW IT CLEARED — OPTION B, NOT A WAIVER
 
-| battery | phase-2 | the 3 downstream PF exhibits |
-|---|---|---|
-| T15A | **PASS** | ran |
-| T16A, U1A, **G0A** | FAIL | **did not run — their `.done` tokens are from 01:18-01:19** |
+The principal ruled **OPTION B** (§1.-248): re-point the control from the binary proxy to a
+**direct, continuous** test of what it means. Executed at §1.-249.
 
-For three consecutive batteries those three tokens printed **unchanged**, including a
-*"DIRECTION leg failed, which is a REGRESSION"* claim **not re-measured since**, on a model that
-has since moved 115 of 136 legs. **Nothing was hidden and nothing was wrong** — the token block
-printed the TOKEN and not the MTIME, and trap 43 says mtimes are the only proof a gate ran.
-**Fixed today:** `run_step.sh` now prints `[mm-dd HH:MM]` beside every token.
+| | |
+|---|---|
+| **the test now** | the spiral is PRESENT for a host iff `p ∈ [PLO, PHI]`; the control passes when PRESENT |
+| **the band** | `PLO = 0.15`, `PHI = 0.85` — **pre-registered before any edit**, derived from the five **converged** hosts (3.6× the largest, 0.041355), **not** from `AU_PQ` |
+| **the live measurement** | `AU_PQ` at `p = 0.44770`, margin **+0.2977** inside the band |
+| **headroom** | old margin to the classifier's edge **0.002295** → new **0.297705** = **129.7×** |
+| **the routes** | the exception route is **kept**; either satisfies the control, and the route that fired is reported |
 
-### §2.2 WHAT IT WOULD COST TO MEET E2
+⭐ **The new test is a STRICT SUPERSET of the old — a proof, not a hope:** `pf_termpe` refuses
+exactly when `p ∈ [0.45, 0.55]`, and `[0.45, 0.55] ⊂ [0.15, 0.85]`. **Every configuration that
+fired the old control fires the new one, so the control cannot have been weakened.**
 
-**A ruling, not a build.** The control guards a principal ruling (§1.-225(3), the trend-ON
-terminal-PE authorization) and re-adjudicating it is not an agent's call. Three options, priced:
+⛔ **`pf_termpe`'s OWN 0.45 CLASSIFIER WAS NOT TOUCHED** — no threshold, no expression, no `error`.
+It is a live safety assert deciding whether `PE*` may be pinned for a host; it protects every
+forward number the twin reports and it was behaving correctly (§1.-248(4)). Its only edit is four
+**additive reporting fields** (`p`, `gObs`, `gR`, `gN`). **No safety wall was moved.**
 
-| option | cost | consequence |
-|---|---|---|
-| (a) rule the margin ADJUDICATED at its measured distance | one line | E2 met — **but because a live alarm is WAIVED**, and the binary proxy stays to flip again on noise |
-| **(b) replace the binary proxy with a direct, continuous test of the spiral** | ~2 h + a battery | **⭐ RULED BY THE PRINCIPAL, 2026-09-01 — see §1.-248.** E2 clears because the control is **SATISFIED ON ITS MERITS**: measured directly the spiral IS present, so a control that tests the spiral PASSES. **B requires nobody to dismiss anything** — that is the argument that decided it |
-| (c) leave it | free | E2 and W stay unmet indefinitely and the 3 PF exhibits stay un-run |
+### §2.3 THE EVIDENCE THAT THE CHANGE IS REPORTING-ONLY — MEASURED, NOT ARGUED
 
-⭐⭐ **THE RULING IS TAKEN: OPTION B** (§1.-248). ⛔ **Its boundary is narrower than "change a
-control's pass/fail logic" sounds and must not be misread: `pf_termpe`'s OWN 0.45 classifier is
-NOT being changed** — it is a live safety assert on the terminal condition and is behaving
-correctly. What changes is a **separate negative control** that has been using that classifier's
-exception as a **proxy** for a question the classifier was never asked. The band is **fixed in
-advance at `p ∈ [0.15, 0.85]`, derived from the five CONVERGED hosts (3.6× the largest) and not
-from `AU_PQ`**, which is what stops it being tuning. Design, prereg and controls:
-`research/NEW_SESSION_PROMPT.md`. **Not yet implemented.**
+Outside the deliberately rewritten control block, the **pre-edit** phase-2 report (`08:55:52`) and
+the **post-edit** one (`11:18:17`) differ in **exactly two lines**: the run stamp and the token.
+Every solve number is **byte-identical** — LEG A's variable map, LEG B's relative residuals,
+LEG C's horizon error `1.284e-10`, the staged attribution, the walled ladder, the fixed-point and
+terminal-condition tables. Across the whole battery, **`B1A` vs `G0A` moved exactly ONE token**
+(`PF PHASE-2 PROBE: FAIL → PASS`); `diff_legs` reports **136 legs IDENTICAL**; dims are unchanged
+at `endo 330 (aux 65) | exo 115 | param 683 | ef004854ab30`; TOTALGAP/INSIDE hold at **99/12**.
 
-⛔ **NOT DONE HERE, and the fence is named:** the driver's S0.2 explicitly said *"change no
-pass/fail logic and no verdict — `allpass = false` stays"*. What was done is the part required
-regardless: the probe printed *"The spiral healed silently (a model change?)"*, **a causal claim
-its own numbers refute**. That message is corrected, the margin now travels with the verdict for
-every host on both paths, and the pass/fail expression is left **byte-identical**.
+⭐ **Seven predictions were pre-registered and all seven passed**, including the four required
+instrument controls plus three more. **C-B1** (`p = 0.02`) and **C-B3** (`p = 0.98`) come back
+**ABSENT** — the demonstration that the instrument can say *no*. **C-B4** (the live `p` re-derived
+from `gObs`/`gR`/`gN` in the same row) is exact at **0.000e+00**.
+
+### §2.4 THE CASCADE — WHAT UNBLOCKING COST AND WHAT IT REVEALED
+
+`pf_monetary_irf`, `pf_e2_e3` and `pf_gates_twin` ran for the first time since **01:18–01:19**.
+
+- ⛔ **Their movement is T16's, arriving late — not this change's.** Proved rather than asserted:
+  the horizon error `1.284e-10` that `pf_monetary_irf` reads was **already in the pre-edit
+  phase-2 report**, so its `1.303e-10 → 1.284e-10` step is a four-battery-old model move.
+- **All three verdict tokens are UNCHANGED.** ⛔ **T16 did *not* fix the `DIRECTION` leg** — the
+  exit reading is byte-identical. 4 of 8 legs improved slightly (consumption rel-miss
+  `0.1444 → 0.1110`, GDP `0.3969 → 0.3864`); the failing `prices (pi)` sign leg moved by `0.0001`.
+  **The standing finding is now newly MEASURED rather than remembered.**
+- ⭐⭐ **AND UNBLOCKING THEM IMMEDIATELY FIRED CHECK U** on `README 6.2 GDP peak` (−0.3613 vs live
+  −0.3676). **Check U had been PASS for four batteries because it was comparing a stale claim
+  against a stale report and finding agreement** — a guard that reads prose against a generated
+  report is blind while that report's generator is blocked. The §1.-244 class in a third place.
+  Adjudicated, not silenced; and the same investigation found a **dead registry row** in
+  `check_twin_irf.py` itself, repaired **with a control** (a planted value makes it fire).
+
+### §2.5 THE CHECK W RE-FREEZE — TAKEN, AND FROM ONE BATTERY SET
+
+The §1.-245(1) impossibility is **lifted, not waived**. All eleven manifest files regenerated in
+`B1A`, so the freeze was taken from **one** battery set (traps 54/55) and **Check W is PASS**.
+**The drift was read before it was sealed:** value-blind on verdict-bearing lines, **nine of
+eleven files carry ZERO verdict changes**; `pf_phase2_report.txt`'s 13 are all the re-pointed
+control itself; and `govt_shock_report.txt` carries a genuine **TIER-1 sign improvement** — `ln_N`
+goes `false → true`, twin peak `−0.381375 @Q18 → +0.379187 @Q5` against certified `+0.2740 @Q7`,
+so employment now **rises** on a 1pp government expansion and its phase moves 13 quarters closer.
 
 ---
 
@@ -392,24 +431,42 @@ sign misses and two broken ratchets."*
 
 ---
 
-# §10 THE RECOMMENDATION, AND THE ONE LINE THE PRINCIPAL NEEDS
+# §10 THE RECOMMENDATION, AND WHAT IS NOW THE PRINCIPAL'S ONE LINE
 
-**Do not promote G10 to MET today.** Promote it when E2 clears, because E2 is not one abort — it
-is the item that also makes E7's sibling (the Check W re-freeze) *impossible* and keeps three PF
-exhibits from running at all.
+⛔ **THIS PACK STILL DOES NOT DECLARE G10.** §1.-234 made it PROVISIONAL and the word is the
+principal's. **The state it reports is SEVEN of eight MET**, with E4 met in substance.
 
-> **The one line: rule on `pf_termpe`'s `AU_PQ` classification margin.** Adjudicate it at its
-> measured distance (0.9949 of the 0.45 wall) with the arithmetic as the reason, and E2 clears,
-> Check W becomes re-freezable, and the three PF exhibits run again — **all three from one
-> ruling.**
+**What changed:** E2 was the blocker, and it cleared **on the merits** rather than by waiver — the
+control was re-pointed at what it means, measured the spiral **PRESENT**, and passed. That single
+change also took **Check W** from *mechanically impossible* to **PASS** and let three PF exhibits
+run for the first time since 01:19. ⭐ **Three unmet things from one ruling, exactly as priced.**
+
+> **The one line now: is `E4`'s COUNT worth moving, or is substance enough?** E4 is the last item
+> short of mechanical. All 19 unattributed legs are explained; **items 1–3 of §4.1 move 16 of 19
+> without touching the model**, and each re-baselines a published number, so each needs its own
+> note. ⛔ The remaining 3 cannot be moved by a memo — rule P40 K6 forbids attributing after the
+> fact, and that refusal is correct.
+
+**The honest residue, unchanged and not to be dressed up:**
+
+- **E6** is bounded, not finished: coverage **133/377 = 35.3 %**, ceiling **53.3 % at eight
+  objects, 59.4 % at twelve**, and **~36 rows unlocked by no object at all**. ⛔ **The port does
+  not converge to 100 %.**
+- The **`DIRECTION` leg of `pf_monetary_irf` still fails** — now *measured* on today's model
+  rather than remembered from a four-battery-old report. T16 did not fix it.
+- **X** stays OPEN on `beta_ct` and **Z** stays at 33 by design.
 
 **A reader who disagrees should check these, in this order:**
 
 | claim | check it with |
 |---|---|
-| the three PF exhibits did not run | `stat` their mtimes against the battery's — or read the new `[mm-dd HH:MM]` stamps in any `.done` |
-| the knife-edge, not a repair | `probes/pf_phase2_report.txt`, the per-host margin table |
-| the 33 Z rows are now true | `python3 dd_twin/aux/check_pin_freshness.py` |
-| the G24 kill | `research/g10_2026-09-01/FINDINGS_S1_2_G24_RETRY.md` §6, and `dd_twin/G24A.done` |
+| E2 is met | `dd_twin/B1A.done` — 0 aborts, and `PF PHASE-2 PROBE: PASS` |
+| the control passes on its merits, not by waiver | `probes/pf_phase2_report.txt` — the per-host `p`/margin table and the C-B1..C-B7 controls |
+| the band was not tuned | `research/spiral_control_2026-09-01/PREREG_B_SPIRAL_CONTROL.md` §2, written **before** any edit |
+| no safety wall was moved | `git diff b7e55738~1 b7e55738 -- dd_twin/model/pf_termpe.m` — additive fields only |
+| the change is reporting-only | the 2-line phase-2 diff in §2.3; `diff_legs` 136 IDENTICAL |
+| the exhibits' movement is T16's | `1.284e-10` was already in the pre-edit phase-2 report |
+| the re-freeze is single-vintage | `frozen_parity_record/MANIFEST.txt` `register:` line, and all eleven mtimes inside `B1A` |
+| the 33 Z rows are true | `python3 dd_twin/aux/check_pin_freshness.py` |
 | no quarterly AU non-mining VA deflator | `abs_5206_industry_gva.xlsx`, Index cell **B6** |
 | the twin is unchanged by all of this | `git diff --quiet dd_twin/model/consumption_joint.mod` |

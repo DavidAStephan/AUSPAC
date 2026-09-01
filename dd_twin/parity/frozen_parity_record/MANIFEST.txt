@@ -8,45 +8,56 @@ edited after cutover carries nothing. These hashes are what make it evidence.
 
 SEALED: yes
   -- sealed at cutover. Any drift against the live reports is now a FAILURE.
-
-⛔⛔⛔ CHECK W IS FAILING AND CANNOT BE RE-FROZEN — 2026-09-01 (G10 PHASE 0; register §1.-245(1)).
-THIS IS A MECHANICAL IMPOSSIBILITY, NOT A PREFERENCE OR A PENDING JUDGEMENT, and it is recorded
-here so the guard's failure carries its reason where the guard is read.
-
-  `pf_monetary_irf.m:30` asserts `PF PHASE-2 PROBE: PASS` as its OWN precondition and REFUSES to
-  run otherwise -- correct behaviour, since a PF exhibit built on a terminal condition whose
-  derivation is in question would be a fabricated number -- and `pf_e2_e3` and `pf_gates_twin`
-  sit behind it in `run_pf_battery.m`.
-
-  ⇒ while pf_phase2 is at FAIL, THREE of the ELEVEN files in this manifest CANNOT BE REGENERATED
-  AT ALL: pf_monetary_irf_report.txt, pf_e2_e3_report.txt, pf_gates_twin_report.txt. As of
-  2026-09-01 they carry mtimes of 01:18-01:19, from the T15A vintage, and describe a PRE-T16
-  model. Re-freezing would seal 8 FRESH reports plus 3 from a PREVIOUS battery -- exactly what
-  traps 54/55 forbid ("freeze from ONE battery set").
-
-  THE UNBLOCK IS EXACT: at `PF PHASE-2 PROBE: PASS` all eleven regenerate in one battery and the
-  freeze becomes takeable. That turns on the ruling the phase-2 negative control needs -- its
-  binary REAL/NOMINAL verdict flipped on a 0.79 % move across a boundary it sat 0.28 % from
-  (trap 62), and `pf_phase2_report.txt` now prints that margin beside the verdict.
-
-  ⛔ DO NOT re-freeze "with a disclosure" to make the guard green. The mixed-vintage set is the
-  defect the seal exists to prevent, and a disclosure does not unmix it.
 taken:  2026-09-01
-twin model consumption_joint.mod sha256: 28c948201c6f41f1863ae3e25e784f38342b01d1a75c69cde2c8c69feb8ef497
-register: §1.-242 re-freeze (2026-09-01, T15 pi_w_m) — the T15A battery set. One row landed (pi_w_m -> AU_PI_W_M, the mining wage satellite and the LAST one-hop row), endo 328 -> 329, exo 114 -> 115, param 684 -> 686. WHAT MOVED WAS READ BEFORE RE-FREEZING AND IT IS DIMENSION BOOKKEEPING ONLY: pf_phase0 (328->329 endo, 114->115 exo, 263->264 comparison set), pf_phase2 (332->333 in the MCE extension plus AUX_* renumbering), rb3a (370->371). pf_monetary_irf, pf_e2_e3, pf_gates_twin, monetary_irf, tot_parking, govt_shock, cutover_package and pilot_gate show ZERO non-stamp drift. No verdict, no wall, no economic quantity, no IRF peak; all eleven tokens identical; diff_legs 136 legs IDENTICAL. Prior freezes: §1.-241 at cd809189 (T13A set), §1.-239 at 9938416c, §1.-238 at bef03305, §1.-235 at a54ac065, §1.-232 at e5f605cb, the ORIGINAL §1.-122 last-certified-ll anchor at ca113981.
+
+⭐⭐⭐ THE §1.-245(1) "MECHANICAL IMPOSSIBILITY" IS LIFTED — 2026-09-01 (§1.-248/-249). It was
+never waived, and it was never a pending judgement; it was removed by making the blocked thing
+run.
+
+  ⛔ THE PREVIOUS STATE OF THIS FILE, KEPT VISIBLE RATHER THAN DELETED (§G: correct in place,
+  leave the wrong -- here, the SUPERSEDED -- version readable). It read, verbatim in substance:
+
+    "CHECK W IS FAILING AND CANNOT BE RE-FROZEN. THIS IS A MECHANICAL IMPOSSIBILITY, NOT A
+     PREFERENCE OR A PENDING JUDGEMENT. `pf_monetary_irf.m:30` asserts `PF PHASE-2 PROBE: PASS`
+     as its OWN precondition and REFUSES to run otherwise, and `pf_e2_e3` and `pf_gates_twin`
+     sit behind it in `run_pf_battery.m`. => while pf_phase2 is at FAIL, THREE of the ELEVEN
+     files in this manifest CANNOT BE REGENERATED AT ALL... Re-freezing would seal 8 FRESH
+     reports plus 3 from a PREVIOUS battery -- exactly what traps 54/55 forbid. THE UNBLOCK IS
+     EXACT: at `PF PHASE-2 PROBE: PASS` all eleven regenerate in one battery and the freeze
+     becomes takeable. ⛔ DO NOT re-freeze 'with a disclosure' to make the guard green. The
+     mixed-vintage set is the defect the seal exists to prevent, and a disclosure does not
+     unmix it."
+
+  ⭐ THAT BLOCK WAS CORRECT ON EVERY POINT, INCLUDING ITS REFUSAL. The unblock it named is
+  exactly the one that happened: the PF phase-2 negative control was RE-POINTED from a binary
+  proxy (does `pf_termpe` throw?) to a direct, continuous measurement of the pathology it means
+  (is the drift parked between the two BGP rates?), the token went to PASS, and all eleven files
+  regenerated in battery B1A. ⛔ NOTHING WAS RE-FROZEN "WITH A DISCLOSURE" -- the mixed-vintage
+  set was never sealed, and this record is a single-battery set as traps 54/55 require.
+
+  ⚠⚠ AND A STRUCTURAL WARNING FOR WHOEVER WRITES HERE NEXT: `freeze_parity_record.py` REWRITES
+  THIS FILE FROM SCRATCH on every freeze, so a hand-added block like this one DOES NOT SURVIVE
+  the next re-freeze. The impossibility block above survived only because the freeze it was
+  describing was impossible -- an accident, not a mechanism. ⇒ THE DURABLE HOME FOR A CLAIM
+  ABOUT THIS RECORD IS THE `register:` LINE (which the tool preserves because it is passed on
+  every freeze) AND THE REGISTER ENTRY ITSELF. Treat this block as a courtesy copy with a known
+  expiry, not as evidence.
+
+twin model consumption_joint.mod sha256: 0e14cff00377dd694053907a826b6bd87c80d873854e729a14aeb256cb74ca69
+register: (unchanged from the freeze; see the taking entry above)
 
 file                               sha256                                                                bytes
-pf_phase0_report.txt               fb0161b95bc7ea373835d41be2902a86dc44ff9e2f1a4ac39286d7e6203a616a       2911
-pf_phase2_report.txt               6d9e4fc7359f59358b8960fdb78777be195fa3dee39703f827e9877030283d22      20647
-pf_monetary_irf_report.txt         74003aeb3630d6e87b3c3aa3719455ebd99995bd95c3e128298f3fe22bc86903       8116
-pf_e2_e3_report.txt                a127cd45cfbb9d5b7def9b27620b0be03207c85947432287dd90eb3712464a54       7359
-pf_gates_twin_report.txt           0545b5928e6c3f5be1f371c2513ca3fd345e1defe38b0b8a816d2917030a122f      14188
-pilot_gate_report.txt              0b03efebd30549c3138c529b3382b5e0244d98fc1936502a03aece22b524c04b      12125
-monetary_irf_report.txt            16a8f22ed39f015d4f229c232d92c87fd2dae6a004927b7358ae8784f8635afa      16878
-tot_parking_report.txt             8ed4c8e2e1e5378cb12648652941ce72a8d3905efa49b3324b9474040edab1c4      15518
-govt_shock_report.txt              97960aebb4647beb5c433208ae54d187cacecba784edceeb001b2426c31212d6       3753
-cutover_package_report.txt         6a3ac918488355d25675a507b0376038459aecbead7e81448e1a41ff9804c384      11390
-rb3a_probe_report.txt              2349658c5eefcdb9469867eaba1d8327142991fee3845e8979ea50b7afed4c60       5967
+pf_phase0_report.txt               62a1474360975bb698b349dc308523d0058d2856115138ca78ee244d41092354       2911
+pf_phase2_report.txt               3e887e8d902379312151835deb26f0e7ce9329198dc2d57f4405a3b00494a135      23077
+pf_monetary_irf_report.txt         2d1c7514c9ab5eeb463ecac00e49f4f831957921ee1e3f76bbb325b3c6b81304       8116
+pf_e2_e3_report.txt                ff99ed4e63593bd43574c3fc4034eaad9220504e153aec717a0822d64730af3d       7359
+pf_gates_twin_report.txt           96b3b4b092f07518930ca7f1946b5a666d0d463327dae7c06d2f15a7ab3687d7      14188
+pilot_gate_report.txt              8e6e84e9143e309bc2b2baeb7a510ab210c2bf239919371c6d2a1c8d570c0203      12125
+monetary_irf_report.txt            387e0403cc9828021867a34d3031ff9148762d8b912fc443f5bf26f26c83b3d7      16878
+tot_parking_report.txt             0e90cab38d9901748b3a34feaae6c796923683a43080da4b9209144791f52b5b      15518
+govt_shock_report.txt              a6f6a8e477dc4ef8f57f2b0d254ad1ff8bf6adbac17e628cbf26a58193a8ac44       3752
+cutover_package_report.txt         50608b75e0bd8432b2699a0f490811d1cbcdc9ee253fb121acee11d21fc26e79      11390
+rb3a_probe_report.txt              fe28ac2479a9819dc1a113afe86fdcb05ea8234ff3ebb30c436de1589f26eac5       5967
 
 source paths (under dd_twin/):
   pf_phase0_report.txt               <- probes/pf_phase0_report.txt
