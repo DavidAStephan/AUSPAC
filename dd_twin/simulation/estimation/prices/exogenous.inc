@@ -19,6 +19,8 @@ varexo
 	AU_PI_GAP
 	AU_PI_IB
 	AU_PI_M
+	AU_PI_M_E
+	AU_PI_M_NE
 	AU_PI_W_M
 	AU_PI_W_NMK
 	AU_PQ
@@ -27,9 +29,15 @@ varexo
 	AU_PQ_NM_CYC
 	AU_PQ_O
 	AU_PROD_TR
+	AU_P_FUEL_AUD_L
+	AU_P_FUEL_USD_L
 	AU_P_IB_L
 	AU_P_IB_STAR_L
+	AU_P_M_E_L
+	AU_P_M_E_STAR_L
 	AU_P_M_L
+	AU_P_M_NE_L
+	AU_P_M_NE_STAR_L
 	AU_P_QG_L
 	AU_P_QNM_L
 	AU_P_STAR_L
@@ -52,6 +60,8 @@ varexo
 	res_AU_PIW_GAP
 	res_AU_PI_G
 	res_AU_PI_IB
+	res_AU_PI_M_E
+	res_AU_PI_M_NE
 	res_AU_PI_W_M
 	res_AU_PI_W_NMK
 	res_AU_PQ_C

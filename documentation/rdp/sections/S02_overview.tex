@@ -356,9 +356,18 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{338 endogenous variables} (271 declared, 67 preprocessor
-auxiliaries), \textbf{117 exogenous shocks} and \textbf{691 parameters}, across thirteen blocks
+The twin compiles to \textbf{345 endogenous variables} (278 declared, 67 preprocessor
+auxiliaries), \textbf{119 exogenous shocks} and \textbf{701 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
+% ⭐ UPDATED 2026-09-02 after battery C1A/C1B (PHASE C STEP 1): production's IMPORT-PRICE
+% BLOCK lands as SEVEN endogenous equations (AU_P_FUEL_AUD_L, AU_P_M_NE_STAR_L, AU_PI_M_NE,
+% AU_P_M_NE_L, AU_P_M_E_STAR_L, AU_PI_M_E, AU_P_M_E_L), TWO new shocks (res_AU_PI_M_NE,
+% res_AU_PI_M_E) and TEN live parameters => 338/271/117/691 -> 345/278/119/701. The aux count
+% is UNCHANGED at 67: the block's only diff() is 100*diff(log(AU_PQ_NM)), which [A1] already
+% instantiates, so the preprocessor shares the auxiliary rather than minting a second.
+% ⚠ The stage is INERT BY DESIGN -- AU_PI_M stays a frozen varexo -- so 0 of 136 parity legs
+% move and this triple is the PRIMARY evidence the equations reached the joint model at all
+% (§7.1: a dropped cherrypick produces the SAME 0-legs result). Check S PASS confirms it.
 % ⭐ UPDATED 2026-09-01 after battery A1A2B (STAGE A, driver PHASE A1/A2): the three
 % ⭐ UPDATED AGAIN 2026-09-01 after battery PHB2 (PHASE B): AU_E_L and AU_PCM_AUD_L are
 % endogenous, res_AU_E_L is a new shock and au_lambda_ppp is live => 336/269/690 ->
