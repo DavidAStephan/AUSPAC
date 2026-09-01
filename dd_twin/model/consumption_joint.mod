@@ -53,6 +53,7 @@ var
 	AU_ELS_L
 	AU_EPS_NMK
 	AU_EPS_Q
+	AU_E_L
 	AU_FWSTOCK_GAP
 	AU_G
 	AU_GN_L
@@ -130,6 +131,7 @@ var
 	AU_N_LEVEL
 	AU_N_O
 	AU_N_TARGET
+	AU_PCM_AUD_L
 	AU_PCM_F_L
 	AU_PCOM_BAR
 	AU_PCOM_GAP
@@ -442,6 +444,7 @@ parameters
 	au_lambda_ph
 	au_lambda_pi_us
 	au_lambda_pibar
+	au_lambda_ppp
 	au_lambda_q_us
 	au_lambda_yed
 	au_lfpstar_rho
@@ -1363,6 +1366,7 @@ au_b_ecm_pib = 0.07000000000000001;
 au_beta_pib_m = 0.0927;
 au_ecm_pac_pq = 0.2577;
 au_gamma_yed_w = 0.3;
+au_lambda_ppp = 0.09370000000000001;
 au_lambda_yed = 0.5;
 au_pc_gst = 0.05;
 au_pc_omega = 0.2162;
@@ -1682,6 +1686,7 @@ varexo
 	res_AU_DSR
 	res_AU_DY_BAR
 	res_AU_EPS_Q
+	res_AU_E_L
 	res_AU_FW
 	res_AU_G
 	res_AU_G_O
@@ -1998,7 +2003,7 @@ model;
 	AU_I_US =  AU_IBAR_US+AU_PI_US_GAP(-1)*au_alpha_i_us+AU_YHAT_US(-1)/100*au_beta_i_us+res_AU_I_US;
 
 	[blockname='',name='AU_S_BAR']
-	AU_S_BAR =  AU_PCOM_BAR*(-au_theta_rer_com)*100;
+	AU_S_BAR =  (-au_theta_rer_com)*100*(AU_PCOM_BAR-au_pcom_norm);
 
 	[blockname='',name='AU_I_AU']
 	AU_I_AU =  AU_I_GAP+AU_IBAR;
@@ -2019,7 +2024,7 @@ model;
 	AU_I_COE_GAP =  AU_S_COE_GAP+au_omega_coe*(AU_I_AU-au_i_ss)+AU_I10Y_GAP*(1-au_omega_coe);
 
 	[blockname='',name='AU_NFA_BAR']
-	AU_NFA_BAR =  (1-au_theta_nfa+au_chi_nfa_i*(au_i_ss+au_tp_ss)/100)*AU_NFA_BAR(-1)-100*au_phi_fo*au_wqn_m*(AU_PCOM_BAR-au_pcom_norm);
+	AU_NFA_BAR =  (1-au_theta_nfa+au_chi_nfa_i*(au_i_ss+au_tp_ss)/100)*AU_NFA_BAR(-1)-(AU_PCOM_BAR-au_pcom_norm)*100*au_phi_fo*au_wqn_m;
 
 	[blockname='',name='AU_S_LB_GAP']
 	AU_S_LB_GAP =  au_rho_lb*AU_S_LB_GAP(-1)+AU_LEV_NFC_GAP(-1)*au_kappa_lev_lb+res_AU_S_LB;
@@ -2176,6 +2181,12 @@ model;
 
 	[blockname='',name='AU_P_IB_STAR_L']
 	AU_P_IB_STAR_L =  AU_P_QNM_L*au_pib_wq+AU_P_M_L*(1-au_pib_wq);
+
+	[blockname='',name='AU_E_L']
+	AU_E_L =  AU_E_L(-1)+res_AU_E_L+AU_S_GAP-AU_S_GAP(-1)+AU_S_BAR-AU_S_BAR(-1)-au_lambda_ppp*(AU_PCM_AUD_L(-1)-AU_PQ_NM_CYC(-1)-AU_S_BAR(-1));
+
+	[blockname='',name='AU_PCM_AUD_L']
+	AU_PCM_AUD_L =  AU_E_L+AU_PCM_F_L;
 
 	[blockname='',name='AU_W']
 	diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)+au_w_slack*AU_U_GAP(-1)-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;

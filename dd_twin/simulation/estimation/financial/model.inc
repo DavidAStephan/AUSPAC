@@ -32,7 +32,7 @@ AU_PI_US = AU_PI_US_GAP+AU_PIBAR_US;
 AU_I_US = AU_IBAR_US+AU_PI_US_GAP(-1)*au_alpha_i_us+AU_YHAT_US(-1)/100*au_beta_i_us+res_AU_I_US;
 
 [name='AU_S_BAR']
-AU_S_BAR = AU_PCOM_BAR*(-au_theta_rer_com)*100;
+AU_S_BAR = (-au_theta_rer_com)*100*(AU_PCOM_BAR-au_pcom_norm);
 
 [name='AU_I_AU']
 AU_I_AU = AU_I_GAP+AU_IBAR;
@@ -53,7 +53,7 @@ AU_LEV_NFC_GAP = au_rho_lev*AU_LEV_NFC_GAP(-1)+AU_Y_GAP(-1)*au_alpha_lev_y+res_A
 AU_I_COE_GAP = AU_S_COE_GAP+au_omega_coe*(AU_I_AU-au_i_ss)+AU_I10Y_GAP*(1-au_omega_coe);
 
 [name='AU_NFA_BAR']
-AU_NFA_BAR = (1-au_theta_nfa+au_chi_nfa_i*(au_i_ss+au_tp_ss)/100)*AU_NFA_BAR(-1)-100*au_phi_fo*au_wqn_m*(AU_PCOM_BAR-au_pcom_norm);
+AU_NFA_BAR = (1-au_theta_nfa+au_chi_nfa_i*(au_i_ss+au_tp_ss)/100)*AU_NFA_BAR(-1)-(AU_PCOM_BAR-au_pcom_norm)*100*au_phi_fo*au_wqn_m;
 
 [name='AU_S_LB_GAP']
 AU_S_LB_GAP = au_rho_lb*AU_S_LB_GAP(-1)+AU_LEV_NFC_GAP(-1)*au_kappa_lev_lb+res_AU_S_LB;

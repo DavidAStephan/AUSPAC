@@ -241,3 +241,44 @@ its own definition** (`AU_S_BAR = -au_theta_rer_com*100*(AU_PCOM_BAR - <base>)`)
 `AU_PCOM_BAR`** — leaving the mining h-loading untouched and confining the change to the one
 certificate consumer. ⛔ **Still a decision, because `<base>` is a normalisation choice and the
 certificate leg is live — but it is a ONE-LINE, ONE-CONSUMER decision, not a re-architecture.**
+
+## §A7 ⛔ A CORRECTION TO §A3 — THE BLOCKER **WAS** NAMED, AND I MISSED IT
+
+§A3 says `e_level` has *"a **SECOND** blocker nobody had named"*. **That is wrong.**
+`dd_twin/blocks/financial.mod:384-388`, written when `AU_S_BAR` was ported, says:
+
+> *"⚠ **DISCLOSED LEVEL WEDGE**: production's `pcom_bar` is DE-DRIFTED with SS=0
+> (`au_pac.mod:3566`) and the twin's `AU_PCOM_BAR` history is the RAW log index, so **`AU_S_BAR`'s
+> LEVEL carries a constant offset**. Its RESPONSE is exact — the map is linear — and every
+> consumer added in this step reads a DEVIATION. ⛔ **That invariance does NOT survive into a
+> target equation**, which is a second reason the export/import repoint is NOT done here."*
+
+⭐ **It named the defect, the cause, the reason it had not yet bitten, and the exact condition
+that would make it bite — a TARGET EQUATION reading the level.** The PPP anchor is that target
+equation. The author was right in advance; **I did not read far enough into the block I was
+reading from.** ⇒ the honest statement is not *"nobody had named it"* but ***"it was named, and my
+scoping did not find the note."***
+
+## §A8 ⭐⭐⭐ AND THE FIX IS NOT A DECISION AFTER ALL — IT IS THIS REPO'S OWN DOCTRINE, APPLIED
+
+§A4 and §A6 framed this as a normalisation **choice** needing the principal. **It is not.**
+`au_pcom_norm` is *"**THE ONE DECLARED NORMALISATION**"* (`fiscal.m:67`), set from
+`mean(AU_PCOM_L)` by **both** `fiscal.m` and `financial.m` from the same series, and already
+carried by **three** equations: `AU_REV_RES_GAP` (`fiscal.mod:590`), `AU_NFA_BAR`
+(`financial.mod:555`, two equations from `AU_S_BAR`) and the property-tax leg (`fiscal.mod:795`).
+
+⛔ **`AU_S_BAR` was the ONLY place in the repo where a raw commodity LOG LEVEL was multiplied by
+100 WITHOUT it** — an inconsistency with a thrice-applied doctrine, not an open choice.
+
+⭐ **AND THE CHANGE IS PROVABLY INERT TODAY, WHICH IS WHY IT NEEDED NO RULING:** `AU_S_BAR` has
+**zero** consumers in `consumption_joint.mod`; the shift is a **pure constant**
+(`au_theta_rer_com*100*au_pcom_norm = +85.2784 pp`, asserted constant by CONTROL SB-N2); and a
+constant **cancels in every IRF**, which is a deviation. It changes a level nothing yet reads —
+so that PHASE B can read it.
+
+⇒ **§A4's three options and §A6's "still the principal's" are SUPERSEDED.** The fix is (1) apply
+`au_pcom_norm` to `AU_S_BAR`, and (2) seed `AU_E_L` so the PPP disequilibrium is **zero at
+launch** — `e_level`'s base being genuinely free, and zero-disequilibrium being what reproduces
+production's SS, where all five objects are 0. ⚠ Seeding at 0 instead — the convention for the
+price-LEVEL accumulators — is what the **first** attempt did, and it is the **wrong** convention
+for an equation containing an **error-correction term**, because there the base sets the *target*.

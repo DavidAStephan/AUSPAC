@@ -200,6 +200,10 @@ AU_P_STAR_L
 AU_PQ_NM_CYC
 AU_P_QNM_L
 AU_P_IB_STAR_L
+// ⭑⭑⭑ PHASE B (2026-09-01): production's NOMINAL FX LEVEL and the commodity price in AUD.
+// au_pac.mod:2622-2627 and :2648. See the [PPP] block at the foot of the model.
+AU_E_L
+AU_PCM_AUD_L
 // ---- T9 TRANCHE 2: the two NOMINAL expenditure levels whose deflator this block has ----
 AU_MN_L
 AU_IBN_L
@@ -213,6 +217,17 @@ AU_GN_L
 ;
 
 varexo
+// ⭑⭑ PHASE B. res_AU_E_L is production's OWN eps_e_lvl (au_pac.mod:2623) under the twin's
+// residual naming. AU_S_BAR and AU_PCM_F_L are FOREIGN READS declared exogenous HERE so this
+// block compiles standalone (trap 35/41); financial.m owns the first and mining.m the second,
+// and BOTH ARE CHERRYPICKED BY THEIR OWNERS, so aggregate() resolves them ENDOGENOUS in the
+// joint model.
+// ⚠ AU_S_GAP IS DELIBERATELY ABSENT FROM THIS LIST: belief_core_decl.inc:34 ALREADY DECLARES IT
+// (with a trailing comment, which is how a `^NAME$` grep misses it), and this block includes that
+// file at the @#include below. Declaring it again is a duplicate-declaration error.
+res_AU_E_L
+AU_S_BAR
+AU_PCM_F_L
 // ⭑ M6 STAGE 1: AU_Y_GAP IS GONE FROM THIS BLOCK. Its last reader was the host's short-run gap
 // leg, which now reads AU_YHAT_NM_DEM -- production's own object at that site. A declared-but-
 // unread exogenous is a HARD Dynare ERROR, which is the free liveness check that proves the
@@ -348,6 +363,9 @@ au_piss_au
 // renaming beats pinning when a clean name exists.
 au_pib_wq
 au_b_ecm_pib
+// ⭑⭑ PHASE B: the PPP-anchor speed. Placeholder only — prices.m overwrites it from
+// model_object.json via pprod and asserts to 1e-12.
+au_lambda_ppp
 // ---- T13: the four government-deflator cascade constants. ALL READ from production via
 // pprod() and asserted to 1e-12 in prices.m; two of them are ZERO and are written OUT rather
 // than folded away (trap 11), so the equations keep production's shape and CONTROL T13-C3
@@ -414,6 +432,8 @@ au_beta_pib_m = 0.0927;
 au_piss_au   = 0.625;
 au_pib_wq     = 0.678;    // = omega_pib   (compiled, exact)
 au_b_ecm_pib  = 0.07;     // = b_ECM_pib   (compiled, exact — NOT zero, which is the whole point)
+au_lambda_ppp = 0.0937;   // = lambda_ppp  (compiled, exact). NOT zero: PPPANCHOR = 1 at
+                          // au_pac.mod:39, so :2624-2626 is COMPILED, not dead code.
 
 // IMPOSED target coefficients (coefficient policy), every one disclosed:
 //  * long-run homogeneity of the desired price level in nominal unit labour cost;
@@ -1027,6 +1047,57 @@ model;
   // (coverage_map_pin.txt:101). Adjudicated in the pin, not assumed here.
   [name='AU_P_IB_STAR_L']
   AU_P_IB_STAR_L = au_pib_wq*AU_P_QNM_L + (1 - au_pib_wq)*AU_P_M_L;
+  // ======================================================================
+
+  // ======================================================================
+  // [PPP] ⭑⭑⭑ PHASE B — THE NOMINAL FX LEVEL AND THE COMMODITY PRICE IN AUD.
+  // au_pac.mod:2622-2627 (e_level) and :2648 (pcm_aud_level). Prereg
+  // research/e_level_2026-09-01/PREREG_PHASE_B_E_LEVEL.md; register §1.-259 (the FIRST attempt,
+  // which ABORTED) and §1.-262 (this one).
+  //
+  // ⭐⭐⭐ WHY THIS IS THE **FULL** PORT, PPP ANCHOR INCLUDED. T18 ruled the choice the
+  // principal's because BOTH branches were bad: (i) drop the PPP leg -- REMOVING production's
+  // only level anchor on a random-walk accumulator -- or (ii) a full port needing pcm_aud_level.
+  // ⭑ BRANCH (ii) IS AVAILABLE: pcm_aud_level is a TWO-TERM IDENTITY, pcm_f_level + e_level, and
+  // pcm_f_level is ALREADY LIVE as AU_PCM_F_L (mining.mod [B1]); STAGE A supplied AU_PQ_NM_CYC.
+  // ⇒ THIS BUILD **ADDS** PRODUCTION'S ANCHOR. And the pair is NOT a cycle (T18 §1.1): AU_E_L
+  // reads AU_PCM_AUD_L at a LAG while AU_PCM_AUD_L reads AU_E_L contemporaneously.
+  //
+  // ⛔⛔ THE FIRST ATTEMPT ABORTED HERE AND THE REASON IS WORTH THE SPACE. Battery PHB1 died on
+  // its own control: "the launch-date PPP residual is 7.268607e+01, not 0". The anchor reads
+  // s_bar as a LEVEL, and AU_S_BAR carried a raw-log base ~85 pp off production's pcom_bar = 0
+  // steady state. ⭐ financial.mod:384 HAD ALREADY PREDICTED IT -- "that invariance does NOT
+  // survive into a target equation" -- and this is that target equation. TWO fixes, both in this
+  // commit: (1) AU_S_BAR now carries au_pcom_norm, this repo's OWN declared normalisation, which
+  // fiscal.mod's AU_REV_RES_GAP and financial.mod's AU_NFA_BAR already use and AU_S_BAR alone
+  // lacked; (2) AU_E_L's initial condition is set so the PPP disequilibrium is EXACTLY ZERO at
+  // the launch date -- e_level's base is genuinely free (no data, no other consumer) and starting
+  // the anchor in equilibrium is what reproduces production's SS, where all five objects are 0.
+  //
+  // ⛔⛔ UNITS — EVERY TERM IS PERCENT AND NO NEW BRIDGE IS WRITTEN. The hazard is a bridge that
+  // DISAPPEARS: production writes 100*(s_gap - s_gap(-1)) because ITS s_gap is FRACTION; the
+  // twin's AU_S_GAP is ALREADY PERCENT, so the same object is (AU_S_GAP - AU_S_GAP(-1)).
+  // ⚠ DO NOT "RESTORE" THE 100 -- it is absorbed by the unit class, not dropped.
+  // AU_S_BAR is PERCENT (its own *100), AU_PCM_F_L is PERCENT (mining.mod:78), AU_PQ_NM_CYC is
+  // PERCENT by [A1]. ⛔ INHERITED, NOT REOPENED: mining.mod:460-463 discloses that production's
+  // own beta_pcmf_us*(pibar_us(-1) - pi_ss_us)/100 is a FRACTION-scaled term in a PERCENT level.
+  //
+  // ⚠ WHAT IT IS WORTH: NOTHING LIVE IN THE TWIN READS EITHER OBJECT YET. Production's readers --
+  // pQ_level_nm's theta_rer leg (0.0067, LIVE), ln_x_eq, and the trade-price family -- are all
+  // still unported and NONE is smuggled in here. This phase makes them PORTABLE.
+  // ⛔⛔ SO EXPECT 0 OF 136 LEGS TO MOVE -- AND THAT IS ALSO WHAT A CHERRYPICK FAILURE PRODUCES
+  // (the STAGE A mistake, register §1.-258(3)). `0 legs` means nothing until the dimension triple
+  // and Check S say the equations are IN the joint model. RULE 15: both names are in prices.m's
+  // cherrypick list in this same edit, and CONTROL A-C7 asserts it.
+  [name='AU_E_L']
+  AU_E_L = AU_E_L(-1) + res_AU_E_L
+         + (AU_S_GAP - AU_S_GAP(-1)) + (AU_S_BAR - AU_S_BAR(-1))
+         - au_lambda_ppp*(AU_PCM_AUD_L(-1) - AU_PQ_NM_CYC(-1) - AU_S_BAR(-1));
+
+  // au_pac.mod:2648. A pure identity, RESIDUAL-FREE -- so Check H holds its history to its own
+  // law, which is the acceptance test for the .m/.mod replication rule.
+  [name='AU_PCM_AUD_L']
+  AU_PCM_AUD_L = AU_PCM_F_L + AU_E_L;
   // ======================================================================
 
   // ======================================================================

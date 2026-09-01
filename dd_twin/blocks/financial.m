@@ -210,7 +210,37 @@ assert(sbworst < 1e-12, 'financial: M6 s_bar port failed, worst |diff| %.3e on %
 % is an IDENTITY with no residual, so the history is EXACTLY the law evaluated on the
 % commodity trend, and its implied residual is 0 to machine precision BY CONSTRUCTION.
 sb_pcb = dbase.AU_PCOM_BAR.data;
-dbase.AU_S_BAR = dseries(-port_sb.au_theta_rer_com * 100 * sb_pcb, dbase.dates(1), 'AU_S_BAR');
+% ⭐⭐⭐ au_pcom_norm — THE DECLARED NORMALISATION, SET HERE BECAUSE AU_S_BAR IS THE FIRST
+% CONSUMER IN THIS FILE (2026-09-01). STEP H below sets the SAME value from the SAME series and
+% keeps its own assert, so the two cannot silently diverge -- that duplication is a cross-check,
+% not an oversight.
+% ⛔ WHY IT IS HERE AT ALL: production's pcom_bar is DE-DRIFTED with SS = 0 (au_pac.mod:3566/3769)
+% and the twin's AU_PCOM_BAR is a RAW log level, so multiplying it by 100 WITHOUT the norm put a
+% constant of au_theta_rer_com*100*mean(AU_PCOM_L) = +85.28 pp into AU_S_BAR's LEVEL. AU_S_BAR was
+% the ONLY place in the repo where a raw commodity log level was scaled without it -- fiscal.mod's
+% AU_REV_RES_GAP and the property-tax leg, and financial.mod's own AU_NFA_BAR, all carry it.
+% ⛔ MEASURED CONSEQUENCE, and it is why this is now fixed rather than disclosed for a fourth time:
+% battery PHB1 ABORTED on it. PHASE B's PPP anchor reads s_bar as a LEVEL, and financial.mod's own
+% comment predicted exactly that ("that invariance does NOT survive into a target equation").
+sb_norm = mean(sb_pcb(isfinite(sb_pcb)));
+set_param_value('au_pcom_norm', sb_norm);
+assert(abs(pval('au_pcom_norm') - sb_norm) < 1e-12, 'financial: au_pcom_norm did not land');
+dbase.AU_S_BAR = dseries(-port_sb.au_theta_rer_com * 100 * (sb_pcb - sb_norm), ...
+                         dbase.dates(1), 'AU_S_BAR');
+% ⭐ CONTROL SB-N1 — the normalisation must actually CENTRE the series. Production's s_bar has
+% SS = 0; the twin's is now MEAN-ZERO over the finite sample by construction, which is the
+% empirical stand-in. A non-zero mean here means the norm was computed off the wrong series.
+sb_new = -port_sb.au_theta_rer_com * 100 * (sb_pcb - sb_norm);
+assert(abs(mean(sb_new(isfinite(sb_new)))) < 1e-10, ...
+    'financial (SB-N1): AU_S_BAR mean is %.3e, not 0 -- au_pcom_norm is off the wrong series', ...
+    mean(sb_new(isfinite(sb_new))));
+% ⭐ CONTROL SB-N2 — the change must be a PURE CONSTANT, so nothing that reads a DEVIATION moves.
+% Asserted on data: the difference between the old and new series is the same number every quarter.
+sb_old = -port_sb.au_theta_rer_com * 100 * sb_pcb;
+sb_shift = sb_new(isfinite(sb_new)) - sb_old(isfinite(sb_old));
+assert(max(sb_shift) - min(sb_shift) < 1e-10, ...
+    ['financial (SB-N2): the re-base is NOT a pure constant (spread %.3e). Every IRF is a ' ...
+     'deviation, so only a constant shift is provably inert.'], max(sb_shift) - min(sb_shift));
 % ⛔⛔ KILL-2, THE 100x GUARD, ASSERTED ON DATA BEFORE THE MODEL RUNS -- the §1.-194 idiom.
 % It proves the bridge DIRECTION from the series itself rather than from a comment: the twin's
 % AU_PCOM_BAR is a RAW LOG (build_dbase.m:153, log(pcom)), so it is FRACTION-class and its

@@ -4,6 +4,7 @@ au_b_ecm_pib = 0.07000000000000001;
 au_beta_pib_m = 0.0927;
 au_ecm_pac_pq = 0.2577;
 au_gamma_yed_w = 0.3;
+au_lambda_ppp = 0.09370000000000001;
 au_lambda_yed = 0.5;
 au_pc_gst = 0.05;
 au_pc_omega = 0.2162;

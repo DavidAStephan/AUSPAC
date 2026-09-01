@@ -70,3 +70,9 @@ AU_P_QNM_L = 100*diff(log(AU_PQ_NM))+AU_P_QNM_L(-1);
 [name='AU_P_IB_STAR_L']
 AU_P_IB_STAR_L = AU_P_QNM_L*au_pib_wq+AU_P_M_L*(1-au_pib_wq);
 
+[name='AU_E_L']
+AU_E_L = AU_E_L(-1)+res_AU_E_L+AU_S_GAP-AU_S_GAP(-1)+AU_S_BAR-AU_S_BAR(-1)-au_lambda_ppp*(AU_PCM_AUD_L(-1)-AU_PQ_NM_CYC(-1)-AU_S_BAR(-1));
+
+[name='AU_PCM_AUD_L']
+AU_PCM_AUD_L = AU_E_L+AU_PCM_F_L;
+

@@ -381,13 +381,28 @@ model;
   // lines up for au_s_tot ("x100 x100 … the twin's commodity gap is FRACTION where
   // production's pcom_gap is PERCENT") — an INDEPENDENT confirmation, not a restatement.
   // A missing 100* here would be a 100x error on the reported RER.
-  // ⚠ DISCLOSED LEVEL WEDGE: production's pcom_bar is DE-DRIFTED with SS=0 (au_pac.mod:3566)
-  // and the twin's AU_PCOM_BAR history is the RAW log index, so AU_S_BAR's LEVEL carries a
-  // constant offset. Its RESPONSE is exact — the map is linear — and every consumer added
-  // in this step reads a DEVIATION. ⛔ That invariance does NOT survive into a target
-  // equation, which is a second reason the export/import repoint is NOT done here.
+  // ⭐⭐⭐ [THE DISCLOSED LEVEL WEDGE IS NOW CLOSED, 2026-09-01. The paragraph that stood here
+  // PREDICTED this fix and named the condition that would force it; it is kept verbatim because
+  // being right in advance is worth more than a tidy comment:]
+  //     "⚠ DISCLOSED LEVEL WEDGE: production's pcom_bar is DE-DRIFTED with SS=0 (au_pac.mod:3566)
+  //      and the twin's AU_PCOM_BAR history is the RAW log index, so AU_S_BAR's LEVEL carries a
+  //      constant offset. Its RESPONSE is exact — the map is linear — and every consumer added
+  //      in this step reads a DEVIATION. ⛔ That invariance does NOT survive into a TARGET
+  //      EQUATION, which is a second reason the export/import repoint is NOT done here."
+  // ⛔ PHASE B's PPP ANCHOR IS EXACTLY THAT TARGET EQUATION: au_pac.mod:2626 reads s_bar as a
+  // LEVEL inside -lambda_ppp*(pcm_aud_level(-1) - pQ_level_nm_cyc(-1) - s_bar(-1)). Battery PHB1
+  // hit it and aborted, measuring the offset at -72.686 pp at the launch date (register §1.-259).
+  // ⭐ THE FIX IS NOT A NEW NORMALISATION — IT IS THIS REPO'S OWN, APPLIED TO THE ONE MEMBER OF
+  // THE FAMILY THAT LACKED IT. au_pcom_norm is "THE ONE DECLARED NORMALISATION" (fiscal.m:67),
+  // set from mean(AU_PCOM_L) by BOTH fiscal.m and financial.m, and already carried by
+  // AU_REV_RES_GAP (fiscal.mod:590), AU_NFA_BAR (:555 below) and the property-tax leg
+  // (fiscal.mod:795). AU_S_BAR was the ONLY place a raw commodity LOG LEVEL was multiplied by
+  // 100 WITHOUT it. ⛔ AND THE CHANGE IS PROVABLY INERT TODAY: AU_S_BAR has ZERO consumers in
+  // consumption_joint.mod (declared :186, its law :2000, read by nothing), the shift is a pure
+  // CONSTANT (au_theta_rer_com*100*au_pcom_norm = +85.2784 pp), and a constant cancels in every
+  // IRF, which is a deviation. It changes a LEVEL nothing yet reads, so that PHASE B can read it.
   [name='AU_S_BAR']
-  AU_S_BAR = - au_theta_rer_com * 100 * AU_PCOM_BAR;
+  AU_S_BAR = - au_theta_rer_com * 100 * (AU_PCOM_BAR - au_pcom_norm);
 
   // ⭑⭑⭑ M6 STAGE 7 STEP A — au_pac.mod:2260, `i_au = i_gap + ibar`, VERBATIM.
   // A pure IDENTITY: no residual, no parameter, no bridge. AU_I_GAP and AU_IBAR are both
