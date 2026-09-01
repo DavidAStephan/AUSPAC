@@ -44,7 +44,7 @@ shipped with a **false §2.1** that a ten-minute measurement refuted (§1.-258(5
 | battery | **`PHB1R`, 0 ABORTS** (the PHASE B revert, bit-identical to `A1A2B`). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/PHB1R.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER 1 walls **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | **TOTALGAP 100, INSIDE 11 — neither moved in STAGE A** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-259** | `research/open project issues.md` |
+| register | latest **§1.-260** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ WHAT IS AND IS NOT TRUE — THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
@@ -208,11 +208,15 @@ a *narrower* substitution than the standing CPI-for-VA one, **but still a decisi
   ZERO and Check X stays OPEN until it is measured.**
 - **D2. The 28 Check Z DEFECTs.** Five corrected this session, **three of them false about the
   live model**. Keep going: Check Q keeps the *numbers* fresh, nothing keeps the *reasoning* true.
-- **D3. ⭐ CLOSE CHECK S's MEASURED GAP.** `check_cherrypick.py:103` tests
-  `v in joint_exo and v not in joint_endo`, so it is **blind to an equation dropped together with
-  all its readers**. Measured: of **268** block-defined LHS names, **0** are exogenous-in-joint and
-  **21 are absent entirely**. Closing it needs an adjudicated ratchet over those 21 (most are
-  legitimate companion/Zimic-split laws). **Scoped, not built.**
+- **D3. ✅ DONE — CHECK S's GAP IS CLOSED, AND IT COST NOTHING.** ⭐ **My own scoping was wrong
+  about the price:** it predicted *"an adjudicated ratchet over ~21 rows"*. Measured instead —
+  **all 18 block-defined names absent from the joint model are `*_tmp` CHERRYPICK RENAME DUMMIES,
+  18 renames are declared, and they match ONE FOR ONE.** Resolving `rename='SRC->DST'` before
+  testing leaves **exactly zero** findings, so Section 2 needs **no pin at all**.
+  `check_cherrypick.py` now reports `ABSENT ENTIRELY` beside `EXOGENOUS`, carries **NC3** (a name
+  forced absent must be detected) and **NC4** (a rename dummy must NOT be — without it the section
+  is 18 false positives of one class), and `--negative` **replays the real A1A2 defect**: the old
+  check saw **1 of 3**, Section 2 sees all 3.
 
 ---
 
@@ -306,12 +310,13 @@ the prereg predicted.** Checks **S** and **F3** named it; the **dimension triple
 tripwire (`endo 334 | exo 117 | param 689` where `336/116/690` was due). ⇒ **after adding any
 equation, check the joint model actually carries it**, and read the triple.
 
-**§7.2 ⭐⭐⭐ CHECK S IS BLIND TO AN EQUATION DROPPED WITH ALL ITS READERS.**
-`check_cherrypick.py:103` tests `v in joint_exo`. A name that reaches the joint model **nowhere**
-is not exogenous, so it is invisible. Two of STAGE A's three were in exactly that state and **only
-the third was reported.** `prices.m`'s **CONTROL A-C7** is the local pattern to copy: assert the
-name has an equation in the `.mod` **and** appears in the cherrypick list, in the block, before a
-battery is spent. See §3 PHASE D3 for closing it properly.
+**§7.2 ✅ CHECK S's BLIND SPOT IS CLOSED (§1.-260) — BUT KNOW WHAT IT NOW COVERS.**
+It used to test only `v in joint_exo`, so a name reaching the joint model **nowhere** was
+invisible; two of STAGE A's three were in exactly that state. It now reports **`ABSENT ENTIRELY`**
+beside `EXOGENOUS`, resolving `rename='SRC->DST'` first (all 18 absent names are `*_tmp` dummies,
+matched one-for-one, so there is **no pin to maintain**). `--negative` replays the real A1A2
+defect. ⭐ **Still copy `prices.m`'s CONTROL A-C7 in a block you are editing** — it fires in the
+block, *before* a battery is spent, where Check S fires in the sweep *after*.
 
 **§7.3 ⭐⭐⭐ THE LHS OF ANY EQUATION BOUND FOR THE JOINT MODEL MUST BE A BARE VARIABLE OR A BARE
 `diff`/`log` OF ONE.** `aggregate.m:348`'s `getendovar` splits on
