@@ -171,12 +171,34 @@ pushes CPI the wrong way on exactly the shock that moves `pcm_aud_level` most.
 `au_theta_rer_com` — Check D), the `/100` bridge, controls CR-1..CR-4 and the PAC-grammar proof
 are all in `research/e_level_2026-09-01/PREREG_PHASE_C0_THETA_RER.md` §5-§8, liftable verbatim.
 
-⭐ **THE DATA EXISTS — VERIFIED.** `data/abs_6457_mpi_fuels.csv` = `ABS:ITPI_IMP` (imports, energy
-leg); `data/abs_6457_epi_ores_coal.csv` = exports; `data/prepare_trade_price_data.m` already builds
-`pi_m_obs`/`pi_x_obs`. Split weights compiled: **`w_m_ne = 0.95`, `w_m_e = 0.05`**. ⚠ **Check the
-ABS vintage and units first** — `load_abs_csv_col` is DAY-first and a Trend-vs-SA mismatch has
-masqueraded as a constrained estimate here before. ⚠ `pi_m_ne`/`pi_m_e`/`pi_x` also read `piQ`,
-behind the substituted spine ⇒ **PARTIAL at best.**
+### PHASE C's DATA IS SCOPED — read this before opening a `.mod`
+
+⭐ **THE VINTAGE CHECK THE DRIVER DEMANDED IS DONE, AND IT PASSES.** Both files reach **2026-Q1**,
+matching the panel exactly — **no vintage gap**:
+
+| file | dataflow | series | span | rows |
+|---|---|---|---|---|
+| `data/abs_6457_mpi_fuels.csv` | `ABS:ITPI_IMP` | **one** (`6013004`) | 1981-Q3 → **2026-Q1** | 179 |
+| `data/abs_6457_epi_ores_coal.csv` | `ABS:ITPI_EXP` | **two** (`8093745`, `8093751`) | 1990-Q1 → **2026-Q1** | 290 |
+
+⛔⛔ **AND THE THING THAT ACTUALLY DETERMINES PHASE C's FIRST STEP: THE TWIN CARRIES NO
+IMPORT-PRICE DATA AT ALL.** `AU_PI_M`'s history is **GENERATED**, not observed —
+`belief_core_dbase.m:112-125` runs *production's own belief law* on the twin's FX gap:
+`x(t) = rho*x(t-1) + (1-rho)*pi_ss_au + b_pm_s_belief*((AU_S_GAP(t-1) − AU_S_GAP(t-2))/100)`.
+`build_dbase.m` has **no** import-price series and `model_data_quarterly.csv` has **no** such
+column. ⇒ **PHASE C's first step is a DATA-LAYER change (`build_dbase.m`), not an equation** —
+and that triggers the full-battery rule on its own.
+
+⚠ **AN OBJECT MISMATCH TO DISCLOSE BEFORE IT BITES:** the imports file is the **ENERGY leg only**,
+so `pi_m_ne` must come from the complement at `w_m_ne = 0.95` / `w_m_e = 0.05` — and the only
+*total* import price on hand is `pi_m_obs`, an **ABS 5206 implicit price DEFLATOR** (chain-weighted,
+carries composition effects), while the energy leg is a **6457 fixed-basket price INDEX**.
+Differencing two different object classes to get the 95 % leg is a real modelling decision, not a
+data step. **Name it in the prereg.**
+
+⚠ `pi_m_ne`/`pi_m_e`/`pi_x` also read `piQ`, behind the substituted spine ⇒ **PARTIAL at best.**
+⚠ `load_abs_csv_col` is DAY-first, and a Trend-vs-SA mismatch has masqueraded as a constrained
+estimate here before.
 
 ## PHASE E — `pi_ih`. ⛔ **THE OLD DRIVER CALLED THIS A "DROPPED ECM LEG". THAT IS WRONG.**
 
