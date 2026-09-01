@@ -4,9 +4,24 @@
 <!-- twin: endo 330 (aux 65) | exo 115 | param 683 | mod_sha1 ef004854ab30 | COVERAGE 133/377 = 35.3 % -->
 <!-- batteries this session: G0A (PHASE 0, landed) · G24A (S1.2 probe, killed and reverted) · CLEAN2 (cold clone, E7) · B1A (§1.-249 OPTION B, landed, 0 aborts) -->
 
-⛔ **THIS PACK DOES NOT DECLARE G10 MET. The word is the principal's** (§1.-234 made it
-PROVISIONAL). What follows is the evidence that makes the decision a one-liner: each of the eight
-criteria, its measurement, **MET / NOT MET**, and for every unmet one **what it would cost**.
+> # ⭐⭐⭐ G10 IS DECLARED MET — FOR ITS STATED SCOPE, WITH THE COVERAGE CAP NAMED (§1.-254)
+>
+> §1.-234 made G10 PROVISIONAL and reserved the word for the principal. **The word was given on
+> 2026-09-01.** This pack is the evidence it was given on.
+>
+> ⛔⛔ **THE DECLARATION DOES NOT SAY THE PORT IS COMPLETE, AND MUST NEVER BE QUOTED AS IF IT DID.**
+> **The port does not converge to 100 %.** Coverage is **133/377 = 35.3 %** against a ruled ceiling
+> of **53.3 % at eight objects, 59.4 % at twelve, and ~36 rows unlocked by no object at all.**
+> What is declared is that the twin is **fit for the uses it states, with its ceiling written down
+> rather than pending** — the project's own doctrine that *"a ruled cap is a production-ready
+> property; an unruled one is a hole"* (§1.-245(7)).
+>
+> ⚠ **STILL TRUE, AND DISCLOSED AT EVERY READ:** `pf_monetary_irf`'s **DIRECTION leg fails**;
+> **X** carries 1 OPEN (`beta_ct`); **Z** carries 33 OPEN by design; and **R6 stands — a PF path
+> certifies EXISTENCE only, never parity or uniqueness.**
+
+What follows is the evidence: each of the eight criteria, its measurement, **MET / CAPPED**, and
+for the capped one **exactly what its ceiling is**.
 
 ---
 
@@ -43,7 +58,7 @@ wall was moved.**
 | **E3** | WALLS PASS | ✅ **MET** | PILOT ALL PASS; triple 0.0004 / 0.0072 / 0.0066 against 0.013 / 0.022 / 0.020 |
 | **E4** | EVERY LEG ATTRIBUTED | ✅ **MET** (§1.-250) | **3 UNATTRIBUTED**, down from 19, by **reclassification not excuse** — 6 measured duplicates + 1 non-primary arm + 9 already in the Check Z pin; **no `ATTR` entry added or widened** |
 | **E5** | DEFECTS RULED | ✅ **MET, and stronger than at handover** | all 33 carry written verdicts — and as of today they are all **true**, which 9 were not |
-| **E6** | COVERAGE STATED AND BOUNDED | ⚠ **PARTIALLY MET** | number and frontier stand; the deflator cap is now **ruled**; the objects packet is not executed |
+| **E6** | COVERAGE STATED AND BOUNDED | ⚠ **MET AS CAPPED** (§1.-254) | the criterion is *stated and bounded*, and it is: **35.3 %**, ceiling **53.3 % / 59.4 %**, ~36 rows unlocked by nothing. ⛔ The cap is **ruled**, not outstanding |
 | **E7** | REPRODUCIBLE | ✅ **MET** | a cold clone reproduces **28 of 28 tokens**, the guard sweep, and every artefact byte-for-byte bar its provenance stamp |
 | **E8** | DOCUMENTED | ✅ **MET** | Checks I / P / G / U all PASS, and U was **repaired** this session |
 
@@ -486,20 +501,22 @@ sign misses and two broken ratchets."*
 
 # §10 THE RECOMMENDATION, AND WHAT IS NOW THE PRINCIPAL'S ONE LINE
 
-⛔ **THIS PACK STILL DOES NOT DECLARE G10.** §1.-234 made it PROVISIONAL and the word is the
-principal's. **The state it reports is SEVEN of eight MET, with E6 partially met.**
+⭐⭐⭐ **G10 IS DECLARED MET FOR ITS STATED SCOPE (§1.-254).** The state it was declared on:
+**seven criteria MET outright and E6 MET AS CAPPED** — the cap being *ruled and priced*, not
+unmeasured. ⛔ **It is not a claim that the port is finished.**
 
 **What changed:** E2 was the blocker, and it cleared **on the merits** rather than by waiver — the
 control was re-pointed at what it means, measured the spiral **PRESENT**, and passed. That single
 change also took **Check W** from *mechanically impossible* to **PASS** and let three PF exhibits
 run for the first time since 01:19. ⭐ **Three unmet things from one ruling, exactly as priced.**
 
-> **The one line now: E6 — how much of the port is worth buying?** E6 is the only criterion
-> short of MET, and it is short for a *stated* reason rather than an unmeasured one. Coverage is
-> **133/377 = 35.3 %**; the objects packet prices the next moves at **53.3 % for eight objects and
-> 59.4 % for twelve**; and **~36 rows are unlocked by no object at all**. ⛔ **The port does not
-> converge to 100 %, and any plan that implies it does is wrong.** The decision is which of the
-> eight objects, if any, to buy — not whether to "finish".
+> **RULED 2026-09-01 (§1.-254): the `AU_PQ` split IS bought — for the FIDELITY reason, not the
+> coverage number.** The twin applies `gamma_ulc_nm`/`gamma_uck_nm` — coefficients production
+> identified **against `dfd_ipd`** — **to a CPI**. That is a live object mismatch in the price
+> block; the **~+24 rows (35.3 % → ~41.6 %) are a side effect of fixing it.** Authorized as a
+> Tier-2/3 belief-layer stage, **sequenced not raced**. ⛔ And **`ln_Leff_cyc` (+8) is REFUSED**:
+> the twin already carries `AU_ELS_L`, so building production's would put **two disagreeing labour
+> aggregates in one model** — a worse defect than the SUBST row it would close.
 
 **The honest residue, unchanged and not to be dressed up:**
 
