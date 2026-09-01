@@ -91,7 +91,7 @@ For three consecutive batteries those three tokens printed **unchanged**, includ
 *"DIRECTION leg failed, which is a REGRESSION"* claim **not re-measured since**, on a model that
 has since moved 115 of 136 legs. **Nothing was hidden and nothing was wrong** — the token block
 printed the TOKEN and not the MTIME, and trap 43 says mtimes are the only proof a gate ran.
-**Fixed today:** `run_step.sh` now prints `[mm-dd HH:MM]` beside all 28 tokens.
+**Fixed today:** `run_step.sh` now prints `[mm-dd HH:MM]` beside every token.
 
 ### §2.2 WHAT IT WOULD COST TO MEET E2
 
@@ -257,7 +257,7 @@ against the main tree's `G0A`.
 
 | comparison | result |
 |---|---|
-| `.done` **verdict tokens** | **28 of 28 IDENTICAL** |
+| `.done` **verdict tokens** | **28 of 28 IDENTICAL** ⚠ the token list has since grown to **29** — the BGP coherence probe was wired into the battery at the close of this session (§7.4), *after* `CLEAN2` ran. 28 is what was measured and is left standing as the record |
 | **guard sweep**, all 17 guards | **IDENTICAL** (13 PASS + A GREEN + H + Q; X 1 `beta_ct`; Z 33; U PASS; W FAIL) |
 | **dimensions** | `endo 330 (aux 65) \| exo 115 \| param 683 \| mod_sha1 ef004854ab30` — identical |
 | `dd_twin/model/consumption_joint.mod` | **byte-identical** |
@@ -291,6 +291,20 @@ silently ran against the **main tree**, and fixed it to derive the root from `$(
 the family.** `BOOTSTRAP.md` already states the rule — *"If a future runner needs the repo root,
 derive it; never type it"* — and this file was the standing counter-example to it. All three
 runners (`run_step.sh`, `run_block_check.sh`, `run_guard_sweep.sh`) now derive.
+
+### §7.4 ⭐ AND ONE MORE CHECK BROUGHT INSIDE AUTOMATION
+
+Writing §3 exposed that **the BGP coherence probe — which produces the ENTIRE evidence for E3 —
+was in no automated path at all.** The three walls were only ever as fresh as the last time
+somebody remembered to run it, and on 2026-09-01 that gap was live: the report predated the whole
+session and this pack had to quote it on an *inference* rather than a measurement. Re-running it
+changed exactly one line, its run stamp — **but that was luck, not a guarantee.**
+
+⛔ **This is the same class as §1.-244**: a check kept outside automation goes stale silently,
+whether it lives in a prose driver (Check H) or in a human habit (this one). `run_bgp_coherence_probe`
+is now called by `run_step.sh` and its report is in the token list, which is why the count is 29
+going forward. ⚠ **It has not yet been exercised inside a full battery** — the next battery is its
+first, and that is the honest status.
 
 ⚠ **DISCLOSED:** `CLEAN2` was cloned at `e44e6a8d`, so it tested the **shipped** state and did
 **not** include the `run_block_check.sh` fix (uncommitted at clone time). That fix is irrelevant to

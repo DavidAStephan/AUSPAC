@@ -76,7 +76,7 @@ Your job is to keep the evidence pack true and to reduce the unmet list.
 | head | **`9b732ed8`** (§1.-247 E7 + the pack), tree CLEAN, pushed. Before it: `e44e6a8d` (§1.-246 G24 kill) · `58bef9e3` (§1.-245 PHASE 0-3) · `29292b3e` | `git status && git log --oneline -5` |
 | twin | `endo 330 (aux 65) \| exo 115 \| param 683 \| mod_sha1 ef004854ab30`; **COVERAGE 133/377 = 35.3 %** | `check_coverage`, `twin_model_object.json` |
 | guards | **17.** 13 PASS + **A** GREEN + **H** PASS + **Q** PASS; **X** 1 OPEN (`beta_ct`); **Z** FAIL 33 (all pinned OPEN by design); **U** PASS; **W** FAIL (mechanically impossible — §D S1.2) | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| walls | triple **0.0004 / 0.0072 / 0.0066** vs 0.013 / 0.022 / 0.020 — **PASS, re-run on the final 2026-09-01 state** (`BGP COHERENCE PROBE: WALLS PASS`, all three pairs). ⚠ The probe is **NOT** part of `run_step.sh` and must be run deliberately — that is a standing gap worth closing | `matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"` |
+| walls | triple **0.0004 / 0.0072 / 0.0066** vs 0.013 / 0.022 / 0.020 — **PASS, re-run on the final 2026-09-01 state**. ⭐ The probe is now **wired INTO `run_step.sh`** (it was in no automated path at all, the §1.-244 class), so the walls refresh with every battery. ⚠ **Your battery is the first to exercise that** — check `<TAG>_coherence.log` | `matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"` |
 | ⚠ PF | **1 abort**, `PF PHASE-2 PROBE: FAIL`, and it **blocks three further exhibits from running at all** | `dd_twin/probes/pf_phase2_report.txt` |
 | batteries | `G0A` (PHASE 0, landed) · `G24A` (the G24 probe — killed and reverted) · `CLEAN2` (cold clone, E7) | `dd_twin/*.done` |
 | last three entries | **§1.-245** (PHASE 0-3) · **§1.-246** (the G24 kill) · **§1.-247** (E7 + the pack) | `research/open project issues.md` |
@@ -209,7 +209,8 @@ update MEMORY, commit, push. ⭐ **Leave the next session a driver whose §C is 
 ```
 zsh dd_twin/aux/run_guard_sweep.sh              # ⭐ THE canonical sweep — 17 guards, list in CODE
 zsh dd_twin/run_block_check.sh <block> <TAG>    # ~2 min. DO THIS FIRST — but see trap 63.
-zsh dd_twin/run_step.sh <TAG>                   # full battery ~25 min; runs the sweep INTO <TAG>.done
+zsh dd_twin/run_step.sh <TAG>                   # full battery ~25 min; runs the coherence probe
+#                                                 AND the guard sweep INTO <TAG>.done (29 tokens)
 matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"   # walls 0.013/0.022/0.020
 python3 dd_twin/aux/check_pin_freshness.py --selftest    # ⭐ Check Q's five controls
 python3 dd_twin/aux/diff_legs.py <before.csv>   # snapshot equivalence_legs.csv BEFORE any edit

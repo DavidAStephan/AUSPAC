@@ -17,6 +17,17 @@ $M -batch "run('dd_twin/parity/run_shock_battery.m')"     > dd_twin/${S}_sb.log 
 $M -batch "run('dd_twin/parity/run_phase_attribution.m')" > dd_twin/${S}_pa.log 2>&1
 $M -batch "addpath('dd_twin/aux'); export_twin_model_object" > dd_twin/${S}_export.log 2>&1
 $M -batch "run('dd_twin/parity/run_equivalence_battery.m')" > dd_twin/${S}_equiv.log 2>&1
+# ⭐⭐ THE BGP COHERENCE PROBE IS PART OF THE BATTERY (2026-09-01, G10 close-out; §1.-247).
+# WHY: the three balanced-growth walls (0.013 / 0.022 / 0.020) are the ENTIRE evidence for
+# exit criterion E3, and until now the probe that produces them was in NO automated path — so
+# the walls were only ever as fresh as the last time somebody remembered to run it. On
+# 2026-09-01 that gap was live: the report predated the whole session and the pack had to quote
+# it on an INFERENCE (the model is bit-identical to the one that produced it) rather than a
+# measurement. Re-running it turned out to change exactly one line, its run stamp -- but that
+# was luck, not a guarantee, and the next time it need not be.
+# ⛔ THIS IS THE SAME CLASS AS §1.-244: a check kept outside automation is a check that silently
+# goes stale, whether it lives in a prose driver (Check H) or in a human habit (this one).
+$M -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')" > dd_twin/${S}_coherence.log 2>&1
 # ⭐⭐⭐ S1.3 (2026-09-01, register §1.-245) — THE GUARD SWEEP IS PART OF THE BATTERY.
 # WHY: until 2026-09-01 the sweep list lived only in the §E command block of a PROSE session
 # driver, so `check_identity_histories` (CHECK H) was in NO automated path at all and had been
@@ -44,7 +55,7 @@ echo "== $S TOKENS =="
 # 01:18-01:19, describing a PRE-T16 model -- including a "REGRESSION" claim that has not been
 # re-measured since. Nothing was hidden and nothing was wrong; the token block simply could not
 # show it. It can now: an old timestamp is visible at a glance.
-for f in blocks/consumption_block_report.txt blocks/prices_block_report.txt blocks/wages_block_report.txt blocks/policy_block_report.txt blocks/employment_block_report.txt blocks/dwelling_block_report.txt blocks/business_inv_block_report.txt blocks/mining_block_report.txt blocks/exports_block_report.txt blocks/imports_block_report.txt blocks/fiscal_block_report.txt blocks/financial_block_report.txt gates/pilot_gate_report.txt parity/monetary_irf_report.txt parity/tot_parking_report.txt parity/govt_shock_report.txt parity/cutover_package_report.txt probes/pac_host_probe_report.txt blocks/step5_belief_layer_report.txt probes/pf_phase0_report.txt probes/pf_phase2_report.txt parity/pf_monetary_irf_report.txt parity/pf_e2_e3_report.txt gates/pf_gates_twin_report.txt probes/rb3a_probe_report.txt parity/shock_battery_report.txt parity/phase_attribution_report.txt parity/equivalence_report.txt; do
+for f in blocks/consumption_block_report.txt blocks/prices_block_report.txt blocks/wages_block_report.txt blocks/policy_block_report.txt blocks/employment_block_report.txt blocks/dwelling_block_report.txt blocks/business_inv_block_report.txt blocks/mining_block_report.txt blocks/exports_block_report.txt blocks/imports_block_report.txt blocks/fiscal_block_report.txt blocks/financial_block_report.txt gates/pilot_gate_report.txt probes/bgp_coherence_probe_report.txt parity/monetary_irf_report.txt parity/tot_parking_report.txt parity/govt_shock_report.txt parity/cutover_package_report.txt probes/pac_host_probe_report.txt blocks/step5_belief_layer_report.txt probes/pf_phase0_report.txt probes/pf_phase2_report.txt parity/pf_monetary_irf_report.txt parity/pf_e2_e3_report.txt gates/pf_gates_twin_report.txt probes/rb3a_probe_report.txt parity/shock_battery_report.txt parity/phase_attribution_report.txt parity/equivalence_report.txt; do
   printf "%-40s [%s] %s\n" "$f" "$(date -r dd_twin/$f '+%m-%d %H:%M' 2>/dev/null || echo '  MISSING  ')" "$(tail -1 dd_twin/$f | cut -c1-260)"
 done
 echo "-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and"
