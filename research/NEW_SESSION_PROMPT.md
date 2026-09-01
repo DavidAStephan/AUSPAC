@@ -1,6 +1,6 @@
 # ⭐⭐⭐ G10 IS SIX-OF-EIGHT AND **ONE RULING** FROM SEVEN. THIS SESSION'S JOB IS TO GET THE RULING TAKEN, THEN SPEND THE REST OF THE BUDGET ON THE **ONLY COVERAGE MOVE THAT IS BOTH RULED AND BUILDABLE** — THE `dfd_ipd` DEFLATOR. IMPLEMENT YOUR OWN RECOMMENDATIONS AS YOU GO, WITHOUT PAUSING FOR REVIEW.
 
-<!-- repo-head: 9b732ed8 (tree CLEAN, pushed) | twin: endo 330 (aux 65) | exo 115 | param 683
+<!-- repo-head: 6ff000cd + this driver's own docs commit (tree CLEAN, pushed) | twin: endo 330 (aux 65) | exo 115 | param 683
      mod_sha1 ef004854ab30 | REGIME=0 | COVERAGE 133/377 = 35.3 % | written: 2026-09-01 -->
 
 **Invoke in a NEW session:** *"read and implement research/NEW_SESSION_PROMPT.md"*
@@ -73,7 +73,7 @@ Your job is to keep the evidence pack true and to reduce the unmet list.
 
 | | value | re-verify with |
 |---|---|---|
-| head | **`9b732ed8`** (§1.-247 E7 + the pack), tree CLEAN, pushed. Before it: `e44e6a8d` (§1.-246 G24 kill) · `58bef9e3` (§1.-245 PHASE 0-3) · `29292b3e` | `git status && git log --oneline -5` |
+| head | **`6ff000cd`** (the coherence probe wired into the battery) **plus this driver's own docs commit** — so expect HEAD to be one ahead of the hash printed here, and nothing else. Tree CLEAN, pushed. Substantive commits: `9b732ed8` (§1.-247 E7 + the pack) · `e44e6a8d` (§1.-246 the G24 kill) · `58bef9e3` (§1.-245 PHASE 0-3) | `git status && git log --oneline -5` |
 | twin | `endo 330 (aux 65) \| exo 115 \| param 683 \| mod_sha1 ef004854ab30`; **COVERAGE 133/377 = 35.3 %** | `check_coverage`, `twin_model_object.json` |
 | guards | **17.** 13 PASS + **A** GREEN + **H** PASS + **Q** PASS; **X** 1 OPEN (`beta_ct`); **Z** FAIL 33 (all pinned OPEN by design); **U** PASS; **W** FAIL (mechanically impossible — §D S1.2) | `zsh dd_twin/aux/run_guard_sweep.sh` |
 | walls | triple **0.0004 / 0.0072 / 0.0066** vs 0.013 / 0.022 / 0.020 — **PASS, re-run on the final 2026-09-01 state**. ⭐ The probe is now **wired INTO `run_step.sh`** (it was in no automated path at all, the §1.-244 class), so the walls refresh with every battery. ⚠ **Your battery is the first to exercise that** — check `<TAG>_coherence.log` | `matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"` |
