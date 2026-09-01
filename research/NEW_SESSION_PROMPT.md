@@ -1,71 +1,148 @@
-# ⭐⭐⭐ G10 IS SIX-OF-EIGHT AND **ONE RULING** FROM SEVEN. THIS SESSION'S JOB IS TO GET THE RULING TAKEN, THEN SPEND THE REST OF THE BUDGET ON THE **ONLY COVERAGE MOVE THAT IS BOTH RULED AND BUILDABLE** — THE `dfd_ipd` DEFLATOR. IMPLEMENT YOUR OWN RECOMMENDATIONS AS YOU GO, WITHOUT PAUSING FOR REVIEW.
+# ⭐⭐⭐ THE PRINCIPAL HAS RULED: **OPTION B.** RE-POINT THE PF PHASE-2 NEGATIVE CONTROL AT WHAT IT MEANS, THEN RIDE THE CASCADE IT UNBLOCKS — E2, THE CHECK W RE-FREEZE, AND THREE PF EXHIBITS THAT HAVE NOT RUN SINCE 2026-09-01 01:19. IMPLEMENT AS YOU RECOMMEND, WITHOUT PAUSING FOR REVIEW.
 
-<!-- repo-head: 6ff000cd + this driver's own docs commit (tree CLEAN, pushed) | twin: endo 330 (aux 65) | exo 115 | param 683
-     mod_sha1 ef004854ab30 | REGIME=0 | COVERAGE 133/377 = 35.3 % | written: 2026-09-01 -->
+<!-- repo-head: ad29a08c + this driver's own docs commit (tree CLEAN, pushed)
+     twin: endo 330 (aux 65) | exo 115 | param 683 | mod_sha1 ef004854ab30
+     REGIME=0 | COVERAGE 133/377 = 35.3 % | written: 2026-09-01 -->
 
 **Invoke in a NEW session:** *"read and implement research/NEW_SESSION_PROMPT.md"*
 
 ---
 
-# §A THE STANDING AUTHORIZATION
+# §A THE AUTHORIZATION
 
-**The principal, 2026-09-01, verbatim:**
+**The standing one, 2026-09-01, verbatim:**
 
 > *"write a promt.md file for a new session that goes as far as possible in making the twin
 > version production ready. write into the instructions that it should implement as it
 > recommends, without pausing for review, the workflow should be super long and detailed"*
 
-That authorization **has not been consumed** and continues to govern. §A.1-§A.4 of the previous
-driver stand unchanged and are restated here in short form, because they were load-bearing twice
-in the last session:
+**And the NEW one, which is what this driver exists for — the principal, presented with a
+three-option decision aid (A adjudicate / B re-point the control / C do nothing), verbatim:**
 
-1. **Decide and execute your own recommendations.** Where the evidence beats the recommendation,
-   **follow the evidence and record the divergence with its ground.** ⭐ This happened three times
-   on 2026-09-01 and each time the driver was wrong: S1.1's premise (the 33 rows were *already*
-   adjudicated), S3.1's premise (the ABS series it told you to build **does not exist**), and
-   S1.2's premise (the refusal's mechanism is **refuted**). **Check the driver's premises before
-   executing them; that IS the work.**
-2. **⛔ `dynare/` IS READ-ONLY.** Closed items stay closed. **Never tune into a comparator band.**
-   Never impose a stylised fact against a significant estimate — and **never the reverse either**:
-   a significant native estimate does not license overwriting a ported value (§1.-136 FULL
-   FIDELITY FIRST; ruled again at §1.-245(10)).
-3. **A stage that trips a stopping condition is REVERTED, NOT SHIPPED — and the ladder CONTINUES.**
-   ⛔ The one case that still ends the session: **the revert does not restore the green state.**
-4. **⭐⭐⭐ PREFER A PROBE SWITCH TO AN EDIT.** S1.2 tested a refused coefficient through an
-   *additive environment switch* (`AUSPAC_S7G_RETRY_BETA_CT`) rather than by editing and
-   reverting. **A probe switch has nothing to revert**, so there is no window in which a bad
-   configuration exists on disk, and the restore was verifiable as **BIT-IDENTICAL**. Use this
-   shape for every "what if we un-refused X" question.
-5. **⭐⭐⭐ REASON OVER ALL THE LEGS, NOT THE ONE THAT SUGGESTED THE HYPOTHESIS.** This is now the
-   single most expensive lesson in the repository. On `monetary_irf` alone the `beta_ct` retry
-   looked like a large, clean win — **magnitude 7.8× closer and reversion restored** — and the
-   full battery showed **+10 sign misses and two broken ratchets**. **Judging on the motivating
-   exercise would have shipped a regression.**
-6. **A prereg before any model edit**, with bands in the units the instrument reports, kill
-   clauses, and **a control that must be shown to FAIL**. ⭐ **Prefer a control that RE-DERIVES.**
-   ⭐⭐ **BLOCK-CHECK BEFORE YOU SPEND A BATTERY** — but see trap 63 below, because on 2026-09-01
-   that habit itself had a cost nobody had recorded.
+> *"implement B"*
+
+## A.1 ⭐⭐⭐ WHAT THAT SPECIFICALLY LICENSES, BECAUSE IT IS A FENCE BEING OPENED
+
+The previous session **refused** to touch this control and named the fence explicitly:
+*"changing how it reports while the principal is deciding what its report means would prejudge
+that decision"* (§1.-244(6)), and later *"⛔ change no pass/fail logic and no verdict —
+`allpass = false` stays"* (§1.-245(5)). **That fence is now open, and only for this:**
+
+**LICENSED:** re-pointing the PF phase-2 **negative control** from the binary proxy it currently
+uses (*does `pf_termpe` throw?*) to a **direct, continuous measurement of the thing it means**
+(*is `AU_PQ`'s trend-off drift still parked between the two BGP rates?*).
+
+⛔ **NOT LICENSED, and the distinction is the single most important design point in this file:**
+
+> **`pf_termpe`'s OWN 0.45 CLASSIFIER IS NOT BEING CHANGED. DO NOT TOUCH IT.**
+
+That classifier decides whether `PE*` can be safely pinned for a host — it is a **live safety
+assert on the terminal condition**, it protects every forward number the twin reports, and it is
+doing its job correctly. What is wrong is not the classifier; it is that a **separate negative
+control** has been using the classifier's exception as a **proxy** for a question the classifier
+was never asked. **Change the control. Leave the classifier alone.**
+
+⭐ **This makes the change far narrower than "change a control's pass/fail logic" sounds.** Say so
+in the register entry, because a future reader will otherwise think a safety wall was moved.
+
+## A.2 THE STANDING FENCES, UNCHANGED
+
+- **⛔ `dynare/` IS READ-ONLY.** A finding *about* production is a finding; an edit is out of scope.
+- **Closed items stay closed** (register §5). `theta_dem` is LOCKED. `alpha_c_r=0` is load-bearing.
+- **NEVER TUNE INTO A COMPARATOR BAND.** ⚠ **This is the live hazard in THIS stage** — see §D S1.3,
+  where the band is *derived and pre-registered* precisely so it cannot be tuned.
+- **NEVER impose a stylised fact against a significant estimate**, and **never the reverse**: a
+  significant native estimate does not license overwriting a ported value (§1.-136).
+- **A stage that trips a stopping condition is REVERTED, NOT SHIPPED — and the ladder CONTINUES.**
+  ⛔ The one case that still ends the session: **the revert does not restore the green state.**
+
+## A.3 THE FOUR HABITS THAT PAID OFF LAST SESSION — USE ALL FOUR
+
+1. **⭐⭐⭐ REASON OVER ALL THE LEGS, NOT THE ONE THAT SUGGESTED THE HYPOTHESIS.** The `beta_ct`
+   retry looked like a large clean win on `monetary_irf` alone (magnitude **7.8× closer**,
+   reversion restored) and the full battery showed **+10 sign misses and two broken ratchets**.
+   **Judging on the motivating exercise would have shipped a regression.**
+2. **⭐⭐⭐ PREFER A PROBE SWITCH TO AN EDIT.** A switch has **nothing to revert**, so there is no
+   window in which a bad configuration exists on disk.
+3. **⭐⭐ RUN THE CONTROL BEFORE YOU BELIEVE THE RESULT.** Twice last session a control refuted the
+   agent's own first reading, each time for minutes of cost.
+4. **⭐⭐ CHECK THE DRIVER'S PREMISES BEFORE EXECUTING THEM — THAT IS THE WORK.** Three of the last
+   driver's premises were false. **This file's premises are stated in §B with their measurements
+   so you can falsify them in ten minutes. Do that first.**
 
 ---
 
-# §B WHERE G10 STANDS — SIX OF EIGHT, AND **ONE RULING** FROM SEVEN
+# §B THE DECISION, AND EVERY NUMBER YOU NEED TO CHECK IT
 
-The eight-part exit test is defined in `research/g10_2026-09-01/G10_EVIDENCE_PACK.md`, which is
-the deliverable of 2026-09-01 and **the first thing to read**. Summary:
+**You do not need the previous session's context. Everything is here.**
 
-| # | criterion | status | what closes it |
+## B.1 WHAT THE CONTROL IS FOR
+
+On the **trend-OFF** no-shock path the twin runs an **unanchored disinflation spiral** — the
+mining capacity chain's mechanical drag feeds slack while the adaptive `PIBAR` follows realized
+inflation down. In consequence `AU_PQ`'s price-target drift sits **parked between** the twin's
+real BGP rate (`gR = 0`, from `AU_ELS_L`) and its nominal one (`gN = gR + au_pi_ss/100 =
+6.25e-03`). That pathology is **ruled and known** (§1.-225(3)); the trend-off terminal-PE
+derivation was **retired** because of it, and the trend-ON one is the twin's live terminal
+condition.
+
+**The control is a NEGATIVE control on that retirement** (§1.-56: *a control that does not visibly
+fail proves nothing*). Its own words, in `pf_phase2_probe.m`:
+
+> *"The retired derivation is run and must STILL FAIL with the classification error… If it ever
+> PASSES, the spiral healed silently — almost certainly a model change — and that must be
+> attributed before P1-class results are trusted, so `allpass` goes false."*
+
+## B.2 THE DEFECT: THE CONTROL MEASURES A PROXY, AND THE PROXY HAS COME APART FROM THE INTENT
+
+Two different questions have been treated as one:
+
+| | question | current answer |
+|---|---|---|
+| **Q1** — what the control TESTS | *does `pf_termpe` refuse to classify `AU_PQ`?* | **NO** (as of T16) |
+| **Q2** — what the control MEANS | *is the disinflation spiral still present?* | **YES, unmistakably** |
+
+`pf_termpe` classifies on `min(|gObs−gR|, |gObs−gN|) < 0.45·|gN−gR|`. Write
+**`p = (gObs − gR)/(gN − gR)`**, the drift's normalised position from real to nominal. The
+classifier **refuses** exactly when `p ∈ [0.45, 0.55]`.
+
+| | `gObs` | **p** | classifier |
 |---|---|---|---|
-| **E1** | GUARDS CLEAN | ✅ **MET** | — (17 guards; the 3 non-passing all carry reasons in their own pins; the automation gap is closed) |
-| **E2** | BATTERY CLEAN (0 aborts) | ⛔ **NOT MET** | **§D PHASE 1 — one ruling** |
-| **E3** | WALLS PASS | ✅ **MET** | — (0.0004 / 0.0072 / 0.0066 vs 0.013 / 0.022 / 0.020) |
-| **E4** | EVERY LEG ATTRIBUTED | ⚠ **substance met, count not** | 3 instrument changes move 16 of 19 — §D PHASE 3 |
-| **E5** | DEFECTS RULED | ✅ **MET** | — (33 rows, all true as of Check Q) |
-| **E6** | COVERAGE BOUNDED | ⚠ **partial** | the `dfd_ipd` build — §D PHASE 2 |
-| **E7** | REPRODUCIBLE | ✅ **MET** | — (cold clone, 28/28 tokens, byte-identical artefacts) |
-| **E8** | DOCUMENTED | ✅ **MET** | — (Checks I/P/G/U all PASS) |
+| pre-T16 | 2.8205e-03 | **0.45128** | refuses ⇒ control fires ✅ |
+| post-T16 (today) | 2.7981e-03 | **0.44770** | accepts ⇒ control "fails" ⛔ |
 
-⛔ **DO NOT DECLARE G10 MET.** §1.-234 made it PROVISIONAL and only the principal promotes it.
-Your job is to keep the evidence pack true and to reduce the unmet list.
+**The drift moved 0.79 %. `p` crossed the edge by 0.0023 — 0.23 % of the gap.**
+
+## B.3 ⭐⭐⭐ AND THE SAME RUN SETTLES Q2 BEYOND ARGUMENT
+
+The other five PAC hosts, on the **same trend-off path**, in the **same units**:
+
+| host | `p` |
+|---|---|
+| AU_N | 0.00085 |
+| AU_IB_M | 0.00000 |
+| AU_IH | 0.00634 |
+| AU_IB_NM | 0.03091 |
+| AU_HH_COR | 0.04135 |
+| **AU_PQ** | **0.44771** |
+
+**Every converged host sits within 4.2 % of a BGP rate. `AU_PQ` sits at 44.8 % — 10.8× the
+largest of them, and dead centre between the two.** The spiral has not healed. The control is
+raising a **false alarm against its own stated purpose**, and its printed narration
+(*"The spiral healed silently (a model change?)"* — since corrected) was a causal claim its own
+numbers refute.
+
+## B.4 WHY **B** AND NOT **A**
+
+Option A was *"adjudicate the flip and set `allpass` true"*. It was rejected, and the reason is
+worth carrying:
+
+- Under **A**, E2 clears because a live alarm is **waived**. That is close to silencing a guard,
+  which §G forbids, and the binary proxy stays in place to flip again on noise.
+- Under **B**, E2 clears because the control is **satisfied on its merits** — measured directly,
+  the spiral **is** present, so a control that tests the spiral **passes**.
+
+⭐ **B does not require anyone to dismiss anything.** That is the whole argument.
 
 ---
 
@@ -73,112 +150,234 @@ Your job is to keep the evidence pack true and to reduce the unmet list.
 
 | | value | re-verify with |
 |---|---|---|
-| head | **`6ff000cd`** (the coherence probe wired into the battery) **plus this driver's own docs commit** — so expect HEAD to be one ahead of the hash printed here, and nothing else. Tree CLEAN, pushed. Substantive commits: `9b732ed8` (§1.-247 E7 + the pack) · `e44e6a8d` (§1.-246 the G24 kill) · `58bef9e3` (§1.-245 PHASE 0-3) | `git status && git log --oneline -5` |
-| twin | `endo 330 (aux 65) \| exo 115 \| param 683 \| mod_sha1 ef004854ab30`; **COVERAGE 133/377 = 35.3 %** | `check_coverage`, `twin_model_object.json` |
-| guards | **17.** 13 PASS + **A** GREEN + **H** PASS + **Q** PASS; **X** 1 OPEN (`beta_ct`); **Z** FAIL 33 (all pinned OPEN by design); **U** PASS; **W** FAIL (mechanically impossible — §D S1.2) | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| walls | triple **0.0004 / 0.0072 / 0.0066** vs 0.013 / 0.022 / 0.020 — **PASS, re-run on the final 2026-09-01 state**. ⭐ The probe is now **wired INTO `run_step.sh`** (it was in no automated path at all, the §1.-244 class), so the walls refresh with every battery. ⚠ **Your battery is the first to exercise that** — check `<TAG>_coherence.log` | `matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"` |
-| ⚠ PF | **1 abort**, `PF PHASE-2 PROBE: FAIL`, and it **blocks three further exhibits from running at all** | `dd_twin/probes/pf_phase2_report.txt` |
-| batteries | `G0A` (PHASE 0, landed) · `G24A` (the G24 probe — killed and reverted) · `CLEAN2` (cold clone, E7) | `dd_twin/*.done` |
-| last three entries | **§1.-245** (PHASE 0-3) · **§1.-246** (the G24 kill) · **§1.-247** (E7 + the pack) | `research/open project issues.md` |
+| head | **`ad29a08c`** plus this driver's own docs commit — expect HEAD one ahead of that hash and nothing else. Tree CLEAN, pushed. Substantive: `6ff000cd` (coherence probe into the battery) · `9b732ed8` (§1.-247 E7 + the pack) · `e44e6a8d` (§1.-246 the G24 kill) · `58bef9e3` (§1.-245) | `git status && git log --oneline -6` |
+| twin | `endo 330 (aux 65) \| exo 115 \| param 683 \| mod_sha1 ef004854ab30`; **COVERAGE 133/377 = 35.3 %** | `check_coverage` |
+| guards | **17.** 13 PASS + **A** GREEN + **H** PASS + **Q** PASS; **X** 1 OPEN (`beta_ct`); **Z** FAIL 33 (all pinned OPEN by design, all notes TRUE as of Check Q); **U** PASS; **W** FAIL (§D PHASE 2 clears it) | `zsh dd_twin/aux/run_guard_sweep.sh` |
+| walls | **0.0004 / 0.0072 / 0.0066** vs 0.013 / 0.022 / 0.020 — PASS, re-run on this exact state. ⭐ The coherence probe is **now inside `run_step.sh`** (it was in no automated path at all) — ⚠ **your battery is the FIRST to exercise that**; check `<TAG>_coherence.log` | the probe |
+| ⚠ PF | **1 abort**, `PF PHASE-2 PROBE: FAIL` — **the object of this session** | `dd_twin/probes/pf_phase2_report.txt` |
+| G10 | **E1 ✅ · E2 ⛔ · E3 ✅ · E4 ⚠ substance · E5 ✅ · E6 ⚠ partial · E7 ✅ · E8 ✅ — six of eight** | `research/g10_2026-09-01/G10_EVIDENCE_PACK.md` |
+| last entries | **§1.-245** (PHASE 0-3) · **§1.-246** (the G24 kill) · **§1.-247** (E7 + the pack) | `research/open project issues.md` |
 
-**Read before planning, in this order:** `research/g10_2026-09-01/G10_EVIDENCE_PACK.md` (the
-whole state) · `FINDINGS_S1_2_G24_RETRY.md` (the kill, and the lesson that matters most) ·
-`FINDINGS_S3_1_NM_VA_DEFLATOR.md` (the ruling PHASE 2 executes).
+**Read before planning:** `research/g10_2026-09-01/G10_EVIDENCE_PACK.md` §2 (E2, and what the
+abort actually costs) — that is the whole background for PHASE 1. Everything else is optional.
+
+⛔ **DO NOT DECLARE G10 MET.** §1.-234 made it PROVISIONAL and the word is the principal's, who
+has been told it is six of eight. **Your job is to make it seven and keep the pack true.**
 
 ---
 
-# §D THE LADDER — FOUR PHASES, IN VALUE ORDER
+# §D THE LADDER
 
-## PHASE 1 — ⭐⭐⭐ THE ONE RULING (E2, and W, and three exhibits)
+## PHASE 1 — ⭐⭐⭐ IMPLEMENT B
 
-### S1.1 ADJUDICATE `pf_termpe`'s `AU_PQ` MARGIN
+### S1.1 THE DESIGN, AND ITS ONE HARD BOUNDARY
 
-**The measurement, already made and now printed by the probe itself.** `pf_termpe` classifies each
-PAC host on the **binary** test `min(|gObs−gR|, |gObs−gN|) < 0.45·|gN−gR|` ⇒ boundary
-**2.8125e-03**. `AU_PQ`'s trend-off drift went **2.8205e-03 (distance 1.0028, refused) →
-2.7981e-03 (distance 0.9949, accepted)**. **The drift moved 0.79 % and the threshold sits inside
-that move.** The spiral did not heal; a binary verdict crossed a knife-edge (trap 62). All five
-other hosts sit at **~0.0** on that path, so the ambiguity is `AU_PQ`'s alone.
+**Change ONLY the negative control in `dd_twin/probes/pf_phase2_probe.m:360-369`.** It currently
+reads (the S0.2 comment elided):
 
-**The recommendation, with its reasons, so you can overturn it:** **adjudicate the margin at its
-measured distance**, recording the arithmetic as the reason. Then `allpass` can go true, and:
+```matlab
+ctrlFired = false; ctrlMsg = ''; dFPH = [];
+try
+    [~, dFPH] = pf_solve_fp(2*T, aH, pstarOptH, binfo, FP_TOL, FP_MAX);
+catch MEH
+    ctrlFired = contains(MEH.message, 'near NEITHER');   %  <-- THE PROXY
+    ctrlMsg   = MEH.message;
+end
+```
 
-- **E2 clears** (0 aborts);
-- **Check W becomes re-freezable** — the three PF exhibits regenerate, so the eleven-file manifest
-  can be frozen from **ONE** battery set (traps 54/55). Re-freeze with `--register=`, ⚠ flipping
-  `SEALED: yes → no`, freezing, then `--seal`;
-- **`pf_monetary_irf`, `pf_e2_e3` and `pf_gates_twin` run again** — three exhibits that have not
-  been measured since 01:18 on 2026-09-01 and whose tokens describe a **pre-T16** model. ⚠ Expect
-  them to have MOVED: `pf_monetary_irf`'s standing *"DIRECTION leg failed, which is a REGRESSION"*
-  is a claim about a model that has since moved 115 of 136 legs. **Re-read it before quoting it.**
+⛔ **`dd_twin/model/pf_termpe.m`'s 0.45 classifier is NOT to be touched.** It is a live safety
+assert protecting every forward number the twin reports, and it is behaving correctly. If you find
+yourself editing `pf_termpe`'s `if ~(min(...) < 0.45*gap)` line or its `error(...)`, **stop — you
+have misread the authorization** (§A.1).
 
-⚠ **If you would rather fix the instrument than adjudicate the margin**, the better instrument is
-a **continuous** test of the spiral (the normalised position of `AU_PQ`'s drift between `gR` and
-`gN`) in place of catching an exception. **That changes a control's pass/fail logic**, so prereg it
-with a control that must fail, and say plainly that you are replacing a proxy with the thing it
-proxies.
+**The one exception, and it is purely additive:** `pf_termpe`'s `tbl` already returns `dist` (the
+distance normalised to the 0.45 wall) and `cls`. **Add `p` — the raw normalised position from
+`gR` to `gN` — as a new field**, because reconstructing it from `dist` requires knowing which side
+the host fell on (`p = dist*0.45` if `cls=='REAL'`, else `1 − dist*0.45`) and a caller doing that
+arithmetic will eventually get it wrong. ⚠ `pf_termpe`'s own header warns that its `tbl`
+initialiser **must carry every field the assignment sets**, or MATLAB refuses with *"Subscripted
+assignment between dissimilar structures"* — that is exactly how `g_tail`/`mode` failed on their
+first run. `pf_solve_fp` already returns the table as `d.termpe_tbl`.
 
-⛔ **What you may NOT do:** re-freeze Check W "with a disclosure" while phase-2 fails. Three of the
-eleven files cannot regenerate, so the set would be mixed-vintage — the defect the seal exists to
-prevent. `MANIFEST.txt` says this at the site.
+### S1.2 WHAT THE CONTROL SHOULD ASSERT
 
-## PHASE 2 — ⭐⭐ THE ONLY COVERAGE MOVE THAT IS BOTH RULED AND BUILDABLE (E6)
+**The spiral is PRESENT for a host iff its drift is near NEITHER BGP rate**, i.e.
+**`p ∈ [PLO, PHI]`**. The control passes when `AU_PQ`'s spiral is **PRESENT**, and fails —
+`allpass = false`, as now — when it is **ABSENT**, which is the genuine "healed silently" event
+the control was built to catch.
 
-### S2.1 BUILD THE `dfd_ipd` NON-MINING VA DEFLATOR OBSERVABLE
+⭐ **Keep the exception path too.** If `pf_termpe` *does* throw `near NEITHER`, that is also the
+spiral present, and it must still count. The new test is a **superset** of the old one, not a
+replacement — write it so that either route satisfies the control, and **report which route
+fired**, because a change in the route is itself information.
 
-**The data decision is RULED (§1.-245(7)) and the series is already in the repo** —
-`data/au_domestic_deflators_q.csv:dfd_ipd`, ABS 5206 Table 5 `A2303726A`, 267 rows 1959Q3-2025Q4,
-built by `data/build_domestic_deflators.m`. Its grounds: a controlled test in which **only the
-deflator changes** scores it **σ 0.5451 / t 12.88 / R² 0.6145 — GATE-1a PASS**, against the
-GDP-IPD's **0.1175 / DW 0.321 — FAIL** (`data/pac_blocks/results_ces_nm_deflator_retest.txt`), and
-**production's own `gamma_ulc_nm` / `gamma_uck_nm` were identified against it**, so this is the
-§1.-136 FULL FIDELITY direction rather than against it.
+### S1.3 ⚠⚠ THE BAND — DERIVED AND PRE-REGISTERED, BECAUSE THIS IS WHERE TUNING WOULD ENTER
+
+**⛔ THIS IS THE ONE PLACE IN THIS SESSION WHERE YOU COULD TUNE TO A SCOREBOARD WITHOUT NOTICING.**
+Picking a band after seeing that `p = 0.4477` passes it is exactly the failure CLAUDE.md names.
+So the band is **fixed here, in advance, with its derivation**, and you are to use it:
+
+> **`PLO = 0.15`, `PHI = 0.85`.**
+
+**The derivation, from the measurement in §B.3 and nothing else:** on the trend-off path the five
+hosts that *have* converged to a BGP rate sit at `p ≤ 0.04135`. **`0.15` is 3.6× the largest of
+them** — comfortably above the observed "converged" scale, so a host would have to move a long way
+toward a rate before this control called the spiral gone. It is **not** derived from `AU_PQ`.
+
+**The headroom this buys, and it is the point of the whole exercise:**
+
+| | margin to the nearest edge |
+|---|---|
+| old (classifier's 0.45 edge) | **0.0023** |
+| new (`PLO = 0.15`) | **0.2977** |
+| improvement | **130×** |
+
+⚠ **DO NOT re-derive this band from the run you are testing.** A threshold derived each run from
+the thing it tests can be defeated by a global drift and would never fire. Fix it, pin it, and
+**print the margin every run** so the next marginal move is visible *before* it crosses — that is
+what §1.-228 did for `pf_termpe`'s own instrumentation and it is why the current knife-edge was
+catchable at all.
+
+⭐ **If you conclude a different band is better, you may — but state its derivation, state it
+BEFORE running, and record why you overturned this one.** What you may not do is choose it after
+seeing which one passes.
+
+### S1.4 THE CONTROL THAT MUST BE SHOWN TO FAIL
+
+**Make the band test a PURE FUNCTION with its own self-test that runs every time**, in the shape
+`check_pin_freshness.py --selftest` and CONTROL `8b-C5` use — a control that re-derives beats one
+that asserts a typed value, and a control that cannot be seen to fail proves nothing.
+
+Minimum four controls, all printed into the report:
+
+| | control | must |
+|---|---|---|
+| **C-B1** | a synthetic `p = 0.02` (converged, the observed scale of the other five hosts) | classify **ABSENT** ⇒ the control would FAIL |
+| **C-B2** | a synthetic `p = 0.45` | classify **PRESENT** ⇒ the control would PASS |
+| **C-B3** | a synthetic `p = 0.98` (converged to the NOMINAL rate) | classify **ABSENT** — the band is two-sided and the upper edge is untested by today's data |
+| **C-B4** | the live `AU_PQ` `p` re-derived from `d.termpe_tbl` agrees with `gObs`, `gR`, `gN` read from the same table to < 1e-12 | catch a units or side-of-the-gap error in the new field |
+
+⭐ **C-B3 matters more than it looks.** Today's data only ever exercises the lower edge. An
+untested upper edge is where a sign or a `1−p` slip would hide.
+
+### S1.5 THE PREREG — WRITE IT BEFORE ANY EDIT
+
+`research/<topic>_<date>/PREREG_B_SPIRAL_CONTROL.md`, with a `model-sha1` stamp. Predictions with
+bands **in the units the instrument reports**, kill clauses, and the controls above. Suggested
+predictions, to be scored honestly afterwards:
+
+| # | prediction | band |
+|---|---|---|
+| P1 | `AU_PQ`'s live `p` is **0.4477 ± 0.002** | the number this driver is built on — **if it is not, §B is stale and STOP and re-read** |
+| P2 | the other five hosts sit at `p ≤ 0.05` | §B.3 |
+| P3 | the control reports **PRESENT** and `PF PHASE-2 PROBE: PASS` | the whole point |
+| P4 | **⛔ KILL:** no other phase-2 leg's verdict moves — LEG B, LEG C, the walled ladder, the staged attribution rows | this is a REPORTING change to one control; if a *solve* moved, something else happened |
+| P5 | `diff_legs` **136 legs IDENTICAL** | nothing in the backward regime is touched |
+| P6 | dims **unchanged** at `endo 330 / aux 65 / exo 115 / param 683` | no variable, no parameter |
+
+⚠ **P4 is the real kill clause.** A control's verdict changing is intended; anything else changing
+is not.
+
+### S1.6 BLOCK-CHECK, THEN THE BATTERY
+
+⚠ **The phase-2 probe is not exercised by a block check** — it needs the PF battery. So:
+
+1. `matlab -batch "run('dd_twin/probes/run_pf_battery.m')"` alone first (~15 min) to see the
+   control's verdict and the four self-test controls **before** spending a full battery.
+2. ⚠ **Expect `run_pf_battery` to run FURTHER than it has since T16.** If the control passes,
+   `pf_monetary_irf`, `pf_e2_e3` and `pf_gates_twin` will execute for the first time since
+   **2026-09-01 01:19** — see PHASE 2, and read it **before** you run, because their results are
+   likely to surprise you and must not be misattributed to this change.
+3. Then the full battery, `zsh dd_twin/run_step.sh <TAG>`.
+
+## PHASE 2 — ⭐⭐ THE CASCADE, AND THE TRAP INSIDE IT
+
+### S2.1 THREE EXHIBITS RUN AGAIN — AND THEIR STANDING TOKENS DESCRIBE A PRE-T16 MODEL
+
+`pf_monetary_irf.m:30` asserts `PF PHASE-2 PROBE: PASS` as its own precondition and **refuses to
+run otherwise**, taking `pf_e2_e3` and `pf_gates_twin` with it. Since T16 those three have not run
+at all: across **T16A, U1A, G0A and CLEAN2** their `.done` tokens printed **unchanged**, from
+files last written at **01:18-01:19**.
+
+⛔⛔ **THE TRAP, AND IT IS THE MOST LIKELY WAY THIS SESSION GOES WRONG.** The standing token reads:
+
+> `parity/pf_monetary_irf_report.txt   DIRECTION leg failed, which is a REGRESSION (8 of 8 legs also outside the band)`
+
+**That claim is about a model that has since moved 115 of 136 legs** (T16's `pv_yh` landing).
+When these three run, their numbers **will** have changed.
+
+- ⛔ **DO NOT attribute their movement to PHASE 1.** PHASE 1 changes a control's verdict, nothing a
+  solve reads. The movement is **T16's**, arriving late because the exhibits were blocked.
+- ⭐ **Take a BEFORE snapshot of all three reports (`git show HEAD:<path>`) before running**, so the
+  delta is measured rather than remembered.
+- If `DIRECTION` still fails, that is a **standing** finding on a re-measured model — report it as
+  newly *measured*, not newly *caused*. If it now passes, **say plainly that T16 fixed it and that
+  nobody could see that for four batteries.**
+
+### S2.2 THE CHECK W RE-FREEZE — NOW POSSIBLE, AND ONLY NOW
+
+With phase-2 at PASS all **eleven** manifest files regenerate in **one** battery, so the freeze can
+finally be taken from **ONE battery set** (traps 54/55).
+
+```
+python3 dd_twin/aux/freeze_parity_record.py '--register=§1.-248'
+#   ⚠ SEALED: flip MANIFEST's `SEALED: yes` to `no`, freeze, then re-run --seal
+```
+
+⚠ **BEFORE freezing:** the manifest currently carries a long block explaining that the re-freeze is
+**mechanically impossible**. **That block is the previous state and must be rewritten**, not left
+standing — with the old text kept visible and the unblock recorded (§G: correct in place, keep the
+wrong version visible).
+
+⚠ **AND READ WHAT YOU ARE SEALING.** Eleven reports will have moved, three of them by four
+batteries' worth of model change. **Read the drift before freezing it** — that is what
+§1.-242's entry did and it is why its re-freeze is defensible.
+
+### S2.3 UPDATE THE EVIDENCE PACK
+`research/g10_2026-09-01/G10_EVIDENCE_PACK.md` is the deliverable and its §2 is now wrong.
+**E2 becomes MET** (if it does), the one-line answer at §0 becomes *seven of eight*, and §10's
+recommendation needs rewriting. ⛔ **Still do not declare G10.**
+
+## PHASE 3 — THE DEFLATOR (E6, the largest coverage move on the board)
+
+**RULED at §1.-245(7): no quarterly AU non-mining VA deflator exists** — `abs_5206_industry_gva.xlsx`
+Index cell **B6** reads *"Table 6 … Chain volume measures"*. **The substitute is `dfd_ipd`**, ABS
+5206 Table 5 `A2303726A`, already in `data/au_domestic_deflators_q.csv` (267 rows, 1959Q3-2025Q4),
+already **GATE-1a PASS** at σ 0.5451 / t 12.88 / R² 0.61 against the GDP-IPD's failing 0.1175 /
+DW 0.32 — **and production's own `gamma_ulc_nm`/`gamma_uck_nm` were identified against it**, so
+this is the §1.-136 FULL FIDELITY direction.
 
 ⛔⛔ **IT IS A NEW OBSERVABLE, NOT A REPLACEMENT OF `AU_PQ`.** `AU_PQ` is the twin's CPI and is
-*correct* where production uses a CPI. What steps 2/5/8 need is a series used where production uses
-**`pQ_level_nm`**. The two-way framing of the original question invites exactly this category
-error — do not make it.
+*correct* where production uses a CPI. Build a series used where production uses **`pQ_level_nm`**.
+The two-way framing of the original question invites this category error — do not make it.
 
-**Prereg it properly.** It is a `data/` change on a **live** channel most blocks read, so nearly
-every leg will move ⇒ full battery + coherence probe + `diff_legs` against a snapshot taken
-**BEFORE** + the guard sweep. Predict the **direction** of the price-block legs and give it a
-control that can fail. ⚠ **And expect Check Q to fire** — it will, correctly, because
-`equivalence_pin.txt`'s notes describe today's legs. Re-measure them; do not silence it.
+`data/` change on a live channel ⇒ full battery + coherence probe + `diff_legs` against a
+**BEFORE** snapshot + the guard sweep. ⚠ **Expect Check Q to fire** — correctly, because
+`equivalence_pin.txt`'s notes describe today's legs. **Re-measure them; do not silence it.**
+Unlock: the packet's **~+24 rows** (steps 2/5/8). Ceiling, stated honestly: **53.3 % at eight
+objects, 59.4 % at twelve, and ~36 rows unlocked by no object at all.** The port does **not**
+converge to 100 %.
 
-**Ceiling, stated honestly:** unlock is the packet's **~+24 rows** (steps 2/5/8). The packet reaches
-**53.3 % at eight objects** and **59.4 % at twelve**, and **~36 rows are unlocked by no object at
-all**. The port does **not** converge to 100 %.
+## PHASE 4 — E4's COUNT (instrument work, touches no model)
 
-### S2.2 IF S2.1 LANDS, `e_level` BECOMES REACHABLE (+10)
-Its PPP leg reads `pQ_level_nm_cyc` — a **SUBST** today, which is why the row sits behind the
-deflator blocker. With a real deflator the **PARTIAL** compromise (drop the PPP leg, and with it
-production's only level anchor on a random-walk accumulator) may no longer be necessary. **Re-scope
-before building** — `research/t16_2026-09-01/FINDINGS_T18_E_LEVEL_SCOPING.md`.
-
-## PHASE 3 — E4's COUNT, WHICH IS INSTRUMENT WORK AND TOUCHES NO MODEL
-
-All three re-baseline a published number, so each needs its own note; none needs a battery.
-
-1. **A read-only Check Z cross-reference in the shock battery** — print *"a Check Z verdict exists
-   for this (shock, leg)"* beside an UNATTRIBUTED line. **9 legs.** ⛔ Do NOT copy text into `ATTR`:
-   K6 forbids it and it would be a third copy of the same facts.
-2. **Collapse duplicate legs.** `unemployment_gap_pp` duplicates `unemployment_rate_pp` on the twin
-   side unless the shock moves the NAIRU (`AU_U = AU_UBAR_EFF + AU_U_GAP`, `:2399`), and
+Each re-baselines a published number, so each needs its own note; none needs a battery.
+1. A read-only Check Z cross-reference in the shock battery — **9 legs**. ⛔ Do NOT copy text into
+   `ATTR`: rule P40 K6 forbids it.
+2. Collapse duplicate legs — `unemployment_gap_pp` duplicates `unemployment_rate_pp` unless the
+   shock moves the NAIRU (`AU_U = AU_UBAR_EFF + AU_U_GAP`, `consumption_joint.mod:2399`), and
    `policy_rate_qtr_pp` is `policy_rate_ann_pp`/4 to 4.0000 ± 0.0003 on both sides in all six
    shocks. **6 legs.**
-3. **Gate `tot.unattr` on `sh.primary`**, matching the report's own banner. **1 leg.**
+3. Gate `tot.unattr` on `sh.primary`, matching the report's own banner. **1 leg.**
 
-## PHASE 4 — THE STANDING BACKLOG, IF THE BUDGET REACHES IT
+## PHASE 5 — BACKLOG, IF THE BUDGET REACHES IT
 
-- **`ln_Leff_cyc` (+8, the largest single object) NEEDS A RULING BEFORE CODE.** It is an
-  adjudicated **SUBST**: the twin already has `AU_ELS_L`, a *different* object, so building
-  production's version puts **two disagreeing labour aggregates in one model** — the shape that
-  made `supply.m`'s CONTROL L2-C1 refuse `dln_k_nm`. **Expect a guard to refuse it; that refusal is
-  the deliverable.**
-- **The `beta_ct` / G24 attribution is UNSEPARATED.** §1.-246 measured that the retry does not
-  explode and still fails the battery, but **STAGE 8a's contribution and the probe-design
-  correction are confounded**. Re-running the **original per-leg probe** on today's model separates
-  them — one run, with `AUSPAC_S7G_OFF`.
+- **`ln_Leff_cyc` (+8) NEEDS A RULING BEFORE CODE** — adjudicated **SUBST**; the twin already has
+  `AU_ELS_L`, a *different* object, so building production's puts **two disagreeing labour
+  aggregates in one model**. **Expect a guard to refuse it; that refusal is the deliverable.**
+- **The `beta_ct`/G24 attribution is UNSEPARATED** — §1.-246 measured that the retry does not
+  explode and still fails the battery, but STAGE 8a's contribution and the probe-design correction
+  are confounded. **Re-run the ORIGINAL per-leg probe** (`AUSPAC_S7G_OFF`) on today's model to
+  separate them. One run.
 - **One block check in a fresh clone**, to exercise the path `CLEAN2` did not (§1.-247(3)).
 
 ---
@@ -186,18 +385,21 @@ All three re-baseline a published number, so each needs its own note; none needs
 # §E PROTOCOL
 
 **One stage at a time. ONE MATLAB AT A TIME.** Batteries in the background, polling the `.done`
-token — **ABORT lines first, then the `[mm-dd HH:MM]` STAMPS**, which are new and which caught a
-three-battery-old stale token on their first run.
+token — **ABORT lines first, then the `[mm-dd HH:MM]` STAMPS**, which caught a three-battery-old
+stale token on their first run and will be load-bearing again this session (PHASE 2).
 
 **Any edit to `blocks/`, `data/`, `simulation/` or `twin_baseline`** ⇒ full battery + coherence
-probe + `diff_legs` against a **BEFORE** snapshot + the full guard sweep. Measurement-only stages
-get a findings memo and no battery.
+probe + `diff_legs` against a **BEFORE** snapshot + the full guard sweep. **PHASE 1 is none of
+those** — it is a probe-side reporting change — so a PF battery plus a full battery is enough.
 
 **Preserve at every landed commit:** PILOT ALL PASS; the three walls; TOTALGAP/INSIDE **at or
 better than** pin (99 / 12); the guard sweep with every failure adjudicated; Z's set not growing
 unadjudicated; `X` justified.
 
 **Every new document** opens with a `model-sha1` stamp (`python3 dynare/aux/model_facts.py --stamp`).
+
+**Commit + push per LANDED stage**, on the green state, register entry in the same commit, never
+force.
 
 **At budget end:** rewrite this driver from the state you actually leave, update the evidence pack,
 update MEMORY, commit, push. ⭐ **Leave the next session a driver whose §C is true.**
@@ -207,46 +409,35 @@ update MEMORY, commit, push. ⭐ **Leave the next session a driver whose §C is 
 # §F COMMANDS + TRAPS
 
 ```
-zsh dd_twin/aux/run_guard_sweep.sh              # ⭐ THE canonical sweep — 17 guards, list in CODE
-zsh dd_twin/run_block_check.sh <block> <TAG>    # ~2 min. DO THIS FIRST — but see trap 63.
-zsh dd_twin/run_step.sh <TAG>                   # full battery ~25 min; runs the coherence probe
-#                                                 AND the guard sweep INTO <TAG>.done (29 tokens)
-matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"   # walls 0.013/0.022/0.020
-python3 dd_twin/aux/check_pin_freshness.py --selftest    # ⭐ Check Q's five controls
+zsh dd_twin/aux/run_guard_sweep.sh              # 17 guards, list in CODE
+matlab -batch "run('dd_twin/probes/run_pf_battery.m')"   # ⭐ PHASE 1's instrument (~15 min)
+zsh dd_twin/run_step.sh <TAG>                   # full battery; runs the coherence probe AND the
+#                                                 guard sweep INTO <TAG>.done (29 tokens)
 python3 dd_twin/aux/diff_legs.py <before.csv>   # snapshot equivalence_legs.csv BEFORE any edit
+python3 dd_twin/aux/check_pin_freshness.py --selftest    # Check Q's five controls
 python3 dd_twin/aux/freeze_parity_record.py '--register=<entry>'
-#   ⚠ SEALED: flip MANIFEST's `SEALED: yes` to `no`, freeze, then re-run --seal
-python3 dynare/aux/check_paper_dims.py          # Check I after ANY dims move — it WILL fire
+python3 dynare/aux/model_facts.py --stamp       # front matter for a new doc
 ```
 
-**Traps** — `research/TRAPS_dd_twin.md`, **1-62**, plus the four earned on 2026-09-01:
+**Traps** — `research/TRAPS_dd_twin.md`, **1-66**. The ones that will bite THIS session:
 
-- ⭐⭐⭐ **63 — A SINGLE-BLOCK CHECK TRUNCATES A SHARED, GITIGNORED DATABASE.**
-  `dd_twin/data/dbase_updated.mat` is built **incrementally by every block in sequence**, but
-  `consumption.m:45` loads **`dbase.mat`, the BASE database**, and `:1141` saves `dbase_updated` —
-  and consumption runs **FIRST**. So `run_block_check.sh consumption` **resets the shared database
-  to base+consumption and discards ten blocks' contributions**. The file is **gitignored**, so
-  `git status` stays clean and nothing shows; the next parity exercise dies inside Dynare as
-  `dseries::plus: wrong inputs`, naming nothing. **AFTER ANY SINGLE-BLOCK CHECK, RUN A FULL
-  `run_pilot` BEFORE ANY EXERCISE THAT READS THE DATABASE.** `run_parity.m` now asserts it by name.
-- ⭐⭐⭐ **64 — A RESTRICTION CANNOT BE TESTED ONE ELEMENT AT A TIME.** The 2026-08-29 `beta_ct`
-  refusal rested on a per-leg probe that zeroed the other three tilts — breaking the **same
-  adding-up restriction** in the opposite direction (aggregate loading −0.2735 against
-  production's −1). The explosion it recorded is **not reproducible**. The per-leg method that
-  cleanly cleared the other three was the **wrong instrument for the fourth**, because the other
-  three are small and that one is not.
-- ⭐⭐ **65 — A FIX APPLIED TO ONE FILE IN A FAMILY IS NOT APPLIED TO THE FAMILY.** T1 fixed
-  `run_step.sh`'s hardcoded repo root; `run_block_check.sh` carried the identical line for a further
-  session, and `BOOTSTRAP.md` had already written the rule it broke.
-- ⭐⭐ **66 — A PIN'S VERDICT CAN BE TRUE WHILE ITS NOTE IS FALSE.** Check Z reads that a pin LINE
-  exists with a VERDICT and never reads the NOTE. Nine of twenty notes described legs the model no
-  longer had, two DENYING the defect they now carry. **Check Q** closes it; brackets are the
-  superseded-quote channel.
-- **62** a binary guard near its threshold reports a CAUSE it cannot see. **61** a REFUSED leg's LAW
-  can still be load-bearing. **60** `wave` relaxes lag edges, `blocker` does not. **59** `diff_legs`
-  prints the AFTER verdict, not a transition. **58** a guard that refuses your port **is** the
-  finding. **56** build regexes by CONCATENATION. **43** report mtimes are the only proof a gate ran
-  — **now printed beside every token**. **54/55** freeze from ONE battery set.
+- ⭐⭐⭐ **62 — A BINARY GUARD NEAR ITS THRESHOLD REPORTS A CAUSE IT CANNOT SEE.** This session's
+  entire object. `pf_termpe` printed *"the spiral healed"* on a **0.79 %** move across a boundary
+  it sat **0.28 %** from.
+- ⭐⭐⭐ **43 — REPORT MTIMES ARE THE ONLY PROOF A GATE RAN**, now printed beside every token.
+  **PHASE 2 depends on reading them.**
+- ⭐⭐ **63 — A SINGLE-BLOCK CHECK TRUNCATES A SHARED, GITIGNORED DATABASE.** `consumption.m:45`
+  loads the **BASE** `dbase.mat` and `:1141` saves `dbase_updated.mat`, and consumption runs
+  FIRST — so `run_block_check.sh consumption` **discards ten blocks' contributions**, `git status`
+  stays clean, and the next parity exercise dies inside Dynare as `dseries::plus: wrong inputs`,
+  naming nothing. **After ANY single-block check, run a full `run_pilot`.**
+- ⭐ **56 — BUILD REGEXES BY CONCATENATION, never `sprintf`.** ⚠ Relevant if you write MATLAB
+  through a Python heredoc: **it halves the backslashes**.
+- ⭐ **35/41** a block compiles against its OWN `.mod`. **40** two unit classes, every bridge
+  **visible** — ⚠ `p` is a *fraction of a gap*, `dist` is *normalised to the 0.45 wall*, and `gObs`
+  is a *drift in log points per quarter*. **Three different normalisations in one control; label
+  every one.** **54/55** freeze from ONE battery set. **58** a guard that refuses your port is the
+  finding.
 
 ---
 
@@ -256,17 +447,16 @@ Mark every claim `[stated]` / `[inferred]` / `[assumed-absent]`, and **do not le
 a measurement's confidence.**
 
 ⭐ **A guard firing on your change is the guard WORKING.** Adjudicate it in the pin **with a
-reason**; never silence it. ⚠ **And read it sceptically** — a probe printed *"the spiral healed
-silently"* while its own numbers said the opposite.
+reason**; never silence it. ⚠ **And read it sceptically** — the probe you are fixing printed
+*"the spiral healed silently"* while its own numbers said the opposite.
 
-⭐ **Correct your own errors in place and keep the wrong version visible.** The three most useful
-records of 2026-09-01 are a refuted mechanism, a refuted diagnosis of my own, and a backwards
-arm-mapping — each kept with its refutation beside it.
+⭐ **Correct your own errors in place and keep the wrong version visible.** The most useful records
+of 2026-09-01 are a refuted mechanism, a refuted diagnosis, and a backwards arm-mapping — each kept
+with its refutation beside it.
 
-⭐⭐ **RUN THE CONTROL BEFORE YOU BELIEVE THE RESULT.** On 2026-09-01 a control refuted my
-attribution of an abort (it happened identically without the change), and the full battery refuted
-a single-exercise "win". **Both times the control cost minutes and saved a wrong record.**
+⭐⭐ **RUN THE CONTROL BEFORE YOU BELIEVE THE RESULT**, and **reason over ALL the legs you measured,
+not the one that suggested the hypothesis.**
 
-**The one thing that would waste this session:** shipping a coverage number, or a G10 claim, that a
-re-run does not reproduce. E7 now says a re-run *does* reproduce today's numbers — **keep it that
-way.**
+**The one thing that would waste this session:** replacing a binary control with a *tuned* one.
+The band is derived in §D S1.3 and pre-registered for exactly that reason. **If you find yourself
+choosing a threshold after seeing which one passes, stop and write the finding instead.**

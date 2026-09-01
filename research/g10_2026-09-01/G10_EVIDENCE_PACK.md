@@ -100,9 +100,18 @@ terminal-PE authorization) and re-adjudicating it is not an agent's call. Three 
 
 | option | cost | consequence |
 |---|---|---|
-| **(a) rule the margin ADJUDICATED at its measured distance** | one line | E2 met, W becomes re-freezable, the 3 exhibits run again. **Recommended** — the probe now prints the margin beside the verdict, so the adjudication is checkable |
-| (b) replace the binary proxy with a direct, continuous test of the spiral | ~half a session + a battery | strictly better instrument; **but it changes a control's pass/fail logic**, which needs its own authorization |
+| (a) rule the margin ADJUDICATED at its measured distance | one line | E2 met — **but because a live alarm is WAIVED**, and the binary proxy stays to flip again on noise |
+| **(b) replace the binary proxy with a direct, continuous test of the spiral** | ~2 h + a battery | **⭐ RULED BY THE PRINCIPAL, 2026-09-01 — see §1.-248.** E2 clears because the control is **SATISFIED ON ITS MERITS**: measured directly the spiral IS present, so a control that tests the spiral PASSES. **B requires nobody to dismiss anything** — that is the argument that decided it |
 | (c) leave it | free | E2 and W stay unmet indefinitely and the 3 PF exhibits stay un-run |
+
+⭐⭐ **THE RULING IS TAKEN: OPTION B** (§1.-248). ⛔ **Its boundary is narrower than "change a
+control's pass/fail logic" sounds and must not be misread: `pf_termpe`'s OWN 0.45 classifier is
+NOT being changed** — it is a live safety assert on the terminal condition and is behaving
+correctly. What changes is a **separate negative control** that has been using that classifier's
+exception as a **proxy** for a question the classifier was never asked. The band is **fixed in
+advance at `p ∈ [0.15, 0.85]`, derived from the five CONVERGED hosts (3.6× the largest) and not
+from `AU_PQ`**, which is what stops it being tuning. Design, prereg and controls:
+`research/NEW_SESSION_PROMPT.md`. **Not yet implemented.**
 
 ⛔ **NOT DONE HERE, and the fence is named:** the driver's S0.2 explicitly said *"change no
 pass/fail logic and no verdict — `allpass = false` stays"*. What was done is the part required
