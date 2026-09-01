@@ -11,6 +11,20 @@
 #
 # ⛔ ONE MATLAB AT A TIME. Every leg here contends for the same Dynare install and the
 # same dd_twin/data/dbase_updated.mat. Never run two of these concurrently.
+#
+# ⚠⚠⚠ AND THE HAZARD IS NOT ONLY CONCURRENCY — IT IS SEQUENTIAL RESIDUE (2026-09-01, §1.-245).
+# dbase_updated.mat is built INCREMENTALLY: each block loads it, adds its series and re-saves.
+# But consumption.m:45 loads `dbase.mat`, the BASE database, and :1141 saves dbase_updated.mat.
+# Consumption runs FIRST in run_pilot's order (consumption -> policy -> mining -> business_inv ->
+# dwelling -> employment -> prices -> wages -> exports -> imports -> fiscal), so
+#     `run_block_check.sh consumption` RESETS the shared database to base+consumption
+#     and DISCARDS the other ten blocks' contributions.
+# ⛔ THE FILE IS GITIGNORED, so `git status` stays clean and NOTHING SHOWS. run_step.sh always
+# starts with run_pilot and therefore repairs it, which is why this had never been hit — the only
+# way to meet it is a single block check followed by an exercise that reads the database, and it
+# then dies inside Dynare as `dseries::plus: wrong inputs`, naming nothing.
+# ⇒ AFTER ANY SINGLE-BLOCK CHECK, run a FULL run_pilot before any parity/probe exercise.
+#   run_parity.m now ASSERTS this precondition by name rather than failing obscurely.
 # The PILOT is NOT run here — per §4 it runs ONCE at the end of Stage 2, deliberately,
 # so that hybrids are not IRF-scored.
 #

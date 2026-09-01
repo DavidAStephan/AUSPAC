@@ -615,6 +615,29 @@ end
 % TWIN'S SURROUNDING STRUCTURE cannot carry production's own coefficient, as opposed to a missing
 % state or a closed ruling.
 g7_refused = {'beta_ct'};
+% ⭐⭐⭐ S1.2 / G24 RETRY SWITCH (2026-09-01; register §1.-245, prereg
+% research/g10_2026-09-01/PREREG_S1_2_BETA_CT_RETRY.md). AUSPAC_S7G_RETRY_BETA_CT=1 LIFTS the
+% refusal for ONE probe run, wiring beta_ct at production's own value. It mirrors AUSPAC_S7G_OFF
+% and it is ADDITIVE: unset -- every ordinary run, every battery, every commit -- beta_ct stays
+% refused at 0 and every control below keeps its current meaning.
+% ⛔ WHY A SWITCH RATHER THAN AN EDIT. The refusal IS the landed configuration. A probe switch has
+% NOTHING TO REVERT, so there is no window in which a bad configuration exists on disk -- the
+% §A.3 stopping rule made unnecessary rather than merely obeyed.
+% ⚠ WHAT IS BEING RETRIED AND WHY IT MAY STILL FAIL: twin_structure_pin.txt names TWO substitutes
+% on the other side of c_hat. STAGE 8a retired ONE (the 7-state pv collapse -> the AU_PV_YH
+% literal). The OTHER -- the estimated dd-trend AU_HH_OCOR_L standing in for de-drifted potential
+% ln_QN_cyc -- is UNTOUCHED. The precondition is HALF met, and a measured, attributed refusal is a
+% perfectly good result (§1.-201's precedent).
+g7_retry_ct = ismember(lower(strtrim(getenv('AUSPAC_S7G_RETRY_BETA_CT'))), {'1','yes','true','on'});
+if g7_retry_ct
+    assert(~g7_off, ['AUSPAC_S7G_RETRY_BETA_CT and AUSPAC_S7G_OFF are mutually exclusive: one ' ...
+                     'lifts the refusal and the other zeroes tilts, and combining them makes the ' ...
+                     'resulting configuration uninterpretable.']);
+    g7_refused = {};
+    fprintf(['\n⚠⚠⚠ G24 RETRY ACTIVE (AUSPAC_S7G_RETRY_BETA_CT): beta_ct is wired at ' ...
+             'PRODUCTION''S value, not refused.\n    PROBE, not a landed configuration. Prereg: ' ...
+             'research/g10_2026-09-01/PREREG_S1_2_BETA_CT_RETRY.md\n\n']);
+end
 for k = 1:size(g7map,1)
     if ismember(g7map{k,2}, g7_zero) || ismember(g7map{k,2}, g7_refused)
         set_param_value(g7map{k,2}, 0);
@@ -655,6 +678,26 @@ if ~g7_off
 % ⇒ the twin's c_hat is NOT a pure composition tilt any more: a COMMON move in all four income
 % gaps now shifts the target by -0.2735 x the common move, where production's shifts it by 0.
 % That is the DISCLOSED cost of the refusal and it is asserted rather than described.
+if g7_retry_ct
+% ⭐ CONTROL C1c -- THE RETRY'S ADDING-UP CONTROL. It REPLACES C1b for the duration of the probe,
+% and only C1b, because C1b is the one control that ENCODES the refusal C1c is lifting; C3 and
+% everything below stay in force. Under the retry the twin's four tilts must satisfy PRODUCTION'S
+% OWN restriction exactly -- they sum to 1, so the aggregate loading on AU_YH_INC_AGG is exactly
+% -1 rather than -0.726524.
+% ⚠ BOTH TARGETS ARE RE-DERIVED FROM THE COMPILED PRODUCTION MODEL (pprod), never typed, so they
+% cannot go stale if production moves (§A.4: a control that re-derives beats one asserting a typed
+% value). Demonstrated to FAIL on a 1e-9 perturbation of the wired beta_ct.
+fprintf(['STEP G C1c G24 RETRY: beta_cl %.16f + beta_ct %.16f (RETRIED) + beta_cp %.16f + au_c_w %.16f\n' ...
+         '                      = %.16f   (production target 1.0 ; aggregate AU_YH_INC_AGG loading %.16f)\n'], ...
+        pval('beta_cl'), pval('beta_ct'), pval('beta_cp'), pval('au_c_w'), g7_sum, -g7_sum);
+assert(abs(pval('beta_ct') - pprod('beta_ct')) < 1e-12, ...
+    'STEP G C1c: the retry must wire beta_ct at PRODUCTION''s value %.16f, not %.16f.', ...
+    pprod('beta_ct'), pval('beta_ct'));
+assert(abs(g7_sum - 1) < 1e-12, ...
+    ['STEP G C1c: under the G24 retry the twin''s four c_hat tilts must satisfy production''s ' ...
+     'adding-up restriction EXACTLY (sum = 1); they sum to %.16f (1 - sum = %+.3e). The retry is ' ...
+     'only meaningful if the composition tilt is restored in full.'], g7_sum, 1 - g7_sum);
+else
 fprintf(['STEP G C1b twin wired: beta_cl %.16f + beta_ct %.16f (REFUSED) + beta_cp %.16f + au_c_w %.16f\n' ...
          '                       = %.16f   (target 1 - beta_ct = %.16f)\n'], ...
         pval('beta_cl'), pval('beta_ct'), pval('beta_cp'), pval('au_c_w'), g7_sum, 1 - pprod('beta_ct'));
@@ -663,6 +706,7 @@ assert(abs(g7_sum - (1 - pprod('beta_ct'))) < 1e-12, ...
     ['STEP G C1b: the twin''s wired tilts sum to %.16f, not 1 - beta_ct = %.16f. The refusal of ' ...
      'beta_ct is the ONLY licensed departure from the adding-up restriction.'], ...
     g7_sum, 1 - pprod('beta_ct'));
+end
 % ⭐ CONTROL C3 -- THE TILT. Net loadings against the NORMALISED w_sav income shares. Fails
 % structurally if any share or propensity is misread; the sign pattern is the economics (the
 % labour MPC sits BELOW the labour income share, so a wage-led income mix tilts the target DOWN).
