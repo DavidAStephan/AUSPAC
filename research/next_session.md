@@ -41,10 +41,10 @@ shipped with a **false §2.1** that a ten-minute measurement refuted (§1.-258(5
 | twin | `endo 338 (aux 67) \| exo 117 \| param 691 \| mod_sha1 493fea9ad729` | `python3 dd_twin/aux/check_repoint_readiness.py` |
 | coverage | **134/377 = 35.5 %** — +1 from PHASE B's `pcm_aud_level` (§1.-262(5)) | `python3 dd_twin/aux/check_coverage.py` |
 | guards | **17 guards, SIXTEEN CLEAN.** `X` 1 OPEN (`S4:beta_ct`, correct); `Z` FAIL **28** (pinned OPEN by design). **`W` is GREEN — re-frozen against `PHB2` at §1.-262(6)** | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| battery | **`PHB2`, 0 ABORTS** (PHASE B landed). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/PHB2.done` |
+| battery | **`C0AR`, 0 ABORTS** (the C0 revert, bit-identical to `PHB2`). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/C0AR.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER 1 walls **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | **TOTALGAP 100, INSIDE 11 — neither moved in STAGE A** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-262** | `research/open project issues.md` |
+| register | latest **§1.-263** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ WHAT IS AND IS NOT TRUE — THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
@@ -152,13 +152,24 @@ reading `s_bar`, by **1.021e-14**. **Coverage 133 → 134.**
 ⚠ **NOTHING LIVE READS EITHER OBJECT YET.** This phase makes PHASE C **portable**; it does not
 start it.
 
-## ⭐⭐⭐ PHASE C — THE TRADE-PRICE BLOCK. **UNGATED NOW: PHASE B LANDED. THIS IS THE HEAD OF THE LADDER.**
+## ⭐⭐⭐ PHASE C — THE TRADE-PRICE BLOCK. **UNGATED (PHASE B LANDED) AND NOW THE HEAD OF THE LADDER.**
 
-⭐ **AND THE FIRST THING TO DO IS CHEAPER THAN THE TRADE PRICES:** `pcm_aud_level` is now live, so
-the twin's **own price PAC** can finally carry production's
-`theta_rer*(pcm_aud_level(-1) - pQ_level_nm_cyc(-1))` at **`theta_rer = 0.0067`, LIVE** — a
-dropped leg in `AU_PRICE_PAC` whose **both inputs now exist**. One leg, one block, no new data.
-Do that before the trade prices.
+⛔⛔ **DO NOT START WITH `theta_rer` ALONE — THAT WAS TRIED AND REVERTED** (§1.-263). The price
+PAC's dropped `theta_rer*(pcm_aud_level(-1) − pQ_level_nm_cyc(-1))` leg at **0.0067 live** is
+**portable and was ported faithfully** — the PAC grammar accepted the fold, all four controls
+passed, and the leg is **not inert** (contribution 2.90e-03/q, 114 of 136 legs moved). ⛔ **But it
+flipped `eps_tot_perm/cpi_inflation_qtr_pp` AWAY from the certificate** (cert +0.1965; twin
++0.0084 → −0.0096) and grew Check Z 28 → 29.
+
+⭐ **THE REASON IS STRUCTURAL AND IT SETS PHASE C's ORDER:** in production that RER term sits in a
+price equation that **also** carries the import-price channel (`pi_c`/`pi_m_ne`) and a `piQ`-based
+error correction. **The twin has none of them**, so the term enters with **no counterweight** and
+pushes CPI the wrong way on exactly the shock that moves `pcm_aud_level` most.
+⇒ **Land `theta_rer` INSIDE PHASE C, together with `p_M_ne_level`/`pi_m_ne` — and use
+`eps_tot_perm/cpi_inflation_qtr_pp` as PHASE C's own acceptance test.**
+⭑ **Nothing is wasted:** the fold, the `au_pq_rer` name (`au_theta_rer` is a substring of
+`au_theta_rer_com` — Check D), the `/100` bridge, controls CR-1..CR-4 and the PAC-grammar proof
+are all in `research/e_level_2026-09-01/PREREG_PHASE_C0_THETA_RER.md` §5-§8, liftable verbatim.
 
 ⭐ **THE DATA EXISTS — VERIFIED.** `data/abs_6457_mpi_fuels.csv` = `ABS:ITPI_IMP` (imports, energy
 leg); `data/abs_6457_epi_ores_coal.csv` = exports; `data/prepare_trade_price_data.m` already builds
@@ -389,8 +400,8 @@ of STAGE A are a **refuted driver claim** (§2), a **prediction confirmed for th
 
 ⭐⭐ **PREFER A PROBE SWITCH TO AN EDIT — AND A CLONE TO A PROBE SWITCH.**
 
-**The one thing that would waste the next session:** re-opening PHASE B or the `s_bar` base.
-**Both are done** (§1.-262). `e_level` and `pcm_aud_level` are live **with the PPP anchor**, and
+**The one thing that would waste the next session:** re-opening PHASE B or the `s_bar` base, or
+re-landing `theta_rer` on its own. **All three are settled** (§1.-262, §1.-263). `e_level` and `pcm_aud_level` are live **with the PPP anchor**, and
 `AU_S_BAR` carries `au_pcom_norm`.
 
 ⭐ **THE TRAP THAT COST A BATTERY IS WORTH MORE THAN THE BATTERY:** the scoping checked that every
