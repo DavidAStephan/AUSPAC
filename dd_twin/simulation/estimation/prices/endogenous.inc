@@ -14,6 +14,7 @@ var
 	AU_PI_W_NMK
 	AU_PQ
 	AU_PQ_HAT
+	AU_PQ_NM
 	AU_PQ_O
 	AU_PQ_TARGET
 	AU_P_IB_L

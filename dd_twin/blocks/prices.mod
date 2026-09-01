@@ -159,6 +159,17 @@ eparams_p.@{pac_params[i]}=@{pac_vals[i]};
 
 var
 AU_PQ
+// ⭑⭑⭑ THE AU_PQ SPLIT (stage PQ1, research/aupq_split_2026-09-01/). AU_PQ_NM is production's
+// `pQ_level_nm`, the NON-MINING MARKET VA DEFLATOR, substituted by ABS 5206 T5 DFD IPD under the
+// PERMANENT ruling §1.-245(7) and built inert at §1.-251. It is now ENDOGENOUS and it HOSTS the
+// price PAC equation below, which AU_PQ used to host.
+// ⛔ WHY THIS IS FIDELITY AND NOT A COVERAGE MOVE. The PAC equation is production's :2211 ported
+// term for term -- gamma_ulc_nm, gamma_uck_nm and b2_pQ included -- and those three coefficients
+// were identified against `dfd_ipd` (data/pac_blocks/results_ces_nm_deflator_retest.txt,
+// 2026-06-02: sigma 0.1175 -> 0.5451, GATE-1a PASS). Hosting them on a CPI applied coefficients
+// to the wrong object. AU_PQ keeps the duties that ARE a CPI's (AU_PIBAR, AU_PI_GAP, AU_HH_DIR)
+// and gains production's own CPI law below.
+AU_PQ_NM
 AU_PQ_O
 AU_PQ_tmp
 AU_PQ_TARGET
@@ -228,7 +239,26 @@ AU_DLN_KM
 res_AU_PI_W_M
 res_AU_PI_W_NMK
 res_AU_PI_G
-res_AU_PQ
+// ⭑⭑⭑ PQ1 — RENAMED FROM res_AU_PQ, AND THE RENAME IS LOAD-BEARING RATHER THAN TIDY.
+// build_joint_mce.m:140 builds the full-MCE variant by splicing PE_MCE_<host> in beside
+// `+res_<host>`, so it REQUIRES the host's residual to be named after the host. With the host
+// moved to AU_PQ_NM and its residual still called res_AU_PQ, the splice found nothing and BOTH
+// the PF battery and the RB3A probe ABORTED on
+//     build_joint_mce: could not splice PE_MCE_AU_PQ_NM into its host
+// ⭐ THAT ASSERT IS THE ONLY THING THAT CAUGHT IT: the backward model compiled, the pilot gate
+// passed ALL, and every BGP wall passed, because nothing in the R0 path cares what a residual is
+// called. The guard was right and the port was wrong.
+// ⛔ AND res_AU_PQ IS NOT RECYCLED FOR THE CPI. The obvious-looking move — give AU_PQ's new law
+// the name res_AU_PQ, since res_<var> is the convention — would leave every existing reference
+// to res_AU_PQ (twin_baseline's carry set, tot_parking's T7-D ledger, two probe mirrors, three
+// delete lists) SILENTLY POINTING AT A DIFFERENT OBJECT. Retiring the name entirely means a
+// missed site fails LOUDLY instead. The family was enumerated and updated in one edit:
+// prices.mod, prices.m, gates/pilot_gate.m, parity/twin_baseline.m, parity/tot_parking.m,
+// probes/{res_window,baseline_residual,p60_nan,pigap_channel}_probe.m.
+res_AU_PQ_NM
+// ⭑ PQ1: the CPI law's own residual, on AU_PQ. Distinct object from res_AU_PQ_NM above, which
+// belongs to the PAC host and moved to AU_PQ_NM with it.
+res_AU_PQ_C
 res_AU_PQ_O
 res_AU_PIW_GAP
 res_b_pqhat
@@ -241,6 +271,32 @@ res_AU_PI_IB
 ;
 
 parameters
+// ⭑⭑⭑ PQ1 -- production's pi_c law (au_pac.mod:3063), five coefficients.
+// ⛔⛔ THE au_pc_* FAMILY NAMES ARE NOT PRODUCTION'S, AND CHECK D IS WHY -- the SAME reason
+// this file already records for au_piss_au. The natural transliterations COLLIDE as
+// SHORT-INSIDE-LONG substrings with parameters the twin already has:
+//     au_rho_pc       is inside the existing au_rho_pcom   (3 uses, the commodity-price AR)
+//     au_w_c_nm_core  contains the existing au_w_c         (11 uses)
+//     au_w_c_nmk_core contains the existing au_w_c
+// Check D FAILED on all three on the first pass. ⭐ IT WAS FIXED BY RENAMING, NOT BY PINNING:
+// the pin exists for collisions that CANNOT be avoided, and these can. A pinned collision
+// leaves the hazard live for the next regex that touches au_w_c.
+// au_pc_omega and au_pc_gst carry NO collision -- they are renamed so that all five
+// coefficients of AU_CPI read as one family, which is the property a reader needs here.
+// Every one is still READ from production by pprod(); only the twin-side SPELLING differs.
+//   au_pc_rho <- rho_pc | au_pc_omega <- omega_pc | au_pc_w_nm <- w_c_nm_core
+//   au_pc_w_nmk <- w_c_nmk_core | au_pc_gst <- alpha_GST Every one is READ from
+// the compiled production model by prices.m via pprod() and asserted at 1e-12; the literals below
+// are PLACEHOLDERS the estimator overwrites, never the values the model runs.
+// ⛔ THE TWO NESTS SUM TO ONE AND THAT IS LOAD-BEARING, NOT TIDY:
+//   (1-au_pc_omega)*(au_pc_w_nm + au_pc_w_nmk) + au_pc_omega == 1
+// is what gives the CPI a steady state equal to every other deflator's. prices.m CONTROL PQ1-D
+// asserts it at 1e-12; without it the model has no BGP and every wall below is meaningless.
+au_pc_rho
+au_pc_omega
+au_pc_w_nm
+au_pc_w_nmk
+au_pc_gst
 au_pq_o_drift
 au_pq_o_ar_L1
 // production's var_pi_w_gap (aux_pQ_nm.mod:203-204) replaces the bare AR(1) au_piw_ar_L1.
@@ -320,6 +376,18 @@ au_pq_hat_gst = 0.05;  au_tau_gst_rho = 0.90;  au_tau_gst_y = 0.05;
 // 2026-08-26, and it is the reason this block read 100x small.
 au_pq_hat_tw = 0.01;
 au_price_tar_const = 0.0;
+
+// ⭑ PQ1 placeholders. prices.m overwrites all five from the compiled production model.
+// ⚠ WRITTEN TO THE COMPILED MODEL'S OWN PRECISION, NOT ROUNDED. The first pass typed 0.66 /
+// 0.22 / 0.85 / 0.15 and CONTROL PQ1-E FIRED on four of the five (au_pc_rho at 1.362e-03
+// relative against a 1e-03 threshold). That is the guard working as designed: a placeholder's
+// only job is to make a TYPO visible, so it has to sit inside the typo threshold to begin with.
+// Kept in the record rather than silently corrected.
+au_pc_rho        = 0.6609;
+au_pc_omega      = 0.2162;
+au_pc_w_nm   = 0.8484;
+au_pc_w_nmk  = 0.1516;
+au_pc_gst     = 0.05;
 
 // M6 STAGE 8 ITEM C placeholders — prices.m overwrites every one from the compiled model.
 // ⛔ THE NAME IS au_piss_au AND NOT au_pi_ss_au, AND CHECK D IS WHY. fiscal.mod already
@@ -652,9 +720,13 @@ model;
   // another term inside ONE regressor, which is the shape the abort above was measured on.
   // Two ADDITIVE regressors sharing one parameter are algebraically identical and safe.
   // The /100 is the percent -> fraction bridge and is visible in exactly this one place.
+  // ⭑⭑⭑ PQ1 -- THE HOST IS AU_PQ_NM, NOT AU_PQ. Three occurrences moved together: the LHS, the
+  // error-correction gap and the own lag. Nothing else in this equation changed -- the target
+  // chain (AU_PQ_O over unit labour cost, plus au_pq_hat_tw*AU_PQ_HAT) was ALREADY production's
+  // VA-price target and was always the right object; only its host was wrong.
   [name='AU_PRICE_PAC']
-  diff(log(AU_PQ)) = au_ecm_pac_pq*(AU_PQ_TARGET(-1) - log(AU_PQ(-1)))
-  + au_pq_pac_L1*diff(log(AU_PQ(-1)))
+  diff(log(AU_PQ_NM)) = au_ecm_pac_pq*(AU_PQ_TARGET(-1) - log(AU_PQ_NM(-1)))
+  + au_pq_pac_L1*diff(log(AU_PQ_NM(-1)))
   + pac_expectation(pac_pq)
   + au_pq_ulc_sr*diff(log(AU_COE/AU_YER))
   - au_pq_ulc_sr*AU_PIBAR/100
@@ -676,13 +748,84 @@ model;
   // item AU_PQ_HAT's comment scoped out as 'open to the same objection'.
   + au_pq_ygap_sr*AU_YHAT_NM_DEM
   + au_pq_uck_sr*diff(AU_RKB_GAP)
-  + res_AU_PQ;
+  + res_AU_PQ_NM;
 
   // The O-target's structural equation: a markup over nominal unit labour cost, at
   // imposed unit elasticity, read at a lag. Written on the dummy and renamed at
   // cherrypick time. Same single-unary-op rule as the host above.
   [name='AU_PRICE_TARGET', rename='AU_PQ_tmp->AU_PQ_O']
   AU_PQ_tmp = au_price_tar_const + au_pq_ulc*(log(AU_W(-1)) - AU_PROD_TR(-1)) + res_AU_PQ_O;
+
+  // ======================================================================
+  // ⭑⭑⭑ PQ1 -- THE CPI, DOWNSTREAM OF THE VA DEFLATOR. Production's pi_c, au_pac.mod:3063:
+  //   pi_c = rho_pc*pi_c(-1)
+  //        + (1-rho_pc)*( (1-omega_pc)*( w_c_nm_core*(pQ_level_nm - pQ_level_nm(-1))
+  //                                    + w_c_nmk_core*pi_g )
+  //                       + omega_pc*pi_m_ne )
+  //        + b_ECM_pc*(p_C_star_level(-1) - p_C_level(-1)) + alpha_GST*tau_GST_gap + eps_pc
+  //
+  // ⛔⛔ WHY THIS EQUATION IS NEW RATHER THAN MOVED, AND WHY THE STAGE IS NOT DECOMPOSABLE.
+  // In production the causal order is pQ_level_nm -> pi_c: the VA deflator is UPSTREAM and the
+  // CPI DOWNSTREAM of it. The twin had that INVERTED -- its CPI *was* the PAC host and it had no
+  // VA deflator at all. So re-pointing the host is only half a split; without this equation
+  // AU_PQ would be left with no law of its own while AU_PIBAR, AU_PI_GAP and AU_HH_DIR still
+  // read it. That is why DESIGN §2 ruled the earlier three-step sequence not viable.
+  //
+  // ⚠ THE UNITS. Every term here is PERCENT (%/q). The LHS and the AU_PQ_NM leg are log
+  // differences (fraction), so each carries a VISIBLE *100 -- production's pQ_level_nm is
+  // already a percent-cumulated level, so its first difference needs no bridge and the twin's
+  // does. AU_PI_G, AU_PI_M, AU_PIBAR and AU_TAU_GST_GAP are percent already. The bridges are in
+  // this equation and nowhere else.
+  //
+  // ⚠ THE NESTED SHAPE IS PRODUCTION'S AND IS KEPT DELIBERATELY (trap 11 / the pi_g precedent):
+  // the two weight nests are written out rather than folded into flat products, so a reader can
+  // see that they sum to one and CONTROL PQ1-D can assert it. Folding them would hide the very
+  // property that gives the CPI a steady state.
+  // ⚠ SAFE UNDER THE SINGLE-UNARY-OP RULE documented above AU_PRICE_PAC: the two diff(log(.))
+  // terms are SEPARATE ADDITIVE terms, never combined inside one regressor. policy.mod's
+  // AU_PIBAR already nests 100*diff(log(AU_PQ(-1))) inside a (1-lambda)*(...) bracket and
+  // compiles, which is the precedent this follows.
+  //
+  // ⛔⛔ THREE DEBTS, DISCLOSED AND NOT CLOSED. None is cosmetic.
+  //  (1) b_ECM_pc*(p_C_star_level(-1) - p_C_level(-1)) is DROPPED, so this row is PARTIAL and
+  //      not PORT. Production's anchor (au_pac.mod:2306) is
+  //      (1-omega_pc)*pQ_level_nm + omega_pc*p_M_ne_level, and p_M_ne_level (:3059) accumulates
+  //      the NON-ENERGY import price. The twin's AU_P_M_L is production's p_M_level (:2302),
+  //      which accumulates the COMPOSITE pi_m -- a DIFFERENT object. Substituting a composite
+  //      into a LEVEL ANCHOR is the mining-pcom_gap error class (Check N's stated limit), so the
+  //      leg is dropped under trap 11's boundary: drop only when an object CANNOT exist, and say
+  //      so. b_ECM_pc = 0.03 is NOT zero, so this is a real debt, not a cosmetic one.
+  //  (2) production's import leg is pi_m_ne; the twin has only the COMPOSITE AU_PI_M. This is a
+  //      SUBST inside a rate equation, which is survivable in a way (1) is not -- the composite
+  //      and the non-energy rate share a mean and a sign -- but it is still a substitution.
+  //  (3) ⚠⚠ AU_PI_M IS A FROZEN VAREXO (one of Check F's remaining two), so au_pc_omega = 0.2162
+  //      -- 21.62 % OF THE CPI'S CORE WEIGHT -- CANNOT MOVE ON ANY SHOCK. The CPI's response to
+  //      every shock is damped by that much until the twin gains an import-price block. This is
+  //      the single largest disclosed cost of this stage and it is PRE-REGISTERED as prediction
+  //      P3's mechanism, not discovered afterwards.
+  // ⛔⛔ WRITTEN IN FRACTION, NOT PERCENT, AND THE REASON IS A HARD CONSTRAINT OF aggregate().
+  // The first pass wrote this equation in percent, with `100*diff(log(AU_PQ))` on the left. It
+  // COMPILED as a block and CHERRYPICKED cleanly, and then build_joint died with
+  //   aggregate (line 240): Something is wrong with the endogenous variables.
+  // aggregate()'s getendovar (aggregate.m:348) identifies an equation's endogenous by SPLITTING
+  // the LHS on {'diff','log','(',')','+','-','*','/'} and requiring exactly one token left. On
+  // `100*diff(log(AU_PQ))` that leaves TWO -- '100' and 'AU_PQ' -- so the equation never gets an
+  // endogenous and the joint model is one equation short of its endogenous list.
+  // ⇒ THE LHS OF ANY EQUATION DESTINED FOR THE JOINT MODEL MUST BE A BARE VARIABLE OR A BARE
+  //   diff()/log() OF ONE. A leading coefficient is not allowed there, anywhere in this repo.
+  // The equation is therefore divided through by 100: the LHS and the AU_PQ/AU_PQ_NM legs are
+  // FRACTION, and the three PERCENT inputs (AU_PI_G, AU_PI_M, AU_TAU_GST_GAP) each carry their
+  // own VISIBLE /100. That is strictly better under the two-unit-class rule than one 100 in
+  // front -- the bridge is now attached to each term that needs it, and no term that does not
+  // need one has one. res_AU_PQ_C is FRACTION to match; prices.m reports it in both.
+  [name='AU_CPI']
+  diff(log(AU_PQ)) = au_pc_rho*diff(log(AU_PQ(-1)))
+  + (1 - au_pc_rho)*( (1 - au_pc_omega)*( au_pc_w_nm*diff(log(AU_PQ_NM))
+                                        + au_pc_w_nmk*AU_PI_G/100 )
+                      + au_pc_omega*AU_PI_M/100 )
+  + au_pc_gst*AU_TAU_GST_GAP/100
+  + res_AU_PQ_C;
+  // ======================================================================
 
   // ======================================================================
   // ⭑ M6 STAGE 4 — production's REPORT-ONLY GDP-deflator activity Phillips, verbatim

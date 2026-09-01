@@ -1529,7 +1529,12 @@ for the production model.**
     −2.1164, GDP −0.3613 (the S10A
     battery, Stage 2 S1+S2+S10 — the de-drift-seam repairs and the one-rate demand
     identity; GDP was −0.3618 at S2A, −0.3641 at §1.-226/S1A [superseded]);
-    ⭐⭐ **LIVE §6.2 PIN (B1A, §1.-249)**: business inv **−2.1175**, GDP **−0.3676**.
+    ⭐⭐ **LIVE §6.2 PIN (PQ1, the AU_PQ split)**: business inv **−2.1079**, GDP **−0.3626**
+    (was −2.1175 / −0.3676 at B1A §1.-249 [superseded]). ⭐⭐⭐ **AND THE LEG THAT ACTUALLY
+    MATTERS IN THIS TABLE IS PRICES**: `+0.0309 %/q @Q1` with **sign FALSE** at B1A, now
+    `−0.0104 %/q @Q9` with **sign TRUE**. The DIRECTION leg that this file and the session
+    driver both carried as a STANDING disclosed failure is CLOSED, and the seven other legs
+    moved only in the 3rd–4th decimal — so the split did one thing and left the rest alone.
     ⚠⚠ **THESE MOVED BY T16, NOT BY B1A'S OWN CHANGE, AND THE FOUR-BATTERY GAP IS THE POINT.**
     `pf_monetary_irf` could not run at all from 2026-09-01 01:18 until the phase-2 negative
     control was re-pointed (§1.-248/-249), so the S10A numbers above were quoted against a
@@ -1538,7 +1543,7 @@ for the production model.**
     and finding agreement.** A guard that reads prose against a generated report cannot see
     staleness while the generator is blocked; the [mm-dd HH:MM] stamps in the `.done` token
     are what make that visible, and they are the only thing that does.
-    parity-1 business inv **176.17 %** (was 175.97 at S12A, 176.05 at S2A,
+    parity-1 business inv **175.83 %** (was 176.17 at B1A/PQ1-pre, 175.97 at S12A, 176.05 at S2A,
     176.16 at §1.-226 [superseded]) — ⚠ these carry
     the STANDING `pf_monetary_irf`
     DIRECTION failure (NEW_SESSION_PROMPT §3C; the frozen record shows the exhibit once

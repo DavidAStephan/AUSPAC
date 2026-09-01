@@ -4,7 +4,7 @@ root = fileparts(fileparts(mfilename('fullpath'))); addpath(root); addpath(fullf
 cd(fullfile(root,'model'));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 dbase = dseries(fullfile(root,'data','dbase_updated.mat'));
-for r = {'res_AU_HH_COR','res_AU_PQ','res_AU_W','res_AU_HD_GAP'}, try, dbase{r{1}} = []; end, end
+for r = {'res_AU_HH_COR','res_AU_PQ_NM','res_AU_W','res_AU_HD_GAP'}, try, dbase{r{1}} = []; end, end
 % mirror twin_baseline's residual drops
 L = fileread(fullfile(root,'parity','twin_baseline.m'));
 toks = regexp(L, "dbase\{'(res_[A-Z_0-9]+)'\}\s*=\s*\[\];", 'tokens');

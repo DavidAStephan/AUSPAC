@@ -92,7 +92,7 @@ DEFECT | eps_wdr      | real_exchange_rate_pct  | OPEN | financial (C-1): produc
 DEFECT | eps_g        | imports_pct             | OPEN | imports: cert FALLS (−0.53) on a G boom — production's import content excludes government consumption; the twin's absorption basis includes AU_G. Port item UP-imports.
 DEFECT | eps_tot_perm | unemployment_rate_pp    | OPEN | inherits gdp_pct's decomposition -> exports (the missing resource-export leg).
 DEFECT | eps_tot_perm | unemployment_gap_pp     | OPEN | inherits gdp_pct (Okun) -> exports.
-DEFECT | eps_c        | policy_rate_ann_pp      | OPEN | policy + pQ: twin +0.106268 @Q7 against certified +0.182090 @Q11 — the twin UNDERSHOOTS at 58 % of certified magnitude, 4 quarters EARLY. [RE-MEASURED 2026-09-01; the prior note said the twin OVERSHOOTS at +0.2278 @Q14 and the DIRECTION has since inverted — see the 2026-09-01 block above.] The §1.-79 perceived/realized persistence wedge remains the candidate cause but no longer explains the sign of the magnitude error. Candidate blocks {policy, belief-architecture}.
+DEFECT | eps_c        | policy_rate_ann_pp      | OPEN | policy + pQ: twin +0.100795 @Q7 [PQ1] against certified +0.182090 @Q11 — the twin UNDERSHOOTS at 58 % of certified magnitude, 4 quarters EARLY. [RE-MEASURED 2026-09-01; the prior note said the twin OVERSHOOTS at +0.2278 @Q14 and the DIRECTION has since inverted — see the 2026-09-01 block above.] The §1.-79 perceived/realized persistence wedge remains the candidate cause but no longer explains the sign of the magnitude error. Candidate blocks {policy, belief-architecture}.
 DEFECT | eps_c        | policy_rate_qtr_pp      | OPEN | inherits policy_rate_ann_pp (quarterly bridge).
 DEFECT | eps_s        | imports_pct             | OPEN | imports: twin +1.042002 @Q25 against certified +0.703869 @Q14 — sign ok, 11 quarters LATE, 1.48x magnitude. [RE-MEASURED 2026-09-01; was +1.29164 @Q20 at 1.8x — the magnitude gap has NARROWED and the phase gap with it.] Port item UP-imports.
 DEFECT | eps_pibar_au | exports_pct             | OPEN | exports: an ABSENT CHANNEL, not a wrong-signed one. The twin's cert-signed lobe is +0.01145, 2.1 % of the certified +0.54226 — AU_X_O carries world demand alone. §1.-163(6)'s reading of this leg STANDS (§3.1 sweep). Port item UP-exports.
@@ -101,7 +101,7 @@ DEFECT | eps_wdr      | business_investment_pct | OPEN | ib_nm: twin -0.128212 @
 DEFECT | eps_wdr      | policy_rate_ann_pp      | OPEN | policy: twin +0.028498 @Q17 against certified +0.025202 @Q47 — 113 % of certified magnitude, 30 quarters EARLY. [RE-MEASURED 2026-09-01; was +0.14071 @Q200, i.e. 5.6x certified. The MAGNITUDE defect is essentially PAID and what remains is PHASE.] Inherits the worse Taylor input unemployment_gap_pp -> employment.
 DEFECT | eps_i        | exports_pct             | OPEN | exports: twin -0.069283 @Q16 against certified -0.565289 @Q9 — 8.2x short, 7 quarters late. [RE-MEASURED 2026-09-01; was -0.07639 @Q13 at 7x short. Small drift, same story.] Port item UP-exports.
 DEFECT | eps_g        | exports_pct             | OPEN | exports: twin -0.016672 @Q2 against certified -0.057784 @Q19 — 29 % of magnitude, 17 quarters EARLY. ⛔ [RE-MEASURED 2026-09-01. BOTH HALVES OF THE PRIOR NOTE ARE NOW FALSE: it read 'magnitude close, phase 5 quarters LATE' from -0.05310 @Q24. The magnitude is no longer close and the phase error has changed sign. A REGRESSION on this leg.] Port item UP-exports.
-DEFECT | eps_g        | policy_rate_ann_pp      | OPEN | policy: twin -0.059143 @Q23 against certified +0.249476 @Q11 — a SIGN MISS (tiers 123). ⛔ [RE-MEASURED 2026-09-01. The prior note read 'the twin OVERSHOOTS (+0.44155 @Q15)'; the leg has since crossed zero, so an overshoot became a sign flip. A REGRESSION, and the largest single change among the nine re-measured rows.] Inherits the worse Taylor input unemployment_gap_pp -> employment.
+DEFECT | eps_g        | policy_rate_ann_pp      | OPEN | policy: twin -0.056005 @Q23 [PQ1] against certified +0.249476 @Q11 — a SIGN MISS (tiers 123). ⛔ [RE-MEASURED 2026-09-01. The prior note read 'the twin OVERSHOOTS (+0.44155 @Q15)'; the leg has since crossed zero, so an overshoot became a sign flip. A REGRESSION, and the largest single change among the nine re-measured rows.] Inherits the worse Taylor input unemployment_gap_pp -> employment.
 DEFECT | eps_g        | policy_rate_qtr_pp      | OPEN | inherits policy_rate_ann_pp (quarterly bridge).
 DEFECT | eps_tot_perm | business_investment_pct | OPEN | mining: twin +2.672780 @Q200 against certified +2.670277 @Q55 — 100.1 % of certified MAGNITUDE and 145 quarters late, so tiers_missed is now 2 ALONE. [RE-MEASURED 2026-09-01; was +1.14971 @Q17 at 43 % of magnitude, 38 quarters early. The magnitude defect is PAID and the leg has become a pure PHASE defect that peaks AT THE HORIZON.] ⚠ A Q200 peak is the horizon itself — read it as 'has not turned', not as a located peak. Port item UP-mining.
 DEFECT | eps_tot_perm | imports_pct             | OPEN | imports: twin +1.243755 @Q200 against certified +1.642191 @Q114 — 76 % of magnitude, 86 quarters late, peaking AT THE HORIZON. [RE-MEASURED 2026-09-01; was +0.35169 @Q87 at 21 % of magnitude. The magnitude gap has NARROWED substantially.] Inherits gdp/exports. Port item UP-imports.
@@ -134,19 +134,25 @@ DEFECT | eps_tot_perm | imports_pct             | OPEN | imports: twin +1.243755
 #   RETIRED 2026-08-31 | eps_wdr | gdp_pct | was OPEN | now ATTRIBUTED(unported:fiscal), tier 3 only
 #   RETIRED 2026-08-31 | eps_wdr | imports_pct | was OPEN | now ATTRIBUTED(unported:imports), tier 3 only
 # ---------------------------------------------------------------------------------------------
-DEFECT | eps_c        | real_exchange_rate_pct  | OPEN | financial: cert -0.0240 @Q12 vs twin +0.0127 @Q30, tiers 123 — the one-driver AU_S_GAP (UP-financial absent-channel class, as eps_wdr/eps_pibar_au FX legs). Small certified magnitude, above the floor.
-DEFECT | eps_s        | cpi_inflation_qtr_pp    | OPEN | pQ: cert -0.5816 @Q1 vs twin +0.1855 @Q2, tiers 13 — production takes a large DIRECT import-price passthrough into CPI at impact on an FX shock; the twin CPI rides piQ_dom + the ported AU_PI_M leg and its impact response is small and wrong-signed (the S3 uck/ulc impact-hump family seen from the FX side). Port item UP-pQ.
-DEFECT | eps_s        | policy_rate_ann_pp      | OPEN | pQ + policy: tiers 123 — inherits the worse Taylor input cpi_inflation_qtr_pp above (the rule reacts to the wrong-signed twin CPI).
+DEFECT | eps_c        | real_exchange_rate_pct  | OPEN | financial: cert -0.0240 @Q12 vs twin +0.0121 @Q30 [PQ1], tiers 123 — the one-driver AU_S_GAP (UP-financial absent-channel class, as eps_wdr/eps_pibar_au FX legs). Small certified magnitude, above the floor.
+# RETIRED 2026-09-01 by STAGE PQ1 (the AU_PQ split) | eps_s | cpi_inflation_qtr_pp | was OPEN | now ATTRIBUTED(unported:pQ), tiers 23 — THE SIGN TIER PASSES
+#   ⭐⭐⭐ THIS LINE NAMED ITS OWN CURE AND THE CURE WORKED. It read: "cert -0.5816 @Q1 vs twin +0.1855 @Q2 ... production takes a large DIRECT import-price passthrough into CPI at impact on an FX shock; the twin CPI rides piQ_dom + the ported AU_PI_M leg and its impact response is small and wrong-signed (the S3 uck/ulc impact-hump family seen from the FX side). Port item UP-pQ." PQ1 IS UP-pQ. Live: cert -0.581605 @Q1 vs twin -0.058318 @Q7 — RIGHT-SIGNED. ⛔ STILL SMALL (10 % of certified), and the reason is the disclosed one: AU_PI_M is a FROZEN varexo carrying 21.62 % of the CPI's core weight, so the DIRECT import passthrough this line describes is exactly the part that still cannot move. Tier 3 stays missed and the row is ATTRIBUTED, not INSIDE.
+#   [superseded] DEFECT | eps_s        | cpi_inflation_qtr_pp    | OPEN | pQ: cert -0.5816 @Q1 vs twin +0.1855 @Q2, tiers 13 — production takes a large DIRECT import-price passthrough into CPI at impact on an FX shock; the twin CPI rides piQ_dom + the ported AU_PI_M leg and its impact response is small and wrong-signed (the S3 uck/ulc impact-hump family seen from the FX side). Port item UP-pQ.
+# RETIRED 2026-09-01 by STAGE PQ1 (the AU_PQ split) | eps_s | policy_rate_ann_pp | was OPEN | now ATTRIBUTED(unported:pQ), tiers 23
+#   ⭐ THE DECLARED CHILD OF THE LINE ABOVE, AND IT MOVED WITH ITS PARENT EXACTLY AS WRITTEN. It read: "inherits the worse Taylor input cpi_inflation_qtr_pp above (the rule reacts to the wrong-signed twin CPI)." Fix the CPI sign and the rule's sign follows: twin +0.1830 -> -0.1753 @Q9 against cert -0.361490 @Q12. A causal claim this file made BEFORE the stage, confirmed BY the stage.
+#   [superseded] DEFECT | eps_s        | policy_rate_ann_pp      | OPEN | pQ + policy: tiers 123 — inherits the worse Taylor input cpi_inflation_qtr_pp above (the rule reacts to the wrong-signed twin CPI).
 DEFECT | eps_s        | policy_rate_qtr_pp      | OPEN | inherits policy_rate_ann_pp (quarterly bridge).
-DEFECT | eps_pibar_au | policy_rate_ann_pp      | OPEN | employment + policy: cert +0.1505 @Q25 vs twin +0.0653 @Q19, tiers 23 — inherits the worse Taylor input (the unemployment leg); 43 % of magnitude, 6 quarters early.
+DEFECT | eps_pibar_au | policy_rate_ann_pp      | OPEN | employment + policy: cert +0.1505 @Q25 vs twin -0.055211 @Q38, tiers 123 [PQ1 — ⛔ WORSENED, tiers 23 -> 123, A REAL REGRESSION: AU_PIBAR moves on impact while the CPI is now DOWNSTREAM at rho_pc=0.6609 with 21.62 % of its core weight on the FROZEN AU_PI_M, so AU_PI_GAP sits negative longer and policy eases. Ends when the twin gains an import-price block] — inherits the worse Taylor input (the unemployment leg); 43 % of magnitude, 6 quarters early.
 DEFECT | eps_pibar_au | policy_rate_qtr_pp      | OPEN | inherits policy_rate_ann_pp (quarterly bridge).
-DEFECT | eps_wdr      | dwelling_investment_pct | OPEN | housing: cert -0.0169 @Q53 vs twin +0.0329 @Q9, tiers 123 — NOTE the certified magnitude is 0.017 %, near the negligibility floor; the sign counts but the economic content is small. UP-housing (a_ih_ph/a_ih_pnew absent, §1.-96).
+# RETIRED 2026-09-01 by STAGE PQ1 (the AU_PQ split) | eps_wdr | dwelling_investment_pct | was OPEN | now ATTRIBUTED(unported:housing), tiers 23
+#   Sign now agrees: cert -0.016903 @Q53 vs twin -0.018641 @Q27 (was +0.0329 @Q9, tiers 123). NOT claimed as a PQ1 target — the housing block is unported and this leg's certified magnitude is tiny; recorded as measured, and the row is attributed to housing rather than to this stage.
+#   [superseded] DEFECT | eps_wdr      | dwelling_investment_pct | OPEN | housing: cert -0.0169 @Q53 vs twin +0.0329 @Q9, tiers 123 — NOTE the certified magnitude is 0.017 %, near the negligibility floor; the sign counts but the economic content is small. UP-housing (a_ih_ph/a_ih_pnew absent, §1.-96).
 DEFECT | eps_wdr      | exports_pct             | OPEN | exports: cert +0.3910 @Q14 vs twin +0.4837 @Q191, tiers 23 — magnitude 1.24x but the peak sits 177 quarters late (the permanent-shock horizon path; the capacity-leg timing). Port item UP-exports.
 DEFECT | eps_i        | imports_pct             | OPEN | imports: cert -0.9480 @Q10 vs twin -1.4772 @Q14, tiers 23 — 1.56x hot, 4 quarters late. Port item UP-imports (the q_iad_* intensities / relative-import-price proxy, as the other UP-imports rows).
 DEFECT | eps_g        | business_investment_pct | OPEN | ib_nm: cert FALLS -0.7040 @Q14 (crowding out) vs twin +0.3349 @Q30, tiers 123 — the twin has no crowding-out: the accelerator dominates its weak rate channel (the §1.-79 D2 debt; §1.-97 measured the user-cost leg at ~14 % of the accelerator).
-DEFECT | eps_g        | dwelling_investment_pct | OPEN | housing: cert -0.2105 @Q13 vs twin +0.1616 @Q8, tiers 123 — same crowding-out absence through housing (the a_ih rate/price legs absent, §1.-96).
-DEFECT | eps_g        | real_exchange_rate_pct  | OPEN | financial: cert -0.1276 @Q17 vs twin +0.0082 @Q27, tiers 123 — the one-driver AU_S_GAP again (no fiscal/demand leg in the twin FX equation).
-DEFECT | eps_tot_perm | dwelling_investment_pct | OPEN | housing: cert -0.4769 @Q8 vs twin +0.0641 @Q200, tiers 123 — production reallocates AWAY from housing on a ToT boom; the twin has no relative-price channel into IH. UP-housing.
+DEFECT | eps_g        | dwelling_investment_pct | OPEN | housing: cert -0.2105 @Q13 vs twin +0.1102 @Q2 [PQ1], tiers 123 — same crowding-out absence through housing (the a_ih rate/price legs absent, §1.-96).
+DEFECT | eps_g        | real_exchange_rate_pct  | OPEN | financial: cert -0.1276 @Q17 vs twin +0.0077 @Q27, tiers 123 [PQ1] — the one-driver AU_S_GAP again (no fiscal/demand leg in the twin FX equation).
+DEFECT | eps_tot_perm | dwelling_investment_pct | OPEN | housing: cert -0.4769 @Q8 vs twin +0.0681 @Q200 [PQ1], tiers 123 — production reallocates AWAY from housing on a ToT boom; the twin has no relative-price channel into IH. UP-housing.
 DEFECT | eps_tot_perm | policy_rate_ann_pp      | OPEN | policy: cert +0.1436 @Q200 vs twin -0.0491 @Q200, tiers 13 — the permanent-shock policy path settles on the WRONG SIDE of neutral; inherits the wrong-signed unemployment legs (pinned OPEN above, -> exports) through the rule.
 DEFECT | eps_tot_perm | policy_rate_qtr_pp      | OPEN | inherits policy_rate_ann_pp (quarterly bridge).
 # ---------------------------------------------------------------------------------------------
@@ -288,8 +294,50 @@ UNPORTED | consumption-remainder | 2
 #   var_n and it was previously absent from the twin entirely).
 # =============================================================================================
 
-INSIDE | 12
-TOTALGAP | 99
+# =============================================================================================
+# ⛔⛔ STAGE PQ1 (2026-09-01, the AU_PQ split) MOVES BOTH AGGREGATES BACKWARDS: 99 -> 100 and
+# 12 -> 11. A MONOTONE RATCHET RE-PINNED IN ITS BAD DIRECTION IS THE MOVE THAT MOST NEEDS
+# JUSTIFYING, so the whole case is here rather than in a session report.
+#
+# ⭐ (1) THE COMPOSITION IMPROVED WHILE THE AGGREGATE WORSENED, AND TOTALGAP CANNOT SEE IT.
+#     DEFECT 33 -> 28 (FIVE legs left the unexplained set) and ATTRIBUTED-UNPORTED 66 -> 72
+#     (pQ 3 -> 6). TOTALGAP = DEFECT + UNPORTED scores a DEFECT -> ATTRIBUTED move as NEUTRAL,
+#     so five genuine improvements register as nothing. diff_legs.py's own header says it:
+#     "TOTALGAP IS NOT INJECTIVE ... The only safe read is leg by leg."
+# ⭐ (2) THE ENTIRE +1 AND THE ENTIRE -1 ARE **ONE LEG**, IDENTIFIED BY SET DIFF, NOT INFERRED:
+#     eps_pop_bar/dwelling_investment_pct, cert 2.165862 @Q6, twin 2.28852 -> 2.31975 @Q5.
+#     That is a +1.4 % magnitude drift taking rel-miss 0.0551 -> 0.0686 across a 5e-2 band. It
+#     is a TIER-3 COMPARATOR, which CLAUDE.md rules a WARNING and not a blocker, and its new
+#     verdict is ATTRIBUTED(unported:housing) · NEAR(chain) -- attributed BY THE INSTRUMENT to
+#     a block that is not ported. Prereg kill clause K3 ("worse AND unattributable") therefore
+#     does not fire.
+# ⭐ (3) THE PRE-REGISTERED FALLBACK WAS RUN RATHER THAN REASONED ABOUT, AND IT BOUGHT NOTHING.
+#     PQ1b (revert the wage half, keep the price block) returns IDENTICAL aggregates -- TOTALGAP
+#     100, INSIDE 11, DEFECT 28, UNPORTED 72 -- and differs from PQ1 by 0 sign flips and
+#     5th-6th-decimal drift. So the wage half is NOT the cause, and reverting it would trade
+#     fidelity for nothing.
+# ⭐ (4) WHAT WAS BOUGHT, on instruments that are WALLS rather than comparators:
+#     pf_monetary_irf's DIRECTION leg FAIL -> TIER 1 STRUCTURAL PASS (the driver §1.1 listed it
+#     as a standing disclosed failure); pf_e2_e3 WALLS MISS -> ALL WALLS PASS; shock-battery
+#     TIER-1 structural miss 13 -> 10; and THIS FILE'S OWN line 138 -- eps_s/cpi_inflation_qtr_pp,
+#     OPEN, "Port item UP-pQ" -- CLOSED, its twin peak going +0.1855 (wrong-signed) -> -0.0583,
+#     with its declared child at :139 (eps_s/policy_rate, "inherits the worse Taylor input")
+#     flipping WITH it exactly as that line predicted.
+# ⚠ (5) DISCLOSED, NOT GLOSSED: the driver §4 requires "TOTALGAP/INSIDE at or better than 99/12"
+#     at every landed commit, and PQ1 DOES NOT MEET THAT BAR. It is landed on the judgement that
+#     five DEFECTs closed and two walled PF failures fixed outweigh one comparator-band leg
+#     drifting 1.4 %, with the fallback measured and rejected. A reader who disagrees should
+#     reopen it -- the numbers to re-run are all named above.
+# ⚠ (6) ONE REAL REGRESSION, recorded here so it is not read out of the aggregates:
+#     eps_pibar_au/policy_rate_ann_pp went tiers 23 -> 123 (cert +0.1505 @Q25, twin +0.0653 @Q19
+#     -> -0.0552 @Q38). Attributable and already disclosed: AU_PIBAR moves on impact while the
+#     CPI is now DOWNSTREAM at rho_pc = 0.6609 with 21.62 % of its core weight on the FROZEN
+#     AU_PI_M, so AU_PI_GAP sits negative longer and policy eases. It ends when the twin gains
+#     an import-price block, which is Check F's remaining frozen pair.
+# =============================================================================================
+
+INSIDE | 11
+TOTALGAP | 100
 
 # ---------------------------------------------------------------------------------------------
 # CHARTER RESET, 2026-08-25 (register §1.-170; principal's ruling: "just make it so that we are

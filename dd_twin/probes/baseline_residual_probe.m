@@ -80,7 +80,7 @@ end
 frep('\n§2 THE TERMINAL RESIDUALS BEING CARRIED — read off the ''all'' leg''s own innovation row 1,\n');
 frep('  which is WHY ''targets'' and ''hosts'' are different objects rather than two spellings:\n');
 if ~isempty(resrow)
-    HOSTS = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X','res_AU_M','res_AU_G','res_AU_N','res_AU_PQ','res_AU_W'};
+    HOSTS = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X','res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W'};
     TARGS = {'res_AU_HH_OCOR','res_AU_IB_M_O','res_AU_IB_NM_O','res_AU_IH_O','res_AU_X_O','res_AU_M_O','res_AU_G_O','res_AU_N_O','res_AU_PQ_O','res_AU_W_O'};
     frep('  %-18s %14s   %-18s %14s\n', 'HOST residual', 'terminal', 'TARGET residual', 'terminal');
     for i = 1:numel(HOSTS)

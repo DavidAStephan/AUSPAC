@@ -206,13 +206,18 @@ AU_PQ  = T.au_cpi;
 % EXPENDITURE deflator and pQ_level_nm is a VALUE-ADDED price. They differ by the import-price
 % wedge, and no quarterly AU series closes that gap. A ruled cap, and still a cap.
 %
-% ⛔⛔ IT IS BUILT INERT AND NOTHING READS IT YET, DELIBERATELY. Wiring it is a SPLIT of AU_PQ's
-% double duty (§1.-251): AU_PQ is CORRECT as a CPI where AU_PIBAR and AU_PI_GAP read it, and
-% WRONG as a VA deflator where consumption_joint.mod:2096's PAC equation and AU_RW_L read it.
-% That split moves a live keystone and every leg with it, so it is a stage of its own. Landing
-% the SERIES separately is what makes the later swap attributable: `diff_legs` must report
-% 136 legs IDENTICAL on THIS commit, which proves the data introduction moved nothing, so when
-% the swap moves legs nobody has to wonder which change did it.
+% ⭐⭐⭐ [superseded 2026-09-01, STAGE PQ1] IT IS NO LONGER INERT. This paragraph used to read
+% "IT IS BUILT INERT AND NOTHING READS IT YET, DELIBERATELY", and twin_claims_pin.txt:319 pinned
+% that claim SCOPED with a STATED EXPIRY: "the whole point of AU_PQ_NM is that a later stage will
+% give it readers. When it does, this claim becomes FALSE, the comment must be rewritten at the
+% site, and this pin line must be RETIRED rather than re-hashed." That stage is PQ1 and this is
+% that rewrite; the pin line is retired in the same commit.
+% ⭑ AU_PQ_NM IS NOW ENDOGENOUS and hosts the price PAC equation (blocks/prices.mod AU_PRICE_PAC),
+% and it is read by AU_CPI, AU_RW_L and AU_W_O. AU_PQ keeps the duties that ARE a CPI's --
+% AU_PIBAR, AU_PI_GAP and AU_HH_DIR -- and gains production's own pi_c law (au_pac.mod:3063).
+% ⭑ THE INERT LANDING DID ITS JOB: because §1.-251 introduced the SERIES alone and `diff_legs`
+% reported 136 legs IDENTICAL on that commit, every leg PQ1 moves is attributable to the SWAP and
+% not to the data. That is why the two were separated.
 % ⚠ NOT `P`: this script already binds `P` to the manual/ABS panel and reads it again at
 % AU_X/AU_M/AU_G and the TWI, all BELOW this line. Shadowing it here would have handed those
 % four reads a table with no such columns. Caught before the first run; named PDEF instead.

@@ -31,7 +31,12 @@
 rng(20260820, 'twister');
 
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
-dbase.AU_PQ_tmp = log(dbase.AU_PQ);   % the O-target block is written in logs
+% ⭑⭑⭑ PQ1 -- THE REGRESSAND IS AU_PQ_NM, NOT AU_PQ, AND THIS ONE LINE IS WHY THE ECM IS
+% LEVEL-CONSISTENT. au_price_tar_const is estimated as the mean of (regressand - unit labour
+% cost); the host error-corrects on AU_PQ_TARGET(-1) - log(AU_PQ_NM(-1)). Leaving this on the CPI
+% while the host moved to the VA deflator would centre the markup on one series and correct the
+% other -- a level offset of log(CPI/dfd), which drifts +0.0834 %/q across the sample (PREREG M1).
+dbase.AU_PQ_tmp = log(dbase.AU_PQ_NM);   % the O-target block is written in logs
 
 % §1.-97 STATE PORT: the inflation-gap weight is READ from the compiled production model
 % and never typed (consumption.m:21's convention — the §1.-90 lesson is that a typed
@@ -56,7 +61,38 @@ port_new = struct( ...
     'au_pq_ygap_sr', pprod('b2_pQ') / pprod('w_qn_nm') / 100, ...     % aggregate->non-mining, then percent->fraction
     'au_pq_uck_sr',  pprod('gamma_uck_nm') / 100);                    % percent/q -> fraction
 
-ok       = find(isfinite(dbase.AU_PQ.data) & isfinite(dbase.AU_COE.data) ...
+% ---- PQ1: production's pi_c law (au_pac.mod:3063), READ and never typed. All five are 1:1 --
+% every term of that equation is PERCENT in production and every term of the twin's AU_CPI is
+% PERCENT too, so NO bridge belongs here; the two *100 the twin needs are in the .mod, on the
+% log-difference terms, and visible there.
+port_pc = struct( ...
+    'au_pc_rho',       pprod('rho_pc'), ...
+    'au_pc_omega',     pprod('omega_pc'), ...
+    'au_pc_w_nm',  pprod('w_c_nm_core'), ...
+    'au_pc_w_nmk', pprod('w_c_nmk_core'), ...
+    'au_pc_gst',    pprod('alpha_GST'));
+
+% ⭑⭑⭑ CONTROL PQ1-D — THE WEIGHTS SUM TO ONE. This is the property that gives the CPI a steady
+% state equal to every other deflator's, and it is asserted rather than trusted because without
+% it the model has NO BGP and every wall the battery reports would be measuring a drifting
+% object. It is production's own arithmetic (0.8484 + 0.1516 = 1.0000 exactly), so a failure here
+% means production moved and this port must be re-derived, not patched.
+pc_sum = (1 - port_pc.au_pc_omega)*(port_pc.au_pc_w_nm + port_pc.au_pc_w_nmk) ...
+         + port_pc.au_pc_omega;
+assert(abs(pc_sum - 1) < 1e-12, ['prices PQ1-D FIRED: the CPI law''s weight nests sum to ' ...
+    '%.16g, not 1. (1-omega_pc)*(w_c_nm_core + w_c_nmk_core) + omega_pc must be exactly 1 or ' ...
+    'the CPI has no steady state. Re-derive the port against the compiled production model.'], pc_sum);
+
+% ⚠ CONTROL PQ1-E IS **NOT** HERE, AND THE REASON IS A TRAP THIS FILE ALREADY ENCODES.
+% pval() and set_param_value() read the COMPILED M_, which does not exist yet at this point in
+% the script — this section only DERIVES the port from model_object.json. port_new above is
+% structured the same way for the same reason: its struct is built here and its
+% assert-then-apply loop runs ~600 lines below, after the block has compiled. PQ1-E follows
+% port_new exactly. (First pass put the loop here and the pilot ABORTED with
+% "pval: no compiled parameter named au_pc_rho" — kept in the record rather than quietly fixed.)
+
+ok       = find(isfinite(dbase.AU_PQ.data) & isfinite(dbase.AU_PQ_NM.data) ...   % PQ1: the new host
+              & isfinite(dbase.AU_COE.data) ...
               & isfinite(dbase.AU_YER.data) & isfinite(dbase.AU_PIW_GAP.data) ...
               & isfinite(dbase.AU_I_GAP.data) & isfinite(dbase.AU_Y_GAP.data) ...
               & isfinite(dbase.AU_YHAT_NM.data) ...
@@ -644,6 +680,17 @@ dyn_ols(dbase, {}, {'AU_PQ_O'},     {}, {{'au_pq_o_drift', 'au_pq_o_ar_L1'}}, ra
 % one of these numbers that must be typed at all.
 % The two NEW host legs, same placeholder-assert-then-apply convention. They are NOT in
 % pac_params, so nls holds them fixed here while it fits the three native comparators.
+% ⭑ CONTROL PQ1-E — the five pi_c coefficients are READ, not typed. Same placeholder-assert-then-
+% apply convention as port_new immediately below, and run in the same place for the same reason:
+% the compiled M_ exists only from here. They are NOT in pac_params, so nls holds them fixed.
+for fn = fieldnames(port_pc)'
+    rel_pc = abs(pval(fn{1}) - port_pc.(fn{1})) / max(abs(port_pc.(fn{1})), eps);
+    assert(rel_pc < 1e-3, ['prices PQ1-E FIRED: the .mod placeholder %s = %.12g is %.3e ' ...
+        'relative from the compiled production value (%.12g) — that is a typo, not rounding'], ...
+        fn{1}, pval(fn{1}), rel_pc, port_pc.(fn{1}));
+    set_param_value(fn{1}, port_pc.(fn{1}));
+end
+
 port_new_typed = struct();
 for fn = fieldnames(port_new)'
     port_new_typed.(fn{1}) = pval(fn{1});
@@ -659,7 +706,7 @@ end
 % variable itself has to be on the database before NLS — it is an endogenous defined
 % by the target equation, so equation.evaluate builds it from the pieces just fitted.
 dbase = equation.evaluate(dbase, {'AU_PQ_TARGET'});
-dbase.res_AU_PQ = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_PQ');
+dbase.res_AU_PQ_NM = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_PQ_NM');
 pac.initialize('pac_pq');
 pac.update.expectation('pac_pq');
 pac.estimate.nls('AU_PRICE_PAC', eparams_p, dbase, rangePAC, 'annealing');
@@ -994,9 +1041,16 @@ fprintf(fid, '  CONTROL C-C2 (alpha_pib == 0 AND b_ECM_pib ~= 0, BOTH directions
 fprintf(fid, '    alpha_pib = %+.16g (the OMITTED leg is a true zero)\n', pprod('alpha_pib'));
 fprintf(fid, '    b_ECM_pib = %+.16g (the DROPPED leg is a true debt -- why this row is PARTIAL)\n', pprod('b_ECM_pib'));
 fprintf(fid, '  ⛔ THE DROPPED LEG: b_ECM_pib*(p_IB_star_level(-1) - p_IB_level(-1)). Its target\n');
-fprintf(fid, '  (au_pac.mod:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level and the twin\n');
-fprintf(fid, '  has NO VA DEFLATOR -- the impossibility that already refused pQ_level_nm_cyc and\n');
-fprintf(fid, '  rp_k. Trap 11''s boundary: DROP, not write out, and a dropped leg makes it PARTIAL.\n');
+fprintf(fid, '  (au_pac.mod:2313) is omega_pib*pQ_level_nm + (1-omega_pib)*p_M_level.\n');
+fprintf(fid, '  ⭐⭐ [superseded 2026-09-01, PQ1] THIS PARAGRAPH USED TO READ "and the twin has NO VA\n');
+fprintf(fid, '  DEFLATOR -- the impossibility that already refused pQ_level_nm_cyc and rp_k". THAT IS\n');
+fprintf(fid, '  NO LONGER TRUE: AU_PQ_NM is the twin''s VA deflator and it is now endogenous. BOTH\n');
+fprintf(fid, '  halves of p_IB_star_level therefore EXIST (AU_P_M_L paid the import half at STAGE 8\n');
+fprintf(fid, '  ITEM E), so this leg is no longer IMPOSSIBLE -- it is merely NOT YET WRITTEN.\n');
+fprintf(fid, '  ⛔ IT IS STILL DROPPED AND THE ROW IS STILL PARTIAL, and the reason has CHANGED from\n');
+fprintf(fid, '  an impossibility to a SCOPE decision: writing it is a new port with its own target,\n');
+fprintf(fid, '  history and controls, and PQ1 does not smuggle it in. Recorded so the next session\n');
+fprintf(fid, '  reads this as AVAILABLE WORK rather than as a closed impossibility.\n');
 fprintf(fid, '  ⛔ THE OMITTED LEG IS A DIFFERENT THING: alpha_pib*piQ at alpha_pib = 0. The twin\n');
 fprintf(fid, '  has no piQ NAME (AU_PI_GAP + AU_PIBAR is a CPI-for-VA SUBSTITUTION), so writing it\n');
 fprintf(fid, '  would import a SUBST for zero numerical content -- the AU_YHAT_DW_GAP/psi_dw\n');
@@ -1085,7 +1139,77 @@ fprintf(fid, '  ⛔ au_rho_pg and au_prod_pub are ZERO and are WRITTEN OUT, not 
 fprintf(fid, '  (trap 11), so the equations keep production''s shape and T13-C3b can fire.\n');
 
 fprintf(fid, '\nPRICES BLOCK: PORTED\n');
+% ⭑⭑⭑ PQ1 — THE PROVENANCE BLOCK FOR THE CPI LAW. Check V FAILED on the first pass with all
+% five of these listed as SILENT PORTS ("LIVE parameter with NO provenance tag in any block
+% report"), which is §1.-176's lesson and this block's own recorded history — the AU_TAU_GST
+% constants were caught the same way. A parameter that reaches the joint model without a tagged
+% provenance line is indistinguishable from one somebody typed.
+fprintf(fid, '\n=== STAGE PQ1: production''s pi_c law (au_pac.mod:3063) — PORTED, READ not typed ===\n');
+fprintf(fid, '  %-24s = %+.10f   <- production rho_pc\n',       'au_pc_rho',   pval('au_pc_rho'));
+fprintf(fid, '  %-24s = %+.10f   <- production omega_pc\n',     'au_pc_omega', pval('au_pc_omega'));
+fprintf(fid, '  %-24s = %+.10f   <- production w_c_nm_core\n',  'au_pc_w_nm',  pval('au_pc_w_nm'));
+fprintf(fid, '  %-24s = %+.10f   <- production w_c_nmk_core\n', 'au_pc_w_nmk', pval('au_pc_w_nmk'));
+fprintf(fid, '  %-24s = %+.10f   <- production alpha_GST\n',    'au_pc_gst',   pval('au_pc_gst'));
+fprintf(fid, '  worst |twin - production| = %.3e  (CONTROL PQ1-E, threshold 1e-3 relative)\n', ...
+        max([abs(pval('au_pc_rho')-pprod('rho_pc')), abs(pval('au_pc_omega')-pprod('omega_pc')), ...
+             abs(pval('au_pc_w_nm')-pprod('w_c_nm_core')), abs(pval('au_pc_w_nmk')-pprod('w_c_nmk_core')), ...
+             abs(pval('au_pc_gst')-pprod('alpha_GST'))]));
+fprintf(fid, '  ⛔ THE TWIN-SIDE SPELLING IS au_pc_* AND NOT production''s, because CHECK D FAILED:\n');
+fprintf(fid, '  au_rho_pc sits inside the existing au_rho_pcom, and au_w_c_nm_core/au_w_c_nmk_core\n');
+fprintf(fid, '  contain the existing au_w_c. Renamed rather than pinned — the pin is for collisions\n');
+fprintf(fid, '  that CANNOT be avoided, and these can.\n');
+fprintf(fid, '  ⛔ THE DROPPED LEG: b_ECM_pc*(p_C_star_level(-1) - p_C_level(-1)). p_C_star_level\n');
+fprintf(fid, '  (au_pac.mod:2306) is (1-omega_pc)*pQ_level_nm + omega_pc*p_M_ne_level, and the twin''s\n');
+fprintf(fid, '  AU_P_M_L is production''s p_M_level (:2302, the COMPOSITE pi_m), a DIFFERENT object\n');
+fprintf(fid, '  from p_M_ne_level (:3059, the NON-ENERGY rate). Substituting a composite into a LEVEL\n');
+fprintf(fid, '  ANCHOR is the mining-pcom_gap class, so the leg is DROPPED and pi_c lands PARTIAL.\n');
+fprintf(fid, '  b_ECM_pc = %+.4f is NOT zero, so this is a real debt (§6.1''s INVERSE error class).\n', pprod('b_ECM_pc'));
+fprintf(fid, '  ⚠⚠ AU_PI_M IS A FROZEN VAREXO, so au_pc_omega = %.4f — %.2f %%%% of the CPI''s core\n', ...
+        pval('au_pc_omega'), 100*pval('au_pc_omega'));
+fprintf(fid, '  weight — CANNOT MOVE ON ANY SHOCK. This is the largest disclosed cost of PQ1 and it\n');
+fprintf(fid, '  was PRE-REGISTERED as prediction P3''s mechanism, not discovered afterwards.\n');
+
 fclose(fid);
+
+% ======================================================================
+% ======================================================================
+% ⭑⭑⭑ PQ1 — THE CPI LAW'S RESIDUAL HISTORY, BUILT FROM THE LAW ITSELF.
+% Built here rather than left to calibrateresiduals so that (a) the block's dbase carries the
+% name, (b) the residual is REPRODUCIBLE from the written equation rather than from a solver, and
+% (c) its MEAN is reportable — that mean is PREREG prediction P4 and it is the number that decides
+% whether res_AU_PQ_C must be carried in projection at all.
+% ⚠ FRACTION THROUGHOUT, matching the .mod exactly: the two log-difference legs are fraction
+% already and the three PERCENT inputs each carry their own visible /100. If this construction and
+% the equation ever disagree on a bridge, CONTROL PQ1-F below is what says so.
+pcq   = [NaN; diff(log(dbase.AU_PQ.data))];       % CPI inflation, FRACTION per quarter
+pnmq  = [NaN; diff(log(dbase.AU_PQ_NM.data))];    % VA-deflator inflation, FRACTION per quarter
+rhs_c = pval('au_pc_rho')*[NaN; pcq(1:end-1)] ...
+      + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*pnmq ...
+                                  + pval('au_pc_w_nmk')*dbase.AU_PI_G.data/100 ) ...
+                                  + pval('au_pc_omega')*dbase.AU_PI_M.data/100 ) ...
+      + pval('au_pc_gst')*dbase.AU_TAU_GST_GAP.data/100;
+resc  = pcq - rhs_c;
+dbase.res_AU_PQ_C = dseries(resc, dbase.dates(1), 'res_AU_PQ_C');
+
+% ⭑ CONTROL PQ1-F — the constructed history SATISFIES the written law to machine precision. This
+% is the E-C6 / T13-C1 idiom: a residual that does not reconstruct its own equation means the .mod
+% and this script have drifted apart, which is the one failure a solver would silently absorb.
+fin_c = isfinite(resc);
+chk_c = max(abs(pcq(fin_c) - (rhs_c(fin_c) + resc(fin_c))));
+assert(chk_c < 1e-12, ['prices PQ1-F FIRED: the constructed res_AU_PQ_C does not reconstruct ' ...
+    'AU_CPI (max |resid| = %.3e). The .mod equation and this construction have diverged.'], chk_c);
+
+% ⭑ CONTROL PQ1-G — the residual is NOT weightless and NOT a constant. A zero-mean result would
+% say the deflator wedge does not exist, which the data denies (PREREG M1: +0.0834 %/q); a
+% zero-VARIANCE result would say the CPI law fits history exactly, which would mean it had been
+% written as an identity by mistake.
+mean_c = mean(resc(fin_c));  std_c = std(resc(fin_c));
+assert(std_c > 0, 'prices PQ1-G FIRED: res_AU_PQ_C has zero variance — AU_CPI is an identity');
+fprintf(['PQ1 prices: res_AU_PQ_C built from the law (FRACTION units). mean %+.8f = %+.6f %%/q ' ...
+         '(PREREG P4 predicted +0.0232 +/- 0.010 %%/q), sd %+.6f %%/q, long-run CPI-inflation ' ...
+         'equivalent %+.6f %%/q; reconstruction %.3e\n'], mean_c, 100*mean_c, 100*std_c, ...
+         100*mean_c/(1 - pval('au_pc_rho')), chk_c);
+% ======================================================================
 
 % ⚠ THE COMPOSITE TARGET'S OWN EQUATION MUST BE CHERRYPICKED EXPLICITLY (§1.-74).
 % The pe_* component auxiliaries come across automatically with the host, but the
@@ -1108,7 +1232,14 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % ---- T13 [G]: the government-deflator cascade. RULE 15 a fourth time.
      'AU_PI_W_NMK', 'AU_PI_G', 'AU_P_QG_L', 'AU_GN_L', ...
      ... % ---- T15 [G5]: the mining wage satellite. RULE 15 a fifth time.
-     'AU_PI_W_M'}, false);
+     'AU_PI_W_M', ...
+     ... % ---- PQ1: the CPI's own law. RULE 15 a sixth time -- and it is the sharpest instance
+     ... % yet, because AU_PQ is a KEYSTONE. Omitted, aggregate() would resolve AU_PQ
+     ... % exogenous-from-dbase and AU_PIBAR, AU_PI_GAP and AU_HH_DIR would all read a frozen CPI
+     ... % while every stability and identity test passed trivially -- the AU_TAU_GST_LIVE defect
+     ... % below, on a variable the policy rule reads. CONTROL PQ1-C checks it from the compiled
+     ... % joint model rather than trusting this line.
+     'AU_CPI'}, false);
 % ⛔⛔⛔ AU_TAU_GST_LIVE WAS OMITTED ON THIS PORT'S FIRST PASS AND CHECK S CAUGHT IT -- the SECOND
 % time this exact block has paid for this exact class (see AU_PQ_HAT's note below, which records
 % the first). The joint model resolved AU_TAU_GST_GAP EXOGENOUS-FROM-DBASE, so production's

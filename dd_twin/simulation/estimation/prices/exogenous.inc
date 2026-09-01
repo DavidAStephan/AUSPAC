@@ -18,7 +18,9 @@ varexo
 	AU_PI_M
 	AU_PI_W_M
 	AU_PI_W_NMK
+	AU_PQ
 	AU_PQ_HAT
+	AU_PQ_NM
 	AU_PQ_O
 	AU_PROD_TR
 	AU_P_IB_L
@@ -44,7 +46,8 @@ varexo
 	res_AU_PI_IB
 	res_AU_PI_W_M
 	res_AU_PI_W_NMK
-	res_AU_PQ
+	res_AU_PQ_C
+	res_AU_PQ_NM
 	res_AU_PQ_O
 	res_b_pqhat
 	res_pq_taugst;

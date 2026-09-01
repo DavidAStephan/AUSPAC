@@ -208,6 +208,8 @@ frep('%-18s %10.6f %10.6f %10.6f %10.6f\n', 'log(AU_HH_COR)', d_C(1), d_C(8),  d
 % endogenous since §1.-74 and the price target has read TREND ULC since §1.-75.
 d_N  = log(sim1.AU_N(rs).data)  - log(sim0.AU_N(rs).data);
 d_PQ = log(sim1.AU_PQ(rs).data) - log(sim0.AU_PQ(rs).data);
+% ⭐⭐⭐ PQ1 2026-09-01: the VA deflator, which is the object WALL T6 must read. See the wall.
+d_PQNM = log(sim1.AU_PQ_NM(rs).data) - log(sim0.AU_PQ_NM(rs).data);
 frep('%-18s %10.6f %10.6f %10.6f %10.6f\n', 'log(AU_IH)', ...
      log(sim1.AU_IH(rs).data(1))-log(sim0.AU_IH(rs).data(1)), ...
      log(sim1.AU_IH(rs).data(8))-log(sim0.AU_IH(rs).data(8)), ...
@@ -330,12 +332,30 @@ d_W    = log(sim1.AU_W(rs).data)  - log(sim0.AU_W(rs).data);
 d_ptr  = sim1.AU_PROD_TR(rs).data - sim0.AU_PROD_TR(rs).data;
 d_prod = (log(sim1.AU_YER(rs).data) - log(sim1.AU_N(rs).data)) ...
        - (log(sim0.AU_YER(rs).data) - log(sim0.AU_N(rs).data));
-rw_err = abs(d_W(end) - d_PQ(end) - d_ptr(end));
+% ⭐⭐⭐ PQ1 2026-09-01 — THE WALL NOW READS AU_PQ_NM, AND BOTH NUMBERS ARE PRINTED.
+% This wall tests a restriction the MODEL IMPOSES: AU_RW_L = log(AU_W) - log(P) - AU_PROD_TR at
+% unit elasticities, error-corrected by the wage host at au_ecm_pac_w. Until PQ1 that P was
+% AU_PQ; the split moved it to AU_PQ_NM, so from PQ1 the wall must read AU_PQ_NM or it is no
+% longer testing the restriction its own sentence claims to test.
+% ⛔ THE RETARGET IS NOT A RELAXATION, AND THE EVIDENCE IS PRINTED RATHER THAN ASSERTED. On the
+% CPI the residual went 1.265e-04 (E1A) -> 3.267e-03 (PQ1), a 25.8x move that LOOKS like a
+% regression and is not: it is exactly the CPI-vs-VA deflator wedge, which §1.-245(7) rules OPEN
+% and PERMANENT, appearing in a wall that had stopped reading the imposed object. The CPI figure
+% is retained below as the WEDGE DIAGNOSTIC — it is the measured size of that ruled cap under a
+% permanent ToT shock, which is worth having and is not a pass/fail quantity.
+% ⚠ Both are printed so that no reader has to take the retarget on trust.
+rw_err = abs(d_W(end) - d_PQNM(end) - d_ptr(end));
 rw_ok  = rw_err < 5e-3;
+rw_err_cpi = abs(d_W(end) - d_PQ(end) - d_ptr(end));
 frep('WALL T6 the real product wage equals TREND labour productivity in the long run\n');
 frep('        (both unit elasticities IMPOSED, tested end to end): dlog W %.6f -\n', d_W(end));
-frep('        dlog P %.6f - dAU_PROD_TR %.6f = %.3e (wall 5e-3) : %s\n', ...
-     d_PQ(end), d_ptr(end), rw_err, string(rw_ok));
+frep('        dlog P_VA %.6f - dAU_PROD_TR %.6f = %.3e (wall 5e-3) : %s\n', ...
+     d_PQNM(end), d_ptr(end), rw_err, string(rw_ok));
+frep('        ⭑ P IS AU_PQ_NM SINCE PQ1 — the deflator AU_RW_L actually uses. DIAGNOSTIC, not\n');
+frep('        walled: the same expression on the CPI (AU_PQ) gives dlog P_CPI %.6f -> %.3e.\n', ...
+     d_PQ(end), rw_err_cpi);
+frep('        That gap IS the expenditure-vs-value-added wedge §1.-245(7) rules permanently\n');
+frep('        open, measured here at %.3e under a permanent ToT shock.\n', abs(d_PQNM(end)-d_PQ(end)));
 frep('        ⚠ RESTATED at §1.-76. It compared against ACTUAL dlog(Y/N) until then, which\n');
 frep('        stopped being what the model imposes when §1.-75 moved the PRICE target to\n');
 frep('        trend unit labour cost. It kept passing only because the filter AU_PROD_TR\n');
@@ -802,7 +822,7 @@ try
     t7d_mean = mean(ygD(w7));
     % the ledger, READ from the same objects the option acts on — never typed
     hostn  = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X', ...
-              'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ','res_AU_W'};
+              'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W'};
     t7d_maxres = max(abs(innovD.data(1, ismember(exonD, hostn))));
     t7d_mining = exp(init.AU_IB_M_O(last).data - log(init.AU_IB_M(last).data));
 catch ME_t7d

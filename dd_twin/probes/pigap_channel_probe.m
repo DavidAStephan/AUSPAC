@@ -16,7 +16,7 @@
 % it is about is a shock to INFLATION ITSELF.
 %
 % THE TWO LEGS:
-%   LEG 1  a one-off +1 %/q cost-push innovation to res_AU_PQ, shipped model
+%   LEG 1  a one-off +1 %/q cost-push innovation to res_AU_PQ_NM, shipped model
 %   LEG 2  the same shock with a_pQ_pi_w = 0 — the component's own counterfactual, the
 %          only honest control for "what does the component carry" (§1.-96)
 % and the reading is the DIFFERENCE IN PERSISTENCE, which is what indexation is for.
@@ -51,8 +51,8 @@ frep('  the 100 is the log-level -> %%/q bridge closing the loop through policy.
 
 T = 80;
 [init, innov0, exon, last] = twin_baseline(T);
-ishk = find(strcmp(exon, 'res_AU_PQ'));
-assert(~isempty(ishk), 'pigap_channel_probe: res_AU_PQ is not an exogenous of the joint model');
+ishk = find(strcmp(exon, 'res_AU_PQ_NM'));
+assert(~isempty(ishk), 'pigap_channel_probe: res_AU_PQ_NM is not an exogenous of the joint model');
 rs = (last+1):(last+T);
 shock = 0.01;                                  % +1 %/q one-off cost push (log units)
 X1 = innov0.data; X1(1, ishk) = X1(1, ishk) + shock;
@@ -77,7 +77,7 @@ end
 L1 = L{1}; L2 = L{2};
 
 q = [1 4 8 20 40 80];
-frep('§2 LEG 1 — SHIPPED, a one-off +1 %%/q cost push to res_AU_PQ\n');
+frep('§2 LEG 1 — SHIPPED, a one-off +1 %%/q cost push to res_AU_PQ_NM\n');
 frep('  %-18s %9s %9s %9s %9s %9s %9s\n', 'object','Q1','Q4','Q8','Q20','Q40','Q80');
 frep('  %-18s %9.5f %9.5f %9.5f %9.5f %9.5f %9.5f\n', 'AU_PI_GAP %/q', L1.pigap(q));
 frep('  %-18s %9.5f %9.5f %9.5f %9.5f %9.5f %9.5f\n', 'price LEVEL %',  L1.plev(q));

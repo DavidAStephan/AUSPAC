@@ -77,7 +77,11 @@ dbase{'res_AU_IB_M'}   = [];
 dbase{'res_AU_IB_NM'}  = [];
 dbase{'res_AU_IH'}     = [];
 dbase{'res_AU_N'}      = [];
-dbase{'res_AU_PQ'}     = [];
+dbase{'res_AU_PQ_NM'}     = [];
+% ⭑⭑⭑ PQ1: the CPI law's residual. It MUST be deleted here or calibrateresiduals never solves
+% for it, and the joint model launches with a CPI that does not fit its own history -- on a
+% variable AU_PIBAR, AU_PI_GAP and therefore the policy rule all read.
+dbase{'res_AU_PQ_C'}   = [];
 dbase{'res_AU_I10Y'}   = [];
 dbase{'res_AU_S_GAP'}  = [];
 dbase{'res_AU_W'}      = [];
@@ -139,14 +143,14 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 %             default and the shipped convention from §1.-105 to §1.-117.
 %   'targets' the O-target residuals (res_*_O and res_AU_HH_OCOR) carried from their terminal
 %             value; every other residual still zero
-%   'hosts_real'  the PAC host residuals EXCLUDING the nominal pair `res_AU_W` and `res_AU_PQ`
+%   'hosts_real'  the PAC host residuals EXCLUDING the nominal pair `res_AU_W` and `res_AU_PQ_NM`
 %             (§1.-109, rule DECISION_RULE_P7.md). ⚠ IT IS A WORKAROUND FOR AN UNPAID DEBT, NOT A
 %             PAYMENT OF ONE. PASS 6 measured that under the full 'hosts' carry the PF residual
 %             blows up on `AU_W_O` @Q397-400 and `AU_PQ_O` @Q400 — the WAGE-PRICE LOOP, at the end
 %             of a 400-quarter horizon — with |R| rising 5.5e4x while the scale moves 1.9x, so it
 %             is conditioning and not a normalisation artefact. That loop carries **D3, the
 %             disclosed nominal-level unit root**: wages are homogeneous in prices and prices in
-%             wages, and nothing pins the nominal LEVEL. Carrying `res_AU_W`/`res_AU_PQ` FOREVER
+%             wages, and nothing pins the nominal LEVEL. Carrying `res_AU_W`/`res_AU_PQ_NM` FOREVER
 %             injects a permanent nominal drift into a system with no nominal anchor.
 %   'hosts'   the PAC HOST residuals carried instead. ⚠ THIS IS THE ONE THE ARITHMETIC POINTS
 %             AT and the distinction is not cosmetic: each O-target series on the database is
@@ -270,11 +274,59 @@ if ~strcmp(res_carry, 'none')
         % different object (res_AU_YER closes the demand identity; res_AU_Y_GAP the gap
         % definition) and carrying those would move the accounting, not the disequilibrium.
         hosts = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X', ...
-                 'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ','res_AU_W'};
+                 'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W', ...
+                 ... % ⭑⭑⭑ PQ1 — AND THIS ONE IS CARRIED FOR A DIFFERENT REASON THAN THE OTHERS,
+                 ... % WHICH IS WHY IT IS COMMENTED SEPARATELY RATHER THAN APPENDED SILENTLY.
+                 ... % The nine above carry a LAUNCH DISEQUILIBRIUM. res_AU_PQ_C carries a
+                 ... % STRUCTURAL WEDGE that is RULED OPEN: §1.-245(7) ruled the
+                 ... % expenditure-vs-value-added gap between ABS DFD IPD and production's
+                 ... % pQ_level_nm PERMANENT and unclosable on Australian quarterly data. It is
+                 ... % measurable: over 1993Q1-2025Q4 the CPI grows 0.6631 %/q and dfd_ipd
+                 ... % 0.5796 %/q, a +0.0834 %/q wedge, which lands as a +0.0232 %/q mean in this
+                 ... % residual and a +0.0684 %/q long-run CPI-inflation equivalent once the
+                 ... % 1/(1-rho_pc) multiplier is applied. Zeroing it in projection would assert
+                 ... % the wedge closes, which the ruling says it does not.
+                 ... % ⛔⛔ AND THE JUSTIFICATION I FIRST WROTE HERE WAS WRONG. IT READ: "PREREG
+                 ... % CONTROL A runs the BGP coherence probe WITHOUT this entry and predicts the
+                 ... % transition wall BREAKS by >= 0.05 %/q." ⭐ THAT CONTROL CANNOT DISCRIMINATE,
+                 ... % and reading the code says so without running anything: bgp_coherence_probe.m:83
+                 ... % calls twin_baseline with res_carry='none', so the BGP probe carries NO
+                 ... % residual at all and never reaches this list. Its three walls passed at
+                 ... % 0.013/0.022/0.020 with NOTHING carried, which is consistent with the carry
+                 ... % being irrelevant to them rather than with my prediction.
+                 ... % ⭐ WHY THE STEADY STATE IS ACTUALLY SAFE — the reason that always held, and it
+                 ... % is arithmetic, not this carry: (1-omega_pc)*(w_c_nm_core+w_c_nmk_core)+omega_pc
+                 ... % = 1 EXACTLY, and AU_PI_M's mean is pi_ss_au BY CONSTRUCTION
+                 ... % (belief_core_dbase.m:112-125). CONTROL PQ1-D asserts the first at 1e-12.
+                 ... % ⭑ WHAT THE CARRY ACTUALLY CHANGES, per this file's own note above: a carried
+                 ... % residual is INERT for any exercise that DIFFERENCES two simulations (every
+                 ... % parity IRF -- it cancels) and decisive ONLY for the LEVEL, which is what WALL
+                 ... % T7 reads. So this entry is a LEVEL-exhibit choice and nothing else.
+                 ... % ⭑ IT IS KEPT ON THE DOCTRINE, NOT ON MY REFUTED ARITHMETIC: the nine residuals
+                 ... % above are carried because a launch gap is "a STANDING feature of the economy
+                 ... % the model does not represent" (the principal's DECISION_RULE_H.md clause 1
+                 ... % ruling, §1.-118/§1.-120). res_AU_PQ_C carries the expenditure-vs-value-added
+                 ... % wedge that §1.-245(7) rules PERMANENT and unclosable on AU quarterly data —
+                 ... % the same kind of object. Zeroing it would assert the wedge closes, which the
+                 ... % ruling says it does not. ⚠ Its measured size is +0.024272 %/q (PQ1-G).
+                 ... % ⚠ opts.pq1_control_a below still drops it, and remains useful as a LEVEL
+                 ... % sensitivity switch — which is the only thing it was ever able to test.
+                 'res_AU_PQ_C'};
+        % ⭐⭐⭐ PREREG CONTROL A — A NAMED SWITCH, NOT A RELAXED GUARD (driver §6). Setting
+        % opts.pq1_control_a = true DROPS res_AU_PQ_C from the carry set and nothing else. Its
+        % ONLY purpose is to make the justification for carrying it FALSIFIABLE: the PREREG
+        % predicts that without the carry the BGP transition wall BREAKS by >= 0.05 %/q (point
+        % estimate 0.0684, from the +0.024272 %/q residual mean and 1/(1-au_pc_rho)).
+        % ⛔ IF THIS CONTROL PASSES, THE ARITHMETIC IS WRONG AND THE CARRY MUST BE REMOVED --
+        % not kept. That is the whole point of writing it down before running it.
+        if isfield(opts, 'pq1_control_a') && opts.pq1_control_a
+            hosts = setdiff(hosts, {'res_AU_PQ_C'}, 'stable');
+            fprintf('⚠ PQ1 CONTROL A ACTIVE: res_AU_PQ_C is NOT carried.\n');
+        end
         if strcmp(res_carry, 'hosts_real')
             % ⚠ The NOMINAL pair dropped — see the D3 note above. Named, never inferred from a
-            % pattern: `res_AU_PQ` and `res_AU_W` are the two hosts whose loop has no nominal anchor.
-            hosts = setdiff(hosts, {'res_AU_W', 'res_AU_PQ'}, 'stable');
+            % pattern: `res_AU_PQ_NM` and `res_AU_W` are the two hosts whose loop has no nominal anchor.
+            hosts = setdiff(hosts, {'res_AU_W', 'res_AU_PQ_NM'}, 'stable');
         end
         sel = ismember(exon, hosts);
       otherwise

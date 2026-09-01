@@ -79,7 +79,9 @@ AU_RW_L
 ;
 
 varexo
-AU_PQ
+// ⭑ PQ1: the wage block now reads the VA deflator, not the CPI. AU_PQ is no longer
+// referenced by any equation here, so it is no longer declared.
+AU_PQ_NM
 AU_U_GAP
 AU_PROD_TR
 AU_PIBAR
@@ -136,8 +138,22 @@ model;
   diff(AU_W_O) = au_w_o_drift + au_w_o_ar_L1*diff(AU_W_O(-1)) + res_AU_W_O;
 
   // production's ln_rw_level (:3195), in logs, as a deviation from the estimated norm.
+  // ⭑⭑⭑ PQ1 -- THE DEFLATOR IS AU_PQ_NM. Production's rw_gap (au_pac.mod:3192) is
+  //   rw_gap = pi_w - piQ_dom - dln_prod
+  // i.e. the real PRODUCT wage, deflated by the VALUE-ADDED price, not by the CPI. AU_RW_L is
+  // its level (production's ln_rw_level, :3195), so it takes the same deflator. Until PQ1 the
+  // twin had no VA deflator and used AU_PQ, a CPI -- the substitution this stage exists to end.
+  // ⚠⚠ AND THE COST IS MEASURED AND PRE-REGISTERED, NOT DISCOVERED AFTERWARDS. Over
+  // 1993Q1-2025Q4 the proxy log(W) - log(P) - log(Y/N) drifts +0.090 pp/yr on the CPI and
+  // +0.424 pp/yr on dfd_ipd -- a total swing of +2.94 pp against +13.87 pp, and this is a LEVEL
+  // leg (au_ecm_pac_w*AU_RW_L(-1), loading 0.055). That is verbatim the §1.-188 refusal
+  // criterion. It is landed anyway because M6 STAGE 1 overturned that refusal on the ground that
+  // A HISTORY STATISTIC DOES NOT BOUND AN IRF, and landed the leg to measure it. If a wall
+  // breaks, PREREG fallback PQ1b reverts THIS half alone -- once AU_PQ_NM has a law, leaving the
+  // wage block on AU_PQ is a coherent (if substituted) model, which is what makes the fallback
+  // available at all. See PREREG §M4/M5.
   [name='AU_RW_L']
-  AU_RW_L = log(AU_W) - log(AU_PQ) - AU_PROD_TR - au_wage_tar_const;
+  AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_TR - au_wage_tar_const;
 
   // PRODUCTION'S WAGE PHILLIPS CURVE (au_pac.mod:2707), fraction/q. Not a PAC host: no
   // pac_expectation, no growth-neutrality correction — production has neither.
@@ -154,7 +170,14 @@ model;
   // The O-target's structural equation (kept): the wage norm is the price level times
   // TREND labour productivity, both at imposed unit elasticity. Its constant is the
   // markup AU_RW_L is centred on.
+  // ⭑ PQ1 -- AU_W_O moves WITH AU_RW_L and for the same reason. au_w_hom = au_w_prod_tr = 1
+  // exactly, so AU_W_O IS the wage-target level whose deviation AU_RW_L measures, lagged; the two
+  // must share a deflator or the reported norm and the live gap describe different economies.
+  // ⭑ It is READ BY NO EQUATION (DESIGN §1.1: the var declaration, its residual, its name tag and
+  // its own equation are its only occurrences), so this half cannot move a solve -- it makes a
+  // REPORTED wage target coherent. Stated so the leg is not credited with an IRF effect it
+  // cannot have.
   [name='AU_WAGE_TARGET', rename='AU_W_tmp->AU_W_O']
-  AU_W_tmp = au_wage_tar_const + au_w_hom*log(AU_PQ(-1)) + au_w_prod_tr*AU_PROD_TR(-1) + res_AU_W_O;
+  AU_W_tmp = au_wage_tar_const + au_w_hom*log(AU_PQ_NM(-1)) + au_w_prod_tr*AU_PROD_TR(-1) + res_AU_W_O;
 
 end;

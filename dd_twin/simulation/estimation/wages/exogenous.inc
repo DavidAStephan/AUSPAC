@@ -2,7 +2,7 @@ varexo
 	AU_DLN_KM
 	AU_IB_M
 	AU_PIBAR
-	AU_PQ
+	AU_PQ_NM
 	AU_PROD_TR
 	AU_RW_L
 	AU_U_GAP

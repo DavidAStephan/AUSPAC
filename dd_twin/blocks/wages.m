@@ -16,7 +16,8 @@ rng(20260820, 'twister');
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_W_tmp = log(dbase.AU_W);   % the O-target block is written in logs
 
-ok       = find(isfinite(dbase.AU_W.data) & isfinite(dbase.AU_PQ.data) ...
+% ⭑ PQ1: the block's deflator is AU_PQ_NM now, so it is AU_PQ_NM that must be finite.
+ok       = find(isfinite(dbase.AU_W.data) & isfinite(dbase.AU_PQ_NM.data) ...
               & isfinite(dbase.AU_U_GAP.data) & isfinite(dbase.AU_PROD_TR.data) ...
               & isfinite(dbase.AU_PIBAR.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
@@ -147,7 +148,10 @@ assert(d2_c4ok, 'wages C4: the spillover bracket has sd %.3e on history — a DE
 % AU_RW_L on the dbase (the inversion needs its history) and its launch value: a
 % deviation from the norm, so a zero cold init of its lag auxiliary is a SMALL kick
 % (au_w_rw_gap x |AU_RW_L at launch|), reported — the P53/P57 class, sized not assumed.
-dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ.data) - dbase.AU_PROD_TR.data ...
+% ⭑⭑⭑ PQ1: the history must use the SAME deflator as the equation (wages.mod AU_RW_L) or the
+% fitted constant centres one series while the model corrects another. The .mod and this line are
+% the two places the deflator appears and they move together.
+dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_TR.data ...
                         - pval('au_wage_tar_const'), dbase.dates(1), 'AU_RW_L');
 rw_launch = dbase.AU_RW_L.data(find(isfinite(dbase.AU_RW_L.data), 1, 'last'));
 rw_kick   = pval('au_w_rw_gap') * abs(rw_launch);
@@ -228,7 +232,7 @@ fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in the price level)\n', 'au_w_hom', pval('au_w_hom'));
 fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in TREND labour productivity)\n', 'au_w_prod_tr', pval('au_w_prod_tr'));
 
-fprintf(fid, '\nAU_RW_L = log(AU_W) - log(AU_PQ) - AU_PROD_TR - au_wage_tar_const (production''s ln_rw_level in\n');
+fprintf(fid, '\nAU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_TR - au_wage_tar_const (production''s ln_rw_level in\n');
 fprintf(fid, 'logs, centred on the estimated norm). Launch value %+.5f; a zero cold init of its lag\n', rw_launch);
 fprintf(fid, 'auxiliary kicks the host by au_w_rw_gap x |launch| = %.2e (the P53 class, SIZED: small).\n', rw_kick);
 fprintf(fid, '\nTHE LOOP, and where it is pinned:\n');

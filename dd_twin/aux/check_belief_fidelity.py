@@ -101,7 +101,17 @@ BLOCKS = [
     ('ib_nm',  'AU_IB_NM',  'business investment', DORMANT, 'REGIME=0 runs kappa_pac_ib, au_pac.mod:2226'),
     ('ih',     'AU_IH',     'housing investment',  DORMANT, 'REGIME=0 runs kappa_pac_ih, au_pac.mod:2181; vector minted at b0_ih 0.2974 vs live 0.5397'),
     ('n_nm',   'AU_N',      'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250'),
-    ('pQ_nm',  'AU_PQ',     'VA price',            LIVE,    'frozen h read at au_pac.mod:2207'),
+    # ⭐⭐⭐ PQ1 2026-09-01: THE HOST IS AU_PQ_NM. It was AU_PQ until the split moved the price PAC
+    # equation onto the VA deflator. ⛔ THE STALE MAP DID NOT ERROR — IT SILENTLY SCORED THE WRONG
+    # EQUATION. host_components() below parses `diff(log(<host>)) = ...`, and after the split
+    # `diff(log(AU_PQ))` still matches something: the NEW CPI law, which carries no pe_* component
+    # at all. So Check B reported "REPRODUCED weight FELL 88.55% -> 0.00%, right-signed states
+    # 11 -> 0" — a catastrophic-looking regression that was entirely an instrument defect.
+    # ⚠ A guard that resolves to the wrong object and returns a PLAUSIBLE number is worse than one
+    # that crashes. Recorded here because the next host move will have the same shape.
+    # ⚠ HOST_BRIDGE below is UNCHANGED and still correct: the twin's host is still a log-difference
+    # (FRACTION) and production's pQ_level_nm is still PERCENT, so the 100x bridge still applies.
+    ('pQ_nm',  'AU_PQ_NM',  'VA price',            LIVE,    'frozen h read at au_pac.mod:2207'),
     ('ib_m',   'AU_IB_M',   'mining investment',   LIVE,    'frozen h read at au_pac.mod:2395'),
 ]
 
