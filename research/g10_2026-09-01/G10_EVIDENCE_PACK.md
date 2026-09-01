@@ -118,11 +118,16 @@ every host on both paths, and the pass/fail expression is left **byte-identical*
 - the three BGP coherence walls: **0.0004 / 0.0072 / 0.0066** against **0.013 / 0.022 / 0.020**
   — 67 % to 97 % headroom
 - nominal/magnitude walls: in band
-- ⚠ **DISCLOSED:** `probes/bgp_coherence_probe_report.txt` carries mtime **09-01 07:43**, i.e.
-  before this session's work. The coherence probe is not part of `run_step.sh`. It is quoted here
-  because **the model is bit-identical to the one that produced it** (`git diff --quiet` on
-  `consumption_joint.mod`, verified twice), not because the report was re-run. Re-running it is
-  one command and would remove the caveat.
+- ⭐ **RE-RUN AT THE END OF THIS SESSION, AND THE CAVEAT IS GONE.** An earlier draft of this pack
+  disclosed that the coherence report predated the session's work and was being quoted on the
+  ground that the model is bit-identical to the one that produced it. **That inference has been
+  replaced by a measurement:** `run_bgp_coherence_probe` was re-run on the final state and returns
+  **`|g(POTENTIAL) − g(EXPENDITURE)| = 0.0004`, `|g(POTENTIAL) − g(sector VA)| = 0.0072`,
+  `|g(sector VA) − g(sector POTL)| = 0.0066`** — the same three numbers, to the digit, with
+  `BGP COHERENCE PROBE: WALLS PASS` on all three pairs. ⭐ **The regenerated report differs from
+  the previous one in exactly ONE line — its `run stamp` — and is byte-identical everywhere else**,
+  which is stronger evidence than the inference it replaced. ⚠ The probe is **not** part of
+  `run_step.sh`, so it must be run deliberately; that is a standing gap worth closing.
 
 ---
 
