@@ -52,7 +52,7 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 | battery | **`C2BR`, 0 ABORTS** (the restore after C2B's revert). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/C2BR.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER-1 **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | **TOTALGAP 100, INSIDE 11** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-266** | `research/open project issues.md` |
+| register | latest **§1.-267** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
@@ -76,6 +76,10 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 - **R6 stands:** a PF path certifies **EXISTENCE only**, never parity or uniqueness.
 - ⚠ **Check W is FAILING ON PURPOSE.** Do **not** "fix" it and do **not** unseal on your own
   initiative — §1.-257's protocol, driver §9. It is the principal's call.
+- ⛔ **§1.-266(7)'s "five-companion `AU_PI_M` split" BLOCKER IS REFUTED** (§1.-267): the
+  h-vectors are **data-independent** — `design2_mint.m` reads no `dbase`, runs before `AU_PI_M`
+  exists, and reconciles to production's frozen literals at ~1e-19. **Do not re-scope it.**
+  ⭐ The lesson: **membership is not provenance** — one `grep` of the consumer would have caught it.
 - ⚠ **A `.done` row in a table is not a measurement.** §1's own `C2R` row was written while the
   battery was still running (§1.-266(10)). **`stat` the token before you quote it.**
 
@@ -194,22 +198,39 @@ Everything is liftable verbatim from `research/e_level_2026-09-01/PREREG_PHASE_C
 §5-§8: the fold `AU_RER_PQ_GAP`, the name `au_pq_rer` (⚠ `au_theta_rer` is a **substring of
 `au_theta_rer_com`** — Check D), the `/100` bridge, controls CR-1..CR-4 and the PAC-grammar proof.
 
-## 3.2 ⛔⛔ THE BLOCKER THE JOINT STAGE MUST SCOPE FIRST — `AU_PI_M` SPLITS ACROSS FIVE COMPANIONS
+## 3.2 ✅ **THE "FIVE-COMPANION SPLIT" BLOCKER IS REFUTED. DO NOT SCOPE IT — IT DOES NOT EXIST.**
 
-`AU_PI_M` is a member of **five** belief companions. Four are minted **before** `prices` at 7c
-(`esat_c` step 3, `esat_binv` 6, `esat_ih` 7a, `esat_n` 7b); one — `esat_pq`, re-minted at
-`prices.m:1270` — is minted **after**. ⇒ the moment the composite is written, **the twin carries
-two different `AU_PI_M` histories across its own companions.**
+⛔ Register §1.-266(7) and `FINDINGS_PHASE_C2.md` §5 recorded a **new named blocker**: that a live
+`AU_PI_M` leaves the twin carrying *"two different `AU_PI_M` histories across its own companions"*,
+because four belief companions mint before `prices` at 7c and `esat_pq` after. ⭐ **Scoped
+immediately afterwards, it is WRONG — see `FINDINGS_PHASE_C2.md` ADDENDUM §A1 and register
+§1.-267.** The correction is kept visible rather than deleted.
 
-⛔ **§8.2's class in a new guise: all five *contain* `AU_PI_M`; they no longer contain the SAME
-`AU_PI_M`, and nothing in the guard fleet compares one companion's input against another's.**
+**The h-vectors are DATA-INDEPENDENT:**
+- `design2_mint.m` contains **zero** references to `dbase` or `load(`; it mints *"on the REAL
+  PRODUCTION companion"* and reconciles to `au_pac.mod`'s frozen literals (`:5-8`).
+- Its **Wall B** asserts a **bit-level bijection** with those literals every run (`|d| ~ 1e-19`) —
+  impossible if twin data entered.
+- The mint runs at PILOT **step 2/2b**; `AU_PI_M` is not in `build_dbase.m` and is created only at
+  **step 3**. **It cannot read a series that does not yet exist.**
+- `AU_PI_M`'s **row** in every companion is the belief core's **ported** AR(1) stand-in, and the
+  host's h is re-minted **at the PORTED speeds** (`prices.m:1126-1133`).
 
-⚠ It is a property of the **pilot's block order**, not the equation, and **cannot be fixed inside
-the stage** — the composite needs PHASE B and STEP 1, both of which need `prices` at 7c.
-⇒ **SCOPE IT BEFORE THE NEXT ATTEMPT, not after.** Whether it contributed to the three away-flips
-is **unmeasured**; do not assert that it did. ⭑ `AU_PIBAR` plausibly already has this shape
-(core stand-in + live `policy.mod:142` at step 4, after `consumption` at step 3), which would make
-it pre-existing and merely newly visible — **`[inferred]`, not established.**
+⇒ **The flip changes no expectation vector.** What is true is benign and **pre-existing**: the
+belief companion carries a ported AR(1) stand-in for `AU_PI_M` while the joint model carries the
+live equation — **the `AU_PIBAR` dual-role pattern the twin already uses on purpose**
+(`belief_core_eqns.inc:133` + `policy.mod:142`), unchanged by STEP 2.
+
+⭐ And it was immaterial anyway: within the **percent unit class**, `|loading| × sd(state)` puts
+`pi_m` at **0.21–1.90 %** of expectation weight in the four early companions and **4.30 %** in
+`esat_pq` — the stake sits in the one companion on the *correct* side of the ordering, and
+`h_pac_ib_m_var_pi_m_lag_1` is **exactly 0**.
+
+⛔⛔ **THE LESSON — MEMBERSHIP IS NOT PROVENANCE.** I read five `var_model(... eqtags=[...])`
+declarations as five different data inputs. That is **§8.2's own rule in a new costume**, written
+into a register entry on the same day it was quoted twice. ⭐ **One command would have caught it:
+`grep -n "dbase" dd_twin/blocks/design2_mint.m` → no output. Before claiming a data dependence,
+grep the consumer for the data.**
 
 ## 3.3 WHAT STEP 2 CLOSES WHEN IT EVENTUALLY LANDS
 
@@ -487,7 +508,7 @@ PHASE C data question, STEP 2's two scoping questions, **the §3.3 reordering** 
 `6.708e-09`), or **`theta_rer` as a standalone leg** (killed twice over, §1.-263 and now §1.-266
 from the other side). **All settled — §3 carries every one of them.**
 
-⭐ **Read §3, scope §3.2's five-companion split FIRST, then build the JOINT STEP 2+3.** Pre-register
+⭐ **Read §3 and build the JOINT STEP 2+3.** §3.2's blocker is REFUTED — do not re-scope it. Pre-register
 it with the same kill clause, and **be willing to lose it**: if the joint stage also flips
 `eps_tot_perm/cpi_inflation_qtr_pp`, the `piQ` EC is the missing third term and that is a scoping
 result worth having, not a failure.

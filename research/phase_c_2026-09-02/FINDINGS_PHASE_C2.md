@@ -163,3 +163,73 @@ unclaimed.
 8. ⚠ `eps_pibar_au/real_exchange_rate_pct` (cert **+0.9186**, twin ~**±0.01**) is ~1 % of certified
    in **both** states — a near-zero number whose sign flipped. It trips the clause and it should,
    **but do not treat restoring its sign as evidence of anything.**
+
+---
+
+# ADDENDUM (same day, post-commit `83cc8df3`) — ⛔⛔ **§5's BLOCKER IS REFUTED BY MEASUREMENT. I OVERSTATED IT.**
+
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 83cc8df3 | flags: REGIME=0 COMFX=0 OPS=0 -->
+
+§5 above, driver §3.2 and register §1.-266(7) all record a **new named blocker**: that a live
+`AU_PI_M` leaves the twin carrying *"two different `AU_PI_M` histories across its own companions"*,
+because four belief companions are minted before `prices` at 7c and `esat_pq` after it.
+**Scoped properly, that is wrong, and the error is mine.** `[stated]`
+
+## A1 THE REFUTATION — THE h-VECTORS ARE DATA-INDEPENDENT
+
+| evidence | source |
+|---|---|
+| `design2_mint.m` contains **zero** references to `dbase` or `load(` | `grep` over the file |
+| it *"mints the per-component h-vectors on the **REAL PRODUCTION companion**"* and reconciles to `au_pac.mod`'s frozen literals | `design2_mint.m:5-8` |
+| its **Wall B** asserts the minted vector reproduces the frozen `ll` vector as *"a BIJECTION at bit level"*, and the mint files show `|d| ~ 1e-17..1e-19` | `design2_mint.m:16`, `*_design2_mint.txt` |
+| the mint runs at PILOT **step 2/2b**; `AU_PI_M` is not in `build_dbase.m` and is created only at **step 3** (`consumption.m:243` → `belief_core_dbase.m:112`) | `run_pilot.m`, `grep` |
+| `AU_PI_M`'s **row** in every companion is the belief core's **ported** AR(1) stand-in (`rho_pm`, `b_pm_s_belief`), not an estimate | `belief_core_dbase.m:113`, `belief_core_eqns.inc:149` |
+| the host's h is re-minted **at the PORTED speeds**, explicitly | `prices.m:1126-1133` |
+
+⇒ **The h-vector is a function of PORTED PARAMETERS, not of the `AU_PI_M` history.** It could not
+reproduce production's frozen literals to 1e-19 if twin data entered it, and it cannot read a
+series that does not yet exist when it runs. **The flip changes no expectation vector.**
+
+## A2 WHAT WAS ACTUALLY TRUE, AND IT IS BENIGN AND PRE-EXISTING
+
+There **is** one `dbase.AU_PI_M` and `prices.m` overwrites it mid-pilot — but **no block running
+before 7c reads it numerically.** (`grep dbase.AU_PI_M` across all blocks: `belief_core_dbase.m`
+**writes** it, `prices.m` reads it, `consumption.m:974` is a comment.) The residual true statement
+is only that **the twin's belief companion carries a ported AR(1) stand-in for `AU_PI_M` while the
+joint model carries the live equation** — which is **exactly the `AU_PIBAR` dual-role pattern the
+twin already uses deliberately** (`belief_core_eqns.inc:133` + `policy.mod:142`), is **unchanged by
+STEP 2**, and is *not* a blocker. ⭐ My §5 hypothesis that `AU_PIBAR` "plausibly already has this
+shape", filed `[inferred]`, was the right instinct — **the measurement promotes it and dissolves
+the blocker rather than confirming one.**
+
+## A3 ⭐ AND EVEN IF IT HAD MATTERED, IT WAS SMALL — MEASURED WITHIN ONE UNIT CLASS
+
+Because a loading ratio is **not** a variance contribution (Check J's stated limit, `CLAUDE.md`),
+this is `|loading| × sd(state)`, and **only against PERCENT-class rivals** — comparing against
+`yhat_nm`/`u_gap` would be the 100× category error the conventions forbid:
+
+| companion | step | `pi_m` contribution | largest pct-class rival | `pi_m` share |
+|---|---|---|---|---|
+| `esat_c` | 3 | 2.494e-05 | `i_gap` 9.171e-04 | **1.90 %** |
+| `esat_binv` | 6 | 7.617e-06 | `i_gap` 3.448e-03 | **0.21 %** |
+| `esat_ih` | 7a | 2.833e-05 | `i_gap` 1.324e-03 | **1.54 %** |
+| `esat_n` | 7b | 1.987e-06 | `pi_au_gap` 1.845e-04 | **0.63 %** |
+| `esat_pq` | 7c | 6.849e-04 | `pi_au_gap` 1.219e-02 | **4.30 %** |
+
+⭐ **The stake is concentrated in `esat_pq` — the one companion on the *correct* side of the
+ordering** — and `h_pac_ib_m_var_pi_m_lag_1` is **exactly 0**. So the split was immaterial as well
+as absent. ⚠ Reported for completeness; **A1 is the finding, not this.**
+
+## A4 THE LESSON, AND IT IS THE SESSION'S OWN TRAP TURNED ON ME
+
+⛔⛔ **I INFERRED AN ARCHITECTURE FROM A MEMBERSHIP LIST.** `AU_PI_M` appears in five
+`var_model(... eqtags=[...])` declarations, and I read "member of five companions estimated at
+different pilot steps" ⇒ "five different inputs". **Membership is not provenance.** It is §8.2's
+own rule — *set membership is not commensurability* — in a new costume, and I wrote it into a
+register entry **on the same day I quoted that rule at myself twice.**
+
+⭐ What would have caught it in one command, and what I should have run before writing the blocker:
+`grep -n "dbase" dd_twin/blocks/design2_mint.m` → **no output.** ⇒ **Before claiming a data
+dependence, grep the consumer for the data.**
+
+⇒ **The joint STEP 2+3 stage has ONE FEWER BLOCKER TO SCOPE than §1.-266 claimed.**
