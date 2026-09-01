@@ -75,8 +75,19 @@ pes = zeros(numel(ipe), 1);
 % ⛔ the initialiser must carry EVERY field the assignment below sets, or MATLAB refuses with
 % "Subscripted assignment between dissimilar structures" -- which is exactly how g_tail/mode
 % failed on their first run.
+% ⭐ ADDED 2026-09-01 (register §1.-248, the principal's OPTION B): `p`, `gObs`, `gR`, `gN`.
+% PURELY ADDITIVE REPORTING FIELDS — no classification logic is changed by this commit and the
+% 0.45 wall below is byte-identical to what it was. `p = (gObs-gR)/(gN-gR)` is the drift's
+% NORMALISED POSITION from the real BGP rate to the nominal one. It is stored rather than left
+% to the caller because reconstructing it from `dist` requires knowing which side of the gap
+% the host fell on (`p = dist*0.45` if cls=='REAL' else `1 - dist*0.45`) AND that the host sits
+% between the two rates at all — arithmetic a caller will eventually get wrong. ⚠ THREE
+% NORMALISATIONS NOW TRAVEL IN THIS TABLE AND EACH IS LABELLED (trap 40): `gObs`/`gR`/`gN` are
+% DRIFTS in log points per quarter, `p` is a FRACTION OF THE GAP between them, and `dist` is
+% normalised to the 0.45 WALL. They are not interchangeable.
 tbl = struct('host', {}, 'ec', {}, 'g', {}, 'pestar', {}, 'pe_T_zeroterm', {}, ...
-             'g_tail', {}, 'mode', {}, 'dist', {}, 'cls', {});
+             'g_tail', {}, 'mode', {}, 'dist', {}, 'cls', {}, ...
+             'p', {}, 'gObs', {}, 'gR', {}, 'gN', {});
 
 for k = 1:binfo.n_hosts
     pv = sprintf('PE_MCE_%s', binfo.hosts{k});
@@ -93,9 +104,12 @@ for k = 1:binfo.n_hosts
         % the VERDICT into the report instead of living only in stdout. Trap 62: a binary
         % guard near its threshold reports a CAUSE it cannot see, and the only cure is to
         % put the margin where the verdict is read. NO CLASSIFICATION LOGIC IS CHANGED.
-        [g, gdist, gcls] = pf_bgp_drift(dT, Tn, binfo.hosts{k}, binfo.target{k});   % nested below; asserts its own classification
+        [g, gdist, gcls, ginfo] = pf_bgp_drift(dT, Tn, binfo.hosts{k}, binfo.target{k});   % nested below; asserts its own classification
     else
         g = g_tail; gdist = NaN; gcls = 'tail';
+        % tail mode never derives gR/gN, so the position is UNDEFINED, not zero. NaN so a
+        % consumer cannot silently read a fabricated 0 as "converged to the real rate".
+        ginfo = struct('p', NaN, 'gObs', NaN, 'gR', NaN, 'gN', NaN);
     end
     aa  = (1-ec)*binfo.beta;
     ps  = ec*g/(1-aa);
@@ -104,11 +118,12 @@ for k = 1:binfo.n_hosts
     pes(j) = ps;
     tbl(end+1) = struct('host', binfo.hosts{k}, 'ec', ec, 'g', g, 'pestar', ps, ...
                         'pe_T_zeroterm', Y(iP, mlP+Tn), 'g_tail', g_tail, 'mode', mode, ...
-                        'dist', gdist, 'cls', gcls); %#ok<AGROW>
+                        'dist', gdist, 'cls', gcls, ...
+                        'p', ginfo.p, 'gObs', ginfo.gObs, 'gR', ginfo.gR, 'gN', ginfo.gN); %#ok<AGROW>
 end
 
 % ---- the structural BGP drift, classified per host and ASSERTED ----------------------
-    function [g, dist, cls] = pf_bgp_drift(dT, Tn, hostnm, tgtnm)
+    function [g, dist, cls, info] = pf_bgp_drift(dT, Tn, hostnm, tgtnm)
         % BGP2 diagnostics: the assert below now NAMES the host/target it fired on — its
         % first firing (BGP2 run 4) burned a battery run identifying the host by hand.
         if nargin < 3, hostnm = '?'; tgtnm = '?'; end
@@ -141,8 +156,14 @@ end
         % BYTE-IDENTICAL to what it was, so this cannot move a verdict by a rounding step.
         % dist < 1 is the accept region; dist -> 1.000 from either side is TOO CLOSE TO CALL.
         dist = min(abs(gObs-gR), abs(gObs-gN)) / (0.45*gap);
-        fprintf('pf_termpe: %s (%s) gObs %+.4e -> %s (distance %.3f of the 0.45 wall)\n', ...
-                hostnm, tgtnm, gObs, cls, dist);
+        % ⭐ ADDED 2026-09-01 (§1.-248). `p` is the drift's NORMALISED POSITION from gR to gN —
+        % a DIFFERENT normalisation from `dist`, which is measured against the 0.45 wall. It is
+        % computed here, from the same three numbers the classifier uses, and RETURNED WITH
+        % THEM so a consumer can re-derive it and check this line (control C-B4). ⚠ REPORTING
+        % ONLY: nothing below reads `info`, and the pass/fail expression is untouched.
+        info = struct('p', (gObs - gR)/(gN - gR), 'gObs', gObs, 'gR', gR, 'gN', gN);
+        fprintf('pf_termpe: %s (%s) gObs %+.4e -> %s (distance %.3f of the 0.45 wall, p %.5f)\n', ...
+                hostnm, tgtnm, gObs, cls, dist, info.p);
         if ~(min(abs(gObs-gR), abs(gObs-gN)) < 0.45*gap)
             % BGP2/R2 diagnostics: the full drift PROFILE decides between "a transient the
             % window has not outlived" (drift converging toward gR or gN late) and "a

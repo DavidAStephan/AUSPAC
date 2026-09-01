@@ -284,10 +284,21 @@ REGISTRY = [
     # -- dd_twin/README.md, the trap ledger's live 1.-118 entry
     # P49 (§1.-137): the §1.-118 re-pin sentence is [superseded] in the README; these three
     # rows now guard the P49 re-pin sentence that replaced it as the live claim.
+    # ⭐⭐ REPAIRED 2026-09-01 (§1.-249). THE `business inv` ROW'S REGEX MATCHED NOTHING and had
+    # been reporting `claim not found` -- the exact "a guard that silently checks nothing"
+    # failure this file's own header warns about, in this file. It anchored on
+    # `re-pinned the exhibit again**: business inv **`, wording the README stopped using when
+    # the S10A vintage was written as `**The Stage-2 regenerations**:`. MEASURED COST: the claim
+    # it should have guarded was stale at -2.1164 against a live -2.1175, and only the GDP row
+    # (whose looser anchor still matched) fired. ⛔ THE PROSE WAS NOT CONTORTED TO FIT THE DEAD
+    # REGEX -- the README now carries an explicit, stable `LIVE §6.2 PIN` marker and BOTH rows
+    # anchor on it, so the next re-pin cannot silently orphan one of them. NON-GREEDY on
+    # purpose: the normaliser collapses whitespace, so a greedy [^\n]* would run past this
+    # sentence to the last matching pair anywhere later in the file.
     ('README 6.2 business inv peak', 'dd_twin/README.md',
-     r're-pinned the exhibit again\*\*: business inv \*\*(-[\d.]+)\*\*', ('pf62', 'business inv')),
+     r'LIVE §6\.2 PIN[^\n]*?business inv \*\*(-[\d.]+)\*\*', ('pf62', 'business inv')),
     ('README 6.2 GDP peak', 'dd_twin/README.md',
-     r're-pinned the exhibit again[^\n]*GDP \*\*(-[\d.]+)\*\*', ('pf62', 'GDP')),
+     r'LIVE §6\.2 PIN[^\n]*?GDP \*\*(-[\d.]+)\*\*', ('pf62', 'GDP')),
     ('README parity-1 business inv %', 'dd_twin/README.md',
      r'parity-1\s+business inv \*\*([\d.]+) %\*\*', ('p1pct', 'business inv')),
     # -- the standing roadmap ledger (stage-6 row)

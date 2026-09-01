@@ -1,5 +1,5 @@
 dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
-run stamp: 2026-09-01 08:55:52
+run stamp: 2026-09-01 11:37:32
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -79,23 +79,36 @@ LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 7.000e-10, ab
 
 HISTORICAL SEED (trend-OFF, RAMPED at P64): relres 8.375e-14 (wall 1e-10) : true
 NEGATIVE CONTROL — the RETIRED trend-off PESTAR derivation (ruled 2026-08-31, the
-principal's trend-ON terminal-PE authorization; register §1.-225(3)) must STILL FAIL
-on the classification assert — the disinflation spiral is real, not fixed by accident:
-  ⛔ the control DID NOT FIRE — the trend-off derivation did not raise the
-  classification error, so this probe FAILS until the reason is attributed.
-  ⚠ READ THE MARGIN BEFORE READING A CAUSE. This control's trigger is pf_termpe's
-  BINARY REAL/NOMINAL test at distance 1.000. A non-firing at distance NEAR 1.000
-  means TOO CLOSE TO CALL — a knife-edge crossed — and NOT that the disinflation
-  spiral was fixed. Only a distance comfortably below 1 would support "healed",
-  and even then the drift profile below, not this flag, is the evidence.
-  the trend-off classification margins from THIS call:
-    AU_HH_COR              REAL       distance   0.0919  unambiguous
-    AU_IB_M                REAL       distance   0.0000  unambiguous
-    AU_IB_NM               REAL       distance   0.0687  unambiguous
-    AU_IH                  REAL       distance   0.0141  unambiguous
-    AU_N                   REAL       distance   0.0019  unambiguous
-    AU_PQ                  REAL       distance   0.9949  ⚠ TOO CLOSE TO CALL — verdict not robust
-    tightest: AU_PQ at 0.9949. ⇒ A KNIFE-EDGE, NOT A REPAIR — attribute the margin, do not read a cause.
+principal's trend-ON terminal-PE authorization; register §1.-225(3)) must show the
+disinflation spiral is STILL PRESENT — it is real, not fixed by accident.
+⭐ RE-POINTED at §1.-248: the test is now the DIRECT, CONTINUOUS one (is the drift
+parked between the two BGP rates?) and no longer the binary proxy (does pf_termpe
+throw?). pf_termpe's own 0.45 classifier is UNCHANGED — see the source comment.
+  CONTROLS on the band instrument (synthetic p; C-B1/C-B3 MUST come back ABSENT):
+    C-B1  synthetic p = 0.02 (converged to REAL) -> ABSENT, control FAILS : true
+    C-B2  synthetic p = 0.45 (pf_termpe's lower edge) -> PRESENT         : true
+    C-B3  synthetic p = 0.98 (converged to NOMINAL) -> ABSENT, control FAILS : true
+    C-B5  synthetic p = 0.55 (pf_termpe's upper edge) -> PRESENT         : true
+    C-B6  a mixed vector [0.02 0.4477 0.98 NaN] classifies elementwise, NaN ABSENT : true
+    C-B7  the LIVE band is the pinned [0.15, 0.85], not a caller's       : true
+          BAND INSTRUMENT SELFTEST                                       : true
+    C-B4  live p re-derived from gObs/gR/gN in the same row, worst |err| 0.000e+00 < 1e-12 : true
+  ROUTE: BAND (drift parked between the two BGP rates)
+  the trend-off drift position of every host, p = (gObs-gR)/(gN-gR),
+  against the PINNED band [0.15, 0.85] (derived from the CONVERGED hosts, not from
+  AU_PQ — pf_spiral_present's header carries the derivation):
+    host                   cls               p     margin dist(0.45)  spiral
+    AU_HH_COR              REAL        0.04137   -0.10863     0.0919  ABSENT
+    AU_IB_M                REAL       -0.00000   -0.15000     0.0000  ABSENT
+    AU_IB_NM               REAL        0.03093   -0.11907     0.0687  ABSENT
+    AU_IH                  REAL        0.00634   -0.14366     0.0141  ABSENT
+    AU_N                   REAL       -0.00084   -0.15084     0.0019  ABSENT
+    AU_PQ                  REAL        0.44770    0.29770     0.9949  PRESENT
+    ⇒ most deeply parked: AU_PQ at p = 0.44770, margin +0.2977 to the nearest band edge.
+    ⚠ WATCH THIS MARGIN. The control this replaced sat 0.0023 from its edge and
+    flipped on a 0.79 % move. The margin above is the same quantity for the new
+    band, and a shrinking one is the early warning that a re-read is due.
+  the control is SATISFIED — the disinflation spiral is PRESENT : true
   baseline (stopping rule §1.-95) false     Inf         1.078e-09    Inf         201   NaN        NaN       
   + [obsolete] scale-aware wall   false     Inf         1.078e-09    Inf         201   NaN        NaN       
   + continuous continuation       false     Inf         1.260e-09    Inf         201   NaN        NaN       
@@ -290,4 +303,4 @@ WHAT THE FORWARD REGIME CHANGES (100bp eps_i, consumption, twin only):
   uniqueness, and no pin or battery item may cite it where a stochastic object
   exists.
 
-PF PHASE-2 PROBE: FAIL
+PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime

@@ -1525,9 +1525,19 @@ for the production model.**
     −2.4384 / −0.3747 / 178.63 %. ⚠ The BGP1 battery (§1.-223 follow-up) re-pinned the
     exhibit again [superseded — regenerated at §1.-226's trend-ON terminal PE, the first
     completed PF battery on the post-BGP2 model]: business inv −2.1165, GDP −0.3643. ⚠
-    **The Stage-2 regenerations**: business inv **−2.1164**, GDP **−0.3613** (the S10A
+    The Stage-2 regenerations [superseded — re-measured at B1A, below]: business inv
+    −2.1164, GDP −0.3613 (the S10A
     battery, Stage 2 S1+S2+S10 — the de-drift-seam repairs and the one-rate demand
     identity; GDP was −0.3618 at S2A, −0.3641 at §1.-226/S1A [superseded]);
+    ⭐⭐ **LIVE §6.2 PIN (B1A, §1.-249)**: business inv **−2.1175**, GDP **−0.3676**.
+    ⚠⚠ **THESE MOVED BY T16, NOT BY B1A'S OWN CHANGE, AND THE FOUR-BATTERY GAP IS THE POINT.**
+    `pf_monetary_irf` could not run at all from 2026-09-01 01:18 until the phase-2 negative
+    control was re-pointed (§1.-248/-249), so the S10A numbers above were quoted against a
+    report frozen at the T15A vintage while the model moved 115 of 136 legs underneath them.
+    ⚠ Check U was PASS throughout — **it was comparing a stale claim against a stale report
+    and finding agreement.** A guard that reads prose against a generated report cannot see
+    staleness while the generator is blocked; the [mm-dd HH:MM] stamps in the `.done` token
+    are what make that visible, and they are the only thing that does.
     parity-1 business inv **176.17 %** (was 175.97 at S12A, 176.05 at S2A,
     176.16 at §1.-226 [superseded]) — ⚠ these carry
     the STANDING `pf_monetary_irf`

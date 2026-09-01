@@ -354,68 +354,161 @@ assert(dPH.relres < RELWALL, ...
 pstarOptH = struct('tolmode','relative','auxinit',true, 'guess', ooPH.endo_simul);
 frep('\nHISTORICAL SEED (trend-OFF, RAMPED at P64): relres %.3e (wall %.0e) : %s\n', ...
      dPH.relres, RELWALL, string(dPH.relres < RELWALL));
+% ⭐⭐⭐ RE-POINTED 2026-09-01 (register §1.-248, the principal ruled "implement B").
+%
+% ⛔ SUPERSEDED, KEPT VISIBLE (§G: correct in place, leave the wrong version readable).
+% THIS CONTROL USED TO TEST A PROXY. Its test was "does pf_termpe THROW?" — a BINARY
+% flag standing in for a question the classifier was never asked. On 2026-09-01 the proxy
+% came apart from the intent: AU_PQ's trend-off drift moved 2.8205e-03 -> 2.7981e-03,
+% 0.79 %, its normalised position p crossed pf_termpe's edge by 0.0023 (0.23 % of the
+% gap), the control stopped firing, and the probe printed "The spiral healed silently
+% (a model change?)" — A CAUSAL CLAIM ITS OWN NUMBERS REFUTE. On that same run the other
+% five PAC hosts sat at p = 0.00000 / 0.00085 / 0.00634 / 0.03091 / 0.04135 while AU_PQ
+% sat at 0.44771, 10.8x the largest of them and dead centre between the two BGP rates.
+% Nothing healed. Trap 62: A BINARY GUARD NEAR ITS THRESHOLD REPORTS A CAUSE IT CANNOT SEE.
+%
+% ⭐ WHAT IT TESTS NOW: the thing it MEANS. The spiral is PRESENT for a host iff its
+% trend-off drift is parked near NEITHER BGP rate, p in [0.15, 0.85] — measured directly and
+% CONTINUOUSLY by pf_spiral_present, whose header carries the band's derivation and whose
+% self-test runs below on every battery. The control PASSES when the spiral is PRESENT, and
+% FAILS (allpass = false, exactly as before) when it is ABSENT — the genuine "healed
+% silently" event this control was built to catch.
+%
+% ⛔⛔ WHAT WAS *NOT* CHANGED, AND A FUTURE READER MUST NOT COME AWAY THINKING OTHERWISE:
+% pf_termpe's OWN 0.45 classifier is untouched — no threshold, no expression, no error. It
+% is a LIVE SAFETY ASSERT on whether PE* may be pinned for a host, it protects every forward
+% number the twin reports, and it was behaving CORRECTLY throughout. §1.-248(4). The only
+% edit to pf_termpe is four additive REPORTING fields (p, gObs, gR, gN).
+%
+% ⭐ AND THE NEW TEST IS A STRICT SUPERSET OF THE OLD, WHICH IS A PROOF: pf_termpe refuses
+% exactly when min(|p|,|p-1|) >= 0.45, i.e. p in [0.45, 0.55], and [0.45,0.55] SUBSET
+% [0.15,0.85]. Every configuration that fired the old control fires this one. The exception
+% route is therefore KEPT as a second route rather than replaced — if pf_termpe does throw
+% "near NEITHER", that is the spiral present too, and it still counts. WHICH ROUTE FIRED IS
+% REPORTED, because a change of route is itself information.
 frep('NEGATIVE CONTROL — the RETIRED trend-off PESTAR derivation (ruled 2026-08-31, the\n');
-frep('principal''s trend-ON terminal-PE authorization; register §1.-225(3)) must STILL FAIL\n');
-frep('on the classification assert — the disinflation spiral is real, not fixed by accident:\n');
+frep('principal''s trend-ON terminal-PE authorization; register §1.-225(3)) must show the\n');
+frep('disinflation spiral is STILL PRESENT — it is real, not fixed by accident.\n');
+frep('⭐ RE-POINTED at §1.-248: the test is now the DIRECT, CONTINUOUS one (is the drift\n');
+frep('parked between the two BGP rates?) and no longer the binary proxy (does pf_termpe\n');
+frep('throw?). pf_termpe''s own 0.45 classifier is UNCHANGED — see the source comment.\n');
 ctrlFired = false; ctrlMsg = ''; dFPH = [];
 try
     % S0.2: the fp result is now CAPTURED rather than discarded, so that when the control
     % does NOT fire the message below can quote the classification margin from the SAME call
     % path that failed to fire — not from a re-derivation on a neighbouring path.
+    % ⭐ §1.-248: that capture is now LOAD-BEARING rather than diagnostic — d.termpe_tbl's
+    % `p` column IS the measurement the control reads.
     [~, dFPH] = pf_solve_fp(2*T, aH, pstarOptH, binfo, FP_TOL, FP_MAX);
 catch MEH
     ctrlFired = contains(MEH.message, 'near NEITHER');
     ctrlMsg   = MEH.message;
 end
-if ctrlFired
-    frep('  the control FIRES (classification refused on the trend-off path) : true\n');
-    frep('  the error, verbatim (the drift profile is the measurement):\n    %s\n', ...
-         strrep(ctrlMsg, sprintf('\n'), sprintf('\n    ')));
-else
-    % ⭐⭐⭐ REWRITTEN 2026-09-01 (S0.2, register §1.-245). THE PREVIOUS MESSAGE READ:
-    %     "The spiral healed silently (a model change?)."
-    % ⛔ THAT WAS A CAUSAL CLAIM THIS PROBE'S OWN NUMBERS REFUTE, and it is corrected here
-    % rather than deleted, because the wrong version is the useful part of the record.
-    % MEASURED on the run that first printed it (T16A): pf_termpe classifies on
-    % min(|gObs-gR|,|gObs-gN|) < 0.45*|gN-gR| with gR = 0 and gN = 6.25e-03, so the boundary
-    % is 2.8125e-03. AU_PQ's trend-off early-window drift went 2.8205e-03 (distance 1.0028,
-    % REFUSED) -> 2.7981e-03 (distance 0.9949, ACCEPTED). THE DRIFT MOVED 0.79 % AND THE
-    % THRESHOLD SITS INSIDE THAT MOVE. The drift is still parked almost exactly midway
-    % between the real and nominal BGP rates, which IS the pathology this control was built
-    % to catch. Nothing healed; a BINARY verdict crossed a knife-edge (trap 62).
-    % ⚠ NO PASS/FAIL LOGIC AND NO VERDICT IS CHANGED HERE: `allpass = false` stays, and the
-    % 0.45 wall is untouched. A false STATEMENT is corrected; a ruling is not made.
-    frep('  ⛔ the control DID NOT FIRE — the trend-off derivation did not raise the\n');
-    frep('  classification error, so this probe FAILS until the reason is attributed.\n');
-    frep('  ⚠ READ THE MARGIN BEFORE READING A CAUSE. This control''s trigger is pf_termpe''s\n');
-    frep('  BINARY REAL/NOMINAL test at distance 1.000. A non-firing at distance NEAR 1.000\n');
-    frep('  means TOO CLOSE TO CALL — a knife-edge crossed — and NOT that the disinflation\n');
-    frep('  spiral was fixed. Only a distance comfortably below 1 would support "healed",\n');
-    frep('  and even then the drift profile below, not this flag, is the evidence.\n');
-    if ~isempty(dFPH) && isfield(dFPH, 'termpe_tbl')
-        tbh = dFPH.termpe_tbl;
-        frep('  the trend-off classification margins from THIS call:\n');
-        for kk = 1:numel(tbh)
-            if isnan(tbh(kk).dist), rd = 'n/a (tail mode)';
-            elseif tbh(kk).dist > 0.95, rd = '⚠ TOO CLOSE TO CALL — verdict not robust';
-            else,                       rd = 'unambiguous';
-            end
-            frep('    %-22s %-10s distance %8.4f  %s\n', tbh(kk).host, tbh(kk).cls, tbh(kk).dist, rd);
+
+% ---- THE INSTRUMENT'S OWN CONTROLS, RUN EVERY TIME (§1.-56) -------------------------
+% ⚠ These run BEFORE the verdict is read, and are printed whatever the verdict is. C-B1 and
+% C-B3 must classify ABSENT: an instrument that cannot be seen to say "no" proves nothing
+% when it says "yes".
+stB = pf_spiral_present('--selftest');
+frep('  CONTROLS on the band instrument (synthetic p; C-B1/C-B3 MUST come back ABSENT):\n');
+for cc = 1:numel(stB.lines)
+    frep('    %s\n', stB.lines{cc});
+end
+if ~stB.ok
+    frep('  ⛔ THE BAND INSTRUMENT FAILED ITS OWN SELF-TEST — its verdict below cannot be\n');
+    frep('  believed, and this probe FAILS on the instrument, not on the model.\n');
+    allpass = false;
+end
+
+% ---- ROUTE 2, THE BAND: read p straight from the classification table ---------------
+bandPresent = false; bandHost = ''; bandMargin = NaN; bandP = NaN;
+cb4err = NaN; haveTbl = false; tbh = [];
+if ~isempty(dFPH) && isfield(dFPH, 'termpe_tbl') && ~isempty(dFPH.termpe_tbl)
+    tbh = dFPH.termpe_tbl; haveTbl = true;
+    sp  = pf_spiral_present([tbh.p]);
+    % the MOST DEEPLY PARKED host decides, and its margin is the one to watch. When none is
+    % parked this same max() returns the CLOSEST to entering the band (least negative), so
+    % the number printed is always the one that would move the verdict first.
+    [bandMargin, bi] = max(sp.margin);
+    bandPresent = bandMargin >= 0;
+    bandHost    = tbh(bi).host;
+    bandP       = tbh(bi).p;
+    % ⭐ CONTROL C-B4, live data: p must be re-derivable from gObs/gR/gN in the SAME row.
+    % This is what catches a units error or a side-of-the-gap error in the new field —
+    % three normalisations travel in that table (drift, fraction-of-gap, wall-normalised)
+    % and trap 40 says every bridge between unit classes must be VISIBLE.
+    cb4err = 0;
+    for kk = 1:numel(tbh)
+        pre = (tbh(kk).gObs - tbh(kk).gR) / (tbh(kk).gN - tbh(kk).gR);
+        if ~isnan(pre) || ~isnan(tbh(kk).p)
+            cb4err = max(cb4err, abs(pre - tbh(kk).p));
         end
-        dh = [tbh.dist]; dh = dh(~isnan(dh));
-        if ~isempty(dh)
-            [hmx, hi] = max(dh);
-            if hmx > 0.95
-                hrd = 'A KNIFE-EDGE, NOT A REPAIR — attribute the margin, do not read a cause.';
-            else
-                hrd = 'the non-firing is NOT a knife-edge; a real change is the likelier reading.';
-            end
-            frep('    tightest: %s at %.4f. ⇒ %s\n', tbh(hi).host, hmx, hrd);
-        end
-    else
-        frep('    (no classification table available from the call — margin not measurable here)\n');
     end
-    if ~isempty(ctrlMsg), frep('  (it errored, but not on the classification: %s)\n', ctrlMsg); end
+    frep('    C-B4  live p re-derived from gObs/gR/gN in the same row, worst |err| %.3e < 1e-12 : %s\n', ...
+         cb4err, string(cb4err < 1e-12));
+    if ~(cb4err < 1e-12)
+        frep('    ⛔ C-B4 FAILED — the p column disagrees with the drifts it is derived from.\n');
+        allpass = false;
+    end
+else
+    frep('    C-B4  not runnable: no classification table came back from this call\n');
+end
+
+spiralPresent = ctrlFired || bandPresent;
+if ctrlFired && bandPresent,      route = 'BOTH (exception + band)';
+elseif ctrlFired,                 route = 'EXCEPTION (pf_termpe refused to classify)';
+elseif bandPresent,               route = 'BAND (drift parked between the two BGP rates)';
+else,                             route = 'NEITHER';
+end
+frep('  ROUTE: %s\n', route);
+
+if haveTbl
+    frep('  the trend-off drift position of every host, p = (gObs-gR)/(gN-gR),\n');
+    frep('  against the PINNED band [%.2f, %.2f] (derived from the CONVERGED hosts, not from\n', ...
+         stB.PLO, stB.PHI);
+    frep('  AU_PQ — pf_spiral_present''s header carries the derivation):\n');
+    frep('    %-22s %-8s %10s %10s %10s  %s\n', 'host', 'cls', 'p', 'margin', 'dist(0.45)', 'spiral');
+    spAll = pf_spiral_present([tbh.p]);
+    for kk = 1:numel(tbh)
+        frep('    %-22s %-8s %10.5f %10.5f %10.4f  %s\n', tbh(kk).host, tbh(kk).cls, ...
+             tbh(kk).p, spAll.margin(kk), tbh(kk).dist, spAll.verdict{kk});
+    end
+    frep('    ⇒ most deeply parked: %s at p = %.5f, margin %+.4f to the nearest band edge.\n', ...
+         bandHost, bandP, bandMargin);
+    % ⚠ THE MARGIN IS PRINTED ON SUCCESS TOO (§1.-228's doctrine, and the reason today's
+    % knife-edge was catchable at all): the NEXT marginal move must be visible BEFORE it
+    % crosses, not reconstructed afterwards from a flipped flag.
+    frep('    ⚠ WATCH THIS MARGIN. The control this replaced sat 0.0023 from its edge and\n');
+    frep('    flipped on a 0.79 %% move. The margin above is the same quantity for the new\n');
+    frep('    band, and a shrinking one is the early warning that a re-read is due.\n');
+end
+
+if spiralPresent
+    frep('  the control is SATISFIED — the disinflation spiral is PRESENT : true\n');
+    if ctrlFired
+        frep('  pf_termpe ALSO refused to classify; the error, verbatim (the drift profile is\n');
+        frep('  itself the measurement — trap 33):\n    %s\n', ...
+             strrep(ctrlMsg, sprintf('\n'), sprintf('\n    ')));
+    end
+    if ~isempty(ctrlMsg) && ~ctrlFired
+        frep('  (the solve errored, but NOT on the classification: %s)\n', ctrlMsg);
+        frep('  ⛔ an unexplained error is not evidence of the spiral. Attribute it.\n');
+        allpass = false;
+    end
+else
+    frep('  ⛔ THE CONTROL IS NOT SATISFIED — no host''s drift is parked between the two BGP\n');
+    frep('  rates, so on this path the disinflation spiral is ABSENT. This is the genuine\n');
+    frep('  "healed silently" event the control exists to catch, and it must be ATTRIBUTED\n');
+    frep('  before any P1-class result is trusted. Almost certainly a model change.\n');
+    if haveTbl
+        frep('  ⭐ AND THIS TIME IT IS NOT A KNIFE-EDGE READING: the closest host to the band is\n');
+        frep('  %s at p = %.5f, i.e. %.4f OUTSIDE it. The verdict this replaced could flip on a\n', ...
+             bandHost, bandP, -bandMargin);
+        frep('  0.79 %% drift move; this one measures how far the drift actually is.\n');
+    end
+    if ~isempty(ctrlMsg)
+        frep('  (it errored, but not on the classification: %s)\n', ctrlMsg);
+    end
     allpass = false;
 end
 
