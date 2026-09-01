@@ -629,6 +629,42 @@ g7_refused = {'beta_ct'};
 % ln_QN_cyc -- is UNTOUCHED. The precondition is HALF met, and a measured, attributed refusal is a
 % perfectly good result (§1.-201's precedent).
 g7_retry_ct = ismember(lower(strtrim(getenv('AUSPAC_S7G_RETRY_BETA_CT'))), {'1','yes','true','on'});
+% ⭐⭐⭐ THE THIRD SWITCH — THE HISTORICAL PER-LEG CONFIGURATION, AUTHORISED BY NAME (2026-09-01,
+% register §1.-253/§1.-255). AUSPAC_S7G_G24_PERLEG=1 reproduces the 2026-08-29 probe EXACTLY:
+% beta_ct LIVE at production's value with the OTHER THREE TILTS ZEROED.
+%
+% ⛔⛔ WHY IT EXISTS AS ITS OWN SWITCH RATHER THAN AS A COMBINATION. The obvious way to run this
+% is `AUSPAC_S7G_RETRY_BETA_CT=1 AUSPAC_S7G_OFF="beta_cl,beta_cp,au_c_w"`, and the assert below
+% FORBIDS it. §1.-253 tried exactly that, and DID NOT WEAKEN THE ASSERT to get the number --
+% relaxing a safety assert to obtain a result already predicted is the move §G forbids. The
+% assert's stated reason ("uninterpretable") is nonetheless TOO STRONG for this ONE combination:
+% beta_ct live with the other three zeroed is perfectly interpretable, and its interpretation is
+% that the aggregate AU_YH_INC_AGG loading is -beta_ct = -0.273476 against production's -1.
+% ⇒ THE CURE IS A NAMED PURPOSE, NOT A DEFEATED GUARD. The assert stays exactly as it is; this
+% switch declares the configuration it authorises, so a reader sees an INTENDED probe rather than
+% two flags that happened to combine.
+%
+% ⚠ WHAT IT IS FOR. §1.-253 settled the G24 confound's CAUSE by arithmetic -- beta_cl + beta_ct +
+% beta_cp + a_c_w = 1.000000000000000 EXACTLY, so the per-leg loading is -0.273476 today, bit-
+% identical to 2026-08-29, and those are PRODUCTION's values that STAGE 8a cannot have touched.
+% What that does NOT establish is whether the CONSEQUENCE still follows: STAGE 8a could have
+% changed the twin's SENSITIVITY to the same broken loading. THIS SWITCH IS HOW THAT IS TESTED.
+% ⛔ PROBE ONLY. Unset -- every ordinary run, every battery, every commit -- nothing changes.
+g7_g24_perleg = ismember(lower(strtrim(getenv('AUSPAC_S7G_G24_PERLEG'))), {'1','yes','true','on'});
+if g7_g24_perleg
+    assert(~g7_retry_ct && ~g7_off, ...
+        ['AUSPAC_S7G_G24_PERLEG is self-contained and must not be combined with ' ...
+         'AUSPAC_S7G_RETRY_BETA_CT or AUSPAC_S7G_OFF -- it sets both sides itself.']);
+    g7_refused = {};                                   % beta_ct LIVE at production's value
+    g7_zero    = {'beta_cl','beta_cp','au_c_w'};       % the other three ZEROED
+    fprintf(['\n⚠⚠⚠ G24 PER-LEG PROBE ACTIVE (AUSPAC_S7G_G24_PERLEG): beta_ct is LIVE at ' ...
+             'production''s value\n    and the other three tilts are ZEROED. This is the ' ...
+             '2026-08-29 configuration, reproduced.\n    ⛔ THE ADDING-UP RESTRICTION IS ' ...
+             'DELIBERATELY BROKEN: the four tilts sum to beta_ct = %.6f,\n    so the aggregate ' ...
+             'AU_YH_INC_AGG loading is %.6f against production''s -1.000000.\n    PROBE, not a ' ...
+             'landed configuration. Register §1.-253/§1.-255.\n\n'], ...
+             pprod('beta_ct'), -pprod('beta_ct'));
+end
 if g7_retry_ct
     assert(~g7_off, ['AUSPAC_S7G_RETRY_BETA_CT and AUSPAC_S7G_OFF are mutually exclusive: one ' ...
                      'lifts the refusal and the other zeroes tilts, and combining them makes the ' ...
@@ -678,7 +714,31 @@ if ~g7_off
 % ⇒ the twin's c_hat is NOT a pure composition tilt any more: a COMMON move in all four income
 % gaps now shifts the target by -0.2735 x the common move, where production's shifts it by 0.
 % That is the DISCLOSED cost of the refusal and it is asserted rather than described.
-if g7_retry_ct
+if g7_g24_perleg
+% ⭐⭐⭐ CONTROL C1d -- THE PER-LEG PROBE'S OWN ADDING-UP CONTROL (2026-09-01, §1.-255).
+% ⛔ THE PROBE IS NOT EXEMPTED FROM C1b; IT GETS ITS OWN CONTROL, WHICH IS A DIFFERENT AND
+% STRICTER THING. C1b encodes the LANDED refusal (sum = 1 - beta_ct) and C1c encodes the RETRY
+% (sum = 1). Neither describes this configuration, whose whole point is that the adding-up
+% restriction is BROKEN ON PURPOSE -- so it asserts exactly that, rather than being waived.
+% ⚠ THIS CONTROL FIRED ON ITS OWN FIRST RUN, and that is why it is here: the first version of
+% AUSPAC_S7G_G24_PERLEG set the parameters and left C1b in force, which correctly ABORTED the
+% pilot with "beta_ct is the REFUSED leg and must be wired at exactly zero." The guard was right;
+% the switch was incomplete. Recorded rather than quietly fixed.
+% ⚠ TARGETS RE-DERIVED FROM THE COMPILED PRODUCTION MODEL (pprod), never typed.
+fprintf(['STEP G C1d G24 PER-LEG: beta_cl %.16f + beta_ct %.16f (LIVE) + beta_cp %.16f + au_c_w %.16f\n' ...
+         '                       = %.16f   (target beta_ct = %.16f ; aggregate AU_YH_INC_AGG loading %.16f)\n'], ...
+        pval('beta_cl'), pval('beta_ct'), pval('beta_cp'), pval('au_c_w'), g7_sum, pprod('beta_ct'), -g7_sum);
+assert(abs(pval('beta_ct') - pprod('beta_ct')) < 1e-12, ...
+    'STEP G C1d: the per-leg probe must wire beta_ct at PRODUCTION''s value %.16f, not %.16f.', ...
+    pprod('beta_ct'), pval('beta_ct'));
+assert(pval('beta_cl') == 0 && pval('beta_cp') == 0 && pval('au_c_w') == 0, ...
+    'STEP G C1d: the per-leg probe must zero the OTHER THREE tilts exactly.');
+assert(abs(g7_sum - pprod('beta_ct')) < 1e-12, ...
+    ['STEP G C1d: under the per-leg probe the four tilts must sum to beta_ct = %.16f (they sum ' ...
+     'to %.16f). The BROKEN adding-up restriction IS the configuration under test: the aggregate ' ...
+     'AU_YH_INC_AGG loading is %.16f against production''s -1.'], ...
+    pprod('beta_ct'), g7_sum, -g7_sum);
+elseif g7_retry_ct
 % ⭐ CONTROL C1c -- THE RETRY'S ADDING-UP CONTROL. It REPLACES C1b for the duration of the probe,
 % and only C1b, because C1b is the one control that ENCODES the refusal C1c is lifting; C3 and
 % everything below stay in force. Under the retry the twin's four tilts must satisfy PRODUCTION'S
@@ -711,10 +771,26 @@ end
 % structurally if any share or propensity is misread; the sign pattern is the economics (the
 % labour MPC sits BELOW the labour income share, so a wage-led income mix tilts the target DOWN).
 fprintf(['STEP G C3 net tilts: wt %+.9f  (tr - tr_fisc) %+.9f  prop %+.9f  wealth %+.9f\n'], g7_net);
+% ⚠⚠ C3's TWO ASSERTS ENCODE THE **LANDED** CONFIGURATION -- the pre-registered net tilts, and
+% the fact that the three non-refused tilts are wired NON-ZERO. Under AUSPAC_S7G_G24_PERLEG both
+% are FALSE BY CONSTRUCTION (the probe zeroes those three on purpose), so they are SKIPPED for the
+% probe and C1d above carries the probe's own, stricter obligations instead.
+% ⛔ THE SKIP IS ANNOUNCED, NEVER SILENT (§1.-56, and §1.-252's whole lesson): a control that
+% quietly stops applying is indistinguishable from one that passes. ⭐ AND THE SKIP IS NARROW --
+% every OTHER control in this file stays in force under the probe, exactly as it does under
+% AUSPAC_S7G_OFF. ⚠ BOTH of these fired on the probe's first two runs and BOTH were RIGHT TO:
+% the switch was incomplete, not the guards. Recorded rather than quietly fixed.
+if g7_g24_perleg
+    fprintf(['STEP G C3: the two LANDED-configuration asserts are SKIPPED under ' ...
+             'AUSPAC_S7G_G24_PERLEG\n           (pre-registered net tilts; non-zero wired ' ...
+             'tilts) -- both are false BY CONSTRUCTION under\n           a probe that zeroes ' ...
+             'three tilts. C1d above is the probe''s own control. PROBE ONLY.\n']);
+else
 assert(max(abs(g7_net - [-0.244553, +0.143188, -0.017967, +0.119332])) < 1e-6, ...
     'STEP G C3: the net composition tilts are not the pre-registered values.');
 assert(all([pval('beta_cl') pval('beta_cp') pval('au_c_w')] ~= 0), ...
     'STEP G: a WIRED income-composition tilt is EXACTLY zero -- the port did not land. (beta_ct is the refused leg and is zero BY DESIGN; see the g7_refused note.)');
+end
 end   % ~g7_off
 
 % ---- ⭐⭐⭐ M6 STAGE 7 STEP G2: THE THREE LIVE HOST CASH-FLOW LEGS (au_pac.mod:2134) ----------
