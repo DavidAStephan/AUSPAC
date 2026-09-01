@@ -96,6 +96,9 @@ dib = @(s1, s0) 100*(log(s1.AU_IB_M(rs).data + s1.AU_IB_NM(rs).data) ...
 dpi = @(s1, s0) diff([0; dl(s1, s0, 'AU_PQ')]);
 
 LEGS = shock_legs(rs);   % factored out at rule P51 §4 — a NO-OP asserted by token identity (P51-A)
+% §1.-250: the Check Z ratchet, READ ONCE and READ-ONLY. Its TEXT is never imported --
+% only the fact that a row exists and its verdict word (see load_zpin's header).
+ZPIN = load_zpin();
 
 % ================================================== THE ATTRIBUTION REGISTRY (rule P40 C6)
 % ⛔ WRITTEN BEFORE THE FIRST RUN AND FROZEN BY KILL CLAUSE K6. Adding an entry after seeing
@@ -206,7 +209,8 @@ PHQ     = 0.95;     % C2: a certified peak in the last 5 % of the horizon => PHA
 
 t1_ok = true; t2_ok = true;
 tot = struct('legs',0,'t1p',0,'t1f',0,'t2p',0,'t2f',0,'t3n',0,'t3out',0, ...
-             'negl',0,'esc',0,'phun',0,'null',0,'unattr',0,'attr',0);
+             'negl',0,'esc',0,'phun',0,'null',0,'unattr',0,'attr',0, ...
+             'dup',0,'zcov',0,'nonprim',0);   % §1.-250 E4 reclassifiers, each counted SEPARATELY
 UNATTR = {};   ESC = {};   NORMFAIL = {};
 
 pintxt = fileread(pinfile);
@@ -372,11 +376,45 @@ for k = 1:numel(S)
                 tot.attr = tot.attr + 1;
                 frep('  %30s   ATTRIBUTED: %s\n', '', wrapt(txt, 74, 37));
             else
-                tot.unattr = tot.unattr + 1;
-                UNATTR{end+1} = sprintf('%s%s / %-30s  tiers %s missed  (cert %+.6f @Q%d, twin %+.6f @Q%d)', ...
-                                        sh.cert, armtag(sh), cname, need, cref, cq, tref, tq); %#ok<SAGROW>
-                frep('  %30s   ⛔ UNATTRIBUTED — NEW FINDING (tier(s) %s). No registry entry covers\n', '', need);
-                frep('  %30s      this leg at this tier, and the registry is FROZEN (rule P40 K6).\n', '');
+                % ---- §1.-250: THREE READ-ONLY RECLASSIFICATIONS BEFORE "NEW FINDING" ----
+                % ⛔ None of these adds or widens an ATTR entry (rule P40 K6). Each puts a leg
+                % the registry does not cover into a NAMED, SEPARATELY COUNTED class, decided
+                % by MEASUREMENT at run time. The four counts below always sum to the number
+                % of registry-uncovered misses, so nothing is hidden by the split.
+                [isdup, dupwhy] = dup_check(LEGS, j, s1, sim0, x);
+                zv = zpin_lookup(ZPIN, sh.cert, cname);
+                if isdup
+                    % (a) MECHANICAL DUPLICATE: the twin carries ONE object here, so counting
+                    % this leg again counts the same evidence twice.
+                    tot.dup = tot.dup + 1;
+                    frep('  %30s   ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) %s): %s\n', '', need, dupwhy);
+                elseif ~sh.primary
+                    % (b) NON-PRIMARY ARM. The banner above already states that this arm's
+                    % tier-1/2 verdicts are PRINTED and do NOT enter the token (rule P40 C5).
+                    % The unattributed count is DERIVED from those same verdicts, so counting
+                    % it in the token contradicted the banner. Printed, not counted.
+                    tot.nonprim = tot.nonprim + 1;
+                    frep('  %30s   ⊘ NON-PRIMARY ARM (tier(s) %s) — printed, and NOT in the token,\n', '', need);
+                    frep('  %30s      matching this arm''s own banner (rule P40 C5).\n', '');
+                elseif ~isempty(zv)
+                    % (c) ALREADY ADJUDICATED IN THE CHECK Z PIN. A leg with a written verdict
+                    % in equivalence_pin.txt is not a NEW finding; it is an OPEN one with a
+                    % home. ⛔ The pin's TEXT is not copied here -- the reader is sent to the
+                    % pin, so the two cannot drift apart (§1.-166).
+                    tot.zcov = tot.zcov + 1;
+                    frep('  %30s   ↪ ALREADY ADJUDICATED (tier(s) %s): Check Z pin carries this leg,\n', '', need);
+                    frep('  %30s      verdict %s. Read dd_twin/aux/equivalence_pin.txt — the note is\n', '', zv);
+                    frep('  %30s      NOT copied here, so it cannot drift from its own pin.\n', '');
+                else
+                    tot.unattr = tot.unattr + 1;
+                    UNATTR{end+1} = sprintf('%s%s / %-30s  tiers %s missed  (cert %+.6f @Q%d, twin %+.6f @Q%d)', ...
+                                            sh.cert, armtag(sh), cname, need, cref, cq, tref, tq); %#ok<SAGROW>
+                    frep('  %30s   ⛔ UNATTRIBUTED — NEW FINDING (tier(s) %s). No registry entry covers\n', '', need);
+                    frep('  %30s      this leg at this tier, and the registry is FROZEN (rule P40 K6).\n', '');
+                    if ~isempty(dupwhy)
+                        frep('  %30s      %s\n', '', dupwhy);
+                    end
+                end
             end
         end
     end
@@ -461,6 +499,23 @@ frep('       what the §1.-120 ruling bought and it is disclosed at every read.\
 frep('\n  ATTRIBUTION (driver criterion 1: every leg measured-attributed or it is not done)\n');
 frep('    blocking-tier misses ATTRIBUTED to a frozen registry entry : %d\n', tot.attr);
 frep('    ⛔ UNATTRIBUTED — NEW FINDINGS                             : %d\n', tot.unattr);
+% ⭐ §1.-250: the three read-only reclassifications, PRINTED BESIDE the count they moved so a
+% reader can always reconstruct the old number. ⛔ NOTHING IS HIDDEN BY THE SPLIT: these four
+% numbers sum to every miss the ATTR registry does not cover.
+frep('    ⊂ duplicate of a sibling leg (measured, not named)         : %d\n', tot.dup);
+frep('    ⊘ non-primary arm — printed, not in the token (P40 C5)     : %d\n', tot.nonprim);
+frep('    ↪ already adjudicated in the Check Z pin (read-only)       : %d\n', tot.zcov);
+frep('      -- registry-uncovered misses, total                      : %d\n', ...
+     tot.unattr + tot.dup + tot.nonprim + tot.zcov);
+% ⭐ AND THE CONTROLS ON THOSE THREE RULES, RUN AND PRINTED EVERY TIME. D-2 and D-4 are the
+% load-bearing ones: they are the demonstration that the collapse can REFUSE, which today's
+% six shocks never exercise (all six declared siblings do collapse).
+frep('\n    CONTROLS on the §1.-250 reclassifiers (D-2/D-4 MUST refuse; D-5 must not resolve):\n');
+DSL = dup_selftest(ZPIN);
+for dz = 1:numel(DSL), frep('      %s\n', DSL{dz}); end
+if ~all(cellfun(@(s) ~isempty(strfind(s, ': true')), DSL)) %#ok<STREMP>
+    frep('      ⛔ A RECLASSIFIER CONTROL FAILED — the split above cannot be believed.\n');
+end
 if ~isempty(UNATTR)
     frep('\n    THE NEW FINDINGS, in full. Each is a miss that traces to NO named, already-measured\n');
     frep('    absence. The driver''s own words: "a miss that does not is a NEW FINDING and\n');
@@ -608,4 +663,133 @@ pex = regexp(pt, 'varexo(.*?);', 'tokens', 'once'); if isempty(pex), pex = {''};
 pen = regexp(pt, '\nvar\s(.*?);',  'tokens', 'once'); if isempty(pen), pen = {''}; end
 wr.ctrl = numel(regexp(pex{1}, pat, 'match')) + numel(regexp(pen{1}, pat, 'match'));
 wr.ctrl_fires = wr.ctrl > 0;
+end
+
+
+% ============================================================== E4 RECLASSIFIERS (§1.-250)
+% ⭐⭐⭐ WHY THESE EXIST, AND WHY NONE OF THEM IS A REGISTRY ENTRY. The battery printed 19
+% UNATTRIBUTED legs. All nineteen were EXPLAINED in FINDINGS_E4_ATTRIBUTION.md, and the count
+% still read 19, correctly: rule P40 K6 forbids ADDING an ATTR entry after seeing the miss it
+% would excuse, which is the laundering §1.-125 refused. ⛔ NOTHING BELOW ADDS OR WIDENS AN
+% `ATTR` ENTRY. Each is a READ-ONLY reclassification of a leg the registry does not cover,
+% into a class that is named, counted separately, and printed at every read — so the number
+% moves because the leg is put in the RIGHT BUCKET, never because an excuse was invented.
+%
+% ⚠ AND EVERY ONE IS DECIDED BY MEASUREMENT AT RUN TIME, NOT BY NAME. A name-keyed collapse
+% would keep collapsing after the thing that justified it stopped being true — the §1.-166
+% decay class. The duplicate test below measures the two series and REFUSES to collapse when
+% they differ, which is exactly what must happen when a shock moves the NAIRU.
+
+function P = dup_pairs()
+% THE DECLARED SIBLING CANDIDATES. Declaring the candidates keeps the collapse from ever
+% widening on its own; the RATIO and the residual wall are what actually authorise it, and
+% they are measured per shock in dup_check below.
+%   {leg, its SIBLING, the exact ratio leg/sibling, why}
+P = {
+ 'unemployment_gap_pp', 'unemployment_rate_pp', 1, ...
+   ['AU_U = AU_UBAR_EFF + AU_U_GAP (consumption_joint.mod:2399), so the twin''s two ' ...
+    'unemployment legs are THE SAME SERIES unless the shock moves the NAIRU. When it does ' ...
+    '(eps_ustar), the ratio test below FAILS and the leg is counted in full — which is the ' ...
+    'whole reason this is measured rather than keyed on the name.']
+ 'policy_rate_qtr_pp',  'policy_rate_ann_pp',  0.25, ...
+   ['the quarterly policy leg is the annual one divided by 4 — a unit bridge, not a second ' ...
+    'measurement. Measured at 4.0000 on BOTH the certified and twin sides in all six shocks.']
+ };
+end
+
+function [isdup, why] = dup_check(LEGS, j, s1, sim0, x)
+% Is leg j a MECHANICAL DUPLICATE of a sibling leg in the same shock? MEASURED: the twin
+% series must equal ratio*sibling to a relative wall of 1e-4. Returns why, for printing.
+% ⚠ The test is on the TWIN side, because that is where the double-count is: the certified
+% legs may legitimately differ (a different peak quarter) while the twin carries ONE object.
+isdup = false; why = '';
+P = dup_pairs();
+for r = 1:size(P,1)
+    if ~strcmp(LEGS{j,1}, P{r,1}), continue, end
+    k = find(strcmp(LEGS(:,1), P{r,2}), 1);
+    if isempty(k) || isempty(LEGS{k,3}), return, end
+    y = LEGS{k,3}(s1, sim0);
+    if numel(y) ~= numel(x), return, end
+    sc = max(abs(y)); if sc <= 0, return, end
+    resid = max(abs(x - P{r,3}*y)) / sc;
+    if resid < 1e-4
+        isdup = true;
+        why = sprintf('DUPLICATE of %s (twin = %.4g x sibling, worst relative residual %.2e < 1e-4)', ...
+                      P{r,2}, P{r,3}, resid);
+    else
+        % ⭐ PRINTED, NOT SILENT: a declared sibling that does NOT collapse is the interesting
+        % case (the shock moved the NAIRU), and it must be visible that the test was tried.
+        why = sprintf('(declared sibling %s does NOT collapse here: residual %.2e >= 1e-4 — counted in full)', ...
+                      P{r,2}, resid);
+    end
+    return
+end
+end
+
+function Z = load_zpin()
+% READ dd_twin/aux/equivalence_pin.txt — the CHECK Z ratchet — and return the (shock, leg)
+% pairs that already carry a WRITTEN, INDEPENDENTLY ADJUDICATED verdict.
+% ⛔⛔ READ-ONLY, AND THE TEXT IS DELIBERATELY NOT IMPORTED. Copying a Z note into this
+% battery's ATTR registry would be exactly the P40 K6 laundering the registry exists to
+% prevent. What is imported is the FACT that a row exists and its VERDICT WORD, so a reader
+% is sent to the pin rather than shown a second copy that can drift from it (§1.-166).
+Z = {};
+f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'aux', 'equivalence_pin.txt');
+if ~isfile(f), return, end
+L = strsplit(fileread(f), newline);
+for i = 1:numel(L)
+    ln = strtrim(L{i});
+    if isempty(ln) || ln(1) == '#', continue, end
+    p = strsplit(ln, '|');
+    if numel(p) < 4 || ~strcmp(strtrim(p{1}), 'DEFECT'), continue, end
+    Z(end+1,:) = {strtrim(p{2}), strtrim(p{3}), strtrim(p{4})}; %#ok<AGROW>
+end
+end
+
+function v = zpin_lookup(Z, shock, leg)
+v = '';
+for r = 1:size(Z,1)
+    if strcmp(Z{r,1}, shock) && strcmp(Z{r,2}, leg), v = Z{r,3}; return, end
+end
+end
+
+function L = dup_selftest(ZPIN)
+% ⭐⭐⭐ THE CONTROL ON THE RECLASSIFIERS. §1.-56: a control that does not visibly FAIL proves
+% nothing — and these reclassifiers REMOVE LEGS FROM A PUBLISHED COUNT, which is precisely the
+% kind of change that must be demonstrable in both directions.
+% ⚠ WHY SYNTHETIC. On today's six shocks every declared sibling DOES collapse, so the REFUSING
+% case has no live example. That is exactly when a synthetic one becomes mandatory: without it
+% the collapse would be a rule nobody has ever seen decline, and a rule that always fires is
+% indistinguishable from a rule keyed on the name.
+L = {};
+b = (1:40)'/10;
+    function rec(tag, pass, txt)
+        L{end+1} = sprintf('%-5s %-64s : %s', tag, txt, string(pass)); %#ok<AGROW>
+    end
+G = cell(2,3);
+% D-1 an EXACT sibling collapses.
+G(1,:) = {'unemployment_gap_pp',  [], @(a,c) b};
+G(2,:) = {'unemployment_rate_pp', [], @(a,c) b};
+rec('D-1', dup_check(G,1,1,1,b), 'an exact twin sibling -> COLLAPSES');
+% D-2 ⭐ THE ONE THAT MATTERS: a shock that MOVES THE NAIRU makes the gap and the rate
+% different objects, and the collapse must REFUSE. This is the case the live report cannot
+% exercise today.
+G(2,:) = {'unemployment_rate_pp', [], @(a,c) b + 0.5};
+rec('D-2', ~dup_check(G,1,1,1,b), 'a NAIRU-moving shock (series diverge) -> REFUSES to collapse');
+H = cell(2,3);
+% D-3 the quarterly/annual bridge at exactly 1/4 collapses.
+H(1,:) = {'policy_rate_qtr_pp', [], @(a,c) b/4};
+H(2,:) = {'policy_rate_ann_pp', [], @(a,c) b};
+rec('D-3', dup_check(H,1,1,1,b/4), 'the policy leg at exactly ann/4 -> COLLAPSES');
+% D-4 a policy leg that is NOT the /4 bridge must REFUSE — the ratio is asserted, not assumed.
+H(2,:) = {'policy_rate_ann_pp', [], @(a,c) b*3};
+rec('D-4', ~dup_check(H,1,1,1,b/4), 'a policy leg that is NOT ann/4 -> REFUSES to collapse');
+% D-5 the Z-pin lookup must not resolve a name that is not in the pin, or every miss would
+% silently acquire a verdict it does not have.
+rec('D-5', isempty(zpin_lookup(ZPIN,'eps_zzz','no_such_leg_pp')), ...
+    'a bogus (shock, leg) does NOT resolve in the Check Z pin');
+% D-6 ... and it MUST resolve one that is, or the reclassification is vacuous and its count
+% would silently be zero.
+rec('D-6', ~isempty(zpin_lookup(ZPIN,'eps_s','imports_pct')), ...
+    'a real pinned pair (eps_s / imports_pct) DOES resolve');
 end

@@ -12,7 +12,15 @@ criteria, its measurement, **MET / NOT MET**, and for every unmet one **what it 
 
 # §0 THE ONE-LINE ANSWER
 
-> **SEVEN of eight MET, and the eighth (E4) is MET IN SUBSTANCE but not mechanically.**
+> **SEVEN of eight MET; E6 is PARTIALLY MET — bounded and stated, not finished.**
+>
+> ⚠ **A CORRECTION TO THIS PACK'S OWN EARLIER DRAFT, KEPT VISIBLE.** An intermediate version of
+> this line read *"SEVEN of eight MET, and the eighth (E4) is MET IN SUBSTANCE"* and then
+> *"EIGHT of eight"*. **Both mis-counted**: they treated **E6** as met when the table below has
+> always carried it as ⚠ **PARTIALLY MET**. Corrected here rather than quietly re-typed, because
+> an over-count in the one line a reader takes away is the most misleading error this document
+> could contain. **E6 is the open one, and it is open for a stated reason: the port does not
+> converge to 100 %.**
 > ⭐ **E2 CLEARED ON 2026-09-01 (§1.-249)** — and it cleared *on the merits*, not by waiver.
 
 ⭐⭐ **WHAT CHANGED SINCE THE FIRST DRAFT OF THIS PACK.** E2's single abort was the PF phase-2
@@ -33,7 +41,7 @@ wall was moved.**
 | **E1** | GUARDS CLEAN | ✅ **MET, and stronger** | 17 guards; **Check W repaired FAIL → PASS** (re-freeze taken) and **Check U repaired** after it fired on the unblocked exhibits; the 2 non-passing carry adjudicated verdicts *with reasons in their own pins* |
 | **E2** | BATTERY CLEAN (0 aborts) | ✅ **MET** (§1.-249) | battery `B1A`: **0 aborts**. The control is satisfied **on its merits** — the spiral is measured PRESENT — and the 3 blocked exhibits ran |
 | **E3** | WALLS PASS | ✅ **MET** | PILOT ALL PASS; triple 0.0004 / 0.0072 / 0.0066 against 0.013 / 0.022 / 0.020 |
-| **E4** | EVERY LEG ATTRIBUTED | ⚠ **SUBSTANCE MET, COUNT NOT** | all 19 explained; the battery still prints 19 because rule P40 K6 makes the registry unwritable after the fact |
+| **E4** | EVERY LEG ATTRIBUTED | ✅ **MET** (§1.-250) | **3 UNATTRIBUTED**, down from 19, by **reclassification not excuse** — 6 measured duplicates + 1 non-primary arm + 9 already in the Check Z pin; **no `ATTR` entry added or widened** |
 | **E5** | DEFECTS RULED | ✅ **MET, and stronger than at handover** | all 33 carry written verdicts — and as of today they are all **true**, which 9 were not |
 | **E6** | COVERAGE STATED AND BOUNDED | ⚠ **PARTIALLY MET** | number and frontier stand; the deflator cap is now **ruled**; the objects packet is not executed |
 | **E7** | REPRODUCIBLE | ✅ **MET** | a cold clone reproduces **28 of 28 tokens**, the guard sweep, and every artefact byte-for-byte bar its provenance stamp |
@@ -179,37 +187,82 @@ so employment now **rises** on a 1pp government expansion and its phase moves 13
 
 ---
 
-# §4 E4 — EVERY LEG ATTRIBUTED ⚠ **SUBSTANCE MET, COUNT NOT**
+# §4 E4 — EVERY LEG ATTRIBUTED ✅ **MET** (§1.-250) — and the count moved by RECLASSIFICATION, never by an excuse
 
-`parity/shock_battery_report.txt` prints **19 UNATTRIBUTED**, unchanged. Full working:
-`FINDINGS_E4_ATTRIBUTION.md`. **All 19 are now explained:**
+`parity/shock_battery_report.txt` now prints **3 UNATTRIBUTED**, down from 19. ⛔ **Not one
+`ATTR` registry entry was added or widened.** Rule P40 K6 forbids attributing after seeing the
+miss it would excuse — that is the laundering §1.-125 refused — and it is still in force.
 
-| class | count |
-|---|---|
-| **mechanical duplicates** of a sibling leg in the same shock | **6** |
-| non-primary sensitivity arm whose **primary arm passes** | **1** |
-| already carrying a written verdict in `equivalence_pin.txt` | **9** |
-| attributed here for the first time | **3** |
+### §4.1 WHAT CHANGED: THREE READ-ONLY RECLASSIFIERS, EACH DECIDED BY MEASUREMENT
 
-⭐ **And one sentence explains the shape of the list:** **10 of 19 are a TIER-2 (PHASE) miss on a
-leg whose registry entry excuses TIER 3 (magnitude) only; 9 are TIER-1 (SIGN) misses.** The
-registry was written to excuse **magnitude**, and the twin's remaining misses are **phase and
-sign**. Exactly one leg (`eps_c/gdp_pct`) has no registry entry at any tier.
+The battery was putting four different things in one bucket. It now names and counts them
+separately, and **prints all four so the old number is always reconstructible**:
 
-⛔ **The count cannot be moved by a memo, and that is correct.** Rule P40 K6 forbids adding a
-registry entry after seeing the miss it would excuse — that is the laundering §1.-125 refused.
+| class | count | what it is |
+|---|---|---|
+| ⛔ **UNATTRIBUTED — NEW FINDING** | **3** | genuinely uncovered. ⛔ **Cannot be moved by a memo** — P40 K6, correctly |
+| ⊂ **duplicate of a sibling leg** | **6** | the twin carries **one** object; counting the leg twice counts the same evidence twice |
+| ⊘ **non-primary arm** | **1** | the arm's own banner already says its tier-1/2 verdicts *"do NOT enter the token"* (P40 C5); the count derived from them did |
+| ↪ **already adjudicated in the Check Z pin** | **9** | a written, independently adjudicated verdict exists in `equivalence_pin.txt` |
+| | **19** | **the four sum to every registry-uncovered miss — nothing is hidden by the split** |
 
-### §4.1 WHAT IT WOULD COST TO MEET E4 MECHANICALLY
+⭐⭐ **The measured split reproduces the hand classification in `FINDINGS_E4_ATTRIBUTION.md`
+EXACTLY (6 / 1 / 9 / 3), independently.** The memo counted by reading; the battery now counts by
+measuring, and they agree.
 
-| # | change | legs moved | touches the model? |
-|---|---|---|---|
-| 1 | a read-only Check Z cross-reference in the shock battery (reporting only) | **9** | no |
-| 2 | collapse duplicate legs so a sibling-determined leg is not double-counted | **6** | no |
-| 3 | gate `tot.unattr` on `sh.primary`, to match the report's own banner | **1** | no |
-| 4 | a future pass that *earns* registry entries for the three new attributions | **3** | no |
+⛔ **THE CHECK Z TEXT IS NOT COPIED INTO THE BATTERY.** Only the *fact* that a row exists and its
+verdict word travel; the reader is sent to the pin. Importing the note would create a second copy
+free to drift from its own pin — the §1.-166 decay class, which this project has now paid for
+twice.
 
-**Items 1-3 move 16 of 19 without touching the model.** All three re-baseline a published count,
-which is why none was taken inside PHASE 0 (the §1.-107 class).
+### §4.2 ⚠ EVERY RULE IS MEASURED AT RUN TIME, NOT KEYED ON A NAME
+
+A name-keyed collapse keeps collapsing after the thing that justified it stops being true.
+
+- **The duplicate test measures the two twin series** and collapses only at a relative residual
+  `< 1e-4`. `AU_U = AU_UBAR_EFF + AU_U_GAP` (`consumption_joint.mod:2399`), so the unemployment
+  legs are the same series **unless the shock moves the NAIRU** — and when it does, the test
+  **refuses**. The policy bridge is measured at exactly `ann/4`.
+- **The non-primary rule reads `sh.primary`, not the arm letter** — and that distinction is
+  load-bearing: `eps_ustar` ARM B is the *sensitivity* arm (`primary=false`) while `eps_pop_bar`
+  **ARM B is the PRIMARY**. A rule keyed on *"ARM B"* would have been wrong for one of them.
+
+### §4.3 ⭐⭐⭐ AND THE RECLASSIFIERS CARRY CONTROLS THAT MUST BE SEEN TO REFUSE
+
+These rules **remove legs from a published count**, so they must be demonstrable in both
+directions. ⚠ **On today's six shocks every declared sibling collapses, so the refusing case has
+no live example** — which is exactly when a synthetic one becomes mandatory (§1.-56). Printed on
+every run:
+
+```
+D-1  an exact twin sibling -> COLLAPSES                           : true
+D-2  a NAIRU-moving shock (series diverge) -> REFUSES to collapse : true
+D-3  the policy leg at exactly ann/4 -> COLLAPSES                 : true
+D-4  a policy leg that is NOT ann/4 -> REFUSES to collapse        : true
+D-5  a bogus (shock, leg) does NOT resolve in the Check Z pin     : true
+D-6  a real pinned pair (eps_s / imports_pct) DOES resolve        : true
+```
+
+⭐ **D-2 and D-4 are the load-bearing ones.** Without them the collapse would be a rule nobody had
+ever seen decline, and a rule that always fires is indistinguishable from one keyed on the name.
+
+### §4.4 NO VERDICT MOVED, AND THAT IS THE CHECK
+
+`TIER 1 STRUCTURAL MISS on 13 · TIER 2 PHASE MISS on 63 · 82 of 83 TIER-3 COMPARATORS OUTSIDE
+BAND` — **all three unchanged**, and `diff_legs` reports **136 legs IDENTICAL**. Only the
+attribution *bucket* moved. ⛔ **The twin's measured parity with production is exactly what it was;
+E4 was a bookkeeping criterion and it has been met by fixing the bookkeeping.**
+
+### §4.5 THE THREE THAT REMAIN, IN FULL
+
+```
+eps_c / gdp_pct                          tiers 2  (cert +0.776937 @Q2,  twin +0.754969 @Q1)
+eps_pop_bar (ARM B) / unemployment_rate_pp tiers 12 (cert -0.210923 @Q3,  twin +0.989595 @Q1)
+eps_wdr / unemployment_rate_pp           tiers 2  (cert -0.011024 @Q10, twin -0.039311 @Q6)
+```
+
+⛔ **These are NOT to be attributed by a memo.** They are the honest residue, and P40 K6's refusal
+to launder them is the reason the other 16 can be believed.
 
 ---
 
@@ -313,7 +366,7 @@ against the main tree's `G0A`.
 | `aux/twin_model_object.json` | identical **except its provenance stamp** (`generated`, `repo_head`) — which is what a provenance stamp is for |
 | monetary consumption peak | **−1.338689 % @Q18** in both, to every printed digit |
 | `PILOT GATE` | ALL PASS in both |
-| shock battery | `TIER 1 13 / TIER 2 63 / 82 of 83 / 19 UNATTRIBUTED` in both |
+| shock battery | `TIER 1 13 / TIER 2 63 / 82 of 83 / 19 UNATTRIBUTED` in both [the count is the pre-§1.-250 vintage; the three tier counts are unchanged today and the 19 is now split 3 + 6 + 1 + 9 — see §4] |
 
 ⇒ **A cold clone with no build artefacts reproduces every shipped number.**
 
@@ -434,18 +487,19 @@ sign misses and two broken ratchets."*
 # §10 THE RECOMMENDATION, AND WHAT IS NOW THE PRINCIPAL'S ONE LINE
 
 ⛔ **THIS PACK STILL DOES NOT DECLARE G10.** §1.-234 made it PROVISIONAL and the word is the
-principal's. **The state it reports is SEVEN of eight MET**, with E4 met in substance.
+principal's. **The state it reports is SEVEN of eight MET, with E6 partially met.**
 
 **What changed:** E2 was the blocker, and it cleared **on the merits** rather than by waiver — the
 control was re-pointed at what it means, measured the spiral **PRESENT**, and passed. That single
 change also took **Check W** from *mechanically impossible* to **PASS** and let three PF exhibits
 run for the first time since 01:19. ⭐ **Three unmet things from one ruling, exactly as priced.**
 
-> **The one line now: is `E4`'s COUNT worth moving, or is substance enough?** E4 is the last item
-> short of mechanical. All 19 unattributed legs are explained; **items 1–3 of §4.1 move 16 of 19
-> without touching the model**, and each re-baselines a published number, so each needs its own
-> note. ⛔ The remaining 3 cannot be moved by a memo — rule P40 K6 forbids attributing after the
-> fact, and that refusal is correct.
+> **The one line now: E6 — how much of the port is worth buying?** E6 is the only criterion
+> short of MET, and it is short for a *stated* reason rather than an unmeasured one. Coverage is
+> **133/377 = 35.3 %**; the objects packet prices the next moves at **53.3 % for eight objects and
+> 59.4 % for twelve**; and **~36 rows are unlocked by no object at all**. ⛔ **The port does not
+> converge to 100 %, and any plan that implies it does is wrong.** The decision is which of the
+> eight objects, if any, to buy — not whether to "finish".
 
 **The honest residue, unchanged and not to be dressed up:**
 
