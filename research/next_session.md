@@ -201,11 +201,19 @@ a *narrower* substitution than the standing CPI-for-VA one, **but still a decisi
 
 ## PHASE D — STANDING WORK, NO PERMISSION NEEDED
 
-- **D1. `S4:beta_ct` — scoped at §1.-258(8), NOT executed.** One candidate cause remains:
+- **D1. `S4:beta_ct` — scoped, mapped, NOT executed.** One candidate cause remains:
   `AU_HH_OCOR_L` (a **trending level**) standing in for a **de-drifted, netted, normalised**
-  composite. The settling measurement is named: de-drift it **behind a probe switch** with
-  `beta_ct` live and see whether `tot_parking`'s no-shock baseline solves. ⛔ **`beta_ct` stays
-  ZERO and Check X stays OPEN until it is measured.**
+  composite. ⚠⚠ **BEFORE BUILDING THE PROBE, READ THE DEPENDENCY MAP now in
+  `twin_structure_pin.txt`:** `AU_HH_YPOT` is built from **potential output, a capacity trend and
+  `AU_G`** — **none of them consumption** — and `AU_G` error-corrects to a **supply-side** target,
+  so it sits **outside** the fiscal loop. ⇒ **the only feedback path from consumption back into
+  `AU_HH_OCOR_L` is the long, slow capital chain** (consumption → investment → `AU_K` →
+  `AU_YSTAR_L`). **The probe as the last driver described it would perturb a channel that reaches
+  the 15.4× fiscal amplifier only through the capital stock: a null result would be weak evidence
+  and a positive one would need its transmission shown. Design it to discriminate, or it costs two
+  batteries and settles nothing.** ⭑ One candidate mechanism is already checked and largely
+  refuted (a `log()` blow-up: `w_nm_g = 0.577098` leaves `AU_HH_YPOT` comfortably positive).
+  ⛔ **`beta_ct` stays ZERO and Check X stays OPEN until it is measured.**
 - **D2. The 28 Check Z DEFECTs — EIGHT corrected, SIX of them FALSE about the live model**
   (§1.-261). Check Q keeps the *numbers* fresh; **nothing keeps the *reasoning* true**.
   ⭐ **THE PATTERN, AND IT IS THE THING TO GREP FOR IN THE REMAINING TWENTY: a verdict that says
