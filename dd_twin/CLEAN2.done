@@ -1,0 +1,63 @@
+== CLEAN2 IS THE COLD-CLONE BATTERY (E7), COPIED IN AS EVIDENCE ==
+Run 2026-09-01 inside a fresh `git clone` of e44e6a8d at a scratch path, with ZERO .mat files
+(dbase.mat, supply_calib.mat and every Design-II mint are gitignored and rebuilt by the run).
+Against the main tree's G0A: 28 of 28 verdict tokens IDENTICAL, the 17-guard sweep IDENTICAL,
+consumption_joint.mod and equivalence_legs.csv BYTE-IDENTICAL, twin_model_object.json identical
+but for its provenance stamp. Register §1.-247.
+⭐ READ THE [mm-dd HH:MM] STAMPS BELOW: the three pf_* exhibits show 10:02 while this battery's
+own legs ran 10:03-10:23 — they came from GIT, not from the run, because pf_monetary_irf.m:30
+refuses to run while pf_phase2 is at FAIL. Without the stamps added the same morning, those
+three lines would have read as fully green.
+
+== CLEAN2 TOKENS ==
+blocks/consumption_block_report.txt      [09-01 10:03] CONSUMPTION BLOCK: PORTED + MINTED
+blocks/prices_block_report.txt           [09-01 10:03] PRICES BLOCK: PORTED
+blocks/wages_block_report.txt            [09-01 10:03] WAGES BLOCK: PORTED
+blocks/policy_block_report.txt           [09-01 10:03] POLICY BLOCK: PORTED
+blocks/employment_block_report.txt       [09-01 10:03] EMPLOYMENT BLOCK: PORTED
+blocks/dwelling_block_report.txt         [09-01 10:03] DWELLING BLOCK: PORTED
+blocks/business_inv_block_report.txt     [09-01 10:03] BUSINESS INV BLOCK: PORTED
+blocks/mining_block_report.txt           [09-01 10:03] MINING BLOCK: PORTED
+blocks/exports_block_report.txt          [09-01 10:03] EXPORTS BLOCK: PORTED
+blocks/imports_block_report.txt          [09-01 10:04] IMPORTS BLOCK: PORTED
+blocks/fiscal_block_report.txt           [09-01 10:04] FISCAL BLOCK: PORTED
+blocks/financial_block_report.txt        [09-01 10:03] FINANCIAL BLOCK: PORTED
+gates/pilot_gate_report.txt              [09-01 10:04] PILOT GATE: ALL PASS
+parity/monetary_irf_report.txt           [09-01 10:04] PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 7 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+parity/tot_parking_report.txt            [09-01 10:04] PARITY 2 (permanent ToT parking): WALL FAILURE — T7 LEVEL WALL (§1.-103; RULED PERMANENT, option A §1.-232: production parks too, §1.-222)
+parity/govt_shock_report.txt             [09-01 10:04] PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+parity/cutover_package_report.txt        [09-01 10:04] CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+probes/pac_host_probe_report.txt         [09-01 10:04] PAC HOST PROBE: REPRODUCED, CONTROL PASSES
+blocks/step5_belief_layer_report.txt     [09-01 10:03] STEP 5 BELIEF LAYER: ALL PASS
+probes/pf_phase0_report.txt              [09-01 10:05] PF PHASE-0 PROBE: PASS — the twin solves under perfect foresight
+probes/pf_phase2_report.txt              [09-01 10:15] PF PHASE-2 PROBE: FAIL
+parity/pf_monetary_irf_report.txt        [09-01 10:02]   DIRECTION leg failed, which is a REGRESSION (8 of 8 legs also outside the band)
+parity/pf_e2_e3_report.txt               [09-01 10:02] PF E2/E3 (§6.3): WALLS MISS — MEASURED, ATTRIBUTED
+gates/pf_gates_twin_report.txt           [09-01 10:02] PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+probes/rb3a_probe_report.txt             [09-01 10:16] RB3A PROBE: KILL at K0 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)
+parity/shock_battery_report.txt          [09-01 10:18] SHOCK BATTERY (6 shocks + 1 null port): TIER 1 STRUCTURAL MISS on 13 leg(s); TIER 2 PHASE MISS on 63; 82 of 83 TIER-3 COMPARATORS OUTSIDE BAND; 19 UNATTRIBUTED
+parity/phase_attribution_report.txt      [09-01 10:21] PHASE ATTRIBUTION: 25 of 25 LOCALISED (I 17 / H-up 2 / H-speed 3 / S 3); 0 MULTI-SOURCE; 0 OPEN
+parity/equivalence_report.txt            [09-01 10:23]     still be wrong. It removes one specific false reading; it certifies nothing.
+-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and
+--   its token describes whatever model it was last written against (trap 43).
+PF BATTERY: ABORTED
+      terminal-condition fixed point: absolute 1.164e-10 (ok = true), CORRECTNESS relres = 1.255e-15 (wall 1e-10) : true
+  endo 330 (aux 65) | exo 115 | param 683 | mod_sha1 ef004854ab30
+== CLEAN2 GUARD SWEEP (dd_twin/aux/run_guard_sweep.sh; CLEAN2_guards.log) ==
+check_belief_fidelity        CHECK B: PASS
+check_frozen_states          CHECK F: PASS
+check_coverage               CHECK C: PASS
+check_provenance             CHECK V: PASS
+check_claim_names            CHECK R: PASS
+check_twin_claims            CHECK T: PASS
+check_cherrypick             CHECK S: PASS
+check_ledger_freshness       CHECK L: PASS
+check_twin_structure         CHECK X: 1 OPEN/FAIL item(s) — S4:beta_ct
+check_twin_alignment         CHECK Y: PASS — no length-aligned artefact pairing found
+check_param_shadowing        CHECK D: PASS
+check_equivalence            CHECK Z: FAIL (33 finding(s))
+check_twin_irf               [twin-irf] Check U PASS.
+check_frozen_parity          [frozen-parity] Check W FAIL.
+check_zero_lock              CHECK A: [32mGREEN[0m
+check_identity_histories     CHECK H: PASS
+check_pin_freshness          CHECK Q: PASS (0 hard-stale, 10 drift-only, 0 not-in-leg-set)

@@ -106,6 +106,46 @@ compiled parameter set.
     have gone wrong is that a "ported unwired" claim in the file would have become FALSE and
     the next port would have extended from it.
 
+**59-62 (the T9/T16/U1-era drivers, 2026-08-31/09-01, §1.-241..-244):**
+59. `diff_legs` prints the AFTER verdict, not a transition — to count transitions, join the
+    before/after CSVs on `(shock, leg)`.
+60. `wave` relaxes lag edges; `blocker` does not. They answer different questions, and inferring
+    a graph cycle from two `blocker` strings naming each other produced a confident false claim.
+61. ⭐ **A REFUSED leg's LAW can still be load-bearing.** `pi_m` is refused as a *regressor* of
+    `pv_yh`, but `var_pi_m` is the only route by which two *written* legs get their weights.
+62. ⭐⭐ **A binary guard near its threshold reports a CAUSE it cannot see.** `pf_termpe` printed
+    *"the spiral healed"* on a 0.79 % move across a boundary it sat 0.28 % from. A knife-edge is
+    only a HAZARD if the guard NARRATES a cause when it flips.
+
+**63-66 (the G10 production-readiness run, 2026-09-01, §1.-245..-247):**
+63. ⭐⭐⭐ **A SINGLE-BLOCK CHECK TRUNCATES A SHARED, GITIGNORED DATABASE.**
+    `dd_twin/data/dbase_updated.mat` is built INCREMENTALLY by every block in sequence, but
+    `consumption.m:45` loads **`dbase.mat`, the BASE database**, and `:1141` saves
+    `dbase_updated` — and consumption runs FIRST. So `run_block_check.sh consumption` resets the
+    shared database to base+consumption and DISCARDS ten blocks' contributions. The file is
+    **gitignored**, so `git status` stays clean and nothing shows; the next parity exercise dies
+    inside Dynare as `dseries::plus: wrong inputs`, naming nothing. ⇒ **after ANY single-block
+    check, run a full `run_pilot` before any exercise that reads the database.** `run_parity.m`
+    now asserts it by name (sentinel `AU_G_DEM_GAP`, from `fiscal`, the last block).
+64. ⭐⭐⭐ **A RESTRICTION CANNOT BE TESTED ONE ELEMENT AT A TIME.** The `beta_ct` refusal rested
+    on a per-leg probe that zeroed the other three income tilts — breaking the SAME adding-up
+    restriction in the opposite direction (aggregate loading −0.2735 against production's −1).
+    The explosion it recorded is NOT reproducible. The per-leg method that cleanly cleared the
+    other three was the WRONG INSTRUMENT for the fourth, because the other three are small and
+    that one is not. ⭐ And the companion lesson: **reason over ALL the legs you measured, not the
+    one that suggested the hypothesis** — on `monetary_irf` alone the retry looked like a large
+    clean win (7.8× closer, reversion restored) while the full battery showed +10 sign misses and
+    two broken ratchets.
+65. ⭐⭐ **A FIX APPLIED TO ONE FILE IN A FAMILY IS NOT APPLIED TO THE FAMILY.** T1 fixed
+    `run_step.sh`'s hardcoded repo root (§1.-233); `run_block_check.sh` carried the identical line
+    for a further session, and `BOOTSTRAP.md` had already written the rule it broke — *"If a
+    future runner needs the repo root, derive it; never type it"*.
+66. ⭐⭐ **A PIN'S VERDICT CAN BE TRUE WHILE ITS NOTE IS FALSE.** `check_equivalence.py` reads that
+    a pin LINE exists with a VERDICT and never reads the NOTE. Nine of twenty Check Z notes
+    described legs the model no longer had, two DENYING the defect they now carry. **Check Q**
+    (`check_pin_freshness.py`) closes it, grading MATCH/DRIFT/STALE; square brackets are the
+    superseded-quote channel and the skipped count is printed so it cannot hide a live claim.
+
 ## §3 THE STANDING TABLES (by reference, still canonical where they live)
 - The guard-repair recipes (V/T/D/C break on every port step): DEEP_PUSH §6.
 - The blocker-column error class (zeros both directions, 7 measured cases): DEEP_PUSH §6.1.

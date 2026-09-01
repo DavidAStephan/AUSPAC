@@ -1,13 +1,13 @@
-# ⭐⭐⭐ THE PRODUCTION-READINESS RUN. THE PRINCIPAL HAS COMMISSIONED **G10 ITSELF**: TAKE THE TWIN AS FAR TOWARD PRODUCTION-READY AS ONE SESSION CAN, **IMPLEMENTING YOUR OWN RECOMMENDATIONS AS YOU GO, WITHOUT PAUSING FOR REVIEW.** THIS DRIVER DEFINES WHAT "PRODUCTION READY" *MEANS* AS AN EIGHT-PART CHECKABLE EXIT TEST, THEN RUNS A SEVEN-PHASE LADDER AGAINST IT.
+# ⭐⭐⭐ G10 IS SIX-OF-EIGHT AND **ONE RULING** FROM SEVEN. THIS SESSION'S JOB IS TO GET THE RULING TAKEN, THEN SPEND THE REST OF THE BUDGET ON THE **ONLY COVERAGE MOVE THAT IS BOTH RULED AND BUILDABLE** — THE `dfd_ipd` DEFLATOR. IMPLEMENT YOUR OWN RECOMMENDATIONS AS YOU GO, WITHOUT PAUSING FOR REVIEW.
 
-<!-- repo-head: 57f3f734 (tree CLEAN, pushed) | twin: endo 330 (aux 65) | exo 115 | param 683
-     REGIME=0 | COVERAGE 133/377 = 35.3 % | written: 2026-09-01 -->
+<!-- repo-head: PLACEHOLDER (tree CLEAN, pushed) | twin: endo 330 (aux 65) | exo 115 | param 683
+     mod_sha1 ef004854ab30 | REGIME=0 | COVERAGE 133/377 = 35.3 % | written: 2026-09-01 -->
 
 **Invoke in a NEW session:** *"read and implement research/NEW_SESSION_PROMPT.md"*
 
 ---
 
-# §A THE STANDING AUTHORIZATION — READ IT, AND READ ITS LIMITS
+# §A THE STANDING AUTHORIZATION
 
 **The principal, 2026-09-01, verbatim:**
 
@@ -15,116 +15,57 @@
 > version production ready. write into the instructions that it should implement as it
 > recommends, without pausing for review, the workflow should be super long and detailed"*
 
-**And the instruction that opened this day, also verbatim:**
+That authorization **has not been consumed** and continues to govern. §A.1-§A.4 of the previous
+driver stand unchanged and are restated here in short form, because they were load-bearing twice
+in the last session:
 
-> *"implement your recommendations then keep working on the next stage"*
-
-## A.1 WHAT THIS LICENSES
-
-1. **Decide and execute your own recommendations.** Where this driver recommends a course with
-   its reasons, take it. Where you find better evidence, follow the evidence and **record the
-   divergence with its ground** — a recommendation is not an order, and the principal has asked
-   for judgement, not obedience.
-2. **The three decisions that were "the principal's" as of the last driver are now YOURS**
-   (§D PHASE 0). They were held back for want of a delegation; the delegation is now given.
-3. **Commit + push per LANDED stage**, on the green state, register entry in the same commit,
-   never force. This has been the standing pattern since 2026-08-31 and it continues.
-4. **Run for the whole budget.** "As far as possible" means: keep going until context runs out,
-   then rewrite this driver, update MEMORY, commit and push.
-
-## A.2 ⛔⛔ WHAT IT DOES **NOT** LICENSE — and these are hard
-
-- **`dynare/` IS READ-ONLY.** Production is the comparator. A finding *about* production is a
-  finding; an edit to production is out of scope, full stop.
-- **Closed items stay closed** (register §5): `theta_cost=0`, `lambda_hyst=0`, `kappa_nfa=0`,
-  `beta_s_tot`, `lambda_rw_lvl`, `b_fill_n=0`, `a_to_stamp`, the imposed +1 PV restriction, the
-  insulated belief VAR, the hand-rolled m=1 MCE recursion. `alpha_c_r=0` is load-bearing.
-  `theta_dem` is LOCKED.
-- **NEVER TUNE INTO A COMPARATOR BAND** (ruled 2026-08-18). Bands are warnings: re-verify,
-  disclose, record why. They are not targets. ⚠ **This rule gets MORE dangerous under a
-  no-review mandate, not less** — there is no reviewer to catch a number that was moved because
-  it looked better. If you find yourself changing a coefficient so a comparator improves, stop
-  and write the finding instead.
-- **NEVER IMPOSE A STYLISED FACT AGAINST A SIGNIFICANT ESTIMATE**, and never the reverse either:
-  a significant native estimate does **not** license overwriting a ported value, because
-  **§1.-136 FULL FIDELITY FIRST is a standing ruling and the twin is a PORT, not a rival
-  estimator** (§D PHASE 0, S0.3).
-- **The sealed parity record** moves only as a register decision, with `--register=`, frozen from
-  **ONE** battery set (traps 54/55).
-- **No re-pinning a ratchet to make it pass.** A ratchet that fires is either fixed or adjudicated
-  **with a reason in the pin**. "Adjudicated" never means "raised until it stops firing".
-
-## A.3 ⭐⭐⭐ HOW "NO PAUSING" CHANGES THE STOPPING RULE — THE MOST IMPORTANT PARAGRAPH IN THIS FILE
-
-The previous ladder had: *"STOP the ladder (write STOP_REPORT.md, commit, end)"* on a wall FAIL,
-an unattributable PF abort, a broken PILOT identity, or an unpredicted sign flip. **That rule
-existed to stop a bad change being shipped without a human seeing it.** The principal has now
-said not to pause — so the rule must achieve the same safety a different way.
-
-**THE ADAPTED RULE. A stage that trips a stopping condition is REVERTED, NOT SHIPPED — and the
-ladder CONTINUES to the next stage.**
-
-```
-   trip a stopping condition
-        -> revert THAT STAGE's edits (restore the files; the tree returns to the last green commit)
-        -> re-run the block check to confirm the revert is clean
-        -> write the stage up as a KILL, with the measurement that killed it
-        -> commit the KILL RECORD (docs only, no model change)
-        -> go to the next stage
-```
-
-⛔ **THE ONE CASE THAT STILL ENDS THE SESSION**: if the revert does **not** restore the green
-state. That means something is happening you do not understand, and every further stage would
-compound it. Then, and only then: write `STOP_REPORT.md`, commit, end.
-
-⭐ **A kill is a deliverable.** §1.-201, §1.-239 and §1.-243 are all kills, and all three are
-better records than the landings would have been. Under a no-review mandate the kill record is
-the *only* thing standing between a bad idea and the repository — write it as carefully as you
-would write a success.
-
-## A.4 ⚠ AND THE DISCIPLINE THAT REPLACES THE REVIEWER
-
-With nobody checking, the controls **are** the review. Non-negotiable, every stage:
-
-- **A prereg BEFORE any model edit**: mechanism `[stated]`, predictions **with bands in the units
-  the instrument actually reports**, kill clauses, and a control that must be **shown to FAIL**.
-- ⭐ **Reason over ALL the legs you measured, not the one that suggested the hypothesis.** T16's
-  P4 kill fired because the prereg argued from the leg the old collapse over-weighted and ignored
-  a 37 % under-weight on a **negative** coefficient sitting in the same table. Two of seven
-  predictions missed for reasons already present in my own measurements.
-- ⭐ **Prefer a control that RE-DERIVES over one that asserts a typed value.** `C-T16b`
-  re-derived thirteen coefficients from the compiled model every build and **caught its own
-  author** in the block check. `8b-C5` parses a parameter out of the `.mod` instead of trusting a
-  name typed in the `.m`. That shape survives staleness; a typed constant does not.
-- ⭐ **BLOCK-CHECK BEFORE YOU SPEND A BATTERY.** Five defects in two sessions, each caught at two
-  minutes for a twentieth of a battery's cost. **This is the single highest-return habit here.**
+1. **Decide and execute your own recommendations.** Where the evidence beats the recommendation,
+   **follow the evidence and record the divergence with its ground.** ⭐ This happened three times
+   on 2026-09-01 and each time the driver was wrong: S1.1's premise (the 33 rows were *already*
+   adjudicated), S3.1's premise (the ABS series it told you to build **does not exist**), and
+   S1.2's premise (the refusal's mechanism is **refuted**). **Check the driver's premises before
+   executing them; that IS the work.**
+2. **⛔ `dynare/` IS READ-ONLY.** Closed items stay closed. **Never tune into a comparator band.**
+   Never impose a stylised fact against a significant estimate — and **never the reverse either**:
+   a significant native estimate does not license overwriting a ported value (§1.-136 FULL
+   FIDELITY FIRST; ruled again at §1.-245(10)).
+3. **A stage that trips a stopping condition is REVERTED, NOT SHIPPED — and the ladder CONTINUES.**
+   ⛔ The one case that still ends the session: **the revert does not restore the green state.**
+4. **⭐⭐⭐ PREFER A PROBE SWITCH TO AN EDIT.** S1.2 tested a refused coefficient through an
+   *additive environment switch* (`AUSPAC_S7G_RETRY_BETA_CT`) rather than by editing and
+   reverting. **A probe switch has nothing to revert**, so there is no window in which a bad
+   configuration exists on disk, and the restore was verifiable as **BIT-IDENTICAL**. Use this
+   shape for every "what if we un-refused X" question.
+5. **⭐⭐⭐ REASON OVER ALL THE LEGS, NOT THE ONE THAT SUGGESTED THE HYPOTHESIS.** This is now the
+   single most expensive lesson in the repository. On `monetary_irf` alone the `beta_ct` retry
+   looked like a large, clean win — **magnitude 7.8× closer and reversion restored** — and the
+   full battery showed **+10 sign misses and two broken ratchets**. **Judging on the motivating
+   exercise would have shipped a regression.**
+6. **A prereg before any model edit**, with bands in the units the instrument reports, kill
+   clauses, and **a control that must be shown to FAIL**. ⭐ **Prefer a control that RE-DERIVES.**
+   ⭐⭐ **BLOCK-CHECK BEFORE YOU SPEND A BATTERY** — but see trap 63 below, because on 2026-09-01
+   that habit itself had a cost nobody had recorded.
 
 ---
 
-# §B WHAT "PRODUCTION READY" MEANS — THE EIGHT-PART EXIT TEST
+# §B WHERE G10 STANDS — SIX OF EIGHT, AND **ONE RULING** FROM SEVEN
 
-⭐ **"As far as possible" is unbounded unless *done* is defined, so this driver defines it.** G10
-is currently **PROVISIONAL** (§1.-234) with no stated criterion; that is the gap this section
-closes. Everything in §D is ordered against these eight, and **PHASE 7 writes the evidence pack
-that reports each one honestly — including the ones that are not met.**
+The eight-part exit test is defined in `research/g10_2026-09-01/G10_EVIDENCE_PACK.md`, which is
+the deliverable of 2026-09-01 and **the first thing to read**. Summary:
 
-| # | criterion | how it is checked | status at handover |
+| # | criterion | status | what closes it |
 |---|---|---|---|
-| **E1** | **GUARDS CLEAN.** Every guard in `run_guard_sweep.sh` either PASSES or carries an adjudicated verdict *with a reason* in its pin. No guard failing without a pin line; no guard outside automation. | `zsh dd_twin/aux/run_guard_sweep.sh` | ⚠ **U and W FAILING**, X 1 OPEN (`beta_ct`), Z 33 OPEN |
-| **E2** | **BATTERY CLEAN.** 0 aborts across pilot / PF / RB3A / shock / phase-attribution / export / equivalence. | `zsh dd_twin/run_step.sh <TAG>` → `.done` | ⚠ **PF aborts** (phase-2 negative control) |
-| **E3** | **WALLS PASS.** PILOT GATE ALL PASS; the three BGP walls; the nominal/magnitude walls. | pilot gate + coherence probe | ✅ (walls 0.0004/0.0072/0.0066) |
-| **E4** | **EVERY LEG ATTRIBUTED.** No leg in the shock battery is UNATTRIBUTED: each is INSIDE, NEAR, CERT-NEGLIGIBLE, or attributed to a **named** unported block. | `parity/shock_battery_report.txt` | ⚠ **19 UNATTRIBUTED** |
-| **E5** | **DEFECTS RULED.** Every `Check Z` OPEN DEFECT row is fixed or carries a written verdict. The ratchet is at ZERO by design, so each of the 33 needs one. | `check_equivalence.py` | ⚠ **33 OPEN** |
-| **E6** | **COVERAGE STATED AND BOUNDED.** A defensible coverage number, **every** remaining row behind a NAMED blocker, and the objects-packet build order executed as far as the data allows. | `check_coverage.py` + the packet | 133/377 = 35.3 %; frontier fully adjudicated |
-| **E7** | **REPRODUCIBLE.** A clean-checkout battery reproduces the shipped numbers. | the T1 clean-clone procedure (§1.-233) | last done at T1; **stale** |
-| **E8** | **DOCUMENTED.** The RDP's twin sections agree with the compiled model. | Checks I / P / G / U | ✅ as of `4684a923` |
+| **E1** | GUARDS CLEAN | ✅ **MET** | — (17 guards; the 3 non-passing all carry reasons in their own pins; the automation gap is closed) |
+| **E2** | BATTERY CLEAN (0 aborts) | ⛔ **NOT MET** | **§D PHASE 1 — one ruling** |
+| **E3** | WALLS PASS | ✅ **MET** | — (0.0004 / 0.0072 / 0.0066 vs 0.013 / 0.022 / 0.020) |
+| **E4** | EVERY LEG ATTRIBUTED | ⚠ **substance met, count not** | 3 instrument changes move 16 of 19 — §D PHASE 3 |
+| **E5** | DEFECTS RULED | ✅ **MET** | — (33 rows, all true as of Check Q) |
+| **E6** | COVERAGE BOUNDED | ⚠ **partial** | the `dfd_ipd` build — §D PHASE 2 |
+| **E7** | REPRODUCIBLE | ✅ **MET** | — (cold clone, 28/28 tokens, byte-identical artefacts) |
+| **E8** | DOCUMENTED | ✅ **MET** | — (Checks I/P/G/U all PASS) |
 
-⛔ **DO NOT DECLARE G10 MET.** Even if all eight land, the *word* is the principal's — §1.-234
-made it PROVISIONAL and only they can promote it. **Your job is to produce the evidence pack that
-makes their decision a one-liner**, and to say plainly which criteria are met, which are not, and
-what each unmet one would cost. **An honest "six of eight, and here is the price of the other
-two" is the deliverable.** A claim of eight-of-eight that does not survive a re-run is worse than
-useless.
+⛔ **DO NOT DECLARE G10 MET.** §1.-234 made it PROVISIONAL and only the principal promotes it.
+Your job is to keep the evidence pack true and to reduce the unmet list.
 
 ---
 
@@ -132,278 +73,199 @@ useless.
 
 | | value | re-verify with |
 |---|---|---|
-| head | **`57f3f734`**, tree CLEAN, pushed. Before it: `4684a923` (driver) · `f2738333` (§1.-243 T16 STOP) · `e260fca1` | `git status && git log --oneline -6` |
-| twin | `endo 330 (aux 65) \| exo 115 \| param 683`; **COVERAGE 133/377 = 35.3 %**, UNADJUDICATED 126 | `check_coverage`, `twin_model_object.json` |
-| guards | **13 PASS + A GREEN + H PASS** (16 total), X 1 (`beta_ct`), Z 33 by design, **U FAIL + W FAIL deliberately** (PHASE 0 clears them) | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| walls | triple **0.0004 / 0.0072 / 0.0066** vs 0.013 / 0.022 / 0.020 — PASS | the coherence probe |
-| ⚠ PF | **1 abort**: `PF PHASE-2 PROBE: FAIL`, a negative control that flipped. **Fully attributed** — see S0.2 | `dd_twin/probes/pf_phase2_report.txt` |
-| the last two entries | **§1.-243** (T16 `pv_yh` + T17 + T18 scoping — a **STOP** commit) · **§1.-244** (U1 Check H + U2 the `AU_I10Y_GAP` reduction + U3 the knife-edge audit) | `research/open project issues.md` |
-| ⭐ one run owed | `research/u1_2026-09-01/u2_i10y_park_probe.m` is **written and unrun** — one MATLAB run decides whether the −0.103 park is structural or a calibrated residual. Cheap; do it early | the probe |
+| head | **`PLACEHOLDER`**, tree CLEAN, pushed. Before it: `e44e6a8d` (§1.-246 G24 kill) · `58bef9e3` (§1.-245 PHASE 0-3) · `29292b3e` | `git status && git log --oneline -5` |
+| twin | `endo 330 (aux 65) \| exo 115 \| param 683 \| mod_sha1 ef004854ab30`; **COVERAGE 133/377 = 35.3 %** | `check_coverage`, `twin_model_object.json` |
+| guards | **17.** 13 PASS + **A** GREEN + **H** PASS + **Q** PASS; **X** 1 OPEN (`beta_ct`); **Z** FAIL 33 (all pinned OPEN by design); **U** PASS; **W** FAIL (mechanically impossible — §D S1.2) | `zsh dd_twin/aux/run_guard_sweep.sh` |
+| walls | triple **0.0004 / 0.0072 / 0.0066** vs 0.013 / 0.022 / 0.020 — PASS ⚠ the coherence report's mtime is **09-01 07:43**, i.e. it was **not** re-run after 2026-09-01's work; the model is bit-identical to the one that produced it, but **re-run it early and remove this caveat** | `matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"` |
+| ⚠ PF | **1 abort**, `PF PHASE-2 PROBE: FAIL`, and it **blocks three further exhibits from running at all** | `dd_twin/probes/pf_phase2_report.txt` |
+| batteries | `G0A` (PHASE 0, landed) · `G24A` (the G24 probe — killed and reverted) · `CLEAN2` (cold clone, E7) | `dd_twin/*.done` |
+| last three entries | **§1.-245** (PHASE 0-3) · **§1.-246** (the G24 kill) · **§1.-247** (E7 + the pack) | `research/open project issues.md` |
 
-**Read before planning:** `research/t16_2026-09-01/STOP_REPORT.md` (the T16 ask, and the P4 kill),
-`research/u1_2026-09-01/FINDINGS_U1_U3.md` (Check H, the knife-edge audit, the `AU_I10Y_GAP`
-reduction), `research/t9_2026-08-31/FINDINGS_T14_THE_OBJECTS_PACKET.md` (the build order and its
-prices, **with the 2026-09-01 correction to §2.4 in place**).
+**Read before planning, in this order:** `research/g10_2026-09-01/G10_EVIDENCE_PACK.md` (the
+whole state) · `FINDINGS_S1_2_G24_RETRY.md` (the kill, and the lesson that matters most) ·
+`FINDINGS_S3_1_NM_VA_DEFLATOR.md` (the ruling PHASE 2 executes).
 
 ---
 
-# §D THE LADDER — SEVEN PHASES
+# §D THE LADDER — FOUR PHASES, IN VALUE ORDER
 
-⭐ **Order matters and is not arbitrary.** PHASE 0 clears a red state that every later measurement
-would otherwise be taken against. PHASES 1–3 are cheap and unblock things. PHASE 4 is the
-expensive one. PHASES 5–7 are the close-out. **If the budget runs short, a fully-executed PHASE
-0–3 with an honest PHASE 7 pack is worth far more than a half-built PHASE 4.**
+## PHASE 1 — ⭐⭐⭐ THE ONE RULING (E2, and W, and three exhibits)
 
-## PHASE 0 — CLEAR THE DECK (the three decisions, now yours)
+### S1.1 ADJUDICATE `pf_termpe`'s `AU_PQ` MARGIN
 
-### S0.1 ⭐⭐⭐ T16 / `pv_yh`: **KEEP IT.** Then re-pin U and re-freeze W.
+**The measurement, already made and now printed by the probe itself.** `pf_termpe` classifies each
+PAC host on the **binary** test `min(|gObs−gR|, |gObs−gN|) < 0.45·|gN−gR|` ⇒ boundary
+**2.8125e-03**. `AU_PQ`'s trend-off drift went **2.8205e-03 (distance 1.0028, refused) →
+2.7981e-03 (distance 0.9949, accepted)**. **The drift moved 0.79 % and the threshold sits inside
+that move.** The spiral did not heal; a binary verdict crossed a knife-edge (trap 62). All five
+other hosts sit at **~0.0** on that path, so the ambiguity is `AU_PQ`'s alone.
 
-**The recommendation, with its reasons, so you can overturn it if the evidence says otherwise:**
+**The recommendation, with its reasons, so you can overturn it:** **adjudicate the margin at its
+measured distance**, recording the arithmetic as the reason. Then `allpass` can go true, and:
 
-- It replaces a **measurably wrong** 7-state collapse with production's own 15-leg literal,
-  re-derived to **4.9e-13** and re-checked at every build by `C-T16b`. The collapse mis-weighted
-  `b_yhat_nm` **+46.4 %**, `b_i_gap`/`b_pi_au_gap` **+41.1 %**, `b_u_gap` **−37.3 %**, and could
-  not see eleven states carrying **13.8 %** of the PV weight mass.
-- The **cost** — and it is why the ladder stopped — is a **3.0 % deeper** monetary consumption
-  trough (−1.299 → −1.339 @Q18), which fired P4's kill. **The kill's stated diagnosis
-  ("mis-signed bridge") is refuted** by four controls (signs re-derived to 4.9e-13; `C-T16e`
-  shown to fail on a 12th-decimal change; 0 sign flips; `WALL P1` sign true; SS exactly 0).
-- The mechanism is understood: restoring `b_u_gap`'s weight (**negative** coefficient, so a
-  tightening pushes the income PV further down) and adding `b_yhat_dw_gap` (6.6 % of mass) makes
-  monetary policy transmit **more** completely. **A fuller income PV *should* transmit more.**
-- §1.-136 FULL FIDELITY FIRST favours production's own numbers over a twin-local approximation.
+- **E2 clears** (0 aborts);
+- **Check W becomes re-freezable** — the three PF exhibits regenerate, so the eleven-file manifest
+  can be frozen from **ONE** battery set (traps 54/55). Re-freeze with `--register=`, ⚠ flipping
+  `SEALED: yes → no`, freezing, then `--seal`;
+- **`pf_monetary_irf`, `pf_e2_e3` and `pf_gates_twin` run again** — three exhibits that have not
+  been measured since 01:18 on 2026-09-01 and whose tokens describe a **pre-T16** model. ⚠ Expect
+  them to have MOVED: `pf_monetary_irf`'s standing *"DIRECTION leg failed, which is a REGRESSION"*
+  is a claim about a model that has since moved 115 of 136 legs. **Re-read it before quoting it.**
 
-⇒ **KEEP.** Then, and only then: re-pin **Check U** and re-freeze **Check W** from **ONE** battery
-set with `--register=§1.-245`, in the same commit (traps 54/55). ⚠ Re-freeze from a battery with
-**0 PF aborts** — so this step comes **after** S0.2.
+⚠ **If you would rather fix the instrument than adjudicate the margin**, the better instrument is
+a **continuous** test of the spiral (the normalised position of `AU_PQ`'s drift between `gR` and
+`gN`) in place of catching an exception. **That changes a control's pass/fail logic**, so prereg it
+with a control that must fail, and say plainly that you are replacing a proxy with the thing it
+proxies.
 
-### S0.2 THE PF PHASE-2 NEGATIVE CONTROL — fix a FALSE MESSAGE, change no verdict
+⛔ **What you may NOT do:** re-freeze Check W "with a disclosure" while phase-2 fails. Three of the
+eleven files cannot regenerate, so the set would be mixed-vintage — the defect the seal exists to
+prevent. `MANIFEST.txt` says this at the site.
 
-`dd_twin/probes/pf_phase2_probe.m:344` prints, when the control does not fire:
-*"The spiral healed silently (a model change?)"*. **That is a causal claim its own numbers
-refute.** `pf_termpe` classifies on `min(|gObs−gR|,|gObs−gN|) < 0.45·|gN−gR|` ⇒ boundary
-**2.8125e-03**; `AU_PQ`'s trend-off drift went **2.8205e-03 (ratio 1.0028, refused)** →
-**2.7981e-03 (ratio 0.9949, accepted)**. **The drift moved 0.79 % and the threshold sits inside
-that move.** The spiral did not heal; a knife-edge was crossed.
+## PHASE 2 — ⭐⭐ THE ONLY COVERAGE MOVE THAT IS BOTH RULED AND BUILDABLE (E6)
 
-**Do:** rewrite that message so it reports the **margin** and instructs the reader that a distance
-near 1.000 means *too close to call*, not *fixed*. ⛔ **Change no pass/fail logic and no verdict**
-— `allpass = false` stays. This is a correction to a false statement, which is required
-regardless of what anyone decides about the control. Then adjudicate the control's own margin in
-the appropriate pin, with the arithmetic above as the reason.
+### S2.1 BUILD THE `dfd_ipd` NON-MINING VA DEFLATOR OBSERVABLE
 
-⭐ Optional and recommended: have `pf_termpe` print its normalised distance into the *report* (it
-already computes it — it printed `distance 0.995`), so the margin travels with the verdict on all
-**20** host classifications, not just this one.
+**The data decision is RULED (§1.-245(7)) and the series is already in the repo** —
+`data/au_domestic_deflators_q.csv:dfd_ipd`, ABS 5206 Table 5 `A2303726A`, 267 rows 1959Q3-2025Q4,
+built by `data/build_domestic_deflators.m`. Its grounds: a controlled test in which **only the
+deflator changes** scores it **σ 0.5451 / t 12.88 / R² 0.6145 — GATE-1a PASS**, against the
+GDP-IPD's **0.1175 / DW 0.321 — FAIL** (`data/pac_blocks/results_ces_nm_deflator_retest.txt`), and
+**production's own `gamma_ulc_nm` / `gamma_uck_nm` were identified against it**, so this is the
+§1.-136 FULL FIDELITY direction rather than against it.
 
-### S0.3 S9's THREE LEGS: **KEEP PORTED.** Record the divergence as a DISCLOSURE.
+⛔⛔ **IT IS A NEW OBSERVABLE, NOT A REPLACEMENT OF `AU_PQ`.** `AU_PQ` is the twin's CPI and is
+*correct* where production uses a CPI. What steps 2/5/8 need is a series used where production uses
+**`pQ_level_nm`**. The two-way framing of the original question invites exactly this category
+error — do not make it.
 
-T17 established that `policy`'s inflation leg (t = +3.03), `mining` (t = 3.47, ported **z = +29.0**)
-and `prices` (t = 2.71, z = +10.0) all have significant native estimates that reject their ported
-values. **Do not re-estimate them.** The reasons:
+**Prereg it properly.** It is a `data/` change on a **live** channel most blocks read, so nearly
+every leg will move ⇒ full battery + coherence probe + `diff_legs` against a snapshot taken
+**BEFORE** + the guard sweep. Predict the **direction** of the price-block legs and give it a
+control that can fail. ⚠ **And expect Check Q to fire** — it will, correctly, because
+`equivalence_pin.txt`'s notes describe today's legs. Re-measure them; do not silence it.
 
-- **The twin is a PORT of production, not a rival estimate of the Australian economy.** Its whole
-  claim is that it reproduces production's structure in a dd/PF form. A twin that fits AU data
-  better than production is not a better twin — it is a different model.
-- **§1.-136 FULL FIDELITY FIRST** is a standing ruling and nothing in T17 overturns it.
-- §1.-237's own lesson: **a closer leg is not fidelity** (`business_inv` reached 91.3 % by cutting
-  its accelerator 26×). `mining`'s native speed is a **9.4× slower** error correction.
-- T17's `z` is a **one-sample** statistic that ignores production's own estimation error, so it
-  **overstates** every divergence.
+**Ceiling, stated honestly:** unlock is the packet's **~+24 rows** (steps 2/5/8). The packet reaches
+**53.3 % at eight objects** and **59.4 % at twelve**, and **~36 rows are unlocked by no object at
+all**. The port does **not** converge to 100 %.
 
-⇒ **KEEP PORTED, and write the significance table into the RDP as a disclosed property of the
-port** — "these three speeds are where production's calibration and the AU data disagree most" is
-a genuine, publishable finding and costs nothing.
+### S2.2 IF S2.1 LANDS, `e_level` BECOMES REACHABLE (+10)
+Its PPP leg reads `pQ_level_nm_cyc` — a **SUBST** today, which is why the row sits behind the
+deflator blocker. With a real deflator the **PARTIAL** compromise (drop the PPP leg, and with it
+production's only level anchor on a random-walk accumulator) may no longer be necessary. **Re-scope
+before building** — `research/t16_2026-09-01/FINDINGS_T18_E_LEVEL_SCOPING.md`.
 
-### S0.4 THE PHASE-0 BATTERY
+## PHASE 3 — E4's COUNT, WHICH IS INSTRUMENT WORK AND TOUCHES NO MODEL
 
-One full battery on the state after S0.1–S0.3. **Target: 0 aborts** (E2). If PF still aborts for
-a *different* reason, attribute it, and apply §A.3.
+All three re-baseline a published number, so each needs its own note; none needs a battery.
 
-## PHASE 1 — GUARDS TO A DEFENSIBLE STATE (E1)
+1. **A read-only Check Z cross-reference in the shock battery** — print *"a Check Z verdict exists
+   for this (shock, leg)"* beside an UNATTRIBUTED line. **9 legs.** ⛔ Do NOT copy text into `ATTR`:
+   K6 forbids it and it would be a third copy of the same facts.
+2. **Collapse duplicate legs.** `unemployment_gap_pp` duplicates `unemployment_rate_pp` on the twin
+   side unless the shock moves the NAIRU (`AU_U = AU_UBAR_EFF + AU_U_GAP`, `:2399`), and
+   `policy_rate_qtr_pp` is `policy_rate_ann_pp`/4 to 4.0000 ± 0.0003 on both sides in all six
+   shocks. **6 legs.**
+3. **Gate `tot.unattr` on `sh.primary`**, matching the report's own banner. **1 leg.**
 
-### S1.1 ⭐⭐ CHECK Z's **33 OPEN DEFECT** ROWS — adjudicate every one
-The ratchet is at ZERO by design, so each row must be **fixed or ruled with a written reason**.
-Work `dd_twin/aux/equivalence_pin.txt`. ⚠ Many are already one-line-explicable (they name a
-`port item UP-<block>`); the job is to give each a verdict, not to make them go away. **A row you
-cannot defend stays OPEN and is reported as OPEN in PHASE 7** — that is a legitimate outcome.
+## PHASE 4 — THE STANDING BACKLOG, IF THE BUDGET REACHES IT
 
-### S1.2 ⭐⭐⭐ RETRY `beta_ct` / **G24** — its precondition is now half-met
-STAGE 8a retired the 7-state pv collapse, which was **one** of the two substitutes
-`twin_structure_pin.txt` names on the other side of `c_hat`. ⚠ **The other is untouched**: the
-estimated dd-trend `AU_HH_OCOR_L` standing in for de-drifted potential `ln_QN_cyc`. So the retry
-may well fail again — **and a measured, attributed refusal is a perfectly good result** (§1.-201
-is the precedent). Use the `AUSPAC_S7G_OFF` per-leg switch. Prereg it; the previous failure mode
-was consumption **−27.64 % @Q60 still growing** with `tot_parking`'s no-shock baseline failing to
-solve, through a fiscal loop with a **15.4×** amplifier — so the kill clause writes itself.
-
-### S1.3 CLOSE THE AUTOMATION GAP THAT LET CHECK H GO DARK
-`run_guard_sweep.sh` now holds the list in code. **Wire it into `run_step.sh`** so every battery
-runs the full sweep and records it in the `.done` token. Consider adding the twin guards to
-`.githooks/pre-commit` (it exists via `core.hooksPath` and currently runs nine **production-side**
-checks). ⭐ The lesson generalises: **any list of checks that lives only in prose will shrink.**
-
-## PHASE 2 — EVERY LEG ATTRIBUTED (E4)
-
-### S2.1 THE **19 UNATTRIBUTED** SHOCK-BATTERY LEGS
-`parity/shock_battery_report.txt`. For each: identify whether it is (a) an unported block —
-attribute and name it; (b) an object mismatch — say which objects; (c) a genuine defect — add it
-to Check Z's set with a reason. ⭐ **This is the highest-value cheap work in the ladder**: it is
-the difference between *"the twin differs and we know why"* and *"the twin differs"*, and E4 is
-the criterion a reviewer will look at first.
-
-## PHASE 3 — THE DATA DECISION (the single largest coverage unlock)
-
-### S3.1 ⭐⭐⭐ DOES AN AU NON-MINING VA DEFLATOR EXIST?
-Build-order steps **2, 5 and 8** are **ONE data decision, not three modelling ones**
-(`FINDINGS_T14` §5). Today `AU_PQ` — a **CPI** — stands in for a non-mining value-added deflator,
-and that substitution alone caps the port near 40 %.
-
-**Do the search before ruling.** ABS 5206.0 carries current-price **and** chain-volume gross value
-added by industry; an implicit deflator is their ratio. `data/manual_data_quarterly.csv` is the
-only source reaching 2026Q1 (CLAUDE.md), and builders read raw files while estimators read through
-`get_series`.
-
-- **If it is available** ⇒ build it, and steps 2/5/8 unlock (**~+24 rows**, the largest single
-  move on the board). This is a `data/` change: full battery.
-- **If it is not** ⇒ **RULE the substitution explicitly** — *"the twin will not carry a non-mining
-  VA deflator; `AU_PQ` (a CPI) stands in, and the port is capped near 40 % in consequence"* — and
-  write that into the register and PHASE 7's pack. ⭐ **A ruled cap is a production-ready
-  property; an unruled one is a hole.**
-
-## PHASE 4 — THE OBJECTS PACKET, IN ORDER (E6)
-
-Each stage: prereg → block check → battery → register entry → commit. `FINDINGS_T14` §4 has the
-greedy order and the per-step ceilings; **re-derive the closure rather than quoting it** (§1.-241
-showed the arithmetic is self-consistent across a landing, which makes it a free regression test).
-
-- **S4.1 `ln_Leff_cyc`** (+8, the largest single object) — ⛔ **adjudicated SUBST: the twin already
-  has `AU_ELS_L`, a different object.** Building production's version puts **two disagreeing
-  labour aggregates in one model** — the identical shape that made `supply.m`'s CONTROL L2-C1
-  refuse `dln_k_nm`. **RULE IT FIRST** (the delegation now covers this): either the twin carries
-  one labour aggregate or it carries two, and one of those is not a real option. **Expect a guard
-  to refuse the port; if it does, that refusal is the deliverable.**
-- **S4.2 `pQ_level_nm`** (+7) — gated on PHASE 3.
-- **S4.3 `e_level`** (+10, the FX/commodity price-level chain head). ⚠ **The packet's prose was
-  wrong and is corrected in place**: `PPPANCHOR = 1` is live, so the PPP leg reads
-  `pQ_level_nm_cyc` (**SUBST** — does not count for reachability) and `pcm_aud_level` (absent).
-  The available route is a **PARTIAL** with the PPP leg dropped — buildable today, and PARTIAL
-  counts for reachability — **but it removes production's ONLY level anchor on a random-walk
-  accumulator**, leaving the twin's nominal FX level with no long-run tie to relative prices.
-  Prereg that explicitly, predict the level's drift, and give it a control that can fail.
-- **S4.4 `pQ_level`** (+11) · **S4.5 `pi_m`** (+9) · **S4.6 `pQ_level_nm_cyc`** (+6) — the packet
-  reaches **53.3 % at eight objects** and **59.4 % at twelve**. ⚠ **~36 rows are unlocked by no
-  object at all**; say so in PHASE 7 rather than implying the port converges to 100 %.
-
-## PHASE 5 — REPRODUCIBILITY (E7)
-
-### S5.1 THE CLEAN-CHECKOUT BATTERY
-Re-run the T1 procedure (§1.-233): clone the repo to a scratch path, run the full battery there,
-and diff the tokens against the main tree's. ⚠ **T1 found a real defect doing this** — a hardcoded
-`cd` made the "clean" battery silently run against the main tree, which is exactly what the leg
-exists to catch. `run_step.sh` now derives its root from `$(dirname $0)/..`; **verify that still
-holds** before trusting the result.
-
-## PHASE 6 — DOCUMENTATION (E8)
-
-### S6.1 THE RDP's TWIN SECTIONS vs THE COMPILED MODEL
-Checks **I / P / G / U** all pass at handover — keep them there. ⚠ **The dimension sentence in
-`S02_overview.tex` has been corrected FIVE times in three sessions** (317/252 → … → 330/265) and
-**every time by a guard, never by the warning written beside it.** If PHASE 4 lands anything, it
-will fire again; that is the guard working. Also fold in S0.3's significance table.
-
-## PHASE 7 — THE G10 EVIDENCE PACK (the deliverable)
-
-### S7.1 WRITE `research/g10_<date>/G10_EVIDENCE_PACK.md`
-One section per **E1–E8**: the criterion, the measurement, **MET / NOT MET**, and for every unmet
-one **what it would cost to meet**. Plus: the coverage number with its ceiling and the ~36 rows no
-object unlocks; the ruled caps (PHASE 3, S4.1); the open defects that stayed open and why; and the
-kills, as fully as the landings.
-
-⛔ **Recommend, do not declare.** End with the one line the principal needs to answer, and make
-sure a reader who disagrees with you can see exactly which measurement to check.
+- **`ln_Leff_cyc` (+8, the largest single object) NEEDS A RULING BEFORE CODE.** It is an
+  adjudicated **SUBST**: the twin already has `AU_ELS_L`, a *different* object, so building
+  production's version puts **two disagreeing labour aggregates in one model** — the shape that
+  made `supply.m`'s CONTROL L2-C1 refuse `dln_k_nm`. **Expect a guard to refuse it; that refusal is
+  the deliverable.**
+- **The `beta_ct` / G24 attribution is UNSEPARATED.** §1.-246 measured that the retry does not
+  explode and still fails the battery, but **STAGE 8a's contribution and the probe-design
+  correction are confounded**. Re-running the **original per-leg probe** on today's model separates
+  them — one run, with `AUSPAC_S7G_OFF`.
+- **One block check in a fresh clone**, to exercise the path `CLEAN2` did not (§1.-247(3)).
 
 ---
 
 # §E PROTOCOL
 
-**One stage at a time. ONE MATLAB AT A TIME** — every leg contends for the same Dynare install and
-the same `dd_twin/data/dbase_updated.mat`. Batteries in the background, polling the `.done` token,
-**ABORT lines first, then MTIMES** (trap 43: report mtimes are the only proof a gate ran).
+**One stage at a time. ONE MATLAB AT A TIME.** Batteries in the background, polling the `.done`
+token — **ABORT lines first, then the `[mm-dd HH:MM]` STAMPS**, which are new and which caught a
+three-battery-old stale token on their first run.
 
 **Any edit to `blocks/`, `data/`, `simulation/` or `twin_baseline`** ⇒ full battery + coherence
-probe + `diff_legs` against a snapshot taken **BEFORE** the edit + the full guard sweep.
-Measurement-only stages get a findings memo and no battery.
+probe + `diff_legs` against a **BEFORE** snapshot + the full guard sweep. Measurement-only stages
+get a findings memo and no battery.
 
-**Preserve at every landed commit:** PILOT ALL PASS; **PF 0 aborts** (this is the one PHASE 0
-buys); the three walls; TOTALGAP/INSIDE at pin; the guard sweep with every failure adjudicated;
-Z's set not growing unadjudicated; `X` justified.
+**Preserve at every landed commit:** PILOT ALL PASS; the three walls; TOTALGAP/INSIDE **at or
+better than** pin (99 / 12); the guard sweep with every failure adjudicated; Z's set not growing
+unadjudicated; `X` justified.
 
 **Every new document** opens with a `model-sha1` stamp (`python3 dynare/aux/model_facts.py --stamp`).
 
-**At budget end:** rewrite this driver from the state you actually leave, update MEMORY, commit,
-push. ⭐ **Leave the next session a driver whose §C is true** — the single most useful thing a
-handover can do, and the thing most often got wrong.
+**At budget end:** rewrite this driver from the state you actually leave, update the evidence pack,
+update MEMORY, commit, push. ⭐ **Leave the next session a driver whose §C is true.**
 
 ---
 
 # §F COMMANDS + TRAPS
 
 ```
-zsh dd_twin/aux/run_guard_sweep.sh              # ⭐ THE canonical sweep — 16 guards, list in CODE
-zsh dd_twin/run_block_check.sh <block> <TAG>    # ~2 min. DO THIS FIRST, ALWAYS.
-zsh dd_twin/run_step.sh <TAG>                   # full battery ~25 min; poll dd_twin/<TAG>.done
-matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"    # walls 0.013/0.022/0.020
+zsh dd_twin/aux/run_guard_sweep.sh              # ⭐ THE canonical sweep — 17 guards, list in CODE
+zsh dd_twin/run_block_check.sh <block> <TAG>    # ~2 min. DO THIS FIRST — but see trap 63.
+zsh dd_twin/run_step.sh <TAG>                   # full battery ~25 min; runs the sweep INTO <TAG>.done
+matlab -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')"   # walls 0.013/0.022/0.020
+python3 dd_twin/aux/check_pin_freshness.py --selftest    # ⭐ Check Q's five controls
 python3 dd_twin/aux/diff_legs.py <before.csv>   # snapshot equivalence_legs.csv BEFORE any edit
 python3 dd_twin/aux/freeze_parity_record.py '--register=<entry>'
 #   ⚠ SEALED: flip MANIFEST's `SEALED: yes` to `no`, freeze, then re-run --seal
 python3 dynare/aux/check_paper_dims.py          # Check I after ANY dims move — it WILL fire
-python3 dynare/aux/model_facts.py --stamp       # front matter for a new doc
 ```
 
-**Traps** — `research/TRAPS_dd_twin.md`, **1–62**. The ones that have actually cost time:
+**Traps** — `research/TRAPS_dd_twin.md`, **1-62**, plus the four earned on 2026-09-01:
 
-- ⭐ **62 — a binary guard near its threshold reports a CAUSE it cannot see.** `pf_termpe` printed
-  *"the spiral healed"* on a **0.79 %** move across a boundary it sat **0.28 %** from. **2 of 38
-  twin guard margins are inside 5 %** (`U3_KNIFE_EDGE_AUDIT.txt`); the other is Check F's `n_nm`
-  at 4.76 %, which will fire on the next landing that adds any frozen-state weight there.
-- ⭐ **61 — a REFUSED leg's LAW can still be load-bearing.** `pi_m` is refused as a *regressor* of
-  `pv_yh`, but `var_pi_m` is the only route by which two **written** legs get their weights.
-- ⭐ **60 — `wave` relaxes lag edges; `blocker` does not.** They answer different questions
-  (`make_coverage_inventory.py:85-93`). Inferring a graph cycle from two `blocker` strings naming
-  each other produced a confident false claim while the `scc` column was empty throughout.
-- ⭐ **59 — `diff_legs` prints the AFTER verdict, not a transition.** To count transitions, join
-  the before/after CSVs on `(shock, leg)`.
-- ⭐ **NEW, 2026-09-01 — the `.m`/`.mod` replication rule (run-rule 8) fails ONE FILE AT A TIME.**
-  BGP2 moved `AU_KM_L`'s re-trend rate in `mining.mod` and left `mining.m`'s history on the old
-  one; the residual `(au_g_km − au_g_y)/100 = −0.0020026` sat visibly in every PF Newton
-  diagnostic for a day. **When you change a constant in a `.mod`, grep the `.m` for it in the
-  same edit** — and prefer a control that *parses the value out of the `.mod`* (`8b-C5`).
-- **58** a guard that refuses your port **is the finding**. **56** build regexes by
-  CONCATENATION, never `sprintf`. **42** a name grep is not a disproof — read both equations.
-  **40** two unit classes, every bridge **visible**. **35/41** a block compiles against its OWN
-  `.mod`. **11** write a zero OUT when both objects exist. **54/55** freeze from ONE battery set.
-  **43** report mtimes are the only proof a gate ran.
+- ⭐⭐⭐ **63 — A SINGLE-BLOCK CHECK TRUNCATES A SHARED, GITIGNORED DATABASE.**
+  `dd_twin/data/dbase_updated.mat` is built **incrementally by every block in sequence**, but
+  `consumption.m:45` loads **`dbase.mat`, the BASE database**, and `:1141` saves `dbase_updated` —
+  and consumption runs **FIRST**. So `run_block_check.sh consumption` **resets the shared database
+  to base+consumption and discards ten blocks' contributions**. The file is **gitignored**, so
+  `git status` stays clean and nothing shows; the next parity exercise dies inside Dynare as
+  `dseries::plus: wrong inputs`, naming nothing. **AFTER ANY SINGLE-BLOCK CHECK, RUN A FULL
+  `run_pilot` BEFORE ANY EXERCISE THAT READS THE DATABASE.** `run_parity.m` now asserts it by name.
+- ⭐⭐⭐ **64 — A RESTRICTION CANNOT BE TESTED ONE ELEMENT AT A TIME.** The 2026-08-29 `beta_ct`
+  refusal rested on a per-leg probe that zeroed the other three tilts — breaking the **same
+  adding-up restriction** in the opposite direction (aggregate loading −0.2735 against
+  production's −1). The explosion it recorded is **not reproducible**. The per-leg method that
+  cleanly cleared the other three was the **wrong instrument for the fourth**, because the other
+  three are small and that one is not.
+- ⭐⭐ **65 — A FIX APPLIED TO ONE FILE IN A FAMILY IS NOT APPLIED TO THE FAMILY.** T1 fixed
+  `run_step.sh`'s hardcoded repo root; `run_block_check.sh` carried the identical line for a further
+  session, and `BOOTSTRAP.md` had already written the rule it broke.
+- ⭐⭐ **66 — A PIN'S VERDICT CAN BE TRUE WHILE ITS NOTE IS FALSE.** Check Z reads that a pin LINE
+  exists with a VERDICT and never reads the NOTE. Nine of twenty notes described legs the model no
+  longer had, two DENYING the defect they now carry. **Check Q** closes it; brackets are the
+  superseded-quote channel.
+- **62** a binary guard near its threshold reports a CAUSE it cannot see. **61** a REFUSED leg's LAW
+  can still be load-bearing. **60** `wave` relaxes lag edges, `blocker` does not. **59** `diff_legs`
+  prints the AFTER verdict, not a transition. **58** a guard that refuses your port **is** the
+  finding. **56** build regexes by CONCATENATION. **43** report mtimes are the only proof a gate ran
+  — **now printed beside every token**. **54/55** freeze from ONE battery set.
 
 ---
 
 # §G NON-NEGOTIABLES
 
-Mark every claim `[stated]` / `[inferred]` / `[assumed-absent]`, and **do not let an inference
-wear a measurement's confidence** — U1 upgraded a three-piece `[inferred]` to a `git log -S`
-measurement and the measurement said something sharper.
+Mark every claim `[stated]` / `[inferred]` / `[assumed-absent]`, and **do not let an inference wear
+a measurement's confidence.**
 
-⭐ **A guard firing on your change is the guard WORKING.** Read it, adjudicate it in the pin **with
-a reason**, never silence it. ⚠ **And read it sceptically**: a probe printed *"the spiral healed
+⭐ **A guard firing on your change is the guard WORKING.** Adjudicate it in the pin **with a
+reason**; never silence it. ⚠ **And read it sceptically** — a probe printed *"the spiral healed
 silently"* while its own numbers said the opposite.
 
-⭐ **Correct your own errors in place and keep the wrong version visible.** The most useful records
-of the last two sessions are a units error, a false cycle claim, a false blocker premise and a
-fired kill clause — each kept with its refutation beside it. **Under a no-review mandate this is
-not humility, it is the audit trail.**
+⭐ **Correct your own errors in place and keep the wrong version visible.** The three most useful
+records of 2026-09-01 are a refuted mechanism, a refuted diagnosis of my own, and a backwards
+arm-mapping — each kept with its refutation beside it.
 
-⭐ **Adjudicate a zero in the pass that introduces it.** ⭐ **An adjudication that is a CONTROL
-beats one that is a promise** — a control cannot go stale silently.
+⭐⭐ **RUN THE CONTROL BEFORE YOU BELIEVE THE RESULT.** On 2026-09-01 a control refuted my
+attribution of an abort (it happened identically without the change), and the full battery refuted
+a single-exercise "win". **Both times the control cost minutes and saved a wrong record.**
 
-**The one thing that would waste this session:** shipping a coverage number, or a G10 claim, that
-a re-run does not reproduce. **Everything above is in service of that not happening.**
+**The one thing that would waste this session:** shipping a coverage number, or a G10 claim, that a
+re-run does not reproduce. E7 now says a re-run *does* reproduce today's numbers — **keep it that
+way.**

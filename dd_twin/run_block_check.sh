@@ -33,7 +33,15 @@ set -u
 B=$1
 S=$2
 M=/Applications/MATLAB_R2026a.app/bin/matlab
-cd /Users/davidstephan/Documents/AUSPAC
+# ⭐⭐ ROOT DERIVED, NEVER TYPED (2026-09-01, G10 PHASE 5; register §1.-247). This line read
+# `cd /Users/davidstephan/Documents/AUSPAC` until now -- the EXACT defect T1 found and fixed
+# in run_step.sh (§1.-233), LEFT IN PLACE IN ITS SIBLING. In a clean clone a block check would
+# have silently run against the MAIN tree, which is precisely what the clean-checkout leg
+# exists to catch. BOOTSTRAP.md already states the rule -- "If a future runner needs the repo
+# root, derive it; never type it" -- and this file was the counter-example to it.
+# ⚠ THE CLASS, not the line: a fix applied to ONE file in a family is not applied to the
+# family. run_step.sh and run_guard_sweep.sh already derive; this was the last one that did not.
+cd "$(dirname "$0")/.."
 rm -f dd_twin/${S}.blockcheck
 $M -batch "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off'); addpath('dd_twin'); addpath('dd_twin/blocks'); cd('dd_twin/blocks'); try, ${B}; catch ME, fprintf('BLOCK ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end" \
     > dd_twin/${S}_block.log 2>&1
