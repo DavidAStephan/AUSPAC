@@ -44,7 +44,7 @@ shipped with a **false §2.1** that a ten-minute measurement refuted (§1.-258(5
 | battery | **`PHB1R`, 0 ABORTS** (the PHASE B revert, bit-identical to `A1A2B`). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/PHB1R.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER 1 walls **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | **TOTALGAP 100, INSIDE 11 — neither moved in STAGE A** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-260** | `research/open project issues.md` |
+| register | latest **§1.-261** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ WHAT IS AND IS NOT TRUE — THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
@@ -206,8 +206,13 @@ a *narrower* substitution than the standing CPI-for-VA one, **but still a decisi
   composite. The settling measurement is named: de-drift it **behind a probe switch** with
   `beta_ct` live and see whether `tot_parking`'s no-shock baseline solves. ⛔ **`beta_ct` stays
   ZERO and Check X stays OPEN until it is measured.**
-- **D2. The 28 Check Z DEFECTs.** Five corrected this session, **three of them false about the
-  live model**. Keep going: Check Q keeps the *numbers* fresh, nothing keeps the *reasoning* true.
+- **D2. The 28 Check Z DEFECTs — EIGHT corrected, SIX of them FALSE about the live model**
+  (§1.-261). Check Q keeps the *numbers* fresh; **nothing keeps the *reasoning* true**.
+  ⭐ **THE PATTERN, AND IT IS THE THING TO GREP FOR IN THE REMAINING TWENTY: a verdict that says
+  *ABSENT* where the truth is *DOMINATED*, *SUBSTITUTED* or *WEAK*.** Six of eight were that.
+  The sibling row `eps_g/business_investment_pct` is the model to copy — *"the accelerator
+  DOMINATES its weak rate channel"*, a relative-strength claim **citing a measurement**.
+  ⚠ And where the measurement has not been made, **say so** rather than inventing a cause.
 - **D3. ✅ DONE — CHECK S's GAP IS CLOSED, AND IT COST NOTHING.** ⭐ **My own scoping was wrong
   about the price:** it predicted *"an adjudicated ratchet over ~21 rows"*. Measured instead —
   **all 18 block-defined names absent from the joint model are `*_tmp` CHERRYPICK RENAME DUMMIES,
