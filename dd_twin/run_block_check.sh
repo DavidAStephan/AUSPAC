@@ -43,18 +43,61 @@ M=/Applications/MATLAB_R2026a.app/bin/matlab
 # family. run_step.sh and run_guard_sweep.sh already derive; this was the last one that did not.
 cd "$(dirname "$0")/.."
 rm -f dd_twin/${S}.blockcheck
+# ⭐ THE PRECONDITION, NAMED RATHER THAN DISCOVERED INSIDE DYNARE (2026-09-01, §1.-252).
+# Every block loads dd_twin/data/dbase_updated.mat, which only run_pilot builds -- so in a COLD
+# CLONE (or any tree where the pilot has not run) the block dies inside Dynare as
+# `Unable to find file or directory "../data/dbase_updated.mat"`, four frames deep and naming
+# nothing about what the caller should have done. That is how this was found. ⚠ It is also the
+# OTHER half of trap 63: that trap warns the file can be TRUNCATED by a single-block check;
+# this says it can be ABSENT ENTIRELY, and the cure for both is the same -- run the pilot.
+# ⛔ THE RUNNER DOES NOT BUILD IT SILENTLY. Building an 11-block database as a side effect of a
+# one-block check would hide exactly the state trap 63 exists to make visible.
+if [[ ! -f dd_twin/data/dbase_updated.mat ]]; then
+  echo "⛔ run_block_check: dd_twin/data/dbase_updated.mat is ABSENT."
+  echo "   Every block loads it and only run_pilot builds it, so this check cannot run yet."
+  echo "   It is gitignored, so a fresh clone never has one. Run the pilot first:"
+  echo "       matlab -batch \"run('dd_twin/run_pilot.m')\""
+  echo "   (and see trap 63: after ANY single-block check, run a full run_pilot again --"
+  echo "    consumption.m loads the BASE dbase.mat and re-saves, discarding ten blocks.)"
+  exit 2
+fi
 $M -batch "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off'); addpath('dd_twin'); addpath('dd_twin/blocks'); cd('dd_twin/blocks'); try, ${B}; catch ME, fprintf('BLOCK ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end" \
     > dd_twin/${S}_block.log 2>&1
 $M -batch "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off'); addpath('dd_twin'); cd('dd_twin/model'); try, build_joint; catch ME, fprintf('JOINT ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end" \
     > dd_twin/${S}_joint.log 2>&1
 python3 dd_twin/aux/check_belief_fidelity.py > dd_twin/${S}_checkB.log 2>&1
+# ⭐⭐⭐ ABORTS ARE NAMED AND STAMPS ARE PRINTED (2026-09-01, §1.-252). MEASURED DEFECT, in a
+# COLD CLONE: `run_block_check.sh prices` had its block ABORT on a missing dbase_updated.mat,
+# the runner still EXITED 0, and the summary printed
+#     dd_twin/CLONEBC_block.log:1
+#     dd_twin/blocks/prices_block_report.txt   PRICES BLOCK: PORTED
+# The abort WAS detected -- but as an unlabelled `grep -c` line reading `<file>:1`, directly
+# above a token that came from GIT, not from the run: the report was byte-identical to its
+# committed version and its own run stamp named a DIFFERENT tree's battery.
+# ⛔ THE TWO TOGETHER READ GREEN. Trap 43 -- "report mtimes are the only proof a gate ran" --
+# and the §1.-244 class, in the ONE runner run_step.sh's own fix never reached: run_step.sh
+# gained `[mm-dd HH:MM]` beside every token on 2026-09-01 and this file did not.
+# ⚠ THE LESSON IS THE CLASS AGAIN, and it is the SECOND time this exact file has been the
+# family's straggler (§1.-247(3) fixed its hardcoded repo root for the same reason). A fix
+# applied to one file in a family is not applied to the family.
 {
 echo "== ${S} BLOCK CHECK (${B}) =="
-grep -c "BLOCK ABORTED\|JOINT ABORTED" dd_twin/${S}_block.log dd_twin/${S}_joint.log
+NAB=$(grep -c "BLOCK ABORTED" dd_twin/${S}_block.log)
+NAJ=$(grep -c "JOINT ABORTED" dd_twin/${S}_joint.log)
+if [[ $NAB -gt 0 || $NAJ -gt 0 ]]; then
+  echo "⛔⛔ ABORTED — block $NAB, joint $NAJ. ANY TOKEN BELOW IS FROM A PREVIOUS RUN, NOT THIS ONE."
+  grep -m1 -A3 "BLOCK ABORTED\|JOINT ABORTED" dd_twin/${S}_block.log dd_twin/${S}_joint.log | head -8
+else
+  echo "aborts: block 0, joint 0"
+fi
 grep -h "build_joint: consumption_joint compiled" dd_twin/${S}_joint.log
 for f in dd_twin/blocks/${B}_block_report.txt; do
-  [[ -f $f ]] && printf "%-44s %s\n" "$f" "$(tail -1 $f | cut -c1-200)"
+  # ⚠ THE STAMP IS THE POINT. A report older than this run DID NOT COME FROM IT.
+  [[ -f $f ]] && printf "%-44s [%s] %s\n" "$f" "$(date -r "$f" '+%m-%d %H:%M')" "$(tail -1 $f | cut -c1-200)"
 done
+echo "   ⚠ compare the [mm-dd HH:MM] stamp above against this run's own clock: a token whose"
+echo "     report predates this run is EVIDENCE OF A PREVIOUS RUN (trap 43)."
+echo "   this run started: [$(date -r dd_twin/${S}_block.log '+%m-%d %H:%M')]"
 echo "-- CHECK B --"
 sed -n '/==== SUMMARY ====/,/^  \*\* REPRODUCED/p' dd_twin/${S}_checkB.log
 tail -1 dd_twin/${S}_checkB.log
