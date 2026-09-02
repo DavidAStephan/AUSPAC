@@ -103,3 +103,24 @@ AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)+au_pqm_alpha0*(AU_E_L+100*AU_DPCOM-AU_E_L(-
 [name='AU_P_QM_L']
 AU_P_QM_L = AU_PI_Q_M+AU_P_QM_L(-1);
 
+[name='AU_P_OIL_AUD_L']
+AU_P_OIL_AUD_L = AU_E_L+AU_P_OIL_USD_L;
+
+[name='AU_P_EN_STAR_L']
+AU_P_EN_STAR_L = AU_P_QNM_L*(1-au_en_omega)+AU_P_M_E_L*au_en_omega;
+
+[name='AU_PI_AU_EN']
+AU_PI_AU_EN = AU_PIBAR+au_en_rho*(AU_PI_AU_EN(-1)-AU_PIBAR)+(1-au_en_rho)*(AU_P_EN_STAR_L-AU_P_EN_STAR_L(-1)-AU_PIBAR)+au_en_ecm*(AU_P_EN_STAR_L(-1)-AU_P_EN_L(-1));
+
+[name='AU_P_EN_L']
+AU_P_EN_L = au_piss_au+AU_P_EN_L(-1)+AU_PI_AU_EN-AU_PIBAR;
+
+[name='AU_P_FOOD_STAR_L']
+AU_P_FOOD_STAR_L = AU_P_QNM_L+au_food_omega*(AU_P_OIL_AUD_L-AU_PQ_NM_CYC);
+
+[name='AU_PI_AU_FOOD']
+AU_PI_AU_FOOD = AU_PIBAR+au_food_rho*(AU_PI_AU_FOOD(-1)-AU_PIBAR)+(1-au_food_rho)*(AU_P_FOOD_STAR_L-AU_P_FOOD_STAR_L(-1)-AU_PIBAR)+au_food_ecm*(AU_P_FOOD_STAR_L(-1)-AU_P_FOOD_L(-1));
+
+[name='AU_P_FOOD_L']
+AU_P_FOOD_L = au_piss_au+AU_P_FOOD_L(-1)+AU_PI_AU_FOOD-AU_PIBAR;
+

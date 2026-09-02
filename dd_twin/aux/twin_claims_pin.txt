@@ -342,3 +342,29 @@ TRUE        dd_twin/blocks/prices.m|AU_E_L|c790447c86                        # t
 # because the comment is where the reasoning belongs.
 TRUE        dd_twin/blocks/prices.mod|AU_E_L|9d1c87e45c                    # the flagged sentence is the RUN-ORDER argument for this stage's home ("mining runs at step 5 where it does not exist yet; prices is the first block where all three inputs are live"). TRUE and checkable: AU_E_L is built by PHASE B in prices.m at PILOT step 7c and mining runs at step 5, so mining cannot read it. It is a claim about WHERE the equation can compile, not about what drives AU_E_L, and it cannot go stale on a re-estimate.
 TRUE        dd_twin/blocks/prices.mod|AU_PIBAR|60cd508a1b                   # the flagged sentence records what AU_P_QM_L does NOT carry: production's :2405 has no (- pibar_au + pi_ss_au) trending offset, unlike every other level in this family, because pi_Q_m has no pibar anchor at all. TRUE against au_pac.mod:2405 and :2453, and load-bearing -- adding the family's usual offset would inject a permanent +0.625 %/q drift into a level production leaves flat. A claim about production's own equation, not about the twin's drivers.
+# ---- STAGE 2 (2026-09-02): the CPI's FOOD and ENERGY components. Register §1.-273.
+# Both claims are the SAME sentence, flagged once per name it mentions, and both are TRUE and
+# CHECKABLE: nothing in the joint model reads AU_PI_AU_EN or AU_PI_AU_FOOD -- the aggregate
+# pi_au and the AU_PQ repoint are STAGE 3, deliberately not built here. Verified the way the
+# claim invites: grep the joint model for readers and find only the components' own levels.
+# ⭐ The statement is LOAD-BEARING, not commentary: it is why this stage predicts `0 legs moved`
+# and why that prediction is admissible only after the dimension triple and Check S (§8.1).
+TRUE        dd_twin/blocks/prices.mod|AU_PI_AU_EN|6d5db99281                 # "nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD yet" -- TRUE: their only reader is each component's own LEVEL accumulator (AU_P_EN_L / AU_P_FOOD_L), which is part of the same pair. The aggregate that would read them, pi_au (au_pac.mod:2293), is STAGE 3 and is not built.
+TRUE        dd_twin/blocks/prices.mod|AU_PI_AU_FOOD|6d5db99281               # the same sentence, flagged again for the second name it mentions. Same verdict, same evidence.
+# ---- STAGE 2's REPORT PROSE, flagged by Check T on the commit that wrote it (§1.-273).
+# ⭐ Every one of these is the SAME two sentences in the block report, flagged once per name each
+# mentions. Both are TRUE, both are CHECKABLE, and both are load-bearing rather than commentary.
+#   (a) "nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD" -- the INERT-BY-DESIGN claim, which is why
+#       this stage predicts 0 legs moved and why that prediction needs the dimension triple and
+#       Check S to be admissible (§8.1). Verified by grepping the joint model for readers.
+#   (b) "THE FAMILY HAS NO DEFAULT; each equation's own algebra decides" -- the seeding note,
+#       contrasting STAGE 2's AU_PIBAR/ECM-zero seeds with STAGE 1's zero/launch-zero ones. It is
+#       a claim about PRODUCTION's equations (au_pac.mod:2405/:2453 vs :3296/:3305/:3308) and
+#       cannot go stale on a re-estimate.
+TRUE        dd_twin/blocks/prices.m|AU_PI_AU_EN|7515aace90                   # (a) the inert-by-design claim. TRUE: the component rates' only readers are their own level accumulators; the aggregate pi_au that would read them is STAGE 3 and is not built.
+TRUE        dd_twin/blocks/prices.m|AU_PI_AU_EN|fcdc93cdc3                   # (a) again, the same sentence at its second site in the report.
+TRUE        dd_twin/blocks/prices.m|AU_PI_AU_FOOD|7515aace90                 # (a) the same claim, flagged for the second name it names.
+TRUE        dd_twin/blocks/prices.m|AU_PI_AU_FOOD|fcdc93cdc3                 # (a) again, second site.
+TRUE        dd_twin/blocks/prices.m|AU_PI_Q_M|25f2950c28                     # (b) the seeding contrast. TRUE against au_pac.mod:2453: pi_Q_m carries NO pibar anchor, so its rest point is 0 -- which is why AU_PI_Q_M seeds at 0 where STAGE 2's rates seed at AU_PIBAR.
+TRUE        dd_twin/blocks/prices.m|AU_P_OIL_AUD_L|01d5f9e66e                # (b) the same sentence, flagged for a name it lists. AU_P_OIL_AUD_L is a pure identity and takes no seed decision at all; the sentence is about the family, not about this object's drivers.
+TRUE        dd_twin/blocks/prices.m|AU_P_QM_L|01d5f9e66e                     # (b) again. TRUE against au_pac.mod:2405: p_Qm_level carries NO (-pibar + pi_ss) offset, which is why AU_P_QM_L is launch-zero where STAGE 2's levels take ECM-ZERO-AT-LAUNCH.

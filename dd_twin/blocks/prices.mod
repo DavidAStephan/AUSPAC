@@ -233,6 +233,23 @@ AU_P_M_E_L
 // inputs are live -- the same reason PHASE B and STEP 1 live here.
 AU_PI_Q_M
 AU_P_QM_L
+// ⭑⭑⭑ STAGE 2 — THE CPI's FOOD AND ENERGY COMPONENTS (2026-09-02). au_pac.mod:2653, :3290,
+// :3293, :3296, :3302, :3305, :3308. Prereg PREREG_CPI_COMPONENTS.md.
+// ⭐⭐⭐ WHY: §1.-272 decomposed the certified cpi_inflation_qtr_pp leg on a PRODUCTION run
+// (residual ~1e-17) and found it is pi_au, a FOUR-COMPONENT aggregate whose ENTIRE +0.1965 Q1
+// spike is FOOD (+0.1055) and ENERGY (+0.1335), against CORE at -0.0424. And pi_au_core IS
+// pi_c -- the equation this block's AU_CPI already models, both -0.0610 at Q1. ⇒ THE TWIN IS
+// NOT WRONG-SIGNED ON THE OBJECT IT MODELS; it has no food or energy component at all, and the
+// parity leg has been comparing a CORE-shaped CPI against production's HEADLINE.
+// ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD yet. The aggregate pi_au
+// and the AU_PQ repoint are STAGE 3. §1.-251's idiom, as PHASE C STEP 1 and STAGE 1 used it.
+AU_P_OIL_AUD_L
+AU_P_EN_STAR_L
+AU_PI_AU_EN
+AU_P_EN_L
+AU_P_FOOD_STAR_L
+AU_PI_AU_FOOD
+AU_P_FOOD_L
 // ---- T9 TRANCHE 2: the two NOMINAL expenditure levels whose deflator this block has ----
 AU_MN_L
 AU_IBN_L
@@ -264,6 +281,10 @@ AU_PCM_F_L
 // it, and the @#include below brings that in. Declaring it again is a duplicate-declaration
 // error, exactly as the AU_S_GAP note above records.
 AU_PCOM_BAR
+// ⭑⭑ STAGE 2: a FIFTH foreign read. mining owns AU_P_OIL_USD_L and cherrypicks it, so
+// aggregate() resolves it ENDOGENOUS in the joint model (verified: consumption_joint.mod
+// carries one AU_P_OIL_USD_L equation and no varexo entry).
+AU_P_OIL_USD_L
 // ⭑⭑ PHASE C STEP 1: a THIRD foreign read on the same footing as AU_PCM_F_L above.
 // AU_P_FUEL_USD_L is mining.m's (mining.mod:452) and is IN MINING'S CHERRYPICK LIST
 // (mining.m:547), so aggregate() resolves it ENDOGENOUS in the joint model; it is declared
@@ -372,6 +393,12 @@ au_pc_gst
 au_pqm_rho
 au_pqm_alpha0
 au_pqm_alpha1
+// ⭑ STAGE 2: the food and energy component coefficients (au_pac.mod:3290-3312). Grouped by
+// family so the two triples read as two objects; CONTROL EF-C7 sweeps the live list in BOTH
+// directions AND the six against each other, which is the case production's own names fail
+// elsewhere in this file (b_sr_pm inside b_sr_pm_e).
+au_en_omega au_en_rho au_en_ecm
+au_food_omega au_food_rho au_food_ecm
 au_pq_o_drift
 au_pq_o_ar_L1
 // production's var_pi_w_gap (aux_pQ_nm.mod:203-204) replaces the bare AR(1) au_piw_ar_L1.
@@ -1343,6 +1370,54 @@ model;
   // permanent +0.625 %/q drift into a level that production leaves flat.
   [name='AU_P_QM_L']
   AU_P_QM_L = AU_P_QM_L(-1) + AU_PI_Q_M;
+
+  // ======================================================================
+  // ⭑⭑⭑ STAGE 2 — THE CPI's FOOD AND ENERGY COMPONENTS (2026-09-02).
+  // Prereg research/phase_c_2026-09-02/PREREG_CPI_COMPONENTS.md; motivation in §1.-272.
+  //
+  // ⛔ NO UNIT BRIDGE ANYWHERE, AND ITS ABSENCE IS ASSERTED RATHER THAN ASSUMED. Every object
+  // here is PERCENT-class -- AU_P_OIL_USD_L (sd 93.2), AU_P_M_E_L (79.4), AU_P_QNM_L (21.8),
+  // AU_E_L (16.8), AU_PIBAR (0.039 %/q) -- and production's equations are PERCENT throughout.
+  // CONTROL EF-C5 asserts the level inputs are PERCENT-sized, so a future rebase cannot make
+  // this a silent 100x error. That is STAGE 1's AU_DPCOM lesson applied forward.
+
+  // [E0] au_pac.mod:2653 -- oil in AUD. A PURE TWO-TERM IDENTITY, residual-free, and the same
+  // shape as PHASE C STEP 1's AU_P_FUEL_AUD_L. Its blocker column already read NONE.
+  [name='AU_P_OIL_AUD_L']
+  AU_P_OIL_AUD_L = AU_P_OIL_USD_L + AU_E_L;
+
+  // ---- ENERGY. :3302, :3308, :3305. ⭐ THE LARGEST Q1 CONTRIBUTOR OF THE FOUR (+0.1335), and
+  // it was unblocked by PHASE C STEP 1: its star level reads p_M_e_level = AU_P_M_E_L.
+  [name='AU_P_EN_STAR_L']
+  AU_P_EN_STAR_L = (1 - au_en_omega)*AU_P_QNM_L + au_en_omega*AU_P_M_E_L;
+
+  // ⛔⛔ ONE LEG IS DELIBERATELY OMITTED AND IT IS A STRUCTURAL ZERO. Production writes
+  // `+ delta_energy_pcom*(dln_pcom + e_level - e_level(-1))` and delta_energy_pcom = 0, with
+  // production's own comment reading "SHIPS 0: see the parameter block". Carrying it would ship
+  // a DEAD CHANNEL WEARING A LIVE LEG'S NAME -- trap 11, and the alpha_pib = 0 precedent this
+  // file already follows. CONTROL EF-C6 asserts it is still zero, so the day production makes
+  // it non-zero this decision is re-adjudicated rather than silently wrong.
+  [name='AU_PI_AU_EN']
+  AU_PI_AU_EN = AU_PIBAR + au_en_rho*(AU_PI_AU_EN(-1) - AU_PIBAR)
+              + (1 - au_en_rho)*((AU_P_EN_STAR_L - AU_P_EN_STAR_L(-1)) - AU_PIBAR)
+              + au_en_ecm*(AU_P_EN_STAR_L(-1) - AU_P_EN_L(-1));
+
+  [name='AU_P_EN_L']
+  AU_P_EN_L = AU_P_EN_L(-1) + (AU_PI_AU_EN - AU_PIBAR) + au_piss_au;
+
+  // ---- FOOD. :3290, :3296, :3293. Its star reads OIL-in-AUD, which [E0] above supplies.
+  [name='AU_P_FOOD_STAR_L']
+  AU_P_FOOD_STAR_L = AU_P_QNM_L + au_food_omega*(AU_P_OIL_AUD_L - AU_PQ_NM_CYC);
+
+  // ⛔ The delta_food_pcom leg is omitted on the identical ground: it too SHIPS 0 (EF-C6).
+  [name='AU_PI_AU_FOOD']
+  AU_PI_AU_FOOD = AU_PIBAR + au_food_rho*(AU_PI_AU_FOOD(-1) - AU_PIBAR)
+                + (1 - au_food_rho)*((AU_P_FOOD_STAR_L - AU_P_FOOD_STAR_L(-1)) - AU_PIBAR)
+                + au_food_ecm*(AU_P_FOOD_STAR_L(-1) - AU_P_FOOD_L(-1));
+
+  [name='AU_P_FOOD_L']
+  AU_P_FOOD_L = AU_P_FOOD_L(-1) + (AU_PI_AU_FOOD - AU_PIBAR) + au_piss_au;
+  // ======================================================================
   // ======================================================================
   // ======================================================================
   // ======================================================================

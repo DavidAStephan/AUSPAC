@@ -356,9 +356,22 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{348 endogenous variables} (280 declared, 68 preprocessor
-auxiliaries), \textbf{119 exogenous shocks} and \textbf{704 parameters}, across thirteen blocks
+The twin compiles to \textbf{355 endogenous variables} (287 declared, 68 preprocessor
+auxiliaries), \textbf{119 exogenous shocks} and \textbf{710 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
+% ⭐ UPDATED 2026-09-02 after battery EF2 (STAGE 2, the CPI's FOOD and ENERGY components):
+% seven equations (AU_P_OIL_AUD_L, AU_P_EN_STAR_L, AU_PI_AU_EN, AU_P_EN_L, AU_P_FOOD_STAR_L,
+% AU_PI_AU_FOOD, AU_P_FOOD_L) and SIX ported parameters => 348/280/119/704 -> 355/287/119/710.
+% ⚠ THE AUX COUNT IS UNCHANGED at 68: every lag in the seven is (-1), so the preprocessor mints
+% none -- unlike STAGE 1, whose AU_E_L(-2) forced exactly one.
+% ⚠ NO NEW EXOGENOUS: AU_P_OIL_USD_L is a foreign read that mining already cherrypicks.
+% ⭐⭐ WHY IT MATTERS: §1.-272 decomposed the certified cpi_inflation_qtr_pp leg on a PRODUCTION
+% run and found it is pi_au, a FOUR-COMPONENT aggregate whose ENTIRE Q1 spike is food and energy,
+% while pi_au_core IS pi_c -- the equation the twin's AU_CPI already models. The twin was not
+% wrong-signed on the object it models; it had no food or energy component at all.
+% ⚠ THE STAGE IS INERT BY DESIGN -- nothing reads the two component rates -- so 0 of 136 legs
+% move and this triple is again the PRIMARY evidence the equations reached the joint model.
+% Coverage 139 -> 144.
 % ⭐ UPDATED 2026-09-02 after battery MQ2 (STAGE 1, the MINING VA DEFLATOR): production's
 % pi_Q_m (au_pac.mod:2453) and p_Qm_level (:2405) land as TWO endogenous equations and THREE
 % ported parameters (au_pqm_rho, au_pqm_alpha0, au_pqm_alpha1) => 345/278/119/701 ->
