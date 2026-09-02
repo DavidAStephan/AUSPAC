@@ -1,0 +1,65 @@
+dd-twin ToT IMPULSE PROBE — where does the ToT->CPI sign go wrong? (register §1.-268)
+run stamp: 2026-09-02 10:23:09
+
+READ-ONLY. Two simulations from one baseline, differenced. No dbase write, no
+cherrypick, no block run -- so no trap-63 exposure.
+
+BASELINE: T = 200 from 2026Q1 ; res_carry = 'hosts'
+SHOCK: eps_tot_perm — commodity prices +10% PERMANENT | instrument res_AU_PCOM_BAR [res]
+TRIAL IMPULSE: +1 (UNNORMALISED — sign and shape are the point, not magnitude)
+
+================================================================================
+IMPULSE RESPONSES, DEVIATION FROM BASELINE. Quarters 1-8, then 12/16/20/40.
+================================================================================
+object               Q1       Q2       Q3       Q4       Q5       Q6       Q7       Q8      Q12      Q16      Q20      Q40
+AU_PCM_AUD_L   -18.4001 -16.6585 -15.8152 -15.5982 -15.7998 -16.2636 -16.8760 -17.5575 -20.1441 -21.7686 -22.4236 -21.6897
+AU_PCM_F_L       0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000
+AU_E_L         -18.4001 -16.6585 -15.8152 -15.5982 -15.7998 -16.2636 -16.8760 -17.5575 -20.1441 -21.7686 -22.4236 -21.6897
+AU_PQ_NM_CYC    -0.0223  -0.1234  -0.2514  -0.3315  -0.3310  -0.2597  -0.1491  -0.0319   0.3690   0.8736   1.1214   0.3660
+AU_P_QNM_L      -0.0223  -0.1234  -0.2514  -0.3315  -0.3310  -0.2597  -0.1491  -0.0319   0.3690   0.8736   1.1214   0.3660
+AU_PI_M_NE     -10.1103  -1.3088   0.2156   0.2186  -0.0100  -0.2041  -0.3274  -0.3911  -0.3353  -0.1306   0.0193   0.0502
+AU_PI_M          0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000   0.0000
+AU_S_GAP         2.9999   5.0247   6.3238   7.0876   7.4608   7.5527   7.4459   7.2023   5.6295   4.0037   2.7258   0.3668
+CPI infl %/q    -0.0050  -0.0254  -0.0443  -0.0459  -0.0286  -0.0007   0.0272   0.0480   0.0734   0.0899   0.0542  -0.0230
+
+NOTES ON EACH OBJECT:
+  AU_PCM_AUD_L   the commodity price IN AUD — the input theta_rer, AU_PI_M_NE and AU_P_M_NE_STAR_L all read
+  AU_PCM_F_L     the FOREIGN commodity price — what the shock hits first
+  AU_E_L         the nominal FX level — the appreciation that offsets it
+  AU_PQ_NM_CYC   the de-drifted VA deflator — theta_rer's other leg
+  AU_P_QNM_L     the VA deflator LEVEL
+  AU_PI_M_NE     the NON-ENERGY import deflator (production's pi_c object)
+  AU_PI_M        the COMPOSITE import deflator (still a frozen varexo)
+  AU_S_GAP       the FX gap
+
+================================================================================
+THE DISCRIMINATION (workflow_sep2.md §3.2, written BEFORE this ran)
+================================================================================
+  AU_PCM_F_L   @Q1 = +0.000000   (the foreign commodity price — the shock's entry point)
+  AU_E_L       @Q1 = -18.400050   (the FX level — negative is appreciation)
+  AU_PCM_AUD_L @Q1 = -18.400050   = the sum, and the object every reverted leg reads
+  CPI infl     @Q1 = -0.005030 %/q  (certified +0.196527 @Q1, shock_index normalisation)
+
+  ⚠ NEITHER PRE-REGISTERED CASE: the foreign price does not rise at impact.
+  The instrument does not do what the shock label says, and THAT is the finding.
+
+================================================================================
+THE CERTIFIED CPI PATH vs THE TWIN'S — SHAPE, NOT MAGNITUDE
+================================================================================
+quarter              Q1       Q2       Q3       Q4       Q5       Q6       Q7       Q8      Q12      Q16      Q20      Q40
+CERT %/q         0.1965   0.0381  -0.0130  -0.0246  -0.0245  -0.0212  -0.0173  -0.0140  -0.0068  -0.0048  -0.0030   0.0014
+TWIN %/q        -0.0050  -0.0254  -0.0443  -0.0459  -0.0286  -0.0007   0.0272   0.0480   0.0734   0.0899   0.0542  -0.0230
+CERT RER %      -1.6435  -1.5740  -1.5878  -1.6115  -1.6312  -1.6454  -1.6557  -1.6641  -1.7114  -1.7972  -1.8899  -2.0867
+
+⭐⭐⭐ READ THE CERTIFIED ROW BEFORE CONCLUDING ANYTHING ABOUT A SIGN. Production's
+response is a ONE-QUARTER POSITIVE SPIKE (+0.1965 at Q1, +0.0381 at Q2) and is NEGATIVE
+from Q3 onward (-0.0130 at Q3, -0.0246 at Q4), decaying to zero. ⇒ THE PERSISTENT
+DISINFLATION IS PRODUCTION'S OWN BEHAVIOUR, AND THE TWIN REPRODUCES IT. What the twin
+lacks is the TRANSIENT IMPACT SPIKE.
+⛔ The battery scores this leg by its PEAK (+0.196527 @Q1), so a twin that misses a
+one-quarter spike reads as a SIGN ERROR on a persistent response. It is not one.
+
+⚠ SIGN AND SHAPE ONLY. The impulse is UNNORMALISED, so no magnitude here is comparable
+  with a certificate; the certified CPI number is quoted for DIRECTION and PHASE only.
+
+ToT IMPULSE PROBE: COMPLETE

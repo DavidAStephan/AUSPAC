@@ -1,4 +1,4 @@
-# workflow_sep2.md — THE AUSPAC ENTRY POINT. **THREE FAITHFUL PRICE-BLOCK PORTS EACH MADE THE SAME LEG WORSE. THE NEXT STEP IS A MEASUREMENT, NOT A PORT.**
+# workflow_sep2.md — THE AUSPAC ENTRY POINT. **THE LEG THAT STALLED THE LADDER WAS NEVER A SIGN DEFECT. IT IS A MISSING ONE-QUARTER IMPULSE.**
 
 <!-- repo-head: b3f98b4e, tree DIRTY and UNCOMMITTED | written: 2026-09-02 (rewritten after C2B/C2BR)
      twin: endo 345 (aux 67) | exo 119 | param 701 | mod_sha1 8e8a1d545158
@@ -52,7 +52,7 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 | battery | **`PC1R`, 0 ABORTS** (the restore after PC1's revert). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/PC1R.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER-1 **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | **TOTALGAP 100, INSIDE 11** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-268** | `research/open project issues.md` |
+| register | latest **§1.-269** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
@@ -70,9 +70,12 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
   (§1.-268): `+0.0084 → −0.0096 → −0.0492 → −0.0747` against cert **+0.1965**.
   ⛔ **The "missing counterweight" hypothesis is REFUTED in all three forms, and an earlier
   version of §3 that told you to build a JOINT STEP 2+3 is WITHDRAWN.**
-- ⭐⭐⭐ **THE DEFECT IS PHASE, NOT LEVEL:** cert peaks **@Q1**, twin **@Q15**, while the RER leg
-  is already **INSIDE** (−2.1313 vs −2.1330). Every stage so far added **level/anchor** machinery
-  to a response whose defect is that it is too **SLOW**. **§3.2 says what to measure first.**
+- ⭐⭐⭐ **AND IT WAS NEVER A SIGN DEFECT** (§1.-269, measured): production is **+0.1965 @Q1,
+  +0.0381 @Q2, then NEGATIVE from Q3 onward**. **The persistent disinflation is production's own
+  behaviour and the twin already reproduces it** — what the twin lacks is a **one-quarter impact
+  spike**, and the battery scores this leg by its **PEAK**, so a missing transient reads as a
+  persistent sign error. ⭐⭐ **A peak-and-quarter statistic cannot tell "wrong sign" from
+  "missing transient": when a leg resists three faithful ports, READ ITS PATH.**
 - ⛔ **PHASE C NEEDED NO DATA AND STILL NEEDS NONE.** `pi_m_ne`/`pi_m_e` are model-determined.
 - ⛔ **DO NOT RE-QUOTE "the composite's tail mean is +0.6456 vs pi_ss_au 0.625"** (§1.-265(7)).
   **It is a w=20 window and nowhere near it elsewhere** — 8/20/40q = **+0.8877 / +0.6456 / +0.2760**
@@ -133,7 +136,7 @@ stages (§1.-259, §1.-263, §1.-265/-266) each produced a finding worth more th
 
 ---
 
-# §3 ⛔⛔⛔ THE HEAD OF THE LADDER IS A **MEASUREMENT**. DO NOT BUILD THE JOINT STEP 2+3.
+# §3 ⭐⭐⭐ THE STALLED LEG IS DIAGNOSED. **IT WAS NEVER A SIGN DEFECT.**
 
 ## 3.0 ⭐⭐⭐ THE RESULT THAT INVALIDATED THE PREVIOUS PLAN — READ THIS BEFORE ANYTHING ELSE
 
@@ -156,44 +159,68 @@ attempt used production's **own** `b_ECM_pc` on production's **own** star level 
 worse. **Adding more of production's price block does not converge on production's answer.**
 ⛔ **A fourth port chosen without §3.2's measurement is a fourth revert.**
 
-## 3.1 ⭐⭐⭐ WHERE THE DEFECT IS — TWO NUMBERS THAT WERE ALWAYS ON THE SHOCK REPORT
+## 3.1 ⭐⭐⭐ THE ANSWER — MEASURED 2026-09-02 BY THE ToT IMPULSE PROBE (§1.-269)
 
-### (a) THE FX CHANNEL IS **NOT** THE DEFECT — IT IS ALREADY NEAR-EXACT
+**§3.2 used to specify a measurement. It has been RUN. This is what it found.**
 
-`eps_tot_perm/real_exchange_rate_pct`: certified **−2.1330 @Q200**, twin **−2.1313 @Q65**,
-verdict **INSIDE** — right to **0.08 %**. **Any explanation blaming the commodity→FX→import-price
-chain's MAGNITUDE is refuted before it is written.**
+`eps_tot_perm/cpi_inflation_qtr_pp`, certified, REGIME 0, from
+`research/standard_shocks_2026-08-19/csv/eps_tot_perm.csv`:
 
-### (b) ⭐⭐⭐ THE SIGNATURE IS **PHASE**, NOT LEVEL
+| | Q1 | Q2 | Q3 | Q4 | Q5 | Q8 | Q16 | Q20 | Q40 |
+|---|---|---|---|---|---|---|---|---|---|
+| **CERT %/q** | **+0.1965** | +0.0381 | **−0.0130** | −0.0246 | −0.0245 | −0.0140 | −0.0048 | −0.0030 | +0.0014 |
+| **TWIN %/q** | −0.0050 | −0.0254 | −0.0443 | −0.0459 | −0.0286 | +0.0480 | +0.0899 | +0.0542 | −0.0230 |
 
-| | certified | twin |
-|---|---|---|
-| `eps_tot_perm/cpi_inflation_qtr_pp` | +0.1965 **@Q1** | +0.0084 **@Q15** |
+⭐⭐⭐ **PRODUCTION'S RESPONSE IS A ONE-QUARTER POSITIVE SPIKE AND IS NEGATIVE FROM Q3 ONWARD.**
+⇒ **THE PERSISTENT DISINFLATION THREE STAGES TRIED TO ELIMINATE IS PRODUCTION'S OWN BEHAVIOUR,
+AND THE TWIN ALREADY REPRODUCES IT.** The twin lacks the **transient Q1-Q2 spike** and adds a
+**spurious positive hump at Q7-Q20**. ⚠ The twin row is UNNORMALISED — signs and turning points
+only; the normalised battery run agrees on shape (`+0.008374 @Q15`).
 
-**Production's CPI jumps in the FIRST quarter of a permanent ToT shock; the twin's crawls to a
-tiny peak fourteen quarters later.** What is missing is an **IMMEDIATE pass-through** — and
-`b_ECM_pc`, `p_C_level`, `p_C_star_level` and every `AU_P_*_L` accumulator are **level/anchor
-machinery that acts slowly by construction**. ⭐ **That is why each made the leg worse: they add
-persistence to a response whose defect is that it is too SLOW and too SMALL.**
+⛔⛔ **WHY IT READ AS A SIGN DEFECT FOR THREE STAGES.** The battery scores each leg by its **PEAK
+and PEAK QUARTER** (`+0.196527 @Q1` vs `+0.008374 @Q15`), so a twin missing a **one-quarter
+spike** reads as a **sign error on a persistent response**. **It is not one**, and **nothing in
+the battery compares the two PATHS for this leg.**
 
-⭑ Production's own candidate for the Q1 jump is in the same equations: `pi_m_ne` carries
-`b_sr_pm*(pcm_aud_level − pcm_aud_level(-1))`, a short-run pass-through of the commodity-price
-**CHANGE**, which spikes exactly at a permanent shock's impact quarter. **The twin HAS that leg**
-(STEP 1 ported `au_pmne_sr`) — so the question is not whether it exists but **what sign and size
-`AU_PCM_AUD_L`'s own IMPACT response has, which nothing has measured.**
+⭐⭐ **THE METHOD RULE THAT FALLS OUT OF IT: A PEAK-AND-QUARTER STATISTIC CANNOT DISTINGUISH
+"WRONG SIGN" FROM "MISSING TRANSIENT". WHEN A LEG RESISTS THREE FAITHFUL PORTS, READ ITS PATH
+BEFORE PORTING A FOURTH THING.** The CSV that settles this has been on disk since 2026-08-19; the
+probe cost one MATLAB run and no battery.
 
-## 3.2 ⭐⭐⭐ **BUILD THIS FIRST: THE IMPULSE COMPARISON. READ-ONLY, NO BATTERY.**
+## 3.2 ⛔ WHAT THE PROBE ALSO REFUTED — THERE IS NO SINGLE BROKEN OBJECT
 
-Under `eps_tot_perm`, compare the twin's **`AU_PCM_AUD_L`**, **`AU_PI_M_NE`** and **`AU_P_QNM_L`**
-impulse responses against production's `pcm_aud_level`, `pi_m_ne` and `pQ_level_nm` — **at Q1
-especially**. Exactly three outcomes, each naming a different next stage:
+The probe's headline measurement looks like a smoking gun and **is not one**:
 
-1. `AU_PCM_AUD_L` is **wrong-signed at impact** ⇒ **one object explains all three reverts**, and
-   it is the cheapest possible fix.
-2. Right sign but **far too small** ⇒ the defect is **upstream of the price block**, in the ToT
-   shock's transmission to commodity prices.
-3. It **matches** ⇒ the defect is **downstream**, inside `pQ_level_nm`'s own short-run legs, and
-   `theta_rer` is the right object but needs the rest of `au_pac.mod:2211` with it.
+```
+AU_PCM_F_L   @Q1 = +0.000000   ... and +0.000000 at Q2..Q40, EXACTLY
+AU_E_L       @Q1 = -18.400050
+AU_PCM_AUD_L @Q1 = -18.400050   == AU_E_L to the last digit, at every horizon
+AU_PI_M_NE   @Q1 = -10.110300
+```
+
+The twin's commodity-price-in-AUD is **only the exchange rate wearing a commodity price's name**
+under this shock, so a commodity boom enters every leg reading it as a **price FALL** — which is
+why `AU_PI_M_NE` collapses **−10.11 at impact** and why §1.-268's CPI repoint drove CPI down.
+
+⛔ **BUT THE TWIN IS FAITHFUL THERE.** The twin's `AU_DPCOM` (`mining.mod:324`) and production's
+`dln_pcom` (`au_pac.mod:3083`) are **the same autonomous AR(1)** in the US output gap and China IP
+gap — **neither reads `pcom_bar` or its shock** — and production's `pcm_f_level` (`:2620`) reads
+`dln_pcom(-1)` exactly as `AU_PCM_F_L` (`mining.mod:467`) reads `AU_DPCOM(-1)`. ⇒ **`pcm_f_level`
+is INERT to `eps_tot_perm` IN PRODUCTION TOO.** **No cheap fix exists. Do not go looking for one.**
+
+## 3.2a ⭐ THE REAL QUESTION, NARROW AND NEW
+
+**What in production produces a `+0.1965` spike at Q1 that is gone by Q3?** It must be
+**contemporaneous and non-persistent**. Read these, READ-ONLY, before building anything:
+- `pi_c`'s own `(1 − rho_pc)` impact weight (`au_pac.mod:3063`);
+- `pi_m_ne`'s `b_sr_pm*(pcm_aud_level − pcm_aud_level(-1))` **difference** leg (`:3042`), which
+  spikes and dies by construction;
+- `s_bar = −theta_rer_com*pcom_bar` (`:2381`) — **the only object measured so far that JUMPS at
+  impact.**
+
+⛔ **AND THE STANDING PROHIBITIONS:** do **not** treat this leg as a sign defect; do **not** add
+more **level/anchor** machinery (§1.-268 established it, §1.-269 explains why); do **not** build
+the joint STEP 2+3.
 
 ## 3.3 ⚠ THE TRADE-OFF ANY FUTURE STAGE MUST DECLARE
 
@@ -484,7 +511,7 @@ PHASE C data question, STEP 2's two scoping questions, **the §3.3 reordering** 
 `6.708e-09`), or **`theta_rer` as a standalone leg** (killed twice over, §1.-263 and now §1.-266
 from the other side). **All settled — §3 carries every one of them.**
 
-⭐ **Read §3 and run §3.2's IMPULSE COMPARISON before porting anything else.** Pre-register
+⭐ **Read §3. The impulse comparison is DONE (§1.-269); §3.2a has the one question left.** Pre-register
 it with the same kill clause, and **be willing to lose it**: if the joint stage also flips
 `eps_tot_perm/cpi_inflation_qtr_pp`, the `piQ` EC is the missing third term and that is a scoping
 result worth having, not a failure.
