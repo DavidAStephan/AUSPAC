@@ -356,9 +356,15 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{358 endogenous variables} (290 declared, 68 preprocessor
-auxiliaries), \textbf{121 exogenous shocks} and \textbf{713 parameters}, across thirteen blocks
+The twin compiles to \textbf{357 endogenous variables} (290 declared, 67 preprocessor
+auxiliaries), \textbf{121 exogenous shocks} and \textbf{715 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
+% ⭐ UPDATED 2026-09-03 after battery L17A (ladder row 1.7): ONE parameter, au_x_ag_val (production's w_x_ag_val,
+% the farm-capacity export leg), 714 -> 715 [superseded 714].
+% ⭐ UPDATED 2026-09-03 after battery L16B (ladder row 1.6): the price host's ULC leg reads AU_PIW_GAP, so the
+% preprocessor auxiliary that diff(log(AU_COE/AU_YER)) minted is gone: 358/68 -> 357/67 [superseded 358 / 68].
+% ⭐ UPDATED 2026-09-03 after battery L15A (ECB-audit ladder row 1.5): ONE parameter, au_g_pop
+% (production's g_pop, the population drift AU_HD_GAP now nets), 713 -> 714 [superseded 713].
 % ⭐ UPDATED 2026-09-02 after battery AG2 (STAGE 3a, the pi_au AGGREGATE): AU_PI_C,
 % AU_PI_AU_CORE and AU_PI_AU land as THREE equations with TWO residual shocks (res_AU_PI_C,
 % res_AU_PI_AU_CORE, production's eps_pc and eps_pi) and THREE ported weights =>
@@ -557,10 +563,16 @@ survived several re-pin cycles in the \emph{ll} model.
 \FloatBarrier
 Its quantitative results are not, and this paper states that plainly rather than leaving it to
 be inferred.  Across the ten standard shocks, comparing the twin against the certified
-\emph{ll} answers leg by leg: the \textbf{sign} of the response agrees on \textbf{73} of 83
-decidable legs and misses on \textbf{10}; the \textbf{peak quarter} agrees on \textbf{11} of 74
-and misses on \textbf{63}; and \textbf{82} of 83 relative-magnitude comparisons sit outside a
+\emph{ll} answers leg by leg: the \textbf{sign} of the response agrees on \textbf{78} of 92
+decidable legs and misses on \textbf{14}; the \textbf{peak quarter} agrees on \textbf{14} of 81
+and misses on \textbf{67}; and \textbf{91} of 92 relative-magnitude comparisons sit outside a
 one-per-cent reference band.%
+% ⭐ UPDATED 2026-09-02 after battery L01A (ECB-audit ladder row 0.1): the leg map now SCORES
+% govt_investment_pct on AU_IG and carries a YEAR-ENDED CPI leg, so the decidable set grew
+% 83 -> 92 (sign) and 74 -> 81 (phase). Superseded tallies 73 / 10 / 11 / 63 / 82 [superseded].
+% ⭐ UPDATED again after L11A (ladder row 1.1, the AU_G target lag): phase 12 / 69 -> 13 / 68 [superseded 12 / 69].
+% ⭐ UPDATED 2026-09-03 after L16B (row 1.6, the ULC regressor): sign 78 / 14, phase 14 / 67, T3 91 of 92 -- three of the
+% new sign misses are FRAGILE biphasic LOBE-ORDER switches (equivalence_pin.txt, §1.-283) [superseded 81 / 11 / 13 / 68 / 91].
 % ⛔ CHECK U. All five tallies READ from parity/shock_battery_report.txt after the BGP1 battery
 % (register §1.-223 follow-up: the F1b mining-expectation repair restored the population-to-
 % exports capacity channel, and the eps_pop_bar/exports leg left the miss column). Superseded
@@ -581,10 +593,35 @@ consumption block, whose belief companion and speeds are ported from the \emph{l
 the fidelity-first ruling (register \S1.-136) --- and every leg carries a written attribution
 or is reported as not localised.
 
+\paragraph{The twin against the reference class.}
+The parity battery measures the twin against the \emph{ll} form; a second, deliberately weaker
+comparison measures both against the family of models this one belongs to.  From 2026-09-02 the
+battery prints, beside every certified leg for which a reference range exists, the range spanned
+by FR-BDF (2019 and 2026), ECB-BASE, ECB-(RE)BASE, MARTIN, DINGO and the RBA's RSH model at the
+same normalisation, and marks the twin and the \emph{ll} form inside or outside it.  Those bands
+are warnings and compute no flag (the project's standing ruling on comparator bands).  On the
+first read, across \textbf{36} leg-band comparisons the twin sits outside its band on
+\textbf{21} and the \emph{ll} form on \textbf{17}: most of the twin's distance from the class
+is inherited from the model it replicates, and the block shows it as inherited on every line.
+The one band with an institutional owner is the RBA's year-ended CPI response to a 100-basis-point
+tightening ($-0.10$ to $-0.25$ percentage points): the twin's year-ended CPI trough of $-0.1209$
+sits inside it, and the certified $-0.2732$ sits just outside; the twin is inside for the wrong
+reason---its trough is under half the certified one and ten quarters later---which the parity
+battery records as a defect and the class band cannot see.%
+% ⭐ UPDATED 2026-09-03 after L16B (row 1.6): twin outside 20 -> 21, RBA trough -0.1194 -> -0.1209 [superseded].
+% ⛔ CHECK U (ladder row 0.6). All five numbers READ from parity/equivalence_report.txt's CLASS
+% BANDS block after battery L01B (2026-09-02); the block is regenerated by every battery and
+% check_twin_irf.py's 'cb' entries fail this paragraph when it drifts. Bands from
+% research/dd_twin_ecb_audit_2026-09-02/D_cross_model_irf_comparison.md §2, transcribed to
+% dd_twin/parity/class_bands.txt.
+
 One result runs the other way and is worth recording.  On a permanent one-per-cent population
-increase the twin's long-run output multiplier is \textbf{$+0.714$ per cent} against the
-certified $+0.963$---a twenty-five-per-cent miss, in a battery where misses of fifty to five hundred
+increase the twin's long-run output multiplier is \textbf{$+0.761$ per cent} against the
+certified $+0.963$---a twenty-one-per-cent miss, in a battery where misses of fifty to five hundred
 per cent are ordinary.%
+% ⭐ UPDATED 2026-09-02 after battery L12B (ladder row 1.2a: AU_IG enters the GDP identity, so the
+% permanent population shock's public-investment response now reaches AU_YER): 0.714 -> 0.760522
+% [superseded 0.714, "a twenty-five-per-cent miss"]; the derived clause recomputed to twenty-one.
 % ⛔ CHECK U. READ from parity/shock_battery_report.txt after the S10A battery (Stage 2
 % S1+S2+S10, the de-drift seam repairs and the one-rate demand identity; 0.723 ->
 % 0.720825 (S1A) -> 0.721864 (S2A) -> 0.721272 (S10A) at the trend-ON baseline shifts;

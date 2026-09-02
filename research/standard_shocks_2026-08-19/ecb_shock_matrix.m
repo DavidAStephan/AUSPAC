@@ -19,6 +19,19 @@
 % stoch_simul var list, hence X/M levels are cumulated from dln_x/dln_m, exact to first order).
 %
 % Leaves the build in REGIME=0 (production) state -- see CLAUDE.md's MCE-artefact hazard.
+%
+% RE-RUN 2026-09-02 (dd-twin ECB-audit ladder row 0.3; D §5.1 / P15). The 2026-08-19 matrix and
+% dynare/pins/CURRENT_IRF_PINS.txt disagreed on ln_IB and on NOTHING else (eps_i R0 -3.533 vs
+% -2.157; eps_g +0.541 vs -0.418), the pins being authoritative. This run is at the pinned
+% vintage (au_pac.mod hash 81152876...), so the two must now agree; if they do not, that is a
+% finding about ln_IB_star, not a reason to prefer either file.
+% ⭐ NEW ARM, same date: a SUSTAINED-G variant of eps_g. Production's eps_g is a one-off 1 pp
+% growth impulse whose level error-correction (b0_g) reverses it -- the FR-BDF-comparable
+% TRANSITORY shock. ECB-(RE)BASE Fig 12 holds G at +1 % of GDP for the whole horizon. The arm
+% below SOLVES for the eps_g path that holds ln_G at exactly +1 % of GDP for H quarters
+% (deconvolution of the model's own ln_G impulse response -- exact to first order, which is
+% all the state-space is) and reports every variable on that path. The transitory arm is kept
+% unchanged for FR-BDF. 'kind' column: 'impulse' (as before) or 'sustained'.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 cd('/Users/davidstephan/Documents/AUSPAC/dynare');
 outdir = '/Users/davidstephan/Documents/AUSPAC/research/standard_shocks_2026-08-19';
@@ -27,13 +40,14 @@ pp = @(varargin) fprintf(fid,'%s\n',sprintf(varargin{:})) + fprintf('%s\n',sprin
 
 H = 60;
 % shock name, target size, label
-SH = { 'eps_i',    0.25, '100bp monetary (eps_i)'; ...
-       'eps_tp',   0.25, '100bp term premium (eps_tp)'; ...
-       'eps_wdr',  0.01, 'PERMANENT +1% world demand (eps_wdr)'; ...
-       'eps_q_us', 0.01, '+1pp US output gap (eps_q_us, AR 0.806)'; ...
-       'eps_pQ_nm',1.00, '1pp cost-push (eps_pQ_nm)'; ...
-       'eps_g',    0.01, '1pp govt consumption growth (eps_g)'; ...
-       'eps_pcom', 10.0, '+10% commodity price (eps_pcom)' };
+SH = { 'eps_i',    0.25, '100bp monetary (eps_i)',                          'impulse'; ...
+       'eps_tp',   0.25, '100bp term premium (eps_tp)',                      'impulse'; ...
+       'eps_wdr',  0.01, 'PERMANENT +1% world demand (eps_wdr)',             'impulse'; ...
+       'eps_q_us', 0.01, '+1pp US output gap (eps_q_us, AR 0.806)',          'impulse'; ...
+       'eps_pQ_nm',1.00, '1pp cost-push (eps_pQ_nm)',                        'impulse'; ...
+       'eps_g',    0.01, '1pp govt consumption growth (eps_g), TRANSITORY -- FR-BDF comparator', 'impulse'; ...
+       'eps_g',    0.01, 'SUSTAINED G: ln_G held at +1% of GDP for H quarters (eps_g path by deconvolution) -- ECB-(RE)BASE Fig 12 comparator', 'sustained'; ...
+       'eps_pcom', 10.0, '+10% commodity price (eps_pcom)',                  'impulse' };
 
 % level-class (fraction, print x100 = %)
 LV = {'ln_Q','yhat_au','ln_C','ln_IB','ln_IH','ln_N','ln_QN','s_gap','ln_G'};
@@ -71,11 +85,33 @@ for reg = [0 2 1]
     end
 
     for k = 1:size(SH,1)
-        s = SH{k,1}; tgt = SH{k,2}; lab = SH{k,3};
+        s = SH{k,1}; tgt = SH{k,2}; lab = SH{k,3}; kind = SH{k,4};
         if isempty(col(s)), pp('-- %s : SHOCK ABSENT -- skipped', lab); continue; end
         sig = sqrt(M_.Sigma_e(col(s),col(s)));
         pp('');
         pp('-- %s   [scale %.4f = target/sigma, sigma=%.6g] --', lab, tgt/sig, sig);
+        u = [];
+        if strcmp(kind, 'sustained')
+            % the UNIT ln_G response, then the eps_g path u that holds ln_G at tgtG every quarter:
+            % lower-triangular Toeplitz solve (exact to first order). share READ from the SS.
+            if reg == 0, gu = pathTR(T,R,row('ln_G'),col(s),H);
+            else, gu = oo_.irfs.(['ln_G_' s])(:)/sig; gu = gu(1:min(H,end)); end
+            gu = gu(:); Hs = numel(gu);
+            % share_g_nom is a DEVIATION (SS = 0), so the share is the PARAMETER w_gc, READ from M_.params.
+            % (The 2026-09-02 22:31 run fell back to the literal 0.20 for exactly that reason; w_gc = 0.20, so
+            % every number in that artefact stands; the source line just reads FALLBACK.)
+            kW = find(strcmp(M_.param_names, 'w_gc'), 1); shareG = 0.20; shsrc = 'FALLBACK 0.20 (w_gc absent)';
+            if ~isempty(kW) && isfinite(M_.params(kW)) && M_.params(kW) > 0, shareG = M_.params(kW); shsrc = 'READ from M_.params w_gc'; end
+            tgtG = 0.01/shareG;
+            if abs(gu(1)) < 1e-12, pp('   ⛔ ln_G does not respond at impact; a sustained path cannot be solved -- skipped'); continue; end
+            Gm = toeplitz(gu, [gu(1), zeros(1,Hs-1)]);
+            u  = Gm \ (tgtG*ones(Hs,1));
+            ach = filter(gu, 1, u);
+            pp('   CONTROL: ln_G held at %+.4f %% (1 %% of GDP at share %.4f, %s): max|dev| = %.1e over %d quarters', ...
+               100*tgtG, shareG, shsrc, max(abs(ach - tgtG)), Hs);
+            pp('   eps_g path (level units): Q1 %+.5f  Q2 %+.5f  Q4 %+.5f  Q8 %+.5f  Q20 %+.5f  Q40 %+.5f  (sum %+.4f)', ...
+               u(1), u(min(2,end)), u(min(4,end)), u(min(8,end)), u(min(20,end)), u(min(40,end)), sum(u));
+        end
         pp('   %-10s %9s %9s %6s %9s %9s %9s %9s', 'variable','Q1','peak','@Q','Q4','Q8','Q20','Q40');
 
         for v = [LV, {'ln_X','ln_M'}, RT]
@@ -95,6 +131,7 @@ for reg = [0 2 1]
                 if numel(y) > H, y = y(1:H); end
             end
             if isempty(y), continue; end
+            if ~isempty(u), y = y(:)/tgt; y = filter(y(1:numel(u)), 1, u); end   % sustained: convolve the UNIT path with the eps_g path
             isrt = any(strcmp(vn, RT));
             f = 4.0; if ~isrt, f = 100.0; end
             y = y(:)*f;
@@ -107,6 +144,7 @@ for reg = [0 2 1]
         if reg == 0 && ~isempty(row('pi_c')), yc = pathTR(T,R,row('pi_c'),col(s),H)*tgt;
         elseif reg ~= 0 && isfield(oo_.irfs,['pi_c_' s]), yc = oo_.irfs.(['pi_c_' s])(:)*(tgt/sig);
         end
+        if ~isempty(yc) && ~isempty(u), yc = yc(:)/tgt; yc = filter(yc(1:numel(u)), 1, u); end
         if ~isempty(yc)
             yc = yc(:); ye = yc(4:end)+yc(3:end-1)+yc(2:end-2)+yc(1:end-3);
             [~,qq] = max(abs(ye));

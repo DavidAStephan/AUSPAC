@@ -73,6 +73,7 @@ AU_QNM_CYC
 // declared-but-unread variable. The check is right and the declaration is gone rather than
 // bypassed with `nostrict`. ⭐ Naming an object can ORPHAN ITS INPUT'S DECLARATION.
 AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
+AU_X_AG_USE   // ladder row 1.7 / T16 (2026-09-03): production's dln_x_ag_use (au_pac.mod:2984), defined in supply.mod:1054
 AU_IB_M
 AU_IB_NM
 AU_IH
@@ -98,6 +99,7 @@ au_psi_qm
 au_psi_qm_wd
 au_x_qm_sr
 au_x_xdd
+au_x_ag_val
 au_xdd_c
 au_xdd_ib
 au_xdd_ih
@@ -127,6 +129,7 @@ au_psi_qm     = 0.0;
 au_psi_qm_wd  = 0.1987;
 au_x_qm_sr    = 0.515788;
 au_x_xdd      = 5.441851;
+au_x_ag_val   = 0.040509;   // placeholder; exports.m READS production w_x_ag_val (ladder row 1.7 / T16). A NEW NAME, not a second assignment of supply's au_w_x_ag_val.
 au_xdd_c      = 0.006781;
 au_xdd_ib     = 0.003230;
 au_xdd_ih     = 0.001198;
@@ -178,6 +181,7 @@ model;
   + au_x_us*AU_YHAT_US/100
   + au_x_fx*AU_S_GAP/100
   + au_x_qm_sr*diff(AU_QM_GAP)
+  + au_x_ag_val*AU_X_AG_USE
   - au_x_xdd*AU_XDD
   + res_AU_X;
 

@@ -789,7 +789,7 @@ fprintf(fid, '  %-24s = %+.10f   (stable government share in the long run)\n', .
 fprintf(fid, '\nDEMAND DECOMPOSITION at %s, checkable arithmetic rather than an assumption:\n', ...
         char(rangeOLS(end)));
 fprintf(fid, '  government consumption share of GDP = %.4f\n', gshare);
-fprintf(fid, '  AU_REST_DEM (the remainder after C, IB_M, IB_NM, IH, X-M and G) = %+.4f %% of GDP at %s\n', 100*rem_share, rem_date);
+fprintf(fid, '  AU_REST_DEM (the remainder after C, IB_M, IB_NM, IH, X-M, G and, from ladder row 1.2a, IG) = %+.4f %% of GDP at %s\n', 100*rem_share, rem_date);
 fprintf(fid, '  ⭑ COMPUTED, not asserted. This line read a HARDCODED "-0.16 %%" until 2026-08-27,\n');
 fprintf(fid, '    under a heading promising "checkable arithmetic rather than an assumption".\n');
 fprintf(fid, '  ⛔ AND ITS INFERENCE WAS BACKWARDS. It said public investment "already sits inside\n');

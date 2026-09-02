@@ -34,6 +34,7 @@ assignp('au_ces_sigma',   C.sigma_nm);
 assignp('au_ces_alpha',   C.alpha_nm);
 assignp('au_ces_gamma_l', C.au_ces_gamma_l);
 assignp('au_rho_hd',      C.au_rho_hd);      % §1.-96, ported from au_pac.mod:2533
+assignp('au_g_pop',       C.au_g_pop);       % ladder row 1.5 / T9: production g_pop (%/q), from the SAME source the history was built with
 
 % ⭑⭑⭑ M5 STEP A — the four sector-potential constants, READ from the COMPILED production
 % model, never typed here (exports.m:27's pattern). Each is asserted equal to production's
@@ -306,6 +307,7 @@ fprintf(fid, '  ln_n_level = ln_N - ln_N_star. Both halves already existed in th
 fprintf(fid, '  [superseded] the estimates it used to print (au_u_rho, au_okun) and the\n');
 fprintf(fid, '  0.5 / 0.66 Okun-ratio comparators that went with them.\n');
 fprintf(fid, '\nported labour constants (every one READ from model_object.json, asserted 1e-12):\n');
+fprintf(fid, '  %-24s = %+.10f   (production g_pop, %%/q: the population drift AU_HD_GAP nets since ladder row 1.5, READ via supply_calib.mat)\n', 'au_g_pop', pval('au_g_pop'));
 fprintf(fid, '  %-24s = %+.10f   (production kappa_qh, au_pac.mod -- the dwelling-services\n', 'au_kappa_qh', pval('au_kappa_qh'));
 fprintf(fid, '                              potential loading on lagged dwelling-capital growth.\n');
 fprintf(fid, '                              M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)\n');

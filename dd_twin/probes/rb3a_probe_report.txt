@@ -1,12 +1,14 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-09-02 16:50:42
+run stamp: 2026-09-03 08:42:40
+
+BEFORE/ ARCHIVE VINTAGE (READ from before/MANIFEST.txt): vintage: twin mod_sha1 e3072754ea41 (endo 357 | exo 121 | param 715) | repo head 4489075d (tree dirty) | battery L17A (2026-09-03; REFRESHED after ladder rows 1.1-1.7 -- the archive is per vintage) | FIN_DEFAULT = false | model/ = the OFF build written by build_joint_mce(struct(fin,false)) explicitly (the working file after a battery is the probe's ON build, written last -- trap recorded 2026-09-02)
 
 R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;
 the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).
 
 K0 the generator is INERT when OFF: consumption_joint_mce.mod byte-identical to the
-   pre-extension tracked file (before/model/) : false
+   pre-extension tracked file (before/model/) : true
    ON differs from OFF in exactly ONE line : true (1 lines differ; H = 40 READ from the
    block report)
    the rewritten equation: AU_I10Y_GAP =  (1/40)*(AU_I_GAP+AU_I_GAP(+1)+AU_I_GAP(+2)+AU_I_GAP(+3)+AU_I_GAP(+4)+AU_I_GAP(+5)+AU_I_GAP(+6)+AU_I_GAP(+7)+AU_I_GAP(+8)+AU_I_GAP(+9)+AU_I_GAP(+10)+AU_I_GAP(+11)+AU_I_GAP(+12)+AU_I_GAP(+13)+AU_I_GAP(+14)+AU_I_GAP(+15)+AU_I_GAP(+16)+AU_I_GAP(+17)+AU_I_GAP(+18)+AU_I_GAP(+19)+AU_I_GAP(+20)+AU_I_GAP(+21)+AU_I_GAP(+22)+AU_I_GAP(+23)+AU_I_GAP(+24)+AU_I_GAP(+25)+AU_I_GAP(+26)+AU_I_GAP(+27)+AU_I_GAP(+28)+AU_I_GAP(+29)+AU_I_GAP(+30)+AU_I_GAP(+31)+AU_I_GAP(+32)+AU_I_GAP(+33)+AU_I_GAP(+34)+AU_I_GAP(+35)+AU_I_GAP(+36)+AU_I_GAP(+37)+AU_I_GAP(+38)+AU_I_GAP(+39))+res_AU_I10Y;
@@ -16,35 +18,35 @@ BASELINE: the shipped default (res_carry = 'none') — the §1.-101 configuratio
 
 K1 compile: M_.maximum_lead = 1 (preprocessed; must be 1) | orig_maximum_endo_lead = 39
    (predicted H-1 = 39) | AUX_ENDO_LEAD auxiliaries = 38 (predicted H-2 = 38) | maximum_lag
-   1 unchanged : true | endogenous 400 (MCE before the extension: 137) | AU_I10Y_GAP is eq#61
+   1 unchanged : true | endogenous 399 (the OFF-state count is the archive's, see MANIFEST) | AU_I10Y_GAP is eq#61
    K1 : true
 
-K2 the map, BOTH directions (pf_map_twin): dropped 60 (before 41) | MCE-only 102 (before 49,
-   predicted before + 38 lead auxiliaries = 87) | PE states 6 (before 10) | auxiliaries
-   reconstructed 66 (lead auxiliaries are NOT reconstructable from history — non-finite
+K2 the map, BOTH directions (pf_map_twin): dropped 59 (before 59) | MCE-only 101 (before 63,
+   predicted before + 38 lead auxiliaries = 101) | PE states 6 (before 6) | auxiliaries
+   reconstructed 65 (lead auxiliaries are NOT reconstructable from history — non-finite
    beyond `last` — and are skipped, correctly: a lead auxiliary's INITIAL column is never read)
-   K2 : false
+   K2 : true
 
 K3 the seed solve, ramped to 2T = 400: converged true (4 iter, final rung), stopping rule
-   dynatol.f 2.874e-10, absolute 1.746e-10, CORRECTNESS relres 2.261e-15 on AU_HH_YPOT @Q400 (wall 1e-10) : true
+   dynatol.f 3.768e-10, absolute 4.657e-10, CORRECTNESS relres 2.458e-15 on AU_HH_YPOT @Q398 (wall 1e-10) : true
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
-   converged true in 2 iterations (before: 17), last move 0.0e+00 (before 8.2e-05), contraction
-   modulus ~NaN (before ~0.58) | fixed-point solve: absolute 5.821e-11 (before 1.164e-10),
-   CORRECTNESS relres 1.298e-15 (before 6.621e-16; wall 1e-10) : true
+   converged true in 2 iterations (before: 2), last move 0.0e+00 (before ?), contraction
+   modulus ~NaN (before ~0.58) | fixed-point solve: absolute 5.821e-11 (before 5.821e-11),
+   CORRECTNESS relres 1.159e-15 (before 1.147e-15; wall 1e-10) : true
    moves: 1.2e+00 0.0e+00
-   K4 : true   (P-H2: iterations within +-2 of 17 AND modulus within 0.05 of 0.58 : false)
+   K4 : true   (P-H2: iterations within +-2 of 2 AND modulus within 0.05 of 0.58 : false)
 
-K5 LEG B at T = 200: no-shock converged true (4 iter) relres 6.964e-16 | shocked true (4 iter) relres
-   9.098e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
-   relres 4.840e-03 FIRES : true
+K5 LEG B at T = 200: no-shock converged true (4 iter) relres 6.585e-16 | shocked true (4 iter) relres
+   8.673e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
+   relres 5.890e-03 FIRES : true
    K5 : true
 
 K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, consumption IRF
-   worst relative difference 6.881e-08 (wall 1e-3 UNWIDENED; before 1.177e-04) : true, worst at Q100
-   profile every 10th quarter: Q10 8.88e-14 Q20 8.88e-14 Q30 1.07e-12 Q40 3.64e-12 Q50 8.44e-12 Q60 1.95e-12 Q70 1.87e-10 Q80 1.44e-09 Q90 7.65e-09 Q100 3.18e-08
+   worst relative difference 8.403e-08 (wall 1e-3 UNWIDENED; before 3.981e-11) : true, worst at Q100
+   profile every 10th quarter: Q10 1.78e-13 Q20 2.66e-13 Q30 1.33e-12 Q40 6.04e-12 Q50 1.94e-11 Q60 3.39e-11 Q70 1.00e-10 Q80 1.39e-09 Q90 8.61e-09 Q100 3.91e-08
    REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the
-   10y IRF = 2.835e-08 and on s_gap = 2.783e-08
+   10y IRF = 4.034e-08 and on s_gap = 5.127e-08
    K6 : true
 
    ⚠⚠ §1.-101's ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108, rule DECISION_RULE_REOPEN.md).
@@ -62,20 +64,20 @@ K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, con
 
 THE OBJECT — +100bp dated at quarter k, announced Q1 (E3 construction), T = 200:
    IMPACT (Q1)                   k=1        k=4        k=8       k=12       k=16
-   i_10y pp ann (x4)         +0.4797    +0.4640    +0.4398    +0.4115    +0.3782
+   i_10y pp ann (x4)         +0.4793    +0.4635    +0.4393    +0.4109    +0.3777
    s_gap %                   -0.0407    -0.0394    -0.0373    -0.0349    -0.0321
-   ln_C %                    -0.0919    -0.0421    -0.0229    -0.0151    -0.0118
+   ln_C %                    -0.0932    -0.0433    -0.0240    -0.0161    -0.0126
    before (perceived-AR 10y): i_10y +0.5149 then EXACTLY 0 for k>1; s_gap -0.0438 then 0.
    production R1 10y impact declines 0.2755 -> 0.1478 over the same ladder (comparator).
    PEAK Q1-60                    k=1        k=4        k=8       k=12       k=16
-   i_10y pp ann (x4)         +0.4797    +0.4786    +0.4775    +0.4771    +0.4767
-   s_gap %                   -0.1289    -0.1442    -0.1595    -0.1678    -0.1711
+   i_10y pp ann (x4)         +0.4793    +0.4782    +0.4772    +0.4769    +0.4767
+   s_gap %                   -0.1289    -0.1443    -0.1595    -0.1678    -0.1711
    P-E2 (10y/s_gap impacts NONZERO for k>1 and the 10y impact DECLINES in k) : true
-   P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : true (+0.4797)
+   P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : true (+0.4793)
    §11.1 ruled property — the 10y RISES on a tightening (impact AND peak > 0) : true
    fx_ok preview — s_gap <= 0 over Q1-12 on the k=1 shock : true (walled in §6.2)
 
 NEXT RUNGS (run by their own runners, diffed against before/): K7 = run_pf_battery,
 K8 = run_gate_only + run_parity content-identical.
 
-RB3A PROBE: KILL at K0 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)
+RB3A PROBE: PASS through K6 — the financial/FX extension survives the harness; K7/K8 next

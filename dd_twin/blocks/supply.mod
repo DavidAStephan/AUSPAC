@@ -244,6 +244,7 @@ au_lfpstar_rho
 // ---- M6 STAGE 7 STEP K. READ from model_object.json by supply.m, asserted to 1e-12.
 au_rho_ustar au_u_star_ss
 au_rho_hd
+au_g_pop
 au_kappa_xq
 au_rho_wdrcap
 au_chi_wdrcap
@@ -322,6 +323,7 @@ au_kappa_xq    = 0.24;
 au_rho_wdrcap  = 0.90;
 au_chi_wdrcap  = 1.00;
 au_rho_hd      = 0.714;   // placeholder; supply.m overwrites from supply_calib.mat
+au_g_pop       = 0.35;    // placeholder; supply.m overwrites from supply_calib.mat (production g_pop, ladder row 1.5)
 
 // M5 STEP B+C placeholders — supply.m OVERWRITES every one from the compiled production
 // model and ASSERTS equality to 1e-12. au_yhat_nmdem_const is the ONE exception: it is a
@@ -407,7 +409,9 @@ model;
   // host reading the target at a further lag. pilot_gate WALL 12 asserts this identity
   // inverts to machine zero against the bridge's own construction.
   [name='AU_HD_GAP']
-  AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1) + diff(AU_POP_L - log(AU_KH)) + res_AU_HD_GAP;
+  // ladder row 1.5 / T9 (2026-09-02): DEVIATIONS from the two drifts, so the SS is 0 as production's
+  // hd_gap (au_pac.mod:2533) is; build_dbase.m builds the history identically (Check H is the wall).
+  AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1) + (diff(AU_POP_L) - au_g_pop/100) - (diff(log(AU_KH)) - au_g_ih/100) + res_AU_HD_GAP;
 
   // ---- trend labour input, WITH THE NAIRU CARRIED AS A LIVE FACTOR. AU_NSUP_L and
   // AU_LSUP_L are trend labour supply in heads and in hours EXCLUDING the (1 - u*/100)

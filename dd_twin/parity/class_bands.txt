@@ -1,0 +1,59 @@
+# class_bands.txt -- THE CLASS-BAND COMPARATOR TABLE, in ONE place (ladder row 0.2, 2026-09-02).
+# Read by parity/equivalence_battery.m (every shock) and parity/monetary_irf.m (eps_i).
+#
+# WHAT A ROW IS. shock | certified leg | lo | hi | source. lo/hi bracket the range spanned by the
+# reference models on that leg, in the CERTIFIED LEG'S OWN UNITS and at the certified
+# normalisation (shock_index.csv: eps_i = +100 bp for one quarter; eps_g = G +1 % of GDP at peak,
+# transitory; eps_s = 10 % appreciation at Q1; eps_tot_perm = +10 % PERMANENT; eps_wdr = +1 %
+# PERMANENT). Values are transcribed from research/dd_twin_ecb_audit_2026-09-02/
+# D_cross_model_irf_comparison.md §2 (FR-BDF 2019/2026, ECB-BASE, ECB-(RE)BASE, MARTIN, DINGO,
+# RSH; ECB-MC quoted only as a bracket there and NOT used here). Where the sources disagree on
+# SIGN the band is left OPEN on that side (lo or hi = NA) and the row says so.
+#
+# ⛔⛔ THESE ARE WARNINGS, NOT WALLS (CLAUDE.md ruling 2026-08-18): the readers print
+# INSIDE / OUTSIDE / NA beside a number and compute NO pass/fail flag from it. A result outside a
+# band obliges a re-check and a disclosure, never a retune. Nothing here enters a token or a pin.
+#
+# Units: *_pct legs are % level deviations; *_pp legs are pp. cpi_inflation_yy_pp is YEAR-ENDED
+# (the 4-quarter sum, ladder row 0.1), the object every class band for inflation is quoted in.
+# A band on the y/y leg is NEVER applied to the q/q leg.
+#
+# shock        | leg                      | lo      | hi      | source (D §2 table)
+eps_i          | gdp_pct                  | -0.68   | -0.147  | 2.1: FR-BDF 2019 -0.147 / 2026 -0.211 ... ECB-(RE)BASE bwd -0.68; MARTIN -0.45, DINGO -0.40/-0.50, RSH -0.60, ECB-BASE -0.535
+eps_i          | consumption_pct          | -0.30   | -0.12   | 2.1: ECB, FR-BDF -0.152/-0.171, RSH -0.29, MARTIN contrib -0.145
+eps_i          | business_investment_pct  | -3.3    | -0.67   | 2.1: FR-BDF -0.667/-0.712 ... ECB-(RE)BASE -3.3; ECB-BASE -2.13, RSH -2.9
+eps_i          | dwelling_investment_pct  | -2.5    | -0.64   | 2.1: FR-BDF -0.641/-0.813; MARTIN ~-2, DINGO -2.5 [stated]
+eps_i          | exports_pct              | -0.95   | -0.16   | 2.1: FR-BDF -0.163/-0.273; ECB-BASE -0.39 (ECB-MC and RSH opposite-signed, excluded)
+eps_i          | imports_pct              | -1.52   | -0.25   | 2.1: FR-BDF -0.247/-0.278; ECB -0.74...-1.52
+eps_i          | unemployment_rate_pp     | 0.11    | 0.22    | 2.1: FR-BDF only (AU peers publish no unemployment IRF)
+eps_i          | unemployment_gap_pp      | 0.11    | 0.22    | 2.1: as unemployment_rate_pp (same object off the NAIRU)
+eps_i          | cpi_inflation_yy_pp      | -0.157  | -0.054  | 2.1: FR-BDF -0.054/-0.082, MARTIN -0.105, ECB -0.10...-0.15, DINGO -0.157
+eps_i          | cpi_inflation_yy_pp@RBA  | -0.25   | -0.10   | 2.1: the RBA comparator band, year-ended CPI per +100 bp (CLAUDE.md)
+eps_i          | real_exchange_rate_pct   | -2.4    | -0.40   | 2.1: appreciation 0.40...2.4 % (FR-BDF bwd +0.399/+0.722, fwd +1.477; ECB-BASE -1.73; ECB-(RE)BASE -0.85...-2.4; RSH +1.05); NEGATIVE = appreciation in the certified sign convention
+eps_g          | gdp_pct                  | 0.855   | 1.24    | 2.2: peak multiplier, FR-BDF 1.151/0.855 transitory; ECB-(RE)BASE 1.15-1.24 sustained
+eps_g          | exports_pct              | -0.83   | -0.28   | 2.2: FR-BDF, ECB-MC
+eps_g          | cpi_inflation_yy_pp      | 0.147   | 0.445   | 2.2: ECB +0.147...+0.19, FR-BDF +0.190/+0.445
+eps_g          | policy_rate_ann_pp       | 0.22    | 0.28    | 2.2: ECB only (FR-BDF is 0, monetary union)
+eps_g          | unemployment_rate_pp     | -0.44   | -0.19   | 2.2: FR-BDF
+eps_g          | unemployment_gap_pp      | -0.44   | -0.19   | 2.2: as unemployment_rate_pp
+eps_s          | gdp_pct                  | -1.42   | -0.30   | 2.3: RSH -0.3, DINGO -0.5, FR-BDF -0.977, ECB-MC -0.72...-1.42
+eps_s          | consumption_pct          | -0.90   | 0.30    | 2.3: the class is SPLIT on sign (RSH +0.30 rises; FR-BDF -0.68; ECB-MC -0.13...-0.90)
+eps_s          | business_investment_pct  | -2.60   | 1.7     | 2.3: SPLIT on sign (RSH +1.7; FR-BDF -0.72; ECB-MC -0.62...-2.60)
+eps_s          | exports_pct              | -3.55   | -2.25   | 2.3: ECB-MC -2.25...-3.55, FR-BDF -3.081, RSH -2.5
+eps_s          | imports_pct              | -2.05   | 1.2     | 2.3: SPLIT on sign (RSH +1.2; ECB-MC -1.02...-2.05; FR-BDF -1.445)
+eps_s          | cpi_inflation_yy_pp      | -0.8    | -0.386  | 2.3: FR-BDF -0.386 y/y, RSH -0.4 ann., DINGO -0.8 ann. (annualised sources read as y/y)
+eps_s          | policy_rate_ann_pp       | -0.28   | 0       | 2.3: RSH -0.28; FR-BDF 0 (monetary union)
+eps_s          | unemployment_rate_pp     | 0.353   | 0.353   | 2.3: FR-BDF, the only source (a point, not a band)
+eps_tot_perm   | gdp_pct                  | 0.33    | 0.35    | 2.4: RSH, DINGO -- TEMPORARY shocks vs AUSPAC's PERMANENT one (weak comparator, disclosed)
+eps_tot_perm   | consumption_pct          | 0.24    | NA      | 2.4: RSH +0.24 still rising at 5 y (lower edge only)
+eps_tot_perm   | business_investment_pct  | 0.37    | 3.0     | 2.4: RSH +0.37 total ... DINGO resource inv +3.0 @Q12
+eps_tot_perm   | real_exchange_rate_pct   | -1.5    | -1.0    | 2.4: RSH +1.5 % appreciation, +1 % at 5 y (certified sign: NEGATIVE = appreciation)
+eps_tot_perm   | cpi_inflation_yy_pp      | 0.01    | 0.1     | 2.4: RSH +0.01 ('almost no effect') ... DINGO +0.1 ann., quickly decaying
+eps_tot_perm   | policy_rate_ann_pp       | 0.12    | NA      | 2.4: RSH +0.12, DINGO rises (lower edge only)
+eps_wdr        | gdp_pct                  | 0.105   | 0.21    | 2.5: ECB-BASE +0.178; ECB-MC bracket +0.105...+0.21
+eps_wdr        | exports_pct              | 0.34    | 0.95    | 2.5: ECB-BASE +0.95; ECB-MC +0.34...+0.52
+eps_wdr        | imports_pct              | 0.43    | 0.565   | 2.5: ECB-BASE
+eps_wdr        | business_investment_pct  | 0.165   | 0.55    | 2.5: ECB-MC bracket
+eps_wdr        | policy_rate_ann_pp       | 0.06    | 0.06    | 2.5: ECB-BASE (a point)
+eps_i          | i10y_ann_pp              | 0.108   | 0.275   | 2.1: the 10-y rate per +100 bp, FR-BDF bwd +0.108/+0.156, fwd +0.251; ECB +0.22..+0.27 (read by monetary_irf.m only; not a certified leg)
+eps_i          | i10y_ann_pp@AU           | 0.20    | 0.40    | 2.1: the AU event-study band per +100 bp (register §1.-48; CLAUDE.md comparator)

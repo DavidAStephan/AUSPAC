@@ -696,6 +696,7 @@ assert(dpq_mean > 0.1 && dpq_mean < 3.0, ...
 % mask, so a carry-forward is a disclosed gap in the panel rather than a broken law.
 % ======================================================================
 
+
 % ======================================================================
 % ⭑⭑⭑ STAGE 1 — THE MINING VA DEFLATOR (2026-09-02). au_pac.mod:2453 and :2405.
 % Prereg research/phase_c_2026-09-02/PREREG_MINING_VA_DEFLATOR.md. §1.-270 located this as the
@@ -1628,9 +1629,11 @@ fprintf(fid, 'dln_ulc = pi_w - dln_prod (au_pac.mod:2679) IS nominal ULC growth.
 fprintf(fid, 'coefficient to %.4f WITHOUT the demeaning would inject about %.4f x E[dln_ulc]\n', ...
         pprod('gamma_ulc_nm'), pprod('gamma_ulc_nm'));
 fprintf(fid, '~ +0.2 %%/q of permanent extra inflation — a growth-neutrality BREAK, not a port.\n');
-fprintf(fid, 'So the host now carries "- au_pq_ulc_sr*AU_PIBAR/100" as a SECOND additive\n');
-fprintf(fid, 'regressor sharing the same parameter: one bracketed regressor combining two\n');
-fprintf(fid, 'unary-op terms is the measured preprocessor HARD ABORT (§1.-73, met four times).\n');
+fprintf(fid, '⭐ LADDER ROW 1.6 / T6 (2026-09-03): the host now reads au_pq_ulc_sr*AU_PIW_GAP/100 --\n');
+fprintf(fid, 'production''s object, 100*(dln_ulc - pibar_au) with TREND productivity -- in ONE term.\n');
+fprintf(fid, '[superseded] "the host now carries - au_pq_ulc_sr*AU_PIBAR/100 as a SECOND additive\n');
+fprintf(fid, 'regressor sharing the same parameter" (the realised-productivity form, B §A.1.1); the\n');
+fprintf(fid, 'bracketed two-unary-op regressor remains the preprocessor HARD ABORT (§1.-73).\n');
 fprintf(fid, '\n⚠ THE USER-COST LEG''S CARRIER IS PARTIAL, AND THE DISCLOSURE IS INHERITED, not\n');
 fprintf(fid, 'new. AU_RKB_GAP is the real 10y rate, %%/q, demeaned (build_dbase.m:145) and is\n');
 fprintf(fid, 'already production''s rKB_hat analogue (business_inv.mod:136). Production''s uc_k\n');

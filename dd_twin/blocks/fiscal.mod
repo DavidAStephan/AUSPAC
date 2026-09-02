@@ -315,7 +315,11 @@ model;
   // CONSTRUCTION" row. Reading AU_YSTAR_L instead is what pays it.
   // ⛔ M5 STEP B+C: reads AU_QN_GC_TARGET (production's ln_QN_gc_target, NON-MARKET
   // potential at chi_gnmk = 1) where it read the AGGREGATE AU_YSTAR_L. See [F8].
-  AU_G_tmp = au_fisc_tar_const + au_g_share*AU_QN_GC_TARGET(-1) + res_AU_G_O;
+  // ⭐ LADDER ROW 1.1 / T3 (2026-09-02, research/ecb_ladder_2026-09-02/PREREG_1_1_AU_G_TARGET_LAG.md):
+  // this read was AU_QN_GC_TARGET(-1). The host reads AU_G_O(-1), so the twin saw the target TWO
+  // quarters back where production's dln_g (au_pac.mod:3098) reads ln_QN_gc_target(-1) -- ONE.
+  // AU_IG (below) already reads its target at (-1) directly. Contemporaneous here = one lag at the host.
+  AU_G_tmp = au_fisc_tar_const + au_g_share*AU_QN_GC_TARGET + res_AU_G_O;
 
   // ======================================================================
   // M5 STEP B+C, TIER B — PUBLIC GFCF AND THE NON-MARKET SUPPLY CHAIN.

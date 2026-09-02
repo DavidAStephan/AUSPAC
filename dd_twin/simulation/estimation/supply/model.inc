@@ -26,7 +26,7 @@ AU_U_GAP = 100*(au_phi_lfp*AU_LFP_GAP-AU_N_LEVEL)+res_AU_U_GAP;
 AU_U = AU_UBAR_EFF+AU_U_GAP;
 
 [name='AU_HD_GAP']
-AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1)+diff(AU_POP_L-log(AU_KH))+res_AU_HD_GAP;
+AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1)+diff(AU_POP_L)-au_g_pop/100-(diff(log(AU_KH))-au_g_ih/100)+res_AU_HD_GAP;
 
 [name='AU_KB_NM']
 AU_KB_NM = AU_IB_NM+(1-au_delta_k)*AU_KB_NM(-1)+res_AU_KB_NM;

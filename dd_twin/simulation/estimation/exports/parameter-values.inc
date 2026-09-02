@@ -9,6 +9,7 @@ au_psi_qm = 0;
 au_psi_qm_wd = 0.1987;
 au_rho_qm = 0.6352;
 au_w_x_res = 0.515788;
+au_x_ag_val = 0.040509;
 au_x_fx = 0.1;
 au_x_pac_L1 = 0.0979;
 au_x_qm_sr = 0.515788;

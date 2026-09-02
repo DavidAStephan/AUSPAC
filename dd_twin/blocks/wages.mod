@@ -52,7 +52,7 @@
 //     level); the twin's diff(log(AU_IB_M)) has SS au_g_y/100. mining.mod:329 de-drifts it in
 //     exactly this way inside the PIM, and that is the form reused here. Without it the leg
 //     would add a CONSTANT to steady-state wage inflation.
-// AU_RW_L = log(AU_W) - log(AU_PQ) - AU_PROD_TR - au_wage_tar_const is production's
+// AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_TR - au_wage_tar_const is production's   [RESTATED 2026-09-02, ladder row 0.4: read log(AU_PQ) before the §1.-256 split; the equation below deflates by AU_PQ_NM]
 // ln_rw_level in LOG units (the real product wage net of trend productivity, as a deviation
 // from its estimated mean). Its constant is the OLS markup the twin has always estimated for
 // the wage norm; nothing else in this block is estimated.

@@ -81,9 +81,14 @@ frep('  ⚠ the residual-carry convention is INERT here: every leg DIFFERENCES t
 frep('    from the same baseline, so a carried residual cancels exactly (parity 1''s property).\n');
 
 % ============================================================ C1: THE LEG MAP
-% Certified column -> twin object. TWO columns have NO twin counterpart at all and are
-% NAMED AND PRINTED AS NULL rather than silently dropped (rule P40 C1).
-%   govt_investment_pct            the twin's fiscal block carries AU_G only; no public investment
+% Certified column -> twin object. ONE column has NO twin counterpart and is NAMED AND PRINTED
+% AS NULL rather than silently dropped (rule P40 C1). The map itself lives in shock_legs.m.
+%   govt_investment_pct            [superseded 2026-09-02, ladder row 0.1] was NULL on the ground
+%                                  "the twin's fiscal block carries AU_G only; no public
+%                                  investment" -- FALSE since M5 STEP B+C (fiscal.mod:346 carries
+%                                  production's dln_ig law on AU_IG). NOW SCORED on AU_IG.
+%   cpi_inflation_yy_pp            ADDED 2026-09-02 (row 0.1): the year-ended leg, derived on BOTH
+%                                  sides by the same 4-quarter sum (shock_cert_derived.m).
 %   gdp_deflator_inflation_qtr_pp  ⛔ THE GROUND STATED HERE WAS FALSE AND IS CORRECTED IN
 %                                  shock_legs.m (register §1.-270): the AU_PQ SPLIT made
 %                                  AU_PQ_NM the PAC host AND put it in the panel. The leg
@@ -101,7 +106,8 @@ dib = @(s1, s0) 100*(log(s1.AU_IB_M(rs).data + s1.AU_IB_NM(rs).data) ...
 % parity 1's `[d(1); diff(d)]` and uses builtins only.
 dpi = @(s1, s0) diff([0; dl(s1, s0, 'AU_PQ')]);
 
-LEGS = shock_legs(rs);   % factored out at rule P51 §4 — a NO-OP asserted by token identity (P51-A)
+[LEGS, SHADOW] = shock_legs(rs);   % factored out at rule P51 §4 — a NO-OP asserted by token identity (P51-A);
+                                   % SHADOW (ladder row 0.1): printed beside a NULL leg, never scored
 % §1.-250: the Check Z ratchet, READ ONCE and READ-ONLY. Its TEXT is never imported --
 % only the fact that a row exists and its verdict word (see load_zpin's header).
 ZPIN = load_zpin();
@@ -248,6 +254,7 @@ for k = 1:numel(S)
 
     % ---- certified side: the CSV, regime 0 ------------------------------------------
     C = readtable(fullfile(csvdir, [sh.cert '.csv']));
+    C = shock_cert_derived(C);   % ladder row 0.1: appends cpi_inflation_yy_pp (carries CONTROL L01-C1)
     C = C(C.regime == 0, :);
     assert(height(C) > 0, 'shock_battery: no regime-0 rows for %s', sh.cert);
     HC = height(C);
@@ -308,6 +315,12 @@ for k = 1:numel(S)
             tot.null = tot.null + 1;
             frep('  %-30s %+10.6f @Q%-4d      <NULL — no twin counterpart>   NULL LEG, NAMED\n', ...
                  cname, cp, cq);
+            % ladder row 0.1: the SHADOW read -- the ruled substitute, PRINTED and NOT SCORED (R2 open)
+            sj = find(strcmp(SHADOW(:,1), cname), 1);
+            if ~isempty(sj)
+                xs = SHADOW{sj,3}(s1, sim0); [~, sq] = max(abs(xs));
+                frep('  %30s   shadow %-44s %+10.6f @Q%-4d  REPORTED, NOT SCORED\n', '', SHADOW{sj,2}, xs(sq), sq);
+            end
             continue
         end
 
@@ -365,6 +378,13 @@ for k = 1:numel(S)
 
         frep('  %-30s %+10.6f %-13s %+10.6f @Q%-4d  %s\n', ...
              cname, cref, qtag, tref, tq, v);
+        % ladder row 2.1: a registered SHADOW beside a SCORED leg (the CORE read on the CPI legs)
+        % -- REPORTED, NOT SCORED; nothing below reads xs2.
+        sj2 = find(strcmp(SHADOW(:,1), cname), 1);
+        if ~isempty(sj2)
+            xs2 = SHADOW{sj2,3}(s1, sim0); [~, sq2] = max(abs(xs2));
+            frep('  %30s   shadow %-44s %+10.6f @Q%-4d  REPORTED, NOT SCORED\n', '', SHADOW{sj2,2}, xs2(sq2), sq2);
+        end
         if ~negl && ~obj_break
             nl = ''; if normerr >= 0.01, nl = ' ⚠ NOT LIKE-FOR-LIKE (K3)'; end
             frep('  %30s   T3 relative miss %.4f = %.0fx the %.0e band — COMPARATOR, NO FLAG%s\n', ...

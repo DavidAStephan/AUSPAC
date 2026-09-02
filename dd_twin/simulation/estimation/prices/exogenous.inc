@@ -1,5 +1,4 @@
 varexo
-	AU_COE
 	AU_DLN_KM
 	AU_DPCOM
 	AU_E_L
@@ -63,7 +62,6 @@ varexo
 	AU_TAU_GST_GAP
 	AU_U_GAP
 	AU_W
-	AU_YER
 	AU_YHAT_DW_GAP
 	AU_YHAT_NM
 	AU_YHAT_NMK_GAP

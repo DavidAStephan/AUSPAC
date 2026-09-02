@@ -434,9 +434,9 @@ switch name
     % AU_YER = AU_HH_COR+AU_IB_M+AU_IB_NM+AU_IH+AU_X-AU_M+AU_G+AU_REST_DEM+res_AU_YER  (:855)
     % AU_REST_DEM is exogenous and res_AU_YER is zero on BOTH runs, so both cancel in the
     % difference and the seven behavioural components must sum EXACTLY.
-    eqtxt = 'AU_YER = C+IB_M+IB_NM+IH+X-M+G+REST+res   (consumption_joint.mod:855)';
-    NM = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G'};
-    SG = [        +1,       +1,        +1,     +1,    +1,    -1,   +1];
+    eqtxt = 'AU_YER = C+IB_M+IB_NM+IH+X-M+G+IG+REST+res   (identities/model.inc; +IG at ladder row 1.2a)';
+    NM = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G','AU_IG'};
+    SG = [        +1,       +1,        +1,     +1,    +1,    -1,   +1,    +1];
     dY = s1.AU_YER(rs).data - s0.AU_YER(rs).data;
     D  = zeros(numel(dY), numel(NM));
     for i = 1:numel(NM)

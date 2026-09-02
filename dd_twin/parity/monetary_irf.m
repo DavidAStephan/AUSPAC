@@ -538,6 +538,23 @@ frep('\n');
 % ⛔ THE TOKEN MUST CARRY THE DEMOTION, NEVER HIDE IT (rule P25 clause K3). A bare
 % "ALL WALLS PASS" here would be the §1.-56 failure in its purest form: seven legs stopped
 % being tested and the headline got GREENER. Every token below names the tier-3 count.
+% ladder row 0.2 (2026-09-02): the 10-y CLASS BAND, read from parity/class_bands.txt, printed beside the
+% twin's own annualised 10-y peak. WARNING ONLY -- nothing below computes a flag from it. The other
+% eps_i bands are printed in equivalence_report.txt's CLASS BANDS block, in the certified legs' units.
+try
+    cbL = strsplit(fileread(fullfile(fileparts(mfilename('fullpath')), 'class_bands.txt')), newline);
+    frep('\n--- CLASS BAND (ladder row 0.2; D §2.1): the 10-y rate per +100 bp, WARNING ONLY ---\n');
+    for q = 1:numel(cbL)
+        ln = strtrim(cbL{q}); if isempty(ln) || ln(1) == '#', continue, end
+        pp = strtrim(strsplit(ln, '|')); if numel(pp) < 5 || ~strcmp(pp{1}, 'eps_i') || ~startsWith(pp{2}, 'i10y_ann_pp'), continue, end
+        lo = str2double(pp{3}); hi = str2double(pp{4}); x = 4*twin_i10y_peak; xp = 4*ll_i10y_peak;
+        vt = 'OUTSIDE'; if x >= lo && x <= hi, vt = 'INSIDE'; end
+        vp = 'OUTSIDE'; if xp >= lo && xp <= hi, vp = 'INSIDE'; end
+        frep('  %-16s band %+.3f..%+.3f pp : twin %+.4f (%s) ; production %+.4f (%s) -- NO FLAG\n', pp{2}, lo, hi, x, vt, xp, vp);
+    end
+catch cbe
+    frep('  (class band block unavailable: %s)\n', cbe.message);
+end
 frep('\n--- THE THREE TIERS, SINCE §1.-120 (the principal''s ruling, option C) ---\n');
 frep('  TIER 1 STRUCTURAL (BLOCKS): sign of every peak, fx_ok, the direction legs : %s\n', string(t1_ok));
 frep('  TIER 2 PHASE      (BLOCKS): peak-quarter exactness, 4 legs               : %s\n', string(t2_ok));

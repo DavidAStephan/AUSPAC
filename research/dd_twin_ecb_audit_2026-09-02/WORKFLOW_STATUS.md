@@ -1,0 +1,101 @@
+# WORKFLOW_STATUS.md — the LIVING ledger for SYNTHESIS_AND_WORKFLOW.md §7
+
+<!-- Read by dd_twin/aux/check_workflow_status.py (CHECK O). The SYNTHESIS is a dated finding and
+     is never rewritten (repo doctrine: history is not edited). THIS file is the checklist. Every
+     session that lands, reverts or rules a stage updates its row IN THE SAME COMMIT as the
+     register entry and the battery token it cites. -->
+
+FORMAT   | id | stage (short) | status | battery | register | date | note |
+STATUS   OPEN         not started
+         IN-PROGRESS  prereg written, battery not yet green (name the prereg in note)
+         LANDED       green battery, register entry, committed
+         REVERTED     built, measured, reverted on a kill clause (finding recorded in note)
+         RULED        the principal ruled it (cite the register §; no battery needed)
+         BLOCKED      waiting on a named row (name it in note)
+RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.done exists and a
+         register entry `§1.-N` that exists in research/open project issues.md; a RULED row must
+         cite a register entry. Check O fails otherwise. Never delete a row; supersede in note.
+
+## Phase 0 — instruments and disclosures (no model change)
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| 0.1 | shock_legs: govt_investment on AU_IG; gdp_deflator leg ruling; y/y CPI leg | LANDED | L01B | §1.-275 | 2026-09-02 | prereg research/ecb_ladder_2026-09-02/PREREG_0_1_SHOCK_LEGS.md; govt_investment SCORED, y/y CPI ADDED, gdp_deflator STAYS NULL with a SHADOW read (R2 still the principal's); pins re-based 100->113 / 11->12, 12 new OPEN DEFECTs; 0 of 127 existing legs moved |
+| 0.2 | class-band comparator block in equivalence/monetary reports (warnings only) | LANDED | L01B | §1.-276 | 2026-09-02 | parity/class_bands.txt (D §2, 36 leg-bands) printed in equivalence_report.txt and the 10-y band in monetary_irf_report.txt; NO flag computed; first read TWIN outside 20 / PRODUCTION outside 17 |
+| 0.3 | re-run ecb_shock_matrix.m (ln_IB conflict, P15); sustained-G eps_g variant | LANDED | L01B | §1.-277 | 2026-09-02 | production-side; artefact research/standard_shocks_2026-08-19/auspac_shock_matrix.txt (2026-09-02 22:31) -- ln_IB now matches the pins on all four shocks (P15 closed: the 08-19 matrix was a pre-promotion vintage); sustained-G arm added, control 2.8e-17; L01B is the twin state it was written against (no twin battery is involved in a production-side instrument) |
+| 0.4 | stale disclosures (§2.2, B F-10); Check E positive-liveness grammar; LHS unit-class bridge guard | LANDED | L01B | §1.-276 | 2026-09-02 | six sites restated (withdrawn text kept); Check E §2 built + liveness_claims_pin.txt (2 TICKETED P12, 1 TRUE); CHECK BR built (unit_bridges_pin.txt, 3 rows, backlog 317) and FAILS BY DESIGN on T1 until 1.3 |
+| 0.5 | R-B3(a) K0 leg repair; re-run read-only; FILE FOR RULING (do not flip FIN_DEFAULT) | LANDED | L01B | §1.-276 | 2026-09-02 | before/ archive refreshed per vintage (MANIFEST printed by the probe; 08-22 originals kept); probe PASSES K0-K6 on the OFF-generated archive; FIN_DEFAULT NOT flipped; K7/K8 are R1's to authorise -- gates Phase 4 |
+| 0.6 | RDP twin class-comparison note | LANDED | L01B | §1.-277 | 2026-09-02 | S02_overview.tex paragraph 'The twin against the reference class', five numbers registered in check_twin_irf.py ('cb' source from equivalence_report.txt's CLASS BANDS block); Check U PASS |
+
+## Phase 1 — mechanical defects, one stage each
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| 1.1 | T3 AU_G target lag | LANDED | L11A | §1.-278 | 2026-09-02 | fiscal.mod:318 AU_QN_GC_TARGET(-1) -> bare; 133 legs moved < 0.005, 0 verdicts, 0 flips; govt_consumption peaks one quarter earlier; mod_sha1 214d916bfd3c |
+| 1.2 | T4 GDP identity (+AU_IG, inventories) | IN-PROGRESS | L12C | §1.-279 | 2026-09-02 | 1.2a (AU_IG into AU_YER/AU_ABS, remainder netted in data, WALL 2 1.1e-13) LANDED on L12C; 1.2b (inventory terms) DESIGN FILED in PREREG_1_2A_GDP_IDENTITY_IG.md §0 -- a level bridge + a WALL 2 decision, not built |
+| 1.3 | T1 au_s_pi × S_BRIDGE | REVERTED | L13A | §1.-280 | 2026-09-02 | bridge unit-correct, fx_ok held, but 5 legs flipped AWAY (RER on eps_pibar_au/pop_bar/ustar, eps_s policy x2): the leg cannot land without the UIP PV counterweight -- RE-SEQUENCED to land with Phase 3 (3.1/3.2); Check BR row stays OPEN by design |
+| 1.4 | T2 dwelling target ÷(1−rho_ih_aux) | REVERTED | L14A | §1.-281 | 2026-09-02 | eps_s/dwellings flipped AWAY; the 3.32x overshoots on 5 of 9 dwelling legs and Check H fired on AU_IH_TARGET: a STATIC target x LR factor double-counts the host's persistence -- re-filed as a FORM question (AR target read by the host) for row 2.3 |
+| 1.5 | T9 AU_HD_GAP on deviations | LANDED | L15A | §1.-282 | 2026-09-03 | supply.mod:410 + build_dbase.m:663 net g_pop/g_ih; new param au_g_pop (714); 132 legs moved < 0.001, 0 verdicts; Check V tag added for the next battery |
+| 1.6 | T6 ULC regressor → AU_PIW_GAP | LANDED | L16B | §1.-283 | 2026-09-03 | prices.mod host reads au_pq_ulc_sr*AU_PIW_GAP/100; CPI phase Q15->Q13 (q/q), Q17->Q15 (y/y); 3 argmax LOBE-ORDER switches pinned OPEN (not inversions, §7.0(3)); endo 357/aux 67 |
+| 1.7 | T16 farm-capacity export leg; T20 target gap-leg timing or disclose | LANDED | L17A | §1.-284 | 2026-09-03 | T16: + au_x_ag_val*AU_X_AG_USE in the export host (param 715), LIVE and weightless on the ten shocks (moves <= 1e-6); T20 DISCLOSED in coverage_map_pin (ib_hat/ih_hat rows), the lag filed as a separate candidate |
+| 1.8 | T8 beta_ct re-try on the joint restriction, else renormalise | BLOCKED | | | | on R3: the joint-restriction retry is ALREADY RECORDED (§1.-246, 2026-09-01: beta_ct at production's value with the other three live does NOT explode and is STILL a full-battery kill, +10 sign misses); the remaining branch, renormalise beta_cl/beta_cp/a_c_w to sum to 1, is a calibration against ported values and is R3's to rule (trap 64) |
+
+## Phase 2 — priced object repairs
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| 2.1 | T5 AU_PI_M identity + theta_rer, ONE stage, kill clause on AU_PI_C | REVERTED | L21C | §1.-286 | 2026-09-03 | TWO passes, both reverted on clause 3, restores L21R/L21S bit-identical. JOINT (battery L21B, §1.-285): every wall and control passed, frozen set EMPTY, coverage 147, the standing eps_pibar_au policy sign miss CLOSED -- killed by ONE away-flip, eps_pibar_au/real_exchange_rate_pct +0.0086 -> -0.0105 vs +0.9186, which three measurements attribute to the COMPOSITE and which is Phase 3's UIP-PV leg => T5 RE-SEQUENCED to land with 3.1/3.2 (the row 1.3 pattern). FOLD ALONE (2.1a, battery L21C, §1.-286): eps_s/cpi_inflation_yy_pp argmax crossed on a fragile biphasic path (instrument: T1:LOBE-ORDER) but the sign-correct lobe fell to 0.885 of prior against the prereg's 0.9 => reverted by its own number; the fold rides on row 2.2's object next. Preregs PREREG_2_1_PI_M_THETA_RER_JOINT.md / PREREG_2_1A_THETA_RER_CORE_CLAUSE.md |
+| 2.2 | T7 STAGE 3b AU_PQ repoint (object repair) | REVERTED | L22A | §1.-287 | 2026-09-03 | driver §3.2a CONFIRMED and reverted: diff(log(AU_PQ)) = AU_PI_AU/100 + res_AU_PQ_C put eps_tot_perm/cpi at +0.2317 @Q1 vs cert +0.1965 @Q1 (from +0.0100 @Q12), eps_s/cpi at -0.300 @Q1 vs -0.582 @Q1, and closed the eps_pibar_au policy sign miss a second way -- killed by eps_pibar_au/real_exchange_rate_pct +0.0086 -> -0.0099 vs +0.9186 (T1:INVERTED), the same absent-channel leg as row 2.1 JOINT => RULING R8 filed; restore L22R bit-identical; build archived in archive_row22_3b_L22A/ and apply_2_2.py; lands on R8(a) or after Phase 3 |
+| 2.3 | PHASE E pi_ih + dwelling price legs a_ih_ph/a_ih_pnew/c_eg | OPEN | | | | |
+| 2.4 | PHASE F trade prices; T14 non-credit uc_k terms | OPEN | | | | |
+| 2.5 | T15 business-investment scale object or disclosed rescale | OPEN | | | | |
+| 2.6 | adjudicate the 104 UNADJUDICATED rows; land cheap PORTs | OPEN | | | | |
+
+## Phase 3 — financial / FX
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| 3.1 | AU_PV_I geometric PV over the belief core (replaces perceived-AR average) | OPEN | | | | |
+| 3.2 | AU_PV_I_UIP on (AU_I_GAP − AU_I_US_GAP); retire au_s_uip | OPEN | | | | + T5 (the AU_PI_M composite, row 2.1 JOINT, §1.-285) lands WITH this row; acceptance = eps_pibar_au/real_exchange_rate_pct (cert +0.9186) beside row 1.3's five legs; the proven build is archived in PREREG_2_1_PI_M_THETA_RER_JOINT.md §1.1 and the scratch copy named there |
+| 3.3 | alpha_s_rlong leg; s_bar = −theta_rer_com·pcom_bar | OPEN | | | | needs 3.1 |
+| 3.4 | full battery; attribute exports/imports/RER/A7 movements | OPEN | | | | |
+
+## Phase 4 — expectation regimes
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| 4a-B1 | live kappa_pac_* comparator for ib_nm/ih/n_nm | OPEN | | | | |
+| 4a-B2 | re-mint ih at live b0_ih | OPEN | | | | |
+| 4a-B3 | pv_u_gap loadings into the wage curve, or measured omission | OPEN | | | | |
+| 4a-B4 | Check-J analogue over minted h-vectors | OPEN | | | | |
+| 4a-B5 | split WALL 5b headline | OPEN | | | | |
+| 4b-M1 | R-B3(a) re-adjudication | BLOCKED | | | | on R1 (the K0 repair LANDED 2026-09-02 and filed its evidence at §1.-276(3); the ruling is R1's) |
+| 4b-M2 | FIN_DEFAULT = true (if ruled) | BLOCKED | | | | on M1 |
+| 4b-M3 | UIP object under PF (= 3.2) | BLOCKED | | | | on 3.2 |
+| 4b-M4 | GN-on-a-trending-target decision (keep / detrend / publish wedge) | OPEN | | | | the one open design question |
+| 4b-M5 | pf_termpe third BGP rate (T18) | OPEN | | | | |
+| 4b-M6 | pv_u_gap_mce analogue for the wage curve | OPEN | | | | |
+| 4b-M7 | native model_consistent_expectations cross-check on one block | OPEN | | | | certificate, not migration |
+| 4c-H1 | hybrid generator mode (opts.fin, PAC rewrite skipped) | BLOCKED | | | | on M1–M3 |
+| 4c-H3 | hybrid walls (sign ×8, fx_ok, R2 pin comparator) | BLOCKED | | | | on H1 |
+| 4d | omega_pibar / Taylor principle — PRODUCTION decision (P1) | OPEN | | | | referred |
+
+## Phase 5 — class-conformance pass
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| 5.1 | eight shocks × three regimes (build cost-push and term-premium instruments) | BLOCKED | | | | on 4c-H3 (all three regimes must exist) |
+| 5.2 | twin D-style table with class bands; every OUTSIDE carries a cause | BLOCKED | | | | on 5.1 |
+| 5.3 | split inherited vs own; file production tickets P1–P7, P14 | BLOCKED | | | | on 5.2 |
+| 5.4 | walls + guard sweep; Check W re-freeze only on ruling | BLOCKED | | | | on 5.3 and R6 |
+
+## Phase 6 — dd estimation (post-cutover)
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| 6 | re-estimate speeds/short-run by pac.estimate.nls; companion VAR on AU data; re-mint | BLOCKED | | | | on 5.4 and the cutover decision (a principal ruling, not a row) |
+
+## §8 rulings referred to the principal
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| R1 | R-B3(a) re-adjudication | OPEN | | | | evidence filed 2026-09-02 (§1.-276(3)): the 08-22 KILL was on a stale archive; on a correctly dated one the extension PASSES K0-K6 (dd_twin/probes/rb3a_probe_report.txt). The ruling: authorise K7/K8 with FIN on, or keep option (b) |
+| R2 | gdp_deflator NULL and pi_c-vs-pi_au scoring | OPEN | | | | |
+| R3 | beta_ct: re-try or renormalise | OPEN | | | | evidence: §1.-246 (joint retry, still a kill); ledger row 1.8 BLOCKED on this ruling (2026-09-02) |
+| R4 | alpha_ph_y = 0 re-test in the twin | OPEN | | | | |
+| R5 | P1 Taylor principle in production | OPEN | | | | |
+| R6 | Check W seal | OPEN | | | | unchanged, failing by design |
+| R7 | make SYNTHESIS §7 the driver's ladder (annex to workflow_sep2.md) | OPEN | | | | pointer inserted 2026-09-02; the ruling is whether it supersedes §3 |
+| R8 | scope of kill clause 3 for a leg whose certified CHANNEL the twin does not carry: eps_pibar_au/real_exchange_rate_pct (cert +0.9186 via alpha_s_uip*pv_i_uip; twin +/-0.01 in EVERY state, verdict ATTRIBUTED(unported:financial) SIGN NOT LICENSED) | OPEN | | | | filed 2026-09-03 after THREE clean builds were reverted on it: the row 2.1 JOINT composite (L21B, §1.-285: frozen set empty, coverage 147, TOTALGAP 112, INSIDE 13, the standing eps_pibar_au policy sign miss closed) and STAGE 3b (L22A, §1.-287: eps_tot_perm/cpi +0.2317 @Q1 vs cert +0.1965 @Q1; eps_s/cpi -0.300 @Q1 vs -0.582 @Q1). The ruling: (a) a ~1 %-of-certified sign flip on such a leg is scored SIGN-NOT-LICENSED until its block lands (both archived builds then land as measured, with the leg as Phase 3's acceptance test, the row 1.3 precedent), or (b) clause 3 stays literal and rows 2.1/2.2 wait behind 3.1/3.2. §1.-266(8) took reading (b) for one battery; the cost of (b) is now three proven stages |

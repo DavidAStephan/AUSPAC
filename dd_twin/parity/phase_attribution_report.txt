@@ -1,13 +1,13 @@
 dd-twin STAGE 1b — MEASURED ATTRIBUTION for the legs shock_battery left UNATTRIBUTED
 rules DECISION_RULE_P41.md (built it) + DECISION_RULE_P42.md (fixed it), both
 pre-registered and neither edited after its run
-run stamp: 2026-09-02 16:53:21
+run stamp: 2026-09-03 08:43:57
 
 baseline: T = 200 from 2026Q1 ; res_carry 'hosts' / window 12 / decay 1 ; trend true
 
 P43-A — THE FALSIFIER, MEASURED BEFORE THE DERIVED FLOOR IS TRUSTED:
   the BASELINE path's OWN AU_PI_GAP identity residual, no differencing:
-    max |100*diff(log(AU_PQ)) - AU_PIBAR - AU_PI_GAP| over Q1-200 = 3.4675e-08
+    max |100*diff(log(AU_PQ)) - AU_PIBAR - AU_PI_GAP| over Q1-200 = 2.2220e-08
   the solver's own absolute Newton tolerance dynatol.f              = 1.0e-09
   amplified by this node's coefficient scale K = 101 (the %/q vs log-level
     100x unit bridge), two solves                                   = 2.0200e-07
@@ -20,20 +20,21 @@ P43-A — THE FALSIFIER, MEASURED BEFORE THE DERIVED FLOOR IS TRUSTED:
 eps_c / gdp_pct   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +0.776937 @Q2
-  twin        +0.755012 @Q1
+  twin        +0.755030 @Q1
   THE DERIVED REFERENCE CLOSURE, followed from AU_YER until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
-    [hop 1] AU_YER        AU_YER = C+IB_M+IB_NM+IH+X-M+G+REST+res   (consumption_joint.mod:855)
-             decomposed at its own peak quarter Q1 (abs identity residual 5.54e-13 against a
-             DERIVED floor 1.40e-08 = 2*K(7)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               AU_HH_COR                                          +6.991828   +132.7 %
+    [hop 1] AU_YER        AU_YER = C+IB_M+IB_NM+IH+X-M+G+IG+REST+res   (identities/model.inc; +IG at ladder row 1.2a)
+             decomposed at its own peak quarter Q1 (abs identity residual 6.96e-13 against a
+             DERIVED floor 1.60e-08 = 2*K(8)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
+               AU_HH_COR                                          +6.994023   +132.7 %
                AU_IB_M                                            +0.000000     +0.0 %
                AU_IB_NM                                           +0.000000     +0.0 %
-               AU_IH                                              +0.060960     +1.2 %
-               AU_X                                               -0.116707     -2.2 %
-               AU_M                                               -1.666525    -31.6 %
+               AU_IH                                              +0.060965     +1.2 %
+               AU_X                                               -0.116636     -2.2 %
+               AU_M                                               -1.667033    -31.6 %
                AU_G                                               +0.000000     +0.0 %
+               AU_IG                                              +0.000000     +0.0 %
              → AU_HH_COR dominates at 132.7 %; it peaks @Q1 against this node's Q1,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
@@ -56,16 +57,16 @@ eps_c / gdp_pct   [tiers 2 missed]
 eps_c / exports_pct   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   -0.068112 @Q1
-  twin        -0.067156 @Q1
+  twin        -0.067119 @Q1
   SHAPE 3 — the PAC host AU_X over its composite target AU_X_O.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
-    target AU_X_O peaks   +0.000047 @Q30 ; certified host quarter Q1 ; twin host Q1
+    target AU_X_O peaks   +0.000049 @Q30 ; certified host quarter Q1 ; twin host Q1
     host EC speed 0.3749, AR lag 0.0979 (READ from the compiled model)
   the target decomposed EXACTLY at ITS OWN peak quarter Q30:
                au_x_wdr_eff*AU_WDR_L                              +0.000000     +0.0 %
                au_w_x_res*AU_QNM_CYC                              +0.000000     +0.0 %
-               gamma_x_w*AU_S_GAP                                 +0.000047   +100.0 %
+               gamma_x_w*AU_S_GAP                                 +0.000049   +100.0 %
 
   → (H) HOST — UPSTREAM. The TARGET itself peaks at Q30, AFTER the certified host
     quarter Q1, so the lateness is ALREADY IN THE FORCING and is not the host's
@@ -76,35 +77,35 @@ eps_c / exports_pct   [tiers 2 missed]
 eps_c / imports_pct   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +1.203761 @Q1
-  twin        +1.006062 @Q2
+  twin        +1.009595 @Q2
   SHAPE 3 — the PAC host AU_M over its composite target AU_M_O.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
-    target AU_M_O peaks   +0.014537 @Q2 ; certified host quarter Q1 ; twin host Q2
+    target AU_M_O peaks   +0.014568 @Q2 ; certified host quarter Q1 ; twin host Q2
     host EC speed 0.0480, AR lag 0.0804 (READ from the compiled model)
   the target decomposed EXACTLY at ITS OWN peak quarter Q2:
-               au_m_abs*AU_IAD_L                                  +0.009260    +63.7 %
-               gamma_m_w*AU_S_GAP                                 +0.000005     +0.0 %
-               chi_m_cyc_w*AU_Y_GAP                               +0.005684    +39.1 %
+               au_m_abs*AU_IAD_L                                  +0.009295    +63.8 %
+               gamma_m_w*AU_S_GAP                                 -0.000001     -0.0 %
+               chi_m_cyc_w*AU_Y_GAP                               +0.005707    +39.2 %
 
   → (H) HOST — UPSTREAM. The TARGET itself peaks at Q2, AFTER the certified host
     quarter Q1, so the lateness is ALREADY IN THE FORCING and is not the host's
-    estimated speed. Dominant target component: au_m_abs*AU_IAD_L (63.7 %).
+    estimated speed. Dominant target component: au_m_abs*AU_IAD_L (63.8 %).
 
 
 --------------------------------------------------------------------------------
 eps_c / unemployment_rate_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   -0.286678 @Q4
-  twin        -0.325187 @Q4
+  twin        -0.327061 @Q4
   THE DERIVED REFERENCE CLOSURE, followed from AU_U_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q4 (abs identity residual 2.50e-16 against a
+             decomposed at its own peak quarter Q4 (abs identity residual 2.15e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            -0.350204   +107.7 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            +0.025017     -7.7 %
+               -100*AU_N_LEVEL        [employment gap]            -0.352374   +107.7 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            +0.025313     -7.7 %
              → AU_N dominates at 107.7 %; it peaks @Q4 against this node's Q4,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
@@ -125,15 +126,15 @@ eps_c / unemployment_rate_pp   [tiers 2 missed]
 eps_c / unemployment_gap_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   -0.321826 @Q5
-  twin        -0.325187 @Q4
+  twin        -0.327061 @Q4
   THE DERIVED REFERENCE CLOSURE, followed from AU_U_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q4 (abs identity residual 2.50e-16 against a
+             decomposed at its own peak quarter Q4 (abs identity residual 2.15e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            -0.350204   +107.7 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            +0.025017     -7.7 %
+               -100*AU_N_LEVEL        [employment gap]            -0.352374   +107.7 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            +0.025313     -7.7 %
              → AU_N dominates at 107.7 %; it peaks @Q4 against this node's Q4,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
@@ -154,24 +155,24 @@ eps_c / unemployment_gap_pp   [tiers 2 missed]
 eps_c / policy_rate_ann_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +0.182090 @Q11
-  twin        +0.100795 @Q7
+  twin        +0.100359 @Q7
   THE DERIVED REFERENCE CLOSURE, followed from AU_I_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q7 (abs identity residual 2.46e-16 against a
+             decomposed at its own peak quarter Q7 (abs identity residual 2.92e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.000858     +3.4 %
-               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.024341    +96.6 %
-             → AU_U_GAP dominates at 96.6 %; it peaks @Q4 against this node's Q7,
+               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.000545     +2.2 %
+               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.024545    +97.8 %
+             → AU_U_GAP dominates at 97.8 %; it peaks @Q4 against this node's Q7,
                so the AR-implied phase lag AT THIS HOP is +3 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q4 (abs identity residual 2.50e-16 against a
+             decomposed at its own peak quarter Q4 (abs identity residual 2.15e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            -0.350204   +107.7 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            +0.025017     -7.7 %
+               -100*AU_N_LEVEL        [employment gap]            -0.352374   +107.7 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            +0.025313     -7.7 %
              → AU_N dominates at 107.7 %; it peaks @Q4 against this node's Q4,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
@@ -192,24 +193,24 @@ eps_c / policy_rate_ann_pp   [tiers 2 missed]
 eps_c / policy_rate_qtr_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +0.045522 @Q11
-  twin        +0.025199 @Q7
+  twin        +0.025090 @Q7
   THE DERIVED REFERENCE CLOSURE, followed from AU_I_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q7 (abs identity residual 2.46e-16 against a
+             decomposed at its own peak quarter Q7 (abs identity residual 2.92e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.000858     +3.4 %
-               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.024341    +96.6 %
-             → AU_U_GAP dominates at 96.6 %; it peaks @Q4 against this node's Q7,
+               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.000545     +2.2 %
+               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.024545    +97.8 %
+             → AU_U_GAP dominates at 97.8 %; it peaks @Q4 against this node's Q7,
                so the AR-implied phase lag AT THIS HOP is +3 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q4 (abs identity residual 2.50e-16 against a
+             decomposed at its own peak quarter Q4 (abs identity residual 2.15e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            -0.350204   +107.7 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            +0.025017     -7.7 %
+               -100*AU_N_LEVEL        [employment gap]            -0.352374   +107.7 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            +0.025313     -7.7 %
              → AU_N dominates at 107.7 %; it peaks @Q4 against this node's Q4,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
@@ -230,21 +231,22 @@ eps_c / policy_rate_qtr_pp   [tiers 2 missed]
 eps_s / gdp_pct   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   -1.298211 @Q4
-  twin        -1.161394 @Q4
+  twin        -1.171095 @Q4
   THE DERIVED REFERENCE CLOSURE, followed from AU_YER until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
-    [hop 1] AU_YER        AU_YER = C+IB_M+IB_NM+IH+X-M+G+REST+res   (consumption_joint.mod:855)
-             decomposed at its own peak quarter Q4 (abs identity residual 4.83e-13 against a
-             DERIVED floor 1.40e-08 = 2*K(7)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               AU_HH_COR                                          -0.378795     +4.7 %
+    [hop 1] AU_YER        AU_YER = C+IB_M+IB_NM+IH+X-M+G+IG+REST+res   (identities/model.inc; +IG at ladder row 1.2a)
+             decomposed at its own peak quarter Q4 (abs identity residual 6.61e-13 against a
+             DERIVED floor 1.60e-08 = 2*K(8)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
+               AU_HH_COR                                          -0.419852     +5.2 %
                AU_IB_M                                            +0.000000     -0.0 %
-               AU_IB_NM                                           -0.923207    +11.5 %
-               AU_IH                                              -0.080610     +1.0 %
-               AU_X                                               -6.285922    +78.6 %
-               AU_M                                               -0.325074     +4.1 %
-               AU_G                                               -0.000005     +0.0 %
-             → AU_X dominates at 78.6 %; it peaks @Q4 against this node's Q4,
+               AU_IB_NM                                           -0.927704    +11.5 %
+               AU_IH                                              -0.115335     +1.4 %
+               AU_X                                               -6.283368    +78.0 %
+               AU_M                                               -0.306697     +3.8 %
+               AU_G                                               -0.000081     +0.0 %
+               AU_IG                                              -0.000075     +0.0 %
+             → AU_X dominates at 78.0 %; it peaks @Q4 against this node's Q4,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
@@ -265,19 +267,19 @@ eps_s / gdp_pct   [tiers 2 missed]
 eps_s / dwelling_investment_pct   [tiers 12 missed]
 --------------------------------------------------------------------------------
   certified   -1.168421 @Q4
-  twin        -0.237209 @Q3
+  twin        -0.304388 @Q4
   SHAPE 3 — the PAC host AU_IH over its composite target AU_IH_TARGET.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
-    target AU_IH_TARGET peaks   +0.000326 @Q3 ; certified host quarter Q4 ; twin host Q3
+    target AU_IH_TARGET peaks   +0.000312 @Q19 ; certified host quarter Q4 ; twin host Q4
     host EC speed 0.5397, AR lag 0.2910 (READ from the compiled model)
-  the target decomposed EXACTLY at ITS OWN peak quarter Q3:
+  the target decomposed EXACTLY at ITS OWN peak quarter Q19:
                AU_IH_O                                            +0.000000     +0.0 %
-               au_ih_uc*AU_UC_H_GAP                               +0.000284    +87.3 %
-               a_ih_hd_w*AU_HD_GAP                                +0.000014     +4.2 %
-               au_ih_ph*AU_PH_GAP                                 +0.000028     +8.5 %
+               au_ih_uc*AU_UC_H_GAP                               +0.000277    +88.9 %
+               a_ih_hd_w*AU_HD_GAP                                -0.000017     -5.5 %
+               au_ih_ph*AU_PH_GAP                                 +0.000052    +16.6 %
 
-  ⭑ TIER-1 SIGN, LOCALISED: the dominant target component is au_ih_uc*AU_UC_H_GAP at 87.3 % of the
+  ⭑ TIER-1 SIGN, LOCALISED: the dominant target component is au_ih_uc*AU_UC_H_GAP at 88.9 % of the
     target response, carrying sign +1 against a certified host sign -1.
     The twin's AU_IH target carries exactly the components listed above and NO
     channel of the opposing sign. The ones production uses to oppose them are
@@ -288,7 +290,7 @@ eps_s / dwelling_investment_pct   [tiers 12 missed]
 eps_s / exports_pct   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   -3.833317 @Q4
-  twin        -3.648482 @Q4
+  twin        -3.647887 @Q4
   SHAPE 3 — the PAC host AU_X over its composite target AU_X_O.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
@@ -311,7 +313,7 @@ eps_s / exports_pct   [tiers 2 missed]
 eps_s / imports_pct   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +0.703869 @Q14
-  twin        +1.042401 @Q25
+  twin        +1.059076 @Q25
   SHAPE 3 — the PAC host AU_M over its composite target AU_M_O.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
@@ -320,7 +322,7 @@ eps_s / imports_pct   [tiers 2 missed]
   the target decomposed EXACTLY at ITS OWN peak quarter Q1:
                au_m_abs*AU_IAD_L                                  -0.001266     -1.5 %
                gamma_m_w*AU_S_GAP                                 +0.086150   +101.5 %
-               chi_m_cyc_w*AU_Y_GAP                               -0.001759     -2.1 %
+               chi_m_cyc_w*AU_Y_GAP                               -0.001758     -2.1 %
 
   → (H) HOST — SPEED. The target peaks at Q1, at or before the certified host
     quarter Q14, and the host still peaks at Q25. The lateness is the host's own
@@ -334,16 +336,16 @@ eps_s / imports_pct   [tiers 2 missed]
 eps_s / unemployment_rate_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +0.569776 @Q6
-  twin        +0.438719 @Q6
+  twin        +0.442389 @Q6
   THE DERIVED REFERENCE CLOSURE, followed from AU_U_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 3.05e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.36e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            +0.496299   +113.1 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            -0.057580    -13.1 %
-             → AU_N dominates at 113.1 %; it peaks @Q6 against this node's Q6,
+               -100*AU_N_LEVEL        [employment gap]            +0.500573   +113.2 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            -0.058184    -13.2 %
+             → AU_N dominates at 113.2 %; it peaks @Q6 against this node's Q6,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
@@ -363,16 +365,16 @@ eps_s / unemployment_rate_pp   [tiers 2 missed]
 eps_s / unemployment_gap_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +0.679263 @Q7
-  twin        +0.438719 @Q6
+  twin        +0.442389 @Q6
   THE DERIVED REFERENCE CLOSURE, followed from AU_U_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 3.05e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.36e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            +0.496299   +113.1 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            -0.057580    -13.1 %
-             → AU_N dominates at 113.1 %; it peaks @Q6 against this node's Q6,
+               -100*AU_N_LEVEL        [employment gap]            +0.500573   +113.2 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            -0.058184    -13.2 %
+             → AU_N dominates at 113.2 %; it peaks @Q6 against this node's Q6,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
@@ -392,25 +394,25 @@ eps_s / unemployment_gap_pp   [tiers 2 missed]
 eps_s / policy_rate_ann_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   -0.361490 @Q12
-  twin        -0.175252 @Q9
+  twin        +0.179101 @Q30
   THE DERIVED REFERENCE CLOSURE, followed from AU_I_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q9 (abs identity residual 2.28e-16 against a
+             decomposed at its own peak quarter Q30 (abs identity residual 4.19e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       -0.000953     +2.2 %
-               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     -0.042860    +97.8 %
-             → AU_U_GAP dominates at 97.8 %; it peaks @Q6 against this node's Q9,
-               so the AR-implied phase lag AT THIS HOP is +3 quarter(s) — MEASURED,
+               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.003004     +6.7 %
+               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.041772    +93.3 %
+             → AU_U_GAP dominates at 93.3 %; it peaks @Q6 against this node's Q30,
+               so the AR-implied phase lag AT THIS HOP is +24 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 3.05e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.36e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            +0.496299   +113.1 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            -0.057580    -13.1 %
-             → AU_N dominates at 113.1 %; it peaks @Q6 against this node's Q6,
+               -100*AU_N_LEVEL        [employment gap]            +0.500573   +113.2 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            -0.058184    -13.2 %
+             → AU_N dominates at 113.2 %; it peaks @Q6 against this node's Q6,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
@@ -430,25 +432,25 @@ eps_s / policy_rate_ann_pp   [tiers 2 missed]
 eps_s / policy_rate_qtr_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   -0.090373 @Q12
-  twin        -0.043813 @Q9
+  twin        +0.044775 @Q30
   THE DERIVED REFERENCE CLOSURE, followed from AU_I_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q9 (abs identity residual 2.28e-16 against a
+             decomposed at its own peak quarter Q30 (abs identity residual 4.19e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       -0.000953     +2.2 %
-               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     -0.042860    +97.8 %
-             → AU_U_GAP dominates at 97.8 %; it peaks @Q6 against this node's Q9,
-               so the AR-implied phase lag AT THIS HOP is +3 quarter(s) — MEASURED,
+               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.003004     +6.7 %
+               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.041772    +93.3 %
+             → AU_U_GAP dominates at 93.3 %; it peaks @Q6 against this node's Q30,
+               so the AR-implied phase lag AT THIS HOP is +24 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 3.05e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.36e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            +0.496299   +113.1 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            -0.057580    -13.1 %
-             → AU_N dominates at 113.1 %; it peaks @Q6 against this node's Q6,
+               -100*AU_N_LEVEL        [employment gap]            +0.500573   +113.2 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            -0.058184    -13.2 %
+             → AU_N dominates at 113.2 %; it peaks @Q6 against this node's Q6,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
@@ -468,19 +470,19 @@ eps_s / policy_rate_qtr_pp   [tiers 2 missed]
 eps_pibar_au / dwelling_investment_pct   [tiers 12 missed]
 --------------------------------------------------------------------------------
   certified   -0.779600 @Q5
-  twin        -0.573072 @Q5
+  twin        -0.556783 @Q5
   SHAPE 3 — the PAC host AU_IH over its composite target AU_IH_TARGET.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
-    target AU_IH_TARGET peaks   -0.001926 @Q4 ; certified host quarter Q5 ; twin host Q5
+    target AU_IH_TARGET peaks   -0.001863 @Q4 ; certified host quarter Q5 ; twin host Q5
     host EC speed 0.5397, AR lag 0.2910 (READ from the compiled model)
   the target decomposed EXACTLY at ITS OWN peak quarter Q4:
                AU_IH_O                                            +0.000000     -0.0 %
-               au_ih_uc*AU_UC_H_GAP                               -0.001644    +85.3 %
-               a_ih_hd_w*AU_HD_GAP                                +0.000029     -1.5 %
-               au_ih_ph*AU_PH_GAP                                 -0.000311    +16.2 %
+               au_ih_uc*AU_UC_H_GAP                               -0.001586    +85.1 %
+               a_ih_hd_w*AU_HD_GAP                                +0.000029     -1.6 %
+               au_ih_ph*AU_PH_GAP                                 -0.000306    +16.4 %
 
-  ⭑ TIER-1 SIGN, LOCALISED: the dominant target component is au_ih_uc*AU_UC_H_GAP at 85.3 % of the
+  ⭑ TIER-1 SIGN, LOCALISED: the dominant target component is au_ih_uc*AU_UC_H_GAP at 85.1 % of the
     target response, carrying sign -1 against a certified host sign -1.
     The twin's AU_IH target carries exactly the components listed above and NO
     channel of the opposing sign. The ones production uses to oppose them are
@@ -491,23 +493,23 @@ eps_pibar_au / dwelling_investment_pct   [tiers 12 missed]
 eps_pibar_au / policy_rate_ann_pp   [tiers 12 missed]
 --------------------------------------------------------------------------------
   certified   +0.150478 @Q25
-  twin        -0.055211 @Q38
+  twin        -0.057902 @Q38
   THE DERIVED REFERENCE CLOSURE, followed from AU_I_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q38 (abs identity residual 2.86e-16 against a
+             decomposed at its own peak quarter Q38 (abs identity residual 2.50e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       -0.007272    +52.7 %
-               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     -0.006531    +47.3 %
-             → AU_PI_GAP dominates at 52.7 %; it peaks @Q1 against this node's Q38,
+               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       -0.007607    +52.6 %
+               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     -0.006868    +47.4 %
+             → AU_PI_GAP dominates at 52.6 %; it peaks @Q1 against this node's Q38,
                so the AR-implied phase lag AT THIS HOP is +37 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
     [hop 2] AU_PI_GAP     AU_PI_GAP = 100*diff(log(AU_PQ)) - AU_PIBAR   (:669)
-             decomposed at its own peak quarter Q1 (abs identity residual 4.10e-09 against a
-             DERIVED floor 2.02e-07 = 2*K(101)*dynatol.f(1.0e-09), i.e. 2.0 % of it):
-               100*diff(log(AU_PQ)) [CPI inflation]               -0.011077     +4.2 %
+             decomposed at its own peak quarter Q1 (abs identity residual 6.54e-09 against a
+             DERIVED floor 2.02e-07 = 2*K(101)*dynatol.f(1.0e-09), i.e. 3.2 % of it):
+               100*diff(log(AU_PQ)) [CPI inflation]               -0.011082     +4.2 %
                -AU_PIBAR            [the target]                  -0.250000    +95.8 %
              → AU_PIBAR dominates at 95.8 %; it peaks @Q1 against this node's Q1,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
@@ -529,23 +531,23 @@ eps_pibar_au / policy_rate_ann_pp   [tiers 12 missed]
 eps_pibar_au / policy_rate_qtr_pp   [tiers 12 missed]
 --------------------------------------------------------------------------------
   certified   +0.037620 @Q25
-  twin        -0.013803 @Q38
+  twin        -0.014475 @Q38
   THE DERIVED REFERENCE CLOSURE, followed from AU_I_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q38 (abs identity residual 2.86e-16 against a
+             decomposed at its own peak quarter Q38 (abs identity residual 2.50e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       -0.007272    +52.7 %
-               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     -0.006531    +47.3 %
-             → AU_PI_GAP dominates at 52.7 %; it peaks @Q1 against this node's Q38,
+               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       -0.007607    +52.6 %
+               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     -0.006868    +47.4 %
+             → AU_PI_GAP dominates at 52.6 %; it peaks @Q1 against this node's Q38,
                so the AR-implied phase lag AT THIS HOP is +37 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
     [hop 2] AU_PI_GAP     AU_PI_GAP = 100*diff(log(AU_PQ)) - AU_PIBAR   (:669)
-             decomposed at its own peak quarter Q1 (abs identity residual 4.10e-09 against a
-             DERIVED floor 2.02e-07 = 2*K(101)*dynatol.f(1.0e-09), i.e. 2.0 % of it):
-               100*diff(log(AU_PQ)) [CPI inflation]               -0.011077     +4.2 %
+             decomposed at its own peak quarter Q1 (abs identity residual 6.54e-09 against a
+             DERIVED floor 2.02e-07 = 2*K(101)*dynatol.f(1.0e-09), i.e. 3.2 % of it):
+               100*diff(log(AU_PQ)) [CPI inflation]               -0.011082     +4.2 %
                -AU_PIBAR            [the target]                  -0.250000    +95.8 %
              → AU_PIBAR dominates at 95.8 %; it peaks @Q1 against this node's Q1,
                so the AR-implied phase lag AT THIS HOP is +0 quarter(s) — MEASURED,
@@ -567,18 +569,18 @@ eps_pibar_au / policy_rate_qtr_pp   [tiers 12 missed]
 eps_ustar (ARM A) / imports_pct   [tiers 12 missed]
 --------------------------------------------------------------------------------
   certified   +0.721533 @Q13
-  twin        +1.342156 @Q27
+  twin        +1.360405 @Q27
   SHAPE 3 — the PAC host AU_M over its composite target AU_M_O.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
-    target AU_M_O peaks   +0.015565 @Q20 ; certified host quarter Q13 ; twin host Q27
+    target AU_M_O peaks   +0.015768 @Q20 ; certified host quarter Q13 ; twin host Q27
     host EC speed 0.0480, AR lag 0.0804 (READ from the compiled model)
   the target decomposed EXACTLY at ITS OWN peak quarter Q20:
-               au_m_abs*AU_IAD_L                                  +0.013262    +85.2 %
-               gamma_m_w*AU_S_GAP                                 -0.000061     -0.4 %
-               chi_m_cyc_w*AU_Y_GAP                               +0.001526     +9.8 %
+               au_m_abs*AU_IAD_L                                  +0.013411    +85.1 %
+               gamma_m_w*AU_S_GAP                                 -0.000065     -0.4 %
+               chi_m_cyc_w*AU_Y_GAP                               +0.001945    +12.3 %
 
-  ⭑ TIER-1 SIGN, LOCALISED: the dominant target component is au_m_abs*AU_IAD_L at 85.2 % of the
+  ⭑ TIER-1 SIGN, LOCALISED: the dominant target component is au_m_abs*AU_IAD_L at 85.1 % of the
     target response, carrying sign +1 against a certified host sign +1.
     The twin's AU_M target carries exactly the components listed above and NO
     channel of the opposing sign. The ones production uses to oppose them are
@@ -589,14 +591,14 @@ eps_ustar (ARM A) / imports_pct   [tiers 12 missed]
 eps_pop_bar (ARM B) / unemployment_rate_pp   [tiers 12 missed]
 --------------------------------------------------------------------------------
   certified   -0.210923 @Q3
-  twin        +0.989596 @Q1
+  twin        +0.989853 @Q1
   THE DERIVED REFERENCE CLOSURE, followed from AU_U_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q1 (abs identity residual 2.71e-16 against a
+             decomposed at its own peak quarter Q1 (abs identity residual 2.08e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            +0.989596   +100.0 %
+               -100*AU_N_LEVEL        [employment gap]            +0.989853   +100.0 %
                +100*phi_lfp*AU_LFP_GAP [participation]            +0.000000     +0.0 %
              → AU_N dominates at 100.0 %; it peaks @Q14 against this node's Q1,
                so the AR-implied phase lag AT THIS HOP is -13 quarter(s) — MEASURED,
@@ -618,14 +620,14 @@ eps_pop_bar (ARM B) / unemployment_rate_pp   [tiers 12 missed]
 eps_pop_bar (ARM B) / unemployment_gap_pp   [tiers 12 missed]
 --------------------------------------------------------------------------------
   certified   -0.219617 @Q3
-  twin        +0.989596 @Q1
+  twin        +0.989853 @Q1
   THE DERIVED REFERENCE CLOSURE, followed from AU_U_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q1 (abs identity residual 2.71e-16 against a
+             decomposed at its own peak quarter Q1 (abs identity residual 2.08e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            +0.989596   +100.0 %
+               -100*AU_N_LEVEL        [employment gap]            +0.989853   +100.0 %
                +100*phi_lfp*AU_LFP_GAP [participation]            +0.000000     +0.0 %
              → AU_N dominates at 100.0 %; it peaks @Q14 against this node's Q1,
                so the AR-implied phase lag AT THIS HOP is -13 quarter(s) — MEASURED,
@@ -647,11 +649,11 @@ eps_pop_bar (ARM B) / unemployment_gap_pp   [tiers 12 missed]
 eps_wdr / exports_pct   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +0.390977 @Q14
-  twin        +0.483719 @Q191
+  twin        +0.483722 @Q192
   SHAPE 3 — the PAC host AU_X over its composite target AU_X_O.
   §1.-125's device: does the lateness live UPSTREAM, in the target's own
   components, or in the HOST's estimated speed?
-    target AU_X_O peaks   +0.004842 @Q1 ; certified host quarter Q14 ; twin host Q191
+    target AU_X_O peaks   +0.004842 @Q1 ; certified host quarter Q14 ; twin host Q192
     host EC speed 0.3749, AR lag 0.0979 (READ from the compiled model)
   the target decomposed EXACTLY at ITS OWN peak quarter Q1:
                au_x_wdr_eff*AU_WDR_L                              +0.004842   +100.0 %
@@ -659,7 +661,7 @@ eps_wdr / exports_pct   [tiers 2 missed]
                gamma_x_w*AU_S_GAP                                 +0.000000     +0.0 %
 
   → (H) HOST — SPEED. The target peaks at Q1, at or before the certified host
-    quarter Q14, and the host still peaks at Q191. The lateness is the host's own
+    quarter Q14, and the host still peaks at Q192. The lateness is the host's own
     estimated EC speed 0.3749 and AR lag 0.0979 — a §1.-125 (A)-shaped result, and the
     same ruling applies: an estimated speed is NOT re-tuned toward a certified
     quarter (⛔ "never impose a stylised fact against a significant estimate").
@@ -670,15 +672,15 @@ eps_wdr / exports_pct   [tiers 2 missed]
 eps_wdr / unemployment_rate_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   -0.011024 @Q10
-  twin        -0.039406 @Q6
+  twin        -0.039698 @Q6
   THE DERIVED REFERENCE CLOSURE, followed from AU_U_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 2.29e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.97e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            -0.043236   +109.7 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            +0.003830     -9.7 %
+               -100*AU_N_LEVEL        [employment gap]            -0.043564   +109.7 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            +0.003865     -9.7 %
              → AU_N dominates at 109.7 %; it peaks @Q7 against this node's Q6,
                so the AR-implied phase lag AT THIS HOP is -1 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
@@ -699,15 +701,15 @@ eps_wdr / unemployment_rate_pp   [tiers 2 missed]
 eps_wdr / unemployment_gap_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   -0.015916 @Q19
-  twin        -0.039406 @Q6
+  twin        -0.039698 @Q6
   THE DERIVED REFERENCE CLOSURE, followed from AU_U_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 2.29e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.97e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            -0.043236   +109.7 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            +0.003830     -9.7 %
+               -100*AU_N_LEVEL        [employment gap]            -0.043564   +109.7 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            +0.003865     -9.7 %
              → AU_N dominates at 109.7 %; it peaks @Q7 against this node's Q6,
                so the AR-implied phase lag AT THIS HOP is -1 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
@@ -728,24 +730,24 @@ eps_wdr / unemployment_gap_pp   [tiers 2 missed]
 eps_wdr / policy_rate_ann_pp   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +0.025202 @Q47
-  twin        +0.027217 @Q17
+  twin        +0.027938 @Q17
   THE DERIVED REFERENCE CLOSURE, followed from AU_I_GAP until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_I_GAP      AU_I_GAP = rho*AU_I_GAP(-1) + pi_r*AU_PI_GAP(-1) + u_r*AU_U_GAP(-1)   (:660)  [AR-convolved]
-             decomposed at its own peak quarter Q17 (abs identity residual 3.37e-16 against a
+             decomposed at its own peak quarter Q17 (abs identity residual 2.14e-16 against a
              DERIVED floor 1.89e-09 = 2*K(0.9441)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.000409     +6.0 %
-               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.006395    +94.0 %
-             → AU_U_GAP dominates at 94.0 %; it peaks @Q6 against this node's Q17,
+               au_taylor_pi_r*AU_PI_GAP(-1) [inflation gap]       +0.000519     +7.4 %
+               au_taylor_u_r*AU_U_GAP(-1)   [unemployment gap]     +0.006466    +92.6 %
+             → AU_U_GAP dominates at 92.6 %; it peaks @Q6 against this node's Q17,
                so the AR-implied phase lag AT THIS HOP is +11 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 
     [hop 2] AU_U_GAP      AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684)  [identity, contemporaneous]
-             decomposed at its own peak quarter Q6 (abs identity residual 2.29e-16 against a
+             decomposed at its own peak quarter Q6 (abs identity residual 2.97e-16 against a
              DERIVED floor 3.00e-07 = 2*K(150)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               -100*AU_N_LEVEL        [employment gap]            -0.043236   +109.7 %
-               +100*phi_lfp*AU_LFP_GAP [participation]            +0.003830     -9.7 %
+               -100*AU_N_LEVEL        [employment gap]            -0.043564   +109.7 %
+               +100*phi_lfp*AU_LFP_GAP [participation]            +0.003865     -9.7 %
              → AU_N dominates at 109.7 %; it peaks @Q7 against this node's Q6,
                so the AR-implied phase lag AT THIS HOP is -1 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
@@ -772,7 +774,7 @@ SUMMARY — the twenty-five legs, classified from computed decompositions
   ⛔ (M) MULTI-SOURCE       — NOT LOCALISED, no driver reaches 50 %        : 0
   ⛔ (O) OPEN CHAIN         — did not terminate in 6 hops                   : 0
 
-  worst node identity residual, AS A FRACTION OF ITS OWN DERIVED FLOOR = 2.0 %
+  worst node identity residual, AS A FRACTION OF ITS OWN DERIVED FLOOR = 3.2 %
   ⭑ THE FLOOR IS DERIVED FROM THE SOLVER, NOT TYPED (rule P43 §1). `twin_baseline` pins
     dynatol.f = 1.0e-09, an ABSOLUTE Newton tolerance (§1.-73), so each of the two solves
     satisfies every equation only to ~that, and a node amplifies it by its own coefficient

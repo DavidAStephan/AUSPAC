@@ -1,8 +1,8 @@
 # workflow_sep2.md — THE AUSPAC ENTRY POINT. **THE TWIN'S CPI IS NOT WRONG-SIGNED. THE PARITY LEG COMPARES CORE AGAINST HEADLINE, AND THE FIX IS PRICED.**
 
-<!-- repo-head: b3f98b4e, tree DIRTY and UNCOMMITTED | written: 2026-09-02 (rewritten after C2B/C2BR)
-     twin: endo 358 (aux 68) | exo 121 | param 713 | mod_sha1 9e5ba48a39e6
-     REGIME=0 | COVERAGE 146/377 = 38.7 % | register §1.-274
+<!-- repo-head: 4489075d, tree DIRTY and UNCOMMITTED | written: 2026-09-03 (rewritten after L22R: rows 2.1/2.2 built, measured, REVERTED; R8 filed)
+     twin: endo 357 (aux 67) | exo 121 | param 715 | mod_sha1 e3072754ea41 (unchanged since ladder row 1.7)
+     REGIME=0 | COVERAGE 146/377 = 38.7 % | register §1.-287
      ⚠ Check W FAILS BY DESIGN — the SEALED record, REFERRED UP. Not a defect to fix. -->
 
 <!-- PRODUCTION model stamp (model_facts.py --stamp; its `repo-head` is the vintage of the
@@ -45,17 +45,40 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 
 | | value | re-verify with |
 |---|---|---|
-| head | `b3f98b4e`. ⚠⚠ **TREE IS DIRTY AND NOTHING IS COMMITTED** — reports, register, driver and the `phase_c_2026-09-02/` deliverables. **The human commits.** | `git status && git log --oneline -5` |
-| twin | `endo 358 (aux 68) \| exo 121 \| param 713 \| mod_sha1 9e5ba48a39e6` | `python3 dd_twin/aux/check_repoint_readiness.py` |
-| coverage | **146/377 = 38.7 %** | `python3 dd_twin/aux/check_coverage.py` |
-| guards | **17 guards.** `X` 1 OPEN (`S4:beta_ct`, the CORRECT state); `Z` FAIL **28** (pinned by design); ⚠ **`W` FAIL — SEALED record, REFERRED UP, NOT A DEFECT** | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| battery | **`AG2`, 0 ABORTS** (STAGE 3a landed). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/AG2.done` |
+| head | `4489075d`. ⚠⚠ **TREE IS DIRTY AND NOTHING IS COMMITTED** — the whole ECB-audit PHASE 0 and PHASE 1 (§1.-275..-284), the audit folder, `research/ecb_ladder_2026-09-02/`, the refreshed `rb3a` archive, two new guards, and 2026-09-03's rows 2.1/2.2 (three builds, three reverts, four restore batteries, §1.-285..-287 — the MODEL is back at row 1.7's state; the preregs, archives, the `AU_PI_C` shadow instrument, `refresh_before.sh` and the register entries are the deliverable). **The human commits.** | `git status && git log --oneline -5` |
+| twin | `endo 357 (aux 67) \| exo 121 \| param 715 \| mod_sha1 e3072754ea41` — row 1.7's model, **unchanged**: every 2026-09-03 stage was reverted and each restore was proven bit-identical (145 legs IDENTICAL to `equivalence_legs_BEFORE_2_1.csv` on `L21R`, `L21S`, `L22R`) | `python3 dd_twin/aux/check_repoint_readiness.py` |
+| coverage | **146/377 = 38.7 %** (unchanged — Phase 0 changed no equation) | `python3 dd_twin/aux/check_coverage.py` |
+| guards | **19 guards** (O and BR added 2026-09-02). `X` 1 OPEN (`S4:beta_ct`, the CORRECT state); `Z` FAIL **43** — all pinned OPEN (12 from row 0.1's newly scored legs, 3 lobe-order switches from row 1.6); **`BR` FAIL BY DESIGN on T1** (`au_s_pi`, closed by row 1.3); ⚠ **`W` FAIL — SEALED record, REFERRED UP, NOT A DEFECT** | `zsh dd_twin/aux/run_guard_sweep.sh` |
+| battery | **`L22R`, 0 ABORTS** — the last restore, token-identical to `L17B` (the row 1.7 closing pass) except the tag lines. The three stage batteries are `L21B` (joint composite + fold), `L21C` (fold alone), `L22A` (STAGE 3b), each archived beside its prereg. **R-B3(a) PASSES K0–K6** on the restored vintage (its K0 KILL on every stage battery is the per-vintage archive, refreshed by `research/dd_twin_rb3a_2026-08-22/refresh_before.sh` after a landing). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020**; **145 legs** | `dd_twin/L22R.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER-1 **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
-| ratchets | **TOTALGAP 100, INSIDE 11** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-274** | `research/open project issues.md` |
+| ratchets | **TOTALGAP 113, INSIDE 12** — RE-BASED at row 0.1 (old values kept in the pin); resumes downward from here | `python3 dd_twin/aux/check_equivalence.py` |
+| register | latest **§1.-287** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
+- ⛔⛔⛔ **2026-09-03: THREE CLEAN BUILDS WERE REVERTED ON ONE LEG, AND THE LEG IS PHASE 3's.** The row 2.1
+  JOINT stage (`L21B`, §1.-285), the fold alone (`L21C`, §1.-286) and STAGE 3b (`L22A`, §1.-287) each passed every
+  wall and control and each was reverted on clause 3 — twice on `eps_pibar_au/real_exchange_rate_pct` inverting
+  (+0.0086 → −0.010 against **+0.9186**, `T1:INVERTED`), once on a lobe-order switch 0.015 inside a hand ratio.
+  That RER leg is **±0.01 in EVERY state measured** because production's +0.92 is `alpha_s_uip·pv_i_uip`, the UIP
+  present value the twin lacks (rows 3.1/3.2). ⇒ **RULING R8 IS FILED** (ledger §8): clause 3's scope for a leg
+  whose certified channel is absent. **Under R8(a) both archived builds land as measured; under R8(b) Phase 3 comes
+  before the rest of Phase 2.** Do NOT re-build either stage before R8 is ruled — the builds are archived and
+  reproduce (`research/ecb_ladder_2026-09-02/PREREG_2_1_PI_M_THETA_RER_JOINT.md`, `PREREG_2_2_STAGE_3B_AU_PQ_REPOINT.md`).
+- ⭐⭐⭐ **STAGE 3b WORKS. IT WAS MEASURED AND THEN REVERTED (§1.-287).** With `diff(log(AU_PQ)) = AU_PI_AU/100 +
+  res_AU_PQ_C` the ToT→CPI leg goes **+0.0100 @Q12 → +0.2317 @Q1 against +0.1965 @Q1** — sign, impact quarter, 118 %
+  of magnitude — and `eps_s/cpi` −0.058 @Q10 → −0.300 @Q1 (cert −0.582 @Q1). §3.2a below is therefore CONFIRMED,
+  not pending: the object was the defect. It is one line and it is archived.
+- ⭐⭐ **THE JOINT COMPOSITE WORKS TOO (§1.-285):** frozen set EMPTY, coverage 147, TOTALGAP 112, INSIDE 13, the
+  standing `eps_pibar_au/policy_rate` sign miss CLOSED — reverted on the same RER leg. **T5 is re-sequenced to
+  land WITH row 3.2**; the §1.-266(11) reorder is re-proven on today's layout (WALL 1 6.5e-08) and the recipe in
+  the prereg's §1.1 is the one to lift. ⛔ `AU_PI_M` is STILL the frozen varexo; Check F still lists it EXPECTED.
+- ⭐ **BOTH BATTERIES NOW PRINT A SHADOW READ OF `AU_PI_C` BESIDE THE CPI LEGS** (REPORTED, NOT SCORED). Before 3b it
+  equals the scored leg to six decimals on every shock — that is the mechanical proof the twin's CPI IS the core,
+  not a defect in the instrument. After 3b it is the core beside the headline.
+- ⛔ **A CONTROL MAY NOT `pval()` A PARAMETER ANOTHER BLOCK COMPILES** (`L21A` died on `au_theta_rer_com` from
+  prices' `M_`). **Snapshot the exact pre-stage files before the first edit, and never launch a battery in the same
+  command as a guarded edit** — two restore batteries were mis-launched on a half-reverted tree and killed.
 - ✅ **PHASE C STEP 1 IS LANDED** (§1.-264): production's **seven-equation import-price block** is
   live — `AU_P_FUEL_AUD_L`, `AU_P_M_NE_STAR_L`, `AU_PI_M_NE`, `AU_P_M_NE_L`, `AU_P_M_E_STAR_L`,
   `AU_PI_M_E`, `AU_P_M_E_L`. Anything saying the twin has no import-price block is **stale**.
@@ -176,6 +199,38 @@ stages (§1.-259, §1.-263, §1.-265/-266) each produced a finding worth more th
 
 ---
 
+# §2A ⭐⭐⭐ THE ECB-MECHANICS AUDIT AND ITS LADDER (added 2026-09-02, after §1.-274)
+
+> **A five-audit assessment of the twin against ECB-BASE / FR-BDF / the AU models now exists at
+> `research/dd_twin_ecb_audit_2026-09-02/`.** Its `SYNTHESIS_AND_WORKFLOW.md` §7 is a seven-phase
+> ladder that CONTAINS this file's §3.2a (as stage 2.2) and §3.5 (as stage 2.1), and adds the
+> mechanical defects it verified (T1–T4: the `au_s_pi` ×100 bridge, the dwelling target's
+> `1/(1−rho)` factor, the `AU_G` double lag, the GDP identity), the financial/FX block, and the
+> three expectation regimes. **Its checklist is `WORKFLOW_STATUS.md` in the same folder, guarded by
+> Check O (`dd_twin/aux/check_workflow_status.py`, in the sweep).**
+>
+> **HOW TO RUN IT.** In a new session: *"read research/workflow_sep2.md §2A, then
+> research/dd_twin_ecb_audit_2026-09-02/SYNTHESIS_AND_WORKFLOW.md §7 and WORKFLOW_STATUS.md;
+> execute the lowest-numbered OPEN row whose dependencies are LANDED or RULED, under §6's prereg
+> discipline; update that row (status, battery tag, register §, date) in the SAME commit as the
+> register entry."* Phase 0 needs no battery; Phase 1 starts at 1.1.
+>
+> ⚠ **Ruling R7 in that ledger is open:** whether §7 SUPERSEDES this file's §3 ladder or annexes it.
+> Until ruled, the two agree on the next model stage (2.1 `AU_PI_M`+`theta_rer` jointly, then 2.2 =
+> STAGE 3b), so there is no conflict to resolve — but Phase 0 and Phase 1 of the audit ladder come
+> FIRST because they are cheaper and T1/T2 move the same legs 3b will be judged on.
+> ⛔ The SYNTHESIS is a dated finding and is never rewritten; the LEDGER is what gets updated.
+>
+> ✅ **PHASE 0 IS COMPLETE (2026-09-02, §1.-275..-277; batteries `L01A`/`L01B`).** Rows 0.1–0.6 all
+> LANDED: the leg map scores `AU_IG` and a year-ended CPI leg (12 new OPEN defects, 0 existing legs
+> moved); the class-band block prints at every battery (twin outside 20 of 36, production 17); six
+> stale disclosures restated; Check E gained a positive-liveness grammar (fired on both P12 sites);
+> **Check BR** (unit-class bridges) FAILS BY DESIGN on T1 until row 1.3; **R-B3(a) PASSES K0–K6 on a
+> correctly dated archive** (its 08-22 kill was on a stale archive — ruling R1 now has its evidence,
+> `FIN_DEFAULT` untouched); the shock matrix re-run at the pinned vintage closes P15 and carries a
+> sustained-G arm (GDP peak +1.137, INSIDE ECB-(RE)BASE's 1.15–1.24; inflation POSITIVE but ~7× too
+> small); the RDP has a Check-U-guarded class note. ✅ **Rows 1.1 (§1.-278, `L11A`) and 1.2a (§1.-279, `L12C`) LANDED; 1.2b (inventories) is a filed design. ⛔ **Row 1.3 BUILT, MEASURED, REVERTED (§1.-280, `L13A`): the ×100 bridge is right but the leg cannot land without the UIP PV counterweight — re-sequenced to Phase 3.** ⛔ **Row 1.4 also REVERTED (§1.-281, `L14A`): the ÷(1−ρ) factor on a STATIC target overshoots; T2 is a FORM question for row 2.3.** ✅ **Row 1.5 LANDED (§1.-282, `L15A`).** ✅ **Rows 1.6 (§1.-283, `L16B`) and 1.7 (§1.-284, `L17A`) LANDED — PHASE 1 CLOSED OUT (1.2b designed, 1.3/1.4 reverted with findings, 1.8 on R3).** **2026-09-03 (§1.-285..-287): row 2.1 BUILT TWICE AND REVERTED TWICE, row 2.2 BUILT AND REVERTED — every build clean, every revert on clause 3, every restore bit-identical. The one recurring kill is `eps_pibar_au/real_exchange_rate_pct` (±0.01 vs +0.92, channel absent until Phase 3) ⇒ RULING R8 filed. NEXT: rule R8 first. Under (a) land §1.-285's joint build then §1.-287's STAGE 3b, in that order, from their archives; under (b) go to Phase 3 rows 3.1/3.2 before any further Phase 2 CPI-chain stage (2.3–2.5 all touch it); row 2.6 (adjudications, supply-side cheap PORTs) is the one Phase 2 row that does not.**
+
 # §3 ⭐⭐⭐ DIAGNOSED, AND THE NEXT STAGE IS PRICED. **START AT §3.2a.**
 
 ## 3.0 ⭐⭐⭐ THE ANSWER — MEASURED ON A PRODUCTION RUN (§1.-272). **START HERE.**
@@ -222,6 +277,9 @@ and the peak statistic could not improve whatever they did to it.
 named the wrong leg.** The port is sound; the story attached to it was not.
 
 ## 3.2a ⭐⭐⭐ **STAGE 3b IS THE HEAD OF THE LADDER, AND IT IS ONE LINE.**
+
+> ⛔ **2026-09-03: BUILT, MEASURED (+0.2317 @Q1 against +0.1965 @Q1 on the acceptance leg), AND REVERTED on the
+> `eps_pibar_au/RER` clause-3 kill (§1.-287). Everything below is CONFIRMED by that battery; it lands on ruling R8.**
 
 ✅ **STAGE 2 (§1.-273)** built the FOOD and ENERGY components. ✅ **STAGE 3a (§1.-274, battery
 AG2)** built `AU_PI_C`, `AU_PI_AU_CORE` and `AU_PI_AU` — **the whole aggregate** — `endo 358

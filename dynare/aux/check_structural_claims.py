@@ -218,6 +218,17 @@ def main():
             print(f"  OK        line {i}: {subject} -- {note}")
 
     print(f"  claims checked: {checked}   unparseable (not judged): {unparsed}")
+    # ---- Section 2 (2026-09-02, ladder row 0.4 / P12): POSITIVE-LIVENESS claims ----
+    pos_fail, pos_checked, pos_unparsed = positive_liveness(lines, names, reader_pairs, verbose)
+    print(f"  positive-liveness claims checked: {pos_checked}   unparseable (not judged): {pos_unparsed}")
+    if pos_fail:
+        print(f"\n  *** {len(pos_fail)} FALSIFIED POSITIVE-LIVENESS CLAIM(S) (unpinned) ***")
+        for ln, subject, why in pos_fail:
+            print(f"    au_pac.mod:{ln} claims {subject} {why}")
+        print("\n  Either the comment is stale (fix the comment) or adjudicate it in "
+              "dynare/aux/liveness_claims_pin.txt (TICKETED <key> | <ticket>).")
+        if not failures:
+            return 1
     if failures:
         print(f"\n  *** {len(failures)} FALSIFIED CLAIM(S) ***")
         for ln, name, (reached, at) in failures:
@@ -230,5 +241,140 @@ def main():
     return 0
 
 
+# =====================================================================================
+# Section 2 -- POSITIVE-LIVENESS claims (2026-09-02, dd-twin ECB-audit ladder row 0.4; P12).
+# Check E's original grammar judges ABSENCE claims ("X feeds nothing live"). The 2026-09-02 audit
+# (research/dd_twin_ecb_audit_2026-09-02/E_production_errors_vs_ecb.md, P12) found the mirror
+# class in au_pac.mod's own comments: POSITIVE claims that name consumers the graph does not have --
+# ":2951 rev_res_gap 'Feeds ONLY gov_debt_res'" while it also feeds b_G, w_G_res and tau_G_res, and
+# ":2348 piQ_dom 'Consumed by food/trimmed-mean/pi_c SR'" while only rw_gap and pi_au_trim read it.
+# GRAMMAR (deliberately narrow, so it has no false positives; a phrase it cannot resolve is
+# reported UNPARSED, never judged):
+#   "<subject> ... feeds ONLY <X>"          direct readers of <subject> must be exactly {<X>}
+#   "consumed by A/B/C" / "read (only) by A/B/C"   every token that resolves to a declared name
+#                                            must be a direct reader; with "only", the readers must
+#                                            be a subset of the named set. Tokens that are not
+#                                            declared names (e.g. "food", "SR") are listed as
+#                                            unresolved and do not fail on their own.
+# SUBJECT: the LHS of the equation on the same line; for a comment-only line, the nearest
+# preceding [name='...'] tag (the :2348 shape, where the comment block sits between tag and
+# equation). A RETRACTION line (Check E's own RETRACTION_RE) is never judged.
+# RATCHET (the Check M / J / Z doctrine): a falsified claim FAILS unless liveness_claims_pin.txt
+# carries a line `TICKETED | <key> | <ticket>` (a known-false claim, production ticket filed) or
+# `TRUE | <key> | <reason>` (the claim HOLDS through something this grammar cannot see, e.g. a
+# @#define macro indirection) for it, where <key> is the first 10 hex of the
+# sha1 of the normalised comment text -- keyed on TEXT, not line number, so the pin survives
+# edits elsewhere in the file. A TICKETED claim is printed every run and never re-flagged; the
+# guard fires on the NEXT one. dynare/ is READ-ONLY for the twin programme, so the two P12 sites
+# are TICKETED (production ticket P12) rather than edited here.
+# CONTROLS: --controls runs three synthetic cases that must produce the stated verdicts.
+import hashlib
+POS_ONLY_RE = re.compile(r'\bfeeds\s+only\s+([A-Za-z_][A-Za-z0-9_]*)', re.I)
+POS_BY_RE   = re.compile(r'\b(?:consumed|read|used)\s+(only\s+)?by\s+([A-Za-z_][A-Za-z0-9_/,&+ -]{0,90})', re.I)
+LIVENESS_PIN = os.path.join(REPO, 'dynare', 'aux', 'liveness_claims_pin.txt')
+
+def _key(comment):
+    return hashlib.sha1(re.sub(r'\s+', ' ', comment.strip()).encode('utf-8')).hexdigest()[:10]
+
+def _load_liveness_pin():
+    pin = {}
+    if not os.path.isfile(LIVENESS_PIN):
+        return pin
+    for line in open(LIVENESS_PIN, encoding='utf-8'):
+        t = line.strip()
+        if not t or t.startswith('#'):
+            continue
+        p = [x.strip() for x in t.split('|')]
+        if len(p) >= 2:
+            pin[p[1]] = (p[0], p[2] if len(p) > 2 else '')
+    return pin
+
+def positive_liveness(lines, names, reader_pairs, verbose=False, pin=None):
+    """Returns (failures, checked, unparsed). failures: (line, subject, why) for UNPINNED misses."""
+    pin = _load_liveness_pin() if pin is None else pin
+    fails, checked, unparsed = [], 0, 0
+    last_tag = None
+    for i, raw in enumerate(lines, 1):
+        tagm = NAME_TAG_RE.search(raw)
+        if tagm:
+            last_tag = tagm.group(1)
+        if '//' not in raw:
+            continue
+        code, comment = raw.split('//', 1)
+        m_only = POS_ONLY_RE.search(comment)
+        m_by = POS_BY_RE.search(comment)
+        if not (m_only or m_by):
+            continue
+        if RETRACTION_RE.search(comment):
+            continue
+        lhsm = LHS_RE.match(code)
+        subject = lhsm.group(1) if lhsm else (last_tag if not code.strip() else None)
+        if subject is None or subject not in names:
+            unparsed += 1
+            if verbose:
+                print(f"  UNPARSED  line {i}: positive-liveness claim with no resolvable subject")
+            continue
+        readers = sorted({lhs for _, lhs in reader_pairs.get(subject, [])})
+        why = None
+        if m_only:
+            named = {m_only.group(1)}
+            if named != set(readers):
+                why = (f"feeds ONLY {m_only.group(1)}, but its direct readers are "
+                       f"{{{', '.join(readers) or 'nothing'}}}")
+        else:
+            only = bool(m_by.group(1))
+            toks = [t.strip() for t in re.split(r'[/,&+]|\band\b', m_by.group(2)) if t.strip()]
+            toks = [t.split()[0] for t in toks if t.split()]
+            resolved = [t for t in toks if t in names]
+            unresolved = [t for t in toks if t not in names]
+            if not resolved:
+                unparsed += 1
+                if verbose:
+                    print(f"  UNPARSED  line {i}: 'consumed by' names no declared variable ({', '.join(toks)})")
+                continue
+            missing = [t for t in resolved if t not in readers]
+            extra = [r for r in readers if r not in resolved] if only else []
+            if missing or extra:
+                why = (f"is consumed by {{{', '.join(resolved)}}}"
+                       + (f" (unresolved tokens: {', '.join(unresolved)})" if unresolved else '')
+                       + f", but its direct readers are {{{', '.join(readers) or 'nothing'}}}"
+                       + (f" -- named but NOT a reader: {', '.join(missing)}" if missing else '')
+                       + (f" -- reader NOT named under 'only': {', '.join(extra)}" if extra else ''))
+        checked += 1
+        if why is None:
+            if verbose:
+                print(f"  OK        line {i}: {subject} positive-liveness claim holds")
+            continue
+        key = _key(comment)
+        if key in pin and pin[key][0] in ('TICKETED', 'TRUE'):
+            print(f"  {pin[key][0]:<9} line {i}: {subject} {why}  [pin {key}: {pin[key][1]}]")
+            continue
+        fails.append((i, subject, why + f"  [pin key {key}]"))
+    return fails, checked, unparsed
+
+def _controls():
+    names = {'a', 'b', 'c', 'd'}
+    rp = {'a': [(10, 'b'), (11, 'c')]}
+    ok = True
+    L = ["\t[name='a']", "\ta = d;   // feeds ONLY b"]
+    f, n, u = positive_liveness(L, names, rp, pin={}); c1 = (len(f) == 1)
+    print(f"  C1 'feeds ONLY b' while readers are {{b,c}} -> FAIL : {c1}"); ok &= c1
+    L = ["\ta = d;   // consumed by b/c"]
+    f, n, u = positive_liveness(L, names, rp, pin={}); c2 = (len(f) == 0 and n == 1)
+    print(f"  C2 'consumed by b/c' with readers {{b,c}} -> holds : {c2}"); ok &= c2
+    L = ["\ta = d;   // consumed by d/food"]
+    f, n, u = positive_liveness(L, names, rp, pin={}); c3 = (len(f) == 1)
+    print(f"  C3 'consumed by d/food' where d is not a reader -> FAIL : {c3}"); ok &= c3
+    L = ["\ta = d;   // feeds ONLY b"]
+    f, n, u = positive_liveness(L, names, rp, pin={_key(' feeds ONLY b'): ('TICKETED', 'P-test')}); c4 = (len(f) == 0)
+    print(f"  C4 the same claim TICKETED in the pin -> not re-flagged : {c4}"); ok &= c4
+    return ok
+
 if __name__ == '__main__':
+    if '--controls' in sys.argv:
+        print('POSITIVE-LIVENESS CONTROLS (each must fire as stated):')
+        okc = _controls()
+        print('CONTROLS: ' + ('ALL FIRE' if okc else 'A CONTROL DID NOT FIRE -- the guard is not shipped'))
+        if not okc:
+            sys.exit(2)
     sys.exit(main())

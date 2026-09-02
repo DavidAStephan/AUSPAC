@@ -307,8 +307,6 @@ AU_P_FUEL_USD_L
 // unread exogenous is a HARD Dynare ERROR, which is the free liveness check that proves the
 // repoint reached every reader rather than most of them.
 AU_YHAT_NM_DEM
-AU_YER
-AU_COE
 AU_W
 AU_PROD_TR
 AU_RKB_GAP
@@ -901,8 +899,12 @@ model;
   diff(log(AU_PQ_NM)) = au_ecm_pac_pq*(AU_PQ_TARGET(-1) - log(AU_PQ_NM(-1)))
   + au_pq_pac_L1*diff(log(AU_PQ_NM(-1)))
   + pac_expectation(pac_pq)
-  + au_pq_ulc_sr*diff(log(AU_COE/AU_YER))
-  - au_pq_ulc_sr*AU_PIBAR/100
+  // ⭐ LADDER ROW 1.6 / T6 (2026-09-03, PREREG_1_6_ULC_REGRESSOR.md): the ULC leg reads AU_PIW_GAP,
+  // which IS production's object, 100*(dln_ulc - pibar_au) with dln_prod = TREND productivity
+  // (au_pac.mod:2676-2679); /100 is the percent -> fraction bridge, visible. [superseded] the two
+  // lines "+ au_pq_ulc_sr*diff(log(AU_COE/AU_YER)) - au_pq_ulc_sr*AU_PIBAR/100" netted REALISED
+  // productivity (B §A.1.1). The coefficient is unchanged (PORTED gamma_ulc_nm).
+  + au_pq_ulc_sr*AU_PIW_GAP/100
   // ⛔⛔ M5 STEP E: NOT REPOINTED, REFUSED ON A MEASUREMENT -- and this is the leg the
   // AU_PQ_HAT comment above flagged as "open to the same objection". Production's :2211 reads
   // (yhat_nm_dem/w_qn_nm)*b2_pQ and au_pq_ygap_sr already folds /w_qn_nm/100 (prices.m:56).
@@ -963,11 +965,15 @@ model;
   //  (1) b_ECM_pc*(p_C_star_level(-1) - p_C_level(-1)) is DROPPED, so this row is PARTIAL and
   //      not PORT. Production's anchor (au_pac.mod:2306) is
   //      (1-omega_pc)*pQ_level_nm + omega_pc*p_M_ne_level, and p_M_ne_level (:3059) accumulates
-  //      the NON-ENERGY import price. The twin's AU_P_M_L is production's p_M_level (:2302),
-  //      which accumulates the COMPOSITE pi_m -- a DIFFERENT object. Substituting a composite
-  //      into a LEVEL ANCHOR is the mining-pcom_gap error class (Check N's stated limit), so the
-  //      leg is dropped under trap 11's boundary: drop only when an object CANNOT exist, and say
-  //      so. b_ECM_pc = 0.03 is NOT zero, so this is a real debt, not a cosmetic one.
+  //      the NON-ENERGY import price. [RESTATED 2026-09-02, ladder row 0.4; B §A.3.1 / SYNTHESIS
+  //      §2.2] The CONSTRUCTIBILITY ground that stood here -- "the twin's AU_P_M_L is production's
+  //      p_M_level (:2302), which accumulates the COMPOSITE pi_m -- a DIFFERENT object ... drop only
+  //      when an object CANNOT exist" -- is STALE: AU_P_M_NE_L, production's p_M_ne_level, EXISTS
+  //      since PHASE C STEP 1 (§1.-264), so the anchor IS constructible. The OPERATIVE ground is
+  //      §1.-268: the full pi_c port INCLUDING this leg was BUILT, MEASURED and REVERTED on a sign
+  //      flip of eps_tot_perm/cpi_inflation_qtr_pp; the leg returns with ladder row 2.1/2.2, where
+  //      the kill clause is re-pointed to AU_PI_C. b_ECM_pc = 0.03 is NOT zero, so this is a real
+  //      debt, not a cosmetic one.
   //  (2) production's import leg is pi_m_ne; the twin has only the COMPOSITE AU_PI_M. This is a
   //      SUBST inside a rate equation, which is survivable in a way (1) is not -- the composite
   //      and the non-energy rate share a mean and a sign -- but it is still a substitution.
@@ -1236,6 +1242,7 @@ model;
   // law, which is the acceptance test for the .m/.mod replication rule.
   [name='AU_PCM_AUD_L']
   AU_PCM_AUD_L = AU_PCM_F_L + AU_E_L;
+
 
   // ======================================================================
   // ⭑⭑⭑ [C] PHASE C STEP 1 (2026-09-02) — PRODUCTION'S IMPORT-PRICE BLOCK.

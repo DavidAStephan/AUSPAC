@@ -508,6 +508,7 @@ LSTARl = NSTARl .* exp(HRS_TR);                                % trend labour in
 POPl       = (1000/PER_MILLION) * 100 * LFl ./ LFPRl;        % persons -> MILLIONS
 AU_POP_L   = align_on(lk, log(POPl), mk);                    % log population, millions
 au_rho_hd  = 0.714;                                          % au_pac.mod:2533, PORTED not estimated
+au_g_pop   = pprod('g_pop');                                 % ladder row 1.5 / T9: population drift (%/q), READ; saved to supply_calib.mat
 
 AU_UBAR    = align_on(lk, UBARl,        mk);
 AU_NSTAR_L = align_on(lk, log(NSTARl),  mk);
@@ -663,7 +664,15 @@ end
 % The scarcity gap itself, production's law evaluated on the twin's own data (§1.-96).
 % Written as ONE diff of a difference — dlog(POP/KH) — which is also the single-unary-op
 % form blocks/supply.mod must use (the §1.-73/§1.-78 preprocessor-abort shape).
-hdrv       = [NaN; diff(AU_POP_L - log(AU_KH))];             % dln_pop - dln_k_dw
+% ladder row 1.5 / T9 (2026-09-02): DEVIATIONS from each drift, as production's drivers are
+% (dln_pop_bar is a deviation AR, :3333; dln_k_dw accumulates dln_ih - g_ih, :2525), so the
+% steady state is 0. [superseded] raw diff(AU_POP_L - log(AU_KH)), SS = (g_pop - g_kh)/(1-rho).
+hdrv       = [NaN; (diff(AU_POP_L) - au_g_pop/100) - (diff(log(AU_KH)) - pprod('g_ih')/100)];   % (dln_pop - g_pop) - (dln_k_dw - g_ih)
+% CONTROL L15-C1 (can be seen to fail): on a synthetic input growing at exactly the two drifts the
+% recursion below is identically 0.
+hd_ctl = zeros(12,1); hd_in = zeros(12,1);
+for t = 2:12, hd_ctl(t) = au_rho_hd*hd_ctl(t-1) + hd_in(t); end
+assert(max(abs(hd_ctl)) == 0, 'build_dbase: CONTROL L15-C1 FAILED');
 AU_HD_GAP  = nan(size(hdrv));
 okhd       = find(isfinite(hdrv));
 if ~isempty(okhd)
@@ -739,7 +748,7 @@ AU_QN_NM_L   = log(au_ces_gamma) + AU_ELS_L ...
 % series were BUILT with and the constants the model SOLVES with cannot diverge.
 au_ces_gamma_l = log(au_ces_gamma);
 save(fullfile(root, 'supply_calib.mat'), 'delta_k', 'delta_h', 'sigma_nm', 'alpha_nm', ...
-     'au_ces_gamma_l', 'au_rho_hd', 'au_g_world');   % M5 STEP A: au_g_world is a DECLARED
+     'au_ces_gamma_l', 'au_rho_hd', 'au_g_pop', 'au_g_world');   % au_g_pop: ladder row 1.5. M5 STEP A: au_g_world is a DECLARED
      % normalisation (see the AU_WDR_DD block above), so it ships from the SAME one source as
      % the constants the series were built with. A second hand-copy is what this file exists
      % to prevent.
@@ -771,7 +780,9 @@ supply_construction_report(root, T.date, AU_U_OBS, AU_UBAR, AU_U_OBS - AU_UBAR, 
 % outside the AU_YER identity. The moment AU_REST_DEM becomes behavioural, or a fiscal
 % block ships public investment as an AU_YER component, public GFCF is in the identity
 % twice.
-AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU_G;
+% ladder row 1.2a / T4 (2026-09-02): net AU_IG too, so public GFCF leaves the remainder and the
+% identity AU_YER = C + IB_M + IB_NM + IH + X - M + G + IG + REST stays EXACT on data (WALL 2).
+AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU_G - AU_IG;
 
 % ======================================================================
 % THE IMPORT-CONTENT-WEIGHTED FINAL-DEMAND INDEX (register §1.-78).

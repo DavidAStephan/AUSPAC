@@ -114,6 +114,7 @@ for fn = fieldnames(port_m)'
     port_ok = port_ok && abs(pval(fn{1}) - port_m.(fn{1})) < 1e-12;
 end
 
+
 % ======================================================================
 % THE TARGET ELASTICITY — free first, then imposed (§1.-78 doctrine, unchanged).
 % PASS 1, FREE on the weighted index.

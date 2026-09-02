@@ -57,7 +57,7 @@ T  = 200;
 [init, innov0, exon, last, bdesc] = twin_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 rs   = (last+1):(last+T);
-LEGS = shock_legs(rs);
+[LEGS, SHADOW] = shock_legs(rs);   % SHADOW: ladder row 0.1 -- printed beside a NULL leg, never scored
 S    = shock_defs('equivalence');
 frep('\nTWIN BASELINE (READ): T = %d from %s ; res_carry ''%s''/%d ; trend %s\n', T, char(last+1), ...
      bdesc.res_carry, bdesc.res_window, string(bdesc.trend));
@@ -69,7 +69,8 @@ SH = struct('consumption_pct', sim0.AU_HH_COR(last+1).data/Y0, ...
             'dwelling_investment_pct', sim0.AU_IH(last+1).data/Y0, ...
             'govt_consumption_pct', sim0.AU_G(last+1).data/Y0, ...
             'exports_pct', sim0.AU_X(last+1).data/Y0, ...
-            'imports_pct', -sim0.AU_M(last+1).data/Y0);
+            'imports_pct', -sim0.AU_M(last+1).data/Y0, ...
+            'govt_investment_pct', sim0.AU_IG(last+1).data/Y0);   % ladder row 1.2a: AU_IG is in the identity
 frep('GDP DECOMPOSITION SHARES (launch quarter, twin, used on BOTH sides — disclosed): C %.3f IB %.3f IH %.3f G %.3f X %.3f M %.3f\n', ...
      SH.consumption_pct, SH.business_investment_pct, SH.dwelling_investment_pct, SH.govt_consumption_pct, SH.exports_pct, -SH.imports_pct);
 
@@ -77,14 +78,17 @@ frep('GDP DECOMPOSITION SHARES (launch quarter, twin, used on BOTH sides — dis
 OWN = containers.Map( ...
  {'gdp_pct','consumption_pct','business_investment_pct','dwelling_investment_pct','govt_consumption_pct', ...
   'exports_pct','imports_pct','unemployment_rate_pp','unemployment_gap_pp','cpi_inflation_qtr_pp', ...
-  'policy_rate_ann_pp','policy_rate_qtr_pp','real_exchange_rate_pct'}, ...
+  'policy_rate_ann_pp','policy_rate_qtr_pp','real_exchange_rate_pct', ...
+  'govt_investment_pct','cpi_inflation_yy_pp'}, ...
  {'identity','ported:consumption','ib_nm','housing','fiscal','exports','imports','employment','employment','pQ', ...
-  'policy','policy','financial'});
+  'policy','policy','financial', ...
+  'fiscal','pQ'});   % ladder row 0.1: the two legs un-NULLed / added on 2026-09-02
 BLOCKS = {'mining','ib_nm','employment','housing','pQ','wages','exports','imports','fiscal','policy','financial','supply','belief-architecture','consumption-remainder','yhat_nm'};
 
 tot = struct('inside',0,'near',0,'pd',0,'up',0,'null',0,'negl',0,'esc',0,'defect',0,'legs',0,'objm',0);
 UPC = containers.Map(BLOCKS, num2cell(zeros(1,numel(BLOCKS))));
 DEF = {}; ROWS = {}; LOB = {};   % LOB: §3.1 biphasic sweep, REPORT-ONLY (nothing here reaches a verdict)
+CB = struct();                   % ladder row 0.2: per-shock (twin, cert) reference values for the class-band block, REPORT-ONLY
 
 for k = 1:numel(S)
     sh = S(k);
@@ -95,6 +99,7 @@ for k = 1:numel(S)
     frep('================================================================================\n');
     frep('  certified normalisation : %s -> %+.4f ; twin instrument %s [%s]\n', string(ixr.normalised_to), target, strjoin(sh.exo,' + '), sh.kind);
     C = readtable(fullfile(csvdir, [sh.cert '.csv'])); C = C(C.regime == 0, :); HC = height(C);
+    C = shock_cert_derived(C);   % ladder row 0.1: appends cpi_inflation_yy_pp (carries CONTROL L01-C1)
 
     % two-pass normalisation (P40 §2(3))
     % ⚠⚠ THE PASS-1 PROBE SCALE STEPS DOWN (P66). It was fixed at 1.0, which is not an
@@ -149,6 +154,14 @@ for k = 1:numel(S)
     end
 
     % ---- pass A: every leg's raw measurement ----
+    % CONTROL L01-C2 (ladder row 0.1): the twin-side year-ended leg IS the 4-quarter sum of the
+    % twin-side quarterly leg, to 1e-12 -- the two rows of the map are built from the same dpi.
+    jq = find(strcmp(LEGS(:,1),'cpi_inflation_qtr_pp'),1); jy = find(strcmp(LEGS(:,1),'cpi_inflation_yy_pp'),1);
+    if ~isempty(jq) && ~isempty(jy)
+        xq = LEGS{jq,3}(s1, sim0); xy = LEGS{jy,3}(s1, sim0);
+        xe = arrayfun(@(t) sum(xq(max(1,t-3):t)), (1:numel(xq))');
+        assert(max(abs(xy - xe)) < 1e-12, 'CONTROL L01-C2 FAILED on %s: twin y/y is not the 4-sum of twin qtr', sh.cert);
+    end
     M = struct();
     for j = 1:size(LEGS,1)
         cname = LEGS{j,1}; cv = C.(cname); [~, cq] = max(abs(cv)); cp = cv(cq); clr = cv(end);
@@ -185,6 +198,12 @@ for k = 1:numel(S)
         if m.null
             tot.null = tot.null + 1; v = 'NULL'; why = 'no twin counterpart, NAMED';
             frep('  %-30s %+10.6f @Q%-4d      <NULL>                                     NULL LEG, NAMED\n', cname, C.(cname)(m.cq), m.cq);
+            % ladder row 0.1: the SHADOW read -- the ruled substitute, PRINTED and NOT SCORED (R2 open)
+            sj = find(strcmp(SHADOW(:,1), cname), 1);
+            if ~isempty(sj)
+                xs = SHADOW{sj,3}(s1, sim0); [~, sq] = max(abs(xs));
+                frep('  %30s   shadow %-44s %+10.6f @Q%-4d  REPORTED, NOT SCORED\n', '', SHADOW{sj,2}, xs(sq), sq);
+            end
             ROWS(end+1,:) = {sh.cert, cname, NaN, m.cq, NaN, NaN, '', NaN, NaN, v, why}; %#ok<SAGROW>
             continue
         end
@@ -218,8 +237,20 @@ for k = 1:numel(S)
         frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\n', cname, m.cert, qtag(m,HC), m.twin, m.tq, ...
              ternary(m.sign,'ok','MISS'), dqtag(m), lrtag(m), v);
         if ~m.inside, frep('  %30s   tiers missed %-4s : %s\n', '', m.need, wrapt(why, 80, 38)); end
+        % ladder row 2.1: a registered SHADOW is printed beside a SCORED leg as well (the CORE read on
+        % the CPI legs) -- REPORTED, NOT SCORED: nothing below this line reads xs2.
+        sj2 = find(strcmp(SHADOW(:,1), cname), 1);
+        if ~isempty(sj2)
+            xs2 = SHADOW{sj2,3}(s1, sim0); [~, sq2] = max(abs(xs2));
+            frep('  %30s   shadow %-44s %+10.6f @Q%-4d  REPORTED, NOT SCORED\n', '', SHADOW{sj2,2}, xs2(sq2), sq2);
+        end
         ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.twin, m.tq, m.need, m.dq, m.lr, v, why}; %#ok<SAGROW>
         LOB{end+1,1} = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL); %#ok<SAGROW>
+    end
+    % ladder row 0.2: keep every scored leg's reference values (peak, or level-at-horizon on a permanent shock)
+    for j = 1:size(LEGS,1)
+        mm = M.(LEGS{j,1}); if mm.null, continue, end
+        CB.(sh.cert).(LEGS{j,1}) = struct('twin', mm.twin, 'tq', mm.tq, 'cert', mm.cert, 'cq', mm.cq, 'ph_un', mm.ph_un);
     end
 end
 
@@ -247,6 +278,43 @@ frep('     the port sessions must drive down. Nothing here is conformance eviden
 bl = ''; for b = 1:numel(BLOCKS), if UPC(BLOCKS{b}) > 0, bl = [bl sprintf('%s %d, ', BLOCKS{b}, UPC(BLOCKS{b}))]; end, end %#ok<AGROW>
 frep('\nEQUIVALENCE (DIAGNOSTIC): INSIDE %d; NEAR %d; ATTRIBUTED-LEDGER %d; ATTRIBUTED-UNPORTED %d [%s]; NULL %d; DEFECT %d\n', ...
      tot.inside, tot.near, tot.pd, tot.up, strtrim(regexprep(bl, ', $', '')), tot.null, tot.defect);
+% ===================================================================================
+% LADDER ROW 0.2 (2026-09-02): THE CLASS-BAND COMPARATOR BLOCK — WARNINGS ONLY, NO FLAG
+% ===================================================================================
+% Bands READ from parity/class_bands.txt (transcribed from the 2026-09-02 ECB-audit, D §2), in
+% the certified leg's own units at the certified normalisation. INSIDE / OUTSIDE / NA is PRINTED
+% beside the twin's and production's reference values and NOTHING is computed from it: this block
+% cannot change a verdict, a token, a ratchet or a pin (CLAUDE.md, comparator bands are warnings).
+% The test for which kind a number is: does a gate compute pass/fail from it? Here, nothing does.
+frep('\n\n================================================================================\n');
+frep('CLASS BANDS (ladder row 0.2) — the reference-model range per leg, D §2. WARNINGS, NO FLAG.\n');
+frep('================================================================================\n');
+frep('  band = range spanned by FR-BDF 2019/2026, ECB-BASE, ECB-(RE)BASE, MARTIN, DINGO, RSH on that\n');
+frep('  leg (parity/class_bands.txt). A leg OUTSIDE its band is a disclosure obligation, not a defect;\n');
+frep('  twin and PRODUCTION are both shown so an inherited miss is visible as inherited.\n');
+frep('  ⚠ a band on cpi_inflation_yy_pp is the YEAR-ENDED object and is never applied to the q/q leg.\n\n');
+frep('  %-13s %-24s %-18s %-22s %-9s %-22s %s\n', 'shock', 'leg', 'class band', 'TWIN', 'verdict', 'PRODUCTION (cert)', 'verdict');
+frep('  %s\n', repmat('-',1,118));
+cbf = fullfile(root, 'parity', 'class_bands.txt');
+cbL = strsplit(fileread(cbf), newline); ncb = 0; nout = 0; nout_p = 0;
+for q = 1:numel(cbL)
+    ln = strtrim(cbL{q}); if isempty(ln) || ln(1) == '#', continue, end
+    pp = strtrim(strsplit(ln, '|')); if numel(pp) < 5, continue, end
+    csh = pp{1}; cleg = pp{2}; lo = str2double(pp{3}); hi = str2double(pp{4});
+    base = regexprep(cleg, '@.*$', ''); tagb = regexprep(cleg, '^[^@]*', '');
+    if strcmp(base, 'i10y_ann_pp'), continue, end     % read by monetary_irf.m, not a certified leg
+    bandtxt = sprintf('%s..%s', num2str(lo), num2str(hi));
+    if ~isfield(CB, csh) || ~isfield(CB.(csh), base)
+        frep('  %-13s %-24s %-18s %-22s %-9s %-22s %s\n', csh, cleg, bandtxt, '(not scored)', 'NA', '', 'NA'); continue
+    end
+    r = CB.(csh).(base); ncb = ncb + 1;
+    vt = band_verdict(r.twin, lo, hi); vp = band_verdict(r.cert, lo, hi);
+    if strcmp(vt, 'OUTSIDE'), nout = nout + 1; end
+    if strcmp(vp, 'OUTSIDE'), nout_p = nout_p + 1; end
+    frep('  %-13s %-24s %-18s %+10.4f @Q%-8d %-9s %+10.4f @Q%-8d %s%s\n', csh, cleg, bandtxt, r.twin, r.tq, vt, r.cert, r.cq, vp, ternary(isempty(tagb), '', ['  <- ' tagb(2:end) ' band']));
+end
+frep('\n  %d leg-bands read; TWIN outside %d, PRODUCTION outside %d. NO FLAG IS COMPUTED FROM THIS BLOCK.\n', ncb, nout, nout_p);
+
 % ===================================================================================
 % §3.1 THE BIPHASIC LOBE SWEEP — DIAGNOSTIC, REPORT-ONLY, AND IT SCORES NOTHING
 % ===================================================================================
@@ -446,7 +514,7 @@ cands = {}; how = '';
 own = OWN(leg);
 switch leg
   case 'gdp_pct'
-    comps = {'consumption_pct','business_investment_pct','dwelling_investment_pct','govt_consumption_pct','exports_pct','imports_pct'};
+    comps = {'consumption_pct','business_investment_pct','dwelling_investment_pct','govt_consumption_pct','govt_investment_pct','exports_pct','imports_pct'};
     q = m.cq; if m.ph_un, q = numel(m.certpath); end
     contrib = zeros(1,numel(comps));
     for c = 1:numel(comps)
@@ -590,4 +658,10 @@ if r.cross,       f{end+1} = '⭑ CROSS-CANDIDATE'; end
 if ~isempty(r.t1lab), f{end+1} = ['T1:' r.t1lab]; end
 if m.ph_un,       f{end+1} = 'LEVEL-AT-HORIZON'; end
 r.flag = strjoin(f, ' ');
+end
+function v = band_verdict(x, lo, hi)
+% ladder row 0.2: INSIDE if lo <= x <= hi with an open side where the file says NA; NA if x is not finite.
+if ~isfinite(x), v = 'NA'; return, end
+okl = isnan(lo) || x >= lo; okh = isnan(hi) || x <= hi;
+if okl && okh, v = 'INSIDE'; else, v = 'OUTSIDE'; end
 end

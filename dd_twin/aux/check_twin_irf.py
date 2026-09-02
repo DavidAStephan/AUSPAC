@@ -229,9 +229,11 @@ def authority():
         m = re.search(r'TIER 1 STRUCTURAL \(BLOCKS\)\s+sign\s+PASS (\d+) / MISS (\d+)', t)
         if m:
             A[('sb', 't1pass')] = (float(m.group(1)), None)
+            A[('sb', 't1n')] = (float(m.group(1)) + float(m.group(2)), None)   # decidable set, DERIVED (ladder row 0.1 grew it 83 -> 92)
         m = re.search(r'TIER 2 PHASE\s+\(BLOCKS\)\s+peak quarter\s+PASS (\d+) / MISS (\d+)', t)
         if m:
             A[('sb', 't2pass')] = (float(m.group(1)), None)
+            A[('sb', 't2n')] = (float(m.group(1)) + float(m.group(2)), None)
         m = re.search(r'^  gdp_pct\s+\+0\.962798 Q200 level\s+(%s) @Q' % NUM, t, re.M)
         if m:
             A[('sb', 'pop gdp lr')] = (float(m.group(1)), None)
@@ -264,6 +266,21 @@ def authority():
         m = re.search(r'over Q1-200 = (%s)' % NUM, t)
         if m:
             A[('pa', 'p43a resid')] = (float(m.group(1)), None)
+
+    # ---- ladder row 0.2/0.6 (2026-09-02): the CLASS BANDS block (equivalence_report.txt) ----
+    # Comparator numbers quoted in the RDP's twin class note are READ from the block the battery
+    # prints; the block computes no flag, and neither does this -- it only keeps the prose honest.
+    t = rd('parity/equivalence_report.txt')
+    if t is None:
+        missing.append('parity/equivalence_report.txt')
+    else:
+        m = re.search(r'(\d+) leg-bands read; TWIN outside (\d+), PRODUCTION outside (\d+)\.', t)
+        if m:
+            A[('cb', 'n')] = (float(m.group(1)), None); A[('cb', 'twin out')] = (float(m.group(2)), None)
+            A[('cb', 'prod out')] = (float(m.group(3)), None)
+        m = re.search(r'^  eps_i\s+cpi_inflation_yy_pp@RBA\s+\S+\s+(%s) @Q(\d+)\s+(\w+)\s+(%s) @Q(\d+)\s+(\w+)' % (NUM, NUM), t, re.M)
+        if m:
+            A[('cb', 'rba twin')] = (float(m.group(1)), int(m.group(2))); A[('cb', 'rba cert')] = (float(m.group(4)), int(m.group(5)))
 
     # ---- WALL T7, the projection output-gap level (tot_parking_report.txt) -----------
     t = rd('parity/tot_parking_report.txt')
@@ -360,15 +377,19 @@ REGISTRY = [
     ('RDP twin param count', 'documentation/rdp/sections/S02_overview.tex',
      r'\\textbf\{(\d+) parameters\}, across thirteen blocks', ('twindim', 'param')),
     ('RDP parity T1 pass', 'documentation/rdp/sections/S02_overview.tex',
-     r'agrees on \\textbf\{(\d+)\} of 83 decidable legs', ('sb', 't1pass')),
+     r'agrees on \\textbf\{(\d+)\} of \d+ decidable legs', ('sb', 't1pass')),
+    ('RDP parity T1 n', 'documentation/rdp/sections/S02_overview.tex',
+     r'agrees on \\textbf\{\d+\} of (\d+) decidable legs', ('sb', 't1n')),
     ('RDP parity T1 miss', 'documentation/rdp/sections/S02_overview.tex',
      r'decidable legs and misses on \\textbf\{(\d+)\}', ('sb', 't1miss')),
     ('RDP parity T2 pass', 'documentation/rdp/sections/S02_overview.tex',
-     r'peak quarter\} agrees on \\textbf\{(\d+)\} of 74', ('sb', 't2pass')),
+     r'peak quarter\} agrees on \\textbf\{(\d+)\} of \d+', ('sb', 't2pass')),
+    ('RDP parity T2 n', 'documentation/rdp/sections/S02_overview.tex',
+     r'peak quarter\} agrees on \\textbf\{\d+\} of (\d+)', ('sb', 't2n')),
     ('RDP parity T2 miss', 'documentation/rdp/sections/S02_overview.tex',
-     r'of 74\s*and misses on \\textbf\{(\d+)\}', ('sb', 't2miss')),
+     r'of \d+\s*and misses on \\textbf\{(\d+)\}', ('sb', 't2miss')),
     ('RDP parity T3 outside', 'documentation/rdp/sections/S02_overview.tex',
-     r'and \\textbf\{(\d+)\} of 83 relative-magnitude', ('sb', 't3out')),
+     r'and \\textbf\{(\d+)\} of \d+ relative-magnitude', ('sb', 't3out')),
     ('RDP twin pop multiplier', 'documentation/rdp/sections/S02_overview.tex',
      r'long-run output multiplier is \\textbf\{\$\+([\d.]+)\$ per cent\}', ('sb', 'pop gdp lr')),
     # -- ⭑ T10 (2026-08-31): §2's de-drift paragraph quotes the BALANCED-GROWTH COHERENCE
@@ -387,11 +408,24 @@ REGISTRY = [
     # -- S11's PROVENANCE paragraph repeats the three parity tallies. K3: a twin number in a
     #    .tex is registered IN THE SAME EDIT, or it is an unguarded claim that LOOKS guarded.
     ('RDP S11 T1 pass', 'documentation/rdp/sections/S11_properties.tex',
-     r'agrees on the \\emph\{sign\} of (\d+) of 83 decidable', ('sb', 't1pass')),
+     r'agrees on the \\emph\{sign\} of (\d+) of \d+ decidable', ('sb', 't1pass')),
+    ('RDP S11 T1 n', 'documentation/rdp/sections/S11_properties.tex',
+     r'agrees on the \\emph\{sign\} of \d+ of (\d+) decidable', ('sb', 't1n')),
     ('RDP S11 T2 pass', 'documentation/rdp/sections/S11_properties.tex',
-     r'on the \\emph\{peak quarter\} of (\d+) of 74', ('sb', 't2pass')),
+     r'on the \\emph\{peak quarter\} of (\d+) of \d+', ('sb', 't2pass')),
     ('RDP S11 T3 outside', 'documentation/rdp/sections/S11_properties.tex',
-     r'one-per-cent relative band on (\d+) of 83 magnitude', ('sb', 't3out')),
+     r'one-per-cent relative band on (\d+) of \d+ magnitude', ('sb', 't3out')),
+    # -- ladder row 0.6 (2026-09-02): the RDP's twin CLASS note, read from the CLASS BANDS block
+    ('RDP twin class bands n', 'documentation/rdp/sections/S02_overview.tex',
+     r'across \\textbf\{(\d+)\} leg-band comparisons', ('cb', 'n')),
+    ('RDP twin class outside', 'documentation/rdp/sections/S02_overview.tex',
+     r'the twin sits outside its band on \\textbf\{(\d+)\}', ('cb', 'twin out')),
+    ('RDP prod class outside', 'documentation/rdp/sections/S02_overview.tex',
+     r'the \\emph\{ll\} form on \\textbf\{(\d+)\}', ('cb', 'prod out')),
+    ('RDP twin RBA yy', 'documentation/rdp/sections/S02_overview.tex',
+     r'the twin\'s year-ended CPI trough of \$(-[\d.]+)\$', ('cb', 'rba twin')),
+    ('RDP prod RBA yy', 'documentation/rdp/sections/S02_overview.tex',
+     r'the certified \$(-[\d.]+)\$ sits just outside', ('cb', 'rba cert')),
     # -- the live cutover driver
     ('driver LEG C after flip', 'research/NEXT_SESSION_dd_twin_cutover.md',
      r'LEG C 1\.177e-04 -> \*\*([\d.]+e-\d+)\*\*', ('pf', 'legc')),

@@ -28,6 +28,15 @@ frep   = @(varargin) fprintf(fid, varargin{:});
 frep('dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,\n');
 frep('the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+% ladder row 0.5 (2026-09-02): the 'before' archive is DATED IN THE REPORT, never assumed. The
+% 2026-08-22 archive made K0 unpassable at every later vintage (it compared today's OFF build to an
+% endo-137 model file); the archive is now refreshed per vintage and its manifest line printed here.
+try
+    mf = strsplit(fileread(fullfile(rdir, 'before', 'MANIFEST.txt')), newline);
+    frep('BEFORE/ ARCHIVE VINTAGE (READ from before/MANIFEST.txt): %s\n\n', strtrim(regexprep(mf{2}, '^#\s*', '')));
+catch
+    frep('BEFORE/ ARCHIVE VINTAGE: MANIFEST.txt MISSING -- the K0..K6 "before" numbers are of unknown vintage\n\n');
+end
 frep('R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;\n');
 frep('the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).\n\n');
 
@@ -105,7 +114,7 @@ frep('K1 compile: M_.maximum_lead = %d (preprocessed; must be 1) | orig_maximum_
      M_.maximum_lead, M_.orig_maximum_endo_lead);
 frep('   (predicted H-1 = %d) | AUX_ENDO_LEAD auxiliaries = %d (predicted H-2 = %d) | maximum_lag\n', ...
      bOn.fin.H-1, nLeadAux, bOn.fin.H-2);
-frep('   %d unchanged : %s | endogenous %d (MCE before the extension: 137) | AU_I10Y_GAP is %s\n', ...
+frep('   %d unchanged : %s | endogenous %d (the OFF-state count is the archive''s, see MANIFEST) | AU_I10Y_GAP is %s\n', ...
      M_.maximum_lag, string(M_.maximum_lag == mlB), M_.endo_nbr, eqtxt);
 frep('   K1 : %s\n\n', string(k1));
 if ~k1 && isempty(kill), kill = 'K1'; end

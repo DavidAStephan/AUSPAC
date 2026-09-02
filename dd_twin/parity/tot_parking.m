@@ -564,7 +564,7 @@ assert(~isempty(yline), 'tot_parking T5b: AU_YER''s identity was not found in th
 idcomp = unique(regexp(yline, 'AU_[A-Z0-9_]+', 'match'));
 idcomp = setdiff(idcomp, {'AU_YER'});
 % What this reference models explicitly, plus what is EXOGENOUS on this shock and cannot move.
-REF_USES = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G'};
+REF_USES = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G','AU_IG'};   % + AU_IG at ladder row 1.2a (2026-09-02): the T5b wall fired on it, as designed, and L12B's pilot ABORTED here
 REF_EXOG = {'AU_REST_DEM'};   % exogenous — contributes zero to the difference by construction
 missing  = setdiff(idcomp, [REF_USES, REF_EXOG]);
 assert(isempty(missing), ['tot_parking T5b: AU_YER''s identity gained component(s) {%s} that this ' ...
