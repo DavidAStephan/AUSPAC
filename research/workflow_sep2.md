@@ -1,8 +1,8 @@
 # workflow_sep2.md — THE AUSPAC ENTRY POINT. **THE TWIN'S CPI IS NOT WRONG-SIGNED. THE PARITY LEG COMPARES CORE AGAINST HEADLINE, AND THE FIX IS PRICED.**
 
 <!-- repo-head: b3f98b4e, tree DIRTY and UNCOMMITTED | written: 2026-09-02 (rewritten after C2B/C2BR)
-     twin: endo 355 (aux 68) | exo 119 | param 710 | mod_sha1 ec38fc7814af
-     REGIME=0 | COVERAGE 144/377 = 38.2 % | register §1.-273
+     twin: endo 358 (aux 68) | exo 121 | param 713 | mod_sha1 9e5ba48a39e6
+     REGIME=0 | COVERAGE 146/377 = 38.7 % | register §1.-274
      ⚠ Check W FAILS BY DESIGN — the SEALED record, REFERRED UP. Not a defect to fix. -->
 
 <!-- PRODUCTION model stamp (model_facts.py --stamp; its `repo-head` is the vintage of the
@@ -46,13 +46,13 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 | | value | re-verify with |
 |---|---|---|
 | head | `b3f98b4e`. ⚠⚠ **TREE IS DIRTY AND NOTHING IS COMMITTED** — reports, register, driver and the `phase_c_2026-09-02/` deliverables. **The human commits.** | `git status && git log --oneline -5` |
-| twin | `endo 355 (aux 68) \| exo 119 \| param 710 \| mod_sha1 ec38fc7814af` | `python3 dd_twin/aux/check_repoint_readiness.py` |
-| coverage | **144/377 = 38.2 %** | `python3 dd_twin/aux/check_coverage.py` |
+| twin | `endo 358 (aux 68) \| exo 121 \| param 713 \| mod_sha1 9e5ba48a39e6` | `python3 dd_twin/aux/check_repoint_readiness.py` |
+| coverage | **146/377 = 38.7 %** | `python3 dd_twin/aux/check_coverage.py` |
 | guards | **17 guards.** `X` 1 OPEN (`S4:beta_ct`, the CORRECT state); `Z` FAIL **28** (pinned by design); ⚠ **`W` FAIL — SEALED record, REFERRED UP, NOT A DEFECT** | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| battery | **`EF2`, 0 ABORTS** (STAGE 2 landed). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/EF2.done` |
+| battery | **`AG2`, 0 ABORTS** (STAGE 3a landed). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/AG2.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER-1 **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | **TOTALGAP 100, INSIDE 11** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-273** | `research/open project issues.md` |
+| register | latest **§1.-274** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
@@ -70,6 +70,11 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
   (§1.-268): `+0.0084 → −0.0096 → −0.0492 → −0.0747` against cert **+0.1965**.
   ⛔ **The "missing counterweight" hypothesis is REFUTED in all three forms, and an earlier
   version of §3 that told you to build a JOINT STEP 2+3 is WITHDRAWN.**
+- ✅ **STAGE 3a IS LANDED** (§1.-274): `AU_PI_C`, `AU_PI_AU_CORE`, `AU_PI_AU` — **the twin now HAS
+  production's `pi_au`**. `endo 358 (aux 68) | exo 121 | param 713`, **COVERAGE 144 → 146**,
+  **136 legs IDENTICAL**. ⛔ **PURELY ADDITIVE — `AU_CPI` is untouched, and CONTROL AG-C9 ASSERTS
+  it.** ⭐ **STAGE 3b is ONE LINE** (`diff(log(AU_PQ)) = AU_PI_AU/100 + res_AU_PQ_C`) and is the
+  first NON-INERT stage since §1.-268 — see §3.2a for what it must and must not promise.
 - ✅ **STAGE 2 IS LANDED** (§1.-273): the CPI's **FOOD and ENERGY components**, seven equations.
   `endo 355 (aux 68) | exo 119 | param 710`, **COVERAGE 139 → 144**, `PILOT ALL PASS`, **136 legs
   IDENTICAL**, guards 16/17. ⛔ **INERT BY DESIGN** — **STAGE 3** (the `pi_au` aggregate + the
@@ -216,40 +221,40 @@ and the peak statistic could not improve whatever they did to it.
 ⇒ **STAGE 1 (§1.-271) is a faithful, clean port that explains `piQ` — but its stated MOTIVATION
 named the wrong leg.** The port is sound; the story attached to it was not.
 
-## 3.2a ✅ **STAGE 2 IS LANDED. THE NEXT STAGE IS STAGE 3 — THE AGGREGATE.**
+## 3.2a ⭐⭐⭐ **STAGE 3b IS THE HEAD OF THE LADDER, AND IT IS ONE LINE.**
 
-✅ **STAGE 2 (§1.-273, battery EF2)** built the **FOOD and ENERGY components** — seven equations,
-`endo 355 (aux 68) | exo 119 | param 710`, **coverage 139 → 144**, `PILOT ALL PASS`, **136 legs
-IDENTICAL**, guards 16 of 17. ⛔ **INERT BY DESIGN**: nothing reads the two component rates yet.
+✅ **STAGE 2 (§1.-273)** built the FOOD and ENERGY components. ✅ **STAGE 3a (§1.-274, battery
+AG2)** built `AU_PI_C`, `AU_PI_AU_CORE` and `AU_PI_AU` — **the whole aggregate** — `endo 358
+(aux 68) | exo 121 | param 713`, **coverage 144 → 146**, `PILOT ALL PASS`, **136 legs IDENTICAL**,
+guards 16/17. **The twin now HAS production's `pi_au`.**
 
-### ⭐ WHAT REMAINS — STAGE 3, AND IT IS THE LIVE FLIP
+### THE REMAINING STEP
 
-| production eq | blocker | status |
-|---|---|---|
-| `pi_au_core` (`:3316`) | `UPSTREAM:pi_c` | reads `pi_c` + `eps_pi` **only** — and the twin's `AU_CPI` **is** `pi_c`-shaped |
-| `pi_au` (`:2293`) | its three components | ⭐ **food and energy now EXIST**; `pi_Q_dw` → `AU_PI_Q_DW` is **PORT** |
-| the `AU_PQ` repoint | — | ⛔ **the live half** — `AU_PQ` must be driven by `pi_au`, not by core alone |
+```
+  [name='AU_CPI']
+  diff(log(AU_PQ)) = AU_PI_AU/100 + res_AU_PQ_C;     // was the pi_c-shaped RHS
+```
 
-⭐ **This is the stage that makes the twin's CPI the SAME OBJECT as the certified leg**, and it is
-**NOT inert** — it is the first stage since §1.-268 that should move legs.
+⭐ **That is STAGE 3b.** It makes the twin's CPI **the same object** as the certified
+`cpi_inflation_qtr_pp` leg for the first time in the programme.
 
-⚠⚠ **AND IT DOES NOT PROMISE THE MAGNITUDE.** It makes the objects match; the components carry
-their own coefficients and `AU_P_QNM_L` remains a ruled SUBST. **Pre-register it as an OBJECT
-REPAIR, with `eps_tot_perm/cpi_inflation_qtr_pp` as the reported measurement and NOT as a success
-criterion, and expect the verdict re-adjudicated rather than automatically won.**
+⚠⚠ **IT CARRIES *TWO* REPAIRS, NOT ONE, AND ITS ATTRIBUTION MUST SAY SO.** Besides the aggregate,
+`AU_PI_C` fixed a **second object mismatch**: the twin's `AU_CPI` wrote its AR term as
+`au_pc_rho*diff(log(AU_PQ(-1)))` — **lagged HEADLINE** — where production's `pi_c` writes
+`rho_pc*pi_c(-1)`, **lagged CORE**. That repair is built and inert; **it lands with 3b.**
 
-⛔ **Kill clause 3 stands unchanged** — any leg sign-flipping away from cert reverts the stage.
-Given this is the first non-inert stage in four, **budget for a revert and treat it as a
-diagnosis** (§6).
-
-### ⭐⭐ TWO CONVENTIONS THIS LADDER HAS NOW ESTABLISHED, AND THEY DISAGREE ON PURPOSE
-
-- **Seeds have NO family default.** STAGE 1's `AU_PI_Q_M` seeds at **0** (no `pibar` anchor) and
-  `AU_P_QM_L` is **launch-zero** (no ECM); STAGE 2's rates seed at **`AU_PIBAR`** and its levels
-  take **ECM-ZERO-AT-LAUNCH**. **Each equation's own algebra decides — read it, do not inherit.**
-- ⛔ **A flat-filled pre-launch region is a defect wherever the law carries a CONSTANT.** Check H
-  caught it on STAGE 2 at exactly `6.250e-01` = `au_piss_au`. ⚠ **STAGE 1's `AU_P_QM_L` carries
-  the identical pattern and passed only because `:2405` has no constant — luck, not a convention.**
+⛔⛔ **WHAT TO PRE-REGISTER, AND WHAT NOT TO PROMISE.**
+- It is the **first NON-INERT stage since §1.-268** and **should move legs**. `0 legs moved` would
+  mean the repoint did not take.
+- ⛔ **It makes the OBJECTS MATCH; it does NOT promise the MAGNITUDE.** The components carry their
+  own coefficients and `AU_P_QNM_L` remains a ruled SUBST. **Pre-register it as an OBJECT REPAIR**,
+  report `eps_tot_perm/cpi_inflation_qtr_pp` as **a measurement, not a success criterion**, and
+  expect the verdict **re-adjudicated** rather than automatically won.
+- ⛔ **Kill clause 3 stands unchanged.** **Budget for a revert:** three of this session's five
+  stages reverted, and each produced a finding worth more than the code (§6).
+- ⚠ `res_AU_PQ_C` **refits** against the new law — expected, and `PQ1-F` re-derives it.
+- ⚠ The `b_ECM_pc` CPI-level leg stays **absent** (§1.-268 built and reverted it). `pi_c` is
+  pinned **PARTIAL** with that debt named; **3b is not the place to re-open it.**
 
 ## 3.3 ⚠ THE TRADE-OFF ANY FUTURE STAGE MUST DECLARE
 

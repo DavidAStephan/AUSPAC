@@ -983,6 +983,9 @@ for c9e = {{oilaud,'AU_P_OIL_AUD_L'},{enstar,'AU_P_EN_STAR_L'},{pien,'AU_PI_AU_E
 end
 % ======================================================================
 
+% ⭑ STAGE 3a's block MOVED DOWN, below the T13 [G] cascade -- see there. It reads
+% dbase.AU_PI_G, and a value cannot be read before it is built (§8.5).
+
 % ⭐⭐ CONTROL A-C4 — THE LEG MUST ACTUALLY BITE, and this is the control that can be SEEN TO
 % FAIL. pib is recomputed WITHOUT the ECM term and the two must DIFFER. If they agree to
 % machine precision the leg is dead and landing it proves nothing -- the §1.-56 lesson that a
@@ -1225,6 +1228,132 @@ dbase.AU_P_QG_L       = dseries(pqg, dbase.dates(1), 'AU_P_QG_L');
 dbase.AU_GN_L         = dseries(gnl, dbase.dates(1), 'AU_GN_L');
 dbase.res_AU_PI_W_NMK = dseries(zeros(size(Bq)), dbase.dates(1), 'res_AU_PI_W_NMK');
 dbase.res_AU_PI_G     = dseries(zeros(size(Bq)), dbase.dates(1), 'res_AU_PI_G');
+
+% ⛔⛔ STAGE 3a SITS HERE AND NOT WHERE IT WAS FIRST WRITTEN, AND BATTERY AG1 IS WHY.
+% It reads dbase.AU_PI_G, which the T13 [G] cascade immediately above builds -- and the first
+% version placed this block ~350 lines EARLIER, where AU_PI_G does not yet exist. `PILOT:
+% ABORTED, dseries::subsref: Unknown public method` -- §8.5's rule ("a value cannot be read
+% before it is built") failing loudly rather than silently, which is the good case.
+% ⭑ STILL ABOVE EVERY dyn_ols CALL (trap 17 / rule 13), which is the other constraint this
+% position has to satisfy: the first dyn_ols in this file comes ~120 lines below.
+% ======================================================================
+% ⭑⭑⭑ STAGE 3a — THE pi_au AGGREGATE (2026-09-02). au_pac.mod:3063, :3314, :2293.
+% Prereg research/phase_c_2026-09-02/PREREG_CPI_AGGREGATE.md.
+% ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing live reads any of
+% these three. STAGE 3b is the one-line repoint and carries the whole attribution.
+port_ag = struct('au_cpi_w_food', pprod('w_cpi_food'), ...
+                 'au_cpi_w_en',   pprod('w_cpi_energy'), ...
+                 'au_cpi_w_rent', pprod('w_cpi_rent'));
+fn_ag = fieldnames(port_ag);
+for k = 1:numel(fn_ag), set_param_value(fn_ag{k}, port_ag.(fn_ag{k})); end
+agworst = 0; agname = '';
+for k = 1:numel(fn_ag)
+    d = abs(pval(fn_ag{k}) - port_ag.(fn_ag{k}));
+    if d > agworst, agworst = d; agname = fn_ag{k}; end
+end
+assert(agworst < 1e-12, 'prices STAGE 3a: port failed, worst |diff| %.3e on %s', agworst, agname);
+
+% ⭐⭐ CONTROL AG-C4 -- THE FOUR WEIGHTS SUM TO EXACTLY ONE. This is the property that gives the
+% aggregate a steady state, and without it every wall below measures a drifting object. It is
+% production's own arithmetic, so a failure means production moved and the port must be
+% re-derived, not patched -- the PQ1-D control's reason, reused verbatim.
+ag_core_w = 1 - port_ag.au_cpi_w_food - port_ag.au_cpi_w_en - port_ag.au_cpi_w_rent;
+ag_sum = port_ag.au_cpi_w_food + port_ag.au_cpi_w_en + port_ag.au_cpi_w_rent + ag_core_w;
+assert(abs(ag_sum - 1) < 1e-12, ...
+    ['prices STAGE 3a (AG-C4): the four pi_au weights sum to %.16g, not 1. The aggregate has ' ...
+     'no steady state and nothing below it may be quoted.'], ag_sum);
+assert(ag_core_w > 0 && ag_core_w < 1, ...
+    'prices STAGE 3a (AG-C4): the DERIVED core weight is %.6f, outside (0,1)', ag_core_w);
+% ⭐ CONTROL AG-C6 -- Check D, both directions, over the live list.
+all_ag = pnames();
+for k = 1:numel(fn_ag)
+    for j = 1:numel(all_ag)
+        if strcmp(all_ag{j}, fn_ag{k}), continue; end
+        assert(isempty(strfind(all_ag{j}, fn_ag{k})) && isempty(strfind(fn_ag{k}, all_ag{j})), ...
+            'prices STAGE 3a (AG-C6): parameter name collision -- %s and %s (Check D)', fn_ag{k}, all_ag{j});
+    end
+end
+% ⭐⭐ CONTROL AG-C9 -- THE INERTNESS CLAIM, ASSERTED RATHER THAN STATED. AU_CPI's equation text
+% must still read diff(log(AU_PQ(-1))) and must NOT read AU_PI_AU. THIS is what makes AG-P3
+% ("0 legs move") a prediction rather than a hope -- and on an inert stage that prediction is
+% byte-identical to what a dropped cherrypick produces (§8.1).
+ag_src = fileread('prices.mod');
+ag_cpi = regexp(ag_src, '\[name=''AU_CPI''\].*?;', 'match', 'once');
+assert(~isempty(ag_cpi), 'prices STAGE 3a (AG-C9): could not locate the AU_CPI equation');
+assert(~isempty(strfind(ag_cpi, 'diff(log(AU_PQ(-1)))')) && isempty(strfind(ag_cpi, 'AU_PI_AU')), ...
+    ['prices STAGE 3a (AG-C9): AU_CPI has already been repointed. This stage is meant to be ' ...
+     'ADDITIVE and INERT; if AU_CPI reads AU_PI_AU then this is STAGE 3b and its prediction ' ...
+     'of 0 legs moved is FALSE.']);
+
+% ---- the histories. ⛔ residuals DECLARED but identically ZERO (the res_AU_PI_IB idiom).
+dpqnm_pct = [NaN; 100*diff(log(dbase.AU_PQ_NM.data))];      % PERCENT, production's class
+pic = nan(size(Bq));
+finag = isfinite(dpqnm_pct) & isfinite(dbase.AU_PI_G.data) & isfinite(dbase.AU_PI_M.data) ...
+      & isfinite(dbase.AU_TAU_GST_GAP.data);
+i0ag = find(finag, 1);
+assert(~isempty(i0ag), 'prices STAGE 3a: AU_PI_C is nowhere evaluable');
+pic(1:i0ag) = Bq(i0ag);                 % a PERCENT rate with SS = pibar_au; seeding at 0 would
+                                        % inject a spurious -0.63 %/q the AR would carry for years
+pig = dbase.AU_PI_G.data; pim = dbase.AU_PI_M.data; gst = dbase.AU_TAU_GST_GAP.data;
+nag = 0;
+for t = i0ag+1:numel(Bq)
+    if finag(t)
+        pic(t) = pval('au_pc_rho')*pic(t-1) ...
+               + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*dpqnm_pct(t) ...
+                                           + pval('au_pc_w_nmk')*pig(t) ) ...
+                                           + pval('au_pc_omega')*pim(t) ) ...
+               + pval('au_pc_gst')*gst(t);
+    else
+        pic(t) = pic(t-1); nag = nag + 1;
+    end
+end
+% ⛔ §8.4, AND STAGE 2's LESSON APPLIED FORWARD: NaN the whole non-evaluable region. AU_PI_C's
+% law carries NO constant, so a flat region would satisfy it and Check H would stay silent --
+% which is exactly why STAGE 1's AU_P_QM_L got away with the same mistake (§1.-273(4)). The mask
+% is written correctly here BECAUSE that was luck, not a convention.
+pic(~finag) = NaN;
+picore = pic;                                        % :3314, pi_c + eps_pi with eps_pi = 0
+piau   = port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
+       + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data) + ag_core_w*picore;
+
+dbase.AU_PI_C           = dseries(pic,    dbase.dates(1), 'AU_PI_C');
+dbase.AU_PI_AU_CORE     = dseries(picore, dbase.dates(1), 'AU_PI_AU_CORE');
+dbase.AU_PI_AU          = dseries(piau,   dbase.dates(1), 'AU_PI_AU');
+dbase.res_AU_PI_C       = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_C');
+dbase.res_AU_PI_AU_CORE = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_AU_CORE');
+
+% ⭐ CONTROL AG-C1 -- AU_PI_C satisfies its own law on the FULL series.
+ag1 = nan(size(Bq));
+for t = 2:numel(Bq)
+    if finag(t) && isfinite(pic(t)) && isfinite(pic(t-1))
+        ag1(t) = pic(t) - ( pval('au_pc_rho')*pic(t-1) ...
+               + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*dpqnm_pct(t) ...
+                                           + pval('au_pc_w_nmk')*pig(t) ) ...
+                                           + pval('au_pc_omega')*pim(t) ) ...
+               + pval('au_pc_gst')*gst(t) );
+    end
+end
+ag1 = ag1(isfinite(ag1));
+assert(isempty(ag1) || max(abs(ag1)) < 1e-10, ...
+    'prices STAGE 3a (AG-C1): AU_PI_C does not satisfy its own law (max %.3e)', max(abs(ag1)));
+% ⭐ CONTROL AG-C2/AG-C3 -- the identity and the weighted sum, FULL series.
+ag2 = picore - pic; ag2 = ag2(isfinite(ag2));
+assert(isempty(ag2) || max(abs(ag2)) < 1e-12, 'prices STAGE 3a (AG-C2): AU_PI_AU_CORE ~= AU_PI_C');
+ag3 = piau - (port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
+      + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data) + ag_core_w*picore);
+ag3 = ag3(isfinite(ag3));
+assert(isempty(ag3) || max(abs(ag3)) < 1e-12, ...
+    'prices STAGE 3a (AG-C3): AU_PI_AU does not equal its own weighted sum (max %.3e)', max(abs(ag3)));
+% ⭐ CONTROL AG-C5 -- the residuals are identically ZERO, so "generated by the law" is asserted.
+assert(max(abs(dbase.res_AU_PI_C.data)) == 0 && max(abs(dbase.res_AU_PI_AU_CORE.data)) == 0, ...
+    'prices STAGE 3a (AG-C5): a declared residual is not identically zero on history');
+% ⭐ CONTROL AG-C8 -- all three MOVE.
+for c8a = {{pic,'AU_PI_C'},{picore,'AU_PI_AU_CORE'},{piau,'AU_PI_AU'}}
+    v8 = c8a{1}{1}; v8 = v8(isfinite(v8));
+    assert(~isempty(v8) && (max(v8) - min(v8)) > 1e-8, ...
+        'prices STAGE 3a (AG-C8): %s does not move (range %.3e)', c8a{1}{2}, max(v8) - min(v8));
+end
+% ======================================================================
 
 % ⭐⭐ CONTROL T13-C1 — every row satisfies its OWN WRITTEN LAW on history. Rows 1-3 by direct
 % re-evaluation of the recursion; row 4 by the GROWTH DECOMPOSITION, which is level-base
@@ -1874,6 +2003,36 @@ fprintf(fid, '  CONTROL EF-C6 (delta_*_pcom still 0; every carried leg non-zero)
 fprintf(fid, '  CONTROL EF-C7 (Check D, both ways, incl. the six against each other): PASS\n');
 fprintf(fid, '  CONTROL EF-C9 (all seven series MOVE -- inert is not flat): PASS\n');
 fprintf(fid, '  ⚠ %d quarter(s) non-evaluable and held NaN, not carried forward (§8.4).\n', nef);
+
+fprintf(fid, '\n=== STAGE 3a: THE pi_au AGGREGATE (au_pac.mod:3063, :3314, :2293) ===\n');
+for nmag = {'au_cpi_w_food','au_cpi_w_en','au_cpi_w_rent'}
+    fprintf(fid, '  %-24s = %+.10f   PORTED from model_object.json via pprod (asserted 1e-12)\n', ...
+            nmag{1}, pval(nmag{1}));
+end
+fprintf(fid, '  %-24s = %+.10f   DERIVED as (1 - the three), production''s own form\n', ...
+        'core weight', ag_core_w);
+fprintf(fid, '  ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing live\n');
+fprintf(fid, '  reads AU_PI_C, AU_PI_AU_CORE or AU_PI_AU. STAGE 3b is the ONE-LINE repoint that\n');
+fprintf(fid, '  makes AU_PQ read AU_PI_AU, and it carries the entire attribution.\n');
+fprintf(fid, '  ⛔⛔ AU_PI_C IS NOT A PURE RENAME OF AU_CPI''s RHS, AND THE DIFFERENCE IS A SECOND\n');
+fprintf(fid, '  OBJECT MISMATCH: AU_CPI writes its AR term as au_pc_rho*diff(log(AU_PQ(-1))) --\n');
+fprintf(fid, '  LAGGED HEADLINE -- where production''s pi_c writes rho_pc*pi_c(-1), LAGGED CORE.\n');
+fprintf(fid, '  AU_PI_C uses AU_PI_C(-1). The repair changes NO leg here because AU_PI_C is inert;\n');
+fprintf(fid, '  it lands with 3b, whose attribution therefore names BOTH repairs, not one.\n');
+fprintf(fid, '  ⛔ THE b_ECM_pc CPI-LEVEL LEG IS DELIBERATELY ABSENT: §1.-268 built it, measured it\n');
+fprintf(fid, '  and REVERTED on kill clause 3. AU_PI_C reproduces THE TWIN''S EXISTING LAW, so this\n');
+fprintf(fid, '  is a restructure and not a re-litigation. The pi_c row stays PARTIAL, leg named.\n');
+fprintf(fid, '  CONTROL AG-C1 (AU_PI_C satisfies its own law, FULL series): PASS\n');
+fprintf(fid, '  CONTROL AG-C2 (AU_PI_AU_CORE == AU_PI_C to 1e-12): PASS\n');
+fprintf(fid, '  CONTROL AG-C3 (AU_PI_AU equals its own weighted sum): PASS\n');
+fprintf(fid, '  CONTROL AG-C4 (the FOUR weights sum to EXACTLY 1): PASS  [%.16g]\n', ag_sum);
+fprintf(fid, '  CONTROL AG-C5 (both declared residuals identically ZERO on history): PASS\n');
+fprintf(fid, '  CONTROL AG-C6 (Check D, both directions): PASS\n');
+fprintf(fid, '  CONTROL AG-C8 (all three series MOVE): PASS\n');
+fprintf(fid, '  ⭐⭐ CONTROL AG-C9 (AU_CPI is STILL unrepointed -- the INERTNESS claim, ASSERTED):\n');
+fprintf(fid, '  PASS. This is what makes "0 legs moved" a PREDICTION rather than a hope, and on an\n');
+fprintf(fid, '  inert stage that result is byte-identical to a dropped cherrypick (§8.1).\n');
+fprintf(fid, '  ⚠ %d quarter(s) non-evaluable and held NaN, not carried forward (§8.4).\n', nag);
 fprintf(fid, '  CONTROL B-C3 (the PPP anchor MOVES): range %.6e\n', ppp_rng);
 fprintf(fid, '  CONTROL B-C4 (lambda_ppp is LIVE in production): PASS\n');
 fprintf(fid, '  CONTROL B-C5 (AU_S_BAR is on the au_pcom_norm base): PASS\n');
@@ -2109,7 +2268,11 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % DESIGN, so its predicted result (0 legs moved) is BYTE-IDENTICAL to what a dropped
      ... % cherrypick produces. Read the dimension triple and Check S BEFORE the legs (§8.1).
      'AU_P_OIL_AUD_L', 'AU_P_EN_STAR_L', 'AU_PI_AU_EN', 'AU_P_EN_L', ...
-     'AU_P_FOOD_STAR_L', 'AU_PI_AU_FOOD', 'AU_P_FOOD_L'}, false);
+     'AU_P_FOOD_STAR_L', 'AU_PI_AU_FOOD', 'AU_P_FOOD_L', ...
+     ... % ---- STAGE 3a, the pi_au AGGREGATE. RULE 15 a TENTH time, and the reason is the same
+     ... % one for the third stage running: this stage is INERT, so its predicted `0 legs moved`
+     ... % is BYTE-IDENTICAL to a dropped cherrypick. Triple and Check S BEFORE the legs (§8.1).
+     'AU_PI_C', 'AU_PI_AU_CORE', 'AU_PI_AU'}, false);
 % ⭐⭐ CONTROL A-C7 (STAGE A) — THE CHERRYPICK-LIST REGRESSION GUARD, AND IT CLOSES A GAP CHECK S
 % STRUCTURALLY CANNOT SEE. check_cherrypick.py:103 tests `v in joint_exo and v not in joint_endo`,
 % so it catches a dropped equation ONLY when something still READS the name. An equation dropped
@@ -2128,7 +2291,9 @@ stageA_names = {'AU_PQ_NM_CYC', 'AU_P_QNM_L', 'AU_P_IB_STAR_L', ...
                 'AU_PI_Q_M', 'AU_P_QM_L', ...
                 ... % ⭐ STAGE 2's seven names join the same two-way guard (CONTROL EF-C8).
                 'AU_P_OIL_AUD_L', 'AU_P_EN_STAR_L', 'AU_PI_AU_EN', 'AU_P_EN_L', ...
-                'AU_P_FOOD_STAR_L', 'AU_PI_AU_FOOD', 'AU_P_FOOD_L'};
+                'AU_P_FOOD_STAR_L', 'AU_PI_AU_FOOD', 'AU_P_FOOD_L', ...
+                ... % ⭐ STAGE 3a's three join the same two-way guard (CONTROL AG-C7).
+                'AU_PI_C', 'AU_PI_AU_CORE', 'AU_PI_AU'};
 cp_src = fileread('prices.mod');
 for a7n = stageA_names
     assert(~isempty(regexp(cp_src, ['\[name=''' a7n{1} '''\]'], 'once')), ...

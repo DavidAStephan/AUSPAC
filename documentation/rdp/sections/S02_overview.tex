@@ -356,9 +356,17 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{355 endogenous variables} (287 declared, 68 preprocessor
-auxiliaries), \textbf{119 exogenous shocks} and \textbf{710 parameters}, across thirteen blocks
+The twin compiles to \textbf{358 endogenous variables} (290 declared, 68 preprocessor
+auxiliaries), \textbf{121 exogenous shocks} and \textbf{713 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
+% ⭐ UPDATED 2026-09-02 after battery AG2 (STAGE 3a, the pi_au AGGREGATE): AU_PI_C,
+% AU_PI_AU_CORE and AU_PI_AU land as THREE equations with TWO residual shocks (res_AU_PI_C,
+% res_AU_PI_AU_CORE, production's eps_pc and eps_pi) and THREE ported weights =>
+% 355/287/119/710 -> 358/290/121/713. The aux count holds at 68: 100*diff(log(AU_PQ_NM)) is
+% already instantiated by AU_CPI and every lag is (-1).
+% ⚠ THE STAGE IS PURELY ADDITIVE AND THEREFORE INERT -- AU_CPI is NOT repointed, so nothing
+% live reads any of the three and 0 of 136 parity legs move. STAGE 3b is the one-line repoint
+% that makes AU_PQ read AU_PI_AU, and it carries the whole attribution. Coverage 144 -> 146.
 % ⭐ UPDATED 2026-09-02 after battery EF2 (STAGE 2, the CPI's FOOD and ENERGY components):
 % seven equations (AU_P_OIL_AUD_L, AU_P_EN_STAR_L, AU_PI_AU_EN, AU_P_EN_L, AU_P_FOOD_STAR_L,
 % AU_PI_AU_FOOD, AU_P_FOOD_L) and SIX ported parameters => 348/280/119/704 -> 355/287/119/710.

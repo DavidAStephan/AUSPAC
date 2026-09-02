@@ -16,14 +16,17 @@ varexo
 	AU_PIBAR
 	AU_PIQ_PHIL_REP
 	AU_PIW_GAP
+	AU_PI_AU_CORE
 	AU_PI_AU_EN
 	AU_PI_AU_FOOD
+	AU_PI_C
 	AU_PI_G
 	AU_PI_GAP
 	AU_PI_IB
 	AU_PI_M
 	AU_PI_M_E
 	AU_PI_M_NE
+	AU_PI_Q_DW
 	AU_PI_Q_M
 	AU_PI_W_M
 	AU_PI_W_NMK
@@ -69,6 +72,8 @@ varexo
 	AU_Y_GAP
 	res_AU_E_L
 	res_AU_PIW_GAP
+	res_AU_PI_AU_CORE
+	res_AU_PI_C
 	res_AU_PI_G
 	res_AU_PI_IB
 	res_AU_PI_M_E

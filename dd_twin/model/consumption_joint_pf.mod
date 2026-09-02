@@ -142,8 +142,11 @@ var
 	AU_PIBAR_US
 	AU_PIQ_PHIL_REP
 	AU_PIW_GAP
+	AU_PI_AU
+	AU_PI_AU_CORE
 	AU_PI_AU_EN
 	AU_PI_AU_FOOD
+	AU_PI_C
 	AU_PI_G
 	AU_PI_GAP
 	AU_PI_IB
@@ -373,6 +376,9 @@ parameters
 	au_chi_xsup
 	au_cit_ygap
 	au_consumption_tar_const
+	au_cpi_w_en
+	au_cpi_w_food
+	au_cpi_w_rent
 	au_d2y_ss
 	au_delta_h
 	au_delta_k
@@ -1399,6 +1405,9 @@ au_alpha_pg = 0.54;
 au_alpha_pib = 0;
 au_b_ecm_pib = 0.07000000000000001;
 au_beta_pib_m = 0.0927;
+au_cpi_w_en = 0.07000000000000001;
+au_cpi_w_food = 0.17;
+au_cpi_w_rent = 0.065;
 au_ecm_pac_pq = 0.2577;
 au_en_ecm = 0.0317;
 au_en_omega = 0.3656;
@@ -1786,6 +1795,8 @@ varexo
 	res_AU_PIBAR
 	res_AU_PIBAR_US
 	res_AU_PIW_GAP
+	res_AU_PI_AU_CORE
+	res_AU_PI_C
 	res_AU_PI_G
 	res_AU_PI_GAP
 	res_AU_PI_IB
@@ -2291,6 +2302,15 @@ model;
 
 	[blockname='',name='AU_P_FOOD_L']
 	AU_P_FOOD_L =  au_piss_au+AU_P_FOOD_L(-1)+AU_PI_AU_FOOD-AU_PIBAR;
+
+	[blockname='',name='AU_PI_C']
+	AU_PI_C =  AU_TAU_GST_GAP*au_pc_gst+au_pc_rho*AU_PI_C(-1)+(1-au_pc_rho)*(AU_PI_M*au_pc_omega+(1-au_pc_omega)*(au_pc_w_nmk*AU_PI_G+diff(log(AU_PQ_NM))*100*au_pc_w_nm))+res_AU_PI_C;
+
+	[blockname='',name='AU_PI_AU_CORE']
+	AU_PI_AU_CORE =  AU_PI_C+res_AU_PI_AU_CORE;
+
+	[blockname='',name='AU_PI_AU']
+	AU_PI_AU =  AU_PI_AU_FOOD*au_cpi_w_food+AU_PI_AU_EN*au_cpi_w_en+au_cpi_w_rent*(AU_PIBAR+AU_PI_Q_DW)+AU_PI_AU_CORE*(1-au_cpi_w_food-au_cpi_w_en-au_cpi_w_rent);
 
 	[blockname='',name='AU_W']
 	diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)+au_w_slack*AU_U_GAP(-1)-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;
