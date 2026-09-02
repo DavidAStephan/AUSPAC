@@ -5,7 +5,26 @@ function LEGS = shock_legs(rs)
 % equivalence_battery.m cannot drift from it. TWO columns have NO twin counterpart and are
 % NAMED as NULL rather than silently dropped (rule P40 C1):
 %   govt_investment_pct            the twin's fiscal block carries AU_G only; no public investment
-%   gdp_deflator_inflation_qtr_pp  the twin's price host is the CPI (no VA deflator in the panel)
+%   gdp_deflator_inflation_qtr_pp  ⛔⛔ THE GROUND THAT STOOD HERE WAS FALSE AND IS CORRECTED
+%     (register §1.-270, 2026-09-02). It read "the twin's price host is the CPI (no VA deflator
+%     in the panel)", and BOTH CLAUSES were falsified by the AU_PQ SPLIT (§1.-256): prices.mod's
+%     AU_PRICE_PAC IS diff(log(AU_PQ_NM)) -- the host is the VA deflator, not the CPI -- and
+%     AU_PQ_NM IS in the panel. ⚠ A stale justification living in an INSTRUMENT decays exactly
+%     like prose and NOTHING SWEEPS IT; that is why this correction is recorded rather than
+%     quietly edited.
+%     THE TRUE GROUND, and the leg stays NULL on it: the certified column is production's piQ
+%     (make_shock_csvs.m:23), built on pQ_level -- the CES VA-price composite that includes the
+%     MINING, govt and dwelling slices (au_pac.mod:2115/:2340). The twin has a NON-MINING VA
+%     deflator (AU_PQ_NM) and NO GDP deflator: pQ_level is pinned SUBST -> AU_PQ in
+%     coverage_map_pin, and piQ / p_Qm_level / pi_Q_m are all UNADJUDICATED.
+%     ⭐⭐ AND THIS IS NOT A COSMETIC GAP. On eps_tot_perm the certified piQ spikes +1.1888 @Q1 --
+%     SIX TIMES the CPI leg -- against the twin's ruled substitute at -0.0223, because
+%     pi_Q_m (:2453) reads eps_tot_perm DIRECTLY and contemporaneously ("a permanent ToT shift
+%     durably lifts the mining VA deflator", production's own comment). It is the single
+%     largest unscored impulse in that shock. See probes/tot_impulse_probe_report.txt.
+%     ⚠ SCORING IT against 100*diff(log(AU_PQ_NM)) would compare a KNOWINGLY NARROWER object,
+%     add a 137th leg and move every ratchet and pin -- a PRINCIPAL'S DECISION, not a repair,
+%     and deliberately NOT taken here.
 dl  = @(s1, s0, v) 100*(log(s1{v}(rs).data) - log(s0{v}(rs).data));
 dlv = @(s1, s0, v) s1{v}(rs).data - s0{v}(rs).data;
 dib = @(s1, s0) 100*(log(s1.AU_IB_M(rs).data + s1.AU_IB_NM(rs).data) ...

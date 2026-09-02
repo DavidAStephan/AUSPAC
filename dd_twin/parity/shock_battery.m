@@ -84,8 +84,14 @@ frep('    from the same baseline, so a carried residual cancels exactly (parity 
 % Certified column -> twin object. TWO columns have NO twin counterpart at all and are
 % NAMED AND PRINTED AS NULL rather than silently dropped (rule P40 C1).
 %   govt_investment_pct            the twin's fiscal block carries AU_G only; no public investment
-%   gdp_deflator_inflation_qtr_pp  the twin's price host is the CPI (the manual panel carries no
-%                                  VA deflator) — parity 1's standing object disclosure
+%   gdp_deflator_inflation_qtr_pp  ⛔ THE GROUND STATED HERE WAS FALSE AND IS CORRECTED IN
+%                                  shock_legs.m (register §1.-270): the AU_PQ SPLIT made
+%                                  AU_PQ_NM the PAC host AND put it in the panel. The leg
+%                                  stays NULL on a DIFFERENT and true ground -- the certified
+%                                  column is production's piQ, a GDP deflator including the
+%                                  MINING slice, and the twin has only a NON-MINING VA
+%                                  deflator. ⚠ It is the largest unscored impulse on
+%                                  eps_tot_perm (+1.1888 @Q1). See shock_legs.m's note.
 dl  = @(s1, s0, v) 100*(log(s1{v}(rs).data) - log(s0{v}(rs).data));
 dlv = @(s1, s0, v) s1{v}(rs).data - s0{v}(rs).data;
 dib = @(s1, s0) 100*(log(s1.AU_IB_M(rs).data + s1.AU_IB_NM(rs).data) ...
