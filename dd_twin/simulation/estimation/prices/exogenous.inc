@@ -12,6 +12,7 @@ varexo
 	AU_M
 	AU_PCM_AUD_L
 	AU_PCM_F_L
+	AU_PCOM_BAR
 	AU_PIBAR
 	AU_PIQ_PHIL_REP
 	AU_PIW_GAP
@@ -21,6 +22,7 @@ varexo
 	AU_PI_M
 	AU_PI_M_E
 	AU_PI_M_NE
+	AU_PI_Q_M
 	AU_PI_W_M
 	AU_PI_W_NMK
 	AU_PQ
@@ -39,6 +41,7 @@ varexo
 	AU_P_M_NE_L
 	AU_P_M_NE_STAR_L
 	AU_P_QG_L
+	AU_P_QM_L
 	AU_P_QNM_L
 	AU_P_STAR_L
 	AU_QM_GAP

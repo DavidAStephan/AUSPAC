@@ -1,4 +1,5 @@
 var
+	AU_DPCOM
 	AU_E_L
 	AU_GN_L
 	AU_IBN_L
@@ -14,6 +15,7 @@ var
 	AU_PI_M
 	AU_PI_M_E
 	AU_PI_M_NE
+	AU_PI_Q_M
 	AU_PI_W_M
 	AU_PI_W_NMK
 	AU_PQ
@@ -31,6 +33,7 @@ var
 	AU_P_M_NE_L
 	AU_P_M_NE_STAR_L
 	AU_P_QG_L
+	AU_P_QM_L
 	AU_P_QNM_L
 	AU_P_STAR_L
 	AU_S_GAP

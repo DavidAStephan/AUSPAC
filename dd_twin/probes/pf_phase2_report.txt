@@ -1,5 +1,5 @@
 dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
-run stamp: 2026-09-02 09:52:51
+run stamp: 2026-09-02 11:35:09
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -15,21 +15,21 @@ THE TRANSFORM, generated from the compiled backward model (never hand-written):
   anchor override OFF: au_omega_pibar keeps production's 0.30 in the forward variant
 
 LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
-      349 endogenous (was 345 — one PE state per PAC host)
+      352 endogenous (was 348 — one PE state per PAC host)
       ⚠ maximum_lead = 1 is the PREPROCESSED lead: orig_maximum_endo_lead = 1, carried by 0
       AUX_ENDO_LEAD auxiliaries (R-B3(a): 0 before the financial extension; their terminal
       column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)
 
       THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):
-        backward-only, dropped by the transform : 59 (each a Dynare auxiliary whose
+        backward-only, dropped by the transform : 60 (each a Dynare auxiliary whose
           only reader was a retired growth-neutrality term)
-        MCE-only                                : 63, of which PE states 6
-        ⚠ MCE-only and NOT a PE state           : 57 — these carried NO initial
+        MCE-only                                : 64, of which PE states 6
+        ⚠ MCE-only and NOT a PE state           : 58 — these carried NO initial
           condition at all under §1.-80's by-name map. Dynare numbers auxiliaries
           by equation index and the transform adds ten equations, so the same object
           has a different name in the two models. Reconstructed from the MCE model's
           own generated dynamic_set_auxiliary_series (see pf_map_twin).
-        auxiliaries reconstructed               : 65 (57 new, 8 shared by name,
+        auxiliaries reconstructed               : 66 (58 new, 8 shared by name,
           of which 3 had a DIFFERENT value under the MCE model's own definition —
           a shared name is not a shared definition, so this is counted, not assumed)
 
@@ -37,12 +37,13 @@ LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
                AUX_DIFF_924 AUX_DIFF_LAG_929 AUX_DIFF_1999 AUX_DIFF_LAG_1001 AUX_DIFF_1226 AUX_DIFF_1342 
                AUX_DIFF_LAG_1347 AUX_DIFF_1366 AUX_DIFF_1372 AUX_DIFF_1522 AUX_DIFF_1638 AUX_DIFF_LAG_1643 
                AUX_DIFF_1715 AUX_DIFF_1838 AUX_DIFF_LAG_1843 AUX_DIFF_1860 AUX_DIFF_969 AUX_DIFF_1896 
-               AUX_DIFF_LAG_1883 AUX_DIFF_1898 AUX_DIFF_2205 AUX_DIFF_2236 AUX_DIFF_LAG_2246 AUX_DIFF_2260 
-               AUX_DIFF_2037 AUX_DIFF_LAG_2396 AUX_DIFF_1993 AUX_DIFF_LAG_2337 AUX_DIFF_2346 AUX_DIFF_387 
-               AUX_DIFF_LAG_2473 AUX_DIFF_2387 AUX_DIFF_LAG_2429 AUX_DIFF_3063 AUX_DIFF_2276 AUX_DIFF_390 
-               AUX_DIFF_621 AUX_DIFF_3168 AUX_DIFF_3172 AUX_ENDO_LAG_213_1 AUX_ENDO_LAG_62_1 AUX_ENDO_LAG_222_1 
-               AUX_ENDO_LAG_76_1 AUX_ENDO_LAG_79_1 AUX_ENDO_LAG_253_1 AUX_ENDO_LAG_128_1 AUX_ENDO_LAG_156_1 AUX_ENDO_LAG_190_1 
-               AUX_EXO_LAG_987_0 AUX_EXO_LAG_980_0 AUX_EXO_LAG_988_0 AUX_EXO_LAG_992_0 AUX_EXO_LAG_984_0 
+               AUX_DIFF_LAG_1883 AUX_DIFF_1898 AUX_DIFF_2226 AUX_DIFF_2257 AUX_DIFF_LAG_2267 AUX_DIFF_2281 
+               AUX_DIFF_2037 AUX_DIFF_LAG_2417 AUX_DIFF_1993 AUX_DIFF_LAG_2358 AUX_DIFF_2367 AUX_DIFF_387 
+               AUX_DIFF_LAG_2494 AUX_DIFF_2408 AUX_DIFF_LAG_2450 AUX_DIFF_3084 AUX_DIFF_2297 AUX_DIFF_390 
+               AUX_DIFF_621 AUX_DIFF_3189 AUX_DIFF_3193 AUX_ENDO_LAG_215_1 AUX_ENDO_LAG_52_1 AUX_ENDO_LAG_62_1 
+               AUX_ENDO_LAG_224_1 AUX_ENDO_LAG_76_1 AUX_ENDO_LAG_79_1 AUX_ENDO_LAG_255_1 AUX_ENDO_LAG_128_1 AUX_ENDO_LAG_157_1 
+               AUX_ENDO_LAG_192_1 AUX_EXO_LAG_992_0 AUX_EXO_LAG_985_0 AUX_EXO_LAG_993_0 AUX_EXO_LAG_997_0 AUX_EXO_LAG_989_0 
+               
 
 STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = 160) — PINNED at the
 historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the

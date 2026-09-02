@@ -217,6 +217,22 @@ AU_P_M_NE_L
 AU_P_M_E_STAR_L
 AU_PI_M_E
 AU_P_M_E_L
+// ⭑⭑⭑ STAGE 1 — THE MINING VA DEFLATOR (2026-09-02). au_pac.mod:2453 and :2405.
+// ⭐⭐⭐ WHY IT MATTERS AND WHY IT IS HERE: §1.-270 measured that the twin's missing ToT impact
+// impulse is exactly this object. Production's pi_Q_m reads eps_tot_perm DIRECTLY and
+// contemporaneously -- its own comment reads "a permanent ToT shift durably lifts the mining VA
+// deflator" -- and it is the entry point by which a commodity boom reaches production's price
+// system. The twin had NO mining VA deflator at all, so a boom reached its prices only through
+// the exchange rate, which is why the certified piQ spikes +1.1888 @Q1 against the twin's
+// substitute at -0.0223.
+// ⛔ INERT BY CONSTRUCTION, AND THAT IS THE DESIGN: nothing reads either object yet. The
+// consumer is pQ_level -> piQ, which needs four ENDOGENOUS VA-share equations and collides with
+// the standing pQ_level -> AU_PQ SUBST ruling. §1.-251's idiom, as PHASE C STEP 1 used it.
+// ⛔ HOME: pi_Q_m reads e_level, and AU_E_L is built by PHASE B in THIS block at PILOT step 7c;
+// mining runs at step 5 where it does not exist yet. prices is the first block where all three
+// inputs are live -- the same reason PHASE B and STEP 1 live here.
+AU_PI_Q_M
+AU_P_QM_L
 // ---- T9 TRANCHE 2: the two NOMINAL expenditure levels whose deflator this block has ----
 AU_MN_L
 AU_IBN_L
@@ -241,6 +257,13 @@ varexo
 res_AU_E_L
 AU_S_BAR
 AU_PCM_F_L
+// ⭑⭑ STAGE 1 (the mining VA deflator): a FOURTH foreign read on the same footing. mining owns
+// AU_PCOM_BAR and cherrypicks it, so aggregate() resolves it ENDOGENOUS in the joint model
+// (verified: consumption_joint.mod carries one AU_PCOM_BAR equation and no varexo entry).
+// ⚠ AU_DPCOM is DELIBERATELY ABSENT from this list -- belief_core_decl.inc:38 already declares
+// it, and the @#include below brings that in. Declaring it again is a duplicate-declaration
+// error, exactly as the AU_S_GAP note above records.
+AU_PCOM_BAR
 // ⭑⭑ PHASE C STEP 1: a THIRD foreign read on the same footing as AU_PCM_F_L above.
 // AU_P_FUEL_USD_L is mining.m's (mining.mod:452) and is IN MINING'S CHERRYPICK LIST
 // (mining.m:547), so aggregate() resolves it ENDOGENOUS in the joint model; it is declared
@@ -340,6 +363,15 @@ au_pc_omega
 au_pc_w_nm
 au_pc_w_nmk
 au_pc_gst
+// ⭑ STAGE 1 (the mining VA deflator): rho_pQm / alpha_pQm / alpha_pQm1, au_pac.mod:2453.
+// ⚠⚠ RENAMED, AND NOT FOR TIDINESS: production's OWN `alpha_pQm` is a SUBSTRING of its OWN
+// `alpha_pQm1`, so a verbatim port would leave the second coefficient unreachable under
+// dyn_ols's substring resolution (Check D) -- the b_sr_pm / b_sr_pm_e collision STEP 1 hit, in
+// the same family. au_pqm_alpha0 and au_pqm_alpha1 are not substrings of each other; CONTROL
+// MQ-C4 sweeps the live list in BOTH directions rather than trusting this note.
+au_pqm_rho
+au_pqm_alpha0
+au_pqm_alpha1
 au_pq_o_drift
 au_pq_o_ar_L1
 // production's var_pi_w_gap (aux_pQ_nm.mod:203-204) replaces the bare AR(1) au_piw_ar_L1.
@@ -1271,6 +1303,47 @@ model;
   // au_pac.mod:3049  p_M_e_level = p_M_e_level(-1) + (pi_m_e - pibar_au) + pi_ss_au.
   [name='AU_P_M_E_L']
   AU_P_M_E_L = AU_P_M_E_L(-1) + (AU_PI_M_E - AU_PIBAR) + au_piss_au;
+
+  // ======================================================================
+  // ⭑⭑⭑ STAGE 1 — THE MINING VA DEFLATOR (2026-09-02). au_pac.mod:2453, :2405.
+  // Prereg research/phase_c_2026-09-02/PREREG_MINING_VA_DEFLATOR.md.
+  //
+  // ⛔⛔ TWO BRIDGES, AND BOTH ARE THIS REPO'S OWN EXISTING IDIOM, NOT NEW INVENTIONS.
+  // [1] eps_tot_perm HAS NO CARRIER IN THE TWIN AND THE SUBSTITUTION IS AN IDENTITY.
+  //     mining.m:241-245 established it, forced by the container forbidding one residual in two
+  //     equations: AU_PCOM_BAR = AU_PCOM_BAR(-1) + res_AU_PCOM_BAR, so
+  //         eps_tot_perm == AU_PCOM_BAR - AU_PCOM_BAR(-1)   at every date, in every simulation.
+  //     This equation reuses THAT, and deliberately does NOT read res_AU_PCOM_BAR, which would
+  //     be the forbidden second use. CONTROL MQ-C6 asserts the identity against mining.m's own
+  //     construction.
+  // [2] THE 100* IS THE PERCENT BRIDGE AND IT IS MEASURED, NOT ASSUMED. mining.m:248-250 says
+  //     it in its own words: production's dln_pcom and pcom_bar are PERCENT; the twin's
+  //     AU_DPCOM and AU_PCOM_BAR are FRACTION (build_dbase.m:153 sets AU_PCOM_L = log(pcom)).
+  //     Measured: sd(AU_DPCOM) = 0.067 (percent would be ~6.7), and AU_S_BAR's own sd 9.975
+  //     reproduces au_theta_rer_com*100*sd(AU_PCOM_BAR) = 0.214*100*0.466 EXACTLY.
+  //     ⚠⚠ belief_core_decl.inc:38 annotates AU_DPCOM as "percent". THAT NAMES PRODUCTION'S
+  //     CLASS, NOT THE TWIN'S, and building from it without this bridge is a 100x error.
+  //     CONTROL MQ-C5 asserts the class rather than trusting either comment.
+  // ⭐ AU_E_L takes NO BRIDGE: the twin's AU_E_L equation already omits production's 100* on
+  // s_gap because AU_S_GAP is PERCENT, so AU_E_L and e_level are the same class.
+  //
+  // ⚠ AU_E_L(-2) IS A SECOND LAG in a maximum_lag 1 model, so Dynare creates ONE auxiliary --
+  // predicted as endo +3 / aux +1, not +2 (prereg MQ-P1). Production writes the same lag.
+  [name='AU_PI_Q_M']
+  AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)
+            + au_pqm_alpha0*(100*AU_DPCOM     + AU_E_L     - AU_E_L(-1)
+                             + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1)))
+            + au_pqm_alpha1*(100*AU_DPCOM(-1) + AU_E_L(-1) - AU_E_L(-2));
+
+  // au_pac.mod:2405 -- a pure accumulator, RESIDUAL-FREE, no anchor and no trending offset.
+  // ⛔ NOTE WHAT IS *ABSENT*: unlike AU_P_M_L / AU_P_IB_L / AU_P_M_NE_L this carries NO
+  // (- AU_PIBAR + au_piss_au) term, because production's :2405 does not. pi_Q_m has no pibar
+  // anchor at all -- at rest its three drivers are zero and pi_Q_m = rho*pi_Q_m(-1), so its
+  // steady state is ZERO, not pibar_au. Adding the family's usual offset here would inject a
+  // permanent +0.625 %/q drift into a level that production leaves flat.
+  [name='AU_P_QM_L']
+  AU_P_QM_L = AU_P_QM_L(-1) + AU_PI_Q_M;
+  // ======================================================================
   // ======================================================================
   // ======================================================================
 

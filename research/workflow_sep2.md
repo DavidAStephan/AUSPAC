@@ -1,8 +1,8 @@
-# workflow_sep2.md — THE AUSPAC ENTRY POINT. **THE MISSING IMPULSE IS THE MINING VA DEFLATOR. `pi_Q_m` IS ONE EQUATION AND ITS BLOCKER IS `NONE`.**
+# workflow_sep2.md — THE AUSPAC ENTRY POINT. **THE MINING VA DEFLATOR IS LANDED. THE OPEN QUESTION IS ITS CONSUMER.**
 
 <!-- repo-head: b3f98b4e, tree DIRTY and UNCOMMITTED | written: 2026-09-02 (rewritten after C2B/C2BR)
-     twin: endo 345 (aux 67) | exo 119 | param 701 | mod_sha1 8e8a1d545158
-     REGIME=0 | COVERAGE 137/377 = 36.3 % | register §1.-266
+     twin: endo 348 (aux 68) | exo 119 | param 704 | mod_sha1 98cf4b46a72a
+     REGIME=0 | COVERAGE 139/377 = 36.9 % | register §1.-271
      ⚠ Check W FAILS BY DESIGN — the SEALED record, REFERRED UP. Not a defect to fix. -->
 
 <!-- PRODUCTION model stamp (model_facts.py --stamp; its `repo-head` is the vintage of the
@@ -46,13 +46,13 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 | | value | re-verify with |
 |---|---|---|
 | head | `b3f98b4e`. ⚠⚠ **TREE IS DIRTY AND NOTHING IS COMMITTED** — reports, register, driver and the `phase_c_2026-09-02/` deliverables. **The human commits.** | `git status && git log --oneline -5` |
-| twin | `endo 345 (aux 67) \| exo 119 \| param 701 \| mod_sha1 8e8a1d545158` | `python3 dd_twin/aux/check_repoint_readiness.py` |
-| coverage | **137/377 = 36.3 %** | `python3 dd_twin/aux/check_coverage.py` |
+| twin | `endo 348 (aux 68) \| exo 119 \| param 704 \| mod_sha1 98cf4b46a72a` | `python3 dd_twin/aux/check_repoint_readiness.py` |
+| coverage | **139/377 = 36.9 %** | `python3 dd_twin/aux/check_coverage.py` |
 | guards | **17 guards.** `X` 1 OPEN (`S4:beta_ct`, the CORRECT state); `Z` FAIL **28** (pinned by design); ⚠ **`W` FAIL — SEALED record, REFERRED UP, NOT A DEFECT** | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| battery | **`PC1R`, 0 ABORTS** (the restore after PC1's revert). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/PC1R.done` |
+| battery | **`MQ3`, 0 ABORTS** (the confirming pass after STAGE 1 landed at `MQ2`). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/MQ3.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER-1 **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | **TOTALGAP 100, INSIDE 11** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-270** | `research/open project issues.md` |
+| register | latest **§1.-271** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
@@ -70,6 +70,11 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
   (§1.-268): `+0.0084 → −0.0096 → −0.0492 → −0.0747` against cert **+0.1965**.
   ⛔ **The "missing counterweight" hypothesis is REFUTED in all three forms, and an earlier
   version of §3 that told you to build a JOINT STEP 2+3 is WITHDRAWN.**
+- ✅ **STAGE 1 IS LANDED** (§1.-271): production's **mining VA deflator** — `pi_Q_m` (`:2453`) and
+  `p_Qm_level` (`:2405`) — is live. `endo 348 (aux 68) | exo 119 | param 704`, **COVERAGE 137 →
+  139**, `PILOT ALL PASS`, **136 legs IDENTICAL**. ⛔ **INERT BY DESIGN** — nothing reads it yet;
+  its consumer is `piQ`, which is §3.2a's open scoping question. ⛔ It is justified on **fidelity**,
+  and **does NOT claim to fix the CPI leg** (§1.-270(6)).
 - ⭐⭐⭐ **THE MISSING IMPULSE IS THE MINING VA DEFLATOR** (§1.-270): `gdp_deflator_inflation_qtr_pp`
   spikes **+1.1888 @Q1** — six times the CPI leg — and **the battery scores it `NULL`** on a ground
   the AU_PQ split falsified. `pi_Q_m` (`au_pac.mod:2453`) reads **`eps_tot_perm` directly**, and
@@ -259,7 +264,7 @@ tried to port, which is why all three failed.
 
 `rho_pQm` / `alpha_pQm` / `alpha_pQm1`: **zero twin references** — three clean ports.
 
-⇒ ⭐ **STAGE 1 = `pi_Q_m` + `p_Qm_level`: TWO EQUATIONS, FULLY UNBLOCKED, and INERT BY
+⇒ ✅ **STAGE 1 IS LANDED (§1.-271, battery MQ2/MQ3)** — `pi_Q_m` + `p_Qm_level`, INERT BY
 CONSTRUCTION** (nothing reads them yet) — the §1.-251 idiom PHASE C STEP 1 used. **Pre-register it
 as inert, expect `0 legs moved`, and read the dimension triple and Check S BEFORE the legs**
 (§8.1): on an inert stage the predicted result is byte-identical to a dropped cherrypick.

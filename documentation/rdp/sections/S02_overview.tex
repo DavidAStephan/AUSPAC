@@ -356,9 +356,20 @@ place, still runnable, and hashed into the parity record
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{345 endogenous variables} (278 declared, 67 preprocessor
-auxiliaries), \textbf{119 exogenous shocks} and \textbf{701 parameters}, across thirteen blocks
+The twin compiles to \textbf{348 endogenous variables} (280 declared, 68 preprocessor
+auxiliaries), \textbf{119 exogenous shocks} and \textbf{704 parameters}, across thirteen blocks
 carrying \textbf{seven} error-correcting PAC hosts.%
+% ⭐ UPDATED 2026-09-02 after battery MQ2 (STAGE 1, the MINING VA DEFLATOR): production's
+% pi_Q_m (au_pac.mod:2453) and p_Qm_level (:2405) land as TWO endogenous equations and THREE
+% ported parameters (au_pqm_rho, au_pqm_alpha0, au_pqm_alpha1) => 345/278/119/701 ->
+% 348/280/119/704. ⚠ THE AUX COUNT MOVES 67 -> 68 AND THAT IS THE THIRD ENDOGENOUS: pi_Q_m
+% reads AU_E_L(-2), a SECOND lag in a maximum_lag 1 model, so the preprocessor must mint one
+% auxiliary. Production writes the same lag. NO new exogenous: the eps_tot_perm term uses the
+% identity AU_PCOM_BAR - AU_PCOM_BAR(-1) (mining.m:241-245) rather than a second residual,
+% which the container forbids.
+% ⚠ THE STAGE IS INERT BY DESIGN -- nothing reads either object -- so 0 of 136 parity legs
+% move and this triple is again the PRIMARY evidence the equations reached the joint model
+% (§7.1). Check S PASS confirms it. Coverage 137 -> 139.
 % ⭐ UPDATED 2026-09-02 after battery C1A/C1B (PHASE C STEP 1): production's IMPORT-PRICE
 % BLOCK lands as SEVEN endogenous equations (AU_P_FUEL_AUD_L, AU_P_M_NE_STAR_L, AU_PI_M_NE,
 % AU_P_M_NE_L, AU_P_M_E_STAR_L, AU_PI_M_E, AU_P_M_E_L), TWO new shocks (res_AU_PI_M_NE,
