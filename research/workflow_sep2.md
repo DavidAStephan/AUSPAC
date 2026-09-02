@@ -1,4 +1,4 @@
-# workflow_sep2.md — THE AUSPAC ENTRY POINT. **THE LEG THAT STALLED THE LADDER WAS NEVER A SIGN DEFECT. IT IS A MISSING ONE-QUARTER IMPULSE.**
+# workflow_sep2.md — THE AUSPAC ENTRY POINT. **THE MISSING IMPULSE IS THE MINING VA DEFLATOR. `pi_Q_m` IS ONE EQUATION AND ITS BLOCKER IS `NONE`.**
 
 <!-- repo-head: b3f98b4e, tree DIRTY and UNCOMMITTED | written: 2026-09-02 (rewritten after C2B/C2BR)
      twin: endo 345 (aux 67) | exo 119 | param 701 | mod_sha1 8e8a1d545158
@@ -52,7 +52,7 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 | battery | **`PC1R`, 0 ABORTS** (the restore after PC1's revert). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/PC1R.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER-1 **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | **TOTALGAP 100, INSIDE 11** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-269** | `research/open project issues.md` |
+| register | latest **§1.-270** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
@@ -70,6 +70,11 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
   (§1.-268): `+0.0084 → −0.0096 → −0.0492 → −0.0747` against cert **+0.1965**.
   ⛔ **The "missing counterweight" hypothesis is REFUTED in all three forms, and an earlier
   version of §3 that told you to build a JOINT STEP 2+3 is WITHDRAWN.**
+- ⭐⭐⭐ **THE MISSING IMPULSE IS THE MINING VA DEFLATOR** (§1.-270): `gdp_deflator_inflation_qtr_pp`
+  spikes **+1.1888 @Q1** — six times the CPI leg — and **the battery scores it `NULL`** on a ground
+  the AU_PQ split falsified. `pi_Q_m` (`au_pac.mod:2453`) reads **`eps_tot_perm` directly**, and
+  production's own comment says so. **Its blocker is `NONE`: one equation, unblocked by PHASE B.**
+  ⛔ But it does **not** follow that it fixes the CPI leg — §3.2a says what is and is not proved.
 - ⭐⭐⭐ **AND IT WAS NEVER A SIGN DEFECT** (§1.-269, measured): production is **+0.1965 @Q1,
   +0.0381 @Q2, then NEGATIVE from Q3 onward**. **The persistent disinflation is production's own
   behaviour and the twin already reproduces it** — what the twin lacks is a **one-quarter impact
@@ -136,7 +141,7 @@ stages (§1.-259, §1.-263, §1.-265/-266) each produced a finding worth more th
 
 ---
 
-# §3 ⭐⭐⭐ THE STALLED LEG IS DIAGNOSED. **IT WAS NEVER A SIGN DEFECT.**
+# §3 ⭐⭐⭐ DIAGNOSED, AND THE NEXT STAGE IS PRICED. **START AT §3.2a.**
 
 ## 3.0 ⭐⭐⭐ THE RESULT THAT INVALIDATED THE PREVIOUS PLAN — READ THIS BEFORE ANYTHING ELSE
 
@@ -208,19 +213,73 @@ gap — **neither reads `pcom_bar` or its shock** — and production's `pcm_f_le
 `dln_pcom(-1)` exactly as `AU_PCM_F_L` (`mining.mod:467`) reads `AU_DPCOM(-1)`. ⇒ **`pcm_f_level`
 is INERT to `eps_tot_perm` IN PRODUCTION TOO.** **No cheap fix exists. Do not go looking for one.**
 
-## 3.2a ⭐ THE REAL QUESTION, NARROW AND NEW
+## 3.2a ⭐⭐⭐ **ANSWERED (§1.-270): THE MISSING Q1 IMPULSE IS THE MINING VA DEFLATOR**
 
-**What in production produces a `+0.1965` spike at Q1 that is gone by Q3?** It must be
-**contemporaneous and non-persistent**. Read these, READ-ONLY, before building anything:
-- `pi_c`'s own `(1 − rho_pc)` impact weight (`au_pac.mod:3063`);
-- `pi_m_ne`'s `b_sr_pm*(pcm_aud_level − pcm_aud_level(-1))` **difference** leg (`:3042`), which
-  spikes and dies by construction;
-- `s_bar = −theta_rer_com*pcom_bar` (`:2381`) — **the only object measured so far that JUMPS at
-  impact.**
+§3.2a used to ask *"what in production produces a +0.1965 spike at Q1 that is gone by Q3?"*
+**It has been answered by reading EVERY certified leg at impact instead of the one that stalled.**
 
-⛔ **AND THE STANDING PROHIBITIONS:** do **not** treat this leg as a sign defect; do **not** add
-more **level/anchor** machinery (§1.-268 established it, §1.-269 explains why); do **not** build
-the joint STEP 2+3.
+| leg (`eps_tot_perm`) | Q1 | Q2 | Q3 | Q4 |
+|---|---|---|---|---|
+| `cpi_inflation_qtr_pp` | +0.1965 | +0.0381 | −0.0130 | −0.0246 |
+| ⭐ **`gdp_deflator_inflation_qtr_pp`** | **+1.1888** | +0.2688 | +0.0465 | −0.0028 |
+| twin's ruled `piQ` substitute | **−0.0223** | −0.1011 | −0.1280 | −0.0802 |
+
+⛔⛔ **AND THE BATTERY SCORES THAT LEG AS `NULL`.** `shock_legs.m` has
+`{'gdp_deflator_inflation_qtr_pp', '<NULL>', []}` on the ground *"the twin's price host is the CPI
+(no VA deflator in the panel)"* — **both clauses falsified by the AU_PQ SPLIT** (§1.-256):
+`AU_PRICE_PAC` **is** `diff(log(AU_PQ_NM))` and `AU_PQ_NM` **is** in the panel. **§8.10's class,
+sitting in the INSTRUMENT where no prose sweep reaches it.**
+
+### THE CAUSE, IN PRODUCTION'S OWN COMMENT
+
+```
+au_pac.mod:2453  pi_Q_m = rho_pQm*pi_Q_m(-1)
+                        + alpha_pQm*(dln_pcom + e_level - e_level(-1) + eps_tot_perm) + ...
+   // + eps_tot_perm: a permanent ToT shift durably lifts the mining VA deflator
+```
+
+⭐⭐⭐ **The shock enters the mining VA deflator DIRECTLY AND CONTEMPORANEOUSLY** — exactly the
+shape of a Q1 spike that dies. Chain: `pi_Q_m` → `p_Qm_level` (`:2405`, pure accumulator) →
+`pQ_level` (`:2115`, the CES VA composite's **mining** slice) → `piQ` (`:2340`).
+
+⛔ **The twin has none of it.** `pi_Q_m`, `p_Qm_level`, `piQ` are all **UNADJUDICATED**;
+`pQ_level` is pinned **SUBST → `AU_PQ`** (the twin substitutes the **CPI** for the GDP deflator).
+Its `piQ` substitute is the **NON-MINING** deflator, so it **cannot carry a mining price shock at
+impact — by construction, not calibration.** ⇒ this sits **upstream of every leg** §1.-263/-266/-268
+tried to port, which is why all three failed.
+
+### ⭐ PRICED — AND THE HALVES COST VERY DIFFERENTLY
+
+| | relation | blocker | cost |
+|---|---|---|---|
+| `pi_Q_m` | UNADJUDICATED | **`NONE`** | ⭐ **one equation**; reads `AU_DPCOM`, **`AU_E_L` (PHASE B)**, the shock — all live |
+| `p_Qm_level` | UNADJUDICATED | `UPSTREAM:pi_Q_m` | ⭐ **one accumulator** once the above lands |
+| `piQ` | UNADJUDICATED | the four `share_Q*_nom` | ⛔ **four ENDOGENOUS share equations** (`:2554-2557`) |
+| `pQ_level` | **SUBST → `AU_PQ`** | — | ⛔ **a standing ruling** |
+
+`rho_pQm` / `alpha_pQm` / `alpha_pQm1`: **zero twin references** — three clean ports.
+
+⇒ ⭐ **STAGE 1 = `pi_Q_m` + `p_Qm_level`: TWO EQUATIONS, FULLY UNBLOCKED, and INERT BY
+CONSTRUCTION** (nothing reads them yet) — the §1.-251 idiom PHASE C STEP 1 used. **Pre-register it
+as inert, expect `0 legs moved`, and read the dimension triple and Check S BEFORE the legs**
+(§8.1): on an inert stage the predicted result is byte-identical to a dropped cherrypick.
+
+⛔ **STAGE 2 = a live `piQ` is a REAL PROJECT** and collides with the `pQ_level → AU_PQ` SUBST
+ruling. **A scoping decision for the principal, not a port.**
+
+### ⛔ WHAT IS *NOT* ESTABLISHED — DO NOT OVER-CLAIM THIS
+
+**Production's CPI Q1 spike has NOT been traced to this chain.** `pi_c` reads `pQ_level_nm`
+(**non-mining**) and `pi_m_ne`, not the mining deflator; the only Q1 route from `piQ` into `pi_c`
+is `pi_m_ne`'s `alpha_pm_ne*piQ`, worth ≈ **+0.005**, about **2.5 %** of the +0.1965 spike.
+⇒ **the CPI's own Q1 route is STILL OPEN.** Remaining contemporaneous candidates inside
+`pQ_level_nm` (`:2211`): `(yhat_nm_dem/w_qn_nm)*b2_pQ`, `gamma_ulc_nm*(dln_ulc − pibar_au)`,
+`gamma_uck_nm*dln_uc_k`. **Landing STAGE 1 is justified on fidelity, NOT on fixing the CPI leg.**
+
+⚠ **And a CORRECT ground for the NULL still exists**, different from the stated one: the twin has a
+**non-mining VA deflator**, not a **GDP deflator**. **Correcting the false ground is required
+either way**; un-NULLing the leg would score a knowingly narrower object, add a **137th leg** and
+move every ratchet — **the principal's call.**
 
 ## 3.3 ⚠ THE TRADE-OFF ANY FUTURE STAGE MUST DECLARE
 
@@ -511,7 +570,7 @@ PHASE C data question, STEP 2's two scoping questions, **the §3.3 reordering** 
 `6.708e-09`), or **`theta_rer` as a standalone leg** (killed twice over, §1.-263 and now §1.-266
 from the other side). **All settled — §3 carries every one of them.**
 
-⭐ **Read §3. The impulse comparison is DONE (§1.-269); §3.2a has the one question left.** Pre-register
+⭐ **Read §3. The measurements are DONE (§1.-269/-270); §3.2a carries the priced next stage.** Pre-register
 it with the same kill clause, and **be willing to lose it**: if the joint stage also flips
 `eps_tot_perm/cpi_inflation_qtr_pp`, the `piQ` EC is the missing third term and that is a scoping
 result worth having, not a failure.

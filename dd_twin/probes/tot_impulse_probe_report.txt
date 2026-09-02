@@ -1,5 +1,5 @@
 dd-twin ToT IMPULSE PROBE — where does the ToT->CPI sign go wrong? (register §1.-268)
-run stamp: 2026-09-02 10:23:09
+run stamp: 2026-09-02 10:45:49
 
 READ-ONLY. Two simulations from one baseline, differenced. No dbase write, no
 cherrypick, no block run -- so no trap-63 exposure.
@@ -58,6 +58,32 @@ DISINFLATION IS PRODUCTION'S OWN BEHAVIOUR, AND THE TWIN REPRODUCES IT. What the
 lacks is the TRANSIENT IMPACT SPIKE.
 ⛔ The battery scores this leg by its PEAK (+0.196527 @Q1), so a twin that misses a
 one-quarter spike reads as a SIGN ERROR on a persistent response. It is not one.
+
+================================================================================
+THE UNSCORED LEG: gdp_deflator_inflation_qtr_pp == production piQ
+================================================================================
+quarter              Q1       Q2       Q3       Q4       Q5       Q6       Q7       Q8      Q12      Q16      Q20      Q40
+CERT piQ         1.1888   0.2688   0.0465  -0.0028  -0.0114  -0.0112  -0.0096  -0.0083  -0.0071  -0.0064  -0.0043   0.0007
+TWIN subst      -0.0223  -0.1011  -0.1280  -0.0802   0.0005   0.0714   0.1106   0.1173   0.1075   0.1140   0.0408  -0.0332
+
+⭐⭐⭐ THE CERTIFIED piQ SPIKE IS +1.1888 AT Q1 -- SIX TIMES THE CPI LEG EVERY STAGE HAS
+BEEN STARING AT -- and it decays to -0.0028 by Q4. The twin's ruled substitute is -0.0223 at
+Q1. => THE MISSING Q1 IMPULSE IS HERE, AND THE BATTERY DOES NOT SCORE IT.
+
+⛔ AND THE CAUSE IS STRUCTURAL, FROM PRODUCTION'S OWN SOURCE:
+  au_pac.mod:2453  pi_Q_m = rho_pQm*pi_Q_m(-1)
+                         + alpha_pQm*(dln_pcom + e_level - e_level(-1) + eps_tot_perm) + ...
+  and production's own comment on that line reads:
+     "+ eps_tot_perm: a permanent ToT shift durably lifts the mining VA deflator"
+  => THE SHOCK ENTERS THE MINING VA DEFLATOR *DIRECTLY AND CONTEMPORANEOUSLY*, which is
+  exactly the shape of a Q1 spike that dies. pi_Q_m -> p_Qm_level (:2405, a pure
+  accumulator) -> pQ_level (the CES VA composite, MINING slice) -> piQ.
+  ⛔ THE TWIN HAS NONE OF THAT CHAIN: pi_Q_m, p_Qm_level and piQ are all UNADJUDICATED,
+  and pQ_level is pinned SUBST -> AU_PQ (the twin substitutes the CPI for the GDP
+  deflator). The twin's piQ substitute is the NON-MINING deflator, so it CANNOT carry a
+  mining price shock at impact -- by construction, not by calibration.
+  ⭐ pi_Q_m's inventory blocker is NONE: its three reads (dln_pcom, e_level, eps_tot_perm)
+  are all live in the twin, e_level since PHASE B. p_Qm_level's only blocker is pi_Q_m.
 
 ⚠ SIGN AND SHAPE ONLY. The impulse is UNNORMALISED, so no magnitude here is comparable
   with a certificate; the certified CPI number is quoted for DIRECTION and PHASE only.

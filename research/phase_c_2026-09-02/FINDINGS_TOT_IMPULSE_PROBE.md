@@ -102,3 +102,97 @@ cost one MATLAB run and no battery.
 ⚠ **This is not a criticism of the battery's design** — one number per leg is what makes 136 legs
 tractable, and `diff_legs` says so. It is an argument for reading the CSV when a single leg becomes
 the reason a ladder has stalled.
+
+---
+
+# PART II — ⭐⭐⭐ **THE MISSING Q1 IMPULSE IS LOCATED: THE MINING VA DEFLATOR.** And the biggest certified impulse in this shock is a leg the battery scores as NULL.
+
+## §6 THE LEG NOBODY SCORES
+
+Reading **every** certified leg at impact — not just the one the ladder stalled on:
+
+| leg | Q1 | Q2 | Q3 | Q4 | Q20 |
+|---|---|---|---|---|---|
+| `cpi_inflation_qtr_pp` | +0.1965 | +0.0381 | −0.0130 | −0.0246 | −0.0030 |
+| ⭐ **`gdp_deflator_inflation_qtr_pp`** | **+1.1888** | +0.2688 | +0.0465 | −0.0028 | −0.0043 |
+| `real_exchange_rate_pct` | −1.6435 | −1.5740 | −1.5878 | −1.6115 | −1.8899 |
+
+⭐⭐⭐ **The GDP-deflator leg spikes `+1.1888` at Q1 — SIX TIMES the CPI leg every stage has been
+staring at — and decays to zero by Q4. Same transient shape, much larger.** `[stated]`
+
+⛔ **`shock_legs.m` scores it as `{'gdp_deflator_inflation_qtr_pp', '<NULL>', []}`**, on the stated
+ground *"the twin's price host is the CPI (no VA deflator in the panel)"*. **Both clauses are now
+false:** the AU_PQ SPLIT (§1.-256) made `AU_PQ_NM` the PAC host — `prices.mod`'s `AU_PRICE_PAC` is
+literally `diff(log(AU_PQ_NM)) = …` — and put `AU_PQ_NM` in the panel. **§8.10's class: a
+disclosure that a landed stage falsified.** `[stated]`
+
+**Measured, with the twin's own ruled `piQ` substitute** (`100*diff(log(AU_PQ_NM))`, §1.-264(4)):
+
+| | Q1 | Q2 | Q3 | Q4 | Q8 | Q16 |
+|---|---|---|---|---|---|---|
+| **CERT piQ** | **+1.1888** | +0.2688 | +0.0465 | −0.0028 | −0.0083 | −0.0064 |
+| **TWIN subst** | **−0.0223** | −0.1011 | −0.1280 | −0.0802 | +0.1173 | +0.1140 |
+
+## §7 ⭐⭐⭐ THE CAUSE, IN PRODUCTION'S OWN WORDS
+
+```
+au_pac.mod:2453   pi_Q_m = rho_pQm*pi_Q_m(-1)
+                         + alpha_pQm*(dln_pcom + e_level - e_level(-1) + eps_tot_perm)
+                         + alpha_pQm1*(dln_pcom(-1) + e_level(-1) - e_level(-2));
+   // + eps_tot_perm: a permanent ToT shift durably lifts the mining VA deflator
+```
+
+⭐⭐⭐ **`pi_Q_m` READS `eps_tot_perm` DIRECTLY AND CONTEMPORANEOUSLY, AND PRODUCTION'S OWN COMMENT
+SAYS SO.** That is exactly the shape of a Q1 spike that dies. The chain:
+
+```
+eps_tot_perm --> pi_Q_m (:2453) --> p_Qm_level (:2405, pure accumulator)
+             --> pQ_level (:2115, the CES VA composite -- MINING slice) --> piQ (:2340)
+```
+
+⛔ **THE TWIN HAS NONE OF IT.** `pi_Q_m`, `p_Qm_level` and `piQ` are all **UNADJUDICATED**, and
+`pQ_level` is pinned **SUBST → `AU_PQ`** — *the twin substitutes the CPI for the GDP deflator*.
+Its `piQ` substitute is the **NON-MINING** deflator, which **cannot carry a mining price shock at
+impact — by construction, not by calibration.** `[stated]`
+
+## §8 PRICED — AND THE TWO HALVES COST VERY DIFFERENT AMOUNTS
+
+| production eq | relation | blocker | cost |
+|---|---|---|---|
+| `pi_Q_m` (`:2453`) | UNADJUDICATED | **`NONE`** | ⭐ **one equation.** All three reads live: `AU_DPCOM`, **`AU_E_L` (since PHASE B)**, the shock |
+| `p_Qm_level` (`:2405`) | UNADJUDICATED | `UPSTREAM:pi_Q_m` | ⭐ **one accumulator**, once the above lands |
+| `piQ` (`:2340`) | UNADJUDICATED | `UPSTREAM:…share_Qag_nom,share_Qdw_nom,share_Qm_nom,share_Qnm_nom` | ⛔ **four ENDOGENOUS share equations** (`:2554-2557`), each reading sectoral output and `pQ_level` |
+| `pQ_level` (`:2115`) | **SUBST → `AU_PQ`** | — | ⛔ **a standing ruling** — the twin uses the CPI |
+
+New parameters `rho_pQm`, `alpha_pQm`, `alpha_pQm1`: **zero references in the twin**, so three
+clean ports.
+
+⇒ **STAGE 1 — `pi_Q_m` + `p_Qm_level` — IS TWO EQUATIONS AND FULLY UNBLOCKED**, and would be
+**INERT by construction** (nothing reads them yet), which is the §1.-251 idiom PHASE C STEP 1 used.
+⇒ **STAGE 2 — a live `piQ` — IS A REAL PROJECT** and collides with the `pQ_level → AU_PQ` SUBST
+ruling. **It is a scoping decision, not a port.**
+
+## §9 ⛔ WHAT I HAVE **NOT** ESTABLISHED — STATED PLAINLY
+
+**I have not traced production's CPI Q1 spike to this chain, and I am not claiming it.** Production's
+`pi_c` reads `pQ_level_nm` (**non-mining**) and `pi_m_ne`, not the mining deflator. The only route
+from `piQ` into `pi_c` at Q1 is `pi_m_ne`'s `alpha_pm_ne*piQ`, worth roughly
+`(1−rho_pc)·omega_pc·alpha_pm_ne × 1.1888 ≈ +0.005` — **about 2.5 % of the +0.1965 spike.**
+`[inferred, arithmetic]` ⇒ **the CPI's own Q1 route is STILL OPEN.** Remaining contemporaneous
+candidates inside `pQ_level_nm` (`:2211`): `(yhat_nm_dem/w_qn_nm)*b2_pQ`,
+`gamma_ulc_nm*(dln_ulc − pibar_au)` and `gamma_uck_nm*dln_uc_k`.
+
+⚠ **And a CORRECT ground for the NULL still exists, different from the stated one:** the twin has a
+**non-mining VA deflator**, not a **GDP deflator**. ⇒ **fixing the disclosure is not the same as
+scoring the leg**, and un-NULLing it would score a knowingly narrower object, add a 137th leg and
+move every ratchet. **That is a decision for the principal, not a repair.**
+
+## §10 WHAT THIS CHANGES
+
+1. ⭐ **The largest certified impulse in this shock has never been scored**, and its NULL rests on
+   a ground two landed stages falsified. **Even if the leg stays NULL, the disclosure must be
+   corrected** — a false ground is how §1.-166 decay starts.
+2. ⭐ **The ToT impulse's entry point into production's price system is now named**: `pi_Q_m`, one
+   equation, blocker `NONE`, unblocked by PHASE B.
+3. ⛔ **It does not follow that porting it fixes the CPI leg** (§9). Anyone who lands STAGE 1 should
+   pre-register it as **INERT** and expect `0 legs moved`, exactly as PHASE C STEP 1 did.
