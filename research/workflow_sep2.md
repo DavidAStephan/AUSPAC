@@ -1,4 +1,4 @@
-# workflow_sep2.md — THE AUSPAC ENTRY POINT. **PHASE C STEP 2 IS BUILT AND REVERTED. ITS ORDERING FIX IS PROVEN; ITS SUCCESSOR IS A JOINT STEP 2+3.**
+# workflow_sep2.md — THE AUSPAC ENTRY POINT. **THREE FAITHFUL PRICE-BLOCK PORTS EACH MADE THE SAME LEG WORSE. THE NEXT STEP IS A MEASUREMENT, NOT A PORT.**
 
 <!-- repo-head: b3f98b4e, tree DIRTY and UNCOMMITTED | written: 2026-09-02 (rewritten after C2B/C2BR)
      twin: endo 345 (aux 67) | exo 119 | param 701 | mod_sha1 8e8a1d545158
@@ -49,10 +49,10 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 | twin | `endo 345 (aux 67) \| exo 119 \| param 701 \| mod_sha1 8e8a1d545158` | `python3 dd_twin/aux/check_repoint_readiness.py` |
 | coverage | **137/377 = 36.3 %** | `python3 dd_twin/aux/check_coverage.py` |
 | guards | **17 guards.** `X` 1 OPEN (`S4:beta_ct`, the CORRECT state); `Z` FAIL **28** (pinned by design); ⚠ **`W` FAIL — SEALED record, REFERRED UP, NOT A DEFECT** | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| battery | **`C2BR`, 0 ABORTS** (the restore after C2B's revert). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/C2BR.done` |
+| battery | **`PC1R`, 0 ABORTS** (the restore after PC1's revert). PILOT ALL PASS; BGP walls **0.013 / 0.022 / 0.020** | `dd_twin/PC1R.done` |
 | PF | PHASE-0 and PHASE-2 **PASS**; `pf_monetary_irf` TIER-1 **PASS**; `pf_e2_e3` **ALL WALLS PASS** | `dd_twin/parity/pf_*_report.txt` |
 | ratchets | **TOTALGAP 100, INSIDE 11** | `python3 dd_twin/aux/check_equivalence.py` |
-| register | latest **§1.-267** | `research/open project issues.md` |
+| register | latest **§1.-268** | `research/open project issues.md` |
 
 ## 1.1 ⛔⛔ THE SENTENCES MOST LIKELY TO BE COPIED WRONG
 
@@ -64,10 +64,15 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 - ⛔⛔ **PHASE C STEP 2 HAS NOW BEEN BUILT AND REVERTED TWICE, FOR TWO DIFFERENT REASONS**
   (§1.-265 ORDERING, §1.-266 SIGN FLIPS). ⭐ **THE ORDERING HALF IS SOLVED AND PROVEN** — do NOT
   re-derive it, lift it from §3. **The second kill is a MODELLING result, and it changes the plan.**
-- ⭐⭐⭐ **THE ONE SENTENCE THAT MATTERS: `theta_rer` ALONE AND `pi_m` ALONE BOTH FLIP
-  `eps_tot_perm/cpi_inflation_qtr_pp` AWAY FROM CERT, THE SAME WAY.** §1.-263 measured the first,
-  §1.-266 the second. ⇒ **STEP 2 and STEP 3 are ONE stage, not a sequence.** ⚠ That the JOINT
-  landing passes is **NOT measured and NOT predicted** — only that each half alone fails.
+- ⭐⭐⭐ **THE ONE SENTENCE THAT MATTERS: THREE FAITHFUL PRICE-BLOCK PORTS EACH MADE
+  `eps_tot_perm/cpi_inflation_qtr_pp` WORSE, MONOTONICALLY** — `theta_rer` (§1.-263), the
+  `AU_PI_M` composite (§1.-266), and the `pi_c` full port with production's own `b_ECM_pc`
+  (§1.-268): `+0.0084 → −0.0096 → −0.0492 → −0.0747` against cert **+0.1965**.
+  ⛔ **The "missing counterweight" hypothesis is REFUTED in all three forms, and an earlier
+  version of §3 that told you to build a JOINT STEP 2+3 is WITHDRAWN.**
+- ⭐⭐⭐ **THE DEFECT IS PHASE, NOT LEVEL:** cert peaks **@Q1**, twin **@Q15**, while the RER leg
+  is already **INSIDE** (−2.1313 vs −2.1330). Every stage so far added **level/anchor** machinery
+  to a response whose defect is that it is too **SLOW**. **§3.2 says what to measure first.**
 - ⛔ **PHASE C NEEDED NO DATA AND STILL NEEDS NONE.** `pi_m_ne`/`pi_m_e` are model-determined.
 - ⛔ **DO NOT RE-QUOTE "the composite's tail mean is +0.6456 vs pi_ss_au 0.625"** (§1.-265(7)).
   **It is a w=20 window and nowhere near it elsewhere** — 8/20/40q = **+0.8877 / +0.6456 / +0.2760**
@@ -128,129 +133,100 @@ stages (§1.-259, §1.-263, §1.-265/-266) each produced a finding worth more th
 
 ---
 
-# §3 ⭐⭐⭐ THE HEAD OF THE LADDER — **THE JOINT STEP 2+3**, AND HALF OF IT IS ALREADY BUILT
+# §3 ⛔⛔⛔ THE HEAD OF THE LADDER IS A **MEASUREMENT**. DO NOT BUILD THE JOINT STEP 2+3.
 
-## 3.0 WHY IT IS A JOINT STAGE, AND THIS IS THE RESULT THAT CHANGED THE PLAN
+## 3.0 ⭐⭐⭐ THE RESULT THAT INVALIDATED THE PREVIOUS PLAN — READ THIS BEFORE ANYTHING ELSE
 
-Two stages have now been built, measured and reverted on the **same leg**,
-`eps_tot_perm/cpi_inflation_qtr_pp` (cert **+0.196527**):
+An earlier version of this very section told you to build a **joint STEP 2+3**, on §1.-263's
+reasoning that `theta_rer` failed for want of an **import-price counterweight**. ⛔ **That premise
+is refuted. Three independently faithful ports of production's own price block each made the
+acceptance leg WORSE, monotonically in how much of the block is present:**
 
-| stage | what landed alone | that leg, before → after |
+`eps_tot_perm/cpi_inflation_qtr_pp`, certified **+0.196527 @Q1**:
+
+| state | twin | \|err\| | register |
+|---|---|---|---|
+| baseline | **+0.008374** | 0.1882 | — |
+| `theta_rer` alone | **−0.009584** | 0.2061 | §1.-263 |
+| `AU_PI_M` composite alone | **−0.049199** | 0.2457 | §1.-266 |
+| `pi_c` full port (EC + object repoint) | **−0.074653** | **0.2712** | §1.-268 |
+
+⇒ **THE "MISSING COUNTERWEIGHT" HYPOTHESIS IS REFUTED IN ALL THREE OF ITS FORMS.** The third
+attempt used production's **own** `b_ECM_pc` on production's **own** star level and still made it
+worse. **Adding more of production's price block does not converge on production's answer.**
+⛔ **A fourth port chosen without §3.2's measurement is a fourth revert.**
+
+## 3.1 ⭐⭐⭐ WHERE THE DEFECT IS — TWO NUMBERS THAT WERE ALWAYS ON THE SHOCK REPORT
+
+### (a) THE FX CHANNEL IS **NOT** THE DEFECT — IT IS ALREADY NEAR-EXACT
+
+`eps_tot_perm/real_exchange_rate_pct`: certified **−2.1330 @Q200**, twin **−2.1313 @Q65**,
+verdict **INSIDE** — right to **0.08 %**. **Any explanation blaming the commodity→FX→import-price
+chain's MAGNITUDE is refuted before it is written.**
+
+### (b) ⭐⭐⭐ THE SIGNATURE IS **PHASE**, NOT LEVEL
+
+| | certified | twin |
 |---|---|---|
-| §1.-263 PHASE C0 | the price PAC's `theta_rer` RER leg | `+0.0084 → −0.0096` ⛔ away |
-| §1.-266 PHASE C STEP 2 | the live `AU_PI_M` composite | `+0.0084 → −0.0492` ⛔ away |
+| `eps_tot_perm/cpi_inflation_qtr_pp` | +0.1965 **@Q1** | +0.0084 **@Q15** |
 
-§1.-263 diagnosed its own kill as *"the RER term enters with **no counterweight** because the twin
-lacks production's import-price channel"*, and concluded `theta_rer` must land **inside** PHASE C.
-**STEP 2 then supplied exactly that channel and flipped the same leg the same way, harder.**
+**Production's CPI jumps in the FIRST quarter of a permanent ToT shock; the twin's crawls to a
+tiny peak fourteen quarters later.** What is missing is an **IMMEDIATE pass-through** — and
+`b_ECM_pc`, `p_C_level`, `p_C_star_level` and every `AU_P_*_L` accumulator are **level/anchor
+machinery that acts slowly by construction**. ⭐ **That is why each made the leg worse: they add
+persistence to a response whose defect is that it is too SLOW and too SMALL.**
 
-⇒ ⭐⭐⭐ **THE COUNTERWEIGHT ARGUMENT IS SYMMETRIC. NEITHER HALF OF PRODUCTION'S PRICE BLOCK
-SURVIVES ALONE.** Production carries the RER term **and** the import-price channel **and** a `piQ`
-error correction the twin still lacks. ⇒ **build them TOGETHER, as one stage.**
+⭑ Production's own candidate for the Q1 jump is in the same equations: `pi_m_ne` carries
+`b_sr_pm*(pcm_aud_level − pcm_aud_level(-1))`, a short-run pass-through of the commodity-price
+**CHANGE**, which spikes exactly at a permanent shock's impact quarter. **The twin HAS that leg**
+(STEP 1 ported `au_pmne_sr`) — so the question is not whether it exists but **what sign and size
+`AU_PCM_AUD_L`'s own IMPACT response has, which nothing has measured.**
 
-⚠⚠ **THIS DOES NOT PREDICT THE JOINT STAGE PASSES.** It is measured only that each half alone
-fails. **Pre-register the joint attempt with the same kill clause and be willing to lose it.** If
-the joint stage also flips that leg, the honest conclusion is that the **`piQ` EC is the missing
-third term**, and that is a scoping result, not a failure.
+## 3.2 ⭐⭐⭐ **BUILD THIS FIRST: THE IMPULSE COMPARISON. READ-ONLY, NO BATTERY.**
 
-⚠ And keep §1.-263(6)'s caution: both states are **~4 %** and **~25 %** of certified. The twin's
-ToT→CPI response is an order of magnitude too small in *every* configuration measured. **Do not
-call a sign restoration a fix.**
+Under `eps_tot_perm`, compare the twin's **`AU_PCM_AUD_L`**, **`AU_PI_M_NE`** and **`AU_P_QNM_L`**
+impulse responses against production's `pcm_aud_level`, `pi_m_ne` and `pQ_level_nm` — **at Q1
+especially**. Exactly three outcomes, each naming a different next stage:
 
-## 3.1 ✅ WHAT IS ALREADY SOLVED — LIFT IT, DO NOT RE-DERIVE IT
+1. `AU_PCM_AUD_L` is **wrong-signed at impact** ⇒ **one object explains all three reverts**, and
+   it is the cheapest possible fix.
+2. Right sign but **far too small** ⇒ the defect is **upstream of the price block**, in the ToT
+   shock's transmission to commodity prices.
+3. It **matches** ⇒ the defect is **downstream**, inside `pQ_level_nm`'s own short-run legs, and
+   `theta_rer` is the right object but needs the rest of `au_pac.mod:2211` with it.
 
-### (a) THE ORDERING FIX IS PROVEN. `WALL 1` went `2.941e-01 → 6.708e-09`.
+## 3.3 ⚠ THE TRADE-OFF ANY FUTURE STAGE MUST DECLARE
 
-**The equation goes in `imports.mod`; ONLY the history is built in `prices.m`**, upstream of every
-consumer (`AU_P_M_L`, the `AU_PI_IB`/`AU_P_IB_L` recursion, and the `res_AU_PQ_C` fit at `:1660`).
-Concretely, and all of it verified by battery `C2B`:
+The same three changes that ruin the ToT→CPI leg **monotonically repair** the standing
+`eps_pibar_au/policy_rate_ann_pp` sign miss: baseline **−0.055211** (37 % of cert) → §1.-266
+**+0.073137** (49 %) → §1.-268 **+0.137017**, error **0.0135**, **91 % of certified**.
+⇒ **the twin's CPI chain binds both, and they pull in OPPOSITE directions.** A stage must say
+which side it is buying. ⛔ Not a claim of cause — each stage changed three things at once.
 
-1. `prices.m:328` — **STAGE A's launch mask must stop reading `AU_PI_M`** (it becomes a downstream
-   object of this same block, so `finc` on it is circular). Re-define `finc = isfinite(Bq)` on
-   `AU_PIBAR` alone and **assert the index is unchanged** (control **C2-C8**, PASSED, `i0c = 1`).
-2. Split the merged `pml`/`psl` loop: `[E2] psl` reads only `AU_PIBAR` and **stays**; `[E1] pml`
-   reads `AU_PI_M` and **moves down**.
-3. Compose `Mp = au_wm_ne*pmne + au_wm_e*pme` after STEP 1's controls, assign `dbase.AU_PI_M`.
-4. Move `pml`, `pibstar`, the `pib`/`pibl` recursion, A-C2/A-C3 and the four `dbase` writes
-   (`AU_PI_IB`, `AU_P_IB_L`, `res_AU_PI_IB`, `AU_P_IB_STAR_L`) below it. Re-point A-C4, A-C6's
-   `chk_a4`, C-C1 and E-C6's `chk_e` onto the new mask; **keep `chk_s` on the old one**.
-5. `imports.m` ports `au_wm_ne`/`au_wm_e`, declares both legs `varexo` (trap 35/41) and
-   cherrypicks `'AU_PI_M'` — **no history write there at all**.
+## 3.4 ✅ WHAT IS BUILT, VERIFIED AND LIFTABLE — DO NOT RE-DERIVE ANY OF IT
 
-### (b) ⛔ THE BASE SHIFTS BY ONE QUARTER, AND `AU_P_IB_L` MUST BE RE-SEEDED
+- ⭐ **The STEP 2 reordering** (equation in `imports.mod`, history in `prices.m` upstream of its
+  consumers): `WALL 1` `2.941e-01 → 6.708e-09`. Recipe in §1.-266(11) and §1.-268.
+- ⭐ **The `pi_c` construction**: `p_C_star_level`, `p_C_level`, the `b_ECM_pc` leg, the
+  `AU_PI_M` → `AU_PI_M_NE` repoint, with **CC-1..CC-9 ALL PASS** and the EC disequilibrium exactly
+  **0.000e+00** at launch. **The construction is sound; the economics refused it.**
+- ⭐ **`AU_P_C_L` takes the ECM-ZERO-AT-LAUNCH base**, not the family launch-zero (§8.3).
+- ⭐ **The `theta_rer` fold** (`AU_RER_PQ_GAP`, `au_pq_rer`, the `/100` bridge, the PAC-grammar
+  proof) in `research/e_level_2026-09-01/PREREG_PHASE_C0_THETA_RER.md` §5-§8.
 
-The composite is NaN at index **1** (STEP 1's `finpm` seed step) and at `AU_PQ_NM`'s **terminal**
-quarter, so the moved chain launches at **`i0p = 2`, not `i0c = 1`** (1-based). At index 2
-`pqnml ≠ 0`, so a launch-zero `AU_P_IB_L` injects a **constant into an ECM** — battery `PHB1`'s
-abort verbatim. ⇒ **seed `pibl(1:i0p) = pibstar(i0p)`, ECM-ZERO-AT-LAUNCH** (§8.3), the convention
-STEP 1 used for `AU_P_M_NE_L`/`AU_P_M_E_L`. **A-C2 re-pointed to `i0p` PASSED.**
+## 3.5 ⭐ A STANDING FIDELITY FINDING, INDEPENDENT OF ALL OF THE ABOVE
 
-### (c) ✅ THREE RISKS RETIRED BY MEASUREMENT
-
-- `res_AU_PQ_C`'s NaN footprint is **unchanged** by the flip (indices 1 and 133 either way).
-- `w_m_ne + w_m_e = 1` exactly, and each leg's weights sum to 1 ⇒ **rest point IS `pi_ss_au`,
-  structurally** — no window needed (§1.-266(8)).
-- The equation's home is `imports.mod` (`belief_core_eqns.inc` collision; `AU_PIBAR` precedent).
-
-### (d) ⭐ `theta_rer` IS ALSO ALREADY SPECIFIED
-
-Everything is liftable verbatim from `research/e_level_2026-09-01/PREREG_PHASE_C0_THETA_RER.md`
-§5-§8: the fold `AU_RER_PQ_GAP`, the name `au_pq_rer` (⚠ `au_theta_rer` is a **substring of
-`au_theta_rer_com`** — Check D), the `/100` bridge, controls CR-1..CR-4 and the PAC-grammar proof.
-
-## 3.2 ✅ **THE "FIVE-COMPANION SPLIT" BLOCKER IS REFUTED. DO NOT SCOPE IT — IT DOES NOT EXIST.**
-
-⛔ Register §1.-266(7) and `FINDINGS_PHASE_C2.md` §5 recorded a **new named blocker**: that a live
-`AU_PI_M` leaves the twin carrying *"two different `AU_PI_M` histories across its own companions"*,
-because four belief companions mint before `prices` at 7c and `esat_pq` after. ⭐ **Scoped
-immediately afterwards, it is WRONG — see `FINDINGS_PHASE_C2.md` ADDENDUM §A1 and register
-§1.-267.** The correction is kept visible rather than deleted.
-
-**The h-vectors are DATA-INDEPENDENT:**
-- `design2_mint.m` contains **zero** references to `dbase` or `load(`; it mints *"on the REAL
-  PRODUCTION companion"* and reconciles to `au_pac.mod`'s frozen literals (`:5-8`).
-- Its **Wall B** asserts a **bit-level bijection** with those literals every run (`|d| ~ 1e-19`) —
-  impossible if twin data entered.
-- The mint runs at PILOT **step 2/2b**; `AU_PI_M` is not in `build_dbase.m` and is created only at
-  **step 3**. **It cannot read a series that does not yet exist.**
-- `AU_PI_M`'s **row** in every companion is the belief core's **ported** AR(1) stand-in, and the
-  host's h is re-minted **at the PORTED speeds** (`prices.m:1126-1133`).
-
-⇒ **The flip changes no expectation vector.** What is true is benign and **pre-existing**: the
-belief companion carries a ported AR(1) stand-in for `AU_PI_M` while the joint model carries the
-live equation — **the `AU_PIBAR` dual-role pattern the twin already uses on purpose**
-(`belief_core_eqns.inc:133` + `policy.mod:142`), unchanged by STEP 2.
-
-⭐ And it was immaterial anyway: within the **percent unit class**, `|loading| × sd(state)` puts
-`pi_m` at **0.21–1.90 %** of expectation weight in the four early companions and **4.30 %** in
-`esat_pq` — the stake sits in the one companion on the *correct* side of the ordering, and
-`h_pac_ib_m_var_pi_m_lag_1` is **exactly 0**.
-
-⛔⛔ **THE LESSON — MEMBERSHIP IS NOT PROVENANCE.** I read five `var_model(... eqtags=[...])`
-declarations as five different data inputs. That is **§8.2's own rule in a new costume**, written
-into a register entry on the same day it was quoted twice. ⭐ **One command would have caught it:
-`grep -n "dbase" dd_twin/blocks/design2_mint.m` → no output. Before claiming a data dependence,
-grep the consumer for the data.**
-
-## 3.3 WHAT STEP 2 CLOSES WHEN IT EVENTUALLY LANDS
-
-1. Check **F**'s remaining frozen `AU_PI_M`.
-2. The CPI's **dead import leg** — `prices.mod:860`'s `au_pc_omega = 0.2162`, 21.62 % of the twin's
-   core CPI weight, currently multiplying a frozen varexo.
-3. `AU_P_M_L` becomes live (its only driver is `AU_PI_M`).
-4. `consumption.mod:625`'s `pv_yh` `pi_m` objection — **answered structurally** (§3.1(c)), though
-   the `pv_yh` leg itself is unmeasured and is **not** part of this stage.
-
-⭐ **AND A MEASURED BONUS, REPORTED NOT CLAIMED:** C2B moved the standing **SIGN MISS**
-`eps_pibar_au/policy_rate_ann_pp` from **−0.0552 @Q38** to **+0.0731 @Q19** (cert **+0.1505**),
-error `0.2057 → 0.0773`. ⛔ **This is NOT attributable to the CPI chain alone** — the stage also
-re-minted the price host's `h`, and the leg's own blocker text names a different cause (*"the worse
-Taylor input `unemployment_gap_pp` → employment"*). ⭐ What it **does** establish: the CPI/`AU_PI_M`
-chain is **sufficient** to move this leg, which the attribution debate had never tested.
+**The twin's CPI reads the WRONG IMPORT OBJECT.** Production's `pi_c` (`au_pac.mod:3063`)
+multiplies `omega_pc` by **`pi_m_ne`**; the twin's `AU_CPI` multiplies `au_pc_omega` by the
+**composite `AU_PI_M`**, still a frozen varexo — so 21.62 % of the twin's core CPI weight moves on
+nothing. **The mismatch is NARROW and that is why it reads as an error, not a convention:**
+production's `pi_ib` (`:3067`) and `pi_ih` (`:3070`) *do* read the composite and the twin's
+`AU_PI_IB` correctly follows them. ⛔ **Real, and it must NOT be landed alone** — §1.-268 measured
+that it moves the acceptance leg the wrong way.
 
 ---
 
-# §4 THE LADDER AFTER THE JOINT STEP 2+3
+# §4 THE REST OF THE LADDER
 
 ## ⛔ PHASE C STEP 3 (`theta_rer`) HAS MOVED — IT IS NOW PART OF §3's JOINT STAGE
 
@@ -508,7 +484,7 @@ PHASE C data question, STEP 2's two scoping questions, **the §3.3 reordering** 
 `6.708e-09`), or **`theta_rer` as a standalone leg** (killed twice over, §1.-263 and now §1.-266
 from the other side). **All settled — §3 carries every one of them.**
 
-⭐ **Read §3 and build the JOINT STEP 2+3.** §3.2's blocker is REFUTED — do not re-scope it. Pre-register
+⭐ **Read §3 and run §3.2's IMPULSE COMPARISON before porting anything else.** Pre-register
 it with the same kill clause, and **be willing to lose it**: if the joint stage also flips
 `eps_tot_perm/cpi_inflation_qtr_pp`, the `piQ` EC is the missing third term and that is a scoping
 result worth having, not a failure.
