@@ -1,6 +1,6 @@
 dd-twin imports — PRODUCTION'S GROWTH-FORM ECM on the IMPORT-CONTENT-WEIGHTED
 final-demand index, elasticity IMPOSED AT 1 (rule P64, R3; §1.-78); NOT a PAC host
-run stamp: 2026-09-03 08:35:25
+run stamp: 2026-09-03 09:29:07
 estimation range: target constant + free-elasticity pass 1995Q1..2025Q4
 
 WHY NOT A PAC HOST (imports.mod header): production's import equation (au_pac.mod:3016)
@@ -14,6 +14,8 @@ index and read the gap contemporaneously.
   au_ecm_pac_m             = +0.0480000000   <- b0_m_ne (EC speed on the log gap; the old NLS estimate was 0.0639)
   au_m_pac_L1              = +0.0804000000   <- b1_m_ne on (dlog M(-1) - g_m/100)
   au_g_m                   = +0.7500000000   <- g_m (%/q; /100 in the fraction host)
+  au_wm_ne                 = +0.9500000000   <- w_m_ne (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_NE; pct on pct, no bridge)
+  au_wm_e                  = +0.0500000000   <- w_m_e  (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_E;  pct on pct, no bridge)
   PORT LANDED (live values equal production's to 1e-12) : true
 
 derived (production arithmetic on READ values — the derivation is the tag):
@@ -95,8 +97,15 @@ P64-RETIRED objects: pac_m, the h_pac_m mint, the GN correction, the perceived
 AU_S_GAP/AU_Y_GAP laws, the AU_M_TARGET composite, the AU_M_O companion AR law —
 production has none of them on this equation.
 
-STILL SIMPLIFIED, and stated: no ENERGY import twin (w_m_ne = 0.95/w_m_e = 0.05,
-one aggregate twin series) and no q_iad_* within-leg intensities (zero aggregate
-elasticity cost — every q_iad_* is a derived residual pinned to average 1). [stated]
+STILL SIMPLIFIED, and stated: the import VOLUME has no ENERGY twin (dln_m = w_m_ne*dln_m_ne
++ w_m_e*dln_m_e is folded onto one aggregate volume series; b0_m_e/b1_m_e not carried) and
+no q_iad_* within-leg intensities (zero aggregate elasticity cost — every q_iad_* is a
+derived residual pinned to average 1). [stated]
+[superseded 2026-09-03, ladder row 2.1] the sentence that stood here, "no ENERGY import
+twin (w_m_ne = 0.95/w_m_e = 0.05, one aggregate twin series)", was FALSE for PRICES since
+PHASE C STEP 1 (§1.-264): AU_PI_M_NE and AU_PI_M_E are live, and this block now carries
+production's composite AU_PI_M = 0.9500*AU_PI_M_NE + 0.0500*AU_PI_M_E (:3056), LIVE and endogenous.
+  ROW 2.1 CONTROLS: C2-C1 |AU_PI_M - identity| max 0.000e+00 over 131 quarters; C2-C2 weights sum 1;
+  C2-C5 Check D sweep PASS; C2-C6 RULE 15 PASS; C2-C9 NaN pattern == AU_PI_M_NE's PASS.
 
 IMPORTS BLOCK: PORTED

@@ -1,0 +1,29 @@
+# unit_bridges_pin.txt -- CHECK BR: the LHS/RHS UNIT-CLASS BRIDGE registry for ported SCALE
+# coefficients (dd_twin/aux/check_unit_bridges.py). Built 2026-09-02, dd-twin ECB-audit ladder
+# row 0.4, from SYNTHESIS §3's "third guard blind spot": T1 (`au_s_pi` ported at 0.01 with no
+# x100 bridge) is INVISIBLE to Check K / Check N S1 (same value both sides is exactly what a
+# missing LHS bridge produces) and to Check J (a uniform 1/100 looks like a small coefficient).
+# CLAUDE.md's two-unit-class doctrine says every cross-class coupling needs a VISIBLE bridge;
+# this file is that doctrine written down per coefficient, and the guard asserts the product.
+#
+#   twin_param | prod_param | twin_LHS | prod_LHS | twin_RHS | prod_RHS | factor | verdict | note
+#   classes: pct = percent (0.01 = 1 bp, %/q, %), frac = fraction / log-deviation (0.01 = 1 pp)
+#   factor  = the EXPECTED twin/prod ratio implied by the classes (LHS bridge x RHS bridge):
+#             LHS frac->pct x100 ; RHS pct->frac x100 (the regressor is 100x smaller, so the
+#             coefficient is 100x larger) ; same class 1.
+#   verdict EXPECTED  the live values must satisfy twin = prod x factor to 1e-9 relative
+#           OPEN      a KNOWN bridge defect: printed, and the guard FAILS while it stands (the
+#                     ratchet is at zero, Check Z's doctrine) -- closed by the ladder stage named
+#           RULED     the principal ruled the discrepancy; cite the register entry
+#   BACKLOG | N       the number of PORTED-tagged live coefficients NOT yet in this registry may
+#                     only FALL from N (the appendix_b_backlog idiom); a rise FAILS.
+#
+au_s_rho   | rho_s      | pct  | frac | pct  | frac | 1     | EXPECTED | a persistence on the same object both sides: no bridge (financial.m:519)
+au_s_tot   | beta_s_tot | pct  | frac | frac | pct  | 10000 | EXPECTED | S_BRIDGE x PCOM_BRIDGE (financial.m:494-495,519): LHS frac->pct AND regressor pct->frac
+au_s_pi    | alpha_s_pi | pct  | frac | pct  | pct  | 100   | OPEN     | T1: ported RAW at financial.m:131, the leg runs at 1/100 of production's strength (SYNTHESIS §3 T1). ⛔ BUILT, MEASURED, REVERTED at ladder row 1.3 (battery L13A, §1.-280): with the x100 the leg is UNIT-CORRECT but lands ALONE -- the twin has no UIP present-value counterweight (au_s_uip on a 10-y average, rows 3.1/3.2) -- and 5 legs flipped sign AWAY from certificate (eps_pibar_au/pop_bar/ustar RER, eps_s policy x2). Stays OPEN; closes WITH Phase 3, not before. The §1.-263 pattern (theta_rer).
+# ladder row 1.4 (T2, 2026-09-02): three rows au_ih_uc/au_ih_ph/a_ih_hd_w at factor 1/(1-rho_ih_aux) were ADDED with the
+# long-run conversion and REMOVED when the stage was REVERTED on a sign flip (battery L14A, §1.-281). The classes are
+# FRACTION on both sides (no unit bridge), so nothing is OPEN here: the question is the TARGET's FORM, not a unit.
+BACKLOG | 317
+au_g_pop   | g_pop      | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 1.5 (T9): the population DRIFT (%/q both sides), not a scale coefficient; registered so the PORTED backlog stays at its pin
+au_x_ag_val | w_x_ag_val | frac | frac | frac | frac | 1     | EXPECTED | ladder row 1.7 (T16): the farm-capacity export weight on AU_X_AG_USE, FRACTION growth terms both sides, no bridge

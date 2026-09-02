@@ -622,10 +622,15 @@ model;
   //     own units and therefore needs NO bridge choice. It contributes EXACTLY 0.000e+00 to any
   //     IRF (Check F's measured founding fact) but keeps production's shape and comes alive by
   //     itself if the slot is ever unfrozen -- trap 11's idiom, both objects exist.
-  //   pi_m (0.002 %) -- NOT written. The joint model's AU_PI_M is a varexo whose zero is NOT
-  //     pi_ss_au, so the literal's DEVIATION form (pi_m(-1) - pi_ss_au) has no faithful joint
-  //     reading: writing it injects a CONSTANT -2.95e-06 into an equation whose steady state
-  //     must be 0 (au_pac.mod:3531 "pv_yh = 0 at SS (gap model)"). Refused for 0.002 % of mass.
+  //   pi_m (0.002 %) -- NOT written. [superseded 2026-09-03, ladder row 2.1] the ground that stood
+  //     here read: "The joint model's AU_PI_M is a varexo whose zero is NOT pi_ss_au, so the
+  //     literal's DEVIATION form (pi_m(-1) - pi_ss_au) has no faithful joint reading: writing it
+  //     injects a CONSTANT -2.95e-06 into an equation whose steady state must be 0 (au_pac.mod:3531
+  //     "pv_yh = 0 at SS (gap model)")." TRUE until row 2.1; AU_PI_M is now ENDOGENOUS (imports.mod,
+  //     the composite au_wm_ne*AU_PI_M_NE + au_wm_e*AU_PI_M_E) with a STRUCTURAL rest point of
+  //     pi_ss_au (prices.m CONTROL C2-C3'), so the deviation form IS readable. The leg stays
+  //     UNWRITTEN at row 2.1 so the stage's attribution is the composite's alone; writing it is a
+  //     separate, priced candidate (0.002 % of mass, the smallest term in the vector).
   //   piQ (0.0001 %) -- NOT written. DATA blocker, belief_core_decl.inc names it: the twin's
   //     AU_PQ is au_cpi, not a non-mining VA deflator.
   // => coefficient mass WRITTEN 99.998 % ; mass that can MOVE 98.378 %. Both are reported,

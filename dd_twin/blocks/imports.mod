@@ -41,6 +41,17 @@ AU_M
 AU_M_O
 AU_M_tmp
 AU_IAD_L
+// ⭑⭑⭑ LADDER ROW 2.1 / PHASE C STEP 2 (2026-09-03): production's COMPOSITE import deflator,
+// au_pac.mod:3056  pi_m = w_m_ne*pi_m_ne + w_m_e*pi_m_e. This block is its home because
+// prices.mod includes belief_core_eqns.inc, which already carries the companion's AR stand-in
+// under [name='AU_PI_M'] (§1.-265(2b)); AU_PIBAR has the identical dual role (stand-in in the
+// core, live law in belief-core-free policy.mod:142) and is the precedent followed verbatim.
+// ⛔ THE HISTORY IS NOT BUILT HERE. prices.m composes dbase.AU_PI_M immediately after STEP 1
+// writes AU_PI_M_NE / AU_PI_M_E, because prices.m consumes AU_PI_M at three sites (AU_P_M_L /
+// AU_PI_IB, AU_PI_C, res_AU_PQ_C) and this block runs at PILOT 7e, after all of them -- the
+// §1.-265(4) ordering defect, whose fix §1.-266(1) proved (WALL 1 2.941e-01 -> 6.708e-09).
+// imports.m ASSERTS the dbase series satisfies this equation at the block's live weights.
+AU_PI_M
 ;
 
 varexo
@@ -63,6 +74,10 @@ AU_IH
 AU_G
 AU_X
 AU_IG          // M5 STEP B+C: the un-folded ig leg of the iad index
+// ⭑ LADDER ROW 2.1: the two import-price rates are FOREIGN READS (prices.mod owns and
+// cherrypicks both, so aggregate() resolves them ENDOGENOUS in the joint model; trap 35/41).
+AU_PI_M_NE
+AU_PI_M_E
 res_AU_M
 res_AU_M_O
 res_AU_IAD_L
@@ -79,6 +94,12 @@ au_ecm_pac_m
 au_m_pac_L1
 au_g_m
 // [superseded] `au_g_iad` was declared here until S2 — now the varexo AU_G_IAD above.
+// ⭑ LADDER ROW 2.1: the composite's two weights, = w_m_ne / w_m_e, READ from model_object.json
+// by imports.m (never typed) and asserted to 1e-12; their SUM is asserted to be 1 (C2-C2).
+// Named au_wm_* (not w_m_*, production's names, which are Check D substrings of nothing here
+// but are kept distinct so the aggregator never sees two assignments to one name).
+au_wm_ne
+au_wm_e
 
 // --- the I-O import-content primitives, PORTED from au_pac.mod, and the six index
 // weights DERIVED from them with production's own algebra (unchanged from §1.-78).
@@ -94,6 +115,10 @@ au_m_o_ar_L1     = 0.30;
 
 // ⚠ THE LONG-RUN IMPORT ELASTICITY IS 1 — IMPOSED THEORY TARGET (see header).
 au_m_abs         = 1.00;
+
+// Placeholders — OVERWRITTEN by imports.m from model_object.json (w_m_ne / w_m_e).
+au_wm_ne         = 0.95;
+au_wm_e          = 0.05;
 
 // Placeholders — the host speeds are OVERWRITTEN by imports.m from model_object.json.
 au_ecm_pac_m     = 0.0480;
@@ -171,6 +196,12 @@ model;
 
   // PRODUCTION'S IMPORT ECM (:3016), fraction/q, energy sub-block folded. Not a PAC
   // host: no pac_expectation, no growth-neutrality correction — production has neither.
+  // ⭑⭑⭑ LADDER ROW 2.1 (2026-09-03): production's composite import deflator, au_pac.mod:3056,
+  // RESIDUAL-FREE as production's is. Every term PERCENT, no bridge. The LHS is bare (§8.6).
+  // Its history is composed in prices.m (see the var declaration above for why).
+  [name='AU_PI_M']
+  AU_PI_M = au_wm_ne*AU_PI_M_NE + au_wm_e*AU_PI_M_E;
+
   [name='AU_IMP_ECM']
   diff(log(AU_M)) = au_g_m/100
   + au_ecm_pac_m*(AU_M_O(-1) - log(AU_M(-1)))

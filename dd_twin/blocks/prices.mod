@@ -204,12 +204,19 @@ AU_P_IB_STAR_L
 // au_pac.mod:2622-2627 and :2648. See the [PPP] block at the foot of the model.
 AU_E_L
 AU_PCM_AUD_L
+// ⭑⭑⭑ LADDER ROW 2.1 (2026-09-03): the theta_rer FOLD, (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100, the
+// price host's RER/commodity error-correction gap (au_pac.mod:2211). RESIDUAL-FREE. See [RER]
+// at the foot of the model. Built and reverted ALONE at C0A (§1.-263); lands here WITH the
+// AU_PI_M composite (imports.mod), the joint stage §1.-266(5) scoped.
+AU_RER_PQ_GAP
 // ⭑⭑⭑ PHASE C STEP 1 (2026-09-02): production's IMPORT-PRICE BLOCK, au_pac.mod :2660,
 // :3039, :3042, :3046, :3049, :3052, :3060. Seven equations, and every input was already
 // live -- STAGE A supplied AU_PQ_NM_CYC / AU_P_QNM_L and PHASE B supplied AU_E_L /
 // AU_PCM_AUD_L. See the [C] block at the foot of the model.
-// ⚠ AU_PI_M IS DELIBERATELY NOT TOUCHED AT THIS STEP. The family is INERT by construction so
-// that STEP 2's flip carries an exact attribution (the §1.-251 idiom).
+// [superseded 2026-09-03, ladder row 2.1] "AU_PI_M IS DELIBERATELY NOT TOUCHED AT THIS STEP. The
+// family is INERT by construction so that STEP 2's flip carries an exact attribution (the §1.-251
+// idiom)." -- TRUE at STEP 1; the flip has now LANDED: AU_PI_M is the live composite
+// au_wm_ne*AU_PI_M_NE + au_wm_e*AU_PI_M_E in imports.mod, its history composed in prices.m.
 AU_P_FUEL_AUD_L
 AU_P_M_NE_STAR_L
 AU_PI_M_NE
@@ -443,6 +450,10 @@ au_price_tar_const
 au_pq_ulc
 au_pq_ygap_sr
 au_pq_uck_sr
+// ⭑ LADDER ROW 2.1: theta_rer, PORTED 1:1 (the /100 bridge is INSIDE the fold's definition).
+// Named au_pq_rer, NOT au_theta_rer: the latter is a SUBSTRING of the existing au_theta_rer_com
+// and dyn_ols resolves by substring (Check D) -- renaming beats pinning (the au_pib_wq precedent).
+au_pq_rer
 // ⭑ M6 STAGE 4: production's report-only deflator Phillips (au_pac.mod:3454). Placeholders only —
 // prices.m overwrites all three from model_object.json and asserts each to 1e-12.
 au_lambda_yed
@@ -652,6 +663,7 @@ au_pq_ulc = 1.0;
 //   insignificant in production (au_pac.mod:3920 says so); FULL FIDELITY FIRST ports the
 //   live value anyway, and re-estimation is the later phase.
 au_pq_ygap_sr = -0.001304;  // placeholder; = b2_pQ/w_qn_nm/100, derived in prices.m
+au_pq_rer     = 0.0067;     // placeholder; = theta_rer, READ in prices.m (ladder row 2.1)
 //   au_pq_uck_sr = gamma_uck_nm/100. dln_uc_k and diff(AU_RKB_GAP) are both changes in a
 //   real rate in %/q, so the only bridge is percent -> fraction.
 au_pq_uck_sr  =  0.001878;  // placeholder; = gamma_uck_nm/100, derived in prices.m
@@ -905,6 +917,14 @@ model;
   // lines "+ au_pq_ulc_sr*diff(log(AU_COE/AU_YER)) - au_pq_ulc_sr*AU_PIBAR/100" netted REALISED
   // productivity (B §A.1.1). The coefficient is unchanged (PORTED gamma_ulc_nm).
   + au_pq_ulc_sr*AU_PIW_GAP/100
+  // ⭐ LADDER ROW 2.1 (2026-09-03, PREREG_2_1_PI_M_THETA_RER_JOINT.md): production's
+  // theta_rer*(pcm_aud_level(-1) - pQ_level_nm_cyc(-1)) at :2211, theta_rer = 0.0067 LIVE. A
+  // FOLD because a PAC additive term takes only <one parameter>*<one variable> (§8.7; the grammar
+  // ACCEPTED this exact shape at battery C0A, §1.-263(2)); the pct -> frac /100 sits inside
+  // AU_RER_PQ_GAP's own definition, so au_pq_rer carries over 1:1. ⛔ Landed WITH the AU_PI_M
+  // composite, never alone: alone it flipped the ToT->CPI leg (§1.-263), and so did the composite
+  // alone (§1.-266) -- and §1.-272 then measured that the leg compares CORE against HEADLINE.
+  + au_pq_rer*AU_RER_PQ_GAP(-1)
   // ⛔⛔ M5 STEP E: NOT REPOINTED, REFUSED ON A MEASUREMENT -- and this is the leg the
   // AU_PQ_HAT comment above flagged as "open to the same objection". Production's :2211 reads
   // (yhat_nm_dem/w_qn_nm)*b2_pQ and au_pq_ygap_sr already folds /w_qn_nm/100 (prices.m:56).
@@ -977,11 +997,11 @@ model;
   //  (2) production's import leg is pi_m_ne; the twin has only the COMPOSITE AU_PI_M. This is a
   //      SUBST inside a rate equation, which is survivable in a way (1) is not -- the composite
   //      and the non-energy rate share a mean and a sign -- but it is still a substitution.
-  //  (3) ⚠⚠ AU_PI_M IS A FROZEN VAREXO (one of Check F's remaining two), so au_pc_omega = 0.2162
-  //      -- 21.62 % OF THE CPI'S CORE WEIGHT -- CANNOT MOVE ON ANY SHOCK. The CPI's response to
-  //      every shock is damped by that much until the twin gains an import-price block. This is
-  //      the single largest disclosed cost of this stage and it is PRE-REGISTERED as prediction
-  //      P3's mechanism, not discovered afterwards.
+  //  (3) [superseded 2026-09-03, ladder row 2.1] "AU_PI_M IS A FROZEN VAREXO (one of Check F's
+  //      remaining two), so au_pc_omega = 0.2162 -- 21.62 % OF THE CPI'S CORE WEIGHT -- CANNOT
+  //      MOVE ON ANY SHOCK ... PRE-REGISTERED as prediction P3's mechanism." TRUE when written
+  //      (PQ1) and the largest disclosed cost of that stage; CLOSED by row 2.1: AU_PI_M is the
+  //      live composite (imports.mod, au_pac.mod:3056), so the 21.62 % import leg now MOVES.
   // ⛔⛔ WRITTEN IN FRACTION, NOT PERCENT, AND THE REASON IS A HARD CONSTRAINT OF aggregate().
   // The first pass wrote this equation in percent, with `100*diff(log(AU_PQ))` on the left. It
   // COMPILED as a block and CHERRYPICKED cleanly, and then build_joint died with
@@ -1047,9 +1067,10 @@ model;
   // pinned "no bridge, percent on percent", and mining.mod's [B1e/f/g] followed that sibling
   // for the three foreign price levels. This one follows it too.
   //
-  // ⚠ AU_PI_M IS FROZEN (varexo in the joint model, Check F's remaining two). So AU_PI_IB
-  // moves only on its own residual until the twin gains an import-price block. That is the
-  // state of the twin, disclosed here, not a defect in this port.
+  // [superseded 2026-09-03, ladder row 2.1] "AU_PI_M IS FROZEN (varexo in the joint model, Check
+  // F's remaining two). So AU_PI_IB moves only on its own residual until the twin gains an
+  // import-price block." The import-price block landed at STEP 1 and the composite at row 2.1:
+  // AU_PI_M is LIVE, and AU_PI_IB now moves on it through au_beta_pib_m as production's does.
   //
   // ⭐⭐⭐ [PAID 2026-09-01 BY STAGE A. THE PARAGRAPH THIS REPLACES IS KEPT VERBATIM BELOW,
   // because a superseded claim that is deleted leaves no record that it was ever believed.]
@@ -1117,8 +1138,9 @@ model;
   // (a domestic-absorption deflator, chosen over a CPI on a controlled test). The star level is
   // built at [A2b] and pi_ib's ECM leg at [C]. ⚠ The substitution is still a substitution — the
   // DFD-vs-VA import-price wedge is a ruled PERMANENT cap — so [A2b] is SUBST, not PORT.
-  // ⚠ AU_PI_M IS FROZEN, exactly as for AU_PI_IB, so this level moves only with AU_PIBAR and
-  // its own history until the twin gains an import-price block.
+  // [superseded 2026-09-03, ladder row 2.1] "AU_PI_M IS FROZEN, exactly as for AU_PI_IB, so this
+  // level moves only with AU_PIBAR and its own history." AU_PI_M is now the live composite, so
+  // this level accumulates production's (pi_m - pibar_au) as :2302 does.
   [name='AU_P_M_L']
   AU_P_M_L = AU_P_M_L(-1) + (AU_PI_M - AU_PIBAR) + au_piss_au;
 
@@ -1243,6 +1265,15 @@ model;
   [name='AU_PCM_AUD_L']
   AU_PCM_AUD_L = AU_PCM_F_L + AU_E_L;
 
+  // ======================================================================
+  // ⭑⭑⭑ [RER] LADDER ROW 2.1 (2026-09-03): the theta_rer fold. Both inputs PERCENT (PHASE B and
+  // STAGE A), the host's LHS is a log difference (FRACTION), so the /100 is the ONE visible bridge
+  // and it lives HERE, inside the fold, not on the host's coefficient (trap 40). Production's SS
+  // has pcm_aud_level = pQ_level_nm_cyc = 0 (au_pac.mod:3820/:3824), so the gap's SS is 0 and
+  // the leg is a pure error correction. RESIDUAL-FREE; Check H reads it against this line.
+  [name='AU_RER_PQ_GAP']
+  AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100;
+  // ======================================================================
 
   // ======================================================================
   // ⭑⭑⭑ [C] PHASE C STEP 1 (2026-09-02) — PRODUCTION'S IMPORT-PRICE BLOCK.
@@ -1264,11 +1295,11 @@ model;
   // equation. The ABS 6457 files stay unused and stay valid; they matter only to a stage that
   // ESTIMATES these coefficients rather than PORTING them.
   //
-  // ⚠⚠ AU_PI_M IS DELIBERATELY NOT TOUCHED HERE, AND THE INERTNESS IS THE DESIGN.
-  // Nothing outside this family reads it while AU_PI_M stays a frozen varexo, so STEP 2's
-  // flip (pi_m = w_m_ne*pi_m_ne + w_m_e*pi_m_e, :3056) carries an EXACT attribution: any leg
-  // that moves then moved because of the flip, not because of these seven equations. That is
-  // the §1.-251 idiom that made PQ1's attribution exact.
+  // [superseded 2026-09-03, ladder row 2.1] "AU_PI_M IS DELIBERATELY NOT TOUCHED HERE, AND THE
+  // INERTNESS IS THE DESIGN. Nothing outside this family reads it while AU_PI_M stays a frozen
+  // varexo, so STEP 2's flip (:3056) carries an EXACT attribution." The design worked as
+  // written: STEP 1 measured 0 of 136 legs moved, and the flip -- imports.mod's AU_PI_M, with
+  // the theta_rer fold -- is what row 2.1 attributes. The family is LIVE from here.
   // ⛔⛔ SO EXPECT 0 OF 136 LEGS TO MOVE -- AND THAT IS ALSO EXACTLY WHAT A CHERRYPICK FAILURE
   // PRODUCES (§7.1, register §1.-258(3), where the prediction was confirmed for the wrong
   // reason). `0 legs` means NOTHING until the dimension triple and Check S say these equations

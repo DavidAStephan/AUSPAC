@@ -7,3 +7,6 @@ AU_M_O = res_AU_M_O+au_imp_tar_const+AU_IAD_L*au_m_abs+gamma_m_w*AU_S_GAP+chi_m_
 [name='AU_IAD_L']
 AU_IAD_L = w_iad_c*log(AU_HH_COR)+w_iad_ibnm*log(AU_IB_NM)+w_iad_ibm*log(AU_IB_M)+w_iad_ih*log(AU_IH)+w_iad_g*log(AU_G)+w_iad_x*log(AU_X)+w_iad_ig*log(AU_IG)+res_AU_IAD_L;
 
+[name='AU_PI_M']
+AU_PI_M = au_wm_ne*AU_PI_M_NE+au_wm_e*AU_PI_M_E;
+

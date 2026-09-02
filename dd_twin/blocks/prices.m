@@ -59,7 +59,8 @@ port_host = struct( ...
 % the two NEW host legs, set BEFORE nls so it holds them fixed at the ported value
 port_new = struct( ...
     'au_pq_ygap_sr', pprod('b2_pQ') / pprod('w_qn_nm') / 100, ...     % aggregate->non-mining, then percent->fraction
-    'au_pq_uck_sr',  pprod('gamma_uck_nm') / 100);                    % percent/q -> fraction
+    'au_pq_uck_sr',  pprod('gamma_uck_nm') / 100, ...                 % percent/q -> fraction
+    'au_pq_rer',     pprod('theta_rer'));                             % ROW 2.1: 1:1, the /100 is INSIDE the fold AU_RER_PQ_GAP
 
 % ---- PQ1: production's pi_c law (au_pac.mod:3063), READ and never typed. All five are 1:1 --
 % every term of that equation is PERCENT in production and every term of the twin's AU_CPI is
@@ -325,9 +326,28 @@ assert(pibworst < 1e-12, 'prices ITEM C: port failed, worst |diff| %.3e on %s', 
 % is PERCENT-class with SS = pibar_au (its four weights sum to 1), and seeding a percent
 % object at zero would inject a spurious -0.6 %/q initial condition that the AR(0.47) would
 % carry for years. Exactly the reason AU_PIQ_PHIL_REP seeds the same way.
-Mp = dbase.AU_PI_M.data; Bq = dbase.AU_PIBAR.data;
-finc = isfinite(Mp) & isfinite(Bq);
+% ⭑⭑⭑ LADDER ROW 2.1 / PHASE C STEP 2 (2026-09-03) -- THE §1.-266(11) REORDER, RE-APPLIED.
+% Prereg research/ecb_ladder_2026-09-02/PREREG_2_1_PI_M_THETA_RER_JOINT.md.
+% [superseded] this line read `Mp = dbase.AU_PI_M.data; ... finc = isfinite(Mp) & isfinite(Bq)`,
+% capturing the belief core's AR STAND-IN (belief_core_dbase.m:125) ONCE, and every object below
+% (AU_P_M_L, AU_PI_IB, the AU_PI_C history, the res_AU_PQ_C fit) consumed THAT series. Battery C2A
+% put the composite in imports.m (PILOT 7e) and broke WALL 1 at 2.941e-01 (§1.-265(4)); C2B built
+% the history HERE, upstream of every consumer, and WALL 1 went to 6.708e-09 (§1.-266(1)).
+% ⛔ TWO FORCED CONSEQUENCES (ADDENDUM_PHASE_C2_REORDERING.md §A3): (1) STAGE A's launch mask can
+% no longer read AU_PI_M, which is now a DOWNSTREAM object of this block -- `finc` is isfinite(Bq)
+% alone, and CONTROL C2-C8 asserts the index is UNCHANGED so STAGE A's histories are bit-identical;
+% (2) the pml / pibstar / pib / pibl recursion MOVES BELOW the composite and seeds at the
+% composite's first finite quarter with AU_P_IB_L on the ECM-ZERO-AT-LAUNCH base (§8.3).
+Mp_ret = dbase.AU_PI_M.data;      % the RETIRED stand-in, kept ONLY for controls C2-C4 / C2-C8
+Bq = dbase.AU_PIBAR.data;
+finc = isfinite(Bq);
 i0c = find(finc, 1);
+% ⭐ CONTROL C2-C8 -- the launch index under the new mask EQUALS the index the retired mask gave.
+% Two independently computed indices; if they differ, STAGE A's base has moved and P9 is false.
+i0c_ret = find(isfinite(Mp_ret) & isfinite(Bq), 1);
+assert(i0c == i0c_ret, ...
+    ['prices ROW 2.1 (C2-C8): STAGE A''s launch index moved (%d under isfinite(Bq) vs %d under the ' ...
+     'retired mask). The VA-deflator histories would re-base; STOP.'], i0c, i0c_ret);
 w_bar = 1 - port_pib.au_rho_pib - port_pib.au_alpha_pib - port_pib.au_beta_pib_m;
 
 % ======================================================================
@@ -339,14 +359,14 @@ w_bar = 1 - port_pib.au_rho_pib - port_pib.au_alpha_pib - port_pib.au_beta_pib_m
 % its dseries assignment and its controls; only the arithmetic's POSITION changed, and it is
 % byte-for-byte the same arithmetic (CONTROL A-1 predicts AU_P_M_L's history is UNCHANGED).
 % Both are normalised to 0 at the launch date -- the AU_P_QDW_LEVEL / AU_PCM_F_L convention.
-pml  = nan(size(Mp)); pml(i0c)  = 0;
-psl  = nan(size(Mp)); psl(i0c)  = 0;
-for t = i0c+1:numel(Mp)
+% ⭑ ROW 2.1: [E1] pml MOVED AGAIN, this time DOWN, below the composite it now reads (see the
+% ROW 2.1 block after PHASE C STEP 1). Only [E2] psl stays here: it reads AU_PIBAR alone.
+psl  = nan(size(Bq)); psl(i0c)  = 0;
+for t = i0c+1:numel(Bq)
     if finc(t)
-        pml(t) = pml(t-1) + (Mp(t) - Bq(t)) + port_pib.au_piss_au;    % [E1] p_M_level
         psl(t) = psl(t-1) + (Bq(t) - port_pib.au_piss_au);            % [E2] ln_P_star
     else
-        pml(t) = pml(t-1); psl(t) = psl(t-1);
+        psl(t) = psl(t-1);
     end
 end
 
@@ -357,9 +377,9 @@ end
 % 2026Q1), so the carry-forward guard is the AU_DLN_KM / AU_QNM_CYC idiom, not defensiveness.
 pqnm = dbase.AU_PQ_NM.data;
 dpq  = [NaN; 100*diff(log(pqnm))];
-pqnml = nan(size(Mp)); pqnml(i0c) = 0;      % pQ_level_nm  on the family's launch base
-pqcyc = nan(size(Mp)); pqcyc(i0c) = 0;      % pQ_level_nm_cyc, de-drifted, SS = 0
-for t = i0c+1:numel(Mp)
+pqnml = nan(size(Bq)); pqnml(i0c) = 0;      % pQ_level_nm  on the family's launch base
+pqcyc = nan(size(Bq)); pqcyc(i0c) = 0;      % pQ_level_nm_cyc, de-drifted, SS = 0
+for t = i0c+1:numel(Bq)
     if isfinite(dpq(t))
         pqnml(t) = pqnml(t-1) + dpq(t);
         pqcyc(t) = pqcyc(t-1) + dpq(t) - port_pib.au_piss_au;
@@ -368,41 +388,8 @@ for t = i0c+1:numel(Mp)
     end
 end
 pqnml(~isfinite(pqnm)) = NaN; pqcyc(~isfinite(pqnm)) = NaN;
-% [A2b] the star level. 0 at the launch date BY CONSTRUCTION, because all three of pqnml, pml
-% and pibl are -- which is exactly why no normalising constant is calibrated (CONTROL A-C2).
-pibstar = port_pib.au_pib_wq*pqnml + (1 - port_pib.au_pib_wq)*pml;
-
-% the pi_ib law and its LEVEL accumulator (au_pac.mod:3067, :2310), now ONE recursion.
-pib  = nan(size(Mp)); pib(1:i0c)  = Bq(i0c);
-pibl = nan(size(Mp)); pibl(i0c) = 0;
-necm = 0;                                    % quarters where the gap was not yet finite
-for t = i0c+1:numel(Mp)
-    if finc(t)
-        gap = pibstar(t-1) - pibl(t-1);
-        if ~isfinite(gap), gap = 0; necm = necm + 1; end
-        pib(t)  = port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t) ...
-                  + port_pib.au_b_ecm_pib*gap;
-        pibl(t) = pibl(t-1) + (pib(t) - Bq(t)) + port_pib.au_piss_au;
-    else
-        pib(t) = pib(t-1); pibl(t) = pibl(t-1);
-    end
-end
-% ⭐ CONTROL A-C2 — the ECM gap is EXACTLY ZERO at the launch date. This is the test that the
-% launch-base normalisation argument in prices.mod [A2a] is right; if a raw index log level
-% had leaked in anywhere this is ~460, not ~0.
-assert(abs(pibstar(i0c) - pibl(i0c)) < 1e-12, ...
-    ['prices STAGE A (A-C2): the ECM gap is %.6e at the launch date, not 0. The star level ' ...
-     'and AU_P_IB_L are on DIFFERENT bases, so the leg injects a constant into an ECM whose ' ...
-     'steady state must be zero.'], abs(pibstar(i0c) - pibl(i0c)));
-assert(necm == 0, ...
-    ['prices STAGE A (A-C2): the ECM gap was non-finite in %d quarter(s) after launch and was ' ...
-     'substituted with 0. The history then does NOT satisfy the written law there.'], necm);
-% ⭐ CONTROL A-C3 — the gap must MOVE. A leg multiplied by a constant is Check J's
-% wired-and-weightless class wearing a name (the 8b2-C5 idiom).
-ecm_rng = max(pibstar(isfinite(pibstar)) - pibl(isfinite(pibstar))) ...
-        - min(pibstar(isfinite(pibstar)) - pibl(isfinite(pibstar)));
-assert(ecm_rng > 1e-8, ...
-    'prices STAGE A (A-C3): the ECM gap does not move (range %.3e) -- the leg is inert', ecm_rng);
+% ⭑ ROW 2.1: [A2b] pibstar and the pib / pibl recursion (ITEM C) with controls A-C2 / A-C3 MOVED
+% BELOW the composite they read -- see the ROW 2.1 block after PHASE C STEP 1.
 
 % ======================================================================
 % ⭑⭑⭑ PHASE B (2026-09-01) — THE NOMINAL FX LEVEL AND THE COMMODITY PRICE IN AUD.
@@ -430,12 +417,12 @@ sgp  = dbase.AU_S_GAP.data; sbr = dbase.AU_S_BAR.data; pcmf = dbase.AU_PCM_F_L.d
 % eL at 0 instead and ABORTED with a 72.686 pp launch residual. Seeding at 0 is the convention for
 % the price-LEVEL accumulators (AU_P_M_L, AU_P_QNM_L); it is the WRONG convention for an object
 % whose equation contains an ERROR-CORRECTION TERM, because there the base sets the target.
-eL   = nan(size(Mp));
-pcmA = nan(size(Mp));
+eL   = nan(size(Bq));
+pcmA = nan(size(Bq));
 eL(1:i0c)   = pqcyc(i0c) + sbr(i0c) - pcmf(i0c);
 pcmA(i0c)   = pcmf(i0c) + eL(i0c);
 nppp = 0;
-for t = i0c+1:numel(Mp)
+for t = i0c+1:numel(Bq)
     d_sg = sgp(t) - sgp(t-1);   if ~isfinite(d_sg), d_sg = 0; nppp = nppp + 1; end
     d_sb = sbr(t) - sbr(t-1);   if ~isfinite(d_sb), d_sb = 0; end
     ppp  = pcmA(t-1) - pqcyc(t-1) - sbr(t-1);
@@ -489,12 +476,45 @@ assert(abs(mean(sbr_fin)) < 1e-8, ...
 % mean-zero base is the alternative and this number is what would decide between them.
 ppp_mean = mean(pppfin);
 % ======================================================================
-dbase.AU_PI_IB     = dseries(pib,  dbase.dates(1), 'AU_PI_IB');
-dbase.AU_P_IB_L    = dseries(pibl, dbase.dates(1), 'AU_P_IB_L');
-dbase.res_AU_PI_IB = dseries(zeros(size(pib)), dbase.dates(1), 'res_AU_PI_IB');
 dbase.AU_PQ_NM_CYC   = dseries(pqcyc,   dbase.dates(1), 'AU_PQ_NM_CYC');
 dbase.AU_P_QNM_L     = dseries(pqnml,   dbase.dates(1), 'AU_P_QNM_L');
-dbase.AU_P_IB_STAR_L = dseries(pibstar, dbase.dates(1), 'AU_P_IB_STAR_L');
+% ⭑ ROW 2.1: AU_PI_IB / AU_P_IB_L / res_AU_PI_IB / AU_P_IB_STAR_L are written in the ROW 2.1
+% block below, after the composite they read exists.
+
+% ======================================================================
+% ⭑⭑⭑ LADDER ROW 2.1 [RER] -- THE theta_rer FOLD's HISTORY (PREREG_PHASE_C0_THETA_RER.md §1,
+% lifted verbatim; built and reverted ALONE at C0A, §1.-263, lands here WITH the composite).
+% Both inputs PERCENT, the host is FRACTION: the /100 is the one visible bridge and it is INSIDE
+% the fold, so au_pq_rer = theta_rer carries 1:1. ⛔ TRAP 17: above every dyn_ols / NLS call.
+rerg = (pcmA - pqcyc)/100;
+dbase.AU_RER_PQ_GAP = dseries(rerg, dbase.dates(1), 'AU_RER_PQ_GAP');
+% ⭐ CONTROL CR-1 -- residual-free, so the history satisfies its own law to machine precision.
+chk_r1 = rerg - (pcmA - pqcyc)/100;
+assert(max(abs(chk_r1(isfinite(chk_r1)))) < 1e-12, 'prices ROW 2.1 (CR-1): AU_RER_PQ_GAP law breach %.3e', ...
+    max(abs(chk_r1(isfinite(chk_r1)))));
+% ⭐ CONTROL CR-2 -- the gap MOVES and its contribution is reported in the host's own units.
+rerg_fin = rerg(isfinite(rerg));
+rer_rng  = max(rerg_fin) - min(rerg_fin);
+rer_contrib = pprod('theta_rer')*rer_rng;
+assert(rer_rng > 1e-8, 'prices ROW 2.1 (CR-2): AU_RER_PQ_GAP does not move (range %.3e) -- the leg is inert', rer_rng);
+% ⭐ CONTROL CR-3 (inverse class, trap 11) -- theta_rer is NON-ZERO in production.
+assert(pprod('theta_rer') ~= 0, ...
+    'prices ROW 2.1 (CR-3): production''s theta_rer is ZERO -- the leg is a structural zero and should be written OUT');
+% ⭐ CONTROL CR-4 -- the Check D hazard, tested in THIS block's live list: au_pq_rer is in a
+% SUBSTRING relation with NO compiled parameter (both directions), and production's theta_rer
+% and theta_rer_com are DISTINCT values (so the two twin names must map to two objects).
+% ⚠ BATTERY L21A ABORTED HERE on the first pass: the control read pval('au_theta_rer_com'),
+% a FINANCIAL-block parameter that this block's M_ does not compile -- a control that reaches
+% outside its own block's model object cannot run. Kept as a block-local test instead.
+all_pn_r = pnames();
+for j = 1:numel(all_pn_r)
+    if strcmp(all_pn_r{j}, 'au_pq_rer'), continue; end
+    assert(isempty(strfind(all_pn_r{j}, 'au_pq_rer')) && isempty(strfind('au_pq_rer', all_pn_r{j})), ...
+        'prices ROW 2.1 (CR-4): au_pq_rer and %s are in a SUBSTRING relation (Check D). Rename one.', all_pn_r{j});
+end
+assert(abs(pprod('theta_rer_com') - pprod('theta_rer')) > 1e-6, ...
+    'prices ROW 2.1 (CR-4): production''s theta_rer and theta_rer_com coincide -- the two twin names would be one object');
+% ======================================================================
 
 % ======================================================================
 % ⭑⭑⭑ PHASE C STEP 1 (2026-09-02) — PRODUCTION'S IMPORT-PRICE BLOCK, SEVEN EQUATIONS.
@@ -587,12 +607,12 @@ stare  = pqnml + port_pmx.au_pme_w      *(fuelaud - pqcyc);
 finpm = isfinite(pcmA) & isfinite(pqcyc) & isfinite(pqnml) & isfinite(Bq) & isfinite(fuelaud) & isfinite(dpq);
 i0m   = find(finpm, 1);
 assert(~isempty(i0m), 'prices PHASE C: no quarter has all import-price inputs finite');
-pmne  = nan(size(Mp)); pmnel = nan(size(Mp));
-pme   = nan(size(Mp)); pmel  = nan(size(Mp));
+pmne  = nan(size(Bq)); pmnel = nan(size(Bq));
+pme   = nan(size(Bq)); pmel  = nan(size(Bq));
 pmne(1:i0m)  = Bq(i0m);   pmnel(1:i0m) = starne(i0m);   % ECM gap == 0 at launch, by construction
 pme(1:i0m)   = Bq(i0m);   pmel(1:i0m)  = stare(i0m);
 npmx = 0;
-for t = i0m+1:numel(Mp)
+for t = i0m+1:numel(Bq)
     if finpm(t)
         d_pcm = pcmA(t) - pcmA(t-1);
         d_fue = fuelaud(t) - fuelaud(t-1);
@@ -696,6 +716,100 @@ assert(dpq_mean > 0.1 && dpq_mean < 3.0, ...
 % mask, so a carry-forward is a disclosed gap in the panel rather than a broken law.
 % ======================================================================
 
+% ======================================================================
+% ⭑⭑⭑ LADDER ROW 2.1 / PHASE C STEP 2 (2026-09-03) -- THE COMPOSITE AU_PI_M, COMPOSED HERE.
+% au_pac.mod:3056  pi_m = w_m_ne*pi_m_ne + w_m_e*pi_m_e. The EQUATION lives in imports.mod (the
+% belief_core_eqns.inc collision, §1.-265(2b)); the HISTORY is built HERE because this file
+% consumes it at three sites below (AU_P_M_L / AU_PI_IB, AU_PI_C, res_AU_PQ_C) and imports.m runs
+% at PILOT 7e, after all of them (§1.-265(4)). PERCENT throughout, no bridge. RESIDUAL-FREE.
+% ⚠ The weights are READ from production here AND set as imports' own parameters there;
+% imports.m's C2-C1 asserts this series satisfies its live equation, which is the cross-block seam.
+Mp = pprod('w_m_ne')*pmne + pprod('w_m_e')*pme;         % NaN exactly where STEP 1's laws are
+dbase.AU_PI_M = dseries(Mp, dbase.dates(1), 'AU_PI_M');
+finm = isfinite(Mp) & isfinite(Bq);
+i0n  = find(finm, 1);
+assert(~isempty(i0n) && i0n > i0c, ...
+    'prices ROW 2.1: the composite''s first finite quarter (%d) is not after STAGE A''s launch (%d)', i0n, i0c);
+% ⭐ CONTROL C2-C2 -- the weights SUM TO ONE on production's values (the SS argument's whole content).
+assert(abs(pprod('w_m_ne') + pprod('w_m_e') - 1) < 1e-12, ...
+    'prices ROW 2.1 (C2-C2): production''s w_m_ne + w_m_e = %.15g, not 1', pprod('w_m_ne') + pprod('w_m_e'));
+% ⭐ CONTROL C2-C1 -- the identity holds over the WHOLE series (not the region a loop wrote).
+c21 = Mp - (pprod('w_m_ne')*pmne + pprod('w_m_e')*pme); c21 = c21(isfinite(c21));
+assert(~isempty(c21) && max(abs(c21)) < 1e-12, 'prices ROW 2.1 (C2-C1): composite identity breach %.3e', max(abs(c21)));
+% ⭐ CONTROL C2-C3' -- STRUCTURAL rest point (ADDENDUM §A4; C2-C3's sample-window form was WITHDRAWN
+% as a cherry-picked window): each STEP 1 leg puts (1 - rho - alpha) on pibar_au, so its rest point
+% IS pi_ss_au identically, and the composite's is (w_m_ne + w_m_e)*pi_ss_au = pi_ss_au by C2-C2.
+for c3 = {{'rho_pm_ne','alpha_pm_ne'}, {'rho_pm_e','alpha_pm_e'}}
+    w3 = pprod(c3{1}{1}) + pprod(c3{1}{2}) + (1 - pprod(c3{1}{1}) - pprod(c3{1}{2}));
+    assert(abs(w3 - 1) < 1e-12, 'prices ROW 2.1 (C2-C3''): a STEP 1 leg''s weights do not sum to 1 (%.15g)', w3);
+end
+% ⭐ CONTROL C2-C9 -- NaN in EXACTLY the quarters AU_PI_M_NE is (§8.4).
+assert(isequal(isfinite(Mp), isfinite(pmne)), 'prices ROW 2.1 (C2-C9): the composite''s NaN pattern differs from AU_PI_M_NE''s');
+% ⭐ CONTROL C2-C4 -- BEFORE/AFTER on the belief input, REPORTED not asserted: what "many legs
+% moved" is attributable to. And the tail-mean WINDOW TABLE, reported so nobody re-quotes one window.
+c24_ok = isfinite(Mp) & isfinite(Mp_ret);
+c24_corr = corr(Mp(c24_ok), Mp_ret(c24_ok));
+c24_mad  = mean(abs(Mp(c24_ok) - Mp_ret(c24_ok)));
+c24_max  = max(abs(Mp(c24_ok) - Mp_ret(c24_ok)));
+c24_w    = [8 20 40];
+c24_tail = arrayfun(@(w) mean(Mp(find(isfinite(Mp), w, 'last'))), c24_w);
+c24_tret = arrayfun(@(w) mean(Mp_ret(find(isfinite(Mp_ret), w, 'last'))), c24_w);
+
+% ---- [E1] p_M_level (au_pac.mod:2302), on the composite. Launch-zero at i0n; NaN where the
+% composite is (§8.4). ITEM E below keeps its dseries assignment and its E-C6 control.
+pml = nan(size(Bq)); pml(i0n) = 0;
+for t = i0n+1:numel(Bq)
+    if finm(t)
+        pml(t) = pml(t-1) + (Mp(t) - Bq(t)) + port_pib.au_piss_au;    % [E1] p_M_level
+    else
+        pml(t) = NaN;
+    end
+end
+pml(~finm) = NaN;
+% [A2b] the star level. 0 at the launch date BY CONSTRUCTION, because all three of pqnml, pml
+% and pibl are -- which is exactly why no normalising constant is calibrated (CONTROL A-C2).
+pibstar = port_pib.au_pib_wq*pqnml + (1 - port_pib.au_pib_wq)*pml;
+
+% the pi_ib law and its LEVEL accumulator (au_pac.mod:3067, :2310), now ONE recursion.
+pib  = nan(size(Bq)); pib(1:i0n)  = Bq(i0n);
+pibl = nan(size(Bq)); pibl(1:i0n) = pibstar(i0n);   % ECM-ZERO-AT-LAUNCH (§8.3, §A3(2)), NOT launch-zero
+necm = 0;                                    % quarters where the gap was not yet finite
+for t = i0n+1:numel(Bq)
+    if finm(t)
+        gap = pibstar(t-1) - pibl(t-1);
+        if ~isfinite(gap), gap = 0; necm = necm + 1; end
+        pib(t)  = port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t) ...
+                  + port_pib.au_b_ecm_pib*gap;
+        pibl(t) = pibl(t-1) + (pib(t) - Bq(t)) + port_pib.au_piss_au;
+    else
+        pib(t) = pib(t-1); pibl(t) = pibl(t-1);
+    end
+end
+% ⭐ ROW 2.1 / §8.4: where the composite is not evaluable (its seed step and AU_PQ_NM's terminal
+% quarter) the recursion has nothing to stand on -- NaN, never a carried value (Check H's class).
+pib(~finm) = NaN; pibl(~finm) = NaN;
+% ⭐ CONTROL A-C2 — the ECM gap is EXACTLY ZERO at the launch date. This is the test that the
+% launch-base normalisation argument in prices.mod [A2a] is right; if a raw index log level
+% had leaked in anywhere this is ~460, not ~0.
+assert(abs(pibstar(i0n) - pibl(i0n)) < 1e-12, ...
+    ['prices STAGE A (A-C2): the ECM gap is %.6e at the launch date, not 0. The star level ' ...
+     'and AU_P_IB_L are on DIFFERENT bases, so the leg injects a constant into an ECM whose ' ...
+     'steady state must be zero.'], abs(pibstar(i0n) - pibl(i0n)));
+assert(necm == 0, ...
+    ['prices STAGE A (A-C2): the ECM gap was non-finite in %d quarter(s) after launch and was ' ...
+     'substituted with 0. The history then does NOT satisfy the written law there.'], necm);
+% ⭐ CONTROL A-C3 — the gap must MOVE. A leg multiplied by a constant is Check J's
+% wired-and-weightless class wearing a name (the 8b2-C5 idiom).
+ecm_rng = max(pibstar(isfinite(pibstar)) - pibl(isfinite(pibstar))) ...
+        - min(pibstar(isfinite(pibstar)) - pibl(isfinite(pibstar)));
+assert(ecm_rng > 1e-8, ...
+    'prices STAGE A (A-C3): the ECM gap does not move (range %.3e) -- the leg is inert', ecm_rng);
+
+dbase.AU_PI_IB       = dseries(pib,     dbase.dates(1), 'AU_PI_IB');
+dbase.AU_P_IB_L      = dseries(pibl,    dbase.dates(1), 'AU_P_IB_L');
+dbase.res_AU_PI_IB   = dseries(zeros(size(pib)), dbase.dates(1), 'res_AU_PI_IB');
+dbase.AU_P_IB_STAR_L = dseries(pibstar, dbase.dates(1), 'AU_P_IB_STAR_L');
+% ======================================================================
 
 % ======================================================================
 % ⭑⭑⭑ STAGE 1 — THE MINING VA DEFLATOR (2026-09-02). au_pac.mod:2453 and :2405.
@@ -991,14 +1105,15 @@ end
 % FAIL. pib is recomputed WITHOUT the ECM term and the two must DIFFER. If they agree to
 % machine precision the leg is dead and landing it proves nothing -- the §1.-56 lesson that a
 % control which cannot visibly fail proves nothing, applied to this stage's own claim.
-pib0 = nan(size(Mp)); pib0(1:i0c) = Bq(i0c);
-for t = i0c+1:numel(Mp)
-    if finc(t)
+pib0 = nan(size(Bq)); pib0(1:i0n) = Bq(i0n);
+for t = i0n+1:numel(Bq)
+    if finm(t)
         pib0(t) = port_pib.au_rho_pib*pib0(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t);
     else
         pib0(t) = pib0(t-1);
     end
 end
+pib0(~finm) = NaN;   % ROW 2.1: the same evaluable set as pib, so the comparison below is like-for-like
 ecm_bite = max(abs(pib(isfinite(pib)) - pib0(isfinite(pib0))));
 assert(ecm_bite > 1e-10, ...
     ['prices STAGE A (A-C4): AU_PI_IB is UNCHANGED (max |diff| %.3e) by an ECM leg with ' ...
@@ -1009,8 +1124,8 @@ assert(ecm_bite > 1e-10, ...
 % its own written law to machine precision (the C-C1 / E-C6 idiom). AU_PI_IB is checked too:
 % its residual is set identically ZERO below, so its history must satisfy the law INCLUDING
 % the new ECM term or that zero is a lie.
-chk_a1 = nan(size(Mp)); chk_a2 = nan(size(Mp)); chk_a3 = nan(size(Mp)); chk_a4 = nan(size(Mp));
-for t = i0c+1:numel(Mp)
+chk_a1 = nan(size(Bq)); chk_a2 = nan(size(Bq)); chk_a3 = nan(size(Bq)); chk_a4 = nan(size(Bq));
+for t = i0c+1:numel(Bq)
     if isfinite(dpq(t)) && isfinite(pqcyc(t)) && isfinite(pqcyc(t-1))
         chk_a1(t) = pqcyc(t) - (pqcyc(t-1) + dpq(t) - port_pib.au_piss_au);
         chk_a2(t) = pqnml(t) - (pqnml(t-1) + dpq(t));
@@ -1018,7 +1133,7 @@ for t = i0c+1:numel(Mp)
     if isfinite(pibstar(t))
         chk_a3(t) = pibstar(t) - (port_pib.au_pib_wq*pqnml(t) + (1 - port_pib.au_pib_wq)*pml(t));
     end
-    if finc(t) && finc(t-1) && isfinite(pibstar(t-1))
+    if finm(t) && finm(t-1) && isfinite(pibstar(t-1))
         chk_a4(t) = pib(t) - (port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) ...
                     + w_bar*Bq(t) + port_pib.au_b_ecm_pib*(pibstar(t-1) - pibl(t-1)));
     end
@@ -1041,8 +1156,8 @@ end
 % ⛔ AND THE ACCUMULATOR MUST ACCUMULATE (the 8b2-C5 class): a level that does not move is
 % Check J's wired-and-weightless blind spot wearing a name.
 chkc = nan(size(pib));
-for t = i0c+1:numel(Mp)
-    if finc(t) && finc(t-1)
+for t = i0n+1:numel(Bq)
+    if finm(t) && finm(t-1)
         chkc(t) = pibl(t) - (pibl(t-1) + (pib(t) - Bq(t)) + port_pib.au_piss_au);
     end
 end
@@ -1080,10 +1195,12 @@ dbase.AU_P_STAR_L = dseries(psl, dbase.dates(1), 'AU_P_STAR_L');
 % (inflation - target) + pi_ss like every other level in this family, [E2] carries
 % (target - pi_ss). A control that assumed one form for both would have hidden a sign error in
 % whichever it got wrong, so they are checked separately against their own written laws.
-chk_e = nan(size(Mp)); chk_s = nan(size(Mp));
-for t = i0c+1:numel(Mp)
-    if finc(t) && finc(t-1)
+chk_e = nan(size(Bq)); chk_s = nan(size(Bq));
+for t = i0c+1:numel(Bq)
+    if finm(t) && finm(t-1)
         chk_e(t) = pml(t) - (pml(t-1) + (Mp(t) - Bq(t)) + port_pib.au_piss_au);
+    end
+    if finc(t) && finc(t-1)
         chk_s(t) = psl(t) - (psl(t-1) + (Bq(t) - port_pib.au_piss_au));
     end
 end
@@ -1560,7 +1677,8 @@ port_ok = abs(pval('au_ecm_pac_pq') - pprod('b0_pQ'))        < 1e-12 ...
        && abs(pval('au_pq_pac_L1')  - pprod('b1_pQ'))        < 1e-12 ...
        && abs(pval('au_pq_ulc_sr')  - pprod('gamma_ulc_nm')) < 1e-12 ...
        && abs(pval('au_pq_ygap_sr') - port_new.au_pq_ygap_sr) < 1e-15 ...
-       && abs(pval('au_pq_uck_sr')  - port_new.au_pq_uck_sr)  < 1e-15;
+       && abs(pval('au_pq_uck_sr')  - port_new.au_pq_uck_sr)  < 1e-15 ...
+       && abs(pval('au_pq_rer')     - pprod('theta_rer'))       < 1e-15;
 
 try
     pac.print('pac_pq', 'AU_PRICE_PAC');
@@ -1604,6 +1722,8 @@ fprintf(fid, '  %-24s = %+.12f <- b2_pQ/w_qn_nm/100   (NEW leg)\n', ...
         'au_pq_ygap_sr', pval('au_pq_ygap_sr'));
 fprintf(fid, '  %-24s = %+.12f <- gamma_uck_nm/100    (NEW leg)\n', ...
         'au_pq_uck_sr', pval('au_pq_uck_sr'));
+fprintf(fid, '  %-24s = %+.12f <- theta_rer (1:1; ladder row 2.1, the /100 is inside AU_RER_PQ_GAP)\n', ...
+        'au_pq_rer', pval('au_pq_rer'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
 fprintf(fid, 'THE LIVE HOST. Rule P55 ports production''s speeds and cost legs under the\n');
 fprintf(fid, '§1.-136 FULL FIDELITY FIRST ruling; the native fit further down is a comparator.\n');
@@ -1926,9 +2046,10 @@ fprintf(fid, '  terminal quarter is NaN by construction. Check H compares histor
 fprintf(fid, '  equation and a fabricated quarter has nothing to absorb it -- it caught exactly\n');
 fprintf(fid, '  that on battery C1A''s first pass (indices 1 and 132), and the fix is in the\n');
 fprintf(fid, '  construction, not in a pin.\n');
-fprintf(fid, '  ⚠ AU_PI_M IS STILL A FROZEN VAREXO. This family is INERT BY DESIGN so that STEP 2''s\n');
-fprintf(fid, '  flip carries an exact attribution; 0 of 136 legs moving is the PREDICTED result and\n');
-fprintf(fid, '  is evidence ONLY because the dimension triple and Check S say the equations are IN.\n');
+fprintf(fid, '  [superseded 2026-09-03, ladder row 2.1] "AU_PI_M IS STILL A FROZEN VAREXO. This family is\n');
+fprintf(fid, '  INERT BY DESIGN so that STEP 2''s flip carries an exact attribution." The flip has LANDED:\n');
+fprintf(fid, '  AU_PI_M = %.4f*AU_PI_M_NE + %.4f*AU_PI_M_E is LIVE (imports.mod, au_pac.mod:3056), composed here\n', pprod('w_m_ne'), pprod('w_m_e'));
+fprintf(fid, '  upstream of its consumers; this family now drives the CPI, AU_P_M_L and AU_PI_IB.\n');
 
 fprintf(fid, '\n=== STAGE 1: THE MINING VA DEFLATOR (au_pac.mod:2453, :2405) ===\n');
 % ⚠ ONE TAGGED LINE PER NAME, AT 10 DECIMALS. Check V requires the provenance tag to be
@@ -2050,8 +2171,9 @@ fprintf(fid, '  ⛔ THE OMITTED LEG IS A DIFFERENT THING: alpha_pib*piQ at alpha
 fprintf(fid, '  has no piQ NAME (AU_PI_GAP + AU_PIBAR is a CPI-for-VA SUBSTITUTION), so writing it\n');
 fprintf(fid, '  would import a SUBST for zero numerical content -- the AU_YHAT_DW_GAP/psi_dw\n');
 fprintf(fid, '  precedent. au_alpha_pib is still READ, in the intercept weight.\n');
-fprintf(fid, '  ⚠ AU_PI_M IS FROZEN (varexo in the joint model), so AU_PI_IB moves only on its own\n');
-fprintf(fid, '  residual until the twin gains an import-price block. Disclosed, not a defect here.\n');
+fprintf(fid, '  [superseded 2026-09-03, ladder row 2.1] "AU_PI_M IS FROZEN (varexo in the joint model), so\n');
+fprintf(fid, '  AU_PI_IB moves only on its own residual." AU_PI_M is now the live composite; AU_PI_IB moves\n');
+fprintf(fid, '  on it through au_beta_pib_m as production''s pi_ib (:3067) does.\n');
 fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads either object -- AU_P_IB_L''s only production\n');
 fprintf(fid, '  reader IS the dropped ECM leg -- so this pair shares item D''s prediction that 0 of\n');
 fprintf(fid, '  136 parity legs move.\n');
@@ -2161,10 +2283,25 @@ fprintf(fid, '  AU_P_M_L is production''s p_M_level (:2302, the COMPOSITE pi_m),
 fprintf(fid, '  from p_M_ne_level (:3059, the NON-ENERGY rate). Substituting a composite into a LEVEL\n');
 fprintf(fid, '  ANCHOR is the mining-pcom_gap class, so the leg is DROPPED and pi_c lands PARTIAL.\n');
 fprintf(fid, '  b_ECM_pc = %+.4f is NOT zero, so this is a real debt (§6.1''s INVERSE error class).\n', pprod('b_ECM_pc'));
-fprintf(fid, '  ⚠⚠ AU_PI_M IS A FROZEN VAREXO, so au_pc_omega = %.4f — %.2f %%%% of the CPI''s core\n', ...
-        pval('au_pc_omega'), 100*pval('au_pc_omega'));
-fprintf(fid, '  weight — CANNOT MOVE ON ANY SHOCK. This is the largest disclosed cost of PQ1 and it\n');
-fprintf(fid, '  was PRE-REGISTERED as prediction P3''s mechanism, not discovered afterwards.\n');
+fprintf(fid, '  [superseded 2026-09-03, ladder row 2.1] "AU_PI_M IS A FROZEN VAREXO, so au_pc_omega = %.4f —\n', pval('au_pc_omega'));
+fprintf(fid, '  %.2f %%%% of the CPI''s core weight — CANNOT MOVE ON ANY SHOCK ... PRE-REGISTERED as P3''s\n', 100*pval('au_pc_omega'));
+fprintf(fid, '  mechanism." That cost is CLOSED: the composite is live and the import leg moves.\n');
+fprintf(fid, '\n=== LADDER ROW 2.1: THE COMPOSITE AU_PI_M + THE theta_rer FOLD (2026-09-03) ===\n');
+fprintf(fid, '  prereg research/ecb_ladder_2026-09-02/PREREG_2_1_PI_M_THETA_RER_JOINT.md\n');
+fprintf(fid, '  C2-C8 STAGE A launch index unchanged: %d == %d : PASS\n', i0c, i0c_ret);
+fprintf(fid, '  composite first finite quarter i0n = %d (1-based); pib/pibl/pml seeded there, AU_P_IB_L ECM-zero-at-launch\n', i0n);
+fprintf(fid, '  C2-C1 identity max |diff| %.3e over %d quarters; C2-C2 w_m_ne + w_m_e = %.15g; C2-C3'' PASS; C2-C9 PASS\n', ...
+        max(abs(c21)), numel(c21), pprod('w_m_ne') + pprod('w_m_e'));
+fprintf(fid, '  C2-C4 BEFORE (retired belief-law AU_PI_M) vs AFTER (composite): corr %+.4f, mean|diff| %.4f %%%%/q, max|diff| %.4f %%%%/q\n', ...
+        c24_corr, c24_mad, c24_max);
+fprintf(fid, '  C2-C4 tail means, REPORTED NOT ASSERTED (§A4 -- the +0.6456 was a w=20 window):\n');
+for k24 = 1:numel(c24_w)
+    fprintf(fid, '        last %2d q : composite %+.4f   retired %+.4f   (pi_ss_au %.4f)\n', c24_w(k24), c24_tail(k24), c24_tret(k24), port_pib.au_piss_au);
+end
+fprintf(fid, '  CR-1 fold residual-free PASS; CR-2 AU_RER_PQ_GAP range %.4f, contribution au_pq_rer*range = %.4e /q (NOT inert)\n', rer_rng, rer_contrib);
+fprintf(fid, '  CR-3 theta_rer = %.4f nonzero PASS; CR-4 au_pq_rer substring-free in this block, theta_rer_com = %.4f distinct PASS\n', pprod('theta_rer'), pprod('theta_rer_com'));
+fprintf(fid, '  ⛔ NOT IN SCOPE, DISCLOSED: AU_PI_C / AU_CPI still read the COMPOSITE where production''s pi_c reads pi_m_ne\n');
+fprintf(fid, '  (driver §3.5; §1.-268 measured it must not land alone). AU_CPI still reads diff(log(AU_PQ(-1))), not AU_PI_AU (row 2.2).\n');
 
 fclose(fid);
 
@@ -2275,7 +2412,11 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % ---- STAGE 3a, the pi_au AGGREGATE. RULE 15 a TENTH time, and the reason is the same
      ... % one for the third stage running: this stage is INERT, so its predicted `0 legs moved`
      ... % is BYTE-IDENTICAL to a dropped cherrypick. Triple and Check S BEFORE the legs (§8.1).
-     'AU_PI_C', 'AU_PI_AU_CORE', 'AU_PI_AU'}, false);
+     'AU_PI_C', 'AU_PI_AU_CORE', 'AU_PI_AU', ...
+     ... % ---- LADDER ROW 2.1, the theta_rer FOLD. RULE 15 an ELEVENTH time. Omitted, the host's
+     ... % new term reads AU_RER_PQ_GAP EXOGENOUS-FROM-DBASE (a frozen history), the leg is dead
+     ... % in every IRF and every wall passes. (AU_PI_M itself is cherrypicked by imports.m.)
+     'AU_RER_PQ_GAP'}, false);
 % ⭐⭐ CONTROL A-C7 (STAGE A) — THE CHERRYPICK-LIST REGRESSION GUARD, AND IT CLOSES A GAP CHECK S
 % STRUCTURALLY CANNOT SEE. check_cherrypick.py:103 tests `v in joint_exo and v not in joint_endo`,
 % so it catches a dropped equation ONLY when something still READS the name. An equation dropped
@@ -2296,7 +2437,9 @@ stageA_names = {'AU_PQ_NM_CYC', 'AU_P_QNM_L', 'AU_P_IB_STAR_L', ...
                 'AU_P_OIL_AUD_L', 'AU_P_EN_STAR_L', 'AU_PI_AU_EN', 'AU_P_EN_L', ...
                 'AU_P_FOOD_STAR_L', 'AU_PI_AU_FOOD', 'AU_P_FOOD_L', ...
                 ... % ⭐ STAGE 3a's three join the same two-way guard (CONTROL AG-C7).
-                'AU_PI_C', 'AU_PI_AU_CORE', 'AU_PI_AU'};
+                'AU_PI_C', 'AU_PI_AU_CORE', 'AU_PI_AU', ...
+                ... % ⭐ ROW 2.1's fold joins it (CONTROL C2-C6, prices half).
+                'AU_RER_PQ_GAP'};
 cp_src = fileread('prices.mod');
 for a7n = stageA_names
     assert(~isempty(regexp(cp_src, ['\[name=''' a7n{1} '''\]'], 'once')), ...

@@ -1,0 +1,258 @@
+% dd-twin import block — PRODUCTION'S GROWTH-FORM ECM, term for term (rule P64 under
+% RE-ORDER RULE R3; register §1.-146/-153). Runs with CWD = dd_twin/blocks/, after every
+% block producing a component of the weighted demand index. Cherrypicks to
+% ../simulation/estimation/imports/. The block is no longer a PAC host (imports.mod's
+% header says why); nothing is fitted by NLS. The estimated objects are the target's OLS
+% constant and (FREE-FIRST, then imposed) the long-run elasticity.
+%
+% ⚠ THE LONG-RUN IMPORT ELASTICITY IS 1 BY PRINCIPAL RULING (2026-08-20). It is an
+% IMPOSED THEORY TARGET, not an estimate. This script still estimates it FREELY first
+% and reports that number beside the imposed one — the free estimate on the RIGHT OBJECT
+% is evidence (§1.-77's au_emp_scale doctrine).
+%
+% ⚠⚠ PROVENANCE: the report tags the host speeds PORTED, AU_G_IAD's history DERIVED (a
+% varexo since S2 — seam-asserted, not assigned), the constant ESTIMATED,
+% au_m_abs / gamma_m_w / chi_m_cyc_w IMPOSED (Check V).
+
+rng(20260820, 'twister');
+
+dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
+dbase.AU_M_tmp = log(dbase.AU_M);
+
+ok       = find(isfinite(dbase.AU_M.data) & isfinite(dbase.AU_IAD_L.data) ...
+              & isfinite(dbase.AU_S_GAP.data) & isfinite(dbase.AU_Y_GAP.data) ...
+              & isfinite(dbase.AU_YHAT_NM_DEM.data));   % M6 S1
+rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
+
+if isfolder(sprintf('%s/+imports', pwd())), rmdir('+imports', 's'); end
+if isfolder(sprintf('%s/imports', pwd())), rmdir('imports', 's'); end
+
+dynare('imports', 'nopreprocessoroutput', 'notime')
+
+% ======================================================================
+% CHECK A — THE PORT REPRODUCES PRODUCTION'S OWN WEIGHTS, BIT FOR BIT (§1.-78,
+% unchanged at P64). Both sides are read, neither assumed: the twin's from the compiled
+% block just built, production's from dynare/aux/model_object.json (READ ONLY — R6).
+% ======================================================================
+PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+
+N_full = pval('N_iad_tw');   % includes the ig leg, exactly as production's N_iad_ne does
+chkA = { ...
+  'w_iad_ne_c',   pval('mu_iad_c')  *pval('iad_w_c') /N_full; ...
+  'w_iad_ne_ib',  pval('mu_iad_ib') *pval('iad_w_ib')/N_full; ...
+  'w_iad_ne_ih',  pval('mu_iad_ih') *pval('iad_w_ih')/N_full; ...
+  'w_iad_ne_g',   pval('mu_iad_g')  *pval('iad_w_gc')/N_full; ...
+  'w_iad_ne_x',   pval('mu_iad_x')  *pval('iad_w_x') /N_full; ...
+  'w_iad_ne_ig',  pval('mu_iad_ig') *pval('iad_w_gi')/N_full; ...
+  's_iad_ne_ibm', pval('om_iad_ibm')*pval('iad_w_ib')/N_full};
+chkA_worst = 0; chkA_worstname = '';
+for a = 1:size(chkA,1)
+    d = abs(chkA{a,2} - pprod(chkA{a,1}));
+    if d > chkA_worst, chkA_worst = d; chkA_worstname = chkA{a,1}; end
+end
+okA = chkA_worst < 1e-14;
+
+% CHECK B — the six twin weights sum to ONE (what makes "unit elasticity" a restriction
+% on the index rather than on the index times an arbitrary scale).
+% ⭑ SEVEN weights since M5 STEP B+C: ig is UN-FOLDED onto its own series AU_IG.
+W6 = [pval('w_iad_c') pval('w_iad_ibnm') pval('w_iad_ibm') ...
+      pval('w_iad_ih') pval('w_iad_g') pval('w_iad_x') pval('w_iad_ig')];
+okB = abs(sum(W6) - 1) < 1e-14;
+
+% CHECK C — the .mod weights and ../iad_weights.m agree (the duplication's other guard
+% is pilot_gate WALL 10).
+iw   = iad_weights();
+okC  = max(abs(W6 - [iw.c iw.ibnm iw.ibm iw.ih iw.g iw.x iw.ig])) < 1e-14;
+
+% CHECK D — M5 STEP B+C. The UN-FOLDED ib_nm leg and the ig leg must now each equal
+% production's own compiled weight, which the FOLDED version could not: folding made
+% w_iad_ibnm a twin-only number with no production counterpart. ⭑ This is the assertion
+% the fold was hiding.
+okD = abs((iw.ibnm + iw.ibm) - pprod('w_iad_ne_ib')) < 1e-14 ...
+   && abs(iw.ig               - pprod('w_iad_ne_ig')) < 1e-14;
+
+% CHECK E — M5 STEP B+C, GATE 1. The ENERGY weight set reproduces production's
+% w_iad_e_* and N_iad_e. `iad_e` (au_pac.mod:2996) is an EQUATION, not a series: it
+% needed no import-volume data, which is why the 1.1%% residue was never a DATA: row.
+chkE = { 'w_iad_e_c',  iw.e.c; 'w_iad_e_ib', iw.e.ibnm + iw.e.ibm; ...
+         'w_iad_e_ih', iw.e.ih; 'w_iad_e_g',  iw.e.g; ...
+         'w_iad_e_x',  iw.e.x;  'w_iad_e_ig', iw.e.ig; 'N_iad_e', iw.Ne };
+chkE_worst = 0; chkE_worstname = '';
+for a = 1:size(chkE,1)
+    d = abs(chkE{a,2} - pprod(chkE{a,1}));
+    if d > chkE_worst, chkE_worst = d; chkE_worstname = chkE{a,1}; end
+end
+okE = chkE_worst < 1e-14;
+
+assert(okA && okB && okC && okD && okE, ...
+    ['imports: I-O weight port failed (A %d worst %.3e on %s | B %d sum %.16f | C %d' ...
+     ' | D %d | E %d worst %.3e on %s)'], ...
+    okA, chkA_worst, chkA_worstname, okB, sum(W6), okC, okD, okE, chkE_worst, chkE_worstname);
+
+% ---- PORT: the host speeds, READ from model_object.json (never typed) -----------------
+assert(pprod('beta_m_ne') == 1, 'imports: production beta_m_ne is not 1 — the elasticity map is void.');
+port_m = struct( ...
+    'au_ecm_pac_m', pprod('b0_m_ne'), ...
+    'au_m_pac_L1',  pprod('b1_m_ne'), ...
+    'au_g_m',       pprod('g_m'));
+% The index's own steady HISTORY growth, DERIVED from the six shipped weights and
+% production's component drifts (all %/q -> /100). [superseded] until S2 (Stage 2,
+% 2026-08-31, PREREG_S2_IAD_SEAM.md) this was assigned to the parameter au_g_iad; the
+% de-drift rate is now the varexo AU_G_IAD, and the derivation is KEPT as the SEAM CHECK:
+% the dbase series must equal this derived value at every quarter (the equation and the
+% history must agree — AU_IAD_L's deviation leg has its de-drift in the exo now).
+g_iad_val = (pval('w_iad_c')*pprod('g_c') + (pval('w_iad_ibnm')+pval('w_iad_ibm'))*pprod('g_ib') ...
+           + pval('w_iad_ih')*pprod('g_ih') + pval('w_iad_g')*pprod('g_g') ...
+           + pval('w_iad_x')*pprod('g_x') + pval('w_iad_ig')*pprod('g_g')) / 100;
+for fn = fieldnames(port_m)', set_param_value(fn{1}, port_m.(fn{1})); end
+giadh_m = dbase.AU_G_IAD.data;
+assert(all(abs(giadh_m(isfinite(giadh_m)) - g_iad_val) < 1e-12), ...
+       'imports: dbase AU_G_IAD history does not equal the derived SUM_i w_iad_i*g_i/100 — the paired seam broke');
+port_ok = true;
+for fn = fieldnames(port_m)'
+    port_ok = port_ok && abs(pval(fn{1}) - port_m.(fn{1})) < 1e-12;
+end
+
+
+% ======================================================================
+% THE TARGET ELASTICITY — free first, then imposed (§1.-78 doctrine, unchanged).
+% PASS 1, FREE on the weighted index.
+% ======================================================================
+dyn_ols(dbase, {}, {'AU_IMP_TARGET'}, {}, {{'au_imp_tar_const', 'au_m_abs'}}, rangeOLS);
+free_abs   = pval('au_m_abs');
+free_const = pval('au_imp_tar_const');
+pn         = oo_.ols.AU_IMP_TARGET.param_idxs;
+ia         = find(pn == find(strcmp(M_.param_names, 'au_m_abs')), 1);
+free_se    = oo_.ols.AU_IMP_TARGET.stderr(ia);
+free_R2    = oo_.ols.AU_IMP_TARGET.R2;
+
+% PASS 2, IMPOSED. au_m_abs fixed at the ruling; dyn_ols fits the constant under the
+% restriction and writes back the fitted AU_M_O carrying the IMPOSED elasticity.
+imposed_abs = 1.00;
+M_.params(strcmp(M_.param_names, 'au_m_abs')) = imposed_abs;
+dbase = dyn_ols(dbase, {'AU_IMP_TARGET', 'AU_M_O'}, {'AU_IMP_TARGET'}, {}, ...
+                {{'au_imp_tar_const'}}, rangeOLS);
+imp_const = pval('au_imp_tar_const');
+imp_R2    = oo_.ols.AU_IMP_TARGET.R2;
+assert(abs(pval('au_m_abs') - imposed_abs) < 1e-15, 'imports: the imposed elasticity did not stick');
+
+% Perceived-law companion (standalone-only; balances the tmp/rename pair — not shipped).
+dyn_ols(dbase, {}, {'AU_M_O'}, {}, {{'au_m_o_drift', 'au_m_o_ar_L1'}}, rangeOLS);
+
+dbase.res_AU_M = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_M');
+
+% How different the two demand objects actually are, measured (kept from §1.-78).
+cm      = rangeOLS;
+g_iad   = 100*mean(diff(dbase.AU_IAD_L(cm).data), 'omitnan');
+g_abs   = 100*mean(diff(log(dbase.AU_ABS(cm).data)), 'omitnan');
+nq      = numel(dbase.AU_M(cm).data);
+
+fid = fopen('imports_block_report.txt', 'w');
+fprintf(fid, 'dd-twin imports — PRODUCTION''S GROWTH-FORM ECM on the IMPORT-CONTENT-WEIGHTED\n');
+fprintf(fid, 'final-demand index, elasticity IMPOSED AT 1 (rule P64, R3; §1.-78); NOT a PAC host\n');
+fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+fprintf(fid, 'estimation range: target constant + free-elasticity pass %s..%s\n\n', ...
+        char(rangeOLS(1)), char(rangeOLS(end)));
+fprintf(fid, 'WHY NOT A PAC HOST (imports.mod header): production''s import equation (au_pac.mod:3016)\n');
+fprintf(fid, 'is a growth-form ECM with no forward expectation and no growth-neutrality term — the\n');
+fprintf(fid, 'P58 wages class (R3 §5 amendment). The 5%% energy sub-block is FOLDED (one twin series;\n');
+fprintf(fid, 'b0_m_e/b1_m_e not carried, disclosed). TIMING is production''s (:3007): the index\n');
+fprintf(fid, 'contemporaneous in the target, the output gap at (-1) — the old twin target lagged the\n');
+fprintf(fid, 'index and read the gap contemporaneously.\n\n');
+
+fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
+fprintf(fid, '  %-24s = %+.10f   <- b0_m_ne (EC speed on the log gap; the old NLS estimate was 0.0639)\n', 'au_ecm_pac_m', pval('au_ecm_pac_m'));
+fprintf(fid, '  %-24s = %+.10f   <- b1_m_ne on (dlog M(-1) - g_m/100)\n', 'au_m_pac_L1', pval('au_m_pac_L1'));
+fprintf(fid, '  %-24s = %+.10f   <- g_m (%%/q; /100 in the fraction host)\n', 'au_g_m', pval('au_g_m'));
+fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n\n', string(port_ok));
+fprintf(fid, 'derived (production arithmetic on READ values — the derivation is the tag):\n');
+fprintf(fid, '  %-24s = %+.10f   = SUM_i w_iad_i*g_i/100, the index''s steady HISTORY growth\n', 'AU_G_IAD (history)', g_iad_val);
+fprintf(fid, '                              (varexo since S2; seam-asserted against the dbase series;\n');
+fprintf(fid, '                               the deviation-form iad leg: diff(AU_IAD_L) - AU_G_IAD)\n\n');
+
+fprintf(fid, '=== THE FREE ESTIMATE ON THE RIGHT OBJECT (kept, §1.-78 doctrine) ======\n');
+fprintf(fid, '  au_m_abs FREE on the weighted index   = %+.6f  (OLS s.e. %.6f, R2 %.6f)\n', ...
+        free_abs, free_se, free_R2);
+fprintf(fid, '  IMPOSED (shipped)                     = %+.6f  (R2 %.6f)\n', imposed_abs, imp_R2);
+fprintf(fid, '  gap                                   = %+.6f\n', free_abs - imposed_abs);
+fprintf(fid, '  R2 cost of the restriction            = %+.6f\n', imp_R2 - free_R2);
+fprintf(fid, '  ⚠ THE STANDARD ERROR IS NOT A TEST (levels regression of one log I(1) series\n');
+fprintf(fid, '    on another; printed as a scale, not as evidence). [stated]\n\n');
+
+fprintf(fid, '=== WHY THE TWO OBJECTS DIFFER, MEASURED (kept from §1.-78) ============\n');
+fprintf(fid, '  mean growth, weighted index AU_IAD_L  = %+.4f %%/q\n', g_iad);
+fprintf(fid, '  mean growth, raw absorption AU_ABS    = %+.4f %%/q\n', g_abs);
+fprintf(fid, '  difference                            = %+.4f %%/q over %d quarters\n\n', ...
+        g_iad - g_abs, nq);
+
+fprintf(fid, '=== CHECK A: THE PORT IS PRODUCTION''S OWN CONSTRUCTION ================\n');
+for a = 1:size(chkA,1)
+    fprintf(fid, '  %-14s twin %.16f  vs production %.16f  |diff| %.3e\n', ...
+            chkA{a,1}, chkA{a,2}, pprod(chkA{a,1}), abs(chkA{a,2} - pprod(chkA{a,1})));
+end
+fprintf(fid, 'CHECK A worst |diff| = %.3e on %s (wall 1e-14, a BIT-LEVEL claim) : %s\n', ...
+        chkA_worst, chkA_worstname, string(okA));
+fprintf(fid, 'CHECK B the six twin weights sum to %.16f (wall |.-1| < 1e-14) : %s\n', sum(W6), string(okB));
+fprintf(fid, 'CHECK C .mod weights == ../iad_weights.m (the bridge''s own copy) : %s\n\n', string(okC));
+
+fprintf(fid, 'CHECK D ib_nm+ib_m == production w_iad_ne_ib, ig == w_iad_ne_ig : %s\n', string(okD));
+fprintf(fid, 'CHECK E energy weight set == production w_iad_e_* (worst %.3e on %s) : %s\n\n', ...
+    chkE_worst, chkE_worstname, string(okE));
+
+fprintf(fid, 'THE SEVEN WEIGHTS ACTUALLY SHIPPED (effective loadings of au_pac.mod:2993):\n');
+wn = {'w_iad_c','w_iad_ibnm','w_iad_ibm','w_iad_ih','w_iad_g','w_iad_x','w_iad_ig'};
+wd = {'household consumption', 'non-mining business inv', ...
+      'mining capex', 'dwelling investment', 'government consumption', 'exports', ...
+      'general-government GFCF (M5 STEP B+C: UN-FOLDED onto AU_IG)'};
+for k = 1:7
+    fprintf(fid, '  %-12s = %.10f   %s\n', wn{k}, pval(wn{k}), wd{k});
+end
+fprintf(fid, '  ⛔ ig WAS FOLDED INTO w_iad_ibnm UNTIL M5 STEP B+C, on the ground that\n');
+fprintf(fid, '  "AU_IB_NM contains government-owned entities'' capital formation, §1.-75".\n');
+fprintf(fid, '  [superseded] That rests on the -0.16%% demand-remainder claim refuted by\n');
+fprintf(fid, '  FINDINGS_M5_GOVT_INVESTMENT.md §2: the remainder is +4.25%%, and the twin''s\n');
+fprintf(fid, '  investment series are PRIVATE GFCF (-20.21 $bn vs all sectors). mu_iad_ig =\n');
+fprintf(fid, '  0.2633, the HIGHEST import content of the seven, was riding on dollars that\n');
+fprintf(fid, '  are not in that series. AU_IG now carries it. [stated]\n\n');
+fprintf(fid, 'THE ENERGY WEIGHT SET (au_pac.mod:2996 `iad_e`; AU_IAD_E_L in the dbase):\n');
+en = {'c','ib_nm','ib_m','ih','g','x','ig'};
+ev = [iw.e.c iw.e.ibnm iw.e.ibm iw.e.ih iw.e.g iw.e.x iw.e.ig];
+for k = 1:7
+    fprintf(fid, '  w_iad_e_%-6s = %.10f\n', en{k}, ev(k));
+end
+fprintf(fid, '  N_iad_e      = %.16f  (production %.16f)\n', iw.Ne, pprod('N_iad_e'));
+fprintf(fid, '  ⭑ NEEDED NO NEW DATA. `iad_e` is an I-O-weighted sum of final-demand\n');
+fprintf(fid, '  GROWTH, not an import volume — the absent energy-import volume series the\n');
+fprintf(fid, '  driver held open as a possible DATA: row is an object this reads none of.\n\n');
+
+fprintf(fid, 'estimated:\n');
+fprintf(fid, '  %-24s = %+.10f\n', 'au_imp_tar_const', pval('au_imp_tar_const'));
+fprintf(fid, '  %-24s = %+.10f   (perceived law, standalone-only — not shipped)\n', 'au_m_o_drift', pval('au_m_o_drift'));
+fprintf(fid, '  %-24s = %+.10f   (perceived law, standalone-only — not shipped)\n', 'au_m_o_ar_L1', pval('au_m_o_ar_L1'));
+fprintf(fid, '\nimposed (disclosed):\n');
+fprintf(fid, '  %-24s = %+.10f   (PRINCIPAL RULING — theory unit demand elasticity,\n', ...
+        'au_m_abs', pval('au_m_abs'));
+fprintf(fid, '                              production''s own beta_m_ne = 1.00 at au_pac.mod:3008)\n');
+fprintf(fid, '  %-24s = %+.10f   (= gamma_m_pne/100 on AU_S_GAP; a depreciation (s_gap > 0)\n', ...
+        'gamma_m_w', pval('gamma_m_w'));
+fprintf(fid, '                              LOWERS desired imports — production''s sign)\n');
+fprintf(fid, '  %-24s = %+.10f   (= chi_m_cyc/w_qn_nm on AU_Y_GAP(-1); both FRACTION class,\n', ...
+        'chi_m_cyc_w', pval('chi_m_cyc_w'));
+fprintf(fid, '                              no /100 — production''s timing since P64)\n');
+
+fprintf(fid, '\nP64-RETIRED objects: pac_m, the h_pac_m mint, the GN correction, the perceived\n');
+fprintf(fid, 'AU_S_GAP/AU_Y_GAP laws, the AU_M_TARGET composite, the AU_M_O companion AR law —\n');
+fprintf(fid, 'production has none of them on this equation.\n');
+fprintf(fid, '\nSTILL SIMPLIFIED, and stated: no ENERGY import twin (w_m_ne = 0.95/w_m_e = 0.05,\n');
+fprintf(fid, 'one aggregate twin series) and no q_iad_* within-leg intensities (zero aggregate\n');
+fprintf(fid, 'elasticity cost — every q_iad_* is a derived residual pinned to average 1). [stated]\n');
+fprintf(fid, '\nIMPORTS BLOCK: PORTED\n');
+fclose(fid);
+
+cherrypick('imports', fullfile('..', 'simulation', 'estimation', 'imports'), ...
+    {'AU_IMP_ECM', 'AU_IMP_TARGET', 'AU_IAD_L'}, false);
+
+dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
+fprintf('imports block: ported (production ECM), cherrypicked\n');
+type('imports_block_report.txt');

@@ -41,6 +41,7 @@ au_pq_hat_u = -0.021;
 au_pq_hat_w = 0.4367;
 au_pq_hat_y = 0.043;
 au_pq_pac_L1 = 0.3037;
+au_pq_rer = 0.0067;
 au_pq_uck_sr = 0.001878;
 au_pq_ulc = 1;
 au_pq_ulc_sr = 0.3488;

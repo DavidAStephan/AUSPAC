@@ -95,7 +95,11 @@ assert(pprod('beta_m_ne') == 1, 'imports: production beta_m_ne is not 1 — the 
 port_m = struct( ...
     'au_ecm_pac_m', pprod('b0_m_ne'), ...
     'au_m_pac_L1',  pprod('b1_m_ne'), ...
-    'au_g_m',       pprod('g_m'));
+    'au_g_m',       pprod('g_m'), ...
+    ... % ⭑ LADDER ROW 2.1 (2026-09-03): the composite's two weights, au_pac.mod:1699-1700.
+    ... % Both PERCENT-on-PERCENT, factor 1, no bridge.
+    'au_wm_ne',     pprod('w_m_ne'), ...
+    'au_wm_e',      pprod('w_m_e'));
 % The index's own steady HISTORY growth, DERIVED from the six shipped weights and
 % production's component drifts (all %/q -> /100). [superseded] until S2 (Stage 2,
 % 2026-08-31, PREREG_S2_IAD_SEAM.md) this was assigned to the parameter au_g_iad; the
@@ -114,6 +118,48 @@ for fn = fieldnames(port_m)'
     port_ok = port_ok && abs(pval(fn{1}) - port_m.(fn{1})) < 1e-12;
 end
 
+% ======================================================================
+% ⭑⭑⭑ LADDER ROW 2.1 / PHASE C STEP 2 (2026-09-03) -- THE COMPOSITE AU_PI_M, ITS CONTROLS.
+% Prereg research/ecb_ladder_2026-09-02/PREREG_2_1_PI_M_THETA_RER_JOINT.md. The EQUATION lives
+% in imports.mod (above); the HISTORY was composed in prices.m at PILOT 7c, upstream of every
+% consumer (§1.-265(4)/§1.-266(1)). What this block owns is the assertion that the two agree.
+% ⭐ CONTROL C2-C2 -- the weights SUM TO ONE on production's values. A composite whose weights do
+% not sum to one changes the steady state, and the SS (= pi_ss_au, structurally) is the whole
+% reason the flip is worth making. Can be seen to fail: it is production's arithmetic.
+assert(abs(pprod('w_m_ne') + pprod('w_m_e') - 1) < 1e-12, ...
+    'imports ROW 2.1 (C2-C2): production''s w_m_ne + w_m_e = %.15g, not 1', pprod('w_m_ne') + pprod('w_m_e'));
+% ⭐ CONTROL C2-C1 (cross-block) -- dbase.AU_PI_M satisfies THIS block's live equation at THIS
+% block's live weights, over the WHOLE series (§6's sharpened form: not the region a loop wrote).
+% If prices.m composed it with different weights, or a later block overwrote it, this fires.
+c21_lhs = dbase.AU_PI_M.data;
+c21_rhs = pval('au_wm_ne')*dbase.AU_PI_M_NE.data + pval('au_wm_e')*dbase.AU_PI_M_E.data;
+c21_d   = c21_lhs - c21_rhs; c21_d = c21_d(isfinite(c21_d));
+assert(~isempty(c21_d) && max(abs(c21_d)) < 1e-12, ...
+    ['imports ROW 2.1 (C2-C1): dbase.AU_PI_M does not satisfy au_wm_ne*AU_PI_M_NE + au_wm_e*AU_PI_M_E ' ...
+     'at the block''s live weights (max |diff| %.3e over %d finite quarters). The history and the ' ...
+     'equation have diverged -- fix the construction in prices.m, not a pin.'], max(abs(c21_d)), numel(c21_d));
+% ⭐ CONTROL C2-C9 -- the composite is NaN in EXACTLY the quarters AU_PI_M_NE is (§8.4: a
+% residual-free identity has nothing to absorb a fabricated quarter).
+assert(isequal(isfinite(c21_lhs), isfinite(dbase.AU_PI_M_NE.data)), ...
+    'imports ROW 2.1 (C2-C9): AU_PI_M''s NaN pattern differs from AU_PI_M_NE''s -- a quarter was fabricated or dropped');
+% ⭐ CONTROL C2-C5 -- Check D / §8.8, both directions, over the LIVE parameter list.
+all_pn_m = pnames();
+for k = {'au_wm_ne', 'au_wm_e'}
+    for j = 1:numel(all_pn_m)
+        if strcmp(all_pn_m{j}, k{1}), continue; end
+        assert(isempty(strfind(all_pn_m{j}, k{1})) && isempty(strfind(k{1}, all_pn_m{j})), ...
+            ['imports ROW 2.1 (C2-C5): parameter name collision -- %s and %s are in a SUBSTRING ' ...
+             'relation and dyn_ols resolves by substring (Check D). Rename one.'], k{1}, all_pn_m{j});
+    end
+end
+% ⭐ CONTROL C2-C6 -- RULE 15 in the block: the name is in imports.mod AND in the cherrypick list
+% below (asserted on this file's own text, the prices.m A-C7 idiom).
+assert(~isempty(regexp(fileread('imports.mod'), '\[name=''AU_PI_M''\]', 'once')), ...
+    'imports ROW 2.1 (C2-C6): AU_PI_M has no equation in imports.mod');
+assert(numel(strfind(fileread([mfilename('fullpath') '.m']), '''AU_PI_M''')) >= 2, ...
+    ['imports ROW 2.1 (C2-C6): AU_PI_M is not in this file''s cherrypick list. aggregate() will ' ...
+     'resolve it EXOGENOUS-FROM-DBASE and every wall will pass on a frozen channel. RULE 15.']);
+% ======================================================================
 
 % ======================================================================
 % THE TARGET ELASTICITY — free first, then imposed (§1.-78 doctrine, unchanged).
@@ -165,6 +211,8 @@ fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed
 fprintf(fid, '  %-24s = %+.10f   <- b0_m_ne (EC speed on the log gap; the old NLS estimate was 0.0639)\n', 'au_ecm_pac_m', pval('au_ecm_pac_m'));
 fprintf(fid, '  %-24s = %+.10f   <- b1_m_ne on (dlog M(-1) - g_m/100)\n', 'au_m_pac_L1', pval('au_m_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- g_m (%%/q; /100 in the fraction host)\n', 'au_g_m', pval('au_g_m'));
+fprintf(fid, '  %-24s = %+.10f   <- w_m_ne (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_NE; pct on pct, no bridge)\n', 'au_wm_ne', pval('au_wm_ne'));
+fprintf(fid, '  %-24s = %+.10f   <- w_m_e  (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_E;  pct on pct, no bridge)\n', 'au_wm_e',  pval('au_wm_e'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n\n', string(port_ok));
 fprintf(fid, 'derived (production arithmetic on READ values — the derivation is the tag):\n');
 fprintf(fid, '  %-24s = %+.10f   = SUM_i w_iad_i*g_i/100, the index''s steady HISTORY growth\n', 'AU_G_IAD (history)', g_iad_val);
@@ -244,14 +292,26 @@ fprintf(fid, '                              no /100 — production''s timing sin
 fprintf(fid, '\nP64-RETIRED objects: pac_m, the h_pac_m mint, the GN correction, the perceived\n');
 fprintf(fid, 'AU_S_GAP/AU_Y_GAP laws, the AU_M_TARGET composite, the AU_M_O companion AR law —\n');
 fprintf(fid, 'production has none of them on this equation.\n');
-fprintf(fid, '\nSTILL SIMPLIFIED, and stated: no ENERGY import twin (w_m_ne = 0.95/w_m_e = 0.05,\n');
-fprintf(fid, 'one aggregate twin series) and no q_iad_* within-leg intensities (zero aggregate\n');
-fprintf(fid, 'elasticity cost — every q_iad_* is a derived residual pinned to average 1). [stated]\n');
+fprintf(fid, '\nSTILL SIMPLIFIED, and stated: the import VOLUME has no ENERGY twin (dln_m = w_m_ne*dln_m_ne\n');
+fprintf(fid, '+ w_m_e*dln_m_e is folded onto one aggregate volume series; b0_m_e/b1_m_e not carried) and\n');
+fprintf(fid, 'no q_iad_* within-leg intensities (zero aggregate elasticity cost — every q_iad_* is a\n');
+fprintf(fid, 'derived residual pinned to average 1). [stated]\n');
+fprintf(fid, '[superseded 2026-09-03, ladder row 2.1] the sentence that stood here, "no ENERGY import\n');
+fprintf(fid, 'twin (w_m_ne = 0.95/w_m_e = 0.05, one aggregate twin series)", was FALSE for PRICES since\n');
+fprintf(fid, 'PHASE C STEP 1 (§1.-264): AU_PI_M_NE and AU_PI_M_E are live, and this block now carries\n');
+fprintf(fid, 'production''s composite AU_PI_M = %.4f*AU_PI_M_NE + %.4f*AU_PI_M_E (:3056), LIVE and endogenous.\n', pval('au_wm_ne'), pval('au_wm_e'));
+fprintf(fid, '  ROW 2.1 CONTROLS: C2-C1 |AU_PI_M - identity| max %.3e over %d quarters; C2-C2 weights sum %.15g;\n', max(abs(c21_d)), numel(c21_d), pval('au_wm_ne') + pval('au_wm_e'));
+fprintf(fid, '  C2-C5 Check D sweep PASS; C2-C6 RULE 15 PASS; C2-C9 NaN pattern == AU_PI_M_NE''s PASS.\n');
 fprintf(fid, '\nIMPORTS BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('imports', fullfile('..', 'simulation', 'estimation', 'imports'), ...
-    {'AU_IMP_ECM', 'AU_IMP_TARGET', 'AU_IAD_L'}, false);
+    {'AU_IMP_ECM', 'AU_IMP_TARGET', 'AU_IAD_L', ...
+     ... % ---- LADDER ROW 2.1: the composite import deflator. RULE 15 -- the name goes in THIS
+     ... % list in the SAME EDIT as the equation. Omitted, aggregate() resolves AU_PI_M
+     ... % EXOGENOUS-FROM-DBASE, Check F keeps listing it frozen, and "many legs moved" reads
+     ... % as "0 legs moved" -- which is precisely the failure mode C2-C6 above asserts against.
+     'AU_PI_M'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('imports block: ported (production ECM), cherrypicked\n');
