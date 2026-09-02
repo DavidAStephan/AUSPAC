@@ -148,3 +148,72 @@ occurrences were concurrent with a write to its own inputs.**
 ⚠ A guard that fails intermittently can **mask a real failure or abort a good battery**, so this is
 filed as an instrument defect to watch, not as noise. ⭑ It is the same class as §1.-244's Check H
 (a guard whose behaviour nobody had characterised), reached from the opposite direction.
+
+---
+
+# ADDENDUM — ⛔⛔ **§8 IS WRONG. `check_coverage.py` IS NOT FLAKY; IT IS SELF-HEALING BY DESIGN.**
+
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 5612f7be | flags: REGIME=0 COMFX=0 OPS=0 -->
+
+§8 above, register §1.-271(10) and the driver all record `check_coverage.py` as a **flaky guard**
+with a **read race** as the working hypothesis. **That is wrong, and the mechanism is trivial.**
+
+## A1 THE ACTUAL BEHAVIOUR — `check_coverage.py:53-62`
+
+```python
+before = open(CSVF).read() if os.path.isfile(CSVF) else ''
+r = subprocess.run([sys.executable, GEN], ...)      # <-- REGENERATES the inventory
+after  = open(CSVF).read()
+fresh  = (before == after)
+if not fresh:
+    fails.append('S1: coverage_inventory.csv was STALE and has been regenerated -- commit it')
+```
+
+**S1 reads the committed inventory, REGENERATES it, and fails if they differ.** ⇒ a stale
+inventory produces **FAIL on the first run and PASS on every run after**, because the first run
+**fixed it**. The message says so in its own words: *"has been regenerated — commit it"*.
+
+## A2 REPRODUCED DELIBERATELY, NOT INFERRED
+
+```
+$ printf '\n' >> dd_twin/aux/coverage_inventory.csv      # one byte of staleness
+$ python3 dd_twin/aux/check_coverage.py
+  S1 inventory FRESH (committed == regenerated) : False
+  ✗ S1: coverage_inventory.csv was STALE and has been regenerated -- commit it
+CHECK C: FAIL (1 finding(s))
+$ python3 dd_twin/aux/check_coverage.py        # same command, nothing else changed
+  S1 inventory FRESH (committed == regenerated) : True
+CHECK C: PASS
+```
+
+**Both of today's occurrences fit exactly**: `PC1R`'s sweep ran against an inventory left by
+`PC1`'s 347-endo state, and the second ran immediately after I added two rows to
+`coverage_map_pin.txt`. **In both cases the input really was stale and the guard really did say
+so.** `[stated]`
+
+## A3 ⛔ MY ERROR, AND ITS SHAPE
+
+I observed *"FAIL, then PASS on re-run, twice, both concurrent with a write to its inputs"* and
+concluded **read race**. The `concurrent-with-a-write` correlation was real; the causal story was
+invented. **I did not read the check's own S1 block before filing the hypothesis** — the same
+class as §1.-267 (*membership is not provenance*), and the second time today I have filed a
+mechanism I had not opened the source to confirm.
+
+⭐ **The rule that would have caught both: before naming a mechanism, read the consumer.** One
+`sed -n '44,66p'` settled it.
+
+## A4 ⚠ THE REAL HAZARD IS DIFFERENT, AND IT IS WORTH KEEPING
+
+`check_coverage.py` **rewrites a tracked file as a side effect of being run.** ⇒ any `git add -A`
+after a guard sweep can sweep in a regenerated `coverage_inventory.csv` **that was never read**.
+**Checked: it happened once today** — commit `5612f7be` carries a 6-line inventory diff. **Inspected
+line by line, and it is correct**: STAGE 1's two new PORT rows plus the blocker updates they cause
+(`piQ_dom`'s blocker `UPSTREAM:p_Qm_level` → `NONE`, `p_Qm_level`'s → the twin object). **Nothing
+unreviewed slipped in, this time.**
+
+⇒ **The standing instruction that replaces §8's false one: after any guard sweep, `git diff
+dd_twin/aux/coverage_inventory.csv` BEFORE staging.** The file is a guard output, not a hand-edited
+source, and it changes without you touching it.
+
+⭐ **AND THE SIDE EFFECT PAID FOR ITSELF:** that regeneration is what revealed `piQ_dom`'s blocker
+falling to `NONE` — the lead in §A5 below.

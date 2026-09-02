@@ -1,0 +1,96 @@
+PRODUCTION CPI-SPIKE PROBE — where does +0.1965 @Q1 come from? (register §1.-269/-270)
+run stamp: 2026-09-02 12:18:02
+
+⛔ READ-ONLY w.r.t. dynare/: compiles and simulates au_pac.mod (as the gates do) and
+edits no production file. Normalisation COPIED from standard_shocks_run.m (pcombar ->
++10.00 at Q399), so every number is comparable with the certified CSV.
+
+BUILD: REGIME=0, endo 430, exo 92, param 735
+NORMALISED: pcom_bar @Q399 -> +10.00 (raw base 1, scale 10)
+
+PARAMETERS: rho_pc 0.6609 | omega_pc 0.2162 | w_c_nm_core 0.8484 | w_c_nmk_core 0.1516 | b_ECM_pc 0.0300
+
+================================================================================
+pi_c DECOMPOSED AT Q1..Q4 (au_pac.mod:3063). Each column SUMS to pi_c.
+================================================================================
+term                                      Q1        Q2        Q3        Q4
+rho_pc*pi_c(-1)                       0.0000   -0.0403   -0.0375   -0.0309
+domestic: (1-rho)(1-om)w_nm*dpQ_nm    0.0002   -0.0015   -0.0020   -0.0020
+govt: (1-rho)(1-om)w_nmk*pi_g        -0.0000    0.0002    0.0002    0.0002
+import: (1-rho)*om*pi_m_ne           -0.0612   -0.0115   -0.0045   -0.0033
+EC: b_ECM_pc*(p_C_star-p_C)(-1)       0.0000   -0.0036   -0.0029   -0.0020
+GST: alpha_GST*tau_GST_gap            0.0000    0.0000   -0.0000   -0.0000
+SUM of terms                         -0.0610   -0.0568   -0.0468   -0.0380
+pi_c ACTUAL (the model's own)        -0.0610   -0.0568   -0.0468   -0.0380
+decomposition residual             -1.39e-17  6.94e-18 -6.94e-18 -1.39e-17
+
+⚠ THE RESIDUAL IS THE CONTROL. If the six terms do not sum to pi_c, this decomposition
+is not production's equation and nothing below it may be quoted.
+
+================================================================================
+THE OBJECTS BEHIND IT (deviation levels, and the SPIKE objects' own differences)
+================================================================================
+object                  Q1        Q2        Q3        Q4        Q8       Q20
+pi_c               -0.0610   -0.0568   -0.0468   -0.0380   -0.0145   -0.0023
+piQ                 1.1888    0.2688    0.0465   -0.0028   -0.0083   -0.0043
+piQ_dom             0.0007   -0.0045   -0.0059   -0.0055   -0.0021   -0.0011
+pi_Q_m             10.1899    2.3400    0.4434    0.0176   -0.0555   -0.0283
+pi_m_ne            -0.8354   -0.1575   -0.0616   -0.0453   -0.0207   -0.0096
+pcm_aud_level      -1.6435   -1.6204   -1.6834   -1.7513   -1.9325   -2.2656
+e_level            -1.6435   -1.6204   -1.6834   -1.7513   -1.9325   -2.2656
+pcm_f_level         0.0000    0.0000   -0.0000   -0.0000   -0.0000   -0.0000
+s_bar              -2.1400   -2.1400   -2.1400   -2.1400   -2.1400   -2.1400
+pQ_level            1.1888    1.4576    1.5041    1.5013    1.4608    1.3837
+pQ_level_nm         0.0011   -0.0056   -0.0146   -0.0233   -0.0428   -0.0640
+dln_uc_k            0.0057   -0.0004    0.0009    0.0008   -0.0007   -0.0009
+dln_ulc            -0.0000    0.0052    0.0076    0.0076    0.0019   -0.0044
+yhat_nm_dem         0.0001   -0.0001   -0.0002   -0.0004   -0.0012   -0.0012
+pcom_bar           10.0000   10.0000   10.0000   10.0000   10.0000   10.0000
+
+FIRST DIFFERENCES of the level objects (a LEVEL that jumps is a rate that spikes):
+  d(pQ_level_nm   )    0.0011   -0.0066   -0.0091   -0.0087
+  d(pQ_level      )    1.1888    0.2688    0.0465   -0.0028
+  d(pcm_aud_level )   -1.6435    0.0231   -0.0630   -0.0678
+  d(e_level       )   -1.6435    0.0231   -0.0630   -0.0678
+  d(p_Qm_level    )   10.1899    2.3400    0.4434    0.0176
+
+================================================================================
+pQ_level_nm's CONTEMPORANEOUS legs at Q1 (au_pac.mod:2211) -- what can jump on impact
+================================================================================
+  b2_pQ          = -0.076000
+  gamma_ulc_nm   = +0.348800
+  gamma_uck_nm   = +0.187800
+  w_qn_nm        = +0.583000
+  theta_rer      = +0.006700
+  yhat_nm_dem @Q1 = +0.000080  ->  (yhat_nm_dem/w_qn_nm)*b2_pQ = -0.000010
+  dln_ulc     @Q1 = -0.000000  ->  gamma_ulc_nm*(dln_ulc - pibar_au) = -0.000000
+  dln_uc_k    @Q1 = +0.005686  ->  gamma_uck_nm*dln_uc_k = +0.001068
+
+================================================================================
+pi_au DECOMPOSED AT Q1..Q4 (au_pac.mod:2293) -- THE CERTIFIED LEG'S OWN OBJECT
+================================================================================
+  w_cpi_food 0.1700 | w_cpi_energy 0.0700 | w_cpi_rent 0.0650 | core 0.6950
+term                                      Q1        Q2        Q3        Q4
+food:   w_food*pi_au_food             0.1055    0.0426    0.0153    0.0040
+energy: w_energy*pi_au_energy         0.1335    0.0347    0.0040   -0.0025
+rent:   w_rent*(pibar_au+pi_Q_dw)    -0.0000    0.0003    0.0003    0.0003
+core:   (1-w..)*pi_au_core           -0.0424   -0.0394   -0.0325   -0.0264
+SUM of terms                          0.1965    0.0381   -0.0130   -0.0246
+pi_au ACTUAL (the CERTIFIED leg)      0.1965    0.0381   -0.0130   -0.0246
+decomposition residual              2.78e-17 -4.16e-17 -3.12e-17  0.00e+00
+pi_c   (what the TWIN models)        -0.0610   -0.0568   -0.0468   -0.0380
+
+⛔⛔ READ THE LAST TWO ROWS TOGETHER. pi_au is the CERTIFIED leg; pi_c is the equation
+the twin's AU_CPI is modelled on. If they differ in SIGN at Q1 they are different
+objects, and the parity leg has been comparing the twin's pi_c-shaped CPI against
+production's pi_au all along.
+
+COMPONENT DRIVERS at Q1..Q4:
+  pi_au_food            0.6203    0.2504    0.0897    0.0237
+  pi_au_energy          1.9068    0.4952    0.0565   -0.0357
+  pi_au_core           -0.0610   -0.0568   -0.0468   -0.0380
+  pi_Q_dw              -0.0000    0.0001    0.0004    0.0006
+  p_fuel_aud_level      7.6095    7.6326    7.5696    7.5017
+  p_oil_aud_level       8.3565    8.3796    8.3166    8.2487
+
+PRODUCTION CPI-SPIKE PROBE: COMPLETE
