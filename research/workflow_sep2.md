@@ -468,6 +468,8 @@ ADJUDICATE; it is exactly the case the clause was written for.** **Adjudicating 
 forbids.** A stage that trips a stopping condition is **REVERTED, NOT SHIPPED, and the ladder
 CONTINUES.** The one case that ends the session: **the revert does not restore the green state.**
 
+⚖⚖ **CLAUSE 3 OF EVERY PREREG FROM 2026-09-03 CARRIES THIS SENTENCE VERBATIM (RULING R8, §1.-288):** ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills. ⚠ Everything else in clause 3 is unchanged and absolute: any sign-licensed leg flipping AWAY kills; a `T1:LOBE-ORDER` flip with `t1b_sign_ok = 1` is pinned OPEN, a `T1:INVERTED` flip kills (§1.-286's lesson, clause 3(b)).
+
 ⭐ **A REVERT IS NOT A DEAD END — IT IS A DIAGNOSIS.** PHASE B aborted (`PHB1`), was diagnosed, and
 landed next battery (`PHB2`). STEP 2 died on an **ordering** defect that is now fully specified in
 §3.3. **Diagnose, then rebuild; do not abandon.**
