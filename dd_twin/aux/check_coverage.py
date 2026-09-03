@@ -25,7 +25,7 @@ the adjudication is RIGHT. `relation = PORT` is a human claim that the twin equa
 equation with production's coefficients. Nothing here re-derives that -- the per-block `PORT LANDED
 ... to 1e-12` assertions and the per-block IRF test are what do. A wrong PORT line would pass.
 """
-import csv, os, subprocess, sys
+import csv, os, re, subprocess, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 AUX  = os.path.join(REPO, 'dd_twin', 'aux')
@@ -45,6 +45,12 @@ def load_ratchet():
             k, v = [x.strip() for x in raw.split('|')[:2]]
             d[k] = int(v)
     return d
+
+ABSENT_GROUNDS = ('RULED', 'DESIGN', 'DEFERRED')
+def absent_ground(note):
+    """The ground an ABSENT row's note declares in its first word, or None."""
+    m = re.match(r'\s*(RULED|DESIGN|DEFERRED)\s*:', note or '')
+    return m.group(1) if m else None
 
 def main():
     fails = []
@@ -142,6 +148,41 @@ def main():
     mnt  = sum(r['relation'] == 'MINT' for r in rows)
     mntp = sum(r['relation'].startswith('MINT-') for r in rows)
     una  = sum(r['relation'] == 'UNADJUDICATED' for r in rows)
+    # ⭐⭐ LADDER ROW 2.6 (2026-09-03, §1.-300): ABSENT, the SIXTH class. The twin has NO EQUATION for
+    # the object, and somebody looked. Until now such a row was either UNADJUDICATED ('nobody
+    # looked') or a verdict in a COMMENT no tool reads -- FINDINGS_M6_STAGE1.md §4.2 called that
+    # 'honest but wrong-shaped'. The pin's twin column is EMPTY and the note's first word is the
+    # GROUND, which S4 asserts so the class cannot decay into a bare label:
+    #   RULED     a written register ruling forbids the faithful build (the § is in the note)
+    #   DESIGN    the dd twin has no such object, or a build would be a second disagreeing copy of
+    #             one it already carries (§1.-254(3)'s class: two aggregates in one model)
+    #   DEFERRED  constructible, not built; the reason and the recipe are in the note
+    # ⛔ NOT COVERAGE AND NOT AN ESCAPE HATCH: it adds to nothing, the UNADJUDICATED ratchet still
+    # only falls, COVERAGE still only rises, and the generator still computes an ABSENT row's
+    # `blocker` mechanically from its reads (make_coverage_inventory.py:580-625).
+    absn = sum(r['relation'] == 'ABSENT' for r in rows)
+    abs_ground = {}
+    pin_notes = {}
+    for raw in open(PIN, encoding='utf-8'):
+        if raw.strip().startswith('#') or '|' not in raw:
+            continue
+        p = [x.strip() for x in raw.split('|')]
+        if len(p) > 2 and p[2] == 'ABSENT':
+            pin_notes[p[0]] = p[3] if len(p) > 3 else ''
+    for name, note in pin_notes.items():
+        g = absent_ground(note)
+        if g is None:
+            fails.append(f'S4: ABSENT row `{name}` carries no ground -- its note must begin RULED: / DESIGN: / DEFERRED:')
+        else:
+            abs_ground[g] = abs_ground.get(g, 0) + 1
+    # an ABSENT row must have an EMPTY twin column: a name there would be a SUBST/PARTIAL claim wearing
+    # the wrong label, and S2 would not see it (it only checks names that ARE given)
+    for raw in open(PIN, encoding='utf-8'):
+        if raw.strip().startswith('#') or '|' not in raw:
+            continue
+        p = [x.strip() for x in raw.split('|')]
+        if len(p) > 2 and p[2] == 'ABSENT' and p[1]:
+            fails.append(f'S4: ABSENT row `{p[0]}` names a twin equation `{p[1]}` -- ABSENT means NO equation; pick SUBST/PARTIAL/DDFORM or empty the column')
     live = sum(r['liveness'] == 'LIVE' for r in rows)
     now  = sum(r['blocker'] == 'NONE' for r in rows)
     P(f'  S4 production equations {n} (LIVE {live}, REPORTING-ONLY {n-live})')
@@ -153,6 +194,16 @@ def main():
     P(f'  S4   NOT coverage, reported beside it: MINT {mnt} + MINT-PARTIAL {mntp} -- production\'s')
     P(f'  S4   INSULATED BELIEF VAR, reproduced in the BELIEF namespace (never cherrypicked), so')
     P(f'  S4   the mint sees it and the simulated joint model does not')
+    P(f'  S4   NOT coverage, reported beside it: ABSENT {absn} -- the twin has NO EQUATION for the object,')
+    P(f'  S4   and somebody looked: ' + ', '.join(f'{k} {v}' for k, v in sorted(abs_ground.items())) + '  (row 2.6, §1.-300)')
+    # ⭐ THE SUM CONTROL: every equation is in exactly one bucket. A relation outside the vocabulary
+    # (a typo, a new class added without this line) would otherwise vanish from every printed count
+    # while UNADJUDICATED fell -- the silent-default failure this whole file exists to prevent.
+    tot = port + sub + par + ddf + mnt + mntp + absn + una
+    P(f'  S4 ⭑ SUM CONTROL: PORT + SUBST + PARTIAL + DDFORM + MINT(+P) + ABSENT + UNADJUDICATED = {tot} of {n} : {tot == n}')
+    if tot != n:
+        odd = sorted({r['relation'] for r in rows} - {'PORT','UNADJUDICATED','ABSENT'} - {x for x in {r['relation'] for r in rows} if x.startswith(('SUBST','PARTIAL','DDFORM','MINT'))})
+        fails.append(f'S4: the relation buckets sum to {tot}, not {n} -- a relation outside the vocabulary: {odd}')
     P(f'  S4 UNADJUDICATED {una} ; PORTABLE NOW (all reads exist in the twin) {now}')
     P(f'  S4 ⚠ `PORTABLE NOW` is the `blocker == NONE` TEXT column and is documented to fail in BOTH')
     P(f'  S4   directions (§4 of the STAGE 7 driver, six measured cases). A one-hop closure over the')
@@ -205,6 +256,15 @@ def main():
       f'  (core-only {sorted(core_only)}, {len(joint_only)} joint-only)')
     if not nc3:
         fails.append('CONTROL NC3: the belief-core name set accepts anything -- MINT cannot be trusted')
+    # ⭐ NC5 (row 2.6): the ABSENT ground classifier must REFUSE a note with no ground and ACCEPT each
+    # of the three -- a guard that cannot be seen failing proves nothing (§1.-56).
+    nc5 = (absent_ground('the twin has no such object') is None
+           and absent_ground('DEFERRED: constructible') == 'DEFERRED'
+           and absent_ground('RULED: §1.-254(3)') == 'RULED'
+           and absent_ground('DESIGN: one host') == 'DESIGN')
+    P(f'  NEGATIVE CONTROL NC5: an ABSENT note without a ground is REFUSED, each ground ACCEPTED   : {nc5}')
+    if not nc5:
+        fails.append('CONTROL NC5: the ABSENT ground classifier does not discriminate -- ABSENT cannot be trusted')
     if not nc4:
         fails.append('CONTROL NC4: the belief core and the joint model no longer name DIFFERENT '
                      'equation sets -- MINT resolution has collapsed into the joint namespace, '

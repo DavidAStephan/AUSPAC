@@ -292,6 +292,12 @@ AU_PI_W_NMK
 AU_PI_G
 AU_P_QG_L
 AU_GN_L
+// ---- LADDER ROW 2.6 (2026-09-03, §1.-300): three nominal levels [F3]-[F5] + the tradables pair [T] ----
+AU_XN_L
+AU_CN_L
+AU_IHN_L
+AU_PI_AU_TRAD
+AU_PI_AU_NONTRAD
 ;
 
 varexo
@@ -349,6 +355,13 @@ AU_IB
 // ⭑ T13: government final consumption, read by AU_GN_L. build_dbase.m:328, so cold-safe here
 // even though fiscal.mod -- which carries its LAW in the joint model -- runs after this block.
 AU_G
+// ⭑ ROW 2.6 [F3]-[F5]: the three REAL levels the new nominal rows multiply by a deflator. All three
+// are build_dbase.m series (AU_X :893, AU_HH_COR :890, AU_IH :891), so a COLD pilot has their
+// histories here even though exports.mod / consumption.mod / dwelling.mod carry their LAWS.
+// AU_S_GAP, AU_DPCOM, AU_PIBAR and AU_PI_M, which [T1] reads, come from belief_core_decl.inc.
+AU_X
+AU_HH_COR
+AU_IH
 // ⭑ T15: the mining-capex wage-spillover leg's two inputs. Both build_dbase.m series
 // (AU_IB_M :837, AU_DLN_KM :867), so cold-safe here even though mining.mod runs after.
 AU_IB_M
@@ -448,6 +461,11 @@ au_food_omega au_food_rho au_food_ecm
 // ⭑ STAGE 3a: the four CPI aggregate weights (au_pac.mod:2293). The fourth is DERIVED as
 // (1 - the three) exactly as production writes it, so only three are declared.
 au_cpi_w_food au_cpi_w_en au_cpi_w_rent
+// ⭑ ROW 2.6 [T]: the tradables-inflation proxy's four constants (au_pac.mod:3319 / :3322), READ via
+// pprod and asserted to 1e-12 (prices.m R26-C7). au_cpi_trad_w is production's w_cpi_trad; it is NOT
+// named au_w_cpi_trad because au_w_c is a SUBSTRING of that name and dyn_ols resolves by substring
+// (Check D) -- caught by the pre-build sweep, not by a battery.
+au_delta_trad_pm au_delta_trad_pcom au_delta_trad_s au_cpi_trad_w
 au_pq_o_drift
 au_pq_o_ar_L1
 // production's var_pi_w_gap (aux_pQ_nm.mod:203-204) replaces the bare AR(1) au_piw_ar_L1.
@@ -1662,7 +1680,11 @@ model;
   // level has -- is production's exactly. CONTROL T9B-C1 asserts that decomposition, and it is
   // base-invariant by construction, which is why it is the correctness test and std() is not.
   //
-  // ⛔ PORTED UNWIRED: nothing in the twin reads either. Their five overlay siblings
+  // ⛔ PORTED UNWIRED: nothing in the twin reads either. [superseded 2026-09-03, ladder row 2.6: the
+  // sentence that follows was TRUE when written and is FALSE since rows 2.3a/2.4a built AU_P_C_L,
+  // AU_P_IH_L and AU_P_X_L (and T13 built AU_P_QG_L / AU_GN_L). ln_XN, ln_CN and ln_IHN LAND as
+  // [F3]-[F5] below; only ln_YEN cannot follow, because pQ_level is the §1.-245(7) substitute.]
+  // Their five overlay siblings
   // (ln_YEN/XN/CN/IHN/GN) are NOT here and cannot be -- p_C_level, p_X_level, p_IH_level and
   // p_Qg_level have no twin counterpart, because the twin carries no pi_c / pi_x / pi_ih /
   // pi_g. [E]'s header above says the same thing from the other side: it built the two
@@ -1675,6 +1697,44 @@ model;
   // [F2] au_pac.mod:2917  ln_IBN = ln_IB + p_IB_level/100.
   [name='AU_IBN_L']
   AU_IBN_L = log(AU_IB) + AU_P_IB_L/100;
+
+  // ⭐ LADDER ROW 2.6 (2026-09-03, §1.-300) [F3]-[F5]: the three overlay siblings whose deflator now
+  // exists -- AU_P_X_L (row 2.4a), AU_P_C_L and AU_P_IH_L (row 2.3a). Same idiom, same two controls
+  // (prices.m R26-C1 growth decomposition, R26-C3 the /100 VISIBLE, asserted structurally), same
+  // level-base disclosure: AU_X / AU_HH_COR / AU_IH are ACTUAL levels (DDFORM for ln_x_level / ln_C /
+  // ln_IH), so each row carries the twin's base and its FIRST DIFFERENCE is production's exactly.
+  // ⛔ PORTED UNWIRED: nothing in the twin reads any of the three, and nothing live reads them in
+  // production either (REPORTING-ONLY: share_*_nom closures, tbn_gdp). AU_HH_COR IS total consumption
+  // (its growth law carries the rent leg since M6 STAGE 8 ITEM B), which is what makes it ln_C.
+  // ⚠ AU_CN_L sits one suffix from AU_CN_GAP, the CHINA IP gap (mining.mod): two objects, trap 42.
+  // [F3] au_pac.mod:2910  ln_XN  = ln_x_level + p_X_level/100.
+  [name='AU_XN_L']
+  AU_XN_L = log(AU_X) + AU_P_X_L/100;
+  // [F4] au_pac.mod:2915  ln_CN  = ln_C + p_C_level/100.
+  [name='AU_CN_L']
+  AU_CN_L = log(AU_HH_COR) + AU_P_C_L/100;
+  // [F5] au_pac.mod:2919  ln_IHN = ln_IH + p_IH_level/100.
+  [name='AU_IHN_L']
+  AU_IHN_L = log(AU_IH) + AU_P_IH_L/100;
+
+  // ⭐ LADDER ROW 2.6 [T]: production's TRADABLES / NON-TRADABLES inflation proxies (au_pac.mod:3319,
+  // :3322), reporting-only there and PORTED UNWIRED here (read by nothing in the twin).
+  // ⛔⛔ TWO BRIDGES, BOTH VISIBLE, BOTH PRODUCTION'S OWN CLASS. (i) The commodity leg reads
+  // 100*AU_DPCOM + AU_E_L - AU_E_L(-1): the twin's AU_DPCOM is FRACTION where production's dln_pcom is
+  // PERCENT -- the STAGE 1 AU_PI_Q_M idiom (:2455's bracket), asserted structurally by R26-C4.
+  // (ii) Production writes delta_trad_s*(100*s_gap) because ITS s_gap is FRACTION; the twin's AU_S_GAP
+  // is ALREADY PERCENT, so the x100 DISAPPEARS -- the e_level precedent: a bridge that vanishes needs
+  // the comment and NOT the multiplier, and R26-C4 asserts the ABSENCE of any multiplier on AU_S_GAP
+  // here. Every other term is PERCENT (AU_PI_M, AU_PIBAR, AU_E_L, AU_PI_AU). Check BR: factor 1 x4.
+  // [T1] au_pac.mod:3319  pi_au_trad = delta_trad_pm*pi_m + (1-delta_trad_pm)*pibar_au
+  //                        + delta_trad_pcom*(dln_pcom + e_level - e_level(-1)) + delta_trad_s*(100*s_gap).
+  [name='AU_PI_AU_TRAD']
+  AU_PI_AU_TRAD = au_delta_trad_pm*AU_PI_M + (1 - au_delta_trad_pm)*AU_PIBAR
+                + au_delta_trad_pcom*(100*AU_DPCOM + AU_E_L - AU_E_L(-1))
+                + au_delta_trad_s*AU_S_GAP;
+  // [T2] au_pac.mod:3322  pi_au_nontrad = (pi_au - w_cpi_trad*pi_au_trad)/(1 - w_cpi_trad).
+  [name='AU_PI_AU_NONTRAD']
+  AU_PI_AU_NONTRAD = (AU_PI_AU - au_cpi_trad_w*AU_PI_AU_TRAD)/(1 - au_cpi_trad_w);
   // ======================================================================
 
   // ======================================================================

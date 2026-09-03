@@ -4,8 +4,10 @@ varexo
 	AU_E_L
 	AU_G
 	AU_G_GAP
+	AU_HH_COR
 	AU_IB
 	AU_IB_M
+	AU_IH
 	AU_I_GAP
 	AU_I_GAP_LAG
 	AU_M
@@ -19,6 +21,7 @@ varexo
 	AU_PI_AU_CORE
 	AU_PI_AU_EN
 	AU_PI_AU_FOOD
+	AU_PI_AU_TRAD
 	AU_PI_C
 	AU_PI_G
 	AU_PI_GAP
@@ -69,6 +72,7 @@ varexo
 	AU_TAU_GST_GAP
 	AU_U_GAP
 	AU_W
+	AU_X
 	AU_YHAT_DW_GAP
 	AU_YHAT_NM
 	AU_YHAT_NMK_GAP

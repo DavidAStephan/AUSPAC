@@ -1,5 +1,5 @@
 dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
-run stamp: 2026-09-03 18:42:36
+run stamp: 2026-09-03 22:25:16
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -15,34 +15,34 @@ THE TRANSFORM, generated from the compiled backward model (never hand-written):
   anchor override OFF: au_omega_pibar keeps production's 0.30 in the forward variant
 
 LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
-      370 endogenous (was 366 — one PE state per PAC host)
+      375 endogenous (was 371 — one PE state per PAC host)
       ⚠ maximum_lead = 1 is the PREPROCESSED lead: orig_maximum_endo_lead = 1, carried by 0
       AUX_ENDO_LEAD auxiliaries (R-B3(a): 0 before the financial extension; their terminal
       column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)
 
       THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):
-        backward-only, dropped by the transform : 58 (each a Dynare auxiliary whose
+        backward-only, dropped by the transform : 59 (each a Dynare auxiliary whose
           only reader was a retired growth-neutrality term)
-        MCE-only                                : 62, of which PE states 6
-        ⚠ MCE-only and NOT a PE state           : 56 — these carried NO initial
+        MCE-only                                : 63, of which PE states 6
+        ⚠ MCE-only and NOT a PE state           : 57 — these carried NO initial
           condition at all under §1.-80's by-name map. Dynare numbers auxiliaries
           by equation index and the transform adds ten equations, so the same object
           has a different name in the two models. Reconstructed from the MCE model's
           own generated dynamic_set_auxiliary_series (see pf_map_twin).
-        auxiliaries reconstructed               : 64 (56 new, 8 shared by name,
-          of which 3 had a DIFFERENT value under the MCE model's own definition —
+        auxiliaries reconstructed               : 64 (57 new, 7 shared by name,
+          of which 2 had a DIFFERENT value under the MCE model's own definition —
           a shared name is not a shared definition, so this is counted, not assumed)
 
       dropped: AUX_DIFF_557 AUX_DIFF_LAG_547 AUX_DIFF_LAG_593 AUX_DIFF_591 AUX_DIFF_606 AUX_DIFF_808 
                AUX_DIFF_924 AUX_DIFF_LAG_929 AUX_DIFF_2099 AUX_DIFF_LAG_1001 AUX_DIFF_1241 AUX_DIFF_1357 
                AUX_DIFF_LAG_1362 AUX_DIFF_1381 AUX_DIFF_1387 AUX_DIFF_1544 AUX_DIFF_1660 AUX_DIFF_LAG_1665 
                AUX_DIFF_1737 AUX_DIFF_1860 AUX_DIFF_LAG_1865 AUX_DIFF_969 AUX_DIFF_1916 AUX_DIFF_LAG_1903 
-               AUX_DIFF_1918 AUX_DIFF_2408 AUX_DIFF_2439 AUX_DIFF_LAG_2449 AUX_DIFF_2463 AUX_DIFF_2137 
-               AUX_DIFF_LAG_2609 AUX_DIFF_2093 AUX_DIFF_LAG_2544 AUX_DIFF_2553 AUX_DIFF_387 AUX_DIFF_LAG_2686 
-               AUX_DIFF_2594 AUX_DIFF_LAG_2642 AUX_DIFF_3278 AUX_DIFF_2483 AUX_DIFF_390 AUX_DIFF_621 
-               AUX_DIFF_3383 AUX_DIFF_3387 AUX_ENDO_LAG_235_1 AUX_ENDO_LAG_52_1 AUX_ENDO_LAG_62_1 AUX_ENDO_LAG_244_1 
-               AUX_ENDO_LAG_76_1 AUX_ENDO_LAG_79_1 AUX_ENDO_LAG_275_1 AUX_ENDO_LAG_128_1 AUX_ENDO_LAG_165_1 AUX_ENDO_LAG_212_1 
-               AUX_EXO_LAG_1033_0 AUX_EXO_LAG_1040_0 AUX_EXO_LAG_1044_0 AUX_EXO_LAG_1037_0 
+               AUX_DIFF_1918 AUX_DIFF_2442 AUX_DIFF_2105 AUX_DIFF_LAG_2481 AUX_DIFF_2495 AUX_DIFF_2176 
+               AUX_DIFF_LAG_2641 AUX_DIFF_2093 AUX_DIFF_LAG_2576 AUX_DIFF_2585 AUX_DIFF_387 AUX_DIFF_LAG_2718 
+               AUX_DIFF_2626 AUX_DIFF_LAG_2674 AUX_DIFF_3310 AUX_DIFF_2515 AUX_DIFF_390 AUX_DIFF_621 
+               AUX_DIFF_3415 AUX_DIFF_3419 AUX_ENDO_LAG_239_1 AUX_ENDO_LAG_53_1 AUX_ENDO_LAG_63_1 AUX_ENDO_LAG_248_1 
+               AUX_ENDO_LAG_77_1 AUX_ENDO_LAG_80_1 AUX_ENDO_LAG_280_1 AUX_ENDO_LAG_87_1 AUX_ENDO_LAG_130_1 AUX_ENDO_LAG_169_1 
+               AUX_ENDO_LAG_216_1 AUX_EXO_LAG_1042_0 AUX_EXO_LAG_1049_0 AUX_EXO_LAG_1053_0 AUX_EXO_LAG_1046_0 
 
 STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = 160) — PINNED at the
 historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the

@@ -10,6 +10,7 @@ var
 	AU_B_ROW
 	AU_CF_IBM_GAP
 	AU_CN_GAP
+	AU_CN_L
 	AU_COE
 	AU_CP_GAP
 	AU_D2Y_GAP
@@ -85,6 +86,7 @@ var
 	AU_IB_STAR_L
 	AU_IG
 	AU_IH
+	AU_IHN_L
 	AU_IH_HAT
 	AU_IH_O
 	AU_IH_TARGET
@@ -146,6 +148,8 @@ var
 	AU_PI_AU_CORE
 	AU_PI_AU_EN
 	AU_PI_AU_FOOD
+	AU_PI_AU_NONTRAD
+	AU_PI_AU_TRAD
 	AU_PI_C
 	AU_PI_G
 	AU_PI_GAP
@@ -258,6 +262,7 @@ var
 	AU_W_O
 	AU_X
 	AU_XDD
+	AU_XN_L
 	AU_X_AG_CAP
 	AU_X_AG_USE
 	AU_X_GAP
@@ -392,6 +397,7 @@ parameters
 	au_chi_xsup
 	au_cit_ygap
 	au_consumption_tar_const
+	au_cpi_trad_w
 	au_cpi_w_en
 	au_cpi_w_food
 	au_cpi_w_rent
@@ -400,6 +406,9 @@ parameters
 	au_delta_k
 	au_delta_k_g
 	au_delta_k_m
+	au_delta_trad_pcom
+	au_delta_trad_pm
+	au_delta_trad_s
 	au_dep2y_ss
 	au_dwl_scale
 	au_dwl_tar_const
@@ -1444,9 +1453,13 @@ au_b_ecm_px = 0.0347;
 au_b_sr_px = 0.5565;
 au_beta_pib_m = 0.0927;
 au_beta_pih_m = -0.0318;
+au_cpi_trad_w = 0.35;
 au_cpi_w_en = 0.07000000000000001;
 au_cpi_w_food = 0.17;
 au_cpi_w_rent = 0.065;
+au_delta_trad_pcom = 0.15;
+au_delta_trad_pm = 0.85;
+au_delta_trad_s = 0.1;
 au_ecm_pac_pq = 0.2577;
 au_en_ecm = 0.0317;
 au_en_omega = 0.3656;
@@ -2294,6 +2307,21 @@ model;
 
 	[blockname='',name='AU_IBN_L']
 	AU_IBN_L =  log(AU_IB)+AU_P_IB_L/100;
+
+	[blockname='',name='AU_XN_L']
+	AU_XN_L =  log(AU_X)+AU_P_X_L/100;
+
+	[blockname='',name='AU_CN_L']
+	AU_CN_L =  log(AU_HH_COR)+AU_P_C_L/100;
+
+	[blockname='',name='AU_IHN_L']
+	AU_IHN_L =  log(AU_IH)+AU_P_IH_L/100;
+
+	[blockname='',name='AU_PI_AU_TRAD']
+	AU_PI_AU_TRAD =  AU_PI_M*au_delta_trad_pm+AU_PIBAR*(1-au_delta_trad_pm)+(AU_E_L+100*AU_DPCOM-AU_E_L(-1))*au_delta_trad_pcom+AU_S_GAP*au_delta_trad_s;
+
+	[blockname='',name='AU_PI_AU_NONTRAD']
+	AU_PI_AU_NONTRAD =  (AU_PI_AU-AU_PI_AU_TRAD*au_cpi_trad_w)/(1-au_cpi_trad_w);
 
 	[blockname='',name='AU_PI_W_NMK']
 	AU_PI_W_NMK =  au_rho_wnmk*AU_PI_W_NMK(-1)+diff(log(AU_W))*100*(1-au_rho_wnmk)+res_AU_PI_W_NMK;

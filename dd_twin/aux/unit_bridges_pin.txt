@@ -45,3 +45,11 @@ au_alpha_pih | alpha_pih | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder
 au_beta_pih_m | beta_pih_m | pct | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih on the composite AU_PI_M, %/q on %/q, no bridge; NEGATIVE in production, asserted
 au_pih_wq  | omega_pih  | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: the star level's weight on AU_P_QNM_L vs AU_P_M_L, level on level, no bridge
 au_b_ecm_pih | b_ECM_pih | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih's EC speed on the level gap AU_P_IH_STAR_L - AU_P_IH_L, %/q on pct-level, factor 1 as b_ECM_pib
+# ladder row 2.6 (2026-09-03, §1.-300): the tradables-inflation proxy [T], reporting-only, PORTED UNWIRED. Every term PERCENT on
+# both sides. au_delta_trad_s: production writes delta_trad_s*(100*s_gap) because ITS s_gap is FRACTION; the twin's AU_S_GAP is
+# ALREADY PERCENT so the x100 vanishes and the REGRESSOR is percent both sides -> factor 1 (prices.m R26-C4 asserts the absence).
+# au_delta_trad_pcom: the regressor is (100*AU_DPCOM + dAU_E_L), percent, as production's (dln_pcom + de_level) is -> factor 1.
+au_delta_trad_pm   | delta_trad_pm   | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T1]: a weight between two PERCENT inflations (AU_PI_M, AU_PIBAR), no bridge
+au_delta_trad_pcom | delta_trad_pcom | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T1]: PERCENT commodity-in-AUD change both sides; the twin's 100*AU_DPCOM bridge is on the VARIABLE (R26-C4)
+au_delta_trad_s    | delta_trad_s    | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T1]: per-pp of the FX gap both sides; production's x100 on s_gap vanishes on the percent AU_S_GAP (R26-C4)
+au_cpi_trad_w      | w_cpi_trad      | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T2]: the tradables SHARE of the headline CPI, a weight, no bridge

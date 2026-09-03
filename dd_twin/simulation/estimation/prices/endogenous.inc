@@ -1,8 +1,10 @@
 var
+	AU_CN_L
 	AU_DPCOM
 	AU_E_L
 	AU_GN_L
 	AU_IBN_L
+	AU_IHN_L
 	AU_I_GAP
 	AU_MN_L
 	AU_PCM_AUD_L
@@ -13,6 +15,8 @@ var
 	AU_PI_AU_CORE
 	AU_PI_AU_EN
 	AU_PI_AU_FOOD
+	AU_PI_AU_NONTRAD
+	AU_PI_AU_TRAD
 	AU_PI_C
 	AU_PI_G
 	AU_PI_GAP
@@ -57,6 +61,7 @@ var
 	AU_S_GAP
 	AU_TAU_GST_GAP
 	AU_U_GAP
+	AU_XN_L
 	AU_YHAT_NM
 	pe_pq_hat
 	pe_pq_o;

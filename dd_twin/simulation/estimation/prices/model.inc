@@ -64,6 +64,21 @@ AU_MN_L = log(AU_M)+AU_P_M_L/100;
 [name='AU_IBN_L']
 AU_IBN_L = log(AU_IB)+AU_P_IB_L/100;
 
+[name='AU_XN_L']
+AU_XN_L = log(AU_X)+AU_P_X_L/100;
+
+[name='AU_CN_L']
+AU_CN_L = log(AU_HH_COR)+AU_P_C_L/100;
+
+[name='AU_IHN_L']
+AU_IHN_L = log(AU_IH)+AU_P_IH_L/100;
+
+[name='AU_PI_AU_TRAD']
+AU_PI_AU_TRAD = AU_PI_M*au_delta_trad_pm+AU_PIBAR*(1-au_delta_trad_pm)+(AU_E_L+100*AU_DPCOM-AU_E_L(-1))*au_delta_trad_pcom+AU_S_GAP*au_delta_trad_s;
+
+[name='AU_PI_AU_NONTRAD']
+AU_PI_AU_NONTRAD = (AU_PI_AU-AU_PI_AU_TRAD*au_cpi_trad_w)/(1-au_cpi_trad_w);
+
 [name='AU_PI_W_NMK']
 AU_PI_W_NMK = au_rho_wnmk*AU_PI_W_NMK(-1)+diff(log(AU_W))*100*(1-au_rho_wnmk)+res_AU_PI_W_NMK;
 
