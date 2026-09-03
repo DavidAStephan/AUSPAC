@@ -99,7 +99,14 @@ lines = strsplit(txt, newline);
 % ---- 1. find the PAC hosts and parse each one -----------------------------------
 isexp = @(t) contains(t, 'pe_') || contains(t, 'pac_expectation_pac_') ...
           || contains(t, 'growth_neutrality_correction');
-hosts = struct('name', {}, 'line', {}, 'lhsvar', {}, 'ec', {}, 'target', {}, 'pe', {});
+% ⭐ ROW 4b-M5 (2026-09-03, T18, register §1.-293): each host's TREND HALF is READ off its own
+% growth-neutrality term `pac_<x>_growth_neutrality_correction*diff(<TREND>(-1))` before that term
+% is stripped below, and travels in info.trend so pf_termpe can pin PE* to the drift of the
+% object production itself declares the host must grow with (never a typed rate, never a
+% hand-maintained table). Every host carries one (six, measured); a host without one is an
+% assertion failure, not a silent fallback. ⚠ The GENERATED .mod TEXT IS UNCHANGED by this
+% (R-B3(a)'s K0 compares it byte-for-byte to the archive).
+hosts = struct('name', {}, 'line', {}, 'lhsvar', {}, 'ec', {}, 'target', {}, 'pe', {}, 'trend', {});
 for i = 1:numel(lines)
     L = lines{i};
     if ~contains(L, '=') || startsWith(strtrim(L), '['), continue; end
@@ -111,8 +118,11 @@ for i = 1:numel(lines)
     terms = strsplit(regexprep(strtrim(rhs), ';$', ''), '+');
     petms = terms(cellfun(isexp, terms));
     if isempty(petms), continue; end
+    tr = regexp(rhs, '_pac_growth_neutrality_correction\*diff\((\w+)\(-1\)\)', 'tokens', 'once');
+    assert(~isempty(tr), ...
+        'build_joint_mce: host %s carries no growth-neutrality term, so its trend half cannot be read (row 4b-M5)', tk{3});
     h = struct('name', tk{3}, 'line', i, 'lhsvar', lhs, ...
-               'ec', tk{1}, 'target', tk{2}, 'pe', {petms});
+               'ec', tk{1}, 'target', tk{2}, 'pe', {petms}, 'trend', tr{1});
     hosts(end+1) = h; %#ok<AGROW>
 end
 % P64 (R3): the floor is 6, not 8 — three of production's ten "hosts" were never PAC blocks
@@ -200,6 +210,7 @@ info = struct('n_hosts', numel(hosts), 'beta', beta, ...
               'hosts', {arrayfun(@(h) h.name, hosts, 'UniformOutput', false)}, ...
               'ec',    {arrayfun(@(h) h.ec, hosts, 'UniformOutput', false)}, ...
               'target',{arrayfun(@(h) h.target, hosts, 'UniformOutput', false)}, ...
+              'trend', {arrayfun(@(h) h.trend, hosts, 'UniformOutput', false)}, ...
               'npe',   {arrayfun(@(h) numel(h.pe), hosts)}, ...
               'fin',   fin, ...
               'file',  dst, 'anchor', opts.anchor);

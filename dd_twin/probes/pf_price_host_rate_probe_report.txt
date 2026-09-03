@@ -1,0 +1,161 @@
+dd-twin PF PRICE-HOST RATE PROBE — ladder row 4b-M5 part (a): EXPLAIN p = 1.27
+PREREG research/ecb_ladder_2026-09-02/PREREG_4BM5A_PRICE_HOST_RATE_MEASUREMENT.md
+run stamp: 2026-09-03 13:18:47
+
+A0 THE DEFAULT CHAIN (pf_exhibit_setup: the battery's own path)
+  baseline resolved options: res_carry=hosts res_window=12 res_decay=1 trend=true eff_regime=rba rest_g=bgp nsup_mode=bgp qm_trend_mode=bgp wdr_dedrift_mode=bgp iad_dedrift_mode=bgp qnm_dedrift_mode=bgp
+  seed T relres 4.408e-14 | 2T fixed point relres 1.093e-15 (ok true), fp moves 1.2e+00 0.0e+00
+  pf_termpe AS SHIPPED (S.d2T0.termpe_tbl):
+    AU_HH_COR  (AU_HH_TARGET    ) gObs +5.4675e-03 -> REAL    dist 0.033 p -0.01482  g 5.5602e-03 PE* +5.1497e-03
+    AU_IB_M    (AU_IB_M_O       ) gObs +5.5601e-03 -> REAL    dist 0.000 p -0.00000  g 5.5602e-03 PE* +4.8876e-03
+    AU_IB_NM   (AU_IB_NM_TARGET ) gObs +5.5515e-03 -> REAL    dist 0.003 p -0.00139  g 5.5602e-03 PE* +4.6790e-03
+    AU_IH      (AU_IH_TARGET    ) gObs +5.5543e-03 -> REAL    dist 0.002 p -0.00094  g 5.5602e-03 PE* +5.4669e-03
+    AU_N       (AU_N_TARGET     ) gObs +3.8120e-03 -> REAL    dist 0.622 p -0.27971  g 5.5602e-03 PE* +5.4526e-03
+    AU_PQ_NM   (AU_PQ_TARGET    ) gObs +1.3509e-02 -> NOMINAL dist 0.604 p +1.27177  g 1.1810e-02 PE* +1.1167e-02
+  A-C2 p re-derived from gObs/gR/gN in the same row, worst |err| 0.000e+00 < 1e-12 : true
+  A-P1 REPRODUCTION of L23B's line: gObs +1.35087e-02 (1.3509e-02 +/- 1e-5), p 1.27177 (1.2718 +/- 1e-3), gR 5.5602e-03 (5.560e-3 +/- 1e-5) : true
+
+A1 PER HOST: THE TARGET'S DRIFT AGAINST ITS OWN TARGET LAW'S RATE (the trend half named by the
+   growth-neutrality term of the compiled BACKWARD host equation; AU_IB_M's target IS its _O)
+  A-C1 GN terms parsed: 6 of 6 hosts (must be every host; the prereg said 5 -- a grep slip, see the source), AU_IB_M -> its own target : true
+  wall WIDTH (0.45*au_pi_ss/100, unchanged) = 2.8125e-03 ; gR = 5.5602e-03 (AU_ELS_L) ; gN = 1.1810e-02 ; gP = au_pi_ss/100 = 6.2500e-03
+  host       trend half     gObs        gTrend      gap-drift   |d|/wall  p(typed)  PE* pinned  PE* own     mis-pin %   four-window TARGET | TREND (spread)
+  AU_HH_COR  AU_HH_OCOR_L   +5.4675e-03 +5.5071e-03 -3.9553e-05     0.014   -0.0148 +5.1497e-03 +5.1006e-03       +1.0  [+5.121e-03 +5.512e-03 +5.544e-03 +5.548e-03 ] | [+5.383e-03 +5.530e-03 +5.553e-03 +5.557e-03 ] (0.08 | 0.03)
+             late window (75-95%) target +5.5477e-03 trend +5.5561e-03 ; tail 20q target +5.5807e-03 trend +5.5567e-03
+  AU_IB_M    AU_IB_M_O      +5.5601e-03 +5.5601e-03 +0.0000e+00     0.000   -0.0000 +4.8876e-03 +4.8876e-03       +0.0  [+5.554e-03 +5.560e-03 +5.560e-03 +5.560e-03 ] | [+5.554e-03 +5.560e-03 +5.560e-03 +5.560e-03 ] (0.00 | 0.00)
+             late window (75-95%) target +5.5602e-03 trend +5.5602e-03 ; tail 20q target +5.5602e-03 trend +5.5602e-03
+  AU_IB_NM   AU_IB_NM_O     +5.5515e-03 +5.5602e-03 -8.6745e-06     0.003   -0.0014 +4.6790e-03 +4.6790e-03       +0.0  [+5.378e-03 +5.564e-03 +5.567e-03 +5.564e-03 ] | [+5.560e-03 +5.560e-03 +5.560e-03 +5.560e-03 ] (0.03 | 0.00)
+             late window (75-95%) target +5.5670e-03 trend +5.5602e-03 ; tail 20q target +5.5408e-03 trend +5.5602e-03
+  AU_IH      AU_IH_O        +5.5543e-03 +5.5602e-03 -5.8556e-06     0.002   -0.0009 +5.4669e-03 +5.4669e-03       +0.0  [+5.527e-03 +5.557e-03 +5.560e-03 +5.558e-03 ] | [+5.560e-03 +5.560e-03 +5.560e-03 +5.560e-03 ] (0.01 | 0.00)
+             late window (75-95%) target +5.5603e-03 trend +5.5602e-03 ; tail 20q target +5.5490e-03 trend +5.5602e-03
+  AU_N       AU_N_O         +3.8120e-03 +3.8102e-03 +1.8392e-06     0.001   -0.2797 +5.4526e-03 +3.7364e-03      +45.9  [+3.820e-03 +3.811e-03 +3.810e-03 +3.810e-03 ] | [+3.810e-03 +3.810e-03 +3.810e-03 +3.810e-03 ] (0.00 | 0.00)
+             late window (75-95%) target +3.8102e-03 trend +3.8102e-03 ; tail 20q target +3.8110e-03 trend +3.8102e-03
+  AU_PQ_NM   AU_PQ_O        +1.3509e-02 +1.3509e-02 -4.6571e-07     0.000   +1.2718 +1.1167e-02 +1.2773e-02      -12.6  [+1.340e-02 +1.350e-02 +1.338e-02 +1.325e-02 ] | [+1.340e-02 +1.350e-02 +1.338e-02 +1.325e-02 ] (0.02 | 0.02)
+             late window (75-95%) target +1.3296e-02 trend +1.3297e-02 ; tail 20q target +1.3207e-02 trend +1.3209e-02
+  A-P2 AU_PQ_NM: |gObs - gTrend| = 4.657e-07 < wall 2.812e-03 and < 5e-4, AU_PQ_O spread 0.018 < 0.10 : true
+  A-P3 AU_N: gTrend(AU_N_O) 3.8102e-03 (3.81e-3 +/- 1e-4) = gObs 3.8120e-03 (+/- 1e-4); PE* pinned is +45.9 % of PE* own (predicted 30-35 % ABOVE) : true
+
+A2 THE NOMINAL BLOCK OVER THE CLASSIFICATION WINDOW Q100-Q200: PF path vs BACKWARD path, SAME baseline
+  series         stat           PF mean     BACKWARD        PF-BW  role
+  AU_PQ_TARGET   d100          +1.35087     +0.95607     +0.39480  price TARGET drift, %/q (the classified object)
+  AU_PQ_O        d100          +1.35092     +0.95596     +0.39496  its TREND half (markup over nominal ULC), %/q
+  AU_PQ_HAT      lvl           +0.36656     +0.19070     +0.17586  its GAP half, level
+  AU_PQ_NM       dlog100       +1.35071     +0.95570     +0.39501  VA-deflator (host) inflation, %/q
+  AU_PQ          dlog100       +1.07777     +0.66930     +0.40847  CPI inflation 100*dlog(AU_PQ), %/q
+  AU_PI_AU       lvl           +1.35705     +0.93530     +0.42175  headline aggregate AU_PI_AU (STAGE 3a), %/q
+  AU_PI_C        lvl           +1.35185     +0.94312     +0.40873  core AU_PI_C, %/q
+  AU_PIBAR       lvl           +0.76037     +0.63750     +0.12287  the anchor, %/q (au_pi_ss = 0.625)
+  AU_PI_GAP      lvl           +0.31739     +0.03154     +0.28586  inflation gap 100*dlog(AU_PQ) - AU_PIBAR, pp
+  AU_I_GAP       lvl           +0.66217     +0.46499     +0.19718  policy rate gap, pp
+  AU_U_GAP       lvl           -0.88603     -0.72434     -0.16168  unemployment gap, pp
+  AU_Y_GAP       lvl           -0.08798     -0.09764     +0.00965  output gap
+  AU_PI_M        lvl           +1.48484     +0.96536     +0.51948  import-price composite AU_PI_M, %/q
+  AU_W           dlog100       +1.52056     +1.12189     +0.39867  nominal wage growth 100*dlog(AU_W), %/q
+  AU_PROD_TR     d100          +0.16968     +0.16575     +0.00392  trend productivity growth 100*dPROD_TR, %/q
+  AU_RW_L        lvl           +0.00898     +0.02839     -0.01941  real product wage level (the price ECM error AND the wage drag)
+  AU_YHAT_NM     lvl           -0.00274     -0.00274     +0.00001  non-mining output gap
+  AU_ELS_L       d100          +0.55602     +0.55602     +0.00000  effective labour supply drift (gR), %/q
+  LEVELS at the four window midpoints (Q76 Q176 Q276 Q372): anchor and realised inflation, %/q
+    PF   AU_PIBAR                    0.7505   0.7610   0.7579   0.7540
+    PF   100*dlog(AU_PQ)             1.0617   1.0776   1.0661   1.0532
+    BW   AU_PIBAR                    0.6306   0.6385   0.6371   0.6350
+    BW   100*dlog(AU_PQ)             0.6961   0.6673   0.6647   0.6573
+    au_pi_ss                         0.6250   0.6250   0.6250   0.6250
+
+A3 THE WAGE LAW TERM BY TERM over Q101-Q201 (PF path; the compiled diff(log(AU_W)) equation, every term):
+  term        mean (lp/q) coefficient
+  L1         +7.57053e-03
+  anchor     +3.81798e-03
+  prod       +8.51941e-04
+  slack      +1.62502e-03
+  rwgap      -5.26091e-08
+  ecm        -4.93826e-04
+  mspill     +1.45332e-07
+  res_W      +1.83389e-03
+  SUM        +1.52056e-02   (= mean dlog AU_W over the window)
+  LHS        +1.52056e-02
+  A-C4 |SUM - LHS| worst 1.530e-15 < 1e-10 : true
+  the level ECM alone: -au_ecm_pac_w*RW_L(-1) = -4.9383e-04/q with au_ecm_pac_w = 0.0550 and mean RW_L = +0.00898
+  AU_PQ_O's identity over the same window: mean dPQ_O +1.3509e-02 = au_pq_ulc (1.0000) * [mean dlogW(-1) +1.5205e-02 - mean dPROD_TR(-1) +1.6957e-03] = +1.3509e-02
+  carried residuals over the window: res_AU_W mean +1.8339e-03 (min +1.8339e-03 max +1.8339e-03), res_AU_PQ_NM mean -7.8453e-03
+  the full 'hosts' carry set, constant over the projection (lp/q or the residual's own units):
+    res_AU_HH_COR  -6.7376e-03
+    res_AU_IB_M    -8.1055e-02
+    res_AU_IB_NM   -1.7284e-03
+    res_AU_IH      -8.9559e-02
+    res_AU_X       -6.6938e-02
+    res_AU_M       +1.9836e-02
+    res_AU_G       +7.1492e-03
+    res_AU_N       +2.5237e-03
+    res_AU_PQ_NM   -7.8453e-03
+    res_AU_W       +1.8339e-03
+    res_AU_PQ_C    -9.2944e-04
+  A-P8 two largest positive terms are {L1, anchor} (predicted res_W and anchor); ECM negative true : false
+
+A4 THE TRANSFORM TEST: the price TARGET's drift, BACKWARD vs PF, same baseline, Q100-Q200
+  PF       gObs +1.3509e-02  four-window [+1.340e-02 +1.350e-02 +1.338e-02 +1.325e-02 ] spread 0.02 late +1.3296e-02 tail +1.3207e-02
+  BACKWARD gObs +9.5607e-03  four-window [+9.362e-03 +9.551e-03 +9.486e-03 +9.415e-03 ] spread 0.02 late +9.4391e-03 tail +9.4016e-03
+  PF - BACKWARD = +3.9480e-03  (wall 2.812e-03); PF excess over gP = +7.2587e-03
+  A-P5 |PF - BACKWARD| < wall : false  (BACKWARD within wall of gP : false)
+
+A6 THE INSTRUMENT TEST: the SAME path re-solved with ONLY the price host's PE* moved
+  price-host PE* at    PE*          gObs         d gObs       max|dlogPQ_NM| same, Q380-400 relres       CPI infl %/q
+  gN (shipped)          +1.1167e-02  +1.3509e-02  +0.0000e+00      0.000e+00      0.000e+00    1.093e-15 +1.0778
+  A-C3 the no-op re-solve (g = gN, the shipped PE*) reproduces the path: max|d| over all variables 0.000e+00 < 1e-9 : true
+  gP = au_pi_ss/100     +5.9096e-03  +1.3509e-02  +1.7347e-17      1.776e-15      1.251e-02    1.446e-13 +1.0778
+  gR                    +5.2573e-03  +1.3509e-02  +1.7347e-17      1.776e-15      1.406e-02    2.307e-13 +1.0778
+  zero                  +0.0000e+00  +1.3509e-02  -5.3776e-17      6.217e-15      2.656e-02    1.130e-15 +1.0778
+  A-P4 max |d gObs| over the three moved pins = 5.378e-17 < 1e-5 (instrument share of the excess = 0.00 %) : true
+
+A5 THE BASELINE TEST: PF under res_carry = 'hosts_real' (nominal pair dropped) and 'none' (every residual zero)
+  [hosts_real] A-C5 res_AU_W and res_AU_PQ_NM exactly zero, res_AU_HH_COR carried (6.738e-03) : true
+  [hosts_real] ramp T relres 3.463e-14 (ok true); ramp 2T relres 9.321e-15 (ok true)
+  [hosts_real] PF ramp seed (PE_T = 0): AU_PQ_TARGET gObs +1.2952e-02 four-window [+1.289e-02 +1.294e-02 +1.282e-02 +1.261e-02 ] spread 0.03
+  [hosts_real] PF fixed point (relres 1.321e-15, 2 fp iterations): gObs +1.2952e-02 four-window [+1.289e-02 +1.294e-02 +1.282e-02 +1.269e-02 ] spread 0.02 ; CPI infl 1.0207 %/q ; anchor 0.7435
+      pf_termpe: AU_HH_COR  gObs +5.4660e-03 -> REAL    dist 0.033 p -0.01506
+      pf_termpe: AU_IB_M    gObs +5.5601e-03 -> REAL    dist 0.000 p -0.00000
+      pf_termpe: AU_IB_NM   gObs +5.5502e-03 -> REAL    dist 0.004 p -0.00159
+      pf_termpe: AU_IH      gObs +5.5544e-03 -> REAL    dist 0.002 p -0.00093
+      pf_termpe: AU_N       gObs +3.8120e-03 -> REAL    dist 0.622 p -0.27970
+      pf_termpe: AU_PQ_NM   gObs +1.2952e-02 -> NOMINAL dist 0.406 p +1.18265
+  [hosts_real] BACKWARD path gObs +9.2173e-03
+  [none] A-C5 every res_* column exactly zero over Q1-400 : true (max 0.000e+00)
+  [none] ramp T relres 1.003e-14 (ok true); ramp 2T relres 4.318e-15 (ok true)
+  [none] PF ramp seed (PE_T = 0): AU_PQ_TARGET gObs +7.4852e-03 four-window [+7.998e-03 +7.391e-03 +7.203e-03 +7.014e-03 ] spread 0.13
+  [none] PF fixed point (relres 1.237e-15, 2 fp iterations): gObs +7.4852e-03 four-window [+7.998e-03 +7.391e-03 +7.203e-03 +7.060e-03 ] spread 0.13 ; CPI infl 0.7726 %/q ; anchor 0.6720
+      pf_termpe: AU_HH_COR  gObs +5.5931e-03 -> REAL    dist 0.012 p +0.00527
+      pf_termpe: AU_IB_M    gObs +5.5601e-03 -> REAL    dist 0.000 p -0.00000
+      pf_termpe: AU_IB_NM   gObs +5.5843e-03 -> REAL    dist 0.009 p +0.00387
+      pf_termpe: AU_IH      gObs +5.5679e-03 -> REAL    dist 0.003 p +0.00124
+      pf_termpe: AU_N       gObs +3.8074e-03 -> REAL    dist 0.623 p -0.28045
+      pf_termpe: AU_PQ_NM   gObs +7.4852e-03 -> REAL    dist 0.684 p +0.30801
+  [none] BACKWARD path gObs +5.9924e-03
+  excess over gP: default +7.2587e-03 ; hosts_real +6.7017e-03 (removed 7.7 %) ; none +1.2352e-03 (removed 83.0 %)
+  A-P6 the nominal pair carries at least half the excess : false
+
+A7 THE ANCHOR TEST: build_joint_mce(struct('anchor', true)) — au_omega_pibar = 0 in the FORWARD variant only
+  ramp T relres 2.111e-14 (ok true); ramp 2T relres 3.404e-15 (ok true)
+  A-C6 AU_PIBAR at the four midpoints = [0.6253 0.6250 0.6250 0.6250 ] vs au_pi_ss 0.6250; last three within 1e-4 (the first carries the anchor AR's launch transient, NBPF4 read 0.6253 there too) : true
+  PF ramp seed (PE_T = 0): AU_PQ_TARGET gObs +1.2111e-02 four-window [+1.214e-02 +1.209e-02 +1.200e-02 +1.185e-02 ] spread 0.02 ; CPI infl 0.9093 %/q
+  PF fixed point (relres 1.230e-15, 2 iterations): gObs +1.2111e-02 four-window [+1.214e-02 +1.209e-02 +1.200e-02 +1.192e-02 ] spread 0.02
+      pf_termpe: AU_HH_COR  gObs +5.4593e-03 -> REAL    dist 0.036 p -0.01613
+      pf_termpe: AU_IB_M    gObs +5.5601e-03 -> REAL    dist 0.000 p -0.00000
+      pf_termpe: AU_IB_NM   gObs +5.5513e-03 -> REAL    dist 0.003 p -0.00142
+      pf_termpe: AU_IH      gObs +5.5546e-03 -> REAL    dist 0.002 p -0.00089
+      pf_termpe: AU_N       gObs +3.8122e-03 -> REAL    dist 0.621 p -0.27967
+      pf_termpe: AU_PQ_NM   gObs +1.2111e-02 -> NOMINAL dist 0.107 p +1.04815
+  excess over gP: default +7.2587e-03 ; omega = 0 +5.8611e-03 (removed 19.3 %)
+  A-P7 the anchor loop removes 15-40 % of the excess : true
+
+the DEFAULT MCE variant was REBUILT and recompiled after A7 (anchor override OFF): true
+
+SHARES OF THE PRICE HOST'S EXCESS DRIFT OVER gP = au_pi_ss/100 (default gObs +1.3509e-02, excess +7.2587e-03):
+  (I)   the INSTRUMENT (terminal pin moved)             :   0.00 %   [A6]
+  (II)  the TRANSFORM (PF minus BACKWARD, same baseline) :  54.39 %   [A4]
+  (II)  the carried NOMINAL PAIR (default - hosts_real)  :   7.67 %   [A5]
+  (II)  ALL carried residuals (default - none)           :  82.98 %   [A5]
+  (III) the ANCHOR LOOP (default - omega0)               :  19.25 %   [A7]
+  what remains under 'none' over gP                     : +1.2352e-03 =  17.02 % of the excess (the model's own, on a residual-free path)
+CONTROLS all pass (A-C1..A-C6) : true
+PREDICTIONS  A-P1 true | A-P2 true | A-P3 true | A-P4 true | A-P5 false | A-P6 false | A-P7 true | A-P8 false
+PF PRICE-HOST RATE PROBE: MEASURED — instrument 0.0 %, transform 54.4 %, nominal pair 7.7 %, all residuals 83.0 %, anchor loop 19.3 % of the excess

@@ -271,7 +271,8 @@ assert(dP.relres < RELWALL, ...
        'pf_phase2_probe: the seed solve missed the RELATIVE correctness wall (relres %.3e >= %.0e)', ...
        dP.relres, RELWALL);
 pstarOpt = struct('tolmode','relative','auxinit',true, 'guess', ooP.endo_simul);
-[~, dPS, fpPS] = pf_solve_fp(2*T, a, pstarOpt, binfo, FP_TOL, FP_MAX);
+[ooPS_fp, dPS, fpPS] = pf_solve_fp(2*T, a, pstarOpt, binfo, FP_TOL, FP_MAX);
+ooPS_path = ooPS_fp.endo_simul;   % B-C2 reads the typed classifier on THIS path
 frep(['      terminal-condition fixed point: absolute %.3e (ok = %s), ' ...
       'CORRECTNESS relres = %.3e (wall %.0e) : %s\n'], dPS.absres, string(dPS.ok), ...
       dPS.relres, RELWALL, string(dPS.relres < RELWALL));
@@ -289,17 +290,45 @@ PESTAR = dPS.termPE;
 % margin did not. It does now, for EVERY host, on SUCCESS as well as failure — a reader can
 % see the next marginal flip coming instead of learning about it from a wrong story.
 % ⚠ REPORTING ONLY. No wall, no classification and no pass/fail flag is touched here.
-frep(['\n      PER-HOST CLASSIFICATION MARGIN (trend-ON; distance 1.000 IS the 0.45 wall,\n' ...
-      '      < 1 accepts, and a distance NEAR 1.000 from EITHER side is TOO CLOSE TO CALL —\n' ...
-      '      the verdict there is a coin-flip on the last digit, not a finding):\n']);
-frep('      %-22s %-10s %-9s %s\n', 'host', 'class', 'distance', 'reading');
+% ⭐ ROW 4b-M5 (2026-09-03, §1.-293): the classifier pins each host to its OWN trend half's drift
+% (pf_own_rate); `distance` is now |gObs - gOwn| against the GAP wall (same WIDTH as the old
+% 0.45 wall), `spread` the trend half's sustained-drift margin against 0.30, and the typed
+% rates' p / nearest-rate distance travel beside them as DIAGNOSTICS (the band instrument reads p).
+frep(['\n      PER-HOST CLASSIFICATION MARGIN (trend-ON; OWN-RATE classifier since row 4b-M5: distance\n' ...
+      '      1.000 IS the GAP wall 0.45*au_pi_ss/100 on |gObs - gOwn|, spread 0.30 IS the sustained-\n' ...
+      '      drift wall on the trend half; < 1 / < 0.30 accept, and a margin NEAR its wall from EITHER\n' ...
+      '      side is TOO CLOSE TO CALL — a coin-flip on the last digit, not a finding):\n']);
+frep('      %-10s %-13s %-11s %-11s %-9s %-7s %-9s %-8s %-9s %s\n', 'host', 'trend half', 'gObs', 'gOwn', 'distance', 'spread', 'typed p', 'nearest', 'dist(typ)', 'reading');
 tb = dPS.termpe_tbl;
 for kk = 1:numel(tb)
     if isnan(tb(kk).dist), rd = 'n/a (tail mode)';
-    elseif tb(kk).dist > 0.95, rd = '⚠ TOO CLOSE TO CALL';
+    elseif tb(kk).dist > 0.95 || (isfield(tb, 'spread') && tb(kk).spread > 0.95*0.30), rd = '⚠ TOO CLOSE TO CALL';
     else,                      rd = 'unambiguous';
     end
-    frep('      %-22s %-10s %9.3f %s\n', tb(kk).host, tb(kk).cls, tb(kk).dist, rd);
+    frep('      %-10s %-13s %+11.4e %+11.4e %9.3f %7.3f %+9.4f %-8s %9.3f %s\n', tb(kk).host, tb(kk).trend, tb(kk).gObs, ...
+         tb(kk).gOwn, tb(kk).dist, tb(kk).spread, tb(kk).p, tb(kk).cls_typed, tb(kk).dist_typed, rd);
+end
+% B-C2 (PREREG_4BM5B): the pre-4b-M5 TYPED classifier, kept as mode 'typed', on the SAME converged
+% path — it must still say what it said (L23B: AU_PQ_NM gObs 1.3509e-02 -> NOMINAL, distance 0.604,
+% p 1.27177). Only the PIN changed; the old verdict is reproducible and REPORTED, not used.
+try
+    tyT = evalc('[~, tbTy] = pf_termpe(binfo, ooPS_path, mlP, 2*T, ''typed'');'); %#ok<NASGU>
+    frep('      B-C2 the TYPED classifier (pre-4b-M5, mode ''typed'') on the same path, REPORTED not used:\n');
+    for kk = 1:numel(tbTy)
+        frep('        %-10s gObs %+.4e -> %-7s distance %.3f p %+.5f\n', tbTy(kk).host, tbTy(kk).gObs, tbTy(kk).cls, tbTy(kk).dist, tbTy(kk).p);
+    end
+catch METy
+    frep('      B-C2 the TYPED classifier REFUSED on this path (its own verdict, REPORTED not used): %s\n', strrep(METy.message, newline, ' | '));
+end
+% the classifier's OWN controls, run every time (§1.-56): S2/S3/S5/S7 must REFUSE on cue
+stO = pf_own_rate('--selftest');
+frep('      CONTROLS on the own-rate classifier (synthetic drifts; S2, S3, S5, S7 MUST come back REFUSES):\n');
+for cc = 1:numel(stO.lines), frep('        %s\n', stO.lines{cc}); end
+frep('        OWN-RATE CLASSIFIER SELFTEST : %s\n', string(stO.ok));
+if ~stO.ok
+    frep('      ⛔ THE OWN-RATE CLASSIFIER FAILED ITS OWN SELF-TEST — no PE* pinned by it can be believed;\n');
+    frep('      this probe FAILS on the instrument, not on the model.\n');
+    allpass = false;
 end
 dmarg = [tb.dist]; dmarg = dmarg(~isnan(dmarg));
 if ~isempty(dmarg)
@@ -401,8 +430,16 @@ try
     % `p` column IS the measurement the control reads.
     [~, dFPH] = pf_solve_fp(2*T, aH, pstarOptH, binfo, FP_TOL, FP_MAX);
 catch MEH
-    ctrlFired = contains(MEH.message, 'near NEITHER');
+    % row 4b-M5 (2026-09-03): the own-rate classifier refuses with 'pf_termpe REFUSED'; the typed
+    % one (mode 'typed', a control) with 'near NEITHER'. Either is the classification route.
+    ctrlFired = contains(MEH.message, 'near NEITHER') || contains(MEH.message, 'pf_termpe REFUSED');
     ctrlMsg   = MEH.message;
+    % the table is computed for EVERY host before the refusal and kept in pf_termpe('--last'), so
+    % the band instrument below can still read p on a refused path (it could not before 4b-M5)
+    if ctrlFired
+        lt = pf_termpe('--last');
+        if ~isempty(lt), dFPH = struct('termpe_tbl', lt); end
+    end
 end
 
 % ---- THE INSTRUMENT'S OWN CONTROLS, RUN EVERY TIME (§1.-56) -------------------------
@@ -654,8 +691,16 @@ frep('        the relative wall FIRES on the control : %s\n\n', string(dNC.relre
 % --------------------------------------------------------- the terminal condition
 frep('THE TERMINAL CONDITION, derived from the twin''s own drift to a fixed point, ONCE, and\n');
 frep('held fixed at every horizon (§1.-70''s pinning doctrine on a boundary condition):\n');
-[~, tbl]  = pf_termpe(binfo, full.ooT0.endo_simul, mlP, T);
-[~, tbl0] = pf_termpe(binfo, sres{4}.ooT0.endo_simul, mlP, T_ATT);   % the row-4 record, at ITS OWN horizon
+% ⭐ ROW 4b-M5 (2026-09-03, battery M5B ABORTED HERE, PREREG_4BM5B addendum): this table is the terminal
+% condition the exhibits USE, so it is printed from the 2T fixed point's OWN table (dPS.termpe_tbl —
+% "derived ONCE at T = 400 and held fixed", as the text below says). [superseded] it RE-MEASURED g on the
+% T = 200 no-shock path in a fresh pf_termpe call — a latent mismatch between the printed g and the pinned
+% PESTAR that the typed classifier's luck never exposed. The row-4 record (trend-OFF, T = 80) is read in
+% mode 'tail' because ONLY its pe_T_zeroterm column is used: a classification on an 80-quarter trend-off
+% path pins nothing, and the own-rate classifier REFUSED it (correctly — three hosts with no sustained
+% drift there) when asked.
+tbl  = dPS.termpe_tbl;
+[~, tbl0] = pf_termpe(binfo, sres{4}.ooT0.endo_simul, mlP, T_ATT, 'tail');   % the row-4 record, at ITS OWN horizon; zero-terminal column only
 frep('  %-12s %-8s %-11s %-11s %-13s %-13s %s\n', 'host', 'ec', 'g (/q)', 'g_tail', 'PE* terminal', ...
      'PE_T under 0', '(1-ec)*beta  half-life q');
 for k = 1:numel(tbl)
@@ -664,8 +709,10 @@ for k = 1:numel(tbl)
          tbl(k).g, tbl(k).g_tail, tbl(k).pestar, tbl0(k).pe_T_zeroterm, aa, log(0.5)/log(aa));
 end
 if isfield(tbl, 'mode')
-    frep('  ⭐ TERMINAL-CONDITION MODE: **%s**.  `g` is the STRUCTURAL balanced-growth drift\n', upper(tbl(1).mode));
-    frep('  (AU_ELS_L''s exogenous trend, plus au_pi_ss/100 for a host classified NOMINAL);\n');
+    frep('  ⭐ TERMINAL-CONDITION MODE: **%s**.  `g` is the drift of each host''s OWN TREND HALF (the\n', upper(tbl(1).mode));
+    frep('  object its growth-neutrality term names) over the classifier''s early window — row 4b-M5,\n');
+    frep('  §1.-293. [superseded 2026-09-03] in mode STRUCTURAL/TYPED g was AU_ELS_L''s trend, plus\n');
+    frep('  au_pi_ss/100 for a host classified NOMINAL — a typed rate the path need not sustain.\n');
     frep('  `g_tail` is the OLD estimate, the mean drift over the path''s LAST 20 quarters.\n');
     frep('  ⛔ WHERE THEY DIVERGE, g_tail IS THE CONTAMINATED ONE: it is measured on the part\n');
     frep('  of the path that has drifted furthest from balanced growth, so it pins PE* from the\n');

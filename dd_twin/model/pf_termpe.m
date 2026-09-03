@@ -1,6 +1,11 @@
 function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
-% pf_termpe — the twin's PF TERMINAL CONDITION for the ten forward expectation states,
+% pf_termpe — the twin's PF TERMINAL CONDITION for the forward expectation states,
 % derived from the model's own no-shock path. Register §1.-81.
+%
+%   [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn)          % mode 'own' (DEFAULT since row 4b-M5)
+%   [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, 'typed') % the pre-4b-M5 two-rate classifier, kept as a CONTROL
+%   [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, 'tail')  % the 2026-08-30-retired tail estimate, comparison only
+%   tbl        = pf_termpe('--last')                   % the LAST table computed, refused or not (band instrument)
 %
 % THE OBJECT. `build_joint_mce` rewrites every PAC host to production's m=1 recursion
 %
@@ -28,67 +33,111 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 %
 % ⚠ g IS MEASURED, NEVER TYPED, and it is measured from THAT HOST'S OWN TARGET on the
 % twin's own no-shock baseline — the §1.-70 pinning doctrine ("pin to the model's own
-% sustained moments") applied to a boundary condition. It is taken over the last 20
-% quarters of the supplied path, i.e. as far from the launch transient as the path goes.
+% sustained moments") applied to a boundary condition.
 %
-% INPUTS   binfo  from build_joint_mce (hosts, ec parameter names, target names, beta)
+% INPUTS   binfo  from build_joint_mce (hosts, ec parameter names, target names, beta,
+%                 and since row 4b-M5 the TREND HALF each host's GN term names: binfo.trend)
 %          Y      a converged no-shock endo_simul, ny x (mlP+Tn+mldP)
 % OUTPUTS  pes    terminal PE, ordered as find(startsWith(M_.endo_names,'PE_MCE_'))
 %          tbl    per-host record, for the report
-
-% ⭐⭐⭐ STRUCTURAL MODE (2026-08-30) — DEFAULT ON. `g` FROM THE MODEL'S BALANCED GROWTH
-% PATH, NOT FROM THE PATH'S TAIL, AND THE OLD MODE IS RETAINED FOR COMPARISON.
 %
-% ⛔ WHY THE TAIL MEASUREMENT IS CIRCULAR, MEASURED NOT ARGUED. `g` was the mean drift over
-% the LAST 20 quarters -- the part of the path that has drifted FURTHEST from balanced growth.
-% On the 2T = 400 no-shock path the price target's tail drift is ~2.9e-3 while its balanced
-% value is ~1.155e-2, so PE* is pinned FOUR TIMES TOO SMALL, which drags the path down, which
-% lowers the tail drift, which lowers PE* again. pf_phase2's own four-window table records the
-% symptom: AU_PQ_TARGET's drift decays 1.124e-02 -> 1.528e-03 (spread 1.51) while the other
-% five hosts sit at 0.00-0.05, and AU_RW_L and PE_MCE_AU_PQ both march LINEARLY with
-% last/first step ratios of 0.95 and 1.02 -- unit roots, not convergence.
-% ⭑ The file's own header already suspected the class: "a terminal condition read off each
-% run's own tail is horizon-dependent BY CONSTRUCTION, so it ADDS to the very thing LEG C is
-% measuring." This removes the last of that self-reference.
+% ⭐⭐⭐ ROW 4b-M5 (2026-09-03, register §1.-292 measurement / §1.-293 landing; T18) — g IS THE
+% DRIFT OF EACH HOST's OWN TREND HALF, AND THE REFUSAL TESTS THAT A SUSTAINED DRIFT EXISTS.
 %
-% ⭐ THE BALANCED RATE IS MEASURED AND EXACT ON THE NO-SHOCK PATH. AU_ELS_L -- effective labour
-% supply, built from population, participation and hours trends -- drifts at 5.302e-3 with a
-% four-window spread of 0.00, i.e. constant to every printed digit. That is the twin's real BGP
-% rate. A NOMINAL host adds au_pi_ss/100. Both are read from the model, never typed (§1.-70:
-% pin to the model's own sustained moments; a contaminated endogenous TAIL is not one).
-% ⛔ THE FIRST VERSION OF THIS COMMENT CALLED AU_ELS_L "EXOGENOUS" AND CHECK T REFUTED IT IN THE
-% SAME RUN: its closure reaches the endogenous AU_UBAR_EFF and AU_USTAR_GAP, so it is wired to
-% the NAIRU block. ⭑ The derivation does NOT need exogeneity and never did -- it needs a
-% constant drift ON THE NO-SHOCK PATH, which is what a terminal condition is a statement about,
-% and which the assert below tests directly at run time. Corrected rather than pinned away,
-% because "exogenous" would invite a later reader to assume the series cannot move under a
-% shock. It can.
-% ⚠ CLASSIFICATION IS MEASURED AND ASSERTED, NOT HARDCODED BY NAME: each host's own drift is
-% read in an EARLY window (25-50 % of the path, past the launch transient and before the
-% contamination), and must sit unambiguously nearer g_real or g_real + pi_ss. The two candidates
-% differ by au_pi_ss/100 = 6.25e-3, so "unambiguous" is a real test and it fires if a host is
-% neither.
+% WHAT WAS WRONG WITH THE TYPED RATES, MEASURED (probes/pf_price_host_rate_probe_report.txt):
+%   * the price target AU_PQ_TARGET's drift on the shipped no-shock path is 1.3509e-2/q — its
+%     TREND HALF AU_PQ_O's to 4.7e-7, sustained across four windows (spread 0.02) — and sits
+%     ABOVE both typed rates (gR 5.560e-3, gN 1.181e-2; p = 1.27). Moving the price host's
+%     terminal pin to gP = au_pi_ss/100, gR or 0 moved that drift by 1e-17: the drift is the
+%     JOINT MODEL's on the SHIPPED BASELINE (54 % of its excess over pi_ss is the PF transform
+%     on that baseline, 83 % goes with the carried residuals as a set, 19 % with the omega_pibar
+%     loop, 17 % survives a residual-free path), NOT the instrument's. Referred up (§8 R9).
+%   * so the typed classifier was pinning PE* to a rate the path does not sustain — the price
+%     host 12.6 % LOW (1.181e-2 for 1.351e-2) and employment 45.9 % HIGH (5.560e-3 for the
+%     AU_NSTAR_L trend's 3.810e-3; T18's original case) — and it REFUSED row 2.2's 1.518e-2
+%     (L22B) for sitting near NEITHER typed rate, which is not a statement about PE*'s safety.
+% WHAT IT IS NOW. build_joint_mce reads, off each compiled host, the argument of its
+% growth-neutrality term `pac_<x>_growth_neutrality_correction*diff(<TREND>(-1))` — the
+% target's trend half (AU_HH_OCOR_L, AU_IB_M_O, AU_IB_NM_O, AU_IH_O, AU_N_O, AU_PQ_O), the
+% object production itself declares the host must grow with. g = that half's drift over the
+% classifier's own early window (unchanged: 25-50 % of the path). The refusal (pf_own_rate,
+% a PURE function with its own self-test) has two walls, both PINNED and printed every run:
+%   GAP WALL     |gObs - gOwn| < 0.45*au_pi_ss/100   the gap half carries no drift. ⚠ THE WIDTH IS
+%                THE OLD WALL's, UNCHANGED (0.45*(gN-gR) = 0.45*au_pi_ss/100); the CENTRE is now
+%                the host's own named rate. Not a wider wall (§1.-249).
+%   SPREAD WALL  the trend half's drift over windows 13-25 / 38-50 / 63-75 % agrees to within
+%                spread/|mean| < 0.30 — a constant terminal condition EXISTS. This is the hazard
+%                the typed test was standing in for. Derivation of 0.30 in pf_own_rate's header.
+% The typed rates gR / gN and p = (gObs-gR)/(gN-gR) are STILL COMPUTED AND REPORTED on every
+% row: p is what the band instrument (pf_spiral_present, §1.-248) reads, and the price host's
+% p is the number the nominal-anchor ruling (R9) is about. They no longer decide the pin.
+% ⚖ §1.-248(4) ("pf_termpe's OWN 0.45 CLASSIFIER IS NOT TO BE CHANGED") was the boundary of THAT
+% stage's authorisation (the band instrument). It is SUPERSEDED for this change by ledger row
+% 4b-M5's acceptance ("classify the price host on its own target law", §1.-290) and the
+% principal's session instruction of 2026-09-03; recorded at §1.-293, not assumed.
+% ⚠ THE REFUSAL NOW COMES AFTER EVERY HOST IS TABLED (the old one threw at the first host, so
+% later rows were never printed), and the table survives in pf_termpe('--last') so the band
+% instrument can still read p on a refused path.
+%
+% [superseded 2026-09-03, row 4b-M5 — kept as mode 'typed', a CONTROL that must reproduce the
+% pre-4b-M5 lines byte-for-byte] ⭐⭐⭐ STRUCTURAL MODE (2026-08-30) — DEFAULT ON. `g` FROM THE
+% MODEL'S BALANCED GROWTH PATH, NOT FROM THE PATH'S TAIL, AND THE OLD MODE IS RETAINED FOR
+% COMPARISON. ⛔ WHY THE TAIL MEASUREMENT IS CIRCULAR, MEASURED NOT ARGUED. `g` was the mean
+% drift over the LAST 20 quarters -- the part of the path that has drifted FURTHEST from
+% balanced growth. On the 2T = 400 no-shock path the price target's tail drift was ~2.9e-3
+% while its balanced value was ~1.155e-2, so PE* was pinned FOUR TIMES TOO SMALL, which drags
+% the path down, which lowers the tail drift, which lowers PE* again. ⭐ THE BALANCED RATE IS
+% MEASURED AND EXACT ON THE NO-SHOCK PATH. AU_ELS_L -- effective labour supply -- drifts at a
+% constant rate with a four-window spread of 0.00. A NOMINAL host adds au_pi_ss/100. ⛔ THE
+% FIRST VERSION OF THIS COMMENT CALLED AU_ELS_L "EXOGENOUS" AND CHECK T REFUTED IT: its closure
+% reaches the endogenous AU_UBAR_EFF and AU_USTAR_GAP. The derivation needs a constant drift ON
+% THE NO-SHOCK PATH, which the assert tests at run time. ⚠ CLASSIFICATION WAS MEASURED AND
+% ASSERTED, NOT HARDCODED BY NAME: each host's own drift, read in an EARLY window (25-50 % of
+% the path), had to sit unambiguously nearer g_real or g_real + pi_ss.
 global M_
-if nargin < 5 || isempty(mode), mode = 'structural'; end
+persistent LASTTBL
+if nargin >= 1 && (ischar(binfo) || isstring(binfo)) && strcmp(char(binfo), '--last')
+    pes = LASTTBL; tbl = LASTTBL; return;
+end
+if nargin < 5 || isempty(mode), mode = 'own'; end
+if strcmp(mode, 'structural'), mode = 'typed'; end   % the pre-4b-M5 name, accepted, [superseded]
+assert(any(strcmp(mode, {'own', 'typed', 'tail'})), 'pf_termpe: unknown mode ''%s''', mode);
 ipe = find(startsWith(M_.endo_names, 'PE_MCE_'));
 pes = zeros(numel(ipe), 1);
 % ⛔ the initialiser must carry EVERY field the assignment below sets, or MATLAB refuses with
 % "Subscripted assignment between dissimilar structures" -- which is exactly how g_tail/mode
-% failed on their first run.
-% ⭐ ADDED 2026-09-01 (register §1.-248, the principal's OPTION B): `p`, `gObs`, `gR`, `gN`.
-% PURELY ADDITIVE REPORTING FIELDS — no classification logic is changed by this commit and the
-% 0.45 wall below is byte-identical to what it was. `p = (gObs-gR)/(gN-gR)` is the drift's
-% NORMALISED POSITION from the real BGP rate to the nominal one. It is stored rather than left
-% to the caller because reconstructing it from `dist` requires knowing which side of the gap
-% the host fell on (`p = dist*0.45` if cls=='REAL' else `1 - dist*0.45`) AND that the host sits
-% between the two rates at all — arithmetic a caller will eventually get wrong. ⚠ THREE
-% NORMALISATIONS NOW TRAVEL IN THIS TABLE AND EACH IS LABELLED (trap 40): `gObs`/`gR`/`gN` are
-% DRIFTS in log points per quarter, `p` is a FRACTION OF THE GAP between them, and `dist` is
-% normalised to the 0.45 WALL. They are not interchangeable.
+% failed on their first run. ⭐ §1.-248 added `p`, `gObs`, `gR`, `gN` (purely additive reporting);
+% row 4b-M5 adds `gOwn`, `trend`, `gapdrift`, `spread`, `spreadR4`, `late`, `fourT`, `fourR`,
+% `dist_typed`, `cls_typed`, `refused`, `msg`. ⚠ FOUR NORMALISATIONS TRAVEL IN THIS TABLE, EACH
+% LABELLED (trap 40): `gObs`/`gOwn`/`gR`/`gN` are DRIFTS in log points per quarter; `p` is a
+% FRACTION OF THE GAP between the typed rates; `dist` is |gObs-gOwn| normalised to the GAP WALL
+% (`dist_typed` the old min-distance normalised to the same width); `spread` is a RATIO of the
+% trend half's window drifts. They are not interchangeable.
 tbl = struct('host', {}, 'ec', {}, 'g', {}, 'pestar', {}, 'pe_T_zeroterm', {}, ...
              'g_tail', {}, 'mode', {}, 'dist', {}, 'cls', {}, ...
-             'p', {}, 'gObs', {}, 'gR', {}, 'gN', {});
-
+             'p', {}, 'gObs', {}, 'gR', {}, 'gN', {}, ...
+             'gOwn', {}, 'trend', {}, 'gapdrift', {}, 'spread', {}, 'spreadR4', {}, 'late', {}, ...
+             'fourT', {}, 'fourR', {}, 'dist_typed', {}, 'cls_typed', {}, 'refused', {}, 'msg', {});
+if strcmp(mode, 'own')
+    assert(isfield(binfo, 'trend') && numel(binfo.trend) == binfo.n_hosts, ...
+        ['pf_termpe: mode ''own'' needs binfo.trend (the trend half each host''s GN term names) -- ' ...
+         'rebuild with the row 4b-M5 build_joint_mce']);
+end
+% the typed rates, computed ONCE per call and reported on every row (they decide the pin only
+% in mode 'typed')
+iELS = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
+assert(~isempty(iELS), ...
+    ['pf_termpe: AU_ELS_L is not in the MCE model, so the twin''s real balanced growth rate ' ...
+     'cannot be read (it anchors the REPORTED typed rates and the band instrument''s p).']);
+dE = diff(Y(iELS, mlP+(1:Tn)));
+gR = mean(dE);
+assert(std(dE) < 1e-9, ...
+    ['pf_termpe: AU_ELS_L''s drift is NOT constant (std %.3e), so it is no longer a clean trend and ' ...
+     'cannot anchor the typed rates. Re-derive before trusting p.'], std(dE));
+pss = M_.params(strcmp(M_.param_names, 'au_pi_ss'));
+gN  = gR + pss/100;
+gap = abs(gN - gR);
+refusals = {};
 for k = 1:binfo.n_hosts
     pv = sprintf('PE_MCE_%s', binfo.hosts{k});
     iP = find(strcmp(M_.endo_names, pv), 1);
@@ -98,18 +147,42 @@ for k = 1:binfo.n_hosts
     dT  = diff(tgt);
     K   = min(20, numel(dT));
     g_tail = mean(dT(end-K+1:end));                 % the OLD, self-referential estimate
-    if strcmp(mode, 'structural')
-        % ⭐ S0.2 (2026-09-01, register §1.-245): the nested classifier now RETURNS its
-        % normalised distance to the 0.45 wall as well as g, so the MARGIN can travel with
-        % the VERDICT into the report instead of living only in stdout. Trap 62: a binary
-        % guard near its threshold reports a CAUSE it cannot see, and the only cure is to
-        % put the margin where the verdict is read. NO CLASSIFICATION LOGIC IS CHANGED.
-        [g, gdist, gcls, ginfo] = pf_bgp_drift(dT, Tn, binfo.hosts{k}, binfo.target{k});   % nested below; asserts its own classification
-    else
-        g = g_tail; gdist = NaN; gcls = 'tail';
-        % tail mode never derives gR/gN, so the position is UNDEFINED, not zero. NaN so a
-        % consumer cannot silently read a fabricated 0 as "converged to the real rate".
-        ginfo = struct('p', NaN, 'gObs', NaN, 'gR', NaN, 'gN', NaN);
+    % the typed-rate diagnostics (the pre-4b-M5 classifier's numbers), on every row
+    w    = round(0.25*Tn):round(0.50*Tn);
+    gObs = mean(dT(w(w <= numel(dT))));
+    if abs(gObs - gR) <= abs(gObs - gN), cls_typed = 'REAL'; g_typed = gR; else, cls_typed = 'NOMINAL'; g_typed = gN; end
+    dist_typed = min(abs(gObs-gR), abs(gObs-gN)) / (0.45*gap);
+    p = (gObs - gR)/(gN - gR);
+    r = struct('gOwn', NaN, 'trend', '', 'gapdrift', NaN, 'spread', NaN, 'spreadR4', NaN, 'late', NaN, ...
+               'fourT', [], 'fourR', [], 'refused', false, 'msg', '');
+    switch mode
+        case 'own'
+            iR = find(strcmp(M_.endo_names, binfo.trend{k}), 1);
+            assert(~isempty(iR), 'pf_termpe: trend half %s of host %s is not in the MCE model', binfo.trend{k}, binfo.hosts{k});
+            dR = diff(Y(iR, mlP+(1:Tn)));
+            o  = pf_own_rate(dT, dR, Tn, pss);
+            g  = o.gOwn; gdist = o.dist; gcls = 'OWN';
+            r.gOwn = o.gOwn; r.trend = binfo.trend{k}; r.gapdrift = o.gapdrift; r.spread = o.spread;
+            r.spreadR4 = o.spreadR4; r.late = o.late; r.fourT = o.fourT; r.fourR = o.fourR;
+            r.refused = ~o.ok; r.msg = o.msg;
+            % the margin line, printed on SUCCESS too (§1.-228's doctrine): the driver greps
+            % 'pf_termpe: AU_PQ_NM' in every <TAG>_pf.log
+            fprintf(['pf_termpe: %s (%s) gObs %+.4e own %+.4e [%s] -> %s (gap-drift %.3f of the wall, ' ...
+                     'spread %.3f/%.2f; typed p %+.5f, nearest typed %s at %.3f of the wall)\n'], ...
+                    binfo.hosts{k}, binfo.target{k}, gObs, o.gOwn, binfo.trend{k}, ...
+                    tern(o.ok, 'OWN', 'REFUSED'), o.dist, o.spread, o.SPRW, p, cls_typed, dist_typed);
+            if ~o.ok
+                refusals{end+1} = sprintf(['host %s (target %s, trend half %s): %s\n  DRIFT PROFILE target [%s] trend [%s] ' ...
+                                           '(windows 13-25/38-50/63-75/87-99 %%); late 75-95 %% %+.4e; tail 20q %+.4e; typed p %+.5f'], ...
+                                          binfo.hosts{k}, binfo.target{k}, binfo.trend{k}, o.msg, ...
+                                          sprintf('%+.4e ', o.fourT), sprintf('%+.4e ', o.fourR), o.late, o.tail, p); %#ok<AGROW>
+            end
+        case 'typed'
+            % [superseded 2026-09-03] the pre-4b-M5 classifier, VERBATIM in its logic: a CONTROL
+            % that must reproduce the old lines on the old inputs.
+            [g, gdist, gcls] = pf_bgp_drift_typed(dT, Tn, binfo.hosts{k}, binfo.target{k}, gR, gN, gap);
+        otherwise
+            g = g_tail; gdist = NaN; gcls = 'tail';
     end
     aa  = (1-ec)*binfo.beta;
     ps  = ec*g/(1-aa);
@@ -119,56 +192,28 @@ for k = 1:binfo.n_hosts
     tbl(end+1) = struct('host', binfo.hosts{k}, 'ec', ec, 'g', g, 'pestar', ps, ...
                         'pe_T_zeroterm', Y(iP, mlP+Tn), 'g_tail', g_tail, 'mode', mode, ...
                         'dist', gdist, 'cls', gcls, ...
-                        'p', ginfo.p, 'gObs', ginfo.gObs, 'gR', ginfo.gR, 'gN', ginfo.gN); %#ok<AGROW>
+                        'p', p, 'gObs', gObs, 'gR', gR, 'gN', gN, ...
+                        'gOwn', r.gOwn, 'trend', r.trend, 'gapdrift', r.gapdrift, 'spread', r.spread, ...
+                        'spreadR4', r.spreadR4, 'late', r.late, 'fourT', r.fourT, 'fourR', r.fourR, ...
+                        'dist_typed', dist_typed, 'cls_typed', cls_typed, 'refused', r.refused, 'msg', r.msg); %#ok<AGROW>
+end
+LASTTBL = tbl;
+if ~isempty(refusals)
+    % the profile is printed INTO the error so a failing battery run is itself the measurement
+    error(['pf_termpe REFUSED (own-rate classifier, row 4b-M5): PE* must not be pinned by this route until ' ...
+           'understood. %d host(s):\n%s'], numel(refusals), strjoin(refusals, newline));
 end
 
-% ---- the structural BGP drift, classified per host and ASSERTED ----------------------
-    function [g, dist, cls, info] = pf_bgp_drift(dT, Tn, hostnm, tgtnm)
-        % BGP2 diagnostics: the assert below now NAMES the host/target it fired on — its
-        % first firing (BGP2 run 4) burned a battery run identifying the host by hand.
-        if nargin < 3, hostnm = '?'; tgtnm = '?'; end
-        iELS = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
-        assert(~isempty(iELS), ...
-            ['pf_termpe: AU_ELS_L is not in the MCE model, so the twin''s real balanced ' ...
-             'growth rate cannot be read. It is the EXOGENOUS effective-labour-supply trend ' ...
-             'and it is what makes this terminal condition non-circular -- do not substitute ' ...
-             'an endogenous trend for it.']);
-        dE = diff(Y(iELS, mlP+(1:Tn)));
-        gR = mean(dE);
-        % the exogenous trend must BE exogenous: constant to machine precision, or the
-        % premise of this whole derivation is false and the assert says so.
-        assert(std(dE) < 1e-9, ...
-            ['pf_termpe: AU_ELS_L''s drift is NOT constant (std %.3e), so it is no longer a ' ...
-             'clean exogenous trend and cannot anchor the terminal condition. Re-derive ' ...
-             'before trusting PE*.'], std(dE));
-        pss = M_.params(strcmp(M_.param_names, 'au_pi_ss'));
-        gN  = gR + pss/100;
-        % classify on an EARLY window: past the launch transient, before the contamination
+% ---- [superseded 2026-09-03, row 4b-M5] the typed two-rate classifier, kept as mode 'typed' ----
+    function [g, dist, cls] = pf_bgp_drift_typed(dT, Tn, hostnm, tgtnm, gR, gN, gap)
         w   = round(0.25*Tn):round(0.50*Tn);
         gObs = mean(dT(w(w <= numel(dT))));
         if abs(gObs - gR) <= abs(gObs - gN), g = gR; else, g = gN; end
-        gap = abs(gN - gR);
-        % S2-session instrumentation (principal-ruled 2026-08-31, print-only — §1.-228's
-        % trap 45): the margin is printed on SUCCESS too, so the next marginal move is
-        % visible BEFORE it crosses the 0.45 wall. The S1A abort had no before-record.
         if g == gR, cls = 'REAL'; else, cls = 'NOMINAL'; end
-        % ⚠ `dist` is computed for REPORTING ONLY and the pass/fail expression below is left
-        % BYTE-IDENTICAL to what it was, so this cannot move a verdict by a rounding step.
-        % dist < 1 is the accept region; dist -> 1.000 from either side is TOO CLOSE TO CALL.
         dist = min(abs(gObs-gR), abs(gObs-gN)) / (0.45*gap);
-        % ⭐ ADDED 2026-09-01 (§1.-248). `p` is the drift's NORMALISED POSITION from gR to gN —
-        % a DIFFERENT normalisation from `dist`, which is measured against the 0.45 wall. It is
-        % computed here, from the same three numbers the classifier uses, and RETURNED WITH
-        % THEM so a consumer can re-derive it and check this line (control C-B4). ⚠ REPORTING
-        % ONLY: nothing below reads `info`, and the pass/fail expression is untouched.
-        info = struct('p', (gObs - gR)/(gN - gR), 'gObs', gObs, 'gR', gR, 'gN', gN);
         fprintf('pf_termpe: %s (%s) gObs %+.4e -> %s (distance %.3f of the 0.45 wall, p %.5f)\n', ...
-                hostnm, tgtnm, gObs, cls, dist, info.p);
+                hostnm, tgtnm, gObs, cls, dist, (gObs - gR)/(gN - gR));
         if ~(min(abs(gObs-gR), abs(gObs-gN)) < 0.45*gap)
-            % BGP2/R2 diagnostics: the full drift PROFILE decides between "a transient the
-            % window has not outlived" (drift converging toward gR or gN late) and "a
-            % structurally mixed drift" (parked between them). Printed INTO the error so a
-            % failing battery run is itself the measurement.
             wins = [0.10 0.25; 0.25 0.50; 0.50 0.75; 0.75 0.95];
             prof = '';
             for wi = 1:size(wins,1)
@@ -181,5 +226,8 @@ end
                    'this route until understood. DRIFT PROFILE:%s  [tail 20q] %+.4e'], ...
                   hostnm, tgtnm, gObs, gR, gN, prof, mean(dT(end-min(19,numel(dT)-1):end)));
         end
+    end
+    function s = tern(c, a, b)
+        if c, s = a; else, s = b; end
     end
 end

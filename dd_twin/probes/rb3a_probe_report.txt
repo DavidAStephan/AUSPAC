@@ -1,8 +1,8 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-09-03 12:07:07
+run stamp: 2026-09-03 14:03:57
 
-BEFORE/ ARCHIVE VINTAGE (READ from before/MANIFEST.txt): vintage: twin endo 362 (aux 66) | exo 121 | param 723 | mod_sha1 e24c88a3244f | repo head 2ea9145c (tree dirty) | battery L23A (2026-09-03; ladder row 2.3a: the pi_ih family + p_C_level, inert, endo 362) | FIN_DEFAULT = false | model/ = the OFF build written by build_joint_mce(struct(fin,false)) explicitly (the working file after a battery is the probe's ON build, written last -- trap recorded 2026-09-02)
+BEFORE/ ARCHIVE VINTAGE (READ from before/MANIFEST.txt): vintage: twin endo 362 (aux 66) | exo 121 | param 723 | mod_sha1 e24c88a3244f | repo head a7bb04e8 (tree dirty) | battery M5C (2026-09-03; row 4b-M5 landed: own-rate terminal classifier) | FIN_DEFAULT = false | model/ = the OFF build written by build_joint_mce(struct(fin,false)) explicitly (the working file after a battery is the probe's ON build, written last -- trap recorded 2026-09-02)
 
 R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;
 the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).
@@ -31,22 +31,22 @@ K3 the seed solve, ramped to 2T = 400: converged true (4 iter, final rung), stop
    dynatol.f 5.563e-10, absolute 6.985e-10, CORRECTNESS relres 2.162e-15 on AU_HH_YPOT @Q393 (wall 1e-10) : true
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
-   converged true in 2 iterations (before: 2), last move 0.0e+00 (before ?), contraction
-   modulus ~NaN (before ~0.58) | fixed-point solve: absolute 5.821e-11 (before 1.164e-10),
-   CORRECTNESS relres 1.139e-15 (before 1.093e-15; wall 1e-10) : true
-   moves: 1.2e+00 0.0e+00
+   converged true in 2 iterations (before: 2), last move 8.0e-15 (before ?), contraction
+   modulus ~NaN (before ~0.58) | fixed-point solve: absolute 1.164e-10 (before 1.164e-10),
+   CORRECTNESS relres 1.214e-15 (before 1.238e-15; wall 1e-10) : true
+   moves: 1.0e+00 8.0e-15
    K4 : true   (P-H2: iterations within +-2 of 2 AND modulus within 0.05 of 0.58 : false)
 
-K5 LEG B at T = 200: no-shock converged true (4 iter) relres 7.338e-16 | shocked true (4 iter) relres
-   7.339e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
-   relres 6.491e-03 FIRES : true
+K5 LEG B at T = 200: no-shock converged true (4 iter) relres 8.822e-16 | shocked true (4 iter) relres
+   8.682e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
+   relres 6.461e-03 FIRES : true
    K5 : true
 
 K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, consumption IRF
-   worst relative difference 8.291e-08 (wall 1e-3 UNWIDENED; before 8.150e-11) : true, worst at Q100
-   profile every 10th quarter: Q10 8.88e-14 Q20 8.88e-14 Q30 1.33e-12 Q40 5.95e-12 Q50 2.18e-11 Q60 5.37e-11 Q70 5.51e-12 Q80 1.05e-09 Q90 7.79e-09 Q100 3.85e-08
+   worst relative difference 8.169e-08 (wall 1e-3 UNWIDENED; before 8.470e-12) : true, worst at Q100
+   profile every 10th quarter: Q10 8.88e-14 Q20 2.66e-13 Q30 1.15e-12 Q40 5.86e-12 Q50 2.18e-11 Q60 5.47e-11 Q70 1.33e-12 Q80 1.02e-09 Q90 7.64e-09 Q100 3.80e-08
    REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the
-   10y IRF = 5.545e-08 and on s_gap = 7.043e-08
+   10y IRF = 5.514e-08 and on s_gap = 7.004e-08
    K6 : true
 
    ⚠⚠ §1.-101's ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108, rule DECISION_RULE_REOPEN.md).

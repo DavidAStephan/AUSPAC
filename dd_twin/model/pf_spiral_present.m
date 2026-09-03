@@ -20,12 +20,16 @@ function out = pf_spiral_present(p, PLO, PHI)
 %   PRESENT  iff  p in [PLO, PHI]  ("near NEITHER rate")
 %
 % ⛔⛔ WHAT THIS IS NOT, AND IT IS THE MOST IMPORTANT LINE IN THE FILE. This is NOT
-% pf_termpe's 0.45 classifier and it does not replace, wrap or soften it. THAT classifier is
+% pf_termpe's classifier and it does not replace, wrap or soften it. THAT classifier is
 % a LIVE SAFETY ASSERT deciding whether PE* may be pinned for a host; it protects every
-% forward number the twin reports, it is behaving correctly, and §1.-248(4) forbids touching
-% it. This is a SEPARATE negative control that had been using the classifier's EXCEPTION as a
-% PROXY for a question the classifier was never asked. Change the control; leave the
-% classifier alone.
+% forward number the twin reports. This is a SEPARATE negative control that had been using
+% the classifier's EXCEPTION as a PROXY for a question the classifier was never asked.
+% [superseded 2026-09-03, ladder row 4b-M5 (register §1.-293)] this paragraph read "pf_termpe's
+% 0.45 classifier ... it is behaving correctly, and §1.-248(4) forbids touching it" — that was the
+% boundary of §1.-248's OWN authorisation. Row 4b-M5 replaced the classifier's typed rates with
+% each host's own trend-half drift (pf_own_rate), on the principal's instruction; p is still
+% computed on the typed rates and this band instrument reads it unchanged, on a refused path too
+% (pf_termpe('--last')).
 %
 % ⭐⭐ WHY THE PROXY HAD TO GO, MEASURED NOT ARGUED (trap 62). pf_termpe refuses exactly when
 % min(|p|,|p-1|) >= 0.45, i.e. p in [0.45, 0.55]. AU_PQ's trend-off drift moved 2.8205e-03 ->
