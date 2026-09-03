@@ -33,6 +33,7 @@ au_alpha_px | alpha_px   | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.
 au_px_wva   | w_px_va    | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: a WEIGHT between two PERCENT levels, no bridge
 au_b_sr_px  | b_sr_px    | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: the oil-in-AUD CHANGE, PERCENT on PERCENT (AU_P_OIL_AUD_L accumulates 100*AU_DPCOM + AU_E_L)
 au_b_ecm_px | b_ECM_px   | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: an ECM on two PERCENT levels, no bridge
+# ladder row 2.4b (2026-09-03, §1.-298): NO new registry row. au_rkb_rpk / au_rkb_cit are DERIVED ((1 - au_rkb_ar_L1) x a READ production constant, the P67D doctrine), not PORTED, so Check V's class keeps them out of this backlog; the bridge on rp_k is production's own (uc_k_ss/100), written as a VISIBLE /100 on AU_RP_K in financial.mod with uc_k_ss folded into the derived coefficient (dyn_ols refuses a product of two parameters in a fixed term); AU_TAU_CIT_GAP is FRACTION both sides, no bridge. au_rpk_launch is a re-centring constant (DERIVED from the data).
 BACKLOG | 317
 au_g_pop   | g_pop      | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 1.5 (T9): the population DRIFT (%/q both sides), not a scale coefficient; registered so the PORTED backlog stays at its pin
 au_x_ag_val | w_x_ag_val | frac | frac | frac | frac | 1     | EXPECTED | ladder row 1.7 (T16): the farm-capacity export weight on AU_X_AG_USE, FRACTION growth terms both sides, no bridge

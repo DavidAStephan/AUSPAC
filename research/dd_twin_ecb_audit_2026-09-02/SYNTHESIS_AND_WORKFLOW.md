@@ -610,3 +610,6 @@ and none of them touches that distance; Phase 3 is where the twin's own class mi
 
 Nothing in the ledger is deleted; row 2.4 stays IN-PROGRESS until 2.4b lands (§1.-296). Register entry for this
 review: **§1.-297**.
+
+### A1.6 (added 2026-09-03 evening, after ladder row 2.4b LANDED at L25C, §1.-298)
+Row 2.4b minted `AU_RP_K` (production's `rp_k`, :2777), which makes the one `uc_k` term the twin still lacks constructible: `cg_k = rho_cg·cg_k(−1) + (1 − rho_cg)·Δrp_k` (:2780), entering `uc_k` at `−(1 − delta_k)`. It is filed as **row 2.4c** (Phase 2, OPEN) so that 2.4b's attribution stays on the two terms T14 named; T14 itself is PAID at 2.4b (the constructible terms) with `cg_k` and the credit chain (CLOSED, R-B3) the disclosed remainder. The financial block now runs at PILOT 7c-ii (after prices) on two hoisted data-only histories, the row 2.3b method; its two aborted builds (L25A on the levels' bases, L25B on the regressors' end date) are recorded in the prereg's addenda A1/A2 and are the §8.2/§8.3 base-and-range class, caught by the stage's own controls before any model ran.

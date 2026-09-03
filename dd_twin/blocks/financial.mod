@@ -135,6 +135,10 @@ AU_NFA_BAR
 // ---- M6 STAGE 7 STEP I: the two corporate credit spreads (au_pac.mod:2845, :2848).
 AU_S_LB_GAP
 AU_S_BBB_GAP
+// ---- LADDER ROW 2.4b (2026-09-03, PREREG_2_4B_UCK_TERMS_T14.md): production's rp_k (au_pac.mod:2777),
+// the relative price of business capital goods, p_IB_level - pQ_level_nm, PERCENT, SS 0. A RESIDUAL-FREE
+// identity (Check H reads it); the argument of the user cost's chi_rpk leg below and, later, of cg_k (row 2.4c).
+AU_RP_K
 // ======================================================================
 ;
 
@@ -168,6 +172,14 @@ res_AU_LEV
 // ---- M6 STAGE 7 STEP I -- production's eps_LB_firms / eps_BBB
 res_AU_S_LB
 res_AU_S_BBB
+// ---- LADDER ROW 2.4b: three FOREIGN reads (trap 35/41 -- a block compiles against its OWN .mod, so a
+// series another block owns is declared varexo here even though its owner cherrypicks it): the two
+// price LEVELS prices.mod builds ([A2a] AU_P_QNM_L, the ruled DFD-IPD substitute on the launch base;
+// AU_P_IB_L, production's p_IB_level on the ECM-zero-at-launch base) and fiscal.mod's CIT-rate gap.
+// ⛔ THIS IS WHY THE BLOCK RUNS AT PILOT 7c-ii, AFTER PRICES: dyn_ols parses the .mod (trap 17).
+AU_P_IB_L
+AU_P_QNM_L
+AU_TAU_CIT_GAP
 ;
 
 parameters
@@ -180,6 +192,13 @@ au_rkb_i10y
 au_rkb_ar_L1
 au_rkb_fisher
 au_pi_ss
+// ---- LADDER ROW 2.4b: the two non-credit user-cost coefficients, DERIVED in financial.m (see the
+// AU_RKB_GAP comment block): au_rkb_rpk = (1 - au_rkb_ar_L1)*chi_rpk*uc_k_ss, au_rkb_cit = (1 - au_rkb_ar_L1)*alpha_CIT.
+au_rkb_rpk
+au_rkb_cit
+// ROW 2.4b ADDENDUM A1: the re-centring constant of AU_RP_K (the family's two levels sit on DIFFERENT bases;
+// SET from the data in financial.m and its algebra asserted there; the au_q_gap_launch / P57 idiom).
+au_rpk_launch
 // ---- M6 STAGE 5: production's foreign block + the alpha_s_pi leg. Placeholders only --
 // financial.m overwrites every one from model_object.json and asserts each to 1e-12.
 au_lam_pibarus
@@ -267,6 +286,10 @@ au_rkb_ar_L1 = 0.50;
 // not fitted); au_pi_ss is READ from pi_ss_au by financial.m. Placeholders only.
 au_rkb_fisher = 0.7722;   // placeholder; SET by financial.m as 1 - au_rkb_ar_L1 (P67D)
 au_pi_ss      = 0.625;
+// LADDER ROW 2.4b placeholders; SET by financial.m inside the OLS fixed point from chi_rpk, uc_k_ss, alpha_CIT (READ).
+au_rkb_rpk    = 1.90;     // = (1 - au_rkb_ar_L1)*chi_rpk*uc_k_ss
+au_rkb_cit    = 2.71;     // = (1 - au_rkb_ar_L1)*alpha_CIT
+au_rpk_launch = 0.0;      // SET by financial.m: (AU_P_IB_L - AU_P_QNM_L) at the family's launch quarter (ADDENDUM A1)
 
 model;
 
@@ -499,10 +522,41 @@ model;
           + au_beta_i_us*(AU_YHAT_US(-1)/100) + res_AU_I_US;
   // ======================================================================
 
+  // ⭑⭑⭑ LADDER ROW 2.4b (2026-09-03, PREREG_2_4B_UCK_TERMS_T14.md) -- T14, PRODUCTION'S NON-CREDIT USER-COST TERMS.
+  // Production's uc_k (au_pac.mod:2774) is a STATIC identity in %/q:
+  //     uc_k = (wacc - pibar_au) + 100*delta_k - (1-delta_k)*cg_k + chi_rpk*(uc_k_ss/100)*rp_k + alpha_CIT*tau_CIT_gap
+  // and uc_k_gap = uc_k - uc_k_ss (:2783) is what rKB_hat reads. AU_RKB_GAP is the twin's uc_k_gap (the demeaned
+  // real 10-y standing in for wacc - pibar, the CLOSED credit-chain ruling R-B3), so each term enters as the
+  // DEVIATION of production's term from its own steady state: rp_k - 0 and tau_CIT_gap - 0 (both SS 0 in
+  // production); 100*delta_k is a CONSTANT and drops in gap form; cg_k is NOT carried (row 2.4c, constructible
+  // now that AU_RP_K exists). ⭑ THE P67D DOCTRINE, WHICH THIS EQUATION ALREADY CARRIES FOR THE FISHER TERM:
+  // uc_k has no own-lag and AU_RKB_GAP does, so a static production coefficient c enters as (1 - au_rkb_ar_L1)*c
+  // and its LONG-RUN gain is c exactly (impact deliberately (1 - ar) of production's, disclosed in financial.m).
+  // ⛔ THE UNIT BRIDGE, VISIBLE: rp_k is PERCENT (two PERCENT levels), production multiplies it by (uc_k_ss/100);
+  // dyn_ols refuses a product of two parameters in a fixed term (parse_ols_style_equation.m:267, "expecting
+  // (param expr)*(var expr)"), so the /100 stays in the equation and uc_k_ss is folded into the DERIVED
+  // coefficient: au_rkb_rpk = (1 - ar)*chi_rpk*uc_k_ss, asserted in financial.m (C1). AU_TAU_CIT_GAP is FRACTION
+  // both sides (coverage_map_pin:394), alpha_CIT is %/q per unit: NO bridge, au_rkb_cit = (1 - ar)*alpha_CIT.
+  // ⭐ The OLS on au_rkb_i10y / au_rkb_ar_L1 is CONDITIONAL on the three imposed terms and run to a fixed point
+  // on ar in financial.m (each carries (1 - ar)); the pre-stage estimate is reproduced there as a control.
   [name='AU_RKB_GAP']
   AU_RKB_GAP = au_rkb_i10y*AU_I10Y_GAP + au_rkb_ar_L1*AU_RKB_GAP(-1)
   - au_rkb_fisher*(AU_PIBAR - au_pi_ss)
+  + au_rkb_rpk*(AU_RP_K/100)
+  + au_rkb_cit*AU_TAU_CIT_GAP
   + res_AU_RKB_GAP;
+
+  // au_pac.mod:2777  rp_k = p_IB_level - pQ_level_nm. PORT; residual-free; both levels PERCENT.
+  // ⛔ ADDENDUM A1 (2026-09-03; battery L25A aborted on control C3 -- the prereg's premise "both levels are 0 at
+  // launch" was FALSE): AU_P_IB_L is on the ECM-ZERO-AT-LAUNCH base (§8.3, pibl(i0n) = pibstar(i0n) =
+  // omega_pib*AU_P_QNM_L(i0n) + (1-omega_pib)*AU_P_M_L(i0n)) and AU_P_QNM_L on the launch-zero base one quarter
+  // EARLIER (i0c = 1 vs i0n = 2), so the raw difference carries a BASE OFFSET of -(1-omega_pib)*(AU_P_QNM_L -
+  // AU_P_M_L)(i0n) that production's rp_k (SS 0, both levels 0) does not. The object production's leg reads is
+  // the DEVIATION from that steady state, so the twin's AU_RP_K is the raw difference MINUS its launch value,
+  // carried as the NAMED constant au_rpk_launch (a constant, no economics -- the AU_Q_GAP / au_q_gap_launch
+  // P57 idiom; cg_k, which reads the CHANGE, is untouched). financial.m asserts the offset's algebra (C3).
+  [name='AU_RP_K']
+  AU_RP_K = AU_P_IB_L - AU_P_QNM_L - au_rpk_launch;
 
 
   // ⭑ M6 STAGE 7 STEP F: production's COST-OF-EQUITY SPREAD (au_pac.mod:2838), a pure AR(1)

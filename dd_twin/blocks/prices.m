@@ -399,6 +399,10 @@ pqnml(~isfinite(pqnm)) = NaN; pqcyc(~isfinite(pqnm)) = NaN;
 % (financial, PILOT step 4b), AU_PCM_F_L (mining, step 5) and AU_PQ_NM_CYC (built above, step 7c).
 % financial.m is the natural home and CANNOT WORK -- at step 4b the last two are not in dbase, and
 % dyn_ols PARSES the .mod (trap 17 / run-rule 13). prices is the FIRST block where all four exist.
+% [superseded 2026-09-03, ladder row 2.4b] the financial block now runs at PILOT 7c-ii, AFTER this one, and
+% AU_S_BAR reaches this block from the 4b hoist financial_anchors.m; the ordering ground above is therefore
+% historical -- the pair STAYS here as the record of where it was built and measured (PHASE B, §1.-262), not
+% because financial.m could not now host it.
 %
 % ⛔ A JOINT RECURSION, the pib/pibl precedent above: AU_E_L(t) needs AU_PCM_AUD_L(t-1) and
 % AU_PCM_AUD_L(t) needs AU_E_L(t), so ONE loop in time order.

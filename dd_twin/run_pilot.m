@@ -126,10 +126,16 @@ try
     cd(fullfile(root, 'blocks'));
     policy;
 
-    fprintf('=== PILOT step 4b: financial / FX block (Phase A, term structure + FX) ===\n');
+    % ⭐ LADDER ROW 2.4b (2026-09-03, PREREG_2_4B_UCK_TERMS_T14.md): THE ORDER CHANGED HERE. The financial
+    % block's user-cost law now reads prices' AU_P_IB_L / AU_P_QNM_L (production's rp_k) and fiscal's
+    % AU_TAU_CIT_GAP, so the block runs at 7c-ii, AFTER prices. Measured (prereg §0.1): of the 23 series
+    % financial.m writes, blocks between 4b and 7c read exactly two (AU_PIBAR_US: mining; AU_S_BAR: prices),
+    % both data-only -- hoisted to financial_anchors.m here, asserted identical in financial.m (C2a/C2b).
+    % [superseded] 4b financial (AFTER policy: the EH weights are derived from au_taylor_rho, which P54
+    % moved from the native estimate to production's lambda_i -- still true at 7c-ii).
+    fprintf('=== PILOT step 4b: financial anchors (row 2.4b hoist: AU_PIBAR_US, AU_S_BAR; the block itself runs at 7c-ii) ===\n');
     cd(fullfile(root, 'blocks'));
-    financial;   % AFTER policy: the EH weights are derived from au_taylor_rho, which
-                 % P54 moved from the native estimate to production's lambda_i
+    financial_anchors;
 
     fprintf('=== PILOT step 4c: supply / slack block (§1.-75, the Okun relation) ===\n');
     cd(fullfile(root, 'blocks'));
@@ -161,6 +167,14 @@ try
     fprintf('=== PILOT step 7c: price block (Step 4, Design II, three components) ===\n');
     cd(fullfile(root, 'blocks'));
     prices;
+
+    fprintf('=== PILOT step 7c-i: CIT-gap history (row 2.4b hoist; fiscal.m rebuilds and asserts it at 7g) ===\n');
+    cd(fullfile(root, 'blocks'));
+    fiscal_cit_history;
+
+    fprintf('=== PILOT step 7c-ii: financial / FX block (Phase A, term structure + FX; AFTER prices since row 2.4b) ===\n');
+    cd(fullfile(root, 'blocks'));
+    financial;   % AFTER policy (EH weights from au_taylor_rho) AND after prices / fiscal_cit_history (row 2.4b)
 
     fprintf('=== PILOT step 7d: dwelling investment block (Step 4, Design II; AFTER prices since row 2.3b) ===\n');
     cd(fullfile(root, 'blocks'));

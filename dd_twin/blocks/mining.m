@@ -218,7 +218,9 @@ fprintf('STAGE 8b mining: AU_KM_L accumulated (std %.4f), UNWIRED\n', std(b8_km)
 % au_pac.mod :2620 pcm_f_level, :2651 p_oil_usd_level, :2657 p_fuel_usd_level.
 % ⛔ ABOVE THE dyn_ols CALL (run-rule 13) and BELOW the dbase load that supplies AU_DPCOM,
 % AU_PCOM_BAR and AU_PIBAR_US. ⭐ AU_PIBAR_US is safe to read here because run_pilot.m runs
-% `financial` BEFORE `mining` (:131 vs :140), so its history is already in dbase_updated.
+% `financial_anchors` (PILOT 4b, ladder row 2.4b's hoist) BEFORE `mining`, so its history is already in
+% dbase_updated. [superseded 2026-09-03, row 2.4b] it was `financial` itself at 4b (:131 vs :140); the
+% financial block now runs at 7c-ii, AFTER prices, and financial.m asserts the hoisted series equals its own.
 % ⚠ ASSERTED rather than assumed, because that ordering is a property of another file.
 % ======================================================================================
 b1map = {'beta_fp','au_beta_fp'; 'beta_pcmf_us','au_beta_pcmf_us'; ...
@@ -235,8 +237,8 @@ b1_dpcom = dbase.AU_DPCOM.data;
 b1_pbar  = dbase.AU_PCOM_BAR.data;
 b1_pius  = dbase.AU_PIBAR_US.data;
 assert(any(isfinite(b1_pius)), ...
-    ['mining B1: AU_PIBAR_US has no finite history. run_pilot.m must run `financial` BEFORE ' ...
-     '`mining`; if that order changed, AU_PCM_F_L cannot be built here.']);
+    ['mining B1: AU_PIBAR_US has no finite history. run_pilot.m must run `financial_anchors` (the row 2.4b ' ...
+     'hoist at 4b) BEFORE `mining`; if that order changed, AU_PCM_F_L cannot be built here.']);
 
 % ⭐⭐⭐ eps_tot_perm WITHOUT A CARRIER, AND IT IS AN IDENTITY RATHER THAN AN APPROXIMATION.
 % p_oil_usd_level and p_fuel_usd_level BOTH read production's eps_tot_perm, and the container

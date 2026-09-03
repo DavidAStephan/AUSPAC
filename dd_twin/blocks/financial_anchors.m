@@ -1,0 +1,37 @@
+% financial_anchors — LADDER ROW 2.4b (2026-09-03, PREREG_2_4B_UCK_TERMS_T14.md): TWO of the financial
+% block's DATA-ONLY histories, HOISTED to PILOT step 4b so that mining (step 5, reads AU_PIBAR_US) and
+% prices (7c, reads AU_S_BAR) can run BEFORE the financial block. From row 2.4b the financial block's
+% user-cost law reads prices' AU_P_IB_L / AU_P_QNM_L (production's rp_k leg, au_pac.mod:2774/:2777) and
+% fiscal's AU_TAU_CIT_GAP, so the block itself runs at 7c-ii. The EQUATIONS stay in financial.mod
+% (ownership and cherrypick unchanged); only these two histories move. financial.m rebuilds BOTH with
+% its own code and ASSERTS them identical to 1e-12 with agreeing NaN patterns (control 2.4b-C2a/C2b),
+% the dwelling_deflator.m / row 2.3b idiom, so a value changed in one place and not the other is caught.
+% ⭐ MEASURED BEFORE THIS WAS WRITTEN (prereg §0.1): financial.m writes 23 series and blocks that run
+% between 4b and 7c read exactly these two (AU_S_GAP_LAG is also built by belief_core_dbase.m when
+% absent); financial.m itself reads only step-1 data, so moving it later loses no input.
+% Inputs: step-1 data (AU_PCOM_BAR from build_dbase.m) and two PORTED constants from model_object.json
+% (pi_ss_us, au_pac.mod:2338 family; theta_rer_com, :2381). No compiled model here; prefixed names so
+% nothing leaks into the pilot's shared script workspace. Runs with CWD = dd_twin/blocks/.
+h24b_db = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
+h24b_PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+h24b_pp = @(nm) h24b_PJ.param(find(strcmp({h24b_PJ.param.name}, nm), 1)).value;
+h24b_nT = h24b_db.nobs;
+% (a) AU_PIBAR_US: production's US inflation anchor sits AT its steady state on history (financial.m
+%     "HISTORIES" paragraph): a constant series at pi_ss_us, the shock unfired.
+h24b_piss_us = h24b_pp('pi_ss_us');
+h24b_db.AU_PIBAR_US = dseries(repmat(h24b_piss_us, h24b_nT, 1), h24b_db.dates(1), 'AU_PIBAR_US');
+% (b) AU_S_BAR = -theta_rer_com*100*(AU_PCOM_BAR - au_pcom_norm), the M6 s_bar identity on the DECLARED
+%     normalisation (the mean of the finite commodity trend, financial.m SB-N1/SB-N2: mean-zero, a pure
+%     constant shift). The SAME formula, the SAME series, the SAME norm rule -- asserted equal in financial.m.
+h24b_theta = h24b_pp('theta_rer_com');
+h24b_pcb   = h24b_db.AU_PCOM_BAR.data;
+h24b_norm  = mean(h24b_pcb(isfinite(h24b_pcb)));
+h24b_sbar  = -h24b_theta * 100 * (h24b_pcb - h24b_norm);
+assert(abs(mean(h24b_sbar(isfinite(h24b_sbar)))) < 1e-10, ...
+    'financial_anchors (SB-N1): AU_S_BAR mean is %.3e, not 0 -- the norm is off the wrong series', ...
+    mean(h24b_sbar(isfinite(h24b_sbar))));
+h24b_db.AU_S_BAR = dseries(h24b_sbar, h24b_db.dates(1), 'AU_S_BAR');
+h24b_db.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
+fprintf('financial_anchors (row 2.4b): AU_PIBAR_US (pi_ss_us %.6f) and AU_S_BAR (theta_rer_com %.6f, norm %.6f) built ahead of mining/prices; financial runs at 7c-ii\n', ...
+        h24b_piss_us, h24b_theta, h24b_norm);
+clear h24b_db h24b_PJ h24b_pp h24b_nT h24b_piss_us h24b_theta h24b_pcb h24b_norm h24b_sbar

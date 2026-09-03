@@ -189,6 +189,17 @@ for t = e7t0:e7t1
     yfN(t) = iN(t)*wNss - tN(t);
 end
 
+% ⭐ LADDER ROW 2.4b (2026-09-03) CONTROL C2c: AU_TAU_CIT_GAP was ALREADY built at PILOT 7c-i by
+% fiscal_cit_history.m (the hoist that lets the financial block, now at 7c-ii, estimate AU_RKB_GAP conditional on
+% production's alpha_CIT*tau_CIT_gap leg). The recursion above is kept verbatim and must reproduce it to 1e-12
+% with the same NaN pattern -- the same window rule, seed and constants -- or the two files have drifted. Can be
+% seen to fail: change rho_tau_CIT's source in one place. The write below then overwrites it identically.
+assert(any(strcmp(dbase.name, 'AU_TAU_CIT_GAP')), 'fiscal ROW 2.4b (C2c): AU_TAU_CIT_GAP is not on the dbase -- fiscal_cit_history.m did not run at 7c-i');
+c24b_h = dbase.AU_TAU_CIT_GAP.data;
+assert(isequal(isfinite(c24b_h), isfinite(tCIT)) && max(abs(c24b_h(isfinite(c24b_h)) - tCIT(isfinite(c24b_h)))) < 1e-12, ...
+    'fiscal ROW 2.4b (C2c): AU_TAU_CIT_GAP rebuilt here differs from the 7c-i hoist (max |diff| %.3e) -- fiscal_cit_history.m and this file disagree', ...
+    max(abs(c24b_h(isfinite(c24b_h)) - tCIT(isfinite(c24b_h)))));
+fprintf('fiscal ROW 2.4b (C2c): AU_TAU_CIT_GAP hoist reproduced to %.2e\n', max(abs(c24b_h(isfinite(c24b_h)) - tCIT(isfinite(c24b_h)))));
 e7names = {'AU_I_F_GAP',iF; 'AU_I_G_GAP',iG; 'AU_I_H_GAP',iH; 'AU_I_N_GAP',iN; ...
            'AU_TAU_F_GAP',tF; 'AU_TAU_N_GAP',tN; 'AU_TAU_G_GAP',tG; ...
            'AU_B_F',bF; 'AU_B_G',bG; 'AU_B_H',bH; 'AU_B_N',bN; ...

@@ -135,8 +135,9 @@ res_AU_IH_O
 res_AU_HD_GAP
 res_b_ihhat
 // ---- M6 STAGE 7 STEP A ----
-// ⭑ AU_I_LH and AU_PI_GAP are read from the dbase: the financial block (pilot step 4b)
-// runs BEFORE this one (step 7a), and aggregate() resolves both against their live owners
+// ⭑ AU_I_LH and AU_PI_GAP are read from the dbase: the financial block (pilot step 7c-ii since
+// ladder row 2.4b; [superseded] 4b) runs BEFORE this one (step 7d since row 2.3b; [superseded] 7a),
+// and aggregate() resolves both against their live owners
 // in the joint model. AU_PH_EQ, AU_PH_GAP and AU_UC_H_GAP are IDENTITIES and carry NO
 // residual -- a residual on any of them would let a defined object drift off its definition.
 AU_I_LH

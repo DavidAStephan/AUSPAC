@@ -1,6 +1,10 @@
 % dd-twin financial / FX block estimation (register §1.-74 Phase A). Runs with
 % CWD = dd_twin/blocks/, AFTER the policy block (it reads its estimates). Cherrypicks
 % to ../simulation/estimation/financial/ and re-saves dbase_updated.
+% ⭑ LADDER ROW 2.4b (2026-09-03): AND AFTER PRICES -- PILOT step 7c-ii, because AU_RKB_GAP now reads prices'
+% AU_P_IB_L / AU_P_QNM_L and fiscal's AU_TAU_CIT_GAP (hoisted to 7c-i). The two histories earlier blocks need
+% from here (AU_PIBAR_US for mining, AU_S_BAR for prices) are hoisted to financial_anchors.m at 4b and asserted
+% identical below (C2a/C2b). [superseded 2026-09-03] this block ran at PILOT 4b.
 
 rng(20260820, 'twister');
 
@@ -10,18 +14,95 @@ dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 % LIVE law and runs BEFORE every block that includes the shared belief core (run_pilot.m:131
 % against 140+). belief_core_dbase.m's `need('AU_S_GAP_LAG')` then correctly SKIPS its own
 % construction, so there is exactly ONE definition of the series rather than two that can drift.
+% [superseded 2026-09-03, ladder row 2.4b] the block now runs at 7c-ii, AFTER the belief core's first
+% consumer (consumption, step 3), so belief_core_dbase.m:29 builds AU_S_GAP_LAG first from the SAME
+% lag of the SAME step-1 series; the line below re-sets it to the identical value (a pure lag, no
+% parameter, so the two definitions cannot drift) and is kept so this block stays self-sufficient.
 % ⭑ policy.m:45 does the identical thing for the other core lag-state (AU_I_GAP_LAG); this is
 % that line, copied, not a new idiom.
 dbase.AU_S_GAP_LAG = dbase.AU_S_GAP.lag(1);
 
+% ⭑⭑⭑ LADDER ROW 2.4b (2026-09-03, PREREG_2_4B_UCK_TERMS_T14.md): THIS BLOCK RUNS AT PILOT 7c-ii, AFTER prices
+% (7c) and the CIT-history hoist (7c-i), because AU_RKB_GAP reads AU_P_IB_L / AU_P_QNM_L (production's rp_k,
+% au_pac.mod:2777) and AU_TAU_CIT_GAP (:3371) from row 2.4b, and dyn_ols parses the .mod (trap 17). The two
+% histories mining and prices need from THIS block (AU_PIBAR_US, AU_S_BAR) are hoisted to financial_anchors.m
+% (4b) and CAPTURED here before the block's own rebuild overwrites them, so C2a/C2b can assert the two agree.
+for h24b_nm = {'AU_P_IB_L', 'AU_P_QNM_L', 'AU_TAU_CIT_GAP', 'AU_PIBAR_US', 'AU_S_BAR'}
+    assert(any(strcmp(dbase.name, h24b_nm{1})), ['financial ROW 2.4b: %s is not on the dbase -- this block must run at ' ...
+        'PILOT 7c-ii, after prices (7c), fiscal_cit_history.m (7c-i) and financial_anchors.m (4b)'], h24b_nm{1});
+end
+h24b_pius_hoist = dbase.AU_PIBAR_US.data;   % captured BEFORE the rebuild below (C2a)
+h24b_sbar_hoist = dbase.AU_S_BAR.data;      % captured BEFORE the rebuild below (C2b)
+% AU_RP_K = AU_P_IB_L - AU_P_QNM_L (au_pac.mod:2777, PORT): a RESIDUAL-FREE identity, so its history IS the law
+% evaluated on the two levels -- NaN where either is (never a carried or flat-filled value, §8.4); Check H reads it.
+% ⛔ ADDENDUM A1 (2026-09-03; L25A ABORTED HERE on C3, L25A_pilot.log:4086): AU_P_IB_L is on the ECM-ZERO-AT-LAUNCH
+% base (§8.3's third convention: pibl(i0n) = pibstar(i0n) = omega_pib*AU_P_QNM_L(i0n) + (1-omega_pib)*AU_P_M_L(i0n))
+% and AU_P_QNM_L on the launch-zero base one quarter EARLIER (i0c = 1 vs i0n = 2), so the raw difference carries a
+% BASE OFFSET -(1-omega_pib)*(AU_P_QNM_L - AU_P_M_L)(i0n) that production's rp_k (SS 0 with both levels 0) does
+% not. The prereg's §0 claimed both levels launch-zero; C3 refuted it before any model ran. The deviation from
+% production's steady state is the raw difference MINUS its launch value, carried as the NAMED re-centring constant
+% au_rpk_launch (the AU_Q_GAP / au_q_gap_launch idiom, P57 class: a constant, no economics; cg_k reads the CHANGE
+% and is untouched). The offset's ALGEBRA is asserted below (C3), so a base change in either level fails loudly.
+h24b_raw = dbase.AU_P_IB_L.data - dbase.AU_P_QNM_L.data;
+for h24b_nm = {'AU_P_IB_STAR_L', 'AU_P_M_L'}
+    assert(any(strcmp(dbase.name, h24b_nm{1})), 'financial ROW 2.4b: %s is not on the dbase (prices must have run)', h24b_nm{1});
+end
+h24b_i0 = find(isfinite(dbase.AU_P_IB_STAR_L.data), 1, 'first');        % the family's launch quarter i0n
+assert(~isempty(h24b_i0) && abs(dbase.AU_P_IB_L.data(h24b_i0) - dbase.AU_P_IB_STAR_L.data(h24b_i0)) < 1e-12, ...
+    'financial ROW 2.4b: AU_P_IB_L is not ECM-zero at the family launch (prices A-C2, read from this side)');
+h24b_off = h24b_raw(h24b_i0);
+h24b_rpk = h24b_raw - h24b_off;
+dbase.AU_RP_K = dseries(h24b_rpk, dbase.dates(1), 'AU_RP_K');
+
 ok       = find(isfinite(dbase.AU_I10Y_GAP.data) & isfinite(dbase.AU_I_GAP.data) ...
               & isfinite(dbase.AU_S_GAP.data) & isfinite(dbase.AU_RKB_GAP.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
+% ROW 2.4b C3/C4 (on DATA, before the model runs -- the §1.-194 idiom): the new regressors are finite over the
+% UNCHANGED OLS range (`ok` does not read them, so the range cannot move; asserted anyway); AU_RP_K is 0 at its
+% launch quarter (both levels launch-zero, prices CONTROL A-C2 -- production's SS rp_k = 0); unit classes read
+% off the series: AU_RP_K is a PERCENT relative price (sd of order 1-20), AU_TAU_CIT_GAP a FRACTION tax-rate gap.
+% C3 (ADDENDUM A1 form): the launch offset IS the base algebra -(1-omega_pib)*(AU_P_QNM_L - AU_P_M_L)(i0n), to 1e-10
+% (omega_pib READ from model_object.json), and the re-centred series is 0 there = production's SS rp_k = 0.
+h24b_PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+h24b_omega = h24b_PJ.param(find(strcmp({h24b_PJ.param.name}, 'omega_pib'), 1)).value;
+h24b_off_alg = -(1 - h24b_omega) * (dbase.AU_P_QNM_L.data(h24b_i0) - dbase.AU_P_M_L.data(h24b_i0));
+assert(abs(h24b_off - h24b_off_alg) < 1e-10, ...
+    'ROW 2.4b (C3): the launch offset %.6e is not -(1-omega_pib)*(AU_P_QNM_L - AU_P_M_L)(i0n) = %.6e -- a level changed base (§8.2/§8.3)', ...
+    h24b_off, h24b_off_alg);
+assert(abs(h24b_rpk(h24b_i0)) < 1e-12, 'ROW 2.4b (C3): the re-centred AU_RP_K is not 0 at the family launch');
+fprintf('financial ROW 2.4b (C3): AU_RP_K launch offset %+.6e = -(1-omega_pib)*(pqnml - pml)(i0n) %+.6e; re-centred to 0 at %s\n', ...
+        h24b_off, h24b_off_alg, char(dbase.dates(h24b_i0)));
+% ⛔ ADDENDUM A2 (2026-09-03; L25B ABORTED HERE on C4): AU_P_IB_L / AU_P_QNM_L / AU_P_M_L end at 2025Q4 (the composite's
+% inputs) and so does AU_TAU_CIT_GAP (fiscal's STEP E window), while `ok` reaches 2026Q1 -- the equation cannot be
+% estimated at a quarter where its regressors do not exist, and a fabricated quarter is forbidden (§8.4). The AU_RKB_GAP
+% OLS therefore runs on rangeRKB, the OLS range cut to the LAST quarter every regressor exists -- ONE quarter shorter --
+% for THIS equation only (rangeOLS is unchanged for AU_S_GAP and the 10-y comparator). The sample effect is MEASURED,
+% not assumed: pass 0 below (new terms at 0) on rangeRKB is compared with the previous twin export's estimates.
+h24b_fin  = isfinite(dbase.AU_RP_K.data) & isfinite(dbase.AU_TAU_CIT_GAP.data) ...
+          & isfinite(dbase.AU_P_IB_L.data) & isfinite(dbase.AU_P_QNM_L.data);
+h24b_last = find(h24b_fin, 1, 'last');
+rangeRKB  = rangeOLS(1):min(rangeOLS(end), dbase.dates(h24b_last));
+assert(rangeRKB(1) == dates('1995Q1'), 'ROW 2.4b (C4): the user-cost OLS range no longer starts at 1995Q1');
+assert(numel(rangeOLS) - numel(rangeRKB) <= 1, ...
+    'ROW 2.4b (C4): the user-cost OLS range is %d quarters short of the block range, not at most 1', numel(rangeOLS) - numel(rangeRKB));
+for h24b_nm = {'AU_RP_K', 'AU_TAU_CIT_GAP', 'AU_P_IB_L', 'AU_P_QNM_L', 'AU_I10Y_GAP', 'AU_RKB_GAP', 'AU_PIBAR'}
+    h24b_x = dbase.(h24b_nm{1})(rangeRKB).data;
+    assert(all(isfinite(h24b_x)), 'ROW 2.4b (C4): %s is not finite over the user-cost OLS range', h24b_nm{1});
+end
+h24b_sd_rpk = std(h24b_rpk(isfinite(h24b_rpk)));
+h24b_cit    = dbase.AU_TAU_CIT_GAP.data;  h24b_sd_cit = std(h24b_cit(isfinite(h24b_cit)));
+assert(h24b_sd_rpk > 0.1 && h24b_sd_rpk < 25, 'ROW 2.4b (C3): AU_RP_K sd %.4f is not PERCENT-scaled for a relative price', h24b_sd_rpk);
+assert(h24b_sd_cit > 1e-6 && h24b_sd_cit < 0.05, 'ROW 2.4b (C3): AU_TAU_CIT_GAP sd %.5f is not FRACTION-scaled', h24b_sd_cit);
+fprintf('financial ROW 2.4b: block OLS range %s..%s, user-cost OLS range %s..%s (A2); AU_RP_K launch %s = %.2e, sd %.4f (PERCENT); AU_TAU_CIT_GAP sd %.5f (FRACTION)\n', ...
+        char(rangeOLS(1)), char(rangeOLS(end)), char(rangeRKB(1)), char(rangeRKB(end)), char(dbase.dates(h24b_i0)), h24b_rpk(h24b_i0), h24b_sd_rpk, h24b_sd_cit);
 
 if isfolder(sprintf('%s/+financial', pwd())), rmdir('+financial', 's'); end
 if isfolder(sprintf('%s/financial', pwd())), rmdir('financial', 's'); end
 
 dynare('financial', 'nopreprocessoroutput', 'notime')
+% ROW 2.4b ADDENDUM A1: the re-centring constant, SET from the data (computed above, before the model existed).
+set_param_value('au_rpk_launch', h24b_off);
+assert(abs(pval('au_rpk_launch') - h24b_off) < 1e-12, 'ROW 2.4b: au_rpk_launch did not land');
 
 % ---- THE EXPECTATIONS-HYPOTHESIS WEIGHTS, DERIVED not fitted.
 % Under the policy block's AR(2) law the state is z_t = [i_gap_t, i_gap_{t-1}]' and
@@ -163,6 +244,13 @@ dbase.AU_PIBAR_US = anch(port_f.au_piss_us);   dbase.AU_PIBAR_US.rename_('AU_PIB
 dbase.AU_IBAR     = anch(port_f.au_iss_dom);       dbase.AU_IBAR.rename_('AU_IBAR');
 dbase.AU_IBAR_US  = anch(port_f.au_iss_us);    dbase.AU_IBAR_US.rename_('AU_IBAR_US');
 dbase.AU_USTP_GAP = anch(0);                    dbase.AU_USTP_GAP.rename_('AU_USTP_GAP');
+% ⭐ LADDER ROW 2.4b CONTROL C2a: AU_PIBAR_US was ALREADY built at PILOT 4b by financial_anchors.m (the hoist that
+% lets mining run before this block). The rebuild above is kept verbatim and must reproduce it to 1e-12 with the
+% same NaN pattern -- a constant changed in one place and not the other is caught here. Can be seen to fail.
+h24b_c = dbase.AU_PIBAR_US.data;
+assert(isequal(isfinite(h24b_c), isfinite(h24b_pius_hoist)) && ...
+       max(abs(h24b_c(isfinite(h24b_c)) - h24b_pius_hoist(isfinite(h24b_c)))) < 1e-12, ...
+    'financial ROW 2.4b (C2a): AU_PIBAR_US rebuilt here differs from the 4b hoist -- financial_anchors.m and this file disagree');
 
 % ⭑ AU_PI_US_GAP and AU_I_US ARE driven -- by AU_YHAT_US, which the twin has -- so their
 % histories are GENERATED BY THEIR OWN PORTED LAWS on that forcing (§6 trap 2: the equation
@@ -227,6 +315,13 @@ set_param_value('au_pcom_norm', sb_norm);
 assert(abs(pval('au_pcom_norm') - sb_norm) < 1e-12, 'financial: au_pcom_norm did not land');
 dbase.AU_S_BAR = dseries(-port_sb.au_theta_rer_com * 100 * (sb_pcb - sb_norm), ...
                          dbase.dates(1), 'AU_S_BAR');
+% ⭐ LADDER ROW 2.4b CONTROL C2b: AU_S_BAR was ALREADY built at PILOT 4b by financial_anchors.m (prices reads it at
+% 7c, before this block). The construction above is kept verbatim and must reproduce it to 1e-12 with the same
+% NaN pattern (same formula, same series, same norm rule). Can be seen to fail: change theta_rer_com's source.
+h24b_c = dbase.AU_S_BAR.data;
+assert(isequal(isfinite(h24b_c), isfinite(h24b_sbar_hoist)) && ...
+       max(abs(h24b_c(isfinite(h24b_c)) - h24b_sbar_hoist(isfinite(h24b_c)))) < 1e-12, ...
+    'financial ROW 2.4b (C2b): AU_S_BAR rebuilt here differs from the 4b hoist -- financial_anchors.m and this file disagree');
 % ⭐ CONTROL SB-N1 — the normalisation must actually CENTRE the series. Production's s_bar has
 % SS = 0; the twin's is now MEAN-ZERO over the finite sample by construction, which is the
 % empirical stand-in. A non-zero mean here means the norm was computed off the wrong series.
@@ -573,7 +668,60 @@ assert(uip_cal > 0, 'financial: the P64 au_s_uip calibration source is not posit
 set_param_value('au_s_uip', uip_cal);
 assert(pval('au_s_uip') > 0, 'financial: au_s_uip must be positive — AU_S_GAP < 0 is an appreciation');
 
-dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_L1'}}, rangeOLS);
+% ⭑⭑⭑ LADDER ROW 2.4b (2026-09-03, PREREG_2_4B_UCK_TERMS_T14.md) -- T14: production's NON-CREDIT user-cost terms
+% (au_pac.mod:2774) enter the twin's user-cost gap as LONG-RUN gains under the P67D doctrine:
+%     chi_rpk*(uc_k_ss/100)*rp_k  ->  au_rkb_rpk*(AU_RP_K/100),   au_rkb_rpk = (1 - ar)*chi_rpk*uc_k_ss
+%     alpha_CIT*tau_CIT_gap       ->  au_rkb_cit*AU_TAU_CIT_GAP,  au_rkb_cit = (1 - ar)*alpha_CIT
+% (100*delta_k is a constant and drops in gap form; cg_k is NOT carried -- row 2.4c). The /100 on AU_RP_K is
+% production's own (uc_k_ss/100) bridge, VISIBLE in the equation; dyn_ols refuses a product of two parameters in
+% a fixed term (parse_ols_style_equation.m:267), so uc_k_ss is folded into the DERIVED coefficient and asserted (C1).
+% ⭐ THE OLS IS CONDITIONAL ON THE IMPOSED TERMS (the au_s_uip precedent above: dyn_ols moves fixed regressors to
+% the left-hand side) AND RUN TO A FIXED POINT ON ar: the three scaled coefficients carry (1 - au_rkb_ar_L1) and
+% ar is estimated in the same equation, so each pass sets them from the previous ar and stops when ar no longer
+% moves (|d ar| < 1e-12). This also puts the FISHER coefficient inside the fixed point, where P67D set it once
+% AFTER a single pass against the .mod placeholder (0.7722 vs the shipped 0.7672); pass 0 below REPRODUCES that
+% pre-stage estimate exactly (new terms at 0, Fisher at the placeholder) as the control that the sample and the
+% parser are unchanged, and the one-pass value is printed beside the converged one (prereg P5).
+r24b_chi  = pprod('chi_rpk');      % au_pac.mod:1572, = 1
+r24b_ucss = pprod('uc_k_ss');      % au_pac.mod:1778, the Jorgenson SS user cost, %/q
+r24b_acit = pprod('alpha_CIT');    % au_pac.mod:4087, = uc_k_ss/(1 - tau_CIT_ss)
+assert(r24b_chi > 0 && r24b_ucss > 0 && r24b_acit > 0, 'ROW 2.4b: a production user-cost constant is not positive');
+% C5 -- Check D's substring hazard, swept in BOTH directions on the two new names (dyn_ols resolves a parameter
+% by strfind over M_.param_names, parse_ols_style_equation.m:322).
+for r24b_nm = {'au_rkb_rpk', 'au_rkb_cit'}
+    r24b_hits = sum(~cellfun('isempty', strfind(M_.param_names, r24b_nm{1})));
+    assert(r24b_hits == 1, 'ROW 2.4b (C5): %s is a substring of %d parameter names', r24b_nm{1}, r24b_hits);
+    for r24b_p = M_.param_names'
+        assert(strcmp(r24b_p{1}, r24b_nm{1}) || isempty(strfind(r24b_nm{1}, r24b_p{1})), ...
+            'ROW 2.4b (C5): existing parameter %s is a substring of the new name %s', r24b_p{1}, r24b_nm{1});
+    end
+end
+% pass 0 -- the PRE-STAGE estimate reproduced (new terms at 0, Fisher at the .mod placeholder as before this row).
+set_param_value('au_rkb_rpk', 0);  set_param_value('au_rkb_cit', 0);
+dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_L1'}}, rangeRKB);
+r24b_i10y_pre = pval('au_rkb_i10y');  r24b_ar_pre = pval('au_rkb_ar_L1');
+% ADDENDUM A2: the previous twin export's estimates (READ, never typed) against pass 0 on the one-quarter-shorter
+% rangeRKB = the SAMPLE effect of the cut, separated from the effect of conditioning on the new terms.
+h24b_TJ = jsondecode(fileread(fullfile('..', 'aux', 'twin_model_object.json')));
+h24b_tp = @(nm) h24b_TJ.param(find(strcmp({h24b_TJ.param.name}, nm), 1)).value;
+r24b_i10y_prev = h24b_tp('au_rkb_i10y');  r24b_ar_prev = h24b_tp('au_rkb_ar_L1');  r24b_prev_stamp = h24b_TJ.stamp.generated;
+fprintf('ROW 2.4b pass 0 (new terms at 0, on rangeRKB %s..%s): au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f; previous export (%s) %+.10f / %+.10f -> sample effect %+.3e / %+.3e\n', ...
+        char(rangeRKB(1)), char(rangeRKB(end)), r24b_i10y_pre, r24b_ar_pre, r24b_prev_stamp, r24b_i10y_prev, r24b_ar_prev, r24b_i10y_pre - r24b_i10y_prev, r24b_ar_pre - r24b_ar_prev);
+% the fixed point, seeded from the pre-stage ar
+r24b_ar = r24b_ar_pre;  r24b_it = 0;  r24b_ar_onepass = NaN;
+for r24b_k = 1:50
+    set_param_value('au_rkb_fisher', 1 - r24b_ar);
+    set_param_value('au_rkb_rpk',    (1 - r24b_ar) * r24b_chi * r24b_ucss);
+    set_param_value('au_rkb_cit',    (1 - r24b_ar) * r24b_acit);
+    dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_L1'}}, rangeRKB);
+    r24b_it = r24b_k;
+    if r24b_k == 1, r24b_ar_onepass = pval('au_rkb_ar_L1'); end
+    if abs(pval('au_rkb_ar_L1') - r24b_ar) < 1e-12, break; end
+    r24b_ar = pval('au_rkb_ar_L1');
+end
+assert(abs(pval('au_rkb_ar_L1') - r24b_ar) < 1e-12, 'ROW 2.4b (C4): the conditional OLS did not converge in 50 passes');
+fprintf('ROW 2.4b fixed point: %d pass(es); au_rkb_ar_L1 one-pass %+.10f -> converged %+.10f; au_rkb_i10y %+.10f\n', ...
+        r24b_it, r24b_ar_onepass, pval('au_rkb_ar_L1'), pval('au_rkb_i10y'));
 
 % ⭑⭑⭑ P67E PRECONDITION (driver NEXT_SESSION_dd_twin_RATE_LEG.md §3.2, 2026-08-25):
 % THE SIGNIFICANCE OF THIS ESTIMATE WAS NEVER PRINTED. au_rkb_i10y is the rate leg whose
@@ -603,9 +751,18 @@ end
 % Computed from the live estimate, never typed. The IMPACT path is deliberately not matched
 % (production -1 on impact, the twin -(1-ar) rising to -1): the AR is the twin's reduced
 % form for wacc's own persistence, which production carries structurally. DISCLOSED.
+% [superseded 2026-09-03, ladder row 2.4b] the Fisher coefficient was set HERE once after a single OLS pass; it is
+% now set INSIDE the fixed point above together with the two row-2.4b coefficients. The FINAL values are re-set
+% from the CONVERGED ar (they agree with the loop's last set to 1e-12) and every long-run gain is asserted (C1).
 set_param_value('au_rkb_fisher', 1 - pval('au_rkb_ar_L1'));
+set_param_value('au_rkb_rpk',    (1 - pval('au_rkb_ar_L1')) * r24b_chi * r24b_ucss);
+set_param_value('au_rkb_cit',    (1 - pval('au_rkb_ar_L1')) * r24b_acit);
 assert(abs(pval('au_rkb_fisher')/(1 - pval('au_rkb_ar_L1')) - 1) < 1e-12, ...
        'P67D: the Fisher long-run gain is not 1');
+assert(abs(pval('au_rkb_rpk')/(1 - pval('au_rkb_ar_L1')) - r24b_chi*r24b_ucss) < 1e-12, ...
+       'ROW 2.4b (C1): the rp_k long-run gain is not chi_rpk*uc_k_ss');
+assert(abs(pval('au_rkb_cit')/(1 - pval('au_rkb_ar_L1')) - r24b_acit) < 1e-12, ...
+       'ROW 2.4b (C1): the CIT long-run gain is not alpha_CIT');
 
 % Comparator only (a WARNING, never a wall): what the term structure would look like
 % if it were FITTED rather than imposed. A large divergence is a statement about the
@@ -826,6 +983,25 @@ fprintf(fid, '  production''s certified +5.122%% business-investment response to
 fprintf(fid, '  ⚠ NOT a belief object: §1.-149 attributed this cluster to `b_pibar_au`, which does\n');
 fprintf(fid, '  NOT EXIST in au_pac.mod (grep count 0), and the anchor''s only belief entry is\n');
 fprintf(fid, '  alpha_pc_belief = -0.0002 — negligible. See PROBE_P67A.\n');
+fprintf(fid, '\n=== LADDER ROW 2.4b (T14, 2026-09-03): PRODUCTION''S NON-CREDIT USER-COST TERMS, LONG-RUN GAINS (derived) ====\n');
+fprintf(fid, '  %-16s = %+.10f   <- DERIVED: = (1 - au_rkb_ar_L1) x chi_rpk x uc_k_ss, so the LONG-RUN gain on\n', 'au_rkb_rpk', pval('au_rkb_rpk'));
+fprintf(fid, '                     (AU_RP_K/100) is chi_rpk x uc_k_ss = %.10f exactly (au_pac.mod:2774, a STATIC identity;\n', r24b_chi*r24b_ucss);
+fprintf(fid, '                     the P67D doctrine, impact (1 - ar) of production''s, DISCLOSED). LR check = %.10f\n', pval('au_rkb_rpk')/(1-pval('au_rkb_ar_L1')));
+fprintf(fid, '  %-16s = %+.10f   <- DERIVED: = (1 - au_rkb_ar_L1) x alpha_CIT, LONG-RUN gain alpha_CIT = %.10f\n', 'au_rkb_cit', pval('au_rkb_cit'), r24b_acit);
+fprintf(fid, '                     (au_pac.mod:4087, = uc_k_ss/(1 - tau_CIT_ss)); no bridge, AU_TAU_CIT_GAP is FRACTION both sides. LR check = %.10f\n', pval('au_rkb_cit')/(1-pval('au_rkb_ar_L1')));
+fprintf(fid, '  production constants via model_object.json: chi_rpk %.6f, uc_k_ss %.6f, alpha_CIT %.6f; the /100 on AU_RP_K is production''s own (uc_k_ss/100).\n', r24b_chi, r24b_ucss, r24b_acit);
+fprintf(fid, '  ADDENDUM A2: the user-cost OLS runs on %s..%s, ONE quarter short of the block range %s..%s -- AU_P_IB_L / AU_P_QNM_L / AU_TAU_CIT_GAP end at 2025Q4\n', char(rangeRKB(1)), char(rangeRKB(end)), char(rangeOLS(1)), char(rangeOLS(end)));
+fprintf(fid, '    (the composite''s inputs; fiscal''s window), and a fabricated quarter is forbidden (§8.4). SAMPLE EFFECT, measured: pass 0 minus the previous\n');
+fprintf(fid, '    twin export (%s: au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f) = %+.3e / %+.3e.\n', r24b_prev_stamp, r24b_i10y_prev, r24b_ar_prev, r24b_i10y_pre - r24b_i10y_prev, r24b_ar_pre - r24b_ar_prev);
+fprintf(fid, '  OLS fixed point on ar: %d pass(es). Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):\n', r24b_it);
+fprintf(fid, '    au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f; one-pass ar %+.10f; converged ar %+.10f (the Fisher confound = one-pass minus converged).\n', r24b_i10y_pre, r24b_ar_pre, r24b_ar_onepass, pval('au_rkb_ar_L1'));
+fprintf(fid, '  %-16s = %+.10f   <- DERIVED from the data (ADDENDUM A1): (AU_P_IB_L - AU_P_QNM_L) at the family launch %s,\n', 'au_rpk_launch', pval('au_rpk_launch'), char(dbase.dates(h24b_i0)));
+fprintf(fid, '                     = -(1-omega_pib)*(AU_P_QNM_L - AU_P_M_L) there (%+.10f, asserted to 1e-10): the two levels sit on\n', h24b_off_alg);
+fprintf(fid, '                     different bases (ECM-zero-at-launch vs launch-zero, §8.3) and production''s rp_k has SS 0, so the\n');
+fprintf(fid, '                     user cost reads the DEVIATION; a re-centring constant, no economics (the au_q_gap_launch / P57 idiom).\n');
+fprintf(fid, '  AU_RP_K = AU_P_IB_L - AU_P_QNM_L - au_rpk_launch (au_pac.mod:2777, PORT, residual-free): 0 at launch %s (%.2e); sd %.4f (PERCENT); AU_TAU_CIT_GAP sd %.5f (FRACTION).\n', char(dbase.dates(h24b_i0)), h24b_rpk(h24b_i0), h24b_sd_rpk, h24b_sd_cit);
+fprintf(fid, '  hoists (C2): AU_PIBAR_US / AU_S_BAR from financial_anchors.m (PILOT 4b) reproduced here to 1e-12; AU_TAU_CIT_GAP from fiscal_cit_history.m (7c-i), asserted in fiscal.m. This block runs at 7c-ii, AFTER prices.\n');
+fprintf(fid, '  NOT carried: cg_k (row 2.4c, constructible from AU_RP_K); the credit chain wacc/i_LB_firms/i_BBB (CLOSED ruling R-B3).\n');
 fprintf(fid, '\nestimated (dyn_ols):\n');
 for nm = {'au_rkb_i10y','au_rkb_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
@@ -960,7 +1136,8 @@ cherrypick('financial', fullfile('..', 'simulation', 'estimation', 'financial'),
      'AU_I_AU', 'AU_I_LH', ...                        % M6 STAGE 7 STEP A
      'AU_S_COE_GAP', ...                               % M6 STAGE 7 STEP F
      'AU_TP_GAP', 'AU_LEV_NFC_GAP', 'AU_I_COE_GAP', 'AU_NFA_BAR', ...        % M6 S7H
-     'AU_S_LB_GAP', 'AU_S_BBB_GAP'}, false);   % M6 S7I
+     'AU_S_LB_GAP', 'AU_S_BBB_GAP', ...           % M6 S7I
+     'AU_RP_K'}, false);                             % LADDER ROW 2.4b (RULE 15: the name is in the .mod AND here)
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('financial block: FX PORTED, user-cost estimated, cherrypicked\n');
