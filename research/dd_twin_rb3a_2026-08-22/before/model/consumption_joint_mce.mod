@@ -456,6 +456,7 @@ parameters
 	au_ih_hat_y
 	au_ih_pac_L1
 	au_ih_ph
+	au_ih_pnew
 	au_ih_pop
 	au_ih_uc
 	au_ih_ygap_sr
@@ -1311,6 +1312,7 @@ au_ih_hat_w = 1;
 au_ih_hat_y = 0.301;
 au_ih_pac_L1 = 0.291;
 au_ih_ph = 0.043390402075227;
+au_ih_pnew = 0.1735616083009079;
 au_ih_pop = 1;
 au_ih_uc = -0.4966;
 au_ih_ygap_sr = 0.2179;
@@ -2051,7 +2053,7 @@ model;
 	[blockname='',name='AU_IH_O', rename='AU_IH_tmp->AU_IH_O']
 	AU_IH_O =  res_AU_IH_O+au_dwl_tar_const+au_dwl_scale*AU_ELS_L(-1);
 	[blockname='',name='AU_IH_TARGET', rename='AU_IH_TARGET_tmp->AU_IH_TARGET']
-	AU_IH_TARGET =  AU_IH_O+au_ih_uc*AU_UC_H_GAP+AU_HD_GAP*a_ih_hd_w+au_ih_ph*AU_PH_GAP;
+	AU_IH_TARGET =  AU_IH_O+au_ih_uc*AU_UC_H_GAP+AU_HD_GAP*a_ih_hd_w+au_ih_ph*AU_PH_GAP-au_ih_pnew*(AU_P_IH_L(-1)-AU_P_C_L(-1))/100;
 	[blockname='',name='AU_IH_HAT']
 	AU_IH_HAT =  au_ih_hat_rho*AU_IH_HAT(-1)+(bc_w_qn_m*AU_QM_GAP(-1)+AU_YHAT_NM(-1)*(bc_w_qn_nm+bc_w_qn_ag)+bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)+bc_w_qn_dw*AU_YHAT_DW_GAP(-1))*au_ih_hat_y+AU_I_GAP(-1)*au_ih_hat_i+AU_PI_GAP(-1)*au_ih_hat_pi+res_b_ihhat;
 	[blockname='',name='AU_TAU_PROP_GAP']

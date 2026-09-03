@@ -151,6 +151,13 @@ res_AU_DLN_PH
 // ---- M6 STAGE 7 STEP F ----
 res_AU_PI_Q_DW
 AU_PIW_GAP
+// ---- LADDER ROW 2.3b (2026-09-03) ----
+// ⭑ AU_P_IH_L and AU_P_C_L are prices' (prices.mod [IH], row 2.3a), read from the dbase: this block
+// now runs at PILOT 7d, AFTER prices (7c) — the ordering decision row 2.3b owns (PREREG_2_3B). A
+// foreign read needs its varexo declaration here even though its owner cherrypicks it (trap 35/41);
+// aggregate() resolves both against their live owner in the joint model.
+AU_P_IH_L
+AU_P_C_L
 ;
 
 parameters
@@ -178,6 +185,7 @@ au_dwl_scale
 // impossible to get wrong by leaving one half of the edit undone.
 au_ih_uc
 au_ih_ph
+au_ih_pnew
 au_ih_ceg
 a_ih_hd_w
 au_ih_ygap_sr
@@ -236,6 +244,9 @@ au_ih_ygap_sr = 0.2179;   // b3_ih on diff(AU_Y_GAP)
 au_ih_pop     = 1.0;      // kappa_ih_pop on diff(AU_POP_L)
 au_ih_uc     = -0.4966;   // = production a_ih_uc, RAW (no /100): AU_UC_H_GAP is FRACTION.
 au_ih_ph     =  0.0434;   // = production a_ih_ph, RAW: AU_PH_GAP is FRACTION too.
+au_ih_pnew   =  0.1736;   // = production a_ih_pnew, RAW: its regressor (AU_P_IH_L - AU_P_C_L)/100 is
+                          // FRACTION (both levels PERCENT, the /100 VISIBLE in the target). Placeholder;
+                          // dwelling.m READS and asserts it (row 2.3b).
 au_ih_ceg    =  0.5481;   // = production c_eg (au_pac.mod:2186), the host's capital-gains
                           // momentum leg. Placeholder; dwelling.m READS and asserts it.
                           // BOTH are overwritten by dwelling.m from model_object.json and
@@ -424,9 +435,18 @@ model;
   // [superseded 2026-09-03, ladder row 2.3a] "both p_IH_level and p_C_level are among the seven
   // production deflator LEVELS measured absent from the twin (STAGE7_SCOPING.md §1)" -- TRUE until
   // row 2.3a: prices.mod [IH] now carries AU_P_IH_L and AU_P_C_L (and AU_PI_IH, AU_P_IH_STAR_L).
-  // The leg is STILL absent here for an ORDERING reason: this block runs at PILOT 7a and those
-  // histories are built at 7c, so the leg cannot be written until row 2.3b resolves that (§8.5).
-  AU_IH_TARGET_tmp = AU_IH_O + au_ih_uc*AU_UC_H_GAP + a_ih_hd_w*AU_HD_GAP + au_ih_ph*AU_PH_GAP;
+  // [superseded 2026-09-03, ladder row 2.3b] "The leg is STILL absent here for an ORDERING reason: this
+  // block runs at PILOT 7a and those histories are built at 7c" — resolved by moving this block to 7d
+  // (after prices) with the deflator history hoisted to 7a (dwelling_deflator.m); see PREREG_2_3B.
+  // ⭑⭑⭑ LADDER ROW 2.3b — THE a_ih_pnew LEG (au_pac.mod:2192): production's live dwelling target
+  // reads the NEW-DWELLING RELATIVE PRICE (p_IH_level - p_C_level)/100. Both levels are PERCENT
+  // accumulators (prices.mod [IH], row 2.3a), so the /100 is the ONE visible bridge and the leg's
+  // regressor is FRACTION, like AU_UC_H_GAP and AU_PH_GAP beside it; au_ih_pnew is production's RAW
+  // a_ih_pnew (dwelling.m READS it, and its 2.3b-C4 guard asserts the regressor is fraction-scaled).
+  // The mint does not see this leg (Design II is data-independent, §1.-267): it enters through the
+  // ECM term and the target's law, exactly as au_ih_uc / au_ih_ph did at M6 STAGE 7 STEP B.
+  AU_IH_TARGET_tmp = AU_IH_O + au_ih_uc*AU_UC_H_GAP + a_ih_hd_w*AU_HD_GAP + au_ih_ph*AU_PH_GAP
+                   - au_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100);
 
   // The PAC host. The b3_ih-analogue short-run demand leg is kept and ESTIMATED:
   // production carries b3_ih*(yhat_au - yhat_au(-1)) = 0.2179 on the change in the

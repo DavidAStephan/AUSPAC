@@ -24,6 +24,9 @@ au_s_pi    | alpha_s_pi | pct  | frac | pct  | pct  | 100   | OPEN     | T1: por
 # ladder row 1.4 (T2, 2026-09-02): three rows au_ih_uc/au_ih_ph/a_ih_hd_w at factor 1/(1-rho_ih_aux) were ADDED with the
 # long-run conversion and REMOVED when the stage was REVERTED on a sign flip (battery L14A, §1.-281). The classes are
 # FRACTION on both sides (no unit bridge), so nothing is OPEN here: the question is the TARGET's FORM, not a unit.
+# ladder row 2.3b (2026-09-03, §1.-295): a_ih_pnew PORTED RAW. Its regressor (AU_P_IH_L - AU_P_C_L)/100 is FRACTION (two PERCENT
+# levels, the /100 VISIBLE in dwelling.mod:429), as production's (p_IH_level - p_C_level)/100 is; the target is a log level both sides.
+au_ih_pnew | a_ih_pnew  | frac | frac | frac | frac | 1     | EXPECTED | ROW 2.3b (dwelling.mod:429, dwelling.m C4 asserts the regressor is fraction-scaled): same classes both sides, no bridge
 BACKLOG | 317
 au_g_pop   | g_pop      | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 1.5 (T9): the population DRIFT (%/q both sides), not a scale coefficient; registered so the PORTED backlog stays at its pin
 au_x_ag_val | w_x_ag_val | frac | frac | frac | frac | 1     | EXPECTED | ladder row 1.7 (T16): the farm-capacity export weight on AU_X_AG_USE, FRACTION growth terms both sides, no bridge

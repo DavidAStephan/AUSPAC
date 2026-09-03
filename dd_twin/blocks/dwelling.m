@@ -117,6 +117,10 @@ set_param_value('au_ih_pop',     pprod('kappa_ih_pop'));
 % literals. au_ih_uc replaces the retired a_ih_uc_w (see the assert above and dwelling.mod).
 set_param_value('au_ih_uc', pprod('a_ih_uc'));
 set_param_value('au_ih_ph', pprod('a_ih_ph'));
+% ⭑⭑⭑ LADDER ROW 2.3b — the new-dwelling relative-price loading, READ (control 2.3b-C6).
+set_param_value('au_ih_pnew', pprod('a_ih_pnew'));
+assert(abs(pval('au_ih_pnew') - pprod('a_ih_pnew')) < 1e-12, 'dwelling ROW 2.3b (C6): au_ih_pnew failed to set');
+assert(pval('au_ih_pnew') > 0, 'dwelling ROW 2.3b: a_ih_pnew is not positive in production — re-read au_pac.mod:2192');
 % ⭑ M6 STAGE 7 STEP C — production's capital-gains momentum leg in the HOST (au_pac.mod:2186).
 set_param_value('au_ih_ceg', pprod('c_eg'));
 assert(abs(pval('au_ih_ceg') - pprod('c_eg')) < 1e-12, 'dwelling: STAGE 7C c_eg failed to set');
@@ -313,6 +317,19 @@ for t = max(d0,2):d1
     pq(t) = pval('au_rho_pdw')*pq(t-1) + pval('au_phi_w_pdw')*pw(t);
     pl(t) = pl(t-1) + pq(t);
 end
+% ⭐ LADDER ROW 2.3b — CONTROL 2.3b-C2: these three series were ALREADY built at PILOT 7a by
+% dwelling_deflator.m (the hoist that lets prices run before this block). The rebuild above is kept
+% verbatim and must reproduce them to 1e-12 over the whole series — a coefficient changed in one
+% place and not the other is caught here, and NaN patterns must agree too. Can be seen to fail.
+for nm_c2 = {'AU_DLN_IH_L1', 'AU_PI_Q_DW', 'AU_P_QDW_LEVEL'}
+    assert(any(strcmp(dbase.name, nm_c2{1})), 'dwelling ROW 2.3b (C2): %s is not on the dbase — dwelling_deflator.m did not run at 7a', nm_c2{1});
+end
+c2_pairs = {dbase.AU_DLN_IH_L1.data, [NaN; d_ih(1:end-1)]; dbase.AU_PI_Q_DW.data, pq; dbase.AU_P_QDW_LEVEL.data, pl};
+for k_c2 = 1:size(c2_pairs, 1)
+    a_c2 = c2_pairs{k_c2, 1}; b_c2 = c2_pairs{k_c2, 2};
+    assert(isequal(isfinite(a_c2), isfinite(b_c2)) && max(abs(a_c2(isfinite(a_c2)) - b_c2(isfinite(b_c2)))) < 1e-12, ...
+        'dwelling ROW 2.3b (C2): the hoisted deflator series %d differs from the in-block rebuild', k_c2);
+end
 dbase.AU_PI_Q_DW     = dseries(pq, dbase.dates(1), 'AU_PI_Q_DW');
 dbase.AU_P_QDW_LEVEL = dseries(pl, dbase.dates(1), 'AU_P_QDW_LEVEL');
 dbase.res_AU_PI_Q_DW = dseries(zeros(nT_d,1), dbase.dates(1), 'res_AU_PI_Q_DW');
@@ -345,6 +362,29 @@ sur(dbase, {'au_ih_o_drift', 'au_ih_o_ar_L1', 'au_hd_gap_ar_L1'}, ...
 % variable itself has to be on the database before NLS — it is an endogenous defined
 % by the target equation, so equation.evaluate builds it from the pieces just fitted.
 dbase = equation.evaluate(dbase, {'AU_IH_TARGET'});
+% ⭐ LADDER ROW 2.3b — CONTROLS 2.3b-C3 / C4 on the LIVE target law WITH the a_ih_pnew leg, evaluated
+% over the WHOLE series from the dbase (never over a range this file just wrote — §6). The dbase history
+% above is the BELIEF form by design (dwelling.mod:402, the Zimic rename; Check H pins the wedge as
+% ZIMIC): this control does not switch it, it MEASURES the live law with the new leg beside it.
+pnew_gap = (dbase.AU_P_IH_L.data - dbase.AU_P_C_L.data)/100;                 % PERCENT - PERCENT, /100 -> FRACTION
+pnew_gap_l1 = [NaN; pnew_gap(1:end-1)];
+live_tgt = dbase.AU_IH_O.data + pval('au_ih_uc')*dbase.AU_UC_H_GAP.data + pval('a_ih_hd_w')*dbase.AU_HD_GAP.data ...
+         + pval('au_ih_ph')*dbase.AU_PH_GAP.data - pval('au_ih_pnew')*pnew_gap_l1;
+in_pac = (dbase.dates >= rangePAC(1)) & (dbase.dates <= rangePAC(end));
+assert(all(isfinite(live_tgt(in_pac))), ...
+    'dwelling ROW 2.3b (C3): the LIVE target law with the a_ih_pnew leg is not finite over the whole NLS range');
+belief_tgt = dbase.AU_IH_TARGET.data;
+zw = abs(live_tgt - belief_tgt); zw = zw(isfinite(zw));
+leg_series = pval('au_ih_pnew')*pnew_gap_l1; leg_f = leg_series(isfinite(leg_series));
+c3_wedge_max = max(zw); c3_leg_max = max(abs(leg_f)); c3_leg_std = std(leg_f);
+% C4 the unit-class guard (the STEP B idiom): the regressor must be FRACTION-scaled or au_ih_pnew, which is
+% production's RAW coefficient on a fraction, is a 100x error.
+pg_chk = pnew_gap(isfinite(pnew_gap)); ig_chk2 = dbase.AU_I_GAP.data; ig_chk2 = ig_chk2(isfinite(ig_chk2));
+assert(std(pg_chk) < std(ig_chk2)/10, ...
+    ['dwelling ROW 2.3b (C4): sd((AU_P_IH_L - AU_P_C_L)/100) = %.5f is not FRACTION-scaled against sd(AU_I_GAP) = %.5f; ' ...
+     'au_ih_pnew assumes a fraction regressor'], std(pg_chk), std(ig_chk2));
+fprintf('dwelling ROW 2.3b: C3 live-law wedge to the belief-form history max %.4e (Check H ZIMIC); the leg max |.| %.4e, sd %.4e; C4 sd(gap) %.5f vs sd(AU_I_GAP)/10 %.5f PASS\n', ...
+        c3_wedge_max, c3_leg_max, c3_leg_std, std(pg_chk), std(ig_chk2)/10);
 dbase.res_AU_IH = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_IH');
 pac.initialize('pac_ih');
 pac.update.expectation('pac_ih');
@@ -378,7 +418,7 @@ fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
 fprintf(fid, 'PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:\n');
 fprintf(fid, '  a_ih_i  = 0        a_ih_pi = 0       a_ih_u = 0       -> DEAD, not declared\n');
-fprintf(fid, '  a_ih_uc = -0.4966  a_ih_hd = 0.301   a_ih_ph = 0.0434 a_ih_pnew = 0.1736 -> LIVE\n');
+fprintf(fid, '  a_ih_uc = -0.4966  a_ih_hd = 0.301   a_ih_ph = 0.0434 a_ih_pnew = 0.1736 -> LIVE (all four PORTED since row 2.3b)\n');
 fprintf(fid, '  verdict: DESIGN II. The live content is entirely HOUSING-SPECIFIC — the\n');
 fprintf(fid, '  rate/inflation/slack legs consumption loads are all zero here, so a composite\n');
 fprintf(fid, '  built by analogy with consumption would have declared the wrong components.\n\n');
@@ -416,7 +456,10 @@ fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (n
 fprintf(fid, '  au_ecm_pac_ih native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_ih, pval('au_ecm_pac_ih'), pval('au_ecm_pac_ih')/nat_ec_ih);
 fprintf(fid, '  au_ih_pac_L1  native %+.10f   ported %+.10f\n', nat_L1_ih, pval('au_ih_pac_L1'));
 fprintf(fid, '  au_ih_dy      native %+.10f   retired 0\n', nat_dy_ih);
-fprintf(fid, 'NOT PORTED, S-3, sized: c_eg %+.4f on dln_ph(-1), a_ih_ph %+.4f, a_ih_pnew %+.4f — no house-price /\n', pprod('c_eg'), pprod('a_ih_ph'), pprod('a_ih_pnew'));
+fprintf(fid, '  %-24s = %+.16g   <- production a_ih_pnew (ported (READ), LADDER ROW 2.3b 2026-09-03: the new-dwelling\n', 'au_ih_pnew', pval('au_ih_pnew'));
+fprintf(fid, '                              relative-price leg -au_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100) on the LIVE target,\n');
+fprintf(fid, '                              regressor FRACTION (PERCENT - PERCENT, /100 visible); C3 live-law wedge max %.4e, leg max %.4e sd %.4e)\n', c3_wedge_max, c3_leg_max, c3_leg_std);
+fprintf(fid, '[superseded 2026-09-03, ladder row 2.3b: all three are ported now] NOT PORTED, S-3, sized: c_eg %+.4f on dln_ph(-1), a_ih_ph %+.4f, a_ih_pnew %+.4f — no house-price /\n', pprod('c_eg'), pprod('a_ih_ph'), pprod('a_ih_pnew'));
 fprintf(fid, '  IH-deflator series in the twin (UP-housing); rho_ih_aux %+.4f (target AR; LR gap response %.2fx impact).\n\n', pprod('rho_ih_aux'), 1/(1-pprod('rho_ih_aux')));
 fprintf(fid, 'estimated:\n');
 for nm = {'au_dwl_tar_const','au_ih_o_drift','au_ih_o_ar_L1'}
@@ -465,6 +508,7 @@ fprintf(fid, '(a real HOUSING-LOAN-rate gap). Tighter than it looks — Australi
 fprintf(fid, 'predominantly variable-rate and priced off the cash rate — but it drops the\n');
 fprintf(fid, 'property-tax lever and the capital-gains term. Observed GDP stands in for\n');
 fprintf(fid, 'ln_Leff_cyc as the scale driver (same substitution class as business investment).\n');
+fprintf(fid, '[superseded 2026-09-03, ladder row 2.3b: hd_gap, ph_gap AND the new-dwelling relative price are ALL ported now]\n');
 fprintf(fid, 'DISCLOSED ABSENCES, all LIVE in production and all needing data the bridge has not\n');
 fprintf(fid, 'got: hd_gap (a_ih_hd = 0.301, dwellings per capita), ph_gap (a_ih_ph = 0.0434) and\n');
 fprintf(fid, 'the new-dwelling relative price (a_ih_pnew = 0.1736). They are NOT wired at zero —\n');
@@ -510,8 +554,9 @@ fprintf(fid, '    "NOT ported, and why: a_ih_ph (0.0434, house-price gap) and a_
 fprintf(fid, '    relative price) need a house-price index and an IH deflator, and NEITHER exists anywhere in\n');
 fprintf(fid, '    data/". a_ih_ph IS ported (STEP B, au_ih_ph on AU_PH_GAP); the IH deflator now EXISTS as a MODEL\n');
 fprintf(fid, '    object (prices.mod [IH]: AU_P_IH_L, AU_P_C_L -- generated by production''s laws, no data needed,\n');
-fprintf(fid, '    the pi_ib idiom). a_ih_pnew stays absent for an ORDERING reason only (row 2.3b): this block runs\n');
-fprintf(fid, '    before prices builds those histories. a_ih_i/a_ih_pi/a_ih_u are 0 in the live model — DEAD, and\n');
+fprintf(fid, '    the pi_ib idiom). [superseded 2026-09-03, row 2.3b] "a_ih_pnew stays absent for an ORDERING reason only": the\n');
+fprintf(fid, '    block now runs at PILOT 7d after prices (the deflator history hoisted to 7a) and a_ih_pnew IS PORTED.\n');
+fprintf(fid, '    a_ih_i/a_ih_pi/a_ih_u are 0 in the live model — DEAD, and\n');
 fprintf(fid, '    declaring any of them would be the Check-J invented-weight failure mode.\n');
 
 fprintf(fid, '\nDWELLING BLOCK: PORTED\n');

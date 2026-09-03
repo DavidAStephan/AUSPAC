@@ -15,6 +15,7 @@ au_ih_hat_w = 1;
 au_ih_hat_y = 0.301;
 au_ih_pac_L1 = 0.291;
 au_ih_ph = 0.043390402075227;
+au_ih_pnew = 0.1735616083009079;
 au_ih_pop = 1;
 au_ih_uc = -0.4966;
 au_ih_ygap_sr = 0.2179;

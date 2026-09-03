@@ -143,9 +143,16 @@ try
     cd(fullfile(root, 'blocks'));
     business_inv;
 
-    fprintf('=== PILOT step 7a: dwelling investment block (Step 4, Design II) ===\n');
+    % ⭐ LADDER ROW 2.3b (2026-09-03, PREREG_2_3B_A_IH_PNEW_ORDERING.md): THE ORDER CHANGED HERE.
+    % The dwelling block's live target now reads prices' AU_P_IH_L / AU_P_C_L (the a_ih_pnew leg), and
+    % prices reads dwelling's AU_PI_Q_DW (the rent term of AU_PI_AU) — a cycle if the two blocks are
+    % swapped. Measured (§1.-295): AU_PI_Q_DW's history reads only step-1 data and two ported
+    % parameters, and NOTHING else that runs before prices reads a dwelling-produced series. So the
+    % deflator HISTORY is hoisted to 7a (dwelling_deflator.m, no model), prices keeps 7c, and the
+    % dwelling block runs at 7d. [superseded] 7a dwelling, 7b employment, 7c prices, 7d wages.
+    fprintf('=== PILOT step 7a: dwelling deflator history (row 2.3b hoist; the block itself runs at 7d) ===\n');
     cd(fullfile(root, 'blocks'));
-    dwelling;
+    dwelling_deflator;
 
     fprintf('=== PILOT step 7b: employment block (Step 4, SIMPLE kind=dd) ===\n');
     cd(fullfile(root, 'blocks'));
@@ -155,17 +162,21 @@ try
     cd(fullfile(root, 'blocks'));
     prices;
 
-    fprintf('=== PILOT step 7d: wage block (Phase B, closes the wage -> ULC -> price loop) ===\n');
+    fprintf('=== PILOT step 7d: dwelling investment block (Step 4, Design II; AFTER prices since row 2.3b) ===\n');
+    cd(fullfile(root, 'blocks'));
+    dwelling;
+
+    fprintf('=== PILOT step 7e: wage block (Phase B, closes the wage -> ULC -> price loop) ===\n');
     cd(fullfile(root, 'blocks'));
     wages;
 
-    fprintf('=== PILOT step 7e: trade blocks (Phase C, exports then imports) ===\n');
+    fprintf('=== PILOT step 7f: trade blocks (Phase C, exports then imports) ===\n');
     cd(fullfile(root, 'blocks'));
     exports;
     cd(fullfile(root, 'blocks'));
     imports;
 
-    fprintf('=== PILOT step 7f: fiscal block (§1.-75, the last §4 block) ===\n');
+    fprintf('=== PILOT step 7g: fiscal block (§1.-75, the last §4 block) ===\n');
     cd(fullfile(root, 'blocks'));
     fiscal;
 

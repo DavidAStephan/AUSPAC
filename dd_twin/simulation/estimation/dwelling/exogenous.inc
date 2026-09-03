@@ -18,6 +18,8 @@ varexo
 	AU_PI_M
 	AU_PI_Q_DW
 	AU_POP_L
+	AU_P_C_L
+	AU_P_IH_L
 	AU_P_QDW_LEVEL
 	AU_QM_GAP
 	AU_S_GAP

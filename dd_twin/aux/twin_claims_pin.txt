@@ -393,3 +393,12 @@ SCOPED       dd_twin/blocks/prices.m|AU_P_IH_STAR_L|b53c6b49e0      # :891 the T
 TRUE         dd_twin/blocks/prices.mod|AU_PI_C|5711b93e6c      # :1174 'AU_P_C_L ... has NO error-correction reader in the twin' -- TRUE and deliberate: production's b_ECM_pc*(p_C_star_level - p_C_level) leg is absent by §1.-268's ruling, so nothing reads AU_P_C_L until row 2.3b's a_ih_pnew leg; the flagged drivers are AU_PI_C's own, which is the level's INPUT, not a reader.
 SUPERSEDED   dd_twin/blocks/dwelling.mod|AU_P_C_L|7e70218491      # :473 the dated [superseded] quotation of 'one of its two objects, p_IH_level - p_C_level, does not exist in the twin' (row 2.3a, 2026-09-03); the live clause beside it says both exist as AU_P_IH_L / AU_P_C_L in prices.mod [IH] and that b_ph_ih = 0 alone licenses dropping the Tobin-Q leg.
 SUPERSEDED   dd_twin/blocks/dwelling.mod|AU_P_IH_L|7e70218491      # :473 the dated [superseded] quotation of 'one of its two objects, p_IH_level - p_C_level, does not exist in the twin' (row 2.3a, 2026-09-03); the live clause beside it says both exist as AU_P_IH_L / AU_P_C_L in prices.mod [IH] and that b_ph_ih = 0 alone licenses dropping the Tobin-Q leg.
+
+# ladder row 2.3b (2026-09-03, §1.-295): the [superseded] quotation of the row-2.3a ordering note in dwelling.mod names four prices
+# variables it does not read (class D: the quoted sentence is history, dated in place); dwelling_deflator.m's header names AU_PI_Q_DW
+# as the series it BUILDS (not an absence claim).
+SUPERSEDED  dd_twin/blocks/dwelling.mod|AU_PI_IH|232f8d42ef                     # row 2.3b: the [superseded] ordering note quotes the row-2.3a sentence, dated in place
+SUPERSEDED  dd_twin/blocks/dwelling.mod|AU_P_C_L|232f8d42ef                     # row 2.3b: the [superseded] ordering note quotes the row-2.3a sentence, dated in place
+SUPERSEDED  dd_twin/blocks/dwelling.mod|AU_P_IH_L|232f8d42ef                     # row 2.3b: the [superseded] ordering note quotes the row-2.3a sentence, dated in place
+SUPERSEDED  dd_twin/blocks/dwelling.mod|AU_P_IH_STAR_L|232f8d42ef                     # row 2.3b: the [superseded] ordering note quotes the row-2.3a sentence, dated in place
+SUPERSEDED  dd_twin/blocks/dwelling_deflator.m|AU_PI_Q_DW|7c90a8ba8c            # row 2.3b: the hoisted STEP F history -- the header says what it builds and where it moved from
