@@ -165,6 +165,7 @@ var
 	AU_PI_US_GAP
 	AU_PI_W_M
 	AU_PI_W_NMK
+	AU_PI_X
 	AU_POT_TREND
 	AU_PQ
 	AU_PQ_HAT
@@ -198,6 +199,8 @@ var
 	AU_P_QM_L
 	AU_P_QNM_L
 	AU_P_STAR_L
+	AU_P_X_L
+	AU_P_X_STAR_L
 	AU_QM_GAP
 	AU_QNM_ABS
 	AU_QNM_CYC
@@ -331,6 +334,7 @@ parameters
 	au_alpha_prop_i
 	au_alpha_prop_ph
 	au_alpha_prop_y
+	au_alpha_px
 	au_alpha_tr_payg
 	au_alpha_tr_tauG
 	au_alpha_tr_u
@@ -340,7 +344,9 @@ parameters
 	au_b_cn_pcom
 	au_b_ecm_pib
 	au_b_ecm_pih
+	au_b_ecm_px
 	au_b_ig
+	au_b_sr_px
 	au_b_us_pcom
 	au_b_xres
 	au_beta1_tp
@@ -590,6 +596,7 @@ parameters
 	au_psi_iv
 	au_psi_qm
 	au_psi_qm_wd
+	au_px_wva
 	au_q_gap_launch
 	au_rho_abs
 	au_rho_ag
@@ -622,6 +629,7 @@ parameters
 	au_rho_pib
 	au_rho_pih
 	au_rho_prop_h
+	au_rho_px
 	au_rho_qm
 	au_rho_stab_1
 	au_rho_stab_2
@@ -1425,8 +1433,11 @@ pac_n_component1_pac_growth_neutrality_correction = -0.001523585158421881;
 au_alpha_pg = 0.54;
 au_alpha_pib = 0;
 au_alpha_pih = 0.256;
+au_alpha_px = 0.593;
 au_b_ecm_pib = 0.07000000000000001;
 au_b_ecm_pih = 0.07000000000000001;
+au_b_ecm_px = 0.0347;
+au_b_sr_px = 0.5565;
 au_beta_pib_m = 0.0927;
 au_beta_pih_m = -0.0318;
 au_cpi_w_en = 0.07000000000000001;
@@ -1479,9 +1490,11 @@ au_pqm_alpha1 = -0.0265;
 au_pqm_rho = 0.2226;
 au_price_tar_const = 5.419508895694647;
 au_prod_pub = 0;
+au_px_wva = 0.32;
 au_rho_pg = 0;
 au_rho_pib = 0.4659;
 au_rho_pih = 0.356;
+au_rho_px = 0.0379;
 au_rho_wm = 0.7056;
 au_rho_wnmk = 0.1957;
 au_tau_gst_rho = 0.9;
@@ -1835,6 +1848,7 @@ varexo
 	res_AU_PI_US_GAP
 	res_AU_PI_W_M
 	res_AU_PI_W_NMK
+	res_AU_PI_X
 	res_AU_PQ_C
 	res_AU_PQ_NM
 	res_AU_PQ_O
@@ -2126,6 +2140,12 @@ model;
 	AU_P_IH_STAR_L =  au_pih_wq*AU_P_QNM_L+(1-au_pih_wq)*AU_P_M_L;
 	[blockname='',name='AU_P_C_L']
 	AU_P_C_L =  au_piss_au+AU_P_C_L(-1)+AU_PI_C-AU_PIBAR;
+	[blockname='',name='AU_PI_X']
+	AU_PI_X =  au_rho_px*AU_PI_X(-1)+diff(log(AU_PQ_NM))*100*au_alpha_px+AU_PIBAR*(1-au_rho_px-au_alpha_px)+au_b_sr_px*(AU_P_OIL_AUD_L-AU_P_OIL_AUD_L(-1))+au_b_ecm_px*(AU_P_X_STAR_L(-1)-AU_P_X_L(-1))+res_AU_PI_X;
+	[blockname='',name='AU_P_X_L']
+	AU_P_X_L =  au_piss_au+AU_P_X_L(-1)+AU_PI_X-AU_PIBAR;
+	[blockname='',name='AU_P_X_STAR_L']
+	AU_P_X_STAR_L =  AU_P_QNM_L+(1-au_px_wva)*(AU_P_OIL_AUD_L-AU_PQ_NM_CYC);
 	[blockname='',name='AU_P_M_L']
 	AU_P_M_L =  au_piss_au+AU_P_M_L(-1)+AU_PI_M-AU_PIBAR;
 	[blockname='',name='AU_P_STAR_L']
@@ -2183,7 +2203,7 @@ model;
 	[blockname='',name='AU_P_EN_L']
 	AU_P_EN_L =  au_piss_au+AU_P_EN_L(-1)+AU_PI_AU_EN-AU_PIBAR;
 	[blockname='',name='AU_P_FOOD_STAR_L']
-	AU_P_FOOD_STAR_L =  AU_P_QNM_L+au_food_omega*(AU_P_OIL_AUD_L-AU_PQ_NM_CYC);
+	AU_P_FOOD_STAR_L =  AU_P_QNM_L+(AU_P_OIL_AUD_L-AU_PQ_NM_CYC)*au_food_omega;
 	[blockname='',name='AU_PI_AU_FOOD']
 	AU_PI_AU_FOOD =  AU_PIBAR+au_food_rho*(AU_PI_AU_FOOD(-1)-AU_PIBAR)+(1-au_food_rho)*(AU_P_FOOD_STAR_L-AU_P_FOOD_STAR_L(-1)-AU_PIBAR)+au_food_ecm*(AU_P_FOOD_STAR_L(-1)-AU_P_FOOD_L(-1));
 	[blockname='',name='AU_P_FOOD_L']

@@ -43,6 +43,15 @@ AU_P_IH_STAR_L = au_pih_wq*AU_P_QNM_L+(1-au_pih_wq)*AU_P_M_L;
 [name='AU_P_C_L']
 AU_P_C_L = au_piss_au+AU_P_C_L(-1)+AU_PI_C-AU_PIBAR;
 
+[name='AU_PI_X']
+AU_PI_X = au_rho_px*AU_PI_X(-1)+diff(log(AU_PQ_NM))*100*au_alpha_px+AU_PIBAR*(1-au_rho_px-au_alpha_px)+au_b_sr_px*(AU_P_OIL_AUD_L-AU_P_OIL_AUD_L(-1))+au_b_ecm_px*(AU_P_X_STAR_L(-1)-AU_P_X_L(-1))+res_AU_PI_X;
+
+[name='AU_P_X_L']
+AU_P_X_L = au_piss_au+AU_P_X_L(-1)+AU_PI_X-AU_PIBAR;
+
+[name='AU_P_X_STAR_L']
+AU_P_X_STAR_L = AU_P_QNM_L+(1-au_px_wva)*(AU_P_OIL_AUD_L-AU_PQ_NM_CYC);
+
 [name='AU_P_M_L']
 AU_P_M_L = au_piss_au+AU_P_M_L(-1)+AU_PI_M-AU_PIBAR;
 
@@ -128,7 +137,7 @@ AU_PI_AU_EN = AU_PIBAR+au_en_rho*(AU_PI_AU_EN(-1)-AU_PIBAR)+(1-au_en_rho)*(AU_P_
 AU_P_EN_L = au_piss_au+AU_P_EN_L(-1)+AU_PI_AU_EN-AU_PIBAR;
 
 [name='AU_P_FOOD_STAR_L']
-AU_P_FOOD_STAR_L = AU_P_QNM_L+au_food_omega*(AU_P_OIL_AUD_L-AU_PQ_NM_CYC);
+AU_P_FOOD_STAR_L = AU_P_QNM_L+(AU_P_OIL_AUD_L-AU_PQ_NM_CYC)*au_food_omega;
 
 [name='AU_PI_AU_FOOD']
 AU_PI_AU_FOOD = AU_PIBAR+au_food_rho*(AU_PI_AU_FOOD(-1)-AU_PIBAR)+(1-au_food_rho)*(AU_P_FOOD_STAR_L-AU_P_FOOD_STAR_L(-1)-AU_PIBAR)+au_food_ecm*(AU_P_FOOD_STAR_L(-1)-AU_P_FOOD_L(-1));

@@ -27,6 +27,12 @@ au_s_pi    | alpha_s_pi | pct  | frac | pct  | pct  | 100   | OPEN     | T1: por
 # ladder row 2.3b (2026-09-03, §1.-295): a_ih_pnew PORTED RAW. Its regressor (AU_P_IH_L - AU_P_C_L)/100 is FRACTION (two PERCENT
 # levels, the /100 VISIBLE in dwelling.mod:429), as production's (p_IH_level - p_C_level)/100 is; the target is a log level both sides.
 au_ih_pnew | a_ih_pnew  | frac | frac | frac | frac | 1     | EXPECTED | ROW 2.3b (dwelling.mod:429, dwelling.m C4 asserts the regressor is fraction-scaled): same classes both sides, no bridge
+# ladder row 2.4a (2026-09-03, §1.-296): the export-deflator family [X], every term PERCENT, no bridge (the [C]/[E]/[IH] convention).
+au_rho_px   | rho_px     | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: a persistence on the same PERCENT object both sides (prices.mod [X])
+au_alpha_px | alpha_px   | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: PERCENT VA inflation both sides (piQ -> 100*dlog(AU_PQ_NM), the STEP 1 substitution)
+au_px_wva   | w_px_va    | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: a WEIGHT between two PERCENT levels, no bridge
+au_b_sr_px  | b_sr_px    | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: the oil-in-AUD CHANGE, PERCENT on PERCENT (AU_P_OIL_AUD_L accumulates 100*AU_DPCOM + AU_E_L)
+au_b_ecm_px | b_ECM_px   | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: an ECM on two PERCENT levels, no bridge
 BACKLOG | 317
 au_g_pop   | g_pop      | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 1.5 (T9): the population DRIFT (%/q both sides), not a scale coefficient; registered so the PORTED backlog stays at its pin
 au_x_ag_val | w_x_ag_val | frac | frac | frac | frac | 1     | EXPECTED | ladder row 1.7 (T16): the farm-capacity export weight on AU_X_AG_USE, FRACTION growth terms both sides, no bridge

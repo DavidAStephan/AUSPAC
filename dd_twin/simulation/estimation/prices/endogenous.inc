@@ -24,6 +24,7 @@ var
 	AU_PI_Q_M
 	AU_PI_W_M
 	AU_PI_W_NMK
+	AU_PI_X
 	AU_PQ
 	AU_PQ_HAT
 	AU_PQ_NM
@@ -50,6 +51,8 @@ var
 	AU_P_QM_L
 	AU_P_QNM_L
 	AU_P_STAR_L
+	AU_P_X_L
+	AU_P_X_STAR_L
 	AU_RER_PQ_GAP
 	AU_S_GAP
 	AU_TAU_GST_GAP

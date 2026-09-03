@@ -1,6 +1,6 @@
 # PREREG — **LADDER ROW 2.4a: PHASE F, PRODUCTION's EXPORT-DEFLATOR FAMILY (`p_X_star_level`, `p_X_level`, `pi_x`), THREE EQUATIONS IN `prices.mod` [X], INERT BY DESIGN. T14 (THE NON-CREDIT `uc_k` TERMS) IS ROW 2.4b, A LIVE CHANGE WITH ITS OWN PREREG.**
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: (row 2.3b landed, §1.-295; patched at commit) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-03 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a746fa05 (row 2.3b landed, §1.-295, tree CLEAN and PUSHED) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-03 -->
 <!-- twin BEFORE (battery L23D): endo 362 (aux 66) | exo 121 | param 724 | mod_sha1 81155eb550a6 | coverage 149/377 -->
 <!-- BEFORE snapshot: equivalence_legs_BEFORE_2_4A.csv + biphasic_legs_BEFORE_2_4A.csv (copied after L23D, before any edit) -->
 <!-- PRE-STAGE FILES: snapshot_pre_2_4A/ (prices.m, prices.mod at the L23D state), copied immediately before apply_2_4a.py runs -->
