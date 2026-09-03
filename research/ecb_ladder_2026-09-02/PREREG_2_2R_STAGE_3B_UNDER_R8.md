@@ -44,3 +44,13 @@ HEADLINE leg). No new names, no cherrypick exposure (3b-C3 greps the compiled jo
 5. Check **H** disagrees with any residual-free identity this touches ⇒ fix the construction (it touches none).
 
 Battery **`L22B`**; on green: `refresh_before.sh L22B`, pins, RDP, closing pass **`L22C`**. Ledger row 2.2 → LANDED at `L22B` with the register entry in the same commit.
+
+---
+
+# OUTCOME — **BUILT, MEASURED, REVERTED ON CLAUSE 1.** Battery `L22B` (chain/equivalence 0 aborts; PF BATTERY and RB3A PROBE ABORTED), restore `L22C`. Register §1.-290.
+
+- 3bR-P1 EXACT (`mod_sha1 729b657e733d`); 3bR-P2 PASS (compiled joint line reads `AU_PI_AU/100`); 3bR-P3 133 of 145 moved; PILOT ALL PASS; BGP coherence walls PASS.
+- ⭐ 3bR-P5 CONFIRMED and INSIDE: `eps_tot_perm/cpi_inflation_qtr_pp` +0.1979 @Q1 vs +0.1965 @Q1. 3bR-P6 CONFIRMED and INSIDE: `eps_s/cpi_inflation_qtr_pp` −0.5860 @Q1 vs −0.5816 @Q1. TOTALGAP 109, INSIDE 16.
+- ⛔ **3bR-P4 FAILED on the PF wall set: `pf_termpe/pf_bgp_drift` refuses to classify `AU_PQ_NM`'s terminal drift (1.518e-2/q; real 5.560e-3, nominal 1.181e-2, wall 0.45·gap).** Every PF exhibit and the R-B3(a) probe abort. Clause 1 ⇒ REVERTED. Parent margins: row 2.1 alone 0.604 of the wall (p 1.27), L22A alone 0.889 (p 1.40).
+- Clause 3, read for the record: no sign-licensed `T1:INVERTED` flip. Two `T1:LOBE-ORDER` flips (`eps_s/policy_rate_*`, the recurring 0.98-ratio path) and one large one (`eps_tot_perm/dwelling_investment_pct` +0.2521 @Q4, lobe ratio 0.334, twin still −0.084 at the certified peak quarter) — the latter is row 1.4's dwelling-target FORM question, disclosed.
+- Row 2.2 is BLOCKED on row 4b-M5 (T18). The build is archived (`archive_row22R_3b_L22B/`, `equivalence_legs_AFTER_2_2R_L22B.csv`, `biphasic_legs_AFTER_2_2R_L22B.csv`) and `apply_2_2R.py` re-lands it in one command once the instrument carries the price host's own rate.
