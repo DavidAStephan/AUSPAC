@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (twin-R0 vs certified ll R0)
-run stamp: 2026-09-03 13:57:07
+run stamp: 2026-09-03 14:30:18
 
 CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   yhat_au    peak  +0.5820 @Q5
@@ -14,16 +14,16 @@ horizon: 60 quarters from 2026Q1
 
 TWIN R0:
   leg        twin peak              certified peak         sign match
-  yhat_au    +2.779763 @Q5         +0.5820 @Q5        true
-  ln_C       -1.157576 @Q24        -0.3590 @Q13       true
-  ln_IB      +1.036523 @Q31        -0.4180 @Q14       false
-  ln_N       +0.399471 @Q5         +0.2740 @Q7        true
-  pi_au      -0.061367 @Q22        -0.0039 @Q14       true
+  yhat_au    +2.777597 @Q5         +0.5820 @Q5        true
+  ln_C       -1.160864 @Q24        -0.3590 @Q13       true
+  ln_IB      +1.038371 @Q31        -0.4180 @Q14       false
+  ln_N       +0.399428 @Q5         +0.2740 @Q7        true
+  pi_au      -0.062666 @Q21        -0.0039 @Q14       true
 
 WALL G1 GDP RISES on a government spending increase : true
 WALL G2 the impact response satisfies the demand identity EXACTLY:
-        dY 6.590706 vs dC 0.089323 + dIB 0.000000 + dIH 0.076168 + dX -0.050296 - dM 0.632272 + dG 7.107783
-        |residual| = 7.105e-14 : true
+        dY 6.590711 vs dC 0.089323 + dIB 0.000000 + dIH 0.076168 + dX -0.050296 - dM 0.632273 + dG 7.107789
+        |residual| = 9.948e-14 : true
         impact multiplier dY/dG = 0.9273
 
 --- ATTRIBUTION ---
@@ -41,9 +41,9 @@ freely estimated coefficients that come out close to production's (rho 0.9616 vs
 still miss.
 
 WHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:
-  policy rate  AU_I_GAP   peak -0.045343 %/q @Q23
-  long rate    AU_I10Y_GAP peak -0.022010 %/q @Q23
-  unemployment AU_U_GAP   peak -0.368443 pp  @Q5
+  policy rate  AU_I_GAP   peak -0.045699 %/q @Q23
+  long rate    AU_I10Y_GAP peak -0.022182 %/q @Q23
+  unemployment AU_U_GAP   peak -0.368402 pp  @Q5
 The rule REACTS: unemployment FALLS and the policy rate FALLS. ⭑ DERIVED from the three
 numbers above, never asserted — this sentence was hardcoded until M6 STAGE 3 and
 gate G4 falsified it while the numbers themselves stayed correct.

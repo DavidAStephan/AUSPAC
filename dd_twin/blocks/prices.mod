@@ -1046,13 +1046,24 @@ model;
   // own VISIBLE /100. That is strictly better under the two-unit-class rule than one 100 in
   // front -- the bridge is now attached to each term that needs it, and no term that does not
   // need one has one. res_AU_PQ_C is FRACTION to match; prices.m reports it in both.
+  // ⭑⭑⭑ LADDER ROW 2.2 / STAGE 3b (2026-09-03, PREREG_2_2_STAGE_3B_AU_PQ_REPOINT.md): THE TWIN's CPI
+  // IS PRODUCTION's HEADLINE pi_au (au_pac.mod:2293), the object the certified cpi_inflation_* legs
+  // measure (§1.-272). AU_PI_AU is PERCENT (STAGE 3a), so /100 is the ONE visible bridge and the only
+  // term. TWO repairs land in this line: the AGGREGATE (food, energy, rent join the core) and the AR
+  // OBJECT (AU_PI_C carries au_pc_rho*AU_PI_C(-1), lagged CORE, where the law below carried lagged
+  // HEADLINE). ⛔ OBJECT REPAIR, MAGNITUDE NOT PROMISED. [superseded 2026-09-03, before this line ever
+  // landed: the L22A archive read 'the core still routes 21.62 % of its weight through the FROZEN
+  // AU_PI_M until T5 lands with Phase 3 (§1.-285)' -- row 2.1 LANDED first under R8 (§1.-289), so the
+  // core's import leg reads the LIVE composite here.]
   [name='AU_CPI']
-  diff(log(AU_PQ)) = au_pc_rho*diff(log(AU_PQ(-1)))
-  + (1 - au_pc_rho)*( (1 - au_pc_omega)*( au_pc_w_nm*diff(log(AU_PQ_NM))
-                                        + au_pc_w_nmk*AU_PI_G/100 )
-                      + au_pc_omega*AU_PI_M/100 )
-  + au_pc_gst*AU_TAU_GST_GAP/100
+  diff(log(AU_PQ)) = AU_PI_AU/100
   + res_AU_PQ_C;
+  // [superseded 2026-09-03, STAGE 3b] the pi_c-SHAPED law that stood here from PQ1 (§1.-256) to STAGE 3a:
+  //   diff(log(AU_PQ)) = au_pc_rho*diff(log(AU_PQ(-1)))
+  //   + (1 - au_pc_rho)*( (1 - au_pc_omega)*( au_pc_w_nm*diff(log(AU_PQ_NM)) + au_pc_w_nmk*AU_PI_G/100 )
+  //                       + au_pc_omega*AU_PI_M/100 )
+  //   + au_pc_gst*AU_TAU_GST_GAP/100 + res_AU_PQ_C;
+  // It lives on, in production's own PERCENT units and with the lagged-CORE AR term, as AU_PI_C below.
   // ======================================================================
 
   // ======================================================================

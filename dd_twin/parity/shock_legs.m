@@ -88,7 +88,9 @@ LEGS = {
 % SHADOW: {certified column, label, fn} for a NULL leg -- PRINTED beside the NULL row, never scored.
 % ⭑ LADDER ROW 2.1 (2026-09-03, PREREG_2_1_PI_M_THETA_RER_JOINT.md §1.3): the CORE read. The
 % certified cpi_inflation_* columns are production's HEADLINE pi_au (make_shock_csvs.m:22); the
-% twin's AU_PQ law is pi_c-SHAPED (CORE) until row 2.2 repoints it to AU_PI_AU. §1.-272 measured
+% twin's AU_PQ law WAS pi_c-SHAPED (CORE) until row 2.2 / STAGE 3b (2026-09-03) repointed it to
+% AU_PI_AU -- from then on the scored leg is the HEADLINE and this shadow is the CORE beside it,
+% which is what makes the two readable apart. §1.-272 measured
 % on a production run that on eps_tot_perm the headline's +0.1965 @Q1 is food + energy while
 % production's CORE pi_c is -0.0610 @Q1 and negative thereafter. So both batteries PRINT AU_PI_C
 % (PERCENT, production's own class; no bridge) beside the two scored CPI legs, REPORTED NOT

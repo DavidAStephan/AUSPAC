@@ -1488,10 +1488,12 @@ end
 ag_src = fileread('prices.mod');
 ag_cpi = regexp(ag_src, '\[name=''AU_CPI''\].*?;', 'match', 'once');
 assert(~isempty(ag_cpi), 'prices STAGE 3a (AG-C9): could not locate the AU_CPI equation');
-assert(~isempty(strfind(ag_cpi, 'diff(log(AU_PQ(-1)))')) && isempty(strfind(ag_cpi, 'AU_PI_AU')), ...
-    ['prices STAGE 3a (AG-C9): AU_CPI has already been repointed. This stage is meant to be ' ...
-     'ADDITIVE and INERT; if AU_CPI reads AU_PI_AU then this is STAGE 3b and its prediction ' ...
-     'of 0 legs moved is FALSE.']);
+% ⭑ LADDER ROW 2.2 / STAGE 3b (2026-09-03): AG-C9 INVERTS. From STAGE 3a to row 2.1 it asserted AU_CPI
+% does NOT read AU_PI_AU (the inertness claim); from STAGE 3b it asserts AU_CPI DOES, and no longer reads
+% the lagged HEADLINE. Either direction can be seen to fail (CONTROL 3b-C1).
+assert(~isempty(strfind(ag_cpi, 'AU_PI_AU')) && isempty(strfind(ag_cpi, 'diff(log(AU_PQ(-1)))')), ...
+    ['prices STAGE 3b (3b-C1 / AG-C9''): AU_CPI does not read AU_PI_AU, or still reads the lagged headline ' ...
+     'diff(log(AU_PQ(-1))). The repoint did not take in prices.mod.']);
 
 % ---- the histories. ⛔ residuals DECLARED but identically ZERO (the res_AU_PI_IB idiom).
 dpqnm_pct = [NaN; 100*diff(log(dbase.AU_PQ_NM.data))];      % PERCENT, production's class
@@ -2446,12 +2448,13 @@ fclose(fid);
 % already and the three PERCENT inputs each carry their own visible /100. If this construction and
 % the equation ever disagree on a bridge, CONTROL PQ1-F below is what says so.
 pcq   = [NaN; diff(log(dbase.AU_PQ.data))];       % CPI inflation, FRACTION per quarter
-pnmq  = [NaN; diff(log(dbase.AU_PQ_NM.data))];    % VA-deflator inflation, FRACTION per quarter
-rhs_c = pval('au_pc_rho')*[NaN; pcq(1:end-1)] ...
-      + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*pnmq ...
-                                  + pval('au_pc_w_nmk')*dbase.AU_PI_G.data/100 ) ...
-                                  + pval('au_pc_omega')*dbase.AU_PI_M.data/100 ) ...
-      + pval('au_pc_gst')*dbase.AU_TAU_GST_GAP.data/100;
+% ⭑⭑⭑ LADDER ROW 2.2 / STAGE 3b (2026-09-03): the law is diff(log(AU_PQ)) = AU_PI_AU/100 + res_AU_PQ_C,
+% so the residual is the CPI's log difference minus production's HEADLINE aggregate (PERCENT -> /100).
+% [superseded] rhs_c was the pi_c-shaped RHS (au_pc_rho on the lagged headline, the VA/govt/import
+% legs and the GST leg, each /100); that law lives on as AU_PI_C, built above, whose residual is zero
+% on history by construction -- so res_AU_PQ_C now carries ONLY the wedge between the data CPI and
+% the ported aggregate (food, energy, rent components included).
+rhs_c = dbase.AU_PI_AU.data/100;
 resc  = pcq - rhs_c;
 dbase.res_AU_PQ_C = dseries(resc, dbase.dates(1), 'res_AU_PQ_C');
 
@@ -2470,9 +2473,9 @@ assert(chk_c < 1e-12, ['prices PQ1-F FIRED: the constructed res_AU_PQ_C does not
 mean_c = mean(resc(fin_c));  std_c = std(resc(fin_c));
 assert(std_c > 0, 'prices PQ1-G FIRED: res_AU_PQ_C has zero variance — AU_CPI is an identity');
 fprintf(['PQ1 prices: res_AU_PQ_C built from the law (FRACTION units). mean %+.8f = %+.6f %%/q ' ...
-         '(PREREG P4 predicted +0.0232 +/- 0.010 %%/q), sd %+.6f %%/q, long-run CPI-inflation ' ...
-         'equivalent %+.6f %%/q; reconstruction %.3e\n'], mean_c, 100*mean_c, 100*std_c, ...
-         100*mean_c/(1 - pval('au_pc_rho')), chk_c);
+         '(STAGE 3b: the wedge data-CPI minus AU_PI_AU/100; [superseded] PREREG P4''s +0.0232 +/- 0.010 %%/q ' ...
+         'was the pi_c-shaped law''s residual), sd %+.6f %%/q; reconstruction %.3e\n'], mean_c, 100*mean_c, ...
+         100*std_c, chk_c);
 % ======================================================================
 
 % ⚠ THE COMPOSITE TARGET'S OWN EQUATION MUST BE CHERRYPICKED EXPLICITLY (§1.-74).

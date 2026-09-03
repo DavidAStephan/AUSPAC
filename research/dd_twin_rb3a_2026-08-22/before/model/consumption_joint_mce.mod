@@ -2143,7 +2143,7 @@ model;
 	[blockname='',name='AU_PI_W_M']
 	AU_PI_W_M =  au_rho_wm*AU_PI_W_M(-1)+diff(log(AU_W))*100*(1-au_rho_wm)+au_theta_wm*100*(diff(log(AU_IB_M))-AU_DLN_KM)+res_AU_PI_W_M;
 	[blockname='',name='AU_PQ']
-	diff(log(AU_PQ)) =  au_pc_rho*diff(log(AU_PQ(-1)))+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_NM))*au_pc_w_nm+au_pc_w_nmk*AU_PI_G/100)+AU_PI_M*au_pc_omega/100)+AU_TAU_GST_GAP*au_pc_gst/100+res_AU_PQ_C;
+	diff(log(AU_PQ)) =  AU_PI_AU/100+res_AU_PQ_C;
 	[blockname='',name='AU_PQ_NM_CYC']
 	AU_PQ_NM_CYC =  AU_PQ_NM_CYC(-1)+100*diff(log(AU_PQ_NM))-au_piss_au;
 	[blockname='',name='AU_P_QNM_L']
@@ -2187,7 +2187,7 @@ model;
 	[blockname='',name='AU_P_FOOD_L']
 	AU_P_FOOD_L =  au_piss_au+AU_P_FOOD_L(-1)+AU_PI_AU_FOOD-AU_PIBAR;
 	[blockname='',name='AU_PI_C']
-	AU_PI_C =  AU_TAU_GST_GAP*au_pc_gst+au_pc_rho*AU_PI_C(-1)+(1-au_pc_rho)*(AU_PI_M*au_pc_omega+(1-au_pc_omega)*(au_pc_w_nmk*AU_PI_G+diff(log(AU_PQ_NM))*100*au_pc_w_nm))+res_AU_PI_C;
+	AU_PI_C =  au_pc_rho*AU_PI_C(-1)+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_NM))*100*au_pc_w_nm+au_pc_w_nmk*AU_PI_G)+AU_PI_M*au_pc_omega)+AU_TAU_GST_GAP*au_pc_gst+res_AU_PI_C;
 	[blockname='',name='AU_PI_AU_CORE']
 	AU_PI_AU_CORE =  AU_PI_C+res_AU_PI_AU_CORE;
 	[blockname='',name='AU_PI_AU']
