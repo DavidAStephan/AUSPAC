@@ -810,6 +810,96 @@ dbase.AU_P_IB_L      = dseries(pibl,    dbase.dates(1), 'AU_P_IB_L');
 dbase.res_AU_PI_IB   = dseries(zeros(size(pib)), dbase.dates(1), 'res_AU_PI_IB');
 dbase.AU_P_IB_STAR_L = dseries(pibstar, dbase.dates(1), 'AU_P_IB_STAR_L');
 % ======================================================================
+% ⭑⭑⭑ LADDER ROW 2.3a (2026-09-03) -- PRODUCTION'S HOUSING-INVESTMENT DEFLATOR FAMILY [IH].
+% Prereg research/ecb_ladder_2026-09-02/PREREG_2_3A_PI_IH_FAMILY.md. Built HERE, after the composite
+% and AU_P_M_L it reads, above every dyn_ols/NLS call (trap 17). The pib recursion above is the
+% template, term for term, with production's pi_ih coefficients READ via pprod.
+port_pih = struct('au_rho_pih',    pprod('rho_pih'), ...
+                  'au_alpha_pih',  pprod('alpha_pih'), ...
+                  'au_beta_pih_m', pprod('beta_pih_m'), ...
+                  'au_pih_wq',     pprod('omega_pih'), ...
+                  'au_b_ecm_pih',  pprod('b_ECM_pih'));
+fn_pih = fieldnames(port_pih);
+for k = 1:numel(fn_pih), set_param_value(fn_pih{k}, port_pih.(fn_pih{k})); end
+% ⭐ CONTROL 2.3a-C1 -- every coefficient equals production's to 1e-12, AND the import leg is NEGATIVE.
+for k = 1:numel(fn_pih)
+    assert(abs(pval(fn_pih{k}) - port_pih.(fn_pih{k})) < 1e-12, 'prices ROW 2.3a (C1): %s did not take', fn_pih{k});
+end
+assert(port_pih.au_beta_pih_m < 0, ...
+    'prices ROW 2.3a (C1): production''s beta_pih_m is %+.6f, not NEGATIVE -- the sign this port asserts', port_pih.au_beta_pih_m);
+assert(port_pih.au_pih_wq > 0 && port_pih.au_pih_wq < 1, 'prices ROW 2.3a (C1): omega_pih = %.6f is not interior', port_pih.au_pih_wq);
+% ⭐ CONTROL 2.3a-C5 -- Check D / §8.8, both directions, over the LIVE parameter list.
+all_pn_h = pnames();
+for k = 1:numel(fn_pih)
+    for j = 1:numel(all_pn_h)
+        if strcmp(all_pn_h{j}, fn_pih{k}), continue; end
+        assert(isempty(strfind(all_pn_h{j}, fn_pih{k})) && isempty(strfind(fn_pih{k}, all_pn_h{j})), ...
+            'prices ROW 2.3a (C5): %s and %s are in a SUBSTRING relation (Check D). Rename one.', fn_pih{k}, all_pn_h{j});
+    end
+end
+% [IH-star] au_pac.mod:2320 on two EXISTING launch-based levels; NaN where either is (§8.4).
+pihstar = port_pih.au_pih_wq*pqnml + (1 - port_pih.au_pih_wq)*pml;
+% the pi_ih law and its LEVEL accumulator (au_pac.mod:3069, :2317), ONE recursion; the mask is the
+% set of quarters where EVERY input is evaluable (the composite, AU_PIBAR, non-mining VA inflation,
+% the star level) -- the whole series, not the region a loop wrote (§6).
+finh = isfinite(Mp) & isfinite(Bq) & isfinite(dpq) & isfinite(pihstar);
+i0h  = find(finh, 1);
+assert(~isempty(i0h) && i0h >= i0n, 'prices ROW 2.3a: the pi_ih launch (%d) precedes the composite''s (%d)', i0h, i0n);
+wbar_h = 1 - port_pih.au_rho_pih - port_pih.au_alpha_pih - port_pih.au_beta_pih_m;
+pih  = nan(size(Bq)); pih(1:i0h)  = Bq(i0h);          % a PERCENT rate with SS = pibar: seeds at AU_PIBAR
+pihl = nan(size(Bq)); pihl(1:i0h) = pihstar(i0h);     % ECM-ZERO-AT-LAUNCH (§8.3), NOT launch-zero
+pih0 = pih;                                            % the no-ECM twin, for 2.3a-C4
+necm_h = 0;
+for t = i0h+1:numel(Bq)
+    if finh(t)
+        gap = pihstar(t-1) - pihl(t-1);
+        if ~isfinite(gap), gap = 0; necm_h = necm_h + 1; end
+        pih(t)  = port_pih.au_rho_pih*pih(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) ...
+                  + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*gap;
+        pihl(t) = pihl(t-1) + (pih(t) - Bq(t)) + port_pib.au_piss_au;
+        pih0(t) = port_pih.au_rho_pih*pih0(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) + wbar_h*Bq(t);
+    else
+        pih(t) = pih(t-1); pihl(t) = pihl(t-1); pih0(t) = pih0(t-1);
+    end
+end
+pih(~finh) = NaN; pihl(~finh) = NaN; pih0(~finh) = NaN; pihstar(~isfinite(pihstar)) = NaN;   % §8.4: never a carried value
+% ⭐ CONTROL 2.3a-C3 -- the ECM gap is EXACTLY 0 at launch and MOVES afterwards (A-C2/A-C3 pair).
+assert(abs(pihstar(i0h) - pihl(i0h)) < 1e-12 && necm_h == 0, ...
+    'prices ROW 2.3a (C3): the IH ECM gap is %.3e at launch (non-finite in %d quarters)', abs(pihstar(i0h) - pihl(i0h)), necm_h);
+gap_h = pihstar(finh) - pihl(finh);
+assert(max(gap_h) - min(gap_h) > 1e-8, 'prices ROW 2.3a (C3): the IH ECM gap does not move (range %.3e)', max(gap_h) - min(gap_h));
+% ⭐ CONTROL 2.3a-C4 -- the ECM leg BITES: with it and without it differ.
+ecm_bite_h = max(abs(pih(finh) - pih0(finh)));
+assert(ecm_bite_h > 1e-10, 'prices ROW 2.3a (C4): AU_PI_IH is unchanged by its ECM leg (max |diff| %.3e)', ecm_bite_h);
+% ⭐ CONTROL 2.3a-C2 -- each history satisfies its own written law over the WHOLE evaluable range.
+chk_h1 = nan(size(Bq)); chk_h2 = nan(size(Bq)); chk_h3 = nan(size(Bq));
+for t = i0h+1:numel(Bq)
+    if finh(t) && finh(t-1)
+        chk_h1(t) = pih(t) - (port_pih.au_rho_pih*pih(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) ...
+                    + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*(pihstar(t-1) - pihl(t-1)));
+        chk_h2(t) = pihl(t) - (pihl(t-1) + (pih(t) - Bq(t)) + port_pib.au_piss_au);
+    end
+    if isfinite(pihstar(t))
+        chk_h3(t) = pihstar(t) - (port_pih.au_pih_wq*pqnml(t) + (1 - port_pih.au_pih_wq)*pml(t));
+    end
+end
+assert(max(abs([chk_h1(isfinite(chk_h1)); chk_h2(isfinite(chk_h2)); chk_h3(isfinite(chk_h3))])) < 1e-12, ...
+    'prices ROW 2.3a (C2): an [IH] history breaks its own law (%.3e / %.3e / %.3e)', ...
+    max(abs(chk_h1(isfinite(chk_h1)))), max(abs(chk_h2(isfinite(chk_h2)))), max(abs(chk_h3(isfinite(chk_h3)))));
+% ⭐ CONTROL 2.3a-C6 -- RULE 15 in the block: all four names in prices.mod AND in the cherrypick list.
+for nm = {'AU_PI_IH', 'AU_P_IH_L', 'AU_P_IH_STAR_L', 'AU_P_C_L'}
+    assert(~isempty(regexp(fileread('prices.mod'), ['\[name=''' nm{1} '''\]'], 'once')), 'prices ROW 2.3a (C6): %s has no equation in prices.mod', nm{1});
+    assert(numel(strfind(fileread([mfilename('fullpath') '.m']), ['''' nm{1} ''''])) >= 2, ...
+        ['prices ROW 2.3a (C6): %s is not in this file''s cherrypick list -- aggregate() would resolve it ' ...
+         'EXOGENOUS-FROM-DBASE and "0 legs moved" would be the failure mode wearing the prediction. RULE 15.'], nm{1});
+end
+dbase.AU_PI_IH       = dseries(pih,     dbase.dates(1), 'AU_PI_IH');
+dbase.AU_P_IH_L      = dseries(pihl,    dbase.dates(1), 'AU_P_IH_L');
+dbase.AU_P_IH_STAR_L = dseries(pihstar, dbase.dates(1), 'AU_P_IH_STAR_L');
+dbase.res_AU_PI_IH   = dseries(zeros(size(pih)), dbase.dates(1), 'res_AU_PI_IH');
+pih_std = std(pih(finh)); pihl_rng = max(pihl(finh)) - min(pihl(finh));
+% ======================================================================
+% ======================================================================
 
 % ======================================================================
 % ⭑⭑⭑ STAGE 1 — THE MINING VA DEFLATOR (2026-09-02). au_pac.mod:2453 and :2405.
@@ -1439,6 +1529,27 @@ dbase.AU_PI_AU_CORE     = dseries(picore, dbase.dates(1), 'AU_PI_AU_CORE');
 dbase.AU_PI_AU          = dseries(piau,   dbase.dates(1), 'AU_PI_AU');
 dbase.res_AU_PI_C       = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_C');
 dbase.res_AU_PI_AU_CORE = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_AU_CORE');
+% ⭑⭑⭑ LADDER ROW 2.3a -- production's p_C_level (au_pac.mod:2297) on STAGE 3a's AU_PI_C, built HERE
+% because pic exists only from this point. LAUNCH-ZERO at AU_PI_C's first finite quarter (no ECM
+% reader in the twin; its future reader is the difference AU_P_IH_L - AU_P_C_L). NaN where the law
+% is not evaluable (§8.4). Residual-free; Check H reads it against the joint equation.
+i0pc = find(isfinite(pic) & isfinite(Bq), 1);
+pcl  = nan(size(Bq)); pcl(i0pc) = 0;
+for t = i0pc+1:numel(Bq)
+    if isfinite(pic(t)) && isfinite(Bq(t)) && isfinite(pcl(t-1))
+        pcl(t) = pcl(t-1) + (pic(t) - Bq(t)) + port_pib.au_piss_au;
+    else
+        pcl(t) = NaN;
+    end
+end
+chk_pc = nan(size(Bq));
+for t = i0pc+1:numel(Bq)
+    if isfinite(pcl(t)) && isfinite(pcl(t-1)), chk_pc(t) = pcl(t) - (pcl(t-1) + (pic(t) - Bq(t)) + port_pib.au_piss_au); end
+end
+assert(max(abs(chk_pc(isfinite(chk_pc)))) < 1e-12, 'prices ROW 2.3a (C2): AU_P_C_L breaks its own law (%.3e)', max(abs(chk_pc(isfinite(chk_pc)))));
+assert(max(pcl(isfinite(pcl))) - min(pcl(isfinite(pcl))) > 1e-8, 'prices ROW 2.3a (C2): AU_P_C_L does not accumulate');
+dbase.AU_P_C_L = dseries(pcl, dbase.dates(1), 'AU_P_C_L');
+pcl_rng = max(pcl(isfinite(pcl))) - min(pcl(isfinite(pcl)));
 
 % ⭐ CONTROL AG-C1 -- AU_PI_C satisfies its own law on the FULL series.
 ag1 = nan(size(Bq));
@@ -1968,6 +2079,25 @@ end
 incp = fullfile('prices','model','pac-expectations','pac_pq-expression.inc');
 if isfile(incp), fprintf(fid, '\nunrolled PAC expectation:\n%s\n', fileread(incp)); end
 fprintf(fid, '\npac.print on the composite target succeeded: %s\n', string(pacprint_ok));
+fprintf(fid, '\n=== LADDER ROW 2.3a (2026-09-03): THE HOUSING-INVESTMENT DEFLATOR FAMILY + p_C_level [IH] ===\n');
+fprintf(fid, '  au_pac.mod:3069 pi_ih               -> AU_PI_IH        (PARTIAL: piQ -> 100*dlog(AU_PQ_NM), the STEP 1 ruling)\n');
+fprintf(fid, '  au_pac.mod:2317 def_p_IH_level      -> AU_P_IH_L       (PORT, ECM-zero-at-launch base)\n');
+fprintf(fid, '  au_pac.mod:2320 def_p_IH_star_level -> AU_P_IH_STAR_L  (SUBST: 96.26 %% of it is the ruled DFD-IPD substitute)\n');
+fprintf(fid, '  au_pac.mod:2297 def_p_C_level       -> AU_P_C_L        (PORT, launch-zero, on STAGE 3a''s AU_PI_C)\n');
+fprintf(fid, '  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod (READ from model_object.json, never typed):\n');
+fprintf(fid, '  %-20s = %+.16g   <- production rho_pih     (PORTED)\n',    'au_rho_pih',    pval('au_rho_pih'));
+fprintf(fid, '  %-20s = %+.16g   <- production alpha_pih   (PORTED; LIVE and material, PHASE E''s open decision settled by the piQ ruling)\n', 'au_alpha_pih', pval('au_alpha_pih'));
+fprintf(fid, '  %-20s = %+.16g   <- production beta_pih_m  (PORTED; NEGATIVE, asserted -- a sign no magnitude gate catches)\n', 'au_beta_pih_m', pval('au_beta_pih_m'));
+fprintf(fid, '  %-20s = %+.16g   <- production omega_pih   (PORTED)\n', 'au_pih_wq',    pval('au_pih_wq'));
+fprintf(fid, '  %-20s = %+.16g   <- production b_ECM_pih   (PORTED)\n', 'au_b_ecm_pih', pval('au_b_ecm_pih'));
+fprintf(fid, '  UNITS: PERCENT throughout, NO bridge -- the [C]/[E] family convention.\n');
+fprintf(fid, '  CONTROLS: C1 five coefficients to 1e-12 + beta_pih_m < 0 PASS; C2 four laws to 1e-12 PASS; C3 IH ECM gap 0 at launch, range %.4e PASS;\n', max(gap_h) - min(gap_h));
+fprintf(fid, '            C4 ECM bites (max |with - without| %.4e) PASS; C5 Check D sweep PASS; C6 RULE 15 PASS.\n', ecm_bite_h);
+fprintf(fid, '    std(AU_PI_IH) = %.6e   range(AU_P_IH_L) = %.6e   range(AU_P_C_L) = %.6e\n', pih_std, pihl_rng, pcl_rng);
+fprintf(fid, '  ⛔ INERT BY DESIGN: nothing outside [IH] reads any of the four. The reader is row 2.3b''s a_ih_pnew leg on the\n');
+fprintf(fid, '     dwelling target, and dwelling.m runs at PILOT 7a, BEFORE this block builds these histories (the §8.5 class):\n');
+fprintf(fid, '     2.3b owns that ordering decision. 0 of 145 legs moving is this stage''s PREDICTION, evidence only once the\n');
+fprintf(fid, '     dimension triple and Check S say the four equations are IN the joint model (§8.9).\n');
 fprintf(fid, '\n=== M6 STAGE 8 ITEM C: THE BUSINESS-INVESTMENT DEFLATOR PAIR ===\n');
 fprintf(fid, '  au_pac.mod:3067 pi_ib          -> AU_PI_IB   (the ECM leg is WRITTEN, STAGE A 2026-09-01)\n');
 fprintf(fid, '  au_pac.mod:2310 def_p_IB_level -> AU_P_IB_L  (PORT)\n');
@@ -2359,6 +2489,9 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % ---- M6 STAGE 8 ITEM C: the BI-deflator pair. RULE 15 -- the names go in THIS list
      ... % in the SAME EDIT as the equations, which is the lesson the block below records twice.
      'AU_PI_IB', 'AU_P_IB_L', ...
+     ... % ---- LADDER ROW 2.3a: the housing-investment deflator family + p_C_level. RULE 15 -- the four
+     ... % names go in THIS list in the SAME EDIT as the equations (CONTROL 2.3a-C6 asserts it).
+     'AU_PI_IH', 'AU_P_IH_L', 'AU_P_IH_STAR_L', 'AU_P_C_L', ...
      ... % ---- M6 STAGE 8 ITEM E: the two remaining price-level accumulators. RULE 15 again.
      'AU_P_M_L', 'AU_P_STAR_L', ...
      ... % ---- T9 TRANCHE 2 [F]: the two nominal expenditure levels. RULE 15 a third time.

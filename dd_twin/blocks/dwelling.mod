@@ -420,9 +420,12 @@ model;
   // production's RAW loadings. The retired a_ih_uc_w carried a /100 ONLY for AU_I_GAP.
   // ⛔ a_ih_pnew STAYS ABSENT AND DISCLOSED: it needs the dwelling DEFLATOR
   // (p_IH_level - p_C_level), which is P69's own OPEN question and is NOT the house-price
-  // index P69 cleared -- the M6 driver warns in as many words against conflating them, and
-  // both p_IH_level and p_C_level are among the seven production deflator LEVELS measured
-  // absent from the twin (STAGE7_SCOPING.md §1).
+  // index P69 cleared -- the M6 driver warns in as many words against conflating them.
+  // [superseded 2026-09-03, ladder row 2.3a] "both p_IH_level and p_C_level are among the seven
+  // production deflator LEVELS measured absent from the twin (STAGE7_SCOPING.md §1)" -- TRUE until
+  // row 2.3a: prices.mod [IH] now carries AU_P_IH_L and AU_P_C_L (and AU_PI_IH, AU_P_IH_STAR_L).
+  // The leg is STILL absent here for an ORDERING reason: this block runs at PILOT 7a and those
+  // histories are built at 7c, so the leg cannot be written until row 2.3b resolves that (§8.5).
   AU_IH_TARGET_tmp = AU_IH_O + au_ih_uc*AU_UC_H_GAP + a_ih_hd_w*AU_HD_GAP + au_ih_ph*AU_PH_GAP;
 
   // The PAC host. The b3_ih-analogue short-run demand leg is kept and ESTIMATED:
@@ -466,7 +469,9 @@ model;
   // so if production ever splits them the twin follows without an edit.
   // ⛔ b_ph_ih's Tobin-Q leg is STILL NOT PORTED and is now the ONLY absent host leg: it is
   // ZERO in the compiled model (b_ph_ih = 0, zeroed when the relative-price channel moved to
-  // the target) AND one of its two objects, p_IH_level - p_C_level, does not exist in the twin.
+  // the target) AND [superseded 2026-09-03, ladder row 2.3a: "one of its two objects, p_IH_level - p_C_level,
+  // does not exist in the twin" -- BOTH now exist as AU_P_IH_L and AU_P_C_L in prices.mod [IH]; what
+  // remains true is that b_ph_ih = 0 in the compiled model, which alone licenses the drop].
   // §6 trap 11 licenses DROPPING rather than writing out precisely when both conditions hold.
   + au_ih_ceg*AU_DLN_PH(-1)
   + res_AU_IH;

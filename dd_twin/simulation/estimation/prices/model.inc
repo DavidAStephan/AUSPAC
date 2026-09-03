@@ -31,6 +31,18 @@ AU_PI_IB = au_rho_pib*AU_PI_IB(-1)+AU_PI_M*au_beta_pib_m+AU_PIBAR*(1-au_rho_pib-
 [name='AU_P_IB_L']
 AU_P_IB_L = AU_P_IB_L(-1)+AU_PI_IB-AU_PIBAR+au_piss_au;
 
+[name='AU_PI_IH']
+AU_PI_IH = au_rho_pih*AU_PI_IH(-1)+diff(log(AU_PQ_NM))*100*au_alpha_pih+AU_PI_M*au_beta_pih_m+AU_PIBAR*(1-au_rho_pih-au_alpha_pih-au_beta_pih_m)+au_b_ecm_pih*(AU_P_IH_STAR_L(-1)-AU_P_IH_L(-1))+res_AU_PI_IH;
+
+[name='AU_P_IH_L']
+AU_P_IH_L = au_piss_au+AU_P_IH_L(-1)+AU_PI_IH-AU_PIBAR;
+
+[name='AU_P_IH_STAR_L']
+AU_P_IH_STAR_L = au_pih_wq*AU_P_QNM_L+(1-au_pih_wq)*AU_P_M_L;
+
+[name='AU_P_C_L']
+AU_P_C_L = au_piss_au+AU_P_C_L(-1)+AU_PI_C-AU_PIBAR;
+
 [name='AU_P_M_L']
 AU_P_M_L = au_piss_au+AU_P_M_L(-1)+AU_PI_M-AU_PIBAR;
 

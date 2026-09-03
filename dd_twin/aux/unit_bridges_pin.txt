@@ -30,3 +30,8 @@ au_x_ag_val | w_x_ag_val | frac | frac | frac | frac | 1     | EXPECTED | ladder
 au_wm_ne   | w_m_ne     | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.1 (T5): the composite AU_PI_M's weight on AU_PI_M_NE, %/q on %/q both sides, no bridge (imports.mod)
 au_wm_e    | w_m_e      | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.1 (T5): the composite AU_PI_M's weight on AU_PI_M_E, %/q on %/q both sides, no bridge (imports.mod)
 au_pq_rer  | theta_rer  | frac | pct  | frac | pct  | 1     | EXPECTED | ladder row 2.1: the price host's RER/commodity EC leg. Production's LHS and gap are PERCENT; the twin's host is a log difference (FRACTION) and the regressor is the FOLD AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100, FRACTION -- both bridges cancel INSIDE the fold, so the coefficient is 1:1 (prices.mod [RER])
+au_rho_pih | rho_pih    | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih's own lag, %/q on %/q, no bridge (prices.mod [IH])
+au_alpha_pih | alpha_pih | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih on 100*dlog(AU_PQ_NM) (piQ substitute), %/q on %/q, no bridge
+au_beta_pih_m | beta_pih_m | pct | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih on the composite AU_PI_M, %/q on %/q, no bridge; NEGATIVE in production, asserted
+au_pih_wq  | omega_pih  | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: the star level's weight on AU_P_QNM_L vs AU_P_M_L, level on level, no bridge
+au_b_ecm_pih | b_ECM_pih | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih's EC speed on the level gap AU_P_IH_STAR_L - AU_P_IH_L, %/q on pct-level, factor 1 as b_ECM_pib

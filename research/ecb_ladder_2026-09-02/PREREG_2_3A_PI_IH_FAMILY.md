@@ -71,3 +71,14 @@ Twin (`prices.mod`, the `[C]`/`[E]` family idiom, every term PERCENT, no bridge)
 5. Check **H** disagrees with any of the four ⇒ fix the construction (the flat-fill class first), never a pin.
 
 Battery **`L23A`**; on green: `refresh_before.sh L23A`, pins, closing pass **`L23B`**. Ledger row 2.3 → IN-PROGRESS (2.3a LANDED / 2.3b OPEN with the ordering decision named) with the register entry in the same commit.
+
+---
+
+# OUTCOME — **LANDED.** Battery `L23A` (0 aborts), closing pass `L23B`. Register §1.-291.
+
+- **2.3a-P1 EXACT:** `endo 362 (aux 66) | exo 121 | param 723 | mod_sha1 e24c88a3244f`.
+- **2.3a-P2 CONFIRMED FOR THE RIGHT REASON:** 0 of 145 legs moved, WITH Check S PASS, the triple +4/+1/+5 and the four names compiled into `consumption_joint.mod` (8 hits). 2.3a-C8 read as required.
+- **2.3a-P3 / C7:** PILOT ALL PASS; BGP walls; PF PASS; `pf_termpe: AU_PQ_NM ... gObs +1.3509e-02 -> NOMINAL (distance 0.604, p 1.27177)` byte-identical to L22C.
+- ⚠ **2.3a-P4 WRONG BY MY OWN ARITHMETIC, THE RESULT RIGHT:** coverage 147 → **149**, not 150. The prediction listed two PORT rows (`def_p_IH_level`, `def_p_C_level`) and wrote +3. The row-by-row adjudication in `coverage_map_pin.txt` is unchanged and correct.
+- **2.3a-P5:** Check H PASS; Check V PASS; Check BR backlog unchanged (five rows registered); Check T fired on ONE site (the `dwelling.mod:427` `[superseded]` quotation) — adjudicated SUPERSEDED; Check U on the triple — RDP updated; Check C one-time regeneration; RB3A K0 refreshed by `refresh_before.sh L23A`.
+- Controls C1–C6 PASS in-block: C3 IH ECM gap 0 at launch, range 4.5970; C4 ECM bites; std(AU_PI_IH) 0.2346, range(AU_P_IH_L) 73.49, range(AU_P_C_L) 75.09.
