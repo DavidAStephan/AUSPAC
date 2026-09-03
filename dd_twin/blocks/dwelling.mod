@@ -446,7 +446,14 @@ model;
   // a_ih_pnew (dwelling.m READS it, and its 2.3b-C4 guard asserts the regressor is fraction-scaled).
   // The mint does not see this leg (Design II is data-independent, §1.-267): it enters through the
   // ECM term and the target's law, exactly as au_ih_uc / au_ih_ph did at M6 STAGE 7 STEP B.
-  AU_IH_TARGET_tmp = AU_IH_O + au_ih_uc*AU_UC_H_GAP + a_ih_hd_w*AU_HD_GAP + au_ih_ph*AU_PH_GAP
+  // ⭐ LADDER ROW 1.9 (2026-09-03, T20, register §1.-301): the three M6-STEP-B legs read their
+  // gaps at (-1). Production's ih_hat (au_pac.mod:2192) reads EVERY regressor at (-1) --
+  // uc_h_gap(-1), hd_gap(-1), ph_gap(-1) beside the a_ih_pnew leg that row 2.3b already ported
+  // at (-1); AU_IH_O reads AU_ELS_L(-1). TIMING ONLY: the static composite FORM stays (row 1.4,
+  // T2), the belief form AU_IH_HAT is untouched, the dbase history stays the belief form (Zimic;
+  // Check H's ZIMIC row on this target is OWNED by this row), and dwelling.m's CONTROL 2.3b-C3
+  // evaluates the LAGGED live law so it still measures the law the joint model runs.
+  AU_IH_TARGET_tmp = AU_IH_O + au_ih_uc*AU_UC_H_GAP(-1) + a_ih_hd_w*AU_HD_GAP(-1) + au_ih_ph*AU_PH_GAP(-1)
                    - au_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100);
 
   // The PAC host. The b3_ih-analogue short-run demand leg is kept and ESTIMATED:

@@ -267,7 +267,17 @@ model;
   [name='AU_IB_NM_TARGET']
   AU_IB_NM_TARGET = AU_IB_NM_O + au_binv_hat_w*AU_IB_NM_HAT;
 
-  // ⛔ THE LIVE TARGET, unchanged from what this block has always shipped. The rename IS
+  // ⭐ LADDER ROW 1.9 (2026-09-03, T20, register §1.-301): the user-cost leg reads AU_RKB_GAP(-1).
+  // Production's ib_hat (au_pac.mod:2147) reads BOTH its regressors at (-1) -- ln_QN_nm_cyc(-1)
+  // and rKB_hat(-1) -- and its host reads ib_hat(-1), so the user cost reaches the ECM term two
+  // quarters late; here AU_IB_NM_O already reads AU_ELS_L(-1) and the host reads the target at
+  // (-1), so only this leg was a quarter EARLY (row 1.7 disclosed it; this row pays it). TIMING
+  // ONLY: the static composite FORM stays (row 1.4 measured that an AR-form conversion on a
+  // static target double-counts the host's persistence, T2), the belief form AU_IB_NM_HAT above
+  // is untouched (the mint may change only its run stamp, CONTROL C2), and the dbase history is
+  // the belief form by design (Zimic; Check H's ZIMIC row on this target is OWNED by this row).
+  // ⛔ THE LIVE TARGET, [superseded 2026-09-03, row 1.9: `unchanged from what this block has always
+  // shipped` -- the user-cost leg's TIMING changed at row 1.9; the form did not]. The rename IS
   // NECESSARY here, not caution: production's LIVE ib_hat loads POTENTIAL (ln_QN_nm_cyc,
   // au_pac.mod:2147), NOT the gap -- only the BELIEF form loads gaps. AU_IB_NM_O already
   // supplies the live scale from AU_ELS_L, and the host already carries production's short-run
@@ -275,7 +285,7 @@ model;
   // target too would DOUBLE-COUNT it. P48 measured that exact failure on consumption: it
   // "exploded to +3.35 % @Q60 and PARITY 1/2/3 walls failed" (consumption.mod:283).
   [name='AU_IB_NM_TARGET_LIVE', rename='AU_IB_NM_TARGET_tmp->AU_IB_NM_TARGET']
-  AU_IB_NM_TARGET_tmp = AU_IB_NM_O + sigma_nm_w*AU_RKB_GAP;
+  AU_IB_NM_TARGET_tmp = AU_IB_NM_O + sigma_nm_w*AU_RKB_GAP(-1);
 
   // The PAC host.
   // ⚠ THE DEMAND ACCELERATOR LIVES IN THE HOST, NOT IN THE TARGET, AND §1.-77 PUTS IT

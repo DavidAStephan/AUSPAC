@@ -1,4 +1,7 @@
 # NEXT SESSION PROMPT — the lowest OPEN row whose dependencies are LANDED or RULED: 1.9 (T20's lag), then 2.4c (`cg_k`), 2.7, 4b-M8/M9 (written 2026-09-03 late night after L27B, row 2.6 LANDED §1.-300)
+
+> **[superseded 2026-09-03 late night]** Row 1.9 LANDED in the same session (§1.-301). The live prompt is `NEXT_SESSION_PROMPT_24c.md` (row 2.4c next). This file is kept as the record of what row 1.9 was asked to do.
+
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-03 -->
 <!-- twin: endo 371 (aux 66) | exo 122 | param 736 | mod_sha1 8ef3f8fdb543 | COVERAGE 156/377 = 41.4 % | UNADJUDICATED 1 | register §1.-300 -->
 

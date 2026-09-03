@@ -368,8 +368,12 @@ dbase = equation.evaluate(dbase, {'AU_IH_TARGET'});
 % ZIMIC): this control does not switch it, it MEASURES the live law with the new leg beside it.
 pnew_gap = (dbase.AU_P_IH_L.data - dbase.AU_P_C_L.data)/100;                 % PERCENT - PERCENT, /100 -> FRACTION
 pnew_gap_l1 = [NaN; pnew_gap(1:end-1)];
-live_tgt = dbase.AU_IH_O.data + pval('au_ih_uc')*dbase.AU_UC_H_GAP.data + pval('a_ih_hd_w')*dbase.AU_HD_GAP.data ...
-         + pval('au_ih_ph')*dbase.AU_PH_GAP.data - pval('au_ih_pnew')*pnew_gap_l1;
+% ⭐ LADDER ROW 1.9 (T20): the live law reads its three gap legs at (-1) (dwelling.mod, production's
+% :2192 timing), so this control lags the same three series -- a control must see the law the joint
+% model runs (§6). Before row 1.9 the three were read contemporaneously here and in the .mod.
+r19_l1 = @(v) [NaN; v(1:end-1)];
+live_tgt = dbase.AU_IH_O.data + pval('au_ih_uc')*r19_l1(dbase.AU_UC_H_GAP.data) + pval('a_ih_hd_w')*r19_l1(dbase.AU_HD_GAP.data) ...
+         + pval('au_ih_ph')*r19_l1(dbase.AU_PH_GAP.data) - pval('au_ih_pnew')*pnew_gap_l1;
 in_pac = (dbase.dates >= rangePAC(1)) & (dbase.dates <= rangePAC(end));
 assert(all(isfinite(live_tgt(in_pac))), ...
     'dwelling ROW 2.3b (C3): the LIVE target law with the a_ih_pnew leg is not finite over the whole NLS range');

@@ -37,9 +37,11 @@ HEAD | AU_YH_DIS_REP | 8.530e-04 | consumption_joint.mod:2228. Same shape. It re
 #   pinned here. The histories are built by `equation.evaluate(dbase, {...})` INSIDE the block's
 #   namespace (dwelling.m:347, business_inv.m:253, consumption.m:598), so they can only ever
 #   encode the block law. This is the Zimic split working as designed.
-ZIMIC | AU_IB_NM_TARGET | 6.783e-01 | history satisfies business_inv.mod:268 `AU_IB_NM_O + au_binv_hat_w*AU_IB_NM_HAT` to 4.44e-16; joint consumption_joint.mod:1853 is the unfolded live law `AU_IB_NM_O + sigma_nm_w*AU_RKB_GAP`. ⚠ rel 1.49e-01 is the LARGEST wedge in the model and nobody owns it yet.
+# ---- RE-PINNED 2026-09-03, LADDER ROW 1.9 (L28A, §1.-301): the ceiling FALLS 6.783e-01 -> 4.708e-01 (rel 0.149 -> 0.103) -- the live law now reads AU_RKB_GAP(-1), production's timing, and its wedge to the belief-form history SHRINKS. The row is OWNED by row 1.9; the ceiling is re-pinned DOWN (a ratchet), the note kept. [was 6.783e-01]
+ZIMIC | AU_IB_NM_TARGET | 4.708e-01 | history satisfies business_inv.mod:268 `AU_IB_NM_O + au_binv_hat_w*AU_IB_NM_HAT` to 4.44e-16; joint consumption_joint.mod:1853 is the unfolded live law `AU_IB_NM_O + sigma_nm_w*AU_RKB_GAP`. ⚠ rel 1.49e-01 is the LARGEST wedge in the model and nobody owns it yet.
 ZIMIC | AU_HH_TARGET    | 1.054e-01 | history satisfies consumption.mod:547's BELIEF form (au_c_tw_i/_pi/_yh/_tau); joint consumption_joint.mod:1724 is the LIVE form (au_c_tw_*_live plus the beta_c* wealth/income legs). consumption.mod:551-556 documents the split in writing: putting the belief y-weight in the live target "creates a demand feedback production does not have" — measured at P48, consumption exploded to +3.35 % @Q60.
-ZIMIC | AU_IH_TARGET    | 3.996e-02 | history satisfies dwelling.mod:402 `AU_IH_O + au_ih_hat_w*AU_IH_HAT` to 2.20e-16; joint consumption_joint.mod:1949 is the unfolded live law (au_ih_uc*UC_H_GAP + a_ih_hd_w*HD_GAP + au_ih_ph*PH_GAP).
+# ---- RE-PINNED 2026-09-03, LADDER ROW 1.9 (L28A, §1.-301): the ceiling FALLS 3.996e-02 -> 2.349e-02 (rel 0.0091 -> 0.0063) -- the three M6-STEP-B legs read their gaps at (-1), production's :2192 timing; dwelling.m's 2.3b-C3 control evaluates the lagged law and prints the same 2.349e-02. Owned by row 1.9. [was 3.996e-02]
+ZIMIC | AU_IH_TARGET    | 2.349e-02 | history satisfies dwelling.mod:402 `AU_IH_O + au_ih_hat_w*AU_IH_HAT` to 2.20e-16; joint consumption_joint.mod:1949 is the unfolded live law (au_ih_uc*UC_H_GAP + a_ih_hd_w*HD_GAP + au_ih_ph*PH_GAP).
 
 # ── CONVENTION: the history is deliberately built to disagree ─────────────────────────────────
 # ⭐⭐ READ THIS ONE TWICE. The compiled equation defines the gap as the difference of two series
