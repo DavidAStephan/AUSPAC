@@ -1,6 +1,6 @@
 # workflow_sep2.md — THE AUSPAC ENTRY POINT. **THE TWIN'S CPI IS NOT WRONG-SIGNED. THE PARITY LEG COMPARES CORE AGAINST HEADLINE, AND THE FIX IS PRICED.**
 
-<!-- repo-head: HEADHASH, tree CLEAN and PUSHED | written: 2026-09-03 (rewritten after L23B: R8 RULED, row 2.1 LANDED, row 2.2 REVERTED on clause 1, row 2.3a LANDED)
+<!-- repo-head: 20b90a36, tree CLEAN and PUSHED | written: 2026-09-03 (rewritten after L23B: R8 RULED, row 2.1 LANDED, row 2.2 REVERTED on clause 1, row 2.3a LANDED)
      twin: endo 362 (aux 66) | exo 121 | param 723 | mod_sha1 e24c88a3244f
      REGIME=0 | COVERAGE 149/377 = 39.5 % | register §1.-291
      ⚠ Check W FAILS BY DESIGN — the SEALED record, REFERRED UP. Not a defect to fix. -->
@@ -45,7 +45,7 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 
 | | value | re-verify with |
 |---|---|---|
-| head | `HEADHASH`, **tree CLEAN, PUSHED** (five commits on 2026-09-03: `f20a14eb` the 09-02/03 work as left, `a5154ca4` R8 ruled, `1b91931d` row 2.1 landed, `2ea9145c` row 2.2 reverted, then row 2.3a landed). The human need not commit anything from this session. | `git status && git log --oneline -6` |
+| head | `20b90a36`, **tree CLEAN, PUSHED** (five commits on 2026-09-03: `f20a14eb` the 09-02/03 work as left, `a5154ca4` R8 ruled, `1b91931d` row 2.1 landed, `2ea9145c` row 2.2 reverted, then row 2.3a landed). The human need not commit anything from this session. | `git status && git log --oneline -6` |
 | twin | `endo 362 (aux 66) \| exo 121 \| param 723 \| mod_sha1 e24c88a3244f` — row 2.1's composite + `theta_rer` (§1.-289) and row 2.3a's `pi_ih` family + `AU_P_C_L` (§1.-291) on top of row 1.7's model | `python3 dd_twin/aux/check_repoint_readiness.py` |
 | coverage | **149/377 = 39.5 %** (147 at row 2.1, +2 at 2.3a) | `python3 dd_twin/aux/check_coverage.py` |
 | guards | **19 guards**. `X` 1 OPEN (`S4:beta_ct`); `Z` FAIL **44** — all pinned OPEN (the R8 leg among them, by ruling); **`BR` FAIL BY DESIGN on T1** (`au_s_pi`, Phase 3); ⚠ **`W` FAIL — SEALED record, REFERRED UP, NOT A DEFECT**; C, T, U, Q, H, V, F, S, O PASS at `L23B` | `zsh dd_twin/aux/run_guard_sweep.sh` |
