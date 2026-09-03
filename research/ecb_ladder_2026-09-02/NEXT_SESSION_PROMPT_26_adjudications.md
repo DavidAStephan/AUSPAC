@@ -1,4 +1,6 @@
 # NEXT SESSION PROMPT — row 2.6 (the UNADJUDICATED rows and the cheap PORTs) under the refined clause 3(b), then the lowest OPEN row (written 2026-09-03 night after L26R, head f9207833)
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-03 -->
+<!-- twin: endo 366 (aux 66) | exo 122 | param 732 | mod_sha1 71cf3a4c19ca | COVERAGE 151/377 = 40.1 % | register §1.-299 | head f9207833 -->
 
 Paste the block below as the first message of a new session. It points at the one driver
 (`research/workflow_sep2.md`) and the one living audit ledger; it is not a driver itself.
