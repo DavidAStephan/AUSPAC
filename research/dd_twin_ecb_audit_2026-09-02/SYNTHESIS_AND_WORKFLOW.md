@@ -421,3 +421,192 @@ Every number above is either from a tracked artefact named beside it, from `mode
 in `D` §0.1. Four twin defects (T1–T4) were re-verified against the source in this session;
 the remainder carry the grade of the audit that found them. Nothing here is conformance
 evidence for production (R6); nothing here re-litigates a §5 ruling.
+
+---
+
+## ADDENDUM A1 (2026-09-03) — THE AUDIT RE-READ AGAINST ITS TERRITORY AFTER SIX LANDED STAGES
+
+<!-- written: 2026-09-03 (evening, after battery L24B) at head 1f17a298, tree CLEAN and PUSHED; the commit carrying this addendum is the next head.
+     twin at write time: endo 365 (aux 66) | exo 122 | param 729 | mod_sha1 db059db95f06 | COVERAGE 150/377 = 39.8 % | register §1.-296 (this review: §1.-297)
+     production (model_facts.py --stamp): model-sha1 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 — UNCHANGED since the body was written -->
+
+**What this is.** The body of this document (§1–§9) is a dated finding written at twin `mod_sha1 9e5ba48a39e6`
+(endo 358, coverage 146) and is NEVER rewritten. Between that vintage and today, ladder rows 0.1–0.6, 1.1, 1.2a,
+1.5, 1.6, 1.7, 2.1, 2.2, 2.3 (a+b), 2.4a and 4b-M5 LANDED, rows 1.3, 1.4 were built and REVERTED with findings,
+ruling R8 was RULED and R9 was FILED (register §1.-275 … §1.-296). This addendum re-reads §1, §3, §7 and §8 against
+the artefacts as they stand at `L24B` and says, item by item, what a landed row changed, what is UNCHANGED, and how
+far each phase's acceptance line is from being met. **It supersedes nothing in the body by deletion; where a
+sentence of the body is now false it is named here and the body keeps it.** The living checklist remains
+`WORKFLOW_STATUS.md`; this addendum names five new ledger rows (A1.5) so that Check O's S1 resolves them.
+
+**Evidence, all read at `L24B` (2026-09-03 15:45–16:00 stamps), never from memory:** `dd_twin/L24B.done`,
+`dd_twin/parity/equivalence_report.txt` (SUMMARY and CLASS BANDS blocks), `dd_twin/parity/shock_battery_report.txt`
+(SUMMARY), `dd_twin/parity/monetary_irf_report.txt`, `dd_twin/parity/pf_monetary_irf_report.txt`,
+`dd_twin/parity/pf_e2_e3_report.txt`, `dd_twin/probes/pf_phase2_report.txt`, `dd_twin/L24B_pf.log`,
+`python3 dd_twin/aux/check_coverage.py`, `dd_twin/aux/equivalence_pin.txt`, `dd_twin/parity/biphasic_legs.csv`,
+and the register entries cited per row. Grades: `[stated]` = read from one of those; `[inferred]` marked.
+
+### A1.1 §1 THE VERDICT, RE-READ
+
+| object | at the body (2026-09-02, `9e5ba48a39e6`) | today (`L24B`, `db059db95f06`) | source |
+|---|---|---|---|
+| coverage (PORT only) | **146**/377 = 38.7 % | **150**/377 = 39.8 % (+`pi_m` 2.1; +`def_p_IH_level`, `def_p_C_level` 2.3a; +`p_X_level` 2.4a — the row-by-row rule, never a summary) | `check_coverage.py` S4 |
+| the rest of the 377 | 65 PARTIAL / 35 SUBST / 104 UNADJUDICATED / 15 DDFORM / 12 MINT | 67 PARTIAL / 37 SUBST / **96** UNADJUDICATED / 15 DDFORM / 11 MINT + 1 MINT-PARTIAL | same |
+| parity legs | 135 scored: INSIDE **11**, NEAR 23, ATTRIBUTED 72, DEFECT 28, NULL 18 | 145 rows (row 0.1 grew the map: `govt_investment_pct` scored, y/y CPI added), 144 evaluated: INSIDE **17**, NEAR 23, ATTRIBUTED-UNPORTED **64** [ib_nm 7, employment 14, housing 4, pQ 2, wages 6, exports 5, imports 4, fiscal 9, financial 4, supply 7, consumption-remainder 2], DEFECT **44** (every one pinned OPEN with a verdict; Check Z 44), NULL 9, CERT-NEGLIGIBLE 10, OBJECT-MISMATCH 1 | `equivalence_report.txt` SUMMARY |
+| ratchets | TOTALGAP 100 / INSIDE 11 | TOTALGAP **108** / INSIDE **17** (re-based 100 → 113 at row 0.1, then 112 at 2.1, 109 at 2.2, 108 at 2.3b; unchanged at 2.4a) | `equivalence_pin.txt` |
+| shock battery (6 shocks + null port) | "21 apparent sign flips, 13 of them phase" on the 83-leg decidable set | decidable set 92 (row 0.1): TIER 1 sign PASS **79** / MISS 13; TIER 2 phase PASS **12** / MISS 69 of 81; TIER 3 90 of 92 outside the 1e-2 reference band (comparator); 5 UNATTRIBUTED | `shock_battery_report.txt` SUMMARY |
+| class bands (row 0.2, warnings only) | not yet printed | 36 leg-bands: TWIN outside **21**, PRODUCTION outside **17** (first read 20/17 at row 0.2; 21 since row 2.2's lobe-order argmax on `eps_s/policy_rate`) | `equivalence_report.txt` CLASS BANDS |
+| PF terminal condition | typed two-rate classifier; `AU_N` PE* 46 % high (T18) | mode **OWN** (row 4b-M5): every host pinned to its own trend half's drift; `AU_PQ_NM` own 1.5219e-2 → OWN (gap-drift 0.000 of the wall, spread 0.021/0.30); `AU_IH` → OWN at **0.165 of the wall** (the dwelling target's new regressor drifts on the PF no-shock path, §1.-295(5)) | `L24B_pf.log`, `pf_phase2_report.txt` |
+
+**Paragraph by paragraph.**
+
+1. **Architecture — UNCHANGED, one addition.** Everything §1.1 says still holds `[stated]` (`pilot_gate_report.txt`
+   ALL PASS, WALL 5/5b, `step5_belief_layer_report.txt` ALL PASS at `L24B`). The one structural addition since:
+   the PF harness's terminal condition is now derived per host from the drift of the object its own growth-
+   neutrality term names (`pf_own_rate.m`, §1.-293), which is the dd-form's own boundary condition rather than a
+   typed BGP rate the path need not sustain. ⚠ One `pf_termpe` line in every `<TAG>_pf.log` still reads
+   `-> REFUSED (spread 5.816/0.30)` for `AU_PQ_NM`: that is the pinned trend-OFF T = 80 attribution record the band
+   instrument reads (mode `'tail'`, §1.-293(4)), printed verbatim as a diagnostic (`pf_phase2_report.txt` "ROUTE:
+   BOTH"); it pins nothing and the token is `PF PHASE-2 PROBE: PASS`.
+2. **Economics — CHANGED IN CONTENT, the verdict word ("partly") unchanged.** The nominal side is materially closer
+   than the body describes: the twin's CPI is production's HEADLINE `pi_au` (row 2.2, §1.-294 — both certified
+   impact legs INSIDE: `eps_tot_perm/cpi` +0.1979 @Q1 vs +0.1965, `eps_s/cpi` −0.586 @Q1 vs −0.582); the import
+   composite is live and the frozen belief-core set is EMPTY (row 2.1, §1.-289); the price host reads production's
+   ULC object (1.6) and `theta_rer` (2.1); the trade-price family is complete on the twin's side (`AU_P_M_*` at STEP
+   1, `AU_P_X_*` at 2.4a, §1.-296(4)). The dwelling target now carries every one of production's live legs
+   (`a_ih_ph`, `c_eg` from M6; `a_ih_pnew` at 2.3b, §1.-295) — the leg SET is complete and the target's FORM (T2) is
+   what remains. The GDP identity carries `AU_IG` (1.2a). **UNCHANGED:** the financial/FX block is still "the one
+   that is not close" — on the monetary shock the RER is −0.1266 @Q7 against −1.320 @Q8 (ln-ratio −2.344) and the
+   10-year +0.4854 pp ann against +0.2062 (ln-ratio +0.856), both `[stated]` (`equivalence_report.txt` EPS_I,
+   `monetary_irf_report.txt` P13/P14); and §1.2's RBA-share sentence (the exchange-rate channel ≈ 60 % of
+   transmission, `D` §1.1) stands as the reason that block is the largest gain still on the table.
+3. **The parity object — CHANGED:** the table above. Of the six new INSIDE legs, four are the CPI chain's and the
+   dwelling block's (2.2, 2.3b), two are row 0.1's newly scored public-investment legs. The 44 DEFECTs include the
+   twelve row-0.1 legs pinned OPEN at birth, the R8 leg (`eps_pibar_au/real_exchange_rate_pct`, SIGN-NOT-LICENSED),
+   and two knife-edge lobe-order pairs (`eps_s/policy_rate_{ann,qtr}`, lobe ratio 0.985, three crossings — A1.5 row
+   0.7). The body's "thirteen of 21 flips are phase" is now instrumented: `biphasic_legs.csv` labels every biphasic
+   leg `T1:LOBE-ORDER` / `T1:INVERTED`, and clause 3(b) of every prereg is tied to that label (§1.-286(2)).
+4. **IRFs against the class — CHANGED, and one sentence of the body is now FALSE.** On the monetary shock twin R0 is
+   today INSIDE the class band on dwellings (−0.852 in −2.5..−0.64), imports (−1.50 in −1.52..−0.25), unemployment
+   (+0.169 in 0.11..0.22) and the y/y CPI (−0.129 in −0.157..−0.054; also inside the RBA band −0.25..−0.10 — for
+   the wrong reason, 47 % of certified and eight quarters late), and OUTSIDE on GDP (**−0.806 @Q14 against a floor
+   of −0.68** — the body's "inside on GDP magnitude (deep edge)" no longer holds: rows 2.1–2.3b deepened the trough
+   from −0.777), consumption (−1.34 vs −0.30, 4.5×), business investment (−3.81 vs −3.3), exports (−0.069 vs a
+   floor of −0.16), the 10-year (+0.485 vs a top of +0.275, 1.77×) and the exchange rate (−0.127 vs a floor of
+   −0.40, 3.2× below). Twin PF is inside on GDP (−0.375) and business investment (−2.128). Production R0 is inside
+   on eight of the twelve `eps_i` bands in the block (the body said nine of twelve on `D`'s set; the block's set
+   differs by the two unemployment rows and the RBA row — not a change in production). **UNCHANGED:** the twin's
+   own worst misses are all `financial`; most of the rest is inherited (`eps_g` CPI sign, `eps_tot_perm` GDP and
+   RER, `eps_wdr` imports/investment are OUTSIDE on both sides).
+5. **Expectations — structure UNCHANGED, one paid item, one new referral.** Still no hybrid; the MCE regime is still
+   real-side only: E3's dated-shock impacts on the 10-year and `s_gap` are exactly 0 for k > 1 (`pf_e2_e3_report.txt`,
+   the R-B3 design statement), and the 10-year's impact/peak is 1.000 in BOTH regimes because the object is a
+   perceived-AR average in both (T10). The regime fan on GDP is −0.806 (R0) → −0.375 (PF), ratio **0.465** (body:
+   0.47; ECB-(RE)BASE 0.56) — still ~2× over-damped by omission. PAID: T18 (row 4b-M5). NEW: the twin's nominal side
+   under perfect foresight on the shipped baseline is **R9** (§1.-292) — the no-shock PF path sustains CPI inflation
+   1.08 %/q against `pi_ss` 0.625, and the drift is the joint model's (instrument share 0 %), not the harness's.
+6. **The four verified mistakes — one PAID, one half, two OPEN as findings.** T3 PAID (1.1); T4 half PAID (1.2a,
+   the inventory half designed); T1 built, unit-correct, REVERTED on five away-flips and re-sequenced to Phase 3
+   (§1.-280 — the ×100 bridge cannot land without the UIP present value it sits beside in production); T2 built,
+   REVERTED, re-filed as a FORM question (§1.-281 — the 1/(1−ρ) factor on a STATIC target double-counts the host's
+   persistence). Check BR (the unit-bridge guard the body's "third guard blind spot" asked for) exists and FAILS BY
+   DESIGN on T1 (§1.-276(2)).
+7. **Production — UNCHANGED, sharpened at two points.** P15 CLOSED (the 08-19 matrix was a pre-promotion vintage,
+   §1.-277(1)). P6 sharpened: on a SUSTAINED +1 % of GDP arm production's inflation is POSITIVE (+0.023 pp y/y) but
+   ~7× the class's floor too small (§1.-277(2)), so the sign half of `D`'s finding was transitory-vs-sustained and
+   the size half stands. P12 TICKETED with Check E §2's positive-liveness evidence (§1.-276(2)). P1 gains twin-side
+   evidence through R9: the `omega_pibar` loop carries 19 % of the PF excess over `pi_ss`, and 17 % survives a
+   residual-free path (§1.-292(6)–(7)). Nothing in §4 is re-litigated; `dynare/` untouched.
+
+### A1.2 §3 THE DEFECT REGISTER T1–T20 — DATED STATUS
+
+| # | status (2026-09-03) | evidence |
+|---|---|---|
+| T1 | **OPEN** — built, unit-correct, REVERTED; re-sequenced to Phase 3 rows 3.1/3.2 | §1.-280 (`L13A`): `fx_ok` held, `eps_i`/RER −0.127 → −0.191 toward, but five legs flipped AWAY (RER on `eps_pibar_au`/`pop_bar`/`ustar`; `eps_s`/policy ×2): at full strength the leg dominates the RER with no `pv_i_uip` counterweight. Check BR FAIL by design on `au_s_pi` (`L24B`). |
+| T2 | **PARTLY PAID / RE-FILED** — the ÷(1−ρ) FORM is wrong for a static target; the leg SET is now complete; the FORM question stands | §1.-281 (`L14A`) REVERTED: overshoots on 5 of 9 dwelling legs, Check H fired. Visible today on `eps_tot_perm/dwelling_investment_pct` +0.236 @Q4 vs −0.477 @Q8 (`T1:LOBE-ORDER`, pin OPEN, §1.-294(3)/§1.-295(4)). |
+| T3 | **PAID** | §1.-278 (`L11A`) |
+| T4 | **PARTLY PAID** — `AU_IG` in the identity (1.2a, WALL 2 1.1e-13); inventories DESIGNED not built | §1.-279 (`L12C`); 1.2b design in `PREREG_1_2A_GDP_IDENTITY_IG.md` §0 |
+| T5 | **PAID** (under R8) | §1.-289 (`L21D`): composite live, frozen set EMPTY, coverage 147 |
+| T6 | **PAID** — the CPI phase moved the right way and a gap remains | §1.-283 (`L16B`): `eps_i`/CPI q/q Q15 → Q13 (cert Q5); today Q13 |
+| T7 | **PAID** | §1.-294 (`L22D`, third build) |
+| T8 | **BLOCKED on R3** | row 1.8; §1.-246 (joint retry recorded, still a kill); the renormalisation is a calibration → R3 |
+| T9 | **PAID** | §1.-282 (`L15A`) |
+| T10 | **OPEN** (rows 3.1/3.2) — with new evidence naming its acceptance | today 10y +0.4854 vs +0.2062 pp ann; RER −0.1266 vs −1.320; the R8 leg (±0.01 vs +0.92, §1.-288) and row 1.3's five legs are Phase 3's acceptance test |
+| T11 | **OPEN** (4a-B1/B2) — untouched; Check B still scores against the dormant vectors | `L24B` CHECK B PASS `[stated]` |
+| T12 | **OPEN with new evidence** (4b-M4) | §1.-292: GN stripped under MCE while the price target drifts 1.35 → 1.52 %/q on the shipped baseline; drift is the model's (instrument 0 %), PF transform 54 %, residuals-as-a-set 83 %, `omega_pibar` loop 19 %, model-own 17 % → R9. The body's per-host wedge numbers (−1.63 %, −1.14 %, …) are that vintage's `[unverified today]`. |
+| T13 | **OPEN** (4b-M2/M3/M6) — unchanged | `pf_e2_e3_report.txt` `L24B`: 10y/`s_gap` impacts exactly 0 for k > 1; impact/peak 1.000 both regimes |
+| T14 | **OPEN, SCOPED** (row 2.4b) | §1.-296(1): `rp_k = AU_P_IB_L − AU_P_QNM_L` and `alpha_CIT·AU_TAU_CIT_GAP` constructible; `cg_k` not carried; `100·delta_k` drops in gap form; LIVE on business investment; both PF margin lines are clause 1 |
+| T15 | **OPEN** (row 2.5) — the comparator to disclose beside 2.4b | today `eps_i/business_investment_pct` −3.81 vs −2.157 (the twin OVER-responds on this shock, so the "77 % LR elasticity" is not the binding miss there; read it on `eps_tot_perm` and `eps_i` both) |
+| T16 | **PAID** — live and measurably weightless | §1.-284 (`L17A`) |
+| T17 | **PAID** — `govt_investment_pct` scored, y/y CPI added; `gdp_deflator` stays NULL with a shadow read → R2 | §1.-275 (`L01B`) |
+| T18 | **PAID — and its PREMISE REFUTED** | §1.-293 (`M5C`) landed the second branch of T18's own fix line ("derive g per host from its own target law"); §1.-292 measured that the price host's drift is NOT a third typed BGP rate but the joint model's on the shipped baseline (moving the terminal pin moves it by 1e-17). `AU_N` PE* 3.736e-3 (own), the 46 % mis-pin gone. |
+| T19 | **OPEN — no row owned it** → row 2.7 (A1.5) | unmeasured, as the body says |
+| T20 | **PARTLY PAID** — DISCLOSED in `coverage_map_pin.txt` (`ib_hat`/`ih_hat` rows); the lag itself → row 1.9 (A1.5) | §1.-284(3) |
+| "third guard blind spot" | **PAID** — Check BR | §1.-276(2) |
+
+### A1.3 §8 RECONCILED WITH THE LEDGER'S §8
+
+| id | status | evidence pointer |
+|---|---|---|
+| R1 R-B3(a) | OPEN | §1.-276(3): the 08-22 KILL was on a stale archive; on a per-vintage archive the extension PASSES K0–K6 (`refresh_before.sh` after every landing; `L24B` RB3A PASS through K6). K7/K8 are R1's to authorise; `FIN_DEFAULT` untouched. |
+| R2 `gdp_deflator` NULL / core-vs-headline scoring | OPEN | §1.-275(1c): the ruled substitute `100·Δlog(AU_PQ_NM)` is PRINTED beside the NULL row at every battery, REPORTED-NOT-SCORED; the core-vs-headline half is now moot in substance (the twin's CPI IS headline, 2.2) and the `AU_PI_C` shadow beside the CPI legs is reported never scored. |
+| R3 `beta_ct` | OPEN | §1.-246; row 1.8 BLOCKED |
+| R4 `alpha_ph_y = 0` | OPEN | no new evidence |
+| R5 P1 Taylor principle | OPEN | new twin-side evidence at §1.-292(6)–(7) (the anchor loop's 19 %; 17 % model-own); R9 is its PF face |
+| R6 Check W seal | OPEN | `L24B`: `[frozen-parity] Check W FAIL` by design |
+| R7 does §7 supersede the driver's §3 ladder? | OPEN — **referred up, not ruled here** | In practice every stage since Phase 0 has run off §7 through the ledger: 21 register entries (§1.-275 … §1.-296), 15 rows LANDED/RULED, 2 REVERTED, every prereg citing §7 and `WORKFLOW_STATUS.md`; the driver's §3 head (3.2a) landed AS ledger row 2.2. The driver's §2A already points here. That is the fact; whether it makes §7 the driver's ladder is the principal's. |
+| R8 kill-clause scope for an unlicensed-sign leg | **RULED (a)** 2026-09-03 | §1.-288; the sentence in driver §6 and in every prereg's clause 3 since; the R8 block in `equivalence_pin.txt` holds one leg |
+| R9 the twin's nominal side under PF on the shipped baseline | **OPEN** (filed 2026-09-03) | §1.-292: no-shock PF path CPI 1.08 %/q, VA-deflator 1.35 (1.52 after row 2.2), anchor 0.76, inflation gap +0.32 pp, policy gap +0.66 pp, unemployment gap −0.89 pp for 400 quarters (backward on the same baseline 0.67 / 0.96 / 0.64 / +0.03 / +0.46 / −0.72); instrument 0 %, PF transform 54 %, carried residuals as a set 83 % (nominal pair 7.7 %), `omega_pibar` loop 19 %, model-own 17 %. Next measurement named, not done: leave-one-out over the `'hosts'` carry set → row 4b-M9 (A1.5). The question: is a PF baseline that sustains inflation above `pi_ss` acceptable for exhibits that DIFFERENCE two paths, or must 4b-M4 / 4d / a `res_carry` decision land first? |
+
+### A1.4 §7's ACCEPTANCE LINES AGAINST TODAY — HOW FAR EACH PHASE IS FROM MET
+
+- **Phase 0 — MET** (6 of 6 rows, §1.-275..-277). The instruments this addendum reads are its product.
+- **Phase 1 — CLOSED OUT, not fully met**: 1.1, 1.2a, 1.5, 1.6, 1.7 LANDED; 1.3 and 1.4 REVERTED with findings
+  that re-route them (T1 → Phase 3, T2 → a FORM question); 1.2b designed; 1.8 on R3. The `WALL 1` / Check H
+  controls held on every landed row.
+- **Phase 2 — 4 of 6 rows LANDED** (2.1, 2.2, 2.3, 2.4a); 2.4b, 2.5, 2.6 OPEN. §7.3's own note on row 2.2 ("takes
+  the twin out of the RSH/DINGO band toward production") is now measured: `eps_tot_perm/cpi_inflation_yy_pp`
+  +0.256 OUTSIDE the class band 0.01..0.1 beside production's +0.235, also OUTSIDE — an inherited miss, recorded.
+- **Phase 3 (§7.4) — NOT STARTED; distance, per row:** 3.1 acceptance "`eps_i`/10y within the 36 % band of
+  +0.206": today +0.4854 pp ann, ln-ratio **+0.856 = 2.8× the band**. 3.2 acceptance "`eps_i`/RER sign, phase, within
+  36 % of −1.32; `fx_ok` in every regime": sign ok, phase −1, ln-ratio **−2.344 = 7.6× the band**; `fx_ok` HOLDS in
+  R0 and PF (`monetary_irf_report.txt`, `pf_monetary_irf_report.txt`). 3.3 acceptance "`eps_tot_perm`/RER stays
+  INSIDE": **currently MET** (−2.130 @Q65 vs −2.133, INSIDE) — a state to preserve, not to win. 3.4 "the `financial`
+  UNPORTED ratchet should fall from 5": today 4 UNPORTED + 4 DEFECT rows owned by `financial` (`eps_c`/`eps_g`/
+  `eps_wdr`/`eps_pibar_au` RER), i.e. 8 legs; the R8 leg and row 1.3's five are the pre-registered acceptance set.
+- **Phase 4a (§7.5) — NOT STARTED; the acceptance line scored on today's monetary IRF:** eight legs sign-exact —
+  **MET** (TIER 1 PASS); phase within 8 quarters — 7 of 8 (consumption +9 misses; GDP +5, CPI +8 at the edge);
+  magnitude within the 36 % band of production R0 — **2 of 8** (GDP ln 0.237 ✓, dwellings −0.060 ✓; consumption
+  +0.614, business investment +0.569, unemployment gap −0.678, CPI y/y −0.747, 10y +0.856, FX −2.344 ✗). The two the
+  phase must close (FX, 10y) are the two worst, and they are Phase 3's objects — 4a cannot meet its line before 3.
+- **Phase 4b — walls MET, comparators NOT:** PF phase-0/2 PASS, jumpers revert, E2/E3 walls PASS (`L24B`). "The 10y
+  front-loads (impact/peak → 1)": 1.000 — met vacuously (the object is the same perceived-AR average in R0, T10).
+  "E3 shows anticipation in the 10y and FX": **NOT MET** — exactly 0 for k > 1, the R-B3 design statement; it moves
+  only if R1 re-opens the extension. Class comparator "GDP dampening PF/R0 in [0.56, 1.0]": **0.465, OUTSIDE**
+  (over-damped by omission, as the body said). "Inflation falls under MCE": q/q −0.0120 (PF) vs −0.0330 (R0) — falls,
+  ECB-shaped, disclosed. New since the body: the PF baseline itself (R9) — every IRF differences it away; a level
+  exhibit would not.
+- **Phase 4c (hybrid) — does not exist; unchanged.** Phase 4d — production's decision (R5), unchanged.
+- **Phase 5 (§7.6) — BLOCKED on 4c-H3.** Its table exists as an INSTRUMENT for R0 only: the CLASS BANDS block, twin
+  outside 21 of 36 vs production 17, no cause column yet (the "every OUTSIDE carries a one-line cause" line is unmet).
+- **Phase 6 (§7.7) — not begun; its acceptance object (class bands + the twin's own walls) exists only as the row-0.2
+  instrument.** Nothing here moves it; it waits on the cutover decision, which is the principal's.
+
+**The sentence that keeps the ladder pointed at the goal:** six landed stages moved the nominal and dwelling
+objects onto production's and lifted INSIDE 11 → 17; the class distance the twin OWNS (FX 3.2× below the floor, the
+10y 1.77× above the top, and everything downstream of the RER on every shock) has not moved since the body was
+written, because no landed row was in Phase 3. Phase 2's remaining rows (2.4b, 2.5, 2.6) each close a named defect
+and none of them touches that distance; Phase 3 is where the twin's own class miss lives.
+
+### A1.5 LEDGER ROWS ADDED BY THIS REVIEW (named here so Check O S1 resolves them; the §7 tables above are not edited)
+
+| new row | phase | what it owns | why no row owned it |
+|---|---|---|---|
+| **row 0.7** | 0 (instrument) | the knife-edge argmax on `eps_s/policy_rate_{ann,qtr}` (lobe ratio 0.985; crossed at rows 1.6, 2.1, 2.2 — §1.-294(3)): report the lobe ratio and the FRAGILE label BESIDE the verdict and pin the pair FRAGILE so a fourth crossing does not re-pin TOTALGAP/INSIDE as if it were a sign result; scoring rule P51 unchanged (a change to the rule is a ruling, not a row) | §7.0(3) says read the path; nothing owned the ratchet's response to a crossing |
+| **row 1.9** | 1 | T20's lag itself: `AU_IB_NM_TARGET` / `AU_IH_TARGET` gap legs contemporaneous where production lags them (−1); one stage, attribution kept separate from T16 | row 1.7 disclosed it and filed the lag "as a separate candidate" with no id (§1.-284(3)) |
+| **row 2.7** | 2 (probe) | T19: the `AU_PROD_TR` housing→productivity→wage→price loop — zeroed-weight counterfactual on `au_w_prod_sr` / `au_pq_ulc` under `eps_ih`, size recorded, then decide | T19 had no row in §7.2/§7.3 |
+| **row 4b-M8** | 4b (probe) | the PF drift of the dwelling target's new regressor `(AU_P_IH_L − AU_P_C_L)` (`AU_IH` gap-drift 0.165 of the wall at 2.3b, §1.-295(5)): attribute it to the rates `pi_ih` and `pi_c` sustain on the no-shock PF path (R9's class) and state whether the term needs its own anchor before the margin is reached; read at every CPI-chain stage | §1.-295(5) named it "the margin the next CPI-chain stage must read"; no row owned the measurement |
+| **row 4b-M9** | 4b (probe) | R9's next measurement: leave-one-out over the `res_carry = 'hosts'` set (each constant printed in `pf_price_host_rate_probe_report.txt` A3), no model change | §1.-292(4) named it "the next measurement, not this one" |
+
+Nothing in the ledger is deleted; row 2.4 stays IN-PROGRESS until 2.4b lands (§1.-296). Register entry for this
+review: **§1.-297**.
