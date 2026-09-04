@@ -8,7 +8,7 @@ AU_S_GAP = au_s_rho*AU_S_GAP(-1)-AU_I10Y_GAP*au_s_uip-au_s_tot*(AU_PCOM_L-AU_PCO
 AU_S_GAP_LAG = AU_S_GAP(-1);
 
 [name='AU_RKB_GAP']
-AU_RKB_GAP = AU_I10Y_GAP*au_rkb_i10y+au_rkb_ar_L1*AU_RKB_GAP(-1)-au_rkb_fisher*(AU_PIBAR-au_pi_ss)+au_rkb_rpk*AU_RP_K/100+au_rkb_cit*AU_TAU_CIT_GAP+res_AU_RKB_GAP;
+AU_RKB_GAP = AU_I10Y_GAP*au_rkb_i10y+au_rkb_ar_L1*AU_RKB_GAP(-1)-au_rkb_fisher*(AU_PIBAR-au_pi_ss)+au_rkb_rpk*AU_RP_K/100-au_rkb_cgk*AU_CG_K+au_rkb_cit*AU_TAU_CIT_GAP+res_AU_RKB_GAP;
 
 [name='AU_PIBAR_US']
 AU_PIBAR_US = au_lam_pibarus*AU_PIBAR_US(-1)+(1-au_lam_pibarus)*au_piss_us+res_AU_PIBAR_US;
@@ -63,4 +63,7 @@ AU_S_BBB_GAP = au_rho_bbb*AU_S_BBB_GAP(-1)+AU_LEV_NFC_GAP(-1)*au_kappa_lev_bbb+r
 
 [name='AU_RP_K']
 AU_RP_K = AU_P_IB_L-AU_P_QNM_L-au_rpk_launch;
+
+[name='AU_CG_K']
+AU_CG_K = au_rho_cg*AU_CG_K(-1)+(1-au_rho_cg)*(AU_RP_K-AU_RP_K(-1));
 

@@ -1,0 +1,44 @@
+dd-twin T19 IDENTITY TEST -- three arms, one session (SPEC ADDENDUM A2)
+run stamp: 2026-09-04 14:46:45
+
+SIMULATION OPTIONS IN FORCE (twin_baseline.m:70-72's defaults unless an arm overrides):
+  options_.dynatol.f      = 1.000e-09
+  options_.dynatol.x      = 1.000e-12
+  options_.simul.maxit    = 200
+  simulator: shock_run_arm.m:20 / twin_baseline.m call simul_backward_model, which for a
+    non-linear model dispatches to simul_backward_nonlinear_model ->
+    +backward_model/simul_nonlinear_model.m -- a PERIOD-BY-PERIOD FORWARD RECURSION
+    (options_.solve_algo per period), NOT perfect_foresight_solver/stacked solve.
+
+================================================================================
+I-A VERBATIM -- two compiles of the IDENTICAL .mod
+================================================================================
+CLONE /Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint_t19ia.mod IS byte-identical to consumption_joint.mod (asserted).
+-- I-A no-shock --
+  SET-ACCOUNTING: |common|=428 = nonaux_endo 306 + aux_endo 0 + exo 122 + other 0
+  WALL a (non-AUX endo, q1-4) max rel = 4.380e-04 (DISCLOSED, no wall) ; WALL b (all 200q) max rel = 2.048e-01
+  TOP-5 non-AUX name                              max rel     @Q     rel@Q1
+        AU_E_L                          2.048e-01     97  7.518e-12
+        AU_PCM_AUD_L                    1.286e-01     68  1.154e-11
+        AU_PQ_NM_CYC                    4.350e-02     25  1.473e-08
+        AU_DSR_GAP                      2.054e-02     26  0.000e+00
+        AU_QNM_CYC                      1.940e-02    200  0.000e+00
+  AU_E_L: abs max|a-b| = 4.603145e-01 @Q200 (rel = 9.523e-03) ; |AU_E_L| at that quarter = 47.336294
+  fitted log-slope of |a-b| on AU_E_L, Q10..Q97: 0.0498 /q
+
+-- I-A arm-A-raw --
+  SET-ACCOUNTING: |common|=428 = nonaux_endo 306 + aux_endo 0 + exo 122 + other 0
+  WALL a (non-AUX endo, q1-4) max rel = 2.999e-04 (DISCLOSED, no wall) ; WALL b (all 200q) max rel = 1.898e-01
+  TOP-5 non-AUX name                              max rel     @Q     rel@Q1
+        AU_E_L                          1.898e-01     97  8.032e-12
+        AU_PCM_AUD_L                    1.422e-01     68  1.233e-11
+        AU_PQ_NM_CYC                    4.997e-02     25  1.565e-08
+        AU_DSR_GAP                      2.178e-02     28  0.000e+00
+        AU_QNM_CYC                      1.940e-02    200  0.000e+00
+  AU_E_L: abs max|a-b| = 4.443267e-01 @Q200 (rel = 9.228e-03) ; |AU_E_L| at that quarter = 47.150437
+  fitted log-slope of |a-b| on AU_E_L, Q10..Q97: 0.0483 /q
+
+
+================================================================================
+I-B NULL-EDIT -- E3's log(AU_K) -> log(AU_K+0.0*res_AU_KH), algebraically null
+================================================================================

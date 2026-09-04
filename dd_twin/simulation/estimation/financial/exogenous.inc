@@ -1,4 +1,5 @@
 varexo
+	AU_CG_K
 	AU_I10Y_GAP
 	AU_IBAR
 	AU_IBAR_US

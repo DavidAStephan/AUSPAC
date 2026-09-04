@@ -1,0 +1,22 @@
+dd-twin T19 PROBE -- housing -> productivity -> wage -> price loop (ladder row 2.7)
+driver research/ecb_ladder_2026-09-02/STAGE_SPEC_2_7.md, AMENDED per SPEC ADDENDUM A1
+run stamp: 2026-09-04 14:46:29
+
+CONSTANTS (equivalence_battery.m:42/:44): PHQ=0.95 NEGL=0.0100 LX_CERT=0.0677 DQ_CERT=1
+
+SS1 THE FIVE AU_PROD_TR READER SITES, read from the LIVE compiled model (pval):
+  price ECM target   au_pq_ulc    = +1.0000000000 (:2263)
+  price ECM speed    au_ecm_pac_pq= +0.2577000000 (transition, vs wage speed below)
+  ULC gap 100* bridge, no parameter (:2269), scored via au_pq_ulc_sr = +0.3488000000
+  wage PAC speed     au_w_prod_sr = +0.5021000000 (:2428)
+  wage ECM level, no parameter (:2431)
+  wage target        au_w_prod_tr = +1.0000000000 (:2434)
+  wage PAC speed     au_ecm_pac_w = +0.0550000000 (transition)
+  CES: au_ces_alpha=0.350000 au_ces_sigma=0.536600 au_ces_gamma_l=-2.37543862686364 ; au_delta_h=0.007180
+
+SS1.3 TWIN BASELINE (READ, ONE call, reused for the clone pass -- R2): T=200 res_carry='hosts'/12 trend=true
+
+SS1.4 ARM A -- res_AU_IH, two-pass normalised (equivalence_battery.m:104 idiom)
+  pass1 raw innovation 1.000000 -> peak dwelling_investment_pct +101.651529% @Q1
+  final raw innovation 0.009838 -> peak dwelling_investment_pct +0.992349% @Q1 (target +1.000%, err 0.7651%)
+

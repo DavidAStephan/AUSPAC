@@ -1,5 +1,5 @@
 dd-twin financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-09-03 23:07:25
+run stamp: 2026-09-04 08:21:13
 estimation range: 1995Q1..2026Q1 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -155,10 +155,10 @@ READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:
   evidence (§1.-77). It is reported and not fitted to.
 
 === P67B: PRODUCTION'S FISHER TERM IN THE USER COST (au_pac.mod:2774) ====
-  au_rkb_fisher    = +0.7915644259   <- PORTED: = 1 - au_rkb_ar_L1, so the LONG-RUN gain on
+  au_rkb_fisher    = +0.6790547615   <- PORTED: = 1 - au_rkb_ar_L1, so the LONG-RUN gain on
                      the anchor is EXACTLY 1, production's Jorgenson identity inside uc_k
                      (au_pac.mod:2772, a STATIC identity). P67D; it was 1.0 [superseded],
-                     which gave long-run gain 1/(1-ar) = 1.2633. LR check = 1.0000000000
+                     which gave long-run gain 1/(1-ar) = 1.4726. LR check = 1.0000000000
   au_pi_ss         = +0.6250000000   <- pi_ss_au, READ from model_object.json
   A +1pp inflation anchor cuts the REAL user cost 1-for-1, which is what drives
   production's certified +5.122% business-investment response to eps_pibar_au.
@@ -167,37 +167,45 @@ READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:
   alpha_pc_belief = -0.0002 — negligible. See PROBE_P67A.
 
 === LADDER ROW 2.4b (T14, 2026-09-03): PRODUCTION'S NON-CREDIT USER-COST TERMS, LONG-RUN GAINS (derived) ====
-  au_rkb_rpk       = +1.9582575657   <- DERIVED: = (1 - au_rkb_ar_L1) x chi_rpk x uc_k_ss, so the LONG-RUN gain on
+  au_rkb_rpk       = +1.6799190069   <- DERIVED: = (1 - au_rkb_ar_L1) x chi_rpk x uc_k_ss, so the LONG-RUN gain on
                      (AU_RP_K/100) is chi_rpk x uc_k_ss = 2.4739080000 exactly (au_pac.mod:2774, a STATIC identity;
                      the P67D doctrine, impact (1 - ar) of production's, DISCLOSED). LR check = 2.4739080000
-  au_rkb_cit       = +2.7975108082   <- DERIVED: = (1 - au_rkb_ar_L1) x alpha_CIT, LONG-RUN gain alpha_CIT = 3.5341542857
+  au_rkb_cit       = +2.3998842955   <- DERIVED: = (1 - au_rkb_ar_L1) x alpha_CIT, LONG-RUN gain alpha_CIT = 3.5341542857
                      (au_pac.mod:4087, = uc_k_ss/(1 - tau_CIT_ss)); no bridge, AU_TAU_CIT_GAP is FRACTION both sides. LR check = 3.5341542857
   production constants via model_object.json: chi_rpk 1.000000, uc_k_ss 2.473908, alpha_CIT 3.534154; the /100 on AU_RP_K is production's own (uc_k_ss/100).
   ADDENDUM A2: the user-cost OLS runs on 1995Q1..2025Q4, ONE quarter short of the block range 1995Q1..2026Q1 -- AU_P_IB_L / AU_P_QNM_L / AU_TAU_CIT_GAP end at 2025Q4
     (the composite's inputs; fiscal's window), and a fabricated quarter is forbidden (§8.4). SAMPLE EFFECT, measured: pass 0 minus the previous
-    twin export (2026-09-03T22:59:11: au_rkb_i10y +0.7438685099, au_rkb_ar_L1 +0.2084355741) = -2.303e-02 / +2.430e-02.
-  OLS fixed point on ar: 10 pass(es). Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):
-    au_rkb_i10y +0.7208421546, au_rkb_ar_L1 +0.2327334602; one-pass ar +0.2097017751; converged ar +0.2084355741 (the Fisher confound = one-pass minus converged).
+    twin export (2026-09-04T07:40:50: au_rkb_i10y +0.6133093029, au_rkb_ar_L1 +0.3209452385) = +1.075e-01 / -8.821e-02.
+  OLS fixed point on ar: 13 pass(es). Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):
+    au_rkb_i10y +0.7208421546, au_rkb_ar_L1 +0.2327334602; one-pass ar +0.3302021817; converged ar +0.3209452385 (the Fisher confound = one-pass minus converged).
   au_rpk_launch    = -0.1293174429   <- DERIVED from the data (ADDENDUM A1): (AU_P_IB_L - AU_P_QNM_L) at the family launch 1993Q2,
                      = -(1-omega_pib)*(AU_P_QNM_L - AU_P_M_L) there (-0.1293174429, asserted to 1e-10): the two levels sit on
                      different bases (ECM-zero-at-launch vs launch-zero, §8.3) and production's rp_k has SS 0, so the
                      user cost reads the DEVIATION; a re-centring constant, no economics (the au_q_gap_launch / P57 idiom).
   AU_RP_K = AU_P_IB_L - AU_P_QNM_L - au_rpk_launch (au_pac.mod:2777, PORT, residual-free): 0 at launch 1993Q2 (0.00e+00); sd 2.5559 (PERCENT); AU_TAU_CIT_GAP sd 0.00207 (FRACTION).
   hoists (C2): AU_PIBAR_US / AU_S_BAR from financial_anchors.m (PILOT 4b) reproduced here to 1e-12; AU_TAU_CIT_GAP from fiscal_cit_history.m (7c-i), asserted in fiscal.m. This block runs at 7c-ii, AFTER prices.
-  NOT carried: cg_k (row 2.4c, constructible from AU_RP_K); the credit chain wacc/i_LB_firms/i_BBB (CLOSED ruling R-B3).
+  [superseded 2026-09-04, row 2.4c]: NOT carried: cg_k (row 2.4c, constructible from AU_RP_K); the credit chain wacc/i_LB_firms/i_BBB (CLOSED ruling R-B3).
+  carried: cg_k at its long-run gain -(1-delta_k) (row 2.4c). NOT carried: the credit chain wacc/i_LB_firms/i_BBB (CLOSED R-B3) -- the ONLY remainder of uc_k.
+
+=== LADDER ROW 2.4c (cg_k, 2026-09-04): PRODUCTION'S SMOOTHED CAPITAL GAIN, LONG-RUN GAIN (derived) ====
+  au_rho_cg        = +0.8500000000   <- READ (CALIBRATED-DISCLOSED in production, au_pac.mod:1236)
+  au_rkb_cgk       = +0.6699554277   <- DERIVED: = (1 - au_rkb_ar_L1) x (1 - delta_k); LONG-RUN gain on AU_CG_K is
+                     -(1-delta_k) = -0.9866000000 exactly (au_pac.mod:2780; the P67D doctrine, impact (1 - ar) of
+                     production's, DISCLOSED). LR check = 0.9866000000 (should equal (1-delta_k) = 0.9866000000)
+  sd(AU_CG_K) = 0.208813 (PERCENT/q). sd contributions: au_rkb_cgk*sd(AU_CG_K) = 0.139895 vs au_rkb_rpk*sd(AU_RP_K)/100 = 0.042937
 
 estimated (dyn_ols):
-  au_rkb_i10y              = +0.7438685099
-  au_rkb_ar_L1             = +0.2084355741
+  au_rkb_i10y              = +0.6133093029
+  au_rkb_ar_L1             = +0.3209452385
 
 === P67E PRECONDITION: THE SIGNIFICANCE OF THE RATE LEG (driver §3.2) ====
-  au_rkb_i10y    = +0.7438685099   se 0.130161   t    +5.71   SIGNIFICANT at |t| >= 2
-  au_rkb_ar_L1   = +0.2084355741   se 0.084618   t    +2.46   SIGNIFICANT at |t| >= 2
-  LONG-RUN GAIN au_rkb_i10y/(1-au_rkb_ar_L1) = 0.939745
+  au_rkb_i10y    = +0.6133093029   se 0.141897   t    +4.32   SIGNIFICANT at |t| >= 2
+  au_rkb_ar_L1   = +0.3209452385   se 0.092248   t    +3.48   SIGNIFICANT at |t| >= 2
+  LONG-RUN GAIN au_rkb_i10y/(1-au_rkb_ar_L1) = 0.903181
   COMPARATOR (a WARNING, never a wall — no flag is computed from it):
     production uc_k reads wacc at coefficient 1; wacc loads i_10y at 0.749360 and
     i_au at 0.250640 (they sum to 1.000000). DERIVED from model_object.json, never typed.
-    twin / production long-rate weight = 1.2541x
+    twin / production long-rate weight = 1.2053x
   ⚠⚠ AND THE COMPARISON IS NOT LIKE-FOR-LIKE, WHICH IS THE POINT: production's user
     cost carries a CASH-RATE leg at 0.250640 that the twin's AU_RKB_GAP DOES NOT HAVE
     AT ALL. The twin's single 10y leg is therefore proxying BOTH, and a long-run
