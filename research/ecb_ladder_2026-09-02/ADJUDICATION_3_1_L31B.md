@@ -40,3 +40,5 @@
 
 ## SCORING P5 HONESTLY
 Two predictions welded together. The first half hit (eps_i/RER shallower, direction right, 0.0017 outside the band's shallow edge; the phase sub-clause missed). The second — "`fx_ok` must hold" — was an ASSUMPTION inside a leg prediction. P4a predicted `AU_I10Y_GAP(Q1) = 0` exactly; `monetary_irf.m:345` asserts `all(irf_s(1:12) <= 0)`; `financial.mod:437` is the only impact driver — composing three lines available at spec time yields `irf_s(1) = 0 ± residual`: **the kill was derivable before the battery**, and the spec would then have pre-registered 3.1+3.2 as one joint stage. **Lesson for the driver: a prediction about a WALL must be derived from the same arithmetic as the predictions about the legs — never asserted beside them.**
+
+## CORRECTION (evening, from STAGE_SPEC_3_1_3_2_JOINT.md): `au_s_uip`'s COMPILED value is 0.3400358480 (financial.m:701-706 overrides the declared 1.00 from the P64 object), so the pre-stage Q1 UIP leg was −0.3400 × 0.121351 = −0.04126 (measured s_gap(1) −0.041246), not −0.121. The finding stands; the magnitude is restated.

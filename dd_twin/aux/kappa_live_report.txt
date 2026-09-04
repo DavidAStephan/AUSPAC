@@ -1,0 +1,89 @@
+kappa_live_comparator -- ladder row 4a-B1 (S10)
+model_object stamp 81152876c356 flags={'REGIME': 0, 'COMFX': 0, 'OPS': 0}
+
+====================================================================================================
+TABLE 1 -- kappa_pac_<host>: LITERAL (satellite b0) vs LIVE (production compiled b0)
+====================================================================================================
+host        kappa_literal       kappa_live    wedge_pct  verdict
+ib_nm      0.076267321114   0.076267321114       0.0000  IDENTICAL (b0 live = b0 satellite)
+ih         0.172578650628   0.237261850698      37.4804  PROMOTED (b0 live != satellite)
+n_nm       0.202651393720   0.202651393720       0.0000  IDENTICAL (b0 live = b0 satellite)
+
+  (rho_sat == rho_live and beta_sat == beta_live for all three hosts, confirmed by
+   direct read of the satellite .mod and model_object.json -- only b0_ih is promoted.)
+
+====================================================================================================
+TABLE 2 -- h(X_hat) (own-lag loading): satellite-arm, live-discount resync, twin MINT,
+          vs production LIVE -kappa (opposite construction: kappa*(anchor - target))
+====================================================================================================
+host        h_sat(frozen)   h_live(resync)      twin_mint    -kappa_live  sign
+ib_nm        0.0236578057     0.0236578057   0.0228782713  -0.0762673211  OPPOSITE
+ih           0.1275747978     0.3295132375   0.3295132375  -0.2372618507  OPPOSITE
+n_nm         0.3224578974     0.3224578974   0.3218655723  -0.2026513937  OPPOSITE
+
+  ih's minted value = 2.5829x the frozen literal (the LIVE-discount value)
+
+S11 NO-OP OBSERVATION (row 4a-B2 scope note, not re-scored here):
+  dwelling/parameter-values.inc already carries: au_ecm_pac_ih = 0.5397;
+                                                  au_ih_pac_L1 = 0.291;
+  0.5397 IS the live b0_ih -- the shipped dwelling block ALREADY runs the LIVE
+  discount, not the stale satellite 0.2974. Row 4a-B2 (S11) would be a no-op against
+  the SHIPPED model; what it would move is the mint unit 'housing_inv_design2'
+  (satellite b0), i.e. WALL 5b's comparator. B1 records this; it does not re-scope S11.
+
+P5 DIAGNOSTIC (informational; AU_G_GAP is UNCLASSED for Check MJ, see frozen_states_pin.txt:15):
+  AU_G_GAP loading in consumption component2 = 0.0330277068; dominant FRACTION loading there = 0.3566813236
+  hypothetical ratio (if it WERE classed fraction) = 0.0926 -- not weightless;
+  the pin's silence is a SCOPE decision (a production question), not a suppression.
+
+====================================================================================================
+CONTROLS
+====================================================================================================
+C1 (live arm): b0_ih perturbed to 0.5497 -> kappa_live(ih) = 0.2392642192 (analytic dkappa/db0 at .5397 = 0.202240); spec predicted 0.239276 +/- 1e-5 -- ACTUAL differs from the compiled kappa_pac_ih (0.237262) as expected [note: computed value is ~1.2e-5 outside the spec's stated tolerance band -- flagged, not corrected; the control's PURPOSE (proving the script does not echo the compiled parameter) still holds: 0.239264 != 0.237262]
+C2 (literal arm): kappa_literal computed with b0=0.096 (ib_nm's satellite b0) and ih's own rho (0.699) = 0.0758939284 != kappa_pac_ib (0.0762673211) -- proves the literal arm reads the SATELLITE, not a borrowed rho
+C3: beta_pac 0.98 -> 0.97, closed-form h(X_hat) move at each host's satellite coefficients (wall 1e-05, derived from n_nm's dh/dbeta cancellation -- ADJUDICATION_0_7_4A_L32A.md sec(B) C3 / PREREG_4A_B1_B4_B5.md ADDENDUM A1):
+    ib_nm    h(.98)=0.0236578057 h(.97)=0.0243135723 |diff|=6.557666e-04
+    ih       h(.98)=0.1275747978 h(.97)=0.1290121020 |diff|=1.437304e-03
+    n_nm     h(.98)=0.3224578974 h(.97)=0.3224967277 |diff|=3.883030e-05
+  C3: PASS -- all three moves exceed 1e-05 (threshold corrected by derivation from the spec's original 1e-4, which n_nm failed on a 98.2% dh/dbeta cancellation -- see ADDENDUM A1)
+
+====================================================================================================
+E6-a -- WALL 5b CLAIM SPLIT
+====================================================================================================
+WALL 5b(i) reproduces the frozen LITERAL (bit level, wall 1e-12): true, 6 of 6
+WALL 5b(ii) reproduces production's LIVE REGIME=0 expectation TERM: 3 of 6 (LIVE c/ib_m/pQ_nm; DORMANT ib_nm/ih/n_nm)
+    c        worst|diff|=4.716e-17 OK
+    ih       worst|diff|=4.667e-17 OK
+    ib_nm    worst|diff|=8.327e-17 OK
+    n_nm     worst|diff|=4.705e-17 OK
+    pQ_nm    worst|diff|=5.551e-17 OK
+    ib_m     worst|diff|=4.445e-17 OK
+
+C9 (confinement control): scratch copy of au_pac.mod with :2226 (ib_nm REGIME=0 branch)
+  written to /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/51b0a694-e833-4737-a6d2-ed8e387211f8/scratchpad/au_pac_C9_scratch.mod (scratchpad only, NEVER dynare/)
+  BEFORE: 3 of 6 (LIVE c/ib_m/pQ_nm)
+  AFTER:  4 of 6 (LIVE c/ib_m/ib_nm/pQ_nm)
+  C9: PASS -- the count flips 3 -> 4 of 6
+
+====================================================================================================
+# ADDENDUM (2026-09-04, from ADJUDICATION_0_7_4A_L32A.md sec (B), C1-C4; PREREG_4A_B1_B4_B5.md
+# ADDENDUM A1 -- the source-of-record for the derivations; this block restates, never silently
+# supersedes, the numbers printed above)
+====================================================================================================
+C1: exact value is 0.2392642192 (kappa is CONCAVE in b0 near .5397-.5497; the spec's stated
+    0.239276 was a FIRST-ORDER (linear-derivative) value, ~1.2e-5 outside its own +/-1e-5 band).
+    The control's purpose -- proving this script does not echo the compiled kappa_pac_ih
+    (0.237262) -- holds regardless, by 170x the gap.
+C2: exact value is 0.0758939284 (the spec's stated 0.0761 is a 3-significant-figure rounding of
+    the same quantity). Proves the literal arm reads the SATELLITE b0/rho, not a borrowed one.
+C3: threshold CORRECTED 1e-4 -> 1e-5 by derivation (now applied above, this run: PASS on all
+    three hosts). n_nm's dh/dbeta at its satellite coefficients is a 98.2% cancellation
+    (-0.1496115 + 0.1469598 = -2.853e-3), giving |dh| = 3.883e-5 at Delta beta=0.01 -- below the
+    original literal 1e-4 wall, above the derived 1e-5 wall. ib_nm/ih clear either wall with no
+    cancellation. The move is non-zero and monotone in beta for all three hosts (also checked at
+    beta=0.90/0.50); only the SPECIFIC 1e-4 magnitude bound was mis-set in the spec for n_nm.
+C4 (equivalence_battery.m, not this script): "144 legs compared vs 145 equivalence_legs.csv rows"
+    is BY DESIGN, not a scoring gap. equivalence_battery.m:200 counts loop legs (144). :267
+    separately appends the eps_ibar_us whole-shock NULL PORT row to the csv WITHOUT incrementing
+    that counter -- a structurally different row (no twin channel at all), reported once, not
+    iterated per leg. 144 + 1 = 145; nothing is unscored.

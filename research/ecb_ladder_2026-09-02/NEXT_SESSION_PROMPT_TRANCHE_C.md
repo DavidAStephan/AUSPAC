@@ -1,3 +1,4 @@
+# [SUPERSEDED 2026-09-04 night by NEXT_SESSION_PROMPT_TRANCHE_D.md — every row below was executed in the same day's third session: row 0.7 LANDED CONFINED (§1.-308), 4a-B1/B4/B5 LANDED (§1.-309), 4b-M4 RULED-by-default (§1.-310), closing pass L32B (§1.-311); R11/R12 filed; the JOINT 3.1+3.2 prereg WRITTEN and BLOCKED on R10 + M1]
 # NEXT SESSION PROMPT — the unblocked rows while R10 is unruled: row 0.7 (S5), Tranche C instruments (4a-B1/B4/B5), 4b-M4's measurement; the JOINT 3.1+3.2 prereg once R10 is ruled (written 2026-09-04 evening after §1.-302..-307 under the TIERED workflow)
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
 <!-- twin (restored at L31R = row 2.4c's model): endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | COVERAGE 157/377 | UNADJUDICATED 0 | TOTALGAP 107 / INSIDE 18 | register §1.-307 -->

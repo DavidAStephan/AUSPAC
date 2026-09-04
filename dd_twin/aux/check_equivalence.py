@@ -16,6 +16,10 @@ WHAT IT CHECKS
                     quantity the DONE criterion names, and unlike the per-block counts it is
                     monotone: a leg moving DEFECT -> ATTRIBUTED(unported) is an improvement that
                     RAISES a per-block count while leaving the sum unchanged.
+  S7  row 0.7's KNIFE-EDGE guard: every FRAGILE-pinned leg (equivalence_pin.txt) still exists in
+        biphasic_legs.csv and its ACTIVE/DORMANT word matches live ratio >= 0.95; any unpinned
+        leg newly crossing 0.95 FAILS. PRINTED, never verdict-changing -- a crossing is still a
+        real TOTALGAP/INSIDE move, re-pinned like any other (R8's precedent, applied to a 2nd class).
   Controls (--controls): three synthetic cases that must produce the stated verdicts:
         C1 a planted DEFECT row not in the pin -> FAIL ; C2 a leg citing a RATIFIED entry -> no failure ;
         C3 a leg citing an entry whose status is neither RATIFIED nor PORT -> FAIL.
@@ -30,6 +34,7 @@ REPORT = os.path.join(ROOT, 'parity', 'equivalence_report.txt')
 LEGS   = os.path.join(ROOT, 'parity', 'equivalence_legs.csv')
 LEDGER = os.path.join(HERE, 'equivalence_ledger.txt')
 PIN    = os.path.join(HERE, 'equivalence_pin.txt')
+BIP    = os.path.join(ROOT, 'parity', 'biphasic_legs.csv')
 
 def read_ledger(path):
     L = {}
@@ -42,7 +47,7 @@ def read_ledger(path):
     return L
 
 def read_pin(path):
-    pin = dict(defects={}, unported={}, totalgap=None, inside=None, regressions={})
+    pin = dict(defects={}, unported={}, totalgap=None, inside=None, regressions={}, fragile={})
     if not os.path.isfile(path): return pin
     for line in open(path, encoding='utf-8'):
         t = line.strip()
@@ -53,6 +58,7 @@ def read_pin(path):
         elif p[0] == 'TOTALGAP': pin['totalgap'] = int(p[1])
         elif p[0] == 'INSIDE':   pin['inside'] = int(p[1])
         elif p[0] == 'REGRESSION': pin['regressions'][(p[1], p[2])] = (p[3], p[4] if len(p) > 4 else '')
+        elif p[0] == 'FRAGILE': pin['fragile'][(p[1], p[2])] = (float(p[3]), p[4], p[5] if len(p) > 5 else '')
     return pin
 
 def token_from_rows(rows):
@@ -68,7 +74,7 @@ def token_from_rows(rows):
         if 'NEAR(chain)' in v: n['near'] += 1
     return n, blocks
 
-def run(rows, ledger, pin, report_token):
+def run(rows, ledger, pin, report_token, bip=None):
     fails = []; out = io.StringIO(); P = lambda *a: print(*a, file=out)
     n, blocks = token_from_rows(rows)
     # S1
@@ -153,10 +159,64 @@ def run(rows, ledger, pin, report_token):
         P(f"  S6 REGRESSION register ({len(pin['regressions'])} standing, DISCLOSED not licensed):")
         for (sh, lg), (st, note) in sorted(pin['regressions'].items()):
             P(f"       {st:<6} {sh}/{lg} -- {note[:110]}")
+    # S7 -- row 0.7's KNIFE-EDGE guard (informational; PREREG_0_7_KNIFE_EDGE_LABEL.md). A FRAGILE
+    # line changes no verdict and no count -- TOTALGAP / INSIDE see a crossing as they see any
+    # verdict move (R8's rule, equivalence_pin.txt:457-459, applied to a second class).
+    frag = pin.get('fragile', {})
+    bipd = bip or {}
+    n_active = 0; n_dormant = 0; n_held = 0; n_crossed = 0
+    for (sh, lg), (ratio_pin, sign_pin, note) in sorted(frag.items()):
+        b = bipd.get((sh, lg))
+        if b is None:
+            fails.append(f"S7: FRAGILE pin {sh}/{lg} names a leg not in biphasic_legs.csv -- retire it")
+            continue
+        r = b['ratio']; is_finite = (r == r)
+        rtxt = f"{r:.3f}" if is_finite else 'nan'
+        should = 'ACTIVE' if (is_finite and r >= 0.95) else 'DORMANT'
+        word = note.split()[0] if note else ''
+        if word != should:
+            fails.append(f"S7: FRAGILE {sh}/{lg} is marked {word} at live ratio {rtxt}")
+        if word == 'ACTIVE': n_active += 1
+        elif word == 'DORMANT': n_dormant += 1
+        if word == 'ACTIVE':
+            rep = b.get('reported')
+            if rep is not None and rep > 0: new_sign = '+'
+            elif rep is not None and rep < 0: new_sign = '-'
+            else: new_sign = sign_pin
+            if new_sign == sign_pin:
+                n_held += 1
+                P(f"  S7d {sh}/{lg}: HELD (sign {sign_pin}, ratio {rtxt})")
+            else:
+                n_crossed += 1
+                P(f"  FRAGILE crossing, both lobes present, not a sign result -- {sh}/{lg} reported {sign_pin} -> {new_sign} at ratio {rtxt}; the TOTALGAP/INSIDE move it causes is REAL and must still be re-pinned with its reason (P51 unchanged; R8 precedent, equivalence_pin.txt:457-459).")
+    new_findings = 0
+    for (sh, lg), b in bipd.items():
+        r = b['ratio']
+        if b.get('biphasic') and (r == r) and r >= 0.95 and (sh, lg) not in frag:
+            new_findings += 1
+            fails.append(f"S7: unpinned KNIFE-EDGE leg {sh}/{lg} (ratio {r:.3f}) -- pin it (a new knife-edge leg enters deliberately)")
+    P(f"  S7 FRAGILE (KNIFE-EDGE, informational): {len(frag)} pinned lines, {n_active} ACTIVE ({n_held} HELD, {n_crossed} crossed), {n_dormant} DORMANT, {new_findings} new findings")
     return fails, out.getvalue()
 
 def load_rows(path):
     return list(csv.DictReader(open(path, encoding='utf-8')))
+
+def load_bip(path):
+    # row 0.7's S7 reads biphasic_legs.csv for the SAME twin_lobe_ratio the harness already wrote;
+    # an absent file prints a note rather than failing silently (E12: 'load bip ... else a printed note').
+    bip = {}
+    if not os.path.isfile(path):
+        print('S7: biphasic_legs.csv not found')
+        return bip
+    for r in csv.DictReader(open(path, encoding='utf-8')):
+        try: ratio = float(r.get('twin_lobe_ratio', ''))
+        except ValueError: ratio = float('nan')
+        try: rep = float(r.get('reported', ''))
+        except ValueError: rep = None
+        bip[(r['shock'], r['leg'])] = dict(
+            biphasic=(r.get('biphasic', '0').strip() in ('1', '1.0', 'True', 'true')),
+            ratio=ratio, reported=rep)
+    return bip
 
 def report_token(path):
     if not os.path.isfile(path): return ''
@@ -203,6 +263,36 @@ def controls(ledger, pin):
     P7 = dict(P6); P7['inside'] = None
     f, _ = run(base, ledger, P7, tok(base)); c7 = any('INSIDE = 1 is not pinned' in x for x in f)
     print(f"  C7 INSIDE unpinned -> FAIL : {c7}"); ok &= c7
+    # C8-C11 -- row 0.7's S7 guard (§0: THE ROW IS CONFINED -- a FRAGILE crossing is informational,
+    # NOT a ratchet waiver; TOTALGAP/INSIDE must still fire on it, exactly as R8's precedent requires).
+    # two synthetic DEFECT legs (C4's own pattern) so TOTALGAP genuinely rises 1 -> 2; 'nonfrag' is
+    # the one a FRAGILE pin will attach to in C9, 'other' just carries the second unit of the rise.
+    rows8 = base + [dict(shock='eps_zz', leg='other', verdict='DEFECT'), dict(shock='eps_zz', leg='nonfrag', verdict='DEFECT')]
+    P8 = dict(defects={**pin['defects'], ('eps_zz','other'):('RULED',''), ('eps_zz','nonfrag'):('RULED','')},
+              unported=pin['unported'], totalgap=1, fragile={})
+    f8, txt8 = run(rows8, ledger, P8, tok(rows8), {})
+    c8 = any(x.startswith('S4: TOTALGAP ROSE 1 -> 2') for x in f8) and 'FRAGILE crossing' not in txt8
+    print(f"  C8 negative control (DEFECT, no FRAGILE pin) -> TOTALGAP fires, no FRAGILE text : {c8}"); ok &= c8
+    # C9 THE CONFINEMENT CONTROL: the SAME rows, now WITH a FRAGILE pin that crosses -- both the
+    # crossing note AND the TOTALGAP failure must fire (neither suppresses the other: §0's ruling).
+    P9 = dict(P8); P9['fragile'] = {('eps_zz','nonfrag'): (0.99, '-', 'ACTIVE synthetic')}
+    bip9 = {('eps_zz','nonfrag'): dict(biphasic=True, ratio=0.99, reported=0.5)}   # reports '+' -> crosses '-'
+    f9, txt9 = run(rows8, ledger, P9, tok(rows8), bip9)
+    c9 = any(x.startswith('S4: TOTALGAP ROSE 1 -> 2') for x in f9) and 'FRAGILE crossing' in txt9
+    print(f"  C9 confinement control (FRAGILE crossing prints AND TOTALGAP still fires) : {c9}"); ok &= c9
+    # C10 a FRAGILE pin naming a leg absent from bip -> FAIL (S7a)
+    P10 = dict(defects=pin['defects'], unported=pin['unported'], totalgap=pin['totalgap'], inside=pin['inside'],
+               fragile={('eps_zz','absent_leg'): (0.99, '-', 'ACTIVE synthetic')})
+    f10, _ = run(base, ledger, P10, tok(base), {})
+    c10 = any('names a leg not in biphasic_legs.csv' in x for x in f10)
+    print(f"  C10 FRAGILE pin naming an absent leg -> FAIL (S7a) : {c10}"); ok &= c10
+    # C11 a FRAGILE pin marked ACTIVE at live ratio 0.42 -> FAIL (S7b)
+    P11 = dict(defects=pin['defects'], unported=pin['unported'], totalgap=pin['totalgap'], inside=pin['inside'],
+               fragile={('eps_zz','lowratio'): (0.99, '-', 'ACTIVE synthetic')})
+    bip11 = {('eps_zz','lowratio'): dict(biphasic=True, ratio=0.42, reported=-0.1)}
+    f11, _ = run(base, ledger, P11, tok(base), bip11)
+    c11 = any('is marked ACTIVE at live ratio 0.420' in x for x in f11)
+    print(f"  C11 FRAGILE pin marked ACTIVE at ratio 0.42 -> FAIL (S7b) : {c11}"); ok &= c11
     return ok
 
 def main():
@@ -215,7 +305,8 @@ def main():
     if not os.path.isfile(LEGS):
         print('CHECK Z: FAIL -- equivalence_legs.csv not found (run the equivalence battery)'); sys.exit(1)
     rows = load_rows(LEGS)
-    fails, txt = run(rows, ledger, pin, report_token(REPORT)); print(txt, end='')
+    bip = load_bip(BIP)
+    fails, txt = run(rows, ledger, pin, report_token(REPORT), bip); print(txt, end='')
     for f in fails: print('  ✗ ' + f)
     print('CHECK Z: ' + ('PASS' if not fails else f'FAIL ({len(fails)} finding(s))'))
     sys.exit(0 if not fails else 1)

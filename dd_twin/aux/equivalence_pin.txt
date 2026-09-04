@@ -466,3 +466,22 @@ DEFECT | eps_pibar_au | real_exchange_rate_pct  | OPEN | ⚖ R8 (§1.-288) SIGN-
 # ---- ADDED 2026-09-03, LADDER ROW 2.1 (battery L21D, §1.-289). The one NEW DEFECT the composite creates on a
 # ---- sign-licensed leg, and it is an OBJECT MISMATCH pre-registered as such (PREREG_2_1 §4 clause 3(a), L21-P7).
 # RETIRED 2026-09-03 by LADDER ROW 2.2 / STAGE 3b (battery L22D, §1.-294) | eps_tot_perm | cpi_inflation_qtr_pp | was OPEN (OBJECT MISMATCH) | now INSIDE: twin +0.197896 @Q1 against cert +0.196527 @Q1 (100.7 % at production's quarter) -- the twin's CPI is production's HEADLINE pi_au from this row. [the row as it stood: DEFECT | eps_tot_perm | cpi_inflation_qtr_pp    | OPEN | pQ: tiers 13, an OBJECT MISMATCH, not an inversion -- cert +0.196527 @Q1 (HEADLINE pi_au: food +0.1055 + energy +0.1335 + core -0.0424, §1.-272) vs twin -0.048689 @Q1 [was +0.009978 @Q12 before row 2.1]. The twin's CPI is CORE-shaped and production's CORE pi_c is -0.0610 at Q1 on a production run: the shadow AU_PI_C equals this leg to six decimals, so the twin's sign AND quarter are production's core's, at 80 % of its magnitude -- TOWARD under clause 3(a). biphasic_legs.csv's T1:INVERTED label is against the HEADLINE certificate. Closed by STAGE 3b, ladder row 2.2 (measured at L22A: +0.2317 at Q1 on the headline object).]
+
+# ---------------------------------------------------------------------------------------------
+# LADDER ROW 0.7 (2026-09-04, INSTRUMENT, CONFINED) -- THE KNIFE-EDGE (FRAGILE) PIN, printed
+# beside every ratio >= 0.95 crossing by equivalence_battery.m's kelab() (PREREG_0_7_KNIFE_EDGE_
+# LABEL.md). "A FRAGILE line is INFORMATIONAL. It changes no verdict and no count: TOTALGAP /
+# INSIDE see a crossing as they see any verdict move, and a count that moves is still re-pinned
+# with its reason. This is R8's rule (`:457-459`) applied to a second class. Rule P51 is
+# unchanged; a ratchet waiver is a RULING, not a pin edit."
+# grammar: FRAGILE | shock | leg | ratio-at-pin | reported-lobe-sign-at-pin (+/-) | note (FIRST WORD: ACTIVE | DORMANT)
+# values from today's biphasic_legs.csv; ACTIVE iff live ratio >= 0.95 (check_equivalence.py's S7b).
+FRAGILE | eps_g         | unemployment_rate_pp     | 0.977521 | - | ACTIVE
+FRAGILE | eps_g         | unemployment_gap_pp      | 0.977521 | - | ACTIVE
+FRAGILE | eps_s         | policy_rate_ann_pp       | 0.940128 | + | DORMANT (crossed at rows 1.6, 2.1, 2.2, 2.4b, 2.4c)
+FRAGILE | eps_s         | policy_rate_qtr_pp       | 0.940128 | + | DORMANT (same pair, quarterly bridge)
+FRAGILE | eps_tot_perm  | unemployment_rate_pp     | 0.883797 | + | DORMANT (five crossings, section 1.-301/1.-302)
+FRAGILE | eps_tot_perm  | unemployment_gap_pp      | 0.883797 | + | DORMANT (same pair)
+FRAGILE | eps_g         | imports_pct              | 0.899308 | + | DORMANT (flipped TOWARD at row 1.9)
+FRAGILE | eps_wdr       | dwelling_investment_pct  | 0.894794 | + | DORMANT
+FRAGILE | eps_c         | business_investment_pct  | 0.774983 | - | DORMANT (entered DEFECT at row 2.4c)

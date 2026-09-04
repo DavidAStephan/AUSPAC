@@ -1,6 +1,6 @@
 dd-twin EQUIVALENCE TEST — all ten certified shocks, every leg adjudicated
 driver research/NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md; rule DECISION_RULE_P51.md (pre-registered)
-run stamp: 2026-09-04 16:47:36
+run stamp: 2026-09-04 19:28:14
 
 CERTIFIED ANCHOR: git hash-object dynare/au_pac.mod = 81152876c356c591092d579de017fe671ace2b20 ; ANCHOR HOLDS : true
 TWIN .mod: git hash-object = 6d584195df63a1a45db6a94d5c807707a0c2e082
@@ -23,6 +23,8 @@ EPS_C — household consumption +1% of GDP at peak
   normalisation: base(pass1) +52.0746 ; final err 0.414 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_HH_COR
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
+  (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
+  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
   gdp_pct                         +0.776937 peak @Q2     +0.754529 @Q1    ok     -1    -0.029   INSIDE
   consumption_pct                 +1.818182 peak @Q1     +1.940309 @Q1    ok     +0    +0.065   INSIDE
@@ -104,6 +106,8 @@ EPS_S — 10% exchange-rate APPRECIATION
   normalisation: base(pass1) +1.00058 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_S_GAP
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
+  (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
+  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
   gdp_pct                         -1.298211 peak @Q4     -1.271153 @Q4    ok     +0    -0.021   INSIDE
   consumption_pct                 -0.295370 peak @Q6     -1.789977 @Q12   ok     +6    +1.802   ATTRIBUTED(unported:wages) [wages]
@@ -185,6 +189,8 @@ EPS_PIBAR_AU — inflation target +1pp
   normalisation: base(pass1) +1 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_PIBAR
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
+  (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
+  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
   gdp_pct                         +0.572865 peak @Q15    +0.581432 @Q15   ok     +0    +0.015   INSIDE
   consumption_pct                 +0.390528 peak @Q53    +0.642494 @Q20   ok     -33   +0.498   ATTRIBUTED(unported:wages) [wages]
@@ -277,6 +283,8 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
   normalisation: base(pass1) +1 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a PERMANENT level shift to AU_UBAR (all 200 quarters)
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
+  (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
+  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
   gdp_pct                         +0.611914 peak @Q12    +1.079586 @Q20   ok     +8    +0.568   ATTRIBUTED(unported:ib_nm) [ib_nm]
                                    tiers missed 23   : UP-ib_nm (GDP decomposition at Q12: business_investment +0.291; consumption 
@@ -389,6 +397,8 @@ EPS_POP_BAR — population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_
   normalisation: base(pass1) +1 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a PERMANENT level shift to AU_POP_L + AU_NSUP_L + AU_LSUP_L (all 200 quarters)
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
+  (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
+  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
   gdp_pct                         +0.962798 Q200 level   +0.811464 @Q20   ok     n/a   -0.171   ATTRIBUTED(unported:exports) [exports] · NEAR(chain)
                                    tiers missed 3    : UP-exports (GDP decomposition at Q200: exports -0.089; consumption -0.073; 
@@ -490,6 +500,8 @@ EPS_WDR — world demand +1% PERMANENT
   normalisation: base(pass1) +1 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a PERMANENT level shift to AU_WDR_L (all 200 quarters)
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
+  (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
+  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
   gdp_pct                         +0.209479 Q200 level   +0.116788 @Q13   ok     n/a   -0.584   ATTRIBUTED(unported:fiscal) [fiscal]
                                    tiers missed 3    : UP-fiscal (GDP decomposition at Q200: consumption -0.082; govt_consumption 
@@ -580,6 +592,8 @@ EPS_I — 100bp policy-rate tightening (1 quarter)
   normalisation: base(pass1) +1 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_I_GAP
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
+  (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
+  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
   gdp_pct                         -0.635934 peak @Q9     -0.779507 @Q14   ok     +5    +0.204   ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
                                    tiers missed 23   : UP-ib_nm (GDP decomposition at Q9: business_investment -0.223; exports +0.127; 
@@ -696,6 +710,8 @@ EPS_G — govt consumption +1% of GDP at peak
   normalisation: base(pass1) +68.578 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_G
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
+  (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
+  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
   gdp_pct                         +0.985561 peak @Q5     +0.900934 @Q5    ok     +0    -0.090   ATTRIBUTED(unported:fiscal) [fiscal] · NEAR(chain)
                                    tiers missed 3    : UP-fiscal (GDP decomposition at Q5: govt_consumption -0.154; consumption 
@@ -769,13 +785,13 @@ EPS_G — govt consumption +1% of GDP at peak
   imports_pct                     -0.533188 peak @Q15    +0.375405 @Q4    MISS   -11   n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {imports}; owned by block imports
-  unemployment_rate_pp            -0.314660 peak @Q5     -0.123106 @Q5    ok     +0    -0.938   ATTRIBUTED(unported:employment) [employment]
+  unemployment_rate_pp            -0.314660 peak @Q5     -0.123106 @Q5    ok     +0    -0.938   ATTRIBUTED(unported:employment) [employment]  | r 0.978 KNIFE-EDGE
                                    tiers missed 3    : UP-employment (inherits gdp_pct (Okun) -> fiscal) — [RESTATED 2026-08-24, 
                                       RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. 
                                       REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — 
                                       which §1.-150 measured is reachable only once the SUPPLY block's unemployment 
                                       law ports (P68)
-  unemployment_gap_pp             -0.384994 peak @Q6     -0.123106 @Q5    ok     -1    -1.140   ATTRIBUTED(unported:employment) [employment]
+  unemployment_gap_pp             -0.384994 peak @Q6     -0.123106 @Q5    ok     -1    -1.140   ATTRIBUTED(unported:employment) [employment]  | r 0.978 KNIFE-EDGE
                                    tiers missed 3    : UP-employment (inherits gdp_pct (Okun) -> fiscal) — [RESTATED 2026-08-24, 
                                       RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. 
                                       REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — 
@@ -809,6 +825,8 @@ EPS_TOT_PERM — commodity prices +10% PERMANENT
   normalisation: base(pass1) +100 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_PCOM_BAR
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
+  (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
+  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
   gdp_pct                         +0.753423 Q200 level   +0.921254 @Q200  ok     n/a   +0.201   ATTRIBUTED(unported:exports) [exports] · NEAR(chain)
                                    tiers missed 3    : UP-exports (GDP decomposition at Q200: exports +0.207; imports +0.118; 

@@ -42,6 +42,7 @@ frep('TWIN .mod: git hash-object = %s\n', strtrim(twh));
 LX_CERT = log(1 + 0.07);  DQ_CERT = 1;      % B-STRICT: the certificate band
 LX_CHAIN= log(1 + 0.36);  DQ_CHAIN= 8;      % B-CHAIN : diagnostic only
 NEGL = 1e-2; NEGL_ESC = 5e-2; PHQ = 0.95;   % P40 C2/C3, unchanged
+KNIFE = 0.95;                               % ladder row 0.7: the KNIFE-EDGE lobe ratio = the §1.-299 clause-3(b) number. PRINTS ONLY.
 frep('\nTHE RULED BAND: CERTIFICATE = sign exact & |dq| <= %d & |ln(twin/cert)| <= %.4f (=7 %%)\n', DQ_CERT, LX_CERT);
 frep('                DIAGNOSTIC  = sign exact & |dq| <= %d & |ln(twin/cert)| <= %.4f (=36 %%) -> NEAR(chain)\n', DQ_CHAIN, LX_CHAIN);
 frep('                permanent shocks: level-at-horizon test, no phase term (P40 C2)\n');
@@ -192,6 +193,8 @@ for k = 1:numel(S)
 
     % ---- pass B: adjudication in P51 §1 precedence, with §4's derivation ----
     frep('\n  %-30s %-22s %-22s %-6s %-5s %-8s %s\n', 'certified leg', 'CERTIFIED (R0)', 'TWIN', 'sign', 'dq', 'ln-ratio', 'VERDICT');
+    frep('  (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 %% (ratio >= %.2f):\n', KNIFE);
+    frep('  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.\n');
     frep('  %s\n', repmat('-',1,118));
     for j = 1:size(LEGS,1)
         cname = LEGS{j,1}; m = M.(cname); tot.legs = tot.legs + 1;
@@ -234,8 +237,9 @@ for k = 1:numel(S)
             if strncmp(v,'ATTRIBUTED',10), v = sprintf('%s %s', v, sprintf('[%s]', blk)); end
             if m.near, tot.near = tot.near + 1; v = [v ' · NEAR(chain)']; end
         end
-        frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\n', cname, m.cert, qtag(m,HC), m.twin, m.tq, ...
-             ternary(m.sign,'ok','MISS'), dqtag(m), lrtag(m), v);
+        lb = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL);   % row 0.7: ONE lobe measurement, printed AND stored
+        frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s%s\n', cname, m.cert, qtag(m,HC), m.twin, m.tq, ...
+             ternary(m.sign,'ok','MISS'), dqtag(m), lrtag(m), v, kelab(lb, KNIFE));
         if ~m.inside, frep('  %30s   tiers missed %-4s : %s\n', '', m.need, wrapt(why, 80, 38)); end
         % ladder row 2.1: a registered SHADOW is printed beside a SCORED leg as well (the CORE read on
         % the CPI legs) -- REPORTED, NOT SCORED: nothing below this line reads xs2.
@@ -245,7 +249,7 @@ for k = 1:numel(S)
             frep('  %30s   shadow %-44s %+10.6f @Q%-4d  REPORTED, NOT SCORED\n', '', SHADOW{sj2,2}, xs2(sq2), sq2);
         end
         ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.twin, m.tq, m.need, m.dq, m.lr, v, why}; %#ok<SAGROW>
-        LOB{end+1,1} = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL); %#ok<SAGROW>
+        LOB{end+1,1} = lb; %#ok<SAGROW>
     end
     % ladder row 0.2: keep every scored leg's reference values (peak, or level-at-horizon on a permanent shock)
     for j = 1:size(LEGS,1)
@@ -664,4 +668,16 @@ function v = band_verdict(x, lo, hi)
 if ~isfinite(x), v = 'NA'; return, end
 okl = isnan(lo) || x >= lo; okh = isnan(hi) || x <= hi;
 if okl && okh, v = 'INSIDE'; else, v = 'OUTSIDE'; end
+end
+function s = kelab(r, KNIFE)
+% kelab -- ladder row 0.7 (INSTRUMENT, CONFINED): the KNIFE-EDGE label. Same measurement as the
+% §3.1 annex's lobe_row/FRAGILE class (r.bi, r.ratio), read at the stricter KNIFE = 0.95 threshold
+% (the §1.-299-refined clause 3(b) number). Computes NOTHING NEW: `r` is lobe_row's own struct,
+% already built once per leg (E3/E4 of apply_0_7.py). PRINTS ONLY -- changes no verdict, tier,
+% count or CSV row (P51 unchanged). ·LAH marks a permanent shock's level-at-horizon read (P40 C2).
+if ~(r.bi && isfinite(r.ratio) && r.ratio >= KNIFE)
+    s = '';
+else
+    s = sprintf('  | r %.3f KNIFE-EDGE%s', r.ratio, ternary(r.ph_un, '·LAH', ''));
+end
 end

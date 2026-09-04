@@ -48,6 +48,9 @@ GUARDS=(
                              #    (research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md) must
                              #    cite a real battery token and register entry for every LANDED /
                              #    REVERTED / RULED row. A plan kept in prose has no status.
+  check_minted_loadings      # MJ ⭐ ADDED 2026-09-04 (ladder row 4a-B4): Check J's pattern one level down --
+                             #    weightless states inside the TWIN's MINTED h-vectors, same-unit-class,
+                             #    across all eleven vectors.
   check_pin_freshness        # Q  ⭐ ADDED 2026-09-01 (G10 S1.1). Check Z reads that a pin LINE
                              #    exists; it never reads the NOTE. Nine of twenty notes were
                              #    describing legs the model no longer had — the §1.-166 decay,
