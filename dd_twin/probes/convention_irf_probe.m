@@ -64,9 +64,20 @@ for i = 1:size(OBJ,1)
     frep('  %-22s %+14.5f %5d %+14.5f %5d %12.4f %8s\n', OBJ{i,2}, pa, ia, pb, ib, rels(i), string(so));
 end
 
-fx0 = all(IRF{1}.SGAP(1:12) <= 0);
-fx1 = all(IRF{2}.SGAP(1:12) <= 0);
-frep('\n§3 THE fx_ok GATE LEG (a WALL, not a comparator): AU_S_GAP <= 0 throughout Q1-Q12\n');
+% R10-P (§1.-319, 2026-09-05): fx0/fx1 RE-IMPLEMENTED the strict `all(<=0)` predicate the two
+% parity scripts no longer gate on; replaced with the SAME production-window form
+% (check_bk_var.m:180) for both conventions. No pin/ratchet here -- this is a dated,
+% already-adjudicated convention comparison, not the parity record the ratchet guards.
+% [superseded 2026-09-05] old form:
+%   fx0 = all(IRF{1}.SGAP(1:12) <= 0);
+%   fx1 = all(IRF{2}.SGAP(1:12) <= 0);
+fx_ok_r10p = @(sgap) (min(sgap(1:12)) < 0) && (mean(sgap(1:12)) < 0) && ...
+    (find(sgap == min(sgap), 1) <= 12) && (sgap(find(abs(sgap) == max(abs(sgap)), 1)) < 0) && ...
+    (isempty(find(sgap(1:12) > 0, 1)) || isequal(find(sgap(1:12) > 0), 1));
+fx0 = fx_ok_r10p(IRF{1}.SGAP);
+fx1 = fx_ok_r10p(IRF{2}.SGAP);
+frep('\n§3 THE fx_ok GATE LEG (a WALL, not a comparator): production''s window form (R10-P,\n');
+frep('  §1.-319) -- min/mean(Q1-12) < 0, trough <= Q12, peak < 0, positives confined to Q1\n');
 frep('  none  : %s (max over Q1-12 = %+.6f)\n', string(fx0), max(IRF{1}.SGAP(1:12)));
 frep('  hosts : %s (max over Q1-12 = %+.6f)\n', string(fx1), max(IRF{2}.SGAP(1:12)));
 

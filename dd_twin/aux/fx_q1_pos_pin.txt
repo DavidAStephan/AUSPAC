@@ -1,0 +1,19 @@
+# fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on the twin's Q1 FX positive
+# dust. Guards monetary_irf.m's R0 leg and pf_monetary_irf.m's PF leg (fx_ok's Q1-only
+# relaxation to production's window form, check_bk_var.m:180 / commit 4d184af1); the
+# load-bearing twin_s_peak<0 / irf.S(qs)<0 legs are UNCHANGED (production's 2026-08-10
+# predicate, commit 886c6c37).
+#
+# Ratchet, not a threshold: the pinned value may not GROW past pinned+tol. A SHRINK is
+# printed as a RE-PIN candidate and never auto-rewritten -- adjudicate, then re-pin by hand.
+# tol = 2*options_.dynatol.f, read from the solver at run time by both scripts, never typed.
+#
+# Ground (M1 run 6, ADJUDICATION_M1_RUN6_AND_MEMO_R10.md, §(A)): production's own
+# s_gap(Q1) on eps_i, REGIME=0 = +3.735e-05 -- POSITIVE, which falsified the twin's old
+# strict all(sw<=0) predicate against the very model it certifies against.
+#
+# Format: regime | twin_q1_value | tol | production_q1_value
+# Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
+# after this apply -- never typed here.
+R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05
+PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05

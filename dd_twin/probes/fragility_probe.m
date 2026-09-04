@@ -70,11 +70,19 @@ base = M_.params;                  % the pristine vector, restored after EVERY d
             sg = s1.AU_S_GAP(r).data - s0.AU_S_GAP(r).data;
             i10 = s1.AU_I10Y_GAP(r).data - s0.AU_I10Y_GAP(r).data;
             n  = dl('AU_N');
-            % the parity-1 TIER 1 sign walls, all eight, plus fx_ok's Q1-Q12 leg
+            % the parity-1 TIER 1 sign walls, all eight, plus fx_ok's Q1-Q12 leg. R10-P
+            % (§1.-319, 2026-09-05): the ninth leg RE-IMPLEMENTED the strict `all(<=0)`
+            % predicate the two parity scripts no longer gate on; replaced with the SAME
+            % production-window form (check_bk_var.m:180) they now carry. No pin/ratchet here
+            % -- this is a +/-10% Monte-Carlo sweep, not the parity record the ratchet guards.
+            % [superseded 2026-09-05] old ninth leg: `all(sg(1:12) <= 0)`.
             pkof = @(x) x(find(abs(x) == max(abs(x)), 1));
+            sg_w = sg(1:12); [~, sg_tq] = min(sg); sg_pos = find(sg_w > 0);
+            fx_ok_leg = (min(sg_w) < 0) && (mean(sg_w) < 0) && (sg_tq <= 12) && (pkof(sg) < 0) && ...
+                        (isempty(sg_pos) || isequal(sg_pos, 1));
             signs = [pkof(c) < 0, pkof(ib) < 0, pkof(ih) < 0, pkof(pqi) < 0, ...
                      pkof(ug) > 0, pkof(n) < 0, pkof(i10) > 0, pkof(sg) < 0, ...
-                     all(sg(1:12) <= 0)];
+                     fx_ok_leg];
             revert = abs(c(end)) < 0.25*abs(pk);
             ok = true; msg = '';
         catch ME

@@ -308,13 +308,29 @@ frep('   P-E2 (10y/s_gap impacts NONZERO for k>1 and the 10y impact DECLINES in 
 frep('   P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : %s (%+.4f)\n', ...
      string(imp(1,1) < 0.5149), imp(1,1));
 s11 = imp(1,1) > 0 && pk(1,1) > 0;
-fx12 = NaN;
+% R10-P §1.-319 (extended to W5, STAGE_SPEC_3_1_3_2_JOINT_v2.md §1 SCRIPT 1): fx12
+% RE-IMPLEMENTED the strict `all(<=0)` predicate as a KILL condition (:318 below); replaced
+% with the SAME production-window form (check_bk_var.m:180) the two parity scripts now carry,
+% including a peak<0 term (no separate peak leg existed at this site to fold in unchanged).
+% No pin/ratchet here -- this is a preview kill, not the parity record the ratchet guards.
+% [superseded 2026-09-05] old form:
+%   dS1 = (ooT1.endo_simul(iS, mlP+1:mlP+12) - ooT0.endo_simul(iS, mlP+1:mlP+12));
+%   fx12 = all(dS1 <= 0);
+fx12 = NaN; fx12_strict = NaN;
 if k5
-    dS1 = (ooT1.endo_simul(iS, mlP+1:mlP+12) - ooT0.endo_simul(iS, mlP+1:mlP+12));
-    fx12 = all(dS1 <= 0);
+    dS1_full = (ooT1.endo_simul(iS, mlP+1:mlP+T) - ooT0.endo_simul(iS, mlP+1:mlP+T));
+    dS1 = dS1_full(1:12);
+    [~, fx1_tq] = min(dS1_full);              % trough over the WHOLE path (production's fx_tq idiom)
+    fx1_pos = find(dS1 > 0);
+    fx1_peak = dS1_full(find(abs(dS1_full) == max(abs(dS1_full)), 1));
+    fx12_strict = all(dS1 <= 0);              % the OLD predicate -- PRINTED, never gating again
+    fx12 = (min(dS1) < 0) && (mean(dS1) < 0) && (fx1_tq <= 12) && (fx1_peak < 0) && ...
+           (isempty(fx1_pos) || isequal(fx1_pos, 1));
 end
 frep('   §11.1 ruled property — the 10y RISES on a tightening (impact AND peak > 0) : %s\n', string(s11));
-frep('   fx_ok preview — s_gap <= 0 over Q1-12 on the k=1 shock : %s (walled in §6.2)\n\n', tf_or_na(fx12));
+frep('   fx_ok preview (R10-P §1.-319: production''s window form + peak<0 + positives\n');
+frep('   confined to Q1) — s_gap over Q1-12 on the k=1 shock : %s (walled in §6.2)\n', tf_or_na(fx12));
+frep('   strict all(dS1(1:12)<=0) [diagnostic, not gating] : %s\n\n', tf_or_na(fx12_strict));
 if isempty(kill) && ~(e3ok && s11 && (isnan(fx12) || fx12)), kill = 'K7-preview'; end
 
 % ---------------------------------------------------------- B7: restore the PF-of-record form

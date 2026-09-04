@@ -158,6 +158,8 @@ frep('  yhat_au peak (context)            = %+.4f %% @Q%d\n\n', ll_yhat_peak, ll
 % Baseline construction (inversion on history, then a no-shock forward path with
 % derived dates) is shared with every other parity exercise — see twin_baseline.m.
 T = 60;
+global options_   % R10-P (§1.-319): options_.dynatol.f is set inside twin_baseline (global
+                  % M_ options_); declared here so the Q1 ratchet's tolerance can read it below.
 [init, innov0, exon, last, bdesc] = twin_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 
@@ -342,7 +344,19 @@ ll_s_peak = str2double(tok{1}); ll_s_q = str2double(tok{2});
 irf_s = sim1.AU_S_GAP(rng_sim).data - sim0.AU_S_GAP(rng_sim).data;
 [~, iqs] = max(abs(irf_s));
 twin_s_peak = irf_s(iqs); twin_s_peak_q = iqs;
-fx_ok = all(irf_s(1:min(12,numel(irf_s))) <= 0) && twin_s_peak < 0;
+% R10-P §1.-319: a Q1-ONLY relaxation of the twin's own wall to production's window form
+% (check_bk_var.m:180, 4d184af1); Q2–Q12 strict; twin_s_peak<0 load-bearing; the twin carries
+% NO fx_phase ratchet (candidate row 4a-B8).
+% [superseded 2026-09-05, R10-P] old predicate, kept below as a printed diagnostic, never
+% gating again:
+%   fx_ok = all(irf_s(1:min(12,numel(irf_s))) <= 0) && twin_s_peak < 0;
+FX_WIN = 12;                                     % production's window, check_bk_var.m:170
+sw = irf_s(1:min(FX_WIN, numel(irf_s)));
+[~, fx_tq] = min(irf_s);                         % trough quarter over the whole path (production's fx_tq idiom)
+pos = find(sw > 0);
+fx_strict = all(sw <= 0);                        % the OLD predicate -- PRINTED, never gating again
+fx_ok = (min(sw) < 0) && (mean(sw) < 0) && (fx_tq <= FX_WIN) && (twin_s_peak < 0) && ...
+        (isempty(pos) || isequal(pos, 1));
 relS = abs(twin_s_peak - ll_s_peak) / abs(ll_s_peak);
 frep('\nTWIN R0 exchange rate (AU_S_GAP; NEGATIVE = APPRECIATION, production''s convention):\n');
 frep('  peak %+.6f %% @Q%d against a certified %+.4f %% @Q%d\n', ...
@@ -352,6 +366,54 @@ frep('  path Q1/Q2/Q4/Q8/Q12              = %+.6f / %+.6f / %+.6f / %+.6f / %+.6
 frep('WALL P15 fx_ok — the AUD APPRECIATES on a tightening over Q1-Q12 (s_gap <= 0 throughout,\n');
 frep('        peak negative). This is production''s own gate leg, ported the day the block\n');
 frep('        existed rather than after a wrong sign survived a re-pin cycle : %s\n', string(fx_ok));
+frep('  fx_ok (R10-P §1.-319: production''s window form + twin_s_peak<0 + positives confined\n');
+frep('  to Q1) : %s\n', string(fx_ok));
+frep('  strict all(irf_s(1:12)<=0) [diagnostic, not gating] : %s ; irf_s(1) = %+.3e ;\n', ...
+     string(fx_strict), irf_s(1));
+m1_report = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'm1_prestage_report_RUN6.txt');
+m1_txt = fileread(m1_report);
+tokm1 = regexp(m1_txt, 's_gap path Q1\.\.Q4 = ([-+0-9.eE]+)', 'tokens', 'once');
+assert(~isempty(tokm1), 'monetary_irf: production Q1 s_gap not found in m1_prestage_report_RUN6.txt');
+prod_s_q1 = str2double(tokm1{1});
+frep('  production s_gap(Q1) REGIME=0 = %+.3e (M1 run 6, research/ecb_ladder_2026-09-02/\n', prod_s_q1);
+frep('  m1_prestage_report_RUN6.txt)\n');
+frep('  pos quarters in Q1..Q12 = [%s]\n', num2str(pos(:)'));
+tol = 2*options_.dynatol.f;                      % READ from the solver, never typed
+pinfile_q1 = fullfile(root, 'aux', 'fx_q1_pos_pin.txt');
+if ~isfile(pinfile_q1)
+    pfh = fopen(pinfile_q1, 'w');
+    fprintf(pfh, ['# fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on the twin''s Q1 FX\n' ...
+                  '# positive dust, monetary_irf.m''s R0 leg and pf_monetary_irf.m''s PF leg.\n' ...
+                  '# Ratchet: the value may not GROW past pinned+tol. Shrink -> RE-PIN candidate\n' ...
+                  '# (printed, never auto-rewritten -- adjudicate, then re-pin).\n' ...
+                  '# Production s_gap(Q1) on eps_i, REGIME=0 (M1 run 6): +3.735e-05.\n' ...
+                  '# Format: regime | twin_q1_value | tol | production_q1_value\n']);
+    fprintf(pfh, 'R0 | %.12e | %.3e | %.6e\n', irf_s(1), tol, prod_s_q1);
+    fclose(pfh);
+    frep('FX_Q1_POS_PIN: WRITTEN (first pin) -- irf_s(1) = %+.6e, tol = %.3e\n', irf_s(1), tol);
+else
+    pintxt = fileread(pinfile_q1);
+    tokp = regexp(pintxt, 'R0 \| ([-+0-9.eE]+) \| ([-+0-9.eE]+)', 'tokens', 'once');
+    if isempty(tokp)
+        pfh = fopen(pinfile_q1, 'a');
+        fprintf(pfh, 'R0 | %.12e | %.3e | %.6e\n', irf_s(1), tol, prod_s_q1);
+        fclose(pfh);
+        frep('FX_Q1_POS_PIN: WRITTEN (first R0 pin, appended) -- irf_s(1) = %+.6e, tol = %.3e\n', irf_s(1), tol);
+    else
+        pinned = str2double(tokp{1}); pintol = str2double(tokp{2});
+        if irf_s(1) > pinned + pintol
+            fx_ok = false;
+            frep('FX_Q1_POS_PIN: BREACHED -- irf_s(1) = %+.6e > pinned %+.6e + tol %.3e (fx_ok = false)\n', ...
+                 irf_s(1), pinned, pintol);
+        elseif irf_s(1) < pinned - pintol
+            frep('FX_Q1_POS_PIN: RE-PIN candidate -- irf_s(1) = %+.6e < pinned %+.6e (shrunk; not rewritten)\n', ...
+                 irf_s(1), pinned);
+        else
+            frep('FX_Q1_POS_PIN: HOLDS -- irf_s(1) = %+.6e within pinned %+.6e +/- tol %.3e\n', ...
+                 irf_s(1), pinned, pintol);
+        end
+    end
+end
 if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 frep('COMPARATOR P16 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relS, BAND_R0, relS/BAND_R0, string(relS < BAND_R0));
 t3_n = t3_n + 1; if ~(relS < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag

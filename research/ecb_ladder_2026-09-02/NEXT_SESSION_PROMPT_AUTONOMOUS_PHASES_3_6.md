@@ -1,7 +1,7 @@
 # NEXT SESSION PROMPT — AUTONOMOUS RUN OF THE REMAINING PHASES (3, 4, 5, 6) OF THE ECB dd-FORM AUDIT LADDER, NO PAUSE FOR THE PRINCIPAL (written 2026-09-04 night after §1.-308..-311 under the TIERED workflow; RE-ENTRANT — every session starts here)
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
 <!-- twin (unchanged since row 2.4c): endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | COVERAGE 157/377 | UNADJUDICATED 0 | TOTALGAP 107 / INSIDE 18 | register §1.-319 -->
-<!-- battery of record: L33A (§1.-317); next free tag family L34* -->
+<!-- battery of record: L34W (= L33A + the R10-P wall form) (§1.-317); next free tag family L34* -->
 <!-- supersedes NEXT_SESSION_PROMPT_TRANCHE_D.md (its four rows are the first four rows of §C below) -->
 
 Launch as `claude --agent ladder-orchestrator` and paste everything below the rule as the first
@@ -89,7 +89,7 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 1 | 4a-B4b | 4 | instrument, MATLAB-free | — | Check MJ scope `_component[0-9]+`, out-of-scope loadings printed; `dwelling.mod:315-316` prose fix | ✅ L33A §1.-317 |
 | 2 | 4a-B7 | 4 | instrument, one probe | — | `consumption_joint_mce.mod` self-identifying (form + producer stamped) or single-producer; C7-style guard | ✅ L33A §1.-317 |
 | 3 | M1 | 3 | measurement, one probe | — | production's and the twin's `irf_s(1)` at `%.3e` on `eps_i`; the `alpha_s_uip` ×100 bridge arithmetic; Φ recomputed through `build_pv_var.m` | ✅ MEASURED §1.-318 (run 6) |
-| 4 | R10-P | 3 | ruling memo | M1 | the `fx_ok` Q1 tolerance, derived | ✅ §1.-319 |
+| 4 | R10-P | 3 | ruling memo | M1 | the `fx_ok` Q1 tolerance, derived | ✅ §1.-319; wall LANDED L34W |
 | 5 | S7 = JOINT 3.1+3.2 | 3 | LIVE, fresh tags `L33A..` | R10-P | `AU_PV_I` literal + `AU_PV_I_UIP` on `(AU_I_GAP − AU_I_US_GAP)` with the visible ×100 bridge; `au_s_uip` retired; the R8 block EMPTIED by register entry; `pv_i` SUBST → PORT; the carried retirements/adjudications from §1.-306(6) | |
 | 6 | 3.3 | 3 | LIVE | S7 | `alpha_s_rlong` leg; `s_bar = −theta_rer_com·pcom_bar` | |
 | 7 | 3.4 | 3 | LIVE, full battery | 3.3 | attribution of exports/imports/RER/A7 movements; class-band block re-read and recorded; Check BR's T1 row CLOSED or its note true | |

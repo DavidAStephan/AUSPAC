@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.2 — monetary 100bp IRF, twin-PF vs certified ll-R1 (walled)
 and ll-R2 (context). Register §1.-86; rule DECISION_RULE_62.md, pre-registered.
-run stamp: 2026-09-05 07:58:41
+run stamp: 2026-09-05 08:32:47
 
 R6: a PF path certifies EXISTENCE only, never parity or uniqueness. No pin, battery
 item or conformance verdict may cite a PF path where a stochastic object exists.
@@ -59,6 +59,13 @@ SOLVES (correctness legs, not parity):
 
 WALL fx_ok — the AUD APPRECIATES on a tightening over Q1-12 in the FORWARD regime
   (s_gap <= 0 throughout, peak negative): true   [path Q1/Q2/Q4/Q8/Q12 = -0.0413/-0.0715/-0.1083/-0.1286/-0.1203]
+  fx_ok (R10-P §1.-319: production's window form + irf.S(qs)<0 + positives confined
+  to Q1) : true
+  strict all(fx<=0) [diagnostic, not gating] : true ; fx(1) = -4.126e-02 ;
+  production s_gap(Q1) REGIME=0 = +3.735e-05 (M1 run 6, research/ecb_ladder_2026-09-02/
+  m1_prestage_report_RUN6.txt)
+  pos quarters in Q1..Q12 = []
+FX_Q1_POS_PIN: WRITTEN (first PF pin, appended) -- fx(1) = -4.125805e-02, tol = 1.594e-09
 employment (AU_N): peak -0.0478% @Q6 — certified ln_N under eps_i is ABSENT from both
   artefacts (parity-1 registry gap, unchanged); sign leg: employment FALLS : true
 
