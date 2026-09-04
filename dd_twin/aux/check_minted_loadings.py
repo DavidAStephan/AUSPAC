@@ -3,13 +3,13 @@
 
 WHY THIS EXISTS. Check J (dynare/aux/check_zero_loaded.py) closed the "wired live, weightless
 everywhere" blind spot ONE LEVEL UP -- inside PRODUCTION's frozen h_pac_*/pv_* literals. Nothing
-asked the same question of the TWIN's OWN minted h-vectors (the eleven `dd_twin/simulation/
+asked the same question of the TWIN's OWN minted h-vectors (the fourteen `dd_twin/simulation/
 estimation/{consumption,dwelling,business_inv,employment,prices,mining}/parameter-values.inc`
 vectors): a state that is wired into a minted vector but weightless in EVERY vector it appears
 in is the identical signature, one layer down, and nothing was watching for it.
 
 WHAT IT CHECKS (Check J's pattern, transcribed).
-SECTION 1 -- relative magnitude inside the eleven minted h_pac_* vectors (5 blocks x 2
+SECTION 1 -- relative magnitude inside the fourteen minted h_pac_* vectors (5 blocks x 2
   components -- `component1`/`component2` ONLY, per the source pattern below -- + mining's
   single `simple` vector). For each state, compare its loading against the largest loading OF
   THE SAME UNIT CLASS in the same vector; report any state weightless (ratio < REL_THRESH)
@@ -18,11 +18,17 @@ SECTION 1 -- relative magnitude inside the eleven minted h_pac_* vectors (5 bloc
 SECTION 2 -- exactly-zero minted loadings (a RATCHET, not a threshold), mirroring Check J's
   Section 2 exactly, over the pinned SET in minted_loadings_pin.txt.
 
+SOURCE PATTERN, widened at ladder row 4a-B4b (2026-09-04): `^h_pac_<pac>(_component(\d+))?_var_
+<STATE>_lag_1 = <num>;` -- EVERY numbered component is now in scope (consumption's component1..5,
+not just 1/2); the component NUMBER is captured, never assumed, and `assert_scope_reconciled`
+below ABORTS if any `h_pac_*_lag_1` line matched no vector -- a claim that can fail, replacing the
+old skip-and-count.
+[superseded 2026-09-04, row 4a-B4b -- the ORIGINAL scope, restated as history, not deleted:
 SOURCE PATTERN (spec §0.3, verbatim): `^h_pac_<pac>(_component[12])?_var_<STATE>_lag_1 = <num>;`
--- i.e. consumption's component3/4/5 lines (present in the .inc but out of MJ's scope) are
-DELIBERATELY excluded, not silently dropped: a line matching `_component[3-9]` is skipped and
+-- i.e. consumption's component3/4/5 lines (present in the .inc but out of MJ's scope) were
+DELIBERATELY excluded, not silently dropped: a line matching `_component[3-9]` was skipped and
 counted, never merged into a bogus catch-all vector (the classic non-greedy-regex backtracking
-trap -- verified against it directly).
+trap -- verified against it directly).]
 
 UNIT CLASS -- the HARDCODED table below, sourced from the LANDED bridge
 (`dd_twin/blocks/consumption.mod:645-658`, `AU_PV_YH`'s explicit `/100`/`*100` bridges) and
@@ -86,11 +92,13 @@ LINE_PAT = re.compile(r'^h_pac_([a-z_0-9]+)_var_([A-Z0-9_]+)_lag_1\s*=\s*([-\d.e
 
 
 def load_vectors(files=FILES):
-    """{vector_name: {state: coef}}. Implements the spec's `(_component[12])?` scope exactly:
-    a `_component[3-9]` line is counted but SKIPPED, never folded into a bogus catch-all vector
-    (a non-greedy-regex backtracking trap, verified against directly -- see the module docstring)."""
+    """{vector_name: {state: coef}}. E1 (ladder row 4a-B4b, 2026-09-04): a single
+    `_component(\d+)$` capture -- EVERY numbered component is in scope, not just 1/2. `n_matched`
+    counts every `h_pac_*_lag_1` line the regex matched (component or not); `main()` asserts it
+    equals the total number of (vector, state) entries actually recorded, so a line that matched
+    LINE_PAT but landed in no vector ABORTS instead of vanishing silently."""
     vectors = {}
-    skipped_components = 0
+    n_matched = 0
     for name, rel in files.items():
         path = os.path.join(SIM, rel)
         for raw in open(path, encoding='utf-8'):
@@ -100,18 +108,12 @@ def load_vectors(files=FILES):
                 continue
             full, state, val = m.groups()
             val = float(val)
-            if full.endswith('_component1'):
-                comp = '1'
-            elif full.endswith('_component2'):
-                comp = '2'
-            elif re.search(r'_component[3-9]$', full):
-                skipped_components += 1
-                continue
-            else:
-                comp = None
+            n_matched += 1
+            mc = re.search(r'_component(\d+)$', full)
+            comp = mc.group(1) if mc else None
             vec = f"{name}{'_c' + comp if comp else ''}"
             vectors.setdefault(vec, {})[state] = val
-    return vectors, skipped_components
+    return vectors, n_matched
 
 
 def assert_class_completeness(vectors):
@@ -195,20 +197,27 @@ def main():
     verbose = '--verbose' in sys.argv
     repin = '--repin' in sys.argv
 
-    vectors, skipped_components = load_vectors()
+    vectors, n_matched = load_vectors()
     print(f"CHECK MJ -- twin minted h-vector zero-loaded guard (Check J's pattern, one level down)")
     print(f"  vectors examined: {len(vectors)} ({sorted(vectors)})")
+    # E2 (ladder row 4a-B4b): the widened scope has no more out-of-scope components, so this
+    # reconciliation must hold exactly -- a mismatch means a line matched LINE_PAT but landed in
+    # no vector, which the old skip-and-count could not have caught.
+    n_entries = sum(len(t) for t in vectors.values())
+    if n_matched != n_entries:
+        print(f"ABORT: {n_matched - n_entries} h_pac_* loading line(s) matched no vector")
+        sys.exit(2)
     allstates = assert_class_completeness(vectors)
     print(f"  states classed: {len(allstates)} ({sum(1 for s in allstates if CLASS.get(s)=='p')} percent, "
           f"{sum(1 for s in allstates if CLASS.get(s)=='f')} fraction, "
           f"{sum(1 for s in allstates if s in UNCLASSED)} unclassed)")
-    print(f"  component[3-9] lines out of scope (skipped, per spec pattern): {skipped_components}")
+    print(f"  component lines out of scope: 0 (scope = _component[0-9]+, row 4a-B4b)")
     unclassed_present = sorted(UNCLASSED & set(allstates))
     if unclassed_present:
         print(f"  [note] states with no unit class, skipped by design: {unclassed_present}")
     print()
 
-    print('--- Section 1: relative magnitude inside the eleven minted h-vectors ---')
+    print('--- Section 1: relative magnitude inside the fourteen minted h-vectors ---')
     findings, best, all_pairs = section1(vectors, verbose=verbose)
     verdicts = load_verdicts()
     unexplained = [f for f in findings if f[0] not in verdicts]
@@ -221,6 +230,19 @@ def main():
             print(f"      Rule on it, then add a line to {os.path.relpath(VERDICTS, REPO)}.")
         else:
             print(f"      {v}")
+        # E3 (ladder row 4a-B4b): every vector this state appears in, with its ratio -- the
+        # scope widening leaves nothing "out of scope" left to print, so this is requirement
+        # (ii) in its only surviving form.
+        pairs_for_st = {pvec: (pratio, pc) for pvec, pst, pratio, pc, pdom in all_pairs if pst == st}
+        for pvec, terms in sorted(vectors.items()):
+            if st not in terms:
+                continue
+            if pvec in pairs_for_st:
+                pratio, pc = pairs_for_st[pvec]
+                print(f"        {pvec:16s} coef {pc:+.6e} ratio {pratio:.3e}")
+            else:
+                c2 = terms[st]
+                print(f"        {pvec:16s} coef {c2:+.6e} ratio n/a (no same-class dominant in this vector)")
     if not findings:
         print(f"  + no state is weightless in every vector it appears in (threshold {REL_THRESH:.0e})")
     stale = sorted(set(verdicts) - {f[0] for f in findings})

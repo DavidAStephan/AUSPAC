@@ -1445,7 +1445,7 @@ for the production model.**
 
 - ⛔⛔ **`rb3a_probe` LEAVES `consumption_joint_mce.mod` IN ITS COUNTERFACTUAL STATE. RUN IT
   BEFORE THE PF BATTERY, NEVER AFTER** (§1.-119, hit in practice). It calls
-  `build_joint_mce(struct('fin', true))` at `rb3a_probe.m:43` and does **not** restore the
+  `build_joint_mce(struct('fin', true))` at `rb3a_probe.m:52` and does **not** restore the
   default, so the generated MCE model is left with `AU_I10Y_GAP` as the **40-quarter forward
   average** (the model-consistent EH) instead of `au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1)`.
   `build_joint_mce`'s own `FIN_DEFAULT` is **false**. Any later `pf_*` run that does not itself
@@ -1456,8 +1456,9 @@ for the production model.**
   **The fix is not to adjudicate the numbers — regenerate at the default** by re-running
   `probes/run_pf_battery.m` (its `pf_phase2_probe` leg calls `build_joint_mce()` with no
   argument), then confirm `git diff dd_twin/model/consumption_joint_mce.mod` is empty.
-  ⚠ **`git status` is the detector here, and only because the file is TRACKED.** No gate reads
-  it, no token moves, and the probe still prints `KILL at K2` either way.
+  ⚠ **`git status` is the detector here, and only because the file is TRACKED.** No
+  gate reads it, no token moves, and the probe still prints `KILL at K2` either way. `[superseded]`
+  ⛔ `rb3a_probe` no longer leaves `consumption_joint_mce.mod` in its counterfactual state: since row 4a-B7 (§1.-317) it rebuilds `build_joint_mce(struct('fin', false))` after its Form-A leg and asserts the result is K0's own OFF text, so the on-disk and committed copy is always the PF-of-record fin-OFF form whatever order `run_step.sh` runs the legs in. `[superseded]` the old note's "`git status` is the detector here, and only because the file is TRACKED" — the detector is now **Check MF** (`dd_twin/aux/check_mce_form.py`, in the guard sweep), which derives the form from the `AU_I10Y_GAP` line and compares it to `FIN_DEFAULT` read from `build_joint_mce.m:62`, and the one case it still owns is an **error-path abort** inside the probe, which leaves Form A on disk and which Check MF is what catches.
 
 - ⭑⭑⭑ **THE TWIN HAS A CHECK P ANALOGUE SINCE §1.-119 — `python3 dd_twin/aux/check_twin_irf.py`
   (CHECK U). Run it after any battery re-run, and after editing any doc that quotes a twin peak.**

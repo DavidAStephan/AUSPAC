@@ -317,6 +317,11 @@ frep('   §11.1 ruled property — the 10y RISES on a tightening (impact AND pea
 frep('   fx_ok preview — s_gap <= 0 over Q1-12 on the k=1 shock : %s (walled in §6.2)\n\n', tf_or_na(fx12));
 if isempty(kill) && ~(e3ok && s11 && (isnan(fx12) || fx12)), kill = 'K7-preview'; end
 
+% ---------------------------------------------------------- B7: restore the PF-of-record form
+bOff2 = build_joint_mce(struct('fin', false));           % B7: one producer on disk
+assert(strcmp(fileread(bOff2.file), txtOff), 'rb3a_probe: the restored OFF build is not K0''s OFF build');
+frep('B7 RESTORE: consumption_joint_mce.mod left in the PF-of-record fin-OFF form (row 4a-B7)\n\n');
+
 % ---------------------------------------------------------------------- verdict
 frep('NEXT RUNGS (run by their own runners, diffed against before/): K7 = run_pf_battery,\n');
 frep('K8 = run_gate_only + run_parity content-identical.\n\n');

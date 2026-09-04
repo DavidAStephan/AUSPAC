@@ -206,6 +206,30 @@ end
 
 fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);
 
+% ⭐ LADDER ROW 4a-B7 (2026-09-04, E7's decision (C)): a SIDECAR provenance stamp beside the
+% generated .mod, NEVER a byte inside it -- rb3a_probe.m's K0 byte-identity (k0a) and one-line-
+% diff (k0b) checks would break on any in-file PRODUCER/FORM line. Gitignored (.gitignore).
+% Check MF (dd_twin/aux/check_mce_form.py) reads this ONLY for the reader's benefit (S2); the
+% FORM verdict itself (S1) is always derived from the .mod's own AU_I10Y_GAP line, never from
+% this stamp.
+[~, src_sha_raw] = system(sprintf('git hash-object %s', src));
+src_sha = strtrim(src_sha_raw);
+if numel(src_sha) >= 12, src_sha12 = src_sha(1:12); else, src_sha12 = src_sha; end
+stk = dbstack('-completenames');
+if numel(stk) >= 2
+    producer_name = stk(2).name;
+else
+    producer_name = 'base/command-line';
+end
+form_tag = 'fin-OFF'; if fin.on, form_tag = 'Form-A'; end
+anchor_tag = 'off'; if opts.anchor, anchor_tag = 'on'; end
+sidecar_path = fullfile(root, 'model', 'consumption_joint_mce.PRODUCER.txt');
+scfh = fopen(sidecar_path, 'w');
+fprintf(scfh, 'PRODUCER %s | FORM %s | SOURCE mod_sha1 %s | ANCHOR %s | built %s\n', ...
+        producer_name, form_tag, src_sha12, anchor_tag, ...
+        char(datetime('now', 'Format', 'yyyy-MM-dd''T''HH:mm:ss')));
+fclose(scfh);
+
 info = struct('n_hosts', numel(hosts), 'beta', beta, ...
               'hosts', {arrayfun(@(h) h.name, hosts, 'UniformOutput', false)}, ...
               'ec',    {arrayfun(@(h) h.ec, hosts, 'UniformOutput', false)}, ...

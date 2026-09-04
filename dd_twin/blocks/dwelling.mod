@@ -312,8 +312,10 @@ pac_target_info(pac_ih);
   // and the identical fix were measured on business investment (DECISION_RULE_M2.md §12.1/§13.1):
   // adding the right TERM in the wrong STRUCTURE is not a port; production's target PARTIALLY
   // ADJUSTS toward its forcing and that is what has to be ported.
-  // ⚠ AU_I_GAP and AU_HD_GAP remain COMPANION MEMBERS — they predict, they just no longer
-  // decompose the target.
+  // ⚠ AU_I_GAP remains a COMPANION MEMBER — it predicts (h_pac_ih_component2_var_AU_I_GAP_lag_1
+  // = -0.003563276), it just no longer decomposes the target. AU_HD_GAP is a member whose minted
+  // loading is 0.0 in BOTH components (dwelling/parameter-values.inc:41,60) — the diagonal-
+  // companion rule of :331-336; production's a_ih_hd lives in the TARGET law, a different object.
   component AU_IH_HAT;
     auxname pe_ih_hat;
     kind ll;

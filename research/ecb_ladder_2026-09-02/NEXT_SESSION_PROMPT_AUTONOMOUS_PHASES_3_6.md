@@ -1,7 +1,7 @@
 # NEXT SESSION PROMPT — AUTONOMOUS RUN OF THE REMAINING PHASES (3, 4, 5, 6) OF THE ECB dd-FORM AUDIT LADDER, NO PAUSE FOR THE PRINCIPAL (written 2026-09-04 night after §1.-308..-311 under the TIERED workflow; RE-ENTRANT — every session starts here)
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
-<!-- twin (unchanged since row 2.4c): endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | COVERAGE 157/377 | UNADJUDICATED 0 | TOTALGAP 107 / INSIDE 18 | register §1.-311 -->
-<!-- battery of record: L32B (§1.-311); next free tag family L33* -->
+<!-- twin (unchanged since row 2.4c): endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | COVERAGE 157/377 | UNADJUDICATED 0 | TOTALGAP 107 / INSIDE 18 | register §1.-317 -->
+<!-- battery of record: L33A (§1.-317); next free tag family L34* -->
 <!-- supersedes NEXT_SESSION_PROMPT_TRANCHE_D.md (its four rows are the first four rows of §C below) -->
 
 Launch as `claude --agent ladder-orchestrator` and paste everything below the rule as the first
@@ -86,9 +86,9 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 
 | # | row | phase | kind | blocked on | what lands | done |
 |---|---|---|---|---|---|---|
-| 1 | 4a-B4b | 4 | instrument, MATLAB-free | — | Check MJ scope `_component[0-9]+`, out-of-scope loadings printed; `dwelling.mod:315-316` prose fix | |
-| 2 | 4a-B7 | 4 | instrument, one probe | — | `consumption_joint_mce.mod` self-identifying (form + producer stamped) or single-producer; C7-style guard | |
-| 3 | M1 | 3 | measurement, one probe | — | production's and the twin's `irf_s(1)` at `%.3e` on `eps_i`; the `alpha_s_uip` ×100 bridge arithmetic; Φ recomputed through `build_pv_var.m` | |
+| 1 | 4a-B4b | 4 | instrument, MATLAB-free | — | Check MJ scope `_component[0-9]+`, out-of-scope loadings printed; `dwelling.mod:315-316` prose fix | ✅ L33A §1.-317 |
+| 2 | 4a-B7 | 4 | instrument, one probe | — | `consumption_joint_mce.mod` self-identifying (form + producer stamped) or single-producer; C7-style guard | ✅ L33A §1.-317 |
+| 3 | M1 | 3 | measurement, one probe | — | production's and the twin's `irf_s(1)` at `%.3e` on `eps_i`; the `alpha_s_uip` ×100 bridge arithmetic; Φ recomputed through `build_pv_var.m` | measured run 6 (adjudication pending) |
 | 4 | R10-P | 3 | ruling memo | M1 | the `fx_ok` Q1 tolerance, derived | |
 | 5 | S7 = JOINT 3.1+3.2 | 3 | LIVE, fresh tags `L33A..` | R10-P | `AU_PV_I` literal + `AU_PV_I_UIP` on `(AU_I_GAP − AU_I_US_GAP)` with the visible ×100 bridge; `au_s_uip` retired; the R8 block EMPTIED by register entry; `pv_i` SUBST → PORT; the carried retirements/adjudications from §1.-306(6) | |
 | 6 | 3.3 | 3 | LIVE | S7 | `alpha_s_rlong` leg; `s_bar = −theta_rer_com·pcom_bar` | |
@@ -102,7 +102,7 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 14 | 4b-M3 | 4 | LIVE | S7 | the UIP object under PF (= 3.2's object) | |
 | 15 | 4c-H1 | 4 | LIVE | M1–M3 | hybrid generator mode (`opts.fin`, PAC rewrite skipped) | |
 | 16 | 4c-H3 | 4 | LIVE, walls | 4c-H1 | hybrid walls: sign ×8, `fx_ok`, R2 pin comparator | |
-| 17 | R3-P → 1.8 | 1 | ruling memo → LIVE or disclosure | — | `beta_ct`: retry or disclosed renormalisation | |
+| 17 | R3-P → 1.8 | 1 | ruling memo → LIVE or disclosure | — | `beta_ct`: retry or disclosed renormalisation | ✅ R3-P §1.-312; 1.8 DISCLOSURE L33A §1.-317 |
 | 18 | 4d / R5 | 4 | production ticket | — | `omega_pibar` / Taylor principle: ticket P1 filed with the twin's evidence; `dynare/` untouched | |
 | 19 | 4a-B2 | 4 | disclosure only | — | RECORD as no-op for the shipped model (§1.-309); no build | |
 | 20 | 5.1 | 5 | LIVE, instruments | 4c-H3 | eight shocks × three regimes; cost-push and term-premium instruments built | |
@@ -142,7 +142,7 @@ programme is never idle on one row.
    check is adjudicated, never bypassed.
 5. **Parallelism**: one MATLAB at a time is absolute. While a battery runs, the analyst may write
    the NEXT row's spec and the coder may build instruments that touch no file the battery reads.
-   Two agents never edit the same file, and **no agent runs `git checkout`/`git restore` on a file it did not itself edit** — a coder cleaning up after a failed probe run wiped another coder's in-progress edits this way on 2026-09-04 (the orchestrator restores battery artefacts; a coder restores only its own snapshot). Batteries and probes are launched by the orchestrator only.
+   Two agents never edit the same file, and **no agent runs `git checkout`/`git restore` on a file it did not itself edit** — a coder cleaning up after a failed probe run wiped another coder's in-progress edits this way on 2026-09-04 (the orchestrator restores battery artefacts; a coder restores only its own snapshot). After any re-apply, the grep counts for every edit are re-asserted AFTER the battery as well as after the re-apply, so the battery is shown to have run on the tree the digest describes (L33A's three post-hoc witnesses: the new guard's PASS line, the probe's restore line, the sidecar's build stamp inside the battery window). Batteries and probes are launched by the orchestrator only.
 
 ## §E STOP CONDITIONS (workflow §6, plus this run's)
 

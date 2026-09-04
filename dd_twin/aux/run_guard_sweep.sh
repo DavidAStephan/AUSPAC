@@ -51,6 +51,11 @@ GUARDS=(
   check_minted_loadings      # MJ ⭐ ADDED 2026-09-04 (ladder row 4a-B4): Check J's pattern one level down --
                              #    weightless states inside the TWIN's MINTED h-vectors, same-unit-class,
                              #    across all eleven vectors.
+  check_mce_form             # MF ⭐ ADDED 2026-09-04 (ladder row 4a-B7): derives consumption_joint_mce.mod's
+                             #    on-disk AU_I10Y_GAP FORM and compares it to build_joint_mce.m's declared
+                             #    FIN_DEFAULT; the sidecar stamp is read for the message only (S2), never
+                             #    trusted for the verdict (S1). Not in the sealed manifest -- no other guard
+                             #    reads this file.
   check_pin_freshness        # Q  ⭐ ADDED 2026-09-01 (G10 S1.1). Check Z reads that a pin LINE
                              #    exists; it never reads the NOTE. Nine of twenty notes were
                              #    describing legs the model no longer had — the §1.-166 decay,
