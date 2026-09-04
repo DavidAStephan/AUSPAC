@@ -1,3 +1,4 @@
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
 # ADJUDICATION — ladder row 2.4c (`cg_k`), battery L29A — analyst (Opus), 2026-09-04; V4-checked by the orchestrator
 <!-- inputs: PREREG_2_4C_CG_K.md §2–§4; DIGEST_2_4C_L29A.md; diff_legs_2_4C_L29A.txt -->
 

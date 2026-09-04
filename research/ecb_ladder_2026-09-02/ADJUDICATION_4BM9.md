@@ -1,3 +1,4 @@
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
 # ADJUDICATION — ladder row 4b-M9 (stage S4, PROBE), run 2 of `pf_hosts_loo_probe.m` (2026-09-04) — analyst (Opus); orchestrator-checked
 <!-- report: dd_twin/probes/pf_hosts_loo_probe_report.txt (RUN2 archived here; RUN1_FAIL archived here); twin state L29B: endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63; register §1.-304 -->
 

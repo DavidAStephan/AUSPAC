@@ -1,3 +1,4 @@
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
 # ROW 2.7 (T19 probe) — RECORD OF RUNS 1–3 AND THE IDENTITY TEST; PARKED IN-PROGRESS 2026-09-04 (orchestrator, on the analyst's A1/A2 and the measured reports)
 <!-- twin state L29B: endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 — UNCHANGED by every run (the probe compiles clones; nothing shipped is edited). Reports archived in this folder: t19_prod_loop_probe_report_RUN2_FAIL.txt, _RUN3.txt, t19_identity_test_report_RUN1.txt. Spec: STAGE_SPEC_2_7.md + A1 + A2. -->
 

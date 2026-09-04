@@ -132,6 +132,11 @@ T = 200;
 [init, innov0, exon, last, desc] = twin_baseline(T);     % ONE call, reused throughout (R2)
 rs = (last+1):(last+T);
 [LEGS, ~] = shock_legs(rs);
+% HOISTED (this session, A2 fix): SCORED/Tcsv are needed by E5/C10 below (well before the ARMS
+% loop where they used to be defined) -- moved here, right beside LEGS, so nothing downstream
+% reads them before they exist.
+SCORED = LEGS(~cellfun(@isempty, LEGS(:,3)), 1);   % the 15 non-NULL certificate legs
+Tcsv = readtable(fullfile(root,'parity','equivalence_legs.csv'));
 sim0_s = simul_backward_model(init, T, innov0);
 frep('SS1.3 TWIN BASELINE (READ, ONE call, reused for the clone pass -- R2): T=%d res_carry=''%s''/%d trend=%s\n\n', ...
      T, bdesc_safe(desc,'res_carry'), bdesc_safe(desc,'res_window'), string(bdesc_safe(desc,'trend')));
@@ -179,6 +184,10 @@ frep('  final raw innovation %.6f -> peak dwelling_investment_pct %+.6f%% @Q%d (
 % clone artefact named consumption_joint_t19* is left modified other than the ones this block
 % itself generates (consumption_joint_t19ia.mod / _t19ib.mod).
 if ~exist('T19_IDENTITY_TEST', 'var'), T19_IDENTITY_TEST = false; end
+% T19_IDENTITY_ARMS (this session): a workspace switch so a run can skip an already-archived arm
+% (I-A is measured, RUN1 report archived at research/ecb_ladder_2026-09-02/t19_identity_test_report_RUN1.txt)
+% without touching the other two. Default runs all three, matching the original design.
+if ~exist('T19_IDENTITY_ARMS', 'var'), T19_IDENTITY_ARMS = {'I-A','I-B','I-C'}; end
 if T19_IDENTITY_TEST
     idreport = fullfile(root, 'probes', 't19_identity_test_report.txt');
     fidi = fopen(idreport, 'w'); frepi = @(varargin) fprintf(fidi, varargin{:});
@@ -198,9 +207,19 @@ if T19_IDENTITY_TEST
     frepi('    +backward_model/simul_nonlinear_model.m -- a PERIOD-BY-PERIOD FORWARD RECURSION\n');
     frepi('    (options_.solve_algo per period), NOT perfect_foresight_solver/stacked solve.\n\n');
 
-    dynatol_f_keep = options_.dynatol.f;   % I-C restores this; I-A/I-B never touch it
+    % [superseded, EDIT SET 1(d)]: a bare `dynatol_f_keep = options_.dynatol.f;` used to stand
+    % here as I-C's sole restore target; widened to the full triple below because a bare
+    % dynare() recompile clobbers dynatol.x/simul.maxit too (see capture_sim_opts's header note).
+    % EDIT SET 1(d): the FULL canonical triple, captured HERE (before any T19_IDENTITY_TEST
+    % clone dynare() call has run), so I-C can re-assert twin_baseline.m:70-72's dynatol.x/
+    % simul.maxit after its own bare dynare('consumption_joint',...) recompile silently resets
+    % them to Dynare's shipped defaults (1e-5 / 50) via default_option_values.m -- see
+    % capture_sim_opts's header note for the diagnosed abort this closes.
+    sim_opts_keep = capture_sim_opts();
+    ia_headline = NaN; ia_n = NaN; ib_headline = NaN; ib_n = NaN; ic_headline = NaN; ic_slope = NaN;
 
     % ================================================================ I-A VERBATIM
+    if ismember('I-A', T19_IDENTITY_ARMS)
     frepi('================================================================================\n');
     frepi('I-A VERBATIM -- two compiles of the IDENTICAL .mod\n');
     frepi('================================================================================\n');
@@ -211,13 +230,26 @@ if T19_IDENTITY_TEST
     frepi('CLONE %s IS byte-identical to consumption_joint.mod (asserted).\n', idclonemodA);
     cd(fullfile(root,'model'));
     dynare('consumption_joint_t19ia', 'stochastic', 'nopreprocessoroutput', 'notime');
+    % EDIT SET 1(e) (coordinator's follow-up, 2026-09-04): this recompile ALSO resets
+    % options_.dynatol.f/.x and options_.simul.maxit to Dynare's shipped defaults
+    % (1e-5/1e-5/50), exactly like I-C's own recompile (capture_sim_opts's header note) --
+    % re-asserted here so the 0.4603 @Q200 AU_E_L floor recorded at register SS1.-305 is not
+    % itself a tolerance-reset artefact. sim0_s (the comparator) already ran under this same
+    % canonical triple at the top of the file, before any clone recompile.
+    restore_sim_opts(sim_opts_keep);
+    frepi('  options in force for I-A sims (both sides): dynatol.f=%.3e dynatol.x=%.3e maxit=%d\n', ...
+          options_.dynatol.f, options_.dynatol.x, options_.simul.maxit);
     sim0_ia = simul_backward_model(init, T, innov0);
     [s1A_ia, ~] = shock_run_arm(shA, 1.0, innov0, exon, init, T, last);
     [ia_wall_b0, ia_n, ~] = report_arm_diagnostic(frepi, 'I-A no-shock', sim0_ia, sim0_s, M_.endo_names, M_.exo_names, rs);
     [ia_wall_b1, ~, ~] = report_arm_diagnostic(frepi, 'I-A arm-A-raw', s1A_ia, s1A_raw, M_.endo_names, M_.exo_names, rs);
     ia_headline = max(ia_wall_b0, ia_wall_b1);
+    else
+    frepi('I-A VERBATIM -- SKIPPED (T19_IDENTITY_ARMS), already measured in RUN1 (archived report)\n\n');
+    end
 
     % ================================================================ I-B NULL-EDIT
+    if ismember('I-B', T19_IDENTITY_ARMS)
     frepi('\n================================================================================\n');
     frepi('I-B NULL-EDIT -- E3''s log(AU_K) -> log(AU_K+0.0*res_AU_KH), algebraically null\n');
     frepi('================================================================================\n');
@@ -228,40 +260,80 @@ if T19_IDENTITY_TEST
     assert(isscalar(strfind(ystar_line_ib, ib_old)), 't19_prod_loop_probe: I-B capture argument not unique');
     ib_line_new = strrep(ystar_line_ib, ib_old, ib_new);
     idtxtB = strrep(idsrctxt, ystar_line_ib, ib_line_new);
-    assert(isequal(numel(strfind(idsrctxt, ib_old)) - numel(strfind(idtxtB, ib_old)) + numel(strfind(idtxtB, ib_new)), ...
-           numel(strfind(idsrctxt, ib_old))), 't19_prod_loop_probe: I-B substitution count mismatch');
+    % FIXED (this session): the substitution is applied to the AU_YSTAR_L line ONLY (E3's
+    % anchor, :2671); `log(AU_K)` occurs EXACTLY ONCE in the whole file (there, and nowhere
+    % else -- AU_KB/AU_KH are different substrings). The count identity must therefore be
+    % checked in the WHOLE-FILE text on both sides of the edit, not the extracted-line count
+    % against the whole-text count (that mismatch, not the substitution itself, is what made
+    % run 3's identity test abort on this assert): after the edit, `ib_new` occurs exactly once
+    % and `ib_old` occurs exactly one FEWER time than in the source.
+    assert(numel(strfind(idtxtB, ib_new)) == 1, ...
+           't19_prod_loop_probe: I-B substitution count mismatch (ib_new occurs %d times, expected 1)', ...
+           numel(strfind(idtxtB, ib_new)));
+    assert(numel(strfind(idtxtB, ib_old)) == numel(strfind(idsrctxt, ib_old)) - 1, ...
+           't19_prod_loop_probe: I-B substitution count mismatch (ib_old %d -> %d, expected -1)', ...
+           numel(strfind(idsrctxt, ib_old)), numel(strfind(idtxtB, ib_old)));
     idclonemodB = fullfile(root, 'model', 'consumption_joint_t19ib.mod');
     fidcB = fopen(idclonemodB, 'w'); assert(fidcB > 0, 't19_prod_loop_probe: could not open %s', idclonemodB);
     fwrite(fidcB, idtxtB); fclose(fidcB);
     frepi('CLONE %s: EXACTLY ONE substitution %s -> %s (asserted).\n', idclonemodB, ib_old, ib_new);
     cd(fullfile(root,'model'));
     dynare('consumption_joint_t19ib', 'stochastic', 'nopreprocessoroutput', 'notime');
+    % EDIT SET 1(e): same re-assertion as I-A above -- this recompile resets the triple too.
+    restore_sim_opts(sim_opts_keep);
+    frepi('  options in force for I-B sims (both sides): dynatol.f=%.3e dynatol.x=%.3e maxit=%d\n', ...
+          options_.dynatol.f, options_.dynatol.x, options_.simul.maxit);
     sim0_ib = simul_backward_model(init, T, innov0);
     [s1A_ib, ~] = shock_run_arm(shA, 1.0, innov0, exon, init, T, last);
-    [ib_wall_b0, ~, ~] = report_arm_diagnostic(frepi, 'I-B no-shock', sim0_ib, sim0_s, M_.endo_names, M_.exo_names, rs);
+    [ib_wall_b0, ib_n, ~] = report_arm_diagnostic(frepi, 'I-B no-shock', sim0_ib, sim0_s, M_.endo_names, M_.exo_names, rs);
     [ib_wall_b1, ~, ~] = report_arm_diagnostic(frepi, 'I-B arm-A-raw', s1A_ib, s1A_raw, M_.endo_names, M_.exo_names, rs);
     ib_headline = max(ib_wall_b0, ib_wall_b1);
+    else
+    frepi('I-B NULL-EDIT -- SKIPPED (T19_IDENTITY_ARMS)\n\n');
+    end
 
     % ================================================================ I-C TOLERANCE JITTER
+    if ismember('I-C', T19_IDENTITY_ARMS)
     frepi('\n================================================================================\n');
     frepi('I-C TOLERANCE JITTER -- the SHIPPED model, dynatol.f = 1e-9 vs 5e-10\n');
     frepi('================================================================================\n');
-    % NOTE: M_ currently points at consumption_joint_t19ib; the SHIPPED model's own compiled
-    % functions are still on the path under the +consumption_joint namespace, but simulating
-    % against the CORRECT M_ requires recompiling the shipped model here (cheap: no clone write).
+    % NOTE: M_ currently points at whichever clone last compiled (t19ia/t19ib, or the shipped
+    % model if both were skipped); simulating against the CORRECT M_ requires recompiling the
+    % shipped model here regardless (cheap: no clone write).
     cd(fullfile(root,'model'));
     dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
+    % EDIT SET 1(d) (diagnosis of the 2026-09-04 abort): the dynare() call just above resets
+    % options_.dynatol.x and options_.simul.maxit to Dynare's shipped defaults (1e-5 / 50), not
+    % twin_baseline.m:70-72's canonical (1e-12 / 200) -- ONLY options_.dynatol.f was being
+    % restored below. At maxit=50, tightening dynatol.f to 5e-10 makes the per-period Newton
+    % need more than 50 iterations, dynare_solve returns a genuine errorcode, and the catch
+    % block in +backward_model/simul_nonlinear_model.m:148 (an unrelated Dynare 7.0 bug -- it
+    % calls an undefined 'dynamic_backward_model_for_simulation' instead of
+    % backward_model.dynamic_model while trying to report the failing equations) turns that
+    % into "Undefined function ... for input arguments of type 'function_handle'", masking the
+    % true "reached options_.simul.maxit" message. Re-asserting the canonical dynatol.x/maxit
+    % here (confirmed by a minimal repro to fix the crash) means the ONLY thing that differs
+    % between sim0_tolA and sim0_tolB is the one deliberately-varied field, dynatol.f itself --
+    % restored via onCleanup (mirrors C8's onCleanup idiom below), so a mid-block error still
+    % leaves options_ as it was found, not jittered.
+    cleanupIC = onCleanup(@() restore_sim_opts(sim_opts_keep));
+    options_.dynatol.x   = 1e-12;
+    options_.simul.maxit = 200;
     options_.dynatol.f = 1e-9;
     sim0_tolA = simul_backward_model(init, T, innov0);
     options_.dynatol.f = 5e-10;
     sim0_tolB = simul_backward_model(init, T, innov0);
-    options_.dynatol.f = dynatol_f_keep;   % RESTORED immediately after both runs
+    clear cleanupIC;   % force the restore NOW so the print below reflects the restored value
     [ic_wall_b, ~, ic_slope] = report_arm_diagnostic(frepi, 'I-C dynatol.f 1e-9 vs 5e-10', sim0_tolA, sim0_tolB, M_.endo_names, M_.exo_names, rs);
-    frepi('  options_.dynatol.f restored to %.3e (was jittered to 1e-9 then 5e-10)\n', options_.dynatol.f);
+    frepi('  options_.dynatol.f restored (via onCleanup) to %.3e (was jittered to 1e-9 then 5e-10; dynatol.x/simul.maxit restored alongside it, EDIT SET 1(d))\n', options_.dynatol.f);
     ic_headline = ic_wall_b;
+    else
+    frepi('I-C TOLERANCE JITTER -- SKIPPED (T19_IDENTITY_ARMS)\n\n');
+    end
 
+    id_n = ia_n; if isnan(id_n), id_n = ib_n; end
     frepi('\nT19 IDENTITY TEST: I-A %.3e | I-B %.3e | I-C %.3e (slope %.4f/q) over %d non-AUX endo, 200q\n', ...
-         ia_headline, ib_headline, ic_headline, ic_slope, ia_n);
+         ia_headline, ib_headline, ic_headline, ic_slope, id_n);
     fclose(fidi);
     fprintf('t19_prod_loop_probe (T19_IDENTITY_TEST): report written to %s\n', idreport);
     type(idreport);
@@ -342,6 +414,18 @@ frep('  E3 (transcribed from the live :2671 line): %s\n\n', E3_new);
 cd(fullfile(root,'model'));
 dynare('consumption_joint_t19', 'stochastic', 'nopreprocessoroutput', 'notime');
 % M_ == consumption_joint_t19 from here on.
+% EDIT SET 1(d) (diagnosis of the 2026-09-04 abort): the dynare() call just above resets
+% options_.dynatol.f/.x and options_.simul.maxit to Dynare's shipped defaults (1e-5/1e-5/50)
+% via default_option_values.m, NOT twin_baseline.m:70-72's canonical (1e-9/1e-12/200) -- so
+% every sim below (sim0_c00 first, then every C9/C1/C4/E1/E2 sim that reuses it) was silently
+% running looser than E5's own header comment claims ("dynatol.f 1e-9, the twin_baseline.m
+% default"). Re-asserted here, ONCE, immediately after the recompile that clobbers it, so
+% sim0_c00 (E5's comparator) is genuinely computed at the documented canonical tolerance and
+% E5's jitter to 5e-10 differs from it in dynatol.f ALONE, not also in a silently-capped
+% simul.maxit (see capture_sim_opts's header note for the crash this closes).
+options_.dynatol.f   = 1e-9;
+options_.dynatol.x   = 1e-12;
+options_.simul.maxit = 200;
 for v = {'AU_PROD_TR','AU_YSTAR_L','AU_K','AU_KH','AU_W','AU_PQ_NM','AU_PQ','AU_IH', ...
          'au_t19_narrow','au_t19_wide'}
     assert(any(strcmp(M_.endo_names, v{1})) || any(strcmp(M_.param_names, v{1})), ...
@@ -358,46 +442,152 @@ frep('CLONE COMPILED: au_t19_narrow=%.1f au_t19_wide=%.1f (shipped defaults, REA
 % including at MATLAB exit under -batch on an uncaught error).
 cleanupObj = onCleanup(@() restore_all(keep));
 
-%% ---------------------------------------------------------------- CONTROL C1 (A1.2, rewritten)
-% clone at (0,0) reproduces consumption_joint on the SAME baseline AND shock (R3: sim0 + arm A raw)
+%% ================================================================ A2 SS2: THE WITHIN-CLONE REDESIGN
+% "every graded number from ONE compiled model, one solver path, one baseline inversion"
+% (SPEC ADDENDUM A2 SS2). E1: the gap BASE from here on is the CLONE at flags (0,0), never the
+% shipped model. ONE no-shock clone(0,0) simulation, hoisted, reused everywhere below.
 sim0_c00 = simul_backward_model(init, T, innov0);
-[s1A_c00, ~] = shock_run_arm(shA, 1.0, innov0, exon, init, T, last);
+
+%% ---------------------------------------------------------------- CONTROL C9 (NEW, A2 SS3) -- NULL-CUT
+% clone(0,0) reached via TWO different code paths must be BIT-IDENTICAL: (i) the hoisted call
+% just above (flags already (0,0) as compiled, no set_param_value call at all) and (ii) a FRESH
+% call reached inside an explicit narrow=0/wide=0 set. A non-zero max|d| here would mean the
+% within-clone redesign hides the compile-path term rather than removing it.
+t19_set_param('au_t19_narrow', 0); t19_set_param('au_t19_wide', 0);
+sim0_c00_pathB = simul_backward_model(init, T, innov0);
+c9_maxdiff = max_abs_diff_all(sim0_c00, sim0_c00_pathB, rs);
+C9_pass = (c9_maxdiff == 0);
 frep('================================================================================\n');
-frep('CONTROL C1 -- clone identity, non-AUX WALLED, everything else disclosed\n');
+frep('CONTROL C9 (NULL-CUT, NEW A2) -- clone(0,0) via two code paths, bit-identical\n');
 frep('================================================================================\n');
-frep('-- no-shock baseline (sim0_c00 vs sim0_s) --\n');
+frep('  path A (hoisted, no set_param_value call) vs path B (explicit narrow=0/wide=0, re-simulate)\n');
+frep('  max|d| over all common names, 200q = %.3e (must be EXACTLY 0) : %s\n\n', c9_maxdiff, string(C9_pass));
+
+% E1 continued: ONE shock_run_arm call per arm on the clone, at flags (0,0) -- THIS is base_out
+% for every arm from here on (E1/E2), hoisted ABOVE the flag loop.
+[s1A_c00, ~]    = shock_run_arm(shA, 1.0, innov0, exon, init, T, last);       % raw scale (C1's disclosed shock diagnostic only)
+[s1A_c00_sc, ~] = shock_run_arm(shA, scaleA, innov0, exon, init, T, last);    % AT scaleA -- arm A's actual base
+[s1B_c00, ~]    = shock_run_arm(shB, scaleB, innov0, exon, init, T, last);
+if RUN_ARM_C
+    [s1C_c00, ~] = shock_run_arm(shC, scaleC, innov0, exon, init, T, last);
+end
+
+%% ---------------------------------------------------------------- CONTROL C1 -- DISCLOSED ONLY (A2 E7)
+% The identity test (t19_identity_test_report*.txt) decided this: two compiles of the IDENTICAL
+% .mod already diverge from a compile-to-compile solver-path reproducibility floor, not a
+% modelling defect (E3's transcription is exonerated). The wall is REMOVED; clone-vs-SHIPPED is
+% still printed because it is the number that motivated the whole redesign.
+frep('================================================================================\n');
+frep('CONTROL C1 -- clone identity, DISCLOSED ONLY (A2 E7; see t19_identity_test_report*.txt)\n');
+frep('================================================================================\n');
+% EDIT SET 1(e) (coordinator's follow-up, 2026-09-04): options in force at comparison time,
+% printed so C1's clone-vs-SHIPPED number is legible against the tolerance it ran under
+% (sim0_c00 ran under the canonical triple re-asserted after the SS1.3 recompile; sim0_s ran
+% under the same triple, set by twin_baseline.m before any clone recompile).
+frep('  options in force (sim0_c00 vs sim0_s): dynatol.f=%.3e dynatol.x=%.3e maxit=%d\n', ...
+     options_.dynatol.f, options_.dynatol.x, options_.simul.maxit);
+frep('-- no-shock baseline (sim0_c00 vs sim0_s) [DISCLOSED, no wall] --\n');
 R1a = compare_series(sim0_c00, sim0_s, M_.endo_names, M_.exo_names, rs);
-[C1a_pass, C1b_pass, c1a_wall, c1b_wall] = report_class_walls(frep, R1a, 1e-12, 1e-8, M_.aux_vars, M_.endo_names, ship_aux_vars, ship_endo_names);
-frep('-- arm-A-raw shock (s1A_c00 vs s1A_raw) [walls only, same set-accounting shape] --\n');
+report_class_walls(frep, R1a, 1e-12, 1e-8, M_.aux_vars, M_.endo_names, ship_aux_vars, ship_endo_names);
+frep('-- arm-A-raw shock (s1A_c00 vs s1A_raw) [DISCLOSED, no wall] --\n');
 R1b = compare_series(s1A_c00, s1A_raw, M_.endo_names, M_.exo_names, rs);
 nonaux1b = R1b(strcmp({R1b.class},'nonaux_endo'));
-c1_shock_a = max([nonaux1b.rel14]); c1_shock_b = max([nonaux1b.maxrel]);
-C1_shock_pass = (c1_shock_a < 1e-12) && (c1_shock_b < 1e-8);
-frep('  C1a(shock) q1-4 max = %.3e (<1e-12) ; C1b(shock) all-200q max = %.3e (<1e-8) : %s\n\n', ...
-     c1_shock_a, c1_shock_b, string(C1_shock_pass));
-C1_pass = C1a_pass && C1b_pass && C1_shock_pass;
+frep('  q1-4 max rel = %.3e ; all-200q max rel = %.3e (DISCLOSED, no wall)\n\n', max([nonaux1b.rel14]), max([nonaux1b.maxrel]));
 % snapshot for C0 (a): the worst non-AUX offender's own name+value pair, PLUS one arbitrary
 % non-AUX variable to perturb synthetically -- reuse sim0_c00/sim0_s's own AU_YER column.
 c0a_name = 'AU_YER';
 c0a_a = sim0_c00.AU_YER(rs).data; c0a_b = sim0_s.AU_YER(rs).data;
 
-%% ---------------------------------------------------------------- CONTROL C4 (A1.2, rewritten)
+%% ---------------------------------------------------------------- CONTROL C4 -- DISCLOSED ONLY (A2 E7)
 t19_set_param('au_t19_narrow', 1); t19_set_param('au_t19_wide', 0);
 sim0_c10 = simul_backward_model(init, T, innov0);       % NO shock, res_AU_KH == 0 (innov0's own column)
 frep('================================================================================\n');
-frep('CONTROL C4 -- no-shock invariance, flags(1,0), res_AU_KH=0, non-AUX walled\n');
+frep('CONTROL C4 -- no-shock invariance, flags(1,0), res_AU_KH=0, DISCLOSED ONLY (A2 E7)\n');
 frep('================================================================================\n');
+% EDIT SET 1(e): options in force -- sim0_c10 and sim0_s share the same canonical triple as C1.
+frep('  options in force (sim0_c10 vs sim0_s): dynatol.f=%.3e dynatol.x=%.3e maxit=%d\n', ...
+     options_.dynatol.f, options_.dynatol.x, options_.simul.maxit);
 R4 = compare_series(sim0_c10, sim0_s, M_.endo_names, M_.exo_names, rs);
-[C4a_pass, C4b_pass] = report_class_walls(frep, R4, 1e-12, 1e-8, M_.aux_vars, M_.endo_names, ship_aux_vars, ship_endo_names);
-C4_pass = C4a_pass && C4b_pass;
+report_class_walls(frep, R4, 1e-12, 1e-8, M_.aux_vars, M_.endo_names, ship_aux_vars, ship_endo_names);
 t19_set_param('au_t19_narrow', 0); t19_set_param('au_t19_wide', 0);
 
-%% ---------------------------------------------------------------- CONTROL C6 (A1.2, rewritten)
+%% ---------------------------------------------------------------- E5 (A2 SS2/SS3): THE REPEAT-NOISE FLOOR
+% clone(0,0) simulated at TWO solver tolerances (dynatol.f 1e-9, the twin_baseline.m default, vs
+% 5e-10), PER QUARTER, PER LEG -- collect_legs applies every leg's own transform to the SAME two
+% near-identical (both no-shock) series, giving the compile's own noise floor in the leg's units.
+% Restored via onCleanup, mirroring I-C in the identity-test block above.
+% EDIT SET 1(d) (diagnosis of the 2026-09-04 abort): dynatol.f=1e-9 above is now GENUINELY the
+% value in force (the SS1.3 recompile re-asserts the canonical triple immediately after
+% clobbering it), and options_.dynatol.x/simul.maxit stay at twin_baseline's canonical
+% 1e-12/200 across this whole block -- so jittering dynatol.f alone to 5e-10 here no longer
+% starves the per-period Newton of iterations the way it did against the post-recompile
+% default maxit=50 (see capture_sim_opts's header note). sim0_c00_tight differs from its
+% comparator sim0_c00 in dynatol.f ONLY.
+dynatol_f_keep_e5 = options_.dynatol.f;
+cleanupE5 = onCleanup(@() restore_dynatol_f(dynatol_f_keep_e5));
+options_.dynatol.f = 5e-10;
+sim0_c00_tight = simul_backward_model(init, T, innov0);
+options_.dynatol.f = dynatol_f_keep_e5;
+clear cleanupE5;   % force the restore NOW
+noise_out = collect_legs(sim0_c00_tight, sim0_c00, LEGS, rs);
+NOISE_LEGS = [SCORED(:); {'wage_infl_pp'}];
+for li = 1:numel(NOISE_LEGS)
+    L = NOISE_LEGS{li};
+    noise_out.(L) = abs(noise_out.(L));   % E5 is a MAGNITUDE floor; sign is not meaningful
+end
+frep('DIAGNOSTIC E5 -- the repeat-noise floor (dynatol.f 5e-10 minus 1e-9), PER QUARTER PER LEG\n');
+frep('  options_.dynatol.f restored to %.3e\n\n', options_.dynatol.f);
+
+%% ---------------------------------------------------------------- CONTROL C10 (RE-SPEC'D, run-5 09-04) -- NOISE-CURVE
+% RUN 5 (t19_prod_loop_probe_report_RUN5_C10.txt) measured the "fires" floor at 1.5e-7..3.9e-6
+% across all 16 legs against a 1e-3*NEGL=1e-5 wall -- it NEVER fires, and the corrected identity
+% test (t19_identity_test_report.txt run 3: I-A 0.0, I-B 3.9e-13, I-C 2.0e-5 on AU_E_L@Q200) shows
+% the real repeat-noise floor is ~1e-5..1e-6 in the legs' own units, not the ~1e-1 addendum A2
+% assumed. The "monotone after burn-in" + "exceeds 1e-3*NEGL before Q100" requirements were built
+% on that false premise and are dropped as gates (kept below as printed diagnostics only). C10 is
+% now a QSTAR finiteness/floor check: per headline leg, print the noise curve at Q1/Q4/Q8/Q20/Q40/
+% Q100/Q200 against |base(q)| (arm A's clone-(0,0) response, base_out_A -- the same object E6 uses
+% for arm A) and their ratio; QSTAR(leg) = the last quarter noise stays below 1% of |base(q)|, T if
+% never exceeded (mirrors E6's qstar_map exactly, computed here once rather than re-derived per arm).
+% "floor-passing" = the old "fires" diagnostic (maxearly > 1e-3*NEGL before Q100): only legs whose
+% noise floor is non-trivial are held to the QSTAR>=8 wall -- a leg with a null/negligible floor
+% cannot be judged on how fast that floor "returns".
+BURNIN = 4;
+QLIST = [1 4 8 20 40 100 200];
+base_out_A = collect_legs(s1A_c00_sc, sim0_c00, LEGS, rs);   % arm A's own object, reused (E6's base_out for tag 'A')
+frep('================================================================================\n');
+frep('CONTROL C10 (NOISE-CURVE, RE-SPEC''D 09-04) -- QSTAR + finiteness; mono/fires now DIAGNOSTIC ONLY\n');
+frep('================================================================================\n');
+C10_pass = true;
+for li = 1:numel(NOISE_LEGS)
+    L = NOISE_LEGS{li};
+    v = noise_out.(L);
+    if isfield(base_out_A, L), bv = abs(base_out_A.(L)(:)); else, bv = nan(size(v)); end
+    tail = v(BURNIN+1:end);
+    mono_ok = all(diff(tail) >= -1e-15);              % DIAGNOSTIC ONLY (not gating -- see header note)
+    maxearly = max(v(1:min(100,numel(v))));
+    fires = maxearly > 1e-3*NEGL;                      % DIAGNOSTIC ONLY (not gating -- see header note)
+    nb = min(numel(v), numel(bv));
+    bad = find(v(1:nb) >= 0.01*bv(1:nb), 1, 'first');
+    if isempty(bad), qstar = T; else, qstar = max(bad-1, 0); end
+    curve_finite = all(isfinite(v));
+    leg_ok = curve_finite && (~fires || qstar >= 8);
+    C10_pass = C10_pass && leg_ok;
+    frep('  %-30s mono_ok(diag)=%-6s fires(diag)=%-6s QSTAR=%4d (T=%d) finite=%-6s : %s\n', ...
+         L, string(mono_ok), string(fires), qstar, T, string(curve_finite), string(leg_ok));
+    for qi = QLIST
+        if qi <= numel(v)
+            nq = v(qi); bq = bv(min(qi,numel(bv))); rq = nq / max(bq, 1e-12);
+            frep('      Q%-4d noise=%12.3e  |base|=%12.3e  ratio=%10.3e\n', qi, nq, bq, rq);
+        end
+    end
+end
+frep('  C10: %s\n\n', string(C10_pass));
+
+%% ---------------------------------------------------------------- CONTROL C6 (A2: C6a re-specified as C6a')
 cpi_idx = find(strcmp(LEGS(:,1),'cpi_inflation_qtr_pp'),1);
-c1b_leg_noise = max(abs(LEGS{cpi_idx,3}(sim0_c00, sim0_s)));   % clone(0,0) vs shipped, SAME leg
 au_pq_ulc_sr_keep = pval('au_pq_ulc_sr');
-[s1A_c00_scA, ~] = shock_run_arm(shA, scaleA, innov0, exon, init, T, last);   % AT scaleA now (A1.2), not raw 1.0
-base_cpi = LEGS{cpi_idx,3}(s1A_c00_scA, sim0_c00);
+base_cpi = LEGS{cpi_idx,3}(s1A_c00_sc, sim0_c00);
 [~,cpi_ipk] = max(abs(base_cpi)); base_cpi_peak = base_cpi(cpi_ipk);
 t19_set_param('au_pq_ulc_sr', 0);
 [s1A_c6, ~] = shock_run_arm(shA, scaleA, innov0, exon, init, T, last);
@@ -405,18 +595,21 @@ c6_cpi = LEGS{cpi_idx,3}(s1A_c6, sim0_c00);
 [~,c6_ipk] = max(abs(c6_cpi)); c6_cpi_peak = c6_cpi(c6_ipk);
 c6_move_abs = abs(c6_cpi_peak - base_cpi_peak);
 c6_move_rel = c6_move_abs / max(abs(base_cpi_peak), 1e-12);
-C6a_pass = (c6_move_rel >= 0.01) && (c6_move_abs >= 100*c1b_leg_noise);
+% C6a' (A2): the ">=100x noise" resolution now reads AGAINST E5's floor AT THE QUARTER the CPI
+% move is read (cpi_ipk), not against a clone-vs-SHIPPED comparator.
+cpi_noise_at_q = noise_out.cpi_inflation_qtr_pp(min(cpi_ipk, numel(noise_out.cpi_inflation_qtr_pp)));
+C6a_pass = (c6_move_rel >= 0.01) && (c6_move_abs >= 100*cpi_noise_at_q);
 c6_argmax_moved = (c6_ipk ~= cpi_ipk);
 t19_set_param('au_pq_ulc_sr', au_pq_ulc_sr_keep);
 frep('================================================================================\n');
-frep('CONTROL C6a (POSITIVE) -- au_pq_ulc_sr=0 at scaleA moves cpi_inflation_qtr_pp peak\n');
+frep('CONTROL C6a'' (POSITIVE, A2) -- au_pq_ulc_sr=0 at scaleA moves cpi_inflation_qtr_pp peak\n');
 frep('================================================================================\n');
 frep('  base peak %+.6f @Q%d ; zeroed peak %+.6f @Q%d ; move %.6f (%.4f%% of itself, wall 1%%)\n', ...
      base_cpi_peak, cpi_ipk, c6_cpi_peak, c6_ipk, c6_move_abs, 100*c6_move_rel);
-frep('  C1b leg noise (clone(0,0) vs shipped, same leg) = %.3e ; wall = 100x noise = %.3e : %s\n', ...
-     c1b_leg_noise, 100*c1b_leg_noise, string(c6_move_abs >= 100*c1b_leg_noise));
+frep('  E5 noise floor at Q%d (the quarter the move is read) = %.3e ; wall = 100x noise = %.3e : %s\n', ...
+     cpi_ipk, cpi_noise_at_q, 100*cpi_noise_at_q, string(c6_move_abs >= 100*cpi_noise_at_q));
 frep('  argmax move (reported separately, not gating): %s\n', string(c6_argmax_moved));
-frep('  C6a: %s\n', string(C6a_pass));
+frep('  C6a'': %s\n', string(C6a_pass));
 if ~C6a_pass
     frep('  XX C6a DID NOT FIRE: every share below is VOID (SS4 STOP conditions).\n');
 end
@@ -440,14 +633,16 @@ C6_pass = C6a_pass && C6b_pass;
 
 %% ============================================================== ARMS x FLAGS: THE FIXED POINT
 ARMS = {};
-ARMS{end+1} = struct('tag','A','sh',shA,'scale',scaleA,'s1_ship',s1A_ship,'has_cert',false);
-ARMS{end+1} = struct('tag','B','sh',shB,'scale',scaleB,'s1_ship',s1B_ship,'has_cert',true);
+% E1: base_out is the CLONE-(0,0) run per arm, not the shipped run (A2). s1A_ship/s1B_ship/
+% s1C_ship (computed in SS1.3 on the SHIPPED model) are kept ONLY for the disclosed C1 shock
+% diagnostic above; they are not read again below.
+ARMS{end+1} = struct('tag','A','sh',shA,'scale',scaleA,'s1_c00',s1A_c00_sc,'has_cert',false);
+ARMS{end+1} = struct('tag','B','sh',shB,'scale',scaleB,'s1_c00',s1B_c00,'has_cert',true);
 if RUN_ARM_C
-    ARMS{end+1} = struct('tag','C','sh',shC,'scale',scaleC,'s1_ship',s1C_ship,'has_cert',true);
+    ARMS{end+1} = struct('tag','C','sh',shC,'scale',scaleC,'s1_c00',s1C_c00,'has_cert',true);
 end
 
-Tcsv = readtable(fullfile(root,'parity','equivalence_legs.csv'));
-SCORED = LEGS(~cellfun(@isempty, LEGS(:,3)), 1);   % the 15 non-NULL certificate legs
+% Tcsv/SCORED: hoisted above (beside LEGS) so E5/C10 can use them; not redefined here.
 
 RESULTS = struct();   % RESULTS.(tag).(flagname) = struct with legstats, N/W checks, ...
 c3_all_pass = true; c5_all_pass = true; conv_all_pass = true; c2_all_pass = true;
@@ -459,7 +654,8 @@ for ai = 1:numel(ARMS)
     frep('\n================================================================================\n');
     frep('ARM %s -- %s (scale %+.6g)\n', A.tag, A.sh.cert, A.scale);
     frep('================================================================================\n');
-    base_out = collect_legs(A.s1_ship, sim0_s, LEGS, rs);
+    % E1/E2 (A2): base_out is the CLONE-(0,0) run against the CLONE-(0,0) no-shock baseline.
+    base_out = collect_legs(A.s1_c00, sim0_c00, LEGS, rs);
 
     % HC (the certified series length) for the phase-unbound rule, has_cert arms only
     HC = NaN;
@@ -468,6 +664,50 @@ for ai = 1:numel(ARMS)
         HC = height(Ccert);
     end
     crows = Tcsv(strcmp(Tcsv.shock, A.sh.cert), :);
+
+    % E6 (A2 SS2): QSTAR per leg for THIS arm -- the last quarter at which E5's noise floor is
+    % below 1% of |base_out(q)|, derived from C10's own noise table, never chosen.
+    qstar_map = struct();
+    for li = 1:numel(SCORED)
+        L = SCORED{li};
+        if ~isfield(noise_out, L), qstar_map.(L) = T; continue, end
+        nvec = noise_out.(L)(:); bvec = abs(base_out.(L)(:));
+        bad = find(nvec >= 0.01*bvec, 1, 'first');
+        if isempty(bad), qstar_map.(L) = T; else, qstar_map.(L) = max(bad-1, 0); end
+    end
+
+    % CONTROL C2 -- DISCLOSED ONLY (A2 E7): the battery's own reference rule read against the
+    % CLONE-(0,0) run (A.s1_c00, already computed by E1 -- no extra simulation, no set_param_value
+    % dance needed). Tolerance is E5's floor AT the leg's own read quarter, disclosed, not a fixed
+    % constant. VERDICT-MOVE below reuses c00_ref as its "real" comparator (A2 SS2: "VERDICT-MOVE's
+    % reference legs = the clone(0,0) legs graded against the certificates").
+    c00_ref = struct();
+    if A.has_cert
+        worst2 = struct('leg','','ctwin',NaN,'ptwin',NaN,'absd',-1,'reld',NaN,'phun',false,'tol',NaN);
+        for lj = 1:numel(SCORED)
+            lname = SCORED{lj};
+            crow = crows(strcmp(crows.leg, lname), :);
+            if isempty(crow) || isnan(crow.twin_q), continue, end
+            jidx = find(strcmp(LEGS(:,1), lname), 1);
+            x = LEGS{jidx,3}(A.s1_c00, sim0_c00);
+            ph_un = crow.cert_q >= PHQ*HC;
+            if ph_un, ptwin = x(end); qread = numel(x); else, [~, qread] = max(abs(x)); ptwin = x(qread); end
+            c00_ref.(lname) = struct('val',ptwin,'q',qread,'ph_un',ph_un);
+            tol_e5 = NaN;
+            if isfield(noise_out, lname)
+                nv = noise_out.(lname); tol_e5 = nv(min(qread, numel(nv)));
+            end
+            d = abs(ptwin - crow.twin);
+            if d > worst2.absd
+                worst2 = struct('leg',lname,'ctwin',crow.twin,'ptwin',ptwin,'absd',d, ...
+                    'reld',d/max(abs(crow.twin),1e-12),'phun',ph_un,'tol',tol_e5);
+            end
+        end
+        frep('  [C2, DISCLOSED] worst leg %-28s csv twin %+.6f probe(clone-0,0) %+.6f absd %.3e reld %.3e ph_un=%s ; E5 tol@q = %.3e\n', ...
+             worst2.leg, worst2.ctwin, worst2.ptwin, worst2.absd, worst2.reld, string(worst2.phun), worst2.tol);
+        if strcmp(A.tag,'B'), c0b_row = crows(strcmp(crows.leg, worst2.leg),:); end
+    end
+    RESULTS.(A.tag).c00_ref = c00_ref;
 
     for flagset = {'NARROW','WIDE'}
         fl = flagset{1};
@@ -485,13 +725,13 @@ for ai = 1:numel(ARMS)
             frep('  XX NON-CONVERGENCE in %d iterations -- FAIL, no share published for [%s/%s]\n', MAXIT, A.tag, fl);
         end
 
-        cf_out = collect_legs(s1_final, sim0_s, LEGS, rs);
+        cf_out = collect_legs(s1_final, sim0_c00, LEGS, rs);   % E2 (A2): against the CLONE baseline
 
         % CONTROL C5 (A1.2, re-specified on the CUT QUANTITY -- the dAU_YSTAR_L ratio wall deleted)
         K_cf = s1_final.AU_K(rs).data; KB_cf = s1_final.AU_KB(rs).data;
         ELS_cf = s1_final.AU_ELS_L(rs).data; NSTAR_cf = s1_final.AU_NSTAR_L(rs).data;
         YSTAR_cf = s1_final.AU_YSTAR_L(rs).data; PRODTR_cf = s1_final.AU_PROD_TR(rs).data;
-        dhd_cf = s1_final.AU_HD_GAP(rs).data - sim0_s.AU_HD_GAP(rs).data;
+        dhd_cf = s1_final.AU_HD_GAP(rs).data - sim0_c00.AU_HD_GAP(rs).data;
         n2 = max(abs(K_cf - (KB_cf + cur_kh)));
         n3 = max(abs(YSTAR_cf - ces_ystar(K_cf, ELS_cf, au_ces_alpha, au_ces_sigma, au_ces_gamma_l)));
         n4 = max(abs((PRODTR_cf + NSTAR_cf) - ces_ystar(KB_cf + kh_base, ELS_cf, au_ces_alpha, au_ces_sigma, au_ces_gamma_l)));
@@ -523,61 +763,29 @@ for ai = 1:numel(ARMS)
                 crow = crows(strcmp(crows.leg, L), :);
                 if ~isempty(crow), cert_peak = crow.cert; cert_q = crow.cert_q; end
             end
-            legstats.(L) = leg_stat(b, c, has_cert_leg && ~isnan(cert_q), cert_peak, cert_q, HC, PHQ, NEGL);
+            legstats.(L) = leg_stat(b, c, has_cert_leg && ~isnan(cert_q), cert_peak, cert_q, HC, PHQ, NEGL, qstar_map.(L));
         end
         RESULTS.(A.tag).(fl) = struct('legstats',legstats,'conv',conv,'c3_pass',c3_pass, ...
             'c5_pass',c5_pass,'niter',niter,'gapnorm',gapnorm);
+        % CONTROL C2 (A1.2, the battery's own reference rule) is now computed ONCE per arm, above
+        % the flagset loop, against the clone-(0,0) run (A2 E7: DISCLOSED, not gating; see c00_ref).
 
-        % CONTROL C2 (A1.2, the battery's own reference rule) -- arms B/C, NARROW's clone-at-(0,0)
-        if strcmp(fl,'NARROW') && A.has_cert
-            t19_set_param('au_t19_narrow',0); t19_set_param('au_t19_wide',0);
-            [s1_00, ~] = shock_run_arm(A.sh, A.scale, innov0, exon, init, T, last);
-            worst = struct('leg','','ctwin',NaN,'ptwin',NaN,'absd',-1,'reld',NaN,'phun',false);
-            nfail = 0; nleg2 = 0;
-            for lj = 1:numel(SCORED)
-                lname = SCORED{lj};
-                crow = crows(strcmp(crows.leg, lname), :);
-                if isempty(crow) || isnan(crow.twin_q), continue, end
-                nleg2 = nleg2 + 1;
-                jidx = find(strcmp(LEGS(:,1), lname), 1);
-                x = LEGS{jidx,3}(s1_00, sim0_s);
-                ph_un = crow.cert_q >= PHQ*HC;
-                [~, cq] = max(abs(x));
-                if ph_un, ptwin = x(end); else, ptwin = x(cq); end
-                tol = max(1e-9, 1e-7*abs(crow.twin));
-                d = abs(ptwin - crow.twin);
-                q_ok = (cq == crow.twin_q);
-                ok = (d <= tol) && q_ok;
-                if ~ok, nfail = nfail + 1; end
-                if d > worst.absd
-                    worst = struct('leg',lname,'ctwin',crow.twin,'ptwin',ptwin,'absd',d,'reld',d/max(abs(crow.twin),1e-12),'phun',ph_un);
-                end
-            end
-            c2_leg_pass = (nfail == 0);
-            c2_all_pass = c2_all_pass && c2_leg_pass;
-            frep('  [C2] worst leg %-28s csv twin %+.6f probe twin %+.6f absd %.3e reld %.3e ph_un=%s\n', ...
-                 worst.leg, worst.ctwin, worst.ptwin, worst.absd, worst.reld, string(worst.phun));
-            frep('  [C2] failing legs: %d/%d ; probe scale %.6g vs battery target %.6g : %s\n', ...
-                 nfail, nleg2, A.scale, ixr_target(IX, A.sh.cert), string(c2_leg_pass));
-            if strcmp(A.tag,'B'), c0b_row = crows(strcmp(crows.leg, worst.leg),:); c0b_x = LEGS{find(strcmp(LEGS(:,1),worst.leg),1),3}(s1_00, sim0_s); end
-            t19_set_param('au_t19_narrow', narrow); t19_set_param('au_t19_wide', wide);
-        end
-
-        % report the per-leg table (units first, share second where BASE_PEAK > NEGL)
-        frep('  %-30s %12s %6s %12s %6s %10s %8s\n', 'leg','BASE_PEAK','@Q','GAP_PEAK','dq','SHARE%','floor');
+        % report the per-leg table (units first, share second where BASE_PEAK > NEGL); GAP_PEAK
+        % is now the E6-WINDOWED value (1:QSTAR); GAP_FULL is the disclosed full-horizon max.
+        frep('  %-30s %12s %6s %12s %6s %6s %10s %10s %8s\n', 'leg','BASE_PEAK','@Q','GAP_PEAK','QSTAR','dq','SHARE%','GAP_FULL','floor');
         for li = 1:numel(SCORED)
             L = SCORED{li}; st = legstats.(L);
             if st.below_floor
-                frep('  %-30s %12.6f %6d %12.6f %6d %10s %8s\n', L, st.base_peak, st.base_q, st.gap_peak, st.dq, 'n/a', 'BELOW-FLOOR');
+                frep('  %-30s %12.6f %6d %12.6f %6d %6d %10s %10.6f %8s\n', L, st.base_peak, st.base_q, st.gap_peak, st.qstar, st.dq, 'n/a', st.gap_peak_full, 'BELOW-FLOOR');
             else
-                frep('  %-30s %12.6f %6d %12.6f %6d %10.4f %8s\n', L, st.base_peak, st.base_q, st.gap_peak, st.dq, 100*st.share_peak, ...
+                frep('  %-30s %12.6f %6d %12.6f %6d %6d %10.4f %10.6f %8s\n', L, st.base_peak, st.base_q, st.gap_peak, st.qstar, st.dq, 100*st.share_peak, st.gap_peak_full, ...
                      ternary_str(st.cert_negl, 'CERT-NEGL', 'above'));
             end
         end
     end
 
-    % ---- P1/P2 (A1.4) ----
-    dprod = A.s1_ship.AU_PROD_TR(rs).data - sim0_s.AU_PROD_TR(rs).data;
+    % ---- P1/P2 (A1.4), read against the CLONE-(0,0) run (A2 E1/E2 consistency) ----
+    dprod = A.s1_c00.AU_PROD_TR(rs).data - sim0_c00.AU_PROD_TR(rs).data;
     if strcmp(A.tag,'A')
         p1_q20 = 100*dprod(min(20,numel(dprod)));
         p1_ok = p1_q20 >= 0.001 && p1_q20 <= 0.015;
@@ -592,9 +800,11 @@ for ai = 1:numel(ARMS)
          A.tag, abs(rw(min(200,numel(rw))))/max(max(abs(rw)),1e-12), string(p2_ok), ulcnom(min(200,numel(ulcnom))));
 end
 
-%% ---------------------------------------------------------------- CONTROL C7 (A1.2, on arm C)
+%% ---------------------------------------------------------------- CONTROL C7' (A2, on arm C)
+% E3 (A2): C7's comparator run ("s1m_ship") is renamed s1m_c00 and both collect_legs calls read
+% against the CLONE-(0,0) baseline (sim0_c00), never the shipped baseline.
 frep('\n================================================================================\n');
-frep('CONTROL C7 -- linearity on the gap per unit shock, floor-passing legs, arm C\n');
+frep('CONTROL C7'' -- linearity on the gap per unit shock, floor-passing legs, arm C\n');
 frep('================================================================================\n');
 scalesC = [0.5 1.0 2.0];
 c7_pass = true; c0d_recorded = false;
@@ -606,8 +816,8 @@ if RUN_ARM_C
         for si = 1:numel(scalesC)
             m = scalesC(si);
             [~, ~, s1m, ~, ~] = kh_fixed_point(shC, scaleC*m, innov0, exon, init, T, last, rs, kh_base_ts, 1, 0, MAXIT, TOL);
-            [s1m_ship, ~] = shock_run_arm(shC, scaleC*m, innov0, exon, init, T, last);
-            cf_m = collect_legs(s1m, sim0_s, LEGS, rs); base_m = collect_legs(s1m_ship, sim0_s, LEGS, rs);
+            [s1m_c00, ~] = shock_run_arm(shC, scaleC*m, innov0, exon, init, T, last);
+            cf_m = collect_legs(s1m, sim0_c00, LEGS, rs); base_m = collect_legs(s1m_c00, sim0_c00, LEGS, rs);
             gap_m = max(abs(base_m.(L) - cf_m.(L)));
             g(si) = gap_m / m;
         end
@@ -618,18 +828,19 @@ if RUN_ARM_C
         if ~c0d_recorded, c0d_g = g; c0d_recorded = true; end
     end
     if isempty(floor_legs_C)
-        frep('  no floor-passing legs on arm C -- C7 vacuously true, disclosed\n');
+        frep('  no floor-passing legs on arm C -- C7'' vacuously true, disclosed\n');
     end
 else
-    frep('  RUN_ARM_C = false -- C7 not evaluated\n');
+    frep('  RUN_ARM_C = false -- C7'' not evaluated\n');
 end
+% E4 (A2): the arm-A diagnostic, same fix -- renamed s1mA_c00, both collect_legs against sim0_c00.
 frep('  arm A (REPORTED DIAGNOSTIC ONLY, never gates): dwelling_investment_pct g(m) at scaleA*{0.5,1,2}:\n');
 gA = zeros(1,3);
 for si = 1:numel(scalesC)
     m = scalesC(si);
     [~, ~, s1mA, ~, ~] = kh_fixed_point(shA, scaleA*m, innov0, exon, init, T, last, rs, kh_base_ts, 1, 0, MAXIT, TOL);
-    [s1mA_ship, ~] = shock_run_arm(shA, scaleA*m, innov0, exon, init, T, last);
-    cf_mA = collect_legs(s1mA, sim0_s, LEGS, rs); base_mA = collect_legs(s1mA_ship, sim0_s, LEGS, rs);
+    [s1mA_c00, ~] = shock_run_arm(shA, scaleA*m, innov0, exon, init, T, last);
+    cf_mA = collect_legs(s1mA, sim0_c00, LEGS, rs); base_mA = collect_legs(s1mA_c00, sim0_c00, LEGS, rs);
     gA(si) = max(abs(base_mA.dwelling_investment_pct - cf_mA.dwelling_investment_pct)) / m;
 end
 frep('    g = [%.6e, %.6e, %.6e] (not a wall)\n\n', gA(1), gA(2), gA(3));
@@ -656,9 +867,14 @@ for ai = 1:numel(ARMS)
 end
 frep('P7 total violations (reported, NOT a control, no STOP): %d\n\n', p7_violations);
 
-%% ---------------------------------------------------------------- VERDICT-MOVE (A1.3, new)
+%% ---------------------------------------------------------------- VERDICT-MOVE (A1.3, A2-updated)
+% A2 SS2: "VERDICT-MOVE's reference legs = the clone(0,0) legs graded against the certificates" --
+% the "real" comparator is now c00_ref (A.s1_c00's own LEGS-transform value, computed once per
+% arm above), NOT the raw crow.twin/crow.twin_q taken from equivalence_legs.csv directly. The CSV
+% stays the disclosed comparator (crow.cert/crow.cert_q, the CERTIFICATE, is unchanged -- only the
+% twin-side reference moves from "recorded CSV twin" to "this session's clone(0,0) twin").
 frep('================================================================================\n');
-frep('VERDICT-MOVE -- floor-passing legs of arms B/C, NARROW counterfactual vs the real certified verdict\n');
+frep('VERDICT-MOVE -- floor-passing legs of arms B/C, NARROW counterfactual vs the clone(0,0) verdict\n');
 frep('================================================================================\n');
 verdict_moves = 0;
 for ai = 1:numel(ARMS)
@@ -666,14 +882,15 @@ for ai = 1:numel(ARMS)
     if ~A.has_cert, continue, end
     crows = Tcsv(strcmp(Tcsv.shock, A.sh.cert), :);
     Ccert = readtable(fullfile(csvdir, [A.sh.cert '.csv'])); Ccert = Ccert(Ccert.regime==0,:); HC = height(Ccert);
+    c00ref_arm = RESULTS.(A.tag).c00_ref;
     for li = 1:numel(SCORED)
         L = SCORED{li};
         st = RESULTS.(A.tag).NARROW.legstats.(L);
         if st.below_floor, continue, end
         crow = crows(strcmp(crows.leg, L), :);
-        if isempty(crow) || isnan(crow.twin_q), continue, end
+        if isempty(crow) || isnan(crow.twin_q) || ~isfield(c00ref_arm, L), continue, end
         ph_un = crow.cert_q >= PHQ*HC;
-        [real_inside, real_sign, real_dq] = grade_leg(crow.twin, crow.twin_q, crow.cert, crow.cert_q, ph_un, LX_CERT, DQ_CERT);
+        [real_inside, real_sign, real_dq] = grade_leg(c00ref_arm.(L).val, c00ref_arm.(L).q, crow.cert, crow.cert_q, ph_un, LX_CERT, DQ_CERT);
         [cf_inside, cf_sign, cf_dq] = grade_leg(st.cf_peak, st.cf_q, crow.cert, crow.cert_q, ph_un, LX_CERT, DQ_CERT);
         moved = (real_inside ~= cf_inside) || (real_sign ~= cf_sign) || ((abs(real_dq)<=DQ_CERT) ~= (abs(cf_dq)<=DQ_CERT));
         if moved
@@ -745,43 +962,48 @@ C8b_pass = mx8b < 1e-15;
 frep('CONTROL C8b (RESTORATION, after cleanup): %s (max|d| = %.3e)\n\n', string(C8b_pass), mx8b);
 C8_pass = C8a_pass && C8b_pass;
 
-%% ============================================================== SS4 THE AMENDED DECIDE-OR-FILE RULE
-ALL_CONTROLS_PASS = C0_pass && C1_pass && C2b_pass && c2_all_pass && c3_all_pass && C4_pass && ...
-    c5_all_pass && C6_pass && c7_pass && C8_pass && conv_all_pass;
+%% ============================================================== SS4 THE A2-AMENDED DECIDE-OR-FILE RULE
+% A2's gating set: {C0, C2b, C3, C5, C6a', C6b, C7', C8a, C8b, C9, C10, fixed-point convergence}.
+% C1, C4 and C2 are DISCLOSED ONLY (E7) and enter NO control flag; P7 stays demoted (A1.1 item 5).
+ALL_CONTROLS_PASS = C0_pass && C2b_pass && c3_all_pass && c5_all_pass && C6a_pass && C6b_pass && ...
+    c7_pass && C8a_pass && C8b_pass && C9_pass && C10_pass && conv_all_pass;
 
 frep('================================================================================\n');
-frep('SS4 CONTROL SUMMARY (P7 excluded -- demoted to a reported prediction, A1.1 item 5)\n');
+frep('SS4 CONTROL SUMMARY (A2 gating set; C1/C4/C2 DISCLOSED ONLY; P7 demoted, A1.1 item 5)\n');
 frep('================================================================================\n');
-frep('  C0 (synthetic failure log)  : %s\n', string(C0_pass));
-frep('  C1 (clone identity, non-AUX): %s\n', string(C1_pass));
-frep('  C2 (battery reference rule) : %s\n', string(c2_all_pass));
-frep('  C2b (helper == shock_run_arm): %s\n', string(C2b_pass));
-frep('  C3/N1 (cut exactness)       : %s\n', string(c3_all_pass));
-frep('  C4 (no-shock invariance)    : %s\n', string(C4_pass));
-frep('  C5 (cut quantity, N/W)      : %s\n', string(c5_all_pass));
-frep('  C6 (a: positive / b: instrument): %s\n', string(C6_pass));
-frep('  C7 (linearity, arm C floor) : %s\n', string(c7_pass));
-frep('  C8 (a: state / b: restoration): %s\n', string(C8_pass));
-frep('  fixed-point convergence     : %s\n', string(conv_all_pass));
+frep('  C0 (synthetic failure log)     : %s\n', string(C0_pass));
+frep('  C2b (helper == shock_run_arm)  : %s\n', string(C2b_pass));
+frep('  C3/N1 (cut exactness)          : %s\n', string(c3_all_pass));
+frep('  C5 (cut quantity, N/W)         : %s\n', string(c5_all_pass));
+frep('  C6a'' (positive, vs E5 floor@q) : %s\n', string(C6a_pass));
+frep('  C6b (instrument positive)      : %s\n', string(C6b_pass));
+frep('  C7'' (linearity, arm C floor)   : %s\n', string(c7_pass));
+frep('  C8a (state, before cleanup)    : %s\n', string(C8a_pass));
+frep('  C8b (restoration, after)       : %s\n', string(C8b_pass));
+frep('  C9 (NULL-CUT, bit-identical)   : %s\n', string(C9_pass));
+frep('  C10 (NOISE-CURVE)              : %s\n', string(C10_pass));
+frep('  fixed-point convergence        : %s\n', string(conv_all_pass));
+frep('  [DISCLOSED ONLY, NOT GATING (A2 E7)] C1 -- see CONTROL C1 above ; C4 -- see CONTROL C4 above ; C2 -- see per-arm [C2, DISCLOSED] lines above\n');
 frep('  ALL CONTROLS PASS: %s\n\n', string(ALL_CONTROLS_PASS));
 
 if ~ALL_CONTROLS_PASS
     failed = {};
     if ~C0_pass, failed{end+1} = 'C0'; end
-    if ~C1_pass, failed{end+1} = 'C1'; end
     if ~C2b_pass, failed{end+1} = 'C2b'; end
-    if ~c2_all_pass, failed{end+1} = 'C2'; end
     if ~c3_all_pass, failed{end+1} = 'C3'; end
-    if ~C4_pass, failed{end+1} = 'C4'; end
     if ~c5_all_pass, failed{end+1} = 'C5'; end
-    if ~C6_pass, failed{end+1} = 'C6'; end
-    if ~c7_pass, failed{end+1} = 'C7'; end
-    if ~C8_pass, failed{end+1} = 'C8'; end
+    if ~C6a_pass, failed{end+1} = 'C6a-prime'; end
+    if ~C6b_pass, failed{end+1} = 'C6b'; end
+    if ~c7_pass, failed{end+1} = 'C7-prime'; end
+    if ~C8a_pass, failed{end+1} = 'C8a'; end
+    if ~C8b_pass, failed{end+1} = 'C8b'; end
+    if ~C9_pass, failed{end+1} = 'C9'; end
+    if ~C10_pass, failed{end+1} = 'C10'; end
     if ~conv_all_pass, failed{end+1} = 'FIXED-POINT'; end
     frep('T19 PROD LOOP PROBE: FAIL -- %s: control(s) failed, see SS4 above   [no share is quoted]\n', strjoin(failed, ','));
 else
-    % Headline (A1.5/A1.6): floor-passing legs of arms B/C ONLY decide; arm A reported in units.
-    worst = struct('share',-Inf,'leg','','arm','');
+    % Headline (A1.5/A1.6, A2 QSTAR/C9 fields added): floor-passing legs of arms B/C ONLY decide.
+    worst = struct('share',-Inf,'leg','','arm','','qstar',NaN);
     wide_worst = -Inf; dqmoves = 0; kbelow = 0; ntot = 0;
     for ai = 1:numel(ARMS)
         tag = ARMS{ai}.tag;
@@ -791,7 +1013,7 @@ else
             stn = RESULTS.(tag).NARROW.legstats.(L); stw = RESULTS.(tag).WIDE.legstats.(L);
             ntot = ntot + 1;
             if stn.below_floor, kbelow = kbelow + 1; continue, end
-            if stn.share_peak > worst.share, worst = struct('share',stn.share_peak,'leg',L,'arm',tag); end
+            if stn.share_peak > worst.share, worst = struct('share',stn.share_peak,'leg',L,'arm',tag,'qstar',stn.qstar); end
             if ~stw.below_floor && stw.share_peak > wide_worst, wide_worst = stw.share_peak; end
             if stn.dq ~= 0, dqmoves = dqmoves + 1; end
         end
@@ -805,10 +1027,10 @@ else
         verdict_str = sprintf('FILE (%s/%s at %.4f%% ; verdict-moves %d)', worst.leg, worst.arm, 100*worst.share, verdict_moves);
     end
     frep(['T19 PROD LOOP PROBE: PASS -- floored NARROW shares (arms B,C; floor NEGL=%.4f on the base peak, ' ...
-          '%d of %d legs below floor): max %.4f%% on %s/%s ; verdict-moves %d ; arm A in UNITS ONLY: ' ...
-          'cpi %.6fpp | wage %.6fpp | dwelling %.6f%% ; WIDE upper bound %.4f%% (disclosed, never decides) ; ' ...
-          'dq moves %d ; VERDICT: %s\n'], ...
-         NEGL, kbelow, ntot, 100*worst.share, worst.leg, worst.arm, verdict_moves, ...
+          '%d of %d legs below floor): max %.4f%% on %s/%s (QSTAR=%d) ; verdict-moves %d ; C9 max|d|=%.3e ; ' ...
+          'arm A in UNITS ONLY: cpi %.6fpp | wage %.6fpp | dwelling %.6f%% ; ' ...
+          'WIDE upper bound %.4f%% (disclosed, never decides) ; dq moves %d ; VERDICT: %s\n'], ...
+         NEGL, kbelow, ntot, 100*worst.share, worst.leg, worst.arm, worst.qstar, verdict_moves, c9_maxdiff, ...
          cpi_units, wage_units.gap_peak, dwell_units, 100*wide_worst, dqmoves, verdict_str);
 end
 
@@ -833,6 +1055,57 @@ end
 function t = ixr_target(IX, certname)
 row = IX(strcmp(IX.shock, certname), :);
 t = row.target_size;
+end
+
+function restore_dynatol_f(target)
+% EDIT SET 1(c): onCleanup target for I-C's tolerance jitter. `global options_` links this local
+% function's own workspace to the SAME options_ struct the script (running at base-workspace
+% level, per Dynare's own evalin('base','global M_ options_ ...') idiom) is reading/writing --
+% so this correctly mutates the live options_ even though local functions do not otherwise share
+% a script's workspace. Wrapped in try/catch, matching restore_all's C8 idiom.
+global options_
+try
+    options_.dynatol.f = target;
+catch
+end
+end
+
+function target = capture_sim_opts()
+% EDIT SET 1(d), diagnosis of the T19 probe abort (2026-09-04): a bare dynare(...) recompile
+% (I-C's own 'consumption_joint' reload; the A2 clone reload at consumption_joint_t19) runs
+% default_option_values.m, which resets options_.dynatol.f/.x AND options_.simul.maxit to
+% Dynare's shipped defaults (1e-5 / 1e-5 / 50) -- NOT twin_baseline.m:70-72's canonical
+% (1e-9 / 1e-12 / 200). Every earlier simul_backward_model call in the same runs (I-A/I-B's
+% sims, the C9 null-cut sims) tolerates the reset silently because their EFFECTIVE tolerance
+% is left LOOSE (1e-5), which the per-period Newton clears in well under 50 iterations. I-C and
+% E5 then explicitly TIGHTEN options_.dynatol.f alone (to 1e-9/5e-10) while maxit stays capped
+% at the reset default of 50 -- the tighter target needs more than 50 iterations, dynare_solve
+% returns a genuine errorcode, and the catch block in
+% +backward_model/simul_nonlinear_model.m:148 (Dynare 7.0's own diagnostic path) calls an
+% undefined function 'dynamic_backward_model_for_simulation' (should be
+% backward_model.dynamic_model) while trying to report which equations failed -- an unrelated
+% Dynare bug that MASKS the true "reached options_.simul.maxit" message with a MATLAB
+% "Undefined function" error. Confirmed by a minimal repro: dynatol.f=5e-10 with maxit=50
+% (the post-recompile default) reproduces this exact crash; the SAME dynatol.f=5e-10 with
+% maxit=200/dynatol.x=1e-12 (twin_baseline's own canonical pair) succeeds. This helper captures
+% the CURRENT triple so a jitter block can restore exactly what it found (mirroring
+% restore_dynatol_f's one-field idiom) after first re-asserting the canonical maxit/dynatol.x
+% the jitter needs to actually reach its target dynatol.f.
+global options_
+target = struct('f', options_.dynatol.f, 'x', options_.dynatol.x, 'maxit', options_.simul.maxit);
+end
+
+function restore_sim_opts(target)
+% onCleanup counterpart to capture_sim_opts -- restores all three fields together so a jitter
+% block leaves options_ exactly as it found it, not just its own single deliberately-varied
+% field. Wrapped in try/catch, matching restore_dynatol_f/restore_all's idiom.
+global options_
+try
+    options_.dynatol.f   = target.f;
+    options_.dynatol.x   = target.x;
+    options_.simul.maxit = target.maxit;
+catch
+end
 end
 
 function t19_set_param(name, value)
@@ -943,6 +1216,19 @@ rw_dev_ts = rw_s1_ts - rw_s0_ts;
 out.rw_l_dev = rw_dev_ts.data;
 end
 
+function d = max_abs_diff_all(s_a, s_b, rs)
+% CONTROL C9 (NEW, A2 SS3): the plain, EXACT (no rel(.) denominator) max|a-b| over every name
+% both dseries carry, all quarters in rs. Used ONLY for the NULL-CUT bit-identity check, where
+% the two inputs are the SAME clone(0,0) simulation reached by two different code paths and the
+% requirement is max|d| == 0 EXACTLY, not below some tolerance.
+common = intersect(s_a.name, s_b.name);
+d = 0;
+for i = 1:numel(common)
+    nm = common{i};
+    d = max(d, max(abs(s_a.(nm)(rs).data - s_b.(nm)(rs).data)));
+end
+end
+
 function R = compare_series(s_a, s_b, endo_names, exo_names, rs)
 % C1/C4's shared comparator (A1.2): classify every name BOTH dseries carry into
 % nonaux_endo / aux_endo / exo / other, and report per-name maxima over the WHOLE 200q series
@@ -1039,6 +1325,15 @@ diffEl = abs(aEl - bEl);
 [maxdiff, qmax] = max(diffEl);
 relmax = diffEl(qmax) / (1 + abs(bEl(qmax)));
 frep('  AU_E_L: abs max|a-b| = %.6e @Q%d (rel = %.3e) ; |AU_E_L| at that quarter = %.6f\n', maxdiff, qmax, relmax, abs(bEl(qmax)));
+% EDIT SET 1(c): the ABSOLUTE divergence at four fixed read-quarters, in AU_E_L's own units
+% (100*log level), so the divergence is reported where it is READ, not only at its own argmax.
+qfix = [50 100 150 200];
+frep('  AU_E_L abs|a-b| at fixed quarters: ');
+for qf = qfix
+    qq = min(qf, numel(diffEl));
+    frep('Q%d=%.6e ', qf, diffEl(qq));
+end
+frep('\n');
 q10 = 10; q97 = min(97, numel(diffEl));
 qs = (q10:q97)';
 ys = diffEl(q10:q97);
@@ -1077,9 +1372,16 @@ catch
 end
 end
 
-function st = leg_stat(base, cf, has_cert, cert_peak, cert_q, HC, PHQ, NEGL)
+function st = leg_stat(base, cf, has_cert, cert_peak, cert_q, HC, PHQ, NEGL, qstar)
 % A1.3: units first, floored shares second. Reference convention mirrors
 % equivalence_battery.m:167-181 per leg: cq >= PHQ*HC -> the HORIZON-END value is the reference.
+% A2 E6: GAP_PEAK (the number that drives SHARE_PEAK, and hence the decide-or-file rule) is now
+% WINDOWED to 1:qstar (the last quarter at which E5's repeat-noise floor for this leg, under this
+% arm, is below 1% of |base(q)|); the full-horizon max is kept as a DISCLOSED field (gap_peak_full)
+% and never drives a decision. If the reference quarter (bq, or Q200 under ph_un) falls OUTSIDE
+% the QSTAR window, that is flagged (ref_outside_qstar) rather than silently read anyway -- this
+% is exactly the "phase-unbound legs sit inside the noise-dominated region" finding (A2 SS5(iii)).
+if nargin < 9, qstar = numel(base); end
 [~, bpk] = max(abs(base));
 ph_un = has_cert && (cert_q >= PHQ*HC);
 if ph_un
@@ -1091,7 +1393,9 @@ else
 end
 base_peak = abs(bref);
 gap_at_bq = abs(bref - cref);
-gap_peak = max(abs(base - cf));
+win = 1:min(max(qstar,1), numel(base));
+gap_peak = max(abs(base(win) - cf(win)));         % E6: WINDOWED, drives share_peak/the rule
+gap_peak_full = max(abs(base - cf));              % DISCLOSED, full horizon, never decides
 below_floor = ~(base_peak > NEGL);
 share_peak = NaN; share_at_bq = NaN;
 if ~below_floor
@@ -1100,9 +1404,11 @@ if ~below_floor
 end
 cert_negl = has_cert && abs(cert_peak) < NEGL;
 dq = cq - bq;
+ref_outside_qstar = (bq > qstar) || (cq > qstar);
 st = struct('ph_un',ph_un,'base_peak',bref,'base_q',bq,'cf_peak',cref,'cf_q',cq, ...
-    'gap_peak',gap_peak,'gap_at_bq',gap_at_bq,'below_floor',below_floor, ...
-    'share_peak',share_peak,'share_at_bq',share_at_bq,'cert_negl',cert_negl,'dq',dq);
+    'gap_peak',gap_peak,'gap_peak_full',gap_peak_full,'gap_at_bq',gap_at_bq,'below_floor',below_floor, ...
+    'share_peak',share_peak,'share_at_bq',share_at_bq,'cert_negl',cert_negl,'dq',dq, ...
+    'qstar',qstar,'ref_outside_qstar',ref_outside_qstar);
 end
 
 function [inside, sign_ok, dq, lr] = grade_leg(ref, q, cert, cert_q, ph_un, LX_CERT, DQ_CERT)

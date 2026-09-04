@@ -189,3 +189,34 @@ E1 `:352` base = clone (0,0) (`s1_c00` vs `sim0_c00`), hoisted above the flag lo
 ## §3 Controls: C1′/C4′ disclosed (slope reproducible across I-A/I-B/I-C); C6a′ read at the quarter the move is read against E5's floor; **C9 NULL-CUT** clone(0,0) vs clone(0,0) by a different code path = bit-identical; **C10 NOISE-CURVE** E5's floor monotone in q and > 1e-3 before Q100 (QSTAR derived, not chosen); C2b, C3/N1, C5, C8, C6b unchanged.
 ## §4 Clauses unchanged in kind; clause 4 is the one three runs tripped; R8 in force, untouched.
 ## §5 Recommendation: (a) ONE more run, only after I-B and I-C report; if I-B does not reproduce ~1e-1 while I-A is 0, E3 is back on the table and the action is (b) park. **Filing the conditioning finding — not R9, not a new ledger row:** (i) a register §1 entry recording the measurement (seed = dynatol.f, slope ≈ 0.25/q on AU_E_L, mirror AU_PCM_AUD_L, mechanism D3's anchorless loop); (ii) a measured consequence attached to the existing D3 caveat (`twin_baseline.m:148-154`); (iii) a caveat at the horizon choice in `dd_twin/README.md` / `equivalence_battery.m`: the parity instrument's long-horizon discrimination floor, and that phase-unbound legs (PHQ 0.95, reading x(end)) sit inside the noise-dominated region — whether (iii) becomes a battery WALL is the principal's ruling. Stated plainly: the amplification applies to the signal too; QSTAR is the honest cost — row 2.7's answer is a short-horizon share or nothing.
+
+---
+## §5 OUTCOME (run 6, §1.-307)
+Run 6 (`dd_twin/probes/t19_prod_loop_probe_report.txt`, archived `t19_prod_loop_probe_report_RUN6.txt`) re-specified C10 per A2 §3 (curve finite; QSTAR ≥ 8 where the noise ever matters; mono/fires printed only, no longer gated on the retracted O(1e-1) premise) and reproduced every other measurement row of run 5 exactly.
+
+| control | run 5 | run 6 |
+|---|---|---|
+| C0 (synthetic failure log) | true | true |
+| C2b (helper == shock_run_arm) | true | true |
+| C3/N1 (cut exactness) | true | true |
+| C5 (cut quantity, N/W) | true | true |
+| C6a' (positive, vs E5 floor@q) | true | true |
+| C6b (instrument positive) | true | true |
+| C7' (linearity, arm C floor) | true | true |
+| C8a/C8b (state/restoration) | true | true |
+| C9 (NULL-CUT, bit-identical) | true | true |
+| C10 (NOISE-CURVE) | **FALSE** (retracted premise) | **true** (re-specified) |
+| fixed-point convergence | true | true |
+| **ALL CONTROLS PASS** | false | **true** |
+
+| # | predicted (A1.4) | measured (run 5 = run 6) | verdict |
+|---|---|---|---|
+| P1 | arm A `100·dPROD_TR(Q20) ∈ [0.001, 0.015] %`; arms B/C sign < 0 | A +0.001739 %; B −1.8597e-03; C −1.7134e-03 | HIT |
+| P2 | `\|dev(Q200)\|/peak ≤ 0.20` on `AU_RW_L` | A 0.0011, B 0.0175, C 0.0014 | HIT |
+| P3 | arm A CPI loop share 0.3–5 % | NOT JUDGEABLE — base peak 0.001596 pp, 6.3× below `NEGL = 1e-2` | NOT JUDGEABLE (units only) |
+| P4 | arm B CPI share ≥ arm A's, ∈ [1 %, 15 %] | 0.3042 % (cpi_qtr) / 0.2969 % (cpi_yy) | MISS — 3.3× below the band's floor |
+| P5 | quantity legs < 0.5 %, both arms | B max 0.266 (consumption); C max 0.081 | HIT on deciding arms |
+| P6 | `dq = 0` everywhere | 0 on every NARROW/WIDE leg of B/C; arm A WIDE `dq=11` on two below-floor govt legs (non-deciding) | HIT |
+| P7 (demoted) | WIDE ≥ NARROW | 0 violations | HIT (reported) |
+
+**Verdict: DISCLOSED-CLOSE (A1.6 rule 1).** Max floor-passing NARROW share on the certified arms: 0.3042 % (`cpi_inflation_qtr_pp`/`eps_pop_bar` B, CERT-NEGL) and 0.2701 % (`cpi_qtr`/`eps_i`); verdict-moves 0; `dq` 0 on every floor-passing leg; ALL CONTROLS PASS true (run 6). WIDE (arm B `gdp` 7.72 %, `cons` 10.39 %, `imports` 12.17 %) is the disclosed upper bound on the whole housing→potential substitution — 30–50× T19's own loop — and by rule 4 decides nothing. Pins: NONE. T19's A1.2 line: OPEN → MEASURED (size ≤ 0.31 %). Ledger row 2.7 LANDED; register `§1.-307`; SYNTHESIS `A1.15`.

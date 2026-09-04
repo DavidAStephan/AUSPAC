@@ -1,3 +1,4 @@
+# [SUPERSEDED 2026-09-04 evening by NEXT_SESSION_PROMPT_TRANCHE_C.md — both stages below were executed in the same day's second session: row 2.7 re-run within one compile; row 3.1 BUILT, MEASURED, REVERTED (§1.-306), JOINT with 3.2 under R10]
 # NEXT SESSION PROMPT — finish row 2.7 (T19) within one compile, then Phase 3 row 3.1 (written 2026-09-04 evening after §1.-302..-305 under the TIERED workflow)
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
 <!-- twin: endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | COVERAGE 157/377 = 41.6 % | UNADJUDICATED 0 | TOTALGAP 107 / INSIDE 18 | register §1.-305 -->

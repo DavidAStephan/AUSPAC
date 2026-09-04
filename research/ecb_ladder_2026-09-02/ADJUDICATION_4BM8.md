@@ -1,3 +1,4 @@
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
 # ADJUDICATION — ladder row 4b-M8 (stage S3, PROBE), run 1 of `pf_ih_regressor_drift_probe.m` (2026-09-04) — analyst (Opus); orchestrator-checked
 <!-- report: dd_twin/probes/pf_ih_regressor_drift_probe_report.txt (archived RUN1 copy in this folder); twin state L29B: endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 -->
 <!-- ⚠ register number: §1.-303 (the analyst's draft said -302; that is row 2.4c's) -->
