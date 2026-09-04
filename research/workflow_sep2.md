@@ -204,6 +204,7 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 | R10 | PROVISIONAL R10-P §1.-319 (Q1-ONLY relaxation of `fx_ok` to production's own window form, `min`/`mean`/trough<=`FX_WIN`; Q2-Q12 kept as a wall; `twin_s_peak < 0` load-bearing and untouched — production's own `s_gap(Q1)` on `eps_i` measures `+3.735e-05`, falsifying the strict form, M1 §1.-318) | the JOINT 3.1+3.2 build |
 | R11 | PROVISIONAL R11-P §1.-315 (NO WAIVER — a FRAGILE-pinned crossing still re-pins TOTALGAP/INSIDE with its reason; row 0.7 CONFINED is final) | row 0.7's stronger form |
 | R12 | PROVISIONAL R12-P §1.-316 (sealed line LEFT; `wall5b_claim_split.txt` is the record; E6-b named in R6-P's re-freeze scope) | row 4a-B5 E6-b (DEFERRED, not unblocked) |
+| R13 | PROVISIONAL R13-P §1.-320 (R8 block stays IN FORCE at the JOINT 3.1+3.2 stage, EMPTIES at row 3.3 — M2 measured `alpha_s_rlong` as the certified channel, not `alpha_s_uip·pv_i_uip`) | row 3.3's acceptance test (sign AND magnitude) |
 | Check W | the sealed frozen-parity record (§1.-245) | — |
 
 ⚖ **R7-P (§1.-313):** SYNTHESIS §7 is the ladder's acceptance + row-id namespace (Check O S1), `WORKFLOW_STATUS.md` its status record, the autonomous prompt §C its order; this file's §3 is superseded in practice `[superseded]` — historical text kept.
