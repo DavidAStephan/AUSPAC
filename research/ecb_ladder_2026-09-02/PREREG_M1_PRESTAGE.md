@@ -118,16 +118,40 @@ mis-set; a control failure STOPS the measurement rather than reverting a build. 
 **Any of C1–C6 fails ⇒ STOP** and report which control failed and by how much; M1 is re-run once the
 failure is understood, never silently re-tolerated.
 
-## §5 OUTCOME (filled after the probe runs)
+## §5 OUTCOME (2026-09-05, run 6; register §1.-318) -- MEASURED
 
 | # | predicted | measured | verdict |
 |---|---|---|---|
-| P1 | `a < 0` | — | — |
-| P2 | RUN2 `AU_S_GAP(1) = 0` (tol 1e-9) | — | — |
-| P3 | prod `s_gap(1) ∈ [0, 5e-7]` | — | — |
-| P4 | R0 self-test PASS; PF same sign, comparable order | — | — |
-| P5 | Φ `maxdiff ≤ 1e-10` | — | — |
+| P1 | `a < 0` (Q1 CPI falls net of FX) | `a = +4.170741e-03` %/q | **MISS** -- branch `a > 0` |
+| P2 | RUN2 `AU_S_GAP(1) = 0` (tol 1e-9) | `+4.170741e-05` = `0.01 x a` exactly | **CONTROL MIS-SPECIFIED** -> re-specified, PASSES |
+| P3 | prod `s_gap(1) in [0, 5e-7]` | `+3.735e-05` % | **HIT on sign / MISS on band** (75x the band top; still 5.9e-5 of the -0.63 % trough) |
+| P4 | R0 self-test PASS; PF same sign+order | self-test `true`; PF `-4.126e-02` vs R0 `-4.125e-02`, both `fx_ok=true` | **HIT** |
+| P5 | Phi maxdiff <= 1e-10 over 16 terms | 14 of 16 reproduce at `0.000e+00` (%.10g); `piQ`, `pi_m` not compared | **PARTIAL** |
 
-**M1 BRANCH DECIDED:** — (filled from the probe's own `M1 BRANCH:` line — `a < 0` ⇒ R10 moot for the joint
-stage; `a > 0` ⇒ the joint stage's Q1 defect is re-scoped to the price block and the joint stage does not
-proceed on R10's tolerance question alone; `a ≈ 0` ⇒ R10's branch (analytic-zero vs tolerance) decides.)
+**M1 BRANCH DECIDED: `a > 0`** -- the twin has a Q1 price puzzle, pre-existing in the shipped twin, not created
+by the joint stage. `g = +5.841313e-02` (FX->CPI Q1 pass-through, correctly signed). Consequence for R10:
+production's own `s_gap(Q1)` on `eps_i` is measured POSITIVE (`+3.735e-05`, REGIME=0), which **falsifies** the
+twin's strict `fx_ok` Q1 leg (`all(irf_s(1:12) <= 0)`) against the reference model it certifies against --
+this is the ground ruling R10-P (§1.-319) rules on.
+
+**The two token failures, adjudicated (not silently re-tolerated):**
+- **P2 / C1 was MIS-SPECIFIED, not failed.** The spec's own §5(iii) algebra states `s_gap(1) =
+  au_s_pi*(AU_PI_GAP(1) - AU_PI_US_GAP(1))` when the UIP leg is off; the control predicate ("RUN2
+  `AU_S_GAP(1) == 0`") omitted that surviving price leg -- it was **unsatisfiable by the spec's own algebra**,
+  not a stronger test. Corrected control: RUN2 `AU_S_GAP(1)` = `au_s_pi*(AU_PI_GAP(1) - AU_PI_US_GAP(1))` to
+  1e-9 -- `AU_PI_US_GAP(1) = 0`, `au_s_pi = 0.01`, predicted `4.170741e-05` against measured `4.170741e-05`,
+  equal to every printed digit; **PASSES on the same run, no re-run needed.**
+- **P5 / the Phi finding is an unparsed EMISSION FORM, not a missing companion state or a stale literal.**
+  `build_pv_var.m:87,94-95` emits exactly two names, `piQ` and `pi_m` (the `devss` map), in DEVIATION form
+  (`%+0.12f*(piQ(-1)-pi_ss_au)`) rather than the `%+0.12f*name(-1)` form every other term uses. Decisive: if
+  the scratch companion lacked two states, `k` and `(I-beta*Phi)^-1` would change and none of the other 14
+  coefficients could reproduce at `0.000e+00` -- 14 do, so Phi and the companion are identical [inferred from
+  an exact 14-way identity]. report:62's "16 terms" label sits over 14 printed rows -- the JOINT stage's C5
+  must key the deviation form too (`\*\(?(\w+)\(-1\)`) and print all 16; unverified mass today is
+  `0.0071 %` of Sigma|coef| -- disclosed, not waved through.
+
+**VERDICT: M1 MEASURED** -- a measurement row, no model change, no pin, no leg moves. C0/C2/C3/C4/C6 PASS as
+reported; the record of record is restored byte-for-byte and RUN1's shipped verdict (`PARITY 1 TIER 1
+STRUCTURAL PASS`) is `true`. Recorded in row 3.2's note (register §1.-318); ruling R10-P adopted at §1.-319.
+Open finding filed, not resolved by any ruling: the Q1 price puzzle in the twin's price block -- needs
+production's own `pi_au(Q1)` on `eps_i` measured before it is called a twin defect.

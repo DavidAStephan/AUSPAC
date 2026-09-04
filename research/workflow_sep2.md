@@ -201,7 +201,7 @@ driver's own §3.1 **inference** was refuted by one line of the repo's own sourc
 | R3 | PROVISIONAL R3-P §1.-312 (`beta_ct` is a MEASURED OMISSION, disclosed; renormalisation DECLINED — same aggregate move §1.-246 already measured as a kill) | row 1.8 (T8) as DISCLOSURE |
 | R7 | PROVISIONAL R7-P §1.-313 (MOOT as a supersession question — discharged by one annex line in `workflow_sep2.md` §1; SYNTHESIS §7 stays the ladder's acceptance + row-id namespace) | — |
 | R9 | PROVISIONAL R9-P §1.-314 (PF exhibits publish as DIFFERENCES against a disclosed baseline and gate no build; level/level-decomposition exhibits stay BLOCKED — a named row-5.2 acceptance line) | 4b-M-series price rows; rows 5.1-5.3 as DIFFERENCE exhibits only |
-| R10 | is the `fx_ok` Q1 leg satisfied by an exact zero or does it need a tolerance? (§1.-306) — still OPEN, no memo yet (a memo is filed only after the M1 pre-stage measurement) | the JOINT 3.1+3.2 build (M1 pre-stage measurement does NOT need it) |
+| R10 | PROVISIONAL R10-P §1.-319 (Q1-ONLY relaxation of `fx_ok` to production's own window form, `min`/`mean`/trough<=`FX_WIN`; Q2-Q12 kept as a wall; `twin_s_peak < 0` load-bearing and untouched — production's own `s_gap(Q1)` on `eps_i` measures `+3.735e-05`, falsifying the strict form, M1 §1.-318) | the JOINT 3.1+3.2 build |
 | R11 | PROVISIONAL R11-P §1.-315 (NO WAIVER — a FRAGILE-pinned crossing still re-pins TOTALGAP/INSIDE with its reason; row 0.7 CONFINED is final) | row 0.7's stronger form |
 | R12 | PROVISIONAL R12-P §1.-316 (sealed line LEFT; `wall5b_claim_split.txt` is the record; E6-b named in R6-P's re-freeze scope) | row 4a-B5 E6-b (DEFERRED, not unblocked) |
 | Check W | the sealed frozen-parity record (§1.-245) | — |
