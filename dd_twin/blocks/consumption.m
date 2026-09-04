@@ -595,6 +595,15 @@ end
 %                        tot_parking's NO-SHOCK BASELINE STOPS SOLVING AT ANY PROBE HORIZON.
 % THREE OF THE FOUR LAND CLEANLY. THE FOURTH IS EXPLOSIVE AND TAKES THE STEP DOWN WITH IT.
 %
+% [superseded 2026-09-04, §1.-312 R3-P]: the MECHANISM paragraph immediately below (through the
+% line ending "...reach household income") was REFUTED at §1.-253 -- the 2026-08-29 explosion is
+% the per-leg probe's OWN DESIGN (zeroing three tilts left the aggregate AU_YH_INC_AGG loading at
+% -0.2735 vs production's -1), not the fiscal-rule loop this paragraph describes. The VERDICT
+% (beta_ct stays refused at zero) is unaffected and stands on §1.-246's full-battery numbers
+% (+10 TIER 1 sign misses, TOTALGAP 99->102, INSIDE 12->9); it is now carried forward as a
+% MEASURED OMISSION under PROVISIONAL RULING R3-P (register §1.-312; Check X S4:beta_ct EXPECTED)
+% rather than an unmeasured renormalisation. Kept below as the historical record of the ORIGINAL
+% (refuted) reasoning -- see twin_structure_pin.txt:150 for the current adjudication.
 % MECHANISM: beta_ct is the only tilt whose state closes a loop back through the FISCAL RULE.
 % AU_TR_H_REAL_GAP (fiscal.mod [H10]) reads
 %     (1 - rho_tr)*alpha_tr_tauG*(AU_TAU_G_GAP - AU_TAU_G_RES)/au_tau_G_ss

@@ -51,7 +51,7 @@ A row BLOCKED on ruling `Rk` no longer stops the ladder. Instead, in order:
    rewritten once; a second STOP means the row stays BLOCKED and the ladder moves on.
 3. **Adoption** (orchestrator): register entry `§1.-nnn ⚖ PROVISIONAL RULING Rk-P (under the
    principal's 2026-09-04 no-pause instruction) — <option>; reversible by <path>; falsifier
-   <measurement>`; ledger §8 row status `PROVISIONAL` with the entry number; the SYNTHESIS gets one
+   <measurement>`; ledger §8 row status `RULED` (Check O's enum has no PROVISIONAL value; the note's FIRST words are `PROVISIONAL (Rk-P, §1.-nnn, date)`) with the entry number; the SYNTHESIS gets one
    addendum line. A single table `research/ecb_ladder_2026-09-02/PROVISIONAL_RULINGS.md` lists every
    `Rk-P` with its dependants — append, never rewrite.
 4. **Dependants** name the provisional ruling in their prereg §0 and KEEP their `snapshot_pre_<row>/`
@@ -142,7 +142,7 @@ programme is never idle on one row.
    check is adjudicated, never bypassed.
 5. **Parallelism**: one MATLAB at a time is absolute. While a battery runs, the analyst may write
    the NEXT row's spec and the coder may build instruments that touch no file the battery reads.
-   Two agents never edit the same file. Batteries and probes are launched by the orchestrator only.
+   Two agents never edit the same file, and **no agent runs `git checkout`/`git restore` on a file it did not itself edit** — a coder cleaning up after a failed probe run wiped another coder's in-progress edits this way on 2026-09-04 (the orchestrator restores battery artefacts; a coder restores only its own snapshot). Batteries and probes are launched by the orchestrator only.
 
 ## §E STOP CONDITIONS (workflow §6, plus this run's)
 

@@ -1,0 +1,16 @@
+# PROVISIONAL RULINGS — adopted by the ladder under the principal's 2026-09-04 no-pause instruction
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
+<!-- protocol: NEXT_SESSION_PROMPT_AUTONOMOUS_PHASES_3_6.md §B. APPEND-ONLY. Each row = one adopted
+     ruling Rk-P: the memo (analyst, Opus), the verifier read (c) PASS line, the register entry that
+     adopted it, the dependants (ledger rows / stages built under it — their snapshot_pre_<row>/ are
+     KEPT, never pruned), and the reversal path. A ruling the principal later reverses is struck
+     through here with the reversing register entry, never deleted. -->
+
+| ruling | adopted (register §) | option adopted | falsifier | reversal path | dependants (snapshots kept) | status |
+|---|---|---|---|---|---|---|
+| R3-P | §1.-312 | MEASURED OMISSION -- keep the -0.726524 aggregate loading, disclose §1.-246's cost (Check X `S4:beta_ct` re-adjudicated EXPECTED); renormalisation DECLINED | a battery on the renormalised config (`beta_ct=0`, others ×1/0.726524) holding TOTALGAP <= 107 and INSIDE >= 18 with no new TIER 1 sign miss | restore `dd_twin/aux/twin_structure_pin.txt:150` to OPEN; run row 1.8 LIVE from `snapshot_pre_1_8/` (does not yet exist) | row 1.8 DISCLOSURE | ADOPTED 2026-09-04 |
+| R7-P | §1.-313 | MOOT as a supersession question -- discharged by ONE annex line in `workflow_sep2.md` §1; SYNTHESIS §7 stays acceptance + row-id namespace | Check O S1 fails on a row whose id IS in §7, or a landed row §7 cannot express | write the full annex document (`workflow_sep2.md` §2A) | none | ADOPTED 2026-09-04 |
+| R9-P | §1.-314 | PF exhibits publish as DIFFERENCES of two paths with the baseline disclosed; level and level-decomposition exhibits stay BLOCKED (named row-5.2 acceptance line) | a certified leg moves beyond the solver floor when only the baseline's `res_carry` set changes, or any `pf_termpe` host not reading OWN | withdraw/redraw rows 5.1-5.3 and the RDP twin PF figures from their stage snapshots | rows 5.1/5.2/5.3 + RDP twin PF figures | ADOPTED 2026-09-04 |
+| R11-P | §1.-315 | NO WAIVER -- a FRAGILE-pinned lobe-order crossing still re-pins TOTALGAP/INSIDE with its reason; P51 unchanged; row 0.7 CONFINED is final | a crossing whose ratchet move admits no attributable reason (ratio >= 0.999, both lobes inside the band, `t1b_sign_ok` unchanged, move reversing on the next battery) | re-open the question; edit `check_equivalence.py:191/267` + C9; `snapshot_pre_0_7/` kept | every future FRAGILE-crossing adjudication | ADOPTED 2026-09-04 |
+| R12-P | §1.-316 | LEAVE the sealed line; `wall5b_claim_split.txt` is the record; E6-b named in R6-P's versioned re-freeze scope with the citation in the new manifest's `register:` line | the WALL 5b sentence quoted anywhere as evidence for the live-regime claim (5b(ii)), or Phase 5 parking so the re-freeze never arrives | execute E6-b (`pilot_gate.m:280-281`, two `frep` lines) and disclose the S2 drift | row 4a-B5's E6-b DEFERRED; R6-P / row 5.4 | ADOPTED 2026-09-04 |
+| R6-P | (not yet) | — | — | — | dependant of R12-P; scope must name pf_phase0/pf_phase2 S2 drift + rb3a S3 token + E6-b | PENDING (row 23) |
