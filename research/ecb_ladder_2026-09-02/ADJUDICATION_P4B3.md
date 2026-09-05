@@ -1,3 +1,5 @@
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-06 -->
+
 # ADJUDICATION — probe P4B3 (row 4a-B3 pre-stage measurement)
 
 Filed verbatim by the orchestrator from the ladder-analyst's return, 2026-09-06. Report of record `research/ecb_ladder_2026-09-02/p4b3_pv_u_gap_report_P4B3.txt` (= `dd_twin/probes/p4b3_pv_u_gap_report.txt`, run 3, 303 lines; token `:303`). Spec `STAGE_SPEC_4A_B3_PV_U_GAP.md`. The analyst edited nothing and ran nothing.

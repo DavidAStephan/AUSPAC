@@ -1,0 +1,405 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+M4 TWIN SGAP LEGS PROBE (PART b) -- STAGE_SPEC_M4_SGAP_LEGS_PERMANENT.md Sec1 (run stamp 2026-09-06 06:36:29)
+
+twin recompiled OK (by the runner): endo 375 | exo 122 | param 737
+
+--- T10/P7 SCOPE (REAL repo /Users/davidstephan/Documents/AUSPAC), measured at START ---
+  hash-object dd_twin/model/consumption_joint.mod = 6d584195df63a1a45db6a94d5c807707a0c2e082 (expect prefix 6d584195df63) -- PASS=1
+  git status --porcelain: 23 non-empty line(s), 3 non-`??` (DISCLOSED, concurrent stages; asserted START==END at END)
+     M .gitignore
+     M dd_twin/aux/check_mce_form.py
+     M dd_twin/model/build_joint_mce.m
+
+--- C-M10: dbase integrity pre-flight (tail spread <= 1 quarter) ---
+  AU_S_GAP       last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_RLONG_DIFF  last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PI_C        last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PV_I        last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_PIBAR       last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_PQ_NM       last non-NaN = 2025Q4 (tail gap 1 q)
+C-M10 PASS
+
+69 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+--- compiled AU_S_GAP equation (consumption_joint.mod), VERBATIM ---
+name='AU_S_GAP']
+	AU_S_GAP =  AU_S_GAP(-1)*au_s_rho-au_s_uip*100*AU_PV_I_UIP-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)-au_s_rlong*AU_RLONG_DIFF(-1)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP+res_AU_S_GAP;
+
+--- compiled AU_RLONG_DIFF equation (consumption_joint.mod), VERBATIM ---
+name='AU_RLONG_DIFF']
+	AU_RLONG_DIFF =  AU_PV_I+AU_TP_GAP-(AU_PI_C-au_pi_ss)-(AU_IBAR_US-au_iss_us+AU_USTP_GAP-(AU_PI_US-au_piss_us));
+
+leg-name scan: au_s_rho,au_s_uip,au_s_tot,au_s_rlong,au_s_pi present=[true,true,true,true,true] ; au_s_pi occurs 2 times (expect 2) -- PASS=1
+
+compiled coefficients (pval): au_s_rho=0.7750000000 au_s_uip=0.0185000000 au_s_tot=3.0000000000 au_s_rlong=2.0000000000 au_s_pi=1.0000000000 au_pi_ss=0.6250000000
+
+DERIVED floors (phase_attribution.m:261-272 idiom): K_sgap=10.625000 -> nfloor=2.125e-08 ; K_rlong=7.000000 -> nfloor=1.400e-08 ; K_cum=1.775000 -> nfloor=3.550e-09
+
+T4 certVal (READ from csv/<shock>.csv, regime 0, real_exchange_rate_pct @ certified Q): eps_ustar=0.037799 @Q10 ; eps_pop_bar=0.032891 @Q11
+
+C-M1 archived L35B twin values (split(), never typed): eps_ustar=-0.522801786881509 ; eps_pop_bar=-0.507922319648963
+
+  eps_ustar normalisation pass 2: scale -1 -> achieved -1 (err 0.000 %)
+  eps_ustar normalisation: base(pass1) +1 ; final err 0.000 % (K3 wall 1 %: true) ; applied as a PERMANENT level shift to AU_UBAR (all 200 quarters)
+
+C-M1 (eps_ustar): AU_S_GAP(8)+AU_S_BAR(8) = -0.522801786881509 vs archived L35B twin = -0.522801786881509 (|diff|=3.331e-16) -- PASS=1
+=== eps_ustar -- AU_S_GAP six-leg decomposition (identity max|resid| Q1..200 = 1.776e-15, PASS=1) ===
+  argmax|AU_S_GAP| Q1..40 = Q8 (-5.228018e-01) ; Q1..200 = Q8 (-5.228018e-01)
+  Q1   AU_S_GAP +1.813281e-02 | rer(+S_BAR) +1.813281e-02 | lag +0.000e+00 uip -0.000e+00 tot -0.000e+00 rlong -0.000e+00 pi_dom +1.813e-02 pi_for -0.000e+00
+  Q2   AU_S_GAP +1.721080e-01 | rer(+S_BAR) +1.721080e-01 | lag +1.405e-02 uip +1.489e-01 tot -0.000e+00 rlong +2.373e-02 pi_dom -1.460e-02 pi_for -0.000e+00
+  Q4   AU_S_GAP +3.408974e-01 | rer(+S_BAR) +3.408974e-01 | lag +2.680e-01 uip +7.757e-02 tot -0.000e+00 rlong +5.732e-02 pi_dom -6.197e-02 pi_for -0.000e+00
+  Q6   AU_S_GAP -1.474369e-01 | rer(+S_BAR) -1.474369e-01 | lag +1.044e-01 uip +2.139e-02 tot -0.000e+00 rlong -1.603e-01 pi_dom -1.129e-01 pi_for -0.000e+00
+  Q8   AU_S_GAP -5.228018e-01 | rer(+S_BAR) -5.228018e-01 | lag -3.045e-01 uip +3.126e-02 tot -0.000e+00 rlong -1.898e-01 pi_dom -5.978e-02 pi_for -0.000e+00 [ARGMAX Q1..40] [ARGMAX Q1..200]
+  Q10  AU_S_GAP -4.038028e-01 | rer(+S_BAR) -4.038028e-01 | lag -3.976e-01 uip +5.564e-02 tot -0.000e+00 rlong -6.197e-02 pi_dom +1.558e-04 pi_for -0.000e+00
+  Q11  AU_S_GAP -2.690557e-01 | rer(+S_BAR) -2.690557e-01 | lag -3.129e-01 uip +4.674e-02 tot -0.000e+00 rlong -1.043e-02 pi_dom +7.586e-03 pi_for -0.000e+00
+  Q12  AU_S_GAP -1.726604e-01 | rer(+S_BAR) -1.726604e-01 | lag -2.085e-01 uip +2.522e-02 tot -0.000e+00 rlong +7.081e-03 pi_dom +3.557e-03 pi_for -0.000e+00
+  Q16  AU_S_GAP -1.437451e-01 | rer(+S_BAR) -1.437451e-01 | lag -1.275e-01 uip -2.370e-02 tot -0.000e+00 rlong -1.720e-02 pi_dom +2.469e-02 pi_for -0.000e+00
+  Q20  AU_S_GAP +1.966022e-01 | rer(+S_BAR) +1.966022e-01 | lag +9.813e-02 uip -2.366e-02 tot -0.000e+00 rlong +7.877e-02 pi_dom +4.336e-02 pi_for -0.000e+00
+  Q30  AU_S_GAP +1.696737e-01 | rer(+S_BAR) +1.696737e-01 | lag +1.574e-01 uip -1.813e-02 tot -0.000e+00 rlong +2.619e-02 pi_dom +4.256e-03 pi_for -0.000e+00
+  Q40  AU_S_GAP -6.656413e-02 | rer(+S_BAR) -6.656413e-02 | lag -3.450e-02 uip +1.027e-02 tot -0.000e+00 rlong -2.507e-02 pi_dom -1.727e-02 pi_for -0.000e+00
+  Q100 AU_S_GAP +6.148419e-03 | rer(+S_BAR) +6.148419e-03 | lag +3.202e-03 uip -7.204e-03 tot -0.000e+00 rlong +5.783e-03 pi_dom +4.367e-03 pi_for -0.000e+00
+  Q200 AU_S_GAP -7.976010e-04 | rer(+S_BAR) -7.976010e-04 | lag -5.695e-04 uip -5.232e-03 tot -0.000e+00 rlong +2.962e-03 pi_dom +2.042e-03 pi_for -0.000e+00
+
+  AU_RLONG_DIFF bracket identity max|resid| Q1..200 = 5.551e-17 (floor 1.400e-08) -- PASS=1
+  US-half + AU_TP_GAP asserted identically 0 (C-M5, a control that CAN fail): max|AU_IBAR_US|=0.000e+00 max|AU_USTP_GAP|=0.000e+00 max|AU_PI_US|=0.000e+00 max|AU_TP_GAP|=0.000e+00 -- PASS=1
+  self-test (drop rlong leg @Q10): breaks by exactly +6.196513e-02 (the rlong leg itself) -- PASS=1
+--- bracket inputs at the same quarters ---
+  Q1   AU_PV_I +0.000e+00 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +1.186e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -1.186344e-02
+  Q2   AU_PV_I -4.683e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.223e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.460171e-02
+  Q4   AU_PV_I -2.139e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -5.282e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +3.142971e-02
+  Q6   AU_PV_I -4.478e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.058e-01 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +1.013619e-01
+  Q8   AU_PV_I -8.554e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -7.486e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +6.630136e-02
+  Q10  AU_PV_I -1.553e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -2.075e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +5.217011e-03
+  Q11  AU_PV_I -1.226e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -8.716e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.540364e-03
+  Q12  AU_PV_I -5.350e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -7.016e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +1.666478e-03
+  Q16  AU_PV_I +7.988e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +1.465e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -6.657757e-03
+  Q20  AU_PV_I +7.678e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +4.231e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.463123e-02
+  Q30  AU_PV_I +4.716e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +1.124e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -6.524723e-03
+  Q40  AU_PV_I -3.325e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.606e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +1.273212e-02
+  Q100 AU_PV_I +1.975e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +4.998e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.022562e-03
+  Q200 AU_PV_I +1.343e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +2.819e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -1.475589e-03
+
+--- twin shares of AU_S_GAP @Q10 (s_gap=-4.038028e-01) ---
+  lag    -3.976298e-01 (+98.5 % of s_gap)
+  uip    +5.563640e-02 (-13.8 % of s_gap)
+  tot    -0.000000e+00 (+0.0 % of s_gap)
+  rlong  -6.196513e-02 (+15.3 % of s_gap)
+  pi     +1.557554e-04 (-0.0 % of s_gap)
+--- twin shares of AU_S_GAP @Q8 (s_gap=-5.228018e-01) ---
+  lag    -3.044742e-01 (+58.2 % of s_gap)
+  uip    +3.125985e-02 (-6.0 % of s_gap)
+  tot    -0.000000e+00 (+0.0 % of s_gap)
+  rlong  -1.898116e-01 (+36.3 % of s_gap)
+  pi     -5.977585e-02 (+11.4 % of s_gap)
+
+  PART (a) production Q10 line (READ, verbatim):   Q10   s_gap +3.779925e-04 | lag +2.867e-04 | uip -2.355e-07 | pi +1.140e-06 | tot +3.382e-19 | rlong +1.242e-05 | nfa +7.793e-05
+  PART (a) production shares @Q10 (x100 fraction->percent bridge, VISIBLE here):
+    lag    +2.867000e-02 (+75.8 % of s_gap)  [twin -3.976298e-01 (+98.5 % of s_gap)]
+    uip    -2.355000e-05 (-0.1 % of s_gap)  [twin +5.563640e-02 (-13.8 % of s_gap)]
+    tot    +3.382000e-17 (+0.0 % of s_gap)  [twin -0.000000e+00 (+0.0 % of s_gap)]
+    rlong  +1.242000e-03 (+3.3 % of s_gap)  [twin -6.196513e-02 (+15.3 % of s_gap)]
+    pi     +1.140000e-04 (+0.3 % of s_gap)  [twin pi_dom+pi_for +1.557554e-04 (-0.0 % of s_gap)]
+  PART (a) production nfa leg @Q10 = +7.793000e-03 (+20.6 %) -- ABSENT in twin (disclosed, alpha_s_nfa not ported)
+
+  CERTIFIED eps_ustar/real_exchange_rate_pct @Q10 = +0.037799 ; production (this-run x100) = +0.037799 ; twin = -0.403803 (-1068.3 % of certified)
+
+T8/C-M3 CUMULATED DECOMPOSITION (five cumulated flow legs sum to AU_S_GAP; floor 3.550e-09): max|resid| Q1..200 = 1.360e-15 -- PASS=1
+  Q8   AU_S_GAP -5.228018e-01 | cum_uip +1.822e-01 cum_tot -0.000e+00 cum_rlong -4.273e-01 cum_piDom -2.777e-01 cum_piFor -0.000e+00 | sum -5.228018e-01 | rlong share +81.7%
+  Q10  AU_S_GAP -4.038028e-01 | cum_uip +2.026e-01 cum_tot -0.000e+00 cum_rlong -4.214e-01 cum_piDom -1.850e-01 cum_piFor -0.000e+00 | sum -4.038028e-01 | rlong share +104.4%
+  Q11  AU_S_GAP -2.690557e-01 | cum_uip +2.037e-01 cum_tot -0.000e+00 cum_rlong -3.370e-01 cum_piDom -1.358e-01 cum_piFor -0.000e+00 | sum -2.690557e-01 | rlong share +125.3%
+  Q16  AU_S_GAP -1.437451e-01 | cum_uip +1.108e-02 cum_tot -0.000e+00 cum_rlong -1.475e-01 cum_piDom -7.378e-03 cum_piFor -0.000e+00 | sum -1.437451e-01 | rlong share +102.6%
+  Q40  AU_S_GAP -6.656413e-02 | cum_uip +1.841e-02 cum_tot -0.000e+00 cum_rlong -3.724e-02 cum_piDom -4.774e-02 cum_piFor -0.000e+00 | sum -6.656413e-02 | rlong share +55.9%
+  Q200 AU_S_GAP -7.976010e-04 | cum_uip -2.345e-02 cum_tot -0.000e+00 cum_rlong +1.343e-02 cum_piDom +9.220e-03 cum_piFor -0.000e+00 | sum -7.976010e-04 | rlong share -1684.3%
+
+T9 terminal check (Q40, Q200): (AU_PI_C-au_pi_ss) | AU_PV_I | AU_S_GAP | AU_PI_GAP | AU_PIBAR
+  Q40  -1.605684e-02 | -3.324724e-03 | -6.656413e-02 | -1.727002e-02 | +8.104846e-04
+  Q200 +2.818793e-03 | +1.343203e-03 | -7.976010e-04 | +2.041900e-03 | +9.175579e-04
+
+  eps_pop_bar normalisation pass 2: scale +0.01 -> achieved +0.01 (err 0.000 %)
+  eps_pop_bar normalisation: base(pass1) +1 ; final err 0.000 % (K3 wall 1 %: true) ; applied as a PERMANENT level shift to AU_POP_L + AU_NSUP_L + AU_LSUP_L (all 200 quarters)
+
+C-M1 (eps_pop_bar): AU_S_GAP(8)+AU_S_BAR(8) = -0.507922319648963 vs archived L35B twin = -0.507922319648963 (|diff|=1.110e-16) -- PASS=1
+=== eps_pop_bar -- AU_S_GAP six-leg decomposition (identity max|resid| Q1..200 = 8.604e-16, PASS=1) ===
+  argmax|AU_S_GAP| Q1..40 = Q8 (-5.079223e-01) ; Q1..200 = Q8 (-5.079223e-01)
+  Q1   AU_S_GAP +1.735492e-02 | rer(+S_BAR) +1.735492e-02 | lag +0.000e+00 uip -0.000e+00 tot -0.000e+00 rlong -0.000e+00 pi_dom +1.735e-02 pi_for -0.000e+00
+  Q2   AU_S_GAP +1.636893e-01 | rer(+S_BAR) +1.636893e-01 | lag +1.345e-02 uip +1.418e-01 tot -0.000e+00 rlong +2.270e-02 pi_dom -1.427e-02 pi_for -0.000e+00
+  Q4   AU_S_GAP +3.208728e-01 | rer(+S_BAR) +3.208728e-01 | lag +2.545e-01 uip +7.206e-02 tot -0.000e+00 rlong +5.395e-02 pi_dom -5.965e-02 pi_for -0.000e+00
+  Q6   AU_S_GAP -1.536570e-01 | rer(+S_BAR) -1.536570e-01 | lag +9.245e-02 uip +1.693e-02 tot -0.000e+00 rlong -1.557e-01 pi_dom -1.073e-01 pi_for -0.000e+00
+  Q8   AU_S_GAP -5.079223e-01 | rer(+S_BAR) -5.079223e-01 | lag -3.008e-01 uip +2.761e-02 tot -0.000e+00 rlong -1.805e-01 pi_dom -5.429e-02 pi_for -0.000e+00 [ARGMAX Q1..40] [ARGMAX Q1..200]
+  Q10  AU_S_GAP -3.769540e-01 | rer(+S_BAR) -3.769540e-01 | lag -3.803e-01 uip +5.295e-02 tot -0.000e+00 rlong -5.327e-02 pi_dom +3.700e-03 pi_for -0.000e+00
+  Q11  AU_S_GAP -2.400740e-01 | rer(+S_BAR) -2.400740e-01 | lag -2.921e-01 uip +4.497e-02 tot -0.000e+00 rlong -2.955e-03 pi_dom +1.005e-02 pi_for -0.000e+00
+  Q12  AU_S_GAP -1.436199e-01 | rer(+S_BAR) -1.436199e-01 | lag -1.861e-01 uip +2.433e-02 tot -0.000e+00 rlong +1.321e-02 pi_dom +4.900e-03 pi_for -0.000e+00
+  Q16  AU_S_GAP -1.378765e-01 | rer(+S_BAR) -1.378765e-01 | lag -1.162e-01 uip -2.445e-02 tot -0.000e+00 rlong -1.939e-02 pi_dom +2.213e-02 pi_for -0.000e+00
+  Q20  AU_S_GAP +1.833162e-01 | rer(+S_BAR) +1.833162e-01 | lag +8.822e-02 uip -2.283e-02 tot -0.000e+00 rlong +7.576e-02 pi_dom +4.217e-02 pi_for -0.000e+00
+  Q30  AU_S_GAP +1.622849e-01 | rer(+S_BAR) +1.622849e-01 | lag +1.511e-01 uip -1.565e-02 tot -0.000e+00 rlong +2.416e-02 pi_dom +2.693e-03 pi_for -0.000e+00
+  Q40  AU_S_GAP -7.030492e-02 | rer(+S_BAR) -7.030492e-02 | lag -3.804e-02 uip +1.164e-02 tot -0.000e+00 rlong -2.615e-02 pi_dom -1.776e-02 pi_for -0.000e+00
+  Q100 AU_S_GAP +6.997134e-03 | rer(+S_BAR) +6.997134e-03 | lag +3.924e-03 uip -6.888e-03 tot -0.000e+00 rlong +5.694e-03 pi_dom +4.266e-03 pi_for -0.000e+00
+  Q200 AU_S_GAP -7.838252e-04 | rer(+S_BAR) -7.838252e-04 | lag -5.600e-04 uip -5.015e-03 tot -0.000e+00 rlong +2.836e-03 pi_dom +1.956e-03 pi_for -0.000e+00
+
+  AU_RLONG_DIFF bracket identity max|resid| Q1..200 = 5.362e-10 (floor 1.400e-08) -- PASS=1
+  US-half + AU_TP_GAP asserted identically 0 (C-M5, a control that CAN fail): max|AU_IBAR_US|=0.000e+00 max|AU_USTP_GAP|=0.000e+00 max|AU_PI_US|=0.000e+00 max|AU_TP_GAP|=0.000e+00 -- PASS=1
+  self-test (drop rlong leg @Q11): breaks by exactly +2.955361e-03 (the rlong leg itself) -- PASS=1
+--- bracket inputs at the same quarters ---
+  Q1   AU_PV_I +0.000e+00 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +1.135e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -1.135227e-02
+  Q2   AU_PV_I -4.453e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.193e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.260416e-02
+  Q4   AU_PV_I -1.976e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -5.086e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +3.109772e-02
+  Q6   AU_PV_I -3.198e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.007e-01 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +9.753896e-02
+  Q8   AU_PV_I -7.557e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -6.910e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +6.153923e-02
+  Q10  AU_PV_I -1.486e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.634e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +1.477680e-03
+  Q11  AU_PV_I -1.187e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -5.264e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -6.603696e-03
+  Q12  AU_PV_I -5.213e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -4.624e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -5.892216e-04
+  Q16  AU_PV_I +8.162e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +1.289e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -4.732678e-03
+  Q20  AU_PV_I +7.372e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +4.108e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.371145e-02
+  Q30  AU_PV_I +4.005e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +9.499e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -5.493496e-03
+  Q40  AU_PV_I -3.669e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.689e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +1.322393e-02
+  Q100 AU_PV_I +1.892e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +4.859e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -2.967130e-03
+  Q200 AU_PV_I +1.287e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +2.700e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -1.412738e-03
+
+--- twin shares of AU_S_GAP @Q11 (s_gap=-2.400740e-01) ---
+  lag    -2.921394e-01 (+121.7 % of s_gap)
+  uip    +4.497197e-02 (-18.7 % of s_gap)
+  tot    -0.000000e+00 (+0.0 % of s_gap)
+  rlong  -2.955361e-03 (+1.2 % of s_gap)
+  pi     +1.004871e-02 (-4.2 % of s_gap)
+--- twin shares of AU_S_GAP @Q8 (s_gap=-5.079223e-01) ---
+  lag    -3.007709e-01 (+59.2 % of s_gap)
+  uip    +2.761117e-02 (-5.4 % of s_gap)
+  tot    -0.000000e+00 (+0.0 % of s_gap)
+  rlong  -1.804683e-01 (+35.5 % of s_gap)
+  pi     -5.429419e-02 (+10.7 % of s_gap)
+
+  PART (a) production Q11 line (READ, verbatim):   Q11   s_gap +3.289083e-04 | lag +2.497e-04 | uip -1.987e-07 | pi -2.241e-06 | tot +2.944e-19 | rlong +4.520e-06 | nfa +7.709e-05
+  PART (a) production shares @Q11 (x100 fraction->percent bridge, VISIBLE here):
+    lag    +2.497000e-02 (+75.9 % of s_gap)  [twin -2.921394e-01 (+121.7 % of s_gap)]
+    uip    -1.987000e-05 (-0.1 % of s_gap)  [twin +4.497197e-02 (-18.7 % of s_gap)]
+    tot    +2.944000e-17 (+0.0 % of s_gap)  [twin -0.000000e+00 (+0.0 % of s_gap)]
+    rlong  +4.520000e-04 (+1.4 % of s_gap)  [twin -2.955361e-03 (+1.2 % of s_gap)]
+    pi     -2.241000e-04 (-0.7 % of s_gap)  [twin pi_dom+pi_for +1.004871e-02 (-4.2 % of s_gap)]
+  PART (a) production nfa leg @Q11 = +7.709000e-03 (+23.4 %) -- ABSENT in twin (disclosed, alpha_s_nfa not ported)
+
+  CERTIFIED eps_pop_bar/real_exchange_rate_pct @Q11 = +0.032891 ; production (this-run x100) = +0.032891 ; twin = -0.240074 (-729.9 % of certified)
+
+T8/C-M3 CUMULATED DECOMPOSITION (five cumulated flow legs sum to AU_S_GAP; floor 3.550e-09): max|resid| Q1..200 = 1.069e-15 -- PASS=1
+  Q8   AU_S_GAP -5.079223e-01 | cum_uip +1.649e-01 cum_tot -0.000e+00 cum_rlong -4.115e-01 cum_piDom -2.613e-01 cum_piFor -0.000e+00 | sum -5.079223e-01 | rlong share +81.0%
+  Q10  AU_S_GAP -3.769540e-01 | cum_uip +1.869e-01 cum_tot -0.000e+00 cum_rlong -3.958e-01 cum_piDom -1.680e-01 cum_piFor -0.000e+00 | sum -3.769540e-01 | rlong share +105.0%
+  Q11  AU_S_GAP -2.400740e-01 | cum_uip +1.898e-01 cum_tot -0.000e+00 cum_rlong -3.097e-01 cum_piDom -1.202e-01 cum_piFor -0.000e+00 | sum -2.400740e-01 | rlong share +129.0%
+  Q16  AU_S_GAP -1.378765e-01 | cum_uip +5.426e-03 cum_tot -0.000e+00 cum_rlong -1.361e-01 cum_piDom -7.167e-03 cum_piFor -0.000e+00 | sum -1.378765e-01 | rlong share +98.7%
+  Q40  AU_S_GAP -7.030492e-02 | cum_uip +2.619e-02 cum_tot -0.000e+00 cum_rlong -4.472e-02 cum_piDom -5.177e-02 cum_piFor -0.000e+00 | sum -7.030492e-02 | rlong share +63.6%
+  Q200 AU_S_GAP -7.838252e-04 | cum_uip -2.248e-02 cum_tot -0.000e+00 cum_rlong +1.286e-02 cum_piDom +8.831e-03 cum_piFor -0.000e+00 | sum -7.838252e-04 | rlong share -1641.0%
+
+T9 terminal check (Q40, Q200): (AU_PI_C-au_pi_ss) | AU_PV_I | AU_S_GAP | AU_PI_GAP | AU_PIBAR
+  Q40  -1.689277e-02 | -3.668838e-03 | -7.030492e-02 | -1.776004e-02 | +5.291022e-04
+  Q200 +2.700160e-03 | +1.287422e-03 | -7.838252e-04 | +1.956142e-03 | +8.788358e-04
+
+  reachable-path status lines (dynare/ data/ documentation/): START 0, END 0
+
+--- T10/P7 SCOPE (REAL repo), measured at END ---
+  hash-object dd_twin/model/consumption_joint.mod = 6d584195df63a1a45db6a94d5c807707a0c2e082 (expect prefix 6d584195df63, and == START's 6d584195df63a1a45db6a94d5c807707a0c2e082) -- PASS=1
+  git status --porcelain: 23 non-empty line(s), 3 non-`??`; START==END (set) PASS=1
+  C-M8/T10 overall PASS=1 (START=1, END=1, hash STABLE=1, status STABLE=1)
+
+M4b: MEASURED -- see per-shock blocks above (eps_ustar @Q10, eps_pop_bar @Q11, shares also @Q8); all identities/self-tests/US-half/cumulated PASS; REAL repo shipped hash + status unchanged START==END
+m4_twin_sgap_legs_probe: report written to /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7d97ce79-6b75-4f37-9f67-4f0c1bb23dca/scratchpad/M4/dd_twin/probes/m4_twin_sgap_legs_report.txt
+
+M4 TWIN SGAP LEGS PROBE (PART b) -- STAGE_SPEC_M4_SGAP_LEGS_PERMANENT.md Sec1 (run stamp 2026-09-06 06:36:29)
+
+twin recompiled OK (by the runner): endo 375 | exo 122 | param 737
+
+--- T10/P7 SCOPE (REAL repo /Users/davidstephan/Documents/AUSPAC), measured at START ---
+  hash-object dd_twin/model/consumption_joint.mod = 6d584195df63a1a45db6a94d5c807707a0c2e082 (expect prefix 6d584195df63) -- PASS=1
+  git status --porcelain: 23 non-empty line(s), 3 non-`??` (DISCLOSED, concurrent stages; asserted START==END at END)
+     M .gitignore
+     M dd_twin/aux/check_mce_form.py
+     M dd_twin/model/build_joint_mce.m
+
+--- C-M10: dbase integrity pre-flight (tail spread <= 1 quarter) ---
+  AU_S_GAP       last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_RLONG_DIFF  last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PI_C        last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PV_I        last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_PIBAR       last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_PQ_NM       last non-NaN = 2025Q4 (tail gap 1 q)
+C-M10 PASS
+
+--- compiled AU_S_GAP equation (consumption_joint.mod), VERBATIM ---
+name='AU_S_GAP']
+	AU_S_GAP =  AU_S_GAP(-1)*au_s_rho-au_s_uip*100*AU_PV_I_UIP-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)-au_s_rlong*AU_RLONG_DIFF(-1)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP+res_AU_S_GAP;
+
+--- compiled AU_RLONG_DIFF equation (consumption_joint.mod), VERBATIM ---
+name='AU_RLONG_DIFF']
+	AU_RLONG_DIFF =  AU_PV_I+AU_TP_GAP-(AU_PI_C-au_pi_ss)-(AU_IBAR_US-au_iss_us+AU_USTP_GAP-(AU_PI_US-au_piss_us));
+
+leg-name scan: au_s_rho,au_s_uip,au_s_tot,au_s_rlong,au_s_pi present=[true,true,true,true,true] ; au_s_pi occurs 2 times (expect 2) -- PASS=1
+
+compiled coefficients (pval): au_s_rho=0.7750000000 au_s_uip=0.0185000000 au_s_tot=3.0000000000 au_s_rlong=2.0000000000 au_s_pi=1.0000000000 au_pi_ss=0.6250000000
+
+DERIVED floors (phase_attribution.m:261-272 idiom): K_sgap=10.625000 -> nfloor=2.125e-08 ; K_rlong=7.000000 -> nfloor=1.400e-08 ; K_cum=1.775000 -> nfloor=3.550e-09
+
+T4 certVal (READ from csv/<shock>.csv, regime 0, real_exchange_rate_pct @ certified Q): eps_ustar=0.037799 @Q10 ; eps_pop_bar=0.032891 @Q11
+
+C-M1 archived L35B twin values (split(), never typed): eps_ustar=-0.522801786881509 ; eps_pop_bar=-0.507922319648963
+
+  eps_ustar normalisation pass 2: scale -1 -> achieved -1 (err 0.000 %)
+  eps_ustar normalisation: base(pass1) +1 ; final err 0.000 % (K3 wall 1 %: true) ; applied as a PERMANENT level shift to AU_UBAR (all 200 quarters)
+
+C-M1 (eps_ustar): AU_S_GAP(8)+AU_S_BAR(8) = -0.522801786881509 vs archived L35B twin = -0.522801786881509 (|diff|=3.331e-16) -- PASS=1
+=== eps_ustar -- AU_S_GAP six-leg decomposition (identity max|resid| Q1..200 = 1.776e-15, PASS=1) ===
+  argmax|AU_S_GAP| Q1..40 = Q8 (-5.228018e-01) ; Q1..200 = Q8 (-5.228018e-01)
+  Q1   AU_S_GAP +1.813281e-02 | rer(+S_BAR) +1.813281e-02 | lag +0.000e+00 uip -0.000e+00 tot -0.000e+00 rlong -0.000e+00 pi_dom +1.813e-02 pi_for -0.000e+00
+  Q2   AU_S_GAP +1.721080e-01 | rer(+S_BAR) +1.721080e-01 | lag +1.405e-02 uip +1.489e-01 tot -0.000e+00 rlong +2.373e-02 pi_dom -1.460e-02 pi_for -0.000e+00
+  Q4   AU_S_GAP +3.408974e-01 | rer(+S_BAR) +3.408974e-01 | lag +2.680e-01 uip +7.757e-02 tot -0.000e+00 rlong +5.732e-02 pi_dom -6.197e-02 pi_for -0.000e+00
+  Q6   AU_S_GAP -1.474369e-01 | rer(+S_BAR) -1.474369e-01 | lag +1.044e-01 uip +2.139e-02 tot -0.000e+00 rlong -1.603e-01 pi_dom -1.129e-01 pi_for -0.000e+00
+  Q8   AU_S_GAP -5.228018e-01 | rer(+S_BAR) -5.228018e-01 | lag -3.045e-01 uip +3.126e-02 tot -0.000e+00 rlong -1.898e-01 pi_dom -5.978e-02 pi_for -0.000e+00 [ARGMAX Q1..40] [ARGMAX Q1..200]
+  Q10  AU_S_GAP -4.038028e-01 | rer(+S_BAR) -4.038028e-01 | lag -3.976e-01 uip +5.564e-02 tot -0.000e+00 rlong -6.197e-02 pi_dom +1.558e-04 pi_for -0.000e+00
+  Q11  AU_S_GAP -2.690557e-01 | rer(+S_BAR) -2.690557e-01 | lag -3.129e-01 uip +4.674e-02 tot -0.000e+00 rlong -1.043e-02 pi_dom +7.586e-03 pi_for -0.000e+00
+  Q12  AU_S_GAP -1.726604e-01 | rer(+S_BAR) -1.726604e-01 | lag -2.085e-01 uip +2.522e-02 tot -0.000e+00 rlong +7.081e-03 pi_dom +3.557e-03 pi_for -0.000e+00
+  Q16  AU_S_GAP -1.437451e-01 | rer(+S_BAR) -1.437451e-01 | lag -1.275e-01 uip -2.370e-02 tot -0.000e+00 rlong -1.720e-02 pi_dom +2.469e-02 pi_for -0.000e+00
+  Q20  AU_S_GAP +1.966022e-01 | rer(+S_BAR) +1.966022e-01 | lag +9.813e-02 uip -2.366e-02 tot -0.000e+00 rlong +7.877e-02 pi_dom +4.336e-02 pi_for -0.000e+00
+  Q30  AU_S_GAP +1.696737e-01 | rer(+S_BAR) +1.696737e-01 | lag +1.574e-01 uip -1.813e-02 tot -0.000e+00 rlong +2.619e-02 pi_dom +4.256e-03 pi_for -0.000e+00
+  Q40  AU_S_GAP -6.656413e-02 | rer(+S_BAR) -6.656413e-02 | lag -3.450e-02 uip +1.027e-02 tot -0.000e+00 rlong -2.507e-02 pi_dom -1.727e-02 pi_for -0.000e+00
+  Q100 AU_S_GAP +6.148419e-03 | rer(+S_BAR) +6.148419e-03 | lag +3.202e-03 uip -7.204e-03 tot -0.000e+00 rlong +5.783e-03 pi_dom +4.367e-03 pi_for -0.000e+00
+  Q200 AU_S_GAP -7.976010e-04 | rer(+S_BAR) -7.976010e-04 | lag -5.695e-04 uip -5.232e-03 tot -0.000e+00 rlong +2.962e-03 pi_dom +2.042e-03 pi_for -0.000e+00
+
+  AU_RLONG_DIFF bracket identity max|resid| Q1..200 = 5.551e-17 (floor 1.400e-08) -- PASS=1
+  US-half + AU_TP_GAP asserted identically 0 (C-M5, a control that CAN fail): max|AU_IBAR_US|=0.000e+00 max|AU_USTP_GAP|=0.000e+00 max|AU_PI_US|=0.000e+00 max|AU_TP_GAP|=0.000e+00 -- PASS=1
+  self-test (drop rlong leg @Q10): breaks by exactly +6.196513e-02 (the rlong leg itself) -- PASS=1
+--- bracket inputs at the same quarters ---
+  Q1   AU_PV_I +0.000e+00 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +1.186e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -1.186344e-02
+  Q2   AU_PV_I -4.683e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.223e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.460171e-02
+  Q4   AU_PV_I -2.139e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -5.282e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +3.142971e-02
+  Q6   AU_PV_I -4.478e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.058e-01 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +1.013619e-01
+  Q8   AU_PV_I -8.554e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -7.486e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +6.630136e-02
+  Q10  AU_PV_I -1.553e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -2.075e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +5.217011e-03
+  Q11  AU_PV_I -1.226e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -8.716e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.540364e-03
+  Q12  AU_PV_I -5.350e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -7.016e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +1.666478e-03
+  Q16  AU_PV_I +7.988e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +1.465e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -6.657757e-03
+  Q20  AU_PV_I +7.678e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +4.231e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.463123e-02
+  Q30  AU_PV_I +4.716e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +1.124e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -6.524723e-03
+  Q40  AU_PV_I -3.325e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.606e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +1.273212e-02
+  Q100 AU_PV_I +1.975e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +4.998e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.022562e-03
+  Q200 AU_PV_I +1.343e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +2.819e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -1.475589e-03
+
+--- twin shares of AU_S_GAP @Q10 (s_gap=-4.038028e-01) ---
+  lag    -3.976298e-01 (+98.5 % of s_gap)
+  uip    +5.563640e-02 (-13.8 % of s_gap)
+  tot    -0.000000e+00 (+0.0 % of s_gap)
+  rlong  -6.196513e-02 (+15.3 % of s_gap)
+  pi     +1.557554e-04 (-0.0 % of s_gap)
+--- twin shares of AU_S_GAP @Q8 (s_gap=-5.228018e-01) ---
+  lag    -3.044742e-01 (+58.2 % of s_gap)
+  uip    +3.125985e-02 (-6.0 % of s_gap)
+  tot    -0.000000e+00 (+0.0 % of s_gap)
+  rlong  -1.898116e-01 (+36.3 % of s_gap)
+  pi     -5.977585e-02 (+11.4 % of s_gap)
+
+  PART (a) production Q10 line (READ, verbatim):   Q10   s_gap +3.779925e-04 | lag +2.867e-04 | uip -2.355e-07 | pi +1.140e-06 | tot +3.382e-19 | rlong +1.242e-05 | nfa +7.793e-05
+  PART (a) production shares @Q10 (x100 fraction->percent bridge, VISIBLE here):
+    lag    +2.867000e-02 (+75.8 % of s_gap)  [twin -3.976298e-01 (+98.5 % of s_gap)]
+    uip    -2.355000e-05 (-0.1 % of s_gap)  [twin +5.563640e-02 (-13.8 % of s_gap)]
+    tot    +3.382000e-17 (+0.0 % of s_gap)  [twin -0.000000e+00 (+0.0 % of s_gap)]
+    rlong  +1.242000e-03 (+3.3 % of s_gap)  [twin -6.196513e-02 (+15.3 % of s_gap)]
+    pi     +1.140000e-04 (+0.3 % of s_gap)  [twin pi_dom+pi_for +1.557554e-04 (-0.0 % of s_gap)]
+  PART (a) production nfa leg @Q10 = +7.793000e-03 (+20.6 %) -- ABSENT in twin (disclosed, alpha_s_nfa not ported)
+
+  CERTIFIED eps_ustar/real_exchange_rate_pct @Q10 = +0.037799 ; production (this-run x100) = +0.037799 ; twin = -0.403803 (-1068.3 % of certified)
+
+T8/C-M3 CUMULATED DECOMPOSITION (five cumulated flow legs sum to AU_S_GAP; floor 3.550e-09): max|resid| Q1..200 = 1.360e-15 -- PASS=1
+  Q8   AU_S_GAP -5.228018e-01 | cum_uip +1.822e-01 cum_tot -0.000e+00 cum_rlong -4.273e-01 cum_piDom -2.777e-01 cum_piFor -0.000e+00 | sum -5.228018e-01 | rlong share +81.7%
+  Q10  AU_S_GAP -4.038028e-01 | cum_uip +2.026e-01 cum_tot -0.000e+00 cum_rlong -4.214e-01 cum_piDom -1.850e-01 cum_piFor -0.000e+00 | sum -4.038028e-01 | rlong share +104.4%
+  Q11  AU_S_GAP -2.690557e-01 | cum_uip +2.037e-01 cum_tot -0.000e+00 cum_rlong -3.370e-01 cum_piDom -1.358e-01 cum_piFor -0.000e+00 | sum -2.690557e-01 | rlong share +125.3%
+  Q16  AU_S_GAP -1.437451e-01 | cum_uip +1.108e-02 cum_tot -0.000e+00 cum_rlong -1.475e-01 cum_piDom -7.378e-03 cum_piFor -0.000e+00 | sum -1.437451e-01 | rlong share +102.6%
+  Q40  AU_S_GAP -6.656413e-02 | cum_uip +1.841e-02 cum_tot -0.000e+00 cum_rlong -3.724e-02 cum_piDom -4.774e-02 cum_piFor -0.000e+00 | sum -6.656413e-02 | rlong share +55.9%
+  Q200 AU_S_GAP -7.976010e-04 | cum_uip -2.345e-02 cum_tot -0.000e+00 cum_rlong +1.343e-02 cum_piDom +9.220e-03 cum_piFor -0.000e+00 | sum -7.976010e-04 | rlong share -1684.3%
+
+T9 terminal check (Q40, Q200): (AU_PI_C-au_pi_ss) | AU_PV_I | AU_S_GAP | AU_PI_GAP | AU_PIBAR
+  Q40  -1.605684e-02 | -3.324724e-03 | -6.656413e-02 | -1.727002e-02 | +8.104846e-04
+  Q200 +2.818793e-03 | +1.343203e-03 | -7.976010e-04 | +2.041900e-03 | +9.175579e-04
+
+  eps_pop_bar normalisation pass 2: scale +0.01 -> achieved +0.01 (err 0.000 %)
+  eps_pop_bar normalisation: base(pass1) +1 ; final err 0.000 % (K3 wall 1 %: true) ; applied as a PERMANENT level shift to AU_POP_L + AU_NSUP_L + AU_LSUP_L (all 200 quarters)
+
+C-M1 (eps_pop_bar): AU_S_GAP(8)+AU_S_BAR(8) = -0.507922319648963 vs archived L35B twin = -0.507922319648963 (|diff|=1.110e-16) -- PASS=1
+=== eps_pop_bar -- AU_S_GAP six-leg decomposition (identity max|resid| Q1..200 = 8.604e-16, PASS=1) ===
+  argmax|AU_S_GAP| Q1..40 = Q8 (-5.079223e-01) ; Q1..200 = Q8 (-5.079223e-01)
+  Q1   AU_S_GAP +1.735492e-02 | rer(+S_BAR) +1.735492e-02 | lag +0.000e+00 uip -0.000e+00 tot -0.000e+00 rlong -0.000e+00 pi_dom +1.735e-02 pi_for -0.000e+00
+  Q2   AU_S_GAP +1.636893e-01 | rer(+S_BAR) +1.636893e-01 | lag +1.345e-02 uip +1.418e-01 tot -0.000e+00 rlong +2.270e-02 pi_dom -1.427e-02 pi_for -0.000e+00
+  Q4   AU_S_GAP +3.208728e-01 | rer(+S_BAR) +3.208728e-01 | lag +2.545e-01 uip +7.206e-02 tot -0.000e+00 rlong +5.395e-02 pi_dom -5.965e-02 pi_for -0.000e+00
+  Q6   AU_S_GAP -1.536570e-01 | rer(+S_BAR) -1.536570e-01 | lag +9.245e-02 uip +1.693e-02 tot -0.000e+00 rlong -1.557e-01 pi_dom -1.073e-01 pi_for -0.000e+00
+  Q8   AU_S_GAP -5.079223e-01 | rer(+S_BAR) -5.079223e-01 | lag -3.008e-01 uip +2.761e-02 tot -0.000e+00 rlong -1.805e-01 pi_dom -5.429e-02 pi_for -0.000e+00 [ARGMAX Q1..40] [ARGMAX Q1..200]
+  Q10  AU_S_GAP -3.769540e-01 | rer(+S_BAR) -3.769540e-01 | lag -3.803e-01 uip +5.295e-02 tot -0.000e+00 rlong -5.327e-02 pi_dom +3.700e-03 pi_for -0.000e+00
+  Q11  AU_S_GAP -2.400740e-01 | rer(+S_BAR) -2.400740e-01 | lag -2.921e-01 uip +4.497e-02 tot -0.000e+00 rlong -2.955e-03 pi_dom +1.005e-02 pi_for -0.000e+00
+  Q12  AU_S_GAP -1.436199e-01 | rer(+S_BAR) -1.436199e-01 | lag -1.861e-01 uip +2.433e-02 tot -0.000e+00 rlong +1.321e-02 pi_dom +4.900e-03 pi_for -0.000e+00
+  Q16  AU_S_GAP -1.378765e-01 | rer(+S_BAR) -1.378765e-01 | lag -1.162e-01 uip -2.445e-02 tot -0.000e+00 rlong -1.939e-02 pi_dom +2.213e-02 pi_for -0.000e+00
+  Q20  AU_S_GAP +1.833162e-01 | rer(+S_BAR) +1.833162e-01 | lag +8.822e-02 uip -2.283e-02 tot -0.000e+00 rlong +7.576e-02 pi_dom +4.217e-02 pi_for -0.000e+00
+  Q30  AU_S_GAP +1.622849e-01 | rer(+S_BAR) +1.622849e-01 | lag +1.511e-01 uip -1.565e-02 tot -0.000e+00 rlong +2.416e-02 pi_dom +2.693e-03 pi_for -0.000e+00
+  Q40  AU_S_GAP -7.030492e-02 | rer(+S_BAR) -7.030492e-02 | lag -3.804e-02 uip +1.164e-02 tot -0.000e+00 rlong -2.615e-02 pi_dom -1.776e-02 pi_for -0.000e+00
+  Q100 AU_S_GAP +6.997134e-03 | rer(+S_BAR) +6.997134e-03 | lag +3.924e-03 uip -6.888e-03 tot -0.000e+00 rlong +5.694e-03 pi_dom +4.266e-03 pi_for -0.000e+00
+  Q200 AU_S_GAP -7.838252e-04 | rer(+S_BAR) -7.838252e-04 | lag -5.600e-04 uip -5.015e-03 tot -0.000e+00 rlong +2.836e-03 pi_dom +1.956e-03 pi_for -0.000e+00
+
+  AU_RLONG_DIFF bracket identity max|resid| Q1..200 = 5.362e-10 (floor 1.400e-08) -- PASS=1
+  US-half + AU_TP_GAP asserted identically 0 (C-M5, a control that CAN fail): max|AU_IBAR_US|=0.000e+00 max|AU_USTP_GAP|=0.000e+00 max|AU_PI_US|=0.000e+00 max|AU_TP_GAP|=0.000e+00 -- PASS=1
+  self-test (drop rlong leg @Q11): breaks by exactly +2.955361e-03 (the rlong leg itself) -- PASS=1
+--- bracket inputs at the same quarters ---
+  Q1   AU_PV_I +0.000e+00 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +1.135e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -1.135227e-02
+  Q2   AU_PV_I -4.453e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.193e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.260416e-02
+  Q4   AU_PV_I -1.976e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -5.086e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +3.109772e-02
+  Q6   AU_PV_I -3.198e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.007e-01 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +9.753896e-02
+  Q8   AU_PV_I -7.557e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -6.910e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +6.153923e-02
+  Q10  AU_PV_I -1.486e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.634e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +1.477680e-03
+  Q11  AU_PV_I -1.187e-02 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -5.264e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -6.603696e-03
+  Q12  AU_PV_I -5.213e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -4.624e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -5.892216e-04
+  Q16  AU_PV_I +8.162e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +1.289e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -4.732678e-03
+  Q20  AU_PV_I +7.372e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +4.108e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -3.371145e-02
+  Q30  AU_PV_I +4.005e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +9.499e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -5.493496e-03
+  Q40  AU_PV_I -3.669e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) -1.689e-02 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF +1.322393e-02
+  Q100 AU_PV_I +1.892e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +4.859e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -2.967130e-03
+  Q200 AU_PV_I +1.287e-03 AU_TP_GAP +0.000e+00 (AU_PI_C-ss) +2.700e-03 | AU_IBAR_US-ss +0.000e+00 AU_USTP_GAP +0.000e+00 AU_PI_US-ss +0.000e+00 | AU_RLONG_DIFF -1.412738e-03
+
+--- twin shares of AU_S_GAP @Q11 (s_gap=-2.400740e-01) ---
+  lag    -2.921394e-01 (+121.7 % of s_gap)
+  uip    +4.497197e-02 (-18.7 % of s_gap)
+  tot    -0.000000e+00 (+0.0 % of s_gap)
+  rlong  -2.955361e-03 (+1.2 % of s_gap)
+  pi     +1.004871e-02 (-4.2 % of s_gap)
+--- twin shares of AU_S_GAP @Q8 (s_gap=-5.079223e-01) ---
+  lag    -3.007709e-01 (+59.2 % of s_gap)
+  uip    +2.761117e-02 (-5.4 % of s_gap)
+  tot    -0.000000e+00 (+0.0 % of s_gap)
+  rlong  -1.804683e-01 (+35.5 % of s_gap)
+  pi     -5.429419e-02 (+10.7 % of s_gap)
+
+  PART (a) production Q11 line (READ, verbatim):   Q11   s_gap +3.289083e-04 | lag +2.497e-04 | uip -1.987e-07 | pi -2.241e-06 | tot +2.944e-19 | rlong +4.520e-06 | nfa +7.709e-05
+  PART (a) production shares @Q11 (x100 fraction->percent bridge, VISIBLE here):
+    lag    +2.497000e-02 (+75.9 % of s_gap)  [twin -2.921394e-01 (+121.7 % of s_gap)]
+    uip    -1.987000e-05 (-0.1 % of s_gap)  [twin +4.497197e-02 (-18.7 % of s_gap)]
+    tot    +2.944000e-17 (+0.0 % of s_gap)  [twin -0.000000e+00 (+0.0 % of s_gap)]
+    rlong  +4.520000e-04 (+1.4 % of s_gap)  [twin -2.955361e-03 (+1.2 % of s_gap)]
+    pi     -2.241000e-04 (-0.7 % of s_gap)  [twin pi_dom+pi_for +1.004871e-02 (-4.2 % of s_gap)]
+  PART (a) production nfa leg @Q11 = +7.709000e-03 (+23.4 %) -- ABSENT in twin (disclosed, alpha_s_nfa not ported)
+
+  CERTIFIED eps_pop_bar/real_exchange_rate_pct @Q11 = +0.032891 ; production (this-run x100) = +0.032891 ; twin = -0.240074 (-729.9 % of certified)
+
+T8/C-M3 CUMULATED DECOMPOSITION (five cumulated flow legs sum to AU_S_GAP; floor 3.550e-09): max|resid| Q1..200 = 1.069e-15 -- PASS=1
+  Q8   AU_S_GAP -5.079223e-01 | cum_uip +1.649e-01 cum_tot -0.000e+00 cum_rlong -4.115e-01 cum_piDom -2.613e-01 cum_piFor -0.000e+00 | sum -5.079223e-01 | rlong share +81.0%
+  Q10  AU_S_GAP -3.769540e-01 | cum_uip +1.869e-01 cum_tot -0.000e+00 cum_rlong -3.958e-01 cum_piDom -1.680e-01 cum_piFor -0.000e+00 | sum -3.769540e-01 | rlong share +105.0%
+  Q11  AU_S_GAP -2.400740e-01 | cum_uip +1.898e-01 cum_tot -0.000e+00 cum_rlong -3.097e-01 cum_piDom -1.202e-01 cum_piFor -0.000e+00 | sum -2.400740e-01 | rlong share +129.0%
+  Q16  AU_S_GAP -1.378765e-01 | cum_uip +5.426e-03 cum_tot -0.000e+00 cum_rlong -1.361e-01 cum_piDom -7.167e-03 cum_piFor -0.000e+00 | sum -1.378765e-01 | rlong share +98.7%
+  Q40  AU_S_GAP -7.030492e-02 | cum_uip +2.619e-02 cum_tot -0.000e+00 cum_rlong -4.472e-02 cum_piDom -5.177e-02 cum_piFor -0.000e+00 | sum -7.030492e-02 | rlong share +63.6%
+  Q200 AU_S_GAP -7.838252e-04 | cum_uip -2.248e-02 cum_tot -0.000e+00 cum_rlong +1.286e-02 cum_piDom +8.831e-03 cum_piFor -0.000e+00 | sum -7.838252e-04 | rlong share -1641.0%
+
+T9 terminal check (Q40, Q200): (AU_PI_C-au_pi_ss) | AU_PV_I | AU_S_GAP | AU_PI_GAP | AU_PIBAR
+  Q40  -1.689277e-02 | -3.668838e-03 | -7.030492e-02 | -1.776004e-02 | +5.291022e-04
+  Q200 +2.700160e-03 | +1.287422e-03 | -7.838252e-04 | +1.956142e-03 | +8.788358e-04
+
+  reachable-path status lines (dynare/ data/ documentation/): START 0, END 0
+
+--- T10/P7 SCOPE (REAL repo), measured at END ---
+  hash-object dd_twin/model/consumption_joint.mod = 6d584195df63a1a45db6a94d5c807707a0c2e082 (expect prefix 6d584195df63, and == START's 6d584195df63a1a45db6a94d5c807707a0c2e082) -- PASS=1
+  git status --porcelain: 23 non-empty line(s), 3 non-`??`; START==END (set) PASS=1
+  C-M8/T10 overall PASS=1 (START=1, END=1, hash STABLE=1, status STABLE=1)
+
+M4b: MEASURED -- see per-shock blocks above (eps_ustar @Q10, eps_pop_bar @Q11, shares also @Q8); all identities/self-tests/US-half/cumulated PASS; REAL repo shipped hash + status unchanged START==END
