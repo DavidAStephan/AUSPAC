@@ -1,7 +1,7 @@
 dd-twin PARITY EXERCISE 1 — monetary IRF, EIGHT legs (twin-R0 vs certified ll R0):
   consumption | business investment | dwelling investment | prices | employment |
   term structure | exchange rate | unemployment
-run stamp: 2026-09-05 18:23:33
+run stamp: 2026-09-05 19:17:17
 certified side READ from dynare/pins/CURRENT_IRF_PINS.txt (read-only, mtime 2026-08-20 11:41:26)
 
 CERTIFIED ll R0, TWO independent artefacts, both READ:
@@ -100,6 +100,16 @@ WALL P15 fx_ok — the AUD APPRECIATES on a tightening over Q1-Q12 (s_gap <= 0 t
   pos quarters in Q1..Q12 = []
 FX_Q1_POS_PIN reader: 17 comment lines skipped, live rows found = 2
 FX_Q1_POS_PIN: HOLDS -- irf_s(1) = -4.124619e-02 within pinned -4.124619e-02 +/- tol 2.000e-09
+  fx_phase full path irf_s(1:60) = [-4.124619e-02 -7.148234e-02 -9.324163e-02 -1.084234e-01 -1.184219e-01 -1.242815e-01 -1.268455e-01 -1.268498e-01 -1.249552e-01 -1.217322e-01 -1.176309e-01 -1.129688e-01 -1.079511e-01 -1.027159e-01 -9.738241e-02 -9.207983e-02 -8.694812e-02 -8.211785e-02 -7.768497e-02 -7.369664e-02 -7.015489e-02 -6.703432e-02 -6.430317e-02 -6.193708e-02 -5.992071e-02 -5.823932e-02 -5.686765e-02 -5.576341e-02 -5.486892e-02 -5.411969e-02 -5.345507e-02 -5.282584e-02 -5.219572e-02 -5.153773e-02 -5.082846e-02 -5.004403e-02 -4.915985e-02 -4.815384e-02 -4.701086e-02 -4.572577e-02 -4.430362e-02 -4.275706e-02 -4.110258e-02 -3.935756e-02 -3.753905e-02 -3.566451e-02 -3.375322e-02 -3.182721e-02 -2.991087e-02 -2.802932e-02 -2.620618e-02 -2.446187e-02 -2.281281e-02 -2.127168e-02 -1.984825e-02 -1.854998e-02 -1.738230e-02 -1.634814e-02 -1.544739e-02 -1.467650e-02 ]
+  C5 self-test [-1 -0.5 1.05] -> ratio 1.050000 ; vs 0-pin: false ; vs 0.929477-pin: false
+FX_PHASE_PIN reader: 29 comment lines skipped, live rows found = 1
+FX_PHASE_PIN: WRITTEN (first R0 pin, appended) -- fxp_ratio = 0.000000, tol = 2.000e-02
+  fx_phase hump    = -0.014677 % @Q60
+  fx_phase trough  = -0.126850 % @Q8
+  fx_phase ratio   = 0.000000
+  fx_phase pin     = 0.000000 (tol 2.000e-02)
+  fx_phase verdict = true
+  production ratios: R0 0.929477 / R2 0.769819 / R1 0.371863 (check_bk_var.m:175, check_bk.m:119)
 COMPARATOR P16 relative peak miss = 0.9039  (reference band 1e-02, 90x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
         OBJECT MISMATCH, disclosed: the twin's is a NOMINAL TWI gap, production's a REAL

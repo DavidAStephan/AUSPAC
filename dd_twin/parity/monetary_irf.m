@@ -425,7 +425,83 @@ else
         end
     end
 end
-if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
+% ROW 4a-B8 (register §1.-326): port production's fx_phase_ok |hump|/|trough| ratchet
+% (check_bk_var.m:173-181) to the twin's R0 parity leg, pinned at the TWIN'S OWN measured
+% ratio. hump = max and trough = min OVER THE WHOLE irf_s (T=60) -- NOT the Q1-12 window,
+% which belongs to fx_ok, not this ratchet. fx_ratio is dimensionless (a ratio of two `%`
+% numbers) -- no unit-class bridge needed, the one instrument in the ladder with no /100
+% question.
+[fxp_trough, fxp_tq] = min(irf_s); [fxp_hump, fxp_hq] = max(irf_s);
+fxp_ratio = max(fxp_hump, 0) / max(abs(fxp_trough), eps);
+frep('  fx_phase full path irf_s(1:%d) = [%s]\n', numel(irf_s), sprintf('%.6e ', irf_s));
+FX_PHASE_TOL = 0.02;  % PORT, typed from check_bk_var.m:176 -- production's own tolerance
+% C5 self-test (printed, NEVER gates): a synthetic path with hump = 1.05 x |trough| must
+% return FALSE against both a 0-pin and production's own 0.929477 pin -- if it returns
+% true the instrument is wrong (STAGE_SPEC_4A_B8_FX_PHASE_RATCHET.md §3 C5).
+fxp_test_path = [-1 -0.5 1.05];
+fxp_test_hump = max(max(fxp_test_path), 0); fxp_test_trough = max(abs(min(fxp_test_path)), eps);
+fxp_test_ratio = fxp_test_hump / fxp_test_trough;
+frep('  C5 self-test [-1 -0.5 1.05] -> ratio %.6f ; vs 0-pin: %s ; vs 0.929477-pin: %s\n', ...
+     fxp_test_ratio, string(fxp_test_ratio <= 0 + FX_PHASE_TOL), ...
+     string(fxp_test_ratio <= 0.929477 + FX_PHASE_TOL));
+fxp_pinfile = fullfile(root, 'aux', 'fx_phase_pin.txt');
+if ~isfile(fxp_pinfile)
+    phh = fopen(fxp_pinfile, 'w');
+    fprintf(phh, ['# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin''s\n' ...
+                  '# |hump|/|trough| FX PHASE ratio, ported from production''s fx_phase_ok\n' ...
+                  '# (check_bk_var.m:173-181, check_bk.m:118-137). See the file header written by\n' ...
+                  '# apply_4a_b8_fx_phase.py for the full provenance.\n' ...
+                  '# Format: regime | twin_ratio | tol | production_ratio\n']);
+    fprintf(phh, 'R0 | %.12e | %.3e | %.6e\n', fxp_ratio, FX_PHASE_TOL, 0.929477);
+    fclose(phh);
+    fxp_pinned = fxp_ratio; fxp_pintol = FX_PHASE_TOL; fx_phase_ok = true;
+    frep('FX_PHASE_PIN: WRITTEN (first pin) -- fxp_ratio = %.6f, tol = %.3e\n', fxp_ratio, FX_PHASE_TOL);
+else
+    phtxt = fileread(fxp_pinfile);
+    ph_raw = strsplit(phtxt, sprintf('\n'));
+    ph_is_comment = ~cellfun('isempty', regexp(ph_raw, '^\s*(#|$)', 'once'));
+    ph_live_lines = ph_raw(~ph_is_comment);
+    ph_live_lines = ph_live_lines(~cellfun(@(l) isempty(strtrim(l)), ph_live_lines));   % [docs-step fix, §1.-326/adj(C4)]: strsplit's trailing empty element matches neither '#' nor '$' in MATLAB regexp and was counted as a live row
+    frep('FX_PHASE_PIN reader: %d comment lines skipped, live rows found = %d\n', ...
+         sum(ph_is_comment), numel(ph_live_lines));
+    ph_is_r0 = cellfun(@(l) startsWith(strtrim(l), 'R0 '), ph_live_lines);
+    assert(sum(ph_is_r0) <= 1, 'fx_phase_pin.txt: %d live R0 rows -- a re-pin must REPLACE, never append', sum(ph_is_r0));
+    ph_row = '';
+    ph_matches = ph_live_lines(ph_is_r0);
+    if ~isempty(ph_matches), ph_row = ph_matches{1}; end
+    if isempty(ph_row)
+        phh = fopen(fxp_pinfile, 'a');
+        fprintf(phh, 'R0 | %.12e | %.3e | %.6e\n', fxp_ratio, FX_PHASE_TOL, 0.929477);
+        fclose(phh);
+        fxp_pinned = fxp_ratio; fxp_pintol = FX_PHASE_TOL; fx_phase_ok = true;
+        frep('FX_PHASE_PIN: WRITTEN (first R0 pin, appended) -- fxp_ratio = %.6f, tol = %.3e\n', ...
+             fxp_ratio, FX_PHASE_TOL);
+    else
+        phtok = strsplit(ph_row, '|');
+        assert(numel(phtok) == 4, 'fx_phase_pin.txt: R0 row must have exactly 4 fields, got %d', numel(phtok));
+        fxp_pinned = str2double(phtok{2}); fxp_pintol = str2double(phtok{3});
+        if fxp_ratio > fxp_pinned + fxp_pintol
+            fx_phase_ok = false;
+            frep('FX_PHASE_PIN: BREACHED -- fxp_ratio = %.6f > pinned %.6f + tol %.3e (fx_phase_ok = false)\n', ...
+                 fxp_ratio, fxp_pinned, fxp_pintol);
+        elseif fxp_ratio < fxp_pinned - fxp_pintol
+            fx_phase_ok = true;
+            frep('FX_PHASE_PIN: RE-PIN candidate -- fxp_ratio = %.6f < pinned %.6f (shrunk; not rewritten)\n', ...
+                 fxp_ratio, fxp_pinned);
+        else
+            fx_phase_ok = true;
+            frep('FX_PHASE_PIN: HOLDS -- fxp_ratio = %.6f within pinned %.6f +/- tol %.3e\n', ...
+                 fxp_ratio, fxp_pinned, fxp_pintol);
+        end
+    end
+end
+frep('  fx_phase hump    = %+.6f %% @Q%d\n', fxp_hump, fxp_hq);
+frep('  fx_phase trough  = %+.6f %% @Q%d\n', fxp_trough, fxp_tq);
+frep('  fx_phase ratio   = %.6f\n', fxp_ratio);
+frep('  fx_phase pin     = %.6f (tol %.3e)\n', fxp_pinned, fxp_pintol);
+frep('  fx_phase verdict = %s\n', string(fx_phase_ok));
+frep('  production ratios: R0 0.929477 / R2 0.769819 / R1 0.371863 (check_bk_var.m:175, check_bk.m:119)\n');
+if ~fx_ok || ~fx_phase_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 frep('COMPARATOR P16 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relS, BAND_R0, relS/BAND_R0, string(relS < BAND_R0));
 t3_n = t3_n + 1; if ~(relS < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
 if relS/BAND_R0 > t3_worst, t3_worst = relS/BAND_R0; t3_worst_leg = 'exchange rate'; end

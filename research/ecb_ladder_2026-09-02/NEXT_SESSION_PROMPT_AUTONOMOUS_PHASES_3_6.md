@@ -88,6 +88,7 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 |---|---|---|---|---|---|---|
 | 1 | 4a-B4b | 4 | instrument, MATLAB-free | — | Check MJ scope `_component[0-9]+`, out-of-scope loadings printed; `dwelling.mod:315-316` prose fix | ✅ L33A §1.-317 |
 | 2 | 4a-B7 | 4 | instrument, one probe | — | `consumption_joint_mce.mod` self-identifying (form + producer stamped) or single-producer; C7-style guard | ✅ L33A §1.-317 |
+| 2b | 4a-B8 | 4 | instrument, wall (own battery) | — | production's fx_phase_ok abs(hump)/abs(trough) ratchet in both twin FX parity legs, pinned at the twin's OWN measured ratio; new pin dd_twin/aux/fx_phase_pin.txt | ✅ LANDED L36A §1.-326 (ratio 0.000000 both sites; 0 legs moved; C5 seen-to-fail) |
 | 3 | M1 | 3 | measurement, one probe | — | production's and the twin's `irf_s(1)` at `%.3e` on `eps_i`; the `alpha_s_uip` ×100 bridge arithmetic; Φ recomputed through `build_pv_var.m` | ✅ MEASURED §1.-318 (run 6) |
 | 4 | R10-P | 3 | ruling memo | M1 | the `fx_ok` Q1 tolerance, derived | ✅ §1.-319; wall LANDED L34W |
 | 4b | R13-P | 3 | ruling memo (M2 measured) | M2 | R8 block empties at 3.3 | ✅ §1.-320 |
@@ -109,8 +110,8 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 15 | 4c-H1 | 4 | LIVE | — (M1–M3 all MEASURED §1.-318/-320/-322; UNBLOCKED) | hybrid generator mode (`opts.fin`, PAC rewrite skipped) | |
 | 16 | 4c-H3 | 4 | LIVE, walls | 4c-H1 | hybrid walls: sign ×8, `fx_ok`, R2 pin comparator | |
 | 17 | R3-P → 1.8 | 1 | ruling memo → LIVE or disclosure | — | `beta_ct`: retry or disclosed renormalisation | ✅ R3-P §1.-312; 1.8 DISCLOSURE L33A §1.-317 |
-| 18 | 4d / R5 | 4 | production ticket | — | `omega_pibar` / Taylor principle: ticket P1 filed with the twin's evidence; `dynare/` untouched | |
-| 19 | 4a-B2 | 4 | disclosure only | — | RECORD as no-op for the shipped model (§1.-309); no build | |
+| 18 | 4d / R5 | 4 | production ticket | — | `omega_pibar` / Taylor principle: ticket P1 filed with the twin's evidence; `dynare/` untouched | ✅ TICKET P1 FILED §1.-325 (PRODUCTION_TICKET_P1_TAYLOR_PRINCIPLE.md); R5 stays the principal's |
+| 19 | 4a-B2 | 4 | disclosure only | — | RECORD as no-op for the shipped model (§1.-309); no build | ✅ RECORDED no-op §1.-325 |
 | 20 | 5.1 | 5 | LIVE, instruments | 4c-H3 | eight shocks × three regimes; cost-push and term-premium instruments built | |
 | 21 | 5.2 | 5 | table | 5.1 | twin D-style table with class bands; every OUTSIDE carries a cause (bands are WARNINGS) | |
 | 22 | 5.3 | 5 | docs | 5.2 | inherited vs own split; production tickets P1–P7, P14 filed | |
