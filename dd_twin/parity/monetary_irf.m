@@ -393,7 +393,18 @@ if ~isfile(pinfile_q1)
     frep('FX_Q1_POS_PIN: WRITTEN (first pin) -- irf_s(1) = %+.6e, tol = %.3e\n', irf_s(1), tol);
 else
     pintxt = fileread(pinfile_q1);
-    tokp = regexp(pintxt, 'R0 \| ([-+0-9.eE]+) \| ([-+0-9.eE]+)', 'tokens', 'once');
+    % ⚠ FIX (L34A defect): the naive regexp matched a `R0 |` token INSIDE a `#`-prefixed
+    % HISTORY comment line (e.g. after a stage superseded the live row and left the old value
+    % behind as a restated comment, per this repo's [superseded] convention) and read a STALE
+    % pin as if it were live. Strip comment/blank lines FIRST, then parse only what remains.
+    raw_lines = strsplit(pintxt, sprintf('\n'));
+    is_comment = ~cellfun('isempty', regexp(raw_lines, '^\s*(#|$)', 'once'));
+    live_lines = raw_lines(~is_comment);
+    live_txt = strjoin(live_lines, sprintf('\n'));
+    row_hits = regexp(live_lines, '^\s*\w+\s*\|', 'once');
+    frep('FX_Q1_POS_PIN reader: %d comment lines skipped, live rows found = %d\n', ...
+         sum(is_comment), sum(~cellfun('isempty', row_hits)));
+    tokp = regexp(live_txt, 'R0 \| ([-+0-9.eE]+) \| ([-+0-9.eE]+)', 'tokens', 'once');
     if isempty(tokp)
         pfh = fopen(pinfile_q1, 'a');
         fprintf(pfh, 'R0 | %.12e | %.3e | %.6e\n', irf_s(1), tol, prod_s_q1);

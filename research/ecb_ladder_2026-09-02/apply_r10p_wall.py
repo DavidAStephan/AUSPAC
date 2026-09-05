@@ -68,11 +68,18 @@ PIN = os.path.join(REPO, 'dd_twin', 'aux', 'fx_q1_pos_pin.txt')
 APPLY = '--apply' in sys.argv
 
 
-def sub(s, old, new):
-    # ⚠ IDEMPOTENT (apply_4a_b4b_b7.py idiom): if `new` is already present, this is a re-run on
-    # an already-applied file -- no-op. Only a file that still carries `old` gets touched, and
-    # `old` must still occur EXACTLY ONCE.
-    if new in s:
+def sub(s, old, new, marker=None):
+    # IDEMPOTENT (apply_4a_b4b_b7.py idiom): if `new` (or, when the wall and its embedded
+    # reader can independently be fixed/unfixed, a stable `marker` substring of `new` that
+    # survives either state) is already present, this is a re-run on an already-applied file
+    # -- NOOP. TWO-STATE idempotency (2026-09-05, the L34R restore-and-reapply defect): a
+    # `marker` lets the caller assert "this edit already landed" without requiring the WHOLE
+    # `new` text to match byte-for-byte, so a wall applied by one apply and a reader fixed by
+    # a LATER, separate sub() call both still read as NOOP here instead of racing to find an
+    # `old` anchor that is now truly absent (0 times) and aborting. Only a file that still
+    # carries `old` gets touched, and `old` must still occur EXACTLY ONCE.
+    check = marker if marker is not None else new
+    if check in s:
         return s
     n = s.count(old)
     assert n == 1, f'anchor found {n} times, expected exactly once: {old[:90]!r}'
@@ -186,7 +193,29 @@ else
         end
     end
 end
-if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL""")
+if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL""", marker="""fx_strict = all(sw <= 0);                        % the OLD predicate -- PRINTED, never gating again""")
+n_anchors += 1
+# separate anchor: the FX_Q1_POS_PIN READER fix alone (L34A defect) -- applies whether the
+# wall step above just ran (fresh tree) or NOOP'd (wall already present from an earlier
+# battery/apply); NOOPs in turn once the reader itself is already fixed.
+mon = sub(mon,
+"""    pintxt = fileread(pinfile_q1);
+    tokp = regexp(pintxt, 'R0 \\| ([-+0-9.eE]+) \\| ([-+0-9.eE]+)', 'tokens', 'once');
+""",
+"""    pintxt = fileread(pinfile_q1);
+    % ⚠ FIX (L34A defect): the naive regexp matched a `R0 |` token INSIDE a `#`-prefixed
+    % HISTORY comment line (e.g. after a stage superseded the live row and left the old value
+    % behind as a restated comment, per this repo's [superseded] convention) and read a STALE
+    % pin as if it were live. Strip comment/blank lines FIRST, then parse only what remains.
+    raw_lines = strsplit(pintxt, sprintf('\\n'));
+    is_comment = ~cellfun('isempty', regexp(raw_lines, '^\\s*(#|$)', 'once'));
+    live_lines = raw_lines(~is_comment);
+    live_txt = strjoin(live_lines, sprintf('\\n'));
+    row_hits = regexp(live_lines, '^\\s*\\w+\\s*\\|', 'once');
+    frep('FX_Q1_POS_PIN reader: %d comment lines skipped, live rows found = %d\\n', ...
+         sum(is_comment), sum(~cellfun('isempty', row_hits)));
+    tokp = regexp(live_txt, 'R0 \\| ([-+0-9.eE]+) \\| ([-+0-9.eE]+)', 'tokens', 'once');
+""")
 n_anchors += 1
 
 # ==================================================================================================
@@ -276,7 +305,27 @@ else
         end
     end
 end
-if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL""")
+if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL""", marker="""fx_strict = all(fx <= 0);                        % the OLD predicate -- PRINTED, never gating again""")
+n_anchors += 1
+# separate anchor: the FX_Q1_POS_PIN READER fix alone (L34A defect), same two-state idiom as mon.
+pf = sub(pf,
+"""    pintxt = fileread(pinfile_q1);
+    tokp = regexp(pintxt, 'PF \\| ([-+0-9.eE]+) \\| ([-+0-9.eE]+)', 'tokens', 'once');
+""",
+"""    pintxt = fileread(pinfile_q1);
+    % ⚠ FIX (L34A defect): the naive regexp matched a `PF |` token INSIDE a `#`-prefixed
+    % HISTORY comment line (e.g. after a stage superseded the live row and left the old value
+    % behind as a restated comment, per this repo's [superseded] convention) and read a STALE
+    % pin as if it were live. Strip comment/blank lines FIRST, then parse only what remains.
+    raw_lines = strsplit(pintxt, sprintf('\\n'));
+    is_comment = ~cellfun('isempty', regexp(raw_lines, '^\\s*(#|$)', 'once'));
+    live_lines = raw_lines(~is_comment);
+    live_txt = strjoin(live_lines, sprintf('\\n'));
+    row_hits = regexp(live_lines, '^\\s*\\w+\\s*\\|', 'once');
+    frep('FX_Q1_POS_PIN reader: %d comment lines skipped, live rows found = %d\\n', ...
+         sum(is_comment), sum(~cellfun('isempty', row_hits)));
+    tokp = regexp(live_txt, 'PF \\| ([-+0-9.eE]+) \\| ([-+0-9.eE]+)', 'tokens', 'once');
+""")
 n_anchors += 1
 
 # ==================================================================================================
@@ -379,7 +428,8 @@ frep('   strict all(dS1(1:12)<=0) [diagnostic, not gating] : %s\\n\\n', tf_or_na
 n_anchors += 1
 
 print(f'[apply_r10p_wall] {n_anchors} anchors substituted across 5 existing files '
-      f'(monetary_irf.m x2, pf_monetary_irf.m x2, fragility_probe.m x1, convention_irf_probe.m x1, '
+      f'(monetary_irf.m x3 [global, wall, reader -- each independently two-state idempotent], '
+      f'pf_monetary_irf.m x3 [same], fragility_probe.m x1, convention_irf_probe.m x1, '
       f'rb3a_probe.m x1) + 1 new tracked pin file')
 
 PIN_HEADER = (

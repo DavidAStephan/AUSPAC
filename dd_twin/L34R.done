@@ -1,0 +1,56 @@
+== L34R TOKENS ==
+blocks/consumption_block_report.txt      [09-05 09:38] CONSUMPTION BLOCK: PORTED + MINTED
+blocks/prices_block_report.txt           [09-05 09:39]   (driver §3.5; §1.-268 measured it must not land alone). AU_CPI still reads diff(log(AU_PQ(-1))), not AU_PI_AU (row 2.2).
+blocks/wages_block_report.txt            [09-05 09:39] WAGES BLOCK: PORTED
+blocks/policy_block_report.txt           [09-05 09:38] POLICY BLOCK: PORTED
+blocks/employment_block_report.txt       [09-05 09:38] EMPLOYMENT BLOCK: PORTED
+blocks/dwelling_block_report.txt         [09-05 09:39] DWELLING BLOCK: PORTED
+blocks/business_inv_block_report.txt     [09-05 09:38] BUSINESS INV BLOCK: PORTED
+blocks/mining_block_report.txt           [09-05 09:38] MINING BLOCK: PORTED
+blocks/exports_block_report.txt          [09-05 09:39] EXPORTS BLOCK: PORTED
+blocks/imports_block_report.txt          [09-05 09:39] IMPORTS BLOCK: PORTED
+blocks/fiscal_block_report.txt           [09-05 09:39] FISCAL BLOCK: PORTED
+blocks/financial_block_report.txt        [09-05 09:39] FINANCIAL BLOCK: PORTED
+gates/pilot_gate_report.txt              [09-05 09:39] PILOT GATE: ALL PASS
+probes/bgp_coherence_probe_report.txt    [09-05 09:53] BGP COHERENCE PROBE: WALLS PASS (economy 0.013, sector 0.022, transition 0.020 %/q — ALL THREE pairs)
+parity/monetary_irf_report.txt           [09-05 09:39] PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 7 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+parity/tot_parking_report.txt            [09-05 09:39] PARITY 2 (permanent ToT parking): WALL FAILURE — T7 LEVEL WALL (§1.-103; RULED PERMANENT, option A §1.-232: production parks too, §1.-222)
+parity/govt_shock_report.txt             [09-05 09:39] PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+parity/cutover_package_report.txt        [09-05 09:39] CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+probes/pac_host_probe_report.txt         [09-05 09:39] PAC HOST PROBE: REPRODUCED, CONTROL PASSES
+blocks/step5_belief_layer_report.txt     [09-05 09:38] STEP 5 BELIEF LAYER: ALL PASS
+probes/pf_phase0_report.txt              [09-05 09:40] PF PHASE-0 PROBE: PASS — the twin solves under perfect foresight
+probes/pf_phase2_report.txt              [09-05 09:46] PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+parity/pf_monetary_irf_report.txt        [09-05 09:47]   TIER-3 COMPARATORS OUTSIDE BAND — MEASURED, ATTRIBUTED, NOT WALLED
+parity/pf_e2_e3_report.txt               [09-05 09:47] PF E2/E3 (§6.3): ALL WALLS PASS
+gates/pf_gates_twin_report.txt           [09-05 09:48] PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+probes/rb3a_probe_report.txt             [09-05 09:48] RB3A PROBE: PASS through K6 — the financial/FX extension survives the harness; K7/K8 next
+parity/shock_battery_report.txt          [09-05 09:49] SHOCK BATTERY (6 shocks + 1 null port): TIER 1 STRUCTURAL MISS on 15 leg(s); TIER 2 PHASE MISS on 68; 88 of 92 TIER-3 COMPARATORS OUTSIDE BAND; 4 UNATTRIBUTED
+parity/phase_attribution_report.txt      [09-05 09:51] PHASE ATTRIBUTION: 23 of 25 LOCALISED (I 17 / H-up 2 / H-speed 3 / S 1); 2 MULTI-SOURCE; 0 OPEN
+parity/equivalence_report.txt            [09-05 09:52]     still be wrong. It removes one specific false reading; it certifies nothing.
+-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and
+--   its token describes whatever model it was last written against (trap 43).
+      terminal-condition fixed point: absolute 2.328e-10 (ok = true), CORRECTNESS relres = 1.241e-15 (wall 1e-10) : true
+  endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63
+== L34R GUARD SWEEP (dd_twin/aux/run_guard_sweep.sh; L34R_guards.log) ==
+check_belief_fidelity        CHECK B: PASS
+check_frozen_states          CHECK F: PASS
+check_coverage               CHECK C: FAIL (1 finding(s))
+check_provenance             CHECK V: PASS
+check_claim_names            CHECK R: PASS
+check_twin_claims            CHECK T: PASS
+check_cherrypick             CHECK S: PASS
+check_ledger_freshness       CHECK L: PASS
+check_twin_structure         CHECK X: PASS (19 adjudicated EXPECTED)
+check_twin_alignment         CHECK Y: PASS — no length-aligned artefact pairing found
+check_param_shadowing        CHECK D: PASS
+check_equivalence            CHECK Z: FAIL (43 finding(s))
+check_twin_irf               [twin-irf] Check U PASS.
+check_frozen_parity          [frozen-parity] Check W FAIL.
+check_zero_lock              CHECK A: [32mGREEN[0m
+check_identity_histories     CHECK H: PASS
+check_workflow_status        CHECK O (workflow ledger): PASS -- 37/66 rows LANDED/RULED, 14 OPEN, 10 BLOCKED
+check_unit_bridges           CHECK BR: FAIL (1 finding(s))
+check_minted_loadings        CHECK MJ: PASS (0 unexplained finding(s), 0 new zero, 0 un-zeroed)
+check_mce_form               CHECK MF (MCE form): PASS — on-disk form (fin-OFF) matches the declared form of record
+check_pin_freshness          CHECK Q: PASS (0 hard-stale, 19 drift-only, 0 not-in-leg-set)

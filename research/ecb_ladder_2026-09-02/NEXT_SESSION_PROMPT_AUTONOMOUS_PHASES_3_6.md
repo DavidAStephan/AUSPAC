@@ -1,7 +1,7 @@
 # NEXT SESSION PROMPT — AUTONOMOUS RUN OF THE REMAINING PHASES (3, 4, 5, 6) OF THE ECB dd-FORM AUDIT LADDER, NO PAUSE FOR THE PRINCIPAL (written 2026-09-04 night after §1.-308..-311 under the TIERED workflow; RE-ENTRANT — every session starts here)
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
-<!-- twin (unchanged since row 2.4c): endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | COVERAGE 157/377 | UNADJUDICATED 0 | TOTALGAP 107 / INSIDE 18 | register §1.-320 -->
-<!-- battery of record: L34W (= L33A + the R10-P wall form) (§1.-317); next free tag family L34* -->
+<!-- twin (unchanged since row 2.4c): endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | COVERAGE 157/377 | UNADJUDICATED 0 | TOTALGAP 107 / INSIDE 18 | register §1.-321 -->
+<!-- battery of record: L34C (= L34R restore + the fixed FX_Q1_POS_PIN reader); next free tag family L35* (the JOINT stage L34A built/measured/reverted, §1.-321); next free tag family L35* -->
 <!-- supersedes NEXT_SESSION_PROMPT_TRANCHE_D.md (its four rows are the first four rows of §C below) -->
 
 Launch as `claude --agent ladder-orchestrator` and paste everything below the rule as the first
@@ -91,8 +91,10 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 3 | M1 | 3 | measurement, one probe | — | production's and the twin's `irf_s(1)` at `%.3e` on `eps_i`; the `alpha_s_uip` ×100 bridge arithmetic; Φ recomputed through `build_pv_var.m` | ✅ MEASURED §1.-318 (run 6) |
 | 4 | R10-P | 3 | ruling memo | M1 | the `fx_ok` Q1 tolerance, derived | ✅ §1.-319; wall LANDED L34W |
 | 4b | R13-P | 3 | ruling memo (M2 measured) | M2 | R8 block empties at 3.3 | ✅ §1.-320 |
-| 5 | S7 = JOINT 3.1+3.2 | 3 | LIVE, fresh tags `L33A..` | R10-P ✅, R13-P ✅ (R8 IN FORCE at S7) | `AU_PV_I` literal + `AU_PV_I_UIP` on `(AU_I_GAP − AU_I_US_GAP)` with the visible ×100 bridge; `au_s_uip` retired; the R8 block STAYS IN FORCE (R13-P §1.-320, empties at 3.3); `pv_i` SUBST → PORT; the carried retirements/adjudications from §1.-306(6) | |
-| 6 | 3.3 | 3 | LIVE | S7 | `alpha_s_rlong` leg; `s_bar = −theta_rer_com·pcom_bar`; acceptance test: eps_pibar_au/RER +0.9186 @Q16 via alpha_s_rlong, sign AND magnitude (band pre-stated) | |
+| 5 | S7 = JOINT 3.1+3.2 | 3 | LIVE, fresh tags `L33A..` | R10-P ✅, R13-P ✅ (R8 IN FORCE at S7) | `AU_PV_I` literal + `AU_PV_I_UIP` on `(AU_I_GAP − AU_I_US_GAP)` with the visible ×100 bridge; `au_s_uip` retired; the R8 block STAYS IN FORCE (R13-P §1.-320, empties at 3.3); `pv_i` SUBST → PORT; the carried retirements/adjudications from §1.-306(6) | ⛔ BUILT/MEASURED/REVERTED `L34A`/`L34R` §1.-321 (clause 3: `eps_g/exports_pct`); re-spec as ONE stage 3.1+3.2+3.3 after M3 |
+| 5a | M3 | 3 | measurement, one probe | — | twin + production eps_g exports/RER decomposition term by term (AU_XDD split vs the two AU_S_GAP legs); which term owns the exports sign; whether s_bar changes it | |
+| 5b | R14 (principal) | 3 | ruling (NOT provisional — filed for the principal; runs in parallel, gates nothing) | — | clause 3's three questions | filed §1.-321 |
+| 6 | 3.3 | 3 | LIVE | S7 | part of the ONE joint stage 3.1+3.2+3.3 (+1.3), conditional on M3; acceptance test: eps_pibar_au/RER +0.9186 @Q16 via alpha_s_rlong, sign AND magnitude (band pre-stated) | |
 | 7 | 3.4 | 3 | LIVE, full battery | 3.3 | attribution of exports/imports/RER/A7 movements; class-band block re-read and recorded; Check BR's T1 row CLOSED or its note true | |
 | 8 | 4a-B3 | 4 | probe → LIVE | — | `pv_u_gap` loadings into the wage curve, or a measured omission | |
 | 9 | 4b-M6 | 4 | LIVE | 4a-B3 | `pv_u_gap_mce` analogue for the wage curve | |
