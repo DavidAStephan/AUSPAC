@@ -678,3 +678,5 @@ A1.25 (2026-09-05, `L35B` → `L35R`, §1.-324): the joint stage 3.1+3.2+3.3+1.3
 
 ### A1.27 (2026-09-05, L36A, §1.-326):
 "Row 4a-B8 landed as an instrument only — **no new row id is filed by this stage** (Check O S1); the twin's two FX parity legs now carry production's phase ratchet at a twin-measured pin of zero, and the three residual exposures (Q61–200 on the R0 leg, perturbed draws, the lagged-10y re-measure) are disclosed, not closed."
+
+### A1.28 (2026-09-06, §1.-327): row 4a-B3's pre-stage probe P4B3 MEASURED the twin's wage-curve omission as LIVE, not immaterial: 13 of pv_u_gap's 14 loadings are absent and the missing set is 80.7× the carried slack term at eps_i's Q3 argmax and 8.31× it at cpi_inflation_qtr_pp's certified Q5. Two corrections to §0 as filed, both measured: the omission's carrier is b_i_gap / b_pi_au_gap on two of five shocks (not b_yhat_nm), and it OFFSETS rather than reinforces on eps_ustar. Whether kappa_w's 34.32/λ calibration should be re-derived once the full literal is live is R15 (principal's) and is not taken here.
