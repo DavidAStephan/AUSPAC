@@ -530,6 +530,10 @@ CONTINUES.** The one case that ends the session: **the revert does not restore t
 
 ⚖⚖⚖ **DRIVER LESSON (§1.-321, 2026-09-05, beside row 2.5's refinement above):** *A §2 prediction about a clause must QUOTE the clause, whole. Row 2.5's refinement is TWO sentences and the second one is a qualifier, not a gloss: the non-kill path requires `t1b_sign_ok` already 0 **AND a FRAGILE lobe ratio ≥ 0.95**. Quoting half a refinement is how a kill clause gets narrowed after the measurement — the exact post-hoc move R13-P rejected. Paste the sentences into §4 verbatim, then score each flip against the pasted text with the ratio printed beside it.*
 
+⭐⭐⭐ **M3 LESSON, NORMALISATION (§1.-322, 2026-09-05, beside the two lessons above):** *Normalisation of record is per-battery, not per-repo: `shock_battery.m`'s fixed +1.0 pass-1 trial is the wrong idiom for `eps_g`, whose arm is normalised by `equivalence_battery.m:110-155`'s step-down ladder (the host is nonlinear at 1.0; P66) — re-implementing the first cost two probe runs, and the tell that you have the right one is the pass-2 scale reproducing the battery's logged +0.0145819 to ratio 1.0000.*
+
+⭐⭐⭐ **M3 LESSON, MATLAB TEXT CONTROLS (§1.-322, 2026-09-05):** *In MATLAB `regexp`, `.` matches newline, and `strsplit` collapses an EMPTY field by default: a control that greps a multi-line report with `.` silently spans lines, and one that splits a csv row with `strsplit` drops an empty column and shifts every later one — two runs lost to false FAILs; anchor patterns with `[^\n]`, split with `split`, and assert the field count against the header.*
+
 ⭐ **A REVERT IS NOT A DEAD END — IT IS A DIAGNOSIS.** PHASE B aborted (`PHB1`), was diagnosed, and
 landed next battery (`PHB2`). STEP 2 died on an **ordering** defect that is now fully specified in
 §3.3. **Diagnose, then rebuild; do not abandon.**
