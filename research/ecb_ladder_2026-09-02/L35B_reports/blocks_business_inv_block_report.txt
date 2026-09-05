@@ -1,0 +1,196 @@
+dd-twin non-mining business investment — COMPOSITE (Design II) target
+run stamp: 2026-09-05 17:48:18
+estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
+
+form: Design II BECAUSE production's sigma_nm = 0.5366 is LIVE — the target
+carries real gap content, unlike mining (sigma_ibm = 0). §1.-72 per-block ruling.
+
+=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P62 under R3) ====
+  au_ecm_pac_binv          = +0.0960000000   <- b0_ib
+  au_ib_nm_pac_L1          = +0.3300000000   <- b1_ib
+  au_ib_nm_pac_L2          = +0.1100000000   <- b2_ib on AU_DLN_IB1(-1) (declared lag state)
+  au_binv_ygap             = +1.1835334477   <- b3_ib / w_qn_nm on diff(AU_Y_GAP(-1))
+  au_binv_kacc             = +0.0500000000   <- lambda_kacc on AU_Q_GAP(-1)
+  au_theta_kq              = +0.8255384615   <- theta_kq (inside AU_Q_GAP)
+  au_uc_k_ss               = +2.4739080000   <- uc_k_ss (au_pac.mod:1778); PORTED, the CES bridge divisor
+  rho_ib_aux_w             = +0.6940000000   <- rho_ib_aux (var_ib own lag; unit long-run weight asserted)
+derived (from a SATELLITE value and a ported steady state):
+  au_rkb_i_belief          = +0.5986857360   = a_rKB_i (0.2420, aux_business_inv_nm.mod:77 via psat) x uc_k_ss (2.473908).
+       ⛔ It is *uc_k_ss, NEVER *100 -- the P67C bridge in REVERSE. The /100 form would understate it
+       by 100/uc_k_ss = 40.4x. Without this cross-link the companion is DIAGONAL and every added
+       state mints EXACTLY ZERO (§1.-97, §1.-173(4)).
+imposed (disclosed):
+  au_binv_hat_w            = +1.0000000000   the ll component's target weight, 1 BY CONSTRUCTION; a NAMED parameter so
+       pilot_gate WALL 6 can read the channel (a literal 1 would make it invisible to that guard).
+  PORT LANDED (live values equal production's to 1e-12) : true
+derived (the q-gap's launch value — a re-centring CONSTANT, no economics; P57 class):
+  au_q_gap_launch          = +0.7129955952   (AU_Q_GAP zero at launch; cold-init kick = lambda_kacc x 0)
+NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
+  au_ecm_pac_binv native +0.0247521748   ported +0.0960000000   ratio 3.88x
+  au_ib_nm_pac_L1 native -0.1739607414   ported +0.3300000000
+  au_binv_ygap    native +0.0457925136   ported +1.1835334477
+⚠ DISCLOSED: AU_KB is TOTAL business capital (mining + non-mining); production's ln_K_nm is
+  non-mining. AU_RKB_GAP/uc_k_ss = 2.473908 stands for rKB_hat (the bridge, sigma_nm_w).
+  ⭑ P67C: this bridge was /100 until 2026-08-25. [superseded] The CES elasticities
+    sigma_nm and theta_kq are dimensionless, so they multiply a PROPORTIONAL user-cost
+    gap d ln(uc_k) = uc_k_gap/uc_k_ss (a_rKB_uc's 100 cancels the visible /100 at
+    au_pac.mod:2153/:4004). The /100 form understated both loadings by 40.42x.
+NOT PORTED, S-3: rho_ib_aux +0.6940 (target AR; LR 3.27x impact); tau_CIT_gap (no CIT series).
+
+estimated:
+  au_binv_tar_const        = -4.6953478846
+  au_ib_nm_o_drift         = +0.0062378869
+  au_ib_nm_o_ar_L1         = +0.1333075148
+
+perceived companion law (estimated here, NOT cherrypicked — the LIVE AU_RKB_GAP law
+is blocks/financial.mod's realized one under the SAME parameter name; Check V found
+this line tagging 0.5073 as if live against financial's 0.2498, §1.-102):
+  au_rkb_ar_L1             = +0.1620000000   (perceived AR(1) of the user-cost gap, companion only)
+  au_rkb_ar_L1 is now PORTED at rho_rKB_aux = +0.1620000000 (was ESTIMATED +0.9000000000, 5.56x).
+  ⛔ a_rKB_CIT*tau_CIT_gap is a DATA: BLOCKER -- no corporate-income-tax gap series exists
+     in the twin dbase. Worth 0.49% of this block's |h|. NOT substituted; only a new series pays it.
+
+imposed (disclosed):
+  au_binv_scale            = +1.0000000000   (unit scale elasticity on AU_ELS_L)
+
+§1.-77 — THE DEMAND ACCELERATOR MOVED FROM THE TARGET TO THE HOST, and that is
+where production has it. Until §1.-77 the twin had NO output leg in this host and
+its accelerator was smuggled into the O-target as observed GDP; §1.-72 recorded
+that approvingly ("the twin's response DOES come through the ACCELERATOR").
+Moving the target driver to the trend REMOVED that channel and the monetary
+response collapsed -0.0176% -> -0.0010%. The repair is production's own form:
+  dln_ib = b0*(ib_hat(-1)-level(-1)) + b1*d(-1) + b2*d(-2) + pac
+           + b3_ib*(yhat_nm_dem(-1) - yhat_nm_dem(-2))/w_qn_nm      au_pac.mod:2231
+with the OUTPUT GAP as a SHORT-RUN HOST leg and the target carrying only the trend
+and the user cost. Trend in the target, actual in the short-run leg — the §1.-76
+rule, now applied to a third block.
+  au_binv_ygap             = +1.1835334477   (PORTED at P62 = b3_ib/w_qn_nm; was ESTIMATED [superseded])
+
+⚠⚠⚠ §1.-78 CORRECTS §1.-77 ON THIS LEG'S FORM, AND THE CORRECTION IS LOAD-BEARING.
+§1.-77 shipped the LEVEL of the output gap, au_binv_ygap*AU_Y_GAP(-1), and disclosed
+one deviation from production: the LAG. That was the wrong deviation to name.
+Production's BUSINESS-INVESTMENT host reads the CHANGE in the gap, lagged
+(au_pac.mod:2231); its DWELLING host reads a CHANGE contemporaneously (:2185).
+§1.-77 took the timing from one host and the object from neither, and shipped a
+LEVEL IN A GROWTH EQUATION — the class production itself retired, in its own words
+at :2185: "in a growth equation a level gap implies a long-run level effect OUTSIDE
+the target". Here it closes a POSITIVE FEEDBACK LOOP through the demand identity.
+MEASURED on the shipped model by parameter override alone, before the change
+(T_valid = tot_parking's own definition — last quarter every demand share stays
+inside [0.5x, 2x] of its launch value):
+     import elasticity    accelerator    T_valid
+     1.6407  (free)       LEVEL           132
+     1.0     (imposed)    LEVEL            34
+     1.6407  (free)       OFF             162
+     1.0     (imposed)    OFF             163
+Read the last two rows first: WITH THE LOOP CUT THE IMPORT ELASTICITY BARELY
+MATTERS (162 vs 163). The over-unit elasticity was DAMPING an instability this leg
+creates, not causing one — so §1.-77's attribution of the degenerate baseline to
+"the ESTIMATED import elasticity on absorption (1.73)" is REFUTED by measurement.
+The leg now carries (AU_Y_GAP(-1) - AU_Y_GAP(-2)): production's object at
+production's lag. A PORT, not a tuning.
+  sigma_nm_w               = -0.2169037814   (PORTED: = -sigma_nm/uc_k_ss, production sigma_nm = 0.5366,
+                              uc_k_ss = 2.473908; the PROPORTIONAL user-cost bridge, in ONE
+                              place. P67C: it was /100, understating this by 40.42x)
+
+SUBSTITUTED, disclosed: observed GDP for production's ln_QN_nm_cyc (de-drifted
+POTENTIAL non-market output) as the scale driver, and a real 10y gap for the real
+WACC. The twin's target therefore inherits demand cycles production's does not.
+
+minted PAC expectation parameters:
+  h_pac_binv_component1_constant                       = +0.0042813108931179
+  h_pac_binv_component1_var_AUX_DIFF_10_lag_1          = +0.0145150791427349
+  h_pac_binv_component1_var_AU_RKB_GAP_lag_1           = +0.0000000000000000
+  h_pac_binv_component1_var_AU_IB_NM_HAT_lag_1         = +0.0000000000000000
+  h_pac_binv_component1_var_AU_YHAT_NM_lag_1           = +0.0000000000000000
+  h_pac_binv_component1_var_AU_I_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_I_GAP_LAG_lag_1         = +0.0000000000000000
+  h_pac_binv_component1_var_AU_PI_GAP_lag_1            = +0.0000000000000000
+  h_pac_binv_component1_var_AU_U_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_QM_GAP_lag_1            = +0.0000000000000000
+  h_pac_binv_component1_var_AU_YHAT_NMK_GAP_lag_1      = +0.0000000000000000
+  h_pac_binv_component1_var_AU_YHAT_DW_GAP_lag_1       = +0.0000000000000000
+  h_pac_binv_component1_var_AU_S_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1         = +0.0000000000000000
+  h_pac_binv_component1_var_AU_G_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_YHAT_US_lag_1           = +0.0000000000000000
+  h_pac_binv_component1_var_AU_DPCOM_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_PIBAR_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_PI_M_lag_1              = +0.0000000000000000
+  pac_binv_component1_pac_growth_neutrality_correction = +0.0606392595621305
+  h_pac_binv_component2_constant                       = -0.0000064723446756
+  h_pac_binv_component2_var_AUX_DIFF_10_lag_1          = +0.0000000000000000
+  h_pac_binv_component2_var_AU_RKB_GAP_lag_1           = -0.0025972934407147
+  h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1         = +0.0228782713017992
+  h_pac_binv_component2_var_AU_YHAT_NM_lag_1           = +0.0103763484164321
+  h_pac_binv_component2_var_AU_I_GAP_lag_1             = -0.0071020631746257
+  h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1         = +0.0000000000000000
+  h_pac_binv_component2_var_AU_PI_GAP_lag_1            = -0.0002155350654461
+  h_pac_binv_component2_var_AU_U_GAP_lag_1             = +0.0007563168192492
+  h_pac_binv_component2_var_AU_QM_GAP_lag_1            = -0.0003120277619733
+  h_pac_binv_component2_var_AU_YHAT_NMK_GAP_lag_1      = -0.0004952613071109
+  h_pac_binv_component2_var_AU_YHAT_DW_GAP_lag_1       = -0.0003771634996778
+  h_pac_binv_component2_var_AU_S_GAP_lag_1             = -0.0000009115815230
+  h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1         = +0.0000018743082877
+  h_pac_binv_component2_var_AU_G_GAP_lag_1             = +0.0001705270717078
+  h_pac_binv_component2_var_AU_YHAT_US_lag_1           = -0.0000049978405469
+  h_pac_binv_component2_var_AU_DPCOM_lag_1             = -0.0001233479067380
+  h_pac_binv_component2_var_AU_PIBAR_lag_1             = +0.0000145119426442
+  h_pac_binv_component2_var_AU_PI_M_lag_1              = -0.0000041561911633
+
+unrolled PAC expectation:
+// This file has been generated by Dynare (05-Sep-2026 17:48:18).
+h_pac_binv_component1_constant+au_binv_hat_w*h_pac_binv_component2_constant + (h_pac_binv_component1_var_AUX_DIFF_10_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IB_NM_O(-1))
+ + (h_pac_binv_component1_var_AU_RKB_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_RKB_GAP_lag_1)*AU_RKB_GAP(-1)
+ + (h_pac_binv_component1_var_AU_IB_NM_HAT_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1)*AU_IB_NM_HAT(-1)
+ + (h_pac_binv_component1_var_AU_YHAT_NM_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_YHAT_NM_lag_1)*AU_YHAT_NM(-1)
+ + (h_pac_binv_component1_var_AU_I_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_binv_component1_var_AU_I_GAP_LAG_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1)*AU_I_GAP_LAG(-1)
+ + (h_pac_binv_component1_var_AU_PI_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_PI_GAP_lag_1)*AU_PI_GAP(-1)
+ + (h_pac_binv_component1_var_AU_U_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_U_GAP_lag_1)*AU_U_GAP(-1)
+ + (h_pac_binv_component1_var_AU_QM_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_QM_GAP_lag_1)*AU_QM_GAP(-1)
+ + (h_pac_binv_component1_var_AU_YHAT_NMK_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_YHAT_NMK_GAP_lag_1)*AU_YHAT_NMK_GAP(-1)
+ + (h_pac_binv_component1_var_AU_YHAT_DW_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_YHAT_DW_GAP_lag_1)*AU_YHAT_DW_GAP(-1)
+ + (h_pac_binv_component1_var_AU_S_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_S_GAP_lag_1)*AU_S_GAP(-1)
+ + (h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1)*AU_S_GAP_LAG(-1)
+ + (h_pac_binv_component1_var_AU_G_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_G_GAP_lag_1)*AU_G_GAP(-1)
+ + (h_pac_binv_component1_var_AU_YHAT_US_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_YHAT_US_lag_1)*AU_YHAT_US(-1)
+ + (h_pac_binv_component1_var_AU_DPCOM_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_DPCOM_lag_1)*AU_DPCOM(-1)
+ + (h_pac_binv_component1_var_AU_PIBAR_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_PIBAR_lag_1)*AU_PIBAR(-1)
+ + (h_pac_binv_component1_var_AU_PI_M_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_PI_M_lag_1)*AU_PI_M(-1)
+
+
+pac.print on the composite target succeeded: true
+
+§1.-77 — THE SCALE DRIVER IS NOW POTENTIAL OUTPUT, NOT OBSERVED GDP. Production's
+live target is ib_hat = rho*ib_hat(-1) + (1-rho)*(ln_QN_nm_cyc(-1) -
+sigma_nm*rKB_hat(-1)) (au_pac.mod:2147), and ln_QN_nm_cyc is DE-DRIFTED NON-MINING
+POTENTIAL OUTPUT. With observed GDP here the twin had NO channel by which a
+supply-side shift could reach demand — which is exactly why its NAIRU-shock
+response was wrong-signed on all seven certified legs at §1.-76.
+⚠⚠ THIS PORTS THE EQUATION, AND THE EQUATION AND ITS COMMENT DISAGREE IN
+PRODUCTION. au_pac.mod:2489 says ib_hat "keys off THIS (exogenous) instead of
+potential, so capital can't chase its own output contribution -> the deepening
+loop is broken". The equation at :2147 keys off the CAPITAL-INCLUSIVE potential
+(dln_y_star_nm carries alpha_nm*dln_k_nm, :2425) and the loop closes through
+dln_k_nm <- dln_k <- dln_ib. The compiled model is authoritative for model state
+and prose never is, so the twin follows the equation. FLAGGED for the principal
+in register §1.-77 as a PRODUCTION READING; nothing in dynare/ was touched.
+The consequence is arithmetic: long-run desired capital solves
+k = leff - sigma_nm*rKB/(1-alpha_nm), so the USER-COST elasticity is
+0.5366/0.65 = 0.8255 rather than sigma_nm = 0.5366 — a 53.8% amplification.
+The labour-supply elasticity is 1 either way, so the BGP is unaffected.
+
+BUSINESS INV BLOCK: PORTED
+
+=== M6 STAGE 7 STEP F: dln_ib_1 and dln_ib_star_bar (PORTED, READ not typed) ===
+  au_hyst_lam              = +0   <- production lambda_hyst (CLOSED = 0)
+  au_kappa_ib_y            = +0.06   <- production kappa_ib_y
+  ⛔ AU_DLN_IB_STAR_BAR is a STRUCTURAL ZERO (lambda_hyst = 0, CLOSED register item),
+  written out rather than dropped and ASSERTED zero against the compiled model.
+  ⛔⛔ AU_DLN_IB_AGG_L1 IS NOT AU_DLN_IB1. This block already carried
+  AU_DLN_IB1 = diff(log(AU_IB_NM(-1))), the NON-MINING lag inside the PAC host;
+  production dln_ib_1 lags the AGGREGATE. A name match would have substituted one
+  for the other silently. CONTROL: std(AU_DLN_IB_AGG_L1) = 3.885322e+00 > 0.
+
+BUSINESS INV BLOCK: PORTED
