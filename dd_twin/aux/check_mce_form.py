@@ -39,6 +39,13 @@ FIN_OFF_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=\s*au_i10y_i0\*AU_I_GAP', re.M)
 ANCHOR_LINE_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=.*$', re.M)
 FIN_DEFAULT_PAT = re.compile(r'FIN_DEFAULT\s*=\s*(true|false)\s*;')
 
+# ROW 4c-H1 (register, additive S4): the HYBRID generator mode's own output. Fires ONLY if
+# this file exists -- a clean checkout has none, and S1/S2/S3 above stand alone exactly as
+# before. HYB_SIDECAR is the gitignored sidecar beside it (E9), same idiom as SIDECAR/S2.
+HYB = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_hyb.mod')
+HYB_SIDECAR = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_hyb.PRODUCER.txt')
+PE_MCE_PAT = re.compile(r'PE_MCE_')
+
 
 def derive_disk_form(txt):
     if FORM_A_PAT.search(txt):
@@ -130,6 +137,54 @@ def main():
     head_hash = git_head_hash(os.path.relpath(MOD, REPO))
     print(f"  S3 (informational) git hash-object : {disk_hash}")
     print(f"  S3 (informational) HEAD blob hash  : {head_hash}")
+
+
+    # S4 (row 4c-H1, ADDITIVE ONLY) -- the HYBRID generator's own form guard. Fires only if
+    # consumption_joint_hyb.mod exists. Deliberately does NOT touch `fail` / `verdict` above:
+    # Check MF's verdict is on consumption_joint_mce.mod, the file of record, and this stage's
+    # spec is explicit that S1/S2/S3 and the final verdict line stay untouched. S4 prints its
+    # own PASS/FAIL/SKIPPED line as a separate, additive statement.
+    print()
+    if os.path.isfile(HYB):
+        print('S4 (row 4c-H1, additive) -- consumption_joint_hyb.mod HYBRID form guard:')
+        htxt = open(HYB, encoding='utf-8').read()
+        s4_fail = False
+        s4_reasons = []
+        hline_m = ANCHOR_LINE_PAT.search(htxt)
+        print(f"  on-disk AU_I10Y_GAP line : {hline_m.group(0).strip() if hline_m else '(not found)'}")
+        if FORM_A_PAT.search(htxt):
+            print('  + S4a PASS: AU_I10Y_GAP matches FORM_A_PAT (the Form-A EH average)')
+        else:
+            s4_fail = True
+            s4_reasons.append('S4a FAIL: AU_I10Y_GAP does not match FORM_A_PAT.')
+            print(f"  ! {s4_reasons[-1]}")
+        if PE_MCE_PAT.search(htxt):
+            s4_fail = True
+            s4_reasons.append('S4b FAIL: a PE_MCE_ token is present -- the m=1 PAC rewrite was NOT skipped.')
+            print(f"  ! {s4_reasons[-1]}")
+        else:
+            print('  + S4b PASS: no PE_MCE_ token (the m=1 PAC rewrite was correctly skipped)')
+        if os.path.isfile(HYB_SIDECAR):
+            hstxt = open(HYB_SIDECAR, encoding='utf-8').read().strip()
+            print(f"  sidecar present          : {hstxt}")
+            if 'FORM Hybrid' in hstxt:
+                print('  + S4c PASS: sidecar reads FORM Hybrid')
+            else:
+                s4_fail = True
+                s4_reasons.append(f"S4c FAIL: sidecar does not read FORM Hybrid ({hstxt}).")
+                print(f"  ! {s4_reasons[-1]}")
+        else:
+            print(f"  ~ S4c WARN: no sidecar at {os.path.relpath(HYB_SIDECAR, REPO)} "
+                  f"(a clean checkout has none; S4a/S4b stand alone)")
+        s4_verdict = 'FAIL' if s4_fail else 'PASS'
+        if s4_reasons:
+            print(f"S4 (hybrid form guard): {s4_verdict} \u2014 {'; '.join(s4_reasons)}")
+        else:
+            print(f"S4 (hybrid form guard): {s4_verdict} \u2014 consumption_joint_hyb.mod is "
+                  f"Form-A + PAC-rewrite-free, ADDITIVE ONLY (does not affect Check MF's verdict below)")
+    else:
+        print('S4 (row 4c-H1, additive): SKIPPED -- consumption_joint_hyb.mod does not exist '
+              '(a clean checkout, or before this stage builds one)')
 
     verdict = 'FAIL' if fail else 'PASS'
     print()

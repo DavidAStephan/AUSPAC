@@ -78,6 +78,14 @@ FIN_DEFAULT = false;  % OFF until rb3a_probe PASSES (DECISION_RULE §3 K-ladder)
 ANCHOR_DEFAULT = false;  % OFF until this probe records a PASS -- the FIN_DEFAULT idiom exactly
 if nargin < 1 || ~isstruct(opts), opts = struct(); end
 if ~isfield(opts, 'fin') || isempty(opts.fin), opts.fin = FIN_DEFAULT; end
+% ROW 4c-H1: opts.mode selects the OUTPUT OBJECT. 'mce' (DEFAULT, byte-identical to the
+% pre-4c-H1 generator) = production's REGIME=1 analogue. 'hybrid' = production's REGIME=2
+% analogue: the fin rewrite ON, the m=1 PAC rewrite SKIPPED, its OWN output file.
+if ~isfield(opts, 'mode') || isempty(opts.mode), opts.mode = 'mce'; end
+assert(any(strcmp(opts.mode, {'mce','hybrid'})), 'build_joint_mce: unknown mode ''%s''', opts.mode);
+pac_on = strcmp(opts.mode, 'mce');
+assert(pac_on || opts.fin, ['build_joint_mce: mode ''hybrid'' with fin=false is the shipped ' ...
+       'backward twin minus its PAC expectations, which is not an object this repo defines']);
 % ⭑ The env var makes the TEST explicit and reproducible without flipping the committed
 % default, which must stay production-faithful until a PASS is recorded:
 %     DD_TWIN_ANCHOR0=1 matlab -batch "run('dd_twin/probes/run_pf_battery.m')"
@@ -87,7 +95,11 @@ end
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 src  = fullfile(root, 'model', 'consumption_joint.mod');
-dst  = fullfile(root, 'model', 'consumption_joint_mce.mod');
+if pac_on
+    dst = fullfile(root, 'model', 'consumption_joint_mce.mod');
+else
+    dst = fullfile(root, 'model', 'consumption_joint_hyb.mod');   % NEVER the fin-OFF file of record
+end
 assert(isfile(src), 'build_joint_mce: run build_joint first (%s missing)', src);
 
 PJ    = jsondecode(fileread(fullfile(root, '..', 'dynare', 'aux', 'model_object.json')));
@@ -134,9 +146,13 @@ assert(numel(hosts) >= 5, ...
     'build_joint_mce: parsed only %d PAC hosts — the generated .mod shape has moved', numel(hosts));
 
 % ---- 2. rewrite each host and append its forward recursion -----------------------
-newvars = cell(numel(hosts),1);
-neweqs  = cell(numel(hosts),1);
-for k = 1:numel(hosts)
+% ROW 4c-H1: in 'hybrid' mode (pac_on = false) the m=1 PAC rewrite is SKIPPED entirely —
+% the loop body still executes shape validation via the host PARSE above, but nrw = 0
+% means it writes nothing: no host line is touched, no PE_MCE_ variable is declared.
+nrw = numel(hosts); if ~pac_on, nrw = 0; end
+newvars = cell(nrw,1);
+neweqs  = cell(nrw,1);
+for k = 1:nrw
     h  = hosts(k);
     pv = sprintf('PE_MCE_%s', h.name);
     L  = lines{h.line};
@@ -177,10 +193,16 @@ end
 
 % ---- 3. declare the new endogenous and append the equations ---------------------
 txt2 = strjoin(lines, newline);
-vblock = sprintf('\t%s\n', newvars{:});
-txt2 = regexprep(txt2, '^var\n', ['var' newline vblock], 'once', 'lineanchors');
-assert(contains(txt2, newvars{1}), 'build_joint_mce: failed to declare the MCE variables');
-txt2 = regexprep(txt2, 'end;\s*$', [strjoin(neweqs, newline) newline 'end;' newline]);
+% ROW 4c-H1: guarded by nrw > 0 — 'hybrid' mode has an EMPTY newvars/neweqs (E3 above), and
+% `sprintf('\t%s\n', newvars{:})` on an empty cell array is a legal no-op, but
+% `assert(contains(txt2, newvars{1}))` on an empty cell indexes newvars{1}, which errors. Guard
+% both, not just the assert, so the declaration/append is skipped as a unit in hybrid mode.
+if nrw > 0
+    vblock = sprintf('\t%s\n', newvars{:});
+    txt2 = regexprep(txt2, '^var\n', ['var' newline vblock], 'once', 'lineanchors');
+    assert(contains(txt2, newvars{1}), 'build_joint_mce: failed to declare the MCE variables');
+    txt2 = regexprep(txt2, 'end;\s*$', [strjoin(neweqs, newline) newline 'end;' newline]);
+end
 
 % ---- the FORWARD-ONLY anchor override (see ANCHOR_DEFAULT above) --------------------
 % Rewrites the PARAMETER ASSIGNMENT, not the equation: the de-anchoring TERM stays visible in
@@ -222,8 +244,9 @@ else
     producer_name = 'base/command-line';
 end
 form_tag = 'fin-OFF'; if fin.on, form_tag = 'Form-A'; end
+if ~pac_on, form_tag = 'Hybrid'; end     % ROW 4c-H1: Form A + PAC rewrite SKIPPED
 anchor_tag = 'off'; if opts.anchor, anchor_tag = 'on'; end
-sidecar_path = fullfile(root, 'model', 'consumption_joint_mce.PRODUCER.txt');
+sidecar_path = [dst(1:end-4) '.PRODUCER.txt'];  % ROW 4c-H1: the sidecar follows the file
 scfh = fopen(sidecar_path, 'w');
 fprintf(scfh, 'PRODUCER %s | FORM %s | SOURCE mod_sha1 %s | ANCHOR %s | built %s\n', ...
         producer_name, form_tag, src_sha12, anchor_tag, ...
@@ -237,10 +260,15 @@ info = struct('n_hosts', numel(hosts), 'beta', beta, ...
               'trend', {arrayfun(@(h) h.trend, hosts, 'UniformOutput', false)}, ...
               'npe',   {arrayfun(@(h) numel(h.pe), hosts)}, ...
               'fin',   fin, ...
-              'file',  dst, 'anchor', opts.anchor);
+              'file',  dst, 'anchor', opts.anchor, 'mode', opts.mode, 'pac', pac_on);
 fprintf('build_joint_mce: %d PAC hosts rewritten to the m=1 forward recursion at beta = %.4f\n', ...
         numel(hosts), beta);
-if fin.on
+% ROW 4c-H1 (E8): a THIRD branch, for the hybrid mode, printing mode/pac_on/H/dst — purely
+% narrative, no gating value. mce-mode fin-ON/OFF keep their pre-4c-H1 two-branch messages.
+if ~pac_on
+    fprintf(['build_joint_mce: HYBRID mode=%s pac_on=%d — Form-A 10y (H=%d quarters) + the m=1 ' ...
+             'PAC rewrite SKIPPED (hosts stay backward), file=%s\n'], opts.mode, pac_on, fin.H, dst);
+elseif fin.on
     fprintf('build_joint_mce: R-B3(a) ON — AU_I10Y_GAP rewritten to the model-consistent %d-quarter EH average (Form A)\n', fin.H);
 else
     fprintf('build_joint_mce: R-B3(a) OFF — the 10y keeps its perceived-law EH weights\n');

@@ -1,0 +1,602 @@
+dd-twin HYBRID EXHIBIT PROBE -- ladder row 4c-H1 (register, instrument stage; probe-only
+tag L36P, no battery owed). Rule: STAGE_SPEC_4C_H1_HYBRID_MODE.md.
+run stamp: 2026-09-06 06:41:24
+
+R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;
+the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).
+
+C6 THE SELF-TEST (substitutes for the battery; MANDATORY, runs FIRST):
+   (i)   build_joint_mce() with NO ARGS: written file byte-identical to the entry copy
+         of consumption_joint_mce.mod : true
+   (ii)  info struct field NAMES+VALUES identical on a second no-arg call : true
+   (iii) sidecar path resolves to consumption_joint_mce.PRODUCER.txt with FORM fin-OFF : true
+         sidecar: PRODUCER hybrid_exhibit_probe | FORM fin-OFF | SOURCE mod_sha1 6d584195df63 | ANCHOR off | built 2026-09-06T06:41:25
+   C6 : true
+
+HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40 file=/Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint_hyb.mod
+
+C1 THE DIFF CONTROL (whole-file line compare, hyb vs fin-OFF mce):
+   line counts differ (mce 2549 lines, hyb 2530 lines) -- the mce file carries the extra
+   var-block + 6 recursion equations the hyb file does not; a position-aligned diff is
+   not well-posed. Reported via the whole-file TOKEN SWEEP (C2) instead, which is.
+   SEEN TO FAIL: Form-A mce file vs hyb file differ in n/a lines (never 1; the host
+   rewrite is the only structural difference between those two) -- restored fin-OFF after.
+   C1 : true (see C2 for the gating token sweep)
+
+C2 WHOLE-FILE TOKEN SWEEP:
+   hyb: PE_MCE_ = 0 (want 0) | au_i10y_i0/i1 = 4 (want == Form-A mce 4 == fin-OFF 6 - 2; decl+assign tokens only) | pac_expectation_pac_/pe_ = 56 (want >=6)
+   hyb AU_I10Y_GAP equation line carries no au_i10y_ token : true  [AU_I10Y_GAP =  (1/40)*(AU_I_GAP+AU_I_GAP(+1)+AU_I_GAP(+2)+AU_I_GAP(+3)+AU_I_GAP(+4)+AU_I_GAP(+5)+AU_I_GAP(+6)+AU_I_GAP(+7)+AU_I_GAP(+8)+AU_I_GAP(+9)+AU_I_GAP(+10)+AU_I_GAP(+11)+AU_I_GAP(+12)+AU_I_GAP(+13)+AU_I_GAP(+14)+AU_I_GAP(+15)+AU_I_GAP(+16)+AU_I_GAP(+17)+AU_I_GAP(+18)+AU_I_GAP(+19)+AU_I_GAP(+20)+AU_I_GAP(+21)+AU_I_GAP(+22)+AU_I_GAP(+23)+AU_I_GAP(+24)+AU_I_GAP(+25)+AU_I_GAP(+26)+AU_I_GAP(+27)+AU_I_GAP(+28)+AU_I_GAP(+29)+AU_I_GAP(+30)+AU_I_GAP(+31)+AU_I_GAP(+32)+AU_I_GAP(+33)+AU_I_GAP(+34)+AU_I_GAP(+35)+AU_I_GAP(+36)+AU_I_GAP(+37)+AU_I_GAP(+38)+AU_I_GAP(+39))+res_AU_I10Y;
+	[blockname='',name='AU_S_GAP']
+	AU_S_GAP =  au_s_rho*AU_S_GAP(-1)-AU_I10Y_GAP*au_s_uip-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP+res_AU_S_GAP;
+	[blockname='',name='AU_S_GAP_LAG']
+	AU_S_GAP_LAG =  AU_S_GAP(-1);
+	[blockname='',name='AU_RKB_GAP']
+	AU_RKB_GAP =  AU_I10Y_GAP*au_rkb_i10y+au_rkb_ar_L1*AU_RKB_GAP(-1)-au_rkb_fisher*(AU_PIBAR-au_pi_ss)+au_rkb_rpk*AU_RP_K/100-au_rkb_cgk*AU_CG_K+au_rkb_cit*AU_TAU_CIT_GAP+res_AU_RKB_GAP;
+	[blockname='',name='AU_PIBAR_US']
+	AU_PIBAR_US =  au_lam_pibarus*AU_PIBAR_US(-1)+(1-au_lam_pibarus)*au_piss_us+res_AU_PIBAR_US;
+	[blockname='',name='AU_IBAR']
+	AU_IBAR =  au_lam_ibar_dom*AU_IBAR(-1)+(1-au_lam_ibar_dom)*au_iss_dom+res_AU_IBAR;
+	[blockname='',name='AU_IBAR_US']
+	AU_IBAR_US =  au_lam_ibarus*AU_IBAR_US(-1)+(1-au_lam_ibarus)*au_iss_us+res_AU_IBAR_US;
+	[blockname='',name='AU_USTP_GAP']
+	AU_USTP_GAP =  au_rho_ustp*AU_USTP_GAP(-1)+res_AU_USTP_GAP;
+	[blockname='',name='AU_PI_US_GAP']
+	AU_PI_US_GAP =  au_lambda_pi_us*AU_PI_US_GAP(-1)+au_kappa_pi_us*AU_YHAT_US(-1)/100+res_AU_PI_US_GAP;
+	[blockname='',name='AU_PI_US']
+	AU_PI_US =  AU_PI_US_GAP+AU_PIBAR_US;
+	[blockname='',name='AU_I_US']
+	AU_I_US =  AU_IBAR_US+AU_PI_US_GAP(-1)*au_alpha_i_us+AU_YHAT_US(-1)/100*au_beta_i_us+res_AU_I_US;
+	[blockname='',name='AU_S_BAR']
+	AU_S_BAR =  (-au_theta_rer_com)*100*(AU_PCOM_BAR-au_pcom_norm);
+	[blockname='',name='AU_I_AU']
+	AU_I_AU =  AU_I_GAP+AU_IBAR;
+	[blockname='',name='AU_I_LH']
+	AU_I_LH =  au_rho_lh*AU_I_LH(-1)+(1-au_rho_lh)*(AU_I_AU*au_omega_lh+au_spread_lh)+res_AU_I_LH;
+	[blockname='',name='AU_S_COE_GAP']
+	AU_S_COE_GAP =  au_rho_coe*AU_S_COE_GAP(-1)+res_AU_S_COE;
+	[blockname='',name='AU_TP_GAP']
+	AU_TP_GAP =  au_rho_tp*AU_TP_GAP(-1)+au_beta1_tp*AU_Y_GAP(-1)+AU_USTP_GAP*au_beta2_tp+res_AU_TP;
+	[blockname='',name='AU_LEV_NFC_GAP']
+	AU_LEV_NFC_GAP =  au_rho_lev*AU_LEV_NFC_GAP(-1)+AU_Y_GAP(-1)*au_alpha_lev_y+res_AU_LEV;
+	[blockname='',name='AU_I_COE_GAP']
+	AU_I_COE_GAP =  AU_S_COE_GAP+au_omega_coe*(AU_I_AU-au_i_ss)+AU_I10Y_GAP*(1-au_omega_coe);
+	[blockname='',name='AU_NFA_BAR']
+	AU_NFA_BAR =  (1-au_theta_nfa+au_chi_nfa_i*(au_i_ss+au_tp_ss)/100)*AU_NFA_BAR(-1)-(AU_PCOM_BAR-au_pcom_norm)*100*au_phi_fo*au_wqn_m;
+	[blockname='',name='AU_S_LB_GAP']
+	AU_S_LB_GAP =  au_rho_lb*AU_S_LB_GAP(-1)+AU_LEV_NFC_GAP(-1)*au_kappa_lev_lb+res_AU_S_LB;
+	[blockname='',name='AU_S_BBB_GAP']
+	AU_S_BBB_GAP =  au_rho_bbb*AU_S_BBB_GAP(-1)+AU_LEV_NFC_GAP(-1)*au_kappa_lev_bbb+res_AU_S_BBB;
+	[blockname='',name='AU_RP_K']
+	AU_RP_K =  AU_P_IB_L-AU_P_QNM_L-au_rpk_launch;
+	[blockname='',name='AU_CG_K']
+	AU_CG_K =  au_rho_cg*AU_CG_K(-1)+(1-au_rho_cg)*(AU_RP_K-AU_RP_K(-1));
+	[blockname='',name='pe_ih_o']
+	pe_ih_o =  h_pac_ih_component1_constant + h_pac_ih_component1_var_AUX_DIFF_10_lag_1*diff(AU_IH_O(-1)) + h_pac_ih_component1_var_AU_HD_GAP_lag_1*AU_HD_GAP(-1) + h_pac_ih_component1_var_AU_IH_HAT_lag_1*AU_IH_HAT(-1) + h_pac_ih_component1_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_ih_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_ih_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_ih_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_ih_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_ih_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_ih_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_ih_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_ih_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_ih_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_ih_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_ih_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_ih_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_ih_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_ih_component1_var_AU_PI_M_lag_1*AU_PI_M(-1);
+	[blockname='',name='pe_ih_hat']
+	pe_ih_hat =  h_pac_ih_component2_constant + h_pac_ih_component2_var_AUX_DIFF_10_lag_1*diff(AU_IH_O(-1)) + h_pac_ih_component2_var_AU_HD_GAP_lag_1*AU_HD_GAP(-1) + h_pac_ih_component2_var_AU_IH_HAT_lag_1*AU_IH_HAT(-1) + h_pac_ih_component2_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_ih_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_ih_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_ih_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_ih_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_ih_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_ih_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_ih_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_ih_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_ih_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_ih_component2_var_AU_PI_M_lag_1*AU_PI_M(-1);
+	[blockname='',name='AU_IH']
+	diff(log(AU_IH)) =  au_ecm_pac_ih*(AU_IH_TARGET(-1)-log(AU_IH(-1)))+au_ih_pac_L1*diff(log(AU_IH(-1)))+pe_ih_o+pac_ih_component1_pac_growth_neutrality_correction*diff(AU_IH_O(-1))+au_ih_hat_w*pe_ih_hat+au_ih_ygap_sr*diff(AU_Y_GAP)+au_ih_pop*diff(AU_POP_L)+au_ih_dy*diff(log(AU_YER))+au_ih_ceg*AU_DLN_PH(-1)+res_AU_IH;
+	[blockname='',name='AU_IH_O', rename='AU_IH_tmp->AU_IH_O']
+	AU_IH_O =  res_AU_IH_O+au_dwl_tar_const+au_dwl_scale*AU_ELS_L(-1);
+	[blockname='',name='AU_IH_TARGET', rename='AU_IH_TARGET_tmp->AU_IH_TARGET']
+	AU_IH_TARGET =  AU_IH_O+au_ih_uc*AU_UC_H_GAP(-1)+AU_HD_GAP(-1)*a_ih_hd_w+au_ih_ph*AU_PH_GAP(-1)-au_ih_pnew*(AU_P_IH_L(-1)-AU_P_C_L(-1))/100;
+	[blockname='',name='AU_IH_HAT']
+	AU_IH_HAT =  au_ih_hat_rho*AU_IH_HAT(-1)+(bc_w_qn_m*AU_QM_GAP(-1)+AU_YHAT_NM(-1)*(bc_w_qn_nm+bc_w_qn_ag)+bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)+bc_w_qn_dw*AU_YHAT_DW_GAP(-1))*au_ih_hat_y+AU_I_GAP(-1)*au_ih_hat_i+AU_PI_GAP(-1)*au_ih_hat_pi+res_b_ihhat;
+	[blockname='',name='AU_TAU_PROP_GAP']
+	AU_TAU_PROP_GAP =  au_rho_tau_prop*AU_TAU_PROP_GAP(-1)+res_AU_TAU_PROP_GAP;
+	[blockname='',name='AU_TAU_STAMP_GAP']
+	AU_TAU_STAMP_GAP =  au_rho_tau_stamp*AU_TAU_STAMP_GAP(-1)+res_AU_TAU_STAMP_GAP;
+	[blockname='',name='AU_UC_TREND']
+	AU_UC_TREND =  au_rho_uc_tr*AU_UC_TREND(-1)+(1-au_rho_uc_tr)*(AU_I_GAP(-1)-AU_PI_GAP(-1))/100+res_AU_UC_TREND;
+	[blockname='',name='AU_PH_EQ']
+	AU_PH_EQ =  AU_UC_TREND(-1)*(-au_theta_uc)-AU_TAU_STAMP_GAP(-1)*au_theta_stamp;
+	[blockname='',name='AU_DLN_PH']
+	AU_DLN_PH =  AU_DLN_PH(-1)*au_rho_ph+au_alpha_ph_y*AU_Y_GAP(-1)+(AU_I_GAP(-1)-AU_PI_GAP(-1))/100*au_alpha_ph_r-au_lambda_ph*(AU_PH_GAP(-1)-AU_PH_EQ(-1))+AU_HD_GAP(-1)*au_alpha_ph_hd+res_AU_DLN_PH;
+	[blockname='',name='AU_PH_GAP']
+	AU_PH_GAP =  AU_PH_GAP(-1)+AU_DLN_PH;
+	[blockname='',name='AU_UC_H_GAP']
+	AU_UC_H_GAP =  AU_TAU_PROP_GAP+(AU_I_LH-au_lh_anchor)/100-AU_PI_GAP/100-AU_DLN_PH(-1)*au_c_eg_h;
+	[blockname='',name='AU_DLN_IH_L1']
+	AU_DLN_IH_L1 =  100*diff(log(AU_IH(-1)));
+	[blockname='',name='AU_PI_Q_DW']
+	AU_PI_Q_DW =  au_rho_pdw*AU_PI_Q_DW(-1)+au_phi_w_pdw*AU_PIW_GAP+res_AU_PI_Q_DW;
+	[blockname='',name='AU_P_QDW_LEVEL']
+	AU_P_QDW_LEVEL =  AU_PI_Q_DW+AU_P_QDW_LEVEL(-1);
+	[blockname='',name='pe_n_o']
+	pe_n_o =  h_pac_n_component1_constant + h_pac_n_component1_var_AUX_DIFF_10_lag_1*diff(AU_N_O(-1)) + h_pac_n_component1_var_AU_N_HAT_lag_1*AU_N_HAT(-1) + h_pac_n_component1_var_AU_DPOP_BAR_lag_1*AU_DPOP_BAR(-1) + h_pac_n_component1_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_n_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_n_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_n_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_n_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_n_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_n_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_n_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_n_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_n_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_n_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_n_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_n_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_n_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_n_component1_var_AU_PI_M_lag_1*AU_PI_M(-1);
+	[blockname='',name='pe_n_hat']
+	pe_n_hat =  h_pac_n_component2_constant + h_pac_n_component2_var_AUX_DIFF_10_lag_1*diff(AU_N_O(-1)) + h_pac_n_component2_var_AU_N_HAT_lag_1*AU_N_HAT(-1) + h_pac_n_component2_var_AU_DPOP_BAR_lag_1*AU_DPOP_BAR(-1) + h_pac_n_component2_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_n_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_n_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_n_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_n_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_n_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_n_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_n_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_n_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_n_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_n_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_n_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_n_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_n_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_n_component2_var_AU_PI_M_lag_1*AU_PI_M(-1);
+	[blockname='',name='AU_N']
+	diff(log(AU_N)) =  au_ecm_pac_n*(AU_N_TARGET(-1)-log(AU_N(-1)))+diff(log(AU_N(-1)))*au_n_pac_L1+AU_DLN_N2*au_n_pac_L2+AU_DLN_N2(-1)*au_n_pac_L3+pe_n_o+pac_n_component1_pac_growth_neutrality_correction*diff(AU_N_O(-1))+au_n_hat_w*pe_n_hat+au_n_ygap_sr*AU_YHAT_NM_DEM+au_n_dy*diff(log(AU_YER))+res_AU_N;
+	[blockname='',name='AU_N_O', rename='AU_N_tmp->AU_N_O']
+	AU_N_O =  res_AU_N_O+au_emp_tar_const+au_emp_scale*AU_NSTAR_L(-1);
+	[blockname='',name='AU_N_TARGET']
+	AU_N_TARGET =  AU_N_O+AU_N_HAT*au_n_hat_w;
+	[blockname='',name='AU_DLN_N1']
+	AU_DLN_N1 =  diff(log(AU_N(-1)));
+	[blockname='',name='AU_DLN_N2']
+	AU_DLN_N2 =  AU_DLN_N1(-1);
+	[blockname='',name='AU_DLN_N3']
+	AU_DLN_N3 =  AU_DLN_N2(-1);
+	[blockname='',name='AU_N_HAT']
+	AU_N_HAT =  au_n_hat_rho*AU_N_HAT(-1)+AU_YHAT_NM(-1)*au_n_hat_y+au_n_hat_pop*AU_DPOP_BAR(-1)+res_b_nhat;
+	[blockname='',name='AU_DPOP_BAR']
+	AU_DPOP_BAR =  AU_DPOP_BAR(-1)*au_n_dpop_rho+res_b_dpopbar;
+	[blockname='',name='pe_pq_o']
+	pe_pq_o =  h_pac_pq_component1_constant + h_pac_pq_component1_var_AUX_DIFF_10_lag_1*diff(AU_PQ_O(-1)) + h_pac_pq_component1_var_AU_PIW_GAP_lag_1*AU_PIW_GAP(-1) + h_pac_pq_component1_var_AU_PQ_HAT_lag_1*AU_PQ_HAT(-1) + h_pac_pq_component1_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_pq_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_pq_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_pq_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_pq_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_pq_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_pq_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_pq_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_pq_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_pq_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_pq_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_pq_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_pq_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_pq_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_pq_component1_var_AU_PI_M_lag_1*AU_PI_M(-1) + h_pac_pq_component1_var_AU_TAU_GST_GAP_lag_1*AU_TAU_GST_GAP(-1);
+	[blockname='',name='pe_pq_hat']
+	pe_pq_hat =  h_pac_pq_component2_constant + h_pac_pq_component2_var_AUX_DIFF_10_lag_1*diff(AU_PQ_O(-1)) + h_pac_pq_component2_var_AU_PIW_GAP_lag_1*AU_PIW_GAP(-1) + h_pac_pq_component2_var_AU_PQ_HAT_lag_1*AU_PQ_HAT(-1) + h_pac_pq_component2_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_pq_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_pq_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_pq_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_pq_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_pq_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_pq_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_pq_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_pq_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_pq_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_pq_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_pq_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_pq_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_pq_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_pq_component2_var_AU_PI_M_lag_1*AU_PI_M(-1) + h_pac_pq_component2_var_AU_TAU_GST_GAP_lag_1*AU_TAU_GST_GAP(-1);
+	[blockname='',name='AU_PQ_NM']
+	diff(log(AU_PQ_NM)) =  au_ecm_pac_pq*(AU_PQ_TARGET(-1)-log(AU_PQ_NM(-1)))+au_pq_pac_L1*diff(log(AU_PQ_NM(-1)))+pe_pq_o+pac_pq_component1_pac_growth_neutrality_correction*diff(AU_PQ_O(-1))+au_pq_hat_tw*pe_pq_hat+AU_PIW_GAP*au_pq_ulc_sr/100+au_pq_rer*AU_RER_PQ_GAP(-1)+au_pq_ygap_sr*AU_YHAT_NM_DEM+au_pq_uck_sr*diff(AU_RKB_GAP)+res_AU_PQ_NM;
+	[blockname='',name='AU_PQ_O', rename='AU_PQ_tmp->AU_PQ_O']
+	AU_PQ_O =  res_AU_PQ_O+au_price_tar_const+au_pq_ulc*(log(AU_W(-1))-AU_PROD_TR(-1));
+	[blockname='',name='AU_PQ_TARGET']
+	AU_PQ_TARGET =  AU_PQ_O+AU_PQ_HAT*au_pq_hat_tw;
+	[blockname='',name='AU_PIW_GAP', rename='AU_PIW_tmp->AU_PIW_GAP']
+	AU_PIW_GAP =  res_AU_PIW_GAP+100*(diff(log(AU_W))-diff(AU_PROD_TR))-AU_PIBAR;
+	[blockname='',name='AU_PQ_HAT']
+	AU_PQ_HAT =  au_pq_hat_rho*AU_PQ_HAT(-1)+AU_YHAT_NM(-1)*au_pq_hat_y+AU_I_GAP(-1)*au_pq_hat_i+AU_PI_GAP(-1)*au_pq_hat_pi+AU_U_GAP(-1)/100*au_pq_hat_u+AU_PIW_GAP(-1)*au_pq_hat_w+AU_TAU_GST_GAP(-1)*au_pq_hat_gst+res_b_pqhat;
+	[blockname='',name='AU_PIQ_PHIL_REP']
+	AU_PIQ_PHIL_REP =  au_lambda_yed*AU_PIQ_PHIL_REP(-1)+AU_PIBAR*(1-au_lambda_yed)+AU_Y_GAP(-1)*au_theta_yed+AU_PIW_GAP(-1)*au_gamma_yed_w;
+	[blockname='',name='AU_TAU_GST_GAP', rename='AU_TAU_GST_tmp->AU_TAU_GST_GAP']
+	AU_TAU_GST_GAP =  res_pq_taugst+au_tau_gst_rho*AU_TAU_GST_GAP(-1)+au_tau_gst_y*AU_Y_GAP(-1);
+	[blockname='',name='AU_PI_IB']
+	AU_PI_IB =  au_rho_pib*AU_PI_IB(-1)+AU_PI_M*au_beta_pib_m+AU_PIBAR*(1-au_rho_pib-au_alpha_pib-au_beta_pib_m)+au_b_ecm_pib*(AU_P_IB_STAR_L(-1)-AU_P_IB_L(-1))+res_AU_PI_IB;
+	[blockname='',name='AU_P_IB_L']
+	AU_P_IB_L =  AU_P_IB_L(-1)+AU_PI_IB-AU_PIBAR+au_piss_au;
+	[blockname='',name='AU_PI_IH']
+	AU_PI_IH =  au_rho_pih*AU_PI_IH(-1)+diff(log(AU_PQ_NM))*100*au_alpha_pih+AU_PI_M*au_beta_pih_m+AU_PIBAR*(1-au_rho_pih-au_alpha_pih-au_beta_pih_m)+au_b_ecm_pih*(AU_P_IH_STAR_L(-1)-AU_P_IH_L(-1))+res_AU_PI_IH;
+	[blockname='',name='AU_P_IH_L']
+	AU_P_IH_L =  au_piss_au+AU_P_IH_L(-1)+AU_PI_IH-AU_PIBAR;
+	[blockname='',name='AU_P_IH_STAR_L']
+	AU_P_IH_STAR_L =  au_pih_wq*AU_P_QNM_L+(1-au_pih_wq)*AU_P_M_L;
+	[blockname='',name='AU_P_C_L']
+	AU_P_C_L =  au_piss_au+AU_P_C_L(-1)+AU_PI_C-AU_PIBAR;
+	[blockname='',name='AU_PI_X']
+	AU_PI_X =  au_rho_px*AU_PI_X(-1)+diff(log(AU_PQ_NM))*100*au_alpha_px+AU_PIBAR*(1-au_rho_px-au_alpha_px)+au_b_sr_px*(AU_P_OIL_AUD_L-AU_P_OIL_AUD_L(-1))+au_b_ecm_px*(AU_P_X_STAR_L(-1)-AU_P_X_L(-1))+res_AU_PI_X;
+	[blockname='',name='AU_P_X_L']
+	AU_P_X_L =  au_piss_au+AU_P_X_L(-1)+AU_PI_X-AU_PIBAR;
+	[blockname='',name='AU_P_X_STAR_L']
+	AU_P_X_STAR_L =  AU_P_QNM_L+(1-au_px_wva)*(AU_P_OIL_AUD_L-AU_PQ_NM_CYC);
+	[blockname='',name='AU_P_M_L']
+	AU_P_M_L =  au_piss_au+AU_P_M_L(-1)+AU_PI_M-AU_PIBAR;
+	[blockname='',name='AU_P_STAR_L']
+	AU_P_STAR_L =  AU_P_STAR_L(-1)+AU_PIBAR-au_piss_au;
+	[blockname='',name='AU_MN_L']
+	AU_MN_L =  log(AU_M)+AU_P_M_L/100;
+	[blockname='',name='AU_IBN_L']
+	AU_IBN_L =  log(AU_IB)+AU_P_IB_L/100;
+	[blockname='',name='AU_XN_L']
+	AU_XN_L =  log(AU_X)+AU_P_X_L/100;
+	[blockname='',name='AU_CN_L']
+	AU_CN_L =  log(AU_HH_COR)+AU_P_C_L/100;
+	[blockname='',name='AU_IHN_L']
+	AU_IHN_L =  log(AU_IH)+AU_P_IH_L/100;
+	[blockname='',name='AU_PI_AU_TRAD']
+	AU_PI_AU_TRAD =  AU_PI_M*au_delta_trad_pm+AU_PIBAR*(1-au_delta_trad_pm)+(AU_E_L+100*AU_DPCOM-AU_E_L(-1))*au_delta_trad_pcom+AU_S_GAP*au_delta_trad_s;
+	[blockname='',name='AU_PI_AU_NONTRAD']
+	AU_PI_AU_NONTRAD =  (AU_PI_AU-AU_PI_AU_TRAD*au_cpi_trad_w)/(1-au_cpi_trad_w);
+	[blockname='',name='AU_PI_W_NMK']
+	AU_PI_W_NMK =  au_rho_wnmk*AU_PI_W_NMK(-1)+diff(log(AU_W))*100*(1-au_rho_wnmk)+res_AU_PI_W_NMK;
+	[blockname='',name='AU_PI_G']
+	AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub)+AU_PIBAR*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
+	[blockname='',name='AU_P_QG_L']
+	AU_P_QG_L =  au_piss_au+AU_P_QG_L(-1)+AU_PI_G-AU_PIBAR;
+	[blockname='',name='AU_GN_L']
+	AU_GN_L =  log(AU_G)+AU_P_QG_L/100;
+	[blockname='',name='AU_PI_W_M']
+	AU_PI_W_M =  au_rho_wm*AU_PI_W_M(-1)+diff(log(AU_W))*100*(1-au_rho_wm)+au_theta_wm*100*(diff(log(AU_IB_M))-AU_DLN_KM)+res_AU_PI_W_M;
+	[blockname='',name='AU_PQ']
+	diff(log(AU_PQ)) =  AU_PI_AU/100+res_AU_PQ_C;
+	[blockname='',name='AU_PQ_NM_CYC']
+	AU_PQ_NM_CYC =  AU_PQ_NM_CYC(-1)+100*diff(log(AU_PQ_NM))-au_piss_au;
+	[blockname='',name='AU_P_QNM_L']
+	AU_P_QNM_L =  100*diff(log(AU_PQ_NM))+AU_P_QNM_L(-1);
+	[blockname='',name='AU_P_IB_STAR_L']
+	AU_P_IB_STAR_L =  AU_P_QNM_L*au_pib_wq+AU_P_M_L*(1-au_pib_wq);
+	[blockname='',name='AU_E_L']
+	AU_E_L =  AU_E_L(-1)+res_AU_E_L+AU_S_GAP-AU_S_GAP(-1)+AU_S_BAR-AU_S_BAR(-1)-au_lambda_ppp*(AU_PCM_AUD_L(-1)-AU_PQ_NM_CYC(-1)-AU_S_BAR(-1));
+	[blockname='',name='AU_PCM_AUD_L']
+	AU_PCM_AUD_L =  AU_E_L+AU_PCM_F_L;
+	[blockname='',name='AU_P_FUEL_AUD_L']
+	AU_P_FUEL_AUD_L =  AU_E_L+AU_P_FUEL_USD_L;
+	[blockname='',name='AU_P_M_NE_STAR_L']
+	AU_P_M_NE_STAR_L =  AU_P_QNM_L+(AU_PCM_AUD_L-AU_PQ_NM_CYC)*(1-au_pmne_w);
+	[blockname='',name='AU_PI_M_NE']
+	AU_PI_M_NE =  au_pmne_rho*AU_PI_M_NE(-1)+100*diff(log(AU_PQ_NM))*au_pmne_alpha+AU_PIBAR*(1-au_pmne_rho-au_pmne_alpha)+au_pmne_sr*(AU_PCM_AUD_L-AU_PCM_AUD_L(-1))+au_pmne_ecm*(AU_P_M_NE_STAR_L(-1)-AU_P_M_NE_L(-1))+res_AU_PI_M_NE;
+	[blockname='',name='AU_P_M_NE_L']
+	AU_P_M_NE_L =  au_piss_au+AU_P_M_NE_L(-1)+AU_PI_M_NE-AU_PIBAR;
+	[blockname='',name='AU_P_M_E_STAR_L']
+	AU_P_M_E_STAR_L =  AU_P_QNM_L+au_pme_w*(AU_P_FUEL_AUD_L-AU_PQ_NM_CYC);
+	[blockname='',name='AU_PI_M_E']
+	AU_PI_M_E =  au_pme_rho*AU_PI_M_E(-1)+100*diff(log(AU_PQ_NM))*au_pme_alpha+AU_PIBAR*(1-au_pme_rho-au_pme_alpha)+au_pme_sr*(AU_P_FUEL_AUD_L-AU_P_FUEL_AUD_L(-1))+au_pme_ecm*(AU_P_M_E_STAR_L(-1)-AU_P_M_E_L(-1))+res_AU_PI_M_E;
+	[blockname='',name='AU_P_M_E_L']
+	AU_P_M_E_L =  au_piss_au+AU_P_M_E_L(-1)+AU_PI_M_E-AU_PIBAR;
+	[blockname='',name='AU_PI_Q_M']
+	AU_PI_Q_M =  au_pqm_rho*AU_PI_Q_M(-1)+au_pqm_alpha0*(AU_E_L+100*AU_DPCOM-AU_E_L(-1)+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+au_pqm_alpha1*(100*AU_DPCOM(-1)+AU_E_L(-1)-AU_E_L(-2));
+	[blockname='',name='AU_P_QM_L']
+	AU_P_QM_L =  AU_PI_Q_M+AU_P_QM_L(-1);
+	[blockname='',name='AU_P_OIL_AUD_L']
+	AU_P_OIL_AUD_L =  AU_E_L+AU_P_OIL_USD_L;
+	[blockname='',name='AU_P_EN_STAR_L']
+	AU_P_EN_STAR_L =  AU_P_QNM_L*(1-au_en_omega)+AU_P_M_E_L*au_en_omega;
+	[blockname='',name='AU_PI_AU_EN']
+	AU_PI_AU_EN =  AU_PIBAR+au_en_rho*(AU_PI_AU_EN(-1)-AU_PIBAR)+(1-au_en_rho)*(AU_P_EN_STAR_L-AU_P_EN_STAR_L(-1)-AU_PIBAR)+au_en_ecm*(AU_P_EN_STAR_L(-1)-AU_P_EN_L(-1));
+	[blockname='',name='AU_P_EN_L']
+	AU_P_EN_L =  au_piss_au+AU_P_EN_L(-1)+AU_PI_AU_EN-AU_PIBAR;
+	[blockname='',name='AU_P_FOOD_STAR_L']
+	AU_P_FOOD_STAR_L =  AU_P_QNM_L+(AU_P_OIL_AUD_L-AU_PQ_NM_CYC)*au_food_omega;
+	[blockname='',name='AU_PI_AU_FOOD']
+	AU_PI_AU_FOOD =  AU_PIBAR+au_food_rho*(AU_PI_AU_FOOD(-1)-AU_PIBAR)+(1-au_food_rho)*(AU_P_FOOD_STAR_L-AU_P_FOOD_STAR_L(-1)-AU_PIBAR)+au_food_ecm*(AU_P_FOOD_STAR_L(-1)-AU_P_FOOD_L(-1));
+	[blockname='',name='AU_P_FOOD_L']
+	AU_P_FOOD_L =  au_piss_au+AU_P_FOOD_L(-1)+AU_PI_AU_FOOD-AU_PIBAR;
+	[blockname='',name='AU_PI_C']
+	AU_PI_C =  au_pc_rho*AU_PI_C(-1)+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_NM))*100*au_pc_w_nm+au_pc_w_nmk*AU_PI_G)+AU_PI_M*au_pc_omega)+AU_TAU_GST_GAP*au_pc_gst+res_AU_PI_C;
+	[blockname='',name='AU_PI_AU_CORE']
+	AU_PI_AU_CORE =  AU_PI_C+res_AU_PI_AU_CORE;
+	[blockname='',name='AU_PI_AU']
+	AU_PI_AU =  AU_PI_AU_FOOD*au_cpi_w_food+AU_PI_AU_EN*au_cpi_w_en+au_cpi_w_rent*(AU_PIBAR+AU_PI_Q_DW)+AU_PI_AU_CORE*(1-au_cpi_w_food-au_cpi_w_en-au_cpi_w_rent);
+	[blockname='',name='AU_RER_PQ_GAP']
+	AU_RER_PQ_GAP =  (AU_PCM_AUD_L-AU_PQ_NM_CYC)/100;
+	[blockname='',name='AU_W']
+	diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)+au_w_slack*AU_U_GAP(-1)-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;
+	[blockname='',name='AU_RW_L']
+	AU_RW_L =  log(AU_W)-log(AU_PQ_NM)-AU_PROD_TR-au_wage_tar_const;
+	[blockname='',name='AU_W_O', rename='AU_W_tmp->AU_W_O']
+	AU_W_O =  res_AU_W_O+au_wage_tar_const+au_w_hom*log(AU_PQ_NM(-1))+au_w_prod_tr*AU_PROD_TR(-1);
+	[blockname='',name='AU_X']
+	diff(log(AU_X)) =  au_g_x/100+au_ecm_pac_x*AU_X_GAP(-1)+au_x_pac_L1*(diff(log(AU_X(-1)))-au_g_x/100)+au_x_us*AU_YHAT_US/100+au_x_fx*AU_S_GAP/100+au_x_qm_sr*diff(AU_QM_GAP)+au_x_ag_val*AU_X_AG_USE-AU_XDD*au_x_xdd+res_AU_X;
+	[blockname='',name='AU_X_O', rename='AU_X_tmp->AU_X_O']
+	AU_X_O =  res_AU_X_O+au_exp_tar_const+au_x_wdr_eff*AU_WDR_L+au_w_x_res*(AU_QNM_CYC+AU_QM_TREND)+AU_S_GAP*gamma_x_w;
+	[blockname='',name='AU_X_GAP']
+	AU_X_GAP =  AU_X_O-log(AU_X);
+	[blockname='',name='AU_IB']
+	AU_IB =  AU_IB_M+AU_IB_NM;
+	[blockname='',name='AU_QM_GAP']
+	AU_QM_GAP =  au_rho_qm*AU_QM_GAP(-1)+au_psi_qm*(AU_PCOM_L-AU_PCOM_BAR)+au_psi_qm_wd*AU_YHAT_US(-1)/100;
+	[blockname='',name='AU_XDD']
+	AU_XDD =  au_xdd_c*(AU_DLN_C-au_g_c/100)+au_xdd_ib*(diff(log(AU_IB))-au_g_ib/100)+au_xdd_ih*(diff(log(AU_IH))-au_g_ih/100)+au_xdd_g*(diff(log(AU_G))-au_g_g/100)+au_xdd_x*(diff(log(AU_X))-au_g_x/100);
+	[blockname='',name='AU_M']
+	diff(log(AU_M)) =  au_g_m/100+au_ecm_pac_m*(AU_M_O(-1)-log(AU_M(-1)))+au_m_pac_L1*(diff(log(AU_M(-1)))-au_g_m/100)+diff(AU_IAD_L)-AU_G_IAD+res_AU_M;
+	[blockname='',name='AU_M_O', rename='AU_M_tmp->AU_M_O']
+	AU_M_O =  res_AU_M_O+au_imp_tar_const+AU_IAD_L*au_m_abs+gamma_m_w*AU_S_GAP+chi_m_cyc_w*AU_YHAT_NM_DEM(-1);
+	[blockname='',name='AU_IAD_L']
+	AU_IAD_L =  w_iad_c*log(AU_HH_COR)+w_iad_ibnm*log(AU_IB_NM)+w_iad_ibm*log(AU_IB_M)+w_iad_ih*log(AU_IH)+w_iad_g*log(AU_G)+w_iad_x*log(AU_X)+w_iad_ig*log(AU_IG)+res_AU_IAD_L;
+	[blockname='',name='AU_PI_M']
+	AU_PI_M =  au_wm_ne*AU_PI_M_NE+au_wm_e*AU_PI_M_E;
+	[blockname='',name='AU_G']
+	diff(log(AU_G)) =  au_g_g/100+au_ecm_pac_g*(AU_G_O(-1)-log(AU_G(-1)))+au_g_pac_L1*(diff(log(AU_G(-1)))-au_g_g/100)+res_AU_G;
+	[blockname='',name='AU_G_O', rename='AU_G_tmp->AU_G_O']
+	AU_G_O =  res_AU_G_O+au_fisc_tar_const+au_g_share*AU_QN_GC_TARGET;
+	[blockname='',name='AU_QN_G_TARGET']
+	AU_QN_G_TARGET =  AU_QN_G_TARGET(-1)+diff(AU_YSTAR_L)+(au_g_g-au_g_y)/100;
+	[blockname='',name='AU_IG']
+	diff(log(AU_IG)) =  au_g_g/100+au_rho_ig*(diff(log(AU_IG(-1)))-au_g_g/100)+au_b_ig*(AU_QN_G_TARGET(-1)+au_ig_tar_const-log(AU_IG(-1)))+res_AU_IG;
+	[blockname='',name='AU_K_G_G']
+	AU_K_G_G =  (1-au_delta_k_g-au_g_y/100)*AU_K_G_G(-1)+(au_delta_k_g+au_g_y/100)*(diff(log(AU_IG))-au_g_g/100);
+	[blockname='',name='AU_K_G_L']
+	AU_K_G_L =  au_g_y/100+AU_K_G_G+AU_K_G_L(-1);
+	[blockname='',name='AU_NMK_TREND']
+	AU_NMK_TREND =  au_rho_nt*AU_NMK_TREND(-1)+res_AU_NMK_TREND;
+	[blockname='',name='AU_YSTAR_NMK_G']
+	AU_YSTAR_NMK_G =  AU_NMK_TREND+au_g_y/100+AU_K_G_G(-1)*au_kappa_qk_g+(1-au_kappa_qk_g)*(diff(AU_YSTAR_L(-1))-au_g_y/100)+res_AU_YSTAR_NMK_G;
+	[blockname='',name='AU_QN_G_L']
+	AU_QN_G_L =  AU_QN_G_L(-1)+au_w_gc*au_w_nm_g*(diff(log(AU_G))-au_g_g/100)+(diff(log(AU_IG))-au_g_g/100)*au_w_gi*au_n_gi;
+	[blockname='',name='AU_QN_GC_TARGET']
+	AU_QN_GC_TARGET =  (au_g_g-au_g_y)/100+AU_QN_GC_TARGET(-1)+AU_YSTAR_NMK_G*au_chi_gnmk+diff(AU_YSTAR_L)*(1-au_chi_gnmk);
+	[blockname='',name='AU_I_F_GAP']
+	AU_I_F_GAP =  (1-au_rho_i_asset)*AU_I10Y_GAP+au_rho_i_asset*AU_I_F_GAP(-1);
+	[blockname='',name='AU_I_G_GAP']
+	AU_I_G_GAP =  (1-au_rho_i_asset)*AU_I10Y_GAP+au_rho_i_asset*AU_I_G_GAP(-1);
+	[blockname='',name='AU_I_H_GAP']
+	AU_I_H_GAP =  (1-au_rho_i_asset)*AU_I10Y_GAP+au_rho_i_asset*AU_I_H_GAP(-1);
+	[blockname='',name='AU_I_N_GAP']
+	AU_I_N_GAP =  (1-au_rho_i_asset)*AU_I10Y_GAP+au_rho_i_asset*AU_I_N_GAP(-1);
+	[blockname='',name='AU_TAU_F_GAP']
+	AU_TAU_F_GAP =  (1-au_rho_stab_1)*AU_TAU_F_GAP(-1);
+	[blockname='',name='AU_TAU_N_GAP']
+	AU_TAU_N_GAP =  (1-au_rho_stab_1)*AU_TAU_N_GAP(-1);
+	[blockname='',name='AU_TAU_G_GAP']
+	AU_TAU_G_GAP =  (1-au_rho_stab_1)*AU_TAU_G_GAP(-1)-au_tauG_ygap*AU_Y_GAP+au_rho_stab_2*AU_B_G+au_rho_stab_1*au_kappa_wG_stab*AU_W_G_GAP(-1);
+	[blockname='',name='AU_B_F']
+	AU_B_F =  (-au_w_ib)*(diff(log(AU_IB))-AU_G_QNM/100)-AU_TAU_F_GAP+au_w_F_ss*AU_I_F_GAP/100;
+	[blockname='',name='AU_B_G']
+	AU_B_G =  (-au_w_gc)*(diff(log(AU_G))-AU_G_QNM/100)-au_w_gi*(diff(log(AU_IG))-AU_G_QNM/100)+AU_Y_GAP*au_alpha_bG_y-AU_TAU_G_GAP+AU_I_G_GAP/100*(AU_W_G_GAP(-1)+au_w_G_ss)+au_w_c*AU_TAU_GST_GAP+au_w_bG_payg*AU_TAU_PAYG_GAP+au_w_bG_cit*AU_TAU_CIT_GAP+AU_REV_RES_GAP/100;
+	[blockname='',name='AU_B_H']
+	AU_B_H =  au_w_c*(AU_Y_GAP-(AU_DLN_C-AU_G_QNM/100))-au_w_ih*(diff(log(AU_IH))-AU_G_QNM/100)+AU_I_H_GAP/100*(-(au_w_G_ss+au_w_F_ss+au_w_N_ss));
+	[blockname='',name='AU_B_N']
+	AU_B_N =  au_w_N_ss*AU_I_N_GAP/100;
+	[blockname='',name='AU_W_F_GAP']
+	AU_W_F_GAP =  AU_B_F+au_rho_wealth_smooth*AU_W_F_GAP(-1);
+	[blockname='',name='AU_W_G_GAP']
+	AU_W_G_GAP =  AU_B_G+AU_W_G_GAP(-1)*exp((-(au_g_y+au_pi_ss))/100);
+	[blockname='',name='AU_W_H_GAP']
+	AU_W_H_GAP =  AU_B_H+au_rho_wealth_smooth*AU_W_H_GAP(-1);
+	[blockname='',name='AU_W_N_GAP']
+	AU_W_N_GAP =  AU_B_N+au_rho_wealth_smooth*AU_W_N_GAP(-1);
+	[blockname='',name='AU_W_G_RES']
+	AU_W_G_RES =  AU_REV_RES_GAP/100+exp((-(au_g_y+au_pi_ss))/100)*AU_W_G_RES(-1)-AU_TAU_G_RES;
+	[blockname='',name='AU_TAU_G_RES']
+	AU_TAU_G_RES =  (1-au_rho_stab_1)*AU_TAU_G_RES(-1)+au_rho_stab_2*(AU_REV_RES_GAP/100-AU_TAU_G_RES)+au_rho_stab_1*au_kappa_wG_stab*AU_W_G_RES(-1);
+	[blockname='',name='AU_TR_H_FISC']
+	AU_TR_H_FISC =  au_rho_tr*AU_TR_H_FISC(-1)+(1-au_rho_tr)*au_alpha_tr_tauG*(AU_TAU_G_GAP(-1)-AU_TAU_G_RES(-1))/au_tau_G_ss;
+	[blockname='',name='AU_B_ROW']
+	AU_B_ROW =  (-(AU_B_N+AU_B_H+AU_B_G+AU_B_F));
+	[blockname='',name='AU_REV_RES_GAP']
+	AU_REV_RES_GAP =  100*au_chi_cit_gdp*(AU_PCOM_L-au_pcom_norm)+100*au_chi_roy_gdp*(AU_PCOM_L(-1)-au_pcom_norm);
+	[blockname='',name='AU_GOV_DEBT_RES']
+	AU_GOV_DEBT_RES =  AU_GOV_DEBT_RES(-1)-AU_REV_RES_GAP;
+	[blockname='',name='AU_TAU_CIT_GAP']
+	AU_TAU_CIT_GAP =  au_rho_tau_CIT*AU_TAU_CIT_GAP(-1)+au_cit_ygap*AU_Y_GAP(-1)+res_fisc_taucit;
+	[blockname='',name='AU_CP_GAP']
+	AU_CP_GAP =  au_rho_cp*AU_CP_GAP(-1)-AU_W_G_GAP(-1)*au_phi_db-au_phi_df*AU_B_G(-1);
+	[blockname='',name='AU_YF_F']
+	AU_YF_F =  AU_I_F_GAP*au_w_F_ss-AU_TAU_F_GAP;
+	[blockname='',name='AU_YF_G']
+	AU_YF_G =  AU_I_G_GAP*au_w_G_ss;
+	[blockname='',name='AU_YF_H']
+	AU_YF_H =  AU_TAU_G_GAP+AU_TAU_N_GAP+AU_TAU_F_GAP+AU_I_H_GAP*(-(au_w_G_ss+au_w_F_ss+au_w_N_ss));
+	[blockname='',name='AU_YF_N']
+	AU_YF_N =  AU_I_N_GAP*au_w_N_ss-AU_TAU_N_GAP;
+	[blockname='',name='AU_I_DEP_GAP']
+	AU_I_DEP_GAP =  au_rho_idep*AU_I_DEP_GAP(-1)+(1-au_rho_idep)*(au_omega_dep*(AU_I_AU-au_i_ss)+AU_I10Y_GAP*(1-au_omega_dep))+res_AU_I_DEP;
+	[blockname='',name='AU_DEP_INC_GAP']
+	AU_DEP_INC_GAP =  au_rho_dep_inc*AU_DEP_INC_GAP(-1)+AU_I_DEP_GAP*(1-au_rho_dep_inc)*au_dep2y_ss+res_AU_DEP_INC;
+	[blockname='',name='AU_BLR_HAT']
+	AU_BLR_HAT =  au_rho_blr*AU_BLR_HAT(-1)+(1-au_rho_blr)*(AU_I_LH-au_lh_anchor)+res_AU_BLR;
+	[blockname='',name='AU_MAPI_HAT']
+	AU_MAPI_HAT =  au_rho_mapi*AU_MAPI_HAT(-1)+(1-au_rho_mapi)*AU_PH_GAP+res_AU_MAPI;
+	[blockname='',name='AU_MAPU_HAT']
+	AU_MAPU_HAT =  au_rho_mapu*AU_MAPU_HAT(-1)+(1-au_rho_mapu)*(diff(log(AU_IH))-au_g_ih/100)+res_AU_MAPU;
+	[blockname='',name='AU_DY_BAR_GAP']
+	AU_DY_BAR_GAP =  AU_DY_BAR_GAP(-1)+res_AU_DY_BAR;
+	[blockname='',name='AU_TO_GAP']
+	AU_TO_GAP =  au_rho_to*AU_TO_GAP(-1)+au_a_to_ph*AU_DLN_PH(-1)-au_a_to_stamp*AU_TAU_STAMP_GAP(-1)-au_a_to_r*AU_I_GAP(-1)/100+res_AU_TO;
+	[blockname='',name='AU_D2Y_GAP']
+	AU_D2Y_GAP =  au_rho_d2y*AU_D2Y_GAP(-1)+AU_TO_GAP(-1)*au_a_d2y_to+res_AU_D2Y;
+	[blockname='',name='AU_WT_H_REAL_GAP']
+	AU_WT_H_REAL_GAP =  au_rho_wth*AU_WT_H_REAL_GAP(-1)+AU_Y_GAP(-1)*au_alpha_wth_y+au_alpha_wth_u*AU_U_GAP(-1)+au_alpha_wth_payg*AU_TAU_PAYG_GAP(-1)+res_AU_WT_H;
+	[blockname='',name='AU_TR_H_REAL_GAP']
+	AU_TR_H_REAL_GAP =  (1-au_rho_tr)*au_alpha_tr_tauG*(AU_TAU_G_GAP(-1)-AU_TAU_G_RES(-1))/au_tau_G_ss+au_rho_tr*AU_TR_H_REAL_GAP(-1)+AU_U_GAP(-1)*au_alpha_tr_u+AU_TAU_PAYG_GAP(-1)*au_alpha_tr_payg+res_AU_TR_H;
+	[blockname='',name='AU_PROP_H_REAL_GAP']
+	AU_PROP_H_REAL_GAP =  au_rho_prop_h*AU_PROP_H_REAL_GAP(-1)+AU_Y_GAP(-1)*au_alpha_prop_y+au_alpha_prop_ph*AU_PH_GAP(-1)+AU_I_GAP(-1)/100*au_alpha_prop_i+(AU_PCOM_L(-1)-au_pcom_norm)*au_alpha_prop_com+res_AU_PROP_H;
+	[blockname='',name='AU_S_H_GAP']
+	AU_S_H_GAP =  AU_WT_H_REAL_GAP*au_w_sav_l+AU_TR_H_REAL_GAP*au_w_sav_t+AU_PROP_H_REAL_GAP*au_w_sav_p-au_c_share_sav*(log(AU_HH_COR)-AU_HH_OCOR_L);
+	[blockname='',name='AU_YH_INC_AGG']
+	AU_YH_INC_AGG =  (AU_PROP_H_REAL_GAP*au_w_sav_p+AU_WT_H_REAL_GAP*au_w_sav_l+au_w_sav_t*(AU_TR_H_REAL_GAP-AU_TR_H_FISC))/(au_w_sav_p+au_w_sav_l+au_w_sav_t);
+	[blockname='',name='AU_YH_DIS_REP']
+	AU_YH_DIS_REP =  AU_YH_INC_AGG+AU_TR_H_FISC*au_w_sav_t/(au_w_sav_p+au_w_sav_l+au_w_sav_t)-AU_TAU_PAYG_GAP;
+	[blockname='',name='AU_DSR_GAP']
+	AU_DSR_GAP =  au_rho_dsr*AU_DSR_GAP(-1)+(AU_I_LH-au_lh_anchor)*(1-au_rho_dsr)*au_d2y_ss+AU_D2Y_GAP*au_kappa_dsr_d2y+res_AU_DSR;
+	[blockname='',name='AU_FWSTOCK_GAP']
+	AU_FWSTOCK_GAP =  (1-au_theta_fw)*AU_FWSTOCK_GAP(-1)+au_s_fw*AU_S_H_GAP(-1)+AU_Y_GAP(-1)*au_alpha_fw_y+AU_I_GAP(-1)/100*au_alpha_fw_i+res_AU_FW;
+	[blockname='',name='AU_WEALTH_GAP']
+	AU_WEALTH_GAP =  au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(AU_PH_GAP(-1)*au_kappa_ph+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw);
+	[blockname='',name='AU_POT_TREND']
+	AU_POT_TREND =  au_g_y/100+AU_POT_TREND(-1);
+	[blockname='',name='AU_NMK_RESID']
+	AU_NMK_RESID =  AU_NMK_TREND+AU_NMK_RESID(-1)+res_AU_NMK_RESID;
+	[blockname='',name='AU_DLN_G_REP']
+	AU_DLN_G_REP =  diff(log(AU_G))*100;
+	[blockname='',name='AU_G_DEM_GAP']
+	AU_G_DEM_GAP =  AU_G_DEM_GAP(-1)+100*(diff(log(AU_G))-au_g_g/100);
+	[blockname='',name='AU_EPS_NMK']
+	AU_EPS_NMK =  AU_YHAT_NMK_GAP-au_rho_nmk*AU_YHAT_NMK_GAP(-1)-au_beta_nmk_xed*AU_YHAT_US/100-au_beta_nmk_c*AU_YHAT_NM_DEM(-1);
+	[blockname='',name='AU_QN_NMK_L']
+	AU_QN_NMK_L =  AU_NMK_RESID+AU_K_G_L(-1)*au_kappa_qk_g+(1-au_kappa_qk_g)*(au_g_y/100+AU_YSTAR_L(-1))+au_g_y*au_kappa_qk_g/100;
+	[blockname='',name='AU_YHAT_NMK_DEM']
+	AU_YHAT_NMK_DEM =  au_yhat_nmkdem_const+AU_Q_NMK_DEM_L-AU_QN_NMK_L*au_w_qn_nmk+AU_EPS_NMK*au_w_qn_nmk;
+	[blockname='',name='AU_Q_NMK_L']
+	AU_Q_NMK_L =  AU_QN_NMK_L+AU_YHAT_NMK_DEM/au_w_qn_nmk;
+	[blockname='',name='AU_DLN_Q_NMK']
+	AU_DLN_Q_NMK =  AU_Q_NMK_L-AU_Q_NMK_L(-1);
+	[blockname='',name='AU_KB']
+	AU_KB =  (1-au_delta_k)*AU_KB(-1)+AU_IB_M+AU_IB_NM+res_AU_KB;
+	[blockname='',name='AU_KH']
+	AU_KH =  (1-au_delta_h)*AU_KH(-1)+AU_IH+res_AU_KH;
+	[blockname='',name='AU_K']
+	AU_K =  AU_KB+AU_KH;
+	[blockname='',name='AU_NSTAR_L']
+	AU_NSTAR_L =  AU_NSUP_L+log(1-AU_UBAR_EFF/100);
+	[blockname='',name='AU_ELS_L']
+	AU_ELS_L =  log(1-AU_UBAR_EFF/100)+AU_EFF_L+AU_LSUP_L;
+	[blockname='',name='AU_YSTAR_L']
+	AU_YSTAR_L =  AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_K)-AU_ELS_L))+1-au_ces_alpha);
+	[blockname='',name='AU_PROD_TR']
+	AU_PROD_TR =  AU_YSTAR_L-AU_NSTAR_L;
+	[blockname='',name='AU_U_GAP']
+	AU_U_GAP =  100*(au_phi_lfp*AU_LFP_GAP-AU_N_LEVEL)+res_AU_U_GAP;
+	[blockname='',name='AU_U']
+	AU_U =  AU_UBAR_EFF+AU_U_GAP;
+	[blockname='',name='AU_HD_GAP']
+	AU_HD_GAP =  au_rho_hd*AU_HD_GAP(-1)+diff(AU_POP_L)-au_g_pop/100-(diff(log(AU_KH))-au_g_ih/100)+res_AU_HD_GAP;
+	[blockname='',name='AU_KB_NM']
+	AU_KB_NM =  AU_IB_NM+(1-au_delta_k)*AU_KB_NM(-1)+res_AU_KB_NM;
+	[blockname='',name='AU_WDR_DD']
+	AU_WDR_DD =  AU_WDR_DD(-1)+diff(AU_WDR_L)-AU_G_WORLD/100;
+	[blockname='',name='AU_WDR_CAP']
+	AU_WDR_CAP =  au_rho_wdrcap*AU_WDR_CAP(-1)+AU_WDR_DD*(1-au_rho_wdrcap);
+	[blockname='',name='AU_QN_NM_L']
+	AU_QN_NM_L =  AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM)-AU_ELS_L)))+au_kappa_xq*(AU_WDR_DD*(1-au_chi_wdrcap)+AU_WDR_CAP*au_chi_wdrcap);
+	[blockname='',name='AU_K_DW_G']
+	AU_K_DW_G =  AU_K_DW_G(-1)*(1-au_delta_h-au_g_y/100)+(diff(log(AU_IH))-au_g_ih/100)*(au_delta_h+au_g_y/100);
+	[blockname='',name='AU_K_DW_USE']
+	AU_K_DW_USE =  AU_K_DW_G+au_chi_csup*(AU_YHAT_DW_GAP-AU_YHAT_DW_GAP(-1));
+	[blockname='',name='AU_X_RES_USE']
+	AU_X_RES_USE =  au_eta_xm*diff(AU_QNM_CYC)+au_b_xres*AU_S_GAP/100+au_eta_xm*au_chi_xsup*diff(AU_QM_GAP)-au_chi_xdd*AU_XDD/(au_w_x_res*au_w_x*au_mn_xres_c);
+	[blockname='',name='AU_YHAT_AG_GAP']
+	AU_YHAT_AG_GAP =  au_rho_ag*AU_YHAT_AG_GAP(-1)+res_AU_YHAT_AG_GAP;
+	[blockname='',name='AU_X_AG_CAP']
+	AU_X_AG_CAP =  au_eta_xag*diff(AU_ELS_L);
+	[blockname='',name='AU_X_AG_USE']
+	AU_X_AG_USE =  AU_X_AG_CAP*au_chi_xagcap+au_eta_xag*au_chi_xag*(AU_YHAT_AG_GAP-AU_YHAT_AG_GAP(-1));
+	[blockname='',name='AU_IAD']
+	AU_IAD =  diff(AU_IAD_L)-AU_G_IAD;
+	[blockname='',name='AU_IAD_E']
+	AU_IAD_E =  diff(AU_IAD_E_L)-AU_G_IAD;
+	[blockname='',name='AU_Q_NM_DEM_L']
+	AU_Q_NM_DEM_L =  AU_Q_NM_DEM_L(-1)+au_w_c*(au_m_cnr*(AU_DLN_C-AU_G_QNM/100)+AU_K_DW_USE*au_s_crent*(au_m_crent-au_m_cnr))+au_w_ib*au_m_ib*(diff(log(AU_IB))-AU_G_QNM/100-au_w_ib_m*diff(log(AU_IB_M)))+diff(log(AU_IB_M))*au_w_ib_m*au_w_ib*au_phi_mcapex_dom+au_w_ih*au_m_ih*(diff(log(AU_IH))-AU_G_QNM/100)+au_w_gc*au_m_g*(diff(log(AU_G))-AU_G_QNM/100)+au_w_gi*au_m_gi*(diff(log(AU_IG))-AU_G_QNM/100)+au_w_x*(au_m_xoth*(diff(log(AU_X))-AU_G_QNM/100)+AU_X_RES_USE*au_w_x_res*(au_m_xres-au_m_xoth)+AU_X_AG_USE*au_w_x_ag_val*(au_m_xag-au_m_xoth))-au_w_m*au_phi_msub*(diff(log(AU_M))-AU_G_QNM/100-(AU_IAD*au_w_m_ne+AU_IAD_E*au_w_m_e))-au_theta_dem*AU_YHAT_NM_DEM(-1)+AU_G_QNM*au_w_qn_nm/100;
+	[blockname='',name='AU_QNM_ABS']
+	AU_QNM_ABS =  au_rho_abs*AU_QNM_ABS(-1)+AU_QNM_CYC*(1-au_rho_abs);
+	[blockname='',name='AU_YHAT_NM_DEM']
+	AU_YHAT_NM_DEM =  AU_Q_NM_DEM_L+au_yhat_nmdem_const-AU_QN_NM_L*au_w_qn_nm-AU_QNM_ABS*au_kappa_mqc+au_w_qn_nm*AU_EPS_Q;
+	[blockname='',name='AU_YHAT_NMK_GAP']
+	AU_YHAT_NMK_GAP =  au_rho_nmk*AU_YHAT_NMK_GAP(-1)+au_beta_nmk_xed*AU_YHAT_US/100+AU_YHAT_NM_DEM(-1)*au_beta_nmk_c+res_AU_YHAT_NMK_GAP;
+	[blockname='',name='AU_YHAT_DW_GAP']
+	AU_YHAT_DW_GAP =  AU_YHAT_DW_GAP(-1)*au_rho_dw+AU_YHAT_NM_DEM(-1)*au_beta_dw_c+res_AU_YHAT_DW_GAP;
+	[blockname='',name='AU_IV_STOCK']
+	AU_IV_STOCK =  (1-au_lambda_iv)*AU_IV_STOCK(-1)+AU_Y_GAP(-1)*au_psi_iv+res_AU_IV_STOCK;
+	[blockname='',name='AU_IV_GAP']
+	AU_IV_GAP =  AU_IV_STOCK-AU_IV_STOCK(-1);
+	[blockname='',name='AU_IV_AG']
+	AU_IV_AG =  AU_YHAT_AG_GAP*au_chi_ivag*(au_w_qn_ag-au_w_x_ag_val*au_w_x*au_eta_xag*au_chi_xag*au_ag_xag_c);
+	[blockname='',name='AU_IV_M']
+	AU_IV_M =  AU_QM_GAP*au_chi_ivm*(au_w_qn_m-au_mn_xres_c*au_w_x_res*au_w_x*au_eta_xm*au_chi_xsup)+AU_QNM_CYC*(au_w_qn_m-au_mn_xres_c*au_w_x_res*au_w_x*au_eta_xm*au_chi_xsup)*au_chi_ivmcap;
+	[blockname='',name='AU_YHAT_DOM']
+	AU_YHAT_DOM =  AU_IV_M-AU_IV_M(-1)+AU_IV_AG-AU_IV_AG(-1)+AU_IV_GAP-AU_IV_GAP(-1)+au_w_x*(diff(log(AU_X))-au_g_x/100)+au_w_gi*(diff(log(AU_IG))-au_g_g/100)+au_w_ih*(diff(log(AU_IH))-au_g_ih/100)+au_w_c*(AU_DLN_C-au_g_c/100)+(diff(log(AU_IB))-au_g_ib/100)*au_w_ib+(diff(log(AU_G))-au_g_g/100)*au_w_gc*(1-au_w_nm_g)-au_w_m*(diff(log(AU_M))-au_g_m/100);
+	[blockname='',name='AU_YHAT_NM']
+	AU_YHAT_NM =  au_rho_ynm*AU_YHAT_NM(-1)+AU_EPS_Q+AU_YHAT_DOM-diff(log(AU_IB_M))*au_w_ib*au_w_ib_m;
+	[blockname='',name='AU_EPS_Q']
+	AU_EPS_Q =  res_AU_EPS_Q;
+	[blockname='',name='AU_N_LEVEL']
+	AU_N_LEVEL =  log(AU_N)-AU_NSTAR_L;
+	[blockname='',name='AU_LFP_GAP']
+	AU_LFP_GAP =  au_rho_lfp*AU_LFP_GAP(-1)+au_alpha_lfp_u*AU_U_GAP(-1)/100+res_AU_LFP_GAP;
+	[blockname='',name='AU_H_GAP']
+	AU_H_GAP =  au_rho_h*AU_H_GAP(-1)+au_alpha_h_y*AU_Y_GAP(-1)-au_lambda_h*(AU_H_GAP(-1)-AU_H_STAR_GAP(-1))+res_AU_H_GAP;
+	[blockname='',name='AU_H_STAR_GAP']
+	AU_H_STAR_GAP =  AU_H_STAR_GAP(-1)*au_rhoh_star+res_AU_H_STAR_GAP;
+	[blockname='',name='AU_LFP_STAR_GAP']
+	AU_LFP_STAR_GAP =  au_lfpstar_rho*AU_LFP_STAR_GAP(-1)+res_AU_LFP_STAR;
+	[blockname='',name='AU_DLN_H_STAR']
+	AU_DLN_H_STAR =  AU_H_STAR_GAP-AU_H_STAR_GAP(-1);
+	[blockname='',name='AU_USTAR_GAP']
+	AU_USTAR_GAP =  au_rho_ustar*AU_USTAR_GAP(-1)+res_AU_USTAR;
+	[blockname='',name='AU_UBAR_EFF']
+	AU_UBAR_EFF =  AU_USTAR_GAP+AU_UBAR;
+	[blockname='',name='AU_NAIRU_REP']
+	AU_NAIRU_REP =  AU_USTAR_GAP+au_u_star_ss;
+	[blockname='',name='AU_DLN_LFP_STAR']
+	AU_DLN_LFP_STAR =  AU_LFP_STAR_GAP-AU_LFP_STAR_GAP(-1);
+	[blockname='',name='AU_DLN_KAGG']
+	AU_DLN_KAGG =  (1-au_delta_k-au_g_y/100)*AU_DLN_KAGG(-1)+(au_delta_k+au_g_y/100)*(diff(log(AU_IB))-au_g_ib/100);
+	[blockname='',name='AU_KDW_L']
+	AU_KDW_L =  au_g_y/100+AU_KDW_L(-1)+AU_K_DW_G;
+	[blockname='',name='AU_DLN_YSTAR_DW_REP']
+	AU_DLN_YSTAR_DW_REP =  au_kappa_qh*AU_K_DW_G(-1);
+	[blockname='',name='AU_YHAT_NONFARM']
+	AU_YHAT_NONFARM =  AU_Y_GAP-au_w_qn_ag*AU_YHAT_AG_GAP;
+	[blockname='',name='AU_Q_DIV_L']
+	AU_Q_DIV_L =  au_g_y/100+AU_Q_DIV_L(-1)+au_w_c*(AU_DLN_C-au_g_c/100)+(diff(log(AU_IB))-au_g_ib/100)*au_w_ib+au_w_ih*(diff(log(AU_IH))-au_g_ih/100)+au_w_gc*(diff(log(AU_G))-au_g_g/100)+au_w_gi*(diff(log(AU_IG))-au_g_g/100)+au_w_x*(diff(log(AU_X))-au_g_x/100)-au_w_m*(diff(log(AU_M))-au_g_m/100)+AU_IV_GAP-AU_IV_GAP(-1)+AU_IV_AG-AU_IV_AG(-1)+AU_IV_M-AU_IV_M(-1);
+	[blockname='',name='AU_Q_NMK_DEM_L']
+	AU_Q_NMK_DEM_L =  AU_Q_NMK_DEM_L(-1)+au_w_c*((AU_DLN_C-au_g_c/100)*au_n_cnr+au_s_crent*(au_n_crent-au_n_cnr)*AU_K_DW_USE)+au_w_ib*au_n_ib*(diff(log(AU_IB))-au_g_ib/100-au_w_ib_m*diff(log(AU_IB_M)))+diff(log(AU_IB_M))*au_w_ib_m*au_w_ib*au_phi_mcapex_nmk+(diff(log(AU_IH))-au_g_ih/100)*au_w_ih*au_n_ih+(diff(log(AU_G))-au_g_g/100)*au_w_gc*au_w_nm_g+(diff(log(AU_IG))-au_g_g/100)*au_w_gi*au_n_gi+au_w_x*((diff(log(AU_X))-au_g_x/100)*au_n_xoth+au_w_x_res*(au_n_xres-au_n_xoth)*AU_X_RES_USE+au_w_x_ag_val*(au_n_xag-au_n_xoth)*AU_X_AG_USE)+au_g_y*au_w_qn_nmk/100;
+	[blockname='',name='AU_TILT_CST']
+	AU_TILT_CST =  (1-au_theta_tilt)*AU_TILT_CST(-1)+(AU_DLN_C-au_g_c/100)*au_w_c*au_o_cst_c+(diff(log(AU_IB))-au_g_ib/100-au_w_ib_m*diff(log(AU_IB_M)))*au_w_ib*au_o_cst_ib+diff(log(AU_IB_M))*au_w_ib_m*au_w_ib*au_o_cst_ib/au_m_ib*au_phi_mcapex_dom+(diff(log(AU_IH))-au_g_ih/100)*au_w_ih*au_o_cst_ib+(diff(log(AU_G))-au_g_g/100)*au_w_gc*au_o_cst_g+(diff(log(AU_IG))-au_g_g/100)*au_w_gi*au_o_cst_ib+(diff(log(AU_X))-au_g_x/100)*au_w_x*au_o_cst_x-au_s_div_cst*(diff(AU_Q_NM_DEM_L)+au_theta_dem*AU_YHAT_NM_DEM(-1));
+	[blockname='',name='AU_TILT_GDS']
+	AU_TILT_GDS =  (1-au_theta_tilt)*AU_TILT_GDS(-1)+(AU_DLN_C-au_g_c/100)*au_w_c*au_o_gds_c+(diff(log(AU_IB))-au_g_ib/100-au_w_ib_m*diff(log(AU_IB_M)))*au_w_ib*au_o_gds_ib+diff(log(AU_IB_M))*au_w_ib_m*au_phi_mcapex_dom*au_w_ib*au_o_gds_ib/au_m_ib+(diff(log(AU_IH))-au_g_ih/100)*au_w_ih*au_o_gds_ib+(diff(log(AU_G))-au_g_g/100)*au_w_gc*au_o_gds_g+(diff(log(AU_IG))-au_g_g/100)*au_w_gi*au_o_gds_ib+(diff(log(AU_X))-au_g_x/100)*au_w_x*au_o_gds_x-(diff(AU_Q_NM_DEM_L)+au_theta_dem*AU_YHAT_NM_DEM(-1))*au_s_div_gds;
+	[blockname='',name='AU_TILT_SVC']
+	AU_TILT_SVC =  (1-au_theta_tilt)*AU_TILT_SVC(-1)+(AU_DLN_C-au_g_c/100)*au_w_c*au_o_svc_c+(diff(log(AU_IB))-au_g_ib/100-au_w_ib_m*diff(log(AU_IB_M)))*au_w_ib*au_o_svc_ib+diff(log(AU_IB_M))*au_w_ib_m*au_phi_mcapex_dom*au_w_ib*au_o_svc_ib/au_m_ib+(diff(log(AU_IH))-au_g_ih/100)*au_w_ih*au_o_svc_ib+(diff(log(AU_G))-au_g_g/100)*au_w_gc*au_o_svc_g+(diff(log(AU_IG))-au_g_g/100)*au_w_gi*au_o_svc_ib+(diff(log(AU_X))-au_g_x/100)*au_w_x*au_o_svc_x-(diff(AU_Q_NM_DEM_L)+au_theta_dem*AU_YHAT_NM_DEM(-1))*au_s_div_svc;
+	[blockname='',name='AU_YHAT_CST_REP']
+	AU_YHAT_CST_REP =  AU_TILT_CST+au_s_div_cst*AU_YHAT_NM_DEM;
+	[blockname='',name='AU_YHAT_GDS_REP']
+	AU_YHAT_GDS_REP =  AU_TILT_GDS+au_s_div_gds*AU_YHAT_NM_DEM;
+	[blockname='',name='AU_YHAT_SVC_REP']
+	AU_YHAT_SVC_REP =  AU_TILT_SVC+au_s_div_svc*AU_YHAT_NM_DEM;
+	[blockname='',name='AU_YHAT_SAT_SUM_REP']
+	AU_YHAT_SAT_SUM_REP =  AU_YHAT_SVC_REP+AU_YHAT_CST_REP+AU_YHAT_GDS_REP-AU_YHAT_NM_DEM;
+	[blockname='',name='AU_D_IAD_E']
+	AU_D_IAD_E =  AU_D_IAD_E(-1)+AU_IAD_E;
+	[blockname='',name='AU_YER', type='longrun']
+	AU_YER =  AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_G + AU_IG + AU_REST_DEM + res_AU_YER;
+	[blockname='',name='AU_ABS', type='longrun']
+	AU_ABS =  AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_G + AU_IG + AU_REST_DEM + res_AU_ABS;
+	[blockname='',name='AU_Y_GAP', type='longrun']
+	AU_Y_GAP =  log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP;
+	[blockname='',name='AU_COE', type='longrun']
+	AU_COE =  AU_W * AU_N + res_AU_COE;
+	[blockname='',name='AU_HH_DIR', type='longrun']
+	AU_HH_DIR =  AU_COE / AU_PQ + res_AU_HH_DIR;
+end;]
+   (run-1 amendment: the spec's "0 au_i10y tokens" was a spec error -- Form A rewrites the equation only)
+   SEEN TO FAIL, same three counts on fin-OFF mce: PE_MCE_ = 30 (>=6) | au_i10y_i0/i1 = 6 (0) | pe_ = 42 (0)
+   C2 : true
+
+C3 H IS READ (never typed): info.fin.H = 40 (want 40) | 'H = 40 quarters' in
+   financial_block_report.txt : true | leading factor (1/40)* present in the hyb file : true
+   SEEN TO FAIL: build_joint_mce.m's own assert at the H-parse line fires if that report
+   line moves (not independently re-triggered here; the assert IS the control).
+   C3 : true
+
+BASELINE, READ from twin_baseline: res_carry = 'hosts', res_window = 12, res_decay = 1,
+   trend true, eff_regime rba, rest_g bgp
+shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
+
+BACKWARD REFERENCE (R0), while the backward model was current: consumption peak -1.3131% @Q18
+
+C4 COMPILE INVARIANTS: maximum_lead = 1 (want 1) | orig_maximum_endo_lead = 39 (want H-1=39)
+   AUX_ENDO_LEAD count = 38 (want H-2=38) | maximum_lag = 1 unchanged : true | PE_MCE_* count = 0 : true
+   C4 : true
+
+a.ipe (PE_MCE_ index set) is EMPTY : true -- pf_termpe/pf_solve_fp/PESTAR are NOT called
+
+C5 SOLVE CORRECTNESS + NEGATIVE CONTROL (pf_solve_ramp, NO pf_solve_fp/pf_termpe/PESTAR):
+   no-shock: converged true, iter 5, relres 6.864e-16 (wall 1e-10) : true
+   shocked : converged true, iter 5, relres 7.378e-16 (wall 1e-10) : true
+   NEGATIVE CONTROL (COLD -- no guess, maxit=3): relres 4.510e-03 -- the wall FIRES : true
+   C5 : true
+
+--- THE EIGHT LEGS (peaks over Q1-60), pf_monetary_irf.m:215-224's exact construction.
+    THIS EXHIBIT'S OWN COMPARATOR IS R2 (HYBRID) -- printed alongside R1 for context. Not
+    walled: no leg in equivalence_legs.csv moves at this stage (P4b/§4 clause 3).
+  leg             hyb-PF peak    certified R1     rel-R1    sign   certified R2     rel-R2    sign  
+  consumption      -1.2718 %    @Q19   -0.5267 @Q8      1.4147 true    -0.7450         0.7072 true  
+  business inv     -3.3907 %    @Q10   -2.3207 @Q10     0.4611 true    -2.4469         0.3857 true  
+  dwelling inv     -0.8146 %    @Q6    -0.9703 @Q6      0.1605 true    -0.9288         0.1229 true  
+  prices (pi)      -0.0309 %/q  @Q13   -0.0951 @Q4      0.6752 true    -0.0750         0.5884 true  
+  unemployment     +0.1530 pp   @Q7    +0.2880 @Q10     0.4687 true    +0.3719         0.5886 true  
+  term structure   +0.4437 pp ann      +0.2753         0.6116 true    +0.2609         0.7005 true  
+  exchange rate    -0.1184 %    @Q8    -1.7500 @Q7      0.9323 true    -1.5670         0.9244 true  
+  GDP              -0.7420 %    @Q14   -0.5991 @Q8      0.2385 true    -0.7006         0.0592 true  
+
+H5 -- the 10y: hybrid impact (Q1, x4) = +0.4437 pp ann (predicted [+0.44,+0.50]; NOT the
+  R2 front-load of +0.2609). H6 comparator: ratio to R2 pin +0.2609 = 1.7005x (~1.8x predicted).
+  ln_C -1.2718 (R2 -0.7450) | ln_IB -3.3907 (R2 -2.4469) | ln_IH -0.8146 (R2 -0.9288) | u_gap +0.1530 @Q7 (R2 +0.3719 @Q11)
+  s_gap -0.1184 @Q8 (R2 -1.5670 @Q7) | yhat_au (context, not in the 8 legs) R2 -0.6397 @Q8
+
+H9 SIGN -- all eight legs sign-correct vs BOTH certified R1 and R2 : true
+
+H7 fx_ok (R10-P's form, PRINTED ONLY -- no pin touched): true   [Q1/Q2/Q4/Q8/Q12 = -0.0377/-0.0653/-0.0989/-0.1184/-0.1129]
+   predicted s_gap(Q1) ~ -0.041, peak ~ -0.13 @Q8
+
+fx_phase ratio (full T=200, row 4a-B8's form, PRINTED ONLY -- no pin touched) = 0.338312
+   hump +0.040054% @Q200 | trough -0.118392% @Q8
+
+employment (AU_N): peak -0.1799% @Q8 -- sign leg: employment FALLS : true
+
+C-MF2 (Check MF's new S4 is SEEN TO FAIL): perceived-law copy matches FORM_A_PAT : false (want false)
+   PE_MCE-contaminated copy contains PE_MCE_ : true (want true) | real hyb file: FORM_A true (want true),
+   PE_MCE_ present false (want false)
+   C-MF2 : true
+
+C9 RESTORE: consumption_joint_mce.mod byte-identical to the entry copy : true | check_mce_form.py
+   exits 0 with S1 PASS : true (exit 0)
+   C9 : true
+
+C7 NO SHIPPED FILE MOVED: consumption_joint.mod hash entry=6d584195df63a1a45db6a94d5c807707a0c2e082 exit=6d584195df63a1a45db6a94d5c807707a0c2e082 (want 6d584195df63...) : true
+   new git-status lines (dd_twin/model) beyond the generated/gitignored set : 
+   DISCLOSED, not asserted (concurrent 4a-B3 build): dd_twin/parity+gates status entry [] exit []
+   C7 : true
+
+C8 NO PIN MOVED:
+   fx_q1_pos_pin.txt          entry=8b46c7dfa9bc exit=8b46c7dfa9bc : true
+   fx_phase_pin.txt           entry=09a9de2cca02 exit=09a9de2cca02 : true
+   equivalence_pin.txt        entry=9c62db951890 exit=9c62db951890 : true
+   coverage_map_pin.txt       entry=beb9f07196c4 exit=beb9f07196c4 : true
+   minted_loadings_pin.txt    entry=ac45cec79a6b exit=ac45cec79a6b : true
+   C8 : true
+
+MINT FILES WRITTEN: none. Check H: no row owned by this stage. mod_sha1 of the shipped
+twin: 6d584195df63 (unchanged).
+
+HYBRID EXHIBIT PROBE: PASS -- all controls C1-C9 + C-MF2 print and hold; the H1-H11
+  predictions are MEASURED above, disclosed, none is a clause-3 kill (no leg can move).

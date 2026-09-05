@@ -110,8 +110,8 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 12 | 4b-M1 | 4 | LIVE | R1-P | R-B3(a) as ruled | |
 | 13 | 4b-M2 | 4 | LIVE | 4b-M1 | `FIN_DEFAULT` | |
 | 14 | 4b-M3 | 4 | LIVE | S7 | the UIP object under PF (= 3.2's object) | |
-| 15 | 4c-H1 | 4 | LIVE | — (M1–M3 all MEASURED §1.-318/-320/-322; UNBLOCKED) | hybrid generator mode (`opts.fin`, PAC rewrite skipped) | |
-| 16 | 4c-H3 | 4 | LIVE, walls | 4c-H1 | hybrid walls: sign ×8, `fx_ok`, R2 pin comparator | |
+| 15 | 4c-H1 | 4 | LIVE | — (M1–M3 all MEASURED §1.-318/-320/-322; UNBLOCKED) | hybrid generator mode (`opts.fin`, PAC rewrite skipped) | ✅ §1.-329 L36P |
+| 16 | 4c-H3 | 4 | LIVE, walls | none (4c-H1 landed §1.-329) | hybrid walls: sign ×8, `fx_ok`, R2 pin comparator | |
 | 17 | R3-P → 1.8 | 1 | ruling memo → LIVE or disclosure | — | `beta_ct`: retry or disclosed renormalisation | ✅ R3-P §1.-312; 1.8 DISCLOSURE L33A §1.-317 |
 | 18 | 4d / R5 | 4 | production ticket | — | `omega_pibar` / Taylor principle: ticket P1 filed with the twin's evidence; `dynare/` untouched | ✅ TICKET P1 FILED §1.-325 (PRODUCTION_TICKET_P1_TAYLOR_PRINCIPLE.md); R5 stays the principal's |
 | 19 | 4a-B2 | 4 | disclosure only | — | RECORD as no-op for the shipped model (§1.-309); no build | ✅ RECORDED no-op §1.-325 |
