@@ -106,3 +106,20 @@ Two changes to `p38_twin_ugap_probe.m`, both in the class Disclosure 1 named:
 | `eps_pop_bar` Q6 | −0.316497 | −0.013916 | **−0.302581** | **−0.055495** |
 
 P8's verdict is unchanged — **MET to two decimals on both clauses and both quarters** — but it is now [stated] from the instrument rather than [inferred] from the orchestrator's arithmetic, and the two agree exactly. Nothing else in the report moved: the same eleven controls PASS, the same nine identity residuals, the same hash and pins START to END.
+
+---
+## ORCHESTRATOR ADDENDUM 2 — ⛔ THIS ADJUDICATION'S MECHANISM CLAIM IS SUPERSEDED (2026-09-07, row 3.8B, §1.-340)
+
+Specifying the LIVE port this adjudication recommended **falsified its central mechanism claim**, from this row's own ARM P report read one column further. The refusal came from the analyst at spec time, before any code was written.
+
+**What is SUPERSEDED** [stated, `p38_prod_ugap_report_3_8A.txt:132-149`]:
+- *"production's `ln_n_level` nets the labour-supply trend against its industry-share-weighted potential terms to **0.090006** per unit of shift"* — **false as a retention.** `0.090006` is the coefficient on the `net*` half of a **cancelling pair**: `ownAg +1.105e-03` against `netAg −1.105e-03` at Q1 and `+2.500e-03/−2.500e-03` from Q16; `ownM/netM` → +2.417e-03 / −2.414e-03; `ownNmk/netNmk` → +2.500e-03 / −2.538e-03. Production's whole `ln_n_level` response settles at **−4.5166e-04**. What removes the trend is the leaves' **own-VA** response; the netting stops it double-counting.
+- the **11.110×** ratio and the **95.05 %** share of the `eps_pop_bar` Q1 gap — both computed against `0.090006` and therefore both superseded. Production's true retention is **biphasic and shock-specific** (+7.35 / −27.63 / +4.52 % on `eps_pop_bar` against +7.28 / +32.42 / −23.01 % on `eps_ustar` at Q1/Q4/Q200), agreeing only at Q1 and **opposite-signed at Q4**. At Q1 production retains ~7.3 %, so the twin's excess is **~13.6×**, not 11.1×.
+- the recommendation *"3.8's LIVE port `L40A` is the UPSTREAM repair"* — the repair as scoped **moves the leg AWAY** (+0.090 pp on a +0.957 pp gap) and is refused; `L40A` is UNSPENT and the question is now **R22**.
+
+**What STANDS, unaffected** [stated]: every measured path — the twin's `AU_U_GAP@Q1` +1.038719 / +1.000000 pp against certificates +0.076196 / +0.032514, the Q6 values, the Q6 reversal being **EMPLOYMENT** (−1.271215 pp) not participation (−0.079091 pp), `AU_DPOP_BAR` exactly zero on both shocks with C4 proving the leg **wired and live**, P7's level-beats-flow reproduction of M6's OUTCOME U, and P8's signed arithmetic and its machine confirmation. **The defect is real and slightly larger than filed; only its attributed mechanism and the repair that followed from it were wrong.**
+
+**A second correction from the same read** [stated]: this adjudication's P8 discussion says a repair "would RAISE the twin's wages early" and treats that as making the CPI worse. The direction is right and the **consequence is backwards**: the certified CPI legs on both supply shocks are **CERT-NEGLIGIBLE** (+0.001065 / +0.00101 @Q6, `equivalence_legs.csv:60,76`) while the twin's trough is **negative** (−0.085424 / −0.080569 @Q5), so raising early wages makes the trough **SHALLOWER — TOWARD the certificate**, by ~29 % on the LEVEL route and ~38 % on the FLOW route. The genuine risks are **PHASE** (the argmax migrating off Q5) and an unpriced `AU_COE → AU_HH_DIR →` consumption channel against an `eps_ustar/gdp_pct` leg already 1.74× and 8 quarters late. Both are pre-registered in the refusal spec's §2 P7 for whatever R22 licenses.
+
+**The lesson, and it is this row's own:** *a decomposition table that prints a term's two halves side by side will be read as one half if the reader is looking for a single number.* `own*` and `net*` were printed adjacently in ARM P's own output, and three documents in a row quoted the `net*` coefficient as the model's behaviour. When a printed pair cancels, print the **residue** too — the number a reader actually wants is almost never one column of a pair.
+

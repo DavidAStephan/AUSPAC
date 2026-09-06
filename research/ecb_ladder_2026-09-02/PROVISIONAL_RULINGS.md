@@ -69,7 +69,11 @@ Gates the HY row of fx_phase_pin.txt only; the hybrid exhibit ships with fx_phas
 
 ---
 
-## R20 — ⚖ **ADOPTED 2026-09-07 at OPTION (b)** by the principal's "implement your recommendations" (§1.-338). Filed 2026-09-06, §1.-336.
+## R20 — ⚖ ADOPTED 2026-09-07 at OPTION (b) — ⛔ **AND THE ADOPTED ACT IS INOPERATIVE: ITS PREMISE WAS FALSIFIED AT SPEC TIME (2026-09-07, row 3.8B, §1.-340). SUPERSEDED BY R22.**
+
+> ⛔ **READ THIS FIRST.** R20(b) instructs `L40A` to *"port production's industry-share-weighted netting"*. Specifying it showed **there is no such thing to port**: production's three netting terms are ONE HALF of a cancelling pair — `ownAg +1.105e-03` cancels `netAg −1.105e-03` exactly at Q1 and `+2.500e-03/−2.500e-03` at Q200 (`p38_prod_ugap_report_3_8A.txt:132-149`) — so what removes a trend from production's `u_gap` is the leaves' **own-VA** response, and the netting is only what stops it double-counting. **Ported alone the netting moves the leg AWAY** (+0.090 pp on a +0.957 pp gap). And production's actual retention is **not a constant**: it is biphasic and shock-specific (+7.35 / −27.63 / +4.52 % on `eps_pop_bar` against +7.28 / +32.42 / −23.01 % on `eps_ustar` at Q1/Q4/Q200), agreeing only at Q1 and **opposite-signed at Q4**. ⇒ **`L40A` is UNSPENT and the licence cannot be exercised as written.** The two repairs that do exist are R22's (α) and (β). ⚠ The principal's ruling is not overridden here — it is reported that the act it authorised does not do what its memo said it does.
+
+### The adoption as taken, below. by the principal's "implement your recommendations" (§1.-338). Filed 2026-09-06, §1.-336.
 
 > **THE RULING.** **The netting repair only.** Row 3.8's LIVE port `L40A` addresses the missing industry-share-weighted trend-netting in the twin's `AU_U_GAP` basing and **touches `AU_DPOP_BAR` not at all**. ⛔ The population port **stays killed** (K7, §1.-99); options (c) and (d) are NOT adopted. This licence overrides `STAGE_SPEC_3_8_LABOUR_UGAP.md:67`'s "no ruling licenses it" and is **no wider than the netting**. **Dependants:** `L40A`. **Reversal path:** revert `L40A`; the licence lapses with it and `AU_DPOP_BAR` is untouched either way.
 
@@ -96,3 +100,25 @@ Gates the HY row of fx_phase_pin.txt only; the hybrid exhibit ships with fx_phas
 **What decides it cheaply, if the principal wants evidence before ruling**: one probe arm that fires `res_b_dpopbar` at a *plausible* population-growth magnitude (not C4's 1e-3 self-test value) and reads `AU_U_GAP` Q1–Q12 against the certificate. That sizes option (c)'s prize without any build. It is a probe, not a stage.
 
 **Dependants:** ledger row 3.8's `L40A` (reserved, unspecced); nothing else. **Reversal path:** none needed — no code was written under R20 and no snapshot exists to keep.
+
+---
+
+## R22 — FILED for the principal (2026-09-07, §1.-340; NO provisional ruling taken)
+
+**Why it exists.** R20(b) was adopted on 2026-09-07 and instructs `L40A` to "port production's industry-share-weighted netting into the twin's `AU_U_GAP`/`ln_n_level` basing". Specifying it falsified its premise, from 3.8A's own report:
+1. **The netting terms are one half of a cancelling pair.** `p38_prod_ugap_report_3_8A.txt:149` prints `own*` beside `net*`: at Q200 on `eps_pop_bar` `ownAg +2.500e-03` cancels `netAg −2.500e-03` exactly. What removes the trend from production's `u_gap` is the leaves' **own-VA** response; the netting is what stops it double-counting.
+2. **Ported alone it moves the leg AWAY**: `AU_U_GAP@Q1(eps_pop_bar)` +0.989852 → **+1.0799 pp** against cert +0.032514.
+3. **There is no constant to port.** Production's retention of a labour-supply trend is biphasic and shock-specific: `eps_pop_bar` +7.35 / −27.63 / +4.52 % and `eps_ustar` +7.28 / +32.42 / −23.01 % at Q1 / Q4 / Q200. `0.090006` is not the retention at any quarter on either shock.
+4. **No parameter can move the twin's Q1.** The host reads `AU_N_TARGET(-1)`, so `T:176`/`T:327` print `TARGET +0.000e+00` at Q1; production's trend passes *outside* the host (`au_pac.mod:2608`).
+
+**The options.**
+- **(a) CLOSED NEGATIVE.** Accept the twin's level basing as a disclosed divergence; pin the four unemployment legs OPEN with the retention table; row 3.6 inherits it. Cost: the twin's unemployment gap stays 11.110× at Q1 and wrong-signed at Q3.
+- **(α) A DISCLOSED CONTEMPORANEOUS TREND LEG in the twin's host.** One new parameter `au_n_ntrend`, one new derived variable `AU_DNSTAR_DEV = diff(AU_NSTAR_L) − au_g_pop/100` (the `AU_HD_GAP:2687` idiom), one additive term in `[name='AU_N']`. Inert on **8 of the 10** certified shocks. ⚠ Its loading is **not** production's netting constant: the two certified shocks demand **0.914712** and **0.957337**, and at `1−0.090006 = 0.909994` the twin lands 1.06× cert on `eps_ustar` and **2.46×** on `eps_pop_bar`. ⚠ It also costs one quarter of the block's `dyn_ols` range (`AU_NSTAR_L` ends 2025Q4, `AU_N` 2026Q1) and opens the `AU_COE → AU_HH_DIR →` consumption channel on impact, against an `eps_ustar/gdp_pct` leg already 1.74× and 8 quarters late. **It is CALIBRATION, and calling it "the netting" would be false.**
+- **(β) PRODUCTION'S ARCHITECTURE.** `log(AU_N) = AU_NSTAR_L + AU_N_LEVEL` as a definition, the PAC host moved onto `AU_N_LEVEL` with a stationary target. This is the faithful port and the only one that makes the netting *emerge*. It is a LARGE stage: it retires `AU_N_O`/`au_emp_scale`/`au_emp_tar_const`, changes the `pac_target_info` component structure and `pe_n_o`, touches the `esat_n` companion's eqtag list (`employment.mod:179`), the minted h-vectors, Check B and Tier-3 Leg A, and re-estimates the block.
+- **(γ) BOTH**, sequenced (α) as an interim with (β) filed as its successor.
+
+**The orchestrator's recommendation, not a ruling:** **(β)** is the only faithful repair and should be specced as its own ladder row with its own battery; **(a)** is the correct interim so the ladder is not blocked. **(α) is refusable on the measured two-loading contradiction** and should not be taken as "the netting repair" under any reading of R20(b).
+
+**What decides it cheaply, if the principal wants evidence before ruling:** one build of (α) at `au_n_ntrend = 0.909994`, scored on the two supply shocks only, with the CPI-phase and `gdp_pct` risks of §2 P7 pre-registered. That is a stage, not a probe, and it needs this ruling first.
+
+**Dependants:** ledger row 3.8's `L40A` (RESERVED, UNSPENT); row 3.6 (the Taylor rule's `unemployment_gap_pp` input). **Reversal path:** none needed — no code was written under R20(b) or R22.
