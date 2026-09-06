@@ -286,7 +286,7 @@ battery and its adjudication are owed before this section is filled).
 | P1 | backward twin bit-unchanged, 0 of 145 legs | 145→145, both legs csvs byte-identical to `*_BEFORE_4b_M6` (raw `diff` exit 0) | HELD (partial; counts never re-derived, no battery) |
 | P2 | MCE endo +2, lead 1, `mceOnlyNonPE` +2 | NOT MEASURED — the probe aborted before the count print | — |
 | P3 | flag-OFF `.mod` hash == pre-stage; Check MF PASS | C-BI: OFF `5ca057b4…`, ON `8a7660e5…`, second OFF `5ca057b4…` = PASS at probe time; the file was left ON by each ON run and restored from snapshot each time | PASS then; the tree is now byte-identical to HEAD |
-| P4 | PF `dv(diff(log(AU_W)))(Q1)` ∈ [−0.10, −0.01] pp/q | NOT MEASURED (no PF path returned). ARM Y later printed the wage term at +1.564e-02 %/q at Q1 — opposite sign to the prediction, on the report-only seed | — |
+| P4 | PF `dv(diff(log(AU_W)))(Q1)` ∈ [−0.10, −0.01] pp/q | NOT MEASURED (no PF path returned). ARM Y later printed the wage term at **+1.5641e-02 per quarter in fraction units (= +1.56 %/q)** at Q1 ⚠ [unit label corrected at the verifier read (b)]. ⚠ It is **not** comparable to P4's band: P4 predicts a MONETARY-SHOCK DEVIATION `dv(diff(log AU_W))(Q1)`, ARM Y prints a NO-SHOCK BASELINE level term — different objects, so the earlier "opposite sign to the prediction" reading is withdrawn | — |
 | P5 | eight PF legs move, TIER-1 signs hold | NOT MEASURED | — |
 | P6 | `fx_phase` moves, stays < 0.02 | NOT MEASURED | — |
 | P7 | `fx_ok` TRUE; `FX_Q1_POS_PIN` shrink-or-held | NOT MEASURED | — |

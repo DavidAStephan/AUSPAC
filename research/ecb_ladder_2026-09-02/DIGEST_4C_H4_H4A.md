@@ -3,7 +3,7 @@
 
 ## (1) Token, scope, Check Z
 
-Run of record: `h4_terminal_rule_report_H4A.txt` (run 2), stamp `:3` `2026-09-06 21:41:31`, log `h4_terminal_rule_H4A.log`. Token `:105` — `H4: MEASURED -- CURRENT rule UNDECIDED, AMENDED rule TERMINAL-ARTEFACT (floor FX_PHASE_TOL = 0.02 READ from the pin); all controls PASS`.
+Run of record: `h4_terminal_rule_report_H4A.txt` (**run 3**, after the verifier read (b) added C-R4's fourth synthetic and corrected C-R7's printed scope; run 2 archived as `_run2.txt`, run 1 as `_run1_CR1wall.txt`). ⚠ **Line numbers in this digest are run 2's**; run 3 inserts ~5 lines at C-R4 and ~5 at C-R7, so cite run 3 by section rather than by line. Stamp `:3` `2026-09-06 21:41:31`, log `h4_terminal_rule_H4A.log`. Token `:105` — `H4: MEASURED -- CURRENT rule UNDECIDED, AMENDED rule TERMINAL-ARTEFACT (floor FX_PHASE_TOL = 0.02 READ from the pin); all controls PASS`.
 
 Run 1 archived as `h4_terminal_rule_report_H4A_run1_CR1wall.txt` (log `_run1.log`), token `H4: FAIL -- C-R1;` — an instrument defect in this probe's own wall, not a reproduction failure (§4 below).
 
@@ -61,3 +61,7 @@ relres: A 7.813e-16 / 1.149e-12; B 1.164e-15 / 1.230e-15; C 1.191e-15 / 1.639e-1
 ## (7) Tree
 
 `git status --short dd_twin/ research/ecb_ladder_2026-09-02/`: untracked only — the two new probe files, the two reports (run 1 archived, run 2 of record), the two logs, the spec, this digest; plus the five aborted battery tokens (`L35A/L37A/L37B/L38A/L38B.done`) and two earlier probe reports that predate this row. No tracked file modified. `dd_twin/4c_H4.done`: absent.
+
+## (8) RUN 3 — the C-R4 upgrade (`:83-92` of run 3)
+
+Four synthetics, each classified under BOTH rules: (a) last-column humps + collapsing D → `TERMINAL-ARTEFACT` / `TERMINAL-ARTEFACT`; (b) interior stable hump ABOVE the floor → `PHASE-PROPERTY` / `PHASE-PROPERTY`; (c) interior humps, unstable ratios → `UNDECIDED` / `UNDECIDED`; (d) **interior stable hump BELOW the floor → `PHASE-PROPERTY` / `UNDECIDED`**. `C-R4 : 1`. Token `:117` `H4: MEASURED -- CURRENT rule UNDECIDED, AMENDED rule TERMINAL-ARTEFACT (floor FX_PHASE_TOL = 0.02 READ from the pin); all controls PASS`. The six runs, both rule evaluations, and every other control are unchanged from run 2.

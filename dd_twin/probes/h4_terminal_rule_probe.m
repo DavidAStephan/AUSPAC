@@ -75,10 +75,15 @@ tmpd = tempname; mkdir(tmpd);
 perturbed = [txtRefMce sprintf('\n%% h4 perturbation (temp dir only)\n')];
 pf_ = fullfile(tmpd, 'perturbed.mod'); fh = fopen(pf_, 'w'); fwrite(fh, perturbed); fclose(fh);
 ch8a_neg = ~strcmp(fileread(pf_), txtRefMce);
-frep('C-R7 (C-H8''s NEGATIVE arm, the arm that has never printed false):\n');
+frep('C-R7 (C-H8''s comparator, exercised in both directions):\n');
 frep('   POSITIVE: build_joint_mce() no-args rewrites consumption_joint_mce.mod byte-identically : %d\n', ch8a_pos);
 frep('   NEGATIVE: the same byte-comparison against a perturbed copy (temp dir %s,\n', tmpd);
 frep('             tracked file untouched) returns DIFFERENT : %d\n', ch8a_neg);
+frep('   ⚠ SCOPE, corrected at the verifier read (b) 2026-09-06: this exercises the COMPARATOR\n');
+frep('   (strcmp discriminates), NOT the regeneration path C-H8 guards -- build_joint_mce never\n');
+frep('   sees the perturbed copy. C-H8''s structural negative (perturb the generator''s own anchor\n');
+frep('   at build_joint_mce.m''s regexp, hyb_monetary_irf.m:101-102) remains UNEXECUTED. Do not\n');
+frep('   read this as "C-H8 now has a negative arm".\n');
 cr7 = ch8a_pos && ch8a_neg;
 frep('   C-R7 : %d\n\n', cr7);
 if ~cr7, allctrl = false; failNote = [failNote 'C-R7; ']; end
@@ -211,11 +216,32 @@ pC = mk(400, 0.0505, 59, -0.100, 8); pD = mk(200, 0.050, 60, -0.100, 8);
 uA = mk(200, 0.050, 60, -0.100, 8); uB = mk(300, 0.020, 120, -0.100, 8);
 uC = mk(400, 0.090, 30, -0.100, 8); uD = mk(200, 0.048, 60, -0.100, 8);
 [cC_, ~] = h4_classify(uA, uB, uC, uD, TOL, true);
-cr4 = strcmp(cA,'TERMINAL-ARTEFACT') && strcmp(cB,'PHASE-PROPERTY') && strcmp(cC_,'UNDECIDED');
-frep('  synthetic (a) last-column humps + collapsing D  -> %s (expect TERMINAL-ARTEFACT)\n', cA);
-frep('  synthetic (b) interior stable hump above floor  -> %s (expect PHASE-PROPERTY)\n', cB);
-frep('  synthetic (c) interior humps, unstable ratios   -> %s (expect UNDECIDED)\n', cC_);
-frep('   C-R4 : %d  (a rule that always returns one verdict is not a rule)\n\n', cr4);
+% ⭐ RUN-3 AMENDMENT (verifier read (b), 2026-09-06): synthetics (a)-(c) classify IDENTICALLY
+% under both rules, so they prove REACHABILITY (the amended rule can still return all three)
+% and NOT DISCRIMINATION (that either new clause ever changes an answer). The verifier named
+% the missing case exactly: an interior STABLE hump BELOW the floor, which the CURRENT rule
+% calls PHASE-PROPERTY and the amended rule must call UNDECIDED. Added as (d), and every
+% synthetic is now classified under BOTH rules with both verdicts printed.
+dA = mk(200, 0.0010, 60, -0.100, 8); dB = mk(300, 0.0010, 61, -0.100, 8);
+dC = mk(400, 0.00105, 59, -0.100, 8); dD = mk(200, 0.0010, 60, -0.100, 8);
+[cD_old, ~] = h4_classify(dA, dB, dC, dD, TOL, false);
+[cD_new, ~] = h4_classify(dA, dB, dC, dD, TOL, true);
+[cA_old, ~] = h4_classify(sA, sB, sC, sD, TOL, false);
+[cB_old, ~] = h4_classify(pA, pB, pC, pD, TOL, false);
+[cC_old, ~] = h4_classify(uA, uB, uC, uD, TOL, false);
+cr4 = strcmp(cA,'TERMINAL-ARTEFACT') && strcmp(cB,'PHASE-PROPERTY') && strcmp(cC_,'UNDECIDED') ...
+      && strcmp(cD_old,'PHASE-PROPERTY') && strcmp(cD_new,'UNDECIDED');
+frep('                                                     CURRENT rule      AMENDED rule\n');
+frep('  (a) last-column humps + collapsing D             -> %-17s %-17s (expect amended TERMINAL-ARTEFACT)\n', cA_old, cA);
+frep('  (b) interior stable hump ABOVE the floor         -> %-17s %-17s (expect amended PHASE-PROPERTY)\n', cB_old, cB);
+frep('  (c) interior humps, unstable ratios              -> %-17s %-17s (expect amended UNDECIDED)\n', cC_old, cC_);
+frep('  (d) interior STABLE hump BELOW the floor  ⭐      -> %-17s %-17s (expect PHASE-PROPERTY -> UNDECIDED)\n', cD_old, cD_new);
+frep('   (a)-(c) classify the SAME under both rules: they prove REACHABILITY, not DISCRIMINATION.\n');
+frep('   (d) is the DECISIVE case: PHASE-2''''s new floor changes the verdict. Without it C-R4 would\n');
+frep('   show only that the amended rule can still say three things, never that either new clause\n');
+frep('   ever does any work. [verifier read (b), 2026-09-06]\n');
+frep('   C-R4 : %d  (a rule that always returns one verdict is not a rule; a clause that never\n', cr4);
+frep('   changes an answer is not a clause)\n\n');
 if ~cr4, allctrl = false; failNote = [failNote 'C-R4; ']; end
 
 % ================================================================= C-R5 FLOOR SENSITIVITY

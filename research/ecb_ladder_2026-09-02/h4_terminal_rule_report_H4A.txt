@@ -1,6 +1,6 @@
 dd-twin ROW 4c-H4 -- the §0 TERMINAL RULE's two defects + C-H8's negative arm (tag H4A)
 Spec: research/ecb_ladder_2026-09-02/STAGE_SPEC_4C_H4_TERMINAL_RULE.md
-run stamp: 2026-09-06 21:41:31
+run stamp: 2026-09-06 21:54:01
 
 --- C-R8 SCOPE at START ---
   hash-object consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca
@@ -20,10 +20,15 @@ C-R3 (the floor is READ, never typed): FX_PHASE_TOL = 0.02 from the pin header;
    SEEN TO FAIL: point the regexp at a file carrying no FX_PHASE_TOL -- the assert above fires.
    C-R3 : 1
 
-C-R7 (C-H8's NEGATIVE arm, the arm that has never printed false):
+C-R7 (C-H8's comparator, exercised in both directions):
    POSITIVE: build_joint_mce() no-args rewrites consumption_joint_mce.mod byte-identically : 1
-   NEGATIVE: the same byte-comparison against a perturbed copy (temp dir /private/var/folders/l8/j684zy8n0gg_l_8x97yw_m980000gn/T/tp7f0d0409_12f2_4307_9960_f1ef33c78d3c,
+   NEGATIVE: the same byte-comparison against a perturbed copy (temp dir /private/var/folders/l8/j684zy8n0gg_l_8x97yw_m980000gn/T/tp16cc4364_f146_4382_a60b_68d722d4c38f,
              tracked file untouched) returns DIFFERENT : 1
+   ⚠ SCOPE, corrected at the verifier read (b) 2026-09-06: this exercises the COMPARATOR
+   (strcmp discriminates), NOT the regeneration path C-H8 guards -- build_joint_mce never
+   sees the perturbed copy. C-H8's structural negative (perturb the generator's own anchor
+   at build_joint_mce.m's regexp, hyb_monetary_irf.m:101-102) remains UNEXECUTED. Do not
+   read this as "C-H8 now has a negative arm".
    C-R7 : 1
 
 HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40
@@ -75,10 +80,17 @@ C-R6 (solve correctness + NEGATIVE control): all six runs' shocked and no-shock 
   => AMENDED classification: TERMINAL-ARTEFACT
 
 --- C-R4 (the amended rule can still return ALL THREE verdicts: synthetics) ---
-  synthetic (a) last-column humps + collapsing D  -> TERMINAL-ARTEFACT (expect TERMINAL-ARTEFACT)
-  synthetic (b) interior stable hump above floor  -> PHASE-PROPERTY (expect PHASE-PROPERTY)
-  synthetic (c) interior humps, unstable ratios   -> UNDECIDED (expect UNDECIDED)
-   C-R4 : 1  (a rule that always returns one verdict is not a rule)
+                                                     CURRENT rule      AMENDED rule
+  (a) last-column humps + collapsing D             -> TERMINAL-ARTEFACT TERMINAL-ARTEFACT (expect amended TERMINAL-ARTEFACT)
+  (b) interior stable hump ABOVE the floor         -> PHASE-PROPERTY    PHASE-PROPERTY    (expect amended PHASE-PROPERTY)
+  (c) interior humps, unstable ratios              -> UNDECIDED         UNDECIDED         (expect amended UNDECIDED)
+  (d) interior STABLE hump BELOW the floor  ⭐      -> PHASE-PROPERTY    UNDECIDED         (expect PHASE-PROPERTY -> UNDECIDED)
+   (a)-(c) classify the SAME under both rules: they prove REACHABILITY, not DISCRIMINATION.
+   (d) is the DECISIVE case: PHASE-2''s new floor changes the verdict. Without it C-R4 would
+   show only that the amended rule can still say three things, never that either new clause
+   ever does any work. [verifier read (b), 2026-09-06]
+   C-R4 : 1  (a rule that always returns one verdict is not a rule; a clause that never
+   changes an answer is not a clause)
 
 --- C-R5 (the floor's sensitivity, DISCLOSED not tuned; the probe never SELECTS a tol) ---
   tol = 0.01 (0.5 x the ported value) -> AMENDED classification TERMINAL-ARTEFACT
