@@ -1,0 +1,77 @@
+R8 ADMISSION PROBE -- may either RER leg enter the R8 block?
+==============================================================================
+
+  THE RULE (STANDING_CLAUSES.md, quoted): a leg may be admitted only if the twin response
+  is "under 5 %% of certified in EVERY state measured". Membership also takes a register
+  entry, never a pin edit. Both conditions must hold; this probe measures the first.
+
+  C6 WALL = 0.0500   (parsed "5 %" from STANDING_CLAUSES.md)
+
+  READING IT: the object is `twin_at_cert_peak / |cert|` -- the twin AT THE CERTIFICATE'S
+  OWN QUARTER, not the twin's argmax. The two differ by an order of magnitude on these
+  legs. Both lobes are printed beside it because these legs are biphasic and one lobe is
+  not the leg.
+
+------------------------------------------------------------------------------
+LEG: eps_ustar / real_exchange_rate_pct
+state                                  cert@q twin@certq     RATIO  lobe hump   lobe tail   sgn_ok
+L34A  (joint 3.1+3.2+1.3, reverted) 0.037799@10   0.042408   1.1219  +0.25244@3  -0.06069@7  1
+L35B  (L34A + ROW 3.3, reverted)   0.037799@10  -0.403803  10.6829  +0.34577@3  -0.52280@8  0
+pre_4c_H3 (snapshot)               0.037799@10   0.026623   0.7043  +0.02894@12 -0.01438@30 1
+SHIPPED (L42A, live)               0.037799@10   0.026623   0.7043  +0.02894@12 -0.01438@30 1
+  -> min 0.7043 / max 10.6829 across 4 state(s) vs wall 0.0500  ==>  R8 ADMISSION: REFUSED
+     REFUSED because "every state measured" fails: 4 of 4 state(s) are at or
+     above the wall; the smallest is 0.7043 = 14.1x the wall.
+
+------------------------------------------------------------------------------
+LEG: eps_pop_bar / real_exchange_rate_pct
+state                                  cert@q twin@certq     RATIO  lobe hump   lobe tail   sgn_ok
+L34A  (joint 3.1+3.2+1.3, reverted) 0.032891@11   0.076452   2.3244  +0.24017@3  -0.06506@7  1
+L35B  (L34A + ROW 3.3, reverted)   0.032891@11  -0.240074   7.2991  +0.32840@3  -0.50792@8  0
+pre_4c_H3 (snapshot)               0.032891@11   0.026011   0.7908  +0.02685@12 -0.01372@29 1
+SHIPPED (L42A, live)               0.032891@11   0.026011   0.7908  +0.02685@12 -0.01372@29 1
+  -> min 0.7908 / max 7.2991 across 4 state(s) vs wall 0.0500  ==>  R8 ADMISSION: REFUSED
+     REFUSED because "every state measured" fails: 4 of 4 state(s) are at or
+     above the wall; the smallest is 0.7908 = 15.8x the wall.
+
+------------------------------------------------------------------------------
+LEG: eps_pibar_au / real_exchange_rate_pct
+state                                  cert@q twin@certq     RATIO  lobe hump   lobe tail   sgn_ok
+L34A  (joint 3.1+3.2+1.3, reverted) 0.918572@16   0.051576   0.0561  +0.08157@23 -0.49944@4  1
+L35B  (L34A + ROW 3.3, reverted)   0.918572@16   1.269535   1.3821  +1.26954@16 -0.49963@3  1
+pre_4c_H3 (snapshot)               0.918572@16  -0.004261   0.0046  +0.00238@9  -0.00927@23 0
+SHIPPED (L42A, live)               0.918572@16  -0.004261   0.0046  +0.00238@9  -0.00927@23 0
+  -> min 0.0046 / max 1.3821 across 4 state(s) vs wall 0.0500  ==>  R8 ADMISSION: REFUSED
+     REFUSED because "every state measured" fails: 2 of 4 state(s) are at or
+     above the wall; the smallest is 0.0046 = 0.1x the wall.
+
+==============================================================================
+WHERE THE FLIP ARRIVES -- localisation only, NOT an attribution
+  leg            rows=0  rows=3  rows=4
+  eps_ustar       0.7043   1.1219  10.6829   rising in ported rows: True
+  eps_pop_bar     0.7908   2.3244   7.2991   rising in ported rows: True
+  READING IT: three points, and the step from 3 ported rows to 4 is ROW 3.3 ALONE. That
+  localises the sign flip to row 3.3. It does NOT say whose defect it is: 3.3 is the one
+  ported row reading the twin's inflation response, so a flip arriving there is equally
+  the signature of R18's prices mechanism. ⚠ NOT AN ATTRIBUTION. The R8 verdict above
+  does not depend on this section.
+
+==============================================================================
+CONTROLS
+  C4 OBJECT ID: eps_pibar_au at L34A twin_at_cert_peak = 0.051576; register 1.-321 quotes +0.0516  -> MATCH
+  C3 WALL IS PASSABLE: eps_pibar_au in the SHIPPED state = 0.0046  -> UNDER the wall
+  C7 DISTINCT STATES eps_ustar      4 measured, 3 DISTINCT (pre_4c_H3 == SHIPPED on these legs)
+  C7 DISTINCT STATES eps_pop_bar    4 measured, 3 DISTINCT (pre_4c_H3 == SHIPPED on these legs)
+  C7 DISTINCT STATES eps_pibar_au   4 measured, 3 DISTINCT (pre_4c_H3 == SHIPPED on these legs)
+  C5 CERT CONSTANT eps_ustar      [('0.037799', '10')]  -> OK
+  C5 CERT CONSTANT eps_pop_bar    [('0.032891', '11')]  -> OK
+  C5 CERT CONSTANT eps_pibar_au   [('0.918572', '16')]  -> OK
+
+==============================================================================
+R8 ADMISSION VERDICT for the two legs R18(a) asked to carry:
+  eps_ustar      min ratio 0.7043 across 4 states  ==>  REFUSED -- not under the wall in ANY state
+  eps_pop_bar    min ratio 0.7908 across 4 states  ==>  REFUSED -- not under the wall in ANY state
+
+  0 of 2 legs eligible. An R8 entry for an ineligible leg would require overriding
+  the admission rationale itself, which takes a register entry that says so in terms.
+  ALL 8 controls TRUE.
