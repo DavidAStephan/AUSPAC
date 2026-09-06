@@ -1,3 +1,4 @@
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 0 — the LEAN ladder's own tooling (no model change, no battery)
 
 Tag: (none — no battery)

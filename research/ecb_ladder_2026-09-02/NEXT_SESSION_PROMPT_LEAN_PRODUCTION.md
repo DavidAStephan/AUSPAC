@@ -42,7 +42,8 @@ calls per row** (build, verify).
 
 ## §1 THE LEAN LADDER — one row, start to finish
 
-1. **PREREG** — you write `research/lean/ROW_<id>.md`, ≤ 30 lines: object (3 lines), the edit list
+1. **PREREG** — you write `research/lean/ROW_<id>.md`, ≤ 30 lines, first line the output of
+   `python3 dynare/aux/model_facts.py --stamp` (pre-commit Check G asks for it): object (3 lines), the edit list
    with `file:line` anchors, a prediction table (≤ 8 rows, each with a band and "what else would
    produce this number"), the tag, and the line
    `Clauses: dd_twin/aux/STANDING_CLAUSES.md @ <sha>` — **cite, never paste**.
