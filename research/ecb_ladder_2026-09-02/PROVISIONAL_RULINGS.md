@@ -28,3 +28,31 @@ Gates rows 3.3b and (b)'s clause-3 treatment of the two RER legs; M5 is a measur
 **What the principal must decide for the HY `fx_phase` row.** Three live options, none takeable here: (a) rule the object a **decaying terminal artefact** and write the HY row at T=200 under §0's TERMINAL-ARTEFACT branch (gates, header records it guards the published peak sign *at this T*, future T changes re-pose it — the R17 class); (b) **amend the rule** (TERMINAL-1 amplitude arm, PHASE-2 hump floor) and re-run the four-run sweep as a new instrument row; (c) leave HY unpinned, in which case the hybrid exhibit ships permanently with one wall fewer than R0/PF. Note for (a): 0.261725 with tol 0.02 would pin an amplitude that is 8.8× the same model's AR-terminal value and 35× its T=400 value.
 
 Gates the HY row of fx_phase_pin.txt only; the hybrid exhibit ships with fx_phase_ok(HY) forced true and disclosed until ruled; R17 inherited by the HY row of fx_q1_pos_pin.txt; the R18 number collision (§1.-326 vs §1.-328) remains the principal's to renumber.
+
+---
+
+## R21 — row 4b-M6, the wage curve's forward slack PV (FILED 2026-09-06, §1.-334; NOT TAKEN)
+
+**The question.** The port as specified refuses `pf_termpe`'s spread wall on the baseline path in every measured arm. Is row 4b-M6 CLOSED NEGATIVE as specified, or re-specced?
+
+**What is measured, and by what.** The stage built production's REGIME=1 `pv_u_gap_mce` analogue for the twin's wage curve (two MCE-only variables `AU_PVU_ANCH`/`AU_PVU_MCE`, one token swap in the compiled host line, PF-only, default OFF). It never reached its fourth control: the first no-shock PF fixed-point solve refused at `pf_termpe.m:210` on host `AU_PQ_NM`, four-window spread 0.851 against the 0.30 wall, its ULC-level drift up 7.6× from +6.6452e-03 to +5.0390e-02 per quarter and decaying rather than settling. Four arms:
+
+| arm | what it changed | result |
+|---|---|---|
+| RUN 1 / RUN 1b | nothing (the stage as specified) | REFUSED, `AU_PQ_NM`, spread 0.851; 1b reproduced 1 line for line with no other MATLAB alive |
+| ARM Z | anchor initialised at 0, not the launch slack | THREE hosts refused (AU_HH_COR 0.321, AU_IH gap-drift 1.110, AU_PQ_NM 0.838) — the initial condition is not the cause |
+| ARM Y | report-only, no PE* pinned | the terminal column is innocent: `AU_PVU_MCE`(T−1) = +4.5e-05 against a priced deviation of +9.9e-03 at T; the wage term runs at +1.564e-02 %/q at Q1 and +1.519e-02 at Q100; C-NZ sd 2.060e-03 |
+| ARM W | `res_decay` 0.9 (DIAGNOSTIC; the ruled default is 1.0, §1.-120) | the ON path's PF ramp does not converge at all (`ok=false`, relres Inf) |
+
+**The mechanism, as far as the arms license it.** The twin's PF baseline parks `AU_U_GAP` near −1 pp for all 400 quarters (`res_carry` 'hosts', `res_decay` 1 — the ruled convention). The backward VAR prices that at 0.0633·u/100 and is untroubled. The forward object prices `(u/100 − anchor)` at a gain of 0.8–1.6 while a ρ = 0.995 anchor needs 139 quarters per half-life to absorb it, and `au_w_kappa`/100 = 2.9 converts the result into ~+1.5 %/q of extra wage growth sustained for a century of quarters. A 400-quarter window is 2.89 half-lives. This is production's own §1.-47 finding seen from the PF side, and the second instance of the sentence already written at `build_joint_mce.m:73-77`.
+
+**The options.**
+- **(i) CLOSED NEGATIVE as specified.**
+- **(ii) re-spec with a horizon/terminal treatment for `AU_PVU_MCE` through `pf_termpe`** — ARM Y has largely closed this: the terminal error is of order 1e-4 against a path of order 5e-03, and the window collapse tracks the anchor catching the gap, not the terminal column.
+- **(iii) re-spec with a smaller anchor ρ for the twin** — a deliberate twin-vs-production divergence, to be disclosed as a calibration and never tuned toward the 0.30 wall.
+- **(iv) the baseline residual-carry convention** — MEASURED-NEGATIVE at one value: at `res_decay` 0.9 the ON path does not solve. Why is not measured (a Newton failure on the ramp is not a classifier refusal). Changing the convention is the principal's in any case (§1.-120, ruled 2026-08-23) and shared by every PF leg.
+- **(a) a history-filtered anchor initial condition** — NOT recommended alone; the two measured arms bracket it, and the more favourable endpoint refused.
+
+**The retention question R21 also carries.** The four files are REVERTED (byte-identity to HEAD printed on all five). If the principal prefers instead to keep `WAGEPV_DEFAULT = false` in the tree under the `ANCHOR_DEFAULT`/`FIN_DEFAULT` precedent, that costs the `build_joint_mce.m:63-77` idiom in full: what makes `ANCHOR_DEFAULT` safe is not the boolean but the fifteen lines of measured in-file rationale beside it. A dormant path that cannot solve its own baseline, carrying no such measurement, is the staleness hazard in its pure form.
+
+**Recommendation (the orchestrator's, not a ruling):** (i) or (iii). The cheap decider for (iii) is one probe arm at a smaller ρ, reading `AU_PQ_O`'s four-window spread on the ON path — no build, no battery.

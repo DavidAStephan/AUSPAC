@@ -104,7 +104,7 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 6 | 3.3 | 3 | LIVE | S7 | part of the ONE joint stage 3.1+3.2+3.3 (+1.3), conditional on M3; acceptance test: eps_pibar_au/RER +0.9186 @Q16 via alpha_s_rlong, sign AND magnitude (band pre-stated) | ⛔ in the joint stage L35B, REVERTED with it (§1.-324); PARKED. Re-land conditions: (a) M4, (b) row 3.6, (c) R17 |
 | 7 | 3.4 | 3 | LIVE, full battery | 3.3 | attribution of exports/imports/RER/A7 movements; class-band block re-read and recorded; Check BR's T1 row CLOSED or its note true | PARKED-BEHIND (Phase 3, §1.-324) |
 | 8 | 4a-B3 | 4 | probe → LIVE | — | `pv_u_gap` loadings into the wage curve, or a measured omission | ✅ §1.-331 L37C |
-| 9 | 4b-M6 | 4 | LIVE | none (4a-B3 landed) | `pv_u_gap_mce` analogue for the wage curve | |
+| 9 | 4b-M6 | 4 | LIVE | none (4a-B3 landed) | `pv_u_gap_mce` analogue for the wage curve | ⛔ §1.-334 REVERTED clause 1 (P8); R21 |
 | 10 | 4b-M7 | 4 | certificate probe | — | native `model_consistent_expectations` cross-check on one block | ✅ §1.-330 M7A |
 | 11 | R1-P | 4 | ruling memo | S7 | R-B3(a) re-adjudicated on S7's numbers | |
 | 12 | 4b-M1 | 4 | LIVE | R1-P | R-B3(a) as ruled | |

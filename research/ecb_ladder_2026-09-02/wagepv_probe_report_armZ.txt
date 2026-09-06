@@ -1,0 +1,32 @@
+dd-twin WAGEPV PROBE -- ladder row 4b-M6 (instrument stage, tag L39A-pre; no battery
+owed by this probe). Rule: STAGE_SPEC_4B_M6_PV_U_MCE.md.
+run stamp: 2026-09-06 17:56:10
+
+C-BI (both hash branches, the C6-class self-test this row is owed):
+   flag-OFF hash : 5ca057b445a41b1825cda95c959b5844ae069d52 (matches entry copy on disk : true)
+   flag-ON  hash : 8a7660e572a8ab170158c2b9823691eca5398af3 (differs from flag-OFF : true)
+   SEEN TO FAIL: the same line re-run on a SECOND flag-OFF build, which must print the
+   SAME hash as the first (a control that only ever differs proves nothing either).
+   flag-OFF hash (second build) : 5ca057b445a41b1825cda95c959b5844ae069d52 (== first flag-OFF hash : true)
+   infoOff.wagepv.on = 0 | infoOn.wagepv.on = 1
+   C-BI : true
+
+C-EQ (the two new equations + the rewritten host line, VERBATIM from the ON-path .mod):
+   AU_PVU_ANCH equation carries (AU_U_GAP/100) : true
+   AU_PVU_MCE  equation carries (AU_U_GAP/100) : true
+   host line ON  : diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)-au_w_kappa*AU_PVU_MCE/100-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;
+   host line OFF, AU_PV_U/100->AU_PVU_MCE/100, == host line ON (au_w_kappa, /100 byte-
+   identical) : true
+   AU_PV_U's own 13-term law still present in the .mod, unread by AU_W : true
+   SEEN TO FAIL: strip the /100 from either new equation and re-run the regexp above.
+   C-EQ : true
+
+C-LIT (the two literals, READ never typed):
+   beta_w:        info.wagepv.bw  = 0.98 | model_object.json      = 0.98 | |diff| = 0.000e+00
+   rho_pv_anchor: info.wagepv.rho = 0.995 | au_pac.mod:1938 regexp = 0.995 | |diff| = 0.000e+00
+   SEEN TO FAIL: compare against 0.97 instead of the read value.
+   C-LIT : true
+
+BASELINE, READ from twin_baseline: res_carry='hosts', res_window=12, res_decay=1, trend true
+shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
+
