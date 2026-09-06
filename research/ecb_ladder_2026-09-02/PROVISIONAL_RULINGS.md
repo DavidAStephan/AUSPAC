@@ -124,3 +124,39 @@ Gates the HY row of fx_phase_pin.txt only; the hybrid exhibit ships with fx_phas
 **What decides it cheaply, if the principal wants evidence before ruling:** one build of (α) at `au_n_ntrend = 0.909994`, scored on the two supply shocks only, with the CPI-phase and `gdp_pct` risks of §2 P7 pre-registered. That is a stage, not a probe, and it needs this ruling first.
 
 **Dependants:** ledger row 3.8's `L40A` (RESERVED, UNSPENT); row 3.6 (the Taylor rule's `unemployment_gap_pp` input). **Reversal path:** none needed — no code was written under R20(b) or R22.
+
+---
+
+## THE RULINGS SWEEP — eleven rulings taken PROVISIONALLY 2026-09-07 (§1.-343, ladder ROW 1)
+
+Taken under the principal's standing no-pause authorisation, in one row, with no battery and no
+model change. **Full dispositions, evidence and reversal paths: `research/lean/ROW_rulings.md`.**
+Recorded here so the rulings file remains the index; that row file is not restated.
+
+| R | disposition | dependants released |
+|---|---|---|
+| R1 | AUTHORISE K7/K8 read-only; `FIN_DEFAULT` **NOT** flipped (that is 4b-M2's question) | 4b-M1 |
+| R2 | the reading already in practice: CPI leg scores HEADLINE `pi_au`; `gdp_deflator_inflation_qtr_pp` stays NULL | scoring convention, written down |
+| R4 | DEFER to Phase 6 — blocks nothing today | — |
+| R5 | CLOSED for the twin; it is PRODUCTION TICKET P1 (§1.-325) | — |
+| R6 | VERSIONED RE-FREEZE **at row 5.4**, scope = all 11 S2 drifts + BOTH S3 tokens + E6-b | 5.4 |
+| R14(i) | certified-quarter magnitude is a PRINTED DIAGNOSTIC, not a new kill | clause-3 scoring |
+| R14(ii) | a bare `t1b_sign_ok` 1→0 with label (none) and a TOWARD argmax is NOT a kill | clause-3 scoring |
+| R14(iii) | ⛔ **REFUSED provisionally, filed for the principal** — it would exempt the leg class that reverted L34A, and weakening a kill clause so a parked stage can pass is clause 4's forbidden move one level up | — |
+| R16 | the default that needs no ruling: §1.-323's emptying STANDS, the R8 block stays EMPTY | — |
+| R17 | ADJUDICATED RE-PIN WITH THE REASON, never a re-derived tolerance | FX_Q1_POS_PIN re-pins |
+| R18(a) | ⛔ **REFUSED provisionally, filed for the principal** — the carry it asks for is an exemption **no clause provides**; the only mechanism is an R8-block entry, which takes a register entry AND the "under 5 % of certified in every state measured" admission rationale, **UNMEASURED for these two legs** | none — 3.3b becomes a MEASUREMENT row |
+| R18(b) | the legs are **SIGN-LICENSED**; the why-note at `dd_twin/aux/equivalence_ledger.txt:64` is FALSE and its correction is **OWED, not done here** (the battery reprints it into `equivalence_legs.csv` every run until edited) | correction filed on 3.3b |
+| R21 | **(i) CLOSED NEGATIVE** — (iii) is live only at the ρ=0.90 the sweep bracketed, and adopting it would be tuning toward the wall plus a second deliberate divergence from production's 0.995; (i) costs the twin nothing (§1.-331) | 4b-M6 closed |
+| R22 | **(a) as INTERIM**, with **(β) filed as ladder row `3.8C`**; (α) refused on its own measured two-loading contradiction (0.914712 vs 0.957337, neither 0.909994) | 3.8, 3.6 |
+
+⛔ **PHASE 3 STAYS PARKED.** R18(a) refused ⇒ nothing lifts the §1.-324 park: with the legs
+sign-licensed and clause 3 literal, `3.3b` faces the wall that killed L35B. **3.3b's first obligation
+is the MEASUREMENT** (the two RER legs' twin response as a share of certified, in every state) that
+would decide an R8-block entry — a measurement row, not a port. The ladder is **not** blocked by this:
+`5.1`, `4b-M1` and `3.8C` are open and need no ruling.
+
+⚠ **One deliberate departure from the session prompt's recommended dispositions:** **R14(iii) is
+REFUSED** rather than taken as "the reading in practice", because it would exempt the leg class that
+reverted L34A. **R18 was never in the prompt's table** and so is not a departure — it is ruled here on
+the evidence alone, and its first disposition in this row was withdrawn after the verifier read.

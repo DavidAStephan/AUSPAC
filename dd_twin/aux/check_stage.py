@@ -113,7 +113,11 @@ def main():
         else:
             n = 0
             for line in open(hf):
-                m = re.match(r'(\S+)\s+.*?([0-9a-f]{40})\s*$', line.strip())
+                # The path may be QUOTED: the register is `research/open project issues.md`
+                # and a bare \S+ can never express a path with spaces (hit on the first
+                # real row, 2026-09-07). Quoted form first, bare form unchanged after it.
+                m = re.match(r'"([^"]+)"\s+.*?([0-9a-f]{40})\s*$', line.strip()) \
+                    or re.match(r'(\S+)\s+.*?([0-9a-f]{40})\s*$', line.strip())
                 if not m:
                     continue
                 path, sha = m.group(1), m.group(2)

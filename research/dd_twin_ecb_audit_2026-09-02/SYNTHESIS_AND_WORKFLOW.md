@@ -750,3 +750,24 @@ Row 4c-H3 left the hybrid exhibit one wall short of R0 and PF because its termin
 ### A1.41 (2026-09-07, L42A, §1.-342):
 Row 4c-H5 landed the amended terminal rule and then said, on its own pre-registered test, that half of what the ruling asked for was not delivered: the report split the hump at a window boundary rather than between its two objects, so the column labelled "interior feature" was mostly the terminal excursion's own shoulder and the stationary object appeared at one horizon in four. This row fixed it with three edits and no model change. The middle column now says what it is, a window maximum. A new column reports the second object at one fixed quarter on every horizon, and the quarter is derived from the longest run's interior maximum rather than typed, because in a row whose subject is a threshold, choosing a number is the offence. The fix paid for itself immediately: the stationary object reads +0.000811, +0.000789, +0.000789 and +0.000792 per cent across the four runs, so it is present at every horizon and stable to about three per cent — and the claim that it is stationary, which until now had to be inferred by reading four rows against each other, is a single line of one table. The classification did not move, the pin held at its second run, which is the first real test a freshly written ratchet can be given, and nothing else in the exhibit changed.
 
+
+### A1.42 (2026-09-07, ROW 1 rulings sweep, §1.-343) — the session's one paragraph:
+Eleven rulings were blocking every remaining row, so they were taken in one row with no battery and
+no model change; the dispositions and their reversal paths live in `research/lean/ROW_rulings.md`
+and are not restated here or in the register. **R14(iii) was REFUSED** — the one departure from the
+session prompt's recommendations — because it would have exempted precisely the leg class that reverted
+L34A, and weakening a kill clause so a parked stage can pass is clause 4's forbidden move one level up.
+The row's most valuable output was a withdrawal: its first disposition of **R18** granted the two RER
+legs a "conditional carry" while also holding them sign-licensed, and the verifier read showed those
+contradict — with the R8 block empty and §1.-299 not reaching legs whose `t1b_sign_ok` was 1, an AWAY
+flip is a plain clause-3 revert and no sentence exempts it, so the carry was an exemption class being
+invented. **R18(a) is therefore refused** (the only mechanism is an R8-block entry, whose "under 5 % of
+certified in every state" rationale is unmeasured for these legs) and **R18(b) stands** with its
+`equivalence_ledger.txt:64` note correction OWED rather than done. **Phase 3 accordingly stays PARKED**,
+and `3.3b` becomes a MEASUREMENT row — the ladder runs on `5.1`, `4b-M1` and `3.8C` meanwhile. **New row id: `3.8C`** — R22(β), production's employment
+architecture (`log(AU_N) = AU_NSTAR_L + AU_N_LEVEL` as a definition with the PAC host moved onto
+`AU_N_LEVEL`), the only repair that makes the industry-share netting emerge rather than be typed;
+R22(a) is the interim standing until it lands. Two corrections to the state of record, both of which
+would otherwise read as regressions next session: **Check W's FAIL is expected by design** until row
+5.4's versioned re-freeze (11 of 11 sealed files drifted since §1.-262, both S3 tokens changed), and
+**row `5.1` was already open and unblocked at §1.-333** — it is not gated by Phase 3.
