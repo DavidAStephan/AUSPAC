@@ -1,0 +1,151 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+
+=== M6 TWIN TARGET SPLIT PROBE -- ARM S (run stamp 2026-09-06 17:47:31) ===
+STAGE_SPEC_M6_TARGET_SPLIT.md | arm root = /Users/davidstephan/Documents/AUSPAC/dd_twin
+
+C-N12 SELF-TEST (m3_propagate_filter, b0=1-rho b1=0 denom=1, y_t=rho*y_{t-1}+f_t, synthetic H=50): max|err|=4.441e-16 -- PASS=1
+
+C-N9 (1 of 2) solver triple re-asserted post-compile: dynatol.f=1.000e-09 dynatol.x=1.000e-12 simul.maxit=200
+twin recompiled OK (by the runner): endo 373 | exo 122 | param 738
+
+--- C-N8 SCOPE (REAL repo /Users/davidstephan/Documents/AUSPAC), measured at START ---
+  hash-object dd_twin/model/consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca (expect 737d70bf9331...: 1)
+  reachable-path git status --porcelain: 0 non-empty line(s)
+  dd_twin/M6A.done ABSENT at START: 1
+
+--- C-N10: dbase integrity pre-flight (tail spread <= 1 quarter) ---
+  AU_PQ_NM       last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PQ_O        last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PQ_TARGET   last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PQ_HAT      last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_PIW_GAP     last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_W           last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_PROD_TR     last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PV_U        last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_U_GAP       last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PI_C        last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PI_AU       last non-NaN = 2025Q4 (tail gap 1 q)
+C-N10 PASS
+
+69 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+C-N9 (2 of 2) solver triple re-asserted after twin_baseline: PASS
+
+--- C-N7 compiled AU_PQ_NM, VERBATIM (found=1) ---
+name='AU_PQ_NM']
+	diff(log(AU_PQ_NM)) =  au_ecm_pac_pq*(AU_PQ_TARGET(-1)-log(AU_PQ_NM(-1)))+au_pq_pac_L1*diff(log(AU_PQ_NM(-1)))+pe_pq_o+pac_pq_component1_pac_growth_neutrality_correction*diff(AU_PQ_O(-1))+au_pq_hat_tw*pe_pq_hat+AU_PIW_GAP*au_pq_ulc_sr/100+au_pq_rer*AU_RER_PQ_GAP(-1)+au_pq_ygap_sr*AU_YHAT_NM_DEM+au_pq_uck_sr*diff(AU_RKB_GAP)+res_AU_PQ_NM;
+
+--- C-N7 compiled AU_PQ_O, VERBATIM (found=1) ---
+name='AU_PQ_O', rename='AU_PQ_tmp->AU_PQ_O']
+	AU_PQ_O =  res_AU_PQ_O+au_price_tar_const+au_pq_ulc*(log(AU_W(-1))-AU_PROD_TR(-1));
+
+--- C-N7 compiled AU_PQ_TARGET, VERBATIM (found=1) ---
+name='AU_PQ_TARGET']
+	AU_PQ_TARGET =  AU_PQ_O+AU_PQ_HAT*au_pq_hat_tw;
+
+--- C-N7 compiled AU_PQ_HAT, VERBATIM (found=1) ---
+name='AU_PQ_HAT']
+	AU_PQ_HAT =  au_pq_hat_rho*AU_PQ_HAT(-1)+AU_YHAT_NM(-1)*au_pq_hat_y+AU_I_GAP(-1)*au_pq_hat_i+AU_PI_GAP(-1)*au_pq_hat_pi+AU_U_GAP(-1)/100*au_pq_hat_u+AU_PIW_GAP(-1)*au_pq_hat_w+AU_TAU_GST_GAP(-1)*au_pq_hat_gst+res_b_pqhat;
+
+--- C-N7 compiled AU_PIW_GAP, VERBATIM (found=1) ---
+name='AU_PIW_GAP', rename='AU_PIW_tmp->AU_PIW_GAP']
+	AU_PIW_GAP =  res_AU_PIW_GAP+100*(diff(log(AU_W))-diff(AU_PROD_TR))-AU_PIBAR;
+
+--- C-N7 compiled AU_W, VERBATIM (found=1) ---
+name='AU_W']
+	diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)-au_w_kappa*AU_PV_U/100-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;
+
+--- C-N7 compiled AU_PV_U, VERBATIM (found=1) ---
+name='AU_PV_U']
+	AU_PV_U =  (-0.002509161331)*AU_G_GAP(-1)-0.000009974103*AU_S_GAP(-1)/100+0.000119938592*AU_S_GAP_LAG(-1)/100-0.016875699368*AU_YHAT_NM(-1)-0.000238230171*AU_QM_GAP(-1)-0.000363464884*AU_YHAT_NMK_GAP(-1)-0.000580137262*AU_YHAT_DW_GAP(-1)+0.001151323567*AU_I_GAP(-1)-0.000092105146*AU_PI_GAP(-1)+0.063269927274*AU_U_GAP(-1)/100-0.001616209902*AU_YHAT_US(-1)/100-0.000002229259*(AU_PI_M(-1)-au_pi_ss)-0.000000694578*100*AU_DPCOM(-1);
+
+--- C-N7 compiled pe_pq_o, VERBATIM (found=1) ---
+name='pe_pq_o']
+	pe_pq_o =  h_pac_pq_component1_constant + h_pac_pq_component1_var_AUX_DIFF_10_lag_1*diff(AU_PQ_O(-1)) + h_pac_pq_component1_var_AU_PIW_GAP_lag_1*AU_PIW_GAP(-1) + h_pac_pq_component1_var_AU_PQ_HAT_lag_1*AU_PQ_HAT(-1) + h_pac_pq_component1_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_pq_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_pq_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_pq_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_pq_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_pq_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_pq_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_pq_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_pq_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_pq_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_pq_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_pq_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_pq_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_pq_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_pq_component1_var_AU_PI_M_lag_1*AU_PI_M(-1) + h_pac_pq_component1_var_AU_TAU_GST_GAP_lag_1*AU_TAU_GST_GAP(-1);
+
+--- C-N7 compiled pe_pq_hat, VERBATIM (found=1) ---
+name='pe_pq_hat']
+	pe_pq_hat =  h_pac_pq_component2_constant + h_pac_pq_component2_var_AUX_DIFF_10_lag_1*diff(AU_PQ_O(-1)) + h_pac_pq_component2_var_AU_PIW_GAP_lag_1*AU_PIW_GAP(-1) + h_pac_pq_component2_var_AU_PQ_HAT_lag_1*AU_PQ_HAT(-1) + h_pac_pq_component2_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_pq_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_pq_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_pq_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_pq_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_pq_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_pq_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_pq_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_pq_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_pq_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_pq_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_pq_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_pq_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_pq_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_pq_component2_var_AU_PI_M_lag_1*AU_PI_M(-1) + h_pac_pq_component2_var_AU_TAU_GST_GAP_lag_1*AU_TAU_GST_GAP(-1);
+
+compiled coefficients (pval, never typed): au_ecm_pac_pq=0.2577000000 au_pq_pac_L1=0.3037000000 au_pq_ulc=1.0000000000 au_pq_ulc_sr=0.3488000000 au_pq_rer=0.0067000000
+  au_pq_ygap_sr=-0.0013036021 au_pq_uck_sr=0.0018780000 au_pq_hat_tw=0.0100000000 au_pq_hat_rho=0.3340000000 au_pq_hat_y=0.0430000000 au_pq_hat_i=-0.0210000000 au_pq_hat_pi=0.0070000000 au_pq_hat_u=-0.0210000000 au_pq_hat_w=0.4367000000 au_pq_hat_gst=0.0500000000 gn=0.0116030442 au_w_kappa=289.8781000000
+
+--- C-N4 LEVEL-4 leg recovery (AU_PQ_HAT), quadruples (variable, parameter, bridge, pval) ---
+  AR-TERM  par=au_pq_hat_rho  bridge=0  pval=0.3340000000
+  AU_YHAT_NM par=au_pq_hat_y    bridge=0  pval=0.0430000000
+  AU_I_GAP  par=au_pq_hat_i    bridge=0  pval=-0.0210000000
+  AU_PI_GAP par=au_pq_hat_pi   bridge=0  pval=0.0070000000
+  AU_U_GAP  par=au_pq_hat_u    bridge=1  pval=-0.0210000000
+  AU_PIW_GAP par=au_pq_hat_w    bridge=0  pval=0.4367000000
+  AU_TAU_GST_GAP par=au_pq_hat_gst  bridge=0  pval=0.0500000000
+C-N4 LEVEL-4: legs found=7 (expect 7); AU_U_GAP bridge present (expect 1); all others absent -- PASS=1
+
+--- C-N4 AU_PV_U leg recovery, corrected regex, 13 terms expected ---
+  AU_G_GAP        sgn1= sgn2=- mag=0.002509161331 pre=0 post=0 -> coefEff=-2.509161331000e-03
+  AU_S_GAP        sgn1=- sgn2= mag=0.000009974103 pre=0 post=1 -> coefEff=-9.974103000000e-08
+  AU_S_GAP_LAG    sgn1=+ sgn2= mag=0.000119938592 pre=0 post=1 -> coefEff=+1.199385920000e-06
+  AU_YHAT_NM      sgn1=- sgn2= mag=0.016875699368 pre=0 post=0 -> coefEff=-1.687569936800e-02
+  AU_QM_GAP       sgn1=- sgn2= mag=0.000238230171 pre=0 post=0 -> coefEff=-2.382301710000e-04
+  AU_YHAT_NMK_GAP sgn1=- sgn2= mag=0.000363464884 pre=0 post=0 -> coefEff=-3.634648840000e-04
+  AU_YHAT_DW_GAP  sgn1=- sgn2= mag=0.000580137262 pre=0 post=0 -> coefEff=-5.801372620000e-04
+  AU_I_GAP        sgn1=+ sgn2= mag=0.001151323567 pre=0 post=0 -> coefEff=+1.151323567000e-03
+  AU_PI_GAP       sgn1=- sgn2= mag=0.000092105146 pre=0 post=0 -> coefEff=-9.210514600000e-05
+  AU_U_GAP        sgn1=+ sgn2= mag=0.063269927274 pre=0 post=1 -> coefEff=+6.326992727400e-04
+  AU_YHAT_US      sgn1=- sgn2= mag=0.001616209902 pre=0 post=1 -> coefEff=-1.616209902000e-05
+  AU_PI_M         sgn1=- sgn2= mag=0.000002229259 pre=0 post=0 -> coefEff=-2.229259000000e-06
+  AU_DPCOM        sgn1=- sgn2= mag=0.000000694578 pre=1 post=0 -> coefEff=-6.945780000000e-05
+C-N4 AU_PV_U: legs found=13 (expect 13) -- PASS=1
+
+--- C-N5 substring-collision sweep over recovered parameter NAMEs (LEVEL-4 only; PV_U has no named parameter, its coefficients are literals) ---
+  au_pq_hat_gst    no collision
+    pval(au_pq_hat_gst) resolved by exact strcmp = 0.0500000000
+  au_pq_hat_i      no collision
+    pval(au_pq_hat_i) resolved by exact strcmp = -0.0210000000
+  au_pq_hat_pi     no collision
+    pval(au_pq_hat_pi) resolved by exact strcmp = 0.0070000000
+  au_pq_hat_rho    no collision
+    pval(au_pq_hat_rho) resolved by exact strcmp = 0.3340000000
+  au_pq_hat_u      no collision
+    pval(au_pq_hat_u) resolved by exact strcmp = -0.0210000000
+  au_pq_hat_w      no collision
+    pval(au_pq_hat_w) resolved by exact strcmp = 0.4367000000
+  au_pq_hat_y      no collision
+    pval(au_pq_hat_y) resolved by exact strcmp = 0.0430000000
+  known live case checked: au_pq_ulc (1.000000) subset of au_pq_ulc_sr (0.348800) -- both resolve to DIFFERENT values by exact strcmp: 1
+
+C-N6: LEVEL-4 compares LEVELS (no l2flow); LEVEL-2e compares FLOWS (l2flow applied). Verdict rides on C-N2's LEVEL-4 and LEVEL-2e identities below.
+
+DERIVED floors: K_2b=2.010000->4.020e-09 | K_2c=3.000000->6.000e-09 | K_2d=1.033206->2.066e-09 | K_pac2e=1.920082->3.840e-09 | K_4=1.891910->3.784e-09 | K_4s(superposition)->5.681e-09
+
+C-N1a (RE-READ LIVE equivalence_legs.csv, never typed): eps_ustar cpi=-0.085423566507092 @Q5 ; eps_pop_bar cpi=-0.080569453206980 @Q5
+
+C-N1b (RE-READ M5 ARM-S LEVEL-2, m5_twin_cpi_perm_report_M5A_SHIPPED.txt, Q6): lines found=2 (expect 2)
+  eps_ustar    M5 TARGET@Q6=-1.896e-01 ULC@Q6=+7.446e-02
+  eps_pop_bar  M5 TARGET@Q6=-1.800e-01 ULC@Q6=+7.315e-02
+
+C-N13 shipped Check Z count (dd_twin/L38D.done, shipped hash matches): CHECK Z: FAIL (41 finding(s)) -- PASS=1
+
+M6 TWIN TARGET SPLIT PROBE -- ABORTED
+Undefined function 'cq_run_norm_arm' for input arguments of type 'dseries'.
+
+Error in m6_twin_target_split_probe (line 340)
+        [s1, allctrl, failNote] = cq_run_norm_arm(sh, target, innov0, exon, init, T, last, sim0, rs, cqrep, allctrl, failNote);
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run_m6_twin_target_split_probe (line 18)
+    m6_twin_target_split_probe;   % SCRIPT, CWD = REAL_REPO/dd_twin/model
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run (line 100)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+--- C-N8 SCOPE, measured at END ---
+  hash-object = 737d70bf9331ce2db74b1ced8e85d0b3292debca (== START's 737d70bf9331ce2db74b1ced8e85d0b3292debca: 1)
+  reachable-path status lines: START 0, END 0 ; set-equal (START==END): 1
+  dd_twin/M6A.done ABSENT at END: 1
+  C-N8 overall PASS=1
+
+M6: FAIL -- 
+m6_twin_target_split_probe: report written to /Users/davidstephan/Documents/AUSPAC/research/ecb_ladder_2026-09-02/m6_twin_target_split_report_M6A.txt
