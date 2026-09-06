@@ -116,3 +116,23 @@ It had propagated to four places: the register §1.-334 body, **R21's own arm ta
 Two further corrections from the same read, both non-blocking and both applied above: the missing-`/100` pole is **100×** the observed effect, not 53× (a per-pp figure had been divided by a total); and the prereg's P4 cell described ARM Y's **no-shock baseline** term as "opposite sign" to P4's **monetary-shock deviation** band — different objects, so that reading is withdrawn.
 
 **The lesson, and it is the one this repo already knew:** a number carried from a probe into a memo loses its unit unless the unit travels with it as a *word*. `+1.5641e-02` is unambiguous only beside the name of the object it measures. Write the unit class (`fraction/q` or `%/q`) at every transcription, not once at the source.
+
+---
+## ORCHESTRATOR ADDENDUM 5 — ARM V, R21's ADOPTED DECIDER, MEASURED (2026-09-07; §1.-338 adopted the decider, §1.-339 files this result)
+
+R21 as adopted says: *one probe arm at a smaller anchor ρ, reading `AU_PQ_O`'s four-window spread on the ON path; if the spread comes inside `pf_termpe`'s 0.30 wall, (iii) is live and returns to the principal as a calibration; if it does not, (i) CLOSED NEGATIVE is taken on the arm's own evidence.* The arm was run. **The sweep {0.995, 0.95, 0.90} was pre-stated in the probe's own header before the run**, chosen as half-lives of 138.3 / 13.5 / 6.6 quarters against a 400-quarter window — not selected after seeing a result. Report `wagepv_probe_report_armV.txt`, log `wagepv_probe_armV.log`.
+
+| arm | ρ | half-life | `AU_PQ_O` four-window spread (wall 0.30) | `pf_termpe` |
+|---|---|---|---|---|
+| OFF (control) | — | — | **0.1110** | CLASSIFIED, no refusal |
+| ON | **0.995** (production's own) | 138.3 q | **0.8485** | **REFUSED** — `AU_PQ_NM` |
+| ON | 0.95 | 13.5 q | **0.5468** | **REFUSED** — `AU_PQ_NM` |
+| ON | **0.90** | 6.6 q | **0.1684** | **CLASSIFIED, no refusal** |
+
+All four ramp seeds converged (relres 1.2e-15 … 2.9e-14); the tracked `consumption_joint_mce.mod` was restored byte-identically (`5ca057b4…` entry and exit) and all four stage files were then restored from the snapshot with printed hash-equality to HEAD.
+
+**[stated] The spread is MONOTONE in the anchor's persistence** — 0.8485 → 0.5468 → 0.1684 as ρ falls 0.995 → 0.95 → 0.90 — and at ρ = 0.90 it comes **inside** the 0.30 wall, with `pf_termpe` classifying all six hosts and no refusal. **[inferred]** This confirms ARM Y's mechanism from the other direction: the refusal is the anchor being too slow to absorb a parked launch gap inside the solve window, not a defect in the port's algebra. Give the anchor a 6.6-quarter half-life and the transient dies well inside 400 quarters, so a settled asymptotic drift exists and the classifier finds it.
+
+⚖ **THEREFORE: option (iii) IS LIVE, and by R21's own adopted terms it RETURNS TO THE PRINCIPAL as a calibration — it is not taken here.** What the principal is deciding, stated plainly so the trade is visible: adopting ρ = 0.90 for the twin's wage-curve anchor is a **deliberate divergence from production's own `rho_pv_anchor` = 0.995 by a factor of 15 in half-life**. It is not a fit to data and it is not an estimate; it is a calibration whose only justification is that production's value does not survive a 400-quarter deterministic forward solve. The project's coefficient policy permits exactly that — *"calibrate only where unidentified, and disclose when you calibrate"* — but the charter's *"port production IN FULL"* (§1.-170) points the other way, and this would be the twin's **second** deliberate one-coefficient divergence after `ANCHOR_DEFAULT`'s `au_omega_pibar = 0`. The orchestrator does not take it, and notes that **(i) CLOSED NEGATIVE costs the twin nothing today**: the wage curve already carries production's full 14-term backward `AU_PV_U`, landed at §1.-331 and working, and 4b-M6 stays reverted either way.
+
+**No value between 0.95 and 0.90 was searched, deliberately** — searching for the largest ρ that clears the wall would be tuning toward the wall, which clause 4 forbids. If the principal takes (iii), the value to adopt is a modelling choice to be made on its own grounds, not the boundary this sweep happened to bracket.

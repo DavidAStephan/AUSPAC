@@ -23,7 +23,11 @@
 
 Gates rows 3.3b and (b)'s clause-3 treatment of the two RER legs; M5 is a measurement and is not gated.
 
-## R19 — FILED for the principal (2026-09-06, §1.-333; NO provisional ruling taken)
+## R19 — ⚖ **ADOPTED 2026-09-07 at OPTION (b′)** by the principal's "implement your recommendations" (§1.-338). Filed 2026-09-06, §1.-333.
+
+> **THE RULING.** Amend the §0 terminal rule — `TERMINAL-1′` gains an amplitude arm and `PHASE-2′` a hump floor, the floor being `FX_PHASE_TOL` READ from `fx_phase_pin.txt` — **AND** report the terminal excursion and the interior feature as two separate rows, so a classification can never again turn on which of two unrelated objects is momentarily larger (§1.-337's finding). The `HY` row of `fx_phase_pin.txt` is then written from the run's own measurement under the amended classification. **Dependants:** `hyb_monetary_irf.m`'s classification function; the `HY` pin row. **Reversal path:** the rule is one function and the pin row is one line — reverse by register entry, re-run the exhibit, re-write the row from its own measurement. Options (a) and (c) are NOT adopted.
+
+### The memo as filed, below.
 
 **What the principal must decide for the HY `fx_phase` row.** Three live options, none takeable here: (a) rule the object a **decaying terminal artefact** and write the HY row at T=200 under §0's TERMINAL-ARTEFACT branch (gates, header records it guards the published peak sign *at this T*, future T changes re-pose it — the R17 class); (b) **amend the rule** (TERMINAL-1 amplitude arm, PHASE-2 hump floor) and re-run the four-run sweep as a new instrument row; (c) leave HY unpinned, in which case the hybrid exhibit ships permanently with one wall fewer than R0/PF. Note for (a): 0.261725 with tol 0.02 would pin an amplitude that is 8.8× the same model's AR-terminal value and 35× its T=400 value.
 
@@ -31,7 +35,13 @@ Gates the HY row of fx_phase_pin.txt only; the hybrid exhibit ships with fx_phas
 
 ---
 
-## R21 — row 4b-M6, the wage curve's forward slack PV (FILED 2026-09-06, §1.-334; NOT TAKEN)
+## R21 — ⚖ **PARTIALLY ADOPTED 2026-09-07: THE CHEAP DECIDER FIRST, THEN CLOSE** (§1.-338). Filed 2026-09-06, §1.-334.
+
+> **THE RULING.** The recommendation on record was "(i) or (iii)", which is not a single option, so what the principal adopted is the **decider** that recommendation named: **one probe arm at a smaller anchor ρ**, reading `AU_PQ_O`'s four-window spread on the ON path — no build, no battery. If the spread comes inside `pf_termpe`'s 0.30 wall, **(iii)** is live and returns to the principal as a **calibration** (it is not production's 0.995 and must be disclosed as a divergence, never tuned toward the wall); if it does not, **(i) CLOSED NEGATIVE** is taken on the arm's own evidence. **(a) and (iv) remain not recommended** — the measured arms bracket (a), and (iv) is MEASURED-NEGATIVE at one value. The retention question is already answered: the revert executed at §1.-334 took the four files OUT of the tree. **Reversal path:** none pending — no code stands under R21.
+
+> ⚖ **THE DECIDER HAS RUN (2026-09-07, ARM V, §1.-339): OPTION (iii) IS LIVE.** `AU_PQ_O`'s four-window spread is MONOTONE in the anchor's persistence — **0.8485** at production's ρ = 0.995, **0.5468** at ρ = 0.95, **0.1684** at ρ = 0.90 — and at ρ = 0.90 it clears `pf_termpe`'s 0.30 wall with **all six hosts classified and no refusal** (OFF control: 0.1110). **The calibration is NOT taken here**: adopting ρ = 0.90 diverges from production's own `rho_pv_anchor` by 15× in half-life and would be the twin's second deliberate one-coefficient divergence. **This is now back with the principal as a straight choice: (i) CLOSED NEGATIVE, which costs the twin nothing today because the wage curve already carries the full backward `AU_PV_U` (§1.-331); or (iii) adopt a faster twin anchor as a disclosed calibration, at a value chosen on modelling grounds — NOT the 0.90 this sweep bracketed, since searching for the largest ρ that clears the wall would be tuning toward it.**
+
+### The memo as filed, below.
 
 **The question.** The port as specified refuses `pf_termpe`'s spread wall on the baseline path in every measured arm. Is row 4b-M6 CLOSED NEGATIVE as specified, or re-specced?
 
@@ -59,7 +69,11 @@ Gates the HY row of fx_phase_pin.txt only; the hybrid exhibit ships with fx_phas
 
 ---
 
-## R20 — row 3.8's LIVE port `L40A`: may the `AU_DPOP_BAR` population port killed at K7 be re-opened? (FILED 2026-09-06, §1.-336; NOT TAKEN)
+## R20 — ⚖ **ADOPTED 2026-09-07 at OPTION (b)** by the principal's "implement your recommendations" (§1.-338). Filed 2026-09-06, §1.-336.
+
+> **THE RULING.** **The netting repair only.** Row 3.8's LIVE port `L40A` addresses the missing industry-share-weighted trend-netting in the twin's `AU_U_GAP` basing and **touches `AU_DPOP_BAR` not at all**. ⛔ The population port **stays killed** (K7, §1.-99); options (c) and (d) are NOT adopted. This licence overrides `STAGE_SPEC_3_8_LABOUR_UGAP.md:67`'s "no ruling licenses it" and is **no wider than the netting**. **Dependants:** `L40A`. **Reversal path:** revert `L40A`; the licence lapses with it and `AU_DPOP_BAR` is untouched either way.
+
+### The memo as filed, below.
 
 **Why it is filed only now.** R20 was *named* at the 3.8 spec (`STAGE_SPEC_3_8_LABOUR_UGAP.md:69`, renumbered from the analyst's "R19" by the orchestrator to avoid a collision) and cited as `L40A`'s gate, but no memo was written. Row 3.8A has now measured the two things that memo needed, so it is filed here with them. **The ruling is the principal's and nothing below takes it.**
 

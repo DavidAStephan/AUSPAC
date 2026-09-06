@@ -1,0 +1,78 @@
+dd-twin WAGEPV ARM V -- row 4b-M6 report-only first-iteration path (no PE* pinned)
+run stamp: 2026-09-07 06:25:56
+
+ENTRY consumption_joint_mce.mod hash-object: 5ca057b445a41b1825cda95c959b5844ae069d52
+BASELINE, READ from twin_baseline: res_carry='hosts', res_window=12, res_decay=1, trend true
+
+=== ARM OFF: ramp seed (no shock, PE terminal 0, the first-iteration path) ok=true relres=1.208e-15 ===
+  AU_U_GAP at launch (1:mlP) = -0.208155 ; at Q1: Q1 -5.371824e-01 | Q50 -9.121267e-01 | Q100 -9.530701e-01 | Q200 -9.325548e-01 | Q400 -6.014287e-01
+  four-window mean drift AU_PQ_O  : [0.0073625 0.0066004 0.0066422 0.0066365]
+  four-window mean drift log AU_W : [0.0089256 0.008295 0.0083835 0.0083687]
+  spread/|mean| over windows 1-3, AU_PQ_O: 0.1110 (pf_termpe wall 0.30)
+  pf_termpe: CLASSIFIED all hosts (no refusal) on this seed
+    --last row 1: host=AU_HH_COR ec=0.2006 g=0.005471 pestar=0.005068 pe_T_zeroterm=0.000712 g_tail=0.005209 mode=own dist=0.01692 cls=OWN p=-0.02181 gObs=0.005424 gR=0.00556 gN=0.01181 gOwn=0.005471 trend=AU_HH_OCOR_L gapdrift=-4.758e-05 spread=0.02578 spreadR4=0.02597 late=0.005546 dist_typed=0.04846 cls_typed=REAL msg=
+    --last row 2: host=AU_IB_M ec=0.1269 g=0.00556 pestar=0.004888 pe_T_zeroterm=0.0007056 g_tail=0.00556 mode=own dist=0 cls=OWN p=-3.198e-06 gObs=0.00556 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IB_M_O gapdrift=0 spread=0.001156 spreadR4=0.001156 late=0.00556 dist_typed=7.107e-06 cls_typed=REAL msg=
+    --last row 3: host=AU_IB_NM ec=0.096 g=0.00556 pestar=0.004679 pe_T_zeroterm=0.0008527 g_tail=0.006305 mode=own dist=0.03805 cls=OWN p=-0.01712 gObs=0.005453 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IB_NM_O gapdrift=-0.000107 spread=6.552e-15 spreadR4=6.552e-15 late=0.005582 dist_typed=0.03805 cls_typed=REAL msg=
+    --last row 4: host=AU_IH ec=0.5397 g=0.00556 pestar=0.005467 pe_T_zeroterm=0.002854 g_tail=0.005472 mode=own dist=0.01804 cls=OWN p=-0.008119 gObs=0.005509 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IH_O gapdrift=-5.074e-05 spread=6.552e-15 spreadR4=6.552e-15 late=0.005526 dist_typed=0.01804 cls_typed=REAL msg=
+    --last row 5: host=AU_N ec=0.5034 g=0.00381 pestar=0.003736 pe_T_zeroterm=0.001826 g_tail=0.00376 mode=own dist=0.0009117 cls=OWN p=-0.2796 gObs=0.003813 gR=0.00556 gN=0.01181 gOwn=0.00381 trend=AU_N_O gapdrift=2.564e-06 spread=2.39e-15 spreadR4=2.39e-15 late=0.00381 dist_typed=0.6213 cls_typed=REAL msg=
+    --last row 6: host=AU_PQ_NM ec=0.2577 g=0.006645 pestar=0.006283 pe_T_zeroterm=0.001388 g_tail=0.006397 mode=own dist=4.418e-05 cls=OWN p=0.1736 gObs=0.006645 gR=0.00556 gN=0.01181 gOwn=0.006645 trend=AU_PQ_O gapdrift=-1.243e-07 spread=0.1095 spreadR4=0.1104 late=0.006666 dist_typed=0.3858 cls_typed=REAL msg=
+
+  anchor rho IN FORCE: 0.995000 (production's own value is 0.995; half-life 138.3 q)
+=== ARM ON rho=0.995 (production, must reproduce ARM Y): ramp seed (no shock, PE terminal 0, the first-iteration path) ok=true relres=1.249e-15 ===
+  AU_U_GAP at launch (1:mlP) = -0.208155 ; at Q1: Q1 -5.472878e-01 | Q50 -9.884677e-01 | Q100 -1.128477e+00 | Q200 -1.182347e+00 | Q400 -7.609414e-01
+  four-window mean drift AU_PQ_O  : [0.063163 0.045228 0.025341 0.010021]
+  four-window mean drift log AU_W : [0.065672 0.046349 0.026297 0.01109]
+  spread/|mean| over windows 1-3, AU_PQ_O: 0.8485 (pf_termpe wall 0.30)
+  C-INIT: AU_PVU_ANCH(1:mlP) - AU_U_GAP(1:mlP)/100 = 0 (must be 0)
+  paths: Q1 anch -2.0985e-03 dev -3.3744e-03 pvMCE -5.3957e-03 | Q50 anch -3.4385e-03 dev -6.4462e-03 pvMCE -6.0516e-03 | Q100 anch -5.0680e-03 dev -6.2167e-03 pvMCE -5.2402e-03 | Q200 anch -7.6863e-03 dev -4.1371e-03 pvMCE -3.1387e-03 | Q400 anch -9.8378e-03 dev +2.2283e-03 pvMCE +4.4567e-05
+  C-TERM: AU_PVU_MCE(end) = +0.000000e+00 (set 0) ; AU_PVU_MCE(end-1) = +4.456691e-05 ; dev(end) = +9.866970e-03 ; dev(end-1) = +2.228346e-03
+  C-NZ: sd(AU_PVU_MCE) over the path = 2.060e-03 ; max|AU_PVU_MCE| = 6.396e-03 ; wage term -au_w_kappa*pvMCE/100 at Q1/Q100/Q400 = +1.564e-02 / +1.519e-02 / -1.292e-04
+  implied first-iteration PV gain at Q1: pvMCE/dev = +1.5990 (closed form (1-bw)/(1-bw*rho) = 0.8032 at THIS arm's rho 0.995000)
+  pf_termpe: pf_termpe REFUSED (own-rate classifier, row 4b-M5): PE* must not be pinned by this route until understood. 1 host(s):
+    --last row 1: host=AU_HH_COR ec=0.2006 g=0.005342 pestar=0.004948 pe_T_zeroterm=0.000616 g_tail=0.004579 mode=own dist=0.1208 cls=OWN p=-0.08918 gObs=0.005003 gR=0.00556 gN=0.01181 gOwn=0.005342 trend=AU_HH_OCOR_L gapdrift=-0.0003396 spread=0.2684 spreadR4=0.2742 late=0.00478 dist_typed=0.1982 cls_typed=REAL msg=
+    --last row 2: host=AU_IB_M ec=0.1269 g=0.00556 pestar=0.004888 pe_T_zeroterm=0.0007056 g_tail=0.00556 mode=own dist=0 cls=OWN p=-3.198e-06 gObs=0.00556 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IB_M_O gapdrift=0 spread=0.001156 spreadR4=0.001156 late=0.00556 dist_typed=7.107e-06 cls_typed=REAL msg=
+    --last row 3: host=AU_IB_NM ec=0.096 g=0.00556 pestar=0.004679 pe_T_zeroterm=0.0006375 g_tail=0.004596 mode=own dist=0.5293 cls=OWN p=-0.2382 gObs=0.004072 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IB_NM_O gapdrift=-0.001489 spread=6.552e-15 spreadR4=6.552e-15 late=0.003922 dist_typed=0.5293 cls_typed=REAL msg=
+    --last row 4: host=AU_IH ec=0.5397 g=0.00556 pestar=0.005467 pe_T_zeroterm=0.002764 g_tail=0.005182 mode=own dist=0.9097 cls=OWN p=-0.4094 gObs=0.003002 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IH_O gapdrift=-0.002559 spread=6.552e-15 spreadR4=6.552e-15 late=0.004826 dist_typed=0.9097 cls_typed=REAL msg=
+    --last row 5: host=AU_N ec=0.5034 g=0.00381 pestar=0.003736 pe_T_zeroterm=0.00184 g_tail=0.003769 mode=own dist=0.002781 cls=OWN p=-0.2813 gObs=0.003802 gR=0.00556 gN=0.01181 gOwn=0.00381 trend=AU_N_O gapdrift=-7.821e-06 spread=2.39e-15 spreadR4=2.39e-15 late=0.003812 dist_typed=0.625 cls_typed=REAL msg=
+    --last row 6: host=AU_PQ_NM ec=0.2577 g=0.05049 pestar=0.04774 pe_T_zeroterm=0.001446 g_tail=0.00726 mode=own dist=0.03453 cls=OWN p=7.173 gObs=0.05039 gR=0.00556 gN=0.01181 gOwn=0.05049 trend=AU_PQ_O gapdrift=-9.711e-05 spread=0.8507 spreadR4=1.483 late=0.01471 dist_typed=13.72 cls_typed=NOMINAL msg=SPREAD WALL: the trend half's drift is NOT SUSTAINED across windows 13-25 / 38-50 / 63-75 % [+6.3104e-02 +4.5123e-02 +2.5253e-02 ] (spread/|mean| 0.851, wall 0.30) — no constant terminal condition exists; a transient the window has not outlived or a spiral.
+
+  anchor rho IN FORCE: 0.950000 (production's own value is 0.995; half-life 13.5 q)
+=== ARM ON rho=0.95: ramp seed (no shock, PE terminal 0, the first-iteration path) ok=true relres=2.920e-14 ===
+  AU_U_GAP at launch (1:mlP) = -0.208155 ; at Q1: Q1 -5.392897e-01 | Q50 -9.229040e-01 | Q100 -9.762336e-01 | Q200 -9.319135e-01 | Q400 -5.915588e-01
+  four-window mean drift AU_PQ_O  : [0.0086493 0.0051687 0.0052767 0.0048262]
+  four-window mean drift log AU_W : [0.010133 0.0067952 0.0070193 0.0065563]
+  spread/|mean| over windows 1-3, AU_PQ_O: 0.5468 (pf_termpe wall 0.30)
+  C-INIT: AU_PVU_ANCH(1:mlP) - AU_U_GAP(1:mlP)/100 = 0 (must be 0)
+  paths: Q1 anch -2.2471e-03 dev -3.1458e-03 pvMCE -1.6430e-03 | Q50 anch -7.9376e-03 dev -1.2914e-03 pvMCE -4.6831e-04 | Q100 anch -9.5667e-03 dev -1.9562e-04 pvMCE -4.1785e-06 | Q200 anch -9.4012e-03 dev +8.2086e-05 pvMCE +6.3014e-05 | Q400 anch -8.5264e-03 dev +2.6108e-03 pvMCE +5.2216e-05
+  C-TERM: AU_PVU_MCE(end) = +0.000000e+00 (set 0) ; AU_PVU_MCE(end-1) = +5.221592e-05 ; dev(end) = +9.469071e-03 ; dev(end-1) = +2.610796e-03
+  C-NZ: sd(AU_PVU_MCE) over the path = 4.043e-04 ; max|AU_PVU_MCE| = 1.705e-03 ; wage term -au_w_kappa*pvMCE/100 at Q1/Q100/Q400 = +4.763e-03 / +1.211e-05 / -1.514e-04
+  implied first-iteration PV gain at Q1: pvMCE/dev = +0.5223 (closed form (1-bw)/(1-bw*rho) = 0.2899 at THIS arm's rho 0.950000)
+  pf_termpe: pf_termpe REFUSED (own-rate classifier, row 4b-M5): PE* must not be pinned by this route until understood. 1 host(s):
+    --last row 1: host=AU_HH_COR ec=0.2006 g=0.005383 pestar=0.004986 pe_T_zeroterm=0.0007504 g_tail=0.005243 mode=own dist=0.02678 cls=OWN p=-0.04036 gObs=0.005308 gR=0.00556 gN=0.01181 gOwn=0.005383 trend=AU_HH_OCOR_L gapdrift=-7.532e-05 spread=0.02813 spreadR4=0.02802 late=0.005543 dist_typed=0.08969 cls_typed=REAL msg=
+    --last row 2: host=AU_IB_M ec=0.1269 g=0.00556 pestar=0.004888 pe_T_zeroterm=0.0007056 g_tail=0.00556 mode=own dist=0 cls=OWN p=-3.198e-06 gObs=0.00556 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IB_M_O gapdrift=0 spread=0.001156 spreadR4=0.001156 late=0.00556 dist_typed=7.107e-06 cls_typed=REAL msg=
+    --last row 3: host=AU_IB_NM ec=0.096 g=0.00556 pestar=0.004679 pe_T_zeroterm=0.0007338 g_tail=0.005929 mode=own dist=0.1528 cls=OWN p=-0.06877 gObs=0.00513 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IB_NM_O gapdrift=-0.0004298 spread=6.552e-15 spreadR4=6.552e-15 late=0.005554 dist_typed=0.1528 cls_typed=REAL msg=
+    --last row 4: host=AU_IH ec=0.5397 g=0.00556 pestar=0.005467 pe_T_zeroterm=0.002959 g_tail=0.005581 mode=own dist=0.01005 cls=OWN p=-0.004522 gObs=0.005532 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IH_O gapdrift=-2.826e-05 spread=6.552e-15 spreadR4=6.552e-15 late=0.005596 dist_typed=0.01005 cls_typed=REAL msg=
+    --last row 5: host=AU_N ec=0.5034 g=0.00381 pestar=0.003736 pe_T_zeroterm=0.001826 g_tail=0.00376 mode=own dist=0.001569 cls=OWN p=-0.2793 gObs=0.003815 gR=0.00556 gN=0.01181 gOwn=0.00381 trend=AU_N_O gapdrift=4.412e-06 spread=2.39e-15 spreadR4=2.39e-15 late=0.00381 dist_typed=0.6207 cls_typed=REAL msg=
+    --last row 6: host=AU_PQ_NM ec=0.2577 g=0.005471 pestar=0.005173 pe_T_zeroterm=0.0011 g_tail=0.004579 mode=own dist=0.001131 cls=OWN p=-0.01484 gObs=0.005467 gR=0.00556 gN=0.01181 gOwn=0.005471 trend=AU_PQ_O gapdrift=-3.182e-06 spread=0.5416 spreadR4=0.635 late=0.005063 dist_typed=0.03298 cls_typed=REAL msg=SPREAD WALL: the trend half's drift is NOT SUSTAINED across windows 13-25 / 38-50 / 63-75 % [+8.6084e-03 +5.1689e-03 +5.2762e-03 ] (spread/|mean| 0.542, wall 0.30) — no constant terminal condition exists; a transient the window has not outlived or a spiral.
+
+  anchor rho IN FORCE: 0.900000 (production's own value is 0.995; half-life 6.6 q)
+=== ARM ON rho=0.90: ramp seed (no shock, PE terminal 0, the first-iteration path) ok=true relres=2.022e-14 ===
+  AU_U_GAP at launch (1:mlP) = -0.208155 ; at Q1: Q1 -5.377123e-01 | Q50 -9.188216e-01 | Q100 -9.517914e-01 | Q200 -9.260720e-01 | Q400 -5.899742e-01
+  four-window mean drift AU_PQ_O  : [0.006516 0.005592 0.0055264 0.0050399]
+  four-window mean drift log AU_W : [0.0080431 0.007284 0.0072697 0.0067677]
+  spread/|mean| over windows 1-3, AU_PQ_O: 0.1684 (pf_termpe wall 0.30)
+  C-INIT: AU_PVU_ANCH(1:mlP) - AU_U_GAP(1:mlP)/100 = 0 (must be 0)
+  paths: Q1 anch -2.4111e-03 dev -2.9660e-03 pvMCE -8.9580e-04 | Q50 anch -8.7003e-03 dev -4.8793e-04 pvMCE -1.1521e-04 | Q100 anch -9.5030e-03 dev -1.4878e-05 pvMCE +1.5304e-05 | Q200 anch -9.2834e-03 dev +2.2728e-05 pvMCE +2.2085e-05 | Q400 anch -8.1921e-03 dev +2.2924e-03 pvMCE +4.5848e-05
+  C-TERM: AU_PVU_MCE(end) = +0.000000e+00 (set 0) ; AU_PVU_MCE(end-1) = +4.584816e-05 ; dev(end) = +8.363422e-03 ; dev(end-1) = +2.292408e-03
+  C-NZ: sd(AU_PVU_MCE) over the path = 1.830e-04 ; max|AU_PVU_MCE| = 8.958e-04 ; wage term -au_w_kappa*pvMCE/100 at Q1/Q100/Q400 = +2.597e-03 / -4.436e-05 / -1.329e-04
+  implied first-iteration PV gain at Q1: pvMCE/dev = +0.3020 (closed form (1-bw)/(1-bw*rho) = 0.1695 at THIS arm's rho 0.900000)
+  pf_termpe: CLASSIFIED all hosts (no refusal) on this seed
+    --last row 1: host=AU_HH_COR ec=0.2006 g=0.005463 pestar=0.00506 pe_T_zeroterm=0.0007468 g_tail=0.005237 mode=own dist=0.01736 cls=OWN p=-0.02333 gObs=0.005414 gR=0.00556 gN=0.01181 gOwn=0.005463 trend=AU_HH_OCOR_L gapdrift=-4.882e-05 spread=0.03213 spreadR4=0.03203 late=0.005541 dist_typed=0.05184 cls_typed=REAL msg=
+    --last row 2: host=AU_IB_M ec=0.1269 g=0.00556 pestar=0.004888 pe_T_zeroterm=0.0007056 g_tail=0.00556 mode=own dist=0 cls=OWN p=-3.198e-06 gObs=0.00556 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IB_M_O gapdrift=0 spread=0.001156 spreadR4=0.001156 late=0.00556 dist_typed=7.107e-06 cls_typed=REAL msg=
+    --last row 3: host=AU_IB_NM ec=0.096 g=0.00556 pestar=0.004679 pe_T_zeroterm=0.0007431 g_tail=0.005956 mode=own dist=0.04517 cls=OWN p=-0.02033 gObs=0.005433 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IB_NM_O gapdrift=-0.000127 spread=6.552e-15 spreadR4=6.552e-15 late=0.005549 dist_typed=0.04517 cls_typed=REAL msg=
+    --last row 4: host=AU_IH ec=0.5397 g=0.00556 pestar=0.005467 pe_T_zeroterm=0.002948 g_tail=0.005568 mode=own dist=0.001387 cls=OWN p=-0.000624 gObs=0.005556 gR=0.00556 gN=0.01181 gOwn=0.00556 trend=AU_IH_O gapdrift=-3.9e-06 spread=6.552e-15 spreadR4=6.552e-15 late=0.005585 dist_typed=0.001387 cls_typed=REAL msg=
+    --last row 5: host=AU_N ec=0.5034 g=0.00381 pestar=0.003736 pe_T_zeroterm=0.001826 g_tail=0.00376 mode=own dist=0.001016 cls=OWN p=-0.2795 gObs=0.003813 gR=0.00556 gN=0.01181 gOwn=0.00381 trend=AU_N_O gapdrift=2.857e-06 spread=2.39e-15 spreadR4=2.39e-15 late=0.00381 dist_typed=0.6212 cls_typed=REAL msg=
+    --last row 6: host=AU_PQ_NM ec=0.2577 g=0.005656 pestar=0.005348 pe_T_zeroterm=0.001132 g_tail=0.004773 mode=own dist=0.0001111 cls=OWN p=0.01523 gObs=0.005655 gR=0.00556 gN=0.01181 gOwn=0.005656 trend=AU_PQ_O gapdrift=-3.125e-07 spread=0.1666 spreadR4=0.26 late=0.005281 dist_typed=0.03384 cls_typed=REAL msg=
+
+EXIT consumption_joint_mce.mod hash-object: 5ca057b445a41b1825cda95c959b5844ae069d52 (entry 5ca057b445a41b1825cda95c959b5844ae069d52) restored-OFF byte-identical: 1
+WAGEPV ARM V: MEASURED (report-only; no verdict)
