@@ -1,0 +1,60 @@
+# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin's
+# |hump|/|trough| FX PHASE ratio, ported from production's fx_phase_ok
+# (check_bk_var.m:173-181, check_bk.m:118-137). Guards monetary_irf.m's R0 leg and
+# pf_monetary_irf.m's PF leg. A SEPARATE file from fx_q1_pos_pin.txt on purpose: both
+# existing readers do `regexp(live_txt,'R0 \| ...','once')`, which takes the FIRST live
+# R0 row -- a second R0 row in the same file (a different object, a different tolerance,
+# a different ratchet ground) is a live-row ambiguity no assert would catch.
+#
+# Object: fx_ratio = max(hump,0) / max(|trough|,eps); hump = max and trough = min OVER
+# THE WHOLE path (NOT the Q1-12 window -- that window belongs to fx_ok, not this
+# ratchet). fx_ratio is dimensionless (a ratio of two `%` numbers) -- no unit-class
+# bridge needed, the one instrument in this ladder with no /100 question.
+#
+# Ratchet, not a threshold: the pinned value may not GROW past pinned+tol. A SHRINK is
+# printed as a RE-PIN candidate and never auto-rewritten -- adjudicate, then re-pin by hand.
+#
+# FX_PHASE_TOL = 0.02 is a PORT, typed from check_bk_var.m:176 / check_bk.m:120 --
+# production's own tolerance, not derived and not tuned.
+#
+# Production's own three ratios, for comparator context ONLY (each is a WALL on its own
+# gate_ok, never a target for the twin's pin -- the twin's FEER leg is unported, so its
+# pin is EXPECTED to differ):
+#   R0 (check_bk_var.m:175, gate_ok at check_bk_var.m:198): 0.929477
+#   R2 (check_bk.m:119,     gate_ok at check_bk.m:143):     0.769819
+#   R1 (check_bk.m:119,     gate_ok at check_bk.m:143):     0.371863
+#
+# Format: regime | twin_ratio | tol | production_regime0_ratio (fixed context, not a per-regime map)
+# Field 4 carries production's REGIME=0 gate value (0.929477) on BOTH rows as fixed
+# context; the twin's PF leg is a perfect-foresight solve, not production's R2/R1
+# expectation regime, so no per-regime counterpart is claimed for the PF row -- mapping
+# it to R2/R1 would need a ruling [adjudication ADJUDICATION_4A_B8_L36A.md (b), §1.-326].
+# Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
+# after this apply -- never typed here.
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
+# are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
+# regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
+# per-line startsWith('HY ') with an assert of at most ONE live HY row.
+# The HY row is written by hyb_monetary_irf.m on its own first run -- never typed here.
+# The HY row carries the FULL-PATH ratio at the exhibit's own T = 200, the same object as
+# R0/PF; §0's terminal classification is recorded beside it; a change of T re-poses this pin
+# and takes an adjudicated re-pin (the R17 class), never a widened tolerance.
+# ⚖ R19 OPTION (b') ADOPTED 2026-09-07 (§1.-338), on row 4c-H4's measurement (§1.-337).
+# THE HY ROW GUARDS THE PUBLISHED PEAK SIGN AT THIS EXHIBIT'S OWN T = 200, AND ONLY THERE.
+# Row 4c-H4 measured that the hybrid's FX path carries TWO objects whose max is what gets
+# reported: a LAST-COLUMN EXCURSION whose amplitude is NON-MONOTONE in T (+0.027816 % @Q200 at
+# T=200, below +0.000789 % at T=250, back up to +0.001470 % @Q300 at T=300, below again at
+# T=400 and T=600) and a STATIONARY INTERIOR FEATURE at Q135 (+0.000789 %, ratio 0.007421, the
+# same at T = 250/400/600). At T = 200 the last-column excursion wins and the full-path ratio
+# is 0.261725; at T = 400 the interior feature wins and it is 0.007421. THE TWO ARE DIFFERENT
+# OBJECTS AND THIS ROW PINS NEITHER OF THEM SEPARATELY -- it pins the full-path ratio, which is
+# what R0 and PF also pin, at the T the exhibit publishes. A change of T therefore re-poses this
+# pin in a way a tolerance cannot absorb: re-pin by adjudication (the R17 class).
+# The amended rule that classifies this object reads FX_PHASE_TOL from THIS FILE (never a typed
+# second copy) and is asserted against the R0 row's own tol field at C-H12; the interior and
+# last-column components are printed as two named rows in the exhibit's report, so a
+# classification can never again turn on which of them is momentarily larger.
+R0 | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
+PF | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
+HY | 2.617245605436e-01 | 2.000e-02 | 9.294770e-01

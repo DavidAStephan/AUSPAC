@@ -270,16 +270,40 @@ if ~ch12, void = true; kill = tern(isempty(kill), 'C-H12', kill); end
 % §1.-337 measured that the reported hump is a max over a last-column excursion and a
 % stationary interior feature, and that which one wins alternates with T. Printing only the
 % max let a classification turn on their crossing with nothing in the report naming it.
-frep('THE HUMP, SPLIT INTO ITS TWO OBJECTS (R19 b''; REPORTING ONLY -- the HY pin row still\n');
-frep('carries the FULL-PATH ratio at the exhibit''s own T, the same object as R0 and PF):\n');
-frep('  run |  T  | last-column excursion      | interior feature           | which wins  | full-path\n');
+% ⭐ ROW 4c-H6 (§1.-341's own filed fix): the T-2 cut is a WINDOW boundary, chosen to agree with
+% TERMINAL-1', and the terminal excursion is WIDER than three quarters -- so the middle column
+% reported that excursion's SHOULDER at three of four runs (91-97 % of the adjacent last column)
+% and showed the stationary object at ONE horizon. The column is therefore renamed to what it
+% actually is, and the STATIONARY OBJECT is now reported at its OWN identifying coordinate --
+% a fixed quarter, DERIVED (never typed) as the interior argmax of the LONGEST run, where the
+% terminal excursion has decayed furthest and the two objects are most separated -- and printed
+% at EVERY T, so its T-invariance is visible in one table instead of inferred across rows.
+% ⚠ REPORTING ONLY, still: nothing here enters classify_terminal_rule or the pin.
+% ⚠ NO CUT IS CHOSEN FROM THE EXCURSION'S DECAY. Narrowing the window by a decay constant would
+% be selecting a threshold in a row whose subject is a threshold -- clause 4's own offence.
+[~, iLong] = max([runres.T]);
+spLong = split_hump(runres(iLong).irfS, runres(iLong).T);
+qStat = spLong.int_q;                       % DERIVED from the longest run, not typed
+frep('THE HUMP, BY WINDOW AND BY OBJECT (R19 b'' as completed at row 4c-H6; REPORTING ONLY --\n');
+frep('the HY pin row still carries the FULL-PATH ratio at the exhibit''s own T, the same object\n');
+frep('as R0 and PF). The stationary quarter Q%d is DERIVED as the interior argmax of the longest\n', qStat);
+frep('run (T = %d), where the terminal excursion has decayed furthest; it is NOT typed and NOT\n', runres(iLong).T);
+frep('a threshold, and it enters no verdict.\n');
+frep('  run |  T  | last-column window (T-2..T) | interior-window max (1..T-3) | STATIONARY OBJECT @Q%-3d | which window wins | full-path\n', qStat);
 for rr = 1:numel(runres)
     sp = split_hump(runres(rr).irfS, runres(rr).T);
-    frep('   %s  | %3d | %+.6f%% @Q%-3d r=%.6f | %+.6f%% @Q%-3d r=%.6f | %-11s | %+.6f%% @Q%-3d r=%.6f\n', ...
+    st = NaN; stR = NaN;
+    if qStat >= 1 && qStat <= numel(runres(rr).irfS)
+        st = runres(rr).irfS(qStat); stR = max(st, 0) / max(abs(sp.trough), eps);
+    end
+    frep('   %s  | %3d | %+.6f%% @Q%-3d r=%.6f | %+.6f%% @Q%-3d r=%.6f | %+.6f%% r=%.6f | %-11s | %+.6f%% @Q%-3d r=%.6f\n', ...
          runres(rr).label, runres(rr).T, sp.term_hump, sp.term_q, sp.term_ratio, ...
-         sp.int_hump, sp.int_q, sp.int_ratio, sp.winner, sp.full_hump, sp.full_q, sp.full_ratio);
+         sp.int_hump, sp.int_q, sp.int_ratio, st, stR, sp.winner, ...
+         sp.full_hump, sp.full_q, sp.full_ratio);
 end
-frep('\n');
+frep('  READING IT: the middle column is a WINDOW maximum, not an object -- where the terminal\n');
+frep('  excursion is wider than three quarters it reports that excursion''s own shoulder. The\n');
+frep('  STATIONARY OBJECT column is the object, at one fixed quarter, on every horizon.\n\n');
 
 % ---- C-H5 (the terminal classification is seen to fail) ----------------------------
 % Synthetic triple 1: interior, stable hump ABOVE the floor -> must classify PHASE-PROPERTY.
