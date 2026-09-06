@@ -1,3 +1,4 @@
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-06 -->
 <!-- numbers only, per report:line. No verdict. Prereg: none written -- spec §2 stands as the prereg (as for M6). -->
 
 ## (1) Tokens / C9 / C11, both arms

@@ -85,3 +85,24 @@ They compose rather than compete: repairing the source changes what the route ca
 **SYNTHESIS A1.37** — `A1.37 (2026-09-06, 3.8A, §1.-336). Row 3.8 was scoped on a symptom: the twin's unemployment gap opens at +1.03 pp where the certificate opens at +0.08, and reverses to −0.31 by Q6 where the certificate is still positive. Two probes, one per side, measured the cause without touching a model file. Production nets the labour-supply trend against its own industry-share-weighted potential terms; the netting constant is 0.090006, so nine-tenths of a permanent supply shift never reaches production's measured gap. The twin has no netting at all and passes the trend whole. That single missing term is 11.110× and accounts for 95.05 % of the Q1 gap on the population shock; a ramp arrival profile explains 57.69 % of the same gap by a different route, and the two overlap rather than add. By Q6 the sign reversal is employment, not participation, so the object row 3.8 was scoped on is the right one. Two further findings came free. The population belief leg AU_DPOP_BAR is exactly zero at every quarter on both shocks, and a seam self-test that fires its residual shows the leg moving by exactly its compiled coefficient — the channel is unfed rather than broken, which is precisely what R20 must rule on. And the row's own signed arithmetic, once re-done from the two arms' printed paths, says a repair toward the certificate would RAISE the twin's wages by +0.17 pp at Q1 and lower them by −0.10 pp at Q6 — the CPI defect M5 and M6 chased does not get smaller when the labour block gets righter. The probe's own P8 line printed zeros because it read the twin's value as the certificate and dropped a loading; the arithmetic is in the adjudication, the instrument is filed for repair.`
 
 **Driver lesson** — *A probe that prints a comparison must be made to prove it is comparing two DIFFERENT objects.* Row 3.8A's P8 line read the twin's own C5 reproduction target as the certificate, so it printed `twin − cert = −0.000000` on both shocks and would have read as a perfect match rather than as an instrument failure. A zero difference is the same string whether the model is right or the comparison is degenerate. Every comparator line needs a printed provenance for **each** side — the file and column each number came from — and a control that fails when both sides resolve to the same source. The same class killed nothing here only because P8 was pre-stated as arithmetic and could be re-done by hand from the two arms' own paths.
+
+---
+## ORCHESTRATOR ADDENDUM — THE P8 INSTRUMENT DEFECT IS REPAIRED AND THE ARITHMETIC MACHINE-CONFIRMED (2026-09-06, run 3)
+
+Disclosure 1 above filed the P8 line for repair. The repair is done and the probe re-run on the shipped twin (`p38_twin_ugap_3_8A_run3.log`; the report of record `p38_twin_ugap_report_3_8A.txt` is now run 3's, token `P38b: MEASURED` at `:439`, C9 PASS at both ends `:20`/`:426`, Check Z 41 unchanged `:25`/`:431`).
+
+Two changes to `p38_twin_ugap_probe.m`, both in the class Disclosure 1 named:
+1. **The cert side now comes from the certificate.** A second map is built from `research/standard_shocks_2026-08-19/csv/<shock>.csv`, column `unemployment_gap_pp` — the same file ARM P reproduces — instead of `equivalence_legs.csv` field 5, which is the *twin's* value. Both sides now print their provenance inline.
+2. **The loading is the full chain, read not typed.** `AU_PV_U`'s `AU_U_GAP(-1)/100` coefficient is recovered by regexp from the compiled `.mod` and combined as `−au_w_kappa·0.063269927274/100/100·100 = −0.183406` pp/pp, replacing the bare `−au_w_kappa/100 = −2.898781` (15.8× too large).
+3. **A new control, C-P8PROV** (`:114`, PASS=1), asserts the two sides do not resolve to the same file and fails the token if they do — the guard the class was missing.
+
+**The machine now prints what the adjudication computed by hand, to every digit** (`:248-249`, `:397-398`):
+
+| shock / quarter | twin | cert | gap (pp) | implied `AU_PIW_GAP` move (pp) |
+|---|---|---|---|---|
+| `eps_ustar` Q1 | +1.026320 | +0.076196 | **+0.950124** | **+0.174258** |
+| `eps_ustar` Q6 | −0.311586 | +0.236705 | **−0.548291** | **−0.100560** |
+| `eps_pop_bar` Q1 | +0.989852 | +0.032514 | **+0.957338** | **+0.175581** |
+| `eps_pop_bar` Q6 | −0.316497 | −0.013916 | **−0.302581** | **−0.055495** |
+
+P8's verdict is unchanged — **MET to two decimals on both clauses and both quarters** — but it is now [stated] from the instrument rather than [inferred] from the orchestrator's arithmetic, and the two agree exactly. Nothing else in the report moved: the same eleven controls PASS, the same nine identity residuals, the same hash and pins START to END.

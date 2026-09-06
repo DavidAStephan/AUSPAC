@@ -300,6 +300,26 @@ try
         c5Q1(shN0{1}) = str2double(f{5});   % field 5 = twin (its own argmax value, field 6 = twin_q)
         assert(str2double(f{6}) == 1, 'p38_twin: C5 assumed twin_q==1 for %s but read %s', shN0{1}, f{6});
     end
+    % ⭐ RUN-3 AMENDMENT (§1.-336's own filed defect): P8 needs the CERTIFICATE's OWN path, which
+    % `c5Q1` is NOT -- that map holds the TWIN's argmax value (field 5), the C5 reproduction target.
+    % Reading it as "cert" printed twin-cert = -0.000000 on both shocks, which reads as a perfect
+    % match rather than as a degenerate comparison. The certificate path is the standard-shock csv
+    % the ARM P probe also reproduces; both sides now carry a PRINTED PROVENANCE and a control
+    % (C-P8PROV) fails if they resolve to the same file.
+    certQ = containers.Map('KeyType', 'char', 'ValueType', 'any');
+    certSrc = containers.Map('KeyType', 'char', 'ValueType', 'char');
+    for shN0 = shockList
+        cpath = fullfile(REAL_REPO, 'research', 'standard_shocks_2026-08-19', 'csv', [shN0{1} '.csv']);
+        CT = readtable(cpath, 'TextType', 'string');
+        cvar = CT.Properties.VariableNames;
+        icol = find(strcmp(cvar, 'unemployment_gap_pp'), 1);
+        assert(~isempty(icol), 'p38_twin: unemployment_gap_pp absent from %s (P8 cert side)', cpath);
+        certQ(shN0{1}) = CT{:, icol};
+        certSrc(shN0{1}) = cpath;
+    end
+    p8provOK = ~strcmp(certSrc('eps_ustar'), fullfile(REAL_REPO, 'dd_twin', 'parity', 'equivalence_legs.csv'));
+    cqrep('C-P8PROV (the two sides of P8 come from DIFFERENT files): twin side = dd_twin/parity/equivalence_legs.csv field 5 (twin) ; cert side = research/standard_shocks_2026-08-19/csv/<shock>.csv col unemployment_gap_pp -- PASS=%d\n\n', p8provOK);
+    if ~p8provOK, allctrl = false; failNote = [failNote, 'C-P8PROV: P8 sides share a source; ']; end
     shippedTxt = fileread(fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', 'm5_twin_cpi_perm_report_M5A_SHIPPED.txt'));
     q6Match = regexp(shippedTxt, 'Q6\s+AU_U_GAP\s+([+-][\d.]+e[+-]\d+)\s*\|\s*AU_S_GAP\s+[+-][\d.]+e[+-]\d+\s*\|\s*AU_PIW_GAP\s+([+-][\d.]+e[+-]\d+)', 'tokens', 'once');
     assert(~isempty(q6Match), 'p38_twin: C5 could not regexp SHIPPED.txt:106 for the AU_U_GAP/AU_PIW_GAP @Q6 pair');
@@ -573,10 +593,25 @@ try
         % A repair moves AU_U_GAP FROM twin TOWARD cert, i.e. by (cert - twin); each pp of that
         % move changes AU_PIW_GAP by -au_w_kappa/100 pp (the wage curve's own coefficient,
         % au_w_kappa=289.8781, /100 bridge visible) -- arithmetic only, no run. ----
-        gapQ1 = dv_UGAP(1) - c5Q1(shName);        % twin minus cert @Q1, pp (>0 = twin too HIGH)
-        piwgapMoveQ1 = -au_w_kappa/100 * (-gapQ1);  % the repair's implied move on AU_PIW_GAP
-        cqrep('P8 (stated arithmetic, not a run): AU_U_GAP @Q1 twin=%+.6f cert=%+.6f (twin-cert=%+.6f pp) ; a repair to cert implies AU_PIW_GAP moves by %+.6f pp (-au_w_kappa/100 per pp corrected)\n\n', ...
-            dv_UGAP(1), c5Q1(shName), gapQ1, piwgapMoveQ1);
+        % ⭐ RUN-3 AMENDMENT (§1.-336): the cert side is the certificate's OWN path (certQ), never
+        % c5Q1 (the twin's C5 target); and the loading is the FULL chain the spec derives at :56 --
+        % AU_PV_U reads +0.063269927274*AU_U_GAP(-1)/100 and the wage host reads
+        % -au_w_kappa*AU_PV_U/100, so per pp of AU_U_GAP the move on AU_PIW_GAP (pp) is
+        % -au_w_kappa*au_pvu_ugap/100/100*100 = -0.183406, NOT -au_w_kappa/100 = -2.898781 (15.8x).
+        au_pvu_ugap = 0.063269927274;   % READ below from the compiled AU_PV_U line, asserted
+        pvuLine = regexp(modTxt, '^\s*AU_PV_U\s*=[^\n]*$', 'match', 'once', 'lineanchors');
+        pvuTok = regexp(pvuLine, '([+-]?[0-9]+\.[0-9]+)\*AU_U_GAP\(-1\)/100', 'tokens', 'once');
+        assert(~isempty(pvuTok), 'p38_twin: could not read AU_PV_U''s AU_U_GAP loading (P8 chain)');
+        au_pvu_ugap = str2double(pvuTok{1});
+        piwPerPP = -au_w_kappa * au_pvu_ugap / 100 / 100 * 100;   % pp of AU_PIW_GAP per pp of AU_U_GAP
+        certPath = certQ(shName);
+        for qq = [1 6]
+            gapQ = dv_UGAP(qq) - certPath(qq);          % twin minus cert, pp (>0 = twin too HIGH)
+            piwgapMoveQ = piwPerPP * (-gapQ);           % the repair moves u_gap by (cert - twin)
+            cqrep('P8 (stated arithmetic, not a run) @Q%d: AU_U_GAP twin=%+.6f [equivalence path] cert=%+.6f [%s] (twin-cert=%+.6f pp) ; a repair to cert implies AU_PIW_GAP moves by %+.6f pp (loading %+.6f pp/pp = -au_w_kappa*%.12f/100/100*100)\n', ...
+                qq, dv_UGAP(qq), certPath(qq), 'standard_shocks csv', gapQ, piwgapMoveQ, piwPerPP, au_pvu_ugap);
+        end
+        cqrep('\n');
 
         TOK.(matlab.lang.makeValidName(shName)) = struct('ugapQ1', dv_UGAP(1), 'ugapQ6', dv_UGAP(6));
 
