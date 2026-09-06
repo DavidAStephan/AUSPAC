@@ -23,7 +23,9 @@
 
 Gates rows 3.3b and (b)'s clause-3 treatment of the two RER legs; M5 is a measurement and is not gated.
 
-## R19 — ⚖ **ADOPTED 2026-09-07 at OPTION (b′)** by the principal's "implement your recommendations" (§1.-338). Filed 2026-09-06, §1.-333.
+## R19 — ⚖ ADOPTED 2026-09-07 at OPTION (b′) (§1.-338) · ✅ IMPLEMENTED 2026-09-07 by battery L41A, ladder row 4c-H5 (§1.-341). Both dependants delivered: hyb_monetary_irf.m's classify_terminal_rule carries TERMINAL-1′ and PHASE-2′ with the floor READ from fx_phase_pin.txt (asserted at C-H12), and fx_phase_pin.txt | HY is WRITTEN by the run at 2.617245605436e-01 ± 2.000e-02 under classification TERMINAL-ARTEFACT and gates from the next run. ⚠ The second conjunct is a PARTIAL DELIVERY — the two-object report is cut at the T−2 boundary, so the "interior feature" column carries the terminal excursion's shoulder at 3 of 4 runs; filed as row 4c-H6, which is what discharges the conjunct if the principal reads it as an outcome rather than an act. Options (a) and (c) remain NOT adopted; R17, the R18 collision and the pin's OBJECT are unchanged.
+
+> *(adoption memo below, filed 2026-09-06 at §1.-333)*
 
 > **THE RULING.** Amend the §0 terminal rule — `TERMINAL-1′` gains an amplitude arm and `PHASE-2′` a hump floor, the floor being `FX_PHASE_TOL` READ from `fx_phase_pin.txt` — **AND** report the terminal excursion and the interior feature as two separate rows, so a classification can never again turn on which of two unrelated objects is momentarily larger (§1.-337's finding). The `HY` row of `fx_phase_pin.txt` is then written from the run's own measurement under the amended classification. **Dependants:** `hyb_monetary_irf.m`'s classification function; the `HY` pin row. **Reversal path:** the rule is one function and the pin row is one line — reverse by register entry, re-run the exhibit, re-write the row from its own measurement. Options (a) and (c) are NOT adopted.
 

@@ -238,27 +238,66 @@ hqA = runres(1).hump_q; hqB = runres(2).hump_q; hqC = runres(3).hump_q;
 TA = runres(1).T; TB = runres(2).T; TC = runres(3).T;
 rA = runres(1).ratio; rB = runres(2).ratio; rC = runres(3).ratio; rD = runres(4).ratio;
 trA = runres(1).trough; trD = runres(4).trough;
-classification = classify_terminal_rule(hqA, hqB, hqC, TA, TB, TC, rA, rB, rC, rD, trA, trD);
-frep('THE RULE (§0), evaluated IN CODE:\n');
-frep('  cond TERMINAL-1 (hq(T) >= T-2 for A/B/C)         : %s [%d>=%d %d>=%d %d>=%d]\n', ...
-     string(all([hqA>=TA-2, hqB>=TB-2, hqC>=TC-2])), hqA, TA-2, hqB, TB-2, hqC, TC-2);
-frep('  cond TERMINAL-2 (r(D) < 0.5*r(200) & |trD-trA| < 5%% |trA|) : %s [rD=%.6f 0.5*rA=%.6f | dtr=%.3e vs %.3e]\n', ...
-     string((rD < 0.5*rA) && (abs(trD-trA) < 0.05*abs(trA))), rD, 0.5*rA, abs(trD-trA), 0.05*abs(trA));
-frep('  cond PHASE-1 (hq stable +/-2, interior hq<T-10)    : %s\n', ...
-     string((abs(hqA-hqB)<=2)&&(abs(hqB-hqC)<=2)&&(abs(hqA-hqC)<=2)&&(hqA<TA-10)&&(hqB<TB-10)&&(hqC<TC-10)));
-frep('  cond PHASE-2 (|r(400)-r(300)| < 0.01)              : %s [%.6f]\n', ...
-     string(abs(rC-rB) < 0.01), abs(rC-rB));
+% ⚖ R19 OPTION (b'), ADOPTED §1.-338: the floor is READ from the pin, never typed here, and it
+% is the same FX_PHASE_TOL the HY row is written with below (asserted equal at C-H12).
+pinTxtR19 = fileread(fullfile(root, 'aux', 'fx_phase_pin.txt'));
+tkTolR19  = regexp(pinTxtR19, 'FX_PHASE_TOL\s*=\s*([0-9.]+)', 'tokens', 'once');
+assert(~isempty(tkTolR19), 'hyb_monetary_irf: FX_PHASE_TOL not found in fx_phase_pin.txt (R19 b'')');
+RULE_TOL = str2double(tkTolR19{1});
+[classification, rcond] = classify_terminal_rule(hqA, hqB, hqC, TA, TB, TC, rA, rB, rC, rD, trA, trD, RULE_TOL);
+frep('THE RULE (§0 AS AMENDED under R19 option (b''), adopted §1.-338), evaluated IN CODE.\n');
+frep('  The floor is READ from fx_phase_pin.txt: FX_PHASE_TOL = %.6g (a PORT from check_bk_var.m:176).\n', RULE_TOL);
+frep('  cond TERMINAL-1'' (hq >= T-2 OR ratio < tol, for A/B/C)  : %s %s\n', string(rcond.T1), rcond.T1txt);
+frep('  cond TERMINAL-2  (r(D) < 0.5*r(200) & |trD-trA| < 5%%|trA|) : %s %s\n', string(rcond.T2), rcond.T2txt);
+frep('  cond PHASE-1     (hq stable +/-2, interior hq < T-10)     : %s %s\n', string(rcond.P1), rcond.P1txt);
+frep('  cond PHASE-2''    (|rC-rB| < 0.01 AND min(rB,rC) >= tol)   : %s %s\n', string(rcond.P2), rcond.P2txt);
 frep('  CLASSIFICATION : %s\n\n', classification);
 
+% ---- C-H12 (R19 b'): the rule's floor and the pin's own tolerance are ONE number ------
+tolRowR19 = regexp(pinTxtR19, '\nR0 \| [^|]+\| ([0-9.eE+-]+) \|', 'tokens', 'once');
+ch12a = ~isempty(tolRowR19) && abs(str2double(tolRowR19{1}) - RULE_TOL) < 1e-12;
+ch12b = abs(RULE_TOL - 0.02) < 1e-12;   % the ported value; a CHECK, never an assignment
+ch12 = ch12a && ch12b;
+frep('C-H12 (R19 b'': the amended rule''s floor IS the pin''s own tolerance, not a second number):\n');
+frep('   FX_PHASE_TOL read from the pin header = %.6g ; the live R0 row''s own tol field = %s\n', ...
+     RULE_TOL, tern(isempty(tolRowR19), 'ABSENT', tolRowR19{1}));
+frep('   they agree to 1e-12 : %s | equals production''s ported 0.02 : %s\n', string(ch12a), string(ch12b));
+frep('   SEEN TO FAIL: edit either the header constant or the R0 row''s tol field and they diverge.\n');
+frep('   C-H12 : %s\n\n', string(ch12));
+if ~ch12, void = true; kill = tern(isempty(kill), 'C-H12', kill); end
+
+% ---- R19 (b')'s SECOND HALF: the hump reported as TWO NAMED OBJECTS, every run -------
+% §1.-337 measured that the reported hump is a max over a last-column excursion and a
+% stationary interior feature, and that which one wins alternates with T. Printing only the
+% max let a classification turn on their crossing with nothing in the report naming it.
+frep('THE HUMP, SPLIT INTO ITS TWO OBJECTS (R19 b''; REPORTING ONLY -- the HY pin row still\n');
+frep('carries the FULL-PATH ratio at the exhibit''s own T, the same object as R0 and PF):\n');
+frep('  run |  T  | last-column excursion      | interior feature           | which wins  | full-path\n');
+for rr = 1:numel(runres)
+    sp = split_hump(runres(rr).irfS, runres(rr).T);
+    frep('   %s  | %3d | %+.6f%% @Q%-3d r=%.6f | %+.6f%% @Q%-3d r=%.6f | %-11s | %+.6f%% @Q%-3d r=%.6f\n', ...
+         runres(rr).label, runres(rr).T, sp.term_hump, sp.term_q, sp.term_ratio, ...
+         sp.int_hump, sp.int_q, sp.int_ratio, sp.winner, sp.full_hump, sp.full_q, sp.full_ratio);
+end
+frep('\n');
+
 % ---- C-H5 (the terminal classification is seen to fail) ----------------------------
-% Synthetic triple 1: interior, stable hump -> must classify PHASE-PROPERTY.
-v1 = classify_terminal_rule(50, 50, 50, 200, 300, 400, 0.30, 0.300, 0.305, 0.05, -0.12, -0.001);
+% Synthetic triple 1: interior, stable hump ABOVE the floor -> must classify PHASE-PROPERTY.
+v1 = classify_terminal_rule(50, 50, 50, 200, 300, 400, 0.30, 0.300, 0.305, 0.05, -0.12, -0.001, RULE_TOL);
 % Synthetic triple 2: hump AT each T (the boundary signature) -> must classify TERMINAL-ARTEFACT.
-v2 = classify_terminal_rule(200, 300, 400, 200, 300, 400, 0.34, 0.50, 0.60, 0.10, -0.12, -0.119);
-ch5 = strcmp(v1, 'PHASE-PROPERTY') && strcmp(v2, 'TERMINAL-ARTEFACT');
+v2 = classify_terminal_rule(200, 300, 400, 200, 300, 400, 0.34, 0.50, 0.60, 0.10, -0.12, -0.119, RULE_TOL);
+% ⭐ Synthetic triple 3 (R19 b', from row 4c-H4's C-R4 as sharpened by its verifier read):
+% an interior STABLE hump BELOW the floor. The rule as first written called this
+% PHASE-PROPERTY; the amended rule must call it UNDECIDED. This is the ONLY synthetic in
+% which either new clause changes an answer -- without it C-H5 shows reachability, not
+% discrimination, which is exactly the gap the 4c-H4 verifier named.
+v3 = classify_terminal_rule(60, 61, 59, 200, 300, 400, 0.010, 0.010, 0.0105, 0.010, -0.100, -0.100, RULE_TOL);
+ch5 = strcmp(v1, 'PHASE-PROPERTY') && strcmp(v2, 'TERMINAL-ARTEFACT') && strcmp(v3, 'UNDECIDED');
 frep('C-H5 (the terminal classification is SEEN TO FAIL / SEEN TO PASS on synthetics):\n');
-frep('   synthetic 1 (interior, stable hq=50 all T, |r400-r300|=0.005) -> %s (want PHASE-PROPERTY)\n', v1);
+frep('   synthetic 1 (interior, stable hq=50 all T, ratios 0.30 >> tol) -> %s (want PHASE-PROPERTY)\n', v1);
 frep('   synthetic 2 (hq = T for A/B/C, rD<0.5*rA, trough near-unmoved) -> %s (want TERMINAL-ARTEFACT)\n', v2);
+frep('   synthetic 3 (interior stable hump BELOW the floor, r ~ 0.010) -> %s (want UNDECIDED; the\n', v3);
+frep('     old rule called this PHASE-PROPERTY -- this is the DISCRIMINATING case)\n');
 frep('   C-H5 : %s\n\n', string(ch5));
 if ~ch5, void = true; kill = tern(isempty(kill), 'C-H5', kill); end
 
@@ -414,7 +453,10 @@ if ~ch1, void = true; kill = tern(isempty(kill), 'C-H1', kill); end
 % ---- C-H3 (the ratchet is seen to fail) ---------------------------------------------
 fxp_test_path = [-1 -0.5 1.05];
 fxp_test_ratio = max(max(fxp_test_path),0) / max(abs(min(fxp_test_path)),eps);
-FX_PHASE_TOL = 0.02;
+% ⚖ R19 (b'), §1.-338: the tolerance is now READ from the pin ONCE (RULE_TOL, above) and used
+% BOTH by the amended classification rule and by the ratchet/pin-writing path below, so the two
+% can never drift apart. C-H12 asserts the read value against the live R0 row's own tol field.
+FX_PHASE_TOL = RULE_TOL;   % was a typed 0.02 until R19 (b'); the value is unchanged, its SOURCE is not
 % VERIFIER FIX (read (a)): the FIRST term must test against the HY pin's OWN ratio
 % (fxp_ratio, computed at :389), not against a bare 0 -- 0+FX_PHASE_TOL could never
 % distinguish "breaches the pin" from "breaches zero", which is vacuous once fxp_ratio > 0.
@@ -668,20 +710,70 @@ function s = tern(cond, a, b)
 if cond, s = a; else, s = b; end
 end
 
-function verdict = classify_terminal_rule(hqA, hqB, hqC, TA, TB, TC, rA, rB, rC, rD, trA, trD)
-% §0 THE RULE THAT DECIDES, transcribed verbatim into code.
-cond_term1 = (hqA >= TA-2) && (hqB >= TB-2) && (hqC >= TC-2);
-cond_term2 = (rD < 0.5*rA) && (abs(trD - trA) < 0.05*abs(trA));
-TERMINAL = cond_term1 && cond_term2;
-cond_phase1 = (abs(hqA-hqB) <= 2) && (abs(hqB-hqC) <= 2) && (abs(hqA-hqC) <= 2) && ...
-              (hqA < TA-10) && (hqB < TB-10) && (hqC < TC-10);
-cond_phase2 = abs(rC - rB) < 0.01;
-PHASE = cond_phase1 && cond_phase2;
-if TERMINAL
+function [verdict, cond] = classify_terminal_rule(hqA, hqB, hqC, TA, TB, TC, rA, rB, rC, rD, trA, trD, tol)
+% §0 THE RULE THAT DECIDES — AS AMENDED UNDER R19 OPTION (b'), ADOPTED AT §1.-338.
+%
+% ⭐ WHY IT WAS AMENDED (row 4c-H4, §1.-337). The rule as first written asked only WHERE the
+% hump is, and the hump is a MAX OVER A PATH that carries two unrelated objects: a last-column
+% excursion whose amplitude is NON-MONOTONE in T (+0.027816 % @Q200 at T=200, below +0.000789 %
+% at T=250, back up to +0.001470 % @Q300 at T=300, below again at T=400 and T=600), and a
+% STATIONARY interior feature at Q135 (+0.000789 %, ratio 0.007421, identical at T = 250/400/600).
+% Whichever is larger is what gets reported, so a whole classification hinged on their crossing.
+% At T=400 the interior feature wins and hqC = 135, which is what made TERMINAL-1 read a
+% collapsing excursion as evidence AGAINST the terminal reading. Both arms below close that:
+%
+%   TERMINAL-1'  each of A/B/C satisfies  hq >= T-2  OR  ratio < tol
+%                (either the hump tracks the last column, or it has fallen below what the pin
+%                 can resolve from zero — a ratio under tol is not a hump the pin distinguishes)
+%   PHASE-2'     adds  min(rB, rC) >= tol
+%                (a stability test with no floor certifies "the phase property is stable"
+%                 exactly when there is no phase property left to be stable)
+%
+% ⚠ THE FLOOR IS NOT CHOSEN BY THIS RULE. `tol` is FX_PHASE_TOL, READ by the caller from
+% dd_twin/aux/fx_phase_pin.txt, itself a PORT typed from check_bk_var.m:176 / check_bk.m:120 —
+% production's own tolerance. Row 4c-H4 measured the amended verdict INVARIANT at tol/2, tol
+% and 2*tol, and its C-R4 shows the amendment DISCRIMINATES (an interior stable hump BELOW the
+% floor classifies PHASE-PROPERTY under the old rule and UNDECIDED under this one).
+% TERMINAL-2 and PHASE-1 are UNCHANGED.
+assert(nargin >= 13 && isfinite(tol) && tol > 0, ...
+    'classify_terminal_rule: the R19(b'') floor is mandatory and must be READ from the pin');
+lastcolA = (hqA >= TA-2); lastcolB = (hqB >= TB-2); lastcolC = (hqC >= TC-2);
+cond.T1 = (lastcolA || rA < tol) && (lastcolB || rB < tol) && (lastcolC || rC < tol);
+cond.T1txt = sprintf('[%d>=%d %d>=%d %d>=%d | ratios %.6f %.6f %.6f vs tol %.6g]', ...
+    hqA, TA-2, hqB, TB-2, hqC, TC-2, rA, rB, rC, tol);
+cond.T2 = (rD < 0.5*rA) && (abs(trD - trA) < 0.05*abs(trA));
+cond.T2txt = sprintf('[rD=%.6f 0.5*rA=%.6f | dtr=%.3e vs %.3e]', rD, 0.5*rA, abs(trD-trA), 0.05*abs(trA));
+cond.P1 = (abs(hqA-hqB) <= 2) && (abs(hqB-hqC) <= 2) && (abs(hqA-hqC) <= 2) && ...
+          (hqA < TA-10) && (hqB < TB-10) && (hqC < TC-10);
+cond.P1txt = sprintf('[hq %d %d %d]', hqA, hqB, hqC);
+cond.P2 = (abs(rC - rB) < 0.01) && (min(rB, rC) >= tol);
+cond.P2txt = sprintf('[|rC-rB|=%.6f | min(rB,rC)=%.6f vs tol %.6g]', abs(rC-rB), min(rB,rC), tol);
+if cond.T1 && cond.T2
     verdict = 'TERMINAL-ARTEFACT';
-elseif PHASE
+elseif cond.P1 && cond.P2
     verdict = 'PHASE-PROPERTY';
 else
     verdict = 'UNDECIDED';
 end
+end
+
+function s = split_hump(irfS, T)
+% ⭐ R19 OPTION (b')'s SECOND HALF, adopted at §1.-338: report the LAST-COLUMN EXCURSION and the
+% INTERIOR FEATURE as two named objects, so a classification can never again turn on which of
+% them is momentarily larger without anyone being able to see it. The split is at T-2, the same
+% boundary TERMINAL-1 already uses, so the decomposition and the rule agree by construction.
+% ⚠ REPORTING ONLY. The pin's object is unchanged — the HY row still carries the FULL-PATH
+% ratio at the exhibit's own T, the same object as the R0 and PF rows (§0 QUESTION 2). Changing
+% what the pin measures would break comparability with R0/PF, which this row does not do.
+n = numel(irfS);
+s.trough = min(irfS); [~, s.trough_q] = min(irfS);
+[s.full_hump, s.full_q] = max(irfS);
+s.full_ratio = max(s.full_hump, 0) / max(abs(s.trough), eps);
+iTerm = max(1, min(n, T-2)):min(n, T);
+[s.term_hump, kt] = max(irfS(iTerm)); s.term_q = iTerm(1) + kt - 1;
+s.term_ratio = max(s.term_hump, 0) / max(abs(s.trough), eps);
+iInt = 1:max(1, min(n, T-3));
+[s.int_hump, ki] = max(irfS(iInt)); s.int_q = iInt(1) + ki - 1;
+s.int_ratio = max(s.int_hump, 0) / max(abs(s.trough), eps);
+s.winner = 'INTERIOR'; if s.term_hump >= s.int_hump, s.winner = 'LAST-COLUMN'; end
 end

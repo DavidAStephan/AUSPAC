@@ -1,0 +1,44 @@
+# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin's
+# |hump|/|trough| FX PHASE ratio, ported from production's fx_phase_ok
+# (check_bk_var.m:173-181, check_bk.m:118-137). Guards monetary_irf.m's R0 leg and
+# pf_monetary_irf.m's PF leg. A SEPARATE file from fx_q1_pos_pin.txt on purpose: both
+# existing readers do `regexp(live_txt,'R0 \| ...','once')`, which takes the FIRST live
+# R0 row -- a second R0 row in the same file (a different object, a different tolerance,
+# a different ratchet ground) is a live-row ambiguity no assert would catch.
+#
+# Object: fx_ratio = max(hump,0) / max(|trough|,eps); hump = max and trough = min OVER
+# THE WHOLE path (NOT the Q1-12 window -- that window belongs to fx_ok, not this
+# ratchet). fx_ratio is dimensionless (a ratio of two `%` numbers) -- no unit-class
+# bridge needed, the one instrument in this ladder with no /100 question.
+#
+# Ratchet, not a threshold: the pinned value may not GROW past pinned+tol. A SHRINK is
+# printed as a RE-PIN candidate and never auto-rewritten -- adjudicate, then re-pin by hand.
+#
+# FX_PHASE_TOL = 0.02 is a PORT, typed from check_bk_var.m:176 / check_bk.m:120 --
+# production's own tolerance, not derived and not tuned.
+#
+# Production's own three ratios, for comparator context ONLY (each is a WALL on its own
+# gate_ok, never a target for the twin's pin -- the twin's FEER leg is unported, so its
+# pin is EXPECTED to differ):
+#   R0 (check_bk_var.m:175, gate_ok at check_bk_var.m:198): 0.929477
+#   R2 (check_bk.m:119,     gate_ok at check_bk.m:143):     0.769819
+#   R1 (check_bk.m:119,     gate_ok at check_bk.m:143):     0.371863
+#
+# Format: regime | twin_ratio | tol | production_regime0_ratio (fixed context, not a per-regime map)
+# Field 4 carries production's REGIME=0 gate value (0.929477) on BOTH rows as fixed
+# context; the twin's PF leg is a perfect-foresight solve, not production's R2/R1
+# expectation regime, so no per-regime counterpart is claimed for the PF row -- mapping
+# it to R2/R1 would need a ruling [adjudication ADJUDICATION_4A_B8_L36A.md (b), §1.-326].
+# Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
+# after this apply -- never typed here.
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
+# are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
+# regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
+# per-line startsWith('HY ') with an assert of at most ONE live HY row.
+# The HY row is written by hyb_monetary_irf.m on its own first run -- never typed here.
+# The HY row carries the FULL-PATH ratio at the exhibit's own T = 200, the same object as
+# R0/PF; §0's terminal classification is recorded beside it; a change of T re-poses this pin
+# and takes an adjudicated re-pin (the R17 class), never a widened tolerance.
+R0 | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
+PF | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
