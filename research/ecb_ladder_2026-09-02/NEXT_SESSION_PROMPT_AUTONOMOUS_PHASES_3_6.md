@@ -118,6 +118,7 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 20 | 5.1 | 5 | LIVE, instruments | 4c-H3 | eight shocks × three regimes; cost-push and term-premium instruments built | none (4c-H3 landed §1.-333) |
 | 21 | M6 | 3 (parked) | measurement, one probe | none — recommended by M5 | split AU_PQ_TARGET's deviation into dv(AU_PQ_O) vs 0.01*dv(AU_PQ_HAT), then decompose AU_PQ_HAT's legs at Q4–Q12 plus the AU_PV_U FX-leg contribution | ✅ §1.-335 M6A OUTCOME U |
 | 22 | 3.8 | 3 (parked) | measurement/port row, may be specced without a ruling | none — sequence BEFORE any prices row | LABOUR-side: the twin's AU_U_GAP on permanent supply shocks | 📐 §1.-336 3.8A MEASURED — the Q1 defect is a MISSING TREND-NETTING (11.110x); LIVE port L40A is the UPSTREAM repair, gated on R20; M6's re-routing composes with it |
+| 23 | 4c-H4 | 4 | measurement, one probe | none — filed at §1.-333 | the §0 terminal rule's two defects (TERMINAL-1 amplitude arm, PHASE-2 hump floor) + C-H8's negative arm; gates R19's option (b) | 📐 §1.-337 H4A MEASURED — AMENDED rule returns TERMINAL-ARTEFACT; new option (b′) recommended |
 | 21 | 5.2 | 5 | table | 5.1 | twin D-style table with class bands; every OUTSIDE carries a cause (bands are WARNINGS) | |
 | 22 | 5.3 | 5 | docs | 5.2 | inherited vs own split; production tickets P1–P7, P14 filed | |
 | 23 | R6-P → 5.4 | 5 | ruling memo → walls | 5.3 | walls + guard sweep; versioned re-freeze (Check W to PASS on the NEW manifest, old archived) | |
