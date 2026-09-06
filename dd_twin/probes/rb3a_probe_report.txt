@@ -1,8 +1,8 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-09-05 19:26:21
+run stamp: 2026-09-06 12:41:24
 
-BEFORE/ ARCHIVE VINTAGE (READ from before/MANIFEST.txt): vintage: twin endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | repo head b46212db (tree dirty) | battery L29A (2026-09-04; ) | FIN_DEFAULT = false | model/ = the OFF build written by build_joint_mce(struct(fin,false)) explicitly (the working file after a battery is the probe's ON build, written last -- trap recorded 2026-09-02)
+BEFORE/ ARCHIVE VINTAGE (READ from before/MANIFEST.txt): vintage: twin endo 373 (aux 66) | exo 122 | param 738 | mod_sha1 737d70bf9331 | repo head bdd831ad (tree dirty) | battery L37C (2026-09-06; row 4a-B3) | FIN_DEFAULT = false | model/ = the OFF build written by build_joint_mce(struct(fin,false)) explicitly (the working file after a battery is the probe's ON build, written last -- trap recorded 2026-09-02)
 
 R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;
 the EH sum carries NO bridge; x4 to annualised pp is a REPORTING bridge (printed as such).
@@ -18,7 +18,7 @@ BASELINE: the shipped default (res_carry = 'none') — the §1.-101 configuratio
 
 K1 compile: M_.maximum_lead = 1 (preprocessed; must be 1) | orig_maximum_endo_lead = 39
    (predicted H-1 = 39) | AUX_ENDO_LEAD auxiliaries = 38 (predicted H-2 = 38) | maximum_lag
-   1 unchanged : true | endogenous 414 (the OFF-state count is the archive's, see MANIFEST) | AU_I10Y_GAP is eq#61
+   1 unchanged : true | endogenous 415 (the OFF-state count is the archive's, see MANIFEST) | AU_I10Y_GAP is eq#61
    K1 : true
 
 K2 the map, BOTH directions (pf_map_twin): dropped 60 (before 60) | MCE-only 102 (before 64,
@@ -28,25 +28,25 @@ K2 the map, BOTH directions (pf_map_twin): dropped 60 (before 60) | MCE-only 102
    K2 : true
 
 K3 the seed solve, ramped to 2T = 400: converged true (4 iter, final rung), stopping rule
-   dynatol.f 1.298e-09, absolute 4.657e-10, CORRECTNESS relres 3.093e-15 on AU_RW_L @Q393 (wall 1e-10) : true
+   dynatol.f 6.755e-11, absolute 1.455e-11, CORRECTNESS relres 1.235e-15 on AU_HH_YPOT @Q352 (wall 1e-10) : true
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
-   converged true in 2 iterations (before: 2), last move 4.5e-15 (before ?), contraction
-   modulus ~NaN (before ~0.58) | fixed-point solve: absolute 2.328e-10 (before 2.328e-10),
-   CORRECTNESS relres 1.186e-15 (before 1.241e-15; wall 1e-10) : true
-   moves: 1.0e+00 4.5e-15
+   converged true in 2 iterations (before: 2), last move 3.8e-15 (before ?), contraction
+   modulus ~NaN (before ~0.58) | fixed-point solve: absolute 1.455e-11 (before 1.455e-11),
+   CORRECTNESS relres 1.230e-15 (before 1.135e-15; wall 1e-10) : true
+   moves: 8.0e-01 3.8e-15
    K4 : true   (P-H2: iterations within +-2 of 2 AND modulus within 0.05 of 0.58 : false)
 
-K5 LEG B at T = 200: no-shock converged true (4 iter) relres 6.949e-16 | shocked true (4 iter) relres
-   8.795e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
-   relres 7.597e-03 FIRES : true
+K5 LEG B at T = 200: no-shock converged true (4 iter) relres 7.420e-16 | shocked true (4 iter) relres
+   9.133e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
+   relres 2.908e-03 FIRES : true
    K5 : true
 
 K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, consumption IRF
-   worst relative difference 3.536e-08 (wall 1e-3 UNWIDENED; before 2.331e-11) : true, worst at Q100
-   profile every 10th quarter: Q10 0.00e+00 Q20 8.88e-14 Q30 3.55e-13 Q40 1.42e-12 Q50 5.95e-12 Q60 1.63e-11 Q70 1.33e-12 Q80 3.78e-10 Q90 3.04e-09 Q100 1.62e-08
+   worst relative difference 3.110e-09 (wall 1e-3 UNWIDENED; before 5.820e-10) : true, worst at Q100
+   profile every 10th quarter: Q10 8.88e-14 Q20 0.00e+00 Q30 8.88e-14 Q40 2.66e-13 Q50 9.77e-13 Q60 2.22e-12 Q70 1.24e-12 Q80 3.98e-11 Q90 3.41e-10 Q100 1.85e-09
    REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the
-   10y IRF = 2.506e-08 and on s_gap = 3.162e-08
+   10y IRF = 4.060e-09 and on s_gap = 5.170e-09
    K6 : true
 
    ⚠⚠ §1.-101's ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108, rule DECISION_RULE_REOPEN.md).
@@ -64,16 +64,16 @@ K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, con
 
 THE OBJECT — +100bp dated at quarter k, announced Q1 (E3 construction), T = 200:
    IMPACT (Q1)                   k=1        k=4        k=8       k=12       k=16
-   i_10y pp ann (x4)         +0.4794    +0.4636    +0.4393    +0.4109    +0.3776
-   s_gap %                   -0.0407    -0.0394    -0.0373    -0.0349    -0.0321
-   ln_C %                    -0.0929    -0.0429    -0.0236    -0.0156    -0.0121
+   i_10y pp ann (x4)         +0.4209    +0.4095    +0.3926    +0.3722    +0.3471
+   s_gap %                   -0.0360    -0.0349    -0.0334    -0.0316    -0.0295
+   ln_C %                    -0.1126    -0.0545    -0.0285    -0.0173    -0.0124
    before (perceived-AR 10y): i_10y +0.5149 then EXACTLY 0 for k>1; s_gap -0.0438 then 0.
    production R1 10y impact declines 0.2755 -> 0.1478 over the same ladder (comparator).
    PEAK Q1-60                    k=1        k=4        k=8       k=12       k=16
-   i_10y pp ann (x4)         +0.4794    +0.4784    +0.4775    +0.4772    +0.4770
-   s_gap %                   -0.1291    -0.1444    -0.1597    -0.1680    -0.1712
+   i_10y pp ann (x4)         +0.4209    +0.4189    +0.4178    +0.4178    +0.4180
+   s_gap %                   -0.1122    -0.1268    -0.1413    -0.1490    -0.1520
    P-E2 (10y/s_gap impacts NONZERO for k>1 and the 10y impact DECLINES in k) : true
-   P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : true (+0.4794)
+   P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : true (+0.4209)
    §11.1 ruled property — the 10y RISES on a tightening (impact AND peak > 0) : true
    fx_ok preview (R10-P §1.-319: production's window form + peak<0 + positives
    confined to Q1) — s_gap over Q1-12 on the k=1 shock : true (walled in §6.2)

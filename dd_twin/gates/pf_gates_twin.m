@@ -253,7 +253,7 @@ end
 % Q50 and Q190 while d(dAU_PROD_TR) dies, so the non-neutrality enters through the WAGE
 % equation. consumption_joint.mod's wage law is
 %   dlog(AU_W) = au_w_pac_L1*dlog(AU_W(-1)) + au_w_anchor*AU_PIBAR/100
-%              + au_w_prod_sr*diff(AU_PROD_TR) + au_w_slack*AU_U_GAP(-1)
+%              + au_w_prod_sr*diff(AU_PROD_TR) - au_w_kappa*(AU_PV_U/100)     [LADDER ROW 4a-B3]
 %              - au_w_rw_gap*diff(AU_RW_L(-1)) - au_ecm_pac_w*AU_RW_L(-1)
 %              + au_wage_mspill*(diff(log(AU_IB_M)) - au_g_y/100 - AU_DLN_KM) + res_AU_W
 % ⭑ THE PRIOR IS AU_RW_L, ON A MEASUREMENT ALREADY IN HAND: pf_phase2's nominal-levels table
@@ -270,6 +270,7 @@ frep('    %-22s %-13s %-13s %-13s %s\n', 'term', 'Q50', 'Q100', 'Q190', 'Q190/Q5
 dev = @(i) ooP.endo_simul(i, S.mlP+(1:T)) - ooC.endo_simul(i, S.mlP+(1:T));
 iRW = find(strcmp(M_.endo_names, 'AU_RW_L'), 1);
 iUG = find(strcmp(M_.endo_names, 'AU_U_GAP'), 1);
+iPVU = find(strcmp(M_.endo_names, 'AU_PV_U'), 1);   % LADDER ROW 4a-B3
 iPB = find(strcmp(M_.endo_names, 'AU_PIBAR'), 1);
 iBM = find(strcmp(M_.endo_names, 'AU_IB_M'), 1);
 iKM = find(strcmp(M_.endo_names, 'AU_DLN_KM'), 1);
@@ -279,7 +280,7 @@ if ~isempty(iRW)
     w4(end+1,:) = {'AU_RW_L (the LEVEL)', dev(iRW)};
     w4(end+1,:) = {'  x -au_ecm_pac_w', -pv_('au_ecm_pac_w')*dev(iRW)};
 end
-if ~isempty(iUG), w4(end+1,:) = {'  au_w_slack*AU_U_GAP', pv_('au_w_slack')*dev(iUG)}; end
+if ~isempty(iPVU), w4(end+1,:) = {'  -au_w_kappa*(AU_PV_U/100)', -pv_('au_w_kappa')*dev(iPVU)/100}; end
 if ~isempty(iPB), w4(end+1,:) = {'  au_w_anchor*PIBAR/100', pv_('au_w_anchor')*dev(iPB)/100}; end
 if ~isempty(iBM) && ~isempty(iKM)
     mb = diff(log(ooP.endo_simul(iBM, S.mlP+(1:T)))) - diff(log(ooC.endo_simul(iBM, S.mlP+(1:T))));

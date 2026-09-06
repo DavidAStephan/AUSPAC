@@ -1,0 +1,82 @@
+dd-twin wages — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host
+run stamp: 2026-09-05 19:17:08
+estimation range: target/companion 1995Q1..2025Q4 (the only estimated objects)
+
+WHY NOT A PAC HOST (wages.mod header): production's wage equation (au_pac.mod:2707) is a
+backward Phillips curve with no forward expectation and no growth-neutrality term. The
+twin's dd-PAC encoding added both; §1.-143 measured that lambda_w = 0.4979 inside that
+encoding diverges the PF seed, and §1.-145 that the price block's pibar netting needs
+this block's pibar indexation. The architecture kept here is production's own.
+
+=== PORTED (READ from dynare/aux/model_object.json — never typed) ====
+  au_w_pac_L1              = +0.4979000000   <- lambda_w       (lagged own wage inflation)
+  au_w_anchor              = +0.5021000000   <- (1-lambda_w-gamma_w) on AU_PIBAR/100  [%/q -> fraction]
+  au_w_prod_sr             = +0.5021000000   <- (1-lambda_w) on diff(AU_PROD_TR) = dln_prod (the TREND)
+  au_w_slack               = -0.00183405663053 <- -kappa_w*pv_coef(b_u_gap)*1e-4 on AU_U_GAP(-1)
+  au_w_rw_gap              = +0.0300000000   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)
+  au_ecm_pac_w             = +0.0550000000   <- lambda_rw_lvl  on AU_RW_L(-1) = ln_rw_level(-1)
+  au_wage_mspill           = +0.007816   <- kappa_spill*share_n_m on (diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)
+  au_g_km                  = +0.549743053408994   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod
+  au_g_km                  = +0.549743053408994   <- BGP2: the twin's mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)
+  PORT LANDED (live values equal production's to 1e-12) : true
+  WALL — SLACK SIGN: au_w_slack < 0, a rise in unemployment must CUT wage growth : true
+  gamma_w = 0 in production (asserted) -> no price-indexation leg.
+
+=== D2 (2026-08-30): THE MINING-INVESTMENT WAGE SPILLOVER, au_pac.mod:2707 =========
+  This block USED TO PRINT, on this line: "NOT PORTED ... no mining capital stock in the
+  twin (S-3(d))". THAT SENTENCE WAS FALSE. mining.mod:329 carries AU_DLN_KM = production's
+  dln_k_m PIM (:2409) verbatim, plus AU_DLN_KM_L1..L15 and AU_KM_L (:408), and mining.m:139
+  says so in as many words. The leg is now PORTED. It was the INVERSE error class: a
+  NON-ZERO production coefficient proving a twin leg MISSING.
+  production kappa_spill +0.390800 x share_n_m +0.020000 = +0.0078160000 (printed WITHOUT an "=")
+  ⭑ NO NET UNIT BRIDGE, and this is the whole unit argument: production's pi_w is PERCENT
+    and its leg carries an EXPLICIT *100 on a fraction bracket; this host's LHS is
+    diff(log(AU_W)) = pi_w/100. The two cancel EXACTLY, so au_wage_mspill is
+    kappa_spill*share_n_m UNRESCALED. A /100 here would be 100x wrong, a *100 10000x.
+  ⭑ THE DE-DRIFT IS REQUIRED: production's dln_ib_m has SS 0 (:2401 puts the drift in the
+    LEVEL); diff(log(AU_IB_M)) has SS au_g_km/100. Without the subtraction the leg would add
+    a CONSTANT +4.297e-05 to steady-state wage growth. mining.mod:329 de-drifts identically.
+  C1 au_pac.mod:pi_w still carries kappa_spill*share_n_m (comments stripped) : true
+     >> pi_w = lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * @{WAGE_PV} + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) - lambda_rw_lvl * ln_rw_level(-1) + eps_w;
+  C2 BOTH production coefficients non-zero (else the leg does not exist)    : true
+  C3 PIM IDENTITY on the twin's own history: the ported bracket equals
+     ((1-a)/a)*diff(AU_DLN_KM), a = delta_k_m + g_y/100 = 0.020897. max dev 1.4225e-16 : true
+     (NC-1, RUN before this control was written: fed the UN-de-drifted growth the same
+      identity fails by 5.4974e-03 = exactly au_g_km/100, so C3 tests the OBJECT.)
+  C4 the bracket MOVES (a dead-channel guard): sd 0.082478 on history : true
+     leg sd = au_wage_mspill x that = 0.000645 fraction/q = 0.0645 pp/q of wage inflation
+  C5 STRUCTURAL DEBT GUARD: mining.mod:AU_DLN_KM de-drifts by au_g_km/100, lockstep both sides : true
+     >> AU_DLN_KM = (1 - au_delta_k_m - au_g_km/100)*AU_DLN_KM(-1) + (au_delta_k_m + au_g_km/100)*(diff(log(AU_IB_M)) - au_g_km/100);
+  ⚠ pi_w STAYS PARTIAL AND COVERAGE DOES NOT MOVE. coverage_map_pin.txt:105 names TWO
+    differences; D2 closes only the first. The second — production's -kappa_w*pv_u_gap
+    replaced by the one-lag au_w_slack*AU_U_GAP(-1) — is the belief-architecture row and is
+    unchanged. Both drivers said D2 "closes the pi_w PARTIAL"; that is WITHDRAWN here.
+
+production's own, READ (printed WITHOUT "=" — not twin parameters):
+  lambda_w       +0.4979000000   lambda_rw   +0.0300000000   lambda_rw_lvl  +0.0550000000   kappa_w  +289.8781000000
+  pv_u_gap b_u_gap(-1) literal  +0.063269927274   (au_pac.mod:2691; the matched line, ">>"-prefixed):
+    >> pv_u_gap = -0.002509161331*b_g_gap(-1) -0.000009974103*b_s_gap(-1) +0.000119938592*b_s_gap_lag(-1) -0.016875699368*b_yhat_nm(-1) -0.000238230171*b_q_m_gap(-1) -0.000363464884*b_yhat_nmk_gap(-1) -0.000580137262*b_yhat_dw_gap(-1) +0.001151323567*b_i_gap(-1) -0.000092105146*b_pi_au_gap(-1) +0.063269927274*b_u_gap(-1) -0.001616209902*b_yhat_us(-1) +0.000000108099*(piQ(-1)-pi_ss_au) -0.000002229259*(pi_m(-1)-pi_ss_au) -0.000000694578*dln_pcom(-1);
+  ⚠ DISCLOSED LIMIT of the slack map: the OWN-STATE PV coefficient only; pv_u_gap's other
+    eleven belief loadings are the belief-architecture row. Recorded, not licensed.
+
+estimated (the wage norm — the twin's own objects; production has no counterpart):
+  au_wage_tar_const        = -5.4041535949
+  au_w_o_drift             = +0.0062843213
+  au_w_o_ar_L1             = +0.2497497059
+
+imposed (disclosed):
+  au_w_hom                 = +1.0000000000   (long-run homogeneity in the price level)
+  au_w_prod_tr             = +1.0000000000   (long-run homogeneity in TREND labour productivity)
+
+AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_TR - au_wage_tar_const (production's ln_rw_level in
+logs, centred on the estimated norm). Launch value +0.04432; a zero cold init of its lag
+auxiliary kicks the host by au_w_rw_gap x |launch| = 1.33e-03 (the P53 class, SIZED: small).
+
+THE LOOP, and where it is pinned:
+  wage level EC 0.055000 + price EC 0.257700 -> the REAL wage gap is AR(1) with root 0.687300
+  stable in the real dimension : true
+  ⚠ the NOMINAL level has a unit root (register debt D3) — production's anchor law is the same
+  class (pibar_au is an AR with indexation). Inflation responses over a finite horizon stay
+  meaningful (that is what parity compares); no wall may be written as if the level returned.
+
+WAGES BLOCK: PORTED

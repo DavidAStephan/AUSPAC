@@ -1,7 +1,7 @@
 dd-twin PARITY EXERCISE 1 — monetary IRF, EIGHT legs (twin-R0 vs certified ll R0):
   consumption | business investment | dwelling investment | prices | employment |
   term structure | exchange rate | unemployment
-run stamp: 2026-09-05 19:17:17
+run stamp: 2026-09-06 12:32:34
 certified side READ from dynare/pins/CURRENT_IRF_PINS.txt (read-only, mtime 2026-08-20 11:41:26)
 
 CERTIFIED ll R0, TWO independent artefacts, both READ:
@@ -25,39 +25,39 @@ TWIN R0 (backward simulation, 60 quarters from 2026Q1; baseline res_carry = 'hos
   res_window = 12, res_decay = 1, trend true — READ from twin_baseline, never typed;
   only the shock column differs between the two runs, so the carry cancels here):
   policy-rate impulse Q1            = +0.2500 %/q  (decays at the estimated rule persistence)
-  AU_HH_COR peak                    = -1.313086 % @Q18
-  AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = -0.017395 / -0.140348 / -0.323596 / -0.506141 / -1.287553 %
-  reverts by Q60                     : false (|Q60| = 5.32e-01 vs peak 1.31e+00)
+  AU_HH_COR peak                    = -1.427270 % @Q15
+  AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = -0.017395 / -0.140349 / -0.360301 / -0.604225 / -1.326242 %
+  reverts by Q60                     : false (|Q60| = 5.43e-01 vs peak 1.43e+00)
 
 --- §6 PROVISIONAL WALLS (twin-R0 vs ll-R0: 1e-2 relative on peak, sign and peak
     quarter exact). NEVER tuned toward; every miss disclosed. ---
 WALL P1 sign of the consumption peak matches the certified ll answer : true
-COMPARATOR P2 relative peak miss = 0.8047  (reference band 1e-02, 80x it) — TIER 3,
+COMPARATOR P2 relative peak miss = 0.9616  (reference band 1e-02, 96x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
-WALL P3 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q18 vs certified Q10 : false
+WALL P3 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q15 vs certified Q10 : false
 
 TWIN R0 business investment (AU_IB_M + AU_IB_NM):
-  peak -3.615289 % @Q10 against a certified ln_IB peak of -2.1568 %
+  peak -3.068874 % @Q9 against a certified ln_IB peak of -2.1568 %
 WALL P4 sign of the business-investment peak matches : true
-COMPARATOR P5 relative peak miss = 0.6762  (reference band 1e-02, 68x it) — TIER 3,
+COMPARATOR P5 relative peak miss = 0.4229  (reference band 1e-02, 42x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
-WALL P5q (TIER 2, PHASE — BLOCKS) peak quarter: twin Q10 vs certified Q11 : false
+WALL P5q (TIER 2, PHASE — BLOCKS) peak quarter: twin Q9 vs certified Q11 : false
 
 TWIN R0 dwelling investment (AU_IH):
-  peak -0.819565 % @Q6 against a certified ln_IH peak of -0.9053 %
-  path Q1/Q2/Q4/Q8/Q20              = -0.001645 / -0.108514 / -0.612254 / -0.678917 / -0.270602 %
+  peak -0.901643 % @Q6 against a certified ln_IH peak of -0.9053 %
+  path Q1/Q2/Q4/Q8/Q20              = -0.001645 / -0.108515 / -0.629680 / -0.848955 / -0.340008 %
 WALL P6 sign of the dwelling-investment peak matches : true
-COMPARATOR P7 relative peak miss = 0.0947  (reference band 1e-02, 9x it) — TIER 3,
-  NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
+COMPARATOR P7 relative peak miss = 0.0040  (reference band 1e-02, 0x it) — TIER 3,
+  NO FLAG since §1.-120: inside band = true, and that verdict blocks NOTHING
 WALL P7q (TIER 2, PHASE — BLOCKS) peak quarter: twin Q6 vs certified Q7 : false
 
 TWIN R0 prices (AU_PQ, a CPI host — object mismatch vs production's VA deflator):
-  inflation peak -0.032097 %/q @Q13 against a certified pi_au peak of -0.0748 %/q @Q5
-  price LEVEL Q4/Q8/Q20             = -0.004753 / -0.044650 / -0.374362 %
+  inflation peak -0.130066 %/q @Q11 against a certified pi_au peak of -0.0748 %/q @Q5
+  price LEVEL Q4/Q8/Q20             = -0.078138 / -0.445680 / -1.821624 %
 WALL P8 sign of the inflation peak matches : true
-COMPARATOR P9 relative peak miss = 0.5709  (reference band 1e-02, 57x it) — TIER 3,
+COMPARATOR P9 relative peak miss = 0.7389  (reference band 1e-02, 74x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
-WALL P10 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q13 vs certified Q5 : false
+WALL P10 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q11 vs certified Q5 : false
 
         THE PRICE LEG, and the history of its sign, because three sessions attributed
         it wrongly before it was localised. §1.-73 measured the response POSITIVE on a
@@ -70,7 +70,7 @@ WALL P10 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q13 vs certified Q5 : fal
         and the sign flipped. §1.-76 replaced that trend with a STRUCTURAL one — the
         production function's own Y*/N* — and the sign HELD, which is the load-bearing
         result of this pass: the fix was not an artefact of the particular filter.
-        The magnitude is 42.9% of certified and the peak is late, both attributed below.
+        The magnitude is 173.9% of certified and the peak is late, both attributed below.
 
 TWIN R0 term structure (AU_I10Y_GAP, percent/quarter):
   peak +0.121351 %/q @Q1 = +0.4854 pp annualised, against a certified +0.0520 %/q @Q2
@@ -87,8 +87,8 @@ COMPARATOR P14 relative peak miss = 1.3337  (reference band 1e-02, 133x it) — 
         ratio is 2.33. Nothing structural is missing; a belief law is.
 
 TWIN R0 exchange rate (AU_S_GAP; NEGATIVE = APPRECIATION, production's convention):
-  peak -0.126850 % @Q8 against a certified -1.3200 % @Q8
-  path Q1/Q2/Q4/Q8/Q12              = -0.041246 / -0.071482 / -0.108423 / -0.126850 / -0.112969 %
+  peak -0.128104 % @Q7 against a certified -1.3200 % @Q8
+  path Q1/Q2/Q4/Q8/Q12              = -0.041246 / -0.071585 / -0.108972 / -0.128050 / -0.112355 %
 WALL P15 fx_ok — the AUD APPRECIATES on a tightening over Q1-Q12 (s_gap <= 0 throughout,
         peak negative). This is production's own gate leg, ported the day the block
         existed rather than after a wrong sign survived a re-pin cycle : true
@@ -100,32 +100,32 @@ WALL P15 fx_ok — the AUD APPRECIATES on a tightening over Q1-Q12 (s_gap <= 0 t
   pos quarters in Q1..Q12 = []
 FX_Q1_POS_PIN reader: 17 comment lines skipped, live rows found = 2
 FX_Q1_POS_PIN: HOLDS -- irf_s(1) = -4.124619e-02 within pinned -4.124619e-02 +/- tol 2.000e-09
-  fx_phase full path irf_s(1:60) = [-4.124619e-02 -7.148234e-02 -9.324163e-02 -1.084234e-01 -1.184219e-01 -1.242815e-01 -1.268455e-01 -1.268498e-01 -1.249552e-01 -1.217322e-01 -1.176309e-01 -1.129688e-01 -1.079511e-01 -1.027159e-01 -9.738241e-02 -9.207983e-02 -8.694812e-02 -8.211785e-02 -7.768497e-02 -7.369664e-02 -7.015489e-02 -6.703432e-02 -6.430317e-02 -6.193708e-02 -5.992071e-02 -5.823932e-02 -5.686765e-02 -5.576341e-02 -5.486892e-02 -5.411969e-02 -5.345507e-02 -5.282584e-02 -5.219572e-02 -5.153773e-02 -5.082846e-02 -5.004403e-02 -4.915985e-02 -4.815384e-02 -4.701086e-02 -4.572577e-02 -4.430362e-02 -4.275706e-02 -4.110258e-02 -3.935756e-02 -3.753905e-02 -3.566451e-02 -3.375322e-02 -3.182721e-02 -2.991087e-02 -2.802932e-02 -2.620618e-02 -2.446187e-02 -2.281281e-02 -2.127168e-02 -1.984825e-02 -1.854998e-02 -1.738230e-02 -1.634814e-02 -1.544739e-02 -1.467650e-02 ]
+  fx_phase full path irf_s(1:60) = [-4.124619e-02 -7.158500e-02 -9.352312e-02 -1.089722e-01 -1.192825e-01 -1.254085e-01 -1.281039e-01 -1.280498e-01 -1.258985e-01 -1.222511e-01 -1.176113e-01 -1.123549e-01 -1.067356e-01 -1.009236e-01 -9.505357e-02 -8.925944e-02 -8.368151e-02 -7.845063e-02 -7.366370e-02 -6.936712e-02 -6.555751e-02 -6.219821e-02 -5.924166e-02 -5.664680e-02 -5.438442e-02 -5.243148e-02 -5.076023e-02 -4.933017e-02 -4.808744e-02 -4.697169e-02 -4.592633e-02 -4.490671e-02 -4.388280e-02 -4.283604e-02 -4.175340e-02 -4.062214e-02 -3.942815e-02 -3.815801e-02 -3.680294e-02 -3.536206e-02 -3.384318e-02 -3.226065e-02 -3.063184e-02 -2.897385e-02 -2.730195e-02 -2.562989e-02 -2.397139e-02 -2.234137e-02 -2.075619e-02 -1.923253e-02 -1.778564e-02 -1.642773e-02 -1.516728e-02 -1.400919e-02 -1.295580e-02 -1.200774e-02 -1.116447e-02 -1.042419e-02 -9.783403e-03 -9.236549e-03 ]
   C5 self-test [-1 -0.5 1.05] -> ratio 1.050000 ; vs 0-pin: false ; vs 0.929477-pin: false
-FX_PHASE_PIN reader: 29 comment lines skipped, live rows found = 1
-FX_PHASE_PIN: WRITTEN (first R0 pin, appended) -- fxp_ratio = 0.000000, tol = 2.000e-02
-  fx_phase hump    = -0.014677 % @Q60
-  fx_phase trough  = -0.126850 % @Q8
+FX_PHASE_PIN reader: 33 comment lines skipped, live rows found = 2
+FX_PHASE_PIN: HOLDS -- fxp_ratio = 0.000000 within pinned 0.000000 +/- tol 2.000e-02
+  fx_phase hump    = -0.009237 % @Q60
+  fx_phase trough  = -0.128104 % @Q7
   fx_phase ratio   = 0.000000
   fx_phase pin     = 0.000000 (tol 2.000e-02)
   fx_phase verdict = true
   production ratios: R0 0.929477 / R2 0.769819 / R1 0.371863 (check_bk_var.m:175, check_bk.m:119)
-COMPARATOR P16 relative peak miss = 0.9039  (reference band 1e-02, 90x it) — TIER 3,
+COMPARATOR P16 relative peak miss = 0.9030  (reference band 1e-02, 90x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
         OBJECT MISMATCH, disclosed: the twin's is a NOMINAL TWI gap, production's a REAL
         exchange rate gap. The sign and phase legs are unaffected by that; the magnitude
         leg is not strictly comparable and is reported rather than leaned on.
 
 TWIN R0 employment (AU_N):
-  peak -0.187476 % @Q8
+  peak -0.203529 % @Q8
 WALL P11 employment MAGNITUDE : still UNAVAILABLE — ln_N under a 100bp eps_i is absent
         from both certified artefacts. But the leg is no longer BLIND: §1.-75's supply
         block gives the twin an unemployment rate, and unemployment IS certified.
 
 TWIN R0 unemployment gap (AU_U_GAP, pp — NEW at §1.-75):
-  peak +0.158484 pp @Q7 against a certified +0.3334 pp @Q11
+  peak +0.172315 pp @Q8 against a certified +0.3334 pp @Q11
 WALL P17 unemployment RISES on a tightening : true
-COMPARATOR P18 relative peak miss = 0.5247  (reference band 1e-02, 52x it) — TIER 3,
+COMPARATOR P18 relative peak miss = 0.4832  (reference band 1e-02, 48x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
         The unemployment response inherits the whole magnitude gap of the output
         response it is derived from, so this leg carries no independent information
@@ -135,7 +135,7 @@ COMPARATOR P18 relative peak miss = 0.5247  (reference band 1e-02, 52x it) — T
 WALL P12 sign: the certified u_gap peak is +0.3334 pp @Q11, so employment must FALL : true
 
 --- ATTRIBUTION OF THE MISS: which part is missing blocks, which is form change ---
-twin -1.313086 % vs certified -0.7276 % — the twin delivers 180.47% of the certified magnitude.
+twin -1.427270 % vs certified -0.7276 % — the twin delivers 196.16% of the certified magnitude.
 
 The twin has EXACTLY ONE monetary channel into consumption: the kind-ll component of
 the composite PAC target. The rate gap does not enter the error-correction term at all —
@@ -144,7 +144,7 @@ through au_c_tw_i * pe_i_gap, the forward-expectation leg Design II exists to pr
 Effective loading on AU_I_GAP(-1) in the host = h1_igap + au_c_tw_i*h2_igap = -1.622619e-03.
 
 The business-investment leg is where the twin's remaining monetary gap lives. The peak
-is -3.615289% against a certified -2.1568% — 167.62% of it. ⚠ THE ATTRIBUTION THAT STOOD HERE
+is -3.068874% against a certified -2.1568% — 142.29% of it. ⚠ THE ATTRIBUTION THAT STOOD HERE
 UNTIL §1.-97 WAS STALE AND IS CORRECTED AGAINST A MEASUREMENT. It read "NONE of that
 response comes from a rate channel ... THERE IS STILL NO TERM STRUCTURE IN THE TWIN"
 [superseded] — true when written at §1.-72/-73, false since §1.-74 built the financial
@@ -220,11 +220,11 @@ FORM CHANGE (the dd migration itself): NONE identified in this leg. The composit
 READ THIS RESULT AS: the harness works, the magnitude gap is fully accounted for by
 absent blocks, and the twin now passes parity on TWO dimensions rather than one —
 SIGN on four of five legs, and PHASE exact on NEITHER investment leg (business
-investment peaks Q10 against a certified Q11; dwelling Q6 against Q7). Phase is the
+investment peaks Q9 against a certified Q11; dwelling Q6 against Q7). Phase is the
 first parity dimension the twin has actually met, and it was not tuned for: the peak
 quarter is set by the EC speed, the AR lag and the expectation's persistence, all
 estimated on twin data with no reference to the certified answer. Consumption misses
-phase (Q18 vs Q10) and prices miss phase, both attributed above. It is NOT evidence for
+phase (Q15 vs Q10) and prices miss phase, both attributed above. It is NOT evidence for
 or against the dd form, and it is NOT conformance evidence for production (R6).
 
 
@@ -235,7 +235,7 @@ or against the dd form, and it is NOT conformance evidence for production (R6).
 --- THE THREE TIERS, SINCE §1.-120 (the principal's ruling, option C) ---
   TIER 1 STRUCTURAL (BLOCKS): sign of every peak, fx_ok, the direction legs : true
   TIER 2 PHASE      (BLOCKS): peak-quarter exactness, 4 legs               : false
-  TIER 3 MAGNITUDE  (COMPARATOR, NO FLAG): 7 of 7 legs outside the 1e-02 reference
+  TIER 3 MAGNITUDE  (COMPARATOR, NO FLAG): 6 of 7 legs outside the 1e-02 reference
     band; worst term structure at 133x the band. ⚠⚠ THE TWIN HAS NO BLOCKING TEST THAT ITS
     RESPONSES ARE THE RIGHT SIZE. That is what the ruling bought and it is disclosed
     here, at every read, rather than recorded once in a register entry.
@@ -246,10 +246,10 @@ or against the dd form, and it is NOT conformance evidence for production (R6).
   SIGN passes on ALL EIGHT legs — consumption, both investment legs, PRICES (§1.-75),
   employment, unemployment, the term structure and the exchange rate (fx_ok).
   MAGNITUDE, recomputed every run rather than asserted (twin as %% of certified):
-    consumption      180.47%%
-    business inv     167.62%%
-    dwelling          90.53%%
+    consumption      196.16%%
+    business inv     142.29%%
+    dwelling          99.60%%
     term struct      233.37%%
-    exchange rate      9.61%%
-    unemployment      47.54%%
-PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 7 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+    exchange rate      9.70%%
+    unemployment      51.68%%
+PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 6 of 7 TIER-3 COMPARATORS OUTSIDE BAND

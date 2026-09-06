@@ -4,7 +4,9 @@
 % NON-SOLVING AT THAT MULTIPLIER, which is a measurement, and only the L0 control can void a pass.
 %
 % THREE QUESTIONS, and the third is the one rule E never asked:
-%   S   B-b's SIGN. Rule E's null control moved the WRONG WAY — au_w_slack = 0 gives mean Y_GAP
+%   S   B-b's SIGN. Rule E's null control moved the WRONG WAY — au_w_slack = 0 (RETIRED, LADDER
+%       ROW 4a-B3; the multiplier family below now targets au_w_kappa, the FULL PV literal's
+%       loading, restated not re-argued) gave mean Y_GAP
 %       +0.04852 against the shipped +0.06330, so REMOVING the wage slack leg makes the boom
 %       SMALLER. Traced here at multipliers that can solve.
 %   R   B-c's REQUIRED STRENGTH. Rate loadings x25 pass T7; x5 do not. But all three loadings are
@@ -31,14 +33,14 @@ frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 T = 200; W7 = 41:200; T7_WALL = 0.01; T7_SHIPPED = 0.06330;
 
-SLACK = {'au_w_slack'};
+SLACK = {'au_w_kappa'};
 RATE  = {'au_c_tw_i', 'sigma_nm_w', 'a_ih_uc_w'};
 LOOP  = {'a_n_y_w', 'a_yh_y', 'a_yh_u', 'au_c_tw_y', 'au_c_tw_u'};
 ALLP  = [SLACK, RATE, LOOP];
 keep  = struct(); for k = 1:numel(ALLP), keep.(ALLP{k}) = pval(ALLP{k}); end
 
 frep('§1 THE PARAMETERS, read from the live compiled model (pval, never typed):\n');
-frep('  B-b  au_w_slack    = %+.10f   AU_U_GAP(-1) -> AU_WAGE_PC         [PORTED at P58]\n', keep.au_w_slack);
+frep('  B-b  au_w_kappa    = %+.10f   AU_PV_U/100 -> AU_WAGE_PC   [LADDER ROW 4a-B3, FULL PV]\n', keep.au_w_kappa);
 frep('  B-c  au_c_tw_i         = %+.10f   AU_I_GAP   -> AU_HH_TARGET         [IMPOSED, disclosed]\n', keep.au_c_tw_i);
 frep('       sigma_nm_w    = %+.10f   AU_RKB_GAP -> AU_IB_NM_TARGET  [PORT of -sigma_nm/uc_k_ss, P67C]\n', keep.sigma_nm_w);
 frep('       a_ih_uc_w     = %+.10f   AU_I_GAP   -> AU_IH_TARGET         [PORT of a_ih_uc/100]\n', keep.a_ih_uc_w);
@@ -53,10 +55,10 @@ frep('  the closure it buys, is this pass''s headline.\n\n');
 
 LEGS = { ...
   struct('id','L0', 'lab','SHIPPED (control)',            'fam','ctrl','nms',{{}},   'mode','mult','v',1), ...
-  struct('id','S0', 'lab','au_w_slack x 0',               'fam','S',   'nms',{SLACK},'mode','mult','v',0), ...
-  struct('id','S05','lab','au_w_slack x 0.5',             'fam','S',   'nms',{SLACK},'mode','mult','v',0.5), ...
-  struct('id','S2', 'lab','au_w_slack x 2',               'fam','S',   'nms',{SLACK},'mode','mult','v',2), ...
-  struct('id','S3', 'lab','au_w_slack x 3',               'fam','S',   'nms',{SLACK},'mode','mult','v',3), ...
+  struct('id','S0', 'lab','au_w_kappa x 0',               'fam','S',   'nms',{SLACK},'mode','mult','v',0), ...
+  struct('id','S05','lab','au_w_kappa x 0.5',             'fam','S',   'nms',{SLACK},'mode','mult','v',0.5), ...
+  struct('id','S2', 'lab','au_w_kappa x 2',               'fam','S',   'nms',{SLACK},'mode','mult','v',2), ...
+  struct('id','S3', 'lab','au_w_kappa x 3',               'fam','S',   'nms',{SLACK},'mode','mult','v',3), ...
   struct('id','R2', 'lab','rate loadings x 2',            'fam','R',   'nms',{RATE}, 'mode','mult','v',2), ...
   struct('id','R10','lab','rate loadings x 10',           'fam','R',   'nms',{RATE}, 'mode','mult','v',10), ...
   struct('id','R15','lab','rate loadings x 15',           'fam','R',   'nms',{RATE}, 'mode','mult','v',15), ...
@@ -105,7 +107,7 @@ for k = 1:numel(R)
              R(k).id, R(k).lab, R(k).fam);
     end
 end
-frep('  carried in from rule E (same device, L0 control reproduced): au_w_slack x5 and x25\n');
+frep('  carried in from rule E (same device, L0 control reproduced): au_w_kappa x5 and x25\n');
 frep('  NON-SOLVING; rate loadings x5 -> +0.02361; x25 -> +0.00787 (PASSES); au_taylor_u_r x3 -> +0.02150\n');
 
 g  = @(id) R(strcmp({R.id}, id));
@@ -121,7 +123,7 @@ frep('  P-F0  control: L0 = %+.5f vs WALL T7 +%.5f, |d| %.2e : %s\n', L0.yg, T7_
 sids = {'S0','S05','L0','S2','S3'}; smul = [0 0.5 1 2 3];
 sok = cellfun(ok_, sids); sy = cellfun(gv, sids);
 pF1 = all(diff(sy(sok)) > 0);
-frep('  P-F1  mean Y_GAP MONOTONICALLY INCREASING in the au_w_slack multiplier (solving legs only):\n');
+frep('  P-F1  mean Y_GAP MONOTONICALLY INCREASING in the au_w_kappa multiplier (solving legs only):\n');
 frep('        ');
 for k = 1:numel(sids)
     if sok(k), frep('x%-4g %+0.5f   ', smul(k), sy(k)); else, frep('x%-4g NON-SOLV   ', smul(k)); end

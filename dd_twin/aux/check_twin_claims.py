@@ -191,6 +191,13 @@ def twin_sources():
     out = []
     for ext in ('*.m', '*.mod'):
         for p in glob.glob(os.path.join(TWIN, '**', ext), recursive=True):
+            # 2026-09-06 (§1.-331 docs step): the M7 certificate probe (row 4b-M7) writes REGENERATED
+            # scratch copies of a block (mce_xcheck_*_native.mod) under dd_twin/probes/ on every run;
+            # their comment claims are the real block's, already adjudicated under the real path, and
+            # a hash keyed to an ephemeral file would go stale every run. Generated scratches are
+            # out of scope; they are gitignored and never a file of record.
+            if os.path.basename(p).startswith('mce_xcheck_') and p.endswith('_native.mod'):
+                continue
             rel = os.path.relpath(p, REPO)
             if '/+' in rel or '/simulation/' in rel or 'consumption_joint' in rel:
                 continue

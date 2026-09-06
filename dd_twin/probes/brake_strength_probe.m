@@ -43,7 +43,7 @@ T7_WALL = 0.01;                   % WALL T7's number, copied not re-derived
 T7_SHIPPED = 0.06330;             % tot_parking_report.txt:146, the control target
 
 % ------------------------------------------------------------------ the wiring, READ
-SLACK = {'au_w_slack'};
+SLACK = {'au_w_kappa'};
 RATE  = {'au_c_tw_i', 'sigma_nm_w', 'a_ih_uc_w'};
 SIG   = {'au_taylor_u_r'};
 ALLP  = [SLACK, RATE, SIG];
@@ -52,23 +52,23 @@ for k = 1:numel(ALLP), keep.(ALLP{k}) = pval(ALLP{k}); end
 
 frep('§1 THE BRAKES, read from the live compiled model (pval, never typed):\n');
 frep('  B-b  the wage Phillips slack leg\n');
-frep('    au_w_slack     = %+.10f   on AU_U_GAP(-1) in AU_WAGE_PC (pp class)\n', keep.au_w_slack);
+frep('    au_w_kappa     = %+.10f   on AU_PV_U/100 in AU_WAGE_PC (LADDER ROW 4a-B3, FULL PV)\n', keep.au_w_kappa);
 frep('  B-c  the demand-side rate loadings into the composite TARGETS\n');
 frep('    au_c_tw_i          = %+.10f   AU_I_GAP  -> AU_HH_TARGET\n', keep.au_c_tw_i);
 frep('    sigma_nm_w     = %+.10f   AU_RKB_GAP-> AU_IB_NM_TARGET\n', keep.sigma_nm_w);
 frep('    a_ih_uc_w      = %+.10f   AU_I_GAP  -> AU_IH_TARGET\n', keep.a_ih_uc_w);
 frep('  the SIGNAL, for the separator leg\n');
 frep('    au_taylor_u_r  = %+.10f   AU_U_GAP(-1) -> the Taylor rule\n', keep.au_taylor_u_r);
-allneg = keep.au_w_slack < 0 && keep.au_c_tw_i < 0 && keep.sigma_nm_w < 0 && ...
+allneg = keep.au_w_kappa > 0 && keep.au_c_tw_i < 0 && keep.sigma_nm_w < 0 && ...   % LADDER ROW 4a-B3: au_w_kappa's OWN sign flipped (the minus moved into the equation); every OTHER brake unaffected
          keep.a_ih_uc_w < 0 && keep.au_taylor_u_r < 0;
 frep('  every brake loading is NEGATIVE, so a multiplier > 1 STRENGTHENS it : %s\n\n', string(allneg));
 
 % ------------------------------------------------------------------ the legs
 LEGS = { ...
   struct('id','L0','lab','SHIPPED (control)',                'fam','control', 'nms',{{}},   'mult',1), ...
-  struct('id','L1','lab','au_w_slack x 5',                   'fam','B-b',     'nms',{SLACK},'mult',5), ...
-  struct('id','L2','lab','au_w_slack x 25',                  'fam','B-b',     'nms',{SLACK},'mult',25), ...
-  struct('id','L3','lab','au_w_slack = 0 (NULL control)',    'fam','B-b',     'nms',{SLACK},'mult',0), ...
+  struct('id','L1','lab','au_w_kappa x 5',                    'fam','B-b',     'nms',{SLACK},'mult',5), ...
+  struct('id','L2','lab','au_w_kappa x 25',                   'fam','B-b',     'nms',{SLACK},'mult',25), ...
+  struct('id','L3','lab','au_w_kappa = 0 (NULL control)',     'fam','B-b',     'nms',{SLACK},'mult',0), ...
   struct('id','L4','lab','rate loadings x 5',                'fam','B-c',     'nms',{RATE}, 'mult',5), ...
   struct('id','L5','lab','rate loadings x 25',               'fam','B-c',     'nms',{RATE}, 'mult',25), ...
   struct('id','L6','lab','au_taylor_u_r x 3 (signal only)',  'fam','signal',  'nms',{SIG},  'mult',3) };
@@ -177,7 +177,7 @@ elseif ~pE1
 elseif ~pE2
     verdict = 'B-b CONFIRMED';
     frep('  outcome 1: L2 passes T7. FINDINGS_D''s recommendation STANDS — step 3b builds B-b,\n');
-    frep('  with the significance of the au_w_slack estimate established FIRST.\n');
+    frep('  with the significance of the au_w_kappa estimate established FIRST.\n');
 elseif abs(L5.yg) < T7_WALL
     verdict = 'B-c — RECOMMENDATION REVISED';
     frep('  outcome 2: L2 fails and L5 passes. The FINDINGS_D recommendation is REVISED ON\n');

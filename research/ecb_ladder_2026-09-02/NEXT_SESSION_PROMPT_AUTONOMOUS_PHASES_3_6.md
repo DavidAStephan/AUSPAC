@@ -1,7 +1,7 @@
 # NEXT SESSION PROMPT — AUTONOMOUS RUN OF THE REMAINING PHASES (3, 4, 5, 6) OF THE ECB dd-FORM AUDIT LADDER, NO PAUSE FOR THE PRINCIPAL (written 2026-09-04 night after §1.-308..-311 under the TIERED workflow; RE-ENTRANT — every session starts here)
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
 <!-- twin (unchanged since row 2.4c; L35R restore): endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | COVERAGE 157/377 | UNADJUDICATED 0 | TOTALGAP 107 / INSIDE 18 | register §1.-324 | PHASE 3 PARKED (three consecutive REVERTs L31B/L34A/L35B) -->
-<!-- battery of record: L35R (the restore after the joint 3.1+3.2+3.3+1.3 stage L35B was REVERTED on clause 3, §1.-324; L35A ABORTED on its own guard, tag spent); next free tag family L36*; M4A reserved for the parked-phase measurement M4 -->
+<!-- battery of record: L37C (ladder row 4a-B3 LANDED, §1.-331: the twin's wage curve carries production's full 14-term pv_u_gap as AU_PV_U; endo 372→373, mod_sha1 6d584195df63→737d70bf9331; L37A/L37B ABORTED on the stage's own C-EQ/C-EQ2 wall, untracked); next free tag family L38* (L37D reserved for the closing pass) -->
 <!-- supersedes NEXT_SESSION_PROMPT_TRANCHE_D.md (its four rows are the first four rows of §C below) -->
 
 Launch as `claude --agent ladder-orchestrator` and paste everything below the rule as the first
@@ -96,22 +96,22 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 5a | M3 | 3 | measurement, one probe | — | twin + production eps_g exports/RER decomposition term by term (AU_XDD split vs the two AU_S_GAP legs); which term owns the exports sign; whether s_bar changes it | ✅ MEASURED §1.-322 (RUN 5): the exports leg is FX-owned in production, the twin misses the RER PATH; row 3.5 named+deferred |
 | 5b | R14 (principal) | 3 | ruling (NOT provisional — filed for the principal; runs in parallel, gates nothing) | — | clause 3's three questions | filed §1.-321 |
 | 5c | M4 | 3 (parked) | measurement, one production probe + one twin probe on a SCRATCH L35B clone (tag M4A) | — | the six-leg AU_S_GAP decomposition on eps_ustar / eps_pop_bar, twin vs production, cumulated form; which term owns the twin's −0.52; re-land condition (a) of §1.-324 | ✅ §1.-328 OUTCOME A |
-| 5f | M5 | 3 (parked) | measurement, twin CPI on permanent shocks | none — recommended by M4 | the absent b_ECM_pc CPI-LEVEL leg (prices.mod:1633-1636) and the AU_PQ_NM cost path on eps_ustar / eps_pop_bar | RECOMMENDED §1.-328 |
+| 5f | M5 | 3 (parked) | measurement, twin CPI on permanent shocks | none — recommended by M4 | the absent b_ECM_pc CPI-LEVEL leg (prices.mod:1633-1636) and the AU_PQ_NM cost path on eps_ustar / eps_pop_bar | spec filed, build in flight |
 | 5g | 3.3b | 3 (parked) | LIVE, rlong re-land | M5 + R18 | row 3.3's alpha_s_rlong·AU_RLONG_DIFF(-1) term on a measured/repaired CPI | RECOMMENDED §1.-328 |
 | 5h | 3.7 | 3 (parked) | LIVE, coverage row | principal | FX NFA leg (alpha_s_nfa = 0.000844) | RECOMMENDED §1.-328 |
 | 5d | 3.6 | 3 (parked) | LIVE (policy/employment) | Phase 3 PARKED | the eps_g policy-rate sign object (the Taylor input unemployment_gap_pp ← employment) that the now-correct FX block transmits into eps_g/exports_pct; re-land condition (b) | filed §1.-324 |
 | 5e | R16, R17 (principal) | 3 | rulings (NOT provisional) | — | R16: R8 membership after a carrier-removing revert (default: §1.-323 stands, block empty); R17: the FX_Q1_POS_PIN's first re-pin on a lagged-10y battery (inside R10-P's scope); re-land condition (c) | filed §1.-324 |
 | 6 | 3.3 | 3 | LIVE | S7 | part of the ONE joint stage 3.1+3.2+3.3 (+1.3), conditional on M3; acceptance test: eps_pibar_au/RER +0.9186 @Q16 via alpha_s_rlong, sign AND magnitude (band pre-stated) | ⛔ in the joint stage L35B, REVERTED with it (§1.-324); PARKED. Re-land conditions: (a) M4, (b) row 3.6, (c) R17 |
 | 7 | 3.4 | 3 | LIVE, full battery | 3.3 | attribution of exports/imports/RER/A7 movements; class-band block re-read and recorded; Check BR's T1 row CLOSED or its note true | PARKED-BEHIND (Phase 3, §1.-324) |
-| 8 | 4a-B3 | 4 | probe → LIVE | — | `pv_u_gap` loadings into the wage curve, or a measured omission | probe ✅ §1.-327 → LIVE L37A |
-| 9 | 4b-M6 | 4 | LIVE | 4a-B3 | `pv_u_gap_mce` analogue for the wage curve | |
+| 8 | 4a-B3 | 4 | probe → LIVE | — | `pv_u_gap` loadings into the wage curve, or a measured omission | ✅ §1.-331 L37C |
+| 9 | 4b-M6 | 4 | LIVE | none (4a-B3 landed) | `pv_u_gap_mce` analogue for the wage curve | |
 | 10 | 4b-M7 | 4 | certificate probe | — | native `model_consistent_expectations` cross-check on one block | ✅ §1.-330 M7A |
 | 11 | R1-P | 4 | ruling memo | S7 | R-B3(a) re-adjudicated on S7's numbers | |
 | 12 | 4b-M1 | 4 | LIVE | R1-P | R-B3(a) as ruled | |
 | 13 | 4b-M2 | 4 | LIVE | 4b-M1 | `FIN_DEFAULT` | |
 | 14 | 4b-M3 | 4 | LIVE | S7 | the UIP object under PF (= 3.2's object) | |
 | 15 | 4c-H1 | 4 | LIVE | — (M1–M3 all MEASURED §1.-318/-320/-322; UNBLOCKED) | hybrid generator mode (`opts.fin`, PAC rewrite skipped) | ✅ §1.-329 L36P |
-| 16 | 4c-H3 | 4 | LIVE, walls | none (4c-H1 landed §1.-329) | hybrid walls: sign ×8, `fx_ok`, R2 pin comparator | |
+| 16 | 4c-H3 | 4 | LIVE, walls | none (4c-H1 landed §1.-329) | hybrid walls: sign ×8, `fx_ok`, R2 pin comparator | spec filed, build pending |
 | 17 | R3-P → 1.8 | 1 | ruling memo → LIVE or disclosure | — | `beta_ct`: retry or disclosed renormalisation | ✅ R3-P §1.-312; 1.8 DISCLOSURE L33A §1.-317 |
 | 18 | 4d / R5 | 4 | production ticket | — | `omega_pibar` / Taylor principle: ticket P1 filed with the twin's evidence; `dynare/` untouched | ✅ TICKET P1 FILED §1.-325 (PRODUCTION_TICKET_P1_TAYLOR_PRINCIPLE.md); R5 stays the principal's |
 | 19 | 4a-B2 | 4 | disclosure only | — | RECORD as no-op for the shipped model (§1.-309); no build | ✅ RECORDED no-op §1.-325 |

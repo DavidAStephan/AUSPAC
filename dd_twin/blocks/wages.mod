@@ -27,9 +27,17 @@
 //   (1-lambda_w)  0.5021   -> au_w_prod_sr  on diff(AU_PROD_TR) — production's dln_prod IS the
 //                             labour-augmenting TREND (dln_lambdaN, :2676), not measured
 //                             productivity; §1.-76's fix already said so.
-//   kappa_w       289.8781 -> au_w_slack    = -kappa_w * pv_coef(b_u_gap) * 1e-4 on AU_U_GAP(-1)
-//                             (P55's derivation; own-state PV coefficient only — the other
-//                             eleven belief loadings are the belief-architecture row)
+//   kappa_w       289.8781 -> au_w_kappa    on AU_PV_U/100 in AU_WAGE_PC  [superseded
+//                             2026-09-05, LADDER ROW 4a-B3: au_w_slack (P55's own-state PV
+//                             coefficient, b_u_gap ONLY) is RETIRED. AU_PV_U now carries all
+//                             FOURTEEN of pv_u_gap's belief loadings (probe P4B3 MEASURED
+//                             the omission LIVE, register §1.-327); au_w_kappa = kappa_w
+//                             1:1, the /100 VISIBLE on AU_PV_U in the equation.]
+//   au_pi_ss      0.625    -> au_pi_ss (the deviation base for AU_PV_U's
+//                             (AU_PI_M(-1)-au_pi_ss) leg; already declared in
+//                             policy.mod/financial.mod/fiscal.mod, all at the SAME 0.625 --
+//                             Dynare's aggregate.m unions an identical duplicate parameter
+//                             declaration, so a fourth here is a no-op at build_joint time)
 //   lambda_rw     0.03     -> au_w_rw_gap   on diff(AU_RW_L(-1))   1:1 (S-3(e) at P55, now paid)
 //   lambda_rw_lvl 0.055    -> au_ecm_pac_w  on AU_RW_L(-1)         1:1 (name kept)
 //   gamma_w       0        -> no leg (DEAD in production)
@@ -76,6 +84,7 @@ AU_W
 AU_W_O
 AU_W_tmp
 AU_RW_L
+AU_PV_U
 ;
 
 varexo
@@ -83,6 +92,18 @@ varexo
 // referenced by any equation here, so it is no longer declared.
 AU_PQ_NM
 AU_U_GAP
+AU_G_GAP
+AU_S_GAP
+AU_S_GAP_LAG
+AU_YHAT_NM
+AU_QM_GAP
+AU_YHAT_NMK_GAP
+AU_YHAT_DW_GAP
+AU_I_GAP
+AU_PI_GAP
+AU_YHAT_US
+AU_PI_M
+AU_DPCOM
 AU_PROD_TR
 AU_PIBAR
 AU_IB_M
@@ -98,7 +119,8 @@ au_wage_tar_const
 au_ecm_pac_w
 au_w_pac_L1
 au_w_prod_sr
-au_w_slack
+au_w_kappa
+au_pi_ss
 au_w_anchor
 au_w_rw_gap
 au_w_hom
@@ -114,7 +136,8 @@ au_g_km
 au_ecm_pac_w = 0.055;
 au_w_pac_L1  = 0.4979;
 au_w_prod_sr = 0.5021;
-au_w_slack   = -0.0018;
+au_w_kappa  = 289.8781;
+au_pi_ss    = 0.625;
 au_w_anchor  = 0.5021;
 au_w_rw_gap  = 0.03;
 
@@ -155,13 +178,70 @@ model;
   [name='AU_RW_L']
   AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_TR - au_wage_tar_const;
 
+  // ⭑⭑⭑ LADDER ROW 4a-B3 (2026-09-06, STAGE_SPEC_4A_B3_PV_U_GAP.md; probe P4B3 MEASURED
+  // LIVE, register §1.-327 / ADJUDICATION_P4B3.md): production's pv_u_gap
+  // (au_pac.mod:2686-2691), the belief-companion VAR-PV literal for the unemployment gap,
+  // beta_w = 0.98, weight (1-beta_w) = 0.02, flow selector e_{u_gap}, NO ANCHOR PASSTHROUGH
+  // (build_pv_var.m:40,77) -> SS 0 (every twin gap -> 0, AU_PI_M -> au_pi_ss,
+  // AU_DPCOM -> 0). [superseded 2026-09-05, P55]: this REPLACES au_w_slack*AU_U_GAP(-1),
+  // the one-loading substitute that carried ONLY the b_u_gap term of the 14-term literal.
+  // RETIRED (au_w_kappa now carries kappa_w 1:1, the /100 VISIBLE on AU_PV_U below).
+  //
+  // FIVE BRIDGES, VISIBLE ON THE VARIABLE, the SAME set AU_PV_I/AU_PV_I_UIP carry: AU_S_GAP,
+  // AU_S_GAP_LAG /100 (twin PERCENT, production FRACTION b_s_gap/b_s_gap_lag); AU_U_GAP /100
+  // (twin pp, production FRACTION b_u_gap); AU_YHAT_US /100 (twin PERCENT copy, production
+  // FRACTION b_yhat_us, build_dbase.m:361); AU_DPCOM *100 (twin FRACTION, production PERCENT
+  // dln_pcom, build_dbase.m:939). NO BRIDGE on the other eight, ASSERTED AS AN ABSENCE:
+  // AU_G_GAP, AU_YHAT_NM, AU_QM_GAP, AU_YHAT_NMK_GAP, AU_YHAT_DW_GAP, AU_I_GAP, AU_PI_GAP,
+  // AU_PI_M (deviation only, no scale).
+  //
+  // piQ REFUSED: production's +0.000000108099*(piQ(-1)-pi_ss_au) leg (0.000124 % of
+  // Sigma|coef|) is a DATA blocker -- the twin's AU_PQ is au_cpi, not a non-mining VA
+  // deflator. Dropped, not zeroed-and-hidden -- exactly AU_PV_I's row 3.1 precedent.
+  //
+  // THE LIVE-VS-BELIEF SUBSTITUTION IS INHERITED, NOT INTRODUCED -- exactly what AU_PV_YH
+  // already does (consumption.mod:639-644): production's pv_u_gap reads the insulated b_*
+  // shadows; the twin carries none (Design II, Check C NC4), so AU_PV_U reads the twin's
+  // LIVE states of the same name.
+  //
+  // THE CARRIED TERM IS BIT-PRESERVED (Sec0's arithmetic, control C-EQ): twin LHS is
+  // diff(log(AU_W)) = pi_w/100; twin AU_U_GAP is pp, production u_gap is FRACTION
+  // (u_gap = AU_U_GAP/100). -kappa_w*0.063269927274*(AU_U_GAP(-1)/100)/100 =
+  // -kappa_w*0.063269927274*1e-4*AU_U_GAP(-1) = the retired au_w_slack*AU_U_GAP(-1) leg,
+  // IDENTICALLY -- the LIVE port changes only the presence of the other 13 terms.
+  //
+  // F2 DISCLOSURE (ADJUDICATION_P4B3.md, not a defect -- Check J's stated blind spot: "the
+  // coefficient is fine but the state never moves"): four of the twelve ported non-b_u_gap
+  // terms (AU_G_GAP, AU_QM_GAP, AU_YHAT_US, AU_DPCOM) had sd(bridged dv) = 0 on every shock
+  // P4B3 probed; movable mass on those shocks is 94.975 %, not the static 97.110 % Sec0
+  // computed off coefficient magnitude alone. AU_G_GAP is the frozen b_g_gap varexo slot
+  // (contributes 0 to any IRF by construction, PC3's object); the other three are a
+  // measured, not assumed, property of the probed shock set.
+  //
+  // NOT THIS ROW'S: pv_u_gap_mce (au_pac.mod:2694-2701, row 4b-M6, OPEN, untouched) and
+  // chi_i10y_pv (=0 since register §1.-57, dead, so i_10y is unaffected by this port).
+  [name='AU_PV_U']
+  AU_PV_U = -0.002509161331*AU_G_GAP(-1)
+          - 0.000009974103*(AU_S_GAP(-1)/100)
+          + 0.000119938592*(AU_S_GAP_LAG(-1)/100)
+          - 0.016875699368*AU_YHAT_NM(-1)
+          - 0.000238230171*AU_QM_GAP(-1)
+          - 0.000363464884*AU_YHAT_NMK_GAP(-1)
+          - 0.000580137262*AU_YHAT_DW_GAP(-1)
+          + 0.001151323567*AU_I_GAP(-1)
+          - 0.000092105146*AU_PI_GAP(-1)
+          + 0.063269927274*(AU_U_GAP(-1)/100)
+          - 0.001616209902*(AU_YHAT_US(-1)/100)
+          - 0.000002229259*(AU_PI_M(-1) - au_pi_ss)
+          - 0.000000694578*(100*AU_DPCOM(-1));
+
   // PRODUCTION'S WAGE PHILLIPS CURVE (au_pac.mod:2707), fraction/q. Not a PAC host: no
   // pac_expectation, no growth-neutrality correction — production has neither.
   [name='AU_WAGE_PC']
   diff(log(AU_W)) = au_w_pac_L1*diff(log(AU_W(-1)))
   + au_w_anchor*AU_PIBAR/100
   + au_w_prod_sr*diff(AU_PROD_TR)
-  + au_w_slack*AU_U_GAP(-1)
+  - au_w_kappa*(AU_PV_U/100)
   - au_w_rw_gap*diff(AU_RW_L(-1))
   - au_ecm_pac_w*AU_RW_L(-1)
   + au_wage_mspill*(diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)

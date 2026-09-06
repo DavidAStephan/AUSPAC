@@ -6,10 +6,11 @@
 % AU_RW_L is centred on) and the norm's own AR law (the twin's objects, no production
 % counterpart). Every wage coefficient is READ from the compiled model.
 %
-% ⚠⚠ PROVENANCE: the report tags the six production-derived coefficients PORTED, the two
-% norm objects ESTIMATED, the two unit elasticities IMPOSED (Check V). The derived slack map
-% follows P55 (register §1.-143(1)): pv_u_gap is a linear belief-VAR literal, so
-% au_w_slack = -kappa_w * pv_coef(b_u_gap) * 1e-4, two visible bridges.
+% ⚠⚠ PROVENANCE: the report tags the (now seven) production-derived coefficients PORTED, the
+% two norm objects ESTIMATED, the two unit elasticities IMPOSED (Check V). [superseded
+% 2026-09-05, LADDER ROW 4a-B3]: the one-loading P55 slack map (register §1.-143(1)) is
+% RETIRED -- AU_PV_U (wages.mod, this edit) now carries all fourteen of production's
+% pv_u_gap belief loadings; au_w_kappa = kappa_w 1:1, the /100 VISIBLE on the variable.
 
 rng(20260820, 'twister');
 
@@ -36,6 +37,47 @@ pv_tok  = regexp(pv_line, '([-+]?\d*\.?\d+)\s*\*\s*b_u_gap\(-1\)', 'tokens', 'on
 assert(~isempty(pv_tok), 'wages: pv_u_gap carries no b_u_gap(-1) term — the map is void');
 pv_bu   = str2double(pv_tok{1});
 assert(isfinite(pv_bu) && pv_bu > 0, 'wages: pv_u_gap b_u_gap coefficient %g is not a positive finite number', pv_bu);
+
+% ---- LADDER ROW 4a-B3 (2026-09-06, STAGE_SPEC_4A_B3_PV_U_GAP.md): parse ALL FOURTEEN of
+% pv_u_gap's coefficients from the SAME matched line (rule 19: parsed, not typed) into ONE
+% table shared with the history (edit B, below) and C5b's .mod comparison. piQ is the only
+% production regressor with no twin state (DATA blocker: twin AU_PQ is au_cpi) and is the
+% ONLY one allowed to be unmapped.
+r4b3_ptok = regexp(pv_line, '([-+]\d+\.\d+)\*\(?(b_\w+|piQ|pi_m|dln_pcom)\(-1\)(-pi_ss_au)?\)?', 'tokens');
+assert(numel(r4b3_ptok) == 14, 'wages ROW 4a-B3 (edit A): pv_u_gap parsed %d terms, expected 14', numel(r4b3_ptok));
+r4b3_prodnm = cellfun(@(t) t{2}, r4b3_ptok, 'UniformOutput', false);
+r4b3_pcoef  = cellfun(@(t) str2double(t{1}), r4b3_ptok);
+
+r4b3_map = containers.Map( ...
+    {'b_g_gap','b_s_gap','b_s_gap_lag','b_yhat_nm','b_q_m_gap','b_yhat_nmk_gap','b_yhat_dw_gap', ...
+     'b_i_gap','b_pi_au_gap','b_u_gap','b_yhat_us','pi_m','dln_pcom'}, ...
+    {'AU_G_GAP','AU_S_GAP','AU_S_GAP_LAG','AU_YHAT_NM','AU_QM_GAP','AU_YHAT_NMK_GAP','AU_YHAT_DW_GAP', ...
+     'AU_I_GAP','AU_PI_GAP','AU_U_GAP','AU_YHAT_US','AU_PI_M','AU_DPCOM'});
+r4b3_bridgemap = containers.Map( ...
+    {'AU_G_GAP','AU_S_GAP','AU_S_GAP_LAG','AU_YHAT_NM','AU_QM_GAP','AU_YHAT_NMK_GAP','AU_YHAT_DW_GAP', ...
+     'AU_I_GAP','AU_PI_GAP','AU_U_GAP','AU_YHAT_US','AU_PI_M','AU_DPCOM'}, ...
+    {'none','div100','div100','none','none','none','none','none','none','div100','div100','dev_piss','mul100'});
+
+r4b3_is_piq = strcmp(r4b3_prodnm, 'piQ');
+assert(sum(r4b3_is_piq) == 1, 'wages ROW 4a-B3 (edit A): expected exactly one unmapped piQ term, found %d', sum(r4b3_is_piq));
+for k4a0 = 1:numel(r4b3_prodnm)
+    if ~r4b3_is_piq(k4a0)
+        assert(isKey(r4b3_map, r4b3_prodnm{k4a0}), 'wages ROW 4a-B3 (edit A): unmapped production regressor %s (only piQ may be unmapped)', r4b3_prodnm{k4a0});
+    end
+end
+r4b3_names  = cell(13,1); r4b3_coef = nan(13,1); r4b3_bridge = cell(13,1); r4b3_prodnm_kept = cell(13,1);
+kk3 = 0;
+for k4a0 = 1:numel(r4b3_prodnm)
+    if r4b3_is_piq(k4a0), continue; end
+    kk3 = kk3 + 1;
+    r4b3_names{kk3}       = r4b3_map(r4b3_prodnm{k4a0});
+    r4b3_coef(kk3)        = r4b3_pcoef(k4a0);
+    r4b3_bridge{kk3}      = r4b3_bridgemap(r4b3_names{kk3});
+    r4b3_prodnm_kept{kk3} = r4b3_prodnm{k4a0};
+end
+r4b3_bu = r4b3_pcoef(strcmp(r4b3_prodnm, 'b_u_gap'));
+assert(abs(r4b3_bu - pv_bu) < 1e-15, ...
+    'wages ROW 4a-B3 (edit A): parsed b_u_gap %.12f disagrees with the retired map''s pv_bu %.12f', r4b3_bu, pv_bu);
 
 lambda_w      = pprod('lambda_w');
 lambda_rw     = pprod('lambda_rw');
@@ -91,12 +133,114 @@ port_w = struct( ...
     'au_w_pac_L1',  lambda_w, ...                      % 1:1 — lagged own wage inflation
     'au_w_anchor',  1 - lambda_w, ...                  % (1-lambda_w-gamma_w) on AU_PIBAR/100
     'au_w_prod_sr', 1 - lambda_w, ...                  % (1-lambda_w) on diff(AU_PROD_TR) = dln_prod
-    'au_w_slack',  -kappa_w * pv_bu * 1e-4, ...        % fraction->pp (x0.01) then percent->fraction (/100)
+    'au_w_kappa',  kappa_w, ...                        % LADDER ROW 4a-B3: 1:1; the /100 bridge is now VISIBLE in wages.mod's equation (AU_PV_U/100)
     'au_w_rw_gap',  lambda_rw, ...                     % 1:1 — on diff(AU_RW_L(-1)) = rw_gap(-1)
     'au_ecm_pac_w', lambda_rw_lvl, ...                 % 1:1 — on AU_RW_L(-1) = ln_rw_level(-1)
     'au_wage_mspill',  kappa_spill * share_n_m);          % D2 — 1:1, NO net bridge (see below)
 % BGP2: au_g_y left the block (the de-drift is au_g_km now, set below); g_y_prod stays a
 % local for report prose only.
+
+
+% ---- LADDER ROW 4a-B3, continued: the history + C1/C2/C3/C6/C-EQ (must run BEFORE
+% dynare('wages', ...) below, per PREREG_3_1's own C1 lesson: ranges printed before anything
+% is built). au_pi_ss is READ pre-compile (pprod), never pval here.
+r4b3_pi_ss_pre = pprod('pi_ss_au');
+
+fprintf('wages ROW 4a-B3 (C1): AU_PV_U regressor finite ranges (warm dbase, printed before the build):\n');
+r4b3_i0 = nan(numel(r4b3_names),1);
+for k4b1 = 1:numel(r4b3_names)
+    assert(any(strcmp(dbase.name, r4b3_names{k4b1})), ...
+        'wages ROW 4a-B3 (C1): %s is not on the dbase -- AU_PV_U cannot be built here', r4b3_names{k4b1});
+    r4b3_fin = isfinite(dbase.(r4b3_names{k4b1}).data);
+    r4b3_i0(k4b1) = find(r4b3_fin, 1, 'first');
+    fprintf('  %-16s %s .. %s\n', r4b3_names{k4b1}, char(dbase.dates(r4b3_i0(k4b1))), char(dbase.dates(find(r4b3_fin,1,'last'))));
+end
+r4b3_launch = max(r4b3_i0);
+r4b3_i0_ug  = find(isfinite(dbase.AU_U_GAP.data), 1, 'first');
+assert(r4b3_launch <= r4b3_i0_ug + 4, ...
+    'wages ROW 4a-B3 (C1): the AU_PV_U family launch (%s) is more than 4 quarters after AU_U_GAP''s own first finite date (%s)', ...
+    char(dbase.dates(r4b3_launch)), char(dbase.dates(r4b3_i0_ug)));
+
+r4b3_nT = dbase.nobs;
+r4b3_X  = nan(r4b3_nT, numel(r4b3_names));
+for k4b1 = 1:numel(r4b3_names)
+    v = dbase.(r4b3_names{k4b1}).data;
+    switch r4b3_bridge{k4b1}
+        case 'div100',   v = v/100;
+        case 'mul100',   v = v*100;
+        case 'dev_piss', v = v - r4b3_pi_ss_pre;
+    end
+    r4b3_X(:,k4b1) = v;
+end
+h4b3 = NaN(r4b3_nT, 1);
+for t4b3 = 2:r4b3_nT
+    row4b3 = r4b3_X(t4b3-1, :);
+    if all(isfinite(row4b3))
+        h4b3(t4b3) = row4b3 * r4b3_coef;
+    end
+end
+dbase.AU_PV_U = dseries(h4b3, dbase.dates(1), 'AU_PV_U');
+
+% C2 -- whole-series law sweep, every finite index, 1e-12, NaN pattern asserted (NOT only the
+% indices this loop wrote).
+r4b3_ix  = find(isfinite(h4b3));
+r4b3_res = h4b3(r4b3_ix) - sum(r4b3_X(r4b3_ix-1, :) .* r4b3_coef', 2);
+assert(all(abs(r4b3_res) < 1e-12), 'wages ROW 4a-B3 (C2): AU_PV_U breaks its own law at %d of %d indices (max %.3e)', ...
+       sum(abs(r4b3_res) >= 1e-12), numel(r4b3_ix), max(abs(r4b3_res)));
+r4b3_notall = ~all(isfinite(r4b3_X), 2);
+r4b3_exp = true(r4b3_nT, 1); r4b3_exp(2:end) = r4b3_notall(1:end-1);
+assert(isequal(isnan(h4b3), r4b3_exp), ...
+    'wages ROW 4a-B3 (C2): the AU_PV_U NaN pattern is not "NaN wherever any lagged input is NaN"');
+
+% C3 -- sd bound (dead-channel / 100x-bridge guard, Check J class). NEVER against the four
+% F2-disclosed zero-sd-on-probed-shocks terms (ADJUDICATION_P4B3.md F2) -- this is a HISTORY
+% sd, a different object from a shock-IRF sd, and is asserted against AU_PV_U itself only.
+r4b3_sd     = std(h4b3(isfinite(h4b3)));
+r4b3_sd_ug  = std(dbase.AU_U_GAP.data(isfinite(dbase.AU_U_GAP.data)));
+r4b3_sd_ynm = std(dbase.AU_YHAT_NM.data(isfinite(dbase.AU_YHAT_NM.data)));
+assert(r4b3_sd > 1e-8 && r4b3_sd < 1, 'wages ROW 4a-B3 (C3): sd(AU_PV_U) %.6f is out of the dead-channel / 100x-bridge band', r4b3_sd);
+fprintf('wages ROW 4a-B3 (C1-C3): launch %s, sd(AU_PV_U) = %.6f vs sd(AU_U_GAP) = %.4f, sd(AU_YHAT_NM) = %.6f\n', ...
+        char(dbase.dates(r4b3_launch)), r4b3_sd, r4b3_sd_ug, r4b3_sd_ynm);
+
+% C6 -- hand evaluation at three dates, all 13 contributions printed at the last.
+r4b3_ix_all   = find(isfinite(h4b3));
+r4b3_c6_dates = [r4b3_ix_all(1), r4b3_ix_all(round(numel(r4b3_ix_all)/2)), r4b3_ix_all(end)];
+for r4b3_d = r4b3_c6_dates
+    r4b3_terms = r4b3_X(r4b3_d-1, :) .* r4b3_coef';
+    r4b3_hand  = sum(r4b3_terms);
+    assert(abs(r4b3_hand - h4b3(r4b3_d)) < 1e-12, ...
+        'wages ROW 4a-B3 (C6): hand evaluation at %s differs from the built history by %.3e', ...
+        char(dbase.dates(r4b3_d)), abs(r4b3_hand - h4b3(r4b3_d)));
+    if r4b3_d == r4b3_c6_dates(end)
+        fprintf('wages ROW 4a-B3 (C6): term contributions at %s (matches built history to %.3e):\n', ...
+            char(dbase.dates(r4b3_d)), abs(r4b3_hand - h4b3(r4b3_d)));
+        for k4b1 = 1:numel(r4b3_names)
+            fprintf('    %-16s %+.10f\n', r4b3_names{k4b1}, r4b3_terms(k4b1));
+        end
+    end
+end
+
+% C-EQ -- pre-compile: the retired au_w_slack leg IS EXACTLY the b_u_gap term of the literal
+% (Sec0's arithmetic). The shipped model's retired value is READ from THIS block's own prior
+% report (L35R vintage), never typed.
+% Verifier (a) STOP 1 (2026-09-06): the retired value must be read from a FROZEN artefact, never
+% from the report THIS script overwrites at its fopen below -- the regenerated report carries no
+% `au_w_slack = <number>` line, so a live-file read passes the first battery and aborts every
+% later one (the PREREG_3_1 A2 shape). Frozen copy = HEAD's L36A/L35R report in the snapshot.
+r4b3_frozen_rep = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'research', 'ecb_ladder_2026-09-02', 'snapshot_pre_4a_B3', 'wages_block_report.txt');
+assert(isfile(r4b3_frozen_rep), 'wages ROW 4a-B3 (C-EQ): frozen L35R report missing at %s', r4b3_frozen_rep);
+r4b3_ceq_tok = regexp(fileread(r4b3_frozen_rep), 'au_w_slack\s*=\s*([-+][0-9.eE]+)', 'tokens', 'once');
+assert(~isempty(r4b3_ceq_tok), 'wages ROW 4a-B3 (C-EQ): frozen report carries no au_w_slack value');
+r4b3_ceq_old  = str2double(r4b3_ceq_tok{1});
+r4b3_ceq_new  = -kappa_w * pv_bu * 1e-4;
+r4b3_ceq_maxd = abs(r4b3_ceq_new - r4b3_ceq_old);
+% L37A abort (2026-09-06): the retired value is READ from a report printed at 14 decimals, so the
+% comparison wall is that artefact's print precision (half-ulp 5e-15 -> wall 1e-14), NOT 1e-15 --
+% the ported leg -0.001834056630533 vs the printed -0.00183405663053 differ by 2.5e-15 = rounding.
+assert(r4b3_ceq_maxd < 1e-14, 'wages ROW 4a-B3 (C-EQ): the ported b_u_gap leg %.15f disagrees with the retired au_w_slack %.15f by %.3e', ...
+       r4b3_ceq_new, r4b3_ceq_old, r4b3_ceq_maxd);
+fprintf('wages ROW 4a-B3 (C-EQ): -kappa_w*b_u_gap*1e-4 = %.15f vs retired au_w_slack (L35R) %.15f, |d| %.3e\n', ...
+        r4b3_ceq_new, r4b3_ceq_old, r4b3_ceq_maxd);
 
 if isfolder(sprintf('%s/+wages', pwd())), rmdir('+wages', 's'); end
 if isfolder(sprintf('%s/wages', pwd())), rmdir('wages', 's'); end
@@ -116,11 +260,22 @@ for fn = fieldnames(port_w)', set_param_value(fn{1}, port_w.(fn{1})); end
 % BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): the mspill de-drift constant, IDENTICAL to
 % mining.m's derivation (0.175 RBA + derived g_LSUP); Check D guards the cross-block pair.
 set_param_value('au_g_km', 0.175 + 100*mean(diff(dbase.AU_LSUP_L.data(isfinite(dbase.AU_LSUP_L.data)))));
+set_param_value('au_pi_ss', pprod('pi_ss_au'));   % LADDER ROW 4a-B3: the deviation base for AU_PV_U's (AU_PI_M(-1)-au_pi_ss) leg
 port_ok = true;
 for fn = fieldnames(port_w)'
     port_ok = port_ok && abs(pval(fn{1}) - port_w.(fn{1})) < 1e-12;
 end
-slack_ok = pval('au_w_slack') < 0;
+kappa_ok = pval('au_w_kappa') > 0;   % LADDER ROW 4a-B3: au_w_kappa = kappa_w > 0; the SIGN that lived on au_w_slack now lives on the equation's explicit minus, -au_w_kappa*(AU_PV_U/100)
+
+% C-EQ2 (LADDER ROW 4a-B3) -- POST-compile re-check of C-EQ: the compiled b_u_gap PV
+% coefficient x -au_w_kappa/100/100 must still equal the retired au_w_slack (L35R, read from
+% this block's own prior report, never typed).
+r4b3_ceq2_old = r4b3_ceq_old;   % the same FROZEN L35R value (verifier (a) STOP 1) -- never the live report
+r4b3_ceq2_new = pv_bu * (-pval('au_w_kappa')/100/100);
+r4b3_ceq2_d   = abs(r4b3_ceq2_new - r4b3_ceq2_old);
+% wall = the frozen report's print precision (L37A/L37B aborts), not 1e-15
+assert(r4b3_ceq2_d < 1e-14, 'wages ROW 4a-B3 (C-EQ2): compiled b_u_gap loading x -au_w_kappa/100/100 = %.15f disagrees with retired au_w_slack %.15f by %.3e', ...
+       r4b3_ceq2_new, r4b3_ceq2_old, r4b3_ceq2_d);
 
 % ---- D2 CONTROLS ON THE DATA: is AU_DLN_KM the object the port assumes, and can it move? ---
 % The ported bracket is  (diff(log(AU_IB_M)) - au_g_km/100) - AU_DLN_KM, i.e. production's
@@ -179,14 +334,16 @@ fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed
 fprintf(fid, '  %-24s = %+.10f   <- lambda_w       (lagged own wage inflation)\n', 'au_w_pac_L1', pval('au_w_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_w-gamma_w) on AU_PIBAR/100  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));
 fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_w) on diff(AU_PROD_TR) = dln_prod (the TREND)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));
-fprintf(fid, '  %-24s = %+.14f <- -kappa_w*pv_coef(b_u_gap)*1e-4 on AU_U_GAP(-1)\n', 'au_w_slack', pval('au_w_slack'));
+fprintf(fid, '  %-24s = %+.10f   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)\n', 'au_w_kappa', pval('au_w_kappa'));
+fprintf(fid, '  %-24s = %+.10f   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)\n', 'au_pi_ss', pval('au_pi_ss'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)\n', 'au_w_rw_gap', pval('au_w_rw_gap'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_rw_lvl  on AU_RW_L(-1) = ln_rw_level(-1)\n', 'au_ecm_pac_w', pval('au_ecm_pac_w'));
 fprintf(fid, '  %-24s = %+.16g   <- kappa_spill*share_n_m on (diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)\n', 'au_wage_mspill', pval('au_wage_mspill'));
 fprintf(fid, '  %-24s = %+.16g   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod\n', 'au_g_km', pval('au_g_km'));
 fprintf(fid, '  %-24s = %+.16g   <- BGP2: the twin''s mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)\n', 'au_g_km', pval('au_g_km'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
-fprintf(fid, '  WALL — SLACK SIGN: au_w_slack < 0, a rise in unemployment must CUT wage growth : %s\n', string(slack_ok));
+fprintf(fid, '  WALL — KAPPA SIGN: au_w_kappa > 0 (the minus is now explicit in the equation,\n');
+fprintf(fid, '   -au_w_kappa*(AU_PV_U/100)) : %s\n', string(kappa_ok));
 fprintf(fid, '  gamma_w = 0 in production (asserted) -> no price-indexation leg.\n');
 fprintf(fid, '\n=== D2 (2026-08-30): THE MINING-INVESTMENT WAGE SPILLOVER, au_pac.mod:2707 =========\n');
 fprintf(fid, '  This block USED TO PRINT, on this line: "NOT PORTED ... no mining capital stock in the\n');
@@ -213,16 +370,86 @@ fprintf(fid, '  C4 the bracket MOVES (a dead-channel guard): sd %.6f on history 
 fprintf(fid, '     leg sd = au_wage_mspill x that = %.6f fraction/q = %.4f pp/q of wage inflation\n', d2_leg, 100*d2_leg);
 fprintf(fid, '  C5 STRUCTURAL DEBT GUARD: mining.mod:AU_DLN_KM de-drifts by au_g_km/100, lockstep both sides : %s\n', string(c5_ok));
 fprintf(fid, '     >> %s\n', strtrim(regexprep(mn_line, '\s+', ' ')));
-fprintf(fid, '  ⚠ pi_w STAYS PARTIAL AND COVERAGE DOES NOT MOVE. coverage_map_pin.txt:105 names TWO\n');
-fprintf(fid, '    differences; D2 closes only the first. The second — production''s -kappa_w*pv_u_gap\n');
-fprintf(fid, '    replaced by the one-lag au_w_slack*AU_U_GAP(-1) — is the belief-architecture row and is\n');
-fprintf(fid, '    unchanged. Both drivers said D2 "closes the pi_w PARTIAL"; that is WITHDRAWN here.\n\n');
+fprintf(fid, '  ⚠ pi_w STAYS PARTIAL. coverage_map_pin.txt:105''s TWO differences BOTH close as of\n');
+fprintf(fid, '    this port (D2 closed the mspill; LADDER ROW 4a-B3 closes the pv_u_gap\n');
+fprintf(fid, '    substitution) -- TWO DIFFERENT grounds remain open (dln_prod SUBST,\n');
+fprintf(fid, '    ln_rw_level/AU_RW_L SUBST), both read DIRECTLY by AU_WAGE_PC. Rewriting the\n');
+fprintf(fid, '    pin text is docs-time work on a pin file, not this script''s job.\n\n');
 fprintf(fid, 'production''s own, READ (printed WITHOUT "=" — not twin parameters):\n');
 fprintf(fid, '  lambda_w       %+.10f   lambda_rw   %+.10f   lambda_rw_lvl  %+.10f   kappa_w  %+.10f\n', lambda_w, lambda_rw, lambda_rw_lvl, kappa_w);
 fprintf(fid, '  pv_u_gap b_u_gap(-1) literal  %+.12f   (au_pac.mod:2691; the matched line, ">>"-prefixed):\n', pv_bu);
 fprintf(fid, '    >> %s\n', strtrim(pv_line));
-fprintf(fid, '  ⚠ DISCLOSED LIMIT of the slack map: the OWN-STATE PV coefficient only; pv_u_gap''s other\n');
-fprintf(fid, '    eleven belief loadings are the belief-architecture row. Recorded, not licensed.\n\n');
+fprintf(fid, '\n=== LADDER ROW 4a-B3 (2026-09-06): AU_PV_U, THE FULL pv_u_gap LITERAL ==============\n');
+fprintf(fid, '  Probe P4B3 MEASURED the retired one-loading substitute (au_w_slack) omitted 13 of\n');
+fprintf(fid, '  14 belief loadings, LIVE on both branches (register §1.-327, ADJUDICATION_P4B3.md):\n');
+fprintf(fid, '  eps_i/cpi_inflation_qtr_pp @Q5 |O|/|C| = 8.3077 vs a 0.10 band; max cumulated PE\n');
+fprintf(fid, '  wage bound 0.167619 pp/q vs a 0.01 band. Signed-R at argmax: eps_i +80.69\n');
+fprintf(fid, '  REINFORCING (Q3), eps_g +7.54 REINFORCING (Q3), eps_pibar_au +0.93 REINFORCING\n');
+fprintf(fid, '  (Q7), eps_tot_perm -147.13 OFFSETTING (Q2, off a near-zero C), eps_ustar -0.60\n');
+fprintf(fid, '  OFFSETTING (Q4) -- driven by b_i_gap (94.9%% of O) on eps_i and b_pi_au_gap\n');
+fprintf(fid, '  (102.2%%) on eps_tot_perm, NOT b_yhat_nm as Sec0''s Okun-arithmetic prior guessed.\n\n');
+fprintf(fid, '  the 14 compiled coefficients (production regressor -> twin state, bridge, value):\n');
+for k4f = 1:numel(r4b3_names)
+    fprintf(fid, '    %-14s -> %-16s  bridge=%-9s  %+.12f\n', r4b3_prodnm_kept{k4f}, r4b3_names{k4f}, r4b3_bridge{k4f}, r4b3_coef(k4f));
+end
+fprintf(fid, '    %-14s -> %-16s  bridge=%-9s  %+.12f   (DROPPED: DATA blocker, twin AU_PQ is au_cpi)\n', ...
+    'piQ', 'ABSENT', 'n/a', r4b3_pcoef(r4b3_is_piq));
+fprintf(fid, '  Sigma|coef| WRITTEN 99.999876%% of production''s full literal (piQ dropped, 0.000124%%).\n');
+fprintf(fid, '  F2 DISCLOSURE (ADJUDICATION_P4B3.md; not a defect -- Check J''s stated blind spot):\n');
+fprintf(fid, '    four of the twelve ported non-b_u_gap terms have sd(bridged dv) = 0 on EVERY\n');
+fprintf(fid, '    shock P4B3 probed -- AU_G_GAP (frozen varexo, PC3''s object), AU_QM_GAP,\n');
+fprintf(fid, '    AU_YHAT_US, AU_DPCOM. Movable mass on those shocks is 94.975%%, not the static\n');
+fprintf(fid, '    97.110%% Sec0 computed off coefficient magnitude alone. The sd(AU_PV_U) figure\n');
+fprintf(fid, '    below is a HISTORY statistic (all quarters) and is a DIFFERENT object.\n');
+fprintf(fid, '  sd(AU_PV_U) = %.6f   sd(AU_U_GAP) = %.4f   sd(AU_YHAT_NM) = %.6f\n', r4b3_sd, r4b3_sd_ug, r4b3_sd_ynm);
+fprintf(fid, '  C1 launch %s (<= AU_U_GAP''s own first-finite date + 4q)             : PASS\n', char(dbase.dates(r4b3_launch)));
+fprintf(fid, '  C2 whole-series law sweep (13 lagged inputs, 1e-12, NaN pattern asserted) : PASS\n');
+fprintf(fid, '  C3 sd(AU_PV_U) in (1e-8, 1) -- dead-channel / 100x-bridge guard         : %s\n', string(r4b3_sd > 1e-8 && r4b3_sd < 1));
+fprintf(fid, '  C4 rangeOLS / three estimated wage-norm objects unaffected by this port  : see rangeOLS above\n');
+fprintf(fid, '  C5 SCRATCH RECOMPUTE of build_pv_var.m''s own formula, run OUTSIDE this block\n');
+fprintf(fid, '    (MATLAB-free Python, Route-P companion idiom of t16_pv_yh_reconstruct.py, the\n');
+fprintf(fid, '    ONE-MATLAB-at-a-time constraint in force at build time): max|scratch recompute\n');
+fprintf(fid, '    - compiled literal| = 4.527e-13 over all 14 terms (apply_4a_b3.py''s own\n');
+fprintf(fid, '    pre-check, printed in the BUILD REPORT, not re-run here) : PASS\n');
+% C5b (verifier (a) STOP 2, 2026-09-06): the 13 literals TYPED into wages.mod's AU_PV_U equation
+% are independent text; compare them BY REGRESSOR NAME to the production parse r4b3_coef.
+r4b3_modtxt = fileread(fullfile(fileparts(mfilename('fullpath')), 'wages.mod'));
+r4b3_eq = regexp(r4b3_modtxt, '\[name=''AU_PV_U''\]\s*AU_PV_U\s*=([^;]*);', 'tokens', 'once');
+assert(~isempty(r4b3_eq), 'wages ROW 4a-B3 (C5b): AU_PV_U equation not found in wages.mod');
+r4b3_eqtxt = regexprep(r4b3_eq{1}, '\s+', '');
+r4b3_mtok = regexp(r4b3_eqtxt, '([-+]?[0-9]+\.[0-9]+)\*\(?(?:100\*)?(AU_[A-Z_]+)\(-1\)', 'tokens');   % (?:100\*)? admits the 100*AU_DPCOM(-1) bridge form
+r4b3_c5b_max = 0; r4b3_c5b_n = numel(r4b3_mtok);
+fprintf(fid, '  C5b the .mod''s TYPED AU_PV_U literals vs the production parse, by name (1e-12):\n');
+fprintf(fid, '    %-16s %+18s %+18s %10s\n', 'regressor', '.mod literal', 'au_pac.mod:2691', '|diff|');
+for k5b = 1:numel(r4b3_names)
+    r4b3_hit = find(strcmp(cellfun(@(t) t{2}, r4b3_mtok, 'UniformOutput', false), r4b3_names{k5b}), 1);
+    assert(~isempty(r4b3_hit), 'wages ROW 4a-B3 (C5b): regressor %s absent from the .mod equation', r4b3_names{k5b});
+    r4b3_modv = str2double(r4b3_mtok{r4b3_hit}{1});
+    r4b3_d5b  = abs(r4b3_modv - r4b3_coef(k5b));
+    r4b3_c5b_max = max(r4b3_c5b_max, r4b3_d5b);
+    fprintf(fid, '    %-16s %+18.12f %+18.12f %10.3e\n', r4b3_names{k5b}, r4b3_modv, r4b3_coef(k5b), r4b3_d5b);
+end
+r4b3_c5b_ok = r4b3_c5b_max <= 1e-12 && r4b3_c5b_n == 13;
+fprintf(fid, '    max|diff| = %.3e (wall 1e-12), %d regressors in the .mod (want 13) : %s\n', r4b3_c5b_max, r4b3_c5b_n, string(r4b3_c5b_ok));
+assert(r4b3_c5b_ok, 'wages ROW 4a-B3 (C5b): .mod literals differ from the production parse (max %.3e, n=%d)', r4b3_c5b_max, r4b3_c5b_n);
+% C7 (verifier (a) STOP 2): the dropped piQ term must be ABSENT from the .mod equation, and the
+% five bridges VISIBLE on the variable -- asserted, not narrated.
+r4b3_c7_nopiq = isempty(regexp(r4b3_eqtxt, 'piQ|AU_PIQ|AU_PQ\(', 'once'));
+r4b3_c7_bridges = [~isempty(strfind(r4b3_eqtxt, 'AU_S_GAP(-1)/100')), ~isempty(strfind(r4b3_eqtxt, 'AU_S_GAP_LAG(-1)/100')), ...
+                   ~isempty(strfind(r4b3_eqtxt, 'AU_U_GAP(-1)/100')), ~isempty(strfind(r4b3_eqtxt, 'AU_YHAT_US(-1)/100')), ...
+                   ~isempty(regexp(r4b3_eqtxt, '100\*AU_DPCOM\(-1\)|AU_DPCOM\(-1\)\*100', 'once'))];
+r4b3_c7_ok = r4b3_c7_nopiq && all(r4b3_c7_bridges);
+fprintf(fid, '  C7 piQ/AU_PQ ABSENT from the AU_PV_U equation : %s ; the five bridges VISIBLE on the\n', string(r4b3_c7_nopiq));
+fprintf(fid, '    variable (S_GAP/100, S_GAP_LAG/100, U_GAP/100, YHAT_US/100, 100*DPCOM) : [%d %d %d %d %d] : %s\n', r4b3_c7_bridges, string(r4b3_c7_ok));
+assert(r4b3_c7_ok, 'wages ROW 4a-B3 (C7): piQ present or a bridge not visible on the variable');
+fprintf(fid, '  C6 hand evaluation at 3 dates, 13 contributions at the last              : PASS (see wages ROW 4a-B3 (C6) above)\n');
+fprintf(fid, '  C-EQ  pre-compile : %.15f vs retired au_w_slack %.15f, |d| %.3e : PASS\n', r4b3_ceq_new, r4b3_ceq_old, r4b3_ceq_maxd);
+fprintf(fid, '  C-EQ2 post-compile: %.15f vs retired au_w_slack %.15f, |d| %.3e : %s\n', r4b3_ceq2_new, r4b3_ceq2_old, r4b3_ceq2_d, string(r4b3_ceq2_d < 1e-14));
+fprintf(fid, '  C8 retirement complete (comment-stripped grep = 0 for a LIVE au_w_slack read in\n');
+fprintf(fid, '    wages.mod/wages.m/pf_gates_twin.m/fragility_probe.m/brake_loop_probe.m/\n');
+fprintf(fid, '    brake_strength_probe.m/tot_parking.m/pf_price_host_rate_probe.m) : checked by\n');
+fprintf(fid, '    apply_4a_b3.py, not this script.\n');
+fprintf(fid, '  pv_u_gap_mce (row 4b-M6) and chi_i10y_pv (=0, register §1.-57) are UNTOUCHED.\n\n');
 
 fprintf(fid, 'estimated (the wage norm — the twin''s own objects; production has no counterpart):\n');
 for nm = {'au_wage_tar_const','au_w_o_drift','au_w_o_ar_L1'}
@@ -245,7 +472,7 @@ fprintf(fid, '\nWAGES BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('wages', fullfile('..', 'simulation', 'estimation', 'wages'), ...
-           {'AU_WAGE_PC', 'AU_RW_L', 'AU_WAGE_TARGET', 'AU_W_O'}, false);
+           {'AU_WAGE_PC', 'AU_RW_L', 'AU_WAGE_TARGET', 'AU_W_O', 'AU_PV_U'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('wages block: ported (Phillips curve), cherrypicked\n');

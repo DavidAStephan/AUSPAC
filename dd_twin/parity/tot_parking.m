@@ -392,6 +392,7 @@ rw_ratio = @(q) (d_W(q) - d_PQ(q) - d_ptr(q)) / d_W(q);
 frep('\nWALL T6 DIAGNOSIS (§1.-78) — the residual is REPORTED, not explained away:\n');
 frep('        %6s %11s %11s %11s %11s\n', 'Q', 'dlogW', 'residual', 'resid/dlogW', 'dU_GAP pp');
 d_U = sim1.AU_U_GAP(rs).data - sim0.AU_U_GAP(rs).data;
+d_PVU = sim1.AU_PV_U(rs).data - sim0.AU_PV_U(rs).data;   % LADDER ROW 4a-B3: the PV analogue of d_U
 for q = unique(min([20 40 60 80 100 120 T], T))
     frep('        %6d %11.6f %11.3e %11.4f %11.6f\n', q, d_W(q), ...
          d_W(q) - d_PQ(q) - d_ptr(q), rw_ratio(q), d_U(q));
@@ -403,7 +404,7 @@ frep('        ⚠⚠ THE CAUSE IS THAT THE SLACK GAP NEVER CLOSES, AND THAT IS A
 frep('        AU_U_GAP diverges monotonically to %+.4f pp by Q%d and is still widening;\n', d_U(end), T);
 frep('        the output gap reaches %+.4f. The wage host loads a LEVEL of slack,\n', ...
      sim1.AU_Y_GAP(rs(end)).data - sim0.AU_Y_GAP(rs(end)).data);
-frep('        au_w_slack = %+.6f — legitimate, it is a Phillips curve and production''s\n', pval('au_w_slack'));
+frep('        au_w_kappa = %+.6f — legitimate, it is a Phillips curve and production''s\n', pval('au_w_kappa'));
 frep('        own form — but a Phillips curve is only well posed if the slack it reads\n');
 frep('        MEAN-REVERTS.\n');
 frep('        ⚠⚠ §1.-79 GAVE THE TWIN A TAYLOR RULE AND THE GAP STILL DOES NOT CLOSE — it\n');
@@ -423,7 +424,7 @@ frep('        exogenous to the shock. THE ATTRIBUTION MOVES FROM "no policy rule
 frep('        NAIRU is not structural" — §1.-76''s named debt, and its circularity result\n');
 frep('        bounds how it can be paid. Cumulated slack push on dlog W to\n');
 frep('        Q%d = %+.6f, against a T6 residual of %+.6f — the channel is an order of\n', ...
-     T, pval('au_w_slack')*sum(d_U), d_W(end) - d_PQ(end) - d_ptr(end));
+     T, -pval('au_w_kappa')/100*sum(d_PVU), d_W(end) - d_PQ(end) - d_ptr(end));
 frep('        magnitude larger than the miss, so it is amply able to account for it.\n');
 frep('        ⚠ §1.-78 DID NOT CREATE THIS. At §1.-77''s import elasticity the same defect\n');
 frep('        measured 3.443e-03 at Q142 — under the 5e-3 wall, and passing. Imposing the\n');

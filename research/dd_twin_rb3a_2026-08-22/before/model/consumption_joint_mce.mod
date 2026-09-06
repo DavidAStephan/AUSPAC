@@ -180,6 +180,7 @@ var
 	AU_PQ_TARGET
 	AU_PROD_TR
 	AU_PROP_H_REAL_GAP
+	AU_PV_U
 	AU_PV_YH
 	AU_P_C_L
 	AU_P_EN_L
@@ -713,6 +714,7 @@ parameters
 	au_w_ib
 	au_w_ib_m
 	au_w_ih
+	au_w_kappa
 	au_w_m
 	au_w_m_e
 	au_w_m_ne
@@ -730,7 +732,6 @@ parameters
 	au_w_sav_l
 	au_w_sav_p
 	au_w_sav_t
-	au_w_slack
 	au_w_ttb10
 	au_w_ttb11
 	au_w_ttb12
@@ -1570,13 +1571,13 @@ pac_pq_component1_pac_growth_neutrality_correction = 0.01160304415546853;
 au_ecm_pac_w = 0.055;
 au_w_anchor = 0.5021;
 au_w_hom = 1;
+au_w_kappa = 289.8781;
 au_w_o_ar_L1 = 0.2497497058518282;
 au_w_o_drift = 0.00628432132468822;
 au_w_pac_L1 = 0.4979;
 au_w_prod_sr = 0.5021;
 au_w_prod_tr = 1;
 au_w_rw_gap = 0.03;
-au_w_slack = -0.00183405663053253;
 au_wage_mspill = 0.007816;
 au_wage_tar_const = -5.404153594916449;
 au_ecm_pac_x = 0.3749;
@@ -2256,11 +2257,13 @@ model;
 	[blockname='',name='AU_RER_PQ_GAP']
 	AU_RER_PQ_GAP =  (AU_PCM_AUD_L-AU_PQ_NM_CYC)/100;
 	[blockname='',name='AU_W']
-	diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)+au_w_slack*AU_U_GAP(-1)-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;
+	diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)-au_w_kappa*AU_PV_U/100-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;
 	[blockname='',name='AU_RW_L']
 	AU_RW_L =  log(AU_W)-log(AU_PQ_NM)-AU_PROD_TR-au_wage_tar_const;
 	[blockname='',name='AU_W_O', rename='AU_W_tmp->AU_W_O']
 	AU_W_O =  res_AU_W_O+au_wage_tar_const+au_w_hom*log(AU_PQ_NM(-1))+au_w_prod_tr*AU_PROD_TR(-1);
+	[blockname='',name='AU_PV_U']
+	AU_PV_U =  (-0.002509161331)*AU_G_GAP(-1)-0.000009974103*AU_S_GAP(-1)/100+0.000119938592*AU_S_GAP_LAG(-1)/100-0.016875699368*AU_YHAT_NM(-1)-0.000238230171*AU_QM_GAP(-1)-0.000363464884*AU_YHAT_NMK_GAP(-1)-0.000580137262*AU_YHAT_DW_GAP(-1)+0.001151323567*AU_I_GAP(-1)-0.000092105146*AU_PI_GAP(-1)+0.063269927274*AU_U_GAP(-1)/100-0.001616209902*AU_YHAT_US(-1)/100-0.000002229259*(AU_PI_M(-1)-au_pi_ss)-0.000000694578*100*AU_DPCOM(-1);
 	[blockname='',name='AU_X']
 	diff(log(AU_X)) =  au_g_x/100+au_ecm_pac_x*AU_X_GAP(-1)+au_x_pac_L1*(diff(log(AU_X(-1)))-au_g_x/100)+au_x_us*AU_YHAT_US/100+au_x_fx*AU_S_GAP/100+au_x_qm_sr*diff(AU_QM_GAP)+au_x_ag_val*AU_X_AG_USE-AU_XDD*au_x_xdd+res_AU_X;
 	[blockname='',name='AU_X_O', rename='AU_X_tmp->AU_X_O']
