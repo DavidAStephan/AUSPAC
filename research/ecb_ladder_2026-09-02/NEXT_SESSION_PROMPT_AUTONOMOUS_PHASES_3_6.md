@@ -1,7 +1,7 @@
 # NEXT SESSION PROMPT — AUTONOMOUS RUN OF THE REMAINING PHASES (3, 4, 5, 6) OF THE ECB dd-FORM AUDIT LADDER, NO PAUSE FOR THE PRINCIPAL (written 2026-09-04 night after §1.-308..-311 under the TIERED workflow; RE-ENTRANT — every session starts here)
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
 <!-- twin (unchanged since row 2.4c; L35R restore): endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | COVERAGE 157/377 | UNADJUDICATED 0 | TOTALGAP 107 / INSIDE 18 | register §1.-324 | PHASE 3 PARKED (three consecutive REVERTs L31B/L34A/L35B) -->
-<!-- battery of record: L37C (ladder row 4a-B3 LANDED, §1.-331: the twin's wage curve carries production's full 14-term pv_u_gap as AU_PV_U; endo 372→373, mod_sha1 6d584195df63→737d70bf9331; L37A/L37B ABORTED on the stage's own C-EQ/C-EQ2 wall, untracked); next free tag family L38* (L37D reserved for the closing pass) -->
+<!-- battery of record: L38C (ladder row 4c-H3 LANDED, §1.-333: the HYBRID exhibit is WALLED — eight sign legs true vs certified R1 AND R2, fx_ok TRUE at the hybrid site, FX_Q1_POS_PIN | HY WRITTEN, FX_PHASE_PIN | HY DEFERRED under classification UNDECIDED (R19 filed for the principal); twin state unchanged endo 373 | exo 122 | param 738 | mod_sha1 737d70bf9331; L38A/L38B ABORTED in the new leg's own code on the backward-baseline/Binit compile ordering, untracked); next free tag family L39* (L38D reserved for the closing pass) -->
 <!-- supersedes NEXT_SESSION_PROMPT_TRANCHE_D.md (its four rows are the first four rows of §C below) -->
 
 Launch as `claude --agent ladder-orchestrator` and paste everything below the rule as the first
@@ -111,11 +111,11 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 13 | 4b-M2 | 4 | LIVE | 4b-M1 | `FIN_DEFAULT` | |
 | 14 | 4b-M3 | 4 | LIVE | S7 | the UIP object under PF (= 3.2's object) | |
 | 15 | 4c-H1 | 4 | LIVE | — (M1–M3 all MEASURED §1.-318/-320/-322; UNBLOCKED) | hybrid generator mode (`opts.fin`, PAC rewrite skipped) | ✅ §1.-329 L36P |
-| 16 | 4c-H3 | 4 | LIVE, walls | none (4c-H1 landed §1.-329) | hybrid walls: sign ×8, `fx_ok`, R2 pin comparator | spec filed, build pending |
+| 16 | 4c-H3 | 4 | LIVE, walls | none (4c-H1 landed §1.-329) | hybrid walls: sign ×8, `fx_ok`, R2 pin comparator | ✅ §1.-333 L38C |
 | 17 | R3-P → 1.8 | 1 | ruling memo → LIVE or disclosure | — | `beta_ct`: retry or disclosed renormalisation | ✅ R3-P §1.-312; 1.8 DISCLOSURE L33A §1.-317 |
 | 18 | 4d / R5 | 4 | production ticket | — | `omega_pibar` / Taylor principle: ticket P1 filed with the twin's evidence; `dynare/` untouched | ✅ TICKET P1 FILED §1.-325 (PRODUCTION_TICKET_P1_TAYLOR_PRINCIPLE.md); R5 stays the principal's |
 | 19 | 4a-B2 | 4 | disclosure only | — | RECORD as no-op for the shipped model (§1.-309); no build | ✅ RECORDED no-op §1.-325 |
-| 20 | 5.1 | 5 | LIVE, instruments | 4c-H3 | eight shocks × three regimes; cost-push and term-premium instruments built | |
+| 20 | 5.1 | 5 | LIVE, instruments | 4c-H3 | eight shocks × three regimes; cost-push and term-premium instruments built | none (4c-H3 landed §1.-333) |
 | 21 | 5.2 | 5 | table | 5.1 | twin D-style table with class bands; every OUTSIDE carries a cause (bands are WARNINGS) | |
 | 22 | 5.3 | 5 | docs | 5.2 | inherited vs own split; production tickets P1–P7, P14 filed | |
 | 23 | R6-P → 5.4 | 5 | ruling memo → walls | 5.3 | walls + guard sweep; versioned re-freeze (Check W to PASS on the NEW manifest, old archived) | |

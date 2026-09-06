@@ -1,0 +1,34 @@
+dd-twin PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).
+Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag L38A.
+run stamp: 2026-09-06 13:36:52
+
+PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).
+
+C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
+   (i)   build_joint_mce() with NO ARGS: written file byte-identical to the entry copy
+         of consumption_joint_mce.mod : true
+   (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : true
+   (iii) sidecar reads FORM fin-OFF : true
+         sidecar: PRODUCER hyb_monetary_irf | FORM fin-OFF | SOURCE mod_sha1 737d70bf9331 | ANCHOR off | built 2026-09-06T13:36:52
+   SEEN TO FAIL (not executed -- structural): inserting one space into the anchor line
+   at build_joint_mce.m's regexp would break (i) loudly, at the match itself.
+   C-H8 : true
+
+HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40 file=/Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint_hyb.mod
+
+C-H11 (the newline): hyb file's last byte is newline (E1's fix) : true | mce file bytes
+   unchanged by this build : true | C-H11 : true
+   SEEN TO FAIL: the L36P artefact on disk before E1 did not end in \n (verifier note).
+
+H IS READ (never typed): info.fin.H = 40 (want 40) | 'H = 40 quarters' line present : true
+RUN D's opt.leadrho IS READ (never typed) from financial_block_report.txt's Taylor
+  own-lag persistence line ('au_taylor_rho = 0.957600...'): leadrho = 0.957600
+
+COMPILE INVARIANTS: maximum_lead = 1 (want 1) | orig_maximum_endo_lead = 39 (want H-1=39)
+   AUX_ENDO_LEAD count = 38 (want H-2=38) | maximum_lag = 1 | PE_MCE_* count = 0 : true
+   invariants : true
+
+BASELINE, READ from twin_baseline: res_carry = 'hosts', res_window = 12, res_decay = 1,
+   trend true, eff_regime rba, rest_g bgp
+shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
+

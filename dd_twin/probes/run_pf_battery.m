@@ -25,6 +25,10 @@ try
     pf_e2_e3;
     cd(fullfile(root, 'model'));
     pf_gates_twin;
+    cd(fullfile(root, 'model'));
+    hyb_monetary_irf;   % ROW 4c-H3: LAST, because it compiles a different .mod. It restores
+                        % fin-OFF on exit (C-H9) and LEAVES consumption_joint_hyb.mod on disk
+                        % on purpose, so Check MF S4 cannot SKIP (E5).
 catch ME
     fprintf('PF BATTERY: ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off'));
 end

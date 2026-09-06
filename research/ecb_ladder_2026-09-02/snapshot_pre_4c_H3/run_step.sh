@@ -1,0 +1,68 @@
+#!/bin/zsh
+# run_step.sh <Pnn> — the full non-sealed step sequence under REORDER_RULE_R3:
+#   chain (run_pilot) -> PF battery -> RB3A -> shock battery -> phase attribution ->
+#   twin-object export -> equivalence battery. One MATLAB at a time. Logs in dd_twin/<Pnn>_*.log;
+#   a done-token in dd_twin/<Pnn>.done; tokens summarised at the end. Judge by report tokens.
+S=$1
+M=/Applications/MATLAB_R2026a.app/bin/matlab
+# T1 (§1.-233): derive the repo root from THIS script's location — the previous hardcoded
+# `cd /Users/davidstephan/Documents/AUSPAC` made a clean-checkout battery silently run
+# against the MAIN tree, which is exactly the defect the clean-checkout leg exists to catch.
+cd "$(dirname "$0")/.."
+rm -f dd_twin/$S.done
+$M -batch "run('dd_twin/run_pilot.m')"                    > dd_twin/${S}_pilot.log 2>&1
+$M -batch "run('dd_twin/probes/run_pf_battery.m')"        > dd_twin/${S}_pf.log 2>&1
+$M -batch "run('dd_twin/probes/run_rb3a_probe.m')"        > dd_twin/${S}_rb3a.log 2>&1
+$M -batch "run('dd_twin/parity/run_shock_battery.m')"     > dd_twin/${S}_sb.log 2>&1
+$M -batch "run('dd_twin/parity/run_phase_attribution.m')" > dd_twin/${S}_pa.log 2>&1
+$M -batch "addpath('dd_twin/aux'); export_twin_model_object" > dd_twin/${S}_export.log 2>&1
+$M -batch "run('dd_twin/parity/run_equivalence_battery.m')" > dd_twin/${S}_equiv.log 2>&1
+# ⭐⭐ THE BGP COHERENCE PROBE IS PART OF THE BATTERY (2026-09-01, G10 close-out; §1.-247).
+# WHY: the three balanced-growth walls (0.013 / 0.022 / 0.020) are the ENTIRE evidence for
+# exit criterion E3, and until now the probe that produces them was in NO automated path — so
+# the walls were only ever as fresh as the last time somebody remembered to run it. On
+# 2026-09-01 that gap was live: the report predated the whole session and the pack had to quote
+# it on an INFERENCE (the model is bit-identical to the one that produced it) rather than a
+# measurement. Re-running it turned out to change exactly one line, its run stamp -- but that
+# was luck, not a guarantee, and the next time it need not be.
+# ⛔ THIS IS THE SAME CLASS AS §1.-244: a check kept outside automation is a check that silently
+# goes stale, whether it lives in a prose driver (Check H) or in a human habit (this one).
+$M -batch "run('dd_twin/probes/run_bgp_coherence_probe.m')" > dd_twin/${S}_coherence.log 2>&1
+# ⭐⭐⭐ S1.3 (2026-09-01, register §1.-245) — THE GUARD SWEEP IS PART OF THE BATTERY.
+# WHY: until 2026-09-01 the sweep list lived only in the §E command block of a PROSE session
+# driver, so `check_identity_histories` (CHECK H) was in NO automated path at all and had been
+# FAILING for a day on a REAL .m/.mod replication defect while every other guard stayed green
+# (§1.-244 U1). run_guard_sweep.sh put the list in code; this puts the LIST IN THE BATTERY, so
+# a battery cannot be spent without the sweep being run and RECORDED in the .done token.
+# ⚠ IT RUNS LAST, AND THAT ORDERING IS LOAD-BEARING: every guard here reads a report that the
+# legs above regenerate, and U1 recorded a false alarm from reading `check_equivalence` while
+# the equivalence leg was still writing its token (trap 43's cousin — a report is evidence only
+# once the run that writes it has finished).
+# ⚠ The sweep STATES the state; it does not decide whether the state is acceptable. Guards that
+# are failing BY DESIGN (U and W between a landing and its re-pin) print and do not abort — so
+# this never gates a battery, it only makes the battery's guard state undeniable.
+zsh dd_twin/aux/run_guard_sweep.sh > dd_twin/${S}_guards.log 2>&1
+{
+echo "== $S TOKENS =="
+# ⭐⭐⭐ MTIME BESIDE EVERY TOKEN (2026-09-01, G10 PHASE 0; register §1.-245). TRAP 43 SAYS
+# "report mtimes are the only proof a gate ran", and until now this token block printed the
+# TOKEN and not the MTIME -- so a report that did NOT regenerate printed exactly like one that
+# did. MEASURED, on this very battery: `pf_monetary_irf`, `pf_e2_e3` and `pf_gates_twin`
+# DELIBERATELY REFUSE to run while pf_phase2 is not at PASS (pf_monetary_irf.m:30 asserts it --
+# correct behaviour, since a PF exhibit built on a terminal condition whose derivation is in
+# question would be a fabricated number). Their three tokens had therefore been printing
+# UNCHANGED across THREE consecutive batteries (T16A, U1A, G0A) from files last written at
+# 01:18-01:19, describing a PRE-T16 model -- including a "REGRESSION" claim that has not been
+# re-measured since. Nothing was hidden and nothing was wrong; the token block simply could not
+# show it. It can now: an old timestamp is visible at a glance.
+for f in blocks/consumption_block_report.txt blocks/prices_block_report.txt blocks/wages_block_report.txt blocks/policy_block_report.txt blocks/employment_block_report.txt blocks/dwelling_block_report.txt blocks/business_inv_block_report.txt blocks/mining_block_report.txt blocks/exports_block_report.txt blocks/imports_block_report.txt blocks/fiscal_block_report.txt blocks/financial_block_report.txt gates/pilot_gate_report.txt probes/bgp_coherence_probe_report.txt parity/monetary_irf_report.txt parity/tot_parking_report.txt parity/govt_shock_report.txt parity/cutover_package_report.txt probes/pac_host_probe_report.txt blocks/step5_belief_layer_report.txt probes/pf_phase0_report.txt probes/pf_phase2_report.txt parity/pf_monetary_irf_report.txt parity/pf_e2_e3_report.txt gates/pf_gates_twin_report.txt probes/rb3a_probe_report.txt parity/shock_battery_report.txt parity/phase_attribution_report.txt parity/equivalence_report.txt; do
+  printf "%-40s [%s] %s\n" "$f" "$(date -r dd_twin/$f '+%m-%d %H:%M' 2>/dev/null || echo '  MISSING  ')" "$(tail -1 dd_twin/$f | cut -c1-260)"
+done
+echo "-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and"
+echo "--   its token describes whatever model it was last written against (trap 43)."
+grep -h "ABORTED\|UNREGENERATED" dd_twin/${S}_*.log | head -5
+grep -h "terminal-condition fixed point" dd_twin/probes/pf_phase2_report.txt | head -1
+grep -h "endo " dd_twin/${S}_export.log | head -1
+echo "== $S GUARD SWEEP (dd_twin/aux/run_guard_sweep.sh; ${S}_guards.log) =="
+cat dd_twin/${S}_guards.log
+} > dd_twin/$S.done

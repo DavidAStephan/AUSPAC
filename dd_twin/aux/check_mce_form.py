@@ -177,6 +177,10 @@ def main():
             print(f"  ~ S4c WARN: no sidecar at {os.path.relpath(HYB_SIDECAR, REPO)} "
                   f"(a clean checkout has none; S4a/S4b stand alone)")
         s4_verdict = 'FAIL' if s4_fail else 'PASS'
+        s4_state = s4_verdict
+        if s4_fail:
+            fail = True
+            reasons.append('S4 hybrid FAIL: ' + '; '.join(s4_reasons))
         if s4_reasons:
             print(f"S4 (hybrid form guard): {s4_verdict} \u2014 {'; '.join(s4_reasons)}")
         else:
@@ -185,14 +189,16 @@ def main():
     else:
         print('S4 (row 4c-H1, additive): SKIPPED -- consumption_joint_hyb.mod does not exist '
               '(a clean checkout, or before this stage builds one)')
+        s4_state = 'SKIPPED'   # ROW 4c-H3 (E5a): SKIPPED stays exit 0 -- the T1 clean-clone leg
+                               # must stay green (S2's precedent).
 
     verdict = 'FAIL' if fail else 'PASS'
     print()
     if reasons:
-        print(f"CHECK MF (MCE form): {verdict} — {'; '.join(reasons)}")
+        print(f"CHECK MF (MCE form): {verdict} — {'; '.join(reasons)} [S4 hybrid: {s4_state}]")
     else:
         print(f"CHECK MF (MCE form): {verdict} — on-disk form ({disk_form}) matches the "
-              f"declared form of record")
+              f"declared form of record [S4 hybrid: {s4_state}]")
     return 1 if fail else 0
 
 

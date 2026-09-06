@@ -15,5 +15,12 @@
 # Format: regime | twin_q1_value | tol | production_q1_value
 # Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
 # after this apply -- never typed here.
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
+# are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
+# regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
+# per-line startsWith('HY ') with an assert of at most ONE live HY row.
+# The HY row is written by hyb_monetary_irf.m on its own first run -- never typed here.
 R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05
 PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05
+HY | -3.452700764920e-02 | 1.594e-09 | 3.735000e-05

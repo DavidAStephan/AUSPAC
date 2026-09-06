@@ -22,3 +22,9 @@
 (a) may a faithful port land on top of a known upstream (prices) defect, carrying the two RER legs as OPEN DEFECTs attributed to prices — spec §6 option (iii); and (b) the unresolved `equivalence_legs` "SIGN NOT LICENSED" why-note on both RER rows against the L35B prereg's sign-LICENSED treatment (spec §3 comparator note). Both are the principal's; a future re-land's clause 3 turns on (b).
 
 Gates rows 3.3b and (b)'s clause-3 treatment of the two RER legs; M5 is a measurement and is not gated.
+
+## R19 — FILED for the principal (2026-09-06, §1.-333; NO provisional ruling taken)
+
+**What the principal must decide for the HY `fx_phase` row.** Three live options, none takeable here: (a) rule the object a **decaying terminal artefact** and write the HY row at T=200 under §0's TERMINAL-ARTEFACT branch (gates, header records it guards the published peak sign *at this T*, future T changes re-pose it — the R17 class); (b) **amend the rule** (TERMINAL-1 amplitude arm, PHASE-2 hump floor) and re-run the four-run sweep as a new instrument row; (c) leave HY unpinned, in which case the hybrid exhibit ships permanently with one wall fewer than R0/PF. Note for (a): 0.261725 with tol 0.02 would pin an amplitude that is 8.8× the same model's AR-terminal value and 35× its T=400 value.
+
+Gates the HY row of fx_phase_pin.txt only; the hybrid exhibit ships with fx_phase_ok(HY) forced true and disclosed until ruled; R17 inherited by the HY row of fx_q1_pos_pin.txt; the R18 number collision (§1.-326 vs §1.-328) remains the principal's to renumber.

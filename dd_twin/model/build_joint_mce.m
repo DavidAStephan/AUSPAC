@@ -226,6 +226,10 @@ if opts.anchor
          'null result as a failure.']);
 end
 
+% ROW 4c-H3: 'hybrid' mode skips the `end;` re-append at :204, which is what terminates the
+% mce file with a newline -- so consumption_joint_hyb.mod ended without one. A NO-OP on the
+% 'mce' path, and C-H8's byte-identity is what says so.
+if ~endsWith(txt2, newline), txt2 = [txt2 newline]; end
 fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);
 
 % ⭐ LADDER ROW 4a-B7 (2026-09-04, E7's decision (C)): a SIDECAR provenance stamp beside the
