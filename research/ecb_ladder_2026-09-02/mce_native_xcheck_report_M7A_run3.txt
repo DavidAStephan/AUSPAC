@@ -1,0 +1,132 @@
+dd-twin MCE NATIVE XCHECK PROBE (M7A) -- ladder row 4b-M7: native Dynare 7.0 PAC/MCE vs the
+twin's hand-rolled m=1 recursion, host AU_IH / pac_ih
+STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_4B_M7_NATIVE_MCE_CERT.md
+PREREG research/ecb_ladder_2026-09-02/PREREG_4B_M7_NATIVE_MCE_CERT.md
+run stamp: 2026-09-06 06:53:46
+
+C5 (start) hashed 7 ASSERTED files (consumption_joint[_mce].mod, dynare/au_pac.mod, dwelling.mod + 3 includes) BEFORE any edit; 18 other block .mod files DISCLOSED only
+
+E1 SCRATCH DWELLING BLOCK -- one anchor edit, asserted to occur exactly once
+  anchor found once in dwelling.mod:296; scratch written to /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/mce_xcheck_dwelling_native.mod
+  R1: compile-time twin placed at /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/mce_xcheck_dwelling_native.mod (deleted at the end of E2, asserted)
+
+E2 COMPILE & EXTRACT (CWD = dd_twin/blocks/)
+  compiled; canonical triple re-asserted: dynatol.f=1.000e-09 dynatol.x=1.000e-12 maxit=200
+  parameter transport (dwelling.m:399-400 idiom, from consumption_joint_mce.mod literals, never typed): au_ecm_pac_ih=0.539700 au_ih_pac_L1=0.291000
+  R2: M_.pac.pac_ih.model_consistent_expectations AFTER pac.initialize('pac_ih') = true
+  alpha (M_.params(mce.alpha), natural order per the double-flip in +pac/+mce/parameters.m) = [-0.7513000000, 0.2910000000]
+  ec (au_ecm_pac_ih) = 0.5397000000  ar (au_ih_pac_L1) = 0.2910000000  beta (au_beta_discount_ih) = 0.9800000000
+  A(1) = 1+alpha1+alpha2 = 0.5397000000  vs ec = 0.5397000000  (exact-A1 identity): true
+
+C2 alpha PROVENANCE: M_.params(mce.alpha) = [-0.7513000000000001, 0.291]; independent flip(a2alpha([ec;ar])) = [0.291, -0.7513000000000001] : bit-equal false
+  NOTE: the probe's E4/E5 arm math uses the SPEC-DERIVED closed form (alpha1=ec-ar-1,
+  alpha2=ar), matched against the ACTUAL M_.params ordering established above by the
+  exact-A1 identity check, not against this independent recompute -- disclosed either way.
+
+  components: dd=AU_IH_O (endo_var index 2), ll=AU_IH_HAT (endo_var index 7)
+  cc (dd component AU_IH_O growth_neutrality_param_index) = -0.0068778881
+
+  native generated text (write_pac_mce_expectations, informational):
+    dd (AU_IH_O): -mce_alpha_pac_ih_1*(au_beta_discount_ih^1)*pe_ih_o(1)-mce_alpha_pac_ih_2*(au_beta_discount_ih^2)*pe_ih_o(2)+(1+mce_alpha_pac_ih_1+mce_alpha_pac_ih_2)*(diff(AU_IH_O)-(mce_alpha_pac_ih_2*au_beta_discount_ih^2)*diff(AU_IH_O(1)))
+    dd GN correction: pac_ih_component1_pac_growth_neutrality_correction*diff(AU_IH_O(-1))
+    ll (AU_IH_HAT): -mce_alpha_pac_ih_1*(au_beta_discount_ih^1)*pe_ih_hat(1)-mce_alpha_pac_ih_2*(au_beta_discount_ih^2)*pe_ih_hat(2)+(1+mce_alpha_pac_ih_1+mce_alpha_pac_ih_2)*(1+mce_alpha_pac_ih_1*au_beta_discount_ih^1+mce_alpha_pac_ih_2*au_beta_discount_ih^2)*AU_IH_HAT
+
+R1 compile-time twin deleted from dd_twin/blocks/: true
+
+E3 PARAMETER TRANSPORT, asserted against consumption_joint_mce.mod's own literals (READ, never typed)
+  au_ecm_pac_ih literal = 0.539700  au_ih_pac_L1 literal = 0.291000 (consumption_joint_mce.mod)
+  E2-compiled ec matches literal: true ; ar matches literal: true ; au_beta_discount_ih == 0.98 (beta_pac): true
+
+E4 LEG A -- backward substitution, 5 arms, on the twin's PF-of-record no-shock and eps_i paths
+  dynatol triple immediately before the no-shock PF re-solve: f=1.499e-07 x=1.000e-12 maxit=200 (C7)
+  no-shock re-solve reproduces the setup path: max|d|=0.000e+00 relres=1.241e-15 : true
+  dynatol triple immediately before the eps_i PF solve: f=1.499e-07 x=1.000e-12 maxit=200 (C7)
+  eps_i PF solve: relres=3.557e-10 converged=true : true
+
+  R6 settling: rho(full)=0.4568 rho(ar=0)=0.4511 ; rho^NPAD(full)=8.806e-69 rho^NPAD(ar=0)=7.135e-70 (NPAD=200)
+
+  path      max|ARM4-0|      max|S1|      max|S2|      max|S3|      max|S4|   max|WEDGE|
+  noshock     6.325e-03    7.040e-05    1.502e-03    0.000e+00    1.157e-02    1.313e-02
+  epsi        6.147e-03    7.040e-05    1.541e-03    0.000e+00    1.157e-02    1.312e-02
+  FLOOR_A (k=8) = 2.555e-17   FLOOR_A (k=16) = 5.110e-17   prediction 1 (ARM4==ARM0 within floor) on both paths: false
+
+C1 MIS-TRANSCRIPTION (R5: alpha2 is identically 0 in ARM4 by construction -- alpha1 perturbed
+   instead, the coefficient ARM4 actually carries) -- prediction 1 must FAIL here
+  noshock  max|ARM4(bad)-ARM0| = 6.324e-03 (vs FLOOR_A(16) = 5.110e-17)
+  epsi     max|ARM4(bad)-ARM0| = 6.147e-03 (vs FLOOR_A(16) = 5.110e-17)
+  C1 (the negative control DOES fail prediction 1): true
+
+C3 ADDITIVITY (swept Q1..Q400, both paths): worst = [6.325e-03, 6.147e-03] vs FLOOR_A(16)=5.110e-17 : false
+
+C4 COMMON DRIVING PATH: ARM0/ARM4 read the identical AU_IH_TARGET array object on both paths (by
+   construction -- no copy/perturb path exists in this code) : true
+
+C6 TOLERANCE RUNG: |Prediction-1 residual at NPAD=200| - |at NPAD=400| worst = 0.000e+00 (< FLOOR_A(8)=2.555e-17) : true
+
+PREDICTION 5 (closed form / gOwn cross-check): pf_termpe gOwn(AU_IH) = 0.5560 %/q ; predicted 0.557 %/q
+  within +/-10%: true
+
+  noshock  |S1|/|WEDGE| = 0.0054 (pred [0.005,0.10])  |S2|/|WEDGE| = 0.1145 (pred >=0.50)
+  epsi     |S1|/|WEDGE| = 0.0054 (pred [0.005,0.10])  |S2|/|WEDGE| = 0.1174 (pred >=0.50)
+
+E5 LEG B (in vivo) -- native Z recursion spliced into a scratch joint model
+  scratch written to /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/mce_xcheck_joint_native.mod; Z* (derived terminal pin) = 3.980394e-03
+  C8: 1 text line(s) differ (one logical equation, wrapped) : true ; no /100 or *100 introduced : true
+
+  compile/solve error -- LEG B REFUSED, disclosed: Unable to perform assignment because the size of the left side is 377-by-402 and the size of the right side is 376-by-402.
+
+  compile-time joint scratch deleted from dd_twin/model/: true
+
+  MCE variant (shipped, consumption_joint_mce) RECOMPILED so the working model is the shipped one
+
+LEG B: compile/solve error -- LEG B REFUSED, disclosed: Unable to perform assignment because the size of the left side is 377-by-402 and the size of the right side is 376-by-402.
+
+C5 (end) mod_sha1 unchanged, and Check MF PASS
+  /Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint_mce.mod 2dcf89807b48 -> 2dcf89807b48 : true
+  /Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint.mod 6d584195df63 -> 6d584195df63 : true
+  /Users/davidstephan/Documents/AUSPAC/dynare/au_pac.mod                 81152876c356 -> 81152876c356 : true
+  /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/dwelling.mod       b30ae9bd2b3a -> b30ae9bd2b3a : true
+  /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/belief_core_decl.inc a2e4e0e1fcf7 -> a2e4e0e1fcf7 : true
+  /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/belief_core_vals.inc fc57dc552764 -> fc57dc552764 : true
+  /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/belief_core_eqns.inc ff80c292d314 -> ff80c292d314 : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) business_inv.mod                         74dc0d169a4c -> 74dc0d169a4c : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) business_inv_m_design2.mod               0cbd8b7f6441 -> 0cbd8b7f6441 : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) business_inv_nm_design2.mod              e8de4ca79271 -> e8de4ca79271 : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) consumption.mod                          03606876935c -> 03606876935c : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) consumption_design2.mod                  ba76076a202a -> ba76076a202a : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) employment.mod                           aa1530862181 -> aa1530862181 : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) employment_nm_design2.mod                1c63e66b07b4 -> 1c63e66b07b4 : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) exports.mod                              f382012793c2 -> f382012793c2 : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) financial.mod                            5f8bbf8d755d -> 5f8bbf8d755d : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) fiscal.mod                               a6f3b946778c -> a6f3b946778c : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) housing_inv_design2.mod                  1bb555aa3488 -> 1bb555aa3488 : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) imports.mod                              b74956cc2e84 -> b74956cc2e84 : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) mining.mod                               f00b4136da6f -> f00b4136da6f : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) pQ_nm_design2.mod                        99c98394badd -> 99c98394badd : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) policy.mod                               483a410b343d -> 483a410b343d : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) prices.mod                               b3eeffa3316d -> b3eeffa3316d : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) supply.mod                               849f5c1b12f9 -> 849f5c1b12f9 : true
+  DISCLOSED (not asserted; concurrent 4a-B3 build) wages.mod                                50370d103f90 -> 50370d103f90 : true
+  check_mce_form.py exit=0 : true
+CHECK MF -- consumption_joint_mce.mod FORM guard (row 4a-B7)
+  on-disk AU_I10Y_GAP line : AU_I10Y_GAP =  au_i10y_i0*AU_I_GAP+au_i10y_i1*AU_I_GAP(-1)+res_AU_I10Y;
+  derived on-disk form     : fin-OFF
+  declared form of record  : fin-OFF (FIN_DEFAULT in build_joint_mce.m:62, read by regex, never typed)
+  + S1 PASS: on-disk form matches the declared form of record (fin-OFF)
+  sidecar present          : PRODUCER pf_exhibit_setup | FORM fin-OFF | SOURCE mod_sha1 6d584195df63 | ANCHOR off | built 2026-09-06T06:53:47
+  + S2 PASS: sidecar FORM matches the derived on-disk form
+  S3 (informational) git hash-object : 2dcf89807b482ae4fde97987e0f2308d6fb7511b
+  S3 (informational) HEAD blob hash  : 2dcf89807b482ae4fde97987e0f2308d6fb7511b
+
+S4 (row 4c-H1, additive) -- consumption_joint_hyb.mod HYBRID form guard:
+  on-disk AU_I10Y_GAP line : AU_I10Y_GAP =  (1/40)*(AU_I_GAP+AU_I_GAP(+1)+AU_I_GAP(+2)+AU_I_GAP(+3)+AU_I_GAP(+4)+AU_I_GAP(+5)+AU_I_GAP(+6)+AU_I_GAP(+7)+AU_I_GAP(+8)+AU_I_GAP(+9)+AU_I_GAP(+10)+AU_I_GAP(+11)+AU_I_GAP(+12)+AU_I_GAP(+13)+AU_I_GAP(+14)+AU_I_GAP(+15)+AU_I_GAP(+16)+AU_I_GAP(+17)+AU_I_GAP(+18)+AU_I_GAP(+19)+AU_I_GAP(+20)+AU_I_GAP(+21)+AU_I_GAP(+22)+AU_I_GAP(+23)+AU_I_GAP(+24)+AU_I_GAP(+25)+AU_I_GAP(+26)+AU_I_GAP(+27)+AU_I_GAP(+28)+AU_I_GAP(+29)+AU_I_GAP(+30)+AU_I_GAP(+31)+AU_I_GAP(+32)+AU_I_GAP(+33)+AU_I_GAP(+34)+AU_I_GAP(+35)+AU_I_GAP(+36)+AU_I_GAP(+37)+AU_I_GAP(+38)+AU_I_GAP(+39))+res_AU_I10Y;
+  + S4a PASS: AU_I10Y_GAP matches FORM_A_PAT (the Form-A EH average)
+  + S4b PASS: no PE_MCE_ token (the m=1 PAC rewrite was correctly skipped)
+  sidecar present          : PRODUCER hybrid_exhibit_probe | FORM Hybrid | SOURCE mod_sha1 6d584195df63 | ANCHOR off | built 2026-09-06T06:42:46
+  + S4c PASS: sidecar reads FORM Hybrid
+S4 (hybrid form guard): PASS — consumption_joint_hyb.mod is Form-A + PAC-rewrite-free, ADDITIVE ONLY (does not affect Check MF's verdict below)
+
+CHECK MF (MCE form): PASS — on-disk form (fin-OFF) matches the declared form of record
+
+CONTROLS (C1..C8, E2/E3 asserts) all pass : false
+MCE NATIVE XCHECK PROBE (M7A): MEASURED (wedge disclosed) -- FAIL on C2: 1.0423

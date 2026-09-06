@@ -105,7 +105,7 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 7 | 3.4 | 3 | LIVE, full battery | 3.3 | attribution of exports/imports/RER/A7 movements; class-band block re-read and recorded; Check BR's T1 row CLOSED or its note true | PARKED-BEHIND (Phase 3, §1.-324) |
 | 8 | 4a-B3 | 4 | probe → LIVE | — | `pv_u_gap` loadings into the wage curve, or a measured omission | probe ✅ §1.-327 → LIVE L37A |
 | 9 | 4b-M6 | 4 | LIVE | 4a-B3 | `pv_u_gap_mce` analogue for the wage curve | |
-| 10 | 4b-M7 | 4 | certificate probe | — | native `model_consistent_expectations` cross-check on one block | |
+| 10 | 4b-M7 | 4 | certificate probe | — | native `model_consistent_expectations` cross-check on one block | ✅ §1.-330 M7A |
 | 11 | R1-P | 4 | ruling memo | S7 | R-B3(a) re-adjudicated on S7's numbers | |
 | 12 | 4b-M1 | 4 | LIVE | R1-P | R-B3(a) as ruled | |
 | 13 | 4b-M2 | 4 | LIVE | 4b-M1 | `FIN_DEFAULT` | |

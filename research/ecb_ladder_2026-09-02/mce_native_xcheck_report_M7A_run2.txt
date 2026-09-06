@@ -1,0 +1,72 @@
+dd-twin MCE NATIVE XCHECK PROBE (M7A) -- ladder row 4b-M7: native Dynare 7.0 PAC/MCE vs the
+twin's hand-rolled m=1 recursion, host AU_IH / pac_ih
+STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_4B_M7_NATIVE_MCE_CERT.md
+PREREG research/ecb_ladder_2026-09-02/PREREG_4B_M7_NATIVE_MCE_CERT.md
+run stamp: 2026-09-06 06:51:38
+
+C5 (start) hashed 7 ASSERTED files (consumption_joint[_mce].mod, dynare/au_pac.mod, dwelling.mod + 3 includes) BEFORE any edit; 18 other block .mod files DISCLOSED only
+
+E1 SCRATCH DWELLING BLOCK -- one anchor edit, asserted to occur exactly once
+  anchor found once in dwelling.mod:296; scratch written to /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/mce_xcheck_dwelling_native.mod
+  R1: compile-time twin placed at /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/mce_xcheck_dwelling_native.mod (deleted at the end of E2, asserted)
+
+E2 COMPILE & EXTRACT (CWD = dd_twin/blocks/)
+  compiled; canonical triple re-asserted: dynatol.f=1.000e-09 dynatol.x=1.000e-12 maxit=200
+  R2: M_.pac.pac_ih.model_consistent_expectations AFTER pac.initialize('pac_ih') = true
+  alpha (M_.params(mce.alpha), natural order per the double-flip in +pac/+mce/parameters.m) = [-0.9000000000, 0.1000000000]
+  ec (au_ecm_pac_ih) = 0.2000000000  ar (au_ih_pac_L1) = 0.1000000000  beta (au_beta_discount_ih) = 0.9800000000
+  A(1) = 1+alpha1+alpha2 = 0.2000000000  vs ec = 0.2000000000  (exact-A1 identity): true
+
+C2 alpha PROVENANCE: M_.params(mce.alpha) = [-0.9, 0.1]; independent flip(a2alpha([ec;ar])) = [0.1, -0.9] : bit-equal false
+  NOTE: the probe's E4/E5 arm math uses the SPEC-DERIVED closed form (alpha1=ec-ar-1,
+  alpha2=ar), matched against the ACTUAL M_.params ordering established above by the
+  exact-A1 identity check, not against this independent recompute -- disclosed either way.
+
+  components: dd=AU_IH_O (endo_var index 2), ll=AU_IH_HAT (endo_var index 7)
+  cc (dd component AU_IH_O growth_neutrality_param_index) = 0.0553354513
+
+  native generated text (write_pac_mce_expectations, informational):
+    dd (AU_IH_O): -mce_alpha_pac_ih_1*(au_beta_discount_ih^1)*pe_ih_o(1)-mce_alpha_pac_ih_2*(au_beta_discount_ih^2)*pe_ih_o(2)+(1+mce_alpha_pac_ih_1+mce_alpha_pac_ih_2)*(diff(AU_IH_O)-(mce_alpha_pac_ih_2*au_beta_discount_ih^2)*diff(AU_IH_O(1)))
+    dd GN correction: pac_ih_component1_pac_growth_neutrality_correction*diff(AU_IH_O(-1))
+    ll (AU_IH_HAT): -mce_alpha_pac_ih_1*(au_beta_discount_ih^1)*pe_ih_hat(1)-mce_alpha_pac_ih_2*(au_beta_discount_ih^2)*pe_ih_hat(2)+(1+mce_alpha_pac_ih_1+mce_alpha_pac_ih_2)*(1+mce_alpha_pac_ih_1*au_beta_discount_ih^1+mce_alpha_pac_ih_2*au_beta_discount_ih^2)*AU_IH_HAT
+
+R1 compile-time twin deleted from dd_twin/blocks/: true
+
+E3 PARAMETER TRANSPORT, asserted against consumption_joint_mce.mod's own literals (READ, never typed)
+  au_ecm_pac_ih literal = 0.539700  au_ih_pac_L1 literal = 0.291000 (consumption_joint_mce.mod)
+  E2-compiled ec matches literal: false ; ar matches literal: false ; au_beta_discount_ih == 0.98 (beta_pac): true
+
+E4 LEG A -- backward substitution, 5 arms, on the twin's PF-of-record no-shock and eps_i paths
+  dynatol triple immediately before the no-shock PF re-solve: f=1.499e-07 x=1.000e-12 maxit=200 (C7)
+  no-shock re-solve reproduces the setup path: max|d|=0.000e+00 relres=1.241e-15 : true
+  dynatol triple immediately before the eps_i PF solve: f=1.499e-07 x=1.000e-12 maxit=200 (C7)
+  eps_i PF solve: relres=3.557e-10 converged=true : true
+
+  R6 settling: rho(full)=0.7860 rho(ar=0)=0.7840 ; rho^NPAD(full)=1.203e-21 rho^NPAD(ar=0)=7.298e-22 (NPAD=200)
+
+  path      max|ARM4-0|      max|S1|      max|S2|      max|S3|      max|S4|   max|WEDGE|
+  noshock     1.867e-03    1.437e-03    4.521e-04    0.000e+00    4.011e-03    3.040e-03
+  epsi        1.862e-03    1.437e-03    4.530e-04    0.000e+00    4.010e-03    3.232e-03
+  FLOOR_A (k=8) = 6.484e-17   FLOOR_A (k=16) = 1.297e-16   prediction 1 (ARM4==ARM0 within floor) on both paths: false
+
+C1 MIS-TRANSCRIPTION (R5: alpha2 is identically 0 in ARM4 by construction -- alpha1 perturbed
+   instead, the coefficient ARM4 actually carries) -- prediction 1 must FAIL here
+  noshock  max|ARM4(bad)-ARM0| = 1.869e-03 (vs FLOOR_A(16) = 1.297e-16)
+  epsi     max|ARM4(bad)-ARM0| = 1.864e-03 (vs FLOOR_A(16) = 1.297e-16)
+  C1 (the negative control DOES fail prediction 1): true
+
+C3 ADDITIVITY (swept Q1..Q400, both paths): worst = [1.867e-03, 1.862e-03] vs FLOOR_A(16)=1.297e-16 : false
+
+C4 COMMON DRIVING PATH: ARM0/ARM4 read the identical AU_IH_TARGET array object on both paths (by
+   construction -- no copy/perturb path exists in this code) : true
+
+C6 TOLERANCE RUNG: |Prediction-1 residual at NPAD=200| - |at NPAD=400| worst = 0.000e+00 (< FLOOR_A(8)=6.484e-17) : true
+
+PREDICTION 5 (closed form / gOwn cross-check): pf_termpe gOwn(AU_IH) = 0.5560 %/q ; predicted 0.557 %/q
+  within +/-10%: true
+
+  noshock  |S1|/|WEDGE| = 0.4728 (pred [0.005,0.10])  |S2|/|WEDGE| = 0.1487 (pred >=0.50)
+  epsi     |S1|/|WEDGE| = 0.4448 (pred [0.005,0.10])  |S2|/|WEDGE| = 0.1402 (pred >=0.50)
+
+E5 LEG B (in vivo) -- native Z recursion spliced into a scratch joint model
+  scratch written to /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/mce_xcheck_joint_native.mod; Z* (derived terminal pin) = 4.696468e-03
