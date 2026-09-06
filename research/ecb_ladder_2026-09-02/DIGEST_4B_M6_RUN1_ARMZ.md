@@ -1,3 +1,4 @@
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-06 -->
 # DIGEST — 4b-M6 RUN 1 + ARM Z (numbers only)
 
 ## (1) RUN 1 — wagepv_probe_run1.log / wagepv_probe_report_run1_aborted.txt

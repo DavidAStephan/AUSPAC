@@ -117,7 +117,7 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 | 19 | 4a-B2 | 4 | disclosure only | — | RECORD as no-op for the shipped model (§1.-309); no build | ✅ RECORDED no-op §1.-325 |
 | 20 | 5.1 | 5 | LIVE, instruments | 4c-H3 | eight shocks × three regimes; cost-push and term-premium instruments built | none (4c-H3 landed §1.-333) |
 | 21 | M6 | 3 (parked) | measurement, one probe | none — recommended by M5 | split AU_PQ_TARGET's deviation into dv(AU_PQ_O) vs 0.01*dv(AU_PQ_HAT), then decompose AU_PQ_HAT's legs at Q4–Q12 plus the AU_PV_U FX-leg contribution | ✅ §1.-335 M6A OUTCOME U |
-| 22 | 3.8 | 3 (parked) | measurement/port row, may be specced without a ruling | none — sequence BEFORE any prices row | LABOUR-side: the twin's AU_U_GAP on permanent supply shocks | RECOMMENDED §1.-332; M6 recommends re-scope to AU_W/AU_PV_U (principal's ruling) |
+| 22 | 3.8 | 3 (parked) | measurement/port row, may be specced without a ruling | none — sequence BEFORE any prices row | LABOUR-side: the twin's AU_U_GAP on permanent supply shocks | 📐 §1.-336 3.8A MEASURED — the Q1 defect is a MISSING TREND-NETTING (11.110x); LIVE port L40A is the UPSTREAM repair, gated on R20; M6's re-routing composes with it |
 | 21 | 5.2 | 5 | table | 5.1 | twin D-style table with class bands; every OUTSIDE carries a cause (bands are WARNINGS) | |
 | 22 | 5.3 | 5 | docs | 5.2 | inherited vs own split; production tickets P1–P7, P14 filed | |
 | 23 | R6-P → 5.4 | 5 | ruling memo → walls | 5.3 | walls + guard sweep; versioned re-freeze (Check W to PASS on the NEW manifest, old archived) | |

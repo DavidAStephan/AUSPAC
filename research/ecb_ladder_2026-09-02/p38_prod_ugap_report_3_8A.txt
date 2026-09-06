@@ -1,0 +1,210 @@
+dd-twin 3.8A MEASUREMENT -- ladder row 3.8, LABOUR-side (no model change), ARM P production
+STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.2
+run stamp: 2026-09-06 17:59:41
+
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-06 -->
+
+C10 solver triple (post-compile): dynatol.f=1.000e-09 dynatol.x=1.000e-12 simul.maxit=200
+
+C8 (production-side): compiled endo=430 exo=92 param=735
+
+--- compiled coefficient VALUES (M_.params, never typed) ---
+  phi_lfp=+0.5000000000 rho_lfp=+0.8500000000 alpha_lfp_u=-0.1500000000
+  share_n_nm=+0.9800000000 share_n_nmk=+0.3100000000 share_n_m=+0.0200000000 share_n_ag=+0.0260000000
+  n_q_m=+0.2414000000 n_q_nmk=+0.2538000000 n_q_ag=+0.2500000000
+  b0_n=+0.5034000000 b1_n=+0.2391000000 b2_n=-0.0048000000 b3_n=+0.0201000000 b4_n=+0.0000000000 b5_n=-0.0231000000 w_qn_nm=+0.5830000000
+  rho_n_aux=+0.7430000000 a_n_y=+0.2570000000 a_n_i=+0.0000000000 a_n_pi=+0.0000000000 a_n_u=+0.0000000000 a_n_pop=+1.0000000000 a_n_rw=-0.0159000000
+  rho_pop=+0.5579000000 rho_ustar=+0.9700000000 u_star_ss=+4.5000000000
+
+P3 DERIVED trend-netting constant: share_n_m*n_q_m + share_n_nmk*n_q_nmk + share_n_ag*n_q_ag = 0.090006 (predicted 0.090 +/- 0.015)
+
+--- production u_gap law (au_pac.mod:2684), VERBATIM ---
+
+
+--- production ln_n_level law (au_pac.mod:2196), VERBATIM ---
+
+
+--- production lfp_gap law, VERBATIM ---
+
+
+--- production n_hat law (au_pac.mod:2199), VERBATIM ---
+name='n_hat']
+	n_hat =  rho_n_aux*n_hat(-1)+(yhat_nm_dem(-1)/w_qn_nm)*a_n_y+i_gap(-1)*a_n_i+pi_au_gap(-1)*a_n_pi+u_gap(-1)*a_n_u+dln_pop_bar(-1)*a_n_pop+(ln_rw_level(-1)/100)*a_n_rw+eps_var_n;
+
+=== eps_ustar: shock-size normalisation (A3, target read from shock_index.csv) -- C1 ===
+  raw unit-shock u_star_gap(Q1) = +1.000000e+00 ; target = -1.000000 ; scale sc = -1.000000 -- PASS=1
+
+P-L1 (u_gap = -ln_n_level + phi_lfp*lfp_gap): K=2.500000 -> floor=5.000e-09 ; max|resid|=2.819e-18 -- PASS=1
+lfp_gap identity: K=2.000000 -> floor=4.000e-09 ; max|resid|=1.084e-19 -- PASS=1
+
+P-L2 (ln_n_level four-leaf composite, weights 0.6440/0.3100/0.0200/0.0260): K=2.000000 -> floor=4.000e-09 ; max|resid|=2.602e-18 -- PASS=1
+C3 own-VA+trend-netting superposition (floor 6.000e-09): ln_N_m max|resid|=7.032e-18 PASS=1 ; ln_N_nmk max|resid|=6.134e-18 PASS=1 ; ln_N_ag max|resid|=2.260e-18 PASS=1
+
+=== eps_ustar: P-L2 table (quarter | ln_n_level | ownM | netM | ownNmk | netNmk | ownAg | netAg) ===
+  Q1   ln_n_level -7.619600e-04 | ownM +1.239e-03 | netM -2.528e-03 | ownNmk -7.224e-05 | netNmk -2.658e-03 | ownAg +2.618e-03 | netAg -2.618e-03
+  Q2   ln_n_level -1.612545e-03 | ownM +1.430e-03 | netM -2.452e-03 | ownNmk -3.946e-05 | netNmk -2.578e-03 | ownAg +2.539e-03 | netAg -2.539e-03
+  Q3   ln_n_level -2.555986e-03 | ownM +1.599e-03 | netM -2.378e-03 | ownNmk +1.030e-04 | netNmk -2.501e-03 | ownAg +2.463e-03 | netAg -2.463e-03
+  Q4   ln_n_level -3.098194e-03 | ownM +1.729e-03 | netM -2.307e-03 | ownNmk +2.799e-04 | netNmk -2.426e-03 | ownAg +2.389e-03 | netAg -2.389e-03
+  Q5   ln_n_level -3.204304e-03 | ownM +1.825e-03 | netM -2.238e-03 | ownNmk +4.776e-04 | netNmk -2.353e-03 | ownAg +2.318e-03 | netAg -2.318e-03
+  Q6   ln_n_level -2.979511e-03 | ownM +1.893e-03 | netM -2.171e-03 | ownNmk +6.808e-04 | netNmk -2.282e-03 | ownAg +2.248e-03 | netAg -2.248e-03
+  Q7   ln_n_level -2.554287e-03 | ownM +1.938e-03 | netM -2.106e-03 | ownNmk +8.763e-04 | netNmk -2.214e-03 | ownAg +2.181e-03 | netAg -2.181e-03
+  Q8   ln_n_level -2.038317e-03 | ownM +1.964e-03 | netM -2.042e-03 | ownNmk +1.054e-03 | netNmk -2.147e-03 | ownAg +2.115e-03 | netAg -2.115e-03
+  Q9   ln_n_level -1.506017e-03 | ownM +1.975e-03 | netM -1.981e-03 | ownNmk +1.206e-03 | netNmk -2.083e-03 | ownAg +2.052e-03 | netAg -2.052e-03
+  Q10  ln_n_level -1.002691e-03 | ownM +1.973e-03 | netM -1.922e-03 | ownNmk +1.330e-03 | netNmk -2.020e-03 | ownAg +1.990e-03 | netAg -1.990e-03
+  Q11  ln_n_level -5.545378e-04 | ownM +1.961e-03 | netM -1.864e-03 | ownNmk +1.424e-03 | netNmk -1.960e-03 | ownAg +1.930e-03 | netAg -1.930e-03
+  Q12  ln_n_level -1.757768e-04 | ownM +1.942e-03 | netM -1.808e-03 | ownNmk +1.488e-03 | netNmk -1.901e-03 | ownAg +1.873e-03 | netAg -1.873e-03
+  Q16  ln_n_level +6.026908e-04 | ownM +1.813e-03 | netM -1.601e-03 | ownNmk +1.505e-03 | netNmk -1.683e-03 | ownAg +1.658e-03 | netAg -1.658e-03
+  Q20  ln_n_level +5.382764e-04 | ownM +1.647e-03 | netM -1.417e-03 | ownNmk +1.306e-03 | netNmk -1.490e-03 | ownAg +1.468e-03 | netAg -1.468e-03
+  Q30  ln_n_level +3.844443e-05 | ownM +1.227e-03 | netM -1.045e-03 | ownNmk +9.248e-04 | netNmk -1.099e-03 | ownAg +1.082e-03 | netAg -1.082e-03
+  Q40  ln_n_level +1.123970e-04 | ownM +8.846e-04 | netM -7.706e-04 | ownNmk +8.720e-04 | netNmk -8.102e-04 | ownAg +7.981e-04 | netAg -7.981e-04
+  Q100 ln_n_level -1.552442e-05 | ownM +1.031e-04 | netM -1.239e-04 | ownNmk +3.067e-04 | netNmk -1.303e-04 | ownAg +1.283e-04 | netAg -1.283e-04
+  Q200 ln_n_level +5.616485e-06 | ownM -8.510e-07 | netM -5.893e-06 | ownNmk +4.129e-05 | netNmk -6.195e-06 | ownAg +6.103e-06 | netAg -6.103e-06
+  P3 (trend-netting share of ln_n_level, weighted @Q4 peak): 27.8 % (predicted 25-45%) -- MET=1 [PREDICTION, does not gate the token]
+
+P-L3a (diff(ln_n_level_nm) = ECM+L1+L2+L3+pacexp+SR): K=2.767400 -> floor=5.535e-09 ; max|resid|=2.060e-18 -- PASS=1
+P-L3b (n_hat six-leg split): K=3.015900 -> floor=6.032e-09 ; max|resid|=4.337e-19 -- PASS=1
+
+=== eps_ustar: P-L3 n_hat table (quarter | n_hat | AR | a_n_y | a_n_pop | a_n_rw | [a_n_i/pi/u ~0]) ===
+  Q1   n_hat +0.000000e+00 | AR +0.000e+00 | AY +0.000e+00 | APOP +0.000e+00 | ARW -0.000e+00 | (AI +0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q2   n_hat -1.901493e-03 | AR +0.000e+00 | AY -1.902e-03 | APOP +0.000e+00 | ARW +6.273e-08 | (AI +0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q3   n_hat -3.207411e-03 | AR -1.413e-03 | AY -1.795e-03 | APOP -5.670e-20 | ARW +1.712e-09 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q4   n_hat -3.828784e-03 | AR -2.383e-03 | AY -1.446e-03 | APOP +3.319e-19 | ARW -1.373e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q5   n_hat -3.931117e-03 | AR -2.845e-03 | AY -1.086e-03 | APOP +1.313e-18 | ARW -2.746e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q6   n_hat -3.669061e-03 | AR -2.921e-03 | AY -7.479e-04 | APOP +2.458e-18 | ARW -3.824e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q7   n_hat -3.174492e-03 | AR -2.726e-03 | AY -4.479e-04 | APOP +3.378e-18 | ARW -4.609e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q8   n_hat -2.551883e-03 | AR -2.359e-03 | AY -1.927e-04 | APOP +3.943e-18 | ARW -5.169e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q9   n_hat -1.881419e-03 | AR -1.896e-03 | AY +1.519e-05 | APOP +4.208e-18 | ARW -5.566e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q10  n_hat -1.223094e-03 | AR -1.398e-03 | AY +1.754e-04 | APOP +4.292e-18 | ARW -5.842e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q11  n_hat -6.195889e-04 | AR -9.088e-04 | AY +2.898e-04 | APOP +4.289e-18 | ARW -6.029e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q12  n_hat -9.858577e-05 | AR -4.604e-04 | AY +3.624e-04 | APOP +4.253e-18 | ARW -6.148e-07 | (AI -0.0e+00 AI_pi -0.0e+00 AU -0.0e+00)
+  Q16  n_hat +1.004926e-03 | AR +6.467e-04 | AY +3.588e-04 | APOP +4.012e-18 | ARW -6.039e-07 | (AI -0.0e+00 AI_pi -0.0e+00 AU -0.0e+00)
+  Q20  n_hat +9.267139e-04 | AR +7.501e-04 | AY +1.771e-04 | APOP +3.611e-18 | ARW -4.695e-07 | (AI -0.0e+00 AI_pi -0.0e+00 AU -0.0e+00)
+  Q30  n_hat +1.523152e-04 | AR +1.301e-04 | AY +2.203e-05 | APOP +2.662e-18 | ARW +2.140e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q40  n_hat +1.448748e-04 | AR +1.125e-04 | AY +3.198e-05 | APOP +1.996e-18 | ARW +4.232e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU -0.0e+00)
+  Q100 n_hat -1.134690e-04 | AR -8.593e-05 | AY -2.753e-05 | APOP +4.201e-19 | ARW -4.625e-09 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q200 n_hat -8.323710e-06 | AR -6.418e-06 | AY -1.890e-06 | APOP +4.807e-20 | ARW -1.510e-08 | (AI +0.0e+00 AI_pi -0.0e+00 AU -0.0e+00)
+  P4 (a_n_pop share, N/A on eps_ustar -- dln_pop_bar untouched by this shock): 0.0 / 0.0 / 0.0 %
+
+=== eps_ustar: P-L4 arrival profile (quarter | dln_pop_bar | cum | u_star_gap | dln_emprate | cum) ===
+  Q1   dln_pop_bar -0.000000e+00 | cum -0.000000e+00 | u_star_gap -1.000000e+00 | dln_emprate +1.047120e-02 | cum +1.047120e-02
+  Q2   dln_pop_bar -5.670334e-20 | cum -5.670334e-20 | u_star_gap -9.700000e-01 | dln_emprate -3.141361e-04 | cum +1.015707e-02
+  Q3   dln_pop_bar +3.319129e-19 | cum +2.752096e-19 | u_star_gap -9.409000e-01 | dln_emprate -3.047120e-04 | cum +9.852356e-03
+  Q4   dln_pop_bar +1.312508e-18 | cum +1.587717e-18 | u_star_gap -9.126730e-01 | dln_emprate -2.955707e-04 | cum +9.556785e-03
+  Q5   dln_pop_bar +2.457513e-18 | cum +4.045231e-18 | u_star_gap -8.852928e-01 | dln_emprate -2.867036e-04 | cum +9.270082e-03
+  Q6   dln_pop_bar +3.377697e-18 | cum +7.422927e-18 | u_star_gap -8.587340e-01 | dln_emprate -2.781025e-04 | cum +8.991979e-03
+  Q7   dln_pop_bar +3.942501e-18 | cum +1.136543e-17 | u_star_gap -8.329720e-01 | dln_emprate -2.697594e-04 | cum +8.722220e-03
+  Q8   dln_pop_bar +4.208475e-18 | cum +1.557390e-17 | u_star_gap -8.079828e-01 | dln_emprate -2.616666e-04 | cum +8.460553e-03
+  Q9   dln_pop_bar +4.291761e-18 | cum +1.986566e-17 | u_star_gap -7.837434e-01 | dln_emprate -2.538166e-04 | cum +8.206737e-03
+  Q10  dln_pop_bar +4.288645e-18 | cum +2.415431e-17 | u_star_gap -7.602311e-01 | dln_emprate -2.462021e-04 | cum +7.960535e-03
+  Q11  dln_pop_bar +4.253344e-18 | cum +2.840765e-17 | u_star_gap -7.374241e-01 | dln_emprate -2.388160e-04 | cum +7.721719e-03
+  Q12  dln_pop_bar +4.206751e-18 | cum +3.261440e-17 | u_star_gap -7.153014e-01 | dln_emprate -2.316516e-04 | cum +7.490067e-03
+  Q16  dln_pop_bar +3.923840e-18 | cum +4.879051e-17 | u_star_gap -6.332512e-01 | dln_emprate -2.050795e-04 | cum +6.630903e-03
+  Q20  dln_pop_bar +3.500361e-18 | cum +6.344791e-17 | u_star_gap -5.606127e-01 | dln_emprate -1.815554e-04 | cum +5.870290e-03
+  Q30  dln_pop_bar +2.586726e-18 | cum +9.309914e-17 | u_star_gap -4.134093e-01 | dln_emprate -1.338833e-04 | cum +4.328894e-03
+  Q40  dln_pop_bar +1.938923e-18 | cum +1.152638e-16 | u_star_gap -3.048580e-01 | dln_emprate -9.872878e-05 | cum +3.192231e-03
+  Q100 dln_pop_bar +4.101184e-19 | cum +1.720421e-16 | u_star_gap -4.902320e-02 | dln_emprate -1.587625e-05 | cum +5.133320e-04
+  Q200 dln_pop_bar +4.715361e-20 | cum +1.880179e-16 | u_star_gap -2.331176e-03 | dln_emprate -7.549554e-07 | cum +2.441022e-05
+
+C5 reproduction (csv/eps_ustar.csv unemployment_gap_pp, Q1-Q12): max|diff| = 4.787e-07 (tol 1e-5) -- PASS=1
+  Q1  measured +0.076196 vs cert +0.076196
+  Q2  measured +0.155540 vs cert +0.155540
+  Q3  measured +0.239076 vs cert +0.239076
+  Q4  measured +0.277844 vs cert +0.277844
+  Q5  measured +0.272413 vs cert +0.272413
+  Q6  measured +0.236705 vs cert +0.236705
+  Q7  measured +0.185617 vs cert +0.185617
+  Q8  measured +0.130570 vs cert +0.130570
+  Q9  measured +0.078537 vs cert +0.078537
+  Q10 measured +0.033124 vs cert +0.033124
+  Q11 measured -0.004104 vs cert -0.004104
+  Q12 measured -0.032739 vs cert -0.032739
+
+=== eps_pop_bar: shock-size normalisation (A3, target read from shock_index.csv) -- C1 ===
+  raw unit-shock ln_Leff_cyc(Q399) = +2.261932e+00 ; target = +0.010000 ; scale sc = +0.004421 -- PASS=1
+
+P-L1 (u_gap = -ln_n_level + phi_lfp*lfp_gap): K=2.500000 -> floor=5.000e-09 ; max|resid|=7.589e-19 -- PASS=1
+lfp_gap identity: K=2.000000 -> floor=4.000e-09 ; max|resid|=2.168e-19 -- PASS=1
+
+P-L2 (ln_n_level four-leaf composite, weights 0.6440/0.3100/0.0200/0.0260): K=2.000000 -> floor=4.000e-09 ; max|resid|=1.952e-18 -- PASS=1
+C3 own-VA+trend-netting superposition (floor 6.000e-09): ln_N_m max|resid|=1.149e-16 PASS=1 ; ln_N_nmk max|resid|=1.008e-16 PASS=1 ; ln_N_ag max|resid|=7.112e-17 PASS=1
+
+=== eps_pop_bar: P-L2 table (quarter | ln_n_level | ownM | netM | ownNmk | netNmk | ownAg | netAg) ===
+  Q1   ln_n_level -3.251419e-04 | ownM +5.229e-04 | netM -1.067e-03 | ownNmk -2.492e-05 | netNmk -1.122e-03 | ownAg +1.105e-03 | netAg -1.105e-03
+  Q2   ln_n_level +1.411154e-03 | ownM +9.113e-04 | netM -1.663e-03 | ownNmk -2.554e-05 | netNmk -1.748e-03 | ownAg +1.722e-03 | netAg -1.722e-03
+  Q3   ln_n_level +2.283108e-03 | ownM +1.217e-03 | netM -1.995e-03 | ownNmk +7.484e-05 | netNmk -2.097e-03 | ownAg +2.066e-03 | netAg -2.066e-03
+  Q4   ln_n_level +2.008592e-03 | ownM +1.463e-03 | netM -2.180e-03 | ownNmk +2.053e-04 | netNmk -2.292e-03 | ownAg +2.258e-03 | netAg -2.258e-03
+  Q5   ln_n_level +1.258122e-03 | ownM +1.663e-03 | netM -2.284e-03 | ownNmk +3.452e-04 | netNmk -2.401e-03 | ownAg +2.365e-03 | netAg -2.365e-03
+  Q6   ln_n_level +4.935880e-04 | ownM +1.826e-03 | netM -2.341e-03 | ownNmk +4.951e-04 | netNmk -2.461e-03 | ownAg +2.425e-03 | netAg -2.425e-03
+  Q7   ln_n_level -8.246353e-05 | ownM +1.960e-03 | netM -2.373e-03 | ownNmk +6.537e-04 | netNmk -2.495e-03 | ownAg +2.458e-03 | netAg -2.458e-03
+  Q8   ln_n_level -4.422241e-04 | ownM +2.071e-03 | netM -2.391e-03 | ownNmk +8.169e-04 | netNmk -2.514e-03 | ownAg +2.477e-03 | netAg -2.477e-03
+  Q9   ln_n_level -6.382766e-04 | ownM +2.161e-03 | netM -2.401e-03 | ownNmk +9.794e-04 | netNmk -2.525e-03 | ownAg +2.487e-03 | netAg -2.487e-03
+  Q10  ln_n_level -7.317266e-04 | ownM +2.236e-03 | netM -2.407e-03 | ownNmk +1.135e-03 | netNmk -2.531e-03 | ownAg +2.493e-03 | netAg -2.493e-03
+  Q11  ln_n_level -7.634308e-04 | ownM +2.298e-03 | netM -2.410e-03 | ownNmk +1.280e-03 | netNmk -2.534e-03 | ownAg +2.496e-03 | netAg -2.496e-03
+  Q12  ln_n_level -7.539610e-04 | ownM +2.349e-03 | netM -2.412e-03 | ownNmk +1.409e-03 | netNmk -2.536e-03 | ownAg +2.498e-03 | netAg -2.498e-03
+  Q16  ln_n_level -4.825203e-04 | ownM +2.478e-03 | netM -2.414e-03 | ownNmk +1.733e-03 | netNmk -2.538e-03 | ownAg +2.500e-03 | netAg -2.500e-03
+  Q20  ln_n_level -2.654373e-04 | ownM +2.537e-03 | netM -2.414e-03 | ownNmk +1.779e-03 | netNmk -2.538e-03 | ownAg +2.500e-03 | netAg -2.500e-03
+  Q30  ln_n_level -5.344743e-04 | ownM +2.566e-03 | netM -2.414e-03 | ownNmk +1.652e-03 | netNmk -2.538e-03 | ownAg +2.500e-03 | netAg -2.500e-03
+  Q40  ln_n_level -4.592163e-04 | ownM +2.547e-03 | netM -2.414e-03 | ownNmk +1.828e-03 | netNmk -2.538e-03 | ownAg +2.500e-03 | netAg -2.500e-03
+  Q100 ln_n_level -4.646193e-04 | ownM +2.448e-03 | netM -2.414e-03 | ownNmk +2.332e-03 | netNmk -2.538e-03 | ownAg +2.500e-03 | netAg -2.500e-03
+  Q200 ln_n_level -4.516562e-04 | ownM +2.417e-03 | netM -2.414e-03 | ownNmk +2.500e-03 | netNmk -2.538e-03 | ownAg +2.500e-03 | netAg -2.500e-03
+  P3 (trend-netting share of ln_n_level, weighted @Q10 plateau): 122.6 % (predicted ~= the whole, i.e. >= 90%) -- MET=1 [PREDICTION, does not gate the token]
+
+P-L3a (diff(ln_n_level_nm) = ECM+L1+L2+L3+pacexp+SR): K=2.767400 -> floor=5.535e-09 ; max|resid|=2.168e-18 -- PASS=1
+P-L3b (n_hat six-leg split): K=3.015900 -> floor=6.032e-09 ; max|resid|=4.337e-19 -- PASS=1
+
+=== eps_pop_bar: P-L3 n_hat table (quarter | n_hat | AR | a_n_y | a_n_pop | a_n_rw | [a_n_i/pi/u ~0]) ===
+  Q1   n_hat -0.000000e+00 | AR +0.000e+00 | AY +0.000e+00 | APOP +0.000e+00 | ARW -0.000e+00 | (AI +0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q2   n_hat +3.707468e-03 | AR +0.000e+00 | AY -7.136e-04 | APOP +4.421e-03 | ARW +2.354e-08 | (AI +0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q3   n_hat +4.134320e-03 | AR +2.755e-03 | AY -1.087e-03 | APOP +2.466e-03 | ARW +1.088e-08 | (AI -0.0e+00 AI_pi +0.0e+00 AU -0.0e+00)
+  Q4   n_hat +3.354750e-03 | AR +3.072e-03 | AY -1.093e-03 | APOP +1.376e-03 | ARW -3.140e-08 | (AI +0.0e+00 AI_pi +0.0e+00 AU -0.0e+00)
+  Q5   n_hat +2.328069e-03 | AR +2.493e-03 | AY -9.321e-04 | APOP +7.677e-04 | ARW -9.396e-08 | (AI +0.0e+00 AI_pi +0.0e+00 AU -0.0e+00)
+  Q6   n_hat +1.423092e-03 | AR +1.730e-03 | AY -7.348e-04 | APOP +4.283e-04 | ARW -1.820e-07 | (AI +0.0e+00 AI_pi +0.0e+00 AU -0.0e+00)
+  Q7   n_hat +7.296530e-04 | AR +1.057e-03 | AY -5.664e-04 | APOP +2.389e-04 | ARW -2.973e-07 | (AI +0.0e+00 AI_pi +0.0e+00 AU -0.0e+00)
+  Q8   n_hat +2.266508e-04 | AR +5.421e-04 | AY -4.484e-04 | APOP +1.333e-04 | ARW -4.310e-07 | (AI +0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q9   n_hat -1.297816e-04 | AR +1.684e-04 | AY -3.720e-04 | APOP +7.437e-05 | ARW -5.680e-07 | (AI +0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q10  n_hat -3.732312e-04 | AR -9.643e-05 | AY -3.176e-04 | APOP +4.149e-05 | ARW -6.935e-07 | (AI +0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q11  n_hat -5.234968e-04 | AR -2.773e-04 | AY -2.685e-04 | APOP +2.315e-05 | ARW -7.978e-07 | (AI +0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q12  n_hat -5.933506e-04 | AR -3.890e-04 | AY -2.164e-04 | APOP +1.291e-05 | ARW -8.760e-07 | (AI +0.0e+00 AI_pi -0.0e+00 AU +0.0e+00)
+  Q16  n_hat -3.566616e-04 | AR -3.407e-04 | AY -1.625e-05 | APOP +1.251e-06 | ARW -9.460e-07 | (AI -0.0e+00 AI_pi -0.0e+00 AU +0.0e+00)
+  Q20  n_hat -6.863367e-05 | AR -7.809e-05 | AY +1.009e-05 | APOP +1.212e-07 | ARW -7.588e-07 | (AI -0.0e+00 AI_pi -0.0e+00 AU +0.0e+00)
+  Q30  n_hat -4.233796e-04 | AR -2.938e-04 | AY -1.295e-04 | APOP +3.541e-10 | ARW -6.257e-08 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q40  n_hat -3.941873e-04 | AR -2.990e-04 | AY -9.546e-05 | APOP +1.034e-12 | ARW +2.642e-07 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q100 n_hat -6.533540e-04 | AR -4.842e-04 | AY -1.693e-04 | APOP +5.414e-18 | ARW +8.408e-08 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  Q200 n_hat -7.160146e-04 | AR -5.320e-04 | AY -1.840e-04 | APOP +5.536e-18 | ARW +7.342e-09 | (AI -0.0e+00 AI_pi +0.0e+00 AU +0.0e+00)
+  P4 (a_n_pop share of |n_hat forcing| @Q2/Q3/Q4): 86.1 / 39.1 / 24.8 % (predicted >= 60%) -- MET=0 [PREDICTION, does not gate the token]
+
+=== eps_pop_bar: P-L4 arrival profile (quarter | dln_pop_bar | cum | u_star_gap | dln_emprate | cum) ===
+  Q1   dln_pop_bar +4.421000e-03 | cum +4.421000e-03 | u_star_gap +0.000000e+00 | dln_emprate -0.000000e+00 | cum -0.000000e+00
+  Q2   dln_pop_bar +2.466476e-03 | cum +6.887476e-03 | u_star_gap +0.000000e+00 | dln_emprate -1.860472e-19 | cum -1.860472e-19
+  Q3   dln_pop_bar +1.376047e-03 | cum +8.263523e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.235786e-19 | cum -4.096258e-19
+  Q4   dln_pop_bar +7.676966e-04 | cum +9.031219e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.336345e-19 | cum -6.432604e-19
+  Q5   dln_pop_bar +4.282979e-04 | cum +9.459517e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.375455e-19 | cum -8.808059e-19
+  Q6   dln_pop_bar +2.389474e-04 | cum +9.698465e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.394173e-19 | cum -1.120223e-18
+  Q7   dln_pop_bar +1.333088e-04 | cum +9.831773e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.401544e-19 | cum -1.360378e-18
+  Q8   dln_pop_bar +7.437296e-05 | cum +9.906146e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.400640e-19 | cum -1.600442e-18
+  Q9   dln_pop_bar +4.149267e-05 | cum +9.947639e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.393778e-19 | cum -1.839819e-18
+  Q10  dln_pop_bar +2.314876e-05 | cum +9.970788e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.383201e-19 | cum -2.078140e-18
+  Q11  dln_pop_bar +1.291469e-05 | cum +9.983703e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.370764e-19 | cum -2.315216e-18
+  Q12  dln_pop_bar +7.205108e-06 | cum +9.990908e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.357668e-19 | cum -2.550983e-18
+  Q16  dln_pop_bar +6.980169e-07 | cum +9.999119e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.304456e-19 | cum -3.480802e-18
+  Q20  dln_pop_bar +6.762252e-08 | cum +9.999915e-03 | u_star_gap +0.000000e+00 | dln_emprate -2.247691e-19 | cum -4.388486e-18
+  Q30  dln_pop_bar +1.975400e-10 | cum +1.000000e-02 | u_star_gap +0.000000e+00 | dln_emprate -2.119687e-19 | cum -6.563084e-18
+  Q40  dln_pop_bar +5.770620e-13 | cum +1.000000e-02 | u_star_gap +0.000000e+00 | dln_emprate -2.001684e-19 | cum -8.618411e-18
+  Q100 dln_pop_bar +5.416239e-18 | cum +1.000000e-02 | u_star_gap +0.000000e+00 | dln_emprate -1.545839e-19 | cum -1.899061e-17
+  Q200 dln_pop_bar +5.536764e-18 | cum +1.000000e-02 | u_star_gap +0.000000e+00 | dln_emprate -1.363482e-19 | cum -3.325105e-17
+
+C5 reproduction (csv/eps_pop_bar.csv unemployment_gap_pp, Q1-Q12): max|diff| = 4.968e-07 (tol 1e-5) -- PASS=1
+  Q1  measured +0.032514 vs cert +0.032514
+  Q2  measured -0.143554 vs cert -0.143554
+  Q3  measured -0.219617 vs cert -0.219617
+  Q4  measured -0.176998 vs cert -0.176998
+  Q5  measured -0.092255 vs cert -0.092255
+  Q6  measured -0.013916 vs cert -0.013916
+  Q7  measured +0.039416 vs cert +0.039416
+  Q8  measured +0.067760 vs cert +0.067760
+  Q9  measured +0.078753 vs cert +0.078753
+  Q10 measured +0.079953 vs cert +0.079953
+  Q11 measured +0.076110 vs cert +0.076110
+  Q12 measured +0.069489 vs cert +0.069489
+
+P38a: MEASURED -- eps_ustar u_gap@Q6=+2.367055e-03 u_gap@Q8=+1.305705e-03 | eps_pop_bar u_gap@Q6=-1.391644e-04 u_gap@Q8=+6.776048e-04 | trend-netting const=0.090006 | all identities PASS both shocks
