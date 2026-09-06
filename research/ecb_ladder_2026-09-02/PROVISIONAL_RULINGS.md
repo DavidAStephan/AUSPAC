@@ -56,3 +56,29 @@ Gates the HY row of fx_phase_pin.txt only; the hybrid exhibit ships with fx_phas
 **The retention question R21 also carries.** The four files are REVERTED (byte-identity to HEAD printed on all five). If the principal prefers instead to keep `WAGEPV_DEFAULT = false` in the tree under the `ANCHOR_DEFAULT`/`FIN_DEFAULT` precedent, that costs the `build_joint_mce.m:63-77` idiom in full: what makes `ANCHOR_DEFAULT` safe is not the boolean but the fifteen lines of measured in-file rationale beside it. A dormant path that cannot solve its own baseline, carrying no such measurement, is the staleness hazard in its pure form.
 
 **Recommendation (the orchestrator's, not a ruling):** (i) or (iii). The cheap decider for (iii) is one probe arm at a smaller ρ, reading `AU_PQ_O`'s four-window spread on the ON path — no build, no battery.
+
+---
+
+## R20 — row 3.8's LIVE port `L40A`: may the `AU_DPOP_BAR` population port killed at K7 be re-opened? (FILED 2026-09-06, §1.-336; NOT TAKEN)
+
+**Why it is filed only now.** R20 was *named* at the 3.8 spec (`STAGE_SPEC_3_8_LABOUR_UGAP.md:69`, renumbered from the analyst's "R19" by the orchestrator to avoid a collision) and cited as `L40A`'s gate, but no memo was written. Row 3.8A has now measured the two things that memo needed, so it is filed here with them. **The ruling is the principal's and nothing below takes it.**
+
+**The question.** `dd_twin/blocks/employment.mod:28-31`'s population-growth port was **built and killed at K7 (§1.-99)** for a *build-level* reason. It is **not** on the closed-items list, so it is proposable — but re-opening a killed port is a ruling, not a stage decision. `L40A`, the LIVE port row 3.8 would license, is reserved and unspecced behind it.
+
+**What 3.8A measured that bears on it** (both [stated], `p38_twin_ugap_report_3_8A.txt`):
+1. **`AU_DPOP_BAR` is exactly 0.000000e+00 at every quarter ≤ 200 on both permanent supply shocks** (`:195`, `:345`), so the `au_n_hat_pop` leg of `AU_N_HAT` contributes nothing anywhere.
+2. **The leg is WIRED AND LIVE, not broken.** C4's seam-2 self-test fires `res_b_dpopbar` at 1e-3 in a separate simulation and both `AU_DPOP_BAR` and `AU_N_HAT` move by exactly the compiled coefficient (`:120`, `AU_N_HAT@Q2 = 1.000000e-03 == au_n_hat_pop·AU_DPOP_BAR@Q1`).
+
+**So the channel is UNFED, not absent** — which is a different object from what K7 killed, and it is the fact the ruling turns on.
+
+**What 3.8A also established, and which bounds what a port can achieve** [stated]: the twin's Q1 defect is a **missing trend-netting worth 11.110×** (production nets to 0.090006 per unit of shift, the twin passes the trend whole), accounting for **95.05 %** of the `eps_pop_bar` Q1 gap. The population port is **not** that defect. Feeding `AU_DPOP_BAR` would change what `AU_N_HAT` sees; it would **not** net the trend out of `AU_U_GAP`'s own definition.
+
+**The options.**
+- **(a) CLOSED NEGATIVE — leave K7's kill standing.** `AU_DPOP_BAR` stays dead-but-wired and `L40A`, if specced at all, addresses only the netting.
+- **(b) RE-OPEN for the netting repair only**, i.e. `L40A` ports production's industry-share-weighted netting into the twin's `AU_U_GAP`/`ln_n_level` basing and touches `AU_DPOP_BAR` not at all. **This is the orchestrator's recommendation**: it is where 95.05 % of the measured gap is, and it does not re-open a killed port.
+- **(c) RE-OPEN the population port itself**, feeding `AU_DPOP_BAR`, with K7's build-level reason re-examined first. 3.8A shows this is *possible* (the leg moves when fed) without showing it is *worth* it — the leg's contribution is unmeasured because its input has always been zero.
+- **(d) BOTH**, sequenced (b) then (c), with (c) gated on a measurement of what a fed `AU_DPOP_BAR` does to `AU_U_GAP`.
+
+**What decides it cheaply, if the principal wants evidence before ruling**: one probe arm that fires `res_b_dpopbar` at a *plausible* population-growth magnitude (not C4's 1e-3 self-test value) and reads `AU_U_GAP` Q1–Q12 against the certificate. That sizes option (c)'s prize without any build. It is a probe, not a stage.
+
+**Dependants:** ledger row 3.8's `L40A` (reserved, unspecced); nothing else. **Reversal path:** none needed — no code was written under R20 and no snapshot exists to keep.

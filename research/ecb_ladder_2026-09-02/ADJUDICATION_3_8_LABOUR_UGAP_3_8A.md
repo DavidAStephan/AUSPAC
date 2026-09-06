@@ -65,7 +65,7 @@ They compose rather than compete: repairing the source changes what the route ca
 
 ### What the principal must rule
 
-**R20 as already filed** (re-open the `AU_DPOP_BAR`/`AU_POP_L` population port killed at K7). 3.8A adds two data to it, both [stated]: `AU_DPOP_BAR` is **exactly zero** on both shocks at every quarter (`T:195,345`), and C4 proves the leg is **wired and live** — fire `res_b_dpopbar` and both `AU_DPOP_BAR` and `AU_N_HAT` move by exactly the compiled coefficient (`T:120`). So the channel is not broken; it is **unfed**. No new ruling is needed for this row; **no R22 is filed**.
+**R20** (re-open the `AU_DPOP_BAR`/`AU_POP_L` population port killed at K7). ⚠ **Correction (orchestrator, filed with this row):** the body above said R20 was "already filed"; it was only *named*, at `STAGE_SPEC_3_8_LABOUR_UGAP.md:69`. It is now **filed as a memo** in `PROVISIONAL_RULINGS.md` with 3.8A's two data and four options, per the driver's rule that every open decision is a memo in the repo. 3.8A adds two data to it, both [stated]: `AU_DPOP_BAR` is **exactly zero** on both shocks at every quarter (`T:195,345`), and C4 proves the leg is **wired and live** — fire `res_b_dpopbar` and both `AU_DPOP_BAR` and `AU_N_HAT` move by exactly the compiled coefficient (`T:120`). So the channel is not broken; it is **unfed**. No new ruling is needed for this row; **no R22 is filed**.
 
 ### DISCLOSURES
 
