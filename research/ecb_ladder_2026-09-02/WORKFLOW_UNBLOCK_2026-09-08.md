@@ -1,4 +1,4 @@
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 3594fe8b | written: 2026-09-08 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 29a74fa9 | written: 2026-09-08 -->
 # THE UNBLOCK WORKFLOW — a route through the 7 BLOCKED rows and the 1 unbuilt one
 
 **Supersedes `NEXT_SESSION_PROMPT_EMPLOYMENT_FIRST.md` ENTIRELY.** ⛔ **Do not read that file's §2 —
@@ -77,7 +77,7 @@ STAGE ON THE TREE**, so no instrument decision can be motivated by making a stag
 
 ---
 
-## §1 THE TIERS. Each row runs the standing **§1 row cycle** (prereg → build → `check_stage` → battery
+## §1 THE TIERS. Each row runs **§B's row cycle** (prereg → build → `check_stage` → battery
 → verdict → `ladder-verifier` on `opus` → file + commit). **Gates between tiers are hard.**
 
 ### TIER 0 — CLEAR WHAT WAS NEVER BLOCKED (no dependencies, no rulings, no gate)
