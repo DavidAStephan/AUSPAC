@@ -421,3 +421,7 @@ TRUE        dd_twin/blocks/wages.mod|AU_QM_GAP|88db4f61c7                  # sam
 # ladder row M6 (2026-09-06, probe M6A, §1.-335): the probe's own header comment naming AU_PV_U as ABSENT from the
 # L35B scratch (which predates row 4a-B3) -- a claim about a SCRATCH state, not about the shipped model; class D.
 TRUE        dd_twin/probes/m6_twin_target_split_probe.m|AU_PV_U|cc9ee3ec84   # TRUE: the L35B scratch (joint hash 74ec895497d3, pre-4a-B3) carries no AU_PV_U; the shipped twin (737d70bf9331) does -- M6A ran on the shipped twin only
+# ladder row M10 (2026-09-07, probe L51P, §1.-358): the probe's header comment stating that the LIVE twin's
+# AU_S_GAP law carries no `au_s_rlong` term and no AU_RLONG_DIFF variable -- the premise that makes M10 a
+# MEASUREMENT rather than the reverted row-3.3 build. Class D. ADJUDICATED TRUE against the compiled law.
+TRUE        dd_twin/probes/m10_rlong_split_probe.m|AU_S_GAP|2bd82e3950       # TRUE: consumption_joint.mod:2111 reads au_s_rho, au_s_uip*AU_I10Y_GAP, au_s_tot*(AU_PCOM_L-AU_PCOM_BAR), au_s_pi*(AU_PI_GAP-AU_PI_US_GAP), res -- no rlong leg and no AU_RLONG_DIFF anywhere in the .mod; the probe's own control asserts the variable ABSENT and PASSES

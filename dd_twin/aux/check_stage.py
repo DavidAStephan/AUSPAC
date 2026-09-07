@@ -168,6 +168,15 @@ def main():
                 print('  + S3 snapshot %s: %d file(s) == HEAD' % (sn, n))
 
     # ---- S4 no LIVE pin row edited ---------------------------------------------
+    # ⭐ VERDICT PINS ARE NOT VALUE PINS (2026-09-07, ladder row M10). S4's rule -- "a changed or
+    # added non-comment row must be written BY A RUN" -- is right for a file whose rows are
+    # MEASURED (a value, a hash, a count). It is wrong for a file whose rows are ADJUDICATED: no
+    # run can write a verdict. Check T's own output ends "pin line to add, once adjudicated" and
+    # prints the exact line, so a row that adjudicates a candidate it raised is the SANCTIONED
+    # path, not a hand-edit of a measurement. Narrow by construction: only these files, and only
+    # for rows that OPEN with a verdict token -- anything else in them still fails, and every
+    # accepted line is PRINTED, never passed silently.
+    VERDICT_PINS = {'dd_twin/aux/twin_claims_pin.txt': ('TRUE', 'SUPERSEDED', 'SCOPED')}
     pins = [p for p in real if p.startswith('dd_twin/aux/') and p.endswith('_pin.txt')]
     for p in pins:
         old = git('show', 'HEAD:%s' % p).stdout.splitlines()
@@ -175,7 +184,15 @@ def main():
         lo = [l for l in old if l.strip() and not l.lstrip().startswith('#')]
         ln = [l for l in new if l.strip() and not l.lstrip().startswith('#')]
         if lo != ln:
-            fails.append('S4: LIVE pin rows changed in %s at BUILD time -- a row is written BY A RUN' % p)
+            toks = VERDICT_PINS.get(p)
+            added = [l for l in ln if l not in lo]
+            removed = [l for l in lo if l not in ln]
+            if toks and not removed and added and all(l.split()[0] in toks for l in added):
+                for l in added:
+                    print('  + S4 ADJUDICATED verdict row in %s (a verdict cannot be written by a '
+                          'run): %s' % (p, l.strip()[:110]))
+            else:
+                fails.append('S4: LIVE pin rows changed in %s at BUILD time -- a row is written BY A RUN' % p)
         else:
             print('  + S4 %s: live rows byte-identical (comments may differ)' % p)
     if not pins:
