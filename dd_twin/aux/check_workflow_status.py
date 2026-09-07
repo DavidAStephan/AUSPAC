@@ -16,6 +16,14 @@ CHECKS
   S3  a RULED row cites a register entry that exists
   S4  a BLOCKED row names the row it waits on, and that row is not LANDED (else the block is stale)
   S5  no id appears twice
+  S6  a PARKED row cites a register entry that exists AND NAMES THE RULING IT WAITS ON.
+      ⭐ ADDED 2026-09-07 (ladder row 6, register §1.-356). The acceptance list this ledger serves
+      offers a phase two endings -- "landed under its cutover memo, OR the phase PARKED with the
+      finding" -- and the status vocabulary could express only one of them. The alternatives were
+      to write RULED (false: no principal has ruled) or BLOCKED (false: S4 wants a ROW, and a
+      phase waiting on a RULING waits on no row). That is §1.-353's shape exactly: the tool had no
+      verb for the ruled operation, so the verb is added rather than an existing one bent. A park
+      is NOT counted as done.
 
 Prints one CHECK line; exit 1 on any finding. Judge by the printed line (§1.-66).
 """
@@ -25,7 +33,7 @@ AUD  = ROOT / 'research' / 'dd_twin_ecb_audit_2026-09-02'
 LED  = AUD / 'WORKFLOW_STATUS.md'
 SYN  = AUD / 'SYNTHESIS_AND_WORKFLOW.md'
 REG  = ROOT / 'research' / 'open project issues.md'
-OK   = {'OPEN','IN-PROGRESS','LANDED','REVERTED','RULED','BLOCKED'}
+OK   = {'OPEN','IN-PROGRESS','LANDED','REVERTED','RULED','BLOCKED','PARKED'}
 
 def rows():
     for ln in LED.read_text().splitlines():
@@ -58,12 +66,21 @@ def main():
             tag = r['battery']
             if not tag or not (ROOT/'dd_twin'/f'{tag}.done').exists():
                 f.append(f"S2 {i}: {r['status']} cites battery '{tag}' but dd_twin/{tag}.done does not exist")
-        if r['status'] in ('LANDED','REVERTED','RULED'):
+        if r['status'] in ('LANDED','REVERTED','RULED','PARKED'):
             m = re.search(r'§1\.-(\d+)', r['register'])
             if not m or not re.search(r'^### 1\.-' + m.group(1) + r'\b', reg, re.M):
-                f.append(f"S{2 if r['status']!='RULED' else 3} {i}: {r['status']} cites register '{r['register']}' which does not exist")
+                sec = {'RULED': 3, 'PARKED': 6}.get(r['status'], 2)
+                f.append(f"S{sec} {i}: {r['status']} cites register '{r['register']}' which does not exist")
             if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', r['date']): f.append(f"S2 {i}: {r['status']} row has no ISO date")
     for r in R:
+        if r['status'] == 'PARKED':
+            # a park that names no ruling is indistinguishable from an abandoned row -- which is
+            # the whole reason the status exists rather than being left OPEN.
+            # ⚠ the first form of this test was `\bR-?[A-Z0-9]+\b|\bprincipal\b`, which matches
+            # RULINGS, REVERTED and any all-caps R-word -- it would have passed a note that names
+            # no ruling at all. A named ruling is `R-CUT-1`, `R22`, or the word `principal`.
+            if not re.search(r'\bR-[A-Z]{2,}(?:-\d+)?\b|\bR\d+\b|\bprincipal\b', r['note']):
+                f.append(f"S6 {r['id']}: PARKED but its note names no ruling it waits on")
         if r['status'] == 'BLOCKED':
             deps = re.findall(r'\b(\d\.\d|R\d|[0-9][a-d]-[A-Z]\d|Phase \d|[MHB]\d)\b', r['note'])
             if not deps: f.append(f"S4 {r['id']}: BLOCKED but names no row in note")
@@ -76,6 +93,7 @@ def main():
         for x in f: print('  ' + x)
         print(f"CHECK O (workflow ledger): FAIL ({len(f)} finding(s)) -- {done}/{n} rows LANDED/RULED"); sys.exit(1)
     print(f"CHECK O (workflow ledger): PASS -- {done}/{n} rows LANDED/RULED, "
-          f"{sum(r['status']=='OPEN' for r in R)} OPEN, {sum(r['status']=='BLOCKED' for r in R)} BLOCKED")
+          f"{sum(r['status']=='OPEN' for r in R)} OPEN, {sum(r['status']=='BLOCKED' for r in R)} BLOCKED, "
+          f"{sum(r['status']=='PARKED' for r in R)} PARKED")
 
 if __name__ == '__main__': main()

@@ -1,0 +1,13 @@
+S6 NEGATIVE CONTROL -- ladder row 6 (register §1.-356), run 2026-09-07.
+The control must FAIL on each arm separately, or S6 is not a test.
+
+--- ARM 1: the note names no ruling (row 6's note replaced) ---
+  S6 6: PARKED but its note names no ruling it waits on
+CHECK O (workflow ledger): FAIL (1 finding(s)) -- 74/96 rows LANDED/RULED
+
+--- ARM 2: the register entry it cites does not exist (§1.-356 -> §1.-999) ---
+  S6 6: PARKED cites register '§1.-999' which does not exist
+CHECK O (workflow ledger): FAIL (1 finding(s)) -- 74/96 rows LANDED/RULED
+
+--- RESTORED: the row as it stands ---
+CHECK O (workflow ledger): PASS -- 74/96 rows LANDED/RULED, 6 OPEN, 7 BLOCKED, 1 PARKED
