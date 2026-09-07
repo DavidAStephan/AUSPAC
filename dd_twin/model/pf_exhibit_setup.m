@@ -1,7 +1,24 @@
-function S = pf_exhibit_setup(T, bwfn)
+function S = pf_exhibit_setup(T, bwfn, shk)
 % pf_exhibit_setup — the common setup every §6.2/§6.3/§6.5 PF exhibit needs, factored
 % once so the three exhibit scripts cannot drift apart on it. Register §1.-86 (stage 1
 % of the roadmap; the §1.-85 configuration reproduced verbatim from pf_phase2_probe).
+%
+% ⚠ OPTIONAL 3RD ARG `shk` (ROW 5.6, L44P — research/lean/ROW_5.6.md): a struct with
+% fields `.name` (an exogenous name, or a cellstr of several — pf_solve_twin's own
+% scalar-broadcast over `a.x2p(a.ishk)` already applies one shock SIZE to every listed
+% column, exactly `shock_run_arm`'s multi-exogenous loop) and `.size` (the impulse).
+% When `shk` is omitted or empty this whole block is BYTE-IDENTICAL to HEAD: P1 (the
+% hard constraint) is that every one of the TEN existing callers, which pass 1 or 2
+% args, see EXACTLY today's `S.ishk` (res_AU_I_GAP) and `S.shock` (the pin-read 100bp
+% size) — the `isempty(shk)` branch below is that exact code, moved, not rewritten.
+% shk generalises ONLY the WHICH/HOW-MUCH of the injection; the WHERE/WHEN is still
+% pf_solve_twin's own Q1-only mechanism (unedited — out of this row's file list), so a
+% `level`/`decay`-kind arm run through it is injected as a Q1 impulse of the
+% kind-correct normalised size, never as a permanent or decaying path — a shape this
+% exhibit does not support without touching pf_solve_twin.m. That mismatch, and
+% whether the shared PESTAR (derived below on the plain no-shock path, ALWAYS —
+% shk changes no PESTAR input) still holds under it, is exactly ROW 5.6's open
+% question, measured by `pf_class_shocks_probe.m`, never assumed here.
 %
 % ⚠ THE ORDERING IS LOAD-BEARING: backward simulations must run while the BACKWARD
 % model is current in the globals — `simul_backward_model` reads global M_, and after
@@ -64,14 +81,27 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 [S.init, S.innov0, S.exon, S.last, S.bdesc] = twin_baseline(2*T);
 S.enames = M_.endo_names; S.xnames = M_.exo_names;
 
-% the pin file's own shock convention, READ never typed (100bp eps_i = 0.25 %/q)
-root   = fileparts(pwd);
-pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
-tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
-assert(~isempty(tk), 'pf_exhibit_setup: shock convention not found in the pin file');
-S.shock = str2double(tk{1});
-S.ishk  = find(strcmp(S.xnames, 'res_AU_I_GAP'));
-assert(~isempty(S.ishk), 'pf_exhibit_setup: res_AU_I_GAP not an exogenous of the joint model');
+% ---- the exogenous shock: DEFAULT (nargin<3 or shk empty) is BYTE-IDENTICAL TO HEAD ---
+% (P1, ROW 5.6): the pin file's own shock convention, READ never typed (100bp eps_i =
+% 0.25 %/q), baked into res_AU_I_GAP. `shk` (optional) OVERRIDES name+size only.
+if nargin < 3, shk = []; end
+if isempty(shk)
+    root   = fileparts(pwd);
+    pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+    tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
+    assert(~isempty(tk), 'pf_exhibit_setup: shock convention not found in the pin file');
+    S.shock = str2double(tk{1});
+    S.ishk  = find(strcmp(S.xnames, 'res_AU_I_GAP'));
+    assert(~isempty(S.ishk), 'pf_exhibit_setup: res_AU_I_GAP not an exogenous of the joint model');
+else
+    assert(isstruct(shk) && isfield(shk, 'name') && isfield(shk, 'size'), ...
+           'pf_exhibit_setup: shk must be a struct with fields .name and .size');
+    nm     = cellstr(shk.name);
+    S.ishk = find(ismember(S.xnames, nm));
+    assert(numel(S.ishk) == numel(nm), ...
+           'pf_exhibit_setup: shk.name not fully found among the joint model''s exogenous');
+    S.shock = shk.size;
+end
 
 % ---- the exhibit's backward work, run while the backward model is current -------
 S.bw = [];

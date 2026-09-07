@@ -1,0 +1,264 @@
+dd-twin PF EXHIBIT -- ROW 5.6 (ledger, register), tag L44P, PROBE-ONLY.
+rule: research/lean/ROW_5.6.md. No .mod edit, no battery owed, no wall/pin/ratchet.
+every number is a DIFFERENCE (shocked minus no-shock PF path), R9-P doctrine.
+run stamp: 2026-09-07 12:50:03
+
+BACKWARD NORMALISATION BASELINE: T = 200 from 2026Q1 ; res_carry 'hosts' / window 12 / decay 1
+(dedicated twin_baseline(T) call, phase_attribution.m's own T -- NOT pf_exhibit_setup's
+internal 2T span, so the 'decay' arm's exponent vector never dimension-mismatches)
+
+ARM eps_c             kind=res    exo={res_AU_HH_COR} impulse=0.019203205
+  two-pass (phase_attribution.m:177-179 / equivalence_battery.m's P66 step-down + K3 refine): b1=52.0746, target=1, 2 pass(es), final err 0.414%
+ARM eps_s             kind=res    exo={res_AU_S_GAP} impulse=-9.9941646
+  two-pass (phase_attribution.m:177-179 / equivalence_battery.m's P66 step-down + K3 refine): b1=1.00058, target=-10, 2 pass(es), final err 0.000%
+ARM eps_pibar_au      kind=res    exo={res_AU_PIBAR} impulse=0.25
+  two-pass (phase_attribution.m:177-179 / equivalence_battery.m's P66 step-down + K3 refine): b1=1, target=0.25, 2 pass(es), final err 0.000%
+ARM eps_ustar     A   kind=level  exo={AU_UBAR} impulse=-1
+  two-pass (phase_attribution.m:177-179 / equivalence_battery.m's P66 step-down + K3 refine): b1=1, target=-1, 2 pass(es), final err 0.000%
+ARM eps_ustar     B   kind=decay  exo={AU_UBAR} impulse=-1
+  two-pass (phase_attribution.m:177-179 / equivalence_battery.m's P66 step-down + K3 refine): b1=1, target=-1, 2 pass(es), final err 0.000%
+ARM eps_pop_bar   A   kind=level  exo={AU_POP_L} impulse=NaN (SKIPPED -- see note)
+  ⛔ NORMALISATION BASE 0.000e+00 BELOW THE 1e-12 FLOOR (equivalence_battery.m's own class) -- MEASURED STRUCTURAL FACT (predicted for eps_pop_bar arm A by shock_defs.m's own comment), no PF leg run for this arm
+ARM eps_pop_bar   B   kind=level  exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L} impulse=0.01
+  two-pass (phase_attribution.m:177-179 / equivalence_battery.m's P66 step-down + K3 refine): b1=1, target=0.01, 2 pass(es), final err 0.000%
+ARM eps_wdr           kind=level  exo={AU_WDR_L} impulse=0.01
+  two-pass (phase_attribution.m:177-179 / equivalence_battery.m's P66 step-down + K3 refine): b1=1, target=0.01, 2 pass(es), final err 0.000%
+ARM eps_i             kind=res    exo={res_AU_I_GAP} impulse=0.25
+  two-pass (phase_attribution.m:177-179 / equivalence_battery.m's P66 step-down + K3 refine): b1=1, target=0.25, 2 pass(es), final err 0.000%
+ARM eps_g             kind=res    exo={res_AU_G} impulse=0.014581937
+  two-pass (phase_attribution.m:177-179 / equivalence_battery.m's P66 step-down + K3 refine): b1=68.578, target=1, 2 pass(es), final err 0.000% [pass-1 probe STEPPED DOWN to 1e-02, P66]
+ARM eps_tot_perm      kind=res    exo={res_AU_PCOM_BAR} impulse=0.1
+  two-pass (phase_attribution.m:177-179 / equivalence_battery.m's P66 step-down + K3 refine): b1=100, target=10, 2 pass(es), final err 0.000%
+ARM eps_pQ_nm         kind=res    exo={res_AU_PQ_NM} impulse=0.01
+  bridged pin shock size (class_shocks_probe.m idiom): 1 pp /100 = 0.01
+
+SETUP (via pf_exhibit_setup, default shk -- P1 runtime check below): 6 PAC hosts,
+  beta = 0.9800 ; PESTAR derived ONCE at 2T = 400 (fp 2 iters, last move 6.2e-15), held FIXED
+  in EVERY arm below -- ROW 5.6's own open question, never re-derived per arm.
+
+P1 PASS -- default (no shk) S.ishk=47 (expect 47), S.shock=0.250000 (expect 0.250000) [runtime true];
+   HEAD's five default-block lines found VERBATIM inside the new file's isempty(shk)
+   branch (textual true) -- moved, not rewritten. The other nine callers are not
+   independently re-run here (NOT BUILDABLE within one probe's scope); this is the
+   structural guarantee clause 3's P1 rests on: the code path they hit is untouched.
+
+NO-SHOCK REFERENCE (shared across all 12 arms): converged true, relres 6.913e-16 (wall 1e-10) : true
+
+C0 PASS -- pf_exhibit_setup(T,[],shk) FRESH for eps_i == S0.a cloned+overridden
+   (isequaln on the whole map struct): 1. Proves the other 10 arms below may use
+   the cheap clone (pf_map_twin.m stores ishk/shock and uses them for nothing else).
+
+--------------------------------------------------------------------------------
+THE TWELVE-ARM SWEEP (peak over Q1-200, and Q1 itself, D-table series --
+class_shocks_probe.m's eleven-leg map+bridges, reused verbatim)
+--------------------------------------------------------------------------------
+
+ARM eps_c (kind=res, exo={res_AU_HH_COR}, impulse=0.0192032): converged true, iter 5, relres 7.753e-16 : true
+    yhat_au  peak   +0.761202 @Q1    Q1   +0.761202
+    s_gap    peak   +0.004916 @Q22   Q1   +0.000043
+    pi_au    peak   -0.025927 @Q11   Q1   +0.004348
+    pi_c     peak   -0.024980 @Q12   Q1   +0.003404
+    piQ      peak   +0.045908 @Q3    Q1   +0.014808
+    i_10y    peak   +0.004566 @Q6    Q1   +0.000000
+    i_au     peak   +0.009407 @Q6    Q1   +0.000000
+    ln_C     peak   +1.959316 @Q1    Q1   +1.959316
+    ln_IB    peak   +0.617411 @Q3    Q1   -0.005309
+    ln_X     peak   -0.067784 @Q1    Q1   -0.067784
+    ln_M     peak   +1.019226 @Q2    Q1   +1.006381
+
+ARM eps_s (kind=res, exo={res_AU_S_GAP}, impulse=-9.99416): converged true, iter 5, relres 6.805e-16 : true
+    yhat_au  peak   -1.185160 @Q4    Q1   -0.233923
+    s_gap    peak  -10.000098 @Q1    Q1  -10.000098
+    pi_au    peak   -0.593318 @Q1    Q1   -0.593318
+    pi_c     peak   -0.417662 @Q1    Q1   -0.417662
+    piQ      peak   -0.127511 @Q3    Q1   -0.024759
+    i_10y    peak   -0.010532 @Q7    Q1   +0.000000
+    i_au     peak   -0.021697 @Q7    Q1   +0.000000
+    ln_C     peak   +0.293695 @Q20   Q1   -0.069360
+    ln_IB    peak   -1.397275 @Q5    Q1   -0.007975
+    ln_X     peak   -3.644065 @Q4    Q1   -0.921611
+    ln_M     peak   +1.146220 @Q16   Q1   -0.164572
+
+ARM eps_pibar_au (kind=res, exo={res_AU_PIBAR}, impulse=0.25): converged true, iter 5, relres 5.732e-14 : true
+    yhat_au  peak   +0.281179 @Q9    Q1   +0.017311
+    s_gap    peak   -0.008150 @Q55   Q1   -0.002109
+    pi_au    peak   +0.219792 @Q8    Q1   +0.039062
+    pi_c     peak   +0.202754 @Q8    Q1   +0.028308
+    piQ      peak   +0.223412 @Q5    Q1   +0.035875
+    i_10y    peak   +0.006023 @Q44   Q1   +0.000000
+    i_au     peak   +0.012408 @Q44   Q1   +0.000000
+    ln_C     peak   +0.347577 @Q41   Q1   -0.002777
+    ln_IB    peak   +3.152438 @Q10   Q1   +0.196815
+    ln_X     peak   -0.024955 @Q5    Q1   -0.003142
+    ln_M     peak   +0.772661 @Q11   Q1   +0.030986
+
+ARM eps_ustarA (kind=level, exo={AU_UBAR}, impulse=-1): converged true, iter 5, relres 8.077e-16 : true
+  ⚠ kind=level NORMALISED on its TRUE shape (backward two-pass) but INJECTED as a
+  Q1-only PF impulse (pf_solve_twin.m's only mechanism) -- shape mismatch DISCLOSED,
+  not cured. CONVERGED/REFUSED here is MEASURED, per P3, never gated.
+    yhat_au  peak   -0.695424 @Q1    Q1   -0.695424
+    s_gap    peak   +0.004393 @Q3    Q1   +0.000135
+    pi_au    peak   -0.046738 @Q2    Q1   +0.013529
+    pi_c     peak   -0.035247 @Q2    Q1   +0.008346
+    piQ      peak   -0.170102 @Q2    Q1   +0.049597
+    i_10y    peak   -0.011798 @Q2    Q1   +0.000000
+    i_au     peak   -0.024306 @Q2    Q1   +0.000000
+    ln_C     peak   +0.782285 @Q3    Q1   -0.035479
+    ln_IB    peak   +0.374450 @Q4    Q1   +0.016343
+    ln_X     peak   -0.041057 @Q3    Q1   +0.039958
+    ln_M     peak   +0.398511 @Q3    Q1   -0.010751
+
+ARM eps_ustarB (kind=decay, exo={AU_UBAR}, impulse=-1): converged true, iter 5, relres 8.077e-16 : true
+  ⚠ kind=decay NORMALISED on its TRUE shape (backward two-pass) but INJECTED as a
+  Q1-only PF impulse (pf_solve_twin.m's only mechanism) -- shape mismatch DISCLOSED,
+  not cured. CONVERGED/REFUSED here is MEASURED, per P3, never gated.
+    yhat_au  peak   -0.695424 @Q1    Q1   -0.695424
+    s_gap    peak   +0.004393 @Q3    Q1   +0.000135
+    pi_au    peak   -0.046738 @Q2    Q1   +0.013529
+    pi_c     peak   -0.035247 @Q2    Q1   +0.008346
+    piQ      peak   -0.170102 @Q2    Q1   +0.049597
+    i_10y    peak   -0.011798 @Q2    Q1   +0.000000
+    i_au     peak   -0.024306 @Q2    Q1   +0.000000
+    ln_C     peak   +0.782285 @Q3    Q1   -0.035479
+    ln_IB    peak   +0.374450 @Q4    Q1   +0.016343
+    ln_X     peak   -0.041057 @Q3    Q1   +0.039958
+    ln_M     peak   +0.398511 @Q3    Q1   -0.010751
+
+ARM eps_pop_barA (kind=level, exo={AU_POP_L}): SKIPPED -- structural-zero normalisation base
+  (equivalence_battery.m's own class; see the ARM note above). No PF injection.
+
+ARM eps_pop_barB (kind=level, exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L}, impulse=0.01): converged true, iter 5, relres 9.086e-16 : true
+  ⚠ kind=level NORMALISED on its TRUE shape (backward two-pass) but INJECTED as a
+  Q1-only PF impulse (pf_solve_twin.m's only mechanism) -- shape mismatch DISCLOSED,
+  not cured. CONVERGED/REFUSED here is MEASURED, per P3, never gated.
+    yhat_au  peak   -0.626954 @Q1    Q1   -0.626954
+    s_gap    peak   +0.004221 @Q3    Q1   +0.000130
+    pi_au    peak   -0.044583 @Q2    Q1   +0.012974
+    pi_c     peak   -0.033599 @Q2    Q1   +0.008006
+    piQ      peak   -0.162460 @Q2    Q1   +0.047560
+    i_10y    peak   -0.011361 @Q2    Q1   +0.000000
+    i_au     peak   -0.023406 @Q2    Q1   +0.000000
+    ln_C     peak   +0.760563 @Q3    Q1   -0.031278
+    ln_IB    peak   +0.366643 @Q4    Q1   +0.015739
+    ln_X     peak   -0.038484 @Q3    Q1   +0.032041
+    ln_M     peak   +0.394559 @Q3    Q1   +0.040184
+
+ARM eps_wdr (kind=level, exo={AU_WDR_L}, impulse=0.01): converged true, iter 4, relres 5.668e-15 : true
+  ⚠ kind=level NORMALISED on its TRUE shape (backward two-pass) but INJECTED as a
+  Q1-only PF impulse (pf_solve_twin.m's only mechanism) -- shape mismatch DISCLOSED,
+  not cured. CONVERGED/REFUSED here is MEASURED, per P3, never gated.
+    yhat_au  peak   +0.037018 @Q2    Q1   +0.000348
+    s_gap    peak   -0.000201 @Q9    Q1   +0.000002
+    pi_au    peak   +0.001102 @Q4    Q1   +0.000175
+    pi_c     peak   +0.001046 @Q5    Q1   +0.000137
+    piQ      peak   +0.002031 @Q4    Q1   +0.000595
+    i_10y    peak   +0.000226 @Q6    Q1   +0.000000
+    i_au     peak   +0.000465 @Q6    Q1   +0.000000
+    ln_C     peak   -0.004411 @Q16   Q1   +0.000963
+    ln_IB    peak   -0.014961 @Q9    Q1   -0.000250
+    ln_X     peak   +0.167971 @Q2    Q1   -0.000029
+    ln_M     peak   +0.021801 @Q2    Q1   +0.000454
+
+ARM eps_i (kind=res, exo={res_AU_I_GAP}, impulse=0.25): converged true, iter 5, relres 1.919e-14 : true
+    yhat_au  peak   -0.322373 @Q9    Q1   -0.053158
+    s_gap    peak   -0.130055 @Q8    Q1   -0.041512
+    pi_au    peak   -0.160699 @Q7    Q1   -0.024827
+    pi_c     peak   -0.159786 @Q8    Q1   -0.019239
+    piQ      peak   -0.228938 @Q5    Q1   -0.076322
+    i_10y    peak   +0.121351 @Q1    Q1   +0.121351
+    i_au     peak   +0.250000 @Q1    Q1   +0.250000
+    ln_C     peak   -0.617045 @Q12   Q1   -0.114085
+    ln_IB    peak   -2.142157 @Q28   Q1   -0.074994
+    ln_X     peak   -0.080889 @Q11   Q1   +0.001474
+    ln_M     peak   -0.760229 @Q27   Q1   -0.073080
+
+ARM eps_g (kind=res, exo={res_AU_G}, impulse=0.0145819): converged true, iter 5, relres 8.010e-16 : true
+    yhat_au  peak   +0.857696 @Q5    Q1   +0.288076
+    s_gap    peak   +0.003653 @Q22   Q1   +0.000013
+    pi_au    peak   -0.016602 @Q14   Q1   +0.001347
+    pi_c     peak   -0.016013 @Q15   Q1   +0.001054
+    piQ      peak   -0.025931 @Q12   Q1   +0.004587
+    i_10y    peak   -0.003217 @Q19   Q1   +0.000000
+    i_au     peak   -0.006628 @Q19   Q1   +0.000000
+    ln_C     peak   -0.331806 @Q7    Q1   -0.058775
+    ln_IB    peak   -0.286401 @Q14   Q1   -0.006159
+    ln_X     peak   -0.012456 @Q3    Q1   -0.007329
+    ln_M     peak   +0.275441 @Q5    Q1   +0.092213
+
+ARM eps_tot_perm (kind=res, exo={res_AU_PCOM_BAR}, impulse=0.1): converged true, iter 5, relres 2.229e-13 : true
+    yhat_au  peak   +0.430492 @Q200  Q1   +0.019772
+    s_gap    peak   +0.754456 @Q6    Q1   +0.302008
+    pi_au    peak   +0.200790 @Q1    Q1   +0.200790
+    pi_c     peak   -0.046310 @Q1    Q1   -0.046310
+    piQ      peak   -0.015678 @Q18   Q1   +0.009621
+    i_10y    peak   -0.006298 @Q200  Q1   +0.000000
+    i_au     peak   -0.012976 @Q200  Q1   +0.000000
+    ln_C     peak   +0.100355 @Q200  Q1   +0.014851
+    ln_IB    peak   +2.346661 @Q187  Q1   +0.078474
+    ln_X     peak   +2.559848 @Q200  Q1   +0.026044
+    ln_M     peak   +1.113408 @Q200  Q1   +0.027357
+
+ARM eps_pQ_nm (kind=res, exo={res_AU_PQ_NM}, impulse=0.01): converged false, iter 201, relres 2.301e-11 : false
+  ⚠ Newton status=0 (NOT converged): iter=201 hit maxit=200, oo.deterministic_simulation.error=2.5977e-09
+  (pf_resid_twin's OWN relres above is a DIFFERENT metric and can read small while
+  Dynare's own status is 0 -- MEASURED as-is, maxit never raised to cure it, clause 4)
+    yhat_au  peak   +0.070421 @Q14   Q1   +0.008324
+    s_gap    peak   +0.003818 @Q2    Q1   +0.003121
+    pi_au    peak   +0.312087 @Q1    Q1   +0.312087
+    pi_c     peak   +0.244243 @Q1    Q1   +0.244243
+    piQ      peak   +1.063067 @Q1    Q1   +1.063067
+    i_10y    peak   +0.003371 @Q4    Q1   +0.000000
+    i_au     peak   +0.006944 @Q4    Q1   +0.000000
+    ln_C     peak   +0.044149 @Q18   Q1   +0.023495
+    ln_IB    peak   +0.682244 @Q15   Q1   -0.020623
+    ln_X     peak   -0.009809 @Q11   Q1   -0.000379
+    ln_M     peak   +0.163520 @Q15   Q1   +0.010053
+
+P2 FAIL -- every 'res' arm converges under the SHARED terminal condition (relres < 1e-10):
+    eps_c             iter 5    relres 7.753e-16 : true
+    eps_s             iter 5    relres 6.805e-16 : true
+    eps_pibar_au      iter 5    relres 5.732e-14 : true
+    eps_i             iter 5    relres 1.919e-14 : true
+    eps_g             iter 5    relres 8.010e-16 : true
+    eps_tot_perm      iter 5    relres 2.229e-13 : true
+    eps_pQ_nm         iter 201  relres 2.301e-11 : false
+
+P3 (⚠ MEASURED, not predicted -- a refusal here is the FINDING, never cured):
+    eps_ustar     A   kind=level  CONVERGED (relres 8.077e-16)
+    eps_ustar     B   kind=decay  CONVERGED (relres 8.077e-16)
+    eps_pop_bar   A   kind=level  SKIPPED (structural-zero normalisation base, no PF run)
+    eps_pop_bar   B   kind=level  CONVERGED (relres 9.086e-16)
+    eps_wdr           kind=level  CONVERGED (relres 5.668e-15)
+  (no pass/fail wall on this line -- P3 is a disclosure, not a control)
+
+C2 ⭐ NEGATIVE CONTROL -- eps_ustar arm A (level) against arm B (decay at rho=0.97):
+   max |ARM A path - ARM B path| over all 11 D-table legs = 0.000e+00
+   ⛔ C2 FIRES: the two arms are BYTE-IDENTICAL. A permanent shift and a decaying
+   one must not produce the same path, so the level/decay arms are NOT DELIVERABLE:
+   every such number here answers a Q1 BLIP, not the certified shock.
+   ⚠ READ THIS CONTROL CORRECTLY -- IT IS A TAUTOLOGY CHECK, NOT A MEASUREMENT OF
+   pf_solve_twin. This probe never forwards sh.kind/sh.decay to the PF side, so A
+   and B are handed IDENTICAL structs and identity is forced by THIS PROBE'S OWN
+   DESIGN. C2 would still fire after pf_solve_twin gained multi-quarter injection,
+   unless the probe were also taught to forward the shape. The shape-blindness
+   itself is a [stated] CODE FACT at pf_solve_twin.m:129-131 (Q1-only injection),
+   not an inference from this line. ⇒ row 5.6c is TWO edits: multi-quarter injection
+   in pf_solve_twin.m AND this probe forwarding kind/decay.
+
+P4 ⭐ CONTROL -- eps_i's D-table legs vs pf_monetary_irf_report.txt's own numbers,
+  the FOUR object-identical shared legs (same variable, same transform):
+    ln_C           pf_monetary_irf   -0.6170 @Q12  | this probe -0.617045 @Q12  | |diff| 4.509e-05 : PASS
+    ln_IB          pf_monetary_irf   -2.1422 @Q28  | this probe -2.142157 @Q28  | |diff| 4.281e-05 : PASS
+    pi_au          pf_monetary_irf   -0.1607 @Q7   | this probe -0.160699 @Q7   | |diff| 6.580e-07 : PASS
+    s_gap          pf_monetary_irf   -0.1301 @Q8   | this probe -0.130055 @Q8   | |diff| 4.452e-05 : PASS
+P4 PASS -- worst |diff| = 4.509e-05 (wall 1e-4). A miss here means the generalised path gives
+  different physics on the one shock that already has a walled exhibit -- the
+  generalisation would be WRONG, reported loudly, never tuned toward.
+
+P5 PASS -- fx_phase_pin.txt / fx_q1_pos_pin.txt byte-identical (git status clean): 1
+
+P6 PASS -- mod_sha1 entry=737d70bf9331 exit=737d70bf9331 (expect 737d70bf9331...) ; dynare/ clean: 1 ;
+   equivalence_legs.csv/biphasic_legs.csv untouched (0 of 145 legs move): 1
+
+================================================================================
+PF CLASS SHOCKS PROBE (ROW 5.6, L44P): FAIL -- P1=PASS C0=PASS P2=FAIL P4=PASS P5=PASS P6=PASS (P3 disclosure)
