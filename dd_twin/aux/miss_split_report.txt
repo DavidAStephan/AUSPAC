@@ -1,0 +1,67 @@
+dd-twin MISS SPLIT -- ROW 5.3 (§7.6(3)): production tickets vs twin stages
+==============================================================================
+
+  INPUT: §1.-351's class table (class_table_report.txt), CONSUMED not re-derived (P2) --
+  its INHERITED/OPPOSED/TWIN-OWN column is computed there from the band and production's
+  own verdict; an earlier version of it over-counted INHERITED by 7 for want of a side test.
+  P-TABLE: audit §4, 15 entries parsed.
+
+  ⭐⭐ MAPPING RULE (mechanical, over the P-entry's OWN text):
+     EXACT     names BOTH this shock and this leg's object -> FILE the ticket
+     CANDIDATE names the OBJECT but not the shock           -> ticket CANDIDATE
+     UNMAPPED  names neither                                -> NO ticket invented
+
+  64 cells -> 28 distinct (shock, leg) objects: INHERITED 12, OPPOSED 5, TWIN-OWN 11
+
+------------------------------------------------------------------------------
+INHERITED -> PRODUCTION TICKETS (§7.6(3): production's miss, not a twin stage)
+shock          leg                        regimes mapping    ticket(s)
+eps_s          exports_pct                R0/PF/HY CANDIDATE  P11
+eps_s          unemployment_rate_pp       R0/HY   UNMAPPED   (none in the P-table)  ⚠ MIXED
+eps_s          cpi_inflation_yy_pp        PF      EXACT      P14
+eps_wdr        imports_pct                R0/PF/HY UNMAPPED   (none in the P-table)
+eps_wdr        policy_rate_ann_pp         R0/PF/HY CANDIDATE  P1, P12
+eps_i          consumption_pct            R0/PF/HY CANDIDATE  P12
+eps_i          cpi_inflation_yy_pp        R0/PF/HY EXACT      P1
+eps_g          exports_pct                R0/PF/HY CANDIDATE  P11
+eps_g          cpi_inflation_yy_pp        R0/PF/HY EXACT      P6
+eps_tot_perm   gdp_pct                    R0/PF/HY CANDIDATE  P5, P6, P7
+eps_tot_perm   cpi_inflation_yy_pp        R0/PF/HY CANDIDATE  P1, P4, P6, P14
+eps_tot_perm   real_exchange_rate_pct     R0/PF/HY CANDIDATE  P12
+
+  ⇒ EXACT 3 (file) · CANDIDATE 7 (adjudication owed) · UNMAPPED 2 (NO ticket exists)
+  ⚠ UNMAPPED is a MEASUREMENT of how much of §4's P-table is missing, not a failure to
+    try harder. No ticket is invented for one.
+
+------------------------------------------------------------------------------
+OPPOSED -> TWIN STAGES (production missed the OTHER side/sign: twin-own, NEVER a ticket)
+shock          leg                        regimes
+eps_s          unemployment_rate_pp       PF   ⚠ MIXED-CLASS: also INHERITED in another regime
+eps_s          policy_rate_ann_pp         R0
+eps_wdr        business_investment_pct    R0/PF/HY
+eps_i          unemployment_rate_pp       PF
+eps_i          unemployment_gap_pp        PF
+
+------------------------------------------------------------------------------
+TWIN-OWN -> TWIN STAGES (production INSIDE the band)
+shock          leg                        regimes
+eps_s          consumption_pct            R0/HY
+eps_s          business_investment_pct    R0
+eps_s          imports_pct                R0
+eps_i          gdp_pct                    R0
+eps_i          exports_pct                R0/PF/HY
+eps_i          real_exchange_rate_pct     R0/PF/HY
+eps_g          unemployment_rate_pp       R0/PF/HY
+eps_g          unemployment_gap_pp        R0/PF/HY
+eps_g          policy_rate_ann_pp         R0/PF/HY
+eps_tot_perm   consumption_pct            PF
+eps_tot_perm   policy_rate_ann_pp         R0/PF/HY
+
+------------------------------------------------------------------------------
+⚠ MIXED-CLASS OBJECTS (1) -- the SAME (shock, leg) is one class in one regime and another
+  in another. §7.6(3) has no filing category for these: an object cannot be BOTH production's
+  and the twin's. Each needs adjudicating per regime, and NONE is auto-filed by this row.
+    eps_s          unemployment_rate_pp       INHERITED + OPPOSED
+
+==============================================================================
+MISS SPLIT (ROW 5.3): 28 objects -- 12 inherited (EXACT 3 / CANDIDATE 7 / UNMAPPED 2), 5 opposed + 11 twin-own -> twin stages ; MIXED-CLASS 1 (unfilable as-is)
