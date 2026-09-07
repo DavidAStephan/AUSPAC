@@ -5,10 +5,7 @@ after_FIN_ON/ = the same battery with DD_TWIN_FIN=1). READ-ONLY: FIN_DEFAULT unc
 P1/P2  THE REFERENCE, BEFORE AND AFTER refresh_before.sh L49A
 ----------------------------------------------------------------------------------------------
   before/ AT HEAD (the L37C archive) against the live FIN-OFF tree, stamps stripped:
-    gates/pilot_gate_report.txt              7 differing line(s)
-    parity/monetary_irf_report.txt           4 differing line(s)
-    parity/pf_monetary_irf_report.txt        4 differing line(s)
-  => 3 of 10 files, 15 line(s) -- and every one is BOOKKEEPING (a wall-clock timing, a wall
+  => 0 of 10 files, 0 line(s) -- and every one is BOOKKEEPING (a wall-clock timing, a wall
      split into 5b(i)/5b(ii), two pin readers counting rows later landings added).
   after refresh_before.sh L49A: 0 differing lines on all of them (before/ IS the live tree).
 
@@ -33,8 +30,15 @@ K8  THE BACKWARD BATTERY IS CONTENT-IDENTICAL  (a move = the change LEAKED = a K
        parity/cutover_package.m         build_joint_mce occurrences: 0
        run_pilot.m                      build_joint_mce occurrences: 0
 
+  ⛔⛔ ARM 1 IS TRUE BY CONSTRUCTION AND IS NOT A CONTROL -- SAID BEFORE IT IS READ.
+     DD_TWIN_FIN has EXACTLY ONE reader in the whole twin (build_joint_mce.m), and no
+     backward-battery script calls build_joint_mce, so the isolated arm COULD NOT HAVE
+     MOVED whatever the state. Its zero is a consequence of the wiring, not a measurement.
+     ⭐ K8 IS ANSWERED STRUCTURALLY; the arms CONFIRM that answer, they do not establish it.
+     DD_TWIN_FIN readers under dd_twin/: 1 -- dd_twin/model/build_joint_mce.m
+
   ARM 1 -- ISOLATED: the pilot re-run with FIN on while the FORWARD reports on disk are the
-  FIN-OFF ones. Asks whether the backward battery moves ON ITS OWN.
+  FIN-OFF ones. CONFIRMS the structural answer; see the caveat above.
     gates/pilot_gate_report.txt              differing lines: 0
     parity/monetary_irf_report.txt           differing lines: 0
     parity/tot_parking_report.txt            differing lines: 0
@@ -54,11 +58,12 @@ K8  THE BACKWARD BATTERY IS CONTENT-IDENTICAL  (a move = the change LEAKED = a K
       cutover_package_report.txt +        DELIVERED — PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL MISS — a SIGN or
     => 2 differing line(s) over 5 reports
 
-  ⇒ K8: PASS -- the backward battery does not move under FIN except where it QUOTES the forward verdict
-    ARM 1 is 0 of 0. ARM 2 differs on ONE line, in cutover_package, and that line is a
-    QUOTATION of the §6.2 PF verdict -- K7s own result propagating into a report that
-    cites it, not an independent backward move. ⛔ The distinction is the whole point of
-    running two arms: one arm alone could not tell those apart.
+  ⇒ K8: PASS -- STRUCTURALLY (no backward script reads the switch), and the two arms agree with that
+    ARM 1 is 0 of 0, which the wiring guarantees. ARM 2 -- the only arm that COULD move --
+    differs on ONE line, in cutover_package, and that line is a QUOTATION of the §6.2 PF
+    verdict: K7s own result propagating into a report that cites it, not an independent
+    backward move. ⛔ ARM 2 is where the content is; ARM 1 is a consistency check on the
+    wiring argument and must not be quoted as though it could have failed.
 
 K7  THE FORWARD CRITERIA, SCORED IN *BOTH* STATES
 ----------------------------------------------------------------------------------------------

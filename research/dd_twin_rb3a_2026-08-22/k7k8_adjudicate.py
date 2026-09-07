@@ -102,8 +102,21 @@ def main():
         if c:
             fails.append('K8 STRUCTURAL: %s calls build_joint_mce' % nm)
     p('')
+    p('  ⛔⛔ ARM 1 IS TRUE BY CONSTRUCTION AND IS NOT A CONTROL -- SAID BEFORE IT IS READ.')
+    p('     DD_TWIN_FIN has EXACTLY ONE reader in the whole twin (build_joint_mce.m), and no')
+    p('     backward-battery script calls build_joint_mce, so the isolated arm COULD NOT HAVE')
+    p('     MOVED whatever the state. Its zero is a consequence of the wiring, not a measurement.')
+    p('     ⭐ K8 IS ANSWERED STRUCTURALLY; the arms CONFIRM that answer, they do not establish it.')
+    rd = subprocess.run(['grep', '-rl', 'DD_TWIN_FIN', os.path.join(REPO, 'dd_twin')],
+                        capture_output=True, text=True).stdout.split()
+    rd = [x for x in rd if x.endswith('.m')]
+    p('     DD_TWIN_FIN readers under dd_twin/: %d -- %s'
+      % (len(rd), ', '.join(os.path.relpath(x, REPO) for x in rd)))
+    if len(rd) != 1:
+        fails.append('K8 STRUCTURAL: DD_TWIN_FIN has %d readers, not 1 -- re-derive the argument' % len(rd))
+    p('')
     p('  ARM 1 -- ISOLATED: the pilot re-run with FIN on while the FORWARD reports on disk are the')
-    p('  FIN-OFF ones. Asks whether the backward battery moves ON ITS OWN.')
+    p('  FIN-OFF ones. CONFIRMS the structural answer; see the caveat above.')
     for f in BACKWARD:
         d = sum(1 for x in difflib.unified_diff(lines(os.path.join(BEF, f)), lines(os.path.join(AFT, f)))
                 if x[:1] in '+-' and not x.startswith(('---', '+++')))
@@ -126,12 +139,13 @@ def main():
     p('    => %d differing line(s) over %d reports' % (coh, len(BACKWARD)))
     p('')
     quoted = all(('PF PARITY' in x or 'TIER 1 STRUCTURAL' in x) for _, dl in cohdet for x in dl)
-    p('  ⇒ K8: %s' % ('PASS -- the backward battery does not move under FIN except where it QUOTES '
-                      'the forward verdict' if (tot == 0 and quoted) else 'KILL'))
-    p('    ARM 1 is 0 of 0. ARM 2 differs on ONE line, in cutover_package, and that line is a')
-    p('    QUOTATION of the §6.2 PF verdict -- K7''s own result propagating into a report that')
-    p('    cites it, not an independent backward move. ⛔ The distinction is the whole point of')
-    p('    running two arms: one arm alone could not tell those apart.')
+    p('  ⇒ K8: %s' % ('PASS -- STRUCTURALLY (no backward script reads the switch), and the two arms '
+                      'agree with that' if (tot == 0 and quoted) else 'KILL'))
+    p('    ARM 1 is 0 of 0, which the wiring guarantees. ARM 2 -- the only arm that COULD move --')
+    p('    differs on ONE line, in cutover_package, and that line is a QUOTATION of the §6.2 PF')
+    p('    verdict: K7''s own result propagating into a report that cites it, not an independent')
+    p('    backward move. ⛔ ARM 2 is where the content is; ARM 1 is a consistency check on the')
+    p('    wiring argument and must not be quoted as though it could have failed.')
     if tot or not quoted:
         fails.append('K8: a backward report moved on its own -- the extension LEAKED')
     p('')

@@ -11,10 +11,11 @@ backward battery diffed against `before/`; the 2026-08-22 KILL was on a **stale 
 economics (row 0.5, §1.-276(3)). ⭐ **THE TOOL HAD NO VERB** — the only way to run with FIN on was to
 flip the committed default, which the ruling forbids — so `DD_TWIN_FIN` is added in this file's own
 `DD_TWIN_ANCHOR0` idiom (§6.5: add the verb, never bend an existing one).
-⛔ **READ-ONLY IS ENFORCED, NOT PROMISED.** `run_k7k8_fin_on.sh` records the tracked set before the
-run, archives the FIN-ON outputs to `after_FIN_ON/` so **every number quoted is an artefact**, then
-restores each tracked file the run touched **from HEAD by file copy** (§6.10 — never
-checkout/restore/stash) and **exits non-zero** if one is left modified.
+⛔ **READ-ONLY IS ENFORCED, NOT PROMISED.** `run_k7k8_fin_on.sh` records the tracked set, archives the
+FIN-ON outputs to `after_FIN_ON/`, restores each tracked file the run touched **from HEAD by file
+copy** (§6.10 — never checkout/restore/stash) and **exits non-zero** if one is left modified.
+⚠ **DISCLOSED:** the archive was assembled across **four** runs as the runner's own defects were found (settle 1), and the **coherent** arm was produced by a hand sequence, so the script is the *procedure*
+of record and not the single invocation that produced every file. Read-only held at every step.
 
 ## Predictions
 | # | prediction (band) | what else would produce this |
@@ -30,7 +31,7 @@ checkout/restore/stash) and **exits non-zero** if one is left modified.
 |---|---|---|
 | P1 | ⭐ **MET — AND IT FIRED** | **3 of 10** files, **15** lines, **all bookkeeping**: a wall-clock timing, a wall split into `5b(i)`/`5b(ii)`, and two pin readers counting rows later landings added |
 | P2 | ⭐ **MET** | after the refresh: **0** differing lines on all of them |
-| P3 | ⭐⭐ **K8 PASS — ON TWO ARMS, AFTER THREE RUNS THAT COULD NOT ANSWER IT** | stamps confirm all five were **re-run** (16:35 → 22:45–22:46). **ISOLATED: 0** lines over five reports. **COHERENT: 2** lines, both the *same* line in `cutover_package`, which **quotes the §6.2 PF verdict** |
+| P3 | ⭐⭐ **K8 PASS — STRUCTURALLY; THE ARMS CONFIRM IT, THEY DO NOT ESTABLISH IT** | stamps confirm all five were **re-run** (16:35 → 22:45–22:48). **ISOLATED: 0** lines — ⛔ *true by construction*. **COHERENT: 2** lines, both the *same* line in `cutover_package`, which **quotes the §6.2 PF verdict** |
 | P4 | ⛔ **K7 KILLED ON §6.2** | `TIER 1 STRUCTURAL … : true → false`; `FX_Q1_POS_PIN` **RE-PIN candidate → BREACHED**, `fx(1)` **−4.151208e-02 → −3.603387e-02** (**−13.2 %**). `PF PHASE-2`, §6.3 and PF gates **unmoved** |
 | P5 | **MET** | `FIN_DEFAULT` still `false`; every tracked file the runs touched restored from HEAD, **0** left modified beyond the declared set |
 
@@ -39,7 +40,7 @@ Pins: none. **Settles:**
 1. ⛔⭐⭐⭐ **K8's FIRST "PASS" WAS A FILE COMPARED WITH A COPY OF ITSELF, AND THE VERIFIER CAUGHT IT.**
    `run_pf_battery` writes **none** of K8's five reports, so their "0 differing lines" measured only that they **had not been re-run**. ⭐ **A report that was not re-run cannot be evidence of no leak**
    — the adjudicator now compares **run stamps first** and an unmoved stamp is a **control failure**. Two further runner defects followed, each the same question — *which script produces the evidence?*
-   `run_parity` died in `twin_baseline` for want of `run_pilot` and wrote a **truncated** `monetary_irf_report`, **232 lines short**, which a line-count diff reads as an enormous leak; and
+   `run_parity` died in `twin_baseline` for want of `run_pilot` and wrote a **truncated** `monetary_irf_report` (**observed 232 lines short; not archived — the next run clobbered it**), which a line-count diff reads as an enormous leak; and
    `run_parity` is **not the runner at all** — `run_pilot.m:203-210` writes all five, and `run_parity` is not in `run_step.sh`'s sequence.
 2. ⭐⭐ **K8 THEN PASSES, ON TWO ARMS THAT ONE ARM COULD NOT SEPARATE.** **ISOLATED** (forward reports
    left FIN-OFF): **0** lines over five. **COHERENT** (FIN-ON forward reports in place): **one** line, in `cutover_package`, and it is a **quotation of the §6.2 PF verdict** — K7's own result
@@ -48,7 +49,7 @@ Pins: none. **Settles:**
 3. ⛔⭐⭐⭐ **K7 IS KILLED ON ITS OWN NAMED CRITERION — AND NOT ON THE SIGN.** `fx(1)` weakens from
    −4.151208e-02 to −3.603387e-02, **13.2 % less impact appreciation**, which **breaches `FX_Q1_POS_PIN`** and takes `fx_ok` true → false. ⚠ **Both values are negative**: the AUD still
    appreciates and the leg's economics survive. What fails is a **ratchet**, and §5(5) forbids widening one to make a stage pass. `DECISION_RULE.md:113` names exactly this as a kill.
-4. ⚠⭐⭐ **TWO CRITERIA DID NOT MOVE, AND ONE WAS ALREADY FAILING.** `PF PHASE-2: PASS` and §6.3 `ALL WALLS PASS` are identical in both states; **PF gates read `WALLS MISS — MEASURED, ATTRIBUTED` in both**, so criterion 4 is **not** a FIN consequence. ⭐ Scoring every criterion in **both** states is what makes that separable. (The gates *file* moves 138 lines; only its **verdict token** is claimed unmoved, and the adjudicator compares only that.)
+4. ⚠⭐⭐ **TWO CRITERIA DID NOT MOVE, AND ONE WAS ALREADY FAILING.** `PF PHASE-2: PASS` and §6.3 `ALL WALLS PASS` are identical in both states; **PF gates read `WALLS MISS — MEASURED, ATTRIBUTED` in both**, so criterion 4 is **not** a FIN consequence. ⭐ Scoring every criterion in **both** states is what makes that separable. (The gates *file* moves **140** lines; only its **verdict token** is claimed unmoved, and the adjudicator compares only that.)
 5. ⭐⭐⭐ **C-H8 FIRED FOR REAL, ON A LIVE CAUSE, THE DAY AFTER 4c-H7 EXECUTED IT SYNTHETICALLY.**
    `DD_TWIN_FIN=1` changes the **default path**, so C-H8's no-args build differed from the entry copy and the guard **voided the hybrid leg** rather than adjudicating from a contaminated run. That
    leg's numbers are archived and **not read**; the verb's side effect is documented in the runner.
