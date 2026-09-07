@@ -1,6 +1,6 @@
 dd-twin consumption-pilot gate — composite target (Design II), 11 walls
 model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2
-run stamp: 2026-09-06 11:34:35
+run stamp: 2026-09-07 16:35:10
 
 derived sample: inversion 1996Q4..2025Q4 (last period with every model variable observed)
 
@@ -85,7 +85,12 @@ WALL 5b the same bijection on the other five production companions (Step 5):
        employment_nm    design2  22/22 frozen literals, worst |diff| = 4.705e-17 : true
        pQ_nm            design2  23/23 frozen literals, worst |diff| = 4.163e-17 : true
        business_inv_m   simple   23/23 frozen literals, worst |diff| = 4.597e-17 : true
-WALL 5b all 5 further companions reproduce their frozen vectors bijectively : true
+WALL 5b(i)  all 5 further companions reproduce their FROZEN LITERAL bijectively : true
+WALL 5b(ii) reproduces production's LIVE REGIME=0 expectation TERM: 3 of 6 (LIVE c/ib_m/pQ_nm; DORMANT ib_nm/ih/n_nm)
+       ⚠ 5b(i) AND 5b(ii) ARE DIFFERENT CLAIMS. Bijective reproduction of the frozen
+       literal does NOT imply the companion reproduces production's LIVE expectation
+       term; three of the six are DORMANT on that second test. The wall gates on
+       5b(i) only, which is what it has always measured.
        ⚠ AND THE FIVE SHIP THE §1.-74 CORRECTED HOST EC FORM while consumption
        ships the §1.-71 one. Both reconcile at bit level, which MEASURES that the
        minted h-vector is invariant to the host's error-correction expression —

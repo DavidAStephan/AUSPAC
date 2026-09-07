@@ -1,0 +1,108 @@
+dd-twin R-B3(a) K7/K8 -- ROW 4b-M1, scored from two archives (before/ = FIN-OFF at L49A,
+after_FIN_ON/ = the same battery with DD_TWIN_FIN=1). READ-ONLY: FIN_DEFAULT unchanged.
+==============================================================================================
+
+P1/P2  THE REFERENCE, BEFORE AND AFTER refresh_before.sh L49A
+----------------------------------------------------------------------------------------------
+  before/ AT HEAD (the L37C archive) against the live FIN-OFF tree, stamps stripped:
+    gates/pilot_gate_report.txt              7 differing line(s)
+    parity/monetary_irf_report.txt           4 differing line(s)
+    parity/pf_monetary_irf_report.txt        4 differing line(s)
+  => 3 of 10 files, 15 line(s) -- and every one is BOOKKEEPING (a wall-clock timing, a wall
+     split into 5b(i)/5b(ii), two pin readers counting rows later landings added).
+  after refresh_before.sh L49A: 0 differing lines on all of them (before/ IS the live tree).
+
+K8  THE BACKWARD BATTERY IS CONTENT-IDENTICAL  (a move = the change LEAKED = a KILL)
+----------------------------------------------------------------------------------------------
+  ⛔ CONTROL FIRST, AND IT CAUGHT A FALSE PASS: a report that was NOT RE-RUN is 0-diff
+     against a copy of itself whatever the state. Run 1 of this row read exactly that as
+     "K8 PASSES" -- run_pf_battery writes NONE of these five. Stamps are compared here, and
+     an unmoved stamp is a FAIL of the control, not a pass of the test.
+    gates/pilot_gate_report.txt              re-run: True  (2026-09-07 16:35:10 -> 2026-09-07 22:45:43)
+    parity/monetary_irf_report.txt           re-run: True  (2026-09-07 16:35:14 -> 2026-09-07 22:45:48)
+    parity/tot_parking_report.txt            re-run: True  (2026-09-07 16:35:16 -> 2026-09-07 22:45:50)
+    parity/govt_shock_report.txt             re-run: True  (2026-09-07 16:35:32 -> 2026-09-07 22:46:07)
+    parity/cutover_package_report.txt        re-run: True  (2026-09-07 16:35:34 -> 2026-09-07 22:46:09)
+  ⭐ STRUCTURAL, and stated NARROWLY -- 41 files under dd_twin/ call build_joint_mce, so
+     "exactly one script in the twin" would be false. What is true and checked here: NONE
+     of K8s five scripts calls it, and neither does their runner run_pilot.m.
+       gates/pilot_gate.m               build_joint_mce occurrences: 0
+       parity/monetary_irf.m            build_joint_mce occurrences: 0
+       parity/tot_parking.m             build_joint_mce occurrences: 0
+       parity/govt_shock.m              build_joint_mce occurrences: 0
+       parity/cutover_package.m         build_joint_mce occurrences: 0
+       run_pilot.m                      build_joint_mce occurrences: 0
+
+  ARM 1 -- ISOLATED: the pilot re-run with FIN on while the FORWARD reports on disk are the
+  FIN-OFF ones. Asks whether the backward battery moves ON ITS OWN.
+    gates/pilot_gate_report.txt              differing lines: 0
+    parity/monetary_irf_report.txt           differing lines: 0
+    parity/tot_parking_report.txt            differing lines: 0
+    parity/govt_shock_report.txt             differing lines: 0
+    parity/cutover_package_report.txt        differing lines: 0
+    => 0 differing line(s) over 5 reports
+
+  ARM 2 -- COHERENT: the same re-run with the FIN-ON forward reports in place, so a report
+  that CITES the forward verdict sees the FIN-ON one. Asks the same question WITHOUT
+  isolating the backward battery from K7s own result.
+    gates/pilot_gate_report.txt              differing lines: 0
+    parity/monetary_irf_report.txt           differing lines: 0
+    parity/tot_parking_report.txt            differing lines: 0
+    parity/govt_shock_report.txt             differing lines: 0
+    parity/cutover_package_report.txt        differing lines: 2
+      cutover_package_report.txt -        DELIVERED — PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL WALLS PASS; 8 of 8
+      cutover_package_report.txt +        DELIVERED — PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL MISS — a SIGN or
+    => 2 differing line(s) over 5 reports
+
+  ⇒ K8: PASS -- the backward battery does not move under FIN except where it QUOTES the forward verdict
+    ARM 1 is 0 of 0. ARM 2 differs on ONE line, in cutover_package, and that line is a
+    QUOTATION of the §6.2 PF verdict -- K7s own result propagating into a report that
+    cites it, not an independent backward move. ⛔ The distinction is the whole point of
+    running two arms: one arm alone could not tell those apart.
+
+K7  THE FORWARD CRITERIA, SCORED IN *BOTH* STATES
+----------------------------------------------------------------------------------------------
+  PF PHASE-2 PASS
+     FIN OFF : PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+     FIN ON  : PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+     MOVED   : no -- NOT a FIN consequence
+
+  §6.2 signs + fx_ok
+     FIN OFF : TIER 1 STRUCTURAL (BLOCKS): sign on all 8 legs, fx_ok, employment falls : true
+     FIN ON  : TIER 1 STRUCTURAL (BLOCKS): sign on all 8 legs, fx_ok, employment falls : false
+     MOVED   : YES -- a FIN consequence
+
+  §6.2 verdict line
+     FIN OFF : PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL WALLS PASS; 8 of 8
+     FIN ON  : PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL MISS — a SIGN or
+     MOVED   : YES -- a FIN consequence
+
+  §6.2 fx pin
+     FIN OFF : FX_Q1_POS_PIN: RE-PIN candidate -- fx(1) = -4.151208e-02 < pinned -4.125805e-02 (shrunk; not rewritten)
+     FIN ON  : FX_Q1_POS_PIN: BREACHED -- fx(1) = -3.603387e-02 > pinned -4.125805e-02 + tol 1.594e-09 (fx_ok = false)
+     MOVED   : YES -- a FIN consequence
+
+  §6.3 ALL WALLS PASS
+     FIN OFF : PF E2/E3 (§6.3): ALL WALLS PASS
+     FIN ON  : PF E2/E3 (§6.3): ALL WALLS PASS
+     MOVED   : no -- NOT a FIN consequence
+
+  PF gates
+     FIN OFF : PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+     FIN ON  : PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+     MOVED   : no -- NOT a FIN consequence
+
+----------------------------------------------------------------------------------------------
+ADJUDICATION
+----------------------------------------------------------------------------------------------
+  fx(1) FIN OFF -4.151208e-02 -> FIN ON -3.603387e-02 : -13.2 % of the OFF magnitude
+  ⚠ THE SIGN SURVIVES (both negative = appreciation). What breaks is the RATCHET.
+  K7 §6.2: KILL  (DECISION_RULE.md:113 -- "fx_ok flips in §6.2" is a NAMED KILL)
+  ⚠ PF gates read the SAME token in both states, so criterion 4 was ALREADY not met with
+    FIN OFF and is NOT a consequence of the extension: identical
+  ⛔ hyb_monetary_irf_report.txt is VOID (C-H8 false: the env var changes the default path,
+    which is what C-H8 tests). Archived, never read as evidence.
+
+==============================================================================================
+ROW 4b-M1: K8 PASS | K7 §6.2 KILL | §6.3 and PF PHASE-2 unmoved | PF gates unmoved (pre-existing)
+K7/K8 ADJUDICATION: R-B3(a) DOES NOT LEAK BUT DOES NOT PASS

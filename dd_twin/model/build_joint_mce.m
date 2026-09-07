@@ -77,7 +77,16 @@ FIN_DEFAULT = false;  % OFF until rb3a_probe PASSES (DECISION_RULE §3 K-ladder)
 % is the deterministic FORWARD solve that exposes it -- which is the twin's whole purpose.
 ANCHOR_DEFAULT = false;  % OFF until this probe records a PASS -- the FIN_DEFAULT idiom exactly
 if nargin < 1 || ~isstruct(opts), opts = struct(); end
-if ~isfield(opts, 'fin') || isempty(opts.fin), opts.fin = FIN_DEFAULT; end
+% ⭑ ROW 4b-M1 (2026-09-07): the ENV VERB, in this file's own idiom. R1 (§1.-343) authorises
+% "K7/K8 read-only, FIN_DEFAULT NOT flipped" -- and until now there was NO WAY to run them with
+% FIN on except by flipping the committed default, which the ruling forbids. That is the
+% "the tool has no verb for the ruled operation" trap (§6.5, four times on 2026-09-07). The verb
+% is added, exactly as DD_TWIN_ANCHOR0 does for the anchor twelve lines below, so the TEST is
+% explicit and reproducible while the committed default stays production-faithful.
+%     DD_TWIN_FIN=1 matlab -batch "run('dd_twin/probes/run_pf_battery.m')"
+if ~isfield(opts, 'fin') || isempty(opts.fin)
+    opts.fin = FIN_DEFAULT || strcmp(getenv('DD_TWIN_FIN'), '1');
+end
 % ROW 4c-H1: opts.mode selects the OUTPUT OBJECT. 'mce' (DEFAULT, byte-identical to the
 % pre-4c-H1 generator) = production's REGIME=1 analogue. 'hybrid' = production's REGIME=2
 % analogue: the fin rewrite ON, the m=1 PAC rewrite SKIPPED, its OWN output file.

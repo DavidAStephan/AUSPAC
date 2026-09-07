@@ -1,0 +1,400 @@
+
+Total time of simulation: 0.131742.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.147577,	 time = 0.130816
+
+Total time of simulation: 0.130935.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 0.000576818,	 time = 0.13363
+
+Total time of simulation: 0.133755.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 2.15164e-09,	 time = 0.006322
+
+Total time of simulation: 0.006379.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = 36.6624,	 time = 0.130126
+Iter: 2,	 err. = 717.907,	 time = 0.132825
+Iter: 3,	 err. = 213.231,	 time = 0.133418
+
+Total time of simulation: 0.396685.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+build_joint_mce: 6 PAC hosts rewritten to the m=1 forward recursion at beta = 0.9800
+build_joint_mce: R-B3(a) OFF — the 10y keeps its perceived-law EH weights
+hyb_monetary_irf: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/hyb_monetary_irf_report.txt
+
+dd-twin PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).
+Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag: see the .done token that lists this report (no tag is typed here -- verifier (b), L38C).
+run stamp: 2026-09-07 22:42:00
+
+PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).
+
+C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
+   (i)   build_joint_mce() with NO ARGS: written file byte-identical to the entry copy
+         of consumption_joint_mce.mod : true
+   (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : true
+   (iii) sidecar reads FORM fin-OFF : false
+         sidecar: PRODUCER hyb_monetary_irf | FORM Form-A | SOURCE mod_sha1 737d70bf9331 | ANCHOR off | built 2026-09-07T22:42:01
+   SEEN TO FAIL (EXECUTED at row 4c-H7, probes/h7_ch8_negative_report.txt): perturbing the
+   equation-append anchor (build_joint_mce.m:209) makes (i) report FALSE and SILENTLY --
+   107186 bytes against the tracked 108115, no error at all.
+   ⛔ The var-declaration anchor (:202) is NOT an example of (i) firing: it is caught one
+   step EARLIER by the generator's own assert (:208), which aborts before ch8a is computed.
+   ⛔ And the au_omega_pibar anchor this line USED to name is INERT here -- it is inside
+   `if opts.anchor` and ANCHOR_DEFAULT = false, so the no-args path never reaches it.
+   C-H8 : false
+
+HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40 file=/Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint_hyb.mod
+
+C-H11 (the newline): hyb file's last byte is newline (E1's fix) : true | mce file bytes
+   unchanged by this build : true | C-H11 : true
+   SEEN TO FAIL: the L36P artefact on disk before E1 did not end in \n (verifier note).
+
+H IS READ (never typed): info.fin.H = 40 (want 40) | 'H = 40 quarters' line present : true
+RUN D's opt.leadrho IS READ (never typed) from financial_block_report.txt's Taylor
+  own-lag persistence line ('au_taylor_rho = 0.957600...'): leadrho = 0.957600
+
+COMPILE INVARIANTS: maximum_lead = 1 (want 1) | orig_maximum_endo_lead = 39 (want H-1=39)
+   AUX_ENDO_LEAD count = 38 (want H-2=38) | maximum_lag = 1 | PE_MCE_* count = 0 : true
+   invariants : true
+
+BASELINE, READ from twin_baseline: res_carry = 'hosts', res_window = 12, res_decay = 1,
+   trend true, eff_regime rba, rest_g bgp
+shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
+
+a.ipe (PE_MCE_ index set) is EMPTY : true
+
+--- E2.5 THE §0 TERMINAL SWEEP (four runs, same model, same shock, same baseline) ---
+  RUN A: T=200 terminal=flat leadrho=n/a | no-shock relres 7.813e-16 shocked relres 1.149e-12 (wall 1e-10) : true
+    hump +0.027816% @Q200 | trough -0.106280% @Q8   | ratio 0.261725
+  RUN B: T=300 terminal=flat leadrho=n/a | no-shock relres 1.164e-15 shocked relres 1.230e-15 (wall 1e-10) : true
+    hump +0.001470% @Q300 | trough -0.106280% @Q8   | ratio 0.013832
+  RUN C: T=400 terminal=flat leadrho=n/a | no-shock relres 1.191e-15 shocked relres 1.639e-15 (wall 1e-10) : true
+    hump +0.000789% @Q135 | trough -0.106280% @Q8   | ratio 0.007421
+  RUN D: T=200 terminal=ar   leadrho=0.957600 | no-shock relres 7.602e-16 shocked relres 1.869e-12 (wall 1e-10) : true
+    hump +0.003152% @Q200 | trough -0.106280% @Q8   | ratio 0.029656
+
+C-H6 (SOLVE CORRECTNESS + NEGATIVE CONTROL): relres < 1e-10 on all four runs' shocked and
+   no-shock solves (printed above) | COLD control (guess-free base options, maxit=3, off
+   run A's map): relres 2.061e-03 -- the wall FIRES (seen to fail by construction) : true
+   C-H6 : true
+
+THE RULE (§0 AS AMENDED under R19 option (b'), adopted §1.-338), evaluated IN CODE.
+  The floor is READ from fx_phase_pin.txt: FX_PHASE_TOL = 0.02 (a PORT from check_bk_var.m:176).
+  cond TERMINAL-1' (hq >= T-2 OR ratio < tol, for A/B/C)  : true [200>=198 300>=298 135>=398 | ratios 0.261725 0.013832 0.007421 vs tol 0.02]
+  cond TERMINAL-2  (r(D) < 0.5*r(200) & |trD-trA| < 5%|trA|) : true [rD=0.029656 0.5*rA=0.130862 | dtr=1.172e-12 vs 5.314e-03]
+  cond PHASE-1     (hq stable +/-2, interior hq < T-10)     : false [hq 200 300 135]
+  cond PHASE-2'    (|rC-rB| < 0.01 AND min(rB,rC) >= tol)   : false [|rC-rB|=0.006411 | min(rB,rC)=0.007421 vs tol 0.02]
+  CLASSIFICATION : TERMINAL-ARTEFACT
+
+C-H12 (R19 b': the amended rule's floor IS the pin's own tolerance, not a second number):
+   FX_PHASE_TOL read from the pin header = 0.02 ; the live R0 row's own tol field = 2.000e-02
+   they agree to 1e-12 : true | equals production's ported 0.02 : true
+   SEEN TO FAIL: edit either the header constant or the R0 row's tol field and they diverge.
+   C-H12 : true
+
+THE HUMP, BY WINDOW AND BY OBJECT (R19 b' as completed at row 4c-H6; REPORTING ONLY --
+the HY pin row still carries the FULL-PATH ratio at the exhibit's own T, the same object
+as R0 and PF). The stationary quarter Q135 is DERIVED as the interior argmax of the longest
+run (T = 400), where the terminal excursion has decayed furthest; it is NOT typed and NOT
+a threshold, and it enters no verdict.
+  run |  T  | last-column window (T-2..T) | interior-window max (1..T-3) | STATIONARY OBJECT @Q135 | which window wins | full-path
+   A  | 200 | +0.027816% @Q200 r=0.261725 | +0.025332% @Q197 r=0.238351 | +0.000811% r=0.007631 | LAST-COLUMN | +0.027816% @Q200 r=0.261725
+   B  | 300 | +0.001470% @Q300 r=0.013832 | +0.001362% @Q297 r=0.012815 | +0.000789% r=0.007421 | LAST-COLUMN | +0.001470% @Q300 r=0.013832
+   C  | 400 | +0.000360% @Q400 r=0.003386 | +0.000789% @Q135 r=0.007421 | +0.000789% r=0.007421 | INTERIOR    | +0.000789% @Q135 r=0.007421
+   D  | 200 | +0.003152% @Q200 r=0.029656 | +0.003051% @Q197 r=0.028707 | +0.000792% r=0.007450 | LAST-COLUMN | +0.003152% @Q200 r=0.029656
+  READING IT: the middle column is a WINDOW maximum, not an object -- where the terminal
+  excursion is wider than three quarters it reports that excursion's own shoulder. The
+  STATIONARY OBJECT column is the object, at one fixed quarter, on every horizon.
+
+C-H5 (the terminal classification is SEEN TO FAIL / SEEN TO PASS on synthetics):
+   synthetic 1 (interior, stable hq=50 all T, ratios 0.30 >> tol) -> PHASE-PROPERTY (want PHASE-PROPERTY)
+   synthetic 2 (hq = T for A/B/C, rD<0.5*rA, trough near-unmoved) -> TERMINAL-ARTEFACT (want TERMINAL-ARTEFACT)
+   synthetic 3 (interior stable hump BELOW the floor, r ~ 0.010) -> UNDECIDED (want UNDECIDED; the
+     old rule called this PHASE-PROPERTY -- this is the DISCRIMINATING case)
+   C-H5 : true
+
+--- E2.6 THE EIGHT LEGS (T=200, run A), pf_monetary_irf.m:215-224's exact construction.
+    R1 AND R2 columns READ from the two certified artefacts, never typed.
+  leg             hyb-PF peak    certified R1     rel-R1    sign   certified R2     rel-R2    sign  
+  consumption      -1.3565 %    @Q15   -0.5267 @Q8      1.5754 true    -0.7450         0.8208 true  
+  business inv     -2.6295 %    @Q8    -2.3207 @Q10     0.1331 true    -2.4469         0.0746 true  
+  dwelling inv     -0.8931 %    @Q6    -0.9703 @Q6      0.0796 true    -0.9288         0.0385 true  
+  prices (pi)      -0.1278 %/q  @Q11   -0.0951 @Q4      0.3442 true    -0.0750         0.7034 true  
+  unemployment     +0.1614 pp   @Q7    +0.2880 @Q10     0.4394 true    +0.3719         0.5659 true  
+  term structure   +0.4063 pp ann      +0.2753         0.4760 true    +0.2609         0.5574 true  
+  exchange rate    -0.1063 %    @Q8    -1.7500 @Q7      0.9393 true    -1.5670         0.9322 true  
+  GDP              -0.6799 %    @Q14   -0.5991 @Q8      0.1348 true    -0.7006         0.0296 true  
+
+employment (AU_N): peak -0.1898% @Q8 -- sign leg: employment FALLS : true
+
+WALL fx_ok (R10-P's five-term form, pf_monetary_irf.m:281-286): true   [path Q1/Q2/Q4/Q8/Q12 = -0.0345/-0.0596/-0.0898/-0.1063/-0.0991]
+  strict all(fx<=0) [diagnostic, not gating] : true ; fx(1) = -3.453e-02 ; pos quarters Q1..Q12 = []
+
+C-H4 (the SIGN walls are SEEN TO FAIL): negating the consumption leg's series in a
+   scratch copy of the leg table -> t1_ok(scratch) = false (want false; real t1_ok = true)
+   C-H4 : true
+
+C-H1 (independent recomputation, whole series): max(irf.S,0)/|min(irf.S)| recomputed
+   independently = 0.261724560544 vs script's fxp_ratio = 0.261724560544 | |diff| = 0.000e+00 (wall 1e-12) : true
+   SEEN TO FAIL on the printed W=1:60 sub-path: ratio_W = 0.000000000000, differs from the full-path
+   ratio by 2.617e-01 (must exceed 1e-12) : true
+   C-H1 : true
+
+C-H3 (the ratchet is SEEN TO FAIL): synthetic [-1 -0.5 1.05] -> ratio 1.050000 -- BREACHES
+   the HY pin's OWN 'holds' test (>0.261725+0.02) AND production's (>0.929477+0.02,
+   pf_monetary_irf.m:366-371's block) : true
+   C-H3 : true
+
+FX_Q1_POS_PIN reader (per-line startsWith('HY '), never the PF substring regexp):
+   23 comment lines skipped, live rows found = 3, live HY rows = 1
+FX_Q1_POS_PIN: HOLDS -- irf.S(1) = -3.452701e-02 within pinned -3.452701e-02 +/- tol 1.594e-09
+
+C-H2 (fx_q1_pos_pin.txt): HY field 2 == printed measurement to 1e-12 : true
+
+FX_PHASE_PIN reader (per-line startsWith('HY '), never the PF substring regexp):
+   63 comment lines skipped, live rows found = 3, live HY rows = 1
+FX_PHASE_PIN: HOLDS -- ratio = 0.261725 within pinned 0.261725 +/- tol 2.000e-02
+
+  fx_phase hump = +0.027816% @Q200 | trough = -0.106280% @Q8 | ratio (GATES if written) = 0.261725
+  fx_phase_ok (HY) = true
+C-H2 (fx_phase_pin.txt): HY field 2 == printed measurement to 1e-12 (or vacuous under
+   UNDECIDED) : true
+
+C-H9 (nothing shipped moved): consumption_joint.mod hash entry=737d70bf9331ce2db74b1ced8e85d0b3292debca exit=737d70bf9331ce2db74b1ced8e85d0b3292debca : true
+   mce file restored byte-identical to entry : false | new git-status lines beyond the
+   generated/gitignored set : (none)
+   consumption_joint_hyb.mod DELIBERATELY LEFT ON DISK (E2.9/E5) : true
+   C-H9 : false
+
+C-H7 (S4 cannot SKIP silently -- three invocations of check_mce_form.py):
+   (1) hyb present         : exit 0, [S4 hybrid: PASS]    found : true
+   (2) hyb moved aside     : exit 0, [S4 hybrid: SKIPPED] found : true
+   (3) PE_MCE_-contaminated: exit 1, [S4 hybrid: FAIL]    found : true (E5a promotion, seen to fail)
+   C-H7 : true
+
+C-H10 (pins re-printed VERBATIM after the run):
+--- dd_twin/aux/fx_q1_pos_pin.txt ---
+# fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on the twin's Q1 FX positive
+# dust. Guards monetary_irf.m's R0 leg and pf_monetary_irf.m's PF leg (fx_ok's Q1-only
+# relaxation to production's window form, check_bk_var.m:180 / commit 4d184af1); the
+# load-bearing twin_s_peak<0 / irf.S(qs)<0 legs are UNCHANGED (production's 2026-08-10
+# predicate, commit 886c6c37).
+#
+# Ratchet, not a threshold: the pinned value may not GROW past pinned+tol. A SHRINK is
+# printed as a RE-PIN candidate and never auto-rewritten -- adjudicate, then re-pin by hand.
+# tol = 2*options_.dynatol.f, read from the solver at run time by both scripts, never typed.
+#
+# Ground (M1 run 6, ADJUDICATION_M1_RUN6_AND_MEMO_R10.md, §(A)): production's own
+# s_gap(Q1) on eps_i, REGIME=0 = +3.735e-05 -- POSITIVE, which falsified the twin's old
+# strict all(sw<=0) predicate against the very model it certifies against.
+#
+# Format: regime | twin_q1_value | tol | production_q1_value
+# Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
+# after this apply -- never typed here.
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
+# are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
+# regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
+# per-line startsWith('HY ') with an assert of at most ONE live HY row.
+# The HY row is written by hyb_monetary_irf.m on its own first run -- never typed here.
+R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05
+PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05
+HY | -3.452700764920e-02 | 1.594e-09 | 3.735000e-05
+
+--- dd_twin/aux/fx_phase_pin.txt ---
+# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin's
+# |hump|/|trough| FX PHASE ratio, ported from production's fx_phase_ok
+# (check_bk_var.m:173-181, check_bk.m:118-137). Guards monetary_irf.m's R0 leg and
+# pf_monetary_irf.m's PF leg. A SEPARATE file from fx_q1_pos_pin.txt on purpose: both
+# existing readers do `regexp(live_txt,'R0 \| ...','once')`, which takes the FIRST live
+# R0 row -- a second R0 row in the same file (a different object, a different tolerance,
+# a different ratchet ground) is a live-row ambiguity no assert would catch.
+#
+# Object: fx_ratio = max(hump,0) / max(|trough|,eps); hump = max and trough = min OVER
+# THE WHOLE path (NOT the Q1-12 window -- that window belongs to fx_ok, not this
+# ratchet). fx_ratio is dimensionless (a ratio of two `%` numbers) -- no unit-class
+# bridge needed, the one instrument in this ladder with no /100 question.
+#
+# Ratchet, not a threshold: the pinned value may not GROW past pinned+tol. A SHRINK is
+# printed as a RE-PIN candidate and never auto-rewritten -- adjudicate, then re-pin by hand.
+#
+# FX_PHASE_TOL = 0.02 is a PORT, typed from check_bk_var.m:176 / check_bk.m:120 --
+# production's own tolerance, not derived and not tuned.
+#
+# Production's own three ratios, for comparator context ONLY (each is a WALL on its own
+# gate_ok, never a target for the twin's pin -- the twin's FEER leg is unported, so its
+# pin is EXPECTED to differ):
+#   R0 (check_bk_var.m:175, gate_ok at check_bk_var.m:198): 0.929477
+#   R2 (check_bk.m:119,     gate_ok at check_bk.m:143):     0.769819
+#   R1 (check_bk.m:119,     gate_ok at check_bk.m:143):     0.371863
+#
+# Format: regime | twin_ratio | tol | production_regime0_ratio (fixed context, not a per-regime map)
+# Field 4 carries production's REGIME=0 gate value (0.929477) on BOTH rows as fixed
+# context; the twin's PF leg is a perfect-foresight solve, not production's R2/R1
+# expectation regime, so no per-regime counterpart is claimed for the PF row -- mapping
+# it to R2/R1 would need a ruling [adjudication ADJUDICATION_4A_B8_L36A.md (b), §1.-326].
+# Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
+# after this apply -- never typed here.
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
+# are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
+# regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
+# per-line startsWith('HY ') with an assert of at most ONE live HY row.
+# The HY row is written by hyb_monetary_irf.m on its own first run -- never typed here.
+# The HY row carries the FULL-PATH ratio at the exhibit's own T = 200, the same object as
+# R0/PF; §0's terminal classification is recorded beside it; a change of T re-poses this pin
+# and takes an adjudicated re-pin (the R17 class), never a widened tolerance.
+# ⚖ R19 OPTION (b') ADOPTED 2026-09-07 (§1.-338), on row 4c-H4's measurement (§1.-337).
+# THE HY ROW GUARDS THE PUBLISHED PEAK SIGN AT THIS EXHIBIT'S OWN T = 200, AND ONLY THERE.
+# Row 4c-H4 measured that the hybrid's FX path carries TWO objects whose max is what gets
+# reported: a LAST-COLUMN EXCURSION whose amplitude is NON-MONOTONE in T (+0.027816 % @Q200 at
+# T=200, below +0.000789 % at T=250, back up to +0.001470 % @Q300 at T=300, below again at
+# T=400 and T=600) and a STATIONARY INTERIOR FEATURE at Q135 (+0.000789 %, ratio 0.007421, the
+# same at T = 250/400/600). At T = 200 the last-column excursion wins and the full-path ratio
+# is 0.261725; at T = 400 the interior feature wins and it is 0.007421. THE TWO ARE DIFFERENT
+# OBJECTS AND THIS ROW PINS NEITHER OF THEM SEPARATELY -- it pins the full-path ratio, which is
+# what R0 and PF also pin, at the T the exhibit publishes. A change of T therefore re-poses this
+# pin in a way a tolerance cannot absorb: re-pin by adjudication (the R17 class).
+# The amended rule that classifies this object reads FX_PHASE_TOL from THIS FILE (never a typed
+# second copy) and is asserted against the R0 row's own tol field at C-H12.
+# WHAT THE EXHIBIT'S REPORT PRINTS BESIDE THIS PIN, and what it does not claim (narrowed at row
+# 4c-H6, §1.-341, after 4c-H5's own pre-registered test showed the first wording over-claimed):
+# per run, the LAST-COLUMN WINDOW max (T-2..T), the INTERIOR-WINDOW max (1..T-3), and the
+# STATIONARY OBJECT at a fixed quarter derived as the interior argmax of the longest run. The
+# first two are WINDOW maxima, not objects -- where the terminal excursion is wider than three
+# quarters the interior window reports that excursion's own shoulder, which is what it did at
+# three of four runs at 4c-H5. It is the STATIONARY OBJECT column, at one fixed quarter on every
+# horizon, that names the second object. None of the three enters the classification or this pin.
+R0 | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
+PF | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
+HY | 2.617245605436e-01 | 2.000e-02 | 9.294770e-01
+
+   fx_q1_pos_pin.txt: 23 comment lines skipped, live rows found = 3
+   fx_phase_pin.txt : 63 comment lines skipped, live rows found = 3
+   numel(fields)==4 on every live row : fx_q1_pos_pin true | fx_phase_pin true
+   HY-tag substring test (R0/PF/HY pairwise non-containing, BOTH ways) : true
+   R0/PF ROWS vs snapshot_pre_4c_H3/ (byte-identical required, IN-SCRIPT, not deferred):
+     fx_q1_pos_pin.txt R0 : PASS | PF : PASS
+     fx_phase_pin.txt  R0 : PASS | PF : PASS
+   token diff against the last green .done -- a battery-DIGEST-level control, not
+   reproducible inside this script; disclosed, not fabricated.
+   C-H10 : true
+
+--- E2.10 THE TOKEN (rule P25 K3: never a bare pass) ---
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): VOID -- a correctness leg
+  or a mandatory-printing control failed at C-H8; nothing is adjudicated from this run.
+
+Q200-CLASSIFICATION FOR THE RECORD: TERMINAL-ARTEFACT
+
+--------------------------------------------------------------------------------
+          Segmentation violation detected at 2026-09-07 22:42:39 +1000
+--------------------------------------------------------------------------------
+
+Configuration:
+  Crash Decoding           : Disabled - No sandbox or build area path
+  Crash Mode               : continue (default)
+  Default Encoding         : UTF-8
+  Deployed                 : false
+  Graphics Driver          : Uninitialized hardware 
+  MATLAB Architecture      : maca64
+  MATLAB Entitlement ID    : 13890454
+  MATLAB Root              : /Applications/MATLAB_R2026a.app
+  MATLAB Version           : 26.1.0.3251617 (R2026a) Update 2
+  OpenGL                   : hardware
+  Operating System         : Mac OS Version 26.4.1 (Build 25E253)
+  Process ID               : 2474
+  Processor ID             : ABI64 ARM ARM64E
+  Session Key              : 3e2b3jectfv741edi6ezmhnj4
+  Window System            : Quartz
+
+Fault Count: 1
+
+
+Abnormal termination:
+Segmentation violation
+
+Current Thread: 'MCR 0 interpreter thread' id 0x1712e7000
+
+Register State (from fault):
+   X0 = 0000000ad74fda40   X1 = fffffe47c5457845
+   X2 = fffffe47c5457845   X3 = 0000000fffffc088
+   X4 = 00000001712e6e10   X5 = 00000001712e6e6f
+   X6 = 0000000000000000   X7 = 0000000000004e00
+   X8 = 00000001573a7e40   X9 = fffffffea8c581bf
+  X10 = 0000000000005a1d  X11 = 00000001079bc080
+  X12 = 00000000000056a7  X13 = 0000000000000002
+  X14 = 0000000000000000  X15 = 000000000000002f
+  X16 = 000000018158b024  X17 = 00000001ee9fe800
+  X18 = 0000000000000000  X19 = 00000001712e7000
+  X20 = 0000000000000000  X21 = 00000001712e78e0
+  X22 = 00000001ed3dc030  X23 = 00000001712e74c8
+  X24 = 00000001712e7130  X25 = 00000001ed3d4000
+  X26 = 000000000000005d  X27 = 0000000000000000
+  X28 = 0000000000000000
+
+   FP = 00000001712e6f90   LR = 00000001815b967c
+   SP = 00000001712e6f40   PC = 00000001573a7e40
+
+ CPSR = 80000800
+
+
+Stack Trace (from fault):
+[  0] 0x0000000100cfa5f8 /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00009720 _ZN10foundation4core4diag15stacktrace_base7captureERKNS1_14thread_contextEm+00000064
+[  1] 0x0000000100cfd850 /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00022608 _ZN10foundation4core4test17terminate_handledERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE+00002216
+[  2] 0x0000000100cfcc8c /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00019596 _ZN10foundation4core4diag13terminate_logEPKcPK17__darwin_ucontext+00000140
+[  3] 0x000000011258e208 /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00565768 _Z19mnPrintErrorMessageRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE+00012072
+[  4] 0x000000011258c044 /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00557124 _Z19mnPrintErrorMessageRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE+00003428
+[  5] 0x00000001125895bc /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00546236 mnFatalSignalHandler+00000136
+[  6] 0x00000001815c57a4           /usr/lib/system/libsystem_platform.dylib+00014244 _sigtramp+00000056
+[  7] 0x00000001815b967c            /usr/lib/system/libsystem_pthread.dylib+00018044 _pthread_tsd_cleanup+00000488
+[  8] 0x00000001815bc334            /usr/lib/system/libsystem_pthread.dylib+00029492 _pthread_exit+00000084
+[  9] 0x00000001815bbc64            /usr/lib/system/libsystem_pthread.dylib+00027748 _pthread_start+00000148
+[ 10] 0x00000001815b6c1c            /usr/lib/system/libsystem_pthread.dylib+00007196 thread_start+00000008
+
+** This crash report has been saved to disk as /Users/davidstephan/matlab_crash_dump.2474-1 **
+
+
+
+MATLAB is exiting because of fatal error
