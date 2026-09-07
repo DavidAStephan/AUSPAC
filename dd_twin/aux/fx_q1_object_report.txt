@@ -1,0 +1,23 @@
+FX_Q1 OBJECT -- ROW 3.1b: what is FX_Q1_POS_PIN a number OF?
+
+  TWIN-INTERNAL (this is what the row can say):
+    the twin's pinned Q1 (fx_q1_pos_pin.txt, R0)      : -4.124619e-02 %
+    DECOMPOSED (M1 run 6 PART (c)): -au_s_uip*AU_I10Y_GAP(1)
+      = -0.3400358480 * 0.121351 = -4.126369e-02 against a measured s_gap(1) of -0.041246
+      => the twin's ENTIRE Q1 FX response is that ONE term, and financial.mod:289 calls it
+         'ESTIMATED (not ported)'. The pin IS set on an un-ported approximation.
+
+  CROSS-MODEL (a DISCLOSURE, never a ranking -- see the header):
+    production s_gap(Q1) REGIME=0, FRACTION as measured : +3.735000e-05
+    the same in the twin's PERCENT class (x100)         : +3.735000e-03 %
+    row 3.1's ported Q1 (L54A), PERCENT                 : +2.361594e-08 %
+    ⛔ NO DISTANCE IS COMPUTED. monetary_irf_report.txt:115-117 discloses an OBJECT
+       MISMATCH -- the twin's is a NOMINAL TWI gap, production's a REAL exchange rate
+       gap -- and says the MAGNITUDE leg 'is not strictly comparable and is reported
+       rather than leaned on'. A distance between them would be leaning on it.
+
+  => WHAT THE ROW MAY SAY: the pin is set on a term the twin's own source calls
+     un-ported, and rows 3.1/3.2 replace that term. WHAT IT MAY NOT SAY: whether the
+     ported value is nearer production's, because the two are neither the same unit
+     class as first compared nor the same object.
+FX_Q1 OBJECT: DISCLOSED (no ranking asserted)
