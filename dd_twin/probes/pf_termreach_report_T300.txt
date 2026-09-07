@@ -1,0 +1,104 @@
+dd-twin PF TERMINAL REACH -- ROW 5.6g, tag L53P, PROBE-ONLY.
+rule: research/lean/ROW_5.6g.md. No .mod edit, no battery, no pin/wall/ratchet write.
+QUESTION: how far inside the window is a terminal PE error of §1.-81's SIZE visible under
+the re-pinned speeds -- through the LEVEL equations, not only through (1-ec)*beta?
+run stamp: 2026-09-07 21:46:51
+
+==============================================================================================
+HORIZON T = 300  (pf_exhibit_setup: 6 PAC hosts, beta = 0.9800, PESTAR derived once at 2T)
+==============================================================================================
+ARM A (termPE = PESTAR)   converged 1, relres 1.227e-15
+ARM B (termPE = 0, §1.-80) converged 1, relres 1.206e-15
+C1 NULL ARM (termPE = PESTAR again): max|C-A| over the whole array = 0.000e+00
+
+INJECTED ERROR SIZE at the LAST SOLVED QUARTER (mlP+T), §1.-81's own object:
+  |PE_T - PE*| / |PE*|   (§1.-81 measured [0.89, 1.18] on TEN hosts at the OLD speeds)
+    AU_HH_COR        PE* = +5.120599e-03   arm B ratio = 0.8610   arm A ratio = 0.0005
+    AU_IB_M          PE* = +4.887602e-03   arm B ratio = 0.8556   arm A ratio = 0.0000
+    AU_IB_NM         PE* = +4.678954e-03   arm B ratio = 0.8181   arm A ratio = 0.0007
+    AU_IH            PE* = +5.466905e-03   arm B ratio = 0.4776   arm A ratio = 0.0034
+    AU_N             PE* = +3.736438e-03   arm B ratio = 0.5114   arm A ratio = 0.0000
+    AU_PQ_NM         PE* = +6.259830e-03   arm B ratio = 0.7795   arm A ratio = 0.0011
+    arm B band over hosts = [0.4776, 0.8610]  <- the measurement
+    arm A band over hosts = [0.0000, 0.0034]  <- the CORRECT terminal, for contrast
+
+  C1b TERMINAL PLACEMENT (can fail): |PE_{end}(B)| + |PE_{end}(A) - PE*| = 0.000e+00 (wall 1e-12)
+
+REACH D = T+1-q, quarters back from the boundary at which |B-A| first exceeds tol.
+  D = 0 means the FINAL quarter itself does not clear the tolerance (so there is no
+  contiguous exceeding tail at all) -- NOT the same as "never exceeds anywhere".
+  D = 300 means visible from the very first window quarter.
+  object                 1e-8       1e-6       1e-4       1e-2   max|B-A|
+  PE AU_HH_COR             76         43         19          0   4.411e-03
+  PE AU_IB_M               84         54         24          0   4.182e-03
+  PE AU_IB_NM              98         60         24          0   3.831e-03
+  PE AU_IH                 48         24          6          0   2.592e-03
+  PE AU_N                  59         28          6          0   1.910e-03
+  PE AU_PQ_NM              70         39         16          0   4.886e-03
+
+  C2 THE RECURSION'S OWN PREDICTION, MEASURED AGAINST THE PATH IT CLAIMS TO DESCRIBE
+     |PE(B)-PE(A)| at k quarters back vs |PE*|*((1-ec)*beta)^k, k = 0..39.
+     ⛔ NOT a pass/fail wall -- a DISCRIMINATING MEASUREMENT. If the homogeneous decay
+     described the difference, the recursion route would be the whole story. It does not,
+     BECAUSE THE TARGET PATH ITSELF MOVES: the level equations feed back into the target,
+     so PE(B)-PE(A) is not the homogeneous solution of its own recursion.
+     AU_HH_COR        max relative error over k = 4.039e+00
+     AU_IB_M          max relative error over k = 1.444e-01
+     AU_IB_NM         max relative error over k = 6.792e-01
+     AU_IH            max relative error over k = 3.319e+05
+     AU_N             max relative error over k = 4.510e+05
+     AU_PQ_NM         max relative error over k = 3.278e+01
+     worst host = 4.510e+05
+
+  REACH ON THE SCALE-FREE GRID (|B-A| as a fraction of that object's OWN peak)
+  object                 1e-4       1e-3       1e-2       1e-1
+  PE AU_HH_COR             48         35         23         12
+  PE AU_IB_M               60         45         30         15
+  PE AU_IB_NM              68         49         31         14
+  PE AU_IH                 30         20         10          4
+  PE AU_N                  38         25         13          5
+  PE AU_PQ_NM              43         30         19         10
+  AU_YER                  152        116         81         46   2.332e+01
+  AU_HH_COR               145        109         73         41   2.582e+01
+  AU_IB_NM                153        117         82         46   5.300e+00
+  AU_IH                   107         72         40         17   1.035e+00
+  AU_X                    118         81         41         13   1.708e-01
+  AU_M                    147        112         76         42   1.072e+01
+  AU_U                    109         71         36         10   2.924e-01
+  AU_U_GAP                109         71         36         10   2.924e-01
+  AU_I_GAP                 95         58         25          3   2.059e-02
+  AU_S_GAP                 89         51         18          0   2.804e-03
+  AU_PQ                   135        100         66         35   1.624e+01
+  AU_YER                   57         40         25         12   (scale-free)
+  AU_HH_COR                50         35         23         12   (scale-free)
+  AU_IB_NM                 69         51         33         16   (scale-free)
+  AU_IH                    40         27         16          7   (scale-free)
+  AU_X                     57         37         21         11   (scale-free)
+  AU_M                     58         41         26         13   (scale-free)
+  AU_U                     45         29         16          6   (scale-free)
+  AU_U_GAP                 45         29         16          6   (scale-free)
+  AU_I_GAP                 53         36         21         10   (scale-free)
+  AU_S_GAP                 62         43         26         11   (scale-free)
+  AU_PQ                    46         32         20         10   (scale-free)
+
+
+  ⭐ EIGENVALUE-PREDICTED scale-free reach k = ln(rtol)/ln((1-ec)*beta), vs MEASURED:
+  host                   aa predicted k (1e-4..1e-1)   measured (1e-4..1e-1)     
+  AU_HH_COR          0.7834    37.7   28.3   18.9    9.4        48     35     23     12
+  AU_IB_M            0.8556    59.1   44.3   29.5   14.8        60     45     30     15
+  AU_IB_NM           0.8859    76.0   57.0   38.0   19.0        68     49     31     14
+  AU_IH              0.4511    11.6    8.7    5.8    2.9        30     20     10      4
+  AU_N               0.4867    12.8    9.6    6.4    3.2        38     25     13      5
+  AU_PQ_NM           0.7275    28.9   21.7   14.5    7.2        43     30     19     10
+  over-run ratio (measured / predicted), per host and tolerance:
+  AU_HH_COR          1.27   1.24   1.22   1.27
+  AU_IB_M            1.02   1.02   1.02   1.02
+  AU_IB_NM           0.89   0.86   0.82   0.74
+  AU_IH              2.59   2.30   1.73   1.38
+  AU_N               2.97   2.61   2.03   1.56
+  AU_PQ_NM           1.49   1.38   1.31   1.38
+  band over hosts x tolerances = [0.74, 2.97]
+P6 ENTRY/EXIT: consumption_joint.mod 737d70bf9331 byte-identical: 1
+==============================================================================================
+PF TERMINAL REACH T=300: C1 null arm 0.000e+00 | C1b terminal placement 0.000e+00 | legs skipped 0 | source unchanged 1
+PF TERMINAL REACH (T=300): PASS

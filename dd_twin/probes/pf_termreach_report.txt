@@ -1,0 +1,102 @@
+dd-twin PF TERMINAL REACH -- ROW 5.6g JOIN, tag L53P, PROBE-ONLY.
+inputs: pf_termreach_report_T200.txt / _T300.txt and their .mat (one MATLAB per horizon).
+run stamp: 2026-09-07 21:50:58
+
+PER-HORIZON TOKENS (quoted, not re-derived):
+  T=200 : PF TERMINAL REACH (T=200): PASS | null arm 0.000e+00 | legs skipped 0
+  T=300 : PF TERMINAL REACH (T=300): PASS | null arm 0.000e+00 | legs skipped 0
+
+INJECTED ERROR SIZE at the LAST SOLVED QUARTER -- §1.-81's own object, re-measured
+  §1.-81 measured |PE_T - PE*|/|PE*| in [0.89, 1.18] on TEN hosts at the PRE-RE-PIN speeds.
+  T=200 arm B band over 6 hosts = [0.4775, 0.8606] ; arm A (correct terminal) = [0.0000, 0.0032]
+  T=300 arm B band over 6 hosts = [0.4776, 0.8610] ; arm A (correct terminal) = [0.0000, 0.0034]
+  every host inside §1.-81's band : 0
+  ⛔ IF 0, THE ROW MAY NOT SAY "an error of §1.-81's SIZE". What is injected is §1.-80's
+     TERMINAL CONDITION (PE_{T+1} = 0); the resulting DRAG is measured, and on today's six
+     hosts at the re-pinned speeds it is NOT §1.-81's. That is a result, not a failure.
+
+----------------------------------------------------------------------------------------------
+⭐⭐⭐ THE TWO ROUTES, ON A SCALE-FREE BASIS. The PE states peak at ~5e-3 and AU_YER at ~1.3e+1,
+   so an ABSOLUTE-tolerance comparison across them is a MAGNITUDE comparison wearing a reach
+   test's clothes -- caught at the verifier read. Both grids are printed per horizon; the
+   claim is made here, on the relative one, and on the eigenvalue's OWN predicted reach.
+----------------------------------------------------------------------------------------------
+  T=200 rtol    1e-04 : deepest PE   68 q ; deepest LEVEL   69 q ; level further by +1 q
+  T=200 rtol    1e-03 : deepest PE   49 q ; deepest LEVEL   51 q ; level further by +2 q
+  T=200 rtol    1e-02 : deepest PE   31 q ; deepest LEVEL   33 q ; level further by +2 q
+  T=200 rtol    1e-01 : deepest PE   15 q ; deepest LEVEL   16 q ; level further by +1 q
+  T=300 rtol    1e-04 : deepest PE   68 q ; deepest LEVEL   69 q ; level further by +1 q
+  T=300 rtol    1e-03 : deepest PE   49 q ; deepest LEVEL   51 q ; level further by +2 q
+  T=300 rtol    1e-02 : deepest PE   31 q ; deepest LEVEL   33 q ; level further by +2 q
+  T=300 rtol    1e-01 : deepest PE   15 q ; deepest LEVEL   16 q ; level further by +1 q
+  ⚠ ON THE SCALE-FREE GRID THE TWO ROUTES ARE WITHIN A QUARTER OR TWO OF EACH OTHER. The
+    40-90 quarter gap on the ABSOLUTE grid was almost entirely SCALE.
+
+  ⭐⭐⭐ THE UNIT-FREE TEST THAT DOES DISCRIMINATE: measured scale-free reach against the
+  eigenvalue's OWN prediction k = ln(rtol)/ln((1-ec)*beta), per host. Same object, same
+  units, no scale difference available to do the work.
+    T=200 over-run ratio band over hosts x tolerances = [0.74, 2.97]
+      AU_IH            aa = 0.4511  over-run 2.59 2.30 1.73 1.38
+      AU_N             aa = 0.4867  over-run 2.97 2.61 2.03 1.56
+      AU_PQ_NM         aa = 0.7275  over-run 1.49 1.38 1.31 1.38
+      AU_HH_COR        aa = 0.7834  over-run 1.27 1.24 1.22 1.27
+      AU_IB_M          aa = 0.8556  over-run 1.02 1.02 1.02 1.02
+      AU_IB_NM         aa = 0.8859  over-run 0.89 0.86 0.82 0.74
+    T=300 over-run ratio band over hosts x tolerances = [0.74, 2.97]
+      AU_IH            aa = 0.4511  over-run 2.59 2.30 1.73 1.38
+      AU_N             aa = 0.4867  over-run 2.97 2.61 2.03 1.56
+      AU_PQ_NM         aa = 0.7275  over-run 1.49 1.38 1.31 1.38
+      AU_HH_COR        aa = 0.7834  over-run 1.27 1.24 1.22 1.27
+      AU_IB_M          aa = 0.8556  over-run 1.02 1.02 1.02 1.02
+      AU_IB_NM         aa = 0.8859  over-run 0.89 0.86 0.82 0.74
+    horizon-invariant within 0.10 : 1
+    C3 DISCRETISATION of the integer rule, measured on synthetic pure-decay paths:
+       worst |synthetic / continuous prediction - 1| = 0.2511 -- so the RAW ratio above is
+       NOT readable where the predicted k is small. Calibrated below.
+
+  ⭐⭐⭐ THE CALIBRATED OVER-RUN: measured / SYNTHETIC, identical rule both sides, so a pure
+  homogeneous decay is EXACTLY 1.000 at every aa and tolerance and any departure is feedback.
+    T=200 calibrated band over hosts x tolerances = [0.70, 2.92]
+      AU_IH            aa = 0.4511  synthetic  12   9   6   3   calibrated 2.50 2.22 1.67 1.33
+      AU_N             aa = 0.4867  synthetic  13  10   7   4   calibrated 2.92 2.50 1.86 1.25
+      AU_PQ_NM         aa = 0.7275  synthetic  29  22  15   8   calibrated 1.48 1.36 1.27 1.25
+      AU_HH_COR        aa = 0.7834  synthetic  38  29  19  10   calibrated 1.26 1.21 1.21 1.20
+      AU_IB_M          aa = 0.8556  synthetic  60  45  30  15   calibrated 1.00 1.00 1.00 1.00
+      AU_IB_NM         aa = 0.8859  synthetic  77  58  39  20   calibrated 0.88 0.84 0.79 0.70
+    T=300 calibrated band over hosts x tolerances = [0.70, 2.92]
+      AU_IH            aa = 0.4511  synthetic  12   9   6   3   calibrated 2.50 2.22 1.67 1.33
+      AU_N             aa = 0.4867  synthetic  13  10   7   4   calibrated 2.92 2.50 1.86 1.25
+      AU_PQ_NM         aa = 0.7275  synthetic  29  22  15   8   calibrated 1.48 1.36 1.27 1.25
+      AU_HH_COR        aa = 0.7834  synthetic  38  29  19  10   calibrated 1.26 1.21 1.21 1.20
+      AU_IB_M          aa = 0.8556  synthetic  60  45  30  15   calibrated 1.00 1.00 1.00 1.00
+      AU_IB_NM         aa = 0.8859  synthetic  77  58  39  20   calibrated 0.88 0.84 0.79 0.70
+    horizon-invariant within 0.10 : 1
+    ⚠ MONOTONE (strictly decreasing in aa) at EVERY tolerance : 0 -- CHECKED, NOT CLAIMED
+
+----------------------------------------------------------------------------------------------
+⭐⭐ WINDOW-INVARIANCE, ASKED OF TWO DIFFERENT CLAIMS
+----------------------------------------------------------------------------------------------
+  (1) ABSOLUTE-grid depth: PE 0 q, level legs 6 q  -> invariant within 2 q : 0
+  (2) SCALE-FREE depth  : PE 0 q, level legs 1 q  -> invariant within 2 q : 1
+      legs skipped as ABSENT: 0 and 0 (0 expected)
+      AMPLITUDE, the named cause of any absolute-grid drift: max|B-A| per leg, T=300 / T=200
+        AU_YER       1.333e+01 -> 2.332e+01   ratio 1.750
+        AU_HH_COR    1.473e+01 -> 2.582e+01   ratio 1.753
+        AU_IB_NM     3.015e+00 -> 5.300e+00   ratio 1.758
+        AU_IH        5.959e-01 -> 1.035e+00   ratio 1.737
+        AU_X         9.664e-02 -> 1.708e-01   ratio 1.768
+        AU_M         6.087e+00 -> 1.072e+01   ratio 1.760
+        AU_U         2.920e-01 -> 2.924e-01   ratio 1.001
+        AU_U_GAP     2.920e-01 -> 2.924e-01   ratio 1.001
+        AU_I_GAP     2.056e-02 -> 2.059e-02   ratio 1.001
+        AU_S_GAP     2.775e-03 -> 2.804e-03   ratio 1.011
+        AU_PQ        7.881e+00 -> 1.624e+01   ratio 2.061
+      ⚠ AU_U and AU_U_GAP are ONE datum (AU_U = AU_UBAR_EFF + AU_U_GAP, the trend unshocked).
+      ⚠ AU_PQ at 2.061 sits OUTSIDE the other flow legs' cluster and is NOT explained here.
+
+==============================================================================================
+PF TERMINAL REACH (ROW 5.6g): §1.-81 size band reproduced 0 | over-run ratio invariant 1
+  scale-free depth invariant 1 | level out-reaches PE at 4 of 4 relative tolerances (T=200)
+  CALIBRATED over-run band [0.70, 2.92] | monotone in aa at every tolerance 0 | raw-rule
+  discretisation (synthetic vs continuous) 0.2511 -- why the RAW ratio is not the statistic
+PF TERMINAL REACH PROBE: PASS
