@@ -200,7 +200,12 @@ txt2 = strjoin(lines, newline);
 if nrw > 0
     vblock = sprintf('\t%s\n', newvars{:});
     txt2 = regexprep(txt2, '^var\n', ['var' newline vblock], 'once', 'lineanchors');
-    assert(contains(txt2, newvars{1}), 'build_joint_mce: failed to declare the MCE variables');
+    % ⛔ ROW 4c-H7 (2026-09-07): this assert USED TO READ `contains(txt2, newvars{1})`, which the
+    % SPLICE at :165 already guarantees (and :166 already asserts) -- so it could not fail for the
+    % reason its own message gives. DEMONSTRATED: with the `^var` anchor above perturbed, the
+    % declaration was skipped, this assert PASSED, and the file shipped 95 bytes short with
+    % PE_MCE_* used but never declared. Test the INSERTED BLOCK, which is what :202 does.
+    assert(contains(txt2, vblock), 'build_joint_mce: failed to declare the MCE variables');
     txt2 = regexprep(txt2, 'end;\s*$', [strjoin(neweqs, newline) newline 'end;' newline]);
 end
 

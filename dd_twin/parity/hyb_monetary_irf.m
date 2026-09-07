@@ -98,8 +98,23 @@ frep('   (ii)  info struct field NAMES+VALUES identical on a second no-arg call 
      string(ch8b), tern(isempty(ch8bMsg), '', [' (' ch8bMsg ')']));
 frep('   (iii) sidecar reads FORM fin-OFF : %s\n', string(ch8c));
 if ~isempty(sidecarTxt), frep('         sidecar: %s\n', strtrim(sidecarTxt)); end
-frep('   SEEN TO FAIL (not executed -- structural): inserting one space into the anchor line\n');
-frep('   at build_joint_mce.m''s regexp would break (i) loudly, at the match itself.\n');
+% ⛔ ROW 4c-H7 (2026-09-07, register §1.-363): THE SENTENCE THAT STOOD HERE WAS FALSE. It read
+% "SEEN TO FAIL (not executed -- structural): inserting one space into the anchor line at
+% build_joint_mce.m's regexp would break (i) loudly, at the match itself." The anchor it named is
+% the au_omega_pibar override, which sits inside `if opts.anchor` with ANCHOR_DEFAULT = false --
+% and C-H8(i) calls build_joint_mce() WITH NO ARGS, so that block is never reached. Perturbing it
+% leaves the output byte-identical (h7_ch8_negative_report.txt, arm `named`). The negative arm is
+% now EXECUTED, on anchors that ARE on the no-args path.
+% ⚠ DATED BEFORE BEING CALLED FALSE (trap §6.4): git log -S puts the sentence at 6bae1e1f
+% (2026-09-06, row 4c-H3), where ANCHOR_DEFAULT was ALREADY false, and -S"ANCHOR_DEFAULT = true"
+% returns nothing in the file's history. So it is FALSE, not [SUPERSEDED] -- it was never true.
+frep('   SEEN TO FAIL (EXECUTED at row 4c-H7, probes/h7_ch8_negative_report.txt): perturbing the\n');
+frep('   equation-append anchor (build_joint_mce.m:209) makes (i) report FALSE and SILENTLY --\n');
+frep('   107186 bytes against the tracked 108115, no error at all.\n');
+frep('   ⛔ The var-declaration anchor (:202) is NOT an example of (i) firing: it is caught one\n');
+frep('   step EARLIER by the generator''s own assert (:208), which aborts before ch8a is computed.\n');
+frep('   ⛔ And the au_omega_pibar anchor this line USED to name is INERT here -- it is inside\n');
+frep('   `if opts.anchor` and ANCHOR_DEFAULT = false, so the no-args path never reaches it.\n');
 frep('   C-H8 : %s\n\n', string(ch8));
 if ~ch8, void = true; kill = 'C-H8'; end
 

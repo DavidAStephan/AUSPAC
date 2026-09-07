@@ -1,0 +1,45 @@
+dd-twin ROW 4c-H7 -- C-H8's STRUCTURAL NEGATIVE, EXECUTED (tag H7P, PROBE-ONLY)
+rule: research/lean/ROW_4c-H7.md. No .mod edit, no battery owed, no wall/pin/ratchet.
+run stamp: 2026-09-07T21:30:40
+
+TEMP ROOT: /private/var/folders/l8/j684zy8n0gg_l_8x97yw_m980000gn/T/tp55a5a918_be77_4992_984b_3ff536eb0edd  (dd_twin/model/ is never written by this probe)
+
+ARM pos     nothing (the harness's own reference test)
+        expectation: byte-IDENTICAL                                RESULT: wrote 108115 bytes (+0 vs the tracked 108115); byte-identical: 1
+
+ARM named   THE ANCHOR THE SENTENCE NAMES (:217, inside `if opts.anchor`)
+        expectation: UNKNOWN -- this is the premise test           RESULT: wrote 108115 bytes (+0 vs the tracked 108115); byte-identical: 1
+
+ARM endap   the equation-append anchor (:209)
+        expectation: byte-DIFFERENT, SILENT                        RESULT: wrote 107186 bytes (-929 vs the tracked 108115); byte-identical: 0
+
+ARM vardc0  ⭐ the var-declaration anchor (:202) WITH THE PRE-4c-H7 ASSERT RESTORED
+        expectation: byte-DIFFERENT and SILENT -- the defect this row found  RESULT: wrote 108020 bytes (-95 vs the tracked 108115); byte-identical: 0
+
+ARM vardc   the var-declaration anchor (:202), assert AS FIXED BY THIS ROW
+        expectation: ERROR (loud)                                  RESULT: ERROR (loud): build_joint_mce: failed to declare the MCE variables
+
+----------------------------------------------------------------------------------------------
+CONTROLS
+----------------------------------------------------------------------------------------------
+  C-H7a REFERENCE (ASSERT): the UNPERTURBED copy in the temp root reproduces the tracked
+        consumption_joint_mce.mod byte-for-byte : 1
+        => the harness is the generator, not scaffolding. Negative arms are readable.
+  C-H7b PREMISE: perturbing the anchor hyb_monetary_irf.m:101-102 NAMES leaves the no-args
+        output byte-identical : 1   (1 = the printed sentence is FALSE)
+  C-H7c THE REAL NEGATIVE: perturbing an anchor that IS on the no-args path breaks C-H8(i)
+        end;-append anchor  -> byte-identical 0 (0 = C-H8(i) would report FALSE)
+  C-H7d THE ASSERT AT :208 DID NOT TEST WHAT IT SAID, AND BOTH STATES ARE MEASURED HERE.
+        Before this row it read contains(txt2, newvars{1}), which the SPLICE at :165 already
+        guarantees (and :166 already asserts), so a skipped DECLARATION passed it:
+          arm vardc0 (pre-4c-H7 assert restored) : wrote 108020 bytes (-95 vs the tracked 108115); byte-identical: 0
+          arm vardc  (assert as fixed by this row): ERROR (loud): build_joint_mce: failed to declare the MCE variables
+        ⛔ SCOPE: a LOUD error aborts build_joint_mce BEFORE hyb_monetary_irf computes
+        ch8a, so "makes (i) report FALSE" is true of the endap arm and NOT of vardc --
+        vardc is caught one step earlier, by the generator itself, which is the point.
+        ⭐ The `pos` arm being byte-identical is the control that the fix changes NOTHING
+        on the unperturbed path.
+
+==============================================================================================
+ROW 4c-H7: harness faithful 1 | named anchor INERT on the C-H8 path 1 | two real anchors
+           on the no-args path break the no-args output 3/3  ==> true
