@@ -1,0 +1,168 @@
+dd-twin PF EXHIBIT -- ROW 5.6d (ledger, register), tag L47P, PROBE-ONLY.
+rule: research/lean/ROW_5.6d.md. No .mod edit, no battery, no pin/wall/ratchet write.
+QUESTION: does the no-shock-derived terminal (PESTAR, pf_termpe.m) distort a PERMANENT
+arm's path INSIDE the 1..T window? ONE PESTAR (held fixed), solved at T and 2T, same window.
+run stamp: 2026-09-07 14:20:28
+
+BACKWARD NORMALISATION BASELINE: T = 200 from 2026Q1 ; res_carry 'hosts' / window 12 / decay 1
+
+ARM eps_ustar     A   kind=level  exo={AU_UBAR} impulse=-1
+  two-pass: b1=1, target=-1, 2 pass(es), final err 0.000%
+ARM eps_ustar     B   kind=decay  exo={AU_UBAR} impulse=-1
+  two-pass: b1=1, target=-1, 2 pass(es), final err 0.000%
+ARM eps_pop_bar   A   kind=level  exo={AU_POP_L} impulse=NaN (SKIPPED)
+  MEASURED STRUCTURAL FACT: normalisation base 0.000e+00 below the 1e-12 floor (equivalence_battery.m's own class) -- no PF leg run for this arm
+ARM eps_pop_bar   B   kind=level  exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L} impulse=0.01
+  two-pass: b1=1, target=0.01, 2 pass(es), final err 0.000%
+ARM eps_wdr           kind=level  exo={AU_WDR_L} impulse=0.01
+  two-pass: b1=1, target=0.01, 2 pass(es), final err 0.000%
+
+SETUP (pf_exhibit_setup, T=200): 6 PAC hosts, beta = 0.9800 ; PESTAR derived ONCE at
+  2T = 400 (fp 2 iters, last move 6.2e-15), HELD FIXED at BOTH T and 2T horizons below --
+  the ONE thing varied is the boundary's DISTANCE from the window, never its VALUE.
+
+NO-SHOCK REFERENCE @ T=200: converged true, relres 6.913e-16 (wall 1e-10) : true
+NO-SHOCK REFERENCE @ 2T=400 (S.oo2T0/S.d2T0, SAME PESTAR): converged true, relres 1.135e-15 : true
+
+WINCHECK (trap b) PASS -- both horizons solved off the SAME S.a (mlP=1, Xall/Binit
+  identical history) -- quarter i of the T-solve and quarter i of the 2T-solve are the
+  SAME calendar quarter; comparing indices 1..200 of both is comparing the SAME window.
+
+--------------------------------------------------------------------------------
+THE ARM SWEEP (6 arms: 5 level/decay + 1 'res' control), T=200 vs 2T=400, same window
+--------------------------------------------------------------------------------
+
+ARM eps_ustarA (kind=level, exo={AU_UBAR}, impulse=-1):
+  T=200   converged true, iter 5, relres 7.310e-16 : true
+  2T=400  converged true, iter 5, relres 1.319e-15 : true
+    yhat_au  max|diff| Q1-200 = 1.819224e-04 ; Q1-160 (inner) = 1.221185e-06
+    s_gap    max|diff| Q1-200 = 4.575818e-06 ; Q1-160 (inner) = 9.448457e-09
+    pi_au    max|diff| Q1-200 = 3.647825e-04 ; Q1-160 (inner) = 4.526548e-08
+    pi_c     max|diff| Q1-200 = 3.366568e-04 ; Q1-160 (inner) = 4.479561e-08
+    piQ      max|diff| Q1-200 = 6.665776e-04 ; Q1-160 (inner) = 5.890639e-08
+    i_10y    max|diff| Q1-200 = 4.885566e-06 ; Q1-160 (inner) = 9.920191e-09
+    i_au     max|diff| Q1-200 = 1.006492e-05 ; Q1-160 (inner) = 2.043692e-08
+    ln_C     max|diff| Q1-200 = 1.807048e-04 ; Q1-160 (inner) = 1.115401e-06
+    ln_IB    max|diff| Q1-200 = 1.901673e-03 ; Q1-160 (inner) = 1.325696e-05
+    ln_X     max|diff| Q1-200 = 1.436925e-05 ; Q1-160 (inner) = 7.639080e-08
+    ln_M     max|diff| Q1-200 = 4.662959e-04 ; Q1-160 (inner) = 3.331677e-06
+  P2: worst-leg |diff| peaks at Q200 (value 1.901673e-03) -- last-20 prediction is Q181-Q200
+  P3: OLS slope of log|diff| vs quarter over Q161-200 = 1.235459e-01 (>0, backward-decay
+      signature present) -> measured half-life = 5.610 quarters
+
+ARM eps_ustarB (kind=decay, exo={AU_UBAR}, impulse=-1):
+  T=200   converged true, iter 5, relres 8.315e-16 : true
+  2T=400  converged true, iter 5, relres 1.276e-15 : true
+    yhat_au  max|diff| Q1-200 = 1.504876e-04 ; Q1-160 (inner) = 6.680443e-08
+    s_gap    max|diff| Q1-200 = 6.371175e-07 ; Q1-160 (inner) = 6.958512e-10
+    pi_au    max|diff| Q1-200 = 3.297601e-05 ; Q1-160 (inner) = 1.096545e-09
+    pi_c     max|diff| Q1-200 = 3.068614e-05 ; Q1-160 (inner) = 1.129747e-09
+    piQ      max|diff| Q1-200 = 5.772676e-05 ; Q1-160 (inner) = 1.186429e-09
+    i_10y    max|diff| Q1-200 = 1.804540e-06 ; Q1-160 (inner) = 6.445368e-10
+    i_au     max|diff| Q1-200 = 3.717593e-06 ; Q1-160 (inner) = 1.327832e-09
+    ln_C     max|diff| Q1-200 = 4.089733e-04 ; Q1-160 (inner) = 3.234062e-08
+    ln_IB    max|diff| Q1-200 = 2.510058e-05 ; Q1-160 (inner) = 9.839494e-07
+    ln_X     max|diff| Q1-200 = 5.294605e-06 ; Q1-160 (inner) = 7.621725e-09
+    ln_M     max|diff| Q1-200 = 2.400663e-04 ; Q1-160 (inner) = 2.190672e-07
+  P2: worst-leg |diff| peaks at Q200 (value 4.089733e-04) -- last-20 prediction is Q181-Q200
+  P3: OLS slope of log|diff| vs quarter over Q161-200 = 1.443251e-01 (>0, backward-decay
+      signature present) -> measured half-life = 4.803 quarters
+
+ARM eps_pop_barA (kind=level): SKIPPED -- structural-zero normalisation base, no PF injection.
+
+ARM eps_pop_barB (kind=level, exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L}, impulse=0.01):
+  T=200   converged true, iter 5, relres 6.939e-16 : true
+  2T=400  converged true, iter 5, relres 1.306e-15 : true
+    yhat_au  max|diff| Q1-200 = 1.660181e-04 ; Q1-160 (inner) = 1.163413e-06
+    s_gap    max|diff| Q1-200 = 4.356362e-06 ; Q1-160 (inner) = 9.006085e-09
+    pi_au    max|diff| Q1-200 = 3.509860e-04 ; Q1-160 (inner) = 4.298766e-08
+    pi_c     max|diff| Q1-200 = 3.239390e-04 ; Q1-160 (inner) = 4.255142e-08
+    piQ      max|diff| Q1-200 = 6.412300e-04 ; Q1-160 (inner) = 5.586758e-08
+    i_10y    max|diff| Q1-200 = 4.749427e-06 ; Q1-160 (inner) = 9.450468e-09
+    i_au     max|diff| Q1-200 = 9.784455e-06 ; Q1-160 (inner) = 1.946923e-08
+    ln_C     max|diff| Q1-200 = 1.524330e-04 ; Q1-160 (inner) = 1.060246e-06
+    ln_IB    max|diff| Q1-200 = 1.809046e-03 ; Q1-160 (inner) = 1.264253e-05
+    ln_X     max|diff| Q1-200 = 1.337266e-05 ; Q1-160 (inner) = 7.279448e-08
+    ln_M     max|diff| Q1-200 = 4.320528e-04 ; Q1-160 (inner) = 3.175228e-06
+  P2: worst-leg |diff| peaks at Q200 (value 1.809046e-03) -- last-20 prediction is Q181-Q200
+  P3: OLS slope of log|diff| vs quarter over Q161-200 = 1.234891e-01 (>0, backward-decay
+      signature present) -> measured half-life = 5.613 quarters
+
+ARM eps_wdr (kind=level, exo={AU_WDR_L}, impulse=0.01):
+  T=200   converged true, iter 4, relres 3.638e-13 : true
+  2T=400  converged true, iter 4, relres 3.638e-13 : true
+    yhat_au  max|diff| Q1-200 = 7.469143e-06 ; Q1-160 (inner) = 1.730866e-07
+    s_gap    max|diff| Q1-200 = 6.409748e-07 ; Q1-160 (inner) = 1.520185e-09
+    pi_au    max|diff| Q1-200 = 5.560057e-05 ; Q1-160 (inner) = 7.169021e-09
+    pi_c     max|diff| Q1-200 = 5.133323e-05 ; Q1-160 (inner) = 7.098132e-09
+    piQ      max|diff| Q1-200 = 1.014105e-04 ; Q1-160 (inner) = 9.297452e-09
+    i_10y    max|diff| Q1-200 = 8.078220e-07 ; Q1-160 (inner) = 1.591374e-09
+    i_au     max|diff| Q1-200 = 1.664221e-06 ; Q1-160 (inner) = 3.278442e-09
+    ln_C     max|diff| Q1-200 = 1.157154e-05 ; Q1-160 (inner) = 1.739298e-07
+    ln_IB    max|diff| Q1-200 = 2.970573e-04 ; Q1-160 (inner) = 2.155594e-06
+    ln_X     max|diff| Q1-200 = 1.640301e-06 ; Q1-160 (inner) = 1.230545e-08
+    ln_M     max|diff| Q1-200 = 5.181093e-05 ; Q1-160 (inner) = 5.401513e-07
+  P2: worst-leg |diff| peaks at Q200 (value 2.970573e-04) -- last-20 prediction is Q181-Q200
+  P3: OLS slope of log|diff| vs quarter over Q161-200 = 1.227002e-01 (>0, backward-decay
+      signature present) -> measured half-life = 5.649 quarters
+
+ARM eps_i (kind=res, exo={res_AU_I_GAP}, impulse=0.25):
+  T=200   converged true, iter 5, relres 1.919e-14 : true
+  2T=400  converged true, iter 5, relres 1.918e-14 : true
+    yhat_au  max|diff| Q1-200 = 2.618470e-04 ; Q1-160 (inner) = 5.502533e-07
+    s_gap    max|diff| Q1-200 = 5.289504e-07 ; Q1-160 (inner) = 4.493758e-09
+    pi_au    max|diff| Q1-200 = 1.626479e-04 ; Q1-160 (inner) = 1.856790e-08
+    pi_c     max|diff| Q1-200 = 1.506131e-04 ; Q1-160 (inner) = 1.856660e-08
+    piQ      max|diff| Q1-200 = 2.923616e-04 ; Q1-160 (inner) = 2.276117e-08
+    i_10y    max|diff| Q1-200 = 3.822658e-06 ; Q1-160 (inner) = 4.604765e-09
+    i_au     max|diff| Q1-200 = 7.875188e-06 ; Q1-160 (inner) = 9.486431e-09
+    ln_C     max|diff| Q1-200 = 8.383659e-04 ; Q1-160 (inner) = 4.405722e-07
+    ln_IB    max|diff| Q1-200 = 7.173638e-04 ; Q1-160 (inner) = 6.623502e-06
+    ln_X     max|diff| Q1-200 = 9.511948e-06 ; Q1-160 (inner) = 3.626868e-08
+    ln_M     max|diff| Q1-200 = 3.483707e-04 ; Q1-160 (inner) = 1.601629e-06
+  P2: worst-leg |diff| peaks at Q200 (value 8.383659e-04) -- last-20 prediction is Q181-Q200
+  P3: OLS slope of log|diff| vs quarter over Q161-200 = 1.185865e-01 (>0, backward-decay
+      signature present) -> measured half-life = 5.845 quarters
+
+DERIVED (1-ec)*beta PER HOST (pf_termpe.m:12-27/187's own aa = (1-ec)*beta):
+    AU_HH_COR        ec(au_ecm_pac_consumption)=0.200600  aa=(1-ec)*beta=0.783412  half-life=2.840 q
+    AU_IB_M          ec(au_ecm_pac_mining)=0.126900  aa=(1-ec)*beta=0.855638  half-life=4.446 q
+    AU_IB_NM         ec(au_ecm_pac_binv)=0.096000  aa=(1-ec)*beta=0.885920  half-life=5.722 q
+    AU_IH            ec(au_ecm_pac_ih)=0.539700  aa=(1-ec)*beta=0.451094  half-life=0.871 q
+    AU_N             ec(au_ecm_pac_n)=0.503400  aa=(1-ec)*beta=0.486668  half-life=0.962 q
+    AU_PQ_NM         ec(au_ecm_pac_pq)=0.257700  aa=(1-ec)*beta=0.727454  half-life=2.178 q
+  DERIVED half-life band across 6 hosts: [0.871, 5.722] quarters
+
+================================================================================
+⭐⭐ P1 THE DISCRIMINATING CONTROL: res arm (eps_i) max|diff| must be < 10% of the
+level/decay arms' max|diff| (an order of magnitude smaller) -- THIS CONTROL MUST BE
+ABLE TO FAIL; if it fails, EVERY OTHER READING BELOW IS VOID.
+  res (eps_i) max|diff| = 8.383659e-04 ; worst level/decay arm max|diff| = 1.901673e-03 ; ratio = 0.4409
+  FAIL -- ratio >= 0.10
+
+  ⛔⛔⛔ P1 HAS FAILED. This VOIDS every P2-P4 reading below: if the 'res' control
+  shows the same T-vs-2T difference as the level/decay arms, the difference measured
+  here is NOT about the no-shock terminal condition at all (both res and permanent
+  arms would be equally affected by something else -- horizon length, solver path,
+  or the shared no-shock reference itself) and nothing below may be quoted by row 5.2.
+
+P2/P3 SUMMARY (per level/decay arm; res control included for comparison):
+    eps_ustar     A   peak Q200  (last-20 true) ; half-life 5.610q ; in derived band [0.87,5.72]: true
+    eps_ustar     B   peak Q200  (last-20 true) ; half-life 4.803q ; in derived band [0.87,5.72]: true
+    eps_pop_bar   A   SKIPPED
+    eps_pop_bar   B   peak Q200  (last-20 true) ; half-life 5.613q ; in derived band [0.87,5.72]: true
+    eps_wdr           peak Q200  (last-20 true) ; half-life 5.649q ; in derived band [0.87,5.72]: true
+    eps_i             peak Q200  (last-20 true) ; half-life 5.845q ; in derived band [0.87,5.72]: false
+
+P4 (MEASURED, the number row 5.2 needs): max|diff| over the INNER window Q1-160,
+per arm and per leg -- see the ARM block above for the full per-leg table.
+
+P5 (MEASURED convergence, per arm/horizon): see the ARM block above; any REFUSAL is
+filed as the finding, never cured (clause 4).
+
+P6 PASS -- mod_sha1 entry=737d70bf9331 exit=737d70bf9331 (expect 737d70bf9331...) ; dynare/ clean: 1 ;
+   legs untouched (0 of 145 legs move): 1 ; fx pins untouched: 1
+
+================================================================================
+PF TERMINAL WINDOW PROBE (ROW 5.6d, L47P): FAIL -- P1=FAIL P6=PASS (P2-P5 are MEASURED
+disclosures per the prereg, no independent pass/fail wall beyond P1/P6)
