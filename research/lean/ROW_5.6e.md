@@ -1,0 +1,47 @@
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 933ad2a | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
+# ROW 13 (ledger 5.6e) — eps_c's REFUSAL: IS IT THE REGIME, THE SOLVER PATH, OR THE HORIZON?
+Tag: L50P (PROBE-ONLY — no `.mod` change, no battery owed; `L49A` the battery of record)
+Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: dd_twin/probes/epsc_path_regime_probe.m, dd_twin/probes/run_epsc_path_regime_probe.m, dd_twin/probes/epsc_path_regime_report.txt, research/lean/ROW_5.6e.md
+Snapshot: research/lean/snap_5.6e/
+
+## Object
+§1.-349 recorded `eps_c` **REFUSING** on the HY multi-shock sweep (`pf_solve_ramp`, STALLED → DIVERGED at rung **T=100**) where the PF sweep solved it. ⛔ **That contrast attributes nothing** — the two runs differ in **three** things at once: REGIME (hyb vs mce compile), SOLVER PATH (`pf_solve_ramp`, which **discards `opt.guess`** and climbs 50/100/150/200 through `pf_solve_pereq`, vs one direct `pf_solve_twin(200)` warm-started from `oo0.endo_simul` with `dynatol` stopping), and HORIZON (the refusal is at **T=100**, which the PF probe never solved as a horizon).
+**THE BUILD IS A 2×2 PLUS THE HORIZON ARM, ONE SHOCK, ONE IMPULSE, MEASURED IN ONE RUN.**
+| cell | regime | path | status |
+|---|---|---|---|
+| **A** | PF (mce) | direct `pf_solve_twin(200)` + guess | in-run CONTROL — must reproduce §1.-347's convergence |
+| **B** | HY (hyb) | `pf_solve_ramp(200)` | in-run CONTROL — must reproduce §1.-349's refusal |
+| **C** | HY (hyb) | direct `pf_solve_twin(200)` + guess | **isolates REGIME** (A vs C: same path, same horizon) |
+| **D** | PF (mce) | `pf_solve_ramp(200)` | **isolates PATH** (A vs D: same regime, same horizon) |
+| **A100 / C100** | PF / HY | direct `pf_solve_twin(100)` | **isolates HORIZON** — the rung the ramp actually died at, solved directly in both regimes |
+⛔ `eps_c` is a **`res`-kind** arm: `a.shape = [1; zeros(T-1,1)]`, a single-quarter innovation. The impulse is derived ONCE by the HY probe's own two-pass normalisation (`shock_run_arm`/`shock_base_of`, P66 step-down) **on the BACKWARD baseline, which is regime-independent**, and the SAME scalar is used in all six cells.
+
+## Predictions — three OUTCOMES, each distinguishable, none preferred
+| # | prediction (band) | what else would produce this |
+|---|---|---|
+| H1 | **PATH**: C converges and D refuses ⇒ the ramp's rung-100 grow-continued start is outside the basin, and `eps_c` is fine under HY. Then §1.-349's "regime-specific" reading is **dead** and the HY D-table gap is a harness defect, not a model property | if C converges and D ALSO converges, the path is exonerated and only the HORIZON arm can speak |
+| H2 | **REGIME**: C refuses and D converges ⇒ the hybrid model itself cannot take this shock at this impulse. Then the D-table's `eps_c`/HY ABSENT is a real model finding and stays | a regime verdict needs D to converge; if BOTH refuse, regime and path are still confounded and the horizon arm decides |
+| H3 | **HORIZON**: A100 and/or C100 refuse where the T=200 direct solves converge ⇒ the object is the truncation, not the path or the regime — and the ramp merely reached it first | a T=100 refusal in BOTH regimes rules out regime; in ONE regime it is regime-at-that-horizon |
+| P1 | ⭐ **CONTROL, MUST BE ABLE TO FAIL** — A reproduces §1.-347's PF `eps_c` (converged, `relres < 1e-10`) and B reproduces §1.-349's refusal **at rung T=100 with the same rung modes**. If either in-run control disagrees with the entry it is reproducing, **the cells are not the same object and no attribution may be read** | a probe that cannot reproduce the two published cells is measuring something else; STOP and report that |
+| P2 | ⭐ the impulse is **computed once** and byte-identical across all six cells (asserted to 0), and is the arm's own two-pass value (§1.-349's 0.414 % base error is present in every cell, so it **cannot** discriminate) | a per-cell renormalisation would vary the shock with the factor — the confound this row exists to remove |
+| P3 | `mod_sha1 737d70bf9331` unchanged; both generated `.mod` files byte-identical at entry and exit (hash-object, printed); `dynare/` clean; no pin row written; no leg moves (nothing scored) | a changed `.mod` makes this a code row owing a battery |
+| P4 | ⛔ **KILL / SCOPE**: this row **measures and attributes only**. It does **not** fix the refusal, raise `maxit`, retune `dynatol`, or widen any tolerance to make a cell converge — that is clause 4's forbidden move inside a measurement | any cell that converges only after a tolerance is changed is **not** evidence about the regime or the path |
+
+## VERDICT — 2026-09-07 (probe tag **L50P**, PROBE-ONLY; `L49A` the battery of record)
+| # | MET? | evidence |
+|---|---|---|
+| P1 | ⭐ **MET, both controls** | **A** reproduces §1.-347 *exactly*: `converged=1 iter=5 relres=7.753e-16` against the committed `pf_class_shocks_report.txt`'s `converged true, iter 5, relres 7.753e-16`. **B** reproduces §1.-349 *exactly*: `rampfail=100, modes='STALLED -> DIVERGED'`. **The six cells are the same object as the two published ones**, which is what licenses reading the rest |
+| P2 | ⭐ **MET** | one impulse **0.01920320477** (the arm's own two-pass value, 0.414 % base error present in every cell so it cannot discriminate), `max|cell.shock − IMP| = 0.000e+00` across all six |
+| P3 | **MET** | `consumption_joint.mod` `737d70bf9331` entry == exit; `consumption_joint_mce.mod` `5ca057b445a4` ==; `consumption_joint_hyb.mod` `d953e60ac85b` ==; `dynare/` clean, legs CSVs clean, pin files clean, no leg scored |
+| P4 | ⛔→✅ **MET** | no tolerance, `maxit` or wall changed anywhere; every refusal caught and printed, never cured. MATLAB exited **137** at teardown — judged by the **report token**, per §1.-66 and the runner's own header |
+| H1/H2/H3 | ⛔ **ALL THREE REFUTED AS STATED** | **A PF/direct CONV · D PF/ramp CONV · C HY/direct CONV · B HY/ramp REFUSED**; horizon arm **A100 CONV, C100 CONV**. Not the regime (C converges), not the path (D converges), not the horizon (both T=100 direct solves converge) |
+
+**Clause line:** clauses 1–5 not engaged — no `.mod`, no leg, no pin, no wall, no threshold. ⚖ **LAND.** **Settles:**
+1. ✅ **THE ROW'S QUESTION IS ANSWERED, AND THE ANSWER IS "NEITHER FACTOR — IT IS THE CONJUNCTION".** The refusal reproduces in **exactly one of six cells**: `HY ∧ ramp`. Hold the regime and change the path ⇒ converges. Hold the path and change the regime ⇒ converges. Change only the horizon ⇒ converges in **both** regimes at **T=100, the very rung the ramp died at**. ⇒ **`eps_c` is not refused by the hybrid model, and not refused by the ramp; it is refused by the two together.**
+2. ⛔⭐⭐ **THE PROBE'S OWN SUMMARY LINE OVER-CLAIMS AND I AM NOT ADOPTING IT.** It prints *"the path is EXONERATED"* because D converges. **That does not follow:** D shows the path is not sufficient **in the PF regime**, which is not the same as the path playing no part — it is a conjunct of the only failing cell. The honest statement is the interaction, and the report's sentence is recorded here as **over-stated, not as the finding**.
+3. ⭐⭐ **§1.-349's "the factor is unknown" IS DISCHARGED — AND THE MIRROR OF SETTLES-2 MUST NOT BE MADE HERE.** A first draft of this line said the `eps_c`/HY absence is *"a HARNESS property, not a model property"*, on the strength of C converging. **That is the same error as "the path is EXONERATED", pointed at the other conjunct:** C shows the hybrid model is not *sufficient* for the refusal, which is not the same as the model playing no part. ⛔ Nothing in six cells separates *"the harness reached a bad start"* from *"the hybrid model's Newton basin is narrower at that start"* — the PF ramp survives the identical cold-grown construction and the HY ramp does not, which is model geometry exposed by a harness path. ⇒ the honest statement is that the absence is a property of **this path on this model**. What IS measured: **the hybrid model solves `eps_c` to `relres 7.494e-16` in five iterations when reached directly**, so the D-table cell is **reachable by a route that converges**. ⚠ No leg was differenced here, so "fillable" remains an inference and filling it is a separate row.
+4. ⭐ **THE REMAINING DIFFERENCE IS NAMED, AND IT IS A LOCALISATION, NOT AN ATTRIBUTION.** `pf_solve_ramp` **discards `opt.guess` by design** (its own header, `pf_solve_ramp.m:17`), so **B is the only COLD-GROWN HY cell** of the six — B's rung-100 start is `pf_grow_continue`d from rung 50, where C100's is a truncated converged T=200 path. ⚠ **`pf_solve_ramp.m:52` discards the guess for D as well**, so "no warm start" is not what singles B out and **is not sufficient on its own** — D is cold-grown too and converges. The candidate is therefore `HY ∧ cold-grown start`, **still a conjunction and not yet measured**. Filed as **5.6i**.
+5. ⚠ **DISCLOSED, from the build:** the horizon cells `A100`/`C100` reuse the **T=200-derived PESTAR** and a truncated T=200 guess rather than a horizon-native terminal condition (`pf_exhibit_setup`'s own "derived at the longest reachable horizon and HELD FIXED" doctrine). That is what makes them a clean **truncation** test; it also means they do **not** test a horizon-native terminal condition, and cell D was given `opt.termPE = S0.PESTAR` so the A-vs-D contrast isolates path alone.
+
+**Next:** Phase **6** (estimation + cutover memo) is the last acceptance item; also `5.6g`, `5.6h`, `5.6i` (NEW), `4b-M1`, `3.8C`, `M10`, and 5.3's owed ticket mappings.

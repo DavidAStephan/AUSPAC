@@ -1,0 +1,76 @@
+dd-twin eps_c PATH-vs-REGIME-vs-HORIZON PROBE -- ROW 13 (ledger 5.6e), tag L50P, PROBE-ONLY.
+rule: research/lean/ROW_5.6e.md. No .mod edit, no battery owed, no wall/pin/ratchet.
+run stamp: 2026-09-07 18:03:46
+
+--- P3 ENTRY SNAPSHOT ---
+  consumption_joint.mod      = 737d70bf9331ce2db74b1ced8e85d0b3292debca (expect 737d70bf9331...) : 1
+  consumption_joint_mce.mod  = 5ca057b445a41b1825cda95c959b5844ae069d52
+  consumption_joint_hyb.mod  = d953e60ac85bf75cb61d339d989fdff1e2f66be7
+  dynare/ clean : 1 ; legs csv clean : 1 ; pin files clean : 1
+
+BACKWARD NORMALISATION BASELINE: T = 200 from 2026Q1 ; res_carry 'hosts' / window 12 / decay 1
+
+EPS_C IMPULSE (computed ONCE, on the BACKWARD baseline -- regime-independent): 0.01920320477
+  (two-pass P66 step-down + K3 refine: b1=52.0746 target=1 2 pass(es), final err 0.414%; exo={res_AU_HH_COR})
+  the SAME scalar is reused, unmodified, in all six cells below (P2, asserted to 0).
+
+================================================================================
+PHASE 1: HY (hyb) -- compiles the EXISTING consumption_joint_hyb.mod, NEVER regenerated
+================================================================================
+MAP-BASELINE, READ from twin_baseline(2*Tmax=400): res_carry 'hosts' / window 12 / decay 1,
+   trend true, eff_regime rba, rest_g bgp
+
+HY SETUP: a0.mlP=1, a0.ipe empty (no PE_MCE_ states in hybrid) : 1
+
+CELL B     HY(hyb)  pf_solve_ramp(200)              : RAMP REFUSED at rung T=100 (rung modes: STALLED -> DIVERGED)
+CELL C     HY(hyb)  direct pf_solve_twin(200)+guess : converged true, iter 5, relres 7.494e-16 : true
+CELL C100  HY(hyb)  direct pf_solve_twin(100)       : converged true, iter 5, relres 8.140e-16 : true
+================================================================================
+PHASE 2: PF (mce) -- pf_exhibit_setup compiles consumption_joint_mce.mod internally
+================================================================================
+PF SETUP: 6 PAC hosts, PESTAR derived ONCE at 2T=400, held FIXED at every horizon below
+
+CELL A     PF(mce)  direct pf_solve_twin(200)+guess : converged true, iter 5, relres 7.753e-16 : true
+CELL D     PF(mce)  pf_solve_ramp(200)              : converged true, iter 4, relres 6.991e-16 (rung modes: STALLED -> STALLED -> STALLED -> STALLED) : true
+CELL A100  PF(mce)  direct pf_solve_twin(100)       : converged true, iter 5, relres 6.116e-16 : true
+P2 PASS -- the impulse is the SAME scalar (0.01920320477) fed to all six cells' a_arm.shock,
+   asserted, not merely reused by construction: max|cell.shock - IMP_epsc| = 0.000e+00
+
+P1 ⭐ CONTROL -- cell A reproduces §1.-347's PF eps_c (committed pf_class_shocks_report.txt,
+   git HEAD): converged=1 iter=5 relres=7.753e-16. This run: converged=1 iter=5 relres=7.753e-16.
+   Gate (must hold to attribute anything): converged AND relres < 1e-10 : 1
+P1 ⭐ CONTROL -- cell B reproduces §1.-349's refusal (committed hyb_class_shocks_report.txt,
+   git HEAD): RAMP REFUSED at rung T=100, rung modes 'STALLED -> DIVERGED'. This run: rampfail=100, modes='STALLED -> DIVERGED'.
+   Gate (same rung AND same rung modes) : 1
+P1 overall PASS -- if either in-run control disagrees with the entry it reproduces, the cells
+  are not the same object and no attribution may be read from the rest of this report.
+
+--- PREDICTIONS: H1 (PATH) / H2 (REGIME) / H3 (HORIZON), none preferred ---
+  2x2 @ T=200:  A PF/direct=CONV      D PF/ramp=CONV      |  C HY/direct=CONV      B HY/ramp=REFUSED 
+  horizon @ T=100:  A100 PF/direct=CONV      C100 HY/direct=CONV    
+
+  => neither H1 nor H2 as stated: BOTH C and D converge, so the path is EXONERATED and
+     only the horizon arm (H3) can speak.
+
+  => H3 HORIZON not triggered: both A100 and C100 converge at T=100.
+
+P4 ⚠ MEASURED, not predicted -- a refusal here is the FINDING, never cured (clause 4):
+    A     CONVERGED (iter 5, relres 7.753e-16)
+    B     REFUSED (ramp died at rung T=100, modes: STALLED -> DIVERGED)
+    C     CONVERGED (iter 5, relres 7.494e-16)
+    D     CONVERGED (iter 4, relres 6.991e-16)
+    A100  CONVERGED (iter 5, relres 6.116e-16)
+    C100  CONVERGED (iter 5, relres 8.140e-16)
+  ⛔ P4 SCOPE: no tolerance, maxit or wall was changed anywhere in this file to make a cell
+  converge -- every dynatol/maxit value used is the standard 1e-9/1e-12/200 re-assert idiom
+  every precedent in this file family uses after a dynare() compile.
+
+--- P3 EXIT SNAPSHOT (both generated .mod files byte-identical at entry and exit; no new surface) ---
+  consumption_joint.mod      entry=737d70bf9331 exit=737d70bf9331 (== , 737d70bf9331 prefix) : 1
+  consumption_joint_mce.mod  entry=5ca057b445a4 exit=5ca057b445a4 (==) : 1
+  consumption_joint_hyb.mod  entry=d953e60ac85b exit=d953e60ac85b (==) : 1
+  dynare/ clean : 1 ; legs csv clean (nothing scored) : 1 ; pin files clean (no pin row written) : 1
+  P3 : 1
+
+================================================================================
+eps_c PATH-vs-REGIME-vs-HORIZON PROBE (ROW 13, ledger 5.6e, L50P): PASS -- P1=PASS P2=PASS P3=PASS
