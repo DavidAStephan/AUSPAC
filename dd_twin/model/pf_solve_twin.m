@@ -127,7 +127,18 @@ oo.exo_simul(:) = 0;
 oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p) = a.Xall(1:Tn, :);
 for kk = 1:a.mlP, oo.exo_simul(kk, a.x2p) = a.Xall(1, :); end
 if isfield(opt, 'shock') && ~isempty(opt.shock) && opt.shock
-    oo.exo_simul(a.mlP+1, a.x2p(a.ishk)) = oo.exo_simul(a.mlP+1, a.x2p(a.ishk)) + a.shock;
+    % ROW 5.6c (L45P): OPTIONAL a.shape, a per-quarter multiplier on a.shock, length >=
+    % Tn -- use a.shape(1:Tn). Absent a.shape the branch below is BYTE-IDENTICAL to the
+    % single line this replaces (Q1-only injection, §1.-347's finding). shk_shape's own
+    % column orientation is forced so the Tn-vector broadcasts against a.x2p(a.ishk)'s
+    % (possibly multi-exogenous) row the same way the scalar case already does.
+    if isfield(a, 'shape') && ~isempty(a.shape)
+        shk_shape = a.shape(1:Tn); shk_shape = shk_shape(:);
+        oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p(a.ishk)) = ...
+            oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p(a.ishk)) + shk_shape * a.shock;
+    else
+        oo.exo_simul(a.mlP+1, a.x2p(a.ishk)) = oo.exo_simul(a.mlP+1, a.x2p(a.ishk)) + a.shock;
+    end
 end
 
 % ---- the guess -----------------------------------------------------------------

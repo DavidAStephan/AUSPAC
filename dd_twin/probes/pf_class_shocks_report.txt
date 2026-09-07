@@ -1,7 +1,8 @@
-dd-twin PF EXHIBIT -- ROW 5.6 (ledger, register), tag L44P, PROBE-ONLY.
-rule: research/lean/ROW_5.6.md. No .mod edit, no battery owed, no wall/pin/ratchet.
+dd-twin PF EXHIBIT -- ROW 5.6c (ledger, register), tag L45P, PROBE-ONLY.
+(this is the SAME probe L44P built for ROW 5.6, now running with the shape edits ROW 5.6c added)
+rule: research/lean/ROW_5.6c.md. No .mod edit, no battery owed, no wall/pin/ratchet.
 every number is a DIFFERENCE (shocked minus no-shock PF path), R9-P doctrine.
-run stamp: 2026-09-07 12:50:03
+run stamp: 2026-09-07 13:27:42
 
 BACKWARD NORMALISATION BASELINE: T = 200 from 2026Q1 ; res_carry 'hosts' / window 12 / decay 1
 (dedicated twin_baseline(T) call, phase_attribution.m's own T -- NOT pf_exhibit_setup's
@@ -92,72 +93,77 @@ ARM eps_pibar_au (kind=res, exo={res_AU_PIBAR}, impulse=0.25): converged true, i
     ln_X     peak   -0.024955 @Q5    Q1   -0.003142
     ln_M     peak   +0.772661 @Q11   Q1   +0.030986
 
-ARM eps_ustarA (kind=level, exo={AU_UBAR}, impulse=-1): converged true, iter 5, relres 8.077e-16 : true
-  ⚠ kind=level NORMALISED on its TRUE shape (backward two-pass) but INJECTED as a
-  Q1-only PF impulse (pf_solve_twin.m's only mechanism) -- shape mismatch DISCLOSED,
-  not cured. CONVERGED/REFUSED here is MEASURED, per P3, never gated.
-    yhat_au  peak   -0.695424 @Q1    Q1   -0.695424
-    s_gap    peak   +0.004393 @Q3    Q1   +0.000135
-    pi_au    peak   -0.046738 @Q2    Q1   +0.013529
-    pi_c     peak   -0.035247 @Q2    Q1   +0.008346
-    piQ      peak   -0.170102 @Q2    Q1   +0.049597
-    i_10y    peak   -0.011798 @Q2    Q1   +0.000000
-    i_au     peak   -0.024306 @Q2    Q1   +0.000000
-    ln_C     peak   +0.782285 @Q3    Q1   -0.035479
-    ln_IB    peak   +0.374450 @Q4    Q1   +0.016343
-    ln_X     peak   -0.041057 @Q3    Q1   +0.039958
-    ln_M     peak   +0.398511 @Q3    Q1   -0.010751
+ARM eps_ustarA (kind=level, exo={AU_UBAR}, impulse=-1): converged true, iter 5, relres 7.310e-16 : true
+  kind=level is now injected on its OWN shape (a.shape, ROW 5.6c) -- the L44P shape
+  mismatch is REPAIRED, not merely disclosed. CONVERGED/REFUSED remains MEASURED.
+  ⚠ 2 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   -0.683952 @Q2    Q1   -0.660985
+    s_gap    peak   +0.010414 @Q6    Q1   +0.000132
+    pi_au    peak   -0.054489 @Q3    Q1   +0.013224
+    pi_c     peak   -0.047488 @Q4    Q1   +0.008114
+    piQ      peak   -0.123941 @Q3    Q1   +0.048500
+    i_10y    peak   -0.013085 @Q3    Q1   +0.000000
+    i_au     peak   -0.026956 @Q3    Q1   +0.000000
+    ln_C     peak   +0.933423 @Q200  Q1   +0.018912
+    ln_IB    peak   +1.524710 @Q12   Q1   +0.107534
+    ln_X     peak   +0.265496 @Q200  Q1   +0.035889
+    ln_M     peak   +0.918845 @Q15   Q1   +0.038701
 
-ARM eps_ustarB (kind=decay, exo={AU_UBAR}, impulse=-1): converged true, iter 5, relres 8.077e-16 : true
-  ⚠ kind=decay NORMALISED on its TRUE shape (backward two-pass) but INJECTED as a
-  Q1-only PF impulse (pf_solve_twin.m's only mechanism) -- shape mismatch DISCLOSED,
-  not cured. CONVERGED/REFUSED here is MEASURED, per P3, never gated.
-    yhat_au  peak   -0.695424 @Q1    Q1   -0.695424
-    s_gap    peak   +0.004393 @Q3    Q1   +0.000135
-    pi_au    peak   -0.046738 @Q2    Q1   +0.013529
-    pi_c     peak   -0.035247 @Q2    Q1   +0.008346
-    piQ      peak   -0.170102 @Q2    Q1   +0.049597
-    i_10y    peak   -0.011798 @Q2    Q1   +0.000000
-    i_au     peak   -0.024306 @Q2    Q1   +0.000000
-    ln_C     peak   +0.782285 @Q3    Q1   -0.035479
-    ln_IB    peak   +0.374450 @Q4    Q1   +0.016343
-    ln_X     peak   -0.041057 @Q3    Q1   +0.039958
-    ln_M     peak   +0.398511 @Q3    Q1   -0.010751
+ARM eps_ustarB (kind=decay, exo={AU_UBAR}, impulse=-1): converged true, iter 5, relres 8.315e-16 : true
+  kind=decay is now injected on its OWN shape (a.shape, ROW 5.6c) -- the L44P shape
+  mismatch is REPAIRED, not merely disclosed. CONVERGED/REFUSED remains MEASURED.
+    yhat_au  peak   -0.677041 @Q2    Q1   -0.667008
+    s_gap    peak   +0.010110 @Q6    Q1   +0.000128
+    pi_au    peak   -0.056044 @Q3    Q1   +0.012846
+    pi_c     peak   -0.048239 @Q3    Q1   +0.007817
+    piQ      peak   -0.126778 @Q3    Q1   +0.047222
+    i_10y    peak   -0.013058 @Q3    Q1   +0.000000
+    i_au     peak   -0.026901 @Q3    Q1   +0.000000
+    ln_C     peak   +0.692319 @Q3    Q1   +0.008386
+    ln_IB    peak   +1.178643 @Q11   Q1   +0.090056
+    ln_X     peak   +0.069996 @Q57   Q1   +0.036577
+    ln_M     peak   +0.688682 @Q12   Q1   +0.029915
 
 ARM eps_pop_barA (kind=level, exo={AU_POP_L}): SKIPPED -- structural-zero normalisation base
   (equivalence_battery.m's own class; see the ARM note above). No PF injection.
 
-ARM eps_pop_barB (kind=level, exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L}, impulse=0.01): converged true, iter 5, relres 9.086e-16 : true
-  ⚠ kind=level NORMALISED on its TRUE shape (backward two-pass) but INJECTED as a
-  Q1-only PF impulse (pf_solve_twin.m's only mechanism) -- shape mismatch DISCLOSED,
-  not cured. CONVERGED/REFUSED here is MEASURED, per P3, never gated.
-    yhat_au  peak   -0.626954 @Q1    Q1   -0.626954
-    s_gap    peak   +0.004221 @Q3    Q1   +0.000130
-    pi_au    peak   -0.044583 @Q2    Q1   +0.012974
-    pi_c     peak   -0.033599 @Q2    Q1   +0.008006
-    piQ      peak   -0.162460 @Q2    Q1   +0.047560
-    i_10y    peak   -0.011361 @Q2    Q1   +0.000000
-    i_au     peak   -0.023406 @Q2    Q1   +0.000000
-    ln_C     peak   +0.760563 @Q3    Q1   -0.031278
-    ln_IB    peak   +0.366643 @Q4    Q1   +0.015739
-    ln_X     peak   -0.038484 @Q3    Q1   +0.032041
-    ln_M     peak   +0.394559 @Q3    Q1   +0.040184
+ARM eps_pop_barB (kind=level, exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L}, impulse=0.01): converged true, iter 5, relres 6.939e-16 : true
+  kind=level is now injected on its OWN shape (a.shape, ROW 5.6c) -- the L44P shape
+  mismatch is REPAIRED, not merely disclosed. CONVERGED/REFUSED remains MEASURED.
+  ⚠ 1 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   -0.607370 @Q2    Q1   -0.589122
+    s_gap    peak   +0.009740 @Q6    Q1   +0.000131
+    pi_au    peak   -0.050405 @Q3    Q1   +0.013085
+    pi_c     peak   -0.043386 @Q3    Q1   +0.008099
+    piQ      peak   -0.114985 @Q3    Q1   +0.047879
+    i_10y    peak   -0.012471 @Q3    Q1   +0.000000
+    i_au     peak   -0.025691 @Q3    Q1   +0.000000
+    ln_C     peak   +0.932242 @Q14   Q1   +0.029814
+    ln_IB    peak   +1.409992 @Q12   Q1   +0.102731
+    ln_X     peak   +0.255602 @Q200  Q1   +0.027631
+    ln_M     peak   +0.934432 @Q15   Q1   +0.093722
 
-ARM eps_wdr (kind=level, exo={AU_WDR_L}, impulse=0.01): converged true, iter 4, relres 5.668e-15 : true
-  ⚠ kind=level NORMALISED on its TRUE shape (backward two-pass) but INJECTED as a
-  Q1-only PF impulse (pf_solve_twin.m's only mechanism) -- shape mismatch DISCLOSED,
-  not cured. CONVERGED/REFUSED here is MEASURED, per P3, never gated.
-    yhat_au  peak   +0.037018 @Q2    Q1   +0.000348
-    s_gap    peak   -0.000201 @Q9    Q1   +0.000002
-    pi_au    peak   +0.001102 @Q4    Q1   +0.000175
-    pi_c     peak   +0.001046 @Q5    Q1   +0.000137
-    piQ      peak   +0.002031 @Q4    Q1   +0.000595
-    i_10y    peak   +0.000226 @Q6    Q1   +0.000000
-    i_au     peak   +0.000465 @Q6    Q1   +0.000000
-    ln_C     peak   -0.004411 @Q16   Q1   +0.000963
-    ln_IB    peak   -0.014961 @Q9    Q1   -0.000250
-    ln_X     peak   +0.167971 @Q2    Q1   -0.000029
-    ln_M     peak   +0.021801 @Q2    Q1   +0.000454
+ARM eps_wdr (kind=level, exo={AU_WDR_L}, impulse=0.01): converged true, iter 4, relres 3.638e-13 : true
+  kind=level is now injected on its OWN shape (a.shape, ROW 5.6c) -- the L44P shape
+  mismatch is REPAIRED, not merely disclosed. CONVERGED/REFUSED remains MEASURED.
+  ⚠ 2 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   +0.135995 @Q200  Q1   +0.001907
+    s_gap    peak   -0.001853 @Q16   Q1   +0.000008
+    pi_au    peak   +0.006232 @Q7    Q1   +0.000832
+    pi_c     peak   +0.006059 @Q7    Q1   +0.000651
+    piQ      peak   +0.009169 @Q6    Q1   +0.002834
+    i_10y    peak   +0.001456 @Q11   Q1   +0.000000
+    i_au     peak   +0.003000 @Q11   Q1   +0.000000
+    ln_C     peak   +0.055673 @Q12   Q1   +0.005665
+    ln_IB    peak   -0.097779 @Q71   Q1   -0.002884
+    ln_X     peak   +0.483875 @Q200  Q1   -0.000149
+    ln_M     peak   +0.086903 @Q10   Q1   +0.002426
 
 ARM eps_i (kind=res, exo={res_AU_I_GAP}, impulse=0.25): converged true, iter 5, relres 1.919e-14 : true
     yhat_au  peak   -0.322373 @Q9    Q1   -0.053158
@@ -186,6 +192,9 @@ ARM eps_g (kind=res, exo={res_AU_G}, impulse=0.0145819): converged true, iter 5,
     ln_M     peak   +0.275441 @Q5    Q1   +0.092213
 
 ARM eps_tot_perm (kind=res, exo={res_AU_PCOM_BAR}, impulse=0.1): converged true, iter 5, relres 2.229e-13 : true
+  ⚠ 6 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
     yhat_au  peak   +0.430492 @Q200  Q1   +0.019772
     s_gap    peak   +0.754456 @Q6    Q1   +0.302008
     pi_au    peak   +0.200790 @Q1    Q1   +0.200790
@@ -214,6 +223,9 @@ ARM eps_pQ_nm (kind=res, exo={res_AU_PQ_NM}, impulse=0.01): converged false, ite
     ln_X     peak   -0.009809 @Q11   Q1   -0.000379
     ln_M     peak   +0.163520 @Q15   Q1   +0.010053
 
+P1(b) PASS -- eps_i (res arm): NO a.shape field vs EXPLICIT shape=[1;0;...;0]: max|diff|
+  over 11 D-table legs = 0.000e+00 (also: relres no-shape 1.919e-14 vs shaped 1.919e-14, iter 5 vs 5)
+
 P2 FAIL -- every 'res' arm converges under the SHARED terminal condition (relres < 1e-10):
     eps_c             iter 5    relres 7.753e-16 : true
     eps_s             iter 5    relres 6.805e-16 : true
@@ -224,26 +236,25 @@ P2 FAIL -- every 'res' arm converges under the SHARED terminal condition (relres
     eps_pQ_nm         iter 201  relres 2.301e-11 : false
 
 P3 (⚠ MEASURED, not predicted -- a refusal here is the FINDING, never cured):
-    eps_ustar     A   kind=level  CONVERGED (relres 8.077e-16)
-    eps_ustar     B   kind=decay  CONVERGED (relres 8.077e-16)
+    eps_ustar     A   kind=level  CONVERGED (relres 7.310e-16)
+    eps_ustar     B   kind=decay  CONVERGED (relres 8.315e-16)
     eps_pop_bar   A   kind=level  SKIPPED (structural-zero normalisation base, no PF run)
-    eps_pop_bar   B   kind=level  CONVERGED (relres 9.086e-16)
-    eps_wdr           kind=level  CONVERGED (relres 5.668e-15)
+    eps_pop_bar   B   kind=level  CONVERGED (relres 6.939e-16)
+    eps_wdr           kind=level  CONVERGED (relres 3.638e-13)
   (no pass/fail wall on this line -- P3 is a disclosure, not a control)
 
-C2 ⭐ NEGATIVE CONTROL -- eps_ustar arm A (level) against arm B (decay at rho=0.97):
-   max |ARM A path - ARM B path| over all 11 D-table legs = 0.000e+00
-   ⛔ C2 FIRES: the two arms are BYTE-IDENTICAL. A permanent shift and a decaying
-   one must not produce the same path, so the level/decay arms are NOT DELIVERABLE:
-   every such number here answers a Q1 BLIP, not the certified shock.
-   ⚠ READ THIS CONTROL CORRECTLY -- IT IS A TAUTOLOGY CHECK, NOT A MEASUREMENT OF
-   pf_solve_twin. This probe never forwards sh.kind/sh.decay to the PF side, so A
-   and B are handed IDENTICAL structs and identity is forced by THIS PROBE'S OWN
-   DESIGN. C2 would still fire after pf_solve_twin gained multi-quarter injection,
-   unless the probe were also taught to forward the shape. The shape-blindness
-   itself is a [stated] CODE FACT at pf_solve_twin.m:129-131 (Q1-only injection),
-   not an inference from this line. ⇒ row 5.6c is TWO edits: multi-quarter injection
-   in pf_solve_twin.m AND this probe forwarding kind/decay.
+P3-SHAPE PASS -- level arm eps_wdr: BUILT oo.exo_simul column (checked directly, the
+  reachable solver array, not just the fed-in a.shape vector) equals a.shock=0.01 in
+  EVERY quarter 1..200: max|injected - a.shock| = 2.116e-16
+
+C2 (⭐ NO LONGER A TAUTOLOGY -- shapes are now forwarded, so this is a REAL TEST) --
+  eps_ustar arm A (level, all 200 quarters) against arm B (decay at rho=0.97):
+   max |ARM A path - ARM B path| over all 11 D-table legs = 1.135e+00
+   ✅ C2 NO LONGER FIRES: the two arms now differ (row 5.6c's P2 PASSES) -- the
+   shape-blind collapse that L44P found is REPAIRED, and the injection carries each
+   arm's own kind through the solve. Whether each arm CONVERGES against the
+   no-shock-derived terminal condition is still a separate, MEASURED question (P3
+   above), never gated on this line.
 
 P4 ⭐ CONTROL -- eps_i's D-table legs vs pf_monetary_irf_report.txt's own numbers,
   the FOUR object-identical shared legs (same variable, same transform):
@@ -255,10 +266,15 @@ P4 PASS -- worst |diff| = 4.509e-05 (wall 1e-4). A miss here means the generalis
   different physics on the one shock that already has a walled exhibit -- the
   generalisation would be WRONG, reported loudly, never tuned toward.
 
+P5(5.6c) PASS -- eps_pQ_nm iter/relres vs the COMMITTED (git HEAD) report (compared at the
+  report's own %.3e precision): HEAD iter=201 relres=2.301e-11 ; this run iter=201 relres=2.301e-11
+  (must be UNCHANGED -- a move would mean the 'res' path was not preserved, P1(b)
+  failing by another route)
+
 P5 PASS -- fx_phase_pin.txt / fx_q1_pos_pin.txt byte-identical (git status clean): 1
 
 P6 PASS -- mod_sha1 entry=737d70bf9331 exit=737d70bf9331 (expect 737d70bf9331...) ; dynare/ clean: 1 ;
    equivalence_legs.csv/biphasic_legs.csv untouched (0 of 145 legs move): 1
 
 ================================================================================
-PF CLASS SHOCKS PROBE (ROW 5.6, L44P): FAIL -- P1=PASS C0=PASS P2=FAIL P4=PASS P5=PASS P6=PASS (P3 disclosure)
+PF CLASS SHOCKS PROBE (ROW 5.6c, L45P): FAIL -- P1=PASS P1b=PASS C0=PASS P2=FAIL P3shape=PASS P4=PASS P5row=PASS P5=PASS P6=PASS (P3 disclosure, C2 above)
