@@ -182,9 +182,15 @@ def main():
     # code below DOES set `fail = True` on an S4 failure, so a hybrid failure DOES carry Check
     # MF to FAIL and exit 1. The claim is false on the only branch where it means anything, and
     # that branch has never fired (S4 has passed since 4c-H1), which is why nothing caught it.
-    # ⚖ WHICH OF THE TWO IS RIGHT IS A DESIGN QUESTION, NOT A FACT, so 5.6f corrects the
-    # SENTENCE and changes no behaviour: whether an S4 failure should be advisory (matching the
-    # withdrawn text) or blocking (matching the code) is filed as ladder row 5.6h.
+    # ⚖ RULED AT LADDER ROW 5.6h (2026-09-07, register §1.-360): **BLOCKING** — an S4 failure DOES
+    # carry Check MF to FAIL and exit 1, which is what the code already did. The reason is this
+    # file's own subject: a guard that detects a WRONG HYBRID FORM on disk and then lets the
+    # verdict pass would document itself wrongly, which is exactly the defect 5.6f closed one
+    # sentence above. The hybrid .mod is a GENERATED, GITIGNORED artefact that two producers can
+    # overwrite (rb3a_probe.m:52, rb3a_termcond_probe.m:16), so "the wrong form is on disk" is a
+    # live hazard, not a hypothetical. ⭐ DEMONSTRATED, not asserted: with HYB pointed at a file
+    # carrying PE_MCE_ tokens, S4a/S4b FAIL, "CHECK MF (MCE form): FAIL" is printed and the exit
+    # code is 1; unmodified it is 0. Reversal: a register entry re-opening 5.6h.
     print()
     if os.path.isfile(HYB):
         print('S4 (row 4c-H1, additive) -- consumption_joint_hyb.mod HYBRID form guard:')
