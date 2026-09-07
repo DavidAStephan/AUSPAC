@@ -1,0 +1,83 @@
+dd-twin eps_c RAMP-SEED-vs-SOLVER PROBE -- ROW 17 (ledger 5.6i), tag L49A, PROBE-ONLY.
+rule: research/lean/ROW_5.6i.md. No .mod edit, no battery owed, no wall/pin/ratchet.
+run stamp: 2026-09-07 20:40:42
+
+--- P6 ENTRY SNAPSHOT ---
+  consumption_joint.mod      = 737d70bf9331ce2db74b1ced8e85d0b3292debca (expect 737d70bf9331...) : 1
+  consumption_joint_hyb.mod  = d953e60ac85bf75cb61d339d989fdff1e2f66be7
+  dynare/ clean : 1
+
+BACKWARD NORMALISATION BASELINE: T = 200 from 2026Q1 ; res_carry 'hosts' / window 12 / decay 1
+
+EPS_C IMPULSE (computed ONCE, on the BACKWARD baseline -- regime-independent): 0.01920320477
+  (two-pass P66 step-down + K3 refine: b1=52.0746 target=1 2 pass(es), final err 0.414%; exo={res_AU_HH_COR})
+
+================================================================================
+HY (hyb) SETUP -- compiles the EXISTING consumption_joint_hyb.mod, NEVER regenerated
+================================================================================
+MAP-BASELINE, READ from twin_baseline(2*Tmax=400): res_carry 'hosts' / window 12 / decay 1,
+   trend true, eff_regime rba, rest_g bgp
+
+HY SETUP: a0.mlP=1, a0.mldP=1, a0.ipe empty (no PE_MCE_ states in hybrid) : 1
+
+--- IMPULSE-INDEPENDENT NO-SHOCK CHAIN (feeds R2/R4's "truncated converged T=200" seed) ---
+  no-shock ramp reference, T=200 (5.6e cell B's own no-shock leg): ok=true, rung modes: STALLED -> STALLED -> STALLED -> STALLED
+  no-shock direct solve, T=100, seeded by the truncated T=200 reference (5.6e cell C100's seed leg):
+    converged true, iter 4, relres 8.015e-14
+
+P1 SOURCE (git show HEAD:hyb_class_shocks_report.txt) -- ramp REFUSED at rung T=100, rung modes: STALLED -> DIVERGED
+P1 SOURCE (git show HEAD:epsc_path_regime_report.txt) -- cell C100: converged=1 iter=5 relres=8.140e-16
+
+--- FOUR-CELL CONSTRUCTION @ impulse = 0.01920320477 ---
+  rung 50 (shocked, pf_solve_pereq, pereq=0, NO guess): mode=STALLED, dynare_ok=0, relres=1.017e-12
+    R1/R3 GUESS CHECK: size=411x102 (== M_.endo_nbr 411), column spread max|G-G(:,1)| = 5.655e+03
+           (>1e-9 => a real path, not a column-constant default) : 1
+  R1 (pereq + grow-cont, T=100): mode=DIVERGED, dynare_ok=0, relres=Inf
+  R3 (twin  + grow-cont, T=100): converged=0, iter=201, relres=Inf
+    R2/R4 GUESS CHECK: size=411x102 (== M_.endo_nbr 411), column spread max|G-G(:,1)| = 5.029e+03
+           (>1e-9 => a real path, not a column-constant default) : 1
+    SEEDS DIFFER: max|G_grow - SEED_NS100| over 102 shared cols = 7.727e+02 (>1e-9 required, or
+           R1/R3 vs R2/R4 is not a seed contrast) : 1
+  R2 (pereq + trunc-T200, T=100): mode=STALLED, dynare_ok=1, relres=8.140e-16
+  R4 (twin  + trunc-T200, T=100): converged=1, iter=5, relres=8.140e-16
+
+P1 ⭐ CONTROL -- R1 reproduces the ramp's own two rungs OUTSIDE the ramp:
+   rung 50: this run=STALLED (expect STALLED) | rung 100 (R1): this run=DIVERGED (expect DIVERGED)
+   Gate (both rungs reproduce §1.-349's ramp) : 1
+P1 ⭐ CONTROL -- R4 reproduces 5.6e's C100: this run converged=1 iter=5 relres=8.140e-16
+   (committed: converged=1 iter=5 relres=8.140e-16)
+   Gate (converged AND relres < 1e-10 AND iter == committed iter) : 1
+P1 overall PASS -- if either in-run control disagrees with the entry it reproduces, the cells
+  are not the same object and no attribution may be read from the rest of this report.
+
+P4 ⚠ MEASURED, not predicted -- the four-cell verdict, ALL THREE BRANCHES EXPLICIT
+   (never collapsed onto one conjunct):
+   R1 (pereq + grow-cont, in-run CONTROL) : mode=DIVERGED       ok(pereq)=0, dynare_ok=0
+   R2 (pereq + trunc-T200, SEED  isolation): mode=STALLED        ok(pereq)=1, dynare_ok=1
+   R3 (twin  + grow-cont, SOLVER isolation): converged=0 iter=201 relres=Inf
+   R4 (twin  + trunc-T200, in-run CONTROL) : converged=1 iter=5 relres=8.140e-16
+   BRANCH (R2 converges, R3 refuses) => SEED
+     SEED: R2 converges, R3 refuses -- the grow-continued rung-50 start is the operative
+     factor; the per-equation solver is exonerated.
+
+  ⛔ P6-in-P4 SCOPE NOTE: no tolerance, maxit or wall was changed anywhere in this file to make
+  a cell converge -- every dynatol/maxit value used is the standard 1e-9/1e-12/200 re-assert
+  idiom every precedent in this file family uses after a dynare() compile.
+
+================================================================================
+P5 ⭐ IMPULSE-INVARIANCE (M10's lesson, §1.-358): the SAME four-cell construction at
+0.5x and 2x the arm's own impulse, using the SAME impulse-independent no-shock chain.
+================================================================================
+  0.5x impulse (0.009601602386): R2 CONV, R3 REFUSE => SEED
+  1.0x impulse (0.01920320477): R2 CONV, R3 REFUSE => SEED
+  2.0x impulse (0.03840640954): R2 CONV, R3 REFUSE => SEED
+  ⇒ VERDICT IMPULSE-INVARIANT : 1
+
+--- P6 EXIT SNAPSHOT (no .mod, no coefficient, no pin, no wall, no leg scored) ---
+  consumption_joint.mod      entry=737d70bf9331 exit=737d70bf9331 (==, 737d70bf9331 prefix) : 1
+  consumption_joint_hyb.mod  entry=d953e60ac85b exit=d953e60ac85b (==) : 1
+  dynare/ clean : 1
+  P6 : 1
+
+================================================================================
+eps_c RAMP-SEED-vs-SOLVER PROBE (ROW 17, ledger 5.6i, L49A): PASS -- P1=PASS P4(measured)=SEED P5=PASS P6=PASS
