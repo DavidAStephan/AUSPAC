@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).
 Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag: see the .done token that lists this report (no tag is typed here -- verifier (b), L38C).
-run stamp: 2026-09-07 16:43:54
+run stamp: 2026-09-07 23:24:57
 
 PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).
 
@@ -9,9 +9,14 @@ C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
          of consumption_joint_mce.mod : true
    (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : true
    (iii) sidecar reads FORM fin-OFF : true
-         sidecar: PRODUCER hyb_monetary_irf | FORM fin-OFF | SOURCE mod_sha1 737d70bf9331 | ANCHOR off | built 2026-09-07T16:43:54
-   SEEN TO FAIL (not executed -- structural): inserting one space into the anchor line
-   at build_joint_mce.m's regexp would break (i) loudly, at the match itself.
+         sidecar: PRODUCER hyb_monetary_irf | FORM fin-OFF | SOURCE mod_sha1 737d70bf9331 | ANCHOR off | built 2026-09-07T23:24:58
+   SEEN TO FAIL (EXECUTED at row 4c-H7, probes/h7_ch8_negative_report.txt): perturbing the
+   equation-append anchor (build_joint_mce.m:209) makes (i) report FALSE and SILENTLY --
+   107186 bytes against the tracked 108115, no error at all.
+   ⛔ The var-declaration anchor (:202) is NOT an example of (i) firing: it is caught one
+   step EARLIER by the generator's own assert (:208), which aborts before ch8a is computed.
+   ⛔ And the au_omega_pibar anchor this line USED to name is INERT here -- it is inside
+   `if opts.anchor` and ANCHOR_DEFAULT = false, so the no-args path never reaches it.
    C-H8 : true
 
 HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40 file=/Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint_hyb.mod
