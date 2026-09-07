@@ -202,7 +202,7 @@ def main():
             noest.append((nm, blk))
             w('  %-26s %-10.6g %-9s %-9s %-9s %-8s %s' % (nm, pv[nm], host, runs, 'NONE', '-', vd))
         else:
-            w('  %-26s %-10.6g %-9s %-9s %-9.6g %-8.2f %s' % (nm, pv[nm], host, runs, r['native'],
+            w('  %-26s %-10.6g %-9s %-9s %-9.6g %-8.3f %s' % (nm, pv[nm], host, runs, r['native'],
                                                               r['t'], vd))
             if r['t'] > 1.96 and r['sig'] == 'YES':
                 escal.append((nm, blk, r))
@@ -214,7 +214,7 @@ def main():
     w('      THE PORTED VALUE (|z| > 1.96) -- each needs one line from the principal, because')
     w('      moving it overrides the standing §1.-136 FULL FIDELITY FIRST ruling:')
     for nm, blk, r in escal:
-        w('        %-26s native %.6g (t %.2f)  vs ported %.6g  (z %+.2f)  [%s]'
+        w('        %-26s native %.6g (t %.3f)  vs ported %.6g  (z %+.3f)  [%s]'
           % (nm, r['native'], r['t'], r['ported'], r['z'], blk))
     if not escal:
         w('        (none)')

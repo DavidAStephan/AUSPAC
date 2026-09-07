@@ -99,3 +99,30 @@ principal has not made** — plus one leg that is blocked by an earned data abse
 **PARK Phase 6 with this finding**, satisfying acceptance item 4 in its second form, and carry
 **R-CUT-1/2/3** to the principal. The ladder's remaining open rows (`5.6g`, `5.6h`, `5.6i`, `4b-M1`,
 `3.8C`, `M10`, and 5.3's owed ticket mappings) do not depend on any of them.
+
+---
+
+# OUTCOME — RULED 2026-09-07 by the principal (register §1.-357)
+
+| ruling | RULED | what it means |
+|---|---|---|
+| **R-CUT-1** | ⚖ **NO** | The twin does **not** stop being a port. **§1.-136 FULL FIDELITY FIRST stands**; every speed remains production's. The two significant native rejections are **DISCLOSED in the RDP** — `S02_overview.tex`, *"What Australian data says about the ported adjustment speeds"* — with every number registered in **Check U** against the generated `phase6_estimation_report.txt`. |
+| **R-CUT-2** | ⚖ **MOOT — not-arising, NOT decided** | It arises only under R-CUT-1 = YES. If R-CUT-1 is ever reversed, **R-CUT-2 must be answered fresh.** |
+| **R-CUT-3** | ⚖ **NEITHER — the companion STAYS GENERATED** | `belief_core_*.inc` continues to be generated from production's compiled model. Re-estimating the carried 15 states is the §1.-136 override R-CUT-1 refuses; expanding toward production's 19 is closed by §1.-191 and, per §1.-b above, unreachable in this repo regardless. |
+
+**The reason, stated as it was given, is not "the evidence is thin".** It is that the question is
+**premature by a measured amount**: port coverage is **157 of 377 (41.6 %)**, and the unported
+remainder includes the entire FX/rlong cluster Phase 3 was to carry. A speed fitted inside a
+41.6 %-complete replication absorbs the replication's own substitutions — which §1.-237 measured from
+the other side when **four of seven** hosts moved *closer* to the certificate at their native speeds.
+`mining` is additionally unexecutable: its native speed puts the parking horizon past the solver's
+own settling horizon and takes WALLS T2/T3 with it.
+
+**What the ruling buys.** *"Australian data rejects production's mining and non-mining value-added
+price adjustment speeds at t = 3.465 and 2.711"* is a finding **about the parent model**, it is
+publishable, it costs no fidelity, and it survives whatever is ruled later.
+
+**Reversal.** A register entry re-opening R-CUT-1. Nothing was minted and no pin moved; the R1 probe
+machinery (`dd_twin/r1_native.m`) is kept, so the measurement is one battery away at any time.
+⚖ **Phase 6 is therefore RULED, not merely parked** — leg (a) KEEP-PORTED throughout, leg (b)
+companion generated, leg (c) moot by construction.

@@ -207,6 +207,30 @@ def authority():
         for _k in ('endo', 'orig_endo', 'aux', 'exo', 'param'):
             A[('twindim', _k)] = (float(_c[_k]), None)
 
+    # ---- PHASE 6: the estimation coverage table (aux/phase6_estimation_report.txt) ----
+    # ⭑ ADDED 2026-09-07 (register §1.-357, R-CUT-1 ruled NO). The ruling's payload is that the
+    # two significant native rejections become a DISCLOSURE in the paper instead of a coefficient
+    # change -- so the paper now states them, and an unguarded number in the paper is exactly what
+    # §1.-119 built this guard for. The source is the GENERATED table, which itself asserts its
+    # export is fresh against the .mod and that T17's ported column still matches the live model.
+    _p6 = os.path.join(TWIN, 'aux', 'phase6_estimation_report.txt')
+    if not os.path.exists(_p6):
+        missing.append('aux/phase6_estimation_report.txt')
+    else:
+        t = open(_p6, encoding='utf-8').read()
+        m = re.search(r'PHASE 6 TABLE: PASS\s+--\s+(\d+) compiled speeds; (\d+) with a native NLS '
+                      r'estimate, (\d+) escalated', t)
+        if m:
+            A[('phase6', 'nspeed')] = (float(m.group(1)), None)
+            A[('phase6', 'nnative')] = (float(m.group(2)), None)
+            A[('phase6', 'nescal')] = (float(m.group(3)), None)
+        for _nm, _key in (('au_ecm_pac_mining', 'mining'), ('au_ecm_pac_pq', 'prices')):
+            m = re.search(re.escape(_nm) + r'\s+native ([\d.]+) \(t ([\d.]+)\)\s+vs ported ([\d.]+)', t)
+            if m:
+                A[('phase6', _key + '_native')] = (float(m.group(1)), None)
+                A[('phase6', _key + '_t')] = (float(m.group(2)), None)
+                A[('phase6', _key + '_ported')] = (float(m.group(3)), None)
+
     # ---- STAGE 1: the six-shock battery (shock_battery_report.txt) -------------------
     # ⭑ ADDED AT §1.-133, driver NEXT_SESSION_dd_twin_RDP.md STAGE 2: "Build the guard BEFORE
     # the prose it guards, so no claim is ever briefly unguarded." Stage 1 produced ~90 legs of
@@ -376,6 +400,35 @@ REGISTRY = [
      r'auxiliaries\), \\textbf\{(\d+) exogenous shocks\}', ('twindim', 'exo')),
     ('RDP twin param count', 'documentation/rdp/sections/S02_overview.tex',
      r'\\textbf\{(\d+) parameters\}, across thirteen blocks', ('twindim', 'param')),
+    # -- ⭑ THE RDP's PORTED-SPEEDS DISCLOSURE (§1.-357, R-CUT-1 = NO). Each regex is ANCHORED on
+    #    this paragraph's own wording, per the §1.-133 lesson: an unanchored count in a file that
+    #    describes TWO models once matched production's number and printed PASS.
+    ('RDP ported speeds n', 'documentation/rdp/sections/S02_overview.tex',
+     r'Of the \\textbf\{(\d+)\} error-correction speeds the twin compiles', ('phase6', 'nspeed')),
+    ('RDP ported speeds native n', 'documentation/rdp/sections/S02_overview.tex',
+     r'speeds the twin compiles, \\textbf\{(\d+)\} carry a native', ('phase6', 'nnative')),
+    ('RDP ported speeds rejecting n', 'documentation/rdp/sections/S02_overview.tex',
+     r'On the\s+remaining \\textbf\{(\d+)\} the native estimate is both precise',
+     ('phase6', 'nescal')),
+    ('RDP mining native speed', 'documentation/rdp/sections/S02_overview.tex',
+     r'mining investment speed, natively \\textbf\{([\d.]+)\}', ('phase6', 'mining_native')),
+    ('RDP mining ported speed', 'documentation/rdp/sections/S02_overview.tex',
+     r'mining investment speed, natively \\textbf\{[\d.]+\} against\s+a ported \$([\d.]+)\$',
+     ('phase6', 'mining_ported')),
+    ('RDP mining native t', 'documentation/rdp/sections/S02_overview.tex',
+     r'a ported \$[\d.]+\$ \(\$t=\\textbf\{([\d.]+)\}\$\), and the non-mining',
+     ('phase6', 'mining_t')),
+    ('RDP prices ported speed', 'documentation/rdp/sections/S02_overview.tex',
+     r'value-added price speed, natively\s+\\textbf\{[\d.]+\} against a ported \\textbf\{([\d.]+)\}',
+     ('phase6', 'prices_ported')),
+    ('RDP prices native speed', 'documentation/rdp/sections/S02_overview.tex',
+     r'value-added price speed, natively\s+\\textbf\{([\d.]+)\}', ('phase6', 'prices_native')),
+    ('RDP prices native t', 'documentation/rdp/sections/S02_overview.tex',
+     # ⚠ ONE space, not two: norm() collapses all whitespace, so a regex carrying the doc's
+     # own double space after a full stop matches NOTHING. This entry was written with two and
+     # reported a gap on its first run -- the registry printed it loudly, which is the design.
+     r'against a ported \\textbf\{[\d.]+\} \(\$t=\\textbf\{([\d.]+)\}\$\)\.\s+Neither is adopted',
+     ('phase6', 'prices_t')),
     ('RDP parity T1 pass', 'documentation/rdp/sections/S02_overview.tex',
      r'agrees on \\textbf\{(\d+)\} of \d+ decidable legs', ('sb', 't1pass')),
     ('RDP parity T1 n', 'documentation/rdp/sections/S02_overview.tex',
