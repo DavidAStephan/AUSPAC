@@ -1,0 +1,88 @@
+dd-twin RATCHET SWEEP -- ROW 5.3c: is any CHECK Z / CHECK BR row CLOSABLE TODAY?
+==============================================================================================
+  A ratchet row is retired by a MEASUREMENT, never by tidying (§3 Tier A). This asks the
+  question neither guard asks: not "is the ratchet breached" but "is a standing row now
+  dischargeable by a later landing".
+
+----------------------------------------------------------------------------------------------
+S0 INSTRUMENT DEFECTS FOUND WHILE BUILDING THIS SWEEP (row 5.3c) -- four, every one a
+   REFERENCE and none a rule. Kept here because the next reader needs the failure mode,
+   not the tidy result.
+   (a) live-DEFECT reference: `verdict == 'DEFECT'` scored the two live rows reading
+       "DEFECT · NEAR(chain)" as NOT live, so the sweep printed TWO PHANTOM RETIREMENTS
+       and its first run answered "2 closable". Caught by the row's own prediction of 0.
+   (b) block_of read "employment + policy" as ONE name and matched neither block.
+   (c) block_of required lowercase, so the block `pQ` never matched its own five notes.
+   (d) ⛔ block_of read only a note's LEADING label. eps_wdr/govt_consumption_pct leads
+       with "tiers 13 (SIGN + magnitude)" and names its block MID-SENTENCE, in the pin's
+       own designation form "Candidate block: fiscal". The sweep returned (none named)
+       and the row wrote that up as a MEASURED ABSENCE OF ATTRIBUTION -- while `fiscal`
+       carries 8 live ATTRIBUTED(unported:fiscal) legs. THE INSTRUMENT'S SILENCE TYPED
+       AS THE WORLD'S. Caught at the verifier read, not by me.
+
+----------------------------------------------------------------------------------------------
+S1 BIJECTION (the §1.-166 failure mode, both directions)
+   live DEFECT legs 41 | pinned DEFECT rows 41 | unpinned 0 | pinned-but-not-live 0
+
+----------------------------------------------------------------------------------------------
+S2 CLOSURE ROUTE PER PINNED ROW
+   BLOCK-PENDING  eps_c          business_investment_pct    candidate block(s) ib_nm; unported legs still attributed: ib_nm 6
+   BLOCK-PENDING  eps_c          govt_investment_pct        candidate block(s) fiscal; unported legs still attributed: fiscal 8
+   BLOCK-PENDING  eps_c          policy_rate_ann_pp         candidate block(s) policy+pQ; unported legs still attributed: pQ 2
+   DERIVED        eps_c          policy_rate_qtr_pp         inherits eps_c/policy_rate_ann_pp -- cannot close alone
+   BLOCK-PENDING  eps_c          real_exchange_rate_pct     candidate block(s) financial; unported legs still attributed: financial 4
+   BLOCK-PENDING  eps_g          cpi_inflation_yy_pp        candidate block(s) pQ; unported legs still attributed: pQ 2
+   BLOCK-PENDING  eps_g          dwelling_investment_pct    candidate block(s) housing; unported legs still attributed: housing 4
+   BLOCK-PENDING  eps_g          exports_pct                candidate block(s) exports; unported legs still attributed: exports 4
+   BLOCK-PENDING  eps_g          govt_investment_pct        candidate block(s) fiscal; unported legs still attributed: fiscal 8
+   BLOCK-PENDING  eps_g          imports_pct                candidate block(s) imports; unported legs still attributed: imports 3
+   BLOCK-PENDING-NOATTR eps_g          policy_rate_ann_pp         candidate block(s) policy carry NO unported leg -- no live attribution supports "wait for the bl
+   DERIVED        eps_g          policy_rate_qtr_pp         inherits eps_g/policy_rate_ann_pp -- cannot close alone
+   BLOCK-PENDING  eps_g          real_exchange_rate_pct     candidate block(s) financial; unported legs still attributed: financial 4
+   BLOCK-PENDING  eps_i          cpi_inflation_yy_pp        candidate block(s) pQ; unported legs still attributed: pQ 2
+   BLOCK-PENDING  eps_i          exports_pct                candidate block(s) exports; unported legs still attributed: exports 4
+   BLOCK-PENDING  eps_i          govt_investment_pct        candidate block(s) fiscal; unported legs still attributed: fiscal 8
+   BLOCK-PENDING  eps_i          imports_pct                candidate block(s) imports; unported legs still attributed: imports 3
+   BLOCK-PENDING  eps_pibar_au   cpi_inflation_yy_pp        candidate block(s) pQ; unported legs still attributed: pQ 2
+   BLOCK-PENDING  eps_pibar_au   exports_pct                candidate block(s) exports; unported legs still attributed: exports 4
+   BLOCK-PENDING  eps_pibar_au   govt_investment_pct        candidate block(s) fiscal; unported legs still attributed: fiscal 8
+   BLOCK-PENDING  eps_pibar_au   policy_rate_ann_pp         candidate block(s) employment+policy; unported legs still attributed: employment 16
+   DERIVED        eps_pibar_au   policy_rate_qtr_pp         inherits eps_pibar_au/policy_rate_ann_pp -- cannot close alone
+   BLOCK-PENDING  eps_pibar_au   real_exchange_rate_pct     cites R8 (§1.-288) but the ruling is scoped to a PREREG CLAUSE, not to this ratchet (pin block c
+   BLOCK-PENDING  eps_s          business_investment_pct    candidate block(s) ib_nm; unported legs still attributed: ib_nm 6
+   BLOCK-PENDING  eps_s          cpi_inflation_yy_pp        candidate block(s) pQ; unported legs still attributed: pQ 2
+   BLOCK-PENDING  eps_s          imports_pct                candidate block(s) imports; unported legs still attributed: imports 3
+   BLOCK-PENDING-NOATTR eps_s          policy_rate_ann_pp         candidate block(s) policy carry NO unported leg -- no live attribution supports "wait for the bl
+   DERIVED-ASSERTED eps_s          policy_rate_qtr_pp         says "as eps_s/policy_rate_ann_pp" but carries its own measured value -- inheritance ASSERTED by
+   BLOCK-PENDING-NOATTR eps_tot_perm   business_investment_pct    candidate block(s) mining carry NO unported leg -- no live attribution supports "wait for the bl
+   BLOCK-PENDING  eps_tot_perm   cpi_inflation_yy_pp        candidate block(s) pQ; unported legs still attributed: pQ 2
+   BLOCK-PENDING  eps_tot_perm   dwelling_investment_pct    candidate block(s) housing; unported legs still attributed: housing 4
+   BLOCK-PENDING  eps_tot_perm   govt_investment_pct        candidate block(s) fiscal; unported legs still attributed: fiscal 8
+   BLOCK-PENDING  eps_tot_perm   imports_pct                candidate block(s) imports; unported legs still attributed: imports 3
+   BLOCK-PENDING-NOATTR eps_tot_perm   policy_rate_ann_pp         candidate block(s) policy carry NO unported leg -- no live attribution supports "wait for the bl
+   DERIVED        eps_tot_perm   policy_rate_qtr_pp         inherits eps_tot_perm/policy_rate_ann_pp -- cannot close alone
+   BLOCK-PENDING  eps_wdr        business_investment_pct    candidate block(s) ib_nm; unported legs still attributed: ib_nm 6
+   BLOCK-PENDING  eps_wdr        exports_pct                candidate block(s) exports; unported legs still attributed: exports 4
+   BLOCK-PENDING  eps_wdr        govt_consumption_pct       candidate block(s) fiscal; unported legs still attributed: fiscal 8
+   BLOCK-PENDING  eps_wdr        govt_investment_pct        candidate block(s) fiscal; unported legs still attributed: fiscal 8
+   BLOCK-PENDING-NOATTR eps_wdr        policy_rate_ann_pp         candidate block(s) policy carry NO unported leg -- no live attribution supports "wait for the bl
+   BLOCK-PENDING  eps_wdr        real_exchange_rate_pct     candidate block(s) financial; unported legs still attributed: financial 4
+
+   ROUTE TALLY: BLOCK-PENDING 31 | BLOCK-PENDING-NOATTR 5 | DERIVED 4 | DERIVED-ASSERTED 1
+   ⚠ BLOCK-PENDING-NOATTR 5: the note names a candidate block, but no LIVE leg is currently
+     ATTRIBUTED(unported:<that block>). Not closable -- a MEASUREMENT of how much of the
+     standing debt has no live attribution behind its "the port will pay it" story.
+   ⇒ CLOSABLE TODAY: 0 of 41
+
+   C2 DERIVED rows 4, every parent pinned and OPEN: yes
+   C1 stale detector on a planted absent leg -> STALE (must be STALE)
+
+----------------------------------------------------------------------------------------------
+S3 CHECK BR -- OPEN bridge rows, and the ladder row that owns each
+   OPEN alpha_s_pi   owner row(s): 1.3=REVERTED, 3.1=REVERTED, 3.2=REVERTED
+        ⚠ owner is REVERTED: the debt is queued by the driver (§3 Tier C), not by the ledger status -- nothing OPEN currently carries it
+   ⇒ 1 OPEN bridge row(s); CLOSABLE TODAY: 0 (each waits on its owning ladder row)
+
+==============================================================================================
+RATCHET SWEEP (ROW 5.3c): CHECK Z 41 pinned DEFECT rows, 0 closable today; CHECK BR 1 OPEN, 0 closable today
+RATCHET SWEEP: PASS

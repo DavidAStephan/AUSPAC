@@ -1,0 +1,162 @@
+dd-twin MISS ADJUDICATION -- ROW 5.3b: the 7 CANDIDATE + 2 UNMAPPED mappings ROW 5.3 left owed
+==============================================================================================
+
+  INPUT: dd_twin/probes/class_table_report.txt (§1.-351) and the audit §4 P-table, both
+  CONSUMED. The naming classification is miss_split.py's, imported, not re-implemented.
+  THE TEST THIS ROW ADDS: a naming match is not an attribution. A P-entry earns an object
+  only if the mechanism IT NAMES pushes THIS leg in the direction MEASURED.
+
+  DECLARED EFFECTS (each a typed claim, so each prints the entry's own words):
+    P1   inflation TOO-LARGE, policy_rate TOO-SMALL
+         "long-run policy response to inflation 0.21 ... the cost-push policy response being 14-28x weaker than ECB's  => the RULE under-responds, so the rate moves TOO LITTLE and what it fails to stabilise (inflation) moves TOO MUCH"
+    P2   i10y TOO-SMALL
+         "the long rate has no domestic cyclical channel (beta1_tp = chi_i10y_u = chi_i10y_pv = 0) => the 10y under-responds to domestic conditions"
+    P3   investment TOO-LARGE
+         "10y -> WACC -> uc_k is 5.6x ECB ... investment per +1 pp of 10y is -3.37 vs FR-BDF -0.47/-0.86 => investment responds TOO MUCH to a rate move"
+    P4   inflation TOO-SMALL
+         "gamma_w = 0 -- no CPI-indexation term in the wage Phillips curve => the wage-price loop is WEAKER, so inflation moves TOO LITTLE"
+    P5   dwelling TOO-SMALL
+         "dwelling investment is 2.7-3.1x TOO SMALL vs FR-BDF ... ph_eq entirely inert  [⛔ NO gdp KEY: "IH/GDP 1.42 vs 3.85-4.41" is a COMPOSITION ratio, not a claim about the GDP response, so declaring one would be unlicensed]"
+    P6   inflation TOO-SMALL [shock-locked: eps_g]
+         "a 1 %-of-GDP fiscal expansion is inflation-neutral (CPI -0.007 %/q) where FR-BDF gets +0.19...+0.45 pp => fiscal inflation is TOO SMALL"
+    P7   gdp TOO-SMALL, inflation TOO-SMALL [shock-locked: eps_wdr]
+         "a permanent world-demand boom opens NO output gap (kappa_xq routes it into market potential ~1:1); deflator +0.0005 %/q vs ECB-BASE +0.035"
+    P11  exports TOO-SMALL
+         "more than half of exports respond to NOTHING cyclical (w_x_res = 0.516 capacity-tied, b_xres = 0, psi_qm = 0); export elasticity to world demand 2.4x BELOW ECB-BASE => exports move TOO LITTLE"
+    P12  DOC-ONLY
+         ""Comments that assert liveness the code does not have" -- the defect is in the COMMENT, not the equation; a comment cannot move an IRF, so P12 can never own an OUTSIDE verdict. Its consequence is a PORTING hazard"
+    P13  UNDECLARED
+         ""tau_GST_gap's unit class is OPEN and its two readers disagree" -- the entry itself says the size is unknown, so it cannot be direction-tested"
+    P14  inflation TOO-LARGE [shock-locked: eps_s]
+         "the FX shock's CPI impact is 2.9x the class deep edge (-2.33 pp ann.) => FX pass-through to CPI is TOO LARGE"
+
+----------------------------------------------------------------------------------------------
+THE 12 INHERITED OBJECTS -- naming class, measured direction, and the direction test
+----------------------------------------------------------------------------------------------
+shock         leg                       naming    band         prod        direction
+eps_g         cpi_inflation_yy_pp       EXACT     0.147..0.445 -0.0251     TOO-SMALL  ⚠ SIGN-DIFFERS
+eps_g         exports_pct               CANDIDATE -0.83..-0.28 -0.0578     TOO-SMALL
+eps_i         consumption_pct           CANDIDATE -0.3..-0.12  -0.7276     TOO-LARGE
+eps_i         cpi_inflation_yy_pp       EXACT     -0.157..-0.054 -0.2732     TOO-LARGE
+eps_s         cpi_inflation_yy_pp       EXACT     -0.8..-0.386 -0.9043     TOO-LARGE
+eps_s         exports_pct               CANDIDATE -3.55..-2.25 -3.8333     TOO-LARGE
+eps_s         unemployment_rate_pp      UNMAPPED  0.353..0.353 +0.5698     TOO-LARGE
+eps_tot_perm  cpi_inflation_yy_pp       CANDIDATE 0.01..0.1    +0.2346     TOO-LARGE
+eps_tot_perm  gdp_pct                   CANDIDATE 0.33..0.35   +0.7534     TOO-LARGE
+eps_tot_perm  real_exchange_rate_pct    CANDIDATE -1.5..-1     -2.1330     TOO-LARGE
+eps_wdr       imports_pct               UNMAPPED  0.43..0.565  +0.2517     TOO-SMALL
+eps_wdr       policy_rate_ann_pp        CANDIDATE 0.06..0.06   +0.0252     TOO-SMALL
+
+-- eps_g / cpi_inflation_yy_pp  [EXACT, measured TOO-SMALL]
+     P6   EARNS   declares TOO-SMALL on inflation, measured TOO-SMALL
+     => FILE P6
+
+-- eps_g / exports_pct  [CANDIDATE, measured TOO-SMALL]
+     P11  EARNS   declares TOO-SMALL on exports, measured TOO-SMALL
+     => FILE P11
+
+-- eps_i / consumption_pct  [CANDIDATE, measured TOO-LARGE]
+     P12  REJECT  DOC-ONLY -- cannot own a band miss
+     => ⛔ NO TICKET EXISTS -- every candidate rejected on the direction test or on its own declared class
+
+-- eps_i / cpi_inflation_yy_pp  [EXACT, measured TOO-LARGE]
+     P1   EARNS   declares TOO-LARGE on inflation, measured TOO-LARGE
+     => FILE P1
+
+-- eps_s / cpi_inflation_yy_pp  [EXACT, measured TOO-LARGE]
+     P14  EARNS   declares TOO-LARGE on inflation, measured TOO-LARGE
+     => FILE P14
+
+-- eps_s / exports_pct  [CANDIDATE, measured TOO-LARGE]
+     P11  REJECT  declares TOO-SMALL on exports, measured TOO-LARGE
+     => ⛔ NO TICKET EXISTS -- every candidate rejected on the direction test or on its own declared class
+
+-- eps_s / unemployment_rate_pp  [UNMAPPED, measured TOO-LARGE]
+     C4 SEARCH (INDEPENDENT of miss_split's leg words): ['unemploy', 'labour', 'labor', 'employment', 'nairu', 'u_gap', 'ustar', 'participation', 'okun'] over all 15 P-entries -> 1 hit(s) ['P2']
+       C4 P2   REJECT  declares no effect on the unemployment leg class
+     => ⛔ NO TICKET EXISTS -- miss_split found none; the independent search surfaced P2 and the direction test rejects it too
+
+-- eps_tot_perm / cpi_inflation_yy_pp  [CANDIDATE, measured TOO-LARGE]
+     P1   EARNS   declares TOO-LARGE on inflation, measured TOO-LARGE
+     P4   REJECT  declares TOO-SMALL on inflation, measured TOO-LARGE
+     P6   REJECT  shock-locked to eps_g, this object is eps_tot_perm
+     P14  REJECT  shock-locked to eps_s, this object is eps_tot_perm
+     => FILE P1
+
+-- eps_tot_perm / gdp_pct  [CANDIDATE, measured TOO-LARGE]
+     P5   REJECT  declares no effect on the gdp leg class
+     P6   REJECT  shock-locked to eps_g, this object is eps_tot_perm
+     P7   REJECT  shock-locked to eps_wdr, this object is eps_tot_perm
+     => ⛔ NO TICKET EXISTS -- every candidate rejected on the direction test or on its own declared class
+
+-- eps_tot_perm / real_exchange_rate_pct  [CANDIDATE, measured TOO-LARGE]
+     P12  REJECT  DOC-ONLY -- cannot own a band miss
+     => ⛔ NO TICKET EXISTS -- every candidate rejected on the direction test or on its own declared class
+
+-- eps_wdr / imports_pct  [UNMAPPED, measured TOO-SMALL]
+     C4 SEARCH (INDEPENDENT of miss_split's leg words): ['import', 'q_m', 'ln_M', 'm_gap', 'eta_m', 'psi_m', 'absorption', 'penetration'] over all 15 P-entries -> 0 hit(s)
+     => ⛔ NO TICKET EXISTS -- no P-entry names this leg at all, under either word set
+
+-- eps_wdr / policy_rate_ann_pp  [CANDIDATE, measured TOO-SMALL]
+     P1   EARNS   declares TOO-SMALL on policy_rate, measured TOO-SMALL
+     P12  REJECT  DOC-ONLY -- cannot own a band miss
+     => FILE P1
+
+----------------------------------------------------------------------------------------------
+NOTE -- eps_s/exports_pct: WHERE THE RER *ENTERS* THE EXPORT BLOCK (read off au_pac.mod).
+⛔ A .mod CAN SAY WHERE A VARIABLE ENTERS. IT CANNOT SAY WHERE AN OVER-RESPONSE LIVES --
+   that needs a decomposition, and this row runs none. Read the list below as the set of
+   terms the owed P-entry must NAME, never as an attribution of the miss to any of them.
+----------------------------------------------------------------------------------------------
+  P11 is rejected on DIRECTION: it names b_xres = 0.0 (:1576, "RER (s_gap) elasticity of
+  resource exports"), w_x_res = 0.515788 (:1574) and psi_qm = 0 (:1533) -- every one of which
+  makes exports respond LESS, while the miss is MORE (-3.8333 against -3.55..-2.25).
+  
+  ⛔ WHAT THE REJECTION DOES *NOT* LICENSE, and a first draft of this row claimed:
+    (a) "the non-resource half must therefore run at ~-7.4 %". THERE IS NO SUCH OBJECT.
+        dln_x_nonres = (dln_x - w_x_res*dln_x_res)/(1 - w_x_res)  (:2973) is a DERIVED
+        RESIDUAL -- the .mod says "do not type" -- so causality runs TOTAL -> non-resource,
+        and there is no non-resource RER elasticity to attribute anything to.
+    (b) "51.6 % of exports cannot respond to an appreciation at all". b_xres = 0 kills only
+        the DIRECT leg. dln_x_res = eta_xm*(dln_Q_m - g_qm) + b_xres*s_gap
+        - chi_xdd*xdd_absm/(mn_xres_c*w_x*w_x_res)  (:2970) still moves with mining output
+        and with domestic absorption, eta_xm = 1.0 (:1573) and chi_xdd = 1.0 (:1618) live.
+        A claim about a whole equation cannot be made from one of its terms.
+  
+  WHAT IS LICENSED: the terms through which an appreciation reaches AGGREGATE exports are
+    DIRECT   b3_x*s_gap in dln_x (:2966), b3_x = 0.10 IMPOSED TO THEORY (:1320, "AU OLS
+             wrong-signed/insig"); and ln_x_eq's competitiveness term
+             gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100) (:2961), reaching dln_x
+             through b0_x*x_gap(-1).
+    INDIRECT and UNTESTED HERE: the same equation carries -chi_xdd*xdd_absm/(mn_xres_c*w_x)
+             (domestic absorption) and chi_xsup*w_x_res*eta_xm*(q_m_gap - q_m_gap(-1))
+             (mining utilisation), both of which an appreciation also moves. Nothing in this
+             row measures their share.
+  NO P-ENTRY NAMES ANY OF THESE. That is the finding; WHICH of them carries the excess is
+  NOT, and a decomposition -- not this row -- would have to settle it.
+
+----------------------------------------------------------------------------------------------
+CONTROLS
+----------------------------------------------------------------------------------------------
+  C1 direction test REJECTED 10 candidate mapping(s) the naming rule accepted: P4, P5, P6, P7, P11, P12, P14
+  C2 EXACT objects already FILED at §1.-352 that SURVIVE the direction test: 3 of 3
+  C3 counterfactual: treating P12 as behavioural would flip 2 object(s) NO-TICKET -> FILED
+  C4 POSITIVE ARM -- the same independent search over exports_pct (a MAPPED leg) -> 1 hit(s): P11
+  C4 UNMAPPED searches: 2 run under the INDEPENDENT word set, 1 hit(s) surfaced in total, 0 surviving the direction test (a survivor would FAIL this control)
+
+==============================================================================================
+ADJUDICATION (ROW 5.3b): 12 inherited objects -- 6 FILED to a production ticket, 6 NO TICKET EXISTS
+   FILE          eps_g         cpi_inflation_yy_pp       -> P6  (EXACT)
+   FILE          eps_g         exports_pct               -> P11  (CANDIDATE)
+   FILE          eps_i         cpi_inflation_yy_pp       -> P1  (EXACT)
+   FILE          eps_s         cpi_inflation_yy_pp       -> P14  (EXACT)
+   FILE          eps_tot_perm  cpi_inflation_yy_pp       -> P1  (CANDIDATE)
+   FILE          eps_wdr       policy_rate_ann_pp        -> P1  (CANDIDATE)
+   NO TICKET     eps_i         consumption_pct              (CANDIDATE, production TOO-LARGE) -- a NEW P-entry is owed
+   NO TICKET     eps_s         exports_pct                  (CANDIDATE, production TOO-LARGE) -- a NEW P-entry is owed
+   NO TICKET     eps_s         unemployment_rate_pp         (UNMAPPED, production TOO-LARGE) -- a NEW P-entry is owed
+   NO TICKET     eps_tot_perm  gdp_pct                      (CANDIDATE, production TOO-LARGE) -- a NEW P-entry is owed
+   NO TICKET     eps_tot_perm  real_exchange_rate_pct       (CANDIDATE, production TOO-LARGE) -- a NEW P-entry is owed
+   NO TICKET     eps_wdr       imports_pct                  (UNMAPPED, production TOO-SMALL) -- a NEW P-entry is owed
+
+MISS ADJUDICATION: PASS
