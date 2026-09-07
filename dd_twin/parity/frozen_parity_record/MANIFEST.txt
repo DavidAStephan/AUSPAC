@@ -7,23 +7,24 @@ anchored to the last certified ll vintage. A record that can be silently re-run 
 edited after cutover carries nothing. These hashes are what make it evidence.
 
 SEALED: yes
-  -- sealed at cutover. Any drift against the live reports is now a FAILURE.
-taken:  2026-09-01
-twin model consumption_joint.mod sha256: 78761cfc65aa9876903bbcfe8c1c0c9357c653a375c660d1dbf20b573dd9cd28
-register: §1.-262 2026-09-01 — PHASE B landed (e_level + pcm_aud_level, the PPP anchor PORTED); principal adopted the re-freeze recommendation. Frozen against battery PHB2.
+  -- RE-FROZEN and re-sealed under the register entry cited below (a versioned
+     re-freeze, not a fresh take). Drift against the live reports is again a FAILURE.
+taken:  2026-09-07
+twin model consumption_joint.mod sha256: 7fd321725c59cacfd2194d345a346fbb31d98fb3e2d18f1471ae2ed6ff27c455
+register: §1.-353 2026-09-07 — ladder row 5.4; the VERSIONED re-freeze ruled at R6 (§1.-343), scope: all 11 S2 drifts + BOTH S3 tokens + E6-b. Frozen against battery L49A.
 
 file                               sha256                                                                bytes
-pf_phase0_report.txt               86239de45bb5dfe8a966774278d437d57ef3eacabd90395cf0cb3578d73d8456       2911
-pf_phase2_report.txt               636ed35324bd6308bf124b077f86f59940f6527a5e37abe726bcee1a1466b84b      22972
-pf_monetary_irf_report.txt         563eeaa7823cd396a190631327cb2339e250654374690e7bd158dd196714d263       8106
-pf_e2_e3_report.txt                78d5cbf3a6cc93872a5dccee8f49597e150380bfba690e41f2a817ba621f9686       7337
-pf_gates_twin_report.txt           2978266a34ccbfa2c3aa9417cf585a7c32494ec61ff25797238bec5a7b994f68      14187
-pilot_gate_report.txt              8ed3d8aa160666c6fb87f3db038f43966fa8d27dda59808828a19844a286a94a      12125
-monetary_irf_report.txt            d20df7758f283c99e5cc353a64f09c551da44dff8daa59eb861ad3cdce151bf0      16878
-tot_parking_report.txt             fdc4dc7968faf1828a2d72f0a5ae7e08892556b029bdbfd4b38bbc7ed39590a4      15866
-govt_shock_report.txt              4bb0ec71ea7eb017db393e9f92e621e6952e0c525248e30fef0d1a5ff35f7adf       3752
-cutover_package_report.txt         a1d493749579a6fad52124b03b3836b26636da650330ae77fb41c8af77826844      11364
-rb3a_probe_report.txt              9d6c9b2cf9c872f8f8f1bce5f70cc9322a0402aabda2c8fa9ac9862a6194792a       5971
+pf_phase0_report.txt               d9eb797369e01659a7c4939e42c1874a0f6534f9f3a015707d03d38482000a3f       2910
+pf_phase2_report.txt               383840265a36160d80669e54a361df02e5ba0521299c381d28112c42ca1488fd      26632
+pf_monetary_irf_report.txt         5f5c6403d76f099cb46fb7ba5ed2a4d5df5e8b7407995be4d83221c4e1b4d1d2      11956
+pf_e2_e3_report.txt                e78430b05f7199dd5226d0d2bea700e1264b5ce68aadfec7cbbf2fa7dad10a18       7337
+pf_gates_twin_report.txt           e3dc69cc2151031490076ee3b5f9064a1cd4be8c4b1884743fad10f1edfd5269      14198
+pilot_gate_report.txt              a34cfc8aabe4a915c429e51f30ac813eef2f3947fd86d1d703cb853f145f0151      12556
+monetary_irf_report.txt            1393e9f35556b04a6ce1f11f55b096804c77d957ebe171a623e5cf830105195c      19076
+tot_parking_report.txt             ff66c08a099fc1b84be1baa4731c12f1df39a71916d6d85f9d842b5bd22bd3d1      15868
+govt_shock_report.txt              327cb662a7672f0745b1d40462fd117313d2991e98c74a9acab61c8a20851a43       3752
+cutover_package_report.txt         17a5a30467d3871bc25b650b1280b9f17c19d89aae80cc635317ef738e84b24f      11362
+rb3a_probe_report.txt              3fb5cbf26149b1c192b61ecafce8ca40009de0ca733a2450e6950828b6d5b40c       6618
 
 source paths (under dd_twin/):
   pf_phase0_report.txt               <- probes/pf_phase0_report.txt
@@ -45,8 +46,8 @@ VERDICT TOKENS AT THE TIME OF FREEZING:
   pf_e2_e3_report.txt                PF E2/E3 (§6.3): ALL WALLS PASS
   pf_gates_twin_report.txt           PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
   pilot_gate_report.txt              PILOT GATE: ALL PASS
-  monetary_irf_report.txt            PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 7 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+  monetary_irf_report.txt            PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 6 of 7 TIER-3 COMPARATORS OUTSIDE BAND
   tot_parking_report.txt             PARITY 2 (permanent ToT parking): WALL FAILURE — T7 LEVEL WALL (§1.-103; RULED PERMANENT, option A §1.-232: production parks too, §1.-222)
   govt_shock_report.txt              PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
   cutover_package_report.txt         CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
-  rb3a_probe_report.txt              RB3A PROBE: KILL at K0 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)
+  rb3a_probe_report.txt              RB3A PROBE: PASS through K6 — the financial/FX extension survives the harness; K7/K8 next

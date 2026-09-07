@@ -277,8 +277,34 @@ else
              q.key, q.form, q.nmatched, q.nfrozen, q.worst_reconciliation, string(okq));
         if ~okq, ok5b = false; end
     end
-    frep('WALL 5b all %d further companions reproduce their frozen vectors bijectively : %s\n', ...
+    % ⭐ E6-b (ROW 5.4, register §1.-353; ruled at R12-P §1.-316 and authorised with the
+    % versioned re-freeze at R6 §1.-343). The single sentence that stood here read "all N
+    % further companions reproduce their frozen vectors bijectively", which CONFLATES TWO
+    % CLAIMS that gates/wall5b_claim_split.txt measured separately: reproducing the frozen
+    % LITERAL is 6 of 6, but reproducing production's LIVE REGIME=0 expectation TERM is only
+    % 3 of 6. This line was left alone until now precisely because pilot_gate_report.txt is
+    % IN the sealed frozen-parity record; it is split here in the same row that re-freezes it.
+    % ⛔ THE 5b(ii) COUNT IS READ, NEVER TYPED -- kappa_live_report.txt is written by
+    % aux/kappa_live_comparator.py from au_pac.mod at run time (wall5b_claim_split.txt's own
+    % C9 control proves the count is parsed). If it cannot be read, say so; do not substitute.
+    frep('WALL 5b(i)  all %d further companions reproduce their FROZEN LITERAL bijectively : %s\n', ...
          nb, string(ok5b));
+    klr = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'aux', 'kappa_live_report.txt');
+    if isfile(klr)
+        ktxt = fileread(klr);
+        k2 = regexp(ktxt, 'WALL 5b\(ii\)[^\n]*', 'match', 'once');
+        if isempty(k2)
+            frep('WALL 5b(ii) NOT READABLE -- kappa_live_report.txt carries no 5b(ii) line; NOT substituted\n');
+        else
+            frep('%s\n', strtrim(k2));
+        end
+    else
+        frep('WALL 5b(ii) NOT READABLE -- aux/kappa_live_report.txt absent; NOT substituted\n');
+    end
+    frep('       ⚠ 5b(i) AND 5b(ii) ARE DIFFERENT CLAIMS. Bijective reproduction of the frozen\n');
+    frep('       literal does NOT imply the companion reproduces production''s LIVE expectation\n');
+    frep('       term; three of the six are DORMANT on that second test. The wall gates on\n');
+    frep('       5b(i) only, which is what it has always measured.\n');
     frep('       ⚠ AND THE FIVE SHIP THE §1.-74 CORRECTED HOST EC FORM while consumption\n');
     frep('       ships the §1.-71 one. Both reconcile at bit level, which MEASURES that the\n');
     frep('       minted h-vector is invariant to the host''s error-correction expression —\n');

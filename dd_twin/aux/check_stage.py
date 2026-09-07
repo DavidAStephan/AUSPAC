@@ -35,6 +35,19 @@ BOOKKEEPING = ('research/lean/', 'research/dd_twin_ecb_audit_2026-09-02/WORKFLOW
                'research/open project issues.md', 'research/workflow_sep2.md',
                'research/ecb_ladder_2026-09-02/')
 
+# ⭐ BATTERY OUTPUTS (2026-09-07, ladder row 5.4 -- the LEAN ladder's first battery row). S1 was
+# built for probe-only rows, where the touched set is two or three files. A BATTERY legitimately
+# rewrites ~50 tracked reports, and a `Files:` list naming all of them would be noise that hides
+# the row's actual edits -- the opposite of what S1 is for. So a row whose `Tag:` names a battery
+# token that EXISTS on disk (dd_twin/<TAG>.done, i.e. the battery really ran in this row) may also
+# touch the battery's own output set, and those files are PRINTED, never passed silently.
+# ⛔ NOT a blanket exemption: it needs a real .done token, covers only generated reports and the
+# exported model object, and anything else must still be declared. A row claiming a tag it did not
+# run gets no relief, because the token would not be there.
+BATTERY_OUTPUTS = ('dd_twin/blocks/', 'dd_twin/gates/', 'dd_twin/parity/', 'dd_twin/probes/',
+                   'dd_twin/data/', 'dd_twin/aux/twin_model_object.json')
+BATTERY_SUFFIX = ('.txt', '.csv', '.json')
+
 
 def git(*a):
     return subprocess.run(['git'] + list(a), cwd=REPO, capture_output=True, text=True)
@@ -92,6 +105,22 @@ def main():
             print('    NEW files this row creates (untracked, allowed): %s' % ', '.join(newfiles))
         missing = [p for p in decl if p not in real and p not in newfiles]
         extra = [p for p in real if p not in decl]
+        # A BATTERY row: if the row's Tag names a token that EXISTS, the battery really ran here,
+        # so its own generated reports are expected output rather than undeclared edits. Printed,
+        # never silent; anything outside that set still has to be declared.
+        batt = []
+        tagm = re.search(r'^Tag:\s*(\S+)', txt, re.M)
+        tag = tagm.group(1).strip() if tagm else ''
+        if tag and os.path.exists(os.path.join(REPO, 'dd_twin', '%s.done' % tag)):
+            keep = []
+            for p_ in extra:
+                if p_.startswith(BATTERY_OUTPUTS) and p_.endswith(BATTERY_SUFFIX):
+                    batt.append(p_)
+                else:
+                    keep.append(p_)
+            extra = keep
+            print('  + S1 battery %s ran (dd_twin/%s.done present): %d generated report(s)/artefact(s)'
+                  ' rewritten, allowed and counted' % (tag, tag, len(batt)))
         if extra:
             fails.append('S1: modified but NOT declared: %s' % ', '.join(extra))
         if missing:

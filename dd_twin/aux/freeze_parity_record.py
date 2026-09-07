@@ -71,7 +71,23 @@ def sealed():
 
 def main():
     do_seal = '--seal' in sys.argv
-    if sealed() and not do_seal:
+    # ⭐ --refreeze: the VERSIONED re-freeze R6 (register §1.-343) ruled for ladder row 5.4.
+    # WHY IT EXISTS. The refusal below is right -- a post-cutover re-take IS a register decision
+    # -- but until now there was no verb for one, so the only route was hand-editing `SEALED: yes`
+    # to `no`, which is exactly the silent edit this record exists to prevent. Worse, `--seal`
+    # alone does NOT copy the fresh reports (`if not do_seal: shutil.copy2` below), so sealing a
+    # drifted record would have sealed the STALE copies while claiming to be current; and the
+    # `--refresh` this file's own docstring promises was never parsed. --refreeze copies fresh AND
+    # re-seals in one auditable step, and REQUIRES --register= so the citation cannot go stale the
+    # way the §1.-232 vintage's did.
+    do_refreeze = '--refreeze' in sys.argv
+    if do_refreeze:
+        if not [a for a in sys.argv if a.startswith('--register=')]:
+            sys.exit('freeze_parity_record: --refreeze REQUIRES --register="<entry + date>". A '
+                     're-freeze without its deciding entry is the stale-citation defect this '
+                     'flag exists to avoid.')
+        do_seal = False          # copy fresh below ...
+    if sealed() and not do_seal and not do_refreeze:
         sys.exit('freeze_parity_record: the record is SEALED. It is evidence and must not be\n'
                  '  re-taken. If a post-cutover re-run is genuinely needed, that is a register\n'
                  '  decision, not a command-line flag.')
@@ -101,8 +117,11 @@ def main():
         f.write('on the understanding that the PARITY RECORD carries the evidence in its place,\n')
         f.write('anchored to the last certified ll vintage. A record that can be silently re-run or\n')
         f.write('edited after cutover carries nothing. These hashes are what make it evidence.\n\n')
-        f.write('SEALED: %s\n' % ('yes' if do_seal else 'no'))
-        if do_seal:
+        f.write('SEALED: %s\n' % ('yes' if (do_seal or do_refreeze) else 'no'))
+        if do_refreeze:
+            f.write('  -- RE-FROZEN and re-sealed under the register entry cited below (a versioned\n')
+            f.write('     re-freeze, not a fresh take). Drift against the live reports is again a FAILURE.\n')
+        elif do_seal:
             f.write('  -- sealed at cutover. Any drift against the live reports is now a FAILURE.\n')
         else:
             f.write('  -- NOT yet sealed: this is a dated pre-cutover snapshot, refreshable while the\n')
