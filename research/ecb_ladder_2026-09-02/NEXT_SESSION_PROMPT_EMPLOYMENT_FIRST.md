@@ -1,6 +1,11 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: e3ae3572 | written: 2026-09-08 -->
 # EMPLOYMENT FIRST — the driver for the next few rows
 
+⛔⛔ **THIS DRIVER IS SPENT AND SUPERSEDED IN FULL by `WORKFLOW_UNBLOCK_2026-09-08.md`.** Its queue ran
+(§1.-369/-370), its §2 state is STALE, and its §3 terminal step was falsified by the row it ordered
+first. **Only its §5 STANDING AUTHORISATIONS are still live**, and the successor cites them by number.
+Read the successor instead.
+
 **Supersedes `NEXT_SESSION_PROMPT_CLOSE_THE_AUDIT.md` for the QUEUE only. Its §1 row cycle, §3
 budgets, §5 authorisations and §6 traps still bind and are re-stated below rather than cited.**
 
@@ -32,7 +37,11 @@ conversation — `grep` the lines you need. A number in prose and in no artefact
 SYNTHESIS **one sentence per row**; session report only if a phase closes.
 ⭐ **`ladder-verifier` runs on `opus`** — the Fable default hit a model rate limit on 2026-09-07.
 
-## §2 STATE AT HANDOVER (verified 2026-09-08, repo-head `e3ae3572`, tree CLEAN)
+## §2 STATE AT HANDOVER — ⛔ **STALE, DO NOT USE** (superseded 2026-09-08 by
+`WORKFLOW_UNBLOCK_2026-09-08.md` §C). Three lines below are now FALSE: Check O is **0 OPEN / 7
+BLOCKED** (not 1/6), **Check W PASSES** (not FAIL), and the Tier-E versioned re-freeze is **SPENT**
+(not unused) — §1.-369/-371. Kept as the record of what was true on the morning of 2026-09-08.
+### [superseded] §2 STATE AT HANDOVER (verified 2026-09-08, repo-head `e3ae3572`, tree CLEAN)
 - twin `mod_sha1 737d70bf9331` · endo 373 (aux 66) / orig 307 | exo 122 | param 738. Clauses
   `10cca76ef3d2`. Coverage **157/377 = 41.6 %** (ratchet holds, UNADJUDICATED 0).
 - Guards: **A GREEN · B C D F H L MF MJ O Q R S T U V X PASS · Z FAIL(41) · BR FAIL(1) · W FAIL(1)**.

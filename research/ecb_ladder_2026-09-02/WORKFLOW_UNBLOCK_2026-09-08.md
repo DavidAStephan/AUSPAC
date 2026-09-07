@@ -1,9 +1,50 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 3594fe8b | written: 2026-09-08 -->
 # THE UNBLOCK WORKFLOW — a route through the 7 BLOCKED rows and the 1 unbuilt one
 
-**Supersedes `NEXT_SESSION_PROMPT_EMPLOYMENT_FIRST.md` for the QUEUE.** Its **§1 row cycle**, **§5
-authorisations** and **§6 traps** still bind unchanged and are cited, not restated. Written after
-§1.-369/-370/-371 left the ledger at **61 LANDED · 24 RULED · 7 REVERTED · 7 BLOCKED · 1 IN-PROGRESS**.
+**Supersedes `NEXT_SESSION_PROMPT_EMPLOYMENT_FIRST.md` ENTIRELY.** ⛔ **Do not read that file's §2 —
+it is STALE** (it says `1 OPEN / 6 BLOCKED`, `W FAIL`, and the Tier-E re-freeze "unused"; all three are
+now false). Its **§5 STANDING AUTHORISATIONS** are the one part still live and are cited by number below.
+Everything else a session needs is **in this file**: read it and start at Tier 0.
+
+⚖ **The principal's standing instruction holds: finish it yourself, do not pause for review.** Every
+ruling below carries a reversal path; none re-opens a CLAUDE.md closed item.
+
+---
+
+## §A THE RULE
+**THE MACHINE WRITES THE EVIDENCE, YOU WRITE ONLY THE VERDICT.** Never `cat` a report into the
+conversation — `grep` the lines you need. A number in prose and in no artefact is not a measurement.
+**Quote the battery you are sealing, never a digest.**
+
+## §B THE ROW CYCLE — seven steps, at most TWO subagent calls per row
+1. **PREREG** — `research/lean/ROW_<id>.md`: `Tag:` / `Clauses:` / `Files:` / `Snapshot:`, the OBJECT,
+   then predictions **with bands** and at least one control **that can be seen to fail**.
+2. **BUILD** — one `ladder-coder` call, brief ≤ 15 lines, return ≤ 25 lines.
+3. **PRE-BATTERY CHECK** — `python3 dd_twin/aux/check_stage.py <id>` must PASS.
+4. **RUN** — `zsh dd_twin/run_step.sh <TAG>` (~15 min), or the probe's own runner. MATLAB at
+   `/Applications/MATLAB_R2026a.app/bin/matlab`, **one process at a time**, background, poll.
+5. **VERDICT** — into the same row file: prediction by prediction, one clause line, then LAND /
+   REVERT / PARK / RULED.
+6. **VERIFY** — one `ladder-verifier` call **on `opus`**, pre-tasked to hunt the next framing
+   over-claim. ⛔ **It stopped a row FOUR times on 2026-09-08 and was right every time.** A second call
+   is justified whenever a STOP changes a conclusion — say so in the row.
+7. **FILE + COMMIT** — register entry, ledger row, SYNTHESIS sentence, `git commit` + `git push`.
+
+**Budgets, walls not guidance:** `ROW_<id>.md` ≤ **60 lines** · register entry ≤ 8 lines of substance ·
+SYNTHESIS **one sentence per row** · session report only at Tier 5 or the Exit.
+
+## §C STATE AT HANDOVER (verified 2026-09-08, repo-head `dfe94b57`, tree CLEAN)
+- Twin `mod_sha1 737d70bf9331` · clauses `10cca76ef3d2` · **coverage 157/377 = 41.6 %** (ratchet holds).
+- Ledger **100 rows: 61 LANDED · 24 RULED · 7 REVERTED · 7 BLOCKED · 1 IN-PROGRESS**.
+  Check O: **85/100 LANDED/RULED, 0 OPEN, 7 BLOCKED, 0 PARKED.**
+- Guards: **A GREEN · B C D F H L MF MJ O Q R S T U V W X Y PASS · Z FAIL(41) · BR FAIL(1)**.
+  ⭐ **Check W PASSES** — §5(3)'s one versioned re-freeze was **SPENT** at §1.-371 and a further one
+  needs a **new authorisation**. Z and BR are adjudicated OPEN (row 5.3c: **0 of 41 and 0 of 1
+  closable**). ⛔ **`0 OPEN` is NOT "nothing to do"** — Check O counts only the `OPEN` status; the
+  IN-PROGRESS row `1.2b` is buildable today and is Tier 0's first item.
+- Battery of record **`L55R`**. Phase 3 is **un-parked for BUILDS** with the three-revert rule re-armed,
+  **#1 spent (row 3.1)**; `3.8C` was Tier D and did **not** spend one. **Two more consecutive Phase-3
+  build reverts re-park it.**
 
 ---
 
@@ -124,6 +165,30 @@ pin, or re-run a killed stage hoping for a different number.**
 `ROW_<id>.md` ≤ **60 lines** · register entry ≤ 8 lines of substance · SYNTHESIS **one sentence per row**
 · session report only at Tier 5 or the Exit · `ladder-verifier` on **`opus`**, one call per row and a
 second whenever a STOP changes a conclusion (**four reads on 2026-09-08, four STOPs, four correct**).
+
+## §3b THE TRAPS — 2026-09-08 paid these five, all in the row's OWN instruments. Do not re-pay them.
+1. ⛔⭐⭐⭐ **A CONTROL THAT READS NOTHING FROM THE MODEL IS NOT A CONTROL.** A WALL 6 negative control
+   printed `~(0 > 1e-3)` — a literal that can never be false. **Before quoting a control's zero, ask what
+   would have made it non-zero.** Third tautological control in two sessions.
+2. ⛔⭐⭐⭐ **A TYPED ABSOLUTE TOLERANCE INSIDE A SCALE-FREE FUNCTION.** A new `pf_termpe` wall was typed
+   as `1e-6` where every other host is judged by the pinned `GAPW = 0.45*au_pi_ss/100 = 2.8125e-3`, and
+   the level hosts' own `gObs` runs 5.4e-3…7.0e-3. It refused at **0.0007 of that wall** and **aborted
+   two battery legs**. ⇒ **normalise, then compare** — and when a wall is wrong, **re-derive it from a
+   scale the file already pins, never choose a new number.**
+3. ⛔⭐⭐ **A PROBE BUILT AROUND A DEFECT ENCODES THAT DEFECT IN ITS CONTROLS.** `p38`'s C5 asserted
+   `twin_q == 1` — the very defect the probe existed to measure — and aborted on the repair.
+4. ⛔⭐⭐ **AN ARTEFACT'S LAST LINE IS PART OF THE EVIDENCE.** A fourth control **FAILED in the run of
+   record** while the row's prose said "three were defective". *"I know why that failed"* is not a record.
+5. ⛔⭐⭐ **A PROBE'S DEFAULT OUTPUT PATH DESTROYED CITED EVIDENCE** — it overwrote the dated report the
+   R22 memo cites, and **the citation would still have resolved, to different numbers.** Fixed by making
+   the tag name the run (`P38_TWIN_TAG`, default `LIVE`). **Never write a dated evidence file by default.**
+⭐ **And the framing rule that stopped four headlines this session:** an **ordering that did not help is
+not a refutation of the evidence that motivated it**; a **documentary register entry is not a
+measurement**; **one inert arm excludes one remedy and attributes nothing**; and **a correction is a new
+claim that needs its own check** (§6.11) — re-derive every fix from the artefact before applying it.
+⛔ Never `git checkout` / `restore` / `stash`; on a REVERT restore from `snap_<id>/` **by file copy**.
+⛔ Never commit an aborted or reverted battery token. ⛔ Two Dynare compiles in one MATLAB session
+contaminate the second model — one regime or horizon **per process**.
 
 ## §4 NOT AUTHORISED BY THIS DOCUMENT
 Weakening clause 3 or any kill clause (**R14(iii), refused §1.-343**) · re-opening §1.-368's cross-model
