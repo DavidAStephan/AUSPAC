@@ -45,6 +45,8 @@ SYNTHESIS **one sentence per row**; session report only if a phase closes.
   Phase-3 build reverts re-park it.** Do not spend one on a row you can predict will fail.
 
 ## §3 THE QUEUE — RE-ORDERED ON EVIDENCE, and the re-ordering is the point
+⛔ **THIS §3 IS SPENT AND ITS TERMINAL STEP IS REFUTED — READ THE BULLETS BELOW WITH §1.-369/§1.-370 BESIDE THEM.** `3.8C` was run first as instructed: it **BUILT, MEASURED and REVERTED** (§1.-369, clause 3 KILL ×5), and `3.6`'s re-check then **falsified the "once 3.8C has moved the employment block" step** (§1.-370). Check O now reads **0 OPEN, 7 BLOCKED**, so this queue has no actionable row left.
+
 ⭐⭐⭐ **`3.8C` GOES FIRST, NOT `3.2`.** The old queue put `3.6` near-last, but row 3.1 measured its
 object as the thing the whole FX chain waits on. Four grounds, all from artefacts:
 1. `3.8C` is the **only OPEN row**; the six FX rows are BLOCKED.
@@ -60,10 +62,22 @@ object as the thing the whole FX chain waits on. Four grounds, all from artefact
 - **`3.8C`** — R22(β): `log(AU_N) = AU_NSTAR_L + AU_N_LEVEL` as a definition, the PAC host moved onto
   `AU_N_LEVEL` with a stationary target. Large: its own prereg, its own battery. Retires
   `AU_N_O`/`au_emp_scale`/`au_e…`. **Acceptance item 2's last Phase-4 row is `4b-M6`; this is Tier D's.**
-- **`3.6`** — the `eps_g` policy-rate sign object, once 3.8C has moved the employment block. Re-check
-  whether it is still BLOCKED behind 3.3 **on evidence**, not on the ledger's old note.
-- **then the FX chain** `3.2` → `3.3` → `1.3` → `3.7` → `3.5` → `3.4`, re-testing whether 3.1's
-  deterministic kill survives an employment block that no longer eases the policy rate on `eps_g`.
+- ⛔ **`3.6` — DONE, AND THIS BULLET'S OWN PREMISE IS REFUTED (§1.-370, 2026-09-08).** It read: *"the `eps_g`
+  policy-rate sign object, once 3.8C has moved the employment block. Re-check whether it is still BLOCKED
+  behind 3.3 **on evidence**, not on the ledger's old note."* [superseded] **The re-check was run and it
+  falsified the "once 3.8C has moved the employment block" step:** R22(β) moves **every leg in 3.6's named
+  chain by ≤ 0.393 %** and leaves `eps_g/policy_rate_ann_pp` wrong-signed at −0.06967 against cert +0.249476,
+  because `eps_g` never moves `AU_NSTAR_L`. **3.6 STAYS BLOCKED on 3.3.** ⚠ Grounds (2)'s antecedent and (3)
+  above are **re-confirmed, not falsified** — what fails is only their terminal identification of "the
+  employment block" with R22(β)'s **basing**. See `research/lean/ROW_3.6.md`.
+- **then the FX chain** `3.2` → `3.3` → `1.3` → `3.7` → `3.5` → `3.4` — ⛔ **but this bullet's stated
+  reason is VOID (§1.-369/§1.-370):** *"re-testing whether 3.1's deterministic kill survives an employment
+  block that no longer eases the policy rate on `eps_g`"* [superseded]. **There is no such employment
+  block:** R22(β) was built, measured and REVERTED, and it was **inert on `eps_g` anyway** (≤ 0.393 % on
+  every leg of that chain), so `eps_g/policy_rate_ann_pp` is unchanged at −0.0694. ⚠ **And 3.8C measured a
+  NEW obstacle for this chain:** three of the §1.-324 killers (`eps_pop_bar/RER`, `eps_ustar/RER`,
+  `eps_ustar/exports_pct`) flip under an **employment** change too, so they are sensitive to at least two
+  blocks — read §1.-369 settle 2 before spending a Phase-3 revert here.
 - **Tier D tail:** `5.5` (the `+ tp` term into `AU_I10Y_GAP`), `1.2b`, `1.4`, `2.5`, `4b-M6`.
 - **Tier E — THE CLOSE:** full battery; every §4 item-5 wall; the Check W **versioned re-freeze**
   (§5(3)); a session report, because phases close.
