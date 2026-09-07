@@ -1,0 +1,277 @@
+dd-twin HY EXHIBIT -- ROW 5.6b (ledger 7, register), tag L46P, PROBE-ONLY.
+rule: research/lean/ROW_5.6b.md. No .mod edit, no battery owed, no wall/pin/ratchet.
+every number is a DIFFERENCE (shocked minus no-shock HY path), R9-P doctrine.
+run stamp: 2026-09-07 13:55:49
+
+BACKWARD NORMALISATION BASELINE: T = 200 from 2026Q1 ; res_carry 'hosts' / window 12 / decay 1
+(dedicated twin_baseline(T) call, pf_class_shocks_probe.m's own T -- NOT the map-
+baseline's 2*Tmax span below, so the 'decay' arm's exponent vector never dimension-
+mismatches)
+
+ARM eps_c             kind=res    exo={res_AU_HH_COR} impulse=0.019203205
+  two-pass (P66 step-down + K3 refine): b1=52.0746, target=1, 2 pass(es), final err 0.414%
+ARM eps_s             kind=res    exo={res_AU_S_GAP} impulse=-9.9941646
+  two-pass (P66 step-down + K3 refine): b1=1.00058, target=-10, 2 pass(es), final err 0.000%
+ARM eps_pibar_au      kind=res    exo={res_AU_PIBAR} impulse=0.25
+  two-pass (P66 step-down + K3 refine): b1=1, target=0.25, 2 pass(es), final err 0.000%
+ARM eps_ustar     A   kind=level  exo={AU_UBAR} impulse=-1
+  two-pass (P66 step-down + K3 refine): b1=1, target=-1, 2 pass(es), final err 0.000%
+ARM eps_ustar     B   kind=decay  exo={AU_UBAR} impulse=-1
+  two-pass (P66 step-down + K3 refine): b1=1, target=-1, 2 pass(es), final err 0.000%
+ARM eps_pop_bar   A   kind=level  exo={AU_POP_L} impulse=NaN (SKIPPED -- see note)
+  NORMALISATION BASE 0.000e+00 BELOW THE 1e-12 FLOOR (equivalence_battery.m's own class) -- no HY leg run for this arm
+ARM eps_pop_bar   B   kind=level  exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L} impulse=0.01
+  two-pass (P66 step-down + K3 refine): b1=1, target=0.01, 2 pass(es), final err 0.000%
+ARM eps_wdr           kind=level  exo={AU_WDR_L} impulse=0.01
+  two-pass (P66 step-down + K3 refine): b1=1, target=0.01, 2 pass(es), final err 0.000%
+ARM eps_i             kind=res    exo={res_AU_I_GAP} impulse=0.25
+  two-pass (P66 step-down + K3 refine): b1=1, target=0.25, 2 pass(es), final err 0.000%
+ARM eps_g             kind=res    exo={res_AU_G} impulse=0.014581937
+  two-pass (P66 step-down + K3 refine): b1=68.578, target=1, 2 pass(es), final err 0.000% [pass-1 probe STEPPED DOWN to 1e-02, P66]
+ARM eps_tot_perm      kind=res    exo={res_AU_PCOM_BAR} impulse=0.1
+  two-pass (P66 step-down + K3 refine): b1=100, target=10, 2 pass(es), final err 0.000%
+ARM eps_pQ_nm         kind=res    exo={res_AU_PQ_NM} impulse=0.01
+  bridged pin shock size (pf_class_shocks_probe.m idiom): 1 pp /100 = 0.01
+
+MAP-BASELINE, READ from twin_baseline(2*Tmax=400): res_carry 'hosts' / window 12 / decay 1,
+   trend true, eff_regime rba, rest_g bgp
+
+SETUP (hyb_monetary_irf.m's own idiom): a0.ishk=47 (res_AU_I_GAP), a0.shock=0.250000 (100bp,
+   pin-read); a0.mlP=1 (HY model's own maximum_lag); a0.ipe empty : true
+
+P1 OBJECT-IDENTITY DISCLOSURE (VERIFIED against hyb_monetary_irf.m's own source text,
+  never assumed) -- shared gv/lg/dg construction found : true/true/true
+  ln_C  (AU_HH_COR, 100*log-diff)              : source line found = true -> OBJECT-IDENTICAL
+  ln_IB (AU_IB_M+AU_IB_NM, 100*log-diff of sum) : source lines found = true -> OBJECT-IDENTICAL
+  pi_au (AU_PQ, [level Q1; diff(log-diff) after])  : source lines found = true -> OBJECT-IDENTICAL
+  s_gap (AU_S_GAP, plain diff)                  : source lines found = true -> OBJECT-IDENTICAL
+  i_10y EXCLUDED: hyb_monetary_irf.m's 'term structure' leg is 4*dg('AU_I10Y_GAP')
+    (annualised, x4 bridge); this D-table's i_10y is the bare dg('AU_I10Y_GAP') -- a
+    DIFFERENT transform on the SAME variable, not comparable without re-deriving the bridge.
+  yhat_au/GDP EXCLUDED: hyb_monetary_irf.m's 'GDP' leg is lg('AU_YER') (log-diff of the
+    LEVEL); this D-table's yhat_au is 100*dgap('AU_Y_GAP',...) (plain diff of the GAP) --
+    a DIFFERENT VARIABLE and a DIFFERENT TRANSFORM.
+
+NO-SHOCK REFERENCE (shared across all 12 arms, via pf_solve_ramp): converged true,
+  relres 7.813e-16 (wall 1e-10) : true
+
+--------------------------------------------------------------------------------
+THE TWELVE-ARM SWEEP (peak over Q1-200, and Q1 itself, D-table series --
+pf_class_shocks_probe.m's eleven-leg map+bridges, reused verbatim; solved via
+pf_solve_ramp, hyb_monetary_irf.m:201-202's own construction)
+--------------------------------------------------------------------------------
+
+ARM eps_c (kind=res, exo={res_AU_HH_COR}, impulse=0.0192032): RAMP REFUSED at rung T=100
+  (rung modes: STALLED -> DIVERGED) -- oo1 is at the FAILED rung's shorter horizon, so the
+  D-table legs (which need index mlP+(1:200)) are NOT COMPUTABLE for this arm.
+  REFUSED, not cured (clause 4) -- no leg is fabricated from a wrong-horizon array.
+
+ARM eps_s (kind=res, exo={res_AU_S_GAP}, impulse=-9.99416): converged true, iter 4, relres 1.555e-13 : true
+  rung modes: STALLED -> STALLED -> STALLED -> STALLED
+  ⚠ 1 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   -1.265659 @Q4    Q1   -0.204599
+    s_gap    peak  -10.001838 @Q1    Q1  -10.001838
+    pi_au    peak   -0.583463 @Q1    Q1   -0.583463
+    pi_c     peak   -0.409939 @Q1    Q1   -0.409939
+    piQ      peak   +0.110114 @Q21   Q1   +0.009177
+    i_10y    peak   -0.027141 @Q200  Q1   +0.005409
+    i_au     peak   -0.050016 @Q9    Q1   +0.000000
+    ln_C     peak   -1.802464 @Q12   Q1   -0.005385
+    ln_IB    peak   -2.184242 @Q6    Q1   +0.000000
+    ln_X     peak   -3.637441 @Q4    Q1   -0.924598
+    ln_M     peak   +1.135663 @Q24   Q1   -0.126612
+
+ARM eps_pibar_au (kind=res, exo={res_AU_PIBAR}, impulse=0.25): converged true, iter 5, relres 7.320e-16 : true
+  rung modes: STALLED -> STALLED -> STALLED -> STALLED
+    yhat_au  peak   +0.354705 @Q14   Q1   -0.000071
+    s_gap    peak   -0.010995 @Q7    Q1   -0.004088
+    pi_au    peak   +0.172616 @Q12   Q1   +0.006718
+    pi_c     peak   +0.152430 @Q12   Q1   +0.002997
+    piQ      peak   +0.149919 @Q9    Q1   -0.073961
+    i_10y    peak   +0.008363 @Q15   Q1   +0.004867
+    i_au     peak   +0.015305 @Q19   Q1   +0.000000
+    ln_C     peak   +0.580761 @Q19   Q1   +0.000031
+    ln_IB    peak   +4.707378 @Q10   Q1   +0.000000
+    ln_X     peak   -0.039223 @Q7    Q1   -0.000379
+    ln_M     peak   +1.040060 @Q14   Q1   -0.000035
+
+ARM eps_ustarA (kind=level, exo={AU_UBAR}, impulse=-1): converged true, iter 4, relres 3.936e-12 : true
+  rung modes: STALLED -> STALLED -> STALLED -> STALLED
+  ⚠ 3 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   -1.116826 @Q7    Q1   -0.695917
+    s_gap    peak   +0.011228 @Q200  Q1   +0.002405
+    pi_au    peak   -0.085608 @Q5    Q1   +0.016989
+    pi_c     peak   -0.079688 @Q6    Q1   +0.011042
+    piQ      peak   -0.159127 @Q5    Q1   +0.060951
+    i_10y    peak   -0.008670 @Q200  Q1   -0.006572
+    i_au     peak   -0.060825 @Q4    Q1   +0.000000
+    ln_C     peak   +1.759469 @Q27   Q1   -0.018487
+    ln_IB    peak   +2.554931 @Q13   Q1   +0.000000
+    ln_X     peak   +0.273518 @Q200  Q1   +0.040684
+    ln_M     peak   +1.202525 @Q20   Q1   -0.011363
+
+ARM eps_ustarB (kind=decay, exo={AU_UBAR}, impulse=-1): converged true, iter 4, relres 3.259e-12 : true
+  rung modes: STALLED -> STALLED -> STALLED -> STALLED
+  ⚠ 2 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   -1.026293 @Q7    Q1   -0.695944
+    s_gap    peak   +0.020116 @Q200  Q1   +0.000319
+    pi_au    peak   -0.082521 @Q5    Q1   +0.017078
+    pi_c     peak   -0.074712 @Q6    Q1   +0.011121
+    piQ      peak   -0.152588 @Q5    Q1   +0.061671
+    i_10y    peak   -0.014688 @Q200  Q1   -0.000436
+    i_au     peak   -0.058450 @Q4    Q1   +0.000000
+    ln_C     peak   -1.672367 @Q7    Q1   -0.018445
+    ln_IB    peak   +2.056220 @Q12   Q1   +0.000000
+    ln_X     peak   +0.079535 @Q56   Q1   +0.040490
+    ln_M     peak   +1.009911 @Q20   Q1   -0.011368
+
+ARM eps_pop_barA (kind=level, exo={AU_POP_L}): SKIPPED -- structural-zero normalisation base
+  (equivalence_battery.m's own class; see the ARM note above). No HY solve for this arm.
+
+ARM eps_pop_barB (kind=level, exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L}, impulse=0.01): converged true, iter 4, relres 4.306e-12 : true
+  rung modes: STALLED -> STALLED -> STALLED -> STALLED
+  ⚠ 3 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   -1.053651 @Q7    Q1   -0.629993
+    s_gap    peak   +0.010764 @Q200  Q1   +0.002247
+    pi_au    peak   -0.080757 @Q5    Q1   +0.016263
+    pi_c     peak   -0.074508 @Q6    Q1   +0.010568
+    piQ      peak   -0.149855 @Q5    Q1   +0.058359
+    i_10y    peak   -0.008312 @Q200  Q1   -0.006130
+    i_au     peak   -0.058058 @Q4    Q1   +0.000000
+    ln_C     peak   +1.746413 @Q27   Q1   -0.016737
+    ln_IB    peak   +2.415124 @Q13   Q1   +0.000000
+    ln_X     peak   +0.263298 @Q200  Q1   +0.033045
+    ln_M     peak   +1.232150 @Q20   Q1   +0.036732
+
+ARM eps_wdr (kind=level, exo={AU_WDR_L}, impulse=0.01): converged true, iter 5, relres 8.671e-16 : true
+  rung modes: STALLED -> STALLED -> STALLED -> STALLED
+  ⚠ 1 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   +0.157014 @Q13   Q1   -0.000013
+    s_gap    peak   -0.003918 @Q10   Q1   -0.001004
+    pi_au    peak   +0.006977 @Q10   Q1   +0.000048
+    pi_c     peak   +0.006819 @Q11   Q1   +0.000042
+    piQ      peak   +0.010286 @Q9    Q1   +0.000365
+    i_10y    peak   +0.003016 @Q6    Q1   +0.002953
+    i_au     peak   +0.006564 @Q17   Q1   +0.000000
+    ln_C     peak   +0.156522 @Q13   Q1   +0.000020
+    ln_IB    peak   -0.222235 @Q18   Q1   +0.000000
+    ln_X     peak   +0.484103 @Q200  Q1   -0.000093
+    ln_M     peak   +0.125013 @Q13   Q1   -0.000002
+
+ARM eps_i (kind=res, exo={res_AU_I_GAP}, impulse=0.25): converged true, iter 4, relres 1.149e-12 : true
+  rung modes: STALLED -> STALLED -> STALLED -> STALLED
+    yhat_au  peak   -0.585316 @Q13   Q1   -0.007463
+    s_gap    peak   -0.106280 @Q8    Q1   -0.034527
+    pi_au    peak   -0.127833 @Q11   Q1   +0.001475
+    pi_c     peak   -0.127406 @Q12   Q1   +0.001316
+    piQ      peak   -0.166495 @Q9    Q1   +0.011923
+    i_10y    peak   +0.101583 @Q1    Q1   +0.101583
+    i_au     peak   +0.250000 @Q1    Q1   +0.250000
+    ln_C     peak   -1.356468 @Q15   Q1   -0.017527
+    ln_IB    peak   -2.629482 @Q8    Q1   +0.000000
+    ln_X     peak   -0.064862 @Q16   Q1   -0.002585
+    ln_M     peak   -1.193375 @Q14   Q1   -0.009437
+
+ARM eps_g (kind=res, exo={res_AU_G}, impulse=0.0145819): converged true, iter 5, relres 6.644e-16 : true
+  rung modes: STALLED -> STALLED -> STALLED -> STALLED
+  ⚠ 2 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   +0.900629 @Q5    Q1   +0.313585
+    s_gap    peak   -0.004349 @Q200  Q1   +0.000424
+    pi_au    peak   -0.025982 @Q20   Q1   -0.000060
+    pi_c     peak   -0.025636 @Q20   Q1   -0.000048
+    piQ      peak   -0.035662 @Q19   Q1   -0.000290
+    i_10y    peak   +0.003178 @Q200  Q1   -0.001249
+    i_au     peak   -0.016682 @Q22   Q1   +0.000000
+    ln_C     peak   -0.419888 @Q24   Q1   +0.008302
+    ln_IB    peak   -0.548448 @Q16   Q1   +0.000000
+    ln_X     peak   -0.017146 @Q3    Q1   -0.009712
+    ln_M     peak   +0.378269 @Q4    Q1   +0.127735
+
+ARM eps_tot_perm (kind=res, exo={res_AU_PCOM_BAR}, impulse=0.1): converged true, iter 5, relres 8.331e-16 : true
+  rung modes: STALLED -> STALLED -> STALLED -> STALLED
+  ⚠ 7 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   +0.475875 @Q200  Q1   +0.006204
+    s_gap    peak   +0.756200 @Q6    Q1   +0.301940
+    pi_au    peak   +0.198186 @Q1    Q1   +0.198186
+    pi_c     peak   -0.048361 @Q1    Q1   -0.048361
+    piQ      peak   -0.015858 @Q24   Q1   +0.000989
+    i_10y    peak   -0.012910 @Q200  Q1   +0.000124
+    i_au     peak   -0.011986 @Q200  Q1   +0.000000
+    ln_C     peak   +0.255831 @Q200  Q1   +0.000165
+    ln_IB    peak   +2.643106 @Q200  Q1   +0.000000
+    ln_X     peak   +2.565809 @Q200  Q1   +0.027912
+    ln_M     peak   +1.249189 @Q200  Q1   +0.003824
+
+ARM eps_pQ_nm (kind=res, exo={res_AU_PQ_NM}, impulse=0.01): converged true, iter 5, relres 6.744e-16 : true
+  rung modes: STALLED -> STALLED -> STALLED -> STALLED
+  ⚠ 1 of 11 legs peak AT Q200, the LAST quarter: that is the WINDOW BOUNDARY, not a
+  turning point -- the response has not turned by the horizon. NOT quotable as a peak
+  in a D-table (trap 4). Expected on permanent arms; reported, not cured.
+    yhat_au  peak   +0.072565 @Q19   Q1   +0.000050
+    s_gap    peak   +0.002732 @Q200  Q1   +0.002120
+    pi_au    peak   +0.298272 @Q1    Q1   +0.298272
+    pi_c     peak   +0.233435 @Q1    Q1   +0.233435
+    piQ      peak   +1.016179 @Q1    Q1   +1.016179
+    i_10y    peak   +0.002537 @Q1    Q1   +0.002537
+    i_au     peak   +0.006731 @Q4    Q1   +0.000000
+    ln_C     peak   +0.118650 @Q26   Q1   +0.000019
+    ln_IB    peak   -1.070370 @Q6    Q1   +0.000000
+    ln_X     peak   -0.011778 @Q11   Q1   +0.000195
+    ln_M     peak   -0.177753 @Q6    Q1   +0.000036
+
+P1 ⭐ CONTROL -- eps_i's D-table legs vs hyb_monetary_irf_report.txt's own numbers,
+  the FOUR object-identical legs verified above (same variable, same transform):
+    ln_C           hyb_monetary_irf   -1.3565 @Q15  | this probe -1.356468 @Q15  | |diff| 3.161e-05 : PASS
+    ln_IB          hyb_monetary_irf   -2.6295 @Q8   | this probe -2.629482 @Q8   | |diff| 1.781e-05 : PASS
+    pi_au          hyb_monetary_irf   -0.1278 @Q11  | this probe -0.127833 @Q11  | |diff| 3.276e-05 : PASS
+    s_gap          hyb_monetary_irf   -0.1063 @Q8   | this probe -0.106280 @Q8   | |diff| 2.026e-05 : PASS
+P1 PASS -- worst |diff| = 3.276e-05 (wall 1e-4). A miss here means different physics on the
+  one shock that already has a walled HY exhibit -- the generalisation would be WRONG,
+  reported loudly, never tuned toward.
+
+P2 ⭐ -- the 5.6c shape reaches the HY solver THROUGH pf_solve_ramp: eps_ustar arm A
+  (level, all 200 quarters) against arm B (decay at rho=0.97) must DIFFER:
+  max |ARM A path - ARM B path| over all 11 D-table legs = 1.142418e+00
+  P2 PASS -- the shapes are carried through pf_solve_ramp; the collapse pf_class_
+  shocks_probe.m found under L44P (before 5.6c) is NOT reproduced on the HY path.
+
+P3 ⛔ PASS -- fx_phase_pin.txt / fx_q1_pos_pin.txt byte-identical (git status clean),
+  NEITHER is opened for writing anywhere in this file (grep-verifiable: no fopen call
+  on either path in hyb_class_shocks_probe.m) : 1
+
+P4 (⚠ MEASURED, not predicted -- a refusal here is the FINDING, never cured, clause 4):
+    eps_c             kind=res    REFUSED (relres NaN)
+    eps_s             kind=res    CONVERGED (relres 1.555e-13)
+    eps_pibar_au      kind=res    CONVERGED (relres 7.320e-16)
+    eps_ustar     A   kind=level  CONVERGED (relres 3.936e-12)
+    eps_ustar     B   kind=decay  CONVERGED (relres 3.259e-12)
+    eps_pop_bar   A   kind=level  SKIPPED (structural-zero normalisation base, no HY run)
+    eps_pop_bar   B   kind=level  CONVERGED (relres 4.306e-12)
+    eps_wdr           kind=level  CONVERGED (relres 8.671e-16)
+    eps_i             kind=res    CONVERGED (relres 1.149e-12)
+    eps_g             kind=res    CONVERGED (relres 6.644e-16)
+    eps_tot_perm      kind=res    CONVERGED (relres 8.331e-16)
+    eps_pQ_nm         kind=res    CONVERGED (relres 6.744e-16)
+  (no pass/fail wall on this line -- P4 is a disclosure, not a control)
+
+P5 PASS -- consumption_joint_hyb.mod hash entry=d953e60ac85b exit=d953e60ac85b (byte-identical, NEVER
+  regenerated) : 1 ; consumption_joint.mod (the standing mod_sha1) entry=737d70bf9331 exit=737d70bf9331
+  (expect 737d70bf9331...) : 1 ; dynare/ clean : 1 ; equivalence_legs.csv/
+  biphasic_legs.csv untouched (0 of 145 legs move) : 1
+
+================================================================================
+HY CLASS SHOCKS PROBE (ROW 5.6b, L46P): PASS -- P1=PASS P2=PASS P3=PASS P5=PASS (P4 disclosure above)
