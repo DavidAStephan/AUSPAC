@@ -775,4 +775,4 @@ comparator is built, but the term-premium shock is **measured structurally inert
 one endogenous, itself — no equation reads `AU_TP_GAP`), so §7.6(1)'s "both are constructible" is false
 for it, and the missing `+ tp` term sits in the very equation row 3.1 rebuilds. **Two more new row ids:
 `5.5`** (the term-premium port, blocked on 3.1) **and `5.6`** (extend the monetary-only PF/HY exhibits
-to the shock set — what "× three regimes" actually costs); row 5.2 is re-pointed onto 5.6.
+to the shock set — what "× three regimes" actually costs); row 5.2 is re-pointed onto 5.6. Finally, on the principal's instruction to implement the recommendations left with them, **R14(iii) and R18 are CONFIRMED REFUSED and R18 CLOSES** (§1.-346): R18(b)'s owed correction is executed in place — `equivalence_ledger.txt:64`'s trailing `SIGN NOT LICENSED.` is withdrawn as false, quoted not deleted. One more new row id, **`M10`** — the R18 *mechanism* question (upstream prices, or the FX port?), which no ordering can decide and which needs a measurement at row 3.3.
