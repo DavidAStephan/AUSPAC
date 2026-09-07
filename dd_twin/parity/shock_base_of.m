@@ -42,6 +42,13 @@ switch kind
     % eps_i (P51): production normalises on i_au at Q1 (0.25 %/q). The residual enters
     % AU_I_GAP directly, read BACK OFF the path rather than trusted.
     b = s1.AU_I_GAP(rs).data(1) - s0.AU_I_GAP(rs).data(1);
+  case 'q1_AU_PQ_NM_INFL'
+    % eps_pQ_nm (ROW 5.1, L43P — class comparator, never a shock_index.csv parity leg):
+    % production normalises on the certified piQ Q1 value (+0.6649 %/q, PARSED from
+    % CURRENT_IRF_PINS.txt by the caller, never typed here). The residual enters
+    % AU_PQ_NM's own state law directly (consumption_joint.mod:2261, the PAC host law), so
+    % — exactly like q1_AU_I_GAP — pass 2 is exact.
+    b = 100*(log(s1.AU_PQ_NM(rs).data(1)) - log(s0.AU_PQ_NM(rs).data(1)));
   case 'g_gdp_pk'
     % eps_g (P51): 100*ln_G*w_g at its Q1:40 peak, launch-quarter share (govt_shock.m's w_gc).
     dg = 100*(log(s1.AU_G(rs).data) - log(s0.AU_G(rs).data));

@@ -770,4 +770,9 @@ architecture (`log(AU_N) = AU_NSTAR_L + AU_N_LEVEL` as a definition with the PAC
 R22(a) is the interim standing until it lands. Two corrections to the state of record, both of which
 would otherwise read as regressions next session: **Check W's FAIL is expected by design** until row
 5.4's versioned re-freeze (11 of 11 sealed files drifted since §1.-262, both S3 tokens changed), and
-**row `5.1` was already open and unblocked at §1.-333** — it is not gated by Phase 3.
+**row `5.1` was already open and unblocked at §1.-333** — it is not gated by Phase 3. `5.1` then landed in half (§1.-345): its cost-push
+comparator is built, but the term-premium shock is **measured structurally inert** (`res_AU_TP` moves
+one endogenous, itself — no equation reads `AU_TP_GAP`), so §7.6(1)'s "both are constructible" is false
+for it, and the missing `+ tp` term sits in the very equation row 3.1 rebuilds. **Two more new row ids:
+`5.5`** (the term-premium port, blocked on 3.1) **and `5.6`** (extend the monetary-only PF/HY exhibits
+to the shock set — what "× three regimes" actually costs); row 5.2 is re-pointed onto 5.6.

@@ -5,6 +5,10 @@ function S = shock_defs(mode)
 % shock_defs('equivalence') the same seven PLUS eps_i / eps_g / eps_tot_perm for the equivalence
 %                           harness (rule DECISION_RULE_P51.md §0/§4). A MODE rather than a flag
 %                           column keeps every existing call site byte-identical (P51-A).
+% shock_defs('class')       'equivalence''s ELEVEN PLUS eps_pQ_nm (n=12) (ROW 5.1, L43P): the cost-push
+%                           CLASS comparator certified against dynare/pins/CURRENT_IRF_PINS.txt,
+%                           not shock_index.csv. Strictly additive — shock_defs() and
+%                           shock_defs('equivalence') are unaffected (P6).
 %
 % shock_battery.m and phase_attribution.m both need it and a duplicated table would drift:
 % this repo's dominant failure mode is a second copy of a fact that stops matching the first.
@@ -47,7 +51,7 @@ S(end+1) = add('eps_wdr', 'world demand +1% PERMANENT', '', true, 'level', ...
     {'AU_WDR_L'}, 'lr_AU_WDR_L', NaN, ...
     'AU_WDR_L is trend-extrapolated on the baseline, so a constant addition is a permanent level shift ON TOP of the trend — the de-drifted object production''s ln_wdr_dd normalises on');
 
-if strcmp(mode, 'equivalence')
+if strcmp(mode, 'equivalence') || strcmp(mode, 'class')
     % ---- the three run_parity shocks, restated on the SAME machinery (P51 §0.1) ----
     S(end+1) = add('eps_i', '100bp policy-rate tightening (1 quarter)', '', true, 'res', ...
         {'res_AU_I_GAP'}, 'q1_AU_I_GAP', NaN, ...
@@ -58,7 +62,21 @@ if strcmp(mode, 'equivalence')
     S(end+1) = add('eps_tot_perm', 'commodity prices +10% PERMANENT', '', true, 'res', ...
         {'res_AU_PCOM_BAR'}, 'lr_AU_PCOM_L', NaN, ...
         'AU_PCOM_L is a random-walk LOG level (tot_parking.m), so a Q1 residual innovation IS a permanent shift; the certified pcombar base is pcom_bar @Q399 in log-points, restated as 100*dAU_PCOM_L at the horizon');
-elseif ~isempty(mode)
+end
+if strcmp(mode, 'class')
+    % ---- ROW 5.1 (L43P): ONE more entry on top of 'equivalence' — the cost-push CLASS
+    % comparator (SYNTHESIS §7.6(1); the term-premium half of that ask is REFUSED AT SPEC,
+    % ROW_5.1.md §Object item 1 — res_AU_TP is structurally inert, no equation reads
+    % AU_TP_GAP). A MODE, never a flag, so shock_defs() / shock_defs('equivalence') stay
+    % BYTE-IDENTICAL to HEAD (P51-A, P6).
+    S(end+1) = add('eps_pQ_nm', '1pp cost-push (non-mining VA deflator)', '', true, 'res', ...
+        {'res_AU_PQ_NM'}, 'q1_AU_PQ_NM_INFL', NaN, ...
+        ['the certificate is PRODUCTION''S PIN BLOCK dynare/pins/CURRENT_IRF_PINS.txt (the ' ...
+         '''1pp cost-push eps_pQ_nm'' REGIME=0 section, target = certified piQ Q1 = +0.6649 ' ...
+         '%/q), NOT research/standard_shocks_2026-08-19/shock_index.csv, which carries no ' ...
+         'eps_pQ_nm row at all — this is a CLASS comparator against the pin file, never a ' ...
+         'parity leg (ROW_5.1.md §Object item 3)']);
+elseif ~isempty(mode) && ~strcmp(mode, 'equivalence')
     error('shock_defs: unknown mode ''%s''', mode);
 end
 end

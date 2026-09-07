@@ -1,0 +1,70 @@
+dd-twin CLASS SHOCKS PROBE -- ROW 5.1 (ledger, register), tag L43P, PROBE-ONLY.
+rule: research/lean/ROW_5.1.md. certified side READ from dynare/pins/CURRENT_IRF_PINS.txt
+(read-only, mtime 2026-08-20 11:41:26). run stamp: 2026-09-07 11:27:30
+
+P7 PASS -- production SHOCK SIZE = 1 pp PARSED from CURRENT_IRF_PINS.txt cost-push block header (no literal fallback);
+   percent->fraction bridge /100 (VISIBLE) => twin res_AU_PQ_NM impulse = 0.01
+   ⛔ production piQ Q1 +0.6649 %/q is printed as a DIAGNOSTIC ONLY: piQ is the AGGREGATE
+   GDP-deflator inflation (au_pac.mod:2341, composite w_pq_nm=0.6057 at :2115), NOT the
+   non-mining VA deflator, so it is NOT this twin object's counterpart.
+          alternative anchor pi_au Q1 = +0.3172 %/q, also parsed.
+
+baseline: T = 200 from 2026Q1 ; res_carry 'hosts' / window 12 / decay 1 ; trend true
+
+SOLVER FLOOR (derived, dynatol.f = 1.0e-09, K=1, two solves) = 2.0000e-09
+
+P1 -- res_AU_TP alone, Q1 innovation scale 1.0: 1 endogenous exceed the floor.
+     #1 AU_TP_GAP        max|Delta| = 1.0000e+00
+P1 PASS -- expected exactly {AU_TP_GAP}; any other mover falsifies the §Object item 1
+   refusal (AU_TP_GAP read by no equation).
+
+P3 -- ONE PASS at the bridged SHOCK SIZE (no response-normalisation).
+      unit-impulse base = +101.588130 (applied as a Q1 innovation to res_AU_PQ_NM) ; impulse applied = 0.01
+      predicted Q1 = impulse*base = +1.0158812964 ; achieved Q1 = +1.0158812964
+P3 PASS -- linearity |achieved - predicted| = 6.590e-13 (< 1e-8). Twin Q1 100*diff(log(AU_PQ_NM))
+      = +1.015881 %/q for production's own 1 pp shock.
+
+P2 -- res_AU_PQ_NM (scaled), Q1 innovation: 219 endogenous exceed the floor.
+     #1 AU_COE           max|Delta| = 1.6281e+01
+     #2 AU_KB            max|Delta| = 5.0711e+00
+     #3 AU_KB_NM         max|Delta| = 5.0711e+00
+     #4 AU_K             max|Delta| = 4.8637e+00
+     #5 AU_PQ            max|Delta| = 2.8427e+00
+P2 PASS -- expected >= 5 distinct movers (21 references, per ROW_5.1.md §Object).
+
+P4 -- twin CPI (AU_PQ headline, object-matched to pi_au) Q1-Q12 peak = +0.298235 %/q @Q1
+P4 PASS -- positive expected; negative would reproduce §1.-268's price-block phase defect.
+
+P9 -- DISCLOSURE, NOT A PASS. CORRECTED: the first build of this probe normalised on
+      production's piQ Q1 (+0.6649) and was WRONG -- piQ is the AGGREGATE GDP-deflator
+      inflation (au_pac.mod:2341; pQ_level at :2115 is a composite carrying w_pq_nm =
+      0.6057 on pQ_level_nm plus three other weighted terms), while the twin's AU_PQ_NM
+      is the counterpart of pQ_level_nm (:2211). Matching one to the other is an OBJECT
+      MISMATCH; it under-scaled every twin number by 0.6649. This run normalises on the
+      SHOCK SIZE (1 pp, percent-class per repin_irf.m:151, bridged /100 to the twin's
+      fraction-class residual), which needs no response identification at all.
+      (twin pi_au Q1 = +0.3172 %/q, printed for scale.)
+
+--------------------------------------------------------------------------------
+TWIN vs PRODUCTION (REGIME=0), cost-push eps_pQ_nm at PRODUCTION'S OWN shock size (1pp):
+--------------------------------------------------------------------------------
+yhat_au  prod peak   +0.0880 @Q5   Q1   +0.0060 | twin peak +0.080811 @Q19  Q1 +0.000061 | AU_Y_GAP*100 (fraction bridge)
+s_gap    prod peak   +1.2820 @Q3   Q1   +0.3170 | twin peak +0.003481 @Q2   Q1 +0.002982 | AU_S_GAP (no bridge)
+pi_au    prod peak   +0.3172 @Q1   Q1   +0.3172 | twin peak +0.298235 @Q1   Q1 +0.298235 | 100*diff(log(AU_PQ)), monetary_irf.m idiom
+pi_c     prod peak   +0.2463 @Q1   Q1   +0.2463 | twin peak +0.233402 @Q1   Q1 +0.233402 | AU_PI_C (no bridge)
+piQ      prod peak   +0.6649 @Q1   Q1   +0.6649 | twin peak +1.015881 @Q1   Q1 +1.015881 | OBJECT MISMATCH -- prod piQ is the AGGREGATE deflator (composite, w_pq_nm=0.6057); twin 100*diff(log(AU_PQ_NM)) is the NON-MINING one (= prod pQ_level_nm). NOT COMPARABLE; printed for scale only
+i_10y    prod peak   +0.0028 @Q25  Q1   -0.0000 | twin peak +0.003268 @Q4   Q1 +0.000000 | AU_I10Y_GAP (no bridge)
+i_au     prod peak   +0.0082 @Q4   Q1   -0.0000 | twin peak +0.006732 @Q4   Q1 +0.000000 | AU_I_GAP (no bridge)
+ln_C     prod peak   +0.0900 @Q5   Q1   +0.0000 | twin peak +0.126820 @Q26  Q1 +0.000002 | 100*log(AU_HH_COR) diff
+ln_IB    prod peak   -0.7270 @Q5   Q1   +0.0000 | twin peak -1.069247 @Q6   Q1 +0.000000 | 100*log(AU_IB_M+AU_IB_NM) diff
+ln_X     prod peak   -0.3950 @Q13  Q1   n/a (not published) | twin peak -0.011754 @Q11  Q1 +0.000276 | 100*log(AU_X) diff
+ln_M     prod peak   +0.0920 @Q18  Q1   n/a (not published) | twin peak +0.178985 @Q19  Q1 +0.000038 | 100*log(AU_M) diff
+
+P6 PASS -- shock_defs() identical to HEAD: 1 (n=8) ; shock_defs('equivalence') identical: 1 (n=11)
+
+P5 PASS -- mod_sha1 entry=737d70bf9331 exit=737d70bf9331 (expect 737d70bf9331...) ; dynare/ status clean: 1
+
+P8 PASS -- equivalence_legs.csv byte-identical (git status clean) : 1
+
+================================================================================
+CLASS SHOCKS PROBE (ROW 5.1, L43P): PASS -- P1=PASS P2=PASS P3=PASS P4=PASS P5=PASS P6=PASS P7=PASS P8=PASS (P9 disclosure)
