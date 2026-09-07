@@ -1,0 +1,12 @@
+var
+	AU_DLN_N1
+	AU_DLN_N2
+	AU_DLN_N3
+	AU_DPOP_BAR
+	AU_N
+	AU_N_HAT
+	AU_N_O
+	AU_N_TARGET
+	AU_YHAT_NM
+	pe_n_hat
+	pe_n_o;

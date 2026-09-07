@@ -33,7 +33,15 @@ root = fileparts(pwd);                                 % dd_twin/ (self-resolved
 repo = fileparts(root);                                % repo root
 REAL_REPO = repo;
 
-reportPath = fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', 'p38_twin_ugap_report_3_8A.txt');
+% ⛔⭐⭐ [row 3.8C, KEPT THROUGH THAT ROW'S REVERT AND DECLARED] THIS PATH WAS `..._3_8A.txt`
+% AND A RE-RUN OVERWROTE IT: 439 lines of the file `PROVISIONAL_RULINGS.md:108-126` cites at
+% :149/:326 (and STAGE_SPEC_3_8C_R22_BETA.md quotes) were replaced by a 195-line aborted run,
+% restored only by file copy from HEAD. THE CITATION WOULD STILL HAVE RESOLVED, TO DIFFERENT
+% NUMBERS -- the worst shape of this repo's dominant failure mode. The tag now names the RUN;
+% a dated evidence file is written only when one is asked for explicitly.
+reportTag  = getenv('P38_TWIN_TAG'); if isempty(reportTag), reportTag = 'LIVE'; end
+reportPath = fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', ...
+                      sprintf('p38_twin_ugap_report_%s.txt', reportTag));
 
 global M_ options_ %#ok<TLEV>
 cqStamp = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss'));
@@ -293,12 +301,22 @@ try
     eqTxt = fileread(fullfile(REAL_REPO, 'dd_twin', 'parity', 'equivalence_legs.csv'));
     eqLines = strsplit(eqTxt, newline);
     c5Q1 = containers.Map('KeyType', 'char', 'ValueType', 'double');
+    c5QN = containers.Map('KeyType', 'char', 'ValueType', 'double');
     for shN0 = shockList
         hit = eqLines(startsWith(eqLines, [shN0{1} ',unemployment_gap_pp,']));
         assert(numel(hit) == 1, 'p38_twin: C5 live row count for %s/unemployment_gap_pp = %d', shN0{1}, numel(hit));
         f = split(hit{1}, ',');
-        c5Q1(shN0{1}) = str2double(f{5});   % field 5 = twin (its own argmax value, field 6 = twin_q)
-        assert(str2double(f{6}) == 1, 'p38_twin: C5 assumed twin_q==1 for %s but read %s', shN0{1}, f{6});
+        c5Q1(shN0{1}) = str2double(f{5});   % field 5 = twin (its own argmax VALUE)
+        % ⛔⭐⭐ [row 3.8C, KEPT THROUGH THAT ROW'S REVERT] THIS LINE ASSERTED `twin_q == 1`, i.e.
+        % IT ASSUMED THE DEFECT THE PROBE WAS BUILT TO MEASURE -- row 3.8C's repair moved the
+        % twin's argmax off Q1 (to Q8 on both trend shocks) and the assert ABORTED the probe
+        % before it could measure the repair. ⇒ a probe built around a defect encodes that
+        % defect in its controls. The quarter is now READ from field 6 exactly as the value is
+        % read from field 5; the control is unchanged in strength (it still reproduces the
+        % battery's own number at the battery's own quarter, to 1e-6).
+        c5QN(shN0{1}) = str2double(f{6});   % field 6 = twin_q, READ not assumed
+        assert(isfinite(c5QN(shN0{1})) && c5QN(shN0{1}) >= 1, ...
+            'p38_twin: C5 could not read twin_q for %s (got %s)', shN0{1}, f{6});
     end
     % ⭐ RUN-3 AMENDMENT (§1.-336's own filed defect): P8 needs the CERTIFICATE's OWN path, which
     % `c5Q1` is NOT -- that map holds the TWIN's argmax value (field 5), the C5 reproduction target.
@@ -550,11 +568,12 @@ try
         cqrep('\n');
 
         % ---- C5: reproduction of AU_U_GAP@Q1 against equivalence_legs.csv (never typed) ----
-        c5errQ1 = abs(dv_UGAP(1) - c5Q1(shName));
+        c5q = c5QN(shName);                    % the quarter is READ (field 6), never assumed
+        c5errQ1 = abs(dv_UGAP(c5q) - c5Q1(shName));
         c5okQ1 = c5errQ1 < 1e-6;
-        if ~c5okQ1, allctrl = false; failNote = [failNote, sprintf('%s: C5 Q1 reproduction FAIL |diff|=%.3e; ', shName, c5errQ1)]; end %#ok<AGROW>
-        cqrep('C5 (Q1 reproduction, equivalence_legs.csv field 5, never typed): AU_U_GAP@Q1=%.15f vs %.15f (|diff|=%.3e) -- PASS=%d\n', ...
-            dv_UGAP(1), c5Q1(shName), c5errQ1, c5okQ1);
+        if ~c5okQ1, allctrl = false; failNote = [failNote, sprintf('%s: C5 argmax reproduction FAIL |diff|=%.3e; ', shName, c5errQ1)]; end %#ok<AGROW>
+        cqrep('C5 (argmax reproduction, equivalence_legs.csv fields 5/6, never typed): AU_U_GAP@Q%d=%.15f vs %.15f (|diff|=%.3e) -- PASS=%d\n', ...
+            c5q, dv_UGAP(c5q), c5Q1(shName), c5errQ1, c5okQ1);
         p7err = NaN;
         if strcmp(shName, 'eps_ustar')
             c5errQ6 = abs(dv_UGAP(6) - c5Q6_ugap);
