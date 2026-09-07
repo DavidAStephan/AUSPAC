@@ -20,9 +20,20 @@ S2 (the stamp) -- the gitignored sidecar dd_twin/model/consumption_joint_mce.PRO
     never FAIL -- a clean checkout has no sidecar and S1 is correct without it (the T1 clean-
     clone leg must stay green).
 S3 -- informational: this file's git hash-object vs HEAD's blob hash.
+S4 (row 4c-H1) -- the same form guard for consumption_joint_hyb.mod, when it exists.
+S5 (row 5.6f) -- pf_termpe.m's DERIVED half-life prose. Every number in its corrected
+    paragraph (band, host count, beta, the extreme hosts and their ec, the 20- and
+    40-quarter survivals, the all-ten band and its non-host count, the ec a 14-quarter
+    half-life would need) is
+    RE-DERIVED from the generated .mod's own PE_MCE_ recursion lines + twin_model_object.json
+    and compared AT THE PROSE'S OWN PRECISION. Nothing is typed twice -- a constant here
+    would pass by construction. Phase 6 re-estimates those ec speeds, so this is what makes
+    the corrected numbers safe to write down. Missing phrase = FAIL; no recursion line = SKIP.
 
 MATLAB-free. Exits 0 on PASS/WARN, 1 on FAIL.
 """
+import json
+import math
 import os
 import re
 import subprocess
@@ -45,6 +56,30 @@ FIN_DEFAULT_PAT = re.compile(r'FIN_DEFAULT\s*=\s*(true|false)\s*;')
 HYB = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_hyb.mod')
 HYB_SIDECAR = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_hyb.PRODUCER.txt')
 PE_MCE_PAT = re.compile(r'PE_MCE_')
+
+# ROW 5.6f (S5): the generated m=1 recursion, `PE_MCE_<H> = (1-<ec>)*<beta>*PE_MCE_<H>(+1) + ...`
+# -- build_joint_mce.m:171 writes it and SUBSTITUTES beta there, so the .mod text carries both the
+# ec parameter NAME and the beta VALUE. That is why S5 needs no constant of its own.
+PE_MCE_REC_PAT = re.compile(r'PE_MCE_(\w+)\s*=\s*\(1-(\w+)\)\*([0-9.]+)\*PE_MCE_\1\(\+1\)')
+WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven',
+         8: 'eight', 9: 'nine', 10: 'ten'}
+WORDNUM = {v: k for k, v in WORDS.items()}
+TERMPE = os.path.join(REPO, 'dd_twin', 'model', 'pf_termpe.m')
+TWINOBJ = os.path.join(REPO, 'dd_twin', 'aux', 'twin_model_object.json')
+
+
+def flatten_comment(src):
+    """pf_termpe.m's header comment as ONE line: strip the leading `%` and collapse whitespace,
+    so a claim that wraps across comment lines still matches a single regex."""
+    out = []
+    for ln in src.split('\n'):
+        t = ln.lstrip()
+        if not t.startswith('%'):
+            if out:
+                break
+            continue
+        out.append(t[1:].strip())
+    return re.sub(r'\s+', ' ', ' '.join(out))
 
 
 def derive_disk_form(txt):
@@ -139,11 +174,17 @@ def main():
     print(f"  S3 (informational) HEAD blob hash  : {head_hash}")
 
 
-    # S4 (row 4c-H1, ADDITIVE ONLY) -- the HYBRID generator's own form guard. Fires only if
-    # consumption_joint_hyb.mod exists. Deliberately does NOT touch `fail` / `verdict` above:
-    # Check MF's verdict is on consumption_joint_mce.mod, the file of record, and this stage's
-    # spec is explicit that S1/S2/S3 and the final verdict line stay untouched. S4 prints its
-    # own PASS/FAIL/SKIPPED line as a separate, additive statement.
+    # S4 (row 4c-H1) -- the HYBRID generator's own form guard. Fires only if
+    # consumption_joint_hyb.mod exists, and prints its own PASS/FAIL/SKIPPED line.
+    # ⛔ [CORRECTED 2026-09-07, ladder row 5.6f, register §1.-354 — the comment here was FALSE
+    # about this file's own code] it read: "Deliberately does NOT touch `fail` / `verdict`
+    # above: Check MF's verdict is on consumption_joint_mce.mod, the file of record ...". The
+    # code below DOES set `fail = True` on an S4 failure, so a hybrid failure DOES carry Check
+    # MF to FAIL and exit 1. The claim is false on the only branch where it means anything, and
+    # that branch has never fired (S4 has passed since 4c-H1), which is why nothing caught it.
+    # ⚖ WHICH OF THE TWO IS RIGHT IS A DESIGN QUESTION, NOT A FACT, so 5.6f corrects the
+    # SENTENCE and changes no behaviour: whether an S4 failure should be advisory (matching the
+    # withdrawn text) or blocking (matching the code) is filed as ladder row 5.6h.
     print()
     if os.path.isfile(HYB):
         print('S4 (row 4c-H1, additive) -- consumption_joint_hyb.mod HYBRID form guard:')
@@ -185,12 +226,105 @@ def main():
             print(f"S4 (hybrid form guard): {s4_verdict} \u2014 {'; '.join(s4_reasons)}")
         else:
             print(f"S4 (hybrid form guard): {s4_verdict} \u2014 consumption_joint_hyb.mod is "
-                  f"Form-A + PAC-rewrite-free, ADDITIVE ONLY (does not affect Check MF's verdict below)")
+                  f"Form-A + PAC-rewrite-free; an S4 FAILURE DOES carry Check MF to FAIL "
+                  f"(row 5.6f: the 'additive only' wording was false about the code)")
     else:
         print('S4 (row 4c-H1, additive): SKIPPED -- consumption_joint_hyb.mod does not exist '
               '(a clean checkout, or before this stage builds one)')
         s4_state = 'SKIPPED'   # ROW 4c-H3 (E5a): SKIPPED stays exit 0 -- the T1 clean-clone leg
                                # must stay green (S2's precedent).
+
+    # ------------------------------------------------------------------------------------
+    # S5 (ladder row 5.6f, 2026-09-07, register §1.-354) -- pf_termpe.m's DERIVED HALF-LIFE
+    # PROSE. §1.-350 measured that pf_termpe.m:21-27 asserted a band ("4 to 14 quarters", "13 %
+    # of itself 40 quarters earlier") that the compiled model cannot produce. Correcting the
+    # sentence is not enough: PHASE 6 RE-ESTIMATES the very `ec` speeds the band is made of, so
+    # a corrected number typed into a comment is the same defect one vintage later. S5 makes it
+    # a CHECKED claim -- every number in that paragraph is re-derived here, from the same three
+    # sources build_joint_mce.m itself uses (the GENERATED .mod's own recursion lines, the
+    # twin model object's ec values, and the beta SUBSTITUTED into that text), and compared at
+    # THE PROSE'S OWN PRECISION. Nothing is typed twice: a constant in this file would pass by
+    # construction, which is the trap. Contributes to Check MF's verdict.
+    print()
+    print('S5 (row 5.6f, additive) -- pf_termpe.m DERIVED half-life band vs the compiled model:')
+    rec = PE_MCE_REC_PAT.findall(txt)
+    if not rec:
+        print('  S5: SKIPPED -- no PE_MCE_ recursion line in the .mod (a clean checkout, or a '
+              'form without the m=1 rewrite); S1-S4 stand alone')
+        s5_state = 'SKIPPED'
+    elif not os.path.isfile(TWINOBJ):
+        print(f'  S5: SKIPPED -- {os.path.relpath(TWINOBJ, REPO)} absent (run export_twin_model_object)')
+        s5_state = 'SKIPPED'
+    else:
+        pv = {q['name']: q['value'] for q in json.load(open(TWINOBJ, encoding='utf-8'))['param']}
+        hl = {}          # host -> (ec name, ec, beta, aa, half-life)
+        for host, ecn, bet in rec:
+            ec, beta = pv[ecn], float(bet)
+            aa = (1.0 - ec) * beta
+            hl[host] = (ecn, ec, beta, aa, math.log(2.0) / (-math.log(aa)))
+        order = sorted(hl, key=lambda h: hl[h][4])
+        fast, slow = order[0], order[-1]
+        aa_slow = hl[slow][3]
+        beta = hl[slow][2]
+        allec = sorted((v for k, v in pv.items() if 'ecm_pac' in k))
+        alltop = math.log(2.0) / (-math.log((1.0 - allec[0]) * beta))
+        prose = flatten_comment(open(TERMPE, encoding='utf-8').read())
+        s5_fail, s5_reasons = False, []
+
+        def claim(tag, pat, derived, what):
+            # compare at THE PROSE'S precision: the quoted string decides the rounding, never
+            # a constant here. A missing anchor is a FAIL -- the guarded sentence is the object.
+            nonlocal s5_fail
+            m = re.search(pat, prose)
+            if not m:
+                s5_fail = True
+                s5_reasons.append(f'{tag}: the guarded phrase is GONE from pf_termpe.m ({what})')
+                print(f'  ! {s5_reasons[-1]}')
+                return
+            for g, d in zip(m.groups(), derived):
+                if g.isalpha():                      # the prose spells small counts as words
+                    ok = WORDNUM.get(g.lower()) == int(round(d))
+                    got = WORDS[int(round(d))] if int(round(d)) in WORDS else f'{d:g}'
+                else:
+                    dec = len(g.split('.')[1]) if '.' in g else 0
+                    ok, got = f'{d:.{dec}f}' == g, f'{d:.{dec}f}'
+                if not ok:
+                    s5_fail = True
+                    s5_reasons.append(f'{tag}: prose says {g}, model gives {got} ({what})')
+                    print(f'  ! {s5_reasons[-1]}')
+                    return
+            print(f'  + {tag} PASS: {what} = {", ".join(m.groups())}')
+
+        claim('S5a', r'DERIVED BAND \[([0-9.]+), ([0-9.]+)\] quarters',
+              (hl[fast][4], hl[slow][4]), 'half-life band over the MCE hosts, quarters')
+        claim('S5b', r'across the (six|seven|eight|nine|ten|\d+) MCE hosts at beta = ([0-9.]+)',
+              (len(hl), beta), 'host count and beta')
+        claim('S5c', r'fastest ' + re.escape(fast) + r', ec = ([0-9.]+); slowest '
+              + re.escape(slow) + r', ec = ([0-9.]+)', (hl[fast][1], hl[slow][1]),
+              f'the extreme hosts are {fast} / {slow}, and their ec')
+        claim('S5d', r'retains ([0-9.]+) % of a terminal error 40 quarters earlier',
+              (100.0 * aa_slow ** 40,), 'slowest host, survival at 40 quarters, %')
+        claim('S5e', r'([0-9.]+) % of it 20 quarters earlier',
+              (100.0 * aa_slow ** 20,), 'slowest host, survival at 20 quarters, %')
+        claim('S5f', r'(four|five|three|two|one|\d+) of the six retain under 1 % at 20 quarters',
+              (sum(1 for h in hl if 100.0 * hl[h][3] ** 20 < 1.0),),
+              'hosts under 1 % at 20 quarters')
+        claim('S5g', r'the band tops out\s+at ([0-9.]+) q',
+              (alltop,), 'slowest of ALL ten au_ecm_pac_*, half-life in quarters')
+        claim('S5i', r'across all (\w+) au_ecm_pac_\* \((\w+) of which are no longer MCE hosts\)',
+              (len(allec), len(allec) - len(hl)),
+              'au_ecm_pac_* declared, and how many are no longer MCE hosts')
+        claim('S5h', r'a 14-quarter\s+half-life needs ec = ([0-9.]+)',
+              (1.0 - 2.0 ** (-1.0 / 14.0) / beta,), 'ec a 14-quarter half-life would need')
+
+        s5_state = 'FAIL' if s5_fail else 'PASS'
+        if s5_fail:
+            fail = True
+            reasons.append('S5 pf_termpe prose FAIL: ' + '; '.join(s5_reasons))
+        print(f"S5 (pf_termpe derived band): {s5_state} \u2014 "
+              + ('; '.join(s5_reasons) if s5_reasons
+                 else f'all 9 numbers in pf_termpe.m:21-68 re-derive from the compiled model '
+                      f'({len(hl)} hosts, beta {beta})'))
 
     verdict = 'FAIL' if fail else 'PASS'
     print()

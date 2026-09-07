@@ -18,13 +18,54 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 %
 %     PE* = ec*g / (1 - (1-ec)*beta)
 %
-% and a wrong terminal value decays backward at (1-ec)*beta per quarter, which at
-% beta = 0.98 and the twin's own estimated speeds is slow — half-lives of 4 to 14
-% quarters, so at the slow end a terminal error is still 13% of itself 40 quarters
-% earlier. MEASURED at §1.-81 on the converged T=80 path: every one of the ten PE states
-% is dragged essentially to zero by its own terminal quarter (|PE_T - PE*|/|PE*| between
-% 0.89 and 1.18 across the ten hosts), so the mis-specification is real and visible
-% inside the window, not confined to the last few quarters.
+% and a wrong terminal value decays backward at (1-ec)*beta per quarter.
+%
+% ⛔ [SUPERSEDED 2026-08-24 by commit 764c55ae (§1.-157); CAUGHT 2026-09-07, ladder row 5.6f,
+% register §1.-354] this sentence continued: "which at beta = 0.98 and the twin's own estimated
+% speeds is slow — half-lives of 4 to 14 quarters, so at the slow end a terminal error is still
+% 13% of itself 40 quarters earlier."
+%
+% ⭐⭐ IT WAS TRUE WHEN IT WAS WRITTEN. At cdcb0908 (2026-08-21, §1.-81) this file's own
+% consumption_joint_mce.mod carried TEN PE hosts on the twin's ESTIMATED ec speeds, whose
+% slowest was au_ecm_pac_g = 0.0283618. That band is [4.26, 14.15] quarters and the slow end
+% keeps 14.1 % of a terminal error over forty quarters — "4 to 14", and 13 % for 14.1 %.
+% It stopped being true at 764c55ae, which RE-PINNED the ec speeds to production's values and
+% cut the host set from ten to six IN ONE COMMIT. Nothing re-read this paragraph for three
+% weeks; §1.-350's terminal-window probe is what finally compared it to the model.
+% ⭐ THE RE-PIN WAS A FACTOR-OF-THREE MOVE AT THE SLOW END, NOT A NUDGE: on today's parameters
+% a 14-quarter half-life needs ec = 0.028882, which is below EVERY live ec, and even across all
+% ten au_ecm_pac_* (four of which are no longer MCE hosts) the band tops out at 9.989 q. So the
+% old band cannot be recovered by a re-count of hosts — it needs the old SPEEDS.
+% ⚠ SO THE DEFECT IS NOT A SLIP IN THE ARITHMETIC — IT IS THAT A CORRECT SENTENCE WENT ON
+% STANDING AFTER THE NUMBERS UNDER IT MOVED, which is the failure mode CLAUDE.md names as this
+% project's dominant one. That is why the replacement below is CHECKED rather than merely
+% corrected: PHASE 6 RE-ESTIMATES THESE SAME ec SPEEDS, so a fresh constant typed here would
+% be one re-pin away from repeating it exactly.
+%
+% ⭐ WHAT IT ACTUALLY IS. NEVER TYPED TWICE: CHECK MF's S5 (check_mce_form.py) re-derives this
+% band from the GENERATED consumption_joint_mce.mod's own PE_MCE_ recursion lines and FAILS if
+% the numbers written here drift from it — which is what makes them safe to write down at all
+% while Phase 6 re-estimates the very ec speeds they are made of.
+%
+%     half-life = ln(2) / (-ln((1-ec)*beta))   —   DERIVED BAND [0.871, 5.722] quarters
+%
+% across the six MCE hosts at beta = 0.98 (fastest AU_IH, ec = 0.5397; slowest AU_IB_NM,
+% ec = 0.0960), so the slow end retains 0.787 % of a terminal error 40 quarters earlier, and
+% 8.87 % of it 20 quarters earlier; four of the six retain under 1 % at 20 quarters.
+%
+% ⚠ THE RE-PIN ALSO SHORTENED THE REACH, AND WHAT THAT COSTS §1.-81 IS NOT SETTLED HERE.
+% MEASURED at §1.-81 on the converged T=80 path: every one of the ten PE states is dragged
+% essentially to zero by its own terminal quarter (|PE_T - PE*|/|PE*| between 0.89 and 1.18
+% across the ten hosts), so the mis-specification is real and visible inside the window, not
+% confined to the last few quarters. THAT MEASUREMENT WAS SOUND AT ITS VINTAGE and is not
+% touched. What changed is the OTHER half of the argument: at [4.26, 14.15] q an error at T
+% still carried into the middle of the window, and at [0.871, 5.722] q it does not.
+% ⛔ AND "REACH" HERE IS ONLY THE RECURSION'S OWN EIGENVALUE (1-ec)*beta — a PE error also
+% reaches the window through the LEVEL equations the host feeds, which this arithmetic cannot
+% see. So how far inside the window an error of §1.-81's SIZE is actually visible under the
+% re-pinned speeds is OPEN, filed as ladder row 5.6g, and asserted in neither direction here.
+% ⚠ [VINTAGE] "ten PE states" is §1.-81's host count. The live build_joint_mce rewrites SIX
+% (derived, consumption_joint_mce.mod); the 0.89-1.18 ratio has not been re-measured on them.
 %
 % ⚠ WHAT IT IS *NOT*. It is NOT why the 2T solve failed — that was an absolute
 % convergence wall below the double-precision floor (`pf_solve_twin`'s header). §1.-80
