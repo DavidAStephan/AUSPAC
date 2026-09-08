@@ -41,7 +41,10 @@ frep('TWIN .mod: git hash-object = %s\n', strtrim(twh));
 % ---- THE RULED BAND (BAND_PROPOSAL.md §4, ruled 2026-08-24) — typed ONCE, here, and echoed ----
 LX_CERT = log(1 + 0.07);  DQ_CERT = 1;      % B-STRICT: the certificate band
 LX_CHAIN= log(1 + 0.36);  DQ_CHAIN= 8;      % B-CHAIN : diagnostic only
-NEGL = 1e-2; NEGL_ESC = 5e-2; PHQ = 0.95;   % P40 C2/C3, unchanged
+NEGL = negl_floor(); NEGL_ESC = 5e-2; PHQ = 0.95;   % P40 C2/C3, value unchanged; the floor is
+% now READ from dd_twin/parity/negl_floor.m (row KE2, §1.-378) rather than typed -- it was typed in
+% THREE files and row KE2 was about to add four more, which is the typed-constant defect this
+% session paid for at C-H9's vintage literal and pf_termpe's 1e-6.
 KNIFE = 0.95;                               % ladder row 0.7: the KNIFE-EDGE lobe ratio = the §1.-299 clause-3(b) number. PRINTS ONLY.
 frep('\nTHE RULED BAND: CERTIFICATE = sign exact & |dq| <= %d & |ln(twin/cert)| <= %.4f (=7 %%)\n', DQ_CERT, LX_CERT);
 frep('                DIAGNOSTIC  = sign exact & |dq| <= %d & |ln(twin/cert)| <= %.4f (=36 %%) -> NEAR(chain)\n', DQ_CHAIN, LX_CHAIN);

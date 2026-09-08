@@ -415,8 +415,12 @@ for L = 1:size(legs,1)
     cr1 = legs{L,3}; cq1 = legs{L,4}; cr2 = legs{L,5};
     rel1 = abs(pk - cr1) / abs(cr1);
     rel2 = abs(pk - cr2) / abs(cr2);
-    s1ok = pk ~= 0 && sign(pk) == sign(cr1);
-    s2ok = pk ~= 0 && sign(pk) == sign(cr2);
+    [s1ok, sc_h1] = sign_wall(pk, cr1);
+    if ~sc_h1, frep('   ⚠ SIGN NOT SCORED: certified peak %+.6g is below the harness floor %.0e — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)\n', cr1, negl_floor()); end
+
+    [s2ok, sc_h2] = sign_wall(pk, cr2);
+    if ~sc_h2, frep('   ⚠ SIGN NOT SCORED: certified peak %+.6g is below the harness floor %.0e — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)\n', cr2, negl_floor()); end
+
     sok_all(L) = s1ok && s2ok;
     if isnan(cq1)
         frep('  %-15s %+8.4f %-4s     %+8.4f       %8.4f %-6s %+8.4f       %8.4f %-6s\n', ...

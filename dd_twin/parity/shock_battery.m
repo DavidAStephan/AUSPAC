@@ -215,7 +215,8 @@ S = shock_defs();
 
 % ============================================================ the run
 BAND    = 1e-2;     % the RETAINED reference band — printed, no longer a flag (§1.-120)
-NEGL    = 1e-2;     % C3: certified peaks below this are CERT-NEGLIGIBLE (no sign flag)
+NEGL    = negl_floor();   % C3: certified peaks below this are CERT-NEGLIGIBLE (no sign flag).
+                    % READ from dd_twin/parity/negl_floor.m (row KE2, §1.-378), no longer typed.
 NEGL_ESC= 5e-2;     % C3: ... unless the TWIN peaks above this, which ESCALATES to a finding
 PHQ     = 0.95;     % C2: a certified peak in the last 5 % of the horizon => PHASE UNAVAILABLE
 

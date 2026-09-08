@@ -101,7 +101,9 @@ for k = 1:size(legs,1)
         frep('  %-10s %+8.6f @Q%-3d      (no certified line)\n', legs{k,1}, tp, iq);
         continue
     end
-    sgn = sign(tp) == sign(cert(ix).peak) && tp ~= 0;
+    [sgn, sc_g] = sign_wall(tp, cert(ix).peak);
+    if ~sc_g, frep('   ⚠ SIGN NOT SCORED: certified peak %+.6g is below the harness floor %.0e — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)\n', cert(ix).peak, negl_floor()); end
+
     frep('  %-10s %+8.6f @Q%-3d      %+8.4f @Q%-3d      %s\n', ...
          legs{k,1}, tp, iq, cert(ix).peak, cert(ix).q, string(sgn));
     if strcmp(legs{k,1}, 'yhat_au')

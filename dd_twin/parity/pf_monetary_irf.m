@@ -250,7 +250,9 @@ for L = 1:size(legs,1)
     cr = legs{L,3}; cq = legs{L,4}; c2 = legs{L,5};
     rel  = abs(pk - cr) / abs(cr);
     rel2 = abs(pk - c2) / abs(c2);
-    sok  = pk ~= 0 && sign(pk) == sign(cr);
+    [sok, sc_pf] = sign_wall(pk, cr);
+    if ~sc_pf, frep('   ⚠ SIGN NOT SCORED: certified peak %+.6g is below the harness floor %.0e — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)\n', cr, negl_floor()); end
+
     wok  = sok && rel < BAND_PF;          % REPORTED only since §1.-120
     if ~wok, nmiss = nmiss + 1; end
     if ~sok, t1_ok = false; end           % TIER 1 STRUCTURAL: the sign leg still BLOCKS

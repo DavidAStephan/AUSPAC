@@ -12,6 +12,8 @@ pre-stage state) against the live file, and classifies every leg whose `t1b_sign
 
   1 -> 0, label INVERTED            CLAUSE-3(b) KILL          (the §1.-299 refinement's own trigger)
   1 -> 0, label LOBE-ORDER          pinned OPEN, NOT a kill   (clause 3(b) first sentence)
+  1 -> 0, |twin| < NEGL BOTH sides  knife-edge, NOT a kill      (row KE2: the sign flipped
+                                    between two rounding errors; BOTH-sides closes the loophole)
   1 -> 0, label T1b-NEGL            left the scored set, NOT a kill (row KE1: production says
                                     nothing happens -- certified |peak| < NEGL = 1e-2)
   0 -> 1                            IMPROVEMENT (TOWARD)      obliges a pin re-note, never a kill
@@ -37,6 +39,27 @@ REPO = os.path.dirname(ROOT)
 CSV = os.path.join(ROOT, 'parity', 'biphasic_legs.csv')
 PIN = os.path.join(HERE, 'equivalence_pin.txt')
 REL = 'dd_twin/parity/biphasic_legs.csv'
+
+
+# ⚠ READ THE FLOOR FROM THE SINGLE SOURCE, never typed here. dd_twin/parity/negl_floor.m is the one
+# definition; this PARSES it, so the two cannot drift apart silently. Refuses rather than guesses.
+def _negl_floor():
+    p = os.path.join(ROOT, 'parity', 'negl_floor.m')
+    m = re.search(r'^\s*v\s*=\s*([0-9.eE+-]+)\s*;', open(p).read(), re.M)
+    if not m:
+        raise SystemExit('clause3_scan: cannot read the floor from %s -- refusing to guess' % p)
+    return float(m.group(1))
+
+
+NEGL = _negl_floor()
+
+
+def _both_negligible(o, n):
+    """True when |twin at the certified peak| is below the floor BEFORE *and* AFTER."""
+    try:
+        return abs(float(o['twin_at_cert_peak'])) < NEGL and abs(float(n['twin_at_cert_peak'])) < NEGL
+    except (TypeError, ValueError, KeyError):
+        return False
 
 
 def rows(text):
@@ -109,6 +132,22 @@ def main():
                 kills.append(k)
             elif 'LOBE-ORDER' in lab:
                 print(line + '   => lobe-order switch, pinned OPEN -- NOT a kill')
+            elif _both_negligible(o, n):
+                # ⭐⭐⭐ THE TWIN-SIDE KNIFE-EDGE (row KE2, §1.-378). §1.-377 refused a twin-side
+                # floor because "drive a leg to zero and it can never be killed". That loophole is
+                # real for a floor on the AFTER value alone. It is CLOSED by requiring BOTH sides:
+                # a stage cannot manufacture its own exemption, because the BEFORE value is HEAD's
+                # and no stage can change it. A collapse from material to negligible leaves BEFORE
+                # material, so a flip on the next stage is still killable.
+                # ⚠ RESIDUAL, STATED: a TWO-STEP evasion survives -- collapse a leg in one stage
+                # (no flip, no kill), flip it in the next (both sides now negligible). Not free:
+                # step 1 degrades the magnitude verdict and moves the TOTALGAP / INSIDE ratchets,
+                # which are separately guarded. Recorded rather than claimed away.
+                # ⭐ THIS IS ROW 3.1's CASE: eps_g/real_exchange_rate_pct -0.000752 -> +0.00504
+                # against cert -0.1276 -- a stage reverted on a flip between two rounding errors.
+                print(line + '   => KNIFE-EDGE, NOT a kill: |twin@certQ| below the floor %.0e on '
+                             'BOTH sides (%s -> %s)' % (NEGL, (o['twin_at_cert_peak'] or '?')[:11],
+                                                        (n['twin_at_cert_peak'] or '?')[:11]))
             elif 'T1b-NEGL' in lab:
                 # ⭐ THE LEG LEFT THE SIGN-SCORED SET (row KE1, §1.-377). Its CERTIFIED peak is below
                 # equivalence_battery.m's own NEGL = 1e-2, i.e. production says nothing happens, and

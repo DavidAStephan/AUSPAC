@@ -207,7 +207,9 @@ frep('  reverts by Q%d                     : %s (|Q%d| = %.2e vs peak %.2e)\n', 
 
 % ------------------------------------------------------------------- the walls
 rel = abs(twin_peak - ll_lnC_peak) / abs(ll_lnC_peak);
-sign_ok = sign(twin_peak) == sign(ll_lnC_peak) && twin_peak ~= 0;
+[sign_ok, sc_P1] = sign_wall(twin_peak, ll_lnC_peak);
+    if ~sc_P1, frep('   ⚠ SIGN NOT SCORED: certified peak %+.6g is below the harness floor %.0e — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)\n', ll_lnC_peak, negl_floor()); end
+
 
 frep('\n--- §6 PROVISIONAL WALLS (twin-R0 vs ll-R0: 1e-2 relative on peak, sign and peak\n');
 frep('    quarter exact). NEVER tuned toward; every miss disclosed. ---\n');
@@ -222,7 +224,9 @@ if twin_peak_q ~= ss_lnC_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
 
 % --- second leg: business investment.
 relB = abs(twin_IB_peak - ll_lnIB_peak) / abs(ll_lnIB_peak);
-signB_ok = twin_IB_peak ~= 0 && sign(twin_IB_peak) == sign(ll_lnIB_peak);
+[signB_ok, sc_P4] = sign_wall(twin_IB_peak, ll_lnIB_peak);
+    if ~sc_P4, frep('   ⚠ SIGN NOT SCORED: certified peak %+.6g is below the harness floor %.0e — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)\n', ll_lnIB_peak, negl_floor()); end
+
 frep('\nTWIN R0 business investment (AU_IB_M + AU_IB_NM):\n');
 frep('  peak %+.6f %% @Q%d against a certified ln_IB peak of %+.4f %%\n', ...
      twin_IB_peak, twin_IB_peak_q, ll_lnIB_peak);
@@ -241,7 +245,9 @@ irf_IH = 100*(log(sim1.AU_IH(rng_sim).data) - log(sim0.AU_IH(rng_sim).data));
 [~, iqh] = max(abs(irf_IH));
 twin_IH_peak = irf_IH(iqh); twin_IH_peak_q = iqh;
 relH = abs(twin_IH_peak - ll_lnIH_peak) / abs(ll_lnIH_peak);
-signH_ok = twin_IH_peak ~= 0 && sign(twin_IH_peak) == sign(ll_lnIH_peak);
+[signH_ok, sc_P6] = sign_wall(twin_IH_peak, ll_lnIH_peak);
+    if ~sc_P6, frep('   ⚠ SIGN NOT SCORED: certified peak %+.6g is below the harness floor %.0e — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)\n', ll_lnIH_peak, negl_floor()); end
+
 frep('\nTWIN R0 dwelling investment (AU_IH):\n');
 frep('  peak %+.6f %% @Q%d against a certified ln_IH peak of %+.4f %%\n', ...
      twin_IH_peak, twin_IH_peak_q, ll_lnIH_peak);
@@ -264,7 +270,9 @@ infl1  = [irf_PQ(1); diff(irf_PQ)];      % %/q inflation deviation
 [~, iqp] = max(abs(infl1));
 twin_pi_peak = infl1(iqp); twin_pi_peak_q = iqp;
 relP = abs(twin_pi_peak - ll_piau_peak) / abs(ll_piau_peak);
-signP_ok = twin_pi_peak ~= 0 && sign(twin_pi_peak) == sign(ll_piau_peak);
+[signP_ok, sc_P8] = sign_wall(twin_pi_peak, ll_piau_peak);
+    if ~sc_P8, frep('   ⚠ SIGN NOT SCORED: certified peak %+.6g is below the harness floor %.0e — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)\n', ll_piau_peak, negl_floor()); end
+
 frep('\nTWIN R0 prices (AU_PQ, a CPI host — object mismatch vs production''s VA deflator):\n');
 frep('  inflation peak %+.6f %%/q @Q%d against a certified pi_au peak of %+.4f %%/q @Q%d\n', ...
      twin_pi_peak, twin_pi_peak_q, ll_piau_peak, ll_piau_q);
