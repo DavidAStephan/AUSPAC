@@ -12,6 +12,8 @@ pre-stage state) against the live file, and classifies every leg whose `t1b_sign
 
   1 -> 0, label INVERTED            CLAUSE-3(b) KILL          (the §1.-299 refinement's own trigger)
   1 -> 0, label LOBE-ORDER          pinned OPEN, NOT a kill   (clause 3(b) first sentence)
+  1 -> 0, label T1b-NEGL            left the scored set, NOT a kill (row KE1: production says
+                                    nothing happens -- certified |peak| < NEGL = 1e-2)
   0 -> 1                            IMPROVEMENT (TOWARD)      obliges a pin re-note, never a kill
   already 0, INVERTED, ratio>=0.95  knife-edge (row 0.7)      pinned OPEN with both lobes' numbers
 
@@ -107,6 +109,14 @@ def main():
                 kills.append(k)
             elif 'LOBE-ORDER' in lab:
                 print(line + '   => lobe-order switch, pinned OPEN -- NOT a kill')
+            elif 'T1b-NEGL' in lab:
+                # ⭐ THE LEG LEFT THE SIGN-SCORED SET (row KE1, §1.-377). Its CERTIFIED peak is below
+                # equivalence_battery.m's own NEGL = 1e-2, i.e. production says nothing happens, and
+                # that file's VERDICT already withholds the tier-1 flag for it. Without this branch
+                # the 1 -> 0 transition would fall to the catch-all below and KILL -- which is how a
+                # stage could be reverted on a leg whose certified response is 0.0004.
+                print(line + '   => NO LONGER SIGN-SCORED (certified peak below the harness\'s own '
+                             'negligibility floor) -- NOT a kill')
             else:
                 print(line + '   => ⛔ CLAUSE-3 KILL (sign flip AWAY, no qualification applies)')
                 kills.append(k)

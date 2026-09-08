@@ -643,12 +643,39 @@ r.cross = r.fragile && (any(r.gain == '1') || any(r.gain == '2'));
 % token or row of equivalence_legs.csv. Whether tier 1 should BECOME T1b is a metric change and is
 % NOT taken: the trigger to revisit is stated in §1.-167 — when the residual DEFECTs are all
 % LOBE-ORDER, the label is doing the scoring anyway and the change becomes free.
-if ~m.ph_un && ~isnan(m.cert) && m.cert ~= 0 && m.cq >= 1 && m.cq <= numel(x)
+% ⭐⭐⭐ THE SIGN TEST INHERITS THIS FUNCTION'S OWN NEGLIGIBILITY FLOOR (row KE1, 2026-09-08,
+% register §1.-377). Until now `r.t1b` was a RAW SIGN COMPARISON whose only guard was EXACTLY zero:
+% +1e-9 passed, -1e-9 was a clause-3 kill. Meanwhile this same file sets NEGL = 1e-2 at :44 and
+% computes `m.negl = abs(cref) < NEGL` at :180 -- the certified peak is so small that PRODUCTION
+% SAYS NOTHING HAPPENS -- and the VERDICT already honours it (those legs carry no tier-1 flag).
+% ⛔ SO ONE FUNCTION WAS APPLYING THE FLOOR TO ITS VERDICT AND WITHHOLDING IT FROM THE FIELD THE
+% KILL CLAUSE READS. Measured: ten legs, certified peaks 3.7e-04 .. 6.6e-03, four of them sitting
+% at t1b_sign_ok = 1 with NO label, so a flip hit clause 3's CATCH-ALL kill -- a whole stage
+% reverted on a leg where production's own response is 0.0004.
+% ⛔ CERT SIDE ONLY, AND THAT IS THE POINT: `m.negl` reads the CERTIFIED path, which no twin change
+% can move, so there is NO LOOPHOLE. A TWIN-side floor would create one -- drive a leg to zero and
+% it can never be killed -- and is deliberately NOT built here (filed as a ruling question).
+if ~m.ph_un && ~isnan(m.cert) && m.cert ~= 0 && m.cq >= 1 && m.cq <= numel(x) && ~m.negl
     r.t1b_val = x(m.cq);
     r.t1b     = (r.t1b_val ~= 0) && (sign(r.t1b_val) == sign(m.cert));
     r.t1b_ok  = true;
+elseif m.negl
+    % The leg LEAVES the sign-scored set. The label is set here, OUTSIDE the tier-1 guard below,
+    % because a negligible leg by construction does NOT miss tier 1 -- so `T1b-NA` is unreachable
+    % for it and the label would stay empty, which is precisely the state that hits clause 3's
+    % catch-all. clause3_scan.py recognises T1b-NEGL explicitly.
+    r.t1b_val = x(min(max(m.cq,1),numel(x)));
+    r.t1b     = false;
+    r.t1b_ok  = false;
+    r.t1lab   = 'T1b-NEGL';
 end
-if ~isempty(m.need) && any(m.need == '1')
+% ⚠ T1b-NEGL MUST SURVIVE THIS GUARD (row KE1, found by its own prediction K1 missing 4 of 10).
+% Four negligible legs DO miss tier 1 (tiers_missed = 13), so this block fired and overwrote
+% T1b-NEGL with T1b-NA -- benign today, because those legs sit at 0 and a kill needs 1 -> 0, but a
+% LIVE HAZARD one step removed: a 0 -> 1 improvement followed by a 1 -> 0 would carry T1b-NA into
+% clause 3's CATCH-ALL and kill spuriously. The negligibility label is the more specific fact and
+% wins.
+if ~isempty(m.need) && any(m.need == '1') && ~strcmp(r.t1lab, 'T1b-NEGL')
     if ~r.t1b_ok,    r.t1lab = 'T1b-NA';
     elseif r.t1b,    r.t1lab = 'LOBE-ORDER';
     else,            r.t1lab = 'INVERTED';

@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).
 Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag: see the .done token that lists this report (no tag is typed here -- verifier (b), L38C).
-run stamp: 2026-09-08 15:02:39
+run stamp: 2026-09-08 16:51:50
 
 PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).
 
@@ -9,7 +9,7 @@ C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
          of consumption_joint_mce.mod : true
    (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : true
    (iii) sidecar reads FORM fin-OFF : true
-         sidecar: PRODUCER hyb_monetary_irf | FORM fin-OFF | SOURCE mod_sha1 f0d889d0778b | ANCHOR off | built 2026-09-08T15:02:39
+         sidecar: PRODUCER hyb_monetary_irf | FORM fin-OFF | SOURCE mod_sha1 f0d889d0778b | ANCHOR off | built 2026-09-08T16:51:50
    SEEN TO FAIL (EXECUTED at row 4c-H7, probes/h7_ch8_negative_report.txt): perturbing the
    equation-append anchor (build_joint_mce.m:209) makes (i) report FALSE and SILENTLY --
    107186 bytes against the tracked 108115, no error at all.
@@ -122,7 +122,7 @@ C-H3 (the ratchet is SEEN TO FAIL): synthetic [-1 -0.5 1.05] -> ratio 1.050000 -
    C-H3 : true
 
 FX_Q1_POS_PIN reader (per-line startsWith('HY '), never the PF substring regexp):
-   51 comment lines skipped, live rows found = 3, live HY rows = 1
+   63 comment lines skipped, live rows found = 3, live HY rows = 1
 FX_Q1_POS_PIN: HOLDS -- irf.S(1) = -3.455935e-02 within pinned -3.455935e-02 +/- tol 1.594e-09
 
    RE-PIN: NOT ARMED for fx_q1_pos_pin.txt -- pinned -3.455934765016e-02 held, measured -3.455934765016e-02. Arm with DD_TWIN_REPIN="fx_q1_pos_pin.txt" to have THE RUN write it at full precision.
@@ -130,7 +130,7 @@ FX_Q1_POS_PIN: HOLDS -- irf.S(1) = -3.455935e-02 within pinned -3.455935e-02 +/-
 C-H2 (fx_q1_pos_pin.txt): HY field 2 == printed measurement to 1e-12 : true
 
 FX_PHASE_PIN reader (per-line startsWith('HY '), never the PF substring regexp):
-   75 comment lines skipped, live rows found = 3, live HY rows = 1
+   87 comment lines skipped, live rows found = 3, live HY rows = 1
 FX_PHASE_PIN: HOLDS -- ratio = 0.243354 within pinned 0.243354 +/- tol 2.000e-02
 
    RE-PIN: NOT ARMED for fx_phase_pin.txt -- pinned 2.433542998504e-01 held, measured 2.433542998504e-01. Arm with DD_TWIN_REPIN="fx_phase_pin.txt" to have THE RUN write it at full precision.
@@ -156,6 +156,18 @@ C-H7 (S4 cannot SKIP silently -- three invocations of check_mce_form.py):
 C-H10 (pins re-printed VERBATIM after the run):
 --- dd_twin/aux/fx_q1_pos_pin.txt ---
 # fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on the twin's Q1 FX positive
+# PIN-CLASS: MEASURED
+# PIN-CLASS-WHY: value|tol|production-comparator, written by the same three runs
+# ⭐ DECLARED 2026-09-08 (row PP1, register §1.-376) for CHECK PP, the POST-COMMIT pin-provenance
+# guard. MEASURED rows must be WRITTEN BY A RUN, so a commit changing one must also carry that
+# battery's token; ADJUDICATED rows are verdicts NO run can write, so a token would prove nothing
+# and they are exempt -- VISIBLY, printed by the check, never silently. MIXED files are governed
+# row by row on a MECHANICAL selector (does the row carry a numeric literal?), deliberately
+# over-inclusive per the Check M / J / T doctrine: a false positive is adjudicated ONCE into
+# pin_provenance_pin.txt rather than filtered by a heuristic.
+# ⛔ CHECK PP FAILS CLOSED on a pin file with no PIN-CLASS line. The class is a FACT ABOUT THE
+# FILE, declared here and read mechanically -- never inferred from the header prose, which is the
+# fail-open defect that cost design v4 of check_stage S4 (register §1.-375).
 # dust. Guards monetary_irf.m's R0 leg and pf_monetary_irf.m's PF leg (fx_ok's Q1-only
 # relaxation to production's window form, check_bk_var.m:180 / commit 4d184af1); the
 # load-bearing twin_s_peak<0 / irf.S(qs)<0 legs are UNCHANGED (production's 2026-08-10
@@ -212,6 +224,18 @@ HY | -3.455934765016e-02 | 1.594e-09 | 3.735000e-05
 
 --- dd_twin/aux/fx_phase_pin.txt ---
 # fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin's
+# PIN-CLASS: MEASURED
+# PIN-CLASS-WHY: value|tol|production-comparator, written by monetary_irf/pf_monetary_irf/hyb_monetary_irf
+# ⭐ DECLARED 2026-09-08 (row PP1, register §1.-376) for CHECK PP, the POST-COMMIT pin-provenance
+# guard. MEASURED rows must be WRITTEN BY A RUN, so a commit changing one must also carry that
+# battery's token; ADJUDICATED rows are verdicts NO run can write, so a token would prove nothing
+# and they are exempt -- VISIBLY, printed by the check, never silently. MIXED files are governed
+# row by row on a MECHANICAL selector (does the row carry a numeric literal?), deliberately
+# over-inclusive per the Check M / J / T doctrine: a false positive is adjudicated ONCE into
+# pin_provenance_pin.txt rather than filtered by a heuristic.
+# ⛔ CHECK PP FAILS CLOSED on a pin file with no PIN-CLASS line. The class is a FACT ABOUT THE
+# FILE, declared here and read mechanically -- never inferred from the header prose, which is the
+# fail-open defect that cost design v4 of check_stage S4 (register §1.-375).
 # |hump|/|trough| FX PHASE ratio, ported from production's fx_phase_ok
 # (check_bk_var.m:173-181, check_bk.m:118-137). Guards monetary_irf.m's R0 leg and
 # pf_monetary_irf.m's PF leg. A SEPARATE file from fx_q1_pos_pin.txt on purpose: both
@@ -290,8 +314,8 @@ PF | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
 # RE-PIN 2026-09-08T14:17:43 by repin_hy_row.m (armed DD_TWIN_REPIN=fx_q1_pos_pin.txt,fx_phase_pin.txt): HY 2.433542998504e-01 -> 2.433542998504e-01 | tol 2.000e-02 -> 2.000e-02 | dir NO-GROW
 HY | 2.433542998504e-01 | 2.000e-02 | 9.294770e-01
 
-   fx_q1_pos_pin.txt: 51 comment lines skipped, live rows found = 3
-   fx_phase_pin.txt : 75 comment lines skipped, live rows found = 3
+   fx_q1_pos_pin.txt: 63 comment lines skipped, live rows found = 3
+   fx_phase_pin.txt : 87 comment lines skipped, live rows found = 3
    numel(fields)==4 on every live row : fx_q1_pos_pin true | fx_phase_pin true
    HY-tag substring test (R0/PF/HY pairwise non-containing, BOTH ways) : true
    R0/PF ROWS vs snapshot_pre_4c_H3/ (byte-identical required, IN-SCRIPT, not deferred):
