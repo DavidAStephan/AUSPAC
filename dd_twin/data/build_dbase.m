@@ -904,7 +904,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_IG', 'AU_IAD_E_L', ...   % M5 STEP B+C
          'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
          'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...
-         'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_AG', 'AU_IV_M', 'AU_YHAT_DOM', 'AU_YHAT_NM', 'AU_EPS_Q'};
+         'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_AG', 'AU_IV_M', 'AU_IV_L', 'AU_YHAT_DOM', 'AU_YHAT_NM', 'AU_EPS_Q'};
 % ---- P63 (R3): production's mining capital / time-to-build capacity chain on HISTORY ----
 % (au_pac.mod:2409/2416/2464; every constant READ). De-drifted growth: dln_k_m = (1-d-g)*dln_k_m(-1)
 % + (d+g)*(dln_ib_m - g). Zero start (the first years biased toward zero; disclosed). The consumption
@@ -1141,6 +1141,15 @@ for t = k0+1:nT
     YNM(t)  = d5.rho_ynm*YNM(t-1) + (YDOM(t) - m5.w_ib*m5.w_ib_m*fin(dIBM(t)));
 end
 AU_IV_STOCK = IVS;  AU_IV_GAP = IVG;  AU_IV_AG = IVA;  AU_IV_M = IVM;
+% ---- LADDER ROW 1.2b: the $bn inventories flow, and the remainder netted by it -----------------
+% The unit bridge is the SAME one supply.mod's [D4b] carries: AU_IV_GAP is a flow as a share of
+% GDP, exp(AU_YSTAR_L) is potential in AU_YER's units. fin() (NaN -> 0) is used on BOTH sides so
+% the series and the netting agree observation for observation before the M5 STEP D family
+% launches at k0 -- AU_REST_DEM must stay finite over the whole sample, and an unnetted head
+% would make the identity hold on one window and not the other.
+AU_IV_L     = fin(AU_IV_GAP) .* exp(AU_YSTAR_L);
+AU_REST_DEM = AU_REST_DEM - AU_IV_L;   % row 1.2a netted AU_IG here in one line; same mechanism,
+                                       % so WALL 2 stays EXACT BY CONSTRUCTION (res_AU_YER == 0).
 AU_YHAT_DOM = YDOM; AU_YHAT_NM = YNM;
 % AU_EPS_Q — production's eps_q, ZERO on history: it is a pure shock, so its realised path
 % over the sample is zero by construction and the two equations that read it hold exactly.
@@ -1272,7 +1281,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_IG AU_IAD_E_L ...   % M5 STEP B+C
                  AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG_CAP AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
                  AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP ...
-                 AU_IV_STOCK AU_IV_GAP AU_IV_AG AU_IV_M AU_YHAT_DOM AU_YHAT_NM AU_EPS_Q], q1, names);
+                 AU_IV_STOCK AU_IV_GAP AU_IV_AG AU_IV_M AU_IV_L AU_YHAT_DOM AU_YHAT_NM AU_EPS_Q], q1, names);
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...

@@ -425,3 +425,12 @@ TRUE        dd_twin/probes/m6_twin_target_split_probe.m|AU_PV_U|cc9ee3ec84   # T
 # AU_S_GAP law carries no `au_s_rlong` term and no AU_RLONG_DIFF variable -- the premise that makes M10 a
 # MEASUREMENT rather than the reverted row-3.3 build. Class D. ADJUDICATED TRUE against the compiled law.
 TRUE        dd_twin/probes/m10_rlong_split_probe.m|AU_S_GAP|2bd82e3950       # TRUE: consumption_joint.mod:2111 reads au_s_rho, au_s_uip*AU_I10Y_GAP, au_s_tot*(AU_PCOM_L-AU_PCOM_BAR), au_s_pi*(AU_PI_GAP-AU_PI_US_GAP), res -- no rlong leg and no AU_RLONG_DIFF anywhere in the .mod; the probe's own control asserts the variable ABSENT and PASSES
+
+# ladder row 1.2b (2026-09-08, battery L56B, §1.-374): AU_IV_L joins REF_USES in tot_parking.m's T5b
+# self-assertion, so the SAME claim text (hash 5521eeb7d0) now has one more variable in scope. This is
+# the identical case row 1.2a adjudicated for AU_IG at line 373 above, on the same hash, in the same
+# sentence -- and it is the SECOND guard 1.2a's precedent fired on in this row (T5b was the first).
+# The sentence's "what is EXOGENOUS on this shock and cannot move" describes REF_EXOG (AU_REST_DEM),
+# NOT the REF_USES list AU_IV_L was added to; AU_IV_L is fully endogenous and is READ from the
+# simulations, which is the guard's own stated remedy. Class X, SCOPED.
+SCOPED      dd_twin/parity/tot_parking.m|AU_IV_L|5521eeb7d0   # ladder row 1.2b (2026-09-08): 'what is EXOGENOUS on this shock and cannot move' describes REF_EXOG (AU_REST_DEM); AU_IV_L was ADDED to REF_USES, read from the simulations, and is fully endogenous -- row 1.2a's AU_IG entry at :373 is the same adjudication on the same hash

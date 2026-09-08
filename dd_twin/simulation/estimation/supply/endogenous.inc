@@ -13,6 +13,7 @@ var
 	AU_IAD_E
 	AU_IV_AG
 	AU_IV_GAP
+	AU_IV_L
 	AU_IV_M
 	AU_IV_STOCK
 	AU_K

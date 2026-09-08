@@ -91,6 +91,9 @@ AU_IV_AG = AU_YHAT_AG_GAP*au_chi_ivag*(au_w_qn_ag-au_w_x_ag_val*au_w_x*au_eta_xa
 [name='AU_IV_M']
 AU_IV_M = AU_QM_GAP*au_chi_ivm*(au_w_qn_m-au_mn_xres_c*au_w_x_res*au_w_x*au_eta_xm*au_chi_xsup)+AU_QNM_CYC*(au_w_qn_m-au_mn_xres_c*au_w_x_res*au_w_x*au_eta_xm*au_chi_xsup)*au_chi_ivmcap;
 
+[name='AU_IV_L']
+AU_IV_L = AU_IV_GAP*exp(AU_YSTAR_L);
+
 [name='AU_YHAT_DOM']
 AU_YHAT_DOM = AU_IV_M-AU_IV_M(-1)+AU_IV_AG-AU_IV_AG(-1)+AU_IV_GAP-AU_IV_GAP(-1)+au_w_x*(diff(log(AU_X))-au_g_x/100)+au_w_gi*(diff(log(AU_IG))-au_g_g/100)+au_w_ih*(diff(log(AU_IH))-au_g_ih/100)+au_w_c*(AU_DLN_C-au_g_c/100)+(diff(log(AU_IB))-au_g_ib/100)*au_w_ib+(diff(log(AU_G))-au_g_g/100)*au_w_gc*(1-au_w_nm_g)-au_w_m*(diff(log(AU_M))-au_g_m/100);
 

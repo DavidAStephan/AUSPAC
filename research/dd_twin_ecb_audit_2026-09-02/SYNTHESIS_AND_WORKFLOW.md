@@ -835,3 +835,52 @@ conclusion of §1.-310 and §1.-314 intact (GN still absent under PF — every G
 unsettled, ×30.8 → ×38.7). `pf_termpe`'s own stationary handling and `build_joint_mce.m:144` — the same
 premise **on the battery's main path** — are named and left to `3.8C`'s owed set.
 
+**A2.3 — `1.2b` (§1.-374, battery `L56B`) — PARKED, not landed.** The ledger's last IN-PROGRESS row does **not** close, and the design
+`PREREG_1_2A_GDP_IDENTITY_IG.md` §0 filed **over-scoped by two of its three terms**: production's GDP
+identity carries `iv_gap` and **only** `iv_gap`, because `iv_ag` and `iv_m` are netted transforms of the
+farm and mining gaps that `ln_Q_ag` and `ln_Q_m` **already carry** — all three would double-count. So
+the "WALL 2 decision" the prereg left open was not a decision. `AU_IV_L = AU_IV_GAP·exp(AU_YSTAR_L)` (a
+visible fraction→$bn bridge, on **potential**, so the identity stays non-simultaneous) enters `AU_YER`
+and `AU_ABS` and is netted out of the data remainder, making WALL 2 exact by construction at
+**2.274e-13**. It is a real **inventory accelerator** — gain ≈ 0.20 at a one-quarter lag, the loop
+production has — and the twin is determinate with it (PILOT, PF PHASE-0/2, E2/E3, BGP all pass), with
+**no clause tripped**: `no leg changed t1b_sign_ok` on 133 of 145 legs moved, every ratchet at its pin,
+and the shock battery improving on all four counters that moved — though **two aggregates those counters cannot
+see moved the other way**, `twin class outside` 24 → 25 and the `pop` long-run multiplier 0.798 → 0.7968 against
+certified +0.963. ⛔ **One leg improved into the band and
+another fell out of it with both ratchets unmoved** — `eps_g/gdp_pct` → INSIDE, `eps_s/gdp_pct` → out —
+UNPORTED holding at 62 only because fiscal 8→7 and imports 3→4 cancel: *TOTALGAP unchanged is not
+evidence that nothing regressed.* ⛔⭐ And the closing pass found **a guard that forbids the maintenance
+every prior landing performed**: Check Q's rows live in `equivalence_pin.txt`, `check_stage`'s S4 demands
+a changed row be written **by a run**, and **no script writes that file** — S4 was built 2026-09-07 and
+this is the first landing since that moves a scored number. The re-pins were **reverted** and the scope
+defect **filed**, because widening a guard to make a stage pass is forbidden even when the guard is
+wrong. Check Q therefore stays FAIL(6), and **Check W is left failing with no authorised remedy** —
+§5(3)'s re-freeze was spent at §1.-371 and a second one is explicitly not authorised. ⛔⭐⭐⭐ **And the row's
+FIRST battery `L56A` ABORTED on the row's own change — its verdict is WITHDRAWN and every number above is
+re-read off `L56B`.** The pilot threw at `tot_parking` T5b, the withdrawn reading blamed a runner's leg list
+(*"`run_step.sh` does not call `run_parity`"*, false — `PILOT: ABORTED` sat two lines below the staleness
+warning it was quoting), and `tot_parking.m:568`'s own comment recorded that **row 1.2a hit this exact wall**.
+That precedent then fired a **second** time at Check T, adjudicated SCOPED on 1.2a's own pin row; Check O
+caught the dangling `L56A` citation mechanically. ⭐⭐⭐ **The re-read also found a pre-registered object that
+does not exist:** P2 predicted *"BK determinacy holds"*, but the twin has **no `stoch_simul` and no `check;`**
+anywhere and is solved only by `perfect_foresight_solver` — so no artefact in the battery could have measured
+a Blanchard–Kahn condition, and P2 is graded on the PF Newton convergence instead — **and
+`STANDING_CLAUSES.md:35` lists that same non-existent wall in clause 1**, filed as a ruling question rather than
+edited with a stage on the tree. ⛔⭐⭐⭐ **The HY exhibit VOIDs.** The HY numbers moved because **the model**
+moved (this row's accelerator); the decision not to re-pin only determined whether that movement was **recorded**
+— an earlier draft wrote it as *"caused by a pin decision, not the model"*, inverting cause and bookkeeping — C-H2 demands each pinned field *equal* the printed measurement to 1e-12, so
+`C-H9` goes false and the token flips from *"TIER 1 STRUCTURAL WALLS PASS; 8 of 8 TIER-3 COMPARATORS OUTSIDE
+BAND"* to **VOID**. ⛔ **That is a CLAUSE-4 event, not a clause-1 one** — `fx_ok(HY)` prints true and `FX_PHASE_PIN` prints HOLDS, so
+nothing in clause 1 fires; what failed are the exhibit's own controls (`C-H2` ×2, `C-H9`, all true at HEAD), and
+*"nothing is adjudicated from this run"* is clause 4's *"reports an empty section"*. **Clause 4 is TRIPPED and UNDISCHARGED**, its written
+consequence is **STOP** where clauses 1, 2 and 3 say **REVERT**, and the row therefore **PARKS** — §5(4)'s
+provisional power is scoped to BLOCKED rows and a landing is not a ruling, so "LAND — PROVISIONAL" was an invented
+fifth word. ⛔ **The HY exhibit is PERMANENTLY VOID**: `hyb_monetary_irf.m` appends an HY pin row only when none
+exists, so **no run can pay the re-pin its own assert demands** and the exhibit goes dark on every future battery.
+Two ruling questions go to the principal, and **§5(5) blocks Tier 1 while the stage is on the tree.** A run-written re-pin is
+owed on **both** `fx_q1_pos_pin` and `fx_phase_pin`. **A third aggregate did not move — it
+ceased to exist** — and nothing in the battery of record could show it: the `.done` token grabber takes
+`tail -1`, which for this report is a classification line byte-identical across three batteries, while the
+verdict that flipped sits one line above and is never sampled.
+

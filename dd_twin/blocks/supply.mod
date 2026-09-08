@@ -100,6 +100,7 @@ AU_IV_STOCK
 AU_IV_GAP
 AU_IV_AG
 AU_IV_M
+AU_IV_L
 AU_YHAT_DOM
 AU_YHAT_NM
 AU_EPS_Q
@@ -1201,6 +1202,21 @@ model;
   [name='AU_IV_M']
   AU_IV_M = au_chi_ivm*(au_w_qn_m - au_chi_xsup*au_eta_xm*au_w_x*au_w_x_res*au_mn_xres_c)*AU_QM_GAP
           + au_chi_ivmcap*(au_w_qn_m - au_chi_xsup*au_eta_xm*au_w_x*au_w_x_res*au_mn_xres_c)*AU_QNM_CYC;
+
+  // [D4b] LADDER ROW 1.2b -- THE $bn INVENTORIES FLOW, so changes in inventories reach AU_YER.
+  // ⭑ PRODUCTION'S GDP IDENTITY CARRIES iv_gap AND ONLY iv_gap (au_pac.mod:2552; :3747 "iv_gap
+  //   is a DIRECT TERM in the GDP identity ln_Q"). iv_ag and iv_m are NOT in it, and that is
+  //   deliberate: iv_ag is a netted transform of yhat_ag_gap, which ln_Q_ag ALREADY carries
+  //   (:2511), and iv_m of q_m_gap, which ln_Q_m ALREADY carries (:2440) -- putting them in the
+  //   identity would DOUBLE-COUNT the farm and mining cycles. Both stay where production puts
+  //   them, in the expenditure-GROWTH object AU_YHAT_DOM below.
+  // ⛔ UNITS, VISIBLE (CLAUDE.md's two-class rule): AU_IV_GAP is a flow as a SHARE OF GDP
+  //   (fraction class); AU_YSTAR_L is LOG POTENTIAL in AU_YER's own units (build_dbase.m:722
+  //   defines AU_Y_GAP = log(AU_YER) - AU_YSTAR_L). exp(AU_YSTAR_L) is therefore the $bn scale.
+  //   POTENTIAL and not AU_YER, so the identity stays NON-SIMULTANEOUS: the loop it closes runs
+  //   AU_Y_GAP(-1) -> AU_IV_STOCK -> AU_IV_GAP -> AU_YER -> AU_Y_GAP, at a one-quarter lag.
+  [name='AU_IV_L']
+  AU_IV_L = AU_IV_GAP*exp(AU_YSTAR_L);
 
   // [D5] the expenditure-side domestic gap (au_pac.mod:3110).
   // ⭑ GOVERNMENT ENTERS ASYMMETRICALLY AND IT IS PRODUCTION'S ECONOMICS, NOT A TYPO:
