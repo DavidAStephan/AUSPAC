@@ -6,6 +6,16 @@
 #
 # Ratchet, not a threshold: the pinned value may not GROW past pinned+tol. A SHRINK is
 # printed as a RE-PIN candidate and never auto-rewritten -- adjudicate, then re-pin by hand.
+# ⚖ SUPERSEDED 2026-09-08 (row 1.2b, §1.-374/-375, PRINCIPAL RULING 2): "re-pin BY HAND" above is
+# NO LONGER THE PROCEDURE and was never satisfiable -- check_stage S4 forbids a hand-edited pin row
+# ("written BY A RUN, never by a build"), so the header and the guard contradicted each other while
+# the code had no replace path at all. A re-pin is now performed BY THE RUN, at %.12e, via
+# dd_twin/parity/repin_hy_row.m, armed per-file and explicitly:
+#     DD_TWIN_REPIN="<this file's basename>" matlab -batch "..."
+# UNARMED it is a no-op and this ratchet behaves exactly as before. ARMED it REFUSES a BREACH and
+# REFUSES any UPWARD move even inside tolerance (a pin nudged up each run is a slow leak, not a
+# ratchet), and the run PRINTS "RE-PIN WRITTEN BY THIS RUN ... <old> -> <new>" into its report,
+# which is the evidence check_stage S4 now VERIFIES. Controls: repin_hy_row_control.m.
 # tol = 2*options_.dynatol.f, read from the solver at run time by both scripts, never typed.
 #
 # Ground (M1 run 6, ADJUDICATION_M1_RUN6_AND_MEMO_R10.md, §(A)): production's own
@@ -39,4 +49,6 @@
 # A RATCHET WHOSE TOLERANCE IS FINER THAN ITS OWN ARTEFACT'S PRECISION CANNOT BE RE-PINNED FROM IT.
 R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05
 PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05
-HY | -3.452700764920e-02 | 1.594e-09 | 3.735000e-05
+# RE-PIN 2026-09-08T13:40:39 by repin_hy_row.m (armed DD_TWIN_REPIN=fx_q1_pos_pin.txt,fx_phase_pin.txt): HY -3.455934765016e-02 -> -3.455934765016e-02 | tol 1.594e-09 -> 1.594e-09
+# RE-PIN 2026-09-08T14:17:43 by repin_hy_row.m (armed DD_TWIN_REPIN=fx_q1_pos_pin.txt,fx_phase_pin.txt): HY -3.455934765016e-02 -> -3.455934765016e-02 | tol 1.594e-09 -> 1.594e-09 | dir NO-GROW
+HY | -3.455934765016e-02 | 1.594e-09 | 3.735000e-05

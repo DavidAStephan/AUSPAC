@@ -1,0 +1,42 @@
+# fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on the twin's Q1 FX positive
+# dust. Guards monetary_irf.m's R0 leg and pf_monetary_irf.m's PF leg (fx_ok's Q1-only
+# relaxation to production's window form, check_bk_var.m:180 / commit 4d184af1); the
+# load-bearing twin_s_peak<0 / irf.S(qs)<0 legs are UNCHANGED (production's 2026-08-10
+# predicate, commit 886c6c37).
+#
+# Ratchet, not a threshold: the pinned value may not GROW past pinned+tol. A SHRINK is
+# printed as a RE-PIN candidate and never auto-rewritten -- adjudicate, then re-pin by hand.
+# tol = 2*options_.dynatol.f, read from the solver at run time by both scripts, never typed.
+#
+# Ground (M1 run 6, ADJUDICATION_M1_RUN6_AND_MEMO_R10.md, §(A)): production's own
+# s_gap(Q1) on eps_i, REGIME=0 = +3.735e-05 -- POSITIVE, which falsified the twin's old
+# strict all(sw<=0) predicate against the very model it certifies against.
+#
+# Format: regime | twin_q1_value | tol | production_q1_value
+# Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
+# after this apply -- never typed here.
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
+# are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
+# regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
+# per-line startsWith('HY ') with an assert of at most ONE live HY row.
+# The HY row is written by hyb_monetary_irf.m on its own first run -- never typed here.
+#
+# ⚖ ADJUDICATED, NOT RE-PINNED — 2026-09-08, ladder row 1.2b (battery L56B, register §1.-374).
+# Both forward regimes print a RE-PIN CANDIDATE: PF fx(1) = -4.151232e-02 against the pinned
+# -4.125805e-02, HY irf.S(1) = -3.455935e-02 against -3.452701e-02. Both are SHRINKS — a deeper
+# Q1 appreciation — and this ratchet forbids only GROWTH, so NEITHER IS A BREACH and the pinned
+# rows below still hold. R0 did NOT move: monetary_irf.m reports FX_Q1_POS_PIN: HOLDS at
+# -4.124619e-02 within tol 2.000e-09. That contrast is measured; a MECHANISM for it is not, and
+# none is asserted here.
+# ⛔ AND THE ROWS ARE DELIBERATELY LEFT AT THEIR PRIOR VALUES, WHICH IS THE FINDING. The header
+# above says a shrink is re-pinned BY HAND. But the only artefact carrying the new numbers prints
+# them at SEVEN significant figures (-4.151232e-02), i.e. ~1e-8 precision, against this file's own
+# tolerance of 1.594e-09 — an order of magnitude COARSER than the tolerance it would be checked
+# at. Hand-typing the row would fabricate five digits and could fail the next run on rounding
+# alone. ⇒ the re-pin is OWED and must be WRITTEN BY A RUN at full precision (the shape the header
+# already requires of R0/PF/HY), and the reporting precision is filed as an instrument gap:
+# A RATCHET WHOSE TOLERANCE IS FINER THAN ITS OWN ARTEFACT'S PRECISION CANNOT BE RE-PINNED FROM IT.
+R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05
+PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05
+HY | -3.452700764920e-02 | 1.594e-09 | 3.735000e-05

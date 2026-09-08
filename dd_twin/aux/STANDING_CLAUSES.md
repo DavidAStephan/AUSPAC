@@ -32,9 +32,17 @@ obliges the pin row to be re-noted with the word TOWARD, never a kill.
 
 ## The other four standing clauses, in one line each
 
-1. **PF / gate walls** — PILOT, BGP, `fx_ok` (R0/PF/HY), the three `fx_phase` ratchets, BK
-   determinacy, identity residuals, any `pf_termpe` own-rate REFUSAL on any host ⇒ **REVERT**.
+1. **PF / gate walls** — PILOT, BGP, `fx_ok` (R0/PF/HY), the three `fx_phase` ratchets, **PF
+   solvability** (`pf_phase0` / `pf_phase2` convergence and their correctness residuals),
+   identity residuals, any `pf_termpe` own-rate REFUSAL on any host ⇒ **REVERT**.
    A row that runs no battery reports these **NOT MEASURED**, never "not tripped".
+   ⛔ **`BK determinacy` STOOD HERE UNTIL 2026-09-08 AND WAS DEAD TEXT (row 1.2b, §1.-374,
+   principal ruling 1).** The twin has **no `stoch_simul` and no `check;` in any `.mod`** and is
+   solved only by `perfect_foresight_solver` (`pf_solve_twin.m:254`), so **no twin artefact has
+   ever evaluated a Blanchard–Kahn rank condition** — every row that reported clause 1 fully
+   measured included a wall that was not, and row 1.2b pre-registered a prediction on it. It is
+   REPLACED, not merely deleted, by the determinacy evidence the twin does produce, so the
+   clause keeps a live solvability wall rather than losing one.
 2. **Check Z growing unadjudicated ⇒ REVERT.** PRINT the count at both ends as evidence; do not
    assert it.
 4. **Any control fails ⇒ STOP.** Widening a floor or tolerance inside the measurement is the

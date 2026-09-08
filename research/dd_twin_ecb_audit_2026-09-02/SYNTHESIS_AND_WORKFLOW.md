@@ -835,7 +835,7 @@ conclusion of §1.-310 and §1.-314 intact (GN still absent under PF — every G
 unsettled, ×30.8 → ×38.7). `pf_termpe`'s own stationary handling and `build_joint_mce.m:144` — the same
 premise **on the battery's main path** — are named and left to `3.8C`'s owed set.
 
-**A2.3 — `1.2b` (§1.-374, battery `L56B`) — PARKED, not landed.** The ledger's last IN-PROGRESS row does **not** close, and the design
+**A2.3 — `1.2b` (§1.-374, `L56B`) — PARKED, then LANDED at §1.-375 on `L60A`.** The ledger's last IN-PROGRESS row closes only once the principal's two rulings were implemented, and the design
 `PREREG_1_2A_GDP_IDENTITY_IG.md` §0 filed **over-scoped by two of its three terms**: production's GDP
 identity carries `iv_gap` and **only** `iv_gap`, because `iv_ag` and `iv_m` are netted transforms of the
 farm and mining gaps that `ln_Q_ag` and `ln_Q_m` **already carry** — all three would double-count. So
@@ -878,7 +878,14 @@ consequence is **STOP** where clauses 1, 2 and 3 say **REVERT**, and the row the
 provisional power is scoped to BLOCKED rows and a landing is not a ruling, so "LAND — PROVISIONAL" was an invented
 fifth word. ⛔ **The HY exhibit is PERMANENTLY VOID**: `hyb_monetary_irf.m` appends an HY pin row only when none
 exists, so **no run can pay the re-pin its own assert demands** and the exhibit goes dark on every future battery.
-Two ruling questions go to the principal, and **§5(5) blocks Tier 1 while the stage is on the tree.** A run-written re-pin is
+Two ruling questions went to the principal, who ruled both (§1.-375): `BK determinacy` is **struck from
+clause 1 and replaced** by PF solvability, and the instrument change is **authorised** — `repin_hy_row.m`
+gives the run the REPLACE path the pin headers, `check_stage` S4 and the file's own assert all implied but
+none could perform. ⭐⭐⭐ **Fixing that exposed a second cause §1.-374 had not found:** `C-H9` carried an
+**unprinted** model-vintage literal, so the exhibit showed four `true` legs beside a `false` aggregate with
+the reason in no line of the report — demoted to a printed stamp, with controls showing the surviving
+conjuncts still fail on every real defect. On `L60A` the HY exhibit adjudicates again, **no leg moved at
+all**, 1.2b's clause-4 trip is **discharged**, its verdict amended **PARK → LAND**, and Tier 1 is unblocked. A run-written re-pin is
 owed on **both** `fx_q1_pos_pin` and `fx_phase_pin`. **A third aggregate did not move — it
 ceased to exist** — and nothing in the battery of record could show it: the `.done` token grabber takes
 `tail -1`, which for this report is a classification line byte-identical across three batteries, while the

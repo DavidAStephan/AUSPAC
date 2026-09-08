@@ -531,7 +531,14 @@ frep('   %d comment lines skipped, live rows found = %d, live HY rows = %d\n', .
      sum(hy_is_comment), numel(hy_live), sum(hy_is_hy));
 q1_written_val = irf.S(1);
 if ~any(hy_is_hy)
+    % ⭐ THE FIRST WRITE MUST STAMP TOO (row R1R2, verifier pass 9). A legitimate first write
+    % emitted no `# RE-PIN` line, so check_stage S4 would reject the row it had just written -- and,
+    % chained with the deletion path S4 now blocks, this branch was the RESET: an empty ratchet let
+    % it re-pin in ANY direction with no R2/R3/R5 check and nothing in the file to show it. Stamping
+    % here makes the first write provable on the same footing as a re-pin.
     fh = fopen(pinfile_q1, 'a');
+    fprintf(fh, '# RE-PIN %s by hyb_monetary_irf.m (FIRST WRITE, no prior row): HY (none) -> %.12e | tol (none) -> %.3e | dir NO-GROW\n', ...
+            datestr(now, 'yyyy-mm-ddTHH:MM:SS'), q1_written_val, tol);
     fprintf(fh, 'HY | %.12e | %.3e | %.6e\n', q1_written_val, tol, prod_s_q1);
     fclose(fh);
     fx_q1_hy_ok = true;
@@ -555,6 +562,20 @@ else
         fx_q1_hy_ok = true;
         frep('FX_Q1_POS_PIN: HOLDS -- irf.S(1) = %+.6e within pinned %+.6e +/- tol %.3e\n\n', ...
              q1_written_val, q1_pinned, q1_pintol);
+    end
+    % ⭐⭐⭐ THE ARMED RE-PIN PATH (ladder row 1.2b, §1.-374, PRINCIPAL RULING 2 of 2026-09-08).
+    % UNARMED THIS IS A NO-OP and the ratchet behaves exactly as it did before repin_hy_row.m
+    % existed. ARMED (DD_TWIN_REPIN names this file), THE RUN replaces the row at %%.12e -- which
+    % is what check_stage S4 demands ("written BY A RUN, never by a build") and what THIS FILE's
+    % own assert above demands ("a re-pin must REPLACE, never append"), and which no line
+    % performed until now. ⛔ NEVER ON A BREACH: a re-pin may not launder the failure the ratchet
+    % exists to raise. See repin_hy_row.m for the four refusals and repin_hy_row_control.m for
+    % the controls, every one of which can be seen to fail.
+    if fx_q1_hy_ok
+        [~, q1_pin_readback, q1_repin_note] = repin_hy_row(pinfile_q1, q1_written_val, tol, prod_s_q1);
+        frep('   %s\n\n', q1_repin_note);
+    else
+        frep('   RE-PIN: NOT ATTEMPTED -- the ratchet is BREACHED; a re-pin may never launder a failure.\n\n');
     end
 end
 if ~fx_q1_hy_ok, allpass = false; t1_ok = false; end
@@ -582,7 +603,14 @@ else
     frep('   %d comment lines skipped, live rows found = %d, live HY rows = %d\n', ...
          sum(hyph_is_comment), numel(hyph_live), sum(hyph_is_hy));
     if ~any(hyph_is_hy)
+        % ⭐ THE FIRST WRITE MUST STAMP TOO (row R1R2, verifier pass 9). A legitimate first write
+        % emitted no `# RE-PIN` line, so check_stage S4 would reject the row it had just written -- and,
+        % chained with the deletion path S4 now blocks, this branch was the RESET: an empty ratchet let
+        % it re-pin in ANY direction with no R2/R3/R5 check and nothing in the file to show it. Stamping
+        % here makes the first write provable on the same footing as a re-pin.
         fh = fopen(fxp_pinfile, 'a');
+        fprintf(fh, '# RE-PIN %s by hyb_monetary_irf.m (FIRST WRITE, no prior row): HY (none) -> %.12e | tol (none) -> %.3e | dir NO-GROW\n', ...
+                datestr(now, 'yyyy-mm-ddTHH:MM:SS'), fxp_ratio, FX_PHASE_TOL);
         fprintf(fh, 'HY | %.12e | %.3e | %.6e\n', fxp_ratio, FX_PHASE_TOL, 0.929477);
         fclose(fh);
         fx_phase_hy_ok = true;
@@ -608,6 +636,20 @@ else
             frep('FX_PHASE_PIN: HOLDS -- ratio = %.6f within pinned %.6f +/- tol %.3e\n\n', ...
                  fxp_ratio, ph_pinned, ph_pintol);
         end
+        % ⭐⭐⭐ THE ARMED RE-PIN PATH (ladder row 1.2b, §1.-374, PRINCIPAL RULING 2 of 2026-09-08).
+        % UNARMED THIS IS A NO-OP and the ratchet behaves exactly as it did before repin_hy_row.m
+        % existed. ARMED (DD_TWIN_REPIN names this file), THE RUN replaces the row at %%.12e -- which
+        % is what check_stage S4 demands ("written BY A RUN, never by a build") and what THIS FILE's
+        % own assert above demands ("a re-pin must REPLACE, never append"), and which no line
+        % performed until now. ⛔ NEVER ON A BREACH: a re-pin may not launder the failure the ratchet
+        % exists to raise. See repin_hy_row.m for the four refusals and repin_hy_row_control.m for
+        % the controls, every one of which can be seen to fail.
+        if fx_phase_hy_ok
+            [~, ph_readback, ph_repin_note] = repin_hy_row(fxp_pinfile, fxp_ratio, FX_PHASE_TOL, 0.929477);
+            frep('   %s\n\n', ph_repin_note);
+        else
+            frep('   RE-PIN: NOT ATTEMPTED -- the ratchet is BREACHED; a re-pin may never launder a failure.\n\n');
+        end
     end
     ch2b = abs(ph_readback - fxp_ratio) < 1e-12 || ~any(hyph_is_hy);
 end
@@ -631,9 +673,24 @@ newLines = setdiff(gitAfterLines, gitBeforeLines);
 allowedNew = {'?? dd_twin/model/consumption_joint_hyb.mod', '?? dd_twin/model/consumption_joint_hyb.PRODUCER.txt', ...
               '?? dd_twin/model/consumption_joint_mce.PRODUCER.txt', ''};
 extraNew = newLines(~ismember(strtrim(newLines), strtrim(allowedNew)));
-ch9 = strcmp(srcShaEntry, srcShaExit) && strncmp(srcShaEntry, '737d70bf9331', 12) && isempty(extraNew) && ch9_restore;
+% ⭐⭐⭐ C-H9 CARRIED A TYPED MODEL-VINTAGE CONSTANT, AND DID NOT PRINT IT (ladder row 1.2b,
+% §1.-374, PRINCIPAL RULING 2). Until 2026-09-08 this line read
+%     ch9 = strcmp(entry,exit) && strncmp(srcShaEntry,'737d70bf9331',12) && isempty(extraNew) && ch9_restore;
+% Four conjuncts, of which the report printed THREE. The hidden one pinned the model to ONE
+% VINTAGE -- the pre-row-1.2b `737d70bf9331` -- so on L56B the artefact showed FOUR legs `true`
+% beside `C-H9 : false` and the cause was in no line of the report. Two defects, and the second
+% is the worse: (i) a vintage literal fires on the CORRECT state after ANY landing and has no
+% true-positive mode reachable without reverting the model -- a false-positive generator, not a
+% gate, and unlike RB3A's K0 it had no documented refresh procedure; (ii) an unprinted conjunct
+% makes its own failure UNDIAGNOSABLE FROM THE ARTEFACT. ⇒ the vintage becomes a PRINTED STAMP
+% and leaves the pass/fail; the gate keeps exactly what its own name claims -- nothing shipped
+% moved DURING THIS RUN -- via entry==exit, no stray git lines, and a byte-identical restore.
+% NOTHING THAT COULD EVER HAVE CAUGHT A REAL DEFECT IS REMOVED, and the hash stays in the
+% artefact for any reader. Control: hyb_ch9_vintage_control.m.
+ch9 = strcmp(srcShaEntry, srcShaExit) && isempty(extraNew) && ch9_restore;
 frep('C-H9 (nothing shipped moved): consumption_joint.mod hash entry=%s exit=%s : %s\n', ...
      srcShaEntry, srcShaExit, string(strcmp(srcShaEntry, srcShaExit)));
+frep('   MODEL VINTAGE STAMP (PRINTED, NOT A WALL -- see the note above): %s\n', srcShaEntry(1:12));
 frep('   mce file restored byte-identical to entry : %s | new git-status lines beyond the\n', string(ch9_restore));
 frep('   generated/gitignored set : %s\n', tern(isempty(extraNew), '(none)', strjoin(extraNew, ' | ')));
 frep('   consumption_joint_hyb.mod DELIBERATELY LEFT ON DISK (E2.9/E5) : %s\n', string(isfile(hybFile)));

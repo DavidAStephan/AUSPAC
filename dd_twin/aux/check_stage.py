@@ -180,6 +180,15 @@ def main():
     pins = [p for p in real if p.startswith('dd_twin/aux/') and p.endswith('_pin.txt')]
     for p in pins:
         old = git('show', 'HEAD:%s' % p).stdout.splitlines()
+        # ⚠ DELETING THE WHOLE FILE is the same move one level up from deleting a row, and until
+        # 2026-09-08 it made check_stage CRASH (FileNotFoundError, exit 1) rather than report. That
+        # failed loud and closed, so nothing could be laundered -- but it aborted the WHOLE check, so
+        # S1/S2/S3/S5 never reported, and "check_stage is broken" is a more corrodible message under
+        # pressure than "check_stage FAILED". Same reasoning as the row deletion, one level up.
+        if not os.path.exists(os.path.join(REPO, p)):
+            fails.append('S4: PIN FILE DELETED -- %s is gone from the working tree; a deleted pin is '
+                         'a deleted ratchet' % p)
+            continue
         new = open(os.path.join(REPO, p)).read().splitlines()
         lo = [l for l in old if l.strip() and not l.lstrip().startswith('#')]
         ln = [l for l in new if l.strip() and not l.lstrip().startswith('#')]
@@ -192,7 +201,234 @@ def main():
                     print('  + S4 ADJUDICATED verdict row in %s (a verdict cannot be written by a '
                           'run): %s' % (p, l.strip()[:110]))
             else:
-                fails.append('S4: LIVE pin rows changed in %s at BUILD time -- a row is written BY A RUN' % p)
+                # ⭐⭐⭐ S4 COULD NOT SEE THE ONE THING IT DEMANDED (ladder row 1.2b, §1.-374,
+                # PRINCIPAL RULING 2). S4's rule is right -- "a changed row must be written BY A
+                # RUN" -- but until 2026-09-08 it had NO WAY TO OBSERVE THAT, so it failed
+                # identically on a hand edit and on a row a battery had just written. Row 1.2b hit
+                # both faces: `equivalence_pin.txt`, which NO script writes (so the condition was
+                # unsatisfiable and Check Q's re-pins were reverted), and the two HY FX pins, which
+                # a run now DOES write via repin_hy_row.m. This is NOT a relief like S1's: the run
+                # PROVES it wrote the row, by printing `RE-PIN WRITTEN BY THIS RUN ... <file> HY row
+                # <old> -> <new>` into a tracked report, and S4 VERIFIES that claim names this file
+                # ⭐⭐⭐ THE PROOF MUST BE DURABLE *AND* NOT ACCIDENTALLY AVAILABLE, AND THE FIRST
+                # TWO VERSIONS OF THIS CHECK FAILED ONE EACH (2026-09-08, row R1R2).
+                #   v1 hunted the report's one-time `RE-PIN WRITTEN BY THIS RUN` line -- TOO
+                #      EPHEMERAL: the next UNARMED battery overwrote that report, and S4 then failed
+                #      the very rows a run had written.
+                #   v2 accepted any report line carrying the value near the word `measured` -- TOO
+                #      AVAILABLE: the unarmed note prints `pinned P held, measured M` at 12 s.f.
+                #      precisely so a human can read it, so a hand edit that simply COPIED the
+                #      printed measurement was ACCEPTED -- and the line cited as proof said in its
+                #      own text that the run had written nothing. My negative control had only ever
+                #      tried a WRONG value; the realistic hand edit is a COPIED one.
+                # => v3 reads the PIN FILE'S OWN provenance comment, written by repin_hy_row.m at
+                #   re-pin time: durable (it travels with the pin forever, and gives the file a
+                #   re-pin history) and emitted by no unarmed run.
+                # WARNING -- ITS HONEST LIMIT, RESTATED AFTER THE DIRECTION FIX BELOW: a determined
+                #   hand could still forge both the row and a matching NEWEST comment -- but only in
+                #   the ratchet's ALLOWED direction, because (ii) rejects a move in the file's
+                #   declared-forbidden direction whatever the provenance says. The residue is a
+                #   FORGED TIGHTENING, the harmless half. Stated rather than claimed away.
+                # ⛔⭐⭐⭐ AND THE RE-PIN HISTORY IS ITSELF AN ATTACK SURFACE (found by the verifier,
+                # 2026-09-08, third accepting path). Matching `-> <val>` against ANY `# RE-PIN` line
+                # made EVERY VALUE THE PIN HAS EVER HELD permanently hand-writable, using genuine,
+                # run-written provenance and no forgery at all -- and for these ratchets a roll-back
+                # to an older value is an UPWARD move, exactly what repin_hy_row.m's R3 refuses.
+                # R3 lives in the WRITER and is never consulted by a hand edit, so S4 was licensing
+                # the one move R3 exists to forbid, and the hole WIDENED with every legitimate
+                # re-pin. Two fixes, belt and braces:
+                #   (i)  only the NEWEST `# RE-PIN` line counts -- history proves history, not now;
+                #   (ii) DIRECTION IS ENFORCED HERE, WHATEVER THE PROVENANCE SAYS. Where the pin
+                #        file's own header declares "may not GROW", a changed row that moved UP
+                #        fails outright. The guard reads the file's declared semantics rather than
+                #        assuming them, so a pin with different semantics is not silently governed.
+                # ⛔⭐⭐⭐ FOUR DESIGNS, FOUR ACCEPTING PATHS -- AND THE FOURTH SHOWED THE SHAPE OF
+                # THE MISTAKE. v1 was too ephemeral, v2 too available, v3 unanchored to the current
+                # row, and v4 gated the direction rule on the phrase "may not GROW" read out of the
+                # pin file's own HEADER -- which S4 constrains not at all, so rewording it to "may
+                # not INCREASE" disarmed the rule SILENTLY and an upward hand edit was accepted.
+                # That is the same defect this row removed from C-H9: behaviour hinging on an
+                # unprinted, hand-editable constant, FAILING OPEN.
+                # ⇒ v5 changes the architecture rather than patching again:
+                #   (i)   THE RULE IS A FACT THE RUN ESTABLISHES, not prose -- repin_hy_row.m writes
+                #         `| dir NO-GROW` into the stamp, recording the rule its own R3 enforced.
+                #   (ii)  S4 FAILS CLOSED: a changed live row whose newest stamp declares no
+                #         direction is REJECTED, never silently ungoverned.
+                #   (iii) the value match is ANCHORED to the HY segment (`split('|')[0]`); before
+                #         this, the row could be hand-set to the target of the stamp's *tol* arrow
+                #         and was accepted (measured).
+                #   (iv)  "newest" is by TIMESTAMP, not file order, so a stamp appended below the
+                #         row cannot win.
+                #   (v)   an ADDED tag absent at HEAD has no prior value to compare, so it is
+                #         REJECTED rather than skipping the direction check.
+                # ⚠ THE HONEST GUARANTEE, and it is not "unforgeable": in-file evidence is
+                #   hand-writable BY CONSTRUCTION. S4's threat model is a shortcut taken under
+                #   pressure, not an adversary, so what it buys is that the shortcut is VISIBLE and
+                #   EFFORTFUL. ⛔ EARLIER VERSIONS OF THIS NOTE ALSO CLAIMED IT "cannot move a pin
+                #   in the forbidden direction"; that was FALSIFIED THREE TIMES (v4 prose reword, v5
+                #   unknown token, v6 deletion) and is WITHDRAWN rather than re-hedged. Binding acceptance
+                #   to the commit that carries the battery token would be stronger, but S4 runs
+                #   BEFORE that commit exists -- filed for the principal, not decided here.
+                # ⛔⭐⭐⭐ FIVE OF THE SIX HOLES WERE IN THE ACCEPTANCE LOGIC; THIS ONE WAS IN THE
+                # CHANGE DETECTION THAT FEEDS IT, AND IT PREDATES THIS ROW. S4 has always reasoned
+                # about `added` and computed `removed` without using it, so DELETING a live ratchet
+                # row fell through in TOTAL SILENCE -- not accepted, UNEXAMINED: `lo != ln` skips the
+                # byte-identical branch, `added` is empty so the accept/reject loop never runs, and
+                # the file is not mentioned at all. Worse than a bypass, because the consequence is a
+                # full ratchet RESET: with no live HY row, hyb_monetary_irf.m's first-write branch
+                # (`if ~any(hy_is_hy)` -> `fopen(...,'a')`) silently re-pins to whatever the model
+                # now produces, IN ANY DIRECTION, bypassing repin_hy_row.m entirely -- no R2 breach
+                # check, no R3 direction check, no R5 tolerance check, no stamp. An edit EASIER than
+                # a legitimate one. ⇒ enumerate the KINDS of change and assert each is handled, in
+                # the same style the whitelist handles direction:
+                #   MODIFIED  -> same tag in both `removed` and `added`: the provenance path below.
+                #   ADDED     -> tag only in `added`: rejected (no HEAD value, direction unverifiable).
+                #   REMOVED   -> tag only in `removed`: rejected HERE, a deletion is a change.
+                #   REORDERED -> live rows equal as a set: caught by the `lo != ln` guard above.
+                # ⛔⭐⭐⭐ AND THE DELETION GUARD WAS ITSELF GATED ON A PIPE. Written against the two
+                # FX pin files, `if '|' in l` silently skipped every pin whose rows carry no `|` --
+                # and an INVENTORY of all 19 `dd_twin/aux/*_pin.txt` (the thing missing for eight
+                # review rounds) says that is 202 live rows in TWO files: minted_loadings_pin.txt
+                # (123, Check MJ) and provenance_pin.txt (79, Check V). Deleting one was silent.
+                # Third time the same shape: a fix correct for the objects it was written against
+                # that did not generalise to the adjacent one (`added`->`removed`, value->tolerance,
+                # piped->pipe-less), and each generalisation was available from the FILE INVENTORY
+                # rather than from the demonstrated case. ⇒ key on the whole line when there is no
+                # pipe, and PRINT the coverage so what this guard can see is a fact in the artefact
+                # rather than something discovered on the ninth review.
+                key = lambda l: (l.split('|')[0].strip() if '|' in l else l.strip())
+                add_tags = {key(l) for l in added}
+                npipe = sum(1 for l in ln if '|' not in l)
+                # ⚠ "presence-guarded ONLY" understated it and could be read as "content may change
+                # silently", which is false: for a pipe-less row an ADDITION has no tag/val so it
+                # lands in `unproven` and FAILS, and a MODIFICATION is caught twice -- as a deletion
+                # of the old text and as an unprovable addition of the new. Every change KIND is
+                # rejected; what pipe-less rows lack is a way to be PROVEN, not a way to be CAUGHT.
+                print('  ~ S4 coverage %s: %d live row(s), %d piped (field-guarded), %d pipe-less '
+                      '(presence- and identity-guarded: any change is rejected, none can be proven)'
+                      % (p, len(ln), len(ln) - npipe, npipe))
+                for l in removed:
+                    if key(l) not in add_tags:
+                        fails.append('S4: LIVE pin row DELETED from %s (%s) -- a deletion is a change, '
+                                     'and an empty ratchet lets a first-write path re-pin it in ANY '
+                                     'direction with no R2/R3/R5 check and no stamp'
+                                     % (p, l.strip()[:60]))
+                proven, unproven = [], []
+                def _ts(l):
+                    m = re.search(r'# RE-PIN (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})', l)
+                    return m.group(1) if m else ''
+                prov = sorted([l for l in new if l.lstrip().startswith('# RE-PIN ')], key=_ts)
+                newest = prov[-1] if prov else None
+                # ⚠ EQUAL TIMESTAMPS RESOLVE TO FILE ORDER under a stable sort, which is exactly the
+                # property the timestamp rule was added to remove. Two stamps in the same second are
+                # AMBIGUOUS, so they fail closed rather than being decided by position.
+                if newest is not None and sum(1 for l in prov if _ts(l) == _ts(newest)) > 1:
+                    print('  - S4 FAILS CLOSED: %s has %d provenance stamps sharing the newest '
+                          'timestamp %s -- ambiguous, and file order is not an ordering'
+                          % (p, sum(1 for l in prov if _ts(l) == _ts(newest)), _ts(newest) or '(none)'))
+                    newest = None
+                head_seg = newest.split('|')[0] if newest else ''
+                # ⛔⭐⭐⭐ ENUMERATE WHAT IS ACCEPTED, NOT WHAT IS REJECTED. v5 "failed closed" only on
+                # the ABSENCE of `| dir`; an UNRECOGNISED token fell through both branches and was
+                # accepted ungoverned -- and that path is CHEAPER than v4's, because a forger must
+                # write the stamp anyway to match `-> val`, so declaring `| dir FREE` instead of
+                # `NO-GROW` costs nothing: no header reword, no second edit. Measured. This is the
+                # fourth time a redesign closed the demonstrated case and left the ADJACENT one
+                # open (v3 unanchored row, v4 editable prose, v5 unwhitelisted token), so the rule
+                # is now a WHITELIST: unknown ≡ absent ≡ rejected.
+                # ⚠ `| dir` is a property of the FILE, so its stamps must agree; only `newest` is
+                # read, which is correct, but a file whose stamps DISAGREE would be silently governed
+                # by the newest with no notice. Say so.
+                _dirs = {m.group(1) for m in (re.search(r'\|\s*dir\s+(\S+)', l) for l in prov) if m}
+                if len(_dirs) > 1:
+                    print('  ~ S4 NOTE: %s carries stamps declaring DIFFERENT directions %s -- the '
+                          'newest governs, which is the rule, but the disagreement is not silent'
+                          % (p, sorted(_dirs)))
+                KNOWN_DIR = {'NO-GROW'}
+                declared = re.search(r'\|\s*dir\s+(\S+)', newest) if newest else None
+                if declared and declared.group(1) not in KNOWN_DIR:
+                    declared = None
+                oldvals = {}
+                for l in lo:
+                    if '|' in l:
+                        oldvals[l.split('|')[0].strip()] = l.split('|')[1].strip()
+                # ⛔⭐⭐⭐ ENUMERATE THE FIELDS OF A PIN ROW, TOO. Paths 6 and 7 were the SAME mistake
+                # on adjacent objects: `added` guarded / `removed` ignored, then field 2 guarded /
+                # field 3 ignored. Widening ONLY the tolerance was invisible -- field 2 untouched, so
+                # the genuine stamp's arrow still matched and the direction check compared equal to
+                # equal -- and `tol = 1.000e-01` against a pin of -3.4559e-02 KILLS the ratchet
+                # outright, since `written > pinned + tol` can never be true again. repin_hy_row.m
+                # says why in its own words: "A ratchet is (value, tolerance); widening either is a
+                # widening" -- and R5 enforced that only in the WRITER, which no hand edit consults,
+                # exactly as R3 did before it moved here. The evidence was already being written and
+                # simply was not read: the stamp carries `| tol <old> -> <new>`.
+                #   FIELD 1 tag   -- guarded: matched between `removed` and `added` (kinds, above).
+                #   FIELD 2 value -- guarded: must be the newest stamp's HY arrow target, and may not
+                #                    move in the file's run-declared forbidden direction.
+                #   FIELD 3 tol   -- guarded HERE: must be the newest stamp's tol arrow target, and
+                #                    may not LOOSEN, compared at the %.3e resolution it is stored at
+                #                    (the same test R5 performs in the writer).
+                #   FIELD 4 prod  -- guarded HERE: fixed context per both file headers ("production's
+                #                    own s_gap(Q1)", "production's REGIME=0 gate value ... as fixed
+                #                    context"), never a measurement that moves, so it must be
+                #                    UNCHANGED from HEAD. Fails safe: a legitimate re-derivation of
+                #                    production's number is rejected until someone says so.
+                oldrow = {}
+                for l in lo:
+                    if '|' in l:
+                        oldrow[l.split('|')[0].strip()] = [f.strip() for f in l.split('|')]
+                for line in added:
+                    fld = [f.strip() for f in line.split('|')] if '|' in line else []
+                    tag = fld[0] if fld else None
+                    val = fld[1] if len(fld) > 1 else None
+                    hit = newest if (val and newest and ('-> ' + val) in head_seg) else None
+                    if hit and len(fld) > 2:
+                        tol_seg = newest.split('|')[1] if newest.count('|') >= 1 else ''
+                        if ('-> ' + fld[2]) not in tol_seg:
+                            print('  - S4 FIELD 3: %s row %s tol %s is not the newest stamp\'s tol '
+                                  'arrow target -- a ratchet is (value, tolerance)' % (p, tag, fld[2]))
+                            hit = None
+                        elif tag in oldrow and len(oldrow[tag]) > 2:
+                            try:
+                                if float(fld[2]) > float(oldrow[tag][2]):
+                                    print('  - S4 FIELD 3: %s row %s tol LOOSENED %s -> %s -- widening '
+                                          'either half of a ratchet is a widening'
+                                          % (p, tag, oldrow[tag][2], fld[2]))
+                                    hit = None
+                            except ValueError:
+                                hit = None
+                    if hit and len(fld) > 3 and tag in oldrow and len(oldrow[tag]) > 3:
+                        if fld[3] != oldrow[tag][3]:
+                            print('  - S4 FIELD 4: %s row %s production comparator changed %s -> %s '
+                                  '-- fixed context per this file\'s own header, not a measurement'
+                                  % (p, tag, oldrow[tag][3], fld[3]))
+                            hit = None
+                    if hit and not declared:
+                        print('  - S4 FAILS CLOSED: %s row %s has no `| dir` in its newest stamp -- '
+                              'the direction rule must be written BY THE RUN, never read from prose'
+                              % (p, tag))
+                        hit = None
+                    if hit and tag not in oldvals:
+                        print('  - S4 FAILS CLOSED: %s row %s is ADDED (no value at HEAD), so its '
+                              'direction cannot be verified' % (p, tag))
+                        hit = None
+                    if hit and declared and declared.group(1) == 'NO-GROW':
+                        try:
+                            if float(val) > float(oldvals[tag]):
+                                print('  - S4 DIRECTION: %s row %s moved UP %s -> %s under a '
+                                      'run-declared NO-GROW rule -- provenance does not license it'
+                                      % (p, tag, oldvals[tag], val))
+                                hit = None
+                        except ValueError:
+                            hit = None
+                    (proven if hit else unproven).append((line, hit))
+                for line, hit in proven:
+                    print('  + S4 pin row in %s WRITTEN BY A RUN, proven by its own newest stamp: %s'
+                          % (p, hit.strip()[:120]))
+                if unproven:
+                    fails.append('S4: LIVE pin rows changed in %s without a run-written stamp that '
+                                 'names this value and declares its direction rule: %s'
+                                 % (p, ' ; '.join(l.strip()[:60] for l, _ in unproven)))
         else:
             print('  + S4 %s: live rows byte-identical (comments may differ)' % p)
     if not pins:
