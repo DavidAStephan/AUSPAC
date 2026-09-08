@@ -813,3 +813,25 @@ a production defect**. ⚠ **A direction test inherits the horizon of the number
 factors as **1.329× (GDP, scored INSIDE its own band) × 1.215× (u/GDP) = 1.614×**, so 59 % of the log
 excess is the GDP leg, and the u band is that one model's single point; the one named labour candidate,
 the participation leg, **damps** the measured rate (`alpha_lfp_u = −0.15`) and is direction-REJECTED.
+
+**A2.2 — `0.8` (§1.-373).** The stationary-host assumption §1.-369 named in `pf_gn_wedge_probe`'s G1
+loop and left unrepaired sits at **four** sites, not one — a `HOSTS6` identity assert that names the
+six hosts **by literal string** (R22(β) renames one, so it fires *before* G1), G1's own assert, a
+by-name TEETH host, and `contains(termStrs, cc)`, where MATLAB's `contains(x,'')` is TRUE for every
+`x`. ⚠ **All four ABORT** — the `contains` site is caught one line later by an `isscalar` assert, and
+a first draft that called it a *silent wrong number* was struck by the verifier along with the control
+meant to establish it, which demonstrated its premise and **asserted** its conclusion about a file it
+never executed; what survives is that `:363` aborts with the **wrong diagnosis** (*"not uniquely
+located"* = ambiguous, where the truth is absent). The parse now lives in one function the
+probe and its new control both call, a stationary host is recorded and counted with its GN share zero
+**by absence**, and the arm is **demonstrated** on an in-memory doctored copy of the `.mod` rather
+than asserted. ⛔ The control caught **my own** discovery mode first: without `build_joint_mce`'s
+expectation-term filter it returned eight "hosts", admitting production's growth-form ECMs `AU_M` and
+`AU_G` as *stationary PAC hosts* — **"no GN term" does not identify a stationary PAC host; an
+expectation term identifies a PAC host.** ⚠ And the row measured what *in no automated path* actually
+costs: not an abort but **staleness** — the committed report was three model changes old, and re-running
+it moves the price host's PF drift 2.37× and §1.-310's headline 7.4 % → 8.2 % while leaving every
+conclusion of §1.-310 and §1.-314 intact (GN still absent under PF — every GN parameter is declared and assigned and read by **no equation**, and `C4 max|dY| = 0.000e+00`; the price host still
+unsettled, ×30.8 → ×38.7). `pf_termpe`'s own stationary handling and `build_joint_mce.m:144` — the same
+premise **on the battery's main path** — are named and left to `3.8C`'s owed set.
+

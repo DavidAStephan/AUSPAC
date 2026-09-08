@@ -1,0 +1,43 @@
+dd-twin G1 STATIONARY-HOST CONTROL -- ladder row 0.8 (WORKFLOW_UNBLOCK W0.4)
+==============================================================================================
+
+  SOURCE consumption_joint.mod (2533 lines, 107976 bytes) read from CWD /Users/davidstephan/Documents/AUSPAC/dd_twin/model
+  The parse under test is dd_twin/probes/pf_gn_parse_hosts.m -- THE SAME FUNCTION
+  pf_gn_wedge_probe's G1 calls. A control that re-implements what it checks checks a copy.
+
+ARM A -- THE LIVE BACKWARD MODEL (discovery mode: hosts found with build_joint_mce's own shape)
+  host           cc (GN parameter)                                trend half     stationary
+  AU_HH_COR      pac_consumption_component1_pac_growth_neutrality_correction AU_HH_OCOR_L   false
+  AU_IB_M        pac_mining_pac_growth_neutrality_correction      AU_IB_M_O      false
+  AU_IB_NM       pac_binv_component1_pac_growth_neutrality_correction AU_IB_NM_O     false
+  AU_IH          pac_ih_component1_pac_growth_neutrality_correction AU_IH_O        false
+  AU_N           pac_n_component1_pac_growth_neutrality_correction AU_N_O         false
+  AU_PQ_NM       pac_pq_component1_pac_growth_neutrality_correction AU_PQ_O        false
+  6 host(s), 6 with a GN term, 0 STATIONARY
+
+  C1b discovery must find the SIX PAC hosts and no ECM: got 6 -- AU_HH_COR,AU_IB_M,AU_IB_NM,AU_IH,AU_N,AU_PQ_NM
+ARM B -- ONE HOST MADE STATIONARY IN A COPY OF THE TEXT (nothing written to disk)
+  doctored host : AU_PQ_NM (line 2142), GN term removed : pac_pq_component1_pac_growth_neutrality_correction
+  line shrank 340 -> 271 bytes; the other 5 host lines are BYTE-IDENTICAL : true
+  host           cc (GN parameter)                                trend half     stationary
+  AU_HH_COR      pac_consumption_component1_pac_growth_neutrality_correction AU_HH_OCOR_L   false
+  AU_IB_M        pac_mining_pac_growth_neutrality_correction      AU_IB_M_O      false
+  AU_IB_NM       pac_binv_component1_pac_growth_neutrality_correction AU_IB_NM_O     false
+  AU_IH          pac_ih_component1_pac_growth_neutrality_correction AU_IH_O        false
+  AU_N           pac_n_component1_pac_growth_neutrality_correction AU_N_O         false
+  AU_PQ_NM       (none -- STATIONARY)                             (none -- STATIONARY) true
+  6 host(s), 5 with a GN term, 1 STATIONARY
+  ⭐ THE PARSE RETURNED. Before this row it would have ERRORED here: pf_gn_wedge_probe.m's
+     G1 asserted ~isempty(tk) with the message "host %s carries no GN term (R1 regex)".
+
+  C3 the other 5 host records are UNCHANGED by the doctoring : true
+
+  C4 WHAT THE PRE-EDIT CODE ACTUALLY DID WITH AN EMPTY cc, RUN on AU_PQ_NM's own RHS:
+     the RHS splits into 9 term(s); find(contains(terms, '')) returns 9 of them
+     => isscalar(gnIdx) is false, so the PRE-EDIT probe ABORTS. It is NOT a silent wrong number.
+     The message it aborts with is "host AU_PQ_NM GN term not uniquely located among 9 split
+     terms" -- which says AMBIGUOUS where the truth is ABSENT. LOUD BUT MISDIAGNOSED, and
+     that misdiagnosis is what the repair removes: zero BY ABSENCE, host named.
+
+==============================================================================================
+G1 STATIONARY-HOST CONTROL: PASS

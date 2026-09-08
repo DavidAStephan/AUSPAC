@@ -173,7 +173,12 @@ frep('dd-twin PF GN WEDGE PROBE — ladder row 4b-M4: GN on a trending target un
 frep('STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_4BM4.md\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
-HOSTS6 = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_N','AU_PQ_NM'};
+% ⭐ LADDER ROW 0.8 (2026-09-08, WORKFLOW_UNBLOCK W0.4). This list WAS the identity test: line 213
+% asserted the six host names literally, so R22(β) -- which RENAMES the employment host AU_N ->
+% AU_N_LEVEL and makes it stationary -- would have aborted this probe BEFORE G1 ran. The names are
+% kept as the HISTORICAL RECORD of the vintage this probe was written against, and are now PRINTED
+% beside the live set rather than asserted equal to it. The live set comes from binfo.
+HOSTS6_AT_4BM4 = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_N','AU_PQ_NM'};
 
 % ---- C7 (start): neither .mod file may be touched by this probe -- hashes taken BEFORE any
 % dynare/build call (the 4b-M8/M9 M8-C7/M9-C7 idiom).
@@ -210,8 +215,17 @@ T  = 200; Tn = 2*T;
 bwfn = @(S) simul_backward_model(S.init, 2*S.T, S.innov0(S.last+1:S.last+2*S.T));
 S    = pf_exhibit_setup(T, bwfn);
 simB = S.bw;
-assert(S.binfo.n_hosts == 6 && isequal(sort(S.binfo.hosts(:)), sort(HOSTS6(:))), ...
-       'pf_gn_wedge_probe: the six PAC hosts have moved (got %s)', strjoin(S.binfo.hosts, ','));
+% ROW 0.8: the COUNT is the invariant this probe needs (six tables, six loops); the NAMES are a
+% vintage. A rename is disclosed, not fatal -- R22(β) renames one. n_hosts drives every loop below.
+nH = S.binfo.n_hosts;
+assert(nH == numel(HOSTS6_AT_4BM4), ...
+       'pf_gn_wedge_probe: the PAC host COUNT moved %d -> %d (got %s)', ...
+       numel(HOSTS6_AT_4BM4), nH, strjoin(S.binfo.hosts, ','));
+if ~isequal(sort(S.binfo.hosts(:)), sort(HOSTS6_AT_4BM4(:)))
+    frep('⚠ HOST SET RENAMED since row 4b-M4: was {%s}, now {%s}. Count unchanged (%d); every\n', ...
+         strjoin(HOSTS6_AT_4BM4, ','), strjoin(S.binfo.hosts, ','), nH);
+    frep('  table below is keyed on the LIVE set. Row 0.8 made this a disclosure, not an abort.\n\n');
+end
 
 % R16 (cont.): NOW take the GATING "before" MCE sha -- AFTER pf_exhibit_setup's own build, i.e.
 % off this probe's own producer, not rb3a's leftover.
@@ -244,35 +258,39 @@ frep('   parameter name, not just its trend-half argument), and their MCE-model 
 bwtxt  = fileread('consumption_joint.mod');
 bwlines = strsplit(bwtxt, newline);
 mcetxt = fileread('consumption_joint_mce.mod');
-G = struct();
-nparsed = 0;
+% ⭐ ROW 0.8 (WORKFLOW_UNBLOCK W0.4): the parse itself now lives in pf_gn_parse_hosts.m, which the
+% stationary-host CONTROL (pf_gn_g1_stationary_control.m) also calls -- a control that
+% re-implements the thing it checks is checking a copy. A host with NO GN term is RECORDED
+% (cc = '', stationary = true) and COUNTED, never skipped: the old `assert(~isempty(tk))` here
+% would have aborted this probe on R22(β)'s stationary AU_N_LEVEL (§1.-369 named it and left it).
+[G, gmeta] = pf_gn_parse_hosts(bwlines, S.binfo.hosts, S.binfo.trend);
 frep('  %-10s %-46s %-14s %-24s %8s\n', 'host', 'cc (GN parameter)', 'trend half', 'ec', 'mce#');
-for k = 1:6
-    h = S.binfo.hosts{k};
-    pat = ['^\s*diff\(log\(' h '\)\)\s*='];
-    hit = find(~cellfun(@isempty, regexp(bwlines, pat, 'once')));
-    assert(isscalar(hit), 'pf_gn_wedge_probe: host %s has %d equation lines', h, numel(hit));
-    L = bwlines{hit};
-    tk = regexp(L, '([A-Za-z0-9_]+_growth_neutrality_correction)\*diff\((\w+)\(-1\)\)', 'tokens', 'once');
-    assert(~isempty(tk), 'pf_gn_wedge_probe: host %s carries no GN term (R1 regex)', h);
-    ccnm = tk{1}; trnm = tk{2};
-    assert(strcmp(trnm, S.binfo.trend{k}), 'pf_gn_wedge_probe: R1-parsed trend half %s != binfo.trend %s for host %s', trnm, S.binfo.trend{k}, h);
-    nmce = numel(regexp(mcetxt, ['(?<![A-Za-z0-9_])' regexptranslate('escape', ccnm) '(?![A-Za-z0-9_])'], 'match'));
-    G(k).host = h; G(k).cc = ccnm; G(k).trend = trnm; G(k).ec = S.binfo.ec{k}; G(k).line = hit; G(k).mce_mentions = nmce;
-    frep('  %-10s %-46s %-14s %-24s %8d\n', h, ccnm, trnm, G(k).ec, nmce);
-    nparsed = nparsed + 1;
+for k = 1:nH
+    if G(k).stationary
+        G(k).ec = S.binfo.ec{k}; G(k).mce_mentions = NaN;
+        frep('  %-10s %-46s %-14s %-24s %8s\n', G(k).host, '(none -- STATIONARY host)', ...
+             '(none)', G(k).ec, 'n/a');
+    else
+        nmce = numel(regexp(mcetxt, ['(?<![A-Za-z0-9_])' regexptranslate('escape', G(k).cc) '(?![A-Za-z0-9_])'], 'match'));
+        G(k).ec = S.binfo.ec{k}; G(k).mce_mentions = nmce;
+        frep('  %-10s %-46s %-14s %-24s %8d\n', G(k).host, G(k).cc, G(k).trend, G(k).ec, nmce);
+    end
 end
-okC1 = (nparsed == 6);
-okG1read = all([G.mce_mentions] == 2);   % 1 declaration + 1 value assignment, R0.3's "12 mentions, no equation read"
-frep('  C1 six GN terms parsed in the backward .mod : %s\n', string(okC1));
+okC1 = (gmeta.n == nH);
+% ⛔ THE DENOMINATOR IS THE NON-STATIONARY COUNT AND IS PRINTED. A stationary host has no GN
+% parameter to mention, so `NaN == 2` would have silently failed the control for the right shape.
+gnk = find(~[G.stationary]);
+okG1read = all(arrayfun(@(k) G(k).mce_mentions == 2, gnk));   % declare + value, R0.3's "no equation read"
+frep('  C1 %d host(s) parsed in the backward .mod (%d with a GN term, %d STATIONARY) : %s\n', ...
+     gmeta.n, gmeta.ngn, gmeta.nstat, string(okC1));
 frep('  each GN parameter mentioned exactly twice in consumption_joint_mce.mod (declare+value,\n');
-frep('  zero equation reads) : %s\n\n', string(okG1read));
+frep('  zero equation reads), over the %d host(s) that HAVE one : %s\n\n', numel(gnk), string(okG1read));
 allctrl = allctrl && okC1 && okG1read;
 if ~okC1 && isempty(failId), failId = 'C1'; failVal = nparsed; end
 
 % ================================================================ R4: Sigma(ar), discovered
-Sar = zeros(1,6);
-for k = 1:6
+Sar = zeros(1,nH);
+for k = 1:nH
     rhs = extractAfter(bwlines{G(k).line}, '=');
     armatches = regexp(rhs, '\<\w*_pac_L\d+\>', 'match');
     assert(~isempty(armatches), 'pf_gn_wedge_probe: host %s carries no _pac_L AR coefficient (R4)', G(k).host);
@@ -283,26 +301,49 @@ end
 % ================================================================ G2 the PF path, per host
 frep('G2 THE PF PATH, per host, window w = round(0.25*Tn):round(0.50*Tn) (pf_termpe''s own; R5: gObs/\n');
 frep('   gOwn/ec/dist/spread read ONCE from S.d2T0.termpe_tbl, the table that made pf_phase2_report.txt)\n');
-frep('  %-10s %11s %11s %9s %13s %13s %13s %13s %13s\n', 'host', 'gObs', 'gOwn', 'ec', 'cc*dTREND/q', 'frac hostgrow', 'frac WALL', 'level=cc*g/ec', 'PF actual');
-okC2 = true(1,6);
-for k = 1:6
+frep('  %-10s %11s %11s %9s %13s %13s %13s %13s %15s\n', 'host', 'gObs', 'gOwn', 'ec', 'cc*dTREND/q', 'frac hostgrow', 'frac WALL', 'level=cc*g/ec', 'PF actual[LABEL]');
+% ⭐ ROW 0.8: the column header says [LABEL] because the cell below it is a STRING LITERAL, not a
+% measurement -- it cannot vary and discriminates nothing. It was quoted as the load-bearing
+% citation for "GN is absent under PF" and the verifier struck that; the MEASUREMENTS are
+% okG1read (each GN parameter mentioned exactly twice = declare + value, ZERO equation reads)
+% and C4's max|dY|. The warning belongs in the ARTEFACT, not only in this file -- the next
+% reader has the report, not the source.
+% ROW 0.8: a STATIONARY host has no GN parameter and no trend half. Its GN contribution is ZERO
+% BY ABSENCE (§1.-310's own doctrine for GN under PF) -- not NaN, not skipped -- and it is excluded
+% from C2, whose denominator is PRINTED. `pval('')` and `getP('')` would both error.
+okC2 = true(1,nH); c2app = false(1,nH);
+for k = 1:nH
     kk = find(strcmp({tb.host}, G(k).host), 1);
     assert(~isempty(kk), 'pf_gn_wedge_probe: host %s not in pf_termpe table', G(k).host);
     G(k).gObs = tb(kk).gObs; G(k).gOwn = tb(kk).gOwn; G(k).ecval = tb(kk).ec;
     G(k).dist = tb(kk).dist; G(k).spread = tb(kk).spread;
-    cc = pval(G(k).cc);
-    cf_q = cc * G(k).gOwn;
-    dTrendFull = diff(getP(G(k).trend));
-    okC2(k) = all(abs(cc*dTrendFull) > 0);
-    gX = mean(diff(log(getP(G(k).host))));
-    G(k).cc_val = cc; G(k).cf_q = cf_q; G(k).gX = gX;
-    G(k).frac_hostgrowth = cf_q/gX; G(k).frac_wall = cf_q/WALL;
-    G(k).level_equiv = cf_q/G(k).ecval;      % = cc*gOwn/ec, unscaled (fraction, not %)
-    frep('  %-10s %+11.4e %+11.4e %9.4f %+13.4e %+13.4f %+13.4f %+13.4e %13s\n', ...
-         G(k).host, G(k).gObs, G(k).gOwn, G(k).ecval, cf_q, G(k).frac_hostgrowth, G(k).frac_wall, G(k).level_equiv, '0 (absent)');
+    if G(k).stationary
+        cc = 0; cf_q = 0;                       % zero BY ABSENCE, and the row says so
+        c2app(k) = false;
+        gX = mean(diff(log(getP(G(k).host))));
+        G(k).cc_val = cc; G(k).cf_q = cf_q; G(k).gX = gX;
+        G(k).frac_hostgrowth = NaN;             % 0/0 on a stationary host: n/a, never a number
+        G(k).frac_wall = 0; G(k).level_equiv = 0;
+        frep('  %-10s %+11.4e %+11.4e %9.4f %+13.4e %13s %+13.4f %+13.4e %15s\n', ...
+             G(k).host, G(k).gObs, G(k).gOwn, G(k).ecval, cf_q, 'n/a (stat)', ...
+             G(k).frac_wall, G(k).level_equiv, '0 (absent)');   % ⚠ ROW 0.8: a LABEL, not a measurement
+    else
+        cc = pval(G(k).cc);
+        cf_q = cc * G(k).gOwn;
+        dTrendFull = diff(getP(G(k).trend));
+        okC2(k) = all(abs(cc*dTrendFull) > 0);
+        c2app(k) = true;
+        gX = mean(diff(log(getP(G(k).host))));
+        G(k).cc_val = cc; G(k).cf_q = cf_q; G(k).gX = gX;
+        G(k).frac_hostgrowth = cf_q/gX; G(k).frac_wall = cf_q/WALL;
+        G(k).level_equiv = cf_q/G(k).ecval;      % = cc*gOwn/ec, unscaled (fraction, not %)
+        frep('  %-10s %+11.4e %+11.4e %9.4f %+13.4e %+13.4f %+13.4f %+13.4e %15s\n', ...
+             G(k).host, G(k).gObs, G(k).gOwn, G(k).ecval, cf_q, G(k).frac_hostgrowth, G(k).frac_wall, G(k).level_equiv, '0 (absent)');   % ⚠ ROW 0.8: a LABEL, not a measurement -- the MEASUREMENTS that GN is absent under PF are okG1read (each GN parameter mentioned exactly twice: declare + value, ZERO equation reads) and C4's max|dY|
+    end
 end
-okC2all = all(okC2);
-frep('  C2 cc*d(TREND) nonzero on 6 of 6 over the whole %d-q path : %s\n\n', Tn-1, string(okC2all));
+okC2all = all(okC2(c2app));
+frep('  C2 cc*d(TREND) nonzero on %d of %d host(s) WITH a trend half, over the whole %d-q path : %s\n\n', ...
+     sum(okC2(c2app)), sum(c2app), Tn-1, string(okC2all));
 allctrl = allctrl && okC2all;
 if ~okC2all && isempty(failId), failId = 'C2'; failVal = sum(~okC2); end
 
@@ -341,9 +382,9 @@ ctx.n = numel(tt); ctx.tt = tt;
 ctx.varnames = simB_g3.name;      % dseries' own variable-name list (a cell array of char)
 ctx.paramnames = M_.param_names;
 ctx.getFull = getB_g3;
-okG3 = true(1,6);
+okG3 = true(1,nH);
 frep('  %-10s %2s %13s %13s %13s %13s %13s %5s\n', 'host', 'nT', 'worst', 'K_h', 'LHS max', 'wall_h', '(<wall)', 'ok');
-for k = 1:6
+for k = 1:nH
     h = G(k).host;
     lX = log(getB_g3(h));
     rhsText = extractAfter(bwlines{G(k).line}, '=');
@@ -360,23 +401,45 @@ for k = 1:6
     lhsMax = max(abs(lhs));
     wallH = max(2*Kh*dynatol_f_g3, 1e-8);
     okG3(k) = worst < wallH;
-    gnIdx = find(contains(termStrs, G(k).cc));
-    assert(isscalar(gnIdx), 'pf_gn_wedge_probe: host %s GN term not uniquely located among %d split terms', h, nT);
-    G(k).g3_worst = worst; G(k).g3_nterms = nT; G(k).g3_gn_mean = mean(vals(gnIdx, :));
+    % ⭐ ROW 0.8. MATLAB's contains(x, '') is TRUE for EVERY x, so on a STATIONARY host (cc = '')
+    % the locator below returns 1:nT. ⛔ THE FIRST DRAFT OF THIS ROW CALLED THAT A SILENT WRONG
+    % NUMBER AND THE VERIFIER STRUCK IT: the `isscalar` assert on the next line catches it, so the
+    % pre-edit probe ABORTS -- but it aborts saying the GN term is "not uniquely located", i.e.
+    % AMBIGUOUS, where the truth is ABSENT. LOUD BUT MISDIAGNOSED. That misdiagnosis is what this
+    % branch removes. RUN, not asserted: pf_gn_g1_stationary_control.m's C4 executes the pre-edit
+    % locator on a doctored host's own right-hand side and prints the message it would have raised.
+    if G(k).stationary
+        gnIdx = [];
+        G(k).g3_gn_mean = 0;                    % the GN share is ZERO BY ABSENCE
+    else
+        gnIdx = find(contains(termStrs, G(k).cc));
+        assert(isscalar(gnIdx), 'pf_gn_wedge_probe: host %s GN term not uniquely located among %d split terms', h, nT);
+        G(k).g3_gn_mean = mean(vals(gnIdx, :));
+    end
+    G(k).g3_worst = worst; G(k).g3_nterms = nT;
     G(k).g3_K = Kh; G(k).g3_lhsmax = lhsMax; G(k).g3_wall = wallH; G(k).g3_termStrs = termStrs;
     frep('  %-10s %2d %13.3e %13.3e %13.3e %13.3e %13s %5s\n', h, nT, worst, Kh, lhsMax, wallH, '(derived)', string(okG3(k)));
 end
 okC3g3 = all(okG3);   % not a named C-id on its own; feeds directly into the pass/fail below
-frep('  the term-by-term identity holds on 6 of 6 hosts (derived wall) : %s\n', string(okC3g3));
+frep('  the term-by-term identity holds on %d of %d hosts (derived wall) : %s\n', sum(okG3), nH, string(okC3g3));
 allctrl = allctrl && okC3g3;
 if ~okC3g3 && isempty(failId), failId = 'G3-identity'; failVal = max([G.g3_worst]); end
 
-% TEETH: the wall must not swallow the smallest GN term of interest (AU_N's cc*gOwn, ~5.8e-6).
-idxTeeth = find(strcmp({G.host}, 'AU_N'), 1);
+% TEETH: the wall must not swallow the SMALLEST GN term of interest.
+% ⭐ ROW 0.8: the host is now DERIVED (the smallest non-zero |cc*gOwn|) instead of named 'AU_N'.
+% Two reasons, and the second is this file's own doctrine: R22(β) RENAMES that host to
+% AU_N_LEVEL, so strcmp would return EMPTY and the next line would index an empty struct; and
+% R14 (run 4) already ruled in this file that "no host is exempted by name" after R11's by-name
+% AU_PQ_NM exemption repeated the typed-wall disease. A by-name TEETH host is the same shape.
+% The derived choice is printed BESIDE the name the old rule used, so a divergence is visible.
+cfv = abs([G.cf_q]); cfv(cfv == 0) = Inf;      % a stationary host contributes no GN term at all
+[~, idxTeeth] = min(cfv);
 teethVal = abs(G(idxTeeth).cf_q);
 teethRatio = teethVal / G(idxTeeth).g3_wall;
-frep('  TEETH: |AU_N cc*gOwn| = %.4e lp/q is %.1fx AU_N''s own wall (%.3e) -- a dropped/mis-signed\n', ...
-     teethVal, teethRatio, G(idxTeeth).g3_wall);
+frep('  TEETH host DERIVED as the smallest non-zero |cc*gOwn| : %s (the 4b-M4 by-name rule said AU_N: %s)\n', ...
+     G(idxTeeth).host, string(strcmp(G(idxTeeth).host, 'AU_N')));
+frep('  TEETH: |%s cc*gOwn| = %.4e lp/q is %.1fx that host''s own wall (%.3e) -- a dropped/mis-signed\n', ...
+     G(idxTeeth).host, teethVal, teethRatio, G(idxTeeth).g3_wall);
 frep('         term is still O(1) fraction of the RHS, five-plus orders above this floor : %s\n\n', string(teethRatio > 1));
 
 % ================================================================ G3-RUNG the scaling control
@@ -403,9 +466,9 @@ options_.dynatol.f = 1e-9;        % RESTORE the canonical value
 assert(options_.dynatol.f == 1e-9, 'pf_gn_wedge_probe: G3-RUNG did not restore the canonical dynatol.f');
 getB_tight = @(nm) reshape(simB_g3tight.(nm)(S.last+1:S.last+Tn).data, 1, []);
 ctxTight = ctx; ctxTight.getFull = getB_tight;
-ratioRung = zeros(1,6); ceilRung = zeros(1,6); marginRung = zeros(1,6); rungOk = true(1,6);
+ratioRung = zeros(1,nH); ceilRung = zeros(1,nH); marginRung = zeros(1,nH); rungOk = true(1,nH);
 frep('  %-10s %13s %13s %13s %8s %5s\n', 'host', 'worst(loose)', 'worst(tight)', 'ceiling', 'ratio', 'pass');
-for k = 1:6
+for k = 1:nH
     h = G(k).host;
     lXt = log(getB_tight(h));
     lhst = lXt(tt) - lXt(tt-1);
@@ -426,11 +489,11 @@ for k = 1:6
 end
 okG3rung = all(rungOk);
 if okG3rung
-    frep('G3-RUNG: PASS -- no host carries a tolerance-independent residual above tolerance (6 of 6)\n');
+    frep('G3-RUNG: PASS -- no host carries a tolerance-independent residual above tolerance (%d of %d)\n', sum(rungOk), nH);
 else
     frep('G3-RUNG: FLAT-ABOVE-TOL on %s (evaluator defect suspected)\n', strjoin({G(~rungOk).host}, ','));
 end
-frep('  a dropped/mis-signed term sits at ~1e-4..1e-3 at every rung; AU_N''s own GN term %.4e is\n', teethVal);
+frep('  a dropped/mis-signed term sits at ~1e-4..1e-3 at every rung; %s''s own GN term %.4e is\n', G(idxTeeth).host, teethVal);
 frep('  %.0fx the %.1e ceiling\n\n', teethVal/ceilRung(idxTeeth), ceilRung(idxTeeth));
 allctrl = allctrl && okG3rung;
 if ~okG3rung && isempty(failId)
@@ -452,7 +515,7 @@ for q = Qs, frep(' kPF@Q%-4d', q); end
 for q = Qs, frep(' kBW@Q%-4d', q); end
 frep(' dK@Q400 sign(GNadd) match\n');
 nmatch = 0;
-for k = 1:6
+for k = 1:nH
     assert(hasP(G(k).host) && hasP(binfo_target_of(S, G(k).host)), ...
            'pf_gn_wedge_probe: host %s or its target is not in the MCE model', G(k).host);
     Xp = getP(G(k).host); Tpf = getP(binfo_target_of(S, G(k).host));
@@ -475,8 +538,8 @@ frep('  P4 sign(dK@Q400) matches sign(GN would add) on exactly AU_IH and AU_N (2
 % ================================================================ G5 the algebra table (from live params)
 frep('G5 THE ALGEBRA TABLE (from live M_.params only; C3: kappa_MCE == beta-term + AR-term to < 1e-14)\n');
 frep('  %-10s %9s %9s %9s %10s %10s %10s %10s %10s\n', 'host', 'g=gOwn', 'ec', 'Sar', 'beta-trm%', 'AR-trm%', 'kMCE%', 'GNadd%', 'kWithGN%');
-okC3 = true(1,6); idc3arr = zeros(1,6);
-for k = 1:6
+okC3 = true(1,nH); idc3arr = zeros(1,nH);
+for k = 1:nH
     g = G(k).gOwn; ec = G(k).ecval; Sar = G(k).Sar; cc = G(k).cc_val;
     aa = (1-ec)*beta;
     betaTerm_raw = g*(1-ec)*(1-beta) / (ec*(1-aa));
@@ -493,7 +556,7 @@ for k = 1:6
          G(k).host, g, ec, Sar, G(k).betaTerm_pct, G(k).arTerm_pct, G(k).kappaMCE_pct, G(k).gnAdd_pct, G(k).kWithGN_pct);
 end
 okC3all = all(okC3);
-frep('  C3 identity kappa_MCE = beta-term + AR-term closes to < 1e-14 on 6 of 6 : %s\n\n', string(okC3all));
+frep('  C3 identity kappa_MCE = beta-term + AR-term closes to < 1e-14 on %d of %d : %s\n\n', sum(okC3), nH, string(okC3all));
 allctrl = allctrl && okC3all;
 if ~okC3all && isempty(failId), failId = 'C3'; failVal = max(idc3arr); end
 
@@ -506,8 +569,9 @@ Y0 = oo0.endo_simul(:, S.mlP+(1:Tn));
 noop_maxd = max(abs(Y0(:) - Y(:)));
 frep('  no-op re-solve (shipped params) reproduces the path: max|d| = %.3e (relres %.3e)\n', noop_maxd, d0.relres);
 
-keepMCE = zeros(1,6);
-for k = 1:6, keepMCE(k) = pval(G(k).cc); set_param_value(G(k).cc, 0); end
+% ROW 0.8: only hosts that HAVE a GN parameter can have it zeroed and restored.
+keepMCE = zeros(1,nH);
+for k = gnk, keepMCE(k) = pval(G(k).cc); set_param_value(G(k).cc, 0); end
 o1 = S.fullb; o1.guess = S.oo2T0.endo_simul;
 [oo1, d1] = pf_solve_twin(Tn, S.a, o1);
 Y1 = oo1.endo_simul(:, S.mlP+(1:Tn));
@@ -515,8 +579,8 @@ maxdY = max(abs(Y1(:) - Y(:)));
 okC4 = (maxdY == 0) && isfinite(d1.relres);
 frep('  ZEROED (MCE model does not read these params): max|dY| = %.6e, re-solve relres = %.3e (finite: %s) : C4 %s\n', ...
      maxdY, d1.relres, string(isfinite(d1.relres)), string(okC4));
-for k = 1:6, set_param_value(G(k).cc, keepMCE(k)); end
-restMCE = max(arrayfun(@(k) abs(pval(G(k).cc) - keepMCE(k)), 1:6));
+for k = gnk, set_param_value(G(k).cc, keepMCE(k)); end
+restMCE = max(arrayfun(@(k) abs(pval(G(k).cc) - keepMCE(k)), gnk));
 okC5a = restMCE < 1e-15;
 frep('  RESTORED on the MCE model, max|d| = %.3e < 1e-15 : %s\n\n', restMCE, string(okC5a));
 allctrl = allctrl && okC4 && okC5a;
@@ -542,18 +606,22 @@ innovR = S.innov0(S.last+1:S.last+Tn);
 convW = [100 50 20 10];        % R10: tail windows (quarters) for the convergence trace
 lateQ = (Tn-convW(2)+1):Tn;    % authoritative P7/C8 read: last 50 q (was 20)
 
-keepBW = zeros(1,6);
-for k = 1:6, keepBW(k) = pval(G(k).cc); end
-paramIdx = arrayfun(@(k) find(strcmp(M_.param_names, G(k).cc), 1), 1:6);   % C8' M_.params equality asserts
+keepBW = zeros(1,nH);
+for k = gnk, keepBW(k) = pval(G(k).cc); end
+% ROW 0.8: FULL-LENGTH and NaN on a stationary host, so `paramIdx(setdiff(gnk,k))` -- the OTHER
+% hosts that HAVE a cc -- stays a valid index. Indexing it by a host number, as run 4 did, would
+% run off the end the moment one host has no GN parameter.
+paramIdx = nan(1,nH);
+for k = gnk, paramIdx(k) = find(strcmp(M_.param_names, G(k).cc), 1); end   % C8' M_.params equality asserts
 
 frep('  %-10s %13s %13s %8s   ratio@w100/50/20/10\n', 'host', 'offset(0)', 'predicted', 'ratio');
-offsetZeroJoint = zeros(1,6);
-for k = 1:6, set_param_value(G(k).cc, 0); end
+offsetZeroJoint = zeros(1,nH);
+for k = gnk, set_param_value(G(k).cc, 0); end
 simB0 = simul_backward_model(S.init, Tn, innovR);
-for k = 1:6, set_param_value(G(k).cc, keepBW(k)); end
-restBW1 = max(arrayfun(@(k) abs(pval(G(k).cc) - keepBW(k)), 1:6));
+for k = gnk, set_param_value(G(k).cc, keepBW(k)); end
+restBW1 = max(arrayfun(@(k) abs(pval(G(k).cc) - keepBW(k)), gnk));
 okC5b1 = restBW1 < 1e-15;
-for k = 1:6
+for k = gnk
     lZ = log(reshape(simB0.(G(k).host)(S.last+1:S.last+Tn).data, 1, []));
     lShip = log(getB(G(k).host));
     offsetZeroJoint(k) = mean(lZ(lateQ) - lShip(lateQ));
@@ -566,13 +634,13 @@ frep('  RESTORED on the backward model (leg 1, zeroed) : max|d| = %.3e < 1e-15 :
 
 frep('C8-JOINT (R8, INFORMATIONAL): cc -> 2*cc on ALL SIX TOGETHER; doubled-vs-zeroed vs -2x the\n');
 frep('   (zeroed-vs-shipped) offset\n');
-for k = 1:6, set_param_value(G(k).cc, 2*keepBW(k)); end
+for k = gnk, set_param_value(G(k).cc, 2*keepBW(k)); end
 simB2 = simul_backward_model(S.init, Tn, innovR);
-for k = 1:6, set_param_value(G(k).cc, keepBW(k)); end
-restBW2 = max(arrayfun(@(k) abs(pval(G(k).cc) - keepBW(k)), 1:6));
+for k = gnk, set_param_value(G(k).cc, keepBW(k)); end
+restBW2 = max(arrayfun(@(k) abs(pval(G(k).cc) - keepBW(k)), gnk));
 okC5b2 = restBW2 < 1e-15;
 frep('  %-10s %13s %13s %13s   ratio@w100/50/20/10\n', 'host', 'doubled-zero', 'predicted', 'diff');
-for k = 1:6
+for k = gnk                                     % ROW 0.8: only hosts that HAVE a cc
     lD = log(reshape(simB2.(G(k).host)(S.last+1:S.last+Tn).data, 1, []));
     lZ = log(reshape(simB0.(G(k).host)(S.last+1:S.last+Tn).data, 1, []));
     lShip = log(getB(G(k).host));
@@ -593,18 +661,18 @@ frep('   predicted = -cc_h*gOwn_h/ec_h (P0, theoretical) for the zeroed leg and 
 frep('   leg (not the empirical zero-offset R10 used). SETTLING GATE first: a host whose ratio moves\n');
 frep('   > 5%% across w100/50/20/10 is UNRESOLVED, never MISS; the +/-15%% band applies only to\n');
 frep('   settled hosts, read at w50\n');
-settled0 = false(1,6); settled2 = false(1,6);
-okP7p = false(1,6); okC8p = false(1,6);
-predicted0 = zeros(1,6); predicted2 = zeros(1,6);
-trace0 = zeros(6, numel(convW)); trace2 = zeros(6, numel(convW));
+settled0 = false(1,nH); settled2 = false(1,nH);
+okP7p = false(1,nH); okC8p = false(1,nH);
+predicted0 = zeros(1,nH); predicted2 = zeros(1,nH);
+trace0 = zeros(nH, numel(convW)); trace2 = zeros(nH, numel(convW));
 restOkAll = true;
 frep('  %-10s %8s %13s %13s %8s %10s   trace@w100/50/20/10\n', 'host', 'leg', 'offset', 'predicted', 'ratio@w50', 'settled?');
-for k = 1:6
-    othersBefore = M_.params(paramIdx(setdiff(1:6, k)));
+for k = gnk                                     % ROW 0.8: only hosts that HAVE a cc to zero
+    othersBefore = M_.params(paramIdx(setdiff(gnk, k)));
 
     % (i) zero host k's cc ALONE
     set_param_value(G(k).cc, 0);
-    assert(isequal(M_.params(paramIdx(setdiff(1:6, k))), othersBefore), ...
+    assert(isequal(M_.params(paramIdx(setdiff(gnk, k))), othersBefore), ...
            'pf_gn_wedge_probe: C8prime host %s leg(0) touched another host''s cc', G(k).host);
     simZk = simul_backward_model(S.init, Tn, innovR);
     lZk = log(reshape(simZk.(G(k).host)(S.last+1:S.last+Tn).data, 1, []));
@@ -613,12 +681,12 @@ for k = 1:6
     set_param_value(G(k).cc, keepBW(k));
     restk0 = abs(pval(G(k).cc) - keepBW(k));
     restOkAll = restOkAll && (restk0 < 1e-15);
-    assert(isequal(M_.params(paramIdx(setdiff(1:6, k))), othersBefore), ...
+    assert(isequal(M_.params(paramIdx(setdiff(gnk, k))), othersBefore), ...
            'pf_gn_wedge_probe: C8prime host %s restore(0) touched another host''s cc', G(k).host);
 
     % (ii) double host k's cc ALONE (from the just-restored shipped value)
     set_param_value(G(k).cc, 2*keepBW(k));
-    assert(isequal(M_.params(paramIdx(setdiff(1:6, k))), othersBefore), ...
+    assert(isequal(M_.params(paramIdx(setdiff(gnk, k))), othersBefore), ...
            'pf_gn_wedge_probe: C8prime host %s leg(2) touched another host''s cc', G(k).host);
     simDk = simul_backward_model(S.init, Tn, innovR);
     lDk = log(reshape(simDk.(G(k).host)(S.last+1:S.last+Tn).data, 1, []));
@@ -626,7 +694,7 @@ for k = 1:6
     set_param_value(G(k).cc, keepBW(k));
     restk2 = abs(pval(G(k).cc) - keepBW(k));
     restOkAll = restOkAll && (restk2 < 1e-15);
-    assert(isequal(M_.params(paramIdx(setdiff(1:6, k))), othersBefore), ...
+    assert(isequal(M_.params(paramIdx(setdiff(gnk, k))), othersBefore), ...
            'pf_gn_wedge_probe: C8prime host %s restore(2) touched another host''s cc', G(k).host);
 
     predicted0(k) = -G(k).cc_val * G(k).gOwn / G(k).ecval;
@@ -643,19 +711,20 @@ for k = 1:6
     frep('  %-10s %8s %+13.4e %+13.4e %8.3f %10s   %.3f/%.3f/%.3f/%.3f\n', G(k).host, 'double', trace2(k,2), predicted2(k), ratio2trace(2), string(settled2(k)), ratio2trace(1), ratio2trace(2), ratio2trace(3), ratio2trace(4));
 end
 okC5prime = restOkAll;
-m0 = sum(settled0); u0 = 6 - m0; k0 = sum(okP7p);
-m2 = sum(settled2); u2 = 6 - m2; k2 = sum(okC8p);
+nG = numel(gnk);
+m0 = sum(settled0); u0 = nG - m0; k0 = sum(okP7p);
+m2 = sum(settled2); u2 = nG - m2; k2 = sum(okC8p);
 frep('  RESTORED after all 12 one-at-a-time legs, every leg < 1e-15, M_.params equality asserted on the\n');
 frep('  other five before every leg : %s\n', string(okC5prime));
-frep('  P7'' one-at-a-time within 15%% on %d of 6 (settled %d of 6, unresolved %d)\n', k0, m0, u0);
-frep('  C8'' doubling reproduces -2x on %d of %d settled hosts (of 6 total, %d unresolved)\n\n', k2, m2, u2);
+frep('  P7'' one-at-a-time within 15%% on %d of %d (settled %d of %d, unresolved %d)\n', k0, nG, m0, nG, u0);
+frep('  C8'' doubling reproduces -2x on %d of %d settled hosts (of %d with a GN term, %d unresolved)\n\n', k2, m2, nG, u2);
 % R17 (run 5): the aggregate follows the PRE-STATED bar (STAGE_SPEC_4BM4.md A1: "at least 4 of the
 % 6 hosts settle and land inside the +/-15% band at w50"); a SETTLED host outside the band is a
 % packet consequence (its (a1) closed-form cost is replaced by the measured ratio), not a control
 % failure -- run 4 demanded all settled hosts inside, a bar the spec never set.
 okP7primeSettled = k0 >= 4;
 okC8primeSettled = k2 >= 4;
-for k = 1:6
+for k = gnk
     if settled0(k) && ~okP7p(k)
         frep('  %-10s settled OUTSIDE the band (ratio %.3f): packet (a1) cost for this host REPLACED by the measured ratio\n', G(k).host, trace0(k,2)/predicted0(k));
     end
@@ -684,14 +753,14 @@ for i = 1:numel(p2lines)
     tk = regexp(p2lines{i}, rowpat, 'tokens', 'once');
     if isempty(tk), continue; end
     hostnm = tk{1};
-    if ~any(strcmp(hostnm, HOSTS6)), continue; end
+    if ~any(strcmp(hostnm, S.binfo.hosts)), continue; end   % ROW 0.8: the LIVE set, not the 4b-M4 vintage
     rowvals = struct('host', hostnm, 'gObs', str2double(tk{3}), ...
                       'gOwn', str2double(tk{4}), 'dist', str2double(tk{5}), 'spread', str2double(tk{6}));
     parsed(numel(parsed) + 1) = rowvals;
 end
-assert(numel(parsed) == 6, 'pf_gn_wedge_probe: C6 parsed %d rows off pf_phase2_report.txt, expected 6', numel(parsed));
-okC6 = true(1,6);
-for k = 1:6
+assert(numel(parsed) == nH, 'pf_gn_wedge_probe: C6 parsed %d rows off pf_phase2_report.txt, expected %d', numel(parsed), nH);
+okC6 = true(1,nH);
+for k = 1:nH
     kk = find(strcmp({parsed.host}, G(k).host), 1);
     assert(~isempty(kk), 'pf_gn_wedge_probe: host %s not found in pf_phase2_report.txt''s table', G(k).host);
     myG  = str2double(sprintf('%.4e', G(k).gObs));   pG  = str2double(sprintf('%.4e', parsed(kk).gObs));
@@ -724,8 +793,8 @@ frep('   forms only, from numbers already computed above:\n');
 frep('  (a1) restore GN at the backward coefficient: kappa moves to kWithGN%% (G5 table above),\n');
 frep('       aggregate |kappa| %.3f%% -> %.3f%% (%+.1f%%)\n', sum(abs([G.kappaMCE_pct])), sum(abs([G.kWithGN_pct])), ...
      100*(sum(abs([G.kWithGN_pct])) - sum(abs([G.kappaMCE_pct])))/sum(abs([G.kappaMCE_pct])));
-kDetrend = zeros(1,6);
-for k = 1:6, kDetrend(k) = -100*G(k).gOwn*G(k).Sar/G(k).ecval; end
+kDetrend = zeros(1,nH);
+for k = 1:nH, kDetrend(k) = -100*G(k).gOwn*G(k).Sar/G(k).ecval; end
 frep('  (b)  detrend at unit coefficient: kappa -> -g*Sar/ec = [%s]%%, aggregate |kappa| %.3f%%\n', ...
      sprintf('%.3f ', kDetrend), sum(abs(kDetrend)));
 frep('  (c)  publish (this probe): free — no model file, generator, pin or mod_sha1 touched.\n\n');
@@ -781,9 +850,15 @@ ndom = sum(arshare > 0.50);
 frep('SHARES: AR-lag term as a fraction of |kappa_MCE|, per host: [%s]\n', sprintf('%.2f ', arshare));
 frep('CONTROLS C1..C9 (+G3 identity/RUNG, +P4, +P7''/C8'' settled-host bands) all pass : %s\n', string(allctrl));
 if allctrl
-    frep(['PF GN WEDGE PROBE: MEASURED — GN absent under PF (0 of 6 read); kappa_MCE %% = %s; ' ...
-          'GN-would-add pp = %s; AR-lag share of |kappa| on %d of 6 hosts > 50 %%; C4 max|dY| = %.3e; ' ...
-          'VERDICT: PUBLISH (option c)\n'], kappaStr, gnaddStr, ndom, maxdY);
+    % ⭐ ROW 0.8: the "0" was TYPED. It is the count of GN parameters the MCE model's EQUATIONS
+    % read, and it is computable -- a parameter mentioned exactly twice is declared and assigned
+    % and read by nothing (R0.3). A typed constant in a measurement instrument is a claim
+    % (§1.-358), and this one sat in the probe's own headline token.
+    nGNread = sum(arrayfun(@(k) G(k).mce_mentions ~= 2, gnk));
+    frep(['PF GN WEDGE PROBE: MEASURED — GN absent under PF (%d of %d read, %d host(s) STATIONARY ' ...
+          'and carrying none at all); kappa_MCE %% = %s; GN-would-add pp = %s; AR-lag share of ' ...
+          '|kappa| on %d of %d hosts > 50 %%; C4 max|dY| = %.3e; VERDICT: PUBLISH (option c)\n'], ...
+          nGNread, numel(gnk), gmeta.nstat, kappaStr, gnaddStr, ndom, nH, maxdY);
 else
     frep('PF GN WEDGE PROBE: FAIL — %s: %.6g\n', failId, failVal);
 end
