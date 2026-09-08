@@ -1,4 +1,16 @@
 # coverage_map_pin.txt — the ADJUDICATED production<->twin equation mapping.
+# PIN-CLASS: MIXED
+# PIN-CLASS-WHY: ADJUDICATED mapping, 19 of 378 rows carry numbers
+# ⭐ DECLARED 2026-09-08 (row PP1, register §1.-376) for CHECK PP, the POST-COMMIT pin-provenance
+# guard. MEASURED rows must be WRITTEN BY A RUN, so a commit changing one must also carry that
+# battery's token; ADJUDICATED rows are verdicts NO run can write, so a token would prove nothing
+# and they are exempt -- VISIBLY, printed by the check, never silently. MIXED files are governed
+# row by row on a MECHANICAL selector (does the row carry a numeric literal?), deliberately
+# over-inclusive per the Check M / J / T doctrine: a false positive is adjudicated ONCE into
+# pin_provenance_pin.txt rather than filtered by a heuristic.
+# ⛔ CHECK PP FAILS CLOSED on a pin file with no PIN-CLASS line. The class is a FACT ABOUT THE
+# FILE, declared here and read mechanically -- never inferred from the header prose, which is the
+# fail-open defect that cost design v4 of check_stage S4 (register §1.-375).
 # Read by dd_twin/aux/make_coverage_inventory.py. FORMAT:
 #     <production eq_name> | <twin eq_name(s)> | <relation> | <note>
 # relation:

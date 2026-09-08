@@ -1,4 +1,23 @@
 # frozen_states_pin.txt — the CHECK F ratchet (dd_twin/aux/check_frozen_states.py).
+# PIN-CLASS: MIXED
+# PIN-CLASS-WHY: 1 EXPECTED verdict row + 6 SHARE rows that are COMPUTED and monotone-ratcheted
+#   (check_frozen_states.py:184 `pct > pinv + SHARE_TOL`), i.e. measurements, not verdicts
+# ⛔ CORRECTED 2026-09-08, SAME DAY, BEFORE LANDING: this file was first declared ADJUDICATED, which
+# would have exempted the WHOLE file and let a SHARE ceiling be raised with no battery token -- the
+# silent exemption that is the worst failure mode of a class system. The class was taken from the
+# file's HEADER PROSE ("EXPECTED|state|reason"), which describes one of its TWO row shapes, in a
+# check built precisely to stop classes being inferred from prose. Check PP now asserts
+# MECHANICALLY that no ADJUDICATED file carries a value-position row, and FAILS CLOSED if one does.
+# ⭐ DECLARED 2026-09-08 (row PP1, register §1.-376) for CHECK PP, the POST-COMMIT pin-provenance
+# guard. MEASURED rows must be WRITTEN BY A RUN, so a commit changing one must also carry that
+# battery's token; ADJUDICATED rows are verdicts NO run can write, so a token would prove nothing
+# and they are exempt -- VISIBLY, printed by the check, never silently. MIXED files are governed
+# row by row on a MECHANICAL selector (does the row carry a numeric literal?), deliberately
+# over-inclusive per the Check M / J / T doctrine: a false positive is adjudicated ONCE into
+# pin_provenance_pin.txt rather than filtered by a heuristic.
+# ⛔ CHECK PP FAILS CLOSED on a pin file with no PIN-CLASS line. The class is a FACT ABOUT THE
+# FILE, declared here and read mechanically -- never inferred from the header prose, which is the
+# fail-open defect that cost design v4 of check_stage S4 (register §1.-375).
 #
 # A belief-core state that is NOT endogenous in dd_twin/model/consumption_joint.mod is one the
 # live model CANNOT MOVE. Its h — however faithfully minted against production's frozen literal

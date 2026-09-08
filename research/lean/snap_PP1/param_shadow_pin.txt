@@ -1,0 +1,57 @@
+# param_shadow_pin.txt — the Check D ratchet (dd_twin/aux/check_param_shadowing.py, M6 STAGE 5).
+#
+# Dynare 7.0's dyn_ols parser resolves a parameter node by SUBSTRING:
+#     matlab/ols/parse_ols_style_equation.m:322
+#     X = M_.params(not(cellfun('isempty', strfind(M_.param_names, node.name))));
+# so a parameter whose name CONTAINS another parameter's name shadows it, and every OLS
+# equation reading the SHORTER name gets a vector where it expects a scalar.
+#
+# ⛔ THE CRASH IS THE LUCKY CASE. It fires only when the shadowed parameter is read by a
+# dyn_ols-estimated equation. A shadowed parameter read only by the .mod resolves correctly
+# in the preprocessor and sits silently until somebody writes an OLS equation over it.
+#
+# FORMAT   <short><<long> | EXPECTED | why it is safe today
+#
+# ⭑ EVERY ROW BELOW IS PRE-EXISTING AND WAS FOUND BY THE GUARD'S FIRST RUN. None is
+# adjudicated SAFE in general — each is EXPECTED, meaning "this pair exists and no OLS
+# equation currently reads the shorter name". ⚠ THAT IS A STATEMENT ABOUT TODAY'S dyn_ols
+# CALLS, NOT ABOUT THE NAMES. Adding an OLS equation over any short name below re-opens it.
+#
+# ⭑ M6 STAGE 5 RENAMED ITS OWN FOUR OFFENDERS RATHER THAN PINNING THEM (au_pi_ss_us,
+# au_lambda_ibar_us, au_lambda_pibar_us, au_i_ss_us -> au_piss_us, au_lam_ibarus,
+# au_lam_pibarus, au_iss_us) and ALSO renamed M6 STAGE 3's au_rho_hstar -> au_rhoh_star,
+# which had shadowed au_rho_h and did NOT fire only because that stage retired the block's
+# last dyn_ols call. A new parameter should be RENAMED, not pinned.
+
+au_c_tw_i<au_c_tw_i_live | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_c_tw_i`.
+au_c_tw_pi<au_c_tw_pi_live | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_c_tw_pi`.
+au_c_tw_yh<au_c_tw_yh_live | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_c_tw_yh`.
+au_chi_ivm<au_chi_ivmcap | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_chi_ivm`.
+au_chi_xag<au_chi_xagcap | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_chi_xag`.
+au_delta_k<au_delta_k_g | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_delta_k`.
+au_delta_k<au_delta_k_m | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_delta_k`.
+au_ecm_pac_m<au_ecm_pac_mining | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_ecm_pac_m`.
+au_g_iad<au_g_iad_e | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_g_iad`.
+au_g_iad<au_g_iad_s | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_g_iad`.
+au_m_g<au_m_gi | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_m_g`.
+au_pq_ulc<au_pq_ulc_sr | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_pq_ulc`.
+au_psi_qm<au_psi_qm_wd | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_psi_qm`.
+au_rho_h<au_rho_hd | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_rho_h`.
+au_w_ib<au_w_ib_m | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_w_ib`.
+au_w_m<au_w_m_e | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_w_m`.
+au_w_m<au_w_m_ne | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_w_m`.
+au_w_x<au_w_x_ag_val | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_w_x`.
+au_w_x<au_w_x_res | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `au_w_x`.
+bc_w_qn_nm<bc_w_qn_nmk | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `bc_w_qn_nm`.
+w_nm_g<au_w_nm_g | EXPECTED | pre-existing at the guard's first run; no dyn_ols equation currently reads `w_nm_g`.
+au_w_qn_nm<au_w_qn_nmk | EXPECTED | M6 STAGE 8b TRANCHE 2 introduced au_w_qn_nmk. ⭐ VERIFIED, NOT INFERRED: supply.m runs NO dyn_ols at all — its own report line reads "estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4", and the block's only dyn_ols call is commented out and marked [superseded]. Both names are read exclusively by cherrypicked IDENTITIES (AU_Q_NM_DEM_L at supply.mod:855, AU_Q_NMK_DEM_L at :735), which never go through dyn_ols substring resolution. Stronger ground than the bc_w_qn_nm<bc_w_qn_nmk pair above, which rests on "no dyn_ols equation CURRENTLY reads" it. ⚠ The day supply.m gains a dyn_ols call this pair must be re-adjudicated, not assumed.
+
+# ---- M6 STAGE 8 ITEM C (2026-08-30) ----
+# ⭐ NO NEW PAIR WAS PINNED HERE, AND THAT IS THE ENTRY. Item C first named production's
+# pi_ss_au `au_pi_ss_au`, which Check D reported as SHORT-INSIDE-LONG against fiscal.mod's
+# existing au_pi_ss -- the DANGEROUS direction, because dyn_ols resolves by substring and
+# prices.m does run dyn_ols. The parameter was RENAMED to au_piss_au instead of adjudicated:
+# mining.mod:461 already carries au_piss_us for production's pi_ss_us, so a clean sibling name
+# existed and renaming beats pinning whenever one does. Recorded so the next author reaches for
+# the rename first rather than for this file.
+au_pc_w_nm<au_pc_w_nmk | EXPECTED | ⭐ STAGE PQ1 (2026-09-01) introduced BOTH names, so unlike the two pairs above this collision is entirely self-inflicted and was caught only because the guard ran twice. ⚠ THE LESSON, RECORDED BECAUSE IT IS A GAP IN HOW I CHECKED: before renaming I tested all five candidate au_pc_* names against the 688 parameters the twin ALREADY had, and every one came back clean — but I never tested the new names AGAINST EACH OTHER. Check D did. A collision test that only looks backwards is half a test. ⭐ PINNED RATHER THAN RENAMED, AND ON THIS FILE'S OWN ESTABLISHED PRECEDENT: bc_w_qn_nm<bc_w_qn_nmk and au_w_qn_nm<au_w_qn_nmk are the same nm/nmk shape and both carry EXPECTED. The nm/nmk distinction is PRODUCTION'S OWN naming (w_c_nm_core / w_c_nmk_core at au_pac.mod:1379-1380, exactly as w_qn_nm / w_qn_nmk), so renaming to dodge it would break the twin<->production correspondence for no safety gain. ⭐ VERIFIED, NOT INFERRED, on the same test the au_w_qn_nm line uses: the hazard is dyn_ols parsing parameter names out of equation strings, and prices.m makes exactly TWO dyn_ols calls — line 656 estimating {'au_price_tar_const'} and line 666 estimating {'au_pq_o_drift','au_pq_o_ar_L1'}. NEITHER au_pc_w_nm NOR au_pc_w_nmk appears in either list, nor in eparams_p (the NLS set, which holds au_ecm_pac_pq / au_pq_pac_L1 / au_pq_ulc_sr). Both are PORTED via set_param_value from the compiled production model and are never fitted, so no string-parsing estimator ever sees either name.

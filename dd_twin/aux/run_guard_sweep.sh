@@ -60,6 +60,14 @@ GUARDS=(
                              #    exists; it never reads the NOTE. Nine of twenty notes were
                              #    describing legs the model no longer had — the §1.-166 decay,
                              #    recurring, with nothing built to catch it. This is that guard.
+  check_pin_provenance       # PP ⭐ ADDED 2026-09-08 (register §1.-376, the principal's ruling).
+                             #    The POST-COMMIT half of pin provenance: a MEASURED pin row may
+                             #    change only in a commit that ALSO carries the battery token whose
+                             #    run produced it. check_stage S4 asks the same question BEFORE the
+                             #    commit exists, so it can only ever answer it from in-file evidence
+                             #    a hand can also write -- nine designs, eight accepting paths
+                             #    (§1.-375). The two are COMPLEMENTARY, not redundant: S4 blocks a
+                             #    stage, PP audits the record, retroactively and forever.
 )
 
 for g in "${GUARDS[@]}"; do

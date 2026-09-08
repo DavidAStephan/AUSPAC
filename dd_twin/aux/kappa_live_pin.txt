@@ -1,4 +1,16 @@
 # kappa_live_pin.txt -- ladder row 4a-B1 (S10). Ratchet: |wedge_pct| may not GROW
+# PIN-CLASS: MEASURED
+# PIN-CLASS-WHY: live-vs-frozen kappa values, run-produced
+# ⭐ DECLARED 2026-09-08 (row PP1, register §1.-376) for CHECK PP, the POST-COMMIT pin-provenance
+# guard. MEASURED rows must be WRITTEN BY A RUN, so a commit changing one must also carry that
+# battery's token; ADJUDICATED rows are verdicts NO run can write, so a token would prove nothing
+# and they are exempt -- VISIBLY, printed by the check, never silently. MIXED files are governed
+# row by row on a MECHANICAL selector (does the row carry a numeric literal?), deliberately
+# over-inclusive per the Check M / J / T doctrine: a false positive is adjudicated ONCE into
+# pin_provenance_pin.txt rather than filtered by a heuristic.
+# ⛔ CHECK PP FAILS CLOSED on a pin file with no PIN-CLASS line. The class is a FACT ABOUT THE
+# FILE, declared here and read mechanically -- never inferred from the header prose, which is the
+# fail-open defect that cost design v4 of check_stage S4 (register §1.-375).
 # for any host. Format: host | kappa_literal | kappa_live | wedge_pct | verdict
 # No @Qn tokens (Check Q).
 ib_nm | 0.076267321114 | 0.076267321114 | 0.0000 | IDENTICAL (b0 live = b0 satellite)

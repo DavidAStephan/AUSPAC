@@ -1,0 +1,25 @@
+# pin_provenance_pin.txt — the CHECK PP ratchet (dd_twin/aux/check_pin_provenance.py,
+# register §1.-376, row PP1, on the principal's ruling of 2026-09-08).
+#
+# PIN-CLASS: ADJUDICATED
+# PIN-CLASS-WHY: every row is a hand verdict on a historical commit; no run can write one
+#
+# Check PP asserts that a MEASURED pin row changes only in a commit that ALSO carries the battery
+# token whose run produced it. Detection is deliberately over-inclusive — the row selector is
+# mechanical (a pipe-delimited field that is ENTIRELY a number) and reads no prose — so every
+# finding is adjudicated ONCE here and the guard then fires on the NEXT case instead of restating
+# the known ones. Check M / J / T doctrine.
+#
+# ⭐ THE HISTORY SWEEP FOUND FOUR, AND THREE WERE A DEFECT IN MY OWN RULE, NOT IN THE REPO.
+# `fc2546a1` (identity_history), `70cbc41a` (coverage) and `0f27270f` (equivalence) each ADD the
+# pin file — a newly built guard's FIRST pin. Demanding the battery token that wrote it is
+# demanding a run that could not have existed. That is now handled MECHANICALLY in the check (git's
+# own `A` status), not adjudicated here: a false positive caused by my own selector should be fixed
+# in the selector, and only a real finding should cost a ratchet line.
+#
+# FORMAT   <commit8>:<pinfile> | <verdict> | why
+# VERDICTS PRE-RULE     the change predates this rule and is the baseline, not a defect
+#          STRUCTURAL   a real, open defect the ratchet records rather than re-reports each run
+#          OK           adjudicated legitimate on evidence named in the line
+#
+87471916:equivalence_pin.txt | STRUCTURAL | ⛔⭐⭐⭐ CHECK PP INDEPENDENTLY REDISCOVERS ROW 1.2b's FINDING, FROM THE OPPOSITE DIRECTION. This commit (§1.-166) re-adjudicated Check Z's pin by hand — a documented pass retiring nine stale DEFECT lines and adding nineteen true ones — and moved the measured `UNPORTED | ib_nm | 7` count with no battery token in the commit. It is NOT a shortcut: `equivalence_pin.txt` HAS NO WRITER AT ALL (all ten referencing scripts only read it, §1.-374), so its measured rows CANNOT be run-written and this rule is unsatisfiable for them — exactly the defect row 1.2b filed against `check_stage` S4 and refused to widen S4 to hide. Two guards built for different questions now name the same gap, which is the strongest evidence it is real. ⚖ OPEN, and the remedy is the one 1.2b named: give `equivalence_pin.txt` a writer, or reclassify its ratchet numbers. Ratcheted so it is recorded once, not re-reported every run.

@@ -1,0 +1,55 @@
+# unit_bridges_pin.txt -- CHECK BR: the LHS/RHS UNIT-CLASS BRIDGE registry for ported SCALE
+# coefficients (dd_twin/aux/check_unit_bridges.py). Built 2026-09-02, dd-twin ECB-audit ladder
+# row 0.4, from SYNTHESIS §3's "third guard blind spot": T1 (`au_s_pi` ported at 0.01 with no
+# x100 bridge) is INVISIBLE to Check K / Check N S1 (same value both sides is exactly what a
+# missing LHS bridge produces) and to Check J (a uniform 1/100 looks like a small coefficient).
+# CLAUDE.md's two-unit-class doctrine says every cross-class coupling needs a VISIBLE bridge;
+# this file is that doctrine written down per coefficient, and the guard asserts the product.
+#
+#   twin_param | prod_param | twin_LHS | prod_LHS | twin_RHS | prod_RHS | factor | verdict | note
+#   classes: pct = percent (0.01 = 1 bp, %/q, %), frac = fraction / log-deviation (0.01 = 1 pp)
+#   factor  = the EXPECTED twin/prod ratio implied by the classes (LHS bridge x RHS bridge):
+#             LHS frac->pct x100 ; RHS pct->frac x100 (the regressor is 100x smaller, so the
+#             coefficient is 100x larger) ; same class 1.
+#   verdict EXPECTED  the live values must satisfy twin = prod x factor to 1e-9 relative
+#           OPEN      a KNOWN bridge defect: printed, and the guard FAILS while it stands (the
+#                     ratchet is at zero, Check Z's doctrine) -- closed by the ladder stage named
+#           RULED     the principal ruled the discrepancy; cite the register entry
+#   BACKLOG | N       the number of PORTED-tagged live coefficients NOT yet in this registry may
+#                     only FALL from N (the appendix_b_backlog idiom); a rise FAILS.
+#
+au_s_rho   | rho_s      | pct  | frac | pct  | frac | 1     | EXPECTED | a persistence on the same object both sides: no bridge (financial.m:519)
+au_s_tot   | beta_s_tot | pct  | frac | frac | pct  | 10000 | EXPECTED | S_BRIDGE x PCOM_BRIDGE (financial.m:494-495,519): LHS frac->pct AND regressor pct->frac
+au_s_pi    | alpha_s_pi | pct  | frac | pct  | pct  | 100   | OPEN     | T1: ported RAW at financial.m:131, the leg runs at 1/100 of production's strength (SYNTHESIS §3 T1). ⛔ BUILT, MEASURED, REVERTED at ladder row 1.3 (battery L13A, §1.-280): with the x100 the leg is UNIT-CORRECT but lands ALONE -- the twin has no UIP present-value counterweight (au_s_uip on a 10-y average, rows 3.1/3.2) -- and 5 legs flipped sign AWAY from certificate (eps_pibar_au/pop_bar/ustar RER, eps_s policy x2). Stays OPEN; closes WITH Phase 3, not before. The §1.-263 pattern (theta_rer).
+# ladder row 1.4 (T2, 2026-09-02): three rows au_ih_uc/au_ih_ph/a_ih_hd_w at factor 1/(1-rho_ih_aux) were ADDED with the
+# long-run conversion and REMOVED when the stage was REVERTED on a sign flip (battery L14A, §1.-281). The classes are
+# FRACTION on both sides (no unit bridge), so nothing is OPEN here: the question is the TARGET's FORM, not a unit.
+# ladder row 2.3b (2026-09-03, §1.-295): a_ih_pnew PORTED RAW. Its regressor (AU_P_IH_L - AU_P_C_L)/100 is FRACTION (two PERCENT
+# levels, the /100 VISIBLE in dwelling.mod:429), as production's (p_IH_level - p_C_level)/100 is; the target is a log level both sides.
+au_ih_pnew | a_ih_pnew  | frac | frac | frac | frac | 1     | EXPECTED | ROW 2.3b (dwelling.mod:429, dwelling.m C4 asserts the regressor is fraction-scaled): same classes both sides, no bridge
+# ladder row 2.4a (2026-09-03, §1.-296): the export-deflator family [X], every term PERCENT, no bridge (the [C]/[E]/[IH] convention).
+au_rho_px   | rho_px     | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: a persistence on the same PERCENT object both sides (prices.mod [X])
+au_alpha_px | alpha_px   | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: PERCENT VA inflation both sides (piQ -> 100*dlog(AU_PQ_NM), the STEP 1 substitution)
+au_px_wva   | w_px_va    | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: a WEIGHT between two PERCENT levels, no bridge
+au_b_sr_px  | b_sr_px    | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: the oil-in-AUD CHANGE, PERCENT on PERCENT (AU_P_OIL_AUD_L accumulates 100*AU_DPCOM + AU_E_L)
+au_b_ecm_px | b_ECM_px   | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: an ECM on two PERCENT levels, no bridge
+# ladder row 2.4b (2026-09-03, §1.-298): NO new registry row. au_rkb_rpk / au_rkb_cit are DERIVED ((1 - au_rkb_ar_L1) x a READ production constant, the P67D doctrine), not PORTED, so Check V's class keeps them out of this backlog; the bridge on rp_k is production's own (uc_k_ss/100), written as a VISIBLE /100 on AU_RP_K in financial.mod with uc_k_ss folded into the derived coefficient (dyn_ols refuses a product of two parameters in a fixed term); AU_TAU_CIT_GAP is FRACTION both sides, no bridge. au_rpk_launch is a re-centring constant (DERIVED from the data).
+BACKLOG | 317
+au_g_pop   | g_pop      | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 1.5 (T9): the population DRIFT (%/q both sides), not a scale coefficient; registered so the PORTED backlog stays at its pin
+au_x_ag_val | w_x_ag_val | frac | frac | frac | frac | 1     | EXPECTED | ladder row 1.7 (T16): the farm-capacity export weight on AU_X_AG_USE, FRACTION growth terms both sides, no bridge
+au_wm_ne   | w_m_ne     | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.1 (T5): the composite AU_PI_M's weight on AU_PI_M_NE, %/q on %/q both sides, no bridge (imports.mod)
+au_wm_e    | w_m_e      | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.1 (T5): the composite AU_PI_M's weight on AU_PI_M_E, %/q on %/q both sides, no bridge (imports.mod)
+au_pq_rer  | theta_rer  | frac | pct  | frac | pct  | 1     | EXPECTED | ladder row 2.1: the price host's RER/commodity EC leg. Production's LHS and gap are PERCENT; the twin's host is a log difference (FRACTION) and the regressor is the FOLD AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100, FRACTION -- both bridges cancel INSIDE the fold, so the coefficient is 1:1 (prices.mod [RER])
+au_rho_pih | rho_pih    | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih's own lag, %/q on %/q, no bridge (prices.mod [IH])
+au_alpha_pih | alpha_pih | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih on 100*dlog(AU_PQ_NM) (piQ substitute), %/q on %/q, no bridge
+au_beta_pih_m | beta_pih_m | pct | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih on the composite AU_PI_M, %/q on %/q, no bridge; NEGATIVE in production, asserted
+au_pih_wq  | omega_pih  | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: the star level's weight on AU_P_QNM_L vs AU_P_M_L, level on level, no bridge
+au_b_ecm_pih | b_ECM_pih | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih's EC speed on the level gap AU_P_IH_STAR_L - AU_P_IH_L, %/q on pct-level, factor 1 as b_ECM_pib
+# ladder row 2.6 (2026-09-03, §1.-300): the tradables-inflation proxy [T], reporting-only, PORTED UNWIRED. Every term PERCENT on
+# both sides. au_delta_trad_s: production writes delta_trad_s*(100*s_gap) because ITS s_gap is FRACTION; the twin's AU_S_GAP is
+# ALREADY PERCENT so the x100 vanishes and the REGRESSOR is percent both sides -> factor 1 (prices.m R26-C4 asserts the absence).
+# au_delta_trad_pcom: the regressor is (100*AU_DPCOM + dAU_E_L), percent, as production's (dln_pcom + de_level) is -> factor 1.
+au_delta_trad_pm   | delta_trad_pm   | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T1]: a weight between two PERCENT inflations (AU_PI_M, AU_PIBAR), no bridge
+au_delta_trad_pcom | delta_trad_pcom | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T1]: PERCENT commodity-in-AUD change both sides; the twin's 100*AU_DPCOM bridge is on the VARIABLE (R26-C4)
+au_delta_trad_s    | delta_trad_s    | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T1]: per-pp of the FX gap both sides; production's x100 on s_gap vanishes on the percent AU_S_GAP (R26-C4)
+au_cpi_trad_w      | w_cpi_trad      | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T2]: the tradables SHARE of the headline CPI, a weight, no bridge

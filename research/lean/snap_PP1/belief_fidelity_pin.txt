@@ -1,0 +1,219 @@
+# belief_fidelity_pin.txt -- the CHECK B ratchet.
+# REPRODUCED weight must not FALL and sign agreement must not FALL, per block.
+# REPRODUCED = production |h| on states the twin carries RIGHT-SIGNED and within 2x.
+# It is NOT "states present": mining is 97.6 % present and 0.0 % reproduced (loading exactly 0).
+# FORMAT  <block> | <REPRODUCED_pct> | <sign_agree> | <sign_scored>
+#
+# ⛔⛔ RE-PINNED 2026-08-26 AFTER THREE INSTRUMENT CORRECTIONS. NONE OF THE MOVEMENT BELOW IS A
+# PORT GAIN -- not one line of model code changed. Recorded here so it can never be quoted as one.
+#
+#  1. DORMANT COMPARATORS REMOVED FROM THE RATCHET. ib_nm / ih / n_nm are NOT ratcheted and NOT
+#     averaged: production REGIME=0 runs the analytical kappa_pac_* form for all three
+#     (au_pac.mod:2226 / :2181 / :2250) and calls their h-vectors "dormant-but-regenerated"
+#     (:2246-2249). Scoring a port against an object production does not run has ALREADY reverted
+#     a correct one -- the ih port's 2.58x "overshoot" was the DISCOUNT (satellite b0_ih 0.2974 vs
+#     live 0.5397), exactly as satellite_fidelity_pin.txt:60 warned before the fact.
+#     ⭑ THE ROUTE BACK: recompute the comparator from production's compiled values at the live
+#     b0_*, read-only. Until then these three have NO acceptance test.
+#  2. pQ_nm HOST-UNIT BRIDGE (x100). Production's host pQ_level_nm is PERCENT (au_pac.mod:2211);
+#     the twin's is diff(log(AU_PQ)), FRACTION. pQ_nm is the only block of the six that needs it.
+#     ⚠ THIS MOVED pQ_nm's REPRODUCED 0.00 -> 2.23 % WITH NO PORT. Instrument, not gain.
+#  3. AN ADJUDICATED `INERT` LEFT THE SIGN COUNTS. ib_m 0/1 -> 0/0. R3 states that EXPECTED work
+#     must not turn the guard red; the code did not implement that, because `agree` needs
+#     pv*ec > 0 and an INERT has ec == 0. Applies to INERT ONLY -- `scale`, `SIGN` and a
+#     REPRODUCED-fall deliberately have NO adjudication path.
+#
+# BASELINE AT RE-PIN: MEAN(LIVE) states present 84.0 %, REPRODUCED 8.0 %, sign 10/11.
+# c RE-PINNED after M2 step c-A: REPRODUCED 21.82 -> 83.30 %, sign 6/6 held, states present 92.7 %.
+# THE FIX WAS ONE MISASSIGNED COEFFICIENT: the mint saw au_c_tw_yh = a_c_yh*wpv = 0.0862, the
+# LIVE/PV weight, where production's COMPANION loads yh_ratio_hat at a_c_yh = 1.0 -- an 11.6x
+# under-load on the state carrying 61.8 % of this block's belief weight. Belief-vs-live
+# confusion, register 1.-173's class. ⚠ REMAINING: AU_Y_GAP 2.06x and AU_U_GAP 7.89x are still
+# `scale` (both right-signed); AU_Y_GAP sits JUST outside the 2x band, so a small further
+c | 83.2977017506 | 6 | 6
+# --- RE-PINNED after M2 step pQ_nm (2026-08-26). pQ_nm 2.23 -> 73.53 %, sign 4/5 -> 8/8:
+#   the AU_U_GAP SIGN DISAGREEMENT IS REPAIRED (+0.0254 vs production +0.0250, ratio 1.02),
+#   and both equation ports land EXACTLY: AU_PIW_GAP 0.053387 = 0.053387, AU_PQ_HAT
+#   0.033248 = 0.033248. ⚠ Part of pQ_nm's rise is INSTRUMENT: the x100 host bridge (+2.23 pp,
+#   pinned earlier) and the AU_YHAT_US/AU_G_GAP STATE entries (+0.6 pp) are measurement
+#   completions, not port gains. The remaining ~69 pp is the port.
+c | 83.2977017506 | 6 | 6
+ib_m | 100.0000000000 | 4 | 4
+
+# ---------------------------------------------------------------------------------------------
+# THE THREE DORMANT BLOCKS ENTER THE RATCHET, 2026-08-26 (register §1.-176; driver
+# WORKFLOW_dd_twin_M3_DORMANT_COMPARATOR.md §1; PRINCIPAL RULED option (a) RESYNC).
+#
+# The route this file named on 2026-08-26 -- "recompute the comparator from production's compiled
+# values at the live b0_*, read-only" -- IS NOW BUILT: dd_twin/aux/regen_prod_h.py reimplements
+# Dynare's hVectors.m in pure Python and reproduces production's SIX committed frozen vectors to a
+# worst 8.327e-17 at the satellites' own coefficients. It is then re-run at the LIVE coefficients.
+# `dynare/` was NOT run; it is READ-ONLY.
+#
+# ⛔⛔ WHAT THE RESYNC ACTUALLY CHANGED, AND IT IS LESS THAN THE DRIVER PREDICTED. The resync is a
+# NO-OP FOR FIVE OF SIX BLOCKS: only `ih` has any satellite-vs-live PAC drift.
+#     ih     b0_ih 0.2974 -> 0.5397, b1_ih 0.0609 -> 0.2910   ⇒ h(ih_hat) 0.12757480 -> 0.32951324
+#     ib_nm  NO DRIFT -- the dormant vector was already at live coefficients
+#     n_nm   NO DRIFT -- likewise
+# ⇒ For ib_nm and n_nm the ruling buys NO new number. What it buys is that their comparator is now
+#   VERIFIED CORRECT rather than merely assumed, which converts "we cannot score this block" into
+#   "this block is scored against an arithmetically correct, DORMANT object". Their pre-resync
+#   Check B scores (5.3 %, 14.9 %) were therefore REAL measurements, not artefacts. ⭑ The claim
+#   that all three lacked a valid comparator is CORRECTED: only `ih`'s was mis-minted.
+#
+# ⚠ THESE THREE ARE RATCHETED BUT NEVER AVERAGED INTO MEAN(LIVE). REGIME=0 runs the analytical
+#   kappa_pac_* form (au_pac.mod:2226 / :2181 / :2250), so a perfect score here is NOT evidence
+#   that production's live expectation is reproduced. MEAN(LIVE) stays the headline.
+#
+# BASELINE AT ENTRY -- measured, not a target. `ih` FELL 1.1 % -> 0.67 % and that is NOT a
+# regression: the denominator changed. The live-coefficient vector has MORE total |h| (h(ih_hat)
+# alone is 2.58x the frozen one), so the twin's single carried state is a smaller share of it.
+# ⭑ The twin currently carries NO AU_IH_HAT at all -- that port was the one REVERTED by the bad
+#   scoreboard -- so 61.59 % of this block's weight is on a state the twin does not have.
+# --- RE-PINNED after M3 STAGE A step `ih` (2026-08-26, register §1.-176). 0.67 -> 86.04 %,
+#   sign 1/1 -> 7/7, MISSING 10 -> 4. ⭑ THIS IS THE RULING'S OWN TEST, AND IT PASSED: the SAME
+#   port that was REVERTED on 2026-08-26 at "REPRODUCED 1.13 -> 0.00 %" scores 86.04 % once the
+#   comparator is production's h at production's LIVE discount. Nothing about the port got better;
+#   the scoreboard got correct. PORT_SPEC_ih.md §A.2 predicted h(ih_hat) = 0.32951324 and the
+#   twin mints 0.329513 -- ratio 1.00, the prediction to 6 dp.
+# ⭑ AU_U_GAP's SIGN FLIP IS REPAIRED (now +0.001404 vs +0.001879, ratio 0.75, right-signed).
+#   The cause was the `.ported` build DELETING var_ih's rate/inflation pair on the grounds that
+#   "a_ih_i = a_ih_pi = 0 in the compiled model" -- reading the LIVE model's values for a BELIEF
+#   equation. Check N pin :57-58 adjudicates that divergence DELIBERATE. Restoring the pair is a
+#   PORT (PORT_SPEC_ih.md §B.2), and dwelling.m now reads both through psat() from the satellite;
+#   pprod() would silently return 0 and re-create the defect.
+# ⛔ THE HIGHEST-SCORING VARIANT WAS REFUSED, AND STAYS REFUSED: `a_ih_y*w_qn_nm` scores
+#   REPRODUCED 26.08 % on the frozen comparator and discards 40 % of production's income
+#   elasticity while breaking the unit-LR restriction a_ih_y == 1 - rho_ih_aux. Its only argument
+#   was the score (PORT_SPEC_ih.md §B.1). ⭑ It is now moot: the FAITHFUL form scores 86 %.
+# ⚠ WHAT IS STILL WRONG, disclosed: AU_YHAT_US is `scale` at 0.12x (the ONE non-ok state), and
+#   4 production states are MISSING worth 13.7 % of |h| -- yhat_nmk_gap 5.64, q_m_gap 4.33,
+#   yhat_dw_gap 3.68, s_gap 0.03. Three of those four are M3 STAGE B content by construction.
+# ⚠ AU_Y_GAP reads 1.63x against `yhat_nm` ALONE. Against what it actually STANDS FOR -- the
+#   four-sector sum, which by def_yhat_au IS the aggregate gap -- PORT_SPEC_ih.md §A.3 measures
+#   1.02x. The 1.63 is Check B's one-of-four STATE map, not the twin. Do not "fix" it by
+#   reweighting the equation; STAGE B builds the missing three sectors.
+# --- RE-PINNED after M3 STAGE A step `n_nm` (2026-08-26, register §1.-176).
+#   14.92 -> 99.9857142532 %, sign 1/1 -> 8/8, MISSING 7 -> 0, STATES PRESENT 14.9 -> 100.0 %.
+#   ⚠ THE SUMMARY TABLE PRINTS "100.0 %" AND THAT IS ROUNDING, not a perfect score: the
+#   residual 0.0143 % is the nine states whose |h| sits below Check B's H_FLOOR = 1e-4 and
+#   which are therefore never scored. Quote 99.99 %, never 100 %.
+#   ⭑ EVERY SCORED STATE LANDS AT RATIO 1.00: dln_pop_bar 0.585687 vs 0.588090, n_hat 0.321866
+#   vs 0.322458, yhat_nm 0.159692 vs 0.160350, g_gap/i_gap/pi_au_gap/yhat_us all 0.99-1.08.
+#   PORT_SPEC_n_nm.md's P2 predicted 99.6-99.9 % and P3 predicted 0.587 / 0.323 / 0.164; all held.
+#
+# ⭑⭑ KILL-1 WAS PRE-REGISTERED AND DID NOT TRIGGER, and this is the part worth recording.
+#   The spec REFUSED to predict AU_U_GAP's post-port sign (§9 risk 1): its own mint instrument
+#   returned the WRONG SIGN for production's u_gap (+0.0017 against a literal of -0.00065),
+#   so it declared the sign unpredictable rather than guessing. It is 0.06 % of the block's
+#   weight and was 100 % of the ratchet risk, because Check B counts signs and offers no
+#   adjudication path for a flip. MEASURED: -0.000428 against production's -0.000654, ratio
+#   0.65 -- RIGHT-SIGNED. ⭑ An honest "I cannot predict this" is why the port was safe to run.
+#
+# ⭑ THE §1.-99 KILL IS VOID, AND BY STRUCTURE NOT BY LUCK. That kill regressed a NON-DEMEANED
+#   population-growth series and got rho = 0.9863, above the perceived-persistence ceiling.
+#   Here rho_pop = 0.5579 is a PORTED LITERAL and the mint reads the COMPANION MATRIX, not the
+#   history, so the history's persistence can no longer BECOME the law. b0_n is imposed post-NLS.
+#
+# ⚠ A CONVENTION CHANGE, DISCLOSED, NOT A CORRECTION: the gap coefficient moved 0.4408 -> 0.257.
+#   a_n_y_w = a_n_y/w_qn_nm was right while AU_Y_GAP stood in for production's LIVE yhat_nm_dem
+#   (a VA-weighted CONTRIBUTION). The MINT sees the BELIEF form var_n, which writes a_n_y*yhat_nm
+#   with the conversion already done, and the core substitutes b_yhat_nm -> AU_Y_GAP 1:1.
+#   Applying both is a double bridge of 1.715x. Both numbers are in the block report.
+# ⚠ INHERITED SUBSTITUTION, RESTATED: AU_DPOP_BAR is diff(AU_POP_L) = ACTUAL population growth;
+#   production's dln_pop_bar is a TREND. On record at build_dbase.m:403-405 and dwelling.mod:213.
+# ⛔ 99.99 % REPRODUCED IS NOT 99.99 % FIDELITY. This is a DORMANT comparator: REGIME=0 runs
+#   kappa_pac_n (au_pac.mod:2250), not these literals. It is not in MEAN(LIVE) and must never
+#   be quoted as though it were.
+n_nm | 99.9857142532 | 8 | 8
+# --- RE-PINNED after M3 STAGE A step `ib_nm` (2026-08-26, register §1.-176).
+#   5.29 -> 97.85 %, sign 1/1 -> 7/7, STATES PRESENT 5.29 -> 98.6 %, MISSING 12 -> 5.
+#   PORT_SPEC_ib_nm.md's P1 predicted STATES PRESENT 98.4 +/- 1.0 -> measured 98.6. P4 predicted
+#   ib_hat's ratio in [0.5, 2.0] "most likely HIGH (1.0-2.5x)" -> measured 0.97, i.e. LOW.
+#   ⭑ P4's REFUTATION IS THE FINDING IT SAID IT WOULD BE: the block overshot NOT AT ALL, and
+#   var_ib carries no w_qn_* split, so the w_qn_* hypothesis in CORE_proof/README.txt could
+#   never have explained an overshoot here. That hypothesis was already WITHDRAWN for `ih`
+#   (the cause was the DISCOUNT); this is a second, independent refutation.
+#   P5 held: rKB_hat stayed inside [0.5, 2.0] (0.89 -> 0.95).
+#
+# ⭑⭑ THIS STEP CARRIES TWO CHANGES, AND BOTH ARE NAMED RATHER THAN FOLDED TOGETHER:
+#   THE PORT   -- the shared core + production's var_ib as ONE ll component, replacing the loose
+#                 AU_RKB_GAP leg, plus the au_rkb_i_belief*AU_I_GAP(-1) cross-link WITHOUT which
+#                 a diagonal companion mints every added state at exactly zero. 5.29 -> 87.06 %.
+#   AMENDMENT A2 -- au_rkb_ar_L1 REMOVED FROM THE SUR AND PORTED at rho_rKB_aux = 0.162 (it was
+#                 ESTIMATED at 0.2946, 1.8x). 87.06 -> 97.85 %. PORT_SPEC_ib_nm.md §7 required
+#                 this be "a separately measured amendment with its own Check B reading" and it
+#                 is: the two readings above are the two runs (M3IB1, M3IB2). ⭑ The reason is
+#                 prior to the score: AU_RKB_GAP's law now carries a PORTED term, so estimating
+#                 its own-lag on top is the §1.-136 violation, exactly as n_nm dropped
+#                 au_i_gap_ar_L1 from its SUR. It also PAYS the S-3 debt Amendment 3 disclosed.
+#
+# ⛔⛔ ONE STATE IS ADJUDICATED, NOT REPRODUCED, AND IT REQUIRED A PRINCIPAL'S RULING.
+#   AU_G_GAP is wrong-signed (twin -0.000048 vs production +0.000615). It tripped
+#   PORT_SPEC_ib_nm.md's pre-registered P3/KILL. TWO candidate causes were tested inside
+#   PRODUCTION'S OWN COMPANION and BOTH WERE REFUTED (see belief_fidelity_verdicts.txt for the
+#   arithmetic). The principal then ruled that Check B's INERT adjudication extends to loadings
+#   BELOW H_FLOOR -- |twin| here is 2.1x below the floor Check B already uses on the production
+#   side, so the channel is WEIGHTLESS rather than inverted. ⚠ THAT IS A WIDENING OF WHAT THIS
+#   TIER SCORES ON, it is recorded as one, and it is gated on an explicit EXPECTED row naming
+#   M3 STAGE B. Measured scope at the time of the ruling: exactly TWO states in all six blocks
+#   are eligible, both in ib_nm. NC6/NC7 prove it does nothing without a row and nothing above
+#   the floor.
+# ⛔ tau_CIT_gap (0.49 % of |h|) is a genuine DATA: blocker -- no corporate-income-tax gap series
+#   exists in the twin. It bounds this block below 100 % and nothing in M3-M7 pays it.
+# =============================================================================================
+# --- RE-PINNED after M3 STAGE B (2026-08-27, register §1.-177; rule DECISION_RULE_M3B.md).
+#   THE FOUR-SECTOR GAP DISTRIBUTION, restored in the shared core and in dwelling's target law.
+#
+#   ⭑⭑⭑ MEAN(LIVE) 85.6 -> 90.6 %. THE HEADLINE FIDELITY NUMBER MOVED FOR THE FIRST TIME.
+#   Every stage before this one raised only DORMANT scores.
+#     pQ_nm  73.51 -> 88.55 %   sign  8/8 -> 11/11   (LIVE comparator)
+#     ib_nm  97.85 -> 98.83 %   sign  7/7 -> 11/11
+#     ih     86.04 -> 99.99 %   sign  7/7 -> 10/10
+#     MEAN(RESYNC) 94.6 -> 99.6 %;  c and ib_m unchanged (83.30 / 100.00)
+#
+# ⛔ WHAT THIS FIXED, AND IT IS A DEFECT IN THE TWIN'S OWN SHARED CORE:
+#   The core gave AU_Y_GAP a COMPONENT's law (b_yhat_nm, au_pac.mod:2075) together with an
+#   AGGREGATE's weight -- AU_PI_GAP and AU_U_GAP loaded it at the FULL kappa_pi_belief/okun_map
+#   where production loads a VA-weighted sum over FOUR sector gaps (:2103/:2106). Consequence:
+#   AU_Y_GAP read 2.06x in c, 1.63x in ih, 1.58x in pQ_nm, and AU_QM_GAP -- read by NO core
+#   equation -- minted EXACTLY 0.000000 in every block. That is Check J's class living in the
+#   core itself, the same defect Check B found in mining.
+#
+# ⭑⭑⭑ AND IT RESOLVED THE §1.-176 UNEXPLAINED RESIDUAL. ib_nm/g_gap was -0.000048 against
+#   production's +0.000615 and was ADJUDICATED below-floor under a principal's ruling. It is now
+#   +0.000171, RIGHT-SIGNED, and the verdicts row NO LONGER FIRES -- retired, not restated,
+#   exactly as that row required. ⚠⚠ AND MY §4 TEST THAT "REFUTED" THIS CAUSE WAS A VALID TEST OF
+#   THE WRONG OBJECT: it perturbed the four-sector WEIGHTS inside PRODUCTION's companion, where
+#   the law assignment is already correct. The twin's defect was the PAIRING -- yhat_nm's law with
+#   the aggregate's weight -- a combination production never has, so no perturbation of
+#   production's own weights could ever reproduce it. THE REFUTATION IS WITHDRAWN.
+#
+# ⚠ TWO CHANGES, NAMED SEPARATELY BECAUSE THEY WERE MEASURED SEPARATELY:
+#   C1-C6 (the core)         pQ_nm 73.51 -> 88.55, ib_nm -> 98.83, ih 86.04 -> 86.04 (PRESENT
+#                            86.3 -> 100.0 but the three new states minted at 0.01-0.03x)
+#   C7 (dwelling's own law)  ih 86.04 -> 99.99. production's var_ih loads a_ih_y on the SAME
+#                            four-sector combo; only var_c and var_ih do (var_n/var_ib/var_piQ_hat
+#                            read yhat_nm ALONE -- checked in all five satellites, which is why
+#                            those three blocks needed no C7).
+#   ⛔ C7 IS NOT THE VARIANT PORT_SPEC_ih.md §B.1 REFUSED. That one put a_ih_y*w_qn_nm on
+#   AU_Y_GAP ALONE and DISCARDED 40 % of production's income elasticity. C7 REDISTRIBUTES the
+#   same elasticity over the four states production splits it across; the weights sum to EXACTLY
+#   1.0, so a_ih_y = 1 - rho_ih_aux is untouched and dwelling.m's assert still holds. The
+#   refusal's premise -- that the other three sectors did not exist -- is GONE.
+#
+# ⚠ AN INSTRUMENT CORRECTION IS INSIDE THESE NUMBERS AND IS NOT A GAIN: Check B's STATE map had
+#   NO ENTRY for AU_QM_GAP, so the SAME STATE was counted TWICE IN OPPOSITE DIRECTIONS -- `EXTRA`
+#   on the twin side and `q_m_gap` MISSING on production's. It was masked because AU_QM_GAP minted
+#   exactly zero everywhere. Adding it, plus the two new states, is measurement completion.
+#
+# ⛔ WHAT IS NOT DONE: `c` is UNCHANGED at 83.30 % and is now the ONLY LIVE block below 90 %.
+#   consumption.mod still carries its own hand-rolled 8-state companion and does NOT include the
+#   shared core, so C6 never reached it. DECISION_RULE_M3B.md §6.0 recorded that BEFORE the run
+#   and deliberately did not bundle the migration. That is the next registered step.
+# ⛔ AND THE AU_Y_GAP -> yhat_nm SUBSTITUTION REMAINS. This stage fixed the DISTRIBUTION, not the
+#   substitution; retiring it needs a genuine non-mining market VA series and is NOT claimed here.
+# =============================================================================================
+ib_nm | 98.8315811287 | 11 | 11
+ih | 99.9582735594 | 10 | 10
+pQ_nm | 88.5451337718 | 11 | 11

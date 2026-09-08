@@ -891,3 +891,19 @@ ceased to exist** — and nothing in the battery of record could show it: the `.
 `tail -1`, which for this report is a classification line byte-identical across three batteries, while the
 verdict that flipped sits one line above and is never sampled.
 
+**A2.5 — `PP1` (§1.-376), the item §1.-375 filed rather than took.** `check_stage` S4 asks a
+**procedural** question — *did a run write this row?* — from **in-file evidence a hand can also
+write**, which is why it took nine designs and eight had an accepting path. The principal ruled the
+obligation moves to where the evidence is not a string in the guarded file: **the commit**. S4 cannot
+see one (it runs first), so **CHECK PP** is a second, **post-commit** guard — a MEASURED pin row may
+change only in a commit that also carries a battery token. Classes are **declared** in each pin file
+and read mechanically, never inferred from prose, and an undeclared file **fails closed**. ⛔ It is
+**not** unforgeable and does not claim to be: what it buys is that the ordinary shortcut — a pin change
+with no battery at all — is caught, and that every past change stays **retroactively auditable**, so a
+shortcut must survive every future sweep rather than one gate on one day. ⭐⭐⭐ **Its one surviving
+finding independently rediscovers row 1.2b's:** `equivalence_pin.txt` has no writer, so its measured
+rows cannot be run-written and the rule is unsatisfiable for them — two guards built for different
+questions arriving at the same gap from opposite ends. ⭐⭐ And the **inventory was run first**, which is
+§1.-375's own lesson: it showed three of four findings were a defect in the rule rather than the repo,
+and killed a bad row selector before it shipped.
+
