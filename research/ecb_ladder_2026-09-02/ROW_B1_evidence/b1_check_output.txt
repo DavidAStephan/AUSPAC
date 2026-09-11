@@ -1,0 +1,144 @@
+-- generated dd_twin/blocks/belief_state_eqns.inc
+   b_yhat_nm       -> AU_BS_YHAT_NM       (LHS x1)  innovation: production ['eps_q'] ; twin res_bs_yhat_nm coefficient 1 yes ; constant: prod +0 twin +0
+      b_g_gap(-1)            prod +0.0284  twin-implied +0.0284  EQUAL
+      b_i_gap(-1)            prod -0.0042  twin-implied -0.0042  EQUAL
+      b_pi_au_gap(-1)        prod +0.0042  twin-implied +0.0042  EQUAL
+      b_yhat_nm(-1)          prod +0.6769  twin-implied +0.6769  EQUAL
+      b_yhat_us(-1)          prod +0.0033  twin-implied +0.0033  EQUAL
+   b_g_gap         -> AU_BS_G_GAP         (LHS x1)  innovation: production ['eps_g'] ; twin res_bs_g_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_g_gap(-1)            prod +0.7399  twin-implied +0.7399  EQUAL
+   b_s_gap         -> AU_BS_S_GAP         (LHS x100)  innovation: production ['eps_s'] ; twin res_bs_s_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_s_gap(-1)            prod +0.775  twin-implied +0.775  EQUAL
+   b_s_gap_lag     -> AU_BS_S_GAP_LAG     (LHS x100)  innovation: production NONE ; twin res_bs_s_gap_lag coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_s_gap(-1)            prod +1  twin-implied +1  EQUAL
+   b_q_m_gap       -> AU_BS_QM_GAP        (LHS x1)  innovation: production ['eps_q_m'] ; twin res_bs_qm_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_q_m_gap(-1)          prod +0.6301  twin-implied +0.6301  EQUAL
+      b_yhat_us(-1)          prod +0.0467  twin-implied +0.0467  EQUAL
+   b_yhat_nmk_gap  -> AU_BS_YHAT_NMK_GAP  (LHS x1)  innovation: production NONE ; twin res_bs_yhat_nmk_gap coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_yhat_nm(-1)          prod +0.12  twin-implied +0.12  EQUAL
+      b_yhat_nmk_gap(-1)     prod +0.2134  twin-implied +0.2134  EQUAL
+      b_yhat_us(-1)          prod +0.08  twin-implied +0.08  EQUAL
+   b_yhat_dw_gap   -> AU_BS_YHAT_DW_GAP   (LHS x1)  innovation: production ['eps_q_dw'] ; twin res_bs_yhat_dw_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_yhat_dw_gap(-1)      prod +0.945  twin-implied +0.945  EQUAL
+   b_i_gap         -> AU_BS_I_GAP         (LHS x1)  innovation: production ['eps_i'] ; twin res_bs_i_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_i_gap(-1)            prod +0.93  twin-implied +0.93  EQUAL
+      b_pi_au_gap(-1)        prod +0.0294  twin-implied +0.0294  EQUAL
+      b_u_gap                prod -4.8  twin-implied -4.8  EQUAL
+   b_i_gap_lag     -> AU_BS_I_GAP_LAG     (LHS x1)  innovation: production NONE ; twin res_bs_i_gap_lag coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_i_gap(-1)            prod +1  twin-implied +1  EQUAL
+   b_pi_au_gap     -> AU_BS_PI_GAP        (LHS x1)  innovation: production ['eps_pi'] ; twin res_bs_pi_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_pi_au_gap(-1)        prod +0.2578  twin-implied +0.2578  EQUAL
+      b_q_m_gap(-1)          prod +0.6039476  twin-implied +0.6039476  EQUAL
+      b_yhat_dw_gap(-1)      prod +0.47496896  twin-implied +0.47496896  EQUAL
+      b_yhat_nm(-1)          prod +3.09292826  twin-implied +3.09292826  EQUAL
+      b_yhat_nmk_gap(-1)     prod +0.94635518  twin-implied +0.94635518  EQUAL
+      dln_pcom(-1)           prod +0.0048  twin-implied +0.0048  EQUAL
+      piQ(-1)                prod -0.0002  twin-implied +0  EXPECTED (piQ leg dropped, DATA)
+      pi_m(-1)               prod +0.0193  twin-implied +0.0193  EQUAL
+      pibar_au(-1)           prod -0.0191  twin-implied -0.0193  EXPECTED (piQ leg dropped, DATA)
+   b_u_gap         -> AU_BS_U_GAP         (LHS x100)  innovation: production NONE ; twin res_bs_u_gap coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_q_m_gap              prod -0.0007586091  twin-implied -0.0007586091  EQUAL
+      b_u_gap(-1)            prod +0.8261  twin-implied +0.8261  EQUAL
+      b_yhat_nm              prod -0.1011801888  twin-implied -0.1011801888  EQUAL
+      b_yhat_nmk_gap         prod -0.0123612021  twin-implied -0.0123612021  EQUAL
+   b_yhat_us       -> AU_BS_YHAT_US       (LHS x100)  innovation: production ['eps_q_us'] ; twin res_bs_yhat_us coefficient 1 yes ; constant: prod +0 twin +0
+      b_yhat_us(-1)          prod +0.8954  twin-implied +0.8954  EQUAL
+   => 32 slot comparisons, 0 unexpected difference(s)
+-- aggregated dd_twin/model/consumption_joint.mod
+   b_yhat_nm       -> AU_BS_YHAT_NM       (LHS x1)  innovation: production ['eps_q'] ; twin res_bs_yhat_nm coefficient 1 yes ; constant: prod +0 twin +0
+      b_g_gap(-1)            prod +0.0284  twin-implied +0.0284  EQUAL
+      b_i_gap(-1)            prod -0.0042  twin-implied -0.0042  EQUAL
+      b_pi_au_gap(-1)        prod +0.0042  twin-implied +0.0042  EQUAL
+      b_yhat_nm(-1)          prod +0.6769  twin-implied +0.6769  EQUAL
+      b_yhat_us(-1)          prod +0.0033  twin-implied +0.0033  EQUAL
+   b_g_gap         -> AU_BS_G_GAP         (LHS x1)  innovation: production ['eps_g'] ; twin res_bs_g_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_g_gap(-1)            prod +0.7399  twin-implied +0.7399  EQUAL
+   b_s_gap         -> AU_BS_S_GAP         (LHS x100)  innovation: production ['eps_s'] ; twin res_bs_s_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_s_gap(-1)            prod +0.775  twin-implied +0.775  EQUAL
+   b_s_gap_lag     -> AU_BS_S_GAP_LAG     (LHS x100)  innovation: production NONE ; twin res_bs_s_gap_lag coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_s_gap(-1)            prod +1  twin-implied +1  EQUAL
+   b_q_m_gap       -> AU_BS_QM_GAP        (LHS x1)  innovation: production ['eps_q_m'] ; twin res_bs_qm_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_q_m_gap(-1)          prod +0.6301  twin-implied +0.6301  EQUAL
+      b_yhat_us(-1)          prod +0.0467  twin-implied +0.0467  EQUAL
+   b_yhat_nmk_gap  -> AU_BS_YHAT_NMK_GAP  (LHS x1)  innovation: production NONE ; twin res_bs_yhat_nmk_gap coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_yhat_nm(-1)          prod +0.12  twin-implied +0.12  EQUAL
+      b_yhat_nmk_gap(-1)     prod +0.2134  twin-implied +0.2134  EQUAL
+      b_yhat_us(-1)          prod +0.08  twin-implied +0.08  EQUAL
+   b_yhat_dw_gap   -> AU_BS_YHAT_DW_GAP   (LHS x1)  innovation: production ['eps_q_dw'] ; twin res_bs_yhat_dw_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_yhat_dw_gap(-1)      prod +0.945  twin-implied +0.945  EQUAL
+   b_i_gap         -> AU_BS_I_GAP         (LHS x1)  innovation: production ['eps_i'] ; twin res_bs_i_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_i_gap(-1)            prod +0.93  twin-implied +0.93  EQUAL
+      b_pi_au_gap(-1)        prod +0.0294  twin-implied +0.0294  EQUAL
+      b_u_gap                prod -4.8  twin-implied -4.8  EQUAL
+   b_i_gap_lag     -> AU_BS_I_GAP_LAG     (LHS x1)  innovation: production NONE ; twin res_bs_i_gap_lag coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_i_gap(-1)            prod +1  twin-implied +1  EQUAL
+   b_pi_au_gap     -> AU_BS_PI_GAP        (LHS x1)  innovation: production ['eps_pi'] ; twin res_bs_pi_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_pi_au_gap(-1)        prod +0.2578  twin-implied +0.2578  EQUAL
+      b_q_m_gap(-1)          prod +0.6039476  twin-implied +0.6039476  EQUAL
+      b_yhat_dw_gap(-1)      prod +0.47496896  twin-implied +0.47496896  EQUAL
+      b_yhat_nm(-1)          prod +3.09292826  twin-implied +3.09292826  EQUAL
+      b_yhat_nmk_gap(-1)     prod +0.94635518  twin-implied +0.94635518  EQUAL
+      dln_pcom(-1)           prod +0.0048  twin-implied +0.0048  EQUAL
+      piQ(-1)                prod -0.0002  twin-implied +0  EXPECTED (piQ leg dropped, DATA)
+      pi_m(-1)               prod +0.0193  twin-implied +0.0193  EQUAL
+      pibar_au(-1)           prod -0.0191  twin-implied -0.0193  EXPECTED (piQ leg dropped, DATA)
+   b_u_gap         -> AU_BS_U_GAP         (LHS x100)  innovation: production NONE ; twin res_bs_u_gap coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_q_m_gap              prod -0.0007586091  twin-implied -0.0007586091  EQUAL
+      b_u_gap(-1)            prod +0.8261  twin-implied +0.8261  EQUAL
+      b_yhat_nm              prod -0.1011801888  twin-implied -0.1011801888  EQUAL
+      b_yhat_nmk_gap         prod -0.0123612021  twin-implied -0.0123612021  EQUAL
+   b_yhat_us       -> AU_BS_YHAT_US       (LHS x100)  innovation: production ['eps_q_us'] ; twin res_bs_yhat_us coefficient 1 yes ; constant: prod +0 twin +0
+      b_yhat_us(-1)          prod +0.8954  twin-implied +0.8954  EQUAL
+   => 32 slot comparisons, 0 unexpected difference(s)
+-- joint declarations: AU_BS_* endogenous 12 ; AU_BS_* VAREXO 0  ; res_bs_* varexo 12
+
+NEGATIVE CONTROL -- plant the missing /100 on AU_BS_YHAT_NM's yhat_us leg (the class this repo has paid for repeatedly); the check MUST report it:
+-- generated (planted)
+   b_yhat_nm       -> AU_BS_YHAT_NM       (LHS x1)  innovation: production ['eps_q'] ; twin res_bs_yhat_nm coefficient 1 yes ; constant: prod +0 twin +0
+      b_g_gap(-1)            prod +0.0284  twin-implied +0.0284  EQUAL
+      b_i_gap(-1)            prod -0.0042  twin-implied -0.0042  EQUAL
+      b_pi_au_gap(-1)        prod +0.0042  twin-implied +0.0042  EQUAL
+      b_yhat_nm(-1)          prod +0.6769  twin-implied +0.6769  EQUAL
+      b_yhat_us(-1)          prod +0.0033  twin-implied +0.33  ⛔ DIFFERS
+   b_g_gap         -> AU_BS_G_GAP         (LHS x1)  innovation: production ['eps_g'] ; twin res_bs_g_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_g_gap(-1)            prod +0.7399  twin-implied +0.7399  EQUAL
+   b_s_gap         -> AU_BS_S_GAP         (LHS x100)  innovation: production ['eps_s'] ; twin res_bs_s_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_s_gap(-1)            prod +0.775  twin-implied +0.775  EQUAL
+   b_s_gap_lag     -> AU_BS_S_GAP_LAG     (LHS x100)  innovation: production NONE ; twin res_bs_s_gap_lag coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_s_gap(-1)            prod +1  twin-implied +1  EQUAL
+   b_q_m_gap       -> AU_BS_QM_GAP        (LHS x1)  innovation: production ['eps_q_m'] ; twin res_bs_qm_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_q_m_gap(-1)          prod +0.6301  twin-implied +0.6301  EQUAL
+      b_yhat_us(-1)          prod +0.0467  twin-implied +0.0467  EQUAL
+   b_yhat_nmk_gap  -> AU_BS_YHAT_NMK_GAP  (LHS x1)  innovation: production NONE ; twin res_bs_yhat_nmk_gap coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_yhat_nm(-1)          prod +0.12  twin-implied +0.12  EQUAL
+      b_yhat_nmk_gap(-1)     prod +0.2134  twin-implied +0.2134  EQUAL
+      b_yhat_us(-1)          prod +0.08  twin-implied +0.08  EQUAL
+   b_yhat_dw_gap   -> AU_BS_YHAT_DW_GAP   (LHS x1)  innovation: production ['eps_q_dw'] ; twin res_bs_yhat_dw_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_yhat_dw_gap(-1)      prod +0.945  twin-implied +0.945  EQUAL
+   b_i_gap         -> AU_BS_I_GAP         (LHS x1)  innovation: production ['eps_i'] ; twin res_bs_i_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_i_gap(-1)            prod +0.93  twin-implied +0.93  EQUAL
+      b_pi_au_gap(-1)        prod +0.0294  twin-implied +0.0294  EQUAL
+      b_u_gap                prod -4.8  twin-implied -4.8  EQUAL
+   b_i_gap_lag     -> AU_BS_I_GAP_LAG     (LHS x1)  innovation: production NONE ; twin res_bs_i_gap_lag coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_i_gap(-1)            prod +1  twin-implied +1  EQUAL
+   b_pi_au_gap     -> AU_BS_PI_GAP        (LHS x1)  innovation: production ['eps_pi'] ; twin res_bs_pi_gap coefficient 1 yes ; constant: prod +0 twin +0
+      b_pi_au_gap(-1)        prod +0.2578  twin-implied +0.2578  EQUAL
+      b_q_m_gap(-1)          prod +0.6039476  twin-implied +0.6039476  EQUAL
+      b_yhat_dw_gap(-1)      prod +0.47496896  twin-implied +0.47496896  EQUAL
+      b_yhat_nm(-1)          prod +3.09292826  twin-implied +3.09292826  EQUAL
+      b_yhat_nmk_gap(-1)     prod +0.94635518  twin-implied +0.94635518  EQUAL
+      dln_pcom(-1)           prod +0.0048  twin-implied +0.0048  EQUAL
+      piQ(-1)                prod -0.0002  twin-implied +0  EXPECTED (piQ leg dropped, DATA)
+      pi_m(-1)               prod +0.0193  twin-implied +0.0193  EQUAL
+      pibar_au(-1)           prod -0.0191  twin-implied -0.0193  EXPECTED (piQ leg dropped, DATA)
+   b_u_gap         -> AU_BS_U_GAP         (LHS x100)  innovation: production NONE ; twin res_bs_u_gap coefficient 1 yes  [ADDED, never fired -- disclosed] ; constant: prod +0 twin +0
+      b_q_m_gap              prod -0.0007586091  twin-implied -0.0007586091  EQUAL
+      b_u_gap(-1)            prod +0.8261  twin-implied +0.8261  EQUAL
+      b_yhat_nm              prod -0.1011801888  twin-implied -0.1011801888  EQUAL
+      b_yhat_nmk_gap         prod -0.0123612021  twin-implied -0.0123612021  EQUAL
+   b_yhat_us       -> AU_BS_YHAT_US       (LHS x100)  innovation: production ['eps_q_us'] ; twin res_bs_yhat_us coefficient 1 yes ; constant: prod +0 twin +0
+      b_yhat_us(-1)          prod +0.8954  twin-implied +0.8954  EQUAL
+   => 32 slot comparisons, 1 unexpected difference(s)
+NEGATIVE CONTROL: FIRED (as it must)
+
+B1 CHECK: PASS

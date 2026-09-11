@@ -405,7 +405,142 @@ def main():
     print(f"  {len(CORE)} core states, {len(PARAMS)+1} parameters, model-sha1 {stamp.get('mod_sha1','?')[:12]}")
     print(f"  NOT emitted ({len(BLOCKED)}): " + ", ".join(f"{n} [{w}]" for n, w, _ in BLOCKED))
     print(f"\n  var_model eqtags for a block that includes the core:\n    '{tags}'")
+    emit_belief_states(par, stamp)
     return 0
+
+
+# ⭐⭐⭐ ROW B1 (2026-09-11, register §1.-390; scope SCOPE_BELIEF_STATES_2026-09-11.md §3) -- THE
+# INSULATED BELIEF STATES AS SIMULATED JOINT-MODEL STATES.
+#
+# WHY. The core above is compiled into the BLOCK models only, where its laws mint the h-vectors under
+# the SAME names as the twin's live states (the Zimic split). The JOINT model therefore has no belief
+# state, and every PV literal the twin ports applies production's coefficients to REALISED states
+# (row BS1, §1.-389) -- 3.2's eps_g kill was one symptom (M11/M12, §1.-387/-388). These two files carry
+# production's 12 insulated belief laws (au_pac.mod:2074-2110) into the joint model under their OWN
+# prefixed names, so a literal can read them. Row B1 wires them in and NOTHING READS THEM (a null).
+#
+# WHAT IS FAITHFUL AND WHAT IS NOT, each stated once here and checked by the row's control:
+#   * the 12 laws, slot for slot and SIGNED; each state keeps the CORE's unit class, so the visible
+#     bridges are the core's own (Check B's adjudicated BRIDGE_CONST) and a later re-point of a PV
+#     literal is a pure NAME substitution;
+#   * where production reads a REALISED input -- dln_pcom (b_q_m_gap, b_pi_au_gap), pi_m and pibar_au
+#     (b_pi_au_gap) -- these laws read the twin's LIVE AU_DPCOM / AU_PI_M / AU_PIBAR, never the core's
+#     companion AR laws for them, which would cut production's realised-price feed (M12's correction);
+#   * DROPPED, disclosed: alpha_pc_belief*(piQ(-1) - pibar_au(-1)) -- piQ is DATA-blocked (BLOCKED above);
+#   * ADDED, disclosed: a residual res_bs_* on EVERY law, including the four production writes without
+#     one (b_s_gap_lag, b_yhat_nmk_gap, b_i_gap_lag, b_u_gap). calibrateresiduals needs one residual
+#     per equation (twin_baseline.m) and production's SHARED shocks (eps_i in the live rule AND in
+#     b_i_gap) cannot be one twin varexo, so each law owns its own; a residual production lacks is
+#     never fired by any arm;
+#   * COEFFICIENTS ARE WRITTEN AS LITERALS (repr of the compiled value, so bit-exact), not as bc_*
+#     parameters: the joint model carries only five bc_* today, and ~30 more live parameters would each
+#     need a Check V provenance row and Check D substring adjudications for no fidelity gain. The
+#     AU_PV_YH / AU_PV_U literals are the precedent. The generator is the single source; the row's
+#     control re-derives every literal from production's own equations.
+BS = [  # (production b_*, twin AU_BS_* name, residual) -- class = the CORE row of the same production state
+    ('b_yhat_nm',      'AU_BS_YHAT_NM',      'res_bs_yhat_nm'),
+    ('b_g_gap',        'AU_BS_G_GAP',        'res_bs_g_gap'),
+    ('b_s_gap',        'AU_BS_S_GAP',        'res_bs_s_gap'),
+    ('b_s_gap_lag',    'AU_BS_S_GAP_LAG',    'res_bs_s_gap_lag'),
+    ('b_q_m_gap',      'AU_BS_QM_GAP',       'res_bs_qm_gap'),
+    ('b_yhat_nmk_gap', 'AU_BS_YHAT_NMK_GAP', 'res_bs_yhat_nmk_gap'),
+    ('b_yhat_dw_gap',  'AU_BS_YHAT_DW_GAP',  'res_bs_yhat_dw_gap'),
+    ('b_i_gap',        'AU_BS_I_GAP',        'res_bs_i_gap'),
+    ('b_i_gap_lag',    'AU_BS_I_GAP_LAG',    'res_bs_i_gap_lag'),
+    ('b_pi_au_gap',    'AU_BS_PI_GAP',       'res_bs_pi_gap'),
+    ('b_u_gap',        'AU_BS_U_GAP',        'res_bs_u_gap'),
+    ('b_yhat_us',      'AU_BS_YHAT_US',      'res_bs_yhat_us'),
+]
+
+
+def emit_belief_states(par, stamp):
+    L = lambda n: repr(par[n])                         # the compiled value, bit-exact
+    unit = {pn: u for pn, _, u in CORE}
+    hdr = (BANNER +
+           f"// model-sha1 : {stamp.get('mod_sha1', '?')}\n"
+           "// ROW B1 (register §1.-390): production's 12 INSULATED BELIEF laws (au_pac.mod:2074-2110) as\n"
+           "// PREFIXED joint-model states AU_BS_*. Coefficients are LITERALS (the compiled values, repr);\n"
+           "// realised inputs read the twin's LIVE AU_DPCOM / AU_PI_M / AU_PIBAR; piQ's alpha_pc leg\n"
+           f"// ({L('alpha_pc_belief') if 'alpha_pc_belief' in par else '?'}) is DROPPED (DATA-blocked); "
+           "every law carries its own res_bs_* (four\n"
+           "// have no innovation in production and are never fired). See make_belief_core.py, ROW B1.\n")
+    decl = [hdr, "\nvar"]
+    for pn, tn, _ in BS:
+        decl.append(f"{tn:20}// {pn:15} {unit[pn]}")
+    decl.append(";\n\nvarexo")
+    for pn, tn, rn in BS:
+        decl.append(f"{rn:20}// residual of {tn}")
+    decl.append(";\n")
+    open(os.path.join(OUT, 'belief_state_decl.inc'), 'w').write("\n".join(decl))
+
+    E = [hdr, "",
+         "  // b_yhat_nm (:2075). AU_BS_YHAT_US is PERCENT against production's FRACTION b_yhat_us => /100.",
+         "  [name='AU_BS_YHAT_NM']",
+         f"  AU_BS_YHAT_NM = {L('lambda_q')}*AU_BS_YHAT_NM(-1) - {L('sigma_q')}*(AU_BS_I_GAP(-1) - AU_BS_PI_GAP(-1))",
+         f"                + {L('delta')}*(AU_BS_YHAT_US(-1)/100) + {L('phi_g_belief')}*AU_BS_G_GAP(-1) + res_bs_yhat_nm;",
+         "",
+         "  // b_g_gap (:2078). ⛔ FROZEN: the AU_G_GAP freeze (frozen_states_pin.txt, M5/CLOSED) stands; no arm",
+         "  // fires res_bs_g_gap, so this state stays at its zero history -- disclosed, not fixed here.",
+         "  [name='AU_BS_G_GAP']",
+         f"  AU_BS_G_GAP = {L('rho_g_belief')}*AU_BS_G_GAP(-1) + res_bs_g_gap;",
+         "",
+         "  // b_s_gap (:2081) and b_s_gap_lag (:2084). PERCENT, the core's class for the FX pair.",
+         "  [name='AU_BS_S_GAP']",
+         f"  AU_BS_S_GAP = {L('rho_s_belief')}*AU_BS_S_GAP(-1) + res_bs_s_gap;",
+         "",
+         "  [name='AU_BS_S_GAP_LAG']",
+         "  AU_BS_S_GAP_LAG = AU_BS_S_GAP(-1) + res_bs_s_gap_lag;",
+         "",
+         "  // b_q_m_gap (:2087). psi_qm reads the REALISED dln_pcom: the twin's LIVE AU_DPCOM is FRACTION",
+         "  // against production's PERCENT dln_pcom => 100*.",
+         "  [name='AU_BS_QM_GAP']",
+         f"  AU_BS_QM_GAP = {L('rho_qm_belief')}*AU_BS_QM_GAP(-1) + {L('psi_qm')}*(100*AU_DPCOM(-1))",
+         f"               + {L('psi_qm_wd_belief')}*(AU_BS_YHAT_US(-1)/100) + res_bs_qm_gap;",
+         "",
+         "  // b_yhat_nmk_gap (:2090). Production has no innovation here; res_bs_yhat_nmk_gap is never fired.",
+         "  [name='AU_BS_YHAT_NMK_GAP']",
+         f"  AU_BS_YHAT_NMK_GAP = {L('rho_nmk')}*AU_BS_YHAT_NMK_GAP(-1) + {L('beta_nmk_xed')}*(AU_BS_YHAT_US(-1)/100)",
+         f"                     + {L('beta_nmk_c')}*AU_BS_YHAT_NM(-1) + res_bs_yhat_nmk_gap;",
+         "",
+         "  // b_yhat_dw_gap (:2093).",
+         "  [name='AU_BS_YHAT_DW_GAP']",
+         f"  AU_BS_YHAT_DW_GAP = {L('rho_dw')}*AU_BS_YHAT_DW_GAP(-1) + res_bs_yhat_dw_gap;",
+         "",
+         "  // b_i_gap (:2097). Production writes -beta_u_belief*(100*b_u_gap) on a FRACTION b_u_gap; the",
+         "  // state here is PERCENT, so the 100 lives in its units (the core's own reading).",
+         "  [name='AU_BS_I_GAP']",
+         f"  AU_BS_I_GAP = {L('a1_i')}*AU_BS_I_GAP(-1) + {L('a2_i')}*AU_BS_I_GAP_LAG(-1)",
+         f"              + {L('alpha_i_belief')}*AU_BS_PI_GAP(-1) - {L('beta_u_belief')}*AU_BS_U_GAP + res_bs_i_gap;",
+         "",
+         "  [name='AU_BS_I_GAP_LAG']",
+         "  AU_BS_I_GAP_LAG = AU_BS_I_GAP(-1) + res_bs_i_gap_lag;",
+         "",
+         "  // b_pi_au_gap (:2103). The realised-price feed reads the twin's LIVE AU_PI_M / AU_PIBAR (both PERCENT,",
+         "  // as production's) and AU_DPCOM (FRACTION => 100*). ⚠ alpha_pc_belief*(piQ(-1) - pibar_au(-1)) DROPPED:",
+         "  // piQ is DATA-blocked, so pibar_au loads -beta_pc_m here against production's -(alpha_pc + beta_pc_m).",
+         "  [name='AU_BS_PI_GAP']",
+         f"  AU_BS_PI_GAP = {L('lambda_pi_belief')}*AU_BS_PI_GAP(-1)",
+         f"               + {L('kappa_pi_belief')}*( {L('w_qn_m')}*AU_BS_QM_GAP(-1)",
+         f"                                 + ({L('w_qn_nm')} + {L('w_qn_ag')})*AU_BS_YHAT_NM(-1)",
+         f"                                 + {L('w_qn_nmk')}*AU_BS_YHAT_NMK_GAP(-1)",
+         f"                                 + {L('w_qn_dw')}*AU_BS_YHAT_DW_GAP(-1) )",
+         f"               + {L('beta_pc_m_belief')}*(AU_PI_M(-1) - AU_PIBAR(-1))",
+         f"               + {L('gamma_oil_belief')}*(100*AU_DPCOM(-1)) + res_bs_pi_gap;",
+         "",
+         "  // b_u_gap (:2106), CONTEMPORANEOUS. PERCENT state on FRACTION gaps: the 100* is the VISIBLE bridge.",
+         "  // Production has no innovation here; res_bs_u_gap is never fired.",
+         "  [name='AU_BS_U_GAP']",
+         f"  AU_BS_U_GAP = {L('rho_u_gap')}*AU_BS_U_GAP(-1)",
+         f"              + 100*({L('okun_coeff')})*( {L('w_okun_m')}*AU_BS_QM_GAP + {L('w_okun_nm')}*AU_BS_YHAT_NM",
+         f"                                 + {L('w_okun_nmk')}*AU_BS_YHAT_NMK_GAP ) + res_bs_u_gap;",
+         "",
+         "  // b_yhat_us (:2109). PERCENT, the core's class.",
+         "  [name='AU_BS_YHAT_US']",
+         f"  AU_BS_YHAT_US = {L('lambda_q_us_belief')}*AU_BS_YHAT_US(-1) + res_bs_yhat_us;",
+         "", ""]
+    open(os.path.join(OUT, 'belief_state_eqns.inc'), 'w').write("\n".join(E))
+    print(f"make_belief_core: wrote belief_state_decl.inc + belief_state_eqns.inc ({len(BS)} AU_BS_* laws, ROW B1)")
+    print("  cherrypick names for the joint model:\n    '" + "', '".join(t for _, t, _ in BS) + "'")
 
 
 if __name__ == '__main__':

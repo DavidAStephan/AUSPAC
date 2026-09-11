@@ -1,4 +1,14 @@
 varexo
+	AU_BS_G_GAP
+	AU_BS_I_GAP
+	AU_BS_PI_GAP
+	AU_BS_QM_GAP
+	AU_BS_S_GAP
+	AU_BS_U_GAP
+	AU_BS_YHAT_DW_GAP
+	AU_BS_YHAT_NM
+	AU_BS_YHAT_NMK_GAP
+	AU_BS_YHAT_US
 	AU_DEP_INC_GAP
 	AU_DPCOM
 	AU_DSR_GAP
@@ -36,4 +46,16 @@ varexo
 	res_AU_HH_COR
 	res_AU_HH_OCOR
 	res_AU_YH_RATIO
+	res_bs_g_gap
+	res_bs_i_gap
+	res_bs_i_gap_lag
+	res_bs_pi_gap
+	res_bs_qm_gap
+	res_bs_s_gap
+	res_bs_s_gap_lag
+	res_bs_u_gap
+	res_bs_yhat_dw_gap
+	res_bs_yhat_nm
+	res_bs_yhat_nmk_gap
+	res_bs_yhat_us
 	res_c_taupayg;

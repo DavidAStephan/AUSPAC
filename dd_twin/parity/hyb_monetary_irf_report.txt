@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).
 Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag: see the .done token that lists this report (no tag is typed here -- verifier (b), L38C).
-run stamp: 2026-09-08 17:41:05
+run stamp: 2026-09-11 21:18:17
 
 PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).
 
@@ -9,7 +9,7 @@ C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
          of consumption_joint_mce.mod : true
    (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : true
    (iii) sidecar reads FORM fin-OFF : true
-         sidecar: PRODUCER hyb_monetary_irf | FORM fin-OFF | SOURCE mod_sha1 f0d889d0778b | ANCHOR off | built 2026-09-08T17:41:05
+         sidecar: PRODUCER hyb_monetary_irf | FORM fin-OFF | SOURCE mod_sha1 edb52c32cefd | ANCHOR off | built 2026-09-11T21:18:17
    SEEN TO FAIL (EXECUTED at row 4c-H7, probes/h7_ch8_negative_report.txt): perturbing the
    equation-append anchor (build_joint_mce.m:209) makes (i) report FALSE and SILENTLY --
    107186 bytes against the tracked 108115, no error at all.
@@ -89,6 +89,13 @@ C-H5 (the terminal classification is SEEN TO FAIL / SEEN TO PASS on synthetics):
      old rule called this PHASE-PROPERTY -- this is the DISCRIMINATING case)
    C-H5 : true
 
+FX Q1 DECOMPOSITION (HY, run A; printed, never gating): irf.S(1) = -3.455934765e-02
+   -au_s_uip*AU_I10Y_GAP          = -3.457411008e-02  (100.0427 % of irf.S(1)) ; au_s_uip = 0.3400358480
+   +au_s_pi*AU_PI_GAP             = +1.476242675e-05  ( -0.0427 %)
+   -au_s_pi*AU_PI_US_GAP          = -0.000000000e+00  (  0.0000 %)
+   -au_s_tot*(PCOM_L-PCOM_BAR)    = -0.000000000e+00  (  0.0000 %)
+   residual (a term not listed)   = -3.469e-17 : decomposition complete to 1e-10 : true
+
 --- E2.6 THE EIGHT LEGS (T=200, run A), pf_monetary_irf.m:215-224's exact construction.
     R1 AND R2 columns READ from the two certified artefacts, never typed.
   leg             hyb-PF peak    certified R1     rel-R1    sign   certified R2     rel-R2    sign  
@@ -140,8 +147,8 @@ FX_PHASE_PIN: HOLDS -- ratio = 0.243354 within pinned 0.243354 +/- tol 2.000e-02
 C-H2 (fx_phase_pin.txt): HY field 2 == printed measurement to 1e-12 (or vacuous under
    UNDECIDED) : true
 
-C-H9 (nothing shipped moved): consumption_joint.mod hash entry=f0d889d0778bd1b47da21573c6a99a80c953d5cf exit=f0d889d0778bd1b47da21573c6a99a80c953d5cf : true
-   MODEL VINTAGE STAMP (PRINTED, NOT A WALL -- see the note above): f0d889d0778b
+C-H9 (nothing shipped moved): consumption_joint.mod hash entry=edb52c32cefd6f095eebb44b0322c8bf892adc01 exit=edb52c32cefd6f095eebb44b0322c8bf892adc01 : true
+   MODEL VINTAGE STAMP (PRINTED, NOT A WALL -- see the note above): edb52c32cefd
    mce file restored byte-identical to entry : true | new git-status lines beyond the
    generated/gitignored set : (none)
    consumption_joint_hyb.mod DELIBERATELY LEFT ON DISK (E2.9/E5) : true
@@ -318,7 +325,7 @@ HY | 2.433542998504e-01 | 2.000e-02 | 9.294770e-01
    fx_phase_pin.txt : 87 comment lines skipped, live rows found = 3
    numel(fields)==4 on every live row : fx_q1_pos_pin true | fx_phase_pin true
    HY-tag substring test (R0/PF/HY pairwise non-containing, BOTH ways) : true
-   R0/PF ROWS vs snapshot_pre_4c_H3/ (byte-identical required, IN-SCRIPT, not deferred):
+   R0/PF ROWS unchanged BY THIS RUN (vs the pin text this run read before writing; byte-identical, IN-SCRIPT):
      fx_q1_pos_pin.txt R0 : PASS | PF : PASS
      fx_phase_pin.txt  R0 : PASS | PF : PASS
    token diff against the last green .done -- a battery-DIGEST-level control, not

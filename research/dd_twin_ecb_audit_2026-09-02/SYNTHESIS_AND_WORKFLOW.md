@@ -907,3 +907,9 @@ questions arriving at the same gap from opposite ends. ⭐⭐ And the **inventor
 §1.-375's own lesson: it showed three of four findings were a defect in the rule rather than the repo,
 and killed a bad row selector before it shipped.
 
+## ADDENDUM A3 (2026-09-11) — THE INSULATED BELIEF STATES (rows B1, B1b, B2) AND ROW 3.2b
+
+Row BS1 (§1.-389) found the realised-for-belief substitution standing in the twin's two landed PV literals; `SCOPE_BELIEF_STATES_2026-09-11.md` §3 scoped three rows and a re-build of 3.2 on them.
+
+**B1 (`L64A`, §1.-390):** production's twelve insulated belief laws enter the joint model as `AU_BS_*`, read by nothing, and the battery's scored legs come back byte-identical to HEAD — the null is exact, not merely inside a floor.
+

@@ -1154,7 +1154,13 @@ fclose(fid);
 % because their companion laws are their ONLY laws — every other companion state
 % keeps its live law from its own block in the joint model.
 cherrypick('consumption', fullfile('..', 'simulation', 'estimation', 'consumption'), ...
-    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_YPOT', 'AU_WB_L', 'AU_HH_TARGET_LIVE', 'AU_YH_RATIO_LIVE', 'AU_TAU_PAYG_LIVE', 'AU_DLN_C', 'AU_PV_YH'}, false);
+    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_YPOT', 'AU_WB_L', 'AU_HH_TARGET_LIVE', 'AU_YH_RATIO_LIVE', 'AU_TAU_PAYG_LIVE', 'AU_DLN_C', 'AU_PV_YH', ...
+     'AU_BS_YHAT_NM', 'AU_BS_G_GAP', 'AU_BS_S_GAP', 'AU_BS_S_GAP_LAG', 'AU_BS_QM_GAP', 'AU_BS_YHAT_NMK_GAP', ...
+     'AU_BS_YHAT_DW_GAP', 'AU_BS_I_GAP', 'AU_BS_I_GAP_LAG', 'AU_BS_PI_GAP', 'AU_BS_U_GAP', 'AU_BS_YHAT_US'}, false);
+% ⭐⭐⭐ ROW B1 (register §1.-390): the twelve AU_BS_* insulated belief laws (belief_state_eqns.inc). They are
+% the joint model's belief states -- production's b_* block -- under their OWN names, so unlike the core's
+% laws they MUST be cherrypicked. ⛔ A name dropped here reaches consumption_joint.mod as a VAREXO with every
+% gate green; C-B1 ARRIVAL below is the guard, and it reads its expected set from the declaration file.
 % ⭐⭐⭐ T16 / STAGE 8a: 'AU_PV_YH'. Production's pv_yh is LIVE-ONLY -- var_c has no PV term -- so
 % the state has ONE law and it must be carried across explicitly, exactly as AU_YH_RATIO's
 % companion law is. ⛔ If this name is dropped from the list the state reaches
@@ -1222,6 +1228,23 @@ for nm = {'AU_DSR_GAP','AU_DEP_INC_GAP'}
          'cash-flow legs did not reach the joint model, and the state is still a sink.'], nm{1});
 end
 fprintf('STEP G2 D2 sink control: AU_DSR_GAP and AU_DEP_INC_GAP now reach the joint model\n');
+
+% ---- ⭐⭐⭐ ROW B1 (register §1.-390): C-B1 ARRIVAL, and the AU_BS_* HISTORIES.
+% The arrival control asserts each declared AU_BS_* equation reached the cherrypicked model.inc (tag + LHS +
+% endogenous.inc), never just the name -- see belief_state_arrival.m for why the name alone cannot fail.
+bs_names = belief_state_arrival(fullfile('..', 'simulation', 'estimation', 'consumption'), ...
+                                'belief_state_decl.inc');
+% HISTORIES: ZERO. A new endogenous state needs a dbase series or twin_baseline's inversion aborts.
+% ⚠ ZERO IS ACCEPTABLE AT B1 ONLY BECAUSE NOTHING READS THESE STATES: calibrateresiduals then solves each
+% res_bs_* so the state stays on its zero history, and the forward baseline zeroes every res_*. Production's
+% b_* are unobserved; its certified IRFs are deviations from a steady state where every b_* = 0
+% (au_pac.mod:3899-3901). What history a READING row needs is its own question (B1b/B2), not this row's.
+for k = 1:numel(bs_names)
+    assert(~ismember(bs_names{k}, dbase.name), 'ROW B1: %s already has a dbase series', bs_names{k});
+    dbase.(bs_names{k}) = dseries(zeros(dbase.nobs, 1), dbase.dates(1), bs_names{k});
+end
+fprintf('ROW B1: %d AU_BS_* histories set to ZERO on dbase (%s..%s) -- read by nothing at B1\n', ...
+        numel(bs_names), char(dbase.dates(1)), char(dbase.dates(end)));
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('consumption block: ported, minted, cherrypicked, dbase_updated saved\n');
