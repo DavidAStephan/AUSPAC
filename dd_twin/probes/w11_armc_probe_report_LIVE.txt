@@ -1,0 +1,56 @@
+W1.1 ARM C + W1.3 POLICY-RULE DECOMPOSITION (research/lean/ROW_W1.1.md) -- tag LIVE -- 2026-09-11 18:25:41
+TWIN .mod: git hash-object = f0d889d0778bd1b47da21573c6a99a80c953d5cf
+C0 numel(armC) = numel() + 1 : true ; armC(1:8) == shock_defs() : true ; numel(equivalence) = numel() + 3 : true ; equivalence(1:8) == shock_defs() : true  => true
+eps_ustar arms: A, B, C ; certified target -1.0000 (READ from shock_index.csv) ; T = 200
+  ARM A  base q1_AU_UBAR         scale -1  achieved err 4.44e-16 after 2 passes
+  ARM B  base q1_AU_UBAR         scale -1  achieved err 4.44e-16 after 2 passes
+  ARM C  base q1_AU_USTAR_GAP    scale -1  achieved err 0.00e+00 after 2 passes
+  ARM C1 base q1_AU_USTAR_GAP    scale -1  achieved err 0.00e+00 after 2 passes
+  au_rho_ustar restored to 0.9700 after the rho = 1 arm (read back: 0.9700)
+
+K1 ARM C moves AU_UBAR_EFF and AU_NSTAR_L (else it is not the channel the legs ride):
+   max|dAU_UBAR_EFF| 1.000000e+00  max|dAU_NSTAR_L| 1.038719e-02  max|dAU_USTAR_GAP| 1.000000e+00  max|dAU_UBAR| 0.000e+00 (must be 0)
+   ARM A for contrast: max|dAU_USTAR_GAP| 0.000e+00 (must be 0)  max|dAU_UBAR| 1.000000e+00
+   K1 : true
+   the INSTRUMENT PATHS: max|dAU_UBAR_EFF(B) - dAU_UBAR_EFF(C)| 8.882e-16 ; max|(A) - (C, rho = 1)| 0.000e+00
+
+THE eps_ustar LEGS -- twin at the CERTIFIED peak quarter (the object clause 3's t1b reads), then argmax
+  leg                      cert @Q            | A@cQ        B@cQ        C@cQ        C(rho=1)@cQ | argmax A / B / C
+  gdp_pct                  +0.611914 @Q12   |   +0.814937   +0.803209   +0.803209   +0.814937 | +1.1690@Q20 / +0.9783@Q20 / +0.9783@Q20
+  consumption_pct          +0.572298 @Q13   |   +0.182313   +0.282687   +0.282687   +0.182313 | +1.8612@Q27 / +1.7441@Q20 / +1.7441@Q20
+  business_investment_pct  +1.225993 @Q12   |   +3.062887   +2.704025   +2.704025   +3.062887 | +3.1691@Q13 / +2.7287@Q13 / +2.7287@Q13
+  dwelling_investment_pct  +0.904649 @Q6    |   +1.046234   +0.965164   +0.965164   +1.046234 | +1.3473@Q12 / +1.2071@Q5 / +1.2071@Q5
+  govt_consumption_pct     +0.577200 @Q15   |   +0.850052   +0.703511   +0.703511   +0.850052 | +1.0297@Q200 / +0.7035@Q15 / +0.7035@Q15
+  govt_investment_pct      +0.642115 @Q14   |   +0.946251   +0.782436   +0.782436   +0.946251 | +1.0345@Q200 / +0.7824@Q14 / +0.7824@Q14
+  exports_pct              +0.303213 @Q8    |   +0.035532   +0.031021   +0.031021   +0.035532 | +0.2652@Q200 / +0.0833@Q56 / +0.0833@Q56
+  imports_pct              +0.721533 @Q13   |   +0.785536   +0.746210   +0.746210   +0.785536 | +1.3600@Q20 / +1.1636@Q20 / +1.1636@Q20
+  unemployment_rate_pp     +0.245869 @Q4    |   -1.037415   -1.017062   -1.017062   -1.037415 | -1.4073@Q14 / -1.2238@Q5 / -1.2238@Q5
+  unemployment_gap_pp      +0.277844 @Q4    |   -0.037415   -0.104389   -0.104389   -0.037415 | +1.0263@Q1 / +1.0263@Q1 / +1.0263@Q1
+  cpi_inflation_qtr_pp     +0.001065 @Q6    |   -0.083693   -0.077948   -0.077948   -0.083693 | -0.0859@Q5 / -0.0826@Q5 / -0.0826@Q5
+  cpi_inflation_yy_pp      +0.004023 @Q7    |   -0.297106   -0.278659   -0.278659   -0.297106 | -0.2971@Q7 / -0.2787@Q7 / -0.2787@Q7
+  policy_rate_ann_pp       -0.151275 @Q10   |   -0.167195   -0.128564   -0.128564   -0.167195 | -0.2433@Q4 / -0.2339@Q4 / -0.2339@Q4
+  policy_rate_qtr_pp       -0.037819 @Q10   |   -0.041799   -0.032141   -0.032141   -0.041799 | -0.0608@Q4 / -0.0585@Q4 / -0.0585@Q4
+  real_exchange_rate_pct   +0.037799 @Q10   |   +0.026813   +0.022417   +0.022417   +0.026813 | +0.0292@Q12 / +0.0235@Q6 / +0.0235@Q6
+
+K2 ARM B vs ARM C, max |leg difference| over every leg and quarter : 9.770e-13
+   (the workflow's control reads "ARM B and ARM C must DIFFER, or the new arm adds nothing")
+K3 ARM C at rho = 1 vs ARM A, max |leg difference|                  : 0.000e+00
+
+W1.1 VERDICT OBJECT -- NOT FRAGILE iff sign(C@cQ) = sign(cert) AND |C@cQ| > |3.8C's ARM-A move|
+  exports_pct              cert +0.303213  A@cQ  +0.035532  C@cQ  +0.031021  ( 10.2 % of cert)  |3.8C move| 0.049396  => FRAGILE
+  policy_rate_ann_pp       cert -0.151275  A@cQ  -0.167195  C@cQ  -0.128564  ( 85.0 % of cert)  |3.8C move| 0.221248  => FRAGILE
+  policy_rate_qtr_pp       cert -0.037819  A@cQ  -0.041799  C@cQ  -0.032141  ( 85.0 % of cert)  |3.8C move| 0.055312  => FRAGILE
+  real_exchange_rate_pct   cert +0.037799  A@cQ  +0.026813  C@cQ  +0.022417  ( 59.3 % of cert)  |3.8C move| 0.030804  => FRAGILE
+
+W1.3 THE POLICY RULE'S LEGS (au_taylor_rho 0.9576, pi_r 0.012724, u_r -0.027306 -- READ via pval)
+  ARM A: identity residual max|dI - (pi part + u part)| over Q2..Q200 = 5.300e-16
+         @Q4   (twin argmax) dI -0.060837 = pi -0.000581 (  1.0 %) + u -0.060256 ( 99.0 %) ; dU_GAP(Q1) +1.026320
+         @Q10  (cert peak)   dI -0.041799 = pi -0.003972 (  9.5 %) + u -0.037826 ( 90.5 %)
+  ARM B: identity residual max|dI - (pi part + u part)| over Q2..Q200 = 2.615e-16
+         @Q4   (twin argmax) dI -0.058463 = pi -0.000585 (  1.0 %) + u -0.057878 ( 99.0 %) ; dU_GAP(Q1) +1.026320
+         @Q10  (cert peak)   dI -0.032141 = pi -0.003533 ( 11.0 %) + u -0.028608 ( 89.0 %)
+  ARM C: identity residual max|dI - (pi part + u part)| over Q2..Q200 = 3.927e-16
+         @Q4   (twin argmax) dI -0.058463 = pi -0.000585 (  1.0 %) + u -0.057878 ( 99.0 %) ; dU_GAP(Q1) +1.026320
+         @Q10  (cert peak)   dI -0.032141 = pi -0.003533 ( 11.0 %) + u -0.028608 ( 89.0 %)
+
+W1.1 ARM C PROBE: K1 true ; K2 max|B-C| 9.770e-13 ; K3 max|A-C(rho=1)| 0.000e+00 ; fragile 4, sign-wrong 0 of 4

@@ -10,6 +10,12 @@ function S = shock_defs(mode)
 %                           not shock_index.csv. Strictly additive — shock_defs() and
 %                           shock_defs('equivalence') are unaffected (P6).
 %
+% shock_defs('armC')        the seven PLUS eps_ustar ARM C (n=8): res_AU_USTAR through the twin's
+%                           ported AR(0.97) law, normalised on AU_USTAR_GAP @Q1 -- production's own
+%                           object (completion workflow row W1.1). A PROBE MODE: no battery, no
+%                           token and no wall calls it, so shock_defs() and shock_defs('equivalence')
+%                           stay byte-identical.
+%
 % shock_battery.m and phase_attribution.m both need it and a duplicated table would drift:
 % this repo's dominant failure mode is a second copy of a fact that stops matching the first.
 %
@@ -63,6 +69,16 @@ if strcmp(mode, 'equivalence') || strcmp(mode, 'class')
         {'res_AU_PCOM_BAR'}, 'lr_AU_PCOM_L', NaN, ...
         'AU_PCOM_L is a random-walk LOG level (tot_parking.m), so a Q1 residual innovation IS a permanent shift; the certified pcombar base is pcom_bar @Q399 in log-points, restated as 100*dAU_PCOM_L at the horizon');
 end
+if strcmp(mode, 'armC')
+    % ---- COMPLETION WORKFLOW ROW W1.1 (2026-09-11): ARM C, production's OWN eps_ustar object.
+    % Fires res_AU_USTAR (supply.mod: AU_USTAR_GAP = au_rho_ustar*AU_USTAR_GAP(-1) + res_AU_USTAR,
+    % au_rho_ustar = 0.97 = production's rho_ustar) and normalises on AU_USTAR_GAP @Q1, which is
+    % make_shock_csvs.m:104's own base (u_star_gap @Q1, target -1.00). NON-PRIMARY BY CONSTRUCTION:
+    % which arm SHOULD be the wall is ruling W2.2, never this file (supply.mod's P67D sentence).
+    S(end+1) = add('eps_ustar', 'NAIRU -1pp (ARM C: res_AU_USTAR through the ported AR(0.97) law -- PROBE ONLY, NOT A WALL)', 'C', false, 'res', ...
+        {'res_AU_USTAR'}, 'q1_AU_USTAR_GAP', NaN, ...
+        'production''s own object: u_star_gap = rho_ustar*u_star_gap(-1) + eps_ustar (au_pac.mod:2714), normalised on u_star_gap @Q1 (make_shock_csvs.m:104)');
+end
 if strcmp(mode, 'class')
     % ---- ROW 5.1 (L43P): ONE more entry on top of 'equivalence' — the cost-push CLASS
     % comparator (SYNTHESIS §7.6(1); the term-premium half of that ask is REFUSED AT SPEC,
@@ -76,7 +92,7 @@ if strcmp(mode, 'class')
          '%/q), NOT research/standard_shocks_2026-08-19/shock_index.csv, which carries no ' ...
          'eps_pQ_nm row at all — this is a CLASS comparator against the pin file, never a ' ...
          'parity leg (ROW_5.1.md §Object item 3)']);
-elseif ~isempty(mode) && ~strcmp(mode, 'equivalence')
+elseif ~isempty(mode) && ~any(strcmp(mode, {'equivalence', 'armC'}))
     error('shock_defs: unknown mode ''%s''', mode);
 end
 end

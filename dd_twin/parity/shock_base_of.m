@@ -14,6 +14,11 @@ switch kind
     b = s1.AU_S_GAP(rs).data(1) - s0.AU_S_GAP(rs).data(1);
   case 'q1_AU_PIBAR'
     b = s1.AU_PIBAR(rs).data(1) - s0.AU_PIBAR(rs).data(1);
+  case 'q1_AU_USTAR_GAP'
+    % ARM C (completion workflow row W1.1): production normalises eps_ustar on u_star_gap @Q1
+    % (make_shock_csvs.m:104); the twin's ported counterpart is AU_USTAR_GAP. Read BACK off the
+    % simulated path, never trusted from the innovation.
+    b = s1.AU_USTAR_GAP(rs).data(1) - s0.AU_USTAR_GAP(rs).data(1);
   case 'q1_AU_UBAR'
     % AU_UBAR is exogenous, so its "response" is the perturbation itself, read BACK OFF the
     % simulated path (AU_U = AU_UBAR + AU_U_GAP) rather than assumed — the instrument is
