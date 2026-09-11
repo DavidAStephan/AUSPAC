@@ -1,0 +1,66 @@
+dd-twin CHECK Z -- the equivalence ratchet (rule P51)
+  S1 token vs CSV: report (20, 16, 0, 65, 9, 40) / recomputed (20, 16, 0, 65, 9, 40) : ok
+  S2 attribution citations: 65 checked, 0 illegitimate
+  S3 note: pinned DEFECT eps_wdr/real_exchange_rate_pct no longer appears -- retire its pin line
+  S3 note: pinned DEFECT eps_c/real_exchange_rate_pct no longer appears -- retire its pin line
+  S3 note: pinned DEFECT eps_g/real_exchange_rate_pct no longer appears -- retire its pin line
+  S3 note: pinned DEFECT eps_pibar_au/real_exchange_rate_pct no longer appears -- retire its pin line
+  S3 DEFECT ratchet (at ZERO): 40 DEFECT leg(s), 37 OPEN
+  S3 UNPORTED ratchet: consumption-remainder 2, employment 14, exports 4, financial 8, fiscal 8, housing 4, ib_nm 6, imports 4, pQ 2, supply 7, wages 6
+  S4 TOTAL GAP (DEFECT 40 + UNPORTED 65) = 105 against a pin of 103
+  S5 INSIDE ratchet (monotone UPWARD): 20 against a pin of 22
+  S6 REGRESSION register (1 standing, DISCLOSED not licensed):
+       OPEN   eps_i/consumption_pct -- INSIDE -> ATTRIBUTED(unported:wages) at M2. cert -0.727621 @Q10 against twin -0.626948 @Q14 (86 % of magnitude
+  S7d eps_c/cpi_inflation_yy_pp: HELD (sign +, ratio 0.983)
+  S7d eps_g/unemployment_gap_pp: HELD (sign -, ratio 0.975)
+  S7d eps_g/unemployment_rate_pp: HELD (sign -, ratio 0.975)
+  S7d eps_s/policy_rate_ann_pp: HELD (sign +, ratio 0.938)
+  S7d eps_s/policy_rate_qtr_pp: HELD (sign +, ratio 0.938)
+  S7d eps_wdr/dwelling_investment_pct: HELD (sign -, ratio 0.984)
+  S7 FRAGILE (KNIFE-EDGE, informational): 10 pinned lines, 6 ACTIVE (6 HELD, 0 crossed), 4 DORMANT, 0 new findings
+  ✗ S3: OPEN DEFECT eps_c/business_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_c/govt_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_c/policy_rate_ann_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_c/policy_rate_qtr_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_s/business_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: UNPINNED DEFECT eps_s/govt_investment_pct -- adjudicate it in equivalence_pin.txt (OPEN, or a rule that fixes it)
+  ✗ S3: OPEN DEFECT eps_s/imports_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_s/cpi_inflation_yy_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_s/policy_rate_ann_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_s/policy_rate_qtr_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_pibar_au/govt_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_pibar_au/exports_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_pibar_au/cpi_inflation_yy_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_pibar_au/policy_rate_ann_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_pibar_au/policy_rate_qtr_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_wdr/business_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_wdr/govt_consumption_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_wdr/govt_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_wdr/exports_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_wdr/policy_rate_ann_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_i/govt_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_i/exports_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_i/imports_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_i/cpi_inflation_yy_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_g/dwelling_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_g/govt_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_g/exports_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_g/imports_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_g/cpi_inflation_yy_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_g/policy_rate_ann_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_g/policy_rate_qtr_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_tot_perm/business_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_tot_perm/dwelling_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_tot_perm/govt_investment_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_tot_perm/imports_pct -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: UNPINNED DEFECT eps_tot_perm/unemployment_rate_pp -- adjudicate it in equivalence_pin.txt (OPEN, or a rule that fixes it)
+  ✗ S3: UNPINNED DEFECT eps_tot_perm/unemployment_gap_pp -- adjudicate it in equivalence_pin.txt (OPEN, or a rule that fixes it)
+  ✗ S3: OPEN DEFECT eps_tot_perm/cpi_inflation_yy_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_tot_perm/policy_rate_ann_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: OPEN DEFECT eps_tot_perm/policy_rate_qtr_pp -- the ratchet is at ZERO; fix or rule it
+  ✗ S3: unported:financial ROSE 7 -> 8 (the ratchet is monotone downward)
+  ✗ S4: TOTALGAP ROSE 103 -> 105 (DEFECT 40 + UNPORTED 65); the ratchet is monotone downward
+  ✗ S5: INSIDE FELL 22 -> 20 -- a leg LEFT the certificate band; the ratchet is monotone upward
+  ✗ S7: FRAGILE eps_s/policy_rate_ann_pp is marked ACTIVE at live ratio 0.938
+  ✗ S7: FRAGILE eps_s/policy_rate_qtr_pp is marked ACTIVE at live ratio 0.938
+CHECK Z: FAIL (45 finding(s))

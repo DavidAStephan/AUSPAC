@@ -1,0 +1,27 @@
+==== parity/monetary_irf_report.txt
+WALL P15 fx_ok — the AUD APPRECIATES on a tightening over Q1-Q12 (s_gap <= 0 throughout,
+  fx_ok (R10-P §1.-319: production's window form + twin_s_peak<0 + positives confined
+FX_Q1_POS_PIN: HOLDS -- irf_s(1) = -4.124619e-02 within pinned -4.124619e-02 +/- tol 2.000e-09
+FX_PHASE_PIN: HOLDS -- fxp_ratio = 0.000000 within pinned 0.000000 +/- tol 2.000e-02
+  fx_phase hump    = -0.018051 % @Q29
+  TIER 1 STRUCTURAL (BLOCKS): sign of every peak, fx_ok, the direction legs : true
+  employment, unemployment, the term structure and the exchange rate (fx_ok).
+==== parity/pf_monetary_irf_report.txt
+WALL fx_ok — the AUD APPRECIATES on a tightening over Q1-12 in the FORWARD regime
+  fx_ok (R10-P §1.-319: production's window form + irf.S(qs)<0 + positives confined
+FX_Q1_POS_PIN: RE-PIN candidate -- fx(1) = -4.151226e-02 < pinned -4.125805e-02 (shrunk; not rewritten)
+FX_PHASE_PIN: BREACHED -- fxp_ratio = 0.147809 > pinned 0.000000 + tol 2.000e-02 (fx_phase_ok = false)
+  fx_phase hump          = +0.018943 % @Q175
+  TIER 1 STRUCTURAL (BLOCKS): sign on all 8 legs, fx_ok, employment falls : false
+==== parity/hyb_monetary_irf_report.txt
+WALL fx_ok (R10-P's five-term form, pf_monetary_irf.m:281-286): true   [path Q1/Q2/Q4/Q8/Q12 = -0.0346/-0.0597/-0.0900/-0.1044/-0.0906]
+FX_Q1_POS_PIN: RE-PIN candidate -- irf.S(1) = -3.464971e-02 < pinned -3.455935e-02 (shrunk; not rewritten)
+FX_PHASE_PIN: RE-PIN candidate -- ratio = 0.191365 < pinned 0.243354 (shrunk; not rewritten)
+  fx_phase hump = +0.020040% @Q174 | trough = -0.104722% @Q7 | ratio (GATES if written) = 0.191365
+  fx_phase_ok (HY) = true
+# dust. Guards monetary_irf.m's R0 leg and pf_monetary_irf.m's PF leg (fx_ok's Q1-only
+# rows below still hold. R0 did NOT move: monetary_irf.m reports FX_Q1_POS_PIN: HOLDS at
+# |hump|/|trough| FX PHASE ratio, ported from production's fx_phase_ok
+# THE WHOLE path (NOT the Q1-12 window -- that window belongs to fx_ok, not this
+==== probes/pf_phase2_report.txt
+

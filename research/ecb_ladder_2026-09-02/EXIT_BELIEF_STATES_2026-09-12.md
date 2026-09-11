@@ -43,3 +43,26 @@ kept. `AU_PV_U` stays on live states, disclosed (§1.-392). No pin moved in 3.2b
 5. **An instrument fix is owed.** `clause3_scan.py` prints `twin_at_cert_peak` through string slices, `[:12]` in the kill row
    (`:288`) and `[:11]` at `:323` and `:187`, so a number in scientific notation loses its exponent in the report. All three
    sites need the fix. The kill logic is unaffected.
+
+## 5. AFTER THE EXIT — the principal's "implement your rulings then keep implementing" (2026-09-12)
+**DR2 (§1.-395, `72b5db7f`)** took §4's calls as delegated rulings: **R32** un-parked Phase 3 for exactly two builds, NFA
+first (3.7 → 3.2c), one attempt each; **R33** held the HY `fx_phase` NO-GROW ratchet (§4.3 answered); **R34** adopted R31
+(§4.4); **R35** pre-registered, before any 3.7 build, when an `fx_phase` breach may be re-pinned. §4.5's scanner fix is **done**.
+
+**3.7 (§1.-396, this commit) — BUILT, MEASURED, REVERTED.** It answers §4.1's open question with a measurement rather than an
+inference: the twin's own FEER leg carries **49.9 %** of the certified depreciation on `eps_ustar` and **62.6 %** on
+`eps_pop_bar`, both right-signed, and repairs `eps_wdr/RER` (97 % of certified) and `eps_g/exports_pct` outright. The pilot
+passes; every control holds; the negative control fires. It reverts on three independent clauses — an argmax flip on one
+already-inverted labour object (counted twice), both clause-2 ratchets, and the PF `fx_phase` pin. **R32's one attempt is
+spent: Phase 3 is re-parked and 3.2c was not built.** Ruling **R36** (the NFA histories) is provisional, limb one measured.
+
+**What §4's list looks like now.** Item 1 is no longer a sufficiency question — 3.7's carrier is measured and the port is
+sound; what stops it is the clause set. Item 5 is closed. Items 2, 3 and 4 stand (4 as R34). New, all yours:
+1. **Re-pose R35(i)** against the model's own measured ratio. The PF pin is exactly 0.000000 while HEAD itself measures
+   **0.014279**, so no vintage of this model can satisfy a test written against that pin.
+2. **The argmax rule** for a leg whose certified-quarter sign is already wrong both before and after (`t1b` 0 → 0). That is
+   what killed 3.7, on one economic object appearing as two legs.
+3. **Re-ORDER instead of re-write** `[inferred]`: both killed legs are `ATTRIBUTED(unported:employment)` at HEAD, the family
+   3.8C independently flipped, so the employment host may have to land before the FEER leg. Unmeasured.
+4. **R36's falsifier limb two** (a scored leg whose verdict differs under zero-level histories) is untested.
+5. The HY tightening re-pins stay owed to an armed run; under 3.7 both HY pins shrank further (`fx_phase` 0.243354 → 0.191365).
