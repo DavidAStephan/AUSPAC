@@ -362,6 +362,32 @@ irf.S  = runres(1).irfS;                          % == dg('AU_S_GAP'), already c
 irf.Y  = lg('AU_YER');
 irf.N  = lg('AU_N');
 
+% ---- FX Q1 DECOMPOSITION (row 3.2's M0, the ground any HY re-pin ruling must stand on) --------
+% PRINTED, NEVER GATING. §1.-382 decomposed R0's Q1 FX and found it 100.04 % the calibrated
+% -au_s_uip*AU_I10Y_GAP term, but said HY "is not this object": HY's AU_I10Y_GAP is a 40-quarter
+% FORWARD average. So HY's own Q1 is measured here, term by term, from the compiled HY model's
+% parameters (M_.params, never typed) and this run's paths. At Q1 the lag term is 0 by construction
+% (both runs share the initial condition) and res_AU_S_GAP is not shocked. Whichever UIP object the
+% compiled model carries is used: AU_I10Y_GAP before row 3.2, 100*AU_PV_I_UIP after it.
+% The residual is a CONTROL: it fires if the compiled AU_S_GAP carries a term not listed here.
+prm   = @(nm) M_.params(strcmp(M_.param_names, nm));
+q1of  = @(x) x(1);
+if any(strcmp(M_.endo_names, 'AU_PV_I_UIP'))
+    q1uip = -prm('au_s_uip')*100*q1of(dg('AU_PV_I_UIP')); q1lab = '-au_s_uip*(100*AU_PV_I_UIP)';
+else
+    q1uip = -prm('au_s_uip')*q1of(dg('AU_I10Y_GAP'));     q1lab = '-au_s_uip*AU_I10Y_GAP';
+end
+q1pi   =  prm('au_s_pi')*q1of(dg('AU_PI_GAP'));
+q1pius = -prm('au_s_pi')*q1of(dg('AU_PI_US_GAP'));
+q1tot  = -prm('au_s_tot')*(q1of(dg('AU_PCOM_L')) - q1of(dg('AU_PCOM_BAR')));
+q1res  = irf.S(1) - (q1uip + q1pi + q1pius + q1tot);
+frep('FX Q1 DECOMPOSITION (HY, run A; printed, never gating): irf.S(1) = %+.9e\n', irf.S(1));
+frep('   %-30s = %+.9e  (%8.4f %% of irf.S(1)) ; au_s_uip = %.10f\n', q1lab, q1uip, 100*q1uip/irf.S(1), prm('au_s_uip'));
+frep('   %-30s = %+.9e  (%8.4f %%)\n', '+au_s_pi*AU_PI_GAP', q1pi, 100*q1pi/irf.S(1));
+frep('   %-30s = %+.9e  (%8.4f %%)\n', '-au_s_pi*AU_PI_US_GAP', q1pius, 100*q1pius/irf.S(1));
+frep('   %-30s = %+.9e  (%8.4f %%)\n', '-au_s_tot*(PCOM_L-PCOM_BAR)', q1tot, 100*q1tot/irf.S(1));
+frep('   residual (a term not listed)   = %+.3e : decomposition complete to 1e-10 : %s\n\n', q1res, string(abs(q1res) < 1e-10));
+
 pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
 tk = regexp(pintxt, '\n\s*MCE\s+([-+][0-9.]+)\s+([-+][0-9.]+)\s+([-+][0-9.]+)\s+([-+][0-9.]+)', 'tokens', 'once');
 r1 = struct('lnC',str2double(tk{1}), 'lnIB',str2double(tk{2}), 'lnIH',str2double(tk{3}), 'i10y_ann',str2double(tk{4}));
@@ -524,6 +550,7 @@ assert(~isempty(tokm1), 'hyb_monetary_irf: production Q1 s_gap not found in m1_p
 prod_s_q1 = str2double(tokm1{1});
 pinfile_q1 = fullfile(root, 'aux', 'fx_q1_pos_pin.txt');
 hytxt = fileread(pinfile_q1);
+q1txt_before = hytxt;   % ROW 3.2: C-H10's reference -- this run's own start state (see C-H10)
 hy_raw = strsplit(hytxt, sprintf('\n'));
 hy_is_comment = ~cellfun('isempty', regexp(hy_raw, '^\s*(#|$)', 'once'));
 hy_live = hy_raw(~hy_is_comment);
@@ -554,10 +581,22 @@ else
     assert(numel(hytok) == 4, 'fx_q1_pos_pin.txt: HY row must have exactly 4 fields, got %d', numel(hytok));
     q1_pinned = str2double(hytok{2}); q1_pintol = str2double(hytok{3});
     q1_pin_readback = q1_pinned;
+    q1_ruled = false;
     if q1_written_val > q1_pinned + q1_pintol
-        fx_q1_hy_ok = false;
-        frep('FX_Q1_POS_PIN: BREACHED -- irf.S(1) = %+.6e > pinned %+.6e + tol %.3e (fx_q1_hy_ok = false)\n\n', ...
-             q1_written_val, q1_pinned, q1_pintol);
+        % ⚖ ROW 3.2: the ruled verb (repin_ruled_row.m). HY is covered ONLY by a ruling whose scope
+        % token names HY -- R25's (amendment R25a) is [R0,PF], so under it alone the breach STANDS
+        % (fx_q1_hy_ok false), with one printed "do NOT cover" note. R30's token is [HY].
+        [q1_ruled, q1_ruled_rb, q1_ruled_note] = repin_ruled_row(pinfile_q1, 'HY', q1_written_val, 'hyb_monetary_irf.m');
+        fx_q1_hy_ok = q1_ruled;
+        if q1_ruled
+            q1_pin_readback = q1_ruled_rb;
+            frep('FX_Q1_POS_PIN: BREACHED -- irf.S(1) = %+.6e > pinned %+.6e + tol %.3e (RE-PINNED UNDER A RULING)\n', ...
+                 q1_written_val, q1_pinned, q1_pintol);
+        else
+            frep('FX_Q1_POS_PIN: BREACHED -- irf.S(1) = %+.6e > pinned %+.6e + tol %.3e (fx_q1_hy_ok = false)\n', ...
+                 q1_written_val, q1_pinned, q1_pintol);
+        end
+        frep('   %s\n\n', q1_ruled_note);
     elseif q1_written_val < q1_pinned - q1_pintol
         fx_q1_hy_ok = true;
         frep('FX_Q1_POS_PIN: RE-PIN candidate -- irf.S(1) = %+.6e < pinned %+.6e (shrunk; not rewritten)\n\n', ...
@@ -575,7 +614,9 @@ else
     % performed until now. ⛔ NEVER ON A BREACH: a re-pin may not launder the failure the ratchet
     % exists to raise. See repin_hy_row.m for the four refusals and repin_hy_row_control.m for
     % the controls, every one of which can be seen to fail.
-    if fx_q1_hy_ok
+    if q1_ruled
+        frep('   RE-PIN (routine, repin_hy_row.m): NOT ATTEMPTED -- the row was just re-pinned under a ruling.\n\n');
+    elseif fx_q1_hy_ok
         [~, q1_pin_readback, q1_repin_note] = repin_hy_row(pinfile_q1, q1_written_val, tol, prod_s_q1);
         frep('   %s\n\n', q1_repin_note);
     else
@@ -589,6 +630,7 @@ frep('C-H2 (fx_q1_pos_pin.txt): HY field 2 == printed measurement to 1e-12 : %s\
 
 % ---- fx_phase_pin.txt | HY -- gated on the §0 classification ------------------------
 fxp_pinfile = fullfile(root, 'aux', 'fx_phase_pin.txt');
+phtxt_before = fileread(fxp_pinfile);   % ROW 3.2: C-H10's reference -- read before this run writes it
 if strcmp(classification, 'UNDECIDED')
     fx_phase_hy_ok = true;
     frep('FX_PHASE_PIN | HY: DEFERRED -- classification UNDECIDED (§0''s pre-declared fallback).\n');
@@ -760,17 +802,20 @@ subOk = true;
 for ii = 1:3, for jj = 1:3, if ii~=jj && contains(tags{ii}, tags{jj}), subOk = false; end, end, end
 frep('   HY-tag substring test (R0/PF/HY pairwise non-containing, BOTH ways) : %s\n', string(subOk));
 
-% VERIFIER FIX (read (a)): the R0/PF rows of BOTH pin files are compared IN-SCRIPT to the
-% BEFORE copies in snapshot_pre_4c_H3/ (byte-identical required), never deferred to the digest.
-snapDir = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'snapshot_pre_4c_H3');
-q1_snap_txt = fileread(fullfile(snapDir, 'fx_q1_pos_pin.txt'));
-ph_snap_txt = fileread(fullfile(snapDir, 'fx_phase_pin.txt'));
+% VERIFIER FIX (read (a)): the R0/PF rows of BOTH pin files are compared IN-SCRIPT, never
+% deferred to the digest.
+% ⛔ ROW 3.2 (2026-09-11): the reference WAS the fixed copy in snapshot_pre_4c_H3/. That encoded
+% "R0/PF have not changed since row 4c-H3", which any LEGITIMATE R0/PF re-pin earlier in the same
+% battery falsifies -- monetary_irf (pilot) and pf_monetary_irf (PF battery) both run BEFORE this
+% script -- so the HY exhibit would VOID on every landing that re-pins R0/PF. The control's purpose
+% is "THIS RUN does not touch the R0/PF rows", and its reference is now this run's OWN start state,
+% read before any write here (q1txt_before at the fx_q1 reader, phtxt_before at the fx_phase one).
 extract_row = @(txt, tag) regexp(txt, ['^' tag ' \|[^\n]*'], 'match', 'once', 'lineanchors');   % [^\n]*, never .*$ (MATLAB's . matches newline; the M3/4c-H1 trap, fourth time)
-q1_R0_ok = strcmp(extract_row(q1_snap_txt,'R0'), extract_row(q1txt_after,'R0'));
-q1_PF_ok = strcmp(extract_row(q1_snap_txt,'PF'), extract_row(q1txt_after,'PF'));
-ph_R0_ok = strcmp(extract_row(ph_snap_txt,'R0'), extract_row(phtxt_after,'R0'));
-ph_PF_ok = strcmp(extract_row(ph_snap_txt,'PF'), extract_row(phtxt_after,'PF'));
-frep('   R0/PF ROWS vs snapshot_pre_4c_H3/ (byte-identical required, IN-SCRIPT, not deferred):\n');
+q1_R0_ok = strcmp(extract_row(q1txt_before,'R0'), extract_row(q1txt_after,'R0'));
+q1_PF_ok = strcmp(extract_row(q1txt_before,'PF'), extract_row(q1txt_after,'PF'));
+ph_R0_ok = strcmp(extract_row(phtxt_before,'R0'), extract_row(phtxt_after,'R0'));
+ph_PF_ok = strcmp(extract_row(phtxt_before,'PF'), extract_row(phtxt_after,'PF'));
+frep('   R0/PF ROWS unchanged BY THIS RUN (vs the pin text this run read before writing; byte-identical, IN-SCRIPT):\n');
 frep('     fx_q1_pos_pin.txt R0 : %s | PF : %s\n', tern(q1_R0_ok,'PASS','FAIL'), tern(q1_PF_ok,'PASS','FAIL'));
 frep('     fx_phase_pin.txt  R0 : %s | PF : %s\n', tern(ph_R0_ok,'PASS','FAIL'), tern(ph_PF_ok,'PASS','FAIL'));
 rowsUnchanged = q1_R0_ok && q1_PF_ok && ph_R0_ok && ph_PF_ok;

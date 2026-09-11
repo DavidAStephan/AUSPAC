@@ -335,9 +335,17 @@ else
     else
         pinned = str2double(tokp{1}); pintol = str2double(tokp{2});
         if fx(1) > pinned + pintol
-            fx_ok = false;
-            frep('FX_Q1_POS_PIN: BREACHED -- fx(1) = %+.6e > pinned %+.6e + tol %.3e (fx_ok = false)\n', ...
-                 fx(1), pinned, pintol);
+            % ⚖ ROW 3.2 (R25, §1.-385): the ruled verb, exactly as in monetary_irf.m's R0 leg.
+            [q1_ruled, ~, q1_ruled_note] = repin_ruled_row(pinfile_q1, 'PF', fx(1), 'pf_monetary_irf.m');
+            if q1_ruled
+                frep('FX_Q1_POS_PIN: BREACHED -- fx(1) = %+.6e > pinned %+.6e + tol %.3e (RE-PINNED UNDER A RULING; this ratchet does not set fx_ok false)\n', ...
+                     fx(1), pinned, pintol);
+            else
+                fx_ok = false;
+                frep('FX_Q1_POS_PIN: BREACHED -- fx(1) = %+.6e > pinned %+.6e + tol %.3e (fx_ok = false)\n', ...
+                     fx(1), pinned, pintol);
+            end
+            frep('   %s\n', q1_ruled_note);
         elseif fx(1) < pinned - pintol
             frep('FX_Q1_POS_PIN: RE-PIN candidate -- fx(1) = %+.6e < pinned %+.6e (shrunk; not rewritten)\n', ...
                  fx(1), pinned);

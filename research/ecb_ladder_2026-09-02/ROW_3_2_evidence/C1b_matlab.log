@@ -1,0 +1,27 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+PARSECHECK verb: 0 msgs
+
+=== repin_ruled_row CONTROLS ===
+  Q1   UNARMED -> no write, byte-identical, readback = pinned             : true
+  Q1b  armed only for ANOTHER file -> no write                            : true
+  Q1c  UNARMED on a malformed pin file -> no write, NO ERROR              : true
+  Q2   armed id with no ruling row -> ERROR                               : true
+  Q2b  ruling names the pin in PROSE, no token -> ERROR                   : true
+  Q2c  token [R0,PF] armed, HY breached -> no write, breach stands        : true
+  Q3   inside tol (not a breach) -> ERROR                                 : true
+  Q5   armed, TWO live R0 rows -> ERROR                                   : true
+  Q6   TWO armed rulings cover R0 -> ERROR                                : true
+  Q7   STRUCK ruling row still carrying a token -> ERROR                  : true
+  Q7b  amendment whose PARENT is struck -> ERROR                          : true
+  W1   armed + breach -> ONE row + ONE stamp, fields 3/4 verbatim, rest in order : true
+  W1b  stamp: timestamp, -> val, -> tol, dir NO-GROW (S4's parse)         : true
+  Q4   SECOND write for R0 under R99 -> ERROR, byte-identical             : true
+  W2   same ruling on PF -> allowed (one-shot is PER REGIME)              : true
+  W3   R99+R96 armed, HY breached -> written under R96, never R99         : true
+  W4   amendment R92a (live parent R92) -> writes, stamp names R92a       : true
+  N    NEGATIVE: a WRONG expectation (tol 9.999e-09) is seen to FAIL      : true
+
+REPIN_RULED_ROW CONTROLS: true

@@ -1,0 +1,32 @@
+CLAUSE 3 SCAN -- HEAD (pre) vs the live biphasic_legs.csv (post)
+  legs: 135 pre, 135 post ; R8 block members READ from STANDING_CLAUSES.md's own status line (never the pin note): 0 (empty -- the R8 sentence exempts nothing)
+  eps_g         real_exchange_rate_pct   t1b_sign_ok 1 -> 0  label INVERTED       lobe_ratio 0.6811  twin_at_cert_peak 0.0537225037 cert -0.127553   => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+  eps_pibar_au  exports_pct              t1b_sign_ok 1 -> 0  label INVERTED       lobe_ratio nan     twin_at_cert_peak -0.038826319 cert 0.542262   => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+
+  ARGMAX SIGN FLIPS (row T2.1 -- the `reported` column, diff_legs.py's object; §1.-321):
+    eps_c         real_exchange_rate_pct   reported +0.0127567 -> -0.125754  cert -0.023961  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_g         exports_pct              reported -0.0176336 -> +0.0523637  cert -0.057784  => ⛔ CLAUSE-3 KILL (argmax AWAY; label INVERTED, t1b 0 -> 0, ratio 0.6120; no whitelisted qualification -- §1.-321, R14(iii) refused §1.-343)
+    eps_s         policy_rate_ann_pp       reported +0.213402 -> -0.200422  cert -0.36149  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_s         policy_rate_qtr_pp       reported +0.0533505 -> -0.0501056  cert -0.090373  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+
+  ALREADY-0 INVERTED legs (the row 0.7 knife-edge class -- NOT kills, listed so a reader
+  does not mistake a standing inversion for a new one):
+    eps_g         exports_pct              lobe_ratio 0.6120 
+    eps_g         real_exchange_rate_pct   lobe_ratio 0.6811 
+    eps_pibar_au  exports_pct              lobe_ratio nan 
+    eps_pibar_au  real_exchange_rate_pct   lobe_ratio 0.4402 
+    eps_pop_bar   unemployment_gap_pp      lobe_ratio 0.4031 
+    eps_pop_bar   unemployment_rate_pp     lobe_ratio 0.4031 
+    eps_ustar     unemployment_rate_pp     lobe_ratio 0.0187 
+    eps_wdr       business_investment_pct  lobe_ratio 0.0842 
+    eps_wdr       real_exchange_rate_pct   lobe_ratio nan 
+
+  PRE-REGISTERED KILL RISKS, printed whether or not they moved:
+    eps_g         exports_pct              t1b_sign_ok 0 -> 0  label INVERTED       twin_at_cert_peak 0.003918126 -> 0.037046712
+    eps_c         real_exchange_rate_pct   t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak -0.00982671 -> -0.04119362
+    eps_g         real_exchange_rate_pct   t1b_sign_ok 1 -> 0  label INVERTED       twin_at_cert_peak -0.00072280 -> 0.053722503
+    eps_pop_bar   real_exchange_rate_pct   t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak 0.026195615 -> 0.172902618
+    eps_ustar     real_exchange_rate_pct   t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak 0.026813053 -> 0.189633974
+    eps_ustar     exports_pct              t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak 0.035532365 -> 0.159981526
+
+CLAUSE 3: KILL (3): eps_g/exports_pct, eps_g/real_exchange_rate_pct, eps_pibar_au/exports_pct

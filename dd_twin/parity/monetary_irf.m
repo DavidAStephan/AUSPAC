@@ -421,9 +421,21 @@ else
     else
         pinned = str2double(tokp{1}); pintol = str2double(tokp{2});
         if irf_s(1) > pinned + pintol
-            fx_ok = false;
-            frep('FX_Q1_POS_PIN: BREACHED -- irf_s(1) = %+.6e > pinned %+.6e + tol %.3e (fx_ok = false)\n', ...
-                 irf_s(1), pinned, pintol);
+            % ⚖ ROW 3.2 (R25, §1.-385): a BREACH may be re-pinned ONLY by the ruled verb, armed per
+            % battery (DD_TWIN_REPIN_RULED) and one-shot per regime. UNARMED: the same fx_ok outcome and
+            % the same BREACHED line with its "(fx_ok = false)" token, PLUS one printed "RULED RE-PIN:
+            % NOT ARMED" note (row 3.2's dry run, its pilot log :6400-6401). A ruled write never sets fx_ok TRUE:
+            % it only declines to set it false, so the sign/window legs above still decide it.
+            [q1_ruled, ~, q1_ruled_note] = repin_ruled_row(pinfile_q1, 'R0', irf_s(1), 'monetary_irf.m');
+            if q1_ruled
+                frep('FX_Q1_POS_PIN: BREACHED -- irf_s(1) = %+.6e > pinned %+.6e + tol %.3e (RE-PINNED UNDER A RULING; this ratchet does not set fx_ok false)\n', ...
+                     irf_s(1), pinned, pintol);
+            else
+                fx_ok = false;
+                frep('FX_Q1_POS_PIN: BREACHED -- irf_s(1) = %+.6e > pinned %+.6e + tol %.3e (fx_ok = false)\n', ...
+                     irf_s(1), pinned, pintol);
+            end
+            frep('   %s\n', q1_ruled_note);
         elseif irf_s(1) < pinned - pintol
             frep('FX_Q1_POS_PIN: RE-PIN candidate -- irf_s(1) = %+.6e < pinned %+.6e (shrunk; not rewritten)\n', ...
                  irf_s(1), pinned);
