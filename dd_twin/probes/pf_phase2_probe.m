@@ -112,7 +112,7 @@ frep('\n');
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 [init, innov0, exon, last] = twin_baseline(2*T);
 enames = M_.endo_names; xnames = M_.exo_names;
-ishk   = find(strcmp(exon, 'res_AU_I_GAP'));
+ishk   = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner
 pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});

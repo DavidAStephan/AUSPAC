@@ -235,7 +235,7 @@ for ki = 1:numel(KS)
     end
     a3 = S.a;
     a3.Xall = S.a.Xall;
-    a3.Xall(k, S.ishk) = S.a.Xall(k, S.ishk) + S.shock;
+    a3.Xall(k, [S.ishk(:); S.ibs(:)]') = S.a.Xall(k, [S.ishk(:); S.ibs(:)]') + S.shock;   % ROW B1b: the dated IMPULSE is shared
     b3 = S.fullb; b3.guess = ooSR.endo_simul;
     [o3, d3] = pf_solve_twin(T, a3, b3);
     k3stop(ki) = d3.ok;                  % the solver's STOPPING flag — REPORTED, not gated
@@ -388,7 +388,7 @@ sim0 = simul_backward_model(S.init, T, S.innov0(rng_sim));
 X0 = S.innov0(rng_sim).data;
 
 % SR
-X1 = X0; X1(1, S.ishk) = X1(1, S.ishk) + S.shock;
+X1 = X0; X1(1, [S.ishk(:); S.ibs(:)]') = X1(1, [S.ishk(:); S.ibs(:)]') + S.shock;   % ROW B1b: the IMPULSE is shared (never the anchor path)
 simSR = simul_backward_model(S.init, T, dseries(X1, S.last+1, S.exon));
 
 % TR: the OPEN-LOOP anchor path — res(t) = tgt(t) - rho*tgt(t-1) shifts the rule's
@@ -409,11 +409,11 @@ devTR = simTR.AU_I_GAP(rng_sim).data - base_ig;
 
 % E2: the TR residual path plus the Q1 impulse
 X1 = X0; X1(1:T, S.ishk) = X1(1:T, S.ishk) + res;
-X1(1, S.ishk) = X1(1, S.ishk) + S.shock;
+X1(1, [S.ishk(:); S.ibs(:)]') = X1(1, [S.ishk(:); S.ibs(:)]') + S.shock;   % ROW B1b: the IMPULSE is shared (never the anchor path)
 simE2 = simul_backward_model(S.init, T, dseries(X1, S.last+1, S.exon));
 
 % the E3 backward control: a k=8 DATED shock (the backward model cannot see it coming)
-X1 = X0; X1(8, S.ishk) = X1(8, S.ishk) + S.shock;
+X1 = X0; X1(8, [S.ishk(:); S.ibs(:)]') = X1(8, [S.ishk(:); S.ibs(:)]') + S.shock;   % ROW B1b
 simK8 = simul_backward_model(S.init, T, dseries(X1, S.last+1, S.exon));
 
 bwvars = @(s1) e23_bwvars(s1, sim0, rng_sim);

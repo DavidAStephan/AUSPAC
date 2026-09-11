@@ -88,7 +88,7 @@ else
     frep('   criterion (T7 passes AND LEG C < 1e-3), on numbers fixed before either was known.\n\n');
 end
 enames = M_.endo_names; xnames = M_.exo_names;
-ishk   = find(strcmp(exon, 'res_AU_I_GAP'));
+ishk   = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner
 pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});

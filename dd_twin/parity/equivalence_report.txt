@@ -1,6 +1,6 @@
 dd-twin EQUIVALENCE TEST — all ten certified shocks, every leg adjudicated
 driver research/NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md; rule DECISION_RULE_P51.md (pre-registered)
-run stamp: 2026-09-11 21:22:53
+run stamp: 2026-09-11 22:35:30
 
 CERTIFIED ANCHOR: git hash-object dynare/au_pac.mod = 81152876c356c591092d579de017fe671ace2b20 ; ANCHOR HOLDS : true
 TWIN .mod: git hash-object = edb52c32cefd6f095eebb44b0322c8bf892adc01
@@ -101,9 +101,9 @@ EPS_C — household consumption +1% of GDP at peak
 ================================================================================
 EPS_S — 10% exchange-rate APPRECIATION
 ================================================================================
-  certified normalisation : rer_q1 -> -10.0000 ; twin instrument res_AU_S_GAP [res]
+  certified normalisation : rer_q1 -> -10.0000 ; twin instrument res_AU_S_GAP + res_bs_s_gap [res]
   normalisation pass 2: scale -9.99416 -> achieved -10 (err 0.000 %)
-  normalisation: base(pass1) +1.00058 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_S_GAP
+  normalisation: base(pass1) +1.00058 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_S_GAP + res_bs_s_gap
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
@@ -607,9 +607,9 @@ EPS_WDR — world demand +1% PERMANENT
 ================================================================================
 EPS_I — 100bp policy-rate tightening (1 quarter)
 ================================================================================
-  certified normalisation : i_au_q1 -> +0.2500 ; twin instrument res_AU_I_GAP [res]
+  certified normalisation : i_au_q1 -> +0.2500 ; twin instrument res_AU_I_GAP + res_bs_i_gap [res]
   normalisation pass 2: scale +0.25 -> achieved +0.25 (err 0.000 %)
-  normalisation: base(pass1) +1 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_I_GAP
+  normalisation: base(pass1) +1 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_I_GAP + res_bs_i_gap
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):

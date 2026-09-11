@@ -176,7 +176,8 @@ options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 20
 enames = M_.endo_names; xnames = M_.exo_names;
 Tmax = 400;
 [init, innov0, exon, last, bdesc] = twin_baseline(2*Tmax);
-ishk   = find(strcmp(exon, 'res_AU_I_GAP'));
+ishk   = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner
+assert(numel(ishk) == 2, 'hyb_monetary_irf ROW B1b: expected res_AU_I_GAP AND res_bs_i_gap among the exogenous');
 pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});

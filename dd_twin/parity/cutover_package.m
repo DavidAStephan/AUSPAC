@@ -116,8 +116,8 @@ for k = 1:size(R,1)
     % --- build and run the twin's counterpart. The shock TARGET is derived, never
     % hardcoded, wherever the certified normalisation is stated in units the twin does
     % not share (the government share of GDP drifts — §1.-72, the baseline is not a BGP).
-    ix = find(strcmp(exon, R{k,3}));
-    if isempty(ix)
+    ix = find(ismember(exon, [R(k,3), belief_partner(R(k,3))]));   % ROW B1b: + the belief partner, if any
+    if ~any(strcmp(exon, R{k,3}))   % ROW B1b (verifier): the LIVE residual itself must exist -- isempty(ix) no longer sees it
         frep('%-14s NOT WIRED: %s is not an exogenous of the joint model\n', nm, R{k,3});
         allpass = false; continue
     end
@@ -220,7 +220,7 @@ frep('                Production offsets that with income channels the twin has 
 frep('\n--- §6.4 THE §11.1 RULED PROPERTY ---------------------------------------\n');
 frep('RULED (§1.-56): on a 100bp tightening, the demand COMPONENTS fall and the 10-year\n');
 frep('rate RISES. The depth ranking across regimes was DEMOTED and is not tested.\n');
-ixi = find(strcmp(exon, 'res_AU_I_GAP'));
+ixi = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner
 X1  = innov0.data; X1(1, ixi) = X1(1, ixi) + 0.25;
 simI = simul_backward_model(init, T, dseries(X1, last+1, exon));
 comp = {'AU_HH_COR', 'consumption'; 'AU_IB_NM', 'business investment'; ...

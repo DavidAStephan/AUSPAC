@@ -164,13 +164,21 @@ global options_   % R10-P (§1.-319): options_.dynatol.f is set inside twin_base
 sim0 = simul_backward_model(init, T, innov0);
 
 % Shocked: +100bp (in the pin file's own units) on the policy-rate residual, Q1.
-ishk = find(strcmp(exon, 'res_AU_I_GAP'));
+ishk = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner (production's shared eps_i)
+assert(numel(ishk) == 2, 'monetary_irf ROW B1b: expected res_AU_I_GAP AND res_bs_i_gap among the exogenous');
 assert(~isempty(ishk), ['monetary_irf: res_AU_I_GAP is not an exogenous of the joint model — ' ...
                         'the policy block must be cherrypicked and aggregated first']);
 X1 = innov0.data; X1(1, ishk) = X1(1, ishk) + shock_size;
 sim1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
 
 rng_sim = (last+1):(last+T);
+% ROW B1b: the belief partner FIRED -- read BACK off the simulated path, never trusted from the innovation matrix.
+% At Q1 dAU_BS_I_GAP is exactly the partner's innovation: its lagged inputs are still at baseline, and its one
+% contemporaneous input AU_BS_U_GAP is fed by AU_BS_QM_GAP/AU_BS_YHAT_NM/AU_BS_YHAT_NMK_GAP, none of which an
+% eps_i arm moves at Q1 (their laws load lags and residuals this arm does not fire).
+b1b_d = sim1.AU_BS_I_GAP(rng_sim).data(1) - sim0.AU_BS_I_GAP(rng_sim).data(1);
+assert(abs(b1b_d - shock_size) < 1e-12, 'monetary_irf ROW B1b: dAU_BS_I_GAP(Q1) = %.3e, not the shock %.3e', b1b_d, shock_size);
+frep('C-B1b R0: the belief partner fired -- dAU_BS_I_GAP(Q1) = %+.6e = the +%.4f shock on res_AU_I_GAP + res_bs_i_gap\n', b1b_d, shock_size);
 irf_C     = 100*(log(sim1.AU_HH_COR(rng_sim).data) - log(sim0.AU_HH_COR(rng_sim).data));
 irf_igap  = sim1.AU_I_GAP(rng_sim).data - sim0.AU_I_GAP(rng_sim).data;
 % Business investment: the twin's analogue of production's ln_IB composite. Object

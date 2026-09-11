@@ -93,6 +93,11 @@ if isempty(shk)
     S.shock = str2double(tk{1});
     S.ishk  = find(strcmp(S.xnames, 'res_AU_I_GAP'));
     assert(~isempty(S.ishk), 'pf_exhibit_setup: res_AU_I_GAP not an exogenous of the joint model');
+    % ROW B1b: the belief partner of the IMPULSE (production's shared eps_i). S.ishk stays the LIVE column alone
+    % because pf_e2_e3's TR/E2 anchor-path residuals ride on it, and production's eps_ibar path does not enter
+    % the belief VAR; every IMPULSE site fires [S.ishk(:); S.ibs(:)]'.
+    S.ibs = find(ismember(S.xnames, belief_partner('res_AU_I_GAP')));
+    assert(numel(S.ibs) == 1, 'pf_exhibit_setup ROW B1b: res_bs_i_gap not an exogenous of the joint model');
 else
     assert(isstruct(shk) && isfield(shk, 'name') && isfield(shk, 'size'), ...
            'pf_exhibit_setup: shk must be a struct with fields .name and .size');
@@ -101,6 +106,7 @@ else
     assert(numel(S.ishk) == numel(nm), ...
            'pf_exhibit_setup: shk.name not fully found among the joint model''s exogenous');
     S.shock = shk.size;
+    S.ibs = setdiff(find(ismember(S.xnames, belief_partner(nm))), S.ishk);   % ROW B1b: partners not already named
 end
 
 % ---- the exhibit's backward work, run while the backward model is current -------
@@ -119,7 +125,10 @@ for j = 1:numel(S.xnames), Xall(:,j) = S.innov0{S.xnames{j}}.data; end
 dynare('consumption_joint_mce', 'nopreprocessoroutput', 'notime');
 assert(M_.maximum_lead == 1, 'pf_exhibit_setup: the MCE variant did not compile with leads');
 assert(M_.maximum_lag == mlB, 'pf_exhibit_setup: maximum_lag moved between the two models');
-S.a   = pf_map_twin(S.enames, S.xnames, S.init, S.last, Binit, Xall, S.ishk, S.shock);
+S.a   = pf_map_twin(S.enames, S.xnames, S.init, S.last, Binit, Xall, [S.ishk(:); S.ibs(:)], S.shock);   % ROW B1b
+% ⚠ a COLUMN, deliberately (verifier read, ROW B1b): pf_class_shocks_probe.m's CONTROL C0 compares a fresh
+% pf_exhibit_setup(T,[],shk) map with a clone whose ishk is find(ismember(S0.xnames, exo)) -- a column -- by
+% isequaln, so a row here would fail that control on shape alone. pf_solve_twin only INDEXES with a.ishk.
 S.mlP = S.a.mlP;
 
 % ---- 5. PESTAR, derived once at 2T and held fixed everywhere --------------------
