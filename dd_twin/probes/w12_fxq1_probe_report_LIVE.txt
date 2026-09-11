@@ -1,0 +1,32 @@
+W1.2 FX-Q1 OBJECT, TWIN-INTERNAL (research/lean/ROW_W1.2.md) -- tag LIVE -- 2026-09-11 18:26:16
+TWIN .mod: git hash-object = f0d889d0778bd1b47da21573c6a99a80c953d5cf ; NO production number is read anywhere in this probe
+eps_i: target dAU_I_GAP(Q1) +0.2500 (READ from shock_index.csv) ; scale +0.25 ; achieved err 0.00e+00 after 2 passes
+
+COEFFICIENTS (pval, and where each comes from -- financial.mod / financial.m, read 2026-09-11):
+  au_s_uip   +0.3400358480  CALIBRATED: the twin's own P64-shipped estimate, read from twin_model_object_p64.json
+                            (financial.m:690-705); today's free estimate is insignificant, t -1.33; the
+                            .mod labels it "ESTIMATED (not ported)" (financial.mod:289). NOT production's.
+  au_i10y_i0 +0.4854053822  DERIVED: the 40-quarter expectations-hypothesis weight of the twin's OWN perceived
+                            policy AR(2) (financial.m:168-183). NOT production's pv_i (T10).
+  au_i10y_i1 +0.0000000000  DERIVED, same construction (the weight on I_GAP(-1))
+  au_s_rho   +0.7750000000  PORTED from rho_s ; au_s_tot +3.0000 PORTED from beta_s_tot (x100 x100) ; au_s_pi +0.0100 (T1: the x100 bridge Check BR flags)
+
+CONTROL C1 -- the decomposition is complete: max|dS - sum of terms| = 1.206e-16 ; max|dI10 - (i0 dI + i1 dI(-1))| = 5.253e-17
+   C1 : true   (fires if the compiled AU_S_GAP or AU_I10Y_GAP carries a term this probe does not list)
+
+THE FX RESPONSE, TERM BY TERM (percent; appreciation < 0)
+  Q   dS            lag(rho)      -uip*dI10     -tot*dToT     +pi*dPI       -pi*dPI_US    | 10y share of dS
+  1   -4.124619e-02 +0.000000e+00 -4.126381e-02 -0.000000e+00 +1.761422e-05 -0.000000e+00 | 100.043 %
+  2   -7.158500e-02 -3.196580e-02 -3.951902e-02 -0.000000e+00 -1.001722e-04 -0.000000e+00 |  55.206 %
+  3   -9.352312e-02 -5.547837e-02 -3.779675e-02 -0.000000e+00 -2.479944e-04 -0.000000e+00 |  40.414 %
+  4   -1.089723e-01 -7.248042e-02 -3.604922e-02 -0.000000e+00 -4.426212e-04 -0.000000e+00 |  33.081 %
+  5   -1.192826e-01 -8.445350e-02 -3.418104e-02 -0.000000e+00 -6.480463e-04 -0.000000e+00 |  28.656 %
+  6   -1.254056e-01 -9.244401e-02 -3.213167e-02 -0.000000e+00 -8.299654e-04 -0.000000e+00 |  25.622 %
+  7   -1.280893e-01 -9.718937e-02 -2.992628e-02 -0.000000e+00 -9.736829e-04 -0.000000e+00 |  23.364 %
+  8   -1.280109e-01 -9.926924e-02 -2.766336e-02 -0.000000e+00 -1.078322e-03 -0.000000e+00 |  21.610 %
+
+Q1: dS -4.124619347e-02 ; -uip*i0*dI(1) = -4.126380769e-02 (100.0427 % of dS) ; every other term +1.761e-05
+FX_Q1_POS_PIN R0 row (PARSED): -4.124619347179e-02 ; this probe's dS(1) -4.124619347311e-02 ; ratio 1.00000000 ; |diff| 1.319e-12
+   (monetary_irf.m writes that pin from its OWN run; a ratio of 1 to ~1e-6 says the two runs measure one object)
+
+W1.2 FX-Q1 PROBE: C1 true ; Q1 10y share 100.0427 % ; THE PIN IS SET ON THE SHORTCUT (-au_s_uip*AU_I10Y_GAP)
