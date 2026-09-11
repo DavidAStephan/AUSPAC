@@ -1,0 +1,199 @@
+PORT-ORDER MAP -- completion workflow T0.2 (research/lean/ROW_T0.md). GENERATED; never hand-edited.
+inputs: coverage_inventory.csv (377 rows) · coverage_map_pin.txt · equivalence_legs.csv (145 legs) · blocks/*.mod tags
+
+C1 work-set counts vs a fresh parse of the pin: PARTIAL 71/71 · SUBST 60/60 · ABSENT/DEFERRED 39/39 : PASS
+   excluded, not built (T5.3): ABSENT/DESIGN 20, ABSENT/RULED 2
+C2 recomputed open inputs cover the inventory's own UPSTREAM blocker on 33 of 33 rows that name one : PASS
+   §D example: ln_Q_ag (ABSENT/DEFERRED) open inputs ['ln_QN_ag'] ; inventory blocker "UPSTREAM-SUBST:ln_QN_ag"
+C3 blocks licensing UNPORTED legs with no work-set row (a FINDING, not a script failure): none
+
+LEGS NOT INSIDE, BY BLOCK (UNPORTED = ATTRIBUTED(unported:<block>) ; DEFECT = owned through equivalence_battery.m's OWN map)
+  consumption-remainder  UNPORTED   2   DEFECT   0   work-set rows   3
+  employment             UNPORTED  16   DEFECT   0   work-set rows   2
+  exports                UNPORTED   4   DEFECT   4   work-set rows   5
+  financial              UNPORTED   4   DEFECT   4   work-set rows   7
+  fiscal                 UNPORTED   7   DEFECT   7   work-set rows  32
+  housing                UNPORTED   4   DEFECT   2   work-set rows   6
+  ib_nm                  UNPORTED   6   DEFECT   4   work-set rows   6
+  imports                UNPORTED   4   DEFECT   4   work-set rows   6
+  pQ                     UNPORTED   2   DEFECT   5   work-set rows  23
+  policy                 UNPORTED   0   DEFECT  11   work-set rows   1
+  supply                 UNPORTED   7   DEFECT   0   work-set rows  29
+  wages                  UNPORTED   6   DEFECT   0   work-set rows   4
+
+TOPOLOGICAL ORDER over the 170 work-set rows (121 SCCs, 2 cyclic: {b_G cp_gap dln_m_e dln_m_ne dln_uc_k dln_ulc dln_x dln_x_res_use i_10y i_10y_eh i_COE i_G iad iad_e inc_out_gap ln_d_iad_ne ln_m_e_eq ln_m_e_level ln_m_ne_eq ln_m_ne_level ln_rw_level ln_x_eq m_e_gap m_ne_gap nfa_gdp pQ_level pQ_level_nm pQ_level_nm_cyc p_C_star_level p_M_ne_star_level pac_expectation_pac_pQ_nm piQ piQ_dom piQ_hat pi_c pi_m_ne pi_w pi_w_gap pv_i pv_i_uip rw_gap s_gap tau_G tb_gap uc_k w_G wacc x_gap xdd_absm}; {dln_ph ph_gap})
+  inputs NOT FAITHFULLY AVAILABLE to a live twin equation = read rows whose relation is SUBST/PARTIAL/ABSENT,
+  or MINT -- a MINT row is structurally DONE as a row (§D) but lives in the BELIEF namespace, not the simulated model
+  rank  production eq            relation         twin block            legs(U/D)  readers(direct/trans)  inputs NOT FAITHFULLY AVAILABLE
+     1  pi_au_gap                SUBST            policy                  0/11       9/286               -
+     2  q_m_gap                  PARTIAL          exports                 4/4        7/290               -
+     3  i_lh                     PARTIAL          financial               4/4        3/286               -
+     4  ln_lambdaN_LR            SUBST            supply                  7/0        1/312               -
+     5  dln_emprate              SUBST            supply                  7/0       10/312               -
+     6  ln_lambdaN               SUBST            supply                  7/0        3/311               ln_lambdaN_LR
+     7  dln_lambdaN              SUBST            supply                  7/0        9/310               ln_lambdaN
+     8  ln_Leff_cyc              SUBST            supply                  7/0        5/301               dln_emprate dln_lambdaN
+     9  dln_y_star_ag            SUBST            supply                  7/0        2/292               dln_emprate dln_lambdaN
+    10  ln_QN_ag                 SUBST            supply                  7/0        3/291               dln_y_star_ag
+    11  ln_n_level               SUBST            supply                  7/0        5/286               ln_N_ag ln_N_m ln_N_nmk
+    12  dln_k_nm                 SUBST            supply                  7/0        2/286               -
+    13  ln_N_eff                 SUBST            supply                  7/0        2/286               dln_emprate
+    14  dln_prod                 SUBST            supply                  7/0        3/286               dln_lambdaN
+    15  dln_y_star_nm            SUBST            supply                  7/0        2/286               dln_emprate dln_k_nm dln_lambdaN
+    16  ln_K_nm                  SUBST            supply                  7/0        2/286               dln_k_nm
+    17  ln_QN_nm_cyc             SUBST            supply                  7/0        5/286               dln_y_star_nm
+    18  ln_QN_nm                 PARTIAL          supply                  7/0        4/286               ln_K_nm ln_N_eff ln_lambdaN
+    19  yhat_nm_dem              PARTIAL          supply                  7/0       15/286               ln_QN_nm
+    20  yhat_dw_gap              PARTIAL          supply                  7/0        6/286               yhat_nm_dem
+    21  dln_n_star_bar           SUBST            supply                  7/0        1/4                 dln_emprate
+    22  ln_N_star                SUBST            supply                  7/0        1/3                 dln_n_star_bar
+    23  ln_K                     SUBST            supply                  7/0        0/0                 -
+    24  u_meas_rep               PARTIAL          supply                  7/0        0/0                 ln_n_level
+    25  ph_eq                    PARTIAL          housing                 4/2        1/286               -
+    26  dln_ph                   PARTIAL          housing                 4/2        4/286               ph_eq ph_gap pi_au_gap
+    27  ph_gap                   PARTIAL          housing                 4/2        6/286               dln_ph
+    28  to_gap                   PARTIAL          fiscal                  7/7        1/286               dln_ph
+    29  prop_H_real_gap          PARTIAL          fiscal                  7/7        3/286               ph_gap
+    30  d2y_gap                  PARTIAL          fiscal                  7/7        2/286               to_gap
+    31  MAPI_hat                 PARTIAL          fiscal                  7/7        0/0                 ph_gap
+    32  uc_h_gap                 PARTIAL          housing                 4/2        2/286               dln_ph i_lh pi_au_gap
+    33  ih_hat                   PARTIAL          housing                 4/2        2/286               ln_Leff_cyc ph_gap uc_h_gap
+    34  pac_expectation_pac_ih   PARTIAL          housing                 4/2        1/286               ih_hat ln_Leff_cyc ph_gap uc_h_gap
+    35  pac_expectation_pac_ib_m SUBST            mining                  0/0        1/300               -
+    36  ln_QN_m                  SUBST            mining                  0/0        4/290               ln_Leff_cyc
+    37  dln_x_res_cap            PARTIAL          supply                  7/0        1/286               ln_QN_m
+    38  dln_wdr                  ABSENT/DEFERRED  -                       0/0        2/289               -
+    39  dln_y_star_m             PARTIAL          mining                  0/0        2/289               dln_emprate dln_lambdaN
+    40  ln_Q_ag                  ABSENT/DEFERRED  -                       0/0        5/288               ln_QN_ag
+    41  ln_Q_m                   ABSENT/DEFERRED  -                       0/0        3/288               ln_QN_m q_m_gap
+    42  ln_QN_m_cyc              PARTIAL          mining                  0/0        3/288               dln_y_star_m
+    43  dln_Q_ag                 ABSENT/DEFERRED  -                       0/0        1/287               ln_Q_ag
+    44  dln_Q_m                  ABSENT/DEFERRED  -                       0/0        2/287               ln_Q_m
+    45  dln_y_star_dw            ABSENT/DEFERRED  -                       0/0        1/286               dln_emprate dln_lambdaN
+    46  dln_y_star               SUBST            supply                  7/0        5/286               dln_y_star_ag dln_y_star_dw dln_y_star_m dln_y_star_nm
+    47  ln_QN_g_target           SUBST            fiscal                  7/7        1/286               dln_y_star
+    48  dln_ig                   PARTIAL          fiscal                  7/7       15/286               ln_QN_g_target
+    49  ln_QN                    SUBST            supply                  7/0        3/286               dln_y_star
+    50  ln_QN_cyc                SUBST            supply                  7/0        2/286               dln_y_star
+    51  ln_QN_nmk                SUBST            fiscal                  7/7        3/286               ln_QN_cyc
+    52  ln_QN_dw                 ABSENT/DEFERRED  -                       0/0        2/286               ln_Leff_cyc
+    53  ln_wdr                   ABSENT/DEFERRED  -                       0/0        1/286               dln_wdr
+    54  b_G                      PARTIAL          fiscal                  7/7        4/286               dln_ig i_G tau_G w_G
+    55  cp_gap                   PARTIAL          fiscal                  7/7        2/286               b_G w_G
+    56  dln_m_e                  ABSENT/DEFERRED  -                       0/0        3/286               iad_e m_e_gap
+    57  dln_m_ne                 SUBST            imports                 4/4        3/286               iad m_ne_gap
+    58  dln_uc_k                 SUBST            ib_nm                   6/4        1/286               uc_k
+    59  dln_ulc                  SUBST            pQ                      2/5        1/286               dln_prod pi_w
+    60  dln_x                    PARTIAL          exports                 4/4       13/286               q_m_gap s_gap x_gap xdd_absm
+    61  dln_x_res_use            PARTIAL          supply                  7/0        5/286               dln_x_res_cap q_m_gap xdd_absm
+    62  i_10y                    PARTIAL          financial               4/4        8/286               i_10y_eh
+    63  i_10y_eh                 SUBST            financial               4/4        2/286               cp_gap pv_i
+    64  i_COE                    PARTIAL          financial               4/4        1/286               i_10y
+    65  i_G                      PARTIAL          fiscal                  7/7        2/286               i_10y
+    66  iad_ne                   PARTIAL          supply                  7/0        3/286               dln_ig dln_x dln_x_res_use
+    67  iad_e                    PARTIAL          supply                  7/0        3/286               dln_ig dln_x dln_x_res_use
+    68  inc_out_gap              ABSENT/DEFERRED  -                       0/0        3/286               nfa_gdp q_m_gap
+    69  ln_d_iad_ne              PARTIAL          imports                 4/4        1/286               iad
+    70  ln_m_e_eq                ABSENT/DEFERRED  -                       0/0        1/286               pQ_level_nm
+    71  ln_m_e_level             ABSENT/DEFERRED  -                       0/0        1/286               dln_m_e
+    72  ln_m_ne_eq               SUBST            imports                 4/4        1/286               ln_d_iad_ne pQ_level_nm yhat_nm_dem
+    73  ln_m_ne_level            SUBST            imports                 4/4        1/286               dln_m_ne
+    74  ln_rw_level              SUBST            wages                   6/0        3/286               rw_gap
+    75  ln_x_eq                  SUBST            exports                 4/4        1/286               ln_QN_m ln_Q_ag ln_wdr pQ_level_nm_cyc
+    76  m_e_gap                  ABSENT/DEFERRED  -                       0/0        2/286               ln_m_e_eq ln_m_e_level
+    77  m_ne_gap                 SUBST            imports                 4/4        2/286               ln_m_ne_eq ln_m_ne_level
+    78  nfa_gdp                  ABSENT/DEFERRED  -                       0/0        2/286               inc_out_gap s_gap tb_gap
+    79  pQ_level                 SUBST            pQ                      2/5       16/286               pQ_level_nm pQ_level_nm_cyc
+    80  pQ_level_nm              SUBST            pQ                      2/5       17/286               dln_uc_k dln_ulc pQ_level_nm_cyc pac_expectation_pac_pQ_nm piQ_hat yhat_nm_dem
+    81  pQ_level_nm_cyc          SUBST            pQ                      2/5       10/286               pQ_level_nm
+    82  def_p_C_star_level       ABSENT/DEFERRED  -                       0/0        1/286               pQ_level_nm
+    83  p_M_ne_star_level        SUBST            pQ                      2/5        1/286               pQ_level_nm pQ_level_nm_cyc
+    84  pac_expectation_pac_pQ_nm SUBST            pQ                      2/5        1/286               piQ piQ_hat pi_au_gap pi_w_gap q_m_gap s_gap yhat_dw_gap
+    85  piQ                      SUBST            pQ                      2/5       12/286               pQ_level pQ_level_nm share_Qag_nom share_Qdw_nom share_Qm_nom share_Qnm_nom share_Qnmk_nom
+    86  piQ_dom                  SUBST            pQ                      2/5        2/286               pQ_level
+    87  piQ_hat                  SUBST            pQ                      2/5        2/286               pi_au_gap pi_w_gap yhat_nm_dem
+    88  pi_c                     PARTIAL          pQ                      2/5        4/286               pQ_level_nm p_C_star_level pi_m_ne
+    89  pi_m_ne                  PARTIAL          pQ                      2/5        3/286               p_M_ne_star_level piQ
+    90  pi_w                     PARTIAL          wages                   6/0        6/286               dln_prod ln_rw_level rw_gap
+    91  def_pi_w_gap             SUBST            pQ                      2/5        4/286               pi_w
+    92  pv_i                     SUBST            financial               4/4        1/286               b_g_gap b_i_gap b_pi_au_gap b_q_m_gap b_s_gap b_s_gap_lag b_u_gap b_yhat_dw_gap b_yhat_nm b_yhat_nmk_gap b_yhat_us piQ
+    93  pv_i_uip                 SUBST            financial               4/4        1/286               b_g_gap b_i_gap b_pi_au_gap b_q_m_gap b_s_gap b_s_gap_lag b_u_gap b_yhat_dw_gap b_yhat_nm b_yhat_nmk_gap b_yhat_us piQ
+    94  rw_gap                   SUBST            wages                   6/0        2/286               dln_prod piQ_dom pi_w
+    95  s_gap                    PARTIAL          financial               4/4        7/286               cp_gap i_10y_eh nfa_gdp pi_au_gap pi_c pv_i_uip
+    96  tau_G                    PARTIAL          fiscal                  7/7        4/286               b_G w_G
+    97  tb_gap                   ABSENT/DEFERRED  -                       0/0        2/286               m_e_gap m_ne_gap x_gap
+    98  uc_k                     PARTIAL          ib_nm                   6/4        2/286               wacc
+    99  w_G                      PARTIAL          fiscal                  7/7        3/286               b_G
+   100  wacc                     SUBST            ib_nm                   6/4        1/286               i_BBB i_COE i_LB_firms
+   101  x_gap                    PARTIAL          exports                 4/4        2/286               ln_x_eq
+   102  xdd_absm                 PARTIAL          exports                 4/4        3/286               dln_ig dln_x dln_x_res_use
+   103  n_hat                    SUBST            employment             16/0        2/286               ln_rw_level yhat_nm_dem
+   104  pac_expectation_pac_n_nm PARTIAL          employment             16/0        1/286               ln_rw_level n_hat yhat_nm_dem
+   105  i_dep                    PARTIAL          fiscal                  7/7        1/286               i_10y
+   106  tr_H_fisc                PARTIAL          fiscal                  7/7        3/286               tau_G
+   107  tr_H_real_gap            PARTIAL          fiscal                  7/7        4/286               tau_G
+   108  dep_inc_gap              PARTIAL          fiscal                  7/7        1/286               i_dep
+   109  yh_inc_agg               PARTIAL          fiscal                  7/7        2/286               prop_H_real_gap tr_H_fisc tr_H_real_gap
+   110  s_H_gap                  PARTIAL          fiscal                  7/7        1/286               prop_H_real_gap tr_H_real_gap
+   111  fwstock_gap              PARTIAL          fiscal                  7/7        1/286               s_H_gap
+   112  wealth_gap               PARTIAL          fiscal                  7/7        1/286               d2y_gap fwstock_gap ph_gap
+   113  i_H                      PARTIAL          fiscal                  7/7        2/4                 i_10y
+   114  i_F                      PARTIAL          fiscal                  7/7        2/4                 i_10y
+   115  b_H                      PARTIAL          fiscal                  7/7        2/2                 i_H
+   116  b_F                      PARTIAL          fiscal                  7/7        2/2                 i_F
+   117  i_N                      PARTIAL          fiscal                  7/7        0/0                 i_10y
+   118  yf_G                     PARTIAL          fiscal                  7/7        0/0                 i_G
+   119  yh_dis_rep               PARTIAL          fiscal                  7/7        0/0                 tr_H_fisc yh_inc_agg
+   120  yf_H                     PARTIAL          fiscal                  7/7        0/0                 i_H tau_G
+   121  yf_F                     PARTIAL          fiscal                  7/7        0/0                 i_F
+   122  w_H                      PARTIAL          fiscal                  7/7        0/0                 b_H
+   123  b_ROW                    PARTIAL          fiscal                  7/7        0/0                 b_F b_G b_H
+   124  w_F                      PARTIAL          fiscal                  7/7        0/0                 b_F
+   125  uc_k_gap                 SUBST            ib_nm                   6/4        1/286               uc_k
+   126  rKB_hat                  SUBST            ib_nm                   6/4        3/286               uc_k_gap
+   127  pac_expectation_pac_ib_nm PARTIAL          ib_nm                   6/4        1/286               ln_QN_nm_cyc rKB_hat
+   128  dln_m                    PARTIAL          imports                 4/4        4/286               dln_m_e dln_m_ne
+   129  e_level                  PARTIAL          pQ                      2/5        5/286               pQ_level_nm_cyc s_gap
+   130  dln_Q_nmk_dem            PARTIAL          supply                  7/0        1/286               dln_ig dln_x dln_x_res_use
+   131  p_food_star_level        SUBST            pQ                      2/5        1/286               pQ_level_nm pQ_level_nm_cyc
+   132  def_p_IH_star_level      SUBST            pQ                      2/5        1/286               pQ_level_nm
+   133  def_p_IB_star_level      SUBST            pQ                      2/5        1/286               pQ_level_nm
+   134  p_M_e_star_level         SUBST            pQ                      2/5        1/286               pQ_level_nm pQ_level_nm_cyc
+   135  p_energy_star_level      SUBST            pQ                      2/5        1/286               pQ_level_nm
+   136  pi_ih                    PARTIAL          pQ                      2/5        1/286               p_IH_star_level piQ
+   137  pi_ib                    PARTIAL          pQ                      2/5        1/286               p_IB_star_level
+   138  pi_m_e                   PARTIAL          pQ                      2/5        2/286               p_M_e_star_level piQ
+   139  p_X_star_level           SUBST            pQ                      2/5        1/6                 pQ_level_nm pQ_level_nm_cyc
+   140  pi_x                     PARTIAL          pQ                      2/5        1/6                 p_X_star_level piQ
+   141  pv_u_gap                 PARTIAL          wages                   6/0        0/0                 b_g_gap b_i_gap b_pi_au_gap b_q_m_gap b_s_gap b_s_gap_lag b_u_gap b_yhat_dw_gap b_yhat_nm b_yhat_nmk_gap b_yhat_us piQ
+   142  pac_expectation_pac_c    SUBST            consumption-remainder   2/0        1/286               piQ pi_au_gap q_m_gap s_gap yhat_dw_gap
+   143  pv_yh                    PARTIAL          consumption-remainder   2/0        3/286               b_g_gap b_i_gap b_pi_au_gap b_q_m_gap b_s_gap b_s_gap_lag b_u_gap b_yhat_dw_gap b_yhat_nm b_yhat_nmk_gap b_yhat_us piQ
+   144  c_hat                    PARTIAL          consumption-remainder   2/0        1/286               ln_QN_cyc ln_QN_m_cyc pi_au_gap prop_H_real_gap pv_yh tr_H_fisc tr_H_real_gap wealth_gap yh_inc_agg
+   145  ln_Q_dw                  ABSENT/DEFERRED  -                       0/0        2/286               ln_QN_dw yhat_dw_gap
+   146  ln_Q                     SUBST            identity                0/0       16/286               ln_QN_nm ln_Q_ag ln_Q_dw ln_Q_m yhat_nm_dem
+   147  dln_ih_star_bar          ABSENT/DEFERRED  -                       0/0        1/5                 pv_yh
+   148  dln_c_star_bar           ABSENT/DEFERRED  -                       0/0        1/5                 pv_yh
+   149  ln_IH_star               ABSENT/DEFERRED  -                       0/0        1/4                 dln_ih_star_bar
+   150  ln_C_star                ABSENT/DEFERRED  -                       0/0        1/4                 dln_c_star_bar
+   151  sup_rec_E                ABSENT/DEFERRED  -                       0/0        1/3                 -
+   152  ln_Q_E                   SUBST            identity                0/0        1/2                 dln_ig dln_m dln_x ln_Q sup_rec_E
+   153  dln_x_res                ABSENT/DEFERRED  -                       0/0        1/1                 dln_Q_m xdd_absm
+   154  ln_Q_nonfarm             ABSENT/DEFERRED  -                       0/0        1/1                 ln_Q ln_Q_ag
+   155  ln_YEN                   ABSENT/DEFERRED  -                       0/0        1/1                 ln_Q pQ_level
+   156  yhat_E                   SUBST            identity                0/0        1/1                 ln_QN ln_Q_E
+   157  ln_q_svc_rep             ABSENT/DEFERRED  -                       0/0        0/0                 ln_QN_nm_cyc
+   158  ln_q_gds_rep             ABSENT/DEFERRED  -                       0/0        0/0                 ln_QN_nm_cyc
+   159  ln_q_cst_rep             ABSENT/DEFERRED  -                       0/0        0/0                 ln_QN_nm_cyc
+   160  yhat_div                 ABSENT/DEFERRED  -                       0/0        0/0                 ln_QN
+   161  gni_gap                  ABSENT/DEFERRED  -                       0/0        0/0                 inc_out_gap
+   162  ca_gap                   ABSENT/DEFERRED  -                       0/0        0/0                 inc_out_gap tb_gap
+   163  de_level                 ABSENT/DEFERRED  -                       0/0        0/0                 pQ_level_nm_cyc s_gap
+   164  pv_r_lh_gap              ABSENT/DEFERRED  -                       0/0        0/0                 b_g_gap b_i_gap b_pi_au_gap b_q_m_gap b_s_gap b_s_gap_lag b_u_gap b_yhat_dw_gap b_yhat_nm b_yhat_nmk_gap b_yhat_us piQ
+   165  pcost_nm_rel             ABSENT/DEFERRED  -                       0/0        0/0                 pQ_level_nm_cyc
+   166  pi_au_trim               ABSENT/DEFERRED  -                       0/0        0/0                 piQ_dom
+   167  ln_P                     ABSENT/DEFERRED  -                       0/0        0/0                 pQ_level
+   168  dln_x_nonres             ABSENT/DEFERRED  -                       0/0        0/0                 dln_x dln_x_res
+   169  dln_prod_nf              ABSENT/DEFERRED  -                       0/0        0/0                 ln_N_nonfarm ln_Q_nonfarm
+   170  tbn_gdp                  ABSENT/DEFERRED  -                       0/0        0/0                 ln_YEN
+
+PORT-ORDER MAP: PASS -- C1 PASS, C2 PASS, C3 0 orphan block(s)
