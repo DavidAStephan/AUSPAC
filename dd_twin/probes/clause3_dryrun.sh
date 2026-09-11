@@ -34,6 +34,8 @@
 #   --keep        leave the run's outputs on the tree (e.g. to follow with the real battery)
 #   --equiv-only  §F's recipe, kept ONLY as the negative control
 #   --watch       passed to clause3_scan.py: pre-registered kill risks, printed whether or not they move
+#   --probe FILE  a MATLAB run-file run after the pilot on the stage-applied model (row M11); it receives
+#                 C3DRY_OUT and must write there. A failed/aborted probe => exit 3, NO VERDICT
 # OUTPUT: stdout, plus the run's logs and post-run CSVs in $C3DRY_OUT (default: a fresh mktemp dir,
 #         printed). It writes no dated evidence file into the repo, by default or otherwise.
 # EXIT:   0 no clause-3 kill · 1 clause-3 kill · 2 usage/refusal/snapshot failure · 3 NO VERDICT: the pilot
@@ -50,11 +52,15 @@ M=${C3DRY_MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
 SCAN=${C3DRY_SCANNER:-dd_twin/aux/clause3_scan.py}
 # ⚠ NOT `WATCH`: that is a zsh SPECIAL parameter (a scalar tied to the `watch` array), and assigning
 # an array to it killed this script's first run at this line, before its snapshot (row T0, D1).
-KEEP=0; EQONLY=0; WATCHLEGS=()
+KEEP=0; EQONLY=0; WATCHLEGS=(); PROBE=''
 while (( $# )); do
   case $1 in
     --keep) KEEP=1 ;;
     --equiv-only) EQONLY=1 ;;
+    # ROW M11: a MATLAB run-file executed AFTER the pilot, on the stage-applied model, BEFORE the restore.
+    # It gets C3DRY_OUT so its report lands OUTSIDE dd_twin/ (the restore removes files the run created).
+    --probe) shift; PROBE=${1:-}
+             [[ -n $PROBE && -f $PROBE ]] || { echo "clause3_dryrun: --probe file not found: $PROBE"; exit 2; } ;;
     --watch) shift; while (( $# )) && [[ $1 != --* ]]; do WATCHLEGS+=("$1"); shift; done; continue ;;
     *) echo "clause3_dryrun: unknown argument $1"; exit 2 ;;
   esac
@@ -160,6 +166,18 @@ else
   echo "  PILOT: $PG ($(( $(date +%s) - T0 )) s)"
 fi
 POST_JM=$(git hash-object $JM)
+
+# ---- the optional probe (row M11) -------------------------------------------------------------
+# A failed or aborted probe ends the run with NO VERDICT: its output is the reason it was asked for, and a
+# clause-3 line printed beside a dead probe would read as a complete run.
+if [[ -n $PROBE ]]; then
+  C3DRY_OUT="$OUT" $M -batch "run('$PROBE')" > "$OUT/probe.log" 2>&1; PRST=$?
+  if (( PRST != 0 )) || grep -q "ABORTED" "$OUT/probe.log"; then
+    echo "  ⛔ PROBE FAILED: $PROBE -- matlab exit $PRST ; $(grep -m1 ABORTED "$OUT/probe.log") -- log: $OUT/probe.log"
+    echo "CLAUSE-3 DRY RUN: PROBE-FAILED -- NO VERDICT -- PROBE ONLY"; finish 3
+  fi
+  echo "  PROBE: $PROBE ran (matlab exit 0) -- its log, and any report it wrote to C3DRY_OUT, are in $OUT"
+fi
 
 # ---- equivalence ------------------------------------------------------------------------------
 $M -batch "run('dd_twin/parity/run_equivalence_battery.m')" > "$OUT/equiv.log" 2>&1; EST=$?
