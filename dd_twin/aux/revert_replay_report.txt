@@ -1,0 +1,185 @@
+REVERT REPLAY -- row T2.1 (research/lean/ROW_T2.1.md). GENERATED; never hand-edited.
+OLD scorer = clause3_scan.py blob ea84bdc64fe6 (before row T2.1) ; NEW = the working clause3_scan.py
+floor NEGL = 1.000e-02 (negl_floor.m) ; KNIFE = 0.95 (equivalence_battery.m) -- both parsed, never typed
+clause 2 Check-Z half, the STATED READING: a new DEFECT is adjudicated iff the row's own record NAMES it (the "never pinned" reading trips every revert by construction)
+M  name matcher: brace-form eps_tot_perm/unemployment_{rate,gap}_pp found in 2.5's record: True ; a fabricated leg found: False  => PASS
+M2 TOTALGAP/INSIDE tally at HEAD: this file 103 / 22 ; check_equivalence 103 / 22  => PASS
+
+== L31C  (ledger row(s) 3.1)
+   OLD scorer kills 1: eps_g/real_exchange_rate_pct
+   NEW scorer kills 0: -
+     t1b    eps_g/real_exchange_rate_pct => KNIFE-EDGE, NOT a kill: |twin@certQ| below the floor 1e-02 on BOTH sides (-0.00065101 -> 0.005044580)
+     argmax eps_c/real_exchange_rate_pct => ✅ ARGMAX TOWARD -- an improvement, never a kill
+   C3 t1b-branch drift OLD->NEW: eps_g/real_exchange_rate_pct
+   clause 2: TOTALGAP 107 -> 105 ; INSIDE 18 -> 20   (equivalence_legs.csv, the object Check Z counts)
+   clause 2 eps_i/gdp_pct [new DEFECT] : NAMED in the row's record
+   clause 2 Check-Z half: every finding's leg is named with its reason (never pinned -- a revert writes none)
+   prediction (ROW_T2.1.md): MET
+   clause 1 (RECORDED, NOT COUNTED): R17-LICENSED: fx_ok FALSE in R0 is the FX_Q1_POS_PIN breach of a lagged-10y stage -- R17 (§5(2)) re-pins the first such breach if the row otherwise lands   [§1.-306 headline; research/lean/ROW_3.1.md:27,62]
+   clause 4 (RECORDED): a control that could not fail: C5 read the same table that wrote the history (its own record: "degraded and disclosed", NOT TRIPPED); counted as row 3.8C counted its tautological controls   [research/ecb_ladder_2026-09-02/ADJUDICATION_3_1_L31B.md:25; research/lean/ROW_3.8C.md clause line]
+   => STILL REVERTS -- counted: clause 4
+
+== L34A  (ledger row(s) 3.1, 3.2, 1.3)
+   OLD scorer kills 2: eps_c/real_exchange_rate_pct, eps_g/real_exchange_rate_pct
+   NEW scorer kills 3: eps_c/real_exchange_rate_pct, eps_g/exports_pct, eps_g/real_exchange_rate_pct
+     t1b    eps_c/real_exchange_rate_pct => ⛔ CLAUSE-3 KILL (catch-all) -- ⚠ R14(ii) MATCH: §1.-343 ADOPTED "a bare t1b 1 -> 0 with label (none) and a TOWARD argmax is NOT a kill"; NOT implemented as an exemption (§J authorises none beyond §C1's two) -- ADJUDICATE, conflict filed
+     t1b    eps_g/real_exchange_rate_pct => ⛔ CLAUSE-3 KILL (catch-all) -- ⚠ R14(ii) MATCH: §1.-343 ADOPTED "a bare t1b 1 -> 0 with label (none) and a TOWARD argmax is NOT a kill"; NOT implemented as an exemption (§J authorises none beyond §C1's two) -- ADJUDICATE, conflict filed
+     argmax eps_c/real_exchange_rate_pct => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_g/exports_pct => ⛔ CLAUSE-3 KILL (argmax AWAY; label INVERTED, t1b 0 -> 0, ratio 0.6645; no whitelisted qualification -- §1.-321, R14(iii) refused §1.-343)
+     argmax eps_g/real_exchange_rate_pct => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_s/policy_rate_ann_pp => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_s/policy_rate_qtr_pp => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_tot_perm/unemployment_gap_pp => AWAY -- already-0 INVERTED on a FRAGILE path (ratio 0.9965 >= 0.95), the row 0.7 knife-edge (§1.-299 sentence 2), pinned OPEN, NOT a kill
+     argmax eps_tot_perm/unemployment_rate_pp => AWAY -- already-0 INVERTED on a FRAGILE path (ratio 0.9965 >= 0.95), the row 0.7 knife-edge (§1.-299 sentence 2), pinned OPEN, NOT a kill
+   C3 t1b-branch drift OLD->NEW: none
+   clause 2: TOTALGAP 107 -> 107 ; INSIDE 18 -> 18   (equivalence_legs.csv, the object Check Z counts)
+   clause 2 eps_i/gdp_pct [new DEFECT] : NAMED in the row's record
+   clause 2 eps_pibar_au/gdp_pct [left INSIDE, joined TOTALGAP] : NAMED in the row's record
+   clause 2 eps_tot_perm/cpi_inflation_qtr_pp [left INSIDE, joined TOTALGAP] : NAMED in the row's record
+   clause 2 eps_tot_perm/unemployment_gap_pp [new DEFECT] : NAMED -- found BY HAND, verbatim in the record: "the eps_tot_perm/unemployment pair (BEFORE ratio 0.884)"
+   clause 2 eps_tot_perm/unemployment_rate_pp [new DEFECT] : NAMED -- found BY HAND, verbatim in the record: "the eps_tot_perm/unemployment pair (BEFORE ratio 0.884)"
+   MANUAL changes this attempt's clause-2 verdict: YES -- without the hand-found names clause 2 would count
+   clause 2 Check-Z half: every finding's leg is named with its reason (never pinned -- a revert writes none)
+   prediction (ROW_T2.1.md): MET
+   clause 4 (RECORDED): UNDETERMINED: its record says "4 -- NOT TRIPPED. No control reported a failure", but eleven controls were NOT REPORTED (owed at L34B) -- unreported is not passed; printing was made mandatory only at L35B, citing this   [research/ecb_ladder_2026-09-02/ADJUDICATION_3_1_3_2_L34A.md:52; research/ecb_ladder_2026-09-02/ADJUDICATION_3_1_3_2_3_3_L35B.md:63]
+   => STILL REVERTS -- counted: clause 3
+
+== L35B  (ledger row(s) 3.1, 3.2, 3.3, 1.3)
+   OLD scorer kills 5: eps_c/real_exchange_rate_pct, eps_g/real_exchange_rate_pct, eps_pop_bar/real_exchange_rate_pct, eps_ustar/exports_pct, eps_ustar/real_exchange_rate_pct
+   NEW scorer kills 5: eps_c/real_exchange_rate_pct, eps_g/real_exchange_rate_pct, eps_pop_bar/real_exchange_rate_pct, eps_ustar/exports_pct, eps_ustar/real_exchange_rate_pct
+     t1b    eps_c/real_exchange_rate_pct => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+     t1b    eps_g/real_exchange_rate_pct => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+     t1b    eps_pop_bar/real_exchange_rate_pct => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+     t1b    eps_ustar/exports_pct => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+     t1b    eps_ustar/real_exchange_rate_pct => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+     argmax eps_c/exports_pct => AWAY -- LOBE-ORDER with t1b_sign_ok = 1, pinned OPEN (clause 3(b)), NOT a kill
+     argmax eps_g/exports_pct => AWAY -- already-0 INVERTED on a FRAGILE path (ratio 0.9967 >= 0.95), the row 0.7 knife-edge (§1.-299 sentence 2), pinned OPEN, NOT a kill
+     argmax eps_pibar_au/exports_pct => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_pibar_au/real_exchange_rate_pct => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_s/policy_rate_ann_pp => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_s/policy_rate_qtr_pp => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_tot_perm/unemployment_gap_pp => AWAY -- already-0 INVERTED on a FRAGILE path (ratio 0.9584 >= 0.95), the row 0.7 knife-edge (§1.-299 sentence 2), pinned OPEN, NOT a kill
+     argmax eps_tot_perm/unemployment_rate_pp => AWAY -- LOBE-ORDER with t1b_sign_ok = 1, pinned OPEN (clause 3(b)), NOT a kill
+     argmax eps_wdr/real_exchange_rate_pct => ✅ ARGMAX TOWARD -- an improvement, never a kill
+   C3 t1b-branch drift OLD->NEW: none
+   clause 2: TOTALGAP 107 -> 108 ; INSIDE 18 -> 17   (equivalence_legs.csv, the object Check Z counts)
+   clause 2 eps_c/exports_pct [new DEFECT, left INSIDE, joined TOTALGAP] : NAMED in the row's record
+   clause 2 eps_i/gdp_pct [new DEFECT] : NAMED in the row's record
+   clause 2 eps_pibar_au/gdp_pct [left INSIDE, joined TOTALGAP] : NAMED in the row's record
+   clause 2 eps_pop_bar/real_exchange_rate_pct [new DEFECT] : NAMED in the row's record
+   clause 2 eps_s/exports_pct [left INSIDE, joined TOTALGAP] : NAMED in the row's record
+   clause 2 eps_s/gdp_pct [left INSIDE, joined TOTALGAP] : NAMED in the row's record
+   clause 2 eps_tot_perm/cpi_inflation_qtr_pp [left INSIDE, joined TOTALGAP] : NAMED in the row's record
+   clause 2 eps_tot_perm/unemployment_gap_pp [new DEFECT] : NAMED in the row's record
+   clause 2 eps_tot_perm/unemployment_rate_pp [new DEFECT] : NAMED in the row's record
+   clause 2 eps_ustar/exports_pct [new DEFECT] : NAMED in the row's record
+   clause 2 eps_ustar/real_exchange_rate_pct [new DEFECT] : NAMED in the row's record
+   clause 2 Check-Z half: every finding's leg is named with its reason (never pinned -- a revert writes none)
+   prediction (ROW_T2.1.md): MET
+   clause 4 (RECORDED): printing obligation: C1-C3, C5-C8, C17, C18, C-W1..3 did not print (a STOP)   [research/ecb_ladder_2026-09-02/ADJUDICATION_3_1_3_2_3_3_L35B.md "4 -- TRIPPED (STOP)"]
+   => STILL REVERTS -- counted: clause 3 | clause 4
+
+== L54A  (ledger row(s) 3.1)
+   OLD scorer kills 1: eps_g/real_exchange_rate_pct
+   NEW scorer kills 0: -
+     t1b    eps_g/real_exchange_rate_pct => KNIFE-EDGE, NOT a kill: |twin@certQ| below the floor 1e-02 on BOTH sides (-0.00075241 -> 0.005044476)
+     argmax eps_c/real_exchange_rate_pct => ✅ ARGMAX TOWARD -- an improvement, never a kill
+   C3 t1b-branch drift OLD->NEW: eps_g/real_exchange_rate_pct
+   clause 2: TOTALGAP 103 -> 106 ; INSIDE 22 -> 19   (equivalence_legs.csv, the object Check Z counts)
+   clause 2 eps_g/business_investment_pct [left INSIDE, joined TOTALGAP] : ⛔ NAMED NOWHERE in the row's record
+   clause 2 eps_s/govt_consumption_pct [left INSIDE, joined TOTALGAP] : ⛔ NAMED NOWHERE in the row's record
+   clause 2 eps_s/govt_investment_pct [new DEFECT, left INSIDE, joined TOTALGAP] : ⛔ NAMED NOWHERE in the row's record
+   prediction (ROW_T2.1.md): MET
+   clause 1 (RECORDED, NOT COUNTED): R17-LICENSED: fx_ok FALSE in R0 (irf_s(1) = +2.36e-08) and PF (fx(1) = -2.61e-04) is the FX_Q1_POS_PIN breach of a lagged-10y stage; the row itself says R17 re-pins it if the row otherwise lands   [research/lean/ROW_3.1.md:27,36,62]
+   clause 2 (RECORDED, NOT COUNTED): RECORDED ONLY: TOTALGAP 103 -> 106, INSIDE 22 -> 19, Check Z 41 -> 47 -- its Check-Z half is scored below   [research/lean/ROW_3.1.md:37; dd_twin/L54A_guards.log:12 (gitignored run log)]
+   clause 4 (RECORDED, NOT COUNTED): NOT MEASURED: rb3a_probe ABORTED because its R-B3(a) rewrite anchors on the perceived-law AU_I10Y_GAP line 3.1 RETIRES -- probe and stage are mutually exclusive as written (a battery probe's walls unmeasured, not a failed control of the row's own; a re-land must resolve it)   [research/lean/ROW_3.1.md:37,39,58-61]
+   => STILL REVERTS -- counted: clause 2
+
+== L55A  (ledger row(s) 3.8C)
+   OLD scorer kills 5: eps_pop_bar/real_exchange_rate_pct, eps_ustar/exports_pct, eps_ustar/policy_rate_ann_pp, eps_ustar/policy_rate_qtr_pp, eps_ustar/real_exchange_rate_pct
+   NEW scorer kills 7: eps_pop_bar/policy_rate_ann_pp, eps_pop_bar/policy_rate_qtr_pp, eps_pop_bar/real_exchange_rate_pct, eps_ustar/exports_pct, eps_ustar/policy_rate_ann_pp, eps_ustar/policy_rate_qtr_pp, eps_ustar/real_exchange_rate_pct
+     t1b    eps_pop_bar/real_exchange_rate_pct => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+     t1b    eps_ustar/exports_pct => ⛔ CLAUSE-3 KILL (sign flip AWAY, no qualification applies)
+     t1b    eps_ustar/policy_rate_ann_pp => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+     t1b    eps_ustar/policy_rate_qtr_pp => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+     t1b    eps_ustar/real_exchange_rate_pct => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+     argmax eps_pop_bar/cpi_inflation_qtr_pp => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_pop_bar/cpi_inflation_yy_pp => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_pop_bar/policy_rate_ann_pp => ⛔ CLAUSE-3 KILL (argmax AWAY; label INVERTED, t1b 0 -> 0, ratio nan; no whitelisted qualification -- §1.-321, R14(iii) refused §1.-343)
+     argmax eps_pop_bar/policy_rate_qtr_pp => ⛔ CLAUSE-3 KILL (argmax AWAY; label INVERTED, t1b 0 -> 0, ratio nan; no whitelisted qualification -- §1.-321, R14(iii) refused §1.-343)
+     argmax eps_pop_bar/unemployment_gap_pp => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_pop_bar/unemployment_rate_pp => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_ustar/cpi_inflation_qtr_pp => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_ustar/cpi_inflation_yy_pp => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_ustar/unemployment_gap_pp => AWAY -- LOBE-ORDER with t1b_sign_ok = 1, pinned OPEN (clause 3(b)), NOT a kill
+   C3 t1b-branch drift OLD->NEW: none
+   clause 2: TOTALGAP 103 -> 104 ; INSIDE 22 -> 21   (equivalence_legs.csv, the object Check Z counts)
+   clause 2 eps_pop_bar/policy_rate_ann_pp [new DEFECT] : ⛔ NAMED NOWHERE in the row's record
+   clause 2 eps_pop_bar/policy_rate_qtr_pp [new DEFECT] : ⛔ NAMED NOWHERE in the row's record
+   clause 2 eps_pop_bar/real_exchange_rate_pct [new DEFECT] : NAMED in the row's record
+   clause 2 eps_s/govt_consumption_pct [left INSIDE, joined TOTALGAP] : ⛔ NAMED NOWHERE in the row's record
+   clause 2 eps_ustar/policy_rate_ann_pp [new DEFECT] : NAMED in the row's record
+   clause 2 eps_ustar/policy_rate_qtr_pp [new DEFECT] : NAMED -- found BY HAND, verbatim in the record: "`/policy_rate_qtr_pp` −0.041566→+0.013746"
+   clause 2 eps_ustar/real_exchange_rate_pct [new DEFECT] : NAMED in the row's record
+   clause 2 eps_ustar/unemployment_gap_pp [new DEFECT] : NAMED in the row's record
+   MANUAL changes this attempt's clause-2 verdict: NO -- other legs are unnamed
+   prediction (ROW_T2.1.md): MET
+   clause 1 (RECORDED, NOT COUNTED): NOT MEASURED: PF and RB3A aborted on the row's own typed pf_termpe wall   [research/lean/ROW_3.8C.md P5]
+   clause 2 (RECORDED, NOT COUNTED): RECORDED ONLY: TOTALGAP 103 -> 104, INSIDE 22 -> 21, Check Z 41 -> 50 -- its Check-Z half is scored below   [research/lean/ROW_3.8C.md clause line]
+   clause 4 (RECORDED): the row's own controls defective -- "FOUR OF THIS ROW'S OWN CONTROLS WERE DEFECTIVE" (its clause line says three) -- a STOP   [research/lean/ROW_3.8C.md settle 4 and clause line; §1.-369]
+   clause 5 (RECORDED, NOT COUNTED): NOT A TRIP: Check H FAIL, but clause 5 reads "fix the construction, never the pin" -- not a revert   [dd_twin/aux/STANDING_CLAUSES.md clause 5; research/lean/ROW_3.8C.md clause line]
+   => STILL REVERTS -- counted: clause 3 | clause 2 | clause 4
+
+== L26A  (ledger row(s) 2.5)
+   OLD scorer kills 0: -
+   NEW scorer kills 0: -
+     argmax eps_c/business_investment_pct => AWAY -- LOBE-ORDER with t1b_sign_ok = 1, pinned OPEN (clause 3(b)), NOT a kill
+     argmax eps_g/imports_pct => ✅ ARGMAX TOWARD -- an improvement, never a kill
+     argmax eps_tot_perm/unemployment_gap_pp => AWAY -- already-0 INVERTED on a FRAGILE path (ratio 0.9964 >= 0.95), the row 0.7 knife-edge (§1.-299 sentence 2), pinned OPEN, NOT a kill
+     argmax eps_tot_perm/unemployment_rate_pp => AWAY -- already-0 INVERTED on a FRAGILE path (ratio 0.9964 >= 0.95), the row 0.7 knife-edge (§1.-299 sentence 2), pinned OPEN, NOT a kill
+   C3 t1b-branch drift OLD->NEW: none
+   clause 2: TOTALGAP 109 -> 110 ; INSIDE 16 -> 15   (equivalence_legs.csv, the object Check Z counts)
+   clause 2 eps_c/business_investment_pct [new DEFECT, left INSIDE, joined TOTALGAP] : NAMED in the row's record
+   clause 2 eps_tot_perm/unemployment_gap_pp [new DEFECT] : NAMED in the row's record
+   clause 2 eps_tot_perm/unemployment_rate_pp [new DEFECT] : NAMED in the row's record
+   clause 2 Check-Z half: every finding's leg is named with its reason (never pinned -- a revert writes none)
+   prediction (ROW_T2.1.md): MET
+   clause 2 (RECORDED, NOT COUNTED): RECORDED ONLY: INSIDE 16 -> 15 and TOTALGAP 109 -> 110, both ATTRIBUTED -- the row's clause 2 needs an UNATTRIBUTABLE worsening; its Check-Z half is scored below   [research/ecb_ladder_2026-09-02/PREREG_2_5_T15_LR_USER_COST.md:62,80; §1.-299]
+   clause 4 (RECORDED): UNDETERMINED: C2 FAILED AS WRITTEN -- it required `git diff` on the mint files EMPTY, and P2 measured "the six mint files differ ONLY in their run stamps"; the row read that as MET (Check B PASS, the AU_IB_NM_HAT line identical), a reading no ruling has taken. The other five have results: C1 and C3 are pilot-run assertions (PILOT ALL PASS, P3) -- C1 reads FOUR production constants (theta_kq, uc_k_ss, sigma_nm, alpha_nm) and fires if theta_kq stops being sigma_nm/(1-alpha_nm); C4 is P2; C5 is P4's flip table; C6 is P5's pf_termpe values   [research/ecb_ladder_2026-09-02/PREREG_2_5_T15_LR_USER_COST.md:53-56,73-80; research/ecb_ladder_2026-09-02/apply_2_5.py:42-55]
+   => UNDETERMINED
+
+== L14A  (ledger row(s) 1.4)
+   no scored csv survives for this attempt -- every clause carried from the record below
+   clause 3 (RECORDED): UNDETERMINED: eps_s/dwelling_investment_pct -0.237 -> +0.226 vs cert -1.168 was scored at ARGMAX before the T1 labels existed; clause 3(b)'s LOBE-ORDER exemption cannot be ruled out without a scored csv   [research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md row 1.4; §1.-281]
+   clause 5 (RECORDED, NOT COUNTED): NOT A TRIP: its clause 5 (PREREG_CPI_AGGREGATE §4, adopted verbatim at PREREG_1_4:42) reads "Check H disagrees with any of the three => fix the construction, not a pin"; AU_IH_TARGET is not one of the three   [research/phase_c_2026-09-02/PREREG_CPI_AGGREGATE.md:101]
+   clause 4 (RECORDED): UNDETERMINED ON ONE CONTROL: the row's own are L14-C1..C3; §1.-281 records L14-C2 (Check B PASS) and reports the L14-C3 diff read, but L14-C1's result is not stated ("dwelling.m's cross-check restated")   [research/ecb_ladder_2026-09-02/PREREG_1_4_IH_TARGET_LR_LOADINGS.md:39-41; §1.-281]
+   => UNDETERMINED
+
+== L38D  (ledger row(s) 4b-M6)
+   no scored csv survives for this attempt -- every clause carried from the record below
+   clause 1 (RECORDED): P8: pf_termpe REFUSED AU_PQ_NM on the SPREAD wall (0 of 145 legs moved, both csvs byte-identical)   [research/open project issues.md §1.-334]
+   clause 4 (RECORDED, NOT COUNTED): NOT MEASURED: C-BI / C-EQ / C-LIT PASS; nine controls NOT REACHED (the run stopped on clause 1 first)   [research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md row 4b-M6; §1.-334]
+   => STILL REVERTS -- counted: clause 1
+
+== PAIRS THAT MUST COME BACK CLEAN (HEAD, and every commit since the scanner existed)
+   HEAD vs HEAD             NEW kills 0 ; argmax flips 0
+   fd538b94 (KE1)           NEW kills 0 ; argmax flips 0
+   e343eb9c (1.2b park)     NEW kills 0 ; argmax flips 0
+
+== THE ANSWER TIER 2 ASKS: each REVERTED ledger row, scored on the attempt its row cites
+   3.1    L54A  STILL REVERTS -- clause 2
+   3.2    L35B  STILL REVERTS -- clause 3 | clause 4
+   3.3    L35B  STILL REVERTS -- clause 3 | clause 4
+   1.3    L35B  STILL REVERTS -- clause 3 | clause 4
+   1.4    L14A  UNDETERMINED
+   2.5    L26A  UNDETERMINED
+   4b-M6  L38D  STILL REVERTS -- clause 1
+   3.8C   L55A  STILL REVERTS -- clause 3 | clause 2 | clause 4
+   ⇒ of 8 (7 REVERTED ledger rows + BLOCKED 3.8C): STILL REVERTS 6 (3.1, 3.2, 3.3, 1.3, 4b-M6, 3.8C) · EXONERATED 0 (-) · UNDETERMINED 2 (1.4, 2.5)
+
+M NAME MATCHER: PASS
+C3 NO SILENT DRIFT: PASS
+CLEAN PAIRS: PASS
+PREDICTIONS: L31C MET, L34A MET, L35B MET, L54A MET, L55A MET, L26A MET
+M2 TALLY REPRODUCES CHECK_EQUIVALENCE: PASS
+REVERT REPLAY: PASS

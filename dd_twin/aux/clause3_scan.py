@@ -8,16 +8,46 @@ ratio, and whether the R8 block is empty. §1.-351's cause column was wrong twic
 test; this is the same class of work and it should not be eyeballed either.
 
 WHAT IT DOES. Compares `dd_twin/parity/biphasic_legs.csv` at a GIT REF (default HEAD, i.e. the
-pre-stage state) against the live file, and classifies every leg whose `t1b_sign_ok` moved:
+pre-stage state) against the live file, and classifies TWO kinds of movement.
 
-  1 -> 0, label INVERTED            CLAUSE-3(b) KILL          (the §1.-299 refinement's own trigger)
-  1 -> 0, label LOBE-ORDER          pinned OPEN, NOT a kill   (clause 3(b) first sentence)
+(1) every leg whose `t1b_sign_ok` moved (the sign at production's own peak quarter):
+
   1 -> 0, |twin| < NEGL BOTH sides  knife-edge, NOT a kill      (row KE2: the sign flipped
                                     between two rounding errors; BOTH-sides closes the loophole)
+  1 -> 0, label INVERTED            CLAUSE-3(b) KILL          (the §1.-299 refinement's own trigger)
+  1 -> 0, label LOBE-ORDER          pinned OPEN, NOT a kill   (clause 3(b) first sentence)
   1 -> 0, label T1b-NEGL            left the scored set, NOT a kill (row KE1: production says
                                     nothing happens -- certified |peak| < NEGL = 1e-2)
+  1 -> 0, anything else             KILL (catch-all). ⚠ R14(ii)'s case is PRINTED here, still a kill
   0 -> 1                            IMPROVEMENT (TOWARD)      obliges a pin re-note, never a kill
-  already 0, INVERTED, ratio>=0.95  knife-edge (row 0.7)      pinned OPEN with both lobes' numbers
+  already 0, INVERTED, ratio>=KNIFE knife-edge (row 0.7)      pinned OPEN with both lobes' numbers
+
+  ⛔ ROW T2.1 (2026-09-11): THE KNIFE-EDGE TEST WAS UNREACHABLE FOR AN INVERTED FLIP. The INVERTED
+  branch used to come FIRST, so row 3.1's leg -- labelled INVERTED, -0.000752 -> +0.00504 against
+  cert -0.1276, the very case row KE2 was built for and §1.-378 ruled -- was still scored a KILL.
+  The helper `_both_negligible` was correct and its control passed 7/7; the control drove the
+  HELPER, never this PATH. The test is unchanged; it now runs before the INVERTED kill.
+
+(2) ⭐ ROW T2.1: every leg whose ARGMAX (`reported` -- MEASURED equal, on all 135 shared legs at HEAD
+    2026-09-11, to the `twin` column of equivalence_legs.csv that diff_legs.py flips on) crossed
+    the certified sign -- the L34A class. §1.-321 reverted L34A on `eps_g/exports_pct` flipping
+    AWAY at argmax with `t1b_sign_ok` 0 -> 0 (INVERTED, ratio 0.6645), and §1.-343 REFUSED R14(iii)
+    because it "would exempt the leg class that reverted L34A". Until T2.1 this scanner skipped every
+    leg whose t1b_sign_ok did not move, so that ruled kill was INVISIBLE to it. An AWAY flip is
+    scored against a WHITELIST (trap 3: enumerate what you ACCEPT; unknown = rejected):
+        R8 member                                   NOT a kill (R8; the block is empty today)
+        post label LOBE-ORDER with t1b_sign_ok = 1  NOT a kill (clause 3(b))
+        post label INVERTED, t1b before = 0,
+          lobe ratio >= KNIFE                       NOT a kill (§1.-299 sentence 2, row 0.7)
+        post label T1b-NEGL                         NOT a kill (row KE1)
+        a t1b 1 -> 0 on the same leg                deferred to (1) -- scored ONCE, there
+        anything else                               ⛔ CLAUSE-3 KILL (§1.-321; R14(iii) refused)
+    A TOWARD flip is printed as an improvement.
+
+⛔ R14(ii) IS NOT IMPLEMENTED AS AN EXEMPTION. §1.-343 adopted "a bare t1b_sign_ok 1 -> 0 with
+label (none) and a TOWARD argmax is NOT a kill", but the completion workflow (§J) authorises no
+exemption beyond §C1's two. The catch-all therefore still KILLS it and PRINTS the match, so the
+conflict is visible to the adjudicator rather than silently decided either way.
 
 ⛔ THE R8 SENTENCE EXEMPTS NOTHING TODAY. STANDING_CLAUSES.md: "THE R8 BLOCK IS EMPTY (0 members),
 emptied by §1.-323 and standing empty per §1.-324 ... a battery revert does NOT undo a register
@@ -28,7 +58,9 @@ assertion.
 ⭐ AND IT PRINTS THE LEGS A ROW PRE-REGISTERED AS ITS KILL RISK, whether or not they moved, because
 "the leg I predicted would flip did not" is a result and a silent absence is not.
 
-USAGE:  python3 dd_twin/aux/clause3_scan.py [--ref HEAD] [--watch shock/leg ...]
+USAGE:  python3 dd_twin/aux/clause3_scan.py [--ref HEAD] [--pre FILE] [--post FILE] [--watch shock/leg ...]
+        --pre/--post score two saved CSVs instead of (git ref, live file) -- a REPLAY, never evidence
+        about the working tree (dd_twin/aux/revert_replay.py uses them).
 EXIT:   0 no clause-3 kill, 1 at least one.
 """
 import argparse, csv, io, os, re, subprocess, sys
@@ -51,7 +83,19 @@ def _negl_floor():
     return float(m.group(1))
 
 
+# ⚠ THE KNIFE-EDGE LOBE RATIO, READ FROM equivalence_battery.m's `KNIFE = ...;` -- the file that labels
+# the legs this scanner reads. It was typed here as 0.95 (the ALREADY-0 listing) and row T2.1's argmax
+# whitelist needs it again; a second typed copy is the defect §H trap 6 names. Refuses rather than guesses.
+def _knife():
+    p = os.path.join(ROOT, 'parity', 'equivalence_battery.m')
+    m = re.search(r'^KNIFE\s*=\s*([0-9.]+)\s*;', open(p).read(), re.M)
+    if not m:
+        raise SystemExit('clause3_scan: cannot read KNIFE from %s -- refusing to guess' % p)
+    return float(m.group(1))
+
+
 NEGL = _negl_floor()
+KNIFE = _knife()
 
 
 def _both_negligible(o, n):
@@ -92,79 +136,160 @@ def f(x, d=None):
         return d
 
 
+def _sgn(x):
+    return 0 if (x is None or x == 0) else (1 if x > 0 else -1)
+
+
+def r14ii(o, n):
+    """§1.-343 R14(ii)'s case, EXACTLY as posed at ADJUDICATION_3_1_3_2_L34A.md:216-221: t1b 1 -> 0,
+    label (none) after, and the argmax WRONG-signed before and SIGN-CORRECT after (a TOWARD flip).
+    An argmax that was already sign-correct and did not flip is NOT this case."""
+    c = _sgn(f(n.get('cert')))
+    return (o['t1b_sign_ok'].strip() == '1' and n['t1b_sign_ok'].strip() == '0'
+            and not (n['t1_label'] or '').strip() and c != 0
+            and _sgn(f(o.get('reported'))) == -c and _sgn(f(n.get('reported'))) == c)
+
+
+def classify_t1b(k, o, n, R8):
+    """(text, is_kill) for a leg whose t1b_sign_ok moved; None if it did not."""
+    so, sn = o['t1b_sign_ok'].strip(), n['t1b_sign_ok'].strip()
+    if so == sn:
+        return None
+    lab = (n['t1_label'] or '').strip()
+    if so == '1' and sn == '0':
+        if k in R8:
+            return 'SIGN-NOT-LICENSED (R8 member) -- NOT a kill', False
+        if 'INVERTED' in lab and not _both_negligible(o, n):
+            return '⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)', True
+        if 'LOBE-ORDER' in lab:
+            return 'lobe-order switch, pinned OPEN -- NOT a kill', False
+        if _both_negligible(o, n):
+            # ⭐⭐⭐ THE TWIN-SIDE KNIFE-EDGE (row KE2, §1.-378). §1.-377 refused a twin-side
+            # floor because "drive a leg to zero and it can never be killed". That loophole is
+            # real for a floor on the AFTER value alone. It is CLOSED by requiring BOTH sides:
+            # a stage cannot manufacture its own exemption, because the BEFORE value is HEAD's
+            # and no stage can change it. A collapse from material to negligible leaves BEFORE
+            # material, so a flip on the next stage is still killable.
+            # ⚠ RESIDUAL, STATED: a TWO-STEP evasion survives -- collapse a leg in one stage
+            # (no flip, no kill), flip it in the next (both sides now negligible). Not free:
+            # step 1 degrades the magnitude verdict and moves the TOTALGAP / INSIDE ratchets,
+            # which are separately guarded. Recorded rather than claimed away.
+            # ⛔ ROW T2.1: until 2026-09-11 this branch sat AFTER an unconditional INVERTED kill,
+            # so it was UNREACHABLE for row 3.1's leg (eps_g/real_exchange_rate_pct, labelled
+            # INVERTED, -0.000752 -> +0.00504 against cert -0.1276) -- the case it was built for.
+            # The INVERTED branch above now defers to this test; the test itself is unchanged.
+            return ('KNIFE-EDGE, NOT a kill: |twin@certQ| below the floor %.0e on BOTH sides (%s -> %s)'
+                    % (NEGL, (o['twin_at_cert_peak'] or '?')[:11], (n['twin_at_cert_peak'] or '?')[:11]), False)
+        if 'T1b-NEGL' in lab:
+            # ⭐ THE LEG LEFT THE SIGN-SCORED SET (row KE1, §1.-377). Its CERTIFIED peak is below
+            # equivalence_battery.m's own NEGL = 1e-2, i.e. production says nothing happens, and
+            # that file's VERDICT already withholds the tier-1 flag for it. Without this branch
+            # the 1 -> 0 transition would fall to the catch-all below and KILL -- which is how a
+            # stage could be reverted on a leg whose certified response is 0.0004.
+            return ('NO LONGER SIGN-SCORED (certified peak below the harness\'s own '
+                    'negligibility floor) -- NOT a kill'), False
+        if r14ii(o, n):
+            return ('⛔ CLAUSE-3 KILL (catch-all) -- ⚠ R14(ii) MATCH: §1.-343 ADOPTED "a bare t1b 1 -> 0 '
+                    'with label (none) and a TOWARD argmax is NOT a kill"; NOT implemented as an '
+                    'exemption (§J authorises none beyond §C1\'s two) -- ADJUDICATE, conflict filed'), True
+        return '⛔ CLAUSE-3 KILL (sign flip AWAY, no qualification applies)', True
+    if so == '0' and sn == '1':
+        return '✅ IMPROVEMENT (TOWARD) -- the pin row must be re-noted, never a kill', False
+    return '⚠ UNCLASSIFIED transition -- adjudicate by hand', False
+
+
+def classify_argmax(k, o, n, R8):
+    """(text, is_kill, direction) for a leg whose ARGMAX crossed the certified sign; None if not."""
+    c = _sgn(f(n.get('cert')))
+    ro, rn = _sgn(f(o.get('reported'))), _sgn(f(n.get('reported')))
+    if c == 0:
+        return None
+    if ro == -c and rn == c:
+        return '✅ ARGMAX TOWARD -- an improvement, never a kill', False, 'TOWARD'
+    if not (ro == c and rn == -c):
+        return None
+    so, sn = o['t1b_sign_ok'].strip(), n['t1b_sign_ok'].strip()
+    lab = (n['t1_label'] or '').strip()
+    ratio = f(n.get('twin_lobe_ratio'))
+    if so == '1' and sn == '0':
+        return 'AWAY, and t1b 1 -> 0 on the same leg -- scored ONCE, in the t1b section above', False, 'DEFER'
+    if k in R8:
+        return 'AWAY -- SIGN-NOT-LICENSED (R8 member), NOT a kill', False, 'AWAY'
+    if lab == 'LOBE-ORDER' and sn == '1':
+        return 'AWAY -- LOBE-ORDER with t1b_sign_ok = 1, pinned OPEN (clause 3(b)), NOT a kill', False, 'AWAY'
+    if lab == 'INVERTED' and so == '0' and ratio is not None and ratio >= KNIFE:
+        return ('AWAY -- already-0 INVERTED on a FRAGILE path (ratio %.4f >= %.2f), the row 0.7 knife-edge '
+                '(§1.-299 sentence 2), pinned OPEN, NOT a kill' % (ratio, KNIFE)), False, 'AWAY'
+    if lab == 'T1b-NEGL':
+        return 'AWAY -- T1b-NEGL, certified peak below the floor (row KE1), NOT a kill', False, 'AWAY'
+    return ('⛔ CLAUSE-3 KILL (argmax AWAY; label %s, t1b %s -> %s, ratio %s; no whitelisted qualification -- '
+            '§1.-321, R14(iii) refused §1.-343)' % (lab or '(none)', so, sn,
+                                                     ('%.4f' % ratio) if ratio is not None else 'NaN')), True, 'AWAY'
+
+
+def scan_pair(OLD, NEW, R8):
+    """Structured result for a (pre, post) pair -- the API revert_replay.py drives."""
+    out = {'t1b': [], 'argmax': [], 'kills': []}
+    for k in sorted(set(OLD) & set(NEW)):
+        r = classify_t1b(k, OLD[k], NEW[k], R8)
+        if r:
+            out['t1b'].append((k, r[0], r[1]))
+            if r[1]:
+                out['kills'].append(k)
+        a = classify_argmax(k, OLD[k], NEW[k], R8)
+        if a:
+            out['argmax'].append((k, a[0], a[1], a[2]))
+            if a[1] and k not in out['kills']:
+                out['kills'].append(k)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ref', default='HEAD')
+    ap.add_argument('--pre', default=None, help='a saved PRE csv instead of --ref (replay)')
+    ap.add_argument('--post', default=None, help='a saved POST csv instead of the live file (replay)')
     ap.add_argument('--watch', nargs='*', default=[])
     a = ap.parse_args()
-    old_txt = subprocess.run(['git', 'show', '%s:%s' % (a.ref, REL)], cwd=REPO,
-                             capture_output=True, text=True)
-    if old_txt.returncode:
-        print('clause3_scan: cannot read %s:%s' % (a.ref, REL)); return 1
-    OLD, NEW = rows(old_txt.stdout), rows(open(CSV, encoding='utf-8').read())
+    if a.pre:
+        old_src, OLD = a.pre, rows(open(a.pre, encoding='utf-8').read())
+    else:
+        old_txt = subprocess.run(['git', 'show', '%s:%s' % (a.ref, REL)], cwd=REPO,
+                                 capture_output=True, text=True)
+        if old_txt.returncode:
+            print('clause3_scan: cannot read %s:%s' % (a.ref, REL)); return 1
+        old_src, OLD = a.ref, rows(old_txt.stdout)
+    post = a.post or CSV
+    NEW = rows(open(post, encoding='utf-8').read())
     R8 = r8_members()
-    kills, moves = [], []
-    print('CLAUSE 3 SCAN -- %s (pre) vs the live biphasic_legs.csv (post)' % a.ref)
+    res = scan_pair(OLD, NEW, R8)
+    print('CLAUSE 3 SCAN -- %s (pre) vs %s (post)'
+          % (old_src, 'the live biphasic_legs.csv' if not a.post else a.post))
     # ⛔ THE PROVENANCE IN THIS LINE IS ITSELF A CLAIM (§1.-354's class, caught at a verifier
     # read): it once said 'READ from equivalence_pin.txt' while the reader had been corrected
     # to STANDING_CLAUSES.md -- a guard lying about its own source.
     print("  legs: %d pre, %d post ; R8 block members READ from STANDING_CLAUSES.md's own"
           " status line (never the pin note): %d %s"
           % (len(OLD), len(NEW), len(R8), R8 if R8 else '(empty -- the R8 sentence exempts nothing)'))
-    for k in sorted(set(OLD) & set(NEW)):
+    for k, text, kill in res['t1b']:
         o, n = OLD[k], NEW[k]
-        so, sn = o['t1b_sign_ok'].strip(), n['t1b_sign_ok'].strip()
-        lab = (n['t1_label'] or '').strip()
         ratio = f(n['twin_lobe_ratio'])
-        if so == sn:
-            continue
-        moves.append(k)
-        line = ('  %-13s %-24s t1b_sign_ok %s -> %s  label %-14s lobe_ratio %-7s '
-                'twin_at_cert_peak %-12s cert %s'
-                % (k[0], k[1], so or '-', sn or '-', lab or '(none)',
-                   ('%.4f' % ratio) if ratio is not None else 'NaN',
-                   (n['twin_at_cert_peak'] or '')[:12], n['cert']))
-        if so == '1' and sn == '0':
-            if k in R8:
-                print(line + '   => SIGN-NOT-LICENSED (R8 member) -- NOT a kill')
-            elif 'INVERTED' in lab:
-                print(line + '   => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)')
-                kills.append(k)
-            elif 'LOBE-ORDER' in lab:
-                print(line + '   => lobe-order switch, pinned OPEN -- NOT a kill')
-            elif _both_negligible(o, n):
-                # ⭐⭐⭐ THE TWIN-SIDE KNIFE-EDGE (row KE2, §1.-378). §1.-377 refused a twin-side
-                # floor because "drive a leg to zero and it can never be killed". That loophole is
-                # real for a floor on the AFTER value alone. It is CLOSED by requiring BOTH sides:
-                # a stage cannot manufacture its own exemption, because the BEFORE value is HEAD's
-                # and no stage can change it. A collapse from material to negligible leaves BEFORE
-                # material, so a flip on the next stage is still killable.
-                # ⚠ RESIDUAL, STATED: a TWO-STEP evasion survives -- collapse a leg in one stage
-                # (no flip, no kill), flip it in the next (both sides now negligible). Not free:
-                # step 1 degrades the magnitude verdict and moves the TOTALGAP / INSIDE ratchets,
-                # which are separately guarded. Recorded rather than claimed away.
-                # ⭐ THIS IS ROW 3.1's CASE: eps_g/real_exchange_rate_pct -0.000752 -> +0.00504
-                # against cert -0.1276 -- a stage reverted on a flip between two rounding errors.
-                print(line + '   => KNIFE-EDGE, NOT a kill: |twin@certQ| below the floor %.0e on '
-                             'BOTH sides (%s -> %s)' % (NEGL, (o['twin_at_cert_peak'] or '?')[:11],
-                                                        (n['twin_at_cert_peak'] or '?')[:11]))
-            elif 'T1b-NEGL' in lab:
-                # ⭐ THE LEG LEFT THE SIGN-SCORED SET (row KE1, §1.-377). Its CERTIFIED peak is below
-                # equivalence_battery.m's own NEGL = 1e-2, i.e. production says nothing happens, and
-                # that file's VERDICT already withholds the tier-1 flag for it. Without this branch
-                # the 1 -> 0 transition would fall to the catch-all below and KILL -- which is how a
-                # stage could be reverted on a leg whose certified response is 0.0004.
-                print(line + '   => NO LONGER SIGN-SCORED (certified peak below the harness\'s own '
-                             'negligibility floor) -- NOT a kill')
-            else:
-                print(line + '   => ⛔ CLAUSE-3 KILL (sign flip AWAY, no qualification applies)')
-                kills.append(k)
-        elif so == '0' and sn == '1':
-            print(line + '   => ✅ IMPROVEMENT (TOWARD) -- the pin row must be re-noted, never a kill')
-        else:
-            print(line + '   => ⚠ UNCLASSIFIED transition -- adjudicate by hand')
-    if not moves:
+        print('  %-13s %-24s t1b_sign_ok %s -> %s  label %-14s lobe_ratio %-7s '
+              'twin_at_cert_peak %-12s cert %s   => %s'
+              % (k[0], k[1], o['t1b_sign_ok'].strip() or '-', n['t1b_sign_ok'].strip() or '-',
+                 (n['t1_label'] or '').strip() or '(none)',
+                 ('%.4f' % ratio) if ratio is not None else 'NaN',
+                 (n['twin_at_cert_peak'] or '')[:12], n['cert'], text))
+    if not res['t1b']:
         print('  no leg changed t1b_sign_ok')
+    print('')
+    print('  ARGMAX SIGN FLIPS (row T2.1 -- the `reported` column, diff_legs.py\'s object; §1.-321):')
+    for k, text, kill, d in res['argmax']:
+        o, n = OLD[k], NEW[k]
+        print('    %-13s %-24s reported %+.6g -> %+.6g  cert %s  => %s'
+              % (k[0], k[1], f(o['reported'], 0.0), f(n['reported'], 0.0), n['cert'], text))
+    if not res['argmax']:
+        print('    no leg\'s argmax crossed the certified sign')
     print('')
     print('  ALREADY-0 INVERTED legs (the row 0.7 knife-edge class -- NOT kills, listed so a reader')
     print('  does not mistake a standing inversion for a new one):')
@@ -175,7 +300,7 @@ def main():
             r = f(n['twin_lobe_ratio'])
             print('    %-13s %-24s lobe_ratio %s %s' % (k[0], k[1],
                   ('%.4f' % r) if r is not None else 'NaN',
-                  '(FRAGILE >= 0.95)' if (r is not None and r >= 0.95) else ''))
+                  '(FRAGILE >= %.2f)' % KNIFE if (r is not None and r >= KNIFE) else ''))
             ne += 1
     if not ne:
         print('    (none)')
@@ -190,6 +315,7 @@ def main():
             print('    %-13s %-24s t1b_sign_ok %s -> %s  label %-14s twin_at_cert_peak %s -> %s'
                   % (sh, lg, o['t1b_sign_ok'], n['t1b_sign_ok'], (n['t1_label'] or '(none)').strip(),
                      (o['twin_at_cert_peak'] or '')[:11], (n['twin_at_cert_peak'] or '')[:11]))
+    kills = res['kills']
     print('')
     print('CLAUSE 3: %s' % ('PASS -- no kill' if not kills else
                             'KILL (%d): %s' % (len(kills), ', '.join('%s/%s' % k for k in kills))))
