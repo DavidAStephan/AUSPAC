@@ -1,0 +1,46 @@
+
+=== CLAUSE-3 KNIFE-EDGE AND PATH CONTROLS ===
+  floor NEGL = 1.000000e-02 (negl_floor.m) ; KNIFE = 0.95 (equivalence_battery.m) -- never typed here
+  -- HELPER (the test itself, on historical numbers)
+  R1   row 3.1  eps_g/RER        cert -0.1276   -0.000752 ->   +0.005044  NOT A KILL  (want NOT A KILL ) : True
+  R2   ss1.-324 eps_pop_bar/RER  cert +0.0329   +0.026900 ->   -0.507900  KILL        (want KILL       ) : True
+  R3   ss1.-324 eps_ustar/x_pct  cert +0.3032   +0.264900 ->   -0.296100  KILL        (want KILL       ) : True
+  R4   row 1.4  eps_s/ih_pct     cert -1.168    -0.237000 ->   +0.226000  KILL        (want KILL       ) : True
+  R5   LOOPHOLE material->negl                  +0.500000 ->   -0.001000  KILL        (want KILL       ) : True
+  R6   LOOPHOLE negl->material                  -0.001000 ->   +0.500000  KILL        (want KILL       ) : True
+  -- PATH (the scorer's classifiers on LABELLED rows; real rows where a csv survives)
+  P1   row 3.1 L54A, REAL rows, INVERTED        NOT A KILL  (want NOT A KILL ) : True
+  P1b  row 3.1 L31C, REAL rows, INVERTED        NOT A KILL  (want NOT A KILL ) : True
+  P2   ss1.-324 eps_pop_bar/RER, REAL L35B      KILL        (want KILL       ) : True
+  P3   ss1.-324 eps_ustar/exports, REAL L35B    KILL        (want KILL       ) : True
+  P4   row 1.4 recorded, INVERTED label         KILL        (want KILL       ) : True
+  P5   LOOPHOLE material->negl, INVERTED        KILL        (want KILL       ) : True
+  P6   LOOPHOLE negl->material, INVERTED        KILL        (want KILL       ) : True
+  P7   R14(ii) case, REAL L34A eps_g/RER        NOT A KILL  (want NOT A KILL , R14(ii) flag SHOWN) : True
+  P8   NOT R14(ii): REAL L55A eps_ustar/exports KILL        (want KILL       , R14(ii) flag ABSENT) : True
+  P9   R14(ii) exact, synthetic                 NOT A KILL  (want NOT A KILL , R14(ii) flag SHOWN) : True
+  P10  P9 but label INVERTED after              KILL        (want KILL       , R14(ii) flag ABSENT) : True
+  P11  P9 but argmax right-signed BEFORE        KILL        (want KILL       , R14(ii) flag ABSENT) : True
+  P12  P9 but argmax flips AWAY                 KILL        (want KILL       , R14(ii) flag ABSENT) : True
+  -- ARGMAX WHITELIST (enumerate what is ACCEPTED; anything else AWAY kills)
+  A1   0->0 INVERTED ratio 0.949                KILL        (want KILL       ) : True
+  A2   0->0 INVERTED ratio 0.950 (FRAGILE)      NOT A KILL  (want NOT A KILL ) : True
+  A3   UNKNOWN label T1b-ZZ fails closed        KILL        (want KILL       ) : True
+  A4   T1b-NEGL (row KE1)                       NOT A KILL  (want NOT A KILL ) : True
+  A5   LOBE-ORDER, t1b 1->1 (3(b))              NOT A KILL  (want NOT A KILL ) : True
+  A6   L34A eps_g/exports, REAL (s1.-321)       KILL        (want KILL       ) : True
+  A7   0->0 INVERTED single-lobe (ratio NaN)    KILL        (want KILL       ) : True
+  A8   TOWARD flip is an improvement            NOT A KILL  (want NOT A KILL ) : True
+  N1   NEGATIVE: pre-T2.1 scorer on P1          KILL        (want KILL       ) : True
+  N2   NEGATIVE: T2.1 scorer on P7 and P9       KILL        (want KILL       ) : True
+  -- HISTORY: kill sets, T2.1 scorer (a678a4a3) vs this scorer, on every attempt in revert_replay.ATTEMPTS
+     L31C  kills 0 -> 0 ; dropped as R14(ii): - ; still killing: - ; drift outside R14(ii): none : True
+     L34A  kills 3 -> 1 ; dropped as R14(ii): ['eps_c/real_exchange_rate_pct', 'eps_g/real_exchange_rate_pct'] ; still killing: ['eps_g/exports_pct'] ; drift outside R14(ii): none : True
+     L35B  kills 5 -> 5 ; dropped as R14(ii): - ; still killing: ['eps_c/real_exchange_rate_pct', 'eps_g/real_exchange_rate_pct', 'eps_pop_bar/real_exchange_rate_pct', 'eps_ustar/exports_pct', 'eps_ustar/real_exchange_rate_pct'] ; drift outside R14(ii): none : True
+     L54A  kills 0 -> 0 ; dropped as R14(ii): - ; still killing: - ; drift outside R14(ii): none : True
+     L55A  kills 7 -> 7 ; dropped as R14(ii): - ; still killing: ['eps_pop_bar/policy_rate_ann_pp', 'eps_pop_bar/policy_rate_qtr_pp', 'eps_pop_bar/real_exchange_rate_pct', 'eps_ustar/exports_pct', 'eps_ustar/policy_rate_ann_pp', 'eps_ustar/policy_rate_qtr_pp', 'eps_ustar/real_exchange_rate_pct'] ; drift outside R14(ii): none : True
+     L26A  kills 0 -> 0 ; dropped as R14(ii): - ; still killing: - ; drift outside R14(ii): none : True
+  R7   floor 1e-2 & KNIFE 0.95 as parsed; R5 still KILL True
+
+CLAUSE-3 KNIFE-EDGE AND PATH CONTROLS: True
+

@@ -184,7 +184,7 @@ def classify_t1b(k, o, n, R8):
             # INVERTED, -0.000752 -> +0.00504 against cert -0.1276) -- the case it was built for.
             # The INVERTED branch above now defers to this test; the test itself is unchanged.
             return ('KNIFE-EDGE, NOT a kill: |twin@certQ| below the floor %.0e on BOTH sides (%s -> %s)'
-                    % (NEGL, (o['twin_at_cert_peak'] or '?')[:11], (n['twin_at_cert_peak'] or '?')[:11]), False)
+                    % (NEGL, _peak(o['twin_at_cert_peak']), _peak(n['twin_at_cert_peak'])), False)
         if 'T1b-NEGL' in lab:
             # ⭐ THE LEG LEFT THE SIGN-SCORED SET (row KE1, §1.-377). Its CERTIFIED peak is below
             # equivalence_battery.m's own NEGL = 1e-2, i.e. production says nothing happens, and
@@ -250,6 +250,17 @@ def scan_pair(OLD, NEW, R8):
     return out
 
 
+def _peak(s):
+    """twin_at_cert_peak FOR PRINT ONLY. ROW DR2 (§1.-395): the three print sites sliced the csv string
+    ([:12] kill row, [:11] watch row and knife-edge text), so a value the csv writes in scientific notation
+    lost its exponent -- row 3.2b's eps_pop_bar/RER -8.31e-05 printed as -8.311425917. Scoring never read
+    these strings (t1b_sign_ok and _both_negligible's full float() decide), so no verdict changes."""
+    try:
+        return '%.6g' % float(s)
+    except (TypeError, ValueError):
+        return (s or '?').strip() or '?'
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ref', default='HEAD')
@@ -285,7 +296,7 @@ def main():
               % (k[0], k[1], o['t1b_sign_ok'].strip() or '-', n['t1b_sign_ok'].strip() or '-',
                  (n['t1_label'] or '').strip() or '(none)',
                  ('%.4f' % ratio) if ratio is not None else 'NaN',
-                 (n['twin_at_cert_peak'] or '')[:12], n['cert'], text))
+                 _peak(n['twin_at_cert_peak']), n['cert'], text))
     if not res['t1b']:
         print('  no leg changed t1b_sign_ok')
     print('')
@@ -320,7 +331,7 @@ def main():
                 print('    %-13s %-24s ABSENT from one side -- cannot be scored' % (sh, lg)); continue
             print('    %-13s %-24s t1b_sign_ok %s -> %s  label %-14s twin_at_cert_peak %s -> %s'
                   % (sh, lg, o['t1b_sign_ok'], n['t1b_sign_ok'], (n['t1_label'] or '(none)').strip(),
-                     (o['twin_at_cert_peak'] or '')[:11], (n['twin_at_cert_peak'] or '')[:11]))
+                     _peak(o['twin_at_cert_peak']), _peak(n['twin_at_cert_peak'])))
     kills = res['kills']
     print('')
     print('CLAUSE 3: %s' % ('PASS -- no kill' if not kills else

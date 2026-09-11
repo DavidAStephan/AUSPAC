@@ -464,6 +464,34 @@ for the claim's CONSEQUENCE, not just for its wording.**
 > `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
 > kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
+### 1.-395 ⚖⭐⭐ 2026-09-12: [dd-twin] ⚖ **ROW DR2 — THE PRINCIPAL'S DELEGATED RULINGS AFTER §1.-394 (R32–R35): R32 UN-PARKS PHASE 3 FOR EXACTLY TWO BUILDS, NFA FIRST (3.7 → 3.2c), ONE ATTEMPT EACH, WITH THE UIP-LITERAL PORT'S NEGATIVE CLOSE PRE-STATED; R33 HOLDS THE HY `fx_phase` NO-GROW RATCHET; R34 ADOPTS R31; THE SCANNER'S EXPONENT-DROPPING PRINTS ARE FIXED.** Instrument + documentary (`DR2P`); no MATLAB, no battery, no model file. Row `research/lean/ROW_DR2.md`, evidence `research/ecb_ladder_2026-09-02/ROW_DR2_evidence/`, rulings `PROVISIONAL_RULINGS.md` R32–R35.
+
+The principal answered §1.-394 / `EXIT_BELIEF_STATES_2026-09-12.md` §4 with "implement your rulings then keep implementing".
+
+**R32.** R8 stays refused (§1.-344, measured). Phase 3 is un-parked for builds of **3.7** and then **3.2c**, and nothing else. A 3.2c revert for any other reason re-parks Phase 3.
+- **3.7** ports production's NFA accumulation (`tb_gap`, `inc_out_gap`, `nfa_gdp`) and the `−(1−rho_s)·alpha_s_nfa·(nfa_gdp(-1)−nfa_bar(-1))` leg of `s_gap`, reading the twin's existing `AU_NFA_BAR`. It is not `kappa_nfa`, which is closed and untouched. Its import leg reads the twin's single aggregate import gap, disclosed.
+- **3.2c** is 3.2b's literal on the landed 3.7, under R25/R25a/R30.
+- **One attempt each.** A 3.7 revert re-parks Phase 3. A 3.2c kill on either permanent-supply RER leg **closes the UIP-literal port negative**: the shortcut stays, disclosed.
+- **Falsifier:** 3.7's pre-registration measurement shows the twin's NFA leg wrong-signed, or under 5 % of certified on both legs. Then 3.2c is not built.
+
+**R33.** The HY `fx_phase` NO-GROW ratchet holds.
+- The pin stays 0.243354 against a measured 0.244447, inside tol. C-H2(fx_phase) prints false as the expected state, and it gates nothing (`ch2`, `hyb_monetary_irf.m:708`, is read by no void/kill/allpass line).
+- The HY `fx_q1` tightening is the routine armed path, owed to the next landing battery.
+
+**R34.** R31 (zero belief histories) is adopted.
+
+**R35**, pre-registered before any 3.7 build: the fx_phase ratchet under 3.7's FEER-leg port.
+- Disclosed: a scratch open-loop computation on the `eps_i` arm put the ratio at 0.0000 with and without the leg. It licenses nothing.
+- Ground: the pin's header ("the twin's FEER leg is unported", `fx_phase_pin.txt:43`) and production's gate (`check_bk_var.m:191-194`), quoted verbatim in R35.
+- One ruled re-pin per breached regime is licensed **only if** 3.7's dry-run probe prints both legs of the ground before any battery: (i) the path without the NFA leg has a ratio ≤ the pinned value, so the port owns the whole rise; (ii) the new ratio is < 1.0.
+- Otherwise a breach is a clause-1 revert.
+
+**Scanner.** `clause3_scan.py`'s three `twin_at_cert_peak` print sites now print the full float (`_peak`).
+- On 3.2b's fixture only those six lines change: −8.311425917 → −8.31143e-05. The `CLAUSE 3:` line and the exit code are identical.
+- The knife-edge control prints True. The snapshot scanner, seen to fail, prints the defect.
+
+**NEXT:** row 3.7.
+
 ### 1.-394 ⛔⭐⭐⭐ 2026-09-12: [dd-twin] ⛔ **ROW 3.2b — ROW 3.2 RE-BUILT ON THE INSULATED BELIEF STATES REMOVES ALL THREE OF 3.2's KILLS AND KEEPS THE PAYLOAD (`eps_i/RER` −0.128 → −0.480, 36 % OF CERTIFIED), THEN KILLS ON THE TWO PERMANENT-SUPPLY RER LEGS IT WAS PRE-REGISTERED TO RISK: THE RETIRED SHORTCUT `−au_s_uip·AU_I10Y_GAP` WAS THE ONLY TERM GIVING THEM THEIR CERTIFIED SIGN. PHASE 3's REVERT #3 — PHASE 3 RE-PARKS; THE COMPLETION WORKFLOW GOES TO ITS EXIT.** Dry run only (2026-09-11); no battery spent (`L68A` unused; R25a/R30 unspent). Row `research/lean/ROW_3.2b.md`, evidence `research/ecb_ladder_2026-09-02/ROW_3_2b_evidence/`, exit memo `research/ecb_ladder_2026-09-02/EXIT_BELIEF_STATES_2026-09-12.md`.
 
 `apply_3_2b.py` = `apply_3_2.py` with the literal's eleven belief slots on `AU_BS_*` (the realised foreign rate, `AU_PI_US_GAP`, `AU_PI_M`, `AU_DPCOM` live); `au_s_uip` ported 0.0185 onto `100*AU_PV_I_UIP`; history C3's floor re-derived for zero belief histories (R31). ⛔ Pre-registered before any run: a clause-3 KILL is Phase 3's revert #3. Pre-registration measurement (open-loop on the B2a model, calibrated against 3.2's own closed loop to 1–10 %) forecast both kill values to ±0.001. Measured (`--probe w32b_uip_probe.m`, 199 s): 387 endo, PILOT ALL PASS; `eps_i/RER` **−0.480 @Q8** (P2 band met; `AU_BS_I_GAP(-1)` carries 110 % of dS @Q7); `eps_g/RER` −0.00070 → −0.00076 and both export legs' `t1b` unchanged — **the M11 realised-for-belief kills are gone**; TOTALGAP 103, INSIDE 22, Check Z 41 → 40. ⛔ **KILL (2):** `eps_ustar/RER` +0.02676 → **−0.00061** @Q10 (cert +0.0378) and `eps_pop_bar/RER` +0.02615 → **−0.000083** @Q11 (cert +0.0329), t1b 1 → 0, no exemption. ⭐ Decomposed at HEAD (`b32b_openloop_paths.csv`): dS = shortcut +0.02793 + price −0.00117 (`eps_ustar`), +0.02688 − 0.00073 (`eps_pop_bar`), ToT and `s_bar` 0 — the shortcut is the only right-signed term, and the belief states barely move on these shocks. Production carries them through `alpha_s_nfa` (row 3.7, 77–82 % of certified), which the twin lacks. Controls: probe C1 ≤ 2.8e-17, C2 ≤ 5.7e-16. Reverted by file copy (`financial.mod`/`.m` == HEAD); `w32b_uip_probe.m` kept as instrument. ⚠ Instrument defect, display only: `clause3_scan.py` slices `twin_at_cert_peak` for print (`[:12]` kill row `:288`; `[:11]` at `:323`, `:187`), dropping a scientific exponent (it prints −8.311425917 for −8.31e-05); the kill logic reads `t1b_sign_ok` and the full float. **FOR THE PRINCIPAL:** 3.2b re-lands only once these two legs do not flip. An R8 entry is measured-refused (§1.-344: min 0.7043/0.7908 over four archived states, 0 of 2 eligible; HEAD today 0.708/0.795) even though 3.2b puts them at −1.6 % / −0.25 % of certified. That 3.7 (NFA) would suffice in the twin is `[inferred]` and unmeasured (M4: NFA is 6.6/9.9 % of L35B's twin gap). Authorising 3.7 and un-parking Phase 3 are the principal's.
