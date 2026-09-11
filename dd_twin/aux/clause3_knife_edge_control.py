@@ -14,10 +14,13 @@ a NEGATIVE control shows the pre-T2.1 scorer failing on them -- the defect must 
   ARGMAX  A1..A8   the argmax whitelist's boundaries; an unknown label must fail closed
   NEG     N1       the pre-T2.1 scorer (git blob, via revert_replay.old_scorer) must KILL P1
   R7              the floor and KNIFE are read from their single sources, not typed here
+  DR1     P7,P9-P12 R14(ii) implemented (R26, §1.-385): the ruled case NOT A KILL, each boundary still KILLS
+          N2       the T2.1 scorer (commit a678a4a3) must KILL P7 and P9
+          H1       every attempt in revert_replay.ATTEMPTS: kill sets differ ONLY by R14(ii) legs
 
 Run:  python3 dd_twin/aux/clause3_knife_edge_control.py
 """
-import importlib.util, os, subprocess, sys
+import importlib.util, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -90,10 +93,16 @@ PATHS = [
     ('P4', 'row 1.4 recorded, INVERTED label', (leg('1', '', -0.237, -0.237, -1.168), leg('0', 'INVERTED', 0.226, 0.226, -1.168)), 'KILL', None),
     ('P5', 'LOOPHOLE material->negl, INVERTED', (leg('1', '', 0.5, 0.5, 1), leg('0', 'INVERTED', -0.001, -0.4, 1)), 'KILL', None),
     ('P6', 'LOOPHOLE negl->material, INVERTED', (leg('1', '', 0.001, 0.3, 1), leg('0', 'INVERTED', -0.5, -0.5, 1)), 'KILL', None),
+    # ⚖ row DR1 (§1.-385, R26): R14(ii) implemented, so P7 -- KILL through row T2.1 -- is NOT A KILL.
     ('P7', 'R14(ii) case, REAL L34A eps_g/RER',
-     real(E + 'biphasic_legs_BEFORE_3_1_3_2.csv', E + 'L34A_reports/biphasic_legs_L34A.csv', 'eps_g', 'real_exchange_rate_pct'), 'KILL', True),
+     real(E + 'biphasic_legs_BEFORE_3_1_3_2.csv', E + 'L34A_reports/biphasic_legs_L34A.csv', 'eps_g', 'real_exchange_rate_pct'), 'NOT A KILL', True),
     ('P8', 'NOT R14(ii): REAL L55A eps_ustar/exports',
      real('git:da0719e0^', E + 'L55A_evidence/biphasic_legs.csv', 'eps_ustar', 'exports_pct'), 'KILL', False),
+    # R14(ii)'s BOUNDARIES -- each one step outside the ruled case must still KILL (trap 3: enumerate what is ACCEPTED)
+    ('P9', 'R14(ii) exact, synthetic', (leg('1', '', 0.05, -0.05, 0.1), leg('0', '', -0.05, 0.08, 0.1)), 'NOT A KILL', True),
+    ('P10', 'P9 but label INVERTED after', (leg('1', '', 0.05, -0.05, 0.1), leg('0', 'INVERTED', -0.05, 0.08, 0.1)), 'KILL', False),
+    ('P11', 'P9 but argmax right-signed BEFORE', (leg('1', '', 0.05, 0.05, 0.1), leg('0', '', -0.05, 0.08, 0.1)), 'KILL', False),
+    ('P12', 'P9 but argmax flips AWAY', (leg('1', '', 0.05, 0.05, 0.1), leg('0', '', -0.05, -0.08, 0.1)), 'KILL', False),
 ]
 for tag, desc, (o, n), want, flag in PATHS:
     got, text = path(o, n)
@@ -130,6 +139,42 @@ okills, _ = rr.run_old(old, one(P1[0]), one(P1[1]))
 n1 = ('eps_g', 'real_exchange_rate_pct') in okills
 ok = ok and n1
 print('  %-4s %-40s %-11s (want KILL       ) : %s' % ('N1', 'NEGATIVE: pre-T2.1 scorer on P1', 'KILL' if n1 else 'NOT A KILL', n1))
+
+# ---- N2 NEGATIVE (row DR1): the T2.1 scorer -- the version committed at a678a4a3, before R26 -- must be
+# SEEN to kill P7 and P9, else the R14(ii) cases above could not see the change they certify.
+T21_REF = 'a678a4a3'
+def scorer_at(ref):
+    src = subprocess.run(['git', 'show', '%s:dd_twin/aux/clause3_scan.py' % ref], cwd=REPO, capture_output=True, text=True)
+    assert src.returncode == 0, 'cannot read clause3_scan.py at %s' % ref
+    body = src.stdout.replace("HERE = os.path.dirname(os.path.abspath(__file__))", "HERE = %r" % HERE)
+    assert body != src.stdout, 'could not re-root the scorer at %s' % ref
+    tmp = os.path.join(tempfile.mkdtemp(), 'clause3_scan_%s.py' % ref)
+    open(tmp, 'w').write(body)
+    return rr.load(tmp, 'c3_' + ref)
+t21 = scorer_at(T21_REF)
+n2 = all(path(o, n, t21)[0] == 'KILL' for tag, _, (o, n), _, _ in PATHS if tag in ('P7', 'P9'))
+ok = ok and n2
+print('  %-4s %-40s %-11s (want KILL       ) : %s' % ('N2', 'NEGATIVE: T2.1 scorer on P7 and P9', 'KILL' if n2 else 'NOT A KILL', n2))
+
+# ---- H1 HISTORY (row DR1): every historical pair, T2.1 scorer vs this one. The ONLY permitted
+# difference is a leg the new scorer classes R14(ii); anything else is silent drift and FAILS.
+print('  -- HISTORY: kill sets, T2.1 scorer (%s) vs this scorer, on every attempt in revert_replay.ATTEMPTS' % T21_REF)
+h1 = True
+for att in rr.ATTEMPTS:
+    tag, pre, post = att[0], att[2], att[3]
+    if not pre:
+        continue
+    O, N = c3.rows(rr.text_of(pre)), c3.rows(rr.text_of(post))
+    kold = set(t21.scan_pair(O, N, [])['kills']); res = c3.scan_pair(O, N, [])
+    knew = set(res['kills'])
+    r14 = {k for k, text, _ in res['t1b'] if 'R14(ii) MATCH' in text}
+    drift = (kold ^ knew) - r14
+    good = not drift and knew <= kold
+    h1 = h1 and good
+    print('     %-5s kills %d -> %d ; dropped as R14(ii): %s ; still killing: %s ; drift outside R14(ii): %s : %s'
+          % (tag, len(kold), len(knew), sorted('%s/%s' % k for k in (kold - knew)) or '-',
+             sorted('%s/%s' % k for k in knew) or '-', sorted(drift) or 'none', good))
+ok = ok and h1
 
 r7 = abs(c3.NEGL - 1e-2) < 1e-15 and abs(c3.KNIFE - 0.95) < 1e-15 and verdict(+0.5, -0.001) == 'KILL'
 ok = ok and r7

@@ -18,7 +18,9 @@ pre-stage state) against the live file, and classifies TWO kinds of movement.
   1 -> 0, label LOBE-ORDER          pinned OPEN, NOT a kill   (clause 3(b) first sentence)
   1 -> 0, label T1b-NEGL            left the scored set, NOT a kill (row KE1: production says
                                     nothing happens -- certified |peak| < NEGL = 1e-2)
-  1 -> 0, anything else             KILL (catch-all). ⚠ R14(ii)'s case is PRINTED here, still a kill
+  1 -> 0, label (none), argmax wrong-signed BEFORE and sign-correct AFTER
+                                    R14(ii), NOT a kill (adopted §1.-343; implemented §1.-385, R26)
+  1 -> 0, anything else             KILL (catch-all)
   0 -> 1                            IMPROVEMENT (TOWARD)      obliges a pin re-note, never a kill
   already 0, INVERTED, ratio>=KNIFE knife-edge (row 0.7)      pinned OPEN with both lobes' numbers
 
@@ -44,10 +46,13 @@ pre-stage state) against the live file, and classifies TWO kinds of movement.
         anything else                               ⛔ CLAUSE-3 KILL (§1.-321; R14(iii) refused)
     A TOWARD flip is printed as an improvement.
 
-⛔ R14(ii) IS NOT IMPLEMENTED AS AN EXEMPTION. §1.-343 adopted "a bare t1b_sign_ok 1 -> 0 with
-label (none) and a TOWARD argmax is NOT a kill", but the completion workflow (§J) authorises no
-exemption beyond §C1's two. The catch-all therefore still KILLS it and PRINTS the match, so the
-conflict is visible to the adjudicator rather than silently decided either way.
+⚖ R14(ii) IS IMPLEMENTED (row DR1, §1.-385, ruling R26 -- the principal delegated the call on
+2026-09-11). §1.-343 adopted "a bare t1b_sign_ok 1 -> 0 with label (none) and a TOWARD argmax is NOT
+a kill"; rows T2.1-DR1 printed the match and still killed, because the completion workflow's §J
+authorised no exemption beyond §C1's two. Scope is EXACTLY `r14ii()`'s: t1b 1 -> 0, NO label after,
+and the argmax wrong-signed BEFORE and sign-correct AFTER. An INVERTED / LOBE-ORDER / T1b-NEGL label,
+an argmax already sign-correct before, or an argmax flipping AWAY is NOT this case and is scored as
+before. Controls P7, P9-P12 and N2 in clause3_knife_edge_control.py; H1 there replays the history.
 
 ⛔ THE R8 SENTENCE EXEMPTS NOTHING TODAY. STANDING_CLAUSES.md: "THE R8 BLOCK IS EMPTY (0 members),
 emptied by §1.-323 and standing empty per §1.-324 ... a battery revert does NOT undo a register
@@ -189,9 +194,10 @@ def classify_t1b(k, o, n, R8):
             return ('NO LONGER SIGN-SCORED (certified peak below the harness\'s own '
                     'negligibility floor) -- NOT a kill'), False
         if r14ii(o, n):
-            return ('⛔ CLAUSE-3 KILL (catch-all) -- ⚠ R14(ii) MATCH: §1.-343 ADOPTED "a bare t1b 1 -> 0 '
-                    'with label (none) and a TOWARD argmax is NOT a kill"; NOT implemented as an '
-                    'exemption (§J authorises none beyond §C1\'s two) -- ADJUDICATE, conflict filed'), True
+            # ⚖ R26 (§1.-385): R14(ii) implemented. Until row DR1 this branch KILLED and printed the
+            # match (§J authorised no exemption); the principal delegated the call on 2026-09-11.
+            return ('R14(ii) MATCH -- NOT a kill: §1.-343 ADOPTED "a bare t1b 1 -> 0 with label (none) and '
+                    'a TOWARD argmax is NOT a kill"; implemented §1.-385 (R26)'), False
         return '⛔ CLAUSE-3 KILL (sign flip AWAY, no qualification applies)', True
     if so == '0' and sn == '1':
         return '✅ IMPROVEMENT (TOWARD) -- the pin row must be re-noted, never a kill', False
