@@ -1,0 +1,91 @@
+ROW 3.2b -- the UIP literal on belief states, split by term (research/lean/ROW_3.2b.md) -- 2026-09-11 23:54:41
+LITERAL PARSED from blocks/financial.mod: 15 terms
+   -0.080000000000 * (AU_I_US-AU_IBAR_US)
+   +0.253693928187 * AU_BS_G_GAP(-1)
+   +0.010729372277 * (AU_BS_S_GAP(-1)/100)
+   -0.038491623043 * (AU_BS_S_GAP_LAG(-1)/100)
+   +2.049440936593 * AU_BS_YHAT_NM(-1)
+   +0.055964094429 * AU_BS_QM_GAP(-1)
+   +0.068317768005 * AU_BS_YHAT_NMK_GAP(-1)
+   +0.114143322430 * AU_BS_YHAT_DW_GAP(-1)
+   +0.432276770508 * AU_BS_I_GAP(-1)
+   +0.034114627263 * AU_BS_PI_GAP(-1)
+   -7.892865301408 * (AU_BS_U_GAP(-1)/100)
+   -0.042706705601 * (AU_BS_YHAT_US(-1)/100)
+   -0.060167279357 * AU_PI_US_GAP(-1)
+   +0.000762089630 * (AU_PI_M(-1)-au_pi_ss)
+   +0.000232911872 * (100*AU_DPCOM(-1))
+
+==== eps_g  (scale +0.0145945, 2 passes, norm err 1.10e-07) ; C1 6.78e-19 ; C2 9.71e-17
+RER: cert -0.127553 @Q17 ; twin at that quarter -0.000757 ; twin argmax +0.001274 @Q35 ; au_s_uip 0.0185
+  TERM PATHS AT Q17 (sum = dS -0.000757):
+     PRICE +au_s_pi*PI_GAP                        -0.000503  (   66.5 % of dS)
+     UIP AU_BS_I_GAP(-1)                          -0.000132  (   17.5 % of dS)
+     UIP (AU_BS_U_GAP(-1)/100)                    -0.000041  (    5.4 % of dS)
+     UIP AU_BS_PI_GAP(-1)                         -0.000033  (    4.4 % of dS)
+     UIP AU_BS_YHAT_NM(-1)                        -0.000028  (    3.6 % of dS)
+     UIP (AU_PI_M(-1)-au_pi_ss)                   -0.000020  (    2.7 % of dS)
+  TERM PATHS AT Q35 (sum = dS +0.001274):
+     PRICE +au_s_pi*PI_GAP                        +0.000779  (   61.1 % of dS)
+     UIP AU_BS_I_GAP(-1)                          +0.000344  (   27.0 % of dS)
+     UIP (AU_BS_U_GAP(-1)/100)                    +0.000098  (    7.7 % of dS)
+     UIP AU_BS_YHAT_NM(-1)                        +0.000030  (    2.4 % of dS)
+     UIP AU_BS_PI_GAP(-1)                         +0.000020  (    1.6 % of dS)
+     UIP (AU_PI_M(-1)-au_pi_ss)                   +0.000003  (    0.2 % of dS)
+  belief drivers at Q1/Q4/Q8/Q12/Q17/Q24:
+     AU_BS_I_GAP      +0.00000 +0.00000 +0.00001 +0.00003 +0.00006 -0.00002
+     AU_BS_U_GAP      +0.00000 -0.00000 -0.00001 -0.00006 -0.00008 +0.00010
+     AU_BS_YHAT_NM    +0.00000 +0.00000 +0.00000 +0.00000 +0.00000 -0.00000
+     AU_BS_PI_GAP     +0.00000 +0.00001 +0.00013 +0.00024 -0.00007 -0.00043
+     AU_I_GAP         +0.00000 +0.00139 +0.01262 +0.00617 -0.00703 -0.01740
+     AU_U_GAP         +0.00375 -0.09919 -0.01471 +0.08074 +0.12678 -0.01972
+
+==== eps_i  (scale +0.25, 2 passes, norm err 0.00e+00) ; C1 2.78e-17 ; C2 5.65e-16
+RER: cert -1.320225 @Q8 ; twin at that quarter -0.480083 ; twin argmax -0.493134 @Q7 ; au_s_uip 0.0185
+  TERM PATHS AT Q7 (sum = dS -0.493134):
+     UIP AU_BS_I_GAP(-1)                          -0.540424  (  109.6 % of dS)
+     UIP AU_BS_YHAT_NM(-1)                        +0.024593  (   -5.0 % of dS)
+     UIP (AU_BS_U_GAP(-1)/100)                    +0.023238  (   -4.7 % of dS)
+     PRICE +au_s_pi*PI_GAP                        -0.002525  (    0.5 % of dS)
+     UIP AU_BS_PI_GAP(-1)                         +0.001636  (   -0.3 % of dS)
+     UIP (AU_PI_M(-1)-au_pi_ss)                   +0.000251  (   -0.1 % of dS)
+  TERM PATHS AT Q8 (sum = dS -0.480083):
+     UIP AU_BS_I_GAP(-1)                          -0.537363  (  111.9 % of dS)
+     UIP (AU_BS_U_GAP(-1)/100)                    +0.030208  (   -6.3 % of dS)
+     UIP AU_BS_YHAT_NM(-1)                        +0.027821  (   -5.8 % of dS)
+     PRICE +au_s_pi*PI_GAP                        -0.003039  (    0.6 % of dS)
+     UIP AU_BS_PI_GAP(-1)                         +0.001943  (   -0.4 % of dS)
+     UIP (AU_PI_M(-1)-au_pi_ss)                   +0.000228  (   -0.0 % of dS)
+  belief drivers at Q1/Q4/Q8/Q12/Q17/Q24:
+     AU_BS_I_GAP      +0.25000 +0.19728 +0.13311 +0.08107 +0.03646 +0.00552
+     AU_BS_U_GAP      +0.00000 +0.04263 +0.09203 +0.10175 +0.08148 +0.04197
+     AU_BS_YHAT_NM    +0.00000 -0.00206 -0.00223 -0.00166 -0.00093 -0.00030
+     AU_BS_PI_GAP     +0.00000 -0.00853 -0.01060 -0.00918 -0.00681 -0.00379
+     AU_I_GAP         +0.25000 +0.21820 +0.16617 +0.11788 +0.07919 +0.06376
+     AU_U_GAP         -0.00022 +0.05584 +0.19929 +0.09945 +0.01476 -0.09296
+
+==== eps_pibar_au  (scale +0.25, 2 passes, norm err 4.44e-16) ; C1 6.51e-19 ; C2 1.04e-16
+RER: cert +0.918572 @Q16 ; twin at that quarter -0.000664 ; twin argmax -0.005578 @Q4 ; au_s_uip 0.0185
+  TERM PATHS AT Q4 (sum = dS -0.005578):
+     PRICE +au_s_pi*PI_GAP                        -0.005133  (   92.0 % of dS)
+     UIP (AU_PI_M(-1)-au_pi_ss)                   -0.000644  (   11.6 % of dS)
+     UIP AU_BS_PI_GAP(-1)                         +0.000132  (   -2.4 % of dS)
+     UIP AU_BS_I_GAP(-1)                          +0.000036  (   -0.6 % of dS)
+     UIP AU_BS_YHAT_NM(-1)                        +0.000023  (   -0.4 % of dS)
+     UIP (AU_BS_U_GAP(-1)/100)                    +0.000009  (   -0.2 % of dS)
+  TERM PATHS AT Q16 (sum = dS -0.000664):
+     PRICE +au_s_pi*PI_GAP                        +0.001306  ( -196.8 % of dS)
+     UIP (AU_PI_M(-1)-au_pi_ss)                   -0.001207  (  181.8 % of dS)
+     UIP AU_BS_PI_GAP(-1)                         -0.000378  (   56.9 % of dS)
+     UIP AU_BS_YHAT_NM(-1)                        -0.000167  (   25.1 % of dS)
+     UIP AU_BS_I_GAP(-1)                          -0.000116  (   17.5 % of dS)
+     UIP (AU_BS_U_GAP(-1)/100)                    -0.000102  (   15.4 % of dS)
+  belief drivers at Q1/Q4/Q8/Q12/Q17/Q24:
+     AU_BS_I_GAP      +0.00000 -0.00008 -0.00013 -0.00001 +0.00033 +0.00088
+     AU_BS_U_GAP      +0.00000 +0.00013 +0.00022 -0.00009 -0.00071 -0.00117
+     AU_BS_YHAT_NM    +0.00000 -0.00001 -0.00000 +0.00001 +0.00002 +0.00002
+     AU_BS_PI_GAP     +0.00000 -0.00067 +0.00040 +0.00149 +0.00225 +0.00223
+     AU_I_GAP         +0.00000 -0.00829 -0.00676 +0.00658 +0.01570 +0.01325
+     AU_U_GAP         -0.00000 +0.00731 -0.11095 -0.07939 -0.03986 +0.03213
+
+W32B PROBE: C1/C2 on all three shocks PASS

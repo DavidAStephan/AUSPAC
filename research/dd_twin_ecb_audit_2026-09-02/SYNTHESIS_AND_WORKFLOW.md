@@ -918,3 +918,5 @@ Row BS1 (§1.-389) found the realised-for-belief substitution standing in the tw
 **B2 (dry runs, §1.-392, REVERTED):** re-pointing both landed literals kills on four legs and clause 2; two split dry runs put three of the four kills and clause 2 on the wage literal alone (on `eps_g` the realised-slack channel it loses was holding up a CPI sign the twin's missing FX appreciation should carry `[inferred]`), the fourth needs both, and the consumption literal alone passes clause 3 (row **B2a**).
 
 **B2a (`L67A`, §1.-393):** the consumption literal alone now reads the insulated belief states, and no leg changes sign; the wage literal keeps its realised states until the FX chain exists.
+
+**3.2b (dry run, §1.-394, REVERTED — Phase 3's revert #3):** row 3.2 rebuilt on the belief states removes all three of 3.2's kills and keeps the payload (`eps_i/RER` 36 % of certified). It then kills on the two permanent-supply RER legs, because the retired 10-year shortcut was the only term giving them their certified sign, and the NFA leg production uses there (row 3.7) is not in the twin. Phase 3 re-parks and the completion workflow exits.
