@@ -3,7 +3,7 @@
 For AU_PV_YH (consumption.mod) and AU_PV_U (wages.mod), read the equation at git HEAD and in the working tree, evaluate
 both (linear, b1_check.coeffs), and require: every eleven BELIEF slot now reads AU_BS_<X> with EXACTLY HEAD's coefficient
 on AU_<X>; the REALISED terms (AU_YH_RATIO, AU_DPCOM, AU_PI_M) unchanged; no live belief-slot name left; nothing else.
-    python3 research/ecb_ladder_2026-09-02/ROW_B2_evidence/b2_literal_check.py [--joint] [--negative]
+    python3 research/ecb_ladder_2026-09-02/ROW_B2_evidence/b2_literal_check.py [--joint] [--negative] [--only AU_PV_YH]
 --joint reads dd_twin/model/consumption_joint.mod (HEAD vs working) instead of the block files -- what is simulated.
 --negative plants one slot left LIVE (AU_BS_U_GAP -> AU_U_GAP in AU_PV_U) and requires the check to report it.
 """
@@ -49,8 +49,17 @@ def main():
     files = ([('dd_twin/model/consumption_joint.mod', 'AU_PV_YH'), ('dd_twin/model/consumption_joint.mod', 'AU_PV_U')]
              if joint else [('dd_twin/blocks/consumption.mod', 'AU_PV_YH'), ('dd_twin/blocks/wages.mod', 'AU_PV_U')])
     fails = 0
-    print('B2 LITERAL CHECK (' + ('aggregated joint model' if joint else 'block files') + ', HEAD vs working tree):')
+    only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None   # ROW B2a: one literal
+    print('B2 LITERAL CHECK (' + ('aggregated joint model' if joint else 'block files') + ', HEAD vs working tree'
+          + (f', {only} only' if only else '') + '):')
     for f, n in files:
+        if only and n != only:
+            # the literal NOT re-pointed must be byte-identical to HEAD's (its equation text, comments stripped)
+            old = subprocess.check_output(['git', 'show', 'HEAD:' + f], text=True)
+            same = eq(old, n) == eq(open(f).read(), n)
+            print(f'  C1 {n}: NOT re-pointed by this row -- equation identical to HEAD: {"YES" if same else "NO"}')
+            fails += 0 if same else 1
+            continue
         old = subprocess.check_output(['git', 'show', 'HEAD:' + f], text=True)
         fails += check(n, old, open(f).read(), 'C1')
     if '--negative' in sys.argv:

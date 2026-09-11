@@ -647,25 +647,25 @@ model;
   // => coefficient mass WRITTEN 99.998 % ; mass that can MOVE 98.378 %. Both are reported,
   // because Check F's F2 exists to keep exactly that distinction visible.
   //
-  // ⛔ THE STATES READ ARE LIVE, NOT BELIEF -- INHERITED, NOT INTRODUCED. Production's pv_yh
-  // reads the insulated b_* states; the twin's joint model carries none (Design II keeps the
-  // core mint-only, Check C NC4). So this equation reads the twin's LIVE states of the same
-  // name -- which is EXACTLY what the collapse it replaces already did (au_c_tw_*_live multiply
-  // live joint states). The port inherits the substitution rather than creating it, and it is
-  // why coverage_map_pin.txt adjudicates this row PARTIAL and COVERAGE does NOT move.
+  // [superseded 2026-09-11, ROW B2 §1.-392] "THE STATES READ ARE LIVE, NOT BELIEF -- INHERITED, NOT
+  // INTRODUCED": true from T16 until row B1 (§1.-390) put production's insulated belief VAR into the
+  // joint model as AU_BS_*. ⭐⭐⭐ ROW B2: the eleven BELIEF slots now read those states, slot for slot,
+  // every coefficient and bridge byte-identical; the three REALISED terms production itself reads
+  // (yh_ratio_hat -> AU_YH_RATIO, dln_pcom -> AU_DPCOM; pi_m unwritten as above) stay live. The
+  // realised-for-belief substitution row BS1 (§1.-389) found here is REMOVED, not worked around.
   [name='AU_PV_YH']
   AU_PV_YH = +0.153374953520*AU_YH_RATIO(-1)
-           + 0.047939909352*AU_YHAT_NM(-1)
-           - 0.033395127595*(AU_U_GAP(-1)/100)
-           + 0.022209168407*AU_YHAT_DW_GAP(-1)
-           + 0.007222000817*AU_QM_GAP(-1)
-           + 0.006295684247*(AU_YHAT_US(-1)/100)
-           + 0.005754057174*AU_YHAT_NMK_GAP(-1)
-           + 0.004584151597*AU_G_GAP(-1)
-           - 0.001728858060*AU_I_GAP(-1)
-           + 0.000202790341*AU_PI_GAP(-1)
-           - 0.000246045400*(AU_S_GAP_LAG(-1)/100)
-           + 0.000046643678*(AU_S_GAP(-1)/100)
+           + 0.047939909352*AU_BS_YHAT_NM(-1)
+           - 0.033395127595*(AU_BS_U_GAP(-1)/100)
+           + 0.022209168407*AU_BS_YHAT_DW_GAP(-1)
+           + 0.007222000817*AU_BS_QM_GAP(-1)
+           + 0.006295684247*(AU_BS_YHAT_US(-1)/100)
+           + 0.005754057174*AU_BS_YHAT_NMK_GAP(-1)
+           + 0.004584151597*AU_BS_G_GAP(-1)
+           - 0.001728858060*AU_BS_I_GAP(-1)
+           + 0.000202790341*AU_BS_PI_GAP(-1)
+           - 0.000246045400*(AU_BS_S_GAP_LAG(-1)/100)
+           + 0.000046643678*(AU_BS_S_GAP(-1)/100)
            + 0.000001455582*(100*AU_DPCOM(-1));
 
   [name='AU_HH_TARGET_LIVE', rename='AU_HH_TARGET_tmp->AU_HH_TARGET']

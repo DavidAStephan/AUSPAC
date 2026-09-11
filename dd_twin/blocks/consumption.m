@@ -464,21 +464,34 @@ fprintf('C-T16b: all 13 written AU_PV_YH coefficients re-derived from the compil
 % /100 and *100 the equation carries, and CONTROL C-T16e below re-reads them OUT OF THE .mod
 % rather than trusting this table.
 pv_hist = { 'yh_ratio_hat',  'AU_YH_RATIO',     1      ; ...
-            'b_yhat_nm',     'AU_YHAT_NM',      1      ; ...
-            'b_u_gap',       'AU_U_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION
-            'b_yhat_dw_gap', 'AU_YHAT_DW_GAP',  1      ; ...
-            'b_q_m_gap',     'AU_QM_GAP',       1      ; ...
-            'b_yhat_us',     'AU_YHAT_US',      1/100  ; ...   % twin PERCENT / prod FRACTION
-            'b_yhat_nmk_gap','AU_YHAT_NMK_GAP', 1      ; ...
-            'b_g_gap',       'AU_G_GAP',        1      ; ...
-            'b_i_gap',       'AU_I_GAP',        1      ; ...
-            'b_pi_au_gap',   'AU_PI_GAP',       1      ; ...
-            'b_s_gap_lag',   'AU_S_GAP_LAG',    1/100  ; ...   % twin PERCENT / prod FRACTION
-            'b_s_gap',       'AU_S_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_yhat_nm',     'AU_BS_YHAT_NM',      1      ; ...   % ROW B2: the eleven b_* slots read AU_BS_*
+            'b_u_gap',       'AU_BS_U_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_yhat_dw_gap', 'AU_BS_YHAT_DW_GAP',  1      ; ...
+            'b_q_m_gap',     'AU_BS_QM_GAP',       1      ; ...
+            'b_yhat_us',     'AU_BS_YHAT_US',      1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_yhat_nmk_gap','AU_BS_YHAT_NMK_GAP', 1      ; ...
+            'b_g_gap',       'AU_BS_G_GAP',        1      ; ...
+            'b_i_gap',       'AU_BS_I_GAP',        1      ; ...
+            'b_pi_au_gap',   'AU_BS_PI_GAP',       1      ; ...
+            'b_s_gap_lag',   'AU_BS_S_GAP_LAG',    1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_s_gap',       'AU_BS_S_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION
             'dln_pcom',      'AU_DPCOM',        100    };      % twin FRACTION / prod PERCENT
 assert(size(pv_hist,1) == size(pv_written,1), ...
     'C-T16e: the AU_PV_YH history map has %d legs and the validated literal has %d.', ...
     size(pv_hist,1), size(pv_written,1));
+% ---- ⭐⭐⭐ ROW B2 (register §1.-392): the AU_BS_* HISTORIES, set HERE because AU_PV_YH's history (next
+% lines) now reads them. ZERO -- the certificate's own construction: production's certified IRFs are
+% state-space recursions from zero (make_shock_csvs.m:94-96, every b_* at its SS 0), and the twin's scored
+% objects are IRF DIFFERENCES, so a belief history enters only through the baseline's nonlinearity; ROW B2's
+% dry-run probe measured that sensitivity (ROW_B2.md). calibrateresiduals then solves each res_bs_* so the
+% states stay on their zero history, and the forward baseline zeroes every res_*.
+bs_names = belief_state_arrival('', 'belief_state_decl.inc');   % names only, from the DECLARATION file
+for k = 1:numel(bs_names)
+    assert(~ismember(bs_names{k}, dbase.name), 'ROW B2: %s already has a dbase series', bs_names{k});
+    dbase.(bs_names{k}) = dseries(zeros(dbase.nobs, 1), dbase.dates(1), bs_names{k});
+end
+fprintf('ROW B2: %d AU_BS_* histories set to ZERO on dbase (%s..%s), before AU_PV_YH''s history reads them\n', ...
+        numel(bs_names), char(dbase.dates(1)), char(dbase.dates(end)));
 pv_data = zeros(size(dbase.AU_YH_RATIO.data));
 for k = 1:size(pv_hist,1)
     kk = strcmp(pv_written(:,1), pv_hist{k,1});
@@ -1234,17 +1247,8 @@ fprintf('STEP G2 D2 sink control: AU_DSR_GAP and AU_DEP_INC_GAP now reach the jo
 % endogenous.inc), never just the name -- see belief_state_arrival.m for why the name alone cannot fail.
 bs_names = belief_state_arrival(fullfile('..', 'simulation', 'estimation', 'consumption'), ...
                                 'belief_state_decl.inc');
-% HISTORIES: ZERO. A new endogenous state needs a dbase series or twin_baseline's inversion aborts.
-% ⚠ ZERO IS ACCEPTABLE AT B1 ONLY BECAUSE NOTHING READS THESE STATES: calibrateresiduals then solves each
-% res_bs_* so the state stays on its zero history, and the forward baseline zeroes every res_*. Production's
-% b_* are unobserved; its certified IRFs are deviations from a steady state where every b_* = 0
-% (au_pac.mod:3899-3901). What history a READING row needs is its own question (B1b/B2), not this row's.
-for k = 1:numel(bs_names)
-    assert(~ismember(bs_names{k}, dbase.name), 'ROW B1: %s already has a dbase series', bs_names{k});
-    dbase.(bs_names{k}) = dseries(zeros(dbase.nobs, 1), dbase.dates(1), bs_names{k});
-end
-fprintf('ROW B1: %d AU_BS_* histories set to ZERO on dbase (%s..%s) -- read by nothing at B1\n', ...
-        numel(bs_names), char(dbase.dates(1)), char(dbase.dates(end)));
+% [superseded 2026-09-11, ROW B2] the AU_BS_* zero histories were set HERE at B1, when nothing read them; ROW B2
+% moved them ABOVE AU_PV_YH's history, which now reads them. The arrival assert above stays here (post-cherrypick).
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('consumption block: ported, minted, cherrypicked, dbase_updated saved\n');

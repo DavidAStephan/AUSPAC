@@ -18,6 +18,7 @@ vb   = regexprep(vb{1}, '//[^\n]*', '');
 names = regexp(vb, 'AU_BS_\w+', 'match');
 assert(numel(names) == 12, 'belief_state_arrival: expected 12 AU_BS_* declarations in %s, found %d', ...
        declfile, numel(names));
+if isempty(incdir), return; end   % ROW B2: names only (consumption.m sets the histories before cherrypick)
 minc = fileread(fullfile(incdir, 'model.inc'));
 einc = fileread(fullfile(incdir, 'endogenous.inc'));
 bad  = {};

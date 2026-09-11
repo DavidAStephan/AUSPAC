@@ -1530,7 +1530,7 @@ for the production model.**
     −2.1164, GDP −0.3613 (the S10A
     battery, Stage 2 S1+S2+S10 — the de-drift-seam repairs and the one-rate demand
     identity; GDP was −0.3618 at S2A, −0.3641 at §1.-226/S1A [superseded]);
-    ⭐⭐ **LIVE §6.2 PIN (L56B, ladder row 1.2b — inventories in the GDP identity)**: business inv **−2.1377**, GDP **−0.4217** (was business inv −2.1422, GDP −0.4252 at L37C, row 4a-B3 [superseded 2026-09-08, row 1.2b] — was business inv −1.9874, GDP −0.3629 at L29A, row 2.4c [superseded] — was business inv −2.1612, GDP −0.3947 at L28A, row 1.9 — was −2.1271 / −0.3932 at L25C, row 2.4b [superseded])
+    ⭐⭐ **LIVE §6.2 PIN (L67A, ladder row B2a — the consumption PV literal reads the insulated belief states)**: business inv **−2.1378**, GDP **−0.4172** (was business inv −2.1377, GDP −0.4217 at L56B, row 1.2b [superseded 2026-09-11, row B2a] — was business inv −2.1422, GDP −0.4252 at L37C, row 4a-B3 [superseded 2026-09-08, row 1.2b] — was business inv −1.9874, GDP −0.3629 at L29A, row 2.4c [superseded] — was business inv −2.1612, GDP −0.3947 at L28A, row 1.9 — was −2.1271 / −0.3932 at L25C, row 2.4b [superseded])
     (was −2.1284 / −0.3749 at L23C, row 2.3b [superseded]; −2.1283 / −0.3747 at L22D, row 2.2 [superseded]; −2.1229 / −0.3717 at L21D, row 2.1 [superseded]; −2.1165 / −0.3694 at PQ1, the AU_PQ split; −2.1175 / −0.3676 at B1A §1.-249 [superseded]). ⭐⭐⭐ **AND THE LEG THAT ACTUALLY
     MATTERS IN THIS TABLE IS PRICES**: `+0.0309 %/q @Q1` with **sign FALSE** at B1A, now
     `−0.0104 %/q @Q9` with **sign TRUE**. The DIRECTION leg that this file and the session
