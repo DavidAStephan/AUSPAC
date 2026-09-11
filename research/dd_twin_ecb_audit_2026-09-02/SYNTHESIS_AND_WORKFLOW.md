@@ -914,3 +914,5 @@ Row BS1 (§1.-389) found the realised-for-belief substitution standing in the tw
 **B1 (`L64A`, §1.-390):** production's twelve insulated belief laws enter the joint model as `AU_BS_*`, read by nothing, and the battery's scored legs come back byte-identical to HEAD — the null is exact, not merely inside a floor.
 
 **B1b (`L65A`, §1.-391):** every battery impulse that fires `eps_i` or `eps_s` now fires its belief partner too, as production's shared shock does; the scored legs stay byte-identical because nothing reads the belief states yet.
+
+**B2 (dry runs, §1.-392, REVERTED):** re-pointing both landed literals kills on four legs and clause 2; two split dry runs put three of the four kills and clause 2 on the wage literal alone (on `eps_g` the realised-slack channel it loses was holding up a CPI sign the twin's missing FX appreciation should carry `[inferred]`), the fourth needs both, and the consumption literal alone passes clause 3 (row **B2a**).
