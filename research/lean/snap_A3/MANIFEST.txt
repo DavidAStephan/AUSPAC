@@ -1,0 +1,10 @@
+ROW A3 — the one pre-existing file this row edits is `research/open project issues.md` (a register entry
+is appended). NO COPY IS STORED HERE, matching every other snap_* in this tree: snapshots carry small
+guard/pin files, and no prior snapshot has ever stored the 2.6 MB register. The restore source is the
+HEAD blob named in HASHES.txt, written back by redirect:
+
+    git show 4b338dcd:'research/open project issues.md' > 'research/open project issues.md'
+
+which is surgical and touches one path — NEVER git checkout/restore/stash, which can wipe unrelated
+edits in a dirty tree. check_stage S3 validates the HASHES.txt line against the HEAD blob.
+A3's other two Files: are NEW (the scorer and its output), so there is nothing else to restore.

@@ -1,0 +1,81 @@
+ROW A3 -- A MAGNITUDE-AWARE CLAUSE-2 RATCHET, SCORED ON THE HISTORICAL SET. GENERATED; never hand-edited.
+Recorded pairs, counted clauses and row states are PARSED from dd_twin/aux/revert_replay_report.txt.
+
+P1 DECODE IDENTITY at HEAD: 18*123 + 54*23 + 4*13 + 25*3 + 2*2 = 3587 ; SUMINT = 3587 ; == 3587 : PASS
+   distinct codes: 123 x18, 13 x4, 2 x2, 23 x54, 3 x25  (a SET of tier ids rendered as digits, not a count or a magnitude)
+   => a leg missing tiers {1,2,3} contributes 123; one missing {3} alone contributes 3.
+
+C1 COMPARABILITY: 16 endpoint(s) checked against HEAD's 145 (shock,leg) keys -- ALL IDENTICAL
+
+== PER ATTEMPT. "filed" = SUM of int(tiers_missed), the A(iii) statistic. "|lr|" is PAIRED.
+tag    TOTALGAP       INSIDE       filed SUMINT   tier1 legs    paired sum|lr|      no-lr gap legs
+L31C   107 -> 105     18 -> 20     3615 -> 3483   23 -> 22      63.612 -> 65.549    23 -> 22 (paired 108, dropped 37)
+L34A   107 -> 107     18 -> 18     3615 -> 3556   23 -> 22      60.713 -> 61.219    23 -> 22 (paired 105, dropped 40)
+L35B   107 -> 108     18 -> 17     3615 -> 3770   23 -> 25      60.097 -> 56.010    23 -> 25 (paired 101, dropped 44)
+L54A   103 -> 106     22 -> 19     3587 -> 3383   22 -> 21      63.314 -> 64.062    22 -> 21 (paired 109, dropped 36)
+L55A   103 -> 104     22 -> 21     3587 -> 4110   22 -> 27      58.434 -> 56.485    22 -> 27 (paired 102, dropped 43)
+L26A   109 -> 110     16 -> 15     3625 -> 3807   22 -> 24      61.885 -> 62.034    22 -> 24 (paired 106, dropped 39)
+
+C2 REPRODUCE THE RECORD: ALL 6 attempts match the recorded TOTALGAP/INSIDE
+   L14A  (row 1.4   ) NO SCORED CSV -- cannot be scored by ANY clause-2 ratchet, magnitude or count
+   L38D  (row 4b-M6 ) NO SCORED CSV -- cannot be scored by ANY clause-2 ratchet, magnitude or count
+
+== WOULD CLAUSE 2 TRIP? four candidate ratchets, each stated as its own rule
+   R_count  (status quo, counts) : TOTALGAP rose OR INSIDE fell
+   R_sum    (A(iii) as filed)    : SUM int(tiers_missed) rose
+   R_tier1  (membership)         : the number of legs MISSING TIER 1 rose
+   R_mag    (true magnitude)     : paired SUM |lr| rose
+tag    R_count   R_sum     R_tier1   R_mag     agree?
+L31C   False     False     False     True      DISAGREE
+L34A   False     False     False     True      DISAGREE
+L35B   True      True      True      False     DISAGREE
+L54A   True      False     False     True      DISAGREE
+L55A   True      True      True      False     DISAGREE
+L26A   True      True      True      True      ALL AGREE
+
+== C3 NEGATIVE CONTROL, MUST BE SEEN TO FAIL: decode the field as a COUNT (len(code)) instead
+   L31C   d(SUM int)   -132   d(SUM len)   +0   same sign: True
+   L34A   d(SUM int)    -59   d(SUM len)   +1   same sign: False
+   L35B   d(SUM int)   +155   d(SUM len)   +5   same sign: True
+   L54A   d(SUM int)   -204   d(SUM len)   +1   same sign: False
+   L55A   d(SUM int)   +523   d(SUM len)   +7   same sign: True
+   L26A   d(SUM int)   +182   d(SUM len)   +2   same sign: True
+   C3: PASS -- the two decodings disagree in sign on L34A, L54A
+
+== P4 MECHANISM, where the filed sum FELL while the counts WORSENED: the legs that drive it
+   L54A: SUMINT 3587 -> 3383 (-204) while R_count TRIPS (TOTALGAP 103->106, INSIDE 22->19)
+        -110  eps_pibar_au  real_exchange_rate_pct       code 123 -> 13
+        -100  eps_c         real_exchange_rate_pct       code 123 -> 23
+         -21  eps_i         business_investment_pct      code 23 -> 2
+         -21  eps_i         govt_consumption_pct         code 23 -> 2
+         -21  eps_i         govt_investment_pct          code 23 -> 2
+         -21  eps_wdr       policy_rate_ann_pp           code 23 -> 2
+          +3  eps_g         business_investment_pct      code - -> 3
+         +20  eps_pop_bar   real_exchange_rate_pct       code 3 -> 23
+       (11 legs changed code; the 8 largest falls are shown)
+
+== P2/P5 ROW LEVEL: which verdicts would a magnitude-aware clause 2 change?
+   A row can only change if clause 2 is its ONLY counted trip. Counted clauses are the record's.
+   1.3    L35B  STILL REVERTS  only-clause-2: False another clause counts (3, 4) -- clause 2 is not decisive here
+   1.4    L14A  UNDETERMINED   only-clause-2: False another clause counts (none) -- clause 2 is not decisive here
+   2.5    L26A  UNDETERMINED   only-clause-2: False another clause counts (none) -- clause 2 is not decisive here
+   3.1    L54A  STILL REVERTS  only-clause-2: True  clause 2 tripped on its CHECK-Z **NAMING** half -- 3 leg(s) NAMED NOWHERE in the row's record (eps_g/business_investment_pct, eps_s/govt_consumption_pct, eps_s/govt_investment_pct). A magnitude ratchet replaces the COUNT half, so it CANNOT clear this (the count movement is logged RECORDED, NOT COUNTED)
+   3.2    L35B  STILL REVERTS  only-clause-2: False another clause counts (3, 4) -- clause 2 is not decisive here
+   3.3    L35B  STILL REVERTS  only-clause-2: False another clause counts (3, 4) -- clause 2 is not decisive here
+   3.8C   L55A  STILL REVERTS  only-clause-2: False another clause counts (3, 2, 4) -- clause 2 is not decisive here
+   4b-M6  L38D  STILL REVERTS  only-clause-2: False another clause counts (1) -- clause 2 is not decisive here
+
+   => ROWS WHOSE VERDICT A MAGNITUDE-AWARE CLAUSE 2 WOULD CHANGE: NONE
+
+== CONTEXT: the three post-T2.1 reverts (NOT in T2.1's historical set), pre = HEAD
+   3.7 (L67A)   TOTALGAP 103->105  INSIDE 22->20  SUMINT 3587->3251  tier1 22->19  paired sum|lr| 62.080->62.447
+   3.2b (L67A)  TOTALGAP 103->103  INSIDE 22->22  SUMINT 3587->3467  tier1 22->21  paired sum|lr| 63.667->65.644
+   B2 (L65B)    TOTALGAP 103->107  INSIDE 22->18  SUMINT 3587->3687  tier1 22->24  paired sum|lr| 60.274->50.109
+
+== C4 THE BLIND SPOT, PRINTED RATHER THAN AVERAGED OVER
+   `m.lr = NaN` whenever the sign misses (equivalence_battery.m:186), so R_mag is UNDEFINED on every
+   TIER-1 leg -- the most serious class. Per attempt, gap legs with no finite lr are in the table above.
+   At HEAD: 103 gap legs, 22 of them with NO finite lr (21 %).
+
+CONTROLS: P1 PASS ; C1 PASS ; C2 PASS ; C3 PASS
+TIERS SCORE: PASS
