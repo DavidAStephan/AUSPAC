@@ -1,0 +1,15 @@
+ROW DR6 — captured at HEAD e6381e03. THE TWO dd_twin/ FILES ARE COPIED HERE, because this is the first
+row this session to edit dd_twin/ and a revert must be a FILE COPY back over the path:
+
+    cp research/lean/snap_DR6/dd_twin_aux_magnitude_scope.py        dd_twin/aux/magnitude_scope.py
+    cp research/lean/snap_DR6/dd_twin_aux_magnitude_scope_report.txt dd_twin/aux/magnitude_scope_report.txt
+    rm -f dd_twin/aux/magnitude_pin.txt        # NEW this row; a revert deletes it
+
+The two bookkeeping files are NOT copied (no snapshot has ever stored the 2.6 MB register); their
+restore source is the HEAD blob named in HASHES.txt, written back by redirect, one path at a time:
+
+    git show e6381e03:'research/open project issues.md' > 'research/open project issues.md'
+    git show e6381e03:research/ecb_ladder_2026-09-02/PROVISIONAL_RULINGS.md > research/ecb_ladder_2026-09-02/PROVISIONAL_RULINGS.md
+
+NEVER git checkout/restore/stash. check_stage S3 validates each HASHES line against the HEAD blob.
+⛔ PROVISIONAL_RULINGS.md IS APPEND-ONLY: R41/R42 are APPENDED; every prior row stays byte-identical.
