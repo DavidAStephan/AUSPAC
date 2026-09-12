@@ -1,0 +1,39 @@
+C1 PASS: 135 legs, identical cert column on all three sides (HEAD / 3.8C L55A / 3.7 dry run)
+
+KILL SETS, from the SHIPPED scorer on these same CSVs (C2):
+  HEAD -> 3.8C : KILL (7): eps_pop_bar/policy_rate_ann_pp, eps_pop_bar/policy_rate_qtr_pp, eps_pop_bar/real_exchange_rate_pct, eps_ustar/exports_pct, eps_ustar/policy_rate_ann_pp, eps_ustar/policy_rate_qtr_pp, eps_ustar/real_exchange_rate_pct
+  HEAD -> 3.7  : KILL (2): eps_tot_perm/unemployment_gap_pp, eps_tot_perm/unemployment_rate_pp
+
+OVERLAP OF THE TWO KILL SETS: EMPTY -- the two rows are killed by DIFFERENT legs
+
+WHAT 3.8C BREAKS, AND WHAT 3.7 DOES TO THE SAME LEGS:
+  shock         leg                           cert   HEAD @certQ/argmax    3.8C (L55A)           3.7 (dry run)         t1b H->3.8C->3.7
+  eps_pop_bar   policy_rate_ann_pp        -0.07920     +0.01767/  -0.23229    +0.01852/  +0.12033    +0.01748/  -0.23229   t1b 0->0->0
+  eps_pop_bar   policy_rate_qtr_pp        -0.01980     +0.00430/  -0.05807    +0.00459/  +0.03008    +0.00423/  -0.05807   t1b 0->0->0
+  eps_pop_bar   real_exchange_rate_pct    +0.03289     +0.02615/  +0.02705    -0.00662/  -0.01889    +0.04673/  +0.05383   t1b 1->0->1
+  eps_ustar     exports_pct               +0.30321     +0.03568/  +0.26526    -0.01424/  +0.26527    +0.03927/  +0.26739   t1b 1->0->1
+  eps_ustar     policy_rate_ann_pp        -0.15127     -0.16679/  -0.24336    +0.05498/  +0.12159    -0.16662/  -0.24336   t1b 1->0->1
+  eps_ustar     policy_rate_qtr_pp        -0.03782     -0.04170/  -0.06084    +0.01375/  +0.03040    -0.04165/  -0.06084   t1b 1->0->1
+  eps_ustar     real_exchange_rate_pct    +0.03780     +0.02676/  +0.02915    -0.00418/  -0.01908    +0.04561/  +0.05955   t1b 1->0->1
+
+WHAT 3.7 BREAKS, AND WHAT 3.8C DOES TO THE SAME LEGS:
+  shock         leg                           cert   HEAD @certQ/argmax    3.8C (L55A)           3.7 (dry run)         t1b H->3.8C->3.7
+  eps_tot_perm  unemployment_gap_pp       +0.08893     -0.00291/  +0.03535    -0.00267/  +0.03522    -0.01165/  -0.03373   t1b 0->0->0
+  eps_tot_perm  unemployment_rate_pp      +0.06870     -0.00713/  +0.03535    -0.00719/  +0.03522    -0.01461/  -0.03373   t1b 0->0->0
+
+THE TWO QUESTIONS (sign at the certified quarter / argmax, per leg; NOT a joint-build claim):
+   eps_pop_bar   policy_rate_ann_pp       under 3.7   keeps the certified sign: YES
+   eps_pop_bar   policy_rate_qtr_pp       under 3.7   keeps the certified sign: YES
+   eps_pop_bar   real_exchange_rate_pct   under 3.7   keeps the certified sign: YES
+   eps_ustar     exports_pct              under 3.7   keeps the certified sign: YES
+   eps_ustar     policy_rate_ann_pp       under 3.7   keeps the certified sign: YES
+   eps_ustar     policy_rate_qtr_pp       under 3.7   keeps the certified sign: YES
+   eps_ustar     real_exchange_rate_pct   under 3.7   keeps the certified sign: YES
+   => 3.8C-killed legs under 3.7: 7 of 7 legs keep the certified sign under 3.7
+   eps_tot_perm  unemployment_gap_pp      under 3.8C  keeps the certified sign: YES
+   eps_tot_perm  unemployment_rate_pp     under 3.8C  keeps the certified sign: YES
+   => 3.7-killed legs under 3.8C: 2 of 2 legs keep the certified sign under 3.8C
+
+⛔ NOT MEASURED HERE, AND NOT CLAIMABLE FROM IT: what a JOINT 3.7+3.8C build would score. Each row's move is
+   conditional on the other being absent; a leg that keeps its sign under each row separately can still flip
+   under both, and vice versa. Only a joint build measures that, and 3.8C's built state was never committed.

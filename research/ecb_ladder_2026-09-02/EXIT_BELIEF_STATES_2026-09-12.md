@@ -58,11 +58,15 @@ spent: Phase 3 is re-parked and 3.2c was not built.** Ruling **R36** (the NFA hi
 
 **What §4's list looks like now.** Item 1 is no longer a sufficiency question — 3.7's carrier is measured and the port is
 sound; what stops it is the clause set. Item 5 is closed. Items 2, 3 and 4 stand (4 as R34). New, all yours:
-1. **Re-pose R35(i)** against the model's own measured ratio. The PF pin is exactly 0.000000 while HEAD itself measures
-   **0.014279**, so no vintage of this model can satisfy a test written against that pin.
-2. **The argmax rule** for a leg whose certified-quarter sign is already wrong both before and after (`t1b` 0 → 0). That is
-   what killed 3.7, on one economic object appearing as two legs.
-3. **Re-ORDER instead of re-write** `[inferred]`: both killed legs are `ATTRIBUTED(unported:employment)` at HEAD, the family
-   3.8C independently flipped, so the employment host may have to land before the FEER leg. Unmeasured.
+1. **Re-pose R35(i)** against the model's own measured ratio — **TAKEN NARROWLY as R37 (§1.-397)**. The PF pin is exactly 0.000000
+   while HEAD measures **0.014279** (HY likewise sits below its 0.244447), so for those two rows the pin cannot be met. ⚠ Not in
+   general: R0 measures 0.000000 against its own 0.000000 pin and holds. R37 **changes no outcome for 3.7** (0.015014 > 0.014279);
+   the leg owns 99.45 % of the rise above base and the tolerance on the 0.55 % remainder is **filed for you**, not set by me.
+2. ⛔ **WITHDRAWN at §1.-397 (row DR3), not implemented.** This asked to re-pose *"the argmax rule for a leg whose
+   certified-quarter sign is already wrong both before and after (`t1b` 0 → 0)"* — which is **R14(iii)**, refused §1.-343
+   and confirmed refused at §1.-346 (it would exempt the class that reverted L34A). Re-opening it is the principal's alone.
+3. ⛔ **MEASURED and NOT INDICATED (row M13, §1.-397).** The two rows' kill sets are **disjoint**, and 3.8C moves the leg 3.7
+   dies on by **0.4 %** — no evidence the employment host first removes 3.7's kill. 3.7 meanwhile leaves all 7 of 3.8C's killed
+   legs right-signed and improves both RER legs. A joint build (a 14-file rebuild of 3.8C, never committed) is not warranted.
 4. **R36's falsifier limb two** (a scored leg whose verdict differs under zero-level histories) is untested.
 5. The HY tightening re-pins stay owed to an armed run; under 3.7 both HY pins shrank further (`fx_phase` 0.243354 → 0.191365).
