@@ -54,6 +54,14 @@ switch kind
     % AU_PQ_NM's own state law directly (consumption_joint.mod:2261, the PAC host law), so
     % — exactly like q1_AU_I_GAP — pass 2 is exact.
     b = 100*(log(s1.AU_PQ_NM(rs).data(1)) - log(s0.AU_PQ_NM(rs).data(1)));
+  case 'q1_AU_I10Y_GAP'
+    % eps_tp (ROW 7.6 -- class comparator against the pin block, never a shock_index.csv parity
+    % leg): production normalises on the certified i_10y Q1 value (+0.2500 %/q, PARSED from
+    % CURRENT_IRF_PINS.txt by the caller, never typed here). res_AU_TP enters AU_TP_GAP with
+    % coefficient 1 and AU_TP_GAP enters AU_I10Y_GAP with coefficient 1 (financial.mod:327), so
+    % — like q1_AU_I_GAP — pass 2 is exact and the caller ASSERTS that rather than iterating.
+    % ⛔ BOTH SIDES PERCENT: no bridge, and its absence is the claim.
+    b = s1.AU_I10Y_GAP(rs).data(1) - s0.AU_I10Y_GAP(rs).data(1);
   case 'g_gdp_pk'
     % eps_g (P51): 100*ln_G*w_g at its Q1:40 peak, launch-quarter share (govt_shock.m's w_gc).
     dg = 100*(log(s1.AU_G(rs).data) - log(s0.AU_G(rs).data));

@@ -2166,7 +2166,7 @@ model;
 	AU_IB_STAR_L =  AU_DLN_IB_STAR_BAR+AU_IB_STAR_L(-1)+au_g_ib/100;
 
 	[blockname='',name='AU_I10Y_GAP']
-	AU_I10Y_GAP =  au_i10y_i0*AU_I_GAP+au_i10y_i1*AU_I_GAP(-1)+res_AU_I10Y;
+	AU_I10Y_GAP =  au_i10y_i0*AU_I_GAP+au_i10y_i1*AU_I_GAP(-1)+AU_TP_GAP+res_AU_I10Y;
 
 	[blockname='',name='AU_S_GAP']
 	AU_S_GAP =  au_s_rho*AU_S_GAP(-1)-AU_I10Y_GAP*au_s_uip-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP+res_AU_S_GAP;

@@ -5,7 +5,9 @@ function S = shock_defs(mode)
 % shock_defs('equivalence') the same seven PLUS eps_i / eps_g / eps_tot_perm for the equivalence
 %                           harness (rule DECISION_RULE_P51.md §0/§4). A MODE rather than a flag
 %                           column keeps every existing call site byte-identical (P51-A).
-% shock_defs('class')       'equivalence''s ELEVEN PLUS eps_pQ_nm (n=12) (ROW 5.1, L43P): the cost-push
+% shock_defs('class')       'equivalence''s ELEVEN PLUS eps_pQ_nm AND eps_tp (n=13 entries over 12
+%                           ARMS -- eps_ustar and eps_pop_bar each contribute two arms and eps_tp
+%                           is ROW 7.6's) (ROW 5.1, L43P; extended ROW 7.6): the cost-push
 %                           CLASS comparator certified against dynare/pins/CURRENT_IRF_PINS.txt,
 %                           not shock_index.csv. Strictly additive — shock_defs() and
 %                           shock_defs('equivalence') are unaffected (P6).
@@ -85,6 +87,26 @@ if strcmp(mode, 'class')
     % ROW_5.1.md §Object item 1 — res_AU_TP is structurally inert, no equation reads
     % AU_TP_GAP). A MODE, never a flag, so shock_defs() / shock_defs('equivalence') stay
     % BYTE-IDENTICAL to HEAD (P51-A, P6).
+    % ⭐⭐⭐ ROW 7.6 (2026-09-12): eps_tp, THE TWELFTH ARM. ROW 5.1 REFUSED IT AT SPEC and the
+    % refusal was correct AT THAT VINTAGE -- "res_AU_TP is structurally inert, no equation reads
+    % AU_TP_GAP" (ROW_5.1.md §Object item 1). Row 7.6 lands `+ AU_TP_GAP` into AU_I10Y_GAP
+    % (financial.mod:327, production's own i_10y_eh term), so the state is now READ and the arm
+    % reaches the economy. ⚖ The refusal is SUPERSEDED BY THE MODEL CHANGING, not overruled.
+    % CERTIFICATE: production's pin block, like eps_pQ_nm -- shock_index.csv carries no eps_tp
+    % row. The pin file's own convention line reads "100bp eps_i / eps_tp = 0.25/q" and its
+    % eps_tp block reads "i_10y peak +0.2500 %/q @Q1", so the normalisation base is the Q1
+    % AU_I10Y_GAP and the target is PARSED from that file, never typed here.
+    % ⭐ AND IT IS EXACT BY CONSTRUCTION, SO IT IS ASSERTED RATHER THAN ITERATED: res_AU_TP enters
+    % AU_TP_GAP with coefficient 1 and AU_TP_GAP now enters AU_I10Y_GAP with coefficient 1, so a
+    % Q1 residual of 0.25 IS 0.25 of Q1 AU_I10Y_GAP. The caller checks that rather than assuming.
+    S(end+1) = add('eps_tp', '100bp term-premium shock', '', true, 'res', ...
+        {'res_AU_TP'}, 'q1_AU_I10Y_GAP', NaN, ...
+        ['the certificate is PRODUCTION''S PIN BLOCK dynare/pins/CURRENT_IRF_PINS.txt (the ' ...
+         '''100bp term-prem eps_tp'' REGIME=0 section, target = certified i_10y Q1 = +0.2500 ' ...
+         '%/q, PARSED not typed), NOT research/standard_shocks_2026-08-19/shock_index.csv, ' ...
+         'which carries no eps_tp row -- a CLASS comparator against the pin file, never a ' ...
+         'parity leg, exactly as eps_pQ_nm is. Reaches the economy only from ROW 7.6 onward ' ...
+         '(financial.mod:327); before that AU_TP_GAP was read by no equation']);
     S(end+1) = add('eps_pQ_nm', '1pp cost-push (non-mining VA deflator)', '', true, 'res', ...
         {'res_AU_PQ_NM'}, 'q1_AU_PQ_NM_INFL', NaN, ...
         ['the certificate is PRODUCTION''S PIN BLOCK dynare/pins/CURRENT_IRF_PINS.txt (the ' ...

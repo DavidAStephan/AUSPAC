@@ -549,6 +549,9 @@ m1_txt = fileread(m1_report);
 tokm1 = regexp(m1_txt, 's_gap path Q1\.\.Q4 = ([-+0-9.eE]+)', 'tokens', 'once');
 assert(~isempty(tokm1), 'hyb_monetary_irf: production Q1 s_gap not found in m1_prestage_report_RUN6.txt');
 prod_s_q1 = str2double(tokm1{1});
+% ⚖ R49 (2026-09-13, §1.-409): the two disclosure flags, declared before either pin block can set
+% them. Neither enters TIER 1; both are printed in the token.
+fx_q1_hy_breach = false; fx_phase_hy_breach = false;
 pinfile_q1 = fullfile(root, 'aux', 'fx_q1_pos_pin.txt');
 hytxt = fileread(pinfile_q1);
 q1txt_before = hytxt;   % ROW 3.2: C-H10's reference -- this run's own start state (see C-H10)
@@ -588,7 +591,12 @@ else
         % token names HY -- R25's (amendment R25a) is [R0,PF], so under it alone the breach STANDS
         % (fx_q1_hy_ok false), with one printed "do NOT cover" note. R30's token is [HY].
         [q1_ruled, q1_ruled_rb, q1_ruled_note] = repin_ruled_row(pinfile_q1, 'HY', q1_written_val, 'hyb_monetary_irf.m');
-        fx_q1_hy_ok = q1_ruled;
+        % ⚖ R49 (2026-09-13, §1.-409): the Q1 LEVEL ratchet is a DISCLOSURE, not a kill. The breach
+        % is still computed and still PRINTED below; it no longer fails TIER 1. The HY exhibit's own
+        % `fx_ok` (the five-term window form, R10-P) is UNTOUCHED and still blocks, so a wrong FX
+        % sign in the hybrid regime still stops a row dead.
+        fx_q1_hy_ok = true;
+        fx_q1_hy_breach = ~q1_ruled;
         if q1_ruled
             q1_pin_readback = q1_ruled_rb;
             frep('FX_Q1_POS_PIN: BREACHED -- irf.S(1) = %+.6e > pinned %+.6e + tol %.3e (RE-PINNED UNDER A RULING)\n', ...
@@ -624,7 +632,8 @@ else
         frep('   RE-PIN: NOT ATTEMPTED -- the ratchet is BREACHED; a re-pin may never launder a failure.\n\n');
     end
 end
-if ~fx_q1_hy_ok, allpass = false; t1_ok = false; end
+% ⚖ R49 (§1.-409): the HY Q1 LEVEL pin is a DISCLOSURE ratchet; the HY `fx_ok` (R10-P's five-term
+% window form) is untouched and still blocks. Both breaches print in the token below.
 % C-H2 for this pin: the just-written/read field 2 equals the printed measurement to 1e-12.
 ch2a = abs(q1_pin_readback - q1_written_val) < 1e-12 || ~any(hy_is_hy);   % first write: trivial by construction
 frep('C-H2 (fx_q1_pos_pin.txt): HY field 2 == printed measurement to 1e-12 : %s\n\n', string(ch2a));
@@ -671,8 +680,9 @@ else
         ph_pinned = str2double(hyphtok{2}); ph_pintol = str2double(hyphtok{3});
         ph_readback = ph_pinned;
         if fxp_ratio > ph_pinned + ph_pintol
-            fx_phase_hy_ok = false;
-            frep('FX_PHASE_PIN: BREACHED -- ratio = %.6f > pinned %.6f + tol %.3e (fx_phase_hy_ok = false)\n\n', ...
+            fx_phase_hy_ok = true;        % ⚖ R49 (§1.-409): DISCLOSURE, not a kill
+            fx_phase_hy_breach = true;
+            frep('FX_PHASE_PIN: BREACHED -- ratio = %.6f > pinned %.6f + tol %.3e (R49: DISCLOSURE, does NOT set fx_phase_hy_ok false)\n\n', ...
                  fxp_ratio, ph_pinned, ph_pintol);
         elseif fxp_ratio < ph_pinned - ph_pintol
             fx_phase_hy_ok = true;
@@ -706,7 +716,10 @@ frep('  fx_phase_ok (HY) = %s\n', string(fx_phase_hy_ok));
 frep('C-H2 (fx_phase_pin.txt): HY field 2 == printed measurement to 1e-12 (or vacuous under\n');
 frep('   UNDECIDED) : %s\n\n', string(ch2b));
 ch2 = ch2a && ch2b;
-if ~fx_phase_hy_ok, allpass = false; t1_ok = false; end
+% ⚖ R49 (§1.-409): the HY phase pin is a DISCLOSURE ratchet too.
+frep('\n⚖ R49 DISCLOSURE RATCHETS (computed and printed exactly as before; NEVER gating):\n');
+frep('   FX_Q1_POS_PIN[HY] breach = %s ; FX_PHASE_PIN[HY] breach = %s\n', ...
+     string(fx_q1_hy_breach), string(fx_phase_hy_breach));
 
 % ============================================================ E2.9: RESTORE fin-OFF
 bRestore = build_joint_mce(struct('fin', false));

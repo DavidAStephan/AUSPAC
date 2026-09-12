@@ -305,8 +305,26 @@ model;
 
   // THE TERM STRUCTURE. Expectations hypothesis: the 10-year rate gap is the average
   // expected policy-rate gap over 40 quarters, plus a premium that is the residual.
+  // ⭐⭐⭐ ROW 7.6 (2026-09-12): `+ AU_TP_GAP`, PRODUCTION'S OWN TERM, PORTED.
+  // ⛔ UNTIL THIS ROW `eps_tp` REACHED NOTHING. res_AU_TP fed AU_TP_GAP and NO EQUATION READ
+  //    AU_TP_GAP -- row 5.1 refused the term-premium half of its ask on that exact ground
+  //    ("res_AU_TP is structurally inert", ROW_5.1.md). So the arm was not unscored, it was
+  //    UNSCOREABLE, and driver §1.1 needs twelve arms to score. This is Check J's own pattern
+  //    one step further out: not a channel multiplied by zero, but a state READ BY NOBODY.
+  // PRODUCTION, term for term (au_pac.mod:2833):
+  //    i_10y_eh = pv_i + tp + cp_gap + eps_10y      with SS  i_10y_eh = i_ss + tp_ss (:3557)
+  // so in DEVIATIONS every constant cancels and the EH long rate is <pv_i analogue> + tp gap.
+  // The twin's AU_I10Y_GAP was the pv_i analogue ALONE -- this file's own comment at the
+  // AU_I_COE_GAP block says so ("the analogue of pv_i alone").
+  // ⛔ `cp_gap` IS NOT ADDED. The twin carries no sovereign-premium state, and minting one is a
+  //    different row; its absence is a disclosed gap, not an oversight.
+  // ⛔ NO BRIDGE, AND THAT IS A CLAIM ABOUT BOTH SIDES. AU_I10Y_GAP is PERCENT; AU_TP_GAP's LIVE
+  //    drivers are AU_USTP_GAP (PERCENT, SS = 0 -- see the AU_TP_GAP block below) and res_AU_TP.
+  //    Its third driver au_beta1_tp*AU_Y_GAP(-1) WOULD need one (AU_Y_GAP is FRACTION), and
+  //    au_beta1_tp = 0 -- Check J's founding case, asserted still-zero in financial.m. A /100 or
+  //    *100 on this line would be the error.
   [name='AU_I10Y_GAP']
-  AU_I10Y_GAP = au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1) + res_AU_I10Y;
+  AU_I10Y_GAP = au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1) + AU_TP_GAP + res_AU_I10Y;
 
   // THE EXCHANGE RATE. Persistent, and appreciating when the long rate rises — the
   // UIP leg, ESTIMATED. Sign: AU_S_GAP negative = appreciation, so a positive

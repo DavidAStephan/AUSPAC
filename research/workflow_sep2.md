@@ -9,6 +9,8 @@
      EXPORTED MODEL OBJECT, not this file's head):
      model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 -->
 
+> ⭐⭐⭐ **2026-09-12 — THE DRIVER IS NOW `research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md`** (backward · hybrid · MCE, class-conformance acceptance, ledger Phases 7–12). Invoke: *"read and implement research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md"*. This file stays as the state record for the Phase 0–6 ladder and is not a second driver.
+
 **Invoke in a NEW session:** *"read and implement research/workflow_sep2.md"*
 
 > ⭐ **2026-09-04 night — the ECB dd-form ladder now runs AUTONOMOUSLY:** launch `claude --agent ladder-orchestrator` with `research/ecb_ladder_2026-09-02/NEXT_SESSION_PROMPT_AUTONOMOUS_PHASES_3_6.md` (re-entrant; Phases 3–6; provisional rulings under its §B; commits authorised by its §D.4). This file stays the state record (§1) and the rules (§5–§9).

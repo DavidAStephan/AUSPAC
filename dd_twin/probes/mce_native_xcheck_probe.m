@@ -613,14 +613,61 @@ if E2_OK
 
         compileJointPath = fullfile(modelDir, 'mce_xcheck_joint_native.mod');
         wroteCompileCopy = false;
+        % ROW 7.5(v): snapshot the SHIPPED MCE model's endogenous names BEFORE the scratch compile
+        % overwrites the globals. Everything the leg carries across the two models is keyed on
+        % these, never on a row index.
+        peNamesOld_all = M_.endo_names;
         try
             assert(~isfile(compileJointPath), 'mce_native_xcheck_probe: refuses to overwrite %s', compileJointPath);
             fidjc = fopen(compileJointPath, 'w'); fwrite(fidjc, jointScratch); fclose(fidjc);
             wroteCompileCopy = true;
             dynare('mce_xcheck_joint_native', 'nopreprocessoroutput', 'notime');
+            % ⭐⭐⭐ ROW 7.5(v), 2026-09-12 -- WHY LEG B REFUSED AT EVERY RUN, AND IT WAS NOT THE
+            % ECONOMICS. The refusal text was
+            %   "Unable to perform assignment because the size of the left side is 377-by-402 and
+            %    the size of the right side is 376-by-402."
+            % ⛔ THAT IS A STALE SOLVE MAP, not a non-convergence. `S.a` and `S.PESTAR` were built
+            % by pf_exhibit_setup AGAINST `consumption_joint_mce` (376 endogenous). The spliced
+            % equation carries `PE_MCE_AU_IH(+2)`, a lead of depth 2, so Dynare mints ONE MORE
+            % `AUX_ENDO_LEAD_*` and the scratch model has 377 -- and pf_map_twin's own header says
+            % in terms that this map "is NOT a bijection in either direction" and that auxiliaries
+            % are numbered BY EQUATION INDEX, so a model with one more equation cannot reuse it.
+            % ⚠ THE PROBE THEN DISCLOSED THE MESSAGE AND MOVED ON, so a HARNESS defect has been
+            % reported as an economics REFUSAL at every run since. That is the class CLAUDE.md
+            % names: a tool whose failure mode is indistinguishable from the result it reports.
+            % ⇒ REBUILD THE MAP AGAINST THE MODEL ACTUALLY COMPILED, exactly as pf_exhibit_setup
+            % does, and re-derive the terminal pin's INDICES from the new `a.ipe` -- which is why
+            % PESTAR is carried by NAME here rather than by position.
+            aB = pf_map_twin(S.enames, S.xnames, S.init, S.last, S.a.Binit, S.a.Xall, ...
+                             [S.ishk(:); S.ibs(:)], S.shock);
+            % PE* by NAME: the PE state set is the same six hosts in both models, but their ROW
+            % INDICES move with the equation count. A positional copy would silently pin the wrong
+            % state -- the 100x-class error one category over.
+            peNamesOld = peNamesOld_all(S.a.ipe);
+            peB = zeros(numel(aB.ipe), 1);
+            nmScratch = M_.endo_names;
+            for ii = 1:numel(aB.ipe)
+                jj = find(strcmp(peNamesOld, nmScratch{aB.ipe(ii)}), 1);
+                assert(~isempty(jj), ['mce_native_xcheck_probe: LEG B PE state %s has no ' ...
+                       'counterpart in the shipped MCE map -- the terminal pin cannot be carried'], ...
+                       nmScratch{aB.ipe(ii)});
+                peB(ii) = S.PESTAR(jj);
+            end
+            % the guess must be widened to the scratch model's endogenous set, again BY NAME; the
+            % one new auxiliary starts at its led variable's own path (pf_solve_twin's own 'flat'
+            % terminal convention, applied to the whole path rather than just the last column).
+            guessB = zeros(M_.endo_nbr, size(S.oo2T0.endo_simul, 2));
+            for ii = 1:M_.endo_nbr
+                jj = find(strcmp(peNamesOld_all, nmScratch{ii}), 1);
+                if ~isempty(jj), guessB(ii, :) = S.oo2T0.endo_simul(jj, :); end
+            end
+            frep(['  ROW 7.5(v): map REBUILT against the scratch model -- endo %d (shipped MCE) ' ...
+                  '-> %d (scratch); %d PE state(s) carried BY NAME; %d of %d guess rows matched ' ...
+                  'by name, the rest left at zero\n'], numel(peNamesOld_all), M_.endo_nbr, ...
+                 numel(peB), sum(any(guessB ~= 0, 2)), M_.endo_nbr);
             options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-            bB = struct('tolmode','relative','auxinit',true,'termPE',S.PESTAR,'guess',S.oo2T0.endo_simul,'shock',true);
-            [ooB, dB] = pf_solve_twin(Tn, S.a, bB);
+            bB = struct('tolmode','relative','auxinit',true,'termPE',peB,'guess',guessB,'shock',true);
+            [ooB, dB] = pf_solve_twin(Tn, aB, bB);
             if dB.ok
                 nmB = M_.endo_names;
                 ihIdx = find(strcmp(nmB, 'AU_IH'), 1);

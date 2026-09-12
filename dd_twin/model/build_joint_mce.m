@@ -72,6 +72,18 @@ FIN_DEFAULT = false;  % OFF until rb3a_probe PASSES (DECISION_RULE §3 K-ladder)
 % still falling at 0.149 by Q392, and AU_PQ_TARGET's four-window drift spread is 1.51 against
 % 0.00-0.05 for the other five hosts. A PF solve needs a constant asymptotic drift to pin its
 % terminal condition; that host has none.
+% ⚠⚠ [superseded 2026-09-12, ledger row 7.5(iii)] THE TWO SPREADS IN THE SENTENCE ABOVE ARE THE
+% 2026-08-30 MEASUREMENT AND BOTH ARE STALE. They are kept because they are the evidence the
+% ANCHOR_DEFAULT decision was taken on and a historical record is not edited (CLAUDE.md) — but a
+% reader must not carry them forward as the live state. LIVE, read from
+% `dd_twin/probes/pf_phase2_report.txt`'s own four-window table (Q52-100 / Q152-200 / Q252-300 /
+% Q348-396) rather than typed: AU_PQ_TARGET's spread is **0.11**, not 1.51, and the other five
+% hosts run **0.00-0.13**, not 0.00-0.05 — so AU_PQ_TARGET is no longer the outlier the sentence
+% describes; at this vintage it sits INSIDE the range of its peers. The decomposition in the same
+% table shows why: AU_PQ_O, its trending half, tracks it at 0.11 while AU_PQ_HAT, its gap half,
+% carries the 4.51. ⚖ THE DECISION IS NOT RE-OPENED HERE and ANCHOR_DEFAULT is untouched: this
+% row is a disclosure, and whether a 0.11 spread still warrants the override is a measurement a
+% Phase-10 row (10.2, the anchor under MCE) is scoped to take.
 % ⚠ PRODUCTION IS NOT THEREBY WRONG. omega = 0.30 is its estimated de-anchoring weight and is
 % harmless in a BACKWARD STOCHASTIC solve, where a slow loop never gets 400 quarters to run. It
 % is the deterministic FORWARD solve that exposes it -- which is the twin's whole purpose.
@@ -187,14 +199,33 @@ if opts.fin
     tkH = regexp(rep, 'H = (\d+) quarters', 'tokens', 'once');
     assert(~isempty(tkH), 'build_joint_mce: the EH horizon H is not in financial_block_report.txt');
     fin.H = str2double(tkH{1});
-    pat = '^\s*AU_I10Y_GAP\s*=\s*au_i10y_i0\*AU_I_GAP\+au_i10y_i1\*AU_I_GAP\(-1\)\+res_AU_I10Y;\s*$';
+    % ⭐⭐⭐ ROW 7.6 (2026-09-12): THE ANCHOR CARRIES THE TERM-PREMIUM TERM AND SO DOES THE
+    % REWRITE. Row 7.6 landed `+AU_TP_GAP` in financial.mod's backward AU_I10Y_GAP (production's
+    % own `i_10y_eh = pv_i + tp + cp_gap`, au_pac.mod:2833), which moved this exact-match anchor.
+    % ⛔ THE ASSERT BELOW FIRED AND THAT IS THE GUARD WORKING: it refused to rewrite a line whose
+    %    shape it no longer recognised rather than silently matching something else. The fix is
+    %    the anchor and the replacement, not the assert.
+    % ⚖ AND THE PREMIUM MUST SURVIVE THE REWRITE. What Form A replaces is the PERCEIVED-AR
+    %    approximation to `pv_i` -- the expected-policy-path half -- with the model-consistent
+    %    EH average. The term premium is a SEPARATE additive term in production's own identity and
+    %    is VAR/exogenous in all three regimes by the driver's own bounding device (C). Dropping
+    %    it here would make the forward 10-y regime-INCONSISTENT with the backward one and would
+    %    silently disable the `eps_tp` arm under HY and MCE -- which is exactly what the first
+    %    L50A class table showed: every HY `eps_tp` leg reading +0.0000 because the hybrid model
+    %    in that run predated the term.
+    % The anchor accepts BOTH shapes so this generator still runs against a pre-7.6 block.
+    pat = ['^\s*AU_I10Y_GAP\s*=\s*au_i10y_i0\*AU_I_GAP\+au_i10y_i1\*AU_I_GAP\(-1\)' ...
+           '(\+AU_TP_GAP)?\+res_AU_I10Y;\s*$'];
     hit = find(~cellfun(@isempty, regexp(lines, pat, 'once')));
     assert(numel(hit) == 1, ...
         'build_joint_mce: expected exactly one perceived-law AU_I10Y_GAP equation, found %d — the block shape has moved', numel(hit));
+    has_tp = ~isempty(regexp(lines{hit}, 'AU_TP_GAP', 'once'));
     terms = cell(1, fin.H);
     terms{1} = 'AU_I_GAP';
     for h = 1:fin.H-1, terms{h+1} = sprintf('AU_I_GAP(+%d)', h); end
-    fin.eq = sprintf('\tAU_I10Y_GAP =  (1/%d)*(%s)+res_AU_I10Y;', fin.H, strjoin(terms, '+'));
+    tptail = '';
+    if has_tp, tptail = '+AU_TP_GAP'; end
+    fin.eq = sprintf('\tAU_I10Y_GAP =  (1/%d)*(%s)%s+res_AU_I10Y;', fin.H, strjoin(terms, '+'), tptail);
     lines{hit} = fin.eq;
     fin.line = hit;
     assert(~contains(fin.eq, 'au_i10y_'), 'build_joint_mce: the perceived EH weights survived the rewrite');

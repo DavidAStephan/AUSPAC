@@ -213,7 +213,10 @@ def parse_bands():
         f = [x.strip() for x in l.split('|')]
         if len(f) < 5 or not f[0].startswith('eps_'):
             continue
-        b[(f[0], f[1])] = (f[2], f[3], f[4])
+        # ⭐ ROW 7.1 (2026-09-12): class_bands.txt v2 inserts a SIGN column as field 5 and pushes
+        # the SOURCE text to field 6. `f[-1]` is the source in v1 AND in v2, so this reader is
+        # correct across the format change and stays correct if a further column is appended.
+        b[(f[0], f[1])] = (f[2], f[3], f[-1])
     return b
 
 

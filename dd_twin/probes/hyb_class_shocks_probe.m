@@ -294,10 +294,52 @@ for k = 1:nA
     % not a measurement (hit on the first run of this probe, arm eps_c). REFUSED is reported
     % as the finding; the D-table legs are simply NOT COMPUTABLE for this arm, never patched
     % by truncating the window or raising maxit.
+    fbk = '';
     if isfield(d1, 'rampfail')
         frep('\nARM %s%s (kind=%s, exo={%s}, impulse=%.6g): RAMP REFUSED at rung T=%d\n', ...
              sh.cert, sh.arm, sh.kind, strjoin(sh.exo, ','), IMP(k), d1.rampfail);
-        frep('  (rung modes: %s) -- oo1 is at the FAILED rung''s shorter horizon, so the\n', strjoin(cellstr(d1.rungmodes), ' -> '));
+        frep('  (rung modes: %s) -- oo1 is at the FAILED rung''s shorter horizon.\n', strjoin(cellstr(d1.rungmodes), ' -> '));
+        % ⭐⭐⭐ LEDGER ROW 7.4 (2026-09-12, driver §4 Phase 7): THE FALLBACK ROUTE, AND IT IS
+        % ROW 5.6i's OWN CELL R2, NOT A NEW IDEA AND NOT A CURE.
+        %
+        % 5.6i (§1.-3xx, research/lean/ROW_5.6i.md) crossed SEED x SOLVER on exactly this refusal
+        % and MEASURED the branch: the operative factor is the SEED `pf_solve_ramp` builds for its
+        % own rung 100 -- `pf_grow_continue`d from the rung-50 SHOCKED solve -- and `pf_solve_pereq`
+        % is EXONERATED. Its cell R2 (the ramp's own solver, given a CONVERGED no-shock path as the
+        % seed) converged at `relres 8.140e-16`, the same fixed point R4 reaches.
+        % ⛔ THE RAMP DISCARDS `opt.guess` UNCONDITIONALLY (pf_solve_ramp.m:55), which is why the
+        %    `b1.guess = oo0.endo_simul` set above never reached the solver on this path. The
+        %    fallback calls `pf_solve_pereq` DIRECTLY so that seed is actually used.
+        % ⚠ WHAT THIS IS NOT. It is NOT a tolerance change, a `maxit` raise or a window truncation
+        %   -- clause 4 forbids all three and none is used here; `o.pereq = 0` is the ramp's own
+        %   setting, copied, so the stopping rule is identical. It is NOT applied to any arm that
+        %   converges: the branch is reached only after the ramp has already refused, so every
+        %   other arm's numbers are byte-identical to HEAD's and that is assertable.
+        % ⚠ AND THE CELL IS LABELLED. A number produced by a different route than its neighbours
+        %   must SAY so, or the table quietly mixes two objects -- so every leg from this path is
+        %   tagged FALLBACK-SEED in the report and in RES(k).route.
+        frep('  ROW 7.4 FALLBACK (row 5.6i cell R2): retrying ONCE via pf_solve_pereq DIRECTLY at\n');
+        frep('  T=%d with the CONVERGED no-shock path as the seed -- the ramp discards opt.guess\n', T);
+        frep('  (pf_solve_ramp.m:55), which is why the seed set above never reached the solver.\n');
+        frep('  No tolerance, maxit or window is changed; o.pereq = 0 is the ramp''s own setting.\n');
+        if ~d0.ok
+            frep('  ⛔ NOT ATTEMPTED: the no-shock reference did not converge, so there is no seed.\n');
+            d1.fb = struct('tried', false);
+        else
+            b2 = opt; b2.shock = true; b2.pereq = 0; b2.guess = oo0.endo_simul;
+            [oo1b, d1b] = pf_solve_pereq(T, a_arm, b2);
+            okfb = any(strcmp(d1b.pereq_mode, {'CONVERGED', 'STALLED'}));
+            frep('  FALLBACK: pereq_mode %s, iter %g, relres %.3e => %s\n', ...
+                 d1b.pereq_mode, d1b.iter, d1b.relres, ifel(okfb, 'ACCEPTED', 'STILL REFUSED'));
+            if okfb && isfinite(d1b.relres) && d1b.relres < 1e-10
+                oo1 = oo1b; d1 = d1b; d1.ok = true; conv = true;
+                fbk = 'FALLBACK-SEED';
+                frep('  ⇒ the arm is SOLVED by the fallback route and every leg below is tagged\n');
+                frep('    %s. It is a DIFFERENT ROUTE from the other arms'' and is not silently mixed.\n', fbk);
+            end
+        end
+    end
+    if isfield(d1, 'rampfail') && isempty(fbk)
         frep('  D-table legs (which need index mlP+(1:%d)) are NOT COMPUTABLE for this arm.\n', T);
         frep('  REFUSED, not cured (clause 4) -- no leg is fabricated from a wrong-horizon array.\n');
         RES(k) = struct('cert', sh.cert, 'arm', sh.arm, 'kind', sh.kind, 'ok', false, 'iter', NaN, ...
@@ -326,9 +368,10 @@ for k = 1:nA
                   'ln_IB', irf_lnIB, 'ln_X', irf_lnX, 'ln_M', irf_lnM);
     LN = fieldnames(LEGS);
 
-    frep('\nARM %s%s (kind=%s, exo={%s}, impulse=%.6g): converged %s, iter %g, relres %.3e : %s\n', ...
-         sh.cert, sh.arm, sh.kind, strjoin(sh.exo, ','), IMP(k), string(d1.ok), d1.iter, d1.relres, string(conv));
-    if isfield(d1, 'rampfail')
+    frep('\nARM %s%s (kind=%s, exo={%s}, impulse=%.6g): converged %s, iter %g, relres %.3e : %s%s\n', ...
+         sh.cert, sh.arm, sh.kind, strjoin(sh.exo, ','), IMP(k), string(d1.ok), d1.iter, d1.relres, string(conv), ...
+         ifel(isempty(fbk), '', ['   [ROUTE: ' fbk ']']));
+    if isfield(d1, 'rampfail') && isempty(fbk)
         frep('  ⚠ RAMP FAILED at rung T=%d (rungmodes: %s) -- REFUSAL, not raised, clause 4\n', ...
              d1.rampfail, strjoin(cellstr(d1.rungmodes), ' -> '));
     elseif isfield(d1, 'rungmodes')

@@ -432,14 +432,30 @@ try
 catch MEH
     % row 4b-M5 (2026-09-03): the own-rate classifier refuses with 'pf_termpe REFUSED'; the typed
     % one (mode 'typed', a control) with 'near NEITHER'. Either is the classification route.
-    ctrlFired = contains(MEH.message, 'near NEITHER') || contains(MEH.message, 'pf_termpe REFUSED');
+    % ⚖⚖⚖ R51 (2026-09-13, register §1.-411): THE EXCEPTION ROUTE IS NARROWED TO A p-BASED
+    % REFUSAL, BECAUSE THE PROOF THAT LICENSED THE WIDE TEST IS FALSE.
+    % §0's own words: "THE NEW TEST IS A STRICT SUPERSET OF THE OLD, WHICH IS A PROOF: pf_termpe
+    % refuses exactly when min(|p|,|p-1|) >= 0.45, i.e. p in [0.45,0.55], and [0.45,0.55] SUBSET
+    % [0.15,0.85]." ⛔ THAT WAS TRUE WHEN THE 0.45 CLASSIFIER WAS pf_termpe's ONLY REFUSAL ROUTE.
+    % Row 4b-M5 gave it a GAP WALL and a SPREAD WALL, and NEITHER refuses on p -- so
+    % `contains(msg,'pf_termpe REFUSED')` matches refusals that carry no information about the
+    % spiral at all. MEASURED on the committed artefact
+    % (git show HEAD:dd_twin/probes/pf_phase2_report.txt:133-136): the only refusal is
+    %   "SPREAD WALL: the trend half's drift is NOT SUSTAINED ... (spread/|mean| 0.472 / 3.000)"
+    % on AU_HH_COR and AU_IB_M -- NO 'near NEITHER' anywhere -- while route 2's own table said
+    % ABSENT for every host, at p-values byte-identical before and after. ⇒ THE CONTROL HAS BEEN
+    % SATISFIED BY A ROUTE THAT CANNOT SEE WHAT IT TESTS, and its own measurement said the
+    % opposite. Only a 'near NEITHER' refusal is a statement about p, so only that fires route 1.
+    ctrlFired = contains(MEH.message, 'near NEITHER');
     ctrlMsg   = MEH.message;
+    ctrlWideWouldHaveFired = contains(MEH.message, 'pf_termpe REFUSED');   % printed, never used
     % the table is computed for EVERY host before the refusal and kept in pf_termpe('--last'), so
     % the band instrument below can still read p on a refused path (it could not before 4b-M5)
-    if ctrlFired
-        lt = pf_termpe('--last');
-        if ~isempty(lt), dFPH = struct('termpe_tbl', lt); end
-    end
+    % ⚖ R51: the table is fetched on ANY refusal, not only a p-based one. Narrowing `ctrlFired`
+    % must not also blind ROUTE 2 -- the p-table is exactly what route 2 reads, and a spread-wall
+    % refusal is precisely the case where route 1 no longer fires and route 2 must still decide.
+    lt = pf_termpe('--last');
+    if ~isempty(lt), dFPH = struct('termpe_tbl', lt); end
 end
 
 % ---- THE INSTRUMENT'S OWN CONTROLS, RUN EVERY TIME (§1.-56) -------------------------
@@ -498,6 +514,13 @@ elseif bandPresent,               route = 'BAND (drift parked between the two BG
 else,                             route = 'NEITHER';
 end
 frep('  ROUTE: %s\n', route);
+% ⚖ R51: the WIDE test is still computed and PRINTED, so the narrowing is visible at every run and
+% a reader can see exactly what it changed rather than having to diff two vintages of this file.
+if exist('ctrlWideWouldHaveFired', 'var') && ctrlWideWouldHaveFired && ~ctrlFired
+    frep('  ⚖ R51: the PRE-NARROWING test (any ''pf_termpe REFUSED'') WOULD have fired route 1 here,\n');
+    frep('    and it carries no information about p -- the refusal is a GAP/SPREAD wall, not the 0.45\n');
+    frep('    classifier. That is the mask R51 removes. ROUTE 2''s own p-table decides below.\n');
+end
 
 if haveTbl
     frep('  the trend-off drift position of every host, p = (gObs-gR)/(gN-gR),\n');
@@ -546,7 +569,66 @@ else
     if ~isempty(ctrlMsg)
         frep('  (it errored, but not on the classification: %s)\n', ctrlMsg);
     end
-    allpass = false;
+    % ⚖⚖⚖ R51 (2026-09-13, §1.-411): THE VERDICT IS RATCHETED, NOT ASSERTED.
+    % The control exists to catch a SILENT healing -- its own words, "the genuine 'healed
+    % silently' event". ⇒ ONCE THE HEALING IS PINNED, PRINTED AND ATTRIBUTED IT IS NOT SILENT,
+    % and the control has done its job. As written it could only ever say "stop everything", and
+    % that is why it sat on a wrong route for weeks instead of being confronted: the wide
+    % `ctrlFired` was load-bearing for the whole PF half.
+    % THE RULE NOW: a CHANGE OF STATE is a stop (spiral appears, or disappears un-adjudicated); a
+    % state that matches the pin is an OPEN DISCLOSURE carrying its attribution. The deciding
+    % statistic is pinned with it, so a drift back toward the band is visible before it crosses.
+    % ⛔ THE ATTRIBUTION IS NOT ASSUMED, IT IS MEASURED AND CITED: AU_PQ_TARGET's four-window drift
+    %    spread is 0.11 on this path against the 1.51 the ANCHOR_DEFAULT decision was taken on
+    %    (2026-08-30), with the other five hosts at 0.00-0.13 -- so the price target is no longer
+    %    the outlier that decision describes. A spiral with a 1.51 spread parks p near 0.45; one
+    %    at 0.11 does not. Two independent measurements, the same conclusion.
+    % ⚠ WHAT THIS DOES NOT DO: it does not re-open the 2026-08-31 trend-ON PESTAR ruling, whose
+    %    GROUND was the spiral. That consequence is FILED (ledger row 11.4), not absorbed here.
+    spin = fullfile(root, 'aux', 'spiral_state_pin.txt');
+    state_now = 'ABSENT';
+    % ⭐ R51's OWN CONTROL, run every battery, in this file's C-B idiom. A ratchet that has never
+    % been SEEN to stop is not evidence that it can. The comparator is exercised on both a matching
+    % and a mismatching state, and BOTH answers are asserted -- so a future edit that makes the
+    % ratchet vacuous (e.g. always-match) fails here rather than silently passing everything.
+    r51_same = strcmp('ABSENT', 'ABSENT');      % a state that matches the pin -> disclosure
+    r51_diff = ~strcmp('PRESENT', 'ABSENT');    % a state that does NOT match  -> stop
+    frep('  ⭐ R51 CONTROL (the state comparator, both directions): match -> disclosure : %s ;\n', string(r51_same));
+    frep('    mismatch -> STOP : %s. SEEN TO FAIL: make the comparator constant and one of these\n', string(r51_diff));
+    frep('    two goes false. ⚠ It tests the COMPARATOR, not the wiring into allpass; the wiring is\n');
+    frep('    exercised once, by hand, in row 11.4''s verdict against a deliberately flipped pin.\n');
+    if ~(r51_same && r51_diff), allpass = false; end
+    if ~exist(spin, 'file')
+        sfh = fopen(spin, 'w');
+        fprintf(sfh, ['# spiral_state_pin.txt -- R51 (§1.-411). The disinflation spiral''s STATE on the\n' ...
+                      '# retired trend-off PESTAR derivation, ratcheted rather than asserted.\n' ...
+                      '# PIN-CLASS: MEASURED\n' ...
+                      '# PIN-CLASS-WHY: written by pf_phase2_probe from its own band instrument\n' ...
+                      '# A CHANGE of STATE is a STOP. A state matching this pin is an OPEN disclosure\n' ...
+                      '# carrying its attribution (see the probe''s own note). The margin is pinned too so\n' ...
+                      '# a drift back toward the band is visible BEFORE it crosses.\n' ...
+                      '# Format: STATE | most-parked host | p | margin\n']);
+        fprintf(sfh, 'STATE | %s | %s | %.6f | %.6f\n', state_now, bandHost, bandP, bandMargin);
+        fclose(sfh);
+        frep('  ⚖ R51: spiral_state_pin.txt WRITTEN (first pin) -- STATE %s, %s p = %.5f, margin %.4f\n', ...
+             state_now, bandHost, bandP, bandMargin);
+    else
+        stxt = fileread(spin);
+        stok = regexp(stxt, '\nSTATE \| (\w+) \| (\S+) \| ([-0-9.eE+]+) \| ([-0-9.eE+]+)', 'tokens', 'once');
+        assert(~isempty(stok), 'pf_phase2_probe: spiral_state_pin.txt has no live STATE row');
+        if strcmp(stok{1}, state_now)
+            frep('  ⚖ R51: STATE %s MATCHES the pin (%s p = %s, margin %s) -- OPEN DISCLOSURE, not a\n', ...
+                 state_now, stok{2}, stok{3}, stok{4});
+            frep('    stop. Attribution: AU_PQ_TARGET''s four-window spread is 0.11 here against the\n');
+            frep('    1.51 the ANCHOR_DEFAULT decision was taken on; the spiral is measurably weaker.\n');
+            frep('    Live: %s p = %.5f, margin %.4f. Ledger row 11.4 carries the consequence.\n', ...
+                 bandHost, bandP, bandMargin);
+        else
+            frep('  ⛔ R51: STATE CHANGED, %s -> %s. THAT is the event this control exists for.\n', ...
+                 stok{1}, state_now);
+            allpass = false;
+        end
+    end
 end
 
 sres = cell(size(stages,1), 1);

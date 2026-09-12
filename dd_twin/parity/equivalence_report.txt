@@ -1,9 +1,9 @@
 dd-twin EQUIVALENCE TEST — all ten certified shocks, every leg adjudicated
 driver research/NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md; rule DECISION_RULE_P51.md (pre-registered)
-run stamp: 2026-09-11 23:28:57
+run stamp: 2026-09-13 09:41:11
 
 CERTIFIED ANCHOR: git hash-object dynare/au_pac.mod = 81152876c356c591092d579de017fe671ace2b20 ; ANCHOR HOLDS : true
-TWIN .mod: git hash-object = 3f741049191cfa8d1331e6b7c678028fa22dea42
+TWIN .mod: git hash-object = 8f25e86b928487eb6476ecb79ea35db6d4357bc0
 
 THE RULED BAND: CERTIFICATE = sign exact & |dq| <= 1 & |ln(twin/cert)| <= 0.0677 (=7 %)
                 DIAGNOSTIC  = sign exact & |dq| <= 8 & |ln(twin/cert)| <= 0.3075 (=36 %) -> NEAR(chain)
@@ -1025,6 +1025,9 @@ CLASS BANDS (ladder row 0.2) — the reference-model range per leg, D §2. WARNI
   eps_i         cpi_inflation_yy_pp@RBA  -0.25..-0.1           -0.5160 @Q13       OUTSIDE      -0.2732 @Q7        OUTSIDE  <- RBA band
   eps_i         real_exchange_rate_pct   -2.4..-0.4            -0.1281 @Q7        OUTSIDE      -1.3202 @Q8        INSIDE
   eps_g         gdp_pct                  0.855..1.24           +1.0365 @Q5        INSIDE       +0.9856 @Q5        INSIDE
+  eps_g         consumption_pct          -0.75..-0.24          -0.4922 @Q24       INSIDE       -0.6040 @Q13       INSIDE
+  eps_g         business_investment_pct  0.58..1.32            -0.7218 @Q15       OUTSIDE      -0.7040 @Q14       OUTSIDE
+  eps_g         imports_pct              0.41..1.13            +0.3814 @Q4        OUTSIDE      -0.5332 @Q15       OUTSIDE
   eps_g         exports_pct              -0.83..-0.28          -0.0176 @Q3        OUTSIDE      -0.0578 @Q19       OUTSIDE
   eps_g         cpi_inflation_yy_pp      0.147..0.445          -0.1084 @Q21       OUTSIDE      -0.0251 @Q16       OUTSIDE
   eps_g         policy_rate_ann_pp       0.22..0.28            -0.0737 @Q22       OUTSIDE      +0.2495 @Q11       INSIDE
@@ -1033,6 +1036,7 @@ CLASS BANDS (ladder row 0.2) — the reference-model range per leg, D §2. WARNI
   eps_s         gdp_pct                  -1.42..-0.3           -1.4942 @Q4        OUTSIDE      -1.2982 @Q4        INSIDE
   eps_s         consumption_pct          -0.9..0.3             -1.8403 @Q12       OUTSIDE      -0.2954 @Q6        INSIDE
   eps_s         business_investment_pct  -2.6..1.7             +3.0091 @Q17       OUTSIDE      -2.1201 @Q6        INSIDE
+  eps_s         dwelling_investment_pct  -0.65..3              -1.1687 @Q4        OUTSIDE      -1.1684 @Q4        OUTSIDE
   eps_s         exports_pct              -3.55..-2.25          -3.6348 @Q4        OUTSIDE      -3.8333 @Q4        OUTSIDE
   eps_s         imports_pct              -2.05..1.2            +1.3326 @Q24       OUTSIDE      +0.7039 @Q14       INSIDE
   eps_s         cpi_inflation_yy_pp      -0.8..-0.386          -0.7684 @Q2        INSIDE       -0.9043 @Q3        OUTSIDE
@@ -1050,7 +1054,7 @@ CLASS BANDS (ladder row 0.2) — the reference-model range per leg, D §2. WARNI
   eps_wdr       business_investment_pct  0.165..0.55           -0.2394 @Q19       OUTSIDE      +0.1454 @Q41       OUTSIDE
   eps_wdr       policy_rate_ann_pp       0.06..0.06            +0.0274 @Q17       OUTSIDE      +0.0252 @Q47       OUTSIDE
 
-  36 leg-bands read; TWIN outside 25, PRODUCTION outside 17. NO FLAG IS COMPUTED FROM THIS BLOCK.
+  40 leg-bands read; TWIN outside 28, PRODUCTION outside 20. NO FLAG IS COMPUTED FROM THIS BLOCK.
 
 
 ================================================================================

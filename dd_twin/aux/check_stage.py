@@ -76,10 +76,33 @@ def main():
         fails.append('S2: no `Clauses:` citation line')
     else:
         m = re.search(r'([0-9a-f]{8,40})', cl)
-        if not m or not live.startswith(m.group(1)):
-            fails.append('S2: clause sha %s != live %s' % (m.group(1) if m else '(none)', live[:12]))
-        else:
+        if not m:
+            fails.append('S2: clause sha (none) != live %s' % live[:12])
+        elif live.startswith(m.group(1)):
             print('  + S2 clauses cited at %s (live %s)' % (m.group(1), live[:12]))
+        else:
+            # ⭐ 2026-09-12, ledger row 7.3. STANDING_CLAUSES.md is APPEND-ONLY by its own header,
+            # and row 7.3 appended v2 to it. A prereg WRITTEN AND ADJUDICATED under v1 must not be
+            # retroactively falsified by a later append -- that would make S2 punish the very
+            # discipline it exists to enforce. So a cited sha that is a PAST VERSION of the file in
+            # git history is ACCEPTED and PRINTED AS SUCH, with the v1/v2 distinction visible.
+            # ⛔ NOT a blanket relaxation: the sha must be a real blob of THIS file that git can
+            # produce, so an invented or edited-in sha still fails, and the row's own verdict must
+            # say which clause set it was scored under.
+            hist = git('log', '--format=%H', '--follow', '--', CLAUSES).stdout.split()
+            past = []
+            for h in hist:
+                b = git('rev-parse', '%s:%s' % (h, CLAUSES)).stdout.strip()
+                if b and b not in past:
+                    past.append(b)
+            hit = [b for b in past if b.startswith(m.group(1))]
+            if hit:
+                print('  + S2 clauses cited at %s -- a PAST version of %s (live %s). ACCEPTED as a'
+                      ' prereg written under the earlier clause set; the row\'s verdict must name'
+                      ' which set it was scored under.' % (m.group(1), CLAUSES, live[:12]))
+            else:
+                fails.append('S2: clause sha %s is neither the live %s nor any version of %s in git'
+                             ' history' % (m.group(1), live[:12], CLAUSES))
 
     # ---- S1 the declared file set vs the working tree ---------------------------
     decl = [p.strip() for p in (field('Files') or '').split(',') if p.strip()]

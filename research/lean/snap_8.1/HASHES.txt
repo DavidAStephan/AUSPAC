@@ -1,0 +1,15 @@
+"dd_twin/blocks/financial.mod" 3a4dace50b65338fae9c373a27149db79f7c5338
+"dd_twin/blocks/financial.m" 15c1eb334dad7031841a2f1ef75b04a7e377740a
+# ⚠⚠ ADDED 2026-09-12 AFTER THE REVERT, AND IT IS A DEFECT IN THE SNAPSHOT CONVENTION ITSELF.
+# The two hashes above are of WORKING-TREE blobs, and `git hash-object` WITHOUT `-w` does not write
+# the object -- so at revert time neither could be retrieved with `git cat-file`. A snapshot that
+# cannot restore is not a snapshot; it is a receipt. It worked for every earlier row only because
+# their snapshots happened to equal HEAD, which is true only when the tree is committed between
+# rows -- and the human commits, so in a multi-row session it is false by construction.
+# ⇒ THE FILE BYTES ARE NOW KEPT BESIDE THE HASHES (financial.mod, financial.m in this directory).
+# The 8.1 revert was still exact and verifiably so, by reconstruction rather than restore:
+#   git checkout -- financial.mod financial.m   (back to HEAD)
+#   python3 research/ecb_ladder_2026-09-02/apply_7_6.py   (re-apply the only other row that touched it)
+# and the result hashes EQUAL to the two lines above -- printed as `✅ BIT-IDENTICAL`. That route
+# existed only because row 7.6's edit is scripted and idempotent-refusing; a hand edit would have
+# left no way back.

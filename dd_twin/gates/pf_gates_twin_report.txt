@@ -1,12 +1,12 @@
 dd-twin PF GATES — §6.5 PF half: zero-path/guess-independence, jumper reversion,
 permanent-shock I(1) parking. Register §1.-86; rule DECISION_RULE_65.md.
-run stamp: 2026-09-11 23:23:51
+run stamp: 2026-09-13 09:36:10
 
 R6: PF certifies EXISTENCE only; machinery gates, never conformance evidence.
 HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative. Trend-OFF
 baseline; T = 200 inside coarse T_valid = 520; fine-Q59 caveat disclosed.
 
-SETUP: 6 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 2 iters, last move 6.1e-15),
+SETUP: 6 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 2 iters, last move 5.0e-15),
 held fixed in every run below.
 
 W1 ZERO-PATH / GUESS-INDEPENDENCE (production R4's analogue — no steady state to
@@ -14,9 +14,9 @@ return to, so the portable content is that the no-shock solve is guess-independe
 and at the solver's floor). ⚠ RESTATED at §1.-88: a cold flat guess DIVERGES under
 the trend-ON default (measured), so the pair is two independent guess PROVENANCES
 (A = 50q ramp, B = chain via T=100), the same content on the reachable geometry:
-  ramp-A solve: converged true, rel resid 6.80e-16 | chain-B (via T=100): true, 2.85e-14
+  ramp-A solve: converged true, rel resid 7.05e-16 | chain-B (via T=100): true, 2.85e-14
   (chain-B's T=100 warm seed: converged true, rel resid 3.14e-14 — P63: printed so a seed failure is not read as a grown-solve failure)
-  worst relative A-vs-B deviation over Q1-100 = 1.427e-13 (wall 1e-8) : true
+  worst relative A-vs-B deviation over Q1-100 = 1.247e-13 (wall 1e-8) : true
   (pf_blip CONTROL G measured 3.6e-13 pp on this construction at rung level)
 
 W2 JUMPER REVERSION — the ten PE_MCE states under the transitory +100bp monetary
@@ -105,7 +105,7 @@ AU_PCOM_L is the twin's driftless-RW I(1) accumulator, §1.-82 = production pcom
     d(AU_Q_NM_DEM_L)                 8.630e-06     5.908e-06     1.817e-06     0.211
     au_w_qn_nm*d(AU_QN_NM_L)         7.971e-07     -3.802e-06    5.972e-08     0.075
     d(AU_YHAT_NM_DEM)                7.832e-06     9.710e-06     1.758e-06     0.224
-    CONTROL (the identity itself): max |dev(AU_YHAT_NM_DEM) - sum of terms| = 1.256e-15
+    CONTROL (the identity itself): max |dev(AU_YHAT_NM_DEM) - sum of terms| = 1.475e-15
     NEGATIVE CONTROL (au_w_qn_nm forced to 1.0): residual = 1.972e-04 -- MUST be >> the
       line above, or the identity test has no power and neither does the split.
     au_theta_dem = 0.0 (LOCKED, Check A / §1.-220) -- the demand EC leg is INERT here
@@ -131,7 +131,7 @@ AU_PCOM_L is the twin's driftless-RW I(1) accumulator, §1.-82 = production pcom
     IMPORTS -phi_msub*w_m*(dln_m-absorp) -1.365e-05    -2.873e-06    -5.612e-07    0.041
     theta_dem leg (LOCKED at 0)        -0.000e+00    -0.000e+00    -0.000e+00    NaN
     = d(AU_Q_NM_DEM_L) (the flow)      8.630e-06     5.908e-06     1.817e-06     0.211
-    CONTROL (the identity itself): max |d(dev AU_Q_NM_DEM_L) - sum of legs| = 6.791e-15
+    CONTROL (the identity itself): max |d(dev AU_Q_NM_DEM_L) - sum of legs| = 6.762e-15
     NEGATIVE CONTROL (IMPORTS leg dropped): residual = 4.566e-05 -- MUST be >> the line
       above, or the leg decomposition has no power.
     ⭑ A leg whose Q190 is at the solver floor has DIED and is innocent. The leg still
@@ -155,7 +155,7 @@ AU_PCOM_L is the twin's driftless-RW I(1) accumulator, §1.-82 = production pcom
     RAW dev(log AU_IB) total for scale 2.194e-02     2.208e-02     2.237e-02     1.019
     RAW dev(log AU_IB_M) mining        9.392e-02     9.482e-02     9.482e-02     1.010
     RAW dev(AU_Q_NM_DEM_L) target      2.500e-03     2.845e-03     3.178e-03     1.271
-    CONTROL (CES reconstruction): max |recon - dev(AU_QN_NM_L)| = 3.553e-15
+    CONTROL (CES reconstruction): max |recon - dev(AU_QN_NM_L)| = 4.441e-15
     NEGATIVE CONTROL (au_ces_alpha forced to 0.5): residual = 1.427e-04 -- MUST be >> the
       line above, or the reconstruction is not reading the CES at all.
     au_ces_alpha = 0.3500  au_ces_sigma = 0.5366  au_kappa_xq = 0.2400  au_chi_wdrcap = 1.0

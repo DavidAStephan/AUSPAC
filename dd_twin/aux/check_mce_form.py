@@ -47,6 +47,13 @@ SIDECAR = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_mce.PRODUCER
 
 FORM_A_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=\s*\(1/\d+\)\*\(', re.M)
 FIN_OFF_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=\s*au_i10y_i0\*AU_I_GAP', re.M)
+# ⭐ ROW 7.6 (2026-09-12): the term-premium term. Production's identity is
+# `i_10y_eh = pv_i + tp + cp_gap` (au_pac.mod:2833); the twin carried the pv_i analogue ALONE
+# until 7.6 added `+AU_TP_GAP` to the backward law and build_joint_mce.m carried it through the
+# Form-A rewrite. The two FORM patterns above key on the LEFT of the line (the pv_i half, which
+# is what distinguishes fin-ON from fin-OFF) and are unaffected; this pattern exists so the
+# premium's PRESENCE can be reported beside the form rather than going unmentioned.
+TP_TERM_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=.*\+AU_TP_GAP\+res_AU_I10Y;', re.M)
 ANCHOR_LINE_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=.*$', re.M)
 FIN_DEFAULT_PAT = re.compile(r'FIN_DEFAULT\s*=\s*(true|false)\s*;')
 
@@ -201,6 +208,8 @@ def main():
         print(f"  on-disk AU_I10Y_GAP line : {hline_m.group(0).strip() if hline_m else '(not found)'}")
         if FORM_A_PAT.search(htxt):
             print('  + S4a PASS: AU_I10Y_GAP matches FORM_A_PAT (the Form-A EH average)')
+            print('    ROW 7.6 term premium (+AU_TP_GAP) present in the hybrid law : %s'
+                  % bool(TP_TERM_PAT.search(htxt)))
         else:
             s4_fail = True
             s4_reasons.append('S4a FAIL: AU_I10Y_GAP does not match FORM_A_PAT.')

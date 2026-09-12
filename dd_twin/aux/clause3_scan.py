@@ -261,6 +261,94 @@ def _peak(s):
         return (s or '?').strip() or '?'
 
 
+
+# ============================================================================== CLAUSE 3' (v2)
+# ⭐⭐⭐ 2026-09-12, ledger row 7.3, register §1.-405. STANDING_CLAUSES.md v2 replaces clause 3's
+# PRODUCTION-CERTIFICATE sign test with a CLASS-CONSENSUS one. Everything above this line still
+# runs and still prints -- it is the production-parity DISCLOSURE (clause 2's class) and the
+# evidence trail for six reverts -- but it no longer decides. `res['kills']` is now computed HERE.
+#
+# ⛔ WHY THE OLD MACHINERY IS KEPT AND NOT DELETED. CLAUDE.md: "a superseded tool that still runs
+#    is a hazard; one that checks itself against the authoritative artefact is not." The R8 block,
+#    the FRAGILE/lobe machinery and the §1.-299 refinement were all QUALIFICATIONS OF THE CLAUSE
+#    BEING REPLACED. Deleting them would make §1.-321, §1.-369, §1.-378, §1.-385, §1.-394 and
+#    §1.-396 unreadable. They are demoted to disclosure, in place, with this paragraph beside them.
+
+CLASS_BANDS = os.path.join(ROOT, 'parity', 'class_bands.txt')
+
+
+def class_signs():
+    """(shock, leg) -> (SIGN, n1, source) from class_bands.txt v2's SIGN column AND its #SIGN block.
+
+    ⛔ READ, never typed, and the file is the SAME one check_three_regime.py's D3 reads, so the
+    stage gate and the scoreboard cannot disagree about what the class says.
+    """
+    out = {}
+    try:
+        txt = open(CLASS_BANDS, encoding='utf-8').read()
+    except OSError:
+        return out
+    for l in txt.split('\n'):
+        t = l.strip()
+        if t.startswith('#SIGN '):
+            fs = [x.strip() for x in t[len('#SIGN '):].split('|')]
+            if len(fs) >= 3:
+                out.setdefault((fs[0], fs[1]), (fs[2], 'n=1' in fs[-1], 'sign-only'))
+            continue
+        if not t or t.startswith('#'):
+            continue
+        fs = [x.strip() for x in t.split('|')]
+        if len(fs) < 6 or not fs[0].startswith('eps_'):
+            continue
+        base = re.sub(r'@.*$', '', fs[1])
+        out[(fs[0], base)] = (fs[4], 'n=1' in fs[-1], 'band')
+    return out
+
+
+def scan_class_sign(OLD, NEW, CS):
+    """Clause 3': KILL only where the class AGREEs on a sign and THE STAGE LOSES IT.
+
+    A sign the twin NEVER had is a standing OPEN disclosure, not a kill the next unrelated stage
+    inherits -- otherwise every row after the first would die on somebody else's leg.
+    """
+    kills, lost, standing, split, lobe = [], [], [], 0, []
+    for k in sorted(set(OLD) & set(NEW)):
+        want, n1, src = CS.get(k, (None, False, None))
+        if want not in ('AGREE+', 'AGREE-'):
+            if want is not None:
+                split += 1
+            continue
+        vo, vn = f(OLD[k]['reported'], 0.0), f(NEW[k]['reported'], 0.0)
+        if _both_negligible(OLD[k], NEW[k]):
+            continue                      # clause 3' item 3: a flip between two rounding errors
+        ok_o = (vo > 0) == (want == 'AGREE+') if vo else True
+        ok_n = (vn > 0) == (want == 'AGREE+') if vn else True
+        if ok_n:
+            continue
+        row = (k, want, vo, vn, n1, src)
+        if ok_o:
+            # ⚖⚖ R50 (2026-09-13, §1.-409): THE LOBE RULE, the same test check_three_regime.py's D3
+            # applies, on the same KNIFE, so the stage gate and the scoreboard cannot disagree.
+            # Clause 3′ tests the sign of the ARGMAX OF |·|; on a biphasic path that extremum can
+            # cross lobes while the path barely moves. The OLD clause 3 had explicit lobe machinery
+            # for this and 3′ inherited the sign test without it (§1.-165, §1.-299).
+            # MEASURED by two independent rows on one cell: HY eps_s/policy_rate_ann_pp goes
+            # −0.2042 @Q9 → +0.2077/+0.2091 @Q29 — twenty quarters, ≤ 2.4 % of magnitude.
+            # A loss is LOBE-CROSSING (pinned OPEN, not a kill) when the magnitudes are within
+            # KNIFE **and** the argmax quarter moved. Same quarter, or magnitudes outside KNIFE,
+            # is a real flip and stays a kill.
+            qo, qn = f(OLD[k].get('reported_q')), f(NEW[k].get('reported_q'))
+            ratio = (min(abs(vo), abs(vn)) / max(abs(vo), abs(vn))) if (vo and vn) else 0.0
+            moved = (qo is not None and qn is not None and qo != qn)
+            if ratio >= KNIFE and moved:
+                lobe.append(row + (ratio, qo, qn))
+            else:
+                lost.append(row); kills.append(k)
+        else:
+            standing.append(row)
+    return kills, lost, standing, split, lobe
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ref', default='HEAD')
@@ -332,11 +420,45 @@ def main():
             print('    %-13s %-24s t1b_sign_ok %s -> %s  label %-14s twin_at_cert_peak %s -> %s'
                   % (sh, lg, o['t1b_sign_ok'], n['t1b_sign_ok'], (n['t1_label'] or '(none)').strip(),
                      _peak(o['twin_at_cert_peak']), _peak(n['twin_at_cert_peak'])))
-    kills = res['kills']
+    # ------------------------------------------------------------------- CLAUSE 3' (the KILL)
+    CS = class_signs()
+    ckills, lost, standing, nsplit, lobe = scan_class_sign(OLD, NEW, CS)
     print('')
-    print('CLAUSE 3: %s' % ('PASS -- no kill' if not kills else
-                            'KILL (%d): %s' % (len(kills), ', '.join('%s/%s' % k for k in kills))))
-    return 1 if kills else 0
+    print("  ⭐ CLAUSE 3' -- THE SIGN TEST AGAINST THE CLASS CONSENSUS (STANDING_CLAUSES.md v2,")
+    print("     §1.-405). %d leg(s) carry a class AGREE sign; %d are SPLIT/NA and are WARNINGS only."
+          % (len([1 for k in set(OLD) & set(NEW)
+                  if CS.get(k, (None,))[0] in ('AGREE+', 'AGREE-')]), nsplit))
+    if not CS:
+        print('     ⛔ class_bands.txt UNREADABLE -- clause 3\' is NOT MEASURED, never "not tripped".')
+    for (k, want, vo, vn, n1, src) in lost:
+        print('     ⛔ KILL  %-13s %-24s class %s%s [%s]: %+.6g -> %+.6g  THE STAGE LOST THE SIGN'
+              % (k[0], k[1], want, '  (n=1: a consensus of ONE model)' if n1 else '', src, vo, vn))
+    for (k, want, vo, vn, n1, src, ratio, qo, qn) in lobe:
+        print('     ~ LOBE  %-13s %-24s class %s%s [%s]: %+.6g @Q%s -> %+.6g @Q%s'
+              % (k[0], k[1], want, '  (n=1)' if n1 else '', src, vo, qo, vn, qn))
+        print('             ⚖ R50 LOBE-CROSSING, NOT A KILL: magnitudes within KNIFE %.2f (ratio'
+              ' %.4f) and the argmax MOVED. Pinned OPEN; adjudication owed.' % (KNIFE, ratio))
+    for (k, want, vo, vn, n1, src) in standing:
+        print('     o OPEN  %-13s %-24s class %s%s [%s]: %+.6g -> %+.6g  standing, NOT this stage\'s'
+              % (k[0], k[1], want, '  (n=1)' if n1 else '', src, vo, vn))
+    if not lost and not standing and not lobe:
+        print('     no leg is on the wrong side of a class consensus')
+    if lobe:
+        print('     ⚠ R50 reads the extremum''s VALUE and QUARTER, not the two lobes'' ratio:')
+        print('       biphasic_legs.csv decomposes lobes for R0 only, so this is evidence of a')
+        print('       crossing rather than a decomposition of it.')
+    # ⛔ THE v1 KILLS ARE DEMOTED, NOT DISCARDED: printed as the production-parity disclosure.
+    v1kills = res['kills']
+    if v1kills:
+        print('')
+        print('  ⚠ %d leg(s) WOULD HAVE BEEN a v1 clause-3 kill against PRODUCTION\'S CERTIFICATE'
+              ' and are now a DISCLOSURE (clause 2\'s class, §1.-405): %s'
+              % (len(v1kills), ', '.join('%s/%s' % k for k in v1kills)))
+        print('    ⇒ adjudicate them in the landing verdict. They stop nothing.')
+    print('')
+    print("CLAUSE 3': %s" % ('PASS -- no kill' if not ckills else
+                             'KILL (%d): %s' % (len(ckills), ', '.join('%s/%s' % k for k in ckills))))
+    return 1 if ckills else 0
 
 
 if __name__ == '__main__':

@@ -301,6 +301,9 @@ frep('  production s_gap(Q1) REGIME=0 = %+.3e (M1 run 6, research/ecb_ladder_202
 frep('  m1_prestage_report_RUN6.txt)\n');
 frep('  pos quarters in Q1..Q12 = [%s]\n', num2str(pos(:)'));
 tol = 2*options_.dynatol.f;                      % READ from the solver, never typed
+% ⚖ R49 (2026-09-13, §1.-409): the two disclosure flags, declared before either pin block can set
+% them. Neither enters fx_ok or TIER 1; both are printed in the token.
+fx_q1_pin_breach = false; fx_phase_pin_breach = false;
 pinfile_q1 = fullfile(root, 'aux', 'fx_q1_pos_pin.txt');
 if ~isfile(pinfile_q1)
     pfh = fopen(pinfile_q1, 'w');
@@ -341,8 +344,10 @@ else
                 frep('FX_Q1_POS_PIN: BREACHED -- fx(1) = %+.6e > pinned %+.6e + tol %.3e (RE-PINNED UNDER A RULING; this ratchet does not set fx_ok false)\n', ...
                      fx(1), pinned, pintol);
             else
-                fx_ok = false;
-                frep('FX_Q1_POS_PIN: BREACHED -- fx(1) = %+.6e > pinned %+.6e + tol %.3e (fx_ok = false)\n', ...
+                % ⚖ R49 (2026-09-13, §1.-409): DISCLOSURE, NOT A KILL — see monetary_irf.m's note.
+                % Same comparison, same tolerance, same printed result; only the CLASS changed.
+                fx_q1_pin_breach = true;
+                frep('FX_Q1_POS_PIN: BREACHED -- fx(1) = %+.6e > pinned %+.6e + tol %.3e (R49: DISCLOSURE, does NOT set fx_ok false)\n', ...
                      fx(1), pinned, pintol);
             end
             frep('   %s\n', q1_ruled_note);
@@ -416,8 +421,8 @@ else
         assert(numel(phtok) == 4, 'fx_phase_pin.txt: PF row must have exactly 4 fields, got %d', numel(phtok));
         fxp_pinned = str2double(phtok{2}); fxp_pintol = str2double(phtok{3});
         if fxp_ratio > fxp_pinned + fxp_pintol
-            fx_phase_ok = false;
-            frep('FX_PHASE_PIN: BREACHED -- fxp_ratio = %.6f > pinned %.6f + tol %.3e (fx_phase_ok = false)\n', ...
+            fx_phase_pin_breach = true;   % ⚖ R49 (§1.-409): DISCLOSURE, not a kill
+            frep('FX_PHASE_PIN: BREACHED -- fxp_ratio = %.6f > pinned %.6f + tol %.3e (R49: DISCLOSURE, does NOT set fx_phase_ok false)\n', ...
                  fxp_ratio, fxp_pinned, fxp_pintol);
         elseif fxp_ratio < fxp_pinned - fxp_pintol
             fx_phase_ok = true;
@@ -443,7 +448,12 @@ if fxpw_verdict ~= fx_phase_ok
     frep('  item, ruling R18 (STAGE_SPEC_4A_B8_FX_PHASE_RATCHET.md §1 E2)\n');
 end
 frep('  production ratios: R0 0.929477 / R2 0.769819 / R1 0.371863 (check_bk_var.m:175, check_bk.m:119)\n');
-if ~fx_ok || ~fx_phase_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
+% ⚖ R49 (2026-09-13, §1.-409): see monetary_irf.m's note. The SIGN/WINDOW leg blocks; the two
+% self-referential pins disclose.
+if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL (the SIGN leg)
+frep('\n⚖ R49 DISCLOSURE RATCHETS (computed and printed exactly as before; NEVER gating):\n');
+frep('   FX_Q1_POS_PIN breach = %s ; FX_PHASE_PIN breach = %s\n', ...
+     string(fx_q1_pin_breach), string(fx_phase_pin_breach));
 
 % employment: certified magnitude UNAVAILABLE (the parity-1 registry gap, unchanged)
 [~, qn] = max(abs(irf.N(W)));

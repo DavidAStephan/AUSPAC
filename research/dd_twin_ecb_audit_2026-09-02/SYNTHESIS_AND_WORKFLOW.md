@@ -922,3 +922,18 @@ Row BS1 (§1.-389) found the realised-for-belief substitution standing in the tw
 **3.7 (dry runs, §1.-396, REVERTED — R32's one attempt):** production's NFA block and its FEER leg port cleanly (pilot ALL PASS) and carry exactly the payload M4 forecast — half the certified depreciation on `eps_ustar`, five eighths on `eps_pop_bar`, both right-signed, with `eps_wdr/RER` and `eps_g/exports_pct` repaired outright. It still reverts on three independent clauses: an argmax flip on one already-inverted labour object, both clause-2 ratchets, and a PF `fx_phase` pin set at exactly zero on a model that had no FEER leg. The twin's missing permanent-supply FX transmission is now measured and its carrier identified; landing it needs the clauses re-posed, not the port re-written.
 
 **3.2b (dry run, §1.-394, REVERTED — Phase 3's revert #3):** row 3.2 rebuilt on the belief states removes all three of 3.2's kills and keeps the payload (`eps_i/RER` 36 % of certified). It then kills on the two permanent-supply RER legs, because the retired 10-year shortcut was the only term giving them their certified sign, and the NFA leg production uses there (row 3.7) is not in the twin. Phase 3 re-parks and the completion workflow exits.
+
+## ADDENDUM A4 (2026-09-12) — §7 SUPERSEDED FOR SEQUENCING BY THE THREE-REGIME PRODUCTION WORKFLOW
+
+`research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` is the driver from this date. It changes
+the acceptance criterion (class conformance in place of production parity; its §2) and continues this
+ledger with Phases 7–12. Named here so Check O S1 resolves the new row ids; the §7 tables above are not
+edited: **7.1 7.2 7.3 7.4 7.5 7.6 · 8.0 8.1 8.2 8.3 8.4 8.5 · 9.1 9.2 9.3 · 10.1 10.2 10.3 10.4 · 11.1 11.2 11.3
+11.4 11.5 · 12.1 12.2 12.3 12.4.**
+⭐ **11.4 IS NOT IN THE DRIVER'S OWN LIST AND IS NAMED HERE BECAUSE ROW 7.5 FOUND IT** (2026-09-12,
+register §1.-406): `pf_phase2_probe.m`'s spiral negative control passes on an EXCEPTION route that
+cannot see what the control tests, and its own band evidence says the spiral is ABSENT. Driver §4's
+Phase 11 opens rows "from the class table's CAUSE column"; this one is opened from a control's own
+routes and from a ratchet's own pinned value (11.5), which are the same kind of object — a cluster the programme must adjudicate before the
+evidence resting on it can be trusted — so it takes a Phase-11 id rather than a new phase. Phases 3 and 4's REVERTED/PARKED rows stay as recorded; their re-lands are the
+Phase 8–11 rows above, each citing the surviving `apply_<row>.py`.

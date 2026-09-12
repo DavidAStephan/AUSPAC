@@ -14,12 +14,29 @@ function [oo, d, fp] = pf_solve_fp(Tn, a, opt, binfo, tol, maxit)
 % else, and the sequence is returned so that a non-converging case is visible rather than
 % silently accepted.
 %
-% ⚠ AND IT IS PER RUN, NOT PER MODEL. A shocked solve's terminal condition must reflect
-% ITS OWN residual drift. Imposing the no-shock baseline's PE* on the shocked run imposes
-% the truncation error rather than measuring it, and LEG C would then be reading an
-% artefact of the harness — the §1.-76 "a wall can fail for a reason that has nothing to do
-% with what it tests" failure mode. Both runs get a terminal condition consistent with
-% their own tail, which is what makes the horizon comparison fair.
+% ⛔⛔ [superseded 2026-09-12, ledger row 7.5(ii)] THE PARAGRAPH THAT STOOD HERE SAID "AND IT IS
+% PER RUN, NOT PER MODEL" — that a shocked solve gets its own PE* — AND THAT IS NOT THE DOCTRINE
+% THE EXHIBITS RUN ON. `pf_exhibit_setup.m:134` is headed "PESTAR, derived once at 2T and HELD
+% FIXED EVERYWHERE" (§1.-85/§1.-86): it derives PE* ONCE on the plain no-shock path and hands the
+% SAME `S.fullb.termPE` to every shocked and unshocked solve in all three exhibits. So this file's
+% header described one convention while every number the programme publishes was produced under
+% the other. ⚠ A STALE JUSTIFICATION LIVING IN A SOLVER DECAYS EXACTLY LIKE PROSE AND NOTHING
+% SWEEPS IT (shock_legs.m:19 carries the same lesson) — which is why this is recorded rather than
+% quietly deleted.
+%
+% ⚖ THE LIVE DOCTRINE, and its ground. PE* IS DERIVED ONCE ON THE NO-SHOCK PATH AND HELD FIXED
+% ACROSS THE SHOCKED AND UNSHOCKED RUNS OF AN EXHIBIT, because an exhibit's numbers are
+% DIFFERENCES (shocked minus no-shock, the R9-P doctrine) and a difference of two paths solved
+% under DIFFERENT terminal conditions is not a clean impulse response — the terminal-condition
+% change contaminates the difference. `pf_exhibit_setup` comment at :19-20 says so in its own
+% words: "shk changes no PESTAR input".
+% ⚠ THE SUPERSEDED PARAGRAPH'S CONCERN IS REAL AND IS NOT DISMISSED: a shocked path whose own tail
+% drift differs from the baseline's does carry a terminal-condition error under the held-fixed
+% rule. That error is what LEG C measures (horizon insensitivity, T400 vs T600); it is bounded and
+% reported, not assumed away. The two conventions trade one bias for another and the programme
+% chose the one that keeps the DIFFERENCE clean.
+% ⛔ THIS FUNCTION'S BEHAVIOUR IS UNCHANGED BY THIS EDIT. It still derives a fixed point for
+% whatever path it is handed; it is the CALLERS that hold the result fixed. Only the header moved.
 %
 % Each iteration warm-starts from the previous one, so after the first the Newton solve is
 % two or three steps.

@@ -371,6 +371,17 @@ sw = irf_s(1:min(FX_WIN, numel(irf_s)));
 [~, fx_tq] = min(irf_s);                         % trough quarter over the whole path (production's fx_tq idiom)
 pos = find(sw > 0);
 fx_strict = all(sw <= 0);                        % the OLD predicate -- PRINTED, never gating again
+% ⚖ R49 (2026-09-13, register §1.-409, the principal's ruling on row 11.5's two measured
+% instances): the two FX pins become DISCLOSURE ratchets. These two flags carry their breaches to
+% the token; NEITHER enters fx_ok or TIER 1.
+% ⛔⛔ AND THE LINE BELOW IS UNTOUCHED, WHICH IS THE POINT OF THE RULING. fx_ok's SIGN and WINDOW
+% legs still block: the AUD must APPRECIATE on a tightening over Q1-Q12, the trough must sit inside
+% the window, and positives are confined to Q1. That is production's own gate leg and it is the
+% founding case of CLAUDE.md's "a wrong SIGN passes every magnitude gate" -- the production-VAR pin
+% once carried a tightening DEPRECIATING the AUD across several re-pin cycles, magnitude sane and
+% only the sign wrong. ⇒ AFTER R49 A WRONG FX SIGN STILL STOPS A ROW DEAD; what no longer stops a
+% row is the twin failing to reproduce ITS OWN PREVIOUS NUMBER.
+fx_q1_pin_breach = false; fx_phase_pin_breach = false;
 fx_ok = (min(sw) < 0) && (mean(sw) < 0) && (fx_tq <= FX_WIN) && (twin_s_peak < 0) && ...
         (isempty(pos) || isequal(pos, 1));
 relS = abs(twin_s_peak - ll_s_peak) / abs(ll_s_peak);
@@ -439,8 +450,11 @@ else
                 frep('FX_Q1_POS_PIN: BREACHED -- irf_s(1) = %+.6e > pinned %+.6e + tol %.3e (RE-PINNED UNDER A RULING; this ratchet does not set fx_ok false)\n', ...
                      irf_s(1), pinned, pintol);
             else
-                fx_ok = false;
-                frep('FX_Q1_POS_PIN: BREACHED -- irf_s(1) = %+.6e > pinned %+.6e + tol %.3e (fx_ok = false)\n', ...
+                % ⚖ R49: DISCLOSURE, NOT A KILL. The comparison, the tolerance and the printed
+                % result are all exactly as before; only the CLASS of the ratchet changed. The
+                % sign/window legs above still decide fx_ok.
+                fx_q1_pin_breach = true;
+                frep('FX_Q1_POS_PIN: BREACHED -- irf_s(1) = %+.6e > pinned %+.6e + tol %.3e (R49: DISCLOSURE, does NOT set fx_ok false)\n', ...
                      irf_s(1), pinned, pintol);
             end
             frep('   %s\n', q1_ruled_note);
@@ -509,8 +523,8 @@ else
         assert(numel(phtok) == 4, 'fx_phase_pin.txt: R0 row must have exactly 4 fields, got %d', numel(phtok));
         fxp_pinned = str2double(phtok{2}); fxp_pintol = str2double(phtok{3});
         if fxp_ratio > fxp_pinned + fxp_pintol
-            fx_phase_ok = false;
-            frep('FX_PHASE_PIN: BREACHED -- fxp_ratio = %.6f > pinned %.6f + tol %.3e (fx_phase_ok = false)\n', ...
+            fx_phase_pin_breach = true;   % ⚖ R49: DISCLOSURE, not a kill (see the fx_ok note above)
+            frep('FX_PHASE_PIN: BREACHED -- fxp_ratio = %.6f > pinned %.6f + tol %.3e (R49: DISCLOSURE, does NOT set fx_phase_ok false)\n', ...
                  fxp_ratio, fxp_pinned, fxp_pintol);
         elseif fxp_ratio < fxp_pinned - fxp_pintol
             fx_phase_ok = true;
@@ -529,7 +543,19 @@ frep('  fx_phase ratio   = %.6f\n', fxp_ratio);
 frep('  fx_phase pin     = %.6f (tol %.3e)\n', fxp_pinned, fxp_pintol);
 frep('  fx_phase verdict = %s\n', string(fx_phase_ok));
 frep('  production ratios: R0 0.929477 / R2 0.769819 / R1 0.371863 (check_bk_var.m:175, check_bk.m:119)\n');
-if ~fx_ok || ~fx_phase_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
+% ⚖ R49 (2026-09-13, §1.-409): `fx_phase_ok` no longer enters TIER 1 — it is a DISCLOSURE ratchet.
+% `fx_ok` DOES, and after R49 it is purely the SIGN/WINDOW leg: the AUD must appreciate on a
+% tightening over Q1-Q12, the trough inside the window, positives confined to Q1.
+if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL (the SIGN leg)
+frep('\n⚖ R49 DISCLOSURE RATCHETS (computed and printed exactly as before; NEVER gating):\n');
+frep('   FX_Q1_POS_PIN breach = %s ; FX_PHASE_PIN breach = %s\n', ...
+     string(fx_q1_pin_breach), string(fx_phase_pin_breach));
+if fx_q1_pin_breach || fx_phase_pin_breach
+    frep('   ⚠ ADJUDICATE BOTH IN THE LANDING VERDICT. A breach here is the twin failing to\n');
+    frep('     reproduce ITS OWN previous number, which is not the same thing as being wrong —\n');
+    frep('     and it is not silent: it is in this token, every run. Production''s own comparators\n');
+    frep('     are printed beside each pin above.\n');
+end
 frep('COMPARATOR P16 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relS, BAND_R0, relS/BAND_R0, string(relS < BAND_R0));
 t3_n = t3_n + 1; if ~(relS < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
 if relS/BAND_R0 > t3_worst, t3_worst = relS/BAND_R0; t3_worst_leg = 'exchange rate'; end

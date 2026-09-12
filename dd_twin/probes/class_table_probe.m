@@ -124,9 +124,37 @@ pp_target = str2double(tpq{1});
 tk = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 assert(~isempty(tk), 'class_table_probe: eps_i shock size did not parse from the pin file');
 eps_i_shock = str2double(tk{1});
+% ⭐ ROW 7.6: eps_tp's certified Q1, PARSED from the pin block, never typed.
+ttp = regexp(pintxt, '100bp term-prem eps_tp: i_10y\s+peak\s*\+([0-9.]+) %/q @Q1', 'tokens', 'once');
+assert(~isempty(ttp), 'class_table_probe: the eps_tp i_10y Q1 target did not parse from the pin file');
+tp_target = str2double(ttp{1});
 
 for k = 1:nA
     sh = ARMS(k);
+    if strcmp(sh.cert, 'eps_tp')
+        % ⭐⭐⭐ ROW 7.6. EXACT BY CONSTRUCTION AND THEREFORE ASSERTED, NOT ITERATED: res_AU_TP
+        % enters AU_TP_GAP with coefficient 1 and AU_TP_GAP enters AU_I10Y_GAP with coefficient 1
+        % (financial.mod:327), so a Q1 residual of `tp_target` IS `tp_target` of Q1 AU_I10Y_GAP.
+        % ⛔ THE ASSERTION IS THE POINT. "Exact by construction" is a claim about two coefficients
+        % in a .mod file, and this row is the one that PUT one of them there -- so the realised Q1
+        % is read BACK OFF THE PATH through shock_base_of and checked, exactly as the two-pass
+        % branch below checks its own. If row 7.6's term is ever removed or rescaled, this fires
+        % rather than quietly renormalising around it.
+        IMP(k) = tp_target;
+        [S1B{k}, ~] = shock_run_arm(sh, IMP(k), innov0B, exonB, initB, T, lastB);
+        b_tp = shock_base_of(sh.base_kind, S1B{k}, sim0B, rs0, lastB);
+        err_tp = abs(b_tp - tp_target) / abs(tp_target);
+        assert(err_tp < 0.01, ['class_table_probe ROW 7.6: eps_tp Q1 AU_I10Y_GAP is %.6g against ' ...
+               'the pin target %.6g (%.2f%% off). The unit-coefficient chain res_AU_TP -> ' ...
+               'AU_TP_GAP -> AU_I10Y_GAP is the ground for normalising by assertion; if it no ' ...
+               'longer holds this arm needs the two-pass, not a wider tolerance.'], ...
+               b_tp, tp_target, 100*err_tp);
+        NOTE{k} = sprintf(['pin target %.4g %%/q on Q1 AU_I10Y_GAP; EXACT by the unit-coefficient ' ...
+                           'chain res_AU_TP -> AU_TP_GAP -> AU_I10Y_GAP (ROW 7.6), ASSERTED: ' ...
+                           'realised %.6g, err %.4f%%'], tp_target, b_tp, 100*err_tp);
+        HASCSV(k) = false;
+        continue
+    end
     if strcmp(sh.cert, 'eps_pQ_nm')
         IMP(k) = pp_target / UNIT_BRIDGE;
         NOTE{k} = sprintf('bridged pin shock size: %.4g pp /%d = %.6g (no shock_index.csv row -- no certified CSV, no class band possible)', pp_target, UNIT_BRIDGE, IMP(k));
@@ -240,14 +268,57 @@ for k = 1:nA
       case 'level', a_arm.shape = ones(T,1);
       case 'decay', a_arm.shape = sh.decay .^ (0:T-1)';
     end
+    % ⭐⭐⭐ LEDGER ROW 7.4 (2026-09-12, driver §4 Phase 7): THE FALLBACK ROUTE. The driver asks
+    % that this probe's regime columns not read ABSENT, and it asks for that because a table that
+    % silently omits its hardest cells OVERSTATES its own coverage -- and D2's INSIDE percentage is
+    % computed over the cells that ARE scored, so a refusal FLATTERS the score. Two arms refuse at
+    % HEAD and each has a DIFFERENT, ALREADY-RULED reason:
+    %
+    %   eps_pQ_nm / PF  ok=0 iter=201 relres=2.301e-11 (maxit=200).  ⛔ READ THE RESIDUAL: 2.3e-11
+    %     is INSIDE the 1e-10 correctness wall this repo walls on everywhere. The only thing that
+    %     failed is `d1.ok`, Dynare's INFINITY-NORM status -- the exact test §1.-95 named as
+    %     defective, §1.-115 measured COSTING the principal's ruled convention ("the solve was
+    %     finished and correct at iteration 4 and Dynare spent 197 more refusing to say so"), and
+    %     §1.-117 / DECISION_RULE_P21-P22 REPLACED with the PER-EQUATION fixed point on the ramp
+    %     path. The fallback re-solves through `pf_solve_pereq` -- the ruled route -- and accepts on
+    %     the ramp's OWN rule (`pereq_mode` CONVERGED or STALLED) together with the UNCHANGED
+    %     `relres < 1e-10` wall.
+    %   eps_c / HY      the ramp dies at rung T=100.  Row 5.6i crossed SEED x SOLVER on exactly this
+    %     refusal and measured the branch: the SEED `pf_solve_ramp` grow-continues from its rung-50
+    %     SHOCKED solve is the operative factor, and `pf_solve_pereq` is EXONERATED -- its cell R2,
+    %     the same solver given the CONVERGED no-shock path as a seed, reached `relres 8.140e-16`.
+    %     The ramp DISCARDS `opt.guess` (pf_solve_ramp.m:55), so the seed set below never reaches
+    %     the solver on that path; the fallback calls `pf_solve_pereq` directly so that it does.
+    %
+    % ⛔ WHAT IS NOT DONE, AND CLAUSE 4 IS WHY. No tolerance is widened, no `maxit` is raised, no
+    %    window is truncated, and no acceptance rule is loosened IN PLACE. `o.pereq = 0` is the
+    %    ramp's own setting copied verbatim, and `relres < 1e-10` is the same wall as before.
+    % ⛔ IT CANNOT TOUCH A CONVERGING ARM. The branch is reached only after the primary solve has
+    %    already refused, so every other arm's numbers are byte-identical to HEAD's.
+    % ⚠ AND THE CELL IS LABELLED. A number produced by a different route than its neighbours must
+    %    SAY so or the table quietly mixes two objects: the reason string carries FALLBACK-PEREQ.
     b1 = S0.fullb; b1.shock = true; b1.guess = oo0pf.endo_simul;
     [oo1, d1] = pf_solve_twin(T, a_arm, b1);
     conv = d1.ok && isfinite(d1.relres) && d1.relres < 1e-10;
+    route_pf = '';
     if ~conv
-        PF.(field_key(sh)).reason = sprintf('PF REFUSED: ok=%g iter=%g relres=%.3e (maxit=%g)', d1.ok, d1.iter, d1.relres, options_.simul.maxit);
-        continue
+        why0 = sprintf('PF REFUSED: ok=%g iter=%g relres=%.3e (maxit=%g)', d1.ok, d1.iter, d1.relres, options_.simul.maxit);
+        b2 = S0.fullb; b2.shock = true; b2.guess = oo0pf.endo_simul; b2.pereq = 0;
+        [oo1b, d1b] = pf_solve_pereq(T, a_arm, b2);
+        okfb = any(strcmp(d1b.pereq_mode, {'CONVERGED', 'STALLED'})) ...
+               && isfinite(d1b.relres) && d1b.relres < 1e-10;
+        frep('  ROW 7.4 FALLBACK (PF, %s%s): primary %s -> pf_solve_pereq mode %s iter %g relres %.3e => %s\n', ...
+             sh.cert, sh.arm, why0, d1b.pereq_mode, d1b.iter, d1b.relres, ternary(okfb, 'ACCEPTED', 'STILL REFUSED'));
+        if okfb
+            oo1 = oo1b; d1 = d1b; conv = true; route_pf = 'FALLBACK-PEREQ';
+        else
+            PF.(field_key(sh)).reason = sprintf('%s; fallback pf_solve_pereq %s relres %.3e', ...
+                why0, d1b.pereq_mode, d1b.relres);
+            continue
+        end
     end
     PF.(field_key(sh)).absent = false;
+    PF.(field_key(sh)).route = route_pf;
     s1_pf = mk_ds(oo1);
     for j = 1:nL
         cname = LEGNAMES{j}; if isempty(LEGSf{j,3}), continue, end
@@ -310,16 +381,37 @@ for k = 1:nA
     end
     b1 = opt; b1.shock = true; if d0hy.ok, b1.guess = oo0hy.endo_simul; end
     [oo1, d1] = pf_solve_ramp(T, a_arm, b1);
-    if isfield(d1, 'rampfail')
-        HY.(field_key(sh)).reason = sprintf('HY REFUSED: ramp died at rung T=%d (%s)', d1.rampfail, strjoin(cellstr(d1.rungmodes), ' -> '));
-        continue
-    end
-    conv = d1.ok && isfinite(d1.relres) && d1.relres < 1e-10;
+    % ROW 7.4's fallback, HY side -- the same device and the same clause-4 fence as the PF block
+    % above; the ground here is row 5.6i's cell R2 (the ramp discards opt.guess, so the converged
+    % no-shock seed must be handed to pf_solve_pereq directly).
+    route_hy = '';
+    conv = ~isfield(d1, 'rampfail') && d1.ok && isfinite(d1.relres) && d1.relres < 1e-10;
     if ~conv
-        HY.(field_key(sh)).reason = sprintf('HY REFUSED: ok=%g iter=%g relres=%.3e', d1.ok, d1.iter, d1.relres);
-        continue
+        if isfield(d1, 'rampfail')
+            why0 = sprintf('HY REFUSED: ramp died at rung T=%d (%s)', d1.rampfail, strjoin(cellstr(d1.rungmodes), ' -> '));
+        else
+            why0 = sprintf('HY REFUSED: ok=%g iter=%g relres=%.3e', d1.ok, d1.iter, d1.relres);
+        end
+        if ~d0hy.ok
+            HY.(field_key(sh)).reason = sprintf('%s; no fallback: the no-shock reference is not converged, so there is no seed', why0);
+            continue
+        end
+        b2 = opt; b2.shock = true; b2.guess = oo0hy.endo_simul; b2.pereq = 0;
+        [oo1b, d1b] = pf_solve_pereq(T, a_arm, b2);
+        okfb = any(strcmp(d1b.pereq_mode, {'CONVERGED', 'STALLED'})) ...
+               && isfinite(d1b.relres) && d1b.relres < 1e-10;
+        frep('  ROW 7.4 FALLBACK (HY, %s%s): primary %s -> pf_solve_pereq mode %s iter %g relres %.3e => %s\n', ...
+             sh.cert, sh.arm, why0, d1b.pereq_mode, d1b.iter, d1b.relres, ternary(okfb, 'ACCEPTED', 'STILL REFUSED'));
+        if okfb
+            oo1 = oo1b; d1 = d1b; conv = true; route_hy = 'FALLBACK-PEREQ';
+        else
+            HY.(field_key(sh)).reason = sprintf('%s; fallback pf_solve_pereq %s relres %.3e', ...
+                why0, d1b.pereq_mode, d1b.relres);
+            continue
+        end
     end
     HY.(field_key(sh)).absent = false;
+    HY.(field_key(sh)).route = route_hy;
     s1_hy = mk_dsH(oo1);
     for j = 1:nL
         cname = LEGNAMES{j}; if isempty(LEGSf{j,3}), continue, end
@@ -417,7 +509,9 @@ for k = 1:nA
             n_unscorable.PF{end+1} = sprintf('%s%s: %s', sh.cert, sh.arm, PF.(fk).reason);
         elseif isfield(PF.(fk), cname)
             m = PF.(fk).(cname); n_scorable.PF = n_scorable.PF + 1;
-            bnd = ternary(m.boundary, ' BOUNDARY', '');
+            % ROW 7.4: a cell solved by the fallback route SAYS so, in the cell, every time.
+            bnd = [ternary(m.boundary, ' BOUNDARY', '') ...
+                   ternary(isfield(PF.(fk),'route') && ~isempty(PF.(fk).route), ' FB-PEREQ', '')];
             if m.boundary, n_boundary.PF = n_boundary.PF + 1; end
             pfs = sprintf('%+9.4f @Q%-3d%s', m.val, m.q, bnd);
             if hasband, pfv = band_verdict(m.val, lo, hi); end
@@ -431,7 +525,8 @@ for k = 1:nA
             n_unscorable.HY{end+1} = sprintf('%s%s: %s', sh.cert, sh.arm, HY.(fk).reason);
         elseif isfield(HY.(fk), cname)
             m = HY.(fk).(cname); n_scorable.HY = n_scorable.HY + 1;
-            bnd = ternary(m.boundary, ' BOUNDARY', '');
+            bnd = [ternary(m.boundary, ' BOUNDARY', '') ...
+                   ternary(isfield(HY.(fk),'route') && ~isempty(HY.(fk).route), ' FB-PEREQ', '')];
             if m.boundary, n_boundary.HY = n_boundary.HY + 1; end
             hys = sprintf('%+9.4f @Q%-3d%s', m.val, m.q, bnd);
             if hasband, hyv = band_verdict(m.val, lo, hi); end
@@ -608,10 +703,23 @@ shaExit = strtrim(sha1rawX);
 [~, pinExit] = system(sprintf('cd %s && git --no-pager status --porcelain -- dd_twin/aux/fx_phase_pin.txt dd_twin/aux/fx_q1_pos_pin.txt dd_twin/aux/equivalence_pin.txt', repo));
 [~, legExit] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
     'dd_twin/parity/equivalence_legs.csv dd_twin/parity/biphasic_legs.csv'], repo));
-p5_pass = strcmp(shaEntry, shaExit) && startsWith(shaExit, '737d70bf9331') && ...
+% ⭐⭐⭐ ROW 7.4 (2026-09-12): THE HARDCODED MODEL HASH IS REMOVED, AND IT IS EXACTLY THE HAZARD
+% CLAUDE.md NAMES ("Never hardcode pin values into scripts or doc headers ... hardcoded baselines
+% have silently decoupled from the model at least three times").
+% P5's INVARIANT is that THIS PROBE MOVES NOTHING -- entry == exit. The literal `737d70bf9331` was
+% row 5.2's model at row 5.2's vintage, and freezing it turned "the probe is clean" into "the model
+% has not changed since 2026-09-07", which is a DIFFERENT CLAIM and one no probe should make. Row
+% 7.6 legitimately moved the model (`+AU_TP_GAP`) and P5 duly read FAIL with entry == exit and
+% every other leg green -- a false alarm that would have to be adjudicated at every future landing.
+% ⇒ the invariant is asserted, the hash is PRINTED as provenance, and the vintage literal is kept
+%   in the message as HISTORY so the change is visible rather than erased.
+p5_pass = strcmp(shaEntry, shaExit) && ...
           isempty(strtrim(dynstat)) && strcmp(strtrim(pinEntry), strtrim(pinExit)) && ...
           strcmp(strtrim(legEntry), strtrim(legExit)) && isempty(strtrim(legExit));
-frep('P5 %s -- mod_sha1 entry=%s exit=%s (expect 737d70bf9331...); dynare/ clean: %d;\n', ...
+frep(['P5 %s -- mod_sha1 entry=%s exit=%s (EQUAL: this probe moved nothing -- the invariant.\n' ...
+      '   The value is PRINTED, not walled: row 5.2''s frozen 737d70bf9331 was removed at row 7.4\n' ...
+      '   because row 7.6 legitimately moved the model and a frozen literal turned "the probe is\n' ...
+      '   clean" into "the model has not changed since 2026-09-07"); dynare/ clean: %d;\n'], ...
      pf(p5_pass), shaEntry(1:12), shaExit(1:12), isempty(strtrim(dynstat)));
 frep('   pin files (fx_phase/fx_q1_pos/equivalence_pin) byte-identical entry->exit: %d;\n', strcmp(strtrim(pinEntry), strtrim(pinExit)));
 frep('   equivalence_legs.csv/biphasic_legs.csv untouched (0 of 145 legs move): %d\n\n', isempty(strtrim(legExit)));

@@ -1,6 +1,6 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-09-11 23:24:59
+run stamp: 2026-09-13 09:37:23
 
 BEFORE/ ARCHIVE VINTAGE (READ from before/MANIFEST.txt): vintage: twin endo 373 (aux 66) | exo 122 | param 738 | mod_sha1 737d70bf9331 | repo head 6d567476 (tree dirty) | battery L49A (2026-09-07; row 4b-M1: the FIN-OFF reference at the L49A vintage, so K8's content-identity test compares like with like) | FIN_DEFAULT = false | model/ = the OFF build written by build_joint_mce(struct(fin,false)) explicitly (the working file after a battery is the probe's ON build, written last -- trap recorded 2026-09-02)
 
@@ -11,7 +11,7 @@ K0 the generator is INERT when OFF: consumption_joint_mce.mod byte-identical to 
    pre-extension tracked file (before/model/) : false
    ON differs from OFF in exactly ONE line : true (1 lines differ; H = 40 READ from the
    block report)
-   the rewritten equation: AU_I10Y_GAP =  (1/40)*(AU_I_GAP+AU_I_GAP(+1)+AU_I_GAP(+2)+AU_I_GAP(+3)+AU_I_GAP(+4)+AU_I_GAP(+5)+AU_I_GAP(+6)+AU_I_GAP(+7)+AU_I_GAP(+8)+AU_I_GAP(+9)+AU_I_GAP(+10)+AU_I_GAP(+11)+AU_I_GAP(+12)+AU_I_GAP(+13)+AU_I_GAP(+14)+AU_I_GAP(+15)+AU_I_GAP(+16)+AU_I_GAP(+17)+AU_I_GAP(+18)+AU_I_GAP(+19)+AU_I_GAP(+20)+AU_I_GAP(+21)+AU_I_GAP(+22)+AU_I_GAP(+23)+AU_I_GAP(+24)+AU_I_GAP(+25)+AU_I_GAP(+26)+AU_I_GAP(+27)+AU_I_GAP(+28)+AU_I_GAP(+29)+AU_I_GAP(+30)+AU_I_GAP(+31)+AU_I_GAP(+32)+AU_I_GAP(+33)+AU_I_GAP(+34)+AU_I_GAP(+35)+AU_I_GAP(+36)+AU_I_GAP(+37)+AU_I_GAP(+38)+AU_I_GAP(+39))+res_AU_I10Y;
+   the rewritten equation: AU_I10Y_GAP =  (1/40)*(AU_I_GAP+AU_I_GAP(+1)+AU_I_GAP(+2)+AU_I_GAP(+3)+AU_I_GAP(+4)+AU_I_GAP(+5)+AU_I_GAP(+6)+AU_I_GAP(+7)+AU_I_GAP(+8)+AU_I_GAP(+9)+AU_I_GAP(+10)+AU_I_GAP(+11)+AU_I_GAP(+12)+AU_I_GAP(+13)+AU_I_GAP(+14)+AU_I_GAP(+15)+AU_I_GAP(+16)+AU_I_GAP(+17)+AU_I_GAP(+18)+AU_I_GAP(+19)+AU_I_GAP(+20)+AU_I_GAP(+21)+AU_I_GAP(+22)+AU_I_GAP(+23)+AU_I_GAP(+24)+AU_I_GAP(+25)+AU_I_GAP(+26)+AU_I_GAP(+27)+AU_I_GAP(+28)+AU_I_GAP(+29)+AU_I_GAP(+30)+AU_I_GAP(+31)+AU_I_GAP(+32)+AU_I_GAP(+33)+AU_I_GAP(+34)+AU_I_GAP(+35)+AU_I_GAP(+36)+AU_I_GAP(+37)+AU_I_GAP(+38)+AU_I_GAP(+39))+AU_TP_GAP+res_AU_I10Y;
    perceived weights absent from it : true
 
 BASELINE: the shipped default (res_carry = 'none') — the §1.-101 configuration.
@@ -28,23 +28,23 @@ K2 the map, BOTH directions (pf_map_twin): dropped 60 (before 60) | MCE-only 102
    K2 : true
 
 K3 the seed solve, ramped to 2T = 400: converged true (4 iter, final rung), stopping rule
-   dynatol.f 6.752e-11, absolute 7.276e-12, CORRECTNESS relres 2.151e-14 on AU_IV_L @Q400 (wall 1e-10) : true
+   dynatol.f 6.752e-11, absolute 1.455e-11, CORRECTNESS relres 2.146e-14 on AU_IV_L @Q400 (wall 1e-10) : true
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
-   converged true in 2 iterations (before: 2), last move 0.0e+00 (before ?), contraction
+   converged true in 2 iterations (before: 2), last move 9.4e-16 (before ?), contraction
    modulus ~NaN (before ~0.58) | fixed-point solve: absolute 1.455e-11 (before 1.455e-11),
-   CORRECTNESS relres 1.037e-15 (before 1.135e-15; wall 1e-10) : true
-   moves: 8.0e-01 0.0e+00
+   CORRECTNESS relres 1.263e-15 (before 1.135e-15; wall 1e-10) : true
+   moves: 8.0e-01 9.4e-16
    K4 : true   (P-H2: iterations within +-2 of 2 AND modulus within 0.05 of 0.58 : false)
 
-K5 LEG B at T = 200: no-shock converged true (4 iter) relres 7.544e-16 | shocked true (4 iter) relres
-   9.151e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
+K5 LEG B at T = 200: no-shock converged true (4 iter) relres 7.301e-16 | shocked true (4 iter) relres
+   8.705e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
    relres 2.911e-03 FIRES : true
    K5 : true
 
 K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, consumption IRF
    worst relative difference 2.739e-09 (wall 1e-3 UNWIDENED; before 5.820e-10) : true, worst at Q100
-   profile every 10th quarter: Q10 0.00e+00 Q20 1.78e-13 Q30 0.00e+00 Q40 8.88e-14 Q50 8.88e-13 Q60 2.31e-12 Q70 1.60e-12 Q80 3.35e-11 Q90 2.96e-10 Q100 1.63e-09
+   profile every 10th quarter: Q10 8.88e-14 Q20 8.88e-14 Q30 8.88e-14 Q40 0.00e+00 Q50 7.11e-13 Q60 2.31e-12 Q70 1.78e-12 Q80 3.33e-11 Q90 2.96e-10 Q100 1.63e-09
    REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the
    10y IRF = 3.751e-09 and on s_gap = 4.776e-09
    K6 : true
