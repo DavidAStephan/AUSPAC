@@ -58,7 +58,8 @@ spent: Phase 3 is re-parked and 3.2c was not built.** Ruling **R36** (the NFA hi
 
 **What §4's list looks like now.** Item 1 is no longer a sufficiency question — 3.7's carrier is measured and the port is
 sound; what stops it is the clause set. Item 5 is closed. Items 2, 3 and 4 stand (4 as R34). New, all yours:
-1. **Re-pose R35(i)** against the model's own measured ratio — **TAKEN NARROWLY as R37 (§1.-397)**. The PF pin is exactly 0.000000
+1. ⚖ **ANSWERED 2026-09-12 (C = zero; R37a, §1.-398): the tolerance is ZERO**, so 3.7 fails (i) by 0.000735 and its PF breach stands.
+   Re-pose R35(i) against the model's own measured ratio — **TAKEN NARROWLY as R37 (§1.-397)**. The PF pin is exactly 0.000000
    while HEAD measures **0.014279** (HY likewise sits below its 0.244447), so for those two rows the pin cannot be met. ⚠ Not in
    general: R0 measures 0.000000 against its own 0.000000 pin and holds. R37 **changes no outcome for 3.7** (0.015014 > 0.014279);
    the leg owns 99.45 % of the rise above base and the tolerance on the 0.55 % remainder is **filed for you**, not set by me.
@@ -70,3 +71,12 @@ sound; what stops it is the clause set. Item 5 is closed. Items 2, 3 and 4 stand
    legs right-signed and improves both RER legs. A joint build (a 14-file rebuild of 3.8C, never committed) is not warranted.
 4. **R36's falsifier limb two** (a scored leg whose verdict differs under zero-level histories) is untested.
 5. The HY tightening re-pins stay owed to an armed run; under 3.7 both HY pins shrank further (`fx_phase` 0.243354 → 0.191365).
+
+### §5b — the four answers, ruled at §1.-398 (row DR4)
+**A = (ii)** clause-2 re-pin authorised as **R38**, scoped to a 3.7-shaped **landing commit**; pins stay 103/22 today (3.7 is reverted, and
+the file has no writer — Check PP's open finding). **(iii)** stays filed: `tiers_missed` fell 3587 → 3251 while the count ratchet rose.
+**B = refuse** → **R14(iii)-b**, third refusal; 3.7's clause-3 KILL (2) stands. **C = zero** → **R37a**; clause 1 stands too.
+**D** waits on A. ⛔ **Net: a 3.7-shaped row still reverts on clauses 1, 2 AND 3.** R38 adjudicates only **2** of clause 2's **8** new Check Z
+findings (41 → 45; 4 retired, net +4); six more pin rows must be carried at the landing — `unported:financial` 7 → 8, three unpinned
+DEFECTs, two FRAGILE re-notes at live ratio 0.938. Nothing lands; Phase 3 stays re-parked; no attempt is authorised. The two RULED
+obstacles (C = zero, B = refuse) are yours to revisit, not mine; the six pin rows are ordinary landing work.
