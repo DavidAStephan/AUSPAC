@@ -1,0 +1,52 @@
+PIN-WRITE CENSUS: 24 write pair(s) across 17 script(s)
+
+ONE-SHOT apply_* PATCHERS (no provenance stamp): 12 pair(s) / 9 script(s)
+  research/ecb_ladder_2026-09-02/apply_0_7.py            -> equivalence_pin.txt        [i2]
+  research/ecb_ladder_2026-09-02/apply_2_1a.py           -> coverage_map_pin.txt       [i2]
+  research/ecb_ladder_2026-09-02/apply_2_1a.py           -> unit_bridges_pin.txt       [i2]
+  research/ecb_ladder_2026-09-02/apply_2_3a.py           -> coverage_map_pin.txt       [i3]
+  research/ecb_ladder_2026-09-02/apply_2_3a.py           -> unit_bridges_pin.txt       [i3]
+  research/ecb_ladder_2026-09-02/apply_2_6_build.py      -> unit_bridges_pin.txt       [i2]
+  research/ecb_ladder_2026-09-02/apply_2_6_pin.py        -> coverage_map_pin.txt       [i2]
+  research/ecb_ladder_2026-09-02/apply_3_1_3_2_joint.py  -> fx_q1_pos_pin.txt          [i2]
+  research/ecb_ladder_2026-09-02/apply_4a_b8_fx_phase.py -> fx_phase_pin.txt           [i2]
+  research/ecb_ladder_2026-09-02/apply_4c_h3.py          -> fx_phase_pin.txt           [i2]
+  research/ecb_ladder_2026-09-02/apply_4c_h3.py          -> fx_q1_pos_pin.txt          [i2]
+  research/ecb_ladder_2026-09-02/apply_r10p_wall.py      -> fx_q1_pos_pin.txt          [i2]
+
+OTHER WRITERS (guards writing their own pin; the parity exhibits' first-write/append branches;
+the two stamped re-pin verbs, reached through i5): 12 pair(s) / 8 script(s)
+  dd_twin/aux/check_belief_fidelity.py                   -> belief_fidelity_pin.txt    [i2]
+  dd_twin/aux/check_minted_loadings.py                   -> minted_loadings_pin.txt    [i2]
+  dd_twin/aux/kappa_live_comparator.py                   -> kappa_live_pin.txt         [i2]
+  dd_twin/parity/hyb_monetary_irf.m                      -> fx_phase_pin.txt           [i2]
+  dd_twin/parity/hyb_monetary_irf.m                      -> fx_q1_pos_pin.txt          [i2]
+  dd_twin/parity/monetary_irf.m                          -> fx_phase_pin.txt           [i2]
+  dd_twin/parity/monetary_irf.m                          -> fx_q1_pos_pin.txt          [i2]
+  dd_twin/parity/pf_monetary_irf.m                       -> fx_phase_pin.txt           [i2]
+  dd_twin/parity/pf_monetary_irf.m                       -> fx_q1_pos_pin.txt          [i2]
+  dd_twin/parity/repin_hy_row.m                          -> fx_phase_pin.txt           [i5]
+  dd_twin/parity/repin_hy_row.m                          -> fx_q1_pos_pin.txt          [i5]
+  dd_twin/parity/repin_ruled_row.m                       -> fx_q1_pos_pin.txt          [i5]
+
+IDIOM 5 CALL SITES (the writer is the CALLEE; the pin is resolved at the caller):
+  repin_hy_row.m             <- dd_twin/parity/hyb_monetary_irf.m :695   arg `fxp_pinfile` -> fx_phase_pin.txt
+  repin_hy_row.m             <- dd_twin/parity/hyb_monetary_irf.m :621   arg `pinfile_q1` -> fx_q1_pos_pin.txt
+  repin_ruled_row.m          <- dd_twin/parity/hyb_monetary_irf.m :590   arg `pinfile_q1` -> fx_q1_pos_pin.txt
+  repin_ruled_row.m          <- dd_twin/parity/monetary_irf.m  :437   arg `pinfile_q1` -> fx_q1_pos_pin.txt
+  repin_ruled_row.m          <- dd_twin/parity/pf_monetary_irf.m :339   arg `pinfile_q1` -> fx_q1_pos_pin.txt
+
+FIXTURE-ONLY writes EXCLUDED (a temp copy sharing a pin's filename is not a live pin):
+  dd_twin/parity/repin_hy_row_control.m                  -> fx_q1_pos_pin.txt          [fixture `p` via tmpd]
+  dd_twin/parity/repin_ruled_row_control.m               -> fx_q1_pos_pin.txt          [fixture `P` via tmpd]
+
+⚠ SCOPE LIMIT, stated: a writer reaching a pin through a path these FIVE idioms do not spell
+  would still be missed -- four earlier versions each missed one, which is why the limit is printed.
+  i5 resolves an argument only when the CALLER binds it to a literal pin name in one assignment;
+  a path threaded through two hops, a struct field, or a cell array would not resolve.
+  ⭐ A SIXTH IDIOM IS NAMED BUT NOT SPELLED: a WHOLESALE COPY (shell `cp`, MATLAB `copyfile`,
+  shutil) can land a pin file without ever opening one by name. Not mechanised here because the
+  destination is usually a variable directory, so the sweep would report the copy and not the pin.
+  Today's two instances were cleared BY HAND (row PP2's verifier read): m4_scratch_build.sh:85
+  copies into a caller-supplied $SCR it refuses to run against an existing path, and
+  freeze_parity_record.py copies a RECORD list carrying no *_pin.txt. Neither writes a live pin.
