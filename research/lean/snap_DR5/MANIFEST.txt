@@ -1,0 +1,15 @@
+ROW DR5 — the two pre-existing files this row edits, captured at HEAD 47a93949:
+  research/open project issues.md                            (appends §1.-402; annotates §1.-401)
+  research/ecb_ladder_2026-09-02/PROVISIONAL_RULINGS.md       (APPENDS R39, R40 — append-only)
+
+NO COPIES ARE STORED HERE, matching every other snap_* in this tree (they carry small guard/pin
+files; no snapshot has ever stored the 2.6 MB register). The restore source is the HEAD blob named
+in HASHES.txt, written back by redirect — surgical, one path at a time:
+
+    git show 47a93949:'research/open project issues.md' > 'research/open project issues.md'
+    git show 47a93949:research/ecb_ladder_2026-09-02/PROVISIONAL_RULINGS.md > research/ecb_ladder_2026-09-02/PROVISIONAL_RULINGS.md
+
+NEVER git checkout/restore/stash, which can wipe unrelated edits in a dirty tree. check_stage S3
+validates each HASHES.txt line against the HEAD blob.
+⛔ PROVISIONAL_RULINGS.md IS APPEND-ONLY: a reversed ruling is STRUCK, never edited, and R38/R38a
+must stay byte-identical (D2 asserts numstat deletions = 0).
