@@ -59,6 +59,9 @@
 
 var
 AU_I10Y_GAP
+// ---- LADDER ROW 3.1: production's pv_i (au_pac.mod:2821-2825), the belief-companion VAR-PV of the
+// policy-rate gap over the twin's LIVE core states, PERCENT/q, SS 0 (deviation form); RESIDUAL-FREE.
+AU_PV_I
 // ---- LADDER ROW 3.2 (SOLO, 2026-09-07; extracted from apply_3_1_3_2_joint.py / STAGE_SPEC_
 // 3_1_3_2_JOINT_v2.md § 1 A1 -- row 3.1's AU_PV_I is NOT built here, AU_I10Y_GAP keeps its
 // pre-3.1 AR(2) law untouched): production's pv_i_uip (au_pac.mod:2864, PVMODE_iuip==0), the
@@ -210,8 +213,6 @@ AU_DPCOM
 ;
 
 parameters
-au_i10y_i0
-au_i10y_i1
 au_s_rho
 au_s_uip
 au_s_tot
@@ -301,8 +302,6 @@ au_kappa_pi_us     = 0.0131;
 au_alpha_i_us      = 0.5;
 au_beta_i_us       = 0.5;
 au_s_pi            = 0.01;
-au_i10y_i0 = 0.10;
-au_i10y_i1 = 0.05;
 
 // P65: PLACEHOLDERS — every FX coefficient is OVERWRITTEN by financial.m from
 // model_object.json. The unit bridge is in ONE place and is visible: production's `s_gap`
@@ -351,8 +350,69 @@ model;
   //    Its third driver au_beta1_tp*AU_Y_GAP(-1) WOULD need one (AU_Y_GAP is FRACTION), and
   //    au_beta1_tp = 0 -- Check J's founding case, asserted still-zero in financial.m. A /100 or
   //    *100 on this line would be the error.
+  // ⭑⭑⭑ LADDER ROW 3.1 (2026-09-04, PREREG_3_1_AU_PV_I.md): [superseded 2026-09-04, row 3.1] the two
+  // lines just above this restated ("Expectations hypothesis: the 10-year rate gap is the average
+  // expected policy-rate gap over 40 quarters, plus a premium that is the residual.") described the
+  // AR(2)-DERIVED EH approximation (the two now-RETIRED EH-weight parameters, financial.m's weights
+  // off the policy block's own-lag persistence). AU_PV_I REPLACES that approximation with production's own belief-companion VAR-PV
+  // LITERAL (au_pac.mod:2821-2825, PVMODE_i==0), kappa_10 = 0.97, PORT (bit-equal coefficients on
+  // production's own Phi -- ROUTE T's class, consumption.mod:593-599, is the precedent that a recompute
+  // over the twin's own core reproduces this literal to 4.9e-13 rather than needing one; a recompute
+  // here is a probe, not this stage). SS-EXACT DEVIATION FORM: AU_PV_I -> 0 at SS because every gap
+  // state -> 0, AU_IBAR -> au_iss_dom (so (AU_IBAR(-1)-au_iss_dom) -> 0), AU_PI_M -> au_pi_ss (so its
+  // leg -> 0), and AU_DPCOM -> 0.
+  //
+  // FIVE BRIDGES, VISIBLE ON THE VARIABLE (Check B's BRIDGE_CONST idiom, the AU_PV_YH precedent,
+  // consumption.mod:611-615): AU_S_GAP, AU_S_GAP_LAG /100 (twin PERCENT, production FRACTION
+  // b_s_gap/b_s_gap_lag); AU_U_GAP /100 (twin pp, production FRACTION b_u_gap); AU_YHAT_US /100 (twin
+  // PERCENT copy, production FRACTION b_yhat_us, build_dbase.m:361); AU_DPCOM *100 (twin FRACTION,
+  // production PERCENT dln_pcom, build_dbase.m:939). NO BRIDGE on the other nine, ASSERTED AS AN
+  // ABSENCE (not implied by silence): AU_G_GAP, AU_YHAT_NM, AU_QM_GAP, AU_YHAT_NMK_GAP, AU_YHAT_DW_GAP,
+  // AU_I_GAP, AU_PI_GAP, AU_IBAR (deviation only, no scale), AU_PI_M (deviation only, no scale).
+  //
+  // piQ REFUSED: production's -0.000021340868*(piQ(-1)-pi_ss_au) leg (0.00028 % of Sigma|coef|, <=
+  // 8.5e-6 pp ann on the leg) is a DATA blocker -- belief_core_decl.inc names it: the twin's AU_PQ is
+  // au_cpi, not a non-mining VA deflator. Dropped, not zeroed-and-hidden.
+  //
+  // THE LIVE-VS-BELIEF SUBSTITUTION IS INHERITED, NOT INTRODUCED -- exactly what AU_PV_YH already does
+  // (consumption.mod:639-644): production's pv_i reads the insulated b_* shadows -- [superseded] 'the twin carries none'; rows B1/B1b/B2 simulate them and ROW 8.2 reads them (AU_BS_*)
+  // (Design II, Check C NC4), so AU_PV_I reads the twin's LIVE states of the same name.
+  //
+  // NEW DISCLOSURE, the s_gap RESONANCE: production's insulation partly kills the i_gap -> pv -> s_gap
+  // loop (build_pv_var.m:86); the twin closes it at lag 1, gain au_s_uip*0.002967893292/100 = 2.97e-5
+  // per quarter of policy gap -- stated with the number, tested by the PILOT/BGP walls, not tuned.
+  //
+  // ⭐ CORRECTED 2026-09-13 (row 8.2, after Check T failed this claim). [superseded] "STILL NOT
+  // WIRED: AU_TP_GAP / AU_CP_GAP into AU_I10Y_GAP" -- HALF of that is now false: ROW 7.6 (2026-09-12)
+  // wired AU_TP_GAP, and the law three lines below reads `AU_PV_I + AU_TP_GAP + res_AU_I10Y`, which is
+  // production's own `i_10y = pv_i + tp + cp_gap` (au_pac.mod:1263) minus the foreign half.
+  // ⛔⛔ STILL NOT WIRED: AU_CP_GAP -- and a FIRST correction of this line was ALSO WRONG and was
+  // caught by Check T on the very next run. I wrote "which the twin does not carry (foreign,
+  // disclosed)". FALSE: the twin DOES carry it -- `fiscal.mod:653-654`, its own AR law
+  // `AU_CP_GAP = au_rho_cp*AU_CP_GAP(-1) + ...`, and it is in the joint model. What is true is only
+  // that NOTHING WIRES IT INTO AU_I10Y_GAP. The original line's stated reason (it "would double-count
+  // res_AU_I10Y, which inverts to exactly tp + cp_gap") is NOT re-adjudicated here -- row 7.6 wired
+  // AU_TP_GAP against that same reasoning, so whether it still holds for cp_gap is an OPEN question
+  // and is filed, not answered. The R-B3(a) forward branch stays OFF (build_joint_mce.m,
+  // FIN_DEFAULT = false).
+  [name='AU_PV_I']
+  AU_PV_I = +0.184840183326*AU_BS_G_GAP(-1)
+          + 0.002967893292*(AU_BS_S_GAP(-1)/100)
+          - 0.024559316990*(AU_BS_S_GAP_LAG(-1)/100)
+          + 1.314594692433*AU_BS_YHAT_NM(-1)
+          + 0.035919672713*AU_BS_QM_GAP(-1)
+          + 0.040829900866*AU_BS_YHAT_NMK_GAP(-1)
+          + 0.106713367904*AU_BS_YHAT_DW_GAP(-1)
+          + 0.206162049959*AU_BS_I_GAP(-1)
+          + 0.019305785109*AU_BS_PI_GAP(-1)
+          - 4.589843851045*(AU_BS_U_GAP(-1)/100)
+          + 0.125890785884*(AU_BS_YHAT_US(-1)/100)
+          + 1.000000000000*(AU_IBAR(-1) - au_iss_dom)
+          + 0.000461181849*(AU_PI_M(-1) - au_pi_ss)
+          + 0.000143220683*(100*AU_DPCOM(-1));
+
   [name='AU_I10Y_GAP']
-  AU_I10Y_GAP = au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1) + AU_TP_GAP + res_AU_I10Y;
+  AU_I10Y_GAP = AU_PV_I + AU_TP_GAP + res_AU_I10Y;   // ROW 7.6's premium KEPT (au_pac.mod:1263)
 
   // THE EXCHANGE RATE. Persistent, and appreciating when the long rate rises — the
   // UIP leg, ESTIMATED. Sign: AU_S_GAP negative = appreciation, so a positive

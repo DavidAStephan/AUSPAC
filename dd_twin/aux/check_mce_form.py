@@ -46,7 +46,13 @@ BUILDER = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
 SIDECAR = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_mce.PRODUCER.txt')
 
 FORM_A_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=\s*\(1/\d+\)\*\(', re.M)
-FIN_OFF_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=\s*au_i10y_i0\*AU_I_GAP', re.M)
+# ⭐⭐⭐ ROW 8.2 (2026-09-13, register §1.-416): the BACKWARD law's left-hand side is now EITHER the
+# retired perceived-AR weights OR `AU_PV_I`, the belief-core VAR-PV literal that replaced them.
+# fin-OFF means THE BACKWARD LAW, as opposed to Form-A's forward EH average; row 8.2 changes that
+# law's CONTENT, not its ROLE, so the form name is unchanged and only the pattern grows. Before
+# this the checker read UNKNOWN and said so honestly -- 'the block shape has moved' -- which is
+# the right answer to a shape it had never been shown, and carried S2 and the HY exhibit's C-H7.
+FIN_OFF_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=\s*(au_i10y_i0\*AU_I_GAP|AU_PV_I\b)', re.M)
 # ⭐ ROW 7.6 (2026-09-12): the term-premium term. Production's identity is
 # `i_10y_eh = pv_i + tp + cp_gap` (au_pac.mod:2833); the twin carried the pv_i analogue ALONE
 # until 7.6 added `+AU_TP_GAP` to the backward law and build_joint_mce.m carried it through the

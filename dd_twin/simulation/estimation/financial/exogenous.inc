@@ -28,6 +28,7 @@ varexo
 	AU_PI_GAP
 	AU_PI_M
 	AU_PI_US_GAP
+	AU_PV_I
 	AU_PV_I_UIP
 	AU_P_IB_L
 	AU_P_QNM_L

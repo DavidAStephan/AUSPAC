@@ -1,6 +1,6 @@
 dd-twin STAGE 1 — THE SIX REMAINING CERTIFIED SHOCKS, plus the eps_ibar_us NULL PORT
 driver research/NEXT_SESSION_dd_twin_RDP.md §2; rule DECISION_RULE_P40.md (pre-registered)
-run stamp: 2026-09-13 14:12:43
+run stamp: 2026-09-13 17:23:19
 
 CERTIFIED ANCHOR (driver §2 — verify the anchor, do NOT re-run production):
   git hash-object dynare/au_pac.mod = 81152876c356c591092d579de017fe671ace2b20
@@ -22,73 +22,56 @@ EPS_C — household consumption +1% of GDP at peak
   note                    : the certified base is 100*ln_C*w_c at its Q1:40 peak; w_c is a STEADY-STATE share and the twin has no steady state, so the LAUNCH-QUARTER share is used — govt_shock.m's own choice for w_gc, reused rather than reinvented
 
   NORMALISATION (two-pass, because the twin is NONLINEAR):
-    pass 1 impulse +1 -> base +52.0281 ; scale = target/base = +0.0192204
-    pass 2 impulse +0.0192204 -> ACHIEVED base +0.99586 against a target of +1
+    pass 1 impulse +1 -> base +52.0283 ; scale = target/base = +0.0192203
+    pass 2 impulse +0.0192203 -> ACHIEVED base +0.99586 against a target of +1
     achieved normalisation error = 0.4140 % (rule P40 K3 wall 1 %) : true
     applied as a Q1 innovation to res_AU_HH_COR
 
   certified leg                  CERTIFIED (R0)           TWIN                     verdicts
   ----------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.776937 peak @Q2       +0.823342 @Q2     T1 sign PASS ; T2 phase PASS
+  gdp_pct                         +0.776937 peak @Q2       +0.823359 @Q2     T1 sign PASS ; T2 phase PASS
                                    T3 relative miss 0.0597 = 6x the 1e-02 band — COMPARATOR, NO FLAG
-  consumption_pct                 +1.818182 peak @Q1       +1.942026 @Q1     T1 sign PASS ; T2 phase PASS
+  consumption_pct                 +1.818182 peak @Q1       +1.942019 @Q1     T1 sign PASS ; T2 phase PASS
                                    T3 relative miss 0.0681 = 7x the 1e-02 band — COMPARATOR, NO FLAG
-  business_investment_pct         +0.614997 peak @Q3       -0.872725 @Q15    T1 sign MISS ; T2 phase MISS (twin Q15)
-                                   T3 relative miss 2.4191 = 242x the 1e-02 band — COMPARATOR, NO FLAG
-                                   ↪ ALREADY ADJUDICATED (tier(s) 12): Check Z pin carries this leg,
-                                      verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
-                                      NOT copied here, so it cannot drift from its own pin.
-  dwelling_investment_pct         +0.156111 peak @Q1       +0.239639 @Q2     T1 sign PASS ; T2 phase MISS (twin Q2)
+  business_investment_pct         +0.614997 peak @Q3       +0.658632 @Q3     T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.0710 = 7x the 1e-02 band — COMPARATOR, NO FLAG
+  dwelling_investment_pct         +0.156111 peak @Q1       +0.239642 @Q2     T1 sign PASS ; T2 phase MISS (twin Q2)
                                    T3 relative miss 0.5351 = 54x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (A) SPEED-EXPLAINED (S-3): reachable at au_ecm_pac_ih ~0.1827.
                                         Magnitude: ih's a_ih_ph / a_ih_pnew house-price legs are MEASURED ABSENT
                                         AND PERMANENT — the twin has no house-price index and no IH deflator
                                         (§1.-96).
-  govt_consumption_pct            -0.013273 peak @Q59      -0.022419 @Q27    T1 sign PASS ; T2 phase MISS (twin Q27)
-                                   T3 relative miss 0.6891 = 69x the 1e-02 band — COMPARATOR, NO FLAG
-                                   ATTRIBUTED: ⭑ OPPOSITE SIGN BY CONSTRUCTION, and it is a wiring fact not a defect: the
-                                        twin's AU_G_O = au_fisc_tar_const + au_g_share*log(AU_YER(-1)) is a SHARE
-                                        RULE on lagged GDP, so government spending MOVES WITH GDP. Production's
-                                        ln_G has NO output-gap feedback at all — au_pac.mod:1475 reads `phi_g = 0;
-                                        // RETIRED 2026-08-18 (register §1.-60, principal-directed; was -0.1
-                                        calibrated-untested)` — so what remains on production's side is the tau_G
-                                        transfer stabiliser at alpha_tauG_y = 0.05 and the debt rule. ⚠ THIS ENTRY
-                                        SAID "phi_g = -0.1 (COUNTERcyclical)" UNTIL RULE P46: I copied the value
-                                        out of a §1.-57-era register paragraph instead of running model_facts.py,
-                                        which is the failure mode CLAUDE.md names as this project's dominant one.
-                                        Value now READ from the compiled model.
-  govt_investment_pct             -0.014465 peak @Q58      -0.025179 @Q26    T1 sign PASS ; T2 phase MISS (twin Q26)
-                                   T3 relative miss 0.7407 = 74x the 1e-02 band — COMPARATOR, NO FLAG
-                                   ↪ ALREADY ADJUDICATED (tier(s) 2): Check Z pin carries this leg,
-                                      verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
-                                      NOT copied here, so it cannot drift from its own pin.
-  exports_pct                     -0.068112 peak @Q1       -0.067269 @Q1     T1 sign PASS ; T2 phase PASS
+  govt_consumption_pct            -0.013273 peak @Q59      -0.016560 @Q59    T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.2476 = 25x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_investment_pct             -0.014465 peak @Q58      -0.018496 @Q58    T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.2786 = 28x the 1e-02 band — COMPARATOR, NO FLAG
+  exports_pct                     -0.068112 peak @Q1       -0.067268 @Q1     T1 sign PASS ; T2 phase PASS
                                    T3 relative miss 0.0124 = 1x the 1e-02 band — COMPARATOR, NO FLAG
-  imports_pct                     +1.203761 peak @Q1       +1.015551 @Q2     T1 sign PASS ; T2 phase MISS (twin Q2)
+  imports_pct                     +1.203761 peak @Q1       +1.015549 @Q2     T1 sign PASS ; T2 phase MISS (twin Q2)
                                    T3 relative miss 0.1564 = 16x the 1e-02 band — COMPARATOR, NO FLAG
                                    ⛔ UNATTRIBUTED — NEW FINDING (tier(s) 2). No registry entry covers
                                       this leg at this tier, and the registry is FROZEN (rule P40 K6).
-  unemployment_rate_pp            -0.286678 peak @Q4       -0.334095 @Q4     T1 sign PASS ; T2 phase PASS
-                                   T3 relative miss 0.1654 = 17x the 1e-02 band — COMPARATOR, NO FLAG
-  unemployment_gap_pp             -0.321826 peak @Q5       -0.334095 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
+  unemployment_rate_pp            -0.286678 peak @Q4       -0.334078 @Q4     T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.1653 = 17x the 1e-02 band — COMPARATOR, NO FLAG
+  unemployment_gap_pp             -0.321826 peak @Q5       -0.334078 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
                                    T3 relative miss 0.0381 = 4x the 1e-02 band — COMPARATOR, NO FLAG
                                    ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) 2): DUPLICATE of unemployment_rate_pp (twin = 1 x sibling, worst relative residual 1.99e-15 < 1e-4)
-  cpi_inflation_qtr_pp            +0.000587 peak @Q20      +0.038574 @Q7     CERT-NEGLIGIBLE (no sign flag)
-                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  +0.036671 @Q7     REPORTED, NOT SCORED
-  cpi_inflation_yy_pp             +0.002283 peak @Q21      +0.137583 @Q8     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.132064 @Q22    REPORTED, NOT SCORED
+  cpi_inflation_qtr_pp            +0.000587 peak @Q20      +0.038371 @Q7     CERT-NEGLIGIBLE (no sign flag)
+                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  +0.036457 @Q7     REPORTED, NOT SCORED
+  cpi_inflation_yy_pp             +0.002283 peak @Q21      +0.136778 @Q8     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  +0.129259 @Q9     REPORTED, NOT SCORED
   gdp_deflator_inflation_qtr_pp   -0.000763 @Q7         <NULL — no twin counterpart>   NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.061924 @Q6     REPORTED, NOT SCORED
-  policy_rate_ann_pp              +0.182090 peak @Q11      +0.105779 @Q7     T1 sign PASS ; T2 phase MISS (twin Q7)
-                                   T3 relative miss 0.4191 = 42x the 1e-02 band — COMPARATOR, NO FLAG
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.061419 @Q6     REPORTED, NOT SCORED
+  policy_rate_ann_pp              +0.182090 peak @Q11      +0.105726 @Q7     T1 sign PASS ; T2 phase MISS (twin Q7)
+                                   T3 relative miss 0.4194 = 42x the 1e-02 band — COMPARATOR, NO FLAG
                                    ↪ ALREADY ADJUDICATED (tier(s) 2): Check Z pin carries this leg,
                                       verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
                                       NOT copied here, so it cannot drift from its own pin.
-  policy_rate_qtr_pp              +0.045522 peak @Q11      +0.026445 @Q7     T1 sign PASS ; T2 phase MISS (twin Q7)
-                                   T3 relative miss 0.4191 = 42x the 1e-02 band — COMPARATOR, NO FLAG
+  policy_rate_qtr_pp              +0.045522 peak @Q11      +0.026431 @Q7     T1 sign PASS ; T2 phase MISS (twin Q7)
+                                   T3 relative miss 0.4194 = 42x the 1e-02 band — COMPARATOR, NO FLAG
                                    ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) 2): DUPLICATE of policy_rate_ann_pp (twin = 0.25 x sibling, worst relative residual 0.00e+00 < 1e-4)
-  real_exchange_rate_pct          -0.023961 peak @Q12      -0.001511 @Q21    T1 sign PASS ; T2 phase MISS (twin Q21)
-                                   T3 relative miss 0.9370 = 94x the 1e-02 band — COMPARATOR, NO FLAG
+  real_exchange_rate_pct          -0.023961 peak @Q12      -0.001487 @Q21    T1 sign PASS ; T2 phase MISS (twin Q21)
+                                   T3 relative miss 0.9379 = 94x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: object mismatch + a one-driver equation: the twin's AU_S_GAP is a NOMINAL
                                         TWI gap and production's is a REAL exchange-rate gap; and the twin's
                                         AU_S_GAP = au_s_rho*AU_S_GAP(-1) - au_s_uip*AU_I10Y_GAP has EXACTLY ONE
@@ -117,68 +100,55 @@ EPS_S — 10% exchange-rate APPRECIATION
 
   certified leg                  CERTIFIED (R0)           TWIN                     verdicts
   ----------------------------------------------------------------------------------------------------
-  gdp_pct                         -1.298211 peak @Q4       -1.493050 @Q4     T1 sign PASS ; T2 phase PASS
+  gdp_pct                         -1.298211 peak @Q4       -1.493048 @Q4     T1 sign PASS ; T2 phase PASS
                                    T3 relative miss 0.1501 = 15x the 1e-02 band — COMPARATOR, NO FLAG
-  consumption_pct                 -0.295370 peak @Q6       -1.839890 @Q12    T1 sign PASS ; T2 phase MISS (twin Q12)
-                                   T3 relative miss 5.2291 = 523x the 1e-02 band — COMPARATOR, NO FLAG
+  consumption_pct                 -0.295370 peak @Q6       -1.844371 @Q12    T1 sign PASS ; T2 phase MISS (twin Q12)
+                                   T3 relative miss 5.2443 = 524x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (C): consumption phase is UNREACHABLE at any host speed in the
                                         twin-to-production range, RULED and RED. Magnitude: yh_ratio_hat is 54.6 %
                                         of production's consumption expectation and the twin carries no
                                         income-ratio belief state (§1.-119).
-  business_investment_pct         -2.120138 peak @Q6       +2.999992 @Q17    T1 sign MISS ; T2 phase MISS (twin Q17)
-                                   T3 relative miss 2.4150 = 241x the 1e-02 band — COMPARATOR, NO FLAG
+  business_investment_pct         -2.120138 peak @Q6       +2.435550 @Q17    T1 sign MISS ; T2 phase MISS (twin Q17)
+                                   T3 relative miss 2.1488 = 215x the 1e-02 band — COMPARATOR, NO FLAG
                                    ↪ ALREADY ADJUDICATED (tier(s) 12): Check Z pin carries this leg,
                                       verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
                                       NOT copied here, so it cannot drift from its own pin.
-  dwelling_investment_pct         -1.168421 peak @Q4       -1.167859 @Q4     T1 sign PASS ; T2 phase PASS
+  dwelling_investment_pct         -1.168421 peak @Q4       -1.167801 @Q4     T1 sign PASS ; T2 phase PASS
                                    T3 relative miss 0.0005 = 0x the 1e-02 band — COMPARATOR, NO FLAG
-  govt_consumption_pct            +0.079096 peak @Q33      +0.082914 @Q32    T1 sign PASS ; T2 phase MISS (twin Q32)
-                                   T3 relative miss 0.0483 = 5x the 1e-02 band — COMPARATOR, NO FLAG
-                                   ATTRIBUTED: ⭑ OPPOSITE SIGN BY CONSTRUCTION, and it is a wiring fact not a defect: the
-                                        twin's AU_G_O = au_fisc_tar_const + au_g_share*log(AU_YER(-1)) is a SHARE
-                                        RULE on lagged GDP, so government spending MOVES WITH GDP. Production's
-                                        ln_G has NO output-gap feedback at all — au_pac.mod:1475 reads `phi_g = 0;
-                                        // RETIRED 2026-08-18 (register §1.-60, principal-directed; was -0.1
-                                        calibrated-untested)` — so what remains on production's side is the tau_G
-                                        transfer stabiliser at alpha_tauG_y = 0.05 and the debt rule. ⚠ THIS ENTRY
-                                        SAID "phi_g = -0.1 (COUNTERcyclical)" UNTIL RULE P46: I copied the value
-                                        out of a §1.-57-era register paragraph instead of running model_facts.py,
-                                        which is the failure mode CLAUDE.md names as this project's dominant one.
-                                        Value now READ from the compiled model.
-  govt_investment_pct             +0.089961 peak @Q32      +0.093424 @Q31    T1 sign PASS ; T2 phase MISS (twin Q31)
-                                   T3 relative miss 0.0385 = 4x the 1e-02 band — COMPARATOR, NO FLAG
-                                   ⛔ UNATTRIBUTED — NEW FINDING (tier(s) 2). No registry entry covers
-                                      this leg at this tier, and the registry is FROZEN (rule P40 K6).
-  exports_pct                     -3.833317 peak @Q4       -3.632227 @Q4     T1 sign PASS ; T2 phase PASS
+  govt_consumption_pct            +0.079096 peak @Q33      +0.061192 @Q33    T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.2264 = 23x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_investment_pct             +0.089961 peak @Q32      +0.069363 @Q32    T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.2290 = 23x the 1e-02 band — COMPARATOR, NO FLAG
+  exports_pct                     -3.833317 peak @Q4       -3.632159 @Q4     T1 sign PASS ; T2 phase PASS
                                    T3 relative miss 0.0525 = 5x the 1e-02 band — COMPARATOR, NO FLAG
-  imports_pct                     +0.703869 peak @Q14      +1.338247 @Q24    T1 sign PASS ; T2 phase MISS (twin Q24)
-                                   T3 relative miss 0.9013 = 90x the 1e-02 band — COMPARATOR, NO FLAG
+  imports_pct                     +0.703869 peak @Q14      +1.283510 @Q24    T1 sign PASS ; T2 phase MISS (twin Q24)
+                                   T3 relative miss 0.8235 = 82x the 1e-02 band — COMPARATOR, NO FLAG
                                    ↪ ALREADY ADJUDICATED (tier(s) 2): Check Z pin carries this leg,
                                       verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
                                       NOT copied here, so it cannot drift from its own pin.
-  unemployment_rate_pp            +0.569776 peak @Q6       +0.489502 @Q6     T1 sign PASS ; T2 phase PASS
-                                   T3 relative miss 0.1409 = 14x the 1e-02 band — COMPARATOR, NO FLAG
-  unemployment_gap_pp             +0.679263 peak @Q7       +0.489502 @Q6     T1 sign PASS ; T2 phase MISS (twin Q6)
-                                   T3 relative miss 0.2794 = 28x the 1e-02 band — COMPARATOR, NO FLAG
-                                   ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) 2): DUPLICATE of unemployment_rate_pp (twin = 1 x sibling, worst relative residual 1.47e-15 < 1e-4)
+  unemployment_rate_pp            +0.569776 peak @Q6       +0.489581 @Q6     T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.1407 = 14x the 1e-02 band — COMPARATOR, NO FLAG
+  unemployment_gap_pp             +0.679263 peak @Q7       +0.489581 @Q6     T1 sign PASS ; T2 phase MISS (twin Q6)
+                                   T3 relative miss 0.2792 = 28x the 1e-02 band — COMPARATOR, NO FLAG
+                                   ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) 2): DUPLICATE of unemployment_rate_pp (twin = 1 x sibling, worst relative residual 1.70e-15 < 1e-4)
   cpi_inflation_qtr_pp            -0.581605 peak @Q1       -0.583541 @Q1     T1 sign PASS ; T2 phase PASS
                                    shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.410009 @Q1     REPORTED, NOT SCORED
                                    T3 relative miss 0.0033 = 0x the 1e-02 band — COMPARATOR, NO FLAG
-  cpi_inflation_yy_pp             -0.904328 peak @Q3       -0.767931 @Q2     T1 sign PASS ; T2 phase MISS (twin Q2)
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.732705 @Q3     REPORTED, NOT SCORED
-                                   T3 relative miss 0.1508 = 15x the 1e-02 band — COMPARATOR, NO FLAG
+  cpi_inflation_yy_pp             -0.904328 peak @Q3       -0.767910 @Q2     T1 sign PASS ; T2 phase MISS (twin Q2)
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.732549 @Q3     REPORTED, NOT SCORED
+                                   T3 relative miss 0.1509 = 15x the 1e-02 band — COMPARATOR, NO FLAG
                                    ↪ ALREADY ADJUDICATED (tier(s) 2): Check Z pin carries this leg,
                                       verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
                                       NOT copied here, so it cannot drift from its own pin.
   gdp_deflator_inflation_qtr_pp   -1.414108 @Q1         <NULL — no twin counterpart>   NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.118117 @Q21    REPORTED, NOT SCORED
-  policy_rate_ann_pp              -0.361490 peak @Q12      +0.212222 @Q29    T1 sign MISS ; T2 phase MISS (twin Q29)
-                                   T3 relative miss 1.5871 = 159x the 1e-02 band — COMPARATOR, NO FLAG
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.115175 @Q21    REPORTED, NOT SCORED
+  policy_rate_ann_pp              -0.361490 peak @Q12      +0.211806 @Q29    T1 sign MISS ; T2 phase MISS (twin Q29)
+                                   T3 relative miss 1.5859 = 159x the 1e-02 band — COMPARATOR, NO FLAG
                                    ↪ ALREADY ADJUDICATED (tier(s) 12): Check Z pin carries this leg,
                                       verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
                                       NOT copied here, so it cannot drift from its own pin.
-  policy_rate_qtr_pp              -0.090373 peak @Q12      +0.053056 @Q29    T1 sign MISS ; T2 phase MISS (twin Q29)
-                                   T3 relative miss 1.5871 = 159x the 1e-02 band — COMPARATOR, NO FLAG
+  policy_rate_qtr_pp              -0.090373 peak @Q12      +0.052952 @Q29    T1 sign MISS ; T2 phase MISS (twin Q29)
+                                   T3 relative miss 1.5859 = 159x the 1e-02 band — COMPARATOR, NO FLAG
                                    ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) 12): DUPLICATE of policy_rate_ann_pp (twin = 0.25 x sibling, worst relative residual 0.00e+00 < 1e-4)
   real_exchange_rate_pct         -10.000000 peak @Q1      -10.000000 @Q1     T1 sign PASS ; T2 phase PASS
                                    T3 relative miss 0.0000 = 0x the 1e-02 band — COMPARATOR, NO FLAG
@@ -205,10 +175,10 @@ EPS_PIBAR_AU — inflation target +1pp
 
   certified leg                  CERTIFIED (R0)           TWIN                     verdicts
   ----------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.572865 peak @Q15      +0.599319 @Q15    T1 sign PASS ; T2 phase PASS
-                                   T3 relative miss 0.0462 = 5x the 1e-02 band — COMPARATOR, NO FLAG
-  consumption_pct                 +0.390528 peak @Q53      +0.643692 @Q19    T1 sign PASS ; T2 phase MISS (twin Q19)
-                                   T3 relative miss 0.6483 = 65x the 1e-02 band — COMPARATOR, NO FLAG
+  gdp_pct                         +0.572865 peak @Q15      +0.587564 @Q15    T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.0257 = 3x the 1e-02 band — COMPARATOR, NO FLAG
+  consumption_pct                 +0.390528 peak @Q53      +0.627933 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
+                                   T3 relative miss 0.6079 = 61x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (C): consumption phase is UNREACHABLE at any host speed in the
                                         twin-to-production range, RULED and RED. Magnitude: yh_ratio_hat is 54.6 %
                                         of production's consumption expectation and the twin carries no
@@ -216,8 +186,8 @@ EPS_PIBAR_AU — inflation target +1pp
                                         ENDOGENOUS AR with an indexation term (au_lambda_pibar, au_omega_pibar on
                                         lagged actual CPI inflation), so a residual impulse is not a clean
                                         permanent target step; production's pibar_au is its own exogenous process.
-  business_investment_pct         +5.122021 peak @Q13      +4.991105 @Q10    T1 sign PASS ; T2 phase MISS (twin Q10)
-                                   T3 relative miss 0.0256 = 3x the 1e-02 band — COMPARATOR, NO FLAG
+  business_investment_pct         +5.122021 peak @Q13      +4.887566 @Q10    T1 sign PASS ; T2 phase MISS (twin Q10)
+                                   T3 relative miss 0.0458 = 5x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (A) SPEED-EXPLAINED (S-3): the certified quarter is reachable at
                                         au_ecm_pac_binv ~0.0848, recorded as a sized opportunity and NOT chased.
                                         Magnitude: the §1.-79 D2 weak-rate-channel debt, measured at ~14 % of
@@ -226,8 +196,8 @@ EPS_PIBAR_AU — inflation target +1pp
                                         (au_lambda_pibar, au_omega_pibar on lagged actual CPI inflation), so a
                                         residual impulse is not a clean permanent target step; production's
                                         pibar_au is its own exogenous process.
-  dwelling_investment_pct         -0.779600 peak @Q5       -0.711897 @Q104   T1 sign PASS ; T2 phase MISS (twin Q104)
-                                   T3 relative miss 0.0868 = 9x the 1e-02 band — COMPARATOR, NO FLAG
+  dwelling_investment_pct         -0.779600 peak @Q5       -0.711190 @Q107   T1 sign PASS ; T2 phase MISS (twin Q107)
+                                   T3 relative miss 0.0878 = 9x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (A) SPEED-EXPLAINED (S-3): reachable at au_ecm_pac_ih ~0.1827.
                                         Magnitude: ih's a_ih_ph / a_ih_pnew house-price legs are MEASURED ABSENT
                                         AND PERMANENT — the twin has no house-price index and no IH deflator
@@ -235,8 +205,8 @@ EPS_PIBAR_AU — inflation target +1pp
                                         term (au_lambda_pibar, au_omega_pibar on lagged actual CPI inflation), so
                                         a residual impulse is not a clean permanent target step; production's
                                         pibar_au is its own exogenous process.
-  govt_consumption_pct            +0.460637 peak @Q33      +0.289271 @Q52    T1 sign PASS ; T2 phase MISS (twin Q52)
-                                   T3 relative miss 0.3720 = 37x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_consumption_pct            +0.460637 peak @Q33      +0.298105 @Q51    T1 sign PASS ; T2 phase MISS (twin Q51)
+                                   T3 relative miss 0.3528 = 35x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⭑ OPPOSITE SIGN BY CONSTRUCTION, and it is a wiring fact not a defect: the
                                         twin's AU_G_O = au_fisc_tar_const + au_g_share*log(AU_YER(-1)) is a SHARE
                                         RULE on lagged GDP, so government spending MOVES WITH GDP. Production's
@@ -251,34 +221,34 @@ EPS_PIBAR_AU — inflation target +1pp
                                         ENDOGENOUS AR with an indexation term (au_lambda_pibar, au_omega_pibar on
                                         lagged actual CPI inflation), so a residual impulse is not a clean
                                         permanent target step; production's pibar_au is its own exogenous process.
-  govt_investment_pct             +0.505338 peak @Q31      +0.308643 @Q50    T1 sign PASS ; T2 phase MISS (twin Q50)
-                                   T3 relative miss 0.3892 = 39x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_investment_pct             +0.505338 peak @Q31      +0.318344 @Q50    T1 sign PASS ; T2 phase MISS (twin Q50)
+                                   T3 relative miss 0.3700 = 37x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: the twin's AU_PIBAR is an ENDOGENOUS AR with an indexation term
                                         (au_lambda_pibar, au_omega_pibar on lagged actual CPI inflation), so a
                                         residual impulse is not a clean permanent target step; production's
                                         pibar_au is its own exogenous process.
-  exports_pct                     +0.542262 peak @Q17      -0.037939 @Q6     T1 sign MISS ; T2 phase MISS (twin Q6)
-                                   T3 relative miss 1.0700 = 107x the 1e-02 band — COMPARATOR, NO FLAG
+  exports_pct                     +0.542262 peak @Q17      -0.037388 @Q6     T1 sign MISS ; T2 phase MISS (twin Q6)
+                                   T3 relative miss 1.0689 = 107x the 1e-02 band — COMPARATOR, NO FLAG
                                    ↪ ALREADY ADJUDICATED (tier(s) 12): Check Z pin carries this leg,
                                       verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
                                       NOT copied here, so it cannot drift from its own pin.
-  imports_pct                     +1.070425 peak @Q14      +1.110123 @Q14    T1 sign PASS ; T2 phase PASS
-                                   T3 relative miss 0.0371 = 4x the 1e-02 band — COMPARATOR, NO FLAG
-  unemployment_rate_pp            -0.158014 peak @Q14      -0.121367 @Q9     T1 sign PASS ; T2 phase MISS (twin Q9)
-                                   T3 relative miss 0.2319 = 23x the 1e-02 band — COMPARATOR, NO FLAG
+  imports_pct                     +1.070425 peak @Q14      +1.094725 @Q14    T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.0227 = 2x the 1e-02 band — COMPARATOR, NO FLAG
+  unemployment_rate_pp            -0.158014 peak @Q14      -0.118481 @Q9     T1 sign PASS ; T2 phase MISS (twin Q9)
+                                   T3 relative miss 0.2502 = 25x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: the twin's AU_PIBAR is an ENDOGENOUS AR with an indexation term
                                         (au_lambda_pibar, au_omega_pibar on lagged actual CPI inflation), so a
                                         residual impulse is not a clean permanent target step; production's
                                         pibar_au is its own exogenous process.
-  unemployment_gap_pp             -0.200504 peak @Q15      -0.121367 @Q9     T1 sign PASS ; T2 phase MISS (twin Q9)
-                                   T3 relative miss 0.3947 = 39x the 1e-02 band — COMPARATOR, NO FLAG
+  unemployment_gap_pp             -0.200504 peak @Q15      -0.118481 @Q9     T1 sign PASS ; T2 phase MISS (twin Q9)
+                                   T3 relative miss 0.4091 = 41x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: the twin's AU_PIBAR is an ENDOGENOUS AR with an indexation term
                                         (au_lambda_pibar, au_omega_pibar on lagged actual CPI inflation), so a
                                         residual impulse is not a clean permanent target step; production's
                                         pibar_au is its own exogenous process.
-  cpi_inflation_qtr_pp            +0.127103 peak @Q9       +0.174595 @Q12    T1 sign PASS ; T2 phase MISS (twin Q12)
-                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  +0.154338 @Q12    REPORTED, NOT SCORED
-                                   T3 relative miss 0.3736 = 37x the 1e-02 band — COMPARATOR, NO FLAG
+  cpi_inflation_qtr_pp            +0.127103 peak @Q9       +0.173913 @Q12    T1 sign PASS ; T2 phase MISS (twin Q12)
+                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  +0.153688 @Q12    REPORTED, NOT SCORED
+                                   T3 relative miss 0.3683 = 37x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (C): the price peak is UNREACHABLE at any speed in range, RULED
                                         and RED. Magnitude: AU_PIW_GAP carries production's DOMINANT price loading
                                         (a_pQ_w = 0.4367); DRIVERLESS until P50 (§1.-138) — its realized law is
@@ -286,28 +256,28 @@ EPS_PIBAR_AU — inflation target +1pp
                                         ENDOGENOUS AR with an indexation term (au_lambda_pibar, au_omega_pibar on
                                         lagged actual CPI inflation), so a residual impulse is not a clean
                                         permanent target step; production's pibar_au is its own exogenous process.
-  cpi_inflation_yy_pp             +0.500987 peak @Q11      +0.692196 @Q13    T1 sign PASS ; T2 phase MISS (twin Q13)
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  +0.611049 @Q14    REPORTED, NOT SCORED
-                                   T3 relative miss 0.3817 = 38x the 1e-02 band — COMPARATOR, NO FLAG
+  cpi_inflation_yy_pp             +0.500987 peak @Q11      +0.689745 @Q13    T1 sign PASS ; T2 phase MISS (twin Q13)
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  +0.608401 @Q14    REPORTED, NOT SCORED
+                                   T3 relative miss 0.3768 = 38x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: the twin's AU_PIBAR is an ENDOGENOUS AR with an indexation term
                                         (au_lambda_pibar, au_omega_pibar on lagged actual CPI inflation), so a
                                         residual impulse is not a clean permanent target step; production's
                                         pibar_au is its own exogenous process.
   gdp_deflator_inflation_qtr_pp   -0.107443 @Q1         <NULL — no twin counterpart>   NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.152013 @Q10    REPORTED, NOT SCORED
-  policy_rate_ann_pp              +0.150478 peak @Q25      +0.068678 @Q19    T1 sign PASS ; T2 phase MISS (twin Q19)
-                                   T3 relative miss 0.5436 = 54x the 1e-02 band — COMPARATOR, NO FLAG
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.151166 @Q10    REPORTED, NOT SCORED
+  policy_rate_ann_pp              +0.150478 peak @Q25      +0.067377 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
+                                   T3 relative miss 0.5522 = 55x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: the twin's AU_PIBAR is an ENDOGENOUS AR with an indexation term
                                         (au_lambda_pibar, au_omega_pibar on lagged actual CPI inflation), so a
                                         residual impulse is not a clean permanent target step; production's
                                         pibar_au is its own exogenous process.
-  policy_rate_qtr_pp              +0.037620 peak @Q25      +0.017170 @Q19    T1 sign PASS ; T2 phase MISS (twin Q19)
-                                   T3 relative miss 0.5436 = 54x the 1e-02 band — COMPARATOR, NO FLAG
+  policy_rate_qtr_pp              +0.037620 peak @Q25      +0.016844 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
+                                   T3 relative miss 0.5523 = 55x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: the twin's AU_PIBAR is an ENDOGENOUS AR with an indexation term
                                         (au_lambda_pibar, au_omega_pibar on lagged actual CPI inflation), so a
                                         residual impulse is not a clean permanent target step; production's
                                         pibar_au is its own exogenous process.
-  real_exchange_rate_pct          +0.918572 peak @Q16      -0.005578 @Q4     T1 sign MISS ; T2 phase MISS (twin Q4)
+  real_exchange_rate_pct          +0.918572 peak @Q16      -0.005576 @Q4     T1 sign MISS ; T2 phase MISS (twin Q4)
                                    T3 relative miss 1.0061 = 101x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: object mismatch + a one-driver equation: the twin's AU_S_GAP is a NOMINAL
                                         TWI gap and production's is a REAL exchange-rate gap; and the twin's
@@ -337,8 +307,8 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
 
   certified leg                  CERTIFIED (R0)           TWIN                     verdicts
   ----------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.611914 peak @Q12      +1.160111 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
-                                   T3 relative miss 0.8959 = 90x the 1e-02 band — COMPARATOR, NO FLAG
+  gdp_pct                         +0.611914 peak @Q12      +1.105271 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
+                                   T3 relative miss 0.8063 = 81x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
                                         against potential (§1.-76). A NAIRU shock in a model whose NAIRU is
@@ -347,8 +317,8 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  consumption_pct                 +0.572298 peak @Q13      +1.857844 @Q27    T1 sign PASS ; T2 phase MISS (twin Q27)
-                                   T3 relative miss 2.2463 = 225x the 1e-02 band — COMPARATOR, NO FLAG
+  consumption_pct                 +0.572298 peak @Q13      +1.826991 @Q27    T1 sign PASS ; T2 phase MISS (twin Q27)
+                                   T3 relative miss 2.1924 = 219x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (C): consumption phase is UNREACHABLE at any host speed in the
                                         twin-to-production range, RULED and RED. Magnitude: yh_ratio_hat is 54.6 %
                                         of production's consumption expectation and the twin carries no
@@ -360,8 +330,8 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         remove: production's u_star_gap is AR(rho_ustar = 0.97) and STATIONARY;
                                         the twin's AU_UBAR is an exogenous LEVEL with no law at all. ARM B
                                         measures the size of that mismatch. DO NOT FIX D1 HERE.
-  business_investment_pct         +1.225993 peak @Q12      +3.159169 @Q13    T1 sign PASS ; T2 phase MISS (twin Q13)
-                                   T3 relative miss 1.5768 = 158x the 1e-02 band — COMPARATOR, NO FLAG
+  business_investment_pct         +1.225993 peak @Q12      +2.567019 @Q13    T1 sign PASS ; T2 phase MISS (twin Q13)
+                                   T3 relative miss 1.0938 = 109x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (A) SPEED-EXPLAINED (S-3): the certified quarter is reachable at
                                         au_ecm_pac_binv ~0.0848, recorded as a sized opportunity and NOT chased.
                                         Magnitude: the §1.-79 D2 weak-rate-channel debt, measured at ~14 % of
@@ -374,8 +344,8 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  dwelling_investment_pct         +0.904649 peak @Q6       +1.346880 @Q12    T1 sign PASS ; T2 phase MISS (twin Q12)
-                                   T3 relative miss 0.4888 = 49x the 1e-02 band — COMPARATOR, NO FLAG
+  dwelling_investment_pct         +0.904649 peak @Q6       +1.338558 @Q12    T1 sign PASS ; T2 phase MISS (twin Q12)
+                                   T3 relative miss 0.4796 = 48x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (A) SPEED-EXPLAINED (S-3): reachable at au_ecm_pac_ih ~0.1827.
                                         Magnitude: ih's a_ih_ph / a_ih_pnew house-price legs are MEASURED ABSENT
                                         AND PERMANENT — the twin has no house-price index and no IH deflator
@@ -387,8 +357,8 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  govt_consumption_pct            +0.577200 peak @Q15      +1.029608 @Q200   T1 sign PASS ; T2 phase MISS (twin Q200)
-                                   T3 relative miss 0.7838 = 78x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_consumption_pct            +0.577200 peak @Q15      +1.039812 @Q200   T1 sign PASS ; T2 phase MISS (twin Q200)
+                                   T3 relative miss 0.8015 = 80x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⭑ OPPOSITE SIGN BY CONSTRUCTION, and it is a wiring fact not a defect: the
                                         twin's AU_G_O = au_fisc_tar_const + au_g_share*log(AU_YER(-1)) is a SHARE
                                         RULE on lagged GDP, so government spending MOVES WITH GDP. Production's
@@ -407,8 +377,8 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         remove: production's u_star_gap is AR(rho_ustar = 0.97) and STATIONARY;
                                         the twin's AU_UBAR is an exogenous LEVEL with no law at all. ARM B
                                         measures the size of that mismatch. DO NOT FIX D1 HERE.
-  govt_investment_pct             +0.642115 peak @Q14      +1.034414 @Q200   T1 sign PASS ; T2 phase MISS (twin Q200)
-                                   T3 relative miss 0.6109 = 61x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_investment_pct             +0.642115 peak @Q14      +1.044703 @Q200   T1 sign PASS ; T2 phase MISS (twin Q200)
+                                   T3 relative miss 0.6270 = 63x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
                                         against potential (§1.-76). A NAIRU shock in a model whose NAIRU is
@@ -417,7 +387,7 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  exports_pct                     +0.303213 peak @Q8       +0.267431 @Q200   T1 sign PASS ; T2 phase MISS (twin Q200)
+  exports_pct                     +0.303213 peak @Q8       +0.267439 @Q200   T1 sign PASS ; T2 phase MISS (twin Q200)
                                    T3 relative miss 0.1180 = 12x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
@@ -427,8 +397,8 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  imports_pct                     +0.721533 peak @Q13      +1.356695 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
-                                   T3 relative miss 0.8803 = 88x the 1e-02 band — COMPARATOR, NO FLAG
+  imports_pct                     +0.721533 peak @Q13      +1.254804 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
+                                   T3 relative miss 0.7391 = 74x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
                                         against potential (§1.-76). A NAIRU shock in a model whose NAIRU is
@@ -437,7 +407,7 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  unemployment_rate_pp            +0.245869 peak @Q4       -1.405929 @Q14    OBJECT-MISMATCH/UNAVAILABLE
+  unemployment_rate_pp            +0.245869 peak @Q4       -1.396613 @Q14    OBJECT-MISMATCH/UNAVAILABLE
   unemployment_gap_pp             +0.277844 peak @Q4       +1.026320 @Q1     T1 sign PASS ; T2 phase MISS (twin Q1)
                                    T3 relative miss 2.6939 = 269x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
@@ -448,14 +418,14 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  cpi_inflation_qtr_pp            +0.001065 peak @Q6       -0.086504 @Q5     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
-                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.080290 @Q6     REPORTED, NOT SCORED
-  cpi_inflation_yy_pp             +0.004023 peak @Q7       -0.299056 @Q7     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.282175 @Q7     REPORTED, NOT SCORED
+  cpi_inflation_qtr_pp            +0.001065 peak @Q6       -0.086196 @Q5     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
+                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.080363 @Q6     REPORTED, NOT SCORED
+  cpi_inflation_yy_pp             +0.004023 peak @Q7       -0.298842 @Q7     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.281645 @Q7     REPORTED, NOT SCORED
   gdp_deflator_inflation_qtr_pp   +0.001420 @Q5         <NULL — no twin counterpart>   NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.159867 @Q5     REPORTED, NOT SCORED
-  policy_rate_ann_pp              -0.151275 peak @Q10      -0.243400 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
-                                   T3 relative miss 0.6090 = 61x the 1e-02 band — COMPARATOR, NO FLAG
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.160359 @Q5     REPORTED, NOT SCORED
+  policy_rate_ann_pp              -0.151275 peak @Q10      -0.243329 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
+                                   T3 relative miss 0.6085 = 61x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
                                         against potential (§1.-76). A NAIRU shock in a model whose NAIRU is
@@ -464,8 +434,8 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  policy_rate_qtr_pp              -0.037819 peak @Q10      -0.060850 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
-                                   T3 relative miss 0.6090 = 61x the 1e-02 band — COMPARATOR, NO FLAG
+  policy_rate_qtr_pp              -0.037819 peak @Q10      -0.060832 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
+                                   T3 relative miss 0.6085 = 61x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
                                         against potential (§1.-76). A NAIRU shock in a model whose NAIRU is
@@ -474,8 +444,8 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  real_exchange_rate_pct          +0.037799 peak @Q10      +0.002873 @Q19    T1 sign PASS ; T2 phase MISS (twin Q19)
-                                   T3 relative miss 0.9240 = 92x the 1e-02 band — COMPARATOR, NO FLAG
+  real_exchange_rate_pct          +0.037799 peak @Q10      +0.002804 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
+                                   T3 relative miss 0.9258 = 93x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: object mismatch + a one-driver equation: the twin's AU_S_GAP is a NOMINAL
                                         TWI gap and production's is a REAL exchange-rate gap; and the twin's
                                         AU_S_GAP = au_s_rho*AU_S_GAP(-1) - au_s_uip*AU_I10Y_GAP has EXACTLY ONE
@@ -513,8 +483,8 @@ EPS_USTAR — NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVI
 
   certified leg                  CERTIFIED (R0)           TWIN                     verdicts
   ----------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.611914 peak @Q12      +0.973046 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
-                                   T3 relative miss 0.5902 = 59x the 1e-02 band — COMPARATOR, NO FLAG
+  gdp_pct                         +0.611914 peak @Q12      +0.944130 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
+                                   T3 relative miss 0.5429 = 54x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
                                         against potential (§1.-76). A NAIRU shock in a model whose NAIRU is
@@ -523,21 +493,12 @@ EPS_USTAR — NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVI
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  consumption_pct                 +0.572298 peak @Q13      +1.723588 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
-                                   T3 relative miss 2.0117 = 201x the 1e-02 band — COMPARATOR, NO FLAG
-                                   ATTRIBUTED: §1.-125 (C): consumption phase is UNREACHABLE at any host speed in the
-                                        twin-to-production range, RULED and RED. Magnitude: yh_ratio_hat is 54.6 %
-                                        of production's consumption expectation and the twin carries no
-                                        income-ratio belief state (§1.-119). ALSO: ⚠⚠ D1, THE CIRCULAR NAIRU, AND
-                                        IT IS PRODUCTION'S DEFECT AS MUCH AS THE TWIN'S: potential output is
-                                        defined off a gap that is itself measured against potential (§1.-76). A
-                                        NAIRU shock in a model whose NAIRU is gap-identified is exactly where that
-                                        debt becomes visible. PLUS a CONVENTION MISMATCH the normalisation cannot
-                                        remove: production's u_star_gap is AR(rho_ustar = 0.97) and STATIONARY;
-                                        the twin's AU_UBAR is an exogenous LEVEL with no law at all. ARM B
-                                        measures the size of that mismatch. DO NOT FIX D1 HERE.
-  business_investment_pct         +1.225993 peak @Q12      +2.720153 @Q13    T1 sign PASS ; T2 phase MISS (twin Q13)
-                                   T3 relative miss 1.2187 = 122x the 1e-02 band — COMPARATOR, NO FLAG
+  consumption_pct                 +0.572298 peak @Q13      -1.676692 @Q7     T1 sign MISS ; T2 phase MISS (twin Q7)
+                                   T3 relative miss 3.9298 = 393x the 1e-02 band — COMPARATOR, NO FLAG
+                                   ⊘ NON-PRIMARY ARM (tier(s) 12) — printed, and NOT in the token,
+                                      matching this arm's own banner (rule P40 C5).
+  business_investment_pct         +1.225993 peak @Q12      +2.223919 @Q13    T1 sign PASS ; T2 phase MISS (twin Q13)
+                                   T3 relative miss 0.8140 = 81x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (A) SPEED-EXPLAINED (S-3): the certified quarter is reachable at
                                         au_ecm_pac_binv ~0.0848, recorded as a sized opportunity and NOT chased.
                                         Magnitude: the §1.-79 D2 weak-rate-channel debt, measured at ~14 % of
@@ -550,8 +511,8 @@ EPS_USTAR — NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVI
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  dwelling_investment_pct         +0.904649 peak @Q6       +1.206664 @Q5     T1 sign PASS ; T2 phase MISS (twin Q5)
-                                   T3 relative miss 0.3338 = 33x the 1e-02 band — COMPARATOR, NO FLAG
+  dwelling_investment_pct         +0.904649 peak @Q6       +1.204410 @Q5     T1 sign PASS ; T2 phase MISS (twin Q5)
+                                   T3 relative miss 0.3314 = 33x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (A) SPEED-EXPLAINED (S-3): reachable at au_ecm_pac_ih ~0.1827.
                                         Magnitude: ih's a_ih_ph / a_ih_pnew house-price legs are MEASURED ABSENT
                                         AND PERMANENT — the twin has no house-price index and no IH deflator
@@ -563,12 +524,12 @@ EPS_USTAR — NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVI
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  govt_consumption_pct            +0.577200 peak @Q15      +0.703439 @Q15    T1 sign PASS ; T2 phase PASS
-                                   T3 relative miss 0.2187 = 22x the 1e-02 band — COMPARATOR, NO FLAG
-  govt_investment_pct             +0.642115 peak @Q14      +0.782356 @Q14    T1 sign PASS ; T2 phase PASS
-                                   T3 relative miss 0.2184 = 22x the 1e-02 band — COMPARATOR, NO FLAG
-  exports_pct                     +0.303213 peak @Q8       +0.083809 @Q63    T1 sign PASS ; T2 phase MISS (twin Q63)
-                                   T3 relative miss 0.7236 = 72x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_consumption_pct            +0.577200 peak @Q15      +0.697351 @Q15    T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.2082 = 21x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_investment_pct             +0.642115 peak @Q14      +0.775538 @Q14    T1 sign PASS ; T2 phase PASS
+                                   T3 relative miss 0.2078 = 21x the 1e-02 band — COMPARATOR, NO FLAG
+  exports_pct                     +0.303213 peak @Q8       +0.083090 @Q56    T1 sign PASS ; T2 phase MISS (twin Q56)
+                                   T3 relative miss 0.7260 = 73x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
                                         against potential (§1.-76). A NAIRU shock in a model whose NAIRU is
@@ -577,8 +538,8 @@ EPS_USTAR — NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVI
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  imports_pct                     +0.721533 peak @Q13      +1.160462 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
-                                   T3 relative miss 0.6083 = 61x the 1e-02 band — COMPARATOR, NO FLAG
+  imports_pct                     +0.721533 peak @Q13      +1.101783 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
+                                   T3 relative miss 0.5270 = 53x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
                                         against potential (§1.-76). A NAIRU shock in a model whose NAIRU is
@@ -587,7 +548,7 @@ EPS_USTAR — NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVI
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  unemployment_rate_pp            +0.245869 peak @Q4       -1.224928 @Q5     OBJECT-MISMATCH/UNAVAILABLE
+  unemployment_rate_pp            +0.245869 peak @Q4       -1.224421 @Q5     OBJECT-MISMATCH/UNAVAILABLE
   unemployment_gap_pp             +0.277844 peak @Q4       +1.026320 @Q1     T1 sign PASS ; T2 phase MISS (twin Q1)
                                    T3 relative miss 2.6939 = 269x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
@@ -598,14 +559,14 @@ EPS_USTAR — NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVI
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  cpi_inflation_qtr_pp            +0.001065 peak @Q6       -0.083179 @Q5     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
-                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.075329 @Q5     REPORTED, NOT SCORED
-  cpi_inflation_yy_pp             +0.004023 peak @Q7       -0.280397 @Q7     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.265145 @Q7     REPORTED, NOT SCORED
+  cpi_inflation_qtr_pp            +0.001065 peak @Q6       -0.082931 @Q5     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
+                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.075173 @Q6     REPORTED, NOT SCORED
+  cpi_inflation_yy_pp             +0.004023 peak @Q7       -0.280411 @Q7     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.264820 @Q7     REPORTED, NOT SCORED
   gdp_deflator_inflation_qtr_pp   +0.001420 @Q5         <NULL — no twin counterpart>   NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.152905 @Q5     REPORTED, NOT SCORED
-  policy_rate_ann_pp              -0.151275 peak @Q10      -0.233905 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
-                                   T3 relative miss 0.5462 = 55x the 1e-02 band — COMPARATOR, NO FLAG
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.153528 @Q5     REPORTED, NOT SCORED
+  policy_rate_ann_pp              -0.151275 peak @Q10      -0.233834 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
+                                   T3 relative miss 0.5458 = 55x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
                                         against potential (§1.-76). A NAIRU shock in a model whose NAIRU is
@@ -614,8 +575,8 @@ EPS_USTAR — NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVI
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  policy_rate_qtr_pp              -0.037819 peak @Q10      -0.058476 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
-                                   T3 relative miss 0.5462 = 55x the 1e-02 band — COMPARATOR, NO FLAG
+  policy_rate_qtr_pp              -0.037819 peak @Q10      -0.058459 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
+                                   T3 relative miss 0.5457 = 55x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠⚠ D1, THE CIRCULAR NAIRU, AND IT IS PRODUCTION'S DEFECT AS MUCH AS THE
                                         TWIN'S: potential output is defined off a gap that is itself measured
                                         against potential (§1.-76). A NAIRU shock in a model whose NAIRU is
@@ -624,8 +585,8 @@ EPS_USTAR — NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVI
                                         u_star_gap is AR(rho_ustar = 0.97) and STATIONARY; the twin's AU_UBAR is
                                         an exogenous LEVEL with no law at all. ARM B measures the size of that
                                         mismatch. DO NOT FIX D1 HERE.
-  real_exchange_rate_pct          +0.037799 peak @Q10      +0.002801 @Q19    T1 sign PASS ; T2 phase MISS (twin Q19)
-                                   T3 relative miss 0.9259 = 93x the 1e-02 band — COMPARATOR, NO FLAG
+  real_exchange_rate_pct          +0.037799 peak @Q10      +0.002746 @Q19    T1 sign PASS ; T2 phase MISS (twin Q19)
+                                   T3 relative miss 0.9273 = 93x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: object mismatch + a one-driver equation: the twin's AU_S_GAP is a NOMINAL
                                         TWI gap and production's is a REAL exchange-rate gap; and the twin's
                                         AU_S_GAP = au_s_rho*AU_S_GAP(-1) - au_s_uip*AU_I10Y_GAP has EXACTLY ONE
@@ -664,21 +625,21 @@ EPS_POP_BAR — population +1% PERMANENT (ARM A: AU_POP_L alone — the driver �
 
      WHAT THE ARM DOES DO, at the trial impulse +1 (UNNORMALISED, so magnitudes
      are not comparable — the SHAPE is the point):
-       gdp_pct                        peak  +10.358007 @Q5     Q200   +0.113326
-       consumption_pct                peak  +18.921311 @Q12    Q200   +0.169105
-       business_investment_pct        peak   -8.733778 @Q11    Q200   +0.052897
-       dwelling_investment_pct        peak +107.422712 @Q5     Q200   +0.004858
-       govt_consumption_pct           peak   +1.462023 @Q16    Q200   +0.175724
-       govt_investment_pct            peak   +1.628954 @Q15    Q200   +0.160236
-       exports_pct                    peak   -0.619556 @Q1     Q200   +0.000260
-       imports_pct                    peak   +8.177483 @Q13    Q200   +0.113679
-       unemployment_rate_pp           peak   -2.158492 @Q4     Q200   +0.001983
-       unemployment_gap_pp            peak   -2.158492 @Q4     Q200   +0.001983
-       cpi_inflation_qtr_pp           peak   +0.377257 @Q8     Q200   +0.000718
-       cpi_inflation_yy_pp            peak   +1.347167 @Q9     Q200   +0.002915
-       policy_rate_ann_pp             peak   +0.975896 @Q9     Q200   -0.007945
-       policy_rate_qtr_pp             peak   +0.243974 @Q9     Q200   -0.001986
-       real_exchange_rate_pct         peak   +0.009422 @Q51    Q200   -0.000085
+       gdp_pct                        peak  +10.363092 @Q5     Q200   +0.098327
+       consumption_pct                peak  +18.936497 @Q12    Q200   +0.152831
+       business_investment_pct        peak   -6.930784 @Q11    Q200   +0.053411
+       dwelling_investment_pct        peak +107.423314 @Q5     Q200   +0.006783
+       govt_consumption_pct           peak   +1.475253 @Q16    Q200   +0.155812
+       govt_investment_pct            peak   +1.643774 @Q15    Q200   +0.142770
+       exports_pct                    peak   -0.619556 @Q1     Q200   +0.000240
+       imports_pct                    peak   +8.657506 @Q13    Q200   +0.119076
+       unemployment_rate_pp           peak   -2.158389 @Q4     Q200   +0.002520
+       unemployment_gap_pp            peak   -2.158389 @Q4     Q200   +0.002520
+       cpi_inflation_qtr_pp           peak   +0.375720 @Q8     Q200   +0.000874
+       cpi_inflation_yy_pp            peak   +1.341243 @Q10    Q200   +0.003610
+       policy_rate_ann_pp             peak   +0.975952 @Q9     Q200   -0.008698
+       policy_rate_qtr_pp             peak   +0.243988 @Q9     Q200   -0.002175
+       real_exchange_rate_pct         peak   +0.009905 @Q52    Q200   -0.000105
 
 
 ================================================================================
@@ -696,12 +657,12 @@ EPS_POP_BAR — population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_
 
   certified leg                  CERTIFIED (R0)           TWIN                     verdicts
   ----------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.962798 Q200 level     +0.798661 @Q20    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
-                                   T3 relative miss 0.1705 = 17x the 1e-02 band — COMPARATOR, NO FLAG
-  consumption_pct                 +1.017101 Q200 level     +0.864359 @Q27    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
-                                   T3 relative miss 0.1502 = 15x the 1e-02 band — COMPARATOR, NO FLAG
-  business_investment_pct         +1.140045 peak @Q44      +2.969020 @Q13    T1 sign PASS ; T2 phase MISS (twin Q13)
-                                   T3 relative miss 1.6043 = 160x the 1e-02 band — COMPARATOR, NO FLAG
+  gdp_pct                         +0.962798 Q200 level     +0.814067 @Q20    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+                                   T3 relative miss 0.1545 = 15x the 1e-02 band — COMPARATOR, NO FLAG
+  consumption_pct                 +1.017101 Q200 level     +0.877756 @Q27    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+                                   T3 relative miss 0.1370 = 14x the 1e-02 band — COMPARATOR, NO FLAG
+  business_investment_pct         +1.140045 peak @Q44      +2.420973 @Q13    T1 sign PASS ; T2 phase MISS (twin Q13)
+                                   T3 relative miss 1.1236 = 112x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (A) SPEED-EXPLAINED (S-3): the certified quarter is reachable at
                                         au_ecm_pac_binv ~0.0848, recorded as a sized opportunity and NOT chased.
                                         Magnitude: the §1.-79 D2 weak-rate-channel debt, measured at ~14 % of
@@ -712,8 +673,8 @@ EPS_POP_BAR — population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_
                                         content in AU_ELS_L, hence in potential output and the three investment
                                         targets. PLUS n_nm's population leg was KILLED at K7 on a perceived
                                         persistence of 0.9863, above the MEASURED kind-ll ceiling (§1.-99).
-  dwelling_investment_pct         +2.165862 peak @Q6       +2.296084 @Q5     T1 sign PASS ; T2 phase MISS (twin Q5)
-                                   T3 relative miss 0.0601 = 6x the 1e-02 band — COMPARATOR, NO FLAG
+  dwelling_investment_pct         +2.165862 peak @Q6       +2.293894 @Q5     T1 sign PASS ; T2 phase MISS (twin Q5)
+                                   T3 relative miss 0.0591 = 6x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (A) SPEED-EXPLAINED (S-3): reachable at au_ecm_pac_ih ~0.1827.
                                         Magnitude: ih's a_ih_ph / a_ih_pnew house-price legs are MEASURED ABSENT
                                         AND PERMANENT — the twin has no house-price index and no IH deflator
@@ -724,45 +685,45 @@ EPS_POP_BAR — population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_
                                         three investment targets. PLUS n_nm's population leg was KILLED at K7 on a
                                         perceived persistence of 0.9863, above the MEASURED kind-ll ceiling
                                         (§1.-99).
-  govt_consumption_pct            +1.005544 Q200 level     +0.992094 @Q200   T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
-                                   T3 relative miss 0.0134 = 1x the 1e-02 band — COMPARATOR, NO FLAG
-  govt_investment_pct             +1.011710 Q200 level     +0.996646 @Q200   T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
-                                   T3 relative miss 0.0149 = 1x the 1e-02 band — COMPARATOR, NO FLAG
-  exports_pct                     +0.612252 Q200 level     +0.257463 @Q200   T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+  govt_consumption_pct            +1.005544 Q200 level     +1.001797 @Q200   T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+                                   T3 relative miss 0.0037 = 0x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_investment_pct             +1.011710 Q200 level     +1.006452 @Q200   T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+                                   T3 relative miss 0.0052 = 1x the 1e-02 band — COMPARATOR, NO FLAG
+  exports_pct                     +0.612252 Q200 level     +0.257471 @Q200   T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
                                    T3 relative miss 0.5795 = 58x the 1e-02 band — COMPARATOR, NO FLAG
-  imports_pct                     +0.937845 Q200 level     +0.733244 @Q20    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
-                                   T3 relative miss 0.2182 = 22x the 1e-02 band — COMPARATOR, NO FLAG
+  imports_pct                     +0.937845 Q200 level     +0.744160 @Q20    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+                                   T3 relative miss 0.2065 = 21x the 1e-02 band — COMPARATOR, NO FLAG
   unemployment_rate_pp            -0.210923 peak @Q3       +0.989851 @Q1     T1 sign MISS ; T2 phase MISS (twin Q1)
                                    T3 relative miss 5.6930 = 569x the 1e-02 band — COMPARATOR, NO FLAG
                                    ⛔ UNATTRIBUTED — NEW FINDING (tier(s) 12). No registry entry covers
                                       this leg at this tier, and the registry is FROZEN (rule P40 K6).
   unemployment_gap_pp             -0.219617 peak @Q3       +0.989851 @Q1     T1 sign MISS ; T2 phase MISS (twin Q1)
                                    T3 relative miss 5.5072 = 551x the 1e-02 band — COMPARATOR, NO FLAG
-                                   ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) 12): DUPLICATE of unemployment_rate_pp (twin = 1 x sibling, worst relative residual 8.97e-16 < 1e-4)
-  cpi_inflation_qtr_pp            +0.001010 peak @Q6       -0.081579 @Q5     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
-                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.075033 @Q6     REPORTED, NOT SCORED
-  cpi_inflation_yy_pp             +0.003676 peak @Q7       -0.279646 @Q7     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.264131 @Q7     REPORTED, NOT SCORED
+                                   ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) 12): DUPLICATE of unemployment_rate_pp (twin = 1 x sibling, worst relative residual 7.85e-16 < 1e-4)
+  cpi_inflation_qtr_pp            +0.001010 peak @Q6       -0.081298 @Q5     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
+                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.075122 @Q6     REPORTED, NOT SCORED
+  cpi_inflation_yy_pp             +0.003676 peak @Q7       -0.279506 @Q7     CERT-NEGLIGIBLE (no sign flag) ⛔ ESCALATED
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.263678 @Q7     REPORTED, NOT SCORED
   gdp_deflator_inflation_qtr_pp   +0.001372 @Q5         <NULL — no twin counterpart>   NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.150478 @Q5     REPORTED, NOT SCORED
-  policy_rate_ann_pp              -0.079198 peak @Q128     -0.232328 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
-                                   T3 relative miss 1.9335 = 193x the 1e-02 band — COMPARATOR, NO FLAG
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.150990 @Q5     REPORTED, NOT SCORED
+  policy_rate_ann_pp              -0.079198 peak @Q128     -0.232260 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
+                                   T3 relative miss 1.9326 = 193x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠ POPULATION IS CARRIED TWICE (§1.-96, a disclosed debt): AU_POP_L is log
                                         total population and reaches ONLY AU_HD_GAP, in DIFFERENCES; AU_NSUP_L /
                                         AU_LSUP_L are trend labour supply and are the ONLY population content in
                                         AU_ELS_L, hence in potential output and the three investment targets. PLUS
                                         n_nm's population leg was KILLED at K7 on a perceived persistence of
                                         0.9863, above the MEASURED kind-ll ceiling (§1.-99).
-  policy_rate_qtr_pp              -0.019799 peak @Q125     -0.058082 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
-                                   T3 relative miss 1.9336 = 193x the 1e-02 band — COMPARATOR, NO FLAG
+  policy_rate_qtr_pp              -0.019799 peak @Q125     -0.058065 @Q4     T1 sign PASS ; T2 phase MISS (twin Q4)
+                                   T3 relative miss 1.9327 = 193x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⚠ POPULATION IS CARRIED TWICE (§1.-96, a disclosed debt): AU_POP_L is log
                                         total population and reaches ONLY AU_HD_GAP, in DIFFERENCES; AU_NSUP_L /
                                         AU_LSUP_L are trend labour supply and are the ONLY population content in
                                         AU_ELS_L, hence in potential output and the three investment targets. PLUS
                                         n_nm's population leg was KILLED at K7 on a perceived persistence of
                                         0.9863, above the MEASURED kind-ll ceiling (§1.-99).
-  real_exchange_rate_pct          +0.032891 peak @Q11      +0.002698 @Q19    T1 sign PASS ; T2 phase MISS (twin Q19)
-                                   T3 relative miss 0.9180 = 92x the 1e-02 band — COMPARATOR, NO FLAG
+  real_exchange_rate_pct          +0.032891 peak @Q11      +0.002635 @Q20    T1 sign PASS ; T2 phase MISS (twin Q20)
+                                   T3 relative miss 0.9199 = 92x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: object mismatch + a one-driver equation: the twin's AU_S_GAP is a NOMINAL
                                         TWI gap and production's is a REAL exchange-rate gap; and the twin's
                                         AU_S_GAP = au_s_rho*AU_S_GAP(-1) - au_s_uip*AU_I10Y_GAP has EXACTLY ONE
@@ -798,23 +759,23 @@ EPS_WDR — world demand +1% PERMANENT
 
   certified leg                  CERTIFIED (R0)           TWIN                     verdicts
   ----------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.209479 Q200 level     +0.118383 @Q13    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
-                                   T3 relative miss 0.4349 = 43x the 1e-02 band — COMPARATOR, NO FLAG
-  consumption_pct                 +0.202258 Q200 level     +0.043000 @Q13    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
-                                   T3 relative miss 0.7874 = 79x the 1e-02 band — COMPARATOR, NO FLAG
-  business_investment_pct         +0.145443 peak @Q41      -0.238614 @Q19    T1 sign MISS ; T2 phase MISS (twin Q19)
-                                   T3 relative miss 2.6406 = 264x the 1e-02 band — COMPARATOR, NO FLAG
+  gdp_pct                         +0.209479 Q200 level     +0.117161 @Q13    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+                                   T3 relative miss 0.4407 = 44x the 1e-02 band — COMPARATOR, NO FLAG
+  consumption_pct                 +0.202258 Q200 level     +0.043022 @Q13    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+                                   T3 relative miss 0.7873 = 79x the 1e-02 band — COMPARATOR, NO FLAG
+  business_investment_pct         +0.145443 peak @Q41      -0.161484 @Q55    T1 sign MISS ; T2 phase MISS (twin Q55)
+                                   T3 relative miss 2.1103 = 211x the 1e-02 band — COMPARATOR, NO FLAG
                                    ↪ ALREADY ADJUDICATED (tier(s) 12): Check Z pin carries this leg,
                                       verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
                                       NOT copied here, so it cannot drift from its own pin.
-  dwelling_investment_pct         -0.016903 peak @Q53      -0.027335 @Q25    T1 sign PASS ; T2 phase MISS (twin Q25)
-                                   T3 relative miss 0.6171 = 62x the 1e-02 band — COMPARATOR, NO FLAG
+  dwelling_investment_pct         -0.016903 peak @Q53      -0.026958 @Q26    T1 sign PASS ; T2 phase MISS (twin Q26)
+                                   T3 relative miss 0.5948 = 59x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: §1.-125 (A) SPEED-EXPLAINED (S-3): reachable at au_ecm_pac_ih ~0.1827.
                                         Magnitude: ih's a_ih_ph / a_ih_pnew house-price legs are MEASURED ABSENT
                                         AND PERMANENT — the twin has no house-price index and no IH deflator
                                         (§1.-96).
-  govt_consumption_pct            +0.210072 Q200 level     -0.023298 @Q197   T1 sign MISS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
-                                   T3 relative miss 1.1109 = 111x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_consumption_pct            +0.210072 Q200 level     -0.022311 @Q200   T1 sign MISS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+                                   T3 relative miss 1.1062 = 111x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: ⭑ OPPOSITE SIGN BY CONSTRUCTION, and it is a wiring fact not a defect: the
                                         twin's AU_G_O = au_fisc_tar_const + au_g_share*log(AU_YER(-1)) is a SHARE
                                         RULE on lagged GDP, so government spending MOVES WITH GDP. Production's
@@ -826,39 +787,39 @@ EPS_WDR — world demand +1% PERMANENT
                                         out of a §1.-57-era register paragraph instead of running model_facts.py,
                                         which is the failure mode CLAUDE.md names as this project's dominant one.
                                         Value now READ from the compiled model.
-  govt_investment_pct             +0.210957 Q200 level     -0.023453 @Q177   T1 sign MISS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
-                                   T3 relative miss 1.1112 = 111x the 1e-02 band — COMPARATOR, NO FLAG
+  govt_investment_pct             +0.210957 Q200 level     -0.022527 @Q200   T1 sign MISS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+                                   T3 relative miss 1.1068 = 111x the 1e-02 band — COMPARATOR, NO FLAG
                                    ↪ ALREADY ADJUDICATED (tier(s) 1): Check Z pin carries this leg,
                                       verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
                                       NOT copied here, so it cannot drift from its own pin.
-  exports_pct                     +0.390977 peak @Q14      +0.485602 @Q24    T1 sign PASS ; T2 phase MISS (twin Q24)
-                                   T3 relative miss 0.2420 = 24x the 1e-02 band — COMPARATOR, NO FLAG
+  exports_pct                     +0.390977 peak @Q14      +0.485521 @Q24    T1 sign PASS ; T2 phase MISS (twin Q24)
+                                   T3 relative miss 0.2418 = 24x the 1e-02 band — COMPARATOR, NO FLAG
                                    ↪ ALREADY ADJUDICATED (tier(s) 2): Check Z pin carries this leg,
                                       verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
                                       NOT copied here, so it cannot drift from its own pin.
-  imports_pct                     +0.251706 Q200 level     +0.053072 @Q13    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
-                                   T3 relative miss 0.7891 = 79x the 1e-02 band — COMPARATOR, NO FLAG
-  unemployment_rate_pp            -0.011024 peak @Q10      -0.040538 @Q6     T1 sign PASS ; T2 phase MISS (twin Q6)
-                                   T3 relative miss 2.6772 = 268x the 1e-02 band — COMPARATOR, NO FLAG
+  imports_pct                     +0.251706 Q200 level     +0.051900 @Q13    T1 sign PASS ; T2 PHASE UNAVAILABLE (cert peaks at the horizon)
+                                   T3 relative miss 0.7938 = 79x the 1e-02 band — COMPARATOR, NO FLAG
+  unemployment_rate_pp            -0.011024 peak @Q10      -0.040541 @Q6     T1 sign PASS ; T2 phase MISS (twin Q6)
+                                   T3 relative miss 2.6775 = 268x the 1e-02 band — COMPARATOR, NO FLAG
                                    ⛔ UNATTRIBUTED — NEW FINDING (tier(s) 2). No registry entry covers
                                       this leg at this tier, and the registry is FROZEN (rule P40 K6).
-  unemployment_gap_pp             -0.015916 peak @Q19      -0.040538 @Q6     T1 sign PASS ; T2 phase MISS (twin Q6)
-                                   T3 relative miss 1.5470 = 155x the 1e-02 band — COMPARATOR, NO FLAG
-                                   ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) 2): DUPLICATE of unemployment_rate_pp (twin = 1 x sibling, worst relative residual 1.64e-14 < 1e-4)
-  cpi_inflation_qtr_pp            +0.000373 peak @Q5       +0.007386 @Q10    CERT-NEGLIGIBLE (no sign flag)
-                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  +0.007232 @Q11    REPORTED, NOT SCORED
-  cpi_inflation_yy_pp             +0.001390 peak @Q7       +0.028473 @Q12    CERT-NEGLIGIBLE (no sign flag)
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  +0.027696 @Q13    REPORTED, NOT SCORED
+  unemployment_gap_pp             -0.015916 peak @Q19      -0.040541 @Q6     T1 sign PASS ; T2 phase MISS (twin Q6)
+                                   T3 relative miss 1.5472 = 155x the 1e-02 band — COMPARATOR, NO FLAG
+                                   ⊂ DUPLICATE, NOT A SECOND FINDING (tier(s) 2): DUPLICATE of unemployment_rate_pp (twin = 1 x sibling, worst relative residual 1.44e-14 < 1e-4)
+  cpi_inflation_qtr_pp            +0.000373 peak @Q5       +0.007365 @Q10    CERT-NEGLIGIBLE (no sign flag)
+                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  +0.007228 @Q11    REPORTED, NOT SCORED
+  cpi_inflation_yy_pp             +0.001390 peak @Q7       +0.028445 @Q12    CERT-NEGLIGIBLE (no sign flag)
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  +0.027738 @Q13    REPORTED, NOT SCORED
   gdp_deflator_inflation_qtr_pp   +0.000526 @Q4         <NULL — no twin counterpart>   NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.010896 @Q9     REPORTED, NOT SCORED
-  policy_rate_ann_pp              +0.025202 peak @Q47      +0.027506 @Q17    T1 sign PASS ; T2 phase MISS (twin Q17)
-                                   T3 relative miss 0.0914 = 9x the 1e-02 band — COMPARATOR, NO FLAG
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.010857 @Q9     REPORTED, NOT SCORED
+  policy_rate_ann_pp              +0.025202 peak @Q47      +0.028101 @Q17    T1 sign PASS ; T2 phase MISS (twin Q17)
+                                   T3 relative miss 0.1150 = 12x the 1e-02 band — COMPARATOR, NO FLAG
                                    ↪ ALREADY ADJUDICATED (tier(s) 2): Check Z pin carries this leg,
                                       verdict OPEN. Read dd_twin/aux/equivalence_pin.txt — the note is
                                       NOT copied here, so it cannot drift from its own pin.
-  policy_rate_qtr_pp              +0.006300 peak @Q46      +0.006877 @Q17    CERT-NEGLIGIBLE (no sign flag)
-  real_exchange_rate_pct          +0.019451 peak @Q11      -0.000336 @Q29    T1 sign MISS ; T2 phase MISS (twin Q29)
-                                   T3 relative miss 1.0173 = 102x the 1e-02 band — COMPARATOR, NO FLAG
+  policy_rate_qtr_pp              +0.006300 peak @Q46      +0.007025 @Q17    CERT-NEGLIGIBLE (no sign flag)
+  real_exchange_rate_pct          +0.019451 peak @Q11      -0.000334 @Q30    T1 sign MISS ; T2 phase MISS (twin Q30)
+                                   T3 relative miss 1.0172 = 102x the 1e-02 band — COMPARATOR, NO FLAG
                                    ATTRIBUTED: object mismatch + a one-driver equation: the twin's AU_S_GAP is a NOMINAL
                                         TWI gap and production's is a REAL exchange-rate gap; and the twin's
                                         AU_S_GAP = au_s_rho*AU_S_GAP(-1) - au_s_uip*AU_I10Y_GAP has EXACTLY ONE
@@ -884,7 +845,7 @@ WHAT THE TWIN DOES NOT HAVE, DERIVED FROM THE COMPILED MODEL RATHER THAN RESTATE
   exogenous variables of consumption_joint matching a world/foreign interest rate : 4
   endogenous variables matching the same                                          : 5
   the twin's ONLY exchange-rate equation, read from the compiled model:
-    AU_S_GAP =  au_s_rho*AU_S_GAP(-1)-au_s_uip*AU_PV_I_UIP*100-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP+res_AU_S_GAP;
+    AU_S_GAP =  au_s_rho*AU_S_GAP(-1)-au_s_uip*100*AU_PV_I_UIP-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP+res_AU_S_GAP;
   the twin's ONLY foreign driver of any kind: AU_YHAT_US, entering exports'
   short-run leg at au_x_us. There is no foreign INTEREST RATE anywhere in the twin.
 
@@ -935,18 +896,18 @@ SUMMARY — the three tiers, and the attribution ledger
   PHASE UNAVAILABLE / OBJECT-MISMATCH             : 13
 
   TIER 1 STRUCTURAL (BLOCKS)  sign            PASS 80 / MISS 12
-  TIER 2 PHASE      (BLOCKS)  peak quarter    PASS 14 / MISS 67
-  TIER 3 MAGNITUDE  (COMPARATOR, NO FLAG)     89 of 92 legs outside the 1e-02 band
+  TIER 2 PHASE      (BLOCKS)  peak quarter    PASS 19 / MISS 62
+  TIER 3 MAGNITUDE  (COMPARATOR, NO FLAG)     87 of 92 legs outside the 1e-02 band
     ⚠⚠ THE TWIN HAS NO BLOCKING TEST THAT ITS RESPONSES ARE THE RIGHT SIZE. That is
        what the §1.-120 ruling bought and it is disclosed at every read.
 
   ATTRIBUTION (driver criterion 1: every leg measured-attributed or it is not done)
-    blocking-tier misses ATTRIBUTED to a frozen registry entry : 47
-    ⛔ UNATTRIBUTED — NEW FINDINGS                             : 4
+    blocking-tier misses ATTRIBUTED to a frozen registry entry : 44
+    ⛔ UNATTRIBUTED — NEW FINDINGS                             : 3
     ⊂ duplicate of a sibling leg (measured, not named)         : 6
-    ⊘ non-primary arm — printed, not in the token (P40 C5)     : 0
-    ↪ already adjudicated in the Check Z pin (read-only)       : 12
-      -- registry-uncovered misses, total                      : 22
+    ⊘ non-primary arm — printed, not in the token (P40 C5)     : 1
+    ↪ already adjudicated in the Check Z pin (read-only)       : 10
+      -- registry-uncovered misses, total                      : 20
 
     CONTROLS on the §1.-250 reclassifiers (D-2/D-4 MUST refuse; D-5 must not resolve):
       D-1   an exact twin sibling -> COLLAPSES                               : true
@@ -960,10 +921,9 @@ SUMMARY — the three tiers, and the attribution ledger
     absence. The driver's own words: "a miss that does not is a NEW FINDING and
     matters more." They are adjudicated in the pass's FINDINGS memo, NOT by adding a
     registry entry after the fact (rule P40 K6).
-      eps_c / imports_pct                     tiers 2 missed  (cert +1.203761 @Q1, twin +1.015551 @Q2)
-      eps_s / govt_investment_pct             tiers 2 missed  (cert +0.089961 @Q32, twin +0.093424 @Q31)
+      eps_c / imports_pct                     tiers 2 missed  (cert +1.203761 @Q1, twin +1.015549 @Q2)
       eps_pop_bar (ARM B) / unemployment_rate_pp            tiers 12 missed  (cert -0.210923 @Q3, twin +0.989851 @Q1)
-      eps_wdr / unemployment_rate_pp            tiers 2 missed  (cert -0.011024 @Q10, twin -0.040538 @Q6)
+      eps_wdr / unemployment_rate_pp            tiers 2 missed  (cert -0.011024 @Q10, twin -0.040541 @Q6)
 
     ESCALATED CERT-NEGLIGIBLE LEGS — production says nothing happens and the twin says
     something does. This is the failure mode a negligibility threshold must not hide,
@@ -982,4 +942,4 @@ SUMMARY — the three tiers, and the attribution ledger
      (§1.-125). NOT that D1 is settled, NOT that AU_PIW_GAP works. Nothing here is
      conformance evidence for production, in either direction (R6).
 
-SHOCK BATTERY (6 shocks + 1 null port): TIER 1 STRUCTURAL MISS on 12 leg(s); TIER 2 PHASE MISS on 67; 89 of 92 TIER-3 COMPARATORS OUTSIDE BAND; 4 UNATTRIBUTED
+SHOCK BATTERY (6 shocks + 1 null port): TIER 1 STRUCTURAL MISS on 12 leg(s); TIER 2 PHASE MISS on 62; 87 of 92 TIER-3 COMPARATORS OUTSIDE BAND; 3 UNATTRIBUTED

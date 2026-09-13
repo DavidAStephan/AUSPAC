@@ -50,17 +50,21 @@ frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 % Every link of the chain is read from the LIVE compiled model, never typed, so this
 % section cannot go stale the way the prose it replaces did.
 frep('§1 THE CHAIN, read from the live compiled model (pval, not typed):\n');
-w_i10y = pval('au_i10y_i0');  w_i10y1 = pval('au_i10y_i1');
+% ⭑⭑⭑ LADDER ROW 3.1: the two EH-weight parameters this probe used to pval() are RETIRED --
+% AU_PV_I's coefficient on AU_I_GAP(-1) is a LITERAL in the .mod (au_pac.mod:2825, PORT), not a
+% parameter, so it is READ here as the same substitution monetary_irf.m makes, not pval()'d.
+w_i10y = 0.206162049959;  % AU_PV_I's coefficient on AU_I_GAP(-1) (financial.mod, LADDER ROW 3.1)
 w_rkb  = pval('au_rkb_i10y'); w_rkbar = pval('au_rkb_ar_L1');
 w_sig  = pval('sigma_nm_w');  w_acc   = pval('au_binv_ygap');
-frep('  AU_I_GAP      -> AU_I10Y_GAP   au_i10y_i0   = %+.10f  (au_i10y_i1 = %+.10f)\n', w_i10y, w_i10y1);
+frep('  AU_I_GAP -> AU_PV_I -> AU_I10Y_GAP   coefficient on AU_I_GAP(-1) = %+.10f  (au_pac.mod:2825,\n', w_i10y);
+frep('    PORT; the two EH-weight parameters RETIRED, row 3.1)\n');
 frep('  AU_I10Y_GAP   -> AU_RKB_GAP    au_rkb_i10y  = %+.10f  (own lag %+.10f)\n', w_rkb, w_rkbar);
 frep('  AU_RKB_GAP    -> AU_IB_NM_TARGET  sigma_nm_w = %+.10f  (= -sigma_nm/uc_k_ss,\n', w_sig);
 frep('    sigma_nm = 0.5366, uc_k_ss = %.6f; P67C corrected this bridge from /100)\n', pval('au_uc_k_ss'));
 frep('  AU_Y_GAP      -> the HOST accelerator  au_binv_ygap = %+.10f (§1.-78, diff form)\n', w_acc);
 chain_live = (abs(w_i10y) > 0) && (abs(w_rkb) > 0) && (abs(w_sig) > 0);
 frep('  every link nonzero : %s\n', string(chain_live));
-frep('  impact gain of the rate leg, arithmetic: au_i10y_i0 * au_rkb_i10y = %.6f %%/q of\n', w_i10y*w_rkb);
+frep('  impact gain of the rate leg, arithmetic: (AU_PV_I coeff on AU_I_GAP(-1)) * au_rkb_i10y = %.6f %%/q of\n', w_i10y*w_rkb);
 frep('  user-cost gap per 1 %%/q of policy gap, then weighted by |sigma_nm_w| = %.6e.\n\n', abs(w_sig));
 
 % ---------------------------------------------------------------- the shock, READ

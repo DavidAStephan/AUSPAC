@@ -464,6 +464,88 @@ for the claim's CONSEQUENCE, not just for its wording.**
 > `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
 > kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
+### 1.-416 ✅📐⭐⭐⭐ 2026-09-13: [dd-twin] ✅ **ROW 8.2 LANDS — THE 10-YEAR RATE GOES FROM TWICE THE UPPER COMPARATOR EDGE TO WITHIN 0.2 bp OF PRODUCTION, INSIDE BOTH PUBLISHED BANDS. ⭐ AND THE ROW'S REAL FINDING IS THAT ITS OWN SCRIPT WAS A WEEK STALE IN A WAY THAT WOULD HAVE UNDONE THREE EARLIER ROWS: `apply_3_1.py` POINTS PRODUCTION'S ELEVEN *INSULATED BELIEF* SLOTS AT THE TWIN'S *REALISED* STATES, BECAUSE WHEN IT WAS WRITTEN THE TWIN CARRIED NONE.** Batteries `L73A`–`L73F` (six build failures, every one caught by a control), `L73G` (first clean measurement), **`L73H`** (of record, `NO KILL`). Row `research/lean/ROW_8.2.md`; scripts `make_apply_8_2.py` + `apply_8_2{,b,c,d}.py`; snapshot `research/lean/snap_8.2/`. `dynare/` clean.
+
+⭐⭐⭐ **THE CLASS EXIT, MET AND ALMOST EXACTLY AS PRE-REGISTERED.**
+```
+i10y_ann_pp      band +0.108..+0.275 pp : twin +0.2062 (INSIDE) ; production +0.2080 (INSIDE)
+i10y_ann_pp@AU   band +0.200..+0.400 pp : twin +0.2062 (INSIDE) ; production +0.2080 (INSIDE)
+```
+from **+0.4854, OUTSIDE BOTH**. The prereg predicted **+0.2058**. Clause line v3: **1 clean · 2
+disclosure · 3′ PASS · 4 clean · 5 clean · 6 clean** (2×-edge NEW 0 **and one CLEARED**, 14 → 13).
+D2 holds at **14/15/17 (+0/+0/+0)** — predicted, since the 10-y is not a scored leg.
+
+📐 **WHY THE SCRIPT HAD TO BE DERIVED.** Production's `pv_i` (`au_pac.mod:2824`) reads **eleven
+`b_*(-1)` insulated belief states**. `apply_3_1.py` (2026-09-07) points all eleven at the twin's
+**realised** states, and its own comment says why — *"production's pv_i reads the insulated b_*
+shadows; **the twin carries none**"*. **True when written, false now**: rows B1/B1b/B2 simulate them
+(2026-09-11) and row 8.4 declared eleven of them in this very block (2026-09-13). ⛔ **Running it
+unchanged would have re-introduced the realised-for-belief substitution** row BS1 named (§1.-389)
+and rows B2a and 3.2b have been removing one literal at a time. The driver specifies this row as *"a
+geometric PV **over the belief core**"*, so the script was the stale artefact, not the specification.
+⭐ **And it dissolved an anchor collision**: reading `AU_BS_*` makes 3.1's varexo insert redundant,
+because 8.4 already declares all eleven. `apply_8_2.py` is **generated** (28 asserted substitutions);
+**coefficients and unit bridges are unchanged**, and C5 compares production's **by position**, so the
+name swap cannot reach it.
+
+⛔⛔ **SIX BUILD FAILURES BEFORE THE FIRST MEASUREMENT, AND EVERY ONE WAS CAUGHT BY A CONTROL.**
+`L73A` the block ran before `AU_IBAR`, which the same file creates 200 lines later. `L73C` C3's sd
+floor. `L73D` **a real miss in my derivation** — two bridge-visibility control lists left naming the
+realised states, which is precisely the risk C7 exists for. `L73E` `build_joint_mce` **asserted
+rather than mis-rewriting** when its anchor moved (row 7.6's design working); the forward regimes
+*replace* the backward law, so `apply_8_2b.py` widens the **anchor** only. `L73F` the same
+interaction one instrument over — `check_mce_form.py` reported *"neither known form matched"*, which
+is the honest answer to a shape it had never seen; `apply_8_2c.py` registers it, **fin-OFF meaning
+the BACKWARD law, whose content this row changes and whose role it does not**.
+⭐ **`L73B` IS THE ONE WORTH KEEPING.** I diagnosed `L73A` as placement and re-anchored the block.
+**That was a duplicate of a fix the script already carried** — `apply_3_1.py`'s `--fix-a1` pass,
+whose own comment records the **identical** error from **2026-09-04** and which does **four** things
+where mine did one (relocate the block, relocate C13, strip the new name from a finiteness sweep that
+runs before the block exists, re-add that check inside it). Mine did only the first, so `L73B` died
+in exactly the sweep the third action prevents. **Read a script's LATER PASSES before patching its
+earlier ones.**
+
+⛔ **THE ONE CHANGE THAT COULD BE READ AS WIDENING A GUARD TO PASS — FLAGGED, NOT BURIED.** C3's
+floor moves **0.02 → 1e-4**. Three grounds, all of which must hold: (i) the floor assumes **live**
+state variance, and the eleven `AU_BS_*` histories are **zero by construction** (R31/row B2) — and
+this run **measured** the only non-zero contributors, `AU_IBAR +0.0000000000`,
+`AU_PI_M −0.0004241173`, `AU_DPCOM +0.0006181242`; (ii) **row 3.2b made the identical re-derivation
+and LANDED it in this same file**, and **1e-4 is 3.2b's own floor, adopted rather than fitted** (16×
+below the measured 0.0016); (iii) the **ceiling stays at 3**, and the ceiling is the leg that tests
+the unit class. ⚠ **It was changed after the row was measured to fail on it. If the principal
+disagrees, the row reverts and nothing else is affected.**
+
+⚠⚠ **P3's VERDICT IS MET AND ITS MECHANISM IS FALSIFIED — RECORDED RATHER THAN SMOOTHED OVER.**
+`fx_ok` is **true in all three regimes**. But R0's `irf_s(1) = +2.361e-08`, **exactly row 3.1's own
+historical Q1**, not the *"≈ +4.17e-05, essentially unchanged from 8.4's"* I predicted. ⇒ **Q1 FX
+still tracks the 10-y law, so my stated mechanism — that 8.4's removal of `AU_I10Y_GAP` from the
+`AU_S_GAP` law made Q1 independent of it — is WRONG.** What actually lets the same number pass is
+**R49**, which demoted the `FX_Q1_POS_PIN` conjunct that made `fx_ok` false in 3.1's era. **The
+residual channel is not identified here and is left open rather than guessed.**
+
+⭐ **CHECK T FAILED THREE PROSE CLAIMS AND TWO OF THEM WERE MINE, ONE AFTER THE OTHER.** (1)
+`financial.mod`'s *"STILL NOT WIRED: AU_TP_GAP / AU_CP_GAP"* — **superseded by row 7.6**, three lines
+above a law that reads `+ AU_TP_GAP`. (2) My own *"under HY/MCE the `AU_PV_I` equation has NO
+READER"* — **over-claimed**: `consumption_joint_mce.mod` still reads it, because the MCE file of
+record is built **fin-OFF** and the rewrite runs only fin-ON; narrowed to the FIN-ON build, pinned
+**SCOPED**. (3) My **correction** then said the twin *"does not carry"* `AU_CP_GAP` — **also false**,
+caught on the very next run: `fiscal.mod:653-654` gives it an AR law and it is in the joint model.
+The line now asserts **only the wiring**, pinned **TRUE**. ⇒ **three forms of one comment, the first
+two wrong, each caught by the guard.** The double-count reason the original gave for not wiring
+`AU_CP_GAP` is **filed, not re-adjudicated** — row 7.6 wired `AU_TP_GAP` against that same reasoning.
+
+⚠ **DISCLOSED WITH THE LANDING.** **D4's HY bracket is now FALSE** (`|HY| = 0.8296` against
+`[0.3289, 0.6623]`); it was True under 8.4, it is a **disclosure** by R48 because the class is SPLIT
+on the fan's direction, and **it is not attributed here**. Check Z 40 → 44; Check Q 10 → 19
+hard-stale (the standing unrepairable state, §1.-399). **RE-PINS PAID:** Check U back to **PASS**
+(19 claims restated across RDP `S02`/`S11` and `README` §6.2, several of them **improvements** —
+peak-quarter 14 → 19, T2 miss 67 → 62, T3 outside 89 → 87); **Check T, MF, C and V all PASS**.
+
+⚠ **WHAT THIS ENTRY DOES NOT CLAIM.** It does not identify the channel by which the 10-y law still
+moves Q1 FX — that is open. It does not attribute D4's HY bracket change. It does not claim the C3
+floor is beyond question; it states the three grounds so the principal can strike it in one line.
+It spends no licence: **R25/R25a/R30 remain UNSPENT.**
+
 ### 1.-415 ✅📐⭐⭐⭐ 2026-09-13: [dd-twin] ✅✅ **PHASE 8's FIRST LANDING — ROW 8.4 PUTS THE EXCHANGE RATE INSIDE ITS CLASS BAND IN ALL THREE REGIMES AND RAISES D2 BY TWO IN EVERY REGIME AT ONCE, THE FIRST TIME IN THE PROGRAMME. WHAT UNBLOCKED IT WAS THE ACCEPTANCE RESET ITSELF: 3.2b's ONLY TWO KILLS WERE ON ARMS `class_bands.txt` DECLARES `#NOBAND … ALL` BECAUSE NO COMPARATOR PUBLISHES THEM, SO CLAUSE 3′ DOES NOT TEST THEM.** Batteries **`L71A`** (voided on one control) and **`L72A`** (of record, `NO KILL`). Row `research/lean/ROW_8.4.md`; script `apply_3_2b.py` **unchanged**, 14/14 anchors; snapshot `research/lean/snap_8.4/`. New ledger rows **11.10** (LANDED), **11.11** (filed). `dynare/` clean.
 
 📐 **THE ROW.** `AU_PV_I_UIP` reads production's insulated belief states `AU_BS_*`, `au_s_uip` is

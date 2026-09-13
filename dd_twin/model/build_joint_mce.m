@@ -214,7 +214,23 @@ if opts.fin
     %    L50A class table showed: every HY `eps_tp` leg reading +0.0000 because the hybrid model
     %    in that run predated the term.
     % The anchor accepts BOTH shapes so this generator still runs against a pre-7.6 block.
-    pat = ['^\s*AU_I10Y_GAP\s*=\s*au_i10y_i0\*AU_I_GAP\+au_i10y_i1\*AU_I_GAP\(-1\)' ...
+    % ⭐⭐⭐ ROW 8.2 (2026-09-13, register §1.-416): the anchor accepts the BELIEF-CORE PV law too.
+    % Form A replaces whatever the BACKWARD law is with the forward 40-quarter EH average (driver §3's
+    % table: R0 gets the belief-core PV, HY/MCE get Form A), so only the ANCHOR moves -- the
+    % REPLACEMENT below is untouched. Row 8.2 turns the backward law into `AU_I10Y_GAP = AU_PV_I
+    % [+AU_TP_GAP] + res_AU_I10Y`, and without this the generator asserted "found 0 -- the block shape
+    % has moved", which is row 7.6's design working (it asserts rather than mis-rewriting).
+    % ⚠ NARROWED 2026-09-13 AFTER CHECK T FAILED THIS VERY COMMENT. [superseded] "Under HY/MCE the
+    % AU_PV_I equation then has NO READER" -- that OVER-CLAIMED, and the generated files say so:
+    % consumption_joint_hyb.mod declares and defines AU_PV_I with NO reader (this rewrite removed it),
+    % while consumption_joint_mce.mod still carries `AU_I10Y_GAP = AU_PV_I+AU_TP_GAP+res_AU_I10Y;`.
+    % The reason is that the MCE file of record is built FIN-OFF (FIN_DEFAULT = false; Check MF reports
+    % "on-disk form (fin-OFF)") and this rewrite runs ONLY when fin is on.
+    % ⇒ TRUE CLAIM: in any FIN-ON build -- which is the HY exhibit's -- AU_PV_I loses its only reader.
+    % Production goes further and does not emit the VAR literal at all under its forward branch
+    % (au_pac.mod:2821-2830, `@#if PVMODE_i == 0`). Left to the dead-name / zero-loaded guards to
+    % report rather than pre-empted here.
+    pat = ['^\s*AU_I10Y_GAP\s*=\s*(au_i10y_i0\*AU_I_GAP\+au_i10y_i1\*AU_I_GAP\(-1\)|AU_PV_I)' ...
            '(\+AU_TP_GAP)?\+res_AU_I10Y;\s*$'];
     hit = find(~cellfun(@isempty, regexp(lines, pat, 'once')));
     assert(numel(hit) == 1, ...

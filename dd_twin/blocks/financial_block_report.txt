@@ -1,5 +1,5 @@
 dd-twin financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-09-13 13:50:55
+run stamp: 2026-09-13 17:01:36
 estimation range: 1995Q1..2026Q1 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -12,8 +12,11 @@ IMPOSED, DERIVED from the policy block's TAYLOR RULE own-lag persistence
 au_taylor_rho = 0.957600 (§1.-79 built the rule; ⚠ P54 PORTED its speeds, so this is
 now production's lambda_i and no longer the native fit — the weights below move
 with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
-  au_i10y_i0               = +0.4854053822   (weight on i_gap_t)
-  au_i10y_i1               = +0.0000000000   (weight on i_gap_{t-1})
+  [superseded 2026-09-04, row 3.1]: au_i10y_i0               = +0.4854053822   (weight on i_gap_t)
+  [superseded 2026-09-04, row 3.1]: au_i10y_i1               = +0.0000000000   (weight on i_gap_{t-1})
+  RETIRED (row 3.1): AU_I10Y_GAP no longer reads these weights -- it reads AU_PV_I,
+  production's belief-companion VAR-PV literal (au_pac.mod:2821-2825); the coefficient on
+  the SAME regressor (AU_I_GAP(-1)) is now +0.206162049959, PORTED not derived.
   ⚠ THE RULE'S TWO REACTION LEGS ARE EXCLUDED FROM THIS EXPECTATION, and the
   direction of the bias is stated rather than left to be discovered: after a
   tightening slack rises, and a rule that leans against slack cuts SOONER than the
@@ -171,7 +174,7 @@ READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:
   production constants via model_object.json: chi_rpk 1.000000, uc_k_ss 2.473908, alpha_CIT 3.534154; the /100 on AU_RP_K is production's own (uc_k_ss/100).
   ADDENDUM A2: the user-cost OLS runs on 1995Q1..2025Q4, ONE quarter short of the block range 1995Q1..2026Q1 -- AU_P_IB_L / AU_P_QNM_L / AU_TAU_CIT_GAP end at 2025Q4
     (the composite's inputs; fiscal's window), and a fabricated quarter is forbidden (§8.4). SAMPLE EFFECT, measured: pass 0 minus the previous
-    twin export (2026-09-13T13:34:33: au_rkb_i10y +0.6133093029, au_rkb_ar_L1 +0.3209452385) = +1.075e-01 / -8.821e-02.
+    twin export (2026-09-13T16:47:55: au_rkb_i10y +0.6133093029, au_rkb_ar_L1 +0.3209452385) = +1.075e-01 / -8.821e-02.
   OLS fixed point on ar: 13 pass(es). Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):
     au_rkb_i10y +0.7208421546, au_rkb_ar_L1 +0.2327334602; one-pass ar +0.3302021817; converged ar +0.3209452385 (the Fisher confound = one-pass minus converged).
   au_rpk_launch    = -0.1293174429   <- DERIVED from the data (ADDENDUM A1): (AU_P_IB_L - AU_P_QNM_L) at the family launch 1993Q2,
@@ -189,6 +192,33 @@ READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:
                      -(1-delta_k) = -0.9866000000 exactly (au_pac.mod:2780; the P67D doctrine, impact (1 - ar) of
                      production's, DISCLOSED). LR check = 0.9866000000 (should equal (1-delta_k) = 0.9866000000)
   sd(AU_CG_K) = 0.208813 (PERCENT/q). sd contributions: au_rkb_cgk*sd(AU_CG_K) = 0.139895 vs au_rkb_rpk*sd(AU_RP_K)/100 = 0.042937
+
+=== LADDER ROW 3.1 (AU_PV_I, 2026-09-04): PRODUCTION'S BELIEF-COMPANION VAR-PV LITERAL ===
+  au_pac.mod:2821-2825, PVMODE_i==0, kappa_10 = 0.97. 14 of 15 regressors PORTED bit-equal
+  (piQ dropped, DATA-absent); AU_I10Y_GAP = AU_PV_I + res_AU_I10Y (residual-free identity).
+  compiled coefficients (r31_coef, ONE table shared with C2/C5/C6):
+    AU_BS_G_GAP      +0.184840183326   bridge=none
+    AU_BS_S_GAP      +0.002967893292   bridge=div100
+    AU_BS_S_GAP_LAG  -0.024559316990   bridge=div100
+    AU_BS_YHAT_NM    +1.314594692433   bridge=none
+    AU_BS_QM_GAP     +0.035919672713   bridge=none
+    AU_BS_YHAT_NMK_GAP +0.040829900866   bridge=none
+    AU_BS_YHAT_DW_GAP +0.106713367904   bridge=none
+    AU_BS_I_GAP      +0.206162049959   bridge=none
+    AU_BS_PI_GAP     +0.019305785109   bridge=none
+    AU_BS_U_GAP      -4.589843851045   bridge=div100
+    AU_BS_YHAT_US    +0.125890785884   bridge=div100
+    AU_IBAR          +1.000000000000   bridge=dev_iss
+    AU_PI_M          +0.000461181849   bridge=dev_piss
+    AU_DPCOM         +0.000143220683   bridge=mul100
+  mass: WRITTEN 99.99972%% ; MOVABLE %% (ibar 13.0680%% exogenous anchor, AU_G_GAP %% frozen varexo, both excluded)
+  sd(AU_PV_I) = 0.001617 vs sd(AU_I10Y_GAP) = 0.517270, sd(AU_I_GAP) = 0.453718 (all PERCENT/q)
+  C1 launch 1993Q2 (<= AU_I10Y_GAP's own first finite date 1993Q1 + 4q); C2 whole-series law + NaN
+  pattern PASS; C3 sd bound PASS; C4 rangeOLS 1995Q1..2026Q1 PASS; C5 TEXT-PARSE match to
+  0.000e+00 (Phi is NOT in model_object.json -- disclosed substitution); C6 hand evaluation PASS
+  at 3 dates; C7 bridges visible PASS; C13 au_i_ss == au_iss_dom PASS.
+  RETIRED: au_i10y_i0/au_i10y_i1 (the AR(2)-derived EH approximation) -- kept as report-only
+  comparators r31_w0/r31_w1, above.
 
 === LADDER ROW 3.2 (AU_PV_I_UIP, SOLO, 2026-09-07): ===
   au_pac.mod:2864 (PVMODE_iuip==0), beta_uip=0.92. row 3.1 (AU_PV_I) NOT built here.
@@ -242,8 +272,10 @@ estimated (dyn_ols):
 
 comparators (WARNINGS, never walls — no gate flag is computed from these):
   the same term structure FITTED rather than imposed: +1.148121 on i_gap_t, -0.284007 on
-  i_gap_{t-1}, against the imposed +0.485405 / +0.000000. Divergence here is a statement
-  about the term premium's correlation with the policy path, not a defect.
+  i_gap_{t-1}, against the RETIRED (row 3.1) EH-derived weights +0.485405 / +0.000000
+  [superseded 2026-09-04, row 3.1: AU_I10Y_GAP no longer reads these -- it reads
+  AU_PV_I's own PORTED coefficient +0.206162049959 on AU_I_GAP(-1)]. Divergence here is a
+  statement about the term premium's correlation with the policy path, not a defect.
   production alpha_s_uip = 0.0185 (on pv_i_uip, a DIFFERENT object — production's
   UIP leg reads a PV of expected short rates, not a 10y gap; not comparable term
   by term, printed so the order of magnitude is visible)

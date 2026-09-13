@@ -446,3 +446,15 @@ TRUE        dd_twin/probes/m10_rlong_split_probe.m|AU_S_GAP|2bd82e3950       # T
 # NOT the REF_USES list AU_IV_L was added to; AU_IV_L is fully endogenous and is READ from the
 # simulations, which is the guard's own stated remedy. Class X, SCOPED.
 SCOPED      dd_twin/parity/tot_parking.m|AU_IV_L|5521eeb7d0   # ladder row 1.2b (2026-09-08): 'what is EXOGENOUS on this shock and cannot move' describes REF_EXOG (AU_REST_DEM); AU_IV_L was ADDED to REF_USES, read from the simulations, and is fully endogenous -- row 1.2a's AU_IG entry at :373 is the same adjudication on the same hash
+SCOPED      dd_twin/model/build_joint_mce.m|AU_PV_I|83a91310f1   # ladder row 8.2 (2026-09-13, register §1.-416): the claim is SCOPED to a FIN-ON
+# build and says so in its own words -- 'in any FIN-ON build ... AU_PV_I loses its only reader'. It is NOT a claim that AU_PV_I has no driver
+# (it has eleven: the AU_BS_* belief states) and NOT a claim about the shipped MCE file, which is built FIN-OFF and DOES read AU_PV_I at
+# `AU_I10Y_GAP = AU_PV_I+AU_TP_GAP+res_AU_I10Y`. ⭐ THE COMMENT REACHED THIS FORM BECAUSE CHECK T FAILED ITS FIRST ONE: I wrote 'under HY/MCE
+# the AU_PV_I equation has NO READER', the guard demanded an adjudication, and reading the two generated files showed the claim was true of the
+# HYBRID build and FALSE of the MCE file of record. Narrowed to what the files say, then scoped here. Falsifier: a FIN-ON build in which some
+# equation other than the rewritten AU_I10Y_GAP law reads AU_PV_I.
+TRUE        dd_twin/blocks/financial.mod|AU_CP_GAP|b88b6463b5   # ladder row 8.2 (2026-09-13, register §1.-416): the claim as NOW written is
+# narrow and true -- nothing wires AU_CP_GAP into AU_I10Y_GAP. ⛔ IT IS THE THIRD FORM OF THIS COMMENT AND THE FIRST TWO WERE BOTH WRONG, each
+# caught by Check T on the next run: (1) 'STILL NOT WIRED: AU_TP_GAP / AU_CP_GAP' was superseded by row 7.6, which wired AU_TP_GAP; (2) my
+# correction then said the twin 'does not carry' AU_CP_GAP, which is FALSE -- fiscal.mod:653-654 gives it an AR law and it is in the joint model.
+# The line now asserts only the wiring, which is what can be checked. Falsifier: any equation reading AU_CP_GAP into the term structure.

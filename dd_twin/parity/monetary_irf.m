@@ -636,8 +636,7 @@ frep('response comes from a rate channel ... THERE IS STILL NO TERM STRUCTURE IN
 frep('[superseded] — true when written at §1.-72/-73, false since §1.-74 built the financial\n');
 frep('block, and contradicted by WALL P13/P14 in this same report. Measured now\n');
 frep('(probes/rkb_channel_probe_report.txt, each channel''s own zeroed-weight counterfactual):\n');
-frep('the chain AU_I_GAP -> AU_I10Y_GAP (au_i10y_i0 = %+.4f) -> AU_RKB_GAP (au_rkb_i10y =\n', ...
-     pval('au_i10y_i0'));
+frep('the chain AU_I_GAP -> AU_PV_I (+0.206162 at lag 1) -> AU_I10Y_GAP -> AU_RKB_GAP (au_rkb_i10y =\n');
 frep('%+.4f) -> the target (sigma_nm_w = %+.6f) is LIVE at every link, and the user-cost\n', ...
      pval('au_rkb_i10y'), pval('sigma_nm_w'));
 frep('component carries about 14%% of AU_IB_NM''s peak response with production''s sign. The\n');

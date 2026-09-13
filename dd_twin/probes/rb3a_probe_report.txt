@@ -1,6 +1,6 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-09-13 14:11:22
+run stamp: 2026-09-13 17:21:56
 
 BEFORE/ ARCHIVE VINTAGE (READ from before/MANIFEST.txt): vintage: twin endo 373 (aux 66) | exo 122 | param 738 | mod_sha1 737d70bf9331 | repo head 6d567476 (tree dirty) | battery L49A (2026-09-07; row 4b-M1: the FIN-OFF reference at the L49A vintage, so K8's content-identity test compares like with like) | FIN_DEFAULT = false | model/ = the OFF build written by build_joint_mce(struct(fin,false)) explicitly (the working file after a battery is the probe's ON build, written last -- trap recorded 2026-09-02)
 
@@ -18,35 +18,35 @@ BASELINE: the shipped default (res_carry = 'none') — the §1.-101 configuratio
 
 K1 compile: M_.maximum_lead = 1 (preprocessed; must be 1) | orig_maximum_endo_lead = 39
    (predicted H-1 = 39) | AUX_ENDO_LEAD auxiliaries = 38 (predicted H-2 = 38) | maximum_lag
-   1 unchanged : true | endogenous 429 (the OFF-state count is the archive's, see MANIFEST) | AU_I10Y_GAP is eq#73
+   1 unchanged : true | endogenous 430 (the OFF-state count is the archive's, see MANIFEST) | AU_I10Y_GAP is eq#73
    K1 : true
 
-K2 the map, BOTH directions (pf_map_twin): dropped 60 (before 60) | MCE-only 102 (before 64,
+K2 the map, BOTH directions (pf_map_twin): dropped 59 (before 60) | MCE-only 101 (before 64,
    predicted before + 38 lead auxiliaries = 102) | PE states 6 (before 6) | auxiliaries
    reconstructed 64 (lead auxiliaries are NOT reconstructable from history — non-finite
    beyond `last` — and are skipped, correctly: a lead auxiliary's INITIAL column is never read)
-   K2 : true
+   K2 : false
 
 K3 the seed solve, ramped to 2T = 400: converged true (4 iter, final rung), stopping rule
    dynatol.f 6.752e-11, absolute 1.455e-11, CORRECTNESS relres 2.139e-14 on AU_IV_L @Q400 (wall 1e-10) : true
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
-   converged true in 2 iterations (before: 2), last move 1.5e-15 (before ?), contraction
+   converged true in 2 iterations (before: 2), last move 1.2e-15 (before ?), contraction
    modulus ~NaN (before ~0.58) | fixed-point solve: absolute 1.455e-11 (before 1.455e-11),
-   CORRECTNESS relres 1.187e-15 (before 1.135e-15; wall 1e-10) : true
-   moves: 8.0e-01 1.5e-15
+   CORRECTNESS relres 1.210e-15 (before 1.135e-15; wall 1e-10) : true
+   moves: 8.0e-01 1.2e-15
    K4 : true   (P-H2: iterations within +-2 of 2 AND modulus within 0.05 of 0.58 : false)
 
-K5 LEG B at T = 200: no-shock converged true (4 iter) relres 6.875e-16 | shocked true (4 iter) relres
+K5 LEG B at T = 200: no-shock converged true (4 iter) relres 8.186e-16 | shocked true (4 iter) relres
    7.884e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
    relres 2.910e-03 FIRES : true
    K5 : true
 
 K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, consumption IRF
-   worst relative difference 4.562e-09 (wall 1e-3 UNWIDENED; before 5.820e-10) : true, worst at Q100
-   profile every 10th quarter: Q10 8.88e-14 Q20 0.00e+00 Q30 1.78e-13 Q40 4.44e-13 Q50 9.77e-13 Q60 1.78e-13 Q70 1.64e-11 Q80 1.29e-10 Q90 6.81e-10 Q100 2.81e-09
+   worst relative difference 4.561e-09 (wall 1e-3 UNWIDENED; before 5.820e-10) : true, worst at Q100
+   profile every 10th quarter: Q10 8.88e-14 Q20 0.00e+00 Q30 8.88e-14 Q40 3.55e-13 Q50 1.07e-12 Q60 1.78e-13 Q70 1.66e-11 Q80 1.29e-10 Q90 6.81e-10 Q100 2.81e-09
    REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the
-   10y IRF = 3.505e-09 and on s_gap = 4.116e-12
+   10y IRF = 3.505e-09 and on s_gap = 4.117e-12
    K6 : true
 
    ⚠⚠ §1.-101's ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108, rule DECISION_RULE_REOPEN.md).
