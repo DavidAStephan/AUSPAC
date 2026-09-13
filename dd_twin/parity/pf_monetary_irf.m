@@ -421,6 +421,7 @@ else
         assert(numel(phtok) == 4, 'fx_phase_pin.txt: PF row must have exactly 4 fields, got %d', numel(phtok));
         fxp_pinned = str2double(phtok{2}); fxp_pintol = str2double(phtok{3});
         if fxp_ratio > fxp_pinned + fxp_pintol
+            fx_phase_ok = true;           % R49a (§1.-414): the verdict is TRUE on a breach -- apply_R49 REMOVED this
             fx_phase_pin_breach = true;   % ⚖ R49 (§1.-409): DISCLOSURE, not a kill
             frep('FX_PHASE_PIN: BREACHED -- fxp_ratio = %.6f > pinned %.6f + tol %.3e (R49: DISCLOSURE, does NOT set fx_phase_ok false)\n', ...
                  fxp_ratio, fxp_pinned, fxp_pintol);

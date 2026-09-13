@@ -32,12 +32,41 @@ ny = M_.endo_nbr;
 [~, e2p] = ismember(enames, M_.endo_names);
 [~, x2p] = ismember(xnames, M_.exo_names);
 keep = e2p > 0;
+% ⭐⭐⭐ ROW 8.1's BLOCKER, NAMED (2026-09-13, register §1.-414). THE TWO MAPS TREAT AN UNMATCHED
+% NAME DIFFERENTLY, AND ONLY ONE OF THEM WAS EVER FIXED.
+% `keep = e2p > 0` filters the ENDOGENOUS map's zeros — that is §1.-81's repair, and this file's own
+% header is about it ("THE MAP IS NOT A BIJECTION IN EITHER DIRECTION, AND ONLY ONE DIRECTION HAD
+% BEEN CHECKED"). The EXOGENOUS map is handed back WITH its zeros, and `pf_solve_twin:127` then does
+%     oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p) = a.Xall(1:Tn, :);
+% so a single unmatched exogenous name makes MATLAB throw `Index in position 2 is invalid` — an
+% opaque index error, hundreds of lines from the cause, naming nothing.
+% MEASURED: that is exactly how row 8.1 died in battery L55A (`class_table_probe:349` -> ramp ->
+% pereq -> `pf_solve_twin:127`). ⚠ THE CAUSE, TRACED (§1.-414): NOT a map defect in itself. 8.1 adds
+% three exogenous to consumption_joint.mod; consumption_joint_hyb.mod is a GENERATED file that only
+% hyb_monetary_irf regenerates (build_joint_mce mode 'hybrid'), and in L55A the PF battery had ABORTED
+% before hyb_monetary_irf ran (pf_monetary_irf:443, apply_R49's own defect -- see apply_R49a.py). So the
+% HY leg compiled the PREVIOUS battery's hybrid file, which lacks 8.1's names, and this map then carried
+% three zeros for them. ⇒ **the failure is made SELF-DESCRIBING here rather than diagnosed again next
+% time**: the missing names are carried on the struct and asserted with their own list, so a stale
+% generated target is named as such instead of surfacing as an index error hundreds of lines away.
+% ⛔ IT IS AN ASSERT, NOT A SILENT FILTER. Dropping the exogenous zeros the way `keep` drops the
+%    endogenous ones would run the solve with a residual column silently zeroed — a shock that does
+%    not reach the model, which is the Check J family and far worse than a stop. A map that cannot
+%    carry a driver must SAY so.
+x2p_missing = xnames(x2p == 0);
+assert(all(x2p > 0), ['pf_map_twin: %d exogenous name(s) of the source model have NO counterpart ' ...
+    'in the compiled target model, so the by-name exogenous map carries a ZERO and any ' ...
+    'oo.exo_simul(:, x2p) write fails with an opaque index error: %s. Either the target was built ' ...
+    'from a different vintage of the source, or it legitimately drops these and the caller must ' ...
+    'say which — never index with the zero.'], ...
+    sum(x2p == 0), strjoin(x2p_missing, ', '));
 
 a = struct();
 a.e2p     = e2p(keep);
 a.Binit   = Binit(keep, :);
 a.dropped = enames(~keep);
 a.x2p     = x2p;
+a.x2p_missing = x2p_missing;   % ROW 8.1: always empty once the assert above holds; kept for callers
 a.Xall    = Xall;
 a.ishk    = ishk;
 a.shock   = shock;

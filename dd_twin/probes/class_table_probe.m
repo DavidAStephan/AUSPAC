@@ -339,6 +339,19 @@ BinitH = zeros(numel(enames), M_.maximum_lag);
 for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-M_.maximum_lag+1:lastH).data; end
 XallH  = zeros(2*T, numel(xnamesB));
 for j = 1:numel(xnamesB), XallH(:,j) = innov0H{xnamesB{j}}.data; end
+% ⭐⭐⭐ ROW 11.6 (2026-09-13, register §1.-414): THIS PROBE BUILDS THE HYBRID MODEL IT SCORES.
+% Until this row it compiled whatever `consumption_joint_hyb.mod` was on disk, and the only writer
+% of that file is hyb_monetary_irf.m -- LAST inside run_pf_battery.m, a different MATLAB process,
+% an earlier leg of run_step.sh. So the HY column of the D2/D3 instrument scored whatever the
+% previous leg left behind. Row 8.1 met the LOUD form (the PF battery aborted, the stale file
+% lacked 8.1's three new exogenous, and pf_map_twin handed pf_solve_twin:127 a zero index).
+% ⛔ The SILENT form is worse: a COEFFICIENT-ONLY change leaves every name list identical, so
+% nothing throws and this column simply scores THE PREVIOUS MODEL -- a wrong number, not a stop.
+% ⇒ the coupling is REMOVED rather than detected: same builder, same arguments as the exhibit's,
+% and the provenance is printed so the file this column scored is a fact in the report.
+bHybCT = build_joint_mce(struct('mode', 'hybrid', 'fin', true));
+frep('HY MODEL BUILT HERE (row 11.6; NOT inherited): mode=%s pac=%d fin.on=%d fin.H=%d\n', ...
+     bHybCT.mode, bHybCT.pac, bHybCT.fin.on, bHybCT.fin.H);
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
@@ -713,16 +726,33 @@ shaExit = strtrim(sha1rawX);
 % every other leg green -- a false alarm that would have to be adjudicated at every future landing.
 % ⇒ the invariant is asserted, the hash is PRINTED as provenance, and the vintage literal is kept
 %   in the message as HISTORY so the change is visible rather than erased.
+% ⭐⭐⭐ ROW 11.7 (2026-09-13, register §1.-414): THE FIFTH CONJUNCT IS GONE FROM THE VERDICT.
+% `isempty(strtrim(legExit))` demanded that equivalence_legs.csv / biphasic_legs.csv be CLEAN
+% RELATIVE TO HEAD. That is a statement about the WORKING TREE, not about this probe, and those two
+% csvs are rewritten by the shock and equivalence batteries EARLIER in run_step.sh -- so on any
+% battery carrying a live .mod change that moves a scored leg it read 0 and P5 FAILED BY
+% CONSTRUCTION, tripping clause 4 on every Phase 8-11 row there will ever be. Measured on the
+% archived L51A and L70A tables: entry == exit (the invariant HELD) while conjunct 5 read 0.
+% ⛔ THIS IS ROW 7.4's DEFECT ONE CONJUNCT OVER -- that row removed a frozen model hash from this
+%    same control because it "turned 'the probe is clean' into 'the model has not changed since
+%    2026-09-07', which is a DIFFERENT CLAIM and one no probe should make".
+% ⇒ row 7.4's own remedy: the INVARIANT is asserted, the tree state is PRINTED as provenance.
 p5_pass = strcmp(shaEntry, shaExit) && ...
           isempty(strtrim(dynstat)) && strcmp(strtrim(pinEntry), strtrim(pinExit)) && ...
-          strcmp(strtrim(legEntry), strtrim(legExit)) && isempty(strtrim(legExit));
+          strcmp(strtrim(legEntry), strtrim(legExit));
 frep(['P5 %s -- mod_sha1 entry=%s exit=%s (EQUAL: this probe moved nothing -- the invariant.\n' ...
       '   The value is PRINTED, not walled: row 5.2''s frozen 737d70bf9331 was removed at row 7.4\n' ...
       '   because row 7.6 legitimately moved the model and a frozen literal turned "the probe is\n' ...
       '   clean" into "the model has not changed since 2026-09-07"); dynare/ clean: %d;\n'], ...
      pf(p5_pass), shaEntry(1:12), shaExit(1:12), isempty(strtrim(dynstat)));
 frep('   pin files (fx_phase/fx_q1_pos/equivalence_pin) byte-identical entry->exit: %d;\n', strcmp(strtrim(pinEntry), strtrim(pinExit)));
-frep('   equivalence_legs.csv/biphasic_legs.csv untouched (0 of 145 legs move): %d\n\n', isempty(strtrim(legExit)));
+% ROW 11.7: print what is TESTED (the invariant, computed since row 5.2 but never printed) ...
+frep('   equivalence_legs.csv/biphasic_legs.csv UNCHANGED BY THIS PROBE (entry==exit, THE INVARIANT): %d\n', ...
+     strcmp(strtrim(legEntry), strtrim(legExit)));
+% ... and print the working-tree state BESIDE it, labelled, as provenance and NOT as a verdict: a
+% live .mod row legitimately moves scored legs, and that is not this probe's business.
+frep('   [tree state, PRINTED not walled] those csvs clean vs HEAD: %d (0 is EXPECTED while a live\n', isempty(strtrim(legExit)));
+frep('      .mod row is on the tree -- the shock/equivalence batteries rewrote them earlier in the battery)\n\n');
 if ~p5_pass, allpass = false; end
 
 frep('================================================================================\n');

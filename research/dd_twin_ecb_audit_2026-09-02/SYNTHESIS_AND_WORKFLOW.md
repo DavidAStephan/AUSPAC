@@ -929,7 +929,17 @@ Row BS1 (§1.-389) found the realised-for-belief substitution standing in the tw
 the acceptance criterion (class conformance in place of production parity; its §2) and continues this
 ledger with Phases 7–12. Named here so Check O S1 resolves the new row ids; the §7 tables above are not
 edited: **7.1 7.2 7.3 7.4 7.5 7.6 · 8.0 8.1 8.2 8.3 8.4 8.5 · 9.1 9.2 9.3 · 10.1 10.2 10.3 10.4 · 11.1 11.2 11.3
-11.4 11.5 · 12.1 12.2 12.3 12.4.**
+11.4 11.5 11.6 11.7 11.8 11.9 · 12.1 12.2 12.3 12.4.**
+⭐ **11.6–11.9 ARE NOT IN THE DRIVER'S OWN LIST EITHER AND ARE NAMED HERE BECAUSE ROW 8.1's THIRD
+ATTEMPT FOUND THEM** (2026-09-13, register §1.-414). They are the same *kind* of object as 11.4/11.5 —
+**an instrument or a clause reporting confidently on something it cannot see** — which is why they take
+Phase-11 ids: **11.6** the class table inheriting rather than building the hybrid model it scores (whose
+silent form scores the previous model with no error anywhere); **11.7** P5's fifth conjunct testing
+parity-to-HEAD inside a control whose stated invariant is entry == exit, which failed **by construction**
+on every live `.mod` row; **11.8** whether clause 3′ gets a NEGLIGIBILITY rule as R50 gave it a lobe rule
+(filed, **not** self-granted — it would land the row that raised it); **11.9** whether Phase 8's NFA-first
+ordering survives the acceptance reset, given that **none** of row 8.1's three named class-exit cells
+carries a band or a sign in `class_bands.txt` v2.
 ⭐ **11.4 IS NOT IN THE DRIVER'S OWN LIST AND IS NAMED HERE BECAUSE ROW 7.5 FOUND IT** (2026-09-12,
 register §1.-406): `pf_phase2_probe.m`'s spiral negative control passes on an EXCEPTION route that
 cannot see what the control tests, and its own band evidence says the spiral is ABSENT. Driver §4's

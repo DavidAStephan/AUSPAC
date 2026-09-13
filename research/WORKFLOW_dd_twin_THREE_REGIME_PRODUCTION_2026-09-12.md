@@ -163,6 +163,17 @@ for the two permanent-supply RER legs (EXIT memo §2). Each row re-applies its s
 Stop rule: a row whose class exit is not met after one build and one adjudicated fix is **disclosed
 OUTSIDE with cause** and the phase continues; it does not park.
 
+> ⛔⛔ **AMENDED 2026-09-13 (register §1.-414, ledger row 11.9) — 8.1's CLASS EXIT AS WRITTEN CANNOT BE
+> SCORED, AND THE SAME MAY BE TRUE OF 8.2–8.4.** This table was written on 2026-09-12; `class_bands.txt`
+> **v2 was built later the same day** (row 7.1) and found the class publishes nothing on the cells named
+> here. **There is no `eps_ustar` band row, no `eps_pop_bar` band row, and none of `eps_wdr`'s five banded
+> legs is the RER** — all three cells print `(no band) … NA` in all three regimes. Row 8.1's payload is
+> real and right-signed (`eps_ustarA/RER` R0 **+0.0596**, `eps_wdr/RER` R0 **+0.0204**) but enters
+> **neither D2 nor D3**, so it is scored only against **production's certificate — the criterion §2 just
+> replaced**. ⇒ the NFA-first ordering is a **production-parity** argument. **Check each row's class exit
+> against `class_bands.txt` before spending a battery on it.** Whether Phase 8 keeps this order is filed
+> for the principal at row 11.9; nothing here is decided by a row.
+
 ### Phase 9 — the hybrid regime of record (3 batteries)
 
 | row | what | acceptance |

@@ -464,6 +464,160 @@ for the claim's CONSEQUENCE, not just for its wording.**
 > `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
 > kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
+### 1.-414 ⛔📐⭐⭐⭐ 2026-09-13: [dd-twin] ⛔⛔ **ROW 8.1's THREE SYMPTOMS ARE ONE DEFECT AND IT IS IN MY OWN R49 APPLY SCRIPT: IT DELETED A VERDICT ASSIGNMENT INSTEAD OF SETTING IT TRUE, IN TWO OF THE THREE EXHIBITS. THE PF EXHIBIT THEREFORE DIED ON THE EXACT BREACH R49 WAS RULED FOR — SO §1.-412's "PF TIER 1 IS AN UNATTRIBUTED SIGN LEG" IS WRONG: THE REPORT WAS TRUNCATED ONE LINE BEFORE ITS TOKEN, AND A WALL WAS SCORED OFF AN ARTEFACT THAT WAS NEVER FINISHED.** Battery **`L70A`**. Repair `research/ecb_ladder_2026-09-02/apply_R49a.py` (one line in `parity/monetary_irf.m`, one in `parity/pf_monetary_irf.m`); `dd_twin/probes/class_table_probe.m` (rows **11.6**, **11.7**, via `apply_11_6.py` / `apply_11_7.py`); new ledger rows **11.6–11.9**. ⚠ **SCOPE, STATED EXACTLY:** `dd_twin/model/pf_map_twin.m` also carries a **behaviour change, not just a comment** — an `assert(all(x2p > 0), …)` that NAMES the unmapped exogenous, written in the PREVIOUS session while diagnosing attempt 2 and still uncommitted. It is **fail-closed and cannot pass anything that previously failed**: without it the same condition threw an opaque `Index in position 2 is invalid` hundreds of lines from the cause. This entry amends its own first draft, which called that file a comment amendment; the comment is mine, the assert is not. It is attributed to row **11.6**'s family (a stale generated target) and lands with it. No `.mod`, no coefficient, no pin, no tolerance; `dynare/` clean.
+
+⛔ **THE DEFECT.** `apply_R49.py` rewrote each exhibit's `FX_PHASE_PIN: BREACHED` branch from
+`fx_phase_ok = false;` to the new disclosure flag. For the **HY** file it wrote **both** halves
+(`fx_phase_hy_ok = true;` *and* `fx_phase_hy_breach = true;`). For the **R0** and **PF** files it
+wrote **only the flag** — the verdict assignment was **deleted and not replaced**. So in those two
+files the verdict variable is assigned in the WRITTEN / RE-PIN / HOLDS branches and in **no other**,
+while the statement immediately after the block prints it.
+⭐ **WHY THE SAME TEXTUAL EDIT WAS RIGHT ONCE AND WRONG TWICE, which is the transferable part:** the
+**Q1** edits removed `fx_ok = false;` from a variable that is **initialised before the block**, so
+deleting an assignment there is harmless; the **phase** edits removed `fx_phase_ok = false;` from a
+variable that is assigned **only per-branch**. Two structurally different cases, one transformation
+applied to both. `apply_R49a.py`'s control tests exactly the property that separates them — *every*
+branch of the FX_PHASE_PIN block must assign that file's verdict variable — and it reports
+**2-of-3 assignments in R0 and PF, 3-of-3 in HY**, before the fix.
+
+📐 **THE CHAIN, AND ALL THREE LINKS ARE MEASURED FROM ARCHIVED ARTEFACTS.**
+1. The branch is entered only on a **breach** and the pin is `0.000000`. **R0's ratio is 0.000000 on
+   every battery, 8.1 applied or not**, so R0's copy of the defect is **latent and has never fired**
+   — and is still not exercised by this battery. Only the control tests it. The PF ratio under 8.1
+   is **0.147809**, so `L55A` entered the branch and died:
+   `Unrecognized function or variable 'fx_phase_ok'` at `pf_monetary_irf:443`.
+2. ⭐⭐ **`PF monetary exhibit TIER 1` WAS NEVER A SIGN LEG.** `L55A.done`'s own token line prints the
+   PF report's last line as `fx_phase pin = 0.000000 (tol 2.000e-02)` — that is
+   `pf_monetary_irf.m:442`, **the statement immediately before the crash**. The report was
+   **truncated**; its TIER 1 token was never written; `check_three_regime`'s D5 read the absence of
+   `TIER 1 STRUCTURAL WALLS PASS` as a wall failure. At `L51A` all eight PF sign legs printed
+   `true`, `fx_ok` `true` and `employment falls` `true`, and TIER 1 was false there **only** because
+   `fx_phase_ok` still entered it under v2 — which is precisely what R49 removed.
+   ⇒ **§1.-412's "that is a SIGN leg, cause NOT YET ATTRIBUTED" is CORRECTED.** It was right to
+   refuse to guess; the honest label was not "sign leg, unattributed" but "the artefact is
+   incomplete", and **the token block printed the evidence for that on the same page.**
+3. The abort preceded `hyb_monetary_irf`, the **only** writer of `consumption_joint_hyb.mod`. So
+   `class_table_probe` compiled the **previous** battery's hybrid file. Measured before this battery
+   overwrote it: the stale file carries **134 exogenous** against the joint's **137**, missing
+   **exactly** `res_AU_TB_GAP`, `res_AU_INC_OUT_GAP`, `res_AU_NFA_GDP` — 8.1's three. `pf_map_twin`
+   mapped them to zeros and `pf_solve_twin:127` threw `Index in position 2 is invalid`.
+   ⇒ **the `x2p` abort is a STALE GENERATED TARGET, not a map defect.** The map was correct about a
+   model that was not the one under test.
+
+⭐⭐⭐ **AND TRACING IT FOUND A SECOND, SILENT DEFECT IN THE SAME COUPLING — LEDGER ROW 11.6.**
+`class_table_probe.m:342` compiles `consumption_joint_hyb.mod` and **never regenerates it**; it
+inherits whatever an earlier leg of `run_step.sh`, in a **different MATLAB process**, left behind.
+Row 8.1 met the **loud** form (new names ⇒ an index error). ⛔ **The silent form is worse and is not
+hypothetical: a COEFFICIENT-ONLY change leaves every name list identical, so nothing throws and the
+HY column of the class table simply scores THE PREVIOUS MODEL** — a wrong number rather than a stop,
+in the instrument D2 and D3 are read off. `apply_11_6.py` removes the coupling rather than detecting
+it: the probe calls the same builder with the same arguments and prints the provenance it built.
+⚠ **Deliberately NOT applied in flight** — `run_class_table_probe` executes later in the battery
+that was already running, and editing an instrument mid-battery makes that battery's provenance
+unreadable.
+
+⚖ **THE ROW'S VERDICT, on battery `L70A`: REVERT, and the repair is confirmed end to end.** Every
+mechanical prediction was met with **the model byte-unchanged from attempt 2** — `pf_monetary_irf`
+completes, `fx_phase verdict = true` on a printed `BREACHED` at 0.147809, `consumption_joint_hyb.mod`
+rebuilds at **137** exogenous carrying all three of 8.1's residuals (the stale file it replaced had
+**134** and none), no `x2p` abort, and the scoreboard parses **180 cells**.
+⭐⭐ **`PF monetary exhibit TIER 1` now reads `True`.** Repairing one deleted assignment turned that
+wall from False to True **without touching the economics**, which is only possible if the earlier
+False came from the truncated artefact. **§1.-412's open item is retired, not by argument but by the
+measurement it asked for.**
+
+⛔ **IT REVERTS ON CLAUSE 3′ (2 newly lost class signs) AND TRIPS CLAUSE 4.** Both kills are
+`eps_pQ_nm/real_exchange_rate_pct`: R0 `+0.0035 @Q2 → −0.0074 @Q27`, MCE `+0.0038 @Q2 → −0.0054
+@Q22`, class `AGREE+`. The **HY** copy of the same cell was **already** wrong-signed — one of the
+seven `eps_pQ_nm` disagreements §1.-413 exposed — so 8.1 moves two regimes onto the side the third
+already occupied. Reverted and **verified bit-identical to HEAD on all ten tracked files**; the
+applied bytes are kept in `research/lean/snap_8.1_L70A/`. Phase 8 **does not park** (driver §4).
+
+⚠ **EVERY ONE OF THOSE FOUR NUMBERS IS BELOW 0.01 %, AND THE PRODUCTION-SIDE SCANNER WOULD NOT KILL
+ON THEM.** `clause3_scan.py` has refused this exact shape since row KE2 — *"|twin| < NEGL BOTH
+sides ⇒ knife-edge, NOT a kill (the sign flipped between two rounding errors)"*, `NEGL = 1e-2`.
+**Clause 3′ inherited the sign test without that rule, exactly as it inherited it without the lobe
+rule R50 supplied the day before.** ⛔ **NOT SELF-GRANTED.** A negligibility exemption inside a kill
+clause is a substantive ruling and granting it here would land my own row — **filed as ledger row
+11.8** with the four numbers, for the principal.
+
+⭐⭐⭐ **AND THE ROW HAS NO CLASS EXIT TO MEET — WHICH IS A FINDING ABOUT THE PROGRAMME, NOT ABOUT
+THE PORT.** The driver names 8.1's exit as *"`eps_ustar`/`eps_pop_bar` RER class-signed; `eps_wdr`
+RER inside"*. **`class_bands.txt` v2 carries no `eps_ustar` row, no `eps_pop_bar` row, and none of
+`eps_wdr`'s five banded legs is the RER.** All three cells print `(no band) … NA` in every regime.
+⇒ **the port's entire payload lands on objects no comparator model publishes**, so it enters neither
+D2 nor D3 and is invisible to the acceptance criterion. The payload is intact and right-signed
+(`eps_ustarA/RER` R0 **+0.0596**, `eps_wdr/RER` R0 **+0.0204**, positive throughout = the
+depreciation row 3.7 measured) but is scored only against **production's certificate — the criterion
+the programme has just replaced.** The driver was written 2026-09-12 and named this exit; row 7.1
+built the band table later that day and found the class silent here. **Filed as ledger row 11.9**:
+Phase 8's NFA-first ordering rests on a production-parity argument, and whether it survives the
+acceptance reset is the principal's to say.
+
+📐 **D2 moved +0 / +0 / −1.** The single HY loss is `eps_s/policy_rate_ann_pp`, −0.2042 @Q9 INSIDE →
++0.2077 @Q29 OUTSIDE — **the very cell R50 exempts from D3 as a lobe crossing**. One extremum
+changing lobes is exempted in D3 and counted as a loss in D2, because **D2 has no lobe rule either**.
+Recorded, not acted on.
+⭐ **A second regime now corroborates §1.-407.** The HY exhibit's Q200 classification moves
+**TERMINAL-ARTEFACT → PHASE-PROPERTY** under 8.1, through row 4c-H4's independent rule (its three
+synthetic controls passing in the same report). The PF hump was already classified a stationary
+Dornbusch reversal at Q175, identical at T = 200/300/400. The twin's two pins remain at 0.000000
+against production's 0.929477.
+
+⛔⛔ **CLAUSE 4's TRIP IS A THIRD INSTRUMENT DEFECT, AND IT WOULD HAVE BLOCKED EVERY REMAINING ROW
+OF THE PROGRAMME.** `class_table_probe`'s P5 says of itself *"P5's INVARIANT is that THIS PROBE
+MOVES NOTHING — entry == exit"*. Four conjuncts test that. The fifth,
+`isempty(strtrim(legExit))`, demands `equivalence_legs.csv`/`biphasic_legs.csv` be **clean relative
+to HEAD** — a statement about the working tree, not about the probe — and those csvs are rewritten
+by the shock and equivalence batteries **earlier in the same `run_step.sh`**. So any battery
+carrying a live `.mod` change that moves a scored leg fails P5 **by construction**. Measured on the
+archived **L51A** table as well as L70A: `mod_sha1 entry = exit` (the invariant HELD) beside
+`untouched: 0`. It was never adjudicated only because attempt 1 reverted on other clauses and
+attempt 2's table aborted before reaching P5.
+⭐ **This is row 7.4's defect one conjunct over** — that row removed a frozen model hash from this
+same control because it *"turned 'the probe is clean' into 'the model has not changed since
+2026-09-07', which is a DIFFERENT CLAIM and one no probe should make"*. **Ledger row 11.7**
+(`apply_11_7.py`) applies row 7.4's own remedy: the invariant is asserted, the tree state is printed
+and labelled, and conjunct 4 — the real invariant, computed since row 5.2 and **never printed** —
+is now printed, because a control should print what it tests.
+⚠ **SEQUENCING, STATED SO IT CAN BE CHECKED: row 8.1 was REVERTED FIRST, on clause 3′, and verified
+bit-identical to HEAD, BEFORE this guard was touched.** §1.-374's rule — *widening a guard to make a
+stage pass is §4's forbidden move even when the guard is wrong* — is why the order is this way and
+why the negligibility exemption above was **not** taken: P5 is a control contradicting its own
+stated invariant, which is objectively checkable; clause 3′'s NEGL is a judgement about what counts
+as economically negligible, which is not mine.
+
+📐 **ALSO LANDED: ledger row 11.6** (`apply_11_6.py`) — `class_table_probe` now **builds** the
+hybrid model it scores instead of inheriting it, with the same builder and arguments the exhibit
+uses, printing the provenance. ⛔ **The loud form of that coupling is what killed attempt 2; the
+silent form is worse and is not hypothetical: a coefficient-only change leaves every name list
+identical, so nothing throws and the HY column simply scores the previous model** — a wrong number
+rather than a stop, in the instrument D2 and D3 are read off.
+
+📐 **CLOSED ON BATTERY `L70R` (the clean base): rows 11.6 and 11.7 LAND, and the base is restored.**
+Class table **PASS** (P1/P2/P4/P5), no abort; D2 back to **12/13/15 (+0/+0/+0)**, D3 PASS, D5 PASS,
+`SCOREBOARD: NO KILL`; guard sweep identical to `L55R` except Check O, which **improved** to PASS
+because the 09:49 commit landed its rows — not because of anything here.
+⭐ **11.6 is a MEASURED NO-OP on the numbers**: every cell of the class table is **byte-identical** to
+the committed clean-base report, so the rebuilt hybrid equals the inherited one **when the chain is
+intact**. That is precisely the claim — the fix removes a *dependency*, not a number.
+⚠ **11.7's fix is UNEXERCISED by this battery and that was pre-registered (Q4)**: on a clean tree the
+retired conjunct reads 1 either way (`[tree state, PRINTED not walled] those csvs clean vs HEAD: 1`).
+Its evidence is the static control plus the archived L51A/L70A tables; **the next live `.mod` row is
+what tests it.**
+⭐⭐ **AND L70R SUPPLIED AN UNPLANNED CONTROL ON THIS ENTRY'S OWN FINDING.** On the clean base the HY
+exhibit's Q200 classification reads **TERMINAL-ARTEFACT** again, where under row 8.1 it read
+**PHASE-PROPERTY**. The instrument edits are common to both runs, so **the classification moved with
+the PORT, not with the instruments** — which this entry asserts above and had not independently shown.
+
+⚠ **WHAT THIS ENTRY DOES NOT CLAIM.** It does not claim 8.1 would land under a negligibility rule —
+that is unmeasured and is the principal's to rule. It does not claim the two `eps_pQ_nm` RER flips
+are economically harmless; it claims they are **below the threshold this repo already uses on the
+production side**, and files the inconsistency. It does not claim row 11.7's fix is *exercised* by a
+battery: on a clean tree its conjunct is true anyway, so its evidence is the static control plus the
+two archived tables, and **the next live `.mod` row is what will test it**. It does not re-attribute
+any D2 number from earlier entries.
+
 ### 1.-413 ⛔📐⭐⭐ 2026-09-13: [dd-twin] ⛔ **THE SCOREBOARD'S CELL PARSER HAS BEEN SILENTLY DROPPING 30 OF 180 ROWS SINCE THE `FB-PEREQ` TAG LANDED, AND FIXING IT EXPOSES SEVEN PRE-EXISTING CLASS-SIGN DISAGREEMENTS THAT WERE INVISIBLE — ALL ON `eps_pQ_nm`, AND TWO OF THEM CORROBORATED INDEPENDENTLY BY `D` §2.6(6).** Battery **`L55R`** (the clean base). `dd_twin/aux/check_three_regime.py`; pin `three_regime_pin.txt` re-pinned. No `.mod`, no coefficient; `dynare/` clean.
 
 ⛔ **THE DEFECT.** `class_table_probe` prints a cell as `%+9.4f @Q%-3d%s`, so the quarter is **padded to three characters** and a route tag arrives after 1–3 spaces: `@Q2   FB-PEREQ`. My `CELL_RE` matched `@Q\d+(?: FB-PEREQ)?` — **exactly one space** — so **every cell of both fallback arms in two regimes failed to parse: 30 of 180 rows**, from the moment row 7.4 added the tag. Measured: candidate rows **180**, parsed **150**, unmatched **30**; after the fix (`\s*` before each tag) **180 / 180 / 0**.
@@ -479,7 +633,7 @@ for the claim's CONSEQUENCE, not just for its wording.**
 
 ### 1.-412 ⛔📐⭐⭐⭐ 2026-09-13: [dd-twin] ⛔⛔ **ROW 8.1 UNDER v3: R49 AND R50 EACH CLEARED AN OBSTACLE — R0 AND HY TIER 1 NOW PASS AND R50's FIRST LIVE EXEMPTION FIRED — AND THEN THE ROW'S OWN INSTRUMENT ABORTED AND **MY SCOREBOARD REPORTED `D2 DISCLOSED` AND `D3: PASS` OFF ZERO CELLS**. A VACUOUS PASS PRESENTED AS A REAL ONE IS THE WORST FAILURE AN ADJUDICATION INSTRUMENT CAN HAVE, AND IT IS FIXED BY THE REPO'S OWN DOCTRINE: JUDGE BY THE REPORT'S TOKEN.** Battery **`L55A`**; row `research/lean/ROW_8.1.md`; evidence `research/ecb_ladder_2026-09-02/ROW_8_1_evidence/` (incl. the abort log). Reverted, verified bit-identical to the pre-8.1 state.
 
-⭐⭐ **THE RULINGS WORKED, AND ON THE ROW THEY WERE RULED FOR.** Two of 8.1's three v2 obstacles are gone: **`R0 monetary exhibit TIER 1` and `HY monetary exhibit TIER 1` both read True** where the Q1 and phase pins had failed them, and **R50's first live exemption fired** on the shared-casualty cell `HY eps_s/policy_rate_ann_pp`. ⛔ **What remains is `PF monetary exhibit TIER 1`** — and since the PF phase pin no longer gates, that is a **SIGN leg**, whose cause is **NOT YET ATTRIBUTED**. It is not claimed here: §1.-410's lesson — *I read half a conjunction once already this week* — applies directly, and the honest state is "unattributed".
+⭐⭐ **THE RULINGS WORKED, AND ON THE ROW THEY WERE RULED FOR.** Two of 8.1's three v2 obstacles are gone: **`R0 monetary exhibit TIER 1` and `HY monetary exhibit TIER 1` both read True** where the Q1 and phase pins had failed them, and **R50's first live exemption fired** on the shared-casualty cell `HY eps_s/policy_rate_ann_pp`. ⛔ **What remains is `PF monetary exhibit TIER 1`** — ⛔⛔ **THIS SENTENCE IS WRONG AND IS CORRECTED AT §1.-414.** [superseded] *"since the PF phase pin no longer gates, that is a **SIGN leg**, whose cause is **NOT YET ATTRIBUTED**"* — it was **never a sign leg**. The exhibit had **crashed at `pf_monetary_irf:443`** and its report was **truncated one line before its TIER 1 token**; D5 read the absence of that token as a wall failure. **The evidence was on this same page**: the token block prints the report's last line as `fx_phase pin = 0.000000 (tol 2.000e-02)`, which is `:442`. At `L70A`, with the model byte-unchanged and one deleted assignment restored, the wall reads **True**. ⭐ The refusal to guess a cause was right; the label was not — "unattributed sign leg" asserts a *kind* of failure, and the honest label was **"the artefact is incomplete"**.
 
 ⛔⛔⭐⭐⭐ **THE DEFECT IN MY OWN SCOREBOARD, WHICH IS THIS ENTRY'S HEADLINE.** `class_table_probe` ABORTED at its HY no-shock solve — `Index in position 2 is invalid` at `pf_solve_twin:127` (`oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p) = a.Xall(...)`) via `pf_solve_ramp:68` ← `class_table_probe:349` — leaving a **39-line stub with no completion token**. `a.x2p` is the by-name exogenous map and row 8.1 adds **three** exogenous, so a 0 there is a name the HY model does not carry: **the same family as row 7.5(v)'s LEG B defect — a map built against one model and used against another.**
 ⇒ **AND `check_three_regime.py` THEN REPORTED `D2 class conformance DISCLOSED` AND `D3: PASS (0 standing, 19 regained)` OFF ZERO CELLS.** The freshness leg compares **bands** and cannot see an absent **table**. This is the file's own **stated limit (1)** one level up: *a table that silently omits its cells does not lower the score, it EMPTIES it, and an empty average is not a good one.*
