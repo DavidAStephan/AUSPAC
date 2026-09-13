@@ -1,4 +1,6 @@
-<!-- model-sha1 unchanged; repo-head 0b349ca8; written 2026-09-13 12:43, ~5 min after `zsh dd_twin/run_step.sh L70R`
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 0b349ca8 | twin mod_sha1: 8f25e86b9284 (the clean base) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-13 -->
+<!-- ⚠ NO MODEL MOVED IN EITHER ROW: both edit dd_twin/probes/class_table_probe.m only, and the twin's
+     mod_sha1 is the clean base's on both sides. Written 2026-09-13 12:43, ~5 min after `zsh dd_twin/run_step.sh L70R`
      was launched at 12:38:27. NO L70R artefact has been read at the time these predictions were written —
      only log mtimes were listed. Stated rather than concealed. -->
 # ROWS 11.6 + 11.7 — two instrument defects in `class_table_probe.m`, found by row 8.1 attempt 3

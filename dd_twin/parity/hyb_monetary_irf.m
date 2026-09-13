@@ -510,13 +510,39 @@ ratio_indep = max(max(irf.S), 0) / max(abs(min(irf.S)), eps);
 fxp_ratio = max(fxp_hump, 0) / max(abs(fxp_trough), eps);
 ch1a = abs(ratio_indep - fxp_ratio) < 1e-12;
 ratio_W = max(max(irf.S(W)), 0) / max(abs(min(irf.S(W))), eps);
-ch1b = abs(ratio_W - fxp_ratio) > 1e-12;    % SEEN TO FAIL: must be a DIFFERENT number
-ch1 = ch1a && ch1b;
+% ⭐⭐⭐ ROW 11.10 (2026-09-13, register §1.-415): THE "SEEN TO FAIL" CLAUSE NO LONGER RIDES ON THE
+% LIVE PATH'S SHAPE. It used to be `abs(ratio_W - fxp_ratio) > 1e-12` -- "the sub-path ratio must be a
+% DIFFERENT number" -- which is a valid discriminator ONLY while the hump lies BEYOND W. When the hump
+% and trough both sit inside W the two ratios are equal FOR A CORRECT SCRIPT TOO, so the control could
+% not tell a correct whole-series computation from a buggy W-only one, and it failed the correct case.
+% MEASURED at battery L71A (row 8.4): the port moved the HY hump to Q36, inside W, ratio_W == fxp_ratio
+% to 0.000e+00, ch1a TRUE, and the exhibit went VOID on a control whose own real test had passed.
+% ⇒ the discrimination moves onto a SYNTHETIC path built here, exactly as C-H3 and C-H4 build theirs:
+%   a LARGE hump beyond W and a SMALLER one inside it, so the whole-series and W ratios differ BY
+%   CONSTRUCTION, and the whole-series expression must return the full-path value, not the sub-path
+%   one. That fires on EVERY run, whatever the live path happens to be doing.
+nS1   = numel(irf.S);
+wEnd1 = max(W);
+assert(wEnd1 + 10 <= nS1, 'C-H1 row 11.10: the printed series (%d) is too short to place a hump beyond W (%d)', nS1, wEnd1);
+s_syn1                = zeros(nS1, 1);
+s_syn1(5)             = -1.00;   % the trough, inside W
+s_syn1(wEnd1 - 5)     = +0.25;   % a SMALLER hump, inside W
+s_syn1(wEnd1 + 10)    = +0.80;   % the LARGER hump, BEYOND W  -> full-path ratio 0.80, W ratio 0.25
+syn_full1 = max(max(s_syn1), 0)    / max(abs(min(s_syn1)), eps);
+syn_W1    = max(max(s_syn1(W)), 0) / max(abs(min(s_syn1(W))), eps);
+ch1b = abs(syn_full1 - syn_W1) > 1e-12;             % the synthetic IS discriminating (self-test)
+ch1c = abs(syn_full1 - 0.80) < 1e-12 && abs(syn_W1 - 0.25) < 1e-12;   % and the whole-series form wins
+ch1 = ch1a && ch1b && ch1c;
+live_discrim1 = abs(ratio_W - fxp_ratio) > 1e-12;
 frep('C-H1 (independent recomputation, whole series): max(irf.S,0)/|min(irf.S)| recomputed\n');
 frep('   independently = %.12f vs script''s fxp_ratio = %.12f | |diff| = %.3e (wall 1e-12) : %s\n', ...
      ratio_indep, fxp_ratio, abs(ratio_indep-fxp_ratio), string(ch1a));
-frep('   SEEN TO FAIL on the printed W=1:60 sub-path: ratio_W = %.12f, differs from the full-path\n', ratio_W);
-frep('   ratio by %.3e (must exceed 1e-12) : %s\n', abs(ratio_W-fxp_ratio), string(ch1b));
+frep('   SEEN TO FAIL on a SYNTHETIC path (row 11.10; hump %.2f beyond W, %.2f inside, trough %.2f):\n', 0.80, 0.25, -1.00);
+frep('   whole-series ratio = %.12f vs W-only ratio = %.12f, differ by %.3e (must exceed 1e-12) : %s\n', ...
+     syn_full1, syn_W1, abs(syn_full1-syn_W1), string(ch1b));
+frep('   and the whole-series form returns the FULL-path value (0.80), not the sub-path one (0.25) : %s\n', string(ch1c));
+frep('   [live path, PRINTED not walled] W=1:60 ratio = %.12f vs full-path %.12f -> this path is %s\n', ...
+     ratio_W, fxp_ratio, string(tern(live_discrim1, 'DISCRIMINATING', 'VACUOUS (hump inside W -- EXPECTED, not a fault)')));
 frep('   C-H1 : %s\n\n', string(ch1));
 if ~ch1, void = true; kill = tern(isempty(kill), 'C-H1', kill); end
 

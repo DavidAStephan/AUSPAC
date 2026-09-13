@@ -464,6 +464,105 @@ for the claim's CONSEQUENCE, not just for its wording.**
 > `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
 > kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
+### 1.-415 ✅📐⭐⭐⭐ 2026-09-13: [dd-twin] ✅✅ **PHASE 8's FIRST LANDING — ROW 8.4 PUTS THE EXCHANGE RATE INSIDE ITS CLASS BAND IN ALL THREE REGIMES AND RAISES D2 BY TWO IN EVERY REGIME AT ONCE, THE FIRST TIME IN THE PROGRAMME. WHAT UNBLOCKED IT WAS THE ACCEPTANCE RESET ITSELF: 3.2b's ONLY TWO KILLS WERE ON ARMS `class_bands.txt` DECLARES `#NOBAND … ALL` BECAUSE NO COMPARATOR PUBLISHES THEM, SO CLAUSE 3′ DOES NOT TEST THEM.** Batteries **`L71A`** (voided on one control) and **`L72A`** (of record, `NO KILL`). Row `research/lean/ROW_8.4.md`; script `apply_3_2b.py` **unchanged**, 14/14 anchors; snapshot `research/lean/snap_8.4/`. New ledger rows **11.10** (LANDED), **11.11** (filed). `dynare/` clean.
+
+📐 **THE ROW.** `AU_PV_I_UIP` reads production's insulated belief states `AU_BS_*`, `au_s_uip` is
+ported onto `100·AU_PV_I_UIP`, and the Q1 shortcut `−au_s_uip·AU_I10Y_GAP` is **retired**. Built
+**SOLO** — 8.1 is reverted, so `apply_3_7.py`'s anchor conflict does not arise.
+
+⭐⭐⭐ **THE CLASS EXIT, MET IN ALL THREE REGIMES.** `eps_i/real_exchange_rate_pct`, band **−2.4..−0.4**:
+**−0.4931 @Q8 · −0.4951 @Q7 · −0.4931 @Q7, all INSIDE**, from −0.127 / −0.128 / −0.105 all OUTSIDE,
+about **3× below the floor**. **D2 rises +2 in every regime** (R0 12→14, MCE 13→15, HY 15→17), 2×-edge
+NEW **0**, every OUTSIDE cell carrying a CAUSE. Clause line v3: **1 clean · 2 disclosure and
+IMPROVED · 3′ PASS · 4 clean · 5 clean · 6 clean**; `SCOREBOARD: NO KILL`.
+⭐ **Production parity improved as a by-product** — worth recording precisely because the reset
+stopped scoring it: **Check Z 41 → 40**, **Check C FAIL(1) → PASS**.
+
+⚖ **WHY IT WAS UNBLOCKED, MEASURED AND NOT ARGUED.** The ledger blocked 8.4 on 8.1 "by
+`ROW_3.2b.md`'s OWN verdict". That verdict's kill list has **exactly two** entries, both
+production-certificate sign flips: `eps_ustar/RER` +0.02676 → −0.00061 and `eps_pop_bar/RER`
++0.02615 → −0.000083. **`class_bands.txt` v2 declares both arms out of scope by name** —
+`#NOBAND eps_ustar | ALL` and `#NOBAND eps_pop_bar | ALL`, *"no class source publishes a NAIRU
+shock"* / *"a population shock"* — and **neither arm appears anywhere in the scoreboard**. So clause
+3′ does not test the legs that killed 3.2b. **This is the reset working as designed**, not a waiver:
+driver §0 names **3.2b** as one of the six sound ports the old clause set reverted. Two further
+obstacles were already gone: R49 made `fx_q1_pos_pin` a disclosure ratchet, and the anchor conflict
+needs a joint build. ⚠ The two flips are **still printed** as clause-3′ warnings; nothing here says
+they are good.
+
+⛔ **THE FIRST RUN VOIDED ON ONE CONTROL, AND IT IS THE THIRD INSTANCE OF ONE PATTERN IN A DAY.**
+`L71A` scored `D5 FAIL — HY monetary exhibit TIER 1`. The exhibit **completed** (no truncation —
+§1.-414's lesson applied first) and **no economics leg failed**: `fx_ok true`, `fx_phase_ok true`,
+`employment FALLS true`, `real t1_ok = true`. **C-H1** failed, and only its *second* clause:
+```
+independent recomputation = 0.038652049799 vs script's 0.038652049799 |diff| = 0.000e+00 : true
+SEEN TO FAIL on the W=1:60 sub-path: ratio_W = 0.038652049799, differs by 0.000e+00  : false
+```
+That clause demands the sub-path ratio **differ** from the whole-path ratio — a valid discriminator
+**only while the hump lies beyond `W`**. Row 8.4 moves the HY hump to **Q36**, inside the window, so
+the two are equal **for a correct script too**, and the control cannot tell a correct whole-series
+computation from a buggy `W`-only one. ⭐ **Row 7.4's frozen model hash, row 11.7's parity-to-HEAD
+conjunct, and now this: a control whose pass condition encodes an incidental property of the model it
+was written against.** ⚠ And the direction: it read as a failure the fact that the FX reversal moved
+out of the deep tail into the near term — the same movement that flips the Q200 verdict to
+**PHASE-PROPERTY**, a second regime corroborating §1.-407.
+**Ledger row 11.10** (`apply_11_10.py`) fixes it in the file's own idiom — C-H3 and C-H4 build their
+own failing case, so C-H1 now builds a **synthetic** path whose whole-series and `W` ratios differ by
+construction, firing on every run; the live comparison is still printed, labelled **DISCRIMINATING**
+or **VACUOUS** instead of pass/fail.
+
+⛔⛔ **AND I WAS WRONG ABOUT THE SECOND BLOCKER, CAUGHT BEFORE ANYTHING WAS SPENT.** I wrote that
+`C-H2` was a further gate, payable by **R25/R25a/R30** — principal-delegated, scope-matched, unspent
+— and set out to arm that licence. **`ch2` never sets `void`**: it is computed at
+`hyb_monetary_irf.m:744` and appears in **none** of the twelve `if ~chX, void = true` lines. The
+committed clean base settles it from the other side — there `C-H2 (fx_q1_pos_pin.txt) : false`
+**while** the exhibit reads `TIER 1 STRUCTURAL WALLS PASS`. ⇒ **C-H1 was the SOLE cause, and
+R25/R25a/R30 REMAIN UNSPENT.** I read a control's **prose** and inferred a gate instead of checking
+which controls set the flag. The wrong paragraph is kept in `ROW_8.4.md` as the record.
+⚠ **What survives as a filed observation (row 11.11):** R49 demoted the two pins to disclosure
+ratchets, and `C-H2` reads the same files and still demands **pin == measurement** — so `fx_phase`'s
+HY measurement *shrinking* 0.2434 → 0.0387, which the no-grow ratchet welcomes, still makes it false.
+It costs nothing today. **Filed, not ruled.**
+
+📐 **THE SEQUENCE, IN THE ORDER §1.-374 REQUIRES.** Row 8.4 was **REVERTED** on `L71A`'s clause 4 and
+verified bit-identical **before** C-H1 was touched; then 11.10 was applied; then 8.4 was re-applied
+and re-run as `L72A`, **reproducing `L71A` to the digit** (R0 peak −0.493134 @Q7). **No re-pin armed,
+no licence spent.** With the control repaired and nothing else changed, the exhibit adjudicates:
+`this path is VACUOUS (hump inside W -- EXPECTED, not a fault)` · `C-H1 : true` ·
+`HYB PARITY … TIER 1 STRUCTURAL WALLS PASS`. **The attribution was a prediction and the run confirmed
+it.**
+
+⭐ **CONSEQUENCE: THE FX CHAIN OPENS.** Check O's S4 caught it the moment 8.4 flipped to LANDED —
+**8.2 and 8.3 were BLOCKED on 8.4 and are now OPEN.** 8.2's measured kill was `fx_ok` false in both
+regimes because a *lagged* 10y empties Q1 FX; 8.4 **retired that shortcut**, Q1 FX now comes from
+`AU_PV_I_UIP`, and `fx_ok` is true in all three regimes with Q1 at **production's own +3.7e-05**.
+⚠ **That is the argument, not the measurement** — 8.2 has never been run on an 8.4 base.
+
+⚠ **DISCLOSED WITH THE LANDING, none of them a wall:** the non-gating `strict all(irf_s(1:12)<=0)` is
+now **false** (Q1 `+4.171e-05` R0 / `+3.511e-05` HY, dust confined to Q1, which R10-P licenses) —
+⭐ **production's own `s_gap(Q1)` is +3.735e-05, so the twin's Q1 went from ~1000× production's to
+production's own value**; the R0 TIER-3 comparator count goes **6 of 7 → 7 of 7 outside band**
+(dwelling investment, 0.0036 → 0.0539; TIER 3 blocks nothing since §1.-120).
+📐 **THE LANDING'S RE-PINS ARE PAID, and what is NOT payable is named.** **Check U is back to PASS**:
+twelve claims restated against the live artefacts — RDP `S02` (endo 386→387, declared 320→321, T1
+pass 79→80, T1 miss 13→12, pop multiplier 0.798→0.799, coherence 0.0003→0.0004 and 0.0058→0.0057,
+**twin class-outside 28→26**), `S11` (T1 pass 79→80) and `dd_twin/README.md` §6.2 (business inv
+−2.1378→−2.0727, GDP −0.4172→−0.4668, 142.2→147.3 %). ⭐ Two of those are **improvements** the reset
+stopped scoring. The D2 ratchet is re-pinned by hand to **14/15/17** (`--repin`, never the battery).
+⛔ **Check Q stays FAIL (10 hard-stale) and that is the STANDING, DOCUMENTED, UNREPAIRABLE state, not
+this row's debt:** its rows live in `equivalence_pin.txt`, **no measuring run writes that file** (only
+the one-shot patcher `apply_0_7.py:279` — §1.-399's measurement, Check PP's still-open finding), and
+`check_stage` S4 requires a changed pin row to be written BY A RUN. Every landing that moves a scored
+leg produces a fresh instance. **Disclosed, not chased** — repairing it by hand is the move §1.-374
+forbids.
+
+⚠ **WHAT THIS ENTRY DOES NOT CLAIM.** It does not claim the two `#NOBAND` flips are economically
+harmless — it claims **no comparator publishes the object**, which is why clause 3′ is silent, and
+the flips are printed. It does not claim 8.2 or 8.3 will land. It does not claim row 11.10's fix is
+exercised on a clean base: there the hump *is* beyond `W` and the control passes either way — `L72A`,
+a live row, is what exercised it. It spends no licence and moves no pinned value except the D2
+disclosure ratchet.
+
 ### 1.-414 ⛔📐⭐⭐⭐ 2026-09-13: [dd-twin] ⛔⛔ **ROW 8.1's THREE SYMPTOMS ARE ONE DEFECT AND IT IS IN MY OWN R49 APPLY SCRIPT: IT DELETED A VERDICT ASSIGNMENT INSTEAD OF SETTING IT TRUE, IN TWO OF THE THREE EXHIBITS. THE PF EXHIBIT THEREFORE DIED ON THE EXACT BREACH R49 WAS RULED FOR — SO §1.-412's "PF TIER 1 IS AN UNATTRIBUTED SIGN LEG" IS WRONG: THE REPORT WAS TRUNCATED ONE LINE BEFORE ITS TOKEN, AND A WALL WAS SCORED OFF AN ARTEFACT THAT WAS NEVER FINISHED.** Battery **`L70A`**. Repair `research/ecb_ladder_2026-09-02/apply_R49a.py` (one line in `parity/monetary_irf.m`, one in `parity/pf_monetary_irf.m`); `dd_twin/probes/class_table_probe.m` (rows **11.6**, **11.7**, via `apply_11_6.py` / `apply_11_7.py`); new ledger rows **11.6–11.9**. ⚠ **SCOPE, STATED EXACTLY:** `dd_twin/model/pf_map_twin.m` also carries a **behaviour change, not just a comment** — an `assert(all(x2p > 0), …)` that NAMES the unmapped exogenous, written in the PREVIOUS session while diagnosing attempt 2 and still uncommitted. It is **fail-closed and cannot pass anything that previously failed**: without it the same condition threw an opaque `Index in position 2 is invalid` hundreds of lines from the cause. This entry amends its own first draft, which called that file a comment amendment; the comment is mine, the assert is not. It is attributed to row **11.6**'s family (a stale generated target) and lands with it. No `.mod`, no coefficient, no pin, no tolerance; `dynare/` clean.
 
 ⛔ **THE DEFECT.** `apply_R49.py` rewrote each exhibit's `FX_PHASE_PIN: BREACHED` branch from

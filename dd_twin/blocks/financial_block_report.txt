@@ -1,5 +1,5 @@
 dd-twin financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-09-13 12:39:03
+run stamp: 2026-09-13 13:50:55
 estimation range: 1995Q1..2026Q1 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -33,19 +33,14 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
 
 === P65: THE FX EQUATION IS PRODUCTION'S OWN (au_pac.mod:2878), READ not typed ====
   au_s_rho         = +0.7750000000   <- rho_s          (persistence, unit-free)
-  au_s_uip         = +0.3400358480   ⛔ NOT PORTED — CALIBRATED (disclosed), see below
-     free estimate conditional on the ported legs: -1.043264 (se 0.785126, t -1.33) —
-     INSIGNIFICANT and wrong-signed at the point estimate. Production's ToT channel
-     absorbs the commodity-driven FX variation this leg was proxying, so it is no
-     longer identified. Coefficient policy: CALIBRATE where unidentified, disclose.
-     The value is the twin's OWN P64-shipped estimate (+0.340036), identified BEFORE the
-     ToT leg entered — read from p64_step/twin_model_object_p64.json, never typed.
-     ⚠ "Never impose against a SIGNIFICANT estimate" does NOT bind here: |t| = 1.33.
-                              coefficients. production alpha_s_uip = +0.018500 multiplies pv_i_uip,
-                              a BELIEF-VAR PV over twelve belief states (au_pac.mod:2864), NOT the
-                              long rate. AU_I10Y_GAP is the twin's analogue of pv_i and is the
-                              alpha_s_rlong leg's object; loading it for BOTH (P65 pass 1) flipped
-                              the §11.1 ruled 10y sign. The real leg is P67's (UP-belief). S-3.
+  au_s_uip         = +0.0185000000   PORTED (row 3.2, 2026-09-07, SOLO), == alpha_s_uip exactly (C13b)
+     [superseded 2026-09-07, row 3.2]: the paragraph that stood here CALIBRATED this
+     value from the preserved P64 twin object because pv_i_uip was a belief-VAR PV
+     the twin did not carry. It now does -- AU_PV_I_UIP (financial.mod) is that exact
+     literal, 15 of 16 production terms bit-equal (piQ dropped, DATA-absent) -- so
+     au_s_uip reads production's own alpha_s_uip directly, x100 bridge VISIBLE on
+     the variable: -au_s_uip*(100*AU_PV_I_UIP). AU_I10Y_GAP remains the DIFFERENT
+     object alpha_s_rlong's AU half would read (row 3.3, not yet ported).
   au_s_tot         = +3.0000000000   <- beta_s_tot    x100 x100 on (AU_PCOM_L - AU_PCOM_BAR)
   ⛔ NOT PORTED, and each object is NAMED (rule P65 §5):
      alpha_s_pi    +0.010000  multiplies (pi_au_gap - pi_us_gap), a DIFFERENTIAL
@@ -61,9 +56,10 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
        count is a FLOOR, not a debt P65 was ever going to pay.
   PORT LANDED (live values equal production's x the stated bridge to 1e-12) : true
   NATIVE FIT — comparator only, re-derived this cycle (no "="):
-    au_s_rho native +0.941993  ported +0.775000
-    au_s_uip JOINT native fit (with the native rho) +0.340539 ; re-fitted against the
-      ported coefficients +0.340036 — the shipped value (a split pair would be R1 §3)
+    au_s_rho native +0.936984  ported +0.775000
+    au_s_uip: the nat_s_uip JOINT-fit comparator is RETIRED (row 3.2) -- au_s_uip is
+      now PORTED, not estimated at all, so a native-fit comparator would compare a
+      port against a different equation's free coefficient; ported value +0.018500 == alpha_s_uip (C13b)
   NOT PORTED, S-3: alpha_s_nfa +0.000844 (the twin carries no NFA stock).
 
 M6 STAGE 5 — PRODUCTION'S FOREIGN BLOCK, PORTED (au_pac.mod:2271/2326/2329/2338/3336/3339/3342)
@@ -175,7 +171,7 @@ READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:
   production constants via model_object.json: chi_rpk 1.000000, uc_k_ss 2.473908, alpha_CIT 3.534154; the /100 on AU_RP_K is production's own (uc_k_ss/100).
   ADDENDUM A2: the user-cost OLS runs on 1995Q1..2025Q4, ONE quarter short of the block range 1995Q1..2026Q1 -- AU_P_IB_L / AU_P_QNM_L / AU_TAU_CIT_GAP end at 2025Q4
     (the composite's inputs; fiscal's window), and a fabricated quarter is forbidden (§8.4). SAMPLE EFFECT, measured: pass 0 minus the previous
-    twin export (2026-09-13T10:22:41: au_rkb_i10y +0.6133093029, au_rkb_ar_L1 +0.3209452385) = +1.075e-01 / -8.821e-02.
+    twin export (2026-09-13T13:34:33: au_rkb_i10y +0.6133093029, au_rkb_ar_L1 +0.3209452385) = +1.075e-01 / -8.821e-02.
   OLS fixed point on ar: 13 pass(es). Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):
     au_rkb_i10y +0.7208421546, au_rkb_ar_L1 +0.2327334602; one-pass ar +0.3302021817; converged ar +0.3209452385 (the Fisher confound = one-pass minus converged).
   au_rpk_launch    = -0.1293174429   <- DERIVED from the data (ADDENDUM A1): (AU_P_IB_L - AU_P_QNM_L) at the family launch 1993Q2,
@@ -193,6 +189,36 @@ READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:
                      -(1-delta_k) = -0.9866000000 exactly (au_pac.mod:2780; the P67D doctrine, impact (1 - ar) of
                      production's, DISCLOSED). LR check = 0.9866000000 (should equal (1-delta_k) = 0.9866000000)
   sd(AU_CG_K) = 0.208813 (PERCENT/q). sd contributions: au_rkb_cgk*sd(AU_CG_K) = 0.139895 vs au_rkb_rpk*sd(AU_RP_K)/100 = 0.042937
+
+=== LADDER ROW 3.2 (AU_PV_I_UIP, SOLO, 2026-09-07): ===
+  au_pac.mod:2864 (PVMODE_iuip==0), beta_uip=0.92. row 3.1 (AU_PV_I) NOT built here.
+  AU_PV_I_UIP: 15 of 16 production regressors PORTED bit-equal (piQ dropped, DATA-absent);
+  ROW 3.2b: its eleven BELIEF slots read the insulated belief states AU_BS_* (rows B1/B1b/B2).
+  AU_S_GAP's UIP leg re-pointed: -au_s_uip*(100*AU_PV_I_UIP), au_s_uip RE-PORTED to alpha_s_uip = 0.0185.
+    AU_PV_I_UIP  (AU_I_US-AU_IBAR_US) -0.080000000000   bridge=contemporaneous, SS-exact (equal SS)
+    AU_PV_I_UIP  AU_BS_G_GAP      +0.253693928187   bridge=none
+    AU_PV_I_UIP  AU_BS_S_GAP      +0.010729372277   bridge=div100
+    AU_PV_I_UIP  AU_BS_S_GAP_LAG  -0.038491623043   bridge=div100
+    AU_PV_I_UIP  AU_BS_YHAT_NM    +2.049440936593   bridge=none
+    AU_PV_I_UIP  AU_BS_QM_GAP     +0.055964094429   bridge=none
+    AU_PV_I_UIP  AU_BS_YHAT_NMK_GAP +0.068317768005   bridge=none
+    AU_PV_I_UIP  AU_BS_YHAT_DW_GAP +0.114143322430   bridge=none
+    AU_PV_I_UIP  AU_BS_I_GAP      +0.432276770508   bridge=none
+    AU_PV_I_UIP  AU_BS_PI_GAP     +0.034114627263   bridge=none
+    AU_PV_I_UIP  AU_BS_U_GAP      -7.892865301408   bridge=div100
+    AU_PV_I_UIP  AU_BS_YHAT_US    -0.042706705601   bridge=div100
+    AU_PV_I_UIP  AU_PI_US_GAP     -0.060167279357   bridge=none
+    AU_PV_I_UIP  AU_PI_M          +0.000762089630   bridge=dev_piss
+    AU_PV_I_UIP  AU_DPCOM         +0.000232911872   bridge=mul100
+  AU_PV_I_UIP mass: WRITTEN 99.99974%% of Sigma|coef| (piQ dropped 0.00026%%)
+  sd(AU_PV_I_UIP) = 0.002600 (PERCENT/q)
+  C1 regressor ranges printed; C2 whole-series law PASS; C3 sd bound PASS; C4 finite over
+  the user-cost OLS range PASS; C6 hand evaluation PASS (3 dates); C7 bridges visible PASS;
+  C13b au_s_uip == alpha_s_uip PASS.
+  C16: au_s_uip   resolves forward to 1 name(s) (itself); 0 OTHER name(s) are its substring
+  C16: au_s_pi    resolves forward to 1 name(s) (itself); 0 OTHER name(s) are its substring
+  C16: au_s_rho   resolves forward to 1 name(s) (itself); 0 OTHER name(s) are its substring
+  C16: au_s_tot   resolves forward to 1 name(s) (itself); 0 OTHER name(s) are its substring
 
 estimated (dyn_ols):
   au_rkb_i10y              = +0.6133093029

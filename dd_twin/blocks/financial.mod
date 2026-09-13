@@ -59,6 +59,13 @@
 
 var
 AU_I10Y_GAP
+// ---- LADDER ROW 3.2 (SOLO, 2026-09-07; extracted from apply_3_1_3_2_joint.py / STAGE_SPEC_
+// 3_1_3_2_JOINT_v2.md § 1 A1 -- row 3.1's AU_PV_I is NOT built here, AU_I10Y_GAP keeps its
+// pre-3.1 AR(2) law untouched): production's pv_i_uip (au_pac.mod:2864, PVMODE_iuip==0), the
+// belief-companion VAR-PV literal for the UIP differential over production's INSULATED belief
+// states AU_BS_* (ROW 3.2b; rows B1/B1b/B2 §1.-390..-392) plus the realised foreign/price terms,
+// PERCENT/q, SS 0 (no anchor, build_pv_var.m:42). RESIDUAL-FREE.
+AU_PV_I_UIP
 AU_S_GAP
 // ⭑⭑⭑ M4 STEP C (B4). The FX lag state, LIVE at last. It is declared by every block that
 // includes the shared belief core, but NO block owned a live law for it, so `aggregate()`
@@ -183,6 +190,23 @@ res_AU_S_BBB
 AU_P_IB_L
 AU_P_QNM_L
 AU_TAU_CIT_GAP
+// ---- LADDER ROW 3.2b: AU_PV_I_UIP's eleven BELIEF slots read production's insulated belief states
+// AU_BS_* (endogenous in the joint model, cherrypicked from consumption.mod) -- declared here as
+// foreign reads only (trap 35/41), plus the two REALISED terms this block never read before.
+// AU_BS_G_GAP is the b_g_gap slot: FROZEN at 0 (never fired; the AU_G_GAP freeze stands).
+AU_BS_G_GAP
+AU_BS_S_GAP
+AU_BS_S_GAP_LAG
+AU_BS_YHAT_NM
+AU_BS_QM_GAP
+AU_BS_YHAT_NMK_GAP
+AU_BS_YHAT_DW_GAP
+AU_BS_I_GAP
+AU_BS_PI_GAP
+AU_BS_U_GAP
+AU_BS_YHAT_US
+AU_PI_M
+AU_DPCOM
 ;
 
 parameters
@@ -286,7 +310,11 @@ au_i10y_i1 = 0.05;
 // coefficient carries x100 on the s side; a regressor that is itself 100x production's
 // (the commodity gap) carries a SECOND x100. Two-class doctrine, no implicit rescales.
 au_s_rho     = 0.775;  // PORTED from rho_s
-au_s_uip     = 1.00;   // ESTIMATED (not ported) — see the map above
+au_s_uip     = 0.0185; // PORTED from alpha_s_uip (au_pac.mod:2878); the x100 class bridge is
+                        // VISIBLE on the variable (100*AU_PV_I_UIP, A8/A9 below), not here.
+                        // [superseded 2026-09-07, LADDER ROW 3.2 (SOLO): the 1.00 placeholder
+                        // was overwritten by financial.m's P64 calibration to 0.3400358480 --
+                        // both the placeholder and the calibration are RETIRED with this port.]
 au_s_tot     = 3.00;   // PORTED from beta_s_tot x100 x100
 au_rkb_i10y  = 0.50;
 au_rkb_ar_L1 = 0.50;
@@ -338,17 +366,17 @@ model;
   //         - beta_s_tot*pcom_gap - alpha_s_rlong*(real 10y AU - real long US) - ... nfa
   // THE MAP, every value READ from model_object.json by financial.m (never typed):
   //   rho_s         0.775    -> au_s_rho    1:1 (a persistence, unit-free)
-  //   alpha_s_uip   0.0185   -> ⛔ NOT PORTED (S-3). `pv_i_uip` is a BELIEF-COMPANION VAR-PV
-  //                                         LITERAL over TWELVE belief states (au_pac.mod:2864 —
-  //                                         b_u_gap -7.893, b_yhat_nm +2.049, b_i_gap +0.432, ...),
-  //                                         NOT the long rate. `i_10y_eh = pv_i + tp + cp_gap`
-  //                                         (:2833) is a DIFFERENT object and is what the
-  //                                         alpha_s_rlong leg reads. AU_I10Y_GAP is the twin's EH
-  //                                         analogue of pv_i, so it is right for rlong and WRONG
-  //                                         for uip. P65 pass 1 loaded it TWICE and flipped the
-  //                                         §11.1 ruled 10y sign (rule P65 §4). au_s_uip stays the
-  //                                         twin's OWN estimate, an approximation of a different
-  //                                         object, disclosed. The real leg is P67's (UP-belief).
+  //   alpha_s_uip   0.0185   -> au_s_uip ⭐⭐⭐ PORTED, LADDER ROW 3.2 (2026-09-07, SOLO).
+  //                                         [superseded 2026-09-07] the paragraph that stood here
+  //                                         said "NOT PORTED (S-3)" because pv_i_uip was a
+  //                                         belief-VAR PV literal the twin did not carry. It now
+  //                                         does: AU_PV_I_UIP (A9, below) is that exact literal
+  //                                         over the INSULATED belief states AU_BS_* (row 3.2b), and au_s_uip is
+  //                                         RE-PORTED to alpha_s_uip = 0.0185 with the x100 class
+  //                                         bridge VISIBLE on the variable (A8): -au_s_uip*(100*
+  //                                         AU_PV_I_UIP). AU_I10Y_GAP remains the DIFFERENT
+  //                                         object alpha_s_rlong's AU half would read (row 3.3,
+  //                                         not yet ported) -- no double-count either way.
   //   alpha_s_pi    0.01     -> ⛔ NOT PORTED (S-3). It multiplies (pi_au_gap - pi_us_gap), a
   //                                         DIFFERENTIAL; the twin carries the AU half only, and a
   //                                         coefficient fitted on a difference applied to one side
@@ -390,9 +418,53 @@ model;
   // needs i_10y_eh, which is a CLOSED RULING (R-B3 §1.-89, RB3A KILLED at K6 §1.-101 --
   // option (b), the perceived-AR sum, is the recorded PERMANENT stance), plus cp_gap
   // (STAGE 7) and pi_c (spine-blocked, §1.-193). See the block report.
+  // ⭑⭑⭑ LADDER ROW 3.2 (SOLO, 2026-09-07; STAGE_SPEC_3_1_3_2_JOINT_v2.md § 1 A9, applied
+  // standalone -- row 3.1's AU_PV_I is NOT built here): production's pv_i_uip (au_pac.mod:2864,
+  // PVMODE_iuip==0), beta_uip = 0.92, flow selector e_{i_gap}, NO ANCHOR -> SS 0
+  // (build_pv_var.m:42). Construction MINUS h_us = wt*e_us'((I-beta*Phi)^{-1}-I) (e_us(pi_us_gap)=
+  // e_us(yhat_us)=0.5, build_pv_var.m:69-74), PLUS one contemporaneous REALISED term
+  // -0.08*(i_us-ibar_us) (:75). Sixteen production terms; the twin writes FIFTEEN (piQ dropped,
+  // 0.00026 %% of Sigma|coef| = 11.133936).
+  //
+  // FIVE BRIDGES, VISIBLE ON THE VARIABLE (Check B's BRIDGE_CONST idiom, the AU_PV_YH precedent,
+  // consumption.mod:611-615): AU_BS_S_GAP, AU_BS_S_GAP_LAG /100; AU_BS_U_GAP /100; AU_BS_YHAT_US /100;
+  // AU_DPCOM *100. ASSERTED ABSENCE on the other ten: AU_BS_G_GAP (frozen at 0, contributes 0),
+  // AU_BS_YHAT_NM, AU_BS_QM_GAP, AU_BS_YHAT_NMK_GAP, AU_BS_YHAT_DW_GAP, AU_BS_I_GAP, AU_BS_PI_GAP, AU_PI_M
+  // (deviation only, no scale), and NAMED separately: NO bridge on AU_PI_US_GAP(-1) (both
+  // PERCENT/q) or on (AU_I_US - AU_IBAR_US) (equal SS, SS-exact by construction, not a bridge).
+  //
+  // ROW 3.2b: THE SUBSTITUTION IS REMOVED, NOT DISCLOSED. production's pv_i_uip reads the INSULATED
+  // b_* shadows (precisely to kill the i_gap -> pv -> s_gap resonance, build_pv_var.m:86); the eleven
+  // belief slots below now read those states (AU_BS_*), so the resonance is cut the way production
+  // cuts it, and the realised u_gap overshoot that carried 87 percent of 3.2's eps_g/RER flip (M11) is gone.
+  //
+  // AU_PV_I_UIP(Q1) = 0 on every twin shock: both foreign inputs (AU_I_US, AU_IBAR_US) move only
+  // via lagged/contemporaneous states that are themselves 0 at Q1 by their own laws, so the price
+  // leg (au_s_pi*(AU_PI_GAP-AU_PI_US_GAP)) is the ONLY Q1 term in AU_S_GAP once this leg lands.
+  //
+  // SOLO-BUILD NOTE: AU_I10Y_GAP is UNCHANGED here (row 3.1 not built) -- it still reads
+  // au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1) + res_AU_I10Y, and A8 (above) means AU_S_GAP no
+  // longer reads it at all, so nothing about this literal depends on row 3.1 landing.
+  [name='AU_PV_I_UIP']
+  AU_PV_I_UIP = -0.080000000000*(AU_I_US - AU_IBAR_US)
+              + 0.253693928187*AU_BS_G_GAP(-1)
+              + 0.010729372277*(AU_BS_S_GAP(-1)/100)
+              - 0.038491623043*(AU_BS_S_GAP_LAG(-1)/100)
+              + 2.049440936593*AU_BS_YHAT_NM(-1)
+              + 0.055964094429*AU_BS_QM_GAP(-1)
+              + 0.068317768005*AU_BS_YHAT_NMK_GAP(-1)
+              + 0.114143322430*AU_BS_YHAT_DW_GAP(-1)
+              + 0.432276770508*AU_BS_I_GAP(-1)
+              + 0.034114627263*AU_BS_PI_GAP(-1)
+              - 7.892865301408*(AU_BS_U_GAP(-1)/100)
+              - 0.042706705601*(AU_BS_YHAT_US(-1)/100)
+              - 0.060167279357*AU_PI_US_GAP(-1)
+              + 0.000762089630*(AU_PI_M(-1) - au_pi_ss)
+              + 0.000232911872*(100*AU_DPCOM(-1));
+
   [name='AU_S_GAP']
   AU_S_GAP = au_s_rho*AU_S_GAP(-1)
-  - au_s_uip*AU_I10Y_GAP
+  - au_s_uip*(100*AU_PV_I_UIP)
   - au_s_tot*(AU_PCOM_L - AU_PCOM_BAR)
   // ⛔⛔ TWO ADDITIVE REGRESSORS SHARING ONE PARAMETER, NOT au_s_pi*(A - B), AND THAT IS THE
   // DOCUMENTED IDIOM RATHER THAN A PREFERENCE. Written as one bracketed difference, dyn_ols's
