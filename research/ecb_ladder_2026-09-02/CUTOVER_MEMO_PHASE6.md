@@ -126,3 +126,7 @@ publishable, it costs no fidelity, and it survives whatever is ruled later.
 machinery (`dd_twin/r1_native.m`) is kept, so the measurement is one battery away at any time.
 ⚖ **Phase 6 is therefore RULED, not merely parked** — leg (a) KEEP-PORTED throughout, leg (b)
 companion generated, leg (c) moot by construction.
+
+
+---
+> **2026-09-15 pointer (row 12.3):** the three-regime cutover statement is `research/dd_twin_three_regime_2026-09-14/PRODUCTION_READY_DECLARATION_v2.md`, Amendment 2 (DECLARED under R58 on battery L91A, register §1.-436). Phase 6 remains RULED (R-CUT-1/2/3); this memo is unchanged.

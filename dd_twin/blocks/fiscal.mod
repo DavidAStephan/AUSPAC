@@ -772,7 +772,7 @@ model;
   [name='AU_WT_H_REAL_GAP']
   AU_WT_H_REAL_GAP = au_rho_wth*AU_WT_H_REAL_GAP(-1)
                    + au_alpha_wth_y*AU_Y_GAP(-1)
-                   + au_alpha_wth_u*AU_U_GAP(-1)
+                   + au_alpha_wth_u*AU_U_GAP(-1)/100   // ROW 11.23: PERCENT -> FRACTION bridge (production u_gap is FRACTION); inert at 0 today
                    + au_alpha_wth_payg*AU_TAU_PAYG_GAP(-1)
                    + res_AU_WT_H;
 
@@ -782,7 +782,7 @@ model;
   // (tau_G(-1) - tau_G_ss - tau_G_res(-1)) is exactly (AU_TAU_G_GAP(-1) - AU_TAU_G_RES(-1)).
   [name='AU_TR_H_REAL_GAP']
   AU_TR_H_REAL_GAP = au_rho_tr*AU_TR_H_REAL_GAP(-1)
-                   + au_alpha_tr_u*AU_U_GAP(-1)
+                   + au_alpha_tr_u*AU_U_GAP(-1)/100    // ⭐ ROW 11.23: the /100 WAS MISSING -- the leg ran 100x production (eps_i transfers +8.77 % vs +0.05 %)
                    + au_alpha_tr_payg*AU_TAU_PAYG_GAP(-1)
                    + (1 - au_rho_tr)*au_alpha_tr_tauG
                      *(AU_TAU_G_GAP(-1) - AU_TAU_G_RES(-1))/au_tau_G_ss

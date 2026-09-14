@@ -175,6 +175,14 @@ if isfield(opt, 'termPE') && ~isempty(opt.termPE)
 else
     oo.endo_simul(a.ipe, end) = 0;
 end
+% ⭐ ROW 10.0 (2026-09-14): a STATED terminal condition for FORWARD PV states. Every AU_PV_* that carries a lead in the compiled model
+% (the forward branches written by build_joint_mce: rows 9.2, 10.1, 10.2) is pinned to 0 at T+1 -- production's own fixed point for
+% every forward pv_* ("cycle-anchored -> fixed point 0", au_pac.mod:2866). MEASURED NEED: without it the T+1 column is the warm start's
+% geometric extrapolation and row 10.1's 2T seed exploded (AU_HH_COR 3e7). No lead => untouched (R0 literals, fin-OFF builds).
+if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
+    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead
+    oo.endo_simul(ipvf, end) = 0;
+end
 if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars)
     % ⚠ Dynare 7 lead auxiliaries carry NO orig_index — only orig_expr ('AU_I_GAP(1)' or,
     % down the chain, 'AUX_ENDO_LEAD_356(1)'), so the led variable is resolved BY NAME and
@@ -251,8 +259,69 @@ switch tolmode
         error('pf_solve_twin: unknown tolmode ''%s''', tolmode);
 end
 
+% ⭐ ROW 10.0b (2026-09-14): the UNANCHORED forward PV's terminal is its OWN fixed point, solved, not guessed. AU_PV_YH = (1-b)*AU_YH_RATIO
+% + b*AU_PV_YH(+1) has fixed point AU_PV_YH = AU_YH_RATIO for a constant driver, so AU_PV_YH(T+1) = AU_YH_RATIO(T) of the SOLVED path --
+% iterated to 1e-14 inside this call (the PESTAR device). MEASURED NEED (L82A): 10.0's 0 pin fails W3e under a permanent shock (the twin's
+% output gap parks, so AU_YH_RATIO(T) ~= 0 and the pin is a terminal wedge); a per-burst copy stalls at 2.9e-10. Anchored PVs keep the 0 pin.
+iyhT = []; iyhD = [];
+if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
+    iyhT = find(strcmp(M_.endo_names(:), 'AU_PV_YH') & M_.lead_lag_incidence(end, :)' > 0);
+    if ~isempty(iyhT), iyhD = find(strcmp(M_.endo_names(:), 'AU_YH_RATIO'), 1); end
+end
+ntermfp = 0;
+for kfp = 1:(1 + 20*~isempty(iyhT))
+if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end
 oo = perfect_foresight_solver(M_, options_, oo);
+
+% ---- ROW 11.15 R1: take the Newton step Dynare's lin_solve REFUSES --------------------------------------------
+% ⚠ MEASURED, research/lean/ROW_11.15.md M5. Dynare 7.0 `lin_solve.m:39-42` returns x = 0 whenever
+% norm(b,2) < sqrt(eps) = 1.49e-8 -- an ABSOLUTE test on the 2-norm. The 'relative' wall above is
+% dynatol.f = TOL_REL*max|endo| ~ 2.4e-9 on the infinity norm. An iterate between the two gets a ZERO step
+% at every later iteration: 11.14's PF eps_i sat 201 iterations at relres 1.310e-10 "identical at maxit
+% 5/20/50/200", and ONE mldivide step on the same stacked system took it to 7.6e-16. Earlier stalls in this
+% file's history attributed to the stopping rule may include this class (not re-measured).
+% Fires ONLY when Dynare did not converge AND the iterate is in that dead zone; no wall moves -- the status
+% it sets is Dynare's own criterion (norm_inf < dynatol.f) evaluated after the refused step.
+% Negative controls stop Newton short on purpose via opt.maxit and are EXEMPT unless opt.polish is set.
+polish = ~(isfield(opt, 'maxit') && ~isempty(opt.maxit));
+if isfield(opt, 'polish') && ~isempty(opt.polish), polish = logical(opt.polish); end
+npolish = 0;
+if polish && ~oo.deterministic_simulation.status && M_.maximum_lead > 0
+    for kp = 1:5
+        yyp = oo.endo_simul(:, a.mlP+(1:Tn));
+        [resp, Jp] = perfect_foresight_problem(yyp(:), oo.endo_simul(:, a.mlP), oo.endo_simul(:, a.mlP+Tn+1), ...
+                         oo.exo_simul, M_.params, oo.steady_state, Tn, M_, options_);
+        if any(~isfinite(resp)) || norm(resp, Inf) < options_.dynatol.f || norm(resp, 2) >= sqrt(eps)
+            break                                   % converged, or not the dead zone: Dynare's own verdict stands
+        end
+        oo.endo_simul(:, a.mlP+(1:Tn)) = yyp - reshape(Jp \ resp, size(yyp));
+        npolish = kp;
+    end
+    if npolish > 0
+        yyp = oo.endo_simul(:, a.mlP+(1:Tn));
+        resp = perfect_foresight_problem(yyp(:), oo.endo_simul(:, a.mlP), oo.endo_simul(:, a.mlP+Tn+1), ...
+                   oo.exo_simul, M_.params, oo.steady_state, Tn, M_, options_);
+        oo.deterministic_simulation.status = all(isfinite(resp)) && norm(resp, Inf) < options_.dynatol.f;
+    end
+end
+if isempty(iyhT) || ~polish, break; end   % ⛔ NEGATIVE CONTROLS (opt.maxit, no opt.polish) get ONE pass and NO extra step (L83A:
+% an unconditional step here defeated the maxit-3 controls in pf_monetary_irf and pf_e2_e3 -- "the wall FIRES : false" -- and voided both)
+% the boundary moved, so the LAST-PERIOD PV equation can sit below Dynare's absolute stopping rule yet above the relative wall (its scale
+% is ~5e-2): one explicit Newton step on the stacked system after the terminal update, the R1 device, for every non-control solve.
+if all(isfinite(oo.endo_simul(:)))
+    yyp = oo.endo_simul(:, a.mlP+(1:Tn));
+    [resp, Jp] = perfect_foresight_problem(yyp(:), oo.endo_simul(:, a.mlP), oo.endo_simul(:, a.mlP+Tn+1), ...
+                     oo.exo_simul, M_.params, oo.steady_state, Tn, M_, options_);
+    if all(isfinite(resp))
+        oo.endo_simul(:, a.mlP+(1:Tn)) = yyp - reshape(Jp \ resp, size(yyp));
+    end
+end
+ntermfp = kfp;
+if abs(oo.endo_simul(iyhD, end-1) - oo.endo_simul(iyhT, end)) <= 1e-14 * max(1, abs(oo.endo_simul(iyhD, end-1))), break; end
+end
 d  = pf_resid_twin(oo, Tn, a);
+d.termfp = ntermfp;
+d.polish = npolish;
 d.tolf    = options_.dynatol.f;
 d.tolmode = tolmode;
 d.ok      = oo.deterministic_simulation.status;

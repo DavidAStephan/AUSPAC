@@ -1,0 +1,25 @@
+p1115_linsolve  LAB=B1115  SCR=/private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/23c7a9c6-31f4-472c-b16b-22b144e74d14/scratchpad/B1115
+consumption_joint_mce.mod sha1: 79d470c988a49d80941be1e47ca78cbaedb17d14
+no-shock: ok 1 relres 6.766e-16 absres 3.638e-12 tolf 2.353e-09
+eps_i harness solve: ok 1 iter 5 relres 1.799e-14 @ AU_PQ_O Q90 | absres 5.516e-12 @ AU_HH_DIR Q200 | tolf 2.356e-09
+
+(1) at the harness's final iterate: norm(res,Inf) 5.516e-12  norm(res,2) 5.317e-11  sqrt(eps) 1.490e-08  dynatol.f 2.356e-09
+    dead zone [norm_inf >= tolf AND norm_2 < sqrt(eps)]: 0
+(2) lin_solve(J,res) returns: numel 1, norm 0.000e+00   (hypothesis => scalar 0)
+    J\res directly: norm 3.263e-08, norm Inf 4.618e-09
+
+(3) manual Newton on the same stacked system (dy = -(J\res), mldivide, no short-circuit)
+   step 1: |dy|inf 4.618e-09 -> absres 3.638e-12 @ AU_K Q96, norm2 2.482e-11, relres 6.093e-16 @ AU_DSR_GAP Q27
+   step 2: |dy|inf 1.043e-11 -> absres 3.638e-12 @ AU_K Q133, norm2 2.388e-11, relres 5.882e-16 @ AU_DSR_GAP Q28
+   step 3: |dy|inf 2.111e-11 -> absres 3.638e-12 @ AU_K Q132, norm2 2.539e-11, relres 4.489e-16 @ AU_PI_GAP Q21
+   step 4: |dy|inf 1.816e-11 -> absres 3.638e-12 @ AU_K Q135, norm2 2.542e-11, relres 4.938e-16 @ AU_HH_YPOT Q154
+
+(4) polished minus stalled, max over Q1..Q200, on the reported legs
+   AU_S_GAP       max|diff| 6.391e-16   (level scale 8.808e-01)
+   AU_PI_C        max|diff| 1.910e-14   (level scale 1.177e+00)
+   AU_PQ_NM_CYC   max|diff| 1.599e-13   (level scale 1.815e+01)
+   AU_I_GAP       max|diff| 7.994e-15   (level scale 6.481e-01)
+   AU_COE         max|diff| 4.616e-09   (level scale 4.629e+03)
+   AU_WB_L        max|diff| 1.104e-13   (level scale 1.666e-01)
+   AU_HH_DIR      max|diff| 6.866e-13   (level scale 6.206e+00)
+   AU_YER         max|diff| 5.230e-12   (level scale 1.949e+03)

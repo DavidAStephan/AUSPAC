@@ -1903,9 +1903,25 @@ bc_ok = abs(pval('bc_a1_i') - pprod('a1_i')) < 1e-12 ...
 assert(bc_ok, 'belief core: a generated coefficient does not match the compiled production model');
 dbase = belief_core_dbase(dbase, pprod);
 
-% Target: markup estimated, unit-labour-cost elasticity imposed at 1 (in the .mod).
-dbase = dyn_ols(dbase, {'AU_PRICE_TARGET', 'AU_PQ_O'}, {'AU_PRICE_TARGET'}, {}, ...
-                {{'au_price_tar_const'}}, rangeOLS);
+% ⭐⭐⭐ LEDGER ROW 11.14 (2026-09-13): the target's trend half is production's de-drifted price path,
+% AU_PQ_O = log(AU_PQ_NM) - AU_PQ_NM_CYC/100 (prices.mod AU_PRICE_TARGET). NO parameter remains to estimate,
+% so dyn_ols is not called: the history IS the identity, residual-free. [superseded] the markup regression
+% dyn_ols(dbase, {'AU_PRICE_TARGET','AU_PQ_O'}, {'AU_PRICE_TARGET'}, {}, {{'au_price_tar_const'}}, rangeOLS).
+r1114_lp  = log(dbase.AU_PQ_NM.data);
+r1114_cyc = dbase.AU_PQ_NM_CYC.data;
+r1114_o   = r1114_lp - r1114_cyc/100;
+dbase.AU_PQ_O = dseries(r1114_o, dbase.dates(1), 'AU_PQ_O');
+r1114_res = NaN(size(r1114_o)); r1114_res(isfinite(r1114_o)) = 0;
+dbase.res_AU_PQ_O = dseries(r1114_res, dbase.dates(1), 'res_AU_PQ_O');
+% C-1114a (a control that CAN fail): the history is finite over the OLS range the block uses.
+r1114_rng = dbase.AU_PQ_O(rangeOLS).data;
+assert(all(isfinite(r1114_rng)), 'prices ROW 11.14 (C-1114a): AU_PQ_O is not finite over rangeOLS (%d NaN)', sum(~isfinite(r1114_rng)));
+% C-1114b: THE PREMISE THAT LICENSES IMPOSING THE PERCEIVED LAW -- diff(AU_PQ_O) == au_piss_au/100 on the whole
+% finite history, to rounding. If AU_PQ_NM_CYC's history were not built by its own law this fails loudly.
+r1114_d = diff(r1114_o); r1114_d = r1114_d(isfinite(r1114_d));
+r1114_dev = max(abs(r1114_d - pval('au_piss_au')/100));
+assert(r1114_dev < 1e-10, 'prices ROW 11.14 (C-1114b): diff(AU_PQ_O) deviates from au_piss_au/100 by %.3e -- the identity does not hold on history', r1114_dev);
+fprintf('prices ROW 11.14: AU_PQ_O = log(AU_PQ_NM) - AU_PQ_NM_CYC/100 built residual-free; C-1114a finite over rangeOLS; C-1114b max|diff - au_piss_au/100| = %.3e\n', r1114_dev);
 
 % Companion by dyn_ols EQUATION BY EQUATION rather than SUR, and the reason is
 % structural rather than a tooling workaround. The O-target's growth is unit labour
@@ -1914,7 +1930,14 @@ dbase = dyn_ols(dbase, {'AU_PRICE_TARGET', 'AU_PQ_O'}, {'AU_PRICE_TARGET'}, {}, 
 % covariance is near-singular by construction — the mining block's exact-collinearity
 % failure (sur.m:161) in its near form. Equation-by-equation OLS stays consistent and
 % SUR's efficiency gain is defined only when the residuals genuinely differ.
-dyn_ols(dbase, {}, {'AU_PQ_O'},     {}, {{'au_pq_o_drift', 'au_pq_o_ar_L1'}}, rangeOLS);
+% ⭐ LEDGER ROW 11.14: the perceived law is IMPOSED, not fitted -- C-1114b above proves diff(AU_PQ_O) is the
+% constant au_piss_au/100, so an AR(1) regression of a constant on a constant is singular, and the law's true
+% coefficients are drift = au_piss_au/100, AR = 0, exactly. [superseded]
+% dyn_ols(dbase, {}, {'AU_PQ_O'}, {}, {{'au_pq_o_drift', 'au_pq_o_ar_L1'}}, rangeOLS);
+set_param_value('au_pq_o_drift', pval('au_piss_au')/100);
+set_param_value('au_pq_o_ar_L1', 0);
+assert(abs(pval('au_pq_o_drift') - pval('au_piss_au')/100) < 1e-15 && pval('au_pq_o_ar_L1') == 0, ...
+    'prices ROW 11.14: the imposed perceived law did not land on M_');
 % ⛔ THE FIVE DIAGONAL AR(1) OLS CALLS ARE GONE WITH THE LAWS THEY FITTED. AU_I_GAP, AU_Y_GAP,
 % AU_PI_GAP and AU_U_GAP now carry production's OWN belief laws from the shared core, and
 % AU_PIW_GAP carries production's var_pi_w_gap. Estimating a ported law would be the §1.-136
@@ -2092,14 +2115,14 @@ fprintf(fid, '  (a_pQ_GST IS NOW PORTED — M6 STAGE 7 STEP D, 2026-08-29. The r
 fprintf(fid, '   here, "no GST or tax-rate series exists in the panel (unchanged)", is\n');
 fprintf(fid, '   WITHDRAWN: the state needs no series. See the PORTED block below.)\n');
 fprintf(fid, '  theta_cost  %+.4f  CLOSED (register §5) — nothing to port.\n', pprod('theta_cost'));
-fprintf(fid, '\nestimated (the companion''s own AR laws and the target markup — the twin''s own\n');
-fprintf(fid, 'objects, which production has no counterpart to read):\n');
-for nm = {'au_price_tar_const','au_pq_o_drift','au_pq_o_ar_L1'}
+fprintf(fid, '\nimposed (disclosed) -- LEDGER ROW 11.14: the target''s trend half is production''s de-drifted\n');
+fprintf(fid, 'price path, AU_PQ_O = log(AU_PQ_NM) - AU_PQ_NM_CYC/100, whose growth is au_piss_au/100 exactly:\n');
+for nm = {'au_pq_o_drift','au_pq_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '\nimposed (disclosed):\n');
-fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity of the desired price level in ULC)\n', ...
-        'au_pq_ulc', pval('au_pq_ulc'));
+fprintf(fid, '  C-1114b: max|diff(AU_PQ_O) - au_piss_au/100| on history = %.3e\n', r1114_dev);
+fprintf(fid, '  [superseded] au_price_tar_const (ULC markup, estimated) and au_pq_ulc (ULC elasticity, imposed 1)\n');
+fprintf(fid, '  are RETIRED with the ULC-level target (§1.-73/-75 -> row 11.14).\n');
 fprintf(fid, '\nM2 BELIEF-LAYER PORT (PORT_SPEC_pQ_nm.md) -- PORTED, read from the compiled\n');
 fprintf(fid, 'production model except where noted:\n');
 for nm = {'au_pq_hat_rho','au_pq_hat_y','au_pq_hat_i','au_pq_hat_pi','au_pq_hat_u','au_pq_hat_w'}

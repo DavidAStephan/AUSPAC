@@ -164,3 +164,24 @@ read `strict all(irf_s(1:12)<=0) : true` — a diagnostic the source labels *"ne
 and never checked `fx_tq <= FX_WIN`. **R49 did not let a bad row through; it removed the pin that
 was hiding the real wall.** A ruling that changes what a gate reports is exactly when the
 half-read conjunction surfaces, and this one did.
+
+---
+## 🔁 RE-RUN on the 11.14 base (register §1.-422) — battery `L79A`, 2026-09-14. Predictions BEFORE the battery.
+Base `L78A` (`a3f5b996e5e4`): `eps_i` RER −0.4921 @Q7 R0 / −0.4918 PF / −0.4921 HY; CPI y/y −0.19/−0.18/−0.20. Snapshot `snap_8.5_L79/`.
+| # | prediction | a miss means |
+|---|---|---|
+| Q1 | build + PILOT pass; Check BR's founding row closes (BR finding count −1) | build defect |
+| Q2 | `eps_i` RER magnitude **rises** in all regimes (the differential leg is 100× stronger); stays inside −2.4..−0.4 | beyond −4.8 ⇒ clause 6 kill |
+| Q3 | ⭐ **the L53A killer**: `fx_ok` trough-in-window. L53A's trough went Q7 → Q13 because the CPI gap it multiplies did not turn; 11.14 made CPI turn by Q12 (PF `AU_PI_C` +0.018 @Q12). Predicted trough **≤ Q12** in R0 — stated as the row's decisive, falsifiable claim | trough > Q12 ⇒ clause-1 REVERT; the phase defect is not CPI-driven |
+| Q4 | D1/D5 hold (HY solves); no new D3 kill (R50/R54 apply as coded) | kill |
+> ⚠ Process note: `apply_8_5.py` APPLIES BY DEFAULT (it has `--revert`, no dry run); my "dry run" call wrote the file and the `--apply` call then failed its anchor. The snapshot was re-taken from `git show HEAD` (financial.m clean at session start) and the diff verified to be exactly the one factor + C-85 before reading any result.
+
+### ⛔ `L79A` result (8.5 alone on the 11.14 base) — Q3 MET, D3 KILL → ONE ADJUDICATED FIX = 8.3 on top (`L80A`)
+Q1 MET (build, PILOT). Q2 MET: `eps_i` RER −0.4921 → **−0.6460 / −0.6256 / −0.6502** (R0/PF/HY), inside −2.4..−0.4. ⭐ **Q3 MET — L53A's killer is gone:
+`fx_ok` TRUE** (R0 path Q1/2/4/8/12 +0.0041/−0.2167/−0.5109/−0.6344/−0.4048; PF TIER 1 true), as predicted from 11.14's CPI turn. Q4: D1/D5
+PASS, 2×-edge NEW 0, D2 15/14/15 unchanged. ⛔ **D3 KILL:** R0/HY `eps_g/exports_pct` class AGREE−, −0.0176 @Q3 → **+0.0231 @Q31** (ratio 0.76 < KNIFE;
+both above NEGL 0.01 — neither R50 nor R54 applies, and no floor is invented after the fact). Evidence `ROW_8_5_L79A/`.
+**Adjudicated fix (the stop rule's one):** L13A's standing verdict is that this unit-correct leg "lands ALONE, without its counterweight". The
+counterweight production carries on a demand shock is the real long-rate differential (`alpha_s_rlong`, row 8.3), which appreciates the AUD
+on the rate rise and keeps exports class-signed (production cert −0.0578 @Q19). ⇒ 8.3 applied on top; battery `L80A` scores the pair; if it
+kills, BOTH revert (`snap_8.5_L79/`, `snap_8.3_L80/`).

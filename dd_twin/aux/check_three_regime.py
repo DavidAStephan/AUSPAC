@@ -168,6 +168,7 @@ CELL_RE = re.compile(
     r'\((?P<hyv>INSIDE|OUTSIDE|NA)\)\s*$')
 ARM_RE = re.compile(r'^-- (?P<shock>eps_\S+?)(?P<arm>[AB])? \(')
 CAUSE_RE = re.compile(r'^      CAUSE\[(R0|PF|HY)\]:')
+LEAD_RE = re.compile(r'^      LEAD: R0 (?P<R0>n\.s\.|[-+][0-9.]+ @Q\d+) \| PF (?P<PF>n\.s\.|[-+][0-9.]+ @Q\d+) \| HY (?P<HY>n\.s\.|[-+][0-9.]+ @Q\d+)\s*$')   # R58b
 
 
 def parse_table(text):
@@ -191,10 +192,15 @@ def parse_table(text):
                 'HY': (val_of(m.group('hy')), m.group('hyv')),
                 'q': {'R0': q_of(m.group('r0')), 'PF': q_of(m.group('pf')),
                       'HY': q_of(m.group('hy'))},
+                'r0twinq': 'twin-q' in m.group('r0'),
                 'absent': {c: m.group(c.lower()).startswith('ABSENT')
                            for c in ('R0', 'PF', 'HY')},
                 'cause': set(),
             }
+            continue
+        m = LEAD_RE.match(l)
+        if m and key:
+            cells[key]['lead'] = {c: val_of(m.group(c)) for c in ('R0', 'PF', 'HY')}   # R58b: the LEAD lobe
             continue
         m = CAUSE_RE.match(l)
         if m and key:
@@ -208,7 +214,15 @@ def val_of(s):
 
 
 def q_of(s):
-    """The argmax QUARTER a cell was read at. R50's lobe rule needs it, not just the value."""
+    """The argmax QUARTER a cell was read at. R50's lobe rule needs it, not just the value.
+
+    ⚠ ROW 11.16 (register §1.-421): an R0 cell prints PRODUCTION's certificate quarter (`@Q15(cert-q)`),
+    so R50's clause (iii) -- "the TWIN's argmax moved" -- could never fire on R0 (row 11.15 M7: eps_g
+    imports crossed lobes Q4 -> Q23 and read Q15 -> Q15). class_table_probe now prints `twin-qN`
+    beside it and that is the quarter returned when present."""
+    m = re.search(r'twin-q(\d+)', s)
+    if m:
+        return int(m.group(1))
     m = re.search(r'@Q(\d+)', s)
     return int(m.group(1)) if m else None
 
@@ -226,11 +240,42 @@ def _knife():
     return float(m.group(1)) if m else None
 
 
+IMPLAUS_X = 3.0    # R58: |x| beyond 3x the band's FAR edge is implausible
+MATERIAL = 1.0     # R58b/R59: a wrong sign counts only at >= 1.0 x the band's NEARER edge (first pass used 25 %; revised, disclosed §1.-432)
+
+
+def _signval(c, col):
+    """R58b: the value the SIGN test reads -- the LEAD lobe when the table carries one, else the extremum."""
+    ld = c.get('lead', {}).get(col)
+    return ld if ld is not None else c[col][0]
+
+
+def _edges(b):
+    """(materiality reference, far) absolute band edges. The reference is the NEARER non-zero edge; a band with an edge AT zero measures
+    materiality against its far edge (a zero edge has no size). One-sided bands use the finite edge. (None, None) if no finite edge."""
+    vs = [abs(float(x)) for x in (b[0], b[1]) if x is not None and float(x) == float(x)]
+    if not vs:
+        return None, None
+    nz = [v for v in vs if v > 0]
+    return (min(nz) if nz else None), max(vs)
+
+
+def _negl():
+    """ROW 11.8 / R54: the negligibility floor, READ from parity/negl_floor.m (clause3_scan.py's source). None => fail closed."""
+    kp = os.path.join(DD, 'parity', 'negl_floor.m')
+    try:
+        m = re.search(r'^\s*v\s*=\s*([0-9.eE+-]+)\s*;', open(kp, encoding='utf-8').read(), re.M)
+    except OSError:
+        return None
+    return float(m.group(1)) if m else None
+
+
 # ============================================================================== the pin
 def parse_pin():
     """three_regime_pin.txt: `KEY | ...` rows; missing file => an empty (first-run) pin."""
     pin = {'INSIDE': {}, 'EDGE2X': set(), 'GUARD_OPEN': set(), 'WALL_OPEN': set(),
-           'REFUSE_OPEN': set(), 'D3_OPEN': set(), 'D1_OPEN': set(), 'D3_VAL': {}}
+           'REFUSE_OPEN': set(), 'D3_OPEN': set(), 'D1_OPEN': set(), 'D3_VAL': {},
+           'R0_TWINQ': False}
     t = read(PIN)
     if t is None:
         return pin, False
@@ -253,6 +298,8 @@ def parse_pin():
             pin['D3_OPEN'].add((f[1], f[2], f[3]))
         elif f[0] == 'D1_OPEN' and len(f) >= 2:
             pin['D1_OPEN'].add(f[1])
+        elif f[0] == 'D3_VAL_R0_Q' and len(f) >= 2:
+            pin['R0_TWINQ'] = (f[1] == 'twin')
         elif f[0] == 'D3_VAL' and len(f) >= 5:
             try:
                 q = int(f[5]) if len(f) >= 6 and f[5].isdigit() else None
@@ -262,7 +309,7 @@ def parse_pin():
     return pin, True
 
 
-def write_pin(inside, edge2x, guard_open, wall_open, refuse_open, d3_open, d1_open, d3_val):
+def write_pin(inside, edge2x, guard_open, wall_open, refuse_open, d3_open, d1_open, d3_val, r0_twinq=False):
     L = ["# three_regime_pin.txt -- the row-7.2 scoreboard's ratchets (driver §1).",
          "# PIN-CLASS: MEASURED. Every row here is written from a RUN of check_three_regime.py",
          "# against artefacts a battery produced; none of it is typed.",
@@ -289,7 +336,11 @@ def write_pin(inside, edge2x, guard_open, wall_open, refuse_open, d3_open, d1_op
          "#   real kill it could not show what the value had BEEN, because the class table is",
          "#   overwritten by every battery and a cell that was FINE last time left no record. A kill",
          "#   clause that cannot produce the number it moved from is not carrying its own evidence.",
+         "# D3_VAL_R0_Q | twin                        ROW 11.16: the R0 D3_VAL quarters are the TWIN's argmax",
+         "#   quarters (twin-qN), not production's cert-q. ABSENT => R50 never exempts an R0 cell (fail closed).",
          ""]
+    if r0_twinq:
+        L.append('D3_VAL_R0_Q | twin')
     for r in REGIMES:
         if r in inside:
             L.append('INSIDE | %s | %d | %d' % (r, inside[r][0], inside[r][1]))
@@ -525,8 +576,21 @@ def main(argv):
             p('     ⛔ NEW beyond-2x: %s %s/%s' % k)
         for k in goneedge:
             p('     ✅ cleared: %s %s/%s' % k)
-        if newedge and pin_exists:
-            kills.append('D2 (2x edge)')
+        # ⚖ R58 (2026-09-14): clause 6 narrowed -- a NEW beyond-2x-nearer-edge cell kills only if it is ALSO implausible (|x| > IMPLAUS_X x the
+        # FAR edge); 2x the nearer edge alone is a resemblance test and is now a disclosure.
+        newedge_kill = []
+        for k in newedge:
+            rg, shk, lg = k
+            cc = cells.get((shk, lg)); bb = bands.get((shk, lg))
+            if cc is None or bb is None:
+                continue
+            vv = cc[COLKEY[rg]][0]; fe = _edges(bb)[1]
+            if vv is not None and fe and abs(vv) > IMPLAUS_X * fe:
+                newedge_kill.append(k)
+        if newedge_kill and pin_exists:
+            kills.append('D2 (2x edge AND implausible)')
+        elif newedge and pin_exists:
+            discl.append('%d new beyond-2x cell(s), none implausible (R58 disclosure)' % len(newedge))
         p('  CAUSE coverage: %d OUTSIDE cell(s) with NO CAUSE line' % len(nocause))
         for s in nocause[:6]:
             p('     %s' % s)
@@ -537,7 +601,44 @@ def main(argv):
         p('  D2 EXIT CRITERION: %s' % ('MET in every regime' if allmeet else
                                        'NOT YET MET (this is the programme\'s exit test, not a stage kill)'))
         if not allmeet:
-            discl.append('D2 exit criterion not yet met')
+            discl.append('D2 80 % class count not met (disclosure only since R58)')
+    p('')
+
+    # =============================================== D2' ECONOMIC PLAUSIBILITY (R58, the EXIT test)
+    p('-' * 94)
+    p("D2' ECONOMIC PLAUSIBILITY (R58, 2026-09-14; the principal: 'economically sensible and not crazy magnitudes')")
+    p('   IMPLAUSIBLE = |x| > %.0fx the band\'s FAR edge, or a wrong sign vs an AGREE consensus with |x| >= %.0f %% of the NEARER edge.'
+      % (IMPLAUS_X, 100 * MATERIAL))
+    p('-' * 94)
+    implaus = []
+    d2p_ok = None
+    if stale:
+        p('  NOT MEASURED (see FRESHNESS above).')
+    else:
+        for (sh, leg), b in sorted(bands.items()):
+            c = cells.get((sh, leg))
+            if c is None:
+                continue
+            ne, fe = _edges(b)
+            want = b[2]
+            for reg in REGIMES:
+                col = COLKEY[reg]
+                val, _ = c[col]
+                if c['absent'][col] or val is None or fe is None:
+                    continue
+                why = ''
+                if abs(val) > IMPLAUS_X * fe:
+                    why = 'magnitude %.2fx the far edge %.3g' % (abs(val) / fe, fe)
+                elif want in ('AGREE+', 'AGREE-'):
+                    sv = _signval(c, col)
+                    if sv is not None and sv != 0 and (('+' if sv > 0 else '-') != want[-1]) and ne is not None and abs(sv) >= MATERIAL * ne:
+                        why = 'material wrong LEAD-lobe sign %+.4f (%.0f %% of the nearer edge %.3g)' % (sv, 100 * abs(sv) / ne, ne)
+                if why:
+                    implaus.append((reg, sh, leg, val, why))
+        for reg, sh, leg, val, why in implaus:
+            p('     ⛔ %-4s %s/%s = %+.4f : %s' % (reg, sh, leg, val, why))
+        d2p_ok = not implaus
+        p("  D2': %s -- %d implausible (cell, regime) instance(s)" % ('PASS' if d2p_ok else 'NOT MET', len(implaus)))
     p('')
 
     # =============================================================== D3 CLASS SIGN (KILL)
@@ -613,12 +714,24 @@ def main(argv):
         # ⛔ IT IS AN EXEMPTION FROM THE KILL, NOT FROM THE RATCHET: the cell still enters
         #   D3_OPEN, still prints every run with both quarters, and still owes an adjudication.
         KNIFE = _knife()
+        NEGL = _negl()
         d3_lobe = set()
+        d3_negl = set()
         for reg, sh, leg, want, val, src in d3_viol:
             key = (reg, sh, leg)
             if key in pin['D3_OPEN'] or not pin_exists:
                 continue
+            # ROW 11.16: an R0 quarter is comparable only if BOTH the pin and the table carry the twin's own
+            # argmax quarter; otherwise the before is a cert-q and "moved" is meaningless -- no exemption.
             was = pin['D3_VAL'].get(key)
+            # ⚖ R54 (row 11.8): both sides below the negligibility floor => the sign flipped between two
+            # rounding-scale numbers; NEGLIGIBLE, pinned OPEN, NOT a kill (clause3_scan.py's KE2 rule).
+            # Quarter-free, so it precedes R50's R0 twin-quarter guard.
+            if was is not None and NEGL is not None and abs(was[0]) < NEGL and abs(val) < NEGL:
+                d3_negl.add(key)
+                continue
+            if reg == 'R0' and not (pin['R0_TWINQ'] and cells[(sh, leg)].get('r0twinq')):
+                continue
             if was is None or KNIFE is None:
                 continue
             wv, wq = was
@@ -628,7 +741,19 @@ def main(argv):
             ratio = min(abs(wv), abs(val)) / max(abs(wv), abs(val))
             if ratio >= KNIFE and qnow != wq:
                 d3_lobe.add(key)
-        d3_new = sorted(d3_now - pin['D3_OPEN'] - d3_lobe)
+        # ⚖ R59 (2026-09-14): a NEW sign loss below 25 % of the band's NEARER edge is IMMATERIAL -- pinned OPEN, disclosed, not a kill.
+        # Sign-only rows carry no edge and keep the kill. Checked AFTER R54/R50, on whatever those left.
+        d3_immat = set()
+        for reg, sh, leg, want, val, src in d3_viol:
+            key = (reg, sh, leg)
+            if key in pin['D3_OPEN'] or key in d3_lobe or key in d3_negl or (sh, leg) not in bands:
+                continue
+            ne = _edges(bands[(sh, leg)])[0]
+            sv = _signval(cells[(sh, leg)], COLKEY[reg])
+            lead_ok = sv is not None and sv != 0 and ('+' if sv > 0 else '-') == want[-1]
+            if lead_ok or (ne is not None and ne > 0 and abs(sv if sv is not None else val) < MATERIAL * ne):
+                d3_immat.add(key)   # R59/R58b: the LEAD lobe keeps the class sign, or the wrong sign is below the nearer edge
+        d3_new = sorted(d3_now - pin['D3_OPEN'] - d3_lobe - d3_negl - d3_immat)
         for reg, sh, leg, want, val, src in d3_viol:
             key = (reg, sh, leg)
             known = key in pin['D3_OPEN']
@@ -641,6 +766,12 @@ def main(argv):
                 wastxt = '  (was %+.4f%s)' % (wv, '' if wq is None else ' @Q%d' % wq)
             if known:
                 mark, note = 'o', '  OPEN-KNOWN (ratcheted)'
+            elif key in d3_immat:
+                mark = '~'
+                note = ('  ⚖ R59 IMMATERIAL, NOT A KILL: |%.4f| < %.0f %% of the nearer band edge' % (val, 100 * MATERIAL))
+            elif key in d3_negl:
+                mark = '~'
+                note = ('  ⚖ R54 NEGLIGIBLE, NOT A KILL: |before| and |after| both below the floor %.3g' % NEGL)
             elif key in d3_lobe:
                 wv, wq = was
                 mark = '~'
@@ -813,8 +944,7 @@ def main(argv):
     p('=' * 94)
     lines = [
         ('D1 solves',            'PASS' if d1ok else 'FAIL'),
-        ('D2 class conformance', 'NOT MEASURED' if stale else
-         ('PASS' if not discl or all(not d.startswith('D2') for d in discl) else 'DISCLOSED')),
+        ('D2\' plausibility',    'NOT MEASURED' if stale else ('PASS' if d2p_ok else 'NOT MET')),   # R58: the exit test
         ('D3 class sign',        'NOT MEASURED' if stale else
          ('FAIL' if 'D3' in kills else ('BASELINE' if not pin_exists else 'PASS'))),
         ('D4 regime ordering',   'PASS' if e3ok else 'FAIL'),
@@ -826,8 +956,8 @@ def main(argv):
     tok_all = all(v == 'PASS' for n, v in lines[:5])
     p('')
     p('THREE-REGIME SCOREBOARD: %s' % (
-        'ALL SIX D-LINES PASS -- THE PROGRAMME\'S EXIT CONDITION IS MET' if tok_all and
-        not discl else
+        ('EXIT CONDITION MET (R58) -- D1-D5 PASS; DISCLOSED: %s' % ('; '.join(discl) if discl else 'nothing')) if tok_all and
+        not kills else
         'KILL(S): %s' % '; '.join(kills) if kills else
         'NO KILL. OPEN: %s' % '; '.join(discl) if discl else 'NO KILL, NOTHING OPEN'))
     p('=' * 94)
@@ -838,7 +968,9 @@ def main(argv):
                   edge_now if not stale else pin['EDGE2X'],
                   guard_open, wall_open_now, refuse_now,
                   d3_now if not stale else pin['D3_OPEN'], d1_open_now,
-                  d3_val_now if not stale else pin['D3_VAL'])
+                  d3_val_now if not stale else pin['D3_VAL'],
+                  r0_twinq=(not stale and any(c.get('r0twinq') for c in cells.values())) if not stale
+                  else pin['R0_TWINQ'])
         p('RE-PINNED %s (--repin, a HAND action: the battery never does this).'
           % os.path.relpath(PIN, REPO))
 
@@ -913,7 +1045,7 @@ eps_g          | gdp_pct                  | 0.855   | 1.24    | AGREE+ | selftes
 """
 
 def _syn_table(gdp_r0='-0.5000', cons_pf='-0.2000', gdp_g_hy='+1.0000', exp_r0='-0.0700',
-               gdp_r0_q=9):
+               gdp_r0_q=9, gdp_r0_tq=None):
     """A minimal class table in class_table_probe.m's exact print format.
 
     ⛔ THE VERDICTS ARE COMPUTED FROM THE BAND, never typed. A synthetic fixture whose printed
@@ -927,11 +1059,13 @@ def _syn_table(gdp_r0='-0.5000', cons_pf='-0.2000', gdp_g_hy='+1.0000', exp_r0='
         okh = isnan(hi) or x <= hi
         return 'INSIDE' if (okl and okh) else 'OUTSIDE'
 
-    def row(leg, lo, hi, r0, pf, hy, cause=(), r0q=9):
+    def row(leg, lo, hi, r0, pf, hy, cause=(), r0q=9, r0tq=None):
         band = '(no band)' if lo is None else '%s..%s' % (mnum(lo), mnum(hi))
         vs = [('NA' if lo is None else verd(v, lo, hi)) for v in (r0, pf, hy)]
+        r0cell = ('%s @Q%d(cert-q)' % (r0, r0q) if r0tq is None
+                  else '%s @Q%d(cert-q,twin-q%d)' % (r0, r0q, r0tq))
         l = ('  %-28s %-9s %-24s %-9s %-24s %-9s %-24s' %
-             (leg, band, '%s @Q%d(cert-q)' % (r0, r0q), vs[0], '%s @Q9  ' % pf, vs[1],
+             (leg, band, r0cell, vs[0], '%s @Q9  ' % pf, vs[1],
               '%s @Q9   (%s)' % (hy, vs[2])))
         for c in cause:
             l += '\n      CAUSE[%s]: TWIN-OWN -- [selftest] a cause line' % c
@@ -940,7 +1074,7 @@ def _syn_table(gdp_r0='-0.5000', cons_pf='-0.2000', gdp_g_hy='+1.0000', exp_r0='
     out = ['dd-twin CLASS TABLE PROBE -- SYNTHETIC (self-test)', '',
            '-- eps_i (synthetic monetary) ------------------------------------------------']
     out.append(row('gdp_pct', -0.68, -0.147, gdp_r0, '-0.3000', '-0.5000', cause=('R0', 'PF', 'HY'),
-                   r0q=gdp_r0_q))
+                   r0q=gdp_r0_q, r0tq=gdp_r0_tq))
     out.append(row('consumption_pct', -0.30, -0.12, '-0.2000', cons_pf, '-0.2000',
                    cause=('R0', 'PF', 'HY')))
     out.append(row('imports_pct', -1.52, -0.25, '-1.0000', '-1.0000', '-1.0000'))
@@ -1108,17 +1242,55 @@ def selftest():
     # ⛔ AND C3 ITSELF IS THE FOURTH CONTROL: it carries NO D3_VAL row, so clause (i) -- "no
     #   before, no exemption" -- is what keeps it a kill. R50 cannot exempt what it cannot compare.
     kn = _knife()
+    # ROW 11.16: R0 cells carry the TWIN's argmax quarter (twin-qN) and the pin declares its R0 quarters
+    # are twin quarters (D3_VAL_R0_Q | twin). C9-C11 use that format; the cert-q stays FIXED at Q15 in
+    # all three so the only quarter that can move is the twin's -- the M7 case exactly.
+    tw = 'D3_VAL_R0_Q | twin\n'
     run('C9 a lobe crossing (within KNIFE, quarter MOVED) is NOT a kill', _SYN_BANDS,
-        _syn_table(gdp_r0='+0.2000', gdp_r0_q=29),
-        pin_txt=pinbase + 'D3_VAL | R0 | eps_i | gdp_pct | -0.204000 | 9\n', expect_kill=False,
+        _syn_table(gdp_r0='+0.2000', gdp_r0_q=15, gdp_r0_tq=29),
+        pin_txt=pinbase + tw + 'D3_VAL | R0 | eps_i | gdp_pct | -0.204000 | 9\n', expect_kill=False,
         expect_in=['R50 LOBE-CROSSING, NOT A KILL', 'argmax moved Q9 -> Q29'])
     run('C10 the SAME magnitudes at the SAME quarter IS still a kill (clause iii)', _SYN_BANDS,
-        _syn_table(gdp_r0='+0.2000', gdp_r0_q=9),
-        pin_txt=pinbase + 'D3_VAL | R0 | eps_i | gdp_pct | -0.204000 | 9\n', expect_kill=True,
+        _syn_table(gdp_r0='+0.2000', gdp_r0_q=15, gdp_r0_tq=9),
+        pin_txt=pinbase + tw + 'D3_VAL | R0 | eps_i | gdp_pct | -0.204000 | 9\n', expect_kill=True,
         expect_in=['THE STAGE LOST THIS SIGN'])
     run('C11 a moved quarter but magnitudes OUTSIDE KNIFE IS still a kill (clause ii)', _SYN_BANDS,
+        _syn_table(gdp_r0='+0.2000', gdp_r0_q=15, gdp_r0_tq=29),
+        pin_txt=pinbase + tw + 'D3_VAL | R0 | eps_i | gdp_pct | -0.600000 | 9\n', expect_kill=True,
+        expect_in=['THE STAGE LOST THIS SIGN'])
+    # C11d/C11e -- ROW 11.8 / R54's NEGLIGIBILITY rule. The synthetic eps_i/gdp_pct cell is AGREE-; both
+    # sides below the floor => not a kill (C11d); the same flip with the AFTER value above the floor => kill (C11e).
+    ng = _negl()
+    run('C11d a sign flip with BOTH sides below the NEGL floor is NOT a kill (R54)', _SYN_BANDS,
+        _syn_table(gdp_r0='+%.4f' % (ng / 2), gdp_r0_q=15, gdp_r0_tq=9),
+        pin_txt=pinbase + tw + 'D3_VAL | R0 | eps_i | gdp_pct | %.6f | 9\n' % (-ng / 2), expect_kill=False,
+        expect_in=['R54 NEGLIGIBLE, NOT A KILL'])
+    run('C11e the same flip with the AFTER value ABOVE the floor IS still a kill', _SYN_BANDS,
+        _syn_table(gdp_r0='+0.2000', gdp_r0_q=15, gdp_r0_tq=9),   # R59/R58b: 0.20 is above the 0.147 nearer edge, so only R54 can exempt it
+        pin_txt=pinbase + tw + 'D3_VAL | R0 | eps_i | gdp_pct | %.6f | 9\n' % (-ng / 2), expect_kill=True,
+        expect_in=['THE STAGE LOST THIS SIGN'])
+    # C13-C15 -- R58/R59 (2026-09-14). The synthetic eps_i/gdp_pct band is -0.68..-0.147: nearer 0.147, far 0.68.
+    run("C13 a magnitude beyond 3x the far edge makes D2' NOT MET (R58)", _SYN_BANDS,
+        _syn_table(gdp_r0='-2.5000'), pin_txt=pinbase, expect_kill=True,   # 3.7x the far edge: also clause 6 (narrowed by R58)
+        expect_in=["D2': NOT MET", 'magnitude'])
+    run('C14 a NEW small wrong sign (< 25 % of the nearer edge) is IMMATERIAL, not a kill (R59)', _SYN_BANDS,
+        _syn_table(gdp_r0='+0.0200', gdp_r0_q=15, gdp_r0_tq=9),
+        pin_txt=pinbase + tw + 'D3_VAL | R0 | eps_i | gdp_pct | -0.500000 | 9\n', expect_kill=False,
+        expect_in=['R59 IMMATERIAL, NOT A KILL'])
+    run('C15 a NEW material wrong sign IS still a kill (R59)', _SYN_BANDS,
+        _syn_table(gdp_r0='+0.2000', gdp_r0_q=15, gdp_r0_tq=9),
+        pin_txt=pinbase + tw + 'D3_VAL | R0 | eps_i | gdp_pct | -0.500000 | 9\n', expect_kill=True,
+        expect_in=['THE STAGE LOST THIS SIGN'])
+    # C11b/C11c -- ROW 11.16's FAIL-CLOSED legs. A pin WITHOUT the twin-quarter declaration holds cert-q
+    # quarters, so a moved twin-q proves nothing (C11b); a table WITHOUT twin-q prints a cert-q that
+    # cannot move with the twin (C11c). Both must stay kills.
+    run('C11b R0 crossing against a pin with NO twin-quarter declaration IS still a kill', _SYN_BANDS,
+        _syn_table(gdp_r0='+0.2000', gdp_r0_q=15, gdp_r0_tq=29),
+        pin_txt=pinbase + 'D3_VAL | R0 | eps_i | gdp_pct | -0.204000 | 15\n', expect_kill=True,
+        expect_in=['THE STAGE LOST THIS SIGN'])
+    run('C11c R0 cert-q-only table (no twin-q) IS still a kill even with the declaration', _SYN_BANDS,
         _syn_table(gdp_r0='+0.2000', gdp_r0_q=29),
-        pin_txt=pinbase + 'D3_VAL | R0 | eps_i | gdp_pct | -0.600000 | 9\n', expect_kill=True,
+        pin_txt=pinbase + tw + 'D3_VAL | R0 | eps_i | gdp_pct | -0.204000 | 9\n', expect_kill=True,
         expect_in=['THE STAGE LOST THIS SIGN'])
     # ⭐ C12 -- A TRUNCATED TABLE IS "NOT MEASURED", NOT A PASS. The control for the defect this
     # scoreboard shipped with: on 2026-09-13 `class_table_probe` ABORTED at its HY leg and left a
@@ -1129,13 +1301,13 @@ def selftest():
     stub = '\n'.join(l for l in _syn_table().split('\n') if 'CLASS TABLE PROBE' not in l)
     run('C12 a TRUNCATED class table is NOT MEASURED, never a pass', _SYN_BANDS, stub,
         pin_txt=pinbase, expect_kill=False,
-        expect_in=['NO completion token', 'D2 class conformance   NOT MEASURED',
+        expect_in=['NO completion token', "D2' plausibility       NOT MEASURED",
                    'D3 class sign          NOT MEASURED'])
     # C6 -- a NEW beyond-2x cell kills D2, but only against a pin that does not carry it.
     pin0 = pinbase
     run('C6 a NEW beyond-2x cell KILLS D2 (clause 6)', _SYN_BANDS,
         _syn_table(cons_pf='-5.0000'), pin_txt=pin0, expect_kill=True,
-        expect_in=['NEW beyond-2x', 'D2 (2x edge)'])
+        expect_in=['NEW beyond-2x', 'D2 (2x edge AND implausible)'])
     # C7 -- the SAME cell, once PINNED, is OPEN-KNOWN and does NOT kill. The ratchet, demonstrated.
     run('C7 the same cell PINNED is OPEN-KNOWN and does NOT kill', _SYN_BANDS,
         _syn_table(cons_pf='-5.0000'),

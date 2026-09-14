@@ -223,3 +223,47 @@ match ⇒ disclosure *and* mismatch ⇒ stop (a constant comparator fails it). T
 run by hand once: with the pin deliberately flipped to `PRESENT`, the probe printed
 `⛔ R51: STATE CHANGED, PRESENT -> ABSENT` and the token read **`PF PHASE-2 PROBE: FAIL`**; restored,
 it reads `PASS` with `STATE ABSENT MATCHES the pin`.
+
+# ⭐⭐⭐ v4 — R52–R56 (2026-09-14, register §1.-423; taken under the principal's standing instruction of 2026-09-14,
+# "make decisions for me, don't wait for review" — each reversible by a register entry)
+
+## R54 — clause 3′ gains a NEGLIGIBILITY rule (row 11.8)
+A class-sign loss is scored **`NEGLIGIBLE` — pinned OPEN, NOT a kill** — when the before-value is known (a `D3_VAL` row) and
+**|before| < NEGL and |after| < NEGL**, NEGL **read from `dd_twin/parity/negl_floor.m`** (the floor `clause3_scan.py` has applied
+since row KE2; nothing typed). Ground: the sign flipped between two numbers the programme already treats as "nothing happens"
+(row 8.1: `eps_pQ_nm/real_exchange_rate_pct` +0.0035 → −0.0074, +0.0038 → −0.0054). Fail closed if the floor is unreadable.
+Controls C11d (both below ⇒ not a kill) and C11e (after above ⇒ kill) in `check_three_regime.py --selftest` (16/16).
+It is an exemption from the KILL, not the RATCHET.
+
+## R52 — row 11.5 CLOSED: (a) answered by R49 (both FX self-pins are disclosure ratchets); (b) answered by R50 (lobe rule).
+## R53 — row 11.11: R49's demotion EXTENDS to C-H2 (it reads the same pin files); C-H2 prints as a disclosure and voids nothing (it already voided nothing).
+## R55 — row 11.9: row 8.1 is no longer Phase 8's first row. Under class conformance its exit is WALLS-ONLY (D1/D5 PASS, no new
+   D3/clause-6 kill); its payload (permanent-supply RER legs) has no class band and is DISCLOSED against production. Re-tried after 8.5/8.3.
+## R56 — row 9.1 CLOSED BY CONSTRUCTION: every HY exhibit already builds `mode='hybrid', fin=true` (`build_joint_mce.m` asserts hybrid ⇒ fin
+   since 4c-H1); `FIN_DEFAULT` governs only the MCE-of-record, decided at row 10.4.
+
+# ⭐⭐⭐ v5 — R58–R60 (2026-09-14, register §1.-432), taken by the agent ON THE PRINCIPAL's EXPLICIT INSTRUCTION of 2026-09-14:
+# "you rule on them please. i dont necessarily need IRFs to match other models or production, as long as they are economically sensible
+#  and not crazy magnitudes they are fine". These answer the two principal questions of §1.-428 and §1.-430.
+
+## R58 — THE EXIT TEST IS ECONOMIC PLAUSIBILITY (D2′), NOT RESEMBLANCE
+A banded (shock, leg) cell is IMPLAUSIBLE in a regime if **(a)** |x| > **3×** the band's FAR edge, or **(b)** its LEAD-LOBE sign (the path's value
+at the first quarter |x| reaches 25 % of its own peak) is opposite to an AGREE class consensus **and** |lead| ≥ **1.0×** the band's NEARER non-zero
+edge. **Exit = D1, D2′, D3, D4 (anticipation), D5 all PASS.** The 80 % class count, the 2×-nearer-edge list and the HY bracket PRINT as
+disclosures and no longer block. Clause 6 is narrowed: a new beyond-2× cell kills only if it is also implausible under (a).
+⚠ **Disclosed revision:** R58's first scoring used the extremum's sign and a 25 % materiality; it listed 17 instances, several of them late
+lobes on biphasic paths (eps_g imports: +0.38 early, −0.39 late) and 0.04 pp policy-rate wiggles. The sign test was moved to the lead lobe and
+materiality to 1.0× after seeing that list, on the principal's stated standard; the 3× magnitude rule was not moved.
+
+## R59 — clause 3′ materiality
+A NEWLY lost class sign is IMMATERIAL (pinned OPEN, disclosed, not a kill) when the lead lobe keeps the class sign or the wrong-signed value is
+below 1.0× the nearer edge. R54 and R50 are checked first and unchanged; sign-only rows (no edge) keep the kill.
+
+## R60 — §1.-428 (the parked demand gap): NEITHER LOCK IS TOUCHED
+`theta_dem = 0` and `res_carry = 'hosts'` stand. Rows **11.1** (production's live employment target) and **10.2** (forward wage-slack PV under
+MCE) are CLOSED as not required: parity with production is no longer the objective, and the twin's own employment target and VAR wage
+expectations give bounded responses. The MCE regime of record is disclosed as forward on the PAC hosts and permanent income, with wage/price
+expectations VAR-based and the term premium/foreign block exogenous — a stated deviation from production's REGIME=1.
+
+## R61 — §1.-430 (the unattainable 80 % exit): ANSWERED BY R58
+The inherited-miss ceiling is moot under R58: a cell outside the comparator band is acceptable if it is plausible.

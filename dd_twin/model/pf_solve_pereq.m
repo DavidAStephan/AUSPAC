@@ -54,6 +54,7 @@ inner     = 1;      if isfield(opt, 'inner'),     inner     = opt.inner;     end
 
 o = opt;
 o.maxit = inner;
+o.polish = true;   % ROW 11.15 R1: a burst IS maxit = inner, so it must opt in to the refused-step repair
 % ⚠⚠⚠ THE INNER WALL IS SET AS TIGHT AS THE HARNESS ALLOWS, AND THE OPPOSITE CHOICE IS WHAT KILLED
 % §1.-117 PASS 21 (rule DECISION_RULE_P22.md). [superseded] this line read
 %     "The inner wall is deliberately LOOSE: inside a burst we want Dynare to stop on `maxit`, not

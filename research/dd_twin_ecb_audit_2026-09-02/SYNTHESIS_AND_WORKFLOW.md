@@ -928,8 +928,8 @@ Row BS1 (§1.-389) found the realised-for-belief substitution standing in the tw
 `research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` is the driver from this date. It changes
 the acceptance criterion (class conformance in place of production parity; its §2) and continues this
 ledger with Phases 7–12. Named here so Check O S1 resolves the new row ids; the §7 tables above are not
-edited: **7.1 7.2 7.3 7.4 7.5 7.6 · 8.0 8.1 8.2 8.3 8.4 8.5 · 9.1 9.2 9.3 · 10.1 10.2 10.3 10.4 · 11.1 11.2 11.3
-11.4 11.5 11.6 11.7 11.8 11.9 11.10 11.11 · 12.1 12.2 12.3 12.4.**
+edited: **7.1 7.2 7.3 7.4 7.5 7.6 · 8.0 8.1 8.2 8.3 8.4 8.5 · 9.1 9.2 9.3 · 10.0 10.1 10.2 10.3 10.4 · 11.1 11.2 11.3
+11.4 11.5 11.6 11.7 11.8 11.9 11.10 11.11 11.12 11.13 11.14 11.15 11.16 11.17 11.18 11.19 11.20 11.21 11.22 11.23 · 12.1 12.2 12.3 12.4.**
 ⭐ **11.6–11.9 ARE NOT IN THE DRIVER'S OWN LIST EITHER AND ARE NAMED HERE BECAUSE ROW 8.1's THIRD
 ATTEMPT FOUND THEM** (2026-09-13, register §1.-414). They are the same *kind* of object as 11.4/11.5 —
 **an instrument or a clause reporting confidently on something it cannot see** — which is why they take
@@ -947,6 +947,12 @@ passed — **the third instance in one day**, after 7.4's frozen model hash and 
 **11.11** R49 demoted the two FX pins to disclosure ratchets but did not reach `C-H2`, the control reading the
 same pin files, which still demands pin == measurement — filed, costing nothing today because `ch2` sets no
 void flag.
+⭐ **11.12 and 11.13 are named here by ROW 8.3 (2026-09-13, §1.-417).** **11.12** is row 8.2's own filing
+(§1.-416: its class exit is a band with no table cell, the mirror of 11.9) — ⚠ **ROW_8.2.md said it was filed,
+and it was never written to the ledger**; added now with that row's text, not re-derived. **11.13** is the
+measurement row 8.3's revert owes: the rlong leg alone makes the HY no-shock baseline unsolvable (R20
+exonerated by probe), and on history its bracket is essentially CPI inflation, so the FX→CPI loop gain and the
+twin's FX→`AU_PI_C` pass-through must be measured before any re-land — measured, not tuned into a band.
 ⭐ **11.4 IS NOT IN THE DRIVER'S OWN LIST AND IS NAMED HERE BECAUSE ROW 7.5 FOUND IT** (2026-09-12,
 register §1.-406): `pf_phase2_probe.m`'s spiral negative control passes on an EXCEPTION route that
 cannot see what the control tests, and its own band evidence says the spiral is ABSENT. Driver §4's

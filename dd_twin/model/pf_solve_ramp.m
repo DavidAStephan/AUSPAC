@@ -54,7 +54,15 @@ if isfield(opt, 'guess'), opt = rmfield(opt, 'guess'); end
 prev = []; prevT = 0;
 oo = []; d = struct('ok', false);
 modes = strings(0);
-for r = 1:numel(rungs)
+% ⚠ ROW 11.15 R2 (research/lean/ROW_11.15.md M6): a rung that fails is retried from the last GOOD rung at the
+% MIDPOINT horizon, halving down to MINSTEP quarters. Measured need: on the 11.14 model the HY no-shock rung 100
+% warm start (pf_grow_continue's 50-quarter extrapolation) carried residual 20.7 in the grown tail and the first
+% undamped Newton step drove AU_IB_NM non-finite. A rung that succeeds is untouched, so a ramp that never fails
+% is byte-identical; a failure at a step below MINSTEP is still reported as rampfail.
+MINSTEP = 10;
+r = 0;
+while r < numel(rungs)
+    r  = r + 1;
     Th = rungs(r);
     o  = opt;
     if ~isempty(prev), o.guess = pf_grow_continue(prev, a.mlP, prevT, Th, a.mldP); end
@@ -74,6 +82,15 @@ for r = 1:numel(rungs)
         d.ok = okrung;
     end
     if ~okrung
+        mid = prevT + floor((Th - prevT) / 2);
+        if Th ~= Tn || isempty(maxit_final)
+            if (Th - prevT) >= 2*MINSTEP && mid > prevT
+                modes(end) = modes(end) + "->SPLIT";  %#ok<AGROW>
+                rungs = [rungs(1:r-1), mid, rungs(r:end)];
+                r = r - 1;
+                continue
+            end
+        end
         d.rampfail  = Th;   % which rung died — reported, never swallowed
         d.rungmodes = modes;
         return

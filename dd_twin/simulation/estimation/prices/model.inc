@@ -8,7 +8,7 @@ pe_pq_hat = h_pac_pq_component2_constant + h_pac_pq_component2_var_AUX_DIFF_10_l
 diff(log(AU_PQ_NM)) = au_ecm_pac_pq*(AU_PQ_TARGET(-1)-log(AU_PQ_NM(-1)))+au_pq_pac_L1*diff(log(AU_PQ_NM(-1)))+pe_pq_o+pac_pq_component1_pac_growth_neutrality_correction*diff(AU_PQ_O(-1))+au_pq_hat_tw*pe_pq_hat+AU_PIW_GAP*au_pq_ulc_sr/100+au_pq_rer*AU_RER_PQ_GAP(-1)+au_pq_ygap_sr*AU_YHAT_NM_DEM+au_pq_uck_sr*diff(AU_RKB_GAP)+res_AU_PQ_NM;
 
 [name='AU_PRICE_TARGET', rename='AU_PQ_tmp->AU_PQ_O']
-AU_PQ_O = res_AU_PQ_O+au_price_tar_const+au_pq_ulc*(log(AU_W(-1))-AU_PROD_TR(-1));
+AU_PQ_O = res_AU_PQ_O+log(AU_PQ_NM)-AU_PQ_NM_CYC/100;
 
 [name='AU_PQ_TARGET']
 AU_PQ_TARGET = AU_PQ_O+AU_PQ_HAT*au_pq_hat_tw;

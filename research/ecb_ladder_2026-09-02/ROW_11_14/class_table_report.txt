@@ -1,0 +1,602 @@
+dd-twin CLASS TABLE PROBE -- ROW 9 (ledger 5.2, register), tag L48P, PROBE-ONLY.
+rule: research/lean/ROW_5.2.md. No .mod edit, no battery owed, no wall/pin/ratchet.
+legs from shock_legs.m (NOT the ad-hoc 11-leg map); R0 from equivalence_battery.m's own
+ph_un rule; PF/HY solved via pf_class_shocks_probe.m / hyb_class_shocks_probe.m's idiom.
+every PF/HY number is a DIFFERENCE (shocked minus no-shock path), R9-P doctrine.
+run stamp: 2026-09-13 20:55:42
+
+BACKWARD NORMALISATION BASELINE (shared by R0/PF/HY, P66's own machinery): T=200 from 2026Q1
+res_carry 'hosts' / window 12 / decay 1
+
+ARM eps_c             kind=res    exo={res_AU_HH_COR} impulse=0.0192203
+  two-pass (P66): b1=52.0283 target=1 2 pass(es) err 0.414%
+ARM eps_s             kind=res    exo={res_AU_S_GAP,res_bs_s_gap} impulse=-9.9941646
+  two-pass (P66): b1=1.00058 target=-10 2 pass(es) err 0.000%
+ARM eps_pibar_au      kind=res    exo={res_AU_PIBAR} impulse=0.25
+  two-pass (P66): b1=1 target=0.25 2 pass(es) err 0.000%
+ARM eps_ustar     A   kind=level  exo={AU_UBAR} impulse=-1
+  two-pass (P66): b1=1 target=-1 2 pass(es) err 0.000%
+ARM eps_ustar     B   kind=decay  exo={AU_UBAR} impulse=-1
+  two-pass (P66): b1=1 target=-1 2 pass(es) err 0.000%
+ARM eps_pop_bar   B   kind=level  exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L} impulse=0.01
+  two-pass (P66): b1=1 target=0.01 2 pass(es) err 0.000%
+ARM eps_wdr           kind=level  exo={AU_WDR_L} impulse=0.01
+  two-pass (P66): b1=1 target=0.01 2 pass(es) err 0.000%
+ARM eps_i             kind=res    exo={res_AU_I_GAP,res_bs_i_gap} impulse=0.25
+  two-pass (P66): b1=1 target=0.25 2 pass(es) err 0.000%
+ARM eps_g             kind=res    exo={res_AU_G} impulse=0.014594506
+  two-pass (P66): b1=68.5189 target=1 2 pass(es) err 0.000%
+ARM eps_tot_perm      kind=res    exo={res_AU_PCOM_BAR} impulse=0.1
+  two-pass (P66): b1=100 target=10 2 pass(es) err 0.000%
+
+PF SETUP (pf_exhibit_setup, default shk): 6 PAC hosts, beta=0.9800, PESTAR derived once at 2T=400
+
+PF NO-SHOCK REFERENCE: converged true, relres 6.421e-16 : true
+
+  ROW 7.4 FALLBACK (PF, eps_i): primary PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200) -> pf_solve_pereq mode STALLED iter 3 relres 1.310e-10 => STILL REFUSED
+
+HY MODEL BUILT HERE (row 11.6; NOT inherited): mode=hybrid pac=0 fin.on=1 fin.H=40
+HY SETUP (hyb_monetary_irf.m idiom): a0.ishk=47, a0.shock=0.250000, a0.mlP=1
+
+HY NO-SHOCK REFERENCE: converged false, relres Inf : false
+
+  no-shock reference itself REFUSED at rung T=100 -- NO HY leg is computable at all.
+
+
+PRODUCTION verdicts parsed from the standing CLASS BANDS block: 40 row(s) -- used ONLY for
+the INHERITED/TWIN-OWN split, which is COMPUTED from them, never composed.
+
+================================================================================
+THE D-STYLE CLASS TABLE -- legs down, regimes (R0/PF/HY) across, class_bands.txt WARNINGS
+================================================================================
+
+-- eps_c (household consumption +1% of GDP at peak) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +0.8233 @Q2(cert-q)    NA          +0.8267 @Q2            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  consumption_pct              (no band)   +1.9420 @Q1(cert-q)    NA          +1.9583 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  business_investment_pct      (no band)   +0.6594 @Q3(cert-q)    NA          +0.6310 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  dwelling_investment_pct      (no band)   +0.2396 @Q1(cert-q)    NA          +0.1657 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   -0.0163 @Q59(cert-q)   NA          -0.0102 @Q32           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   -0.0182 @Q58(cert-q)   NA          -0.0115 @Q30           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  (no band)   -0.0673 @Q1(cert-q)    NA          -0.0678 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  imports_pct                  (no band)   +1.0155 @Q1(cert-q)    NA          +1.0218 @Q2            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_rate_pp         (no band)   -0.3341 @Q4(cert-q)    NA          -0.1194 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_gap_pp          (no band)   -0.3341 @Q5(cert-q)    NA          -0.1194 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   -0.0269 @Q20(cert-q)   NA          -0.0163 @Q9            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          (no band)   -0.0932 @Q21(cert-q)   NA          -0.0581 @Q11           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   +0.1043 @Q11(cert-q)   NA          +0.0362 @Q6            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  policy_rate_qtr_pp           (no band)   +0.0261 @Q11(cert-q)   NA          +0.0091 @Q6            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       (no band)   -0.0007 @Q12(cert-q)   NA          -0.0004 @Q11           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+-- eps_s (10% exchange-rate APPRECIATION) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      -1.42..-0.3   -1.4950 @Q4(cert-q)    OUTSIDE     -1.4086 @Q4            INSIDE    ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] UP-imports (GDP decomposition at Q4: imports -0.151; exports +0.050; consumption +0.040;
+                business_investment -0.027; dwelling_investment +0.000; govt_consumption -0.000; govt_investment
+                -0.000; ) — [RESTATED 2026-08-24, RULING R4-1] speeds PAID at P64 (§1.-154), and AU_M_O now carries
+                the S-gap and output-gap legs at production's timing, so 'reads absorption alone' is void.
+                REMAINING: the 5 % energy sub-block folded into one series; the q_iad_* within-leg intensities
+                absent; the relative import price carried by the AU_S_GAP proxy, not p_M_ne_level. Tier 2 struck:
+                the phase is no longer excused
+  consumption_pct              -0.9..0.3   -1.8182 @Q6(cert-q)    OUTSIDE     +0.3101 @Q20           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] UP-wages (ported block; worst input policy_rate_qtr_pp -> ) — speeds-only port; D3 (C-7)
+      CAUSE[PF]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] UP-wages (ported block; worst
+                input policy_rate_qtr_pp -> ) — speeds-only port; D3 (C-7)
+  business_investment_pct      -2.6..1.7   -2.1162 @Q6(cert-q)    INSIDE      +1.5208 @Q18           INSIDE    ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  dwelling_investment_pct      -0.65..3    -1.1682 @Q4(cert-q)    OUTSIDE     -0.7344 @Q4            OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-1.1684 @Q4; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-1.1684 @Q4; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  govt_consumption_pct         (no band)   +0.0793 @Q33(cert-q)   NA          +0.0539 @Q35           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   +0.0892 @Q32(cert-q)   NA          +0.0607 @Q34           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  -3.55..-2.25   -3.6321 @Q4(cert-q)    OUTSIDE     -3.6405 @Q4            OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-3.8333 @Q4; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-3.8333 @Q4; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  imports_pct                  -2.05..1.2   +1.4977 @Q14(cert-q)   OUTSIDE     +1.2262 @Q17           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {imports}; owned by block
+                imports
+      CAUSE[PF]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] no ratified entry and no PORT
+                row licenses tiers 23 for candidate block(s) {imports}; owned by block imports
+  unemployment_rate_pp         0.353..0.353   +0.4896 @Q6(cert-q)    OUTSIDE     +0.1696 @Q4            OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.5698 @Q6; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: ⛔ OPPOSED -- production is also OUTSIDE (+0.5698 @Q6) but NOT the same miss: twin BELOW the band, production ABOVE it. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.
+  unemployment_gap_pp          (no band)   +0.4896 @Q7(cert-q)    NA          +0.1696 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   -0.5835 @Q1(cert-q)    NA          -0.5844 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          -0.8..-0.386   -0.7679 @Q3(cert-q)    INSIDE      -0.7671 @Q2            INSIDE    ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           -0.28..0    +0.2043 @Q12(cert-q)   OUTSIDE     -0.0812 @Q7            INSIDE    ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: ⛔ OPPOSED -- production is also OUTSIDE (-0.3615 @Q12) but NOT the same miss: twin ABOVE the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.
+  policy_rate_qtr_pp           (no band)   +0.0511 @Q12(cert-q)   NA          -0.0203 @Q7            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       (no band)  -10.0000 @Q1(cert-q)    NA         -10.0000 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+-- eps_pibar_au (inflation target +1pp) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +0.6920 @Q15(cert-q)   NA          +0.4243 @Q9            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  consumption_pct              (no band)   +0.6125 @Q53(cert-q)   NA          +0.1793 @Q42           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  business_investment_pct      (no band)   +5.6578 @Q13(cert-q)   NA          +3.9662 @Q10           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  dwelling_investment_pct      (no band)   -0.5579 @Q5(cert-q)    NA          -0.5254 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   +0.2926 @Q33(cert-q)   NA          +0.1982 @Q29           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   +0.3220 @Q31(cert-q)   NA          +0.2182 @Q27           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  (no band)   -0.0397 @Q17(cert-q)   NA          -0.0301 @Q6            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  imports_pct                  (no band)   +1.2857 @Q14(cert-q)   NA          +0.8607 @Q10           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_rate_pp         (no band)   -0.1210 @Q14(cert-q)   NA          -0.0417 @Q7            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_gap_pp          (no band)   -0.1210 @Q15(cert-q)   NA          -0.0417 @Q7            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   +0.0633 @Q9(cert-q)    NA          +0.0643 @Q7            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          (no band)   +0.2496 @Q11(cert-q)   NA          +0.2490 @Q9            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.0713 @Q25(cert-q)   NA          -0.0526 @Q22           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  policy_rate_qtr_pp           (no band)   -0.0178 @Q25(cert-q)   NA          -0.0131 @Q22           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       (no band)   -0.0061 @Q16(cert-q)   NA          -0.0059 @Q5            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+-- eps_ustarA (NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +1.1370 @Q12(cert-q)   NA          +0.8518 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  consumption_pct              (no band)   +1.8285 @Q13(cert-q)   NA          +0.9425 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  business_investment_pct      (no band)   +1.9427 @Q12(cert-q)   NA          +1.6029 @Q15           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  dwelling_investment_pct      (no band)   +1.4422 @Q6(cert-q)    NA          +1.1869 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   +1.0423 @Q15(cert-q)   NA          +1.0264 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   +1.0477 @Q14(cert-q)   NA          +1.0362 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  (no band)   +0.2678 @Q8(cert-q)    NA          +0.2598 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  imports_pct                  (no band)   +1.5167 @Q13(cert-q)   NA          +0.9583 @Q17           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_rate_pp         (no band)   -1.3827 @Q4(cert-q)    NA          -1.1533 @Q5            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_gap_pp          (no band)   +1.0263 @Q4(cert-q)    NA          +0.7706 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   -0.0644 @Q6(cert-q)    NA          -0.0393 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          (no band)   -0.1883 @Q7(cert-q)    NA          -0.0937 @Q5            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.2441 @Q10(cert-q)   NA          -0.1075 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  policy_rate_qtr_pp           (no band)   -0.0610 @Q10(cert-q)   NA          -0.0269 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       (no band)   -0.0013 @Q10(cert-q)   NA          -0.0006 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+-- eps_ustarB (NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVITY, NOT A WALL)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +0.9876 @Q12(cert-q)   NA          +0.6001 @Q13           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  consumption_pct              (no band)   -1.6684 @Q13(cert-q)   NA          +0.6861 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  business_investment_pct      (no band)   +1.6312 @Q12(cert-q)   NA          +1.1642 @Q13           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  dwelling_investment_pct      (no band)   +1.1959 @Q6(cert-q)    NA          +1.1215 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   +0.6961 @Q15(cert-q)   NA          +0.6949 @Q15           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   +0.7742 @Q14(cert-q)   NA          +0.7727 @Q14           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  (no band)   +0.0876 @Q8(cert-q)    NA          +0.0705 @Q57           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  imports_pct                  (no band)   +1.1850 @Q13(cert-q)   NA          +0.6929 @Q14           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_rate_pp         (no band)   -1.2242 @Q4(cert-q)    NA          -1.0653 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_gap_pp          (no band)   +1.0263 @Q4(cert-q)    NA          +0.7782 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   -0.0626 @Q6(cert-q)    NA          -0.0399 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          (no band)   -0.1832 @Q7(cert-q)    NA          -0.0939 @Q5            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.2346 @Q10(cert-q)   NA          -0.1072 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  policy_rate_qtr_pp           (no band)   -0.0586 @Q10(cert-q)   NA          -0.0268 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       (no band)   -0.0012 @Q10(cert-q)   NA          -0.0006 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+-- eps_pop_barA (population +1% PERMANENT (ARM A: AU_POP_L alone — the driver §2 table's named counterpart)) --------------------------------------------------------------
+  ALL THREE REGIMES ABSENT: NORMALISATION BASE 0.000e+00 BELOW THE 1e-12 FLOOR (equivalence_battery.m's own class) -- structural-zero, no leg on ANY regime
+
+-- eps_pop_barB (population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_L — PRIMARY)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +0.8166 @Q200(cert-q,horizon) NA          +0.8205 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  consumption_pct              (no band)   +0.8838 @Q200(cert-q,horizon) NA          +0.9267 @Q15           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  business_investment_pct      (no band)   +1.8552 @Q44(cert-q)   NA          +1.5278 @Q16           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  dwelling_investment_pct      (no band)   +2.2815 @Q6(cert-q)    NA          +2.3436 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   +1.0041 @Q200(cert-q,horizon) NA          +0.9889 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   +1.0092 @Q200(cert-q,horizon) NA          +0.9983 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  (no band)   +0.2578 @Q200(cert-q,horizon) NA          +0.2501 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  imports_pct                  (no band)   +0.7519 @Q200(cert-q,horizon) NA          +0.9682 @Q17           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_rate_pp         (no band)   +0.9899 @Q3(cert-q)    NA          +0.7400 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_gap_pp          (no band)   +0.9899 @Q3(cert-q)    NA          +0.7400 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   -0.0611 @Q6(cert-q)    NA          -0.0370 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          (no band)   -0.1784 @Q7(cert-q)    NA          -0.0867 @Q5            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.2330 @Q128(cert-q)  NA          -0.1025 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  policy_rate_qtr_pp           (no band)   -0.0582 @Q125(cert-q)  NA          -0.0256 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       (no band)   -0.0012 @Q11(cert-q)   NA          -0.0006 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+-- eps_wdr (world demand +1% PERMANENT) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      0.105..0.21   +0.1163 @Q200(cert-q,horizon) INSIDE      +0.1296 @Q10           INSIDE    ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  consumption_pct              (no band)   +0.0412 @Q200(cert-q,horizon) NA          +0.0564 @Q12           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  business_investment_pct      0.165..0.55   -0.1756 @Q41(cert-q)   OUTSIDE     -0.0950 @Q26           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: ⛔ OPPOSED -- production is also OUTSIDE (+0.1454 @Q41) but NOT the same miss: twin BELOW the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.
+      CAUSE[PF]: ⛔ OPPOSED -- production is also OUTSIDE (+0.1454 @Q41) but NOT the same miss: twin BELOW the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.
+  dwelling_investment_pct      (no band)   +0.0260 @Q53(cert-q)   NA          +0.0152 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   -0.0217 @Q200(cert-q,horizon) NA          -0.0159 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   -0.0219 @Q200(cert-q,horizon) NA          -0.0163 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  0.34..0.95   +0.4862 @Q14(cert-q)   INSIDE      +0.4847 @Q19           INSIDE    ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  imports_pct                  0.43..0.565   +0.0503 @Q200(cert-q,horizon) OUTSIDE     +0.0943 @Q11           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2517 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2517 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  unemployment_rate_pp         (no band)   -0.0405 @Q10(cert-q)   NA          -0.0193 @Q5            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_gap_pp          (no band)   -0.0405 @Q19(cert-q)   NA          -0.0193 @Q5            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   +0.0031 @Q5(cert-q)    NA          +0.0018 @Q6            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          (no band)   +0.0110 @Q7(cert-q)    NA          -0.0068 @Q15           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           0.06..0.06   +0.0258 @Q47(cert-q)   OUTSIDE     +0.0108 @Q11           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.0252 @Q47; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.0252 @Q47; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  policy_rate_qtr_pp           (no band)   +0.0064 @Q46(cert-q)   NA          +0.0027 @Q11           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       (no band)   -0.0001 @Q11(cert-q)   NA          -0.0001 @Q15           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+-- eps_i (100bp policy-rate tightening (1 quarter)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      -0.68..-0.147   -0.7268 @Q9(cert-q)    OUTSIDE   ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {exports, imports}; GDP
+                decomposition at Q9: exports +0.069; imports -0.046; business_investment +0.039; consumption +0.014;
+                dwelling_investment +0.004; govt_consumption -0.000; govt_investment -0.000;
+  consumption_pct              -0.3..-0.12   -1.2558 @Q10(cert-q)   OUTSIDE   ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.7276 @Q10; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  business_investment_pct      -3.3..-0.67   -1.8045 @Q11(cert-q)   INSIDE    ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  dwelling_investment_pct      -2.5..-0.64   -0.9205 @Q7(cert-q)    INSIDE    ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   -0.1062 @Q30(cert-q)   NA        ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   -0.1168 @Q29(cert-q)   NA        ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  -0.95..-0.16   -0.2878 @Q9(cert-q)    INSIDE    ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  imports_pct                  -1.52..-0.25   -1.0008 @Q10(cert-q)   INSIDE    ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_rate_pp         0.11..0.22   +0.1579 @Q10(cert-q)   INSIDE    ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_gap_pp          0.11..0.22   +0.1579 @Q11(cert-q)   INSIDE    ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   -0.0517 @Q5(cert-q)    NA        ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          -0.157..-0.054   -0.1927 @Q7(cert-q)    OUTSIDE   ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.2732 @Q7; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   +1.0000 @Q1(cert-q)    NA        ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  policy_rate_qtr_pp           (no band)   +0.2500 @Q1(cert-q)    NA        ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       -2.4..-0.4   -0.4921 @Q8(cert-q)    INSIDE    ABSENT (PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10) NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+-- eps_g (govt consumption +1% of GDP at peak) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      0.855..1.24   +1.0370 @Q5(cert-q)    INSIDE      +0.9863 @Q5            INSIDE    ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  consumption_pct              -0.75..-0.24   -0.4541 @Q13(cert-q)   INSIDE      -0.3229 @Q7            INSIDE    ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  business_investment_pct      0.58..1.32   -0.4577 @Q14(cert-q)   OUTSIDE     -0.3697 @Q16           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.7040 @Q14; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.7040 @Q14; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  dwelling_investment_pct      (no band)   +0.1627 @Q13(cert-q)   NA          +0.1139 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   +4.3326 @Q6(cert-q)    NA          +4.3324 @Q6            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   -0.0204 @Q26(cert-q)   NA          -0.0153 @Q30           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  -0.83..-0.28   -0.0176 @Q19(cert-q)   OUTSIDE     -0.0127 @Q3            OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0578 @Q19; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0578 @Q19; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  imports_pct                  0.41..1.13   -0.3939 @Q15(cert-q)   OUTSIDE     +0.2818 @Q5            OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.5332 @Q15; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: ⛔ OPPOSED -- production is also OUTSIDE (-0.5332 @Q15) but NOT the same miss: twin BELOW the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.
+  unemployment_rate_pp         -0.44..-0.19   -0.1303 @Q5(cert-q)    OUTSIDE     +0.0526 @Q12           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24,
+                RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief
+                COMPANION (P67) and the Okun/participation object (C-6) — which §1.-150 measured is reachable only
+                once the SUPPLY block's unemployment law ports (P68)
+      CAUSE[PF]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] UP-employment (GDP is INSIDE,
+                so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24, RULING R4-1] speeds PAID at
+                P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief COMPANION (P67) and the
+                Okun/participation object (C-6) — which §1.-150 measured is reachable only once the SUPPLY block's
+                unemployment law ports (P68)
+  unemployment_gap_pp          -0.44..-0.19   -0.1303 @Q6(cert-q)    OUTSIDE     +0.0526 @Q12           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24,
+                RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief
+                COMPANION (P67) and the Okun/participation object (C-6) — which §1.-150 measured is reachable only
+                once the SUPPLY block's unemployment law ports (P68)
+      CAUSE[PF]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] UP-employment (GDP is INSIDE,
+                so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24, RULING R4-1] speeds PAID at
+                P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief COMPANION (P67) and the
+                Okun/participation object (C-6) — which §1.-150 measured is reachable only once the SUPPLY block's
+                unemployment law ports (P68)
+  cpi_inflation_qtr_pp         (no band)   -0.0163 @Q14(cert-q)   NA          -0.0077 @Q12           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          0.147..0.445   -0.0609 @Q16(cert-q)   OUTSIDE     -0.0284 @Q13           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0251 @Q16; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0251 @Q16; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           0.22..0.28   -0.0682 @Q11(cert-q)   OUTSIDE     -0.0259 @Q18           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {employment, policy};
+                inherits the worse Taylor input unemployment_gap_pp -> employment
+      CAUSE[PF]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] no ratified entry and no PORT
+                row licenses tiers 123 for candidate block(s) {employment, policy}; inherits the worse Taylor input
+                unemployment_gap_pp -> employment
+  policy_rate_qtr_pp           (no band)   -0.0170 @Q11(cert-q)   NA          -0.0065 @Q18           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       (no band)   +0.0006 @Q17(cert-q)   NA          +0.0003 @Q24           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+-- eps_tot_perm (commodity prices +10% PERMANENT) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      0.33..0.35   +0.9080 @Q200(cert-q,horizon) OUTSIDE     +0.8611 @Q160 BOUNDARY OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.7534 @Q200; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.7534 @Q200; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  consumption_pct              0.24..NaN   +0.2654 @Q91(cert-q)   INSIDE      +0.0831 @Q45           OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[PF]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] UP-wages (ported block; worst
+                input unemployment_gap_pp -> ) — speeds-only port; D3 (C-7)
+  business_investment_pct      0.37..3     +2.4545 @Q55(cert-q)   INSIDE      +2.3734 @Q47           INSIDE    ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  dwelling_investment_pct      (no band)   +0.2396 @Q8(cert-q)    NA          +0.1547 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   +0.4573 @Q200(cert-q,horizon) NA          +0.4379 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   +0.4629 @Q200(cert-q,horizon) NA          +0.4471 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  (no band)   +2.5534 @Q200(cert-q,horizon) NA          +2.4696 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  imports_pct                  (no band)   +1.1337 @Q114(cert-q)  NA          +1.0436 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_rate_pp         (no band)   -0.0314 @Q11(cert-q)   NA          +0.0194 @Q18           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_gap_pp          (no band)   -0.0314 @Q13(cert-q)   NA          +0.0194 @Q18           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   +0.1982 @Q1(cert-q)    NA          +0.1988 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          0.01..0.1   +0.2591 @Q2(cert-q)    OUTSIDE     +0.2586 @Q3            OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2346 @Q2; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2346 @Q2; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           0.12..NaN   -0.0444 @Q200(cert-q,horizon) OUTSIDE     -0.0398 @Q160 BOUNDARY OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] no ratified entry and no PORT row licenses tiers 13 for candidate block(s) {, policy}; inherits the
+                worse Taylor input unemployment_gap_pp ->
+      CAUSE[PF]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] no ratified entry and no PORT
+                row licenses tiers 13 for candidate block(s) {, policy}; inherits the worse Taylor input
+                unemployment_gap_pp ->
+  policy_rate_qtr_pp           (no band)   -0.0111 @Q200(cert-q,horizon) NA          -0.0099 @Q160 BOUNDARY NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       -1.5..-1    -2.1400 @Q200(cert-q,horizon) OUTSIDE     -2.1400 @Q119          OUTSIDE   ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-2.1330 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-2.1330 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
+
+-- eps_tp (100bp term-premium shock) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   -0.4932 @Q14(cert-q)   NA          -0.2973 @Q8            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  consumption_pct              (no band)   -0.5827 @Q16(cert-q)   NA          -0.1562 @Q13           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  business_investment_pct      (no band)   -4.0476 @Q9(cert-q)    NA          -2.6691 @Q8            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  dwelling_investment_pct      (no band)   +0.0867 @Q20(cert-q)   NA          +0.0258 @Q15           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   -0.1775 @Q27(cert-q)   NA          -0.1146 @Q26           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   -0.1960 @Q26(cert-q)   NA          -0.1267 @Q24           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  (no band)   +0.0312 @Q6(cert-q)    NA          +0.0217 @Q5            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  imports_pct                  (no band)   -0.9475 @Q13(cert-q)   NA          -0.6078 @Q9            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_rate_pp         (no band)   +0.1082 @Q8(cert-q)    NA          +0.0326 @Q6            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_gap_pp          (no band)   +0.1082 @Q8(cert-q)    NA          +0.0326 @Q6            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   -0.0112 @Q9(cert-q)    NA          +0.0086 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          (no band)   +0.0429 @Q23(cert-q)   NA          -0.0277 @Q8            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.0677 @Q16(cert-q)   NA          -0.0190 @Q11           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  policy_rate_qtr_pp           (no band)   -0.0169 @Q16(cert-q)   NA          -0.0047 @Q11           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       (no band)   +0.0004 @Q22(cert-q)   NA          -0.0002 @Q8            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+-- eps_pQ_nm (1pp cost-push (non-mining VA deflator)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +0.0978 @Q18(cert-q)   NA          +0.0804 @Q13           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  consumption_pct              (no band)   -0.1219 @Q14(cert-q)   NA          -0.0574 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  business_investment_pct      (no band)   +1.2400 @Q14(cert-q)   NA          +0.7340 @Q13           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  dwelling_investment_pct      (no band)   +0.4340 @Q4(cert-q)    NA          -0.3124 @Q8            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_consumption_pct         (no band)   +0.0266 @Q30(cert-q)   NA          +0.0173 @Q27           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  govt_investment_pct          (no band)   +0.0300 @Q29(cert-q)   NA          +0.0194 @Q26           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  exports_pct                  (no band)   -0.0150 @Q11(cert-q)   NA          -0.0093 @Q10           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  imports_pct                  (no band)   +0.2041 @Q17(cert-q)   NA          +0.1546 @Q13           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_rate_pp         (no band)   -0.0378 @Q13(cert-q)   NA          -0.0127 @Q11           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  unemployment_gap_pp          (no band)   -0.0378 @Q13(cert-q)   NA          -0.0127 @Q11           NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_qtr_pp         (no band)   +0.2982 @Q1(cert-q)    NA          +0.2996 @Q1            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  cpi_inflation_yy_pp          (no band)   +0.5327 @Q3(cert-q)    NA          +0.5345 @Q3            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   +0.0269 @Q4(cert-q)    NA          +0.0242 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  policy_rate_qtr_pp           (no band)   +0.0067 @Q4(cert-q)    NA          +0.0060 @Q4            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+  real_exchange_rate_pct       (no band)   +0.0040 @Q2(cert-q)    NA          +0.0040 @Q2            NA        ABSENT (HY REFUSED: shared no-shock reference itself never reached T) (NA)
+
+P1 PASS -- the table's leg set is shock_legs.m's own LEGS(:,1) (16 legs), and every leg
+   name parsed out of equivalence_report.txt's EPS_I block (16 names) is a MEMBER of it.
+
+P2 ⭐⭐ CONTROL PASS -- my R0 column reproduces equivalence_report.txt's CLASS BANDS block:
+   39 rows compared row-for-row (value to 1e-4, verdict string); 0 mismatch(es)
+   ⚠ DISCLOSED, not silent: 1 standing row(s) had no counterpart in my band set and were
+     NOT compared -- eps_i/cpi_inflation_yy_pp@RBA. A skipped row is not a matching row.
+
+P3 -- every PF/HY extremum quoted above is argmax over Q1-160 ONLY; a leg whose argmax
+   lands on Q160 is flagged BOUNDARY, not a peak (trap 4, §1.-350). PF boundary count = 19;
+   HY boundary count = 0. R0 is UNTRUNCATED (equivalence_battery.m's own convention, so
+   P2 can reproduce the standing report byte-for-byte).
+
+P4 ⭐⭐ CONTROL -- CAUSE COLUMN, split as SYNTHESIS §7.6(3) asks:
+   INHERITED (production ALSO outside the band -- COMPUTED, not cited) : 24
+   OPPOSED (production also outside but the OTHER side/sign -- twin-own) : 5
+   TWIN-OWN, CITED (production INSIDE; citation printed)              : 15
+   TWIN-OWN, UNATTRIBUTED (production INSIDE; no citation found)      : 0
+   SPLIT UNKNOWN (production not in the standing block; NOT guessed)   : 0
+   INVENTED (a mechanism composed here rather than cited)             : 0
+   ⚠ THE FIRST BUILD OF THIS PROBE REPORTED 44 CITED / 0 UNATTRIBUTED by quoting
+   equivalence_legs.csv's `why` for EVERY outside verdict. That column answers twin-vs-
+   CERTIFICATE and a class band asks twin-vs-REFERENCE-MODELS: a citation that is always
+   available discriminates nothing, and it produced an OUTSIDE whose cause read "inside
+   the certificate band". Corrected before landing; UNATTRIBUTED is now a real outcome.
+   (INVENTED must be 0 by construction -- every printed cause is either a citation lookup
+   hit or the literal string UNATTRIBUTED; nothing here composes a mechanism from memory).
+
+P6 ⚠ MEASURED -- per-regime coverage (scorable legs / total possible cells, and WHY each
+   unscorable one is not):
+   R0: 180 scorable; 1 unscorable
+       eps_pop_barA: structural-zero base
+   PF: 165 scorable; 16 unscorable
+       eps_pop_barA: structural-zero base
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+       eps_i: PF REFUSED: ok=0 iter=201 relres=1.310e-10 (maxit=200); fallback pf_solve_pereq STALLED relres 1.310e-10
+   HY: 0 scorable; 181 unscorable
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_c: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_s: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pibar_au: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarA: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_ustarB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barA: structural-zero base
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pop_barB: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_wdr: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_i: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_g: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tot_perm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_tp: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+       eps_pQ_nm: HY REFUSED: shared no-shock reference itself never reached T
+
+P5 PASS -- mod_sha1 entry=a3f5b996e5e4 exit=a3f5b996e5e4 (EQUAL: this probe moved nothing -- the invariant.
+   The value is PRINTED, not walled: row 5.2's frozen 737d70bf9331 was removed at row 7.4
+   because row 7.6 legitimately moved the model and a frozen literal turned "the probe is
+   clean" into "the model has not changed since 2026-09-07"); dynare/ clean: 1;
+   pin files (fx_phase/fx_q1_pos/equivalence_pin) byte-identical entry->exit: 1;
+   equivalence_legs.csv/biphasic_legs.csv UNCHANGED BY THIS PROBE (entry==exit, THE INVARIANT): 1
+   [tree state, PRINTED not walled] those csvs clean vs HEAD: 0 (0 is EXPECTED while a live
+      .mod row is on the tree -- the shock/equivalence batteries rewrote them earlier in the battery)
+
+================================================================================
+CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): FAIL -- P1=PASS P2=PASS P4=PASS P5=PASS (P3/P6 disclosure)

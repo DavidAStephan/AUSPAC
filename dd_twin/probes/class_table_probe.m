@@ -109,6 +109,10 @@ enames = M_.endo_names; xnamesB = M_.exo_names;
 sim0B = simul_backward_model(initB, T, innov0B);
 rs0   = (lastB+1):(lastB+T);                    % R0's own convention (dates-range), UNCHANGED
 [LEGS0, SHADOW0] = shock_legs(rs0);
+% ⭐ ROW 11.12 (2026-09-14): CLASS-TABLE-ONLY legs, appended here and NEVER to shock_legs.m (shared with the equivalence battery, whose
+% certificate has no 10-year column). The object is monetary_irf.m's own class-band scoring: 4*AU_I10Y_GAP, annualised pp.
+CT_ONLY = {'i10y_ann_pp'};
+LEGS0(end+1, :) = {'i10y_ann_pp', '4*AU_I10Y_GAP', @(a,b) 4*(a.AU_I10Y_GAP(rs0).data - b.AU_I10Y_GAP(rs0).data)};
 frep('BACKWARD NORMALISATION BASELINE (shared by R0/PF/HY, P66''s own machinery): T=%d from %s\n', ...
      T, char(lastB+1));
 frep('res_carry ''%s'' / window %d / decay %.3g\n\n', bdescB.res_carry, bdescB.res_window, bdescB.res_decay);
@@ -218,19 +222,24 @@ for k = 1:nA
         cname = LEGNAMES{j};
         if isempty(LEGS0{j,3}), continue, end   % NULL leg, no twin object
         x = LEGS0{j,3}(S1B{k}, sim0B);
-        if HASCSV(k)
+        if HASCSV(k) && ismember(cname, CTAB{k}.Properties.VariableNames)   % ROW 11.12: a CT_ONLY leg has no certificate column
             C = CTAB{k}; cv = C.(cname); HC = height(C);
             [~, cq] = max(abs(cv)); cp = cv(cq); clr = cv(end);
             ph_un = (cq >= PHQ*HC);
             if ph_un, cref = clr; tref = x(end); qused = HC;
             else,     cref = cp;  [~, tq] = max(abs(x)); tref = x(tq); qused = cq;
             end
+            % ROW 11.16: the twin's OWN argmax quarter (tq) is carried beside the cert quarter, because
+            % R50's lobe rule (§1.-409) asks whether THE TWIN's argmax moved, and qused is production's.
+            if ph_un, tqq = NaN; else, tqq = tq; end
+            [lv0, lq0] = lead_lobe(x, W);   % R58b: the LEAD lobe
             R0.(field_key(sh)).(cname) = struct('val', tref, 'q', qused, 'ph_un', ph_un, ...
-                'cert', cref, 'certq', cq, 'has_csv', true, 'boundary', false);
+                'cert', cref, 'certq', cq, 'has_csv', true, 'boundary', false, 'tq', tqq, 'lead', lv0, 'leadq', lq0);
         else
             [~, tq] = max(abs(x(1:W)));
+            [lv0, lq0] = lead_lobe(x, W);   % R58b: the LEAD lobe
             R0.(field_key(sh)).(cname) = struct('val', x(tq), 'q', tq, 'ph_un', false, ...
-                'cert', NaN, 'certq', NaN, 'has_csv', false, 'boundary', (tq==W));
+                'cert', NaN, 'certq', NaN, 'has_csv', false, 'boundary', (tq==W), 'tq', tq, 'lead', lv0, 'leadq', lq0);
         end
     end
 end
@@ -242,6 +251,7 @@ frep('PF SETUP (pf_exhibit_setup, default shk): %d PAC hosts, beta=%.4f, PESTAR 
 mlP_pf = S0.mlP;
 DATE0 = dates('1900Q1'); rsF = DATE0:(DATE0+(T-1));
 [LEGSf, SHADOWf] = shock_legs(rsF);
+LEGSf(end+1, :) = {'i10y_ann_pp', '4*AU_I10Y_GAP', @(a,b) 4*(a.AU_I10Y_GAP(rsF).data - b.AU_I10Y_GAP(rsF).data)};   % ROW 11.12, CT_ONLY
 mk_ds = @(oo) dseries(oo.endo_simul(:, mlP_pf+(1:T))', DATE0, M_.endo_names);
 b0pf = S0.fullb; b0pf.guess = S0.ooT0.endo_simul;
 [oo0pf, d0pf] = pf_solve_twin(T, S0.a, b0pf);
@@ -324,7 +334,8 @@ for k = 1:nA
         cname = LEGNAMES{j}; if isempty(LEGSf{j,3}), continue, end
         x = LEGSf{j,3}(s1_pf, s0_pf);
         [~, q] = max(abs(x(1:W))); val = x(q);
-        PF.(field_key(sh)).(cname) = struct('val', val, 'q', q, 'boundary', (q==W));
+        [lvp, lqp] = lead_lobe(x, W);   % R58b
+        PF.(field_key(sh)).(cname) = struct('val', val, 'q', q, 'boundary', (q==W), 'lead', lvp, 'leadq', lqp);
     end
 end
 frep('\n');
@@ -430,7 +441,8 @@ for k = 1:nA
         cname = LEGNAMES{j}; if isempty(LEGSf{j,3}), continue, end
         x = LEGSf{j,3}(s1_hy, s0_hy);
         [~, q] = max(abs(x(1:W))); val = x(q);
-        HY.(field_key(sh)).(cname) = struct('val', val, 'q', q, 'boundary', (q==W));
+        [lvh, lqh] = lead_lobe(x, W);   % R58b
+        HY.(field_key(sh)).(cname) = struct('val', val, 'q', q, 'boundary', (q==W), 'lead', lvh, 'leadq', lqh);
     end
 end
 frep('\n');
@@ -508,7 +520,8 @@ for k = 1:nA
             m = R0.(fk).(cname); n_scorable.R0 = n_scorable.R0 + 1;
             % ⚠ m.q is the CERTIFICATE's argmax quarter (equivalence_battery's own convention),
             % NOT the twin's own. Labelled as such so the column is not misread as a twin peak.
-            qtag = ternary(m.ph_un, sprintf('Q%d(cert-q,horizon)', m.q), sprintf('Q%d(cert-q)', m.q));
+            % ROW 11.16: `twin-qN` = the twin's own argmax quarter (read by check_three_regime's R50 test).
+            qtag = ternary(m.ph_un, sprintf('Q%d(cert-q,horizon)', m.q), sprintf('Q%d(cert-q,twin-q%d)', m.q, m.tq));
             r0s = sprintf('%+9.4f @%s', m.val, qtag);
             if hasband, r0v = band_verdict(m.val, lo, hi); end
         else
@@ -548,6 +561,7 @@ for k = 1:nA
         end
         bandtxt = ternary(hasband, sprintf('%s..%s', num2str(lo), num2str(hi)), '(no band)');
         frep('  %-28s %-9s %-24s %-9s %-24s %-9s %-24s\n', cname, bandtxt, r0s, r0v, pfs, pfv, [hys ' (' hyv ')']);
+        frep('      LEAD: R0 %s | PF %s | HY %s\n', leadstr(R0, fk, cname), leadstr(PF, fk, cname), leadstr(HY, fk, cname));   % R58b
         % ---- production's own verdict on this band (for the INHERITED/OWN split) ----
         prodv = ''; prods = '(not in the standing block)';
         if ~isempty(PRODMAP)
@@ -632,7 +646,9 @@ if ~isempty(blk)
     rows = regexp(blk{1}, '^\s{1,4}(\S+)\s+[-+][0-9.]', 'tokens', 'lineanchors');
     for ii = 1:numel(rows), p1_battery_names{end+1} = rows{ii}{1}; end %#ok<AGROW>
 end
-p1_pass = isequal(p1_names, LEGNAMES) && ~isempty(p1_battery_names) && ...
+% ROW 11.12: shock_legs' legs must be the table's PREFIX, and every extra leg must be on CT_ONLY (no unintended leg can ride in).
+p1_pass = numel(LEGNAMES) >= numel(p1_names) && isequal(p1_names(:), LEGNAMES(1:numel(p1_names))) && ...
+          all(ismember(LEGNAMES(numel(p1_names)+1:end), CT_ONLY)) && ~isempty(p1_battery_names) && ...
           all(ismember(p1_battery_names, p1_names));
 frep('P1 %s -- the table''s leg set is shock_legs.m''s own LEGS(:,1) (%d legs), and every leg\n', pf(p1_pass), nL);
 frep('   name parsed out of equivalence_report.txt''s EPS_I block (%d names) is a MEMBER of it.\n\n', numel(p1_battery_names));
@@ -765,6 +781,20 @@ if ~allpass
 end
 
 % ======================================================================== LOCAL FNS
+function [lv, lq] = lead_lobe(x, W)
+% R58b (2026-09-14): the LEAD lobe -- the path's value at the FIRST quarter its |x| reaches 25 % of its own peak over the inner window.
+xx = x(1:min(W, numel(x))); m = max(abs(xx));
+if ~(m > 0), lv = 0; lq = 1; return, end
+lq = find(abs(xx) >= 0.25*m, 1); lv = xx(lq);
+end
+
+function s = leadstr(S, fk, cname)
+s = 'n.s.';
+if ~isfield(S, fk) || (isfield(S.(fk), 'absent') && S.(fk).absent) || ~isfield(S.(fk), cname), return, end
+m = S.(fk).(cname);
+if isfield(m, 'lead'), s = sprintf('%+.4f @Q%d', m.lead, m.leadq); end
+end
+
 function s = pf(b)
 if b, s = 'PASS'; else, s = 'FAIL'; end
 end

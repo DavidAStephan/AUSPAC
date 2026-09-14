@@ -1,0 +1,24 @@
+p1115_hyramp LAB=S1114  consumption_joint_hyb.mod sha1: 00196b599bc66833e26bccb9cafa887bc44791a1
+
+rung T=50: mode STALLED outer 5 relres 4.482e-14 @ AU_WB_L Q50 absres 1.933e-12 @ AU_COE Q50
+   hist [outer absres relres dyn_ok]:
+     1 2.994e+01 6.389e-02 0
+     2 4.311e-01 7.004e-04 0
+     3 7.388e-05 2.880e-07 0
+     4 1.933e-12 4.482e-14 0
+     5 1.933e-12 4.482e-14 1
+   at returned iterate: norm_inf 1.933e-12 norm_2 1.026e-11 (sqrt(eps) 1.490e-08) tolf 1.034e-11 nonfinite 0
+
+rung T=100: mode DIVERGED outer 1 relres Inf @ AU_IAD_L Q97 absres Inf @ AU_IAD_L Q97
+   hist [outer absres relres dyn_ok]:
+     1 Inf Inf 0
+   at returned iterate: norm_inf NaN norm_2 NaN (sqrt(eps) 1.490e-08) tolf 1.362e-11 nonfinite 8
+   first non-finite: AU_IAD_L Q97
+   first non-finite: eq#334{AU_IB_NM} Q97
+   first non-finite: AU_IB_NM Q98
+   first non-finite: AU_IAD_L Q98
+   first non-finite: AU_IB_NM Q99
+   first non-finite: AU_IAD_L Q99
+   first non-finite: AU_IB_NM Q100
+   first non-finite: AU_IAD_L Q100
+   warm-start residual on this rung: norm_inf 2.066e+01 @ AU_KB Q100 ; norm_2 1.188e+02 ; periods >50 max 2.066e+01, <=50 max 5.664e-01

@@ -244,10 +244,13 @@ if ~isempty(iW) && ~isempty(iPT) && ~isempty(iPO)
     % this control differenced contemporaneously and reported 2.498e-05 -- which was MY
     % misalignment, not a property of AU_PQ_O. The control was right to fire; the defect was
     % in the control. Aligned here, and the residual is the real test.
-    lhs = w3d3(end).v(2:end); rhs = w3d3(1).v(1:end-1) - w3d3(2).v(1:end-1);
-    idres = max(abs(lhs - rhs));
-    frep('    CONTROL (the identity itself): max |d(dAU_PQ_O) - [d(dlog AU_W) - d(dAU_PROD_TR)]|\n');
-    frep('      = %.3e -- if this is not ~0, AU_PQ_O is not au_pq_ulc*(log AU_W - AU_PROD_TR)\n', idres);
+    % ⭐ LEDGER ROW 11.14 (2026-09-13): AU_PQ_O is now log(AU_PQ_NM) - AU_PQ_NM_CYC/100, whose drift is the
+    % CONSTANT au_piss_au/100 in BOTH paths, so its drift DEVIATION is identically zero and the ULC factors below
+    % are reported for the wage law only. [superseded] the control asserted d(dAU_PQ_O) == d(dlog AU_W) -
+    % d(dAU_PROD_TR), the ULC form's identity.
+    idres = max(abs(w3d3(end).v));
+    frep('    CONTROL (row 11.14 identity): max |d(dAU_PQ_O)| = %.3e -- if this is not ~0, AU_PQ_O is not\n', idres);
+    frep('      log(AU_PQ_NM) - AU_PQ_NM_CYC/100 (its drift is au_piss_au/100 in both paths)\n');
 end
 % ⭐⭐⭐ W3d4 — WHICH TERM OF THE WAGE LAW DIVERGES? W3d3 shows d(dlog AU_W) TRIPLES between
 % Q50 and Q190 while d(dAU_PROD_TR) dies, so the non-neutrality enters through the WAGE

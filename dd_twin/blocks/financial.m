@@ -243,6 +243,11 @@ assert(r24c_rho == pprod('rho_cg'), 'ROW 2.4c (C7): the history''s rho_cg is not
 % ⭑⭑⭑ M6 STAGE 5 — PRODUCTION'S FOREIGN BLOCK AND THE alpha_s_pi LEG.
 % Pre-registered in DECISION_RULE_M6S5.md. Ledger row UP-financial (c), and the reason
 % UP-financial-null carries 123 legs. Every constant READ, asserted to 1e-12, never typed.
+% ⭐ ROW 8.5: the LHS unit bridge for the FX legs, named here because the au_s_pi port below needs
+% it and the FX block's own `S_BRIDGE` literal is defined further down (after the estimation).
+% Same constant, same reason -- production's s_gap is FRACTION, AU_S_GAP is PERCENT -- and C-85
+% asserts the two agree once both are in scope.
+S_BRIDGE_PI = 100;
 port_f = struct( ...
     'au_lam_pibarus', pprod('lambda_pibar_us'), ...   % au_pac.mod:2338
     'au_piss_us',        pprod('pi_ss_us'), ...
@@ -255,7 +260,18 @@ port_f = struct( ...
     'au_kappa_pi_us',     pprod('kappa_pi_us'), ...
     'au_alpha_i_us',      pprod('alpha_i_us'), ...        % au_pac.mod:3339
     'au_beta_i_us',       pprod('beta_i_us'), ...
-    'au_s_pi',            pprod('alpha_s_pi'));           % au_pac.mod:2877, the DIFFERENTIAL leg
+    ... % ⭐⭐⭐ ROW 8.5 (2026-09-12): THE x100 BRIDGE. au_pac.mod:2877's s_gap is FRACTION and both
+    ... % inflation gaps are PERCENT, so alpha_s_pi = 0.01 is a FRACTION-per-PERCENT coefficient.
+    ... % AU_S_GAP is PERCENT (S_BRIDGE = 100, defined at the FX port block below and applied to
+    ... % au_s_tot there), so this leg takes the SAME bridge: alpha_s_pi x 100 = 1.0.
+    ... % ⛔ PORTED RAW UNTIL THIS ROW, i.e. THE LEG RAN AT 1/100 OF PRODUCTION'S STRENGTH -- Check
+    ... % BR's founding OPEN row, failing by design since ladder row 0.4. It survived two audits
+    ... % because both asked "is it bit-equal to production?", which is the right test for a
+    ... % PERSISTENCE and the wrong one for a SCALE coefficient.
+    ... % ⚠ THE BRIDGE IS NAMED, NOT A BARE 100: the two-class doctrine forbids an implicit rescale.
+    ... % S_BRIDGE_PI is set from the same constant the FX block uses and control C-85 asserts they
+    ... % agree to 1e-12, so the two copies cannot drift.
+    'au_s_pi',            pprod('alpha_s_pi') * S_BRIDGE_PI);   % au_pac.mod:2877, the DIFFERENTIAL leg
 fn_f = fieldnames(port_f);
 for k = 1:numel(fn_f), set_param_value(fn_f{k}, port_f.(fn_f{k})); end
 fworst = 0; fname = '';
@@ -914,6 +930,13 @@ assert(numel(oo_.ols.AU_S_GAP.param_idxs) == 1, ...
 % pcom_gap is PERCENT.
 S_BRIDGE   = 100;                 % LHS fraction -> percent
 PCOM_BRIDGE = 100;                % regressor percent -> fraction
+% ⭐ ROW 8.5's CONTROL C-85: the bridge written at the au_s_pi port site IS this block's own
+% S_BRIDGE, not a second copy that can drift from it. Asserted HERE because this is the first
+% point at which BOTH are in scope -- S_BRIDGE_PI is set beside the port_f struct, hundreds of
+% lines above, and S_BRIDGE is defined on the line above this one.
+assert(abs(S_BRIDGE_PI - S_BRIDGE) < 1e-12, ...
+    'ROW 8.5 (C-85): the au_s_pi bridge %.12g and the FX block''s S_BRIDGE %.12g disagree', ...
+    S_BRIDGE_PI, S_BRIDGE);
 % ⛔ alpha_s_uip is NOT in this struct, and that is the P65 §4 correction: production's
 % `pv_i_uip` is a BELIEF-VAR PV over twelve belief states (au_pac.mod:2864), not the long
 % rate — `i_10y_eh` (:2833) is the object the alpha_s_rlong leg reads. AU_I10Y_GAP is the

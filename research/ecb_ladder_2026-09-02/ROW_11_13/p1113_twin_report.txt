@@ -1,0 +1,71 @@
+ROW 11.13 TWIN PROBE (scratch /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/cff6390f-b9a6-41a2-a818-e279b1f0a202/scratchpad/S1113)
+run stamp 13-Sep-2026 20:06:14
+scratch consumption_joint.mod hash a5631bc1aadece6db523896e78cd1df5a4ccc21c (L74A = a5631bc1aade)
+
+au_s_rho 0.7750000000 | au_s_uip 0.0185000000 | au_s_tot 3.0000000000 | au_s_pi 0.0100000000 | au_s_rlong 2.0000000000 | au_pi_ss 0.6250000000
+Q4 launch wedge AU_PI_C(2025Q4) - au_pi_ss = +0.134587 %/q -> x au_s_rlong/(1-rho) = +1.1963 % on AU_S_GAP (BACKWARD steady offset)
+
+=== eps_i  target 0.2500  scale 0.25  (base at the ported value 0.250000) ===
+  au_s_rlong = 2.00 : base 0.250000 | RER trough -1.504212 @Q12 | identity max|cum-S| 2.22e-16 | self-test 0.00e+00
+     shock flow max|.| Q1..T = 8.743e-16 (eps_i does not shock AU_S_GAP: must be ~0 -> the identity is NOT a tautology)
+     cumulated legs @Q12 (% of AU_S_GAP -1.504212):
+       uip    -0.351326  ( +23.4 %)
+       tot    -0.000000  (  +0.0 %)
+       pi     -0.004681  (  +0.3 %)
+       r_pv   -0.188289  ( +12.5 %)
+       r_tp   -0.000000  (  +0.0 %)
+       r_pic  -0.959915  ( +63.8 %)
+       r_us   +0.000000  (  -0.0 %)
+       shock  -0.000000  (  +0.0 %)
+     rlong leg @Q12 -1.148205, of which AU_PV_I +16.4 % | AU_TP_GAP +0.0 % | -(AU_PI_C) +83.6 % | US -0.0 %
+     AU_PI_C Q1/Q2/Q4/Q8/Q12 = +0.00000 -0.01545 -0.05909 -0.12409 -0.13484 ; AU_PV_I Q1/Q4/Q8 = +0.00000 +0.04063 +0.02331
+     RER path Q1/Q2/Q4/Q6/Q8/Q12/Q16/Q20 = +0.0000 -0.2001 -0.6905 -1.0401 -1.2914 -1.5042 -1.3950 -1.1190
+     Q3 pass-through sum(AU_PI_C Q1..8)/mean(RER Q1..8) = +0.73497  [%/q-cum per % RER]
+  au_s_rlong = 0.00 : base 0.250000 | RER trough -0.493087 @Q7 | identity max|cum-S| 1.11e-16 | self-test 0.00e+00
+     shock flow max|.| Q1..T = 1.665e-16 (eps_i does not shock AU_S_GAP: must be ~0 -> the identity is NOT a tautology)
+     cumulated legs @Q7 (% of AU_S_GAP -0.493087):
+       uip    -0.490597  ( +99.5 %)
+       tot    -0.000000  (  +0.0 %)
+       pi     -0.002490  (  +0.5 %)
+       r_pv   -0.000000  (  +0.0 %)
+       r_tp   -0.000000  (  +0.0 %)
+       r_pic  +0.000000  (  -0.0 %)
+       r_us   +0.000000  (  -0.0 %)
+       shock  -0.000000  (  +0.0 %)
+     AU_PI_C Q1/Q2/Q4/Q8/Q12 = +0.00000 -0.01545 -0.04898 -0.10748 -0.12127 ; AU_PV_I Q1/Q4/Q8 = +0.00000 +0.04066 +0.02345
+     RER path Q1/Q2/Q4/Q6/Q8/Q12/Q16/Q20 = +0.0000 -0.2001 -0.4213 -0.4917 -0.4800 -0.3575 -0.2177 -0.1099
+     Q3 pass-through sum(AU_PI_C Q1..8)/mean(RER Q1..8) = +1.24753  [%/q-cum per % RER]
+  Q2 AMPLIFICATION trough(ported)/trough(zeroed) = 3.0506
+
+=== eps_s  target -10.0000  scale -9.9941646  (base at the ported value -10.000000) ===
+  au_s_rlong = 2.00 : base -10.000000 | RER trough -10.000000 @Q1 | identity max|cum-S| 8.88e-16 | self-test 0.00e+00
+     shock flow Q1..Q4 = -9.9942 -0.0000 -0.0000 +0.0000 (the res_AU_S_GAP impulse and its decay)
+     cumulated legs @Q1 (% of AU_S_GAP -10.000000):
+       uip    -0.000000  (  +0.0 %)
+       tot    -0.000000  (  +0.0 %)
+       pi     -0.005835  (  +0.1 %)
+       r_pv   -0.000000  (  +0.0 %)
+       r_tp   -0.000000  (  +0.0 %)
+       r_pic  +0.000000  (  -0.0 %)
+       r_us   +0.000000  (  -0.0 %)
+       shock  -9.994165  ( +99.9 %)
+     rlong leg @Q1 +0.000000, of which AU_PV_I NaN % | AU_TP_GAP NaN % | -(AU_PI_C) NaN % | US NaN %
+     AU_PI_C Q1/Q2/Q4/Q8/Q12 = -0.41001 -0.28192 +0.00246 +0.07355 +0.00738 ; AU_PV_I Q1/Q4/Q8 = +0.00000 +0.00027 +0.00103
+     RER path Q1/Q2/Q4/Q6/Q8/Q12/Q16/Q20 = -10.0000 -8.5623 -5.8085 -3.3417 -1.6709 -0.4285 -0.0896 +0.1948
+     Q3 pass-through sum(AU_PI_C Q1..8)/mean(RER Q1..8) = +0.08629  [%/q-cum per % RER]
+  au_s_rlong = 0.00 : base -10.000000 | RER trough -10.000000 @Q1 | identity max|cum-S| 8.88e-16 | self-test 0.00e+00
+     shock flow Q1..Q4 = -9.9942 -0.0000 +0.0000 -0.0000 (the res_AU_S_GAP impulse and its decay)
+     cumulated legs @Q1 (% of AU_S_GAP -10.000000):
+       uip    -0.000000  (  +0.0 %)
+       tot    -0.000000  (  +0.0 %)
+       pi     -0.005835  (  +0.1 %)
+       r_pv   -0.000000  (  +0.0 %)
+       r_tp   -0.000000  (  +0.0 %)
+       r_pic  +0.000000  (  -0.0 %)
+       r_us   +0.000000  (  -0.0 %)
+       shock  -9.994165  ( +99.9 %)
+     AU_PI_C Q1/Q2/Q4/Q8/Q12 = -0.41001 -0.24827 +0.03207 +0.04751 +0.00745 ; AU_PV_I Q1/Q4/Q8 = +0.00000 +0.00057 +0.00097
+     RER path Q1/Q2/Q4/Q6/Q8/Q12/Q16/Q20 = -10.0000 -7.7418 -4.6486 -2.7925 -1.6802 -0.6135 -0.2272 -0.0850
+     Q3 pass-through sum(AU_PI_C Q1..8)/mean(RER Q1..8) = +0.08647  [%/q-cum per % RER]
+  Q2 AMPLIFICATION trough(ported)/trough(zeroed) = 1.0000
+

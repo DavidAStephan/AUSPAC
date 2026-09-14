@@ -50,6 +50,8 @@
 // is the standard one: the desired price level is a markup over NOMINAL UNIT LABOUR
 // COST, homogeneous of degree one in the long run. So
 //   AU_PQ_O = markup + 1.0*(log(AU_W(-1)) - AU_PROD_TR(-1))
+// ⛔ [superseded 2026-09-13, ledger row 11.14] this paragraph's target form. AU_PQ_O is now
+//   log(AU_PQ_NM) - AU_PQ_NM_CYC/100 (production's de-drifted price path); see AU_PRICE_TARGET.
 // with the unit elasticity IMPOSED (long-run homogeneity is a theory target, not an
 // estimate) and the markup ESTIMATED. Production's own short-run cost legs
 // gamma_ulc_nm*(dln_ulc - pibar_au) and gamma_uck_nm*dln_uc_k are the au_pq_ulc_sr and
@@ -484,12 +486,10 @@ au_pq_hat_gst
 au_tau_gst_rho
 au_tau_gst_y
 au_pq_hat_tw
-au_price_tar_const
 @#for el in pac_params
 @{el}
 @#endfor
 
-au_pq_ulc
 au_pq_ygap_sr
 au_pq_uck_sr
 // ⭑ LADDER ROW 2.1: theta_rer, PORTED 1:1 (the /100 bridge is INSIDE the fold's definition).
@@ -580,8 +580,8 @@ au_pme_w
 @{pac_params[el]} = @{pac_vals[el]};
 @#endfor
 
-au_pq_o_drift      = 0.005;
-au_pq_o_ar_L1      = 0.30;
+au_pq_o_drift      = 0.00625;   // ROW 11.14: IMPOSED = au_piss_au/100 in prices.m (the CYC identity)
+au_pq_o_ar_L1      = 0.0;       // ROW 11.14: IMPOSED = 0, same identity
 // M2: production's own belief laws replace the five diagonal AR(1) speeds that stood here.
 // Placeholders only -- prices.m SETS every one, from the compiled model where it exists and from
 // the READ-ONLY companion (with a self-asserting guard) where production never compiled it.
@@ -597,7 +597,8 @@ au_pq_hat_gst = 0.05;  au_tau_gst_rho = 0.90;  au_tau_gst_y = 0.05;
 // (fraction), so au_pq_hat_tw = 0.01. This is the same class error Check B itself carried until
 // 2026-08-26, and it is the reason this block read 100x small.
 au_pq_hat_tw = 0.01;
-au_price_tar_const = 0.0;
+// au_price_tar_const RETIRED (ledger row 11.14, 2026-09-13): the ULC markup has no reader once the
+// target's trend half is production's de-drifted price path (AU_PRICE_TARGET below).
 
 // ⭑ PQ1 placeholders. prices.m overwrites all five from the compiled production model.
 // ⚠ WRITTEN TO THE COMPILED MODEL'S OWN PRECISION, NOT ROUNDED. The first pass typed 0.66 /
@@ -672,7 +673,8 @@ au_pme_w      = 0.8000;   // = beta0_pm_e
 // below are kept only so the block compiles standalone, and prices.m ASSERTS each is within
 // 1e-3 relative of the derived value before overwriting it — a typo guard, deliberately not
 // an equality test, because an equality test here would just re-freeze the drift.
-au_pq_ulc = 1.0;
+// au_pq_ulc RETIRED (ledger row 11.14, 2026-09-13) -- the imposed ULC elasticity of a target that no longer
+// reads unit labour cost. [superseded] au_pq_ulc = 1.0; (long-run homogeneity in ULC, §1.-73)
 // a_pQ_w_w / a_pQ_i_w / a_pQ_pi_w / a_pQ_u_w / a_pQ_y_w ARE RETIRED with the five loose
 // components they weighted: production does not decompose its target along those states,
 // it PARTIALLY ADJUSTS toward a combination of them (var_piQ_hat). See AU_PQ_HAT below.
@@ -819,6 +821,9 @@ end;
 model;
 
   // Perceived law of the trending desired price level: AR(1) in growth.
+  // ⭐ ROW 11.14 (2026-09-13): AU_PQ_O is now log(AU_PQ_NM) - AU_PQ_NM_CYC/100, whose growth is
+  // au_piss_au/100 EXACTLY (AU_PQ_NM_CYC's own law), so this law holds with drift = au_piss_au/100 and
+  // AR = 0 and NO residual variance -- the two are IMPOSED in prices.m and the identity is asserted there.
   [name='AU_PQ_O']
   diff(AU_PQ_O) = au_pq_o_drift + au_pq_o_ar_L1*diff(AU_PQ_O(-1)) + res_AU_PQ_O;
 
@@ -1017,11 +1022,21 @@ model;
   + au_pq_uck_sr*diff(AU_RKB_GAP)
   + res_AU_PQ_NM;
 
-  // The O-target's structural equation: a markup over nominal unit labour cost, at
-  // imposed unit elasticity, read at a lag. Written on the dummy and renamed at
-  // cherrypick time. Same single-unary-op rule as the host above.
+  // ⭐⭐⭐ LEDGER ROW 11.14 (2026-09-13, register §1.-418; research/lean/ROW_11.14.md): THE TARGET's TREND HALF
+  // IS PRODUCTION's DE-DRIFTED PRICE PATH. [superseded] "a markup over nominal unit labour cost, at imposed
+  // unit elasticity, read at a lag": AU_PQ_tmp = au_price_tar_const + au_pq_ulc*(log(AU_W(-1)) - AU_PROD_TR(-1)).
+  // WHY IT MOVED: §1.-75 put ULC in the target because "the dd form REQUIRES the target to carry a trend. The
+  // only trend available is unit labour cost." STAGE A (§1.-258) has since built AU_PQ_NM_CYC, production's
+  // pQ_level_nm_cyc (au_pac.mod:2220), so log(AU_PQ_NM) - AU_PQ_NM_CYC/100 IS the de-drifted price path and the
+  // host's EC gap becomes (100*au_pq_hat_tw*AU_PQ_HAT(-1) - AU_PQ_NM_CYC(-1))/100 = production's
+  // b0_pQ*(piQ_hat(-1) - pQ_level_nm_cyc(-1)) (:2211) in FRACTION units. Measured cost of the old form
+  // (ROW_11_13/p1113_pq_*): on eps_i its ECM leg ran -0.322 against production's +0.372 (cum Q1-12), because a
+  // transitory rate shock lowers the NOMINAL wage level permanently. ECB-MC keeps nominal cost levels out of
+  // its price equation too (ecb-mc.pdf eq.36 p.45: a Phillips curve on stationary gaps). ULC still reaches
+  // prices through the host's short-run leg au_pq_ulc_sr*AU_PIW_GAP -- exactly where production puts it.
+  // /100 is the PERCENT -> LOG-LEVEL bridge on AU_PQ_NM_CYC, visible. RESIDUAL-FREE on history (prices.m).
   [name='AU_PRICE_TARGET', rename='AU_PQ_tmp->AU_PQ_O']
-  AU_PQ_tmp = au_price_tar_const + au_pq_ulc*(log(AU_W(-1)) - AU_PROD_TR(-1)) + res_AU_PQ_O;
+  AU_PQ_tmp = log(AU_PQ_NM) - AU_PQ_NM_CYC/100 + res_AU_PQ_O;
 
   // ======================================================================
   // ⭑⭑⭑ PQ1 -- THE CPI, DOWNSTREAM OF THE VA DEFLATOR. Production's pi_c, au_pac.mod:3063:

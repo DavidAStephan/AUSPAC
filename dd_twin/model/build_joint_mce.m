@@ -125,6 +125,14 @@ assert(isfile(src), 'build_joint_mce: run build_joint first (%s missing)', src);
 
 PJ    = jsondecode(fileread(fullfile(root, '..', 'dynare', 'aux', 'model_object.json')));
 beta  = PJ.param(find(strcmp({PJ.param.name}, 'beta_pac'), 1)).value;
+% ROW 9.2: production's forward-UIP constants, READ. beta_uip is compiled; rho_pv_anchor is assigned only under production's
+% forward macro branch and so is absent from the object -- read from its single assignment in au_pac.mod, asserted once.
+beta_uip = PJ.param(find(strcmp({PJ.param.name}, 'beta_uip'), 1)).value;
+assert(isscalar(beta_uip) && beta_uip > 0 && beta_uip < 1, 'build_joint_mce ROW 9.2: beta_uip not read from model_object.json');
+auptxt = fileread(fullfile(root, '..', 'dynare', 'au_pac.mod'));
+tkr = regexp(auptxt, '(?m)^rho_pv_anchor\s*=\s*([0-9.eE+-]+)\s*;', 'tokens');
+assert(numel(tkr) == 1, 'build_joint_mce ROW 9.2: expected ONE rho_pv_anchor assignment in au_pac.mod, found %d', numel(tkr));
+rho_pv_anchor = str2double(tkr{1}{1});
 
 txt   = fileread(src);
 lines = strsplit(txt, newline);
@@ -245,9 +253,37 @@ if opts.fin
     lines{hit} = fin.eq;
     fin.line = hit;
     assert(~contains(fin.eq, 'au_i10y_'), 'build_joint_mce: the perceived EH weights survived the rewrite');
+    % ⭐⭐ ROW 9.2 (2026-09-14, register §1.-425): THE FORWARD UIP PV in every FIN-ON build -- production's own REGIME=2 branch
+    % (au_pac.mod:2866-2868), which is WP2965 Eq 10's one-period UIP jumper solved forward. The belief-state literal (row 8.4) stays
+    % the R0 law; here it is REPLACED, never summed with. Premium stays res_AU_S_GAP, foreign block exogenous (device C).
+    patu = '^\s*AU_PV_I_UIP\s*=.*;\s*$';
+    hitu = find(~cellfun(@isempty, regexp(lines, patu, 'once')));
+    assert(numel(hitu) == 1, 'build_joint_mce ROW 9.2: expected exactly one AU_PV_I_UIP equation, found %d', numel(hitu));
+    diffu = '(AU_I_GAP-(AU_I_US-AU_IBAR_US))';
+    lines{hitu} = sprintf('\tAU_PV_I_UIP =  (1-%.16g)*(%s-AU_PV_ANCHOR_UIP)+%.16g*AU_PV_I_UIP(+1);', beta_uip, diffu, beta_uip);
+    fin.uipvars = {'AU_PV_ANCHOR_UIP'};
+    fin.uipeqs  = {sprintf(['\t[blockname='''',name=''AU_PV_ANCHOR_UIP'']\n\tAU_PV_ANCHOR_UIP =  %.16g*AU_PV_ANCHOR_UIP(-1)' ...
+                            '+(1-%.16g)*%s;\n'], rho_pv_anchor, rho_pv_anchor, diffu)};
+    fin.uipline = hitu;
+end
+
+% ---- ROW 10.1 (2026-09-14): PERMANENT INCOME FORWARD in 'mce' mode -- production REGIME=1's pv_yh branch (au_pac.mod:2755),
+% WP2965 Eq 16. One reader (AU_HH_TARGET), replaced in place. beta_c READ, never typed.
+if pac_on
+    beta_c = PJ.param(find(strcmp({PJ.param.name}, 'beta_c'), 1)).value;
+    assert(isscalar(beta_c) && beta_c > 0 && beta_c < 1, 'build_joint_mce ROW 10.1: beta_c not read');
+    hyh = find(~cellfun(@isempty, regexp(lines, '^\s*AU_PV_YH\s*=.*;\s*$', 'once')));
+    assert(numel(hyh) == 1, 'build_joint_mce ROW 10.1: expected exactly one AU_PV_YH equation, found %d', numel(hyh));
+    lines{hyh} = sprintf('\tAU_PV_YH =  (1-%.16g)*AU_YH_RATIO+%.16g*AU_PV_YH(+1);', beta_c, beta_c);
 end
 
 % ---- 3. declare the new endogenous and append the equations ---------------------
+% ROW 9.2: the forward-UIP anchor state joins the PAC newvars (it exists in EVERY FIN-ON build, including 'hybrid' where nrw = 0).
+if fin.on && isfield(fin, 'uipvars')
+    newvars = [newvars(:); fin.uipvars(:)];
+    neweqs  = [neweqs(:);  fin.uipeqs(:)];
+    nrw     = numel(newvars);
+end
 txt2 = strjoin(lines, newline);
 % ROW 4c-H1: guarded by nrw > 0 — 'hybrid' mode has an EMPTY newvars/neweqs (E3 above), and
 % `sprintf('\t%s\n', newvars{:})` on an empty cell array is a legal no-op, but
