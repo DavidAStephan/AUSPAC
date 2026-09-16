@@ -928,8 +928,8 @@ Row BS1 (§1.-389) found the realised-for-belief substitution standing in the tw
 `research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` is the driver from this date. It changes
 the acceptance criterion (class conformance in place of production parity; its §2) and continues this
 ledger with Phases 7–12. Named here so Check O S1 resolves the new row ids; the §7 tables above are not
-edited: **7.1 7.2 7.3 7.4 7.5 7.6 · 8.0 8.1 8.2 8.3 8.4 8.5 · 9.1 9.2 9.3 · 10.0 10.1 10.2 10.3 10.4 · 11.1 11.2 11.3
-11.4 11.5 11.6 11.7 11.8 11.9 11.10 11.11 11.12 11.13 11.14 11.15 11.16 11.17 11.18 11.19 11.20 11.21 11.22 11.23 · 12.1 12.2 12.3 12.4.**
+edited: **7.1 7.2 7.3 7.4 7.5 7.6 · 8.0 8.1 8.2 8.3 8.4 8.5 · 9.1 9.2 9.3 · 10.0 10.0c 10.1 10.2 10.2m 10.3 10.4 · 11.1 11.2 11.3
+11.4 11.5 11.6 11.7 11.8 11.9 11.10 11.11 11.12 11.13 11.14 11.15 11.16 11.17 11.18 11.19 11.20 11.21 11.22 11.23 11.24 11.25 11.26 11.27 · 12.1 12.2 12.3 12.4 12.5 12.6 12.7.**
 ⭐ **11.6–11.9 ARE NOT IN THE DRIVER'S OWN LIST EITHER AND ARE NAMED HERE BECAUSE ROW 8.1's THIRD
 ATTEMPT FOUND THEM** (2026-09-13, register §1.-414). They are the same *kind* of object as 11.4/11.5 —
 **an instrument or a clause reporting confidently on something it cannot see** — which is why they take

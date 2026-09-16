@@ -464,6 +464,252 @@ for the claim's CONSEQUENCE, not just for its wording.**
 > `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
 > kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
+### 1.-451 ⚖⭐⭐⭐ 2026-09-16: [dd-twin → dd-form production] ⚖ **THE PRINCIPAL SETS THE NEXT PROGRAMME's CHARTER, AND THE PROMPT IS WRITTEN: A PROPERLY SPECIFIED dd-FORM PRODUCTION MODEL — ECB-MC MECHANICS EXTENDED TO HYBRID AND MCE; IRFs IN THE CLASS BALLPARK, NOT IDENTICAL; PRODUCTION's FEATURES PORTED, ITS RESULTS NOT CHASED; AND ONE EXACT TIER: PERMANENT SUPPLY SHOCKS MOVE OUTPUT ONE-FOR-ONE, TEMPORARY SHOCKS LEAVE NO LONG-RUN TRACE.** Prompt `research/dd_form_production_2026-09-16/prompt.md`; the principal's brief verbatim in its §0. No model change; nothing committed.
+
+⚖ **What the charter changes, stated once here so it is a ruling and not prose** (the prompt's §1 carries the detail):
+- **Retired:** the fidelity charter (§1.-136 / §1.-170, "recreate production first", IRFs to a solver floor). Production parity is no longer a test of anything; the production-parity shock battery, the equivalence battery and Check Z's DEFECT object are to be retired after one measured battery. R64's `D2c` (§1.-448) is moot — kept printed, dropped from the exit line — and the 80 % inside-band count retires with the fidelity charter.
+- **Kept:** every harness wall (W1/W2/W3, E2/E3, TIER 1, BGP, PILOT), R58's plausibility (D2′) and clause 3′'s class-sign ratchet (D3) as the BALLPARK tier's walls, CLAUDE.md's coefficient policy and unit classes, the three bounding devices, the insulated companion and the m=1 recursion as architecture.
+- **Added — the EXACT tier, the only exact requirement the principal states:** four long-run walls in every regime (prompt §4): **LR1** `eps_pop_bar` +1 % → every real quantity +1.00 %, rates/gaps/real wage 0; **LR2** participation, hours, NAIRU (`eps_ustar` A) and labour-augmenting efficiency arms with their own scale factors (efficiency: real wage +1 %, employment 0); **LR3** every temporary arm leaves every LEVEL and STOCK RATIO at baseline — which by construction forces the NFA closure (row 8.1) and a debt rule; **LR4** (recommended; the principal's call against §5.47) monetary superneutrality. A new battery leg `run_lr_probe.m`, pin `lr_pin.txt`, scoreboard line **D0** above D1, self-tested before it scores anything.
+- ⚠ **Measured gap named:** nothing in today's battery reads a long-run LEVEL response — BGP coherence walls growth rates, W3 walls jumper reversion. The exact tier is unmeasured in every regime; Phase N0 measures it before anything is fixed.
+- **Phases:** N0 measure → N1 LR1/LR2 (supply side + demand-gap closure) → N2 LR3 (stock-flow closures) → N3 LR4 + nominal → F feature port (the coverage inventory re-read as a FEATURE list; absence needs DATA-BLOCKED or OUT-OF-CHARTER) → E estimation + ballpark → D declaration + cutover.
+- **Nine decisions listed for the principal with recommendations** (prompt §11): LR tolerances; LR4; reopening the `theta_dem` lock and §1.-232 option A for LR1; which closed items carry (`lambda_hyst = 0` is now *required* by LR3; `kappa_nfa = 0` cannot survive it); Check C's meaning; the cutover criterion; seeding from `au_pac.mod`; the long-run trade closure under a supply expansion (recommend FR-BDF/ECB-MC's: the RER depreciates permanently); the LR horizon/terminal.
+- **Five working rules paid for this week are written in** (prompt §9): pre-registration names every shock a new READ can reach (row 12.7); a companion `var_model` equation may not read non-members; every post-`aggregate()` rewrite goes through one function at every `aggregate()` site (L97A); delete tokens before a battery; compare a number with its baseline before calling it a finding.
+
+### 1.-450 ⛔📐⭐⭐⭐ 2026-09-16: [dd-twin] ⛔ **ROW 12.7 KILLED ON `L97B` BY THE D3 RATCHET — FIVE NEWLY LOST CLASS SIGNS, FOUR OF THEM ON `eps_pQ_nm` — AFTER MEETING EVERY ONE OF ITS PRE-REGISTERED EXPECTATIONS EXACTLY. REVERTED WITH THE MEASURED CAUSE: THE REAL-WAGE LEG OPENS A CHANNEL FROM THE PRICE SHOCK TO EMPLOYMENT. TWO FINDINGS STAND.** Row `research/lean/ROW_12.7.md`; script `apply_12_7.py` (banner-marked); shared function `dd_twin/model/apply_live_n_target.m` (kept, not called); evidence `ROW_12_7_L97B/`. Batteries `L97A` (died in the PF leg), `L97B` (complete). `dynare/` untouched.
+
+📐 **Adjudication against the pre-registration, line by line** (ROW_12.7.md, written before the build):
+- EXPECT a D3 sign regain in R0 and HY on `eps_g` u-rate / u-gap / policy rate → ✅ **all six regained**, plus three unasked-for (R0 `eps_tot_perm`/consumption; HY `eps_tot_perm`/consumption, `eps_wdr`/business inv).
+- EXPECT MCE moves zero cells → ✅ **MCE changed 0 of 192** (R0 changed 161, HY 183): perfectly regime-targeted, and the `.mod` diff was comments and parameter order only.
+- DO NOT EXPECT a D2c gain → ✅ correct; R0's D2c **fell** 75.0 → 69.2 %.
+- KILL on any new wrong-signed cell → ⛔ **five**: R0+HY `eps_pQ_nm`/gdp (−0.13 → +0.15 / +0.32), R0+HY `eps_pQ_nm`/policy rate (+0.03 → −0.04), HY `eps_wdr`/u-rate (−0.04 → +0.03). Nine regained, five lost, net +4 — **and D3 is a ratchet (clause 3′): a sign the stage LOSES is a kill, net positive does not excuse it.** Reverted under the standing one-build-one-fix rule (the fix was spent on the `build_joint_pf` drift).
+
+📐 **The measured cause, and it is mechanical.** The live target adds a real-wage leg `au_n_rw·AU_RW_L(−1)` with `AU_RW_L = log(AU_W) − log(AU_PQ_NM) − AU_PROD_LAB`. **`eps_pQ_nm` shocks `AU_PQ_NM` directly**, so the price shock now reaches employment through that leg; with `a_n_rw < 0` a price rise cuts the real wage, raises employment and flips GDP from − to +. The same channel is why the production-parity shock battery's TIER-1 misses went **11 → 23** exactly at this row (flat at 11 across L91A…L96B). ⚠ **I opened a new transmission channel and pre-registered only the shock I was aiming at.** The lesson is procedural and goes in the next workflow: a change that adds a READ of a variable must name every shock that moves that variable.
+
+⭐ **TWO FINDINGS STAND, independent of the kill:**
+1. **The belief-VAR constraint.** `AU_N_HAT` is a member of `var_model esat_n` in `employment.mod`, and a VAR equation may not read non-member variables — Dynare refuses the block. The expectation companion (minted, frozen, Check F, Tier-3 Leg A) and the live equation are therefore **separate objects by construction**, which is why row 10.2m had to work at the joint level. Recorded at the site in `employment.mod`.
+2. **`build_joint_pf.m` calls `aggregate()` independently** of `build_joint.m`, so any post-aggregate rewrite must be applied at BOTH sites or the PF variant silently diverges (`pf_phase0_probe: endogenous sets differ`, battery `L97A`). `apply_live_n_target.m` is the single-implementation pattern any re-attempt starts from.
+
+⚠ **State of the tree:** code is back at the `L96B` model of record; the on-disk reports are `L97B`'s until the next battery, and Check W holds the `L96B` frozen copies. `three_regime_pin.txt` was **not** re-pinned for `L97B`.
+
+### 1.-449 ⚖📐⭐⭐ 2026-09-16: [dd-twin] ⚖ **RULING R65 — §1.-446's PROPOSED DEAD BAND FOR R51 IS REFUSED, ON THE INSTRUMENT'S OWN INVENTORY. THE REFUSAL IS PAID FOR BY A HARDENING: `CHECK SD` COMPARES THE PINNED *HOST*, WHICH R51's COMPARATOR NEVER DID, AND PRINTS THE p TRAJECTORY SO A CREEP ALONG THE EDGE READS AS A TREND INSTEAD OF A RUN OF BINARY FLIPS.** New guard `dd_twin/aux/check_spiral_drift.py` (8/8 self-test), wired into `run_guard_sweep.sh`. No model change, no battery; `dynare/` untouched. Answers the question I filed at §1.-446 on the principal's instruction to recommend and implement.
+
+⛔⭐⭐ **THE PROPOSAL, AND WHY ITS OWN GROUND DISSOLVED WHEN I RAN THE INVENTORY FIRST.** §1.-446 proposed: a REAL host within 0.01 of the 0.15 edge has its state change DISCLOSED rather than STOPPED, the nominal-host signature staying a hard stop. Evidence for it: two flips in two days on `AU_IB_NM`, each costing a battery, each on a sub-1 % move. **Two measurements killed it:**
+
+1. 📐 **THE CLASSIFICATION IT KEYS ON NO LONGER EXISTS.** The dead band was to apply to REAL hosts only. But ladder row **4b-M5** (§1.-293) replaced `pf_termpe`'s typed real/nominal rates with each host's OWN trend-half drift, and the live p-table accordingly prints **`cls = OWN` for every host**. There is no real/nominal field left to key on. Reconstructing one *in order to soften a ratchet* is the worst available reason to reconstruct anything.
+2. 📐⭐ **THE MARGIN IS SMALL BECAUSE THE HOST IS GENUINELY NEAR THE EDGE — NOT BECAUSE THE INSTRUMENT IS NOISY.** The L96B p-table reads `AU_IB_M` −0.00000, `AU_N` 0.00000, `AU_IH` 0.00772, `AU_HH_COR` 0.05405, **`AU_IB_NM` 0.14793**, `AU_PQ_NM` 1.00017. Every host is converged to an appropriate rate — and `AU_IB_NM` is **2.7× the next-largest** quantity host, with a pinned history of 0.1166 → 0.1558 → 0.1479. That is a host **sitting on the boundary**, which is precisely what `pf_phase2_probe`'s own line — *"⚠ WATCH THIS MARGIN … a shrinking one is the early warning that a re-read is due"* — exists to keep visible. ⛔ **A dead band would have suppressed the one signal the instrument was built to emit.** The cost the question was filed over (a battery per flip) is real; it is the **price of the early warning**, not evidence against it.
+
+⭐ **THE HARDENING THAT PAYS FOR THE REFUSAL — a real blind spot, not a restatement.** R51's pin is `STATE | host | p | margin`, and its comparator tests **the STATE word and nothing else**. So if the most deeply parked host *changed identity* — `AU_IB_NM` handing the position to `AU_PQ_NM`, say — while the word stayed `ABSENT`, R51 prints *"STATE ABSENT MATCHES the pin"* and the substitution passes **in silence**. A different host at the boundary is a different economics question wearing the same word. **Check SD** closes it:
+- **S2** compares the pinned host against the live report's most-parked host — **a change is a STOP**. (Self-test **C2** is exactly this case, and it is the control the file exists for.)
+- **S3** prints the trajectory across the pin's retained superseded rows and labels it **MONOTONE (a creep)** or **NOT monotone (jitter about the edge)**. Live reading: 0.11659 → 0.15576 → 0.14793, **jitter**, and now legible at a glance instead of by reconstructing three register entries.
+- **S4** DISCLOSES `|margin| < 0.01` and ⛔ **never fails on it** — a guard that failed at the edge would be the dead band arriving by the other door.
+- ⚠ **Stated blind spot:** SD reads the **pin**, not the model. If no battery runs, the pin does not move and SD is silent about a drift that has already happened. It is R51's companion, never its replacement.
+
+⚖ **What is now closed:** §1.-446's filed question. **What stays open:** nothing new — R51's state ratchet is unchanged, and a change of state is still a STOP.
+
+### 1.-448 ⚖⭐⭐⭐ 2026-09-16: [dd-twin] ⚖⭐⭐⭐ **PRINCIPAL RULING R64 — D2's EXIT TEST IS RE-BASED ON THE *TWIN-OWN* COUNT (`D2c`), BECAUSE THE RAW COUNT IS UNATTAINABLE BY CONSTRUCTION: 33 OF THE 52 OUTSIDE INSTANCES ARE CELLS PRODUCTION IS OUTSIDE TOO, ON THE SAME SIDE OF THE SAME BAND. THE RAW COUNT IS KEPT, PRINTED AND RATCHETED AS A DISCLOSURE. THE RULING ALSO PRODUCES THE FIRST BOUNDED WORKLIST THE PROGRAMME HAS HAD.** Instrument `dd_twin/aux/check_three_regime.py` (parser + D2 leg + pin + controls C16/C17); pin `dd_twin/aux/three_regime_pin.txt` gains `COND | regime | inside | twin-own`. Decided under the standing autonomous-ladder authority (§1.-336) on the principal's instruction to recommend and implement. No model change; no battery; `dynare/` untouched.
+
+⛔⭐⭐⭐ **THE MEASUREMENT THAT FORCES IT.** D2 asks that ≥ 80 % of banded cells sit inside the comparator band, per regime. At `L96B` it reads R0 21/40, MCE 19/40, HY 18/40 — and it has never been close in the programme's history. The reason is not the twin. Of the 52 OUTSIDE (cell, regime) instances, **33 carry a cause of `INHERITED`: the PRODUCTION model is outside the SAME band on the SAME side**, a classification the class-table probe COMPUTES from the production column rather than citing. The twin is a **port of production** — that is the whole object of the programme — so those 33 can be moved only by making the twin DISAGREE with the model it exists to reproduce.
+
+⚖ **That is forbidden twice over, and neither is a new ruling:** CLAUDE.md's *"never impose a stylised fact against a significant estimate"*, and its 2026-08-18 ruling that comparator bands are **warnings that oblige disclosure, not tuning targets**. ⭑ **A test that no amount of correct work can pass is not an exit test; it is a permanent disclosure wearing one.** Under R58 the programme already exits on plausibility, so the raw count has been doing no work except making every landing report a failure it could not cure.
+
+📐 **THE CONDITIONAL COUNT, AND EXACTLY WHAT IT ACCEPTS.** `D2c` keeps D2's numerator and removes from the denominator **only** the INHERITED cells. Enumerated, because an exclusion rule that is not enumerated is an escape hatch:
+- a cell leaves the denominator **only** when its CAUSE line says `INHERITED` **and** carries the marker `COMPUTED from the PRODUCTION column`;
+- `SPLIT UNKNOWN` **stays in**; a cell with **no cause line stays in**; an `INHERITED` asserted in prose **without** the computed marker is **demoted to twin-own by the parser** and stays in. Fail-closed in every direction.
+- ⛔ `D2c` removes **no measurement**. The raw count is still computed, still printed, still ratcheted, still disclosed, and a fall in it is still adjudicated in the landing verdict. R64 adds a denominator; it does not weaken a wall.
+- ⭐ **Both directions are CONTROLLED, not trusted:** new self-test cases **C16** (a computed INHERITED cell leaves the denominator) and **C17** (an asserted one does not). Self-test **PASS 21 of 21**.
+
+📐 **THE LIVE READING AT `L96B` — and it is not a pass.** R0 **21/28 = 75.0 %**, MCE **19/30 = 63.3 %**, HY **18/29 = 62.1 %**. ⛔ **D2c is NOT YET MET in any regime**, and `three_regime_pin.txt` now ratchets it. So this ruling does **not** hand the programme an exit it had not earned — it replaces an unreachable target with a reachable one that is still open, and R58 remains the standard the twin actually exits on.
+
+⭐⭐⭐ **WHAT THE RULING BUYS: THE FIRST BOUNDED WORKLIST.** 29 twin-own instances, and they are not diffuse — **seven cells are outside in ALL THREE regimes**, which makes them structural rather than expectation-wiring:
+
+| cell | regimes | owner |
+|---|---|---|
+| `eps_g`/unemployment_rate_pp, /unemployment_gap_pp, /policy_rate_ann_pp, /imports_pct | 3 each — **12 instances, the dominant cluster** | ledger row **3.6** |
+| `eps_tot_perm`/consumption_pct, /policy_rate_ann_pp | 3 each — 6 instances | the ToT bundle |
+| `eps_wdr`/business_investment_pct | 3 | ledger row **11.21** (production also outside, opposite side) |
+
+To reach 80 %: R0 needs **+2**, MCE **+5**, HY **+6**.
+
+⭐⭐ **AND ROW 3.6's BLOCKER IS MEASURABLY STALE — filed, not yet acted on.** 3.6 has been BLOCKED since 2026-09-05 on a measurement re-checked 2026-09-08 (§1.-370), which named *"the Okun/participation object"* among four untested suspects. **Row 10.2m's live employment target IS that object**, and the live table says so: `eps_g/unemployment_gap_pp` now reads **MCE −0.1123 (RIGHT-SIGNED)** against **R0 +0.1584 and HY +0.1570 (WRONG-SIGNED)** — and the only difference between the columns is that the live `AU_N_HAT` substitution happens in `build_joint_mce.m` (the **MCE-only** generator, line 314) while R0 and HY still read the damped `AU_YHAT_NM(-1)` proxy at `employment.mod:238`. ⚠ **What this licenses and what it does not:** it licenses re-opening 3.6 and porting the live target into the BASE block (new row **12.7**). It does **not** predict a D2c gain — MCE's own magnitude, 0.1123, is 59 % of the band's nearer edge and still OUTSIDE, so the expected payment is a **D3 sign regain in two regimes and port fidelity**, not cells. That distinction is stated here so the row is adjudicated against what it actually promises.
+
+### 1.-447 ✅⭐⭐⭐ 2026-09-16: [dd-twin] ✅⭐⭐⭐ **ROW 10.2m LANDS ON `L96B` (EXIT CONDITION MET): THE MCE REGIME NOW RUNS *FORWARD* EVERY EXPECTATION OBJECT PRODUCTION's `REGIME=1` RUNS FORWARD — WAGE SLACK INCLUDED. THE BRIEF's GOAL IS MET AND THE MCE COLUMN GAINS THREE BANDED CELLS AND SIX CLASS SIGNS AT ONCE.** Row `research/lean/ROW_10.2m.md`; script `apply_10_2m.py`; snapshot `snap_10.2m_L96/`; evidence `research/ecb_ladder_2026-09-02/ROW_10_2m_L96B/`. `dynare/` untouched. Declaration **Amendment 5**.
+
+⭐⭐⭐ **WHAT THE GOAL WAS AND WHY IT IS NOW MET.** The brief (`NEXT_SESSION_PROMPT_FULL_MCE.md`) set one test: *the MCE build runs forward every expectation object production's `REGIME=1` runs forward*. At the start of the session four objects were still backward in the twin's MCE column — the lead auxiliaries' terminal condition, the 10-year rate (FIN/Form A), forward UIP (which follows from FIN), and wage slack. **All four are now forward**, on batteries `L92R` (7.5(i)), `L94A` (10.4 ⇒ FIN and UIP together) and `L96B` (10.2m, wage slack). PAC hosts and permanent income were already forward. There is no remaining REGIME=1 object the twin holds on the VAR.
+
+📐 **THE PACKAGE (row 10.2m), four parts, all verified in the compiled `consumption_joint_mce.mod`:**
+1. **`AU_PV_U` goes forward on a REFERENCED slack**: `AU_PV_U = (1-0.98)*(au_pvu_live*(AU_U_GAP-X_AU_UREF)/100-AU_PV_ANCHOR_U)+0.98*AU_PV_U(+1);`. The `/100` is the visible PERCENT→FRACTION bridge (CLAUDE.md); `X_AU_UREF` is the **drive-OFF no-shock reference path** of `AU_U_GAP`, not a constant.
+2. **The reference is computed, not assumed** — `dd_twin/model/pf_uref_twin.m` (NEW) solves the twin with every drive off and no shock over the same horizon and returns three columns (`AU_U_GAP`, `AU_YHAT_NM_DEM`, `AU_RW_L`), SHA-1-cached on (fname, params, `Binit`, `Xbase`) and restored by `onCleanup`. This is what stops the **parked baseline unemployment gap** driving a nominal spiral: the forward sum now loads the *deviation from the model's own no-shock path*, so a baseline parked at −0.6 pp contributes **zero** to `AU_PV_U`, while a shock still moves it one-for-one. ⭑ **The theta_dem lock and R0's `res_carry` are untouched** — the brief's two explicit constraints. Checked, and stated exactly: `git diff -U0 | grep '^[+-].*au_theta_dem *='` is **EMPTY**, and so is the `res_carry` form — **no assignment to either changed**. ⚠ The name `au_theta_dem` *does* appear twice in the diff, and both are benign: it rides along in the long `parameters ... ;` DECLARATION line of `dd_twin/simulation/estimation/supply/parameters.inc`, which row 11.27 edited to insert `au_ces_kl0_nm`; and `pf_gates_twin_report.txt`'s `theta_dem leg (LOCKED at 0)` row re-prints `-0.000e+00` as `0.000e+00` (a sign-of-zero change, same value). The lock's VALUE and its LOCKED status are unchanged.
+3. **The live employment target** (`AU_N_HAT` with `au_n_mkt_w = 0.644` READ and `au_n_rw = -0.0159` READ) — what §1.-439 measured as the missing half of the MCE Okun collapse — rides in the same package, its divergent loop now damped by (1) and (2).
+4. **A secant terminal for the forward slack** (row 10.0c): plain iteration on the scalar boundary **stalled at β_w = 0.98** (W1 1.6e-4). The secant closes it in ≤ 40 passes; W1 reads **1.748e-13** against a 1e-8 wall.
+
+📐 **TWO INSTRUMENT DEFECTS PAID ON THE WAY**, both found by measurement, neither by relaxing a wall:
+- `X_AU_DEMREF(-1)` created an **uninitialised Dynare auxiliary** and every config DIVERGED at rung 12. `DEM`/`RW` are now read **contemporaneously and filled one quarter lagged** — same information, no aux.
+- The reference ramp truncated at relres **1.23e-14**, just above row 11.24's 1e-14 floor-stall threshold. The fix is **10.2m-b**: finish the truncated ramp with `pf_solve_pereq`, accepted at the **unchanged 1e-10 wall**. ⛔ The floor was **not** raised — raising it would have moved a wall to fit a result.
+
+✅ **`L96B` — EXIT CONDITION MET (R58), D1–D5 PASS.** Every token freshly written (pilot 07:06, phase 2 08:16, monetary 08:26, E2/E3 08:36, gates 08:46, HY 08:51, BGP 09:09, class table 09:22 — Trap 43 checked by mtime, not by presence):
+- **D1 PASS**, no new regime refusal. **D2′ PASS, 0 implausible.** **D3 PASS — 22 standing, 6 REGAINED** (MCE `eps_g`/exports, `eps_g`/policy rate, `eps_g`/u-gap, `eps_g`/u-rate, `eps_s`/policy rate, `eps_s`/u-rate). **D4** anticipation PASS on the live computed 10-y flag (§1.-438), ordering disclosed. **D5** all walls PASS: W3e true, TIER 1 true in all three regimes.
+- ⭐ **The MCE column moves and nothing else does.** Class-table diff vs `L95C`: **R0 changed 0, HY changed 0, MCE changed 40**. Banded INSIDE: MCE **16/40 → 19/40 (40.0 % → 47.5 %)**, R0 21/40 and HY 18/40 unchanged. This is the signature a regime-local change should have, and it is the reason the package is attributable.
+- ⭐ **The Okun cell the row exists for**: MCE `eps_i` unemployment **+0.1860**, INSIDE its 0.11..0.22 band — the collapse §1.-439 measured is gone.
+- PF gates ALL WALLS PASS (W1 **1.748e-13**); E2/E3 ALL WALLS PASS; phase 2 PASS; BGP WALLS PASS (0.013 / 0.022 / 0.020 %/q); parity T6 PASS.
+- ⚖ Two D3 legs re-enter as **R59 IMMATERIAL** (`eps_tot_perm`/policy rate −0.0677, `eps_wdr`/policy rate −0.0105) — both below 100 % of the nearer band edge, disclosure not kill.
+
+**Re-pins paid (all HAND actions, none done by the battery):** README §6.2 live pin (business inv **−2.1996 → −1.5481**, GDP **−0.5211 → −0.4348**, `L95C`'s values kept as history) ⇒ Check U **PASS**; scoreboard `--repin`; RDP table regenerated ⇒ Check TT **PASS**; Check W **re-frozen at `L96B`** (11 reports). Checks Z (54) and Q (30 hard-stale) are unchanged from `L95C` — the standing by-design pair, no new findings.
+
+⚠ **WHAT THIS DOES NOT SAY.** The MCE column is **forward on every object**; it is **not** thereby *right*. D2's 80 % class-count target is still not met in any regime (47.5 / 52.5 / 45.0 %) and remains a disclosure under R58, and D4's HY reading still sits outside the R0/MCE bracket. "Runs forward" is a wiring claim, verified in the compiled `.mod`; the band counts are the separate, open question.
+
+### 1.-446 ⚖📐⭐⭐ 2026-09-16: [dd-twin] ⚖ **R51's SPIRAL STATE IS RE-PINNED `PRESENT` → `ABSENT` BY ADJUDICATION: ROW 10.2m MOVES THE SAME REAL HOST BACK ACROSS THE SAME EDGE IT CROSSED AT §1.-444, ON A MARGIN OF 0.002. THE CONTROL IS WORKING AS DESIGNED AND IS ALSO TELLING US ITS BAND IS TOO SHARP FOR REAL HOSTS — A DEAD BAND IS FILED FOR THE PRINCIPAL.** Pin `dd_twin/aux/spiral_state_pin.txt`; instrument `dd_twin/probes/pf_phase2_probe.m` (R51, §1.-411; symmetric comparator since `apply_r51b.py`, §1.-445).
+
+📐 **The measurement.** R51 classifies each host by its trend-off drift position `p = (gObs-gR)/(gN-gR)`, `p < 0.45` ⇒ real, and reports the most deeply parked host. Across three consecutive states the **same** host, `AU_IB_NM`, has sat within 0.006 of the 0.15 edge:
+
+| battery | most-parked host | p | margin | STATE |
+|---|---|---|---|---|
+| ≤ `L94A` | `AU_IB_NM` | 0.116591 | −0.033409 | ABSENT |
+| `L95C` (row 11.27, §1.-444) | `AU_IB_NM` | 0.155760 | +0.005760 | PRESENT |
+| `L96B` (row 10.2m) | `AU_IB_NM` | 0.147930 | −0.002070 | ABSENT |
+
+Scratch `pf_phase2_probe` on the `L95C` base plus 10.2m reproduces the move. The **nominal** host `AU_PQ_NM` stays at `p = 1.000` throughout — the classifier's actual spiral signature never moves. So the state flips are a **real host's drift nudged across a sharp edge**, twice, by two unrelated rows (a capital-elasticity change; a forward expectation term), not the disinflation spiral the control exists to catch.
+
+⚖ **The ruling (provisional, within standing authority).** The re-pin is an **adjudication, not a run** — the pin file records it as such, with the attribution inline and both superseded lines retained. A further change of state is **again a STOP**; the pin deliberately keeps the margin so a drift back toward the edge is visible *before* it crosses.
+
+⚖⭐⭐ **FILED FOR THE PRINCIPAL — a dead band for real hosts at the band edge.** The control's own record now shows its failure mode: a host at `p ≈ 0.15` re-classifies on a **0.79 % move**, so the STATE it reports is decided by numerical detail rather than by economics, and each flip costs a battery. ⛔ **I am not changing it** — R51 is a ratchet, and widening a ratchet to stop it firing is exactly the move the ratchet exists to prevent. The question put up is narrow: **should R51 carry a dead band (say |p − 0.15| < 0.01) inside which a REAL host's state is reported but not STOPPED, with the nominal-host signature (`AU_PQ_NM` p) left as a hard STOP either way?** Two flips on the same host in two days is the evidence; the decision is the principal's.
+
+### 1.-445 ✅📐⭐⭐⭐ 2026-09-15: [dd-twin] ✅ **ROWS 11.26 AND 11.27 LAND ON `L95C` (EXIT CONDITION MET): THE WAGE BLOCK READS PRODUCTION's LABOUR-AUGMENTING PRODUCTIVITY TREND (RULING R63), AND THE NON-MINING CES IS NORMALISED AT ITS OWN BASE QUARTER (CAPITAL ELASTICITY 0.498 → 0.35). R51's STATE COMPARATOR IS MADE SYMMETRIC. THE FORWARD WAGE-SLACK PACKAGE (`apply_10_2m.py`) IS UNDER BATTERY `L96A`.** Rows `research/lean/ROW_11.26_11.27.md`; scripts `apply_11_26.py`, `apply_11_27.py`, `apply_r51b.py`; snapshot `snap_11.26_11.27_L95/`; evidence `ROW_11_26_27/`. `dynare/` untouched.
+
+- **`L95A`:** stopped on R51 (attributed at §1.-444 to row 11.27) and Check V (tag added).
+- **`L95B`:** stopped on an INSTRUMENT defect. R51 implemented its pin comparator in the ABSENT branch only, so an adjudicated PRESENT state failed on the SPREAD-wall refusal §1.-411 had already attributed. `apply_r51b.py` applies the same comparator in the PRESENT branch: match ⇒ disclosure, mismatch ⇒ STOP.
+- ✅ **`L95C`:**
+  - D1–D5 PASS; D2′ 0 implausible; D3 26 standing (unchanged).
+  - PF gates ALL WALLS PASS (W1 1.0e-13); E2/E3 PASS with live 10-y anticipation; phase 2 PASS; BGP PASS; T6 PASS.
+  - Class moves vs `L94A` < 3 %, except a disclosed HY `eps_s/imports` lobe crossing (class SPLIT).
+- **Re-pins:** Check U (8 + README §6.2 + RDP twin parameter count; the production count over-edited and restored after Check I fired), scoreboard, RDP table (TT). Check W re-freeze deferred to the final state.
+- **Next:** `L96A`, the MCE forward wage-slack package (10.2 + 10.2r + the live employment target + 10.0c's secant terminal), smoked on scratch with every PF wall passing.
+
+### 1.-444 ⚖📐⭐⭐ 2026-09-15: [dd-twin] ⚖ **R51's SPIRAL-STATE STOP ON `L95A` IS ADJUDICATED BY MEASUREMENT: ROW 11.27's CES NORMALISATION NUDGES A REAL HOST's TREND-OFF DRIFT 0.006 PAST THE BAND EDGE; IT IS NOT THE DISINFLATION SPIRAL. RE-PINNED; FULL RE-RUN `L95B` LAUNCHED.** Battery `L95A` (rows 11.26 + 11.27): PF phase 2 FAIL on R51 only, so the PF battery aborted and D1 read a KILL; PILOT, BGP, parity T6 (4.5e-05), class table and D2′/D3 passed. Evidence `research/ecb_ladder_2026-09-02/ROW_11_26_27/`.
+
+- 📐 **Attribution** (scratch clones, pilot + phase 2 each):
+  - base `L94A`: `AU_IB_NM` p = 0.11659, ABSENT;
+  - **11.26 alone: p = 0.14468, ABSENT**, phase 2 PASS;
+  - **11.27 alone: p = 0.15567, PRESENT**;
+  - both (`L95A`): 0.15576, PRESENT.
+- The nominal host `AU_PQ_NM` stays at p = 1.000. The flip is the REAL investment host's trend-off drift moving 15.6 % toward the nominal rate after the sector capital elasticity falls 0.498 → 0.35. That is a real-block drift shift, not the parked nominal drift the band control exists for.
+- ⚖ **Re-pinned** `spiral_state_pin.txt`: STATE PRESENT, AU_IB_NM 0.155760, margin +0.005760, with the superseded row kept as a comment and this attribution. R51's rule is kept exactly: a further change of state (including a move back across the edge) is again a STOP.
+- **Also fixed on `L95A`:** Check V FAIL (the new `au_ces_kl0_nm` had no provenance tag). `apply_11_27.py` now prints it DERIVED in the supply block report.
+
+### 1.-443 ⚖⭐⭐⭐ 2026-09-15: [dd-twin] ⚖ **PRINCIPAL RULING R63 — §1.-200(5) IS REOPENED: THE TWIN's WAGE BLOCK MAY BE RE-BASED ON A LABOUR-AUGMENTING EFFICIENCY TREND IN PLACE OF `AU_PROD_TR`.** Answer to §1.-442's question, given by the principal in session ("Reopen it"), after the options "keep it closed" and "scope it to MCE only" were offered.
+
+- **Licenses:** re-basing `AU_RW_L`, `AU_PIW_GAP` and `au_w_prod_sr·diff(·)` (and the price target's ULC term, which reads the same productivity object) on the twin's labour-augmenting efficiency trend (`AU_EFF_L`, production's `dln_lambdaN` analogue), in all regimes. Then a re-attempt of 11.1m + 10.2 with the recipe in `ROW_11_1m/`.
+- **Does not license:** any other closed item, any wall, tolerance or band move; coefficient values stay production's, READ. R0/HY wage and price responses will move; that is disclosed, not avoided.
+- **Supersedes:** §1.-200(5)'s closure, §1.-307's "the object substitution stays closed", and the coverage-map verdicts on `ln_lambdaN`/`dln_lambdaN`/`dln_prod` (restated when the row lands). Reversal: a register entry.
+
+### 1.-442 📐⚖⭐⭐⭐ 2026-09-15: [dd-twin] ⚖ **THE LAST WALL BEFORE FORWARD WAGE SLACK UNDER MCE IS A WAGE-LEVEL OBJECT THAT SITS ON A CLOSED SUBSTITUTION — FILED FOR THE PRINCIPAL, NOT REOPENED.** Row `research/lean/ROW_11.1m.md` (11.26 M1–M2); evidence `ROW_11_1m/` (production REGIME=1 from a scratch copy; `dynare/` untouched). No model change; the MCE of record stays `L94A`.
+
+- 📐 **M1.** Under the permanent commodity shock (Q190) the full scratch recipe's employment-target growth is **7.8e-6/q and rising**; production R1's is **3.2e-6, flat**.
+  - Production holds its target by offsetting the demand-gap leg (+0.0155 %) with its **real-wage leg (−0.0209 %)** on a real product wage **+1.31 % permanent** (nominal wages +1.41 %).
+  - The twin's real-wage leg is −0.0032 % because its real wage (+0.31 %) and nominal wage (+0.77 %) **fall back** after Q160.
+- 📐 **M2.** Reading the leg on production's object (`AU_RW_L + AU_PROD_TR`, capital deepening removed) moves W3e **8.6e-2 → 6.0e-2**, still above 5e-2. The twin's nominal wage level itself does not hold (+0.70 → +0.59 %).
+- ⚖ **The owner is the wage block's productivity basis.** The twin uses `AU_PROD_TR` (trend output per worker, including capital deepening) where production uses `dln_lambdaN` (labour-augmenting technology). That substitution is **settled** (§1.-200(5); §1.-307 row 2.7; coverage-map `ln_lambdaN`/`dln_lambdaN`/`dln_prod` SUBST, "would re-litigate a settled substitution").
+- **PRINCIPAL QUESTION.** To carry production REGIME=1's forward wage slack, may the wage block (`AU_RW_L`, `AU_PIW_GAP`, `au_w_prod_sr`) be re-based on a labour-augmenting efficiency trend (the twin's `AU_EFF_L`) instead of `AU_PROD_TR`, reopening §1.-200(5)?
+  - **If yes:** build, smoke on scratch, battery, then re-attempt 11.1m + 10.2 with the recipe archived in `ROW_11_1m/`.
+  - **If no:** forward wage slack stays VAR-based and is disclosed as the one REGIME=1 object not carried, with this cause.
+
+### 1.-441 📐⭐⭐⭐ 2026-09-15: [dd-twin] 📐 **FORWARD WAGE SLACK UNDER MCE IS ONE WALL AWAY. WITH PRODUCTION's LIVE EMPLOYMENT TARGET (MARKET-SHARE WEIGHTED, WITH ITS REAL-WAGE LEG) AND A NORMALISED NON-MINING CES, THE TWIN's MCE MONETARY RESPONSE REPRODUCES PRODUCTION REGIME=1's SHAPE AND EVERY TRANSITORY WALL PASSES; ONLY W3e FAILS, ON THE EMPLOYMENT TARGET's DRIFT UNDER A PERMANENT COMMODITY SHOCK. NOTHING LANDED (SCRATCH; STOP RULE).** Row `research/lean/ROW_11.1m.md` (11.25 M1–M6); evidence `ROW_11_1m/` (26 files, incl. production REGIME=1 run from a scratch copy of `dynare/`; `dynare/` untouched). Ledger 11.25.
+
+- 📐 **Production R1's own paths (M3)** on `eps_i`: u +0.26 @Q8–12 → ≈0 @Q20; wage level −1.34 % @Q12 → **+0.65 % @Q40** (an overshoot of its own); capital −0.70 % → +0.24 % @Q200.
+- 📐 **Investment is faithful (M4).** An open-loop user-cost impulse, normalised for the twin's `sigma/uc_ss` form against production's `/100` fraction (÷40.4): investment −0.184 vs −0.142 %; capital identical at Q40/Q80.
+- ⭐ **The non-mining CES is un-normalised (M5)** [stated, `build_dbase.m` "declining to make [a normalisation choice]"]. At launch x0 = −0.709 the capital elasticity is **0.498** where production's normalised CES gives α = 0.35. Normalising it (scratch) lets W2 pass on the 11.1m build.
+- 📐 **The wall is valid (M6).** Production R1's own W3e analogue under the permanent ToT shock: employment PAC expectation **1.56e-2** (all hosts < 5e-2).
+- Adding production's `a_n_rw·ln_rw_level` leg (READ −0.0159) gives the closest MCE `eps_i` yet:
+  - u +0.175; wages −1.11 → +0.44 → +0.02 %; capital back to −0.02 @Q200;
+  - consumption @Q190 1e-4 %; W1 1.2e-13; W2 PASS.
+  - ⛔ **W3e 8.6e-2**: the employment target's growth @Q190 is still rising under the permanent shock.
+- ⚖ **Stop rule reached for row 11.25** (build = CES normalisation, fix = real-wage leg). Next: decompose that permanent-shock drift, twin vs production, before any further port.
+- **The MCE of record is unchanged from `L94A`; the human commits.**
+
+### 1.-440 ✅⭐⭐⭐ 2026-09-15: [dd-twin] ✅✅ **ROW 10.4 LANDS ON ITS THIRD ATTEMPT: THE MCE REGIME OF RECORD NOW RUNS THE 10-YEAR RATE AND UIP FORWARD, AS PRODUCTION's REGIME=1 DOES, AND THE THREE-REGIME EXIT CONDITION HOLDS. THE LIVE 10-YEAR ANTICIPATION FLAG IS TRUE IN THE MODEL OF RECORD FOR THE FIRST TIME. ONE PRODUCTION FORWARD OBJECT REMAINS BACKWARD — WAGE SLACK — WITH ITS BLOCKER MEASURED.** Battery **`L94A`** (`EXIT CONDITION MET (R58) -- D1-D5 PASS`; `mod_sha1 999d4269b5a6`). Row `research/lean/ROW_7.5i_10.4.md` (L94A section); script `apply_10_4.py` unchanged; evidence `ROW_10_4_L94A/`. Declaration Amendment 4. Check W re-frozen on `L94A`. `dynare/` clean.
+
+- **Why it lands now.**
+  - L86A's W1/W3e failures were the lead-auxiliary terminal copying the guess: fixed by row 7.5(i), §1.-437.
+  - L92A's D2′ kill (MCE `eps_tot_perm/gdp` 3.15×) was the trade targets' cyclical FX proxy: fixed by row 3.5, §1.-439.
+  - Row 3.5's MCE-with-FIN seed needed the floor-stall rule (row 11.24).
+- ✅ **`L94A`.**
+  - Compiled MCE of record Form-A with forward UIP (Check MF PASS).
+  - R0 **0** and HY **0** class cells changed; MCE 32 moved.
+  - D1–D5 PASS; D2′ 0 implausible; D3 PASS (1 regained, 1 R59 immaterial).
+  - PF gates ALL WALLS PASS (W1 1.8e-13, W3e True); E2/E3 ALL WALLS PASS.
+  - **The live 10-y anticipation flag is `true`.**
+  - MCE `eps_tot_perm/gdp` **+0.576 (1.65×)**; MCE `eps_i` GDP −0.519, business investment −2.146, RER −1.003, 10-y +0.482.
+- **Re-pins:** README §6.2; scoreboard; RDP table (TT PASS); **Check W re-frozen on L94A** (PASS). Guard sweep: Z and Q only.
+- ⚖ **What remains open.**
+  - Forward wage slack (production `pv_u_gap_mce`), row 10.2. Its blocker is measured (§1.-439, `ROW_11.1m.md`): the MCE Okun collapse needs production's live employment target, and that target turns a transitory shock into a divergent loop (live target × Taylor unemployment leg; row 11.25 M1–M2).
+  - A second, independent object: the forward PV's pricing of the unemployment undershoot.
+- **The human commits.**
+
+### 1.-439 ✅📐⚖⭐⭐⭐ 2026-09-15: [dd-twin] ✅ **ROW 10.4's BLOCKER IS FOUND AND REMOVED: THE TWIN's EXPORT AND IMPORT TARGETS READ THE CYCLICAL EXCHANGE-RATE GAP WHERE PRODUCTION READS PRICE-COMPETITIVENESS LEVELS, SO A PERMANENT TERMS-OF-TRADE GAIN NEVER CROWDED OUT TRADE. ROW 3.5 (PARKED SINCE §1.-322) LANDS WITH ITS IMPORT TWIN AND THE FLOOR-STALL RULE, THE EXIT CONDITION HOLDS, AND THE POLICY RATE's CLASS SIGN COMES BACK. THE FORWARD WAGE PV's BLOCKER IS ALSO MEASURED: THE MCE OKUN RATIO — AND BEHIND IT A DIVERGENT CAPITAL LOOP.** Battery **`L93A`** (`EXIT CONDITION MET (R58)`; `mod_sha1 999d4269b5a6`, endo 390, param 735). Rows `research/lean/ROW_11.20.md`, `ROW_3.5_11.24.md`, `ROW_11.1m.md`. Scripts `apply_3_5.py` (21 anchors), `apply_11_24.py`. Snapshot `snap_3.5_L93/`. Evidence `ROW_11_20/` (production decompositions at REGIME=0, restored) and `ROW_11_1m/` (scratch). Row 10.4 re-land battery `L94A` launched.
+
+- 📐 **11.20: the policy rate's long-run sign after a permanent ToT gain.**
+  - Production parks +0.144 pp ann because `100·u_gap` parks at −0.058; the twin parks −0.047 because its u gap parks +0.019.
+  - Employment host arithmetic (`au_n_ygap_sr·DEM/ecm` = −0.031 vs −0.029 measured) traces that to the non-mining demand gap: twin **+0.395 % vs production +0.018 %**.
+  - Two leg decompositions, each closing to the solved level exactly, put the difference in **non-resource exports (+0.13)** and **import substitution (+0.13)**.
+  - The equations show why [stated]: production's `ln_x_eq`/`ln_m_ne_eq`/`ln_m_e_eq` read `(pcm_aud_level − pQ_level_nm_cyc)/100` and `(p_M_*_level − pQ_level_nm)/100`, which carry `s_bar`. The twin read `gamma_*_w·AU_S_GAP`, which parks near zero under a permanent shock.
+- ✅ **3.5 + 3.5m (`L93A`).**
+  - Targets now read `au_gamma_x·AU_RER_PQ_GAP` and `w_m_ne·gamma_m_pne·AU_RPM_NE_GAP + w_m_e·gamma_m_pe·AU_RPM_E_GAP`, all coefficients READ, with visible `/100` bridges.
+  - ⚠ The first build aborted: `dyn_ols` cannot parse `param*(expr)/100`, so the levels are named states.
+  - R0 `eps_tot_perm`: exports −0.65 @Q20 (production −0.64), imports +0.79 (+0.69), GDP −0.14 (−0.11).
+  - Scoreboard: D1–D5 PASS; D2′ 0 implausible; **2×-edge cleared 3** (`eps_tot_perm/gdp` in all regimes); **D3 regained 6**, incl. `eps_tot_perm/policy_rate` in R0 and MCE. New disagreements are R59 immaterial / R50 lobe.
+  - Class counts 21/16/18 of 40 (was 20/17/15).
+  - Park ground re-checked: §1.-322's "the twin's RER is wrong-signed there" no longer holds after rows 8.4/8.5. Provisional autonomous decision, reversible by a register entry.
+- ✅ **11.24:** measured as the prerequisite of the port's MCE-with-FIN 2T seed (NON-CONVERGED at relres 1.1e-15 without it; solved with it).
+- 📐 **The forward wage PV's blocker (row 10.2), measured (scratch, no battery).**
+  - MCE Okun ratio: the twin's MCE u gap is +0.058 against R0's +0.16 on the same GDP trough; production holds 0.48–0.52 in every regime.
+  - The employment target is identical across regimes. R0's VAR expectation overshoots it; MCE tracks it; and the target reads the damped proxy `AU_YHAT_NM` where production's live `n_hat` reads `yhat_nm_dem/w_qn_nm` (~5× larger).
+  - **11.1m** (the live target, referenced with R62's device) gives u **+0.291 @Q9** against production R1's +0.288, and wages FALL.
+  - ⛔ But PF wall **W2 fails**: after a transitory tightening, non-mining capital falls without end (−0.83 % @Q200), so potential falls, the demand gap turns positive, the employment target rises and the policy rate is held up (+0.04) — a divergent supply-side loop. Filed as **row 11.25**; 10.2 and 11.1m wait on it.
+  - ⚠ A lagged exogenous (`X(-1)`) became an uninitialised auxiliary and diverged every configuration: read contemporaneously, filled one quarter lagged.
+- **Re-pins paid:**
+  - Check U: 8 claims + README §6.2.
+  - Scoreboard `--repin`; RDP table regenerated (TT PASS).
+  - Check R: 4 historical proxy-name mentions pinned.
+  - Coverage map `ln_x_eq`/`ln_m_ne_eq` SUBST → PARTIAL.
+  - Ledger 3.4 closed on this battery.
+  - Guard sweep: Z (59 → 53), Q (32 → 30) and W (deferred re-freeze) fail.
+- **The human commits.**
+
+### 1.-438 ⚖📐⭐⭐ 2026-09-15: [dd-twin] ⚖ **DECLARATION AMENDMENT 3 — THE THREE-REGIME DECLARATION STANDS ON `L92R` (EXIT CONDITION MET, R58), THE PARITY RECORD IS RE-FROZEN THERE, AND THE MCE COLUMN's TWO REMAINING DEVIATIONS FROM PRODUCTION REGIME=1 NOW CARRY MEASURED CAUSES. ONE SCOREBOARD LINE WAS PRINTING A TYPED NUMBER AS A MEASUREMENT.** Declaration `research/dd_twin_three_regime_2026-09-14/PRODUCTION_READY_DECLARATION_v2.md` Amendment 3; `dd_twin/parity/frozen_parity_record/MANIFEST.txt` (`--refreeze`, Check W PASS); `dd_twin/aux/check_three_regime.py` (selftest 19/19); `documentation/rdp/sections/S11_properties.tex` (twin paragraph); ledger 12.3. `dynare/` untouched.
+
+- **L92R D-lines:** D1 PASS; D2′ PASS (0 implausible); D3 PASS (26 standing, the same set as L91A); D4 PASS; D5 PASS (W3e True); D6 disclosed (20/17/15 of 40).
+- ⛔ **Instrument defect found and fixed (disclosure print only):** D4's "measured: 10-y impact 0.4020 -> 0.2915" was regex-parsed from a TYPED literal in `pf_e2_e3.m:338` (the 2026-08-22 rb3a design statement). It printed identically at every battery. The scoreboard now prints pf_e2_e3's computed flag: **`false` in the MCE of record** (`true` at L92A with FIN on) and labels the literal as history. D4's verdict is unchanged; it rests on the E2/E3 walls (consumption anticipation, E3c), and the banner's "10-y and FX impacts" was never what it tested. The class of [[feedback_verifier_four_reads_2026_09_08]].
+- **Check W:** re-frozen on L92R. Drift before re-freeze: rb3a (7.5(i)'s real change to the FIN-ON legs) and cutover_package (trap 43: its pilot leg read L92A's PF report; the pilot was re-run first and the drift cleared).
+- **RDP S11:** the twin paragraph stated the retired 80 % exit test; it now states R58 and what the MCE column carries forward, with both deviations' causes in words (no typed number; Checks P, I, TT PASS).
+- **Guard sweep after re-pins:** only Checks Z and Q fail, both by design.
+- ⚖ **For the principal (nothing blocks):** rows 11.20 (the long-run policy response to a permanent terms-of-trade gain) and 11.1/11.18 (monetary unemployment scale and persistence) are the programme's route to a fully forward MCE. `apply_10_4.py` and `apply_10_2r.py` are ready to re-land on top of them.
+
+### 1.-437 ✅⛔⚖📐⭐⭐⭐ 2026-09-15: [dd-twin] ✅ **ROW 7.5(i) LANDS: THE LEAD AUXILIARIES' TERMINAL WAS COPYING THE GUESS, AND A SOLVED ONE-STEP FIXED POINT FIXES BOTH WALLS THAT REVERTED ROW 10.4. BUT 10.4 REVERTS AGAIN AND 10.2 DOES NOT LAND: ONCE THE HARNESS IS RIGHT, EACH FORWARD OBJECT FAITHFULLY EXPOSES AN UPSTREAM TWIN RESPONSE THAT IS WRONG — THE LONG-RUN POLICY RATE AFTER A TERMS-OF-TRADE GAIN (10.4) AND THE SIZE AND SHAPE OF MONETARY UNEMPLOYMENT (10.2).** Batteries **`L92A`** (7.5(i) + 10.4, `NO KILL`, D2′ 1 implausible) and **`L92R`** (7.5(i) alone, **`EXIT CONDITION MET (R58) -- D1-D5 PASS`**). Rows `research/lean/ROW_7.5i_10.4.md`, `research/lean/ROW_10.2r.md`. Scripts `apply_7_5i.py` (landed), `apply_10_4.py` (unchanged, reverted), `apply_10_2.py` (re-anchored below 9.2), `apply_10_2r.py` (built, scratch only). Evidence `ROW_7_5i_smoke/`, `ROW_7_5i_10_4_L92A/`, `ROW_10_2r/`. Ruling **R62** (provisional, the principal's 2026-09-15 instruction to decide autonomously). `dynare/` untouched.
+
+- ✅ **7.5(i), measured first on scratch.** `pf_solve_twin.m`'s pre-registered FLAT rule set every `AUX_ENDO_LEAD_*` terminal to the led variable's column T+1, which sim1 never solves, so it held **the guess's value** [stated].
+  - The new default `'fp'` sets `AU_I_GAP(T+1)` = solved `AU_I_GAP(T)` and gives every lead auxiliary the same value. It iterates in 10.0b's loop, one Newton step per boundary update, with negative controls exempt.
+  - With FIN on: **W1 8.867e-05 → 1.19e-13**; **W3e `PE_MCE_AU_IB_NM` 0.387 → 5.9e-03**; rb3a **K6 LEG C NaN/false → 3.45e-04/true**.
+  - HY's Q200 hump (TERMINAL-ARTEFACT) becomes an interior +0.129 % @Q129–130, horizon-stable, **PHASE-PROPERTY**.
+  - R0 0 cells moved; HY ≤ 3e-4. `AU_I_GAP` is the only lead-bearing variable outside the PE/PV/aux sets, so no terminal column is left unpinned.
+- ⛔ **10.4 re-land (`L92A`).** Compiled MCE verified Form-A with forward UIP.
+  - Passed: D1/D3/D5; W1, W3e, E2/E3 with controls firing; anticipation (10-y impact 0.4020 → 0.2915 over k).
+  - MCE `eps_i`: GDP −0.37 → −0.63, business investment −0.70 → −2.23, RER −0.63 → −1.00, 10-y +0.21 → +0.48.
+  - **D2′ NOT MET by one cell:** MCE `eps_tot_perm/gdp_pct` **+1.1025 = 3.15×** the far edge 0.35 (fin-OFF +0.9661).
+  - 📐 **Attributed by measurement** (`totattr.m`, same harness, FIN on vs off, reproducing the table to 4 dp). The policy gap parks **lower** in both builds (−0.058/−0.062 pp ann @Q200; the class says rates rise, row 11.20). The perceived-law 10y is inert (+0.000). Form A prices the lower path (−0.062), lifting business investment (+2.61 vs +2.12 %), non-mining capital (+0.09 vs −0.21) and consumption (+0.55 vs +0.41).
+  - **FIN is right and exposes row 11.20.** The 3× rule was not moved after seeing the value (the band's own note calls it a weak comparator).
+  - REVERTED under the stop rule (build L86A + fix 7.5(i)), bytes verified == HEAD. ⚠ `snap_10.4/build_joint_mce.m` predates row 9.2 and was NOT used (`snap_10.4_L92/` from `git show HEAD`).
+- ⚖ **R62 — the parked-gap treatment for the forward wage PV is (b): slack referenced to the no-shock path**, not (a) production's 0.995 anchor as is, and not (c) a faster anchor.
+  - Ground: (a) is measured negative twice (§1.-334, §1.-427); (c) moves a production coefficient 15× in half-life (§1.-339). (b) moves no coefficient and touches neither `theta_dem` nor `res_carry`.
+  - Mechanics: the reference path solved with the drive off is an exact solution of the drive-on model, so a differenced IRF reads production's steady-state-centred object.
+  - Reversal: a register entry.
+- ⛔ **10.2 under R62 (scratch only, no battery).**
+  - It works as a treatment: 2T no-shock max CPI 0.73 %/q (the §1.-427 draft reached 7.8), wage growth 0.90 %/q; reference reproduced to 7.4e-06; PF phase 2 PASS; PF gates ALL WALLS PASS; monetary TIER 1 PASS.
+  - ⛔ **The economics fail:** a 100 bp tightening **raises the nominal wage level +0.25 % @Q20** (VAR PV: −1.19 % @Q12), and the CPI trough shrinks −0.056 → −0.016.
+  - Cause, verified arithmetically: the twin's PF unemployment response is +0.05 pp then about −0.02 pp for ~30 quarters (production R1: **+0.288 pp @Q10**). A forward PV at (1−β_w) = 0.02 nets that to −6.5e-5, and κ_w 289.9 turns it into +0.02 %/q of wages. It is intrinsic to the forward form on this labour response, not the reference.
+  - Reverted under the stop rule. The dependency is the labour-response rows 11.1/11.18.
+  - ⚠ **Correction to §1.-427:** on the 7.5(i)+10.4 base the *unreferenced* PV is bounded at 2T. The ramp's refusal was a harness defect: `pf_solve_pereq` labels floor jitter NON-CONVERGED. Filed as **row 11.24**.
+- **Re-pins / guards (L92R):** scoreboard `--repin` (4 HY values, ≤ 3e-4); RDP table regenerated (stamp only; TT PASS); Check U PASS (no claim moved). The Check W re-freeze follows in the next entry. ⚠ The cutover-package "6 of 8" drift at L92R was trap 43 (its pilot leg read L92A's PF report); the pilot was re-run before freezing.
+- **The MCE of record is unchanged in content from `L91A`:** forward PAC hosts + permanent income; fin-OFF 10y; VAR wage expectations. The two remaining deviations from production REGIME=1 now carry **measured causes** (rows 11.20 and 11.1/11.18) instead of "not required". **The human commits.**
+
 ### 1.-436 ✅⚖⭐⭐⭐ 2026-09-15: [dd-twin] ✅✅ **THE THREE-REGIME dd-TWIN IS DECLARED PRODUCTION-READY UNDER THE PRINCIPAL's STANDARD (R58), ON THE EXIT BATTERY `L91A`; THE PARITY RECORD IS RE-FROZEN AND SEALED AT THAT STATE.** Declaration `research/dd_twin_three_regime_2026-09-14/PRODUCTION_READY_DECLARATION_v2.md` Amendment 2; `dd_twin/parity/frozen_parity_record/MANIFEST.txt` (`--refreeze`, SEALED: yes, Check W PASS); ledger 12.3 amended; pointer appended to `CUTOVER_MEMO_PHASE6.md`. No model change in this entry. `dynare/` clean.
 
 - **D-lines on `L91A`:** D1 PASS; **D2′ PASS (0 implausible)**; D3 PASS; D4 PASS; D5 PASS; D6 DISCLOSED (class count 20/17/15 of 40; parity TIER-1 passes 81).

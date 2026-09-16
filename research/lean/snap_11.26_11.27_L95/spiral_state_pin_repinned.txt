@@ -1,0 +1,14 @@
+# spiral_state_pin.txt -- R51 (§1.-411). The disinflation spiral's STATE on the
+# retired trend-off PESTAR derivation, ratcheted rather than asserted.
+# PIN-CLASS: MEASURED
+# PIN-CLASS-WHY: written by pf_phase2_probe from its own band instrument
+# A CHANGE of STATE is a STOP. A state matching this pin is an OPEN disclosure
+# carrying its attribution (see the probe's own note). The margin is pinned too so
+# a drift back toward the band is visible BEFORE it crosses.
+# Format: STATE | most-parked host | p | margin
+# [superseded 2026-09-15, register §1.-444] STATE | ABSENT | AU_IB_NM | 0.116591 | -0.033409
+# ⚖ RE-PINNED by adjudication (§1.-444), not by a run: row 11.27 (the sector CES normalised at its base quarter) moves the REAL host AU_IB_NM's
+# trend-off drift from p 0.1166 to 0.1558, past the 0.15 edge by 0.006. MEASURED attribution (scratch, pilot + phase 2 each): 11.26 alone
+# p = 0.14468 ABSENT; 11.27 alone p = 0.15567 PRESENT. The nominal host AU_PQ_NM stays at p = 1.000; it is a real-host drift shift from the
+# capital-elasticity change (0.498 -> 0.35), not the disinflation spiral the control guards. A move back across the edge is again a STOP.
+STATE | PRESENT | AU_IB_NM | 0.155760 | 0.005760

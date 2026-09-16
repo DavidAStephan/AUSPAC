@@ -1,6 +1,6 @@
 dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-09-15 06:45:41
+run stamp: 2026-09-16 08:51:11
 
 BEFORE/ ARCHIVE VINTAGE (READ from before/MANIFEST.txt): vintage: twin endo 373 (aux 66) | exo 122 | param 738 | mod_sha1 737d70bf9331 | repo head 6d567476 (tree dirty) | battery L49A (2026-09-07; row 4b-M1: the FIN-OFF reference at the L49A vintage, so K8's content-identity test compares like with like) | FIN_DEFAULT = false | model/ = the OFF build written by build_joint_mce(struct(fin,false)) explicitly (the working file after a battery is the probe's ON build, written last -- trap recorded 2026-09-02)
 
@@ -18,35 +18,36 @@ BASELINE: the shipped default (res_carry = 'none') — the §1.-101 configuratio
 
 K1 compile: M_.maximum_lead = 1 (preprocessed; must be 1) | orig_maximum_endo_lead = 39
    (predicted H-1 = 39) | AUX_ENDO_LEAD auxiliaries = 38 (predicted H-2 = 38) | maximum_lag
-   1 unchanged : true | endogenous 431 (the OFF-state count is the archive's, see MANIFEST) | AU_I10Y_GAP is eq#73
+   1 unchanged : true | endogenous 435 (the OFF-state count is the archive's, see MANIFEST) | AU_I10Y_GAP is eq#73
    K1 : true
 
-K2 the map, BOTH directions (pf_map_twin): dropped 58 (before 60) | MCE-only 101 (before 64,
+K2 the map, BOTH directions (pf_map_twin): dropped 61 (before 60) | MCE-only 105 (before 64,
    predicted before + 38 lead auxiliaries = 102) | PE states 6 (before 6) | auxiliaries
    reconstructed 64 (lead auxiliaries are NOT reconstructable from history — non-finite
    beyond `last` — and are skipped, correctly: a lead auxiliary's INITIAL column is never read)
    K2 : false
 
-K3 the seed solve, ramped to 2T = 400: converged true (54 iter, final rung), stopping rule
-   dynatol.f 6.768e-11, absolute 7.276e-12, CORRECTNESS relres 7.361e-16 on AU_I10Y_GAP @Q324 (wall 1e-10) : true
+K3 the seed solve, ramped to 2T = 400: converged true (3 iter, final rung), stopping rule
+   dynatol.f 6.625e-11, absolute 1.455e-11, CORRECTNESS relres 1.294e-15 on AU_HH_YPOT @Q360 (wall 1e-10) : true
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
-   converged true in 2 iterations (before: 2), last move 3.6e-09 (before ?), contraction
+   converged true in 2 iterations (before: 2), last move 9.5e-06 (before ?), contraction
    modulus ~NaN (before ~0.58) | fixed-point solve: absolute 1.455e-11 (before 1.455e-11),
-   CORRECTNESS relres 1.266e-15 (before 1.135e-15; wall 1e-10) : true
-   moves: 9.9e-01 3.6e-09
+   CORRECTNESS relres 1.244e-15 (before 1.135e-15; wall 1e-10) : true
+   moves: 9.9e-01 9.5e-06
    K4 : true   (P-H2: iterations within +-2 of 2 AND modulus within 0.05 of 0.58 : false)
 
-K5 LEG B at T = 200: no-shock converged true (8 iter) relres 6.444e-16 | shocked true (39 iter) relres
-   6.882e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
-   relres 1.926e-03 FIRES : true
+K5 LEG B at T = 200: no-shock converged true (3 iter) relres 1.257e-15 | shocked true (3 iter) relres
+   6.896e-16 (wall 1e-10; before 4.31e-16 / 8.78e-11, 7 / 4 iter) | NEGATIVE CONTROL cold maxit-3:
+   relres 9.453e-04 FIRES : true
    K5 : true
 
 K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, consumption IRF
-   worst relative difference NaN (wall 1e-3 UNWIDENED; before 5.820e-10) : false, worst at Q0
+   worst relative difference 8.084e-04 (wall 1e-3 UNWIDENED; before 5.820e-10) : true, worst at Q100
+   profile every 10th quarter: Q10 3.54e-05 Q20 3.54e-05 Q30 4.15e-05 Q40 5.87e-05 Q50 8.19e-05 Q60 1.11e-04 Q70 1.50e-04 Q80 2.03e-04 Q90 2.74e-04 Q100 3.70e-04
    REPORTED, NOT WALLED (no negative control exists for these yet): the same read on the
-   10y IRF = NaN and on s_gap = NaN
-   K6 : false
+   10y IRF = 3.162e-04 and on s_gap = 2.499e-04
+   K6 : true
 
    ⚠⚠ §1.-101's ATTRIBUTION OF THIS KILL IS REFUTED (§1.-108, rule DECISION_RULE_REOPEN.md).
    It read "a DRIFTING POLICY GAP meeting ANY constant terminal continuation" (D1/D3). §1.-105
@@ -63,22 +64,22 @@ K6 LEG C (production's G3 form): T = 200 vs 400 over the first 100 quarters, con
 
 THE OBJECT — +100bp dated at quarter k, announced Q1 (E3 construction), T = 200:
    IMPACT (Q1)                   k=1        k=4        k=8       k=12       k=16
-   i_10y pp ann (x4)         +0.4818    +0.4659    +0.4408    +0.4111    +0.3764
-   s_gap %                   -0.3023    -0.2317    -0.1625    -0.1138    -0.0792
-   ln_C %                    -0.1132    -0.0679    -0.0515    -0.0442    -0.0398
+   i_10y pp ann (x4)         +0.3782    +0.3578    +0.3329    +0.3079    +0.2809
+   s_gap %                   -0.2882    -0.2195    -0.1530    -0.1066    -0.0742
+   ln_C %                    -0.0997    -0.0551    -0.0395    -0.0329    -0.0293
    before (perceived-AR 10y): i_10y +0.5149 then EXACTLY 0 for k>1; s_gap -0.0438 then 0.
    production R1 10y impact declines 0.2755 -> 0.1478 over the same ladder (comparator).
    PEAK Q1-60                    k=1        k=4        k=8       k=12       k=16
-   i_10y pp ann (x4)         +0.4818    +0.4823    +0.4837    +0.4859    +0.4875
-   s_gap %                   -1.0011    -1.1001    -1.1319    -1.1327    -1.1435
+   i_10y pp ann (x4)         +0.3782    +0.3668    +0.3589    +0.3579    +0.3613
+   s_gap %                   -0.8666    -0.9500    -0.9195    -0.8171    -0.7818
    P-E2 (10y/s_gap impacts NONZERO for k>1 and the 10y impact DECLINES in k) : true
-   P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : true (+0.4818)
+   P-E1 (k=1 10y impact FALLS from +0.5149 toward the certified +0.2753) : true (+0.3782)
    §11.1 ruled property — the 10y RISES on a tightening (impact AND peak > 0) : true
    fx_ok preview (R10-P §1.-319: production's window form + peak<0 + positives
    confined to Q1) — s_gap over Q1-12 on the k=1 shock : true (walled in §6.2)
    strict all(dS1(1:12)<=0) [diagnostic, not gating] : true
 
-B7 RESTORE: consumption_joint_mce.mod left in the PF-of-record fin-OFF form (row 4a-B7)
+B7 RESTORE: consumption_joint_mce.mod left in the PF-of-record Form-A form (row 4a-B7; form READ from FIN_DEFAULT at row 10.4)
 
 NEXT RUNGS (run by their own runners, diffed against before/): K7 = run_pf_battery,
 K8 = run_gate_only + run_parity content-identical.

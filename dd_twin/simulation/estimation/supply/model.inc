@@ -19,6 +19,9 @@ AU_YSTAR_L = AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(au_ces_al
 [name='AU_PROD_TR']
 AU_PROD_TR = AU_YSTAR_L-AU_NSTAR_L;
 
+[name='AU_PROD_LAB']
+AU_PROD_LAB = AU_EFF_L+AU_LSUP_L-AU_NSUP_L;
+
 [name='AU_U_GAP']
 AU_U_GAP = 100*(au_phi_lfp*AU_LFP_GAP-AU_N_LEVEL)+res_AU_U_GAP;
 
@@ -38,7 +41,7 @@ AU_WDR_DD = AU_WDR_DD(-1)+diff(AU_WDR_L)-AU_G_WORLD/100;
 AU_WDR_CAP = au_rho_wdrcap*AU_WDR_CAP(-1)+AU_WDR_DD*(1-au_rho_wdrcap);
 
 [name='AU_QN_NM_L']
-AU_QN_NM_L = AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM)-AU_ELS_L)))+au_kappa_xq*(AU_WDR_DD*(1-au_chi_wdrcap)+AU_WDR_CAP*au_chi_wdrcap);
+AU_QN_NM_L = AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM)-AU_ELS_L-au_ces_kl0_nm)))+au_kappa_xq*(AU_WDR_DD*(1-au_chi_wdrcap)+AU_WDR_CAP*au_chi_wdrcap);
 
 [name='AU_K_DW_G']
 AU_K_DW_G = AU_K_DW_G(-1)*(1-au_delta_h-au_g_y/100)+(diff(log(AU_IH))-au_g_ih/100)*(au_delta_h+au_g_y/100);

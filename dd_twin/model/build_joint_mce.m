@@ -59,7 +59,9 @@ function info = build_joint_mce(opts)
 % auxiliaries (handled in pf_solve_twin). opts.fin overrides FIN_DEFAULT below; the
 % probe runs both settings and asserts the OFF setting is byte-identical to the
 % pre-extension generator.
-FIN_DEFAULT = false;  % OFF until rb3a_probe PASSES (DECISION_RULE §3 K-ladder); flipped only on a recorded PASS
+FIN_DEFAULT = true;   % ⭐ ROW 10.4 (2026-09-14): FIN inside the MCE-of-record -- production REGIME=1 runs pv_i forward; driver §8(4) leaves it to 10.4's
+                      % MEASUREMENT (battery L86A). [superseded] 'OFF until rb3a_probe PASSES': rb3a's standing K0 KILL compares a 2026-08-22 before/
+                      % archive (endo 373) against today's model (388) -- a stale vintage, not a finding about FIN; its K1-K5 FIN legs measured FEASIBLE (§1.-101).
 % ⭐⭐⭐ ANCHOR_DEFAULT — au_omega_pibar = 0 in the FORWARD variant ONLY (2026-08-30).
 % ⛔ THIS MAKES THE FORWARD TWIN DELIBERATELY DIFFER FROM PRODUCTION ON ONE COEFFICIENT, and
 % it is the principal's call, recorded in PREREG_PF_ANCHOR_OMEGA0.md, not assumed here.
@@ -284,6 +286,35 @@ if fin.on && isfield(fin, 'uipvars')
     neweqs  = [neweqs(:);  fin.uipeqs(:)];
     nrw     = numel(newvars);
 end
+% ---- ROW 10.2 (2026-09-14): WAGE-SLACK PV FORWARD in 'mce' mode -- production REGIME=1's pv_u_gap_mce (au_pac.mod:2701-2703).
+% AU_PV_U is in pv_u_gap units, FRACTION (the literal reads 0.0633*AU_U_GAP(-1)/100), so the PERCENT gap enters with a VISIBLE /100 bridge.
+% rho_pv_anchor is assigned only under production's forward macro branch (absent from model_object.json): READ from its single assignment.
+if pac_on
+    beta_w = PJ.param(find(strcmp({PJ.param.name}, 'beta_w'), 1)).value;
+    assert(isscalar(beta_w) && beta_w > 0 && beta_w < 1, 'build_joint_mce ROW 10.2: beta_w not read');
+    if ~exist('rho_pv_anchor', 'var')
+        tkr2 = regexp(fileread(fullfile(root, '..', 'dynare', 'au_pac.mod')), '(?m)^rho_pv_anchor\s*=\s*([0-9.eE+-]+)\s*;', 'tokens');
+        assert(numel(tkr2) == 1, 'build_joint_mce ROW 10.2: expected ONE rho_pv_anchor assignment in au_pac.mod, found %d', numel(tkr2));
+        rho_pv_anchor = str2double(tkr2{1}{1});
+    end
+    hpu = find(~cellfun(@isempty, regexp(lines, '^\s*AU_PV_U\s*=.*;\s*$', 'once')));
+    assert(numel(hpu) == 1, 'build_joint_mce ROW 10.2: expected exactly one AU_PV_U equation, found %d', numel(hpu));
+    % ⭐ ROW 10.2r (2026-09-15): the slack is REFERENCED to the no-shock path X_AU_UREF (pf_uref_twin), behind the visible switch au_pvu_live.
+    lines{hpu} = sprintf('\tAU_PV_U =  (1-%.16g)*(au_pvu_live*(AU_U_GAP-X_AU_UREF)/100-AU_PV_ANCHOR_U)+%.16g*AU_PV_U(+1);', beta_w, beta_w);
+    newvars = [newvars(:); {'AU_PV_ANCHOR_U'}];
+    neweqs  = [neweqs(:); {sprintf(['\t[blockname='''',name=''AU_PV_ANCHOR_U'']\n\tAU_PV_ANCHOR_U =  %.16g*AU_PV_ANCHOR_U(-1)' ...
+                                    '+(1-%.16g)*au_pvu_live*(AU_U_GAP-X_AU_UREF)/100;\n'], rho_pv_anchor, rho_pv_anchor)}];
+    wagepv_ref = true;
+    % ---- ROW 10.2m (2026-09-15): production's LIVE employment target under MCE (au_pac.mod:2199 n_hat = ... + (yhat_nm_dem/w_qn_nm)*a_n_y
+    % + (ln_rw_level/100)*a_n_rw), referenced like the wage PV (R62), weighted by production's MARKET employment share (its n_hat drives only the
+    % market clone), all READ. Measured need: the MCE Okun ratio was 0.11 vs production 0.48 (§1.-439).
+    hnh = find(~cellfun(@isempty, regexp(lines, '^\s*AU_N_HAT\s*=.*;\s*$', 'once')));
+    assert(numel(hnh) == 1, '11.1m: AU_N_HAT eq count %d', numel(hnh));
+    assert(contains(lines{hnh}, 'AU_YHAT_NM(-1)*au_n_hat_y'), '11.1m: anchor');
+    lines{hnh} = strrep(lines{hnh}, 'AU_YHAT_NM(-1)*au_n_hat_y', 'au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM(-1)-X_AU_DEMREF)/au_w_qn_nm*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))');
+    nlive_ref = true;
+    nrw = numel(newvars);
+end
 txt2 = strjoin(lines, newline);
 % ROW 4c-H1: guarded by nrw > 0 — 'hybrid' mode has an EMPTY newvars/neweqs (E3 above), and
 % `sprintf('\t%s\n', newvars{:})` on an empty cell array is a legal no-op, but
@@ -299,6 +330,28 @@ if nrw > 0
     % PE_MCE_* used but never declared. Test the INSERTED BLOCK, which is what :202 does.
     assert(contains(txt2, vblock), 'build_joint_mce: failed to declare the MCE variables');
     txt2 = regexprep(txt2, 'end;\s*$', [strjoin(neweqs, newline) newline 'end;' newline]);
+end
+
+% ---- ROW 10.2r: declare the reference exogenous and the drive switch (MCE 10.2 builds only); every insertion asserted -------------
+if exist('wagepv_ref', 'var') && wagepv_ref
+    n0 = numel(txt2);
+    txt2 = regexprep(txt2, '^varexo\n', ['varexo' newline sprintf('\tX_AU_UREF\n')], 'once', 'lineanchors');
+    assert(numel(txt2) > n0, 'build_joint_mce ROW 10.2r: varexo X_AU_UREF was not declared');
+    n0 = numel(txt2);
+    txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_pvu_live\n')], 'once', 'lineanchors');
+    assert(numel(txt2) > n0, 'build_joint_mce ROW 10.2r: parameter au_pvu_live was not declared');
+    n0 = numel(txt2);
+    txt2 = regexprep(txt2, '^model;', ['au_pvu_live = 1;   // ROW 10.2r: 1 = the wage-slack PV reads the referenced slack; 0 ONLY inside pf_uref_twin' newline 'model;'], 'once', 'lineanchors');
+    assert(numel(txt2) > n0, 'build_joint_mce ROW 10.2r: au_pvu_live was not assigned');
+    if exist('nlive_ref', 'var') && nlive_ref
+        txt2 = regexprep(txt2, '^varexo\n', ['varexo' newline sprintf('\tX_AU_DEMREF\n\tX_AU_RWREF\n')], 'once', 'lineanchors');
+        a_n_rw = PJ.param(find(strcmp({PJ.param.name}, 'a_n_rw'), 1)).value;
+        txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_rw\n')], 'once', 'lineanchors');
+        txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_nlive\n')], 'once', 'lineanchors');
+        n_mkt_w = PJ.param(find(strcmp({PJ.param.name}, 'share_n_nm'), 1)).value - PJ.param(find(strcmp({PJ.param.name}, 'share_n_nmk'), 1)).value - PJ.param(find(strcmp({PJ.param.name}, 'share_n_ag'), 1)).value;
+        txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_mkt_w\n')], 'once', 'lineanchors');
+        txt2 = regexprep(txt2, '^model;', [sprintf('au_nlive = 1;\nau_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ\nau_n_rw = %.16g;   // production a_n_rw, READ', n_mkt_w, a_n_rw) newline 'model;'], 'once', 'lineanchors');
+    end
 end
 
 % ---- the FORWARD-ONLY anchor override (see ANCHOR_DEFAULT above) --------------------

@@ -1,0 +1,103 @@
+function apply_live_n_target(modpath, root)
+% ⛔ NOT CALLED BY ANY BUILDER SINCE 2026-09-16: row 12.7 was KILLED on L97B (register §1.-450).
+% Kept because its two findings stand (the belief-VAR constraint; build_joint_pf's independent
+% aggregate() call) and because any re-attempt must start from ONE shared implementation.
+% apply_live_n_target -- ROW 12.7 (2026-09-16, register §1.-448): put production's LIVE
+% EMPLOYMENT TARGET into an aggregated joint .mod, in place.
+%
+%   apply_live_n_target(modpath, root)
+%
+% THE OBJECT. Production's employment target (au_pac.mod:2199):
+%     n_hat = rho_n_aux*n_hat(-1) + (yhat_nm_dem/w_qn_nm)*a_n_y + (ln_rw_level/100)*a_n_rw
+%           + a_n_pop*dln_pop_bar(-1)
+% The twin carried only a damped proxy of the second term -- `au_n_hat_y*AU_YHAT_NM(-1)`, the
+% RAW non-mining gap rather than production's demand-determined one over the market share -- and
+% NO real-wage leg at all. Row 10.2m put production's form into build_joint_mce.m, the MCE-ONLY
+% generator, so at L96B the MCE column read the live target and R0 and HY read the proxy.
+%
+% MEASURED NEED (§1.-448, L96B class table):
+%   eps_g/unemployment_gap_pp  band -0.44..-0.19   MCE -0.1123 RIGHT   R0 +0.1584  HY +0.1570 WRONG
+%   eps_g/policy_rate_ann_pp   band +0.22..+0.28   MCE +0.0733 RIGHT   R0 -0.0651  HY -0.0632 WRONG
+% A government spending increase RAISES unemployment and CUTS the policy rate in two of three
+% regimes, and this equation is the only structural difference between the columns.
+%
+% ⛔⭐⭐⭐ WHY THIS IS A SHARED FUNCTION AND NOT INLINE CODE -- MEASURED, ON BATTERY L97A.
+% The first build put the rewrite inline in build_joint.m only. `build_joint_pf.m` calls
+% aggregate() INDEPENDENTLY -- it does NOT read consumption_joint.mod -- so the PF variant kept
+% the proxy and never got the three parameters. The battery died at:
+%     pf_phase0_probe: endogenous sets differ
+% because `AU_RW_L(-1)` creates a lag AUXILIARY in one model and not the other. ⭑ TWO CALL SITES
+% THAT MUST AGREE ARE A DRIFT HAZARD, so there is now ONE implementation and both call it. The
+% generated text is identical by construction rather than by inspection.
+%
+% ⛔ IT CANNOT GO IN blocks/employment.mod. AU_N_HAT is a member of the BELIEF VAR `esat_n`
+% there (employment.mod:179), and a VAR equation's RHS may read only that VAR's own members;
+% AU_YHAT_NM_DEM and AU_RW_L are not members, so the preprocessor refuses the block:
+%     'in Equation AU_N_HAT. A VAR model may not have lagged or leaded exogenous variables'
+% That is correct behaviour. The belief VAR is the EXPECTATION COMPANION -- minted, frozen
+% (h_pac_* literals, Check F, Tier-3 Leg A), deliberately simplified. Its job is to FORECAST
+% this target, not to be it. aggregate() strips every var_model, which is why the live form is
+% legal here and not there.
+%
+% ⚠ UNITS: AU_YHAT_NM_DEM and AU_RW_L are both LOG levels (fraction class), as is the target.
+% Production's /100 bridges its PERCENT ln_rw_level, which the twin does not carry -- so NO
+% bridge belongs here, and adding one would be a 100x error (CLAUDE.md's two unit classes).
+
+assert(nargin == 2, 'apply_live_n_target: (modpath, root) both required');
+assert(isfile(modpath), 'apply_live_n_target: %s does not exist', modpath);
+
+txt = fileread(modpath);
+
+% ---- the two coefficients, READ from the compiled production model, never typed -------------
+PJ    = jsondecode(fileread(fullfile(root, '..', 'dynare', 'aux', 'model_object.json')));
+pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+a_n_rw  = pprod('a_n_rw');
+n_mkt_w = pprod('share_n_nm') - pprod('share_n_nmk') - pprod('share_n_ag');
+% Range-asserted, because a sign flip in a_n_rw would silently turn a real-wage RISE into an
+% employment RISE and every wall in the battery would still pass.
+assert(a_n_rw < 0, ['apply_live_n_target ROW 12.7: production a_n_rw is no longer negative ' ...
+                    '-- re-derive the real-wage leg before porting it']);
+assert(n_mkt_w > 0 && n_mkt_w < 1, ...
+       'apply_live_n_target ROW 12.7: the market employment share is not a share (%g)', n_mkt_w);
+
+% ---- the equation ---------------------------------------------------------------------------
+% ⚠ The anchor is the AGGREGATED spelling. aggregate() re-prints expressions: the block writes
+% `au_n_hat_y*AU_YHAT_NM(-1)` and the joint model carries `AU_YHAT_NM(-1)*au_n_hat_y`.
+anc  = 'AU_YHAT_NM(-1)*au_n_hat_y';
+live = ['au_nlive*au_n_mkt_w*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y' ...
+        '+au_n_rw*AU_RW_L(-1))'];
+nhit = numel(strfind(txt, anc));
+assert(nhit == 1, ['apply_live_n_target ROW 12.7: expected exactly ONE proxy term in %s, ' ...
+                   'found %d. Zero means the target is already live (this ran twice, or the ' ...
+                   'block changed); more than one means the anchor is no longer unique.'], ...
+       modpath, nhit);
+txt = strrep(txt, anc, live);
+
+% ---- the three parameters, declared and assigned ---------------------------------------------
+% au_w_qn_nm is NOT declared here: the supply block already supplies it to every joint model,
+% and re-declaring it would shadow that value (Check D).
+assert(~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_w_qn_nm\s*=', 'once')), ...
+       'apply_live_n_target ROW 12.7: au_w_qn_nm is not assigned by the aggregated model');
+n0  = numel(txt);
+txt = regexprep(txt, '^parameters\n', ...
+                ['parameters' newline sprintf('\tau_nlive\n\tau_n_mkt_w\n\tau_n_rw\n')], ...
+                'once', 'lineanchors');
+assert(numel(txt) > n0, 'apply_live_n_target ROW 12.7: the parameters were not declared');
+asg = sprintf(['au_nlive = 1;   // ROW 12.7: 1 = production''s live employment target; ' ...
+               '0 recovers the retired damped proxy\n' ...
+               'au_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ: ' ...
+               'production''s n_hat drives the MARKET employment clone only\n' ...
+               'au_n_rw = %.16g;   // production a_n_rw, READ\n'], n_mkt_w, a_n_rw);
+n0  = numel(txt);
+txt = regexprep(txt, '^model;', [asg 'model;'], 'once', 'lineanchors');
+assert(numel(txt) > n0, 'apply_live_n_target ROW 12.7: the parameters were not assigned');
+
+fid = fopen(modpath, 'w');
+assert(fid > 0, 'apply_live_n_target: cannot write %s', modpath);
+fwrite(fid, txt);
+fclose(fid);
+
+[~, nm, ext] = fileparts(modpath);
+fprintf('apply_live_n_target ROW 12.7: live employment target applied to %s%s (au_n_mkt_w %.6g, au_n_rw %.6g)\n', ...
+        nm, ext, n_mkt_w, a_n_rw);
+end

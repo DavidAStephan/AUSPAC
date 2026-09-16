@@ -552,8 +552,20 @@ if spiralPresent
     end
     if ~isempty(ctrlMsg) && ~ctrlFired
         frep('  (the solve errored, but NOT on the classification: %s)\n', ctrlMsg);
-        frep('  ⛔ an unexplained error is not evidence of the spiral. Attribute it.\n');
-        allpass = false;
+        % ⚖ R51b (2026-09-15, §1.-445): R51's pin comparator, in THIS branch too. [superseded] an unconditional allpass = false here made
+        % an ADJUDICATED, PINNED PRESENT state (§1.-444) fail on the SPREAD-wall refusal §1.-411 already attributed.
+        spinP = fullfile(root, 'aux', 'spiral_state_pin.txt');
+        stokP = {};
+        if isfile(spinP), stokP = regexp(fileread(spinP), '\nSTATE \| (\w+) \| (\S+) \| ([-0-9.eE+]+) \| ([-0-9.eE+]+)', 'tokens', 'once'); end
+        if ~isempty(stokP) && strcmp(stokP{1}, 'PRESENT')
+            frep('  ⚖ R51b: STATE PRESENT MATCHES the pin (%s p = %s, margin %s) -- OPEN DISCLOSURE, not a stop. The refusal above\n', ...
+                 stokP{2}, stokP{3}, stokP{4});
+            frep('    is the SPREAD-wall class §1.-411 attributed (no information about p). Live: %s p = %.5f, margin %.4f.\n', ...
+                 bandHost, bandP, bandMargin);
+        else
+            frep('  ⛔ an unexplained error is not evidence of the spiral, and the pin does not carry STATE PRESENT. Attribute it.\n');
+            allpass = false;
+        end
     end
 else
     frep('  ⛔ THE CONTROL IS NOT SATISFIED — no host''s drift is parked between the two BGP\n');

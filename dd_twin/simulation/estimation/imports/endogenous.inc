@@ -2,4 +2,6 @@ var
 	AU_IAD_L
 	AU_M
 	AU_M_O
-	AU_PI_M;
+	AU_PI_M
+	AU_RPM_E_GAP
+	AU_RPM_NE_GAP;

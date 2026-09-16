@@ -212,7 +212,7 @@ frep('  W3d3 which FACTOR of the price target does it? (au_pq_ulc = 1, so the ta
 frep('  drift IS d(dlog AU_W) - d(dAU_PROD_TR), up to tw*d(dAU_PQ_HAT) at tw = 0.01)\n');
 frep('    %-16s %-13s %-13s %-13s %s\n', 'factor', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
 iW  = find(strcmp(M_.endo_names, 'AU_W'), 1);
-iPT = find(strcmp(M_.endo_names, 'AU_PROD_TR'), 1);
+iPT = find(strcmp(M_.endo_names, 'AU_PROD_LAB'), 1);   % ROW 11.26: the wage block's productivity object
 iPO = find(strcmp(M_.endo_names, 'AU_PQ_O'), 1);
 iPH = find(strcmp(M_.endo_names, 'AU_PQ_HAT'), 1);
 w3d3 = struct('nm', {}, 'v', {});
@@ -222,7 +222,7 @@ if ~isempty(iW)
 end
 if ~isempty(iPT)
     dp = diff(ooP.endo_simul(iPT, S.mlP+(1:T))) - diff(ooC.endo_simul(iPT, S.mlP+(1:T)));
-    w3d3(end+1) = struct('nm', 'd(dAU_PROD_TR)', 'v', dp);
+    w3d3(end+1) = struct('nm', 'd(dAU_PROD_LAB)', 'v', dp);
 end
 if ~isempty(iPH)
     dh = diff(ooP.endo_simul(iPH, S.mlP+(1:T))) - diff(ooC.endo_simul(iPH, S.mlP+(1:T)));
@@ -545,12 +545,13 @@ frep('    %-34s %-13s %-13s %-13s %s\n', 'channel', 'Q50', 'Q100', 'Q190', 'Q190
 iELS = gi_('AU_ELS_L'); iKBN = gi_('AU_KB_NM'); iWDC = gi_('AU_WDR_CAP'); iWDD = gi_('AU_WDR_DD');
 sg_ = pv_('au_ces_sigma'); al_ = pv_('au_ces_alpha');
 kx_ = pv_('au_kappa_xq');  cw_ = pv_('au_chi_wdrcap');
+k0_ = 0; if any(strcmp(M_.param_names, 'au_ces_kl0_nm')), k0_ = pv_('au_ces_kl0_nm'); end   % ROW 11.27: the normalised sector CES
 rng9 = S.mlP+(1:T);
 elsP = ooP.endo_simul(iELS,rng9); elsC = ooC.endo_simul(iELS,rng9);
 kbnP = log(ooP.endo_simul(iKBN,rng9)); kbnC = log(ooC.endo_simul(iKBN,rng9));
 wdcP = ooP.endo_simul(iWDC,rng9); wdcC = ooC.endo_simul(iWDC,rng9);
 wddP = ooP.endo_simul(iWDD,rng9); wddC = ooC.endo_simul(iWDD,rng9);
-ces9 = @(e,k,wd,wc) e + (sg_/(sg_-1))*log( al_*exp(((sg_-1)/sg_)*(k - e)) + (1-al_) ) ...
+ces9 = @(e,k,wd,wc) e + (sg_/(sg_-1))*log( al_*exp(((sg_-1)/sg_)*(k - e - k0_)) + (1-al_) ) ...
                       + kx_*((1-cw_)*wd + cw_*wc);
 base9 = ces9(elsC,kbnC,wddC,wdcC);
 w9 = {};

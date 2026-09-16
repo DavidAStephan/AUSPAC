@@ -1,9 +1,9 @@
 dd-twin EQUIVALENCE TEST — all ten certified shocks, every leg adjudicated
 driver research/NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md; rule DECISION_RULE_P51.md (pre-registered)
-run stamp: 2026-09-15 07:00:38
+run stamp: 2026-09-16 18:28:09
 
 CERTIFIED ANCHOR: git hash-object dynare/au_pac.mod = 81152876c356c591092d579de017fe671ace2b20 ; ANCHOR HOLDS : true
-TWIN .mod: git hash-object = 57bb2bb247ee0a5f768f15f2233471773f9b55ec
+TWIN .mod: git hash-object = 3c165da3a2f5fe4baadc6faba964770b7bdfa1f5
 
 THE RULED BAND: CERTIFICATE = sign exact & |dq| <= 1 & |ln(twin/cert)| <= 0.0677 (=7 %)
                 DIAGNOSTIC  = sign exact & |dq| <= 8 & |ln(twin/cert)| <= 0.3075 (=36 %) -> NEAR(chain)
@@ -19,25 +19,25 @@ GDP DECOMPOSITION SHARES (launch quarter, twin, used on BOTH sides — disclosed
 EPS_C — household consumption +1% of GDP at peak
 ================================================================================
   certified normalisation : c_gdp_pk -> +1.0000 ; twin instrument res_AU_HH_COR [res]
-  normalisation pass 2: scale +0.0192119 -> achieved +0.99586 (err 0.414 %)
-  normalisation: base(pass1) +52.0511 ; final err 0.414 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_HH_COR
+  normalisation pass 2: scale +0.019208 -> achieved +0.99586 (err 0.414 %)
+  normalisation: base(pass1) +52.0617 ; final err 0.414 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_HH_COR
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
   the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.776937 peak @Q2     +0.824565 @Q2    ok     +0    +0.059   INSIDE
-  consumption_pct                 +1.818182 peak @Q1     +1.941179 @Q1    ok     +0    +0.065   INSIDE
-  business_investment_pct         +0.614997 peak @Q3     +0.659488 @Q3    ok     +0    +0.070   ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
+  gdp_pct                         +0.776937 peak @Q2     +0.824641 @Q2    ok     +0    +0.060   INSIDE
+  consumption_pct                 +1.818182 peak @Q1     +1.940791 @Q1    ok     +0    +0.065   INSIDE
+  business_investment_pct         +0.614997 peak @Q3     +0.661077 @Q3    ok     +0    +0.072   ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
                                    tiers missed 3    : UP-ib_nm (owned by block ib_nm) — companion + speeds + tau_CIT; the §1.-79 D2 
                                       weak-rate-channel debt (plan §1)
-  dwelling_investment_pct         +0.156111 peak @Q1     +0.239853 @Q2    ok     +1    +0.429   ATTRIBUTED(unported:housing) [housing]
+  dwelling_investment_pct         +0.156111 peak @Q1     +0.239849 @Q2    ok     +1    +0.429   ATTRIBUTED(unported:housing) [housing]
                                    tiers missed 3    : UP-housing (owned by block housing) — [RESTATED 2026-08-24, RULING R4-1] speeds 
                                       PAID at P61 (§1.-151). REMAINING: the house-price / IH-deflator legs a_ih_ph, 
                                       a_ih_pnew and c_eg (ex PD-3) — P69's object, and §1.-151 measured they are why 
                                       an appreciation LOWERS production's IH and RAISES the twin's; plus the belief 
                                       COMPANION (P67)
-  govt_consumption_pct            -0.013273 peak @Q59    -0.010883 @Q40   ok     -19   -0.199   ATTRIBUTED(unported:fiscal) [fiscal]
+  govt_consumption_pct            -0.013273 peak @Q59    -0.011332 @Q40   ok     -19   -0.158   ATTRIBUTED(unported:fiscal) [fiscal]
                                    tiers missed 23   : UP-fiscal (owned by block fiscal) — [RESTATED 2026-08-25, CHARTER RESET 
                                       §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD ANYWAY -- a 
                                       Check L blind spot, because L matches PARAMETER NAMES and these were stated as 
@@ -63,37 +63,37 @@ EPS_C — household consumption +1% of GDP at peak
                                       granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and 
                                       the resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's 
                                       withdrawal.
-  govt_investment_pct             -0.014465 peak @Q58    -0.011984 @Q39   ok     -19   -0.188   DEFECT
+  govt_investment_pct             -0.014465 peak @Q58    -0.012492 @Q39   ok     -19   -0.147   DEFECT
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {fiscal}; owned by block fiscal
-  exports_pct                     -0.068112 peak @Q1     -0.067264 @Q1    ok     +0    -0.013   INSIDE
-  imports_pct                     +1.203761 peak @Q1     +1.015199 @Q2    ok     +1    -0.170   ATTRIBUTED(unported:imports) [imports] · NEAR(chain)
+  exports_pct                     -0.068112 peak @Q1     -0.067250 @Q1    ok     +0    -0.013   INSIDE
+  imports_pct                     +1.203761 peak @Q1     +1.014970 @Q2    ok     +1    -0.171   ATTRIBUTED(unported:imports) [imports] · NEAR(chain)
                                    tiers missed 3    : UP-imports (owned by block imports) — [RESTATED 2026-08-24, RULING R4-1] speeds 
                                       PAID at P64 (§1.-154), and AU_M_O now carries the S-gap and output-gap legs at 
                                       production's timing, so 'reads absorption alone' is void. REMAINING: the 5 % 
                                       energy sub-block folded into one series; the q_iad_* within-leg intensities 
                                       absent; the relative import price carried by the AU_S_GAP proxy, not 
                                       p_M_ne_level. Tier 2 struck: the phase is no longer excused
-  unemployment_rate_pp            -0.286678 peak @Q4     -0.331557 @Q4    ok     +0    +0.145   ATTRIBUTED(unported:employment) [employment] · NEAR(chain)
+  unemployment_rate_pp            -0.286678 peak @Q4     -0.331212 @Q4    ok     +0    +0.144   ATTRIBUTED(unported:employment) [employment] · NEAR(chain)
                                    tiers missed 3    : UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — 
                                       [RESTATED 2026-08-24, RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w 
                                       corrected there. REMAINING: the belief COMPANION (P67) and the 
                                       Okun/participation object (C-6) — which §1.-150 measured is reachable only once 
                                       the SUPPLY block's unemployment law ports (P68)
-  unemployment_gap_pp             -0.321826 peak @Q5     -0.331557 @Q4    ok     -1    +0.030   INSIDE
-  cpi_inflation_qtr_pp            +0.000587 peak @Q20    -0.040080 @Q12                         CERT-NEGLIGIBLE
-  cpi_inflation_yy_pp             +0.002283 peak @Q21    -0.143300 @Q13                         CERT-NEGLIGIBLE ⛔ ESCALATED
+  unemployment_gap_pp             -0.321826 peak @Q5     -0.331212 @Q4    ok     -1    +0.029   INSIDE
+  cpi_inflation_qtr_pp            +0.000587 peak @Q20    -0.040205 @Q12                         CERT-NEGLIGIBLE
+  cpi_inflation_yy_pp             +0.002283 peak @Q21    -0.144103 @Q13                         CERT-NEGLIGIBLE ⛔ ESCALATED
   gdp_deflator_inflation_qtr_pp   -0.000763 @Q7         <NULL>                                     NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.061608 @Q11    REPORTED, NOT SCORED
-  policy_rate_ann_pp              +0.182090 peak @Q11    +0.106783 @Q7    ok     -4    -0.534   DEFECT
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.062057 @Q10    REPORTED, NOT SCORED
+  policy_rate_ann_pp              +0.182090 peak @Q11    +0.106520 @Q7    ok     -4    -0.536   DEFECT
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {policy, belief-architecture}; both Taylor inputs INSIDE/negligible, so the 
                                       rule or the perceived law
-  policy_rate_qtr_pp              +0.045522 peak @Q11    +0.026696 @Q7    ok     -4    -0.534   DEFECT
+  policy_rate_qtr_pp              +0.045522 peak @Q11    +0.026630 @Q7    ok     -4    -0.536   DEFECT
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {policy, belief-architecture}; both Taylor inputs INSIDE/negligible, so the 
                                       rule or the perceived law
-  real_exchange_rate_pct          -0.023961 peak @Q12    -0.100583 @Q14   ok     +2    +1.435   ATTRIBUTED(unported:financial) [financial]
+  real_exchange_rate_pct          -0.023961 peak @Q12    -0.100479 @Q14   ok     +2    +1.434   ATTRIBUTED(unported:financial) [financial]
                                    tiers missed 23   : UP-financial (owned by block financial) — [RESTATED 2026-08-25, §1.-169(2) + 
                                       CHARTER RESET §1.-170] ⚠ THE PRIOR GROUND WAS MISDESCRIBED: "FX object (nominal 
                                       TWI, one driver) vs production's real s_gap (C-1)". The certified 
@@ -152,19 +152,17 @@ EPS_S — 10% exchange-rate APPRECIATION
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
   the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
-  gdp_pct                         -1.298211 peak @Q4     -1.518366 @Q5    ok     +1    +0.157   ATTRIBUTED(unported:imports) [imports] · NEAR(chain)
-                                   tiers missed 3    : UP-imports (GDP decomposition at Q4: imports -0.148; exports +0.038; 
-                                      business_investment -0.030; consumption +0.027; dwelling_investment -0.001; 
-                                      govt_consumption -0.000; govt_investment -0.000; ) — [RESTATED 2026-08-24, 
-                                      RULING R4-1] speeds PAID at P64 (§1.-154), and AU_M_O now carries the S-gap and 
-                                      output-gap legs at production's timing, so 'reads absorption alone' is void. 
-                                      REMAINING: the 5 % energy sub-block folded into one series; the q_iad_* 
-                                      within-leg intensities absent; the relative import price carried by the 
-                                      AU_S_GAP proxy, not p_M_ne_level. Tier 2 struck: the phase is no longer excused
-  consumption_pct                 -0.295370 peak @Q6     -0.314135 @Q7    ok     +1    +0.062   INSIDE
-  business_investment_pct         -2.120138 peak @Q6     -2.180615 @Q6    ok     +0    +0.028   INSIDE
-  dwelling_investment_pct         -1.168421 peak @Q4     -1.183958 @Q4    ok     +0    +0.013   INSIDE
-  govt_consumption_pct            +0.079096 peak @Q33    +0.058350 @Q38   ok     +5    -0.304   ATTRIBUTED(unported:fiscal) [fiscal] · NEAR(chain)
+  gdp_pct                         -1.298211 peak @Q4     -1.288484 @Q4    ok     +0    -0.008   INSIDE
+  consumption_pct                 -0.295370 peak @Q6     -0.246833 @Q7    ok     +1    -0.180   ATTRIBUTED(unported:consumption-remainder) [consumption-remainder] · NEAR(chain)
+                                   tiers missed 3    : UP-consumption-remainder (ported block; worst input policy_rate_qtr_pp -> ) — 
+                                      wealth/HtM/DSR/deposit/wage-bill legs (NW-L) (plan §3); the phi_fo mining slice 
+                                      of the P52 income base (owed to port #2). [the live potential-level income leg 
+                                      NW-m PORTED at P52, §1.-141]
+  business_investment_pct         -2.120138 peak @Q6     -1.935615 @Q6    ok     +0    -0.091   ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
+                                   tiers missed 3    : UP-ib_nm (owned by block ib_nm) — companion + speeds + tau_CIT; the §1.-79 D2 
+                                      weak-rate-channel debt (plan §1)
+  dwelling_investment_pct         -1.168421 peak @Q4     -1.129851 @Q4    ok     +0    -0.034   INSIDE
+  govt_consumption_pct            +0.079096 peak @Q33    +0.048919 @Q37   ok     +4    -0.480   ATTRIBUTED(unported:fiscal) [fiscal]
                                    tiers missed 23   : UP-fiscal (owned by block fiscal) — [RESTATED 2026-08-25, CHARTER RESET 
                                       §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD ANYWAY -- a 
                                       Check L blind spot, because L matches PARAMETER NAMES and these were stated as 
@@ -190,42 +188,52 @@ EPS_S — 10% exchange-rate APPRECIATION
                                       granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and 
                                       the resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's 
                                       withdrawal.
-  govt_investment_pct             +0.089961 peak @Q32    +0.065592 @Q37   ok     +5    -0.316   DEFECT
+  govt_investment_pct             +0.089961 peak @Q32    +0.055054 @Q36   ok     +4    -0.491   DEFECT
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {fiscal}; owned by block fiscal
-  exports_pct                     -3.833317 peak @Q4     -3.679715 @Q4    ok     +0    -0.041   INSIDE
-  imports_pct                     +0.703869 peak @Q14    +1.091672 @Q15   ok     +1    +0.439   ATTRIBUTED(unported:imports) [imports]
+  exports_pct                     -3.833317 peak @Q4     -3.472309 @Q3    ok     -1    -0.099   ATTRIBUTED(unported:exports) [exports] · NEAR(chain)
+                                   tiers missed 3    : UP-exports (owned by block exports) — [RESTATED 2026-08-24, RULING R4-1] speeds 
+                                      AND the w_x_res/w_x_ag weights BOTH PAID at P64 (§1.-154) — the row's entire 
+                                      prior basis. REMAINING: [RESTATED 2026-09-03, ladder row 1.7: the clause "farm 
+                                      capacity ln_Q_ag substituted to the world-demand trend (no farm block)" is 
+                                      STALE -- the host now carries production's w_x_ag_val leg on AU_X_AG_USE, 
+                                      supply.mod's port of dln_x_ag_use; what survives is that AU_X_AG_CAP reads 
+                                      AU_ELS_L (aggregate effective labour) where production's dln_x_ag_cap reads 
+                                      farm potential]; price competitiveness carried by the AU_S_GAP proxy, not 
+                                      production's deflator ratio; the IG/k_dw_use/x_res_use/x_ag sub-terms of 
+                                      xdd_absm absent. Tier 2 struck: the phase is no longer excused
+  imports_pct                     +0.703869 peak @Q14    +0.401594 @Q14   ok     +0    -0.561   ATTRIBUTED(unported:imports) [imports]
                                    tiers missed 3    : UP-imports (owned by block imports) — [RESTATED 2026-08-24, RULING R4-1] speeds 
                                       PAID at P64 (§1.-154), and AU_M_O now carries the S-gap and output-gap legs at 
                                       production's timing, so 'reads absorption alone' is void. REMAINING: the 5 % 
                                       energy sub-block folded into one series; the q_iad_* within-leg intensities 
                                       absent; the relative import price carried by the AU_S_GAP proxy, not 
                                       p_M_ne_level. Tier 2 struck: the phase is no longer excused
-  unemployment_rate_pp            +0.569776 peak @Q6     +0.501387 @Q6    ok     +0    -0.128   ATTRIBUTED(unported:employment) [employment] · NEAR(chain)
-                                   tiers missed 3    : UP-employment (inherits gdp_pct (Okun) -> imports) — [RESTATED 2026-08-24, 
-                                      RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. 
-                                      REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — 
-                                      which §1.-150 measured is reachable only once the SUPPLY block's unemployment 
-                                      law ports (P68)
-  unemployment_gap_pp             +0.679263 peak @Q7     +0.501387 @Q6    ok     -1    -0.304   ATTRIBUTED(unported:employment) [employment] · NEAR(chain)
-                                   tiers missed 3    : UP-employment (inherits gdp_pct (Okun) -> imports) — [RESTATED 2026-08-24, 
-                                      RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. 
-                                      REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — 
-                                      which §1.-150 measured is reachable only once the SUPPLY block's unemployment 
-                                      law ports (P68)
-  cpi_inflation_qtr_pp            -0.581605 peak @Q1     -0.583541 @Q1    ok     +0    +0.003   INSIDE
-                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.410009 @Q1     REPORTED, NOT SCORED
-  cpi_inflation_yy_pp             -0.904328 peak @Q3     -0.778475 @Q2    ok     -1    -0.150   DEFECT · NEAR(chain)
+  unemployment_rate_pp            +0.569776 peak @Q6     +0.426281 @Q5    ok     -1    -0.290   ATTRIBUTED(unported:employment) [employment] · NEAR(chain)
+                                   tiers missed 3    : UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — 
+                                      [RESTATED 2026-08-24, RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w 
+                                      corrected there. REMAINING: the belief COMPANION (P67) and the 
+                                      Okun/participation object (C-6) — which §1.-150 measured is reachable only once 
+                                      the SUPPLY block's unemployment law ports (P68)
+  unemployment_gap_pp             +0.679263 peak @Q7     +0.426281 @Q5    ok     -2    -0.466   ATTRIBUTED(unported:employment) [employment]
+                                   tiers missed 23   : UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — 
+                                      [RESTATED 2026-08-24, RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w 
+                                      corrected there. REMAINING: the belief COMPANION (P67) and the 
+                                      Okun/participation object (C-6) — which §1.-150 measured is reachable only once 
+                                      the SUPPLY block's unemployment law ports (P68)
+  cpi_inflation_qtr_pp            -0.581605 peak @Q1     -0.583545 @Q1    ok     +0    +0.003   INSIDE
+                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.410011 @Q1     REPORTED, NOT SCORED
+  cpi_inflation_yy_pp             -0.904328 peak @Q3     -0.778568 @Q2    ok     -1    -0.150   DEFECT · NEAR(chain)
                                    tiers missed 3    : no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; 
                                       owned by block pQ
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.743585 @Q3     REPORTED, NOT SCORED
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.743659 @Q3     REPORTED, NOT SCORED
   gdp_deflator_inflation_qtr_pp   -1.414108 @Q1         <NULL>                                     NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.117486 @Q12    REPORTED, NOT SCORED
-  policy_rate_ann_pp              -0.361490 peak @Q12    -0.205081 @Q9    ok     -3    -0.567   DEFECT
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.114281 @Q12    REPORTED, NOT SCORED
+  policy_rate_ann_pp              -0.361490 peak @Q12    -0.166805 @Q8    ok     -4    -0.773   DEFECT
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
                                       employment
-  policy_rate_qtr_pp              -0.090373 peak @Q12    -0.051270 @Q9    ok     -3    -0.567   DEFECT
+  policy_rate_qtr_pp              -0.090373 peak @Q12    -0.041701 @Q8    ok     -4    -0.773   DEFECT
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
                                       employment
@@ -243,24 +251,24 @@ EPS_PIBAR_AU — inflation target +1pp
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
   the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.572865 peak @Q15    +0.444520 @Q12   ok     -3    -0.254   DEFECT · NEAR(chain)
+  gdp_pct                         +0.572865 peak @Q15    +0.517949 @Q12   ok     -3    -0.101   DEFECT · NEAR(chain)
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
-                                      {exports, imports}; GDP decomposition at Q15: exports -0.187; imports -0.024; 
-                                      consumption -0.014; business_investment -0.009; govt_consumption -0.004; 
+                                      {exports, imports}; GDP decomposition at Q15: exports -0.148; imports -0.013; 
+                                      consumption -0.012; business_investment +0.007; govt_consumption -0.003; 
                                       govt_investment -0.001; dwelling_investment -0.000;
-  consumption_pct                 +0.390528 peak @Q53    +0.190476 @Q42   ok     -11   -0.718   ATTRIBUTED(unported:wages) [wages]
+  consumption_pct                 +0.390528 peak @Q53    +0.216593 @Q43   ok     -10   -0.589   ATTRIBUTED(unported:wages) [wages]
                                    tiers missed 23   : UP-wages (ported block; worst input policy_rate_qtr_pp -> ) — speeds-only port; 
                                       D3 (C-7)
-  business_investment_pct         +5.122021 peak @Q13    +5.534022 @Q11   ok     -2    +0.077   ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
+  business_investment_pct         +5.122021 peak @Q13    +5.644316 @Q11   ok     -2    +0.097   ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
                                    tiers missed 23   : UP-ib_nm (owned by block ib_nm) — companion + speeds + tau_CIT; the §1.-79 D2 
                                       weak-rate-channel debt (plan §1)
-  dwelling_investment_pct         -0.779600 peak @Q5     -0.599643 @Q5    ok     +0    -0.262   ATTRIBUTED(unported:housing) [housing] · NEAR(chain)
+  dwelling_investment_pct         -0.779600 peak @Q5     -0.592028 @Q5    ok     +0    -0.275   ATTRIBUTED(unported:housing) [housing] · NEAR(chain)
                                    tiers missed 3    : UP-housing (owned by block housing) — [RESTATED 2026-08-24, RULING R4-1] speeds 
                                       PAID at P61 (§1.-151). REMAINING: the house-price / IH-deflator legs a_ih_ph, 
                                       a_ih_pnew and c_eg (ex PD-3) — P69's object, and §1.-151 measured they are why 
                                       an appreciation LOWERS production's IH and RAISES the twin's; plus the belief 
                                       COMPANION (P67)
-  govt_consumption_pct            +0.460637 peak @Q33    +0.291164 @Q31   ok     -2    -0.459   ATTRIBUTED(unported:fiscal) [fiscal]
+  govt_consumption_pct            +0.460637 peak @Q33    +0.297514 @Q31   ok     -2    -0.437   ATTRIBUTED(unported:fiscal) [fiscal]
                                    tiers missed 23   : UP-fiscal (owned by block fiscal) — [RESTATED 2026-08-25, CHARTER RESET 
                                       §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD ANYWAY -- a 
                                       Check L blind spot, because L matches PARAMETER NAMES and these were stated as 
@@ -286,46 +294,44 @@ EPS_PIBAR_AU — inflation target +1pp
                                       granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and 
                                       the resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's 
                                       withdrawal.
-  govt_investment_pct             +0.505338 peak @Q31    +0.319978 @Q29   ok     -2    -0.457   DEFECT
+  govt_investment_pct             +0.505338 peak @Q31    +0.327033 @Q29   ok     -2    -0.435   DEFECT
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {fiscal}; owned by block fiscal
-  exports_pct                     +0.542262 peak @Q17    -0.392380 @Q7    MISS   -10   n/a      DEFECT
+  exports_pct                     +0.542262 peak @Q17    -0.290800 @Q7    MISS   -10   n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {exports}; owned by block exports
-  imports_pct                     +1.070425 peak @Q14    +1.226261 @Q12   ok     -2    +0.136   DEFECT · NEAR(chain)
+  imports_pct                     +1.070425 peak @Q14    +1.181401 @Q12   ok     -2    +0.099   DEFECT · NEAR(chain)
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {imports}; owned by block imports
-  unemployment_rate_pp            -0.158014 peak @Q14    -0.104846 @Q10   ok     -4    -0.410   ATTRIBUTED(unported:employment) [employment]
+  unemployment_rate_pp            -0.158014 peak @Q14    -0.114025 @Q10   ok     -4    -0.326   ATTRIBUTED(unported:employment) [employment]
                                    tiers missed 23   : UP-employment (inherits gdp_pct (Okun) -> ) — [RESTATED 2026-08-24, RULING 
                                       R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the 
                                       belief COMPANION (P67) and the Okun/participation object (C-6) — which §1.-150 
                                       measured is reachable only once the SUPPLY block's unemployment law ports (P68)
-  unemployment_gap_pp             -0.200504 peak @Q15    -0.104846 @Q10   ok     -5    -0.648   ATTRIBUTED(unported:employment) [employment]
+  unemployment_gap_pp             -0.200504 peak @Q15    -0.114025 @Q10   ok     -5    -0.564   ATTRIBUTED(unported:employment) [employment]
                                    tiers missed 23   : UP-employment (inherits gdp_pct (Okun) -> ) — [RESTATED 2026-08-24, RULING 
                                       R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the 
                                       belief COMPANION (P67) and the Okun/participation object (C-6) — which §1.-150 
                                       measured is reachable only once the SUPPLY block's unemployment law ports (P68)
-  cpi_inflation_qtr_pp            +0.127103 peak @Q9     +0.068824 @Q10   ok     +1    -0.613   ATTRIBUTED(unported:pQ) [pQ]
+  cpi_inflation_qtr_pp            +0.127103 peak @Q9     +0.068933 @Q10   ok     +1    -0.612   ATTRIBUTED(unported:pQ) [pQ]
                                    tiers missed 3    : UP-pQ (owned by block pQ) — [RESTATED 2026-08-24, RULING R4-1] speeds PAID at 
                                       P58 (§1.-148; the companion half was already paid at §1.-97/-98). REMAINING: 
                                       a_pQ_GST, theta_rer (needs a de-drifted VA price — the §1.-63 class), 
                                       rho_pQ_aux, and D3 the nominal near-unit-root (C-7)
-                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  +0.049909 @Q10    REPORTED, NOT SCORED
-  cpi_inflation_yy_pp             +0.500987 peak @Q11    +0.270946 @Q12   ok     +1    -0.615   DEFECT
+                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  +0.049870 @Q9     REPORTED, NOT SCORED
+  cpi_inflation_yy_pp             +0.500987 peak @Q11    +0.271697 @Q11   ok     +0    -0.612   DEFECT
                                    tiers missed 3    : no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; 
                                       owned by block pQ
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  +0.196518 @Q11    REPORTED, NOT SCORED
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  +0.196487 @Q11    REPORTED, NOT SCORED
   gdp_deflator_inflation_qtr_pp   -0.107443 @Q1         <NULL>                                     NULL LEG, NAMED
                                    shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.074313 @Q1     REPORTED, NOT SCORED
-  policy_rate_ann_pp              +0.150478 peak @Q25    -0.055017 @Q7    MISS   -18   n/a      DEFECT
+  policy_rate_ann_pp              +0.150478 peak @Q25    -0.053808 @Q7    MISS   -18   n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
-                                      {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
-                                      employment
-  policy_rate_qtr_pp              +0.037620 peak @Q25    -0.013754 @Q7    MISS   -18   n/a      DEFECT
+                                      {pQ, policy}; inherits the worse Taylor input cpi_inflation_qtr_pp -> pQ
+  policy_rate_qtr_pp              +0.037620 peak @Q25    -0.013452 @Q7    MISS   -18   n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
-                                      {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
-                                      employment
-  real_exchange_rate_pct          +0.918572 peak @Q16    -0.600404 @Q5    MISS   -11   n/a      DEFECT
+                                      {pQ, policy}; inherits the worse Taylor input cpi_inflation_qtr_pp -> pQ
+  real_exchange_rate_pct          +0.918572 peak @Q16    -0.599374 @Q5    MISS   -11   n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {financial}; owned by block financial
 
@@ -341,24 +347,24 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
   the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.611914 peak @Q12    +0.837597 @Q200  ok     +188  +0.314   ATTRIBUTED(unported:ib_nm) [ib_nm]
-                                   tiers missed 23   : UP-ib_nm (GDP decomposition at Q12: consumption +0.108; business_investment 
-                                      +0.058; exports -0.056; govt_consumption +0.048; imports -0.043; 
-                                      dwelling_investment +0.026; govt_investment +0.010; ) — companion + speeds + 
-                                      tau_CIT; the §1.-79 D2 weak-rate-channel debt (plan §1)
-  consumption_pct                 +0.572298 peak @Q13    +0.874685 @Q200  ok     +187  +0.424   ATTRIBUTED(unported:wages) [wages]
-                                   tiers missed 23   : UP-wages (ported block; worst input gdp_pct -> ib_nm) — speeds-only port; D3 
-                                      (C-7)
-  business_investment_pct         +1.225993 peak @Q12    +1.934717 @Q9    ok     -3    +0.456   ATTRIBUTED(unported:ib_nm) [ib_nm]
+  gdp_pct                         +0.611914 peak @Q12    +0.834395 @Q200  ok     +188  +0.310   ATTRIBUTED(unported:supply) [supply]
+                                   tiers missed 23   : UP-supply (shock-scoped: the instrument object differs) — AU_UBAR exogenous 
+                                      LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq 
+                                      absent
+  consumption_pct                 +0.572298 peak @Q13    +0.875198 @Q200  ok     +187  +0.425   ATTRIBUTED(unported:supply) [supply]
+                                   tiers missed 23   : UP-supply (ported block; worst input gdp_pct -> supply) — AU_UBAR exogenous 
+                                      LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq 
+                                      absent
+  business_investment_pct         +1.225993 peak @Q12    +1.927523 @Q25   ok     +13   +0.452   ATTRIBUTED(unported:ib_nm) [ib_nm]
                                    tiers missed 23   : UP-ib_nm (owned by block ib_nm) — companion + speeds + tau_CIT; the §1.-79 D2 
                                       weak-rate-channel debt (plan §1)
-  dwelling_investment_pct         +0.904649 peak @Q6     +1.317522 @Q12   ok     +6    +0.376   ATTRIBUTED(unported:housing) [housing]
+  dwelling_investment_pct         +0.904649 peak @Q6     +1.295153 @Q11   ok     +5    +0.359   ATTRIBUTED(unported:housing) [housing]
                                    tiers missed 23   : UP-housing (owned by block housing) — [RESTATED 2026-08-24, RULING R4-1] speeds 
                                       PAID at P61 (§1.-151). REMAINING: the house-price / IH-deflator legs a_ih_ph, 
                                       a_ih_pnew and c_eg (ex PD-3) — P69's object, and §1.-151 measured they are why 
                                       an appreciation LOWERS production's IH and RAISES the twin's; plus the belief 
                                       COMPANION (P67)
-  govt_consumption_pct            +0.577200 peak @Q15    +1.042854 @Q200  ok     +185  +0.592   ATTRIBUTED(unported:fiscal) [fiscal]
+  govt_consumption_pct            +0.577200 peak @Q15    +1.043524 @Q200  ok     +185  +0.592   ATTRIBUTED(unported:fiscal) [fiscal]
                                    tiers missed 23   : UP-fiscal (owned by block fiscal) — [RESTATED 2026-08-25, CHARTER RESET 
                                       §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD ANYWAY -- a 
                                       Check L blind spot, because L matches PARAMETER NAMES and these were stated as 
@@ -384,37 +390,35 @@ EPS_USTAR — NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)
                                       granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and 
                                       the resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's 
                                       withdrawal.
-  govt_investment_pct             +0.642115 peak @Q14    +1.048100 @Q200  ok     +186  +0.490   ATTRIBUTED(unported:supply) [supply]
+  govt_investment_pct             +0.642115 peak @Q14    +1.048851 @Q200  ok     +186  +0.491   ATTRIBUTED(unported:supply) [supply]
                                    tiers missed 23   : UP-supply (shock-scoped: the instrument object differs) — AU_UBAR exogenous 
                                       LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq 
                                       absent
-  exports_pct                     +0.303213 peak @Q8     +0.267176 @Q200  ok     +192  -0.127   ATTRIBUTED(unported:supply) [supply]
+  exports_pct                     +0.303213 peak @Q8     +0.267299 @Q200  ok     +192  -0.126   ATTRIBUTED(unported:supply) [supply]
                                    tiers missed 23   : UP-supply (shock-scoped: the instrument object differs) — AU_UBAR exogenous 
                                       LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq 
                                       absent
-  imports_pct                     +0.721533 peak @Q13    +0.906865 @Q11   ok     -2    +0.229   ATTRIBUTED(unported:supply) [supply] · NEAR(chain)
+  imports_pct                     +0.721533 peak @Q13    +0.856813 @Q25   ok     +12   +0.172   ATTRIBUTED(unported:supply) [supply]
                                    tiers missed 23   : UP-supply (shock-scoped: the instrument object differs) — AU_UBAR exogenous 
                                       LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq 
                                       absent
-  unemployment_rate_pp            +0.245869 peak @Q4     -1.255711 @Q8                          OBJECT-MISMATCH/UNAVAILABLE
-  unemployment_gap_pp             +0.277844 peak @Q4     +1.026331 @Q1    ok     -3    +1.307   ATTRIBUTED(unported:employment) [employment]
-                                   tiers missed 23   : UP-employment (inherits gdp_pct (Okun) -> ib_nm) — [RESTATED 2026-08-24, RULING 
-                                      R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the 
-                                      belief COMPANION (P67) and the Okun/participation object (C-6) — which §1.-150 
-                                      measured is reachable only once the SUPPLY block's unemployment law ports (P68)
-  cpi_inflation_qtr_pp            +0.001065 peak @Q6     +0.075370 @Q10                         CERT-NEGLIGIBLE ⛔ ESCALATED
-  cpi_inflation_yy_pp             +0.004023 peak @Q7     +0.268721 @Q11                         CERT-NEGLIGIBLE ⛔ ESCALATED
+  unemployment_rate_pp            +0.245869 peak @Q4     -1.275240 @Q8                          OBJECT-MISMATCH/UNAVAILABLE
+  unemployment_gap_pp             +0.277844 peak @Q4     +1.022092 @Q1    ok     -3    +1.303   ATTRIBUTED(unported:supply) [supply]
+                                   tiers missed 23   : UP-supply (inherits gdp_pct (Okun) -> supply) — AU_UBAR exogenous LEVEL vs 
+                                      AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq absent
+  cpi_inflation_qtr_pp            +0.001065 peak @Q6     +0.073359 @Q10                         CERT-NEGLIGIBLE ⛔ ESCALATED
+  cpi_inflation_yy_pp             +0.004023 peak @Q7     +0.267095 @Q11                         CERT-NEGLIGIBLE ⛔ ESCALATED
   gdp_deflator_inflation_qtr_pp   +0.001420 @Q5         <NULL>                                     NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.129195 @Q8     REPORTED, NOT SCORED
-  policy_rate_ann_pp              -0.151275 peak @Q10    -0.242929 @Q4    ok     -6    +0.474   ATTRIBUTED(unported:supply) [supply]
-                                   tiers missed 23   : UP-supply (shock-scoped: the instrument object differs) — AU_UBAR exogenous 
-                                      LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq 
-                                      absent
-  policy_rate_qtr_pp              -0.037819 peak @Q10    -0.060732 @Q4    ok     -6    +0.474   ATTRIBUTED(unported:supply) [supply]
-                                   tiers missed 23   : UP-supply (shock-scoped: the instrument object differs) — AU_UBAR exogenous 
-                                      LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq 
-                                      absent
-  real_exchange_rate_pct          +0.037799 peak @Q10    +0.179042 @Q12   ok     +2    +1.555   ATTRIBUTED(unported:financial) [financial]
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.124970 @Q8     REPORTED, NOT SCORED
+  policy_rate_ann_pp              -0.151275 peak @Q10    -0.241527 @Q4    ok     -6    +0.468   ATTRIBUTED(unported:supply) [supply]
+                                   tiers missed 23   : UP-supply (inherits the worse Taylor input unemployment_gap_pp -> supply) — 
+                                      AU_UBAR exogenous LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry 
+                                      (C-5); kappa_xq absent
+  policy_rate_qtr_pp              -0.037819 peak @Q10    -0.060382 @Q4    ok     -6    +0.468   ATTRIBUTED(unported:supply) [supply]
+                                   tiers missed 23   : UP-supply (inherits the worse Taylor input unemployment_gap_pp -> supply) — 
+                                      AU_UBAR exogenous LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry 
+                                      (C-5); kappa_xq absent
+  real_exchange_rate_pct          +0.037799 peak @Q10    +0.178052 @Q12   ok     +2    +1.550   ATTRIBUTED(unported:financial) [financial]
                                    tiers missed 23   : UP-financial (owned by block financial) — [RESTATED 2026-08-25, §1.-169(2) + 
                                       CHARTER RESET §1.-170] ⚠ THE PRIOR GROUND WAS MISDESCRIBED: "FX object (nominal 
                                       TWI, one driver) vs production's real s_gap (C-1)". The certified 
@@ -473,9 +477,9 @@ EPS_POP_BAR — population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
   the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.962798 Q200 level   +0.806796 @Q200  ok     n/a   -0.177   ATTRIBUTED(unported:exports) [exports] · NEAR(chain)
+  gdp_pct                         +0.962798 Q200 level   +0.803709 @Q200  ok     n/a   -0.181   ATTRIBUTED(unported:exports) [exports] · NEAR(chain)
                                    tiers missed 3    : UP-exports (GDP decomposition at Q200: consumption -0.089; exports -0.088; 
-                                      imports +0.052; business_investment +0.010; dwelling_investment -0.005; 
+                                      imports +0.049; business_investment +0.011; dwelling_investment -0.004; 
                                       govt_consumption -0.000; govt_investment -0.000; ) — [RESTATED 2026-08-24, 
                                       RULING R4-1] speeds AND the w_x_res/w_x_ag weights BOTH PAID at P64 (§1.-154) — 
                                       the row's entire prior basis. REMAINING: [RESTATED 2026-09-03, ladder row 1.7: 
@@ -486,17 +490,17 @@ EPS_POP_BAR — population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_
                                       dln_x_ag_cap reads farm potential]; price competitiveness carried by the 
                                       AU_S_GAP proxy, not production's deflator ratio; the IG/k_dw_use/x_res_use/x_ag 
                                       sub-terms of xdd_absm absent. Tier 2 struck: the phase is no longer excused
-  consumption_pct                 +1.017101 Q200 level   +0.842838 @Q14   ok     n/a   -0.188   ATTRIBUTED(unported:supply) [supply] · NEAR(chain)
+  consumption_pct                 +1.017101 Q200 level   +0.843329 @Q14   ok     n/a   -0.187   ATTRIBUTED(unported:supply) [supply] · NEAR(chain)
                                    tiers missed 3    : UP-supply (ported block; worst input policy_rate_qtr_pp -> supply) — AU_UBAR 
                                       exogenous LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); 
                                       kappa_xq absent
-  business_investment_pct         +1.140045 peak @Q44    +1.823425 @Q9    ok     -35   +0.470   ATTRIBUTED(unported:ib_nm) [ib_nm]
+  business_investment_pct         +1.140045 peak @Q44    +1.802914 @Q25   ok     -19   +0.458   ATTRIBUTED(unported:ib_nm) [ib_nm]
                                    tiers missed 23   : UP-ib_nm (owned by block ib_nm) — companion + speeds + tau_CIT; the §1.-79 D2 
                                       weak-rate-channel debt (plan §1)
-  dwelling_investment_pct         +2.165862 peak @Q6     +2.299232 @Q5    ok     -1    +0.060   INSIDE
-  govt_consumption_pct            +1.005544 Q200 level   +1.004618 @Q200  ok     n/a   -0.001   INSIDE
-  govt_investment_pct             +1.011710 Q200 level   +1.009620 @Q200  ok     n/a   -0.002   INSIDE
-  exports_pct                     +0.612252 Q200 level   +0.257218 @Q200  ok     n/a   -0.867   ATTRIBUTED(unported:exports) [exports]
+  dwelling_investment_pct         +2.165862 peak @Q6     +2.304994 @Q5    ok     -1    +0.062   INSIDE
+  govt_consumption_pct            +1.005544 Q200 level   +1.005253 @Q200  ok     n/a   -0.000   INSIDE
+  govt_investment_pct             +1.011710 Q200 level   +1.010334 @Q200  ok     n/a   -0.001   INSIDE
+  exports_pct                     +0.612252 Q200 level   +0.257336 @Q200  ok     n/a   -0.867   ATTRIBUTED(unported:exports) [exports]
                                    tiers missed 3    : UP-exports (owned by block exports) — [RESTATED 2026-08-24, RULING R4-1] speeds 
                                       AND the w_x_res/w_x_ag weights BOTH PAID at P64 (§1.-154) — the row's entire 
                                       prior basis. REMAINING: [RESTATED 2026-09-03, ladder row 1.7: the clause "farm 
@@ -507,34 +511,34 @@ EPS_POP_BAR — population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_
                                       farm potential]; price competitiveness carried by the AU_S_GAP proxy, not 
                                       production's deflator ratio; the IG/k_dw_use/x_res_use/x_ag sub-terms of 
                                       xdd_absm absent. Tier 2 struck: the phase is no longer excused
-  imports_pct                     +0.937845 Q200 level   +0.720309 @Q11   ok     n/a   -0.264   ATTRIBUTED(unported:imports) [imports] · NEAR(chain)
+  imports_pct                     +0.937845 Q200 level   +0.732057 @Q25   ok     n/a   -0.248   ATTRIBUTED(unported:imports) [imports] · NEAR(chain)
                                    tiers missed 3    : UP-imports (owned by block imports) — [RESTATED 2026-08-24, RULING R4-1] speeds 
                                       PAID at P64 (§1.-154), and AU_M_O now carries the S-gap and output-gap legs at 
                                       production's timing, so 'reads absorption alone' is void. REMAINING: the 5 % 
                                       energy sub-block folded into one series; the q_iad_* within-leg intensities 
                                       absent; the relative import price carried by the AU_S_GAP proxy, not 
                                       p_M_ne_level. Tier 2 struck: the phase is no longer excused
-  unemployment_rate_pp            -0.210923 peak @Q3     +0.989862 @Q1    MISS   -2    n/a      ATTRIBUTED(unported:employment) [employment]
+  unemployment_rate_pp            -0.210923 peak @Q3     +0.985781 @Q1    MISS   -2    n/a      ATTRIBUTED(unported:employment) [employment]
                                    tiers missed 123  : UP-employment-pop (inherits gdp_pct (Okun) -> exports) — n_nm population leg 
                                       KILLED at K7 (§1.-99) — the ONLY sign licence on a labour leg (FINDINGS_P40_P44 
                                       F3)
-  unemployment_gap_pp             -0.219617 peak @Q3     +0.989862 @Q1    MISS   -2    n/a      ATTRIBUTED(unported:employment) [employment]
+  unemployment_gap_pp             -0.219617 peak @Q3     +0.985781 @Q1    MISS   -2    n/a      ATTRIBUTED(unported:employment) [employment]
                                    tiers missed 123  : UP-employment-pop (inherits gdp_pct (Okun) -> exports) — n_nm population leg 
                                       KILLED at K7 (§1.-99) — the ONLY sign licence on a labour leg (FINDINGS_P40_P44 
                                       F3)
-  cpi_inflation_qtr_pp            +0.001010 peak @Q6     +0.071561 @Q10                         CERT-NEGLIGIBLE ⛔ ESCALATED
-  cpi_inflation_yy_pp             +0.003676 peak @Q7     +0.256959 @Q11                         CERT-NEGLIGIBLE ⛔ ESCALATED
+  cpi_inflation_qtr_pp            +0.001010 peak @Q6     +0.069781 @Q9                          CERT-NEGLIGIBLE ⛔ ESCALATED
+  cpi_inflation_yy_pp             +0.003676 peak @Q7     +0.254373 @Q11                         CERT-NEGLIGIBLE ⛔ ESCALATED
   gdp_deflator_inflation_qtr_pp   +0.001372 @Q5         <NULL>                                     NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.124762 @Q8     REPORTED, NOT SCORED
-  policy_rate_ann_pp              -0.079198 peak @Q128   -0.231867 @Q4    ok     -124  +1.074   ATTRIBUTED(unported:supply) [supply]
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   +0.120240 @Q8     REPORTED, NOT SCORED
+  policy_rate_ann_pp              -0.079198 peak @Q128   -0.230509 @Q4    ok     -124  +1.068   ATTRIBUTED(unported:supply) [supply]
                                    tiers missed 23   : UP-supply (shock-scoped: the instrument object differs) — AU_UBAR exogenous 
                                       LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq 
                                       absent
-  policy_rate_qtr_pp              -0.019799 peak @Q125   -0.057967 @Q4    ok     -121  +1.074   ATTRIBUTED(unported:supply) [supply]
+  policy_rate_qtr_pp              -0.019799 peak @Q125   -0.057627 @Q4    ok     -121  +1.068   ATTRIBUTED(unported:supply) [supply]
                                    tiers missed 23   : UP-supply (shock-scoped: the instrument object differs) — AU_UBAR exogenous 
                                       LEVEL vs AR(0.97) u_star_gap (C-4); population double-carry (C-5); kappa_xq 
                                       absent
-  real_exchange_rate_pct          +0.032891 peak @Q11    +0.168154 @Q12   ok     +1    +1.632   ATTRIBUTED(unported:financial) [financial]
+  real_exchange_rate_pct          +0.032891 peak @Q11    +0.166606 @Q12   ok     +1    +1.622   ATTRIBUTED(unported:financial) [financial]
                                    tiers missed 3    : UP-financial (owned by block financial) — [RESTATED 2026-08-25, §1.-169(2) + 
                                       CHARTER RESET §1.-170] ⚠ THE PRIOR GROUND WAS MISDESCRIBED: "FX object (nominal 
                                       TWI, one driver) vs production's real s_gap (C-1)". The certified 
@@ -593,9 +597,9 @@ EPS_WDR — world demand +1% PERMANENT
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
   the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.209479 Q200 level   +0.116159 @Q7    ok     n/a   -0.590   ATTRIBUTED(unported:fiscal) [fiscal]
+  gdp_pct                         +0.209479 Q200 level   +0.117793 @Q7    ok     n/a   -0.576   ATTRIBUTED(unported:fiscal) [fiscal]
                                    tiers missed 3    : UP-fiscal (GDP decomposition at Q200: consumption -0.084; govt_consumption 
-                                      -0.053; imports +0.049; business_investment -0.034; exports +0.025; 
+                                      -0.054; imports +0.051; business_investment -0.035; exports +0.025; 
                                       govt_investment -0.009; dwelling_investment +0.001; ) — [RESTATED 2026-08-25, 
                                       CHARTER RESET §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD 
                                       ANYWAY -- a Check L blind spot, because L matches PARAMETER NAMES and these 
@@ -621,55 +625,55 @@ EPS_WDR — world demand +1% PERMANENT
                                       granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and 
                                       the resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's 
                                       withdrawal.
-  consumption_pct                 +0.202258 Q200 level   +0.039345 @Q200  ok     n/a   -1.637   ATTRIBUTED(unported:consumption-remainder) [consumption-remainder]
+  consumption_pct                 +0.202258 Q200 level   +0.038141 @Q145  ok     n/a   -1.668   ATTRIBUTED(unported:consumption-remainder) [consumption-remainder]
                                    tiers missed 3    : UP-consumption-remainder (ported block; worst input gdp_pct -> fiscal) — 
                                       wealth/HtM/DSR/deposit/wage-bill legs (NW-L) (plan §3); the phi_fo mining slice 
                                       of the P52 income base (owed to port #2). [the live potential-level income leg 
                                       NW-m PORTED at P52, §1.-141]
-  business_investment_pct         +0.145443 peak @Q41    -0.133882 @Q33   MISS   -8    n/a      DEFECT
+  business_investment_pct         +0.145443 peak @Q41    -0.136623 @Q33   MISS   -8    n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {ib_nm}; owned by block ib_nm
-  dwelling_investment_pct         -0.016903 peak @Q53    +0.026181 @Q5    MISS   -48   n/a      DEFECT  | r 0.979 KNIFE-EDGE
+  dwelling_investment_pct         -0.016903 peak @Q53    +0.026192 @Q5    MISS   -48   n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {housing}; owned by block housing
-  govt_consumption_pct            +0.210072 Q200 level   -0.021486 @Q200  MISS   n/a   n/a      DEFECT
+  govt_consumption_pct            +0.210072 Q200 level   -0.022252 @Q200  MISS   n/a   n/a      DEFECT
                                    tiers missed 13   : no ratified entry and no PORT row licenses tiers 13 for candidate block(s) 
                                       {fiscal}; owned by block fiscal
-  govt_investment_pct             +0.210957 Q200 level   -0.021716 @Q200  MISS   n/a   n/a      DEFECT
+  govt_investment_pct             +0.210957 Q200 level   -0.022501 @Q200  MISS   n/a   n/a      DEFECT
                                    tiers missed 13   : no ratified entry and no PORT row licenses tiers 13 for candidate block(s) 
                                       {fiscal}; owned by block fiscal
-  exports_pct                     +0.390977 peak @Q14    +0.488126 @Q12   ok     -2    +0.222   DEFECT · NEAR(chain)
+  exports_pct                     +0.390977 peak @Q14    +0.486988 @Q27   ok     +13   +0.220   DEFECT
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {exports}; owned by block exports
-  imports_pct                     +0.251706 Q200 level   +0.048815 @Q8    ok     n/a   -1.640   ATTRIBUTED(unported:imports) [imports]
+  imports_pct                     +0.251706 Q200 level   +0.038356 @Q8    ok     n/a   -1.881   ATTRIBUTED(unported:imports) [imports]
                                    tiers missed 3    : UP-imports (owned by block imports) — [RESTATED 2026-08-24, RULING R4-1] speeds 
                                       PAID at P64 (§1.-154), and AU_M_O now carries the S-gap and output-gap legs at 
                                       production's timing, so 'reads absorption alone' is void. REMAINING: the 5 % 
                                       energy sub-block folded into one series; the q_iad_* within-leg intensities 
                                       absent; the relative import price carried by the AU_S_GAP proxy, not 
                                       p_M_ne_level. Tier 2 struck: the phase is no longer excused
-  unemployment_rate_pp            -0.011024 peak @Q10    -0.041384 @Q7    ok     -3    +1.323   ATTRIBUTED(unported:employment) [employment]
+  unemployment_rate_pp            -0.011024 peak @Q10    -0.041333 @Q7    ok     -3    +1.322   ATTRIBUTED(unported:employment) [employment]
                                    tiers missed 23   : UP-employment (inherits gdp_pct (Okun) -> fiscal) — [RESTATED 2026-08-24, 
                                       RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. 
                                       REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — 
                                       which §1.-150 measured is reachable only once the SUPPLY block's unemployment 
                                       law ports (P68)
-  unemployment_gap_pp             -0.015916 peak @Q19    -0.041384 @Q7    ok     -12   +0.956   ATTRIBUTED(unported:employment) [employment]
+  unemployment_gap_pp             -0.015916 peak @Q19    -0.041333 @Q7    ok     -12   +0.954   ATTRIBUTED(unported:employment) [employment]
                                    tiers missed 23   : UP-employment (inherits gdp_pct (Okun) -> fiscal) — [RESTATED 2026-08-24, 
                                       RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. 
                                       REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — 
                                       which §1.-150 measured is reachable only once the SUPPLY block's unemployment 
                                       law ports (P68)
-  cpi_inflation_qtr_pp            +0.000373 peak @Q5     -0.004437 @Q16                         CERT-NEGLIGIBLE
-  cpi_inflation_yy_pp             +0.001390 peak @Q7     -0.016530 @Q17                         CERT-NEGLIGIBLE
+  cpi_inflation_qtr_pp            +0.000373 peak @Q5     -0.004411 @Q16                         CERT-NEGLIGIBLE
+  cpi_inflation_yy_pp             +0.001390 peak @Q7     -0.016489 @Q17                         CERT-NEGLIGIBLE
   gdp_deflator_inflation_qtr_pp   +0.000526 @Q4         <NULL>                                     NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.006883 @Q14    REPORTED, NOT SCORED
-  policy_rate_ann_pp              +0.025202 peak @Q47    +0.021958 @Q12   ok     -35   -0.138   DEFECT
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.006922 @Q14    REPORTED, NOT SCORED
+  policy_rate_ann_pp              +0.025202 peak @Q47    +0.021800 @Q12   ok     -35   -0.145   DEFECT
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
                                       employment
-  policy_rate_qtr_pp              +0.006300 peak @Q46    +0.005489 @Q12                         CERT-NEGLIGIBLE
-  real_exchange_rate_pct          +0.019451 peak @Q11    -0.012278 @Q18   MISS   +7    n/a      DEFECT
+  policy_rate_qtr_pp              +0.006300 peak @Q46    +0.005450 @Q12                         CERT-NEGLIGIBLE
+  real_exchange_rate_pct          +0.019451 peak @Q11    -0.012121 @Q18   MISS   +7    n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {financial}; owned by block financial
 
@@ -685,13 +689,29 @@ EPS_I — 100bp policy-rate tightening (1 quarter)
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
   the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
-  gdp_pct                         -0.635934 peak @Q9     -0.609701 @Q9    ok     +0    -0.042   INSIDE
-  consumption_pct                 -0.727621 peak @Q10    -0.692872 @Q11   ok     +1    -0.049   INSIDE
-  business_investment_pct         -2.156765 peak @Q11    -1.863150 @Q9    ok     -2    -0.146   ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
+  gdp_pct                         -0.635934 peak @Q9     -0.540476 @Q8    ok     -1    -0.163   ATTRIBUTED(unported:exports) [exports] · NEAR(chain)
+                                   tiers missed 3    : UP-exports (GDP decomposition at Q9: exports +0.084; business_investment 
+                                      +0.035; consumption +0.030; imports -0.030; dwelling_investment +0.005; 
+                                      govt_consumption -0.000; govt_investment -0.000; ) — [RESTATED 2026-08-24, 
+                                      RULING R4-1] speeds AND the w_x_res/w_x_ag weights BOTH PAID at P64 (§1.-154) — 
+                                      the row's entire prior basis. REMAINING: [RESTATED 2026-09-03, ladder row 1.7: 
+                                      the clause "farm capacity ln_Q_ag substituted to the world-demand trend (no 
+                                      farm block)" is STALE -- the host now carries production's w_x_ag_val leg on 
+                                      AU_X_AG_USE, supply.mod's port of dln_x_ag_use; what survives is that 
+                                      AU_X_AG_CAP reads AU_ELS_L (aggregate effective labour) where production's 
+                                      dln_x_ag_cap reads farm potential]; price competitiveness carried by the 
+                                      AU_S_GAP proxy, not production's deflator ratio; the IG/k_dw_use/x_res_use/x_ag 
+                                      sub-terms of xdd_absm absent. Tier 2 struck: the phase is no longer excused
+  consumption_pct                 -0.727621 peak @Q10    -0.671008 @Q11   ok     +1    -0.081   ATTRIBUTED(unported:consumption-remainder) [consumption-remainder] · NEAR(chain)
+                                   tiers missed 3    : UP-consumption-remainder (ported block; worst input unemployment_gap_pp -> 
+                                      employment) — wealth/HtM/DSR/deposit/wage-bill legs (NW-L) (plan §3); the 
+                                      phi_fo mining slice of the P52 income base (owed to port #2). [the live 
+                                      potential-level income leg NW-m PORTED at P52, §1.-141]
+  business_investment_pct         -2.156765 peak @Q11    -1.835427 @Q9    ok     -2    -0.161   ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
                                    tiers missed 23   : UP-ib_nm (owned by block ib_nm) — companion + speeds + tau_CIT; the §1.-79 D2 
                                       weak-rate-channel debt (plan §1)
-  dwelling_investment_pct         -0.905297 peak @Q7     -0.937784 @Q6    ok     -1    +0.035   INSIDE
-  govt_consumption_pct            -0.183769 peak @Q30    -0.102923 @Q29   ok     -1    -0.580   ATTRIBUTED(unported:fiscal) [fiscal]
+  dwelling_investment_pct         -0.905297 peak @Q7     -0.930506 @Q6    ok     -1    +0.027   INSIDE
+  govt_consumption_pct            -0.183769 peak @Q30    -0.104740 @Q30   ok     +0    -0.562   ATTRIBUTED(unported:fiscal) [fiscal]
                                    tiers missed 3    : UP-fiscal (owned by block fiscal) — [RESTATED 2026-08-25, CHARTER RESET 
                                       §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD ANYWAY -- a 
                                       Check L blind spot, because L matches PARAMETER NAMES and these were stated as 
@@ -717,10 +737,10 @@ EPS_I — 100bp policy-rate tightening (1 quarter)
                                       granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and 
                                       the resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's 
                                       withdrawal.
-  govt_investment_pct             -0.202244 peak @Q29    -0.113184 @Q28   ok     -1    -0.580   DEFECT
+  govt_investment_pct             -0.202244 peak @Q29    -0.114972 @Q29   ok     +0    -0.565   DEFECT
                                    tiers missed 3    : no ratified entry and no PORT row licenses tiers 3 for candidate block(s) 
                                       {fiscal}; owned by block fiscal
-  exports_pct                     -0.565289 peak @Q9     -0.378805 @Q10   ok     +1    -0.400   ATTRIBUTED(unported:exports) [exports]
+  exports_pct                     -0.565289 peak @Q9     -0.235364 @Q8    ok     -1    -0.876   ATTRIBUTED(unported:exports) [exports]
                                    tiers missed 3    : UP-exports (owned by block exports) — [RESTATED 2026-08-24, RULING R4-1] speeds 
                                       AND the w_x_res/w_x_ag weights BOTH PAID at P64 (§1.-154) — the row's entire 
                                       prior basis. REMAINING: [RESTATED 2026-09-03, ladder row 1.7: the clause "farm 
@@ -731,40 +751,40 @@ EPS_I — 100bp policy-rate tightening (1 quarter)
                                       farm potential]; price competitiveness carried by the AU_S_GAP proxy, not 
                                       production's deflator ratio; the IG/k_dw_use/x_res_use/x_ag sub-terms of 
                                       xdd_absm absent. Tier 2 struck: the phase is no longer excused
-  imports_pct                     -0.947979 peak @Q10    -0.731555 @Q9    ok     -1    -0.259   ATTRIBUTED(unported:imports) [imports] · NEAR(chain)
+  imports_pct                     -0.947979 peak @Q10    -0.812408 @Q10   ok     +0    -0.154   ATTRIBUTED(unported:imports) [imports] · NEAR(chain)
                                    tiers missed 3    : UP-imports (owned by block imports) — [RESTATED 2026-08-24, RULING R4-1] speeds 
                                       PAID at P64 (§1.-154), and AU_M_O now carries the S-gap and output-gap legs at 
                                       production's timing, so 'reads absorption alone' is void. REMAINING: the 5 % 
                                       energy sub-block folded into one series; the q_iad_* within-leg intensities 
                                       absent; the relative import price carried by the AU_S_GAP proxy, not 
                                       p_M_ne_level. Tier 2 struck: the phase is no longer excused
-  unemployment_rate_pp            +0.261178 peak @Q10    +0.173048 @Q8    ok     -2    -0.412   ATTRIBUTED(unported:employment) [employment]
-                                   tiers missed 23   : UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — 
-                                      [RESTATED 2026-08-24, RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w 
-                                      corrected there. REMAINING: the belief COMPANION (P67) and the 
-                                      Okun/participation object (C-6) — which §1.-150 measured is reachable only once 
-                                      the SUPPLY block's unemployment law ports (P68)
-  unemployment_gap_pp             +0.333429 peak @Q11    +0.173048 @Q8    ok     -3    -0.656   ATTRIBUTED(unported:employment) [employment]
-                                   tiers missed 23   : UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — 
-                                      [RESTATED 2026-08-24, RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w 
-                                      corrected there. REMAINING: the belief COMPANION (P67) and the 
-                                      Okun/participation object (C-6) — which §1.-150 measured is reachable only once 
-                                      the SUPPLY block's unemployment law ports (P68)
-  cpi_inflation_qtr_pp            -0.074807 peak @Q5     -0.055497 @Q5    ok     +0    -0.299   ATTRIBUTED(unported:pQ) [pQ] · NEAR(chain)
+  unemployment_rate_pp            +0.261178 peak @Q10    +0.160361 @Q8    ok     -2    -0.488   ATTRIBUTED(unported:employment) [employment]
+                                   tiers missed 23   : UP-employment (inherits gdp_pct (Okun) -> exports) — [RESTATED 2026-08-24, 
+                                      RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. 
+                                      REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — 
+                                      which §1.-150 measured is reachable only once the SUPPLY block's unemployment 
+                                      law ports (P68)
+  unemployment_gap_pp             +0.333429 peak @Q11    +0.160361 @Q8    ok     -3    -0.732   ATTRIBUTED(unported:employment) [employment]
+                                   tiers missed 23   : UP-employment (inherits gdp_pct (Okun) -> exports) — [RESTATED 2026-08-24, 
+                                      RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. 
+                                      REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — 
+                                      which §1.-150 measured is reachable only once the SUPPLY block's unemployment 
+                                      law ports (P68)
+  cpi_inflation_qtr_pp            -0.074807 peak @Q5     -0.055683 @Q5    ok     +0    -0.295   ATTRIBUTED(unported:pQ) [pQ] · NEAR(chain)
                                    tiers missed 3    : UP-pQ (owned by block pQ) — [RESTATED 2026-08-24, RULING R4-1] speeds PAID at 
                                       P58 (§1.-148; the companion half was already paid at §1.-97/-98). REMAINING: 
                                       a_pQ_GST, theta_rer (needs a de-drifted VA price — the §1.-63 class), 
                                       rho_pQ_aux, and D3 the nominal near-unit-root (C-7)
-                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.053477 @Q6     REPORTED, NOT SCORED
-  cpi_inflation_yy_pp             -0.273171 peak @Q7     -0.205637 @Q7    ok     +0    -0.284   DEFECT · NEAR(chain)
+                                   shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.053426 @Q6     REPORTED, NOT SCORED
+  cpi_inflation_yy_pp             -0.273171 peak @Q7     -0.205705 @Q7    ok     +0    -0.284   DEFECT · NEAR(chain)
                                    tiers missed 3    : no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; 
                                       owned by block pQ
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.201627 @Q7     REPORTED, NOT SCORED
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.201432 @Q7     REPORTED, NOT SCORED
   gdp_deflator_inflation_qtr_pp   -0.102540 @Q4         <NULL>                                     NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.068330 @Q5     REPORTED, NOT SCORED
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.068788 @Q5     REPORTED, NOT SCORED
   policy_rate_ann_pp              +1.000000 peak @Q1     +1.000000 @Q1    ok     +0    +0.000   INSIDE
   policy_rate_qtr_pp              +0.250000 peak @Q1     +0.250000 @Q1    ok     +0    +0.000   INSIDE
-  real_exchange_rate_pct          -1.320225 peak @Q8     -0.646175 @Q7    ok     -1    -0.714   ATTRIBUTED(unported:financial) [financial]
+  real_exchange_rate_pct          -1.320225 peak @Q8     -0.646089 @Q7    ok     -1    -0.715   ATTRIBUTED(unported:financial) [financial]
                                    tiers missed 3    : UP-financial (owned by block financial) — [RESTATED 2026-08-25, §1.-169(2) + 
                                       CHARTER RESET §1.-170] ⚠ THE PRIOR GROUND WAS MISDESCRIBED: "FX object (nominal 
                                       TWI, one driver) vs production's real s_gap (C-1)". The certified 
@@ -817,24 +837,24 @@ EPS_G — govt consumption +1% of GDP at peak
 ================================================================================
   certified normalisation : g_gdp_pk -> +1.0000 ; twin instrument res_AU_G [res]
   ⚠ pass-1 probe scale STEPPED DOWN to 1e-02 (the host is nonlinear at 1.0; P66)
-  normalisation pass 2: scale +0.0145994 -> achieved +1 (err 0.000 %)
-  normalisation: base(pass1) +68.4958 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_G
+  normalisation pass 2: scale +0.0145966 -> achieved +1 (err 0.000 %)
+  normalisation: base(pass1) +68.5093 ; final err 0.000 % (rule P40 K3 wall 1 %: true) ; applied as a Q1 innovation to res_AU_G
 
   certified leg                  CERTIFIED (R0)         TWIN                   sign   dq    ln-ratio VERDICT
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
   the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.985561 peak @Q5     +1.037619 @Q5    ok     +0    +0.051   INSIDE
-  consumption_pct                 -0.604035 peak @Q13    -0.368343 @Q11   ok     -2    -0.495   ATTRIBUTED(unported:wages) [wages]
+  gdp_pct                         +0.985561 peak @Q5     +1.035225 @Q5    ok     +0    +0.049   INSIDE
+  consumption_pct                 -0.604035 peak @Q13    -0.370137 @Q11   ok     -2    -0.490   ATTRIBUTED(unported:wages) [wages]
                                    tiers missed 23   : UP-wages (ported block; worst input policy_rate_qtr_pp -> ) — speeds-only port; 
                                       D3 (C-7)
-  business_investment_pct         -0.703996 peak @Q14    -0.537449 @Q13   ok     -1    -0.270   ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
+  business_investment_pct         -0.703996 peak @Q14    -0.540688 @Q13   ok     -1    -0.264   ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
                                    tiers missed 3    : UP-ib_nm (owned by block ib_nm) — companion + speeds + tau_CIT; the §1.-79 D2 
                                       weak-rate-channel debt (plan §1)
-  dwelling_investment_pct         -0.210506 peak @Q13    +0.161168 @Q3    MISS   -10   n/a      DEFECT  | r 0.998 KNIFE-EDGE
+  dwelling_investment_pct         -0.210506 peak @Q13    +0.161106 @Q3    MISS   -10   n/a      DEFECT  | r 0.993 KNIFE-EDGE
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {housing}; owned by block housing
-  govt_consumption_pct            +5.000000 peak @Q6     +4.334031 @Q6    ok     +0    -0.143   ATTRIBUTED(unported:fiscal) [fiscal] · NEAR(chain)
+  govt_consumption_pct            +5.000000 peak @Q6     +4.333177 @Q6    ok     +0    -0.143   ATTRIBUTED(unported:fiscal) [fiscal] · NEAR(chain)
                                    tiers missed 3    : UP-fiscal (owned by block fiscal) — [RESTATED 2026-08-25, CHARTER RESET 
                                       §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD ANYWAY -- a 
                                       Check L blind spot, because L matches PARAMETER NAMES and these were stated as 
@@ -860,43 +880,35 @@ EPS_G — govt consumption +1% of GDP at peak
                                       granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and 
                                       the resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's 
                                       withdrawal.
-  govt_investment_pct             -0.029517 peak @Q26    -0.016081 @Q28   ok     +2    -0.607   DEFECT
+  govt_investment_pct             -0.029517 peak @Q26    -0.015996 @Q28   ok     +2    -0.613   DEFECT
                                    tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
                                       {fiscal}; owned by block fiscal
-  exports_pct                     -0.057784 peak @Q19    -0.037298 @Q18   ok     -1    -0.438   ATTRIBUTED(unported:exports) [exports]  | r 0.990 KNIFE-EDGE
-                                   tiers missed 3    : UP-exports (owned by block exports) — [RESTATED 2026-08-24, RULING R4-1] speeds 
-                                      AND the w_x_res/w_x_ag weights BOTH PAID at P64 (§1.-154) — the row's entire 
-                                      prior basis. REMAINING: [RESTATED 2026-09-03, ladder row 1.7: the clause "farm 
-                                      capacity ln_Q_ag substituted to the world-demand trend (no farm block)" is 
-                                      STALE -- the host now carries production's w_x_ag_val leg on AU_X_AG_USE, 
-                                      supply.mod's port of dln_x_ag_use; what survives is that AU_X_AG_CAP reads 
-                                      AU_ELS_L (aggregate effective labour) where production's dln_x_ag_cap reads 
-                                      farm potential]; price competitiveness carried by the AU_S_GAP proxy, not 
-                                      production's deflator ratio; the IG/k_dw_use/x_res_use/x_ag sub-terms of 
-                                      xdd_absm absent. Tier 2 struck: the phase is no longer excused
-  imports_pct                     -0.533188 peak @Q15    +0.385895 @Q5    MISS   -10   n/a      DEFECT
+  exports_pct                     -0.057784 peak @Q19    -0.017331 @Q3    ok     -16   -1.204   DEFECT
+                                   tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
+                                      {exports}; owned by block exports
+  imports_pct                     -0.533188 peak @Q15    +0.386451 @Q5    MISS   -10   n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {imports}; owned by block imports
-  unemployment_rate_pp            -0.314660 peak @Q5     +0.157452 @Q13   MISS   +8    n/a      DEFECT
+  unemployment_rate_pp            -0.314660 peak @Q5     +0.158444 @Q13   MISS   +8    n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {employment}; GDP is INSIDE, so the miss is the labour block's own (Okun)
-  unemployment_gap_pp             -0.384994 peak @Q6     +0.157452 @Q13   MISS   +7    n/a      DEFECT
+  unemployment_gap_pp             -0.384994 peak @Q6     +0.158444 @Q13   MISS   +7    n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {employment}; GDP is INSIDE, so the miss is the labour block's own (Okun)
-  cpi_inflation_qtr_pp            -0.006573 peak @Q14    -0.024366 @Q14                         CERT-NEGLIGIBLE
-  cpi_inflation_yy_pp             -0.025066 peak @Q16    +0.089166 @Q25   MISS   +9    n/a      DEFECT  | r 0.996 KNIFE-EDGE
-                                   tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
-                                      {pQ}; owned by block pQ
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  +0.087398 @Q25    REPORTED, NOT SCORED
+  cpi_inflation_qtr_pp            -0.006573 peak @Q14    -0.024288 @Q14                         CERT-NEGLIGIBLE
+  cpi_inflation_yy_pp             -0.025066 peak @Q16    -0.088725 @Q15   ok     -1    +1.264   DEFECT  | r 0.995 KNIFE-EDGE
+                                   tiers missed 3    : no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; 
+                                      owned by block pQ
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  +0.087088 @Q25    REPORTED, NOT SCORED
   gdp_deflator_inflation_qtr_pp   +0.007251 @Q5         <NULL>                                     NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.035021 @Q12    REPORTED, NOT SCORED
-  policy_rate_ann_pp              +0.249476 peak @Q11    -0.066501 @Q19   MISS   +8    n/a      DEFECT
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.035246 @Q12    REPORTED, NOT SCORED
+  policy_rate_ann_pp              +0.249476 peak @Q11    -0.065056 @Q19   MISS   +8    n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {, 
                                       policy}; inherits the worse Taylor input unemployment_gap_pp ->
-  policy_rate_qtr_pp              +0.062369 peak @Q11    -0.016625 @Q19   MISS   +8    n/a      DEFECT
+  policy_rate_qtr_pp              +0.062369 peak @Q11    -0.016264 @Q19   MISS   +8    n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {, 
                                       policy}; inherits the worse Taylor input unemployment_gap_pp ->
-  real_exchange_rate_pct          -0.127553 peak @Q17    +0.067677 @Q26   MISS   +9    n/a      DEFECT  | r 0.959 KNIFE-EDGE
+  real_exchange_rate_pct          -0.127553 peak @Q17    +0.066977 @Q25   MISS   +8    n/a      DEFECT  | r 0.960 KNIFE-EDGE
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {financial}; owned by block financial
 
@@ -912,29 +924,45 @@ EPS_TOT_PERM — commodity prices +10% PERMANENT
   (row 0.7) a trailing "| r 0.978 KNIFE-EDGE" = the twin path is biphasic with lobes within 5 % (ratio >= 0.95):
   the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.
   ----------------------------------------------------------------------------------------------------------------------
-  gdp_pct                         +0.753423 Q200 level   +0.933856 @Q200  ok     n/a   +0.215   ATTRIBUTED(unported:exports) [exports] · NEAR(chain)
-                                   tiers missed 3    : UP-exports (GDP decomposition at Q200: exports +0.205; imports +0.102; 
-                                      govt_consumption -0.071; business_investment -0.021; consumption +0.021; 
-                                      dwelling_investment +0.015; govt_investment -0.012; ) — [RESTATED 2026-08-24, 
-                                      RULING R4-1] speeds AND the w_x_res/w_x_ag weights BOTH PAID at P64 (§1.-154) — 
-                                      the row's entire prior basis. REMAINING: [RESTATED 2026-09-03, ladder row 1.7: 
-                                      the clause "farm capacity ln_Q_ag substituted to the world-demand trend (no 
-                                      farm block)" is STALE -- the host now carries production's w_x_ag_val leg on 
-                                      AU_X_AG_USE, supply.mod's port of dln_x_ag_use; what survives is that 
-                                      AU_X_AG_CAP reads AU_ELS_L (aggregate effective labour) where production's 
-                                      dln_x_ag_cap reads farm potential]; price competitiveness carried by the 
-                                      AU_S_GAP proxy, not production's deflator ratio; the IG/k_dw_use/x_res_use/x_ag 
-                                      sub-terms of xdd_absm absent. Tier 2 struck: the phase is no longer excused
-  consumption_pct                 +0.273780 peak @Q91    +0.245662 @Q200  ok     +109  -0.108   ATTRIBUTED(unported:wages) [wages]
-                                   tiers missed 23   : UP-wages (ported block; worst input unemployment_gap_pp -> ) — speeds-only 
-                                      port; D3 (C-7)
-  business_investment_pct         +2.670277 peak @Q55    +2.375184 @Q49   ok     -6    -0.117   DEFECT · NEAR(chain)
-                                   tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
+  gdp_pct                         +0.753423 Q200 level   +0.535148 @Q200  ok     n/a   -0.342   ATTRIBUTED(unported:fiscal) [fiscal]
+                                   tiers missed 3    : UP-fiscal (GDP decomposition at Q200: consumption -0.090; govt_consumption 
+                                      -0.061; business_investment +0.018; dwelling_investment +0.010; govt_investment 
+                                      -0.010; exports -0.005; imports +0.004; ) — [RESTATED 2026-08-25, CHARTER RESET 
+                                      §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD ANYWAY -- a 
+                                      Check L blind spot, because L matches PARAMETER NAMES and these were stated as 
+                                      PROSE ("speeds") and as EQUATION STRUCTURE. (a) the C-2 "AU_G_O share rule on 
+                                      LAGGED ACTUAL GDP -> OPPOSITE SIGN BY CONSTRUCTION" ground: the twin now reads 
+                                      AU_YSTAR_L(-1), POTENTIAL (consumption_joint.mod:1037), and 
+                                      blocks/fiscal.mod:107 says in terms "Reading AU_YSTAR_L instead is what pays 
+                                      it". (b) the "speeds" ground: fiscal_block_report.txt records 
+                                      au_ecm_pac_g=0.05<-b0_g, au_g_pac_L1=0.85<-rho_g, au_g_g=0.75<-g_g, "PORT 
+                                      LANDED (live values equal production's to 1e-12) : true". ⭑ TIER 1 IS STRUCK: 
+                                      the sign licence rested ENTIRELY on the paid C-2 ground, and this was one of 
+                                      only THREE rows licensing a sign and the ONLY one doing so on `*`. REMAINING, 
+                                      and it is real: [RESTATED 2026-09-02, ladder row 0.1 -- the sentence that stood 
+                                      here, "NO GOVERNMENT INVESTMENT BLOCK (production's 
+                                      ln_ig/dln_ig/b_ig/ln_QN_g_target; the twin has no AU_IG and govt_investment_pct 
+                                      is a NULL leg -- ig is FOLDED into AU_IB_NM, disclosed)", was FALSE from M5 
+                                      STEP B+C and a Check L blind spot again (prose, no parameter name): 
+                                      fiscal.mod:346 carries production's dln_ig law on AU_IG (inventory row dln_ig 
+                                      -> AU_IG, PARTIAL) and govt_investment_pct is SCORED from row 0.1. What 
+                                      survives is narrower: AU_IG's target AU_QN_G_TARGET is SUBST (ln_QN_g_target 
+                                      reads production's potential; :3094), and this row's legs are deliberately NOT 
+                                      extended to govt_investment_pct -- what licenses that leg is measured, not 
+                                      granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and 
+                                      the resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's 
+                                      withdrawal.
+  consumption_pct                 +0.273780 peak @Q91    -0.036480 @Q66   MISS   -25   n/a      DEFECT
+                                   tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
+                                      {policy, consumption-remainder, wages}; ported block; worst input 
+                                      policy_rate_qtr_pp -> policy
+  business_investment_pct         +2.670277 peak @Q55    +2.740390 @Q46   ok     -9    +0.026   DEFECT
+                                   tiers missed 2    : no ratified entry and no PORT row licenses tiers 2 for candidate block(s) 
                                       {mining}; owned by block mining
-  dwelling_investment_pct         -0.476901 peak @Q8     +0.269480 @Q4    MISS   -4    n/a      DEFECT
+  dwelling_investment_pct         -0.476901 peak @Q8     +0.208537 @Q4    MISS   -4    n/a      DEFECT
                                    tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
                                       {housing}; owned by block housing
-  govt_consumption_pct            +0.767327 Q200 level   +0.457555 @Q200  ok     n/a   -0.517   ATTRIBUTED(unported:fiscal) [fiscal]
+  govt_consumption_pct            +0.767327 Q200 level   +0.503599 @Q200  ok     n/a   -0.421   ATTRIBUTED(unported:fiscal) [fiscal]
                                    tiers missed 3    : UP-fiscal (owned by block fiscal) — [RESTATED 2026-08-25, CHARTER RESET 
                                       §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD ANYWAY -- a 
                                       Check L blind spot, because L matches PARAMETER NAMES and these were stated as 
@@ -960,48 +988,52 @@ EPS_TOT_PERM — commodity prices +10% PERMANENT
                                       granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and 
                                       the resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's 
                                       withdrawal.
-  govt_investment_pct             +0.774787 Q200 level   +0.463109 @Q200  ok     n/a   -0.515   DEFECT
+  govt_investment_pct             +0.774787 Q200 level   +0.509422 @Q200  ok     n/a   -0.419   DEFECT
                                    tiers missed 3    : no ratified entry and no PORT row licenses tiers 3 for candidate block(s) 
                                       {fiscal}; owned by block fiscal
-  exports_pct                     +1.731547 Q200 level   +2.553911 @Q200  ok     n/a   +0.389   ATTRIBUTED(unported:exports) [exports]
-                                   tiers missed 3    : UP-exports (owned by block exports) — [RESTATED 2026-08-24, RULING R4-1] speeds 
-                                      AND the w_x_res/w_x_ag weights BOTH PAID at P64 (§1.-154) — the row's entire 
-                                      prior basis. REMAINING: [RESTATED 2026-09-03, ladder row 1.7: the clause "farm 
-                                      capacity ln_Q_ag substituted to the world-demand trend (no farm block)" is 
-                                      STALE -- the host now carries production's w_x_ag_val leg on AU_X_AG_USE, 
-                                      supply.mod's port of dln_x_ag_use; what survives is that AU_X_AG_CAP reads 
-                                      AU_ELS_L (aggregate effective labour) where production's dln_x_ag_cap reads 
-                                      farm potential]; price competitiveness carried by the AU_S_GAP proxy, not 
-                                      production's deflator ratio; the IG/k_dw_use/x_res_use/x_ag sub-terms of 
-                                      xdd_absm absent. Tier 2 struck: the phase is no longer excused
-  imports_pct                     +1.642191 peak @Q114   +1.206429 @Q200  ok     +86   -0.308   DEFECT
-                                   tiers missed 23   : no ratified entry and no PORT row licenses tiers 23 for candidate block(s) 
+  exports_pct                     +1.731547 Q200 level   +1.712729 @Q200  ok     n/a   -0.011   INSIDE
+  imports_pct                     +1.642191 peak @Q114   +1.616332 @Q200  ok     +86   -0.016   DEFECT
+                                   tiers missed 2    : no ratified entry and no PORT row licenses tiers 2 for candidate block(s) 
                                       {imports}; owned by block imports
-  unemployment_rate_pp            +0.068700 peak @Q11    -0.042628 @Q7    MISS   -4    n/a      DEFECT
-                                   tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
-                                      {exports, employment}; inherits gdp_pct (Okun) -> exports
-  unemployment_gap_pp             +0.088930 peak @Q13    -0.042628 @Q7    MISS   -6    n/a      DEFECT
-                                   tiers missed 123  : no ratified entry and no PORT row licenses tiers 123 for candidate block(s) 
-                                      {exports, employment}; inherits gdp_pct (Okun) -> exports
+  unemployment_rate_pp            +0.068700 peak @Q11    +0.058564 @Q9    ok     -2    -0.160   ATTRIBUTED(unported:employment) [employment] · NEAR(chain)
+                                   tiers missed 23   : UP-employment (inherits gdp_pct (Okun) -> fiscal) — [RESTATED 2026-08-24, 
+                                      RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. 
+                                      REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — 
+                                      which §1.-150 measured is reachable only once the SUPPLY block's unemployment 
+                                      law ports (P68)
+  unemployment_gap_pp             +0.088930 peak @Q13    +0.058564 @Q9    ok     -4    -0.418   ATTRIBUTED(unported:employment) [employment]
+                                   tiers missed 23   : UP-employment (inherits gdp_pct (Okun) -> fiscal) — [RESTATED 2026-08-24, 
+                                      RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. 
+                                      REMAINING: the belief COMPANION (P67) and the Okun/participation object (C-6) — 
+                                      which §1.-150 measured is reachable only once the SUPPLY block's unemployment 
+                                      law ports (P68)
   cpi_inflation_qtr_pp            +0.196527 peak @Q1     +0.210343 @Q1    ok     +0    +0.068   ATTRIBUTED(unported:pQ) [pQ] · NEAR(chain)
                                    tiers missed 3    : UP-pQ (owned by block pQ) — [RESTATED 2026-08-24, RULING R4-1] speeds PAID at 
                                       P58 (§1.-148; the companion half was already paid at §1.-97/-98). REMAINING: 
                                       a_pQ_GST, theta_rer (needs a de-drifted VA price — the §1.-63 class), 
                                       rho_pQ_aux, and D3 the nominal near-unit-root (C-7)
                                    shadow AU_PI_C [CORE; prod pi_c on eps_tot_perm -0.0610 @Q1]  -0.039819 @Q1     REPORTED, NOT SCORED
-  cpi_inflation_yy_pp             +0.234592 peak @Q2     +0.279329 @Q3    ok     +1    +0.175   DEFECT · NEAR(chain)
+  cpi_inflation_yy_pp             +0.234592 peak @Q2     +0.279064 @Q3    ok     +1    +0.174   DEFECT · NEAR(chain)
                                    tiers missed 3    : no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; 
                                       owned by block pQ
-                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.109005 @Q4     REPORTED, NOT SCORED
+                                   shadow yy4(AU_PI_C) [CORE; prod pi_c y/y Q1-4 sum -0.2026]  -0.110286 @Q4     REPORTED, NOT SCORED
   gdp_deflator_inflation_qtr_pp   +1.188789 @Q1         <NULL>                                     NULL LEG, NAMED
-                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.012892 @Q13    REPORTED, NOT SCORED
-  policy_rate_ann_pp              +0.143573 Q200 level   -0.046541 @Q200  MISS   n/a   n/a      DEFECT
-                                   tiers missed 13   : no ratified entry and no PORT row licenses tiers 13 for candidate block(s) {, 
-                                      policy}; inherits the worse Taylor input unemployment_gap_pp ->
-  policy_rate_qtr_pp              +0.035893 Q200 level   -0.011635 @Q200  MISS   n/a   n/a      DEFECT
-                                   tiers missed 13   : no ratified entry and no PORT row licenses tiers 13 for candidate block(s) {, 
-                                      policy}; inherits the worse Taylor input unemployment_gap_pp ->
-  real_exchange_rate_pct          -2.133028 Q200 level   -2.139059 @Q200  ok     n/a   +0.003   INSIDE
+                                   shadow 100*dlog(AU_PQ_NM) [NON-MINING VA, R2 open]   -0.013617 @Q8     REPORTED, NOT SCORED
+  policy_rate_ann_pp              +0.143573 Q200 level   +0.006086 @Q17   ok     n/a   -3.161   ATTRIBUTED(unported:policy) [policy]
+                                   tiers missed 3    : UP-policy (inherits the worse Taylor input unemployment_gap_pp -> employment) — 
+                                      [RESTATED 2026-08-24, RULING R4-1/R4-3] speeds PAID at P59 (§1.-149). C-3 
+                                      STRUCK — §1.-142(4) measured its premise FALSE against the compiled model: 
+                                      pibar_au IS endogenous (au_pac.mod:2335) and the twin's AU_PIBAR is that law 
+                                      term for term. REMAINING: the belief COMPANION's anticipation of the anchor 
+                                      (P67) and the §1.-79 perceived/realized wedge. Tier 2 struck
+  policy_rate_qtr_pp              +0.035893 Q200 level   +0.001522 @Q17   ok     n/a   -3.161   ATTRIBUTED(unported:policy) [policy]
+                                   tiers missed 3    : UP-policy (inherits the worse Taylor input unemployment_gap_pp -> employment) — 
+                                      [RESTATED 2026-08-24, RULING R4-1/R4-3] speeds PAID at P59 (§1.-149). C-3 
+                                      STRUCK — §1.-142(4) measured its premise FALSE against the compiled model: 
+                                      pibar_au IS endogenous (au_pac.mod:2335) and the twin's AU_PIBAR is that law 
+                                      term for term. REMAINING: the belief COMPANION's anticipation of the anchor 
+                                      (P67) and the §1.-79 perceived/realized wedge. Tier 2 struck
+  real_exchange_rate_pct          -2.133028 Q200 level   -2.139933 @Q200  ok     n/a   +0.003   INSIDE
 
 
 ================================================================================
@@ -1014,70 +1046,69 @@ EPS_IBAR_US — NULL PORT (shock_battery_report.txt's derived verdict; ledger UP
 SUMMARY
 ================================================================================
   legs evaluated 144 ; NULL 9 ; CERT-NEGLIGIBLE 10 (escalated 5) ; OBJECT-MISMATCH 1
-  INSIDE (certificate band)            : 20
-  NEAR(chain) (diagnostic band only)   : 27
+  INSIDE (certificate band)            : 17
+  NEAR(chain) (diagnostic band only)   : 26
   ATTRIBUTED to a RATIFIED entry       : 0
-  ATTRIBUTED to an UNPORTED block      : 63
+  ATTRIBUTED to an UNPORTED block      : 68
       ib_nm                    7
-      employment               12
+      employment               13
       housing                  3
       pQ                       3
-      wages                    4
-      exports                  6
-      imports                  6
-      fiscal                   8
+      wages                    2
+      exports                  5
+      imports                  5
+      fiscal                   9
+      policy                   2
       financial                5
-      supply                   8
-      consumption-remainder    1
-  ⛔ DEFECT                             : 42
-      eps_c / govt_investment_pct          tiers 23 missed (cert -0.014465 @Q58, twin -0.011984 @Q39) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {fiscal}; owned by block fiscal
-      eps_c / policy_rate_ann_pp           tiers 23 missed (cert +0.182090 @Q11, twin +0.106783 @Q7) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {policy, belief-architecture}; both Taylor inputs INSIDE/negligible, so the rule or the perceived law
-      eps_c / policy_rate_qtr_pp           tiers 23 missed (cert +0.045522 @Q11, twin +0.026696 @Q7) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {policy, belief-architecture}; both Taylor inputs INSIDE/negligible, so the rule or the perceived law
-      eps_s / govt_investment_pct          tiers 23 missed (cert +0.089961 @Q32, twin +0.065592 @Q37) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {fiscal}; owned by block fiscal
-      eps_s / cpi_inflation_yy_pp          tiers 3 missed (cert -0.904328 @Q3, twin -0.778475 @Q2) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; owned by block pQ
-      eps_s / policy_rate_ann_pp           tiers 23 missed (cert -0.361490 @Q12, twin -0.205081 @Q9) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> employment
-      eps_s / policy_rate_qtr_pp           tiers 23 missed (cert -0.090373 @Q12, twin -0.051270 @Q9) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> employment
-      eps_pibar_au / gdp_pct                      tiers 23 missed (cert +0.572865 @Q15, twin +0.444520 @Q12) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {exports, imports}; GDP decomposition at Q15: exports -0.187; imports -0.024; consumption -0.014; business_investment -0.009; govt_consumption -0.004; govt_investment -0.001; dwelling_investment -0.000; 
-      eps_pibar_au / govt_investment_pct          tiers 23 missed (cert +0.505338 @Q31, twin +0.319978 @Q29) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {fiscal}; owned by block fiscal
-      eps_pibar_au / exports_pct                  tiers 123 missed (cert +0.542262 @Q17, twin -0.392380 @Q7) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {exports}; owned by block exports
-      eps_pibar_au / imports_pct                  tiers 23 missed (cert +1.070425 @Q14, twin +1.226261 @Q12) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {imports}; owned by block imports
-      eps_pibar_au / cpi_inflation_yy_pp          tiers 3 missed (cert +0.500987 @Q11, twin +0.270946 @Q12) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; owned by block pQ
-      eps_pibar_au / policy_rate_ann_pp           tiers 123 missed (cert +0.150478 @Q25, twin -0.055017 @Q7) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> employment
-      eps_pibar_au / policy_rate_qtr_pp           tiers 123 missed (cert +0.037620 @Q25, twin -0.013754 @Q7) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> employment
-      eps_pibar_au / real_exchange_rate_pct       tiers 123 missed (cert +0.918572 @Q16, twin -0.600404 @Q5) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {financial}; owned by block financial
-      eps_wdr / business_investment_pct      tiers 123 missed (cert +0.145443 @Q41, twin -0.133882 @Q33) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {ib_nm}; owned by block ib_nm
-      eps_wdr / dwelling_investment_pct      tiers 123 missed (cert -0.016903 @Q53, twin +0.026181 @Q5) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {housing}; owned by block housing
-      eps_wdr / govt_consumption_pct         tiers 13 missed (cert +0.210072 @Q200, twin -0.021486 @Q200) — no ratified entry and no PORT row licenses tiers 13 for candidate block(s) {fiscal}; owned by block fiscal
-      eps_wdr / govt_investment_pct          tiers 13 missed (cert +0.210957 @Q200, twin -0.021716 @Q200) — no ratified entry and no PORT row licenses tiers 13 for candidate block(s) {fiscal}; owned by block fiscal
-      eps_wdr / exports_pct                  tiers 23 missed (cert +0.390977 @Q14, twin +0.488126 @Q12) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {exports}; owned by block exports
-      eps_wdr / policy_rate_ann_pp           tiers 23 missed (cert +0.025202 @Q47, twin +0.021958 @Q12) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> employment
-      eps_wdr / real_exchange_rate_pct       tiers 123 missed (cert +0.019451 @Q11, twin -0.012278 @Q18) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {financial}; owned by block financial
-      eps_i / govt_investment_pct          tiers 3 missed (cert -0.202244 @Q29, twin -0.113184 @Q28) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {fiscal}; owned by block fiscal
-      eps_i / cpi_inflation_yy_pp          tiers 3 missed (cert -0.273171 @Q7, twin -0.205637 @Q7) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; owned by block pQ
-      eps_g / dwelling_investment_pct      tiers 123 missed (cert -0.210506 @Q13, twin +0.161168 @Q3) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {housing}; owned by block housing
-      eps_g / govt_investment_pct          tiers 23 missed (cert -0.029517 @Q26, twin -0.016081 @Q28) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {fiscal}; owned by block fiscal
-      eps_g / imports_pct                  tiers 123 missed (cert -0.533188 @Q15, twin +0.385895 @Q5) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {imports}; owned by block imports
-      eps_g / unemployment_rate_pp         tiers 123 missed (cert -0.314660 @Q5, twin +0.157452 @Q13) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {employment}; GDP is INSIDE, so the miss is the labour block's own (Okun)
-      eps_g / unemployment_gap_pp          tiers 123 missed (cert -0.384994 @Q6, twin +0.157452 @Q13) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {employment}; GDP is INSIDE, so the miss is the labour block's own (Okun)
-      eps_g / cpi_inflation_yy_pp          tiers 123 missed (cert -0.025066 @Q16, twin +0.089166 @Q25) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {pQ}; owned by block pQ
-      eps_g / policy_rate_ann_pp           tiers 123 missed (cert +0.249476 @Q11, twin -0.066501 @Q19) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
-      eps_g / policy_rate_qtr_pp           tiers 123 missed (cert +0.062369 @Q11, twin -0.016625 @Q19) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
-      eps_g / real_exchange_rate_pct       tiers 123 missed (cert -0.127553 @Q17, twin +0.067677 @Q26) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {financial}; owned by block financial
-      eps_tot_perm / business_investment_pct      tiers 23 missed (cert +2.670277 @Q55, twin +2.375184 @Q49) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {mining}; owned by block mining
-      eps_tot_perm / dwelling_investment_pct      tiers 123 missed (cert -0.476901 @Q8, twin +0.269480 @Q4) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {housing}; owned by block housing
-      eps_tot_perm / govt_investment_pct          tiers 3 missed (cert +0.774787 @Q200, twin +0.463109 @Q200) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {fiscal}; owned by block fiscal
-      eps_tot_perm / imports_pct                  tiers 23 missed (cert +1.642191 @Q114, twin +1.206429 @Q200) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {imports}; owned by block imports
-      eps_tot_perm / unemployment_rate_pp         tiers 123 missed (cert +0.068700 @Q11, twin -0.042628 @Q7) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {exports, employment}; inherits gdp_pct (Okun) -> exports
-      eps_tot_perm / unemployment_gap_pp          tiers 123 missed (cert +0.088930 @Q13, twin -0.042628 @Q7) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {exports, employment}; inherits gdp_pct (Okun) -> exports
-      eps_tot_perm / cpi_inflation_yy_pp          tiers 3 missed (cert +0.234592 @Q2, twin +0.279329 @Q3) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; owned by block pQ
-      eps_tot_perm / policy_rate_ann_pp           tiers 13 missed (cert +0.143573 @Q200, twin -0.046541 @Q200) — no ratified entry and no PORT row licenses tiers 13 for candidate block(s) {, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
-      eps_tot_perm / policy_rate_qtr_pp           tiers 13 missed (cert +0.035893 @Q200, twin -0.011635 @Q200) — no ratified entry and no PORT row licenses tiers 13 for candidate block(s) {, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
+      supply                   11
+      consumption-remainder    3
+  ⛔ DEFECT                             : 40
+      eps_c / govt_investment_pct          tiers 23 missed (cert -0.014465 @Q58, twin -0.012492 @Q39) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {fiscal}; owned by block fiscal
+      eps_c / policy_rate_ann_pp           tiers 23 missed (cert +0.182090 @Q11, twin +0.106520 @Q7) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {policy, belief-architecture}; both Taylor inputs INSIDE/negligible, so the rule or the perceived law
+      eps_c / policy_rate_qtr_pp           tiers 23 missed (cert +0.045522 @Q11, twin +0.026630 @Q7) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {policy, belief-architecture}; both Taylor inputs INSIDE/negligible, so the rule or the perceived law
+      eps_s / govt_investment_pct          tiers 23 missed (cert +0.089961 @Q32, twin +0.055054 @Q36) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {fiscal}; owned by block fiscal
+      eps_s / cpi_inflation_yy_pp          tiers 3 missed (cert -0.904328 @Q3, twin -0.778568 @Q2) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; owned by block pQ
+      eps_s / policy_rate_ann_pp           tiers 23 missed (cert -0.361490 @Q12, twin -0.166805 @Q8) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> employment
+      eps_s / policy_rate_qtr_pp           tiers 23 missed (cert -0.090373 @Q12, twin -0.041701 @Q8) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> employment
+      eps_pibar_au / gdp_pct                      tiers 23 missed (cert +0.572865 @Q15, twin +0.517949 @Q12) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {exports, imports}; GDP decomposition at Q15: exports -0.148; imports -0.013; consumption -0.012; business_investment +0.007; govt_consumption -0.003; govt_investment -0.001; dwelling_investment -0.000; 
+      eps_pibar_au / govt_investment_pct          tiers 23 missed (cert +0.505338 @Q31, twin +0.327033 @Q29) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {fiscal}; owned by block fiscal
+      eps_pibar_au / exports_pct                  tiers 123 missed (cert +0.542262 @Q17, twin -0.290800 @Q7) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {exports}; owned by block exports
+      eps_pibar_au / imports_pct                  tiers 23 missed (cert +1.070425 @Q14, twin +1.181401 @Q12) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {imports}; owned by block imports
+      eps_pibar_au / cpi_inflation_yy_pp          tiers 3 missed (cert +0.500987 @Q11, twin +0.271697 @Q11) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; owned by block pQ
+      eps_pibar_au / policy_rate_ann_pp           tiers 123 missed (cert +0.150478 @Q25, twin -0.053808 @Q7) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {pQ, policy}; inherits the worse Taylor input cpi_inflation_qtr_pp -> pQ
+      eps_pibar_au / policy_rate_qtr_pp           tiers 123 missed (cert +0.037620 @Q25, twin -0.013452 @Q7) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {pQ, policy}; inherits the worse Taylor input cpi_inflation_qtr_pp -> pQ
+      eps_pibar_au / real_exchange_rate_pct       tiers 123 missed (cert +0.918572 @Q16, twin -0.599374 @Q5) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {financial}; owned by block financial
+      eps_wdr / business_investment_pct      tiers 123 missed (cert +0.145443 @Q41, twin -0.136623 @Q33) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {ib_nm}; owned by block ib_nm
+      eps_wdr / dwelling_investment_pct      tiers 123 missed (cert -0.016903 @Q53, twin +0.026192 @Q5) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {housing}; owned by block housing
+      eps_wdr / govt_consumption_pct         tiers 13 missed (cert +0.210072 @Q200, twin -0.022252 @Q200) — no ratified entry and no PORT row licenses tiers 13 for candidate block(s) {fiscal}; owned by block fiscal
+      eps_wdr / govt_investment_pct          tiers 13 missed (cert +0.210957 @Q200, twin -0.022501 @Q200) — no ratified entry and no PORT row licenses tiers 13 for candidate block(s) {fiscal}; owned by block fiscal
+      eps_wdr / exports_pct                  tiers 23 missed (cert +0.390977 @Q14, twin +0.486988 @Q27) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {exports}; owned by block exports
+      eps_wdr / policy_rate_ann_pp           tiers 23 missed (cert +0.025202 @Q47, twin +0.021800 @Q12) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {employment, policy}; inherits the worse Taylor input unemployment_gap_pp -> employment
+      eps_wdr / real_exchange_rate_pct       tiers 123 missed (cert +0.019451 @Q11, twin -0.012121 @Q18) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {financial}; owned by block financial
+      eps_i / govt_investment_pct          tiers 3 missed (cert -0.202244 @Q29, twin -0.114972 @Q29) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {fiscal}; owned by block fiscal
+      eps_i / cpi_inflation_yy_pp          tiers 3 missed (cert -0.273171 @Q7, twin -0.205705 @Q7) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; owned by block pQ
+      eps_g / dwelling_investment_pct      tiers 123 missed (cert -0.210506 @Q13, twin +0.161106 @Q3) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {housing}; owned by block housing
+      eps_g / govt_investment_pct          tiers 23 missed (cert -0.029517 @Q26, twin -0.015996 @Q28) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {fiscal}; owned by block fiscal
+      eps_g / exports_pct                  tiers 23 missed (cert -0.057784 @Q19, twin -0.017331 @Q3) — no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {exports}; owned by block exports
+      eps_g / imports_pct                  tiers 123 missed (cert -0.533188 @Q15, twin +0.386451 @Q5) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {imports}; owned by block imports
+      eps_g / unemployment_rate_pp         tiers 123 missed (cert -0.314660 @Q5, twin +0.158444 @Q13) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {employment}; GDP is INSIDE, so the miss is the labour block's own (Okun)
+      eps_g / unemployment_gap_pp          tiers 123 missed (cert -0.384994 @Q6, twin +0.158444 @Q13) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {employment}; GDP is INSIDE, so the miss is the labour block's own (Okun)
+      eps_g / cpi_inflation_yy_pp          tiers 3 missed (cert -0.025066 @Q16, twin -0.088725 @Q15) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; owned by block pQ
+      eps_g / policy_rate_ann_pp           tiers 123 missed (cert +0.249476 @Q11, twin -0.065056 @Q19) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
+      eps_g / policy_rate_qtr_pp           tiers 123 missed (cert +0.062369 @Q11, twin -0.016264 @Q19) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {, policy}; inherits the worse Taylor input unemployment_gap_pp -> 
+      eps_g / real_exchange_rate_pct       tiers 123 missed (cert -0.127553 @Q17, twin +0.066977 @Q25) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {financial}; owned by block financial
+      eps_tot_perm / consumption_pct              tiers 123 missed (cert +0.273780 @Q91, twin -0.036480 @Q66) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {policy, consumption-remainder, wages}; ported block; worst input policy_rate_qtr_pp -> policy
+      eps_tot_perm / business_investment_pct      tiers 2 missed (cert +2.670277 @Q55, twin +2.740390 @Q46) — no ratified entry and no PORT row licenses tiers 2 for candidate block(s) {mining}; owned by block mining
+      eps_tot_perm / dwelling_investment_pct      tiers 123 missed (cert -0.476901 @Q8, twin +0.208537 @Q4) — no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {housing}; owned by block housing
+      eps_tot_perm / govt_investment_pct          tiers 3 missed (cert +0.774787 @Q200, twin +0.509422 @Q200) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {fiscal}; owned by block fiscal
+      eps_tot_perm / imports_pct                  tiers 2 missed (cert +1.642191 @Q114, twin +1.616332 @Q200) — no ratified entry and no PORT row licenses tiers 2 for candidate block(s) {imports}; owned by block imports
+      eps_tot_perm / cpi_inflation_yy_pp          tiers 3 missed (cert +0.234592 @Q2, twin +0.279064 @Q3) — no ratified entry and no PORT row licenses tiers 3 for candidate block(s) {pQ}; owned by block pQ
 
   ⛔ WHAT THIS DOES NOT CLAIM: DIAGNOSTIC mode (driver §0). An ATTRIBUTED(unported) leg is a
      recorded claim against a PORT row, not a certificate; the per-block counts are the ratchet
      the port sessions must drive down. Nothing here is conformance evidence for production (R6).
 
-EQUIVALENCE (DIAGNOSTIC): INSIDE 20; NEAR 27; ATTRIBUTED-LEDGER 0; ATTRIBUTED-UNPORTED 63 [ib_nm 7, employment 12, housing 3, pQ 3, wages 4, exports 6, imports 6, fiscal 8, financial 5, supply 8, consumption-remainder 1]; NULL 9; DEFECT 42
+EQUIVALENCE (DIAGNOSTIC): INSIDE 17; NEAR 26; ATTRIBUTED-LEDGER 0; ATTRIBUTED-UNPORTED 68 [ib_nm 7, employment 13, housing 3, pQ 3, wages 2, exports 5, imports 5, fiscal 9, policy 2, financial 5, supply 11, consumption-remainder 3]; NULL 9; DEFECT 40
 
 
 ================================================================================
@@ -1090,48 +1121,48 @@ CLASS BANDS (ladder row 0.2) — the reference-model range per leg, D §2. WARNI
 
   shock         leg                      class band         TWIN                   verdict   PRODUCTION (cert)      verdict
   ----------------------------------------------------------------------------------------------------------------------
-  eps_i         gdp_pct                  -0.68..-0.147         -0.6097 @Q9        INSIDE       -0.6359 @Q9        INSIDE
-  eps_i         consumption_pct          -0.3..-0.12           -0.6929 @Q11       OUTSIDE      -0.7276 @Q10       OUTSIDE
-  eps_i         business_investment_pct  -3.3..-0.67           -1.8631 @Q9        INSIDE       -2.1568 @Q11       INSIDE
-  eps_i         dwelling_investment_pct  -2.5..-0.64           -0.9378 @Q6        INSIDE       -0.9053 @Q7        INSIDE
-  eps_i         exports_pct              -0.95..-0.16          -0.3788 @Q10       INSIDE       -0.5653 @Q9        INSIDE
-  eps_i         imports_pct              -1.52..-0.25          -0.7316 @Q9        INSIDE       -0.9480 @Q10       INSIDE
-  eps_i         unemployment_rate_pp     0.11..0.22            +0.1730 @Q8        INSIDE       +0.2612 @Q10       OUTSIDE
-  eps_i         unemployment_gap_pp      0.11..0.22            +0.1730 @Q8        INSIDE       +0.3334 @Q11       OUTSIDE
-  eps_i         cpi_inflation_yy_pp      -0.157..-0.054        -0.2056 @Q7        OUTSIDE      -0.2732 @Q7        OUTSIDE
-  eps_i         cpi_inflation_yy_pp@RBA  -0.25..-0.1           -0.2056 @Q7        INSIDE       -0.2732 @Q7        OUTSIDE  <- RBA band
-  eps_i         real_exchange_rate_pct   -2.4..-0.4            -0.6462 @Q7        INSIDE       -1.3202 @Q8        INSIDE
-  eps_g         gdp_pct                  0.855..1.24           +1.0376 @Q5        INSIDE       +0.9856 @Q5        INSIDE
-  eps_g         consumption_pct          -0.75..-0.24          -0.3683 @Q11       INSIDE       -0.6040 @Q13       INSIDE
-  eps_g         business_investment_pct  0.58..1.32            -0.5374 @Q13       OUTSIDE      -0.7040 @Q14       OUTSIDE
-  eps_g         imports_pct              0.41..1.13            +0.3859 @Q5        OUTSIDE      -0.5332 @Q15       OUTSIDE
-  eps_g         exports_pct              -0.83..-0.28          -0.0373 @Q18       OUTSIDE      -0.0578 @Q19       OUTSIDE
-  eps_g         cpi_inflation_yy_pp      0.147..0.445          +0.0892 @Q25       OUTSIDE      -0.0251 @Q16       OUTSIDE
-  eps_g         policy_rate_ann_pp       0.22..0.28            -0.0665 @Q19       OUTSIDE      +0.2495 @Q11       INSIDE
-  eps_g         unemployment_rate_pp     -0.44..-0.19          +0.1575 @Q13       OUTSIDE      -0.3147 @Q5        INSIDE
-  eps_g         unemployment_gap_pp      -0.44..-0.19          +0.1575 @Q13       OUTSIDE      -0.3850 @Q6        INSIDE
-  eps_s         gdp_pct                  -1.42..-0.3           -1.5184 @Q5        OUTSIDE      -1.2982 @Q4        INSIDE
-  eps_s         consumption_pct          -0.9..0.3             -0.3141 @Q7        INSIDE       -0.2954 @Q6        INSIDE
-  eps_s         business_investment_pct  -2.6..1.7             -2.1806 @Q6        INSIDE       -2.1201 @Q6        INSIDE
-  eps_s         dwelling_investment_pct  -0.65..3              -1.1840 @Q4        OUTSIDE      -1.1684 @Q4        OUTSIDE
-  eps_s         exports_pct              -3.55..-2.25          -3.6797 @Q4        OUTSIDE      -3.8333 @Q4        OUTSIDE
-  eps_s         imports_pct              -2.05..1.2            +1.0917 @Q15       INSIDE       +0.7039 @Q14       INSIDE
-  eps_s         cpi_inflation_yy_pp      -0.8..-0.386          -0.7785 @Q2        INSIDE       -0.9043 @Q3        OUTSIDE
-  eps_s         policy_rate_ann_pp       -0.28..0              -0.2051 @Q9        INSIDE       -0.3615 @Q12       OUTSIDE
-  eps_s         unemployment_rate_pp     0.353..0.353          +0.5014 @Q6        OUTSIDE      +0.5698 @Q6        OUTSIDE
-  eps_tot_perm  gdp_pct                  0.33..0.35            +0.9339 @Q200      OUTSIDE      +0.7534 @Q200      OUTSIDE
-  eps_tot_perm  consumption_pct          0.24..NaN             +0.2457 @Q200      INSIDE       +0.2738 @Q91       INSIDE
-  eps_tot_perm  business_investment_pct  0.37..3               +2.3752 @Q49       INSIDE       +2.6703 @Q55       INSIDE
-  eps_tot_perm  real_exchange_rate_pct   -1.5..-1              -2.1391 @Q200      OUTSIDE      -2.1330 @Q200      OUTSIDE
-  eps_tot_perm  cpi_inflation_yy_pp      0.01..0.1             +0.2793 @Q3        OUTSIDE      +0.2346 @Q2        OUTSIDE
-  eps_tot_perm  policy_rate_ann_pp       0.12..NaN             -0.0465 @Q200      OUTSIDE      +0.1436 @Q200      INSIDE
-  eps_wdr       gdp_pct                  0.105..0.21           +0.1162 @Q7        INSIDE       +0.2095 @Q200      INSIDE
-  eps_wdr       exports_pct              0.34..0.95            +0.4881 @Q12       INSIDE       +0.3910 @Q14       INSIDE
-  eps_wdr       imports_pct              0.43..0.565           +0.0488 @Q8        OUTSIDE      +0.2517 @Q200      OUTSIDE
-  eps_wdr       business_investment_pct  0.165..0.55           -0.1339 @Q33       OUTSIDE      +0.1454 @Q41       OUTSIDE
-  eps_wdr       policy_rate_ann_pp       0.06..0.06            +0.0220 @Q12       OUTSIDE      +0.0252 @Q47       OUTSIDE
+  eps_i         gdp_pct                  -0.68..-0.147         -0.5405 @Q8        INSIDE       -0.6359 @Q9        INSIDE
+  eps_i         consumption_pct          -0.3..-0.12           -0.6710 @Q11       OUTSIDE      -0.7276 @Q10       OUTSIDE
+  eps_i         business_investment_pct  -3.3..-0.67           -1.8354 @Q9        INSIDE       -2.1568 @Q11       INSIDE
+  eps_i         dwelling_investment_pct  -2.5..-0.64           -0.9305 @Q6        INSIDE       -0.9053 @Q7        INSIDE
+  eps_i         exports_pct              -0.95..-0.16          -0.2354 @Q8        INSIDE       -0.5653 @Q9        INSIDE
+  eps_i         imports_pct              -1.52..-0.25          -0.8124 @Q10       INSIDE       -0.9480 @Q10       INSIDE
+  eps_i         unemployment_rate_pp     0.11..0.22            +0.1604 @Q8        INSIDE       +0.2612 @Q10       OUTSIDE
+  eps_i         unemployment_gap_pp      0.11..0.22            +0.1604 @Q8        INSIDE       +0.3334 @Q11       OUTSIDE
+  eps_i         cpi_inflation_yy_pp      -0.157..-0.054        -0.2057 @Q7        OUTSIDE      -0.2732 @Q7        OUTSIDE
+  eps_i         cpi_inflation_yy_pp@RBA  -0.25..-0.1           -0.2057 @Q7        INSIDE       -0.2732 @Q7        OUTSIDE  <- RBA band
+  eps_i         real_exchange_rate_pct   -2.4..-0.4            -0.6461 @Q7        INSIDE       -1.3202 @Q8        INSIDE
+  eps_g         gdp_pct                  0.855..1.24           +1.0352 @Q5        INSIDE       +0.9856 @Q5        INSIDE
+  eps_g         consumption_pct          -0.75..-0.24          -0.3701 @Q11       INSIDE       -0.6040 @Q13       INSIDE
+  eps_g         business_investment_pct  0.58..1.32            -0.5407 @Q13       OUTSIDE      -0.7040 @Q14       OUTSIDE
+  eps_g         imports_pct              0.41..1.13            +0.3865 @Q5        OUTSIDE      -0.5332 @Q15       OUTSIDE
+  eps_g         exports_pct              -0.83..-0.28          -0.0173 @Q3        OUTSIDE      -0.0578 @Q19       OUTSIDE
+  eps_g         cpi_inflation_yy_pp      0.147..0.445          -0.0887 @Q15       OUTSIDE      -0.0251 @Q16       OUTSIDE
+  eps_g         policy_rate_ann_pp       0.22..0.28            -0.0651 @Q19       OUTSIDE      +0.2495 @Q11       INSIDE
+  eps_g         unemployment_rate_pp     -0.44..-0.19          +0.1584 @Q13       OUTSIDE      -0.3147 @Q5        INSIDE
+  eps_g         unemployment_gap_pp      -0.44..-0.19          +0.1584 @Q13       OUTSIDE      -0.3850 @Q6        INSIDE
+  eps_s         gdp_pct                  -1.42..-0.3           -1.2885 @Q4        INSIDE       -1.2982 @Q4        INSIDE
+  eps_s         consumption_pct          -0.9..0.3             -0.2468 @Q7        INSIDE       -0.2954 @Q6        INSIDE
+  eps_s         business_investment_pct  -2.6..1.7             -1.9356 @Q6        INSIDE       -2.1201 @Q6        INSIDE
+  eps_s         dwelling_investment_pct  -0.65..3              -1.1299 @Q4        OUTSIDE      -1.1684 @Q4        OUTSIDE
+  eps_s         exports_pct              -3.55..-2.25          -3.4723 @Q3        INSIDE       -3.8333 @Q4        OUTSIDE
+  eps_s         imports_pct              -2.05..1.2            +0.4016 @Q14       INSIDE       +0.7039 @Q14       INSIDE
+  eps_s         cpi_inflation_yy_pp      -0.8..-0.386          -0.7786 @Q2        INSIDE       -0.9043 @Q3        OUTSIDE
+  eps_s         policy_rate_ann_pp       -0.28..0              -0.1668 @Q8        INSIDE       -0.3615 @Q12       OUTSIDE
+  eps_s         unemployment_rate_pp     0.353..0.353          +0.4263 @Q5        OUTSIDE      +0.5698 @Q6        OUTSIDE
+  eps_tot_perm  gdp_pct                  0.33..0.35            +0.5351 @Q200      OUTSIDE      +0.7534 @Q200      OUTSIDE
+  eps_tot_perm  consumption_pct          0.24..NaN             -0.0365 @Q66       OUTSIDE      +0.2738 @Q91       INSIDE
+  eps_tot_perm  business_investment_pct  0.37..3               +2.7404 @Q46       INSIDE       +2.6703 @Q55       INSIDE
+  eps_tot_perm  real_exchange_rate_pct   -1.5..-1              -2.1399 @Q200      OUTSIDE      -2.1330 @Q200      OUTSIDE
+  eps_tot_perm  cpi_inflation_yy_pp      0.01..0.1             +0.2791 @Q3        OUTSIDE      +0.2346 @Q2        OUTSIDE
+  eps_tot_perm  policy_rate_ann_pp       0.12..NaN             +0.0061 @Q17       OUTSIDE      +0.1436 @Q200      INSIDE
+  eps_wdr       gdp_pct                  0.105..0.21           +0.1178 @Q7        INSIDE       +0.2095 @Q200      INSIDE
+  eps_wdr       exports_pct              0.34..0.95            +0.4870 @Q27       INSIDE       +0.3910 @Q14       INSIDE
+  eps_wdr       imports_pct              0.43..0.565           +0.0384 @Q8        OUTSIDE      +0.2517 @Q200      OUTSIDE
+  eps_wdr       business_investment_pct  0.165..0.55           -0.1366 @Q33       OUTSIDE      +0.1454 @Q41       OUTSIDE
+  eps_wdr       policy_rate_ann_pp       0.06..0.06            +0.0218 @Q12       OUTSIDE      +0.0252 @Q47       OUTSIDE
 
-  40 leg-bands read; TWIN outside 20, PRODUCTION outside 20. NO FLAG IS COMPUTED FROM THIS BLOCK.
+  40 leg-bands read; TWIN outside 19, PRODUCTION outside 20. NO FLAG IS COMPUTED FROM THIS BLOCK.
 
 
 ================================================================================
@@ -1143,102 +1174,107 @@ CLASS BANDS (ladder row 0.2) — the reference-model range per leg, D §2. WARNI
 
   shock         leg                              missed twin hump   twin tail    ratio alt lobe    gain  FLAG
   --------------------------------------------------------------------------------------------------------------------------------
-  eps_c         gdp_pct                               - +0.82457@2  -0.05945@13  0.072 +0.82457@2  -     biphasic
-  eps_c         business_investment_pct               3 +0.65949@3  -0.57732@11  0.875 +0.65949@3  -     biphasic FRAGILE
-  eps_c         dwelling_investment_pct               3 +0.23985@2  -0.15055@13  0.628 +0.23985@2  -     biphasic
-  eps_c         exports_pct                           - +0.04982@8  -0.06726@1   0.741 -0.06726@1  -     biphasic
-  eps_c         imports_pct                           3 +1.01520@2  -0.02600@28  0.026 +1.01520@2  -     biphasic
-  eps_c         unemployment_rate_pp                  3 +0.19726@10 -0.33156@4   0.595 -0.33156@4  -     biphasic
-  eps_c         unemployment_gap_pp                   - +0.19726@10 -0.33156@4   0.595 -0.33156@4  -     biphasic
-  eps_c         cpi_inflation_qtr_pp                123 +0.02290@21 -0.04008@12  0.571 +0.02290@21 12    biphasic T1:T1b-NEGL
-  eps_c         cpi_inflation_yy_pp                 123 +0.08626@22 -0.14330@13  0.602 +0.08626@22 12    biphasic T1:T1b-NEGL
-  eps_c         policy_rate_ann_pp                   23 +0.10678@7  -0.05029@18  0.471 +0.10678@7  -     biphasic
-  eps_c         policy_rate_qtr_pp                   23 +0.02670@7  -0.01257@18  0.471 +0.02670@7  -     biphasic
-  eps_c         real_exchange_rate_pct               23 +0.06193@24 -0.10058@14  0.616 -0.10058@14 -     biphasic
-  eps_s         business_investment_pct               - +1.60287@15 -2.18061@6   0.735 -2.18061@6  -     biphasic cert-fragile
-  eps_s         dwelling_investment_pct               - +0.72955@9  -1.18396@4   0.616 -1.18396@4  -     biphasic cert-fragile
-  eps_s         govt_consumption_pct                 23 +0.05835@38 -0.04221@17  0.723 +0.05835@38 -     biphasic cert-fragile
-  eps_s         govt_investment_pct                  23 +0.06559@37 -0.04709@16  0.718 +0.06559@37 -     biphasic cert-fragile
-  eps_s         exports_pct                           - +0.01046@19 -3.67972@4   0.003 -3.67972@4  -     biphasic
-  eps_s         imports_pct                           3 +1.09167@15 -0.12660@1   0.116 +1.09167@15 -     biphasic cert-fragile
-  eps_s         unemployment_rate_pp                  3 +0.50139@6  -0.35647@13  0.711 +0.50139@6  -     biphasic
-  eps_s         unemployment_gap_pp                   3 +0.50139@6  -0.35647@13  0.711 +0.50139@6  -     biphasic
-  eps_s         cpi_inflation_qtr_pp                  - +0.12456@5  -0.58354@1   0.213 -0.58354@1  -     biphasic
-  eps_s         cpi_inflation_yy_pp                   3 +0.44871@7  -0.77848@2   0.576 -0.77848@2  -     biphasic cert-fragile
-  eps_s         policy_rate_ann_pp                   23 +0.11414@20 -0.20508@9   0.557 -0.20508@9  -     biphasic
-  eps_s         policy_rate_qtr_pp                   23 +0.02854@20 -0.05127@9   0.557 -0.05127@9  -     biphasic
-  eps_s         real_exchange_rate_pct                - +0.07078@17 -10.00000@1   0.007 -10.00000@1  -     biphasic
-  eps_pibar_au  gdp_pct                              23 +0.44452@12 -0.05153@200  0.116 +0.44452@12 -     biphasic
-  eps_pibar_au  consumption_pct                      23 +0.19048@42 -0.07585@5   0.398 +0.19048@42 -     biphasic
-  eps_pibar_au  business_investment_pct              23 +5.53402@11 -0.11518@86  0.021 +5.53402@11 -     biphasic
-  eps_pibar_au  govt_consumption_pct                 23 +0.29116@31 -0.04833@200  0.166 +0.29116@31 -     biphasic
-  eps_pibar_au  govt_investment_pct                  23 +0.31998@29 -0.05337@200  0.167 +0.31998@29 -     biphasic
-  eps_pibar_au  imports_pct                          23 +1.22626@12 -0.18422@83  0.150 +1.22626@12 -     biphasic
-  eps_pibar_au  unemployment_rate_pp                 23 +0.02797@21 -0.10485@10  0.267 -0.10485@10 -     biphasic
-  eps_pibar_au  unemployment_gap_pp                  23 +0.02797@21 -0.10485@10  0.267 -0.10485@10 -     biphasic
-  eps_pibar_au  cpi_inflation_yy_pp                   3 +0.27095@12 -0.01061@2   0.039 +0.27095@12 -     biphasic
-  eps_pibar_au  policy_rate_ann_pp                  123 +0.01438@74 -0.05502@7   0.261 +0.01438@74 1     biphasic T1:INVERTED
-  eps_ustar     gdp_pct                              23 +0.83760@200 -0.22830@2   0.273 +0.83760@200 -     biphasic
-  eps_ustar     consumption_pct                      23 +0.87469@200 -0.18948@2   0.217 +0.87469@200 -     biphasic
-  eps_ustar     business_investment_pct              23 +1.93472@9  -0.15600@2   0.081 +1.93472@9  -     biphasic
-  eps_ustar     dwelling_investment_pct              23 +1.31752@12 -0.15792@2   0.120 +1.31752@12 -     biphasic
-  eps_ustar     exports_pct                          23 +0.26718@200 -0.09499@7   0.356 +0.26718@200 -     biphasic
-  eps_ustar     imports_pct                          23 +0.90686@11 -0.12590@2   0.139 +0.90686@11 -     biphasic
-  eps_ustar     unemployment_rate_pp                123 +0.02633@1  -1.25571@8   0.021 +0.02633@1  1     biphasic T1:INVERTED
-  eps_ustar     unemployment_gap_pp                  23 +1.02633@1  -0.25571@8   0.249 +1.02633@1  -     biphasic
-  eps_ustar     cpi_inflation_qtr_pp                 23 +0.07537@10 -0.07172@4   0.952 +0.07537@10 -     biphasic FRAGILE T1:T1b-NEGL
-  eps_ustar     cpi_inflation_yy_pp                  23 +0.26872@11 -0.20886@5   0.777 +0.26872@11 -     biphasic T1:T1b-NEGL
-  eps_ustar     policy_rate_ann_pp                   23 +0.02684@16 -0.24293@4   0.110 -0.24293@4  -     biphasic
-  eps_ustar     real_exchange_rate_pct               23 +0.17904@12 -0.14682@5   0.820 +0.17904@12 -     biphasic FRAGILE
-  eps_pop_bar   gdp_pct                               3 +0.80680@200 -0.17540@2   0.217 +0.80680@200 -     biphasic LEVEL-AT-HORIZON
-  eps_pop_bar   consumption_pct                       3 +0.87344@14 -0.17992@2   0.206 +0.87344@14 -     biphasic LEVEL-AT-HORIZON
-  eps_pop_bar   business_investment_pct              23 +1.82343@9  -0.10660@2   0.058 +1.82343@9  -     biphasic
-  eps_pop_bar   exports_pct                           3 +0.25722@200 -0.08717@7   0.339 +0.25722@200 -     biphasic LEVEL-AT-HORIZON
-  eps_pop_bar   imports_pct                           3 +0.89307@11 -0.07270@2   0.081 +0.89307@11 -     biphasic LEVEL-AT-HORIZON
-  eps_pop_bar   unemployment_rate_pp                123 +0.98986@1  -0.25129@7   0.254 -0.25129@7  1     biphasic T1:INVERTED
-  eps_pop_bar   unemployment_gap_pp                 123 +0.98986@1  -0.25129@7   0.254 -0.25129@7  1     biphasic T1:INVERTED
-  eps_pop_bar   cpi_inflation_qtr_pp                 23 +0.07156@10 -0.06810@4   0.952 +0.07156@10 -     biphasic FRAGILE T1:T1b-NEGL
-  eps_pop_bar   cpi_inflation_yy_pp                  23 +0.25696@11 -0.19801@5   0.771 +0.25696@11 -     biphasic T1:T1b-NEGL
-  eps_pop_bar   policy_rate_ann_pp                   23 +0.02391@17 -0.23187@4   0.103 -0.23187@4  -     biphasic
-  eps_pop_bar   real_exchange_rate_pct                3 +0.16815@12 -0.13886@5   0.826 +0.16815@12 -     biphasic FRAGILE
-  eps_wdr       business_investment_pct             123 +0.02078@5  -0.13388@33  0.155 +0.02078@5  1     biphasic T1:INVERTED
-  eps_wdr       dwelling_investment_pct             123 +0.02618@5  -0.02564@17  0.979 -0.02564@17 1     biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
-  eps_wdr       cpi_inflation_yy_pp                 123 +0.01204@9  -0.01653@17  0.728 +0.01204@9  1     biphasic T1:T1b-NEGL
-  eps_i         business_investment_pct              23 +0.46999@36 -1.86315@9   0.252 -1.86315@9  -     biphasic
-  eps_i         exports_pct                           3 +0.01416@25 -0.37880@10  0.037 -0.37880@10 -     biphasic
-  eps_i         unemployment_rate_pp                 23 +0.17305@8  -0.07002@18  0.405 +0.17305@8  -     biphasic
-  eps_i         unemployment_gap_pp                  23 +0.17305@8  -0.07002@18  0.405 +0.17305@8  -     biphasic
-  eps_i         cpi_inflation_qtr_pp                  3 +0.04568@17 -0.05550@5   0.823 -0.05550@5  -     biphasic FRAGILE
-  eps_i         cpi_inflation_yy_pp                   3 +0.17672@18 -0.20564@7   0.859 -0.20564@7  -     biphasic FRAGILE
-  eps_i         real_exchange_rate_pct                3 +0.04419@22 -0.64617@7   0.068 -0.64617@7  -     biphasic
-  eps_g         gdp_pct                               - +1.03762@5  -0.40502@17  0.390 +1.03762@5  -     biphasic
-  eps_g         consumption_pct                      23 +0.12890@26 -0.36834@11  0.350 -0.36834@11 -     biphasic
-  eps_g         business_investment_pct               3 +0.26181@5  -0.53745@13  0.487 -0.53745@13 -     biphasic cert-fragile
-  eps_g         dwelling_investment_pct             123 +0.16117@3  -0.16081@13  0.998 -0.16081@13 12    biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
-  eps_g         govt_consumption_pct                  3 +4.33403@6  -1.35867@20  0.313 +4.33403@6  -     biphasic
-  eps_g         exports_pct                           3 +0.03692@28 -0.03730@18  0.990 -0.03730@18 -     biphasic FRAGILE
-  eps_g         imports_pct                         123 +0.38590@5  -0.24323@15  0.630 -0.24323@15 12    biphasic cert-fragile T1:LOBE-ORDER
-  eps_g         unemployment_rate_pp                123 +0.15745@13 -0.12957@5   0.823 -0.12957@5  12    biphasic FRAGILE cert-fragile ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
-  eps_g         unemployment_gap_pp                 123 +0.15745@13 -0.12957@5   0.823 -0.12957@5  12    biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
-  eps_g         cpi_inflation_qtr_pp                  3 +0.02353@23 -0.02437@14  0.966 -0.02437@14 -     biphasic FRAGILE T1:T1b-NEGL
-  eps_g         cpi_inflation_yy_pp                 123 +0.08917@25 -0.08877@15  0.996 -0.08877@15 12    biphasic FRAGILE cert-fragile ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
-  eps_g         policy_rate_ann_pp                  123 +0.05220@9  -0.06650@19  0.785 +0.05220@9  1     biphasic T1:LOBE-ORDER
-  eps_g         policy_rate_qtr_pp                  123 +0.01305@9  -0.01663@19  0.785 +0.01305@9  1     biphasic T1:LOBE-ORDER
-  eps_g         real_exchange_rate_pct              123 +0.06768@26 -0.06487@16  0.959 -0.06487@16 12    biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
-  eps_tot_perm  dwelling_investment_pct             123 +0.26948@4  -0.14417@9   0.535 -0.14417@9  12    biphasic T1:LOBE-ORDER
-  eps_tot_perm  unemployment_rate_pp                123 +0.03100@16 -0.04263@7   0.727 +0.03100@16 1     biphasic T1:LOBE-ORDER
-  eps_tot_perm  unemployment_gap_pp                 123 +0.03100@16 -0.04263@7   0.727 +0.03100@16 1     biphasic T1:LOBE-ORDER
-  eps_tot_perm  cpi_inflation_qtr_pp                  3 +0.21034@1  -0.01690@13  0.080 +0.21034@1  -     biphasic
-  eps_tot_perm  cpi_inflation_yy_pp                   3 +0.27933@3  -0.06585@15  0.236 +0.27933@3  -     biphasic
-  eps_tot_perm  policy_rate_ann_pp                   13 +0.02581@10 -0.04654@200  0.555 +0.02581@10 -     biphasic cert-fragile T1:T1b-NA LEVEL-AT-HORIZON
+  eps_c         gdp_pct                               - +0.82464@2  -0.05409@12  0.066 +0.82464@2  -     biphasic
+  eps_c         business_investment_pct               3 +0.66108@3  -0.58502@11  0.885 +0.66108@3  -     biphasic FRAGILE
+  eps_c         dwelling_investment_pct               3 +0.23985@2  -0.14745@12  0.615 +0.23985@2  -     biphasic
+  eps_c         exports_pct                           - +0.01782@7  -0.06725@1   0.265 -0.06725@1  -     biphasic
+  eps_c         imports_pct                           3 +1.01497@2  -0.03063@28  0.030 +1.01497@2  -     biphasic
+  eps_c         unemployment_rate_pp                  3 +0.20191@10 -0.33121@4   0.610 -0.33121@4  -     biphasic
+  eps_c         unemployment_gap_pp                   - +0.20191@10 -0.33121@4   0.610 -0.33121@4  -     biphasic
+  eps_c         cpi_inflation_qtr_pp                123 +0.02335@20 -0.04020@12  0.581 +0.02335@20 12    biphasic T1:T1b-NEGL
+  eps_c         cpi_inflation_yy_pp                 123 +0.08851@22 -0.14410@13  0.614 +0.08851@22 12    biphasic T1:T1b-NEGL
+  eps_c         policy_rate_ann_pp                   23 +0.10652@7  -0.04917@17  0.462 +0.10652@7  -     biphasic
+  eps_c         policy_rate_qtr_pp                   23 +0.02663@7  -0.01229@17  0.462 +0.02663@7  -     biphasic
+  eps_c         real_exchange_rate_pct               23 +0.06230@23 -0.10048@14  0.620 -0.10048@14 -     biphasic
+  eps_s         gdp_pct                               - +0.32717@15 -1.28848@4   0.254 -1.28848@4  -     biphasic
+  eps_s         consumption_pct                       3 +0.08758@17 -0.24683@7   0.355 -0.24683@7  -     biphasic cert-fragile
+  eps_s         business_investment_pct               3 +1.42950@15 -1.93562@6   0.739 -1.93562@6  -     biphasic cert-fragile
+  eps_s         dwelling_investment_pct               - +0.80456@9  -1.12985@4   0.712 -1.12985@4  -     biphasic cert-fragile
+  eps_s         govt_consumption_pct                 23 +0.04892@37 -0.03559@16  0.728 +0.04892@37 -     biphasic cert-fragile
+  eps_s         govt_investment_pct                  23 +0.05505@36 -0.03974@15  0.722 +0.05505@36 -     biphasic cert-fragile
+  eps_s         exports_pct                           3 +0.42691@16 -3.47231@3   0.123 -3.47231@3  -     biphasic
+  eps_s         imports_pct                           3 +0.40159@14 -0.36501@4   0.909 +0.40159@14 -     biphasic FRAGILE cert-fragile
+  eps_s         unemployment_rate_pp                  3 +0.42628@5  -0.38868@12  0.912 +0.42628@5  -     biphasic FRAGILE
+  eps_s         unemployment_gap_pp                  23 +0.42628@5  -0.38868@12  0.912 +0.42628@5  -     biphasic FRAGILE
+  eps_s         cpi_inflation_qtr_pp                  - +0.12650@6  -0.58354@1   0.217 -0.58354@1  -     biphasic
+  eps_s         cpi_inflation_yy_pp                   3 +0.46712@8  -0.77857@2   0.600 -0.77857@2  -     biphasic cert-fragile
+  eps_s         policy_rate_ann_pp                   23 +0.13294@19 -0.16681@8   0.797 -0.16681@8  -     biphasic
+  eps_s         policy_rate_qtr_pp                   23 +0.03323@19 -0.04170@8   0.797 -0.04170@8  -     biphasic
+  eps_s         real_exchange_rate_pct                - +0.04900@16 -10.00000@1   0.005 -10.00000@1  -     biphasic
+  eps_pibar_au  gdp_pct                              23 +0.51795@12 -0.05165@200  0.100 +0.51795@12 -     biphasic
+  eps_pibar_au  consumption_pct                      23 +0.21659@43 -0.07466@5   0.345 +0.21659@43 -     biphasic
+  eps_pibar_au  business_investment_pct              23 +5.64432@11 -0.08865@87  0.016 +5.64432@11 -     biphasic
+  eps_pibar_au  govt_consumption_pct                 23 +0.29751@31 -0.04587@200  0.154 +0.29751@31 -     biphasic
+  eps_pibar_au  govt_investment_pct                  23 +0.32703@29 -0.05110@200  0.156 +0.32703@29 -     biphasic
+  eps_pibar_au  exports_pct                         123 +0.03807@28 -0.29080@7   0.131 +0.03807@28 1     biphasic T1:INVERTED
+  eps_pibar_au  imports_pct                          23 +1.18140@12 -0.09039@164  0.077 +1.18140@12 -     biphasic
+  eps_pibar_au  unemployment_rate_pp                 23 +0.04063@21 -0.11402@10  0.356 -0.11402@10 -     biphasic
+  eps_pibar_au  unemployment_gap_pp                  23 +0.04063@21 -0.11402@10  0.356 -0.11402@10 -     biphasic
+  eps_pibar_au  cpi_inflation_yy_pp                   3 +0.27170@11 -0.01056@2   0.039 +0.27170@11 -     biphasic
+  eps_ustar     gdp_pct                              23 +0.83440@200 -0.22764@2   0.273 +0.83440@200 -     biphasic
+  eps_ustar     consumption_pct                      23 +0.87520@200 -0.15852@2   0.181 +0.87520@200 -     biphasic
+  eps_ustar     business_investment_pct              23 +1.92752@25 -0.25019@2   0.130 +1.92752@25 -     biphasic
+  eps_ustar     dwelling_investment_pct              23 +1.29515@11 -0.16109@2   0.124 +1.29515@11 -     biphasic
+  eps_ustar     exports_pct                          23 +0.26730@200 -0.01605@5   0.060 +0.26730@200 -     biphasic
+  eps_ustar     imports_pct                          23 +0.85681@25 -0.12632@2   0.147 +0.85681@25 -     biphasic
+  eps_ustar     unemployment_rate_pp                123 +0.02209@1  -1.27524@8   0.017 +0.02209@1  1     biphasic T1:INVERTED
+  eps_ustar     unemployment_gap_pp                  23 +1.02209@1  -0.27524@8   0.269 +1.02209@1  -     biphasic
+  eps_ustar     cpi_inflation_qtr_pp                 23 +0.07336@10 -0.05835@4   0.795 +0.07336@10 -     biphasic T1:T1b-NEGL
+  eps_ustar     cpi_inflation_yy_pp                  23 +0.26709@11 -0.17450@5   0.653 +0.26709@11 -     biphasic T1:T1b-NEGL
+  eps_ustar     policy_rate_ann_pp                   23 +0.02876@16 -0.24153@4   0.119 -0.24153@4  -     biphasic
+  eps_ustar     real_exchange_rate_pct               23 +0.17805@12 -0.12367@5   0.695 +0.17805@12 -     biphasic
+  eps_pop_bar   gdp_pct                               3 +0.80371@200 -0.17481@2   0.217 +0.80371@200 -     biphasic LEVEL-AT-HORIZON
+  eps_pop_bar   consumption_pct                       3 +0.86500@14 -0.15025@2   0.174 +0.86500@14 -     biphasic LEVEL-AT-HORIZON
+  eps_pop_bar   business_investment_pct              23 +1.80291@25 -0.19732@2   0.109 +1.80291@25 -     biphasic
+  eps_pop_bar   exports_pct                           3 +0.25734@200 -0.01802@5   0.070 +0.25734@200 -     biphasic LEVEL-AT-HORIZON
+  eps_pop_bar   imports_pct                           3 +0.86673@25 -0.07319@2   0.084 +0.86673@25 -     biphasic LEVEL-AT-HORIZON
+  eps_pop_bar   unemployment_rate_pp                123 +0.98578@1  -0.26935@8   0.273 -0.26935@8  1     biphasic T1:INVERTED
+  eps_pop_bar   unemployment_gap_pp                 123 +0.98578@1  -0.26935@8   0.273 -0.26935@8  1     biphasic T1:INVERTED
+  eps_pop_bar   cpi_inflation_qtr_pp                 23 +0.06978@9  -0.05521@4   0.791 +0.06978@9  -     biphasic T1:T1b-NEGL
+  eps_pop_bar   cpi_inflation_yy_pp                  23 +0.25437@11 -0.16483@5   0.648 +0.25437@11 -     biphasic T1:T1b-NEGL
+  eps_pop_bar   policy_rate_ann_pp                   23 +0.02558@16 -0.23051@4   0.111 -0.23051@4  -     biphasic
+  eps_pop_bar   real_exchange_rate_pct                3 +0.16661@12 -0.11652@5   0.699 +0.16661@12 -     biphasic
+  eps_wdr       business_investment_pct             123 +0.02075@5  -0.13662@33  0.152 +0.02075@5  1     biphasic T1:INVERTED
+  eps_wdr       dwelling_investment_pct             123 +0.02619@5  -0.02482@17  0.948 -0.02482@17 1     biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
+  eps_wdr       cpi_inflation_yy_pp                 123 +0.01199@9  -0.01649@17  0.727 +0.01199@9  1     biphasic T1:T1b-NEGL
+  eps_i         business_investment_pct              23 +0.40850@36 -1.83543@9   0.223 -1.83543@9  -     biphasic
+  eps_i         exports_pct                           3 +0.01958@40 -0.23536@8   0.083 -0.23536@8  -     biphasic
+  eps_i         unemployment_rate_pp                 23 +0.16036@8  -0.06573@17  0.410 +0.16036@8  -     biphasic
+  eps_i         unemployment_gap_pp                  23 +0.16036@8  -0.06573@17  0.410 +0.16036@8  -     biphasic
+  eps_i         cpi_inflation_qtr_pp                  3 +0.04572@16 -0.05568@5   0.821 -0.05568@5  -     biphasic FRAGILE
+  eps_i         cpi_inflation_yy_pp                   3 +0.17484@18 -0.20571@7   0.850 -0.20571@7  -     biphasic FRAGILE
+  eps_i         real_exchange_rate_pct                3 +0.03399@22 -0.64609@7   0.053 -0.64609@7  -     biphasic
+  eps_g         gdp_pct                               - +1.03523@5  -0.38549@17  0.372 +1.03523@5  -     biphasic
+  eps_g         consumption_pct                      23 +0.12958@26 -0.37014@11  0.350 -0.37014@11 -     biphasic
+  eps_g         business_investment_pct               3 +0.26308@5  -0.54069@13  0.487 -0.54069@13 -     biphasic cert-fragile
+  eps_g         dwelling_investment_pct             123 +0.16111@3  -0.15991@13  0.993 -0.15991@13 12    biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
+  eps_g         govt_consumption_pct                  3 +4.33318@6  -1.35844@20  0.313 +4.33318@6  -     biphasic
+  eps_g         exports_pct                          23 +0.01363@11 -0.01733@3   0.787 -0.01733@3  -     biphasic
+  eps_g         imports_pct                         123 +0.38645@5  -0.24541@16  0.635 -0.24541@16 12    biphasic cert-fragile T1:LOBE-ORDER
+  eps_g         unemployment_rate_pp                123 +0.15844@13 -0.12940@5   0.817 -0.12940@5  12    biphasic FRAGILE cert-fragile ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
+  eps_g         unemployment_gap_pp                 123 +0.15844@13 -0.12940@5   0.817 -0.12940@5  12    biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
+  eps_g         cpi_inflation_qtr_pp                  3 +0.02355@23 -0.02429@14  0.970 -0.02429@14 -     biphasic FRAGILE T1:T1b-NEGL
+  eps_g         cpi_inflation_yy_pp                   3 +0.08825@25 -0.08873@15  0.995 -0.08873@15 -     biphasic FRAGILE cert-fragile
+  eps_g         policy_rate_ann_pp                  123 +0.05194@9  -0.06506@19  0.798 +0.05194@9  1     biphasic T1:LOBE-ORDER
+  eps_g         policy_rate_qtr_pp                  123 +0.01298@9  -0.01626@19  0.798 +0.01298@9  1     biphasic T1:LOBE-ORDER
+  eps_g         real_exchange_rate_pct              123 +0.06698@25 -0.06429@16  0.960 -0.06429@16 12    biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
+  eps_tot_perm  gdp_pct                               3 +0.53515@200 -0.14622@18  0.273 +0.53515@200 -     biphasic LEVEL-AT-HORIZON
+  eps_tot_perm  consumption_pct                     123 +0.02850@200 -0.03648@66  0.781 +0.02850@200 1     biphasic T1:INVERTED
+  eps_tot_perm  dwelling_investment_pct             123 +0.20854@4  -0.19307@9   0.926 -0.19307@9  12    biphasic FRAGILE ⭑ CROSS-CANDIDATE T1:LOBE-ORDER
+  eps_tot_perm  exports_pct                           - +1.71273@200 -0.66104@18  0.386 +1.71273@200 -     biphasic LEVEL-AT-HORIZON
+  eps_tot_perm  unemployment_rate_pp                 23 +0.05856@9  -0.02453@37  0.419 +0.05856@9  -     biphasic
+  eps_tot_perm  unemployment_gap_pp                  23 +0.05856@9  -0.02453@37  0.419 +0.05856@9  -     biphasic
+  eps_tot_perm  cpi_inflation_qtr_pp                  3 +0.21034@1  -0.02231@9   0.106 +0.21034@1  -     biphasic
+  eps_tot_perm  cpi_inflation_yy_pp                   3 +0.27906@3  -0.08568@10  0.307 +0.27906@3  -     biphasic
+  eps_tot_perm  policy_rate_ann_pp                    3 +0.03783@75 -0.04472@17  0.846 +0.03783@75 -     biphasic FRAGILE cert-fragile LEVEL-AT-HORIZON
 
   SWEPT 135 legs (every non-NULL leg of all ten certified shocks).
-    twin path BIPHASIC                          : 88
+    twin path BIPHASIC                          : 93
     twin path FRAGILE (lobes within 20 %)        : 15
     ⭑ CROSS-CANDIDATE (fragile AND recovers T1/T2): 6
-    ⚠ AT RISK (tier 1 passes today, lobes within 20 %): 9
-    ⭑ TIER-1 MISSES CARRYING AN UNREPORTED CERT-SIGNED LOBE (threshold-free): 20
-    T1b — tier-1 misses labelled INVERTED / LOBE-ORDER / not-applicable: 8 / 13 / 4
+    ⚠ AT RISK (tier 1 passes today, lobes within 20 %): 8
+    ⭑ TIER-1 MISSES CARRYING AN UNREPORTED CERT-SIGNED LOBE (threshold-free): 18
+    T1b — tier-1 misses labelled INVERTED / LOBE-ORDER / not-applicable: 9 / 10 / 2
     certified path biphasic / fragile           : 81 / 16
 
   ⛔ THE CROSS-CANDIDATES — on these legs the reported tier is NOT what its label implies.
@@ -1246,12 +1282,12 @@ CLASS BANDS (ladder row 0.2) — the reference-model range per leg, D §2. WARNI
     count this driver is trying to drive to zero. A CERT-NEGLIGIBLE leg is one where
     PRODUCTION says nothing happens, so a lobe crossing there changes no scored tier and
     the escalation flag it already carries is the honest reading.
-    eps_wdr       dwelling_investment_pct        reported +0.02618 @Q5   ; alt lobe -0.02564 @Q17  ; cert -0.01690 @Q53  ; lobes within   2.1 % ; recovers tier(s) 1   ; DEFECT
-    eps_g         dwelling_investment_pct        reported +0.16117 @Q3   ; alt lobe -0.16081 @Q13  ; cert -0.21051 @Q13  ; lobes within   0.2 % ; recovers tier(s) 12  ; DEFECT
-    eps_g         unemployment_rate_pp           reported +0.15745 @Q13  ; alt lobe -0.12957 @Q5   ; cert -0.31466 @Q5   ; lobes within  17.7 % ; recovers tier(s) 12  ; DEFECT
-    eps_g         unemployment_gap_pp            reported +0.15745 @Q13  ; alt lobe -0.12957 @Q5   ; cert -0.38499 @Q6   ; lobes within  17.7 % ; recovers tier(s) 12  ; DEFECT
-    eps_g         cpi_inflation_yy_pp            reported +0.08917 @Q25  ; alt lobe -0.08877 @Q15  ; cert -0.02507 @Q16  ; lobes within   0.4 % ; recovers tier(s) 12  ; DEFECT
-    eps_g         real_exchange_rate_pct         reported +0.06768 @Q26  ; alt lobe -0.06487 @Q16  ; cert -0.12755 @Q17  ; lobes within   4.1 % ; recovers tier(s) 12  ; DEFECT
+    eps_wdr       dwelling_investment_pct        reported +0.02619 @Q5   ; alt lobe -0.02482 @Q17  ; cert -0.01690 @Q53  ; lobes within   5.2 % ; recovers tier(s) 1   ; DEFECT
+    eps_g         dwelling_investment_pct        reported +0.16111 @Q3   ; alt lobe -0.15991 @Q13  ; cert -0.21051 @Q13  ; lobes within   0.7 % ; recovers tier(s) 12  ; DEFECT
+    eps_g         unemployment_rate_pp           reported +0.15844 @Q13  ; alt lobe -0.12940 @Q5   ; cert -0.31466 @Q5   ; lobes within  18.3 % ; recovers tier(s) 12  ; DEFECT
+    eps_g         unemployment_gap_pp            reported +0.15844 @Q13  ; alt lobe -0.12940 @Q5   ; cert -0.38499 @Q6   ; lobes within  18.3 % ; recovers tier(s) 12  ; DEFECT
+    eps_g         real_exchange_rate_pct         reported +0.06698 @Q25  ; alt lobe -0.06429 @Q16  ; cert -0.12755 @Q17  ; lobes within   4.0 % ; recovers tier(s) 12  ; DEFECT
+    eps_tot_perm  dwelling_investment_pct        reported +0.20854 @Q4   ; alt lobe -0.19307 @Q9   ; cert -0.47690 @Q8   ; lobes within   7.4 % ; recovers tier(s) 12  ; DEFECT
     ⭑ OF THESE, 6 ARE SCORED DEFECTs — the reported TIER-1 sign miss on each is a LOBE
       CROSSING, not an inversion, and the twin DOES carry a cert-signed response there.
       ⚠ IT DOES NOT MAKE THEM PASS. Tier 3 (magnitude) is judged on the SAME alternate
@@ -1261,69 +1297,62 @@ CLASS BANDS (ladder row 0.2) — the reference-model range per leg, D §2. WARNI
   ⭑⭑⭑ T1b — EVERY SCORED **DEFECT** WHOSE TIER-1 MISS IS LABELLED, and the label is the
     difference between "the twin responds the other way" and "the metric read the other lobe":
     shock         leg                            cert @ its pk twin @ THAT q twin max|.|   T1 LABEL
-    eps_pibar_au  exports_pct                    +0.54226@17 -0.18828     -0.39238@7  INVERTED
-    eps_pibar_au  policy_rate_ann_pp             +0.15048@25 -0.03141     -0.05502@7  INVERTED
-    eps_pibar_au  policy_rate_qtr_pp             +0.03762@25 -0.00785     -0.01375@7  INVERTED
-    eps_pibar_au  real_exchange_rate_pct         +0.91857@16 -0.27270     -0.60040@5  INVERTED
-    eps_wdr       business_investment_pct        +0.14544@41 -0.10841     -0.13388@33 INVERTED
-    eps_wdr       dwelling_investment_pct        -0.01690@53 -0.00782     +0.02618@5  LOBE-ORDER
-    eps_wdr       govt_consumption_pct           +0.21007@200      NaN     -0.02149@200 T1b-NA
-    eps_wdr       govt_investment_pct            +0.21096@200      NaN     -0.02172@200 T1b-NA
-    eps_wdr       real_exchange_rate_pct         +0.01945@11 +0.00727     -0.01228@18 LOBE-ORDER
-    eps_g         dwelling_investment_pct        -0.21051@13 -0.16081     +0.16117@3  LOBE-ORDER
-    eps_g         imports_pct                    -0.53319@15 -0.24323     +0.38590@5  LOBE-ORDER
-    eps_g         unemployment_rate_pp           -0.31466@5  -0.12957     +0.15745@13 LOBE-ORDER
-    eps_g         unemployment_gap_pp            -0.38499@6  -0.12377     +0.15745@13 LOBE-ORDER
-    eps_g         cpi_inflation_yy_pp            -0.02507@16 -0.08684     +0.08917@25 LOBE-ORDER
-    eps_g         policy_rate_ann_pp             +0.24948@11 +0.03483     -0.06650@19 LOBE-ORDER
-    eps_g         policy_rate_qtr_pp             +0.06237@11 +0.00871     -0.01663@19 LOBE-ORDER
-    eps_g         real_exchange_rate_pct         -0.12755@17 -0.05849     +0.06768@26 LOBE-ORDER
-    eps_tot_perm  dwelling_investment_pct        -0.47690@8  -0.12256     +0.26948@4  LOBE-ORDER
-    eps_tot_perm  unemployment_rate_pp           +0.06870@11 +0.00661     -0.04263@7  LOBE-ORDER
-    eps_tot_perm  unemployment_gap_pp            +0.08893@13 +0.02325     -0.04263@7  LOBE-ORDER
-    eps_tot_perm  policy_rate_ann_pp             +0.14357@200      NaN     -0.04654@200 T1b-NA
-    eps_tot_perm  policy_rate_qtr_pp             +0.03589@200      NaN     -0.01164@200 T1b-NA
-    ⭑ INVERTED 5 / LOBE-ORDER 13. ⛔ A LOBE-ORDER LABEL IS NOT A PASS — the leg still misses
+    eps_pibar_au  exports_pct                    +0.54226@17 -0.03305     -0.29080@7  INVERTED
+    eps_pibar_au  policy_rate_ann_pp             +0.15048@25 -0.03920     -0.05381@7  INVERTED
+    eps_pibar_au  policy_rate_qtr_pp             +0.03762@25 -0.00980     -0.01345@7  INVERTED
+    eps_pibar_au  real_exchange_rate_pct         +0.91857@16 -0.28003     -0.59937@5  INVERTED
+    eps_wdr       business_investment_pct        +0.14544@41 -0.11146     -0.13662@33 INVERTED
+    eps_wdr       dwelling_investment_pct        -0.01690@53 -0.00851     +0.02619@5  LOBE-ORDER
+    eps_wdr       govt_consumption_pct           +0.21007@200      NaN     -0.02225@200 T1b-NA
+    eps_wdr       govt_investment_pct            +0.21096@200      NaN     -0.02250@200 T1b-NA
+    eps_wdr       real_exchange_rate_pct         +0.01945@11 +0.00716     -0.01212@18 LOBE-ORDER
+    eps_g         dwelling_investment_pct        -0.21051@13 -0.15991     +0.16111@3  LOBE-ORDER
+    eps_g         imports_pct                    -0.53319@15 -0.24255     +0.38645@5  LOBE-ORDER
+    eps_g         unemployment_rate_pp           -0.31466@5  -0.12940     +0.15844@13 LOBE-ORDER
+    eps_g         unemployment_gap_pp            -0.38499@6  -0.12342     +0.15844@13 LOBE-ORDER
+    eps_g         policy_rate_ann_pp             +0.24948@11 +0.03416     -0.06506@19 LOBE-ORDER
+    eps_g         policy_rate_qtr_pp             +0.06237@11 +0.00854     -0.01626@19 LOBE-ORDER
+    eps_g         real_exchange_rate_pct         -0.12755@17 -0.05720     +0.06698@25 LOBE-ORDER
+    eps_tot_perm  consumption_pct                +0.27378@91 -0.02893     -0.03648@66 INVERTED
+    eps_tot_perm  dwelling_investment_pct        -0.47690@8  -0.17929     +0.20854@4  LOBE-ORDER
+    ⭑ INVERTED 6 / LOBE-ORDER 10. ⛔ A LOBE-ORDER LABEL IS NOT A PASS — the leg still misses
       tier 1 as SCORED and stays a DEFECT; what the label buys is that a port aimed at it is
       aimed at a MAGNITUDE or SHAPE object, not at a sign reversal that is not there.
 
   ⭑ EVERY TIER-1 MISS WHOSE TWIN PATH CARRIES A CERT-SIGNED LOBE ANYWAY (no threshold —
     the ratio column is what separates "a lobe crossing" from "a dominant opposite response"):
     shock         leg                            reported    cert-signed  ratio recovers verdict
-    eps_c         cpi_inflation_qtr_pp           -0.04008@12 +0.02290@21  0.571 12       CERT-NEGLIGIBLE
-    eps_c         cpi_inflation_yy_pp            -0.14330@13 +0.08626@22  0.602 12       CERT-NEGLIGIBLE ⛔ ESCALATED
-    eps_pibar_au  policy_rate_ann_pp             -0.05502@7  +0.01438@74  0.261 1        DEFECT
-    eps_ustar     unemployment_rate_pp           -1.25571@8  +0.02633@1   0.021 1        OBJECT-MISMATCH/UNAVAILABLE
-    eps_pop_bar   unemployment_rate_pp           +0.98986@1  -0.25129@7   0.254 1        ATTRIBUTED(unported:employment) [employment]
-    eps_pop_bar   unemployment_gap_pp            +0.98986@1  -0.25129@7   0.254 1        ATTRIBUTED(unported:employment) [employment]
-    eps_wdr       business_investment_pct        -0.13388@33 +0.02078@5   0.155 1        DEFECT
-    eps_wdr       dwelling_investment_pct        +0.02618@5  -0.02564@17  0.979 1        DEFECT
-    eps_wdr       cpi_inflation_yy_pp            -0.01653@17 +0.01204@9   0.728 1        CERT-NEGLIGIBLE
-    eps_g         dwelling_investment_pct        +0.16117@3  -0.16081@13  0.998 12       DEFECT
-    eps_g         imports_pct                    +0.38590@5  -0.24323@15  0.630 12       DEFECT
-    eps_g         unemployment_rate_pp           +0.15745@13 -0.12957@5   0.823 12       DEFECT
-    eps_g         unemployment_gap_pp            +0.15745@13 -0.12957@5   0.823 12       DEFECT
-    eps_g         cpi_inflation_yy_pp            +0.08917@25 -0.08877@15  0.996 12       DEFECT
-    eps_g         policy_rate_ann_pp             -0.06650@19 +0.05220@9   0.785 1        DEFECT
-    eps_g         policy_rate_qtr_pp             -0.01663@19 +0.01305@9   0.785 1        DEFECT
-    eps_g         real_exchange_rate_pct         +0.06768@26 -0.06487@16  0.959 12       DEFECT
-    eps_tot_perm  dwelling_investment_pct        +0.26948@4  -0.14417@9   0.535 12       DEFECT
-    eps_tot_perm  unemployment_rate_pp           -0.04263@7  +0.03100@16  0.727 1        DEFECT
-    eps_tot_perm  unemployment_gap_pp            -0.04263@7  +0.03100@16  0.727 1        DEFECT
+    eps_c         cpi_inflation_qtr_pp           -0.04020@12 +0.02335@20  0.581 12       CERT-NEGLIGIBLE
+    eps_c         cpi_inflation_yy_pp            -0.14410@13 +0.08851@22  0.614 12       CERT-NEGLIGIBLE ⛔ ESCALATED
+    eps_pibar_au  exports_pct                    -0.29080@7  +0.03807@28  0.131 1        DEFECT
+    eps_ustar     unemployment_rate_pp           -1.27524@8  +0.02209@1   0.017 1        OBJECT-MISMATCH/UNAVAILABLE
+    eps_pop_bar   unemployment_rate_pp           +0.98578@1  -0.26935@8   0.273 1        ATTRIBUTED(unported:employment) [employment]
+    eps_pop_bar   unemployment_gap_pp            +0.98578@1  -0.26935@8   0.273 1        ATTRIBUTED(unported:employment) [employment]
+    eps_wdr       business_investment_pct        -0.13662@33 +0.02075@5   0.152 1        DEFECT
+    eps_wdr       dwelling_investment_pct        +0.02619@5  -0.02482@17  0.948 1        DEFECT
+    eps_wdr       cpi_inflation_yy_pp            -0.01649@17 +0.01199@9   0.727 1        CERT-NEGLIGIBLE
+    eps_g         dwelling_investment_pct        +0.16111@3  -0.15991@13  0.993 12       DEFECT
+    eps_g         imports_pct                    +0.38645@5  -0.24541@16  0.635 12       DEFECT
+    eps_g         unemployment_rate_pp           +0.15844@13 -0.12940@5   0.817 12       DEFECT
+    eps_g         unemployment_gap_pp            +0.15844@13 -0.12940@5   0.817 12       DEFECT
+    eps_g         policy_rate_ann_pp             -0.06506@19 +0.05194@9   0.798 1        DEFECT
+    eps_g         policy_rate_qtr_pp             -0.01626@19 +0.01298@9   0.798 1        DEFECT
+    eps_g         real_exchange_rate_pct         +0.06698@25 -0.06429@16  0.960 12       DEFECT
+    eps_tot_perm  consumption_pct                -0.03648@66 +0.02850@200  0.781 1        DEFECT
+    eps_tot_perm  dwelling_investment_pct        +0.20854@4  -0.19307@9   0.926 12       DEFECT
 
   ⚠ AT RISK — tier 1 PASSES today, but the lobes are within 20 %, so the NEXT step can
     deepen one lobe a few per cent and the table will report a SIGN FLIP THAT DID NOT
     HAPPEN. That is exactly what P67D did to eps_c. Check these FIRST when a step
     appears to break a sign:
-    eps_c         business_investment_pct        hump +0.65949 @Q3   vs tail -0.57732 @Q11  (within 12.5 %) ; ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
-    eps_ustar     cpi_inflation_qtr_pp           hump +0.07537 @Q10  vs tail -0.07172 @Q4   (within 4.8 %) ; CERT-NEGLIGIBLE ⛔ ESCALATED
-    eps_ustar     real_exchange_rate_pct         hump +0.17904 @Q12  vs tail -0.14682 @Q5   (within 18.0 %) ; ATTRIBUTED(unported:financial) [financial]
-    eps_pop_bar   cpi_inflation_qtr_pp           hump +0.07156 @Q10  vs tail -0.06810 @Q4   (within 4.8 %) ; CERT-NEGLIGIBLE ⛔ ESCALATED
-    eps_pop_bar   real_exchange_rate_pct         hump +0.16815 @Q12  vs tail -0.13886 @Q5   (within 17.4 %) ; ATTRIBUTED(unported:financial) [financial]
-    eps_i         cpi_inflation_qtr_pp           hump +0.04568 @Q17  vs tail -0.05550 @Q5   (within 17.7 %) ; ATTRIBUTED(unported:pQ) [pQ] · NEAR(chain)
-    eps_i         cpi_inflation_yy_pp            hump +0.17672 @Q18  vs tail -0.20564 @Q7   (within 14.1 %) ; DEFECT · NEAR(chain)
-    eps_g         exports_pct                    hump +0.03692 @Q28  vs tail -0.03730 @Q18  (within 1.0 %) ; ATTRIBUTED(unported:exports) [exports]
-    eps_g         cpi_inflation_qtr_pp           hump +0.02353 @Q23  vs tail -0.02437 @Q14  (within 3.4 %) ; CERT-NEGLIGIBLE
+    eps_c         business_investment_pct        hump +0.66108 @Q3   vs tail -0.58502 @Q11  (within 11.5 %) ; ATTRIBUTED(unported:ib_nm) [ib_nm] · NEAR(chain)
+    eps_s         imports_pct                    hump +0.40159 @Q14  vs tail -0.36501 @Q4   (within 9.1 %) ; ATTRIBUTED(unported:imports) [imports]
+    eps_s         unemployment_rate_pp           hump +0.42628 @Q5   vs tail -0.38868 @Q12  (within 8.8 %) ; ATTRIBUTED(unported:employment) [employment] · NEAR(chain)
+    eps_s         unemployment_gap_pp            hump +0.42628 @Q5   vs tail -0.38868 @Q12  (within 8.8 %) ; ATTRIBUTED(unported:employment) [employment]
+    eps_i         cpi_inflation_qtr_pp           hump +0.04572 @Q16  vs tail -0.05568 @Q5   (within 17.9 %) ; ATTRIBUTED(unported:pQ) [pQ] · NEAR(chain)
+    eps_i         cpi_inflation_yy_pp            hump +0.17484 @Q18  vs tail -0.20571 @Q7   (within 15.0 %) ; DEFECT · NEAR(chain)
+    eps_g         cpi_inflation_qtr_pp           hump +0.02355 @Q23  vs tail -0.02429 @Q14  (within 3.0 %) ; CERT-NEGLIGIBLE
+    eps_g         cpi_inflation_yy_pp            hump +0.08825 @Q25  vs tail -0.08873 @Q15  (within 0.5 %) ; DEFECT
 
   ⭑ RECOMMENDATION (the change itself is the principal's, driver §7.1): report beside every
     leg whether the twin path is biphasic and how close the lobes are, so a lobe crossing is

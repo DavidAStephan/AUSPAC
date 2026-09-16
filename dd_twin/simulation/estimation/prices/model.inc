@@ -14,7 +14,7 @@ AU_PQ_O = res_AU_PQ_O+log(AU_PQ_NM)-AU_PQ_NM_CYC/100;
 AU_PQ_TARGET = AU_PQ_O+AU_PQ_HAT*au_pq_hat_tw;
 
 [name='AU_PIW_LIVE', rename='AU_PIW_tmp->AU_PIW_GAP']
-AU_PIW_GAP = res_AU_PIW_GAP+100*(diff(log(AU_W))-diff(AU_PROD_TR))-AU_PIBAR;
+AU_PIW_GAP = res_AU_PIW_GAP+100*(diff(log(AU_W))-diff(AU_PROD_LAB))-AU_PIBAR;
 
 [name='AU_PQ_HAT']
 AU_PQ_HAT = au_pq_hat_rho*AU_PQ_HAT(-1)+AU_YHAT_NM(-1)*au_pq_hat_y+AU_I_GAP(-1)*au_pq_hat_i+AU_PI_GAP(-1)*au_pq_hat_pi+AU_U_GAP(-1)/100*au_pq_hat_u+AU_PIW_GAP(-1)*au_pq_hat_w+AU_TAU_GST_GAP(-1)*au_pq_hat_gst+res_b_pqhat;

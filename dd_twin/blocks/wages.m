@@ -19,7 +19,7 @@ dbase.AU_W_tmp = log(dbase.AU_W);   % the O-target block is written in logs
 
 % ⭑ PQ1: the block's deflator is AU_PQ_NM now, so it is AU_PQ_NM that must be finite.
 ok       = find(isfinite(dbase.AU_W.data) & isfinite(dbase.AU_PQ_NM.data) ...
-              & isfinite(dbase.AU_U_GAP.data) & isfinite(dbase.AU_PROD_TR.data) ...
+              & isfinite(dbase.AU_U_GAP.data) & isfinite(dbase.AU_PROD_LAB.data) ...   % ROW 11.26
               & isfinite(dbase.AU_PIBAR.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 
@@ -306,7 +306,7 @@ assert(d2_c4ok, 'wages C4: the spillover bracket has sd %.3e on history — a DE
 % ⭑⭑⭑ PQ1: the history must use the SAME deflator as the equation (wages.mod AU_RW_L) or the
 % fitted constant centres one series while the model corrects another. The .mod and this line are
 % the two places the deflator appears and they move together.
-dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_TR.data ...
+dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_LAB.data ...
                         - pval('au_wage_tar_const'), dbase.dates(1), 'AU_RW_L');
 rw_launch = dbase.AU_RW_L.data(find(isfinite(dbase.AU_RW_L.data), 1, 'last'));
 rw_kick   = pval('au_w_rw_gap') * abs(rw_launch);
@@ -333,7 +333,7 @@ fprintf(fid, 'this block''s pibar indexation. The architecture kept here is prod
 fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- lambda_w       (lagged own wage inflation)\n', 'au_w_pac_L1', pval('au_w_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_w-gamma_w) on AU_PIBAR/100  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));
-fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_w) on diff(AU_PROD_TR) = dln_prod (the TREND)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));
+fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_w) on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));
 fprintf(fid, '  %-24s = %+.10f   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)\n', 'au_w_kappa', pval('au_w_kappa'));
 fprintf(fid, '  %-24s = %+.10f   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)\n', 'au_pi_ss', pval('au_pi_ss'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)\n', 'au_w_rw_gap', pval('au_w_rw_gap'));
@@ -459,7 +459,7 @@ fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in the price level)\n', 'au_w_hom', pval('au_w_hom'));
 fprintf(fid, '  %-24s = %+.10f   (long-run homogeneity in TREND labour productivity)\n', 'au_w_prod_tr', pval('au_w_prod_tr'));
 
-fprintf(fid, '\nAU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_TR - au_wage_tar_const (production''s ln_rw_level in\n');
+fprintf(fid, '\nAU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_LAB - au_wage_tar_const (production''s ln_rw_level in\n');
 fprintf(fid, 'logs, centred on the estimated norm). Launch value %+.5f; a zero cold init of its lag\n', rw_launch);
 fprintf(fid, 'auxiliary kicks the host by au_w_rw_gap x |launch| = %.2e (the P53 class, SIZED: small).\n', rw_kick);
 fprintf(fid, '\nTHE LOOP, and where it is pinned:\n');

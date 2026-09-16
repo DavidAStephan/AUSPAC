@@ -104,7 +104,7 @@ AU_PI_GAP
 AU_YHAT_US
 AU_PI_M
 AU_DPCOM
-AU_PROD_TR
+AU_PROD_LAB   // ROW 11.26 (R63): [superseded] AU_PROD_TR, trend output per head incl. capital deepening
 AU_PIBAR
 AU_IB_M
 AU_DLN_KM
@@ -176,7 +176,7 @@ model;
   // wage block on AU_PQ is a coherent (if substituted) model, which is what makes the fallback
   // available at all. See PREREG §M4/M5.
   [name='AU_RW_L']
-  AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_TR - au_wage_tar_const;
+  AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_LAB - au_wage_tar_const;   // ROW 11.26: production's ln_rw_level nets dln_lambdaN, not capital deepening
 
   // ⭑⭑⭑ LADDER ROW 4a-B3 (2026-09-06, STAGE_SPEC_4A_B3_PV_U_GAP.md; probe P4B3 MEASURED
   // LIVE, register §1.-327 / ADJUDICATION_P4B3.md): production's pv_u_gap
@@ -240,7 +240,7 @@ model;
   [name='AU_WAGE_PC']
   diff(log(AU_W)) = au_w_pac_L1*diff(log(AU_W(-1)))
   + au_w_anchor*AU_PIBAR/100
-  + au_w_prod_sr*diff(AU_PROD_TR)
+  + au_w_prod_sr*diff(AU_PROD_LAB)   // ROW 11.26: production's (1-lambda_w)*dln_prod on the LABOUR-AUGMENTING trend
   - au_w_kappa*(AU_PV_U/100)
   - au_w_rw_gap*diff(AU_RW_L(-1))
   - au_ecm_pac_w*AU_RW_L(-1)
@@ -258,6 +258,6 @@ model;
   // REPORTED wage target coherent. Stated so the leg is not credited with an IRF effect it
   // cannot have.
   [name='AU_WAGE_TARGET', rename='AU_W_tmp->AU_W_O']
-  AU_W_tmp = au_wage_tar_const + au_w_hom*log(AU_PQ_NM(-1)) + au_w_prod_tr*AU_PROD_TR(-1) + res_AU_W_O;
+  AU_W_tmp = au_wage_tar_const + au_w_hom*log(AU_PQ_NM(-1)) + au_w_prod_tr*AU_PROD_LAB(-1) + res_AU_W_O;   // ROW 11.26
 
 end;

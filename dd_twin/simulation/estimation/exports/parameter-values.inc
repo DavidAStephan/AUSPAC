@@ -1,10 +1,11 @@
 au_ecm_pac_x = 0.3749;
-au_exp_tar_const = 4.341892604159839;
+au_exp_tar_const = 4.339471742277883;
 au_g_c = 0.75;
 au_g_g = 0.75;
 au_g_ib = 0.75;
 au_g_ih = 0.75;
 au_g_x = 0.75;
+au_gamma_x = 0.3928;
 au_psi_qm = 0;
 au_psi_qm_wd = 0.1987;
 au_rho_qm = 0.6352;
@@ -21,4 +22,3 @@ au_xdd_g = 0.001234;
 au_xdd_ib = 0.00322959;
 au_xdd_ih = 0.0011976;
 au_xdd_x = 0.0149255;
-gamma_x_w = 0.003928;

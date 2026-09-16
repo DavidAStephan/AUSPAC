@@ -18,9 +18,15 @@ rng(20260820, 'twister');
 
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_M_tmp = log(dbase.AU_M);
+% ⭐ ROW 3.5m: the two relative import prices' HISTORY, from prices.m's levels (pilot 7c), BEFORE dyn_ols reads the target.
+dbase.AU_RPM_NE_GAP = dseries((dbase.AU_P_M_NE_L.data - dbase.AU_P_QNM_L.data)/100, dbase.dates(1), 'AU_RPM_NE_GAP');
+dbase.AU_RPM_E_GAP  = dseries((dbase.AU_P_M_E_L.data  - dbase.AU_P_QNM_L.data)/100, dbase.dates(1), 'AU_RPM_E_GAP');
+assert(sum(isfinite(dbase.AU_RPM_NE_GAP.data)) > 40 && sum(isfinite(dbase.AU_RPM_E_GAP.data)) > 40, ...
+       'imports ROW 3.5m: the relative import price histories are empty -- the target would be fitted on nothing');
 
 ok       = find(isfinite(dbase.AU_M.data) & isfinite(dbase.AU_IAD_L.data) ...
-              & isfinite(dbase.AU_S_GAP.data) & isfinite(dbase.AU_Y_GAP.data) ...
+              & isfinite(dbase.AU_P_M_NE_L.data) & isfinite(dbase.AU_P_M_E_L.data) & isfinite(dbase.AU_P_QNM_L.data) ...   % ROW 3.5m
+              & isfinite(dbase.AU_Y_GAP.data) ...
               & isfinite(dbase.AU_YHAT_NM_DEM.data));   % M6 S1
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 
@@ -99,7 +105,9 @@ port_m = struct( ...
     ... % ⭑ LADDER ROW 2.1 (2026-09-03): the composite's two weights, au_pac.mod:1699-1700.
     ... % Both PERCENT-on-PERCENT, factor 1, no bridge.
     'au_wm_ne',     pprod('w_m_ne'), ...
-    'au_wm_e',      pprod('w_m_e'));
+    'au_wm_e',      pprod('w_m_e'), ...
+    'au_gamma_m_ne_w', pprod('w_m_ne')*pprod('gamma_m_pne'), ...   % ROW 3.5m: DERIVED, au_pac.mod:1699 x :3008
+    'au_gamma_m_e_w',  pprod('w_m_e')*pprod('gamma_m_pe'));        % ROW 3.5m: DERIVED, au_pac.mod:1700 x :3028
 % The index's own steady HISTORY growth, DERIVED from the six shipped weights and
 % production's component drifts (all %/q -> /100). [superseded] until S2 (Stage 2,
 % 2026-08-31, PREREG_S2_IAD_SEAM.md) this was assigned to the parameter au_g_iad; the
@@ -282,9 +290,11 @@ fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (PRINCIPAL RULING — theory unit demand elasticity,\n', ...
         'au_m_abs', pval('au_m_abs'));
 fprintf(fid, '                              production''s own beta_m_ne = 1.00 at au_pac.mod:3008)\n');
-fprintf(fid, '  %-24s = %+.10f   (= gamma_m_pne/100 on AU_S_GAP; a depreciation (s_gap > 0)\n', ...
-        'gamma_m_w', pval('gamma_m_w'));
-fprintf(fid, '                              LOWERS desired imports — production''s sign)\n');
+fprintf(fid, '  %-24s = %+.10f   (ROW 3.5m: = w_m_ne*gamma_m_pne, DERIVED, on AU_RPM_NE_GAP = (AU_P_M_NE_L - AU_P_QNM_L)/100)\n', ...
+        'au_gamma_m_ne_w', pval('au_gamma_m_ne_w'));
+fprintf(fid, '  %-24s = %+.10f   (ROW 3.5m: = w_m_e*gamma_m_pe, DERIVED, on AU_RPM_E_GAP = (AU_P_M_E_L - AU_P_QNM_L)/100)\n', ...
+        'au_gamma_m_e_w', pval('au_gamma_m_e_w'));
+fprintf(fid, '                              a dearer import LOWERS desired imports — production''s sign; [superseded] gamma_m_w*AU_S_GAP)\n');
 fprintf(fid, '  %-24s = %+.10f   (= chi_m_cyc/w_qn_nm on AU_Y_GAP(-1); both FRACTION class,\n', ...
         'chi_m_cyc_w', pval('chi_m_cyc_w'));
 fprintf(fid, '                              no /100 — production''s timing since P64)\n');
@@ -306,7 +316,7 @@ fprintf(fid, '\nIMPORTS BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('imports', fullfile('..', 'simulation', 'estimation', 'imports'), ...
-    {'AU_IMP_ECM', 'AU_IMP_TARGET', 'AU_IAD_L', ...
+    {'AU_IMP_ECM', 'AU_IMP_TARGET', 'AU_IAD_L', 'AU_RPM_NE_GAP', 'AU_RPM_E_GAP', ...   % ROW 3.5m: RULE 15, the two new identities
      ... % ---- LADDER ROW 2.1: the composite import deflator. RULE 15 -- the name goes in THIS
      ... % list in the SAME EDIT as the equation. Omitted, aggregate() resolves AU_PI_M
      ... % EXOGENOUS-FROM-DBASE, Check F keeps listing it frozen, and "many legs moved" reads

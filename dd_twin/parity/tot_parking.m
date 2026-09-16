@@ -329,7 +329,8 @@ if ~c_ok, allpass = false; end
 % below, as the disclosed wedge between trend and measured productivity — a quantity
 % nothing in the twin restricts, and therefore not a wall.
 d_W    = log(sim1.AU_W(rs).data)  - log(sim0.AU_W(rs).data);
-d_ptr  = sim1.AU_PROD_TR(rs).data - sim0.AU_PROD_TR(rs).data;
+% ROW 11.26 (R63): the imposed productivity object is now AU_PROD_LAB (labour-augmenting, production's dln_lambdaN); the wall reads it.
+d_ptr  = sim1.AU_PROD_LAB(rs).data - sim0.AU_PROD_LAB(rs).data;
 d_prod = (log(sim1.AU_YER(rs).data) - log(sim1.AU_N(rs).data)) ...
        - (log(sim0.AU_YER(rs).data) - log(sim0.AU_N(rs).data));
 % ⭐⭐⭐ PQ1 2026-09-01 — THE WALL NOW READS AU_PQ_NM, AND BOTH NUMBERS ARE PRINTED.
@@ -349,7 +350,7 @@ rw_ok  = rw_err < 5e-3;
 rw_err_cpi = abs(d_W(end) - d_PQ(end) - d_ptr(end));
 frep('WALL T6 the real product wage equals TREND labour productivity in the long run\n');
 frep('        (both unit elasticities IMPOSED, tested end to end): dlog W %.6f -\n', d_W(end));
-frep('        dlog P_VA %.6f - dAU_PROD_TR %.6f = %.3e (wall 5e-3) : %s\n', ...
+frep('        dlog P_VA %.6f - dAU_PROD_LAB %.6f = %.3e (wall 5e-3) : %s\n', ...
      d_PQNM(end), d_ptr(end), rw_err, string(rw_ok));
 frep('        ⭑ P IS AU_PQ_NM SINCE PQ1 — the deflator AU_RW_L actually uses. DIAGNOSTIC, not\n');
 frep('        walled: the same expression on the CPI (AU_PQ) gives dlog P_CPI %.6f -> %.3e.\n', ...

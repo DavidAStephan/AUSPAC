@@ -68,6 +68,7 @@ a.dropped = enames(~keep);
 a.x2p     = x2p;
 a.x2p_missing = x2p_missing;   % ROW 8.1: always empty once the assert above holds; kept for callers
 a.Xall    = Xall;
+a.Xbase   = Xall;   % ROW 10.2r: the UNSHOCKED exogenous matrix -- callers shock a.Xall (W3's permanent shock), never this
 a.ishk    = ishk;
 a.shock   = shock;
 a.ipe     = find(startsWith(M_.endo_names, 'PE_MCE_'));

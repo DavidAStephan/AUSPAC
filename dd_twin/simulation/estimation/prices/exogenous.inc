@@ -39,7 +39,7 @@ varexo
 	AU_PQ_NM
 	AU_PQ_NM_CYC
 	AU_PQ_O
-	AU_PROD_TR
+	AU_PROD_LAB
 	AU_P_C_L
 	AU_P_EN_L
 	AU_P_EN_STAR_L

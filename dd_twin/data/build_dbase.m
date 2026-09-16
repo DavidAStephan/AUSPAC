@@ -738,8 +738,14 @@ AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L;                          % TREND log labou
 kappa_xq_p   = 0.24;   % au_pac.mod, compiled
 chi_wdrcap_p = 1.00;   % au_pac.mod, compiled
 xi_nm        = (sigma_nm - 1)/sigma_nm;
+% ⭐ ROW 11.27 (2026-09-15): NORMALISED at the aggregate CES's own base quarter ibase, where log AU_K = log(effective labour). The sector's
+% argument is shifted by the DECLARED base-quarter sector capital share, so its capital elasticity at ibase is alpha_nm, as production's is.
+% [superseded] 'NO NEW LEVEL CONSTANT ... declining to make [a normalisation choice]': the un-normalised form put x0 = -0.709 and the
+% elasticity at 0.498 (§1.-441). ibase is not a new choice; it is the aggregate CES's.
+au_ces_kl0_nm = log(AU_KB_NM(ibase)) - log(AU_K(ibase));
+assert(isfinite(au_ces_kl0_nm), 'build_dbase ROW 11.27: AU_KB_NM or AU_K missing at the CES base quarter');
 AU_QN_NM_L   = log(au_ces_gamma) + AU_ELS_L ...
-             + (1/xi_nm)*log( alpha_nm*exp(xi_nm*(log(AU_KB_NM) - AU_ELS_L)) ...
+             + (1/xi_nm)*log( alpha_nm*exp(xi_nm*(log(AU_KB_NM) - AU_ELS_L - au_ces_kl0_nm)) ...
                               + (1 - alpha_nm) ) ...
              + kappa_xq_p*((1 - chi_wdrcap_p)*AU_WDR_DD + chi_wdrcap_p*AU_WDR_CAP);
 
@@ -748,7 +754,7 @@ AU_QN_NM_L   = log(au_ces_gamma) + AU_ELS_L ...
 % series were BUILT with and the constants the model SOLVES with cannot diverge.
 au_ces_gamma_l = log(au_ces_gamma);
 save(fullfile(root, 'supply_calib.mat'), 'delta_k', 'delta_h', 'sigma_nm', 'alpha_nm', ...
-     'au_ces_gamma_l', 'au_rho_hd', 'au_g_pop', 'au_g_world');   % au_g_pop: ladder row 1.5. M5 STEP A: au_g_world is a DECLARED
+     'au_ces_gamma_l', 'au_ces_kl0_nm', 'au_rho_hd', 'au_g_pop', 'au_g_world');   % au_g_pop: ladder row 1.5. M5 STEP A: au_g_world is a DECLARED
      % normalisation (see the AU_WDR_DD block above), so it ships from the SAME one source as
      % the constants the series were built with. A second hand-copy is what this file exists
      % to prevent.

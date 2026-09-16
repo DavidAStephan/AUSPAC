@@ -119,3 +119,121 @@ plausible and all passing the correctness walls; and the backward twin's add-fac
   accepted as plausible (R58).
 
 **Sealed at this state:** Check W re-frozen on `L91A` (`--refreeze`, SEALED: yes, §1.-436). **The human commits.**
+
+
+---
+
+## ⚖ AMENDMENT 3 — 2026-09-15: the full-MCE programme (rows 7.5(i), 10.4, 10.2) on battery `L92R` (register §1.-437, §1.-438)
+
+**Brief:** make the MCE column carry every expectation object production's REGIME=1 runs forward, or disclose, with a measured cause, which
+cannot be carried and why.
+
+### What the MCE column carries, object by object (read from the compiled `consumption_joint_mce.mod`)
+
+| production REGIME=1 forward object | twin MCE of record (`L92R`) | if not carried: measured cause |
+|---|---|---|
+| six PAC hosts (m=1, `PE_MCE_*`) | ✅ forward | — |
+| permanent income `pv_yh` | ✅ forward (row 10.1) | — |
+| 10-year rate `pv_i` (Form A, 40q EH) | ⛔ perceived law (fin-OFF) | Carried at `L92A`, every wall passes (W1 1.2e-13, W3e True, E2/E3, the 10-y impact declines with k). **D2′ fails on one cell**: MCE `eps_tot_perm/gdp_pct` +1.10, 3.15× the far edge. Measured (FIN on vs off): the twin's policy rate parks **lower** after a permanent terms-of-trade gain in both builds, and Form A correctly prices that path into investment and consumption. Owner: **row 11.20**. |
+| forward UIP `pv_i_uip` | ⛔ rides on FIN | same as the 10-year rate (row 9.2's rewrite runs in every FIN-ON build) |
+| wage slack `pv_u_gap_mce` | ⛔ VAR literal | The parked-gap spiral is **solved** by R62 (slack referenced to the no-shock path; 2T CPI 0.73 %/q, all PF walls pass on scratch). But a tightening then **raises** the nominal wage level (+0.25 %), because the twin's monetary unemployment response (+0.05 pp, then an undershoot of ~30 quarters; production R1 +0.29 pp) makes the forward PV net negative. Owner: **rows 11.1/11.18** (labour response). |
+| `pv_r_lh_gap`, term premium, foreign block | not needed (`alpha_c_r = 0`) / exogenous (device C) | — |
+
+### The D-lines on `L92R` (row 7.5(i) landed alone; 10.4 and 10.2 reverted)
+
+| # | line | status |
+|---|---|---|
+| D1 | every regime solves the 12-arm set | ✅ PASS |
+| D2′ | plausibility | ✅ **PASS — 0 implausible** (at `L92A`, with FIN in MCE: 1) |
+| D3 | class sign | ✅ PASS — 26 standing disagreements, all ratcheted (the same set as `L91A`; Amendment 2's "25" was a transcription slip) |
+| D4 | anticipation / ordering | ✅ PASS on the E2/E3 walls (consumption anticipation E3c). ⚠ **The live 10-y anticipation flag reads `false` in the MCE of record** (perceived-law 10-y; `true` at `L92A`). The scoreboard had been printing a typed 2026-08-22 number as "measured"; now fixed to read the live flag (§1.-438) |
+| D5 | correctness walls | ✅ PASS — PILOT, BGP, W2/W3a–c, **W3e True**, E2/E3, TIER 1 in all three exhibits |
+| D6 | disclosure | ✅ class count R0 20, MCE 17, HY 15 of 40; RDP table regenerated (TT PASS) and its S11 paragraph updated to R58 and to the MCE column's content |
+
+### ✅ VERDICT: THE DECLARATION STANDS (R58), AND THE FULL-MCE BRIEF IS MET IN PART, WITH MEASURED CAUSES FOR THE REST
+- **Landed: row 7.5(i).** The lead-auxiliary terminal is a solved fixed point, so any FIN-ON build — HY today, the MCE whenever FIN returns — no
+  longer depends on the guess.
+  - HY's Q200 terminal artefact is now an interior phase property.
+  - rb3a's FIN-ON horizon leg (LEG C) passes for the first time (3.4e-04 against 1e-03).
+- **Not landed, and why:** the forward 10-year rate / forward UIP (row 11.20) and forward wage slack (rows 11.1/11.18).
+  - In both cases the harness and the port are now sound, and the forward object faithfully exposes a twin response that is wrong upstream.
+  - Carrying them before those rows land would trade a disclosed deviation for an implausible response.
+- ⚠ **The brief's MCE exit clause "E2/E3 anticipation (both the 10-y and FX impacts decline with k)" is met only with FIN on (`L92A`), not in
+  the MCE of record.**
+- **Not done:** the optional MCE uniqueness/determinacy check (item 5 of the brief), because items 2–3 did not land.
+
+**Sealed at this state:** Check W re-frozen on `L92R` (`--refreeze`, §1.-438). **The human commits.**
+
+
+---
+
+## ✅ AMENDMENT 4 — 2026-09-15: the MCE column runs the 10-year rate and UIP forward, on battery `L94A` (register §1.-439, §1.-440)
+
+Supersedes Amendment 3's table for the rows it changes. Rows 3.5 (+3.5m), 11.24 and 10.4 landed on top of 7.5(i).
+
+| production REGIME=1 forward object | twin MCE of record (`L94A`) | if not carried: measured cause |
+|---|---|---|
+| six PAC hosts (m=1) | ✅ forward | — |
+| permanent income `pv_yh` | ✅ forward | — |
+| **10-year rate `pv_i` (Form A, 40q EH)** | ✅ **forward** (row 10.4) | — |
+| **forward UIP `pv_i_uip`** | ✅ **forward** (rides on FIN) | — |
+| wage slack `pv_u_gap_mce` | ⛔ VAR literal | The spiral is solved (R62), but carrying the object needs production's live employment target: the twin's MCE Okun ratio is 0.11 against production's 0.48. That target restores the unemployment scale (+0.291 vs production +0.288) but makes a transitory shock diverge through a live-target × Taylor-unemployment loop (W2 fails). Owner: **row 11.25**. |
+| term premium, foreign block, `pv_r_lh_gap` | exogenous / VAR (device C) / not needed | — |
+
+| # | line | status on `L94A` |
+|---|---|---|
+| D1 | solves | ✅ PASS |
+| D2′ | plausibility | ✅ PASS — 0 implausible |
+| D3 | class sign | ✅ PASS — 26 standing, all ratcheted |
+| D4 | anticipation / ordering | ✅ PASS — **live 10-y anticipation `true` in the MCE of record**; HY outside the R0/MCE bracket, disclosed |
+| D5 | correctness walls | ✅ PASS — PILOT, BGP, W1 1.8e-13, W2, W3a–c, W3e True, E2/E3, TIER 1 in all three exhibits |
+| D6 | disclosure | ✅ class count R0 21, MCE 16, HY 18 of 40; RDP table regenerated and guarded |
+
+### ✅ VERDICT: DECLARED (R58), WITH THE MCE COLUMN FORWARD ON EVERY PRODUCTION REGIME=1 OBJECT EXCEPT WAGE SLACK
+The brief's MCE exit clauses hold in the model of record:
+- W3e True and W1 1.8e-13;
+- E2/E3 ALL WALLS PASS, with the 10-year impact declining in the announcement horizon;
+- D1–D5 PASS in all three regimes.
+
+The one production forward object not carried is wage slack, with its blocker measured to a named loop.
+
+**Sealed at this state:** Check W re-frozen on `L94A`. **The human commits.**
+
+
+---
+
+## ✅⭐⭐⭐ AMENDMENT 5 — 2026-09-16: THE MCE COLUMN NOW RUNS **EVERY** PRODUCTION `REGIME=1` OBJECT FORWARD, WAGE SLACK INCLUDED — battery `L96B` (register §1.-445, §1.-446, §1.-447)
+
+Supersedes Amendment 4's table in full. Rows 11.26 and 11.27 landed on `L95C` (§1.-445); rows 10.2 / 10.0c / 10.2m landed on `L96B` (§1.-447), on top of 7.5(i) + 3.5 + 11.24 + 10.4.
+
+**This amendment retires the brief's one outstanding goal.** The brief set a single test — *the MCE build runs forward every expectation object production's `REGIME=1` runs forward*. As of `L96B` there is no such object the twin holds on the VAR.
+
+| production REGIME=1 forward object | twin MCE of record (`L96B`) | how it is carried |
+|---|---|---|
+| six PAC hosts (m=1) | ✅ forward | unchanged |
+| permanent income `pv_yh` | ✅ forward | row 10.1 (`L84A`) |
+| 10-year rate `pv_i` (Form A, 40q EH) | ✅ forward | row 10.4 (`L94A`) |
+| forward UIP `pv_i_uip` | ✅ forward | rides on FIN (`L94A`) |
+| **wage slack `pv_u_gap_mce`** | ✅ **forward** (rows 10.2 + 10.2m + 10.0c, `L96B`) | `AU_PV_U = (1-β_w)·(au_pvu_live·(AU_U_GAP − X_AU_UREF)/100 − AU_PV_ANCHOR_U) + β_w·AU_PV_U(+1)`, β_w = 0.98, verified in the compiled `consumption_joint_mce.mod`. Slack is **referenced to the drive-OFF no-shock path** (`pf_uref_twin.m`), so the parked baseline gap contributes zero and R62's nominal spiral cannot start; the **live employment target** `AU_N_HAT` rides with it at production's market-employment share 0.644 (READ); the terminal is 10.0c's secant. |
+| term premium, foreign block, `pv_r_lh_gap` | exogenous / VAR (device C) / not needed | unchanged |
+
+| # | line | status on `L96B` |
+|---|---|---|
+| D1 | solves | ✅ PASS — no new regime refusal |
+| D2′ | plausibility | ✅ PASS — **0 implausible** (cell, regime) instances |
+| D3 | class sign | ✅ PASS — **22 standing, 6 REGAINED** (MCE `eps_g`/exports, `eps_g`/policy, `eps_g`/u-gap, `eps_g`/u-rate, `eps_s`/policy, `eps_s`/u-rate); two legs re-enter R59-IMMATERIAL |
+| D4 | anticipation / ordering | ✅ PASS — live computed 10-y anticipation `true`; HY outside the R0/MCE bracket, disclosed |
+| D5 | correctness walls | ✅ PASS — PILOT, BGP (0.013 / 0.022 / 0.020 %/q), **W1 1.748e-13**, W2, W3a–c, **W3e True**, E2/E3 ALL WALLS PASS, TIER 1 in all three exhibits |
+| D6 | disclosure | ✅ class count R0 21, **MCE 19** (was 16), HY 18 of 40; RDP table regenerated and guarded (Check TT PASS) |
+
+**The change is regime-local, and that is measured, not asserted.** Class-table diff `L96B` vs `L95C`: **R0 changed 0 cells, HY changed 0 cells, MCE changed 40.** The cell the row exists for — MCE `eps_i` unemployment — reads **+0.1860, INSIDE** its 0.11..0.22 band; the MCE Okun collapse recorded in Amendment 4 (ratio 0.11 against production's 0.48) is gone.
+
+**Two constraints the brief imposed, both honoured:** the `theta_dem` lock is untouched and R0's `res_carry` is untouched — **no assignment to either changed** in the diff. (The name `au_theta_dem` does appear twice, both benign and checked: it rides along in the long `parameters ... ;` declaration line that row 11.27 edited to insert `au_ces_kl0_nm`, and the gate report re-prints the `theta_dem leg (LOCKED at 0)` row's `-0.000e+00` as `0.000e+00`.) The parked baseline gap was neutralised by *referencing* the slack, not by moving a coefficient, a lock or a wall.
+
+### ✅ VERDICT: DECLARED (R58), WITH THE MCE COLUMN FORWARD ON **EVERY** PRODUCTION `REGIME=1` OBJECT
+
+⚠ **What this verdict does NOT say.** "Forward on every object" is a **wiring** claim, verified in the compiled `.mod` and in the walls — it is not a claim that the MCE column is *right*. Two disclosures stand, unchanged in kind by this amendment:
+- **D2's class-count target is still not met in any regime.** ⚖ Amended the same day by **ruling R64 (§1.-448)**: the exit test is now the **conditional count D2c**, over the cells the twin can OWN — **R0 21/28 = 75.0 %, MCE 19/30 = 63.3 %, HY 18/29 = 62.1 %** — because 33 of the 52 OUTSIDE instances are `INHERITED`, cells production is outside too, on the same side of the same band, movable only by breaking the port. The raw count (R0 52.5 %, MCE 47.5 %, HY 45.0 %) is kept, printed, ratcheted and disclosed. ⛔ **D2c is NOT met either**, so this is a reachable open target replacing an unreachable one, not an exit the twin had not earned. It remains the largest open question about the twin, and R64 gives it a bounded worklist for the first time (29 twin-own instances; dominant cluster `eps_g`, 12 of them, ledger rows 3.6 and 12.7).
+- **D4's HY reading still sits outside the R0/MCE bracket.**
+
+**Sealed at this state:** Check W re-frozen on `L96B` (11 reports, `--refreeze`, §1.-447). Checks Z (54) and Q (30 hard-stale) are unchanged from `L95C` — the standing by-design pair. **The human commits.**

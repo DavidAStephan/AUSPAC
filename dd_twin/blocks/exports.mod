@@ -67,6 +67,7 @@ AU_S_GAP
 AU_PCOM_L
 AU_PCOM_BAR
 AU_QNM_CYC
+AU_RER_PQ_GAP   // ROW 3.5: production's competitiveness level (pcm_aud_level - pQ_level_nm_cyc)/100, prices.mod:1429
 // ⛔ M6 STAGE 7 STEP L2 REMOVED AU_HH_COR FROM THIS BLOCK'S DECLARATIONS, and the removal is a
 // CONSEQUENCE worth naming: naming production's dln_c as AU_DLN_C left this block reading the
 // GROWTH object and never the LEVEL, so Dynare's `not used in model block` check fired -- a
@@ -88,7 +89,7 @@ au_x_o_drift
 au_x_o_ar_L1
 au_x_wdr_eff
 au_w_x_res
-gamma_x_w
+au_gamma_x
 au_ecm_pac_x
 au_x_pac_L1
 au_x_us
@@ -118,7 +119,7 @@ au_x_o_drift     = 0.008;
 au_x_o_ar_L1     = 0.30;
 au_x_wdr_eff  = 0.484212;
 au_w_x_res    = 0.515788;
-gamma_x_w     = 0.003928;
+au_gamma_x    = 0.3928;     // ROW 3.5: placeholder; exports.m READS production gamma_x
 au_ecm_pac_x  = 0.3749;
 au_x_pac_L1   = 0.0979;
 au_x_us       = 0.0220;
@@ -206,6 +207,9 @@ model;
   [name='AU_EXP_TARGET', rename='AU_X_tmp->AU_X_O']
   AU_X_tmp = au_exp_tar_const + au_x_wdr_eff*AU_WDR_L
            + au_w_x_res*(AU_QNM_CYC + AU_QM_TREND)
-           + gamma_x_w*AU_S_GAP + res_AU_X_O;
+           // ⭐ ROW 3.5 (2026-09-15): production's price-competitiveness LEVEL gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100); the /100
+           // PERCENT->FRACTION bridge is visible in AU_RER_PQ_GAP's own definition (prices.mod:1429).
+           // [superseded] + gamma_x_w*AU_S_GAP (the cyclical proxy; it parks near zero under a PERMANENT terms-of-trade shock, §1.-439)
+           + au_gamma_x*AU_RER_PQ_GAP + res_AU_X_O;
 
 end;

@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-09-15 06:15:33
+run stamp: 2026-09-16 18:20:32
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -50,6 +50,9 @@ imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
   potential), NOT to centre the gap — which is what leaves the gate's mean-zero
   wall able to fail.
   CES identity re-derived on data before the model ran: max|diff| = 0.000e+00
+
+derived (ROW 11.27, the sector CES normalisation, from data/supply_calib.mat):
+  au_ces_kl0_nm            = -0.8537036218   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase
 
 estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.
   The reduced-form Okun this block used to estimate is RETIRED. It was the
@@ -134,8 +137,8 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
      put +0.1319 pp/q of pure drift into sector potential. P2 FAILED on that build.
   ⭑ S1 (PREREG_S1_WDR_SEAM.md): the rate is a SERIES so the projection can carry its
      own rate (twin_baseline wdr_dedrift_mode) without touching this history constant.
-  P2  mean growth  AU_QN_NM_L +0.7533 %/q  vs  AU_YSTAR_L +0.7291 %/q  (|gap| 0.0242 pp)
-  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.3740  min +0.3437  max +0.4195
+  P2  mean growth  AU_QN_NM_L +0.7505 %/q  vs  AU_YSTAR_L +0.7291 %/q  (|gap| 0.0215 pp)
+  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.0038  min -0.0255  max +0.0434
   ⛔ NOTHING READS AU_QN_NM_L YET. It is built for M5 STEP B (yhat_nm_dem);
      the acceptance test is that EVERY existing IRF leg is unchanged (P4).
 
@@ -241,7 +244,7 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   CONTROL E-C2  (sum s_div_* == 1 exactly: 1)                : PASS
   CONTROL E-C3  (phi_mcapex_dom == m_ib, so both dln_ib_m legs cancel)   : PASS
   CONTROL E-C4  (the demand bracket is in its TWO-LEG form, structurally) : PASS
-  CONTROL E-C5  (all three MOVE: std 4.4660e-03 2.8026e-03 1.4433e-02)      : PASS
+  CONTROL E-C5  (all three MOVE: std 4.4664e-03 2.7987e-03 1.4403e-02)      : PASS
   ⛔⛔ THE THREE DO NOT SUM TO ZERO, AND I CHECKED BECAUSE I EXPECTED THEM TO.
   sum(s_div_*) = 1 EXACTLY, so they would telescope to zero if sum_div o_div_z == m_z
   for every leg z. Measured: ib 0.000e+00 and g 5.551e-17 HOLD; c 9.568e-02 and
@@ -268,7 +271,7 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   needed the i0-1 seed for -- histories built by direct evaluation.
   CONTROL T9-C1 (sat_sum collapses to the TILT SUM, an identity of sum s_div == 1:
                  max|diff| = 2.776e-17, wall 1e-12)                       : PASS
-  CONTROL T9-C2 (and it is NOT vacuously zero: std = 2.077540e-02, floor 1e-6) : PASS
+  CONTROL T9-C2 (and it is NOT vacuously zero: std = 2.073312e-02, floor 1e-6) : PASS
   CONTROL T9-C3 (the four rows internally consistent: 0.0e+00)             : PASS
   ⭐⭐ PRODUCTION CALLS yhat_sat_sum_rep AN "adding-up trap: == 0" AND IT IS NOT ZERO.
   T9-C1 shows why: sum(s_div_*) = 1 EXACTLY, so the definition collapses to the sum of

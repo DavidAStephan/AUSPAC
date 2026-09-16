@@ -334,9 +334,10 @@ frep('   strict all(dS1(1:12)<=0) [diagnostic, not gating] : %s\n\n', tf_or_na(f
 if isempty(kill) && ~(e3ok && s11 && (isnan(fx12) || fx12)), kill = 'K7-preview'; end
 
 % ---------------------------------------------------------- B7: restore the PF-of-record form
-bOff2 = build_joint_mce(struct('fin', false));           % B7: one producer on disk
-assert(strcmp(fileread(bOff2.file), txtOff), 'rb3a_probe: the restored OFF build is not K0''s OFF build');
-frep('B7 RESTORE: consumption_joint_mce.mod left in the PF-of-record fin-OFF form (row 4a-B7)\n\n');
+bOff2 = build_joint_mce();           % B7: one producer on disk -- ROW 10.4: the DECLARED form of record (FIN_DEFAULT)
+if bOff2.fin.on, txtRec = txtOn; recLabel = 'Form-A'; else, txtRec = txtOff; recLabel = 'fin-OFF'; end
+assert(strcmp(fileread(bOff2.file), txtRec), 'rb3a_probe: the restored record build is not the matching K-build');
+frep('B7 RESTORE: consumption_joint_mce.mod left in the PF-of-record %s form (row 4a-B7; form READ from FIN_DEFAULT at row 10.4)\n\n', recLabel);
 
 % ---------------------------------------------------------------------- verdict
 frep('NEXT RUNGS (run by their own runners, diffed against before/): K7 = run_pf_battery,\n');

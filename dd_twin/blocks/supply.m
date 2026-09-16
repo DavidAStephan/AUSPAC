@@ -33,6 +33,7 @@ assignp('au_delta_h',     C.delta_h);
 assignp('au_ces_sigma',   C.sigma_nm);
 assignp('au_ces_alpha',   C.alpha_nm);
 assignp('au_ces_gamma_l', C.au_ces_gamma_l);
+assignp('au_ces_kl0_nm',  C.au_ces_kl0_nm);   % ROW 11.27: the SAME source the history was built with
 assignp('au_rho_hd',      C.au_rho_hd);      % §1.-96, ported from au_pac.mod:2533
 assignp('au_g_pop',       C.au_g_pop);       % ladder row 1.5 / T9: production g_pop (%/q), from the SAME source the history was built with
 
@@ -174,7 +175,7 @@ assert(ces_resid < 1e-12, 'supply: the .mod CES and build_dbase disagree by %.3e
 kknm = dbase.AU_KB_NM(rangeOLS).data;
 wcap = dbase.AU_WDR_CAP(rangeOLS).data;
 wdd  = dbase.AU_WDR_DD(rangeOLS).data;
-qnm_chk = C.au_ces_gamma_l + elsl + (1/xi)*log(C.alpha_nm*exp(xi*(log(kknm) - elsl)) + (1 - C.alpha_nm)) ...
+qnm_chk = C.au_ces_gamma_l + elsl + (1/xi)*log(C.alpha_nm*exp(xi*(log(kknm) - elsl - C.au_ces_kl0_nm)) + (1 - C.alpha_nm)) ...   % ROW 11.27
         + port_s.au_kappa_xq*((1 - port_s.au_chi_wdrcap)*wdd + port_s.au_chi_wdrcap*wcap);
 qnm_resid = max(abs(qnm_chk - dbase.AU_QN_NM_L(rangeOLS).data));
 assert(qnm_resid < 1e-12, 'supply: the .mod AU_QN_NM_L and build_dbase disagree by %.3e', qnm_resid);
@@ -297,6 +298,8 @@ fprintf(fid, '  K = E*L at a base period chosen STRUCTURALLY (the quarter closes
 fprintf(fid, '  potential), NOT to centre the gap — which is what leaves the gate''s mean-zero\n');
 fprintf(fid, '  wall able to fail.\n');
 fprintf(fid, '  CES identity re-derived on data before the model ran: max|diff| = %.3e\n\n', ces_resid);
+fprintf(fid, 'derived (ROW 11.27, the sector CES normalisation, from data/supply_calib.mat):\n');
+fprintf(fid, '  %-24s = %+.10f   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase\n\n', 'au_ces_kl0_nm', pval('au_ces_kl0_nm'));
 
 fprintf(fid, 'estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.\n');
 fprintf(fid, '  The reduced-form Okun this block used to estimate is RETIRED. It was the\n');
@@ -1165,9 +1168,12 @@ fprintf(fid, '\nSUPPLY BLOCK: ESTIMATED\n');
 
 fclose(fid);
 
+% ⭐ ROW 11.26 (R63): AU_PROD_LAB's HISTORY, from the three trend levels already in dbase, asserted against its own identity.
+dbase.AU_PROD_LAB = dseries(dbase.AU_EFF_L.data + dbase.AU_LSUP_L.data - dbase.AU_NSUP_L.data, dbase.dates(1), 'AU_PROD_LAB');
+assert(sum(isfinite(dbase.AU_PROD_LAB.data)) > 40, 'supply ROW 11.26: AU_PROD_LAB history empty');
 cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
     {'AU_KB', 'AU_KH', 'AU_K', 'AU_NSTAR_L', 'AU_ELS_L', 'AU_YSTAR_L', ...
-     'AU_PROD_TR', 'AU_U_GAP', 'AU_U', 'AU_HD_GAP', ...
+     'AU_PROD_TR', 'AU_PROD_LAB', 'AU_U_GAP', 'AU_U', 'AU_HD_GAP', ...   % ROW 11.26: RULE 15, the name in the list in the same edit
      'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A
      'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', ...
      'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', ...

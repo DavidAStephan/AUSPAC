@@ -88,7 +88,10 @@ ch8c = strcmp(infoRef.file, mceFile) && exist([mceFile(1:end-4) '.PRODUCER.txt']
 sidecarTxt = '';
 if ch8c
     sidecarTxt = fileread([mceFile(1:end-4) '.PRODUCER.txt']);
-    ch8c = contains(sidecarTxt, 'FORM fin-OFF');
+    % ROW 10.4: the expected FORM is the DECLARED form of record, READ from build_joint_mce.m's FIN_DEFAULT (Check MF's method), never typed.
+    fdtok = regexp(fileread(which('build_joint_mce')), 'FIN_DEFAULT\s*=\s*(true|false)\s*;', 'tokens', 'once');
+    declForm = 'fin-OFF'; if ~isempty(fdtok) && strcmp(fdtok{1}, 'true'), declForm = 'Form-A'; end
+    ch8c = ~isempty(fdtok) && contains(sidecarTxt, ['FORM ' declForm]);
 end
 ch8 = ch8a && ch8b && ch8c;
 frep('C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):\n');
@@ -96,7 +99,7 @@ frep('   (i)   build_joint_mce() with NO ARGS: written file byte-identical to th
 frep('         of consumption_joint_mce.mod : %s\n', string(ch8a));
 frep('   (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : %s%s\n', ...
      string(ch8b), tern(isempty(ch8bMsg), '', [' (' ch8bMsg ')']));
-frep('   (iii) sidecar reads FORM fin-OFF : %s\n', string(ch8c));
+frep('   (iii) sidecar reads the DECLARED form of record (FIN_DEFAULT) : %s\n', string(ch8c));
 if ~isempty(sidecarTxt), frep('         sidecar: %s\n', strtrim(sidecarTxt)); end
 % ⛔ ROW 4c-H7 (2026-09-07, register §1.-363): THE SENTENCE THAT STOOD HERE WAS FALSE. It read
 % "SEEN TO FAIL (not executed -- structural): inserting one space into the anchor line at
@@ -748,7 +751,7 @@ frep('   FX_Q1_POS_PIN[HY] breach = %s ; FX_PHASE_PIN[HY] breach = %s\n', ...
      string(fx_q1_hy_breach), string(fx_phase_hy_breach));
 
 % ============================================================ E2.9: RESTORE fin-OFF
-bRestore = build_joint_mce(struct('fin', false));
+bRestore = build_joint_mce();   % ROW 10.4: restore the DECLARED form of record, not a typed fin-OFF
 ch9_restore = strcmp(fileread(bRestore.file), txtRef);
 [~, srcShaExitRaw] = system(sprintf('git hash-object %s', srcFile));
 srcShaExit = strtrim(srcShaExitRaw);

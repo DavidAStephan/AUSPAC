@@ -74,6 +74,7 @@ AU_NSTAR_L
 AU_ELS_L
 AU_YSTAR_L
 AU_PROD_TR
+AU_PROD_LAB   // ROW 11.26 (R63): production's labour-augmenting productivity trend (dln_lambdaN analogue), per head
 AU_U_GAP
 AU_U
 AU_HD_GAP
@@ -224,6 +225,7 @@ au_delta_h
 au_ces_sigma
 au_ces_alpha
 au_ces_gamma_l
+au_ces_kl0_nm   // ROW 11.27: the sector CES's declared base-quarter capital share (build_dbase.m)
 // ⛔⛔ au_u_rho AND au_okun ARE GONE WITH THE EQUATION THEY PARAMETERISED (gate G4).
 // They were the twin's only ESTIMATED slack relation and production has no counterpart
 // for them at all; see the AU_U_GAP block below. [superseded]
@@ -308,6 +310,7 @@ au_delta_h     = 0.00718;
 au_ces_sigma   = 0.5366;
 au_ces_alpha   = 0.35;
 au_ces_gamma_l = 4.5;
+au_ces_kl0_nm  = -0.7;   // ROW 11.27: placeholder; supply.m assigns it from supply_calib.mat
 // Placeholders only — supply.m overwrites every one from the compiled production model.
 au_phi_lfp     = 0.5;
 au_rho_lfp     = 0.85;
@@ -559,7 +562,7 @@ model;
   [name='AU_QN_NM_L']
   AU_QN_NM_L = au_ces_gamma_l + AU_ELS_L
              + (au_ces_sigma/(au_ces_sigma - 1))
-               * log( au_ces_alpha*exp(((au_ces_sigma - 1)/au_ces_sigma)*(log(AU_KB_NM) - AU_ELS_L))
+               * log( au_ces_alpha*exp(((au_ces_sigma - 1)/au_ces_sigma)*(log(AU_KB_NM) - AU_ELS_L - au_ces_kl0_nm))   // ROW 11.27: normalised
                       + (1 - au_ces_alpha) )
              + au_kappa_xq*((1 - au_chi_wdrcap)*AU_WDR_DD + au_chi_wdrcap*AU_WDR_CAP);
 
@@ -575,6 +578,12 @@ model;
   // CERTIFIED shock fires res_AU_USTAR — a channel only a NAIRU shock can open.
   [name='AU_PROD_TR']
   AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L;
+
+  // ⭐ ROW 11.26 (2026-09-15, principal ruling R63, §1.-443): production's dln_prod = dln_lambdaN (au_pac.mod:2676) is LABOUR-AUGMENTING
+  // technology. AU_PROD_TR above adds CAPITAL DEEPENING through the CES; this object keeps efficiency x hours per head and nothing else,
+  // and is what the wage block reads. Log levels, fraction class; at a BGP its growth equals AU_PROD_TR's (the CES term is constant).
+  [name='AU_PROD_LAB']
+  AU_PROD_LAB = AU_EFF_L + AU_LSUP_L - AU_NSUP_L;
 
   // ======================================================================
   // ⭑⭑⭑ M6 STAGE 3, GATE G4 — THE REDUCED-FORM OKUN IS RETIRED FOR PRODUCTION'S

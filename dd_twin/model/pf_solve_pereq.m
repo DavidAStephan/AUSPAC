@@ -83,6 +83,7 @@ if isfield(opt, 'guess') && ~isempty(opt.guess), guess = opt.guess; end
 hist = zeros(0, 4);
 oo = []; d = struct('ok', false, 'relres', NaN, 'absres', NaN);
 prev_rel = Inf;
+nfloor = 0;   % ROW 10.2r: consecutive bursts at the floor
 for k = 1:outer_max
     if ~isempty(guess), o.guess = guess; end
     [oo, d] = pf_solve_twin(Tn, a, o);
@@ -104,6 +105,14 @@ for k = 1:outer_max
     % budget and calling it non-convergence.
     if k >= 3 && abs(prev_rel - d.relres) <= 1e-3 * abs(prev_rel)
         d.pereq_mode = 'STALLED'; d.outer = k; d.hist = hist; d.pereq = target; return
+    end
+    % ⭐ ROW 10.2r (2026-09-15): A FLOOR IS A STALL. MEASURED (scratch diag102): run-to-fixed-point ramps (target 0) at 2T = 400 ended
+    % NON-CONVERGED at relres 1.49e-15 and 9.24e-16 -- the double-precision floor -- because round-off JITTER between bursts exceeds the 0.1 %
+    % stall band, so the rule above never fires and the ramp truncates the path (rampfail 325/400). Three consecutive bursts below 1e-14
+    % (the boundary §1.-112 measured between 1e-14 and 1e-15; four orders under every 1e-10 correctness wall) are the same measurement.
+    if d.relres < 1e-14, nfloor = nfloor + 1; else, nfloor = 0; end
+    if nfloor >= 3
+        d.pereq_mode = 'STALLED'; d.floorstall = true; d.outer = k; d.hist = hist; d.pereq = target; return
     end
     prev_rel = d.relres;
     guess = oo.endo_simul;

@@ -637,11 +637,11 @@ switch tgt
   % competitiveness. AU_QM_TREND is deterministic (identical across runs) and contributes
   % exactly zero to any shock decomposition, so the capacity leg is read off AU_QNM_CYC.
   case 'AU_X_O'
-    P = {'AU_WDR_L', 'au_x_wdr_eff'; 'AU_QNM_CYC', 'au_w_x_res'; 'AU_S_GAP', 'gamma_x_w'};
+    P = {'AU_WDR_L', 'au_x_wdr_eff'; 'AU_QNM_CYC', 'au_w_x_res'; 'AU_RER_PQ_GAP', 'au_gamma_x'};   % ROW 3.5: the competitiveness LEVEL
   % P64: production's own import target (au_pac.mod:3007) — the import-content-weighted
   % absorption index, competitiveness, and the output gap at production's (-1) timing.
   case 'AU_M_O'
-    P = {'AU_IAD_L', 'au_m_abs'; 'AU_S_GAP', 'gamma_m_w'; 'AU_Y_GAP', 'chi_m_cyc_w'};
+    P = {'AU_IAD_L', 'au_m_abs'; 'AU_RPM_NE_GAP', 'au_gamma_m_ne_w'; 'AU_RPM_E_GAP', 'au_gamma_m_e_w'; 'AU_Y_GAP', 'chi_m_cyc_w'};   % ROW 3.5m
   % ⭑⭑⭑ M6 STAGE 7 STEP B — REPOINTED. The live dwelling target no longer SUBSTITUTES
   % AU_I_GAP for production's uc_h_gap, and it no longer omits the house-price leg:
   %   AU_IH_TARGET = AU_IH_O + au_ih_uc*AU_UC_H_GAP + a_ih_hd_w*AU_HD_GAP + au_ih_ph*AU_PH_GAP

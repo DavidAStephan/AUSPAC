@@ -130,7 +130,7 @@ ndiffCtrl = NaN;
 if numel(lFormA) == numel(lHyb)
     ndiffCtrl = sum(~strcmp(lFormA, lHyb));
 end
-bRestore1 = build_joint_mce(struct('fin', false));        % restore fin-OFF immediately
+bRestore1 = build_joint_mce();        % ROW 10.4: restore the DECLARED form of record immediately
 assert(strcmp(fileread(bRestore1.file), txtRef), 'hybrid_exhibit_probe: C1 seen-to-fail restore mismatch');
 frep('   SEEN TO FAIL: Form-A mce file vs hyb file differ in %s lines (never 1; the host\n', ...
      tern(isnan(ndiffCtrl), 'n/a', num2str(ndiffCtrl)));
@@ -400,7 +400,7 @@ if ~cmf2 && isempty(kill), kill = 'C-MF2'; allctrl = false; end
 rmdir(tmpDir, 's');
 
 % ------------------------------------------ B7-style restore + C9 --------------------
-bRestoreFinal = build_joint_mce(struct('fin', false));
+bRestoreFinal = build_joint_mce();   % ROW 10.4: the declared form of record
 c9a = strcmp(fileread(bRestoreFinal.file), txtRef);
 [c9status, c9out] = system(sprintf('cd %s && python3 dd_twin/aux/check_mce_form.py', repo));
 c9b = (c9status == 0) && contains(c9out, 'S1 PASS');

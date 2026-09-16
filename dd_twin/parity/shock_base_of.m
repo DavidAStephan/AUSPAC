@@ -41,8 +41,9 @@ switch kind
     % cancels and is not netted.
     dXO = s1.AU_X_O(rs).data(end) - s0.AU_X_O(rs).data(end);
     dQC = s1.AU_QNM_CYC(rs).data(end) - s0.AU_QNM_CYC(rs).data(end);
-    dSG = s1.AU_S_GAP(rs).data(end)   - s0.AU_S_GAP(rs).data(end);
-    b = (dXO - pval('au_w_x_res')*dQC - pval('gamma_x_w')*dSG) / pval('au_x_wdr_eff');
+    % ROW 3.5: the competitiveness leg is now production's LEVEL, AU_RER_PQ_GAP, netted with its own loading.
+    dCP = s1.AU_RER_PQ_GAP(rs).data(end) - s0.AU_RER_PQ_GAP(rs).data(end);
+    b = (dXO - pval('au_w_x_res')*dQC - pval('au_gamma_x')*dCP) / pval('au_x_wdr_eff');
   case 'q1_AU_I_GAP'
     % eps_i (P51): production normalises on i_au at Q1 (0.25 %/q). The residual enters
     % AU_I_GAP directly, read BACK OFF the path rather than trusted.

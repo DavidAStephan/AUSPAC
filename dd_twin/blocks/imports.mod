@@ -41,6 +41,9 @@ AU_M
 AU_M_O
 AU_M_tmp
 AU_IAD_L
+// ⭐ ROW 3.5m: production's two RELATIVE IMPORT PRICES as named states (dyn_ols reads param*VARIABLE only).
+AU_RPM_NE_GAP
+AU_RPM_E_GAP
 // ⭑⭑⭑ LADDER ROW 2.1 / PHASE C STEP 2 (2026-09-03): production's COMPOSITE import deflator,
 // au_pac.mod:3056  pi_m = w_m_ne*pi_m_ne + w_m_e*pi_m_e. This block is its home because
 // prices.mod includes belief_core_eqns.inc, which already carries the companion's AR stand-in
@@ -61,7 +64,10 @@ varexo
 // constant's value, bit-identical; imports.m re-derives Σw_iad_i·g_i/100 and asserts the
 // dbase series equals it); the projection carries g_y* (twin_baseline iad_dedrift_mode).
 AU_G_IAD
-AU_S_GAP
+// ROW 3.5m: [superseded] AU_S_GAP (the target's cyclical proxy, its only reader). The price levels, prices.mod-owned:
+AU_P_M_NE_L
+AU_P_M_E_L
+AU_P_QNM_L
 // ⭑ M6 STAGE 1: AU_Y_GAP IS GONE FROM THIS BLOCK. Its last reader was the host's short-run gap
 // leg, which now reads AU_YHAT_NM_DEM -- production's own object at that site. A declared-but-
 // unread exogenous is a HARD Dynare ERROR, which is the free liveness check that proves the
@@ -88,7 +94,8 @@ au_imp_tar_const
 au_m_o_drift
 au_m_o_ar_L1
 au_m_abs
-gamma_m_w
+au_gamma_m_ne_w
+au_gamma_m_e_w
 chi_m_cyc_w
 au_ecm_pac_m
 au_m_pac_L1
@@ -174,7 +181,8 @@ w_iad_ig   =  mu_iad_ig*iad_w_gi / N_iad_tw;   // == production's w_iad_ne_ig = 
 // the percent -> fraction bridge in one place; SIGN: a depreciation (s_gap > 0) LOWERS
 // desired imports. And the output-gap loading at production's chi_m_cyc/w_qn_nm — both
 // sides FRACTION class, no /100.
-gamma_m_w   = -0.008615;
+au_gamma_m_ne_w = -0.818425;   // ROW 3.5m: placeholder; imports.m DERIVES w_m_ne*gamma_m_pne from READ values
+au_gamma_m_e_w  = -0.0095;     // ROW 3.5m: placeholder; imports.m DERIVES w_m_e*gamma_m_pe from READ values
 chi_m_cyc_w = 0.857633;
 
 model;
@@ -188,6 +196,13 @@ model;
   // THE IMPORT-CONTENT-WEIGHTED FINAL-DEMAND INDEX (§1.-78, unchanged). An IDENTITY
   // carrying a residual, and the residual is the guard: pilot_gate WALL 10 inverts
   // res_AU_IAD_L on history and requires machine zero.
+  // ⭐ ROW 3.5m: production's relative import prices (p_M_ne_level - pQ_level_nm)/100 and (p_M_e_level - pQ_level_nm)/100. PERCENT price
+  // levels -> FRACTION via the visible /100. No residual: an identity on prices.mod's own levels (imports.m asserts the history satisfies it).
+  [name='AU_RPM_NE_GAP']
+  AU_RPM_NE_GAP = (AU_P_M_NE_L - AU_P_QNM_L)/100;
+  [name='AU_RPM_E_GAP']
+  AU_RPM_E_GAP = (AU_P_M_E_L - AU_P_QNM_L)/100;
+
   [name='AU_IAD_L']
   AU_IAD_L = w_iad_c*log(AU_HH_COR) + w_iad_ibnm*log(AU_IB_NM) + w_iad_ibm*log(AU_IB_M)
            + w_iad_ih*log(AU_IH) + w_iad_g*log(AU_G) + w_iad_x*log(AU_X)
@@ -224,7 +239,9 @@ model;
   // same difference stationary BY CONSTRUCTION (au_pac.mod:3728 vs :2486). Wiring it would put
   // a -10.85 pp drift straight into this LEVEL target. DECISION_RULE_M5E.md §2.
   [name='AU_IMP_TARGET', rename='AU_M_tmp->AU_M_O']
-  AU_M_tmp = au_imp_tar_const + au_m_abs*AU_IAD_L + gamma_m_w*AU_S_GAP
+  // ⭐ ROW 3.5m (2026-09-15): production's RELATIVE IMPORT PRICES (:3008 ne, :3028 e) weighted by w_m_ne/w_m_e onto the one aggregate volume.
+  // [superseded] + gamma_m_w*AU_S_GAP (the cyclical proxy, §1.-439).
+  AU_M_tmp = au_imp_tar_const + au_m_abs*AU_IAD_L + au_gamma_m_ne_w*AU_RPM_NE_GAP + au_gamma_m_e_w*AU_RPM_E_GAP
            // ⭑⭑⭑ M6 STAGE 1: AU_YHAT_NM_DEM, production's own object at :3008
            // (chi_m_cyc*(yhat_nm_dem(-1)/w_qn_nm)); chi_m_cyc_w = 0.5/0.583 already folded.
            // The (-1) timing was ALREADY production's -- the M5E driver's claim that the twin

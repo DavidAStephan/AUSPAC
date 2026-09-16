@@ -101,6 +101,9 @@ TOL_REL = 1e-13;                   % 'relative' tolmode (§1.-95): the STOPPING 
                                    % non-convergence boundary is safer on legs nothing has run.
                                    % 'absolute' and 'derived' are UNTOUCHED (§1.-95's prohibition).
 
+% ⭐ ROW 10.2r: the reference path is computed (lazily, cached) BEFORE this call's own setup -- its nested solves overwrite
+% options_.periods and would leave oo_.endo_simul the wrong size (measured on scratch: 'endo_simul has wrong size').
+if any(strcmp(M_.exo_names, 'X_AU_UREF')) && (~isfield(a, 'uref') || isempty(a.uref)), a.uref = pf_uref_twin(a); end
 options_.periods     = Tn;
 options_.dynatol.x   = 1e-12;
 options_.simul.maxit = 200;
@@ -126,6 +129,27 @@ oo = perfect_foresight_setup(M_, options_, oo_);
 oo.exo_simul(:) = 0;
 oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p) = a.Xall(1:Tn, :);
 for kk = 1:a.mlP, oo.exo_simul(kk, a.x2p) = a.Xall(1, :); end
+% ⭐ ROW 10.2r (2026-09-15): the wage-slack PV's REFERENCE path, in builds that carry it. Computed ONCE per (model, params, baseline) by
+% pf_uref_twin -- the no-shock path with the slack drive OFF -- and never from a shocked a.Xall. No X_AU_UREF => untouched.
+iuref = find(strcmp(M_.exo_names, 'X_AU_UREF'), 1);
+if ~isempty(iuref)
+    assert(size(a.uref,1) >= Tn, 'pf_solve_twin ROW 10.2r: the reference path has %d quarters, the solve needs %d', size(a.uref,1), Tn);
+    oo.exo_simul(:, iuref) = a.uref(Tn,1);
+    oo.exo_simul(1:a.mlP, iuref) = a.uref(1,1);
+    oo.exo_simul(a.mlP+1:a.mlP+Tn, iuref) = a.uref(1:Tn,1);
+    idr = find(strcmp(M_.exo_names, 'X_AU_DEMREF'), 1);
+    if ~isempty(idr)
+        % X_AU_DEMREF is read CONTEMPORANEOUSLY against AU_YHAT_NM_DEM(-1): column t carries the reference at t-1 (t=1: the launch value).
+        idm0 = find(strcmp(M_.endo_names, 'AU_YHAT_NM_DEM'), 1); d0 = oo.endo_simul(idm0, a.mlP);
+        rl = [d0; a.uref(1:Tn-1,2)];
+        oo.exo_simul(:, idr) = a.uref(Tn,2); oo.exo_simul(1:a.mlP, idr) = d0; oo.exo_simul(a.mlP+1:a.mlP+Tn, idr) = rl;
+        irr = find(strcmp(M_.exo_names, 'X_AU_RWREF'), 1);
+        if ~isempty(irr)
+            irw0 = find(strcmp(M_.endo_names, 'AU_RW_L'), 1); r0 = oo.endo_simul(irw0, a.mlP);
+            oo.exo_simul(:, irr) = a.uref(Tn,3); oo.exo_simul(1:a.mlP, irr) = r0; oo.exo_simul(a.mlP+1:a.mlP+Tn, irr) = [r0; a.uref(1:Tn-1,3)];
+        end
+    end
+end
 if isfield(opt, 'shock') && ~isempty(opt.shock) && opt.shock
     % ROW 5.6c (L45P): OPTIONAL a.shape, a per-quarter multiplier on a.shock, length >=
     % Tn -- use a.shape(1:Tn). Absent a.shape the branch below is BYTE-IDENTICAL to the
@@ -180,9 +204,10 @@ end
 % every forward pv_* ("cycle-anchored -> fixed point 0", au_pac.mod:2866). MEASURED NEED: without it the T+1 column is the warm start's
 % geometric extrapolation and row 10.1's 2T seed exploded (AU_HH_COR 3e7). No lead => untouched (R0 literals, fin-OFF builds).
 if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
-    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead
+    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & ~strcmp(M_.endo_names(:), 'AU_PV_U') & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead
     oo.endo_simul(ipvf, end) = 0;
 end
+ilaux = []; ilsrc = [];                            % ROW 7.5(i): lead auxiliaries and their resolved roots ('fp' only)
 if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars)
     % ⚠ Dynare 7 lead auxiliaries carry NO orig_index — only orig_expr ('AU_I_GAP(1)' or,
     % down the chain, 'AUX_ENDO_LEAD_356(1)'), so the led variable is resolved BY NAME and
@@ -191,8 +216,13 @@ if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars)
     % opt.leadterm: 'flat' (DEFAULT, the pre-registered condition) or 'ar' — the
     % rb3a attribution probe's REPORT-ONLY alternative: the led variable decays at
     % opt.leadrho per quarter beyond T+1. Never the default; measured, not adopted.
-    leadterm = 'flat'; leadrho = 1;
+    % ⭐ ROW 7.5(i) (2026-09-15): DEFAULT 'fp' -- the one-step FIXED POINT on the SOLVED path: y_root(T+1) = y_root(T) and every lead
+    % auxiliary carries y_root(T) too, assigned INSIDE the terminal fixed-point loop below. [superseded] DEFAULT 'flat' copied the led
+    % variable's column T+1, which sim1 never solves -- the GUESS's value: two guesses gave two terminals (L86A W1 8.9e-5) and a permanent
+    % shock seeded from the no-shock path kept the no-shock policy gap (L86A W3e 0.387). 'flat' and 'ar' stay reachable for attribution.
+    leadterm = 'fp'; leadrho = 1;
     if isfield(opt, 'leadterm') && ~isempty(opt.leadterm), leadterm = opt.leadterm; end
+    assert(any(strcmp(leadterm, {'fp', 'flat', 'ar'})), 'pf_solve_twin: unknown opt.leadterm ''%s''', leadterm);
     if strcmp(leadterm, 'ar'), leadrho = opt.leadrho; end
     isLead = [M_.aux_vars.type] == 0;              % Dynare type 0 = endogenous lead
     for av = M_.aux_vars(isLead)
@@ -207,9 +237,12 @@ if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars)
         end
         src = find(strcmp(M_.endo_names, nm), 1);
         assert(~isempty(src), 'pf_solve_twin: cannot resolve lead auxiliary %s', av.orig_expr);
-        oo.endo_simul(av.endo_index, end) = leadrho^depth * oo.endo_simul(src, end);
+        ilaux(end+1) = av.endo_index; ilsrc(end+1) = src;                          %#ok<AGROW>
+        if ~strcmp(leadterm, 'fp'), oo.endo_simul(av.endo_index, end) = leadrho^depth * oo.endo_simul(src, end); end
     end
+    if ~strcmp(leadterm, 'fp'), ilaux = []; ilsrc = []; end
 end
+ilroot = unique(ilsrc);
 
 % ---- the convergence wall, derived or typed -------------------------------------
 tolmode = 'absolute';
@@ -268,9 +301,33 @@ if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
     iyhT = find(strcmp(M_.endo_names(:), 'AU_PV_YH') & M_.lead_lag_incidence(end, :)' > 0);
     if ~isempty(iyhT), iyhD = find(strcmp(M_.endo_names(:), 'AU_YH_RATIO'), 1); end
 end
-ntermfp = 0;
-for kfp = 1:(1 + 20*~isempty(iyhT))
+% ⭐ ROW 10.2m (10.0c): the ANCHORED wage-slack PV's terminal is ITS OWN fixed point too: AU_PV_U(T+1) = live*(AU_U_GAP(T) - X_AU_UREF(T))/100 - AU_PV_ANCHOR_U(T).
+ipuT = []; ipuU = []; ipuA = []; ipuX = []; ipuL = 1;
+if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence) && any(strcmp(M_.exo_names, 'X_AU_UREF'))
+    ipuT = find(strcmp(M_.endo_names(:), 'AU_PV_U') & M_.lead_lag_incidence(end, :)' > 0);
+    if ~isempty(ipuT), ipuU = find(strcmp(M_.endo_names, 'AU_U_GAP'), 1); ipuA = find(strcmp(M_.endo_names, 'AU_PV_ANCHOR_U'), 1);
+        ipuX = find(strcmp(M_.exo_names, 'X_AU_UREF'), 1); ipuL = M_.params(strcmp(M_.param_names, 'au_pvu_live')); end
+end
+ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT); pu_tau0 = NaN; pu_g0 = NaN;   % ROW 7.5(i): the lead auxiliaries join the 10.0b fixed point
+for kfp = 1:(1 + 40*hasfp)
 if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end
+if ~isempty(ipuT)
+    % the map tau -> g(tau) (terminal in -> own fixed point out) contracts only at ~beta_w, so plain iteration stalls (measured: W1 1.6e-4 at
+    % the 20-pass cap). SECANT on the scalar boundary once two points exist; plain substitution on the first pass.
+    gpu = ipuL*(oo.endo_simul(ipuU, end-1) - oo.exo_simul(end-1, ipuX))/100 - oo.endo_simul(ipuA, end-1);
+    if kfp >= 2 && isfinite(pu_tau0) && abs(oo.endo_simul(ipuT, end) - pu_tau0) > 0
+        slp = (gpu - pu_g0)/(oo.endo_simul(ipuT, end) - pu_tau0);
+        tnew = oo.endo_simul(ipuT, end) + (gpu - oo.endo_simul(ipuT, end))/(1 - slp);
+    else
+        tnew = gpu;
+    end
+    pu_tau0 = oo.endo_simul(ipuT, end); pu_g0 = gpu;
+    oo.endo_simul(ipuT, end) = tnew;
+end
+if ~isempty(ilaux)
+    oo.endo_simul(ilroot, end) = oo.endo_simul(ilroot, end-1);          % y_root(T+1) = SOLVED y_root(T)
+    oo.endo_simul(ilaux, end)  = oo.endo_simul(ilsrc, end-1);           % each lead aux carries y_root(T+1+h) = y_root(T)
+end
 oo = perfect_foresight_solver(M_, options_, oo);
 
 % ---- ROW 11.15 R1: take the Newton step Dynare's lin_solve REFUSES --------------------------------------------
@@ -304,7 +361,7 @@ if polish && ~oo.deterministic_simulation.status && M_.maximum_lead > 0
         oo.deterministic_simulation.status = all(isfinite(resp)) && norm(resp, Inf) < options_.dynatol.f;
     end
 end
-if isempty(iyhT) || ~polish, break; end   % ⛔ NEGATIVE CONTROLS (opt.maxit, no opt.polish) get ONE pass and NO extra step (L83A:
+if ~hasfp || ~polish, break; end   % ⛔ NEGATIVE CONTROLS (opt.maxit, no opt.polish) get ONE pass and NO extra step (L83A:
 % an unconditional step here defeated the maxit-3 controls in pf_monetary_irf and pf_e2_e3 -- "the wall FIRES : false" -- and voided both)
 % the boundary moved, so the LAST-PERIOD PV equation can sit below Dynare's absolute stopping rule yet above the relative wall (its scale
 % is ~5e-2): one explicit Newton step on the stacked system after the terminal update, the R1 device, for every non-control solve.
@@ -317,10 +374,17 @@ if all(isfinite(oo.endo_simul(:)))
     end
 end
 ntermfp = kfp;
-if abs(oo.endo_simul(iyhD, end-1) - oo.endo_simul(iyhT, end)) <= 1e-14 * max(1, abs(oo.endo_simul(iyhD, end-1))), break; end
+fpmv = 0;                                                               % ROW 7.5(i): the worst boundary move over EVERY fixed-point terminal
+if ~isempty(iyhT), fpmv = abs(oo.endo_simul(iyhD, end-1) - oo.endo_simul(iyhT, end)) / max(1, abs(oo.endo_simul(iyhD, end-1))); end
+if ~isempty(ilaux)
+    fpmv = max([fpmv; abs(oo.endo_simul(ilsrc, end-1) - oo.endo_simul(ilaux, end)) ./ max(1, abs(oo.endo_simul(ilsrc, end-1)))]);
+end
+if ~isempty(ipuT), pt = ipuL*(oo.endo_simul(ipuU, end-1) - oo.exo_simul(end-1, ipuX))/100 - oo.endo_simul(ipuA, end-1); fpmv = max(fpmv, abs(pt - oo.endo_simul(ipuT, end))/max(1, abs(pt))); end
+if fpmv <= 1e-14, break; end
 end
 d  = pf_resid_twin(oo, Tn, a);
 d.termfp = ntermfp;
+d.nleadfp = numel(ilaux);                                               % ROW 7.5(i): lead auxiliaries on the fixed-point terminal (0 = no-op)
 d.polish = npolish;
 d.tolf    = options_.dynatol.f;
 d.tolmode = tolmode;

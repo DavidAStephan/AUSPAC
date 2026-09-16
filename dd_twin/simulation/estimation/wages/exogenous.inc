@@ -8,7 +8,7 @@ varexo
 	AU_PI_GAP
 	AU_PI_M
 	AU_PQ_NM
-	AU_PROD_TR
+	AU_PROD_LAB
 	AU_PV_U
 	AU_QM_GAP
 	AU_RW_L

@@ -72,6 +72,14 @@ GUARDS=(
                              #    (tables/tab_s11_twin_three_regime.tex) must regenerate byte-identically
                              #    from the live class table -- a generated .tex that can go stale silently
                              #    is Check U's defect in a new place.
+  check_spiral_drift         # SD ⭐ ADDED 2026-09-16 (R65, register §1.-449): R51 pins the spiral
+                             #    state as `STATE | host | p | margin` and its comparator tests the
+                             #    STATE WORD ONLY -- so the most-parked HOST can change identity
+                             #    under an unchanged word and pass in silence. SD compares the host,
+                             #    prints the pinned p trajectory so a creep along the band edge reads
+                             #    as a TREND rather than as a run of binary flips, and DISCLOSES the
+                             #    knife-edge without failing on it. ⛔ It is the hardening that PAID
+                             #    for refusing §1.-446's proposed dead band, not a softening of R51.
 )
 
 for g in "${GUARDS[@]}"; do

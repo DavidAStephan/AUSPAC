@@ -1,5 +1,5 @@
 dd-twin wages — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host
-run stamp: 2026-09-15 06:15:50
+run stamp: 2026-09-16 18:20:50
 estimation range: target/companion 1995Q1..2025Q4 (the only estimated objects)
 
 WHY NOT A PAC HOST (wages.mod header): production's wage equation (au_pac.mod:2707) is a
@@ -11,7 +11,7 @@ this block's pibar indexation. The architecture kept here is production's own.
 === PORTED (READ from dynare/aux/model_object.json — never typed) ====
   au_w_pac_L1              = +0.4979000000   <- lambda_w       (lagged own wage inflation)
   au_w_anchor              = +0.5021000000   <- (1-lambda_w-gamma_w) on AU_PIBAR/100  [%/q -> fraction]
-  au_w_prod_sr             = +0.5021000000   <- (1-lambda_w) on diff(AU_PROD_TR) = dln_prod (the TREND)
+  au_w_prod_sr             = +0.5021000000   <- (1-lambda_w) on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
   au_w_kappa               = +289.8781000000   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)
   au_pi_ss                 = +0.6250000000   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)
   au_w_rw_gap              = +0.0300000000   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)
@@ -92,7 +92,7 @@ production's own, READ (printed WITHOUT "=" — not twin parameters):
     AU_YHAT_US, AU_DPCOM. Movable mass on those shocks is 94.975%, not the static
     97.110% Sec0 computed off coefficient magnitude alone. The sd(AU_PV_U) figure
     below is a HISTORY statistic (all quarters) and is a DIFFERENT object.
-  sd(AU_PV_U) = 0.000739   sd(AU_U_GAP) = 1.0392   sd(AU_YHAT_NM) = 0.011992
+  sd(AU_PV_U) = 0.000740   sd(AU_U_GAP) = 1.0392   sd(AU_YHAT_NM) = 0.011990
   C1 launch 1993Q2 (<= AU_U_GAP's own first-finite date + 4q)             : PASS
   C2 whole-series law sweep (13 lagged inputs, 1e-12, NaN pattern asserted) : PASS
   C3 sd(AU_PV_U) in (1e-8, 1) -- dead-channel / 100x-bridge guard         : true
@@ -130,17 +130,17 @@ production's own, READ (printed WITHOUT "=" — not twin parameters):
   pv_u_gap_mce (row 4b-M6) and chi_i10y_pv (=0, register §1.-57) are UNTOUCHED.
 
 estimated (the wage norm — the twin's own objects; production has no counterpart):
-  au_wage_tar_const        = -5.4041535949
-  au_w_o_drift             = +0.0062843213
-  au_w_o_ar_L1             = +0.2497497059
+  au_wage_tar_const        = -7.7662011730
+  au_w_o_drift             = +0.0066277428
+  au_w_o_ar_L1             = +0.2295154100
 
 imposed (disclosed):
   au_w_hom                 = +1.0000000000   (long-run homogeneity in the price level)
   au_w_prod_tr             = +1.0000000000   (long-run homogeneity in TREND labour productivity)
 
-AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_TR - au_wage_tar_const (production's ln_rw_level in
-logs, centred on the estimated norm). Launch value +0.04432; a zero cold init of its lag
-auxiliary kicks the host by au_w_rw_gap x |launch| = 1.33e-03 (the P53 class, SIZED: small).
+AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_LAB - au_wage_tar_const (production's ln_rw_level in
+logs, centred on the estimated norm). Launch value +0.05989; a zero cold init of its lag
+auxiliary kicks the host by au_w_rw_gap x |launch| = 1.80e-03 (the P53 class, SIZED: small).
 
 THE LOOP, and where it is pinned:
   wage level EC 0.055000 + price EC 0.257700 -> the REAL wage gap is AR(1) with root 0.687300

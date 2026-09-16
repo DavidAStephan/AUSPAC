@@ -12,7 +12,9 @@ Independent of apply_9_2.py. Terminal: anchored => row 10.0's 0 pin (production'
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 P = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
-A = "% ---- 3. declare the new endogenous and append the equations ---------------------\ntxt2 = strjoin(lines, newline);\n"
+# RE-ANCHORED 2026-09-15 (row 10.2 re-attempt): [superseded] the anchor was the section header immediately followed by `txt2 = strjoin(...)`; row 9.2
+# landed its forward-UIP newvars append BETWEEN them, so the old anchor counted 0. The block now goes AFTER 9.2's append (nrw recomputed there).
+A = "    nrw     = numel(newvars);\nend\ntxt2 = strjoin(lines, newline);\n"
 BLOCK = r"""% ---- ROW 10.2 (2026-09-14): WAGE-SLACK PV FORWARD in 'mce' mode -- production REGIME=1's pv_u_gap_mce (au_pac.mod:2701-2703).
 % AU_PV_U is in pv_u_gap units, FRACTION (the literal reads 0.0633*AU_U_GAP(-1)/100), so the PERCENT gap enters with a VISIBLE /100 bridge.
 % rho_pv_anchor is assigned only under production's forward macro branch (absent from model_object.json): READ from its single assignment.
@@ -33,7 +35,7 @@ if pac_on
     nrw = numel(newvars);
 end
 """
-B = "% ---- 3. declare the new endogenous and append the equations ---------------------\n" + BLOCK + "txt2 = strjoin(lines, newline);\n"
+B = "    nrw     = numel(newvars);\nend\n" + BLOCK + "txt2 = strjoin(lines, newline);\n"
 s = open(P, encoding='utf-8').read()
 if s.count(B) == 1: print('NOOP'); sys.exit(0)
 assert s.count(A) == 1, 'anchor count %d' % s.count(A)

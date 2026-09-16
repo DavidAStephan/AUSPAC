@@ -341,7 +341,7 @@ AU_P_FUEL_USD_L
 // repoint reached every reader rather than most of them.
 AU_YHAT_NM_DEM
 AU_W
-AU_PROD_TR
+AU_PROD_LAB   // ROW 11.26 (R63): [superseded] AU_PROD_TR
 AU_RKB_GAP
 // ⭑ M6 STAGE 4: AU_Y_GAP RETURNS TO THIS BLOCK, AND IT IS READ. §1.-189 removed it when its last
 // reader was repointed, on the rule that a declared-but-unread exogenous is a HARD Dynare error
@@ -859,7 +859,7 @@ model;
   // ⛔ Its belief and live forms DIFFER by design: production's live pibar_au (au_pac.mod:2335)
   // additionally loads omega_pibar*pi_au(-1); the companion's does not (belief_core_eqns.inc).
   [name='AU_PIW_LIVE', rename='AU_PIW_tmp->AU_PIW_GAP']
-  AU_PIW_tmp = 100*(diff(log(AU_W)) - diff(AU_PROD_TR)) - AU_PIBAR + res_AU_PIW_GAP;
+  AU_PIW_tmp = 100*(diff(log(AU_W)) - diff(AU_PROD_LAB)) - AU_PIBAR + res_AU_PIW_GAP;   // ROW 11.26: production's dln_ulc nets dln_lambdaN
 
   // Perceived law of the real rate gap.
 

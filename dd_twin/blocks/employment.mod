@@ -235,6 +235,21 @@ model;
   // ⭑⭑⭑ M5 STEP E: the gap is AU_YHAT_NM. aux_employment_nm.mod:200 writes
   // a_n_y*yhat_nm(-1) RAW -- var_n carries no w_qn_* split -- so au_n_hat_y is untouched and
   // only the object moves. Worth 14.92 % of this block's |h|.
+  // ⭐⭐ ROW 12.7 (2026-09-16, §1.-448) -- READ THIS BEFORE 'FIXING' THE PROXY BELOW.
+  // production's n_hat (au_pac.mod:2199) reads (yhat_nm_dem/w_qn_nm)*a_n_y PLUS a real-wage leg
+  // (ln_rw_level/100)*a_n_rw. Row 12.7 ported that form to R0/HY at the JOINT level and was
+  // KILLED on battery L97B (D3: 5 signs lost, 4 of them on eps_pQ_nm, because the real-wage leg
+  // opens a channel from the price shock to employment -- register §1.-450). MCE alone still
+  // carries it (build_joint_mce.m). What stands from that row is the constraint below.
+  // ⛔ WHY NOT HERE, MEASURED (run_pilot on a scratch clone, 2026-09-16): this equation is a member
+  // of the belief VAR esat_n (the var_model above). A VAR equation's RHS may read only that VAR's
+  // own members, and AU_YHAT_NM_DEM / AU_RW_L are not members, so the preprocessor REFUSES it:
+  //   'in Equation AU_N_HAT. A VAR model may not have lagged or leaded exogenous variables'
+  // That is correct behaviour, not an obstacle. The belief VAR is the EXPECTATION COMPANION --
+  // minted, frozen (h_pac_* literals, Check F, Tier-3 Leg A), deliberately simplified. Its job is
+  // to FORECAST this target, not to be it; changing its variable set would change what the twin's
+  // expectations ARE. aggregate() strips every var_model, which is why the live form is legal in
+  // the joint model and not here.
   AU_N_HAT = au_n_hat_rho*AU_N_HAT(-1) + au_n_hat_y*AU_YHAT_NM(-1)
            + au_n_hat_pop*AU_DPOP_BAR(-1) + res_b_nhat;
 

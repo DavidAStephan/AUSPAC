@@ -1,6 +1,6 @@
 dd-twin imports — PRODUCTION'S GROWTH-FORM ECM on the IMPORT-CONTENT-WEIGHTED
 final-demand index, elasticity IMPOSED AT 1 (rule P64, R3; §1.-78); NOT a PAC host
-run stamp: 2026-09-15 06:15:52
+run stamp: 2026-09-16 18:20:52
 estimation range: target constant + free-elasticity pass 1995Q1..2025Q4
 
 WHY NOT A PAC HOST (imports.mod header): production's import equation (au_pac.mod:3016)
@@ -24,10 +24,10 @@ derived (production arithmetic on READ values — the derivation is the tag):
                                the deviation-form iad leg: diff(AU_IAD_L) - AU_G_IAD)
 
 === THE FREE ESTIMATE ON THE RIGHT OBJECT (kept, §1.-78 doctrine) ======
-  au_m_abs FREE on the weighted index   = +1.557926  (OLS s.e. 0.014112, R2 0.991011)
-  IMPOSED (shipped)                     = +1.000000  (R2 0.874903)
-  gap                                   = +0.557926
-  R2 cost of the restriction            = -0.116108
+  au_m_abs FREE on the weighted index   = +1.603035  (OLS s.e. 0.018699, R2 0.984219)
+  IMPOSED (shipped)                     = +1.000000  (R2 0.848578)
+  gap                                   = +0.603035
+  R2 cost of the restriction            = -0.135642
   ⚠ THE STANDARD ERROR IS NOT A TEST (levels regression of one log I(1) series
     on another; printed as a scale, not as evidence). [stated]
 
@@ -81,15 +81,16 @@ THE ENERGY WEIGHT SET (au_pac.mod:2996 `iad_e`; AU_IAD_E_L in the dbase):
   driver held open as a possible DATA: row is an object this reads none of.
 
 estimated:
-  au_imp_tar_const         = -0.3229055180
-  au_m_o_drift             = +0.0068153430   (perceived law, standalone-only — not shipped)
-  au_m_o_ar_L1             = +0.2358374231   (perceived law, standalone-only — not shipped)
+  au_imp_tar_const         = -0.3094237300
+  au_m_o_drift             = +0.0061184249   (perceived law, standalone-only — not shipped)
+  au_m_o_ar_L1             = +0.3340125610   (perceived law, standalone-only — not shipped)
 
 imposed (disclosed):
   au_m_abs                 = +1.0000000000   (PRINCIPAL RULING — theory unit demand elasticity,
                               production's own beta_m_ne = 1.00 at au_pac.mod:3008)
-  gamma_m_w                = -0.0086150000   (= gamma_m_pne/100 on AU_S_GAP; a depreciation (s_gap > 0)
-                              LOWERS desired imports — production's sign)
+  au_gamma_m_ne_w          = -0.8184250000   (ROW 3.5m: = w_m_ne*gamma_m_pne, DERIVED, on AU_RPM_NE_GAP = (AU_P_M_NE_L - AU_P_QNM_L)/100)
+  au_gamma_m_e_w           = -0.0095000000   (ROW 3.5m: = w_m_e*gamma_m_pe, DERIVED, on AU_RPM_E_GAP = (AU_P_M_E_L - AU_P_QNM_L)/100)
+                              a dearer import LOWERS desired imports — production's sign; [superseded] gamma_m_w*AU_S_GAP)
   chi_m_cyc_w              = +0.8576330000   (= chi_m_cyc/w_qn_nm on AU_Y_GAP(-1); both FRACTION class,
                               no /100 — production's timing since P64)
 

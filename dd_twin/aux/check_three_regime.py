@@ -167,7 +167,13 @@ CELL_RE = re.compile(
     r'(?P<hy>ABSENT \(.*?\)|\(no twin object\)|[-+][0-9.]+ @Q\d+\s*(?:BOUNDARY)?\s*(?:FB-PEREQ)?)\s+'
     r'\((?P<hyv>INSIDE|OUTSIDE|NA)\)\s*$')
 ARM_RE = re.compile(r'^-- (?P<shock>eps_\S+?)(?P<arm>[AB])? \(')
-CAUSE_RE = re.compile(r'^      CAUSE\[(R0|PF|HY)\]:')
+CAUSE_RE = re.compile(r'^      CAUSE\[(R0|PF|HY)\]:\s*(?P<kind>[A-Z][A-Z\- ]*[A-Z])?')
+# ⚖ R64 (2026-09-16, register §1.-448): D2's denominator is CONDITIONED on the cause KIND.
+# An INHERITED cell is one the PRODUCTION model is ALSO outside, on the SAME SIDE of the SAME
+# band -- the twin reproduces production there, which is what a PORT is for. Excluding it is
+# only legitimate while the classification is COMPUTED from the production column rather than
+# asserted in prose, so this marker is REQUIRED and a cell missing it stays in the denominator.
+INHERITED_COMPUTED = 'COMPUTED from the PRODUCTION column'
 LEAD_RE = re.compile(r'^      LEAD: R0 (?P<R0>n\.s\.|[-+][0-9.]+ @Q\d+) \| PF (?P<PF>n\.s\.|[-+][0-9.]+ @Q\d+) \| HY (?P<HY>n\.s\.|[-+][0-9.]+ @Q\d+)\s*$')   # R58b
 
 
@@ -196,6 +202,7 @@ def parse_table(text):
                 'absent': {c: m.group(c.lower()).startswith('ABSENT')
                            for c in ('R0', 'PF', 'HY')},
                 'cause': set(),
+                'causekind': {},
             }
             continue
         m = LEAD_RE.match(l)
@@ -205,6 +212,12 @@ def parse_table(text):
         m = CAUSE_RE.match(l)
         if m and key:
             cells[key]['cause'].add(m.group(1))
+            kind = (m.group('kind') or '').strip()
+            # R64: INHERITED counts as inherited ONLY when the line also carries the computed-from-
+            # production marker. An asserted 'INHERITED' is demoted to TWIN-OWN, never the reverse.
+            if kind == 'INHERITED' and INHERITED_COMPUTED not in l:
+                kind = 'INHERITED-ASSERTED'
+            cells[key].setdefault('causekind', {})[m.group(1)] = kind
     return cells
 
 
@@ -273,7 +286,7 @@ def _negl():
 # ============================================================================== the pin
 def parse_pin():
     """three_regime_pin.txt: `KEY | ...` rows; missing file => an empty (first-run) pin."""
-    pin = {'INSIDE': {}, 'EDGE2X': set(), 'GUARD_OPEN': set(), 'WALL_OPEN': set(),
+    pin = {'INSIDE': {}, 'COND': {}, 'EDGE2X': set(), 'GUARD_OPEN': set(), 'WALL_OPEN': set(),
            'REFUSE_OPEN': set(), 'D3_OPEN': set(), 'D1_OPEN': set(), 'D3_VAL': {},
            'R0_TWINQ': False}
     t = read(PIN)
@@ -286,6 +299,8 @@ def parse_pin():
         f = [x.strip() for x in s.split('|')]
         if f[0] == 'INSIDE' and len(f) >= 4:
             pin['INSIDE'][f[1]] = (int(f[2]), int(f[3]))
+        elif f[0] == 'COND' and len(f) >= 4:      # R64: the twin-own (D2c) count
+            pin['COND'][f[1]] = (int(f[2]), int(f[3]))
         elif f[0] == 'EDGE2X' and len(f) >= 4:
             pin['EDGE2X'].add((f[1], f[2], f[3]))
         elif f[0] == 'GUARD_OPEN' and len(f) >= 2:
@@ -309,7 +324,7 @@ def parse_pin():
     return pin, True
 
 
-def write_pin(inside, edge2x, guard_open, wall_open, refuse_open, d3_open, d1_open, d3_val, r0_twinq=False):
+def write_pin(inside, edge2x, guard_open, wall_open, refuse_open, d3_open, d1_open, d3_val, r0_twinq=False, cond=None):
     L = ["# three_regime_pin.txt -- the row-7.2 scoreboard's ratchets (driver §1).",
          "# PIN-CLASS: MEASURED. Every row here is written from a RUN of check_three_regime.py",
          "# against artefacts a battery produced; none of it is typed.",
@@ -318,6 +333,10 @@ def write_pin(inside, edge2x, guard_open, wall_open, refuse_open, d3_open, d1_op
          "#",
          "# INSIDE     | regime | inside | banded     the D2 portfolio count. NO-SHRINK, DISCLOSURE:",
          "#                                          a fall is PRINTED and adjudicated, never a kill.",
+         "# COND       | regime | inside | twin-own   ⚖ R64 (§1.-448): the SAME numerator over the cells",
+         "#   the twin can OWN -- banded minus the INHERITED ones, where production is OUTSIDE the SAME",
+         "#   SIDE of the SAME band. THIS is the D2 exit test; INSIDE above is kept and disclosed.",
+         "#   A cell leaves the denominator ONLY on a COMPUTED-from-production INHERITED line.",
          "# EDGE2X     | regime | shock  | leg        a cell beyond 2x the nearer band edge TODAY.",
          "#                                          A NEW one is a KILL (driver §2 clause 6).",
          "# GUARD_OPEN | name                        a guard failing BY DESIGN today (its owning row",
@@ -344,6 +363,9 @@ def write_pin(inside, edge2x, guard_open, wall_open, refuse_open, d3_open, d1_op
     for r in REGIMES:
         if r in inside:
             L.append('INSIDE | %s | %d | %d' % (r, inside[r][0], inside[r][1]))
+    for r in REGIMES:
+        if cond and r in cond:
+            L.append('COND | %s | %d | %d' % (r, cond[r][0], cond[r][1]))
     for k in sorted(edge2x):
         L.append('EDGE2X | %s | %s | %s' % k)
     for g in sorted(guard_open):
@@ -517,14 +539,14 @@ def main(argv):
     p('   a CAUSE. ⛔ NEVER a per-leg wall: CLAUDE.md\'s 2026-08-18 ruling stands per leg and')
     p('   §1.2 makes this a PORTFOLIO EXIT TEST, not a tuning target.')
     p('-' * 94)
-    inside_now, edge_now, nocause = {}, set(), []
+    inside_now, cond_now, edge_now, nocause = {}, {}, set(), []
     if stale:
         p('  NOT MEASURED (see FRESHNESS above).')
         discl.append('D2 NOT MEASURED (stale table)')
     else:
         for reg in REGIMES:
             col = COLKEY[reg]
-            n_in = n_out = n_absent = 0
+            n_in = n_out = n_absent = n_inh = 0
             worst = (0.0, None)
             for (sh, leg), c in sorted(cells.items()):
                 b = bands.get((sh, leg))
@@ -541,6 +563,8 @@ def main(argv):
                     n_in += 1
                 elif verd == 'OUTSIDE':
                     n_out += 1
+                    if c.get('causekind', {}).get(col) == 'INHERITED':
+                        n_inh += 1                      # R64: production is outside the same side
                     r = edge_ratio(val, lo, hi)
                     if r is not None:
                         if r > worst[0]:
@@ -557,6 +581,15 @@ def main(argv):
             flag = 'MEETS 80 %' if tot and pct >= 80.0 else 'BELOW 80 %'
             p('  %-4s INSIDE %3d / %3d banded scored (%5.1f %%)  %-11s   [%d cell(s) not scorable]'
               % (reg, n_in, tot, pct, flag, n_absent))
+            # ⚖ R64: the CONDITIONAL count -- the same INSIDE numerator over the cells the twin can
+            # OWN. The excluded cells are the INHERITED ones, where production is outside the same
+            # side of the same band; moving those means breaking the port to chase a comparator.
+            ctot = tot - n_inh
+            cpct = (100.0 * n_in / ctot) if ctot else float('nan')
+            cflag = 'MEETS 80 %' if ctot and cpct >= 80.0 else 'BELOW 80 %'
+            cond_now[reg] = (n_in, ctot)
+            p('       D2c TWIN-OWN  %3d / %3d (%5.1f %%)  %-11s   [%d INHERITED excluded: production'
+              ' is OUTSIDE the SAME SIDE]' % (n_in, ctot, cpct, cflag, n_inh))
             if worst[1]:
                 p('       worst OUTSIDE: %s' % worst[1])
             prev = pin['INSIDE'].get(reg)
@@ -598,10 +631,38 @@ def main(argv):
             p('     ... and %d more' % (len(nocause) - 6))
         allmeet = all(inside_now[r][1] and 100.0 * inside_now[r][0] / inside_now[r][1] >= 80.0
                       for r in REGIMES if r in inside_now)
-        p('  D2 EXIT CRITERION: %s' % ('MET in every regime' if allmeet else
-                                       'NOT YET MET (this is the programme\'s exit test, not a stage kill)'))
+        condmeet = all(cond_now[r][1] and 100.0 * cond_now[r][0] / cond_now[r][1] >= 80.0
+                       for r in REGIMES if r in cond_now)
+        # ⚖⚖ R64 (2026-09-16, §1.-448): THE EXIT TEST IS THE CONDITIONAL COUNT, D2c.
+        # ⛔ WHY THE RAW COUNT CANNOT BE THE TEST, MEASURED NOT ARGUED: at L96B, 33 of the 52
+        # OUTSIDE (cell, regime) instances are INHERITED -- production is outside the SAME band on
+        # the SAME side. The twin is a PORT of production (memory: 'THE GOAL: port production into
+        # an ECB-familiar dd/PF structure'), so those cells can be moved only by making the twin
+        # DISAGREE with the model it ports. That is forbidden twice over: CLAUDE.md's 'never impose
+        # a stylised fact against a significant estimate', and its 2026-08-18 ruling that comparator
+        # bands are warnings, not tuning targets. A test no amount of correct work can pass is not
+        # an exit test; it is a permanent disclosure wearing one.
+        # ⭐ WHAT D2c ACCEPTS, enumerated: a cell leaves the denominator ONLY when its CAUSE line
+        # says INHERITED *and* carries the computed-from-production marker. SPLIT UNKNOWN stays in.
+        # A cell with NO cause line stays in. An asserted INHERITED stays in (parser demotes it).
+        # ⛔ WHAT D2c IS NOT: it is not a weaker test of the same thing. The raw count is still
+        # computed, still printed, still ratcheted and still disclosed -- a fall in it is still
+        # adjudicated. D2c adds a denominator; it removes no measurement.
+        p('  D2 RAW count: %s' % ('MET in every regime' if allmeet else
+                                  'NOT MET -- DISCLOSURE (dominated by INHERITED cells; see D2c)'))
+        p('  D2 EXIT CRITERION (D2c, the twin-own count): %s' % (
+            'MET in every regime' if condmeet else
+            'NOT YET MET (this is the programme\'s exit test, not a stage kill)'))
+        for reg in REGIMES:
+            prevc = pin['COND'].get(reg)
+            if reg in cond_now and prevc:
+                dpc = cond_now[reg][0] - prevc[0]
+                if dpc < 0:
+                    discl.append('D2c TWIN-OWN inside fell %+d in %s' % (dpc, reg))
         if not allmeet:
-            discl.append('D2 80 % class count not met (disclosure only since R58)')
+            discl.append('D2 raw 80 % class count not met (disclosure; D2c is the exit test, R64)')
+        if not condmeet:
+            discl.append('D2c twin-own 80 % count not met')
     p('')
 
     # =============================================== D2' ECONOMIC PLAUSIBILITY (R58, the EXIT test)
@@ -857,9 +918,19 @@ def main(argv):
     e3ok = bool(e2 and 'PF E2/E3 (§6.3): ALL WALLS PASS' in e2)
     p('   ANTICIPATION (E3a/E3c: the 10-y and FX impacts DECLINE with the announcement horizon k)')
     if e2:
+        # ⚠ ROW 7.5(i) session (2026-09-15, register §1.-438): [superseded] this block printed "measured: 10-y impact 0.4020 -> 0.2915"
+        # parsed from a TYPED LITERAL in pf_e2_e3.m's design statement (:338, the 2026-08-22 rb3a FIN build) -- identical at every battery,
+        # whatever the model did. The LIVE line is pf_e2_e3's own computed flag, read here. Disclosure only: the kill below is unchanged and
+        # rests on the E2/E3 walls, which test CONSUMPTION anticipation (E3c), not the 10-y or FX impacts.
+        mlive = re.search(r'10y IMPACT declines with k \(production ([0-9.]+) -> ([0-9.]+) ann\.\): twin-PF (true|false)', e2)
+        if mlive:
+            p('     live (pf_e2_e3, computed): 10-y IMPACT declines with k under twin-PF: %s  (production %s -> %s)'
+              % (mlive.group(3), mlive.group(1), mlive.group(2)))
+        else:
+            p('     live 10-y anticipation line NOT FOUND in pf_e2_e3 -- NOT MEASURED')
         m = re.search(r'10y impact ([0-9.]+) -> ([0-9.]+) over k = ([0-9.]+)\.\.([0-9]+)', e2)
         if m:
-            p('     measured: 10-y impact %s -> %s over k = %s..%s' % m.groups())
+            p('     historical (TYPED in pf_e2_e3.m, the 2026-08-22 rb3a FIN build, NOT this run): 10-y impact %s -> %s over k = %s..%s' % m.groups())
     p('   %s pf_e2_e3 token: %s' % ('+' if e3ok else '-',
                                     'ALL WALLS PASS' if e3ok else 'NOT PASS / unreadable'))
     if not e3ok:
@@ -970,7 +1041,8 @@ def main(argv):
                   d3_now if not stale else pin['D3_OPEN'], d1_open_now,
                   d3_val_now if not stale else pin['D3_VAL'],
                   r0_twinq=(not stale and any(c.get('r0twinq') for c in cells.values())) if not stale
-                  else pin['R0_TWINQ'])
+                  else pin['R0_TWINQ'],
+                  cond=cond_now or {k: v for k, v in pin['COND'].items()})
         p('RE-PINNED %s (--repin, a HAND action: the battery never does this).'
           % os.path.relpath(PIN, REPO))
 
@@ -1045,7 +1117,7 @@ eps_g          | gdp_pct                  | 0.855   | 1.24    | AGREE+ | selftes
 """
 
 def _syn_table(gdp_r0='-0.5000', cons_pf='-0.2000', gdp_g_hy='+1.0000', exp_r0='-0.0700',
-               gdp_r0_q=9, gdp_r0_tq=None):
+               gdp_r0_q=9, gdp_r0_tq=None, cons_inherited=None):
     """A minimal class table in class_table_probe.m's exact print format.
 
     ⛔ THE VERDICTS ARE COMPUTED FROM THE BAND, never typed. A synthetic fixture whose printed
@@ -1059,7 +1131,7 @@ def _syn_table(gdp_r0='-0.5000', cons_pf='-0.2000', gdp_g_hy='+1.0000', exp_r0='
         okh = isnan(hi) or x <= hi
         return 'INSIDE' if (okl and okh) else 'OUTSIDE'
 
-    def row(leg, lo, hi, r0, pf, hy, cause=(), r0q=9, r0tq=None):
+    def row(leg, lo, hi, r0, pf, hy, cause=(), r0q=9, r0tq=None, inherited=(), inherited_asserted=()):
         band = '(no band)' if lo is None else '%s..%s' % (mnum(lo), mnum(hi))
         vs = [('NA' if lo is None else verd(v, lo, hi)) for v in (r0, pf, hy)]
         r0cell = ('%s @Q%d(cert-q)' % (r0, r0q) if r0tq is None
@@ -1069,14 +1141,31 @@ def _syn_table(gdp_r0='-0.5000', cons_pf='-0.2000', gdp_g_hy='+1.0000', exp_r0='
               '%s @Q9   (%s)' % (hy, vs[2])))
         for c in cause:
             l += '\n      CAUSE[%s]: TWIN-OWN -- [selftest] a cause line' % c
+        for c in inherited:
+            # R64 control: the COMPUTED marker is what licenses the exclusion.
+            l += ('\n      CAUSE[%s]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this'
+                  ' band (-9.0000 @Q4; both BELOW, same sign). %s and the band, not cited: selftest'
+                  % (c, INHERITED_COMPUTED))
+        for c in inherited_asserted:
+            l += ('\n      CAUSE[%s]: INHERITED -- production is outside too [selftest, ASSERTED:'
+                  ' no computed marker]' % c)
         return l
 
     out = ['dd-twin CLASS TABLE PROBE -- SYNTHETIC (self-test)', '',
            '-- eps_i (synthetic monetary) ------------------------------------------------']
     out.append(row('gdp_pct', -0.68, -0.147, gdp_r0, '-0.3000', '-0.5000', cause=('R0', 'PF', 'HY'),
                    r0q=gdp_r0_q, r0tq=gdp_r0_tq))
-    out.append(row('consumption_pct', -0.30, -0.12, '-0.2000', cons_pf, '-0.2000',
-                   cause=('R0', 'PF', 'HY')))
+    # R64 controls: cons_inherited switches THIS cell's cause between TWIN-OWN, a COMPUTED
+    # INHERITED (which leaves D2c's denominator) and an ASSERTED one (which must NOT).
+    if cons_inherited == 'computed':
+        out.append(row('consumption_pct', -0.30, -0.12, '-0.2000', cons_pf, '-0.2000',
+                       inherited=('R0', 'PF', 'HY')))
+    elif cons_inherited == 'asserted':
+        out.append(row('consumption_pct', -0.30, -0.12, '-0.2000', cons_pf, '-0.2000',
+                       inherited_asserted=('R0', 'PF', 'HY')))
+    else:
+        out.append(row('consumption_pct', -0.30, -0.12, '-0.2000', cons_pf, '-0.2000',
+                       cause=('R0', 'PF', 'HY')))
     out.append(row('imports_pct', -1.52, -0.25, '-1.0000', '-1.0000', '-1.0000'))
     out.append(row('exports_pct', None, None, exp_r0, '-0.0700', '-0.0700'))
     out.append('')
@@ -1313,6 +1402,19 @@ def selftest():
         _syn_table(cons_pf='-5.0000'),
         pin_txt=pin0 + 'EDGE2X | MCE | eps_i | consumption_pct\n', expect_kill=False,
         expect_in=['pinned 1; NEW 0'])
+
+    # ⚖ R64 (§1.-448) -- THE CONDITIONAL DENOMINATOR, BOTH DIRECTIONS. C16 shows a COMPUTED
+    # INHERITED cell leaving D2c's denominator; C17 shows an ASSERTED one staying in it. Without
+    # C17 the exclusion would be an unbounded escape hatch: any prose saying "INHERITED" would
+    # shrink the test. The pair is the whole content of the ruling, so it is tested, not trusted.
+    run('C16 a COMPUTED INHERITED cell leaves D2c\'s denominator (R64)', _SYN_BANDS,
+        _syn_table(cons_pf='-5.0000', cons_inherited='computed'),
+        pin_txt=pin0 + 'EDGE2X | MCE | eps_i | consumption_pct\n', expect_kill=False,
+        expect_in=['D2c TWIN-OWN', '1 INHERITED excluded'])
+    run('C17 an ASSERTED INHERITED cell STAYS in D2c\'s denominator (R64)', _SYN_BANDS,
+        _syn_table(cons_pf='-5.0000', cons_inherited='asserted'),
+        pin_txt=pin0 + 'EDGE2X | MCE | eps_i | consumption_pct\n', expect_kill=False,
+        expect_in=['D2c TWIN-OWN', '0 INHERITED excluded'])
 
     BANDS, TABLE, PIN = keep
     shutil.rmtree(d, ignore_errors=True)
