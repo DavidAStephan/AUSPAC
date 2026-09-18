@@ -336,3 +336,83 @@ balanced growth path. ⚠ Whichever is chosen, **the same rate must be used in b
 ⭐ Note that (A) is not merely the convenient choice: the twin's potential `AU_QN_NM_L` already grows at 0.55635 on the baseline, so
 the *supply side* has already adopted the post-slowdown rate. Under (B) the trend extrapolation, potential and the typed constants
 would all have to move together — a much larger change than (A).
+
+---
+
+# N1.0b ATTEMPT 1 — THE FIX WORKS IN R0 AND CANNOT BE DONE AT RUNTIME. REVERTED.
+
+`apply_N1_0b.py` (4 anchors, round-trips byte-exactly) set `au_g_c/g/ib/ih/m/x/y` from **`gder`'s own derived sum** inside
+`twin_baseline`'s trend-ON branch — the same `100*(gder.AU_EFF_L + gder.AU_LSUP_L)` that `AU_G_WORLD` takes a few lines below — plus
+N1.0's trend-OFF treatment (drivers flat ⇒ the de-drift rate must be zero). `opts.g_align` default TRUE (R69 is a ruling, not an
+option); the flag exists only so the A/B below could be measured.
+
+## ✅ It works, in R0 (minimal check, T = 800, decay 0.95)
+| | N1.0b OFF (control) | **N1.0b ON** |
+|---|---|---|
+| `AU_K_DW_USE` | −0.001869 | **+0.000004** — 467× smaller |
+| `AU_YHAT_NM_DEM` | +0.0413 → +0.0591 **rising** | **+0.0285 → +0.0231 falling** |
+| `AU_YHAT_DW_GAP` | +0.0390 → +0.0562 **rising** | **+0.0277 → +0.0225 falling** |
+| `AU_U_GAP` | +0.333 → +0.425, → +0.58 | **−0.0447 → −0.0720** |
+
+Matching the `TWIN_G_TYPED` diagnostic (−0.0435 → −0.0684); the small difference is one derived rate versus per-component `g_j`.
+
+## ⛔ AND IT BREAKS THE FORWARD REGIMES — a flaw in the implementation, not in R69
+`run_lr_probe: ABORTED -- pf_exhibit_setup: the seed solve for the terminal condition did not converge`, the same failure mode as
+`res_carry='none'`. Cause, read from `pf_exhibit_setup.m`:
+```
+:80   dynare('consumption_joint', ...)        <- compiles the BACKWARD model
+:81   twin_baseline(2*T)                      <- N1.0b sets M_.params HERE
+:125  dynare('consumption_joint_mce', ...)    <- RECOMPILES; M_ is REPLACED, the mutation is WIPED
+:134  derive PESTAR                           <- runs with au_g_* back at production's 0.75
+```
+⇒ under MCE/HY the **baseline** is built on the derived BGP (0.556) and handed to a **model** still compiled at 0.75. An inconsistent
+pair, and the terminal fixed point has no reason to exist for it. ⭐ **A runtime `M_.params` mutation survives only until the next
+`dynare()` call** — the side effect I flagged when building it, and it is fatal here rather than merely untidy.
+
+**REVERTED**, `twin_baseline.m` byte-identical to its pre-N1.0b snapshot (`5ce832d2`), R0 baseline confirmed back to the drifting
+control (+0.333 → +0.425, `AU_K_DW_USE` −0.001869).
+
+## ⇒ THE CORRECT DESIGN, which is what step 3 scoped before I took a shortcut
+`au_g_*` must be set **at BUILD time, in the compiled source**, not at baseline time:
+1. Factor the derived rate into ONE shared function — `100*(g(AU_EFF_L) + g(AU_LSUP_L))` off the dbase, the same computation
+   `gder` performs, with `eff_regime` honoured (`effreg = 'rba'` IMPOSES `G_PROD_RBA = 0.175 %/q`, so the twin's BGP is the RBA's
+   long-run productivity assumption plus derived labour supply — a deliberate economic choice, not an accident).
+2. Call it from the four block builders in place of `pprod('g_*')` (`business_inv.m:204`, `exports.m:41-47`, `fiscal`, `supply`).
+3. **Re-base their seam assertions onto it.** Those asserts currently pin `au_g_*` to production's values and are precisely why this
+   inconsistency survived; they must assert agreement with the twin's derived rate instead.
+4. `twin_baseline`'s `gder` then calls the same function, so build time and baseline time cannot diverge — R69's "derive, never type"
+   satisfied by construction rather than by coincidence.
+
+⚠ Cost: the block builders run in the pilot leg (~13 min), so each iteration is slower than the 2-minute R0 check used above.
+
+## N1.0b ATTEMPT 2 — the foundation is IN and verified; the wiring is a build-pipeline change
+`dd_twin/blocks/twin_bgp_rate.m` — **the single source of truth for the twin's own BGP rate**, reproducing
+`twin_baseline.m:563-572` and `:100` exactly (same `mean(diff(finite(h)))`, same 1994Q1 slice, same `G_PROD_RBA` literal):
+```
+g_EFF  = 0.175000 %/q   IMPOSED (RBA 0.7 %/yr, eff_regime 'rba' -- the DEFAULT)
+g_LSUP = 0.377618 %/q   derived
+g_bgp  = 0.552618 %/q   <- the twin's own BGP   (simulated AU_ELS_L growth 0.556020, gap 0.003)
+         0.732397 %/q   <- what eff_regime='derived' would give, i.e. production's 0.75
+```
+⭐ **So the whole 0.75 → 0.556 discrepancy IS the RBA productivity imposition.** The twin deliberately projects on the RBA's
+long-run assumption; `au_g_*` were left on production's. R69 is better grounded than when it was ruled.
+
+### ⚠ Why the wiring is not a block-builder edit after all
+Tracing the chain: `build_joint.m` (27 lines) calls Dynare's `aggregate()`, which assembles `consumption_joint.mod` from
+`dd_twin/simulation/estimation/<block>/parameter-values.inc`. **`au_g_y` is written into TWO of them** (`fiscal` and `supply`), and
+no block builder names those files — they are emitted by the mint machinery. So the setters are in three different places:
+
+| constant | set by |
+|---|---|
+| `au_g_ib` | `business_inv.m:204` `set_param_value(..., pprod('g_ib'))` + assert `:205` |
+| `au_g_x, au_g_c, au_g_ib, au_g_ih, au_g_g` | `exports.m:41-49` struct from `pprod('g_*')` |
+| `au_g_g` | `fiscal.m:701` `port_g` struct |
+| `au_g_m` | `imports.m:104` |
+| **`au_g_y`** | **no builder — a literal in two `parameter-values.inc`, emitted by the mint** |
+
+⇒ the remaining work is: point every one of those at `twin_bgp_rate()`, re-base the seam asserts (which currently pin them to
+production and are why this survived), and find the mint path that emits `au_g_y`. Each iteration costs a pilot regeneration
+(~13 min) plus the minimal check (~4 min).
+
+⛔ **NOT attempted in this session.** The foundation is committed and verified; the wiring touches the generated-source pipeline in
+three different mechanisms and would leave the tree half-modified if interrupted.
