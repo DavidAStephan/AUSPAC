@@ -267,3 +267,49 @@ expectations VAR-based and the term premium/foreign block exogenous — a stated
 
 ## R61 — §1.-430 (the unattainable 80 % exit): ANSWERED BY R58
 The inherited-miss ceiling is moot under R58: a cell outside the comparator band is acceptable if it is plausible.
+
+# v6 — 2026-09-16, THE dd-FORM PRODUCTION CHARTER (register §1.-452; prompt research/dd_form_production_2026-09-16/prompt.md)
+
+## D0 — LONG-RUN NEUTRALITY IS THE EXACT TIER, AND IT IS A WALL
+The scoreboard gains **D0** above D1 (`check_lr_neutrality.py`, called by `check_three_regime.py`; instrument `run_lr_probe.m`,
+report `dd_twin/probes/lr_neutrality_report.txt`, pin `dd_twin/aux/lr_pin.txt`). D0 PASS = every LR1–LR4 wall row passes at T = 400
+in every regime and every arm solves in every regime. **A NEW failure is a KILL**; a failure standing in `lr_pin.txt` is OPEN with its
+owning phase; a shrinking row set is a KILL. Tolerances (PRINCIPAL RULING R67, §1.-453 — supersedes §1.-452 item 1's ±0.02/±0.01): ±0.05 on
+quantity and real-wage responses, ±0.05 pp on gaps and annualised rates (§1.-453's stated extension), LR3 `max(1e-3 × own peak, 1e-4 in log/fraction units)`. Price LEVELS under LR3 are reported,
+not walled (§1.-452 convention i).
+
+## R58 / clause 3′ — UNCHANGED
+D2′ plausibility and D3 class sign (with R50, R54, R59) remain the BALLPARK tier's walls; D4 anticipation stays a wall in HY/MCE.
+
+## RETIRED FROM THE EXIT LINE
+- the **80 % inside-band count** and **D2c (R64)**: printed and pinned, never an exit test;
+- **production parity** in every form (the shock battery's TIER 1/2/3, the equivalence battery, Check Z's DEFECT object): runnable for
+  the one N0 battery `L98A`, then removed from `run_step.sh` by register entry.
+- The exit token now reads `EXIT CONDITION MET (charter §13) -- D0-D5 PASS`.
+
+## R60 — PARTLY SUPERSEDED
+R60's first sentence ("`theta_dem = 0` and `res_carry = 'hosts'` stand") is superseded for **`theta_dem`** by §1.-452 item 3: the lock is
+reopened for Phase N1 because LR1 requires the demand gap to close. `res_carry = 'hosts'` is untouched (it is a baseline-construction
+choice and every D-line differences two solves).
+
+# v7 — 2026-09-18, ROW N1.3's MEASUREMENT AND THE RE-ORDER (register §1.-462)
+
+## ⛔ CORRECTION TO v6's "R60 — PARTLY SUPERSEDED": §1.-452 ITEM 3 WAS WITHDRAWN ON 2026-09-17
+v6's last block says the `theta_dem = 0` lock is "reopened for Phase N1" under §1.-452 item 3. **§1.-458 withdrew that item** —
+§1.-220 is a PRINCIPAL instruction on this exact term ("its not necessary unless the model is written badly"); the remedy for a
+drifting demand gap is the **adding-up** (N1.0's alignment, landed `L102A`), never `theta_dem > 0`. This file is append-only, so
+v6's block stands as written and is corrected here: **R60's first sentence holds in full again — `theta_dem = 0` and
+`res_carry = 'hosts'` stand.** Nothing in Phase N1 or N2 may propose `theta_dem > 0` without a new principal ruling.
+
+## R68 — PHASE N2 RUNS BEFORE ANY THIRD N1.1 ATTEMPT (provisional, reversible by a register entry)
+Ground: N1.1's eight new D0 failures are, measured (§1.-462), **six floor-marginal rows of a pre-existing slow forward-regime mode**
+(83–98.5 % of the LR3 wall already spent on the model of record, tipped by ×1.2–×2.3) **plus two `cum_B_G` rows at ×42 and ×242**.
+All eight are LR3, and `dd_twin/aux/check_lr_neutrality.py:39` already records `OWNER['LR3'] = 'Phase N2'`. N1.1 is being stopped by
+rows it does not own.
+
+⛔ **R68 changes only what runs next.** It does **not** widen D0, relax LR3's `max(1e-3 × own peak, 1e-4)` floor, pin any of the
+eight as EXPECTED, or license landing N1.1 with them open. **N1.1 stays BLOCKED.**
+
+⭐ **Acceptance test for N2's slow-mode row, set by the measurement, not by the floor:** the Q200/Q400 ratio must FALL on the `eps_s`
+arm (record 0.86–0.87 on `AU_K`/`AU_KB_NM`, half-life ≈ 1000 quarters). A `dev@T` under the floor at a 1000-quarter half-life is an
+accident of the horizon, not neutrality, and is not a pass for this row.

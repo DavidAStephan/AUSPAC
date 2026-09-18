@@ -135,6 +135,35 @@ S.mlP = S.a.mlP;
 % ⚠ RAMPED since §1.-88: under the trend-ON default a cold flat guess at T = 200
 % DIVERGES (measured — see pf_solve_ramp); the ramp reaches the same solution at
 % floor residuals.
+% ⚡ FAST BATTERY (2026-09-17; memory project_fast_battery_design_2026_09_17): an EXACT disk cache of step 5's three solves,
+% active only under PF_SETUP_CACHE=1. The key hashes every numeric input those solves consume -- M_.fname, M_.params, the map's
+% Binit / Xall / Xbase / x2p / e2p / ipe, T, and the bytes of consumption_joint.mod + consumption_joint_mce.mod -- so ANY model,
+% parameter, baseline or horizon change is a MISS. A HIT prints its key. Solves are deterministic, so a hit returns the bytes a
+% recompute would (the fast-battery equality control measures that against a full battery). Unset => byte-identical to before.
+cacheOn = strcmp(getenv('PF_SETUP_CACHE'), '1');
+if cacheOn
+    md = java.security.MessageDigest.getInstance('SHA-1');
+    md.update(uint8(M_.fname)); md.update(typecast(double(M_.params(:)), 'uint8'));
+    for fld = {'Binit','Xall','Xbase','x2p','e2p','ipe'}
+        if isfield(S.a, fld{1}), md.update(typecast(double(S.a.(fld{1})(:)), 'uint8')); end
+    end
+    md.update(typecast(double(T), 'uint8'));
+    for fn = {'consumption_joint.mod', 'consumption_joint_mce.mod'}
+        fidc = fopen(fn{1}, 'r'); bytes = fread(fidc, Inf, '*uint8'); fclose(fidc); md.update(bytes);
+    end
+    ckey = sprintf('%02x', typecast(md.digest(), 'uint8'));
+    cdir = fullfile(pwd, 'pf_setup_cache'); if ~isfolder(cdir), mkdir(cdir); end
+    cfile = fullfile(cdir, ['setup_' ckey(1:16) '.mat']);
+    if isfile(cfile)
+        C = load(cfile);
+        S.ooT0 = C.ooT0; S.dT0 = C.dT0; S.oo2T0 = C.oo2T0; S.d2T0 = C.d2T0; S.fpPS = C.fpPS;
+        S.PESTAR = S.d2T0.termPE;
+        S.fullb  = struct('tolmode','relative','auxinit',true,'termPE',S.PESTAR);
+        fprintf('pf_exhibit_setup: CACHE HIT %s (T=%d) -- step 5 solves loaded, not recomputed\n', ckey(1:16), T);
+        return
+    end
+    fprintf('pf_exhibit_setup: CACHE MISS %s (T=%d) -- computing step 5\n', ckey(1:16), T);
+end
 [S.ooT0, S.dT0] = pf_solve_ramp(T, S.a, struct('tolmode','relative','auxinit',true));
 assert(S.dT0.ok, 'pf_exhibit_setup: the seed solve for the terminal condition did not converge');
 % ⚠ the fp's 2T seed must itself be RAMPED: a single 200-quarter grow-continuation
@@ -147,4 +176,9 @@ pstarOpt = struct('tolmode','relative','auxinit',true, 'guess', oo2Tseed.endo_si
 assert(S.d2T0.ok, 'pf_exhibit_setup: the terminal-condition fixed point did not converge');
 S.PESTAR = S.d2T0.termPE;
 S.fullb  = struct('tolmode','relative','auxinit',true,'termPE',S.PESTAR);
+if cacheOn
+    ooT0 = S.ooT0; dT0 = S.dT0; oo2T0 = S.oo2T0; d2T0 = S.d2T0; fpPS = S.fpPS; %#ok<NASGU>
+    save(cfile, 'ooT0', 'dT0', 'oo2T0', 'd2T0', 'fpPS', '-v7.3');
+    fprintf('pf_exhibit_setup: CACHE STORED %s\n', ckey(1:16));
+end
 end

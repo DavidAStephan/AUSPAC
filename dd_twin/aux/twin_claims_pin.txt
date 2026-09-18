@@ -459,3 +459,9 @@ TRUE        dd_twin/blocks/financial.mod|AU_CP_GAP|b88b6463b5   # ladder row 8.2
 # correction then said the twin 'does not carry' AU_CP_GAP, which is FALSE -- fiscal.mod:653-654 gives it an AR law and it is in the joint model.
 # The line now asserts only the wiring, which is what can be checked. Falsifier: any equation reading AU_CP_GAP into the term structure.
 TRUE   dd_twin/probes/class_table_probe.m|AU_I10Y_GAP|12a1e6b50e   # row 11.12 (2026-09-14): monetary_irf.m:749 scores the 10-y class band as x = 4*twin_i10y_peak, twin_i10y_peak off irf_i10y = AU_I10Y_GAP deviation (monetary_irf.m:330) -- the class-table leg uses the same object; READ, not asserted
+# dd-form N0 (§1.-452, 2026-09-16): lr_probe.m:28 says the twin has "no NFA or debt STOCK object" beside AU_B_ROW / AU_B_G. Verified before
+# pinning: AU_B_ROW = -(AU_B_N+AU_B_H+AU_B_G+AU_B_F) and AU_B_G are FRACTION-of-GDP FLOW balances (consumption_joint.mod:2596/2599); the only
+# stock-like object, AU_GOV_DEBT_RES = AU_GOV_DEBT_RES(-1) - AU_REV_RES_GAP, cumulates the revenue RESIDUAL gap, not debt; the NFA stock
+# AU_NFA_GDP (row 3.7/8.1) was never landed. Falsifier: any equation accumulating a trade/current-account or deficit flow into a level.
+SCOPED      dd_twin/probes/lr_probe.m|AU_B_G|fcd10bf035     # a claim about the absence of a STOCK, not about AU_B_G's drivers; true as verified above
+SCOPED      dd_twin/probes/lr_probe.m|AU_B_ROW|fcd10bf035   # same line, same ground

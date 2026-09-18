@@ -60,6 +60,7 @@ AU_IB
 ;
 
 varexo
+AU_ELS_L   // ROW N1.2: effective labour supply (supply.mod), foreign read
 AU_WDR_L
 AU_QM_TREND
 AU_YHAT_US
@@ -84,6 +85,7 @@ res_AU_X_O
 ;
 
 parameters
+au_x_qm_leff   // ROW N1.2: 1 - kappa_qk_m, READ in exports.m
 au_exp_tar_const
 au_x_o_drift
 au_x_o_ar_L1
@@ -206,7 +208,9 @@ model;
   // object; the farm leg rides the world-demand trend at w_x_ag (disclosed above).
   [name='AU_EXP_TARGET', rename='AU_X_tmp->AU_X_O']
   AU_X_tmp = au_exp_tar_const + au_x_wdr_eff*AU_WDR_L
-           + au_w_x_res*(AU_QNM_CYC + AU_QM_TREND)
+           + au_w_x_res*(AU_QNM_CYC + AU_QM_TREND + au_x_qm_leff*(AU_ELS_L - AU_QM_TREND))
+           // ROW N1.2: production's (1-kappa_qk_m)*ln_Leff_cyc leg of ln_QN_m (au_pac.mod:2456). AU_ELS_L - AU_QM_TREND is constant on the
+           // bgp baseline (both drift at g_EFF + g_LSUP) and moves one-for-one with effective labour supply.
            // ⭐ ROW 3.5 (2026-09-15): production's price-competitiveness LEVEL gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100); the /100
            // PERCENT->FRACTION bridge is visible in AU_RER_PQ_GAP's own definition (prices.mod:1429).
            // [superseded] + gamma_x_w*AU_S_GAP (the cyclical proxy; it parks near zero under a PERMANENT terms-of-trade shock, §1.-439)

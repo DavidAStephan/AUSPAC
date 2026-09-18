@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.3 — E2 double shock + E3 forward guidance (twin-R0 and
 twin-PF). Register §1.-86; rule DECISION_RULE_63.md, pre-registered.
-run stamp: 2026-09-16 08:26:02
+run stamp: 2026-09-17 14:44:50
 
 R6: PF certifies EXISTENCE only, never parity/uniqueness; scenario exhibit, never
 gate evidence. HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative.
@@ -30,29 +30,29 @@ Backward realized-rate tracking: peak dev +0.2500 vs anchor peak +0.2500 %/q (th
 the rule REACTING to the downturn — the mechanism, not an error term).
 
 PF realized-rate tracking: peak dev +0.2500 %/q @Q1 vs anchor peak +0.2500 (rule live)
-SOLVES: base/SR/TR/E2 relative residuals 7.72e-16 / 9.43e-16 / 8.65e-16 / 7.68e-16 (wall 1e-10)
+SOLVES: base/SR/TR/E2 relative residuals 9.41e-16 / 1.10e-15 / 6.50e-16 / 7.50e-16 (wall 1e-10)
 NEGATIVE CONTROL (maxit = 3 on E2): rel resid 9.40e-04 — the wall FIRES : true
 
 === E2, twin-R0 (backward) — peaks over Q1-40 ===
 var                            SR   TR (forced path)          E2 (both)   TR share
-GDP %             -0.5405 @Q8      -0.4705 @Q22     -0.9377 @Q8       0.42
+GDP %             -0.5406 @Q8      -0.4708 @Q22     -0.9380 @Q8       0.42
 pi %/q            -0.0557 @Q5      -0.0508 @Q6      -0.1041 @Q6       0.47
 i_gap %/q         +0.2500 @Q1      +0.2500 @Q2      +0.5000 @Q1       0.50
 i_10y pp ann      +0.2062 @Q2      -0.0003 @Q10     +0.2062 @Q2       0.00
 s_gap %           -0.6461 @Q7      -0.1459 @Q8      -0.7865 @Q7       0.18
-ln_C %            -0.6710 @Q11     -0.8805 @Q37     -1.4324 @Q12      0.53
-ln_IB %           -1.8354 @Q9      -1.6407 @Q21     -2.8650 @Q9       0.36
+ln_C %            -0.6710 @Q11     -0.8806 @Q37     -1.4325 @Q12      0.53
+ln_IB %           -1.8354 @Q9      -1.6406 @Q21     -2.8649 @Q9       0.36
 u_gap pp          +0.1604 @Q8      +0.1271 @Q7      +0.2853 @Q7       0.44
 
 === E2, twin-PF (m=1 MCE) — peaks over Q1-40 ===
 var                            SR   TR (forced path)          E2 (both)   TR share
 GDP %             -0.4348 @Q7      -0.7810 @Q8      -1.2009 @Q8       0.64
-pi %/q            -0.0597 @Q3      -0.1285 @Q4      -0.1871 @Q3       0.68
+pi %/q            -0.0598 @Q3      -0.1285 @Q4      -0.1872 @Q3       0.68
 i_gap %/q         +0.2500 @Q1      +0.2500 @Q1      +0.5000 @Q1       0.50
-i_10y pp ann      +0.3782 @Q1      +0.6684 @Q1      +1.0466 @Q1       0.64
-s_gap %           -0.8666 @Q6      -1.4569 @Q7      -2.3175 @Q6       0.63
-ln_C %            -0.4579 @Q9      -0.8751 @Q11     -1.3250 @Q10      0.65
-ln_IB %           -1.5481 @Q9      -3.6608 @Q13     -5.0861 @Q11      0.70
+i_10y pp ann      +0.3782 @Q1      +0.6683 @Q1      +1.0465 @Q1       0.64
+s_gap %           -0.8667 @Q6      -1.4569 @Q7      -2.3175 @Q6       0.63
+ln_C %            -0.4580 @Q9      -0.8752 @Q11     -1.3251 @Q10      0.65
+ln_IB %           -1.5479 @Q9      -3.6606 @Q13     -5.0856 @Q11      0.70
 u_gap pp          +0.1860 @Q10     +0.3258 @Q11     +0.5107 @Q10      0.64
 
 WALL E2a GDP and CPI inflation FALL in SR, TR and E2, both regimes : true
@@ -68,24 +68,24 @@ prod R1 0.53. FR-BDF comparator: TR ~ half of peak GDP/inflation. WARNINGS only.
 
 E3 k-sweep SOLVES (a failed leg is NAMED, not a stack trace — M6 STAGE 3):
   k=1   stopping true   correctness wall true   relative residual 0.000e+00
-  k=4   stopping true   correctness wall true   relative residual 7.860e-16
-  k=8   stopping true   correctness wall true   relative residual 6.615e-16
-  k=12  stopping true   correctness wall true   relative residual 1.414e-15
-  k=16  stopping true   correctness wall true   relative residual 7.849e-16
+  k=4   stopping true   correctness wall true   relative residual 6.470e-16
+  k=8   stopping true   correctness wall true   relative residual 7.242e-16
+  k=12  stopping true   correctness wall true   relative residual 1.411e-15
+  k=16  stopping true   correctness wall true   relative residual 1.881e-15
 === E3, twin-PF: +100bp dated quarter k, announced Q1 — peaks over Q1-60 ===
 var                   k=1        k=4        k=8       k=12       k=16
-GDP %             -0.4348    -0.4760    -0.4708    -0.4556    -0.4468
-pi %/q            -0.0597    -0.0630    -0.0577    -0.0529    -0.0486
-ln_C %            -0.4579    -0.4796    -0.4758    -0.4456    -0.4136
-ln_IB %           -1.5481    -1.8029    -2.0472    -2.1675    -2.1834
+GDP %             -0.4348    -0.4760    -0.4709    -0.4556    -0.4469
+pi %/q            -0.0598    -0.0630    -0.0577    -0.0529    -0.0486
+ln_C %            -0.4580    -0.4796    -0.4758    -0.4456    -0.4136
+ln_IB %           -1.5479    -1.8027    -2.0471    -2.1674    -2.1834
 i_10y pp ann      +0.3782    +0.3668    +0.3589    +0.3579    +0.3613
-s_gap %           -0.8666    -0.9500    -0.9195    -0.8171    -0.7818
+s_gap %           -0.8667    -0.9500    -0.9195    -0.8171    -0.7818
 
 IMPACT (Q1, announcement-quarter) response:
 var                   k=1        k=4        k=8       k=12       k=16
 GDP %             -0.0535    -0.0353    -0.0285    -0.0250    -0.0227
-pi %/q            -0.0286    -0.0252    -0.0217    -0.0188    -0.0166
-ln_C %            -0.0997    -0.0551    -0.0395    -0.0329    -0.0293
+pi %/q            -0.0286    -0.0253    -0.0217    -0.0188    -0.0166
+ln_C %            -0.0997    -0.0551    -0.0395    -0.0329    -0.0294
 ln_IB %           -0.0813    -0.0900    -0.0955    -0.0962    -0.0936
 i_10y pp ann      +0.3782    +0.3578    +0.3329    +0.3079    +0.2809
 s_gap %           -0.2882    -0.2195    -0.1530    -0.1066    -0.0742

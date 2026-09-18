@@ -1,5 +1,7 @@
 # WORKFLOW — dd-twin THREE-REGIME PRODUCTION MODEL (backward · hybrid · MCE), 2026-09-12
 
+> ⚠ **SUPERSEDED FOR PHASES AND EXITS — 2026-09-16, register §1.-452.** The driver is now `research/dd_form_production_2026-09-16/DRIVER.md` (the dd-form production charter). This file's §3 — the three-regime architecture and the three bounding devices — remains authoritative for ARCHITECTURE. Its exit test (R58, D1–D5) is replaced by D0–D5 with D0 the long-run neutrality tier.
+
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c | repo-head: adb82db6 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 <!-- ledger: research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md, Phases 7-12 (Check O). SYNTHESIS §7 is SUPERSEDED for sequencing by this file (SYNTHESIS Addendum A4 names the new row ids). -->
 <!-- entry point: research/workflow_sep2.md now points here. This file is the ONE driver for the programme. -->

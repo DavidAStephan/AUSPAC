@@ -1,0 +1,41 @@
+dd-twin BGP COHERENCE PROBE — g(potential) = g(value-added) = g(expenditure), measured
+run stamp: 2026-09-17 09:52:50
+ruling 2026-08-31: "everything growing at our assumed pop+prody rates ... to a very
+small degree of precision". baseline: shipped defaults, trend=true, res_carry 'none'
+
+solves to Q400; late window = last 40 quarters. resolved: eff_regime=rba nsup=bgp qm=bgp wdr_dedrift=bgp iad_dedrift=bgp qnm_dedrift=bgp
+
+g_y* = g_EFF + g_LSUP = +0.5560 %/q  (the assumed pop+prody rate, read back)
+
+object                                g (%/q) wedge to g_y*
+POTENTIAL  AU_YSTAR_L                 +0.5567      +0.0007
+POTENTIAL  AU_QN_NM_L (sector)        +0.5563      +0.0003
+VA (sect.) AU_Q_NM_DEM_L /w           +0.5641      +0.0081
+  (raw scaled drift)                  +0.3289                (share-scaled drift, NOT growth — the pre-M8A row [superseded])
+EXPEND.    AU_YER (GDP)               +0.5564      +0.0004
+
+  AU_HH_COR                           +0.5570      +0.0010
+  AU_IB_M                             +0.5560      -0.0000
+  AU_IB_NM                            +0.5571      +0.0011
+  AU_IH                               +0.5590      +0.0030
+  AU_X                                +0.5578      +0.0018
+  AU_M                                +0.5610      +0.0050
+  AU_G                                +0.5567      +0.0007
+  AU_REST_DEM                         +0.5560      +0.0000
+
+  AU_QNM_CYC + AU_QM_TREND            +0.5595      +0.0035   (export target's capacity leg)
+
+THE TRIPLE (the ruling's own test; sector legs UNIT-COHERENT since M8A —
+the 0.2717/0.1032 vintage mixed unit classes and is [superseded]):
+  |g(POTENTIAL) - g(EXPENDITURE)|  = 0.0002 %/q   (WALLED, 0.013)
+  |g(POTENTIAL) - g(sector VA)|    = 0.0074 %/q   (WALLED, 0.022 — armed at M8A)
+  |g(sector VA) - g(sector POTL)|  = 0.0077 %/q   (WALLED, 0.020 — armed at S10; the
+     WDR/IAD/one-rate seams REPAIRED at S1/S2/S10: AU_Q_NM_DEM_L carries the ONE rate AU_G_QNM)
+  ⚠ the twin carries NO economy-wide VA aggregate distinct from the expenditure sum
+  (AU_YER is C+I+G+X-M+REST, consumption_joint.mod:2493); the VA leg of the triple is
+  therefore tested at the SECTOR level, reported not hidden. [stated]
+
+NC1 held-flat exogenous 'AU_G_GAP' reads exactly 0: 0.000e+00 : true
+NC2 qm_trend_mode='sample' derives the history ramp 0.75: +0.7500 : true
+
+BGP COHERENCE PROBE: WALLS PASS (economy 0.013, sector 0.022, transition 0.020 %/q — ALL THREE pairs)

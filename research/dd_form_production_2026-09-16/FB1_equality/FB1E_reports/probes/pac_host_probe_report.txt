@@ -1,0 +1,27 @@
+dd-twin probe — PAC host with two diff(log(.)) terms: preprocessor abort
+run stamp: 2026-09-17 09:13:45
+Dynare: 7.0
+
+Both files are dd_twin/blocks/dwelling.mod (which compiles, estimates and
+simulates) with ONE regressor rewritten, and AU_COE added as a second exogenous:
+  pac_host_two_difflog.mod : au_ih_dy*(diff(log(AU_COE)) - diff(log(AU_YER)))
+  pac_host_one_difflog.mod : au_ih_dy*diff(log(AU_COE/AU_YER))
+The two regressors are the same function of the data.
+
+pac_host_two_difflog       compiled = false  Dynare: preprocessing failed
+pac_host_one_difflog       compiled = true   compiled
+
+CRASH LEG reproduces the abort : true
+CONTROL LEG (same maths, one unary op) compiles : true
+
+The abort text on the crash leg is
+  optional:1179: constexpr const _Tp& std::optional<_Tp>::operator*() const &
+  [with _Tp = int]: Assertion 'this->_M_is_engaged()' failed.
+which is the Path-B std::optional signature §1.-69 recorded as never reproducing
+on Dynare 7. It reproduces. Scope of the finding, stated narrowly: it is triggered
+by an ADDITIVE COMBINATION of two diff(log(.)) terms inside a PAC host equation,
+not by composite targets, not by component count, and not by the block's economics —
+every one of those was varied and none of them crashes on its own. UPSTREAM-
+REPORTABLE; nothing is filed from here.
+
+PAC HOST PROBE: REPRODUCED, CONTROL PASSES

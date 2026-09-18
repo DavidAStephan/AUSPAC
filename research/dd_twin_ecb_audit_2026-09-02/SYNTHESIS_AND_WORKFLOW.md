@@ -960,3 +960,12 @@ Phase 11 opens rows "from the class table's CAUSE column"; this one is opened fr
 routes and from a ratchet's own pinned value (11.5), which are the same kind of object — a cluster the programme must adjudicate before the
 evidence resting on it can be trusted — so it takes a Phase-11 id rather than a new phase. Phases 3 and 4's REVERTED/PARKED rows stay as recorded; their re-lands are the
 Phase 8–11 rows above, each citing the surviving `apply_<row>.py`.
+
+## ADDENDUM A5 (2026-09-16) — THE dd-FORM PRODUCTION PROGRAMME (register §1.-452)
+
+`research/dd_form_production_2026-09-16/DRIVER.md` is the driver from this date; the charter is
+`research/dd_form_production_2026-09-16/prompt.md`. It retires production parity as a test, adds the exact
+long-run tier D0, and continues this ledger with Phases N0, N1, N2, N3, F, E, D. Named here so Check O S1
+resolves the new row ids; nothing above is edited: **FB.1 FB.2 FB.3 FB.4 FB.5 FB.6 · N0.0 N0.1 N0.2 N0.3 N0.4 · N1.0 N1.0b N1.1 N1.2 N1.2b N1.3 N1.4 N1.5 N1.5b N1.6 · N2.1 N2.2 N2.3 N2.4 · N3.1 N3.2 · F.1 F.2 F.3 F.4 F.5 · E.1 E.2 · D.1 D.2.**
+
+⭐ **FB.2 / FB.3 / FB.4 added 2026-09-18 (register §1.-463)** — the harness-cost family. FB.2 is REVERTED and kept as the measurement that refuted it; FB.3 (warm starts — the only remaining lever on battery wall clock) and FB.4 (the `iterations = N` under-report) are its two consequences. They are FB-series, not N-series: a harness row cannot move an IRF number, and the equality run against the record battery is the test of that claim (FB.1's precedent, §1.-457).

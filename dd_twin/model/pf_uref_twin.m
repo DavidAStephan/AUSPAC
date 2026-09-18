@@ -23,7 +23,7 @@ M_.params(ip) = 0;
 in2 = find(strcmp(M_.param_names, 'au_nlive'), 1); n20 = NaN; if ~isempty(in2), n20 = M_.params(in2); M_.params(in2) = 0; end   % ROW 10.2m: the live employment drive is OFF on the reference path too
 restorer = onCleanup(@() pf_uref_restore(ip, p0, in2, n20));
 aref = a; aref.Xall = a.Xbase; aref.uref = zeros(N, 3);   % the exogenous is inert at au_pvu_live = 0; zeros stop any recursion
-[ooR, dR] = pf_solve_ramp(N, aref, struct('tolmode', 'relative', 'auxinit', true));
+[ooR, dR] = pf_solve_ramp(N, aref, struct('tolmode', 'relative', 'auxinit', true, 'accept_relres', 1e-10));   % ROW N1.2b: rungs judged on the correctness wall the assert below applies anyway
 % ⭐ ROW 10.2m-b (2026-09-16): a TRUNCATED reference ramp is finished, not refused, when it truncated AT A CORRECT RESIDUAL. MEASURED
 % (battery L96A, pf_phase2_probe's trend-off seed): rampfail at rung 62 with relres 1.230e-14 -- a floor-level residual labelled NON-CONVERGED
 % only because row 11.24's stall rule reads 1e-14. The floor is NOT raised; instead the row 7.4 fallback: grow the last solved rung to N and

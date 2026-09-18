@@ -75,7 +75,14 @@ while r < numel(rungs)
         o.pereq  = 0;                          % run to the fixed point; no stopping tolerance
         [oo, d]  = pf_solve_pereq(Th, a, o);
         okrung   = any(strcmp(d.pereq_mode, {'CONVERGED', 'STALLED'}));
+        % ⭐ ROW N1.2b (2026-09-17, register §1.-458): OPT-IN opt.accept_relres. pf_solve_pereq's stall rule labels a rung
+        % NON-CONVERGED at relres ~1.4e-14 -- a CORRECT residual, four orders inside the 1e-10 correctness wall -- and the
+        % ramp then truncated and handed a 37-quarter path to a straight-to-N finish that DIVERGED (battery L100A, row N1.2's
+        % kill; reproduced in scratch: V0 diverges, V2 = this option reaches N=400 at relres 1.37e-14). Absent => byte-identical.
+        accepted = isfield(opt, 'accept_relres') && ~isempty(opt.accept_relres) && ~okrung && isfinite(d.relres) && d.relres < opt.accept_relres;
+        if accepted, okrung = true; end
         modes(end+1) = string(d.pereq_mode);  %#ok<AGROW>
+        if accepted, modes(end) = modes(end) + "->ACCEPT-RELRES"; end   % labelled AFTER the append (L101A: labelling first indexed an empty list)
         % `d.ok` is Dynare's own status on the LAST burst and is NOT the verdict here — it is
         % routinely false at a fixed point, because the infinity-norm test is exactly what this path
         % stopped using. Callers that gate on `d.ok` get the per-equation verdict instead.

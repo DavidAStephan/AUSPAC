@@ -1,0 +1,290 @@
+# ROW N1.5 — the minimal check: unconditional baseline + one permanent supply shock — MEASURED
+
+Opened by the principal, 2026-09-18: *"Just do one unconditional baseline all regimes to check that the LR output gap is zero.
+Then do 1 LR shock all regimes raising productivity by 1% permanently and make sure that is sensible."* Battery `L105A` was stopped
+~55 min in (no token, nothing scoreable) and replaced by this. Model = the N1.4 consol build.
+
+**Cost: 233 s for both legs in all three regimes**, against `L105A`'s projected 3–5 h. Four runs total, ~35 min including the
+diagnostics below. The loop works.
+
+## Instrument (all opt-in, all DOWNGRADE THE REPORT TOKEN so a fast run can never be scored as D0)
+- `LR_ARMS` — run one arm in every regime (`lr_probe.m`). ⚠ It must sit **after** the LR4 size patch, which indexes
+  `eps_pibar_perm` by name and aborts on a filtered list; first run found that in under a minute.
+- `LR_T` — the solved horizon.
+- `TWIN_RES_CARRY` — read inside `twin_baseline.m`, so R0, HY **and** `pf_exhibit_setup`'s MCE baseline all pick it up with no
+  call-site edits. An explicit `opts.res_carry` still wins.
+- `LRBASE` rows — the no-shock path's **own** gaps. Every `LRROW` is a *deviation from* that path, so the instrument had never
+  printed the baseline's own long-run state.
+
+## LEG 1 — the unconditional baseline is NOT at zero, and it is MOSTLY add-factors
+
+| baseline @T | R0 `hosts` | MCE `hosts` | HY `hosts` | **R0 `none`** |
+|---|---|---|---|---|
+| `AU_Y_GAP` | −0.0737 | −0.0812 | −0.0729 | **+0.0327** |
+| `AU_YHAT_NM_DEM` | −0.0807 | −0.0869 | −0.0791 | **+0.0413** |
+| `AU_U_GAP` | −0.6655 | −1.0817 | −0.6754 | **+0.3338** |
+| `AU_H_GAP` | −0.0921 | −0.1017 | −0.0913 | **+0.0409** |
+| `AU_S_GAP` | +0.1898 | +0.1300 | +0.0282 | **+0.0344** |
+
+Every gap shrinks **and flips sign** when the residuals stop being carried ⇒ the bulk of the parked baseline is `res_carry='hosts'`,
+ECB-MC's operational convention and a principal ruling — **by design, not a defect.** ⚠ But the pure model still does not close:
+**+0.33 pp on the u-gap and +0.033 pp on the output gap remain, and the u-gap is still GROWING at Q400** (+0.278 → +0.334).
+
+⛔ **And the forward regimes cannot be set up at all on the pure-model baseline:** `run_lr_probe: ABORTED -- pf_exhibit_setup: the
+seed solve for the terminal condition did not converge`. R0 ran fine (14 s). **`res_carry='hosts'` is load-bearing for whether MCE
+and HY are solvable**, not merely for their level. Anyone proposing a pure-model forward exercise needs to know that first.
+
+## LEG 2 — productivity +1 %: R0 and HY are right, MCE is not
+
+| wall | target | R0 | HY | MCE |
+|---|---|---|---|---|
+| `AU_YSTAR_L` | +1.00 | **+1.018** ✅ | **+1.019** ✅ | **+1.034** ✅ |
+| `AU_N` | 0.00 | **+0.006** ✅ | **+0.006** ✅ | −0.061 ❌ |
+| `real_wage` | +1.00 | **+0.995** ✅ | **+0.995** ✅ | **+0.463** ❌ |
+| `AU_YER` | +1.00 | +0.869 ❌ | +0.870 ❌ | +0.887 ❌ |
+| `AU_K` | +1.00 | +1.052 ❌ | +1.055 ❌ | +1.099 ❌ |
+
+**The brief's core supply test passes in the backward and hybrid regimes** — potential +1 %, employment unchanged, real wage +1 %.
+GDP short of +1 % in all three is the known N1.1 target (the expenditure identity vs production's supply-built form).
+
+## ⛔ THE T = 800 RUN, AND IT REFUTES §1.-462's "NOT A TERMINAL ARTEFACT"
+
+| MCE `real_wage` | @Q200 | @Q400 | @Q800 |
+|---|---|---|---|
+| solved at T = 400 | +0.1736 | **+0.4634** | — |
+| solved at T = 800 | — | **+0.5735** | +0.8409 |
+
+⇒ **THE SAME CALENDAR QUARTER Q400 READS +0.4634 AND +0.5735 DEPENDING ONLY ON WHERE THE SOLVE WAS TRUNCATED.**
+
+§1.-462 argued the residues were not a terminal artefact because `|dev@T/2| > |dev@T|` on every capital row, and concluded *"the
+T = 800 re-run is therefore not owed."* **That reasoning was insufficient and the conclusion is withdrawn.** A path can decay
+monotonically into the terminal and still be *depressed* by a nearer one, because the terminal condition prices the whole remaining
+path. Monotonicity rules out a terminal **blow-up**, not terminal **truncation**.
+
+⇒ **Every MCE deviation measured at T = 400 is a LOWER BOUND on its long-run value, not a measurement of it.** N1.3's quoted decay
+rates are contaminated by the same truncation.
+
+**The mode is still real and still slow.** Within the T = 800 run: `(1−0.841)/(1−0.573) = 0.373` per 400 q ⇒ **half-life ≈ 281 q**,
+extrapolating to +0.94 @Q1600 and +0.98 @Q3200. So MCE's supply response **does** converge to +1 — far beyond any horizon this
+harness runs.
+
+⚠ **My pre-registered prediction was +0.77; measured +0.841.** Right zone, but the extrapolation was built on T = 400 numbers that
+were themselves truncated, so the reasoning was partly wrong even where the number was close. Recorded as such.
+
+**R0 is horizon-insensitive** (+0.99482 @Q400 at T = 400, +0.99488 @Q800) — the control passes, and the horizon dependence is
+specific to the forward regime.
+
+## What this changes
+1. **D0's MCE column cannot be scored at T = 400 as though it were a long-run measurement.** That bears on R67's ±0.05 bar and on
+   every MCE row in `lr_pin.txt`.
+2. N1.3's re-scoping stands, but its **rates must be re-measured** at a horizon where the terminal does not move the answer.
+3. The charter's headline test — permanent supply ⇒ output 1:1 — **passes in R0 and HY** and **holds in the limit in MCE**. Whether
+   "in the limit at Q3200" satisfies the brief is a question for the principal, not one I should rule.
+
+---
+
+# ADDENDUM (2026-09-18) — THE PRINCIPAL'S "DECAY THE ADD-FACTORS" INSTRUCTION, AND WHERE THE BASELINE ACTUALLY FAILS
+
+## The instruction works, and it is the only route that does
+`TWIN_RES_DECAY` added to `twin_baseline.m` (read there so R0, HY **and** `pf_exhibit_setup`'s MCE baseline all pick it up with no
+call-site edit; an explicit `opts.res_decay` still wins; token downgraded in `lr_probe`). ⚠ The default `res_decay = 1.0` is itself a
+**principal ruling** (§1.-120, 2026-08-23) and 1.0 means *held forever* — the launch disequilibrium re-imposed every quarter to Q400.
+
+At **0.95** (half-life 13.5 q, ~3e-5 of launch by Q200) **all three regimes solve** (MCE relres 4.1e-15, HY 1.1e-15) — the route
+`res_carry='none'` could not take, since its `pf_exhibit_setup` terminal seed does not converge at all. And R0's decayed baseline
+reproduces the pure-model one to four decimals (`AU_Y_GAP` +0.032688 vs +0.032674), proving the add-factors are gone by T.
+
+## What closes (R0, decay 0.95)
+| | Q200 | Q400 | Q800 |
+|---|---|---|---|
+| `AU_Y_GAP` | +0.0322 | +0.0327 | +0.0317 | **settled, inside R67's ±0.05** |
+| `AU_H_GAP` | +0.0402 | +0.0409 | +0.0397 | settled |
+| `AU_S_GAP` | +0.0347 | +0.0344 | +0.0342 | settled |
+| **`AU_U_GAP`** | **+0.2688** | **+0.3334** | **+0.4252** | **still moving, 6–8× the bar** |
+
+## It is NOT the NAIRU
+```
+AU_UBAR_EFF   4.226741   4.226741   ← EXACTLY constant
+AU_U          4.560160   4.651894   ← actual unemployment drifts up
+```
+Falling increments (0.0646 then 0.0459 per 200 q, ratio ≈ 0.79) ⇒ converging, not unbounded, to ≈ **+0.58 pp** over ~2000 q
+`[inferred]`, three-point fit.
+
+## ⭐ WHICH GAP DRIFTS — the decomposition that settles the ordering
+| sector gap | @Q400 | @Q800 | |
+|---|---|---|---|
+| `AU_YHAT_NM_DEM` | +0.0413 | +0.0591 | **drifting** |
+| `AU_YHAT_DW_GAP` | +0.0390 | +0.0562 | **drifting** |
+| `AU_YHAT_NMK_DEM` | −0.0131 | −0.0240 | **drifting** |
+| `AU_QM_GAP` | +0.000000 | +0.000000 | flat |
+| `AU_IV_GAP` | −0.000002 | −0.000002 | flat |
+| `AU_YHAT_AG_GAP` | +0.000000 | +0.000000 | flat |
+
+**Three of the six sector demand gaps drift; three are exactly flat.** Non-mining demand and **dwelling** drift at almost the same
+rate (+0.0178 vs +0.0172 per 400 q) and move together; non-market demand drifts the other way.
+
+⭐⭐ **`AU_Y_GAP` is stable ONLY because it is a different object** — the expenditure identity `log(AU_YER) − AU_YSTAR_L`, which does
+not see the sector gaps at all. The baseline's internal inconsistency at Q800 is exactly this: output **+0.03 % above** potential,
+hours **+0.04 % above** trend, employment **≈0.35 % below** trend — a labour shortfall that no output object objects to.
+
+## ⛔ AND THIS IS WHY N1.1 IS NOT THE FIX, MEASURED RATHER THAN REASONED
+I applied N1.1 on this stack to test whether production's supply-built GDP closes the drift. **The result was byte-identical to the
+un-applied run on all eight baseline rows** — which is how I found that `apply_N1_1.py` edits the SOURCE (`simulation/identities/*.inc`,
+`build_dbase.m`) while the probe compiles the GENERATED `consumption_joint.mod`; without a pilot regeneration the change never
+reaches the model. **Identical numbers were the evidence, not a null result.**
+
+But the sector table above answers the question without spending the regeneration: N1.1 makes `AU_Y_GAP` the VA-weighted sum of
+**exactly these six gaps**, three of which drift. ⇒ **N1.1 would IMPORT the drift into the output gap, not cure it** — which is
+precisely what L99A recorded (§1.-455: *"the sector-gap `AU_Y_GAP` carries the parking integrator `AU_YHAT_NM_DEM` at weight 1,
+consumption inherits its drift"*).
+
+⇒ **R68's ordering (N2 and the drift before N1.1) is CONFIRMED, and for a better reason than R68 gave.** Not merely "those LR3 rows
+belong to N2", but: **N1.1 replaces a stable object with a drifting sum, so the drift must be cured first.**
+
+⚠ N1.1 was reversed anchor-by-anchor (`apply_N1_1.py` has no `--revert` and it edits `lr_probe.m`, which carries this session's
+instrument work). `model.inc` matches its pre-apply snapshot; `consumption_joint.mod` never moved.
+
+## ⇒ NEW ROW N1.6: the unconditional baseline does not close, and the target is the three drifting sector demand gaps
+Not the NAIRU, not the output identity, not the GDP form. The dwelling gap drifting in lockstep with the non-mining demand gap is
+the first thread.
+
+---
+
+# ROW N1.6 — THE BASELINE DRIFT IS FOUND, MEASURED AND (FOR THE DRIFT) SOLVED. THE LEVEL IS NOT.
+
+Worked candidate by candidate at the principal's instruction, cross-checking production. Eight R0 runs, ~1–2 min each; no battery.
+
+## 1. Which objects drift, and which are passengers
+| | own lag? | @Q400 → @Q800 |
+|---|---|---|
+| `AU_QM_GAP` | `au_rho_qm*(-1)` | 0 → 0 **flat** |
+| `AU_YHAT_AG_GAP` | `au_rho_ag*(-1)` | 0 → 0 **flat** |
+| `AU_IV_GAP` | a first difference | ~0 **flat** |
+| `AU_YHAT_NM_DEM` | **NONE — level minus level** | +0.0413 → +0.0591 |
+| `AU_YHAT_NMK_DEM` | **NONE — level minus level** | −0.0131 → −0.0240 |
+| `AU_YHAT_DW_GAP` | `au_rho_dw*(-1)` but driven by `AU_YHAT_NM_DEM(-1)` | +0.0390 → +0.0562 — **a passenger** |
+
+**Everything with an own lag is stationary. The two sources are the level-minus-level identities.** Dwelling only drifts because
+non-mining demand does.
+
+## 2. The drift IS the growth mismatch — verified to four significant figures
+```
+AU_Q_NM_DEM_L         growth = 0.328812 %/q
+au_w_qn_nm*AU_QN_NM_L growth = 0.583 * 0.556351 = 0.324353 %/q
+                    mismatch = 4.459e-05 /q
+         MEASURED gap drift  = 4.459e-05 /q      ✓
+```
+
+## 3. ⭐ THE STRUCTURAL CAUSE: the de-drifting and re-drifting weights do not match
+`AU_Q_NM_DEM_L` de-drifts each component by `AU_G_QNM` and then re-drifts once by `+ AU_G_QNM*au_w_qn_nm/100`:
+
+| | weight |
+|---|---|
+| c 0.3210 · ib 0.0813 · ih 0.0460 · gc 0.0622 · gi 0.0275 · x 0.1614 · **m −0.2300** | **S = 0.469331** |
+| the single re-drifting term `au_w_qn_nm` | **0.583000** |
+| | **mismatch −0.113669** |
+
+⇒ `drift ≈ (S − au_w_qn_nm) × (g_components − AU_G_QNM)`. **The identity is stationary only if the components grow at exactly the
+de-drifting rate**; any mismatch is amplified by −0.114 and accumulates without bound.
+
+⭐ **Production does not have this exposure.** `au_pac.mod:1610` *defines* `g_qnm = (g_y − w_qn_m*g_qm − (w_qn_nmk+w_qn_dw+w_qn_ag)*g_y)/w_qn_nm`
+— "offset so the VA-weighted `dln_y_star` stays EXACTLY `g_y`" — and it de-drifts each component by its **own** `g_j`
+(`dln_c − g_c`, `dln_ib − g_ib`, …, `au_pac.mod:3110/3150`). **The twin imported the RATE but not the CONSTRUCTION**, and collapsed
+production's component-specific `g_j` into one `AU_G_QNM`.
+
+## 4. SOLVED, for the drift: `AU_G_QNM ≈ 0.509 %/q`
+| `AU_G_QNM` | gap drift /q | u-gap drift /q |
+|---|---|---|
+| unset (effective ≈0.556) | +4.459e-05 | +2.29e-04 |
+| 0.556351 | +4.491e-05 | +2.31e-04 |
+| **0.5088** | **−4.72e-07** | **−5.1e-06** |
+| 0.740525 | +2.227e-04 | +1.14e-03 |
+| 0.80 | +2.799e-04 | +1.43e-03 |
+
+At **0.5088** the demand gap is flat (+0.022802 → +0.022330) and **the unemployment gap stops drifting** (+0.238253 → +0.236211),
+against +0.425 and climbing to ≈+0.58 before. Refined zero ≈ **0.5093**.
+
+⚠ **An experimental error on the way, recorded:** I first fitted the slope through the *unset* run and a forced-constant run — two
+different experiments — got a zero at 0.7405, and it made the drift five times WORSE. Both points must be forced constants.
+
+## 5. ⛔ BUT THE LEVEL DOES NOT CLOSE
+At `AU_G_QNM = 0.5088` the u-gap **parks at +0.237 pp** — still ~5× R67's ±0.05 bar. **The drift is removed; the level is not.**
+Zeroing the drift is necessary and not sufficient.
+
+## 6. Two candidate fixes, and they are not equivalent
+- **(A) STRUCTURAL, preferred:** make the de-drifting and re-drifting weights agree, so `(S − au_w_qn_nm) = 0` and the exposure
+  vanishes *identically* — no dependence on what the components happen to grow at. This is production's logic ported properly, and it
+  is the fix §1.-220 means by "ALIGNMENT". ⚠ `au_w_qn_nm` also multiplies `AU_QN_NM_L` in the gap definition, so the two roles must be
+  separated before either can move.
+- **(B) CALIBRATE `AU_G_QNM` to ≈0.509.** Zeroes the drift today, fragile tomorrow: any re-estimation moves `g_components` and the
+  drift returns. It is a fitted number, and CLAUDE.md permits calibration only where unidentified, disclosed — this is identified.
+
+⇒ **Recommend (A)**, with (B) available as a stopgap if a battery is needed before (A) can be built.
+
+## 7. What is NOT yet explained
+The measured slope `d(drift)/d(AU_G_QNM) = 9.543e-04` against `S/100 = 5.379e-03` from the weights — a **5.64× gap**, because
+`AU_G_QNM` also enters `AU_B_F`, `AU_B_G` and `AU_B_H` and feeds back through the sector balances. The closed form above is therefore
+a first-order account, not the whole system. `[inferred]` on the decomposition; `[stated]` on every measured number.
+
+---
+
+# ⭐⭐⭐ N1.6 SOLVED — THE TYPED GROWTH CONSTANTS ARE PRODUCTION'S BGP, NOT THE TWIN'S
+
+## The mechanism, end to end
+```
+AU_K_DW_G = AU_K_DW_G(-1)*(1-δ_h-au_g_y/100) + (diff(log(AU_IH)) - au_g_ih/100)*(δ_h+au_g_y/100)
+```
+The AR coefficient and the loading sum to 1, so its **fixed point is `growth(AU_IH) − au_g_ih/100`**.
+
+| | |
+|---|---|
+| `AU_IH` actually grows at | **0.55886 %/q** |
+| `au_g_ih` is typed at | **0.75 %/q** (production's `g_y = g_prod + g_pop`) |
+| ⇒ fixed point | (0.55886 − 0.75)/100 = **−0.0019114** |
+| measured `AU_K_DW_USE` | **−0.001869** ✓ |
+
+`AU_K_DW_USE` then enters `AU_Q_NM_DEM_L = AU_Q_NM_DEM_L(-1) + …` as `au_w_c·AU_K_DW_USE·au_s_crent·(au_m_crent−au_m_cnr)`.
+**A non-zero constant added to an accumulation every quarter is a linear drift by construction.**
+
+**Attribution (per quarter), 94 % accounted:**
+| source | contribution |
+|---|---|
+| `AU_K_DW_USE` (dwelling rent) | **+9.835e-05** |
+| `AU_X_RES_USE` (resource exports) | −3.560e-05 |
+| `AU_X_AG_USE` (ag exports) | −1.763e-05 |
+| `AU_IAD` (import adjustment) | +1.967e-06 |
+| components' growth deviation | −5.134e-06 |
+| **total / measured** | **+4.196e-05 / +4.459e-05** |
+
+⭐ **This is N1.0b, already filed OPEN**, whose description reads *"au_g_x/c/ib/ih/g/m/y = 0.75 (production's g_y) vs the twin's BGP
+0.556 %/q: level offsets on trend-ON (**+4e-5/q residual demand-gap drift**)"* — the exact magnitude, predicted before this session.
+
+## THE FIX, measured (`TWIN_G_TYPED`, an M_.params override at both `dynare()` call sites)
+| @Q400 → @Q800 | `au_g_* = 0.75` (now) | **per-component `g_j` (production's design)** |
+|---|---|---|
+| `AU_K_DW_USE` | −0.001869 | **−0.000018** — 100× smaller |
+| `AU_YHAT_NM_DEM` | +0.0413 → +0.0591 **rising** | **+0.0287 → +0.0238 falling** |
+| `AU_YHAT_DW_GAP` | +0.0390 → +0.0562 **rising** | **+0.0279 → +0.0231 falling** |
+| `AU_YHAT_NMK_DEM` | −0.0131 → −0.0240 | **−0.0020 → −0.0038** — 6× smaller |
+| **`AU_U_GAP`** | **+0.333 → +0.425, → +0.58** | **−0.0435 → −0.0684** |
+| `AU_Y_GAP` | +0.0327 → +0.0317 | +0.0336 → +0.0359 |
+
+**The drifting gaps now DECAY toward zero, and the unemployment gap goes from +0.43-and-climbing to −0.068.** A common
+0.556351 gives nearly the same (−0.044 → −0.071); the per-component set is production's design and marginally better, because the
+seven components' growths differ by only 0.004 %/q.
+
+## ⚠ What is fixed and what is not
+- ✅ The **drift** is eliminated in the demand and dwelling gaps — they now decay.
+- ⚠ `AU_U_GAP` is **−0.068 and still easing at −6.2e-5/q** — 3.7× smaller than before and near R67's ±0.05, but not settled.
+- ⛔ **Not yet landed.** This was an `M_.params` override for diagnosis. Landing it means changing the values in the block builders,
+  and `au_g_*` also feed the PAC growth-neutrality corrections (`kappa_*_gn`) and the PAC targets — so the blast radius is wider than
+  the baseline and only a battery will show it. The principled value is `au_g_y` derived from the twin's OWN trend inputs
+  (`AU_EFF_L` + `AU_LSUP_L` ⇒ 0.5564), exactly as production derives `g_y = g_prod + g_pop = 0.75` from its own.
+
+## ⛔ CORRECTION to §3 above, recorded rather than edited away
+§3 of this row claimed the cause was a mismatch between the de-drifting weight `S = 0.469331` and the re-drifting weight
+`au_w_qn_nm = 0.583`, and proposed equalising them as fix (A). **That was wrong.** The re-drifting weight already equals the weight
+on potential, so the trend terms cancel *exactly by construction* — that part of the twin is correct. Checking the algebra before
+building it showed fix (A) would have made the drift **13× worse and negative** (−5.878e-04 vs +4.459e-05). The weight difference
+governs only the *sensitivity* to `AU_G_QNM`, not the drift itself. **The principal said "build A"; A was not built, because it was
+wrong.**

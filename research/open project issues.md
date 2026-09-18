@@ -464,6 +464,264 @@ for the claim's CONSEQUENCE, not just for its wording.**
 > `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
 > kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
+### 1.-463 ⛔📐⭐⭐⭐ 2026-09-18: [dd-form production] ⛔ **ROW FB.2 IS REVERTED BEFORE IT COST A BATTERY, AND IT TAKES MY OWN DIAGNOSIS DOWN WITH IT. THE BATTERY IS NOT SLOW BECAUSE OF PACKAGING — `inner = 4` IS **4× SLOWER**, NOT FASTER. DYNARE'S PRINTED `time =` IS THE LINEAR SOLVE ONLY AND IS ~3 % OF WHAT A NEWTON ITERATION ACTUALLY COSTS (7 ms PRINTED vs **0.22 s MEASURED**), SO THE "22 MINUTES OF PER-INVOCATION OVERHEAD" WAS PER-STEP WORK MISATTRIBUTED TO THE CALL. 17,174 ITERATIONS × 0.22 s ≈ 63 min ≈ THE WHOLE 73-MINUTE BATTERY. THE ONLY LEVER LEFT IS FEWER NEWTON STEPS — BETTER WARM STARTS — WHICH RAISES FB.3's VALUE.** Row `research/lean/ROW_FB.2.md` (prereg + adjudication in one file); smoke `research/dd_form_production_2026-09-16/FB2_smoke/` (`fb2_smoke.m`, `fb2_cost.m`, two logs, two `.mat`). **No battery spent. No model change.** `dynare/` untouched; nothing committed.
+
+📐 **What opened it** (measured on `L104R`, 73 min): 10,350 `perfect_foresight_solver` invocations, 17,174 Newton iterations, and in the `pf` leg **7,505 of 7,839 calls carrying exactly ONE Newton step** — `pf_solve_pereq` sets `o.maxit = inner = 1` and disables Dynare's own convergence test (`o.tolrel = 1e-15`, "it must NEVER be satisfied") so the outer MATLAB loop can apply the §1.-117 per-equation stopping rule. The hypothesis: the rule needs a per-equation test *at all*, not one *between every step*, so `inner = 4` should cut invocations ~60 % at the price of ~3 extra Newton steps per rung.
+
+⛔ **SMOKE 1 REFUTED IT, DIRECTION AND ALL.** Same ramp, T = 100, setup cached, `tic/toc` around `pf_solve_ramp` alone: `inner = 1` **5.2 s**, `inner = 4` **20.7 s**. Same `pereq_mode` (STALLED·STALLED), same fixed point (max abs path difference 1.046e-10, relative 8.18e-15), relres 9.87e-16 → 1.97e-15. P4 pre-registered 50–62 min against 73; a 4× slowdown is not a partial success, and the kill clause said REVERT without adjudication. Reverted **surgically** — the tree carries N1.2b's uncommitted `accept_relres` work in `pf_solve_ramp.m`, so `git checkout` would have destroyed a landed row (the parallel-agent checkout trap); `git diff` now shows exactly N1.2b's 7 lines.
+
+📐 **SMOKE 2 EXPLAINED IT** (`fb2_cost.m` — one model, one guess, one horizon, only `maxit` moves):
+
+| maxit | elapsed s | dynare iters | s / iter |
+|---|---|---|---|
+| 1 | 14.486 | 2 | 7.2428 (cold: JIT + model-function warm-up) |
+| 2 | 0.438 | 2 | 0.2189 |
+| 4 | 0.437 | 2 | 0.2185 |
+| 8 | 0.428 | 2 | 0.2139 |
+
+⭐⭐⭐ **THE STANDING LESSON: `Iter: ... time = X` IS THE LINEAR SOLVE, NOT THE ITERATION.** Jacobian assembly, residual evaluation and `oo_`/`M_` marshalling are outside it. Measured here, the printed figure is **3 %** of the true per-iteration cost. Any wall-clock arithmetic built on Dynare's printed iteration time understates by ~30×, and that is exactly the error this row was founded on — I subtracted the printed 15.8 min from the battery's 73 and called the remainder overhead.
+
+✅ **What is now ESTABLISHED, and it is the useful half of a negative row:**
+1. **The battery's cost IS Newton work**, not packaging. ≈63 min of the 73 is iterations. `inner = 1` costs nothing; it is not why the battery is slow, and §1.-117's per-equation rule is exonerated of a charge that was never fairly laid.
+2. ⇒ **The only lever is FEWER Newton steps, not cheaper ones.** That is warm-starting — row **FB.3** (`pf_solve_ramp:52` *deletes* any guess handed to it, so the shocked solve re-climbs a cold ramp although the converged same-horizon baseline is in memory; `n13_mce_paths.m` warm-starts exactly that way and reaches relres 1.17e-15 / 1.70e-15 / 1.27e-15 on MCE `eps_c`/`eps_tp`/`eps_s`). ⚠ FB.3 changes the **basin**, not just the bookkeeping, so it needs W1 guess-independence evidence **per call site**, not a global flag.
+3. ⛔ **FB.4 — A LATENT REPORTING DEFECT, FOUND AND DELIBERATELY NOT FIXED.** `pf_solve_pereq:102` sets `d.iter = k * inner`, but smoke 1's final rung reported `outer = 3` with `iter = 6`: **bursts take 2 Newton steps at `inner = 1`, not 1.** So every `iterations = N` printed from a pereq path **understates the real count by about half**. Fixing it moves numbers in committed reports, so it takes its own row and its own equality run. **Until FB.4 lands, do not quote an `iterations =` figure from a pereq path.**
+
+⛔ **AND FB.3 IS CLOSED NEGATIVE THE SAME DAY, ALSO WITHOUT A LINE OF CODE** (`research/lean/ROW_FB.3.md`). This entry called warm-starting "the only remaining lever". **It is not a lever at all — the ramp is CHEAPER than the warm start meant to replace it.** Measured, both at T = 400 on the model of record: the **ramped** LR leg of `L104R` runs 1,435 Newton iterations and 294.6 s of reported iteration time over **30 forward paths** (R0 is `simul_backward_model` and does no PF solve) = **≈48 iterations, ≈9.8 s per path**; the **warm-started, ramp-free** MCE solves in `n13_mce_paths.m` (`b1.guess = oo0.endo_simul`, one `pf_solve_twin`) cost **72 / 61 / 63 iterations and 18.5 / 17.6 / 12.9 s** on `eps_c` / `eps_tp` / `eps_s` = **≈65 iterations, ≈16.3 s per path**. The warm start is ~1.35× the iterations and ~1.7× the wall clock. ⭐ **Why: the ramp is a CONTINUATION METHOD, not overhead.** Its early rungs solve a smaller problem — T = 50 is one eighth of T = 400's unknowns and stacked-Newton cost scales with the horizon — so it spends iterations where they are cheap and hands each rung a guess good enough that the next needs a handful. A no-shock warm start is a worse guess than it looks (the shock moves the path) and pays every one of its ~65 iterations at full size. ⇒ `pf_solve_ramp:52`'s `rmfield` on the caller's guess is **not the defect this entry took it for**; the ramp supplies a better guess than the caller has. **DO NOT RE-PROPOSE.**
+
+📐 **A third measurement, recorded so nobody builds a fourth row on it.** 28 solver calls in `L104R` run to the `maxit = 200` cap (`pf_solve_twin.m:109`) — 5,600 iterations, **33 % of the battery's total** — and they are provably null: the error is **bit-identical from iteration 2 to iteration 200** (2.60889e-09; traced in `L104R_pf.log` at line 80892), Dynare's sqrt(eps) zero-step dead zone that `pf_solve_pereq` exists to escape and that the exhibits' direct `pf_solve_twin` calls never got. ⚠ **A null step costs ~7.5 ms, not 0.22 s**: each such solve is ~1.5 s and all 28 together are **~40 s of a 73-minute battery.** Genuine waste, negligible money — and the third time in one session that an iteration COUNT looked like a cost and was not.
+
+⛔⛔⛔ **AND THEN FB.6 MEASURED THE MACHINE, WHICH INVALIDATES THE DENOMINATOR OF EVERYTHING ABOVE** (`research/lean/ROW_FB.6.md`; `fb6_mem.m` + `memprobe.sh`, RSS and swap sampled every 2 s). **ONE `pf_solve_ramp` at T = 400 peaks at 3,290 MB of RSS** (174,000 unknowns, 435 endo × 400 periods) **and drove peak swap to 5,902 MB — macOS GREW the swap file from 5,120 to 6,144 MB during the run.** The machine is **8 GB**, was at **9 days 21 h uptime with 4.06 GB of swap already in use BEFORE MATLAB started**, ~64 MB of free pages, load average 24.26, and ~2.3 GB held by VS Code (771) / Chrome (590) / Claude desktop (321) / `claude` CLI (305) / Spotlight (313). ⭐ **Spotlight indexes the battery's own output** — `mdfind -onlyin` returns `dd_twin/L104R_classtab.log` and `dd_twin/model/consumption_joint.log`, so every battery re-triggers an index of the megabytes of `.log`/`.mat` it just wrote, competing for memory and disk in exactly the window MATLAB needs both. The ramp ran **62.5 s at T = 200 against 284 s at T = 400** — 4.6× for 2× the horizon, and sparse-LU cost is superlinear but not that superlinear; the excess is paging.
+
+⇒ ⭐⭐⭐ **THE DOMINANT COST OF THE DEVELOPMENT LOOP IS PAGING, NOT SOLVER DESIGN, AND EVERY WALL-CLOCK ATTRIBUTION IN THIS ENTRY WAS MADE ON A SWAPPING MACHINE.** Five hypotheses were tested against the solver in one session — FB.2's `inner`, FB.3's warm start, the maxit-200 null steps, caching `pf_uref_twin`, FB.5's R1 step — four refuted and one unverifiable, none of them ever the real constraint. ⛔ **DO NOT OPEN ANOTHER SOLVER-PERFORMANCE ROW BEFORE RE-BASELINING ONE BATTERY UNSWAPPED AGAINST `L104R`'s 73 MINUTES.** Until that number exists there is no trustworthy denominator. ⚠ And the honest long-run reading: the requirement scales with `endo × periods`, the N-phase adds endogenous variables, and the forward builds carry more than this probe's 435 — **this is the first row in the programme whose recommendation is hardware.**
+
+⭐⭐⭐ **THE SESSION'S STANDING LESSON, THREE FOR THREE: AN ITERATION COUNT IS NOT A COST.** FB.2 died on it (null steps and real steps priced the same), FB.3 died on it (iterations at T = 50 and at T = 400 priced the same), and the maxit-200 finding above would have been a fourth. **Price the iterations before proposing to remove them.**
+
+⚖ **Method note, recorded because it is the point.** Two smoke runs (~1 min of MATLAB) killed a hypothesis that would otherwise have cost a 64-minute battery **and** shipped a wrong causal story into the ledger. The pre-registration is what made the refutation legible: P4 named the **direction and the size** before the run, so 4× the wrong way could not be re-read as progress. The row is filed REVERTED with its measurement intact, not deleted.
+
+
+### 1.-462 📐⚖⭐⭐⭐ 2026-09-18: [dd-form production] 📐 **ROW N1.3 MEASURES WHAT KILLED N1.1 TWICE, AND IT IS NOT N1.1. SIX OF THE EIGHT NEW D0 FAILURES ARE ROWS THAT HAD ALREADY SPENT 56–98.5 % OF THE LR3 WALL ON THE MODEL OF RECORD, TIPPED BY A ×1.2–×2.3 AMPLIFICATION OF A PRE-EXISTING SLOW FORWARD-REGIME MODE. THE SEVENTH AND EIGHTH ARE SOMETHING ELSE ENTIRELY — THE CUMULATED GOVERNMENT BALANCE AT ×42 AND ×242. ⚖ R68: THE PROGRAMME RE-ORDERS — PHASE N2 RUNS BEFORE ANY THIRD N1.1 ATTEMPT, BECAUSE EVERY REMAINING OBSTACLE IS AN LR3 ROW AND `check_lr_neutrality.py` ALREADY ASSIGNS LR3 TO N2.** Row `research/lean/ROW_N1.3.md`; evidence `research/dd_form_production_2026-09-16/N1_3_evidence/` (`n13_mce_paths.m` + two MCE path logs from 2026-09-17; `cmp_lr_verdicts.py` + `verdict_diff_record_vs_N1_1.txt` from this pass). **No model change, no battery.** `dynare/` untouched; nothing committed.
+
+📐 **First pass (MCE paths, T = 400, deviations from the no-shock path, model of record and the same + N1.1).** The MCE temporary-arm capital/fiscal residues **exist on the model of record**. N1.1 enlarges them 40–120 %; it does not create them. They are **not permanent levels** — every object is still decaying at Q400.
+
+📐 **Second pass (this entry, MATLAB-free — both `lr_neutrality_report.txt` files were already on disk).** `cmp_lr_verdicts.py` diffs every PASS/FAIL verdict between the record (`f45848fc0eca` = `L103A`) and `L104A`. **14 rows go PASS→FAIL**; six were adjudicated at `L104A` by the pre-registered GDP-object-swap and nominal-arm-exposure rules. The **8 genuinely new** ones, scored against the margin they had *before* N1.1:
+
+| arm | reg | object | record @T | margin used | +N1.1 @T | × | kind |
+|---|---|---|---|---|---|---|---|
+| `eps_c` | MCE | `K_over_YSTAR` | −0.009847 | **98.5 %** | −0.014341 | ×1.46 | slow mode |
+| `eps_s` | MCE | `AU_K` | +0.009645 | **96.5 %** | +0.012930 | ×1.34 | slow mode |
+| `eps_c` | MCE | `AU_M` | −0.009345 | **93.4 %** | −0.010999 | ×1.18 | slow mode |
+| `eps_tp` | MCE | `AU_K` | −0.008723 | **87.2 %** | −0.019809 | ×2.27 | slow mode |
+| `eps_ustar_B` | MCE | `AU_G` | +0.008364 | **83.6 %** | +0.010330 | ×1.24 | slow mode |
+| `eps_tp` | MCE | `K_over_YSTAR` | −0.005641 | 56.4 % | −0.012819 | ×2.27 | slow mode |
+| `eps_c` | MCE | `cum_B_G` | +0.005054 | 50.5 % | +0.212428 | **×42** | **fiscal** |
+| `eps_pibar_au` | HY | `cum_B_G` | +0.008173 | 81.7 % | **−1.980342** | **×242** | **fiscal** |
+
+(tol = 0.010 on every row; all 14 carry `HDEP`.) ⭐ **N1.1 heals far more than it breaks** — `eps_pibar_au` MCE `AU_G`/`AU_IG`/`AU_M`/`AU_YSTAR_L`, HY `AU_IB`/`AU_KB_NM`, `eps_i` MCE `AU_IB`, and the LR1/LR2 `AU_U`/`AU_U_GAP`/`AU_LFP_GAP`/`AU_HH_COR`/`AU_KB_NM` rows in every regime.
+
+⭐ **So N1.1's kill is not eight defects. It is six floor-marginal rows of one pre-existing mode, plus ONE real new failure: the cumulated government balance.** `cum_B_ROW` is already a standing FAIL on every temporary arm (−1.63 / +0.70 / −1.17 %GDPq, `eps_c`/`eps_s`/`eps_tp` MCE) — the NFA stock does not close either. Both cumulated-balance objects are **Phase N2's declared row** ("NFA stock with a stabilising RER response, fiscal debt rule").
+
+📐 **The mode's rate** (Q200→Q400 ratio, single exponential, `[inferred]`): `eps_tp` 0.36–0.51 (half-life ≈ 140–210 q), `eps_c` 0.65–0.73 (≈ 320–440 q), `eps_s` **0.86–0.87** (≈ **930–1020 q**). Within an arm `AU_K`, `AU_KB_NM`, `AU_I_GAP`, `AU_U_GAP` share one rate — a single dominant mode in the policy-rate × user-cost × capital × unemployment loop; across arms the rate differs sixfold, so it is a mixture of at least two modes and the FX arm loads on the slowest. ⚠ At a half-life near 1000 quarters, `eps_s`'s capital residue **cannot be distinguished from a permanent level by any horizon this harness will run**.
+
+⛔⛔⛔ **CORRECTION, 2026-09-18 (same day, ROW N1.5): THE PARAGRAPH BELOW IS WRONG AND ITS "NOT OWED" IS WITHDRAWN.** The T = 800 re-run was made and **the terminal DOES bind**: MCE's `eps_eff_bar` real wage reads **+0.4634 at Q400 when T = 400 and +0.5735 at Q400 when T = 800** — the *same calendar quarter*, 11 pp apart, differing only in where the solve was truncated. My test (`|dev@T/2| > |dev@T|`) was **not sufficient**: a path can decay monotonically into the terminal and still be *depressed* by a nearer one, because the terminal condition prices the whole remaining path. Monotonicity rules out a terminal *blow-up*, not terminal *truncation*, and I read it as ruling out both. ⇒ **Every MCE deviation at T = 400 in this entry is a lower bound on its own long-run value, not a measurement of it**, and the N1.3 mode's decay rates quoted above are contaminated by the same truncation. The mode is real (within the T = 800 run the real wage still converges at ratio 0.373 per 400 q, half-life ≈ 281 q) but its rates must be re-measured at a horizon where the terminal does not move the answer. Evidence `research/dd_form_production_2026-09-16/N1_3_evidence/quick_T800_eff_bar.txt`; row `research/lean/ROW_N1.5.md`.
+
+✅ **Not a terminal artefact `[stated]`.** The probe holds PESTAR from 2T and prints `dev@T/2` beside `dev@T`. A held-terminal artefact would be *larger* near T; on every capital row `|dev@T/2| > |dev@T|` (`eps_c` MCE `AU_K` −0.0233 → −0.0152). The residue decays *into* the terminal — a slow transient, not the terminal condition. The T = 800 re-run is therefore **not owed**.
+
+⚖ **R68 (provisional, this session, reversible by a register entry) — THE PROGRAMME RE-ORDERS: PHASE N2 BEFORE ANY THIRD N1.1 ATTEMPT.** Grounds: (i) every remaining obstacle is an LR3 row, and `dd_twin/aux/check_lr_neutrality.py:39` already records `OWNER['LR3'] = 'Phase N2'` — N1.1 is being blocked by rows it does not own; (ii) six of the eight are marginality, not a defect N1.1 introduced, and the honest remedy is to fix the mode, never to widen the floor after the fact (the trap the pre-registered rules exist to prevent); (iii) the other two are `cum_B_G`, which is N2's fiscal-debt-rule row by name. ⛔ **What R68 does NOT do:** it does not widen D0, does not relax the 1e-4 floor, does not pin any of the eight as EXPECTED, and does not license landing N1.1 with them open. N1.1 stays **BLOCKED**; what changes is only *what runs next*.
+
+⭐ **Consequence for N2's row order.** N2's first row is the one that owns both `cum_B_G` and `cum_B_ROW` — the fiscal debt rule and the NFA stock with a stabilising RER response (the ECB-MC/FR-BDF form of old row 8.1). The slow mode is a second N2 row and is **specified by this measurement**: the target is the policy-rate × user-cost × capital × unemployment loop, and the acceptance test is the Q200/Q400 ratio falling for the `eps_s` arm, not merely `dev@T` landing under the floor (a floor pass at a 1000-quarter half-life is an accident of the horizon).
+
+⭐ **N2.1 SCOPED in the same pass** (`research/lean/ROW_N2.1.md`, measured off the N1.3 logs and the `.mod`, no build): (i) `cum_B_G`'s ×42 is the **transient integral**, not a larger terminal flow — MCE `eps_c` `AU_B_G` @Q400 is −3.88e-6 on the record and **−1.39e-6 under N1.1**, i.e. *smaller*; `cum_B_G` and `cum_B_ROW` are the only LR3 rows that integrate a flow instead of reading a level. (ii) The government debt **stock** `AU_W_G_GAP` (`:2613`) exists and **is** stabilised (`au_rho_stab_2 = 0.1`, `:2595`) — and is not in LR3's wall list; `cum_B_G` is. (iii) ⛔ **`AU_NFA_BAR` has no trade-balance input at all** (`:2225-2226`: commodity-price trend only), and `AU_B_ROW` (`:2631`) feeds nothing — which is why `AU_NFA_BAR` reads +0.000000 PASS on every temporary arm while `cum_B_ROW` reads −1.63/+0.70/−1.17 %GDPq FAIL. **The stock-flow closure from the current account to net foreign assets is ABSENT**; `cum_B_ROW` is the correct symptom of a missing equation, not a calibration to tune away. That is N2.1's object.
+
+⚠ **Also found and repaired in this pass:** `dd_twin/aux/STANDING_CLAUSES.md`'s `R60 — PARTLY SUPERSEDED` block still said the `theta_dem` lock is "reopened for Phase N1" under §1.-452 item 3 — which §1.-458 **withdrew** a day earlier. The clauses file is append-only, so a **v7** block records the withdrawal (R60's `theta_dem` sentence stands again) and R68. The register was struck in place and the clauses file was not; that is the same staleness this project names as its dominant failure mode, inside the file that exists to stop it.
+
+
+### 1.-461 ⛔📐⭐⭐⭐ 2026-09-17: [dd-form production] ⛔ **ROW N1.1 REVERTS A SECOND TIME, ON `L104A` — AND THIS TIME ONLY THE FORWARD (MCE) REGIME STOPS IT. N1.0's ALIGNMENT REMOVED L99A's SPIRAL KILL (PF LEG COMPLETE, R51 ABSENT) AND PRODUCTION's GDP FORM NOW READS +0.92 / +0.91 / +1.00 IN R0 / HY / MCE ON POPULATION +1 %. WHAT STILL KILLS IT: MCE TEMPORARY-SHOCK CAPITAL AND FISCAL RESIDUES (7 ROWS, THE L99A SET) AND ONE MCE CLASS SIGN AT THE WINDOW EDGE. NEW ROW N1.3 OWNS THEM.** Row `research/lean/ROW_N1.1.md` (RE-LAND section); snapshot `research/lean/snap_N1.1b/` (revert verified == hashes == HEAD); evidence `research/dd_form_production_2026-09-16/ROW_N1_1_L104A/`; restoration `L104R` launched. `dynare/` untouched.
+
+📐 **L104A:** `KILL(S): D0; D3`; D1, D2′, D4, D5 PASS; PF leg complete (`pf_phase2` PASS, most-parked host `AU_HH_COR` p 0.113 — the pre-registered host change).
+
+**D0, scored on the rules written BEFORE the battery** (the GDP-object swap rule; the nominal-arm exposure rule):
+- 15 swap rows and 7 exposure rows adjudicated as registered; 30 rows HEALED.
+- **8 genuinely new failures:**
+  - MCE `eps_c` imports −0.011, K/Y* −0.014, cumulated `B_G` +0.212;
+  - MCE `eps_s` `AU_K` +0.013;
+  - MCE `eps_tp` `AU_K` −0.020, K/Y* −0.013;
+  - MCE `eps_ustar_B` `AU_G` +0.010;
+  - HY `eps_pibar_au` cumulated `B_G` −1.98.
+
+The exposure rule was deliberately confined to the two nominal arms, so these kill as pre-registered — no rule is widened after the fact.
+
+**D3:** MCE `eps_wdr`/unemployment rate +0.0257 **@Q160**, the window edge (was −0.0172 @Q8) — the same loss as L99A. Two signs regained.
+
+📐 **Paid, then reverted:** population `AU_Q_L` R0 **+0.922**, HY **+0.914**, MCE **+1.003**; R0 output gap −0.086.
+
+⭐ **Row N1.3 (new):** under MCE a temporary demand shock leaves a permanent residue in capital and the fiscal balance once `AU_Y_GAP` carries the sector demand gaps. It is the same row set at L99A and L104A, so it is structural, not solver noise. Measure the MCE demand-gap path on `eps_c`/`eps_s`/`eps_tp` (does `AU_YHAT_NM_DEM` return under the forward PAC hosts?) and the `eps_wdr` unemployment path's late lobe, before any third attempt. N1.1 is BLOCKED on N1.3.
+
+### 1.-460 ✅📐⭐⭐⭐ 2026-09-17: [dd-form production] ✅ **ROW N1.2 LANDS ON `L103A` — THE FIRST MODEL CHANGE OF THE dd-FORM PROGRAMME: THE MINING-CAPACITY EXPORT SLICE GAINS PRODUCTION's EFFECTIVE-LABOUR LEG, AND POPULATION +1 % NOW RAISES EXPORTS +0.52 % (WAS +0.26) AND GDP +0.87 % (WAS +0.81). D0 HEALS 14 ROWS WITH NO NEW FAILURE, D3 LOSES NOTHING, AND THE PF LEG THAT KILLED IT AT `L100A` COMPLETES ON N1.2b's HARDENED REFERENCE SOLVE.** Row `research/lean/ROW_N1.2.md`; script `apply_N1_2.py` (6 anchors, incl. the Check V tag owed at L100A); snapshot `research/lean/snap_N1.2/`; battery **`L103A`** (fast). `dynare/` untouched.
+
+✅ **Change:** `AU_X_O`'s resource leg `au_w_x_res*(AU_QNM_CYC + AU_QM_TREND)` gains `+ au_x_qm_leff*(AU_ELS_L − AU_QM_TREND)`, where `au_x_qm_leff = 1 − kappa_qk_m` = 0.49, READ from production (`au_pac.mod:2456`, `ln_QN_m`'s `(1−kappa_qk_m)·ln_Leff_cyc`). The difference is constant on the bgp baseline and moves one-for-one with effective labour. The export target constant is re-estimated in the block (4.3148 → 2.0707). The exact files were smoked before the battery (pilot ALL PASS, Check V PASS).
+
+📐 **L103A:** `NO KILL`, D1–D5 PASS; PF leg complete (`pf_phase2` PASS).
+- **D0:** 370 → **356** standing, **14 HEALED** (R0 `AU_K` and `AU_Q_NMK_L` on population/participation/hours/NAIRU arms; MCE labour-force and import rows; MCE `eps_ustar_B` potential), no new failure.
+- **D3:** PASS (22 standing, 0 lost).
+- **LR1 R0 population @T=400:** `AU_YER` **+0.868** (L98A +0.814); gap **−0.149** (−0.209); exports **+0.516** (+0.263); HY `AU_YER` +0.850. All as pre-registered.
+- **Guards:** Check Z 54 → 55 (the retired parity object, disclosure). Check U STALE on five RDP numbers and one README pin — repinned (`repin_check_u.py --apply`, README §6.2 line by hand), Check U PASS. Check TT regenerated, PASS.
+- **Pins:** `lr_pin.txt` (356 open) and `three_regime_pin.txt` re-pinned; Check W re-frozen citing this entry.
+
+📐 **What remains in LR1 (measured, `diag_paths.m`):** the output gap still parks (−0.149) through feedbacks of the gap itself (corporate-tax gap → user cost → non-mining capital; consumption's level target nets mining income and government spending). R66's GDP form (N1.1) re-lands next on N1.0's aligned baseline; N1.0b (typed `au_g_* = 0.75` vs BGP 0.556) is queued behind it.
+
+### 1.-459 ✅📐⭐⭐⭐ 2026-09-17: [dd-form production] ✅ **ROW N1.0 LANDS ON `L102A`: THE TREND-OFF BASELINE's DE-DRIFT RATES ARE ALIGNED WITH ITS FLAT DRIVERS (THE ADDING-UP FIX §1.-220 CALLS FOR). THE DEMAND GAP's HARNESS DRIFT FALLS FIVEFOLD — AND THE KNIFE EDGE THAT FLIPPED R51 THREE TIMES TURNS OUT TO HAVE BEEN LARGELY THIS DRIFT: THE MOST-PARKED HOST MOVES FROM 0.002 OUTSIDE THE SPIRAL BAND TO 0.095 OUTSIDE IT.** Row `research/lean/ROW_N1.0.md`; script `apply_N1_0.py` (1 anchor); snapshot `research/lean/snap_N1.0/`; battery **`L102A`** (fast). `dynare/` untouched; no model change.
+
+📐 **Defect (scratch `n10_drift.m`, the model of record):** `twin_baseline(trend=false)` held every trend driver flat but kept the de-drift RATE series `AU_G_QNM`/`AU_G_WORLD`/`AU_G_IAD` at their historical constants (0.75 %/q), because their setter lives inside `if opts.trend`. The demand accumulator therefore subtracted a trend nothing grows at: `AU_YHAT_NM_DEM` −0.027 → **+0.425** @Q400 (+1.0e-3/q), and `AU_QN_NM_L` fell −3.0e-3/q.
+
+✅ **Change:** under `trend=false` the three rates are 0; trend-ON is byte-identical (verified: both trend-ON baselines unchanged in the smoke).
+
+📐 **L102A:** `NO KILL`, D0 OPEN 370 (no new failure), D1–D5 PASS. Against L101B, every report IDENTICAL except `pf_phase2_report.txt`'s trend-OFF lines: historical seed relres 1.949e-14, the R51 p-table, the `AU_HH_COR` drift profile. R51 STATE ABSENT = pin, same host `AU_IB_NM`, **p 0.1479 → 0.0555, margin −0.0021 → −0.0945**. Check SD PASS. P1–P4 met.
+- ⚖ `spiral_state_pin.txt` re-pinned by adjudication (old row kept `[superseded]`).
+- ⛔ **Correction of my own §1.-449 sentence** — "the margin is small because the host genuinely sits on the boundary". The boundary position was largely the harness drift this row removes; R65's refusal of a dead band stands on its own ground (the early warning did its job: it pointed here).
+
+📐 **Residual, filed as N1.0b:** the trend-OFF drift is +2.1e-4/q after the fix. The rest is the MODEL's typed growth constants `au_g_x/c/ib/ih/g/m/y = 0.75` (production's `g_y`) against the twin's BGP 0.556 %/q (exports −1.44e-3/q on trend-OFF; +4e-5/q residual demand-gap drift on trend-ON).
+
+### 1.-458 ✅📐⭐⭐ 2026-09-17: [dd-form production] ✅ **ROW N1.2b LANDS ON `L101B`: THE DRIVE-OFF REFERENCE RAMP JUDGES RUNGS ON THE CORRECTNESS WALL. N1.2's KILL WAS A HARNESS MISLABEL — RUNGS AT RELRES 1.4e-14 CALLED NON-CONVERGED — ON A KNIFE EDGE, NOT A PROPERTY OF THE MODEL. NO KILL; EVERY REPORT IDENTICAL TO `FB1E` EXCEPT ONE FLOOR-LEVEL RESIDUAL LINE. ⛔ AND §1.-452 ITEM 3 IS WITHDRAWN.** Row `research/lean/ROW_N1.2b.md`; snapshot `research/lean/snap_N1.2b/`; batteries **`L101A`** (VOID — my build defect) and **`L101B`** (of record). `dynare/` untouched; no model change.
+
+📐 **Cause, reproduced (scratch `repro_uref2.m`, 36 s):** on the trend-OFF historical map with N1.2 applied, `pf_uref_twin`'s ramp labels rungs NON-CONVERGED at relres **1.44e-14** — correct residuals, four orders inside the 1e-10 wall — through `pf_solve_pereq`'s stall rule, truncates at rung 37, and its straight-to-N finish DIVERGES.
+- A 10-quarter step-wise finish stops at 47 on the same label.
+- Accepting a rung on relres < 1e-10 reaches N = 400 at **1.37e-14**.
+- ⚠ A first isolated repro was INVALID: it compiled a stale MCE variant (`pf_phase2_probe.m:94` rebuilds it; the pilot does not).
+
+✅ **Change:** `pf_solve_ramp.m` gains opt-in `opt.accept_relres` (absent ⇒ byte-identical); `pf_uref_twin.m` passes 1e-10, the wall its own assert already applies.
+
+⛔ **L101A was VOID on my build defect.** The real-tree edit labelled the rung BEFORE appending it (`modes(end)` on an empty list). The scratch variant had appended, and the real file was not smoked. Fixed and the exact file re-tested before L101B (lesson in memory `feedback_dynare_aggregate_brackets_and_masked_newton` item 4).
+
+📐 **L101B:** `NO KILL`, D0 OPEN 370 (no new failure), D1–D5 PASS. `compare_reports.py` against FB1E: every report IDENTICAL except `pf_phase2_report.txt`'s HISTORICAL SEED line (relres **1.739e-14**, floor-level; the trend-OFF reference route changed). Walls and parsed lines identical. P1–P3 met.
+
+⛔ **§1.-452 item 3 WITHDRAWN** (struck in place). §1.-220 is a PRINCIPAL instruction on `theta_dem`: *"its not necessary unless the model is written badly"* — the fix is ALIGNMENT, guarded by Check A. My "reopening" did not check it (the delegation-licenses-nothing-closed trap).
+- Row N1.0 is re-scoped to the adding-up defect it now measures: the trend-OFF baseline keeps HISTORICAL de-drift rates (`AU_G_QNM` 0.75) on flat drivers, and the demand gap drifts +1.0e-3/q.
+- Row **N1.0b** is filed: typed growth constants `au_g_* = 0.75` vs the twin's BGP 0.556 %/q.
+
+### 1.-457 ✅⚡⭐⭐⭐ 2026-09-17: [dd-form production] ✅ **ROW FB.1 LANDS — THE FAST LANDING BATTERY `run_step_fast.sh` RUNS IN 64 MINUTES AGAINST THE RECORD BATTERY's 126 ON THE SAME MODEL, AND EVERY REPORT IS BYTE-IDENTICAL AFTER TIMESTAMP NORMALISATION EXCEPT `pf_phase2`, WHOSE ONLY MISSING LINES ARE ITS DECLARED PINNED-RECORD AND REPORT-ONLY SECTIONS. NO WALL, NO CONSUMER-PARSED LINE AND NO SOLVE DIAGNOSTIC IS LOST.** Principal direction 2026-09-17 ("build that first"). Equality battery **`FB1E`**; record battery of comparison **`L100R`** (archived `research/dd_form_production_2026-09-16/FB1_equality/L100R_reports/`); comparator `compare_reports.py` → `EQUALITY_RESULT.txt` (`FB.1 EQUALITY: PASS`). Memory `project_fast_battery_design_2026_09_17`. `dynare/` untouched; no model change.
+
+📐 **Where the time went (measured, not assumed):** L100R's 126 minutes were dominated by `pf_phase2_probe` (47.5 min). A line profile (`profile_pf_phase2`, scratch) gave: staged attribution 1,120 s (40 %), full-configuration LEG B/C walls 467 s, report-only horizon ladder + continuation 523 s, historical seed + R51 362 s, live seed + PESTAR fixed point 296 s. Inside the solver, 1,280 of 1,655 s was sparse LU (17,414 factorisations over 6,534 Newton runs from 909 harness solves).
+
+⚡ **The three changes (default behaviour of `run_step.sh`, the RECORD battery, unchanged):**
+1. **`PF2_TIER=landing`** (`pf_phase2_probe.m`): skips the pinned staged-attribution record with its row1==row2 check (a no-op by construction per its own note) and the report-only ladder (retired as a wall at §1.-87), printing SKIPPED lines. Kept and verified identical: PASS token, LEG C wall line, R51 STATE and p-table, terminal fixed point, okA/okB/okBrel/okFP/okC.
+2. **`PF_SETUP_CACHE=1`** (`pf_exhibit_setup.m`): an exact on-disk cache of the step-5 solves, keyed by SHA-1 over `M_.fname`, `M_.params`, the map's Binit/Xall/Xbase/x2p/e2p/ipe, T and both generated `.mod` files. It is cleared per battery. Measured on FB1E: 1 MISS, 4 HITS, one key.
+3. **RB3A leg dropped** from the landing battery: a feasibility probe fixed since 2026-08-22 that nothing on the scoreboard reads. It stays in the record battery.
+
+📐 **Leg times, L100R → FB1E:** PF 72 → 34.6 min; class table 13.5 → 8.0; LR probe 20.3 → 15.2; RB3A 14.3 → 0; the rest unchanged. Scoreboard identical: NO KILL, D0 OPEN 370, D1–D5 PASS.
+
+⚖ **Use:** `run_step_fast.sh` for every row's landing/revert battery. `run_step.sh` (record tier) at a declaration, or whenever a skipped record section is itself the object. Not done, measured as the next step: parallel PF and class-table/LR branches in separate clones (they share generated `.mod` names in one directory); sharing arm solves between the class table and the LR probe is **not exact** (a T=400 solve's first 160 quarters differ from a T=200 solve's) and is excluded.
+
+### 1.-456 ⛔📐⭐⭐ 2026-09-17: [dd-form production] ⛔ **ROW N1.2 REVERTS ON `L100A` ON A SOLVER WALL, NOT ON ITS ECONOMICS: D0 GAINS WITH NO NEW LONG-RUN FAILURE (370 → 356 STANDING, 14 HEALED) AND D3 LOSES NOTHING, BUT THE TREND-OFF DRIVE-OFF WAGE-SLACK REFERENCE SOLVE — ALREADY MARGINAL AT L96A — DIVERGES, THE PF BATTERY ABORTS, AND D1/D4/D5 FAIL. ROW N1.2b ATTRIBUTES AND HARDENS IT BEFORE A RE-LAND. RESTORATION `L100R` LAUNCHED.** Row `research/lean/ROW_N1.2.md` (VERDICT); script `apply_N1_2.py` kept; snapshot `research/lean/snap_N1.2/` (revert verified == HEAD); evidence `research/dd_form_production_2026-09-16/ROW_N1_2_L100A/`. `dynare/` untouched.
+
+📐 **Paid, then reverted:** R0 population +1 %:
+- `AU_YER` +0.814 → **+0.868**
+- output gap −0.209 → **−0.149**
+- exports +0.263 → **+0.516**
+- HY `AU_YER` → +0.850
+- LR1 R0 failing rows 10 → 8
+
+⛔ **The kill:** `pf_phase2_probe.m:380` (trend-OFF historical seed) → `pf_uref_twin`: the ramp truncated at rung 37, the pereq finish DIVERGED (relres Inf), the assert fired and MATLAB crashed. Row 10.2m-b recorded the same solve truncating at rung 62 at L96A, so the reference solve was on a knife edge before this row. ⚠ Whether the re-estimated export constant or the new term tipped it is **UNATTRIBUTED** — no run separated them.
+
+⚠ Also owed on a re-land: Check V (the new parameter `au_x_qm_leff` has no provenance tag).
+
+✅ **Restoration `L100R` (2026-09-17 08:16): `NO KILL`, D0 OPEN 370 (no new failure), D1–D5 PASS, `pf_phase2` PASS, `mod_sha1 3c165da3a2f5`, class table identical to HEAD apart from its stamp lines.** Guards as at `L98A`: Z/Q/W/TT FAIL by design. The tree and its reports are back at the N0 model of record.
+
+### 1.-455 ⛔📐⭐⭐⭐ 2026-09-16: [dd-form production] ⛔ **ROW N1.1 (R66's GDP FORM) REVERTS ON `L99A`: THE SECTOR-GAP OUTPUT GAP CARRIES THE NON-MINING DEMAND GAP AT WEIGHT 1, THE DEMAND GAP IS THE INTEGRATOR §1.-428 MEASURED PARKING IN THE ADD-FACTORED BASELINE, AND CONSUMPTION INHERITS ITS DRIFT — R51's SPIRAL CONTROL MOVES ITS PARKED HOST TO `AU_HH_COR` AND THE PF BATTERY ABORTS. A NEW ROW N1.0 (DEMAND-GAP CLOSURE OR BASELINE REFERENCE) MUST PRECEDE ANY RE-LAND. N1.2 LANDS ALONE UNDER BATTERY `L100A`.** Row `research/lean/ROW_N1.1.md` (VERDICT); evidence `research/dd_form_production_2026-09-16/ROW_N1_1_L99A/`; script `apply_N1_1.py` kept; snapshot `research/lean/snap_N1.1/` (revert verified byte for byte). `dynare/` untouched.
+
+⛔ **Scoreboard `KILL(S): D0; D1; D3; D4; D5`.**
+- **D1/D4/D5 share one cause:** `pf_phase2` FAIL (R51, host `AU_IB_NM` → `AU_HH_COR`, p 0.258, trend-half spread 0.539 vs wall 0.30).
+- **D3:** one sign lost, MCE `eps_wdr`/unemployment rate +0.026 @Q160.
+- **D0, scored on the rule written before the battery:** 17 of 30 new failures are the GDP-object swap; **13 are genuine new LR3/LR4 failures**.
+
+📐 **Paid:** R0 GDP (production form) +0.869, HY +0.856, MCE +1.007; output gap −0.145. The GDP form is right and **not landable on this baseline yet**.
+
+⚖ **Consequence for §1.-452 item 3 (the `theta_dem` reopening):** it is no longer a hypothesis. The promoted demand gap needs a closure or a baseline reference before it can carry weight in `AU_Y_GAP`. Candidates for **N1.0**:
+- (a) `theta_dem > 0` in the demand aggregate;
+- (b) the drive-OFF reference `X_AU_DEMREF` device MCE already carries (row 10.2m), extended to R0/HY.
+
+Production itself runs `theta_dem = 0`, so (b) is the form that keeps its economics; to be measured, not presumed.
+
+### 1.-454 ✅📐⭐⭐⭐ 2026-09-16: [dd-form production] ✅ **PHASE N0 LANDS ON `L98A`: THE EXACT TIER IS MEASURED FOR THE FIRST TIME, IN ALL THREE REGIMES, AND IT FAILS EVERYWHERE — 370 OF 1041 LONG-RUN WALL ROWS AT THE RULED ±0.05. D0 IS WIRED, SELF-TESTED, PINNED AND OPEN; D1–D5 STILL PASS. THE N1 CAUSE CHAIN IS MEASURED AND ITS FIRST TWO ROWS ARE BUILT, SMOKED AND PRE-REGISTERED.** Battery **`L98A`** (`mod_sha1 3c165da3a2f5` = `L96B`, no model change; class table identical to HEAD cell for cell). Row `research/lean/ROW_N0.md`; evidence `research/dd_form_production_2026-09-16/N0_evidence/`. `dynare/` untouched.
+
+✅ **Instrument (ledger N0.1):**
+- `dd_twin/probes/run_lr_probe.m` + `lr_probe.m`: 14 arms × R0/MCE/HY at T = 400, deviations at T/2 and T.
+- `dd_twin/aux/check_lr_neutrality.py`: D0, self-test **10/10**; it recomputes every verdict from the printed numbers.
+- D0 in `check_three_regime.py` (self-test **22/22**).
+- LR leg in `run_step.sh`, after the class table.
+- Pin `dd_twin/aux/lr_pin.txt` (`PIN-CLASS: MIXED`, 1041 rows, 370 `LR_OPEN` owned by phase).
+- Check T pin: two SCOPED rows for the probe's "no NFA or debt STOCK object" comment, verified before pinning.
+
+📐 **The measurement (ledger N0.2).** Failing wall rows, R0 / MCE / HY: **LR1 10/19/8, LR2 40/77/32, LR3 26/67/28, LR4 19/23/21**. Every arm solved in every regime.
+- **LR1, population +1 %, R0:** expenditure GDP `AU_YER` **+0.814**, output gap **−0.209 pp parked** (HY +0.786). MCE GDP +1.032, but its real wage is still **−1.24 %** at Q400 and moving.
+- **LR2 efficiency:** real wage **+0.992**, employment **+0.010** (PASS) — the wage block scales on efficiency units.
+- **LR3:** real levels return on every temporary arm in R0/HY except `eps_pibar_au` (dwelling investment **−0.531 %** permanently). The cumulated external and fiscal balances never close (e.g. `eps_c` cumulated `B_ROW` −2.30).
+- **LR4:** inflation **+0.386 pp** against +1. ⚠ **Disclosed arm-delivery limit:** the permanent residual moves the target LAW's anchor by +1 pp, but `AU_PIBAR` itself settles at **+0.816**, because the target partly follows realised inflation (ω = 0.3).
+
+⭐ **The cause chain, measured in scratch clones (ROW_N0.md X1–X8, ROW_N1.1.md, ROW_N1.2.md):**
+- Twin GDP is an expenditure identity, so exports that do not scale (+0.26) cost GDP one-for-one. Production builds GDP from sector potentials plus gaps (→ R66, §1.-453).
+- The mining-capacity export slice lacks production's effective-labour leg (`au_pac.mod:2456`).
+- The remainder is a feedback loop of the parked gap: the corporate-tax gap lowers the user cost and over-builds non-mining capital (+1.065), and consumption's level target nets mining income and government spending (+0.935).
+
+📐 **Rows built and smoke-validated on a FRESH clone, reproducing to the digit:**
+- `apply_N1_1.py` (R66's GDP form, 8 anchors): R0 LR1 GDP **+0.869**, gap **−0.145**.
+- `apply_N1_2.py` (mining labour leg, 5 anchors) on top: GDP **+0.922**, gap **−0.086**.
+- Both PILOT ALL PASS; every arm solves.
+
+⚠ **Two build lessons paid for this session:**
+- Dynare 7.0 `aggregate()` treats ANY `.inc` line matching `\[.*\]` as an equation tag, comments included (`aggregate.m:327`); a first diagnosis blamed semicolons and was wrong.
+- A new state written with `diff()` of an endogenous made the backward Newton fail on level-shock arms, and Dynare 7.0's error reporter then calls an absent routine (`dynamic_backward_model_for_simulation`), masking the real errorcode 4. The state-free form solves.
+
+⚖ **Retirement (N0.3) is next, not done:** `L98A` is the last battery that runs the production-parity shock battery, the equivalence battery and Check Z as evidence; they leave `run_step.sh` in a separate entry. Guards at `L98A`: Z, Q, W and TT FAIL by design as at `L96B`; T fixed in this entry; every other guard PASS.
+
+### 1.-453 ⚖⭐⭐⭐ 2026-09-16: [dd-form production] ⚖ **PRINCIPAL RULINGS R66–R67 — THE dd-FORM MODEL's GDP IS BUILT THE WAY PRODUCTION BUILDS IT (SECTOR POTENTIALS PLUS A VALUE-ADDED-CONTENT DEMAND GAP), AND THE LONG-RUN PRECISION BAR IS PRODUCTION's: ±0.05. BOTH ARE ANSWERS TO A FORK N0's SCRATCH DIAGNOSTICS MEASURED; §1.-452 ITEMS 1 AND 8 ARE SUPERSEDED.** Asked in session with the measurements below; answered "Port production's form" and "±0.05, production's bar", after the principal's steer that production's long-run shocks worked and were worth examining. Row `research/lean/ROW_N0.md`; evidence `research/dd_form_production_2026-09-16/N0_evidence/`. `dynare/` untouched.
+
+📐 **The fork, as measured (scratch clone, R0, nothing landed):**
+- The twin's GDP is the expenditure identity `AU_YER = C+IB+IH+X−M+G+IG+IV+REST` (`consumption_joint.mod:2914`), so exports that do not scale with domestic supply (+0.26 % on population +1 %) cost GDP one-for-one: **GDP +0.814, output gap parked at −0.21 pp**. The shortfall reconstructs from the flat Q400 expenditure shares to 0.002.
+- Closing it through the real exchange rate (prompt §11.8 option (b)) was measured twice. An NFA-stock → `AU_S_BAR` leg restores the trade balance but leaves the gap parked (−0.047). An output-gap-integral → `AU_S_BAR` leg closes the gap exactly (−0.00001) but depreciates the RER +1.10 %, pulling imports to +0.47, capital to +0.94 and **potential and GDP to +0.980**. ⛔ Option (b) fails the charter's own LR1 walls.
+- ⭐ **Production's closure, read (read-only study of `au_pac.mod`, REGIME=0):**
+  - GDP `ln_Q` is bottom-up: sector potentials, mining/dwellings/agriculture as potential plus AR(1) gaps, and the market sector as potential plus `yhat_nm_dem` (`au_pac.mod:2552`, `:2440`, `:2497`, `:2544`, `:2512`).
+  - `yhat_nm_dem` weights components by domestic VA content and subtracts only imports beyond absorption (`:3150`).
+  - The C+IB+…−M sums are report-side only (`:3110`, `:3120`).
+  - `theta_dem = 0` there too; the stabiliser is proportional (demand gap → employment target `:2200` → Taylor rule `:2291`).
+  - PPP anchors competitiveness (`:2623`).
+  - **Production is not exact either:** population +1 % gives `ln_Q` +0.963 at Q200 (`CURRENT_IRF_PINS.txt:116`) and ≈0.97 at Q1199 (`check_bk.m:97-115`, tolerance ±0.05; `check_bk_var` has no population leg).
+
+⚖ **R66 — GDP definition.** The dd-form model's GDP becomes production's supply-built object: sector potentials plus the VA-content demand gap(s), with the mining, dwelling and agricultural sectors as potential plus stationary gaps; the expenditure identity is kept as a report-side series. The twin already carries most pieces (`AU_YHAT_NM_DEM`, `AU_QN_NM_L`, `AU_Q_NMK_L`, `AU_YHAT_DW_GAP`, `AU_YHAT_AG_GAP`). ⇒ **Phase N1's first row is this re-definition** (N1.1), not an export or RER closure. §1.-452 item 8 is superseded: the long-run trade closure is **production's** — PPP-anchored competitiveness with exports on world demand and the resource slice — and exports, the RER and NFA under LR1 are REPORTED design outputs.
+
+⚖ **R67 — precision.** LR1/LR2/LR4 quantity and real-wage walls at **±0.05 %**. §1.-452's stated extension, taken here and flagged: gap and annualised-rate walls also at **±0.05 pp**, since production's own population response parks u-gap +0.03 pp and ±0.01 would demand more than the ruled bar. LR3's peak-relative tolerance is unchanged. Wired in `dd_twin/probes/lr_probe.m` (`TOLQ`/`TOLG`) before `L98A`'s LR leg ran, so the first `lr_pin.txt` is set under the ruled bar.
+
+⚠ **Two scratch tests are recorded as INVALID, not as evidence** (X5, X8). Editing a target's FORM in the generated `.mod` keeps its estimated constant, so the forward target jumps at launch (measured: exports 91 % of GDP by Q50). A form change goes through the block pipeline, never a generated-file edit.
+
+### 1.-452 ⚖⭐⭐⭐ 2026-09-16: [dd-form production] ⚖ **THE CHARTER RULING OF THE dd-FORM PRODUCTION PROGRAMME — ONE NUMBER, CITED THEREAFTER. THE FIDELITY CHARTER, PRODUCTION PARITY AND D2c RETIRE AS EXIT TESTS; THE EXACT TIER (D0) IS ADDED ABOVE D1; AND THE NINE DECISIONS OF prompt §11 ARE TAKEN PROVISIONALLY, EACH REVERSIBLE BY A REGISTER ENTRY.** Prompt `research/dd_form_production_2026-09-16/prompt.md` (§1.-451). Taken under the principal's instruction in that prompt ("decide as provisional rulings recorded in the register, do not pause for review"). Precondition checked: the tree the prompt expected uncommitted is **committed** at `32c839ca` (0 uncommitted files); the generated `consumption_joint.mod` hashes `3c165da3a2f5` = `L96B`'s `mod_sha1`, so the on-disk model IS the model of record. `dynare/` untouched.
+
+⚖ **RETIRED AS EVIDENCE (prompt §1, §5, §10):**
+- the fidelity charter §1.-136 / §1.-170 ("recreate production first", IRFs to a solver floor): production parity is no longer a test of anything;
+- the production-parity shock battery (`run_shock_battery.m`, TIER 1/2/3), the equivalence battery (`run_equivalence_battery.m`) and Check Z's DEFECT object: **kept runnable for ONE more battery** (`L98A`, the N0 battery) so the retirement is measured against a token, then dropped from `run_step.sh` by a later entry;
+- R64's `D2c` (§1.-448) and the 80 % inside-band count: kept printed and pinned, **dropped from the exit line**;
+- `PRODUCTION_READY_DECLARATION_v2.md` stays the record of the twin under the old standard; this programme writes a new declaration at Phase D.
+
+⚖ **KEPT (prompt §1):** every harness wall (W1/W2/W3a–e, E2/E3, TIER-1 sign in the monetary exhibits, BGP coherence, PILOT, identity residuals); D2′ (R58) and D3 (clause 3′, R50/R54/R59) as the BALLPARK tier's walls; D4 anticipation in HY/MCE; CLAUDE.md's coefficient policy and unit classes; the three bounding devices; the insulated companion and the m=1 recursion as architecture.
+
+⚖ **ADDED — D0, LONG-RUN NEUTRALITY** (prompt §4), with its instrument built and self-tested in this entry's session (§1.-453 records the measurement).
+
+⚖ **THE NINE §11 DECISIONS, TAKEN PROVISIONALLY:**
+1. **LR tolerances** — ADOPTED as proposed: ±0.02 pp on the 1 % quantity and real-wage responses, ±0.01 pp on gaps and annualised rates, LR3 `max(1e-3 × own peak, 1e-4 in log/fraction units)`. To be tightened after N0 shows the solver floor.
+2. **LR4 (monetary superneutrality) — ADOPTED AS A WALL**, closure to be ECB-BASE eq.(48)'s intercept form `ibar = (i_ss − pi_ss) + pibar` (Phase N3). ⚖ §5.47 ("Fisher wiring not worth doing", 2026-08-14) was a ruling on the `ll` production model this charter retires as a benchmark; it is **cited, not overruled for that model**.
+3. ⛔ **[superseded 2026-09-17 — WITHDRAWN, see §1.-458: §1.-220 is a PRINCIPAL instruction on this exact term ("its not necessary unless the model is written badly"; the fix is ALIGNMENT, guarded by Check A), which this item did not check before "reopening" it. The remedy for a drifting demand gap is the adding-up, never `theta_dem > 0`.]** **The `theta_dem = 0` lock and §1.-232 option A — REOPENED for Phase N1**, on the ground that the lock was a session fence taken for the `ll` model's determinacy budget, which the PF solution does not carry, and §1.-232's option A accepted a production-SHARED property this charter no longer chases. ⚠ This does not touch `alpha_c_r = 0` (CLAUDE.md's load-bearing item; bounding device B).
+4. **Closed items** — `lambda_hyst = 0` is now REQUIRED by LR3 (kept); `alpha_c_r = 0` kept (device B); the insulated belief VAR, the m=1 recursion and the +1 PV restriction carry as ARCHITECTURE; the numerical ones (`theta_cost`, `beta_s_tot`, `lambda_rw_lvl`, `b_fill_n`, `a_to_stamp`) are re-derived under the new specification with the old ruling cited, not re-litigated. ⚠ `kappa_nfa = 0` cannot survive LR3 as it stands: the external block of Phase N2 needs a live loading, and that row will cite §5 when it lands one.
+5. **Check C** — re-based from equations to FEATURES (`ABSENT-live features with no ground = 0`), implemented in Phase F; until then Check C runs unchanged.
+6. **Cutover** — at Phase D, on a declaration token showing D0 PASS in all three regimes and the feature list closed; until then `au_pac.mod` stays production and the twin's RDP section stays the twin's.
+7. **Seeding from `au_pac.mod`** — theory targets and unit-elasticity impositions carried with their source cited; speeds, lags and belief companions re-estimated/re-minted; no IRF number carried.
+8. **The long-run trade closure under a permanent supply expansion — option (b), FR-BDF/ECB-MC**: exports on world demand and competitiveness, so a supply expansion depreciates the RER permanently and the NFA/FEER anchor (Phase N2) pins its level. **Predicted before N1's first build:** under LR1 the real exchange rate DEPRECIATES permanently, of order 1–3 % for +1 % supply (exports carry ~20 % of GDP and do not scale with domestic supply in the twin's `AU_X_O`, which reads `AU_WDR_L` and `AU_RER_PQ_GAP`, `consumption_joint.mod:2512`; the competitiveness elasticity `au_gamma_x` = 0.39). N0 REPORTS the number; N1 scores it against this prediction.
+9. **LR horizon/terminal** — T = 400, PF regimes on the fixed-point terminals (PESTAR derived at 2×200 and held fixed, which is the post-shock BGP value for a LEVEL shift because PESTAR depends on target DRIFT, not level); R0 by deterministic simulation of the compiled backward model; T/2 printed beside T.
+
+⚖ **THREE MEASUREMENT CONVENTIONS the charter did not fix, taken here so they are rulings and not code comments** (`dd_twin/probes/lr_probe.m` header):
+- (i) **price LEVELS under LR3 are REPORTED, not walled.** Every inflation-targeting member of the class shows base drift in the price level after a temporary nominal shock, and the charter's LR1 row already classes price levels as a design output. Real levels and stock ratios are walled.
+- (ii) **LR4's arm** is a permanent residual on `AU_PIBAR`'s own law sized `(1−λ)(1−ω)·0.25` (λ, ω read from the compiled model) — exactly `au_pi_ss + 0.25 %/q` inside that equation; the twin has no separate target-level object.
+- (iii) **LR2's hours arm** shocks `AU_LSUP_L` alone: `AU_LSUP_L = AU_NSUP_L + trend hours per head` (`build_dbase.m:717`), so trend hours ARE carried and the feature list needs no new hours object.
+
+📐 **Records:** new ledger phase **N0–D** with rows `N0.1` (instrument) and `N0.2` (measurement) in `WORKFLOW_STATUS.md`, ids named in `SYNTHESIS_AND_WORKFLOW.md` Addendum A5; driver `research/dd_form_production_2026-09-16/DRIVER.md` replaces `WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` for phases and exits (the old driver is banner-marked, kept for its §3 architecture); `STANDING_CLAUSES.md` v6 appended.
+
 ### 1.-451 ⚖⭐⭐⭐ 2026-09-16: [dd-twin → dd-form production] ⚖ **THE PRINCIPAL SETS THE NEXT PROGRAMME's CHARTER, AND THE PROMPT IS WRITTEN: A PROPERLY SPECIFIED dd-FORM PRODUCTION MODEL — ECB-MC MECHANICS EXTENDED TO HYBRID AND MCE; IRFs IN THE CLASS BALLPARK, NOT IDENTICAL; PRODUCTION's FEATURES PORTED, ITS RESULTS NOT CHASED; AND ONE EXACT TIER: PERMANENT SUPPLY SHOCKS MOVE OUTPUT ONE-FOR-ONE, TEMPORARY SHOCKS LEAVE NO LONG-RUN TRACE.** Prompt `research/dd_form_production_2026-09-16/prompt.md`; the principal's brief verbatim in its §0. No model change; nothing committed.
 
 ⚖ **What the charter changes, stated once here so it is a ruling and not prose** (the prompt's §1 carries the detail):

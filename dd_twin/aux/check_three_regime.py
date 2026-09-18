@@ -5,6 +5,8 @@ WHAT IT IS. One machine-checked scoreboard per expectation regime -- R0 backward
 MCE (the report's PF column) -- printing the six D-lines of
 `research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` §1:
 
+  D0 long-run neutrality the EXACT tier (dd-form charter §4, 2026-09-16): LR1-LR4 walls, read from
+                         run_lr_probe's report by check_lr_neutrality.py; a NEW failure is a KILL
   D1 solves              every regime solves the standard shock set
   D2 class conformance   >= 80 % of BANDED cells INSIDE per regime; no cell beyond 2x the
                          nearer band edge; every OUTSIDE carries a CAUSE
@@ -63,6 +65,13 @@ DD = os.path.join(REPO, 'dd_twin')
 BANDS = os.path.join(DD, 'parity', 'class_bands.txt')
 TABLE = os.path.join(DD, 'probes', 'class_table_report.txt')
 PIN = os.path.join(DD, 'aux', 'three_regime_pin.txt')
+# ⭐ D0 (dd-form charter §4, Phase N0, 2026-09-16): the long-run neutrality line. Its logic lives in ONE place,
+# check_lr_neutrality.py (own self-test), and is CALLED here, never restated. Paths are globals so this file's self-test can
+# point D0 at a clean fixture: without that, a live D0 failure would leak into every synthetic D1-D3 control.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_lr_neutrality as _lrn   # noqa: E402
+LR_REPORT = _lrn.REPORT
+LR_PIN = _lrn.PIN
 
 REGIMES = ('R0', 'MCE', 'HY')          # the twin's three; the table's PF column IS the MCE one
 COLKEY = {'R0': 'R0', 'MCE': 'PF', 'HY': 'HY'}
@@ -474,6 +483,20 @@ def main(argv):
         p('  + the class table was written at or after class_bands.txt, and every scored cell\'s')
         p('    printed band matches the live file. D2/D3 are readable.')
     p('  %d cell(s) parsed from the table.' % len(cells))
+    p('')
+
+    # ==================================================================== D0 LONG-RUN NEUTRALITY (KILL on NEW)
+    p('-' * 94)
+    p('D0 LONG-RUN NEUTRALITY -- the EXACT tier (dd-form charter §4): LR1 population, LR2 participation/hours/NAIRU/')
+    p('   efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.')
+    p('-' * 94)
+    d0_status, d0_lines, d0_kill, _, _ = _lrn.evaluate(LR_REPORT, LR_PIN)
+    for ln in d0_lines:
+        p(ln)
+    if d0_kill:
+        kills.append('D0')
+    elif d0_status in ('OPEN', 'BASELINE', 'NOT MEASURED'):
+        discl.append('D0 %s' % d0_status)
     p('')
 
     # ==================================================================== D1 SOLVES (KILL)
@@ -1014,6 +1037,7 @@ def main(argv):
     # ==================================================================== THE TOKEN
     p('=' * 94)
     lines = [
+        ('D0 long-run neutral',  d0_status),
         ('D1 solves',            'PASS' if d1ok else 'FAIL'),
         ('D2\' plausibility',    'NOT MEASURED' if stale else ('PASS' if d2p_ok else 'NOT MET')),   # R58: the exit test
         ('D3 class sign',        'NOT MEASURED' if stale else
@@ -1024,10 +1048,10 @@ def main(argv):
     ]
     for n, v in lines:
         p('  %-22s %s' % (n, v))
-    tok_all = all(v == 'PASS' for n, v in lines[:5])
+    tok_all = all(v == 'PASS' for n, v in lines[:6])   # D0-D5 (D0 added by the dd-form charter, 2026-09-16)
     p('')
     p('THREE-REGIME SCOREBOARD: %s' % (
-        ('EXIT CONDITION MET (R58) -- D1-D5 PASS; DISCLOSED: %s' % ('; '.join(discl) if discl else 'nothing')) if tok_all and
+        ('EXIT CONDITION MET (charter §13) -- D0-D5 PASS; DISCLOSED: %s' % ('; '.join(discl) if discl else 'nothing')) if tok_all and
         not kills else
         'KILL(S): %s' % '; '.join(kills) if kills else
         'NO KILL. OPEN: %s' % '; '.join(discl) if discl else 'NO KILL, NOTHING OPEN'))
@@ -1225,9 +1249,14 @@ def _live_open_refusals():
 
 def selftest():
     import tempfile, shutil, time, io, contextlib
-    global BANDS, TABLE, PIN, OUT
+    global BANDS, TABLE, PIN, OUT, LR_REPORT, LR_PIN
     keep = (BANDS, TABLE, PIN)
+    keep_lr = (LR_REPORT, LR_PIN)
     d = tempfile.mkdtemp(prefix='c3r_selftest_')
+    # D0 points at a CLEAN passing fixture for every D1-D3 control (its own controls live in check_lr_neutrality --selftest)
+    LR_REPORT = os.path.join(d, 'lr.txt'); LR_PIN = os.path.join(d, 'lrpin.txt')
+    open(LR_REPORT, 'w', encoding='utf-8').write(_lrn._syn([('LR1', 'syn', 'R0', 'AU_YER', 1.0, 0.02, 1.0, 1.0, 'PASS')]))
+    open(LR_PIN, 'w', encoding='utf-8').write('ROWS | 1\n')
     results = []
 
     def run(label, bands_txt, table_txt, pin_txt=None, expect_kill=None, expect_in=None):
@@ -1416,7 +1445,12 @@ def selftest():
         pin_txt=pin0 + 'EDGE2X | MCE | eps_i | consumption_pct\n', expect_kill=False,
         expect_in=['D2c TWIN-OWN', '0 INHERITED excluded'])
 
+    # C18 -- D0 is LIVE in the token: a NEW long-run failure KILLS the scoreboard (dd-form charter §4).
+    open(LR_REPORT, 'w', encoding='utf-8').write(_lrn._syn([('LR1', 'syn', 'R0', 'AU_YER', 1.0, 0.02, 0.5, 0.5, 'FAIL')]))
+    run('C18 a NEW long-run neutrality failure KILLS via D0', _SYN_BANDS, _syn_table(), pin_txt=pinbase,
+        expect_kill=True, expect_in=['NEW FAILURE LR1/syn/R0/AU_YER', 'D0 long-run neutral    FAIL'])
     BANDS, TABLE, PIN = keep
+    LR_REPORT, LR_PIN = keep_lr
     shutil.rmtree(d, ignore_errors=True)
     print('=' * 94)
     print('check_three_regime SELF-TEST -- can each kill be SEEN to fire, and only on its own cause?')

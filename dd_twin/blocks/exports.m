@@ -15,7 +15,7 @@ dbase.AU_X_tmp = log(dbase.AU_X);   % the O-target block is written in logs
 
 ok       = find(isfinite(dbase.AU_X.data) & isfinite(dbase.AU_WDR_L.data) ...
               & isfinite(dbase.AU_S_GAP.data) & isfinite(dbase.AU_YHAT_US.data) ...
-              & isfinite(dbase.AU_QNM_CYC.data) & isfinite(dbase.AU_QM_TREND.data) ...
+              & isfinite(dbase.AU_QNM_CYC.data) & isfinite(dbase.AU_QM_TREND.data) & isfinite(dbase.AU_ELS_L.data) ...   % ROW N1.2
               & isfinite(dbase.AU_RER_PQ_GAP.data));   % ROW 3.5: the competitiveness level's history (prices.m, pilot 7c)
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 
@@ -27,6 +27,8 @@ dynare('exports', 'nopreprocessoroutput', 'notime')
 % ---- PORT: production values READ from model_object.json (never typed) ---------------
 PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+M_.params(strcmp(M_.param_names, 'au_x_qm_leff')) = 1 - pprod('kappa_qk_m');   % ROW N1.2: READ, never typed (au_pac.mod:2456's (1-kappa_qk_m))
+assert(abs(M_.params(strcmp(M_.param_names, 'au_x_qm_leff')) - (1 - pprod('kappa_qk_m'))) < 1e-12, 'exports ROW N1.2: au_x_qm_leff not set');
 
 assert(pprod('psi_qm') == 0, 'exports: production psi_qm is nonzero — the commodity-gap leg of q_m_gap must be re-examined.');
 assert(pprod('beta_x') == 1, 'exports: production beta_x is not 1 — the world-demand elasticity map is void.');
@@ -119,6 +121,7 @@ fprintf(fid, 'is a growth-form ECM with no forward expectation and no growth-neu
 fprintf(fid, 'P58 wages class (R3 §5 amendment). The architecture kept here is production''s own.\n\n');
 
 fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
+fprintf(fid, '  %-24s = %+.10f   <- 1 - kappa_qk_m, the effective-labour leg of ln_QN_m (ROW N1.2, au_pac.mod:2456)\n', 'au_x_qm_leff', pval('au_x_qm_leff'));   % Check V tag (L100A)
 fprintf(fid, '  %-24s = %+.10f   <- b0_x  (EC speed on the log gap; the old NLS estimate was 0.0476)\n', 'au_ecm_pac_x', pval('au_ecm_pac_x'));
 fprintf(fid, '  %-24s = %+.10f   <- b1_x  on (dlog X(-1) - g_x/100)\n', 'au_x_pac_L1', pval('au_x_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]\n', 'au_x_us', pval('au_x_us'));

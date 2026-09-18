@@ -239,17 +239,40 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 % SO: the shipped configuration works, ONE named neighbour now works, and the per-run
 % fixed-point route at T = 200 still does not. Rules DECISION_RULE_P26/P27.md.
 res_carry = 'hosts';
+% ⭐ TWIN_RES_CARRY (2026-09-18, the principal's minimal check): a DIAGNOSTIC override, read HERE so every
+% caller -- R0, HY, and pf_exhibit_setup's MCE baseline (which calls twin_baseline(2*T) "at WHATEVER
+% twin_baseline's defaults now are") -- picks it up without threading opts through call sites. UNSET =>
+% 'hosts', the ruled default, byte-identical. Set to 'none' => the pure-model sensitivity that
+% FORECASTING_MODE.md names, which is what separates "the parked baseline gaps are add-factors BY
+% CONSTRUCTION" from "the model does not close".
+% ⚠ AN EXPLICIT opts.res_carry STILL WINS: a caller that ASKED for a convention must never be silently
+% overridden by the environment. That is why this sits ABOVE the isfield branch, not below it.
+envrc = getenv('TWIN_RES_CARRY');
+if ~isempty(envrc), res_carry = envrc; end
 if isfield(opts, 'res_carry')
     res_carry = opts.res_carry;
     assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all'})), ...
            'twin_baseline: opts.res_carry must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''');
 end
+assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all'})), ...
+       'twin_baseline: res_carry (incl. TWIN_RES_CARRY) must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''; got ''%s''', res_carry);
 res_decay = 1.0;
+% ⭐ TWIN_RES_DECAY (2026-09-18, the principal in session: "decay add factors to zero if u need them
+% for the solve"). Read HERE for the same reason as TWIN_RES_CARRY above -- every caller, including
+% pf_exhibit_setup's MCE baseline, picks it up with no call-site edit; an explicit opts.res_decay wins.
+% ⚠ THE DEFAULT 1.0 IS ITSELF A PRINCIPAL RULING (§1.-120, 2026-08-23). This override exists because
+% res_carry='none' will not solve at all in the forward regimes (ROW N1.5: pf_exhibit_setup's terminal
+% seed does not converge), so decaying the add-factors is the only route to a long run that is the PURE
+% MODEL while the LAUNCH is still data-consistent and inside the solver's basin.
+envrd = getenv('TWIN_RES_DECAY');
+if ~isempty(envrd), res_decay = str2double(envrd); end
 if isfield(opts, 'res_decay')
     res_decay = opts.res_decay;
     assert(isscalar(res_decay) && isfinite(res_decay) && res_decay >= 0 && res_decay <= 1, ...
            'twin_baseline: opts.res_decay must be a scalar in [0, 1]');
 end
+assert(isscalar(res_decay) && isfinite(res_decay) && res_decay >= 0 && res_decay <= 1, ...
+       'twin_baseline: res_decay (incl. TWIN_RES_DECAY) must be a scalar in [0, 1]; got %g', res_decay);
 % ⚠ 12 IS CHOSEN BY A RULE FIXED BEFORE ITS RUN (§1.-106 step A, rule DECISION_RULE_K.md): the
 % LARGEST trailing window that passes WALL T7, not the one with the smallest |mean|. Measured ladder
 % (res_window_probe_report.txt §1, res_carry = 'hosts', res_decay = 1.0): window 1 -> T7 -0.00749,
@@ -646,6 +669,17 @@ if opts.trend
         lvl = Xterm(last).data(j);
         assert(isfinite(lvl) && lvl > 0, 'twin_baseline: AU_REST_DEM terminal level must be positive to grow geometrically');
         X0(:, j) = lvl * exp((gder.AU_EFF_L + gder.AU_LSUP_L) * (1:T)');
+    end
+else
+    % ⭐ ROW N1.0 (2026-09-17, register §1.-459): THE TREND-OFF BASELINE'S DE-DRIFT RATES ARE ALIGNED WITH ITS FLAT DRIVERS.
+    % Every trend driver is held at its terminal value above, so the rate each de-drift subtracts must be ZERO. Before this row
+    % the three rate series kept their HISTORICAL constants (AU_G_QNM 0.75 %/q), the only code setting them being inside
+    % `if opts.trend`, and the demand gap AU_YHAT_NM_DEM drifted +1.0e-3/q on this baseline (+0.425 @Q400, scratch n10_drift.m):
+    % the adding-up defect §1.-220 names. Trend-ON is untouched (this branch runs only when opts.trend is false).
+    for rn = {'AU_G_QNM', 'AU_G_WORLD', 'AU_G_IAD'}
+        j = find(strcmp(exon, rn{1}), 1);
+        assert(~isempty(j), 'twin_baseline ROW N1.0: %s is not an exogenous of the joint model', rn{1});
+        X0(:, j) = 0;
     end
 end
 

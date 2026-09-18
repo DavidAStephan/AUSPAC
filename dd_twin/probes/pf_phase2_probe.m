@@ -80,6 +80,13 @@ allpass = true;
 % trend-OFF baseline (its own doctrine), and live cold solves are RAMPED
 % (pf_solve_ramp — a flat guess at T = 200 diverges under trend-ON, measured).
 T     = 200;                   % §1.-85: raised from 80; report window 1..T/2, horizon leg doubles to 400
+% ⚡ FAST BATTERY (2026-09-17, principal direction; memory project_fast_battery_design_2026_09_17): PF2_TIER=landing skips
+% ONLY the pinned HISTORICAL record sections -- the staged attribution (rows 1-5 on the trend-OFF seed, 40 % of this probe's
+% run time, measured by profile) with its row1==row2 self-check (a no-op BY CONSTRUCTION, see its own note), and the
+% REPORT-ONLY horizon ladder + continuation (retired as a wall at §1.-87). Every WALL (okA, R51 spiral state, okB/okBrel,
+% okFP, okC) and every line a consumer parses (PASS token, LEG C's 'worst relative difference' wall line, the p-table,
+% 'terminal-condition fixed point') is computed exactly as in the default RECORD tier. Unset/any other value = RECORD.
+PF2_LANDING = strcmp(getenv('PF2_TIER'), 'landing');
 T_ATT = 80;                    % the staged attribution's HISTORICAL horizons, pinned (the §1.-80/§1.-84 record)
 RELWALL = 1e-10;               % LEG B: worst residual relative to its own equation's scale
 
@@ -644,6 +651,10 @@ else
 end
 
 sres = cell(size(stages,1), 1);
+if PF2_LANDING
+    frep('  ⚡ STAGED ATTRIBUTION ROWS 1-5 AND THE ROW 1 == ROW 2 SELF-CHECK: SKIPPED (PF2_TIER=landing; the\n');
+    frep('    pinned historical record -- run the default RECORD tier to reproduce it). No wall is skipped.\n\n');
+else
 for s = 1:size(stages,1)
     o = stages{s,2};
     base = struct('tolmode', o.tolmode);
@@ -736,6 +747,7 @@ frep('  record that survives a units change. ⚠ "Row 5 must still read 8.137e-0
 frep('  RETIRED [superseded]: that was the tail-mode trend-off PESTARH vintage, which the\n');
 frep('  2026-08-30 structural mode already zeroed (BGP1: row 5 = row 4 = 1.003e-05) and\n');
 frep('  the 2026-08-31 trend-ON ruling re-records — row 5 now carries the LIVE PESTAR.\n\n');
+end   % PF2_LANDING (staged attribution)
 
 % ------------------- the full configuration at the RAISED horizon (§1.-85): T = 200/400
 % ⚠ RAMPED since §1.-88: the staged rows now live on the PINNED trend-OFF baseline, so
@@ -794,7 +806,12 @@ frep('held fixed at every horizon (§1.-70''s pinning doctrine on a boundary con
 % path pins nothing, and the own-rate classifier REFUSED it (correctly — three hosts with no sustained
 % drift there) when asked.
 tbl  = dPS.termpe_tbl;
+if PF2_LANDING   % the row-4 record's zero-terminal column comes from the skipped staged solve: printed NaN, labelled
+    tbl0 = struct('pe_T_zeroterm', num2cell(nan(numel(tbl),1)));
+    frep('  (PE_T-under-0 column is the row-4 RECORD: NaN under PF2_TIER=landing)\n');
+else
 [~, tbl0] = pf_termpe(binfo, sres{4}.ooT0.endo_simul, mlP, T_ATT, 'tail');   % the row-4 record, at ITS OWN horizon; zero-terminal column only
+end   % the row-4 record, at ITS OWN horizon; zero-terminal column only
 frep('  %-12s %-8s %-11s %-11s %-13s %-13s %s\n', 'host', 'ec', 'g (/q)', 'g_tail', 'PE* terminal', ...
      'PE_T under 0', '(1-ec)*beta  half-life q');
 for k = 1:numel(tbl)
@@ -1023,6 +1040,10 @@ frep('\n');
 % pair of horizons — and what it explicitly does NOT claim is that the dependence is zero.
 % ⚠ Widening 1e-3 to fit the measurement is forbidden. If the ladder is not monotone or not
 % geometric, LEG C FAILS and the forward numbers stay unusable; that is ITEM 3's debt.
+ladok = false; okLAD = false; resid = NaN; rho = NaN;   % defined for both tiers
+if PF2_LANDING
+    frep('THE HORIZON LADDER (REPORT-ONLY since §1.-87): SKIPPED (PF2_TIER=landing). LEG C above is the wall.\n');
+else
 LAD = [40 60 80 100 120 140 160];
 W   = 1:40;
 frep('THE HORIZON LADDER — REPORT-ONLY since §1.-87 (was a wall §1.-81..86; retired by the\n');
@@ -1086,6 +1107,7 @@ if ladok
     frep('  stalls recur (rungs 100 AND 180) and LEG C''s own form is the wall. The ladder\n');
     frep('  keeps running for the DISCLOSURE it produces.\n');
 end
+end   % PF2_LANDING (horizon ladder)
 % §1.-87 RULING 3: LEG C's G3 form is the SOLE wall; the ladder is report-only.
 % (Was: if ~okC && ~okLAD — the okC-OR-okLAD disjunction is retired with the wall.)
 if ~okC, allpass = false; end
@@ -1104,7 +1126,9 @@ frep('REPORT-ONLY — THE LADDER CONTINUED BEYOND T = 160 (no wall; scored again
 frep('pre-registered prediction from the blip attribution, pf_blip_report.txt):\n');
 XLAD  = 180:20:400;
 xirfs = cell(numel(XLAD),1); xok = false(numel(XLAD),1);
-if ladok && okB
+if PF2_LANDING
+    frep('  SKIPPED (PF2_TIER=landing; report-only)\n');
+elseif ladok && okB
     for r = 1:numel(XLAD)
         Th = XLAD(r);
         if Th == T

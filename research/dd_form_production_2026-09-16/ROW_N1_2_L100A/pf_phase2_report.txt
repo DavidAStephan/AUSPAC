@@ -1,0 +1,99 @@
+dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
+run stamp: 2026-09-16 23:17:32
+
+THE TRANSFORM, generated from the compiled backward model (never hand-written):
+  6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
+  beta = 0.9800, READ from dynare/aux/model_object.json (beta_pac), not typed
+
+  AU_HH_COR  ec au_ecm_pac_consumption   target AU_HH_TARGET       (6 backward expectation terms replaced)
+  AU_IB_M    ec au_ecm_pac_mining        target AU_IB_M_O          (2 backward expectation terms replaced)
+  AU_IB_NM   ec au_ecm_pac_binv          target AU_IB_NM_TARGET    (3 backward expectation terms replaced)
+  AU_IH      ec au_ecm_pac_ih            target AU_IH_TARGET       (3 backward expectation terms replaced)
+  AU_N       ec au_ecm_pac_n             target AU_N_TARGET        (3 backward expectation terms replaced)
+  AU_PQ_NM   ec au_ecm_pac_pq            target AU_PQ_TARGET       (3 backward expectation terms replaced)
+  R-B3(a) financial/FX extension ON: AU_I10Y_GAP = (1/40)*sum_{h=0}^{39} AU_I_GAP(+h) + res
+    (Form A, explicit leads; H READ from the block report; AU_S_GAP/AU_RKB_GAP read the
+    10y contemporaneously and are NOT rewritten; rule research/dd_twin_rb3a_2026-08-22/)
+  anchor override OFF: au_omega_pibar keeps production's 0.30 in the forward variant
+
+LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
+      435 endogenous (was 391 — one PE state per PAC host)
+      ⚠ maximum_lead = 1 is the PREPROCESSED lead: orig_maximum_endo_lead = 39, carried by 38
+      AUX_ENDO_LEAD auxiliaries (R-B3(a): 0 before the financial extension; their terminal
+      column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)
+
+      THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):
+        backward-only, dropped by the transform : 61 (each a Dynare auxiliary whose
+          only reader was a retired growth-neutrality term)
+        MCE-only                                : 105, of which PE states 6
+        ⚠ MCE-only and NOT a PE state           : 99 — these carried NO initial
+          condition at all under §1.-80's by-name map. Dynare numbers auxiliaries
+          by equation index and the transform adds ten equations, so the same object
+          has a different name in the two models. Reconstructed from the MCE model's
+          own generated dynamic_set_auxiliary_series (see pf_map_twin).
+        auxiliaries reconstructed               : 64 (59 new, 5 shared by name,
+          of which 0 had a DIFFERENT value under the MCE model's own definition —
+          a shared name is not a shared definition, so this is counted, not assumed)
+
+      dropped: AUX_DIFF_695 AUX_DIFF_LAG_685 AUX_DIFF_726 AUX_DIFF_LAG_731 AUX_DIFF_729 AUX_DIFF_744 
+               AUX_DIFF_946 AUX_DIFF_1062 AUX_DIFF_LAG_1067 AUX_DIFF_1086 AUX_DIFF_2343 AUX_DIFF_LAG_1138 
+               AUX_DIFF_1490 AUX_DIFF_1606 AUX_DIFF_LAG_1611 AUX_DIFF_1630 AUX_DIFF_1636 AUX_DIFF_1793 
+               AUX_DIFF_1909 AUX_DIFF_LAG_1914 AUX_DIFF_1986 AUX_DIFF_2109 AUX_DIFF_LAG_2114 AUX_DIFF_1114 
+               AUX_DIFF_2160 AUX_DIFF_LAG_2674 AUX_DIFF_2162 AUX_DIFF_2690 AUX_DIFF_2349 AUX_DIFF_LAG_2775 
+               AUX_DIFF_2789 AUX_DIFF_2420 AUX_DIFF_LAG_2950 AUX_DIFF_2337 AUX_DIFF_LAG_2874 AUX_DIFF_2883 
+               AUX_DIFF_387 AUX_DIFF_LAG_3027 AUX_DIFF_2929 AUX_DIFF_LAG_2983 AUX_DIFF_3626 AUX_DIFF_2809 
+               AUX_DIFF_390 AUX_DIFF_759 AUX_DIFF_3733 AUX_DIFF_3737 AUX_ENDO_LAG_259_1 AUX_ENDO_LAG_66_1 
+               AUX_ENDO_LAG_76_1 AUX_ENDO_LAG_268_1 AUX_ENDO_LAG_90_1 AUX_ENDO_LAG_93_1 AUX_ENDO_LAG_300_1 AUX_ENDO_LAG_100_1 
+               AUX_ENDO_LAG_144_1 AUX_ENDO_LAG_183_1 AUX_ENDO_LAG_236_1 AUX_EXO_LAG_1063_0 AUX_EXO_LAG_1070_0 AUX_EXO_LAG_1074_0 
+               AUX_EXO_LAG_1067_0 
+
+STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = 160) — PINNED at the
+historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the
+§1.-87 default flip must not silently re-baseline a pinned record): this table is
+the §1.-80/§1.-84 record. ⚠ ROW 5 RE-RECORDED 2026-08-31 (the principal's trend-ON
+terminal-PE authorization, §1.-225(3)): its termPE is now the LIVE trend-ON PESTAR —
+the trend-off PESTARH is underivable (negative control below); superseded vintages:
+tail-mode 8.137e-03 (§1.-85), structural-mode trend-off = 0 = row 4 (BGP1).
+⚠ SINCE §1.-95 ONLY THE **LEG C** COLUMN IS COMPARABLE TO THE PUBLISHED
+§1.-85 TABLE: rows 1-2 were statements about ABSOLUTE tolerances on units the §1.-94
+scale-hygiene pass replaced, so every row now runs the §1.-95 stopping rule and the
+abs-resid/wall/iter columns are NOT the published ones. Rows 1 and 2 must be
+IDENTICAL (correction #1 is what §1.-94/§1.-95 made unnecessary) — checked below.
+Published vintage: research/dd_twin_scale_hygiene_2026-08-22/before/probes/.
+  configuration (cumulative)      conv 2T   abs resid   wall dynatol rel resid   iter  LEG C hz  
+    (R4-4: hz gates on relres,                                                                    hz_ok = the
+     the §1.-95 correctness test)                                                                 OLD gate  
+
+LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 6.625e-11, absolute residual 1.455e-11 (ok = true, 3 iter),
+      CORRECTNESS relres = 1.231e-15 on AU_HH_YPOT @Q272 (wall 1e-10) : true
+      terminal-condition fixed point: absolute 1.455e-11 (ok = true), CORRECTNESS relres = 1.566e-15 (wall 1e-10) : true
+
+      PER-HOST CLASSIFICATION MARGIN (trend-ON; OWN-RATE classifier since row 4b-M5: distance
+      1.000 IS the GAP wall 0.45*au_pi_ss/100 on |gObs - gOwn|, spread 0.30 IS the sustained-
+      drift wall on the trend half; < 1 / < 0.30 accept, and a margin NEAR its wall from EITHER
+      side is TOO CLOSE TO CALL — a coin-flip on the last digit, not a finding):
+      host       trend half    gObs        gOwn        distance  spread  typed p   nearest  dist(typ) reading
+      AU_HH_COR  AU_HH_OCOR_L  +5.4972e-03 +5.5039e-03     0.002   0.035   -0.0101 REAL         0.022 unambiguous
+      AU_IB_M    AU_IB_M_O     +5.5601e-03 +5.5601e-03     0.000   0.001   -0.0000 REAL         0.000 unambiguous
+      AU_IB_NM   AU_IB_NM_O    +5.5675e-03 +5.5602e-03     0.003   0.000   +0.0012 REAL         0.003 unambiguous
+      AU_IH      AU_IH_O       +5.5414e-03 +5.5602e-03     0.007   0.000   -0.0030 REAL         0.007 unambiguous
+      AU_N       AU_N_O        +3.8101e-03 +3.8102e-03     0.000   0.000   -0.2800 REAL         0.622 unambiguous
+      AU_PQ_NM   AU_PQ_O       +6.2502e-03 +6.2500e-03     0.000   0.000   +0.1104 REAL         0.245 unambiguous
+      B-C2 the TYPED classifier (pre-4b-M5, mode 'typed') on the same path, REPORTED not used:
+        AU_HH_COR  gObs +5.4972e-03 -> REAL    distance 0.022 p -0.01007
+        AU_IB_M    gObs +5.5601e-03 -> REAL    distance 0.000 p -0.00000
+        AU_IB_NM   gObs +5.5675e-03 -> REAL    distance 0.003 p +0.00118
+        AU_IH      gObs +5.5414e-03 -> REAL    distance 0.007 p -0.00301
+        AU_N       gObs +3.8101e-03 -> REAL    distance 0.622 p -0.28001
+        AU_PQ_NM   gObs +6.2502e-03 -> REAL    distance 0.245 p +0.11040
+      CONTROLS on the own-rate classifier (synthetic drifts; S2, S3, S5, S7 MUST come back REFUSES):
+        S1  the L22B profile (typed classifier REFUSED it) with a stationary gap half -> CLASSIFIES at own rate 1.5180e-02, dist 0.000, spread 0.025 : 1
+        S2  the same with the gap half drifting 5e-3/q -> REFUSES on the GAP wall (dist 1.778), spread still ok : 1
+        S3  the 2026-08-30 spiral profile (1.124e-2 -> 1.528e-3) -> REFUSES on the SPREAD wall (spread 0.958 vs 0.30), gap wall ok : 1
+        S4  spread wall edge: a trend half at spread 0.29 -> CLASSIFIES (expected CLASSIFIES) : 1
+        S5  spread wall edge: a trend half at spread 0.31 -> REFUSES (expected REFUSES) : 1
+        S6  gap wall edge: gap drift at 0.95 of the wall -> CLASSIFIES (expected CLASSIFIES), dist 0.950 : 1
+        S7  gap wall edge: gap drift at 1.05 of the wall -> REFUSES (expected REFUSES), dist 1.050 : 1
+        S8  the LIVE walls are the pinned GAPW = 0.45*au_pi_ss/100 = 2.8125e-03 and SPRW = 0.30 : 1
+        OWN-RATE CLASSIFIER SELFTEST : true
+      tightest margin: AU_IH at distance 0.0067 (0.67 % of the wall)

@@ -1,0 +1,56 @@
+dd-twin exports — PRODUCTION'S GROWTH-FORM ECM, term for term (rule P64, R3); NOT a PAC host
+run stamp: 2026-09-17 12:47:28
+estimation range: target constant 1995Q1..2025Q4 (the only estimated object)
+
+WHY NOT A PAC HOST (exports.mod header): production's export equation (au_pac.mod:2967)
+is a growth-form ECM with no forward expectation and no growth-neutrality term — the
+P58 wages class (R3 §5 amendment). The architecture kept here is production's own.
+
+=== PORTED (READ from dynare/aux/model_object.json — never typed) ====
+  au_ecm_pac_x             = +0.3749000000   <- b0_x  (EC speed on the log gap; the old NLS estimate was 0.0476)
+  au_x_pac_L1              = +0.0979000000   <- b1_x  on (dlog X(-1) - g_x/100)
+  au_x_us                  = +0.0220000000   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]
+  au_x_fx                  = +0.1000000000   <- b3_x  on AU_S_GAP/100   [percent gap -> fraction]
+  au_x_ag_val              = +0.0405090000   <- w_x_ag_val  on AU_X_AG_USE (supply's port of dln_x_ag_use; ladder row 1.7 / T16, both FRACTION growth terms, no bridge)
+  au_g_x                   = +0.7500000000   <- g_x   (%/q; /100 in the fraction host)
+  au_w_x_res               = +0.5157880000   <- w_x_res on (AU_QNM_CYC + AU_QM_TREND); AU_QM_TREND is
+                              EXOGENOUS — a TREND DRIVER in twin_baseline's TRENDS list, drift
+                              DERIVED from its own history (rule P64 §4(2); the §1.-82/-84 class)
+  au_rho_qm                = +0.6352000000   <- rho_qm    (q_m_gap AR, :2282)
+  au_psi_qm                = +0.0000000000   <- psi_qm    (DEAD in production at 0; carried, not dropped)
+  au_psi_qm_wd             = +0.1987000000   <- psi_qm_wd on AU_YHAT_US(-1)/100
+  au_g_c                   = +0.7500000000   <- g_c
+  au_g_ib                  = +0.7500000000   <- g_ib
+  au_g_ih                  = +0.7500000000   <- g_ih
+  au_g_g                   = +0.7500000000   <- g_g
+  PORT LANDED (live values equal production's to 1e-12) : true
+
+derived (production arithmetic on READ values — the derivation is the tag):
+  au_x_wdr_eff             = +0.4842120000   = (1-w_x_res-w_x_ag)*beta_x + w_x_ag  [farm leg SUBSTITUTED
+                              to the world-demand trend at the same weight — PD-1 class]
+  au_x_qm_sr               = +0.5157880000   = chi_xsup*w_x_res*eta_xm  on diff(AU_QM_GAP)
+  au_x_xdd                 = +5.4417178415   = chi_xdd/(mn_xres_c*w_x)  on AU_XDD
+  au_xdd_c                 = +0.0067809500   = w_c*mn_iad_cnr
+  au_xdd_ib                = +0.0032295900   = w_ib*mn_iad_ib
+  au_xdd_ih                = +0.0011976000   = w_ih*mn_iad_ih
+  au_xdd_g                 = +0.0012340000   = w_gc*mn_iad_g
+  au_xdd_x                 = +0.0149255000   = chi_xddx*mn_iad_xoth*w_x
+
+estimated:
+  au_exp_tar_const         = +4.3394717423
+  au_x_o_drift             = +0.0089425004   (perceived law, standalone-only — not shipped)
+  au_x_o_ar_L1             = +0.0759845953   (perceived law, standalone-only — not shipped)
+
+imposed (disclosed):
+  au_gamma_x               = +0.3928000000   (ROW 3.5: production gamma_x, PORTED, on AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100 --
+                              production's competitiveness LEVEL; [superseded] gamma_x_w*AU_S_GAP proxy)
+
+SUBSTITUTED / ABSENT, disclosed: ln_Q_ag (farm capacity) rides the world-demand trend
+at w_x_ag (no farm block); the IG, k_dw_use, x_res_use and x_ag sub-terms of xdd_absm
+are absent (no series); production's eps_q_m has no twin counterpart, so AU_QM_GAP
+carries no residual — it is still DRIVEN (by AU_YHAT_US, and by the commodity gap at
+production's compiled psi_qm = 0); it is not a deterministic path.
+The P64-RETIRED objects: pac_x, the h_pac_x mint, the GN correction, the perceived
+AU_S_GAP law, the AU_X_TARGET composite — production has none of them on this equation.
+
+EXPORTS BLOCK: PORTED
