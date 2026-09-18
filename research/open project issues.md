@@ -464,6 +464,25 @@ for the claim's CONSEQUENCE, not just for its wording.**
 > `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
 > kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
+### 1.-464 ⚖⭐⭐⭐ 2026-09-19: [dd-form production] ⚖ **PRINCIPAL RULING R69 — THE AUSTRALIAN PRODUCTIVITY SLOWDOWN IS THE TWIN's BALANCED GROWTH PATH. THE TYPED GROWTH CONSTANTS `au_g_*` MOVE TO THE RECENT-WINDOW TREND DRIFT (≈0.556 %/q), WHICH IS WHAT THE FORWARD TREND EXTRAPOLATION AND POTENTIAL ALREADY USE. THE UNCONDITIONAL BASELINE's DRIFT WAS THE INCONSISTENCY BETWEEN THE TWO, NOT AN ERROR IN EITHER.** Asked in session with the measurements below; answered **(A)**. Row `research/lean/ROW_N1.5.md`; evidence `research/dd_form_production_2026-09-16/N1_3_evidence/` (`derive_g_windows.m`, `quick_percomp_FIX.txt`). Opened by N1.6; discharges the economic half of **N1.0b**.
+
+📐 **The measurement that forced the question.** `au_g_* = 0.75` is **not** an unre-derived import of production's `g_y`: the twin's OWN full-sample trends give `g(AU_EFF_L) + g(AU_LSUP_L) = 0.37099 + 0.37474 = 0.74573`, within 0.004 %/q of it. But the forward extrapolation runs on a **recent window** — 80 q 0.56117, 60 q 0.54162, 40 q 0.54731 — and the simulated `AU_ELS_L` grows at **0.55602**. ⭐ The two eras differ because **`g(AU_EFF_L)` collapses from 0.31432 (120 q) to 0.14915 (60 q and below)** — the Australian labour-productivity slowdown — while `g(AU_LSUP_L)` is stable at ~0.39 throughout.
+
+⇒ `AU_K_DW_G`'s fixed point is `growth(AU_IH) − au_g_ih/100`, so it parks away from zero **iff the de-drifting constant and the trend extrapolation disagree**. They disagreed by 0.19 %/q, parking it at −0.0019114 (measured `AU_K_DW_USE` −0.001869), and that CONSTANT is added to the accumulating `AU_Q_NM_DEM_L` every quarter — **a linear drift by construction**, attribution 94 %.
+
+⚖ **R69, as ruled.** The slowdown is treated as the twin's BGP. `au_g_c/g/ib/ih/m/x/y` take the recent-window drift. ⭐ **The asymmetry that makes this the smaller change:** potential `AU_QN_NM_L` **already** grows at 0.55635 on the baseline, so the supply side had already adopted the post-slowdown rate; option (B) would have had to move the extrapolation, potential AND the constants together. ⛔ **What is NOT ruled:** any claim about Australian productivity beyond this model's BGP convention, and any re-estimation consequence — see the blast radius below.
+
+📐 **Measured effect of the fix** (`TWIN_G_TYPED`, an `M_.params` override at both `dynare()` call sites, per-component `g_j` as production does it):
+| @Q400 → @Q800 | `au_g_* = 0.75` | **ruled (≈0.556)** |
+|---|---|---|
+| `AU_K_DW_USE` | −0.001869 | **−0.000018** (100× smaller) |
+| `AU_YHAT_NM_DEM` | +0.0413 → +0.0591 **rising** | **+0.0287 → +0.0238 falling** |
+| `AU_YHAT_DW_GAP` | +0.0390 → +0.0562 **rising** | **+0.0279 → +0.0231 falling** |
+| `AU_U_GAP` | +0.333 → +0.425, heading to **+0.58** | **−0.0435 → −0.0684** |
+
+⚠ **The implementation must DERIVE, not type.** `au_g_*` are to be computed by the same routine that extends the trends, so the two can never diverge again — typing 0.556 would re-create exactly the defect this entry records, one window revision later.
+
+
 ### 1.-463 ⛔📐⭐⭐⭐ 2026-09-18: [dd-form production] ⛔ **ROW FB.2 IS REVERTED BEFORE IT COST A BATTERY, AND IT TAKES MY OWN DIAGNOSIS DOWN WITH IT. THE BATTERY IS NOT SLOW BECAUSE OF PACKAGING — `inner = 4` IS **4× SLOWER**, NOT FASTER. DYNARE'S PRINTED `time =` IS THE LINEAR SOLVE ONLY AND IS ~3 % OF WHAT A NEWTON ITERATION ACTUALLY COSTS (7 ms PRINTED vs **0.22 s MEASURED**), SO THE "22 MINUTES OF PER-INVOCATION OVERHEAD" WAS PER-STEP WORK MISATTRIBUTED TO THE CALL. 17,174 ITERATIONS × 0.22 s ≈ 63 min ≈ THE WHOLE 73-MINUTE BATTERY. THE ONLY LEVER LEFT IS FEWER NEWTON STEPS — BETTER WARM STARTS — WHICH RAISES FB.3's VALUE.** Row `research/lean/ROW_FB.2.md` (prereg + adjudication in one file); smoke `research/dd_form_production_2026-09-16/FB2_smoke/` (`fb2_smoke.m`, `fb2_cost.m`, two logs, two `.mat`). **No battery spent. No model change.** `dynare/` untouched; nothing committed.
 
 📐 **What opened it** (measured on `L104R`, 73 min): 10,350 `perfect_foresight_solver` invocations, 17,174 Newton iterations, and in the `pf` leg **7,505 of 7,839 calls carrying exactly ONE Newton step** — `pf_solve_pereq` sets `o.maxit = inner = 1` and disables Dynare's own convergence test (`o.tolrel = 1e-15`, "it must NEVER be satisfied") so the outer MATLAB loop can apply the §1.-117 per-equation stopping rule. The hypothesis: the rule needs a per-equation test *at all*, not one *between every step*, so `inner = 4` should cut invocations ~60 % at the price of ~3 extra Newton steps per rung.

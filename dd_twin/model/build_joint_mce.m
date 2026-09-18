@@ -135,11 +135,6 @@ auptxt = fileread(fullfile(root, '..', 'dynare', 'au_pac.mod'));
 tkr = regexp(auptxt, '(?m)^rho_pv_anchor\s*=\s*([0-9.eE+-]+)\s*;', 'tokens');
 assert(numel(tkr) == 1, 'build_joint_mce ROW 9.2: expected ONE rho_pv_anchor assignment in au_pac.mod, found %d', numel(tkr));
 rho_pv_anchor = str2double(tkr{1}{1});
-% ROW N1.4: production's consol decay, READ from its single assignment (never typed), same idiom as rho_pv_anchor above.
-tkk = regexp(auptxt, '(?m)^kappa_10\s*=\s*([0-9.eE+-]+)\s*;', 'tokens');
-assert(numel(tkk) == 1, 'build_joint_mce ROW N1.4: expected ONE kappa_10 assignment in au_pac.mod, found %d', numel(tkk));
-kappa_10 = str2double(tkk{1}{1});
-assert(isscalar(kappa_10) && kappa_10 > 0 && kappa_10 < 1, 'build_joint_mce ROW N1.4: kappa_10 not read');
 
 txt   = fileread(src);
 lines = strsplit(txt, newline);
@@ -250,43 +245,16 @@ if opts.fin
     hit = find(~cellfun(@isempty, regexp(lines, pat, 'once')));
     assert(numel(hit) == 1, ...
         'build_joint_mce: expected exactly one perceived-law AU_I10Y_GAP equation, found %d — the block shape has moved', numel(hit));
-    % ROW N1.4: the identity is no longer REWRITTEN, so `has_tp` stops being a switch and becomes the
-    % ASSERTION row 7.6 earned. The premium is a SEPARATE additive term in production's own
-    % `i_10y_eh = pv_i + tp + cp_gap` and is VAR/exogenous in all three regimes (device C). When an
-    % earlier rewrite dropped it, the L50A class table read +0.0000 on EVERY HY eps_tp leg -- a silently
-    % disabled arm. Nothing rewrites it away now, and this refuses to build if it ever goes missing.
     has_tp = ~isempty(regexp(lines{hit}, 'AU_TP_GAP', 'once'));
-    assert(has_tp, ['build_joint_mce ROW N1.4: the AU_I10Y_GAP identity has lost +AU_TP_GAP -- ' ...
-                    'the eps_tp arm would read 0.0000 in every FIN-ON regime (row 7.6, battery L50A)']);
-    % ⭐⭐⭐ ROW N1.4 (2026-09-18): THE FORWARD 10-Y IS A CONSOL, NOT A 40-TERM AVERAGE.
-    % Production writes it `pv_i = (1-kappa_10)*(i_au - pv_anchor_i) + kappa_10*pv_i(+1)`
-    % (au_pac.mod:2827, kappa_10 = 0.97) and the repo's ECB-(RE)BASE note records that form as
-    % WP2965 Eqs 1-2's "console 10y bond" -- so production's pv_i was BUILT to match ECB-(RE)BASE.
-    % Form A's own rationale was sound as a TRANSFORMATION (it replaced a PERCEIVED policy law with
-    % the model-consistent path, keeping the shape) but the shape it kept was never the ECB-MC shape,
-    % and the same build already writes AU_PV_I_UIP as a consol (row 9.2) -- the model disagreed with
-    % itself. ⭐ The identity AU_I10Y_GAP = AU_PV_I + AU_TP_GAP + res_AU_I10Y is LEFT ALONE: it is
-    % already production's `i_10y_eh = pv_i + tp + cp_gap`, so only the PV underneath it switches,
-    % exactly as production's `@#if PVMODE_i` branch does.
-    % ⭐ WHY CYCLE-ANCHORED: AU_I_AU = AU_I_GAP + AU_IBAR (consumption_joint.mod:2208). With the gap
-    % parked at g and AU_IBAR at b, the anchor -> g and the driver -> (g + b - au_iss_dom) - g, so the
-    % consol's fixed point is AU_PV_I = AU_IBAR - au_iss_dom -- EXACTLY the 1.000000000000*(AU_IBAR(-1)
-    % - au_iss_dom) term the R0 belief literal carries (:2244). The two regimes keep the same long-run
-    % map, which is production's stated reason for the form.
-    % UNITS: AU_I_GAP / AU_IBAR / AU_I_AU / AU_PV_I / AU_TP_GAP / AU_I10Y_GAP are ALL percent-per-quarter,
-    % so this change carries NO /100 bridge; the x4 to annualised pp stays a REPORTING bridge.
-    % COST: Dynare expands leads > 1 into auxiliaries, so Form A's 39 leads were 39 of the model's 66
-    % aux variables -- ~17 % of every forward solve's memory and time, stacked cost being quadratic in endo.
-    fin.eq = sprintf('\tAU_PV_I =  (1-%.16g)*((AU_I_AU-au_iss_dom)-AU_PV_ANCHOR_I)+%.16g*AU_PV_I(+1);', kappa_10, kappa_10);
-    pvi = find(~cellfun(@isempty, regexp(lines, '^\s*AU_PV_I\s*=.*;\s*$', 'once')));
-    assert(numel(pvi) == 1, 'build_joint_mce ROW N1.4: expected exactly one AU_PV_I equation, found %d', numel(pvi));
-    lines{pvi} = fin.eq;
-    fin.line = pvi;
-    assert(~contains(fin.eq, 'AU_BS_'), 'build_joint_mce ROW N1.4: the belief-state literal survived the rewrite');
-    % the anchor state joins the FIN-ON newvars beside row 9.2's UIP anchor (appended below).
-    fin.pvivars = {'AU_PV_ANCHOR_I'};
-    fin.pvieqs  = {sprintf(['\t[blockname='''',name=''AU_PV_ANCHOR_I'']\n\tAU_PV_ANCHOR_I =  %.16g*AU_PV_ANCHOR_I(-1)' ...
-                            '+(1-%.16g)*AU_I_GAP;\n'], rho_pv_anchor, rho_pv_anchor)};
+    terms = cell(1, fin.H);
+    terms{1} = 'AU_I_GAP';
+    for h = 1:fin.H-1, terms{h+1} = sprintf('AU_I_GAP(+%d)', h); end
+    tptail = '';
+    if has_tp, tptail = '+AU_TP_GAP'; end
+    fin.eq = sprintf('\tAU_I10Y_GAP =  (1/%d)*(%s)%s+res_AU_I10Y;', fin.H, strjoin(terms, '+'), tptail);
+    lines{hit} = fin.eq;
+    fin.line = hit;
+    assert(~contains(fin.eq, 'au_i10y_'), 'build_joint_mce: the perceived EH weights survived the rewrite');
     % ⭐⭐ ROW 9.2 (2026-09-14, register §1.-425): THE FORWARD UIP PV in every FIN-ON build -- production's own REGIME=2 branch
     % (au_pac.mod:2866-2868), which is WP2965 Eq 10's one-period UIP jumper solved forward. The belief-state literal (row 8.4) stays
     % the R0 law; here it is REPLACED, never summed with. Premium stays res_AU_S_GAP, foreign block exogenous (device C).
@@ -316,12 +284,6 @@ end
 if fin.on && isfield(fin, 'uipvars')
     newvars = [newvars(:); fin.uipvars(:)];
     neweqs  = [neweqs(:);  fin.uipeqs(:)];
-    nrw     = numel(newvars);
-end
-% ROW N1.4: the consol's cycle anchor, on the same footing as row 9.2's UIP anchor.
-if fin.on && isfield(fin, 'pvivars')
-    newvars = [newvars(:); fin.pvivars(:)];
-    neweqs  = [neweqs(:);  fin.pvieqs(:)];
     nrw     = numel(newvars);
 end
 % ---- ROW 10.2 (2026-09-14): WAGE-SLACK PV FORWARD in 'mce' mode -- production REGIME=1's pv_u_gap_mce (au_pac.mod:2701-2703).
@@ -435,7 +397,7 @@ if numel(stk) >= 2
 else
     producer_name = 'base/command-line';
 end
-form_tag = 'fin-OFF'; if fin.on, form_tag = 'Form-C'; end   % ROW N1.4: Form-C = the CONSOL 10-y (production / ECB-(RE)BASE); Form-A was the retired 40-quarter average
+form_tag = 'fin-OFF'; if fin.on, form_tag = 'Form-A'; end
 if ~pac_on, form_tag = 'Hybrid'; end     % ROW 4c-H1: Form A + PAC rewrite SKIPPED
 anchor_tag = 'off'; if opts.anchor, anchor_tag = 'on'; end
 sidecar_path = [dst(1:end-4) '.PRODUCER.txt'];  % ROW 4c-H1: the sidecar follows the file
@@ -461,7 +423,7 @@ if ~pac_on
     fprintf(['build_joint_mce: HYBRID mode=%s pac_on=%d — Form-A 10y (H=%d quarters) + the m=1 ' ...
              'PAC rewrite SKIPPED (hosts stay backward), file=%s\n'], opts.mode, pac_on, fin.H, dst);
 elseif fin.on
-    fprintf('build_joint_mce: R-B3(a) ON — AU_PV_I rewritten to production''s CONSOL, kappa_10 = %.16g (Form C; ROW N1.4 retires the %d-quarter average)\n', kappa_10, fin.H);
+    fprintf('build_joint_mce: R-B3(a) ON — AU_I10Y_GAP rewritten to the model-consistent %d-quarter EH average (Form A)\n', fin.H);
 else
     fprintf('build_joint_mce: R-B3(a) OFF — the 10y keeps its perceived-law EH weights\n');
 end

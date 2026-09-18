@@ -313,3 +313,17 @@ eight as EXPECTED, or license landing N1.1 with them open. **N1.1 stays BLOCKED.
 ⭐ **Acceptance test for N2's slow-mode row, set by the measurement, not by the floor:** the Q200/Q400 ratio must FALL on the `eps_s`
 arm (record 0.86–0.87 on `AU_K`/`AU_KB_NM`, half-life ≈ 1000 quarters). A `dev@T` under the floor at a 1000-quarter half-life is an
 accident of the horizon, not neutrality, and is not a pass for this row.
+
+# v8 — 2026-09-19, R69 (register §1.-464)
+
+## R69 — THE PRODUCTIVITY SLOWDOWN IS THE TWIN's BGP; `au_g_*` FOLLOW THE TREND EXTRAPOLATION
+PRINCIPAL RULING, asked in session with the measurements. The typed growth constants `au_g_c/g/ib/ih/m/x/y` take the **recent-window
+trend drift** (≈0.556 %/q), the rate the forward trend extrapolation and potential `AU_QN_NM_L` (0.55635) already use — not the
+full-sample 0.74573 that matches production's `g_y`. ⭐ The baseline's linear drift was the **inconsistency** between the constant and
+the extrapolation, not an error in either: `AU_K_DW_G` parks at `growth(AU_IH) − au_g_ih/100` and that constant is then added to an
+accumulating level every quarter.
+
+⚠ **DERIVE, NEVER TYPE.** `au_g_*` must be computed by the same routine that extends the trends. Typing a number re-creates this
+defect at the next window revision.
+⛔ R69 rules the model's BGP convention only. It is not a forecast of Australian productivity, and it does not by itself authorise
+any re-estimation its blast radius may imply.

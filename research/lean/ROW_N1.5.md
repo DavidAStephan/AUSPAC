@@ -288,3 +288,51 @@ on potential, so the trend terms cancel *exactly by construction* — that part 
 building it showed fix (A) would have made the drift **13× worse and negative** (−5.878e-04 vs +4.459e-05). The weight difference
 governs only the *sensitivity* to `AU_G_QNM`, not the drift itself. **The principal said "build A"; A was not built, because it was
 wrong.**
+
+---
+
+# ⛔ STEP 2 CORRECTS THE FIX'S RATIONALE: `au_g_* = 0.75` IS NOT WRONG. THE CONSTANT AND THE EXTRAPOLATION ARE FROM DIFFERENT ERAS.
+
+I set out to *derive* `au_g_y` from the twin's own trends rather than use my fitted 0.5564, expecting to confirm that 0.75 was
+production's constant carried over unexamined. **The data says otherwise.**
+
+## The twin's own trend history gives 0.75
+```
+g(AU_EFF_L)  full sample = 0.37099 %/q        production: g_prod = 0.40
+g(AU_LSUP_L) full sample = 0.37474 %/q        production: g_pop  = 0.35
+                    SUM  = 0.74573 %/q        production: g_y    = 0.75
+```
+⇒ **`au_g_* = 0.75` is CORRECT for the twin's own full-sample trend data**, to within 0.004 %/q. It was never an unre-derived import.
+
+## But the forward extrapolation uses a RECENT window
+| window (quarters) | g(EFF) | g(LSUP) | sum |
+|---|---|---|---|
+| FULL | 0.37099 | 0.37474 | **0.74573** |
+| 120 | 0.31432 | 0.38023 | 0.69455 |
+| 80 | 0.15772 | 0.40345 | **0.56117** |
+| 60 | 0.14915 | 0.39247 | 0.54162 |
+| 40 | 0.14915 | 0.39817 | 0.54731 |
+| 8 | 0.14915 | 0.42382 | 0.57297 |
+
+**The simulated `AU_ELS_L` grows at 0.55602 — squarely inside the recent-window range.** `FORECASTING_MODE.md` says trends are
+extended "at their own measured historical drift", and that drift is computed on a recent window.
+
+⭐ **And the reason the two eras differ is economic, not numerical: `g(EFF)` collapses from 0.31432 (120 q) to 0.14915 (60 q and
+below)** — Australia's labour-productivity slowdown. `g(LSUP)` is stable at ~0.39–0.40 throughout. So the typed constant embeds
+**pre-slowdown** productivity growth while the forward path extrapolates **post-slowdown** productivity.
+
+## ⇒ The drift comes from the INCONSISTENCY, not from either number being wrong
+`AU_K_DW_G`'s fixed point is `growth(AU_IH) − au_g_ih/100`. It parks away from zero **iff the de-drifting constant and the trend
+extrapolation disagree** — which they do, by 0.19 %/q. **Either of two fixes closes it, and they are different economic assumptions:**
+
+- **(A) Set `au_g_* ≈ 0.556`, the recent-window drift** — treats the productivity slowdown as the twin's BGP. This is what my
+  `TWIN_G_TYPED` test did, and it works: `AU_U_GAP` +0.425-and-climbing → −0.068, demand and dwelling gaps decay.
+- **(B) Extrapolate the trends at the full-sample 0.746** — treats the slowdown as temporary and productivity as reverting.
+
+⚖ **This is a PRINCIPAL question, not mine to rule.** It is a forecast of Australian productivity growth, and CLAUDE.md's coefficient
+policy ("impose theory targets, estimate speeds, calibrate only where unidentified — and disclose") does not settle which era is the
+balanced growth path. ⚠ Whichever is chosen, **the same rate must be used in both places**, and that consistency is the actual fix.
+
+⭐ Note that (A) is not merely the convenient choice: the twin's potential `AU_QN_NM_L` already grows at 0.55635 on the baseline, so
+the *supply side* has already adopted the post-slowdown rate. Under (B) the trend extrapolation, potential and the typed constants
+would all have to move together — a much larger change than (A).
