@@ -20,7 +20,8 @@ function [g_bgp, det] = twin_bgp_rate(dbase_in, eff_regime)
 %   AU_EFF_L under eff_regime 'rba' -> G_PROD_RBA = 0.175/100, IMPOSED
 %
 %   dbase_in    a dseries to use, or [] to load dd_twin/data/dbase_updated.mat itself
-%   eff_regime  'rba' (default) | 'derived'
+%   eff_regime  the efficiency convention. DEFAULT 'rba' (the RBA assumption, IMPOSED).
+%               Pass the alternative explicitly to read AU_EFF_L's own history instead.
 %   g_bgp       %/q, = 100*(g_EFF + g_LSUP)
 %   det         the pieces, so a report can state them rather than retype them
 

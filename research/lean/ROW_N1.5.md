@@ -416,3 +416,49 @@ production and are why this survived), and find the mint path that emits `au_g_y
 
 ⛔ **NOT attempted in this session.** The foundation is committed and verified; the wiring touches the generated-source pipeline in
 three different mechanisms and would leave the tree half-modified if interrupted.
+
+## N1.0b ATTEMPT 3 (WIRING) — REVERTED. THE SCOPE IS 12+ SEAM SITES, NOT 7, AND `aggregate()` SAID SO.
+`apply_N1_0b_wire.py` pointed 8 anchors across 5 builders at `twin_bgp_rate()`, round-tripping byte-exactly, lint clean, and the
+derived rate DID land (`STEP L1 business_inv: au_g_ib 0.5526 %/q`). The pilot then aborted at step 7:
+```
+Error using aggregate: More than one assigment for parameter au_g_ih with different values
+(see cherrypicked files in .../estimation/fiscal and .../estimation/exports)
+```
+⭐ **A correct guard.** `aggregate()` refuses a parameter assigned by two blocks with different values — the "cannot silently
+diverge" property `financial.mod:267` describes. It caught that `fiscal` also assigns `au_g_ih`, from a site I had not mapped.
+
+### The true scope, enumerated afterwards
+| block | assigns |
+|---|---|
+| `exports` | `au_g_x, au_g_c, au_g_ib, au_g_ih, au_g_g` |
+| `supply` | **all seven** |
+| `fiscal` | `au_g_y, au_g_g, au_g_ib, au_g_ih, au_g_c` |
+| `business_inv` / `imports` | `au_g_ib` / `au_g_m` |
+
+and the ports are **bulk loops over name lists**, not direct calls — `supply.m:83` (`m5names`, 50+ parameters), `fiscal.m:36-37`,
+`fiscal.m:241`, `fiscal.m:719`, `mining.m:30` — each closing with a **worst-diff faithfulness assert** that the twin landed
+production's value. My 7-site map missed them because the names sit inside cell arrays.
+
+⇒ **R69(A) is not a parameter change. It is a structural change to the twin's production-seam layer**: carving per-name exceptions
+into ~12 bulk ports and re-basing each one's faithfulness assert. That is fighting the design at every site.
+
+### ⛔ AND IT DAMAGED UNTRACKED STATE — the lesson worth keeping
+`.gitignore:309` ignores `dd_twin/**/*.mat`, so **`dbase_updated.mat` is not in git**. The aborted pilot rewrote it with the wiring
+half-applied; `git checkout` restored every tracked file and could not touch it, and **Check H and Check U failed on the
+inconsistency**. Recovered by re-running the pilot on the reverted tree (PILOT GATE: ALL PASS). ⚠ **Running a build with a
+half-mapped change can corrupt state git cannot restore** — the same class CLAUDE.md names for the production `.mat` files.
+
+### Final state
+Tree restored to HEAD; guard sweep back to the session baseline — Check Z 55 and Check Q 30/3/0 (both pre-existing disclosures),
+**H / O / MF / U / W all PASS**. One fix kept: `twin_bgp_rate.m`'s docstring tripped Check U's S2 (`'rba' (default) | 'derived'`
+read as declaring `derived` against a live `rba`); reworded, U back to PASS. `twin_bgp_rate.m` itself stays — it is verified and it
+is the foundation either option needs.
+
+### ⚖ FOR THE PRINCIPAL: the implementation costs make the original fork worth re-reading
+| | economics | implementation |
+|---|---|---|
+| **(A)** `au_g_* → 0.556` | the slowdown IS the BGP; potential already grows at 0.5564 | **~12 seam exceptions**, each weakening a faithfulness assert |
+| **(B)** extrapolate at 0.746 | productivity reverts to its full-sample drift; matches production AND the typed constants | **`eff_regime` `'rba'` → `'derived'`** in `twin_baseline` — one line, yielding a derived rate of 0.7324 %/q (the live compiled `au_g_y` is 0.75 and would be left alone) |
+
+⚠ (B) is not free: it moves potential's growth too, so the whole supply side shifts, and it overrides a deliberate RBA assumption.
+But it is one place against twelve, and it does not fight the "port from production, assert equality" invariant the twin is built on.
