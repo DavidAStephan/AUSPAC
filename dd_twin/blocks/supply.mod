@@ -177,6 +177,24 @@ AU_G_IAD
 // History ≡ production's g_qnm = 0.75 (the same constant build_dbase's QDEM recursion
 // uses — paired, seam-asserted in supply.m WITH the one-rate premise assert); the
 // projection carries g_y* under twin_baseline's qnm_dedrift_mode.
+// ⭐⭐ ROW N1.0b / R69 (register §1.-465) BROADENED ITS ROLE, and the name is now narrower than
+// the object. It is THE TWIN'S ONE GROWTH RATE for every de-drift whose HISTORY IS HAND-BUILT IN
+// build_dbase.m AT PRODUCTION'S CONSTANT — since 2026-09-19 seven identities, not just the demand
+// one, and the test for membership is exactly that (not "every de-drift"):
+//   supply.mod   AU_K_DW_G   AU_YHAT_DOM   AU_HD_GAP   AU_Q_NM_DEM_L
+//   exports.mod  AU_XDD
+//   fiscal.mod   AU_K_G_G  AU_K_G_L  AU_QN_G_L  (and the B_F/B_G/B_H flow de-drifts, T4)
+// ⛔ NOT AU_W_G_GAP / AU_W_G_RES, and the exclusion is MEASURED, not stylistic. Their history is
+// built in fiscal.m FROM the parameter, so it follows au_g_y automatically — they never had the
+// two-era problem. Put on this varexo, their erosion factor CHANGES VALUE AT THE LAUNCH DATE inside
+// a forward-looking wealth accumulator and MCE's terminal seed stopped converging at T=200.
+// ⛔ CONSEQUENCE WORTH KNOWING BEFORE YOU TOUCH `qnm_dedrift_mode`: that option now governs the
+// dwelling accumulator and the public-capital chain as well as the demand identity. Its 'bgp'
+// default is the ruled setting; anything else is a joint sensitivity across all of them.
+// ⛔ WHY A VAREXO AND NOT au_g_*: ONE CONSTANT CANNOT SERVE A 0.75-HISTORY AND A ~0.556 PROJECTION
+// (the S1/AU_G_WORLD class, stated for g_iad at :262). R69 moved au_g_* to the twin's own BGP, so
+// the constants stopped being able to do the history half — measured as nine residual-free
+// identities breaking by exactly the 0.197382 %/q difference (§1.-465).
 AU_G_QNM
 res_AU_KB
 res_AU_KH
@@ -265,6 +283,13 @@ au_chi_wdrcap
 // its one reader was AU_Q_NM_DEM_L's READD, which now shares the identity's ONE rate. The
 // other g_j stay: their remaining readers are host anchors, fiscal relative pairings and
 // accumulation/discount constants (the prereg's STAY rows), not the identity.
+// ⭐ [superseded 2026-09-19, ROW N1.0b / R69, register §1.-465] The STAY set is SMALLER than that
+// sentence says. Nine further identity de-drifts moved onto AU_G_QNM — the ones whose HISTORY is
+// hand-built at production's constant (listed at the AU_G_QNM declaration above). What genuinely
+// STAYS on these constants: the estimated PAC/ECM host anchors (every one carries a res_*), the
+// relative pairings (au_g_g - au_g_y), and the identities whose history the block builders rebuild
+// from pval and which therefore follow the parameter automatically. Those constants now carry the
+// twin's OWN BGP, not production's 0.75.
 au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m
 // M6 STAGE 8b TRANCHE 1 -- READ from production's kappa_qh by supply.m
 au_kappa_qh
@@ -415,7 +440,11 @@ model;
   [name='AU_HD_GAP']
   // ladder row 1.5 / T9 (2026-09-02): DEVIATIONS from the two drifts, so the SS is 0 as production's
   // hd_gap (au_pac.mod:2533) is; build_dbase.m builds the history identically (Check H is the wall).
-  AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1) + (diff(AU_POP_L) - au_g_pop/100) - (diff(log(AU_KH)) - au_g_ih/100) + res_AU_HD_GAP;
+  // ROW N1.0b / R69 (register §1.-465): the DWELLING leg de-drifts by the varexo AU_G_QNM, whose
+  // history is production's rate — the same constant build_dbase.m:670 built this history with, so
+  // WALL 12 inverts to machine zero at any value of au_g_*. ⛔ au_g_pop STAYS: trend population is
+  // a different object with its own source (supply_calib), not one of R69's seven.
+  AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1) + (diff(AU_POP_L) - au_g_pop/100) - (diff(log(AU_KH)) - AU_G_QNM/100) + res_AU_HD_GAP;
 
   // ---- trend labour input, WITH THE NAIRU CARRIED AS A LIVE FACTOR. AU_NSUP_L and
   // AU_LSUP_L are trend labour supply in heads and in hours EXCLUDING the (1 - u*/100)
@@ -1034,9 +1063,17 @@ model;
   // driver's §6 trap 6 exactly: a block-wide common factor looks like a per-state signal.
 
   // [A] dwelling capital accumulator (au_pac.mod:2525). Needs dln_ih ALONE.
+  // ⭐⭐ ROW N1.0b / R69 (register §1.-465): the de-drift is the varexo AU_G_QNM, not au_g_*.
+  // THIS EQUATION IS WHERE THE BASELINE'S NON-CLOSURE LIVED. Its AR coefficient and its loading
+  // sum to 1, so its fixed point is `growth(AU_IH) - de-drift`, and a de-drift that disagrees with
+  // what AU_IH actually grows at parks it off zero forever — that CONSTANT then enters the
+  // accumulating AU_Q_NM_DEM_L every quarter, a linear drift by construction (N1.6, 94 % attributed).
+  // ⛔ IT NEEDS BOTH ERAS AND A PARAMETER CANNOT GIVE THEM: build_dbase.m builds this history at
+  // production's rate (0.75, what the data actually did) and the projection must de-drift at the
+  // twin's own BGP (~0.553, what the trends are extended at). AU_G_QNM carries exactly that split.
   [name='AU_K_DW_G']
-  AU_K_DW_G = (1 - au_delta_h - au_g_y/100)*AU_K_DW_G(-1)
-            + (au_delta_h + au_g_y/100)*(diff(log(AU_IH)) - au_g_ih/100);
+  AU_K_DW_G = (1 - au_delta_h - AU_G_QNM/100)*AU_K_DW_G(-1)
+            + (au_delta_h + AU_G_QNM/100)*(diff(log(AU_IH)) - AU_G_QNM/100);
 
   // [B] ...and its utilisation form (au_pac.mod:2527). ⭑ THE LOOP CLOSES HERE.
   [name='AU_K_DW_USE']
@@ -1234,14 +1271,19 @@ model;
   // full w_gi, because building a school is a purchase from the construction industry.
   // Same asymmetry SCOPING_M5_STEP_B.md §4.2 measured on m_g = 0.3109 vs m_gi = 0.6866.
   // ⭑ AU_IG is M5 STEP B+C's; before it this equation could not be written either.
+  // ⭐⭐ ROW N1.0b / R69 (register §1.-465): every de-drift here is the varexo AU_G_QNM, not the
+  // au_g_* constants. This is a GAP object and its zero point is the de-drift: measured over
+  // 1994Q1-2026Q1 its history mean is -0.000453 at production's 0.75 and would be +0.001293 at the
+  // twin's BGP — +0.175 pp of permanent bias in an object that is also a PAC regressor. The history
+  // keeps production's rate (build_dbase.m:1139 builds it there) and the projection takes the BGP.
   [name='AU_YHAT_DOM']
-  AU_YHAT_DOM = au_w_c*(AU_DLN_C - au_g_c/100)
-              + au_w_ib*(diff(log(AU_IB)) - au_g_ib/100)
-              + au_w_ih*(diff(log(AU_IH)) - au_g_ih/100)
-              + (1 - au_w_nm_g)*au_w_gc*(diff(log(AU_G)) - au_g_g/100)
-              + au_w_gi*(diff(log(AU_IG)) - au_g_g/100)
-              + au_w_x*(diff(log(AU_X)) - au_g_x/100)
-              - au_w_m*(diff(log(AU_M)) - au_g_m/100)
+  AU_YHAT_DOM = au_w_c*(AU_DLN_C - AU_G_QNM/100)
+              + au_w_ib*(diff(log(AU_IB)) - AU_G_QNM/100)
+              + au_w_ih*(diff(log(AU_IH)) - AU_G_QNM/100)
+              + (1 - au_w_nm_g)*au_w_gc*(diff(log(AU_G)) - AU_G_QNM/100)
+              + au_w_gi*(diff(log(AU_IG)) - AU_G_QNM/100)
+              + au_w_x*(diff(log(AU_X)) - AU_G_QNM/100)
+              - au_w_m*(diff(log(AU_M)) - AU_G_QNM/100)
               + (AU_IV_GAP - AU_IV_GAP(-1))
               + (AU_IV_AG  - AU_IV_AG(-1))
               + (AU_IV_M   - AU_IV_M(-1));

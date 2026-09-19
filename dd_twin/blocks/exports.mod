@@ -80,6 +80,12 @@ AU_IB_M
 AU_IB_NM
 AU_IH
 AU_G
+// ---- ROW N1.0b / R69 (register §1.-465): the twin's ONE growth rate (declared and built at S10
+// in supply/build_dbase — a cross-block read here, resolved by the joint model exactly as
+// AU_QNM_CYC above). AU_XDD's de-drifts read it so the HISTORY keeps production's rate, which is
+// the constant build_dbase.m:966 built AU_XDD_BASE with, while the PROJECTION de-drifts at the
+// twin's own BGP. %/q; the /100 bridges stay visible in the equation.
+AU_G_QNM
 res_AU_X
 res_AU_X_O
 ;
@@ -168,12 +174,16 @@ model;
   // production's xdd_absm (:3120) — the PEER-B-residual crowd-out's absorption index — on
   // the twin's five components, deviation-form FRACTION growths (g's are %/q -> /100).
   // The IG, k_dw_use and x_res/x_ag sub-terms are absent (no series, disclosed).
+  // ROW N1.0b / R69 (register §1.-465): the five de-drifts are the varexo AU_G_QNM, not au_g_*.
+  // build_dbase.m:966-968 builds AU_XDD_BASE at production's constants, so a parameter carrying the
+  // twin's BGP put -5.4019e-05 into this residual-free identity — measured, and exactly
+  // -Sum(au_xdd)*Δg/100. The varexo keeps the history and moves only the projection.
   [name='AU_XDD']
-  AU_XDD = au_xdd_c*(AU_DLN_C - au_g_c/100)
-         + au_xdd_ib*(diff(log(AU_IB)) - au_g_ib/100)
-         + au_xdd_ih*(diff(log(AU_IH)) - au_g_ih/100)
-         + au_xdd_g*(diff(log(AU_G)) - au_g_g/100)
-         + au_xdd_x*(diff(log(AU_X)) - au_g_x/100);
+  AU_XDD = au_xdd_c*(AU_DLN_C - AU_G_QNM/100)
+         + au_xdd_ib*(diff(log(AU_IB)) - AU_G_QNM/100)
+         + au_xdd_ih*(diff(log(AU_IH)) - AU_G_QNM/100)
+         + au_xdd_g*(diff(log(AU_G)) - AU_G_QNM/100)
+         + au_xdd_x*(diff(log(AU_X)) - AU_G_QNM/100);
 
   // PRODUCTION'S EXPORT ECM (:2967), fraction/q. Not a PAC host: no pac_expectation, no
   // growth-neutrality correction — production has neither.

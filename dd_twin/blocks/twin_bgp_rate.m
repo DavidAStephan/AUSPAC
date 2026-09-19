@@ -15,6 +15,13 @@ function [g_bgp, det] = twin_bgp_rate(dbase_in, eff_regime)
 % that CONSTANT entered the accumulating `AU_Q_NM_DEM_L` every quarter — a linear drift by
 % construction, which is ROW N1.6's baseline non-closure. R69: DERIVE, NEVER TYPE.
 %
+% ⭐ ROW N1.0b (register §1.-465): "reproduces exactly" WAS FALSE UNTIL 2026-09-19 and is true
+% now. `twin_baseline` derived its trend drifts from `dbase_full`, which begins where the calibrated
+% residuals begin (1996Q4), not on this 1994Q1 slice — `AU_LSUP_L` 0.381016 there against 0.377618
+% here, so the projection ran at 0.556016 while this function returned 0.552618. `twin_baseline` now
+% derives from `dbase_trend` (the trends' own history) and ASSERTS the two agree after its
+% derivation loop, so the claim below is checked on every baseline rather than believed.
+%
 % It REPRODUCES `twin_baseline`'s recipe exactly (twin_baseline.m:563-572, :100):
 %   h = series.data; h = h(isfinite(h)); g = mean(diff(h));   on the 1994Q1-onward slice
 %   AU_EFF_L under eff_regime 'rba' -> G_PROD_RBA = 0.175/100, IMPOSED
@@ -32,7 +39,9 @@ if nargin < 1 || isempty(dbase_in)
     dbase_in = dseries(fullfile(here, '..', 'data', 'dbase_updated.mat'));
 end
 % twin_baseline.m:100 truncates before deriving; match it or the rates differ by sample.
-d = dbase_in(dates('1994Q1'):dbase_in.dates(end));
+% ⚠ CLAMPED: a caller may hand in a dbase that already starts later (twin_baseline passes its own),
+% and an unclamped range errors with "Subsample cannot start before ..." instead of deriving.
+d = dbase_in(max(dates('1994Q1'), dbase_in.dates(1)):dbase_in.dates(end));
 
     function g = drift(nm)
         h = d{nm}.data; h = h(isfinite(h));
@@ -41,6 +50,13 @@ d = dbase_in(dates('1994Q1'):dbase_in.dates(end));
     end
 
 det = struct();
+% ⭐ R69's SCOPE, IN ONE PLACE. The PRODUCTION-side parameter names whose twin counterparts
+% (au_<name>) take this derived rate instead of production's value. The twelve seam sites that
+% assign them read THIS list rather than each keeping a copy, so the set cannot drift between them —
+% which is how `fiscal` came to assign `au_g_ih` from a site a 7-site map had missed.
+% ⛔ NOT here, and each for its own reason: `g_pop` (a different object, from supply_calib), `g_km`
+% (mining/wages' own BGP2 rate), `g_world`/`g_qnm`/`g_iad` (retired to varexos, S1/S2/S10).
+det.names  = {'g_y', 'g_c', 'g_ib', 'g_ih', 'g_g', 'g_x', 'g_m'};
 det.g_LSUP = drift('AU_LSUP_L');
 switch eff_regime
   case 'rba'

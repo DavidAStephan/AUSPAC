@@ -1,0 +1,226 @@
+PARITY RECORD RE-SEAL — WHAT MOVED, captured BEFORE the re-freeze (register §1.-466)
+Doctrine: freeze_parity_record.py's stated limit — 'Re-freezing is how a record silently
+loses the vintage it was meant to anchor.' So the drift is recorded here in full first.
+
+Cause: ROW N1.0b / R69 — au_g_* 0.75 -> 0.5526175089122511 and seven identity de-drifts
+moved to the varexo AU_G_QNM. The monetary IRF moves in the 4th decimal.
+
+==================================================================
+### pilot_gate_report    frozen -> live
+---
+< WALL 3 zero-residual counterfactual: finite = true, max|dlog vs data| = 1.898e-02 (must exceed 1e-4) : true
+---
+> WALL 3 zero-residual counterfactual: finite = true, max|dlog vs data| = 1.899e-02 (must exceed 1e-4) : true
+==================================================================
+### monetary_irf_report    frozen -> live
+---
+<   AU_HH_COR peak                    = -0.671030 % @Q11
+<   AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = -0.018207 / -0.141342 / -0.367733 / -0.626193 / -0.525541 %
+---
+>   AU_HH_COR peak                    = -0.670975 % @Q11
+>   AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = -0.018207 / -0.141342 / -0.367735 / -0.626182 / -0.525441 %
+< COMPARATOR P2 relative peak miss = 0.0777  (reference band 1e-02, 8x it) — TIER 3,
+---
+> COMPARATOR P2 relative peak miss = 0.0778  (reference band 1e-02, 8x it) — TIER 3,
+<   peak -1.835390 % @Q9 against a certified ln_IB peak of -2.1568 %
+---
+>   peak -1.834676 % @Q9 against a certified ln_IB peak of -2.1568 %
+< COMPARATOR P5 relative peak miss = 0.1490  (reference band 1e-02, 15x it) — TIER 3,
+---
+> COMPARATOR P5 relative peak miss = 0.1494  (reference band 1e-02, 15x it) — TIER 3,
+<   peak -0.930514 % @Q6 against a certified ln_IH peak of -0.9053 %
+<   path Q1/Q2/Q4/Q8/Q20              = -0.001531 / -0.106805 / -0.644761 / -0.803478 / -0.189085 %
+---
+>   peak -0.930517 % @Q6 against a certified ln_IH peak of -0.9053 %
+>   path Q1/Q2/Q4/Q8/Q20              = -0.001531 / -0.106808 / -0.644768 / -0.803578 / -0.189156 %
+<   price LEVEL Q4/Q8/Q20             = -0.112126 / -0.301545 / -0.002839 %
+---
+>   price LEVEL Q4/Q8/Q20             = -0.112126 / -0.301541 / -0.002800 %
+<   peak -0.646089 % @Q7 against a certified -1.3200 % @Q8
+<   path Q1/Q2/Q4/Q8/Q12              = +0.000002 / -0.221833 / -0.513215 / -0.627434 / -0.386945 %
+---
+>   peak -0.646088 % @Q7 against a certified -1.3200 % @Q8
+>   path Q1/Q2/Q4/Q8/Q12              = +0.000002 / -0.221833 / -0.513215 / -0.627431 / -0.386929 %
+< FX_Q1_POS_PIN: BREACHED -- irf_s(1) = +2.384117e-06 > pinned -4.124619e-02 + tol 2.000e-09 (R49: DISCLOSURE, does NOT set fx_ok false)
+---
+> FX_Q1_POS_PIN: BREACHED -- irf_s(1) = +2.384188e-06 > pinned -4.124619e-02 + tol 2.000e-09 (R49: DISCLOSURE, does NOT set fx_ok false)
+<   fx_phase full path irf_s(1:60) = [2.384117e-06 -2.218327e-01 -3.904572e-01 -5.132153e-01 -5.941802e-01 -6.369078e-01 -6.460890e-01 -6.274337e-01 -5.868700e-01 -5.299573e-01 -4.617525e-01 -3.869454e-01 -3.099892e-01 -2.350675e-01 -1.658923e-01 -1.054295e-01 -5.566524e-02 -1.749624e-02 9.231526e-03 2.555404e-02 3.313744e-02 3.399601e-02 3.022527e-02 2.378171e-02 1.632551e-02 9.130259e-03 3.053999e-03 -1.439404e-03 -4.222780e-03 -5.426579e-03 -5.351736e-03 -4.385648e-03 -2.929621e-03 -1.342978e-03 9.384482e-05 1.197475e-03 1.883236e-03 2.153763e-03 2.078815e-03 1.770631e-03 1.358812e-03 9.679540e-04 7.003396e-04 6.248903e-04 7.726134e-04 1.137898e-03 1.684411e-03 2.353987e-03 3.076848e-03 3.781613e-03 4.403892e-03 4.892662e-03 5.214047e-03 5.352513e-03 5.309813e-03 5.102209e-03 4.756613e-03 4.306286e-03 3.786669e-03 3.231778e-03 ]
+---
+>   fx_phase full path irf_s(1:60) = [2.384188e-06 -2.218327e-01 -3.904572e-01 -5.132152e-01 -5.941799e-01 -6.369071e-01 -6.460875e-01 -6.274307e-01 -5.868648e-01 -5.299490e-01 -4.617403e-01 -3.869287e-01 -3.099684e-01 -2.350434e-01 -1.658669e-01 -1.054053e-01 -5.564526e-02 -1.748346e-02 9.234653e-03 2.554592e-02 3.311766e-02 3.396542e-02 3.018593e-02 2.373669e-02 1.627861e-02 9.085556e-03 3.015407e-03 -1.468657e-03 -4.240594e-03 -5.432298e-03 -5.346235e-03 -4.371168e-03 -2.909351e-03 -1.320478e-03 1.152642e-04 1.215291e-03 1.896055e-03 2.161406e-03 2.082168e-03 1.771305e-03 1.358705e-03 9.688267e-04 7.034746e-04 6.308972e-04 7.813879e-04 1.148720e-03 1.696137e-03 2.365292e-03 3.086458e-03 3.788500e-03 4.407402e-03 4.892567e-03 5.210533e-03 5.346110e-03 5.301296e-03 5.092479e-03 4.746583e-03 4.296789e-03 3.778386e-03 3.225198e-03 ]
+< FX_PHASE_PIN: BREACHED -- fxp_ratio = 0.052618 > pinned 0.000000 + tol 2.000e-02 (R49: DISCLOSURE, does NOT set fx_phase_ok false)
+<   fx_phase hump    = +0.033996 % @Q22
+<   fx_phase trough  = -0.646089 % @Q7
+<   fx_phase ratio   = 0.052618
+---
+> FX_PHASE_PIN: BREACHED -- fxp_ratio = 0.052571 > pinned 0.000000 + tol 2.000e-02 (R49: DISCLOSURE, does NOT set fx_phase_ok false)
+>   fx_phase hump    = +0.033965 % @Q22
+>   fx_phase trough  = -0.646088 % @Q7
+>   fx_phase ratio   = 0.052571
+<   peak -0.189170 % @Q8
+---
+>   peak -0.189128 % @Q8
+<   peak +0.160361 pp @Q8 against a certified +0.3334 pp @Q11
+---
+>   peak +0.160323 pp @Q8 against a certified +0.3334 pp @Q11
+< COMPARATOR P18 relative peak miss = 0.5191  (reference band 1e-02, 52x it) — TIER 3,
+---
+> COMPARATOR P18 relative peak miss = 0.5192  (reference band 1e-02, 52x it) — TIER 3,
+< twin -0.671030 % vs certified -0.7276 % — the twin delivers 92.23% of the certified magnitude.
+---
+> twin -0.670975 % vs certified -0.7276 % — the twin delivers 92.22% of the certified magnitude.
+< is -1.835390% against a certified -2.1568% — 85.10% of it. ⚠ THE ATTRIBUTION THAT STOOD HERE
+---
+> is -1.834676% against a certified -2.1568% — 85.06% of it. ⚠ THE ATTRIBUTION THAT STOOD HERE
+<     consumption       92.23%%
+<     business inv      85.10%%
+==================================================================
+### tot_parking_report    frozen -> live
+---
+<     M       4.564e-05
+<     X       2.068e-05
+<     HH_COR  5.723e-06
+<     IB_M    4.192e-06
+<     IB_NM   1.699e-05
+<     IH      4.767e-07
+---
+>     M       1.795e-05
+>     X       6.661e-06
+>     HH_COR  6.337e-06
+>     IB_M    8.902e-07
+>     IB_NM   7.798e-06
+>     IH      1.753e-05
+< log(AU_YER)          0.000100  -0.001032   0.000382   0.005148
+< log(AU_HH_COR)       0.000003  -0.000213  -0.000245   0.000302
+< log(AU_IH)           0.000022  -0.001709  -0.000391  -0.000344
+< log(AU_N)           -0.000003  -0.000641   0.000328   0.000013
+< log(AU_PQ)           0.002005   0.001900   0.001089   0.001296
+---
+> log(AU_YER)          0.000100  -0.001030   0.000406   0.005258
+> log(AU_HH_COR)       0.000003  -0.000212  -0.000237   0.000382
+> log(AU_IH)           0.000022  -0.001708  -0.000390  -0.000336
+> log(AU_N)           -0.000003  -0.000641   0.000329   0.000010
+> log(AU_PQ)           0.002005   0.001900   0.001090   0.001301
+< WALL T2 mining investment parks: |Q217 - Q197| = 1.955e-10 (wall 1e-6) : true
+---
+> WALL T2 mining investment parks: |Q217 - Q197| = 1.954e-10 (wall 1e-6) : true
+<         long-run responses must coincide: dlog C @Q217 = 0.000302 vs dlog(AU_HH_YPOT) = 0.000207,
+<         |diff| = 9.453e-05 (wall 5e-3) : true
+<         disclosed wedge, NOT a wall since P52: dlog(AU_HH_DIR) = -0.001857 (the pre-P52 object)
+---
+>         long-run responses must coincide: dlog C @Q217 = 0.000382 vs dlog(AU_HH_YPOT) = 0.000249,
+>         |diff| = 1.332e-04 (wall 5e-3) : true
+>         disclosed wedge, NOT a wall since P52: dlog(AU_HH_DIR) = -0.001864 (the pre-P52 object)
+<         (both unit elasticities IMPOSED, tested end to end): dlog W -0.000574 -
+<         dlog P_VA -0.000529 - dAU_PROD_LAB 0.000000 = 4.537e-05 (wall 5e-3) : true
+---
+>         (both unit elasticities IMPOSED, tested end to end): dlog W -0.000572 -
+>         dlog P_VA -0.000529 - dAU_PROD_LAB 0.000000 = 4.367e-05 (wall 5e-3) : true
+<         walled: the same expression on the CPI (AU_PQ) gives dlog P_CPI 0.001296 -> 1.870e-03.
+---
+>         walled: the same expression on the CPI (AU_PQ) gives dlog P_CPI 0.001301 -> 1.874e-03.
+<         open, measured here at 1.824e-03 under a permanent ToT shock.
+---
+>         open, measured here at 1.830e-03 under a permanent ToT shock.
+<         dAU_PROD_TR 0.000000 - dlog(Y/N) 0.005135 = -5.135e-03. Nothing in the twin restricts
+---
+>         dAU_PROD_TR 0.000000 - dlog(Y/N) 0.005248 = -5.248e-03. Nothing in the twin restricts
+<             20   -0.000972  -1.780e-03      1.8321    0.004872
+<             40    0.000252  -8.365e-04     -3.3150   -0.023174
+<             60   -0.000370  -1.509e-03      4.0731   -0.016727
+<             80   -0.000639  -1.855e-03      2.9040   -0.012750
+<            100   -0.000721  -1.968e-03      2.7294   -0.008927
+<            120   -0.000718  -1.983e-03      2.7630   -0.006208
+<            217   -0.000574  -1.870e-03      3.2569   -0.000800
+---
+>             20   -0.000967  -1.777e-03      1.8370    0.004874
+>             40    0.000257  -8.330e-04     -3.2375   -0.023234
+>             60   -0.000374  -1.512e-03      4.0447   -0.016628
+==================================================================
+### cutover_package_report    frozen -> live
+---
+<   gdp_pct                   -0.540607 @Q8     -0.635934 @Q9    true  (twin/cert 0.850)
+<   consumption_pct           -0.671030 @Q11    -0.727621 @Q10   true  (twin/cert 0.922)
+<   dwelling_investment_pct   -0.930514 @Q6     -0.905297 @Q7    true  (twin/cert 1.028)
+<   exports_pct               -0.235363 @Q8     -0.565289 @Q9    true  (twin/cert 0.416)
+<   imports_pct               -0.812421 @Q10    -0.947979 @Q10   true  (twin/cert 0.857)
+<   unemployment_gap_pp       +0.160361 @Q8     +0.333429 @Q11   true  (twin/cert 0.481)
+---
+>   gdp_pct                   -0.540424 @Q8     -0.635934 @Q9    true  (twin/cert 0.850)
+>   consumption_pct           -0.670975 @Q11    -0.727621 @Q10   true  (twin/cert 0.922)
+>   dwelling_investment_pct   -0.930517 @Q6     -0.905297 @Q7    true  (twin/cert 1.028)
+>   exports_pct               -0.235369 @Q8     -0.565289 @Q9    true  (twin/cert 0.416)
+>   imports_pct               -0.812574 @Q10    -0.947979 @Q10   true  (twin/cert 0.857)
+>   unemployment_gap_pp       +0.160323 @Q8     +0.333429 @Q11   true  (twin/cert 0.481)
+<                response = 1.004703% of GDP against a target of 1.000000% (DERIVED)
+---
+>                response = 1.004702% of GDP against a target of 1.000000% (DERIVED)
+<   gdp_pct                   +0.824089 @Q2     +0.776937 @Q2    true  (twin/cert 1.061)
+<   consumption_pct           +1.938865 @Q1     +1.818182 @Q1    true  (twin/cert 1.066)
+<   dwelling_investment_pct   +0.239663 @Q2     +0.156111 @Q1    true  (twin/cert 1.535)
+<   exports_pct               -0.067183 @Q1     -0.068112 @Q1    true  (twin/cert 0.986)
+<   imports_pct               +1.013969 @Q2     +1.203761 @Q1    true  (twin/cert 0.842)
+<   unemployment_gap_pp       -0.330897 @Q4     -0.321826 @Q5    true  (twin/cert 1.028)
+<   cpi_inflation_qtr_pp      -0.040168 @Q12    +0.000587 @Q20   false (twin/cert -68.429)
+---
+>   gdp_pct                   +0.824190 @Q2     +0.776937 @Q2    true  (twin/cert 1.061)
+>   consumption_pct           +1.938718 @Q1     +1.818182 @Q1    true  (twin/cert 1.066)
+>   dwelling_investment_pct   +0.239677 @Q2     +0.156111 @Q1    true  (twin/cert 1.535)
+>   exports_pct               -0.067178 @Q1     -0.068112 @Q1    true  (twin/cert 0.986)
+>   imports_pct               +1.013899 @Q2     +1.203761 @Q1    true  (twin/cert 0.842)
+>   unemployment_gap_pp       -0.330877 @Q4     -0.321826 @Q5    true  (twin/cert 1.028)
+>   cpi_inflation_qtr_pp      -0.040163 @Q12    +0.000587 @Q20   false (twin/cert -68.421)
+<   gdp_pct                   -1.366749 @Q4     -1.298211 @Q4    true  (twin/cert 1.053)
+<   consumption_pct           -0.261923 @Q7     -0.295370 @Q6    true  (twin/cert 0.887)
+<   dwelling_investment_pct   -1.199694 @Q4     -1.168421 @Q4    true  (twin/cert 1.027)
+<   exports_pct               -3.687495 @Q3     -3.833317 @Q4    true  (twin/cert 0.962)
+<   imports_pct               +0.426488 @Q14    +0.703869 @Q14   true  (twin/cert 0.606)
+<   unemployment_gap_pp       +0.452593 @Q5     +0.679263 @Q7    true  (twin/cert 0.666)
+---
+>   gdp_pct                   -1.366273 @Q4     -1.298211 @Q4    true  (twin/cert 1.052)
+>   consumption_pct           -0.261878 @Q7     -0.295370 @Q6    true  (twin/cert 0.887)
+>   dwelling_investment_pct   -1.199637 @Q4     -1.168421 @Q4    true  (twin/cert 1.027)
+>   exports_pct               -3.687496 @Q3     -3.833317 @Q4    true  (twin/cert 0.962)
+>   imports_pct               +0.426311 @Q14    +0.703869 @Q14   true  (twin/cert 0.606)
+>   unemployment_gap_pp       +0.452547 @Q5     +0.679263 @Q7    true  (twin/cert 0.666)
+<   gdp_pct                   +3.182120 @Q5     +0.985561 @Q5    true  (twin/cert 3.229)
+<   consumption_pct           -1.154919 @Q11    -0.604035 @Q13   true  (twin/cert 1.912)
+<   dwelling_investment_pct   +0.490586 @Q3     -0.210506 @Q13   false (twin/cert -2.331)
+<   exports_pct               -0.051487 @Q3     -0.057784 @Q19   true  (twin/cert 0.891)
+<   imports_pct               +1.138497 @Q4     -0.533188 @Q15   false (twin/cert -2.135)
+<   unemployment_gap_pp       +0.481184 @Q13    -0.384994 @Q6    false (twin/cert -1.250)
+<   cpi_inflation_qtr_pp      -0.073237 @Q14    -0.006573 @Q14   true  (twin/cert 11.142)
+---
+>   gdp_pct                   +3.182508 @Q5     +0.985561 @Q5    true  (twin/cert 3.229)
+>   consumption_pct           -1.154106 @Q11    -0.604035 @Q13   true  (twin/cert 1.911)
+>   dwelling_investment_pct   +0.490632 @Q3     -0.210506 @Q13   false (twin/cert -2.331)
+>   exports_pct               -0.051485 @Q3     -0.057784 @Q19   true  (twin/cert 0.891)
+>   imports_pct               +1.138453 @Q4     -0.533188 @Q15   false (twin/cert -2.135)
+>   unemployment_gap_pp       +0.481006 @Q13    -0.384994 @Q6    false (twin/cert -1.249)
+>   cpi_inflation_qtr_pp      -0.073223 @Q14    -0.006573 @Q14   true  (twin/cert 11.140)
+==================================================================
+### govt_shock_report    frozen -> live
+---
+<   yhat_au    +3.182120 @Q5         +0.5820 @Q5        true
+<   ln_C       -1.154919 @Q11        -0.3590 @Q13       true
+<   ln_IB      -1.632117 @Q13        -0.4180 @Q14       true
+<   ln_N       -0.521953 @Q14        +0.2740 @Q7        false
+---
+>   yhat_au    +3.182508 @Q5         +0.5820 @Q5        true
+>   ln_C       -1.154106 @Q11        -0.3590 @Q13       true
+>   ln_IB      -1.629676 @Q13        -0.4180 @Q14       true
+>   ln_N       -0.521673 @Q14        +0.2740 @Q7        false
+<   pi_au      -0.073237 @Q14        -0.0039 @Q14       true
+---
+>   pi_au      -0.073223 @Q14        -0.0039 @Q14       true
+<         dY 6.604751 vs dC 0.089379 + dIB 0.000000 + dIH 0.076423 + dX -0.050333 - dM 0.635206 + dG 7.124489
+---
+>         dY 6.604266 vs dC 0.089379 + dIB 0.000000 + dIH 0.076422 + dX -0.050316 - dM 0.635150 + dG 7.123931
+<         impact multiplier dY/dG = 0.9270
+---
+>         impact multiplier dY/dG = 0.9271
+<   policy rate  AU_I_GAP   peak -0.048969 %/q @Q19
+---
+>   policy rate  AU_I_GAP   peak -0.048931 %/q @Q19
+<   unemployment AU_U_GAP   peak +0.481184 pp  @Q13
+---
+>   unemployment AU_U_GAP   peak +0.481006 pp  @Q13

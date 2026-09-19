@@ -201,9 +201,15 @@ assert(max(abs(sb_chk(isfinite(sb_chk)))) < 1e-12, ...
 % `dseries::subsref: Unknown public method` at exactly this read. Run-rule 17, and the same
 % warm/cold split that cost STEP H a battery. A history must be READ below where it is WRITTEN,
 % not merely somewhere in the same file.
-set_param_value('au_g_ib', pprod('g_ib'));
-assert(abs(pval('au_g_ib') - pprod('g_ib')) < 1e-12, ...
-    'business_inv STEP L1: au_g_ib did not land production''s g_ib.');
+% ⭐ ROW N1.0b / PRINCIPAL RULING R69 (register §1.-464): au_g_ib is the TWIN's own balanced-growth
+% rate, not production's g_ib. Production's g_y = g_prod + g_pop = 0.75 is a DIFFERENT economy's
+% number; the twin projects on the RBA's long-run productivity assumption plus its own derived
+% labour supply. AU_IB_STAR_L's history below is rebuilt FROM this parameter, so the .mod law and
+% the history stay paired whichever value it takes. DERIVED, NEVER TYPED.
+g_bgp_n10b = twin_bgp_rate();
+set_param_value('au_g_ib', g_bgp_n10b);
+assert(abs(pval('au_g_ib') - g_bgp_n10b) < 1e-12, ...
+    'business_inv STEP L1: au_g_ib did not land the twin''s derived BGP rate (ROW N1.0b / R69).');
 % ⭐ CONTROL L1-C5 -- THE ZERO IS DERIVED AND THE PREMISE IS ASSERTED SEPARATELY (the STEP I C2
 % idiom, trap 29). AU_IB_STAR_L's history is pure cumulative drift BECAUSE AU_DLN_IB_STAR_BAR is
 % identically zero; if that ever stops being true, the PREMISE assertion fires, not the conclusion.

@@ -2,6 +2,7 @@ varexo
 	AU_DLN_C
 	AU_ELS_L
 	AU_G
+	AU_G_QNM
 	AU_IB
 	AU_IB_M
 	AU_IB_NM

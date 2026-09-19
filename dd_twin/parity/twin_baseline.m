@@ -63,6 +63,19 @@ global M_ options_
 
 root = fileparts(pwd);                                    % dd_twin/
 
+% ⭐ ROW N1.0b / R69 (register §1.-465): `blocks/` ON THE PATH, ONCE, HERE — NOT AT THE CALL SITES.
+% The R69 guard below calls `twin_bgp_rate`, which lives in dd_twin/blocks/. Only `run_pilot` adds
+% that folder; every other launcher of this function (run_lr_probe, pf_exhibit_setup, monetary_irf,
+% the gates) lists the folders IT needs, so the guard aborted with "Undefined function
+% 'twin_bgp_rate'" the first time the probe ran. ⛔ Fixing that by adding a line to each launcher is
+% the move CLAUDE.md names as wrong — it multiplies the call sites and the next launcher forgets.
+% Self-locating from THIS file, so it survives a move and fixes every caller at once.
+if isempty(which('twin_bgp_rate'))
+    addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'blocks'));
+end
+assert(~isempty(which('twin_bgp_rate')), ...
+       'twin_baseline: twin_bgp_rate is not on the path and dd_twin/blocks/ does not supply it');
+
 % dynatol.f is an ABSOLUTE residual tolerance and the demand identity is written on
 % cvm levels of order 1e5, so 1e-12 is below the double-precision floor there and the
 % Newton cannot converge — see the long note in gates/pilot_gate.m (§1.-73). It only
@@ -98,6 +111,17 @@ dbase{'res_AU_HD_GAP'} = [];   % §1.-96: the scarcity-gap identity
 % the hardcoded copies did not track the component set.
 dbase = equation.evaluate(dbase, pe_eval_names());
 dbase = dbase(dates('1994Q1'):dbase.dates(end));
+
+% ⭐⭐⭐ ROW N1.0b / R69 (register §1.-465): THE TREND DRIFTS ARE DERIVED FROM **THIS** DBASE, NOT
+% FROM `dbase_full`. Measured 2026-09-19: `:107` below re-binds `dbase` to the inversion window and
+% `:110` merges the residuals, which start at `firstinv+2`, so `dbase_full` begins 1996Q4 — and the
+% projection was deriving every trend drift THERE. `AU_LSUP_L` reads 0.377618 %/q on this slice and
+% 0.381016 on that one, so the twin's BGP was 0.556016 while `twin_bgp_rate` (the build-time source
+% the block builders use) returned 0.552618. ⛔ A TREND'S DRIFT MUST NOT DEPEND ON WHEN THE
+% RESIDUALS BEGIN. Deriving here makes build time and baseline time the same number by
+% construction, which is what R69's "DERIVE, NEVER TYPE" actually requires — and the assert after
+% the derivation loop below checks it rather than assuming it.
+dbase_trend = dbase;
 
 mv   = intersect(dbase.name, [M_.endo_names; M_.exo_names]);
 obs  = all(isfinite(dbase{mv{:}}.data), 2);
@@ -564,7 +588,25 @@ if opts.trend
     for k = 1:numel(TRENDS)
         j = find(strcmp(exon, TRENDS{k}), 1);
         assert(~isempty(j), 'twin_baseline: %s is not an exogenous of the joint model', TRENDS{k});
-        h = dbase_full{TRENDS{k}}.data;
+        % ⭐ ROW N1.0b / R69: THE TWO BGP TRENDS derive from `dbase_trend` — see the note beside its
+        % assignment — and ONLY those two, deliberately. R69's correction is worth 0.0034 %%/q and is
+        % about the BGP sum; it has no business re-basing the window any OTHER trend is derived on.
+        % ⚠ THE HAZARD IS LATENT, NOT LIVE, AND THE DISTINCTION IS THE POINT. `AU_WDR_L` under
+        % `wdr_window` 'half2'/'full' takes `h(floor(end/2):end)` of whatever `h` it is handed, so a
+        % wider `h` SILENTLY REDEFINES WHAT "TRAILING HALF" MEANS — measured on this dbase, world
+        % demand 0.818388 -> 1.012762 %%/q, a 24 %% rise. Those are RULED objects (§1.-83/-84) and
+        % re-basing one is a separate decision with its own measurement owed. ⛔ It is NOT live
+        % today: `wdrwin` DEFAULTS TO 'bgp' at :471, under which AU_WDR_L reads gder.AU_EFF_L +
+        % gder.AU_LSUP_L and this exception changes nothing. (The prose at :443 still says the
+        % default is 'half2'. It is STALE — the code says 'bgp'. I believed the comment over the
+        % code for one diagnostic cycle; that is the trap this repo names as its dominant failure.)
+        % ⚠ `AU_NSUP_L` ('bgp') and `AU_QM_TREND` ('bgp') need no exception — they READ gder.AU_LSUP_L
+        % and gder.AU_EFF_L, so they follow the corrected rates automatically.
+        if any(strcmp(TRENDS{k}, {'AU_EFF_L', 'AU_LSUP_L'}))
+            h = dbase_trend{TRENDS{k}}.data;
+        else
+            h = dbase_full{TRENDS{k}}.data;
+        end
         h = h(isfinite(h));
         assert(numel(h) > 8, 'twin_baseline: %s has too little history to derive a drift', TRENDS{k});
         g = mean(diff(h));
@@ -616,6 +658,32 @@ if opts.trend
         end
         gder.(TRENDS{k}) = g;
         X0(:, j) = Xterm(last).data(j) + g * (1:T)';
+    end
+    % ⭐⭐⭐ ROW N1.0b / R69 (register §1.-464/-465) — BUILD TIME AND BASELINE TIME CANNOT DIVERGE,
+    % AND NOTHING USED TO CHECK IT. The compiled `au_g_*` are set by the block builders from
+    % `twin_bgp_rate`; the projection extends the trends from `gder` just above. Those are two
+    % encodings of the SAME rate, they never met, and for seven weeks the constant sat at
+    % production's 0.75 while the extrapolation ran at ~0.556. `AU_K_DW_G`'s fixed point is
+    % `growth(AU_IH) - de-drift`, so the disagreement parked it at -0.0019 and that CONSTANT entered
+    % the accumulating `AU_Q_NM_DEM_L` every quarter — a linear drift by construction, and the whole
+    % of the baseline's non-closure (ROW_N1.5.md / N1.6).
+    % ⚠ It reads the dbase THIS function derived from, so the two cannot differ by sample. The
+    % `terminal` regime has no `twin_bgp_rate` counterpart and is skipped rather than approximated.
+    if any(strcmp(effreg, {'rba', 'full'}))
+        if strcmp(effreg, 'rba'), r69reg = 'rba'; else, r69reg = 'derived'; end
+        r69proj = 100 * (gder.AU_EFF_L + gder.AU_LSUP_L);
+        r69rate = twin_bgp_rate(dbase_trend, r69reg);
+        assert(abs(r69rate - r69proj) < 1e-12, ...
+               ['twin_baseline (ROW N1.0b / R69): twin_bgp_rate returns %.9f %%/q but this ' ...
+                'projection extends the trends at %.9f %%/q. They must be the same routine''s ' ...
+                'answer — twin_bgp_rate exists to reproduce THIS recipe exactly.'], r69rate, r69proj);
+        r69par = M_.params(strcmp(M_.param_names, 'au_g_y'));
+        assert(abs(r69par - r69proj) < 1e-10, ...
+               ['twin_baseline (ROW N1.0b / R69): the COMPILED au_g_y is %.9f %%/q but this ' ...
+                'projection extends the trends at %.9f %%/q. THAT DISAGREEMENT IS THE DEFECT R69 ' ...
+                'RULES OUT. The constants are set at BUILD time by the block builders, so re-run ' ...
+                'the pilot rather than patching M_.params here: a runtime mutation is wiped by ' ...
+                'the next dynare() call.'], r69par, r69proj);
     end
     if strcmp(wdrded, 'bgp')
         % The de-drift RATE series (see the wdr_dedrift_mode block above). A RATE, not a

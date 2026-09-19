@@ -11,10 +11,10 @@ AU_QN_G_TARGET = AU_QN_G_TARGET(-1)+diff(AU_YSTAR_L)+(au_g_g-au_g_y)/100;
 diff(log(AU_IG)) = au_g_g/100+au_rho_ig*(diff(log(AU_IG(-1)))-au_g_g/100)+au_b_ig*(AU_QN_G_TARGET(-1)+au_ig_tar_const-log(AU_IG(-1)))+res_AU_IG;
 
 [name='AU_K_G_G']
-AU_K_G_G = (1-au_delta_k_g-au_g_y/100)*AU_K_G_G(-1)+(au_delta_k_g+au_g_y/100)*(diff(log(AU_IG))-au_g_g/100);
+AU_K_G_G = (1-au_delta_k_g-AU_G_QNM/100)*AU_K_G_G(-1)+(au_delta_k_g+AU_G_QNM/100)*(diff(log(AU_IG))-AU_G_QNM/100);
 
 [name='AU_K_G_L']
-AU_K_G_L = au_g_y/100+AU_K_G_G+AU_K_G_L(-1);
+AU_K_G_L = AU_G_QNM/100+AU_K_G_G+AU_K_G_L(-1);
 
 [name='AU_NMK_TREND']
 AU_NMK_TREND = au_rho_nt*AU_NMK_TREND(-1)+res_AU_NMK_TREND;
@@ -23,7 +23,7 @@ AU_NMK_TREND = au_rho_nt*AU_NMK_TREND(-1)+res_AU_NMK_TREND;
 AU_YSTAR_NMK_G = AU_NMK_TREND+au_g_y/100+AU_K_G_G(-1)*au_kappa_qk_g+(1-au_kappa_qk_g)*(diff(AU_YSTAR_L(-1))-au_g_y/100)+res_AU_YSTAR_NMK_G;
 
 [name='AU_QN_G_L']
-AU_QN_G_L = AU_QN_G_L(-1)+au_w_gc*au_w_nm_g*(diff(log(AU_G))-au_g_g/100)+(diff(log(AU_IG))-au_g_g/100)*au_w_gi*au_n_gi;
+AU_QN_G_L = AU_QN_G_L(-1)+au_w_gc*au_w_nm_g*(diff(log(AU_G))-AU_G_QNM/100)+(diff(log(AU_IG))-AU_G_QNM/100)*au_w_gi*au_n_gi;
 
 [name='AU_QN_GC_TARGET']
 AU_QN_GC_TARGET = (au_g_g-au_g_y)/100+AU_QN_GC_TARGET(-1)+AU_YSTAR_NMK_G*au_chi_gnmk+diff(AU_YSTAR_L)*(1-au_chi_gnmk);
@@ -53,7 +53,7 @@ AU_TAU_G_GAP = (1-au_rho_stab_1)*AU_TAU_G_GAP(-1)-au_tauG_ygap*AU_Y_GAP+au_rho_s
 AU_B_F = (-au_w_ib)*(diff(log(AU_IB))-AU_G_QNM/100)-AU_TAU_F_GAP+au_w_F_ss*AU_I_F_GAP/100;
 
 [name='AU_B_G']
-AU_B_G = (-au_w_gc)*(diff(log(AU_G))-AU_G_QNM/100)-au_w_gi*(diff(log(AU_IG))-AU_G_QNM/100)+AU_Y_GAP*au_alpha_bG_y-AU_TAU_G_GAP+AU_I_G_GAP/100*(AU_W_G_GAP(-1)+au_w_G_ss)+au_w_c*AU_TAU_GST_GAP+au_w_bG_payg*AU_TAU_PAYG_GAP+au_w_bG_cit*AU_TAU_CIT_GAP+AU_REV_RES_GAP/100;
+AU_B_G = (diff(log(AU_G))-AU_G_QNM/100)*(-au_w_gc)-(diff(log(AU_IG))-AU_G_QNM/100)*au_w_gi+AU_Y_GAP*au_alpha_bG_y-AU_TAU_G_GAP+AU_I_G_GAP/100*(AU_W_G_GAP(-1)+au_w_G_ss)+au_w_c*AU_TAU_GST_GAP+au_w_bG_payg*AU_TAU_PAYG_GAP+au_w_bG_cit*AU_TAU_CIT_GAP+AU_REV_RES_GAP/100;
 
 [name='AU_B_H']
 AU_B_H = au_w_c*(AU_Y_GAP-(AU_DLN_C-AU_G_QNM/100))-au_w_ih*(diff(log(AU_IH))-AU_G_QNM/100)+AU_I_H_GAP/100*(-(au_w_G_ss+au_w_F_ss+au_w_N_ss));

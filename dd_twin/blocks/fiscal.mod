@@ -142,8 +142,20 @@ AU_IH
 // by the joint model exactly as AU_YSTAR_L above). The B_F/B_G/B_H flow-gap de-drifts read
 // it so the projection subtracts the rate the flows actually grow at (history ≡ 0.75
 // bit-identically — the one-rate premise supply.m asserts; fiscal.m seam-asserts too).
-// %/q, /100 bridges visible in the equations. The relative pairings (au_g_g − au_g_y),
-// the exp(−(g_y+π)/100) discounting and every host anchor STAY on the constants.
+// %/q, /100 bridges visible in the equations.
+// ⭐ [amended 2026-09-19, ROW N1.0b / R69, register §1.-465] T4's sentence here — "the relative
+// pairings (au_g_g − au_g_y), the exp(−(g_y+π)/100) discounting and every host anchor STAY on the
+// constants" — STILL HOLDS, but the constants are no longer production's 0.75: R69 moved them to
+// the twin's own BGP. What DID move to AU_G_QNM is this block's three build_dbase-built identities
+// AU_K_G_G, AU_K_G_L and AU_QN_G_L, whose HISTORY is hand-built at production's rate.
+// ⛔ THE DISCOUNTING WAS TRIED ON AU_G_QNM AND IT WAS MEASURED WORSE, so it is back on au_g_y:
+// AU_W_G_GAP/AU_W_G_RES have their history built in fiscal.m FROM the parameter, so they follow it
+// automatically and never had the two-era problem. On the varexo the erosion factor CHANGES VALUE
+// AT THE LAUNCH DATE inside a forward-looking wealth accumulator, and MCE's terminal-condition seed
+// stopped converging at T=200 (~50 min, 1979 PF solves, no cache written). cum_B_G is already this
+// model's fragile object (§1.-462's x42/x242), which is the standing reason to leave it alone.
+// ⚠ fiscal.m ports au_g_y at `ero`, its FIRST reader — `ero` used to read it ~300 lines above
+// b1map and so silently took fiscal.mod's literal 0.75.
 AU_G_QNM
 res_fisc_taucit
 // ---- M6 STAGE 7 STEP F: cross-block reads + production's own shocks ----
@@ -353,13 +365,18 @@ model;
                    + res_AU_IG;
 
   // [F3] public capital accumulator (au_pac.mod:2429), BGP I/K = g+delta loading.
+  // ROW N1.0b / R69 (register §1.-465): the BGP loading and the de-drift are the varexo AU_G_QNM.
+  // build_dbase.m:1186-1187 builds this history at production's rate; the projection needs the
+  // twin's. Measured breach when a constant tried to do both: -1.3008e-04.
   [name='AU_K_G_G']
-  AU_K_G_G = (1 - au_delta_k_g - au_g_y/100)*AU_K_G_G(-1)
-           + (au_delta_k_g + au_g_y/100)*(diff(log(AU_IG)) - au_g_g/100);
+  AU_K_G_G = (1 - au_delta_k_g - AU_G_QNM/100)*AU_K_G_G(-1)
+           + (au_delta_k_g + AU_G_QNM/100)*(diff(log(AU_IG)) - AU_G_QNM/100);
 
   // [F4] ...and its level (au_pac.mod:2431), trending I(1) at g_y.
+  // ROW N1.0b / R69 (register §1.-465): trends at the varexo AU_G_QNM, paired with build_dbase.m
+  // :1188. Measured breach when a constant tried to do both: +1.9738e-03, i.e. EXACTLY Δg/100.
   [name='AU_K_G_L']
-  AU_K_G_L = AU_K_G_L(-1) + AU_K_G_G + au_g_y/100;
+  AU_K_G_L = AU_K_G_L(-1) + AU_K_G_G + AU_G_QNM/100;
 
   // [F5] the care-economy trend (au_pac.mod:2433), AR(1) on its own shock.
   [name='AU_NMK_TREND']
@@ -377,9 +394,11 @@ model;
   // today: nothing reads it, exactly as production's feeds only the c_hat income base
   // the twin does not carry. Built because the route is real and the equation is cheap;
   // its absence would be the silent kind.
+  // ROW N1.0b / R69 (register §1.-465): both de-drifts are the varexo AU_G_QNM, paired with
+  // build_dbase.m:1192-1193. Measured breach when a constant tried to do both: -2.2933e-04.
   [name='AU_QN_G_L']
-  AU_QN_G_L = AU_QN_G_L(-1) + au_w_gc*au_w_nm_g*(diff(log(AU_G)) - au_g_g/100)
-            + au_w_gi*au_n_gi*(diff(log(AU_IG)) - au_g_g/100);
+  AU_QN_G_L = AU_QN_G_L(-1) + au_w_gc*au_w_nm_g*(diff(log(AU_G)) - AU_G_QNM/100)
+            + au_w_gi*au_n_gi*(diff(log(AU_IG)) - AU_G_QNM/100);
 
   // [F8] ⛔⛔ THE FIDELITY REPAIR (au_pac.mod:3095). chi_gnmk = 1, so production's
   // government-consumption target cumulates NON-MARKET potential at FULL weight and the

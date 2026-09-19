@@ -89,11 +89,22 @@ m5names = {'g_y','g_c','g_ib','g_ih','g_g','g_x','g_m','chi_csup','eta_xm', ...
     ... % M5 STEP D
     'lambda_iv','psi_iv','chi_ivag','chi_ivm','chi_ivmcap','w_qn_ag','ag_xag_c', ...
     'w_qn_m','w_nm_g','rho_ynm'};
+% ⭐⭐ ROW N1.0b / PRINCIPAL RULING R69 (register §1.-464): SEVEN of the fifty-one names below are
+% the growth constants g_y/g_c/g_ib/g_ih/g_g/g_x/g_m, and they take the TWIN's own derived
+% balanced-growth rate rather than production's 0.75. They sit inside this cell array rather than in
+% a direct call, which is why the first wiring pass missed them and aggregate() refused the build.
+% The name set is twin_bgp_rate's own `det.names`, shared with the five other builders so it cannot
+% drift. DERIVED, NEVER TYPED — typing the number re-creates the defect at the next window revision.
+% ⛔ The AU_G_IAD and AU_G_QNM history seams below are NOT touched: those are varexos whose HISTORY
+% is production's constant by the S2/S10 rulings, and they still read pprod. Nine identity de-drifts
+% moved ONTO AU_G_QNM for exactly that reason (register §1.-465).
+[g_bgp_n10b, bgp_n10b] = twin_bgp_rate();
 m5worst = 0; m5worstname = '';
 for k = 1:numel(m5names)
     tw = ['au_' m5names{k}];
-    assignp(tw, pprod(m5names{k}));
-    d = abs(pval(tw) - pprod(m5names{k}));
+    if ismember(m5names{k}, bgp_n10b.names), m5src = g_bgp_n10b; else, m5src = pprod(m5names{k}); end
+    assignp(tw, m5src);
+    d = abs(pval(tw) - m5src);
     if d > m5worst, m5worst = d; m5worstname = tw; end
 end
 assert(m5worst < 1e-12, 'supply: M5 STEP B+C port failed, worst |diff| %.3e on %s', ...
@@ -489,11 +500,14 @@ fprintf(['STEP I/L1 supply: au_lfpstar_rho %.4f; AU_LFP_STAR_GAP, AU_DLN_H_STAR 
 l2map = {'delta_k','au_delta_k'; 'g_y','au_g_y'; 'g_ib','au_g_ib'};
 l2worst = 0; l2worstname = '';
 for k = 1:size(l2map,1)
-    set_param_value(l2map{k,2}, pprod(l2map{k,1}));
-    d = abs(pval(l2map{k,2}) - pprod(l2map{k,1}));
+    % ROW N1.0b / R69: g_y and g_ib take the twin's derived BGP; delta_k stays production's.
+    if ismember(l2map{k,1}, bgp_n10b.names), l2src = g_bgp_n10b; else, l2src = pprod(l2map{k,1}); end
+    set_param_value(l2map{k,2}, l2src);
+    d = abs(pval(l2map{k,2}) - l2src);
     if d > l2worst, l2worst = d; l2worstname = l2map{k,2}; end
 end
-% ⭐ CONTROL L2-C2 -- the three coefficients are production's, READ not typed.
+% ⭐ CONTROL L2-C2 -- each of the three landed its OWN source, READ not typed: au_delta_k
+% production's, au_g_y and au_g_ib the twin's derived BGP (ROW N1.0b / R69).
 assert(l2worst < 1e-12, 'supply STEP L2 (C2): port failed, worst |diff| %.3e on %s', l2worst, l2worstname);
 
 % HISTORY. The recursion is seeded at its steady state (0) and driven by the twin's OWN investment

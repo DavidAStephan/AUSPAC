@@ -489,3 +489,153 @@ I should have flagged that (B) closes the gap by coincidence of magnitudes rathe
 ⇒ **(A) is the structurally correct fix.** Ruled by the principal 2026-09-19 (*"ok do full (A)"*), handed to a new session:
 **`research/n10b_optionA_2026-09-19/prompt.md`** — the complete site list (12+, the bulk loops included), the traps, the
 minimal-check targets to reproduce, and the exit.
+
+---
+
+# ⛔ N1.0b OPTION (A) — WIRED IN FULL, `aggregate()` ACCEPTED IT, **AND IT CANNOT LAND AS A PARAMETER CHANGE**. REVERTED.
+
+2026-09-19, the session opened by `research/n10b_optionA_2026-09-19/prompt.md`. Full findings:
+**`research/n10b_optionA_2026-09-19/FINDINGS.md`**; register **§1.-465**.
+
+## ✅ The wiring is DONE and VERIFIED — do not rebuild it
+`research/n10b_optionA_2026-09-19/apply_N1_0b_A.py`, **18 anchors / 7 files**, each asserted to match exactly once,
+`--revert` round-trips byte-exactly, `checkcode` clean. `aggregate()` accepted the build; `consumption_joint` compiled
+(391 endo / 134 exo); the derived rate landed in every block.
+
+⭐ **The site set is what `aggregate()` READS, not what a builder assigns.** Only a block that CHERRYPICKS one of the seven
+can collide: `business_inv` `au_g_ib` · `exports` `au_g_c/g/ib/ih/x` · `fiscal` `au_g_g/ih/y` · `imports` `au_g_m` ·
+`supply` **all seven** · `mining` **NONE**. ⇒ `mining.m:30` is **not** a site, against the handover's §4 — its `au_g_y`
+is read by no `mining.mod` equation (the chain runs on `au_g_km`). Twelve assigning sites, four of them bulk loops over
+cell arrays. The name set now lives once, in `twin_bgp_rate`'s `det.names`.
+
+## ⛔ WHY IT STOPS — the constants do TWO jobs and R69 only fixes one
+`PILOT GATE: FAIL`. Eight residual-free identities failed Dynare's launch consistency check and `WALL 12` failed on a
+ninth. With `Δg = 0.75 − 0.552618 = 0.197382 %/q`, **four reproduce the predicted value exactly**:
+
+| identity | measured | predicted |
+|---|---|---|
+| `AU_K_G_L` | **+1.9738e-03** | `Δg/100` |
+| `AU_YHAT_DOM` | **−1.7460e-03** | `−Σw·Δg/100`, Σw = 0.884580 |
+| `AU_HD_GAP` (WALL 12) | **1.974e-03** | `Δg/100` |
+| `AU_XDD` | **−5.4019e-05** | `−Σau_xdd·Δg/100` |
+
+plus `AU_QN_G_L` −2.2933e-04, `AU_K_G_G` −1.3008e-04, `AU_W_G_GAP` +1.5841e-04, `AU_W_G_RES` +1.0840e-04,
+`AU_K_DW_G` +7.1233e-05. ⭐ **The breach set is exactly the NON-ESTIMATED identities** — every PAC/ECM host anchor that
+reads `au_g_*` carries a `res_*` and appears nowhere in it.
+
+⭐⭐ **And 0.75 on history is what makes the gaps mean-zero**, measured 1994Q1–2026Q1 (fraction): `AU_YHAT_NM` −0.000986,
+`AU_YHAT_DOM` −0.000453, `AU_Y_GAP` +0.000098, `AU_XDD` +0.000041, `AU_K_DW_G` −0.000853. Re-pointing `build_dbase.m`
+at the twin BGP moves `AU_YHAT_DOM` to +0.001293 and `AU_YHAT_NM` to +0.001508 — **+0.175 / +0.249 pp of systematic bias
+for the whole sample** in a core gap that is also a PAC regressor and a belief-VAR state. §1.-464's own last sentence
+forecloses it (*"does not by itself authorise any re-estimation its blast radius may imply"*).
+
+⇒ This is the condition the twin's own source already names — *"one constant cannot serve a 0.75-history and a ~0.556
+projection"* (`supply.mod:262`, `imports.mod:62`), the sentence that retired `g_world`/`g_iad`/`g_qnm` to **varexos**.
+The seven `g_j` were left as parameters because at 0.75 they served both jobs; R69 makes them serve only one.
+
+## ⭐⭐ SECOND FINDING — `twin_bgp_rate` IS NOT THE RATE THE PROJECTION USES
+The `twin_baseline` build-time-vs-baseline-time guard added this session fired on its first run, correctly.
+`twin_baseline.m:107-110` re-binds `dbase`, calibrates residuals from `firstinv+2` and merges, so **`dbase_full` starts
+1996Q4** and `gder` derives every trend drift there — not on the 1994Q1 slice `twin_bgp_rate`'s header claims.
+
+| `AU_LSUP_L` drift window | %/q | ⇒ twin BGP |
+|---|---|---|
+| 1994Q1+ (`twin_bgp_rate`) | 0.377618 | **0.552618** |
+| 1996Q4+ (`gder`, the projection) | 0.381016 | **0.556016** |
+
+and this row's own recorded simulated `AU_ELS_L` growth is **0.556020**. ⇒ R69's *"DERIVE, NEVER TYPE"* is **not** yet
+satisfied by `twin_bgp_rate`: 0.552618 leaves `AU_K_DW_G`'s fixed point at ≈ −3.4e-5, not the **+0.000004** the handover's
+§5 targets — those came from attempt 1, which used `gder`'s OWN sum. ⛔ A build-time function cannot know that window, so
+the fix belongs in `twin_baseline`: derive the TREND drifts from the trends' own history, not from `dbase_full`.
+
+## ✅ ONE FIX WORTH LANDING ON ITS OWN — `fiscal.m` T4
+The pilot's first abort was `fiscal.m:132`: the `B_F`/`B_G`/`B_H` **equations** de-drift by the varexo `AU_G_QNM` while the
+**history recursion** used the `au_g_*` constants and asserted equality — which its own comment said holds *"ONLY while the
+one-rate premise holds"*. The recursion now reads the series the equation reads; the seam holds by construction at any
+value of `au_g_*`. Correct whichever route N1.0b takes.
+
+## ⇒ THE CORRECT DESIGN, and the order to do it in
+Give the nine identity de-drifts a varexo that is production's rate on HISTORY and the twin's BGP on the PROJECTION — the
+S1/S2/S10 idiom. ⭐ **`AU_G_QNM` already IS that object**, so no new series and no new projection machinery are needed.
+1. Fix the `gder` trend window, or every later measurement is against the wrong target rate.
+2. Land the `fiscal` T4 seam fix on its own.
+3. Then the nine identities, one `.mod` at a time, with the breach table above as the acceptance test.
+
+## State
+Reverted; tree restored by a clean pilot (`PILOT GATE: ALL PASS`); guard sweep byte-identical to the session baseline
+(Z 55, Q 30/3/0 pre-existing, **H / O / MF / U / W PASS**). **Nothing committed. N1.0b is NOT landed.**
+
+---
+
+# ✅ N1.0b OPTION (A) IMPLEMENTED — R0 CLOSES, AND THE FORWARD-REGIME "BLOCKER" IS NOT A REGRESSION
+
+2026-09-19, later the same day. Principal: *"Ok implement what you recommend."* Full detail:
+`research/n10b_optionA_2026-09-19/FINDINGS.md` Parts II–III; register **§1.-466**. Script `apply_N1_0b_A2.py`
+(34 anchors / 10 files, byte-exact round trip) **supersedes** `apply_N1_0b_A.py`.
+
+## The design as built
+The seven constants did TWO jobs. ⇒ the **seven identity de-drifts whose HISTORY `build_dbase.m` builds at production's
+constant** move to the varexo **`AU_G_QNM`** — production's rate on history, the twin's BGP on the projection — and
+**`au_g_*` take R69's derived rate everywhere else**: the estimated PAC/ECM host anchors (every one carries a `res_*`),
+the relative pairings, and the identities whose history the builders rebuild from `pval`.
+⭐ No new series and no new machinery — `AU_G_QNM` was already declared, built and extended at `g_y*`, and N1.0's
+trend-OFF branch already zeroes it, so the trend-OFF alignment came free. Only `exports.mod` gained the declaration.
+
+## Measured
+`au_g_* = 0.5526175089122511` · 391 endo / 134 exo · **`PILOT GATE: ALL PASS`** · **`CHECK H: PASS`** ·
+`WALL 12` machine zero.
+
+| R0, T = 800, decay 0.95 | control | §5 target | **measured** |
+|---|---|---|---|
+| `AU_K_DW_USE` | −0.001869 | +0.000004 | **+0.000008 → +0.000003** |
+| `AU_YHAT_NM_DEM` | +0.041 → +0.059 ↑ | +0.029 → +0.023 ↓ | **+0.028445 → +0.022933 ↓** |
+| `AU_U_GAP` | +0.333 → +0.425 (→ +0.58) | −0.045 → −0.072 | **−0.050192 → −0.078044** |
+| `AU_Y_GAP` | +0.033 → +0.032 | settled | **+0.032670 → +0.034063 settled** |
+
+⭐ Byte-identical across three build variants ⇒ the backward regime is insensitive to both sub-decisions taken en route.
+⚠ `AU_U_GAP` is −0.078 and still easing — the standing caveat, not closed by this row.
+
+## ⭐⭐ THE FORWARD REGIMES: NOT A REGRESSION, AND THE CONTROL PROVES IT
+MCE/HY would not set up — `pf_exhibit_setup: the seed solve for the terminal condition did not converge` — on **every**
+variant. So I reverted to HEAD, re-piloted, cleared `pf_setup_cache/` and ran the SAME command on the model of record:
+
+```
+run_lr_probe: ABORTED -- pf_exhibit_setup: the seed solve for the terminal condition did not converge
+   HEAD, au_g_y = 0.75, COLD cache, ~4.5 h, 2205 PF solves, 288 maxit
+```
+
+⇒ **the cold three-regime T = 400 run is not achievable on this machine, on the model of record.** `PF_SETUP_CACHE`'s key
+hashes `M_.params`, so ANY constants change is a guaranteed miss, and cold step 5 (`pf_solve_fp`, up to 40 ramped 2T
+solves) runs for hours. ⛔ **This row's own "~4 min for all three regimes" is a WARM-cache figure** and must never again
+be quoted as a cold budget. ⭐ MCE is structurally sound: at `LR_T=100` (setup T = 50) it converged and wrote its cache.
+
+⚠⚠ **THIS MAKES THIS ROW's OWN ATTEMPT-1 ATTRIBUTION UNSAFE.** Above, attempt 1's MCE/HY failure is attributed to the
+runtime `M_.params` mutation being wiped by `pf_exhibit_setup`'s recompile. The same message now appears on a cold cache
+with **no mutation at all**, on the untouched model. The wipe is real; that it CAUSED the observed failure is not
+established, and the sentence should be read with that.
+
+## Three latent defects fixed, each caught by an instrument added this session
+1. **`twin_bgp_rate` was not the rate the projection used** (0.552618 vs 0.556016) — the new build-time-vs-baseline-time
+   guard fired on its FIRST run. `twin_baseline.m:107-110` re-binds `dbase` and merges residuals from `firstinv+2`, so
+   `dbase_full` began 1996Q4 and every trend drift derived there.
+2. **`fiscal.m`'s `ero` read an unported parameter** — at `:121`, ~300 lines above `b1map`, so it always used
+   `fiscal.mod`'s literal 0.75. Invisible while the ported value was also 0.75.
+3. **`twin_bgp_rate` was not on the path outside the builders** — fixed by self-location in `twin_baseline`.
+
+## ⛔ And three errors of mine, recorded rather than tidied away
+1. I widened the `gder` window for ALL FIVE trends when only two feed the BGP (`AU_WDR_L`'s `half2`/`full` re-bases on a
+   wider `h`, +24 %). Now scoped to `AU_EFF_L`/`AU_LSUP_L`.
+2. **I then blamed MCE on it from a STALE COMMENT rather than the code** — `:443` says `wdr_window` defaults to 'half2',
+   `:471` sets `'bgp'`, so that path never runs and the fix was a no-op. The identical `pf_setup_cache` key and identical
+   R0 numbers had already said so. ⇒ the stale prose at `:443` is a defect in its own right.
+3. I over-read an interim control reading (2195 solves, no failure) as evidence; it failed at the same rung ten minutes
+   later. **A partial run is not a measurement.**
+
+## ⚠ Two disclosures owed to the principal
+- **Check W FAILS — the SEALED parity record drifts:** `pilot_gate_report.txt` 1 line (`1.898e-02 → 1.899e-02`),
+  `monetary_irf_report.txt` 24 lines (peaks in the 4th decimal, `gdp_pct −0.540607 → −0.540424`), `tot_parking_report.txt`
+  47 lines (residuals ~1e-5–1e-6). That is R69's footprint and it is tiny, but the record is SEALED and **re-sealing is a
+  decision, not a fix** — deliberately NOT restored from git, which would hide a real model change.
+- **§7's forward exit is unmeasurable cold** and must be met via the warm-cache path.
+
+**Nothing committed.**

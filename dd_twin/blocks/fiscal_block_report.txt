@@ -1,5 +1,5 @@
 dd-twin fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-09-18 17:13:19
+run stamp: 2026-09-19 12:34:36
 estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -11,7 +11,7 @@ estimated:
 === P66: PRODUCTION'S OWN GOVT-CONSUMPTION ECM (au_pac.mod:3098), READ not typed ===
   au_ecm_pac_g             = +0.0500000000   <- b0_g   on the log gap
   au_g_pac_L1              = +0.8500000000   <- rho_g  on the DEVIATION (dlog G(-1) - g_g/100)
-  au_g_g                   = +0.7500000000   <- g_g    (%/q; /100 in the fraction host)
+  au_g_g                   = +0.5526175089   <- g_g    (%/q; /100 in the fraction host)
   PORT LANDED (live values equal production's to 1e-12) : true
   phi_g = 0 in production, ASSERTED not assumed — the whole subject of the ledger's
   C-2 row. NO output-gap leg: production's government spending does NOT chase the cycle.
@@ -66,10 +66,10 @@ au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2025Q4.
   au_w_bG_payg             = +0.47   <- production w_bG_payg
   au_w_bG_cit              = +0.2   <- production w_bG_cit
   au_w_ib                  = +0.13   <- production w_ib
-  au_g_ib                  = +0.75   <- production g_ib
+  au_g_ib                  = +0.5526175089122511   <- production g_ib
   au_w_ih                  = +0.06   <- production w_ih
-  au_g_ih                  = +0.75   <- production g_ih
-  au_g_c                   = +0.75   <- production g_c
+  au_g_ih                  = +0.5526175089122511   <- production g_ih
+  au_g_c                   = +0.5526175089122511   <- production g_c
   au_rho_wealth_smooth     = +0.98   <- production rho_wealth_smooth
   au_pi_ss                 = +0.625   <- production pi_ss_au
   au_rho_tr                = +0.5   <- production rho_tr
@@ -109,7 +109,7 @@ plus a c_hat re-mint is what makes it live — a separate step, its own pre-regi
   yf_N         : = -tau_N, hence zero too.
   ⚠ trap 21 distinction: these zeros are EXPECTED and ADJUDICATED. A zero on AU_B_G
   would be a FAILED port. Both are asserted, in opposite directions.
-  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 8.225492e-03 > 0. PASSED.
+  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 8.249258e-03 > 0. PASSED.
 
 === M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (17 of 23 rows) ===
 au_pac.mod:3354-:3443. The other 6 sit in business_inv (2), dwelling (3), financial (1).
@@ -121,7 +121,7 @@ above, not assumed). ⇒ STEP F cannot move TOTALGAP either. ⭐ The c_hat RE-MI
 what makes BOTH steps live: beta_cl 0.5135 / beta_ct 0.2735 / beta_cp 0.0937 /
 a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc direct.
 ⭐ CONTROLS (each must FAIL if the chain is inert): std(AU_WT_H_REAL_GAP) = 1.344135e-02,
-  std(AU_WEALTH_GAP) = 4.216406e-02. Both > 0. PASSED.
+  std(AU_WEALTH_GAP) = 4.216158e-02. Both > 0. PASSED.
 ⭐⭐⭐ CONTROL C3, ON THE DATA, AND IT FIRED ON ITS FIRST RUN — the abort is on the record.
   It guards the two seams where production's ln_c_level / ln_ih_level are STATIONARY
   SS=0 objects and the twin's AU_HH_COR / AU_IH are RAW TRENDING levels. Getting it
@@ -149,7 +149,7 @@ a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc dir
 
 === PORTED, STEP F (READ from model_object.json — never typed) ===
   au_i_ss                  = +1.0491   <- production i_ss
-  au_g_ih                  = +0.75   <- production g_ih
+  au_g_ih                  = +0.5526175089122511   <- production g_ih
   au_rho_idep              = +0.8   <- production rho_dep
   au_omega_dep             = +0.7   <- production omega_dep
   au_spread_dep            = -0.15   <- production spread_dep
@@ -263,8 +263,8 @@ PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
   au_pac.mod:2645 g_dem_gap     -> AU_G_DEM_GAP   (PERCENT, production's own class)
   ONE PARAMETER PER LINE (rule 17): check_provenance's VALLINE regex matches only
   the FIRST assignment on a line, and packing two per line hid four silent ports.
-  au_g_y                   = +0.75   <- production g_y
-  au_g_g                   = +0.75   <- production g_g
+  au_g_y                   = +0.5526175089122511   <- production g_y
+  au_g_g                   = +0.5526175089122511   <- production g_g
   au_rho_nt                = +0.95   <- production rho_nt
   history window: 1993Q3..2026Q1
   CONTROL B1-C1  (AU_DLN_G_REP and AU_G_DEM_GAP MOVE on history)       : PASS
@@ -292,7 +292,7 @@ PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
   au_w_qn_nmk              = +0.1849   <- production w_qn_nmk
   au_kappa_qk_g            = +0.1079   <- production kappa_qk_g
   DECLARED NORMALISATION, not a ported value (the au_yhat_nmdem_const idiom):
-  au_yhat_nmkdem_const     = +0.9155189804597174   <- zero-means the gap on history
+  au_yhat_nmkdem_const     = +0.9119515768175278   <- zero-means the gap on history
   history window: 1993Q3..2026Q1
   CONTROL C-D1 (eps_nmk inversion EXACT: max |x| 1.301e-18 < 1e-12)          : PASS
   CONTROL C-D1 POWER (same inversion at rho = 0: max |x| 2.209e-03 > 1e-6)   : PASS

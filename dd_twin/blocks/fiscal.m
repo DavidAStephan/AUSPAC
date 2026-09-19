@@ -24,6 +24,13 @@ dynare('fiscal', 'nopreprocessoroutput', 'notime')
 % ======================================================================================
 PJe   = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
 pprod_e = @(nm) PJe.param(find(strcmp({PJe.param.name}, nm), 1)).value;
+% ⭐⭐ ROW N1.0b / PRINCIPAL RULING R69 (register §1.-464): the seven growth constants
+% au_g_c/g/ib/ih/m/x/y are the TWIN's own balanced-growth rate, never production's g_*. This file
+% assigns five of them from SIX different sites — e7map, f7map, b1map, d8map, port_g and f5names —
+% four of which are bulk loops over cell arrays, which is why a 7-site map missed them and
+% aggregate() refused the build with "More than one assigment for parameter au_g_ih". The name set
+% lives in twin_bgp_rate's `det.names`, so it cannot drift between the sites. DERIVED, NEVER TYPED.
+[g_bgp_n10b, bgp_n10b] = twin_bgp_rate();
 
 % Every value READ from the compiled model and asserted to 1e-12 — never typed. The map is
 % production name -> twin name; identical names carry the au_ prefix only.
@@ -41,8 +48,12 @@ e7map = { ...
     'rho_cp','au_rho_cp'; 'phi_db','au_phi_db'; 'phi_df','au_phi_df' };
 e7worst = 0; e7worstname = '';
 for k = 1:size(e7map, 1)
-    set_param_value(e7map{k,2}, pprod_e(e7map{k,1}));
-    d = abs(pval(e7map{k,2}) - pprod_e(e7map{k,1}));
+    % ROW N1.0b / R69: the growth constants take the twin's derived BGP; every other name lands
+    % production's value. The worst-diff assert below is UNCHANGED IN MEANING — it still checks
+    % each parameter landed the source it was supposed to, which is what made this map a control.
+    if ismember(e7map{k,1}, bgp_n10b.names), e7src = g_bgp_n10b; else, e7src = pprod_e(e7map{k,1}); end
+    set_param_value(e7map{k,2}, e7src);
+    d = abs(pval(e7map{k,2}) - e7src);
     if d > e7worst, e7worst = d; e7worstname = e7map{k,2}; end
 end
 assert(e7worst < 1e-12, 'fiscal STEP E: port failed, worst |diff| %.3e on %s', e7worst, e7worstname);
@@ -107,21 +118,40 @@ yfF=Z(); yfG=Z(); yfH=Z(); yfN=Z();
 
 r1  = pval('au_rho_stab_1');  r2 = pval('au_rho_stab_2');
 kap = pval('au_kappa_wG_stab'); rho_i = pval('au_rho_i_asset');
-ero = exp(-(pval('au_g_y') + pval('au_pi_ss'))/100);
 rws = pval('au_rho_wealth_smooth');
-gg  = pval('au_g_g')/100; gc = pval('au_g_c')/100;
-gib = pval('au_g_ib')/100; gih = pval('au_g_ih')/100;
-% ---- T4 (PREREG_T4_FISCAL_DEDRIFT.md): the B_F/B_G/B_H equations now read the varexo
-% AU_G_QNM in their flow de-drifts. ⛔ THE EQUATIONS AND THIS HISTORY RECURSION MUST AGREE:
-% the recursion below keeps the constants (gg/gc/gib/gih), which is bit-identical to the
-% series ONLY while the one-rate premise holds — seam-asserted here, not assumed (the
-% supply.m pattern; a divergence means production split its rates and the port must stop).
+% ---- T4 (PREREG_T4_FISCAL_DEDRIFT.md): the B_F/B_G/B_H equations read the varexo AU_G_QNM in
+% their flow de-drifts. ⛔ THE EQUATIONS AND THIS HISTORY RECURSION MUST AGREE.
+% ⭐⭐ ROW N1.0b / R69 (register §1.-465) CHANGED HOW THAT IS SECURED. This recursion used to keep
+% the au_g_* CONSTANTS and ASSERT they equalled the AU_G_QNM series — a seam that held only because
+% both happened to carry production's 0.75, which its own comment said out loud. R69 retires that
+% coincidence: au_g_* are now the twin's OWN balanced-growth rate while AU_G_QNM's HISTORY stays
+% production's g_qnm under the S10 paired-seam ruling, because ONE CONSTANT CANNOT SERVE A
+% 0.75-HISTORY AND A ~0.556 PROJECTION (supply.mod:262, imports.mod:62). ⇒ the recursion now READS
+% THE SERIES THE EQUATION READS, so the seam holds BY CONSTRUCTION at any value of au_g_*, and what
+% is asserted is the thing that is actually assumed: that the AU_G_QNM history is a single rate.
 gqh = dbase.AU_G_QNM.data;
 gqh = gqh(isfinite(gqh));
-assert(all(abs(gqh/100 - gg) < 1e-12) && abs(gc-gg) < 1e-15 && abs(gib-gg) < 1e-15 ...
-       && abs(gih-gg) < 1e-15, ...
-       'fiscal: dbase AU_G_QNM/100 does not equal the g_j constants — the T4 paired seam broke');
-fprintf('fiscal: AU_G_QNM history = %.6f %%/q (= the g_j constants, seam-asserted; T4)\n', gqh(1));
+assert(~isempty(gqh) && max(abs(gqh - gqh(1))) < 1e-12, ...
+       ['fiscal: the AU_G_QNM history is not a single constant (spread %.3e) — the T4 flow ' ...
+        'de-drift has no ONE rate to read and this recursion cannot be written in closed form'], ...
+       max(abs(gqh - gqh(1))));
+gg = gqh(1)/100; gc = gg; gib = gg; gih = gg;
+% ⛔⛔ AND A SECOND DEFECT, FOUND 2026-09-19 AND FIXED HERE — `ero` READ AN UNPORTED PARAMETER.
+% AU_W_G_GAP/AU_W_G_RES discount by exp(-(au_g_y + au_pi_ss)/100) and this recursion builds their
+% HISTORY, so the two must use the same number. But `ero` sits ~300 lines ABOVE b1map, this file's
+% first assignment of au_g_y, so it silently read fiscal.mod's LITERAL 0.75 — invisible for as long
+% as the ported value was also 0.75, and exposed the moment R69 moved it. au_g_y is therefore
+% ported HERE, at its first reader; b1map re-assigns the same value below and is idempotent.
+% ⭐ WHY THIS PAIR STAYS ON THE CONSTANT while seven sibling identities moved to AU_G_QNM
+% (register §1.-465): they never had the two-era problem. Their history is built HERE, from the
+% parameter, so it follows au_g_y automatically — the AU_POT_TREND class, not the build_dbase one.
+% ⛔ AND MOVING THEM WAS MEASURED TO BE WORSE: on AU_G_QNM the erosion factor CHANGES VALUE AT THE
+% LAUNCH DATE (0.75 history -> the BGP on the projection) inside a FORWARD-LOOKING wealth
+% accumulator, and the MCE terminal-condition seed stopped converging at T=200 (~50 min, 1979 PF
+% solves, no cache written). cum_B_G is already this model's fragile object (§1.-462's x42/x242).
+set_param_value('au_g_y', g_bgp_n10b);
+ero = exp(-(pval('au_g_y') + pval('au_pi_ss'))/100);
+fprintf('fiscal: AU_G_QNM history = %.6f %%/q (T4 flow de-drifts, READ from the series); ero on au_g_y = %.6f %%/q\n', gqh(1), pval('au_g_y'));
 wFss = pval('au_w_F_ss'); wGss = pval('au_w_G_ss'); wNss = pval('au_w_N_ss');
 
 % all states start from their steady state (deviation 0) at the first usable date
@@ -258,8 +288,10 @@ f7map = { ...
     'kappa_fw','au_kappa_fw'; 'kappa_nfa','au_kappa_nfa' };
 f7worst = 0; f7worstname = '';
 for k = 1:size(f7map, 1)
-    set_param_value(f7map{k,2}, pprod_e(f7map{k,1}));
-    d = abs(pval(f7map{k,2}) - pprod_e(f7map{k,1}));
+    % ROW N1.0b / R69: g_ih -> au_g_ih takes the twin's derived BGP; the rest stay production's.
+    if ismember(f7map{k,1}, bgp_n10b.names), f7src = g_bgp_n10b; else, f7src = pprod_e(f7map{k,1}); end
+    set_param_value(f7map{k,2}, f7src);
+    d = abs(pval(f7map{k,2}) - f7src);
     if d > f7worst, f7worst = d; f7worstname = f7map{k,2}; end
 end
 assert(f7worst < 1e-12, 'fiscal STEP F: port failed, worst |diff| %.3e on %s', f7worst, f7worstname);
@@ -438,8 +470,12 @@ f7_win = sprintf('%s..%s', char(dbase.dates(f7t0)), char(dbase.dates(f7t1)));
 b1map = {'g_y','au_g_y'; 'g_g','au_g_g'; 'rho_nt','au_rho_nt'};
 b1worst = 0; b1worstname = '';
 for k = 1:size(b1map, 1)
-    set_param_value(b1map{k,2}, pprod_e(b1map{k,1}));
-    d = abs(pval(b1map{k,2}) - pprod_e(b1map{k,1}));
+    % ROW N1.0b / R69: g_y and g_g take the twin's derived BGP; rho_nt stays production's.
+    % ⭐ AU_POT_TREND's history below is rebuilt from pval('au_g_y'), so the .mod law and the
+    % hand-built history stay paired at whatever value this lands (Check H's question).
+    if ismember(b1map{k,1}, bgp_n10b.names), b1src = g_bgp_n10b; else, b1src = pprod_e(b1map{k,1}); end
+    set_param_value(b1map{k,2}, b1src);
+    d = abs(pval(b1map{k,2}) - b1src);
     if d > b1worst, b1worst = d; b1worstname = b1map{k,2}; end
 end
 assert(b1worst < 1e-12, 'fiscal B1: port failed, worst |diff| %.3e on %s', b1worst, b1worstname);
@@ -545,8 +581,10 @@ d8map = {'rho_nmk','au_rho_nmk'; 'beta_nmk_xed','au_beta_nmk_xed'; 'beta_nmk_c',
          'w_qn_nmk','au_w_qn_nmk'; 'kappa_qk_g','au_kappa_qk_g'; 'g_y','au_g_y'};
 d8worst = 0; d8worstname = '';
 for k = 1:size(d8map, 1)
-    set_param_value(d8map{k,2}, pprod_e(d8map{k,1}));
-    d = abs(pval(d8map{k,2}) - pprod_e(d8map{k,1}));
+    % ROW N1.0b / R69: g_y takes the twin's derived BGP; the five others stay production's.
+    if ismember(d8map{k,1}, bgp_n10b.names), d8src = g_bgp_n10b; else, d8src = pprod_e(d8map{k,1}); end
+    set_param_value(d8map{k,2}, d8src);
+    d = abs(pval(d8map{k,2}) - d8src);
     if d > d8worst, d8worst = d; d8worstname = d8map{k,2}; end
 end
 assert(d8worst < 1e-12, ...
@@ -698,7 +736,8 @@ pprod = @(nm) PJg.param(find(strcmp({PJg.param.name}, nm), 1)).value;
 % phi_g is the C-2 row's whole subject — asserted zero, never assumed (§1.-60 retired it).
 assert(pprod('phi_g') == 0, ['fiscal: production phi_g is nonzero — the government equation ' ...
        'has an output-gap leg again and the C-2 ruling must be re-read']);
-port_g = struct('au_ecm_pac_g', pprod('b0_g'), 'au_g_pac_L1', pprod('rho_g'), 'au_g_g', pprod('g_g'));
+% ROW N1.0b / R69: au_g_g is the twin's own BGP; the two ECM speeds stay production's.
+port_g = struct('au_ecm_pac_g', pprod('b0_g'), 'au_g_pac_L1', pprod('rho_g'), 'au_g_g', g_bgp_n10b);
 for fn = fieldnames(port_g)', set_param_value(fn{1}, port_g.(fn{1})); end
 % ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
 % Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
@@ -716,8 +755,10 @@ f5names = {'g_y','rho_ig','b_ig','delta_k_g','rho_nt','kappa_qk_g','chi_gnmk', .
 f5worst = 0; f5worstname = '';
 for k = 1:numel(f5names)
     tw = ['au_' f5names{k}];
-    set_param_value(tw, pprod(f5names{k}));
-    d = abs(pval(tw) - pprod(f5names{k}));
+    % ROW N1.0b / R69: g_y takes the twin's derived BGP; the ten others stay production's.
+    if ismember(f5names{k}, bgp_n10b.names), f5src = g_bgp_n10b; else, f5src = pprod(f5names{k}); end
+    set_param_value(tw, f5src);
+    d = abs(pval(tw) - f5src);
     if d > f5worst, f5worst = d; f5worstname = tw; end
 end
 assert(f5worst < 1e-12, 'fiscal: TIER B port failed, worst |diff| %.3e on %s', f5worst, f5worstname);
