@@ -9,6 +9,8 @@
      EXPORTED MODEL OBJECT, not this file's head):
      model-sha1: 81152876c356c591092d579de017fe671ace2b20 | flags: REGIME=0 COMFX=0 OPS=0 -->
 
+> ⭐⭐⭐ **2026-09-19 — THE DRIVER IS NOW `research/dd_form_production_2026-09-16/WORKFLOW_TO_DECLARATION_2026-09-19.md`** (register §1.-468, ruling R70: LR horizon T = 200; phases W0 · N2 · N1r · N3 · F · E · D to the declaration). Invoke in a NEW session: *"read and implement research/dd_form_production_2026-09-16/WORKFLOW_TO_DECLARATION_2026-09-19.md, starting at row W0.1"* — plain `claude` or `claude --agent ladder-orchestrator` (the §3 pipeline of `WORKFLOW_dd_twin_ECB_LADDER_TIERED.md` is unchanged; that file's V0 is the new workflow's §1 table). `DRIVER.md` (09-16) and the 09-12 driver below are superseded for phases and exits.
+
 > ⭐⭐⭐ **2026-09-12 — THE DRIVER IS NOW `research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md`** (backward · hybrid · MCE, class-conformance acceptance, ledger Phases 7–12). Invoke: *"read and implement research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md"*. This file stays as the state record for the Phase 0–6 ladder and is not a second driver.
 
 **Invoke in a NEW session:** *"read and implement research/workflow_sep2.md"*

@@ -1,0 +1,15 @@
+check_lr_neutrality SELF-TEST -- can D0 be SEEN to fire, and only on its own cause?
+  PASS S1 all pass, no pin -> BASELINE, no kill
+  PASS S2 all pass, pin present -> PASS
+  PASS S3 a NEW failure -> KILL
+  PASS S4 the same failure PINNED -> OPEN, no kill
+  PASS S5 a truncated report -> NOT MEASURED, no kill
+  PASS S6 a shrinking row set -> KILL
+  PASS S7 a NEW unsolved arm -> KILL
+  PASS S8 a printed PASS whose numbers fail -> recomputed FAIL + MISMATCH
+  PASS S9 an HDEP pass is disclosed, not failed
+  PASS S10 a HEALED pinned row is disclosed, no kill
+  PASS S11 INSIDE THE BAND but MOVING -> FAIL (R70 settled clause)
+  PASS S12 a PRE-R70 11-field report -> CANNOT READ, never a pass, never a kill
+  PASS S13 a printed PASS that the settled leg FAILS -> recomputed FAIL + MISMATCH
+SELF-TEST: PASS (13 of 13)

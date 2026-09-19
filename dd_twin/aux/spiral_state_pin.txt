@@ -22,4 +22,12 @@
 # (CHECK SD), which compares the HOST this format records but R51's comparator never tested.
 # [superseded 2026-09-17 L102A, row N1.0 §1.-459: the trend-OFF baseline de-drift rates aligned with its flat drivers] STATE | ABSENT | AU_IB_NM | 0.147930 | -0.002070
 
-STATE | ABSENT | AU_IB_NM | 0.055460 | -0.094540
+# [superseded 2026-09-19 L106A, row N2.1 §1.-473: the NFA stock-flow closure and its FEER leg on AU_S_GAP] STATE | ABSENT | AU_IB_NM | 0.055460 | -0.094540
+# ⚖ RE-PINNED by adjudication (§1.-473), not by a run. ROW N2.1 added AU_TB_GAP / AU_INC_OUT_GAP / AU_NFA_GDP and the FEER leg
+# - au_s_nfa*100*(AU_NFA_GDP(-1) - AU_NFA_BAR(-1)) on AU_S_GAP, which reaches the demand side; the MOST-PARKED HOST moves from the
+# business-investment host AU_IB_NM (p 0.05546) to the consumption host AU_HH_COR (p 0.04331).
+# ⚠ THIS IS A HOST-IDENTITY CHANGE, NOT A STATE CHANGE. The state stays ABSENT on both, and R51's own comparator would have passed
+# it in silence -- CHECK SD is the guard that made it visible, which is exactly what R65 (§1.-449) built it for.
+# ⭐ AND THE HOST MOVED AWAY FROM THE BAND, NOT TOWARD IT: p 0.1479 (L102A) -> 0.05546 (AU_IB_NM, this run) -> 0.04331 on the new
+# host, i.e. margin -0.1067 against a 0.010 knife-edge band. S4 reads clear. A move back across the 0.15 edge is again a STOP.
+STATE | ABSENT | AU_HH_COR | 0.043310 | -0.106690

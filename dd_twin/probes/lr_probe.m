@@ -11,6 +11,12 @@
 %
 % ⛔ N0 FIXES NOTHING. It measures; a FAIL here is the baseline every later row is scored against.
 %
+% ⭐⭐ R70, 2026-09-19 (register §1.-468, STANDING_CLAUSES v9, ROW W0.1): THE HORIZON IS T = 200 AND CONVERGENCE IS PART
+% OF THE WALL. Every row above is read at T = 200 (half-horizon Q100) and passes only if it is inside tolerance there
+% AND SETTLED -- |x(T) - x(T-40)| <= the same tolerance. A row inside the band but still travelling through it prints
+% MOVING and counts as a FAIL. That is the ruling's second clause ("if it hasn't converged by then it never will") made
+% operational; the convention is PROVISIONAL and a register entry reverses it.
+%
 % ⚖ THREE MEASUREMENT CONVENTIONS, each stated because each is a choice (register entry of the charter ruling):
 %   (1) PRICE LEVELS under LR3 are REPORTED, not walled. Every inflation-targeting member of the class (ECB-MC, ECB-BASE,
 %       FR-BDF, MARTIN) exhibits base drift in the price LEVEL after a temporary nominal shock; the charter's LR1 row already
@@ -38,13 +44,25 @@ ctabf   = fullfile(root, 'probes', 'class_table_report.txt');
 pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
 
 global M_ options_
-T = 400;
-% ⭐ LR_T (2026-09-18): the solved horizon, overridable for DIAGNOSIS. The charter's walls are read at
-% T = 400; a longer T is how you tell a SLOW MODE from a PERMANENT LEVEL, which is the question N1.3 left
-% open (§1.-462) and which MCE's real wage now poses directly (+0.174 @Q200, +0.463 @Q400, target +1.00).
-% Like LR_DIAG/LR_REGIMES/LR_ARMS it DOWNGRADES THE TOKEN: a run at a non-charter horizon is not D0.
+% ⭐⭐ R70 -- THE HORIZON (PRINCIPAL RULING, register §1.-468; STANDING_CLAUSES v9), ROW W0.1, 2026-09-19:
+% "on the horizon, let's make it T=200; if it hasn't converged by then it never will." T = 200 is THE ONLY
+% SCOREABLE HORIZON. The charter's §11.9 (T = 400) and v6's "at T = 400" are SUPERSEDED. Half-horizon = Q100.
+T = 200;
+TSCORE = 200;             % the scoreable horizon; the token below downgrades on T ~= TSCORE
+% ⭐ LR_T (2026-09-18, re-scoped by R70): the solved horizon, overridable for DIAGNOSIS ONLY. A longer T is how
+% you tell a SLOW MODE from a PERMANENT LEVEL (§1.-462) -- but under R70 a slow mode is a DEFECT owned by row
+% N2.2, and NO ROW MAY PROPOSE A LONGER HORIZON AS ITS REMEDY. ⚖ The token downgrade now fires on T ~= 200, NOT
+% on LR_T being set: the token must describe the HORIZON THAT WAS SOLVED, not which knob set it, so LR_T=200 is
+% scoreable and LR_T=800 is not. No T = 200 verdict is re-litigated with a longer-horizon number (v9).
 tk = getenv('LR_T'); if ~isempty(tk), T = str2double(tk); assert(isfinite(T) && T >= 50 && T == fix(T), 'lr_probe: LR_T must be an integer >= 50'); end
 H = T/2;
+% ⭐⭐ THE SETTLED CLAUSE (R70's second sentence; PROVISIONAL implementing convention, §1.-468, reversible by a
+% register entry). "Converged by Q200 or failed": a wall row passes only if it is inside tolerance at T AND has
+% not MOVED by more than that same tolerance over the last SETW quarters, |x(T) - x(T-SETW)| <= tol. A row inside
+% the band but still TRAVELLING through it is a FAIL (verdict word MOVING), not a disclosure. HDEP (the half
+% horizon outside tolerance) stays a printed disclosure. SETW is literal 40 quarters, not a fraction of T.
+SETW = 40;
+S = T - SETW; assert(S >= 1, 'lr_probe: T must exceed the settlement window SETW=%d', SETW);
 ABSF = 0.01;              % LR3 absolute floor: 1e-4 in log/fraction units = 0.01 in % / pp units
 t0 = tic;
 
@@ -52,10 +70,14 @@ fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-form LR NEUTRALITY PROBE -- Phase N0 (research/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.\n');
 [~, sha] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
-frep('run stamp: %s | consumption_joint.mod %s | T=%d, half-horizon %d\n', ...
-     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha(1:min(12,end))), T, H);
-frep('row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T | verdict\n');
-frep('verdict: PASS/FAIL on the dev@T (terminal); HDEP appended when dev@T/2 is outside tol of required (horizon dependence);\n');
+frep('run stamp: %s | consumption_joint.mod %s | T=%d, half-horizon %d, settlement window %d (x(T) vs x(%d))\n', ...
+     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha(1:min(12,end))), T, H, SETW, S);
+frep('R70 (register §1.-468): T=%d is the ONLY scoreable horizon; this run is %s\n', TSCORE, ...
+     ternary(T == TSCORE, 'AT the scoreable horizon', 'DIAGNOSTIC -- NOT SCOREABLE (horizon)'));
+frep('row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T-%d | dev@T | verdict\n', SETW);
+frep('verdict: PASS = inside tol at T AND SETTLED (|dev@T - dev@T-%d| <= tol). MOVING = inside the band but still\n', SETW);
+frep('travelling through it -- a FAIL (R70). FAIL = outside tol at T, with MOVING appended when it is also unsettled.\n');
+frep('HDEP appended when dev@T/2 is outside tol of required (horizon dependence);\n');
 frep('REPORT = a design output, not a wall; ABSENT = the object is not in that regime''s compiled model or the arm did not solve.\n\n');
 
 % ============================================================================ ARM TABLE
@@ -148,7 +170,11 @@ VARS = {'AU_YER','AU_YSTAR_L','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB_M','AU
         'AU_IB', ...   % ROW N1.6: the demand COMPONENTS -- which g_j differs from AU_G_QNM?
         'AU_K_DW_USE','AU_X_RES_USE','AU_X_AG_USE','AU_IAD','AU_IAD_E', ...   % ROW N1.6: the LEVEL terms inside the accumulation
         'AU_PI_AU','AU_I_AU','AU_I10Y_GAP','AU_W','AU_RW_L','AU_S_GAP','AU_S_BAR','AU_B_ROW','AU_B_G','AU_GOV_DEBT_RES', ...
-        'AU_NFA_BAR','AU_UBAR_EFF','AU_PIBAR'};
+        'AU_NFA_BAR','AU_UBAR_EFF','AU_PIBAR', ...
+        'AU_W_G_GAP','AU_NFA_GDP','AU_TB_GAP','AU_INC_OUT_GAP'};   % ⭐ ROW W0.1 / N2.1: the two STOCK RATIOS. AU_W_G_GAP is compiled today
+                                  % (consumption_joint.mod:2613, the discounted accumulation of AU_B_G); AU_NFA does NOT
+                                  % and AU_NFA_GDP is ROW N2.1's stock (the 'AU_NFA' placeholder until N2.1 built it).
+                                  % Printed as REPORT so N2.1b/N2.3 can be MEASURED from the report, MATLAB-free.
 
 [initB, innov0B, exonB, lastB] = twin_baseline(T);
 % ⭐ TWIN_G_QNM (2026-09-18, ROW N1.6): force the de-drifting rate AU_G_QNM on the FORWARD path, to
@@ -319,7 +345,11 @@ for k = 1:nA
             key = W{w,1}; req = W{w,2}; tol = W{w,3}; cls = W{w,4};
             [x, unit, okobj] = lr_obj(key, PATH.(rg){k}, P0.(rg));
             if ~okobj
-                frep('  LRROW | %s | %s | %s | %-22s | %-6s | %8s | %6s | %9s | %9s | ABSENT\n', A(k).wall, A(k).id, rg, key, unit, '-', '-', '-', '-');
+                % ⭐ ROW W0.1: the verdict WORD carries the class. A REPORT object that is not in this regime's
+                % compiled model prints 'REPORT ABSENT' -- first word REPORT, so the scoreboard skips it, as it skips
+                % every other REPORT row. A WALL object that is missing still prints 'ABSENT' and still FAILS.
+                frep('  LRROW | %s | %s | %s | %-22s | %-6s | %8s | %6s | %9s | %9s | %9s | %s\n', A(k).wall, A(k).id, rg, key, unit, '-', '-', '-', '-', '-', ...
+                     ternary(strcmp(cls, 'report'), 'REPORT ABSENT', 'ABSENT'));
                 continue
             end
             if isa(req, 'function_handle'), rq = req(P0.(rg)); rT = rq(T); rH = rq(H); else, rT = req; rH = req; end
@@ -331,13 +361,18 @@ for k = 1:nA
             if strcmp(cls, 'report')
                 v = 'REPORT'; nrep = nrep + 1;
             else
-                okT = abs(x(T) - rT) <= tolT + 1e-12;
-                v = ternary(okT, 'PASS', 'FAIL');
+                okT = abs(x(T) - rT) <= tolT + 1e-12;                % the BAND, as before
+                okS = abs(x(T) - x(S)) <= tolT + 1e-12;              % ⭐ R70 SETTLED: same tol, last SETW quarters
+                if okT && okS,       v = 'PASS';
+                elseif okT,          v = 'MOVING';                   % inside the band, still travelling => FAIL (v9)
+                elseif okS,          v = 'FAIL';
+                else,                v = 'FAIL MOVING';              % outside AND unsettled -- both disclosed
+                end
                 if abs(x(H) - rH) > tolT + 1e-12, v = [v ' HDEP']; end
-                if okT, npass = npass + 1; else, nfail = nfail + 1; FAILS{end+1} = sprintf('%s/%s/%s', A(k).id, rg, key); end %#ok<AGROW>
+                if okT && okS, npass = npass + 1; else, nfail = nfail + 1; FAILS{end+1} = sprintf('%s/%s/%s', A(k).id, rg, key); end %#ok<AGROW>
             end
-            frep('  LRROW | %s | %s | %s | %-22s | %-6s | %+10.6f | %8s | %+11.6f | %+11.6f | %s\n', ...
-                 A(k).wall, A(k).id, rg, key, unit, rT, tolstr, x(H), x(T), v);
+            frep('  LRROW | %s | %s | %s | %-22s | %-6s | %+10.6f | %8s | %+11.6f | %+11.6f | %+11.6f | %s\n', ...
+                 A(k).wall, A(k).id, rg, key, unit, rT, tolstr, x(H), x(S), x(T), v);
         end
     end
 end
@@ -373,7 +408,7 @@ for r = 1:3
     end
 end
 frep('\n%s: %s -- %d PASS, %d FAIL, %d ABSENT arm-regimes over %d arms x 3 regimes\n', ...
-     ternary(DIAG || numel(REGSEL) < 3 || ~isempty(ARMSEL) || ~isempty(getenv('TWIN_RES_CARRY')) || ~isempty(getenv('TWIN_RES_DECAY')) || ~isempty(getenv('TWIN_G_QNM')) || ~isempty(getenv('TWIN_G_TYPED')) || ~isempty(getenv('LR_T')), 'LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE)', 'LR NEUTRALITY PROBE'), ...
+     ternary(DIAG || numel(REGSEL) < 3 || ~isempty(ARMSEL) || ~isempty(getenv('TWIN_RES_CARRY')) || ~isempty(getenv('TWIN_RES_DECAY')) || ~isempty(getenv('TWIN_G_QNM')) || ~isempty(getenv('TWIN_G_TYPED')) || T ~= TSCORE, 'LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE)', 'LR NEUTRALITY PROBE'), ...
      ternary(nfail == 0 && nabs == 0, 'ALL WALLS PASS', 'WALLS OPEN'), npass, nfail, nabs, nA);
 fclose(fid);
 fprintf('lr_probe: done in %.0f s -- %d PASS %d FAIL %d ABSENT\n', toc(t0), npass, nfail, nabs);
@@ -452,6 +487,19 @@ switch key
     unit = '%GDPq'; ok = has('AU_B_G'); if ok, x = 100*cumsum(dv('AU_B_G')); end
   case {'AU_GOV_DEBT_RES','AU_NFA_BAR'}
     unit = 'raw'; ok = has(key); if ok, x = dv(key); end
+  case {'AU_W_G_GAP'}              % ⭐ ROW W0.1: STOCK RATIO, FRACTION class -> %GDP. The *100 bridge is VISIBLE.
+    % AU_W_G_GAP = AU_B_G + AU_W_G_GAP(-1)*exp(-(g_y+pi_ss)/100) (consumption_joint.mod:2613): AU_B_G is a
+    % FRACTION-of-GDP flow (the same object cum_B_G cumulates with its own *100), so the stock is fraction class too.
+    % ⚠ Unlike cum_B_ROW/cum_B_G these are RATIOS, not cumulated flows: the unit is %GDP, not %GDPq.
+    unit = '%GDP'; ok = has(key); if ok, x = 100*dv(key); end
+  case {'AU_TB_GAP','AU_INC_OUT_GAP'}   % ⭐ ROW N2.1: the two FLOWS, PERCENT of GDP per quarter (same class as
+    % AU_NFA_GDP, which accumulates them). REPORT only -- LR3 walls the STOCK, per N2.1b's ruling.
+    unit = '%GDPq'; ok = has(key); if ok, x = dv(key); end
+  case 'AU_NFA_GDP'   % ⭐ ROW N2.1: the NFA stock. ⚠ ALREADY PERCENT OF GDP -- production's nfa_gdp class, and
+    % financial.mod's own port comment says it: "nfa PERCENT of GDP both sides". So NO *100 bridge. Contrast
+    % AU_W_G_GAP directly above, which IS fraction class and DOES carry one. Putting the two cases side by side
+    % is deliberate: the 100x seam CLAUDE.md names is exactly a pair like this being given the same treatment.
+    unit = '%GDP'; ok = has(key); if ok, x = dv(key); end
   otherwise
     error('lr_probe: unknown object %s', key);
 end
@@ -469,7 +517,8 @@ TOLQ = 0.05; TOLG = 0.05;
 Q  = {'AU_YSTAR_L','AU_YER','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB','AU_IH','AU_M','AU_G','AU_IG','AU_Q_NMK_L'};
 G  = {'AU_U_GAP','AU_U','AU_LFP_GAP','AU_H_GAP','AU_Y_GAP','AU_YHAT_NM_DEM'};
 R  = {'AU_PI_AU','cpi_infl','va_defl_infl','AU_I_AU','AU_I10Y_GAP'};
-RPT = {'AU_QN_G_L','RER','AU_PQ','AU_X','AU_W','cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES','AU_NFA_BAR','K_over_YSTAR'};
+RPT = {'AU_QN_G_L','RER','AU_PQ','AU_X','AU_W','cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES','AU_NFA_BAR','K_over_YSTAR', ...
+       'AU_W_G_GAP','AU_NFA_GDP'};   % ⭐ ROW W0.1/N2.1: the stock ratios, REPORTED. Walling them is row N2.1b's question, not this row's.
 W = {};
 add = @(W, keys, req, tol, cls) [W; [keys(:), repmat({req}, numel(keys), 1), repmat({tol}, numel(keys), 1), repmat({cls}, numel(keys), 1)]];
 switch a.id
@@ -498,12 +547,55 @@ switch a.id
     W = add(W, [Q, {'real_wage','AU_RW_L','RER'}], 0, TOLQ, 'wall');
     W = add(W, {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YHAT_NM_DEM','real_policy_rate'}, 0, TOLG, 'wall');
     W = add(W, {'AU_PI_AU','cpi_infl','AU_I_AU'}, 1.00, TOLG, 'wall');
-    W = add(W, {'AU_PIBAR','AU_PQ','AU_W','AU_I10Y_GAP','AU_QN_G_L','cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES'}, NaN, NaN, 'report');
+    W = add(W, {'AU_PIBAR','AU_PQ','AU_W','AU_I10Y_GAP','AU_QN_G_L','cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES', ...
+                'AU_W_G_GAP','AU_NFA_GDP'}, NaN, NaN, 'report');   % ⭐ ROW W0.1/N2.1
   otherwise   % LR3: every temporary arm
     W = add(W, [Q, {'real_wage','AU_RW_L','RER','AU_X','K_over_YSTAR'}], 0, NaN, 'lr3');
     W = add(W, {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YHAT_NM_DEM'}, 0, NaN, 'lr3');
-    W = add(W, {'cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES','AU_NFA_BAR'}, 0, NaN, 'lr3');
-    W = add(W, {'AU_PIBAR','AU_PQ','AU_PQ_NM','AU_W','AU_PI_AU','AU_I_AU','AU_QN_G_L'}, NaN, NaN, 'report');
+    % ⚖⭐⭐ ROW N2.1b (2026-09-19, register §1.-471; PROVISIONAL, principal-visible). LR3 WALLS THE STOCK RATIOS THE
+    % CHARTER NAMES. prompt.md:177-179 says the wall is "every level object ... AND EVERY STOCK RATIO -- AU_K against
+    % its BGP, NFA/GDP, GOVERNMENT DEBT/GDP". The probe implemented one of those three (K_over_YSTAR, above) and
+    % walled four other things instead. This is not a new convention; it is the charter's own text, put back.
+    %
+    % ⛔ THE DECISIVE FACT, measured two ways (a parse of the 299 equations, then a raw grep of every occurrence):
+    %   AU_GOV_DEBT_RES (:74,:2636,:2637), AU_NFA_BAR (:142,:2225,:2226) and AU_B_ROW (:22,:2630,:2631) each appear
+    %   in consumption_joint.mod EXACTLY THREE TIMES -- var declaration, own name tag, own equation. NOTHING READS
+    %   THEM. And they measure +0.000000 in EVERY regime on eps_s: the two walls on them are VACUOUS, passing at
+    %   machine zero because nothing drives them. A wall that cannot fail is not a wall.
+    %
+    % ✅ PROMOTED: AU_W_G_GAP is the charter's "government debt/GDP". consumption_joint.mod:2613 is the debt-ratio
+    %   accumulation identity (primary balance + lagged ratio discounted by nominal growth), au_w_G_ss = -0.9 is the
+    %   steady-state net-worth ratio it is a gap from, and it has THREE live readers: the tax rule (:2595), the
+    %   balance identity (:2601) and the CREDIT PREMIUM (:2643). It drives fiscal AND financial behaviour.
+    %
+    % ⚠⚠ cum_B_ROW STAYS A WALL, against the workflow's own proposal to demote it -- and the measurement is why.
+    %   On eps_s it sits at +1.4527 @Q200 vs +1.4549 @Q160: FLAT AT A NON-ZERO LEVEL, i.e. the current account HAS
+    %   returned but its integral has parked -- exactly the permanent NFA shift the charter's ⭐ paragraph says LR3
+    %   exists to catch. Demoting it BEFORE row N2.1 builds AU_NFA would leave LR3 with NO NFA TEST AT ALL for the
+    %   whole of Phase N2. It is kept, labelled a PROXY (unit %GDPq is a cumulated flow, not a ratio), and N2.1
+    %   demotes it in the SAME change that promotes AU_NFA -- never before.
+    %
+    % ⭐ cum_B_G is demoted, and the contrast with AU_W_G_GAP is the argument for the whole row: on eps_s the
+    %   DISCOUNTED ratio returns (R0 +0.0128->+0.0004, HY +0.0199->-0.0001) while the UNDISCOUNTED integral does not
+    %   (R0 -0.1547, HY -0.1691, both FAIL). Growth erodes a debt RATIO; it does not erode a cumulated balance. The
+    %   ratio is the object the charter names and the object a fiscal rule stabilises.
+    %
+    % ⚠ AU_NFA is NOT walled yet, deliberately. It does not exist until N2.1, and W0.1 established that an ABSENT
+    %   row of WALL class scores as a FAILURE -- walling it now would manufacture ~24 phantom failures. It stays
+    %   REPORT (printing "REPORT ABSENT") until the object exists.
+    %
+    % ⚠ WALL COUNT PER LR3 ARM FALLS 4 -> 2 on these objects (cum_B_ROW + AU_W_G_GAP replace the old four). That is
+    %   a DISCLOSED shrink, not a wall passing by leaving the table: the two dropped are identically zero by
+    %   construction and the one added can actually fail. check_lr_neutrality's ROWS ratchet will fire at the next
+    %   full battery; W0.2b's re-pin absorbs it, and R70 (§1.-468) already rules that a count change between two
+    %   instruments is not a kill. They stay PRINTED as REPORT rows, so nothing is hidden.
+    % ⭐⭐ ROW N2.1 EXECUTES THE SWAP ROW N2.1b PRE-REGISTERED (register §1.-471): "cum_B_ROW is kept, labelled a
+    % PROXY, and N2.1 demotes it in the SAME change that promotes AU_NFA -- never before." AU_NFA_GDP now EXISTS
+    % (financial.mod, ROW N2.1), so the real stock is walled and the cumulated-flow proxy steps down to REPORT.
+    % ⚠ The LR3 stock-wall COUNT IS UNCHANGED at 2: {cum_B_ROW, AU_W_G_GAP} -> {AU_NFA_GDP, AU_W_G_GAP}. No shrink.
+    W = add(W, {'AU_NFA_GDP','AU_W_G_GAP'}, 0, NaN, 'lr3');
+    W = add(W, {'AU_PIBAR','AU_PQ','AU_PQ_NM','AU_W','AU_PI_AU','AU_I_AU','AU_QN_G_L', ...
+                'cum_B_G','AU_GOV_DEBT_RES','AU_NFA_BAR','cum_B_ROW','AU_TB_GAP','AU_INC_OUT_GAP'}, NaN, NaN, 'report');
 end
 end
 

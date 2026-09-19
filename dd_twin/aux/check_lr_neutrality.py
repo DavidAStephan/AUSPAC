@@ -16,15 +16,34 @@ permanent inflation-target shift leaves every real level unchanged (LR4). It REA
   (|dev@T - required| <= tol). A row whose printed word disagrees is scored on the recomputation and disclosed as a
   VERDICT MISMATCH -- the probe and this file are two implementations, and a disagreement is a finding about one of them.
 
+⭐⭐ R70 -- THE HORIZON AND THE SETTLED CLAUSE (PRINCIPAL RULING, register §1.-468; STANDING_CLAUSES v9; ROW W0.1, 2026-09-19).
+  "on the horizon, let's make it T=200; if it hasn't converged by then it never will." T = 200 is the ONLY scoreable horizon
+  (the probe's own token downgrades on any other), and a wall row now passes only if it is BOTH inside its band at T AND
+  SETTLED: |dev@T - dev@T-40| <= the same tol. A row inside the band but still TRAVELLING through it prints MOVING and is a
+  FAIL, not a disclosure. Both legs are RECOMPUTED here from the printed numbers -- the probe's word is never trusted.
+  ⚠ The settled clause is a PROVISIONAL implementing convention of R70's second sentence and a register entry reverses it.
+
+⛔ IT REFUSES THE PRE-R70 FORMAT. An 11-field LRROW line carries no dev@T-40, so the settled leg CANNOT BE COMPUTED and the
+  report CANNOT BE SCORED as D0: status NOT MEASURED, exit 2. It is not a pass and not a kill -- it is unreadable at this
+  wall. (Staleness is this project's dominant failure mode; a superseded instrument that still returns a number is a hazard.)
+
 ⚠ STATED LIMITS.
-  (1) It sees only the terminal and half-horizon values the probe printed; a wall passing at T with a large T/2 deviation is
-      flagged HDEP (horizon-dependent) and DISCLOSED, never failed -- the charter walls the terminal.
+  (1) It sees only the terminal, the half-horizon and the T-40 values the probe printed; a wall passing at T with a large T/2
+      deviation is flagged HDEP (horizon-dependent) and DISCLOSED, never failed -- the charter walls the terminal.
   (2) The probe's stock objects for NFA and government debt are PROXIES (cumulated flow balances, AU_NFA_BAR, the revenue
       residual stock); the twin carries no NFA or debt STOCK (ledger row 8.1). A pass on a proxy is a pass on the proxy.
   (3) A truncated report (no completion token) is NOT MEASURED -- never a pass, never a kill.
+  (4) ⚠ THE SETTLED LEG IS TWO POINTS, NOT A PATH. It reads x(T) and x(T-40) only, so a path OSCILLATING with a period near
+      40 quarters (or any multiple) can sit at the same value at both reads and score SETTLED while still moving. It catches
+      a MONOTONE drift through the band, which is the case R70 is about (§1.-462's ~281-quarter half-life mode); it cannot
+      certify convergence. Nor is a settled row a converged one -- it is a row that has stopped moving at THIS resolution.
+  (5) It cannot see whether 40 quarters is the right window. That number is v9's literal text, not a measurement.
 
 USAGE:  python3 dd_twin/aux/check_lr_neutrality.py [--repin] [--selftest] [--report PATH] [--pin PATH]
-EXIT:   0 no kill, 1 a D0 kill, 2 cannot read.
+EXIT:   0 no kill, 1 a D0 kill, 2 cannot read (missing, truncated, or the pre-R70 11-field format).
+        ⚠ Exit 2 was DOCUMENTED here from the start and never implemented -- every NOT MEASURED path returned 0. ROW W0.1
+        implements it. Nothing in the battery calls this file's main(); check_three_regime.py calls evaluate() and reads the
+        STATUS STRING, which is unchanged ('NOT MEASURED'), so no caller's contract moves.
 """
 import os
 import re
@@ -36,6 +55,11 @@ DD = os.path.join(REPO, 'dd_twin')
 REPORT = os.path.join(DD, 'probes', 'lr_neutrality_report.txt')
 PIN = os.path.join(DD, 'aux', 'lr_pin.txt')
 TOKEN = 'LR NEUTRALITY PROBE:'
+# ⭐ ROW W0.3 (R71, §1.-470): the probe's DIAGNOSTIC token. A run with LR_ARMS / LR_REGIMES / LR_T != 200 / a TWIN_* override
+# finishes NORMALLY but writes "LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE):", which does not contain TOKEN. Both are
+# NOT MEASURED and both exit 2 -- but they are DIFFERENT FACTS and saying "the probe did not finish" about a complete
+# diagnostic run is false. Found by run_mini.sh, which prints this message on every single run.
+DIAG_TOKEN = 'LR NEUTRALITY PROBE (DIAGNOSTIC'
 OWNER = {'LR1': 'Phase N1', 'LR2': 'Phase N1', 'LR3': 'Phase N2', 'LR4': 'Phase N3'}
 SLACK = 1e-6   # the probe prints 6 decimals; a recomputation on rounded numbers needs that much slack
 
@@ -48,27 +72,40 @@ def _num(s):
 
 
 def parse_report(text):
-    """-> dict(rows={key: row}, arms={(arm, regime): 'SOLVED'|'ABSENT'}, token=bool, why={...})"""
+    """-> dict(rows={key: row}, arms={(arm, regime): 'SOLVED'|'ABSENT'}, token=bool, why={...}, legacy=int, horizon=int|None)
+
+    ⭐ ROW W0.1: the R70 row is TWELVE fields --
+        LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T-40 | dev@T | verdict
+    An ELEVEN-field line is the pre-R70 format (no dev@T-40). It is COUNTED, never parsed: a report carrying one cannot be
+    scored, because the settled leg has no numbers to recompute from. See the refusal in evaluate().
+    """
     rows, arms, why = {}, {}, {}
+    legacy = 0
     for ln in text.splitlines():
         s = ln.strip()
         if s.startswith('LRROW |'):
             f = [x.strip() for x in s.split('|')]
-            if len(f) < 11:
+            if len(f) == 11:
+                legacy += 1
                 continue
-            _, wall, arm, reg, obj, unit, req, tol, dH, dT, verd = f[:11]
-            rows[(wall, arm, reg, obj)] = dict(unit=unit, req=_num(req), tol=_num(tol), devH=_num(dH), devT=_num(dT),
-                                               word=verd.split()[0] if verd else '', hdep='HDEP' in verd)
+            if len(f) < 12:
+                continue
+            _, wall, arm, reg, obj, unit, req, tol, dH, dS, dT, verd = f[:12]
+            rows[(wall, arm, reg, obj)] = dict(unit=unit, req=_num(req), tol=_num(tol), devH=_num(dH), devS=_num(dS),
+                                               devT=_num(dT), word=verd.split()[0] if verd else '',
+                                               hdep='HDEP' in verd, moving='MOVING' in verd)
         elif s.startswith('LRARM |'):
             f = [x.strip() for x in s.split('|')]
             if len(f) >= 4:
                 arms[(f[1], f[2])] = f[3]
                 why[(f[1], f[2])] = f[4] if len(f) > 4 else ''
-    return dict(rows=rows, arms=arms, why=why, token=(TOKEN in text))
+    m = re.search(r'\bT=(\d+)', text)
+    return dict(rows=rows, arms=arms, why=why, token=(TOKEN in text), legacy=legacy,
+                diag=(DIAG_TOKEN in text), horizon=int(m.group(1)) if m else None)
 
 
 def parse_pin(path):
-    pin = dict(exists=False, open={}, rows=None, val={})
+    pin = dict(exists=False, open={}, rows=None, val={}, horizon=None)
     if not os.path.exists(path):
         return pin
     pin['exists'] = True
@@ -77,7 +114,9 @@ def parse_pin(path):
         if not s or s.startswith('#'):
             continue
         f = [x.strip() for x in s.split('|')]
-        if f[0] == 'ROWS' and len(f) >= 2:
+        if f[0] == 'HORIZON' and len(f) >= 2:       # ⭐ ROW W0.1: the horizon the pin was taken at
+            pin['horizon'] = int(re.sub(r'[^0-9]', '', f[1]) or 0) or None
+        elif f[0] == 'ROWS' and len(f) >= 2:
             pin['rows'] = int(f[1])
         elif f[0] == 'LR_OPEN' and len(f) >= 6:
             pin['open'][tuple(f[1:5])] = f[5]
@@ -100,24 +139,60 @@ def evaluate(report_path=None, pin_path=None):
     pin = parse_pin(pin_path)
     L.append('  report [%s] %s; pin %s' % (mt, os.path.relpath(report_path, REPO) if report_path.startswith(REPO) else report_path,
                                            'present' if pin['exists'] else 'ABSENT (baseline run)'))
+    if R['legacy']:
+        # ⛔ ROW W0.1 / R70. The pre-R70 11-field row has no dev@T-40, so the SETTLED leg cannot be recomputed. A report
+        # that cannot be scored at the live wall is NOT MEASURED and exits 2 -- never a pass, never a kill.
+        L.append('  ⛔ PRE-R70 REPORT FORMAT: %d LRROW line(s) carry 11 fields (no dev@T-40 column). The SETTLED leg of'
+                 % R['legacy'])
+        L.append('     R70 (register §1.-468) CANNOT BE RECOMPUTED from them. CANNOT READ -- re-run the probe. NOT MEASURED.')
+        return 'NOT MEASURED', L, False, {}, 0
+    if not R['token'] and R['diag']:
+        # The probe RAN TO COMPLETION and declared itself unscoreable (LR_ARMS / LR_REGIMES / LR_T != 200 / a TWIN_* override).
+        # That is the mini battery's normal ending, not a truncation.
+        L.append('  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (%d row(s) parsed).'
+                 % len(R['rows']))
+        L.append('     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.')
+        return 'NOT MEASURED', L, False, {}, len(R['rows'])
     if not R['token']:
         L.append('  ⛔ NO COMPLETION TOKEN ("%s") -- the probe did not finish; %d row(s) parsed. NOT MEASURED.' % (TOKEN, len(R['rows'])))
         return 'NOT MEASURED', L, False, {}, len(R['rows'])
 
+    # ⭐ ROW W0.1: the horizon is DISCLOSED, never a kill. R70: the T = 400 count is history and the change between the two
+    # instruments is a DIFFERENT INSTRUMENT, not a regression (§1.-468). The probe's own token already refuses T != 200.
+    if R['horizon'] is not None:
+        L.append('  horizon: report T=%d%s' % (R['horizon'], '' if R['horizon'] == 200 else '  ⚠ NOT the scoreable T=200 (R70)'))
+    if R['horizon'] is not None and pin.get('horizon') and pin['horizon'] != R['horizon']:
+        L.append('  ⚠ HORIZON CHANGED: pin taken at T=%d, report at T=%d -- DIFFERENT INSTRUMENTS. Any change in the open'
+                 % (pin['horizon'], R['horizon']))
+        L.append('     count is NOT a kill (R70, §1.-468); re-pin by hand citing the ruling.')
+
     fails, mism, hdep = {}, [], []
     walls = 0
+    nmov = 0
     for key, r in sorted(R['rows'].items()):
         if r['word'] in ('REPORT', 'ABSENT'):
             if r['word'] == 'ABSENT':
                 fails[key] = 'object ABSENT in this regime'
             continue
         walls += 1
-        ok = abs(r['devT'] - r['req']) <= r['tol'] + SLACK if all(x == x for x in (r['devT'], r['req'], r['tol'])) else False
+        # ⭐ R70, ROW W0.1: TWO legs, both recomputed from the printed numbers. BAND as before; SETTLED is
+        # |dev@T - dev@T-40| <= the SAME tol. A row passes only if both hold.
+        nums = all(x == x for x in (r['devT'], r['req'], r['tol'], r.get('devS', float('nan'))))
+        band = abs(r['devT'] - r['req']) <= r['tol'] + SLACK if nums else False
+        settled = abs(r['devT'] - r['devS']) <= r['tol'] + SLACK if nums else False
+        ok = band and settled
+        nmov += 0 if settled else 1
         if (r['word'] == 'PASS') != ok:
-            mism.append('%s: printed %s, recomputed %s (dev@T %+.4f, req %+.4f, tol %.4f)'
-                        % ('/'.join(key), r['word'], 'PASS' if ok else 'FAIL', r['devT'], r['req'], r['tol']))
+            mism.append('%s: printed %s, recomputed %s (dev@T %+.4f, dev@T-40 %+.4f, req %+.4f, tol %.4f)'
+                        % ('/'.join(key), r['word'], 'PASS' if ok else 'FAIL', r['devT'], r['devS'], r['req'], r['tol']))
         if not ok:
-            fails[key] = 'dev@T %+.4f vs required %+.4f (tol %.4f)%s' % (r['devT'], r['req'], r['tol'], ' HDEP' if r['hdep'] else '')
+            legs = []
+            if not band:
+                legs.append('dev@T %+.4f vs required %+.4f (tol %.4f)' % (r['devT'], r['req'], r['tol']))
+            if not settled:
+                legs.append('MOVING: |dev@T - dev@T-40| = %.4f > tol %.4f (dev@T-40 %+.4f)'
+                            % (abs(r['devT'] - r['devS']), r['tol'], r['devS']))
+            fails[key] = '; '.join(legs) + (' HDEP' if r['hdep'] else '')
         elif r['hdep']:
             hdep.append('/'.join(key))
     for (arm, reg), st in sorted(R['arms'].items()):
@@ -134,8 +209,8 @@ def evaluate(report_path=None, pin_path=None):
             nf = sum(1 for k in fails if k[0] == wl and k[2] == rg)
             cells.append('%s %s' % (rg, 'PASS' if nf == 0 and n > 0 else ('NOT RUN' if n == 0 and nf == 0 else '%d FAIL' % nf)))
         L.append('  %s  %s' % (wl, ' | '.join(cells)))
-    L.append('  %d wall row(s) scored; %d failing (incl. unsolved arms / absent objects); %d HDEP pass(es) disclosed'
-             % (walls, len(fails), len(hdep)))
+    L.append('  %d wall row(s) scored; %d failing (incl. unsolved arms / absent objects); %d MOVING (R70 settled leg);'
+             ' %d HDEP pass(es) disclosed' % (walls, len(fails), nmov, len(hdep)))
     for m in mism:
         L.append('  ⚠ VERDICT MISMATCH (scored on the recomputation): %s' % m)
 
@@ -173,14 +248,18 @@ def evaluate(report_path=None, pin_path=None):
     return status, L, kill, fails, walls
 
 
-def write_pin(path, fails, walls, report_rows, old):
+def write_pin(path, fails, walls, report_rows, old, horizon=None):
     out = ['# lr_pin.txt -- D0 LONG-RUN NEUTRALITY ratchet (check_lr_neutrality.py).',
            '# PIN-CLASS: MIXED   (ROWS / LR_VAL are run-written numbers; LR_OPEN owners are adjudicated; Check PP governs row by row)',
            '# Written by --repin (a HAND action; the battery never re-pins). Charter: research/dd_form_production_2026-09-16/prompt.md §4.',
            '# ROWS    | n                                   wall rows scored; fewer on a later run is a KILL',
            '# LR_OPEN | wall | arm | regime | object | owner    a failure standing TODAY, with its owning row/phase; a NEW one is a KILL',
            '# LR_VAL  | wall | arm | regime | object | dev@T   the pinned terminal deviation of an OPEN row (disclosure only)',
+           '# HORIZON | T=n                              the horizon the pin was taken at (R70, register §1.-468);',
+           '#                                            a pin and a report at DIFFERENT T are different instruments and',
+           '#                                            the change in the open count between them is NOT a kill',
            '# repinned %s' % datetime.datetime.now().strftime('%Y-%m-%d %H:%M'),
+           'HORIZON | T=%s' % ('?' if horizon is None else horizon),
            'ROWS | %d' % walls]
     for k in sorted(fails):
         out.append('LR_OPEN | %s | %s' % (' | '.join(k), old.get(k, OWNER.get(k[0], 'unowned'))))
@@ -202,19 +281,37 @@ def main(argv):
     print('\n'.join(L))
     if '--repin' in argv and status != 'NOT MEASURED':
         R = parse_report(open(rp, encoding='utf-8', errors='replace').read())
-        write_pin(pp, fails, walls, R['rows'], parse_pin(pp)['open'])
+        write_pin(pp, fails, walls, R['rows'], parse_pin(pp)['open'], R['horizon'])
         print('RE-PINNED %s (%d open, %d rows)' % (pp, len(fails), walls))
+    if status == 'NOT MEASURED':
+        return 2          # ⭐ ROW W0.1: cannot read -- missing, truncated, or the pre-R70 11-field format
     return 1 if kill else 0
 
 
 # ================================================================================ SELF-TEST
-def _syn(rows, arms=None, token=True):
-    t = ['synthetic lr report']
-    for (wall, arm, reg, obj, req, tol, dH, dT, word) in rows:
-        t.append('  LRROW | %s | %s | %s | %-22s | %% | %+8.4f | %.4f | %+9.4f | %+9.4f | %s' % (wall, arm, reg, obj, req, tol, dH, dT, word))
+def _syn(rows, arms=None, token=True, legacy=False, horizon=200, diag=False):
+    """⭐ ROW W0.1. A row is a 10-tuple (.., dH, dS, dT, word) or a 9-tuple (.., dH, dT, word), in which case
+    dS = dT -- SETTLED BY CONSTRUCTION. That keeps every pre-R70 fixture (here and in check_three_regime.py:1258/1449)
+    meaning exactly what it meant: a band test, with the settled leg neutral. `legacy=True` emits the pre-R70
+    ELEVEN-field row, which is the fixture for the format refusal."""
+    t = ['synthetic lr report', 'run stamp: synthetic | T=%d, half-horizon %d' % (horizon, horizon // 2)]
+    for row in rows:
+        if len(row) == 10:
+            wall, arm, reg, obj, req, tol, dH, dS, dT, word = row
+        else:
+            wall, arm, reg, obj, req, tol, dH, dT, word = row
+            dS = dT
+        if legacy:
+            t.append('  LRROW | %s | %s | %s | %-22s | %% | %+8.4f | %.4f | %+9.4f | %+9.4f | %s'
+                     % (wall, arm, reg, obj, req, tol, dH, dT, word))
+        else:
+            t.append('  LRROW | %s | %s | %s | %-22s | %% | %+8.4f | %.4f | %+9.4f | %+9.4f | %+9.4f | %s'
+                     % (wall, arm, reg, obj, req, tol, dH, dS, dT, word))
     for (arm, reg, st) in (arms or []):
         t.append('  LRARM | %s | %s | %s | synthetic' % (arm, reg, st))
-    if token:
+    if diag:
+        t.append('LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): synthetic')
+    elif token:
         t.append('LR NEUTRALITY PROBE: synthetic')
     return '\n'.join(t) + '\n'
 
@@ -256,6 +353,19 @@ def selftest():
     case('S9 an HDEP pass is disclosed, not failed', _syn(hd), 'ROWS | 2\n', 'PASS', False, '1 HDEP')
     case('S10 a HEALED pinned row is disclosed, no kill', _syn(good), 'ROWS | 2\nLR_OPEN | LR3 | eps_c | HY | AU_K | Phase N2\n',
          'PASS', False, 'HEALED')
+    # ⭐⭐ R70 / ROW W0.1 -- the SETTLED leg and the format refusal. ⚠ The workflow names these S10/S11; S10 was already
+    # taken by the HEALED case above, so they are S11/S12 (and S13, the mismatch path the settled leg opens up).
+    mov = [('LR1', 'pop', 'R0', 'AU_YER', 1.0, 0.02, 0.90, 0.95, 1.005, 'MOVING')] + good[1:]
+    case('S11 INSIDE THE BAND but MOVING -> FAIL (R70 settled clause)', _syn(mov), 'ROWS | 2\n', 'FAIL', True,
+         'MOVING: |dev@T - dev@T-40| = 0.0550 > tol 0.0200')
+    case('S12 a PRE-R70 11-field report -> CANNOT READ, never a pass, never a kill', _syn(good, legacy=True), 'ROWS | 2\n',
+         'NOT MEASURED', False, 'PRE-R70 REPORT FORMAT')
+    lie2 = [('LR1', 'pop', 'R0', 'AU_YER', 1.0, 0.02, 0.90, 0.95, 1.005, 'PASS')] + good[1:]
+    case('S13 a printed PASS that the settled leg FAILS -> recomputed FAIL + MISMATCH', _syn(lie2), 'ROWS | 2\n',
+         'FAIL', True, 'VERDICT MISMATCH')
+    # ⭐ ROW W0.3 (R71): a COMPLETE diagnostic run is NOT MEASURED, but it is not a TRUNCATION and must not say so.
+    case('S14 a COMPLETE diagnostic run -> NOT MEASURED, and NOT reported as unfinished',
+         _syn(good, token=False, diag=True), 'ROWS | 2\n', 'NOT MEASURED', False, 'DIAGNOSTIC RUN -- the probe FINISHED')
     shutil.rmtree(d, ignore_errors=True)
     print('check_lr_neutrality SELF-TEST -- can D0 be SEEN to fire, and only on its own cause?')
     nb = 0

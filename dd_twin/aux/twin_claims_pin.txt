@@ -465,3 +465,19 @@ TRUE   dd_twin/probes/class_table_probe.m|AU_I10Y_GAP|12a1e6b50e   # row 11.12 (
 # AU_NFA_GDP (row 3.7/8.1) was never landed. Falsifier: any equation accumulating a trade/current-account or deficit flow into a level.
 SCOPED      dd_twin/probes/lr_probe.m|AU_B_G|fcd10bf035     # a claim about the absence of a STOCK, not about AU_B_G's drivers; true as verified above
 SCOPED      dd_twin/probes/lr_probe.m|AU_B_ROW|fcd10bf035   # same line, same ground
+
+# ⭐ ROW N2.1b (2026-09-19, register §1.-471). lr_probe.m's LR3 wall-list comment asserts that
+# AU_GOV_DEBT_RES, AU_NFA_BAR and AU_B_ROW are READ BY NOTHING. That is a falsifiable claim about
+# the reference graph, which is why Check T demands a verdict. Adjudicated TRUE, verified two
+# independent ways: (i) a parse of the 299 `NAME = …` equations in consumption_joint.mod found no
+# right-hand-side occurrence of any of the three; (ii) a raw grep of every occurrence of each name
+# in the whole file returned EXACTLY THREE lines each — the var declaration, the [name='…'] tag and
+# its own defining equation — inspected line by line:
+#   AU_GOV_DEBT_RES :74  :2636 :2637      AU_NFA_BAR :142 :2225 :2226      AU_B_ROW :22 :2630 :2631
+# Corroborated by measurement: AU_GOV_DEBT_RES and AU_NFA_BAR print +0.000000 at Q100/Q160/Q200 in
+# all three regimes on eps_s — nothing drives them, which is the same fact from the other side.
+# ⚠ The "drivers:" the check lists are what these variables READ, not what reads them; the claim is
+# about the OUT-edges being empty, and it is.
+TRUE   dd_twin/probes/lr_probe.m|AU_B_ROW|b403e2bfc1
+TRUE   dd_twin/probes/lr_probe.m|AU_GOV_DEBT_RES|b403e2bfc1
+TRUE   dd_twin/probes/lr_probe.m|AU_NFA_BAR|b403e2bfc1

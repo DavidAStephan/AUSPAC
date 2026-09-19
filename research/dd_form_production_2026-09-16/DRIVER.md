@@ -1,5 +1,8 @@
 # DRIVER — the dd-form production model (Phases N0 · N1 · N2 · N3 · F · E · D), 2026-09-16
 
+> ⚠ **SUPERSEDED FOR PHASES, SEQUENCE AND EXITS — 2026-09-19, register §1.-468 (R70: T = 200).** The driver is now `research/dd_form_production_2026-09-16/WORKFLOW_TO_DECLARATION_2026-09-19.md` (phases W0 · N2 · N1r · N3 · F · E · D). This file's **Instruments** table stands; its phase table's T = 400 and exits are history. R68's order (N2 before N1.1) carries.
+
+
 <!-- ledger: research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md, phase "N0–D" (Check O). Charter ruling: register §1.-452.
      Supersedes research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md for PHASES AND EXITS; that file's §3
      (the three-regime architecture and the three bounding devices) stays authoritative for architecture. -->

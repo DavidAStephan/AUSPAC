@@ -829,6 +829,46 @@ assert(h7_tp_std < 1e-12, ...
 assert(h7_lev_std > 1e-10, 'financial STEP H: CONTROL — AU_LEV_NFC_GAP inert (std %.3e)', h7_lev_std);
 assert(h7_coe_std > 1e-10, 'financial STEP H: CONTROL — AU_I_COE_GAP inert (std %.3e)', h7_coe_std);
 assert(h7_nfa_std > 1e-10, 'financial STEP H: CONTROL — AU_NFA_BAR inert (std %.3e)', h7_nfa_std);
+
+% ---- ⭑⭑⭑ LADDER ROW 3.7 (2026-09-12, research/lean/ROW_3.7.md; rulings R32, R36): PRODUCTION'S NFA BLOCK AND ITS
+% FEER LEG (au_pac.mod:2878, :2934-2938). Every coefficient READ from the compiled model, never typed.
+r37map = {'w_x','au_w_x'; 'w_m','au_w_m'; 'w_x_res','au_w_x_res'; 'nfa_reval','au_nfa_reval'};
+for k = 1:size(r37map,1), set_param_value(r37map{k,2}, pprod(r37map{k,1})); end
+set_param_value('au_s_nfa', (1 - pprod('rho_s'))*pprod('alpha_s_nfa'));   % ONE constant: production's (1-rho_s)*alpha_s_nfa
+r37worst = max([cellfun(@(p, t) abs(pval(t) - pprod(p)), r37map(:,1), r37map(:,2)); ...
+                abs(pval('au_s_nfa') - (1 - pprod('rho_s'))*pprod('alpha_s_nfa'))]);
+assert(r37worst < 1e-12, 'financial ROW 3.7 (C-37a): port failed, worst |diff| %.3e', r37worst);
+assert(abs(pprod('rho_s') - pval('au_s_rho')) < 1e-12 || ~isempty(getenv('AUSPAC_R1_NATIVE')), ...
+    'financial ROW 3.7 (C-37a): au_s_nfa is built on production''s rho_s, which must equal the ported au_s_rho');
+% the aggregate import gap stands for production's share-weighted pair ONLY because the shares sum to one
+assert(abs(pprod('w_m_ne') + pprod('w_m_e') - 1) < 1e-12, 'financial ROW 3.7 (C-37b): w_m_ne + w_m_e ~= 1');
+assert(pprod('nfa_gdp_ss') == 0, 'financial ROW 3.7 (C-37b): nfa_gdp_ss ~= 0 -- the stock-EC term needs its anchor');
+% HISTORIES (ruling R36). nfa_gdp is an UNOBSERVED gap accumulator (SS 0) and the FEER leg reads only the GAP
+% nfa_gdp - nfa_bar, so the history is the gap at ZERO: AU_NFA_GDP := AU_NFA_BAR (the SAME NaN pattern, so
+% twin_baseline's all-finite launch quarter cannot move) and AU_TB_GAP = AU_INC_OUT_GAP = 0. Each law's residual
+% absorbs its history and is zero on every forward path. Production's certified IRFs start every state at SS 0.
+r37_nb = dbase.AU_NFA_BAR.data;
+r37_z = zeros(size(r37_nb)); r37_z(~isfinite(r37_nb)) = NaN;
+dbase.AU_NFA_GDP     = dseries(r37_nb, dbase.dates(1), 'AU_NFA_GDP');
+dbase.AU_TB_GAP      = dseries(r37_z,  dbase.dates(1), 'AU_TB_GAP');
+dbase.AU_INC_OUT_GAP = dseries(r37_z,  dbase.dates(1), 'AU_INC_OUT_GAP');
+r37_gap = dbase.AU_NFA_GDP.data - dbase.AU_NFA_BAR.data;
+assert(max(abs(r37_gap(isfinite(r37_gap)))) == 0, 'financial ROW 3.7 (C-37c): the NFA gap is not zero on history');
+% ⛔ THE dyn_ols RANGE, AND C-37d MEASURED IT RATHER THAN ASSUMING IT (the ROW 2.4b ADDENDUM A2 case, exactly):
+% the block OLS range runs to 2026Q1, but AU_NFA_BAR exists only over STEP H's own window (its inputs end a quarter
+% earlier), so AU_S_GAP's OLS -- which now PARSES the two new regressors -- must run on the range cut to the last
+% quarter they exist, for THIS equation only. The shipped AU_S_GAP coefficients are unaffected: au_s_rho is PORTED
+% and au_s_uip is the P64 CALIBRATION; what moves is the printed NATIVE COMPARATOR, disclosed in the row.
+r37_fin = isfinite(dbase.AU_NFA_GDP.data) & isfinite(dbase.AU_NFA_BAR.data);
+r37_last = dbase.dates(find(r37_fin, 1, 'last'));
+rangeS37 = rangeOLS(1):min(rangeOLS(end), r37_last + 1);   % the leg reads (-1), so the last usable quarter is r37_last+1
+r37_chk = (rangeS37(1) - 1):(rangeS37(end) - 1);
+assert(all(isfinite(dbase.AU_NFA_GDP(r37_chk).data)) && all(isfinite(dbase.AU_NFA_BAR(r37_chk).data)), ...
+    'financial ROW 3.7 (C-37d): AU_NFA_GDP / AU_NFA_BAR not finite over (rangeS37-1) -- dyn_ols would read NaN');
+assert(rangeS37(1) == rangeOLS(1) && numel(rangeS37) >= numel(rangeOLS) - 1, ...
+    'financial ROW 3.7 (C-37d): the AU_S_GAP OLS range lost more than one quarter to the NFA histories');
+fprintf('financial ROW 3.7: au_s_nfa = (1-rho_s)*alpha_s_nfa = %.6e ; au_nfa_reval %.4f ; NFA gap on history = 0 (C-37c); AU_S_GAP OLS range %s..%s vs block %s..%s (C-37d)\n', ...
+        pval('au_s_nfa'), pval('au_nfa_reval'), char(rangeS37(1)), char(rangeS37(end)), char(rangeOLS(1)), char(rangeOLS(end)));
 h7_win = sprintf('%s..%s', char(dbase.dates(h0)), char(dbase.dates(h1)));
 
 % ---- ⭐ M6 STAGE 7 STEP I: the two CORPORATE CREDIT SPREADS (au_pac.mod:2845, :2848) --------
@@ -913,7 +953,8 @@ catch, end
 % available in the database", one step after the policy block. ⭑ A NEW REGRESSOR IN A HOST
 % EQUATION IS A NEW dyn_ols DEPENDENCY, even when the estimate itself is only a comparator.
 
-dyn_ols(dbase, {}, {'AU_S_GAP'},   {}, {{'au_s_rho'}},       rangeOLS);   % LADDER ROW 3.2:
+dyn_ols(dbase, {}, {'AU_S_GAP'},   {}, {{'au_s_rho'}},       rangeS37);   % ROW N2.1 (C-37d): rangeOLS cut to where the NFA histories exist
+%   % LADDER ROW 3.2:
                                                                           % au_s_uip RETIRED from
                                                                           % this OLS -- it is now
                                                                           % PORTED (B4, above).
@@ -1166,7 +1207,7 @@ fprintf(fid, '  ⛔ NOT PORTED, and each object is NAMED (rule P65 §5):\n');
 fprintf(fid, '     alpha_s_pi    %+.6f  multiplies (pi_au_gap - pi_us_gap), a DIFFERENTIAL\n', pprod('alpha_s_pi'));
 fprintf(fid, '     alpha_s_rlong %+.6f  multiplies the AU MINUS US real long rate, a DIFFERENTIAL\n', pprod('alpha_s_rlong'));
 fprintf(fid, '     alpha_s_uip   %+.6f  multiplies pv_i_uip, a BELIEF-VAR PV (au_pac.mod:2864) — P67\n', pprod('alpha_s_uip'));
-fprintf(fid, '     alpha_s_nfa   %+.6f  multiplies an NFA stock the twin has no series for\n', pprod('alpha_s_nfa'));
+fprintf(fid, '     [superseded] alpha_s_nfa "multiplies an NFA stock the twin has no series for" -- PORTED at ROW 3.7 (below)\n');
 fprintf(fid, '     ⭑ MEASURED COST of imposing a DIFFERENTIAL''s coefficient on one half: with\n');
 fprintf(fid, '       alpha_s_rlong imposed on the AU half alone, the free contemporaneous rate\n');
 fprintf(fid, '       coefficient is driven to -2.7396 at t = -3.34 — the data REJECTS it, and the\n');
@@ -1185,7 +1226,9 @@ fprintf(fid, '    au_s_rho native %+.6f  ported %+.6f\n', nat_s_rho, pval('au_s_
 fprintf(fid, '    au_s_uip: the nat_s_uip JOINT-fit comparator is RETIRED (row 3.2) -- au_s_uip is\n');
 fprintf(fid, '      now PORTED, not estimated at all, so a native-fit comparator would compare a\n');
 fprintf(fid, '      port against a different equation''s free coefficient; ported value %+.6f == alpha_s_uip (C13b)\n', pval('au_s_uip'));
-fprintf(fid, '  NOT PORTED, S-3: alpha_s_nfa %+.6f (the twin carries no NFA stock).\n', pprod('alpha_s_nfa'));
+fprintf(fid, '  PORTED (LADDER ROW 3.7): alpha_s_nfa %+.6f -> au_s_nfa = (1-rho_s)*alpha_s_nfa = %+.6e on 100*(AU_NFA_GDP(-1) - AU_NFA_BAR(-1));\n', ...
+        pprod('alpha_s_nfa'), pval('au_s_nfa'));
+fprintf(fid, '    the stock: AU_TB_GAP / AU_INC_OUT_GAP / AU_NFA_GDP (au_pac.mod:2934-2938), import leg on the aggregate gap, disclosed.\n');
 
 % ⭑ TAGGED, because Check V caught M6 STAGE 4 shipping a SILENT PORT and the header word is
 % what its HEADER_RULES classifies on. A value printed without one is an untagged live
@@ -1525,6 +1568,7 @@ cherrypick('financial', fullfile('..', 'simulation', 'estimation', 'financial'),
      'AU_I_AU', 'AU_I_LH', ...                        % M6 STAGE 7 STEP A
      'AU_S_COE_GAP', ...                               % M6 STAGE 7 STEP F
      'AU_TP_GAP', 'AU_LEV_NFC_GAP', 'AU_I_COE_GAP', 'AU_NFA_BAR', ...        % M6 S7H
+     'AU_TB_GAP', 'AU_INC_OUT_GAP', 'AU_NFA_GDP', ...                        % LADDER ROW 3.7
      'AU_S_LB_GAP', 'AU_S_BBB_GAP', ...           % M6 S7I
      'AU_RP_K', 'AU_CG_K', 'AU_PV_I_UIP', 'AU_PV_I'}, false);   % LADDER ROWS 2.4b / 2.4c / 3.2 / 8.2 (RULE 15)
 

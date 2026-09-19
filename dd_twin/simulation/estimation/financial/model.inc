@@ -2,7 +2,7 @@
 AU_I10Y_GAP = AU_PV_I+AU_TP_GAP+res_AU_I10Y;
 
 [name='AU_S_GAP']
-AU_S_GAP = au_s_rho*AU_S_GAP(-1)-au_s_uip*100*AU_PV_I_UIP-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP+res_AU_S_GAP;
+AU_S_GAP = au_s_rho*AU_S_GAP(-1)-au_s_uip*100*AU_PV_I_UIP-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP-au_s_nfa*100*AU_NFA_GDP(-1)+au_s_nfa*100*AU_NFA_BAR(-1)+res_AU_S_GAP;
 
 [name='AU_S_GAP_LAG']
 AU_S_GAP_LAG = AU_S_GAP(-1);
@@ -53,7 +53,16 @@ AU_LEV_NFC_GAP = au_rho_lev*AU_LEV_NFC_GAP(-1)+AU_Y_GAP(-1)*au_alpha_lev_y+res_A
 AU_I_COE_GAP = AU_S_COE_GAP+au_omega_coe*(AU_I_AU-au_i_ss)+AU_I10Y_GAP*(1-au_omega_coe);
 
 [name='AU_NFA_BAR']
-AU_NFA_BAR = (1-au_theta_nfa+au_chi_nfa_i*(au_i_ss+au_tp_ss)/100)*AU_NFA_BAR(-1)-(AU_PCOM_BAR-au_pcom_norm)*100*au_phi_fo*au_wqn_m;
+AU_NFA_BAR = AU_NFA_BAR(-1)*(1-au_theta_nfa+au_chi_nfa_i*(au_i_ss+au_tp_ss)/100)-(AU_PCOM_BAR-au_pcom_norm)*100*au_phi_fo*au_wqn_m;
+
+[name='AU_TB_GAP']
+AU_TB_GAP = 100*((-au_w_x)*AU_X_GAP+au_w_m*(AU_M_O-log(AU_M)))+(AU_PCOM_L-AU_PCOM_BAR)*100*au_w_x*au_w_x_res+res_AU_TB_GAP;
+
+[name='AU_INC_OUT_GAP']
+AU_INC_OUT_GAP = au_phi_fo*au_wqn_m*(100*(AU_PCOM_L-au_pcom_norm)+100*AU_QM_GAP)-AU_NFA_GDP(-1)*au_chi_nfa_i*(au_i_ss+au_tp_ss)/100+res_AU_INC_OUT_GAP;
+
+[name='AU_NFA_GDP']
+AU_NFA_GDP = AU_TB_GAP+AU_NFA_GDP(-1)-AU_NFA_GDP(-1)*au_theta_nfa-AU_INC_OUT_GAP+au_nfa_reval*(AU_S_GAP-AU_S_GAP(-1))+res_AU_NFA_GDP;
 
 [name='AU_S_LB_GAP']
 AU_S_LB_GAP = au_rho_lb*AU_S_LB_GAP(-1)+AU_LEV_NFC_GAP(-1)*au_kappa_lev_lb+res_AU_S_LB;

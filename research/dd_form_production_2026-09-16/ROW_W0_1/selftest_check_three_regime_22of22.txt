@@ -1,0 +1,27 @@
+==============================================================================================
+check_three_regime SELF-TEST -- can each kill be SEEN to fire, and only on its own cause?
+==============================================================================================
+  PASS C1 clean table measures D2/D3 and does not kill
+  PASS C2 a table older than the bands reports STALE, not a number
+  PASS C3 a NEWLY lost AGREE sign KILLS D3
+  PASS C4 the same flip on a SPLIT cell does NOT kill
+  PASS C5 a NEWLY lost #SIGN-only sign KILLS D3
+  PASS C8 the SAME lost sign, PINNED, is OPEN-KNOWN and does NOT kill
+  PASS C9 a lobe crossing (within KNIFE, quarter MOVED) is NOT a kill
+  PASS C10 the SAME magnitudes at the SAME quarter IS still a kill (clause iii)
+  PASS C11 a moved quarter but magnitudes OUTSIDE KNIFE IS still a kill (clause ii)
+  PASS C11d a sign flip with BOTH sides below the NEGL floor is NOT a kill (R54)
+  PASS C11e the same flip with the AFTER value ABOVE the floor IS still a kill
+  PASS C13 a magnitude beyond 3x the far edge makes D2' NOT MET (R58)
+  PASS C14 a NEW small wrong sign (< 25 % of the nearer edge) is IMMATERIAL, not a kill (R59)
+  PASS C15 a NEW material wrong sign IS still a kill (R59)
+  PASS C11b R0 crossing against a pin with NO twin-quarter declaration IS still a kill
+  PASS C11c R0 cert-q-only table (no twin-q) IS still a kill even with the declaration
+  PASS C12 a TRUNCATED class table is NOT MEASURED, never a pass
+  PASS C6 a NEW beyond-2x cell KILLS D2 (clause 6)
+  PASS C7 the same cell PINNED is OPEN-KNOWN and does NOT kill
+  PASS C16 a COMPUTED INHERITED cell leaves D2c's denominator (R64)
+  PASS C17 an ASSERTED INHERITED cell STAYS in D2c's denominator (R64)
+  PASS C18 a NEW long-run neutrality failure KILLS via D0
+
+SELF-TEST: PASS (22 of 22)

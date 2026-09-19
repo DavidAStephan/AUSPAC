@@ -133,3 +133,8 @@ PORTED   au_psi_iv   # = production psi_iv (au_pac.mod), READ via pprod, asserte
 PORTED   au_rho_ynm   # = production rho_ynm (au_pac.mod), READ via pprod, asserted 1e-12
 PORTED   au_w_qn_ag   # = production w_qn_ag (au_pac.mod), READ via pprod, asserted 1e-12
 PORTED   au_w_qn_m   # = production w_qn_m (au_pac.mod), READ via pprod, asserted 1e-12
+# ---- ROW N2.1 (2026-09-19, register §1.-472): production's NFA block and its FEER leg.
+# Both are READ from the compiled production model by financial.m and asserted to 1e-12 (control C-37a),
+# never typed. financial.mod carries placeholders that financial.m overwrites on every build.
+PORTED   au_nfa_reval   # production's nfa_reval, the valuation term of au_pac.mod:2938; set from pprod('nfa_reval')
+PORTED   au_s_nfa       # = (1-rho_s)*alpha_s_nfa, ONE constant built from production's own two (au_pac.mod:2878)

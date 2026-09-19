@@ -327,3 +327,64 @@ accumulating level every quarter.
 defect at the next window revision.
 ⛔ R69 rules the model's BGP convention only. It is not a forecast of Australian productivity, and it does not by itself authorise
 any re-estimation its blast radius may imply.
+
+# v9 — 2026-09-19, R70 THE HORIZON, and the workflow to the declaration (register §1.-468)
+
+## R70 — T = 200 IN EVERY REGIME; CONVERGED BY Q200 OR FAILED
+PRINCIPAL RULING ("on the horizon, let's make it T=200, if it hasn't converged by then it never will"). **D0 is scored at
+T = 200** in R0, HY and MCE (half-horizon Q100). v6's "at T = 400" and charter §11.9 are superseded. `LR_T ≠ 200` is
+DIAGNOSIS ONLY and carries the `DIAGNOSTIC — NOT SCOREABLE` token. The MCE terminal at T = 200 is part of the model's answer:
+**no T = 200 verdict is re-litigated with a longer-horizon number**, and **no row may propose a longer horizon as its remedy** —
+a slow mode is a defect owned by N2.2 (acceptance: SETTLED at Q200 and Q100/Q200 ratio ≤ 0.5 on the `eps_s` MCE capital rows;
+v7's "the Q200/Q400 ratio must FALL" is restated at the new horizon).
+
+## THE SETTLED CLAUSE (provisional implementing convention, §1.-468; reversible by a register entry)
+A wall row PASSES only if `|dev@T − required| ≤ tol` **and** `|x(T) − x(T−40)| ≤ tol`. A row inside the band but still
+travelling through it is FAIL (verdict word `MOVING`). HDEP stays a printed disclosure. The probe prints `dev@T-40` as a
+12th `LRROW` field; `check_lr_neutrality.py` recomputes SETTLED from the printed numbers and REFUSES to score an 11-field
+report as D0 (row W0.1). `lr_pin.txt` is re-pinned at T = 200 by hand (row W0.2) citing §1.-468; the T = 400 count is history
+and the change between the two instruments is NOT a kill.
+
+## THE WORKFLOW TO THE DECLARATION
+`research/dd_form_production_2026-09-16/WORKFLOW_TO_DECLARATION_2026-09-19.md` supersedes `DRIVER.md` for phases, sequence
+and exits (phases W0 · N2 · N1r · N3 · F · E · D). R68's order stands (N2 before N1.1's third attempt). FB.6's ⛔ stands:
+no battery launches on a swapping machine and no solver-performance row opens before W0.2's unswapped denominator exists;
+if the T = 200 forward setup cannot complete unswapped, the programme reports hardware and attempts nothing else on the
+exact tier. R58, clause 3′, R60 (`theta_dem = 0`, `res_carry = 'hosts'`), R67 (±0.05) and R69 are unchanged.
+
+# v10 — 2026-09-19, R71 THE MINI BATTERY (register §1.-470)
+
+## R71 — THE ITERATION INSTRUMENT IS ONE ARM PER WALL, THREE REGIMES, T = 200
+PRINCIPAL DIRECTION, 2026-09-19 ("scale back the battery in this workflow to a single forecast under all regimes to
+check for convergence and only 1 shock (prod perm 1 % increase)"), then scoped in session to **one arm per wall**.
+`dd_twin/run_mini.sh` is the instrument: default arms `eps_pop_bar_B` (LR1) · `eps_eff_bar` (LR2, the principal's named
+shock) · `eps_s` (LR3) · `eps_pibar_perm` (LR4), all three regimes, R70's T = 200. **Every row is checked with the mini
+battery on every iteration; `run_step_fast.sh` runs only before a LANDING or when a re-pin is due.**
+
+⛔ **THE MINI BATTERY IS A DIAGNOSTIC AND CANNOT BECOME D0.** Ruled by the principal in the same session, against the
+alternative of making the reduced set scoreable. `LR_ARMS` downgrades the probe's own token, so
+`check_lr_neutrality.py` reads NOT MEASURED and exits 2, `lr_pin.txt` is untouched and no ratchet moves. `run_mini.sh`
+**writes no `.done` token** — a token is what a LANDING cites (Check O S2) — and runs the scoreboard at the end
+expressly to show it reads NOT MEASURED. D0, the pin, and Phase D's declaration still require a full-arm battery.
+
+⚠ **WHAT A MINI RUN DOES NOT MEASURE, and may never be reported as passing:** the 10 arms outside the default set —
+most of LR2 and **seven of eight LR3 arms**; and **D1 solves, D2′ plausibility, D3 class sign, D4 anticipation and D5
+harness walls**, every one of the other eight MATLAB legs. A row's prereg states which of these its claim needs and
+schedules the full battery accordingly.
+
+⚠ **`eps_s` is the LR3 representative on a stated ground, not by convenience:** §1.-462 measured the slow
+forward-regime mode worst there (Q400/Q200 0.86–0.87, half-life ~1000 q), so it is the hardest test of R70's settled
+clause, and N2.1 pre-registers it first. ⛔ **N2.3's own subject is NOT in the default set** — `cum_B_G` blew up ×42 on
+`eps_c` (MCE) and ×242 on `eps_pibar_au` (HY) — so that row **must** add its arm via `MINI_ARMS` and say so in its
+prereg.
+
+⚠ **`class_table_report.txt` is an INPUT, not just a leg.** `lr_probe.m:84-89` parses the LR3 arms' normalised impulses
+while building the arm table, *before* the `LR_ARMS` filter. Dropping the class-table leg from the iteration loop is
+fine; deleting its report breaks every mini run, including ones that select no LR3 arm.
+
+## THE HARDWARE STOP IS NOT TRIGGERED (measured, 2026-09-19)
+W0.2's stop clause — "the LR leg cannot set up MCE/HY at T = 200 unswapped ⇒ the programme stops with a hardware
+recommendation (≥ 16 GB)" — **does not fire**. All three regimes set up and solved at T = 200 in **3 m 08 s** on a
+machine that was **swapping** (2.36 GB swap used, 64 MB free pages), with no-shock reference residuals of 1.125e-15
+(MCE) and 2.129e-15 (HY). §1.-467's 160-minute failure was a **cold `pf_setup_cache`**; the cache is warm. FB.6's rule
+still governs the FULL battery; it does not govern a mini run.

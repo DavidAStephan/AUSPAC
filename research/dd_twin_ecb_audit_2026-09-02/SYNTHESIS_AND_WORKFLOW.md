@@ -969,3 +969,19 @@ long-run tier D0, and continues this ledger with Phases N0, N1, N2, N3, F, E, D.
 resolves the new row ids; nothing above is edited: **FB.1 FB.2 FB.3 FB.4 FB.5 FB.6 · N0.0 N0.1 N0.2 N0.3 N0.4 · N1.0 N1.0b N1.1 N1.2 N1.2b N1.3 N1.4 N1.5 N1.5b N1.6 · N2.1 N2.2 N2.3 N2.4 · N3.1 N3.2 · F.1 F.2 F.3 F.4 F.5 · E.1 E.2 · D.1 D.2.**
 
 ⭐ **FB.2 / FB.3 / FB.4 added 2026-09-18 (register §1.-463)** — the harness-cost family. FB.2 is REVERTED and kept as the measurement that refuted it; FB.3 (warm starts — the only remaining lever on battery wall clock) and FB.4 (the `iterations = N` under-report) are its two consequences. They are FB-series, not N-series: a harness row cannot move an IRF number, and the equality run against the record battery is the test of that claim (FB.1's precedent, §1.-457).
+
+## ADDENDUM A6 (2026-09-19) — THE WORKFLOW TO THE DECLARATION (register §1.-468, ruling R70)
+
+`research/dd_form_production_2026-09-16/WORKFLOW_TO_DECLARATION_2026-09-19.md` supersedes `DRIVER.md` for phases, sequence and exits (phases W0 · N2 · N1r · N3 · F · E · D) under the
+principal's horizon ruling R70 (T = 200; converged by Q200 or failed). Named here so Check O S1 resolves the new row
+ids; nothing above is edited: **W0.1 W0.2 · N2.1b N2.2a N2.2b N2.3 · N1.7 N1.8 N1.9 · N3.1 N3.2 · F.1 F.2 F.3 F.4 F.5 F.6 F.7 F.8 · E.1 E.2 E.3 · D.1 D.2.**
+
+## ADDENDUM A7 (2026-09-19) — THE MINI BATTERY (register §1.-470, principal direction R71)
+
+The iteration instrument becomes `dd_twin/run_mini.sh`: **one LR arm per wall** (`eps_pop_bar_B` LR1 · `eps_eff_bar` LR2 · `eps_s` LR3 · `eps_pibar_perm` LR4), all three
+regimes, R70's T = 200, ~10 min against `run_step_fast.sh`'s ~64. **Every row is checked on the mini battery; the full battery runs only before a LANDING or a re-pin.**
+⛔ It is a DIAGNOSTIC and may never become D0 — the principal ruled against making the reduced set scoreable, so `LR_ARMS` keeps downgrading the probe's token,
+`check_lr_neutrality.py` keeps reading NOT MEASURED, and `run_mini.sh` writes no `.done`. ⚠ A mini run does not measure the other 10 arms (most of LR2, seven of eight LR3)
+or D1–D5 at all; a claim about those is `[unverified]` until the full battery runs. W0.2 is split by this addendum: **W0.2a** (the hardware question) is RULED
+— three regimes at T = 200 in 3 m 08 s on a swapping machine, so the ≥ 16 GB stop does not fire — and **W0.2b** (the first T = 200 `lr_pin.txt`) stays OPEN but no longer
+blocks the ladder. Named here so Check O S1 resolves the new row ids; nothing above is edited: **W0.2a W0.2b W0.3.**

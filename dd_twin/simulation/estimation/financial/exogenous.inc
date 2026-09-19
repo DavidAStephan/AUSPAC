@@ -15,12 +15,16 @@ varexo
 	AU_I10Y_GAP
 	AU_IBAR
 	AU_IBAR_US
+	AU_INC_OUT_GAP
 	AU_I_AU
 	AU_I_GAP
 	AU_I_LH
 	AU_I_US
 	AU_LEV_NFC_GAP
+	AU_M
+	AU_M_O
 	AU_NFA_BAR
+	AU_NFA_GDP
 	AU_PCOM_BAR
 	AU_PCOM_L
 	AU_PIBAR
@@ -32,6 +36,7 @@ varexo
 	AU_PV_I_UIP
 	AU_P_IB_L
 	AU_P_QNM_L
+	AU_QM_GAP
 	AU_RKB_GAP
 	AU_RP_K
 	AU_S_BBB_GAP
@@ -39,16 +44,20 @@ varexo
 	AU_S_GAP
 	AU_S_LB_GAP
 	AU_TAU_CIT_GAP
+	AU_TB_GAP
 	AU_TP_GAP
 	AU_USTP_GAP
+	AU_X_GAP
 	AU_YHAT_US
 	AU_Y_GAP
 	res_AU_I10Y
 	res_AU_IBAR
 	res_AU_IBAR_US
+	res_AU_INC_OUT_GAP
 	res_AU_I_LH
 	res_AU_I_US
 	res_AU_LEV
+	res_AU_NFA_GDP
 	res_AU_PIBAR_US
 	res_AU_PI_US_GAP
 	res_AU_RKB_GAP
@@ -56,5 +65,6 @@ varexo
 	res_AU_S_COE
 	res_AU_S_GAP
 	res_AU_S_LB
+	res_AU_TB_GAP
 	res_AU_TP
 	res_AU_USTP_GAP;

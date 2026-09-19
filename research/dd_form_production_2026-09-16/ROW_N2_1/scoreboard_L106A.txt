@@ -1,0 +1,543 @@
+==============================================================================================
+dd-twin THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
+==============================================================================================
+run stamp: 2026-09-19 17:05:17
+bands    : dd_twin/parity/class_bands.txt  [09-12 18:02]  42 banded rows, 10 sign-only, 30 regime rows, 4 order rows
+artefacts read, with the mtime beside each (trap 43 -- an old stamp means it did not run):
+   table     [09-19 16:26] dd_twin/probes/class_table_report.txt          <- class_table_probe (row 7.4)
+   pf0       [09-19 15:40] dd_twin/probes/pf_phase0_report.txt            <- run_pf_battery
+   pf2       [09-19 15:56] dd_twin/probes/pf_phase2_report.txt            <- run_pf_battery
+   pfgates   [09-19 16:06] dd_twin/gates/pf_gates_twin_report.txt         <- run_pf_battery
+   pfmon     [09-19 16:02] dd_twin/parity/pf_monetary_irf_report.txt      <- run_pf_battery
+   hybmon    [09-19 16:09] dd_twin/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
+   mon       [09-19 15:39] dd_twin/parity/monetary_irf_report.txt         <- run_pilot
+   e2e3      [09-19 16:04] dd_twin/parity/pf_e2_e3_report.txt             <- run_pf_battery
+   pilot     [09-19 15:39] dd_twin/gates/pilot_gate_report.txt            <- run_pilot
+   equiv     [09-19 16:18] dd_twin/parity/equivalence_report.txt          <- run_equivalence_battery
+   magpin    [09-12 14:49] dd_twin/aux/magnitude_pin.txt                  <- magnitude_scope (R41)
+
+----------------------------------------------------------------------------------------------
+FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
+----------------------------------------------------------------------------------------------
+  + the class table was written at or after class_bands.txt, and every scored cell's
+    printed band matches the live file. D2/D3 are readable.
+  192 cell(s) parsed from the table.
+
+----------------------------------------------------------------------------------------------
+D0 LONG-RUN NEUTRALITY -- the EXACT tier (dd-form charter §4): LR1 population, LR2 participation/hours/NAIRU/
+   efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
+----------------------------------------------------------------------------------------------
+  report [09-19 16:49] dd_twin/probes/lr_neutrality_report.txt; pin present
+  horizon: report T=200
+  LR1  R0 9 FAIL | MCE 16 FAIL | HY 7 FAIL
+  LR2  R0 36 FAIL | MCE 61 FAIL | HY 28 FAIL
+  LR3  R0 33 FAIL | MCE 82 FAIL | HY 48 FAIL
+  LR4  R0 20 FAIL | MCE 23 FAIL | HY 20 FAIL
+  993 wall row(s) scored; 383 failing (incl. unsolved arms / absent objects); 163 MOVING (R70 settled leg); 164 HDEP pass(es) disclosed
+  o OPEN-KNOWN LR1/eps_pop_bar_B/HY/AU_HH_COR -> Phase N1 (dev@T +0.8482, pinned +0.8482)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/HY/AU_H_GAP -> Phase N1 (dev@T -0.2055, pinned -0.2055)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/HY/AU_M -> Phase N1 (dev@T +0.7908, pinned +0.7908)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/HY/AU_Q_NMK_L -> Phase N1 (dev@T +0.9232, pinned +0.9232)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/HY/AU_YER -> Phase N1 (dev@T +0.8255, pinned +0.8255)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/HY/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.0820, pinned -0.0820)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/HY/AU_Y_GAP -> Phase N1 (dev@T -0.1643, pinned -0.1643)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_G -> Phase N1 (dev@T +1.0774, pinned +1.0774)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_H_GAP -> Phase N1 (dev@T -0.1880, pinned -0.1880)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_I10Y_GAP -> Phase N1 (dev@T -0.0985, pinned -0.0985)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_IB -> Phase N1 (dev@T +1.5197, pinned +1.5197)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_IG -> Phase N1 (dev@T +1.0867, pinned +1.0867)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_I_AU -> Phase N1 (dev@T -0.0985, pinned -0.0985)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_K -> Phase N1 (dev@T +1.2484, pinned +1.2484)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_KB_NM -> Phase N1 (dev@T +1.6256, pinned +1.6256)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_M -> Phase N1 (dev@T +0.9491, pinned +0.9491)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_N -> Phase N1 (dev@T +0.9376, pinned +0.9376)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_RW_L -> Phase N1 (dev@T -1.2163, pinned -1.2163)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_YER -> Phase N1 (dev@T +0.9351, pinned +0.9351)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.1105, pinned -0.1105)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_YSTAR_L -> Phase N1 (dev@T +1.0878, pinned +1.0878)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_Y_GAP -> Phase N1 (dev@T -0.1527, pinned -0.1527)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/real_wage -> Phase N1 (dev@T -1.2163, pinned -1.2163)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_HH_COR -> Phase N1 (dev@T +0.8673, pinned +0.8673)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_H_GAP -> Phase N1 (dev@T -0.1982, pinned -0.1982)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_IB -> Phase N1 (dev@T +1.1007, pinned +1.1007)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_KB_NM -> Phase N1 (dev@T +1.1198, pinned +1.1198)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_M -> Phase N1 (dev@T +0.8133, pinned +0.8133)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_Q_NMK_L -> Phase N1 (dev@T +0.9413, pinned +0.9413)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_YER -> Phase N1 (dev@T +0.8469, pinned +0.8469)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.0841, pinned -0.0841)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_Y_GAP -> Phase N1 (dev@T -0.1586, pinned -0.1586)
+  o OPEN-KNOWN LR2/eps_eff_bar/HY/AU_HH_COR -> Phase N1 (dev@T +0.8467, pinned +0.8467)
+  o OPEN-KNOWN LR2/eps_eff_bar/HY/AU_H_GAP -> Phase N1 (dev@T -0.2058, pinned -0.2058)
+  o OPEN-KNOWN LR2/eps_eff_bar/HY/AU_M -> Phase N1 (dev@T +0.7937, pinned +0.7937)
+  o OPEN-KNOWN LR2/eps_eff_bar/HY/AU_Q_NMK_L -> Phase N1 (dev@T +0.9211, pinned +0.9211)
+  o OPEN-KNOWN LR2/eps_eff_bar/HY/AU_YER -> Phase N1 (dev@T +0.8237, pinned +0.8237)
+  o OPEN-KNOWN LR2/eps_eff_bar/HY/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.0815, pinned -0.0815)
+  o OPEN-KNOWN LR2/eps_eff_bar/HY/AU_Y_GAP -> Phase N1 (dev@T -0.1649, pinned -0.1649)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_G -> Phase N1 (dev@T +1.0770, pinned +1.0770)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_H_GAP -> Phase N1 (dev@T -0.1885, pinned -0.1885)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_I10Y_GAP -> Phase N1 (dev@T -0.0973, pinned -0.0973)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_IB -> Phase N1 (dev@T +1.5145, pinned +1.5145)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_IG -> Phase N1 (dev@T +1.0863, pinned +1.0863)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_I_AU -> Phase N1 (dev@T -0.0973, pinned -0.0973)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_K -> Phase N1 (dev@T +1.2474, pinned +1.2474)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_KB_NM -> Phase N1 (dev@T +1.6199, pinned +1.6199)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_M -> Phase N1 (dev@T +0.9482, pinned +0.9482)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_N -> Phase N1 (dev@T -0.0617, pinned -0.0617)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_RW_L -> Phase N1 (dev@T -1.2245, pinned -1.2245)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_YER -> Phase N1 (dev@T +0.9343, pinned +0.9343)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.1102, pinned -0.1102)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_YSTAR_L -> Phase N1 (dev@T +1.0874, pinned +1.0874)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/AU_Y_GAP -> Phase N1 (dev@T -0.1531, pinned -0.1531)
+  o OPEN-KNOWN LR2/eps_eff_bar/MCE/real_wage -> Phase N1 (dev@T -0.2245, pinned -0.2245)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_HH_COR -> Phase N1 (dev@T +0.8665, pinned +0.8665)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_H_GAP -> Phase N1 (dev@T -0.1981, pinned -0.1981)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_IB -> Phase N1 (dev@T +1.1007, pinned +1.1007)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_KB_NM -> Phase N1 (dev@T +1.1191, pinned +1.1191)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_M -> Phase N1 (dev@T +0.8132, pinned +0.8132)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_Q_NMK_L -> Phase N1 (dev@T +0.9408, pinned +0.9408)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_YER -> Phase N1 (dev@T +0.8468, pinned +0.8468)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.0839, pinned -0.0839)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_Y_GAP -> Phase N1 (dev@T -0.1585, pinned -0.1585)
+  o OPEN-KNOWN LR2/eps_hours_bar/HY/AU_HH_COR -> Phase N1 (dev@T +0.8467, pinned +0.8467)
+  o OPEN-KNOWN LR2/eps_hours_bar/HY/AU_H_GAP -> Phase N1 (dev@T -0.2058, pinned -0.2058)
+  o OPEN-KNOWN LR2/eps_hours_bar/HY/AU_M -> Phase N1 (dev@T +0.7937, pinned +0.7937)
+  o OPEN-KNOWN LR2/eps_hours_bar/HY/AU_Q_NMK_L -> Phase N1 (dev@T +0.9211, pinned +0.9211)
+  o OPEN-KNOWN LR2/eps_hours_bar/HY/AU_YER -> Phase N1 (dev@T +0.8237, pinned +0.8237)
+  o OPEN-KNOWN LR2/eps_hours_bar/HY/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.0815, pinned -0.0815)
+  o OPEN-KNOWN LR2/eps_hours_bar/HY/AU_Y_GAP -> Phase N1 (dev@T -0.1649, pinned -0.1649)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_G -> Phase N1 (dev@T +1.0770, pinned +1.0770)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_H_GAP -> Phase N1 (dev@T -0.1885, pinned -0.1885)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_I10Y_GAP -> Phase N1 (dev@T -0.0973, pinned -0.0973)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_IB -> Phase N1 (dev@T +1.5145, pinned +1.5145)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_IG -> Phase N1 (dev@T +1.0863, pinned +1.0863)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_I_AU -> Phase N1 (dev@T -0.0973, pinned -0.0973)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_K -> Phase N1 (dev@T +1.2474, pinned +1.2474)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_KB_NM -> Phase N1 (dev@T +1.6199, pinned +1.6199)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_M -> Phase N1 (dev@T +0.9482, pinned +0.9482)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_N -> Phase N1 (dev@T -0.0617, pinned -0.0617)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_RW_L -> Phase N1 (dev@T -1.2245, pinned -1.2245)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_YER -> Phase N1 (dev@T +0.9343, pinned +0.9343)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.1102, pinned -0.1102)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_YSTAR_L -> Phase N1 (dev@T +1.0874, pinned +1.0874)
+  o OPEN-KNOWN LR2/eps_hours_bar/MCE/AU_Y_GAP -> Phase N1 (dev@T -0.1531, pinned -0.1531)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_HH_COR -> Phase N1 (dev@T +0.8665, pinned +0.8665)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_H_GAP -> Phase N1 (dev@T -0.1981, pinned -0.1981)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_IB -> Phase N1 (dev@T +1.1007, pinned +1.1007)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_KB_NM -> Phase N1 (dev@T +1.1191, pinned +1.1191)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_M -> Phase N1 (dev@T +0.8132, pinned +0.8132)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_Q_NMK_L -> Phase N1 (dev@T +0.9408, pinned +0.9408)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_YER -> Phase N1 (dev@T +0.8468, pinned +0.8468)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.0839, pinned -0.0839)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_Y_GAP -> Phase N1 (dev@T -0.1585, pinned -0.1585)
+  o OPEN-KNOWN LR2/eps_part_bar/HY/AU_HH_COR -> Phase N1 (dev@T +0.8472, pinned +0.8472)
+  o OPEN-KNOWN LR2/eps_part_bar/HY/AU_H_GAP -> Phase N1 (dev@T -0.2052, pinned -0.2052)
+  o OPEN-KNOWN LR2/eps_part_bar/HY/AU_M -> Phase N1 (dev@T +0.7901, pinned +0.7901)
+  o OPEN-KNOWN LR2/eps_part_bar/HY/AU_Q_NMK_L -> Phase N1 (dev@T +0.9225, pinned +0.9225)
+  o OPEN-KNOWN LR2/eps_part_bar/HY/AU_YER -> Phase N1 (dev@T +0.8249, pinned +0.8249)
+  o OPEN-KNOWN LR2/eps_part_bar/HY/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.0820, pinned -0.0820)
+  o OPEN-KNOWN LR2/eps_part_bar/HY/AU_Y_GAP -> Phase N1 (dev@T -0.1641, pinned -0.1641)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_G -> Phase N1 (dev@T +1.0793, pinned +1.0793)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_H_GAP -> Phase N1 (dev@T -0.1868, pinned -0.1868)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_I10Y_GAP -> Phase N1 (dev@T -0.1007, pinned -0.1007)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_IB -> Phase N1 (dev@T +1.5284, pinned +1.5284)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_IG -> Phase N1 (dev@T +1.0885, pinned +1.0885)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_I_AU -> Phase N1 (dev@T -0.1007, pinned -0.1007)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_K -> Phase N1 (dev@T +1.2537, pinned +1.2537)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_KB_NM -> Phase N1 (dev@T +1.6398, pinned +1.6398)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_N -> Phase N1 (dev@T +0.9364, pinned +0.9364)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_RW_L -> Phase N1 (dev@T -1.1962, pinned -1.1962)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_YER -> Phase N1 (dev@T +0.9379, pinned +0.9379)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.1108, pinned -0.1108)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_YSTAR_L -> Phase N1 (dev@T +1.0897, pinned +1.0897)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_Y_GAP -> Phase N1 (dev@T -0.1517, pinned -0.1517)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/real_wage -> Phase N1 (dev@T -1.1962, pinned -1.1962)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_HH_COR -> Phase N1 (dev@T +0.8665, pinned +0.8665)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_H_GAP -> Phase N1 (dev@T -0.1980, pinned -0.1980)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_IB -> Phase N1 (dev@T +1.1005, pinned +1.1005)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_KB_NM -> Phase N1 (dev@T +1.1197, pinned +1.1197)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_M -> Phase N1 (dev@T +0.8126, pinned +0.8126)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_Q_NMK_L -> Phase N1 (dev@T +0.9410, pinned +0.9410)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_YER -> Phase N1 (dev@T +0.8465, pinned +0.8465)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.0842, pinned -0.0842)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_Y_GAP -> Phase N1 (dev@T -0.1585, pinned -0.1585)
+  o OPEN-KNOWN LR2/eps_ustar_A/HY/AU_HH_COR -> Phase N1 (dev@T +0.8800, pinned +0.8800)
+  o OPEN-KNOWN LR2/eps_ustar_A/HY/AU_H_GAP -> Phase N1 (dev@T -0.2132, pinned -0.2132)
+  o OPEN-KNOWN LR2/eps_ustar_A/HY/AU_M -> Phase N1 (dev@T +0.8207, pinned +0.8207)
+  o OPEN-KNOWN LR2/eps_ustar_A/HY/AU_Q_NMK_L -> Phase N1 (dev@T +0.9582, pinned +0.9582)
+  o OPEN-KNOWN LR2/eps_ustar_A/HY/AU_YER -> Phase N1 (dev@T +0.8568, pinned +0.8568)
+  o OPEN-KNOWN LR2/eps_ustar_A/HY/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.0852, pinned -0.0852)
+  o OPEN-KNOWN LR2/eps_ustar_A/HY/AU_Y_GAP -> Phase N1 (dev@T -0.1705, pinned -0.1705)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_G -> Phase N1 (dev@T +1.1211, pinned +1.1211)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_H_GAP -> Phase N1 (dev@T -0.1940, pinned -0.1940)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_I10Y_GAP -> Phase N1 (dev@T -0.1046, pinned -0.1046)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_IB -> Phase N1 (dev@T +1.5876, pinned +1.5876)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_IG -> Phase N1 (dev@T +1.1307, pinned +1.1307)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_I_AU -> Phase N1 (dev@T -0.1046, pinned -0.1046)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_K -> Phase N1 (dev@T +1.3023, pinned +1.3023)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_KB_NM -> Phase N1 (dev@T +1.7033, pinned +1.7033)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_N -> Phase N1 (dev@T +0.9727, pinned +0.9727)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_RW_L -> Phase N1 (dev@T -1.2423, pinned -1.2423)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_YER -> Phase N1 (dev@T +0.9743, pinned +0.9743)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.1151, pinned -0.1151)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_YSTAR_L -> Phase N1 (dev@T +1.1318, pinned +1.1318)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_Y_GAP -> Phase N1 (dev@T -0.1576, pinned -0.1576)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/real_wage -> Phase N1 (dev@T -1.2423, pinned -1.2423)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_HH_COR -> Phase N1 (dev@T +0.9001, pinned +0.9001)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_H_GAP -> Phase N1 (dev@T -0.2057, pinned -0.2057)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_IB -> Phase N1 (dev@T +1.1431, pinned +1.1431)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_KB_NM -> Phase N1 (dev@T +1.1631, pinned +1.1631)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_M -> Phase N1 (dev@T +0.8441, pinned +0.8441)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_Q_NMK_L -> Phase N1 (dev@T +0.9774, pinned +0.9774)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_YER -> Phase N1 (dev@T +0.8792, pinned +0.8792)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_YHAT_NM_DEM -> Phase N1 (dev@T -0.0875, pinned -0.0875)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_Y_GAP -> Phase N1 (dev@T -0.1646, pinned -0.1646)
+  o OPEN-KNOWN LR3/eps_c/MCE/AU_HH_COR -> Phase N2 (dev@T -0.0166, pinned -0.0166)
+  o OPEN-KNOWN LR3/eps_c/MCE/AU_IB -> Phase N2 (dev@T -0.0332, pinned -0.0332)
+  o OPEN-KNOWN LR3/eps_c/MCE/AU_K -> Phase N2 (dev@T -0.0246, pinned -0.0246)
+  o OPEN-KNOWN LR3/eps_c/MCE/AU_KB_NM -> Phase N2 (dev@T -0.0516, pinned -0.0516)
+  o OPEN-KNOWN LR3/eps_c/MCE/AU_M -> Phase N2 (dev@T -0.0140, pinned -0.0140)
+  o OPEN-KNOWN LR3/eps_c/MCE/AU_Q_NMK_L -> Phase N2 (dev@T -0.0124, pinned -0.0124)
+  o OPEN-KNOWN LR3/eps_c/MCE/AU_RW_L -> Phase N2 (dev@T -0.0786, pinned -0.0786)
+  o OPEN-KNOWN LR3/eps_c/MCE/AU_W_G_GAP -> Phase N2 (dev@T -0.0267, pinned -0.0267)
+  o OPEN-KNOWN LR3/eps_c/MCE/AU_YER -> Phase N2 (dev@T -0.0116, pinned -0.0116)
+  o OPEN-KNOWN LR3/eps_c/MCE/K_over_YSTAR -> Phase N2 (dev@T -0.0159, pinned -0.0159)
+  o OPEN-KNOWN LR3/eps_c/MCE/real_wage -> Phase N2 (dev@T -0.0786, pinned -0.0786)
+  o OPEN-KNOWN LR3/eps_g/MCE/AU_IB -> Phase N2 (dev@T -0.0159, pinned -0.0159)
+  o OPEN-KNOWN LR3/eps_g/MCE/AU_K -> Phase N2 (dev@T -0.0126, pinned -0.0126)
+  o OPEN-KNOWN LR3/eps_g/MCE/AU_KB_NM -> Phase N2 (dev@T -0.0270, pinned -0.0270)
+  o OPEN-KNOWN LR3/eps_g/MCE/AU_RW_L -> Phase N2 (dev@T -0.0321, pinned -0.0321)
+  o OPEN-KNOWN LR3/eps_g/MCE/AU_W_G_GAP -> Phase N2 (dev@T -0.0131, pinned -0.0131)
+  o OPEN-KNOWN LR3/eps_g/MCE/real_wage -> Phase N2 (dev@T -0.0321, pinned -0.0321)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_G -> Phase N2 (dev@T -0.0145, pinned -0.0145)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_HH_COR -> Phase N2 (dev@T -0.0111, pinned -0.0111)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_IB -> Phase N2 (dev@T +0.0113, pinned +0.0113)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_IG -> Phase N2 (dev@T -0.0106, pinned -0.0106)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_K -> Phase N2 (dev@T -0.0278, pinned -0.0278)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_KB_NM -> Phase N2 (dev@T -0.0422, pinned -0.0422)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_M -> Phase N2 (dev@T +0.0107, pinned +0.0107)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_NFA_GDP -> Phase N2 (dev@T +0.2021, pinned +0.2021)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_Q_NMK_L -> Phase N2 (dev@T -0.0122, pinned -0.0122)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_W_G_GAP -> Phase N2 (dev@T -0.0088, pinned -0.0088)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_X -> Phase N2 (dev@T -0.0072, pinned -0.0072)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_YER -> Phase N2 (dev@T -0.0135, pinned -0.0135)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_YHAT_NM_DEM -> Phase N2 (dev@T +0.0009, pinned +0.0009)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_YSTAR_L -> Phase N2 (dev@T -0.0100, pinned -0.0100)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_Y_GAP -> Phase N2 (dev@T -0.0035, pinned -0.0035)
+  o OPEN-KNOWN LR3/eps_i/HY/K_over_YSTAR -> Phase N2 (dev@T -0.0178, pinned -0.0178)
+  o OPEN-KNOWN LR3/eps_i/HY/RER -> Phase N2 (dev@T +0.0095, pinned +0.0095)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_IB -> Phase N2 (dev@T +0.0150, pinned +0.0150)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_K -> Phase N2 (dev@T -0.0038, pinned -0.0038)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_KB_NM -> Phase N2 (dev@T -0.0049, pinned -0.0049)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_NFA_GDP -> Phase N2 (dev@T +0.1803, pinned +0.1803)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_RW_L -> Phase N2 (dev@T +0.0871, pinned +0.0871)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_W_G_GAP -> Phase N2 (dev@T -0.0101, pinned -0.0101)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_X -> Phase N2 (dev@T -0.0061, pinned -0.0061)
+  o OPEN-KNOWN LR3/eps_i/MCE/RER -> Phase N2 (dev@T +0.0057, pinned +0.0057)
+  o OPEN-KNOWN LR3/eps_i/MCE/real_wage -> Phase N2 (dev@T +0.0871, pinned +0.0871)
+  o OPEN-KNOWN LR3/eps_i/R0/AU_HH_COR -> Phase N2 (dev@T -0.0074, pinned -0.0074)
+  o OPEN-KNOWN LR3/eps_i/R0/AU_K -> Phase N2 (dev@T -0.0129, pinned -0.0129)
+  o OPEN-KNOWN LR3/eps_i/R0/AU_KB_NM -> Phase N2 (dev@T -0.0064, pinned -0.0064)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_G -> Phase N2 (dev@T -0.0581, pinned -0.0581)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_HH_COR -> Phase N2 (dev@T -0.0720, pinned -0.0720)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_IB -> Phase N2 (dev@T -0.0413, pinned -0.0413)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_IG -> Phase N2 (dev@T -0.0645, pinned -0.0645)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_IH -> Phase N2 (dev@T -0.5319, pinned -0.5319)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_K -> Phase N2 (dev@T -0.1816, pinned -0.1816)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_KB_NM -> Phase N2 (dev@T +0.0162, pinned +0.0162)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_M -> Phase N2 (dev@T -0.1072, pinned -0.1072)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_NFA_GDP -> Phase N2 (dev@T +0.0260, pinned +0.0260)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_Q_NMK_L -> Phase N2 (dev@T -0.0292, pinned -0.0292)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_W_G_GAP -> Phase N2 (dev@T +0.0270, pinned +0.0270)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_YER -> Phase N2 (dev@T -0.0590, pinned -0.0590)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_YHAT_NM_DEM -> Phase N2 (dev@T -0.0283, pinned -0.0283)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_YSTAR_L -> Phase N2 (dev@T -0.0654, pinned -0.0654)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/K_over_YSTAR -> Phase N2 (dev@T -0.1162, pinned -0.1162)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_G -> Phase N2 (dev@T +0.0064, pinned +0.0064)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_HH_COR -> Phase N2 (dev@T +0.0565, pinned +0.0565)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_IB -> Phase N2 (dev@T +0.2133, pinned +0.2133)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_IG -> Phase N2 (dev@T +0.0011, pinned +0.0011)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_IH -> Phase N2 (dev@T -0.5145, pinned -0.5145)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_K -> Phase N2 (dev@T -0.0003, pinned -0.0003)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_KB_NM -> Phase N2 (dev@T +0.3900, pinned +0.3900)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_M -> Phase N2 (dev@T +0.0137, pinned +0.0137)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_N -> Phase N2 (dev@T -0.0308, pinned -0.0308)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_NFA_GDP -> Phase N2 (dev@T +0.1352, pinned +0.1352)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_Q_NMK_L -> Phase N2 (dev@T +0.0632, pinned +0.0632)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_RW_L -> Phase N2 (dev@T -0.1597, pinned -0.1597)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_U -> Phase N2 (dev@T +0.0204, pinned +0.0204)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_U_GAP -> Phase N2 (dev@T +0.0204, pinned +0.0204)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_W_G_GAP -> Phase N2 (dev@T +0.2160, pinned +0.2160)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_YER -> Phase N2 (dev@T +0.0242, pinned +0.0242)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_YHAT_NM_DEM -> Phase N2 (dev@T -0.0357, pinned -0.0357)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_YSTAR_L -> Phase N2 (dev@T -0.0001, pinned -0.0001)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_Y_GAP -> Phase N2 (dev@T +0.0243, pinned +0.0243)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/K_over_YSTAR -> Phase N2 (dev@T -0.0002, pinned -0.0002)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/RER -> Phase N2 (dev@T -0.0064, pinned -0.0064)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/real_wage -> Phase N2 (dev@T -0.1597, pinned -0.1597)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_G -> Phase N2 (dev@T -0.0463, pinned -0.0463)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_HH_COR -> Phase N2 (dev@T -0.0605, pinned -0.0605)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_IB -> Phase N2 (dev@T -0.0196, pinned -0.0196)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_IG -> Phase N2 (dev@T -0.0522, pinned -0.0522)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_IH -> Phase N2 (dev@T -0.5314, pinned -0.5314)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_K -> Phase N2 (dev@T -0.1537, pinned -0.1537)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_KB_NM -> Phase N2 (dev@T +0.0421, pinned +0.0421)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_M -> Phase N2 (dev@T -0.0920, pinned -0.0920)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_NFA_GDP -> Phase N2 (dev@T +0.0377, pinned +0.0377)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_Q_NMK_L -> Phase N2 (dev@T -0.0172, pinned -0.0172)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_W_G_GAP -> Phase N2 (dev@T +0.0098, pinned +0.0098)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_YER -> Phase N2 (dev@T -0.0506, pinned -0.0506)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_YHAT_NM_DEM -> Phase N2 (dev@T -0.0273, pinned -0.0273)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_YSTAR_L -> Phase N2 (dev@T -0.0531, pinned -0.0531)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/K_over_YSTAR -> Phase N2 (dev@T -0.1006, pinned -0.1006)
+  o OPEN-KNOWN LR3/eps_s/HY/AU_NFA_GDP -> Phase N2 (dev@T -0.0190, pinned -0.0190)
+  o OPEN-KNOWN LR3/eps_s/MCE/AU_IB -> Phase N2 (dev@T +0.0149, pinned +0.0149)
+  o OPEN-KNOWN LR3/eps_s/MCE/AU_KB_NM -> Phase N2 (dev@T +0.0162, pinned +0.0162)
+  o OPEN-KNOWN LR3/eps_s/MCE/AU_NFA_GDP -> Phase N2 (dev@T -0.0380, pinned -0.0380)
+  o OPEN-KNOWN LR3/eps_s/MCE/AU_RW_L -> Phase N2 (dev@T +0.0465, pinned +0.0465)
+  o OPEN-KNOWN LR3/eps_s/MCE/real_wage -> Phase N2 (dev@T +0.0465, pinned +0.0465)
+  o OPEN-KNOWN LR3/eps_s/R0/AU_NFA_GDP -> Phase N2 (dev@T -0.0200, pinned -0.0200)
+  o OPEN-KNOWN LR3/eps_tp/HY/AU_KB_NM -> Phase N2 (dev@T -0.0084, pinned -0.0084)
+  o OPEN-KNOWN LR3/eps_tp/HY/AU_NFA_GDP -> Phase N2 (dev@T -0.0358, pinned -0.0358)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_G -> Phase N2 (dev@T -0.0105, pinned -0.0105)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_HH_COR -> Phase N2 (dev@T -0.0167, pinned -0.0167)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_IB -> Phase N2 (dev@T -0.0224, pinned -0.0224)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_K -> Phase N2 (dev@T -0.0256, pinned -0.0256)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_KB_NM -> Phase N2 (dev@T -0.0551, pinned -0.0551)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_M -> Phase N2 (dev@T -0.0109, pinned -0.0109)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_NFA_GDP -> Phase N2 (dev@T -0.0425, pinned -0.0425)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_Q_NMK_L -> Phase N2 (dev@T -0.0132, pinned -0.0132)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_RW_L -> Phase N2 (dev@T -0.0131, pinned -0.0131)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_W_G_GAP -> Phase N2 (dev@T -0.0281, pinned -0.0281)
+  o OPEN-KNOWN LR3/eps_tp/MCE/AU_YER -> Phase N2 (dev@T -0.0110, pinned -0.0110)
+  o OPEN-KNOWN LR3/eps_tp/MCE/K_over_YSTAR -> Phase N2 (dev@T -0.0166, pinned -0.0166)
+  o OPEN-KNOWN LR3/eps_tp/MCE/real_wage -> Phase N2 (dev@T -0.0131, pinned -0.0131)
+  o OPEN-KNOWN LR3/eps_tp/R0/AU_KB_NM -> Phase N2 (dev@T -0.0098, pinned -0.0098)
+  o OPEN-KNOWN LR3/eps_tp/R0/AU_NFA_GDP -> Phase N2 (dev@T -0.0280, pinned -0.0280)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_G -> Phase N2 (dev@T +0.0212, pinned +0.0212)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_HH_COR -> Phase N2 (dev@T +0.0146, pinned +0.0146)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_IG -> Phase N2 (dev@T +0.0161, pinned +0.0161)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_K -> Phase N2 (dev@T +0.0384, pinned +0.0384)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_KB_NM -> Phase N2 (dev@T +0.0208, pinned +0.0208)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_M -> Phase N2 (dev@T +0.0105, pinned +0.0105)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_NFA_GDP -> Phase N2 (dev@T +0.0460, pinned +0.0460)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_Q_NMK_L -> Phase N2 (dev@T +0.0145, pinned +0.0145)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_W_G_GAP -> Phase N2 (dev@T -0.0100, pinned -0.0100)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_X -> Phase N2 (dev@T +0.0106, pinned +0.0106)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_YER -> Phase N2 (dev@T +0.0138, pinned +0.0138)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_YSTAR_L -> Phase N2 (dev@T +0.0154, pinned +0.0154)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/K_over_YSTAR -> Phase N2 (dev@T +0.0230, pinned +0.0230)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_G -> Phase N2 (dev@T +0.0361, pinned +0.0361)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_HH_COR -> Phase N2 (dev@T +0.0416, pinned +0.0416)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_IB -> Phase N2 (dev@T +0.0511, pinned +0.0511)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_IG -> Phase N2 (dev@T +0.0305, pinned +0.0305)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_K -> Phase N2 (dev@T +0.0795, pinned +0.0795)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_KB_NM -> Phase N2 (dev@T +0.1098, pinned +0.1098)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_M -> Phase N2 (dev@T +0.0313, pinned +0.0313)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_NFA_GDP -> Phase N2 (dev@T +0.0555, pinned +0.0555)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_Q_NMK_L -> Phase N2 (dev@T +0.0346, pinned +0.0346)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_RW_L -> Phase N2 (dev@T +0.0677, pinned +0.0677)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_W_G_GAP -> Phase N2 (dev@T +0.0293, pinned +0.0293)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_X -> Phase N2 (dev@T +0.0086, pinned +0.0086)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_YER -> Phase N2 (dev@T +0.0319, pinned +0.0319)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_YSTAR_L -> Phase N2 (dev@T +0.0297, pinned +0.0297)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/K_over_YSTAR -> Phase N2 (dev@T +0.0498, pinned +0.0498)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/real_wage -> Phase N2 (dev@T +0.0677, pinned +0.0677)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_G -> Phase N2 (dev@T +0.0209, pinned +0.0209)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_HH_COR -> Phase N2 (dev@T +0.0139, pinned +0.0139)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_IG -> Phase N2 (dev@T +0.0155, pinned +0.0155)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_K -> Phase N2 (dev@T +0.0382, pinned +0.0382)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_KB_NM -> Phase N2 (dev@T +0.0230, pinned +0.0230)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_NFA_GDP -> Phase N2 (dev@T +0.0447, pinned +0.0447)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_Q_NMK_L -> Phase N2 (dev@T +0.0140, pinned +0.0140)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_W_G_GAP -> Phase N2 (dev@T -0.0089, pinned -0.0089)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_X -> Phase N2 (dev@T +0.0107, pinned +0.0107)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_YER -> Phase N2 (dev@T +0.0133, pinned +0.0133)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_YSTAR_L -> Phase N2 (dev@T +0.0148, pinned +0.0148)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/K_over_YSTAR -> Phase N2 (dev@T +0.0234, pinned +0.0234)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_G -> Phase N3 (dev@T +0.7442, pinned +0.7442)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_HH_COR -> Phase N3 (dev@T +0.3871, pinned +0.3871)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_IB -> Phase N3 (dev@T +5.2207, pinned +5.2207)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_IG -> Phase N3 (dev@T +0.7394, pinned +0.7394)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_IH -> Phase N3 (dev@T -4.7419, pinned -4.7419)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_I_AU -> Phase N3 (dev@T -0.0498, pinned -0.0498)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_K -> Phase N3 (dev@T +2.0400, pinned +2.0400)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_KB_NM -> Phase N3 (dev@T +6.8949, pinned +6.8949)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_M -> Phase N3 (dev@T +0.7450, pinned +0.7450)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_PI_AU -> Phase N3 (dev@T +0.3853, pinned +0.3853)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_Q_NMK_L -> Phase N3 (dev@T +0.9027, pinned +0.9027)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_RW_L -> Phase N3 (dev@T +1.9698, pinned +1.9698)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_YER -> Phase N3 (dev@T +0.5852, pinned +0.5852)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_YHAT_NM_DEM -> Phase N3 (dev@T -0.7976, pinned -0.7976)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_YSTAR_L -> Phase N3 (dev@T +0.7305, pinned +0.7305)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_Y_GAP -> Phase N3 (dev@T -0.1453, pinned -0.1453)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/RER -> Phase N3 (dev@T -0.3407, pinned -0.3407)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/cpi_infl -> Phase N3 (dev@T +0.3853, pinned +0.3853)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/real_policy_rate -> Phase N3 (dev@T -0.4350, pinned -0.4350)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/real_wage -> Phase N3 (dev@T +1.9698, pinned +1.9698)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_G -> Phase N3 (dev@T +1.0865, pinned +1.0865)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_HH_COR -> Phase N3 (dev@T +1.2160, pinned +1.2160)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_IB -> Phase N3 (dev@T +7.3160, pinned +7.3160)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_IG -> Phase N3 (dev@T +1.1030, pinned +1.1030)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_IH -> Phase N3 (dev@T -4.5414, pinned -4.5414)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_I_AU -> Phase N3 (dev@T -0.7327, pinned -0.7327)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_K -> Phase N3 (dev@T +3.1408, pinned +3.1408)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_KB_NM -> Phase N3 (dev@T +8.9711, pinned +8.9711)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_M -> Phase N3 (dev@T +1.7606, pinned +1.7606)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_N -> Phase N3 (dev@T -0.4071, pinned -0.4071)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_PI_AU -> Phase N3 (dev@T +0.3713, pinned +0.3713)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_Q_NMK_L -> Phase N3 (dev@T +1.4595, pinned +1.4595)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_RW_L -> Phase N3 (dev@T -7.9887, pinned -7.9887)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_U -> Phase N3 (dev@T +0.2767, pinned +0.2767)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_U_GAP -> Phase N3 (dev@T +0.2767, pinned +0.2767)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_YER -> Phase N3 (dev@T +1.1312, pinned +1.1312)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_YHAT_NM_DEM -> Phase N3 (dev@T -0.7299, pinned -0.7299)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_YSTAR_L -> Phase N3 (dev@T +1.1008, pinned +1.1008)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/AU_Y_GAP -> Phase N3 (dev@T +0.0304, pinned +0.0304)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/RER -> Phase N3 (dev@T -0.2510, pinned -0.2510)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/cpi_infl -> Phase N3 (dev@T +0.3713, pinned +0.3713)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/real_policy_rate -> Phase N3 (dev@T -1.1039, pinned -1.1039)
+  o OPEN-KNOWN LR4/eps_pibar_perm/MCE/real_wage -> Phase N3 (dev@T -7.9887, pinned -7.9887)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_G -> Phase N3 (dev@T +0.7680, pinned +0.7680)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_HH_COR -> Phase N3 (dev@T +0.4567, pinned +0.4567)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_IB -> Phase N3 (dev@T +5.1592, pinned +5.1592)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_IG -> Phase N3 (dev@T +0.7666, pinned +0.7666)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_IH -> Phase N3 (dev@T -4.7065, pinned -4.7065)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_I_AU -> Phase N3 (dev@T -0.0710, pinned -0.0710)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_K -> Phase N3 (dev@T +2.2143, pinned +2.2143)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_KB_NM -> Phase N3 (dev@T +6.5018, pinned +6.5018)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_M -> Phase N3 (dev@T +0.8873, pinned +0.8873)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_PI_AU -> Phase N3 (dev@T +0.3857, pinned +0.3857)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_Q_NMK_L -> Phase N3 (dev@T +0.9424, pinned +0.9424)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_RW_L -> Phase N3 (dev@T +1.9791, pinned +1.9791)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_YER -> Phase N3 (dev@T +0.6591, pinned +0.6591)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_YHAT_NM_DEM -> Phase N3 (dev@T -0.6132, pinned -0.6132)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_YSTAR_L -> Phase N3 (dev@T +0.7595, pinned +0.7595)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/AU_Y_GAP -> Phase N3 (dev@T -0.1004, pinned -0.1004)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/RER -> Phase N3 (dev@T -0.3478, pinned -0.3478)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/cpi_infl -> Phase N3 (dev@T +0.3857, pinned +0.3857)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/real_policy_rate -> Phase N3 (dev@T -0.4567, pinned -0.4567)
+  o OPEN-KNOWN LR4/eps_pibar_perm/R0/real_wage -> Phase N3 (dev@T +1.9791, pinned +1.9791)
+  D0: OPEN -- 383 standing failure(s), each with its owner; no new failure
+
+----------------------------------------------------------------------------------------------
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+----------------------------------------------------------------------------------------------
+  terminal-condition fixed point: absolute 7.276e-12 (ok = true), CORRECTNESS relres = 1.156e-15 (wall 1e-10) : true
+  + pf_phase0 (the PF regime solves)
+  + pf_phase2 (terminal fixed point)
+  + no NEW regime REFUSAL
+  + no pf_termpe own-rate REFUSAL
+  D1: PASS
+
+----------------------------------------------------------------------------------------------
+D2 CLASS CONFORMANCE -- >= 80 % of banded cells INSIDE per regime (DISCLOSURE RATCHET);
+   no cell beyond 2x the nearer band edge (KILL, driver §2 clause 6); every OUTSIDE has
+   a CAUSE. ⛔ NEVER a per-leg wall: CLAUDE.md's 2026-08-18 ruling stands per leg and
+   §1.2 makes this a PORTFOLIO EXIT TEST, not a tuning target.
+----------------------------------------------------------------------------------------------
+  R0   INSIDE  21 /  40 banded scored ( 52.5 %)  BELOW 80 %    [0 cell(s) not scorable]
+       D2c TWIN-OWN   21 /  29 ( 72.4 %)  BELOW 80 %    [11 INHERITED excluded: production is OUTSIDE the SAME SIDE]
+       worst OUTSIDE: eps_tot_perm/cpi_inflation_yy_pp +0.2789 (2.79x)
+       ratchet: pinned 21/40 -> now 21/40 (+0) -- DISCLOSURE, adjudicate in the landing verdict
+  MCE  INSIDE  19 /  40 banded scored ( 47.5 %)  BELOW 80 %    [0 cell(s) not scorable]
+       D2c TWIN-OWN   19 /  29 ( 65.5 %)  BELOW 80 %    [11 INHERITED excluded: production is OUTSIDE the SAME SIDE]
+       worst OUTSIDE: eps_tot_perm/cpi_inflation_yy_pp +0.2386 (2.39x)
+       ratchet: pinned 19/40 -> now 19/40 (+0) -- DISCLOSURE, adjudicate in the landing verdict
+  HY   INSIDE  18 /  40 banded scored ( 45.0 %)  BELOW 80 %    [0 cell(s) not scorable]
+       D2c TWIN-OWN   18 /  28 ( 64.3 %)  BELOW 80 %    [12 INHERITED excluded: production is OUTSIDE the SAME SIDE]
+       worst OUTSIDE: eps_tot_perm/cpi_inflation_yy_pp +0.2794 (2.79x)
+       ratchet: pinned 18/40 -> now 18/40 (+0) -- DISCLOSURE, adjudicate in the landing verdict
+  2x-EDGE: 5 cell(s) beyond 2x the nearer edge; pinned 5; NEW 0; cleared 0
+  CAUSE coverage: 0 OUTSIDE cell(s) with NO CAUSE line
+  D2 RAW count: NOT MET -- DISCLOSURE (dominated by INHERITED cells; see D2c)
+  D2 EXIT CRITERION (D2c, the twin-own count): NOT YET MET (this is the programme's exit test, not a stage kill)
+
+----------------------------------------------------------------------------------------------
+D2' ECONOMIC PLAUSIBILITY (R58, 2026-09-14; the principal: 'economically sensible and not crazy magnitudes')
+   IMPLAUSIBLE = |x| > 3x the band's FAR edge, or a wrong sign vs an AGREE consensus with |x| >= 100 % of the NEARER edge.
+----------------------------------------------------------------------------------------------
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+
+----------------------------------------------------------------------------------------------
+D3 CLASS SIGN -- where class_bands.txt v2 says AGREE, the twin agrees in EVERY regime
+   (KILL: clause 3', which REPLACES the production sign-flip kill). SPLIT/NA: reported.
+----------------------------------------------------------------------------------------------
+  123 (cell, regime) sign tests with a class consensus: 106 agree, 17 DISAGREE.
+  9 cell(s) are SPLIT or NA and are reported only, never killed.
+     o MCE  eps_g/cpi_inflation_yy_pp: class AGREE+, twin -0.0563 @Q13  (was -0.0563 @Q13)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_g/cpi_inflation_yy_pp: class AGREE+, twin -0.0850 @Q15  (was -0.0850 @Q15)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_g/policy_rate_ann_pp: class AGREE+, twin -0.0653 @Q19  (was -0.0653 @Q19)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_g/policy_rate_ann_pp: class AGREE+, twin -0.0634 @Q19  (was -0.0634 @Q19)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_g/unemployment_gap_pp: class AGREE-, twin +0.1590 @Q13  (was +0.1590 @Q13)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_g/unemployment_gap_pp: class AGREE-, twin +0.1574 @Q13  (was +0.1574 @Q13)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_g/unemployment_rate_pp: class AGREE-, twin +0.1590 @Q13  (was +0.1590 @Q13)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_g/unemployment_rate_pp: class AGREE-, twin +0.1574 @Q13  (was +0.1574 @Q13)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_pQ_nm/dwelling_investment_pct: class AGREE-, twin +0.4608 @Q4  (was +0.4608 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o HY   eps_pQ_nm/dwelling_investment_pct: class AGREE-, twin +0.4605 @Q4  (was +0.4605 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o R0   eps_tot_perm/dwelling_investment_pct: class AGREE-, twin +0.2083 @Q4  (was +0.2083 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o HY   eps_tot_perm/dwelling_investment_pct: class AGREE-, twin +0.2098 @Q4  (was +0.2098 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_tot_perm/policy_rate_ann_pp: class AGREE+, twin -0.0711 @Q42  (was -0.0711 @Q42)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_tot_perm/policy_rate_ann_pp: class AGREE+, twin -0.0401 @Q18  (was -0.0401 @Q18)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_wdr/business_investment_pct: class AGREE+, twin -0.1450 @Q33  (was -0.1450 @Q33)  [band]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_wdr/business_investment_pct: class AGREE+, twin -0.0886 @Q24  (was -0.0886 @Q24)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_wdr/business_investment_pct: class AGREE+, twin -0.1880 @Q14  (was -0.1880 @Q14)  [band]  OPEN-KNOWN (ratcheted)
+  D3: PASS (every disagreement is ratcheted; 17 standing, 0 regained)
+
+----------------------------------------------------------------------------------------------
+D4 REGIME ORDERING -- the fan on eps_i.
+   ⛔⛔ THE ORDERING CLAUSE IS A DISCLOSURE, NOT A KILL, AND THE GROUND IS MEASURED:
+   class_bands.txt's #ORDER block records ECB-(RE)BASE DAMPENING toward MCE while BOTH
+   FR-BDF vintages AMPLIFY, seven years apart. Driver §1.2: where the class is SPLIT,
+   reported only. The ANTICIPATION clauses below are NOT split and DO kill.
+----------------------------------------------------------------------------------------------
+   class: ECB-(RE)BASE           full MCE -0.38 < bwd+fin+UIP -0.56 < Hybrid -0.59 < backward -0.68
+   class: FR-BDF 2019            VAR 0.148 < MCE 0.190 < Hybrid 0.281 (an easing)
+   class: FR-BDF 2026            VBE -0.211 < MCE -0.276 < Hybrid -0.341 (a tightening)
+   class: AUSPAC production      R1 -0.599 < R0 -0.636 < R2 -0.701
+   twin (class table eps_i/gdp_pct, ONE convention): R0 -0.5383 | MCE -0.4340 | HY -0.7292
+   cross-check, the three exhibits (each its OWN baseline/window -- NOT comparable across regimes, printed only; R0 has no gdp_pct leg in its exhibit BY DESIGN): R0 NOT PARSED | MCE -0.4340 | HY -0.7292
+   twin ordering: MCE < R0 in magnitude ⇒ the twin DAMPENS toward MCE (agreeing with ECB-(RE)BASE,
+     disagreeing with FR-BDF). DISCLOSED; neither is the class's sign.
+   HY between R0 and MCE, or within 10 % of either: False (|HY| = 0.7292 vs [0.4340, 0.5383])
+   ANTICIPATION (E3a/E3c: the 10-y and FX impacts DECLINE with the announcement horizon k)
+     live (pf_e2_e3, computed): 10-y IMPACT declines with k under twin-PF: true  (production 0.2755 -> 0.1478)
+     historical (TYPED in pf_e2_e3.m, the 2026-08-22 rb3a FIN build, NOT this run): 10-y impact 0.4020 -> 0.2915 over k = 1..16
+   + pf_e2_e3 token: ALL WALLS PASS
+   D4: ordering DISCLOSED; anticipation PASS
+
+----------------------------------------------------------------------------------------------
+D5 CORRECTNESS WALLS -- the existing gate tokens (KILL: driver §2 clause 1, unchanged)
+----------------------------------------------------------------------------------------------
+  + PILOT gate                     True
+  + PF wall W2                     True
+  + PF wall W3a                    True
+  + PF wall W3b                    True
+  + PF wall W3c                    True
+  + PF wall W3e                    True
+  + pf_e2_e3 walls                 True
+  + PF monetary exhibit TIER 1     True
+  + HY monetary exhibit TIER 1     True
+  + R0 monetary exhibit TIER 1     True
+  D5: PASS (every open wall is ratcheted)
+
+----------------------------------------------------------------------------------------------
+D6 DISCLOSURE -- production parity PRINTED, never adjudicated as a stop (R41's form)
+----------------------------------------------------------------------------------------------
+   EQUIVALENCE (DIAGNOSTIC): INSIDE 16; NEAR 30; ATTRIBUTED-LEDGER 0; ATTRIBUTED-UNPORTED 72 [ib_nm 7, employment 14, housing 4, pQ 3, wages 4, exports 4, imports 6, fiscal 10, policy 2, financial 7, supply 8, consumption-remainder 3]; NULL 9; DEFECT 37
+   class-band block: 40 leg-bands, twin outside 19, production outside 20
+   R41 magnitude ratchet: median |ln(twin/cert)| = 0.3269 over 103 sign-correct legs
+   ⇒ these are DISCLOSURES. None of them can stop a landing (driver §2, clause 2 becomes
+     a disclosure ratchet; §7.4 keeps the equivalence battery running and unadjudicated).
+   D6: DISCLOSED
+
+==============================================================================================
+  D0 long-run neutral    OPEN
+  D1 solves              PASS
+  D2' plausibility       PASS
+  D3 class sign          PASS
+  D4 regime ordering     PASS
+  D5 walls               PASS
+  D6 disclosure          DISCLOSED
+
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN; D2 raw 80 % class count not met (disclosure; D2c is the exit test, R64); D2c twin-own 80 % count not met; D4 HY outside the R0/MCE bracket
+==============================================================================================
