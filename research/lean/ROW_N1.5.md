@@ -462,3 +462,30 @@ is the foundation either option needs.
 
 ⚠ (B) is not free: it moves potential's growth too, so the whole supply side shifts, and it overrides a deliberate RBA assumption.
 But it is one place against twelve, and it does not fight the "port from production, assert equality" invariant the twin is built on.
+
+## ⛔ OPTION (B) BUILT, MEASURED, REVERTED — it does not work, and it is worse than (A)
+Principal ruled (B) on my "one line vs twelve" framing. `apply_N1_0b_B.py` (4 anchors, byte-exact round-trip) flipped
+`twin_baseline`'s `effreg` default `'rba'` → `'full'`. Measured, R0, T = 800, decay 0.95:
+
+| @Q400 → @Q800 | control | **(A) `au_g_*`→0.556** | **(B) `effreg 'full'`** |
+|---|---|---|---|
+| `AU_K_DW_USE` | −0.001869 | **+0.000004** | −0.000568 |
+| `AU_U_GAP` | +0.333 → +0.425 | **−0.045 → −0.072** | +0.084 → +0.124 |
+| `AU_YHAT_NM_DEM` | +0.041 → +0.059 ↑ | **+0.029 → +0.023 ↓** | +0.035 → +0.043 ↑ |
+| `AU_Y_GAP` | +0.033 → +0.032 settled | +0.034 → +0.036 settled | ⚠ **+0.072 → +0.114 DRIFTING** |
+| `AU_H_GAP` | +0.041 → +0.040 settled | +0.042 → +0.045 settled | ⚠ **+0.090 → +0.142 DRIFTING** |
+
+**Two failures.** (i) It closes only ¾ of the gap: the projection reaches **0.68684 %/q**, not the 0.7324 `twin_bgp_rate` predicts,
+because `AU_ELS_L` carries the `UBAR` term and the NSUP bgp-mode interaction — so the mismatch against the typed 0.75 goes
+−0.194 → −0.063 and keeps drifting. (ii) ⚠ **It destabilises `AU_Y_GAP` and `AU_H_GAP`, which were settled inside R67's ±0.05**;
+the output gap reaches +0.114, over twice the bar. A regression the control did not have.
+
+⭐ **Why (B) cannot work structurally.** (A) sets the constant FROM the projection's own rate, so the mismatch is zero **by
+construction**. (B) moves the projection toward the constant — but the projection's realised growth is not a free parameter, it
+emerges from the trend chain, so **no `eff_regime` lands it on 0.75 exactly**. (B) can only ever approximate, and the faster trend
+disturbs gaps that were fine. ⛔ My "one line vs twelve" framing was right about cost and wrong about whether it solves the problem;
+I should have flagged that (B) closes the gap by coincidence of magnitudes rather than by construction.
+
+⇒ **(A) is the structurally correct fix.** Ruled by the principal 2026-09-19 (*"ok do full (A)"*), handed to a new session:
+**`research/n10b_optionA_2026-09-19/prompt.md`** — the complete site list (12+, the bulk loops included), the traps, the
+minimal-check targets to reproduce, and the exit.
