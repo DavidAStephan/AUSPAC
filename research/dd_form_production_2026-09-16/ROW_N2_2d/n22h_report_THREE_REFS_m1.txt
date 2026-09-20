@@ -1,0 +1,52 @@
+ROW N2.2d -- IS THE REFERENCE DOING ITS JOB? MCE NO-SHOCK PATH, LEVELS. MEASURES; FIXES NOTHING.
+stamp 2026-09-19 21:35:49 | T=200
+
+RESOLVED BASELINE OPTIONS (twin_baseline's own report):
+  res_carry    hosts
+  res_window   12
+  res_decay    1
+  trend        1
+  eff_regime   rba
+  rest_g       bgp
+  nsup_mode    bgp
+  qm_trend_mode bgp
+  wdr_dedrift_mode bgp
+  iad_dedrift_mode bgp
+  qnm_dedrift_mode bgp
+
+NO-SHOCK REFERENCE: ok 1 relres 7.195e-16
+
+MCE NO-SHOCK PATH -- LEVELS (AU_U_GAP, X_AU_UREF in pp; slack = (U_GAP-UREF)/100 fraction)
+     q     AU_U_GAP    X_AU_UREF          slack       ANCHOR_U        AU_PV_U      AU_RW_L    YHAT_NM_DEM
+     1    -0.628108    -0.628091     -1.650e-07     -8.250e-10     -9.265e-06     0.061580      -0.045597
+    10    -1.088618    -1.088601     -1.657e-07     -5.135e-08     -1.089e-05     0.049763      -0.084459
+    25    -1.023190    -1.023850      6.597e-06      2.199e-07     -1.582e-05     0.032590      -0.083492
+    50    -1.011376    -1.012976      1.600e-05      1.603e-06     -3.304e-05     0.031478      -0.081115
+   100    -0.990825    -0.998148      7.323e-05      1.001e-05     -1.409e-04     0.035030      -0.078111
+   150    -0.962719    -0.995130      3.241e-04      4.684e-05     -6.067e-04     0.054427      -0.077110
+   160    -0.950359    -0.995048      4.469e-04      6.351e-05     -8.141e-04     0.063027      -0.076948
+   200    -1.011877    -0.774142     -2.377e-03      1.636e-04     -2.541e-03     0.140150      -0.075545
+
+================ THE THREE REFERENCES -- do they ALL carry the terminal mismatch?
+     q | AU_U_GAP  vs X_AU_UREF           | AU_YHAT_NM_DEM vs X_AU_DEMREF      | AU_RW_L vs X_AU_RWREF         
+       |       live        ref       gap |        live         ref       gap |      live       ref       gap
+     1 |  -0.628108  -0.628091  -0.00002 |   -0.045597   -0.045598   0.00000 |   0.06158   0.06157   0.00001
+    10 |  -1.088618  -1.088601  -0.00002 |   -0.084459   -0.084469   0.00001 |   0.04976   0.04943   0.00033
+    25 |  -1.023190  -1.023850   0.00066 |   -0.083492   -0.083507   0.00002 |   0.03259   0.03192   0.00067
+    50 |  -1.011376  -1.012976   0.00160 |   -0.081115   -0.081144   0.00003 |   0.03148   0.03010   0.00138
+   100 |  -0.990825  -0.998148   0.00732 |   -0.078111   -0.078229   0.00012 |   0.03503   0.02916   0.00587
+   150 |  -0.962719  -0.995130   0.03241 |   -0.077110   -0.077601   0.00049 |   0.05443   0.02917   0.02526
+   160 |  -0.950359  -0.995048   0.04469 |   -0.076948   -0.077582   0.00063 |   0.06303   0.02918   0.03385
+   200 |  -1.011877  -0.774142  -0.23773 |   -0.075545   -0.081326   0.00578 |   0.14015   0.03797   0.10218
+
+   ⭐ TERMINAL GAPS at Q200:  AU_U_GAP -0.23773  AU_YHAT_NM_DEM +0.00578  AU_RW_L +0.10218
+   (early-vs-late shape is the test: a TERMINAL artefact agrees at Q1-Q10 and diverges at Q200)
+
+⭐ AT Q200:  AU_U_GAP -1.0119 pp | X_AU_UREF -0.7741 pp | REFERENCED SLACK -0.2377 pp (-2.377e-03 fraction)
+   §1.-428 measured the PARKED u-gap at -0.82 pp under res_carry='hosts'.
+   The reference removes 76.5 % of it if X_AU_UREF tracks AU_U_GAP.
+   ⚠ SIZING (N2.2c sensitivity 4.959e-03 per pp, LINEAR, extrapolated -- an ORDER OF MAGNITUDE, not a value):
+     a residual referenced slack of -0.2377 pp maps to ~1.179e-03 of d AU_RW_L;
+     the measured eps_c real-wage failure is 7.865e-04. RATIO 1.50
+
+END n22d

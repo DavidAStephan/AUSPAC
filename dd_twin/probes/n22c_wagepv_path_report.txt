@@ -1,0 +1,54 @@
+ROW N2.2c -- THE WAGE-SLACK PV READ ALONG THE PATH + THE REFERENCE NULL TEST. MEASURES; FIXES NOTHING.
+stamp 2026-09-19 20:09:19 | consumption_joint.mod 659b19d19be0 | T=200
+
+au_w_kappa = 289.878 | au_ecm_pac_w = 0.055 | fixed-point gearing rw* = -52.7051 * pv*
+
+================ SECTION 1 -- the path, per arm (deviation = arm minus its no-shock reference)
+⚠ AU_RW_L / AU_PV_U / AU_PV_ANCHOR_U / AU_U_GAP are reported in MODEL units (no x100), because the
+  fixed-point identity below is a MODEL-unit identity. lr_probe prints AU_RW_L x100 -- do not compare
+  these numbers to the report's without the bridge. That mismatch is the 100x seam.
+
+--- ARM eps_c (MCE) ---
+      q      d AU_PV_U       d ANCHOR_U d slack=dU/100      d AU_RW_L   anchor-slack
+      1     -2.093e-04       -1.665e-06     -3.331e-04      3.204e-04      3.314e-04
+     10      8.537e-05       -7.938e-05     -6.272e-04      3.228e-03      5.479e-04
+     25      1.890e-05       -5.386e-05      1.627e-04     -2.952e-03     -2.166e-04
+     50      9.293e-06       -5.192e-05     -5.630e-05     -2.559e-04      4.380e-06
+    100      1.134e-05       -4.991e-05     -4.178e-05     -5.628e-04     -8.128e-06
+    150      1.369e-05       -4.730e-05     -3.521e-05     -7.062e-04     -1.208e-05
+    160      1.401e-05       -4.668e-05     -3.422e-05     -7.242e-04     -1.245e-05
+    200      1.503e-05       -4.398e-05     -2.895e-05     -7.865e-04     -1.503e-05
+  ⭐ FIXED-POINT IDENTITY at Q200:  rw*ecm = -4.3257e-05   vs  -kappa*pv/100 = -4.3572e-05   ratio 0.9928
+     (identity holds only where every diff() deviation has died; a ratio far from 1 means the
+      wage equation is still being driven by its OTHER terms at Q200, not by the PV alone)
+
+================ SECTION 2 -- THE REFERENCE NULL TEST (the pre-registered prediction above)
+--- a.uref perturbed by a CONSTANT +0.001 pp (same path in BOTH solves of the pair) ---
+      q   d AU_RW_L (base)   d AU_RW_L (pert)   |difference|
+      1       3.203855e-04       3.203059e-04      7.960e-08
+     10       3.228087e-03       3.226180e-03      1.907e-06
+     25      -2.951864e-03      -2.953727e-03      1.863e-06
+     50      -2.558988e-04      -2.610400e-04      5.141e-06
+    100      -5.627768e-04      -5.686062e-04      5.829e-06
+    150      -7.061573e-04      -7.113192e-04      5.162e-06
+    160      -7.241921e-04      -7.292523e-04      5.060e-06
+    200      -7.864906e-04      -7.914494e-04      4.959e-06
+  d AU_PV_U  @Q200 : base 1.503098e-05  pert 1.512529e-05  |diff| 9.431e-08
+  ⭐ MAX |difference| in d AU_RW_L over the sampled path = 5.829e-06
+     VERDICT: DOES NOT CANCEL -- the residual is the non-linear channel; its size bounds what a reference fix could buy
+
+--- a.uref perturbed by a CONSTANT +0.004 pp (same path in BOTH solves of the pair) ---
+      q   d AU_RW_L (base)   d AU_RW_L (pert)   |difference|
+      1       3.203855e-04       3.200679e-04      3.176e-07
+     10       3.228087e-03       3.220480e-03      7.606e-06
+     25      -2.951864e-03      -2.959313e-03      7.449e-06
+     50      -2.558988e-04      -2.764280e-04      2.053e-05
+    100      -5.627768e-04      -5.858294e-04      2.305e-05
+    150      -7.061573e-04      -7.264142e-04      2.026e-05
+    160      -7.241921e-04      -7.440249e-04      1.983e-05
+    200      -7.864906e-04      -8.058658e-04      1.938e-05
+  d AU_PV_U  @Q200 : base 1.503098e-05  pert 1.539942e-05  |diff| 3.684e-07
+  ⭐ MAX |difference| in d AU_RW_L over the sampled path = 2.305e-05
+     VERDICT: DOES NOT CANCEL -- the residual is the non-linear channel; its size bounds what a reference fix could buy
+
+END n22c

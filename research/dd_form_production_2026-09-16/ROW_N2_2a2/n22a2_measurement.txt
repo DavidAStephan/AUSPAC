@@ -1,0 +1,69 @@
+==========================================================================================
+T1 -- real_wage (= AU_RW_L) on every LR3 arm x 3 regimes: WHERE does it fail?
+==========================================================================================
+arm                  R0 Q200             HY Q200            MCE Q200       
+------------------------------------------------------------------------------------------
+eps_c                 0.0001   pass       0.0001   pass      -0.0786   FAIL
+eps_g                 0.0001   pass       0.0001   pass      -0.0321   FAIL
+eps_i                -0.0014   pass      -0.0015   pass       0.0871   FAIL
+eps_pQ_nm             0.0000   pass       0.0000   pass       0.0061   pass
+eps_pibar_au         -0.0022   pass      -0.0026   pass      -0.1597   FAIL
+eps_s                 0.0001   pass       0.0001   pass       0.0465   FAIL
+eps_tp                0.0002   pass       0.0004   pass      -0.0131   FAIL
+eps_ustar_B          -0.0004   pass      -0.0004   pass       0.0677   FAIL
+------------------------------------------------------------------------------------------
+FAIL: R0 0/8   HY 0/8   MCE 7/8
+=> the real wage is a MCE-ONLY failure. (Contrast AU_W_G_GAP, N2.3: R0 2 / HY 3 / MCE 6.)
+
+==========================================================================================
+T2 -- the gearing, and why NO WAGE COEFFICIENT can be the fix
+==========================================================================================
+   wage eqn fixed point (all diffs -> 0):   rw* * au_ecm_pac_w = -au_w_kappa * pv* / 100
+   au_w_kappa = 289.8781 , au_ecm_pac_w = 0.055
+   => rw* = -52.71 * pv*     <-- a x52.7 AMPLIFIER of the wage-slack PV
+
+   BOTH sides of that ratio are LOCKED:
+     au_ecm_pac_w = 0.055  == production lambda_rw_lvl, a CLAUDE.md CLOSED ITEM (do not re-litigate)
+     au_w_kappa   = 289.8781 == production kappa_w, a PINNED NORMALISATION guarded by
+                    Tier-3 Leg D (asserts kappa_w * lambda_companion = 34.32, 1% band)
+   => the wage block cannot be retuned. The fifth candidate is NOT a wage coefficient.
+
+==========================================================================================
+T3 -- the ONLY regime-varying input: AU_PV_U, and the MCE-only anchor behind it
+==========================================================================================
+   consumption_joint          AU_W eqn md5 2b33d0a00cb3   AU_PV_ANCHOR_U eqn: 0
+   consumption_joint_hyb      AU_W eqn md5 2b33d0a00cb3   AU_PV_ANCHOR_U eqn: 0
+   consumption_joint_mce      AU_W eqn md5 2b33d0a00cb3   AU_PV_ANCHOR_U eqn: 1
+   => the WAGE EQUATION is byte-identical across regimes; the ANCHOR exists in MCE ONLY.
+
+   MCE:  AU_PV_U        = 0.02*(au_pvu_live*(AU_U_GAP-X_AU_UREF)/100 - AU_PV_ANCHOR_U) + 0.98*AU_PV_U(+1)
+         AU_PV_ANCHOR_U = 0.995*AU_PV_ANCHOR_U(-1) + 0.005*au_pvu_live*(AU_U_GAP-X_AU_UREF)/100
+   R0/HY: AU_PV_U is a FROZEN 14-term backward PV literal over lagged states (no anchor).
+
+     rho  half-life q   extracted by Q200
+   0.995        138.3              63.3%
+   0.990         69.0              86.6%
+   0.985         45.9              95.1%
+   0.980         34.3              98.2%
+   0.950         13.5             100.0%
+   0.900          6.6             100.0%
+
+   production rho_pv_anchor = 0.995 (au_pac.mod:1938), CALIBRATED + disclosed:
+     (a) 'slow enough to leave <=40q cyclical pricing intact'   -> half-life >> 40 q
+     (b) 'parked components FULLY EXTRACTED at any fixed point' -> a t->infinity argument
+   ⚠ R70 makes Q200 the ONLY scoreable horizon, where (b) is 63.3% true, not true.
+   ⚠ >=95% extraction by Q200 needs half-life <= 46 q, which COLLIDES with (a).
+
+==========================================================================================
+T4 -- cross-arm check of the u-gap referencing (SUGGESTIVE, not a pre-registered test)
+==========================================================================================
+   all 8 arms             real_wage = +0.00572 -5.35*U_GAP   R2 = 0.2440  (n=8)
+   excl. eps_pibar_au     real_wage = +0.00508 +20.23*U_GAP   R2 = 0.8698  (n=7)
+
+   ⚠ eps_pibar_au is the ONLY LR3 arm that shocks the inflation anchor, which reaches the
+     wage equation through a SEPARATE term (au_w_anchor*AU_PIBAR/100) and shifts AU_PQ
+     permanently (+1.96%) -- a second channel the other seven arms do not have.
+   ⚠ That mechanism is real, but the exclusion was PROMPTED BY THE RESIDUAL, not registered
+     in advance. R2 = 0.87 is SUGGESTIVE CORROBORATION, NOT a confirmed attribution.
+   The structural case does not rest on it: everything else in the chain is byte-identical
+   across regimes and locked, and the anchor is the one MCE-only, unlocked object.

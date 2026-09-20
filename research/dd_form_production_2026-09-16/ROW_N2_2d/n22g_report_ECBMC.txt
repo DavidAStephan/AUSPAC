@@ -1,0 +1,37 @@
+ROW N2.2d -- IS THE REFERENCE DOING ITS JOB? MCE NO-SHOCK PATH, LEVELS. MEASURES; FIXES NOTHING.
+stamp 2026-09-19 21:16:08 | T=200
+
+RESOLVED BASELINE OPTIONS (twin_baseline's own report):
+  res_carry    hosts
+  res_window   12
+  res_decay    1
+  trend        1
+  eff_regime   rba
+  rest_g       bgp
+  nsup_mode    bgp
+  qm_trend_mode bgp
+  wdr_dedrift_mode bgp
+  iad_dedrift_mode bgp
+  qnm_dedrift_mode bgp
+
+NO-SHOCK REFERENCE: ok 1 relres 1.831e-15
+
+MCE NO-SHOCK PATH -- LEVELS (AU_U_GAP, X_AU_UREF in pp; slack = (U_GAP-UREF)/100 fraction)
+     q     AU_U_GAP    X_AU_UREF          slack       ANCHOR_U        AU_PV_U      AU_RW_L    YHAT_NM_DEM
+     1    -0.628372    -0.628091     -2.808e-06     -1.404e-08     -4.163e-05     0.061583      -0.045580
+    10    -1.089027    -1.088601     -4.263e-06     -9.295e-07     -2.183e-04     0.055667      -0.084280
+    25    -1.008428    -1.023850      1.542e-04      6.193e-06     -2.025e-04     0.042871      -0.083332
+    50    -0.993344    -1.012976      1.963e-04      2.973e-05     -1.988e-04     0.040597      -0.081021
+   100    -0.974831    -0.998148      2.332e-04      7.035e-05     -1.950e-04     0.039458      -0.078171
+   150    -0.970997    -0.995130      2.413e-04      1.085e-04     -1.942e-04     0.039404      -0.077555
+   160    -0.970893    -0.995048      2.416e-04      1.149e-04     -1.942e-04     0.039411      -0.077539
+   200    -1.197242    -0.774142     -4.231e-03      4.762e-05     -2.347e-04     0.040136      -0.076400
+
+⭐ AT Q200:  AU_U_GAP -1.1972 pp | X_AU_UREF -0.7741 pp | REFERENCED SLACK -0.4231 pp (-4.231e-03 fraction)
+   §1.-428 measured the PARKED u-gap at -0.82 pp under res_carry='hosts'.
+   The reference removes 64.7 % of it if X_AU_UREF tracks AU_U_GAP.
+   ⚠ SIZING (N2.2c sensitivity 4.959e-03 per pp, LINEAR, extrapolated -- an ORDER OF MAGNITUDE, not a value):
+     a residual referenced slack of -0.4231 pp maps to ~2.098e-03 of d AU_RW_L;
+     the measured eps_c real-wage failure is 7.865e-04. RATIO 2.67
+
+END n22d

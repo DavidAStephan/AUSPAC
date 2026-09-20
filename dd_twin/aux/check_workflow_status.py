@@ -11,7 +11,8 @@ REVERTED / RULED without its evidence a FAILURE rather than a sentence.
 CHECKS
   S1  every ledger row has a valid status and its id is mentioned in the SYNTHESIS §7 (a row for a
       stage the plan does not contain is a silent plan change -- supersede in the plan first)
-  S2  a LANDED or REVERTED row cites a battery tag whose dd_twin/<TAG>.done exists, and a register
+  S2  a LANDED row cites a battery tag whose dd_twin/<TAG>.done exists; a REVERTED row cites either
+      that, or a MINI_<label> plus its evidence directory (R71, §1.-477). And a register
       entry `§1.-N` that exists in research/open project issues.md
   S3  a RULED row cites a register entry that exists
   S4  a BLOCKED row names the row it waits on, and that row is not LANDED (else the block is stale)
@@ -64,7 +65,18 @@ def main():
             f.append(f"S1 {i}: not mentioned in SYNTHESIS §7 -- supersede the plan before adding a row")
         if r['status'] in ('LANDED','REVERTED'):
             tag = r['battery']
-            if not tag or not (ROOT/'dd_twin'/f'{tag}.done').exists():
+            # ⭐ R71 GAP, closed 2026-09-19 (register §1.-477). This clause predates the mini battery
+            # (§1.-470), whose cadence is "check on the mini, LAND on the full one" -- so a row killed on
+            # a mini run is now an EXPECTED outcome, and run_mini.sh writes NO .done BY DESIGN precisely so
+            # a diagnostic cannot be mistaken for a landing. The doctrine is therefore split rather than
+            # loosened: a LANDING still requires landing-grade evidence (a battery token), while a REVERT
+            # needs only enough evidence to justify the kill, which a mini run supplies. A REVERTED row may
+            # cite MINI_<label>, and it must then carry the evidence directory that holds its report.
+            # ⚠ A LANDED row may NEVER cite a MINI label -- that is the distinction this clause protects.
+            if r['status'] == 'REVERTED' and tag.startswith('MINI_'):
+                if not (ROOT/'research'/'dd_form_production_2026-09-16'/f"ROW_{r['id'].replace('.','_')}").is_dir():
+                    f.append(f"S2 {i}: REVERTED cites mini '{tag}' but its evidence directory is absent")
+            elif not tag or not (ROOT/'dd_twin'/f'{tag}.done').exists():
                 f.append(f"S2 {i}: {r['status']} cites battery '{tag}' but dd_twin/{tag}.done does not exist")
         if r['status'] in ('LANDED','REVERTED','RULED','PARKED'):
             m = re.search(r'§1\.-(\d+)', r['register'])

@@ -1,0 +1,110 @@
+source : dd_twin/probes/lr_neutrality_report.txt
+run stamp: 2026-09-19 16:26:37 | consumption_joint.mod 659b19d19be0 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
+
+================================================================================================
+T1 -- AU_W_G_GAP on every LR3 arm x 3 regimes (the row's object)
+================================================================================================
+arm            reg         Q100       Q160       Q200  x floor   verdict
+------------------------------------------------------------------------------------------------
+eps_c          HY      0.006414   0.000267   0.000429     0.04   PASS
+eps_g          HY      0.010944   0.001078   0.000315     0.03   PASS HDEP
+eps_i          HY     -0.001371   0.026071  -0.008801     0.88   MOVING
+eps_pQ_nm      HY      0.005555   0.001337   0.000524     0.05   PASS
+eps_pibar_au   HY     -0.228138  -0.023073   0.027019     2.70   FAIL MOVING HDEP
+eps_s          HY      0.009216   0.000556  -0.000112     0.01   PASS
+eps_tp         HY      0.012708  -0.005089  -0.004581     0.46   PASS HDEP
+eps_ustar_B    HY     -0.079755  -0.019318  -0.010015     1.00   FAIL HDEP
+eps_c          MCE    -0.032712  -0.026879  -0.026654     2.67   FAIL HDEP
+eps_g          MCE    -0.012945  -0.013667  -0.013077     1.31   FAIL HDEP
+eps_i          MCE    -0.014251   0.010457  -0.010051     1.01   FAIL MOVING HDEP
+eps_pQ_nm      MCE     0.004237   0.001287   0.001162     0.12   PASS
+eps_pibar_au   MCE     0.150617   0.219682   0.216033    21.60   FAIL HDEP
+eps_s          MCE     0.000219   0.006597   0.009525     0.95   PASS
+eps_tp         MCE    -0.068549  -0.039940  -0.028067     2.81   FAIL MOVING HDEP
+eps_ustar_B    MCE    -0.008348   0.025899   0.029348     2.93   FAIL
+eps_c          R0      0.010096   0.001148   0.000144     0.01   PASS HDEP
+eps_g          R0      0.011293   0.001516   0.000349     0.03   PASS HDEP
+eps_i          R0     -0.078351  -0.005287   0.001272     0.13   PASS HDEP
+eps_pQ_nm      R0      0.005770   0.001463   0.000538     0.05   PASS
+eps_pibar_au   R0     -0.219669  -0.034352   0.009824     0.98   MOVING HDEP
+eps_s          R0      0.006198   0.001165   0.000268     0.03   PASS
+eps_tp         R0      0.017756  -0.002675  -0.003642     0.36   PASS HDEP
+eps_ustar_B    R0     -0.082425  -0.021234  -0.008942     0.89   MOVING HDEP
+------------------------------------------------------------------------------------------------
+FAIL (incl. MOVING) on 11 of 24 rows
+
+================================================================================================
+T2 -- AU_W_G_GAP against AU_Y_GAP: is the debt block adding a parked level of its own?
+================================================================================================
+   OLS over all 24 LR3 rows:  W_G_GAP = +0.000147 +8.367 * Y_GAP     R2 = 0.9545
+   intercept as a fraction of the 0.010 floor: 0.015x  -- the debt block's OWN parked level
+   implied Y_GAP budget for W_G_GAP to sit inside its floor: |Y_GAP| <= 0.00120 pp  (0.120x the floor LR3 applies to Y_GAP itself)
+
+   median |W/Y| where W_G_GAP PASSES :   7.59  (n=13)
+   median |W/Y| where W_G_GAP FAILS  :   6.31  (n=11)
+   -> a gearing present on passing and failing rows alike is STRUCTURAL, not a symptom
+
+arm            reg    Y_GAP x floor  W_G x floor   which is outside
+------------------------------------------------------------------------------------------------
+eps_pibar_au   MCE             2.43        21.60   BOTH
+eps_ustar_B    MCE             0.22         2.93   W_G ONLY
+eps_tp         MCE             0.19         2.81   W_G ONLY
+eps_pibar_au   HY              0.65         2.70   W_G ONLY
+eps_c          MCE             0.29         2.67   W_G ONLY
+eps_g          MCE             0.14         1.31   W_G ONLY
+eps_i          MCE             0.37         1.01   W_G ONLY
+eps_ustar_B    HY              0.16         1.00   W_G ONLY
+eps_pibar_au   R0              0.25         0.98   neither
+eps_s          MCE             0.13         0.95   neither
+eps_ustar_B    R0              0.14         0.89   neither
+eps_i          HY              0.35         0.88   neither
+eps_tp         HY              0.01         0.46   neither
+eps_tp         R0              0.02         0.36   neither
+eps_i          R0              0.04         0.13   neither
+eps_pQ_nm      MCE             0.02         0.12   neither
+eps_pQ_nm      R0              0.01         0.05   neither
+eps_pQ_nm      HY              0.01         0.05   neither
+eps_c          HY              0.00         0.04   neither
+eps_g          R0              0.00         0.03   neither
+eps_g          HY              0.00         0.03   neither
+eps_s          R0              0.00         0.03   neither
+eps_c          R0              0.00         0.01   neither
+eps_s          HY              0.01         0.01   neither
+
+================================================================================================
+T3 -- return SPEED of AU_W_G_GAP by regime (half-life from the printed Q160 -> Q200 pair)
+================================================================================================
+arm            reg         Q160       Q200  ratio/40q  half-life q   verdict
+------------------------------------------------------------------------------------------------
+eps_c          HY      0.000267   0.000429        n/a not decaying   PASS
+eps_g          HY      0.001078   0.000315      0.292         22.5   PASS HDEP
+eps_i          HY      0.026071  -0.008801        n/a not decaying   MOVING
+eps_pQ_nm      HY      0.001337   0.000524      0.392         29.6   PASS
+eps_pibar_au   HY     -0.023073   0.027019        n/a not decaying   FAIL MOVING HDEP
+eps_s          HY      0.000556  -0.000112        n/a not decaying   PASS
+eps_tp         HY     -0.005089  -0.004581      0.900        263.6   PASS HDEP
+eps_ustar_B    HY     -0.019318  -0.010015      0.518         42.2   FAIL HDEP
+eps_c          MCE    -0.026879  -0.026654      0.992       3298.3   FAIL HDEP
+eps_g          MCE    -0.013667  -0.013077      0.957        628.3   FAIL HDEP
+eps_i          MCE     0.010457  -0.010051        n/a not decaying   FAIL MOVING HDEP
+eps_pQ_nm      MCE     0.001287   0.001162      0.903        271.4   PASS
+eps_pibar_au   MCE     0.219682   0.216033      0.983       1655.3   FAIL HDEP
+eps_s          MCE     0.006597   0.009525        n/a not decaying   PASS
+eps_tp         MCE    -0.039940  -0.028067      0.703         78.6   FAIL MOVING HDEP
+eps_ustar_B    MCE     0.025899   0.029348        n/a not decaying   FAIL
+eps_c          R0      0.001148   0.000144      0.125         13.4   PASS HDEP
+eps_g          R0      0.001516   0.000349      0.230         18.9   PASS HDEP
+eps_i          R0     -0.005287   0.001272        n/a not decaying   PASS HDEP
+eps_pQ_nm      R0      0.001463   0.000538      0.368         27.7   PASS
+eps_pibar_au   R0     -0.034352   0.009824        n/a not decaying   MOVING HDEP
+eps_s          R0      0.001165   0.000268      0.230         18.9   PASS
+eps_tp         R0     -0.002675  -0.003642        n/a not decaying   PASS HDEP
+eps_ustar_B    R0     -0.021234  -0.008942      0.421         32.1   MOVING HDEP
+------------------------------------------------------------------------------------------------
+   R0   decaying rows 5/8   median half-life     18.9 q
+   HY   decaying rows 4/8   median half-life     42.2 q
+   MCE  decaying rows 5/8   median half-life    628.3 q
+
+   The tax rule, the debt identity and all four fiscal parameters are BYTE-IDENTICAL
+   across consumption_joint{,_hyb,_pf,_mce}.mod -- so a regime-dependent speed cannot
+   be caused by, or cured by, a fiscal coefficient.

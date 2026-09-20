@@ -1,0 +1,281 @@
+ROW N2.2j -- MCE SUPPLY-ARM LABOUR SPLIT, ATTRIBUTED BY CHANNEL SWITCH. MEASURES; FIXES NOTHING.
+stamp 2026-09-19 22:38:43
+consumption_joint.mod 659b19d19be0 | consumption_joint_mce.mod cf3b59315290 | T=200, reads at Q100 and Q200
+env: DD_TWIN_UREF_MULT=[] DD_TWIN_WAGE_SLACK=[] (both EMPTY = the default, byte-identical build)
+
+OBJECT/EXO PRESENCE: all 17 endogenous and all arm exogenous found in the compiled MCE model.
+
+LADDER (6 switches x 2 supply arms). S2 nests in S1: (S1 - S2) = the demand leg.
+  BASE                                control: every parameter at its compiled value
+  no live N target     au_nlive       MCE-only live employment target OFF (BOTH legs) -- see confound note
+  no RW leg            au_n_rw        ONLY the real-wage leg OFF; demand leg AND its reference mismatch intact
+  no Okun lfp          au_phi_lfp     the U<->LFP loop damper (EXPECTED-ADVERSE, §1.-474)
+  K out of potential   au_ces_alpha   the AU_KB_NM -> potential edge cut (⚠ moves POTENTIAL's LEVEL)
+  no user cost         sigma_nm_w     user cost -> the investment target
+
+row format: N22J | switch | arm | object | unit | Q100 | Q200 | required@T | miss | flag
+  miss = dev@T - required; flag MISS>tol only for WALLED objects (TOLQ=0.05 %, TOLG=0.05 pp); "-" = diagnostic.
+
+=== BASE                        : every parameter at its compiled value
+  no-shock reference: relres 7.19e-16 | NO-SHOCK GAP DRIFT |Q200-Q100| = 0.021052 <- ⛔ TERMINAL INCONSISTENT FOR THIS SWITCH: rows below are UNRELIABLE
+  N22J | BASE                 | eps_pop_bar_B  | AU_N            | %   | Q100    +0.9580 | Q200    +0.9376 |      +1.00 |  -0.0624 | MISS
+  N22J | BASE                 | eps_pop_bar_B  | AU_YER          | %   | Q100    +0.8578 | Q200    +0.9351 |      +1.00 |  -0.0649 | MISS
+  N22J | BASE                 | eps_pop_bar_B  | AU_KB_NM        | %   | Q100    +1.3017 | Q200    +1.6256 |      +1.00 |  +0.6256 | MISS
+  N22J | BASE                 | eps_pop_bar_B  | AU_YSTAR_L      | %   | Q100    +0.9968 | Q200    +1.0878 |      +1.00 |  +0.0878 | MISS
+  N22J | BASE                 | eps_pop_bar_B  | AU_RW_L         | %   | Q100    -1.1228 | Q200    -1.2163 |      +0.00 |  -1.2163 | MISS
+  N22J | BASE                 | eps_pop_bar_B  | real_wage       | %   | Q100    -1.1228 | Q200    -1.2163 |      +0.00 |  -1.2163 | MISS
+  N22J | BASE                 | eps_pop_bar_B  | AU_U_GAP        | pp  | Q100    +0.0284 | Q200    +0.0421 |      +0.00 |  +0.0421 | ok
+  N22J | BASE                 | eps_pop_bar_B  | AU_LFP_GAP      | pp  | Q100    -0.0272 | Q200    -0.0406 |      +0.00 |  -0.0406 | ok
+  N22J | BASE                 | eps_pop_bar_B  | AU_H_GAP        | pp  | Q100    -0.1739 | Q200    -0.1880 |      +0.00 |  -0.1880 | MISS
+  N22J | BASE                 | eps_pop_bar_B  | AU_Y_GAP        | pp  | Q100    -0.1391 | Q200    -0.1527 |      +0.00 |  -0.1527 | MISS
+  N22J | BASE                 | eps_pop_bar_B  | AU_YHAT_NM_DEM  | pp  | Q100    -0.0856 | Q200    -0.1105 |      +0.00 |  -0.1105 | MISS
+  N22J | BASE                 | eps_pop_bar_B  | AU_N_LEVEL      | pp  | Q100    -0.0420 | Q200    -0.0624 |       diag |        - | -
+  N22J | BASE                 | eps_pop_bar_B  | AU_NSTAR_L      | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | BASE                 | eps_pop_bar_B  | AU_N_O          | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | BASE                 | eps_pop_bar_B  | AU_N_HAT        | %   | Q100    -0.0486 | Q200    -0.0712 |       diag |        - | -
+  N22J | BASE                 | eps_pop_bar_B  | AU_N_TARGET     | %   | Q100    +0.9514 | Q200    +0.9288 |       diag |        - | -
+  IDENT-U | BASE                 | eps_pop_bar_B  | U_GAP   +0.0421 == phi 0.5 * LFP   -0.0406 - NLVL   -0.0624 | resid -2.012e-16 ok
+  IDENT-N | BASE                 | eps_pop_bar_B  | NLVL   -0.0624 == N   +0.9376 - NSTAR   +1.0000            | resid +3.903e-14 ok
+  N22J | BASE                 | eps_eff_bar    | AU_N            | %   | Q100    -0.0416 | Q200    -0.0617 |      +0.00 |  -0.0617 | MISS
+  N22J | BASE                 | eps_eff_bar    | AU_YER          | %   | Q100    +0.8574 | Q200    +0.9343 |      +1.00 |  -0.0657 | MISS
+  N22J | BASE                 | eps_eff_bar    | AU_KB_NM        | %   | Q100    +1.3036 | Q200    +1.6199 |      +1.00 |  +0.6199 | MISS
+  N22J | BASE                 | eps_eff_bar    | AU_YSTAR_L      | %   | Q100    +0.9962 | Q200    +1.0874 |      +1.00 |  +0.0874 | MISS
+  N22J | BASE                 | eps_eff_bar    | AU_RW_L         | %   | Q100    -1.1399 | Q200    -1.2245 |      +0.00 |  -1.2245 | MISS
+  N22J | BASE                 | eps_eff_bar    | real_wage       | %   | Q100    -0.1399 | Q200    -0.2245 |      +1.00 |  -1.2245 | MISS
+  N22J | BASE                 | eps_eff_bar    | AU_U_GAP        | pp  | Q100    +0.0282 | Q200    +0.0417 |      +0.00 |  +0.0417 | ok
+  N22J | BASE                 | eps_eff_bar    | AU_LFP_GAP      | pp  | Q100    -0.0269 | Q200    -0.0401 |      +0.00 |  -0.0401 | ok
+  N22J | BASE                 | eps_eff_bar    | AU_H_GAP        | pp  | Q100    -0.1735 | Q200    -0.1885 |      +0.00 |  -0.1885 | MISS
+  N22J | BASE                 | eps_eff_bar    | AU_Y_GAP        | pp  | Q100    -0.1387 | Q200    -0.1531 |      +0.00 |  -0.1531 | MISS
+  N22J | BASE                 | eps_eff_bar    | AU_YHAT_NM_DEM  | pp  | Q100    -0.0858 | Q200    -0.1102 |      +0.00 |  -0.1102 | MISS
+  N22J | BASE                 | eps_eff_bar    | AU_N_LEVEL      | pp  | Q100    -0.0416 | Q200    -0.0617 |       diag |        - | -
+  N22J | BASE                 | eps_eff_bar    | AU_NSTAR_L      | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | BASE                 | eps_eff_bar    | AU_N_O          | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | BASE                 | eps_eff_bar    | AU_N_HAT        | %   | Q100    -0.0482 | Q200    -0.0705 |       diag |        - | -
+  N22J | BASE                 | eps_eff_bar    | AU_N_TARGET     | %   | Q100    -0.0482 | Q200    -0.0705 |       diag |        - | -
+  IDENT-U | BASE                 | eps_eff_bar    | U_GAP   +0.0417 == phi 0.5 * LFP   -0.0401 - NLVL   -0.0617 | resid +1.388e-16 ok
+  IDENT-N | BASE                 | eps_eff_bar    | NLVL   -0.0617 == N   -0.0617 - NSTAR   +0.0000            | resid +2.533e-14 ok
+
+=== SWITCH no live N target     : au_nlive 1 -> 0
+  no-shock reference: relres 1.53e-15 | NO-SHOCK GAP DRIFT |Q200-Q100| = 0.012477 <- ⛔ TERMINAL INCONSISTENT FOR THIS SWITCH: rows below are UNRELIABLE
+  N22J | no live N target     | eps_pop_bar_B  | AU_N            | %   | Q100    +1.0076 | Q200    +1.0077 |      +1.00 |  +0.0077 | ok
+  N22J | no live N target     | eps_pop_bar_B  | AU_YER          | %   | Q100    +0.7728 | Q200    +0.8129 |      +1.00 |  -0.1871 | MISS
+  N22J | no live N target     | eps_pop_bar_B  | AU_KB_NM        | %   | Q100    +0.9972 | Q200    +1.0566 |      +1.00 |  +0.0566 | MISS
+  N22J | no live N target     | eps_pop_bar_B  | AU_YSTAR_L      | %   | Q100    +0.9486 | Q200    +0.9952 |      +1.00 |  -0.0048 | ok
+  N22J | no live N target     | eps_pop_bar_B  | AU_RW_L         | %   | Q100    +0.2607 | Q200    +0.1855 |      +0.00 |  +0.1855 | MISS
+  N22J | no live N target     | eps_pop_bar_B  | real_wage       | %   | Q100    +0.2607 | Q200    +0.1855 |      +0.00 |  +0.1855 | MISS
+  N22J | no live N target     | eps_pop_bar_B  | AU_U_GAP        | pp  | Q100    -0.0051 | Q200    -0.0052 |      +0.00 |  -0.0052 | ok
+  N22J | no live N target     | eps_pop_bar_B  | AU_LFP_GAP      | pp  | Q100    +0.0050 | Q200    +0.0052 |      +0.00 |  +0.0052 | ok
+  N22J | no live N target     | eps_pop_bar_B  | AU_H_GAP        | pp  | Q100    -0.2191 | Q200    -0.2281 |      +0.00 |  -0.2281 | MISS
+  N22J | no live N target     | eps_pop_bar_B  | AU_Y_GAP        | pp  | Q100    -0.1758 | Q200    -0.1823 |      +0.00 |  -0.1823 | MISS
+  N22J | no live N target     | eps_pop_bar_B  | AU_YHAT_NM_DEM  | pp  | Q100    -0.0965 | Q200    -0.0984 |      +0.00 |  -0.0984 | MISS
+  N22J | no live N target     | eps_pop_bar_B  | AU_N_LEVEL      | pp  | Q100    +0.0076 | Q200    +0.0077 |       diag |        - | -
+  N22J | no live N target     | eps_pop_bar_B  | AU_NSTAR_L      | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | no live N target     | eps_pop_bar_B  | AU_N_O          | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | no live N target     | eps_pop_bar_B  | AU_N_HAT        | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | no live N target     | eps_pop_bar_B  | AU_N_TARGET     | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  IDENT-U | no live N target     | eps_pop_bar_B  | U_GAP   -0.0052 == phi 0.5 * LFP   +0.0052 - NLVL   +0.0077 | resid +2.776e-17 ok
+  IDENT-N | no live N target     | eps_pop_bar_B  | NLVL   +0.0077 == N   +1.0077 - NSTAR   +1.0000            | resid -1.180e-14 ok
+  N22J | no live N target     | eps_eff_bar    | AU_N            | %   | Q100    +0.0074 | Q200    +0.0077 |      +0.00 |  +0.0077 | ok
+  N22J | no live N target     | eps_eff_bar    | AU_YER          | %   | Q100    +0.7710 | Q200    +0.8129 |      +1.00 |  -0.1871 | MISS
+  N22J | no live N target     | eps_eff_bar    | AU_KB_NM        | %   | Q100    +0.9847 | Q200    +1.0557 |      +1.00 |  +0.0557 | MISS
+  N22J | no live N target     | eps_eff_bar    | AU_YSTAR_L      | %   | Q100    +0.9454 | Q200    +0.9956 |      +1.00 |  -0.0044 | ok
+  N22J | no live N target     | eps_eff_bar    | AU_RW_L         | %   | Q100    +0.1608 | Q200    +0.1167 |      +0.00 |  +0.1167 | MISS
+  N22J | no live N target     | eps_eff_bar    | real_wage       | %   | Q100    +1.1608 | Q200    +1.1167 |      +1.00 |  +0.1167 | MISS
+  N22J | no live N target     | eps_eff_bar    | AU_U_GAP        | pp  | Q100    -0.0050 | Q200    -0.0052 |      +0.00 |  -0.0052 | ok
+  N22J | no live N target     | eps_eff_bar    | AU_LFP_GAP      | pp  | Q100    +0.0049 | Q200    +0.0052 |      +0.00 |  +0.0052 | ok
+  N22J | no live N target     | eps_eff_bar    | AU_H_GAP        | pp  | Q100    -0.2174 | Q200    -0.2282 |      +0.00 |  -0.2282 | MISS
+  N22J | no live N target     | eps_eff_bar    | AU_Y_GAP        | pp  | Q100    -0.1744 | Q200    -0.1826 |      +0.00 |  -0.1826 | MISS
+  N22J | no live N target     | eps_eff_bar    | AU_YHAT_NM_DEM  | pp  | Q100    -0.0947 | Q200    -0.0983 |      +0.00 |  -0.0983 | MISS
+  N22J | no live N target     | eps_eff_bar    | AU_N_LEVEL      | pp  | Q100    +0.0074 | Q200    +0.0077 |       diag |        - | -
+  N22J | no live N target     | eps_eff_bar    | AU_NSTAR_L      | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | no live N target     | eps_eff_bar    | AU_N_O          | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | no live N target     | eps_eff_bar    | AU_N_HAT        | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | no live N target     | eps_eff_bar    | AU_N_TARGET     | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  IDENT-U | no live N target     | eps_eff_bar    | U_GAP   -0.0052 == phi 0.5 * LFP   +0.0052 - NLVL   +0.0077 | resid -1.735e-17 ok
+  IDENT-N | no live N target     | eps_eff_bar    | NLVL   +0.0077 == N   +0.0077 - NSTAR   +0.0000            | resid -4.788e-14 ok
+
+=== SWITCH no RW leg            : au_n_rw -0.0159 -> 0
+  no-shock reference: relres 1.70e-15 | NO-SHOCK GAP DRIFT |Q200-Q100| = 0.276860 <- ⛔ TERMINAL INCONSISTENT FOR THIS SWITCH: rows below are UNRELIABLE
+  N22J | no RW leg            | eps_pop_bar_B  | AU_N            | %   | Q100    +0.9205 | Q200    +0.8798 |      +1.00 |  -0.1202 | MISS
+  N22J | no RW leg            | eps_pop_bar_B  | AU_YER          | %   | Q100    +0.9243 | Q200    +1.0263 |      +1.00 |  +0.0263 | ok
+  N22J | no RW leg            | eps_pop_bar_B  | AU_KB_NM        | %   | Q100    +1.5500 | Q200    +2.0668 |      +1.00 |  +1.0668 | MISS
+  N22J | no RW leg            | eps_pop_bar_B  | AU_YSTAR_L      | %   | Q100    +1.0362 | Q200    +1.1586 |      +1.00 |  +0.1586 | MISS
+  N22J | no RW leg            | eps_pop_bar_B  | AU_RW_L         | %   | Q100    -2.1597 | Q200    -2.4166 |      +0.00 |  -2.4166 | MISS
+  N22J | no RW leg            | eps_pop_bar_B  | real_wage       | %   | Q100    -2.1597 | Q200    -2.4166 |      +0.00 |  -2.4166 | MISS
+  N22J | no RW leg            | eps_pop_bar_B  | AU_U_GAP        | pp  | Q100    +0.0537 | Q200    +0.0812 |      +0.00 |  +0.0812 | MISS
+  N22J | no RW leg            | eps_pop_bar_B  | AU_LFP_GAP      | pp  | Q100    -0.0516 | Q200    -0.0778 |      +0.00 |  -0.0778 | MISS
+  N22J | no RW leg            | eps_pop_bar_B  | AU_H_GAP        | pp  | Q100    -0.1404 | Q200    -0.1602 |      +0.00 |  -0.1602 | MISS
+  N22J | no RW leg            | eps_pop_bar_B  | AU_Y_GAP        | pp  | Q100    -0.1119 | Q200    -0.1324 |      +0.00 |  -0.1324 | MISS
+  N22J | no RW leg            | eps_pop_bar_B  | AU_YHAT_NM_DEM  | pp  | Q100    -0.0791 | Q200    -0.1222 |      +0.00 |  -0.1222 | MISS
+  N22J | no RW leg            | eps_pop_bar_B  | AU_N_LEVEL      | pp  | Q100    -0.0795 | Q200    -0.1202 |       diag |        - | -
+  N22J | no RW leg            | eps_pop_bar_B  | AU_NSTAR_L      | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | no RW leg            | eps_pop_bar_B  | AU_N_O          | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | no RW leg            | eps_pop_bar_B  | AU_N_HAT        | %   | Q100    -0.0855 | Q200    -0.1300 |       diag |        - | -
+  N22J | no RW leg            | eps_pop_bar_B  | AU_N_TARGET     | %   | Q100    +0.9145 | Q200    +0.8700 |       diag |        - | -
+  IDENT-U | no RW leg            | eps_pop_bar_B  | U_GAP   +0.0812 == phi 0.5 * LFP   -0.0778 - NLVL   -0.1202 | resid -1.388e-16 ok
+  IDENT-N | no RW leg            | eps_pop_bar_B  | NLVL   -0.1202 == N   +0.8798 - NSTAR   +1.0000            | resid -5.794e-14 ok
+  N22J | no RW leg            | eps_eff_bar    | AU_N            | %   | Q100    -0.0802 | Q200    -0.1200 |      +0.00 |  -0.1200 | MISS
+  N22J | no RW leg            | eps_eff_bar    | AU_YER          | %   | Q100    +0.9267 | Q200    +1.0271 |      +1.00 |  +0.0271 | ok
+  N22J | no RW leg            | eps_eff_bar    | AU_KB_NM        | %   | Q100    +1.5646 | Q200    +2.0682 |      +1.00 |  +1.0682 | MISS
+  N22J | no RW leg            | eps_eff_bar    | AU_YSTAR_L      | %   | Q100    +1.0376 | Q200    +1.1595 |      +1.00 |  +0.1595 | MISS
+  N22J | no RW leg            | eps_eff_bar    | AU_RW_L         | %   | Q100    -2.1773 | Q200    -2.4156 |      +0.00 |  -2.4156 | MISS
+  N22J | no RW leg            | eps_eff_bar    | real_wage       | %   | Q100    -1.1773 | Q200    -1.4156 |      +1.00 |  -2.4156 | MISS
+  N22J | no RW leg            | eps_eff_bar    | AU_U_GAP        | pp  | Q100    +0.0542 | Q200    +0.0811 |      +0.00 |  +0.0811 | MISS
+  N22J | no RW leg            | eps_eff_bar    | AU_LFP_GAP      | pp  | Q100    -0.0521 | Q200    -0.0778 |      +0.00 |  -0.0778 | MISS
+  N22J | no RW leg            | eps_eff_bar    | AU_H_GAP        | pp  | Q100    -0.1391 | Q200    -0.1602 |      +0.00 |  -0.1602 | MISS
+  N22J | no RW leg            | eps_eff_bar    | AU_Y_GAP        | pp  | Q100    -0.1109 | Q200    -0.1324 |      +0.00 |  -0.1324 | MISS
+  N22J | no RW leg            | eps_eff_bar    | AU_YHAT_NM_DEM  | pp  | Q100    -0.0798 | Q200    -0.1220 |      +0.00 |  -0.1220 | MISS
+  N22J | no RW leg            | eps_eff_bar    | AU_N_LEVEL      | pp  | Q100    -0.0802 | Q200    -0.1200 |       diag |        - | -
+  N22J | no RW leg            | eps_eff_bar    | AU_NSTAR_L      | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | no RW leg            | eps_eff_bar    | AU_N_O          | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | no RW leg            | eps_eff_bar    | AU_N_HAT        | %   | Q100    -0.0862 | Q200    -0.1298 |       diag |        - | -
+  N22J | no RW leg            | eps_eff_bar    | AU_N_TARGET     | %   | Q100    -0.0862 | Q200    -0.1298 |       diag |        - | -
+  IDENT-U | no RW leg            | eps_eff_bar    | U_GAP   +0.0811 == phi 0.5 * LFP   -0.0778 - NLVL   -0.1200 | resid +9.714e-17 ok
+  IDENT-N | no RW leg            | eps_eff_bar    | NLVL   -0.1200 == N   -0.1200 - NSTAR   +0.0000            | resid -1.769e-14 ok
+
+=== SWITCH no Okun lfp          : au_phi_lfp 0.5 -> 0
+  no-shock reference: relres 8.17e-16 | NO-SHOCK GAP DRIFT |Q200-Q100| = 0.013372 <- ⛔ TERMINAL INCONSISTENT FOR THIS SWITCH: rows below are UNRELIABLE
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_N            | %   | Q100    +0.9668 | Q200    +0.9454 |      +1.00 |  -0.0546 | MISS
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_YER          | %   | Q100    +0.8595 | Q200    +0.9531 |      +1.00 |  -0.0469 | ok
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_KB_NM        | %   | Q100    +1.3281 | Q200    +1.7468 |      +1.00 |  +0.7468 | MISS
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_YSTAR_L      | %   | Q100    +0.9978 | Q200    +1.1045 |      +1.00 |  +0.1045 | MISS
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_RW_L         | %   | Q100    -1.3903 | Q200    -1.6532 |      +0.00 |  -1.6532 | MISS
+  N22J | no Okun lfp          | eps_pop_bar_B  | real_wage       | %   | Q100    -1.3903 | Q200    -1.6532 |      +0.00 |  -1.6532 | MISS
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_U_GAP        | pp  | Q100    +0.0332 | Q200    +0.0546 |      +0.00 |  +0.0546 | MISS
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_LFP_GAP      | pp  | Q100    -0.0314 | Q200    -0.0519 |      +0.00 |  -0.0519 | MISS
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_H_GAP        | pp  | Q100    -0.1732 | Q200    -0.1855 |      +0.00 |  -0.1855 | MISS
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_Y_GAP        | pp  | Q100    -0.1383 | Q200    -0.1514 |      +0.00 |  -0.1514 | MISS
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_YHAT_NM_DEM  | pp  | Q100    -0.0873 | Q200    -0.1205 |      +0.00 |  -0.1205 | MISS
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_N_LEVEL      | pp  | Q100    -0.0332 | Q200    -0.0546 |       diag |        - | -
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_NSTAR_L      | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_N_O          | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_N_HAT        | %   | Q100    -0.0399 | Q200    -0.0642 |       diag |        - | -
+  N22J | no Okun lfp          | eps_pop_bar_B  | AU_N_TARGET     | %   | Q100    +0.9601 | Q200    +0.9358 |       diag |        - | -
+  IDENT-U | no Okun lfp          | eps_pop_bar_B  | U_GAP   +0.0546 == phi 0 * LFP   -0.0519 - NLVL   -0.0546 | resid +1.041e-16 ok
+  IDENT-N | no Okun lfp          | eps_pop_bar_B  | NLVL   -0.0546 == N   +0.9454 - NSTAR   +1.0000            | resid +2.897e-14 ok
+  N22J | no Okun lfp          | eps_eff_bar    | AU_N            | %   | Q100    -0.0326 | Q200    -0.0538 |      +0.00 |  -0.0538 | MISS
+  N22J | no Okun lfp          | eps_eff_bar    | AU_YER          | %   | Q100    +0.8582 | Q200    +0.9512 |      +1.00 |  -0.0488 | ok
+  N22J | no Okun lfp          | eps_eff_bar    | AU_KB_NM        | %   | Q100    +1.3255 | Q200    +1.7357 |      +1.00 |  +0.7357 | MISS
+  N22J | no Okun lfp          | eps_eff_bar    | AU_YSTAR_L      | %   | Q100    +0.9963 | Q200    +1.1033 |      +1.00 |  +0.1033 | MISS
+  N22J | no Okun lfp          | eps_eff_bar    | AU_RW_L         | %   | Q100    -1.4094 | Q200    -1.6608 |      +0.00 |  -1.6608 | MISS
+  N22J | no Okun lfp          | eps_eff_bar    | real_wage       | %   | Q100    -0.4094 | Q200    -0.6608 |      +1.00 |  -1.6608 | MISS
+  N22J | no Okun lfp          | eps_eff_bar    | AU_U_GAP        | pp  | Q100    +0.0326 | Q200    +0.0538 |      +0.00 |  +0.0538 | MISS
+  N22J | no Okun lfp          | eps_eff_bar    | AU_LFP_GAP      | pp  | Q100    -0.0309 | Q200    -0.0511 |      +0.00 |  -0.0511 | MISS
+  N22J | no Okun lfp          | eps_eff_bar    | AU_H_GAP        | pp  | Q100    -0.1729 | Q200    -0.1863 |      +0.00 |  -0.1863 | MISS
+  N22J | no Okun lfp          | eps_eff_bar    | AU_Y_GAP        | pp  | Q100    -0.1381 | Q200    -0.1521 |      +0.00 |  -0.1521 | MISS
+  N22J | no Okun lfp          | eps_eff_bar    | AU_YHAT_NM_DEM  | pp  | Q100    -0.0874 | Q200    -0.1200 |      +0.00 |  -0.1200 | MISS
+  N22J | no Okun lfp          | eps_eff_bar    | AU_N_LEVEL      | pp  | Q100    -0.0326 | Q200    -0.0538 |       diag |        - | -
+  N22J | no Okun lfp          | eps_eff_bar    | AU_NSTAR_L      | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | no Okun lfp          | eps_eff_bar    | AU_N_O          | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | no Okun lfp          | eps_eff_bar    | AU_N_HAT        | %   | Q100    -0.0393 | Q200    -0.0633 |       diag |        - | -
+  N22J | no Okun lfp          | eps_eff_bar    | AU_N_TARGET     | %   | Q100    -0.0393 | Q200    -0.0633 |       diag |        - | -
+  IDENT-U | no Okun lfp          | eps_eff_bar    | U_GAP   +0.0538 == phi 0 * LFP   -0.0511 - NLVL   -0.0538 | resid -8.327e-17 ok
+  IDENT-N | no Okun lfp          | eps_eff_bar    | NLVL   -0.0538 == N   -0.0538 - NSTAR   +0.0000            | resid +1.457e-14 ok
+
+=== SWITCH K out of potential   : au_ces_alpha 0.35 -> 0
+  no-shock reference: relres 5.59e-16 | NO-SHOCK GAP DRIFT |Q200-Q100| = 0.054188 <- ⛔ TERMINAL INCONSISTENT FOR THIS SWITCH: rows below are UNRELIABLE
+  N22J | K out of potential   | eps_pop_bar_B  | AU_N            | %   | Q100    +0.9725 | Q200    +0.9664 |      +1.00 |  -0.0336 | ok
+  N22J | K out of potential   | eps_pop_bar_B  | AU_YER          | %   | Q100    +0.8377 | Q200    +0.8511 |      +1.00 |  -0.1489 | MISS
+  N22J | K out of potential   | eps_pop_bar_B  | AU_KB_NM        | %   | Q100    +1.2879 | Q200    +1.4144 |      +1.00 |  +0.4144 | MISS
+  N22J | K out of potential   | eps_pop_bar_B  | AU_YSTAR_L      | %   | Q100    +1.0000 | Q200    +1.0000 |      +1.00 |  -0.0000 | ok
+  N22J | K out of potential   | eps_pop_bar_B  | AU_RW_L         | %   | Q100    -0.4950 | Q200    -0.4808 |      +0.00 |  -0.4808 | MISS
+  N22J | K out of potential   | eps_pop_bar_B  | real_wage       | %   | Q100    -0.4950 | Q200    -0.4808 |      +0.00 |  -0.4808 | MISS
+  N22J | K out of potential   | eps_pop_bar_B  | AU_U_GAP        | pp  | Q100    +0.0185 | Q200    +0.0226 |      +0.00 |  +0.0226 | ok
+  N22J | K out of potential   | eps_pop_bar_B  | AU_LFP_GAP      | pp  | Q100    -0.0181 | Q200    -0.0220 |      +0.00 |  -0.0220 | ok
+  N22J | K out of potential   | eps_pop_bar_B  | AU_H_GAP        | pp  | Q100    -0.2041 | Q200    -0.1852 |      +0.00 |  -0.1852 | MISS
+  N22J | K out of potential   | eps_pop_bar_B  | AU_Y_GAP        | pp  | Q100    -0.1623 | Q200    -0.1489 |      +0.00 |  -0.1489 | MISS
+  N22J | K out of potential   | eps_pop_bar_B  | AU_YHAT_NM_DEM  | pp  | Q100    -0.0463 | Q200    -0.0523 |      +0.00 |  -0.0523 | MISS
+  N22J | K out of potential   | eps_pop_bar_B  | AU_N_LEVEL      | pp  | Q100    -0.0275 | Q200    -0.0336 |       diag |        - | -
+  N22J | K out of potential   | eps_pop_bar_B  | AU_NSTAR_L      | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | K out of potential   | eps_pop_bar_B  | AU_N_O          | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | K out of potential   | eps_pop_bar_B  | AU_N_HAT        | %   | Q100    -0.0311 | Q200    -0.0377 |       diag |        - | -
+  N22J | K out of potential   | eps_pop_bar_B  | AU_N_TARGET     | %   | Q100    +0.9689 | Q200    +0.9623 |       diag |        - | -
+  IDENT-U | K out of potential   | eps_pop_bar_B  | U_GAP   +0.0226 == phi 0.5 * LFP   -0.0220 - NLVL   -0.0336 | resid +1.804e-16 ok
+  IDENT-N | K out of potential   | eps_pop_bar_B  | NLVL   -0.0336 == N   +0.9664 - NSTAR   +1.0000            | resid -1.336e-14 ok
+  N22J | K out of potential   | eps_eff_bar    | AU_N            | %   | Q100    -0.0269 | Q200    -0.0331 |      +0.00 |  -0.0331 | ok
+  N22J | K out of potential   | eps_eff_bar    | AU_YER          | %   | Q100    +0.8371 | Q200    +0.8508 |      +1.00 |  -0.1492 | MISS
+  N22J | K out of potential   | eps_eff_bar    | AU_KB_NM        | %   | Q100    +1.2866 | Q200    +1.4094 |      +1.00 |  +0.4094 | MISS
+  N22J | K out of potential   | eps_eff_bar    | AU_YSTAR_L      | %   | Q100    +1.0000 | Q200    +1.0000 |      +1.00 |  -0.0000 | ok
+  N22J | K out of potential   | eps_eff_bar    | AU_RW_L         | %   | Q100    -0.5162 | Q200    -0.5011 |      +0.00 |  -0.5011 | MISS
+  N22J | K out of potential   | eps_eff_bar    | real_wage       | %   | Q100    +0.4838 | Q200    +0.4989 |      +1.00 |  -0.5011 | MISS
+  N22J | K out of potential   | eps_eff_bar    | AU_U_GAP        | pp  | Q100    +0.0180 | Q200    +0.0223 |      +0.00 |  +0.0223 | ok
+  N22J | K out of potential   | eps_eff_bar    | AU_LFP_GAP      | pp  | Q100    -0.0177 | Q200    -0.0217 |      +0.00 |  -0.0217 | ok
+  N22J | K out of potential   | eps_eff_bar    | AU_H_GAP        | pp  | Q100    -0.2049 | Q200    -0.1855 |      +0.00 |  -0.1855 | MISS
+  N22J | K out of potential   | eps_eff_bar    | AU_Y_GAP        | pp  | Q100    -0.1629 | Q200    -0.1492 |      +0.00 |  -0.1492 | MISS
+  N22J | K out of potential   | eps_eff_bar    | AU_YHAT_NM_DEM  | pp  | Q100    -0.0465 | Q200    -0.0527 |      +0.00 |  -0.0527 | MISS
+  N22J | K out of potential   | eps_eff_bar    | AU_N_LEVEL      | pp  | Q100    -0.0269 | Q200    -0.0331 |       diag |        - | -
+  N22J | K out of potential   | eps_eff_bar    | AU_NSTAR_L      | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | K out of potential   | eps_eff_bar    | AU_N_O          | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | K out of potential   | eps_eff_bar    | AU_N_HAT        | %   | Q100    -0.0305 | Q200    -0.0373 |       diag |        - | -
+  N22J | K out of potential   | eps_eff_bar    | AU_N_TARGET     | %   | Q100    -0.0305 | Q200    -0.0373 |       diag |        - | -
+  IDENT-U | K out of potential   | eps_eff_bar    | U_GAP   +0.0223 == phi 0.5 * LFP   -0.0217 - NLVL   -0.0331 | resid +6.939e-18 ok
+  IDENT-N | K out of potential   | eps_eff_bar    | NLVL   -0.0331 == N   -0.0331 - NSTAR   +0.0000            | resid -1.995e-14 ok
+
+=== SWITCH no user cost         : sigma_nm_w -0.216904 -> 0
+  no-shock reference: relres 8.76e-16 | NO-SHOCK GAP DRIFT |Q200-Q100| = 0.039765 <- ⛔ TERMINAL INCONSISTENT FOR THIS SWITCH: rows below are UNRELIABLE
+  N22J | no user cost         | eps_pop_bar_B  | AU_N            | %   | Q100    +0.9590 | Q200    +0.9467 |      +1.00 |  -0.0533 | MISS
+  N22J | no user cost         | eps_pop_bar_B  | AU_YER          | %   | Q100    +0.8209 | Q200    +0.8692 |      +1.00 |  -0.1308 | MISS
+  N22J | no user cost         | eps_pop_bar_B  | AU_KB_NM        | %   | Q100    +1.1008 | Q200    +1.2533 |      +1.00 |  +0.2533 | MISS
+  N22J | no user cost         | eps_pop_bar_B  | AU_YSTAR_L      | %   | Q100    +0.9667 | Q200    +1.0288 |      +1.00 |  +0.0288 | ok
+  N22J | no user cost         | eps_pop_bar_B  | AU_RW_L         | %   | Q100    -0.9809 | Q200    -0.9526 |      +0.00 |  -0.9526 | MISS
+  N22J | no user cost         | eps_pop_bar_B  | real_wage       | %   | Q100    -0.9809 | Q200    -0.9526 |      +0.00 |  -0.9526 | MISS
+  N22J | no user cost         | eps_pop_bar_B  | AU_U_GAP        | pp  | Q100    +0.0276 | Q200    +0.0359 |      +0.00 |  +0.0359 | ok
+  N22J | no user cost         | eps_pop_bar_B  | AU_LFP_GAP      | pp  | Q100    -0.0267 | Q200    -0.0348 |      +0.00 |  -0.0348 | ok
+  N22J | no user cost         | eps_pop_bar_B  | AU_H_GAP        | pp  | Q100    -0.1823 | Q200    -0.1972 |      +0.00 |  -0.1972 | MISS
+  N22J | no user cost         | eps_pop_bar_B  | AU_Y_GAP        | pp  | Q100    -0.1459 | Q200    -0.1596 |      +0.00 |  -0.1596 | MISS
+  N22J | no user cost         | eps_pop_bar_B  | AU_YHAT_NM_DEM  | pp  | Q100    -0.0786 | Q200    -0.0906 |      +0.00 |  -0.0906 | MISS
+  N22J | no user cost         | eps_pop_bar_B  | AU_N_LEVEL      | pp  | Q100    -0.0410 | Q200    -0.0533 |       diag |        - | -
+  N22J | no user cost         | eps_pop_bar_B  | AU_NSTAR_L      | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | no user cost         | eps_pop_bar_B  | AU_N_O          | %   | Q100    +1.0000 | Q200    +1.0000 |       diag |        - | -
+  N22J | no user cost         | eps_pop_bar_B  | AU_N_HAT        | %   | Q100    -0.0470 | Q200    -0.0605 |       diag |        - | -
+  N22J | no user cost         | eps_pop_bar_B  | AU_N_TARGET     | %   | Q100    +0.9530 | Q200    +0.9395 |       diag |        - | -
+  IDENT-U | no user cost         | eps_pop_bar_B  | U_GAP   +0.0359 == phi 0.5 * LFP   -0.0348 - NLVL   -0.0533 | resid +5.551e-17 ok
+  IDENT-N | no user cost         | eps_pop_bar_B  | NLVL   -0.0533 == N   +0.9467 - NSTAR   +1.0000            | resid -1.076e-14 ok
+  N22J | no user cost         | eps_eff_bar    | AU_N            | %   | Q100    -0.0404 | Q200    -0.0527 |      +0.00 |  -0.0527 | MISS
+  N22J | no user cost         | eps_eff_bar    | AU_YER          | %   | Q100    +0.8204 | Q200    +0.8690 |      +1.00 |  -0.1310 | MISS
+  N22J | no user cost         | eps_eff_bar    | AU_KB_NM        | %   | Q100    +1.1018 | Q200    +1.2507 |      +1.00 |  +0.2507 | MISS
+  N22J | no user cost         | eps_eff_bar    | AU_YSTAR_L      | %   | Q100    +0.9659 | Q200    +1.0289 |      +1.00 |  +0.0289 | ok
+  N22J | no user cost         | eps_eff_bar    | AU_RW_L         | %   | Q100    -0.9966 | Q200    -0.9635 |      +0.00 |  -0.9635 | MISS
+  N22J | no user cost         | eps_eff_bar    | real_wage       | %   | Q100    +0.0034 | Q200    +0.0365 |      +1.00 |  -0.9635 | MISS
+  N22J | no user cost         | eps_eff_bar    | AU_U_GAP        | pp  | Q100    +0.0272 | Q200    +0.0355 |      +0.00 |  +0.0355 | ok
+  N22J | no user cost         | eps_eff_bar    | AU_LFP_GAP      | pp  | Q100    -0.0264 | Q200    -0.0344 |      +0.00 |  -0.0344 | ok
+  N22J | no user cost         | eps_eff_bar    | AU_H_GAP        | pp  | Q100    -0.1818 | Q200    -0.1976 |      +0.00 |  -0.1976 | MISS
+  N22J | no user cost         | eps_eff_bar    | AU_Y_GAP        | pp  | Q100    -0.1455 | Q200    -0.1599 |      +0.00 |  -0.1599 | MISS
+  N22J | no user cost         | eps_eff_bar    | AU_YHAT_NM_DEM  | pp  | Q100    -0.0787 | Q200    -0.0905 |      +0.00 |  -0.0905 | MISS
+  N22J | no user cost         | eps_eff_bar    | AU_N_LEVEL      | pp  | Q100    -0.0404 | Q200    -0.0527 |       diag |        - | -
+  N22J | no user cost         | eps_eff_bar    | AU_NSTAR_L      | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | no user cost         | eps_eff_bar    | AU_N_O          | %   | Q100    +0.0000 | Q200    +0.0000 |       diag |        - | -
+  N22J | no user cost         | eps_eff_bar    | AU_N_HAT        | %   | Q100    -0.0465 | Q200    -0.0599 |       diag |        - | -
+  N22J | no user cost         | eps_eff_bar    | AU_N_TARGET     | %   | Q100    -0.0465 | Q200    -0.0599 |       diag |        - | -
+  IDENT-U | no user cost         | eps_eff_bar    | U_GAP   +0.0355 == phi 0.5 * LFP   -0.0344 - NLVL   -0.0527 | resid +7.633e-17 ok
+  IDENT-N | no user cost         | eps_eff_bar    | NLVL   -0.0527 == N   -0.0527 - NSTAR   +0.0000            | resid -2.012e-14 ok
+
+N2.2j SUPPLY-SPLIT CHANNEL PROBE: DONE (6 switches x 2 supply arms)
+
+================================================================================================
+⚠ CORRECTION TO THIS RUN'S PRINTED DRIFT LABELS -- appended 2026-09-19, after the run.
+================================================================================================
+THE NUMBERS ABOVE ARE UNAFFECTED. Only the words "TERMINAL INCONSISTENT / UNRELIABLE" are wrong.
+
+This run was made with the drift bar typed at 5e-4. That bar FIRES ON ITS OWN CONTROL: the BASE
+no-shock path is not exactly flat, and its drift here is 0.021052 -- which n22a had ALREADY measured
+as 0.0211 and read, correctly, as "flat, ratios readable" against its 0.05 bar. A guard that fails
+the control measures nothing (n22a pass 1's documented defect, repeated here in a new disguise).
+
+The script has since been corrected to a bar CALIBRATED ON THE CONTROL:
+      drBar = max(0.05, 3 x BASE drift) = max(0.05, 3 x 0.021052) = 0.0632
+Re-reading this run's own printed drift values against that bar:
+
+   switch                  drift    verdict
+   BASE                   0.021052  READABLE (control)
+   no live N target       0.012477  READABLE  -- flatter than the control
+   no RW leg              0.276860  ⛔ UNREADABLE (13x the control): terminal genuinely inconsistent
+   no Okun lfp            0.013372  READABLE
+   K out of potential     0.054188  BORDERLINE -- under 0.0632 but over n22a's plain 0.05, and n22a
+                                    warned this is the ONE switch that moves POTENTIAL's LEVEL. Read
+                                    with caution; treated as indicative, not decisive, in ROW N2.2j.
+   no user cost           0.039765  READABLE
+
+⇒ Exactly ONE switch ('no RW leg') is genuinely unreadable. Its rows are NOT a measured negative;
+  they are INDETERMINATE, and the demand-leg-vs-real-wage-leg apportionment this row intended is
+  therefore NOT achieved. Stated as a limit in ROW N2.2j, not papered over.

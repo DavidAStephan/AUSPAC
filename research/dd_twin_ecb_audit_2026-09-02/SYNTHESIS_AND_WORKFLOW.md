@@ -985,3 +985,69 @@ regimes, R70's T = 200, ~10 min against `run_step_fast.sh`'s ~64. **Every row is
 or D1–D5 at all; a claim about those is `[unverified]` until the full battery runs. W0.2 is split by this addendum: **W0.2a** (the hardware question) is RULED
 — three regimes at T = 200 in 3 m 08 s on a swapping machine, so the ≥ 16 GB stop does not fire — and **W0.2b** (the first T = 200 `lr_pin.txt`) stays OPEN but no longer
 blocks the ladder. Named here so Check O S1 resolves the new row ids; nothing above is edited: **W0.2a W0.2b W0.3.**
+
+## ADDENDUM A8 (2026-09-19) — N2.2a's OWED FIFTH CANDIDATE, SPLIT OUT AS ITS OWN ROW (register §1.-476)
+
+N2.2a (§1.-474) ruled all four of its channel switches out for the real wage and stopped there, because naming a
+fifth candidate without a measurement is that row's own kill clause. The measurement that closes the gap is split
+out as **N2.2a2** rather than folded back into a RULED row: it is measure-only (no model change, no battery, no
+probe run — read from `L106A`'s report plus the four regime `.mod` files), and it unblocks N2.2b by naming
+`AU_PV_ANCHOR_U`'s ρ = 0.995 — the single regime-varying **unlocked** object behind a byte-identical `AU_W`
+equation and a ×52.7 **locked** gearing (`au_ecm_pac_w` = a CLAUDE.md closed item, `au_w_kappa` = a Tier-3 Leg D
+pinned normalisation). ⚖ The candidate is **principal-visible and twice returned** (ROW 10.2r candidate (c);
+§1.-334 R21; §1.-339), and §1.-339 forbids choosing its value from a wall-clearing bracket, so **N2.2a2 proposes no
+value** and returns the decision. Named here so Check O S1 resolves the new row id; nothing above is edited:
+**N2.2a2.**
+
+## ADDENDUM A9 (2026-09-19) — N2.2c, THE REFERENCE TEST N2.2b's REVERT LEFT OWING (register §1.-478)
+
+§1.-477 reverted N2.2b and left exactly one structural candidate in the wage block: re-specify the reference
+`X_AU_UREF`. **N2.2c** is the measure-only row that tests it, and it also closes §1.-476's `[unverified]`
+quantitative link. It is split out rather than folded into the reverted row because it is a *measurement*, spends
+no battery, and its ruling (the constant-shift form is ruled out on two independent measured grounds; a **shape**
+re-specification remains open) must be citable on its own. Named here so Check O S1 resolves the new row id;
+nothing above is edited: **N2.2c.**
+
+## ADDENDUM A10 (2026-09-19) — N2.2d, THE PRODUCTION CROSS-CHECK THAT MOVED THE FAILURE OUT OF PHASE N2 (register §1.-479)
+
+The principal asked whether production had been cross-checked for clues. It had not been, for *structure* — and
+checking it showed production carries **no reference machinery at all**, so `X_AU_UREF` is a twin-only workaround
+and every candidate N2.2a2/N2.2b/N2.2c ruled out belonged to a device production does not have. **N2.2d** is the
+measure-only row that reads the MCE **no-shock** path in levels (the LR report prints deviations only, which is how
+this went unexamined through four rows) and finds the baseline **is not flat where R70 reads it**. Its ruling moves
+the MCE real-wage rows **out of Phase N2** and withdraws the disclosure decision. Named here so Check O S1 resolves
+the new row id; nothing above is edited: **N2.2d.**
+
+## ADDENDUM A11 (2026-09-19) — N2.2e, THE REFERENCE-HORIZON SWITCH (register §1.-481)
+
+§1.-480 confirmed the reference's terminal is pinned at the scoring quarter. **N2.2e** tests the fix direction with
+a **switch** (`DD_TWIN_UREF_MULT`, default 1 = unchanged, byte-identity verified): solve `pf_uref_twin` at `m·T`
+and return its first `T` quarters. It confirms the mechanism a third time by intervention — the slack reduction
+grows monotonically with proximity to the old terminal — but `m = 2` leaves a residual that its own P1 rejects, so
+it **rules and does not land**. Named here so Check O S1 resolves the new row id; nothing above is edited: **N2.2e.**
+
+## ADDENDUM A12 (2026-09-19) — N2.2f, OPTION 2 RULED OUT AND ROW 10.2r VINDICATED (register §1.-482)
+
+The principal chose §1.-481's option (2), "delete the reference and port production's form". **N2.2f** tests it for
+free — `X_AU_UREF` is a varexo, so zeroing it *is* production's form — and it is **ruled out**: the no-shock
+baseline changes character, the u-gap swinging 3.7 pp. It reproduces §1.-334's nominal spiral and so vindicates ROW
+10.2r's device and its ground. The lesson recorded is that **the equations are portable but the condition they rely
+on (production's `u_gap` has SS = 0) is not**, which re-routes option 2 to the §1.-428 / N1.6 parked-demand-gap row.
+Named here so Check O S1 resolves the new row id; nothing above is edited: **N2.2f.**
+
+## ADDENDUM A13 (2026-09-19) — N2.2g, ECB-MC's WAGE-SLACK FORM (register §1.-483)
+
+After §1.-482 ruled out deleting the reference, the principal directed: *"try the ECB MC approach because the
+current porting of production doesn't seem to be working for the DD form."* **N2.2g** ports **ECB-MC's slack
+object only** — `AU_PV_U` reads a current lagged u-gap instead of a present value — behind a default-off switch.
+It is the **first change in the sequence to restore §1.-479's flatness criterion**: the no-shock `AU_RW_L`
+Q160→Q200 movement falls 106×. The anchor and reference become inert rather than being compensated for. Named here
+so Check O S1 resolves the new row id; nothing above is edited: **N2.2g.**
+
+## ADDENDUM A14 (2026-09-19) — N2.2i, THE COMBINATION TEST THAT REFUTED MY OWN EXPLANATION (register §1.-485)
+
+§1.-484's three-reference measurement showed all three references share a terminal mismatch, and I inferred that
+the supply-arm failures shared its root. **N2.2i** tests that directly by combining `m=2` with the ECB-MC wage form
+— and **zero verdicts flip**. The references are contaminated and `m=2` cleans them, but that is not what breaks
+the supply arms. The two defects are independent, and the remaining blocker is the **MCE labour/potential block**.
+Named here so Check O S1 resolves the new row id; nothing above is edited: **N2.2i.**

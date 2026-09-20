@@ -1,0 +1,36 @@
+ROW N2.2d -- IS THE REFERENCE DOING ITS JOB? MCE NO-SHOCK PATH, LEVELS. MEASURES; FIXES NOTHING.
+stamp 2026-09-19 20:42:24 | T=100
+
+RESOLVED BASELINE OPTIONS (twin_baseline's own report):
+  res_carry    hosts
+  res_window   12
+  res_decay    1
+  trend        1
+  eff_regime   rba
+  rest_g       bgp
+  nsup_mode    bgp
+  qm_trend_mode bgp
+  wdr_dedrift_mode bgp
+  iad_dedrift_mode bgp
+  qnm_dedrift_mode bgp
+
+NO-SHOCK REFERENCE: ok 1 relres 7.570e-16
+
+MCE NO-SHOCK PATH -- LEVELS (AU_U_GAP, X_AU_UREF in pp; slack = (U_GAP-UREF)/100 fraction)
+     q     AU_U_GAP    X_AU_UREF          slack       ANCHOR_U        AU_PV_U      AU_RW_L    YHAT_NM_DEM
+     1    -0.628387    -0.628088     -2.992e-06     -1.496e-08     -1.697e-04     0.061809      -0.045572
+    10    -1.088810    -1.088563     -2.466e-06     -9.244e-07     -1.995e-04     0.055507      -0.084269
+    25    -1.011577    -1.023777      1.220e-04      4.104e-06     -2.900e-04     0.044251      -0.083218
+    50    -0.982863    -1.012664      2.980e-04      2.971e-05     -6.069e-04     0.055358      -0.080558
+    60    -0.966137    -1.007733      4.160e-04      4.578e-05     -8.117e-04     0.063542      -0.079478
+    75    -0.929080    -1.002022      7.294e-04      8.388e-05     -1.269e-03     0.081898      -0.078111
+   100    -1.007941    -0.770119     -2.378e-03      1.440e-04     -2.522e-03     0.139278      -0.075016
+
+⭐ AT Q100:  AU_U_GAP -1.0079 pp | X_AU_UREF -0.7701 pp | REFERENCED SLACK -0.2378 pp (-2.378e-03 fraction)
+   §1.-428 measured the PARKED u-gap at -0.82 pp under res_carry='hosts'.
+   The reference removes 76.4 % of it if X_AU_UREF tracks AU_U_GAP.
+   ⚠ SIZING (N2.2c sensitivity 4.959e-03 per pp, LINEAR, extrapolated -- an ORDER OF MAGNITUDE, not a value):
+     a residual referenced slack of -0.2378 pp maps to ~1.179e-03 of d AU_RW_L;
+     the measured eps_c real-wage failure is 7.865e-04. RATIO 1.50
+
+END n22d

@@ -13,17 +13,43 @@ ip = find(strcmp(M_.param_names, 'au_pvu_live'), 1);
 iu = find(strcmp(M_.endo_names, 'AU_U_GAP'), 1);
 assert(~isempty(ip) && ~isempty(iu), 'pf_uref_twin: au_pvu_live / AU_U_GAP not in the compiled model');
 N = size(a.Xbase, 1);
+urefMult0 = getenv('DD_TWIN_UREF_MULT'); if isempty(urefMult0), urefMult0 = 1; else, urefMult0 = str2double(urefMult0); end   % ROW N2.2e: needed for the cache key below
 md = java.security.MessageDigest.getInstance('SHA-1');
 md.update(uint8(M_.fname)); md.update(typecast(double(M_.params(:)), 'uint8'));
 md.update(typecast(double(a.Binit(:)), 'uint8')); md.update(typecast(double(a.Xbase(:)), 'uint8'));
+md.update(typecast(double(urefMult0), 'uint8'));   % ROW N2.2e: m is part of the key, else m=2 returns a cached m=1 path
 key = sprintf('%02x', typecast(md.digest(), 'uint8'));
 if ~isempty(cacheKey) && strcmp(cacheKey, key), u = cacheVal; return; end
 p0 = M_.params(ip);
 M_.params(ip) = 0;
 in2 = find(strcmp(M_.param_names, 'au_nlive'), 1); n20 = NaN; if ~isempty(in2), n20 = M_.params(in2); M_.params(in2) = 0; end   % ROW 10.2m: the live employment drive is OFF on the reference path too
 restorer = onCleanup(@() pf_uref_restore(ip, p0, in2, n20));
-aref = a; aref.Xall = a.Xbase; aref.uref = zeros(N, 3);   % the exogenous is inert at au_pvu_live = 0; zeros stop any recursion
-[ooR, dR] = pf_solve_ramp(N, aref, struct('tolmode', 'relative', 'auxinit', true, 'accept_relres', 1e-10));   % ROW N1.2b: rungs judged on the correctness wall the assert below applies anyway
+% ⭐⭐⭐ ROW N2.2e (2026-09-19, register §1.-479/§1.-480): DECOUPLE THE REFERENCE'S HORIZON FROM THE SOLVE'S.
+% MEASURED DEFECT: this reference is solved at N = size(a.Xbase,1) -- the SAME horizon as the main solve -- with
+% au_pvu_live = 0 AND au_nlive = 0, so it pins a DIFFERENT MODEL at the SAME terminal quarter. The two paths then
+% agree to 1.7e-07 pp early and diverge to -0.2377 pp at the terminal. The two-horizon test (§1.-480) showed the
+% contamination is indexed to the TERMINAL, not the calendar quarter: T=200@Q200 and T=100@Q100 agree to 0.04 %.
+% ⛔ AND THE HEADER COMMENT ABOVE ("an exact solution of the drive-ON model as well") IS FALSE AS MEASURED -- its
+% "the PV term is identically zero along this path" argument covers au_pvu_live ONLY, not au_nlive.
+% DD_TWIN_UREF_MULT = m solves the reference on a base extended to m*N and returns its FIRST N quarters, so its
+% terminal sits m*N away from the read point. DEFAULT 1 = today's behaviour exactly (byte-identical control).
+% ⚠ The extension is LINEAR IN THE FINAL INCREMENT, never flat: a.Xbase is trend-ON by default, so holding the
+% last row would kink every trending exogenous. A settled residual has a ~zero final increment and stays settled.
+urefMult = getenv('DD_TWIN_UREF_MULT');
+if isempty(urefMult), urefMult = 1; else, urefMult = str2double(urefMult); end
+assert(isscalar(urefMult) && urefMult >= 1 && urefMult == fix(urefMult), ...
+       'pf_uref_twin ROW N2.2e: DD_TWIN_UREF_MULT must be an integer >= 1, got %g', urefMult);
+Nsolve = urefMult * N;
+if urefMult == 1
+    Xref = a.Xbase;
+else
+    dX   = a.Xbase(end, :) - a.Xbase(end-1, :);
+    ext  = a.Xbase(end, :) + (1:(Nsolve - N)).' * dX;
+    Xref = [a.Xbase; ext];
+    fprintf('pf_uref_twin ROW N2.2e: reference solved at %d quarters (m=%d), first %d returned\n', Nsolve, urefMult, N);
+end
+aref = a; aref.Xall = Xref; aref.uref = zeros(Nsolve, 3);   % the exogenous is inert at au_pvu_live = 0; zeros stop any recursion
+[ooR, dR] = pf_solve_ramp(Nsolve, aref, struct('tolmode', 'relative', 'auxinit', true, 'accept_relres', 1e-10));   % ROW N1.2b: rungs judged on the correctness wall the assert below applies anyway
 % ⭐ ROW 10.2m-b (2026-09-16): a TRUNCATED reference ramp is finished, not refused, when it truncated AT A CORRECT RESIDUAL. MEASURED
 % (battery L96A, pf_phase2_probe's trend-off seed): rampfail at rung 62 with relres 1.230e-14 -- a floor-level residual labelled NON-CONVERGED
 % only because row 11.24's stall rule reads 1e-14. The floor is NOT raised; instead the row 7.4 fallback: grow the last solved rung to N and
@@ -31,11 +57,11 @@ aref = a; aref.Xall = a.Xbase; aref.uref = zeros(N, 3);   % the exogenous is ine
 if isfield(dR, 'rampfail') && isfinite(dR.relres) && dR.relres < 1e-10
     ncol = size(ooR.endo_simul, 2) - a.mlP - a.mldP;
     gR = pf_grow_continue(ooR.endo_simul, a.mlP, ncol, N, a.mldP);
-    [ooR, dR] = pf_solve_pereq(N, aref, struct('tolmode', 'relative', 'auxinit', true, 'guess', gR, 'pereq', 0));
+    [ooR, dR] = pf_solve_pereq(Nsolve, aref, struct('tolmode', 'relative', 'auxinit', true, 'guess', gR, 'pereq', 0));
     fprintf('pf_uref_twin: ramp truncated at rung %d on a correct residual; finished by pf_solve_pereq to N = %d (mode %s, relres %.2e)\n', ...
             ncol, N, dR.pereq_mode, dR.relres);
 end
-assert(~isfield(dR, 'rampfail') && size(ooR.endo_simul, 2) >= a.mlP + N && dR.relres < 1e-10, ...
+assert(~isfield(dR, 'rampfail') && size(ooR.endo_simul, 2) >= a.mlP + Nsolve && dR.relres < 1e-10, ...
        'pf_uref_twin: the drive-OFF reference solve failed (relres %.3e, %d columns for %d quarters) -- no reference, no forward wage PV', ...
        dR.relres, size(ooR.endo_simul, 2) - a.mlP - 1, N);
 u = ooR.endo_simul(iu, a.mlP + (1:N)).';

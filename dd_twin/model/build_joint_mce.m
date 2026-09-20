@@ -300,7 +300,35 @@ if pac_on
     hpu = find(~cellfun(@isempty, regexp(lines, '^\s*AU_PV_U\s*=.*;\s*$', 'once')));
     assert(numel(hpu) == 1, 'build_joint_mce ROW 10.2: expected exactly one AU_PV_U equation, found %d', numel(hpu));
     % ⭐ ROW 10.2r (2026-09-15): the slack is REFERENCED to the no-shock path X_AU_UREF (pf_uref_twin), behind the visible switch au_pvu_live.
+    % ⭐⭐⭐ ROW N2.2g (2026-09-19, principal's direction): ECB-MC's WAGE-SLACK FORM, behind DD_TWIN_WAGE_SLACK.
+    % ECBMC_APPENDIX_E_F_REFERENCE.md:318 -- ECB-MC's wage Phillips reads a CURRENT LAGGED unemployment gap
+    % (-0.0921*DE_G_R_LUN(-1)), NOT a present value. It uses PV machinery freely elsewhere (_VE) but in this
+    % equation over the WAGE GAP's own forward expectation (:317), never over the slack; and no slack anchor or
+    % reference path is recorded (:328's anchor is the INFLATION target). The whole anchor/reference stack here
+    % exists only because of the PV form: a PV at beta_w=0.98 amplifies a PARKED input by 1/(1-beta_w) = 50x.
+    % ⭐ ECB-MC's form IS this PV with the forward recursion and the anchor stripped, keeping the current term --
+    % so the WAGE EQUATION AND EVERY COEFFICIENT IN IT ARE UNTOUCHED, and the implied direct slack coefficient
+    % au_w_kappa*(1-beta_w)/100 = 0.05798 is exactly the IMPACT-PRESERVING value: DERIVED, NOT FITTED.
+    % ⚠ ECB-MC's own 0.0921 sits on a GAP-equation LHS, not a growth LHS -- NOT unit-transferable; that it lands
+    % in the same order of magnitude is corroboration, not the source.
+    % ⚠ AU_PV_ANCHOR_U and X_AU_UREF stay DEFINED but become UNREAD BY THE PV -- disclosed, not deleted.
+    % ⭐ pf_solve_twin's AU_PV_U terminal block keys off M_.lead_lag_incidence(end,.) > 0 (:306-308), so with the
+    % lead gone it skips ITSELF -- no solver change needed.
+    if strcmp(getenv('DD_TWIN_WAGE_SLACK'), 'ecbmc')
+        lines{hpu} = sprintf('\tAU_PV_U =  (1-%.16g)*au_pvu_live*AU_U_GAP(-1)/100;', beta_w);
+        % ⚠ PJ is PRODUCTION's parse, where this parameter is called kappa_w -- the twin renames it au_w_kappa.
+        % My first draft looked up the TWIN's name, got an empty index, and a COSMETIC diagnostic took the whole
+        % build down. Guarded now: the message degrades, the build never does.
+        ikw = find(strcmp({PJ.param.name}, 'kappa_w'), 1);
+        if isempty(ikw)
+            fprintf('build_joint_mce ROW N2.2g: ECB-MC wage-slack form -- AU_PV_U reads a CURRENT LAGGED u-gap (k_dir not reported: kappa_w absent from PJ)\n');
+        else
+            fprintf('build_joint_mce ROW N2.2g: ECB-MC wage-slack form -- AU_PV_U reads a CURRENT LAGGED u-gap (no PV, no anchor, no reference); implied k_dir = %.5f\n', ...
+                    PJ.param(ikw).value * (1-beta_w) / 100);
+        end
+    else
     lines{hpu} = sprintf('\tAU_PV_U =  (1-%.16g)*(au_pvu_live*(AU_U_GAP-X_AU_UREF)/100-AU_PV_ANCHOR_U)+%.16g*AU_PV_U(+1);', beta_w, beta_w);
+    end
     newvars = [newvars(:); {'AU_PV_ANCHOR_U'}];
     neweqs  = [neweqs(:); {sprintf(['\t[blockname='''',name=''AU_PV_ANCHOR_U'']\n\tAU_PV_ANCHOR_U =  %.16g*AU_PV_ANCHOR_U(-1)' ...
                                     '+(1-%.16g)*au_pvu_live*(AU_U_GAP-X_AU_UREF)/100;\n'], rho_pv_anchor, rho_pv_anchor)}];
