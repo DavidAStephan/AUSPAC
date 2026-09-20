@@ -106,4 +106,5 @@ au_w_qn_nmk = 0.1849;
 au_w_x = 0.25;
 au_w_x_ag_val = 0.040509;
 au_w_x_res = 0.515788;
-au_yhat_nmdem_const = 0.05142606884145195;
+au_xres_leff = 0.49;
+au_yhat_nmdem_const = 0.05469267726532443;

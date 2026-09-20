@@ -1051,3 +1051,34 @@ the supply-arm failures shared its root. **N2.2i** tests that directly by combin
 — and **zero verdicts flip**. The references are contaminated and `m=2` cleans them, but that is not what breaks
 the supply arms. The two defects are independent, and the remaining blocker is the **MCE labour/potential block**.
 Named here so Check O S1 resolves the new row id; nothing above is edited: **N2.2i.**
+
+## ADDENDUM A15 (2026-09-19) — N2.2j, THE MCE SUPPLY-ARM LABOUR SPLIT, ATTRIBUTED (register §1.-486)
+
+A14 left the blocker as "the MCE labour/potential block" without naming an object inside it. **N2.2j** names it:
+the **MCE-only live employment target** (`consumption_joint_mce.mod:2225`). Switching `au_nlive` 1 → 0 takes the
+Q200 employment shortfall **−0.0624 % → +0.0077 %** (8.1×, sign flips) and **both supply arms replicate**
+(`eps_pop_bar_B` 8.10×, `eps_eff_bar` 8.01×); `AU_N_HAT` goes from parking at −0.0712 to **exactly 0**, and
+`AU_N_TARGET` from +0.9288 to **exactly +1.0000**. It is **not the loop** — the U↔LFP pair is a 1.5× *damper*
+whose only input is `AU_N_LEVEL`, and its "near-equal and opposite" signature is an identity, not a clue — **not
+the wage block** (§1.-476) and **not the reference** (§1.-485).
+
+⛔ **It is an attribution, not a fix, and N2.2g stays blocked:** the same switch makes GDP worse (`AU_YER` miss
+−0.0649 → −0.1871) and leaves 7 of 9 walled objects missing. ⇒ **the parent row N2.2 remains OPEN**, and its
+remaining object is now specific: make `AU_N_HAT` return to zero on a permanent supply shock **without the output
+cost** — its `au_n_hat_pop*AU_DPOP_BAR(-1)` leg and the `/au_w_qn_nm` demand gearing (measured 1.10× the backward
+form, **not** a unit seam) are the next reads.
+
+Named here so Check O S1 resolves the new row id; nothing above is edited: **N2.2j.**
+
+## ADDENDUM A16 (2026-09-20) — N1.10 / N1.10c / N1.6b: THE SUPPLY-SCALING ROWS AND THE UNCONDITIONAL BASELINE (register §1.-487)
+
+The principal set two properties to be true first: the unconditional solve closes gaps, and a permanent 1 % productivity shock
+raises every volume 1 % with inflation at target and u = NAIRU. **N1.10** delivers the second in R0 and HY (both supply arms 9 → 0
+and 7 → 0 wall failures) by making export capacity scale with domestic effective labour at an unchanged real exchange rate (R66's
+PPP closure) and by reading the income base's mining slice relative to economy-wide supply. It shows **N1.7, N1.8 and N1.9 were
+consequences of one parked output gap**, not three defects: all three heal with no edit of their own, so those rows are re-scoped to
+"verify on the next full battery" rather than built. **N1.10c** is the follow-on adding-up fix (the labour leg missing from
+`AU_X_RES_USE`), which feeds MCE's remaining high-gain chain. **N1.6b** is the opt-in launch-rebased baseline that measures why the
+unconditional solve does not close — target constants are thirty-year sample means of ratios that trended — and returns that
+question to the principal as a baseline-design decision.
+Named here so Check O S1 resolves the new row ids; nothing above is edited: **N1.10**, **N1.10c**, **N1.6b**.

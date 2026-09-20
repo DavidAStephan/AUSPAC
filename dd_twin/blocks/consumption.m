@@ -135,7 +135,13 @@ port.au_c_trwb = pprod('alpha_c_wb') * pprod('w_sav_T') / pprod('w_sav_L');
 % AU_HH_YPOT = private domestic potential income, $bn. Both inputs are in dbase.mat at
 % this chain position (AU_YSTAR_L is built at the data stage, blocks/supply re-asserts
 % the CES on it). Needed by dyn_ols below AND by the baseline inversion's history.
-dbase.AU_HH_YPOT = dseries(exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*dbase.AU_QNM_CYC.data) - port.w_nm_g*dbase.AU_G.data, dbase.dates(1), 'AU_HH_YPOT');
+% ROW N1.10: the mining slice relative to economy-wide effective labour. Both constants READ: kappa_qk_m from production, the launch value from the dbase.
+port.au_ypot_qk = pprod('kappa_qk_m');
+elsqmt_raw = dbase.AU_ELS_L.data - dbase.AU_QM_TREND.data;
+port.au_elsqmt_launch = elsqmt_raw(find(isfinite(elsqmt_raw), 1, 'last'));
+assert(isfinite(port.au_elsqmt_launch), 'ROW N1.10: no finite launch value for AU_ELS_L - AU_QM_TREND');
+qrel = dbase.AU_QNM_CYC.data - port.au_ypot_qk*(elsqmt_raw - port.au_elsqmt_launch);
+dbase.AU_HH_YPOT = dseries(exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*qrel) - port.w_nm_g*dbase.AU_G.data, dbase.dates(1), 'AU_HH_YPOT');
 assert(all(dbase.AU_HH_YPOT.data(isfinite(dbase.AU_HH_YPOT.data)) > 0), ...
     'P52: the private potential-income base must be positive everywhere it is defined.');
 

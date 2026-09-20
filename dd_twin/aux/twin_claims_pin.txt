@@ -481,3 +481,10 @@ SCOPED      dd_twin/probes/lr_probe.m|AU_B_ROW|fcd10bf035   # same line, same gr
 TRUE   dd_twin/probes/lr_probe.m|AU_B_ROW|b403e2bfc1
 TRUE   dd_twin/probes/lr_probe.m|AU_GOV_DEBT_RES|b403e2bfc1
 TRUE   dd_twin/probes/lr_probe.m|AU_NFA_BAR|b403e2bfc1
+# ROW N1.10 / N1.6b (2026-09-20, register §1.-487). Five candidates, all raised by COMMENTS this session wrote, none an absence claim about the named variable:
+SCOPED      dd_twin/parity/twin_baseline.m|AU_M|14fa09c9ac        # the rebase-mode comment reports a MEASURED first-draft result (a HOST add-factor left the trade gap parked); it asserts nothing about AU_M's drivers
+SCOPED      dd_twin/parity/twin_baseline.m|AU_M_O|14fa09c9ac      # same line, same ground
+SCOPED      dd_twin/parity/twin_baseline.m|AU_TB_GAP|14fa09c9ac   # same line: states AU_TB_GAP's DEFINITION (consumption_joint.mod AU_TB_GAP reads AU_X_GAP, AU_M_O, AU_M) -- consistent with the drivers listed
+SCOPED      dd_twin/parity/twin_baseline.m|AU_X_GAP|14fa09c9ac    # same line, same ground
+SCOPED      dd_twin/probes/r0_supply_diag.m|AU_ELS_L|ce532458be   # the claim is about the DIFFERENCE AU_ELS_L - AU_QM_TREND being constant on the bgp baseline (twin_baseline qm_trend_mode 'bgp'), not about AU_ELS_L
+TRUE        dd_twin/probes/class_table_probe.m|AU_ELS_L|d8db54a5b1   # ROW N1.10 (§1.-487): "the eps_pibar_au shock never moves AU_ELS_L" -- MEASURED, not reasoned: AU_ELS_L and AU_UBAR_EFF are ABSENT from the all-endogenous MCE deviation dump of that arm (mce_supply_diag, threshold 1e-7); its drivers AU_EFF_L / AU_LSUP_L / AU_UBAR_EFF are not reached by res_AU_PIBAR

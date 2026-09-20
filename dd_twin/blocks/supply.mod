@@ -145,6 +145,7 @@ AU_D_IAD_E
 ;
 
 varexo
+AU_QM_TREND   // ROW N1.10c: the mining trend (exogenous), foreign read -- the use identity's labour leg de-trends against it
 AU_IB_M
 AU_IB_NM
 AU_IH
@@ -306,6 +307,7 @@ au_kappa_qh
 au_n_cnr au_n_crent au_n_ib au_phi_mcapex_nmk au_n_ih
 au_n_xoth au_n_xres au_n_xag au_w_qn_nmk au_n_gi
 au_chi_csup au_eta_xm au_b_xres au_chi_xsup au_chi_xdd au_mn_xres_c
+au_xres_leff   // ROW N1.10c: 1 - kappa_qk_m, READ in supply.m
 au_rho_ag au_eta_xag au_chi_xagcap au_chi_xag
 au_w_c au_m_cnr au_s_crent au_m_crent
 au_w_ib au_m_ib au_w_ib_m au_phi_mcapex_dom
@@ -366,6 +368,7 @@ au_n_ih = 0.018; au_n_xoth = 0.075; au_n_xres = 0.007; au_n_xag = 0.007;
 au_w_qn_nmk = 0.1849; au_n_gi = 0.019174845957;   // fiscal.mod:211's value; supply.m re-asserts it
 au_g_x = 0.75; au_g_m = 0.75;
 au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;
+au_xres_leff = 0.49;   % ROW N1.10c placeholder -- supply.m SETS it to 1 - kappa_qk_m
 au_mn_xres_c = 0.735062; au_rho_ag = 0.6766; au_eta_xag = 1;
 au_chi_xagcap = 1; au_chi_xag = 1;
 au_w_c = 0.55; au_m_cnr = 0.583593099397; au_s_crent = 0.217552; au_m_crent = 0.143806528467;
@@ -1085,7 +1088,8 @@ model;
   // ⚠ AU_XDD is itself a disclosed PARTIAL port of xdd_absm (exports.mod:155-157); this
   // leg inherits that and does not claim otherwise.
   [name='AU_X_RES_USE']
-  AU_X_RES_USE = au_eta_xm*diff(AU_QNM_CYC) + au_b_xres*AU_S_GAP/100
+  // ROW N1.10c: + the effective-labour leg of mining capacity, so the USE side cumulates what ROW N1.2's TARGET leg delivers.
+  AU_X_RES_USE = au_eta_xm*diff(AU_QNM_CYC) + au_eta_xm*au_xres_leff*(diff(AU_ELS_L) - diff(AU_QM_TREND)) + au_b_xres*AU_S_GAP/100
                + au_chi_xsup*au_eta_xm*diff(AU_QM_GAP)
                - au_chi_xdd*AU_XDD/(au_mn_xres_c*au_w_x*au_w_x_res);
 

@@ -1065,7 +1065,8 @@ for iter = 1:200
         AU_XDD(t) = AU_XDD_BASE(t) + pprod('w_c')*pprod('mn_iad_cnr')*b_rent;
         % [C] resource-export use (b_xres = 0; AU_S_GAP leg inert, bridge shown)
         sg = AU_S_GAP(t); if ~isfinite(sg), sg = 0; end
-        XRES(t) = m5.eta_xm*fin(dQNMC(t)) + m5.b_xres*sg/100 ...
+        % ROW N1.10c: the effective-labour leg of mining capacity (ROW N1.2's target leg, on the USE side). AU_QM_TREND's history slope is g_qm/100 (:949).
+        XRES(t) = m5.eta_xm*fin(dQNMC(t)) + m5.eta_xm*(1 - kappa_qk_m)*fin(dELS(t) - g_qm/100) + m5.b_xres*sg/100 ...
                 + m5.chi_xsup*m5.eta_xm*fin(dQMG(t)) ...
                 - m5.chi_xdd*fin(AU_XDD(t))/(m5.mn_xres_c*m5.w_x*m5.w_x_res);
         % [D],[E],[F] the farm legs. AGG stays 0 on history: production drives it with

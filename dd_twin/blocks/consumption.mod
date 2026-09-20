@@ -162,6 +162,8 @@ AU_Y_GAP
 AU_YSTAR_L
 AU_G
 AU_QNM_CYC
+AU_ELS_L      // ROW N1.10: effective labour supply (supply.mod), foreign read
+AU_QM_TREND   // ROW N1.10: the mining trend (exogenous), foreign read
 AU_HH_DIR
 res_AU_HH_OCOR
 res_AU_HH_COR
@@ -229,6 +231,8 @@ a_yh_u
 // survives as a LOCAL in consumption.m for the seven-state pv chain alone.
 w_nm_g
 phi_fo_w_qn_m
+au_ypot_qk          // ROW N1.10: kappa_qk_m, the capital share of mining capacity (READ in consumption.m)
+au_elsqmt_launch    // ROW N1.10: launch value of AU_ELS_L - AU_QM_TREND (READ from the dbase; the au_wb_l_launch idiom)
 // ---- PORTED host coefficients ----
 b3_c
 alpha_c_wb
@@ -325,6 +329,7 @@ b3_c = 0.03;
 w_nm_g = 0.58;
 phi_fo_w_qn_m = 0.0826;   % P63: phi_fo*w_qn_m, the foreign-owned mining slice of the income base (READ)
 alpha_c_wb = 0.18;
+au_ypot_qk = 0.51;  au_elsqmt_launch = 0;   % ROW N1.10 placeholders -- consumption.m SETS both
 au_wb_l_launch = 0;   % placeholder — set by consumption.m to the dbase launch value of log(AU_HH_DIR) - AU_YSTAR_L
 // Placeholders only -- consumption.m SETS every one from the compiled model.
 au_c_tw_i = -0.01;  au_c_tw_pi = 0.01;  au_c_tw_yh = 1.0;  au_c_tw_tau = -0.24;
@@ -845,7 +850,10 @@ model;
   // P63 (R3): the phi_fo*w_qn_m mining slice (P52's disclosed absence) — production nets
   // phi_fo*w_qn_m*ln_QN_m_cyc from the log base; on the level base that is a factor
   // (1 - phi_fo*w_qn_m*AU_QNM_CYC), zero at launch (AU_QNM_CYC is de-drifted, SS 0).
-  AU_HH_YPOT = exp(AU_YSTAR_L)*(1 - phi_fo_w_qn_m*AU_QNM_CYC) - w_nm_g*AU_G;
+  // ROW N1.10: the slice reads mining capacity RELATIVE to economy-wide effective labour. AU_QNM_CYC is mining CAPITAL against a fixed
+  // exogenous trend, so after a PERMANENT economy-wide expansion it sits +kappa_qk_m % above trend for ever and the bare term reads a
+  // mining boom that is not one. The subtracted term is 0 at launch (au_elsqmt_launch READ from the dbase) and constant on the bgp baseline.
+  AU_HH_YPOT = exp(AU_YSTAR_L)*(1 - phi_fo_w_qn_m*(AU_QNM_CYC - au_ypot_qk*(AU_ELS_L - AU_QM_TREND - au_elsqmt_launch))) - w_nm_g*AU_G;
 
   // The O-target's structural equation (income elasticity IMPOSED at 1 — production's
   // a_c_y = 1 on the normalised base). Reads the base LAGGED, as au_pac.mod:2140

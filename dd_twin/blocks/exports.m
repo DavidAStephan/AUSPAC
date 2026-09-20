@@ -29,6 +29,8 @@ PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 M_.params(strcmp(M_.param_names, 'au_x_qm_leff')) = 1 - pprod('kappa_qk_m');   % ROW N1.2: READ, never typed (au_pac.mod:2456's (1-kappa_qk_m))
 assert(abs(M_.params(strcmp(M_.param_names, 'au_x_qm_leff')) - (1 - pprod('kappa_qk_m'))) < 1e-12, 'exports ROW N1.2: au_x_qm_leff not set');
+M_.params(strcmp(M_.param_names, 'au_x_nr_leff')) = 1 - pprod('w_x_res');   % ROW N1.10: READ, never typed
+assert(abs(M_.params(strcmp(M_.param_names, 'au_x_nr_leff')) - (1 - pprod('w_x_res'))) < 1e-12, 'exports ROW N1.10: au_x_nr_leff not set');
 
 assert(pprod('psi_qm') == 0, 'exports: production psi_qm is nonzero — the commodity-gap leg of q_m_gap must be re-examined.');
 assert(pprod('beta_x') == 1, 'exports: production beta_x is not 1 — the world-demand elasticity map is void.');
@@ -128,6 +130,7 @@ fprintf(fid, 'P58 wages class (R3 §5 amendment). The architecture kept here is 
 
 fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- 1 - kappa_qk_m, the effective-labour leg of ln_QN_m (ROW N1.2, au_pac.mod:2456)\n', 'au_x_qm_leff', pval('au_x_qm_leff'));   % Check V tag (L100A)
+fprintf(fid, '  %-24s = %+.10f   <- 1 - w_x_res, the NON-RESOURCE slice''s effective-labour leg (ROW N1.10)\n', 'au_x_nr_leff', pval('au_x_nr_leff'));   % Check V tag
 fprintf(fid, '  %-24s = %+.10f   <- b0_x  (EC speed on the log gap; the old NLS estimate was 0.0476)\n', 'au_ecm_pac_x', pval('au_ecm_pac_x'));
 fprintf(fid, '  %-24s = %+.10f   <- b1_x  on (dlog X(-1) - g_x/100)\n', 'au_x_pac_L1', pval('au_x_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]\n', 'au_x_us', pval('au_x_us'));

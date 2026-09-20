@@ -50,13 +50,13 @@ AU_K_DW_G = AU_K_DW_G(-1)*(1-au_delta_h-AU_G_QNM/100)+(au_delta_h+AU_G_QNM/100)*
 AU_K_DW_USE = AU_K_DW_G+au_chi_csup*(AU_YHAT_DW_GAP-AU_YHAT_DW_GAP(-1));
 
 [name='AU_X_RES_USE']
-AU_X_RES_USE = au_eta_xm*diff(AU_QNM_CYC)+au_b_xres*AU_S_GAP/100+au_eta_xm*au_chi_xsup*diff(AU_QM_GAP)-au_chi_xdd*AU_XDD/(au_w_x_res*au_w_x*au_mn_xres_c);
+AU_X_RES_USE = au_eta_xm*diff(AU_QNM_CYC)+au_eta_xm*au_xres_leff*(diff(AU_ELS_L)-diff(AU_QM_TREND))+au_b_xres*AU_S_GAP/100+au_eta_xm*au_chi_xsup*diff(AU_QM_GAP)-au_chi_xdd*AU_XDD/(au_w_x_res*au_w_x*au_mn_xres_c);
 
 [name='AU_YHAT_AG_GAP']
 AU_YHAT_AG_GAP = au_rho_ag*AU_YHAT_AG_GAP(-1)+res_AU_YHAT_AG_GAP;
 
 [name='AU_X_AG_CAP']
-AU_X_AG_CAP = au_eta_xag*diff(AU_ELS_L);
+AU_X_AG_CAP = diff(AU_ELS_L)*au_eta_xag;
 
 [name='AU_X_AG_USE']
 AU_X_AG_USE = AU_X_AG_CAP*au_chi_xagcap+au_eta_xag*au_chi_xag*(AU_YHAT_AG_GAP-AU_YHAT_AG_GAP(-1));

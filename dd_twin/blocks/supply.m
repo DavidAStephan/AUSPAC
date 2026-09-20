@@ -323,6 +323,7 @@ fprintf(fid, '  0.5 / 0.66 Okun-ratio comparators that went with them.\n');
 fprintf(fid, '\nported labour constants (every one READ from model_object.json, asserted 1e-12):\n');
 fprintf(fid, '  %-24s = %+.10f   (production g_pop, %%/q: the population drift AU_HD_GAP nets since ladder row 1.5, READ via supply_calib.mat)\n', 'au_g_pop', pval('au_g_pop'));
 fprintf(fid, '  %-24s = %+.10f   (production kappa_qh, au_pac.mod -- the dwelling-services\n', 'au_kappa_qh', pval('au_kappa_qh'));
+fprintf(fid, '  %-24s = %+.10f   (1 - production kappa_qk_m, READ: the effective-labour leg of mining capacity on the USE side, AU_X_RES_USE -- ROW N1.10c, mirroring ROW N1.2''s au_x_qm_leff on the export TARGET)\n', 'au_xres_leff', 1 - pprod('kappa_qk_m'));   % Check V tag
 fprintf(fid, '                              potential loading on lagged dwelling-capital growth.\n');
 fprintf(fid, '                              M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)\n');
 for nm = fn_l'
@@ -568,6 +569,7 @@ fprintf(['STEP L2 supply: AU_DLN_KAGG ported UNWIRED. corr vs twin dlog(AU_KB) =
 % re-asserted. au_w_qn_ag was already live; a row now rests on it, so it is checked here rather
 % than assumed to have stayed right.
 set_param_value('au_kappa_qh', pprod('kappa_qh'));
+set_param_value('au_xres_leff', 1 - pprod('kappa_qk_m'));   % ROW N1.10c: READ, never typed
 assert(abs(pval('au_kappa_qh') - pprod('kappa_qh')) < 1e-12, ...
     'supply STAGE 8b (C1): au_kappa_qh did not land production''s kappa_qh');
 assert(abs(pval('au_w_qn_ag') - pprod('w_qn_ag')) < 1e-12, ...

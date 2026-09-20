@@ -311,6 +311,27 @@ for k = 1:nA
     [oo1, d1] = pf_solve_twin(T, a_arm, b1);
     conv = d1.ok && isfinite(d1.relres) && d1.relres < 1e-10;
     route_pf = '';
+    % ⭐ ROW N1.10 (2026-09-20, register §1.-487): A SECOND VALID STARTING POINT BEFORE THE PEREQ FALLBACK. MEASURED on battery L107A:
+    % eps_pibar_au refused (iter 1 err 0.508 -> iter 2 err 45776 -> the lin_solve dead zone of row 11.15, 201 iterations, relres Inf).
+    % It is a NUMERICAL KNIFE EDGE, not economics, and that was TESTED four ways with dd_twin/probes/mce_supply_diag.m on the SAME
+    % compiled model and the SAME 2T terminal: a 1e-10 perturbation of ONE parameter solves it in 2 iterations (relres 1.4e-15);
+    % either N1.10 leg switched off solves it in 2; and the as-built model solves it in 2 from the no-shock path re-solved off the
+    % 2T seed instead of the T seed. The shock never moves AU_ELS_L, so both N1.10 legs are inert constants along its path.
+    % ⛔ NOTHING IS WIDENED: same maxit, same dynatol, same 1e-10 correctness wall. Both no-shock paths solve the SAME problem to
+    % ~1e-15, so the arm is still differenced against the ONE reference s0_pf. The route is printed and carried into the table.
+    if ~conv && isfield(S0, 'oo2T0')
+        why00 = sprintf('ok=%g iter=%g relres=%.3e', d1.ok, d1.iter, d1.relres);
+        if ~exist('ooAltPF', 'var')
+            bA = S0.fullb; bA.guess = S0.oo2T0.endo_simul; [ooAltPF, dAltPF] = pf_solve_twin(T, S0.a, bA);
+            assert(dAltPF.ok && dAltPF.relres < 1e-10, 'class_table_probe ROW N1.10: the alternative no-shock start did not converge');
+        end
+        b1r = S0.fullb; b1r.shock = true; b1r.guess = ooAltPF.endo_simul;
+        [oo1r, d1r] = pf_solve_twin(T, a_arm, b1r);
+        okr = d1r.ok && isfinite(d1r.relres) && d1r.relres < 1e-10;
+        frep('  ROW N1.10 RETRY (PF, %s%s): primary %s -> same solve from the 2T-seeded no-shock path: ok=%g iter=%g relres %.3e => %s\n', ...
+             sh.cert, sh.arm, why00, d1r.ok, d1r.iter, d1r.relres, ternary(okr, 'ACCEPTED on the unchanged 1e-10 wall', 'still refused'));
+        if okr, oo1 = oo1r; d1 = d1r; conv = true; route_pf = 'RETRY-2TSEED'; end
+    end
     if ~conv
         why0 = sprintf('PF REFUSED: ok=%g iter=%g relres=%.3e (maxit=%g)', d1.ok, d1.iter, d1.relres, options_.simul.maxit);
         b2 = S0.fullb; b2.shock = true; b2.guess = oo0pf.endo_simul; b2.pereq = 0;

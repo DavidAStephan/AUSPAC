@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-09-19 15:39:28
+run stamp: 2026-09-20 15:25:47
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -66,6 +66,7 @@ estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.
 ported labour constants (every one READ from model_object.json, asserted 1e-12):
   au_g_pop                 = +0.3500000000   (production g_pop, %/q: the population drift AU_HD_GAP nets since ladder row 1.5, READ via supply_calib.mat)
   au_kappa_qh              = +0.9500000000   (production kappa_qh, au_pac.mod -- the dwelling-services
+  au_xres_leff             = +0.4900000000   (1 - production kappa_qk_m, READ: the effective-labour leg of mining capacity on the USE side, AU_X_RES_USE -- ROW N1.10c, mirroring ROW N1.2's au_x_qm_leff on the export TARGET)
                               potential loading on lagged dwelling-capital growth.
                               M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)
   au_phi_lfp               = +0.5000000000
@@ -244,7 +245,7 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   CONTROL E-C2  (sum s_div_* == 1 exactly: 1)                : PASS
   CONTROL E-C3  (phi_mcapex_dom == m_ib, so both dln_ib_m legs cancel)   : PASS
   CONTROL E-C4  (the demand bracket is in its TWO-LEG form, structurally) : PASS
-  CONTROL E-C5  (all three MOVE: std 4.1306e-03 2.2529e-03 1.1269e-02)      : PASS
+  CONTROL E-C5  (all three MOVE: std 4.2065e-03 2.3374e-03 1.1712e-02)      : PASS
   ⛔⛔ THE THREE DO NOT SUM TO ZERO, AND I CHECKED BECAUSE I EXPECTED THEM TO.
   sum(s_div_*) = 1 EXACTLY, so they would telescope to zero if sum_div o_div_z == m_z
   for every leg z. Measured: ib 0.000e+00 and g 5.551e-17 HOLD; c 9.568e-02 and
@@ -271,7 +272,7 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   needed the i0-1 seed for -- histories built by direct evaluation.
   CONTROL T9-C1 (sat_sum collapses to the TILT SUM, an identity of sum s_div == 1:
                  max|diff| = 1.388e-17, wall 1e-12)                       : PASS
-  CONTROL T9-C2 (and it is NOT vacuously zero: std = 1.698672e-02, floor 1e-6) : PASS
+  CONTROL T9-C2 (and it is NOT vacuously zero: std = 1.761706e-02, floor 1e-6) : PASS
   CONTROL T9-C3 (the four rows internally consistent: 0.0e+00)             : PASS
   ⭐⭐ PRODUCTION CALLS yhat_sat_sum_rep AN "adding-up trap: == 0" AND IT IS NOT ZERO.
   T9-C1 shows why: sum(s_div_*) = 1 EXACTLY, so the definition collapses to the sum of

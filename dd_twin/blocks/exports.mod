@@ -92,6 +92,7 @@ res_AU_X_O
 
 parameters
 au_x_qm_leff   // ROW N1.2: 1 - kappa_qk_m, READ in exports.m
+au_x_nr_leff   // ROW N1.10: 1 - w_x_res, the NON-RESOURCE slice's effective-labour leg, READ in exports.m
 au_exp_tar_const
 au_x_o_drift
 au_x_o_ar_L1
@@ -219,6 +220,10 @@ model;
   [name='AU_EXP_TARGET', rename='AU_X_tmp->AU_X_O']
   AU_X_tmp = au_exp_tar_const + au_x_wdr_eff*AU_WDR_L
            + au_w_x_res*(AU_QNM_CYC + AU_QM_TREND + au_x_qm_leff*(AU_ELS_L - AU_QM_TREND))
+           // ROW N1.10: the NON-RESOURCE slice scales with domestic effective labour supply too. Under R66's PPP closure the RER is
+           // stationary, so a 1 % larger economy places 1 % more output only if export capacity scales with it; world demand keeps
+           // its own elasticity (au_x_wdr_eff). CONSTANT on the bgp baseline, exactly as N1.2's leg above.
+           + au_x_nr_leff*(AU_ELS_L - AU_QM_TREND)
            // ROW N1.2: production's (1-kappa_qk_m)*ln_Leff_cyc leg of ln_QN_m (au_pac.mod:2456). AU_ELS_L - AU_QM_TREND is constant on the
            // bgp baseline (both drift at g_EFF + g_LSUP) and moves one-for-one with effective labour supply.
            // ⭐ ROW 3.5 (2026-09-15): production's price-competitiveness LEVEL gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100); the /100

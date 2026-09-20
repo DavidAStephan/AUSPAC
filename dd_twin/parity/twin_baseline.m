@@ -275,10 +275,10 @@ envrc = getenv('TWIN_RES_CARRY');
 if ~isempty(envrc), res_carry = envrc; end
 if isfield(opts, 'res_carry')
     res_carry = opts.res_carry;
-    assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all'})), ...
+    assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all', 'rebase'})), ...
            'twin_baseline: opts.res_carry must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''');
 end
-assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all'})), ...
+assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all', 'rebase'})), ...
        'twin_baseline: res_carry (incl. TWIN_RES_CARRY) must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''; got ''%s''', res_carry);
 res_decay = 1.0;
 % ⭐ TWIN_RES_DECAY (2026-09-18, the principal in session: "decay add factors to zero if u need them
@@ -310,7 +310,83 @@ if isfield(opts, 'res_window')
     assert(isscalar(res_window) && res_window == round(res_window) && res_window >= 1, ...
            'twin_baseline: opts.res_window must be a positive integer number of quarters');
 end
-if ~strcmp(res_carry, 'none')
+% ⭐⭐⭐ ROW N1.6b (2026-09-20): res_carry = 'rebase' -- THE LAUNCH-REBASED BASELINE. OPT-IN ONLY; every other mode is untouched.
+% MEASURED NEED (dd_twin/probes/r0_supply_diag.m §1c, R0, pure model 'none'): the target constants are 1995-2026 SAMPLE MEANS of
+% ratios that TRENDED over the sample, so the pure model's steady state is the AVERAGE economy of those thirty years, not today's --
+% from launch, mining investment moves +54 %, non-mining investment -26 %, government -16 %, exports +15 %, imports -20 % relative to
+% potential, and the +2 % parked output gap is only the NET of those swings. 'hosts' (the ruled default) carries the host RESIDUAL,
+% which parks a level at target + r/ecm -- unrelated to today's ratio -- and carries it on the CYCLICAL hosts too (N, W, PQ), which
+% is why its u-gap parks at -0.98 pp and its FX gap at +36 %. NEITHER convention lets the gaps CLOSE around today's economy.
+% 'rebase' holds each REAL DEMAND component at its launch-window mean distance D_j from its own target -- the add-factor that does
+% it is ecm_j * D_j, since the host reads ecm_j*(T(-1) - log X(-1)) -- and carries NOTHING on the cyclical/nominal hosts, so the
+% labour market, prices, the policy rate and the exchange rate are the PURE model and must close on their own.
+nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the end of the function
+if strcmp(res_carry, 'rebase')
+    % {residual, host, target, mode, ecm/const}. mode 'T': the add-factor sits on the TARGET's own residual and equals D_j, so EVERY
+    % reader of the target sees the structural level (AU_TB_GAP is DEFINED from AU_X_GAP and AU_M_O - log(AU_M): a HOST add-factor
+    % left both parked, the trade gap -3.9, NFA running away and the FX gap at +18 % -- measured, first draft of this mode).
+    % mode 'H': no target residual exists (AU_IG), so the host carries ecm*D, since it reads ecm*(T(-1) - log X(-1)).
+    RB = {'res_AU_HH_OCOR','AU_HH_COR','AU_HH_TARGET',   'T','',''; ...
+          'res_AU_IB_M_O', 'AU_IB_M',  'AU_IB_M_O',      'T','',''; ...
+          'res_AU_IB_NM_O','AU_IB_NM', 'AU_IB_NM_TARGET','T','',''; ...
+          'res_AU_IH_O',   'AU_IH',    'AU_IH_TARGET',   'T','',''; ...
+          'res_AU_X_O',    'AU_X',     'AU_X_O',         'T','',''; ...
+          'res_AU_M_O',    'AU_M',     'AU_M_O',         'T','',''; ...
+          'res_AU_G_O',    'AU_G',     'AU_G_O',         'T','',''; ...
+          'res_AU_IG',     'AU_IG',    'AU_QN_G_TARGET', 'H','au_b_ig','au_ig_tar_const'};
+    % TWIN_REBASE_WINDOW (default = res_window, 12 q): the window the distance is averaged over. MEASURED: at 12 q the components still
+    % migrate after rebasing (non-mining investment -12.6 %, dwellings -11 %) because both ROSE through the window, so its mean sits
+    % well below the launch quarter. A short window holds today's composition; a long one averages the cycle. It is a CHOICE, printed.
+    rbw = res_window; if ~isempty(getenv('TWIN_REBASE_WINDOW')), rbw = str2double(getenv('TWIN_REBASE_WINDOW')); end
+    assert(isscalar(rbw) && rbw == round(rbw) && rbw >= 1, 'twin_baseline rebase: TWIN_REBASE_WINDOW must be a positive integer');
+    wfirst = last - (rbw - 1);
+    % TWIN_REBASE_YGAP=1: remove the launch-window mean OUTPUT GAP from every real demand target UNIFORMLY, so the rebased targets sum
+    % to POTENTIAL rather than to launch GDP. Without it the composition is frozen at launch ratios and AU_Y_GAP simply stays at its
+    % launch value for ever -- nothing in the model closes a LEVEL output gap (§1.-487: every stabiliser is proportional).
+    ybar = 0;
+    if strcmp(getenv('TWIN_REBASE_YGAP'), '1'), ybar = mean(dbase_full{'AU_Y_GAP'}(wfirst:last).data); end
+    % TWIN_REBASE_NMDEM=1: re-centre the demand-gap accumulator at launch. AU_YHAT_NM_DEM launches at an ARBITRARY level (-3.8 %; its
+    % history "trends -10.85 pp", §1.-188) yet is read as a GAP by employment, prices, imports and the dwelling/non-market gaps.
+    % ⭐ DONE ON THE LAUNCH STATE, NOT ON A PARAMETER. A first draft shifted au_yhat_nmdem_const in the in-memory model; MEASURED, it closed
+    % R0 and left MCE/HY with AU_YHAT_NM_DEM at -2.6 % and the u-gap at -0.18 pp -- pf_exhibit_setup calls this function on the BASE model
+    % and THEN compiles the MCE variant from file, so an in-memory parameter never reaches the forward regimes. AU_Q_NM_DEM_L is the
+    % ACCUMULATOR (it reads its own lag), so shifting its history by a constant shifts the whole projection, in every regime, through init.
+    % ⛔ MEASURED LIMIT (register §1.-489): with this shift ON, R0 calibrates and closes, but pf_exhibit_setup's TERMINAL SEED DOES NOT CONVERGE in MCE
+    % (MINI_UCLOSE2) -- a +3.8 % jump in a state the forward model prices at launch is outside the ramp's basin. The durable fix is a DEFINED
+    % launch level for the accumulator at the DATA stage (build_dbase), not a jump at launch. Leave it OFF for any forward-regime run.
+    nmshift = 0;
+    if strcmp(getenv('TWIN_REBASE_NMDEM'), '1')
+        nm0 = mean(dbase_full{'AU_YHAT_NM_DEM'}(wfirst:last).data); nmshift = -nm0 + ybar;
+        fprintf('twin_baseline rebase: AU_Q_NM_DEM_L / AU_YHAT_NM_DEM launch state shifted by %+.6f (launch-window mean AU_YHAT_NM_DEM %+.6f)\n', nmshift, nm0);
+    end
+    % TWIN_REBASE_YUP / TWIN_REBASE_NADD: the two STEADY-STATE-CONSISTENCY scalars, CALIBRATED by dd_twin/probes/unconditional_close.m so that the
+    % NO-SHOCK solve ENDS at AU_Y_GAP = 0 and AU_U_GAP = 0. WHY TWO SCALARS AND NOT A LAUNCH RULE: launch is not a steady state -- mining
+    % investment falls ~11 % in 20 q as the commodity gap closes, dwellings and non-mining capital correct -- so targets rebased AT launch
+    % cannot sum to potential in the long run, and NOTHING in the model closes a LEVEL output gap (every stabiliser is proportional, §1.-487).
+    % YUP raises every real demand target uniformly (log points); NADD is an add-factor on the employment target's own residual.
+    yup = 0; if ~isempty(getenv('TWIN_REBASE_YUP')), yup = str2double(getenv('TWIN_REBASE_YUP')); end
+    nadd = 0; if ~isempty(getenv('TWIN_REBASE_NADD')), nadd = str2double(getenv('TWIN_REBASE_NADD')); end
+    assert(isfinite(yup) && isfinite(nadd), 'twin_baseline rebase: TWIN_REBASE_YUP / TWIN_REBASE_NADD must be numeric');
+    ybar = ybar - yup;
+    if nadd ~= 0
+        jn = find(strcmp(exon, 'res_AU_N_O'), 1); assert(~isempty(jn), 'twin_baseline rebase: res_AU_N_O is not an exogenous of the compiled model');
+        X0(:, jn) = X0(:, jn) + nadd;
+    end
+    fprintf('twin_baseline ROW N1.6b res_carry=rebase: window %d q, uniform target shift = %+.6f (launch gap removed, +YUP %+.6f), NADD %+.6f\n', rbw, -ybar, yup, nadd);
+    for k = 1:size(RB,1)
+        jr = find(strcmp(exon, RB{k,1}), 1);
+        assert(~isempty(jr), 'twin_baseline rebase: %s is not an exogenous of the compiled model', RB{k,1});
+        tgt = dbase_full{RB{k,3}}(wfirst:last).data;
+        if ~isempty(RB{k,6}), tgt = tgt + M_.params(strcmp(M_.param_names, RB{k,6})); end
+        D = mean(log(dbase_full{RB{k,2}}(wfirst:last).data) - tgt);
+        assert(isfinite(D), 'twin_baseline rebase: no finite launch-window distance for %s', RB{k,2});
+        D = D - ybar;   % the uniform cyclical removal (0 unless TWIN_REBASE_YGAP=1)
+        if strcmp(RB{k,4}, 'T'), af = D; else, af = M_.params(strcmp(M_.param_names, RB{k,5})) * D; end
+        X0(:, jr) = X0(:, jr) + af * (res_decay .^ (1:T)');
+        fprintf('  %-14s D = %+8.4f  mode %s  add-factor = %+.6f on %s\n', RB{k,2}, D, RB{k,4}, af, RB{k,1});
+    end
+end
+if ~strcmp(res_carry, 'none') && ~strcmp(res_carry, 'rebase')
     isres = startsWith(exon, 'res_');
     switch res_carry
       case 'targets'
@@ -754,6 +830,11 @@ end
 innov0 = dseries(X0, last+1, exon);
 
 init = dbase_mod(firstobservedperiod(dbase_mod):last);
+if nmshift ~= 0   % ROW N1.6b (rebase + TWIN_REBASE_NMDEM): the accumulator's launch level, shifted on the STATE so every regime inherits it
+    for nmv = {'AU_Q_NM_DEM_L', 'AU_YHAT_NM_DEM'}
+        init{nmv{1}} = dseries(init{nmv{1}}.data + nmshift, init.dates(1), nmv{1});
+    end
+end
 
 % THE RESOLVED DESCRIPTION (§1.-119). Built from the variables the body actually used, at the
 % end of the body, so it cannot describe anything other than this call. `eff_regime` and `rest_g`

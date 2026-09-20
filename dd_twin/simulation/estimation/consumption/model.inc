@@ -20,7 +20,7 @@ diff(log(AU_HH_COR)) = au_ecm_pac_consumption*(AU_HH_TARGET(-1)-log(AU_HH_COR(-1
 AU_HH_OCOR_L = res_AU_HH_OCOR+au_consumption_tar_const+au_hh_ypot*log(AU_HH_YPOT(-1));
 
 [name='AU_HH_YPOT']
-AU_HH_YPOT = exp(AU_YSTAR_L)*(1-phi_fo_w_qn_m*AU_QNM_CYC)-w_nm_g*AU_G;
+AU_HH_YPOT = exp(AU_YSTAR_L)*(1-phi_fo_w_qn_m*(AU_QNM_CYC-au_ypot_qk*(AU_ELS_L-AU_QM_TREND-au_elsqmt_launch)))-w_nm_g*AU_G;
 
 [name='AU_WB_L']
 AU_WB_L = log(AU_HH_DIR)-AU_YSTAR_L-au_wb_l_launch;
