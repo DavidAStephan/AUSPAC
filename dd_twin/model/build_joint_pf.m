@@ -40,5 +40,8 @@ inputs_for_aggregate = {fullfile(root, 'simulation', 'estimation', 'consumption'
 
 aggregate(fullfile(root, 'model', 'consumption_joint_pf.mod'), {'json=compute'}, ...
     fullfile(root, 'model'), inputs_for_aggregate{:});
+% ROW N1.12: the SAME shared rewrite as build_joint.m -- two aggregate() sites that must agree are a drift hazard (row 12.7's L97A finding).
+nleg = getenv('DD_TWIN_NLEG'); if isempty(nleg), nleg = 'ygap'; end   % ROW N1.13 (register 1.-493): DEFAULT 'ygap' = the LEVEL output gap AU_Y_GAP(-1); 'demand' = N1.12's raw accumulator (control)
+apply_live_n_target(fullfile(root, 'model', 'consumption_joint_pf.mod'), root, nleg);
 
 fprintf('build_joint_pf: consumption_joint_pf.mod written (PF variant, no `stochastic`)\n');

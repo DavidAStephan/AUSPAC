@@ -72,6 +72,10 @@ GUARDS=(
                              #    (tables/tab_s11_twin_three_regime.tex) must regenerate byte-identically
                              #    from the live class table -- a generated .tex that can go stale silently
                              #    is Check U's defect in a new place.
+  check_rebase_calibration   # RC ⭐ ADDED 2026-09-21 (ROW N1.6d, register §1.-492): twin_baseline's DEFAULT convention READS two
+                             #    steady-state scalars from parity/rebase_calibration.txt, stamped with the MD5 of the model they
+                             #    were calibrated on. A calibration made on a DIFFERENT model still runs -- a differenced experiment
+                             #    does not care -- but the unconditional solve then closes only approximately and nothing else says so.
   check_spiral_drift         # SD ⭐ ADDED 2026-09-16 (R65, register §1.-449): R51 pins the spiral
                              #    state as `STATE | host | p | margin` and its comparator tests the
                              #    STATE WORD ONLY -- so the most-parked HOST can change identity

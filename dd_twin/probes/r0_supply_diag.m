@@ -49,7 +49,7 @@ en = M_.endo_names; en = en(ismember(en, sim0.name)); H = round(T/2);   % aux en
 % ---- (1) the no-shock path: every GAP-like object, value at Q1, Q20, T/2, T ---------------------------------
 fprintf(fid,'\n=== (1) NO-SHOCK PATH: objects whose name ends _GAP (own units) ===\n%-28s %12s %12s %12s %12s\n','object','Q1','Q20','Q'+string(H),'Q'+string(T));
 for i = 1:numel(en)
-    if ~isempty(regexp(en{i}, '_GAP$|^AU_YHAT|^AU_PI_AU$|^AU_I_AU$|^AU_U$', 'once'))
+    if ~isempty(regexp(en{i}, '_GAP$|^AU_YHAT|^AU_PI_AU$|^AU_I_AU$|^AU_U$|^AU_RP_K$|^AU_CG_K$|^AU_PIBAR$|^AU_IB_NM|^AU_KB_NM$|^AU_ELS_L$|^AU_QN_NM_L$|^AU_YSTAR_L$', 'once'))
         x = sim0{en{i}}(rs).data;
         fprintf(fid,'%-28s %+12.6f %+12.6f %+12.6f %+12.6f\n', en{i}, x(1), x(min(20,T)), x(H), x(T));
     end
@@ -79,14 +79,27 @@ if strcmp(arm,'none'), fprintf(fid,'\nR0 SUPPLY DIAG: DONE\n'); fprintf('r0_supp
 switch arm
   case 'eps_eff_bar',   exo = {'AU_EFF_L'};
   case 'eps_pop_bar_B', exo = {'AU_POP_L','AU_NSUP_L','AU_LSUP_L'};
+  case 'eps_pitar', exo = {};   % DIAGNOSTIC (ROW N3.1 design test): a PERMANENT +1 pp target change = the steady-state inflation PARAMETERS +0.25 in the SHOCKED run only
+  case 'eps_pitar_x', exo = {'AU_PITAR_DEV'};   % ROW N3.1: a PERMANENT +1 pp (annual) change in the EXOGENOUS inflation target
+  case 'eps_pibar_perm', exo = {'res_AU_PIBAR'};   % LR4: a PERMANENT +1 pp (annual) inflation-target change, lr_probe.m's own arm
   otherwise, error('r0_supply_diag: unknown arm %s', arm);
 end
-X1 = innov0B.data;
+X1 = innov0B.data; shk = 0.01;
+if strcmp(arm, 'eps_pitar_x'), shk = 0.25; end
+if strcmp(arm, 'eps_pibar_perm')   % lr_probe.m:150 -- size (1-lambda)*(1-omega)*0.25 held for ever delivers +0.25 %/q = +1 pp annual
+    lam = M_.params(strcmp(M_.param_names,'au_lambda_pibar')); omg = M_.params(strcmp(M_.param_names,'au_omega_pibar'));
+    shk = (1-lam)*(1-omg)*0.25;
+end
 for e = 1:numel(exo)
     ii = find(strcmp(exonB, exo{e}), 1); assert(~isempty(ii), '%s not exogenous', exo{e});
-    X1(:,ii) = X1(:,ii) + 0.01;
+    X1(:,ii) = X1(:,ii) + shk;
+end
+Pkeep = M_.params;
+if strcmp(arm, 'eps_pitar')
+    for pn = {'au_pi_ss','au_piss_au'}, ip = find(strcmp(M_.param_names, pn{1}),1); M_.params(ip) = M_.params(ip) + 0.25; end
 end
 sim1 = simul_backward_model(initB, T, dseries(X1, lastB+1, exonB));
+M_.params = Pkeep;
 % ---- (2) the arm: EVERY endogenous, deviation at T/2 and T. dlog*100 for strictly-positive non-gap levels ------
 fprintf(fid,'\n=== (2) ARM %s: deviation from the no-shock path, ALL endogenous, sorted by |dev@T| ===\n', arm);
 fprintf(fid,'kind: dl = 100*dlog (%%), d100 = 100*diff (log-level/fraction objects), d = raw diff\n');
@@ -108,4 +121,14 @@ for i = 1:size(R,1)
     if abs(R{i,4}) < 1e-7 && abs(R{i,3}) < 1e-7, continue, end
     fprintf(fid,'%-30s %-5s %+12.6f %+12.6f %+12.6f\n', R{i,:});
 end
+% ---- (3) THE TRANSITION of the headline objects, lr_probe's own units ------------------------------------------------------------
+DQ = [1 2 4 8 12 20 40 60 100 200]; DQ = DQ(DQ <= T);
+fprintf(fid,'\n=== (3) ARM %s: TRANSITION (%% for levels, pp for gaps, pp_ann for rates) ===\n%-16s', arm, 'object'); for dq = DQ, fprintf(fid,' %8s', sprintf('Q%d',dq)); end, fprintf(fid,'\n');
+gl = @(v) 100*(log(sim1{v}(rs).data) - log(sim0{v}(rs).data)); gd = @(v,k) k*(sim1{v}(rs).data - sim0{v}(rs).data);
+TR = {'AU_YER',gl('AU_YER'); 'AU_YSTAR_L',gd('AU_YSTAR_L',100); 'AU_Y_GAP',gd('AU_Y_GAP',100); 'AU_N',gl('AU_N'); 'AU_U_GAP',gd('AU_U_GAP',1); ...
+      'AU_H_GAP',gd('AU_H_GAP',100); 'AU_HH_COR',gl('AU_HH_COR'); 'AU_IB',gl('AU_IB'); 'AU_KB_NM',gl('AU_KB_NM'); 'AU_X',gl('AU_X'); 'AU_M',gl('AU_M'); ...
+      'AU_PI_AU(ann)',gd('AU_PI_AU',4); 'AU_I_AU(ann)',gd('AU_I_AU',4); 'AU_RW_L',gd('AU_RW_L',100); 'AU_YHAT_NM_DEM',gd('AU_YHAT_NM_DEM',100)};
+% R0D_EXTRA='NAME,NAME,...' : extra objects on the transition grid, RAW difference (shocked - no-shock), no unit conversion.
+xe = getenv('R0D_EXTRA'); if ~isempty(xe), for nm = strsplit(xe, ','), TR(end+1,:) = {[strtrim(nm{1}) '(raw)'], gd(strtrim(nm{1}),1)}; end, end %#ok<AGROW>
+for i = 1:size(TR,1), x = TR{i,2}; fprintf(fid,'%-16s', TR{i,1}); fprintf(fid,' %+8.4f', x(DQ)); fprintf(fid,'\n'); end
 fprintf(fid,'\nR0 SUPPLY DIAG: DONE\n'); fprintf('r0_supply_diag -> %s\n', rep);

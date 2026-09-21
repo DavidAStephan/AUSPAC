@@ -1,4 +1,4 @@
-function apply_live_n_target(modpath, root)
+function apply_live_n_target(modpath, root, legs)
 % ⛔ NOT CALLED BY ANY BUILDER SINCE 2026-09-16: row 12.7 was KILLED on L97B (register §1.-450).
 % Kept because its two findings stand (the belief-VAR constraint; build_joint_pf's independent
 % aggregate() call) and because any re-attempt must start from ONE shared implementation.
@@ -43,7 +43,22 @@ function apply_live_n_target(modpath, root)
 % Production's /100 bridges its PERCENT ln_rw_level, which the twin does not carry -- so NO
 % bridge belongs here, and adding one would be a 100x error (CLAUDE.md's two unit classes).
 
-assert(nargin == 2, 'apply_live_n_target: (modpath, root) both required');
+% ROW N1.12 (2026-09-21, register 1.-492): legs = 'demand' applies production's DEMAND leg ONLY; 'both' (the row 12.7 form) keeps the real-wage leg.
+% WHY DEMAND-ONLY. Row 12.7 was KILLED on L97B by the D3 ratchet -- five lost class signs, four on eps_pQ_nm, ALL THROUGH AU_RW_L (register
+% 1.-450): the demand leg met its eps_g promise exactly and was never the problem. MEASURED NEED, in the TRANSITION of a permanent productivity
+% shock (lr_probe LR_DUMP): with the damped proxy, R0 and HY employment RISES +0.26 % at Q8 and unemployment FALLS -0.23 pp -- only the
+% ESTIMATED NEGATIVE short-run leg (b5_n = -0.0231) operates, because production offsets it through THIS target -- and the policy rate is RAISED
+% into a -0.67 % output gap. With the demand leg: unemployment +0.21 pp at Q4 (MCE's sign, and the textbook's), the policy rate CUT -0.10 pp,
+% and the long run unchanged (GDP +0.980, capital +0.997, u-gap -0.002). It REQUIRES a baseline whose demand gap closes: on 'hosts', which
+% parks that gap at -4.7 % for ever, it parks the u-gap at +2.16 pp -- which is why twin_baseline's default moved to 'rebase' in the same row.
+assert(nargin >= 2, 'apply_live_n_target: (modpath, root) both required');
+if nargin < 3 || isempty(legs), legs = 'both'; end
+% ROW N1.13 (register 1.-493): legs = 'ygap' is 'demand' with the LEVEL output gap AU_Y_GAP(-1) in place of the accumulator. MEASURED NEED (1.-492):
+% AU_YHAT_NM_DEM is a fixed-weight growth integrator with no error correction (au_theta_dem = 0, RULED 1.-220). It sits at +0.41 % at Q200 on the
+% no-shock path while AU_Y_GAP is ~0, and after a permanent productivity shock in HY it parks OPPOSITE-SIGNED to AU_Y_GAP (+0.0043 against
+% -0.0121), so the target raises employment, the Taylor rule raises the rate into a negative output gap, and investment parks at 0.93.
+% NO /au_w_qn_nm: AU_Y_GAP is the ECONOMY-WIDE gap (on impact -0.672 against the accumulator's -0.435/0.583 = -0.745), not the market share of it.
+assert(any(strcmp(legs, {'demand', 'both', 'ygap'})), 'apply_live_n_target: legs must be ''demand'', ''ygap'' or ''both''');
 assert(isfile(modpath), 'apply_live_n_target: %s does not exist', modpath);
 
 txt = fileread(modpath);
@@ -64,8 +79,14 @@ assert(n_mkt_w > 0 && n_mkt_w < 1, ...
 % ⚠ The anchor is the AGGREGATED spelling. aggregate() re-prints expressions: the block writes
 % `au_n_hat_y*AU_YHAT_NM(-1)` and the joint model carries `AU_YHAT_NM(-1)*au_n_hat_y`.
 anc  = 'AU_YHAT_NM(-1)*au_n_hat_y';
+if strcmp(legs, 'ygap')
+    live = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y';   % build_joint_mce.m recognises THIS EXACT STRING too
+elseif strcmp(legs, 'demand')
+    live = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y';   % build_joint_mce.m recognises THIS EXACT STRING as the base's anchor
+else
 live = ['au_nlive*au_n_mkt_w*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y' ...
         '+au_n_rw*AU_RW_L(-1))'];
+end
 nhit = numel(strfind(txt, anc));
 assert(nhit == 1, ['apply_live_n_target ROW 12.7: expected exactly ONE proxy term in %s, ' ...
                    'found %d. Zero means the target is already live (this ran twice, or the ' ...
@@ -79,15 +100,18 @@ txt = strrep(txt, anc, live);
 assert(~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_w_qn_nm\s*=', 'once')), ...
        'apply_live_n_target ROW 12.7: au_w_qn_nm is not assigned by the aggregated model');
 n0  = numel(txt);
-txt = regexprep(txt, '^parameters\n', ...
-                ['parameters' newline sprintf('\tau_nlive\n\tau_n_mkt_w\n\tau_n_rw\n')], ...
-                'once', 'lineanchors');
+if any(strcmp(legs, {'demand','ygap'})), pdecl = sprintf('\tau_nlive\n\tau_n_mkt_w\n'); else, pdecl = sprintf('\tau_nlive\n\tau_n_mkt_w\n\tau_n_rw\n'); end
+txt = regexprep(txt, '^parameters\n', ['parameters' newline pdecl], 'once', 'lineanchors');
 assert(numel(txt) > n0, 'apply_live_n_target ROW 12.7: the parameters were not declared');
 asg = sprintf(['au_nlive = 1;   // ROW 12.7: 1 = production''s live employment target; ' ...
                '0 recovers the retired damped proxy\n' ...
                'au_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ: ' ...
                'production''s n_hat drives the MARKET employment clone only\n' ...
                'au_n_rw = %.16g;   // production a_n_rw, READ\n'], n_mkt_w, a_n_rw);
+if any(strcmp(legs, {'demand','ygap'}))
+    asg = sprintf(['au_nlive = 1;   // ROW N1.12: 1 = production''s DEMAND leg in the employment target; 0 switches it off\n' ...
+                   'au_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ: production''s n_hat drives the MARKET employment clone only\n'], n_mkt_w);
+end
 n0  = numel(txt);
 txt = regexprep(txt, '^model;', [asg 'model;'], 'once', 'lineanchors');
 assert(numel(txt) > n0, 'apply_live_n_target ROW 12.7: the parameters were not assigned');

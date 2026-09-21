@@ -338,8 +338,14 @@ if pac_on
     % market clone), all READ. Measured need: the MCE Okun ratio was 0.11 vs production 0.48 (§1.-439).
     hnh = find(~cellfun(@isempty, regexp(lines, '^\s*AU_N_HAT\s*=.*;\s*$', 'once')));
     assert(numel(hnh) == 1, '11.1m: AU_N_HAT eq count %d', numel(hnh));
-    assert(contains(lines{hnh}, 'AU_YHAT_NM(-1)*au_n_hat_y'), '11.1m: anchor');
-    lines{hnh} = strrep(lines{hnh}, 'AU_YHAT_NM(-1)*au_n_hat_y', 'au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM(-1)-X_AU_DEMREF)/au_w_qn_nm*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))');
+    % ROW N1.12: the BASE now carries production's DEMAND leg (apply_live_n_target 'demand'); the MCE form REPLACES it with the REFERENCED two-leg
+    % form, exactly as it replaced the proxy before. Either base anchor is accepted, so a base built before N1.12 still generates.
+    ancOld = 'AU_YHAT_NM(-1)*au_n_hat_y'; ancNew = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y';
+    mceform = 'au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM(-1)-X_AU_DEMREF)/au_w_qn_nm*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';
+    ancY = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y';   % ROW N1.13: the base built with DD_TWIN_NLEG=ygap
+    base_y = contains(lines{hnh}, ancY); base_live = base_y || contains(lines{hnh}, ancNew);
+    assert(base_live || contains(lines{hnh}, ancOld), '11.1m: anchor');
+    if base_y, lines{hnh} = strrep(lines{hnh}, ancY, mceform); elseif base_live, lines{hnh} = strrep(lines{hnh}, ancNew, mceform); else, lines{hnh} = strrep(lines{hnh}, ancOld, mceform); end
     nlive_ref = true;
     nrw = numel(newvars);
 end
@@ -375,10 +381,14 @@ if exist('wagepv_ref', 'var') && wagepv_ref
         txt2 = regexprep(txt2, '^varexo\n', ['varexo' newline sprintf('\tX_AU_DEMREF\n\tX_AU_RWREF\n')], 'once', 'lineanchors');
         a_n_rw = PJ.param(find(strcmp({PJ.param.name}, 'a_n_rw'), 1)).value;
         txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_rw\n')], 'once', 'lineanchors');
-        txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_nlive\n')], 'once', 'lineanchors');
+        if ~base_live, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_nlive\n')], 'once', 'lineanchors'); end   % ROW N1.12: the base already declares it
         n_mkt_w = PJ.param(find(strcmp({PJ.param.name}, 'share_n_nm'), 1)).value - PJ.param(find(strcmp({PJ.param.name}, 'share_n_nmk'), 1)).value - PJ.param(find(strcmp({PJ.param.name}, 'share_n_ag'), 1)).value;
-        txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_mkt_w\n')], 'once', 'lineanchors');
+        if ~base_live, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_mkt_w\n')], 'once', 'lineanchors'); end   % ROW N1.12: the base already declares it
+        if base_live   % ROW N1.12: only au_n_rw is new here -- the base assigns au_nlive and au_n_mkt_w itself
+            txt2 = regexprep(txt2, '^model;', [sprintf('au_n_rw = %.16g;   // production a_n_rw, READ', a_n_rw) newline 'model;'], 'once', 'lineanchors');
+        else
         txt2 = regexprep(txt2, '^model;', [sprintf('au_nlive = 1;\nau_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ\nau_n_rw = %.16g;   // production a_n_rw, READ', n_mkt_w, a_n_rw) newline 'model;'], 'once', 'lineanchors');
+        end
     end
 end
 

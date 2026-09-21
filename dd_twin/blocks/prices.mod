@@ -303,6 +303,7 @@ AU_PI_AU_NONTRAD
 ;
 
 varexo
+AU_PITAR_DEV   // ROW N3.1: the inflation target's deviation from au_pi_ss, %/q -- IDENTICALLY ZERO in history and on every baseline
 // ⭑⭑ PHASE B. res_AU_E_L is production's OWN eps_e_lvl (au_pac.mod:2623) under the twin's
 // residual naming. AU_S_BAR and AU_PCM_F_L are FOREIGN READS declared exogenous HERE so this
 // block compiles standalone (trap 35/41); financial.m owns the first and mining.m the second,
@@ -445,6 +446,8 @@ au_pc_omega
 au_pc_w_nm
 au_pc_w_nmk
 au_pc_gst
+au_b_ecm_pc
+au_pc_lvl0
 // ⭑ STAGE 1 (the mining VA deflator): rho_pQm / alpha_pQm / alpha_pQm1, au_pac.mod:2453.
 // ⚠⚠ RENAMED, AND NOT FOR TIDINESS: production's OWN `alpha_pQm` is a SUBSTRING of its OWN
 // `alpha_pQm1`, so a verbatim port would leave the second coefficient unreachable under
@@ -611,6 +614,8 @@ au_pc_omega      = 0.2162;
 au_pc_w_nm   = 0.8484;
 au_pc_w_nmk  = 0.1516;
 au_pc_gst     = 0.05;
+au_b_ecm_pc   = 0.03;   // ROW N3.3: = b_ECM_pc, READ by prices.m (PQ1-E)
+au_pc_lvl0    = 0;      // ROW N3.3: the level gap's LAUNCH value, a DECLARED NORMALISATION written by prices.m from its own series
 
 // M6 STAGE 8 ITEM C placeholders — prices.m overwrites every one from the compiled model.
 // ⛔ THE NAME IS au_piss_au AND NOT au_pi_ss_au, AND CHECK D IS WHY. fiscal.mod already
@@ -1213,7 +1218,7 @@ model;
   // ⛔ Its ONLY production reader is the ECM leg dropped above, so in the twin it is a pure
   // sink today. Inertness is not a reason to refuse a port (§8); it IS a reason to say so.
   [name='AU_P_IB_L']
-  AU_P_IB_L = AU_P_IB_L(-1) + (AU_PI_IB - AU_PIBAR) + au_piss_au;
+  AU_P_IB_L = AU_P_IB_L(-1) + (AU_PI_IB - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
   // ======================================================================
   // ⭑⭑⭑ [IH] LADDER ROW 2.3a (2026-09-03) -- PRODUCTION'S HOUSING-INVESTMENT DEFLATOR FAMILY.
   // The same shape as [C]/[A2b] above, with production's pi_ih coefficients. Every term PERCENT, no
@@ -1234,7 +1239,7 @@ model;
   // au_pac.mod:2317  p_IH_level = p_IH_level(-1) + (pi_ih - pibar_au) + pi_ss_au. ECM-ZERO-AT-LAUNCH
   // base (§8.3): seeded so the gap to AU_P_IH_STAR_L is exactly 0 at the family's launch (prices.m).
   [name='AU_P_IH_L']
-  AU_P_IH_L = AU_P_IH_L(-1) + (AU_PI_IH - AU_PIBAR) + au_piss_au;
+  AU_P_IH_L = AU_P_IH_L(-1) + (AU_PI_IH - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
   // au_pac.mod:2320  p_IH_star_level = omega_pih*pQ_level_nm + (1-omega_pih)*p_M_level. SUBST on the
   // def_p_IB_star_level rule: 96.26 % of it is the ruled-PERMANENT DFD-IPD substitute AU_P_QNM_L.
   [name='AU_P_IH_STAR_L']
@@ -1244,7 +1249,7 @@ model;
   // twin (the b_ECM_pc leg stays absent, §1.-268) and its future reader is a DIFFERENCE against
   // AU_P_IH_L; production's SS has both at 0. PORT, term for term.
   [name='AU_P_C_L']
-  AU_P_C_L = AU_P_C_L(-1) + (AU_PI_C - AU_PIBAR) + au_piss_au;
+  AU_P_C_L = AU_P_C_L(-1) + (AU_PI_C - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
   // ======================================================================
   // ⭑⭑⭑ [X] LADDER ROW 2.4a (2026-09-03) -- PHASE F: PRODUCTION'S EXPORT-DEFLATOR FAMILY.
   // "Two-step ECM onto commodity-in-AUD (AU is a price-taker)" -- au_pac.mod:3073. The same shape as
@@ -1268,7 +1273,7 @@ model;
   // au_pac.mod:3078  p_X_level = p_X_level(-1) + (pi_x - pibar_au) + pi_ss_au. ECM-ZERO-AT-LAUNCH
   // base (§8.3): seeded so the gap to AU_P_X_STAR_L is exactly 0 at the family's launch (prices.m).
   [name='AU_P_X_L']
-  AU_P_X_L = AU_P_X_L(-1) + (AU_PI_X - AU_PIBAR) + au_piss_au;
+  AU_P_X_L = AU_P_X_L(-1) + (AU_PI_X - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
   // ======================================================================
   // ======================================================================
 
@@ -1296,7 +1301,7 @@ model;
   // level moves only with AU_PIBAR and its own history." AU_PI_M is now the live composite, so
   // this level accumulates production's (pi_m - pibar_au) as :2302 does.
   [name='AU_P_M_L']
-  AU_P_M_L = AU_P_M_L(-1) + (AU_PI_M - AU_PIBAR) + au_piss_au;
+  AU_P_M_L = AU_P_M_L(-1) + (AU_PI_M - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
 
   // [E2] au_pac.mod:2614  ln_P_star = ln_P_star(-1) + (pibar_au - pi_ss_au).
   // The target price LEVEL: a deterministic accumulator of the inflation-target gap, with ONE
@@ -1308,7 +1313,7 @@ model;
   // a CPI, production's pQ_level a four-sector VA composite). Inertness never justifies a
   // refusal (§8); it does oblige saying so.
   [name='AU_P_STAR_L']
-  AU_P_STAR_L = AU_P_STAR_L(-1) + (AU_PIBAR - au_piss_au);
+  AU_P_STAR_L = AU_P_STAR_L(-1) + (AU_PIBAR - au_piss_au - AU_PITAR_DEV);   // ROW N3.1
   // ======================================================================
 
   // ======================================================================
@@ -1345,7 +1350,9 @@ model;
   // (§8); it does oblige saying so. Its landing is the prereg's CONTROL A-1 — it must move
   // ZERO equivalence legs, which is what makes [A2]'s leg attribution exact in a shared stage.
   [name='AU_PQ_NM_CYC']
-  AU_PQ_NM_CYC = AU_PQ_NM_CYC(-1) + 100*diff(log(AU_PQ_NM)) - au_piss_au;
+  // ROW N3.1: THE ONE THAT MATTERS. This level sits inside the price ECM, so its path IS the nominal anchor: de-trended by a CONSTANT it
+  // forces inflation back to the OLD pi_ss whatever the target; de-trended by AU_PIBAR (tested) the model loses its anchor and overshoots.
+  AU_PQ_NM_CYC = AU_PQ_NM_CYC(-1) + 100*diff(log(AU_PQ_NM)) - au_piss_au - AU_PITAR_DEV;
 
   // [A2a] production's pQ_level_nm AS A LEVEL ON THIS FAMILY'S BASE. Same difference as [A1],
   // WITHOUT the de-drifting: production's pQ_level_nm trends at pi_ss_au, and so must this,
@@ -1519,7 +1526,7 @@ model;
   // au_pac.mod:3060  p_M_ne_level = p_M_ne_level(-1) + (pi_m_ne - pibar_au) + pi_ss_au.
   // The same family, sign and trending offset as AU_P_IB_L / AU_P_M_L above. RESIDUAL-FREE.
   [name='AU_P_M_NE_L']
-  AU_P_M_NE_L = AU_P_M_NE_L(-1) + (AU_PI_M_NE - AU_PIBAR) + au_piss_au;
+  AU_P_M_NE_L = AU_P_M_NE_L(-1) + (AU_PI_M_NE - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
 
   // au_pac.mod:3046  p_M_e_star_level = pQ_level_nm + beta0_pm_e*(p_fuel_aud_level - pQ_level_nm_cyc).
   // The ENERGY twin of AU_P_M_NE_STAR_L, on fuel-in-AUD instead of the commodity basket.
@@ -1541,7 +1548,7 @@ model;
 
   // au_pac.mod:3049  p_M_e_level = p_M_e_level(-1) + (pi_m_e - pibar_au) + pi_ss_au.
   [name='AU_P_M_E_L']
-  AU_P_M_E_L = AU_P_M_E_L(-1) + (AU_PI_M_E - AU_PIBAR) + au_piss_au;
+  AU_P_M_E_L = AU_P_M_E_L(-1) + (AU_PI_M_E - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
 
   // ======================================================================
   // ⭑⭑⭑ STAGE 1 — THE MINING VA DEFLATOR (2026-09-02). au_pac.mod:2453, :2405.
@@ -1615,7 +1622,7 @@ model;
               + au_en_ecm*(AU_P_EN_STAR_L(-1) - AU_P_EN_L(-1));
 
   [name='AU_P_EN_L']
-  AU_P_EN_L = AU_P_EN_L(-1) + (AU_PI_AU_EN - AU_PIBAR) + au_piss_au;
+  AU_P_EN_L = AU_P_EN_L(-1) + (AU_PI_AU_EN - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
 
   // ---- FOOD. :3290, :3296, :3293. Its star reads OIL-in-AUD, which [E0] above supplies.
   [name='AU_P_FOOD_STAR_L']
@@ -1628,7 +1635,7 @@ model;
                 + au_food_ecm*(AU_P_FOOD_STAR_L(-1) - AU_P_FOOD_L(-1));
 
   [name='AU_P_FOOD_L']
-  AU_P_FOOD_L = AU_P_FOOD_L(-1) + (AU_PI_AU_FOOD - AU_PIBAR) + au_piss_au;
+  AU_P_FOOD_L = AU_P_FOOD_L(-1) + (AU_PI_AU_FOOD - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
 
   // ======================================================================
   // ⭑⭑⭑ STAGE 3a — THE pi_au AGGREGATE (2026-09-02). Prereg PREREG_CPI_AGGREGATE.md.
@@ -1645,16 +1652,18 @@ model;
   // AU_TAU_GST_GAP are already PERCENT and take none. §8.6: the LHS is bare, the 100* is on
   // the right.
   //
-  // ⛔ THE b_ECM_pc CPI-LEVEL LEG IS DELIBERATELY ABSENT, and that is scope, not oversight:
-  // §1.-268 built it (with p_C_star_level / p_C_level), measured it and REVERTED on kill
-  // clause 3. This equation reproduces THE TWIN'S EXISTING LAW, so the stage is a restructure
-  // and not a re-litigation. The row stays PARTIAL with the missing leg named.
+  // ⭐ ROW N3.3 (2026-09-21, register §1.-494): THE b_ECM_pc CPI-LEVEL LEG IS PRESENT. §1.-268 built it and reverted it on a
+  // production-parity kill clause; under the dd-form charter (§1.-451) the feature it supplies is EXACT-tier: without a level anchor a
+  // permanent inflation-target change leaves the consumer price level 2.67 % above every other deflator and dwelling investment +0.47 %.
+  // The star level is the integral of THIS equation's own rate law (composite AU_P_M_L, as AU_PI_M is read above); au_pc_lvl0 is the
+  // gap's launch value, so the leg is zero at launch.
   [name='AU_PI_C']
   AU_PI_C = au_pc_rho*AU_PI_C(-1)
           + (1 - au_pc_rho)*( (1 - au_pc_omega)*( au_pc_w_nm*100*diff(log(AU_PQ_NM))
                                                 + au_pc_w_nmk*AU_PI_G )
                               + au_pc_omega*AU_PI_M )
           + au_pc_gst*AU_TAU_GST_GAP
+          + au_b_ecm_pc*( (1 - au_pc_omega)*AU_P_QNM_L(-1) + au_pc_omega*AU_P_M_L(-1) - AU_P_C_L(-1) - au_pc_lvl0 )
           + res_AU_PI_C;
 
   // au_pac.mod:3314 -- pi_au_core = pi_c + eps_pi. A pure identity plus production's own shock.
@@ -1819,7 +1828,7 @@ model;
   // The government-deflator LEVEL accumulator -- the same family, sign and trending offset as
   // AU_P_IB_L and AU_P_M_L above, with pi_g in place of pi_ib / pi_m. Residual-free.
   [name='AU_P_QG_L']
-  AU_P_QG_L = AU_P_QG_L(-1) + (AU_PI_G - AU_PIBAR) + au_piss_au;
+  AU_P_QG_L = AU_P_QG_L(-1) + (AU_PI_G - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
 
   // [G4] au_pac.mod:2921  ln_GN = ln_G + p_Qg_level/100. Nominal government consumption.
   // ⚠ Same LEVEL-BASE disclosure as [F]: AU_G is an ACTUAL level in $bn (build_dbase.m:328)

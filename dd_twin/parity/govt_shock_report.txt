@@ -1,5 +1,5 @@
 dd-twin PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (twin-R0 vs certified ll R0)
-run stamp: 2026-09-20 15:30:45
+run stamp: 2026-09-21 13:31:38
 
 CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   yhat_au    peak  +0.5820 @Q5
@@ -8,24 +8,24 @@ CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   ln_N       peak  +0.2740 @Q7
   pi_au      peak  -0.0039 @Q14
 
-shock: +1pp of GDP on government consumption = 0.0433 in log(G) at Q1
-       (government share of GDP at the launch point 2026Q1 = 0.2309, DERIVED)
+shock: +1pp of GDP on government consumption = 0.0441 in log(G) at Q1
+       (government share of GDP at the launch point 2026Q1 = 0.2266, DERIVED)
 horizon: 60 quarters from 2026Q1
 
 TWIN R0:
   leg        twin peak              certified peak         sign match
-  yhat_au    +3.182394 @Q5         +0.5820 @Q5        true
-  ln_C       -1.155314 @Q11        -0.3590 @Q13       true
-  ln_IB      -1.643862 @Q13        -0.4180 @Q14       true
-  ln_N       -0.523961 @Q14        +0.2740 @Q7        false
+  yhat_au    +3.093974 @Q5         +0.5820 @Q5        true
+  ln_C       -1.142522 @Q23        -0.3590 @Q13       true
+  ln_IB      -4.667061 @Q15        -0.4180 @Q14       true
+  ln_N       +2.362649 @Q10        +0.2740 @Q7        true
    ⚠ SIGN NOT SCORED: certified peak -0.0039 is below the harness floor 1e-02 — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)
-  pi_au      -0.073010 @Q14        -0.0039 @Q14       true
+  pi_au      -0.248337 @Q20        -0.0039 @Q14       true
 
 WALL G1 GDP RISES on a government spending increase : true
 WALL G2 the impact response satisfies the demand identity EXACTLY:
-        dY 6.602691 vs dC 0.089375 + dIB 0.000000 + dIH 0.076421 + dX -0.050249 - dM 0.634889 + dG 7.122035
-        |residual| = 8.466e-07 : true
-        impact multiplier dY/dG = 0.9271
+        dY 6.687491 vs dC 0.089009 + dIB 0.000000 + dIH 0.084507 + dX -0.052157 - dM 0.640681 + dG 7.206814
+        |residual| = 9.353e-07 : true
+        impact multiplier dY/dG = 0.9279
 
 --- ATTRIBUTION ---
 THE CROWDING-OUT LEGS ARE EXPECTED TO MISS ON SIGN, and it was written down before
@@ -42,21 +42,12 @@ freely estimated coefficients that come out close to production's (rho 0.9616 vs
 still miss.
 
 WHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:
-  policy rate  AU_I_GAP   peak -0.049130 %/q @Q19
-  long rate    AU_I10Y_GAP peak -0.000074 %/q @Q17
-  unemployment AU_U_GAP   peak +0.483062 pp  @Q13
-The rule REACTS: unemployment RISES and the policy rate FALLS. ⭑ DERIVED from the three
+  policy rate  AU_I_GAP   peak +0.346492 %/q @Q15
+  long rate    AU_I10Y_GAP peak -0.000269 %/q @Q24
+  unemployment AU_U_GAP   peak -1.946780 pp  @Q9
+The rule REACTS: unemployment FALLS and the policy rate RISES. ⭑ DERIVED from the three
 numbers above, never asserted — this sentence was hardcoded until M6 STAGE 3 and
 gate G4 falsified it while the numbers themselves stayed correct.
-⛔⛔ AND THE UNEMPLOYMENT SIGN IS WRONG AGAINST THE CERTIFICATE, which has a
-SPENDING INCREASE LOWERING unemployment. This is M6 STAGE 3's headline cost and it
-is NAMED, not absorbed: the twin's AU_U_GAP is now production's identity in the
-EMPLOYMENT gap (au_pac.mod:2684), and production determines that gap at :2196 as a
-FOUR-SECTOR composite whose NON-MARKET leg ln_N_nmk carries share_n_nmk = 0.31 —
-the very sector government spending drives. The twin's single aggregate employment
-host has no non-market leg at all, so spending cannot reach employment the way
-production's does. ⇒ BLOCKED ON STAGE 8 (gate G12, the quasi-industries), and the
-coverage pin records it as ln_n_level | AU_N_LEVEL | SUBST.
 The reaction is not enough to overturn the direct demand boost:
 consumption's only rate channel is the kind-ll AU_I_GAP component of its target at
 au_c_tw_i, and business investment's is AU_RKB_GAP through the long rate, both small

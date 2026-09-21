@@ -164,12 +164,22 @@ if cacheOn
     end
     fprintf('pf_exhibit_setup: CACHE MISS %s (T=%d) -- computing step 5\n', ckey(1:16), T);
 end
-[S.ooT0, S.dT0] = pf_solve_ramp(T, S.a, struct('tolmode','relative','auxinit',true));
+% ⭐ ROW N1.6c (2026-09-20, register §1.-490): PF_SEED_ACCEPT_RELRES -- OPT-IN, the seed ramps judge a rung on the CORRECTNESS wall, exactly as
+% ROW N1.2b (§1.-458) already does for pf_uref_twin's reference ramp. UNSET => this call is byte-identical to before. MEASURED NEED: under
+% twin_baseline's 'rebase' mode with the demand-gap accumulator centred, the seed "did not converge" with its last rungs at residuals of
+% ~1e-10..1e-11 -- N1.2b's pathology (pf_solve_pereq's stall rule labelling a CORRECT rung non-converged), not a wrong solution.
+% ⛔ NOTHING IS WIDENED: the value is the SAME 1e-10 wall every exhibit gates d.relres on; maxit and dynatol are untouched.
+seedopt = struct('tolmode','relative','auxinit',true,'accept_relres',1e-10);   % ROW N1.6d: DEFAULT ON, as N1.2b made it for pf_uref_twin's ramp
+if ~isempty(getenv('PF_SEED_ACCEPT_RELRES')), seedopt.accept_relres = str2double(getenv('PF_SEED_ACCEPT_RELRES')); end
+if strcmp(getenv('PF_SEED_ACCEPT_RELRES'), 'off'), seedopt = rmfield(seedopt, 'accept_relres'); end   % the pre-N1.6d behaviour, for a control
+[S.ooT0, S.dT0] = pf_solve_ramp(T, S.a, seedopt);
+fprintf('pf_exhibit_setup: T seed ok=%d relres=%.3e%s\n', S.dT0.ok, S.dT0.relres, ternary_pes(isfield(S.dT0,'rampfail'), ' RAMPFAIL', ''));
 assert(S.dT0.ok, 'pf_exhibit_setup: the seed solve for the terminal condition did not converge');
 % ⚠ the fp's 2T seed must itself be RAMPED: a single 200-quarter grow-continuation
 % (T -> 2T) is too far under trend-ON (measured — the fp's first solve failed on it;
 % the same path chained in <=100-quarter steps solves in 8 iterations per rung).
-[oo2Tseed, d2Tseed] = pf_solve_ramp(2*T, S.a, struct('tolmode','relative','auxinit',true));
+[oo2Tseed, d2Tseed] = pf_solve_ramp(2*T, S.a, seedopt);
+fprintf('pf_exhibit_setup: 2T seed ok=%d relres=%.3e\n', d2Tseed.ok, d2Tseed.relres);
 assert(d2Tseed.ok, 'pf_exhibit_setup: the 2T ramp seed did not converge');
 pstarOpt = struct('tolmode','relative','auxinit',true, 'guess', oo2Tseed.endo_simul);
 [S.oo2T0, S.d2T0, S.fpPS] = pf_solve_fp(2*T, S.a, pstarOpt, S.binfo, 1e-4, 40);
@@ -181,4 +191,8 @@ if cacheOn
     save(cfile, 'ooT0', 'dT0', 'oo2T0', 'd2T0', 'fpPS', '-v7.3');
     fprintf('pf_exhibit_setup: CACHE STORED %s\n', ckey(1:16));
 end
+end
+
+function s = ternary_pes(c, a, b)
+if c, s = a; else, s = b; end
 end

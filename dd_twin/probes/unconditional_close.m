@@ -6,12 +6,24 @@ assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'unconditional_close: CWD 
 root = fileparts(pwd); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 global M_ options_ %#ok<NUSED>
 T = 400; if ~isempty(getenv('UC_T')), T = str2double(getenv('UC_T')); end
-NIT = 8; if ~isempty(getenv('UC_ITERS')), NIT = str2double(getenv('UC_ITERS')); end
-rep = fullfile(root,'probes','unconditional_close_report.txt'); fid = fopen(rep,'w'); c = onCleanup(@() fclose(fid));
+NIT = 14; if ~isempty(getenv('UC_ITERS')), NIT = str2double(getenv('UC_ITERS')); end
+ucset = getenv('UC_SET'); ucdry = strcmp(getenv('UC_DRY'),'1') || ~isempty(ucset);   % see the UC_SET note below
+repname = 'unconditional_close_report.txt'; if ucdry, repname = 'unconditional_close_report_DRY.txt'; end
+rep = fullfile(root,'probes',repname); fid = fopen(rep,'w'); c = onCleanup(@() fclose(fid));
 dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
+% UC_SET='name=value,...' : POST-COMPILE parameter switches (DIAGNOSTIC). UC_DRY=1 (forced when UC_SET is given): the calibration file is NOT
+% written and the report goes to unconditional_close_report_DRY.txt -- a diagnostic pass must never replace the calibration of record.
+if ~isempty(ucset)
+    kv = regexp(strsplit(ucset, ','), '^\s*(\w+)\s*=\s*([-+0-9.eE]+)\s*$', 'tokens', 'once');
+    for q = 1:numel(kv), assert(~isempty(kv{q}), 'UC_SET: bad token'); ipq = find(strcmp(M_.param_names, kv{q}{1}), 1); assert(~isempty(ipq), 'UC_SET: %s is not a parameter', kv{q}{1}); M_.params(ipq) = str2double(kv{q}{2}); end
+end
+if ucdry, fprintf(fid,'DRY PASS -- calibration file NOT written. UC_SET=[%s]\n', ucset); end
 P0 = M_.params;   % TWIN_REBASE_NMDEM shifts a parameter of the in-memory model: restore it before every pass, or the shifts COMPOUND
-setenv('TWIN_RES_CARRY','rebase'); setenv('TWIN_REBASE_YGAP','1'); setenv('TWIN_REBASE_NMDEM','1');
+setenv('TWIN_RES_CARRY','rebase'); setenv('TWIN_REBASE_YGAP','1');
+% UC_NMDEM=1 re-centres the demand-gap accumulator at LAUNCH (R0 only -- it breaks the MCE terminal seed, §1.-489). Leave it unset on a
+% model built with DD_TWIN_NMDEM_NORM=launch (ROW N1.6c), where the accumulator is already centred at the DATA stage.
+if strcmp(getenv('UC_NMDEM'),'1'), setenv('TWIN_REBASE_NMDEM','1'); else, setenv('TWIN_REBASE_NMDEM',''); end
 yup = 0; nadd = 0;
 fprintf(fid,'unconditional_close | %s | T=%d | window=[%s]\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), T, getenv('TWIN_REBASE_WINDOW'));
 fprintf(fid,'%4s %12s %12s | %12s %12s %12s %12s %12s %12s\n','it','YUP','NADD','Y_GAP(T)%','U_GAP(T)pp','I_GAP(T)','PI_GAP(T)','S_GAP(T)','H_GAP(T)%');
@@ -26,6 +38,16 @@ for it = 0:NIT
     if abs(100*yg(end)) < 0.005 && abs(ug(end)) < 0.005, break, end
     yup  = yup  - yg(end);            % a negative terminal gap raises every real demand target
     nadd = nadd + 1.5*ug(end)/100;    % u = -100*N_LEVEL/(1-G), G = -0.5 (§1.-486): a negative u-gap lowers the employment target
+end
+% ROW N1.6d: WRITE the calibration twin_baseline READS, stamped with the hash of the model it was made on (never typed anywhere).
+if ~ucdry
+mdc = java.security.MessageDigest.getInstance('MD5'); fidm = fopen(fullfile(pwd,'consumption_joint.mod'),'r'); mdc.update(fread(fidm, Inf, '*uint8')); fclose(fidm);
+fcal = fopen(fullfile(root,'parity','rebase_calibration.txt'),'w');
+fprintf(fcal,'# dd_twin/parity/rebase_calibration.txt -- WRITTEN by dd_twin/probes/unconditional_close.m, READ by twin_baseline (res_carry=rebase). NEVER hand-edit.\n');
+fprintf(fcal,'# The two steady-state-consistency scalars that make the NO-SHOCK solve END at AU_Y_GAP = 0 and AU_U_GAP = 0 (register 1.-489 / 1.-492).\n');
+fprintf(fcal,'YUP=%.12g\nNADD=%.12g\nmodel_md5=%s\nT=%d\npasses=%d\nterminal_Y_GAP_pct=%+.6f\nterminal_U_GAP_pp=%+.6f\nstamp=%s\n', ...
+        yup, nadd, sprintf('%02x', typecast(mdc.digest(), 'uint8')), T, it, 100*yg(end), ug(end), char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+fclose(fcal);
 end
 fprintf(fid,'\nCALIBRATED: TWIN_REBASE_YUP=%.10g TWIN_REBASE_NADD=%.10g  (with TWIN_RES_CARRY=rebase TWIN_REBASE_YGAP=1 TWIN_REBASE_NMDEM=1)\n', yup, nadd);
 fprintf(fid,'\n=== the closed no-shock path: every gap-like object at Q1 / Q20 / Q100 / Q200 / Q%d ===\n', T);

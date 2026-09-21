@@ -23,5 +23,8 @@ inputs_for_aggregate = {fullfile(root, 'simulation', 'estimation', 'consumption'
 aggregate(fullfile(root, 'model', 'consumption_joint.mod'), {'stochastic,json=compute'}, ...
     fullfile(root, 'model'), inputs_for_aggregate{:});
 
+% ROW N1.12: production's DEMAND leg in the employment target (the SHARED implementation -- build_joint_pf.m aggregates independently and calls it too).
+nleg = getenv('DD_TWIN_NLEG'); if isempty(nleg), nleg = 'ygap'; end   % ROW N1.13 (register 1.-493): DEFAULT 'ygap' = the LEVEL output gap AU_Y_GAP(-1); 'demand' = N1.12's raw accumulator (control)
+apply_live_n_target(fullfile(root, 'model', 'consumption_joint.mod'), root, nleg);
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime')
 fprintf('build_joint: consumption_joint compiled (%d endo, %d exo)\n', M_.endo_nbr, M_.exo_nbr);

@@ -138,3 +138,6 @@ PORTED   au_w_qn_m   # = production w_qn_m (au_pac.mod), READ via pprod, asserte
 # never typed. financial.mod carries placeholders that financial.m overwrites on every build.
 PORTED   au_nfa_reval   # production's nfa_reval, the valuation term of au_pac.mod:2938; set from pprod('nfa_reval')
 PORTED   au_s_nfa       # = (1-rho_s)*alpha_s_nfa, ONE constant built from production's own two (au_pac.mod:2878)
+# ROW N3.3 (2026-09-21, register 1.-494): the CPI-LEVEL error correction in AU_PI_C.
+PORTED   au_b_ecm_pc    # production's b_ECM_pc (au_pac.mod:3063), READ by prices.m through port_pc and guarded by control PQ1-E
+DERIVED  au_pc_lvl0     # the launch value of the CPI level gap (1-omega)*AU_P_QNM_L + omega*AU_P_M_L - AU_P_C_L, computed by prices.m from its OWN series; a declared normalisation, never typed

@@ -262,7 +262,16 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 %     §1.-115's lesson is why the two were never predicted to move together.
 % SO: the shipped configuration works, ONE named neighbour now works, and the per-run
 % fixed-point route at T = 200 still does not. Rules DECISION_RULE_P26/P27.md.
-res_carry = 'hosts';
+res_carry = 'rebase';
+% ⚖⭐⭐⭐ ROW N1.6d (2026-09-21, register §1.-492; PROVISIONAL, principal-visible): THE DEFAULT IS NOW 'rebase', THE CLOSED BASELINE.
+% [superseded] 'hosts' (ruled §1.-118/§1.-120, DECISION_RULE_H), still available as TWIN_RES_CARRY=hosts / opts.res_carry='hosts'.
+% THE PRINCIPAL'S DIRECTION, 2026-09-20/21: two properties must hold -- the unconditional solve closes gaps, and a permanent productivity
+% shock functions properly in every regime -- "in both cases". MEASURED, they are COUPLED: a labour market that responds to demand
+% (production's own employment target, au_pac.mod:2199) cannot sit on a baseline that holds a -4.7 % demand gap FOR EVER -- with the
+% demand leg wired in, 'hosts' parks the u-gap at +2.16 pp and the policy rate at -5.4 pp (annual). 'hosts' carries host RESIDUALS, which
+% park a level at target + r/ecm -- unrelated to today's ratio -- and carries them on the cyclical hosts too (its u-gap -0.98 pp, FX gap +33 %).
+% 'rebase' re-bases each real demand TARGET at its launch-window distance, removes the launch output gap uniformly, carries NOTHING on the
+% cyclical/nominal hosts, and takes two steady-state-consistency scalars CALIBRATED so the no-shock solve ENDS at zero gaps.
 % ⭐ TWIN_RES_CARRY (2026-09-18, the principal's minimal check): a DIAGNOSTIC override, read HERE so every
 % caller -- R0, HY, and pf_exhibit_setup's MCE baseline (which calls twin_baseline(2*T) "at WHATEVER
 % twin_baseline's defaults now are") -- picks it up without threading opts through call sites. UNSET =>
@@ -344,16 +353,18 @@ if strcmp(res_carry, 'rebase')
     % to POTENTIAL rather than to launch GDP. Without it the composition is frozen at launch ratios and AU_Y_GAP simply stays at its
     % launch value for ever -- nothing in the model closes a LEVEL output gap (§1.-487: every stabiliser is proportional).
     ybar = 0;
-    if strcmp(getenv('TWIN_REBASE_YGAP'), '1'), ybar = mean(dbase_full{'AU_Y_GAP'}(wfirst:last).data); end
+    if ~strcmp(getenv('TWIN_REBASE_YGAP'), '0'), ybar = mean(dbase_full{'AU_Y_GAP'}(wfirst:last).data); end   % ROW N1.6d: ON by default; '0' disables
     % TWIN_REBASE_NMDEM=1: re-centre the demand-gap accumulator at launch. AU_YHAT_NM_DEM launches at an ARBITRARY level (-3.8 %; its
     % history "trends -10.85 pp", §1.-188) yet is read as a GAP by employment, prices, imports and the dwelling/non-market gaps.
     % ⭐ DONE ON THE LAUNCH STATE, NOT ON A PARAMETER. A first draft shifted au_yhat_nmdem_const in the in-memory model; MEASURED, it closed
     % R0 and left MCE/HY with AU_YHAT_NM_DEM at -2.6 % and the u-gap at -0.18 pp -- pf_exhibit_setup calls this function on the BASE model
     % and THEN compiles the MCE variant from file, so an in-memory parameter never reaches the forward regimes. AU_Q_NM_DEM_L is the
     % ACCUMULATOR (it reads its own lag), so shifting its history by a constant shifts the whole projection, in every regime, through init.
-    % ⛔ MEASURED LIMIT (register §1.-489): with this shift ON, R0 calibrates and closes, but pf_exhibit_setup's TERMINAL SEED DOES NOT CONVERGE in MCE
-    % (MINI_UCLOSE2) -- a +3.8 % jump in a state the forward model prices at launch is outside the ramp's basin. The durable fix is a DEFINED
-    % launch level for the accumulator at the DATA stage (build_dbase), not a jump at launch. Leave it OFF for any forward-regime run.
+    % ⚠ SUPERSEDED BY ROW N1.6c (register §1.-490): the accumulator is now centred at the DATA stage (build_dbase, DD_TWIN_NMDEM_NORM default
+    % 'launch'), so this launch-time shift is NOT NEEDED and should stay OFF. ⛔ AND I WITHDRAW THE EXPLANATION I FIRST WROTE HERE. When this
+    % shift was ON, pf_exhibit_setup's terminal seed refused in MCE and I recorded that a +3.8 % jump was "outside the ramp's basin". THAT WAS
+    % NEVER TESTED. The identical refusal then appeared with the accumulator centred at the data stage and NO launch shift at all, and it was
+    % ROW N1.2b's stall-rule mislabel: with PF_SEED_ACCEPT_RELRES=1e-10 the seed is accepted at relres 2.0e-14, a correct solve.
     nmshift = 0;
     if strcmp(getenv('TWIN_REBASE_NMDEM'), '1')
         nm0 = mean(dbase_full{'AU_YHAT_NM_DEM'}(wfirst:last).data); nmshift = -nm0 + ybar;
@@ -364,8 +375,27 @@ if strcmp(res_carry, 'rebase')
     % investment falls ~11 % in 20 q as the commodity gap closes, dwellings and non-mining capital correct -- so targets rebased AT launch
     % cannot sum to potential in the long run, and NOTHING in the model closes a LEVEL output gap (every stabiliser is proportional, §1.-487).
     % YUP raises every real demand target uniformly (log points); NADD is an add-factor on the employment target's own residual.
-    yup = 0; if ~isempty(getenv('TWIN_REBASE_YUP')), yup = str2double(getenv('TWIN_REBASE_YUP')); end
-    nadd = 0; if ~isempty(getenv('TWIN_REBASE_NADD')), nadd = str2double(getenv('TWIN_REBASE_NADD')); end
+    % ⭐ ROW N1.6d: the two scalars are READ, NEVER TYPED -- from dd_twin/parity/rebase_calibration.txt, which unconditional_close.m WRITES
+    % with the hash of the model it calibrated on. The environment wins when set (that is how unconditional_close itself iterates).
+    % ⚠ STALENESS IS THIS PROJECT'S DOMINANT FAILURE MODE: a calibration made on a DIFFERENT model is reported LOUDLY on every call. It is a
+    % warning, not an error, because every row moves the model and stale scalars cost only exactness of closure, never correctness of a
+    % DIFFERENCED experiment; dd_twin/aux/check_rebase_calibration.py makes it a guard.
+    yup = 0; nadd = 0; calsrc = 'none (no calibration file: the closed baseline will NOT close exactly)';
+    calf = fullfile(root, 'parity', 'rebase_calibration.txt');
+    if isfile(calf)
+        ctx = fileread(calf);
+        ty = regexp(ctx, 'YUP=([-+0-9.eE]+)', 'tokens', 'once'); tn = regexp(ctx, 'NADD=([-+0-9.eE]+)', 'tokens', 'once');
+        th = regexp(ctx, 'model_md5=([0-9a-f]+)', 'tokens', 'once');
+        assert(~isempty(ty) && ~isempty(tn) && ~isempty(th), 'twin_baseline rebase: %s is malformed', calf);
+        yup = str2double(ty{1}); nadd = str2double(tn{1});
+        mdc = java.security.MessageDigest.getInstance('MD5'); fidm = fopen(fullfile(root, 'model', 'consumption_joint.mod'), 'r');
+        mdc.update(fread(fidm, Inf, '*uint8')); fclose(fidm); hnow = sprintf('%02x', typecast(mdc.digest(), 'uint8'));
+        if strcmp(hnow, th{1}), calsrc = 'rebase_calibration.txt (model hash MATCHES)';
+        else, calsrc = 'rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run dd_twin/probes/unconditional_close.m'; end
+    end
+    if ~isempty(getenv('TWIN_REBASE_YUP')),  yup  = str2double(getenv('TWIN_REBASE_YUP'));  calsrc = 'environment'; end
+    if ~isempty(getenv('TWIN_REBASE_NADD')), nadd = str2double(getenv('TWIN_REBASE_NADD')); calsrc = 'environment'; end
+    fprintf('twin_baseline rebase: scalars from %s\n', calsrc);
     assert(isfinite(yup) && isfinite(nadd), 'twin_baseline rebase: TWIN_REBASE_YUP / TWIN_REBASE_NADD must be numeric');
     ybar = ybar - yup;
     if nadd ~= 0
@@ -380,6 +410,28 @@ if strcmp(res_carry, 'rebase')
         if ~isempty(RB{k,6}), tgt = tgt + M_.params(strcmp(M_.param_names, RB{k,6})); end
         D = mean(log(dbase_full{RB{k,2}}(wfirst:last).data) - tgt);
         assert(isfinite(D), 'twin_baseline rebase: no finite launch-window distance for %s', RB{k,2});
+        % ⭐ ROW N1.6f (2026-09-21, register §1.-492): STOCK-FLOW-CONSISTENT REBASE for the hosts that accumulate an explicit stock.
+        % MEASURED: at launch non-mining investment is 84.7 against a balanced-growth flow of (delta+g)/(1+g)*K = 68.5 -- 24 % ABOVE it, an
+        % investment boom in the launch data. Rebasing the FLOW target at the recent mean then contradicts Tobin's Q, which is normalised to
+        % the LAUNCH STOCK: two anchors for one stock, and the model rests between them with AU_Q_GAP parked at -0.055 pushing investment
+        % below its own target for ever (-13 % against potential) -- which is also what drives non-mining potential away from aggregate
+        % potential and keeps AU_YHAT_NM_DEM and AU_Y_GAP 0.65 % apart. Theory derives the flow target FROM the stock (FR-BDF builds its
+        % investment target from desired capital): on a balanced growth path K = I + (1-delta)*K(-1) gives I = (delta+g)/(1+g)*K.
+        % So for these hosts D is set so the target AT LAUNCH equals that flow for the LAUNCH stock; delta and g are READ from the model.
+        % ⛔ MEASURED AND REJECTED AS A DEFAULT (same session): it drops investment 21 % AT LAUNCH, which is a launch RECESSION (u-gap +0.58 pp at
+        % Q20, policy rate -2.4 pp annual), leaves AU_Q_GAP parked on the OTHER side (+0.095) and the demand gap at +1.5 %. The diagnosis of two
+        % conflicting anchors stands; this resolution of it does not. Kept as an OPT-IN (TWIN_REBASE_STOCKFLOW=1) so the measurement is repeatable.
+        SF = {'AU_IB_NM','AU_KB_NM','au_delta_k'; 'AU_IH','AU_KH','au_delta_h'};
+        isf = find(strcmp(SF(:,1), RB{k,2}), 1);
+        if ~isempty(isf) && strcmp(getenv('TWIN_REBASE_STOCKFLOW'), '1')   % ⛔ OPT-IN, OFF BY DEFAULT -- see the measured note below
+            dlt = M_.params(strcmp(M_.param_names, SF{isf,3})); gq = M_.params(strcmp(M_.param_names, 'au_g_y'))/100;
+            assert(isscalar(dlt) && isscalar(gq), 'twin_baseline rebase: %s / au_g_y not compiled', SF{isf,3});
+            Klast = dbase_full{SF{isf,2}}(last).data; Tlast = dbase_full{RB{k,3}}(last).data;
+            Dsf = log((dlt + gq)/(1 + gq)*Klast) - Tlast;
+            fprintf('  %-14s STOCK-FLOW: launch stock %s = %.2f -> balanced-growth flow %.3f (actual %.3f); D %+8.4f replaces the window mean %+8.4f\n', ...
+                    RB{k,2}, SF{isf,2}, Klast, (dlt+gq)/(1+gq)*Klast, dbase_full{RB{k,2}}(last).data, Dsf, D);
+            D = Dsf;
+        end
         D = D - ybar;   % the uniform cyclical removal (0 unless TWIN_REBASE_YGAP=1)
         if strcmp(RB{k,4}, 'T'), af = D; else, af = M_.params(strcmp(M_.param_names, RB{k,5})) * D; end
         X0(:, jr) = X0(:, jr) + af * (res_decay .^ (1:T)');
@@ -734,6 +786,18 @@ if opts.trend
         end
         gder.(TRENDS{k}) = g;
         X0(:, j) = Xterm(last).data(j) + g * (1:T)';
+    end
+    % ⭐⭐⭐ ROW N1.6e (2026-09-21, register §1.-492): THE POPULATION LEVEL GROWS ON THE PROJECTION. AU_POP_L was NOT in the list above, so it was
+    % held FLAT while AU_NSUP_L and AU_LSUP_L (heads and hours of the same people) kept growing -- history 0.39 %/q, the last 12 q 0.55, the
+    % projection 0.00. It has exactly TWO readers and both were hit: AU_HD_GAP = rho*HD(-1) + diff(AU_POP_L) - au_g_pop/100 - (...) read "no
+    % population growth against a 0.35 %/q norm" FOR EVER, and parked at -(au_g_pop/100)/(1-au_rho_hd) = -0.0035/0.286 = -1.22 % -- MEASURED
+    % -1.23 % -- which parks the house-price gap at -6 % and the wealth gap at -6 %; and the dwelling-investment host reads
+    % au_ih_pop*diff(AU_POP_L) RAW, a permanent negative push. ⭐ THE RATE IS THE MODEL'S OWN COMPILED DE-DRIFT, au_g_pop, READ never typed --
+    % N1.0b / R69's lesson: a projection drift that differs from the equation's de-drift IS a parked gap, by construction.
+    jpop = find(strcmp(exon, 'AU_POP_L'), 1); igp = find(strcmp(M_.param_names, 'au_g_pop'), 1);
+    if ~isempty(jpop) && ~isempty(igp)
+        gder.AU_POP_L = M_.params(igp)/100;
+        X0(:, jpop) = Xterm(last).data(jpop) + gder.AU_POP_L * (1:T)';
     end
     % ⭐⭐⭐ ROW N1.0b / R69 (register §1.-464/-465) — BUILD TIME AND BASELINE TIME CANNOT DIVERGE,
     % AND NOTHING USED TO CHECK IT. The compiled `au_g_*` are set by the block builders from

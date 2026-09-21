@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""CHECK RC -- the closed baseline's calibration is FRESH (ROW N1.6d, register 1.-492).
+
+twin_baseline's default convention ('rebase') READS two steady-state-consistency scalars from dd_twin/parity/rebase_calibration.txt, which
+dd_twin/probes/unconditional_close.m WRITES together with the MD5 of the consumption_joint.mod it calibrated on. The scalars are what make the
+no-shock solve END at AU_Y_GAP = 0 and AU_U_GAP = 0. A calibration made on a DIFFERENT model still runs -- a differenced experiment does not
+care -- but the unconditional solve then closes only approximately, and nothing else would say so. Staleness is this project's dominant failure
+mode; this makes it a guard.
+
+  S1  the file exists and parses (YUP, NADD, model_md5, terminal gaps)
+  S2  model_md5 == md5(dd_twin/model/consumption_joint.mod)          -- FRESH
+  S3  the calibration CONVERGED: |terminal AU_Y_GAP| <= 0.01 %  and  |terminal AU_U_GAP| <= 0.01 pp
+Fix for S2/S3:  matlab -batch "...; cd dd_twin/model; unconditional_close"   (seconds a pass on the backward model), or zsh dd_twin/run_unconditional.sh
+MATLAB-free. Exit 0 PASS, 1 FAIL.
+"""
+import hashlib, os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+cal = os.path.join(ROOT, 'dd_twin', 'parity', 'rebase_calibration.txt'); mod = os.path.join(ROOT, 'dd_twin', 'model', 'consumption_joint.mod')
+fails = []
+if not os.path.isfile(cal):
+    print('CHECK RC: FAIL -- %s is missing; the closed baseline will not close. Run dd_twin/probes/unconditional_close.m' % os.path.relpath(cal, ROOT)); sys.exit(1)
+txt = open(cal, encoding='utf-8').read()
+def get(k):
+    m = re.search(r'^%s=(.+)$' % re.escape(k), txt, re.M); return m.group(1).strip() if m else None
+vals = {k: get(k) for k in ('YUP', 'NADD', 'model_md5', 'terminal_Y_GAP_pct', 'terminal_U_GAP_pp', 'stamp')}
+for k, v in vals.items():
+    if v is None: fails.append('S1 %s missing from the calibration file' % k)
+if not fails:
+    now = hashlib.md5(open(mod, 'rb').read()).hexdigest()
+    if now != vals['model_md5']:
+        fails.append('S2 STALE: calibrated on model %s, the live consumption_joint.mod is %s' % (vals['model_md5'][:12], now[:12]))
+    y, u = abs(float(vals['terminal_Y_GAP_pct'])), abs(float(vals['terminal_U_GAP_pp']))
+    if y > 0.01 or u > 0.01:
+        fails.append('S3 NOT CONVERGED: terminal AU_Y_GAP %s %%, AU_U_GAP %s pp (bar 0.01 each)' % (vals['terminal_Y_GAP_pct'], vals['terminal_U_GAP_pp']))
+if fails:
+    for f in fails: print('  ! ' + f)
+    print('CHECK RC: FAIL (%d finding(s)) -- re-run dd_twin/probes/unconditional_close.m' % len(fails)); sys.exit(1)
+print('CHECK RC: PASS -- calibration fresh (model %s, %s): YUP %s, NADD %s; terminal AU_Y_GAP %s %%, AU_U_GAP %s pp'
+      % (vals['model_md5'][:12], vals['stamp'], vals['YUP'], vals['NADD'], vals['terminal_Y_GAP_pct'], vals['terminal_U_GAP_pp']))

@@ -1,0 +1,29 @@
+% build_joint — aggregate the cherrypicked block estimates + identities into the
+% twin's joint simulation model (dd_twin/model/consumption_joint.mod), then compile.
+% Runs with CWD = dd_twin/model/. The generated .mod is TRACKED (it carries the
+% estimates the parity record cites); its build dirs are gitignored.
+
+root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
+
+inputs_for_aggregate = {fullfile(root, 'simulation', 'estimation', 'consumption');
+                        fullfile(root, 'simulation', 'estimation', 'policy');
+                        fullfile(root, 'simulation', 'estimation', 'mining');
+                        fullfile(root, 'simulation', 'estimation', 'business_inv');
+                        fullfile(root, 'simulation', 'estimation', 'financial');
+                        fullfile(root, 'simulation', 'estimation', 'dwelling');
+                        fullfile(root, 'simulation', 'estimation', 'employment');
+                        fullfile(root, 'simulation', 'estimation', 'prices');
+                        fullfile(root, 'simulation', 'estimation', 'wages');
+                        fullfile(root, 'simulation', 'estimation', 'exports');
+                        fullfile(root, 'simulation', 'estimation', 'imports');
+                        fullfile(root, 'simulation', 'estimation', 'fiscal');
+                        fullfile(root, 'simulation', 'estimation', 'supply');
+                        fullfile(root, 'simulation', 'identities')};
+
+aggregate(fullfile(root, 'model', 'consumption_joint.mod'), {'stochastic,json=compute'}, ...
+    fullfile(root, 'model'), inputs_for_aggregate{:});
+
+% ROW N1.12: production's DEMAND leg in the employment target (the SHARED implementation -- build_joint_pf.m aggregates independently and calls it too).
+apply_live_n_target(fullfile(root, 'model', 'consumption_joint.mod'), root, 'demand');
+dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime')
+fprintf('build_joint: consumption_joint compiled (%d endo, %d exo)\n', M_.endo_nbr, M_.exo_nbr);

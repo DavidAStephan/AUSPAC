@@ -120,6 +120,7 @@ AU_WEALTH_GAP
 ;
 
 varexo
+AU_PITAR_DEV   // ROW N3.1: the inflation target's deviation from au_pi_ss, %/q -- IDENTICALLY ZERO in history and on every baseline
 AU_YSTAR_L
 res_AU_G
 res_AU_G_O
@@ -592,7 +593,7 @@ model;
   AU_W_F_GAP = au_rho_wealth_smooth*AU_W_F_GAP(-1) + AU_B_F;
 
   [name='AU_W_G_GAP']
-  AU_W_G_GAP = exp(-(au_g_y + au_pi_ss)/100)*AU_W_G_GAP(-1) + AU_B_G;
+  AU_W_G_GAP = exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100)*AU_W_G_GAP(-1) + AU_B_G;   // ROW N3.1: nominal growth at the TARGET
 
   [name='AU_W_H_GAP']
   AU_W_H_GAP = au_rho_wealth_smooth*AU_W_H_GAP(-1) + AU_B_H;
@@ -624,7 +625,7 @@ model;
   // "windfalls stay non-recycled" ruling). w_G_res replaces the 0.98 smoothing with the
   // same erosion factor as w_G, which is what keeps the superposition exact.
   [name='AU_W_G_RES']
-  AU_W_G_RES = exp(-(au_g_y + au_pi_ss)/100)*AU_W_G_RES(-1)
+  AU_W_G_RES = exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100)*AU_W_G_RES(-1)   // ROW N3.1
              - AU_TAU_G_RES
              + AU_REV_RES_GAP/100;
 
@@ -732,7 +733,7 @@ model;
   // i_lh, whose i_10y coefficient is EXACTLY zero (omega_lh = 1) -- see [H3].
   [name='AU_I_DEP_GAP']
   AU_I_DEP_GAP = au_rho_idep*AU_I_DEP_GAP(-1)
-               + (1 - au_rho_idep)*(au_omega_dep*(AU_I_AU - au_i_ss)
+               + (1 - au_rho_idep)*(au_omega_dep*(AU_I_AU - au_i_ss - AU_PITAR_DEV)   // ROW N3.1
                                   + (1 - au_omega_dep)*AU_I10Y_GAP)
                + res_AU_I_DEP;
 
@@ -751,7 +752,7 @@ model;
   // ZERO and AU_I_LH IS production's i_lh numerically. Its readers are therefore undegraded.
   [name='AU_BLR_HAT']
   AU_BLR_HAT = au_rho_blr*AU_BLR_HAT(-1)
-             + (1 - au_rho_blr)*(AU_I_LH - au_lh_anchor)
+             + (1 - au_rho_blr)*(AU_I_LH - au_lh_anchor - AU_PITAR_DEV)   // ROW N3.1: au_omega_lh == 1 (asserted live, financial.m), so one-for-one
              + res_AU_BLR;
 
   // [H4] macroprudential INTENSITY (au_pac.mod:3414) -- reads the house-price gap directly.
@@ -859,7 +860,7 @@ model;
   // PORT on the same ground.
   [name='AU_DSR_GAP']
   AU_DSR_GAP = au_rho_dsr*AU_DSR_GAP(-1)
-             + (1 - au_rho_dsr)*au_d2y_ss*(AU_I_LH - au_lh_anchor)
+             + (1 - au_rho_dsr)*au_d2y_ss*(AU_I_LH - au_lh_anchor - AU_PITAR_DEV)   // ROW N3.1
              + au_kappa_dsr_d2y*AU_D2Y_GAP
              + res_AU_DSR;
 

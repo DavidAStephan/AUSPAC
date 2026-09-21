@@ -116,7 +116,13 @@ REGSEL = strsplit(getenv('LR_REGIMES'), ','); if isempty(REGSEL{1}), REGSEL = {'
 % sanity-checked in minutes instead of a 64-minute battery. Like LR_DIAG/LR_REGIMES it DOWNGRADES THE TOKEN, so a
 % partial run can never be scored as D0 -- the whole point is that a fast check must not be mistakable for the wall.
 ARMSEL = strsplit(getenv('LR_ARMS'), ','); if isempty(ARMSEL{1}), ARMSEL = {}; end
-A = addA(A, 'eps_pibar_perm', 'LR4', {'res_AU_PIBAR'}, 'level', NaN, NaN, 'inflation target +1 pp annualised, PERMANENT (size set from compiled lambda/omega)');
+% ⭐⚖ ROW N3.1 / N3.2 (2026-09-20, register §1.-491; PROVISIONAL, principal-visible): THE LR4 ARM SHOCKS THE EXOGENOUS TARGET.
+% [superseded] {'res_AU_PIBAR'} at size (1-lambda)*(1-omega)*0.25: a PERMANENT RESIDUAL on the anchor's own law. That experiment holds the
+% anchor away from its attractor for ever, and with omega = 0.30 it could only DELIVER +0.816 of the intended +1 pp (N0's disclosed limit,
+% the question row N3.2 asked). The target is now a policy variable, AU_PITAR_DEV (%/q, zero on every baseline), so the arm is +0.25 on IT
+% and delivers +1.00 pp annualised EXACTLY. The id is KEPT so the pinned LR4 rows stay comparable and heal visibly. A change of INSTRUMENT
+% is not a kill (workflow §0.6); the first report under it is the new baseline for these rows.
+A = addA(A, 'eps_pibar_perm', 'LR4', {'AU_PITAR_DEV'}, 'level', 0.25, NaN, 'inflation TARGET +1 pp annualised, PERMANENT (the exogenous target, ROW N3.1)');
 if DIAG
     A = addA(A, 'diag_pop_wdr', 'LR1', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L','AU_WDR_L'}, 'level', 0.01, NaN, ...
              'DIAGNOSTIC: population +1 % AND world demand +1 % (export target +au_x_wdr_eff %) -- isolates the export leg');
@@ -148,7 +154,7 @@ if ~isempty(gt)
 end
 lam = M_.params(strcmp(M_.param_names, 'au_lambda_pibar')); omg = M_.params(strcmp(M_.param_names, 'au_omega_pibar'));
 assert(isscalar(lam) && isscalar(omg), 'lr_probe: au_lambda_pibar / au_omega_pibar not in the compiled model');
-A(strcmp({A.id}, 'eps_pibar_perm')).size = (1-lam)*(1-omg)*0.25;
+% ROW N3.1: the arm's size is set at its definition (0.25 on AU_PITAR_DEV); lam / omg above are still read, and asserted, as before.
 % ⭐ LR_ARMS FILTER GOES HERE, NOT EARLIER. The line above indexes eps_pibar_perm BY NAME, so a list
 % filtered before it assigns to 0 elements and the probe aborts -- measured on the first run, not reasoned.
 if ~isempty(ARMSEL)
@@ -231,6 +237,24 @@ if okM
         end
         a_arm.shock = A(k).size; a_arm.shape = shape_of(A(k), T);
         b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul;
+        % ⭐ ROW N3.1 (register §1.-491): THE TERMINAL FOLLOWS A PERMANENT CHANGE IN THE NOMINAL DRIFT -- BY FORMULA, NOT BY RE-DERIVATION.
+        % PE* = ec*g/(1-(1-ec)*beta) is derived ONCE on the no-shock path and held fixed (pf_solve_fp's live doctrine), and that header
+        % names its own weak spot: "a shocked path whose own tail drift differs from the baseline's does carry a terminal-condition
+        % error". A permanent target change IS that case, to first order: MEASURED on MINI_N31, MCE CPI inflation read +0.99 pp at Q100
+        % and +0.73 at Q200 AND FALLING -- right away from the terminal, dragged to the OLD rate near it. Here the drift change is KNOWN:
+        % the nominal PE host's target drifts Delta/100 faster, so dPE* = ec*(Delta/100)/(1-(1-ec)*beta). Closed form; no per-run fixed
+        % point, so the difference of the two solves stays clean. Applied ONLY to arms that shock AU_PITAR_DEV and ONLY to nominal hosts.
+        if any(strcmp(A(k).exo, 'AU_PITAR_DEV'))
+            NOMHOSTS = {'AU_PQ_NM'};
+            for hk = 1:numel(S0.binfo.hosts)
+                if any(strcmp(S0.binfo.hosts{hk}, NOMHOSTS))
+                    ech = M_.params(strcmp(M_.param_names, S0.binfo.ec{hk}));
+                    dpe = ech*(A(k).size/100)/(1 - (1-ech)*S0.binfo.beta);
+                    b1.termPE(hk) = b1.termPE(hk) + dpe;
+                    frep('  ROW N3.1 terminal: host %s PE* %+.6e -> %+.6e (ec %.4f, target drift +%.4f %%/q)\n', S0.binfo.hosts{hk}, S0.fullb.termPE(hk), b1.termPE(hk), ech, A(k).size);
+                end
+            end
+        end
         [oo1, d1] = pf_solve_twin(T, a_arm, b1);
         ROUTE.MCE{k} = 'pf_solve_twin';
         if ~(d1.ok && isfinite(d1.relres) && d1.relres < 1e-10)
@@ -400,6 +424,27 @@ for r = 1:3
     end
 end
 frep('%s\n\n', repmat('-', 1, 94));
+% ⭐ LR_DUMP=1 (2026-09-20, ROW N1.12): DIAGNOSTIC -- the TRANSITION, not just the long run. Writes every arm's deviation path, per regime, at a
+% fixed quarter grid to probes/lr_transition_dump.txt (lr_obj's own units). Changes nothing else; the report and its token are untouched.
+if strcmp(getenv('LR_DUMP'), '1')
+    DK = {'AU_YER','AU_YSTAR_L','AU_Y_GAP','AU_N','AU_U_GAP','AU_H_GAP','AU_HH_COR','AU_IB','AU_IH','AU_X','AU_M','AU_K','AU_KB_NM', ...
+          'cpi_infl','AU_I_AU','real_policy_rate','real_wage','AU_RW_L','RER','AU_YHAT_NM_DEM'};
+    DQ = [1 2 4 8 12 20 40 60 80 100 140 200]; DQ = DQ(DQ <= T);
+    fdump = fopen(fullfile(fileparts(report), 'lr_transition_dump.txt'), 'w');
+    fprintf(fdump, 'LR TRANSITION DUMP | %s | T=%d | units as lr_obj (%% / pp / pp_ann)\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), T);
+    for k = 1:nA
+        for r = 1:numel(REG)
+            rg = REG{r};
+            if ~isfield(PATH, rg) || isempty(PATH.(rg){k}) || ~isfield(P0, rg), continue, end
+            fprintf(fdump, '\n== %s | %s ==\n%-18s', A(k).id, rg, 'object'); for dq = DQ, fprintf(fdump, ' %9s', sprintf('Q%d', dq)); end, fprintf(fdump, '\n');
+            for j = 1:numel(DK)
+                [xx, ~, okk] = lr_obj(DK{j}, PATH.(rg){k}, P0.(rg));
+                if okk && ~isempty(xx), fprintf(fdump, '%-18s', DK{j}); fprintf(fdump, ' %+9.4f', xx(DQ)); fprintf(fdump, '\n'); end
+            end
+        end
+    end
+    fclose(fdump);
+end
 frep('SUMMARY: %d wall rows PASS, %d FAIL, %d REPORT, %d arm-regime ABSENT (elapsed %.0f s)\n', npass, nfail, nrep, nabs, toc(t0));
 for r = 1:3
     for wl = {'LR1','LR2','LR3','LR4'}

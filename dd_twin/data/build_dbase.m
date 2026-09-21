@@ -907,6 +907,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_G_WORLD', ...   % S1 (Stage 2): the de-drift rate series, %/q
          'AU_G_IAD', ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
          'AU_G_QNM', ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q
+         'AU_PITAR_DEV', ...   % ROW N3.1
          'AU_IG', 'AU_IAD_E_L', ...   % M5 STEP B+C
          'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
          'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...
@@ -1017,6 +1018,7 @@ AU_G_IAD = g_iad_s * ones(numel(AU_YER), 1);
 % history bit-identical by construction. %/q — the 0.75 unit class, /100 bridges live in
 % the equations, NOT here (AU_G_IAD above is the fraction class; the two lines differ).
 AU_G_QNM = m5.g_qnm * ones(numel(AU_YER), 1);
+AU_PITAR_DEV = zeros(numel(AU_YER), 1);   % ROW N3.1: the inflation target's deviation from pi_ss, %/q -- ZERO on history BY DEFINITION
 
 nT   = numel(AU_YER);
 zz   = @() nan(nT,1);
@@ -1101,13 +1103,34 @@ for iter = 1:200
         qn = AU_QN_NM_L(t); if ~isfinite(qn), qn = AU_QN_NM_L(t-1); end
         YNMD(t) = nmd_const + QDEM(t) - m5.w_qn_nm*qn - m5.kappa_mqc*QABS(t);
     end
-    mu = mean(YNMD(isfinite(YNMD)));
+    % ⭐ ROW N1.6c (2026-09-20, register §1.-490): DD_TWIN_NMDEM_NORM=launch -- THE NORMALISATION IS DECLARED ON THE LAUNCH WINDOW.
+    % MEASURED NEED (§1.-489): AU_YHAT_NM_DEM TRENDS (-10.85 pp across
+    % the sample, §1.-188), so a full-sample mean of zero leaves it at -3.8 % AT LAUNCH -- and it is read as a GAP by employment, prices,
+    % non-mining investment, the import target and the dwelling / non-market gaps. A level shift applied at LAUNCH (twin_baseline's rebase
+    % mode) closed R0 but never reached the MCE compile as a parameter and broke the MCE terminal seed as a state. Declared HERE, every
+    % regime inherits ONE consistent history. The window's mean is set to the OUTPUT GAP's mean over the same window, so the twin's two
+    % level-gap objects agree where the projection starts. 12 q = twin_baseline's res_window, the launch window used everywhere else.
+    % ⚖ DEFAULT 'launch' SINCE ROW N1.6c LANDED (register §1.-490). DD_TWIN_NMDEM_NORM=fullsample reproduces the previous normalisation exactly.
+    nmdnorm = getenv('DD_TWIN_NMDEM_NORM'); if isempty(nmdnorm), nmdnorm = 'launch'; end
+    if strcmp(nmdnorm, 'launch')
+        fi = find(isfinite(YNMD)); wq = fi(max(1, numel(fi)-11):end);
+        yg = AU_Y_GAP(wq); mu = mean(YNMD(wq)) - mean(yg(isfinite(yg)));
+    else
+        assert(strcmp(nmdnorm, 'fullsample'), 'build_dbase: DD_TWIN_NMDEM_NORM must be unset, ''launch'' or ''fullsample''; got ''%s''', nmdnorm);
+        mu = mean(YNMD(isfinite(YNMD)));
+    end
     if abs(mu) < 1e-13, break; end
     nmd_const = nmd_const - mu;
 end
+if strcmp(nmdnorm, 'launch')
+    fprintf('build_dbase ROW N1.6c: AU_YHAT_NM_DEM normalised on the LAUNCH window: window mean %+.6f (= AU_Y_GAP''s %+.6f), full-sample mean %+.6f\n', ...
+            mean(YNMD(wq)), mean(yg(isfinite(yg))), mean(YNMD(isfinite(YNMD))));
+    assert(abs(mu) < 1e-10, 'build_dbase ROW N1.6c: the launch-window normalisation did not converge (%.3e)', mu);
+else
 assert(abs(mean(YNMD(isfinite(YNMD)))) < 1e-10, ...
     'build_dbase: AU_YHAT_NM_DEM normalisation did not converge (mean %.3e)', ...
     mean(YNMD(isfinite(YNMD))));
+end
 
 % ⭐ ITEM B: the rent leg as a full vector. DW is COMPLETE by here -- the M5 fixed point above
 % has converged -- so unlike AU_XDD this loop needs no re-ordering. NaN-guarded to 0 on the same
@@ -1285,6 +1308,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_G_WORLD ...   % S1 (Stage 2): the de-drift rate series, %/q
                  AU_G_IAD ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
                  AU_G_QNM ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q
+                 AU_PITAR_DEV ...   % ROW N3.1
                  AU_IG AU_IAD_E_L ...   % M5 STEP B+C
                  AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG_CAP AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
                  AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP ...

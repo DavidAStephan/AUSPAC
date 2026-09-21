@@ -1,0 +1,46 @@
+% build_joint_pf — the PERFECT-FORESIGHT variant of the twin's joint simulation model
+% (register §1.-80). Runs with CWD = dd_twin/model/.
+%
+% IT IS THE SAME MODEL. Identical cherrypicked inputs, identical equations, identical
+% parameters — the ONLY difference is the preprocessor option line that `aggregate`
+% writes at the top of the generated .mod:
+%     backward : // --+ options: stochastic,json=compute +--
+%     PF       : // --+ options: json=compute +--
+%
+% ⚠⚠⚠ THAT ONE DIRECTIVE IS THE WHOLE REASON THIS FILE EXISTS, AND PRODUCTION ALREADY
+% PAID FOR THE LESSON. §1.-66 recorded it as "unknown-#1 blocker": production's PFMODE
+% could not be made to work until the line-1 `options: stochastic` directive was
+% REMOVED, and the suspicion that perfect foresight was incompatible with trending
+% variables turned out to be false — "PF + trend-vars is FINE". The twin's joint model
+% has carried `stochastic` on line 1 since §1.-70 because `build_joint.m` asks for it,
+% so a PF solve of `consumption_joint.mod` would have hit exactly the same wall.
+%
+% The two .mod files are kept SIDE BY SIDE rather than one being switched, because the
+% backward model is the twin's production object — every gate and every parity exercise
+% runs against it — and a build that silently changed its solve mode would be the
+% §1.-56 failure mode. Both are TRACKED, and their equation blocks must be identical;
+% probes/pf_phase0_probe.m asserts that byte-for-byte.
+
+root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
+
+inputs_for_aggregate = {fullfile(root, 'simulation', 'estimation', 'consumption');
+                        fullfile(root, 'simulation', 'estimation', 'policy');
+                        fullfile(root, 'simulation', 'estimation', 'mining');
+                        fullfile(root, 'simulation', 'estimation', 'business_inv');
+                        fullfile(root, 'simulation', 'estimation', 'financial');
+                        fullfile(root, 'simulation', 'estimation', 'dwelling');
+                        fullfile(root, 'simulation', 'estimation', 'employment');
+                        fullfile(root, 'simulation', 'estimation', 'prices');
+                        fullfile(root, 'simulation', 'estimation', 'wages');
+                        fullfile(root, 'simulation', 'estimation', 'exports');
+                        fullfile(root, 'simulation', 'estimation', 'imports');
+                        fullfile(root, 'simulation', 'estimation', 'fiscal');
+                        fullfile(root, 'simulation', 'estimation', 'supply');
+                        fullfile(root, 'simulation', 'identities')};
+
+aggregate(fullfile(root, 'model', 'consumption_joint_pf.mod'), {'json=compute'}, ...
+    fullfile(root, 'model'), inputs_for_aggregate{:});
+% ROW N1.12: the SAME shared rewrite as build_joint.m -- two aggregate() sites that must agree are a drift hazard (row 12.7's L97A finding).
+apply_live_n_target(fullfile(root, 'model', 'consumption_joint_pf.mod'), root, 'demand');
+
+fprintf('build_joint_pf: consumption_joint_pf.mod written (PF variant, no `stochastic`)\n');

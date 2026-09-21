@@ -1082,3 +1082,60 @@ consequences of one parked output gap**, not three defects: all three heal with 
 unconditional solve does not close — target constants are thirty-year sample means of ratios that trended — and returns that
 question to the principal as a baseline-design decision.
 Named here so Check O S1 resolves the new row ids; nothing above is edited: **N1.10**, **N1.10c**, **N1.6b**.
+
+## ADDENDUM A17 (2026-09-20) — N1.6c: THE UNCONDITIONAL SOLVE CLOSES IN ALL THREE REGIMES (register §1.-490)
+
+A16 returned the unconditional solve to the principal with a prototype that closed R0 only. The principal's answer was to keep
+going. **N1.6c** takes the step A16's register entry recommended: the demand-gap accumulator `AU_YHAT_NM_DEM` — read as a *gap* by
+six equations, but normalised to a full-sample mean of zero on a series that **trends**, so it launched at −3.8 % — is normalised on
+the **launch window** at the data stage (`build_dbase`), where every regime inherits one consistent history. With that, the
+launch-rebased baseline and **one** pair of calibrated scalars close the no-shock path in R0, HY **and** MCE, and the productivity
+arm scored on that same closed baseline passes 25/25, 25/25 and 24/25. The forward terminal seed needed N1.2b's rule (a rung judged on
+the correctness wall) — the refusal that stopped A16's prototype was a stall-rule mislabel at relres 2.0e-14, **not** the "jump
+outside the ramp's basin" A16's entry asserted without testing; that explanation is withdrawn.
+Named here so Check O S1 resolves the new row id; nothing above is edited: **N1.6c.**
+
+## ADDENDUM A18 (2026-09-20) — N3.1 RE-SPECIFIED: THE INFLATION TARGET AS AN EXOGENOUS POLICY VARIABLE (register §1.-491)
+
+The workflow's N3.1 was ECB-BASE's Fisher intercept on `AU_IBAR`, with N3.2 asking what LR4 should require given that the arm could only
+deliver +0.816 of +1 pp. Measured in R0, the Fisher intercept **alone is not enough** and LR4's twenty failures are **one defect**: the
+cyclical price level inside the price ECM is de-trended by a *constant* inflation rate, so actual inflation cannot follow a new target
+(and de-trending it by the anchor instead removes the nominal anchor altogether). N3.1 is therefore re-specified: a target deviation
+`AU_PITAR_DEV`, identically zero on every baseline, referenced by the price-level paths, the anchor's attractor, the policy-rate
+identity and every reader of a nominal rate level. N3.2 is resolved by the same step — the LR4 arm shocks the target and delivers
++1.00 pp exactly. LR4 goes R0 20 → 5, HY 20 → 9, MCE 23 → 9 with every other arm unchanged.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **N3.1**, **N3.2**.
+
+## ADDENDUM A19 (2026-09-21) — N1.12 / N1.6d / N1.6e / N1.6f: THE TWO PROPERTIES INTEGRATED (register §1.-492)
+
+A16–A18 treated the closed no-shock baseline and the permanent-productivity arm as separate rows scored on separate baselines. The
+transition of the productivity arm — never inspected until `lr_probe` gained `LR_DUMP=1` — showed they cannot be: in R0 and HY
+unemployment *fell* after a productivity gain because only the estimated negative short-run demand leg operated; production offsets it
+through a demand leg in the employment **target**. **N1.12** ports that demand leg alone (row 12.7's real-wage leg, which killed it,
+stays out). A labour market that reads demand cannot sit on a baseline that parks the demand gap for ever, so **N1.6d** makes the
+closed (`'rebase'`) baseline the default, with its two scalars READ from a hash-stamped calibration file guarded by a new **Check RC**.
+**N1.6e** extrapolates `AU_POP_L` on the projection (it was flat, parking the housing-demand, house-price and wealth gaps). **N1.6f**
+(a stock-flow-consistent rebase) was measured and rejected as a default; a third attempt at **N1.1** was reverted because the
+non-market demand accumulator is not yet launch-normalised.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **N1.12**, **N1.6d**, **N1.6e**, **N1.6f**.
+
+## ADDENDUM A20 (2026-09-21) — N1.13: THE EMPLOYMENT TARGET READS THE LEVEL OUTPUT GAP (register §1.-493)
+
+A19's demand leg read the raw accumulator `AU_YHAT_NM_DEM`, a fixed-weight growth integrator with no error correction. That one read
+explains both defects A19 left open: the accumulator drifts on the no-shock path (so the u-gap closes slowly and, in MCE, with the wrong
+sign), and after a permanent shock in HY it parks opposite-signed to the level output gap, leaving investment parked at 0.93. **N1.13**
+replaces the read with `AU_Y_GAP(-1)` — ECB-MC's idea that labour demand is read off actual output against potential — behind a build
+switch (`DD_TWIN_NLEG`, default `ygap`). Mini evidence: supply-arm failures R0 0 / HY 0 / MCE 1 (a capital row at 0.9498 against 0.95),
+no-shock u-gap +0.05 / +0.04 / −0.02 pp at Q200. **N1.6g** (referencing the R0/HY leg to its own no-shock path) was designed as the
+alternative and never run. The full battery L111A was killed unscored after three hours; no battery token exists for A19 or A20.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **N1.13**, **N1.6g**.
+
+## ADDENDUM A21 (2026-09-21) — N3.3: THE CONSUMER-PRICE LEVEL ANCHOR (register §1.-494)
+
+A18 left five R0 failures on the inflation-target arm and traced them to the consumption deflator ending 2.67 % above the other price
+levels. **N3.3** restores production's CPI-level error correction in `AU_PI_C` (dropped on 2026-09-02 under the production-parity
+charter), with the star level built from the import object the equation itself reads and the gap normalised at launch; history carries
+the leg in the equation's residual so no series or estimate moves. Mini evidence: LR4 failures R0 4 → 1, HY 4 → 2, MCE 5 → 7 (a
+different, all-converging set), and the no-shock inflation gap closes exactly. The remaining R0 row is the transition caused by the
+nominal rate moving with the target at once; a perceived-target variant (**N3.4**, not built) was measured on a scratch copy.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **N3.3**, **N3.4**.

@@ -1,6 +1,6 @@
 dd-twin consumption-pilot gate — composite target (Design II), 11 walls
 model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2
-run stamp: 2026-09-20 14:18:27
+run stamp: 2026-09-20 20:55:38
 
 derived sample: inversion 1996Q4..2025Q4 (last period with every model variable observed)
 
@@ -66,7 +66,7 @@ WALL 1 replication AU_PH_GAP      max|log-space sim-data| = 6.888e-11
 WALL 1 replication AU_UC_H_GAP    max|log-space sim-data| = 1.777e-11
 WALL 1 replication AU_TAU_GST_GAP max|log-space sim-data| = 4.343e-11
 WALL 1 replication worst = 6.187e-08 on AU_U_GAP (wall 1e-6, solver-tolerance-sized) : true
-WALL 3 zero-residual counterfactual: finite = true, max|dlog vs data| = 1.854e-02 (must exceed 1e-4) : true
+WALL 3 zero-residual counterfactual: finite = true, max|dlog vs data| = 1.748e-02 (must exceed 1e-4) : true
 
 WALL 4 Design II per-component mint on the production 23-state companion:
        component1 (c_star, dd): 25 h-params, max|h| = 9.181182e-01
@@ -103,10 +103,10 @@ WALL 6 twin-side zero-loaded-channel guard (declared kind-ll components must arr
        consumption   component3  (AU_PI_GAP @ au_c_tw_pi ) contribution 1.057e-04 vs dd 1.658e-04, ratio 6.376e-01 : true
        consumption   component4  (AU_YH_RATIO @ au_c_tw_yh ) contribution 4.761e-04 vs dd 1.658e-04, ratio 2.871e+00 : true
        consumption   component5  (AU_TAU_PAYG_GAP @ au_c_tw_tau) contribution 7.112e-05 vs dd 1.658e-04, ratio 4.288e-01 : true
-       business_inv  component2  (AU_IB_NM_HAT @ au_binv_hat_w) contribution 2.632e-03 vs dd 1.306e-04, ratio 2.016e+01 : true
-       dwelling      component2  (AU_IH_HAT @ au_ih_hat_w) contribution 2.258e-03 vs dd 5.367e-04, ratio 4.207e+00 : true
+       business_inv  component2  (AU_IB_NM_HAT @ au_binv_hat_w) contribution 2.631e-03 vs dd 1.306e-04, ratio 2.015e+01 : true
+       dwelling      component2  (AU_IH_HAT @ au_ih_hat_w) contribution 2.277e-03 vs dd 5.367e-04, ratio 4.243e+00 : true
        prices        component2  (AU_PQ_HAT @ au_pq_hat_tw) contribution 1.166e-04 vs dd 0.000e+00, ratio Inf : true
-       employment    component2  (AU_N_HAT @ au_n_hat_w ) contribution 1.824e-03 vs dd 1.285e-04, ratio 1.419e+01 : true
+       employment    component2  (AU_N_HAT @ au_n_hat_w ) contribution 1.825e-03 vs dd 1.285e-04, ratio 1.420e+01 : true
 WALL 6 every declared kind-ll component is materially loaded (wall 0.001) : true
 WALL 6 NEGATIVE CONTROL — the same flag with each weight forced to zero comes out
        FALSE (i.e. the wall can visibly fail) : true

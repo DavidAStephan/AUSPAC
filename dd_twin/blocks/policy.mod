@@ -100,6 +100,7 @@
 var AU_I_GAP AU_I_GAP_LAG AU_PIBAR AU_PI_GAP;
 
 varexo
+AU_PITAR_DEV   // ROW N3.1: the inflation target's deviation from au_pi_ss, %/q -- IDENTICALLY ZERO in history and on every baseline
 res_AU_I_GAP
 res_AU_PIBAR
 res_AU_PI_GAP
@@ -141,7 +142,7 @@ model;
   // constant, and why the Taylor rule it feeds is not a hard nominal peg.
   [name='AU_PIBAR']
   AU_PIBAR = au_lambda_pibar*AU_PIBAR(-1)
-           + (1 - au_lambda_pibar)*((1 - au_omega_pibar)*au_pi_ss
+           + (1 - au_lambda_pibar)*((1 - au_omega_pibar)*(au_pi_ss + AU_PITAR_DEV)   // ROW N3.1: the anchor's attractor IS the target
                                     + au_omega_pibar*(100*diff(log(AU_PQ(-1)))))
            + res_AU_PIBAR;
 
