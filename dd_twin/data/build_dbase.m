@@ -908,6 +908,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_G_IAD', ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
          'AU_G_QNM', ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q
          'AU_PITAR_DEV', ...   % ROW N3.1
+         'AU_PITAR_EFF', ...   % ROW N3.4
          'AU_IG', 'AU_IAD_E_L', ...   % M5 STEP B+C
          'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
          'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...
@@ -1018,6 +1019,7 @@ AU_G_IAD = g_iad_s * ones(numel(AU_YER), 1);
 % history bit-identical by construction. %/q — the 0.75 unit class, /100 bridges live in
 % the equations, NOT here (AU_G_IAD above is the fraction class; the two lines differ).
 AU_G_QNM = m5.g_qnm * ones(numel(AU_YER), 1);
+AU_PITAR_EFF = zeros(numel(AU_YER), 1);   % ROW N3.4: the PERCEIVED target deviation -- zero on history by definition
 AU_PITAR_DEV = zeros(numel(AU_YER), 1);   % ROW N3.1: the inflation target's deviation from pi_ss, %/q -- ZERO on history BY DEFINITION
 
 nT   = numel(AU_YER);
@@ -1309,6 +1311,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_G_IAD ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
                  AU_G_QNM ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q
                  AU_PITAR_DEV ...   % ROW N3.1
+                 AU_PITAR_EFF ...   % ROW N3.4
                  AU_IG AU_IAD_E_L ...   % M5 STEP B+C
                  AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG_CAP AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
                  AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP ...

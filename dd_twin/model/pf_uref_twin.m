@@ -4,6 +4,11 @@ function u = pf_uref_twin(a)
 % exogenous matrix a.Xbase, at its full length. With the drive on, the PV term is identically zero along this path, so it is an
 % exact solution of the drive-ON model as well: the no-shock solve reproduces it and a shocked solve's PV reads the shock's own
 % unemployment deviation -- production's steady-state-centred object. Cached per (model name, params, Binit, Xbase).
+% ⚠ CORRECTED 2026-09-21 (owed since §1.-479/§1.-480, paid with N2.2g's adoption, register §1.-496): "an exact solution of the drive-ON model
+% as well" is FALSE AS MEASURED -- the two paths agree to 1.7e-07 pp early and diverge to -0.24 pp at the terminal, because this reference
+% pins a DIFFERENT model (both drives off) at the SAME terminal quarter. It is a good reference in the interior and a poor one near T.
+% ⚠ Since N2.2g is the DEFAULT, the wage-slack PV no longer reads column 1 (AU_U_GAP): AU_PV_U is a current lagged gap with no reference.
+% Columns 2-3 (the employment target's demand and real-wage references) are still read. DD_TWIN_WAGE_SLACK=pv restores column 1's reader.
 % ROW 10.2m: three columns -- AU_U_GAP, AU_YHAT_NM_DEM and AU_RW_L on the drive-OFF path (both drives off).
 % ⚠ Never computed from a.Xall: W3 injects a PERMANENT shock by editing a.Xall, and a reference on that would erase the channel.
 global M_

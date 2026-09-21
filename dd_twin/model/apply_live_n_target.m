@@ -58,7 +58,8 @@ if nargin < 3 || isempty(legs), legs = 'both'; end
 % no-shock path while AU_Y_GAP is ~0, and after a permanent productivity shock in HY it parks OPPOSITE-SIGNED to AU_Y_GAP (+0.0043 against
 % -0.0121), so the target raises employment, the Taylor rule raises the rate into a negative output gap, and investment parks at 0.93.
 % NO /au_w_qn_nm: AU_Y_GAP is the ECONOMY-WIDE gap (on impact -0.672 against the accumulator's -0.435/0.583 = -0.745), not the market share of it.
-assert(any(strcmp(legs, {'demand', 'both', 'ygap'})), 'apply_live_n_target: legs must be ''demand'', ''ygap'' or ''both''');
+% ROW N1.14 (register 1.-500): 'ygap_rw' = 'ygap' plus the real-wage leg -- ECB-MC's n* = ... + y - w, with production's a_n_rw READ.
+assert(any(strcmp(legs, {'demand', 'both', 'ygap', 'ygap_rw'})), 'apply_live_n_target: legs must be ''demand'', ''ygap'', ''ygap_rw'' or ''both''');
 assert(isfile(modpath), 'apply_live_n_target: %s does not exist', modpath);
 
 txt = fileread(modpath);
@@ -79,7 +80,9 @@ assert(n_mkt_w > 0 && n_mkt_w < 1, ...
 % ⚠ The anchor is the AGGREGATED spelling. aggregate() re-prints expressions: the block writes
 % `au_n_hat_y*AU_YHAT_NM(-1)` and the joint model carries `AU_YHAT_NM(-1)*au_n_hat_y`.
 anc  = 'AU_YHAT_NM(-1)*au_n_hat_y';
-if strcmp(legs, 'ygap')
+if strcmp(legs, 'ygap_rw')
+    live = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y+au_n_rw*AU_RW_L(-1))';   % build_joint_mce.m recognises THIS EXACT STRING too
+elseif strcmp(legs, 'ygap')
     live = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y';   % build_joint_mce.m recognises THIS EXACT STRING too
 elseif strcmp(legs, 'demand')
     live = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y';   % build_joint_mce.m recognises THIS EXACT STRING as the base's anchor
@@ -108,6 +111,13 @@ asg = sprintf(['au_nlive = 1;   // ROW 12.7: 1 = production''s live employment t
                'au_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ: ' ...
                'production''s n_hat drives the MARKET employment clone only\n' ...
                'au_n_rw = %.16g;   // production a_n_rw, READ\n'], n_mkt_w, a_n_rw);
+if strcmp(legs, 'ygap_rw')   % ROW N1.14b: the real-wage coefficient is the model's OWN CES elasticity, as a parameter EXPRESSION (DERIVED, never typed)
+    assert(~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_ces_sigma\s*=', 'once')) && ~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_n_hat_rho\s*=', 'once')), ...
+           'apply_live_n_target ROW N1.14b: au_ces_sigma / au_n_hat_rho are not assigned by the aggregated model');
+    asg = sprintf(['au_nlive = 1;   // ROW N1.12: 1 = the live legs of the employment target; 0 switches them off\n' ...
+                   'au_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ: production''s n_hat drives the MARKET employment clone only\n' ...
+                   'au_n_rw = -au_ces_sigma*(1-au_n_hat_rho);   // ROW N1.14b: long-run elasticity of the target to the real wage = -au_ces_sigma (the model''s own technology), DERIVED\n'], n_mkt_w);
+end
 if any(strcmp(legs, {'demand','ygap'}))
     asg = sprintf(['au_nlive = 1;   // ROW N1.12: 1 = production''s DEMAND leg in the employment target; 0 switches it off\n' ...
                    'au_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ: production''s n_hat drives the MARKET employment clone only\n'], n_mkt_w);

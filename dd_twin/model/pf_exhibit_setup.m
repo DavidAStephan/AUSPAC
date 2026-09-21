@@ -78,7 +78,12 @@ S.binfo = build_joint_mce();
 
 % ---- 2./3. the backward side and the shared baseline ----------------------------
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
+% ROW N1.6h (register §1.-501): THIS setup serves the MCE variant, whose employment target is REFERENCED -- its no-shock path is the legs-OFF
+% model, so it takes the legs-OFF calibration pair. ⚠ S.bw (an exhibit's backward work) therefore runs on that pair too; every exhibit
+% DIFFERENCES a shocked run against its own baseline, so a constant add-factor cancels. HY maps from its OWN twin_baseline call (default pair).
+rbset0 = getenv('TWIN_REBASE_SET'); setenv('TWIN_REBASE_SET', 'ref'); rbsetC = onCleanup(@() setenv('TWIN_REBASE_SET', rbset0));
 [S.init, S.innov0, S.exon, S.last, S.bdesc] = twin_baseline(2*T);
+clear rbsetC
 S.enames = M_.endo_names; S.xnames = M_.exo_names;
 
 % ---- the exogenous shock: DEFAULT (nargin<3 or shk empty) is BYTE-IDENTICAL TO HEAD ---

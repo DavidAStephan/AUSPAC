@@ -120,7 +120,7 @@ AU_P_QDW_LEVEL
 
 
 varexo
-AU_PITAR_DEV   // ROW N3.1: the inflation target's deviation from au_pi_ss, %/q -- IDENTICALLY ZERO in history and on every baseline
+AU_PITAR_EFF   // ROW N3.4: the PERCEIVED target deviation (policy block), %/q -- IDENTICALLY ZERO in history and on every baseline
 AU_POP_L
 // ⭑ M5 STEP E: AU_Y_GAP IS EXOGENOUS HERE AGAIN. It was varexo, became a companion member
 // (a var_model member must be endogenous), and at M5 STEP E the member became AU_YHAT_NM --
@@ -586,7 +586,7 @@ model;
   // spread_lh (au_pac.mod:3614), DERIVED in dwelling.m from the compiled model, never typed.
   // ⛔ IDENTITY, NO RESIDUAL.
   [name='AU_UC_H_GAP']
-  AU_UC_H_GAP = (AU_I_LH - au_lh_anchor - AU_PITAR_DEV)/100   // ROW N3.1: the REAL user cost -- the mortgage rate net of the target
+  AU_UC_H_GAP = (AU_I_LH - au_lh_anchor - AU_PITAR_EFF)/100   // ROW N3.1/N3.4: the REAL user cost -- the mortgage rate net of the target
               - AU_PI_GAP/100
               + AU_TAU_PROP_GAP
               - au_c_eg_h*AU_DLN_PH(-1);

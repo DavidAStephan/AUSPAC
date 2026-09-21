@@ -64,6 +64,11 @@ H = T/2;
 SETW = 40;
 S = T - SETW; assert(S >= 1, 'lr_probe: T must exceed the settlement window SETW=%d', SETW);
 ABSF = 0.01;              % LR3 absolute floor: 1e-4 in log/fraction units = 0.01 in % / pp units
+% ⚖ R76 (PRINCIPAL RULING 2026-09-21, "ok, change the band"; register §1.-498): the LR3 floor for STOCK RATIOS is 0.05 % of GDP. ABSF is
+% R67's FLOW floor; applied to a stock-to-GDP ratio it asks a stock that integrates every quarter's flow to return to within 0.01 % of GDP,
+% and ECB-MC states no NFA stabiliser at all ([assumed-absent]). MEASURED before the change (Tier 2 'stageA'): 12 of the 17 rows R75 does
+% not accept were AU_NFA_GDP at 0.02-0.15 % of GDP. 0.05 is R67's own number for levels. The settled clause uses the SAME tolerance, as ever.
+ABSF_STOCK = 0.05; STOCK_RATIOS = {'AU_NFA_GDP','AU_W_G_GAP'};   % both print in % of GDP (see lr_obj)
 t0 = tic;
 
 fid  = fopen(report, 'w');
@@ -378,7 +383,8 @@ for k = 1:nA
             end
             if isa(req, 'function_handle'), rq = req(P0.(rg)); rT = rq(T); rH = rq(H); else, rT = req; rH = req; end
             if strcmp(cls, 'lr3')
-                tolT = max(1e-3 * max(abs(x)), ABSF); tolstr = sprintf('%.6f', tolT);
+                if any(strcmp(key, STOCK_RATIOS)), flr = ABSF_STOCK; else, flr = ABSF; end   % R76
+                tolT = max(1e-3 * max(abs(x)), flr); tolstr = sprintf('%.6f', tolT);
             else
                 tolT = tol; tolstr = sprintf('%.6f', tol);
             end
@@ -387,13 +393,18 @@ for k = 1:nA
             else
                 okT = abs(x(T) - rT) <= tolT + 1e-12;                % the BAND, as before
                 okS = abs(x(T) - x(S)) <= tolT + 1e-12;              % ⭐ R70 SETTLED: same tol, last SETW quarters
+                % ⚖ R75 (ROW W0.5, register §1.-503): monotonically CONVERGING with the right sign and at least halving Q100 -> Q200 is ACCEPTED and
+                % DISCLOSED. The SAME test check_lr_neutrality.py recomputes from the three printed numbers (it never trusts this word).
+                dcH = x(H) - rT; dcS = x(S) - rT; dcT = x(T) - rT;
+                okC = ~(okT && okS) && abs(dcT) < abs(dcS) && abs(dcS) < abs(dcH) && dcT*dcH > 0 && abs(dcT) <= 0.5*abs(dcH);
                 if okT && okS,       v = 'PASS';
+                elseif okC,          v = 'CONVERGING';               % R75: accepted, disclosed -- not a FAIL
                 elseif okT,          v = 'MOVING';                   % inside the band, still travelling => FAIL (v9)
                 elseif okS,          v = 'FAIL';
                 else,                v = 'FAIL MOVING';              % outside AND unsettled -- both disclosed
                 end
                 if abs(x(H) - rH) > tolT + 1e-12, v = [v ' HDEP']; end
-                if okT && okS, npass = npass + 1; else, nfail = nfail + 1; FAILS{end+1} = sprintf('%s/%s/%s', A(k).id, rg, key); end %#ok<AGROW>
+                if (okT && okS) || okC, npass = npass + 1; else, nfail = nfail + 1; FAILS{end+1} = sprintf('%s/%s/%s', A(k).id, rg, key); end %#ok<AGROW>
             end
             frep('  LRROW | %s | %s | %s | %-22s | %-6s | %+10.6f | %8s | %+11.6f | %+11.6f | %+11.6f | %s\n', ...
                  A(k).wall, A(k).id, rg, key, unit, rT, tolstr, x(H), x(S), x(T), v);

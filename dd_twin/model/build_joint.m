@@ -24,7 +24,7 @@ aggregate(fullfile(root, 'model', 'consumption_joint.mod'), {'stochastic,json=co
     fullfile(root, 'model'), inputs_for_aggregate{:});
 
 % ROW N1.12: production's DEMAND leg in the employment target (the SHARED implementation -- build_joint_pf.m aggregates independently and calls it too).
-nleg = getenv('DD_TWIN_NLEG'); if isempty(nleg), nleg = 'ygap'; end   % ROW N1.13 (register 1.-493): DEFAULT 'ygap' = the LEVEL output gap AU_Y_GAP(-1); 'demand' = N1.12's raw accumulator (control)
+nleg = getenv('DD_TWIN_NLEG'); if isempty(nleg), nleg = 'ygap'; end   % DEFAULT 'ygap' (N1.13). ⛔ ROW N1.14b's 'ygap_rw' (real-wage leg at -au_ces_sigma) was the default for ONE build and was WITHDRAWN (register 1.-502): in R0 it makes unemployment FALL after a monetary tightening, because the twin's real product wage falls 1.0-1.5 % on a 100 bp shock. The switch stays; it cannot be the default until that cyclicality is fixed. 'demand' = N1.12 (control)
 apply_live_n_target(fullfile(root, 'model', 'consumption_joint.mod'), root, nleg);
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime')
 fprintf('build_joint: consumption_joint compiled (%d endo, %d exo)\n', M_.endo_nbr, M_.exo_nbr);

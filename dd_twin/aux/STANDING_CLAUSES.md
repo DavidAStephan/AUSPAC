@@ -388,3 +388,53 @@ recommendation (≥ 16 GB)" — **does not fire**. All three regimes set up and 
 machine that was **swapping** (2.36 GB swap used, 64 MB free pages), with no-shock reference residuals of 1.125e-15
 (MCE) and 2.129e-15 (HY). §1.-467's 160-minute failure was a **cold `pf_setup_cache`**; the cache is warm. FB.6's rule
 still governs the FULL battery; it does not govern a mini run.
+
+# v11 — 2026-09-21, R73–R75: the ECB-MC-form ratifications, the tiered cadence, and the CONVERGING clause (register §1.-495)
+
+PRINCIPAL DIRECTION, 2026-09-21 ("i want something close to the ECB-MC approach (except obviously that AUSPAC has multi-industries)";
+then, on the decision table put to them, "ok, implement that in order you recommend").
+
+## R73 — THE CADENCE IS TIERED; THE FULL BATTERY RUNS AT PHASE EXITS ONLY
+Tier 0 the R0 diagnostic (22 s, every idea) · Tier 1 a mini with the arms the row needs (~6 min, every build) · Tier 2 the LR probe
+alone, all arms, three regimes (the scoreable D0 count, end of each stage) · Tier 3 the class table alone (when short-run dynamics are
+touched) · Tier 4 `run_step_fast.sh` (overnight, PHASE EXITS ONLY — about four to declaration). This replaces the workflow's
+"25–35 landing batteries". A row is BUILT on Tier 0/1 evidence and stays `OPEN` in the ledger until a Tier 4 token lands it.
+WHY: the closed baseline makes the forward exhibits ~4× slower (L111A: PF phase 2.5 h), and a battery launched on a state about to
+be replaced held the only MATLAB slot for three hours (§1.-493).
+
+## R74 — RATIFIED (each was PROVISIONAL; each is ECB-MC's form unless marked)
+(a) the closed (`'rebase'`) baseline is the default — an add-factored projection, simulations as deviations from it;
+(b) N1.13: the employment target reads the level output gap with long-run elasticity **1.0** — ECB-MC's target is the labour-demand
+    condition `n* = mc + log(1−α) + y − w`, unit elasticity on output (wp3119 A.2.2), NOT 1/(1−α);
+(c) N3.3: the CPI-level error correction — ECB-MC eq. (38), `p* = (1−ω)p_y + ω p_m`. §1.-268's revert was a parity verdict and stands as measured;
+(d) N3.1/N3.2: the inflation target is an exogenous state and the LR4 arm shocks it — ECB-MC eq. (37) and its "Inflation Target" VAR state;
+(e) ⚠ **A DISCLOSED DEPARTURE:** the export target keeps its domestic-supply legs (N1.10/N1.10c). ECB-MC eq. (19) has none — supply reaches
+    exports through relative prices — but resource exports are supply-determined and priced in world markets. It belongs with the
+    multi-industry structure and must be disclosed as AUSPAC-specific wherever the export block is described;
+(f) R72 (a row a correct fix newly EXPOSES is re-pinned, not a kill) is ratified as a process rule.
+TO BUILD under the same direction: **N3.4** (rate-level readers follow a PERCEIVED target — ECB-MC's long-term attractors are perceived
+states), **N1.14** (ECB-MC's real-wage term in the R0/HY employment target, gap form; row 12.7's kill is its prereg), and **N2.2g**
+(the current-gap wage slack) IF its mini holds the supply arms.
+
+## R75 — THE CONVERGING CLAUSE: AN AMENDMENT OF R70, BY THE PRINCIPAL WHO MADE IT
+R70 read "converged by Q200 or FAILED". AMENDED: a wall row that is **monotonically converging with the right sign** at Q200 is
+`CONVERGING` — **accepted and disclosed**, not a FAIL. The wall stands in full for a row that is **parked, diverging or wrong-signed**.
+WHY: ECB-MC reports four-year shocks as deviations from steady state and states no long-horizon convergence standard
+(`[assumed-absent]`: none found in wp3119); Q200 exactness is stricter than the family's own practice, and a PARKED row is the real defect.
+OPERATIONAL DEFINITION (provisional implementing convention, reversible by a register entry): with `d(t) = dev@t − required`,
+CONVERGING iff `|d(200)| < |d(160)| < |d(100)|` AND `sign d(200) = sign d(100)` AND `|d(200)| ≤ 0.5·|d(100)|` — the distance at least
+halves over the second hundred quarters, which is R70's own N2.2 acceptance ratio. Everything else outside the band is FAIL as before.
+UNCHANGED: T = 200 is the only scoreable horizon; no row may propose a longer horizon as its remedy; the MOVING verdict still fails a
+row that is INSIDE the band but travelling through it. ⚠ NOT YET IN THE INSTRUMENT: `check_lr_neutrality.py` and `lr_probe.m` still
+score R70 as written until row **W0.5** lands; until then a CONVERGING count is a hand adjudication and must be labelled as one.
+
+# v12 — 2026-09-21, R76 THE LR3 BAND FOR STOCK RATIOS (register §1.-498)
+
+## R76 — STOCK RATIOS ARE SCORED AGAINST 0.05 % OF GDP, NOT THE FLOW FLOOR
+PRINCIPAL RULING ("ok, change the band"), on the question put in §1.-497. LR3's tolerance is `max(0.1 % of the row's own peak, floor)`.
+The floor stays **0.01** for every flow, level and gap row (R67's LR3 rule, unchanged) and becomes **0.05** — R67's own number for
+levels — for the two STOCK-TO-GDP RATIOS LR3 walls: `AU_NFA_GDP` and `AU_W_G_GAP` (both printed in % of GDP). WHY: a stock integrates
+every quarter's flow, so a 0.01 %-of-GDP band asks more of the stock than of the flows that build it; and ECB-MC states no NFA
+stabiliser at all (`[assumed-absent]`). The SETTLED clause uses the same tolerance as the band, as it always has. `kappa_nfa = 0`
+stays closed; `au_theta_nfa` is not touched by this ruling. Implemented in `lr_probe.m` (`ABSF_STOCK`, `STOCK_RATIOS`); the printed
+tolerance field carries it, so `check_lr_neutrality.py` needs no change. A change of instrument is not a kill (workflow §0.6).

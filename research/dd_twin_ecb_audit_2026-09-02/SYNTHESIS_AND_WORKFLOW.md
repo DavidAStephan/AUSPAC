@@ -1139,3 +1139,48 @@ the leg in the equation's residual so no series or estimate moves. Mini evidence
 different, all-converging set), and the no-shock inflation gap closes exactly. The remaining R0 row is the transition caused by the
 nominal rate moving with the target at once; a perceived-target variant (**N3.4**, not built) was measured on a scratch copy.
 Named here so Check O S1 resolves the row ids; nothing above is edited: **N3.3**, **N3.4**.
+
+## ADDENDUM A22 (2026-09-21) — THE ECB-MC-FORM RULINGS R73–R75 AND THE ROWS THEY CREATE (register §1.-495)
+
+The principal asked for a workflow to production-readiness and for help with the open decisions, with the instruction that the model
+should sit close to ECB-MC's approach apart from the multi-industry structure. Each decision was checked against wp3119 and put to them
+as a table; they adopted it. **R73** replaces the 25–35-battery cadence with five tiers and reserves the full battery for phase exits.
+**R74** ratifies the closed baseline, N1.13's unit elasticity, N3.3, N3.1/N3.2 and R72, and records the export supply legs as a disclosed
+AUSPAC-specific departure from ECB-MC eq. (19). **R75** amends R70: a row monotonically converging with the right sign at Q200 is
+accepted and disclosed. New rows: the instrument row for R75, the Tier-2 runner, the real-wage term in the employment target, and the
+stage-A measurement of the temporary-shock arms on the new baseline.
+Named here so Check O S1 resolves the ids; nothing above is edited: **W0.5**, **W0.4**, **N1.14**, **N2.4**.
+
+## ADDENDUM A23 (2026-09-21) — R76, N2.2g ADOPTED, N3.4 BUILT (registers §1.-496, §1.-498, §1.-499)
+
+Three steps of A22's order are done. N2.2g is the MCE default: its mini held the supply arms, and the one new symptom — a −0.225 pp
+no-shock unemployment gap at Q200 — was shown by a same-quarter two-horizon test to be a terminal artefact ten quarters wide. Stage A's
+Tier 2 measured 133 failing rows against 191 pinned, twelve of the seventeen R75 does not accept being the NFA ratio; the principal
+widened LR3's floor for the two stock-to-GDP ratios to 0.05 % of GDP (**R76**), leaving 119 failing, 111 converging and 8 standing.
+N3.4 is built: nominal rate levels follow a perceived target, and the inflation-target arm has no standing row in any regime.
+Named here so Check O S1 resolves the id; nothing above is edited: **R76**.
+
+## ADDENDUM A24 (2026-09-21) — N1.14b AND N1.6h: THE CES REAL-WAGE ELASTICITY AND A SECOND CALIBRATION PAIR (register §1.-501)
+
+A22 created N1.14 (ECB-MC's real-wage term in the employment target). Measured in R0, ECB-MC's unit coefficient does not damp; the
+principal chose the model's own CES substitution elasticity. **N1.14b** makes that the default in all three regimes as a derived parameter
+expression. It exposed a regime inconsistency in the unconditional solve: the real-wage gap rests at about +2 % on the baseline, R0 and HY
+read it raw while MCE reads it against a legs-off reference, so **N1.6h** has the calibration write a second, legs-off pair that the MCE
+setup selects. The FX arm then passes outright in every regime; the inflation-target arm converges more slowly.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **N1.14b**, **N1.6h**.
+
+## ADDENDUM A25 (2026-09-21) — N1.14b WITHDRAWN AS THE DEFAULT; N1.15 OPENED (register §1.-502)
+
+The class table A24 was waiting on passed D3 but showed unemployment falling after a monetary tightening in R0 and rising after
+government spending in R0 and HY. Two R0 runs attribute it to the real-wage leg acting on a real product wage that falls 1.0–1.5 % on a
+100 bp shock. The leg is theory-consistent; the wage's cyclicality is the defect. The default returns to N1.13's form (byte-identical
+rebuild), the CES form stays behind its switch, and **N1.15** owns the real wage's response.
+Named here so Check O S1 resolves the row id; nothing above is edited: **N1.15**.
+
+## ADDENDUM A26 (2026-09-21) — THE FIRST CLASS TABLE ON THE DEFAULT MODEL, AND ROW N1.16 (registers §1.-503, §1.-504)
+
+R75 is in the instrument (W0.5). The class table run on the default model passes D1, D4 and D5 and shows right-signed unemployment
+responses, but loses four class signs on the price-markup shock in R0 and HY. Measured, the response's second lobe comes from the price
+block's level error correction and exists without the employment target's output-gap leg; the leg enlarges it by enough to change which
+lobe is largest. The leg is kept for what it fixed, and **N1.16** owns the price-markup response.
+Named here so Check O S1 resolves the row id; nothing above is edited: **N1.16**.

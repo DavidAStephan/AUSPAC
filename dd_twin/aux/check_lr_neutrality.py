@@ -167,6 +167,7 @@ def evaluate(report_path=None, pin_path=None):
         L.append('     count is NOT a kill (R70, §1.-468); re-pin by hand citing the ruling.')
 
     fails, mism, hdep = {}, [], []
+    convs = {}   # R75: accepted-and-disclosed CONVERGING rows
     walls = 0
     nmov = 0
     for key, r in sorted(R['rows'].items()):
@@ -180,9 +181,24 @@ def evaluate(report_path=None, pin_path=None):
         nums = all(x == x for x in (r['devT'], r['req'], r['tol'], r.get('devS', float('nan'))))
         band = abs(r['devT'] - r['req']) <= r['tol'] + SLACK if nums else False
         settled = abs(r['devT'] - r['devS']) <= r['tol'] + SLACK if nums else False
-        ok = band and settled
+        # ⚖ R75 (PRINCIPAL RULING 2026-09-21, STANDING_CLAUSES v11, register §1.-495; ROW W0.5): a row that is MONOTONICALLY CONVERGING WITH THE
+        # RIGHT SIGN is ACCEPTED AND DISCLOSED, not failed. Recomputed here from the three printed numbers, never read from the verdict word:
+        #   d(t) = dev@t - required;  CONVERGING  iff  |d200| < |d160| < |d100|,  sign d200 = sign d100,  |d200| <= 0.5*|d100|.
+        # The wall stands in full for a row that is parked, diverging, wrong-signed, crossing, or converging slower than halving.
+        # ⚠ CLARIFICATION OF v11's LAST SENTENCE (register §1.-503): the test is applied WHETHER OR NOT the row is inside the band. v11 said an
+        # inside-the-band MOVING row still fails; read literally that fails a row for being CLOSER than one R75 accepts. A MOVING row that is not
+        # converging by this test (travelling away, or through the band and out the other side) still FAILS, which is what MOVING exists to catch.
+        if nums and r['devH'] == r['devH']:
+            dH, dS, dT = r['devH'] - r['req'], r['devS'] - r['req'], r['devT'] - r['req']
+            conv = (not (band and settled)) and abs(dT) < abs(dS) < abs(dH) and dT * dH > 0 and abs(dT) <= 0.5 * abs(dH)
+        else:
+            conv = False
+        ok = (band and settled) or conv
         nmov += 0 if settled else 1
-        if (r['word'] == 'PASS') != ok:
+        if conv:
+            convs[key] = (dH, dS, dT, r['tol'])
+        legacy_word = conv and r['word'] in ('FAIL', 'MOVING')   # a pre-W0.5 report prints FAIL where R75 accepts: not a mismatch
+        if ((r['word'] in ('PASS', 'CONVERGING')) != ok) and not legacy_word:
             mism.append('%s: printed %s, recomputed %s (dev@T %+.4f, dev@T-40 %+.4f, req %+.4f, tol %.4f)'
                         % ('/'.join(key), r['word'], 'PASS' if ok else 'FAIL', r['devT'], r['devS'], r['req'], r['tol']))
         if not ok:
@@ -211,6 +227,12 @@ def evaluate(report_path=None, pin_path=None):
         L.append('  %s  %s' % (wl, ' | '.join(cells)))
     L.append('  %d wall row(s) scored; %d failing (incl. unsolved arms / absent objects); %d MOVING (R70 settled leg);'
              ' %d HDEP pass(es) disclosed' % (walls, len(fails), nmov, len(hdep)))
+    if convs:
+        rat = sorted(abs(v[2]) / v[3] for v in convs.values() if v[3] > 0)
+        worst = max(convs.items(), key=lambda kv: abs(kv[1][2]) / kv[1][3] if kv[1][3] > 0 else 0)
+        L.append('  ⚖ R75 CONVERGING (accepted and DISCLOSED, not failed): %d row(s) -- R0 %d / MCE %d / HY %d; |d200|/tol median %.1f, max %.1f (%s: %+.4f -> %+.4f -> %+.4f)'
+                 % (len(convs), sum(k[2] == 'R0' for k in convs), sum(k[2] == 'MCE' for k in convs), sum(k[2] == 'HY' for k in convs),
+                    rat[len(rat) // 2] if rat else 0.0, rat[-1] if rat else 0.0, '/'.join(worst[0]), worst[1][0], worst[1][1], worst[1][2]))
     for m in mism:
         L.append('  ⚠ VERDICT MISMATCH (scored on the recomputation): %s' % m)
 
@@ -353,6 +375,13 @@ def selftest():
     case('S9 an HDEP pass is disclosed, not failed', _syn(hd), 'ROWS | 2\n', 'PASS', False, '1 HDEP')
     case('S10 a HEALED pinned row is disclosed, no kill', _syn(good), 'ROWS | 2\nLR_OPEN | LR3 | eps_c | HY | AU_K | Phase N2\n',
          'PASS', False, 'HEALED')
+    # ⚖ R75 / ROW W0.5 -- the CONVERGING clause. A converging row is ACCEPTED; one that does not halve, or crosses, still FAILS.
+    cv = good[:1] + [('LR3', 'eps_c', 'HY', 'AU_K', 0.0, 0.01, 0.40, 0.25, 0.15, 'FAIL')] + good[2:]
+    case('S15 R75: monotone, same sign, at least halving -> ACCEPTED even when the report printed FAIL', _syn(cv), 'ROWS | 2\n', 'PASS', False, 'R75 CONVERGING')
+    slow = good[:1] + [('LR3', 'eps_c', 'HY', 'AU_K', 0.0, 0.01, 0.40, 0.35, 0.30, 'FAIL')] + good[2:]
+    case('S16 R75: converging SLOWER than halving -> FAIL (the wall stands)', _syn(slow), 'ROWS | 2\n', 'FAIL', True, 'NEW FAILURE LR3/eps_c/HY/AU_K')
+    cross = good[:1] + [('LR3', 'eps_c', 'HY', 'AU_K', 0.0, 0.01, 0.40, 0.10, -0.05, 'FAIL')] + good[2:]
+    case('S17 R75: crosses zero -> FAIL (wrong-signed at T)', _syn(cross), 'ROWS | 2\n', 'FAIL', True, 'NEW FAILURE LR3/eps_c/HY/AU_K')
     # ⭐⭐ R70 / ROW W0.1 -- the SETTLED leg and the format refusal. ⚠ The workflow names these S10/S11; S10 was already
     # taken by the HEALED case above, so they are S11/S12 (and S13, the mismatch path the settled leg opens up).
     mov = [('LR1', 'pop', 'R0', 'AU_YER', 1.0, 0.02, 0.90, 0.95, 1.005, 'MOVING')] + good[1:]

@@ -121,6 +121,7 @@ AU_WEALTH_GAP
 
 varexo
 AU_PITAR_DEV   // ROW N3.1: the inflation target's deviation from au_pi_ss, %/q -- IDENTICALLY ZERO in history and on every baseline
+AU_PITAR_EFF   // ROW N3.4: the PERCEIVED target deviation (policy block), %/q -- IDENTICALLY ZERO in history and on every baseline
 AU_YSTAR_L
 res_AU_G
 res_AU_G_O
@@ -733,7 +734,7 @@ model;
   // i_lh, whose i_10y coefficient is EXACTLY zero (omega_lh = 1) -- see [H3].
   [name='AU_I_DEP_GAP']
   AU_I_DEP_GAP = au_rho_idep*AU_I_DEP_GAP(-1)
-               + (1 - au_rho_idep)*(au_omega_dep*(AU_I_AU - au_i_ss - AU_PITAR_DEV)   // ROW N3.1
+               + (1 - au_rho_idep)*(au_omega_dep*(AU_I_AU - au_i_ss - AU_PITAR_EFF)   // ROW N3.1/N3.4
                                   + (1 - au_omega_dep)*AU_I10Y_GAP)
                + res_AU_I_DEP;
 
@@ -752,7 +753,7 @@ model;
   // ZERO and AU_I_LH IS production's i_lh numerically. Its readers are therefore undegraded.
   [name='AU_BLR_HAT']
   AU_BLR_HAT = au_rho_blr*AU_BLR_HAT(-1)
-             + (1 - au_rho_blr)*(AU_I_LH - au_lh_anchor - AU_PITAR_DEV)   // ROW N3.1: au_omega_lh == 1 (asserted live, financial.m), so one-for-one
+             + (1 - au_rho_blr)*(AU_I_LH - au_lh_anchor - AU_PITAR_EFF)   // ROW N3.1/N3.4: au_omega_lh == 1 (asserted live, financial.m), so one-for-one
              + res_AU_BLR;
 
   // [H4] macroprudential INTENSITY (au_pac.mod:3414) -- reads the house-price gap directly.
@@ -860,7 +861,7 @@ model;
   // PORT on the same ground.
   [name='AU_DSR_GAP']
   AU_DSR_GAP = au_rho_dsr*AU_DSR_GAP(-1)
-             + (1 - au_rho_dsr)*au_d2y_ss*(AU_I_LH - au_lh_anchor - AU_PITAR_DEV)   // ROW N3.1
+             + (1 - au_rho_dsr)*au_d2y_ss*(AU_I_LH - au_lh_anchor - AU_PITAR_EFF)   // ROW N3.1/N3.4
              + au_kappa_dsr_d2y*AU_D2Y_GAP
              + res_AU_DSR;
 

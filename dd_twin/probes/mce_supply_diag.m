@@ -38,10 +38,10 @@ b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul;
 fprintf(fid,'arm: ok %d iter %g relres %.3e\n', d1.ok, d1.iter, d1.relres); fprintf('MCD_SOLVE arm=%s ok=%d iter=%g relres=%.3e\n', arm, d1.ok, d1.iter, d1.relres);
 if ~(d1.ok && d1.relres < 1e-10), fprintf(fid,'ARM REFUSED -- no deviations printed\nMCE SUPPLY DIAG: DONE\n'); return, end
 en = M_.endo_names; ml = S0.a.mlP; R = cell(0,5);
-fprintf(fid,'\n=== no-shock path, gap-like objects: Q1 Q20 Q100 Q200 ===\n');
+fprintf(fid,'\n=== no-shock path, gap-like objects: Q1 Q20 Q100 Q160 Q180 Q190 Q200 (the last four show how WIDE a terminal artefact is) ===\n');
 for i = 1:numel(en)
     if ~isempty(regexp(en{i}, '_GAP$|^AU_YHAT|^AU_PV_|^X_AU', 'once'))
-        x = oo0.endo_simul(i, ml+(1:T)); fprintf(fid,'%-28s %+12.6f %+12.6f %+12.6f %+12.6f\n', en{i}, x(1), x(20), x(H), x(T));
+        x = oo0.endo_simul(i, ml+(1:T)); fprintf(fid,'%-28s %+11.6f %+11.6f %+11.6f %+11.6f %+11.6f %+11.6f %+11.6f\n', en{i}, x(1), x(20), x(H), x(T-40), x(T-20), x(T-10), x(T));
     end
 end
 for i = 1:numel(en)

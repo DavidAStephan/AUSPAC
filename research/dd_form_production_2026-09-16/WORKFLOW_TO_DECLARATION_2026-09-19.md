@@ -237,3 +237,29 @@ in the session report; it does not pause.
   N1.7, N1.8, N1.9, N3.1, N3.2, F.1–F.8, E.1–E.3, D.1–D.2 (OPEN) with SYNTHESIS Addendum A6 naming the new ids; `DRIVER.md`
   banner-marked as superseded for phases and exits; one memory file.
 - No code, pin or model changed. W0.1 is the first row a session runs.
+
+
+---
+
+## 8. AMENDMENT 2026-09-21 — the tiered cadence and the stage order (R73–R75, register §1.-495)
+
+Supersedes §3's cadence paragraph and its "25–35 landing batteries". The rows of §3 keep their ids; this section orders them.
+
+| tier | what | cost | when |
+|---|---|---|---|
+| 0 | R0 diagnostic (`r0_supply_diag`), one arm | 22 s | every idea |
+| 1 | mini (`run_mini.sh`, `MINI_ARMS=` what the row needs) | ~6 min | every build |
+| 2 | LR probe alone, all arms, three regimes (row W0.4) | ~15–20 min, to be measured | end of each stage — the real D0 count |
+| 3 | class table alone | ~35–60 min, to be measured | when short-run dynamics are touched |
+| 4 | `run_step_fast.sh` | overnight | **phase exits only** — about four to declaration |
+
+| stage | content | exit |
+|---|---|---|
+| **A** measure | N2.4: the seven temporary-shock arms in R0, then one Tier 2; every open row sorted by cause (artefact gone / slow forward mode / genuine / CONVERGING under R75) | the table |
+| **B** speed | why forward solves are ~4× slower on the closed baseline; time-boxed half a day, else the ≥16 GB recommendation | Tier 4 under ~90 min, or the recommendation |
+| **C** LR3 by family | one cause per row, R0 first | Tier 2 |
+| **D** forward convergence | N2.2g (if its mini holds), N1.14, W0.5 | Tier 2 |
+| **E** the two goals | N3.4, the u-gap hump, the three parked level normalisations | **Tier 4 #1** — lands everything since N1.6d, pays the re-pins |
+| **F** features | Phase F, adjudication pass first | **Tier 4 #2** |
+| **G** estimation | Phase E, block by block, companions re-minted | **Tier 4 #3** |
+| **H** declaration | Phase D | **Tier 4 #4**, the exit token |

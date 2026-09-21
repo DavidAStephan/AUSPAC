@@ -161,7 +161,7 @@ AU_CG_K
 ;
 
 varexo
-AU_PITAR_DEV   // ROW N3.1: the inflation target's deviation from au_pi_ss, %/q -- IDENTICALLY ZERO in history and on every baseline
+AU_PITAR_EFF   // ROW N3.4: the PERCEIVED target deviation (policy block), %/q -- IDENTICALLY ZERO in history and on every baseline
 AU_I_GAP
 AU_PIBAR
 AU_PCOM_L
@@ -621,7 +621,8 @@ model;
   [name='AU_I_AU']
   // ROW N3.1: the nominal LEVEL moves one-for-one with the target, AT ONCE. AU_IBAR stays the REAL-neutral carrier, so the long-rate
   // literal's (AU_IBAR(-1) - au_iss_dom) is untouched and no lag or new state is needed (ECB-BASE eq. 48's content, without its lag).
-  AU_I_AU = AU_I_GAP + AU_IBAR + AU_PITAR_DEV;
+  // ROW N3.4: the nominal level follows the PERCEIVED target (ECB-MC's attractors are perceived states), not the announcement.
+  AU_I_AU = AU_I_GAP + AU_IBAR + AU_PITAR_EFF;
 
   // ⭑⭑⭑ M6 STAGE 7 STEP A — au_pac.mod:3199, the household lending rate.
   // The i_10y leg is DROPPED, not written out -- see the declaration block above for why
@@ -730,7 +731,7 @@ model;
   // on ar in financial.m (each carries (1 - ar)); the pre-stage estimate is reproduced there as a control.
   [name='AU_RKB_GAP']
   AU_RKB_GAP = au_rkb_i10y*AU_I10Y_GAP + au_rkb_ar_L1*AU_RKB_GAP(-1)
-  - au_rkb_fisher*(AU_PIBAR - au_pi_ss - AU_PITAR_DEV)   // ROW N3.1: expected inflation against the TARGET
+  - au_rkb_fisher*(AU_PIBAR - au_pi_ss - AU_PITAR_EFF)   // ROW N3.1/N3.4: expected inflation against the PERCEIVED target
   + au_rkb_rpk*(AU_RP_K/100)
   - au_rkb_cgk*AU_CG_K
   + au_rkb_cit*AU_TAU_CIT_GAP
@@ -809,7 +810,7 @@ model;
   // That is the CLOSED R-B3 ruling, not a data gap — do NOT open a search for i_10y. Landing
   // i_COE does not unblock wacc: i_LB_firms and i_BBB still need s_LB_firms and s_BBB.
   [name='AU_I_COE_GAP']
-  AU_I_COE_GAP = au_omega_coe*(AU_I_AU - au_i_ss - AU_PITAR_DEV)   // ROW N3.1: a nominal level, NET of the target
+  AU_I_COE_GAP = au_omega_coe*(AU_I_AU - au_i_ss - AU_PITAR_EFF)   // ROW N3.1/N3.4: a nominal level, NET of the PERCEIVED target
                + (1 - au_omega_coe)*AU_I10Y_GAP
                + AU_S_COE_GAP;
 

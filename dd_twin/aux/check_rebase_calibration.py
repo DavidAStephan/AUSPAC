@@ -9,6 +9,7 @@ mode; this makes it a guard.
 
   S1  the file exists and parses (YUP, NADD, model_md5, terminal gaps)
   S2  model_md5 == md5(dd_twin/model/consumption_joint.mod)          -- FRESH
+  S4  a model that declares au_nlive also carries a CONVERGED legs-OFF pair (YUP_REF, NADD_REF) for the MCE baseline
   S3  the calibration CONVERGED: |terminal AU_Y_GAP| <= 0.01 %  and  |terminal AU_U_GAP| <= 0.01 pp
 Fix for S2/S3:  matlab -batch "...; cd dd_twin/model; unconditional_close"   (seconds a pass on the backward model), or zsh dd_twin/run_unconditional.sh
 MATLAB-free. Exit 0 PASS, 1 FAIL.
@@ -32,6 +33,14 @@ if not fails:
     y, u = abs(float(vals['terminal_Y_GAP_pct'])), abs(float(vals['terminal_U_GAP_pp']))
     if y > 0.01 or u > 0.01:
         fails.append('S3 NOT CONVERGED: terminal AU_Y_GAP %s %%, AU_U_GAP %s pp (bar 0.01 each)' % (vals['terminal_Y_GAP_pct'], vals['terminal_U_GAP_pp']))
+# S4 (ROW N1.6h, register 1.-501): a model that declares au_nlive has a REFERENCED MCE employment target, whose baseline is the legs-OFF model and
+# needs its OWN pair. pf_exhibit_setup ASSERTS the pair exists; this guard makes its absence or non-convergence visible before a solve does.
+if not fails and re.search(r'^\s*au_nlive\s*$', open(mod, encoding='utf-8').read(), re.M):
+    ref = {k: get(k) for k in ('YUP_REF', 'NADD_REF', 'terminal_REF_Y_GAP_pct', 'terminal_REF_U_GAP_pp')}
+    if any(v is None for v in ref.values()):
+        fails.append('S4 the model declares au_nlive but the calibration file has no legs-OFF pair (YUP_REF/NADD_REF) for the MCE baseline')
+    elif abs(float(ref['terminal_REF_Y_GAP_pct'])) > 0.01 or abs(float(ref['terminal_REF_U_GAP_pp'])) > 0.01:
+        fails.append('S4 the legs-OFF pair did NOT CONVERGE: terminal AU_Y_GAP %s %%, AU_U_GAP %s pp' % (ref['terminal_REF_Y_GAP_pct'], ref['terminal_REF_U_GAP_pp']))
 if fails:
     for f in fails: print('  ! ' + f)
     print('CHECK RC: FAIL (%d finding(s)) -- re-run dd_twin/probes/unconditional_close.m' % len(fails)); sys.exit(1)

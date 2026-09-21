@@ -388,6 +388,13 @@ if strcmp(res_carry, 'rebase')
         th = regexp(ctx, 'model_md5=([0-9a-f]+)', 'tokens', 'once');
         assert(~isempty(ty) && ~isempty(tn) && ~isempty(th), 'twin_baseline rebase: %s is malformed', calf);
         yup = str2double(ty{1}); nadd = str2double(tn{1});
+        % ROW N1.6h (register §1.-501): TWIN_REBASE_SET=ref selects the legs-OFF pair -- the MCE variant's baseline (its employment target is
+        % REFERENCED, so its no-shock path is the au_nlive = 0 model). Set by pf_exhibit_setup around ITS call; R0 and HY use the default pair.
+        if strcmp(getenv('TWIN_REBASE_SET'), 'ref')
+            tyr = regexp(ctx, 'YUP_REF=([-+0-9.eE]+)', 'tokens', 'once'); tnr = regexp(ctx, 'NADD_REF=([-+0-9.eE]+)', 'tokens', 'once');
+            assert(~isempty(tyr) && ~isempty(tnr), 'twin_baseline rebase: TWIN_REBASE_SET=ref but %s carries no YUP_REF/NADD_REF -- re-run unconditional_close.m', calf);
+            yup = str2double(tyr{1}); nadd = str2double(tnr{1});
+        end
         mdc = java.security.MessageDigest.getInstance('MD5'); fidm = fopen(fullfile(root, 'model', 'consumption_joint.mod'), 'r');
         mdc.update(fread(fidm, Inf, '*uint8')); fclose(fidm); hnow = sprintf('%02x', typecast(mdc.digest(), 'uint8'));
         if strcmp(hnow, th{1}), calsrc = 'rebase_calibration.txt (model hash MATCHES)';
@@ -395,6 +402,7 @@ if strcmp(res_carry, 'rebase')
     end
     if ~isempty(getenv('TWIN_REBASE_YUP')),  yup  = str2double(getenv('TWIN_REBASE_YUP'));  calsrc = 'environment'; end
     if ~isempty(getenv('TWIN_REBASE_NADD')), nadd = str2double(getenv('TWIN_REBASE_NADD')); calsrc = 'environment'; end
+    if strcmp(getenv('TWIN_REBASE_SET'), 'ref'), calsrc = [calsrc ' -- the REF (legs-OFF, MCE) pair']; end
     fprintf('twin_baseline rebase: scalars from %s\n', calsrc);
     assert(isfinite(yup) && isfinite(nadd), 'twin_baseline rebase: TWIN_REBASE_YUP / TWIN_REBASE_NADD must be numeric');
     ybar = ybar - yup;

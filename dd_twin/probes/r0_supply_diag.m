@@ -82,9 +82,19 @@ switch arm
   case 'eps_pitar', exo = {};   % DIAGNOSTIC (ROW N3.1 design test): a PERMANENT +1 pp target change = the steady-state inflation PARAMETERS +0.25 in the SHOCKED run only
   case 'eps_pitar_x', exo = {'AU_PITAR_DEV'};   % ROW N3.1: a PERMANENT +1 pp (annual) change in the EXOGENOUS inflation target
   case 'eps_pibar_perm', exo = {'res_AU_PIBAR'};   % LR4: a PERMANENT +1 pp (annual) inflation-target change, lr_probe.m's own arm
+  case 'temp', exo = {};   % R0D_IMPULSE='exo_name:size[,exo_name:size]' -- a ONE-QUARTER impulse at Q1 on any exogenous (the temporary-shock arms)
   otherwise, error('r0_supply_diag: unknown arm %s', arm);
 end
 X1 = innov0B.data; shk = 0.01;
+if strcmp(arm, 'temp')
+    tk = regexp(strsplit(getenv('R0D_IMPULSE'), ','), '^\s*(\w+)\s*:\s*([-+0-9.eE]+)\s*$', 'tokens', 'once');
+    assert(~isempty(tk) && all(~cellfun(@isempty, tk)), 'r0_supply_diag: arm temp needs R0D_IMPULSE=''name:size[,name:size]''');
+    for q = 1:numel(tk)
+        ii = find(strcmp(exonB, tk{q}{1}), 1); assert(~isempty(ii), '%s not exogenous', tk{q}{1});
+        X1(1,ii) = X1(1,ii) + str2double(tk{q}{2});
+        fprintf(fid,'  IMPULSE at Q1: %s %+g\n', tk{q}{1}, str2double(tk{q}{2}));
+    end
+end
 if strcmp(arm, 'eps_pitar_x'), shk = 0.25; end
 if strcmp(arm, 'eps_pibar_perm')   % lr_probe.m:150 -- size (1-lambda)*(1-omega)*0.25 held for ever delivers +0.25 %/q = +1 pp annual
     lam = M_.params(strcmp(M_.param_names,'au_lambda_pibar')); omg = M_.params(strcmp(M_.param_names,'au_omega_pibar'));

@@ -97,7 +97,7 @@
 // register §5.47 ruled that Fisher wiring "not worth doing", so porting it would be
 // porting a wiring production ruled against.
 
-var AU_I_GAP AU_I_GAP_LAG AU_PIBAR AU_PI_GAP;
+var AU_I_GAP AU_I_GAP_LAG AU_PIBAR AU_PI_GAP AU_PITAR_EFF;   // ROW N3.4
 
 varexo
 AU_PITAR_DEV   // ROW N3.1: the inflation target's deviation from au_pi_ss, %/q -- IDENTICALLY ZERO in history and on every baseline
@@ -145,6 +145,11 @@ model;
            + (1 - au_lambda_pibar)*((1 - au_omega_pibar)*(au_pi_ss + AU_PITAR_DEV)   // ROW N3.1: the anchor's attractor IS the target
                                     + au_omega_pibar*(100*diff(log(AU_PQ(-1)))))
            + res_AU_PIBAR;
+
+  // ROW N3.4: the PERCEIVED target deviation -- the announced target filtered at the anchor's OWN speed. RESIDUAL-FREE and zero on
+  // every baseline. Read by every nominal rate LEVEL (financial, fiscal, dwelling); the price-level paths keep AU_PITAR_DEV itself.
+  [name='AU_PITAR_EFF']
+  AU_PITAR_EFF = au_lambda_pibar*AU_PITAR_EFF(-1) + (1 - au_lambda_pibar)*AU_PITAR_DEV;
 
   // au_pac.mod:2265. Both terms are %/q, so there is no bridge here and there must
   // not be one.

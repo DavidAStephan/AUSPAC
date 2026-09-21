@@ -24,6 +24,17 @@ setenv('TWIN_RES_CARRY','rebase'); setenv('TWIN_REBASE_YGAP','1');
 % UC_NMDEM=1 re-centres the demand-gap accumulator at LAUNCH (R0 only -- it breaks the MCE terminal seed, §1.-489). Leave it unset on a
 % model built with DD_TWIN_NMDEM_NORM=launch (ROW N1.6c), where the accumulator is already centred at the DATA stage.
 if strcmp(getenv('UC_NMDEM'),'1'), setenv('TWIN_REBASE_NMDEM','1'); else, setenv('TWIN_REBASE_NMDEM',''); end
+% ⭐ ROW N1.6h (2026-09-21, register §1.-501): TWO PAIRS. The MCE variant reads BOTH legs of its employment target against a reference solved with
+% au_nlive = 0 (pf_uref_twin), so along ITS no-shock path the legs are identically zero and its baseline IS the legs-OFF model. R0 and HY read
+% the legs RAW. While the legs' inputs closed on the baseline (AU_Y_GAP does) one pair served all three; the real-wage leg does NOT -- AU_RW_L
+% rests at about +2 % on the no-shock path -- and MEASURED with one pair the MCE no-shock u-gap went to -0.81 pp at Q200 (mini N114b).
+% Pass 1 = legs ON (R0/HY): YUP, NADD. Pass 2 = legs OFF (the MCE baseline): YUP_REF, NADD_REF.
+inl_uc = find(strcmp(M_.param_names, 'au_nlive'), 1); PAIR = nan(2,4);
+for pass_uc = 1:2
+if pass_uc == 2
+    if isempty(inl_uc), break, end
+    P0(inl_uc) = 0; fprintf(fid,'\n--- PASS 2: legs OFF (au_nlive = 0) -- the MCE variant''s baseline ---\n');
+end
 yup = 0; nadd = 0;
 fprintf(fid,'unconditional_close | %s | T=%d | window=[%s]\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), T, getenv('TWIN_REBASE_WINDOW'));
 fprintf(fid,'%4s %12s %12s | %12s %12s %12s %12s %12s %12s\n','it','YUP','NADD','Y_GAP(T)%','U_GAP(T)pp','I_GAP(T)','PI_GAP(T)','S_GAP(T)','H_GAP(T)%');
@@ -39,12 +50,18 @@ for it = 0:NIT
     yup  = yup  - yg(end);            % a negative terminal gap raises every real demand target
     nadd = nadd + 1.5*ug(end)/100;    % u = -100*N_LEVEL/(1-G), G = -0.5 (§1.-486): a negative u-gap lowers the employment target
 end
+PAIR(pass_uc,:) = [yup, nadd, 100*yg(end), ug(end)];
+if pass_uc == 1, sim0_on = sim0; it_on = it; end
+end
+if ~isempty(inl_uc), P0(inl_uc) = 1; M_.params = P0; end
+sim0 = sim0_on; it = it_on; yup = PAIR(1,1); nadd = PAIR(1,2); yg = PAIR(1,3)/100; ug = PAIR(1,4);   % the record below describes PASS 1
 % ROW N1.6d: WRITE the calibration twin_baseline READS, stamped with the hash of the model it was made on (never typed anywhere).
 if ~ucdry
 mdc = java.security.MessageDigest.getInstance('MD5'); fidm = fopen(fullfile(pwd,'consumption_joint.mod'),'r'); mdc.update(fread(fidm, Inf, '*uint8')); fclose(fidm);
 fcal = fopen(fullfile(root,'parity','rebase_calibration.txt'),'w');
 fprintf(fcal,'# dd_twin/parity/rebase_calibration.txt -- WRITTEN by dd_twin/probes/unconditional_close.m, READ by twin_baseline (res_carry=rebase). NEVER hand-edit.\n');
 fprintf(fcal,'# The two steady-state-consistency scalars that make the NO-SHOCK solve END at AU_Y_GAP = 0 and AU_U_GAP = 0 (register 1.-489 / 1.-492).\n');
+if all(isfinite(PAIR(2,:))), fprintf(fcal,'YUP_REF=%.12g\nNADD_REF=%.12g\nterminal_REF_Y_GAP_pct=%+.6f\nterminal_REF_U_GAP_pp=%+.6f\n', PAIR(2,1), PAIR(2,2), PAIR(2,3), PAIR(2,4)); end
 fprintf(fcal,'YUP=%.12g\nNADD=%.12g\nmodel_md5=%s\nT=%d\npasses=%d\nterminal_Y_GAP_pct=%+.6f\nterminal_U_GAP_pp=%+.6f\nstamp=%s\n', ...
         yup, nadd, sprintf('%02x', typecast(mdc.digest(), 'uint8')), T, it, 100*yg(end), ug(end), char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fclose(fcal);
@@ -53,7 +70,7 @@ fprintf(fid,'\nCALIBRATED: TWIN_REBASE_YUP=%.10g TWIN_REBASE_NADD=%.10g  (with T
 fprintf(fid,'\n=== the closed no-shock path: every gap-like object at Q1 / Q20 / Q100 / Q200 / Q%d ===\n', T);
 en = M_.endo_names; en = en(ismember(en, sim0.name));
 for i = 1:numel(en)
-    if ~isempty(regexp(en{i}, '_GAP$|^AU_YHAT_NM_DEM$|^AU_YHAT_NMK_DEM$', 'once'))
+    if ~isempty(regexp(en{i}, '_GAP$|^AU_YHAT_NM_DEM$|^AU_YHAT_NMK_DEM$|^AU_RW_L$|^AU_N_HAT$|^AU_N_LEVEL$', 'once'))
         x = sim0{en{i}}(rs).data; fprintf(fid,'%-24s %+11.5f %+11.5f %+11.5f %+11.5f %+11.5f\n', en{i}, x(1), x(20), x(100), x(min(200,T)), x(T));
     end
 end

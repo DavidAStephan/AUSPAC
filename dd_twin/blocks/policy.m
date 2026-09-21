@@ -258,7 +258,7 @@ end
 fclose(fid);
 
 cherrypick('policy', fullfile('..', 'simulation', 'estimation', 'policy'), ...
-    {'AU_I_GAP_RULE', 'AU_I_GAP_LAG', 'AU_PIBAR', 'AU_PI_GAP'}, false);
+    {'AU_I_GAP_RULE', 'AU_I_GAP_LAG', 'AU_PIBAR', 'AU_PI_GAP', 'AU_PITAR_EFF'}, false);   % ROW N3.4
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 

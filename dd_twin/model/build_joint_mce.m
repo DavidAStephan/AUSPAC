@@ -314,7 +314,14 @@ if pac_on
     % ⚠ AU_PV_ANCHOR_U and X_AU_UREF stay DEFINED but become UNREAD BY THE PV -- disclosed, not deleted.
     % ⭐ pf_solve_twin's AU_PV_U terminal block keys off M_.lead_lag_incidence(end,.) > 0 (:306-308), so with the
     % lead gone it skips ITSELF -- no solver change needed.
-    if strcmp(getenv('DD_TWIN_WAGE_SLACK'), 'ecbmc')
+    % ⚖ ROW N2.2g ADOPTED 2026-09-21 (R74, register §1.-496): the DEFAULT is now 'ecbmc'; DD_TWIN_WAGE_SLACK=pv rebuilds the PV/anchor/reference
+    % form as a control. MEASURED on the N3.3 build (mini N22G2, MCE only -- R0/HY are untouched by this branch): eps_s 6 -> 2 wall failures (both
+    % real-wage rows, the fiscal gap and investment heal), supply arms 1/0 -> 1/1 (AU_K 0.943, CONVERGING under R75: 0.987 at Q400), LR4 7 -> 9
+    % (real-wage rows heal, four marginal rows at -0.05..-0.06 join). ⚠ DISCLOSED: the no-shock u-gap reads -0.225 pp AT Q200, a TERMINAL
+    % artefact confined to the last ~10 quarters (+0.019 @Q160, +0.012 @Q180, -0.028 @Q190; at T=400 the SAME quarter Q200 reads +0.023).
+    wslack = getenv('DD_TWIN_WAGE_SLACK'); if isempty(wslack), wslack = 'ecbmc'; end
+    assert(any(strcmp(wslack, {'ecbmc','pv'})), 'build_joint_mce: DD_TWIN_WAGE_SLACK must be ''ecbmc'' (default) or ''pv''');
+    if strcmp(wslack, 'ecbmc')
         lines{hpu} = sprintf('\tAU_PV_U =  (1-%.16g)*au_pvu_live*AU_U_GAP(-1)/100;', beta_w);
         % ⚠ PJ is PRODUCTION's parse, where this parameter is called kappa_w -- the twin renames it au_w_kappa.
         % My first draft looked up the TWIN's name, got an empty index, and a COSMETIC diagnostic took the whole
@@ -343,6 +350,8 @@ if pac_on
     ancOld = 'AU_YHAT_NM(-1)*au_n_hat_y'; ancNew = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y';
     mceform = 'au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM(-1)-X_AU_DEMREF)/au_w_qn_nm*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';
     ancY = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y';   % ROW N1.13: the base built with DD_TWIN_NLEG=ygap
+    ancYR = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y+au_n_rw*AU_RW_L(-1))';   % ROW N1.14: the base built with DD_TWIN_NLEG=ygap_rw (it DECLARES au_n_rw)
+    base_rw = contains(lines{hnh}, ancYR); if base_rw, lines{hnh} = strrep(lines{hnh}, ancYR, ancY); end   % normalise, then the ygap path below applies
     base_y = contains(lines{hnh}, ancY); base_live = base_y || contains(lines{hnh}, ancNew);
     assert(base_live || contains(lines{hnh}, ancOld), '11.1m: anchor');
     if base_y, lines{hnh} = strrep(lines{hnh}, ancY, mceform); elseif base_live, lines{hnh} = strrep(lines{hnh}, ancNew, mceform); else, lines{hnh} = strrep(lines{hnh}, ancOld, mceform); end
@@ -380,11 +389,12 @@ if exist('wagepv_ref', 'var') && wagepv_ref
     if exist('nlive_ref', 'var') && nlive_ref
         txt2 = regexprep(txt2, '^varexo\n', ['varexo' newline sprintf('\tX_AU_DEMREF\n\tX_AU_RWREF\n')], 'once', 'lineanchors');
         a_n_rw = PJ.param(find(strcmp({PJ.param.name}, 'a_n_rw'), 1)).value;
-        txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_rw\n')], 'once', 'lineanchors');
+        if ~base_rw, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_rw\n')], 'once', 'lineanchors'); end   % ROW N1.14: a ygap_rw base already declares it
         if ~base_live, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_nlive\n')], 'once', 'lineanchors'); end   % ROW N1.12: the base already declares it
         n_mkt_w = PJ.param(find(strcmp({PJ.param.name}, 'share_n_nm'), 1)).value - PJ.param(find(strcmp({PJ.param.name}, 'share_n_nmk'), 1)).value - PJ.param(find(strcmp({PJ.param.name}, 'share_n_ag'), 1)).value;
         if ~base_live, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_mkt_w\n')], 'once', 'lineanchors'); end   % ROW N1.12: the base already declares it
-        if base_live   % ROW N1.12: only au_n_rw is new here -- the base assigns au_nlive and au_n_mkt_w itself
+        if base_rw      % ROW N1.14: the base assigns all three
+        elseif base_live   % ROW N1.12: only au_n_rw is new here -- the base assigns au_nlive and au_n_mkt_w itself
             txt2 = regexprep(txt2, '^model;', [sprintf('au_n_rw = %.16g;   // production a_n_rw, READ', a_n_rw) newline 'model;'], 'once', 'lineanchors');
         else
         txt2 = regexprep(txt2, '^model;', [sprintf('au_nlive = 1;\nau_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ\nau_n_rw = %.16g;   // production a_n_rw, READ', n_mkt_w, a_n_rw) newline 'model;'], 'once', 'lineanchors');
