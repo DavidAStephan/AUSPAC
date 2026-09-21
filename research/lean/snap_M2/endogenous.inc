@@ -1,0 +1,12 @@
+var
+	AU_YER
+	AU_ABS
+	AU_Y_GAP
+	AU_COE
+	AU_HH_DIR
+	AU_Q_M
+	AU_Q_NM
+	AU_Q_NMK
+	AU_Q_DW
+	AU_Q_AG
+	AU_Q_WEDGE;

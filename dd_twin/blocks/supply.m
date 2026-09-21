@@ -5,6 +5,12 @@
 rng(20260820, 'twister');
 
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
+% STAGE M4 (register 1.-512): AU_N_LEVEL_AGG is a foreign read of AU_U_GAP, behind the switch au_nsec. Its history is written by
+% data/build_sector_layer.m AFTER every block, so on a COLD build it does not exist yet: a ZERO placeholder keeps this block's database
+% complete (at au_nsec = 0 the term is multiplied by zero; twin_baseline re-inverts every residual from the FINAL database anyway).
+for ph34 = {'AU_N_LEVEL_AGG',0; 'AU_NLEAF_M',0; 'AU_NLEAF_NMK',0; 'AU_NLEAF_AG',0; 'AU_NADJ_M',0; 'AU_NADJ_NMK',0; 'AU_NADJ_AG',0; 'AU_Q_M',1; 'AU_Q_NMK',1; 'AU_Q_AG',1}'
+    if ~any(strcmp(dbase.name, ph34{1})), dbase.(ph34{1}) = dseries(ph34{2}*ones(dbase.nobs, 1), dbase.dates(1), ph34{1}); end   % COLD-BUILD placeholders; build_sector_layer.m overwrites every one
+end
 
 % Every series this block touches goes in the mask. The labour panel ends 2025Q4, a
 % quarter before the consumption panel, and the symptom of forgetting is
@@ -323,6 +329,11 @@ fprintf(fid, '  0.5 / 0.66 Okun-ratio comparators that went with them.\n');
 fprintf(fid, '\nported labour constants (every one READ from model_object.json, asserted 1e-12):\n');
 fprintf(fid, '  %-24s = %+.10f   (production g_pop, %%/q: the population drift AU_HD_GAP nets since ladder row 1.5, READ via supply_calib.mat)\n', 'au_g_pop', pval('au_g_pop'));
 fprintf(fid, '  %-24s = %+.10f   (production kappa_qh, au_pac.mod -- the dwelling-services\n', 'au_kappa_qh', pval('au_kappa_qh'));
+fprintf(fid, '  %-24s = %+.10f   <- production share_n_nm - share_n_nmk - share_n_ag   (DERIVED, STAGE M4: the market weight of the four-sector employment gap, au_pac.mod:2196)\n', 'au_nmkt_share', pval('au_nmkt_share'));
+for r34 = {'au_share_n_m','share_n_m'; 'au_share_n_nmk','share_n_nmk'; 'au_share_n_ag','share_n_ag'; 'au_n_q_m','n_q_m'; 'au_n_q_nmk','n_q_nmk'; 'au_n_q_ag','n_q_ag'; 'au_a3_nem','a3_nem'}'
+    fprintf(fid, '  %-24s = %+.10f   <- production %s   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)\n', r34{1}, pval(r34{1}), r34{2});
+end
+fprintf(fid, '  %-24s = %+.10f   (IMPOSED, STAGE M4: the twin''s VISIBLE SWITCH -- 0 = the host''s gap alone, 1 = production''s four-sector composite)\n', 'au_nsec', pval('au_nsec'));
 fprintf(fid, '  %-24s = %+.10f   (1 - production kappa_qk_m, READ: the effective-labour leg of mining capacity on the USE side, AU_X_RES_USE -- ROW N1.10c, mirroring ROW N1.2''s au_x_qm_leff on the export TARGET)\n', 'au_xres_leff', 1 - pprod('kappa_qk_m'));   % Check V tag
 fprintf(fid, '                              potential loading on lagged dwelling-capital growth.\n');
 fprintf(fid, '                              M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)\n');
@@ -569,6 +580,16 @@ fprintf(['STEP L2 supply: AU_DLN_KAGG ported UNWIRED. corr vs twin dlog(AU_KB) =
 % re-asserted. au_w_qn_ag was already live; a row now rests on it, so it is checked here rather
 % than assumed to have stayed right.
 set_param_value('au_kappa_qh', pprod('kappa_qh'));
+% STAGES M3/M4 (register 1.-512): production's sector employment constants, READ and asserted. au_nmkt_share (NOT au_share_n_mkt: Check D -- au_share_n_m would be a SUBSTRING of it, and dyn_ols resolves parameters by substring) is production's own market weight
+% share_n_nm - share_n_nmk - share_n_ag (au_pac.mod:2196). au_nsec is NOT read from anywhere: it is the twin's visible switch and keeps its .mod value.
+m34 = struct('au_share_n_m', pprod('share_n_m'), 'au_share_n_nmk', pprod('share_n_nmk'), 'au_share_n_ag', pprod('share_n_ag'), ...
+             'au_nmkt_share', pprod('share_n_nm') - pprod('share_n_nmk') - pprod('share_n_ag'), ...
+             'au_n_q_m', pprod('n_q_m'), 'au_n_q_nmk', pprod('n_q_nmk'), 'au_n_q_ag', pprod('n_q_ag'), 'au_a3_nem', pprod('a3_nem'));
+for fn34 = fieldnames(m34)'
+    assert(abs(pval(fn34{1}) - m34.(fn34{1})) <= 1e-3*max(abs(m34.(fn34{1})), eps), 'supply M3/M4: the .mod placeholder %s = %.10g is not production''s %.10g -- a typo', fn34{1}, pval(fn34{1}), m34.(fn34{1}));
+    set_param_value(fn34{1}, m34.(fn34{1}));
+end
+assert(abs(m34.au_nmkt_share + m34.au_share_n_nmk + m34.au_share_n_m + m34.au_share_n_ag - 1) < 1e-12, 'supply M3/M4: production''s four employment weights no longer sum to 1');
 set_param_value('au_xres_leff', 1 - pprod('kappa_qk_m'));   % ROW N1.10c: READ, never typed
 assert(abs(pval('au_kappa_qh') - pprod('kappa_qh')) < 1e-12, ...
     'supply STAGE 8b (C1): au_kappa_qh did not land production''s kappa_qh');
@@ -1208,7 +1229,9 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      ... % ---- T9 TRANCHE 1 (G13): the three division reporting gaps + their sum. RULE 15.
      'AU_YHAT_CST_REP', 'AU_YHAT_GDS_REP', 'AU_YHAT_SVC_REP', 'AU_YHAT_SAT_SUM_REP', ...
      ... % ---- T9 TRANCHE 2: the accumulator. RULE 15. (AU_DLN_K_NM refused by L2-C1.)
-     'AU_D_IAD_E'}, false);
+     'AU_D_IAD_E', ...
+     ... % ---- STAGES M3/M4: the three employment leaves + the four-sector gap. RULE 15.
+     'AU_NLEAF_M', 'AU_NLEAF_NMK', 'AU_NLEAF_AG', 'AU_N_LEVEL_AGG'}, false);
                                                                % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one

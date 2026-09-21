@@ -76,6 +76,11 @@ GUARDS=(
                              #    steady-state scalars from parity/rebase_calibration.txt, stamped with the MD5 of the model they
                              #    were calibrated on. A calibration made on a DIFFERENT model still runs -- a differenced experiment
                              #    does not care -- but the unconditional solve then closes only approximately and nothing else says so.
+  check_sector_layer         # SEC ⭐ ADDED 2026-09-21 (multi-industry layer, registers §1.-510..-512): the five sector levels + the wedge
+                             #    ADD UP to GDP, the nominal shares SUM TO ONE on three paths, every sector SCALES on a permanent
+                             #    productivity shock, and the mining share RISES on a permanent terms-of-trade rise. Reads
+                             #    probes/sector_layer_report.txt (zsh dd_twin/run_sector_probe.sh); a report made on another model,
+                             #    or a truncated one, is NOT MEASURED -- never a pass.
   check_spiral_drift         # SD ⭐ ADDED 2026-09-16 (R65, register §1.-449): R51 pins the spiral
                              #    state as `STATE | host | p | margin` and its comparator tests the
                              #    STATE WORD ONLY -- so the most-parked HOST can change identity

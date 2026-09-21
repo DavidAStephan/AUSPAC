@@ -256,7 +256,7 @@ Supersedes §3's cadence paragraph and its "25–35 landing batteries". The rows
 | stage | content | exit |
 |---|---|---|
 | **A** measure | N2.4: the seven temporary-shock arms in R0, then one Tier 2; every open row sorted by cause (artefact gone / slow forward mode / genuine / CONVERGING under R75) | the table |
-| **B** speed | why forward solves are ~4× slower on the closed baseline; time-boxed half a day, else the ≥16 GB recommendation | Tier 4 under ~90 min, or the recommendation |
+| **B** speed | ✅ ANSWERED 2026-09-21 (§1.-505): [superseded] "why forward solves are ~4× slower on the closed baseline" -- they are NOT; the machine was ASLEEP (idle-sleep timer 1 min, 35 sleep events during L111A; solver time 24 min vs 9). Every runner now holds `caffeinate`. | re-time Tier 4 awake at exit #1 |
 | **C** LR3 by family | one cause per row, R0 first | Tier 2 |
 | **D** forward convergence | N2.2g (if its mini holds), N1.14, W0.5 | Tier 2 |
 | **E** the two goals | N3.4, the u-gap hump, the three parked level normalisations | **Tier 4 #1** — lands everything since N1.6d, pays the re-pins |

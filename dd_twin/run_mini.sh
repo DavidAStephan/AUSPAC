@@ -27,6 +27,10 @@
 #         MINI_ARMS=eps_c,eps_eff_bar zsh dd_twin/run_mini.sh   # a row that needs its own arm adds it
 #         MINI_T=400 zsh dd_twin/run_mini.sh                    # diagnosis only; R70 scores at 200
 set -u
+# ⚠ KEEP THE MACHINE AWAKE (register §1.-505, 2026-09-21). This Mac's idle-sleep timer is ONE MINUTE (`pmset -g`: sleep 1). MEASURED: battery
+#   L111A logged 35 sleep events in 3 h and woke only when someone looked at it -- its '2.5 h PF phase' was mostly SUSPENSION (solver time 24 min),
+#   and a Tier 2 run lost 43 min the same way. caffeinate -i holds an idle-sleep assertion for exactly as long as THIS script lives.
+caffeinate -i -w $$ &
 cd "$(dirname "$0")/.."
 
 L=${1:-mini}

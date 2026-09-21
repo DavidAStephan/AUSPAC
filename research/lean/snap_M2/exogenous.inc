@@ -1,0 +1,12 @@
+varexo
+	AU_REST_DEM
+	res_AU_YER
+	res_AU_ABS
+	res_AU_Y_GAP
+	res_AU_COE
+	res_AU_HH_DIR
+	AU_QADJ_M
+	AU_QADJ_NM
+	AU_QADJ_NMK
+	AU_QADJ_DW
+	AU_QADJ_AG;

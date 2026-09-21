@@ -438,3 +438,9 @@ every quarter's flow, so a 0.01 %-of-GDP band asks more of the stock than of the
 stabiliser at all (`[assumed-absent]`). The SETTLED clause uses the same tolerance as the band, as it always has. `kappa_nfa = 0`
 stays closed; `au_theta_nfa` is not touched by this ruling. Implemented in `lr_probe.m` (`ABSF_STOCK`, `STOCK_RATIOS`); the printed
 tolerance field carries it, so `check_lr_neutrality.py` needs no change. A change of instrument is not a kill (workflow §0.6).
+
+# v13 — 2026-09-21, ⛔ CORRECTION TO v11's R73: ITS STATED COST WAS WRONG (register §1.-505)
+v11 gave as R73's reason that "the closed baseline makes the forward exhibits ~4× slower (L111A: PF phase 2.5 h)". **MEASURED FALSE.** The
+machine's idle-sleep timer is one minute; L111A logged 35 sleep events and its solver time was 24 minutes (L110A: 9). Every runner script
+now holds a `caffeinate` assertion. **R73's tiers stand** — on the reason that a battery must not be spent on a state about to be replaced —
+**but Tier 4 is not known to be an overnight job**; it must be re-timed awake. v11's text is left as written and is corrected here.

@@ -142,9 +142,13 @@ AU_YHAT_SAT_SUM_REP
 // ---- T9 TRANCHE 2: one accumulator over an object this block already carries ----
 // ⛔ AU_DLN_K_NM IS NOT HERE, AND ITS ABSENCE IS A RULING, NOT AN OMISSION -- see [E10] below.
 AU_D_IAD_E
+// STAGES M3/M4 (register 1.-512): the three Leontief employment leaves and production's four-sector employment gap
+AU_NLEAF_M AU_NLEAF_NMK AU_NLEAF_AG AU_N_LEVEL_AGG
 ;
 
 varexo
+AU_Q_M AU_Q_NMK AU_Q_AG AU_KM_L   // STAGE M3: sector output levels (identities) and mining capital (mining block), foreign reads
+AU_NADJ_M AU_NADJ_NMK AU_NADJ_AG   // STAGE M3: the leaves' launch-window centring constants (data/build_sector_layer.m)
 AU_QM_TREND   // ROW N1.10c: the mining trend (exogenous), foreign read -- the use identity's labour leg de-trends against it
 AU_IB_M
 AU_IB_NM
@@ -294,6 +298,8 @@ au_chi_wdrcap
 au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m
 // M6 STAGE 8b TRANCHE 1 -- READ from production's kappa_qh by supply.m
 au_kappa_qh
+// STAGES M3/M4 (register 1.-512): production's four-sector employment composite. All READ by supply.m; au_nsec is the VISIBLE SWITCH.
+au_share_n_m au_share_n_nmk au_share_n_ag au_nmkt_share au_n_q_m au_n_q_nmk au_n_q_ag au_a3_nem au_nsec
 // M6 STAGE 8b TRANCHE 2 -- the NON-MARKET domestic-content shares. All READ from
 // production by supply.m and asserted to 1e-12.
 // ⛔⛔ au_n_gi IS DECLARED HERE AND THAT COST A BLOCK CHECK. It is already live in the
@@ -361,6 +367,8 @@ au_g_pop       = 0.35;    // placeholder; supply.m overwrites from supply_calib.
 // DECLARED NORMALISATION estimated on history (see the equation), not a ported value.
 au_g_y = 0.75; au_g_c = 0.75; au_g_ib = 0.75; au_g_ih = 0.75; au_g_g = 0.75;
 au_kappa_qh = 0.95;   // placeholder; supply.m READS production's kappa_qh
+au_share_n_m = 0.02; au_share_n_nmk = 0.31; au_share_n_ag = 0.026; au_nmkt_share = 0.644; au_n_q_m = 0.2414; au_n_q_nmk = 0.2538; au_n_q_ag = 0.25; au_a3_nem = 0.1762;   // placeholders; supply.m READS and asserts every one
+au_nsec = 1;   // STAGE M4 SWITCH, DEFAULT 1 (principal: 'M4 now'; measured in R0 before the flip, register 1.-512): 1 = production's four-sector composite AU_N_LEVEL_AGG; 0 = the unemployment gap reads the ONE host's gap (the pre-M4 model, exactly)
 // TRANCHE 2 placeholders; supply.m READS production's n_cnr/n_crent/n_ib/phi_mcapex_nmk/
 // n_ih/n_xoth/n_xres/n_xag/w_qn_nmk and overwrites every one. Never used as written.
 au_n_cnr = 0.1; au_n_crent = 0.002; au_n_ib = 0.02; au_phi_mcapex_nmk = 0.02;
@@ -662,8 +670,25 @@ model;
   [name='AU_N_LEVEL']
   AU_N_LEVEL = log(AU_N) - AU_NSTAR_L;
 
+  // ==== STAGES M3/M4 (2026-09-21, register 1.-512): SECTOR EMPLOYMENT. Production's employment gap is a FOUR-SECTOR composite
+  // (au_pac.mod:2196): the market PAC clone at weight share_n_nm - share_n_nmk - share_n_ag + three Leontief leaves (:2446, :2501, :2516).
+  // The leaves are written in LEVELS -- sector output against effective labour supply, so a productivity or population shock leaves them
+  // at zero in the long run (production nets the same labour-supply trend, growth by growth) -- and centred on the launch window by
+  // AU_NADJ_*. ⚠ THEY LIVE IN THIS BLOCK, NOT IN simulation/identities, FOR A MEASURED REASON: aggregate() carries into the joint model
+  // only the parameters a CHERRYPICKED equation uses; from identities the build died on 'Unknown symbol: au_n_q_m'.
+  [name='AU_NLEAF_M']
+  AU_NLEAF_M = au_n_q_m*(log(AU_Q_M) - AU_ELS_L) + au_a3_nem*(log(AU_IB_M) - AU_KM_L) + AU_NADJ_M;
+  [name='AU_NLEAF_NMK']
+  AU_NLEAF_NMK = au_n_q_nmk*(log(AU_Q_NMK) - AU_ELS_L) + AU_NADJ_NMK;
+  [name='AU_NLEAF_AG']
+  AU_NLEAF_AG = au_n_q_ag*(log(AU_Q_AG) - AU_ELS_L) + AU_NADJ_AG;
+  [name='AU_N_LEVEL_AGG']
+  AU_N_LEVEL_AGG = au_nmkt_share*AU_N_LEVEL + au_share_n_nmk*AU_NLEAF_NMK + au_share_n_m*AU_NLEAF_M + au_share_n_ag*AU_NLEAF_AG;
+
   [name='AU_U_GAP']
-  AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;
+  // STAGE M4 (register 1.-512): the employment gap inside the unemployment gap is the host's alone (au_nsec = 0) or production's four-sector
+  // composite (au_nsec = 1). At 0 this line is algebraically the old one.
+  AU_U_GAP = 100*( -((1 - au_nsec)*AU_N_LEVEL + au_nsec*AU_N_LEVEL_AGG) + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;
 
   // ---- production's lfp_gap (au_pac.mod:2731): the discouraged-worker feedback from the
   // LAGGED unemployment gap. ⛔ Production reads u_gap(-1) in FRACTION; AU_U_GAP is

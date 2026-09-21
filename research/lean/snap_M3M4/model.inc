@@ -1,0 +1,123 @@
+[name='AU_YER', type='longrun']
+AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_YER;   // + AU_IV_L at ladder row 1.2b (production's ln_Q carries iv_gap, au_pac.mod:2552)
+
+[name='AU_ABS', type='longrun']
+AU_ABS = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_ABS;   // stockbuilding is domestic absorption too (row 1.2b)
+
+[name='AU_Y_GAP', type='longrun']
+AU_Y_GAP = log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP;
+
+[name='AU_COE', type='longrun']
+AU_COE = AU_W * AU_N + res_AU_COE;
+
+[name='AU_HH_DIR', type='longrun']
+AU_HH_DIR = AU_COE / AU_PQ + res_AU_HH_DIR;
+
+[name='AU_Q_M', type='longrun']
+AU_Q_M = exp(AU_QNM_CYC + AU_QM_TREND + au_x_qm_leff*(AU_ELS_L - AU_QM_TREND) + AU_QM_GAP + AU_QADJ_M);   // STAGE M1 (2026-09-21, register 1.-510): THE MULTI-INDUSTRY LAYER, REAL SIDE -- five sector VA LEVELS ($bn chain volume, AU_YER's units) + the wedge to GDP; EXACT, RESIDUAL-FREE, READ BY NOTHING. AU_QADJ_* = exogenous log add-factors carrying ABS 5206 T6 on history, HELD at launch on the projection. | mining: the CAPITAL leg of capacity (AU_QNM_CYC + its trend) + the EFFECTIVE-LABOUR leg at 1-kappa_qk_m (production ln_QN_m :2457-2462; the same leg ROW N1.10 put in the export target -- MEASURED without it: mining +0.50 for a +1 % productivity shock) + the mining gap
+
+[name='AU_Q_NM', type='longrun']
+AU_Q_NM = exp(AU_QN_NM_L + AU_YHAT_NM_DEM/au_w_qn_nm + AU_QADJ_NM);   // non-mining MARKET: the CES potential + the demand gap in the sector's OWN units (it is carried in GDP units)
+
+[name='AU_Q_NMK', type='longrun']
+AU_Q_NMK = exp(AU_Q_NMK_L + AU_QADJ_NMK);   // non-market (O+P+Q): the level the fiscal block already carries (production ln_Q_nmk, :2497)
+
+[name='AU_Q_DW', type='longrun']
+AU_Q_DW = exp(au_kappa_qh*AU_KDW_L(-1) + (1-au_kappa_qh)*AU_ELS_L + AU_YHAT_DW_GAP + AU_QADJ_DW);   // dwellings: production ln_QN_dw (:2520) with AU_ELS_L for the refused ln_Leff_cyc, + the dwelling gap (:2544)
+
+[name='AU_Q_AG', type='longrun']
+AU_Q_AG = exp(AU_ELS_L + AU_YHAT_AG_GAP + AU_QADJ_AG);   // agriculture: labour-supply capacity + the farm gap (production ln_Q_ag, :2512)
+
+[name='AU_Q_WEDGE', type='longrun']
+AU_Q_WEDGE = AU_YER - AU_Q_M - AU_Q_NM - AU_Q_NMK - AU_Q_DW - AU_Q_AG;   // GDP - GVA: taxes less subsidies on products + the statistical discrepancy. Adding-up is EXACT by construction; Check SEC watches its SHARE.
+
+[name='AU_PTREND_L', type='longrun']
+AU_PTREND_L = AU_PTREND_L(-1) + au_piss_au + AU_PITAR_DEV;   // STAGE M2 (2026-09-21, register 1.-511): THE EXACT NOMINAL LAYER, inert. The cumulated inflation TARGET (percent): what turns a gap-form price level into an absolute one
+
+[name='AU_VN_M', type='longrun']
+AU_VN_M = AU_Q_M*exp((AU_P_QM_L + AU_PTREND_L + AU_PADJ_M)/100);   // mining nominal VA: volume x the ABSOLUTE mining VA deflator (AU_P_QM_L is gap form, vs steady inflation), re-based to the ABS reference year
+
+[name='AU_VN_NM', type='longrun']
+AU_VN_NM = AU_Q_NM*exp((AU_P_QNM_L + AU_PADJ_NM)/100);   // market nominal VA (AU_P_QNM_L is already absolute)
+
+[name='AU_VN_NMK', type='longrun']
+AU_VN_NMK = AU_Q_NMK*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // non-market nominal VA (AU_P_QG_L is net of the anchor)
+
+[name='AU_VN_DW', type='longrun']
+AU_VN_DW = AU_Q_DW*exp((AU_P_QDW_LEVEL + AU_PTREND_L + AU_P_STAR_L + AU_PADJ_DW)/100);   // dwellings nominal VA (rents are gap form vs the ANCHOR)
+
+[name='AU_VN_AG', type='longrun']
+AU_VN_AG = AU_Q_AG*exp((AU_P_QNM_L + AU_PADJ_NM)/100);   // farm nominal VA at the MARKET sector's deflator -- agriculture has no deflator of its own, as in production (disclosed)
+
+[name='AU_GVAN', type='longrun']
+AU_GVAN = AU_VN_M + AU_VN_NM + AU_VN_NMK + AU_VN_DW + AU_VN_AG;   // nominal gross value added
+
+[name='AU_PGVA', type='longrun']
+AU_PGVA = AU_GVAN/(AU_YER - AU_Q_WEDGE);   // the IMPLICIT GVA deflator (index, 1 in the ABS reference year): nominal / real, an identity
+
+[name='AU_SH_M', type='longrun']
+AU_SH_M = AU_VN_M/AU_GVAN;   // current-weighted nominal VA shares; the five sum to 1 EXACTLY (production's first-order share deviations close only up to sd_gap + a price wedge)
+
+[name='AU_SH_NM', type='longrun']
+AU_SH_NM = AU_VN_NM/AU_GVAN;
+
+[name='AU_SH_NMK', type='longrun']
+AU_SH_NMK = AU_VN_NMK/AU_GVAN;
+
+[name='AU_SH_DW', type='longrun']
+AU_SH_DW = AU_VN_DW/AU_GVAN;
+
+[name='AU_SH_AG', type='longrun']
+AU_SH_AG = AU_VN_AG/AU_GVAN;
+
+[name='AU_EN_C', type='longrun']
+AU_EN_C = AU_HH_COR*exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100);   // nominal expenditure components: volume x the ABSOLUTE deflator (each *_L here is net of the anchor)
+
+[name='AU_EN_IB', type='longrun']
+AU_EN_IB = AU_IB*exp((AU_P_IB_L + AU_P_STAR_L + AU_PADJ_IB)/100);
+
+[name='AU_EN_IH', type='longrun']
+AU_EN_IH = AU_IH*exp((AU_P_IH_L + AU_P_STAR_L + AU_PADJ_IH)/100);
+
+[name='AU_EN_G', type='longrun']
+AU_EN_G = AU_G*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // government consumption at the non-market deflator, as production
+
+[name='AU_EN_IG', type='longrun']
+AU_EN_IG = AU_IG*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // government investment: the same deflator (production's proxy)
+
+[name='AU_EN_X', type='longrun']
+AU_EN_X = AU_X*exp((AU_P_X_L + AU_P_STAR_L + AU_PADJ_X)/100);
+
+[name='AU_EN_M', type='longrun']
+AU_EN_M = AU_M*exp((AU_P_M_L + AU_P_STAR_L + AU_PADJ_IMP)/100);
+
+[name='AU_YEN', type='longrun']
+AU_YEN = (AU_EN_C + AU_EN_IB + AU_EN_IH + AU_EN_G + AU_EN_IG + AU_EN_X - AU_EN_M)*AU_YER/(AU_HH_COR + AU_IB + AU_IH + AU_G + AU_IG + AU_X - AU_M);   // NOMINAL GDP(E): inventories and the unidentified remainder are valued at the identified components' own implicit deflator
+
+[name='AU_PGDP', type='longrun']
+AU_PGDP = AU_YEN/AU_YER;   // THE IMPLICIT GDP DEFLATOR = nominal / real (principal's decision 4). AU_PQ, the CPI, stays the behavioural price
+
+[name='AU_SHE_C', type='longrun']
+AU_SHE_C = AU_EN_C/AU_YEN;   // nominal expenditure shares of GDP; imports enter the identity with a minus
+
+[name='AU_SHE_IB', type='longrun']
+AU_SHE_IB = AU_EN_IB/AU_YEN;
+
+[name='AU_SHE_IH', type='longrun']
+AU_SHE_IH = AU_EN_IH/AU_YEN;
+
+[name='AU_SHE_G', type='longrun']
+AU_SHE_G = AU_EN_G/AU_YEN;
+
+[name='AU_SHE_IG', type='longrun']
+AU_SHE_IG = AU_EN_IG/AU_YEN;
+
+[name='AU_SHE_X', type='longrun']
+AU_SHE_X = AU_EN_X/AU_YEN;
+
+[name='AU_SHE_M', type='longrun']
+AU_SHE_M = AU_EN_M/AU_YEN;
+
+[name='AU_SHE_REST', type='longrun']
+AU_SHE_REST = 1 - AU_SHE_C - AU_SHE_IB - AU_SHE_IH - AU_SHE_G - AU_SHE_IG - AU_SHE_X + AU_SHE_M;   // inventories + the unidentified remainder, so C+IB+IH+G+IG+X-M+REST = 1 EXACTLY
+

@@ -22,6 +22,10 @@ M=/Applications/MATLAB_R2026a.app/bin/matlab
 # `cd /Users/davidstephan/Documents/AUSPAC` made a clean-checkout battery silently run
 # against the MAIN tree, which is exactly the defect the clean-checkout leg exists to catch.
 cd "$(dirname "$0")/.."
+# ⚠ KEEP THE MACHINE AWAKE (register §1.-505, 2026-09-21). This Mac's idle-sleep timer is ONE MINUTE (`pmset -g`: sleep 1). MEASURED: battery
+#   L111A logged 35 sleep events in 3 h and woke only when someone looked at it -- its '2.5 h PF phase' was mostly SUSPENSION (solver time 24 min),
+#   and a Tier 2 run lost 43 min the same way. caffeinate -i holds an idle-sleep assertion for exactly as long as THIS script lives.
+caffeinate -i -w $$ &
 rm -f dd_twin/$S.done
 $M -batch "run('dd_twin/run_pilot.m')"                    > dd_twin/${S}_pilot.log 2>&1
 $M -batch "run('dd_twin/probes/run_pf_battery.m')"        > dd_twin/${S}_pf.log 2>&1

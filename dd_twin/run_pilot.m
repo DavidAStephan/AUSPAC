@@ -194,6 +194,9 @@ try
     cd(fullfile(root, 'blocks'));
     fiscal;
 
+    fprintf('=== PILOT step 6z: STAGE M1 -- the five-sector value-added history (AFTER the last block: it reads every block''s series) ===\n');
+    run(fullfile(root, 'data', 'build_sector_layer.m'));
+
     fprintf('=== PILOT step 7: aggregate + compile joint model ===\n');
     cd(fullfile(root, 'model'));
     build_joint;

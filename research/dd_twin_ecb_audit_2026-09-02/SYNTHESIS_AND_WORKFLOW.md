@@ -1184,3 +1184,15 @@ responses, but loses four class signs on the price-markup shock in R0 and HY. Me
 block's level error correction and exists without the employment target's output-gap leg; the leg enlarges it by enough to change which
 lobe is largest. The leg is kept for what it fixed, and **N1.16** owns the price-markup response.
 Named here so Check O S1 resolves the row id; nothing above is edited: **N1.16**.
+
+## ADDENDUM A27 (2026-09-21) — THE MULTI-INDUSTRY LAYER, STAGES M0–M4 (registers §1.-508 … §1.-512)
+
+The principal asked for the multi-industry layer to be ported properly, with four decisions: production's five sectors; sector prices
+from the model's own deflator laws; the behavioural sector-employment stage now rather than after re-estimation; and the implicit GDP
+deflator (nominal ÷ real) as the nominal layer's deflator of record. A check of the record showed why production never carried exact
+nominal identities: under a first-order solve they are linearised away, not rejected by Blanchard–Kahn. The dd-form model is solved
+nonlinearly, so the layer is built on exact level identities: five real sector output levels that add up to GDP with an explicit wedge,
+exact nominal value-added and expenditure with current-weighted shares, sector employment as a split of the aggregate, and production's
+four-sector employment gap inside the unemployment gap behind a visible switch. Workflow `research/multi_industry_layer_2026-09-21/`.
+The workflow calls its stages M0–M5; the ledger ids are **MI0**–**MI5** because M3, M4 and M5 already name the 2026-08 dd-twin milestones.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **MI0**, **MI1**, **MI2**, **MI3**, **MI4**, **MI5**.
