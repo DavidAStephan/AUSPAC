@@ -7,6 +7,9 @@ AU_M_O = res_AU_M_O+au_imp_tar_const+AU_IAD_L*au_m_abs+AU_RPM_NE_GAP*au_gamma_m_
 [name='AU_IAD_L']
 AU_IAD_L = w_iad_c*log(AU_HH_COR)+w_iad_ibnm*log(AU_IB_NM)+w_iad_ibm*log(AU_IB_M)+w_iad_ih*log(AU_IH)+w_iad_g*log(AU_G)+w_iad_x*log(AU_X)+w_iad_ig*log(AU_IG)+res_AU_IAD_L;
 
+[name='AU_IAD_E_L']
+AU_IAD_E_L = log(AU_HH_COR)*w_iad_e_c+log(AU_IB_NM)*w_iad_e_ibnm+log(AU_IB_M)*w_iad_e_ibm+log(AU_IH)*w_iad_e_ih+log(AU_G)*w_iad_e_g+log(AU_X)*w_iad_e_x+log(AU_IG)*w_iad_e_ig+res_AU_IAD_E_L;
+
 [name='AU_RPM_NE_GAP']
 AU_RPM_NE_GAP = (AU_P_M_NE_L-AU_P_QNM_L)/100;
 

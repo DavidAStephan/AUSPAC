@@ -523,6 +523,14 @@ r10 = residuals.res_AU_IAD_L.data; r10 = r10(isfinite(r10));
 m10 = max(abs(r10));
 ok10 = m10 < 1e-12;
 frep('        max|res_AU_IAD_L| = %.3e (wall 1e-12 on a log level ~11.5) : %s\n', m10, string(ok10));
+% ⭐ ROW MI6 (2026-09-22, register 1.-522): THE ENERGY TWIN OF THE INDEX IS THE SAME DUPLICATION AND GETS THE SAME WALL. AU_IAD_E_L is now an
+% EQUATION in imports.mod (it was a varexo held at launch) and its series is still built in data/build_dbase.m from the same iad_weights() call,
+% so the two copies can drift exactly as AU_IAD_L's can. A new duplication that is not walled is the staleness hazard this wall exists to prevent.
+r10e = residuals.res_AU_IAD_E_L.data; r10e = r10e(isfinite(r10e));
+m10e = max(abs(r10e));
+ok10e = m10e < 1e-12;
+frep('        max|res_AU_IAD_E_L| = %.3e (the ENERGY set, same wall) : %s\n', m10e, string(ok10e));
+if ~ok10e, allpass = false; end
 % NEGATIVE CONTROL: what the same residual would read if ONE weight were wrong by
 % 1e-6 — arithmetic on the inverted series rather than a re-solve, so it demonstrates
 % the wall's sensitivity in the report rather than merely asserting it. The government

@@ -77,6 +77,7 @@ au_phi_mcapex_dom = 0.625309159306;
 au_phi_mcapex_nmk = 0.021478928388;
 au_phi_msub = 1;
 au_psi_iv = 0.1978;
+au_qm_els0 = 8.898917755176896;
 au_rho_abs = 0.9;
 au_rho_ag = 0.6766;
 au_rho_dw = 0.945;

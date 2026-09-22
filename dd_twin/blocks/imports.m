@@ -320,7 +320,7 @@ fprintf(fid, '\nIMPORTS BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('imports', fullfile('..', 'simulation', 'estimation', 'imports'), ...
-    {'AU_IMP_ECM', 'AU_IMP_TARGET', 'AU_IAD_L', 'AU_RPM_NE_GAP', 'AU_RPM_E_GAP', ...   % ROW 3.5m: RULE 15, the two new identities
+    {'AU_IMP_ECM', 'AU_IMP_TARGET', 'AU_IAD_L', 'AU_IAD_E_L', 'AU_RPM_NE_GAP', 'AU_RPM_E_GAP', ...   % ROW 3.5m: RULE 15, the two new identities; AU_IAD_E_L ROW MI6
      ... % ---- LADDER ROW 2.1: the composite import deflator. RULE 15 -- the name goes in THIS
      ... % list in the SAME EDIT as the equation. Omitted, aggregate() resolves AU_PI_M
      ... % EXOGENOUS-FROM-DBASE, Check F keeps listing it frozen, and "many legs moved" reads

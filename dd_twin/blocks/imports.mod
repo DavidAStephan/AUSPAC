@@ -41,6 +41,7 @@ AU_M
 AU_M_O
 AU_M_tmp
 AU_IAD_L
+AU_IAD_E_L   // ROW MI6: the ENERGY absorption index, an EQUATION here from 2026-09-22 (was a varexo held at launch)
 // ⭐ ROW 3.5m: production's two RELATIVE IMPORT PRICES as named states (dyn_ols reads param*VARIABLE only).
 AU_RPM_NE_GAP
 AU_RPM_E_GAP
@@ -87,6 +88,7 @@ AU_PI_M_E
 res_AU_M
 res_AU_M_O
 res_AU_IAD_L
+res_AU_IAD_E_L   // ROW MI6: zero on history BY CONSTRUCTION (build_dbase builds the series from the same iad_weights() call)
 ;
 
 parameters
@@ -111,6 +113,9 @@ au_wm_e
 // --- the I-O import-content primitives, PORTED from au_pac.mod, and the six index
 // weights DERIVED from them with production's own algebra (unchanged from §1.-78).
 mu_iad_c mu_iad_ib chi_iad_ih mu_iad_ih mu_iad_g chi_iad_x mu_iad_x mu_iad_ig om_iad_ibm
+// ROW MI6: the ENERGY set, au_pac.mod:1710/1721- (mu_iad_e_*), and its own normaliser.
+mu_iad_e_c mu_iad_e_ib mu_iad_e_ih mu_iad_e_g mu_iad_e_x mu_iad_e_ig om_iad_e_ibm N_iad_e
+w_iad_e_c w_iad_e_ibnm w_iad_e_ibm w_iad_e_ih w_iad_e_g w_iad_e_x w_iad_e_ig
 iad_w_c iad_w_ib iad_w_ih iad_w_gc iad_w_x iad_w_gi iad_w_ib_m
 N_iad_tw
 w_iad_c w_iad_ibnm w_iad_ibm w_iad_ih w_iad_g w_iad_x w_iad_ig
@@ -157,6 +162,28 @@ iad_w_ib_m = 0.21;   // w_ib_m   mining share OF business investment
 
 // production's N_iad_ne, au_pac.mod:1713. The ig leg is IN the normaliser: it is not
 // dropped, it is folded into the non-mining investment weight below.
+// ⭐ ROW MI6 (2026-09-22, register 1.-522): THE ENERGY WEIGHT SET. Values are production's own compiled primitives, the SAME ones
+// dd_twin/iad_weights.m carries (its `e.*` fields), and this file must stay IN LOCKSTEP with it exactly as the non-energy set does --
+// pilot_gate WALL 10 now inverts res_AU_IAD_E_L to machine zero beside res_AU_IAD_L and is the guard on BOTH duplications.
+mu_iad_e_c  = 0.030144870466;        // au_pac.mod:1721  mu_iad_e_c
+mu_iad_e_ib = 0.007960344203;        // au_pac.mod:1722  mu_iad_e_ib
+mu_iad_e_ih = 0.001132838509317;     // mu_iad_e_ih
+mu_iad_e_g  = 0.008145933962;        // mu_iad_e_g
+mu_iad_e_x  = 0.005038089020776;     // mu_iad_e_x
+mu_iad_e_ig = 0.006677766304;        // au_pac.mod:1710  mu_iad_e_ig
+om_iad_e_ibm = 0.007960344203;       // om_iad_e_ibm ( == mu_iad_e_ib, as om_ibm == mu_ib )
+N_iad_e = mu_iad_e_c*iad_w_c + mu_iad_e_ib*iad_w_ib*(1 - iad_w_ib_m)
+        + om_iad_e_ibm*iad_w_ib*iad_w_ib_m
+        + mu_iad_e_ih*iad_w_ih + mu_iad_e_g*iad_w_gc + mu_iad_e_x*iad_w_x
+        + mu_iad_e_ig*iad_w_gi;
+w_iad_e_c    =  mu_iad_e_c*iad_w_c / N_iad_e;
+w_iad_e_ibnm =  mu_iad_e_ib*iad_w_ib*(1 - iad_w_ib_m) / N_iad_e;
+w_iad_e_ibm  =  om_iad_e_ibm*iad_w_ib*iad_w_ib_m / N_iad_e;
+w_iad_e_ih   =  mu_iad_e_ih*iad_w_ih / N_iad_e;
+w_iad_e_g    =  mu_iad_e_g*iad_w_gc / N_iad_e;
+w_iad_e_x    =  mu_iad_e_x*iad_w_x / N_iad_e;
+w_iad_e_ig   =  mu_iad_e_ig*iad_w_gi / N_iad_e;
+
 N_iad_tw = mu_iad_c*iad_w_c + mu_iad_ib*iad_w_ib*(1 - iad_w_ib_m)
          + om_iad_ibm*iad_w_ib*iad_w_ib_m
          + mu_iad_ih*iad_w_ih + mu_iad_g*iad_w_gc + mu_iad_x*iad_w_x
@@ -208,6 +235,17 @@ model;
            + w_iad_ih*log(AU_IH) + w_iad_g*log(AU_G) + w_iad_x*log(AU_X)
            + w_iad_ig*log(AU_IG)
            + res_AU_IAD_L;
+
+  // ⭐ ROW MI6: THE ENERGY TWIN OF THE INDEX ABOVE -- production's `iad_e` (au_pac.mod:2996), the SAME seven legs on the energy weight
+  // set. Until 2026-09-22 AU_IAD_E_L was a VAREXO held at launch, so AU_IAD_E = diff(AU_IAD_E_L) - AU_G_IAD (supply.mod) was INERT in
+  // every IRF while production's moved -- 5 %% of the import-content add-back (au_w_m_e = 0.05), and the coverage note wrongly said
+  // 'same construction'. It needed NO new data: `iad_e` is a weighted sum of FINAL-DEMAND levels, not an import volume, which is why
+  // the missing energy-import volume series (DATA-BLOCKED) was never the blocker this row was held open behind.
+  [name='AU_IAD_E_L']
+  AU_IAD_E_L = w_iad_e_c*log(AU_HH_COR) + w_iad_e_ibnm*log(AU_IB_NM) + w_iad_e_ibm*log(AU_IB_M)
+             + w_iad_e_ih*log(AU_IH) + w_iad_e_g*log(AU_G) + w_iad_e_x*log(AU_X)
+             + w_iad_e_ig*log(AU_IG)
+             + res_AU_IAD_E_L;
 
   // PRODUCTION'S IMPORT ECM (:3016), fraction/q, energy sub-block folded. Not a PAC
   // host: no pac_expectation, no growth-neutrality correction — production has neither.

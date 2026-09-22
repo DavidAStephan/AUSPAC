@@ -171,7 +171,9 @@ AU_G_WORLD
 // unit class — a DIFFERENT class from AU_G_WORLD's %/q; the declarations say so, trap 40).
 // History ≡ m5.g_y/100 = 0.0075 (the same constant the IADv/IADE history recursion uses —
 // paired, seam-asserted in supply.m); the projection carries g_y* under twin_baseline's
-// iad_dedrift_mode, with AU_IAD_E_L extended at the same rate (the paired half).
+// iad_dedrift_mode, with AU_IAD_E_L extended at the same rate (the paired half). SUPERSEDED at ROW MI6 (2026-09-22, register 1.-522):
+// AU_IAD_E_L is an EQUATION in imports.mod from that row, so it is endogenous in the JOINT model and the projection no longer extends it;
+// it stays varexo HERE because this block does not own it, which is the ordinary foreign-read convention.
 AU_G_IAD
 // ---- S10 (Stage 2, PREREG_S10_ONE_RATE.md, the principal's one-rate packet): the demand
 // identity's ONE de-drift/READD rate, %/q (the 0.75 unit class — AU_G_WORLD's class, NOT
@@ -313,7 +315,10 @@ au_share_n_m au_share_n_nmk au_share_n_ag au_nmkt_share au_n_q_m au_n_q_nmk au_n
 au_n_cnr au_n_crent au_n_ib au_phi_mcapex_nmk au_n_ih
 au_n_xoth au_n_xres au_n_xag au_w_qn_nmk au_n_gi
 au_chi_csup au_eta_xm au_b_xres au_chi_xsup au_chi_xdd au_mn_xres_c
-au_xres_leff   // ROW N1.10c: 1 - kappa_qk_m, READ in supply.m
+au_xres_leff   // ROW N1.10c: 1 - kappa_qk_m, READ in supply.m. ⭐ ROW MI8 (2026-09-22) reuses it for AU_IV_M and AU_QNM_ABS: it is the SAME
+               // economic object (the effective-labour leg of mining capacity) and the SAME number, so a fourth alias for 1 - kappa_qk_m
+               // would be the defect the audit of 2026-09-22 already named (three names -- au_x_qm_leff, au_xres_leff, au_ypot_qk -- for it).
+au_qm_els0     // ROW MI8: the launch value of AU_ELS_L - AU_QM_TREND, READ in supply.m; the SAME normalisation consumption.mod calls au_elsqmt_launch
 au_rho_ag au_eta_xag au_chi_xagcap au_chi_xag
 au_w_c au_m_cnr au_s_crent au_m_crent
 au_w_ib au_m_ib au_w_ib_m au_phi_mcapex_dom
@@ -377,6 +382,7 @@ au_w_qn_nmk = 0.1849; au_n_gi = 0.019174845957;   // fiscal.mod:211's value; sup
 au_g_x = 0.75; au_g_m = 0.75;
 au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;
 au_xres_leff = 0.49;   % ROW N1.10c placeholder -- supply.m SETS it to 1 - kappa_qk_m
+au_qm_els0 = 0;        % ROW MI8 placeholder -- supply.m SETS it from the dbase
 au_mn_xres_c = 0.735062; au_rho_ag = 0.6766; au_eta_xag = 1;
 au_chi_xagcap = 1; au_chi_xag = 1;
 au_w_c = 0.55; au_m_cnr = 0.583593099397; au_s_crent = 0.217552; au_m_crent = 0.143806528467;
@@ -1199,7 +1205,11 @@ model;
   // [I] smoothed mining capacity (au_pac.mod:3154). kappa_mqc = 0 downstream, so this is
   // inert today; written because the equation is production's and the zero is production's.
   [name='AU_QNM_ABS']
-  AU_QNM_ABS = au_rho_abs*AU_QNM_ABS(-1) + (1 - au_rho_abs)*AU_QNM_CYC;
+  // ⭐ ROW MI8 (2026-09-22, register 1.-522): production's qn_m_abs (au_pac.mod:3154) smooths ln_QN_m_cyc, which carries the EFFECTIVE-LABOUR
+  // leg as well as the capital chain; AU_QNM_CYC is the capital chain alone, so the leg is added here at 1 - kappa_qk_m against its launch value.
+  // ⚠ CORRECTNESS ONLY, AND SAID PLAINLY: this object's single reader (AU_YHAT_NM_DEM) multiplies it by au_kappa_mqc, and production's
+  // kappa_mqc = 0 (supply.m asserts it). Nothing observable moves. It is written right so that it IS right if that switch is ever opened.
+  AU_QNM_ABS = au_rho_abs*AU_QNM_ABS(-1) + (1 - au_rho_abs)*(AU_QNM_CYC + au_xres_leff*(AU_ELS_L - AU_QM_TREND - au_qm_els0));
 
   // [J] ⭑⭑⭑ THE MARKET DEMAND-SIDE OUTPUT GAP (au_pac.mod:3156).
   // ⚠ au_yhat_nmdem_const IS A DECLARED NORMALISATION, not a ported value, and it is the
@@ -1275,8 +1285,11 @@ model;
   // production's own comment on that line calls 0 the "default" — READ THE VALUE, NOT THE
   // COMMENT (CLAUDE.md: model state is never established by prose). Both legs are live.
   [name='AU_IV_M']
+  // ⭐ ROW MI8: the CAPACITY leg reads production's object -- ln_QN_m_cyc (au_pac.mod:3119 reads it), i.e. the capital chain PLUS the
+  // effective-labour leg at 1 - kappa_qk_m, against its launch value (AU_QNM_CYC is a de-drifted cycle at SS 0; AU_ELS_L - AU_QM_TREND is
+  // +8.899 at launch, so the normalisation is load-bearing, not decoration). LIVE: chi_ivmcap = 1 in both models.
   AU_IV_M = au_chi_ivm*(au_w_qn_m - au_chi_xsup*au_eta_xm*au_w_x*au_w_x_res*au_mn_xres_c)*AU_QM_GAP
-          + au_chi_ivmcap*(au_w_qn_m - au_chi_xsup*au_eta_xm*au_w_x*au_w_x_res*au_mn_xres_c)*AU_QNM_CYC;
+          + au_chi_ivmcap*(au_w_qn_m - au_chi_xsup*au_eta_xm*au_w_x*au_w_x_res*au_mn_xres_c)*(AU_QNM_CYC + au_xres_leff*(AU_ELS_L - AU_QM_TREND - au_qm_els0));
 
   // [D4b] LADDER ROW 1.2b -- THE $bn INVENTORIES FLOW, so changes in inventories reach AU_YER.
   // ⭑ PRODUCTION'S GDP IDENTITY CARRIES iv_gap AND ONLY iv_gap (au_pac.mod:2552; :3747 "iv_gap

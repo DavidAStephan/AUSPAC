@@ -865,12 +865,12 @@ if opts.trend
         j = find(strcmp(exon, 'AU_G_IAD'), 1);
         assert(~isempty(j), 'twin_baseline: AU_G_IAD is not an exogenous of the joint model');
         X0(:, j) = giad;
-        % AU_IAD_E_L (a varexo log level with no law) extends at the SAME rate, so
-        % diff(AU_IAD_E_L) − AU_G_IAD = 0 exactly on the projection — production's
-        % iad_e = 0 absent shocks, restored by construction rather than approximated.
-        j = find(strcmp(exon, 'AU_IAD_E_L'), 1);
-        assert(~isempty(j), 'twin_baseline: AU_IAD_E_L is not an exogenous of the joint model');
-        X0(:, j) = Xterm(last).data(j) + giad * (1:T)';
+        % ⭐ ROW MI6 (2026-09-22, register 1.-522): AU_IAD_E_L IS NO LONGER PROJECTED HERE. [superseded] it read "a varexo log level with no law,
+        % extended at the SAME rate, so diff(AU_IAD_E_L) − AU_G_IAD = 0 exactly on the projection" -- TRUE of the old varexo, and that extension
+        % is exactly what made AU_IAD_E inert in every IRF while production's iad_e moved. It is now an EQUATION (imports.mod), so the MODEL
+        % determines it and a projection here would over-determine it. AU_G_IAD above is still the de-drift rate both indices are read against.
+        assert(isempty(find(strcmp(exon, 'AU_IAD_E_L'), 1)), ...
+               'twin_baseline ROW MI6: AU_IAD_E_L is still an EXOGENOUS of the joint model -- the imports.mod equation did not reach it');
     end
     if strcmp(qnmded, 'bgp')
         % The demand identity's ONE de-drift/READD rate (see the qnm_dedrift_mode block

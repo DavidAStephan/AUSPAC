@@ -18,6 +18,7 @@ varexo
 	AU_RPM_NE_GAP
 	AU_X
 	AU_YHAT_NM_DEM
+	res_AU_IAD_E_L
 	res_AU_IAD_L
 	res_AU_M
 	res_AU_M_O;

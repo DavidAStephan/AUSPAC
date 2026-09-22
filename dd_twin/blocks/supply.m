@@ -591,6 +591,15 @@ for fn34 = fieldnames(m34)'
 end
 assert(abs(m34.au_nmkt_share + m34.au_share_n_nmk + m34.au_share_n_m + m34.au_share_n_ag - 1) < 1e-12, 'supply M3/M4: production''s four employment weights no longer sum to 1');
 set_param_value('au_xres_leff', 1 - pprod('kappa_qk_m'));   % ROW N1.10c: READ, never typed
+% ⭐ ROW MI8 (2026-09-22): the launch value of AU_ELS_L - AU_QM_TREND, computed HERE from the dbase by the SAME rule consumption.m uses for
+% au_elsqmt_launch (the last finite quarter) -- one rule, two blocks, and the assert below is what keeps them from drifting apart.
+mi8_elsqmt = dbase.AU_ELS_L.data - dbase.AU_QM_TREND.data;
+mi8_l = find(isfinite(mi8_elsqmt), 1, 'last');
+assert(~isempty(mi8_l), 'supply ROW MI8: no finite launch value for AU_ELS_L - AU_QM_TREND');
+set_param_value('au_qm_els0', mi8_elsqmt(mi8_l));
+assert(abs(pval('au_qm_els0') - mi8_elsqmt(mi8_l)) < 1e-12, 'supply ROW MI8: au_qm_els0 did not land');
+fprintf('supply ROW MI8: au_qm_els0 = %.12f (launch AU_ELS_L - AU_QM_TREND, %s); the effective-labour leg at 1 - kappa_qk_m = %.4f now reaches AU_IV_M (LIVE) and AU_QNM_ABS (dead at kappa_mqc = 0)\n', ...
+        pval('au_qm_els0'), char(dbase.dates(mi8_l)), pval('au_xres_leff'));
 assert(abs(pval('au_kappa_qh') - pprod('kappa_qh')) < 1e-12, ...
     'supply STAGE 8b (C1): au_kappa_qh did not land production''s kappa_qh');
 assert(abs(pval('au_w_qn_ag') - pprod('w_qn_ag')) < 1e-12, ...

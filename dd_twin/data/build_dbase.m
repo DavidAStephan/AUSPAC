@@ -1030,6 +1030,11 @@ nT   = numel(AU_YER);
 zz   = @() nan(nT,1);
 KDWG = zz(); KDWU = zz(); XRES = zz(); AGG = zz(); XAGC = zz(); XAGU = zz();
 IADv = zz(); IADE = zz(); QDEM = zz(); QABS = zz(); YNMD = zz(); NMK = zz(); DW = zz();
+% ROW MI8 (2026-09-22): PRODUCTION'S MINING-CAPACITY OBJECT, ln_QN_m_cyc -- the capital chain AU_QNM_CYC PLUS the effective-labour leg at
+% 1 - kappa_qk_m, taken against its launch value (AU_QNM_CYC is a de-drifted cycle at SS 0). THE SAME EXPRESSION supply.mod carries in
+% AU_IV_M and AU_QNM_ABS; the pilot gate's WALL 1 and Check H are what hold the two copies together.
+mi8_leff = 1 - kappa_qk_m;   mi8_els = AU_ELS_L - AU_QM_TREND;
+mi8_els0 = mi8_els(find(isfinite(mi8_els), 1, 'last'));   % the handle itself is created below, once `fin` exists (MATLAB captures at creation)
 
 dIADL = [NaN; diff(AU_IAD_L)];   dIADE = [NaN; diff(AU_IAD_E_L)];
 dELS  = [NaN; diff(AU_ELS_L)];   dQNMC = [NaN; diff(AU_QNM_CYC)];
@@ -1044,6 +1049,7 @@ dG    = dl(AU_G); dIG = dl(AU_IG); dX = dl(AU_X); dM = dl(AU_M);
 % NaN -> 0 on a leg whose input is not yet observed: the recursion must not poison the
 % whole path off one missing quarter at the start of a differenced series.
 fin = @(x) fillmissing(x, 'constant', 0);
+mi8_cap = @(t) fin(AU_QNM_CYC(t)) + mi8_leff*(fin(mi8_els(t)) - mi8_els0);   % ROW MI8: production's ln_QN_m_cyc (see the note above)
 
 nmd_const = 0;
 for iter = 1:200
@@ -1105,7 +1111,7 @@ for iter = 1:200
           - m5.theta_dem*YNMD(t-1) ...
           + m5.w_qn_nm*m5.g_qnm/100;
         % [I],[J]
-        QABS(t) = m5.rho_abs*QABS(t-1) + (1 - m5.rho_abs)*fin(AU_QNM_CYC(t));
+        QABS(t) = m5.rho_abs*QABS(t-1) + (1 - m5.rho_abs)*mi8_cap(t);   % ROW MI8: the SAME capacity object AU_IV_M reads (supply.mod)
         qn = AU_QN_NM_L(t); if ~isfinite(qn), qn = AU_QN_NM_L(t-1); end
         YNMD(t) = nmd_const + QDEM(t) - m5.w_qn_nm*qn - m5.kappa_mqc*QABS(t);
     end
@@ -1160,12 +1166,12 @@ nf_m  =            (d5.w_qn_m  - m5.chi_xsup*m5.eta_xm*m5.w_x*m5.w_x_res*m5.mn_x
 k0 = find(isfinite(AU_Y_GAP) & isfinite(dC) & isfinite(dIG) & isfinite(dQNMC), 1);
 IVS(k0) = 0; IVG(k0) = 0; YDOM(k0) = 0; YNM(k0) = 0;
 IVA(k0) = nf_ag*AGG(k0);
-IVM(k0) = d5.chi_ivm*nf_m*fin(AU_QM_GAP(k0)) + d5.chi_ivmcap*nf_m*fin(AU_QNM_CYC(k0));
+IVM(k0) = d5.chi_ivm*nf_m*fin(AU_QM_GAP(k0)) + d5.chi_ivmcap*nf_m*mi8_cap(k0);
 for t = k0+1:nT
     IVS(t)  = (1 - d5.lambda_iv)*IVS(t-1) + d5.psi_iv*fin(AU_Y_GAP(t-1));
     IVG(t)  = IVS(t) - IVS(t-1);
     IVA(t)  = nf_ag*AGG(t);
-    IVM(t)  = d5.chi_ivm*nf_m*fin(AU_QM_GAP(t)) + d5.chi_ivmcap*nf_m*fin(AU_QNM_CYC(t));
+    IVM(t)  = d5.chi_ivm*nf_m*fin(AU_QM_GAP(t)) + d5.chi_ivmcap*nf_m*mi8_cap(t);
     YDOM(t) = m5.w_c *fin(dC(t) + RENTV(t) - m5.g_c/100) ...
             + m5.w_ib*fin(dIB(t) - m5.g_ib/100) ...
             + m5.w_ih*fin(dIH(t) - m5.g_ih/100) ...
