@@ -347,8 +347,18 @@ if pac_on
     assert(numel(hnh) == 1, '11.1m: AU_N_HAT eq count %d', numel(hnh));
     % ROW N1.12: the BASE now carries production's DEMAND leg (apply_live_n_target 'demand'); the MCE form REPLACES it with the REFERENCED two-leg
     % form, exactly as it replaced the proxy before. Either base anchor is accepted, so a base built before N1.12 still generates.
+    % ⭐⭐ ROW N4.3 (2026-09-22, register 1.-519): THE OBJECT IS THE OUTPUT GAP, as in the base since N1.13. [superseded] mceform read
+    % (AU_YHAT_NM_DEM(-1)-X_AU_DEMREF)/au_w_qn_nm -- written for N1.12's demand leg and NEVER UPDATED when N1.13 moved the base to AU_Y_GAP:
+    % this builder learned to RECOGNISE the new base anchors (ancY/ancYR below) and went on substituting the OLD object, so the MCE column ran
+    % N1.12's target while R0, HY and PF ran N1.13's. MEASURED on the arm that exposed it (eps_wdr permanent, Q200, L114A's own LR report):
+    % AU_Y_GAP +0.069 but AU_YHAT_NM_DEM -0.130 -- OPPOSITE SIGNS -- so MCE employment fell 0.117 %% into a POSITIVE output gap and the class
+    % sign on unemployment was lost (1.-518). One defect, three symptoms (the third: 1.-516's MCE u-gap closed with its output gap at +0.15).
+    % ⚠ The /au_w_qn_nm divisor goes WITH the old object (N1.12 folded the market-share divisor into the accumulator; a gap needs none).
+    % The referencing (ROW 10.2r) is KEPT and only re-pointed: in a forward solve it makes the leg exactly zero at the terminal by
+    % construction. The reference is now ~0 (the rebased no-shock output gap), so it is nearly a numerical no-op -- which is the disclosure:
+    % the OBJECT was the defect, not the referencing.
     ancOld = 'AU_YHAT_NM(-1)*au_n_hat_y'; ancNew = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y';
-    mceform = 'au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM(-1)-X_AU_DEMREF)/au_w_qn_nm*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';
+    mceform = 'au_nlive*au_n_mkt_w*((AU_Y_GAP(-1)-X_AU_YGAPREF)*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';   % ROW N4.3
     ancY = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y';   % ROW N1.13: the base built with DD_TWIN_NLEG=ygap
     ancYR = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y+au_n_rw*AU_RW_L(-1))';   % ROW N1.14: the base built with DD_TWIN_NLEG=ygap_rw (it DECLARES au_n_rw)
     base_rw = contains(lines{hnh}, ancYR); if base_rw, lines{hnh} = strrep(lines{hnh}, ancYR, ancY); end   % normalise, then the ygap path below applies
@@ -387,7 +397,7 @@ if exist('wagepv_ref', 'var') && wagepv_ref
     txt2 = regexprep(txt2, '^model;', ['au_pvu_live = 1;   // ROW 10.2r: 1 = the wage-slack PV reads the referenced slack; 0 ONLY inside pf_uref_twin' newline 'model;'], 'once', 'lineanchors');
     assert(numel(txt2) > n0, 'build_joint_mce ROW 10.2r: au_pvu_live was not assigned');
     if exist('nlive_ref', 'var') && nlive_ref
-        txt2 = regexprep(txt2, '^varexo\n', ['varexo' newline sprintf('\tX_AU_DEMREF\n\tX_AU_RWREF\n')], 'once', 'lineanchors');
+        txt2 = regexprep(txt2, '^varexo\n', ['varexo' newline sprintf('\tX_AU_YGAPREF\n\tX_AU_RWREF\n')], 'once', 'lineanchors');   % ROW N4.3: was X_AU_DEMREF
         a_n_rw = PJ.param(find(strcmp({PJ.param.name}, 'a_n_rw'), 1)).value;
         if ~base_rw, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_rw\n')], 'once', 'lineanchors'); end   % ROW N1.14: a ygap_rw base already declares it
         if ~base_live, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_nlive\n')], 'once', 'lineanchors'); end   % ROW N1.12: the base already declares it

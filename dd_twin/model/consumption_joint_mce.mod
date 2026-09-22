@@ -1903,7 +1903,7 @@ au_w_x_ag_val = 0.040509;
 au_xres_leff = 0.49;
 au_yhat_nmdem_const = 0.08754797643780028;
 varexo
-	X_AU_DEMREF
+	X_AU_YGAPREF
 	X_AU_RWREF
 	X_AU_UREF
 	AU_EFF_L
@@ -2330,7 +2330,7 @@ model;
 	[blockname='',name='AU_DLN_N3']
 	AU_DLN_N3 =  AU_DLN_N2(-1);
 	[blockname='',name='AU_N_HAT']
-	AU_N_HAT =  au_n_hat_rho*AU_N_HAT(-1)+au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM(-1)-X_AU_DEMREF)/au_w_qn_nm*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))+au_n_hat_pop*AU_DPOP_BAR(-1)+res_b_nhat;
+	AU_N_HAT =  au_n_hat_rho*AU_N_HAT(-1)+au_nlive*au_n_mkt_w*((AU_Y_GAP(-1)-X_AU_YGAPREF)*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))+au_n_hat_pop*AU_DPOP_BAR(-1)+res_b_nhat;
 	[blockname='',name='AU_DPOP_BAR']
 	AU_DPOP_BAR =  AU_DPOP_BAR(-1)*au_n_dpop_rho+res_b_dpopbar;
 	[blockname='',name='pe_pq_o']

@@ -1280,7 +1280,8 @@ model;
   // ======================================================================
   // [E] ⭑ M6 STAGE 8 ITEM E — THE TWO REMAINING PRICE-LEVEL ACCUMULATORS.
   // Same family, same PERCENT class, same absence of any bridge as [C] above and as
-  // AU_P_QDW_LEVEL (dwelling.mod:576) and mining.mod's [B1e/f/g]. Both are read by nothing
+  // AU_P_QDW_LEVEL (dwelling.mod:576) and mining.mod's [B1e/f/g]. Both are read by nothing [superseded] -- TRUE when written, FALSE since
+  // STAGE M2 (2026-09-21) gave AU_P_QDW_LEVEL its reader AU_VN_DW (the dwelling nominal VA), found by the CLASS R guard 2026-09-22 (1.-520)
   // live, which is the tranche's whole falsifiable prediction.
 
   // [E1] au_pac.mod:2302  p_M_level = p_M_level(-1) + (pi_m - pibar_au) + pi_ss_au.

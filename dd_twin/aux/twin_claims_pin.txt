@@ -494,3 +494,20 @@ SCOPED      dd_twin/blocks/financial.mod|no-exchange-rate|bf1ba86853   # ROW N4.
 TRUE        dd_twin/blocks/financial.mod|AU_S_BAR|bf1ba86853   # ROW N4.2: the comment says AU_S_BAR reads world demand relative to trend through AU_FEER_L (a smoothed AU_WDR_DD - AU_WDR_DD_BAR) -- the compiled drivers are AU_FEER_L and AU_PCOM_BAR, as stated
 TRUE        dd_twin/blocks/financial.mod|AU_WDR_DD|bf1ba86853   # ROW N4.2: the comment says AU_WDR_DD is the cumulated deviation of world-demand growth from its drift -- its compiled drivers are AU_WDR_L and AU_G_WORLD (supply.mod:577), as stated
 SCOPED      dd_twin/probes/lr_probe.m|no-exchange-rate|2af7fd6976   # ROW N4.1 (§1.-516): the arm's comment says ECB-MC has no exchange rate of its own -- a claim about the CLASS, not the twin
+# ---- 2026-09-22, register §1.-520: the CLASS R (reader) adjudications, and the first .inc files the guard has ever read.
+SCOPED      dd_twin/blocks/belief_core_eqns.inc|AU_PIBAR|c0da4d324c   # "they have no reader IN THE CORE": the claim is scoped to the BELIEF-CORE namespace, which is never cherrypicked; these three are driven in the JOINT model, which is the graph the guard reads
+SCOPED      dd_twin/blocks/belief_core_eqns.inc|AU_S_GAP|c0da4d324c   # the same sentence, matched on a second name in its window
+SCOPED      dd_twin/blocks/belief_core_eqns.inc|AU_S_GAP_LAG|c0da4d324c   # the same sentence, third name
+SCOPED      dd_twin/blocks/belief_state_eqns.inc|AU_BS_YHAT_NMK_GAP|272c22b47c   # "PRODUCTION has no innovation here; res_bs_yhat_nmk_gap is never fired" -- a claim about PRODUCTION and about a RESIDUAL, not about the twin state's drivers
+SCOPED      dd_twin/blocks/belief_state_eqns.inc|AU_BS_U_GAP|1e4120a00a   # the same claim on the u-gap belief state
+SCOPED      dd_twin/blocks/consumption.mod|AU_PIBAR|fd9259724b   # "no reader exists for them IN THE CORE": scoped to the belief core, as above
+SCOPED      dd_twin/blocks/consumption.mod|AU_S_GAP|fd9259724b   # the same sentence, second name
+SCOPED      dd_twin/blocks/consumption.mod|AU_S_GAP_LAG|fd9259724b   # the same sentence, third name
+SCOPED      dd_twin/blocks/consumption.mod|AU_DEP_INC_GAP|8811541e08   # "real PRODUCTION COEFFICIENTS read by NOTHING" -- the claim is about production's parameters (Check J's class), not about these two twin variables, which the window happened to catch
+SCOPED      dd_twin/blocks/consumption.mod|AU_DSR_GAP|8811541e08   # the same sentence, second name
+SCOPED      dd_twin/blocks/consumption.m|AU_DEP_INC_GAP|feea4b45e6   # the .m copy of the same sentence
+SCOPED      dd_twin/blocks/consumption.m|AU_DSR_GAP|feea4b45e6   # the .m copy, second name
+SCOPED      dd_twin/blocks/financial.mod|AU_PCOM_L|d96e6db50a   # PHASE F: "SINKS -- read by nothing" is about AU_CA_GAP and AU_GNI_GAP, and it is TRUE (each appears only in its declaration and its own equation, VERIFIED 2026-09-22); the window caught the two drivers on the equation lines below it
+SCOPED      dd_twin/blocks/financial.mod|AU_Y_GAP|d96e6db50a   # the same sentence, second driver
+SCOPED      dd_twin/model/build_joint_mce.m|AU_PV_I|a7c0510e6a   # the claim is explicitly about consumption_joint_HYB.mod ("this rewrite removed it"); the guard reads the BASE joint model, where AU_PV_I is read by AU_I10Y_GAP
+SCOPED      dd_twin/parity/phase_attribution.m|AU_I_GAP|917f950fb8   # "the fix landed where no reader looks" is prose about WHERE A CODE FIX WAS APPLIED, not a claim about AU_I_GAP's reader graph

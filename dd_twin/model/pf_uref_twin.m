@@ -8,8 +8,10 @@ function u = pf_uref_twin(a)
 % as well" is FALSE AS MEASURED -- the two paths agree to 1.7e-07 pp early and diverge to -0.24 pp at the terminal, because this reference
 % pins a DIFFERENT model (both drives off) at the SAME terminal quarter. It is a good reference in the interior and a poor one near T.
 % ⚠ Since N2.2g is the DEFAULT, the wage-slack PV no longer reads column 1 (AU_U_GAP): AU_PV_U is a current lagged gap with no reference.
-% Columns 2-3 (the employment target's demand and real-wage references) are still read. DD_TWIN_WAGE_SLACK=pv restores column 1's reader.
-% ROW 10.2m: three columns -- AU_U_GAP, AU_YHAT_NM_DEM and AU_RW_L on the drive-OFF path (both drives off).
+% Columns 2-3 (the employment target's output-gap and real-wage references) are still read. DD_TWIN_WAGE_SLACK=pv restores column 1's reader.
+% ROW 10.2m: three columns -- AU_U_GAP, AU_Y_GAP and AU_RW_L on the drive-OFF path (both drives off).
+% ⭐ ROW N4.3 (2026-09-22, register 1.-519): column 2 is AU_Y_GAP. [superseded] AU_YHAT_NM_DEM -- the employment target's object moved to the
+% output gap in the BASE at N1.13 and this reference (and build_joint_mce's mceform) were the last two places still on the demand accumulator.
 % ⚠ Never computed from a.Xall: W3 injects a PERMANENT shock by editing a.Xall, and a reference on that would erase the channel.
 global M_
 persistent cacheKey cacheVal
@@ -70,10 +72,13 @@ assert(~isfield(dR, 'rampfail') && size(ooR.endo_simul, 2) >= a.mlP + Nsolve && 
        'pf_uref_twin: the drive-OFF reference solve failed (relres %.3e, %d columns for %d quarters) -- no reference, no forward wage PV', ...
        dR.relres, size(ooR.endo_simul, 2) - a.mlP - 1, N);
 u = ooR.endo_simul(iu, a.mlP + (1:N)).';
-idm = find(strcmp(M_.endo_names, 'AU_YHAT_NM_DEM'), 1); irw = find(strcmp(M_.endo_names, 'AU_RW_L'), 1); u = [u, ooR.endo_simul(idm, a.mlP + (1:N)).', ooR.endo_simul(irw, a.mlP + (1:N)).'];
+idm = find(strcmp(M_.endo_names, 'AU_Y_GAP'), 1); irw = find(strcmp(M_.endo_names, 'AU_RW_L'), 1);   % ROW N4.3: column 2 was AU_YHAT_NM_DEM
+assert(~isempty(idm) && ~isempty(irw), 'pf_uref_twin ROW N4.3: AU_Y_GAP / AU_RW_L not in the compiled model');
+u = [u, ooR.endo_simul(idm, a.mlP + (1:N)).', ooR.endo_simul(irw, a.mlP + (1:N)).'];
 clear restorer
 assert(M_.params(ip) == p0, 'pf_uref_twin: au_pvu_live was not restored');
-fprintf('pf_uref_twin: reference AU_U_GAP over %d quarters, relres %.2e, Q1 %+.4f Q50 %+.4f Q%d %+.4f\n', N, dR.relres, u(1,1), u(min(50,N),1), N, u(N,1));
+fprintf('pf_uref_twin: reference AU_U_GAP over %d quarters, relres %.2e, Q1 %+.4f Q50 %+.4f Q%d %+.4f; ROW N4.3 reference AU_Y_GAP Q1 %+.6f Q%d %+.6f (near zero on a rebased baseline, as intended)\n', ...
+        N, dR.relres, u(1,1), u(min(50,N),1), N, u(N,1), u(1,2), N, u(N,2));
 cacheKey = key; cacheVal = u;
 end
 

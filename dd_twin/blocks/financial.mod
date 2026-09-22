@@ -616,7 +616,8 @@ model;
   // AU_REV_RES_GAP (fiscal.mod:590), AU_NFA_BAR (:555 below) and the property-tax leg
   // (fiscal.mod:795). AU_S_BAR was the ONLY place a raw commodity LOG LEVEL was multiplied by
   // 100 WITHOUT it. ⛔ AND THE CHANGE IS PROVABLY INERT TODAY: AU_S_BAR has ZERO consumers in
-  // consumption_joint.mod (declared :186, its law :2000, read by nothing), the shift is a pure
+  // consumption_joint.mod (declared :186, its law :2000, read by nothing [superseded] -- TRUE when written, FALSE since PHASE B (2026-09-01)
+  // gave AU_S_BAR its reader AU_E_L, and not corrected until the CLASS R guard found it on 2026-09-22, register 1.-520), the shift is a pure
   // CONSTANT (au_theta_rer_com*100*au_pcom_norm = +85.2784 pp), and a constant cancels in every
   // IRF, which is a deviation. It changes a LEVEL nothing yet reads, so that PHASE B can read it.
   // ⭐ ROW N4.2 (2026-09-22, register 1.-518; the principal's option (a) of 1.-516): THE FEER LEG. AU_S_BAR is the level AU_E_L error-corrects to

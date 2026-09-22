@@ -1217,3 +1217,14 @@ history and on the no-shock path by construction. A permanent world-demand rise 
 backward and hybrid regimes, D2′ passes for the first time, and three class signs return. One is lost in MCE's labour block, which does not follow
 output on this arm and did not before the FEER; that is its own row, pinned open under a provisional ruling. A disclosed departure from the class,
 which carries no equilibrium exchange rate. Named here so Check O S1 resolves the row ids; nothing above is edited: **N4.2**, **N4.3**.
+
+## ADDENDUM A30 (2026-09-22, night) — ROW N4.3, THE GUARD THAT COULD NOT SEE ITS OWN CASE, AND THE INDUSTRY AUDIT (registers §1.-519 … §1.-521)
+
+Row N4.3 turned out not to be an MCE labour-block pathology but a stale string in the MCE builder: since N1.13 the MCE column had run
+N1.12's employment target while every other regime ran N1.13's, and on the arm that exposed it the two objects have opposite signs. Fixing
+the object made the three regimes agree and regained three class signs, which spends R80's exemption. Correcting the comment that the fix
+exposed showed that Check T read neither .inc files nor the reader graph; both holes are closed and the new class immediately found two more
+stale claims. The principal's industry question is answered in `research/dd_form_industry_audit_2026-09-22/`: the sectors and weights are
+production's, and three gaps remain — the energy absorption index is exogenous here, the GDP aggregation direction is reversed (which severs
+three sector-to-GDP edges), and mining capacity omits its labour-supply leg.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **MI6**, **MI7**, **MI8**.

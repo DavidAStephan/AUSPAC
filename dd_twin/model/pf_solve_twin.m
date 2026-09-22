@@ -137,10 +137,10 @@ if ~isempty(iuref)
     oo.exo_simul(:, iuref) = a.uref(Tn,1);
     oo.exo_simul(1:a.mlP, iuref) = a.uref(1,1);
     oo.exo_simul(a.mlP+1:a.mlP+Tn, iuref) = a.uref(1:Tn,1);
-    idr = find(strcmp(M_.exo_names, 'X_AU_DEMREF'), 1);
+    idr = find(strcmp(M_.exo_names, 'X_AU_YGAPREF'), 1);   % ROW N4.3: was X_AU_DEMREF
     if ~isempty(idr)
-        % X_AU_DEMREF is read CONTEMPORANEOUSLY against AU_YHAT_NM_DEM(-1): column t carries the reference at t-1 (t=1: the launch value).
-        idm0 = find(strcmp(M_.endo_names, 'AU_YHAT_NM_DEM'), 1); d0 = oo.endo_simul(idm0, a.mlP);
+        % X_AU_YGAPREF is read CONTEMPORANEOUSLY against AU_Y_GAP(-1): column t carries the reference at t-1 (t=1: the launch value).
+        idm0 = find(strcmp(M_.endo_names, 'AU_Y_GAP'), 1); d0 = oo.endo_simul(idm0, a.mlP);
         rl = [d0; a.uref(1:Tn-1,2)];
         oo.exo_simul(:, idr) = a.uref(Tn,2); oo.exo_simul(1:a.mlP, idr) = d0; oo.exo_simul(a.mlP+1:a.mlP+Tn, idr) = rl;
         irr = find(strcmp(M_.exo_names, 'X_AU_RWREF'), 1);

@@ -96,6 +96,17 @@ CLASS_X_PHRASES = [
     r'\bis\s+exogenous\b', r'\bstays\s+exogenous\b', r'\bremains\s+exogenous\b',
     r'\bheld\s+(?:constant|fixed|flat)\b', r'\bis\s+not\s+endogenous\b',
 ]
+# CLASS R -- READER claims: "read by nothing", "nothing reads it", "no reader". ⭐ ADDED 2026-09-22 (register 1.-520) AFTER THE GUARD MISSED ONE.
+# CLASS D tests the DRIVER graph ("is anything pushing this?"); a reader claim is about the graph's OTHER DIRECTION ("is anything pulling from
+# this?"), and NOTHING here tested it -- production's Check E does exactly this and the twin's analogue had only half of it. MEASURED MISS:
+# simulation/identities/model.inc:17 said the five STAGE-M1 sector levels were "EXACT, RESIDUAL-FREE, READ BY NOTHING", which STAGES M3/M4 made
+# false LATER THE SAME DAY (AU_Q_M / AU_Q_NMK / AU_Q_AG each feed a live employment leaf into AU_U_GAP at au_nsec = 1). It survived a landing
+# battery and two guard sweeps and was found by a hand audit on 2026-09-22 -- which is the definition of a guard that cannot see its own case.
+# ⚠ STRICT, and deliberately so: the claim is "read by NOTHING", so ANY reader refutes it. Production's Check E asks the weaker, transitive
+# question ("does the reader closure reach a DYNAMIC variable?") because its claims are "reporting-only"; those phrases are NOT in this list.
+CLASS_R_PHRASES = [
+    r'\bread\s+by\s+nothing\b', r'\bnothing\s+reads\b', r'\bno\s+reader\b', r'\bnot\s+read\s+by\s+any\b',
+]
 # CLASS C -- CAPABILITY claims: "the twin has no <X> block", "cannot construct <Y>". These
 # name no AU_* variable, which is why CLASS D and CLASS X cannot see them -- the stated blind
 # spot of the first version, MET IN PRACTICE one session after it was written (§1.-99:
@@ -130,9 +141,14 @@ CLASS_C_RE = re.compile('|'.join('(?:%s)' % c[0] for c in CLASS_C_CLAIMS), re.I)
 
 CLASS_D_RE = re.compile('|'.join(CLASS_D_PHRASES), re.I)
 CLASS_X_RE = re.compile('|'.join(CLASS_X_PHRASES), re.I)
+CLASS_R_RE = re.compile('|'.join(CLASS_R_PHRASES), re.I)
 # A line the author has already marked as a dated historical quote is not a live claim. This
 # is Check G's own convention, reused rather than re-invented.
-SUPERSEDED_RE = re.compile(r'\[superseded\]|\[historical\]', re.I)
+# ⚠ 2026-09-22 (register 1.-520): the bare forms SUPERSEDED:/HISTORICAL: are accepted BECAUSE THE BRACKETED ONES ARE ILLEGAL IN A .inc FILE --
+# Dynare's aggregate() parses ANY [..] on a model.inc line as an EQUATION TAG and then refuses the file ('An equation tag must be followed by
+# an equation'). MEASURED: marking model.inc:17 with [superseded] aborted the PF battery's build_joint_pf. A marker convention that cannot be
+# written in a file the guard reads is not a convention. Check G's bracketed form stays the repo default everywhere else.
+SUPERSEDED_RE = re.compile(r'\[superseded\]|\[historical\]|\bSUPERSEDED:|\bHISTORICAL:', re.I)
 VAR_RE = re.compile(r'\bAU_[A-Z0-9_]+\b')
 NAME_RE = re.compile(r'\b[A-Za-z_][A-Za-z0-9_]*\b')
 
@@ -186,10 +202,24 @@ def parse_joint():
     return endo, exo, drivers
 
 
+def readers_of(drivers):
+    """ROW 1.-520: the transpose of `drivers` -- readers[V] = the equations (by LHS name) whose RHS names V.
+
+    `drivers` already excludes a variable's own lag and its own residual, so a variable never reads itself here.
+    """
+    out = {}
+    for v, drv in drivers.items():
+        for d in drv:
+            out.setdefault(d, set()).add(v)
+    return out
+
+
 # ---------------------------------------------------------------- the sources
 def twin_sources():
     out = []
-    for ext in ('*.m', '*.mod'):
+    # ⭐ '*.inc' ADDED 2026-09-22 (register 1.-520): simulation/identities/*.inc carry EQUATIONS and their comments carry CLAIMS, and this
+    # walk never looked at them -- which is how model.inc:17's "READ BY NOTHING" survived. A guard's file set is part of its coverage.
+    for ext in ('*.m', '*.mod', '*.inc'):
         for p in glob.glob(os.path.join(TWIN, '**', ext), recursive=True):
             # 2026-09-06 (§1.-331 docs step): the M7 certificate probe (row 4b-M7) writes REGENERATED
             # scratch copies of a block (mce_xcheck_*_native.mod) under dd_twin/probes/ on every run;
@@ -251,13 +281,15 @@ def scan(endo, exo, drivers, sources=None):
     mis-attributed four claims to a neighbour's variable.
     """
     cands = []
+    readers = readers_of(drivers)   # ROW 1.-520: CLASS R reads the graph's other direction
     for rel in (sources if sources is not None else twin_sources()):
         lines = read(os.path.join(REPO, rel)).split('\n')
         for i, line in enumerate(lines):
             is_d = bool(CLASS_D_RE.search(line))
             is_x = bool(CLASS_X_RE.search(line))
             is_c = bool(CLASS_C_RE.search(line))
-            if not (is_d or is_x or is_c):
+            is_r = bool(CLASS_R_RE.search(line))
+            if not (is_d or is_x or is_c or is_r):
                 continue
             if SUPERSEDED_RE.search(line):
                 continue                      # a dated historical quote is not a live claim
@@ -278,6 +310,12 @@ def scan(endo, exo, drivers, sources=None):
                     if drv:
                         cands.append((claim_id(rel, var, line), rel, i + 1, var, 'D',
                                       'drivers: ' + ', '.join(sorted(drv)), line.strip()))
+                        continue
+                if is_r:
+                    rd = readers.get(var)
+                    if rd:
+                        cands.append((claim_id(rel, var, line), rel, i + 1, var, 'R',
+                                      'read by: ' + ', '.join(sorted(rd)), line.strip()))
                         continue
                 if is_x:
                     clos = closure(var, drivers)
@@ -335,7 +373,9 @@ def main():
     ctrl_text = ("% NEGATIVE CONTROL for check_twin_claims.py -- the verbatim §1.-72 sentence\n"
                  "% that stood in parity/monetary_irf.m until §1.-97. It MUST be detected.\n"
                  "frep('AU_RKB_GAP, whose law in the twin is driven by its own residual alone.');\n"
-                 "% and the CLASS C control: the twin has no supply block.\n")
+                 "% and the CLASS C control: the twin has no supply block.\n"
+                 "% and the CLASS R control (register 1.-520), the verbatim shape of the sentence that survived a\n"
+                 "% landing battery in simulation/identities/model.inc: AU_Q_M is read by nothing.\n")
     with open(ctrl_path, 'w') as fh:
         fh.write(ctrl_text)
     try:
@@ -344,6 +384,7 @@ def main():
         os.remove(ctrl_path)
     ctrl_fires = any(c[3] == 'AU_RKB_GAP' for c in ctrl)
     ctrl_c_fires = any(c[4] == 'C' for c in ctrl)
+    ctrl_r_fires = any(c[4] == 'R' and c[3] == 'AU_Q_M' for c in ctrl)
     print('  NEGATIVE CONTROL: the §1.-72 sentence "AU_RKB_GAP ... driven by its own residual')
     print('    alone" is re-detected by the live detector+resolver : %s (AU_RKB_GAP has %d'
           % (ctrl_fires, len(drivers.get('AU_RKB_GAP', ()))))
@@ -351,6 +392,11 @@ def main():
           % ', '.join(sorted(drivers.get('AU_RKB_GAP', ()))))
     print('  NEGATIVE CONTROL (CLASS C): the synthetic claim "the twin has no supply block" is')
     print('    re-detected and refuted by blocks/supply.mod : %s' % ctrl_c_fires)
+    # ⭐ CLASS R's control (register 1.-520): the class exists BECAUSE a reader claim survived a landing battery and two guard sweeps,
+    # so the control restates that sentence's shape and must see it. AU_Q_M's live readers are printed beside it.
+    print('  NEGATIVE CONTROL (CLASS R): the synthetic claim "AU_Q_M is read by nothing" is')
+    print('    re-detected and refuted by its live readers : %s (%s)'
+          % (ctrl_r_fires, ', '.join(sorted(readers_of(drivers).get('AU_Q_M', ()))) or 'NONE -- the control is inert, investigate'))
 
     # ---------------------------------------------------------- dead pin entries
     # A pin keyed on the claim TEXT retires itself when the text is rewritten -- which is the
@@ -380,7 +426,7 @@ def main():
         print('\nFAIL -- %d candidate(s) adjudicated OPEN (a live contradiction):' % len(open_))
         for cid, rel, ln, var, cls, detail, text in open_:
             print('  %s:%d  %s' % (rel, ln, var))
-    if not (ctrl_fires and ctrl_c_fires):
+    if not (ctrl_fires and ctrl_c_fires and ctrl_r_fires):   # CLASS R joined 2026-09-22 (register 1.-520)
         ok = False
         print('\nFAIL -- a negative control did NOT fire. The detector or the resolver is')
         print('  broken, and a passing run would mean nothing.')
