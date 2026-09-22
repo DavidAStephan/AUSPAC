@@ -227,6 +227,16 @@ def evaluate(report_path=None, pin_path=None):
         L.append('  %s  %s' % (wl, ' | '.join(cells)))
     L.append('  %d wall row(s) scored; %d failing (incl. unsolved arms / absent objects); %d MOVING (R70 settled leg);'
              ' %d HDEP pass(es) disclosed' % (walls, len(fails), nmov, len(hdep)))
+    # ⚖ ROW N4.1 (2026-09-22): the permanent demand-composition arm is REPORT-only (no wall); its headline gaps are PRINTED here so the
+    # disclosure travels with every D0 read. R0's are the reference (the backward regime is where the property was measured).
+    n41 = {k: R['rows'][k] for k in R['rows'] if k[0] == 'LR5' and k[1] == 'eps_wdr_perm' and k[3] in ('AU_Y_GAP', 'AU_U_GAP', 'AU_I_AU')}
+    if n41:
+        cells = []
+        for rg in regs:
+            got = {k[3]: v['devT'] for k, v in n41.items() if k[2] == rg}
+            if got:
+                cells.append('%s Y-gap %+.3f / u-gap %+.3f pp / rate %+.3f' % (rg, got.get('AU_Y_GAP', float('nan')), got.get('AU_U_GAP', float('nan')), got.get('AU_I_AU', float('nan'))))
+        L.append('  ⚖ N4.1 DISCLOSURE (no wall): world demand +1 % PERMANENT leaves at Q200 -- ' + ' | '.join(cells))
     if convs:
         rat = sorted(abs(v[2]) / v[3] for v in convs.values() if v[3] > 0)
         worst = max(convs.items(), key=lambda kv: abs(kv[1][2]) / kv[1][3] if kv[1][3] > 0 else 0)

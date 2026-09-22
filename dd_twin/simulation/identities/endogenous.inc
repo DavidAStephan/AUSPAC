@@ -43,4 +43,5 @@ var
 	AU_N_M
 	AU_N_NMK
 	AU_N_AG
-	AU_N_MKT;
+	AU_N_MKT
+	AU_TBN_GDP;

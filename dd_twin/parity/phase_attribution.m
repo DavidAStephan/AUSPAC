@@ -490,11 +490,24 @@ switch name
     dns = s1.AU_NSTAR_L(rs).data  - s0.AU_NSTAR_L(rs).data;
     dl  = s1.AU_LFP_GAP(rs).data  - s0.AU_LFP_GAP(rs).data;
     phi = pval('au_phi_lfp');
-    a   = -100 * (dn - dns);
+    % ⭐ MULTI-INDUSTRY STAGE M4 (register 1.-512) RE-TRANSCRIBED 2026-09-22 (battery L113A aborted HERE, resid 1.3e-01 -- the first battery to
+    % score M4): AU_U_GAP = 100*( -((1-au_nsec)*AU_N_LEVEL + au_nsec*AU_N_LEVEL_AGG) + au_phi_lfp*AU_LFP_GAP ), with
+    % AU_N_LEVEL_AGG = au_nmkt_share*AU_N_LEVEL + sum_i au_share_n_i*AU_NLEAF_i. The host's gap keeps weight (1-nsec) + nsec*nmkt_share; the
+    % three sector leaves enter as ONE term (they are read from sector output, not from a twin PAC host, so the chain stops there).
+    nsec = pval('au_nsec'); wmk = (1 - nsec) + nsec*pval('au_nmkt_share');
+    dlf = zeros(size(du));
+    for lf = {'M','NMK','AG'}
+        dlf = dlf + pval(['au_share_n_' lower(lf{1})]) * (s1.(['AU_NLEAF_' lf{1}])(rs).data - s0.(['AU_NLEAF_' lf{1}])(rs).data);
+    end
+    a   = -100 * wmk * (dn - dns);
+    c   = -100 * nsec * dlf;
     b   =  100 * phi * dl;
-    resid = max(abs(a + b - du));                   % ABSOLUTE (rule P43 §1)
+    resid = max(abs(a + b + c - du));               % ABSOLUTE (rule P43 §1)
     K = 100 + 100*abs(phi);                         % the node's own coefficient scale
-    tab = {'-100*AU_N_LEVEL        [employment gap]',  a(q), a(q)/du(q), 'AU_N'
+    eqtxt = ['AU_U_GAP = 100*( -((1-nsec)*AU_N_LEVEL + nsec*AU_N_LEVEL_AGG) + au_phi_lfp*AU_LFP_GAP )   (au_pac.mod:2684 with the M4 composite)' ...
+             '  [identity, contemporaneous]'];
+    tab = {'-100*w*AU_N_LEVEL      [employment gap, host]',  a(q), a(q)/du(q), 'AU_N'
+           '-100*nsec*sum share_i*AU_NLEAF_i [sector leaves]', c(q), c(q)/du(q), 'AU_NLEAF'
            '+100*phi_lfp*AU_LFP_GAP [participation]',  b(q), b(q)/du(q), 'AU_LFP_GAP'};
 
   case 'AU_I_GAP'

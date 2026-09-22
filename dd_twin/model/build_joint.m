@@ -24,7 +24,9 @@ aggregate(fullfile(root, 'model', 'consumption_joint.mod'), {'stochastic,json=co
     fullfile(root, 'model'), inputs_for_aggregate{:});
 
 % ROW N1.12: production's DEMAND leg in the employment target (the SHARED implementation -- build_joint_pf.m aggregates independently and calls it too).
-nleg = getenv('DD_TWIN_NLEG'); if isempty(nleg), nleg = 'ygap'; end   % DEFAULT 'ygap' (N1.13). ⛔ ROW N1.14b's 'ygap_rw' (real-wage leg at -au_ces_sigma) was the default for ONE build and was WITHDRAWN (register 1.-502): in R0 it makes unemployment FALL after a monetary tightening, because the twin's real product wage falls 1.0-1.5 % on a 100 bp shock. The switch stays; it cannot be the default until that cyclicality is fixed. 'demand' = N1.12 (control)
+nleg = getenv('DD_TWIN_NLEG'); if isempty(nleg), nleg = 'ygap_rw'; end   % ⭐ DEFAULT 'ygap_rw' AGAIN from ROW N1.15 (2026-09-22): the principal's CES real-wage leg, RE-ADOPTED once apply_wage_slack removed the real-wage cyclicality that withdrew it (R0, 100 bp: real wage -1.38 % -> -0.18 %; unemployment +0.23 pp WITH the leg). 'ygap' rebuilds N1.13's form. HISTORY:   % DEFAULT 'ygap' (N1.13). ⛔ ROW N1.14b's 'ygap_rw' (real-wage leg at -au_ces_sigma) was the default for ONE build and was WITHDRAWN (register 1.-502): in R0 it makes unemployment FALL after a monetary tightening, because the twin's real product wage falls 1.0-1.5 % on a 100 bp shock. The switch stays; it cannot be the default until that cyclicality is fixed. 'demand' = N1.12 (control)
 apply_live_n_target(fullfile(root, 'model', 'consumption_joint.mod'), root, nleg);
+wsl = getenv('DD_TWIN_WAGE_SLACK'); if isempty(wsl), wsl = 'ecbmc'; end   % ROW N1.15: ECB-MC's wage-slack form in the BASE (R0 and HY inherit it; MCE has had it since N2.2g); 'pv' = the control
+apply_wage_slack(fullfile(root, 'model', 'consumption_joint.mod'), root, wsl);
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime')
 fprintf('build_joint: consumption_joint compiled (%d endo, %d exo)\n', M_.endo_nbr, M_.exo_nbr);

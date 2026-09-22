@@ -27,6 +27,7 @@ var
 	AU_B_H
 	AU_B_N
 	AU_B_ROW
+	AU_CA_GAP
 	AU_CF_IBM_GAP
 	AU_CG_K
 	AU_CN_GAP
@@ -82,8 +83,10 @@ var
 	AU_EPS_NMK
 	AU_EPS_Q
 	AU_E_L
+	AU_FEER_L
 	AU_FWSTOCK_GAP
 	AU_G
+	AU_GNI_GAP
 	AU_GN_L
 	AU_GOV_DEBT_RES
 	AU_GVAN
@@ -302,6 +305,7 @@ var
 	AU_TAU_PAYG_GAP
 	AU_TAU_PROP_GAP
 	AU_TAU_STAMP_GAP
+	AU_TBN_GDP
 	AU_TB_GAP
 	AU_TILT_CST
 	AU_TILT_GDS
@@ -383,10 +387,10 @@ var
 	pe_yh
 ;
 parameters
-	au_n_rw
 	au_pvu_live
 	au_nlive
 	au_n_mkt_w
+	au_n_rw
 	a_ih_hd_w
 	a_yh_u
 	a_yh_y
@@ -775,6 +779,7 @@ parameters
 	au_taylor_rho
 	au_taylor_u_r
 	au_theta_dem
+	au_theta_feer
 	au_theta_fw
 	au_theta_kq
 	au_theta_nfa
@@ -1398,6 +1403,7 @@ au_rho_lev = 0.9340000000000001;
 au_rho_lh = 0.7917;
 au_rho_tp = 0.8807;
 au_rho_ustp = 0.9;
+au_rho_wdrcap = 0.9;
 au_rkb_ar_L1 = 0.3209452385180819;
 au_rkb_cgk = 0.6699554276780605;
 au_rkb_cit = 2.399884295526013;
@@ -1411,6 +1417,7 @@ au_s_rho = 0.775;
 au_s_tot = 3;
 au_s_uip = 0.0185;
 au_spread_lh = 0.6183;
+au_theta_feer = 0.5894640047284505;
 au_theta_nfa = 0.025;
 au_theta_rer_com = 0.214;
 au_tp_ss = 0.3;
@@ -1875,7 +1882,6 @@ au_rho_h = 0.7;
 au_rho_hd = 0.714;
 au_rho_lfp = 0.85;
 au_rho_ustar = 0.97;
-au_rho_wdrcap = 0.9;
 au_rho_ynm = 0.3;
 au_rhoh_star = 0.9;
 au_s_div_cst = 0.129752;
@@ -1930,6 +1936,7 @@ varexo
 	AU_QM_TREND
 	AU_REST_DEM
 	AU_UBAR
+	AU_WDR_DD_BAR
 	AU_WDR_L
 	res_AU_ABS
 	res_AU_BLR
@@ -2061,10 +2068,10 @@ varexo
         @#include "model-inversion-setup.inc"
     @#endif
 @#endif
-au_nlive = 1;   // ROW N1.12: 1 = production's DEMAND leg in the employment target; 0 switches it off
+au_nlive = 1;   // ROW N1.12: 1 = the live legs of the employment target; 0 switches them off
 au_n_mkt_w = 0.6439999999999999;   // share_n_nm - share_n_nmk - share_n_ag, READ: production's n_hat drives the MARKET employment clone only
+au_n_rw = -au_ces_sigma*(1-au_n_hat_rho);   // ROW N1.14b: long-run elasticity of the target to the real wage = -au_ces_sigma (the model's own technology), DERIVED
 au_pvu_live = 1;   // ROW 10.2r: 1 = the wage-slack PV reads the referenced slack; 0 ONLY inside pf_uref_twin
-au_n_rw = -0.0159;   // production a_n_rw, READ
 model;
 	[blockname='',name='pe_ocor']
 	pe_ocor =  h_pac_consumption_component1_constant + h_pac_consumption_component1_var_AUX_DIFF_10_lag_1*diff(AU_HH_OCOR_L(-1)) + h_pac_consumption_component1_var_AU_YH_RATIO_lag_1*AU_YH_RATIO(-1) + h_pac_consumption_component1_var_AU_TAU_PAYG_GAP_lag_1*AU_TAU_PAYG_GAP(-1) + h_pac_consumption_component1_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_consumption_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_consumption_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_consumption_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_consumption_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_consumption_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_consumption_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_consumption_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_consumption_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_consumption_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_consumption_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_consumption_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_consumption_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_consumption_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_consumption_component1_var_AU_PI_M_lag_1*AU_PI_M(-1);
@@ -2235,7 +2242,7 @@ model;
 	[blockname='',name='AU_I_US']
 	AU_I_US =  AU_IBAR_US+AU_PI_US_GAP(-1)*au_alpha_i_us+AU_YHAT_US(-1)/100*au_beta_i_us+res_AU_I_US;
 	[blockname='',name='AU_S_BAR']
-	AU_S_BAR =  100*(-au_theta_rer_com)*(AU_PCOM_BAR-au_pcom_norm);
+	AU_S_BAR =  100*(-au_theta_rer_com)*(AU_PCOM_BAR-au_pcom_norm)-100*au_theta_feer*AU_FEER_L;
 	[blockname='',name='AU_I_AU']
 	AU_I_AU =  AU_I_GAP+AU_IBAR+AU_PITAR_EFF;
 	[blockname='',name='AU_I_LH']
@@ -2256,6 +2263,12 @@ model;
 	AU_INC_OUT_GAP =  au_phi_fo*au_wqn_m*(100*(AU_PCOM_L-au_pcom_norm)+100*AU_QM_GAP)-AU_NFA_GDP(-1)*au_chi_nfa_i*(au_i_ss+au_tp_ss)/100+res_AU_INC_OUT_GAP;
 	[blockname='',name='AU_NFA_GDP']
 	AU_NFA_GDP =  AU_TB_GAP+AU_NFA_GDP(-1)-AU_NFA_GDP(-1)*au_theta_nfa-AU_INC_OUT_GAP+au_nfa_reval*(AU_S_GAP-AU_S_GAP(-1))+res_AU_NFA_GDP;
+	[blockname='',name='AU_CA_GAP']
+	AU_CA_GAP =  AU_TB_GAP-AU_INC_OUT_GAP;
+	[blockname='',name='AU_GNI_GAP']
+	AU_GNI_GAP =  100*AU_Y_GAP+100*au_w_x*au_w_x_res*(AU_PCOM_L-au_pcom_norm)-AU_INC_OUT_GAP;
+	[blockname='',name='AU_FEER_L']
+	AU_FEER_L =  au_rho_wdrcap*AU_FEER_L(-1)+(1-au_rho_wdrcap)*(AU_WDR_DD-AU_WDR_DD_BAR);
 	[blockname='',name='AU_S_LB_GAP']
 	AU_S_LB_GAP =  au_rho_lb*AU_S_LB_GAP(-1)+AU_LEV_NFC_GAP(-1)*au_kappa_lev_lb+res_AU_S_LB;
 	[blockname='',name='AU_S_BBB_GAP']
@@ -2812,6 +2825,8 @@ model;
 	AU_N_AG =  au_share_n_ag*exp(AU_NSTAR_L + AU_NLEAF_AG);
 	[blockname='',name='AU_N_MKT', type='longrun']
 	AU_N_MKT =  AU_N - AU_N_M - AU_N_NMK - AU_N_AG;
+	[blockname='',name='AU_TBN_GDP', type='longrun']
+	AU_TBN_GDP =  100*(AU_SHE_X - AU_SHE_M);
 	[blockname='',name='PE_MCE_AU_HH_COR']
 	PE_MCE_AU_HH_COR =  (1-au_ecm_pac_consumption)*0.98*PE_MCE_AU_HH_COR(+1) + au_ecm_pac_consumption*(AU_HH_TARGET - AU_HH_TARGET(-1));
 

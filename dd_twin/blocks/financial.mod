@@ -147,6 +147,10 @@ AU_NFA_BAR
 AU_TB_GAP
 AU_INC_OUT_GAP
 AU_NFA_GDP
+// ---- PHASE F (2026-09-22): production's two external REPORTING gaps, constructible since N2.1 built their inputs.
+AU_CA_GAP
+AU_GNI_GAP
+AU_FEER_L   // ROW N4.2: the SMOOTHED fundamental the FEER leg reads (FRACTION; zero on history)
 // ---- M6 STAGE 7 STEP I: the two corporate credit spreads (au_pac.mod:2845, :2848).
 AU_S_LB_GAP
 AU_S_BBB_GAP
@@ -166,6 +170,7 @@ AU_I_GAP
 AU_PIBAR
 AU_PCOM_L
 AU_PCOM_BAR
+AU_WDR_DD   // ROW N4.2: the FEER's fundamental, supply.mod:577 (de-drifted world demand; FRACTION) -- a FOREIGN READ, hence varexo here
 res_AU_I10Y
 res_AU_S_GAP
 res_AU_RKB_GAP
@@ -181,6 +186,7 @@ res_AU_IBAR_US
 res_AU_USTP_GAP
 res_AU_PI_US_GAP
 res_AU_I_US
+AU_WDR_DD_BAR   // ROW N4.2: the FEER's REFERENCE -- equal to AU_WDR_DD on history, held at launch on the projection (NOT res_: never zeroed)
 // ---- M6 STAGE 7 STEP A ---- (AU_I_AU is an IDENTITY and carries NO residual)
 res_AU_I_LH
 res_AU_S_COE   // M6 STAGE 7 STEP F -- production's eps_COE
@@ -268,6 +274,7 @@ au_s_pi
 // so a containment either way hands an OLS equation a vector where it expects a scalar —
 // and §1.-194 measured that the CRASH is the lucky case.
 au_theta_rer_com
+au_theta_feer au_rho_wdrcap   // ROW N4.2: theta DERIVED in financial.m (feer_theta.m); rho_wdrcap READ (ALSO declared in supply.mod -- the au_pcom_norm multi-block pattern)
 // ---- M6 STAGE 7 STEP A: the domestic rate chain. All READ from model_object.json by
 // financial.m and asserted to 1e-12. Names checked in BOTH directions against all
 // compiled twin parameters AND against each other before they were chosen (G18/Check D).
@@ -299,6 +306,7 @@ au_rho_tp = 0.8807; au_beta1_tp = 0.0; au_beta2_tp = 0.3;
 au_rho_lev = 0.934; au_alpha_lev_y = 0.4971;
 au_theta_nfa = 0.025; au_chi_nfa_i = 0.5; au_phi_fo = 0.7; au_wqn_m = 0.118;
 au_omega_coe = 0.15; au_i_ss = 1.0491; au_tp_ss = 0.3; au_pcom_norm = 0.0;
+au_theta_feer = 0.0; au_rho_wdrcap = 0.90;   // ROW N4.2: cold-build placeholders, SET in financial.m
 // LADDER ROW 3.7 placeholders -- financial.m overwrites every one from the compiled model.
 au_s_nfa = 0.0001899; au_nfa_reval = 0.45; au_w_x = 0.25; au_w_m = 0.23; au_w_x_res = 0.515788;
 
@@ -611,8 +619,28 @@ model;
   // consumption_joint.mod (declared :186, its law :2000, read by nothing), the shift is a pure
   // CONSTANT (au_theta_rer_com*100*au_pcom_norm = +85.2784 pp), and a constant cancels in every
   // IRF, which is a deviation. It changes a LEVEL nothing yet reads, so that PHASE B can read it.
+  // ⭐ ROW N4.2 (2026-09-22, register 1.-518; the principal's option (a) of 1.-516): THE FEER LEG. AU_S_BAR is the level AU_E_L error-corrects to
+  // (the PPP leg), so it IS the twin's equilibrium real exchange rate. It now reads the second fundamental a small open economy's equilibrium
+  // rate must read: WORLD DEMAND FOR ITS EXPORTS RELATIVE TO TREND (AU_WDR_DD, stationary on history, FLAT on the no-shock projection, moved by
+  // exactly one arm of the battery). au_theta_feer is Marshall-Lerner at internal balance, DERIVED from production's trade elasticities
+  // (feer_theta.m: 0.59 % appreciation per +1 % of world demand). The fundamental is read against the EXOGENOUS REFERENCE AU_WDR_DD_BAR, equal to
+  // AU_WDR_DD on history and held at its launch value on the projection, so the leg is IDENTICALLY ZERO on history (AU_S_BAR's history and every
+  // history built from it are unchanged), ZERO on the no-shock path, and live only on an arm that moves world demand. ⚠ MEASURED WHY (same day):
+  // AU_WDR_DD is a cumulant against the sample-mean drift and reads -0.163 at launch (the post-GFC world-trade slowdown); a launch-normalised
+  // leg swung AU_S_BAR ~10 pp through the sample and prices.m's B-C5 refused it.
+  // UNITS: AU_WDR_DD is FRACTION, AU_S_BAR is PERCENT -- the 100* bridge is VISIBLE. A negative S_BAR is an appreciation, as for the commodity leg.
+  // ⚠ A DISCLOSED DEPARTURE FROM THE CLASS: ECB-MC has no exchange rate of its own and ECB-BASE's equilibrium real rate is a constant (1.-516).
+  // WHY: a permanent demand-composition shift left a permanent output gap, u-gap and policy-rate gap in R0/HY (1.-516) because the twin's
+  // anchored price level, PPP leg and constant S_BAR each closed one route to the real appreciation the shock needs.
   [name='AU_S_BAR']
-  AU_S_BAR = - au_theta_rer_com * 100 * (AU_PCOM_BAR - au_pcom_norm);
+  AU_S_BAR = - au_theta_rer_com * 100 * (AU_PCOM_BAR - au_pcom_norm)
+           - au_theta_feer * 100 * AU_FEER_L;
+  // The fundamental reaches the equilibrium rate SMOOTHED at production's own world-demand speed rho_wdrcap (supply.mod:583 smooths AU_WDR_DD
+  // the same way for the capacity leg). MEASURED WHY: an unsmoothed leg makes AU_E_L jump 0.59 % at Q1 and kills the short-run transmission
+  // (GDP peak +0.098 -> +0.017 %, exports +0.48 -> +0.25, below the class band); smoothed, GDP +0.082 at Q4, exports +0.37, the SAME long run.
+  // RESIDUAL-FREE; identically zero on history because its input is.
+  [name='AU_FEER_L']
+  AU_FEER_L = au_rho_wdrcap*AU_FEER_L(-1) + (1 - au_rho_wdrcap)*(AU_WDR_DD - AU_WDR_DD_BAR);
 
   // ⭑⭑⭑ M6 STAGE 7 STEP A — au_pac.mod:2260, `i_au = i_gap + ibar`, VERBATIM.
   // A pure IDENTITY: no residual, no parameter, no bridge. AU_I_GAP and AU_IBAR are both
@@ -852,6 +880,15 @@ model;
              + AU_TB_GAP - AU_INC_OUT_GAP
              + au_nfa_reval*(AU_S_GAP - AU_S_GAP(-1))
              + res_AU_NFA_GDP;
+
+  // ⭐ PHASE F (2026-09-22): production's ca_gap (au_pac.mod:2945) and gni_gap (:2948). SINKS -- read by nothing here or in production; residual-free.
+  // UNITS: both are PERCENT of GDP. AU_Y_GAP is FRACTION, so the *100 bridge is VISIBLE; production's pcom_level is the twin's 100*(AU_PCOM_L - au_pcom_norm),
+  // the SAME object AU_INC_OUT_GAP reads two equations up.
+  [name='AU_CA_GAP']
+  AU_CA_GAP = AU_TB_GAP - AU_INC_OUT_GAP;
+
+  [name='AU_GNI_GAP']
+  AU_GNI_GAP = 100*AU_Y_GAP + au_w_x_res*au_w_x*100*(AU_PCOM_L - au_pcom_norm) - AU_INC_OUT_GAP;
 
   // ======================================================================
   // ⭐ M6 STAGE 7 STEP I — THE TWO CORPORATE CREDIT SPREADS (au_pac.mod:2845, :2848).

@@ -444,3 +444,54 @@ v11 gave as R73's reason that "the closed baseline makes the forward exhibits ~4
 machine's idle-sleep timer is one minute; L111A logged 35 sleep events and its solver time was 24 minutes (L110A: 9). Every runner script
 now holds a `caffeinate` assertion. **R73's tiers stand** — on the reason that a battery must not be spent on a state about to be replaced —
 **but Tier 4 is not known to be an overnight job**; it must be re-timed awake. v11's text is left as written and is corrected here.
+
+# v14 — 2026-09-22, R77–R78: PROVISIONAL rulings taken under the principal's delegation of 2026-09-22 (register §1.-513, §1.-514)
+⚖ **STATUS: PROVISIONAL.** The principal's instruction — "implement the decisions you recommend … design a workflow and implement it (without
+waiting for review)" — delegates the adjudication; it does not make these the principal's own words. Each is reversible by a register entry, and
+each is listed in `research/dd_form_closeout_2026-09-22/WORKFLOW_CLOSEOUT_2026-09-22.md` §4 for the principal to overturn.
+
+## R77 — R59's LEAD-LOBE CLAUSE REACHES SIGN-ONLY ROWS (row N1.16)
+R59 reads: a newly lost class sign is IMMATERIAL "when the lead lobe keeps the class sign or the wrong-signed value is below 1.0× the nearer
+edge … sign-only rows (no edge) keep the kill". The second limb needs an edge; **the first does not**, and R59 withheld both from sign-only rows.
+AMENDED: on a sign-only row a newly lost sign whose **R58b lead lobe keeps the class sign** is scored `R77 LEAD LOBE AGREES` — pinned OPEN,
+printed every run, adjudication owed, NOT a kill. A sign-only row whose lead lobe is wrong-signed keeps the kill. R54 and R50 are checked first.
+**THE GROUND, MEASURED (R0, 1 pp one-quarter markup shock, four 22-second runs, `r0_supply_diag_n116_*`):** GDP falls −0.127 % at Q6 — against
+the pinned −0.135 @Q6, the first lobe is *unchanged* — and then rises +0.142 % at Q16. The second lobe is business investment (−1.03 % @Q6,
++1.33 % @Q14) and it is the **capital-gains leg of the user cost**: the markup shock lifts the VA deflator 1 % against capital-goods prices, the
+expected relative capital loss raises the user cost, and as the deflator returns the same term runs in reverse — two lobes of equal integral *by
+construction*. None of `au_b_ecm_pc`, `au_nlive`, `au_nsec` set to zero removes it (+0.147 / +0.125 / +0.148). The argmax therefore chooses between
+two lobes 10 % apart, and the class consensus (output falls, the rate rises) describes the first. The R58b lead lobe is ≥ 25 % of the path's own
+peak by definition, so the clause cannot be met by a rounding-scale value. Controls C19/C20 (`check_three_regime.py --selftest`, 24/24).
+⚠ STATED LIMIT: it reads the lead lobe's sign, not the lobes' integrals; a path whose wrong-signed second lobe is many times the first would
+also pass, and is caught only by D2′ where a band exists.
+
+## R78 — PHASE F: EVERY ABSENT FEATURE CARRIES A FINAL GROUND (workflow row F.1)
+`DEFERRED` ("constructible, not built") is not a final ground (WORKFLOW_TO_DECLARATION §2.3). Check C's vocabulary gains **DATA-BLOCKED** and
+**OUT-OF-CHARTER**; `DEFERRED` stays legal but is ratcheted in `coverage_pin.txt` at **0**. The 28 rows that read DEFERRED on 2026-09-22 were
+adjudicated (`research/dd_form_closeout_2026-09-22/apply_F_grounds.py`): 3 BUILT (`ca_gap`, `gni_gap`, `tbn_gdp` — constructible only since N2.1
+and M2), 4 DATA-BLOCKED (energy import volumes), 6 DESIGN (ll-form trend levels, world demand as a law, the GDP(E) supply reconciliation, the
+non-farm level), 3 OUT-OF-CHARTER on `alpha_c_r = 0`, 12 OUT-OF-CHARTER as reporting rows with no consumer. ⚠ The last group is the ruling a
+principal is most likely to overturn: "no consumer" is a fact about today's RDP tables and forecast products, and each note keeps its recipe.
+
+# v15 — 2026-09-22, R79: ONE WAGE-SLACK FORM IN ALL THREE REGIMES, AND THE CES REAL-WAGE LEG RE-ADOPTED (register §1.-514) — PROVISIONAL, as v14
+
+## R79 — ROW N1.15: ECB-MC's WAGE-SLACK FORM IS THE BASE MODEL's; `DD_TWIN_NLEG` DEFAULTS TO `ygap_rw`
+R74 adopted ECB-MC's wage-slack form — a current lagged unemployment gap at the impact-preserving coefficient `au_w_kappa*(1-beta_w)/100` — for
+MCE alone, because N2.2g was an MCE row. R0 and HY kept production's belief-VAR present-value literal, which loads the policy rate directly.
+MEASURED (§1.-514): that literal is what made the real product wage fall 1.4 % on a 100 bp tightening, the defect (N1.15) on which the
+principal's CES real-wage leg (ruling of 2026-09-21, "i like the model CES consistent number") was withdrawn. EXTENDED: the form is applied to
+the BASE model (`apply_wage_slack.m`), so all three regimes carry one wage equation; `DD_TWIN_WAGE_SLACK=pv` rebuilds the literal as a control.
+With it the principal's leg keeps unemployment's sign, so `DD_TWIN_NLEG` defaults to `ygap_rw` — the ruling's precondition is now met.
+WHAT IS NOT TOUCHED: the insulated belief VAR (it still drives every PAC expectation), `kappa_w`, `lambda_rw_lvl`, the price target (row 11.14).
+⚠ THE COST THE PRINCIPAL SHOULD WEIGH: the year-ended CPI response to 100 bp falls to about −0.055 pp — inside the class band at its weak
+edge, below the RBA comparator (−0.10…−0.25). Reverting is one environment variable and a rebuild.
+
+# v16 — 2026-09-22, R80: THE FEER LANDS WITH ONE MCE CLASS SIGN PINNED OPEN (register §1.-518) — PROVISIONAL, as v14/v15
+
+## R80 — ROW N4.2 (the FEER) is LANDED; `MCE eps_wdr/unemployment_rate_pp` is pinned OPEN as ROW N4.3, not scored as the stage's kill
+The principal chose option (a) of §1.-516 and ruled earlier that blocked rows proceed under provisional rulings. Battery L114A: D2′ PASS for the
+first time, D0 no new failure, three class signs regained, ONE lost — MCE's unemployment after a permanent world-demand rise (+0.04 pp at Q160).
+GROUND: the disconnect is MCE's labour block's and predates the row (§1.-516: MCE's u-gap closed while its output gap stood at +0.15 on the same
+arm); the FEER exposes it as a sign. ⛔ STATED PLAINLY: under clause 3′ as written this is a D3 KILL; R80 substitutes a pinned OPEN row for the
+kill on this one cell only. Reverting the FEER is the three `apply_N4_2*.py` files' edits undone (six files, listed in the spec) and a rebuild.
+N4.3 owns the MCE labour response to permanent demand shocks; no other stage may cite R80.

@@ -655,6 +655,10 @@ cw(1:i0w-1) = NaN;
 AU_WDR_DD  = cw - mean(cw(isfinite(cw)));          % SS = 0, as production's ln_wdr_dd is
 % LR gain 1: the absorption state is seeded AT the de-drifted level so it starts on its own
 % long-run relation rather than converging to it from an arbitrary zero.
+% ROW N4.2 (2026-09-22): the FEER's REFERENCE -- an EXOGENOUS equal to AU_WDR_DD on history, so financial.mod's leg -theta*100*(AU_WDR_DD -
+% AU_WDR_DD_BAR) is identically zero here; twin_baseline holds it at launch on the projection (it is not res_*), where AU_WDR_DD moves only if
+% world demand is shocked. Registered in the EXOGENOUS list of the database, never in the endogenous one.
+AU_WDR_DD_BAR = AU_WDR_DD;
 AU_WDR_CAP = nan(size(AU_WDR_DD));
 AU_WDR_CAP(i0w) = AU_WDR_DD(i0w);
 for t = i0w+1:numel(AU_WDR_DD)
@@ -903,7 +907,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_POP_L','AU_HD_GAP', ...
          'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', 'AU_PCOM_BAR', 'AU_DPCOM', ...
          'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD', ...
-         'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A
+         'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_DD_BAR', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A; AU_WDR_DD_BAR ROW N4.2
          'AU_G_WORLD', ...   % S1 (Stage 2): the de-drift rate series, %/q
          'AU_G_IAD', ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
          'AU_G_QNM', ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q
@@ -1306,7 +1310,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_NSUP_L AU_LSUP_L AU_EFF_L AU_POP_L AU_HD_GAP ...
                  AU_DLN_KM AU_DLN_KM_L(:,1) AU_DLN_KM_L(:,2) AU_DLN_KM_L(:,3) AU_DLN_KM_L(:,4) AU_DLN_KM_L(:,5) AU_DLN_KM_L(:,6) AU_DLN_KM_L(:,7) AU_DLN_KM_L(:,8) AU_DLN_KM_L(:,9) AU_DLN_KM_L(:,10) AU_DLN_KM_L(:,11) AU_DLN_KM_L(:,12) AU_DLN_KM_L(:,13) AU_DLN_KM_L(:,14) AU_DLN_KM_L(:,15) AU_QNM_CYC AU_PCOM_BAR AU_DPCOM ...
                  AU_QM_TREND AU_IB AU_QM_GAP AU_XDD ...
-                 AU_KB_NM AU_WDR_DD AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A
+                 AU_KB_NM AU_WDR_DD AU_WDR_DD_BAR AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A; AU_WDR_DD_BAR ROW N4.2
                  AU_G_WORLD ...   % S1 (Stage 2): the de-drift rate series, %/q
                  AU_G_IAD ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
                  AU_G_QNM ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q

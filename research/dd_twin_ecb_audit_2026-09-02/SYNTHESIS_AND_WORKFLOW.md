@@ -1196,3 +1196,24 @@ exact nominal value-added and expenditure with current-weighted shares, sector e
 four-sector employment gap inside the unemployment gap behind a visible switch. Workflow `research/multi_industry_layer_2026-09-21/`.
 The workflow calls its stages M0–M5; the ledger ids are **MI0**–**MI5** because M3, M4 and M5 already name the 2026-08 dd-twin milestones.
 Named here so Check O S1 resolves the row ids; nothing above is edited: **MI0**, **MI1**, **MI2**, **MI3**, **MI4**, **MI5**.
+
+## ADDENDUM A28 (2026-09-22) — THE CLOSE-OUT DAY: N1.16 RULED, N1.15 BUILT, PHASE F CLOSED, AND ROW N4.1 (registers §1.-513 … §1.-516)
+
+The principal delegated the open decisions and a day of batteries. The price-markup signs (N1.16) were attributed to the capital-gains leg
+of the investment user cost — two lobes of equal integral by construction, the first unchanged from the pin — and D3's sign-only rows now read
+the lead-lobe clause R59 already applied to banded rows (R77). The real-wage cyclicality (N1.15) was attributed to the R0/HY wage-slack
+literal, which loads the policy rate directly; ECB-MC's form, carried by MCE since N2.2g, now sits in the base model, and the principal's
+CES real-wage leg is the default again (R79). Phase F closed by adjudication, with three external reporting identities built (R78).
+One new row is opened: **N4.1**, the long-run closure for permanent demand-composition shocks — found while diagnosing D2′'s one
+implausible cell, inherited from production, tested by no D0 wall, and a design decision about the external closure rather than a defect
+in one equation. Workflow `research/dd_form_closeout_2026-09-22/`.
+Named here so Check O S1 resolves the row id; nothing above is edited: **N4.1**.
+
+## ADDENDUM A29 (2026-09-22, evening) — THE FEER (register §1.-518)
+
+The principal chose option (a) of §1.-516. The equilibrium real exchange rate now reads world demand relative to trend, smoothed at production's
+own world-demand speed, with a coefficient derived from the twin's trade elasticities by Marshall–Lerner at internal balance; the leg is zero on
+history and on the no-shock path by construction. A permanent world-demand rise now leaves an output gap of +0.012 % rather than +0.095 in the
+backward and hybrid regimes, D2′ passes for the first time, and three class signs return. One is lost in MCE's labour block, which does not follow
+output on this arm and did not before the FEER; that is its own row, pinned open under a provisional ruling. A disclosed departure from the class,
+which carries no equilibrium exchange rate. Named here so Check O S1 resolves the row ids; nothing above is edited: **N4.2**, **N4.3**.

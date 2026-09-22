@@ -30,8 +30,11 @@ h24b_sbar  = -h24b_theta * 100 * (h24b_pcb - h24b_norm);
 assert(abs(mean(h24b_sbar(isfinite(h24b_sbar)))) < 1e-10, ...
     'financial_anchors (SB-N1): AU_S_BAR mean is %.3e, not 0 -- the norm is off the wrong series', ...
     mean(h24b_sbar(isfinite(h24b_sbar))));
+% ROW N4.2: the FEER leg -au_theta_feer*100*(AU_WDR_DD - AU_WDR_DD_BAR) is IDENTICALLY ZERO on history (the reference equals the fundamental
+% there, build_dbase.m), so AU_S_BAR's history is the commodity leg alone, unchanged. theta is printed for the record (feer_theta.m).
+h24b_thf = feer_theta(h24b_pp);
 h24b_db.AU_S_BAR = dseries(h24b_sbar, h24b_db.dates(1), 'AU_S_BAR');
 h24b_db.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
-fprintf('financial_anchors (row 2.4b): AU_PIBAR_US (pi_ss_us %.6f) and AU_S_BAR (theta_rer_com %.6f, norm %.6f) built ahead of mining/prices; financial runs at 7c-ii\n', ...
-        h24b_piss_us, h24b_theta, h24b_norm);
+fprintf('financial_anchors (row 2.4b): AU_PIBAR_US (pi_ss_us %.6f) and AU_S_BAR (theta_rer_com %.6f, norm %.6f; ROW N4.2 theta_feer %.6f, leg zero on history) built ahead of mining/prices; financial runs at 7c-ii\n', ...
+        h24b_piss_us, h24b_theta, h24b_norm, h24b_thf);
 clear h24b_db h24b_PJ h24b_pp h24b_nT h24b_piss_us h24b_theta h24b_pcb h24b_norm h24b_sbar

@@ -128,6 +128,11 @@ ARMSEL = strsplit(getenv('LR_ARMS'), ','); if isempty(ARMSEL{1}), ARMSEL = {}; e
 % and delivers +1.00 pp annualised EXACTLY. The id is KEPT so the pinned LR4 rows stay comparable and heal visibly. A change of INSTRUMENT
 % is not a kill (workflow §0.6); the first report under it is the new baseline for these rows.
 A = addA(A, 'eps_pibar_perm', 'LR4', {'AU_PITAR_DEV'}, 'level', 0.25, NaN, 'inflation TARGET +1 pp annualised, PERMANENT (the exogenous target, ROW N3.1)');
+% ⚖ ROW N4.1 (2026-09-22, register §1.-516; PROVISIONAL option (c) = disclose): a PERMANENT DEMAND-COMPOSITION shock. No wall of the charter
+% covers it and none is added here -- every row is REPORT -- so the property (a permanent output gap, u-gap and rate gap in R0/HY with
+% inflation at target) is MEASURED in every battery instead of by hand. ECB-MC has no exchange rate of its own and ECB-BASE's equilibrium
+% real rate is a constant; both close this shock through a price level the twin anchors (rows 11.14, N3.3). Walling it is the principal's call.
+A = addA(A, 'eps_wdr_perm', 'LR5', {'AU_WDR_L'}, 'level', 0.01, NaN, 'world demand +1 % PERMANENT (ROW N4.1: REPORT rows only, no wall)');
 if DIAG
     A = addA(A, 'diag_pop_wdr', 'LR1', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L','AU_WDR_L'}, 'level', 0.01, NaN, ...
              'DIAGNOSTIC: population +1 % AND world demand +1 % (export target +au_x_wdr_eff %) -- isolates the export leg');
@@ -578,6 +583,8 @@ RPT = {'AU_QN_G_L','RER','AU_PQ','AU_X','AU_W','cum_B_ROW','cum_B_G','AU_GOV_DEB
 W = {};
 add = @(W, keys, req, tol, cls) [W; [keys(:), repmat({req}, numel(keys), 1), repmat({tol}, numel(keys), 1), repmat({cls}, numel(keys), 1)]];
 switch a.id
+  case 'eps_wdr_perm'   % ROW N4.1: REPORT every gap, rate, level and external object; nothing is walled
+    W = add(W, [Q, G, R, {'real_wage','AU_RW_L','RER','AU_X','AU_PQ','AU_W','AU_NFA_GDP','AU_W_G_GAP','AU_TB_GAP','AU_INC_OUT_GAP'}], NaN, NaN, 'report');
   case {'eps_pop_bar_B','eps_part_bar','eps_hours_bar','eps_eff_bar','eps_ustar_A'}
     if strcmp(a.id, 'eps_ustar_A')
         one = @(P0) 100*(log(1 - (P0.AU_UBAR_EFF - 1)/100) - log(1 - P0.AU_UBAR_EFF/100));   % +1/(1-u) %, u = the BASELINE NAIRU path

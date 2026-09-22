@@ -46,10 +46,15 @@ def load_ratchet():
             d[k] = int(v)
     return d
 
-ABSENT_GROUNDS = ('RULED', 'DESIGN', 'DEFERRED')
+# ⭐ PHASE F ROW F.1 (2026-09-22, ruling R78): the workflow's finished state accepts only a FINAL ground for an absent feature. Two are added --
+#   DATA-BLOCKED    the series the equation needs is not in the repo (named in the note)
+#   OUT-OF-CHARTER  a ruling puts the object outside the dd-form programme (named in the note)
+# -- and DEFERRED ('constructible, not built') stays in the vocabulary but is RATCHETED in coverage_pin.txt (`DEFERRED | n`, monotone downward;
+# pinned 0 on 2026-09-22), so 'not yet' can never again stand in for a ground.
+ABSENT_GROUNDS = ('RULED', 'DESIGN', 'DEFERRED', 'DATA-BLOCKED', 'OUT-OF-CHARTER')
 def absent_ground(note):
     """The ground an ABSENT row's note declares in its first word, or None."""
-    m = re.match(r'\s*(RULED|DESIGN|DEFERRED)\s*:', note or '')
+    m = re.match(r'\s*(RULED|DESIGN|DEFERRED|DATA-BLOCKED|OUT-OF-CHARTER)\s*:', note or '')
     return m.group(1) if m else None
 
 def main():
@@ -172,7 +177,7 @@ def main():
     for name, note in pin_notes.items():
         g = absent_ground(note)
         if g is None:
-            fails.append(f'S4: ABSENT row `{name}` carries no ground -- its note must begin RULED: / DESIGN: / DEFERRED:')
+            fails.append(f'S4: ABSENT row `{name}` carries no ground -- its note must begin RULED: / DESIGN: / DATA-BLOCKED: / OUT-OF-CHARTER: / DEFERRED:')
         else:
             abs_ground[g] = abs_ground.get(g, 0) + 1
     # an ABSENT row must have an EMPTY twin column: a name there would be a SUBST/PARTIAL claim wearing
@@ -212,6 +217,9 @@ def main():
     rat = load_ratchet()
     if 'COVERAGE' in rat and port < rat['COVERAGE']:
         fails.append(f"S3: COVERAGE FELL {rat['COVERAGE']} -> {port} (the ratchet is monotone upward)")
+    ndef = abs_ground.get('DEFERRED', 0)
+    if 'DEFERRED' in rat and ndef > rat['DEFERRED']:
+        fails.append(f"S3: DEFERRED ROSE {rat['DEFERRED']} -> {ndef} (F.1: an absent feature needs a FINAL ground -- RULED / DESIGN / DATA-BLOCKED / OUT-OF-CHARTER)")
     if 'UNADJUDICATED' in rat and una > rat['UNADJUDICATED']:
         fails.append(f"S3: UNADJUDICATED ROSE {rat['UNADJUDICATED']} -> {una} (the ratchet is monotone downward)")
     if not rat:
@@ -261,7 +269,10 @@ def main():
     nc5 = (absent_ground('the twin has no such object') is None
            and absent_ground('DEFERRED: constructible') == 'DEFERRED'
            and absent_ground('RULED: §1.-254(3)') == 'RULED'
-           and absent_ground('DESIGN: one host') == 'DESIGN')
+           and absent_ground('DESIGN: one host') == 'DESIGN'
+           and absent_ground('DATA-BLOCKED: no volume series') == 'DATA-BLOCKED'
+           and absent_ground('OUT-OF-CHARTER: alpha_c_r = 0') == 'OUT-OF-CHARTER'
+           and absent_ground('EXPENSIVE: too much work') is None)
     P(f'  NEGATIVE CONTROL NC5: an ABSENT note without a ground is REFUSED, each ground ACCEPTED   : {nc5}')
     if not nc5:
         fails.append('CONTROL NC5: the ABSENT ground classifier does not discriminate -- ABSENT cannot be trusted')

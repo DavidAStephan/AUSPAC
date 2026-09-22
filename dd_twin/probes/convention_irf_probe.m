@@ -9,7 +9,7 @@
 % the share weights a log-deviation is taken over. "The residual cancels" is a claim about a
 % NONLINEAR system and it is measured here before it licenses anything.
 %
-% NOTHING SHIPPED CHANGES: opts.res_carry stays 'none' by default and this probe passes 'hosts'
+% [superseded] (2026-09-21: a HISTORICAL probe -- the shipped default is 'rebase' since row N1.12, §1.-492) NOTHING SHIPPED CHANGES: opts.res_carry stays 'none' by default and this probe passes 'hosts'
 % explicitly. CWD = dd_twin/model/, called BY NAME. Judge by the report token (§1.-66).
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'convention_irf_probe: CWD must be dd_twin/model');

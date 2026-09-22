@@ -474,5 +474,17 @@ fclose(fid);
 cherrypick('wages', fullfile('..', 'simulation', 'estimation', 'wages'), ...
            {'AU_WAGE_PC', 'AU_RW_L', 'AU_WAGE_TARGET', 'AU_W_O', 'AU_PV_U'}, false);
 
+% ⭐ ROW N1.15 (2026-09-22): the JOINT model's AU_PV_U is rewritten by model/apply_wage_slack.m to ECB-MC's form, (1-beta_w)*AU_U_GAP(-1)/100, and
+% AU_PV_U is a RESIDUAL-FREE identity -- so its HISTORY must obey the law the joint model runs, or the pilot gate's WALL 1 replication breaks
+% (measured on the first N1.15 build: 1.4e-01 on AU_PIW_GAP; §6 trap 2 again). Every control ABOVE ran on the belief-VAR literal, which is the
+% law THIS BLOCK's own .mod carries; only the series handed to the joint model moves. DD_TWIN_WAGE_SLACK=pv keeps the literal's history.
+n115_wsl = getenv('DD_TWIN_WAGE_SLACK'); if isempty(n115_wsl), n115_wsl = 'ecbmc'; end
+assert(any(strcmp(n115_wsl, {'ecbmc','pv'})), 'wages ROW N1.15: DD_TWIN_WAGE_SLACK must be ''ecbmc'' or ''pv''');
+if strcmp(n115_wsl, 'ecbmc')
+    n115_bw = pprod('beta_w'); assert(n115_bw > 0 && n115_bw < 1, 'wages ROW N1.15: production beta_w not read');
+    n115_ug = dbase.AU_U_GAP.data;
+    dbase.AU_PV_U = dseries([NaN; (1 - n115_bw)*n115_ug(1:end-1)/100], dbase.dates(1), 'AU_PV_U');
+    fprintf('wages ROW N1.15: AU_PV_U history regenerated under the ECB-MC wage-slack form (beta_w = %.4g READ)\n', n115_bw);
+end
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('wages block: ported (Phillips curve), cherrypicked\n');

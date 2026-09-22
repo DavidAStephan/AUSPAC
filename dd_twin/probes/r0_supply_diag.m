@@ -16,7 +16,8 @@ arm = getenv('R0D_ARM'); if isempty(arm), arm = 'eps_eff_bar'; end
 tag = getenv('R0D_TAG'); if isempty(tag), tag = 'base'; end
 rep = fullfile(root,'probes',['r0_supply_diag_' tag '.txt']);
 fid = fopen(rep,'w'); c = onCleanup(@() fclose(fid));
-dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
+modn = getenv('R0D_MOD'); if isempty(modn), modn = 'consumption_joint'; end   % R0D_MOD: a hand-edited COPY of the joint model (diagnosis only, never scoreable)
+dynare(modn,'stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 fprintf(fid,'r0_supply_diag | %s | T=%d | arm=%s | TWIN_RES_CARRY=[%s] TWIN_RES_DECAY=[%s]\n', ...
         char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), T, arm, getenv('TWIN_RES_CARRY'), getenv('TWIN_RES_DECAY'));
@@ -82,16 +83,16 @@ switch arm
   case 'eps_pitar', exo = {};   % DIAGNOSTIC (ROW N3.1 design test): a PERMANENT +1 pp target change = the steady-state inflation PARAMETERS +0.25 in the SHOCKED run only
   case 'eps_pitar_x', exo = {'AU_PITAR_DEV'};   % ROW N3.1: a PERMANENT +1 pp (annual) change in the EXOGENOUS inflation target
   case 'eps_pibar_perm', exo = {'res_AU_PIBAR'};   % LR4: a PERMANENT +1 pp (annual) inflation-target change, lr_probe.m's own arm
-  case 'temp', exo = {};   % R0D_IMPULSE='exo_name:size[,exo_name:size]' -- a ONE-QUARTER impulse at Q1 on any exogenous (the temporary-shock arms)
+  case {'temp','perm'}, exo = {};   % R0D_IMPULSE='exo_name:size[,exo_name:size]' -- a ONE-QUARTER impulse at Q1 on any exogenous (the temporary-shock arms)
   otherwise, error('r0_supply_diag: unknown arm %s', arm);
 end
 X1 = innov0B.data; shk = 0.01;
-if strcmp(arm, 'temp')
+if any(strcmp(arm, {'temp','perm'}))   % 'perm' = the SAME parse, applied to EVERY quarter (a permanent level shift on any exogenous: eps_wdr, row C2)
     tk = regexp(strsplit(getenv('R0D_IMPULSE'), ','), '^\s*(\w+)\s*:\s*([-+0-9.eE]+)\s*$', 'tokens', 'once');
     assert(~isempty(tk) && all(~cellfun(@isempty, tk)), 'r0_supply_diag: arm temp needs R0D_IMPULSE=''name:size[,name:size]''');
     for q = 1:numel(tk)
         ii = find(strcmp(exonB, tk{q}{1}), 1); assert(~isempty(ii), '%s not exogenous', tk{q}{1});
-        X1(1,ii) = X1(1,ii) + str2double(tk{q}{2});
+        if strcmp(arm, 'perm'), X1(:,ii) = X1(:,ii) + str2double(tk{q}{2}); else, X1(1,ii) = X1(1,ii) + str2double(tk{q}{2}); end
         fprintf(fid,'  IMPULSE at Q1: %s %+g\n', tk{q}{1}, str2double(tk{q}{2}));
     end
 end
@@ -132,7 +133,7 @@ for i = 1:size(R,1)
     fprintf(fid,'%-30s %-5s %+12.6f %+12.6f %+12.6f\n', R{i,:});
 end
 % ---- (3) THE TRANSITION of the headline objects, lr_probe's own units ------------------------------------------------------------
-DQ = [1 2 4 8 12 20 40 60 100 200]; DQ = DQ(DQ <= T);
+DQ = [1 2 4 8 12 20 40 60 100 200]; gq = getenv('R0D_GRID'); if ~isempty(gq), DQ = str2num(gq); end, DQ = DQ(DQ <= T);   %#ok<ST2NM> R0D_GRID='1 2 3 ...' : a custom transition grid (row N1.16: a biphasic path peaks BETWEEN the default grid points)
 fprintf(fid,'\n=== (3) ARM %s: TRANSITION (%% for levels, pp for gaps, pp_ann for rates) ===\n%-16s', arm, 'object'); for dq = DQ, fprintf(fid,' %8s', sprintf('Q%d',dq)); end, fprintf(fid,'\n');
 gl = @(v) 100*(log(sim1{v}(rs).data) - log(sim0{v}(rs).data)); gd = @(v,k) k*(sim1{v}(rs).data - sim0{v}(rs).data);
 TR = {'AU_YER',gl('AU_YER'); 'AU_YSTAR_L',gd('AU_YSTAR_L',100); 'AU_Y_GAP',gd('AU_Y_GAP',100); 'AU_N',gl('AU_N'); 'AU_U_GAP',gd('AU_U_GAP',1); ...

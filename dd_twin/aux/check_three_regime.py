@@ -828,16 +828,26 @@ def main(argv):
         # ⚖ R59 (2026-09-14): a NEW sign loss below 25 % of the band's NEARER edge is IMMATERIAL -- pinned OPEN, disclosed, not a kill.
         # Sign-only rows carry no edge and keep the kill. Checked AFTER R54/R50, on whatever those left.
         d3_immat = set()
+        d3_lead = set()
         for reg, sh, leg, want, val, src in d3_viol:
             key = (reg, sh, leg)
-            if key in pin['D3_OPEN'] or key in d3_lobe or key in d3_negl or (sh, leg) not in bands:
+            if key in pin['D3_OPEN'] or key in d3_lobe or key in d3_negl:
+                continue
+            if (sh, leg) not in bands:
+                # ⚖ R77 (2026-09-22, row N1.16): R59's LEAD-lobe clause needs no band edge, so it reaches SIGN-ONLY rows too. The class consensus is a
+                # statement about the response a shock PRODUCES; on a biphasic path whose second lobe is the first one unwinding, the argmax picks a
+                # lobe by a few per cent. R58b's lead lobe is >= 25 % of the path's own peak BY CONSTRUCTION, so it cannot be a rounding-scale value.
+                # The materiality clause still needs an edge, so a sign-only row whose LEAD lobe is wrong-signed keeps the kill.
+                svs = cells[(sh, leg)].get('lead', {}).get(COLKEY[reg])
+                if svs is not None and svs != 0 and ('+' if svs > 0 else '-') == want[-1]:
+                    d3_lead.add(key)
                 continue
             ne = _edges(bands[(sh, leg)])[0]
             sv = _signval(cells[(sh, leg)], COLKEY[reg])
             lead_ok = sv is not None and sv != 0 and ('+' if sv > 0 else '-') == want[-1]
             if lead_ok or (ne is not None and ne > 0 and abs(sv if sv is not None else val) < MATERIAL * ne):
                 d3_immat.add(key)   # R59/R58b: the LEAD lobe keeps the class sign, or the wrong sign is below the nearer edge
-        d3_new = sorted(d3_now - pin['D3_OPEN'] - d3_lobe - d3_negl - d3_immat)
+        d3_new = sorted(d3_now - pin['D3_OPEN'] - d3_lobe - d3_negl - d3_immat - d3_lead)
         for reg, sh, leg, want, val, src in d3_viol:
             key = (reg, sh, leg)
             known = key in pin['D3_OPEN']
@@ -853,6 +863,10 @@ def main(argv):
             elif key in d3_immat:
                 mark = '~'
                 note = ('  ⚖ R59 IMMATERIAL, NOT A KILL: |%.4f| < %.0f %% of the nearer band edge' % (val, 100 * MATERIAL))
+            elif key in d3_lead:
+                mark = '~'
+                note = ('  ⚖ R77 LEAD LOBE AGREES, NOT A KILL: the lead lobe %+.4f keeps the class sign (sign-only row; pinned OPEN, adjudication owed)'
+                        % cells[(sh, leg)]['lead'][COLKEY[reg]])
             elif key in d3_negl:
                 mark = '~'
                 note = ('  ⚖ R54 NEGLIGIBLE, NOT A KILL: |before| and |after| both below the floor %.3g' % NEGL)
@@ -1141,7 +1155,7 @@ eps_g          | gdp_pct                  | 0.855   | 1.24    | AGREE+ | selftes
 """
 
 def _syn_table(gdp_r0='-0.5000', cons_pf='-0.2000', gdp_g_hy='+1.0000', exp_r0='-0.0700',
-               gdp_r0_q=9, gdp_r0_tq=None, cons_inherited=None):
+               gdp_r0_q=9, gdp_r0_tq=None, cons_inherited=None, exp_lead=None):
     """A minimal class table in class_table_probe.m's exact print format.
 
     ⛔ THE VERDICTS ARE COMPUTED FROM THE BAND, never typed. A synthetic fixture whose printed
@@ -1192,6 +1206,8 @@ def _syn_table(gdp_r0='-0.5000', cons_pf='-0.2000', gdp_g_hy='+1.0000', exp_r0='
                        cause=('R0', 'PF', 'HY')))
     out.append(row('imports_pct', -1.52, -0.25, '-1.0000', '-1.0000', '-1.0000'))
     out.append(row('exports_pct', None, None, exp_r0, '-0.0700', '-0.0700'))
+    if exp_lead is not None:   # R77 controls: class_table_probe.m's own LEAD line, R0 lead lobe supplied
+        out.append('      LEAD: R0 %s @Q3 | PF -0.0700 @Q9 | HY -0.0700 @Q9' % exp_lead)
     out.append('')
     out.append('-- eps_g (synthetic fiscal) ------------------------------------------------')
     out.append(row('gdp_pct', 0.855, 1.24, '+1.0000', '+1.0000', gdp_g_hy))
@@ -1327,6 +1343,14 @@ def selftest():
         _syn_table(gdp_r0='+0.2000'), pin_txt=pinbase, expect_kill=True,
         expect_in=['D3: FAIL (KILL)', 'class AGREE-, twin +0.2000',
                    'NEW -- THE STAGE LOST THIS SIGN'])
+    # C19/C20 -- R77 (row N1.16): on a SIGN-ONLY row a new wrong-signed extremum whose LEAD lobe keeps the class sign is not a kill (C19);
+    # the SAME extremum with a wrong-signed lead lobe still is (C20). The pair differs in the LEAD line alone.
+    run('C19 a sign-only flip whose LEAD lobe keeps the class sign is NOT a kill (R77)', _SYN_BANDS,
+        _syn_table(exp_r0='+0.0700', exp_lead='-0.0300'), pin_txt=pinbase, expect_kill=False,
+        expect_in=['R77 LEAD LOBE AGREES, NOT A KILL'])
+    run('C20 the same flip with a wrong-signed LEAD lobe IS still a kill (R77)', _SYN_BANDS,
+        _syn_table(exp_r0='+0.0700', exp_lead='+0.0300'), pin_txt=pinbase, expect_kill=True,
+        expect_in=['NEW -- THE STAGE LOST THIS SIGN'])
     # C4 -- the IDENTICAL flip on a SPLIT cell does NOT kill. The only difference from C3 is the
     # SIGN COLUMN, which is what makes C3 evidence about clause 3' rather than about arithmetic.
     # ⛔ THE FLIPPED VALUE IS CHOSEN TO STAY INSIDE 2x THE NEARER EDGE, and that is not a

@@ -133,3 +133,5 @@ AU_N_AG = au_share_n_ag*exp(AU_NSTAR_L + AU_NLEAF_AG);
 [name='AU_N_MKT', type='longrun']
 AU_N_MKT = AU_N - AU_N_M - AU_N_NMK - AU_N_AG;   // MARKET employment is the RESIDUAL of the aggregate the twin's one host determines: adding-up is exact
 
+[name='AU_TBN_GDP', type='longrun']
+AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M);   // production's tbn_gdp (au_pac.mod:2923) in EXACT form: the nominal trade balance, percent of nominal GDP. A SINK.

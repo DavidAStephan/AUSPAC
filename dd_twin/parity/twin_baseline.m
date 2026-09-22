@@ -121,6 +121,12 @@ dbase = dbase(dates('1994Q1'):dbase.dates(end));
 % RESIDUALS BEGIN. Deriving here makes build time and baseline time the same number by
 % construction, which is what R69's "DERIVE, NEVER TYPE" actually requires — and the assert after
 % the derivation loop below checks it rather than assuming it.
+% DIAGNOSIS ONLY (row N4.1, 2026-09-22): a hand-edited SCRATCH copy of the joint model (r0_supply_diag's R0D_MOD) may declare a state the pipeline never
+% built a history for. TWIN_SCRATCH_ZERO_FILL=1 starts such a state at ZERO on the whole sample; without the variable this function is unchanged.
+if strcmp(getenv('TWIN_SCRATCH_ZERO_FILL'), '1')
+    zf = setdiff(M_.endo_names(1:M_.orig_endo_nbr), dbase.name);
+    for kz = 1:numel(zf), dbase.(zf{kz}) = dseries(zeros(dbase.nobs, 1), dbase.dates(1), zf{kz}); fprintf('twin_baseline: SCRATCH zero-fill %s\n', zf{kz}); end
+end
 dbase_trend = dbase;
 
 mv   = intersect(dbase.name, [M_.endo_names; M_.exo_names]);
@@ -143,8 +149,8 @@ X0(:, startsWith(exon, 'res_')) = 0;
 if nargin < 2, opts = struct(); end
 if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON default
 
-% ⚠⚠ `opts.res_carry` / `opts.res_decay` (§1.-105, rule DECISION_RULE_H.md). **DEFAULT 'hosts'
-% SINCE §1.-118** — see the ruling note at the foot of this block, which is where the history
+% ⚠⚠ `opts.res_carry` / `opts.res_decay` (§1.-105, rule DECISION_RULE_H.md). **DEFAULT 'rebase' SINCE ROW N1.12 (§1.-492, ratified R74)**.
+% [superseded 2026-09-21] the default was 'hosts' from §1.-118 to §1.-492 — see the ruling note at the foot of this block, which is where the history
 % lives. [superseded] this line read "DEFAULT 'none', and with the default this function is
 % BIT-IDENTICAL to what it was before the option existed" from §1.-105 to §1.-118; it was left
 % standing by the flip and corrected at §1.-119, eighty lines above the assignment it contradicted.

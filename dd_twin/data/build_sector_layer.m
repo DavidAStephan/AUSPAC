@@ -83,6 +83,7 @@ yen = idn .* g('AU_YER') ./ idr; dbase.AU_YEN = dseries(yen, d0, 'AU_YEN'); dbas
 she = {'AU_SHE_C','AU_SHE_IB','AU_SHE_IH','AU_SHE_G','AU_SHE_IG','AU_SHE_X','AU_SHE_M'}; SHE = EN ./ yen;
 for k = 1:7, dbase.(she{k}) = dseries(SHE(:, k), d0, she{k}); end
 dbase.AU_SHE_REST = dseries(1 - sum(SHE(:, 1:6), 2) + SHE(:, 7), d0, 'AU_SHE_REST');
+dbase.AU_TBN_GDP = dseries(100*(SHE(:, 6) - SHE(:, 7)), d0, 'AU_TBN_GDP');   % PHASE F (2026-09-22): the nominal trade balance, percent of nominal GDP
 iL = find(isfinite(gvan) & isfinite(yen), 1, 'last');
 fprintf('  at %s: nominal VA shares  mining %.3f | market %.3f | non-market %.3f | dwellings %.3f | farm %.3f   (sum %.12f)\n', char(dbase.dates(iL)), VN(iL, :)./gvan(iL), sum(VN(iL, :)./gvan(iL)));
 fprintf('  at %s: implicit deflators  GVA %.4f | GDP(E) %.4f  (1 = the reference year)   nominal GDP(E) %.1f $bn vs real %.1f\n', char(dbase.dates(iL)), gvan(iL)/(dbase.AU_YER.data(iL)-wedge(iL)), yen(iL)/dbase.AU_YER.data(iL), yen(iL), dbase.AU_YER.data(iL));
