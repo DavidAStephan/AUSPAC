@@ -113,6 +113,9 @@ assert(all(nmkt(isfinite(nmkt)) > 0), 'build_sector_layer M3: residual market em
 %     and parameter-values.inc like any cherrypicked block's. pilot_gate WALL 13 asserts the compiled values equal tls_weights().
 tw = tls_weights();
 TP = {'au_tlsp_c', tw.c; 'au_tlsp_ibx', tw.ibx; 'au_tlsp_ih', tw.ih; 'au_tlsp_gc', tw.gc; 'au_tlsp_gi', tw.gi; 'au_tlsp_x', tw.x; 'au_tlsp_inv', tw.inv};
+% ROW IG3 (register 1.-545): AU_Q_M's effective-labour leg au_x_qm_leff was declared in this model ONLY through the export block (its target read it);
+% the export split took the mining leg out of that target, so the identities block declares the parameter itself -- READ, 1 - kappa_qk_m, as exports.m sets it.
+TP = [TP; {'au_x_qm_leff', 1 - pprod('kappa_qk_m')}];
 idd = fullfile(root, 'simulation', 'identities');
 fp = fopen(fullfile(idd, 'parameters.inc'), 'w'); fprintf(fp, 'parameters %s ;\n', strjoin(TP(:, 1)', ' ')); fclose(fp);
 fv = fopen(fullfile(idd, 'parameter-values.inc'), 'w'); for k = 1:size(TP, 1), fprintf(fv, '%s = %.16g;\n', TP{k, 1}, TP{k, 2}); end; fclose(fv);

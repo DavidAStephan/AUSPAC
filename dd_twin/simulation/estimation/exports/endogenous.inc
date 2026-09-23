@@ -1,7 +1,15 @@
 var
+	AU_BUF_M
 	AU_IB
+	AU_MN_DOM
 	AU_QM_GAP
 	AU_X
 	AU_XDD
 	AU_X_GAP
-	AU_X_O;
+	AU_X_NR
+	AU_X_NR_GAP
+	AU_X_NR_O
+	AU_X_O
+	AU_X_RES
+	AU_X_RES_GAP
+	AU_X_RES_O;

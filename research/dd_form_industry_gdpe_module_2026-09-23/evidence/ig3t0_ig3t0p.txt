@@ -1,0 +1,49 @@
+ig3t0_diag | 2026-09-23 18:10:24 | model ig3t0p | T=400 | start from the record: YUP +0.000109657 NADD -0.00327792 MUP +0.0120019
+  it  0 YUP +0.00010966 NADD -0.00327792 MUP +0.01200189 | Y_GAP(T) +0.56271 % U_GAP(T) -0.17036 pp mkt gap(T) x100 +0.62973
+  it  1 YUP -0.00551749 NADD -0.00583332 MUP +0.02280338 | Y_GAP(T) +0.42072 % U_GAP(T) -0.02771 pp mkt gap(T) x100 -0.00192
+  it  2 YUP -0.00972467 NADD -0.00624891 MUP +0.02277040 | Y_GAP(T) +0.22742 % U_GAP(T) +0.06942 pp mkt gap(T) x100 -0.11696
+  it  3 YUP -0.01199887 NADD -0.00520763 MUP +0.02076431 | Y_GAP(T) +0.07985 % U_GAP(T) +0.09809 pp mkt gap(T) x100 -0.10430
+  it  4 YUP -0.01279737 NADD -0.00373631 MUP +0.01897522 | Y_GAP(T) -0.00552 % U_GAP(T) +0.08524 pp mkt gap(T) x100 -0.06507
+  it  5 YUP -0.01274214 NADD -0.00245769 MUP +0.01785910 | Y_GAP(T) -0.04079 % U_GAP(T) +0.05715 pp mkt gap(T) x100 -0.02970
+  it  6 YUP -0.01233427 NADD -0.00160039 MUP +0.01734967 | Y_GAP(T) -0.04502 % U_GAP(T) +0.02987 pp mkt gap(T) x100 -0.00636
+  it  7 YUP -0.01188409 NADD -0.00115232 MUP +0.01724056 | Y_GAP(T) -0.03480 % U_GAP(T) +0.01020 pp mkt gap(T) x100 +0.00539
+  it  8 YUP -0.01153611 NADD -0.00099934 MUP +0.01733303 | Y_GAP(T) -0.02111 % U_GAP(T) -0.00096 pp mkt gap(T) x100 +0.00899
+  it  9 YUP -0.01132496 NADD -0.00101372 MUP +0.01748730 | Y_GAP(T) -0.00961 % U_GAP(T) -0.00548 pp mkt gap(T) x100 +0.00813
+  it 10 YUP -0.01122890 NADD -0.00109596 MUP +0.01762680 | Y_GAP(T) -0.00211 % U_GAP(T) -0.00596 pp mkt gap(T) x100 +0.00559
+  it 11 YUP -0.01120783 NADD -0.00118529 MUP +0.01772266 | Y_GAP(T) +0.00167 % U_GAP(T) -0.00457 pp mkt gap(T) x100 +0.00300
+
+--- no-shock path (re-calibrated) ---
+object                             Q0         Q1         Q4        Q20       Q100       Q200       Q400
+Y gap %                       -0.9918    +0.8558    -0.3418    +0.3915    -0.1609    -0.0495    +0.0017
+u-gap pp                      -0.2082    +0.0353    +0.7010    -0.0534    +0.0204    -0.0068    -0.0046
+market gap x100               -0.4787    +0.5849    -0.2177    +0.5535    -0.1510    -0.0692    +0.0030
+mining VA % GDP              +10.7687   +10.5532   +10.6185   +10.3347   +10.0350   +10.0039   +10.0296
+market VA % GDP              +54.1737   +55.1962   +55.0031   +55.4446   +55.7805   +55.9049   +55.9868
+buffer flow % GDP             +0.0000    +0.8917    +0.8921    +0.8463    +0.7485    +0.7287    +0.7321
+buffer STOCK % GDP (cum)      +0.0000    +0.8917    +3.5574   +16.4551   +61.8117   +92.3829  +119.2155
+exports % GDP                +25.0138   +24.8442   +24.3196   +23.7281   +23.7089   +23.7058   +23.7458
+SD % GDP                      +0.1197    +0.0000    -0.0000    +0.0000    +0.0000    -0.0000    -0.0000
+
+--- ARM mining (scratch supply residual on AU_QM_GAP): per $ of the sector's own GVA change dQ ---
+quarter      dQ $bn       GDP    market   invent.   exports   u-gap pp
+Q1         +0.75446   +1.2235   +0.2028   +0.2170   +1.1194   -0.00471
+Q2         +0.48033   +1.2895   +0.2955   +0.5967   +0.6566   -0.01479
+Q4         +0.19499   -0.4998   -1.4173   +0.0647   -0.9031   -0.02013
+Q8         +0.03226   -4.7237   -5.2113   -1.0766   -3.4806   +0.00042
+Q20        +0.00015       NaN       NaN       NaN       NaN   -0.00126
+Q40        +0.00000       NaN       NaN       NaN       NaN   +0.00042
+cumulative inventory-stock deviation, % of GDP: Q20 +0.0597 | Q100 +0.0369 | Q200 +0.0214 | Q400 +0.0071 (a BUFFER must stay bounded)
+cumulative sector GVA deviation $bn: Q40 +2.0791 ; cumulative exports deviation $bn: Q40 +0.3163 ; market $bn Q40 -0.9958
+
+--- ARM farm: per $ of the sector's own GVA change dQ ---
+quarter      dQ $bn       GDP    market   invent.   exports   u-gap pp
+Q1         +0.14747   +1.1991   +0.2086   +0.7817   +0.4484   -0.00643
+Q2         +0.10017   +1.4579   +0.4776   +1.1315   +0.2729   -0.00623
+Q4         +0.04628   +0.7870   -0.1931   +0.8439   -0.2661   -0.00587
+Q8         +0.00990   -1.9479   -2.7759   -0.2620   -1.0716   -0.00203
+Q20        +0.00010       NaN       NaN       NaN       NaN   +0.00106
+Q40        +0.00000       NaN       NaN       NaN       NaN   +0.00001
+cumulative inventory-stock deviation, % of GDP: Q20 +0.0450 | Q100 +0.0296 | Q200 +0.0171 | Q400 +0.0057 (a BUFFER must stay bounded)
+cumulative sector GVA deviation $bn: Q40 +0.4604 ; cumulative exports deviation $bn: Q40 +0.0027 ; market $bn Q40 -0.1997
+
+IG3-T0 DIAG: DONE

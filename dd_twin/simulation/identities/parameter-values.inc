@@ -5,3 +5,4 @@ au_tlsp_gc = 0.006683;
 au_tlsp_gi = 0.011075;
 au_tlsp_x = 0.012926;
 au_tlsp_inv = -0.030399;
+au_x_qm_leff = 0.49;

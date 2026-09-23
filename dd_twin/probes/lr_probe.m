@@ -136,7 +136,7 @@ A = addA(A, 'eps_wdr_perm', 'LR5', {'AU_WDR_L'}, 'level', 0.01, NaN, 'world dema
 if DIAG
     A = addA(A, 'diag_pop_wdr', 'LR1', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L','AU_WDR_L'}, 'level', 0.01, NaN, ...
              'DIAGNOSTIC: population +1 % AND world demand +1 % (export target +au_x_wdr_eff %) -- isolates the export leg');
-    A = addA(A, 'diag_pop_xo', 'LR1', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L','res_AU_X_O'}, 'level', 0.01, NaN, ...
+    A = addA(A, 'diag_pop_xo', 'LR1', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L','res_AU_X_NR_O'}, 'level', 0.01, NaN, ...   % ROW IG3 (register 1.-545): the non-resource target
              'DIAGNOSTIC: population +1 % AND the export TARGET +1 % (res_AU_X_O level) -- option (a) without touching the baseline');
 end
 nA = numel(A);

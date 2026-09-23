@@ -98,7 +98,8 @@ dbase{'res_AU_PQ_C'}   = [];
 dbase{'res_AU_I10Y'}   = [];
 dbase{'res_AU_S_GAP'}  = [];
 dbase{'res_AU_W'}      = [];
-dbase{'res_AU_X'}      = [];
+dbase{'res_AU_X_NR'}   = [];   % ROW IG3 (register 1.-545): the split's two host residuals
+dbase{'res_AU_X_RES'}  = [];
 dbase{'res_AU_M'}      = [];
 dbase{'res_AU_G'}      = [];
 dbase{'res_AU_U_GAP'}  = [];
@@ -346,7 +347,7 @@ if strcmp(res_carry, 'rebase')
           'res_AU_IB_M_O', 'AU_IB_M',  'AU_IB_M_O',      'T','',''; ...
           'res_AU_IB_NM_O','AU_IB_NM', 'AU_IB_NM_TARGET','T','',''; ...
           'res_AU_IH_O',   'AU_IH',    'AU_IH_TARGET',   'T','',''; ...
-          'res_AU_X_O',    'AU_X',     'AU_X_O',         'T','',''; ...
+          'res_AU_X_NR_O', 'AU_X_NR',  'AU_X_NR_O',      'T','',''; ...   % ROW IG3: NON-RESOURCE only -- the resource target must carry NO add-factor
           'res_AU_M_O',    'AU_M',     'AU_M_O',         'T','',''; ...
           'res_AU_G_O',    'AU_G',     'AU_G_O',         'T','',''; ...
           'res_AU_IG',     'AU_IG',    'AU_QN_G_TARGET', 'H','au_b_ig','au_ig_tar_const'};
@@ -467,7 +468,7 @@ if ~strcmp(res_carry, 'none') && ~strcmp(res_carry, 'rebase')
         % residual' would also sweep in the identity and state-law residuals, which are a
         % different object (res_AU_YER closes the demand identity; res_AU_Y_GAP the gap
         % definition) and carrying those would move the accounting, not the disequilibrium.
-        hosts = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X', ...
+        hosts = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X_NR','res_AU_X_RES', ...
                  'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W', ...
                  ... % ⭑⭑⭑ PQ1 — AND THIS ONE IS CARRIED FOR A DIFFERENT REASON THAN THE OTHERS,
                  ... % WHICH IS WHY IT IS COMMENTED SEPARATELY RATHER THAN APPENDED SILENTLY.
@@ -916,6 +917,17 @@ end
 % mode only, READ from rebase_calibration.txt, calibrated by unconditional_close.m) re-bases market potential so the no-shock market gap
 % ENDS closed -- measured need: the rebase removes the launch output gap from the demand targets but not the market's own level (§1.-538).
 % No assert on a model that still carries AU_SD as endogenous: the sector probe's ENFORCED discrepancy wall (Check SEC S5) is the guard.
+% ⭐ ROW IG3 (register 1.-545): the IO ratios' PROJECTION is the EXACT launch ratio (the history carries it smoothed), so the resource target
+% equals resource exports at launch and both buffers are 0 there. READ through io_content_weights(), the one definition build_dbase.m uses.
+jxm = find(strcmp(exon, 'AU_XR_M'), 1);
+if ~isempty(jxm)   % the history carries the EXACT ratio, so its last value IS the launch ratio: recomputed here and ASSERTED equal (a stale dbase fails)
+    iw3 = io_content_weights(); L3 = @(v) dbase_full{v}(last).data;
+    dom3 = iw3.mn.c*L3('AU_HH_COR') + iw3.mn.ibx*L3('AU_IB') + iw3.mn.ih*L3('AU_IH') + iw3.mn.gc*L3('AU_G') + iw3.mn.gi*L3('AU_IG') + iw3.mn.xnr*L3('AU_X_NR');
+    xm3 = L3('AU_Q_M')/(dom3 + iw3.mn.xres*L3('AU_X_RES'));
+    assert(isfinite(xm3) && abs(xm3 - L3('AU_XR_M')) < 1e-9, 'twin_baseline ROW IG3: the launch IO ratio %.9f is not the history''s last value %.9f', xm3, L3('AU_XR_M'));
+    X0(:, jxm) = xm3;
+    fprintf('twin_baseline ROW IG3: the mining IO ratio held at its EXACT launch value %.6f\n', xm3);
+end
 jsd = find(strcmp(exon, 'AU_SD'), 1);
 if ~isempty(jsd)
     jqn = find(strcmp(exon, 'AU_QADJ_NM'), 1); assert(~isempty(jqn), 'twin_baseline ROW IG2: AU_QADJ_NM is not an exogenous of the joint model');

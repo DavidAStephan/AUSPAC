@@ -39,11 +39,12 @@ switch kind
     % coefficient — same measurement, same routing through the compiled equation, three terms
     % instead of one. AU_QM_TREND is deterministic and identical across the two runs, so it
     % cancels and is not netted.
-    dXO = s1.AU_X_O(rs).data(end) - s0.AU_X_O(rs).data(end);
-    dQC = s1.AU_QNM_CYC(rs).data(end) - s0.AU_QNM_CYC(rs).data(end);
+    % ⭐ ROW IG3 (register 1.-545): world demand now reaches ONLY the NON-RESOURCE target, where its loading is au_x_wdr_eff/(1 - au_w_x_res);
+    % the RER leg sits beside it at the same division. The composite AU_X_O is not linear in them, so it is not read here.
+    dXO = s1.AU_X_NR_O(rs).data(end) - s0.AU_X_NR_O(rs).data(end);
     % ROW 3.5: the competitiveness leg is now production's LEVEL, AU_RER_PQ_GAP, netted with its own loading.
     dCP = s1.AU_RER_PQ_GAP(rs).data(end) - s0.AU_RER_PQ_GAP(rs).data(end);
-    b = (dXO - pval('au_w_x_res')*dQC - pval('au_gamma_x')*dCP) / pval('au_x_wdr_eff');
+    b = (dXO - pval('au_xnr_gamma')*dCP) / pval('au_xnr_wdr');   % ROW IG3: the non-resource target's own DERIVED loadings
   case 'q1_AU_I_GAP'
     % eps_i (P51): production normalises on i_au at Q1 (0.25 %/q). The residual enters
     % AU_I_GAP directly, read BACK OFF the path rather than trusted.

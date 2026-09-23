@@ -51,7 +51,15 @@
 var
 AU_X
 AU_X_O
-AU_X_tmp
+AU_X_RES   // ROW IG3 (register 1.-545): the split
+AU_X_NR
+AU_X_RES_O
+AU_X_NR_O
+AU_X_NR_tmp
+AU_X_RES_GAP
+AU_X_NR_GAP
+AU_MN_DOM
+AU_BUF_M
 // ⭐ M6 STAGE 7 STEP L1: production's x_gap (au_pac.mod:2964), named rather than inline.
 AU_X_GAP
 AU_QM_GAP
@@ -67,7 +75,7 @@ AU_YHAT_US
 AU_S_GAP
 AU_PCOM_L
 AU_PCOM_BAR
-AU_QNM_CYC
+// ROW IG3 (register 1.-545): AU_QNM_CYC no longer read here -- the mining-capacity leg left the export target with the split
 AU_RER_PQ_GAP   // ROW 3.5: production's competitiveness level (pcm_aud_level - pQ_level_nm_cyc)/100, prices.mod:1429
 // ⛔ M6 STAGE 7 STEP L2 REMOVED AU_HH_COR FROM THIS BLOCK'S DECLARATIONS, and the removal is a
 // CONSEQUENCE worth naming: naming production's dln_c as AU_DLN_C left this block reading the
@@ -86,13 +94,18 @@ AU_G
 // the constant build_dbase.m:966 built AU_XDD_BASE with, while the PROJECTION de-drifts at the
 // twin's own BGP. %/q; the /100 bridges stay visible in the equation.
 AU_G_QNM
-res_AU_X
-res_AU_X_O
+res_AU_X_NR
+res_AU_X_NR_O
+res_AU_X_RES
+AU_Q_M   // ROW IG3: mining output (identities), foreign read
+AU_HH_COR
+AU_IG
+AU_XR_M   // ROW IG3: the mining IO ratio, exogenous
 ;
 
 parameters
-au_x_qm_leff   // ROW N1.2: 1 - kappa_qk_m, READ in exports.m
-au_x_nr_leff   // ROW N1.10: 1 - w_x_res, the NON-RESOURCE slice's effective-labour leg, READ in exports.m
+// ROW IG3 (register 1.-545): au_x_qm_leff and au_x_nr_leff LEFT this block -- the mining leg left the export target (the identities block declares
+// au_x_qm_leff for AU_Q_M's law), and the non-resource leg is carried as the DERIVED au_xnr_leff on the non-resource level
 au_exp_tar_const
 au_x_o_drift
 au_x_o_ar_L1
@@ -119,6 +132,18 @@ au_g_c
 au_g_ib
 au_g_ih
 au_g_g
+au_mn_xres_c   // ROW IG3: resource exports' mining content, the SAME number supply.mod carries (exports.m asserts it)
+au_mnio_c
+au_mnio_ibx
+au_mnio_ih
+au_mnio_gc
+au_mnio_gi
+au_mnio_xnr
+au_xres_a
+au_ecm_xres
+au_xnr_wdr
+au_xnr_leff
+au_xnr_gamma
 ;
 
 // Placeholders — every ported/derived value is OVERWRITTEN by exports.m from
@@ -149,14 +174,21 @@ au_g_c        = 0.75;
 au_g_ib       = 0.75;
 au_g_ih       = 0.75;
 au_g_g        = 0.75;
+// ROW IG3 (register 1.-545): placeholders; exports.m SETS every one (READ from io_content_weights(), or ESTIMATED)
+au_mn_xres_c = 0.735062;
+au_mnio_c = 0; au_mnio_ibx = 0; au_mnio_ih = 0; au_mnio_gc = 0; au_mnio_gi = 0; au_mnio_xnr = 0;
+au_xres_a = 0.5; au_ecm_xres = 0.2; au_xnr_wdr = 1; au_xnr_leff = 1; au_xnr_gamma = 0.8;
 
 model;
 
-  // Perceived law of the trending export target — STANDALONE-ONLY (balances the
-  // AU_X_tmp/rename pair; NOT cherrypicked: the joint model reads only the structural
-  // target, with res_AU_X_O exogenous there, exactly as before P64).
-  [name='AU_X_O']
-  diff(AU_X_O) = au_x_o_drift + au_x_o_ar_L1*diff(AU_X_O(-1)) + res_AU_X_O;
+  // ⭐⭐⭐ ROW IG3 (register 1.-545; research/dd_form_industry_gdpe_module_2026-09-23/ROW_IG3_SPEC.md): THE EXPORT SPLIT. With ONE aggregate host every
+  // export move carried one IO content and one loading, so no capacity loading could both deliver a permanent mining-capacity rise and keep exports
+  // homogeneous (measured, register 1.-544). Resource exports (ABS BOP goods, items 1400+1450+1500 -- the IO bridge's xres) and non-resource exports
+  // (total less resources) now have their own equations, and AU_X is their SUM. SUPERSEDED: the aggregate host, its resource leg and its XDD crowd-out.
+
+  // Perceived law of the NON-RESOURCE export target -- STANDALONE-ONLY (balances the AU_X_NR_tmp/rename pair; NOT cherrypicked).
+  [name='AU_X_NR_O']
+  diff(AU_X_NR_O) = au_x_o_drift + au_x_o_ar_L1*diff(AU_X_NR_O(-1)) + res_AU_X_NR_O;
 
   // Total business investment as a declared state (the P53 unary-op-auxiliary trap:
   // diff(log(AU_IB_M + AU_IB_NM)) inline would mint an aux the inversion cannot build;
@@ -186,49 +218,61 @@ model;
          + au_xdd_g*(diff(log(AU_G)) - AU_G_QNM/100)
          + au_xdd_x*(diff(log(AU_X)) - AU_G_QNM/100);
 
-  // PRODUCTION'S EXPORT ECM (:2967), fraction/q. Not a PAC host: no pac_expectation, no
-  // growth-neutrality correction — production has neither.
+  // ---- THE NON-RESOURCE HOST: production's export ECM (:2967) re-expressed for AU_X_NR. The speeds are production's, as before. Every leg that
+  // was AGGREGATE-weighted (it moved log AU_X by the non-resource share times its elasticity) is divided by (1 - au_w_x_res) -- the VISIBLE
+  // re-expression, parameters unchanged -- because resource exports no longer respond to it directly. au_x_qm_sr and the XDD crowd-out leave:
+  // the first now reaches exports through the resource target's actual mining output, the second through its domestic-use netting.
   [name='AU_EXP_ECM']
-  diff(log(AU_X)) = au_g_x/100
-  + au_ecm_pac_x*AU_X_GAP(-1)
-  + au_x_pac_L1*(diff(log(AU_X(-1))) - au_g_x/100)
-  + au_x_us*AU_YHAT_US/100
-  + au_x_fx*AU_S_GAP/100
-  + au_x_qm_sr*diff(AU_QM_GAP)
-  + au_x_ag_val*AU_X_AG_USE
-  - au_x_xdd*AU_XDD
-  + res_AU_X;
+  diff(log(AU_X_NR)) = au_g_x/100
+  + au_ecm_pac_x*AU_X_NR_GAP(-1)
+  + au_x_pac_L1*(diff(log(AU_X_NR(-1))) - au_g_x/100)
+  + (au_x_us*AU_YHAT_US/100 + au_x_fx*AU_S_GAP/100 + au_x_ag_val*AU_X_AG_USE)/(1 - au_w_x_res)
+  + res_AU_X_NR;
 
-  // ⭐ M6 STAGE 7 STEP L1 -- production's x_gap (au_pac.mod:2964) VERBATIM:
-  //     x_gap = ln_x_eq - ln_x_level
-  // The twin carried this gap INLINE inside the ECM above and never named it, so production's
-  // own object had no counterpart to point at. Naming it changes no arithmetic: the ECM now
-  // reads AU_X_GAP(-1) where it read (AU_X_O(-1) - log(AU_X(-1))), the same expression.
-  // ⭐ THE PAC-HOST GRAMMAR CONSTRAINT (rule 12) DOES NOT BIND HERE, AND THAT WAS CHECKED RATHER
-  // THAN ASSUMED: AU_EXP_ECM carries no pac_expectation and no growth-neutrality correction --
-  // production's export equation is a plain ECM and so is this one. In a PAC host Dynare
-  // recognises the error-correction term STRUCTURALLY and this substitution would be refused.
-  // ⚠ IT LANDS `PARTIAL`, NOT `PORT`, AND THE REASON IS UPSTREAM. ln_x_eq -> AU_X_O is pinned
-  // SUBST: the twin substitutes gamma_x_w*AU_S_GAP for production's price-competitiveness LEVEL
-  // gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100), which is spine-blocked. That difference is
-  // NON-ZERO, so it propagates (driver §4). Naming a gap does not close a substitution.
+  [name='AU_X_NR_GAP']
+  AU_X_NR_GAP = AU_X_NR_O - log(AU_X_NR);
+
+  // production's ln_x_eq (:2960) WITHOUT its mining-capacity leg, for AU_X_NR. au_x_wdr_eff = au_x_nr_leff = 1 - w_x_res by construction, so the
+  // two legs carry unit elasticity once divided -- the non-resource slice's own elasticities, now written on its own level. The OLS constant is the
+  // only estimated object, as before.
+  [name='AU_EXP_TARGET', rename='AU_X_NR_tmp->AU_X_NR_O']
+  // the three loadings are DERIVED in exports.m as the aggregate loading / (1 - au_w_x_res) (dyn_ols cannot parse the quotient inline)
+  AU_X_NR_tmp = au_exp_tar_const + au_xnr_wdr*AU_WDR_L + au_xnr_leff*(AU_ELS_L - AU_QM_TREND) + au_xnr_gamma*AU_RER_PQ_GAP + res_AU_X_NR_O;
+
+  // ---- THE RESOURCE HOST: a plain growth-neutral ECM (PEER-A's xmin). The target's growth enters with weights summing to one, so the gap closes on
+  // ANY smooth target path; au_xres_a (impact pass-through) and au_ecm_xres (speed) are ESTIMATED in exports.m (OLS, no constant).
+  [name='AU_X_RES_ECM']
+  diff(log(AU_X_RES)) = diff(AU_X_RES_O(-1)) + au_xres_a*(diff(AU_X_RES_O) - diff(AU_X_RES_O(-1))) + au_ecm_xres*AU_X_RES_GAP(-1) + res_AU_X_RES;
+
+  [name='AU_X_RES_GAP']
+  AU_X_RES_GAP = AU_X_RES_O - log(AU_X_RES);
+
+  // THE RESOURCE TARGET IS THE IO IDENTITY, NOT A LOADING: mining output net of its IO use at home and in non-resource exports, divided by the
+  // resource content. Homogeneous by construction; a permanent capacity rise is delivered in full; domestic absorption crowds resource exports out
+  // one-for-one (production's xdd_absm made exact). AU_XR_M is exogenous: its history is the smoothed exact ratio, its projection the exact launch
+  // ratio (twin_baseline.m), so target = actual at launch. ⛔ NO rebase add-factor may sit on this target: it would be a permanent buffer flow.
+  [name='AU_X_RES_O']
+  AU_X_RES_O = log((AU_Q_M - AU_XR_M*AU_MN_DOM)/(au_mn_xres_c*AU_XR_M));
+
+  [name='AU_MN_DOM']
+  AU_MN_DOM = au_mnio_c*AU_HH_COR + au_mnio_ibx*AU_IB + au_mnio_ih*AU_IH + au_mnio_gc*AU_G + au_mnio_gi*AU_IG + au_mnio_xnr*AU_X_NR;
+
+  [name='AU_X_SUM']
+  AU_X = AU_X_RES + AU_X_NR;
+
+  // the COMPOSITE target and gap, kept for their one reader (AU_TB_GAP, financial.mod) and for phase_attribution's host table.
+  [name='AU_X_O']
+  AU_X_O = log(exp(AU_X_RES_O) + exp(AU_X_NR_O));
+
   [name='AU_X_GAP']
   AU_X_GAP = AU_X_O - log(AU_X);
 
-  // production's ln_x_eq (:2960) in twin states. The OLS constant is the only estimated
-  // object; the farm leg rides the world-demand trend at w_x_ag (disclosed above).
-  [name='AU_EXP_TARGET', rename='AU_X_tmp->AU_X_O']
-  AU_X_tmp = au_exp_tar_const + au_x_wdr_eff*AU_WDR_L
-           + au_w_x_res*(AU_QNM_CYC + AU_QM_TREND + au_x_qm_leff*(AU_ELS_L - AU_QM_TREND))
-           // ROW N1.10: the NON-RESOURCE slice scales with domestic effective labour supply too. Under R66's PPP closure the RER is
-           // stationary, so a 1 % larger economy places 1 % more output only if export capacity scales with it; world demand keeps
-           // its own elasticity (au_x_wdr_eff). CONSTANT on the bgp baseline, exactly as N1.2's leg above.
-           + au_x_nr_leff*(AU_ELS_L - AU_QM_TREND)
-           // ROW N1.2: production's (1-kappa_qk_m)*ln_Leff_cyc leg of ln_QN_m (au_pac.mod:2456). AU_ELS_L - AU_QM_TREND is constant on the
-           // bgp baseline (both drift at g_EFF + g_LSUP) and moves one-for-one with effective labour supply.
-           // ⭐ ROW 3.5 (2026-09-15): production's price-competitiveness LEVEL gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100); the /100
-           // PERCENT->FRACTION bridge is visible in AU_RER_PQ_GAP's own definition (prices.mod:1429).
-           // [superseded] + gamma_x_w*AU_S_GAP (the cyclical proxy; it parks near zero under a PERMANENT terms-of-trade shock, §1.-439)
-           + au_gamma_x*AU_RER_PQ_GAP + res_AU_X_O;
+  // ---- THE SUPPLY BUFFERS (P-7's last clause): a supply sector's output not taken by its IO content of actual final demand is INVENTORY
+  // investment, read by AU_IV_L (supply.mod). Long run: AU_X_RES -> its target, so AU_BUF_M -> 0 exactly -- the buffer is the ECM lag only.
+  // ⛔ THE FARM BUFFER IS WITHDRAWN (measured: farm exports inside AU_X_NR at the average content left a PERMANENT farm inventory flow whenever
+  // non-resource exports moved -- +0.010 % of GDP/q after a terms-of-trade rise). A farm export split needs a data row first; farm stays displaced.
+  [name='AU_BUF_M']
+  AU_BUF_M = AU_Q_M - AU_XR_M*(AU_MN_DOM + au_mn_xres_c*AU_X_RES);
+
 
 end;

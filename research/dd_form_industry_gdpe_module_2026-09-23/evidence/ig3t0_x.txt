@@ -1,0 +1,77 @@
+ig3t0_x_diag | 2026-09-23 18:43:13 | T=400 | au_x_cap_load DERIVED = Q_M 74.739 / (mn_xres 0.735062 * xr_m 0.94635 * w_x_res 0.515788 * X 173.606) = 1.19987 (was 1)
+  cal it  0 YUP +0.00010966 NADD -0.00327792 MUP +0.01200189 | Y_GAP(T) +0.53874 % U_GAP(T) -0.17893 pp mkt gap x100 +0.51639
+  cal it  1 YUP -0.00527772 NADD -0.00596188 MUP +0.02085939 | Y_GAP(T) +0.39606 % U_GAP(T) -0.03077 pp mkt gap x100 -0.01787
+  cal it  2 YUP -0.00923828 NADD -0.00642347 MUP +0.02055286 | Y_GAP(T) +0.21165 % U_GAP(T) +0.06408 pp mkt gap x100 -0.11411
+  cal it  3 YUP -0.01135482 NADD -0.00546233 MUP +0.01859563 | Y_GAP(T) +0.07272 % U_GAP(T) +0.09167 pp mkt gap x100 -0.09896
+  cal it  4 YUP -0.01208206 NADD -0.00408730 MUP +0.01689816 | Y_GAP(T) -0.00664 % U_GAP(T) +0.07947 pp mkt gap x100 -0.06084
+  cal it  5 YUP -0.01201562 NADD -0.00289519 MUP +0.01585468 | Y_GAP(T) -0.03868 % U_GAP(T) +0.05294 pp mkt gap x100 -0.02720
+  cal it  6 YUP -0.01162879 NADD -0.00210105 MUP +0.01538818 | Y_GAP(T) -0.04183 % U_GAP(T) +0.02736 pp mkt gap x100 -0.00534
+  cal it  7 YUP -0.01121046 NADD -0.00169062 MUP +0.01529660 | Y_GAP(T) -0.03184 % U_GAP(T) +0.00909 pp mkt gap x100 +0.00543
+  cal it  8 YUP -0.01089206 NADD -0.00155427 MUP +0.01538981 | Y_GAP(T) -0.01897 % U_GAP(T) -0.00113 pp mkt gap x100 +0.00854
+  cal it  9 YUP -0.01070237 NADD -0.00157125 MUP +0.01553637 | Y_GAP(T) -0.00837 % U_GAP(T) -0.00517 pp mkt gap x100 +0.00755
+  cal it 10 YUP -0.01061871 NADD -0.00164874 MUP +0.01566586 | Y_GAP(T) -0.00160 % U_GAP(T) -0.00548 pp mkt gap x100 +0.00508
+  cal it 11 YUP -0.01060275 NADD -0.00173094 MUP +0.01575302 | Y_GAP(T) +0.00171 % U_GAP(T) -0.00413 pp mkt gap x100 +0.00266
+RE-CALIBRATED with lambda: YUP -0.01060275 NADD -0.00173094 MUP +0.01575302 (record +0.00010966 / -0.00327792 / +0.01200189)
+DEBUG initB CAP_REF(lastB) 4.818891 vs capr(Q0) 4.818891 | XRC on the buffer-OFF ref solve Q1..Q4: [-0.0001599 0.0004613 0.001752 0.003501] (this ref solve still has CAP_REF = its HISTORY value held: the paths are set only for the ON run)
+DEBUG path residuals found: [true true true true] | ON run Q0..Q4: XRC [0 0 0 0 0] | CAP_REF - capr [0 0 0 0 0] | QM_GAP - QMG_REF [0 0 0 0 0] | buffer/Y [0 -6.796e-16 -3.747e-16 -2.698e-16 -1.271e-16] | dYER/Y [0 2.161e-14 7.527e-15 1.757e-15 -2.391e-15]
+CONTROL (clause 4): buffer ON reproduces the reference: max |dYER|/YER 9.38e-12, max |buffer|/YER 8.66e-13, max |AU_XRC| on the no-shock path 0.00e+00 : PASS
+NOT RE-CALIBRATED: with lambda the no-shock terminal Y gap +0.0017 %, u-gap -0.0041 pp, market gap x100 +0.0027 (the record's scalars; a build re-calibrates)
+
+--- ARM mining TEMPORARY | lambda 1.1999, buffer ON ---
+q          dQ $bn      GDP   market   invent  exports   dGDP %     dX %  XRC x100
+Q1       +0.75446   +1.170   +0.148   +0.164   +1.119  +0.1252  +0.4768   +0.5158
+Q2       +0.48033   +1.575   +0.589   +0.876   +0.666  +0.1065  +0.1798   +0.1848
+Q4       +0.19499   +1.483   +0.574   +1.849   -0.939  +0.0405  -0.1021   -0.1203
+Q8       +0.03226   -0.913   -1.828   +2.058   -3.628  -0.0041  -0.0640   -0.0656
+Q20      +0.00015      NaN      NaN      NaN      NaN  -0.0029  +0.0058   -0.0005
+Q40      +0.00000      NaN      NaN      NaN      NaN  -0.0020  +0.0020   -0.0000
+Q100     +0.00000      NaN      NaN      NaN      NaN  -0.0003  +0.0003   -0.0000
+Q200     +0.00000      NaN      NaN      NaN      NaN  +0.0000  +0.0000   -0.0000
+Q400     +0.00000      NaN      NaN      NaN      NaN  +0.0000  +0.0000   -0.0000
+inventory flow deviation % GDP: Q200 -0.00000 Q400 -0.00000 | cumulative STOCK deviation % GDP: Q20 +0.2557 Q100 +0.1619 Q200 +0.0926 Q400 +0.0306
+cumulative to Q40 ($bn): sector +2.079 | market -0.134 | inventories +1.982 | exports +0.280 | u-gap Q20 +0.0054 Q200 +0.0000
+
+--- ARM farm TEMPORARY | lambda 1.1999, buffer ON ---
+q          dQ $bn      GDP   market   invent  exports   dGDP %     dX %  XRC x100
+Q1       +0.14747   +1.232   +0.243   +0.814   +0.448  +0.0258  +0.0374   +0.0000
+Q2       +0.10017   +1.582   +0.603   +1.243   +0.276  +0.0223  +0.0156   +0.0000
+Q4       +0.04628   +1.214   +0.232   +1.222   -0.276  +0.0079  -0.0071   +0.0000
+Q8       +0.00990   -1.247   -2.148   +0.381   -1.116  -0.0017  -0.0060   +0.0000
+Q20      +0.00010      NaN      NaN      NaN      NaN  -0.0010  +0.0000   +0.0000
+Q40      +0.00000      NaN      NaN      NaN      NaN  -0.0005  -0.0000   +0.0000
+Q100     +0.00000      NaN      NaN      NaN      NaN  -0.0001  +0.0000   +0.0000
+Q200     +0.00000      NaN      NaN      NaN      NaN  -0.0000  +0.0000   +0.0000
+Q400     +0.00000      NaN      NaN      NaN      NaN  -0.0000  +0.0000   +0.0000
+inventory flow deviation % GDP: Q200 +0.00000 Q400 +0.00000 | cumulative STOCK deviation % GDP: Q20 +0.0583 Q100 +0.0391 Q200 +0.0226 Q400 +0.0075
+cumulative to Q40 ($bn): sector +0.460 | market -0.137 | inventories +0.467 | exports -0.001 | u-gap Q20 +0.0014 Q200 -0.0000
+
+--- ARM commodity prices +10 % PERMANENT, per $ of MINING GVA | lambda 1.1999, buffer ON ---
+q          dQ $bn      GDP   market   invent  exports   dGDP %     dX %  XRC x100
+Q1       +0.00000      NaN      NaN      NaN      NaN  +0.0053  +0.0450   +0.0000
+Q2       +0.00000      NaN      NaN      NaN      NaN  -0.0045  -0.1171   +0.0000
+Q4       +0.00000      NaN      NaN      NaN      NaN  -0.0191  -0.2639   +0.0000
+Q8       +0.00708      NaN      NaN      NaN      NaN  -0.0598  -0.3919   +0.0010
+Q20      +0.31768   -1.344   -2.238   +1.962   -3.606  -0.0540  -0.5895   +0.1691
+Q40      +1.48238   +0.961   -0.203   +0.508   +0.108  +0.1622  +0.0737   +0.9223
+Q100     +4.85372   +1.117   -0.009   +0.143   +0.988  +0.4468  +1.6022   +2.3933
+Q200    +10.13590   +1.068   -0.030   +0.105   +1.085  +0.5158  +2.1206   +2.9204
+Q400    +31.38919   +1.055   -0.036   +0.101   +1.094  +0.5227  +2.1907   +2.9919
+inventory flow deviation % GDP: Q200 +0.05105 Q400 +0.05035 | cumulative STOCK deviation % GDP: Q20 +0.8350 Q100 +5.1814 Q200 +7.0741 Q400 +8.4659
+cumulative to Q40 ($bn): sector +19.656 | market -18.942 | inventories +21.348 | exports -27.441 | u-gap Q20 +0.0498 Q200 -0.0695
+
+--- ARM productivity +1 % PERMANENT (LR2, every quarter), per $ of MINING GVA | lambda 1.1999, buffer ON ---
+q          dQ $bn      GDP   market   invent  exports   dGDP %     dX %  XRC x100
+Q1       +0.36874   +1.244   -0.067   +1.336   +0.163  +0.0651  +0.0340   +0.0000
+Q2       +0.37027   -1.389   -2.699   -1.559   +1.444  -0.0725  +0.3003   +0.0948
+Q4       +0.37324   +5.384   +2.748   -1.187   +2.771  +0.2814  +0.5748   +0.2035
+Q8       +0.38190  +13.029   +8.776   +0.120   +3.479  +0.6853  +0.7233   +0.2488
+Q20      +0.45540  +14.624   +9.037   -0.810   +3.336  +0.8394  +0.7766   +0.2833
+Q40      +0.62962  +11.865   +7.018   -0.606   +3.008  +0.8479  +0.8685   +0.3733
+Q100     +1.11772  +10.110   +5.675   -0.498   +2.674  +0.9287  +1.0013   +0.5132
+Q200     +2.08389   +9.777   +5.352   -0.472   +2.590  +0.9683  +1.0465   +0.5617
+Q400     +6.36803   +9.762   +5.306   -0.471   +2.576  +0.9792  +1.0525   +0.5683
+LR2 at Q200 / Q400, % vs no-shock: GDP +0.9683 / +0.9792, exports +1.0465 / +1.0525, mining VA +0.9898 / +0.9999, market VA +0.9501 / +0.9527, u-gap +0.0087 / +0.0089 pp
+inventory flow deviation % GDP: Q200 -0.04700 Q400 -0.04743 | cumulative STOCK deviation % GDP: Q20 -0.4616 Q100 -3.2832 Q200 -5.4989 Q400 -7.5651
+cumulative to Q40 ($bn): sector +18.925 | market +141.473 | inventories -11.533 | exports +58.937 | u-gap Q20 -0.0538 Q200 +0.0087
+
+IG3-T0 X DIAG: DONE

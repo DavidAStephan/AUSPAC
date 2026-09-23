@@ -1,5 +1,5 @@
 dd-twin exports — PRODUCTION'S GROWTH-FORM ECM, term for term (rule P64, R3); NOT a PAC host
-run stamp: 2026-09-23 17:03:08
+run stamp: 2026-09-23 20:09:37
 estimation range: target constant 1995Q1..2025Q4 (the only estimated object)
 
 WHY NOT A PAC HOST (exports.mod header): production's export equation (au_pac.mod:2967)
@@ -7,8 +7,6 @@ is a growth-form ECM with no forward expectation and no growth-neutrality term �
 P58 wages class (R3 §5 amendment). The architecture kept here is production's own.
 
 === PORTED (READ from dynare/aux/model_object.json — never typed) ====
-  au_x_qm_leff             = +0.4900000000   <- 1 - kappa_qk_m, the effective-labour leg of ln_QN_m (ROW N1.2, au_pac.mod:2456)
-  au_x_nr_leff             = +0.4842120000   <- 1 - w_x_res, the NON-RESOURCE slice's effective-labour leg (ROW N1.10)
   au_ecm_pac_x             = +0.3749000000   <- b0_x  (EC speed on the log gap; the old NLS estimate was 0.0476)
   au_x_pac_L1              = +0.0979000000   <- b1_x  on (dlog X(-1) - g_x/100)
   au_x_us                  = +0.0220000000   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]
@@ -39,9 +37,9 @@ derived (production arithmetic on READ values — the derivation is the tag):
   au_xdd_x                 = +0.0149255000   = chi_xddx*mn_iad_xoth*w_x
 
 estimated:
-  au_exp_tar_const         = -2.2759185958
-  au_x_o_drift             = +0.0087826092   (perceived law, standalone-only — not shipped)
-  au_x_o_ar_L1             = +0.0912806088   (perceived law, standalone-only — not shipped)
+  au_exp_tar_const         = -5.9914073699
+  au_x_o_drift             = +0.0082641238   (perceived law, standalone-only — not shipped)
+  au_x_o_ar_L1             = +0.0486463933   (perceived law, standalone-only — not shipped)
 
 imposed (disclosed):
   au_gamma_x               = +0.3928000000   (ROW 3.5: production gamma_x, PORTED, on AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100 --
@@ -54,5 +52,24 @@ carries no residual — it is still DRIVEN (by AU_YHAT_US, and by the commodity 
 production's compiled psi_qm = 0); it is not a deterministic path.
 The P64-RETIRED objects: pac_x, the h_pac_x mint, the GN correction, the perceived
 AU_S_GAP law, the AU_X_TARGET composite — production has none of them on this equation.
+
+ROW IG3 (register 1.-545): THE SPLIT. resource host ESTIMATED: au_xres_a = +0.955212 (t 10.92), au_ecm_xres = +1.175589 (t 13.11), 124 obs; READ: au_mn_xres_c 0.735062, au_mnio_* from io_content_weights(); FARM buffer withdrawn
+
+=== ROW IG3: ESTIMATED -- the resource host's speeds, OLS on AU_X_RES_O_EST, no constant (growth neutrality) ===
+  au_xres_a                = +0.9552118087   (t 10.92)
+  au_ecm_xres              = +1.1755894799   (t 13.11)
+
+=== ROW IG3: DERIVED from the ABS 5209 IO bridge rows (data/io_bridge_coefficients.csv) through io_content_weights() -- mining VA content per $ of each leg; not a production port ===
+  au_mnio_c                = +0.0102750000
+  au_mnio_ibx              = +0.0248430000
+  au_mnio_ih               = +0.0199600000
+  au_mnio_gc               = +0.0061700000
+  au_mnio_gi               = +0.0209050000
+  au_mnio_xnr              = +0.0555080000
+
+=== ROW IG3: DERIVED -- the non-resource target's loadings, the aggregate loading / (1 - au_w_x_res) ===
+  au_xnr_wdr               = +1.0000000000
+  au_xnr_leff              = +1.0000000000
+  au_xnr_gamma             = +0.8112149224
 
 EXPORTS BLOCK: PORTED

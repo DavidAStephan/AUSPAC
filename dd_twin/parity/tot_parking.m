@@ -823,7 +823,7 @@ try
     ygD   = simD.AU_Y_GAP((lastD+1):(lastD+T)).data;
     t7d_mean = mean(ygD(w7));
     % the ledger, READ from the same objects the option acts on — never typed
-    hostn  = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X', ...
+    hostn  = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X_NR','res_AU_X_RES', ...   % ROW IG3 (register 1.-545)
               'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W'};
     t7d_maxres = max(abs(innovD.data(1, ismember(exonD, hostn))));
     t7d_mining = exp(init.AU_IB_M_O(last).data - log(init.AU_IB_M(last).data));

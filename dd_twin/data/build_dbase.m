@@ -916,7 +916,8 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_IG', 'AU_IAD_E_L', ...   % M5 STEP B+C
          'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
          'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...
-         'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_AG', 'AU_IV_M', 'AU_IV_L', 'AU_YHAT_DOM', 'AU_YHAT_NM', 'AU_EPS_Q'};
+         'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_AG', 'AU_IV_M', 'AU_IV_L', 'AU_YHAT_DOM', 'AU_YHAT_NM', 'AU_EPS_Q', ...
+         'AU_X_RES', 'AU_X_NR', 'AU_MN_DOM', 'AU_XR_M', 'AU_BUF_M', 'AU_X_RES_O', 'AU_X_RES_O_EST'};   % ROW IG3 (register 1.-545)
 % ---- P63 (R3): production's mining capital / time-to-build capacity chain on HISTORY ----
 % (au_pac.mod:2409/2416/2464; every constant READ). De-drifted growth: dln_k_m = (1-d-g)*dln_k_m(-1)
 % + (d+g)*(dln_ib_m - g). Zero start (the first years biased toward zero; disclosed). The consumption
@@ -1189,7 +1190,43 @@ AU_IV_STOCK = IVS;  AU_IV_GAP = IVG;  AU_IV_AG = IVA;  AU_IV_M = IVM;
 % the series and the netting agree observation for observation before the M5 STEP D family
 % launches at k0 -- AU_REST_DEM must stay finite over the whole sample, and an unnetted head
 % would make the identity hold on one window and not the other.
-AU_IV_L     = fin(AU_IV_GAP) .* exp(AU_YSTAR_L);
+% ⭐⭐⭐ ROW IG3 (register 1.-545; ROW_IG3_SPEC.md): RESOURCE / NON-RESOURCE EXPORTS AND THE SUPPLY BUFFERS, ON HISTORY.
+% AU_X_RES = ABS BOP goods credits, chain volume, items 1400 + 1450 + 1500 (metal ores and minerals, coal, other mineral fuels -- the IO bridge's
+% xres: MINING PRODUCTS; processed metals 1550 are manufacturing VA and stay out), read RAW from data/abs_bop_goods_exports_cvm_2026q2.csv (the ABS
+% data API, fetched 2026-09-23; the older abs_bop_goods_exports_cvm.csv ends 2025Q4 and has since been revised). AU_X_NR = AU_X - AU_X_RES.
+% The IO ratio AU_XR_M on HISTORY is the EXACT one (mining output / its IO content of actual final demand), so the target equals the data, the
+% buffer is 0 on history and the launch has NO seam. ⛔ MEASURED FIRST WITH A SMOOTHED HISTORY RATIO (ig3_built_diag.txt, 2026-09-23): the Q1 error
+% correction then read a lagged gap of -0.046 and resource exports fell 2.4 % at launch -- the IG1s seam class. The SMOOTHED target (centred
+% 8-quarter mean of the ratio) survives only as AU_X_RES_O_EST, the estimation series exports.m fits the host's speeds on (with the exact ratio
+% the target equals the data and the speeds are not identified). The FARM buffer is WITHDRAWN: farm exports sit inside the non-resource host at
+% the average content, so any shock that moves non-resource exports (the RER on a terms-of-trade rise) left a PERMANENT farm inventory flow
+% (+0.010 % of GDP/q, measured); a farm export split needs a data row first (ABS rural goods include processed food, IO xag does not).
+BG3  = readtable(fullfile(root, '..', '..', 'data', 'abs_bop_goods_exports_cvm_2026q2.csv'), 'TextType', 'string', 'Delimiter', ',');
+bk3  = @(s) str2double(extractBefore(s, 5))*4 + str2double(extractAfter(s, 6)) - 1;   % '2026-Q1' -> the qkey of 2026Q1
+xr3  = zeros(numel(mk), 1);
+for it3 = [1400 1450 1500]
+    r3 = BG3.DATA_ITEM == it3 & ~ismissing(BG3.OBS_VALUE);
+    assert(sum(r3) > 100, 'build_dbase ROW IG3: BOP item %d has only %d observations', it3, sum(r3));
+    xr3 = xr3 + align_on(bk3(BG3.TIME_PERIOD(r3)), BG3.OBS_VALUE(r3), mk);
+end
+AU_X_RES = xr3 / M_PER_BN;                          % $m -> $bn, NaN wherever any of the three items is missing
+AU_X_NR  = AU_X - AU_X_RES;
+SP3  = readtable(fullfile(root, '..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string');
+sk3  = qkey(datetime(SP3.date, 'InputFormat', 'yyyy-MM-dd'));
+QM3  = align_on(sk3, SP3.q_mining, mk) / M_PER_BN; QA3 = align_on(sk3, SP3.q_ag, mk) / M_PER_BN;   % the SAME columns build_sector_layer.m reads
+IW3  = io_content_weights();
+AU_MN_DOM = IW3.mn.c*AU_HH_COR + IW3.mn.ibx*AU_IB + IW3.mn.ih*AU_IH + IW3.mn.gc*AU_G + IW3.mn.gi*AU_IG + IW3.mn.xnr*AU_X_NR;
+AU_XR_M   = QM3 ./ (AU_MN_DOM + IW3.mn.xres*AU_X_RES);                                          % EXACT on history
+XRMs3     = movmean(AU_XR_M, [4 3], 'omitnan', 'Endpoints', 'shrink'); XRMs3(~isfinite(AU_XR_M)) = NaN;   % smoothed: ESTIMATION ONLY
+AU_BUF_M  = QM3 - AU_XR_M .* (AU_MN_DOM + IW3.mn.xres*AU_X_RES);                                % = 0 on history by construction
+AU_X_RES_O     = log((QM3 - AU_XR_M .* AU_MN_DOM) ./ (IW3.mn.xres*AU_XR_M));                   % = log AU_X_RES on history
+AU_X_RES_O_EST = log((QM3 - XRMs3 .* AU_MN_DOM) ./ (IW3.mn.xres*XRMs3));                       % the estimation series
+ok3 = isfinite(AU_BUF_M) & isfinite(AU_X_RES_O_EST);
+fprintf(['build_dbase ROW IG3: X_RES %.2f of X %.2f $bn at the last quarter (share %.3f); exact mining IO ratio at launch %.5f (smoothed %.5f); ' ...
+         'mining buffer on history max |.| %.2e (farm withdrawn: %d) $bn over %d obs; ESTIMATION target gap sd %.4f\n'], AU_X_RES(find(ok3,1,'last')), AU_X(find(ok3,1,'last')), ...
+        AU_X_RES(find(ok3,1,'last'))/AU_X(find(ok3,1,'last')), AU_XR_M(find(ok3,1,'last')), XRMs3(find(ok3,1,'last')), max(abs(AU_BUF_M(ok3))), 0, sum(ok3), ...
+        std(AU_X_RES_O_EST(ok3) - log(AU_X_RES(ok3))));
+AU_IV_L     = fin(AU_IV_GAP) .* exp(AU_YSTAR_L) + fin(AU_BUF_M);   % ROW IG3: the mining buffer is inventory investment (0 on history by construction)
 AU_REST_DEM = AU_REST_DEM - AU_IV_L;   % row 1.2a netted AU_IG here in one line; same mechanism,
                                        % so WALL 2 stays EXACT BY CONSTRUCTION (res_AU_YER == 0).
 AU_YHAT_DOM = YDOM; AU_YHAT_NM = YNM;
@@ -1325,7 +1362,8 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_IG AU_IAD_E_L ...   % M5 STEP B+C
                  AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG_CAP AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
                  AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP ...
-                 AU_IV_STOCK AU_IV_GAP AU_IV_AG AU_IV_M AU_IV_L AU_YHAT_DOM AU_YHAT_NM AU_EPS_Q], q1, names);
+                 AU_IV_STOCK AU_IV_GAP AU_IV_AG AU_IV_M AU_IV_L AU_YHAT_DOM AU_YHAT_NM AU_EPS_Q ...
+                 AU_X_RES AU_X_NR AU_MN_DOM AU_XR_M AU_BUF_M AU_X_RES_O AU_X_RES_O_EST], q1, names);   % ROW IG3 (register 1.-545)
 
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...

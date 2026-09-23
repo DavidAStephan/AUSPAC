@@ -1,1 +1,1 @@
-parameters au_ecm_pac_x au_exp_tar_const au_g_x au_gamma_x au_psi_qm au_psi_qm_wd au_rho_qm au_w_x_res au_x_ag_val au_x_fx au_x_nr_leff au_x_pac_L1 au_x_qm_leff au_x_qm_sr au_x_us au_x_wdr_eff au_x_xdd au_xdd_c au_xdd_g au_xdd_ib au_xdd_ih au_xdd_x ;
+parameters au_ecm_pac_x au_ecm_xres au_exp_tar_const au_g_x au_mn_xres_c au_mnio_c au_mnio_gc au_mnio_gi au_mnio_ibx au_mnio_ih au_mnio_xnr au_psi_qm au_psi_qm_wd au_rho_qm au_w_x_res au_x_ag_val au_x_fx au_x_pac_L1 au_x_us au_xdd_c au_xdd_g au_xdd_ib au_xdd_ih au_xdd_x au_xnr_gamma au_xnr_leff au_xnr_wdr au_xres_a ;

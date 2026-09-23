@@ -150,6 +150,7 @@ varexo
 AU_Q_M AU_Q_NMK AU_Q_AG AU_KM_L   // STAGE M3: sector output levels (identities) and mining capital (mining block), foreign reads
 AU_NADJ_M AU_NADJ_NMK AU_NADJ_AG   // STAGE M3: the leaves' launch-window centring constants (data/build_sector_layer.m)
 AU_QM_TREND   // ROW N1.10c: the mining trend (exogenous), foreign read -- the use identity's labour leg de-trends against it
+AU_BUF_M   // ROW IG3 (register 1.-545): the supply buffers (exports.mod), foreign reads
 AU_IB_M
 AU_IB_NM
 AU_IH
@@ -1308,8 +1309,10 @@ model;
   //   defines AU_Y_GAP = log(AU_YER) - AU_YSTAR_L). exp(AU_YSTAR_L) is therefore the $bn scale.
   //   POTENTIAL and not AU_YER, so the identity stays NON-SIMULTANEOUS: the loop it closes runs
   //   AU_Y_GAP(-1) -> AU_IV_STOCK -> AU_IV_GAP -> AU_YER -> AU_Y_GAP, at a one-quarter lag.
+  // ROW IG3 (register 1.-545): the MINING and FARM buffers (exports.mod) are inventory investment -- output not taken by its IO content of actual
+  // final demand. Long run the mining buffer is the resource-export ECM's lag only.
   [name='AU_IV_L']
-  AU_IV_L = AU_IV_GAP*exp(AU_YSTAR_L);
+  AU_IV_L = AU_IV_GAP*exp(AU_YSTAR_L) + AU_BUF_M;   // the FARM buffer withdrawn (exports.mod says why)
 
   // [D5] the expenditure-side domestic gap (au_pac.mod:3110).
   // ⭑ GOVERNMENT ENTERS ASYMMETRICALLY AND IT IS PRODUCTION'S ECONOMICS, NOT A TYPO:
