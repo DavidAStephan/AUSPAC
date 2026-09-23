@@ -312,7 +312,7 @@ frep('  (the U_GAP<->LFP_GAP loop root is 0.775, so a growing deviation must com
 frep('    %-22s %-13s %-13s %-13s %s\n', 'series', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
 iNL = find(strcmp(M_.endo_names, 'AU_N_LEVEL'), 1);
 iNS = find(strcmp(M_.endo_names, 'AU_NSTAR_L'), 1);
-iNN = find(strcmp(M_.endo_names, 'AU_N'), 1);
+iNN = find(strcmp(M_.endo_names, 'AU_N_MKT'), 1);   % ROW IG5: the employment HOST is market employment (AU_N is their identity sum)
 iNT = find(strcmp(M_.endo_names, 'AU_N_TARGET'), 1);
 w5 = {};
 if ~isempty(iNL), w5(end+1,:) = {'AU_N_LEVEL (forcing)', dev(iNL)}; end
@@ -343,7 +343,7 @@ frep('  W3d6 the EMPLOYMENT HOST, term by term -- which one carries a growing de
 frep('    %-24s %-13s %-13s %-13s %s\n', 'term', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
 iYND = find(strcmp(M_.endo_names, 'AU_YHAT_NM_DEM'), 1);
 iYER = find(strcmp(M_.endo_names, 'AU_YER'), 1);
-iPEN = find(strcmp(M_.endo_names, 'PE_MCE_AU_N'), 1);
+iPEN = find(strcmp(M_.endo_names, 'PE_MCE_AU_N_MKT'), 1);   % ROW IG5
 w6 = {};
 if ~isempty(iNT) && ~isempty(iNN)
     ecmerr = dev(iNT) - (log(ooP.endo_simul(iNN,S.mlP+(1:T))) - log(ooC.endo_simul(iNN,S.mlP+(1:T))));
@@ -358,7 +358,7 @@ if ~isempty(iYER)
     dy = diff(log(ooP.endo_simul(iYER,S.mlP+(1:T)))) - diff(log(ooC.endo_simul(iYER,S.mlP+(1:T))));
     w6(end+1,:) = {'diff(log(AU_YER))', dy};
 end
-if ~isempty(iPEN), w6(end+1,:) = {'PE_MCE_AU_N', dev(iPEN)}; end
+if ~isempty(iPEN), w6(end+1,:) = {'PE_MCE_AU_N_MKT', dev(iPEN)}; end
 for k6 = 1:size(w6,1)
     v6 = w6{k6,2};
     j50 = v6(min(50,numel(v6))); j100 = v6(min(100,numel(v6))); j190 = v6(min(190,numel(v6)));

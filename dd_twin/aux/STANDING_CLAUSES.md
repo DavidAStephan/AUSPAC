@@ -530,3 +530,20 @@ rows owned by Phase N2, the slow forward-regime mode (§1.-462, R68). GROUND: a 
 ⛔ STATED PLAINLY: under ROW IG2's own spec this is a D0 KILL, and R72 does NOT cover it (no other regime fails the row). R81 substitutes a pinned
 OPEN row for the kill on this ONE cell only; it may not be cited for any other cell, and a future D0 kill is a kill. The row stays in `lr_pin.txt`
 with both numbers until Phase N2 owns it. Reverting ROW IG2 is the pre-build snapshot restored and a rebuild.
+
+# v19 — 2026-09-24, R82: TWO MCE MOVING ROWS PINNED OPEN AT IG5's LANDING (register §1.-554) — THE PRINCIPAL'S RULING
+
+## R82 — `LR4/eps_pibar_perm/MCE/RER` and `LR3/eps_pibar_au/MCE/AU_Y_GAP` are pinned OPEN, owner Phase N2; they are not scored as ROW IG5's D0 kill
+PRINCIPAL RULING, 2026-09-24: "make the decisions you recommend", on the recommendation of §1.-553 — pin both rows OPEN with owner Phase N2 in
+R81's form, and re-land IG5 (the market employment host). **The measurement (L122A, re-measured on L124A at the same model hash):**
+- **RER row:** Q160 +0.0604 → Q200 +0.0086, a 40-quarter change of 0.0519 against the 0.05 settle tolerance. At L121A it was 0.039: 78 % of
+  the band already spent by a pre-existing mode.
+- **Output-gap row:** −0.0120 → +0.0003, a change of 0.0123 against 0.01.
+- **Both are MOVING, not outside the band.** Both sit in the slow forward-regime MCE mode that Phase N2 owns (§1.-462, R68), and both
+  swing into Q200 as the terminal pulls the path in.
+- **The GROUND:** floor-marginal tips of a pre-existing slow mode by a row that otherwise passes D1–D5 and regains a class sign. It is not a
+  new mode.
+- ⛔ **STATED PLAINLY:** under v6 each is a D0 KILL, and R81 does not cover them (R81 is one cell only). R82 substitutes pinned OPEN rows for
+  the kill on these TWO cells only; it may not be cited for any other cell, and a future D0 kill is a kill.
+- The LR4 row's owner is set to Phase N2 by hand (the instrument's default for LR4 is Phase N3); the ground is the mode, not the wall.
+- **Reverting IG5** is `git revert` of its landing commit, then the pilot and the calibration.

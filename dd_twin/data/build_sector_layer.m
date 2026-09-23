@@ -94,23 +94,28 @@ fprintf('  ⚠ DISCLOSED: the model-law mining and export price LEVELS run far a
 % ===================================================================================== STAGES M3/M4 (register 1.-512): SECTOR EMPLOYMENT
 % The three Leontief leaves in LEVELS, centred on the LAUNCH WINDOW (the last 12 finite quarters -- the 'rebase' doctrine: a level normalisation
 % is taken at launch), the sector employment levels, market employment as the residual, and production's four-sector composite gap.
-sh = struct('M', pprod('share_n_m'), 'NMK', pprod('share_n_nmk'), 'AG', pprod('share_n_ag')); shmkt = pprod('share_n_nm') - sh.NMK - sh.AG;
+% ROW IG5 (register 1.-553) IG5-D: the heads are ABS DATA (build_dbase); the shares are the SUPPLY block's compiled values (read from its parameter file, one
+% source); each leaf's HISTORY is the level its head implies, and its add-factor AU_NADJ_* is TIME-VARYING on history (it carries the
+% care-economy and farm trends the Leontief leg does not), held at its launch value on the projection (exogenous levels are held).
+% The SHARES: the launch-window (last 12 finite quarters) mean of each head's share of AU_N -- DATA, generated into the identities block's
+% parameter files below (TP): no supply-block equation reads them since the composite retired (lesson: a parameter lives where its READER is).
+lw = @(v) mean(v(find(isfinite(v), 12, 'last')));
+sh = struct('M', lw(g('AU_N_M')./g('AU_N')), 'NMK', lw(g('AU_N_NMK')./g('AU_N')), 'AG', lw(g('AU_N_AG')./g('AU_N')));
+assert(all(isfinite([sh.M sh.NMK sh.AG])) && numel([sh.M sh.NMK sh.AG]) == 3, 'build_sector_layer IG5-D: a sector share is not a finite scalar');
 els = g('AU_ELS_L'); nst = g('AU_NSTAR_L');
 raw = struct('M', pprod('n_q_m')*(log(QM) - els) + pprod('a3_nem')*(log(g('AU_IB_M')) - g('AU_KM_L')), 'NMK', pprod('n_q_nmk')*(log(QNMK) - els), 'AG', pprod('n_q_ag')*(log(QAG) - els));
-fl = fieldnames(raw); LEAF = struct(); nsum = zeros(n, 1);
+fl = fieldnames(raw); LEAF = struct();
 for k = 1:numel(fl)
     x = raw.(fl{k}); okx = find(isfinite(x)); assert(numel(okx) >= 100, 'build_sector_layer M3: leaf %s has only %d finite quarters', fl{k}, numel(okx));
-    adj = -mean(x(okx(end-11:end))); LEAF.(fl{k}) = x + adj;
-    dbase.(['AU_NADJ_' fl{k}])  = dseries(adj*ones(n, 1), d0, ['AU_NADJ_' fl{k}]);
+    LEAF.(fl{k}) = log(g(['AU_N_' fl{k}])/sh.(fl{k})) - nst;   % the head identity AU_N_i = share*exp(NSTAR + LEAF) holds on history EXACTLY
+    adj = LEAF.(fl{k}) - x; fa = find(isfinite(adj), 1); adj(1:fa-1) = adj(fa);   % time-varying on history; the first finite value backwards
+    dbase.(['AU_NADJ_' fl{k}])  = dseries(adj, d0, ['AU_NADJ_' fl{k}]);
     dbase.(['AU_NLEAF_' fl{k}]) = dseries(LEAF.(fl{k}), d0, ['AU_NLEAF_' fl{k}]);
-    ni = sh.(fl{k})*exp(nst + LEAF.(fl{k})); dbase.(['AU_N_' fl{k}]) = dseries(ni, d0, ['AU_N_' fl{k}]); nsum = nsum + ni;
 end
-nmkt = g('AU_N') - nsum; dbase.AU_N_MKT = dseries(nmkt, d0, 'AU_N_MKT');
-agg = shmkt*g('AU_N_LEVEL') + sh.NMK*LEAF.NMK + sh.M*LEAF.M + sh.AG*LEAF.AG; dbase.AU_N_LEVEL_AGG = dseries(agg, d0, 'AU_N_LEVEL_AGG');
-iN = find(isfinite(nmkt) & isfinite(agg), 1, 'last');
-fprintf('build_sector_layer M3/M4 at %s: employment (m)  mining %.3f | non-market %.3f | farm %.3f | market (residual) %.3f | total %.3f ; gap: host %+.5f, four-sector composite %+.5f\n', ...
-        char(dbase.dates(iN)), dbase.AU_N_M.data(iN), dbase.AU_N_NMK.data(iN), dbase.AU_N_AG.data(iN), nmkt(iN), dbase.AU_N.data(iN), dbase.AU_N_LEVEL.data(iN), agg(iN));
-assert(all(nmkt(isfinite(nmkt)) > 0), 'build_sector_layer M3: residual market employment is not positive somewhere');
+nmkt = g('AU_N_MKT'); iN = find(isfinite(nmkt), 1, 'last');   % ROW IG5: market employment is DATA (build_dbase); the composite AU_N_LEVEL_AGG is RETIRED
+sum5 = nmkt + g('AU_N_M') + g('AU_N_NMK') + g('AU_N_AG') - g('AU_N'); k5 = isfinite(sum5); assert(max(abs(sum5(k5))) < 1e-12, 'build_sector_layer IG5: the four heads do not add to AU_N on history');
+fprintf('build_sector_layer IG5 at %s: employment (m)  mining %.3f | non-market %.3f | farm %.3f | market %.3f | total %.3f (ABS shares)\n', ...
+        char(dbase.dates(iN)), dbase.AU_N_M.data(iN), dbase.AU_N_NMK.data(iN), dbase.AU_N_AG.data(iN), nmkt(iN), dbase.AU_N.data(iN));
 % ===================================================================================== ROW IG0 (register 1.-529): THE DISCREPANCY ACCOUNT
 % (a) the identities block's PARAMETER FILES, GENERATED from the bridge (never typed): aggregate() reads simulation/identities/parameters.inc
 %     and parameter-values.inc like any cherrypicked block's. pilot_gate WALL 13 asserts the compiled values equal tls_weights().
@@ -123,6 +128,7 @@ TP = [TP; {'au_x_qm_leff', 1 - pprod('kappa_qk_m')}];
 bw = @(nm) str2double(regexp(fileread(fullfile(root, '..', 'data', 'io_bridge_coefficients.csv')), ['(?m)^' nm ',([-+0-9.eE]+),'], 'tokens', 'once'));
 assert(bw('dw_cnr') == 0 && bw('s_crent_val') > 0, 'build_sector_layer IGDW: dw_cnr ~= 0 -- dw_c/s_crent_val is no longer the rent content');
 TP = [TP; {'au_od_rent', bw('dw_c')/bw('s_crent_val')}];
+TP = [TP; {'au_share_n_m', sh.M; 'au_share_n_nmk', sh.NMK; 'au_share_n_ag', sh.AG}];   % ROW IG5-D (register 1.-553): ABS DATA shares, READ here, one source
 dbase.AU_C_RDEV = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_C_RDEV');   % 0 on history: AU_DWS is 0 there
 idd = fullfile(root, 'simulation', 'identities');
 fp = fopen(fullfile(idd, 'parameters.inc'), 'w'); fprintf(fp, 'parameters %s ;\n', strjoin(TP(:, 1)', ' ')); fclose(fp);

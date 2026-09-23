@@ -26,7 +26,7 @@ T = 200; W7 = 41:200; T7_WALL = 0.01; T7D = -0.00749;
 WINS = [1 4 8 12];
 R = repmat(struct('w',0,'ok',false,'yg',NaN,'ug',NaN,'ig',NaN,'pg',NaN,'mx',NaN,'err',''), numel(WINS), 1);
 HOSTS = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X', ...
-         'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W'};
+         'res_AU_M','res_AU_G','res_AU_N_MKT','res_AU_PQ_NM','res_AU_W'};   % ROW IG5
 for k = 1:numel(WINS)
     R(k).w = WINS(k);
     try

@@ -68,7 +68,7 @@ if all(cellfun(@(v) has(v), SH))
     end
 end
 % ---- (C) later stages, when present
-LATE = {'AU_N_M','AU_N_NMK','AU_N_AG','AU_N_MKT','AU_N','AU_NLEAF_M','AU_NLEAF_NMK','AU_NLEAF_AG','AU_N_LEVEL','AU_N_LEVEL_AGG'};
+LATE = {'AU_N_M','AU_N_NMK','AU_N_AG','AU_N_MKT','AU_N','AU_NLEAF_M','AU_NLEAF_NMK','AU_NLEAF_AG','AU_N_LEVEL','AU_NSTAR_MKT_L'};
 pr = LATE(cellfun(@(v) has(v), LATE));
 if ~isempty(pr)
     fprintf(fid,'\n=== (C) LATER-STAGE OBJECTS: no-shock value at Q1 / Q100 / Q%d | productivity-arm deviation at Q%d (%% for levels, pp for shares) ===\n', T, T);

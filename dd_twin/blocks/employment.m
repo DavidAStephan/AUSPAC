@@ -5,9 +5,9 @@
 rng(20260820, 'twister');
 
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
-dbase.AU_N_tmp = log(dbase.AU_N);   % the O-target block is written in logs
+dbase.AU_N_tmp = log(dbase.AU_N_MKT);   % the O-target block is written in logs. ROW IG5 (register 1.-553): the host is MARKET employment (ABS shares, build_dbase)
 % P60: the deep-lag states of employment growth, with observed HISTORY (see employment.mod)
-dln_n = [NaN; diff(log(dbase.AU_N.data))];
+dln_n = [NaN; diff(log(dbase.AU_N_MKT.data))];   % ROW IG5: the market host's own growth lags
 dbase.AU_DLN_N1 = dseries([NaN; dln_n(1:end-1)], dbase.dates(1), 'AU_DLN_N1');   % diff(log(AU_N(-1)))
 dbase.AU_DLN_N2 = dseries([NaN; NaN; dln_n(1:end-2)], dbase.dates(1), 'AU_DLN_N2'); % AU_DLN_N1(-1)
 % ⭐ M6 STAGE 7 STEP I: production's dln_n_3 (au_pac.mod:2749) = AU_DLN_N2(-1), one rung deeper.
@@ -24,8 +24,8 @@ assert(si_d < 1e-14, ...
     'employment STEP I C1: AU_DLN_N3 is not AU_DLN_N2 lagged once (max |diff| %.3e).', si_d);
 fprintf('STEP I employment: AU_DLN_N3 = AU_DLN_N2(-1) on history to %.1e\n', si_d);
 
-ok       = find(isfinite(dbase.AU_N.data) & isfinite(dbase.AU_YER.data) ...
-              & isfinite(dbase.AU_Y_GAP.data) & isfinite(dbase.AU_NSTAR_L.data) ...
+ok       = find(isfinite(dbase.AU_N_MKT.data) & isfinite(dbase.AU_YER.data) ...
+              & isfinite(dbase.AU_Y_GAP.data) & isfinite(dbase.AU_NSTAR_MKT_L.data) ...
               & isfinite(dbase.AU_YHAT_NM.data) ...
               & isfinite(dbase.AU_YHAT_NM_DEM.data));   % AU_YHAT_NM M5 STEP E, AU_YHAT_NM_DEM M6 S1
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
@@ -163,7 +163,7 @@ emp_const_free = pval('au_emp_tar_const');
 % object. Same rangeOLS window as the free fit, so the two are comparable.
 set_param_value('au_emp_scale', 1);
 emp_lhs = dbase.AU_N_O(rangeOLS).data;
-emp_rhs = dbase.AU_NSTAR_L(rangeOLS-1).data;
+emp_rhs = dbase.AU_NSTAR_MKT_L(rangeOLS-1).data;   % ROW IG5
 emp_ok  = isfinite(emp_lhs) & isfinite(emp_rhs);
 assert(sum(emp_ok) > 20, 'employment: too few usable observations to re-fit au_emp_tar_const');
 set_param_value('au_emp_tar_const', mean(emp_lhs(emp_ok) - emp_rhs(emp_ok)));
@@ -185,7 +185,7 @@ dyn_ols(dbase, {}, {'AU_N_O'}, {}, {{'au_n_o_drift', 'au_n_o_ar_L1'}}, rangeOLS)
 
 % PAC host by NLS on the simple kind-dd target.
 dbase = equation.evaluate(dbase, {'AU_N_TARGET'});
-dbase.res_AU_N = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_N');
+dbase.res_AU_N_MKT = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_N_MKT');   % ROW IG5
 pac.initialize('pac_n');
 pac.update.expectation('pac_n');
 pac.estimate.nls('AU_EMP_PAC', eparams_n, dbase, rangePAC, 'annealing');

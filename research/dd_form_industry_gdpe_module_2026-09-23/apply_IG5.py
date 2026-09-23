@@ -56,10 +56,11 @@ edit('data/build_sector_layer.m', [
      f"% {SENT} IG5-D: the heads are ABS DATA (build_dbase); the shares are the SUPPLY block's compiled values (read from its parameter file, one\n"
      "% source); each leaf's HISTORY is the level its head implies, and its add-factor AU_NADJ_* is TIME-VARYING on history (it carries the\n"
      "% care-economy and farm trends the Leontief leg does not), held at its launch value on the projection (exogenous levels are held).\n"
-     "spv = fileread(fullfile(root, 'simulation', 'estimation', 'supply', 'parameter-values.inc'));\n"
-     "spr = @(nm) str2double(regexp(spv, [nm ' = ([-+0-9.eE]+);'], 'tokens', 'once'));\n"
-     "sh = struct('M', spr('au_share_n_m'), 'NMK', spr('au_share_n_nmk'), 'AG', spr('au_share_n_ag'));\n"
-     "assert(all(isfinite([sh.M sh.NMK sh.AG])), 'build_sector_layer IG5-D: a sector share is missing from the supply block''s parameter file');\n",
+     "% The SHARES: the launch-window (last 12 finite quarters) mean of each head's share of AU_N -- DATA, generated into the identities block's\n"
+     "% parameter files below (TP): no supply-block equation reads them since the composite retired (lesson: a parameter lives where its READER is).\n"
+     "lw = @(v) mean(v(find(isfinite(v), 12, 'last')));\n"
+     "sh = struct('M', lw(g('AU_N_M')./g('AU_N')), 'NMK', lw(g('AU_N_NMK')./g('AU_N')), 'AG', lw(g('AU_N_AG')./g('AU_N')));\n"
+     "assert(all(isfinite([sh.M sh.NMK sh.AG])) && numel([sh.M sh.NMK sh.AG]) == 3, 'build_sector_layer IG5-D: a sector share is not a finite scalar');\n",
      'the shares line'),
     ("fl = fieldnames(raw); LEAF = struct(); nsum = zeros(n, 1);\n", "fl = fieldnames(raw); LEAF = struct();\n", 'the LEAF init'),
     ("    adj = -mean(x(okx(end-11:end))); LEAF.(fl{k}) = x + adj;\n"
@@ -81,6 +82,9 @@ edit('data/build_sector_layer.m', [
      "fprintf('build_sector_layer IG5 at %s: employment (m)  mining %.3f | non-market %.3f | farm %.3f | market %.3f | total %.3f (ABS shares)\\n', ...\n"
      "        char(dbase.dates(iN)), dbase.AU_N_M.data(iN), dbase.AU_N_NMK.data(iN), dbase.AU_N_AG.data(iN), nmkt(iN), dbase.AU_N.data(iN));\n",
      'the market residual and composite'),
+    ("TP = [TP; {'au_od_rent', bw('dw_c')/bw('s_crent_val')}];\n",
+     "TP = [TP; {'au_od_rent', bw('dw_c')/bw('s_crent_val')}];\n"
+     "TP = [TP; {'au_share_n_m', sh.M; 'au_share_n_nmk', sh.NMK; 'au_share_n_ag', sh.AG}];   % ROW IG5-D (register 1.-553): ABS DATA shares, READ here, one source\n", 'the TP shares'),
 ])
 
 # ---------------------------------------------------------------- simulation/identities (AU_N the identity sum; AU_NSTAR_MKT_L)
@@ -129,9 +133,9 @@ edit('blocks/employment.m', [
 edit('blocks/supply.mod', [
     ('AU_NLEAF_M AU_NLEAF_NMK AU_NLEAF_AG AU_N_LEVEL_AGG\n', f'AU_NLEAF_M AU_NLEAF_NMK AU_NLEAF_AG   // {SENT}: AU_N_LEVEL_AGG RETIRED -- the u-gap reads the exact sum\n', 'var AU_N_LEVEL_AGG'),
     ('au_share_n_m au_share_n_nmk au_share_n_ag au_nmkt_share au_n_q_m au_n_q_nmk au_n_q_ag au_a3_nem au_nsec\n',
-     'au_share_n_m au_share_n_nmk au_share_n_ag au_n_q_m au_n_q_nmk au_n_q_ag au_a3_nem   // ROW IG5: au_nmkt_share and au_nsec RETIRED; the shares are ABS DATA (supply.m)\n', 'the M3/M4 parameters'),
+     'au_n_q_m au_n_q_nmk au_n_q_ag au_a3_nem   // ROW IG5: au_nmkt_share and au_nsec RETIRED; the sector shares moved to simulation/identities (ABS data, build_sector_layer.m)\n', 'the M3/M4 parameters'),
     ('au_share_n_m = 0.02; au_share_n_nmk = 0.31; au_share_n_ag = 0.026; au_nmkt_share = 0.644; ',
-     'au_share_n_m = 0.02; au_share_n_nmk = 0.31; au_share_n_ag = 0.026; ', 'the placeholder values'),
+     '', 'the placeholder values'),
     ('  [name=\'AU_N_LEVEL_AGG\']\n  AU_N_LEVEL_AGG = au_nmkt_share*AU_N_LEVEL + au_share_n_nmk*AU_NLEAF_NMK + au_share_n_m*AU_NLEAF_M + au_share_n_ag*AU_NLEAF_AG;\n', '', 'the composite equation'),
     ('  AU_U_GAP = 100*( -((1 - au_nsec)*AU_N_LEVEL + au_nsec*AU_N_LEVEL_AGG) + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;\n',
      f'  // {SENT}: the EXACT u-gap -- AU_N is the sum of the industries\' employment, so its gap needs no composite (the composite counted the\n'
@@ -152,14 +156,9 @@ edit('blocks/supply.m', [
      "             'au_n_q_m', pprod('n_q_m'), 'au_n_q_nmk', pprod('n_q_nmk'), 'au_n_q_ag', pprod('n_q_ag'), 'au_a3_nem', pprod('a3_nem'));\n",
      "m34 = struct('au_n_q_m', pprod('n_q_m'), 'au_n_q_nmk', pprod('n_q_nmk'), 'au_n_q_ag', pprod('n_q_ag'), 'au_a3_nem', pprod('a3_nem'));\n", 'm34'),
     ("assert(abs(m34.au_nmkt_share + m34.au_share_n_nmk + m34.au_share_n_m + m34.au_share_n_ag - 1) < 1e-12, 'supply M3/M4: production''s four employment weights no longer sum to 1');\n",
-     f"% {SENT} IG5-D: the three sector SHARES are ABS DATA -- the launch-window (last 12 finite quarters) mean of the heads' shares that\n"
-     "% build_dbase built from the Labour Account (emp_division_shares.m). They normalise the heads only: the time-varying AU_NADJ_* carry history.\n"
-     "for sh5 = {'au_share_n_m','AU_N_M'; 'au_share_n_nmk','AU_N_NMK'; 'au_share_n_ag','AU_N_AG'}'\n"
-     "    r5 = dbase.(sh5{2}).data ./ dbase.AU_N.data; k5 = find(isfinite(r5)); assert(numel(k5) >= 100, 'supply IG5-D: %s history too short', sh5{2});\n"
-     "    set_param_value(sh5{1}, mean(r5(k5(end-11:end))));\n"
-     "end\n", 'the four-weights assert'),
+     "", 'the four-weights assert'),
     ("fprintf(fid, '  %-24s = %+.10f   <- production share_n_nm - share_n_nmk - share_n_ag   (DERIVED, STAGE M4: the market weight of the four-sector employment gap, au_pac.mod:2196)\\n', 'au_nmkt_share', pval('au_nmkt_share'));\n",
-     "for r5 = {'au_share_n_m','au_share_n_nmk','au_share_n_ag'}, fprintf(fid, '  %-24s = %+.10f   (DATA, ROW IG5-D: the launch-window share of total employment, ABS Labour Account M19)\\n', r5{1}, pval(r5{1})); end\n", 'the nmkt_share report line'),
+     "fprintf(fid, '  au_share_n_m / _nmk / _ag MOVED (ROW IG5): ABS Labour Account shares, generated into simulation/identities by build_sector_layer.m\\n');\n", 'the nmkt_share report line'),
     ("for r34 = {'au_share_n_m','share_n_m'; 'au_share_n_nmk','share_n_nmk'; 'au_share_n_ag','share_n_ag'; 'au_n_q_m','n_q_m';",
      "for r34 = {'au_n_q_m','n_q_m';", 'the ported-constants report'),
     ("fprintf(fid, '  %-24s = %+.10f   (IMPOSED, STAGE M4: the twin''s VISIBLE SWITCH -- 0 = the host''s gap alone, 1 = production''s four-sector composite)\\n', 'au_nsec', pval('au_nsec'));\n",
@@ -228,6 +227,20 @@ t = t.replace(",'AU_NSTAR_MKT_L','AU_N_LEVEL_AGG'", ",'AU_NSTAR_MKT_L'")
 (R / 'probes/sector_layer_probe.m').write_text(t)
 
 edit('aux/check_belief_fidelity.py', [("    ('n_nm',   'AU_N',      'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250'),",
-                                       "    ('n_nm',   'AU_N_MKT',  'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250; ROW IG5: the twin host is MARKET employment'),")],
+                                       "    ('n_nm',   'AU_N_MKT',  'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250; ROW IG5: the twin host is MARKET employment'),", 'the Check B host row')],
      sentinel=False)
 print('apply_IG5: done')
+
+# ---------------------------------------------------------------- the coverage map (Check C): ln_n_level is exact now
+cm = R / 'aux/coverage_map_pin.txt'
+L = cm.read_text().split('\n')
+hit = [k for k, x in enumerate(L) if x.startswith('ln_n_level | AU_N_LEVEL_AGG | PARTIAL |')]
+assert len(hit) == 1, 'coverage map: ln_n_level row'
+L[hit[0]] = ("ln_n_level | AU_N_LEVEL | DDFORM | au_pac.mod:2196, the four-sector employment gap. ⭐ ROW IG5 (register §1.-553, 2026-09-23): EXACT -- "
+             "AU_N is the SUM of the industries' employment (market from its PAC host, mining/non-market/farm from their output-driven leaves, "
+             "ABS Labour Account shares on history), so its gap AU_N_LEVEL IS the four-sector gap and needs no composite; AU_N_LEVEL_AGG and au_nsec RETIRED. "
+             "DDFORM: production weights a market CLONE's gap at share_n_nm - share_n_nmk - share_n_ag and adds the leaves (au_pac.mod:2196); the twin's "
+             "hosts are the industries themselves. [superseded 2026-09-23, ROW IG5] PARTIAL on AU_N_LEVEL_AGG (the M4 composite, §1.-512).")
+cm.write_text('\n'.join(L))
+print('apply_IG5: edited dd_twin/aux/coverage_map_pin.txt')
+print('apply_IG5: complete')

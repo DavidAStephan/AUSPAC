@@ -240,3 +240,8 @@ launch seam is removed.
 - **⚖ FOR THE PRINCIPAL:** (a) pin both MCE rows OPEN with owner Phase N2 (R81's form: the same slow mode, floor-marginal) and re-land IG5
   from the archived patch; or (b) keep IG5 parked until Phase N2 closes the slow MCE mode. Recommended: (a). IG5 does what P-1 asks, D3
   regains a sign, and both kills are 3–23 % over a tolerance that a pre-existing mode had already spent.
+
+### LANDED on L124A under R82 (2026-09-24, register §1.-554)
+The principal took the recommendation above ("make the decisions you recommend"): both MCE MOVING rows are pinned OPEN with owner
+Phase N2 (R82, STANDING_CLAUSES v19). `apply_IG5.py` re-applied the build byte-identically (model 7997866d2dd0), and L124A reproduced L122A.
+D0 is OPEN with 11 standing rows and no new failure; D1–D5 PASS; D3 regains one sign.

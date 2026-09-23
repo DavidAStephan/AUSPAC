@@ -7,3 +7,6 @@ au_tlsp_x = 0.012926;
 au_tlsp_inv = -0.030399;
 au_x_qm_leff = 0.49;
 au_od_rent = 0.8115301169375598;
+au_share_n_m = 0.01520128818240542;
+au_share_n_nmk = 0.3054045358265062;
+au_share_n_ag = 0.02936505645645615;

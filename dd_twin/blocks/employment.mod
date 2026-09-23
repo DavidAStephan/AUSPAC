@@ -69,7 +69,7 @@ eparams_n.@{pac_params[i]}=@{pac_vals[i]};
 @#endfor
 
 var
-AU_N
+AU_N_MKT   // ROW IG5 (register 1.-553): the PAC host is MARKET employment; AU_N is the identity sum (simulation/identities)
 AU_N_O
 AU_N_tmp
 AU_N_TARGET
@@ -97,9 +97,9 @@ varexo
 // unread exogenous is a HARD Dynare ERROR, which is the free liveness check that proves the
 // repoint reached every reader rather than most of them.
 AU_YHAT_NM_DEM
-AU_NSTAR_L
+AU_NSTAR_MKT_L   // ROW IG5: labour-supply-consistent market employment (simulation/identities), the O-target driver
 AU_YER
-res_AU_N
+res_AU_N_MKT
 res_AU_N_O
 res_b_nhat
 res_b_dpopbar
@@ -287,7 +287,7 @@ model;
   // state whose history employment.m puts on the dbase, so the host's b2_n/b3_n legs read
   // AU_DLN_N2 and AU_DLN_N2(-1) with no auxiliary deeper than the harness supports.
   [name='AU_DLN_N1']
-  AU_DLN_N1 = diff(log(AU_N(-1)));
+  AU_DLN_N1 = diff(log(AU_N_MKT(-1)));
   [name='AU_DLN_N2']
   AU_DLN_N2 = AU_DLN_N1(-1);
   // ⭐ M6 STAGE 7 STEP I: production's dln_n_3 (au_pac.mod:2749), the third rung of the same
@@ -301,8 +301,10 @@ model;
   AU_DLN_N3 = AU_DLN_N2(-1);
 
   [name='AU_EMP_PAC']
-  diff(log(AU_N)) = au_ecm_pac_n*(AU_N_TARGET(-1) - log(AU_N(-1)))
-  + au_n_pac_L1*diff(log(AU_N(-1)))
+  // ROW IG5 (register 1.-553): the host is MARKET employment. Production's ported speeds are kept (its host is non-mining employment, 98 % of the
+  // total; the twin's market host is 65 %): DISCLOSED. The native NLS fit on the market series is reported beside the port.
+  diff(log(AU_N_MKT)) = au_ecm_pac_n*(AU_N_TARGET(-1) - log(AU_N_MKT(-1)))
+  + au_n_pac_L1*diff(log(AU_N_MKT(-1)))
   + au_n_pac_L2*AU_DLN_N2
   + au_n_pac_L3*AU_DLN_N2(-1)
   + pac_expectation(pac_n)
@@ -323,7 +325,7 @@ model;
   // Production's :2257 is (yhat_nm_dem/w_qn_nm)*b5_n; au_n_ygap_sr = b5_n/w_qn_nm (employment.m:41).
   + au_n_ygap_sr*AU_YHAT_NM_DEM
   + au_n_dy*diff(log(AU_YER))
-  + res_AU_N;
+  + res_AU_N_MKT;
 
   // The O-target's structural equation: desired employment scales with TREND EMPLOYMENT,
   // read at a lag so the block stays recursive against the demand identity. The
@@ -354,6 +356,6 @@ model;
   // Actual output still reaches employment through the SHORT-RUN host leg au_n_dy —
   // trend in the target, actual in the short-run leg, the §1.-76 rule.
   [name='AU_EMP_TARGET', rename='AU_N_tmp->AU_N_O']
-  AU_N_tmp = au_emp_tar_const + au_emp_scale*AU_NSTAR_L(-1) + res_AU_N_O;
+  AU_N_tmp = au_emp_tar_const + au_emp_scale*AU_NSTAR_MKT_L(-1) + res_AU_N_O;   // ROW IG5: labour-supply-consistent MARKET employment
 
 end;

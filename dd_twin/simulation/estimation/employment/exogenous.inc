@@ -6,9 +6,9 @@ varexo
 	AU_G_GAP
 	AU_I_GAP
 	AU_I_GAP_LAG
-	AU_N
-	AU_NSTAR_L
+	AU_NSTAR_MKT_L
 	AU_N_HAT
+	AU_N_MKT
 	AU_N_O
 	AU_PIBAR
 	AU_PI_GAP
@@ -23,7 +23,7 @@ varexo
 	AU_YHAT_NMK_GAP
 	AU_YHAT_NM_DEM
 	AU_YHAT_US
-	res_AU_N
+	res_AU_N_MKT
 	res_AU_N_O
 	res_b_dpopbar
 	res_b_nhat;

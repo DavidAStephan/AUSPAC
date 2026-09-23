@@ -81,7 +81,7 @@ cb2 = 0;
 for k = 1:numel(tb), cb2 = max(cb2, abs((tb(k).gObs - tb(k).gR)/(tb(k).gN - tb(k).gR) - tb(k).p)); end
 frep('  A-C2 p re-derived from gObs/gR/gN in the same row, worst |err| %.3e < 1e-12 : %s\n', cb2, string(cb2 < 1e-12));
 kPQ  = find(strcmp(S.binfo.hosts, 'AU_PQ_NM'), 1);
-kN   = find(strcmp(S.binfo.hosts, 'AU_N'), 1);
+kN   = find(strcmp(S.binfo.hosts, 'AU_N_MKT'), 1);   % ROW IG5: the employment host is MARKET employment
 gObs0 = tb(kPQ).gObs; p0 = tb(kPQ).p; gR0 = tb(kPQ).gR; gN0 = tb(kPQ).gN;
 okP1 = abs(gObs0 - 1.3509e-02) < 1e-5 && abs(p0 - 1.2718) < 1e-3 && abs(gR0 - 5.560e-3) < 1e-5;
 frep('  A-P1 REPRODUCTION of L23B''s line: gObs %+.5e (1.3509e-02 +/- 1e-5), p %.5f (1.2718 +/- 1e-3), gR %.4e (5.560e-3 +/- 1e-5) : %s\n\n', ...
@@ -228,7 +228,7 @@ frep('  carried residuals over the window: res_AU_W mean %+.4e (min %+.4e max %+
 % every residual the 'hosts' carry set holds (twin_baseline.m), its carried constant, so the reader can see
 % WHICH standing disequilibria the 83 % of A5 is made of (a leave-one-out is the next measurement, not this one)
 frep('  the full ''hosts'' carry set, constant over the projection (lp/q or the residual''s own units):\n');
-for nmr = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X','res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W','res_AU_PQ_C'}
+for nmr = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X','res_AU_M','res_AU_G','res_AU_N_MKT','res_AU_PQ_NM','res_AU_W','res_AU_PQ_C'}
     if any(strcmp(S.xnames, nmr{1})), rr = S.innov0{nmr{1}}.data; frep('    %-14s %+.4e\n', nmr{1}, mean(rr(tt))); end
 end
 [~, largest] = sort(cellfun(@(f) mean(tm.(f)), fn), 'descend');

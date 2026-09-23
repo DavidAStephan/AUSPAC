@@ -1365,6 +1365,18 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_IV_STOCK AU_IV_GAP AU_IV_AG AU_IV_M AU_IV_L AU_YHAT_DOM AU_YHAT_NM AU_EPS_Q ...
                  AU_X_RES AU_X_NR AU_MN_DOM AU_XR_M AU_BUF_M AU_X_RES_O AU_X_RES_O_EST], q1, names);   % ROW IG3 (register 1.-545)
 
+% ROW IG5 (register 1.-553) IG5-D: SECTOR EMPLOYMENT HISTORIES FROM ABS DATA. The Labour Account's division SHARES (emp_division_shares.m, the one source)
+% applied to the LFS AU_N -- levels are never mixed. Market employment is the data remainder, and AU_NSTAR_MKT_L is labour-supply-consistent
+% market employment, the market host's O-target driver: trend employment at the NAIRU less what the output-driven sectors employ.
+addpath(fileparts(root)); es = emp_division_shares(dbase.dates(1), dbase.nobs); nall = dbase.AU_N.data;
+nm_ = es.m.*nall; nk_ = es.nmk.*nall; na_ = es.ag.*nall;
+dbase.AU_N_M = dseries(nm_, dbase.dates(1), 'AU_N_M'); dbase.AU_N_NMK = dseries(nk_, dbase.dates(1), 'AU_N_NMK'); dbase.AU_N_AG = dseries(na_, dbase.dates(1), 'AU_N_AG');
+dbase.AU_N_MKT = dseries(nall - nm_ - nk_ - na_, dbase.dates(1), 'AU_N_MKT');
+dbase.AU_NSTAR_MKT_L = dseries(log(exp(dbase.AU_NSTAR_L.data) - nm_ - nk_ - na_), dbase.dates(1), 'AU_NSTAR_MKT_L');
+assert(all(dbase.AU_N_MKT.data(isfinite(nall)) > 0), 'build_dbase IG5-D: market employment is not positive somewhere');
+iE = find(isfinite(nall), 1, 'last');
+fprintf('build_dbase IG5-D at %s: employment shares (ABS Labour Account) mining %.4f | non-market %.4f | farm %.4f | market %.4f\n', char(dbase.dates(iE)), es.m(iE), es.nmk(iE), es.ag(iE), es.mkt(iE));
+
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
     char(dbase.dates(1)), char(dbase.dates(end)), fullfile(root, 'dbase.mat'));

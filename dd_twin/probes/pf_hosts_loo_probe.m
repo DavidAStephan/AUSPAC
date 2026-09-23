@@ -92,7 +92,7 @@ for j = 1:numel(S.xnames), Xall0(:,j) = S.innov0{S.xnames{j}}.data; end
 
 % ---- M9-C4: the carry set is DISCOVERED, not typed ------------------------------------------
 carrySet = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X', ...
-            'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W','res_AU_PQ_C'};
+            'res_AU_M','res_AU_G','res_AU_N_MKT','res_AU_PQ_NM','res_AU_W','res_AU_PQ_C'};
 isres = startsWith(S.xnames, 'res_');
 nonzero = false(numel(S.xnames), 1);
 for j = 1:numel(S.xnames)
@@ -143,7 +143,7 @@ fclose(fid);
 if ~okC2, type(report); return; end
 
 % ================================================================ the rows
-singleOrder = {'res_AU_N','res_AU_HH_COR','res_AU_W','res_AU_PQ_NM','res_AU_IB_M','res_AU_IH', ...
+singleOrder = {'res_AU_N_MKT','res_AU_HH_COR','res_AU_W','res_AU_PQ_NM','res_AU_IB_M','res_AU_IH', ...
                'res_AU_X','res_AU_M','res_AU_G','res_AU_IB_NM','res_AU_PQ_C'};
 singleRows = cell(numel(singleOrder), 2);
 for k = 1:numel(singleOrder)
@@ -269,8 +269,8 @@ else
     [maxshare, imax] = max(singleShares);
     largestName = R(singleIdx(imax)).name;
 end
-realSet = {'res_AU_N','res_AU_HH_COR'};
-shareRealN = 0; if any(strcmp({R.name},'res_AU_N')), shareRealN = R(strcmp({R.name},'res_AU_N')).share; end
+realSet = {'res_AU_N_MKT','res_AU_HH_COR'};
+shareRealN = 0; if any(strcmp({R.name},'res_AU_N_MKT')), shareRealN = R(strcmp({R.name},'res_AU_N_MKT')).share; end
 shareRealC = 0; if any(strcmp({R.name},'res_AU_HH_COR')), shareRealC = R(strcmp({R.name},'res_AU_HH_COR')).share; end
 
 okP1 = okC1 && abs(gObsALL - 1.5734e-2) < 1e-4;

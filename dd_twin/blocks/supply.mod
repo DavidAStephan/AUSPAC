@@ -143,7 +143,7 @@ AU_YHAT_SAT_SUM_REP
 // ⛔ AU_DLN_K_NM IS NOT HERE, AND ITS ABSENCE IS A RULING, NOT AN OMISSION -- see [E10] below.
 AU_D_IAD_E
 // STAGES M3/M4 (register 1.-512): the three Leontief employment leaves and production's four-sector employment gap
-AU_NLEAF_M AU_NLEAF_NMK AU_NLEAF_AG AU_N_LEVEL_AGG
+AU_NLEAF_M AU_NLEAF_NMK AU_NLEAF_AG   // ROW IG5 (register 1.-553): AU_N_LEVEL_AGG RETIRED -- the u-gap reads the exact sum
 AU_DWS   // ROW IGDW (register 1.-552): the dwelling gap's SHOCK component, delivered as rent consumption in simulation/identities (AU_C_RDEV)
 ;
 
@@ -304,7 +304,7 @@ au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m
 // M6 STAGE 8b TRANCHE 1 -- READ from production's kappa_qh by supply.m
 au_kappa_qh
 // STAGES M3/M4 (register 1.-512): production's four-sector employment composite. All READ by supply.m; au_nsec is the VISIBLE SWITCH.
-au_share_n_m au_share_n_nmk au_share_n_ag au_nmkt_share au_n_q_m au_n_q_nmk au_n_q_ag au_a3_nem au_nsec
+au_n_q_m au_n_q_nmk au_n_q_ag au_a3_nem   // ROW IG5: au_nmkt_share and au_nsec RETIRED; the sector shares moved to simulation/identities (ABS data, build_sector_layer.m)
 // M6 STAGE 8b TRANCHE 2 -- the NON-MARKET domestic-content shares. All READ from
 // production by supply.m and asserted to 1e-12.
 // ⛔⛔ au_n_gi IS DECLARED HERE AND THAT COST A BLOCK CHECK. It is already live in the
@@ -375,8 +375,7 @@ au_g_pop       = 0.35;    // placeholder; supply.m overwrites from supply_calib.
 // DECLARED NORMALISATION estimated on history (see the equation), not a ported value.
 au_g_y = 0.75; au_g_c = 0.75; au_g_ib = 0.75; au_g_ih = 0.75; au_g_g = 0.75;
 au_kappa_qh = 1;   // ROW IG4 (register 1.-548): IMPOSED 1 by supply.m -- ownership of dwellings is pure capital
-au_share_n_m = 0.02; au_share_n_nmk = 0.31; au_share_n_ag = 0.026; au_nmkt_share = 0.644; au_n_q_m = 0.2414; au_n_q_nmk = 0.2538; au_n_q_ag = 0.25; au_a3_nem = 0.1762;   // placeholders; supply.m READS and asserts every one
-au_nsec = 1;   // STAGE M4 SWITCH, DEFAULT 1 (principal: 'M4 now'; measured in R0 before the flip, register 1.-512): 1 = production's four-sector composite AU_N_LEVEL_AGG; 0 = the unemployment gap reads the ONE host's gap (the pre-M4 model, exactly)
+au_n_q_m = 0.2414; au_n_q_nmk = 0.2538; au_n_q_ag = 0.25; au_a3_nem = 0.1762;   // placeholders; supply.m READS and asserts every one
 // TRANCHE 2 placeholders; supply.m READS production's n_cnr/n_crent/n_ib/phi_mcapex_nmk/
 // n_ih/n_xoth/n_xres/n_xag/w_qn_nmk and overwrites every one. Never used as written.
 au_n_cnr = 0.1; au_n_crent = 0.002; au_n_ib = 0.02; au_phi_mcapex_nmk = 0.02;
@@ -691,13 +690,13 @@ model;
   AU_NLEAF_NMK = au_n_q_nmk*(log(AU_Q_NMK) - AU_ELS_L) + AU_NADJ_NMK;
   [name='AU_NLEAF_AG']
   AU_NLEAF_AG = au_n_q_ag*(log(AU_Q_AG) - AU_ELS_L) + AU_NADJ_AG;
-  [name='AU_N_LEVEL_AGG']
-  AU_N_LEVEL_AGG = au_nmkt_share*AU_N_LEVEL + au_share_n_nmk*AU_NLEAF_NMK + au_share_n_m*AU_NLEAF_M + au_share_n_ag*AU_NLEAF_AG;
 
   [name='AU_U_GAP']
   // STAGE M4 (register 1.-512): the employment gap inside the unemployment gap is the host's alone (au_nsec = 0) or production's four-sector
   // composite (au_nsec = 1). At 0 this line is algebraically the old one.
-  AU_U_GAP = 100*( -((1 - au_nsec)*AU_N_LEVEL + au_nsec*AU_N_LEVEL_AGG) + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;
+  // ROW IG5 (register 1.-553): the EXACT u-gap -- AU_N is the sum of the industries' employment, so its gap needs no composite (the composite counted the
+  // host's gap at 0.644 on top of target legs already scaled by 0.644, §1.-550 F1). Law = history: build_dbase builds this exact form.
+  AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;
 
   // ---- production's lfp_gap (au_pac.mod:2731): the discouraged-worker feedback from the
   // LAGGED unemployment gap. ⛔ Production reads u_gap(-1) in FRACTION; AU_U_GAP is

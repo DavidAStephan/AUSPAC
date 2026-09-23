@@ -1,5 +1,6 @@
 function apply_live_n_target(modpath, root, legs)
-% ⛔ NOT CALLED BY ANY BUILDER SINCE 2026-09-16: row 12.7 was KILLED on L97B (register §1.-450).
+% ⛔ [superseded 2026-09-23, ROW IG5: this header said 'NOT CALLED BY ANY BUILDER SINCE 2026-09-16' -- FALSE since ROW N1.12:
+%   build_joint.m and build_joint_pf.m BOTH call it, with legs = DD_TWIN_NLEG]. Row 12.7 was KILLED on L97B (register §1.-450).
 % Kept because its two findings stand (the belief-VAR constraint; build_joint_pf's independent
 % aggregate() call) and because any re-attempt must start from ONE shared implementation.
 % apply_live_n_target -- ROW 12.7 (2026-09-16, register §1.-448): put production's LIVE
@@ -68,12 +69,12 @@ txt = fileread(modpath);
 PJ    = jsondecode(fileread(fullfile(root, '..', 'dynare', 'aux', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 a_n_rw  = pprod('a_n_rw');
-n_mkt_w = pprod('share_n_nm') - pprod('share_n_nmk') - pprod('share_n_ag');
+n_mkt_w = 1;   % ROW IG5 (register 1.-553): the host IS market employment, so its target's live legs carry weight 1 (was production's market clone weight)
 % Range-asserted, because a sign flip in a_n_rw would silently turn a real-wage RISE into an
 % employment RISE and every wall in the battery would still pass.
 assert(a_n_rw < 0, ['apply_live_n_target ROW 12.7: production a_n_rw is no longer negative ' ...
                     '-- re-derive the real-wage leg before porting it']);
-assert(n_mkt_w > 0 && n_mkt_w < 1, ...
+assert(n_mkt_w > 0 && n_mkt_w <= 1, ...
        'apply_live_n_target ROW 12.7: the market employment share is not a share (%g)', n_mkt_w);
 
 % ---- the equation ---------------------------------------------------------------------------
@@ -115,12 +116,12 @@ if strcmp(legs, 'ygap_rw')   % ROW N1.14b: the real-wage coefficient is the mode
     assert(~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_ces_sigma\s*=', 'once')) && ~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_n_hat_rho\s*=', 'once')), ...
            'apply_live_n_target ROW N1.14b: au_ces_sigma / au_n_hat_rho are not assigned by the aggregated model');
     asg = sprintf(['au_nlive = 1;   // ROW N1.12: 1 = the live legs of the employment target; 0 switches them off\n' ...
-                   'au_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ: production''s n_hat drives the MARKET employment clone only\n' ...
+                   'au_n_mkt_w = %.16g;   // ROW IG5: IMPOSED 1 -- the host IS market employment (production''s clone weight share_n_nm - share_n_nmk - share_n_ag retired)\n' ...
                    'au_n_rw = -au_ces_sigma*(1-au_n_hat_rho);   // ROW N1.14b: long-run elasticity of the target to the real wage = -au_ces_sigma (the model''s own technology), DERIVED\n'], n_mkt_w);
 end
 if any(strcmp(legs, {'demand','ygap'}))
     asg = sprintf(['au_nlive = 1;   // ROW N1.12: 1 = production''s DEMAND leg in the employment target; 0 switches it off\n' ...
-                   'au_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ: production''s n_hat drives the MARKET employment clone only\n'], n_mkt_w);
+                   'au_n_mkt_w = %.16g;   // ROW IG5: IMPOSED 1 -- the host IS market employment (production''s clone weight share_n_nm - share_n_nmk - share_n_ag retired)\n'], n_mkt_w);
 end
 n0  = numel(txt);
 txt = regexprep(txt, '^model;', [asg 'model;'], 'once', 'lineanchors');

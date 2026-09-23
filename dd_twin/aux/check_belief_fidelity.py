@@ -100,7 +100,7 @@ BLOCKS = [
     ('c',      'AU_HH_COR', 'consumption',         LIVE,    'frozen h read at au_pac.mod:2127'),
     ('ib_nm',  'AU_IB_NM',  'business investment', DORMANT, 'REGIME=0 runs kappa_pac_ib, au_pac.mod:2226'),
     ('ih',     'AU_IH',     'housing investment',  DORMANT, 'REGIME=0 runs kappa_pac_ih, au_pac.mod:2181; vector minted at b0_ih 0.2974 vs live 0.5397'),
-    ('n_nm',   'AU_N',      'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250'),
+    ('n_nm',   'AU_N_MKT',  'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250; ROW IG5: the twin host is MARKET employment'),
     # ⭐⭐⭐ PQ1 2026-09-01: THE HOST IS AU_PQ_NM. It was AU_PQ until the split moved the price PAC
     # equation onto the VA deflator. ⛔ THE STALE MAP DID NOT ERROR — IT SILENTLY SCORED THE WRONG
     # EQUATION. host_components() below parses `diff(log(<host>)) = ...`, and after the split

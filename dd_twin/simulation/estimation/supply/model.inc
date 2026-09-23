@@ -23,7 +23,7 @@ AU_PROD_TR = AU_YSTAR_L-AU_NSTAR_L;
 AU_PROD_LAB = AU_EFF_L+AU_LSUP_L-AU_NSUP_L;
 
 [name='AU_U_GAP']
-AU_U_GAP = 100*(au_phi_lfp*AU_LFP_GAP-(AU_N_LEVEL*(1-au_nsec)+AU_N_LEVEL_AGG*au_nsec))+res_AU_U_GAP;
+AU_U_GAP = 100*(au_phi_lfp*AU_LFP_GAP-AU_N_LEVEL)+res_AU_U_GAP;
 
 [name='AU_U']
 AU_U = AU_UBAR_EFF+AU_U_GAP;
@@ -183,9 +183,6 @@ AU_NLEAF_NMK = au_n_q_nmk*(log(AU_Q_NMK)-AU_ELS_L)+AU_NADJ_NMK;
 
 [name='AU_NLEAF_AG']
 AU_NLEAF_AG = au_n_q_ag*(log(AU_Q_AG)-AU_ELS_L)+AU_NADJ_AG;
-
-[name='AU_N_LEVEL_AGG']
-AU_N_LEVEL_AGG = AU_N_LEVEL*au_nmkt_share+AU_NLEAF_NMK*au_share_n_nmk+AU_NLEAF_M*au_share_n_m+AU_NLEAF_AG*au_share_n_ag;
 
 [name='AU_DWS']
 AU_DWS = au_rho_dw*AU_DWS(-1)+AU_YHAT_DW_GAP-AU_YHAT_DW_GAP(-1)*au_rho_dw-AU_YHAT_NM_DEM(-1)*au_beta_dw_c+res_AU_DWS;

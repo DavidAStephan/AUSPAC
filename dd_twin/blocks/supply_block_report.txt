@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-09-23 23:25:27
+run stamp: 2026-09-24 07:13:28
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -68,15 +68,12 @@ estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.
 
 ported labour constants (every one READ from model_object.json, asserted 1e-12):
   au_g_pop                 = +0.3500000000   (production g_pop, %/q: the population drift AU_HD_GAP nets since ladder row 1.5, READ via supply_calib.mat)
-  au_nmkt_share            = +0.6440000000   <- production share_n_nm - share_n_nmk - share_n_ag   (DERIVED, STAGE M4: the market weight of the four-sector employment gap, au_pac.mod:2196)
-  au_share_n_m             = +0.0200000000   <- production share_n_m   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
-  au_share_n_nmk           = +0.3100000000   <- production share_n_nmk   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
-  au_share_n_ag            = +0.0260000000   <- production share_n_ag   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
+  au_share_n_m / _nmk / _ag MOVED (ROW IG5): ABS Labour Account shares, generated into simulation/identities by build_sector_layer.m
   au_n_q_m                 = +0.2414000000   <- production n_q_m   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
   au_n_q_nmk               = +0.2538000000   <- production n_q_nmk   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
   au_n_q_ag                = +0.2500000000   <- production n_q_ag   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
   au_a3_nem                = +0.1762000000   <- production a3_nem   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
-  au_nsec                  = +1.0000000000   (IMPOSED, STAGE M4: the twin's VISIBLE SWITCH -- 0 = the host's gap alone, 1 = production's four-sector composite)
+  au_nsec / au_nmkt_share / AU_N_LEVEL_AGG RETIRED (ROW IG5): the u-gap reads the exact sum of the industries' employment
   au_xres_leff             = +0.4900000000   (1 - production kappa_qk_m, READ: the effective-labour leg of mining capacity on the USE side, AU_X_RES_USE -- ROW N1.10c, mirroring ROW N1.2's au_x_qm_leff on the export TARGET)
                               potential loading on lagged dwelling-capital growth.
                               M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)

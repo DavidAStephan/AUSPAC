@@ -89,7 +89,7 @@ dbase{'res_AU_HH_COR'} = [];
 dbase{'res_AU_IB_M'}   = [];
 dbase{'res_AU_IB_NM'}  = [];
 dbase{'res_AU_IH'}     = [];
-dbase{'res_AU_N'}      = [];
+dbase{'res_AU_N_MKT'}  = [];   % ROW IG5: the market host's residual
 dbase{'res_AU_PQ_NM'}     = [];
 % ⭑⭑⭑ PQ1: the CPI law's residual. It MUST be deleted here or calibrateresiduals never solves
 % for it, and the joint model launches with a CPI that does not fit its own history -- on a
@@ -469,7 +469,7 @@ if ~strcmp(res_carry, 'none') && ~strcmp(res_carry, 'rebase')
         % different object (res_AU_YER closes the demand identity; res_AU_Y_GAP the gap
         % definition) and carrying those would move the accounting, not the disequilibrium.
         hosts = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X_NR','res_AU_X_RES', ...
-                 'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W', ...
+                 'res_AU_M','res_AU_G','res_AU_N_MKT','res_AU_PQ_NM','res_AU_W', ...
                  ... % ⭑⭑⭑ PQ1 — AND THIS ONE IS CARRIED FOR A DIFFERENT REASON THAN THE OTHERS,
                  ... % WHICH IS WHY IT IS COMMENTED SEPARATELY RATHER THAN APPENDED SILENTLY.
                  ... % The nine above carry a LAUNCH DISEQUILIBRIUM. res_AU_PQ_C carries a
