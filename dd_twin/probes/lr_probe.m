@@ -187,7 +187,8 @@ VARS = {'AU_YER','AU_YSTAR_L','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB_M','AU
         'AU_K_DW_USE','AU_X_RES_USE','AU_X_AG_USE','AU_IAD','AU_IAD_E', ...   % ROW N1.6: the LEVEL terms inside the accumulation
         'AU_PI_AU','AU_I_AU','AU_I10Y_GAP','AU_W','AU_RW_L','AU_S_GAP','AU_S_BAR','AU_B_ROW','AU_B_G','AU_GOV_DEBT_RES', ...
         'AU_NFA_BAR','AU_UBAR_EFF','AU_PIBAR', ...
-        'AU_W_G_GAP','AU_NFA_GDP','AU_TB_GAP','AU_INC_OUT_GAP'};   % ⭐ ROW W0.1 / N2.1: the two STOCK RATIOS. AU_W_G_GAP is compiled today
+        'AU_W_G_GAP','AU_NFA_GDP','AU_TB_GAP','AU_INC_OUT_GAP', ...
+        'AU_SD_GDP'};   % ROW IG0 (register 1.-529): the statistical discrepancy, % of GDP -- a REPORT row on every arm, never a wall until row IG2   % ⭐ ROW W0.1 / N2.1: the two STOCK RATIOS. AU_W_G_GAP is compiled today
                                   % (consumption_joint.mod:2613, the discounted accumulation of AU_B_G); AU_NFA does NOT
                                   % and AU_NFA_GDP is ROW N2.1's stock (the 'AU_NFA' placeholder until N2.1 built it).
                                   % Printed as REPORT so N2.1b/N2.3 can be MEASURED from the report, MATLAB-free.
@@ -556,6 +557,8 @@ switch key
   case {'AU_TB_GAP','AU_INC_OUT_GAP'}   % ⭐ ROW N2.1: the two FLOWS, PERCENT of GDP per quarter (same class as
     % AU_NFA_GDP, which accumulates them). REPORT only -- LR3 walls the STOCK, per N2.1b's ruling.
     unit = '%GDPq'; ok = has(key); if ok, x = dv(key); end
+  case 'AU_SD_GDP'     % ROW IG0: ALREADY PERCENT of GDP (a visible *100 in its identity); pp deviation, REPORT only
+    unit = 'pp'; ok = has(key); if ok, x = dv(key); end
   case 'AU_NFA_GDP'   % ⭐ ROW N2.1: the NFA stock. ⚠ ALREADY PERCENT OF GDP -- production's nfa_gdp class, and
     % financial.mod's own port comment says it: "nfa PERCENT of GDP both sides". So NO *100 bridge. Contrast
     % AU_W_G_GAP directly above, which IS fraction class and DOES carry one. Putting the two cases side by side
@@ -579,12 +582,12 @@ Q  = {'AU_YSTAR_L','AU_YER','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB','AU_IH'
 G  = {'AU_U_GAP','AU_U','AU_LFP_GAP','AU_H_GAP','AU_Y_GAP','AU_YHAT_NM_DEM'};
 R  = {'AU_PI_AU','cpi_infl','va_defl_infl','AU_I_AU','AU_I10Y_GAP'};
 RPT = {'AU_QN_G_L','RER','AU_PQ','AU_X','AU_W','cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES','AU_NFA_BAR','K_over_YSTAR', ...
-       'AU_W_G_GAP','AU_NFA_GDP'};   % ⭐ ROW W0.1/N2.1: the stock ratios, REPORTED. Walling them is row N2.1b's question, not this row's.
+       'AU_W_G_GAP','AU_NFA_GDP','AU_SD_GDP'};   % ⭐ ROW W0.1/N2.1: the stock ratios, REPORTED. (+ AU_SD_GDP, ROW IG0) Walling them is row N2.1b's question, not this row's.
 W = {};
 add = @(W, keys, req, tol, cls) [W; [keys(:), repmat({req}, numel(keys), 1), repmat({tol}, numel(keys), 1), repmat({cls}, numel(keys), 1)]];
 switch a.id
   case 'eps_wdr_perm'   % ROW N4.1: REPORT every gap, rate, level and external object; nothing is walled
-    W = add(W, [Q, G, R, {'real_wage','AU_RW_L','RER','AU_X','AU_PQ','AU_W','AU_NFA_GDP','AU_W_G_GAP','AU_TB_GAP','AU_INC_OUT_GAP'}], NaN, NaN, 'report');
+    W = add(W, [Q, G, R, {'real_wage','AU_RW_L','RER','AU_X','AU_PQ','AU_W','AU_NFA_GDP','AU_W_G_GAP','AU_TB_GAP','AU_INC_OUT_GAP','AU_SD_GDP'}], NaN, NaN, 'report');
   case {'eps_pop_bar_B','eps_part_bar','eps_hours_bar','eps_eff_bar','eps_ustar_A'}
     if strcmp(a.id, 'eps_ustar_A')
         one = @(P0) 100*(log(1 - (P0.AU_UBAR_EFF - 1)/100) - log(1 - P0.AU_UBAR_EFF/100));   % +1/(1-u) %, u = the BASELINE NAIRU path
@@ -611,7 +614,7 @@ switch a.id
     W = add(W, {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YHAT_NM_DEM','real_policy_rate'}, 0, TOLG, 'wall');
     W = add(W, {'AU_PI_AU','cpi_infl','AU_I_AU'}, 1.00, TOLG, 'wall');
     W = add(W, {'AU_PIBAR','AU_PQ','AU_W','AU_I10Y_GAP','AU_QN_G_L','cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES', ...
-                'AU_W_G_GAP','AU_NFA_GDP'}, NaN, NaN, 'report');   % ⭐ ROW W0.1/N2.1
+                'AU_W_G_GAP','AU_NFA_GDP','AU_SD_GDP'}, NaN, NaN, 'report');   % ⭐ ROW W0.1/N2.1
   otherwise   % LR3: every temporary arm
     W = add(W, [Q, {'real_wage','AU_RW_L','RER','AU_X','K_over_YSTAR'}], 0, NaN, 'lr3');
     W = add(W, {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YHAT_NM_DEM'}, 0, NaN, 'lr3');
@@ -658,7 +661,7 @@ switch a.id
     % ⚠ The LR3 stock-wall COUNT IS UNCHANGED at 2: {cum_B_ROW, AU_W_G_GAP} -> {AU_NFA_GDP, AU_W_G_GAP}. No shrink.
     W = add(W, {'AU_NFA_GDP','AU_W_G_GAP'}, 0, NaN, 'lr3');
     W = add(W, {'AU_PIBAR','AU_PQ','AU_PQ_NM','AU_W','AU_PI_AU','AU_I_AU','AU_QN_G_L', ...
-                'cum_B_G','AU_GOV_DEBT_RES','AU_NFA_BAR','cum_B_ROW','AU_TB_GAP','AU_INC_OUT_GAP'}, NaN, NaN, 'report');
+                'cum_B_G','AU_GOV_DEBT_RES','AU_NFA_BAR','cum_B_ROW','AU_TB_GAP','AU_INC_OUT_GAP','AU_SD_GDP'}, NaN, NaN, 'report');
 end
 end
 

@@ -17,7 +17,10 @@ AU_HH_DIR = AU_COE / AU_PQ + res_AU_HH_DIR;
 AU_Q_M = exp(AU_QNM_CYC + AU_QM_TREND + au_x_qm_leff*(AU_ELS_L - AU_QM_TREND) + AU_QM_GAP + AU_QADJ_M);   // STAGE M1 (2026-09-21, register 1.-510): THE MULTI-INDUSTRY LAYER, REAL SIDE -- five sector VA LEVELS ($bn chain volume, AU_YER's units) + the wedge to GDP; EXACT, RESIDUAL-FREE. SUPERSEDED: this line once said the five levels were read by nothing, which STAGES M3/M4 made false LATER THE SAME DAY and which stood until 2026-09-22 (register 1.-520). AU_Q_M, AU_Q_NMK and AU_Q_AG are each read by a LIVE employment leaf (AU_NLEAF_M / _NMK / _AG in supply.mod), feeding AU_N_LEVEL_AGG and thence AU_U_GAP at au_nsec = 1; AU_Q_NM and AU_Q_DW are read by the nominal layer and the wedge. The guard that should have caught it now reads .inc files and the reader graph (Check T CLASS R). WARNING TO THE NEXT EDITOR: square brackets are ILLEGAL on a model.inc line -- aggregate() reads them as an equation tag. AU_QADJ_* = exogenous log add-factors carrying ABS 5206 T6 on history, HELD at launch on the projection. | mining: the CAPITAL leg of capacity (AU_QNM_CYC + its trend) + the EFFECTIVE-LABOUR leg at 1-kappa_qk_m (production ln_QN_m :2457-2462; the same leg ROW N1.10 put in the export target -- MEASURED without it: mining +0.50 for a +1 % productivity shock) + the mining gap
 
 [name='AU_Q_NM', type='longrun']
-AU_Q_NM = exp(AU_QN_NM_L + AU_YHAT_NM_DEM/au_w_qn_nm + AU_QADJ_NM);   // non-mining MARKET: the CES potential + the demand gap in the sector's OWN units (it is carried in GDP units)
+AU_Q_NM = AU_YER - AU_TLS - AU_SD - AU_Q_M - AU_Q_NMK - AU_Q_DW - AU_Q_AG;   // ROW IG2 (register 1.-539): non-mining MARKET GVA IS THE DEMAND RESIDUAL (P-8, PEER-A sfsup made single-sector). With AU_SD exogenous and ZERO on the projection, GDP(E) = sum GVA + TLS holds EXACTLY in every simulation (the principal's invariant, register 1.-527). History: AU_SD is the ABS discrepancy, so this reproduces the ABS market series. AU_SD is EXOGENOUS since IG2 -- its equation AU_SD = AU_Q_WEDGE - AU_TLS is SUPERSEDED and now holds by construction. SUPERSEDED here: exp(AU_QN_NM_L + AU_YHAT_NM_DEM/au_w_qn_nm + AU_QADJ_NM), which made market GVA the accumulator's and let every unmatched expenditure dollar leak into the discrepancy
+
+[name='AU_YHAT_NM_DEM', type='longrun']
+AU_YHAT_NM_DEM = au_w_qn_nm*(log(AU_Q_NM) - AU_QN_NM_L - AU_QADJ_NM);   // ROW IG2: the MARKET DEMAND GAP, DERIVED from the residual -- market GVA against its CES potential, in GDP-weighted units (fraction class). Its 16 readers read it as a gap, as before. Lives HERE, not in supply.mod, because build_sector_layer.m derives AU_QADJ_NM's history FROM this gap's history after every block has run; supply.mod keeps the accumulator form as the HISTORY LAW. On history the two agree exactly, by AU_QADJ_NM's construction. The launch discrepancy and MUP, the calibrated market-potential scalar, reach this equation through AU_QADJ_NM's projection in twin_baseline.m
 
 [name='AU_Q_NMK', type='longrun']
 AU_Q_NMK = exp(AU_Q_NMK_L + AU_QADJ_NMK);   // non-market (O+P+Q): the level the fiscal block already carries (production ln_Q_nmk, :2497)
@@ -135,3 +138,42 @@ AU_N_MKT = AU_N - AU_N_M - AU_N_NMK - AU_N_AG;   // MARKET employment is the RES
 
 [name='AU_TBN_GDP', type='longrun']
 AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M);   // production's tbn_gdp (au_pac.mod:2923) in EXACT form: the nominal trade balance, percent of nominal GDP. A SINK.
+
+[name='AU_TLS', type='longrun']
+AU_TLS = AU_XR_TLS*(au_tlsp_c*AU_HH_COR + au_tlsp_ibx*AU_IB + au_tlsp_ih*AU_IH + au_tlsp_gc*AU_G + au_tlsp_gi*AU_IG + au_tlsp_x*AU_X + au_tlsp_inv*AU_IV_L);   // ROW IG0 (register 1.-529): TAXES LESS SUBSIDIES ON PRODUCTS, IO-weighted on final demand (PEER-A gits = xrgits*egits). au_tlsp_* are PURCHASERS'-price net product-tax contents per $ of each leg, DERIVED from ABS 5209 by data/build_io_bridge.m (direct taxes on the final product + taxes on intermediates in its chain; the seven legs add to GDP - GVA exactly) and written into this block's parameter files by build_sector_layer.m from tls_weights.m. NOT the basic-price tax_* rows, which omit GST. AU_XR_TLS is exogenous: history carries ABS 5206 taxes less subsidies (chain volume) exactly, the projection holds it at launch. AU_REST_DEM carries no tax content (not an I-O final-demand category).
+
+[name='AU_SD_GDP', type='longrun']
+AU_SD_GDP = 100*AU_SD/AU_YER;   // the discrepancy in PERCENT of GDP: the fraction AU_SD/AU_YER bridged by a VISIBLE *100. Read by lr_probe as a REPORT row in all three regimes
+
+[name='AU_TLS_N', type='longrun']
+AU_TLS_N = AU_XR_TLS*(au_tlsp_c*AU_EN_C + au_tlsp_ibx*AU_EN_IB + au_tlsp_ih*AU_EN_IH + au_tlsp_gc*AU_EN_G + au_tlsp_gi*AU_EN_IG + au_tlsp_x*AU_EN_X + au_tlsp_inv*AU_IV_L*AU_PGDP);   // NOMINAL taxes less subsidies, the same weights on nominal expenditure (inventories at the GDP deflator, as AU_YEN values them)
+
+[name='AU_SD_N', type='longrun']
+AU_SD_N = AU_YEN - AU_GVAN - AU_TLS_N;   // the NOMINAL discrepancy. REPORT, never a wall: it closes only if the VA deflators and the expenditure deflators are IO-consistent, which is the price side (PEER-A pg to pst, row IG8), not this module
+
+[name='AU_COE_M', type='longrun']
+AU_COE_M = AU_W*AU_N_M;   // THE INCOME SIDE: compensation of employees by sector at the AGGREGATE wage -- no sector wage LEVEL exists in the twin (disclosed). Dwellings employ nobody (ownership of dwellings, goal G7), so there is no AU_COE_DW
+
+[name='AU_COE_NMK', type='longrun']
+AU_COE_NMK = AU_W*AU_N_NMK;
+
+[name='AU_COE_AG', type='longrun']
+AU_COE_AG = AU_W*AU_N_AG;
+
+[name='AU_COE_MKT', type='longrun']
+AU_COE_MKT = AU_W*AU_N_MKT;   // the four add to AU_W*AU_N exactly, because market employment is the residual
+
+[name='AU_GOS_M', type='longrun']
+AU_GOS_M = AU_VN_M - AU_COE_M;   // gross operating surplus + mixed income + net other taxes on production, by sector: basic-price VA less compensation
+
+[name='AU_GOS_NM', type='longrun']
+AU_GOS_NM = AU_VN_NM - AU_COE_MKT;
+
+[name='AU_GOS_NMK', type='longrun']
+AU_GOS_NMK = AU_VN_NMK - AU_COE_NMK;
+
+[name='AU_GOS_AG', type='longrun']
+AU_GOS_AG = AU_VN_AG - AU_COE_AG;
+
+[name='AU_GDPI_N', type='longrun']
+AU_GDPI_N = AU_COE_M + AU_COE_NMK + AU_COE_AG + AU_COE_MKT + AU_GOS_M + AU_GOS_NM + AU_GOS_NMK + AU_VN_DW + AU_GOS_AG + AU_TLS_N;   // NOMINAL GDP(I): every dollar of VA assigned to labour or capital, plus product taxes. AU_VN_DW enters whole: dwellings VA is all operating surplus. GDP(I) = GDP(E) - AU_SD_N by construction; the sector probe checks that identity. Its behavioural consumers are row IG7's

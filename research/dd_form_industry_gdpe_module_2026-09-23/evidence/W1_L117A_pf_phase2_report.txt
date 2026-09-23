@@ -1,0 +1,924 @@
+dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
+run stamp: 2026-09-23 09:13:23
+
+THE TRANSFORM, generated from the compiled backward model (never hand-written):
+  6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
+  beta = 0.9800, READ from dynare/aux/model_object.json (beta_pac), not typed
+
+  AU_HH_COR  ec au_ecm_pac_consumption   target AU_HH_TARGET       (6 backward expectation terms replaced)
+  AU_IB_M    ec au_ecm_pac_mining        target AU_IB_M_O          (2 backward expectation terms replaced)
+  AU_IB_NM   ec au_ecm_pac_binv          target AU_IB_NM_TARGET    (3 backward expectation terms replaced)
+  AU_IH      ec au_ecm_pac_ih            target AU_IH_TARGET       (3 backward expectation terms replaced)
+  AU_N       ec au_ecm_pac_n             target AU_N_TARGET        (3 backward expectation terms replaced)
+  AU_PQ_NM   ec au_ecm_pac_pq            target AU_PQ_TARGET       (3 backward expectation terms replaced)
+  R-B3(a) financial/FX extension ON: AU_I10Y_GAP = (1/40)*sum_{h=0}^{39} AU_I_GAP(+h) + res
+    (Form A, explicit leads; H READ from the block report; AU_S_GAP/AU_RKB_GAP read the
+    10y contemporaneously and are NOT rewritten; rule research/dd_twin_rb3a_2026-08-22/)
+  anchor override OFF: au_omega_pibar keeps production's 0.30 in the forward variant
+
+LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
+      489 endogenous (was 445 — one PE state per PAC host)
+      ⚠ maximum_lead = 1 is the PREPROCESSED lead: orig_maximum_endo_lead = 39, carried by 38
+      AUX_ENDO_LEAD auxiliaries (R-B3(a): 0 before the financial extension; their terminal
+      column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)
+
+      THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):
+        backward-only, dropped by the transform : 62 (each a Dynare auxiliary whose
+          only reader was a retired growth-neutrality term)
+        MCE-only                                : 106, of which PE states 6
+        ⚠ MCE-only and NOT a PE state           : 100 — these carried NO initial
+          condition at all under §1.-80's by-name map. Dynare numbers auxiliaries
+          by equation index and the transform adds ten equations, so the same object
+          has a different name in the two models. Reconstructed from the MCE model's
+          own generated dynamic_set_auxiliary_series (see pf_map_twin).
+        auxiliaries reconstructed               : 65 (60 new, 5 shared by name,
+          of which 0 had a DIFFERENT value under the MCE model's own definition —
+          a shared name is not a shared definition, so this is counted, not assumed)
+
+      dropped: AUX_DIFF_705 AUX_DIFF_LAG_695 AUX_DIFF_742 AUX_DIFF_LAG_747 AUX_DIFF_745 AUX_DIFF_760 
+               AUX_DIFF_961 AUX_DIFF_1077 AUX_DIFF_LAG_1082 AUX_DIFF_1101 AUX_DIFF_2452 AUX_DIFF_LAG_1153 
+               AUX_DIFF_1589 AUX_DIFF_1705 AUX_DIFF_LAG_1710 AUX_DIFF_1729 AUX_DIFF_1735 AUX_DIFF_1893 
+               AUX_DIFF_2009 AUX_DIFF_LAG_2014 AUX_DIFF_2094 AUX_DIFF_2217 AUX_DIFF_LAG_2222 AUX_DIFF_1129 
+               AUX_DIFF_2268 AUX_DIFF_LAG_2793 AUX_DIFF_2270 AUX_DIFF_2074 AUX_DIFF_2458 AUX_DIFF_LAG_2853 
+               AUX_DIFF_1408 AUX_DIFF_2529 AUX_DIFF_LAG_3047 AUX_DIFF_1391 AUX_DIFF_LAG_2946 AUX_DIFF_2955 
+               AUX_DIFF_387 AUX_DIFF_LAG_3124 AUX_DIFF_3000 AUX_DIFF_LAG_3080 AUX_DIFF_3725 AUX_DIFF_2886 
+               AUX_DIFF_390 AUX_DIFF_392 AUX_DIFF_393 AUX_DIFF_3006 AUX_DIFF_3837 AUX_ENDO_LAG_306_1 
+               AUX_ENDO_LAG_74_1 AUX_ENDO_LAG_87_1 AUX_ENDO_LAG_320_1 AUX_ENDO_LAG_102_1 AUX_ENDO_LAG_105_1 AUX_ENDO_LAG_353_1 
+               AUX_ENDO_LAG_112_1 AUX_ENDO_LAG_166_1 AUX_ENDO_LAG_208_1 AUX_ENDO_LAG_268_1 AUX_EXO_LAG_1145_0 AUX_EXO_LAG_1164_0 
+               AUX_EXO_LAG_1174_0 AUX_EXO_LAG_1170_0 
+
+STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = 160) — PINNED at the
+historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the
+§1.-87 default flip must not silently re-baseline a pinned record): this table is
+the §1.-80/§1.-84 record. ⚠ ROW 5 RE-RECORDED 2026-08-31 (the principal's trend-ON
+terminal-PE authorization, §1.-225(3)): its termPE is now the LIVE trend-ON PESTAR —
+the trend-off PESTARH is underivable (negative control below); superseded vintages:
+tail-mode 8.137e-03 (§1.-85), structural-mode trend-off = 0 = row 4 (BGP1).
+⚠ SINCE §1.-95 ONLY THE **LEG C** COLUMN IS COMPARABLE TO THE PUBLISHED
+§1.-85 TABLE: rows 1-2 were statements about ABSOLUTE tolerances on units the §1.-94
+scale-hygiene pass replaced, so every row now runs the §1.-95 stopping rule and the
+abs-resid/wall/iter columns are NOT the published ones. Rows 1 and 2 must be
+IDENTICAL (correction #1 is what §1.-94/§1.-95 made unnecessary) — checked below.
+Published vintage: research/dd_twin_scale_hygiene_2026-08-22/before/probes/.
+  configuration (cumulative)      conv 2T   abs resid   wall dynatol rel resid   iter  LEG C hz  
+    (R4-4: hz gates on relres,                                                                    hz_ok = the
+     the §1.-95 correctness test)                                                                 OLD gate  
+
+LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 9.809e-11, absolute residual 4.366e-11 (ok = true, 3 iter),
+      CORRECTNESS relres = 2.198e-15 on AU_Q_NM @Q378 (wall 1e-10) : true
+      W1 FLOOR: scale floor 9.809e-01 (dynatol.f / 1e-10) binds on 234 equation(s); UNFLOORED worst relres 2.198e-15 on AU_Q_NM @Q378
+      W1 FLOOR   AU_PQ_NM_CYC                 unfloored worst relres 1.791e-15
+      W1 FLOOR   AU_I10Y_GAP                  unfloored worst relres 9.390e-16
+      W1 FLOOR   AU_SHE_REST                  unfloored worst relres 8.381e-16
+      W1 FLOOR   AU_TILT_CST                  unfloored worst relres 8.308e-16
+      W1 FLOOR   AU_TILT_GDS                  unfloored worst relres 7.829e-16
+      W1 FLOOR   AU_TR_H_REAL_GAP             unfloored worst relres 5.925e-16
+      W1 FLOOR   AU_TILT_SVC                  unfloored worst relres 5.912e-16
+      W1 FLOOR   AU_FWSTOCK_GAP               unfloored worst relres 5.419e-16
+      W1 FLOOR   AU_PIQ_PHIL_REP              unfloored worst relres 5.329e-16
+      W1 FLOOR   AU_X                         unfloored worst relres 4.709e-16
+      W1 FLOOR   AU_H_GAP                     unfloored worst relres 4.414e-16
+      W1 FLOOR   AU_YF_H                      unfloored worst relres 4.348e-16
+      W1 FLOOR   AU_TR_H_FISC                 unfloored worst relres 4.339e-16
+      W1 FLOOR   AU_YHAT_SAT_SUM_REP          unfloored worst relres 4.327e-16
+      W1 FLOOR   AU_W_H_GAP                   unfloored worst relres 4.323e-16
+      W1 FLOOR   AU_W_F_GAP                   unfloored worst relres 4.320e-16
+      W1 FLOOR   AU_W_G_GAP                   unfloored worst relres 4.305e-16
+      W1 FLOOR   AU_PV_YH                     unfloored worst relres 4.102e-16
+      W1 FLOOR   AU_BS_I_GAP                  unfloored worst relres 4.088e-16
+      W1 FLOOR   AU_U_GAP                     unfloored worst relres 4.072e-16
+      W1 FLOOR   AU_CP_GAP                    unfloored worst relres 4.015e-16
+      W1 FLOOR   AU_Q_NMK_DEM_L               unfloored worst relres 3.999e-16
+      W1 FLOOR   AU_MAPI_HAT                  unfloored worst relres 3.768e-16
+      W1 FLOOR   AU_DEP_INC_GAP               unfloored worst relres 3.765e-16
+      W1 FLOOR   AU_TAU_CIT_GAP               unfloored worst relres 3.733e-16
+      W1 FLOOR   AU_WT_H_REAL_GAP             unfloored worst relres 3.625e-16
+      W1 FLOOR   AU_PI_AU                     unfloored worst relres 3.553e-16
+      W1 FLOOR   AU_PIBAR                     unfloored worst relres 3.553e-16
+      W1 FLOOR   AU_PI_M                      unfloored worst relres 3.553e-16
+      W1 FLOOR   AU_PI_AU_NONTRAD             unfloored worst relres 3.548e-16
+      W1 FLOOR   AU_I_F_GAP                   unfloored worst relres 3.494e-16
+      W1 FLOOR   AU_I_G_GAP                   unfloored worst relres 3.494e-16
+      W1 FLOOR   AU_I_H_GAP                   unfloored worst relres 3.494e-16
+      W1 FLOOR   AU_I_N_GAP                   unfloored worst relres 3.494e-16
+      W1 FLOOR   AU_PIW_GAP                   unfloored worst relres 3.480e-16
+      W1 FLOOR   AU_YHAT_DW_GAP               unfloored worst relres 3.407e-16
+      W1 FLOOR   AU_LEV_NFC_GAP               unfloored worst relres 3.351e-16
+      W1 FLOOR   AU_YSTAR_NMK_G               unfloored worst relres 3.157e-16
+      W1 FLOOR   AU_TO_GAP                    unfloored worst relres 2.899e-16
+      W1 FLOOR   AU_PI_W_NMK                  unfloored worst relres 2.816e-16
+      W1 FLOOR   AU_PI_W_M                    unfloored worst relres 2.800e-16
+      W1 FLOOR   AU_PI_G                      unfloored worst relres 2.783e-16
+      W1 FLOOR   AU_BS_U_GAP                  unfloored worst relres 2.751e-16
+      W1 FLOOR   AU_PQ_HAT                    unfloored worst relres 2.698e-16
+      W1 FLOOR   AU_I_GAP                     unfloored worst relres 2.697e-16
+      W1 FLOOR   AU_HD_GAP                    unfloored worst relres 2.584e-16
+      W1 FLOOR   AU_PI_GAP                    unfloored worst relres 2.573e-16
+      W1 FLOOR   AU_TAU_PAYG_GAP              unfloored worst relres 2.499e-16
+      W1 FLOOR   AU_TAU_G_GAP                 unfloored worst relres 2.401e-16
+      W1 FLOOR   AU_YF_F                      unfloored worst relres 2.369e-16
+      W1 FLOOR   AU_IV_STOCK                  unfloored worst relres 2.349e-16
+      W1 FLOOR   AU_YHAT_DOM                  unfloored worst relres 2.304e-16
+      W1 FLOOR   AU_PH_GAP                    unfloored worst relres 2.208e-16
+      W1 FLOOR   AU_B_ROW                     unfloored worst relres 2.207e-16
+      W1 FLOOR   AU_DLN_IB_AGG_L1             unfloored worst relres 2.170e-16
+      W1 FLOOR   AU_D2Y_GAP                   unfloored worst relres 2.167e-16
+      W1 FLOOR   AU_YF_G                      unfloored worst relres 2.163e-16
+      W1 FLOOR   AU_DLN_YSTAR_DW_REP          unfloored worst relres 2.144e-16
+      W1 FLOOR   AU_K_DW_USE                  unfloored worst relres 2.138e-16
+      W1 FLOOR   AU_P_QDW_LEVEL               unfloored worst relres 2.125e-16
+      W1 FLOOR   AU_DLN_IH_L1                 unfloored worst relres 2.103e-16
+      W1 FLOOR   AU_YHAT_CST_REP              unfloored worst relres 2.088e-16
+      W1 FLOOR   AU_DLN_G_REP                 unfloored worst relres 2.081e-16
+      W1 FLOOR   AU_YHAT_GDS_REP              unfloored worst relres 2.041e-16
+      W1 FLOOR   eq#414{AU_RKB_GAP}           unfloored worst relres 2.019e-16
+      W1 FLOOR   AU_K_G_G                     unfloored worst relres 1.917e-16
+      W1 FLOOR   AU_DLN_KAGG                  unfloored worst relres 1.909e-16
+      W1 FLOOR   eq#405{AU_Y_GAP}             unfloored worst relres 1.909e-16
+      W1 FLOOR   AU_YHAT_SVC_REP              unfloored worst relres 1.908e-16
+      W1 FLOOR   AU_D_IAD_E                   unfloored worst relres 1.892e-16
+      W1 FLOOR   AU_YH_RATIO                  unfloored worst relres 1.866e-16
+      W1 FLOOR   eq#399{AU_YHAT_NM_DEM}       unfloored worst relres 1.844e-16
+      W1 FLOOR   AU_TAU_GST_GAP               unfloored worst relres 1.838e-16
+      W1 FLOOR   AU_IV_GAP                    unfloored worst relres 1.820e-16
+      W1 FLOOR   eq#418{AU_RW_L}              unfloored worst relres 1.794e-16
+      W1 FLOOR   AU_DLN_C                     unfloored worst relres 1.634e-16
+      W1 FLOOR   AU_QN_G_L                    unfloored worst relres 1.605e-16
+      W1 FLOOR   AU_MAPU_HAT                  unfloored worst relres 1.533e-16
+      W1 FLOOR   eq#390{AU_WB_L}              unfloored worst relres 1.450e-16
+      W1 FLOOR   AU_YH_INC_AGG                unfloored worst relres 1.325e-16
+      W1 FLOOR   AU_PI_Q_DW                   unfloored worst relres 1.224e-16
+      W1 FLOOR   AU_N_LEVEL_AGG               unfloored worst relres 1.173e-16
+      W1 FLOOR   AU_KDW_L                     unfloored worst relres 1.145e-16
+      W1 FLOOR   AU_B_H                       unfloored worst relres 1.078e-16
+      W1 FLOOR   AU_YH_DIS_REP                unfloored worst relres 1.021e-16
+      W1 FLOOR   AU_IAD                       unfloored worst relres 9.521e-17
+      W1 FLOOR   AU_IAD_E                     unfloored worst relres 8.901e-17
+      W1 FLOOR   AU_YHAT_NM                   unfloored worst relres 8.333e-17
+      W1 FLOOR   AU_K_DW_G                    unfloored worst relres 8.122e-17
+      W1 FLOOR   AU_IB_NM_HAT                 unfloored worst relres 7.360e-17
+      W1 FLOOR   AU_BS_YHAT_NMK_GAP           unfloored worst relres 5.012e-17
+      W1 FLOOR   AU_DLN_PH                    unfloored worst relres 4.859e-17
+      W1 FLOOR   AU_YHAT_NMK_GAP              unfloored worst relres 4.736e-17
+      W1 FLOOR   AU_EPS_NMK                   unfloored worst relres 4.514e-17
+      W1 FLOOR   AU_DLN_KM                    unfloored worst relres 4.318e-17
+      W1 FLOOR   AU_IH_HAT                    unfloored worst relres 3.574e-17
+      W1 FLOOR   AU_B_F                       unfloored worst relres 3.437e-17
+      W1 FLOOR   AU_I_DEP_GAP                 unfloored worst relres 3.085e-17
+      W1 FLOOR   AU_N_HAT                     unfloored worst relres 2.611e-17
+      W1 FLOOR   AU_S_BBB_GAP                 unfloored worst relres 2.429e-17
+      W1 FLOOR   AU_PV_I_UIP                  unfloored worst relres 2.217e-17
+      W1 FLOOR   AU_UC_TREND                  unfloored worst relres 2.148e-17
+      W1 FLOOR   AU_I_COE_GAP                 unfloored worst relres 1.543e-17
+      W1 FLOOR   AU_S_LB_GAP                  unfloored worst relres 1.473e-17
+      W1 FLOOR   AU_LFP_GAP                   unfloored worst relres 1.270e-17
+      W1 FLOOR   AU_W                         unfloored worst relres 5.552e-18
+      W1 FLOOR   AU_PV_ANCHOR_UIP             unfloored worst relres 5.551e-18
+      W1 FLOOR   AU_PV_ANCHOR_U               unfloored worst relres 4.328e-18
+      W1 FLOOR   AU_BS_PI_GAP                 unfloored worst relres 3.230e-18
+      W1 FLOOR   AU_BS_YHAT_NM                unfloored worst relres 2.352e-18
+      W1 FLOOR   AU_PQ                        unfloored worst relres 2.164e-18
+      W1 FLOOR   pe_pi_gap                    unfloored worst relres 2.082e-18
+      W1 FLOOR   pe_i_gap                     unfloored worst relres 1.980e-18
+      W1 FLOOR   AU_XDD                       unfloored worst relres 1.853e-18
+      W1 FLOOR   pe_pq_hat                    unfloored worst relres 1.650e-18
+      W1 FLOOR   pe_ocor                      unfloored worst relres 1.398e-18
+      W1 FLOOR   pe_ibhat                     unfloored worst relres 9.531e-19
+      W1 FLOOR   eq#433{AU_QNM_CYC}           unfloored worst relres 7.780e-19
+      W1 FLOOR   AU_X_RES_USE                 unfloored worst relres 7.376e-19
+      W1 FLOOR   pe_ih_hat                    unfloored worst relres 4.766e-19
+      W1 FLOOR   pe_c_tau                     unfloored worst relres 1.715e-19
+      W1 FLOOR   pe_yh                        unfloored worst relres 1.283e-19
+      W1 FLOOR   pe_n_hat                     unfloored worst relres 1.191e-19
+      W1 FLOOR   AU_PV_U                      unfloored worst relres 6.858e-20
+      W1 FLOOR   AU_BS_I_GAP_LAG              unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_I_GAP_LAG                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_YHAT_US                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DPCOM                     unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L1                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L2                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L3                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L4                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L5                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L6                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L7                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L8                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L9                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L10                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L11                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L12                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L13                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L14                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L15                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_QNM_CYC                   unfloored worst relres 0.000e+00
+      W1 FLOOR   pe_ibnm_o                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_IB1                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_IB_STAR_BAR           unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_IB_STAR_L                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_S_GAP_LAG                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PIBAR_US                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_IBAR_US                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PI_US_GAP                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PI_US                     unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_I_US                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_TP_GAP                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_FEER_L                    unfloored worst relres 0.000e+00
+      W1 FLOOR   pe_ih_o                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PH_EQ                     unfloored worst relres 0.000e+00
+      W1 FLOOR   pe_n_o                       unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_N1                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_N2                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_N3                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DPOP_BAR                  unfloored worst relres 0.000e+00
+      W1 FLOOR   pe_pq_o                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_P_STAR_L                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PI_AU_CORE                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_B_N                       unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_YF_N                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_POT_TREND                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_WDR_DD                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_WDR_CAP                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_X_AG_CAP                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_X_AG_USE                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_YHAT_NONFARM              unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#389                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#392                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#394                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#398                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#401                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#404                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#410                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#413                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#416                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#420                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#421{AU_QM_GAP}            unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#423                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#425                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#428                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#430                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#435                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#438{AU_I_GAP}             unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#439                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#440                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#441                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#442                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#443                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#444                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#445                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#446                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#447                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#448                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#449                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#450                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#451                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#452                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#453                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#454                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#455                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#456                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#457                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#458                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#459                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#460                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#461                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#462                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#463                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#464                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#465                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#466                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#467                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#468                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#469                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#470                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#471                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#472                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#473                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#474                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#475                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#476{AU_TR_H_REAL_GAP}     unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#479{AU_WB_L}              unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#481{AU_YHAT_NM_DEM}       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#485{AU_RW_L}              unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#486                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#489                       unfloored worst relres 0.000e+00
+      terminal-condition fixed point: absolute 4.366e-11 (ok = true), CORRECTNESS relres = 2.104e-15 (wall 1e-10) : true
+      W1 FLOOR: scale floor 9.927e+01 (dynatol.f / 1e-10) binds on 396 equation(s); UNFLOORED worst relres 2.104e-15 on AU_Q_NM @Q386
+      W1 FLOOR   AU_PQ_NM_CYC                 unfloored worst relres 1.521e-15
+      W1 FLOOR   AU_TBN_GDP                   unfloored worst relres 1.340e-15
+      W1 FLOOR   AU_Q_DW                      unfloored worst relres 1.108e-15
+      W1 FLOOR   AU_TILT_GDS                  unfloored worst relres 7.790e-16
+      W1 FLOOR   AU_Q_DIV_L                   unfloored worst relres 7.756e-16
+      W1 FLOOR   AU_SHE_REST                  unfloored worst relres 7.662e-16
+      W1 FLOOR   AU_N_NMK                     unfloored worst relres 6.927e-16
+      W1 FLOOR   AU_I10Y_GAP                  unfloored worst relres 6.265e-16
+      W1 FLOOR   AU_TILT_CST                  unfloored worst relres 6.248e-16
+      W1 FLOOR   AU_TR_H_REAL_GAP             unfloored worst relres 6.019e-16
+      W1 FLOOR   AU_E_L                       unfloored worst relres 5.363e-16
+      W1 FLOOR   AU_PIQ_PHIL_REP              unfloored worst relres 5.329e-16
+      W1 FLOOR   AU_TILT_SVC                  unfloored worst relres 4.433e-16
+      W1 FLOOR   AU_H_GAP                     unfloored worst relres 4.415e-16
+      W1 FLOOR   AU_HH_TARGET                 unfloored worst relres 4.407e-16
+      W1 FLOOR   AU_TR_H_FISC                 unfloored worst relres 4.386e-16
+      W1 FLOOR   AU_W_G_GAP                   unfloored worst relres 4.340e-16
+      W1 FLOOR   AU_CP_GAP                    unfloored worst relres 4.337e-16
+      W1 FLOOR   AU_YF_H                      unfloored worst relres 4.333e-16
+      W1 FLOOR   AU_I_F_GAP                   unfloored worst relres 4.288e-16
+      W1 FLOOR   AU_I_G_GAP                   unfloored worst relres 4.288e-16
+      W1 FLOOR   AU_I_H_GAP                   unfloored worst relres 4.288e-16
+      W1 FLOOR   AU_I_N_GAP                   unfloored worst relres 4.288e-16
+      W1 FLOOR   AU_W_H_GAP                   unfloored worst relres 4.275e-16
+      W1 FLOOR   AU_FWSTOCK_GAP               unfloored worst relres 4.250e-16
+      W1 FLOOR   AU_W_F_GAP                   unfloored worst relres 4.168e-16
+      W1 FLOOR   AU_U_GAP                     unfloored worst relres 4.109e-16
+      W1 FLOOR   AU_PV_YH                     unfloored worst relres 4.104e-16
+      W1 FLOOR   AU_Q_NM_DEM_L                unfloored worst relres 3.997e-16
+      W1 FLOOR   AU_M_O                       unfloored worst relres 3.861e-16
+      W1 FLOOR   AU_LEV_NFC_GAP               unfloored worst relres 3.787e-16
+      W1 FLOOR   AU_Q_NMK_DEM_L               unfloored worst relres 3.691e-16
+      W1 FLOOR   AU_MAPI_HAT                  unfloored worst relres 3.663e-16
+      W1 FLOOR   AU_TAU_CIT_GAP               unfloored worst relres 3.615e-16
+      W1 FLOOR   AU_YHAT_DW_GAP               unfloored worst relres 3.603e-16
+      W1 FLOOR   AU_BS_U_GAP                  unfloored worst relres 3.558e-16
+      W1 FLOOR   AU_PIBAR                     unfloored worst relres 3.553e-16
+      W1 FLOOR   AU_PI_M                      unfloored worst relres 3.553e-16
+      W1 FLOOR   AU_PI_AU_NONTRAD             unfloored worst relres 3.546e-16
+      W1 FLOOR   AU_DEP_INC_GAP               unfloored worst relres 3.519e-16
+      W1 FLOOR   AU_BS_I_GAP                  unfloored worst relres 3.489e-16
+      W1 FLOOR   AU_PI_AU                     unfloored worst relres 3.441e-16
+      W1 FLOOR   AU_WT_H_REAL_GAP             unfloored worst relres 3.395e-16
+      W1 FLOOR   AU_PIW_GAP                   unfloored worst relres 3.339e-16
+      W1 FLOOR   AU_N_M                       unfloored worst relres 3.229e-16
+      W1 FLOOR   AU_QN_G_L                    unfloored worst relres 3.209e-16
+      W1 FLOOR   AU_YSTAR_NMK_G               unfloored worst relres 3.162e-16
+      W1 FLOOR   AU_IV_STOCK                  unfloored worst relres 3.094e-16
+      W1 FLOOR   AU_PI_GAP                    unfloored worst relres 2.969e-16
+      W1 FLOOR   AU_VN_DW                     unfloored worst relres 2.953e-16
+      W1 FLOOR   AU_I_GAP                     unfloored worst relres 2.902e-16
+      W1 FLOOR   AU_DSR_GAP                   unfloored worst relres 2.839e-16
+      W1 FLOOR   AU_PI_G                      unfloored worst relres 2.781e-16
+      W1 FLOOR   AU_PI_W_NMK                  unfloored worst relres 2.781e-16
+      W1 FLOOR   AU_PI_W_M                    unfloored worst relres 2.768e-16
+      W1 FLOOR   AU_I_LH                      unfloored worst relres 2.707e-16
+      W1 FLOOR   AU_HD_GAP                    unfloored worst relres 2.574e-16
+      W1 FLOOR   AU_YHAT_DOM                  unfloored worst relres 2.498e-16
+      W1 FLOOR   AU_N_MKT                     unfloored worst relres 2.474e-16
+      W1 FLOOR   AU_YF_F                      unfloored worst relres 2.458e-16
+      W1 FLOOR   AU_PQ_HAT                    unfloored worst relres 2.431e-16
+      W1 FLOOR   AU_GNI_GAP                   unfloored worst relres 2.430e-16
+      W1 FLOOR   AU_P_STAR_L                  unfloored worst relres 2.378e-16
+      W1 FLOOR   AU_TAU_G_GAP                 unfloored worst relres 2.371e-16
+      W1 FLOOR   AU_YHAT_SAT_SUM_REP          unfloored worst relres 2.236e-16
+      W1 FLOOR   AU_N_TARGET                  unfloored worst relres 2.217e-16
+      W1 FLOOR   AU_QN_NMK_L                  unfloored worst relres 2.216e-16
+      W1 FLOOR   AU_Q_NMK_L                   unfloored worst relres 2.214e-16
+      W1 FLOOR   AU_QN_GC_TARGET              unfloored worst relres 2.214e-16
+      W1 FLOOR   AU_EN_IH                     unfloored worst relres 2.211e-16
+      W1 FLOOR   AU_PH_GAP                    unfloored worst relres 2.209e-16
+      W1 FLOOR   AU_KDW_L                     unfloored worst relres 2.195e-16
+      W1 FLOOR   AU_K_G_L                     unfloored worst relres 2.189e-16
+      W1 FLOOR   AU_DLN_IB_AGG_L1             unfloored worst relres 2.182e-16
+      W1 FLOOR   AU_D2Y_GAP                   unfloored worst relres 2.167e-16
+      W1 FLOOR   AU_P_QDW_LEVEL               unfloored worst relres 2.165e-16
+      W1 FLOOR   AU_B_ROW                     unfloored worst relres 2.152e-16
+      W1 FLOOR   AU_YF_G                      unfloored worst relres 2.147e-16
+      W1 FLOOR   AU_DLN_KAGG                  unfloored worst relres 2.139e-16
+      W1 FLOOR   AU_I_AU                      unfloored worst relres 2.117e-16
+      W1 FLOOR   AU_U                         unfloored worst relres 2.101e-16
+      W1 FLOOR   AU_DLN_YSTAR_DW_REP          unfloored worst relres 2.099e-16
+      W1 FLOOR   eq#427{AU_YSTAR_L}           unfloored worst relres 2.098e-16
+      W1 FLOOR   AU_DLN_G_REP                 unfloored worst relres 2.086e-16
+      W1 FLOOR   AU_YHAT_CST_REP              unfloored worst relres 2.083e-16
+      W1 FLOOR   eq#437{AU_Q_NM_DEM_L}        unfloored worst relres 2.062e-16
+      W1 FLOOR   AU_IB_NM_TARGET              unfloored worst relres 2.060e-16
+      W1 FLOOR   AU_DLN_IH_L1                 unfloored worst relres 2.051e-16
+      W1 FLOOR   AU_YHAT_GDS_REP              unfloored worst relres 2.041e-16
+      W1 FLOOR   AU_P_M_L                     unfloored worst relres 2.024e-16
+      W1 FLOOR   AU_K_DW_USE                  unfloored worst relres 1.967e-16
+      W1 FLOOR   AU_QN_G_TARGET               unfloored worst relres 1.966e-16
+      W1 FLOOR   AU_P_M_NE_L                  unfloored worst relres 1.958e-16
+      W1 FLOOR   eq#405{AU_Y_GAP}             unfloored worst relres 1.949e-16
+      W1 FLOOR   AU_K_G_G                     unfloored worst relres 1.917e-16
+      W1 FLOOR   AU_TAU_PAYG_GAP              unfloored worst relres 1.912e-16
+      W1 FLOOR   eq#414{AU_RKB_GAP}           unfloored worst relres 1.892e-16
+      W1 FLOOR   AU_YHAT_SVC_REP              unfloored worst relres 1.841e-16
+      W1 FLOOR   AU_PQ_TARGET                 unfloored worst relres 1.817e-16
+      W1 FLOOR   AU_TAU_GST_GAP               unfloored worst relres 1.808e-16
+      W1 FLOOR   AU_D_IAD_E                   unfloored worst relres 1.799e-16
+      W1 FLOOR   AU_DLN_Q_NMK                 unfloored worst relres 1.768e-16
+      W1 FLOOR   eq#399{AU_YHAT_NM_DEM}       unfloored worst relres 1.752e-16
+      W1 FLOOR   AU_WB_L                      unfloored worst relres 1.741e-16
+      W1 FLOOR   AU_P_C_L                     unfloored worst relres 1.739e-16
+      W1 FLOOR   AU_P_IH_L                    unfloored worst relres 1.725e-16
+      W1 FLOOR   AU_YHAT_NM_DEM               unfloored worst relres 1.709e-16
+      W1 FLOOR   eq#418{AU_RW_L}              unfloored worst relres 1.698e-16
+      W1 FLOOR   AU_P_QNM_L                   unfloored worst relres 1.682e-16
+      W1 FLOOR   AU_P_M_NE_STAR_L             unfloored worst relres 1.682e-16
+      W1 FLOOR   AU_TO_GAP                    unfloored worst relres 1.678e-16
+      W1 FLOOR   AU_IV_GAP                    unfloored worst relres 1.675e-16
+      W1 FLOOR   AU_G_DEM_GAP                 unfloored worst relres 1.630e-16
+      W1 FLOOR   AU_DLN_C                     unfloored worst relres 1.629e-16
+      W1 FLOOR   AU_P_IB_STAR_L               unfloored worst relres 1.611e-16
+      W1 FLOOR   AU_YH_RATIO                  unfloored worst relres 1.595e-16
+      W1 FLOOR   AU_PI_Q_M                    unfloored worst relres 1.580e-16
+      W1 FLOOR   AU_X                         unfloored worst relres 1.570e-16
+      W1 FLOOR   eq#411{AU_PQ_O}              unfloored worst relres 1.558e-16
+      W1 FLOOR   AU_P_IH_STAR_L               unfloored worst relres 1.556e-16
+      W1 FLOOR   eq#426{AU_IAD_L}             unfloored worst relres 1.547e-16
+      W1 FLOOR   AU_MAPU_HAT                  unfloored worst relres 1.533e-16
+      W1 FLOOR   eq#390{AU_WB_L}              unfloored worst relres 1.468e-16
+      W1 FLOOR   AU_P_IB_L                    unfloored worst relres 1.454e-16
+      W1 FLOOR   AU_CA_GAP                    unfloored worst relres 1.384e-16
+      W1 FLOOR   eq#387{AU_HH_OCOR_L}         unfloored worst relres 1.360e-16
+      W1 FLOOR   AU_PROD_TR                   unfloored worst relres 1.269e-16
+      W1 FLOOR   eq#436{AU_IAD_E_L}           unfloored worst relres 1.255e-16
+      W1 FLOOR   AU_PCM_AUD_L                 unfloored worst relres 1.211e-16
+      W1 FLOOR   AU_N_HAT                     unfloored worst relres 1.204e-16
+      W1 FLOOR   AU_N_LEVEL_AGG               unfloored worst relres 1.117e-16
+      W1 FLOOR   AU_G_O                       unfloored worst relres 1.109e-16
+      W1 FLOOR   AU_B_H                       unfloored worst relres 1.090e-16
+      W1 FLOOR   AU_IB_NM_HAT                 unfloored worst relres 1.084e-16
+      W1 FLOOR   AU_RP_K                      unfloored worst relres 1.077e-16
+      W1 FLOOR   PE_MCE_AU_N                  unfloored worst relres 1.035e-16
+      W1 FLOOR   AU_PI_Q_DW                   unfloored worst relres 1.009e-16
+      W1 FLOOR   AU_X_O                       unfloored worst relres 9.919e-17
+      W1 FLOOR   AU_IAD                       unfloored worst relres 9.479e-17
+      W1 FLOOR   PE_MCE_AU_IH                 unfloored worst relres 9.371e-17
+      W1 FLOOR   AU_YH_INC_AGG                unfloored worst relres 8.673e-17
+      W1 FLOOR   AU_YHAT_NM                   unfloored worst relres 8.333e-17
+      W1 FLOOR   AU_IAD_E                     unfloored worst relres 8.204e-17
+      W1 FLOOR   AU_K_DW_G                    unfloored worst relres 7.987e-17
+      W1 FLOOR   AU_YH_DIS_REP                unfloored worst relres 7.889e-17
+      W1 FLOOR   AU_I_DEP_GAP                 unfloored worst relres 6.051e-17
+      W1 FLOOR   AU_YHAT_NMK_GAP              unfloored worst relres 5.328e-17
+      W1 FLOOR   AU_EPS_NMK                   unfloored worst relres 5.328e-17
+      W1 FLOOR   AU_YHAT_NMK_DEM              unfloored worst relres 5.222e-17
+      W1 FLOOR   AU_BS_YHAT_NMK_GAP           unfloored worst relres 4.873e-17
+      W1 FLOOR   AU_DLN_PH                    unfloored worst relres 4.448e-17
+      W1 FLOOR   AU_DLN_KM                    unfloored worst relres 4.318e-17
+      W1 FLOOR   AU_VN_AG                     unfloored worst relres 4.124e-17
+      W1 FLOOR   PE_MCE_AU_PQ_NM              unfloored worst relres 4.034e-17
+      W1 FLOOR   PE_MCE_AU_HH_COR             unfloored worst relres 4.000e-17
+      W1 FLOOR   eq#409{AU_N}                 unfloored worst relres 3.671e-17
+      W1 FLOOR   AU_BLR_HAT                   unfloored worst relres 3.614e-17
+      W1 FLOOR   AU_IH_HAT                    unfloored worst relres 3.479e-17
+      W1 FLOOR   eq#393{AU_IB_M}              unfloored worst relres 3.459e-17
+      W1 FLOOR   AU_S_BBB_GAP                 unfloored worst relres 3.095e-17
+      W1 FLOOR   AU_B_F                       unfloored worst relres 2.916e-17
+      W1 FLOOR   AU_PI_M_NE                   unfloored worst relres 2.612e-17
+      W1 FLOOR   AU_N_LEVEL                   unfloored worst relres 2.602e-17
+      W1 FLOOR   AU_RKB_GAP                   unfloored worst relres 2.568e-17
+      W1 FLOOR   AU_PI_AU_TRAD                unfloored worst relres 2.519e-17
+      W1 FLOOR   AU_UC_TREND                  unfloored worst relres 2.319e-17
+      W1 FLOOR   AU_PV_I_UIP                  unfloored worst relres 2.214e-17
+      W1 FLOOR   AU_CG_K                      unfloored worst relres 2.195e-17
+      W1 FLOOR   AU_S_LB_GAP                  unfloored worst relres 2.177e-17
+      W1 FLOOR   eq#415{AU_W}                 unfloored worst relres 2.071e-17
+      W1 FLOOR   eq#429{AU_IG}                unfloored worst relres 1.875e-17
+      W1 FLOOR   AU_N                         unfloored worst relres 1.863e-17
+      W1 FLOOR   eq#403{AU_IH}                unfloored worst relres 1.790e-17
+      W1 FLOOR   PE_MCE_AU_IB_NM              unfloored worst relres 1.728e-17
+      W1 FLOOR   AU_IV_L                      unfloored worst relres 1.682e-17
+      W1 FLOOR   AU_I_COE_GAP                 unfloored worst relres 1.667e-17
+      W1 FLOOR   AU_LFP_GAP                   unfloored worst relres 1.278e-17
+      W1 FLOOR   eq#397{AU_IB_NM}             unfloored worst relres 1.135e-17
+      W1 FLOOR   AU_IHN_L                     unfloored worst relres 1.124e-17
+      W1 FLOOR   AU_W_G_RES                   unfloored worst relres 1.072e-17
+      W1 FLOOR   AU_PI_IB                     unfloored worst relres 1.035e-17
+      W1 FLOOR   AU_PI_IH                     unfloored worst relres 1.029e-17
+      W1 FLOOR   AU_IH                        unfloored worst relres 8.429e-18
+      W1 FLOOR   AU_PI_C                      unfloored worst relres 8.393e-18
+      W1 FLOOR   AU_W                         unfloored worst relres 8.327e-18
+      W1 FLOOR   AU_PV_ANCHOR_UIP             unfloored worst relres 5.551e-18
+      W1 FLOOR   AU_IH_TARGET                 unfloored worst relres 5.129e-18
+      W1 FLOOR   AU_B_G                       unfloored worst relres 4.939e-18
+      W1 FLOOR   AU_PV_ANCHOR_U               unfloored worst relres 4.328e-18
+      W1 FLOOR   AU_RER_PQ_GAP                unfloored worst relres 4.077e-18
+      W1 FLOOR   pe_i_gap                     unfloored worst relres 3.264e-18
+      W1 FLOOR   AU_BS_PI_GAP                 unfloored worst relres 3.251e-18
+      W1 FLOOR   AU_BS_YHAT_NM                unfloored worst relres 2.951e-18
+      W1 FLOOR   AU_TAU_G_RES                 unfloored worst relres 2.679e-18
+      W1 FLOOR   AU_NLEAF_M                   unfloored worst relres 2.544e-18
+      W1 FLOOR   pe_pq_hat                    unfloored worst relres 2.527e-18
+      W1 FLOOR   AU_IB_M                      unfloored worst relres 2.173e-18
+      W1 FLOOR   AU_PQ                        unfloored worst relres 2.164e-18
+      W1 FLOOR   pe_pi_gap                    unfloored worst relres 1.781e-18
+      W1 FLOOR   AU_XDD                       unfloored worst relres 1.686e-18
+      W1 FLOOR   AU_PROP_H_REAL_GAP           unfloored worst relres 1.498e-18
+      W1 FLOOR   pe_ocor                      unfloored worst relres 1.388e-18
+      W1 FLOOR   AU_RPM_NE_GAP                unfloored worst relres 1.300e-18
+      W1 FLOOR   AU_IB_NM                     unfloored worst relres 9.798e-19
+      W1 FLOOR   pe_ibhat                     unfloored worst relres 9.689e-19
+      W1 FLOOR   eq#433{AU_QNM_CYC}           unfloored worst relres 7.867e-19
+      W1 FLOOR   AU_X_RES_USE                 unfloored worst relres 7.376e-19
+      W1 FLOOR   AU_IG                        unfloored worst relres 7.296e-19
+      W1 FLOOR   pe_ih_hat                    unfloored worst relres 7.219e-19
+      W1 FLOOR   AU_UC_H_GAP                  unfloored worst relres 6.699e-19
+      W1 FLOOR   AU_PV_I                      unfloored worst relres 3.977e-19
+      W1 FLOOR   pe_n_hat                     unfloored worst relres 2.226e-19
+      W1 FLOOR   AU_WEALTH_GAP                unfloored worst relres 1.768e-19
+      W1 FLOOR   pe_c_tau                     unfloored worst relres 1.715e-19
+      W1 FLOOR   pe_yh                        unfloored worst relres 1.285e-19
+      W1 FLOOR   AU_PV_U                      unfloored worst relres 6.748e-20
+      W1 FLOOR   AU_BS_G_GAP                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_BS_S_GAP                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_BS_S_GAP_LAG              unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_BS_QM_GAP                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_BS_YHAT_DW_GAP            unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_BS_I_GAP_LAG              unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_BS_YHAT_US                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_I_GAP_LAG                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PITAR_EFF                 unfloored worst relres 0.000e+00
+      W1 FLOOR   pac_expectation_pac_mining   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_IB_M_O                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_CF_IBM_GAP                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_KM_L                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_YHAT_US                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PCOM_L                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PCOM_BAR                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DPCOM                     unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_CN_GAP                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PCOM_GAP                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L1                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L2                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L3                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L4                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L5                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L6                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L7                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L8                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L9                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L10                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L11                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L12                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L13                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L14                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_KM_L15                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_QNM_CYC                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PCM_F_L                   unfloored worst relres 0.000e+00
+      W1 FLOOR   pe_ibnm_o                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_IB_NM_O                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_IB1                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_IB_STAR_BAR           unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_IB_STAR_L                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_S_GAP_LAG                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PIBAR_US                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_IBAR                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_IBAR_US                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_USTP_GAP                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PI_US_GAP                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PI_US                     unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_I_US                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_S_BAR                     unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_S_COE_GAP                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_TP_GAP                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_FEER_L                    unfloored worst relres 0.000e+00
+      W1 FLOOR   pe_ih_o                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_IH_O                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_TAU_PROP_GAP              unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_TAU_STAMP_GAP             unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PH_EQ                     unfloored worst relres 0.000e+00
+      W1 FLOOR   pe_n_o                       unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_N_O                       unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_N1                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_N2                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_N3                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DPOP_BAR                  unfloored worst relres 0.000e+00
+      W1 FLOOR   pe_pq_o                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PI_AU_CORE                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_QM_GAP                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_NMK_TREND                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_TAU_F_GAP                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_TAU_N_GAP                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_B_N                       unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_W_N_GAP                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_REV_RES_GAP               unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_GOV_DEBT_RES              unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_YF_N                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DY_BAR_GAP                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_POT_TREND                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_NMK_RESID                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_NSTAR_L                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_ELS_L                     unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PROD_LAB                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_WDR_DD                    unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_WDR_CAP                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_YHAT_AG_GAP               unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_X_AG_CAP                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_X_AG_USE                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_QNM_ABS                   unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_IV_AG                     unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_IV_M                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_EPS_Q                     unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_H_STAR_GAP                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_LFP_STAR_GAP              unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_H_STAR                unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_USTAR_GAP                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_UBAR_EFF                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_NAIRU_REP                 unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_DLN_LFP_STAR              unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_YHAT_NONFARM              unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_NLEAF_AG                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_Q_M                       unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_Q_AG                      unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_PTREND_L                  unfloored worst relres 0.000e+00
+      W1 FLOOR   AU_N_AG                      unfloored worst relres 0.000e+00
+      W1 FLOOR   PE_MCE_AU_IB_M               unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#389                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#392                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#394                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#395{AU_PCOM_L}            unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#396{AU_IB_NM_O}           unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#398                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#401                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#402{AU_IH_O}              unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#404                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#406                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#408{AU_N_O}               unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#410                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#413                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#416                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#417{AU_PROD_LAB}          unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#420                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#421{AU_QM_GAP}            unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#423                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#425                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#428                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#430                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#432                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#434{AU_ELS_L}             unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#435                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#438{AU_I_GAP}             unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#439                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#440                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#441                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#442                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#443                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#444                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#445                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#446                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#447                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#448                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#449                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#450                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#451                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#452                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#453                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#454                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#455                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#456                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#457                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#458                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#459                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#460                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#461                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#462                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#463                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#464                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#465                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#466                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#467                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#468                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#469                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#470                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#471                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#472                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#473                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#474                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#475                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#476{AU_TR_H_REAL_GAP}     unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#477{AU_E_L}               unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#478{AU_HH_OCOR_L}         unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#479{AU_WB_L}              unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#480{AU_IB_NM_O}           unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#481{AU_YHAT_NM_DEM}       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#482{AU_IH_O}              unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#483{AU_N_O}               unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#484{AU_PQ_O}              unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#485{AU_RW_L}              unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#486                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#487                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#488                       unfloored worst relres 0.000e+00
+      W1 FLOOR   eq#489                       unfloored worst relres 0.000e+00
+
+      PER-HOST CLASSIFICATION MARGIN (trend-ON; OWN-RATE classifier since row 4b-M5: distance
+      1.000 IS the GAP wall 0.45*au_pi_ss/100 on |gObs - gOwn|, spread 0.30 IS the sustained-
+      drift wall on the trend half; < 1 / < 0.30 accept, and a margin NEAR its wall from EITHER
+      side is TOO CLOSE TO CALL — a coin-flip on the last digit, not a finding):
+      host       trend half    gObs        gOwn        distance  spread  typed p   nearest  dist(typ) reading
+      AU_HH_COR  AU_HH_OCOR_L  +5.4918e-03 +5.4832e-03     0.003   0.020   -0.0055 REAL         0.012 unambiguous
+      AU_IB_M    AU_IB_M_O     +5.5262e-03 +5.5262e-03     0.000   0.001   -0.0000 REAL         0.000 unambiguous
+      AU_IB_NM   AU_IB_NM_O    +5.5032e-03 +5.5262e-03     0.008   0.000   -0.0037 REAL         0.008 unambiguous
+      AU_IH      AU_IH_O       +5.5249e-03 +5.5262e-03     0.000   0.000   -0.0002 REAL         0.000 unambiguous
+      AU_N       AU_N_O        +3.7764e-03 +3.7762e-03     0.000   0.000   -0.2800 REAL         0.622 unambiguous
+      AU_PQ_NM   AU_PQ_O       +6.2504e-03 +6.2500e-03     0.000   0.000   +0.1159 REAL         0.258 unambiguous
+      B-C2 the TYPED classifier (pre-4b-M5, mode 'typed') on the same path, REPORTED not used:
+        AU_HH_COR  gObs +5.4918e-03 -> REAL    distance 0.012 p -0.00550
+        AU_IB_M    gObs +5.5262e-03 -> REAL    distance 0.000 p -0.00000
+        AU_IB_NM   gObs +5.5032e-03 -> REAL    distance 0.008 p -0.00367
+        AU_IH      gObs +5.5249e-03 -> REAL    distance 0.000 p -0.00021
+        AU_N       gObs +3.7764e-03 -> REAL    distance 0.622 p -0.27996
+        AU_PQ_NM   gObs +6.2504e-03 -> REAL    distance 0.258 p +0.11588
+      CONTROLS on the own-rate classifier (synthetic drifts; S2, S3, S5, S7 MUST come back REFUSES):
+        S1  the L22B profile (typed classifier REFUSED it) with a stationary gap half -> CLASSIFIES at own rate 1.5180e-02, dist 0.000, spread 0.025 : 1
+        S2  the same with the gap half drifting 5e-3/q -> REFUSES on the GAP wall (dist 1.778), spread still ok : 1
+        S3  the 2026-08-30 spiral profile (1.124e-2 -> 1.528e-3) -> REFUSES on the SPREAD wall (spread 0.958 vs 0.30), gap wall ok : 1
+        S4  spread wall edge: a trend half at spread 0.29 -> CLASSIFIES (expected CLASSIFIES) : 1
+        S5  spread wall edge: a trend half at spread 0.31 -> REFUSES (expected REFUSES) : 1
+        S6  gap wall edge: gap drift at 0.95 of the wall -> CLASSIFIES (expected CLASSIFIES), dist 0.950 : 1
+        S7  gap wall edge: gap drift at 1.05 of the wall -> REFUSES (expected REFUSES), dist 1.050 : 1
+        S8  the LIVE walls are the pinned GAPW = 0.45*au_pi_ss/100 = 2.8125e-03 and SPRW = 0.30 : 1
+        OWN-RATE CLASSIFIER SELFTEST : true
+      tightest margin: AU_IB_NM at distance 0.0082 (0.82 % of the wall)
+
+HISTORICAL SEED (trend-OFF, RAMPED at P64): relres 9.761e-15 (wall 1e-10) : true
+NEGATIVE CONTROL — the RETIRED trend-off PESTAR derivation (ruled 2026-08-31, the
+principal's trend-ON terminal-PE authorization; register §1.-225(3)) must show the
+disinflation spiral is STILL PRESENT — it is real, not fixed by accident.
+⭐ RE-POINTED at §1.-248: the test is now the DIRECT, CONTINUOUS one (is the drift
+parked between the two BGP rates?) and no longer the binary proxy (does pf_termpe
+throw?). pf_termpe's own 0.45 classifier is UNCHANGED — see the source comment.
+  CONTROLS on the band instrument (synthetic p; C-B1/C-B3 MUST come back ABSENT):
+    C-B1  synthetic p = 0.02 (converged to REAL) -> ABSENT, control FAILS : true
+    C-B2  synthetic p = 0.45 (pf_termpe's lower edge) -> PRESENT         : true
+    C-B3  synthetic p = 0.98 (converged to NOMINAL) -> ABSENT, control FAILS : true
+    C-B5  synthetic p = 0.55 (pf_termpe's upper edge) -> PRESENT         : true
+    C-B6  a mixed vector [0.02 0.4477 0.98 NaN] classifies elementwise, NaN ABSENT : true
+    C-B7  the LIVE band is the pinned [0.15, 0.85], not a caller's       : true
+          BAND INSTRUMENT SELFTEST                                       : true
+    C-B4  live p re-derived from gObs/gR/gN in the same row, worst |err| 0.000e+00 < 1e-12 : true
+  ROUTE: NEITHER
+  ⚖ R51: the PRE-NARROWING test (any 'pf_termpe REFUSED') WOULD have fired route 1 here,
+    and it carries no information about p -- the refusal is a GAP/SPREAD wall, not the 0.45
+    classifier. That is the mask R51 removes. ROUTE 2's own p-table decides below.
+  the trend-off drift position of every host, p = (gObs-gR)/(gN-gR),
+  against the PINNED band [0.15, 0.85] (derived from the CONVERGED hosts, not from
+  AU_PQ — pf_spiral_present's header carries the derivation):
+    host                   cls               p     margin dist(0.45)  spiral
+    AU_HH_COR              OWN         0.04758   -0.10242     0.0299  ABSENT
+    AU_IB_M                OWN        -0.00000   -0.15000     0.0000  ABSENT
+    AU_IB_NM               OWN         0.04460   -0.10540     0.0991  ABSENT
+    AU_IH                  OWN         0.00460   -0.14540     0.0102  ABSENT
+    AU_N                   OWN         0.00051   -0.14949     0.0011  ABSENT
+    AU_PQ_NM               OWN         1.00006   -0.15006     0.0001  ABSENT
+    ⇒ most deeply parked: AU_HH_COR at p = 0.04758, margin -0.1024 to the nearest band edge.
+    ⚠ WATCH THIS MARGIN. The control this replaced sat 0.0023 from its edge and
+    flipped on a 0.79 % move. The margin above is the same quantity for the new
+    band, and a shrinking one is the early warning that a re-read is due.
+  ⛔ THE CONTROL IS NOT SATISFIED — no host's drift is parked between the two BGP
+  rates, so on this path the disinflation spiral is ABSENT. This is the genuine
+  "healed silently" event the control exists to catch, and it must be ATTRIBUTED
+  before any P1-class result is trusted. Almost certainly a model change.
+  ⭐ AND THIS TIME IT IS NOT A KNIFE-EDGE READING: the closest host to the band is
+  AU_HH_COR at p = 0.04758, i.e. 0.1024 OUTSIDE it. The verdict this replaced could flip on a
+  0.79 % drift move; this one measures how far the drift actually is.
+  (it errored, but not on the classification: pf_termpe REFUSED (own-rate classifier, row 4b-M5): PE* must not be pinned by this route until understood. 2 host(s):
+host AU_HH_COR (target AU_HH_TARGET, trend half AU_HH_OCOR_L): SPREAD WALL: the trend half's drift is NOT SUSTAINED across windows 13-25 / 38-50 / 63-75 % [+5.2307e-04 +3.4766e-04 +2.6672e-04 ] (spread/|mean| 0.676, wall 0.30) — no constant terminal condition exists; a transient the window has not outlived or a spiral.
+  DRIFT PROFILE target [+4.0341e-04 +2.7533e-04 +2.5406e-04 +2.3161e-04 ] trend [+5.2307e-04 +3.4766e-04 +2.6672e-04 +2.2347e-04 ] (windows 13-25/38-50/63-75/87-99 %); late 75-95 % +2.5225e-04; tail 20q +1.4402e-04; typed p +0.04758
+host AU_IB_M (target AU_IB_M_O, trend half AU_IB_M_O): SPREAD WALL: the trend half's drift is NOT SUSTAINED across windows 13-25 / 38-50 / 63-75 % [-6.4255e-06 -1.7102e-10 -4.4771e-15 ] (spread/|mean| 3.000, wall 0.30) — no constant terminal condition exists; a transient the window has not outlived or a spiral.
+  DRIFT PROFILE target [-6.4255e-06 -1.7102e-10 -4.4771e-15 +0.0000e+00 ] trend [-6.4255e-06 -1.7102e-10 -4.4771e-15 +0.0000e+00 ] (windows 13-25/38-50/63-75/87-99 %); late 75-95 % +0.0000e+00; tail 20q +0.0000e+00; typed p -0.00000)
+  ⭐ R51 CONTROL (the state comparator, both directions): match -> disclosure : true ;
+    mismatch -> STOP : true. SEEN TO FAIL: make the comparator constant and one of these
+    two goes false. ⚠ It tests the COMPARATOR, not the wiring into allpass; the wiring is
+    exercised once, by hand, in row 11.4's verdict against a deliberately flipped pin.
+  ⚖ R51: STATE ABSENT MATCHES the pin (AU_HH_COR p = 0.043310, margin -0.106690) -- OPEN DISCLOSURE, not a
+    stop. Attribution: AU_PQ_TARGET's four-window spread is 0.11 here against the
+    1.51 the ANCHOR_DEFAULT decision was taken on; the spiral is measurably weaker.
+    Live: AU_HH_COR p = 0.04758, margin -0.1024. Ledger row 11.4 carries the consequence.
+  ⚡ STAGED ATTRIBUTION ROWS 1-5 AND THE ROW 1 == ROW 2 SELF-CHECK: SKIPPED (PF2_TIER=landing; the
+    pinned historical record -- run the default RECORD tier to reproduce it). No wall is skipped.
+
+LEG B the forward twin SOLVES from the twin's own history, 200 quarters:
+      converged = true   iterations = 3
+      absolute residual 5.457e-12 against a DERIVED wall of 2.375e-11, worst on AU_YEN @ Q194
+      ⚠ THE ASSERTION IS THE RELATIVE ONE. Worst residual relative to its own
+      equation's scale, over every equation and period = 1.342e-15 (wall 1e-10) : true
+        worst on AU_TBN_GDP @ Q6
+      An absolute wall on this model is not a correctness test: 1e-9 is 0.54 ULP of
+      the scale AU_COE is written on, so it was BELOW the double-precision floor
+      from T = 120 up and T = 120/140 passed on rounding luck (pf_phase3_report).
+      NEGATIVE CONTROL — the identical solve stopped at 3 Newton iterations:
+        converged false, absolute 5.960e+00, RELATIVE 1.631e-03 on AU_COE @ Q200
+        the relative wall FIRES on the control : true
+
+THE TERMINAL CONDITION, derived from the twin's own drift to a fixed point, ONCE, and
+held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition):
+  (PE_T-under-0 column is the row-4 RECORD: NaN under PF2_TIER=landing)
+  host         ec       g (/q)      g_tail      PE* terminal  PE_T under 0  (1-ec)*beta  half-life q
+  AU_HH_COR    0.2006   5.483e-03   5.514e-03   5.078e-03     NaN           0.7834       2.8
+  AU_IB_M      0.1269   5.526e-03   5.526e-03   4.858e-03     NaN           0.8556       4.4
+  AU_IB_NM     0.0960   5.526e-03   5.444e-03   4.650e-03     NaN           0.8859       5.7
+  AU_IH        0.5397   5.526e-03   5.523e-03   5.433e-03     NaN           0.4511       0.9
+  AU_N         0.5034   3.776e-03   3.949e-03   3.703e-03     NaN           0.4867       1.0
+  AU_PQ_NM     0.2577   6.250e-03   6.253e-03   5.910e-03     NaN           0.7275       2.2
+  ⭐ TERMINAL-CONDITION MODE: **OWN**.  `g` is the drift of each host's OWN TREND HALF (the
+  object its growth-neutrality term names) over the classifier's early window — row 4b-M5,
+  §1.-293. [superseded 2026-09-03] in mode STRUCTURAL/TYPED g was AU_ELS_L's trend, plus
+  au_pi_ss/100 for a host classified NOMINAL — a typed rate the path need not sustain.
+  `g_tail` is the OLD estimate, the mean drift over the path's LAST 20 quarters.
+  ⛔ WHERE THEY DIVERGE, g_tail IS THE CONTAMINATED ONE: it is measured on the part
+  of the path that has drifted furthest from balanced growth, so it pins PE* from the
+  very quantity PE* is supposed to anchor. That self-reference is what this replaces.
+  ⚠ §1.-80 pinned PE_{T+1} = 0. The fifth column is what that does, measured on the
+  otherwise identical row-4 solve (at its own historical horizon T = 80): every one
+  of the ten states is dragged toward zero by its own terminal quarter. Real, and
+  NOT why the 2T solve failed.
+  FIXED POINT. g is measured on a path that was itself solved under a terminal
+  condition, so ONE PASS IS NOT A DERIVATION — the first version of this probe did one
+  pass and its own self-consistency check came back at 3.4. The map is a contraction:
+    derived ONCE at T = 400, no shock, and then HELD FIXED at every horizon and in
+    both the shocked and unshocked run — because the terminal condition is a
+    property of the MODEL, not of where the solve was truncated.
+    2 iterations, moves 9.9e-01 1.8e-08   converged : true
+    contraction modulus ~NaN; tolerance 1e-04, measured relative to the size of the PE
+    path itself (a relative move on a host whose g is ~1e-5 is arithmetic noise, so
+    the scale is the path, not g)
+  ⚠⚠⚠ IS THERE AN ASYMPTOTIC DRIFT TO PIN TO AT ALL? mean dTARGET over four DISJOINT
+  20-quarter windows of the 2T no-shock path. A constant terminal condition exists
+  only if these agree:
+    host         Q52-100     Q152-200    Q252-300    Q348-396    spread/|mean|
+    AU_HH_COR    5.376e-03   5.509e-03   5.525e-03   5.522e-03   0.03
+    AU_IB_M      5.520e-03   5.526e-03   5.526e-03   5.526e-03   0.00
+    AU_IB_NM     5.316e-03   5.516e-03   5.526e-03   5.453e-03   0.04
+    AU_IH        5.519e-03   5.525e-03   5.526e-03   5.525e-03   0.00
+    AU_N         3.777e-03   3.776e-03   3.776e-03   3.812e-03   0.01
+    AU_PQ_NM     6.254e-03   6.250e-03   6.250e-03   6.251e-03   0.00
+  worst spread across windows, relative to the window mean = 0.04
+
+  ⭐ COMPONENT DECOMPOSITION -- which half of the price target loses its drift, and
+  is the loss NOMINAL or REAL? Same four windows, same statistic.
+    series           Q52-100     Q152-200    Q252-300    Q348-396    spread/|mean|
+    AU_PQ_TARGET     6.254e-03   6.250e-03   6.250e-03   6.251e-03   0.00   the failing target, for reference
+    AU_PQ_O          6.250e-03   6.250e-03   6.250e-03   6.250e-03   0.00   its TRENDING half  <- markup over nominal ULC
+    AU_PQ_HAT        3.586e-04   1.389e-05   1.651e-06   5.772e-05   3.31   its GAP half
+    AU_W             7.959e-03   7.998e-03   8.000e-03   8.007e-03   0.01   the NOMINAL wage that drives AU_PQ_O
+    AU_PROD_TR       1.625e-03   1.725e-03   1.745e-03   1.743e-03   0.07   trend productivity, the REAL half of the same markup
+    AU_PIBAR         -4.084e-04  -1.284e-05  -6.215e-07  1.639e-06   3.90   the inflation anchor
+    AU_HH_YPOT       5.409e-03   5.501e-03   5.520e-03   5.517e-03   0.02   a WORKING host driver (REAL potential output)
+    AU_ELS_L         5.526e-03   5.526e-03   5.526e-03   5.526e-03   0.00   a WORKING host driver (REAL effective labour supply)
+    AU_NSTAR_L       3.776e-03   3.776e-03   3.776e-03   3.776e-03   0.00   a WORKING host driver (REAL potential employment)
+    AU_PQ            6.431e-03   6.258e-03   6.251e-03   6.251e-03   0.03   REALIZED inflation (x100 = %/q) -- what feeds back at omega
+    AU_RW_L          -5.132e-05  -2.207e-06  -4.748e-07  4.762e-06   4.56   the REAL PRODUCT WAGE -- the price ECM error AND the wage drag
+    PE_MCE_AU_PQ     (not in the MCE model)
+
+  ⭐ IS THE NOMINAL ANCHOR HOLDING? LEVELS at the four window midpoints (%/q).
+    series                 Q76         Q176        Q276        Q392       
+    AU_PIBAR (the anchor)  0.6350      0.6254      0.6250      0.6250     
+    realized 100*dlog(AU_PQ) 0.6416      0.6257      0.6250      0.6250     
+    au_pi_ss (where it should sit) 0.6250      0.6250      0.6250      0.6250     
+  ⇒ anchor moves -0.0100 %/q over the horizon, against a FIXED au_pi_ss = 0.6250.
+
+  ⭐ THE NOMINAL BLOCK'S LEVELS -- is anything settling? (window midpoints)
+    series           Q76         Q176        Q276        Q392        settling?
+    AU_RW_L          0.00131     -0.00003    -0.00012    -0.00014    last/first step = 0.02   the real product wage (the ECM error AND the wage drag)
+    PE_MCE_AU_PQ     (absent)
+    AU_PIBAR         0.63503     0.62539     0.62502     0.62500     last/first step = 0.00   the anchor
+  ⭑ last/first step << 1 means the level is CONVERGING; ~1 means a near-unit root and the
+  400-quarter window is nowhere near long enough to pin a terminal condition.
+  ⭑ READ IT THIS WAY: a stable REAL driver beside a decaying NOMINAL one localises the
+  terminal-condition failure to the twin's nominal anchor rather than to the dd form or
+  to the MCE transform. The opposite pattern falsifies that reading.
+  ⚠ A spread of order 1 or more means the target has NO asymptotic drift, so NO
+  constant terminal condition is correct — which is §1.-72's "no balanced growth
+  path", seen from the forward side. It is not a defect of the transform: production's
+  REGIME==1 recursion is the SAME form (au_pac.mod:2125 and its five siblings), and it
+  works there because production's targets are GAP-SPACE objects whose changes are
+  mean-zero. ECB-MC gets to the same place by its growth-neutrality correction, which
+  loads the trending target ONLY AT LAG so the present-value operator runs on a
+  BOUNDED GAP by construction (wp3119 App E). The twin is in dd/LEVELS and has
+  neither device.
+    ⚠⚠ MEASURED AND RECORDED RATHER THAN QUIETLY FIXED: deriving this PER RUN — a
+    separate fixed point for the T and the 2T solve — took LEG C from 4.977e-03 to
+    5.054e-02. A terminal condition read off each run's own tail is horizon-dependent
+    by construction, so it ADDS to the very thing LEG C is measuring.
+
+LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 200 vs 400, compared
+      over the first 100 quarters — the window a parity exercise would report:
+      worst relative difference in the consumption IRF = 1.188e-04 (wall 1e-3) : true
+      ⚠ WHERE the two horizons disagree is the evidence about WHY. Worst at Q100 of
+      the 100-quarter window; profile of |IRF(2T)-IRF(T)|, every 5th quarter:
+        Q5 6.13e-07  Q10 9.57e-07  Q15 1.23e-06  Q20 1.53e-06  Q25 1.89e-06  Q30 2.34e-06  Q35 2.90e-06  Q40 3.61e-06  Q45 4.50e-06  Q50 5.60e-06  Q55 6.98e-06  Q60 8.71e-06  Q65 1.09e-05  Q70 1.36e-05  Q75 1.69e-05  Q80 2.11e-05  Q85 2.63e-05  Q90 3.28e-05  Q95 4.09e-05  Q100 5.10e-05  
+      A terminal wedge decays BACKWARD at (1-ec)*beta and would be concentrated
+      late. A profile that grows steadily from the FIRST quarters is truncation of
+      the FORWARD SUMS THEMSELVES: at AU_G's ec = 0.0284 the sum needs ~141
+      quarters to decay to 1e-3. §1.-85 raised T to 200 exactly so that sum FITS:
+      even the window's edge (Q100) keeps 100 quarters of horizon beyond it.
+      §1.-84(6)'s "the required horizon and the usable horizon are almost the same
+      number" was true AT T = 80 and is what this raise removes.
+      REPORT-ONLY context: over the 40-quarter parity window the same read is 8.413e-06
+
+THE HORIZON LADDER (REPORT-ONLY since §1.-87): SKIPPED (PF2_TIER=landing). LEG C above is the wall.
+
+REPORT-ONLY — THE LADDER CONTINUED BEYOND T = 160 (no wall; scored against the
+pre-registered prediction from the blip attribution, pf_blip_report.txt):
+  SKIPPED (PF2_TIER=landing; report-only)
+
+WHAT THE FORWARD REGIME CHANGES (100bp eps_i, consumption, twin only):
+  backward (h-vector, the twin's R0)  peak -0.629860 % @Q14
+  forward  (m=1 MCE, this probe)      peak -0.429144 % @Q12
+  ratio forward/backward              0.6813
+  ⚠ Horizon-independent to 1.2e-04 relative over the reported window (LEG C).
+  ⚠ REPORTED, NOT WALLED. R6: a PF path certifies EXISTENCE only, never
+  uniqueness, and no pin or battery item may cite it where a stochastic object
+  exists.
+
+PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime

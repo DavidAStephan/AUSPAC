@@ -44,7 +44,7 @@ AU_WDR_CAP = au_rho_wdrcap*AU_WDR_CAP(-1)+AU_WDR_DD*(1-au_rho_wdrcap);
 AU_QN_NM_L = AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM)-AU_ELS_L-au_ces_kl0_nm)))+au_kappa_xq*(AU_WDR_DD*(1-au_chi_wdrcap)+AU_WDR_CAP*au_chi_wdrcap);
 
 [name='AU_K_DW_G']
-AU_K_DW_G = AU_K_DW_G(-1)*(1-au_delta_h-AU_G_QNM/100)+(au_delta_h+AU_G_QNM/100)*(diff(log(AU_IH))-AU_G_QNM/100);
+AU_K_DW_G = (1-au_delta_h-AU_G_QNM/100)*(AU_K_DW_G(-1)+AU_G_QNM(-1)/100-AU_G_QNM/100)+(au_delta_h+AU_G_QNM/100)*(diff(log(AU_IH))-AU_G_QNM/100);
 
 [name='AU_K_DW_USE']
 AU_K_DW_USE = AU_K_DW_G+au_chi_csup*(AU_YHAT_DW_GAP-AU_YHAT_DW_GAP(-1));
@@ -72,9 +72,6 @@ AU_Q_NM_DEM_L = AU_Q_NM_DEM_L(-1)+au_w_c*(au_m_cnr*(AU_DLN_C-AU_G_QNM/100)+AU_K_
 
 [name='AU_QNM_ABS']
 AU_QNM_ABS = au_rho_abs*AU_QNM_ABS(-1)+(1-au_rho_abs)*(AU_QNM_CYC+au_xres_leff*(AU_ELS_L-AU_QM_TREND-au_qm_els0));
-
-[name='AU_YHAT_NM_DEM']
-AU_YHAT_NM_DEM = AU_Q_NM_DEM_L+au_yhat_nmdem_const-AU_QN_NM_L*au_w_qn_nm-AU_QNM_ABS*au_kappa_mqc+au_w_qn_nm*AU_EPS_Q;
 
 [name='AU_YHAT_NMK_GAP']
 AU_YHAT_NMK_GAP = au_rho_nmk*AU_YHAT_NMK_GAP(-1)+au_beta_nmk_xed*AU_YHAT_US/100+AU_YHAT_NM_DEM(-1)*au_beta_nmk_c+res_AU_YHAT_NMK_GAP;

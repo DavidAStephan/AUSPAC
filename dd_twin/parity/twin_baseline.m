@@ -336,6 +336,7 @@ end
 % it is ecm_j * D_j, since the host reads ecm_j*(T(-1) - log X(-1)) -- and carries NOTHING on the cyclical/nominal hosts, so the
 % labour market, prices, the policy rate and the exchange rate are the PURE model and must close on their own.
 nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the end of the function
+mup = 0;       % ROW IG2 (register 1.-539): MUP, the market-potential steady-state scalar -- READ inside the rebase block, applied with the AU_SD block below
 if strcmp(res_carry, 'rebase')
     % {residual, host, target, mode, ecm/const}. mode 'T': the add-factor sits on the TARGET's own residual and equals D_j, so EVERY
     % reader of the target sees the structural level (AU_TB_GAP is DEFINED from AU_X_GAP and AU_M_O - log(AU_M): a HOST add-factor
@@ -394,12 +395,14 @@ if strcmp(res_carry, 'rebase')
         th = regexp(ctx, 'model_md5=([0-9a-f]+)', 'tokens', 'once');
         assert(~isempty(ty) && ~isempty(tn) && ~isempty(th), 'twin_baseline rebase: %s is malformed', calf);
         yup = str2double(ty{1}); nadd = str2double(tn{1});
+        tm = regexp(ctx, '(?m)^MUP=([-+0-9.eE]+)', 'tokens', 'once'); if ~isempty(tm), mup = str2double(tm{1}); end   % ROW IG2: absent on a pre-IG2 file -> 0
         % ROW N1.6h (register §1.-501): TWIN_REBASE_SET=ref selects the legs-OFF pair -- the MCE variant's baseline (its employment target is
         % REFERENCED, so its no-shock path is the au_nlive = 0 model). Set by pf_exhibit_setup around ITS call; R0 and HY use the default pair.
         if strcmp(getenv('TWIN_REBASE_SET'), 'ref')
             tyr = regexp(ctx, 'YUP_REF=([-+0-9.eE]+)', 'tokens', 'once'); tnr = regexp(ctx, 'NADD_REF=([-+0-9.eE]+)', 'tokens', 'once');
             assert(~isempty(tyr) && ~isempty(tnr), 'twin_baseline rebase: TWIN_REBASE_SET=ref but %s carries no YUP_REF/NADD_REF -- re-run unconditional_close.m', calf);
             yup = str2double(tyr{1}); nadd = str2double(tnr{1});
+            tmr = regexp(ctx, '(?m)^MUP_REF=([-+0-9.eE]+)', 'tokens', 'once'); if ~isempty(tmr), mup = str2double(tmr{1}); end
         end
         mdc = java.security.MessageDigest.getInstance('MD5'); fidm = fopen(fullfile(root, 'model', 'consumption_joint.mod'), 'r');
         mdc.update(fread(fidm, Inf, '*uint8')); fclose(fidm); hnow = sprintf('%02x', typecast(mdc.digest(), 'uint8'));
@@ -408,6 +411,8 @@ if strcmp(res_carry, 'rebase')
     end
     if ~isempty(getenv('TWIN_REBASE_YUP')),  yup  = str2double(getenv('TWIN_REBASE_YUP'));  calsrc = 'environment'; end
     if ~isempty(getenv('TWIN_REBASE_NADD')), nadd = str2double(getenv('TWIN_REBASE_NADD')); calsrc = 'environment'; end
+    if ~isempty(getenv('TWIN_REBASE_MUP')),  mup  = str2double(getenv('TWIN_REBASE_MUP'));  calsrc = 'environment'; end
+    assert(isfinite(mup), 'twin_baseline rebase: TWIN_REBASE_MUP / MUP must be numeric');
     if strcmp(getenv('TWIN_REBASE_SET'), 'ref'), calsrc = [calsrc ' -- the REF (legs-OFF, MCE) pair']; end
     fprintf('twin_baseline rebase: scalars from %s\n', calsrc);
     assert(isfinite(yup) && isfinite(nadd), 'twin_baseline rebase: TWIN_REBASE_YUP / TWIN_REBASE_NADD must be numeric');
@@ -903,6 +908,24 @@ else
         assert(~isempty(j), 'twin_baseline ROW N1.0: %s is not an exogenous of the joint model', rn{1});
         X0(:, j) = 0;
     end
+end
+
+% ⭐ ROW IG2 (register 1.-539): THE DISCREPANCY IS ZERO ON THE PROJECTION, IN EVERY res_carry MODE. AU_SD is exogenous (history = the ABS
+% discrepancy) and market GVA is the demand residual, so AU_SD = 0 makes GDP(E) = sum GVA + TLS exact. The LAUNCH discrepancy moves into the
+% market LEVEL: AU_QADJ_NM rises by log((Q_NM + SD)/Q_NM) at launch, so the GAP (market GVA against its potential) does not jump. MUP (rebase
+% mode only, READ from rebase_calibration.txt, calibrated by unconditional_close.m) re-bases market potential so the no-shock market gap
+% ENDS closed -- measured need: the rebase removes the launch output gap from the demand targets but not the market's own level (§1.-538).
+% No assert on a model that still carries AU_SD as endogenous: the sector probe's ENFORCED discrepancy wall (Check SEC S5) is the guard.
+jsd = find(strcmp(exon, 'AU_SD'), 1);
+if ~isempty(jsd)
+    jqn = find(strcmp(exon, 'AU_QADJ_NM'), 1); assert(~isempty(jqn), 'twin_baseline ROW IG2: AU_QADJ_NM is not an exogenous of the joint model');
+    sdl = dbase_full{'AU_SD'}(last).data; qnl = dbase_full{'AU_Q_NM'}(last).data;
+    assert(isfinite(sdl) && isfinite(qnl) && qnl > 0 && qnl + sdl > 0, 'twin_baseline ROW IG2: no finite launch AU_SD / AU_Q_NM');
+    X0(:, jsd) = 0;
+    X0(:, jqn) = X0(:, jqn) + log((qnl + sdl)/qnl) + mup;
+    fprintf('twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch %.4f $bn into the market level, AU_QADJ_NM %+.6f) and MUP %+.6f\n', sdl, log((qnl + sdl)/qnl), mup);
+elseif mup ~= 0
+    error('twin_baseline ROW IG2: a MUP is set but AU_SD is not an exogenous of this model -- the calibration belongs to an IG2 model');
 end
 
 innov0 = dseries(X0, last+1, exon);

@@ -1,0 +1,14 @@
+W1 SCALE-FLOOR SELF-TEST (pf_relres_field.m), wall 1e-10
+
+C1  NBT1 reproduced WITHOUT the floor: relres 2.6000e-03 (NBT1 printed 2.600e-03) FAILS the wall : PASS
+C2  NBT1 numbers WITH the floor (sfloor = 5.8580e-01): relres 2.9805e-10 STILL FAILS : PASS
+    (its absolute residual was 2.98x its own stopping rule; W1 does not excuse that)
+C3  near-zero identity (scale 6.715e-08) at absolute 4.366e-11 inside the stopping rule 9.809e-11:
+    unfloored 6.5015e-04 FAILS, floored 4.4510e-11 PASSES, floor reported binding on eq 1 with raw 6.5015e-04 : PASS
+C4  unit-scale equation, residual 1e-3: floored relres 1.0000e-03 FAILS : PASS
+C5  large equation (scale 2e4), relres 8.622e-07: floored == unfloored (8.6220e-07), FAILS, floor binds nowhere : PASS
+C6  near-zero equation at 2 x dynatol.f: floored relres 2.0000e-10 FAILS : PASS
+C7  all-zero variables, sfloor 0: scale -> 1 as before, relres 5.0000e-11 : PASS
+C8  two equations: floored worst on eq 2 (5.000e-11), raw worst on eq 1 (6.501e-04), floor binds on eq 1 only : PASS
+
+W1 FLOOR SELF-TEST: PASS

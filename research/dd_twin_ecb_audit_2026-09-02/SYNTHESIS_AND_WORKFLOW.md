@@ -1228,3 +1228,25 @@ stale claims. The principal's industry question is answered in `research/dd_form
 production's, and three gaps remain — the energy absorption index is exogenous here, the GDP aggregation direction is reversed (which severs
 three sector-to-GDP edges), and mining capacity omits its labour-supply leg.
 Named here so Check O S1 resolves the row ids; nothing above is edited: **MI6**, **MI7**, **MI8**.
+
+## ADDENDUM A31 (2026-09-23) — THE INDUSTRY / GDP(E) MODULE: GOALS QA'd, WORKFLOW IG0–IG7 (register §1.-525)
+
+The principal stated eight goals for the industry and GDP(E) module. The QA finds the design coherent once market non-mining GVA is read as
+the demand residual, finds two goals that contradict production as ported (ownership of dwellings carries a labour leg; the price FOC would
+re-open row 11.14), finds the exact IO mapping already in the repo and unrouted, and finds the largest gap to be a GDP(I) account neither model
+has. Eight rows are scoped in dependency order; the first is an instrument (the three-account wall) that fails today.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **IG0**, **IG1**, **IG2**, **IG3**, **IG4**, **IG5**, **IG6**, **IG7**.
+
+## ADDENDUM A32 (2026-09-23) — ROW W1 WITHDRAWN AND ROW IG0's DISCREPANCY ACCOUNT (register §1.-529, §1.-530)
+
+W1 (a residual scale floor in the PF correctness probe) was built and withdrawn on its own measurement: every small-scale equation already
+converges relatively on today's harness, so the floor could only weaken the wall. IG0 builds the discrepancy account the principal's invariant
+is scored on, and corrects the tax coefficients it names: the bridge's tax_* rows are basic-price (intermediate taxes only); purchasers'-price
+tlsp_* rows are added, derived from ABS 5209 Tables 4 and 5 and closing GDP - GVA exactly.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **W1**.
+
+## ADDENDUM A33 (2026-09-23) — ROW IG1s: THE CAPITAL-STATE SEAM (register §1.-533)
+
+The two smoothed capital-growth states carried a history state measured against 0.75 %/q into a projection that de-drifts at 0.5526, dropping
+their smoothed growth at the launch; the lagged state is now re-expressed on the current rate, which leaves history unchanged.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **IG1s**.

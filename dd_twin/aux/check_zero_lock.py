@@ -89,9 +89,11 @@ LOCK = [
          why='the non-market sibling. The twin does not carry it: the leg is DROPPED from '
              'AU_Q_NMK_DEM_L and disclosed at supply.mod:734-735 / fiscal.m:623-644. Guarded on '
              'production alone, so the drop stays a zero-content drop.'),
-    dict(twin='au_kappa_mqc', block='supply', prod='kappa_mqc', value=0.0,
+    dict(twin='au_kappa_mqc', block='supply', prod='kappa_mqc', value=0.0, live=False,
          why='mining-capacity absorption into the market gap. RETIRED in production '
-             '(au_pac.mod:1364); makes AU_QNM_ABS inert in AU_YHAT_NM_DEM.'),
+             '(au_pac.mod:1364); makes AU_QNM_ABS inert in AU_YHAT_NM_DEM. ROW IG2 (register 1.-539): live=False -- the '
+             'joint model derives the gap from market GVA and no longer compiles the accumulator form that reads it, so S1 is N/A; '
+             'S2 still asserts every .mod assignment (supply.mod keeps it at 0 in the history law).'),
     dict(twin='au_b_xres', block='supply', prod='b_xres', value=0.0,
          why='the AU_S_GAP leg of AU_X_RES_USE. supply.m:111 asserts production\'s side only.'),
     dict(twin='au_chi_wdrcap', block='supply', prod='chi_wdrcap', value=1.0,
@@ -170,6 +172,9 @@ def main():
 
     print('S1 LIVE VALUE (simulation/estimation/<block>/parameter-values.inc)')
     for e in LOCK:
+        if e['twin'] is not None and not e.get('live', True):
+            print('  %-16s %s' % (e['twin'], '-- not compiled into the joint model (ROW IG2), S1 N/A; S2 below still binds'))
+            continue
         if e['twin'] is None:
             print('  %-16s %s' % (e['twin'] or '(absent)', '-- twin carries no counterpart, S1 N/A'))
             continue

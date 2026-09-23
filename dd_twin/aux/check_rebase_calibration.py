@@ -44,5 +44,16 @@ if not fails and re.search(r'^\s*au_nlive\s*$', open(mod, encoding='utf-8').read
 if fails:
     for f in fails: print('  ! ' + f)
     print('CHECK RC: FAIL (%d finding(s)) -- re-run dd_twin/probes/unconditional_close.m' % len(fails)); sys.exit(1)
+# ROW IG2 (register 1.-539): S5 -- a model whose market GVA is the demand residual (AU_SD declared in varexo) carries a CONVERGED MUP: the
+# terminal market demand gap is part of goal 1, at the same 0.01 bar as the other two.
+_vx = re.search(r'^varexo\s*$(.*?)^;?\s*$', open(mod, encoding='utf-8').read(), re.M | re.S)
+if _vx and re.search(r'^\s*AU_SD\s*$', _vx.group(1), re.M):
+    _mu, _mg = get('MUP'), get('terminal_YHAT_NM_DEM_x100')
+    if _mu is None or _mg is None:
+        print('  ! S5 the model carries market GVA as the demand residual but the calibration has no MUP / terminal market gap -- re-run unconditional_close.m')
+        print('CHECK RC: FAIL'); sys.exit(1)
+    if abs(float(_mg)) > 0.01:
+        print('  ! S5 NOT CONVERGED: terminal market demand gap x100 %s (bar 0.01)' % _mg); print('CHECK RC: FAIL'); sys.exit(1)
+    print('  S5 PASS: MUP %s, terminal market demand gap x100 %s' % (_mu, _mg))
 print('CHECK RC: PASS -- calibration fresh (model %s, %s): YUP %s, NADD %s; terminal AU_Y_GAP %s %%, AU_U_GAP %s pp'
       % (vals['model_md5'][:12], vals['stamp'], vals['YUP'], vals['NADD'], vals['terminal_Y_GAP_pct'], vals['terminal_U_GAP_pp']))

@@ -565,6 +565,64 @@ for ci = 1:numel(carve_name)
         'whole leak, so A_m is on the wrong basis'], kk, content.(sprintf('tax_%s', kk))));
 end
 
+% ---- PURCHASERS'-PRICE NET PRODUCT TAXES per final-demand leg (ROW IG0, register 1.-529) -----------
+% ⚠ WHY: every tax_* row above is a BASIC-PRICE object -- the net product taxes on INTERMEDIATE inputs that the
+% domestic chain behind $1 of basic-price final demand pays (their sum is Table 5's intermediate P3, 34128 AUD m
+% in 2021-22). It EXCLUDES the net taxes levied on the final product itself (GST on household consumption, excise,
+% stamp duty on new dwellings: Table 5's final-use P3, 134545 AUD m). The national-accounts GDP(E) the twin carries
+% is at PURCHASERS' prices, where GDP - GVA = ALL net product taxes (168673 = 6.29 % of GDP). The principal's
+% invariant (register 1.-527: GDP(E) - sum GVA - TLS = 0, TLS IO-weighted on final demand) is therefore only
+% satisfiable with tlsp_*: (direct final-use taxes on the leg + chain taxes) / the leg's purchasers'-price spend.
+% DIRECT taxes by leg are Table 4's product x use 'Net Taxes on Products' columns, carved by the SAME product and
+% institutional axes as the imp_/tax_ legs above (ih = IOIG 3001 bought by private + public corporations; gi = the
+% general-government column; ibx = the rest of GFCF). CHAIN taxes are computed here in AUD m, not from the rounded
+% csv rows: chain(D) = sum(D) - sum(B*D) - sum(A_m*L*D), the basic-price leak net of imports, domestic slice only.
+t4 = readcell(XLSX, 'Sheet', 'Table 4');
+T4C = struct('c', 7, 'g', 11, 'priv', 15, 'pubc', 19, 'ggov', 23, 'inv', 27, 'x', 31, 'fd', 35);
+for f4 = fieldnames(T4C)'
+    h4 = cell2str(t4{1, T4C.(f4{1})});
+    assert(contains(lower(h4), 'net tax'), 'build_io_bridge IG0: Table 4 column %d is "%s", not a net-taxes column -- the sheet moved', T4C.(f4{1}), h4);
+end
+for r = 1:115
+    assert(round(numcell(t4{r+1, 1})) == codes(r), 'build_io_bridge IG0: Table 4 row %d is product %g, not %d', r+1, numcell(t4{r+1, 1}), codes(r));
+end
+t4col = @(c) cellfun(@numcell, t4(2:116, c));
+dir4 = struct('c', sum(t4col(T4C.c)), 'g', sum(t4col(T4C.g)), 'ggov', sum(t4col(T4C.ggov)), 'inv', sum(t4col(T4C.inv)), 'x', sum(t4col(T4C.x)));
+pp4 = t4col(T4C.priv); pc4 = t4col(T4C.pubc);
+dir4.ih  = pp4(resid_pos+1) + pc4(resid_pos+1);
+dir4.ibx = sum(pp4) + sum(pc4) - dir4.ih;
+dir4.gi  = dir4.ggov;
+assert(abs(sum(t4col(T4C.fd)) - (dir4.c + dir4.g + dir4.ibx + dir4.ih + dir4.gi + dir4.inv + dir4.x)) < 1e-6*sum(abs(t4col(T4C.fd))), ...
+    'build_io_bridge IG0: Table 4''s final-use net-tax column is not the sum of its seven legs');
+chainamt = @(D) sum(D) - sum(B * D) - sum(A_m * (L * D));
+tlsp_leg = {'c', D_C, M_C; 'g', D_G, M_G; 'ibx', D_Ibx, M_Ibx; 'ih', D_Iih_only, M_Iih_only; 'gi', D_GI, M_GI; 'inv', D_INV, M_INV; 'x', D_X, M_X};
+tlsp = struct(); tl_dir = 0; tl_chain = 0;
+for li = 1:size(tlsp_leg, 1)
+    kk = tlsp_leg{li, 1}; Dk = tlsp_leg{li, 2}; Mk = tlsp_leg{li, 3};
+    ch = chainamt(Dk); dr = dir4.(kk); basic = sum(Dk) + sum(Mk);
+    tlsp.(kk) = (dr + ch) / (basic + dr);           % per $ of PURCHASERS'-price spend on the leg
+    tlsp.(['spend_' kk]) = basic + dr;
+    tl_dir = tl_dir + dr; tl_chain = tl_chain + ch;
+end
+p3row = find_label_row(t5, 'P3');
+p3_int = numcell(t5{p3row, COL_INTERMED}); p3_fd = numcell(t5{p3row, COL_TFD}); p3_tot = numcell(t5{p3row, COL_TOTUSE});
+gdp_pub = numcell(t5{find_label_row(t5, 'GDP'), COL_TOTUSE});   % Table 5's own published GDP (purchasers' prices)
+assert(abs(p3_int + p3_fd - p3_tot) < 1e-6*p3_tot, 'build_io_bridge IG0: Table 5''s P3 row does not add (intermediate + final ~= total)');
+% FALSIFIERS, not prints: the chain taxes of the seven legs must add to Table 5's INTERMEDIATE P3, their direct taxes
+% to its FINAL-USE P3, and the whole to GDP - GVA. A partition that double-counts or drops a leg cannot pass all three.
+assert(abs(tl_chain - p3_int) < 1e-6*p3_tot, 'build_io_bridge IG0: chain taxes %.3f ~= Table 5 intermediate P3 %.3f', tl_chain, p3_int);
+assert(abs(tl_dir - p3_fd) < 1e-6*p3_tot, 'build_io_bridge IG0: direct taxes %.3f ~= Table 5 final-use P3 %.3f', tl_dir, p3_fd);
+% ⚠ gdp_e above is the BASIC-price closure (final demand at basic prices - imports), so gdp_e - GVA is the chain slice only (the
+% 'tax_wedge ~0.8 %' row). MEASURED on the first run of this block: gdp_e + direct taxes = 2666175.0 against Table 5's GDP 2680025.0, a gap of
+% EXACTLY 13850.0 = Table 2's P6 (imports) entry in the inventories/exports final-use columns, which imports_total counts and the final-use
+% columns do not. That is a property of the pre-existing gdp_e/tax_wedge rows, not of tlsp_*; it is PRINTED, not asserted away, and the
+% closure the tlsp_* rows need is asserted against Table 5's OWN GDP and GVA instead:
+assert(abs(gdp_pub - total_va - p3_tot) < 1e-6*gdp_pub, 'build_io_bridge IG0: Table 5''s GDP - GVA %.1f ~= its own P3 total %.1f', gdp_pub - total_va, p3_tot);
+fprintf('build_io_bridge IG0: DISCLOSED basis gap of the pre-existing gdp_e row: gdp_e + direct taxes - Table 5 GDP = %.1f AUD m\n', gdp_e + tl_dir - gdp_pub);
+assert(abs(tl_dir + tl_chain - (gdp_pub - total_va)) < 1e-6*p3_tot, 'build_io_bridge IG0: total net product taxes %.3f ~= GDP - GVA %.3f', tl_dir + tl_chain, gdp_pub - total_va);
+fprintf('build_io_bridge IG0: purchasers''-price net product taxes: direct %.1f + chain %.1f = %.1f AUD m = GDP - GVA (%.4f %% of GDP)\n', ...
+        tl_dir, tl_chain, tl_dir + tl_chain, 100*(tl_dir + tl_chain)/gdp_pub);
+
 % ---- THE THREE-FRAME RECONCILIATION for consumption (register 1.-6's owed s_c item) ---------
 % The register asks for omega_pc (price frame) to be reconciled against 1-m_c-n_c (quantity
 % frame) and w_nm_m (raw basis). All three are now computable side by side, and the point of
@@ -735,6 +793,11 @@ for ci = 1:numel(carve_name)
     kk = carve_name{ci};
     w(sprintf('imp_%s,%.6f,nominal_basic_price,IMPORT content per $ of the %s carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg', kk, content.(sprintf('imp_%s',kk)), kk));
     w(sprintf('tax_%s,%.6f,nominal_basic_price,NET-PRODUCT-TAX content per $ of the %s carved leg = leak_%s - imp_%s', kk, content.(sprintf('tax_%s',kk)), kk, kk, kk));
+end
+% PURCHASERS'-PRICE NET PRODUCT TAXES (ROW IG0, register 1.-529): the tax content the twin's AU_TLS reads. NOT tax_*.
+for li = 1:size(tlsp_leg, 1)
+    kk = tlsp_leg{li, 1};
+    w(sprintf('tlsp_%s,%.6f,nominal_purchasers_price,NET-PRODUCT-TAX content per $ of PURCHASERS''-price %s: direct taxes on the final product (Table 4) + taxes on intermediates in its domestic chain; the seven legs add to GDP - GVA exactly (asserted). tax_%s is the chain part only, per $ of BASIC-price spend', kk, tlsp.(kk), kk, kk));
 end
 % THE THREE-FRAME RECONCILIATION for consumption -- register 1.-6's owed s_c item, discharged.
 % Emitted together and in nesting order so that no reader can substitute one for another

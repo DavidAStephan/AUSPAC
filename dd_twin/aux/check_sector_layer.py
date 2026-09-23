@@ -39,6 +39,11 @@ for ln in (s3.group(1).splitlines() if s3 else []):
         if nm == 'mining' and parts[2].split(): mining_tot = float(parts[2].split()[-1])
 if not s3: F.append('S3/S4 the nominal-share block is ABSENT from the report')
 elif mining_tot is None or mining_tot <= 0: F.append('S4 the mining nominal share is not higher at the last horizon after a permanent terms-of-trade rise (%s)' % mining_tot)
+# ROW IG2 (register 1.-539): S5 -- THE DISCREPANCY WALL, ENFORCED. The probe reads AU_SD back through AU_Q_WEDGE - AU_TLS on the no-shock path and on
+# every leak arm; an absent line is a FAILURE, never a pass (an incomplete artefact is not a measurement).
+s5 = re.search(r'^DISCREPANCY WALL \(S5, ENFORCED since ROW IG2\): .*? = ' + num + r' against 1e-12 : (PASS|FAIL)$', t, re.M)
+if not s5: F.append('S5 the ENFORCED discrepancy wall line is ABSENT from the report')
+elif s5.group(2) != 'PASS' or float(s5.group(1)) >= 1e-12: F.append('S5 DISCREPANCY WALL: max |AU_SD|/AU_YER = %s (wall 1e-12)' % s5.group(1))
 if F:
     for f in F: print('  ! ' + f)
     print('CHECK SEC: FAIL (%d finding(s))' % len(F)); sys.exit(1)

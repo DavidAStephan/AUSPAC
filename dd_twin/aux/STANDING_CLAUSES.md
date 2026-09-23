@@ -495,3 +495,38 @@ GROUND: the disconnect is MCE's labour block's and predates the row (§1.-516: M
 arm); the FEER exposes it as a sign. ⛔ STATED PLAINLY: under clause 3′ as written this is a D3 KILL; R80 substitutes a pinned OPEN row for the
 kill on this one cell only. Reverting the FEER is the three `apply_N4_2*.py` files' edits undone (six files, listed in the spec) and a rebuild.
 N4.3 owns the MCE labour response to permanent demand shocks; no other stage may cite R80.
+
+# v17 — 2026-09-23, R77–R79 RATIFIED, R80 RETIRED AS SPENT (register §1.-523)
+The principal's instruction of 2026-09-23 ("implement your recommendation for ruling r77-r80") converts the recommendation of the close-out
+workflow (§4) into rulings. **R77, R78 and R79 are no longer PROVISIONAL: they are the principal's rulings**, on the record below. **R80 is
+RETIRED, not ratified**, because the ground it exempted no longer exists.
+
+## R77 — RATIFIED. R59's lead-lobe clause reaches sign-only rows.
+The controls (C19/C20, `check_three_regime.py --selftest`) stand; the stated limit stands (it reads a sign, not an integral; D2′ is the
+magnitude wall where a band exists).
+
+## R78 — RATIFIED. Every absent feature carries a final ground; `DEFERRED` is ratcheted at 0.
+Including the twelve OUT-OF-CHARTER reporting rows with no dd-form consumer — the group flagged as the one most open to overturning. Ratified
+as they stand; each note keeps its recipe, so re-opening one is a one-row edit of `coverage_map_pin.txt` and a Check C run.
+
+## R79 — RATIFIED, WITH ITS COST ON THE RECORD. ECB-MC's wage-slack form is the base model's; the CES real-wage leg is the default.
+The year-ended CPI response to a 100 bp tightening is about −0.055 pp: inside the class band at its weak edge, **below the RBA comparator
+(−0.10…−0.25)**. Comparators warn and do not block (CLAUDE.md, 2026-08-18); the principal accepts the number with this line beside it. The
+control `DD_TWIN_WAGE_SLACK=pv DD_TWIN_NLEG=ygap` still rebuilds the prior form.
+
+## R80 — RETIRED (SPENT). No cell is exempted by it.
+R80 pinned `MCE eps_wdr/unemployment_rate_pp` OPEN so that N4.2 (the FEER) could land past a D3 kill. Row N4.3 (§1.-519) found the lost
+sign was a stale string in the MCE builder, not a labour-block pathology; fixing the object REGAINED the sign on L115B, and the cell is no
+longer in `three_regime_pin.txt`'s `D3_OPEN`. N4.2 therefore stands on D3 PASS. ⛔ R80 may not be cited for any other cell; a future D3 kill
+is a kill.
+
+# v18 — 2026-09-23, R81: ONE LR3 ROW PINNED OPEN AT IG2's LANDING (register §1.-541) — THE PRINCIPAL's RULING
+
+## R81 — `LR3/eps_pibar_au/MCE/AU_NFA_GDP` is pinned OPEN, owner Phase N2; it is not scored as ROW IG2's D0 kill
+PRINCIPAL RULING, 2026-09-23, on the question put to them with the numbers: "Pin OPEN, owner N2". Battery L119B (ROW IG2, market GVA the exact
+demand residual): the MCE row reads **−0.0516** % of GDP at Q200 against R76's ±0.05 stock-ratio band, **3 % over**. It read **−0.0406** on L116B,
+81 % of the band already spent. R0 (+0.0225) and HY (−0.0308) pass. The arm, the temporary `eps_pibar_au` shock, already carries eight open LR3
+rows owned by Phase N2, the slow forward-regime mode (§1.-462, R68). GROUND: a floor-marginal tip of a pre-existing slow mode, not a new mode.
+⛔ STATED PLAINLY: under ROW IG2's own spec this is a D0 KILL, and R72 does NOT cover it (no other regime fails the row). R81 substitutes a pinned
+OPEN row for the kill on this ONE cell only; it may not be cited for any other cell, and a future D0 kill is a kill. The row stays in `lr_pin.txt`
+with both numbers until Phase N2 owns it. Reverting ROW IG2 is the pre-build snapshot restored and a rebuild.

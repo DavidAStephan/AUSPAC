@@ -1,0 +1,18 @@
+ig1_fixedweight_diag | T=200 | R0 no-shock, the live model and its calibration
+CONTROL: max |reproduced - model diff(AU_Q_NM_DEM_L)| over Q1..Q200 = 5.836e-11 : PASS
+
+expenditure shares (% of GDP) vs the fixed weights:
+  c   fixed 0.5500 | actual Q1 0.5129 Q200 0.5182
+  ib  fixed 0.1300 | actual Q1 0.1482 Q200 0.1322
+  ih  fixed 0.0600 | actual Q1 0.0533 Q200 0.0525
+  gc  fixed 0.2000 | actual Q1 0.2300 Q200 0.2317
+  gi  fixed 0.0400 | actual Q1 0.0382 Q200 0.0397
+  x   fixed 0.2500 | actual Q1 0.2501 Q200 0.2394
+  m   fixed 0.2300 | actual Q1 0.2370 Q200 0.2193
+
+cumulated (actual-share minus fixed-share) accumulator, and the market-VA change it implies, at Q1 / Q20 / Q40 / Q100 / Q200:
+  accumulator (GDP log points x100)   -0.0099  -0.0409  -0.1309  -0.1313  -0.1165
+  market VA, % of GDP                  -0.0093  -0.0383  -0.1228  -0.1231  -0.1091
+  discrepancy AU_SD, % of GDP          +0.2841  +0.4853  +0.4130  +0.6848  +0.9354   (drift +0.6513 pp Q1->Q200)
+  => the fixed-weight term accounts for -15 % of the SD drift (a POSITIVE market-VA change closes a positive drift)
+DONE

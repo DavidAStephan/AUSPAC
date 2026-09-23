@@ -402,6 +402,18 @@ iQAB = find(strcmp(M_.endo_names, 'AU_QNM_ABS'), 1);
 iEPQ = find(strcmp(M_.endo_names, 'AU_EPS_Q'), 1);
 w7   = {};
 rec7 = zeros(1, T);
+% ⭐ ROW IG2 (register 1.-539): since IG2 the gap is DERIVED from market GVA, the exact demand residual, not built from the accumulator:
+% the gap = au_w_qn_nm times (log market GVA less market potential less the market add-factor).
+% The add-factor AU_QADJ_NM is a varexo, identical in both runs, so its deviation
+% is zero and the gap's deviation is the DEMAND half (the residual) less the POTENTIAL half. The accumulator is a REPORTING object on this
+% model and au_kappa_mqc is no longer compiled; the accumulator split below runs only on a pre-IG2 model.
+ig2_7 = ismember('AU_SD', M_.exo_names);
+iQNM7 = find(strcmp(M_.endo_names, 'AU_Q_NM'), 1);
+dlg7 = @(i) log(ooP.endo_simul(i, S.mlP+(1:T))) - log(ooC.endo_simul(i, S.mlP+(1:T)));
+if ig2_7
+    t7 = pv_('au_w_qn_nm')*dlg7(iQNM7);    w7(end+1,:) = {'au_w_qn_nm*log(AU_Q_NM) (DEMAND)', t7}; rec7 = rec7 + t7;
+    t7 = -pv_('au_w_qn_nm')*dev(iQNL);     w7(end+1,:) = {'- au_w_qn_nm*AU_QN_NM_L (POTL)', t7};  rec7 = rec7 + t7;
+else
 if ~isempty(iQDM)
     t7 = dev(iQDM);                          w7(end+1,:) = {'AU_Q_NM_DEM_L (DEMAND)', t7};      rec7 = rec7 + t7;
 end
@@ -414,6 +426,7 @@ end
 if ~isempty(iEPQ)
     t7 = pv_('au_w_qn_nm')*dev(iEPQ);        w7(end+1,:) = {'+ au_w_qn_nm*AU_EPS_Q', t7};       rec7 = rec7 + t7;
 end
+end   % ROW IG2: pre-IG2 accumulator split
 if ~isempty(iYND), w7(end+1,:) = {'= AU_YHAT_NM_DEM (the gap)', dev(iYND)}; end
 for k7 = 1:size(w7,1)
     v7 = w7{k7,2};
@@ -426,7 +439,8 @@ end
 frep('    FLOWS -- a LEVEL deviation can only grow while its FLOW deviation is NON-ZERO:\n');
 frep('    %-32s %-13s %-13s %-13s %s\n', 'flow', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
 f7 = {};
-if ~isempty(iQDM), f7(end+1,:) = {'d(AU_Q_NM_DEM_L)', diff(dev(iQDM))}; end
+if ig2_7, f7(end+1,:) = {'au_w_qn_nm*d(log AU_Q_NM)', pv_('au_w_qn_nm')*diff(dlg7(iQNM7))};   % ROW IG2: the residual's flow
+elseif ~isempty(iQDM), f7(end+1,:) = {'d(AU_Q_NM_DEM_L)', diff(dev(iQDM))}; end
 if ~isempty(iQNL), f7(end+1,:) = {'au_w_qn_nm*d(AU_QN_NM_L)', pv_('au_w_qn_nm')*diff(dev(iQNL))}; end
 if ~isempty(iYND), f7(end+1,:) = {'d(AU_YHAT_NM_DEM)', diff(dev(iYND))}; end
 for k7 = 1:size(f7,1)
@@ -440,9 +454,13 @@ end
 if ~isempty(iYND)
     r7ok = max(abs(dev(iYND) - rec7));
     bad7 = zeros(1, T);
+    if ig2_7   % ROW IG2: the same negative control on the new identity -- au_w_qn_nm forced to 1.0 on both halves
+        bad7 = dlg7(iQNM7) - 1.0*dev(iQNL);
+    else
     if ~isempty(iQDM), bad7 = bad7 + dev(iQDM); end
     if ~isempty(iQNL), bad7 = bad7 - 1.0*dev(iQNL); end
     if ~isempty(iEPQ), bad7 = bad7 + pv_('au_w_qn_nm')*dev(iEPQ); end
+    end
     r7bad = max(abs(dev(iYND) - bad7));
     frep('    CONTROL (the identity itself): max |dev(AU_YHAT_NM_DEM) - sum of terms| = %.3e\n', r7ok);
     frep('    NEGATIVE CONTROL (au_w_qn_nm forced to 1.0): residual = %.3e -- MUST be >> the\n', r7bad);

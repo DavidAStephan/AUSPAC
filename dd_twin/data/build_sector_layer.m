@@ -108,6 +108,37 @@ iN = find(isfinite(nmkt) & isfinite(agg), 1, 'last');
 fprintf('build_sector_layer M3/M4 at %s: employment (m)  mining %.3f | non-market %.3f | farm %.3f | market (residual) %.3f | total %.3f ; gap: host %+.5f, four-sector composite %+.5f\n', ...
         char(dbase.dates(iN)), dbase.AU_N_M.data(iN), dbase.AU_N_NMK.data(iN), dbase.AU_N_AG.data(iN), nmkt(iN), dbase.AU_N.data(iN), dbase.AU_N_LEVEL.data(iN), agg(iN));
 assert(all(nmkt(isfinite(nmkt)) > 0), 'build_sector_layer M3: residual market employment is not positive somewhere');
+% ===================================================================================== ROW IG0 (register 1.-529): THE DISCREPANCY ACCOUNT
+% (a) the identities block's PARAMETER FILES, GENERATED from the bridge (never typed): aggregate() reads simulation/identities/parameters.inc
+%     and parameter-values.inc like any cherrypicked block's. pilot_gate WALL 13 asserts the compiled values equal tls_weights().
+tw = tls_weights();
+TP = {'au_tlsp_c', tw.c; 'au_tlsp_ibx', tw.ibx; 'au_tlsp_ih', tw.ih; 'au_tlsp_gc', tw.gc; 'au_tlsp_gi', tw.gi; 'au_tlsp_x', tw.x; 'au_tlsp_inv', tw.inv};
+idd = fullfile(root, 'simulation', 'identities');
+fp = fopen(fullfile(idd, 'parameters.inc'), 'w'); fprintf(fp, 'parameters %s ;\n', strjoin(TP(:, 1)', ' ')); fclose(fp);
+fv = fopen(fullfile(idd, 'parameter-values.inc'), 'w'); for k = 1:size(TP, 1), fprintf(fv, '%s = %.16g;\n', TP{k, 1}, TP{k, 2}); end; fclose(fv);
+% (b) the histories, by the SAME formulas as simulation/identities/model.inc (all residual-free; law = history, trap 2)
+ivl = g('AU_IV_L'); ygdp = g('AU_YER');
+dem = tw.c*g('AU_HH_COR') + tw.ibx*g('AU_IB') + tw.ih*g('AU_IH') + tw.gc*g('AU_G') + tw.gi*g('AU_IG') + tw.x*g('AU_X') + tw.inv*ivl;
+qtls = col('q_tls'); xr = qtls ./ dem;
+dbase.AU_XR_TLS = dseries(xr, d0, 'AU_XR_TLS');
+tls = xr .* dem; sd = wedge - tls;
+dbase.AU_TLS = dseries(tls, d0, 'AU_TLS'); dbase.AU_SD = dseries(sd, d0, 'AU_SD'); dbase.AU_SD_GDP = dseries(100*sd ./ ygdp, d0, 'AU_SD_GDP');
+tlsn = xr .* (tw.c*EN(:, 1) + tw.ibx*EN(:, 2) + tw.ih*EN(:, 3) + tw.gc*EN(:, 4) + tw.gi*EN(:, 5) + tw.x*EN(:, 6) + tw.inv*ivl .* (yen ./ ygdp));
+dbase.AU_TLS_N = dseries(tlsn, d0, 'AU_TLS_N'); dbase.AU_SD_N = dseries(yen - gvan - tlsn, d0, 'AU_SD_N');
+wg = g('AU_W'); cm = wg .* dbase.AU_N_M.data; cn = wg .* dbase.AU_N_NMK.data; ca = wg .* dbase.AU_N_AG.data; ck = wg .* nmkt;
+dbase.AU_COE_M = dseries(cm, d0, 'AU_COE_M'); dbase.AU_COE_NMK = dseries(cn, d0, 'AU_COE_NMK'); dbase.AU_COE_AG = dseries(ca, d0, 'AU_COE_AG'); dbase.AU_COE_MKT = dseries(ck, d0, 'AU_COE_MKT');
+gm = VN(:, 1) - cm; gnm = VN(:, 2) - ck; gnk = VN(:, 3) - cn; gag = VN(:, 5) - ca;
+dbase.AU_GOS_M = dseries(gm, d0, 'AU_GOS_M'); dbase.AU_GOS_NM = dseries(gnm, d0, 'AU_GOS_NM'); dbase.AU_GOS_NMK = dseries(gnk, d0, 'AU_GOS_NMK'); dbase.AU_GOS_AG = dseries(gag, d0, 'AU_GOS_AG');
+gdpi = cm + cn + ca + ck + gm + gnm + gnk + VN(:, 4) + gag + tlsn; dbase.AU_GDPI_N = dseries(gdpi, d0, 'AU_GDPI_N');
+iT = find(isfinite(sd) & isfinite(tlsn), 1, 'last'); okT = isfinite(tls) & isfinite(ygdp);
+assert(sum(okT) >= 100, 'build_sector_layer IG0: only %d finite quarters of AU_TLS', sum(okT));
+assert(all(tls(okT) ./ ygdp(okT) > 0.03 & tls(okT) ./ ygdp(okT) < 0.10), 'build_sector_layer IG0: taxes less subsidies outside 3..10 %% of GDP somewhere -- units or the wrong column');
+assert(max(abs(tls(okT) - qtls(okT))) < 1e-9*max(qtls(okT)), 'build_sector_layer IG0: the AU_TLS law does not reproduce the ABS series it was inverted from');
+assert(max(abs(yen(iT) - gdpi(iT) - (yen(iT) - gvan(iT) - tlsn(iT)))) < 1e-9*yen(iT), 'build_sector_layer IG0: GDP(I) + SD_N ~= GDP(E) -- the income account does not close');
+fprintf(['build_sector_layer IG0 at %s: TLS %.3f %% of GDP (tax ratio AU_XR_TLS %.4f; IO weights c %.4f ibx %.4f ih %.4f gc %.4f gi %.4f x %.4f inv %.4f)\n' ...
+         '  discrepancy AU_SD %.3f $bn = %.3f %% of GDP (history range %.2f .. %.2f %%); nominal SD_N %.3f %% of GDP(E); GOS share of nominal GVA %.3f\n'], ...
+        char(dbase.dates(iT)), 100*tls(iT)/ygdp(iT), xr(iT), tw.c, tw.ibx, tw.ih, tw.gc, tw.gi, tw.x, tw.inv, sd(iT), 100*sd(iT)/ygdp(iT), ...
+        100*min(sd(okT)./ygdp(okT)), 100*max(sd(okT)./ygdp(okT)), 100*(yen(iT) - gvan(iT) - tlsn(iT))/yen(iT), (gm(iT) + gnm(iT) + gnk(iT) + VN(iT, 4) + gag(iT))/gvan(iT));
 dbase.save(fullfile(here, 'dbase_updated'), 'mat');
 fprintf('build_sector_layer: M1 (sector levels + wedge), M2 (the exact nominal layer) and M3/M4 (sector employment + the composite gap) written to dbase_updated\n');
 

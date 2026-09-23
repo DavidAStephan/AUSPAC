@@ -1106,7 +1106,10 @@ model;
   // production's rate (0.75, what the data actually did) and the projection must de-drift at the
   // twin's own BGP (~0.553, what the trends are extended at). AU_G_QNM carries exactly that split.
   [name='AU_K_DW_G']
-  AU_K_DW_G = (1 - au_delta_h - AU_G_QNM/100)*AU_K_DW_G(-1)
+  // ROW IG1s (register 1.-533): the lagged state is re-expressed on the CURRENT de-drift rate. The added term is zero whenever AU_G_QNM is
+  // constant (all history at 0.75, every projection quarter after the first), so history is unchanged; at the launch seam it keeps the
+  // smoothed growth (state + rate) continuous instead of dropping it by 0.197 pp/q, which AU_KDW_L then accumulated into the stock level.
+  AU_K_DW_G = (1 - au_delta_h - AU_G_QNM/100)*(AU_K_DW_G(-1) + AU_G_QNM(-1)/100 - AU_G_QNM/100)
             + (au_delta_h + AU_G_QNM/100)*(diff(log(AU_IH)) - AU_G_QNM/100);
 
   // [B] ...and its utilisation form (au_pac.mod:2527). ⭑ THE LOOP CLOSES HERE.
@@ -1221,6 +1224,8 @@ model;
   // w_qn_nm*g_y/100, and g_qnm = g_y — so what is left is a CONSTANT, which supply.m fixes
   // by zero-meaning the gap on history. That is production's SS = 0, arrived at by
   // normalisation rather than by construction, and it is disclosed rather than absorbed.
+  // ROW IG2 (register 1.-539): this equation is the demand gap's HISTORY LAW and is NO LONGER CHERRYPICKED. The joint model
+  // derives the gap from market GVA, the exact demand residual, in simulation/identities/model.inc; on history the two agree exactly.
   [name='AU_YHAT_NM_DEM']
   // ⛔ M5 STEP D, D7 — THE `+ w_qn_nm*eps_q` TERM RESTORED. I DROPPED IT AT M5 STEP B+C
   // (committed 00289825) and found it while scoping STEP D; recorded against my own step

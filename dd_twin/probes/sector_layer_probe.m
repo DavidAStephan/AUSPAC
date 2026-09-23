@@ -78,4 +78,40 @@ if ~isempty(pr)
         fprintf(fid,'%-12s %12.5f %12.5f %12.5f | %+9.4f\n', pr{k}, x0([1 100 T]), dv);
     end
 end
+% ---- (D) ROW IG0 (register 1.-529): THE DISCREPANCY WALL-IN-WAITING AND THE LEAK REPORT
+if has('AU_TLS')   % ROW IG2 (register 1.-539): since IG2 the discrepancy is set by the baseline (ABS history, 0 on the projection), so this probe recomputes it as the wedge less taxes -- a future edit that re-opened a leak shows here
+    sd0 = G(sim0,'AU_Q_WEDGE') - G(sim0,'AU_TLS'); tl0 = G(sim0,'AU_TLS'); sdmax = max(abs(sd0./yer));
+    fprintf(fid,'\n=== (D) ROW IG0: THE STATISTICAL DISCREPANCY AU_SD = GDP(E) - sum GVA - IO-weighted TLS (the principal''s invariant: 0 in any simulation) ===\n');
+    fprintf(fid,'no-shock, %% of GDP at Q1 / Q20 / Q100 / Q%d:  TLS %8.3f %8.3f %8.3f %8.3f | SD %8.4f %8.4f %8.4f %8.4f\n', T, 100*tl0(DQ)./yer(DQ), 100*sd0(DQ)./yer(DQ));
+    wsd = max(abs(sd0./yer));
+    fprintf(fid,'DISCREPANCY no-shock: max |AU_SD|/AU_YER on the no-shock path = %.3e against 1e-12 : %s\n', wsd, ternary(wsd < 1e-12, 'PASS', 'FAIL'));
+    fprintf(fid,'DISCREPANCY DRIFT: the SD share moves %+.4f pp of GDP from Q1 to Q%d (the wedge share moves %+.4f; TLS takes the rest)\n', 100*(sd0(T)/yer(T) - sd0(1)/yer(1)), T, 100*(w(T)/yer(T) - w(1)/yer(1)));
+    if has('AU_GDPI_N') && has('AU_SD_N')
+        gi0 = G(sim0,'AU_GDPI_N'); yn0 = G(sim0,'AU_YEN'); sn0 = G(sim0,'AU_SD_N');
+        fprintf(fid,'INCOME ACCOUNT (identity by construction): max |AU_YEN - AU_GDPI_N - AU_SD_N| = %.3e $bn; nominal SD_N at Q1 / Q%d = %.3f / %.3f %% of GDP(E) (REPORT: a price-side object)\n', ...
+                max(abs(yn0 - gi0 - sn0)), T, 100*sn0(1)/yn0(1), 100*sn0(T)/yn0(T));
+    end
+    fprintf(fid,'LEAK REPORT: a +1 %% TEMPORARY sector gap (one-quarter +0.01 on its residual). Per $ of the shocked sector''s GVA change dQ:\n');
+    fprintf(fid,'  delivered to GDP dY/dQ | into the discrepancy dSD/dQ | into taxes dTLS/dQ | other sectors dQo/dQ   and the u-gap change (pp)\n');
+    ARM = {'res_AU_YHAT_AG_GAP','AU_Q_AG','farm'; 'res_AU_YHAT_DW_GAP','AU_Q_DW','dwellings'; 'res_AU_YHAT_NMK_GAP','AU_Q_NMK','non-market'};
+    for k = 1:size(ARM,1)
+        j = find(strcmp(exonB, ARM{k,1}), 1);
+        if isempty(j), fprintf(fid,'LEAK %-11s ABSENT (%s is not an exogenous)\n', ARM{k,3}, ARM{k,1}); continue, end
+        X3 = innov0B.data; X3(1,j) = X3(1,j) + 0.01; s3 = simul_backward_model(initB, T, dseries(X3, lastB+1, exonB));
+        dq = G(s3,ARM{k,2}) - G(sim0,ARM{k,2}); dy = G(s3,'AU_YER') - yer; dsd = (G(s3,'AU_Q_WEDGE') - G(s3,'AU_TLS')) - sd0; sdmax = max(sdmax, max(abs((G(s3,'AU_Q_WEDGE') - G(s3,'AU_TLS'))./G(s3,'AU_YER')))); dtl = G(s3,'AU_TLS') - tl0;
+        dall = zeros(T,1); for kk = 1:size(SEC,1), dall = dall + G(s3,SEC{kk,1}) - G(sim0,SEC{kk,1}); end
+        du = G(s3,'AU_U_GAP') - G(sim0,'AU_U_GAP');
+        for q = [1 4 20]
+            if abs(dq(q)) >= 0.01*max(abs(dq)), r = [dy(q) dsd(q) dtl(q) dall(q)-dq(q)]/dq(q); else, r = NaN(1,4); end   % NaN once the gap has decayed below 1 % of its own peak: a ratio over a vanishing dQ is noise, not a leak
+            fprintf(fid,'LEAK %-11s Q%-2d dQ %+9.5f $bn | GDP %+8.4f | SD %+8.4f | TLS %+8.4f | other %+8.4f | u-gap %+8.5f\n', ARM{k,3}, q, dq(q), r, du(q));
+        end
+        fprintf(fid,'LEAK %-11s max |dSD|/AU_YER over the path = %.3e (inside the ENFORCED wall below)\n', ARM{k,3}, max(abs(dsd./yer)));
+    end
+    fprintf(fid,'DISCREPANCY WALL (S5, ENFORCED since ROW IG2): max |AU_SD|/AU_YER over the no-shock path and every leak arm = %.3e against 1e-12 : %s\n', sdmax, ternary(sdmax < 1e-12, 'PASS', 'FAIL'));
+    fprintf(fid,'  mining is NOT an arm here: the mining gap AU_QM_GAP has no own residual (its drivers are AU_PCOM_L, AU_PCOM_BAR and AU_YHAT_US); row IG3 builds its delivery and its arm\n');
+end
 fprintf(fid,'\nSECTOR LAYER PROBE: DONE\n'); fprintf('sector_layer_probe -> %s\n', rep);
+
+function s = ternary(c, a, b)
+if c, s = a; else, s = b; end
+end

@@ -83,3 +83,7 @@ Spec `ROW_N4_2_FEER_SPEC.md`; apply scripts `apply_N4_2.py`, `_2b.py`, `_2c.py` 
 `dd_twin/blocks/feer_theta.m` (new), plus pins/records. World demand +1 % permanent, R0 at Q200: output gap +0.095 → +0.012, u-gap −0.035 →
 −0.009, rate +0.090 → +0.024. D2′ PASS; three class signs regained; ONE lost in MCE's labour block (row N4.3, pinned OPEN under R80 — under
 clause 3′ as written a kill; the principal may revert: undo the three scripts' edits and rebuild). Nothing committed.
+
+## 8. 2026-09-23 — the principal's ruling on §4's provisional rulings (register §1.-523, standing clauses v17)
+R77, R78, R79 **RATIFIED** as they stand (R79 with the CPI-response cost on the record). R80 **RETIRED AS SPENT**: N4.3 (§1.-519) removed its
+ground by regaining the sign it exempted. Nothing in §4's "to overturn" column was exercised.

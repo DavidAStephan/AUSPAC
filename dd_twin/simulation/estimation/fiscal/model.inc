@@ -11,7 +11,7 @@ AU_QN_G_TARGET = AU_QN_G_TARGET(-1)+diff(AU_YSTAR_L)+(au_g_g-au_g_y)/100;
 diff(log(AU_IG)) = au_g_g/100+au_rho_ig*(diff(log(AU_IG(-1)))-au_g_g/100)+au_b_ig*(AU_QN_G_TARGET(-1)+au_ig_tar_const-log(AU_IG(-1)))+res_AU_IG;
 
 [name='AU_K_G_G']
-AU_K_G_G = (1-au_delta_k_g-AU_G_QNM/100)*AU_K_G_G(-1)+(au_delta_k_g+AU_G_QNM/100)*(diff(log(AU_IG))-AU_G_QNM/100);
+AU_K_G_G = (1-au_delta_k_g-AU_G_QNM/100)*(AU_K_G_G(-1)+AU_G_QNM(-1)/100-AU_G_QNM/100)+(au_delta_k_g+AU_G_QNM/100)*(diff(log(AU_IG))-AU_G_QNM/100);
 
 [name='AU_K_G_L']
 AU_K_G_L = AU_G_QNM/100+AU_K_G_G+AU_K_G_L(-1);

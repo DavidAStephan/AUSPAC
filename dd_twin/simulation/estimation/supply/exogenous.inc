@@ -53,7 +53,6 @@ varexo
 	AU_QM_TREND
 	AU_QNM_ABS
 	AU_QNM_CYC
-	AU_QN_NM_L
 	AU_Q_AG
 	AU_Q_DIV_L
 	AU_Q_M

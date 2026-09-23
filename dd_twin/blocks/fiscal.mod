@@ -371,7 +371,8 @@ model;
   // build_dbase.m:1186-1187 builds this history at production's rate; the projection needs the
   // twin's. Measured breach when a constant tried to do both: -1.3008e-04.
   [name='AU_K_G_G']
-  AU_K_G_G = (1 - au_delta_k_g - AU_G_QNM/100)*AU_K_G_G(-1)
+  // ROW IG1s (register 1.-533): the SAME seam fix as AU_K_DW_G in supply.mod -- the lagged state re-expressed on the current de-drift rate
+  AU_K_G_G = (1 - au_delta_k_g - AU_G_QNM/100)*(AU_K_G_G(-1) + AU_G_QNM(-1)/100 - AU_G_QNM/100)
            + (au_delta_k_g + AU_G_QNM/100)*(diff(log(AU_IG)) - AU_G_QNM/100);
 
   // [F4] ...and its level (au_pac.mod:2431), trending I(1) at g_y.
