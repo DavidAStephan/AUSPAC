@@ -8,7 +8,7 @@ dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 % STAGE M4 (register 1.-512): AU_N_LEVEL_AGG is a foreign read of AU_U_GAP, behind the switch au_nsec. Its history is written by
 % data/build_sector_layer.m AFTER every block, so on a COLD build it does not exist yet: a ZERO placeholder keeps this block's database
 % complete (at au_nsec = 0 the term is multiplied by zero; twin_baseline re-inverts every residual from the FINAL database anyway).
-for ph34 = {'AU_NLEAF_M',0; 'AU_NLEAF_NMK',0; 'AU_NLEAF_AG',0; 'AU_NADJ_M',0; 'AU_NADJ_NMK',0; 'AU_NADJ_AG',0; 'AU_Q_M',1; 'AU_Q_NMK',1; 'AU_Q_AG',1}'
+for ph34 = {'AU_NMKS',0; 'AU_NLEAF_M',0; 'AU_NLEAF_NMK',0; 'AU_NLEAF_AG',0; 'AU_NADJ_M',0; 'AU_NADJ_NMK',0; 'AU_NADJ_AG',0; 'AU_Q_M',1; 'AU_Q_NMK',1; 'AU_Q_AG',1}'
     if ~any(strcmp(dbase.name, ph34{1})), dbase.(ph34{1}) = dseries(ph34{2}*ones(dbase.nobs, 1), dbase.dates(1), ph34{1}); end   % COLD-BUILD placeholders; build_sector_layer.m overwrites every one
 end
 
@@ -1243,7 +1243,7 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      'AU_D_IAD_E', ...
      ... % ---- STAGES M3/M4: the three employment leaves + the four-sector gap. RULE 15.
      'AU_NLEAF_M', 'AU_NLEAF_NMK', 'AU_NLEAF_AG', ...   % ROW IG5: AU_N_LEVEL_AGG RETIRED
-     'AU_DWS'}, false);   % ROW IGDW (register 1.-552): RULE 15, the name in the list in the same edit
+     'AU_DWS', 'AU_NMKS'}, false);   % ROW IG6: RULE 15   % ROW IGDW (register 1.-552): RULE 15, the name in the list in the same edit
                                                                % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one

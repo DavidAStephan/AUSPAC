@@ -1,5 +1,5 @@
 dd-form LR NEUTRALITY PROBE -- Phase N0 (research/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.
-run stamp: 2026-09-24 07:11:05 | consumption_joint.mod a6d6c1f53503 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
+run stamp: 2026-09-24 08:08:20 | consumption_joint.mod 145788d3b5ad | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
 R70 (register §1.-468): T=200 is the ONLY scoreable horizon; this run is AT the scoreable horizon
 row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T-40 | dev@T | verdict
 verdict: PASS = inside tol at T AND SETTLED (|dev@T - dev@T-40| <= tol). MOVING = inside the band but still
@@ -13,11 +13,11 @@ ARMS (1):
   (LR4 size = (1-0.93)*(1-0.3)*0.25, read from the compiled model)
 
 R0 solved (15 s)
-MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 2.461e-15 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
-MCE solved (72 s)
+MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 2.209e-15 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
+MCE solved (66 s)
 HY MODEL BUILT HERE: mode=hybrid fin.on=1
-HY NO-SHOCK REFERENCE at T=200: ok 1 relres 1.432e-15 : true
-HY solved (111 s)
+HY NO-SHOCK REFERENCE at T=200: ok 1 relres 1.336e-15 : true
+HY solved (105 s)
 
 ================================================================================
 LR2  eps_eff_bar  (labour-augmenting efficiency +1 %)
@@ -60,7 +60,7 @@ LR2  eps_eff_bar  (labour-augmenting efficiency +1 %)
   LRROW | LR2 | eps_eff_bar | R0 | AU_W_G_GAP             | %GDP   |        NaN |      NaN |   -0.010290 |   -0.013386 |   -0.015132 | REPORT
   LRROW | LR2 | eps_eff_bar | R0 | AU_NFA_GDP             | %GDP   |        NaN |      NaN |   -0.121447 |   -0.042502 |   -0.019653 | REPORT
   LRROW | LR2 | eps_eff_bar | R0 | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRARM | eps_eff_bar | MCE | SOLVED | pf_solve_twin relres 1.82e-15
+  LRARM | eps_eff_bar | MCE | SOLVED | pf_solve_twin relres 2.19e-15
   LRROW | LR2 | eps_eff_bar | MCE | AU_YSTAR_L             | %      |  +1.000000 | 0.050000 |   +0.943966 |   +0.978082 |   +0.988560 | PASS HDEP
   LRROW | LR2 | eps_eff_bar | MCE | AU_YER                 | %      |  +1.000000 | 0.050000 |   +0.943525 |   +0.975948 |   +0.985426 | PASS HDEP
   LRROW | LR2 | eps_eff_bar | MCE | AU_K                   | %      |  +1.000000 | 0.050000 |   +0.833225 |   +0.935168 |   +0.966247 | PASS HDEP
@@ -99,7 +99,7 @@ LR2  eps_eff_bar  (labour-augmenting efficiency +1 %)
   LRROW | LR2 | eps_eff_bar | MCE | AU_W_G_GAP             | %GDP   |        NaN |      NaN |   -0.002537 |   -0.011328 |   -0.015634 | REPORT
   LRROW | LR2 | eps_eff_bar | MCE | AU_NFA_GDP             | %GDP   |        NaN |      NaN |   -0.138802 |   -0.051971 |   -0.023975 | REPORT
   LRROW | LR2 | eps_eff_bar | MCE | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRARM | eps_eff_bar | HY | SOLVED | pf_solve_pereq(seeded) relres 1.52e-15
+  LRARM | eps_eff_bar | HY | SOLVED | pf_solve_pereq(seeded) relres 1.36e-15
   LRROW | LR2 | eps_eff_bar | HY | AU_YSTAR_L             | %      |  +1.000000 | 0.050000 |   +0.947781 |   +0.979980 |   +0.990184 | PASS HDEP
   LRROW | LR2 | eps_eff_bar | HY | AU_YER                 | %      |  +1.000000 | 0.050000 |   +0.946202 |   +0.977928 |   +0.987803 | PASS HDEP
   LRROW | LR2 | eps_eff_bar | HY | AU_K                   | %      |  +1.000000 | 0.050000 |   +0.843284 |   +0.940521 |   +0.970940 | PASS HDEP
@@ -160,7 +160,7 @@ row format: LRBASE | regime | object | unit | value@T/2 | value@T
   LRBASE | R0  | AU_Q_NM_DEM_L    | lvl  |    +4.050759 |    +4.368492
   LRBASE | R0  | AU_QN_NM_L       | lvl  |    +7.097635 |    +7.645611
   LRBASE | R0  | AU_ELS_L         | lvl  |    +9.451535 |   +10.004153
-  LRBASE | R0  | AU_HH_COR        | lvl  |  +629.214761 | +1083.318983
+  LRBASE | R0  | AU_HH_COR        | lvl  |  +629.214762 | +1083.318983
   LRBASE | R0  | AU_IB            | lvl  |  +159.347135 |  +276.514063
   LRBASE | R0  | AU_IH            | lvl  |   +63.242917 |  +109.745036
   LRBASE | R0  | AU_G             | lvl  |  +279.015769 |  +483.610999
@@ -194,7 +194,7 @@ row format: LRBASE | regime | object | unit | value@T/2 | value@T
   LRBASE | MCE | AU_G             | lvl  |  +278.556651 |  +483.276164
   LRBASE | MCE | AU_IG            | lvl  |   +47.982258 |   +82.918948
   LRBASE | MCE | AU_X             | lvl  |  +296.537248 |  +513.635906
-  LRBASE | MCE | AU_M             | lvl  |  +263.029122 |  +454.567855
+  LRBASE | MCE | AU_M             | lvl  |  +263.029123 |  +454.567855
   LRBASE | MCE | AU_K_DW_USE      | raw  |    -0.000231 |    -0.000066
   LRBASE | MCE | AU_X_RES_USE     | raw  |    -0.000117 |    -0.000005
   LRBASE | MCE | AU_X_AG_USE      | raw  |    +0.005526 |    +0.005526
@@ -216,7 +216,7 @@ row format: LRBASE | regime | object | unit | value@T/2 | value@T
   LRBASE | HY  | AU_Q_NM_DEM_L    | lvl  |    +4.052986 |    +4.369492
   LRBASE | HY  | AU_QN_NM_L       | lvl  |    +7.103660 |    +7.648063
   LRBASE | HY  | AU_ELS_L         | lvl  |    +9.451535 |   +10.004153
-  LRBASE | HY  | AU_HH_COR        | lvl  |  +631.082287 | +1084.964410
+  LRBASE | HY  | AU_HH_COR        | lvl  |  +631.082287 | +1084.964411
   LRBASE | HY  | AU_IB            | lvl  |  +161.167153 |  +277.371929
   LRBASE | HY  | AU_IH            | lvl  |   +63.230607 |  +109.750504
   LRBASE | HY  | AU_G             | lvl  |  +279.920680 |  +484.320702
@@ -230,7 +230,7 @@ row format: LRBASE | regime | object | unit | value@T/2 | value@T
   LRBASE | HY  | AU_IAD_E         | raw  |    -0.000172 |    -0.000041
 ----------------------------------------------------------------------------------------------
 
-SUMMARY: 75 wall rows PASS, 0 FAIL, 39 REPORT, 0 arm-regime ABSENT (elapsed 111 s)
+SUMMARY: 75 wall rows PASS, 0 FAIL, 39 REPORT, 0 arm-regime ABSENT (elapsed 105 s)
   LR1 R0  failing rows: 0
   LR2 R0  failing rows: 0
   LR3 R0  failing rows: 0

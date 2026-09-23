@@ -1,4 +1,4 @@
-sector_layer_probe | 2026-09-24 07:49:42 | T=200 | model_md5=7997866d2dd0093c8cd6e8bc34b03cc1
+sector_layer_probe | 2026-09-24 08:10:26 | T=200 | model_md5=4f334aca37d0bbf149df219729da6984
 
 === (A) NO-SHOCK PATH: share of GDP (%) at Q1 / Q20 / Q100 / Q200, and mean growth %/q over the last 40 q (GDP: 0.5496) ===
 mining         10.672   10.321   10.037   10.014   growth  +0.5499
@@ -7,7 +7,7 @@ non-market     17.596   17.634   17.876   17.863   growth  +0.5481
 dwellings       8.535    8.337    8.128    8.043   growth  +0.5419
 agriculture     2.086    2.060    2.089    2.101   growth  +0.5526
 wedge           6.423    6.415    6.298    6.288   (GDP - five sectors: taxes less subsidies + discrepancy)
-ADDING-UP (S1): max |AU_YER - sum(sectors) - AU_Q_WEDGE| = 3.837e-13 $bn
+ADDING-UP (S1): max |AU_YER - sum(sectors) - AU_Q_WEDGE| = 5.116e-13 $bn
 WEDGE DRIFT   : share moves -0.134 pp of GDP from Q1 to Q200 (0 = the five capacities and gaps add up to expenditure GDP on the projection)
 
 === (B) PERMANENT +1 % PRODUCTIVITY: deviation from the no-shock path, %, at Q20 / Q100 / Q200 ===
@@ -20,8 +20,8 @@ GDP            +0.8566   +0.9439   +0.9854
 wedge share    +0.0067   +0.0010   +0.0004   (pp of GDP)
 
 === (S2) SHARES SUM TO ONE, on all three paths: max |sum - 1| ===
-no-shock         VA shares 2.220e-16   expenditure shares (imports negative) 2.220e-16
-productivity     VA shares 2.220e-16   expenditure shares (imports negative) 2.220e-16
+no-shock         VA shares 2.220e-16   expenditure shares (imports negative) 4.441e-16
+productivity     VA shares 2.220e-16   expenditure shares (imports negative) 4.441e-16
 terms of trade   VA shares 2.220e-16   expenditure shares (imports negative) 2.220e-16
 
 === (S3) NOMINAL VA SHARES, % of nominal GVA: no-shock at Q1 / Q200 | deviation (pp) at Q200 after +1 % productivity | after a PERMANENT +10 % terms of trade at Q20 / Q200 ===
@@ -47,25 +47,25 @@ AU_N_LEVEL        0.00141     -0.00105     -0.00024 |   -0.0000
 AU_NSTAR_MKT_L      2.24486      2.61743      2.99578 |   -0.0002
 
 === (D) ROW IG0: THE STATISTICAL DISCREPANCY AU_SD = GDP(E) - sum GVA - IO-weighted TLS (the principal's invariant: 0 in any simulation) ===
-no-shock, % of GDP at Q1 / Q20 / Q100 / Q200:  TLS    6.423    6.415    6.298    6.288 | SD  -0.0000   0.0000   0.0000  -0.0000
-DISCREPANCY no-shock: max |AU_SD|/AU_YER on the no-shock path = 2.827e-16 against 1e-12 : PASS
+no-shock, % of GDP at Q1 / Q20 / Q100 / Q200:  TLS    6.423    6.415    6.298    6.288 | SD  -0.0000   0.0000  -0.0000  -0.0000
+DISCREPANCY no-shock: max |AU_SD|/AU_YER on the no-shock path = 2.917e-16 against 1e-12 : PASS
 DISCREPANCY DRIFT: the SD share moves -0.0000 pp of GDP from Q1 to Q200 (the wedge share moves -0.1342; TLS takes the rest)
-INCOME ACCOUNT (identity by construction): max |AU_YEN - AU_GDPI_N - AU_SD_N| = 2.046e-12 $bn; nominal SD_N at Q1 / Q200 = 0.133 / 4.992 % of GDP(E) (REPORT: a price-side object)
+INCOME ACCOUNT (identity by construction): max |AU_YEN - AU_GDPI_N - AU_SD_N| = 1.819e-12 $bn; nominal SD_N at Q1 / Q200 = 0.133 / 4.992 % of GDP(E) (REPORT: a price-side object)
 LEAK REPORT: a +1 % TEMPORARY sector gap (one-quarter +0.01 on its residual). Per $ of the shocked sector's GVA change dQ:
   delivered to GDP dY/dQ | into the discrepancy dSD/dQ | into taxes dTLS/dQ | other sectors dQo/dQ   and the u-gap change (pp)
-LEAK farm        Q1  dQ  +0.14747 $bn | GDP  +0.3650 | SD  +0.0000 | TLS  +0.0063 | other  -0.6413 | u-gap -0.00754
-LEAK farm        Q4  dQ  +0.04628 $bn | GDP  -0.4948 | SD  -0.0000 | TLS  -0.0226 | other  -1.4723 | u-gap +0.00162
+LEAK farm        Q1  dQ  +0.14747 $bn | GDP  +0.3650 | SD  -0.0000 | TLS  +0.0063 | other  -0.6413 | u-gap -0.00754
+LEAK farm        Q4  dQ  +0.04628 $bn | GDP  -0.4948 | SD  +0.0000 | TLS  -0.0226 | other  -1.4723 | u-gap +0.00162
 LEAK farm        Q20 dQ  +0.00010 $bn | GDP      NaN | SD      NaN | TLS      NaN | other      NaN | u-gap -0.00100
-LEAK farm        max |dSD|/AU_YER over the path = 3.720e-16 (inside the ENFORCED wall below)
+LEAK farm        max |dSD|/AU_YER over the path = 4.723e-16 (inside the ENFORCED wall below)
 LEAK dwellings   Q1  dQ  +0.60338 $bn | GDP  +1.2574 | SD  +0.0000 | TLS  +0.0033 | other  +0.2540 | u-gap +0.00033
 LEAK dwellings   Q4  dQ  +0.52264 $bn | GDP  +1.7275 | SD  +0.0000 | TLS  +0.0292 | other  +0.6983 | u-gap -0.04494
-LEAK dwellings   Q20 dQ  +0.23435 $bn | GDP  +0.4109 | SD  -0.0000 | TLS  -0.0589 | other  -0.5302 | u-gap +0.00225
-LEAK dwellings   max |dSD|/AU_YER over the path = 3.562e-16 (inside the ENFORCED wall below)
-LEAK non-market  Q1  dQ  +1.24403 $bn | GDP  +0.0000 | SD  -0.0000 | TLS  +0.0000 | other  -1.0000 | u-gap -0.08364
-LEAK non-market  Q4  dQ  -0.00348 $bn | GDP      NaN | SD      NaN | TLS      NaN | other      NaN | u-gap +0.03243
-LEAK non-market  Q20 dQ  +0.00002 $bn | GDP      NaN | SD      NaN | TLS      NaN | other      NaN | u-gap -0.00048
-LEAK non-market  max |dSD|/AU_YER over the path = 3.517e-16 (inside the ENFORCED wall below)
-DISCREPANCY WALL (S5, ENFORCED since ROW IG2): max |AU_SD|/AU_YER over the no-shock path and every leak arm = 2.827e-16 against 1e-12 : PASS
+LEAK dwellings   Q20 dQ  +0.23435 $bn | GDP  +0.4109 | SD  +0.0000 | TLS  -0.0589 | other  -0.5302 | u-gap +0.00225
+LEAK dwellings   max |dSD|/AU_YER over the path = 4.864e-16 (inside the ENFORCED wall below)
+LEAK non-market  Q1  dQ  +0.00000 $bn | GDP      NaN | SD      NaN | TLS      NaN | other      NaN | u-gap +0.07867
+LEAK non-market  Q4  dQ  +0.00635 $bn | GDP  +9.8165 | SD  +0.0000 | TLS  +1.0474 | other  +7.7690 | u-gap -0.03926
+LEAK non-market  Q20 dQ  -0.00069 $bn | GDP  +3.7233 | SD  +0.0000 | TLS  +0.6417 | other  +2.0817 | u-gap +0.00241
+LEAK non-market  max |dSD|/AU_YER over the path = 3.970e-16 (inside the ENFORCED wall below)
+DISCREPANCY WALL (S5, ENFORCED since ROW IG2): max |AU_SD|/AU_YER over the no-shock path and every leak arm = 3.395e-16 against 1e-12 : PASS
   mining is NOT an arm here: the mining gap AU_QM_GAP has no own residual (its drivers are AU_PCOM_L, AU_PCOM_BAR and AU_YHAT_US); row IG3 builds its delivery and its arm
 
 SECTOR LAYER PROBE: DONE

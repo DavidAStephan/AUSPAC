@@ -1024,7 +1024,8 @@ model;
   // than absorbed.
   [name='AU_YHAT_NMK_DEM']
   AU_YHAT_NMK_DEM = au_yhat_nmkdem_const + AU_Q_NMK_DEM_L
-                  - au_w_qn_nmk*AU_QN_NMK_L + au_w_qn_nmk*AU_EPS_NMK;
+                  - au_w_qn_nmk*AU_QN_NMK_L;   // ROW IG6 (register 1.-555): production's + w_qn_nmk*eps_nmk is GONE -- under P-4 non-market GVA is set by G and IG;
+                  // the shock is a non-market EFFICIENCY shock now (AU_NMKS in supply.mod, read by the non-market employment leaf). DEPARTURE.
 
   // [D3] au_pac.mod:2497  ln_Q_nmk = ln_QN_nmk + yhat_nmk_dem/w_qn_nmk.
   // Realised non-market VA level = its potential plus the gap, re-scaled out of the

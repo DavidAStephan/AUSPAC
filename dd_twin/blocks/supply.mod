@@ -143,6 +143,7 @@ AU_YHAT_SAT_SUM_REP
 // ⛔ AU_DLN_K_NM IS NOT HERE, AND ITS ABSENCE IS A RULING, NOT AN OMISSION -- see [E10] below.
 AU_D_IAD_E
 // STAGES M3/M4 (register 1.-512): the three Leontief employment leaves and production's four-sector employment gap
+AU_NMKS   // ROW IG6 (register 1.-555): non-market EFFICIENCY, the persistent carrier of the non-market shock
 AU_NLEAF_M AU_NLEAF_NMK AU_NLEAF_AG   // ROW IG5 (register 1.-553): AU_N_LEVEL_AGG RETIRED -- the u-gap reads the exact sum
 AU_DWS   // ROW IGDW (register 1.-552): the dwelling gap's SHOCK component, delivered as rent consumption in simulation/identities (AU_C_RDEV)
 ;
@@ -686,8 +687,15 @@ model;
   // only the parameters a CHERRYPICKED equation uses; from identities the build died on 'Unknown symbol: au_n_q_m'.
   [name='AU_NLEAF_M']
   AU_NLEAF_M = au_n_q_m*(log(AU_Q_M) - AU_ELS_L) + au_a3_nem*(log(AU_IB_M) - AU_KM_L) + AU_NADJ_M;
+  // ROW IG6 (register 1.-555): sector EFFICIENCY enters where aggregate efficiency (AU_EFF_L inside AU_ELS_L) does -- a positive non-market shock means
+  // fewer workers for the same G (PEER-A c1nehuc*deffhuc). AU_NMKS is 0 on history and on every no-shock path, so it carries no residual.
+  // ⚠ The residual is recovered INLINE from the gap law's terms, as AU_DWS does (ROW IGDW), NOT read as AU_EPS_NMK: an equation whose every
+  // term is ~0 on the no-shock path has no scale, and the PF harness's RELATIVE residual test then cannot converge (measured: MCE's drive-off
+  // reference stalled at relres 9.96e-08, rung 75 of 200, with the AU_EPS_NMK form; §1.-529's near-zero-identity class).
+  [name='AU_NMKS']
+  AU_NMKS = au_rho_nmk*AU_NMKS(-1) + (AU_YHAT_NMK_GAP - au_rho_nmk*AU_YHAT_NMK_GAP(-1) - au_beta_nmk_xed*AU_YHAT_US/100 - au_beta_nmk_c*AU_YHAT_NM_DEM(-1));
   [name='AU_NLEAF_NMK']
-  AU_NLEAF_NMK = au_n_q_nmk*(log(AU_Q_NMK) - AU_ELS_L) + AU_NADJ_NMK;
+  AU_NLEAF_NMK = au_n_q_nmk*(log(AU_Q_NMK) - AU_ELS_L - AU_NMKS) + AU_NADJ_NMK;
   [name='AU_NLEAF_AG']
   AU_NLEAF_AG = au_n_q_ag*(log(AU_Q_AG) - AU_ELS_L) + AU_NADJ_AG;
 

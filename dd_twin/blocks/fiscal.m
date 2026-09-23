@@ -618,7 +618,7 @@ for t = find(d8_ok).'
     d8_qn(t)  = d8_kqk*d8_kg(t-1) + d8_nr(t) ...
               + (1 - d8_kqk)*(d8_ys(t-1) + d8_gy) + d8_kqk*d8_gy;
     % [D2] the gap, before its declared normalisation
-    d8_raw(t) = d8_qd(t) - d8_wnmk*d8_qn(t) + d8_wnmk*d8_eps(t);
+    d8_raw(t) = d8_qd(t) - d8_wnmk*d8_qn(t);   % ROW IG6 (register 1.-555): the eps leg left the law (d8_eps is identically 0 here anyway, C-D1)
 end
 
 % ⭑ THE DECLARED NORMALISATION (supply.mod:880's au_yhat_nmdem_const idiom). AU_QN_NMK_L is a

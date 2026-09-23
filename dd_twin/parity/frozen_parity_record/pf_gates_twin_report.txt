@@ -1,6 +1,6 @@
 dd-twin PF GATES — §6.5 PF half: zero-path/guess-independence, jumper reversion,
 permanent-shock I(1) parking. Register §1.-86; rule DECISION_RULE_65.md.
-run stamp: 2026-09-24 07:27:07
+run stamp: 2026-09-24 08:26:15
 
 R6: PF certifies EXISTENCE only; machinery gates, never conformance evidence.
 HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative. Trend-OFF
@@ -14,9 +14,9 @@ return to, so the portable content is that the no-shock solve is guess-independe
 and at the solver's floor). ⚠ RESTATED at §1.-88: a cold flat guess DIVERGES under
 the trend-ON default (measured), so the pair is two independent guess PROVENANCES
 (A = 50q ramp, B = chain via T=100), the same content on the reachable geometry:
-  ramp-A solve: converged true, rel resid 1.80e-15 | chain-B (via T=100): true, 1.99e-15
-  (chain-B's T=100 warm seed: converged true, rel resid 1.80e-15 — P63: printed so a seed failure is not read as a grown-solve failure)
-  worst relative A-vs-B deviation over Q1-100 = 2.786e-13 (wall 1e-8) : true
+  ramp-A solve: converged true, rel resid 1.54e-15 | chain-B (via T=100): true, 1.44e-15
+  (chain-B's T=100 warm seed: converged true, rel resid 2.00e-15 — P63: printed so a seed failure is not read as a grown-solve failure)
+  worst relative A-vs-B deviation over Q1-100 = 3.996e-13 (wall 1e-8) : true
   (pf_blip CONTROL G measured 3.6e-13 pp on this construction at rung level)
 
 W2 JUMPER REVERSION — the ten PE_MCE states under the transitory +100bp monetary
@@ -54,7 +54,7 @@ AU_PCOM_L is the twin's driftless-RW I(1) accumulator, §1.-82 = production pcom
     d(dlog AU_W)     1.472e-05     5.359e-06     2.682e-06     0.182
     d(dAU_PROD_LAB)  0.000e+00     0.000e+00     0.000e+00     NaN
     d(dAU_PQ_HAT)    -3.905e-05    -1.572e-05    4.417e-07     -0.011
-    d(dAU_PQ_O)      1.776e-15     0.000e+00     -1.776e-15    -1.000
+    d(dAU_PQ_O)      0.000e+00     0.000e+00     8.882e-16     NaN
     CONTROL (row 11.14 identity): max |d(dAU_PQ_O)| = 1.776e-15 -- if this is not ~0, AU_PQ_O is not
       log(AU_PQ_NM) - AU_PQ_NM_CYC/100 (its drift is au_piss_au/100 in both paths)
   W3d4 which TERM of the WAGE law diverges? (each term's own deviation, permanent
@@ -103,7 +103,7 @@ AU_PCOM_L is the twin's driftless-RW I(1) accumulator, §1.-82 = production pcom
     au_w_qn_nm*d(log AU_Q_NM)        1.158e-05     -4.687e-06    2.792e-06     0.241
     au_w_qn_nm*d(AU_QN_NM_L)         2.402e-06     -1.552e-05    -6.225e-06    -2.591
     d(AU_YHAT_NM_DEM)                9.174e-06     1.083e-05     9.017e-06     0.983
-    CONTROL (the identity itself): max |dev(AU_YHAT_NM_DEM) - sum of terms| = 8.726e-16
+    CONTROL (the identity itself): max |dev(AU_YHAT_NM_DEM) - sum of terms| = 1.097e-15
     NEGATIVE CONTROL (au_w_qn_nm forced to 1.0): residual = 6.954e-04 -- MUST be >> the
       line above, or the identity test has no power and neither does the split.
     au_theta_dem = 0.0 (LOCKED, Check A / §1.-220) -- the demand EC leg is INERT here
@@ -129,7 +129,7 @@ AU_PCOM_L is the twin's driftless-RW I(1) accumulator, §1.-82 = production pcom
     IMPORTS -phi_msub*w_m*(dln_m-absorp) -3.562e-06    4.204e-08     -1.791e-07    0.050
     theta_dem leg (LOCKED at 0)        0.000e+00     0.000e+00     -0.000e+00    NaN
     = d(AU_Q_NM_DEM_L) (the flow)      1.903e-05     -1.019e-06    2.857e-06     0.150
-    CONTROL (the identity itself): max |d(dev AU_Q_NM_DEM_L) - sum of legs| = 2.623e-15
+    CONTROL (the identity itself): max |d(dev AU_Q_NM_DEM_L) - sum of legs| = 2.572e-15
     NEGATIVE CONTROL (IMPORTS leg dropped): residual = 8.245e-05 -- MUST be >> the line
       above, or the leg decomposition has no power.
     ⭑ A leg whose Q190 is at the solver floor has DIED and is innocent. The leg still
