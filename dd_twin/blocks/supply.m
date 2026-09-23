@@ -1220,6 +1220,8 @@ fclose(fid);
 % ⭐ ROW 11.26 (R63): AU_PROD_LAB's HISTORY, from the three trend levels already in dbase, asserted against its own identity.
 dbase.AU_PROD_LAB = dseries(dbase.AU_EFF_L.data + dbase.AU_LSUP_L.data - dbase.AU_NSUP_L.data, dbase.dates(1), 'AU_PROD_LAB');
 assert(sum(isfinite(dbase.AU_PROD_LAB.data)) > 40, 'supply ROW 11.26: AU_PROD_LAB history empty');
+% ROW IGDW (register 1.-552): AU_DWS's HISTORY is 0 by construction (res_AU_DWS carries it), so the shock component is 0 on every projection.
+dbase.AU_DWS = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_DWS');
 cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
     {'AU_KB', 'AU_KH', 'AU_K', 'AU_NSTAR_L', 'AU_ELS_L', 'AU_YSTAR_L', ...
      'AU_PROD_TR', 'AU_PROD_LAB', 'AU_U_GAP', 'AU_U', 'AU_HD_GAP', ...   % ROW 11.26: RULE 15, the name in the list in the same edit
@@ -1243,7 +1245,8 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      ... % ---- T9 TRANCHE 2: the accumulator. RULE 15. (AU_DLN_K_NM refused by L2-C1.)
      'AU_D_IAD_E', ...
      ... % ---- STAGES M3/M4: the three employment leaves + the four-sector gap. RULE 15.
-     'AU_NLEAF_M', 'AU_NLEAF_NMK', 'AU_NLEAF_AG', 'AU_N_LEVEL_AGG'}, false);
+     'AU_NLEAF_M', 'AU_NLEAF_NMK', 'AU_NLEAF_AG', 'AU_N_LEVEL_AGG', ...
+     'AU_DWS'}, false);   % ROW IGDW (register 1.-552): RULE 15, the name in the list in the same edit
                                                                % §1.-96: the REALIZED
                                                                % scarcity law (the dwelling
                                                                % block's is the perceived one

@@ -32,6 +32,7 @@ var
 	AU_COE_MKT
 	AU_COE_NMK
 	AU_CP_GAP
+	AU_C_RDEV
 	AU_D2Y_GAP
 	AU_DEP_INC_GAP
 	AU_DLN_C
@@ -68,6 +69,7 @@ var
 	AU_DPCOM
 	AU_DPOP_BAR
 	AU_DSR_GAP
+	AU_DWS
 	AU_DY_BAR_GAP
 	AU_D_IAD_E
 	AU_ELS_L
@@ -660,6 +662,7 @@ parameters
 	au_o_svc_g
 	au_o_svc_ib
 	au_o_svc_x
+	au_od_rent
 	au_omega_coe
 	au_omega_dep
 	au_omega_lh
@@ -1956,6 +1959,7 @@ au_tlsp_gi = 0.011075;
 au_tlsp_x = 0.012926;
 au_tlsp_inv = -0.030399;
 au_x_qm_leff = 0.49;
+au_od_rent = 0.8115301169375598;
 
 
 varexo
@@ -2001,6 +2005,7 @@ varexo
 	res_AU_DEP_INC
 	res_AU_DLN_PH
 	res_AU_DSR
+	res_AU_DWS
 	res_AU_DY_BAR
 	res_AU_EPS_Q
 	res_AU_E_L
@@ -3149,8 +3154,11 @@ model;
 	[blockname='',name='AU_N_LEVEL_AGG']
 	AU_N_LEVEL_AGG =  AU_N_LEVEL*au_nmkt_share+AU_NLEAF_NMK*au_share_n_nmk+AU_NLEAF_M*au_share_n_m+AU_NLEAF_AG*au_share_n_ag;
 
+	[blockname='',name='AU_DWS']
+	AU_DWS =  au_rho_dw*AU_DWS(-1)+AU_YHAT_DW_GAP-AU_YHAT_DW_GAP(-1)*au_rho_dw-AU_YHAT_NM_DEM(-1)*au_beta_dw_c+res_AU_DWS;
+
 	[blockname='',name='AU_YER', type='longrun']
-	AU_YER =  AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_YER;
+	AU_YER =  AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_YER + AU_C_RDEV;
 
 	[blockname='',name='AU_ABS', type='longrun']
 	AU_ABS =  AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_ABS;
@@ -3289,6 +3297,9 @@ model;
 
 	[blockname='',name='AU_TBN_GDP', type='longrun']
 	AU_TBN_GDP =  100*(AU_SHE_X - AU_SHE_M);
+
+	[blockname='',name='AU_C_RDEV', type='longrun']
+	AU_C_RDEV =  AU_Q_DW*(1 - exp(-AU_DWS))/au_od_rent;
 
 	[blockname='',name='AU_TLS', type='longrun']
 	AU_TLS =  AU_XR_TLS*(au_tlsp_c*AU_HH_COR + au_tlsp_ibx*AU_IB + au_tlsp_ih*AU_IH + au_tlsp_gc*AU_G + au_tlsp_gi*AU_IG + au_tlsp_x*AU_X + au_tlsp_inv*AU_IV_L);

@@ -27,3 +27,10 @@
 ## Stop rules (autonomous)
 Any wall failure or D0/D3 kill that is not covered by a ruling ⇒ REVERT that row from its snapshot, record it, continue with the next
 independent row. Never widen a tolerance. Never commit anything but IG4.
+
+## Outcome (2026-09-24 00:20)
+1. IG4 LANDED on L121A and COMMITTED (feeaf97c), §1.-551.
+2. IG5-0 WITHDRAWN on its own Tier 0 (the rise is the real-wage leg + a demand dip, not a missing rebase), §1.-553.
+3. IGDW LANDED on L123A, §1.-552; uncommitted.
+4. IG5 BUILT and REVERTED on L122A (D0: two NEW MCE MOVING rows, the Phase-N2 slow mode), §1.-553; the patch is archived for re-landing
+   if the principal pins those rows OPEN.

@@ -2,6 +2,7 @@ varexo
 	AU_BUF_M
 	AU_DLN_C
 	AU_DLN_KAGG
+	AU_DWS
 	AU_D_IAD_E
 	AU_EFF_L
 	AU_ELS_L
@@ -88,6 +89,7 @@ varexo
 	AU_YHAT_US
 	AU_YSTAR_L
 	AU_Y_GAP
+	res_AU_DWS
 	res_AU_EPS_Q
 	res_AU_HD_GAP
 	res_AU_H_GAP

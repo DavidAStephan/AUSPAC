@@ -1250,3 +1250,11 @@ Named here so Check O S1 resolves the row ids; nothing above is edited: **W1**.
 The two smoothed capital-growth states carried a history state measured against 0.75 %/q into a projection that de-drifts at 0.5526, dropping
 their smoothed growth at the launch; the lagged state is now re-expressed on the current rate, which leaves history unchanged.
 Named here so Check O S1 resolves the row ids; nothing above is edited: **IG1s**.
+
+## ADDENDUM A34 (2026-09-24) — ROW IGDW: THE DWELLING SUPPLY-GAP SHOCK AS RENT; ROW IG5-0 WITHDRAWN (register §1.-552, §1.-553)
+
+Ownership-of-dwellings output is rent consumption in the national accounts, so the dwelling gap's SHOCK component now reaches GDP(E) as
+rent (option (b) of the dwelling-supply-shock review). IG5-0 (an employment rebase for the no-shock launch rise) was withdrawn before a
+build: its Tier 0 showed the rise is the live real-wage leg reading a +6 % launch real-wage gap plus a demand-side launch dip, which a
+rebase would not touch.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **IGDW**, **IG5-0**.

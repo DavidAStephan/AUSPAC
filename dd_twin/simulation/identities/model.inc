@@ -1,5 +1,5 @@
 [name='AU_YER', type='longrun']
-AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_YER;   // + AU_IV_L at ladder row 1.2b (production's ln_Q carries iv_gap, au_pac.mod:2552)
+AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_YER + AU_C_RDEV;   // + AU_IV_L at ladder row 1.2b (production's ln_Q carries iv_gap, au_pac.mod:2552)
 
 [name='AU_ABS', type='longrun']
 AU_ABS = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_ABS;   // stockbuilding is domestic absorption too (row 1.2b)
@@ -138,6 +138,9 @@ AU_N_MKT = AU_N - AU_N_M - AU_N_NMK - AU_N_AG;   // MARKET employment is the RES
 
 [name='AU_TBN_GDP', type='longrun']
 AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M);   // production's tbn_gdp (au_pac.mod:2923) in EXACT form: the nominal trade balance, percent of nominal GDP. A SINK.
+
+[name='AU_C_RDEV', type='longrun']
+AU_C_RDEV = AU_Q_DW*(1 - exp(-AU_DWS))/au_od_rent;   // ROW IGDW (register 1.-552): RENT consumption of the ownership-of-dwellings output the gap SHOCK adds (AU_DWS, 0 on every no-shock path); au_od_rent = OD VA per $ of rent, READ. Not in TLS or imports (their 0.04 per $ lands in the market residual, disclosed)
 
 [name='AU_TLS', type='longrun']
 AU_TLS = AU_XR_TLS*(au_tlsp_c*AU_HH_COR + au_tlsp_ibx*AU_IB + au_tlsp_ih*AU_IH + au_tlsp_gc*AU_G + au_tlsp_gi*AU_IG + au_tlsp_x*AU_X + au_tlsp_inv*AU_IV_L);   // ROW IG0 (register 1.-529): TAXES LESS SUBSIDIES ON PRODUCTS, IO-weighted on final demand (PEER-A gits = xrgits*egits). au_tlsp_* are PURCHASERS'-price net product-tax contents per $ of each leg, DERIVED from ABS 5209 by data/build_io_bridge.m (direct taxes on the final product + taxes on intermediates in its chain; the seven legs add to GDP - GVA exactly) and written into this block's parameter files by build_sector_layer.m from tls_weights.m. NOT the basic-price tax_* rows, which omit GST. AU_XR_TLS is exogenous: history carries ABS 5206 taxes less subsidies (chain volume) exactly, the projection holds it at launch. AU_REST_DEM carries no tax content (not an I-O final-demand category).

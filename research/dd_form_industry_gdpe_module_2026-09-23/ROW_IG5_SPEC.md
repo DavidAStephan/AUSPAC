@@ -165,3 +165,78 @@ the landing.
 **F2 is on the model of record today and is independent of D1.** Recommended as its own small row before IG5 (IG5-0: employment in `RB`
 plus a second scalar), landed with its own battery. That keeps IG5's measurement clean of it.
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-23 -->
+
+---
+## ADDENDUM 2026-09-23 (overnight, under the principal's rulings §1.-551: "market host … for the rest implement as you recommend")
+
+### IG5-0 WITHDRAWN as specified — its premise was refuted by its own Tier 0 (`evidence/ig50_diag.txt`)
+On the model of record (R0, no-shock), the u-gap's launch rise is:
+
+| target legs | u-gap peak |
+|---|---|
+| both on (the record) | **+0.98 @Q5** |
+| real-wage leg off | +0.60 @Q11 |
+| both legs off | +0.11 @Q7 |
+
+Two drivers:
+1. `AU_RW_L` starts at **+6.0 %** at 2025Q4 and falls to +0.8 % within four quarters, and the CES leg reads that drop.
+2. The no-shock output gap dips to **−1.36 % @Q8** with the legs on or off. That is a demand-side launch transient; the output-gap leg is
+   Okun responding to it.
+
+A rebase add-factor on the employment target (the IG5-0 design) addresses neither driver. Referencing the legs to a legs-off path, as MCE
+does (N1.6h), would leave every IRF unchanged and only hide the Okun response on the baseline. **Filed for the principal, not built:** the
+baseline's launch demand dip and real-wage disequilibrium.
+
+### D2 decided by T0-b: the AGGREGATE-gap object (i), not the market gap (ii) (`evidence/ig5t0_ig5{c,a,b}.txt`)
+The recommendation was "(ii), but measure both first"; the measurement overturned it.
+- **(ii):** the R0 monetary u-gap reaches +0.466 (2.1× the band's far edge), the farm arm's Okun sign is lost (+0.015 pp @Q6 against GDP
+  −0.004 %), and the non-market arm swings +0.094 pp @Q4.
+- **(i):** +0.320, within 2 % of the exact-sum control (+0.313).
+
+### Built as (`apply_IG5.py`, then two hand fixes; model 7997866d2dd0)
+
+**IG5-D, data.** `dd_twin/emp_division_shares.m` is the one source. It reads ABS Labour Account M19 SA shares for A, B and O+P+Q (fetched
+to 2026Q2) and applies them to the LFS `AU_N`; the heads, market employment and `AU_NSTAR_MKT_L` are built in `build_dbase.m`. The leaves'
+`AU_NADJ_*` are time-varying on history and held at launch. The shares are the launch-window means, generated into the identities block by
+`build_sector_layer.m`: mining 0.0152, non-market 0.3054, farm 0.0294 (production typed 0.02 / 0.31 / 0.026).
+⚠ Lesson 6 hit again: with the composite gone, no supply equation read the shares, so the supply cherrypick dropped them. They now live
+where their reader is.
+
+**The host.** `AU_N_MKT` is the host (`res_AU_N_MKT`); `AU_N = AU_N_MKT + ΣAU_N_i` and
+`AU_NSTAR_MKT_L = log(exp(AU_NSTAR_L) − ΣAU_N_i)` are identities. The O-target is `const + scale·AU_NSTAR_MKT_L(−1)`, and the free scale
+**0.9876** confirms the imposed 1 (CONTROL E2 PASS). The speeds are production's port (disclosed). `au_n_mkt_w` is IMPOSED 1.
+
+**The u-gap.** It is exact; `au_nsec`, `au_nmkt_share` and `AU_N_LEVEL_AGG` are retired. The history was already the exact form, so a
+launch seam is removed.
+
+**Readers updated** (lesson 3): `twin_baseline` (res list), `pilot_gate`, `tot_parking`, `pf_gates_twin` W3d6 (host and `PE_MCE_AU_N_MKT`),
+`phase_attribution` (u-gap decomposition), `sector_layer_probe`, Check B's host row, and four probes' residual lists. The false header in
+`apply_live_n_target.m` is corrected.
+
+**Measured on the build (R0):**
+- pilot ALL PASS; cutover package ALL WALLS PASS; PAC host probe reproduced;
+- re-calibration YUP −0.005174, NADD −0.001868, MUP +0.014293 (terminal Y gap −0.004 %, u-gap −0.0002 pp);
+- monetary u-gap **+0.3202 @Q12** (the record's +0.2200 composite; D2′ wall 0.66);
+- no-shock u-gap max **+1.449 @Q5**, of which +0.40 is the composite's under-count removed (control ig5c +1.38) and +0.07 is the host;
+- adding-up 3.8e-13; Check SEC PASS; discrepancy wall intact;
+- mini 287 PASS / 1 MOVING (MCE `eps_pibar_perm`/RER: Q160 +0.060 → Q200 +0.009, a 40-quarter change of 0.052 against 0.05. At L121A the
+  same row read +0.044 → +0.005, 78 % of the settle tolerance already spent).
+- **Adjudication:** on the landing battery, L122A (register §1.-553).
+
+### Adjudication on L122A (2026-09-23 23:22): D0 KILL ⇒ IG5 REVERTED (register §1.-553)
+- **D0: two NEW failures, both MCE, both MOVING** (inside the band, still travelling at Q200):
+  - `LR4/eps_pibar_perm/MCE/RER`: +0.0604 @Q160 → +0.0086 @Q200, a change of 0.0519 against 0.05. At L121A it read +0.044 → +0.005,
+    78 % of the tolerance already spent.
+  - `LR3/eps_pibar_au/MCE/AU_Y_GAP`: −0.0120 → +0.0003, a change of 0.0123 against 0.01.
+  - Two standing rows HEALED (`eps_pibar_au`/AU_IB in HY and MCE).
+  - Both new rows are the slow forward-regime MCE mode Phase N2 owns (§1.-462, R68), and the swing into Q200 is the terminal pulling the path
+    in: the R81 class. ⛔ R81 cannot be cited for any other cell, so under v6 this is a KILL.
+- **Everything else passed:** D1, D2′ (0 implausible), D3 PASS with MCE `eps_tot_perm/consumption_pct` REGAINED and none lost,
+  D4 and D5; no new 2×-edge cell.
+- **The monetary unemployment cell:** R0 +0.320, MCE +0.158 (INSIDE the band), HY +0.386. The band is +0.11…+0.22, and the D2′ wall
+  (0.66) is not reached.
+- **Reverted to the IGDW state.** The build is archived as a patch with its battery reports in `evidence/ig5_reverted_L122A/`; re-applying
+  it is `git apply` of `ig5_plus_igdw_vs_IG4commit.patch` on the IG4 commit, then the pilot and the calibration.
+- **⚖ FOR THE PRINCIPAL:** (a) pin both MCE rows OPEN with owner Phase N2 (R81's form: the same slow mode, floor-marginal) and re-land IG5
+  from the archived patch; or (b) keep IG5 parked until Phase N2 closes the slow MCE mode. Recommended: (a). IG5 does what P-1 asks, D3
+  regains a sign, and both kills are 3–23 % over a tolerance that a pre-existing mode had already spent.

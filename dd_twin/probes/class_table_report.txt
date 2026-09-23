@@ -3,7 +3,7 @@ rule: research/lean/ROW_5.2.md. No .mod edit, no battery owed, no wall/pin/ratch
 legs from shock_legs.m (NOT the ad-hoc 11-leg map); R0 from equivalence_battery.m's own
 ph_un rule; PF/HY solved via pf_class_shocks_probe.m / hyb_class_shocks_probe.m's idiom.
 every PF/HY number is a DIFFERENCE (shocked minus no-shock path), R9-P doctrine.
-run stamp: 2026-09-23 21:52:40
+run stamp: 2026-09-23 23:48:11
 
 BACKWARD NORMALISATION BASELINE (shared by R0/PF/HY, P66's own machinery): T=200 from 2026Q1
 res_carry 'rebase' / window 12 / decay 1
@@ -31,13 +31,13 @@ ARM eps_tot_perm      kind=res    exo={res_AU_PCOM_BAR} impulse=0.1
 
 PF SETUP (pf_exhibit_setup, default shk): 6 PAC hosts, beta=0.9800, PESTAR derived once at 2T=400
 
-PF NO-SHOCK REFERENCE: converged true, relres 1.789e-15 : true
+PF NO-SHOCK REFERENCE: converged true, relres 1.971e-15 : true
 
 
 HY MODEL BUILT HERE (row 11.6; NOT inherited): mode=hybrid pac=0 fin.on=1 fin.H=40
-HY SETUP (hyb_monetary_irf.m idiom): a0.ishk=70, a0.shock=0.250000, a0.mlP=1
+HY SETUP (hyb_monetary_irf.m idiom): a0.ishk=71, a0.shock=0.250000, a0.mlP=1
 
-HY NO-SHOCK REFERENCE: converged true, relres 1.139e-15 : true
+HY NO-SHOCK REFERENCE: converged true, relres 1.333e-15 : true
 
 
 PRODUCTION verdicts parsed from the standing CLASS BANDS block: 40 row(s) -- used ONLY for
@@ -669,13 +669,13 @@ P6 ⚠ MEASURED -- per-regime coverage (scorable legs / total possible cells, an
    HY: 192 scorable; 1 unscorable
        eps_pop_barA: structural-zero base
 
-P5 PASS -- mod_sha1 entry=98fe4a9f843e exit=98fe4a9f843e (EQUAL: this probe moved nothing -- the invariant.
+P5 PASS -- mod_sha1 entry=e40cd4b6b14c exit=e40cd4b6b14c (EQUAL: this probe moved nothing -- the invariant.
    The value is PRINTED, not walled: row 5.2's frozen 737d70bf9331 was removed at row 7.4
    because row 7.6 legitimately moved the model and a frozen literal turned "the probe is
    clean" into "the model has not changed since 2026-09-07"); dynare/ clean: 1;
    pin files (fx_phase/fx_q1_pos/equivalence_pin) byte-identical entry->exit: 1;
    equivalence_legs.csv/biphasic_legs.csv UNCHANGED BY THIS PROBE (entry==exit, THE INVARIANT): 1
-   [tree state, PRINTED not walled] those csvs clean vs HEAD: 0 (0 is EXPECTED while a live
+   [tree state, PRINTED not walled] those csvs clean vs HEAD: 1 (0 is EXPECTED while a live
       .mod row is on the tree -- the shock/equivalence batteries rewrote them earlier in the battery)
 
 ================================================================================

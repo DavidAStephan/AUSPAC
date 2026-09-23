@@ -119,6 +119,11 @@ TP = {'au_tlsp_c', tw.c; 'au_tlsp_ibx', tw.ibx; 'au_tlsp_ih', tw.ih; 'au_tlsp_gc
 % ROW IG3 (register 1.-545): AU_Q_M's effective-labour leg au_x_qm_leff was declared in this model ONLY through the export block (its target read it);
 % the export split took the mining leg out of that target, so the identities block declares the parameter itself -- READ, 1 - kappa_qk_m, as exports.m sets it.
 TP = [TP; {'au_x_qm_leff', 1 - pprod('kappa_qk_m')}];
+% ROW IGDW (register 1.-552): OD VA per $ of rent = dw_c / s_crent_val, READ from the bridge (dw_cnr must be 0: all dwellings VA in consumption is rent).
+bw = @(nm) str2double(regexp(fileread(fullfile(root, '..', 'data', 'io_bridge_coefficients.csv')), ['(?m)^' nm ',([-+0-9.eE]+),'], 'tokens', 'once'));
+assert(bw('dw_cnr') == 0 && bw('s_crent_val') > 0, 'build_sector_layer IGDW: dw_cnr ~= 0 -- dw_c/s_crent_val is no longer the rent content');
+TP = [TP; {'au_od_rent', bw('dw_c')/bw('s_crent_val')}];
+dbase.AU_C_RDEV = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_C_RDEV');   % 0 on history: AU_DWS is 0 there
 idd = fullfile(root, 'simulation', 'identities');
 fp = fopen(fullfile(idd, 'parameters.inc'), 'w'); fprintf(fp, 'parameters %s ;\n', strjoin(TP(:, 1)', ' ')); fclose(fp);
 fv = fopen(fullfile(idd, 'parameter-values.inc'), 'w'); for k = 1:size(TP, 1), fprintf(fv, '%s = %.16g;\n', TP{k, 1}, TP{k, 2}); end; fclose(fv);

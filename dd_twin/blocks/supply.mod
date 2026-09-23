@@ -144,6 +144,7 @@ AU_YHAT_SAT_SUM_REP
 AU_D_IAD_E
 // STAGES M3/M4 (register 1.-512): the three Leontief employment leaves and production's four-sector employment gap
 AU_NLEAF_M AU_NLEAF_NMK AU_NLEAF_AG AU_N_LEVEL_AGG
+AU_DWS   // ROW IGDW (register 1.-552): the dwelling gap's SHOCK component, delivered as rent consumption in simulation/identities (AU_C_RDEV)
 ;
 
 varexo
@@ -231,6 +232,7 @@ AU_YHAT_US
 res_AU_YHAT_AG_GAP
 res_AU_YHAT_NMK_GAP
 res_AU_YHAT_DW_GAP
+res_AU_DWS
 res_AU_IV_STOCK
 res_AU_EPS_Q          // M5 STEP D: production's eps_q, carried by AU_EPS_Q so ONE residual
 // ---- M6 STAGE 3 ----
@@ -1256,6 +1258,13 @@ model;
   [name='AU_YHAT_DW_GAP']
   AU_YHAT_DW_GAP = au_rho_dw*AU_YHAT_DW_GAP(-1)
                  + au_beta_dw_c*AU_YHAT_NM_DEM(-1) + res_AU_YHAT_DW_GAP;
+
+  // ROW IGDW (register 1.-552): THE SHOCK COMPONENT of the gap above -- its own AR on its residual, the residual recovered from the law's terms
+  // (calibrateresiduals allows one residual per equation). Its HISTORY is 0 (supply.m), so res_AU_DWS carries history and AU_DWS is
+  // 0 on every projection in every regime; it moves only when res_AU_YHAT_DW_GAP is shocked. Ownership-of-dwellings output IS rent
+  // consumption in the national accounts, so simulation/identities delivers this component to GDP(E) as rent (AU_C_RDEV).
+  [name='AU_DWS']
+  AU_DWS = au_rho_dw*AU_DWS(-1) + (AU_YHAT_DW_GAP - au_rho_dw*AU_YHAT_DW_GAP(-1) - au_beta_dw_c*AU_YHAT_NM_DEM(-1)) + res_AU_DWS;
 
   // ======================================================================
   // M5 STEP D — `yhat_nm`, THE NON-MINING MARKET GAP THAT EVERY h-VECTOR READS FIRST.
