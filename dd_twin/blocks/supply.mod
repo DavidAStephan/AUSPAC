@@ -372,7 +372,7 @@ au_g_pop       = 0.35;    // placeholder; supply.m overwrites from supply_calib.
 // model and ASSERTS equality to 1e-12. au_yhat_nmdem_const is the ONE exception: it is a
 // DECLARED NORMALISATION estimated on history (see the equation), not a ported value.
 au_g_y = 0.75; au_g_c = 0.75; au_g_ib = 0.75; au_g_ih = 0.75; au_g_g = 0.75;
-au_kappa_qh = 0.95;   // placeholder; supply.m READS production's kappa_qh
+au_kappa_qh = 1;   // ROW IG4 (register 1.-548): IMPOSED 1 by supply.m -- ownership of dwellings is pure capital
 au_share_n_m = 0.02; au_share_n_nmk = 0.31; au_share_n_ag = 0.026; au_nmkt_share = 0.644; au_n_q_m = 0.2414; au_n_q_nmk = 0.2538; au_n_q_ag = 0.25; au_a3_nem = 0.1762;   // placeholders; supply.m READS and asserts every one
 au_nsec = 1;   // STAGE M4 SWITCH, DEFAULT 1 (principal: 'M4 now'; measured in R0 before the flip, register 1.-512): 1 = production's four-sector composite AU_N_LEVEL_AGG; 0 = the unemployment gap reads the ONE host's gap (the pre-M4 model, exactly)
 // TRANCHE 2 placeholders; supply.m READS production's n_cnr/n_crent/n_ib/phi_mcapex_nmk/

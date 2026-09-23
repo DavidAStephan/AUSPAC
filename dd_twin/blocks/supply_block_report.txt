@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-09-23 20:09:19
+run stamp: 2026-09-23 21:29:08
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -63,9 +63,11 @@ estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.
   [superseded] the estimates it used to print (au_u_rho, au_okun) and the
   0.5 / 0.66 Okun-ratio comparators that went with them.
 
+=== ROW IG4 (register 1.-548): IMPOSED ===
+  au_kappa_qh              = +1.0000000000   (ownership of dwellings is pure capital: no labour leg; production 0.95 "~1", PEER-A 1)
+
 ported labour constants (every one READ from model_object.json, asserted 1e-12):
   au_g_pop                 = +0.3500000000   (production g_pop, %/q: the population drift AU_HD_GAP nets since ladder row 1.5, READ via supply_calib.mat)
-  au_kappa_qh              = +0.9500000000   (production kappa_qh, au_pac.mod -- the dwelling-services
   au_nmkt_share            = +0.6440000000   <- production share_n_nm - share_n_nmk - share_n_ag   (DERIVED, STAGE M4: the market weight of the four-sector employment gap, au_pac.mod:2196)
   au_share_n_m             = +0.0200000000   <- production share_n_m   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
   au_share_n_nmk           = +0.3100000000   <- production share_n_nmk   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)

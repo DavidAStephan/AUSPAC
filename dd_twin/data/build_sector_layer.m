@@ -7,7 +7,10 @@ dbase = dseries(fullfile(here, 'dbase_updated.mat'));
 P = readtable(fullfile(fileparts(root), 'data', 'sector_va_panel.csv'), 'TextType', 'string');
 PJ = jsondecode(fileread(fullfile(fileparts(root), 'dynare', 'aux', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
-kqh = pprod('kappa_qh'); wnm = pprod('w_qn_nm');
+wnm = pprod('w_qn_nm');
+% ROW IG4 (register 1.-548): kappa_qh is the SUPPLY block's compiled value (IMPOSED 1), read from its cherrypicked parameter file -- one source, not production's 0.95
+kq4 = regexp(fileread(fullfile(root, 'simulation', 'estimation', 'supply', 'parameter-values.inc')), 'au_kappa_qh = ([-+0-9.eE]+);', 'tokens', 'once');
+assert(~isempty(kq4), 'build_sector_layer ROW IG4: au_kappa_qh not found in the supply block''s parameter-values.inc'); kqh = str2double(kq4{1});
 n = dbase.nobs; d0 = dbase.dates(1);
 % the panel's quarter, as a dseries date string, -> row of dbase
 pd = datetime(P.date, 'InputFormat', 'yyyy-MM-dd'); pq = string(year(pd)) + "Q" + string(quarter(pd));

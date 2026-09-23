@@ -1,13 +1,13 @@
 dd-twin STAGE 1b — MEASURED ATTRIBUTION for the legs shock_battery left UNATTRIBUTED
 rules DECISION_RULE_P41.md (built it) + DECISION_RULE_P42.md (fixed it), both
 pre-registered and neither edited after its run
-run stamp: 2026-09-23 19:51:20
+run stamp: 2026-09-23 21:49:48
 
 baseline: T = 200 from 2026Q1 ; res_carry 'rebase' / window 12 / decay 1 ; trend true
 
 P43-A — THE FALSIFIER, MEASURED BEFORE THE DERIVED FLOOR IS TRUSTED:
   the BASELINE path's OWN AU_PI_GAP identity residual, no differencing:
-    max |100*diff(log(AU_PQ)) - AU_PIBAR - AU_PI_GAP| over Q1-200 = 8.4817e-08
+    max |100*diff(log(AU_PQ)) - AU_PIBAR - AU_PI_GAP| over Q1-200 = 8.4834e-08
   the solver's own absolute Newton tolerance dynatol.f              = 1.0e-09
   amplified by this node's coefficient scale K = 101 (the %/q vs log-level
     100x unit bridge), two solves                                   = 2.0200e-07
@@ -20,23 +20,23 @@ P43-A — THE FALSIFIER, MEASURED BEFORE THE DERIVED FLOOR IS TRUSTED:
 eps_c / gdp_pct   [tiers 2 missed]
 --------------------------------------------------------------------------------
   certified   +0.776937 @Q2
-  twin        +0.824115 @Q2
+  twin        +0.824122 @Q2
   THE DERIVED REFERENCE CLOSURE, followed from AU_YER until it reaches a twin PAC HOST
   or an EXOGENOUS (rule P42 §2; max 6 hops):
 
     [hop 1] AU_YER        AU_YER = C+IB_M+IB_NM+IH+X-M+G+IG+IV_L+REST+res   (identities/model.inc; +IG at row 1.2a, +IV_L at row 1.2b)
-             decomposed at its own peak quarter Q2 (abs identity residual 6.26e-13 against a
+             decomposed at its own peak quarter Q2 (abs identity residual 8.02e-13 against a
              DERIVED floor 1.80e-08 = 2*K(9)*dynatol.f(1.0e-09), i.e. 0.0 % of it):
-               AU_HH_COR                                          +5.918717   +100.9 %
+               AU_HH_COR                                          +5.918725   +101.0 %
                AU_IB_M                                            +0.000000     +0.0 %
-               AU_IB_NM                                           +0.590598    +10.1 %
+               AU_IB_NM                                           +0.590381    +10.1 %
                AU_IH                                              +0.097929     +1.7 %
-               AU_X                                               -0.110332     -1.9 %
-               AU_M                                               -1.702165    -29.0 %
+               AU_X                                               -0.110326     -1.9 %
+               AU_M                                               -1.702082    -29.0 %
                AU_G                                               +0.000000     +0.0 %
                AU_IG                                              +0.000004     +0.0 %
-               AU_IV_L                                            +1.068298    +18.2 %
-             → AU_HH_COR dominates at 100.9 %; it peaks @Q1 against this node's Q2,
+               AU_IV_L                                            +1.068297    +18.2 %
+             → AU_HH_COR dominates at 101.0 %; it peaks @Q1 against this node's Q2,
                so the AR-implied phase lag AT THIS HOP is +1 quarter(s) — MEASURED,
                not asserted (rule P42 §3).
 

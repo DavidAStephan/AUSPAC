@@ -326,9 +326,11 @@ fprintf(fid, '  IDENTITY, u_gap = -ln_n_level + phi_lfp*lfp_gap, and au_pac.mod:
 fprintf(fid, '  ln_n_level = ln_N - ln_N_star. Both halves already existed in the twin.\n');
 fprintf(fid, '  [superseded] the estimates it used to print (au_u_rho, au_okun) and the\n');
 fprintf(fid, '  0.5 / 0.66 Okun-ratio comparators that went with them.\n');
+fprintf(fid, '\n=== ROW IG4 (register 1.-548): IMPOSED ===\n');
+set_param_value('au_kappa_qh', 1);   % ROW IG4: IMPOSED HERE, before it is reported (the report once printed the .mod placeholder)
+fprintf(fid, '  %-24s = %+.10f   (ownership of dwellings is pure capital: no labour leg; production 0.95 "~1", PEER-A 1)\n', 'au_kappa_qh', pval('au_kappa_qh'));
 fprintf(fid, '\nported labour constants (every one READ from model_object.json, asserted 1e-12):\n');
 fprintf(fid, '  %-24s = %+.10f   (production g_pop, %%/q: the population drift AU_HD_GAP nets since ladder row 1.5, READ via supply_calib.mat)\n', 'au_g_pop', pval('au_g_pop'));
-fprintf(fid, '  %-24s = %+.10f   (production kappa_qh, au_pac.mod -- the dwelling-services\n', 'au_kappa_qh', pval('au_kappa_qh'));
 fprintf(fid, '  %-24s = %+.10f   <- production share_n_nm - share_n_nmk - share_n_ag   (DERIVED, STAGE M4: the market weight of the four-sector employment gap, au_pac.mod:2196)\n', 'au_nmkt_share', pval('au_nmkt_share'));
 for r34 = {'au_share_n_m','share_n_m'; 'au_share_n_nmk','share_n_nmk'; 'au_share_n_ag','share_n_ag'; 'au_n_q_m','n_q_m'; 'au_n_q_nmk','n_q_nmk'; 'au_n_q_ag','n_q_ag'; 'au_a3_nem','a3_nem'}'
     fprintf(fid, '  %-24s = %+.10f   <- production %s   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)\n', r34{1}, pval(r34{1}), r34{2});
@@ -579,7 +581,9 @@ fprintf(['STEP L2 supply: AU_DLN_KAGG ported UNWIRED. corr vs twin dlog(AU_KB) =
 % ⭐ CONTROL 8b-C1 -- the one new coefficient is READ, and the one this tranche newly DEPENDS on is
 % re-asserted. au_w_qn_ag was already live; a row now rests on it, so it is checked here rather
 % than assumed to have stayed right.
-set_param_value('au_kappa_qh', pprod('kappa_qh'));
+% ⭐ ROW IG4 (register 1.-548): IMPOSED at 1, no longer READ -- ownership of dwellings employs no labour (the principal's G7; PEER-A's capital elasticity is
+% exactly 1; production's 0.95 carries its own comment '~1'). build_sector_layer.m reads THIS compiled value for the dwellings history, not production's.
+% (IMPOSED above, where it is first reported)
 % STAGES M3/M4 (register 1.-512): production's sector employment constants, READ and asserted. au_nmkt_share (NOT au_share_n_mkt: Check D -- au_share_n_m would be a SUBSTRING of it, and dyn_ols resolves parameters by substring) is production's own market weight
 % share_n_nm - share_n_nmk - share_n_ag (au_pac.mod:2196). au_nsec is NOT read from anywhere: it is the twin's visible switch and keeps its .mod value.
 m34 = struct('au_share_n_m', pprod('share_n_m'), 'au_share_n_nmk', pprod('share_n_nmk'), 'au_share_n_ag', pprod('share_n_ag'), ...
@@ -600,8 +604,7 @@ set_param_value('au_qm_els0', mi8_elsqmt(mi8_l));
 assert(abs(pval('au_qm_els0') - mi8_elsqmt(mi8_l)) < 1e-12, 'supply ROW MI8: au_qm_els0 did not land');
 fprintf('supply ROW MI8: au_qm_els0 = %.12f (launch AU_ELS_L - AU_QM_TREND, %s); the effective-labour leg at 1 - kappa_qk_m = %.4f now reaches AU_IV_M (LIVE) and AU_QNM_ABS (dead at kappa_mqc = 0)\n', ...
         pval('au_qm_els0'), char(dbase.dates(mi8_l)), pval('au_xres_leff'));
-assert(abs(pval('au_kappa_qh') - pprod('kappa_qh')) < 1e-12, ...
-    'supply STAGE 8b (C1): au_kappa_qh did not land production''s kappa_qh');
+assert(pval('au_kappa_qh') == 1, 'supply ROW IG4: au_kappa_qh is not the IMPOSED 1');
 assert(abs(pval('au_w_qn_ag') - pprod('w_qn_ag')) < 1e-12, ...
     'supply STAGE 8b (C1): au_w_qn_ag has drifted from production''s w_qn_ag (%.10f vs %.10f)', ...
     pval('au_w_qn_ag'), pprod('w_qn_ag'));
