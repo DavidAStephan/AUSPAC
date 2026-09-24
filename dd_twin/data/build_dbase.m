@@ -128,7 +128,7 @@ PER_MILLION = 1e6;     % ABS labour series arrive in persons; the twin carries m
 
 AU_YER    = T.au_gdp_cvm / M_PER_BN;                 % $m -> $bn
 AU_HH_COR = T.au_consumption_cvm / M_PER_BN;         % $m -> $bn
-AU_HH_DIR = (T.au_coe / M_PER_BN) ./ T.au_cpi;       % $bn deflated by the CPI index
+% ROW IG7a (register 1.-568): AU_HH_DIR is built below, after the quarter keys exist -- deflated by the ABS HFCE implicit deflator
 
 dlgdp = [NaN; diff(log(AU_YER))];
 AU_H_Q_YER = NaN(size(dlgdp));
@@ -223,6 +223,14 @@ AU_PQ  = T.au_cpi;
 % four reads a table with no such columns. Caught before the first run; named PDEF instead.
 PDEF     = readtable(fullfile(root, '..', '..', 'data', 'au_domestic_deflators_q.csv'));
 AU_PQ_NM = align_on(qkey(PDEF.date), PDEF.dfd_ipd, mk);   % index, same class as AU_PQ (au_cpi)
+% ROW IG7a (register 1.-568): real household labour income = COE deflated by the CONSUMPTION DEFLATOR (the principal's ruling 1.-557(3)), whose
+% history is the ABS 5206 T5 household final consumption implicit price deflator A2303940R (SA, 2023-24 = 100), read through get_series.
+% build_sector_layer.m makes the model's consumption deflator equal it on history (AU_PADJ_C), so the identity holds exactly there.
+if isempty(which('get_series')), addpath(fullfile(root, '..', '..', 'data')); end
+[hfce_d, hfce_v] = get_series('A2303940R');
+HFCE_IPD  = align_on(qkey(hfce_d), hfce_v, mk);
+assert(sum(isfinite(HFCE_IPD)) > 100, 'build_dbase ROW IG7a: the HFCE IPD has %d finite quarters on the panel', sum(isfinite(HFCE_IPD)));
+AU_HH_DIR = (T.au_coe / M_PER_BN) ./ (HFCE_IPD / 100);   % $bn at 2023-24 consumption prices
 % ⚠ 266 source rows, 1959Q3-2025Q4, against a panel reaching 2026Q1 -- so the LAST quarter is
 % NaN by construction. align_on does not interpolate on purpose (see its header): a missing
 % quarter must stay visible as a NaN so derived ranges SHRINK rather than data being invented.

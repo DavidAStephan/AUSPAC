@@ -161,6 +161,10 @@ varexo
 AU_Y_GAP
 AU_YSTAR_L
 AU_G
+AU_NSTAR_L    // ROW IG7a (register 1.-568): the wage-bill level's trend, trend employment + trend productivity, foreign reads
+AU_EFF_L
+AU_LSUP_L
+AU_NSUP_L
 AU_QNM_CYC
 AU_ELS_L      // ROW N1.10: effective labour supply (supply.mod), foreign read
 AU_QM_TREND   // ROW N1.10: the mining trend (exogenous), foreign read
@@ -330,7 +334,7 @@ w_nm_g = 0.58;
 phi_fo_w_qn_m = 0.0826;   % P63: phi_fo*w_qn_m, the foreign-owned mining slice of the income base (READ)
 alpha_c_wb = 0.18;
 au_ypot_qk = 0.51;  au_elsqmt_launch = 0;   % ROW N1.10 placeholders -- consumption.m SETS both
-au_wb_l_launch = 0;   % placeholder — set by consumption.m to the dbase launch value of log(AU_HH_DIR) - AU_YSTAR_L
+au_wb_l_launch = 0;   % placeholder — set by consumption.m to the dbase launch value of the wage-bill level (ROW IG7a (register 1.-568))
 // Placeholders only -- consumption.m SETS every one from the compiled model.
 au_c_tw_i = -0.01;  au_c_tw_pi = 0.01;  au_c_tw_yh = 1.0;  au_c_tw_tau = -0.24;
 au_c_tw_i_live = -0.01; au_c_tw_pi_live = 0.01;
@@ -762,7 +766,9 @@ model;
   // is consistent. The mean-zero K6 assertion in consumption.m is unchanged (a constant does
   // not move a first difference).
   [name='AU_WB_L']
-  AU_WB_L = log(AU_HH_DIR) - AU_YSTAR_L - au_wb_l_launch;
+  // ROW IG7a (register 1.-568): real labour income (COE at consumption prices) against trend employment + trend productivity, AU_NSTAR_L + AU_PROD_LAB,
+  // written through AU_PROD_LAB's own identity (AU_EFF_L + AU_LSUP_L - AU_NSUP_L) -- P53's stated trend, for which AU_YSTAR_L stood in.
+  AU_WB_L = log(AU_HH_DIR) - AU_NSTAR_L - AU_EFF_L - AU_LSUP_L + AU_NSUP_L - au_wb_l_launch;
 
   // P53: + alpha_c_wb x real wage-bill growth, LAGGED and net of trend labour-income growth.
   // ⭐⭐⭐ M6 STAGE 7 STEP G2 CORRECTS THIS DISCLOSURE, WHICH WAS TOO BROAD. Production's
@@ -774,7 +780,7 @@ model;
   // claim "the transfers term is dropped" is now FALSE and is replaced by the narrower and
   // true one: the substitution is (elements 1+2) <- diff(AU_WB_L(-1)).
   // ⛔ NOT A DOUBLE-COUNT, and this was checked rather than assumed (trap 27): AU_WB_L =
-  // log(AU_HH_DIR) - AU_YSTAR_L and AU_HH_DIR is the identity AU_COE/AU_PQ (prices.mod:140) --
+  // log(AU_HH_DIR) less its trend, and AU_HH_DIR is COE at consumption prices (ROW IG7a (register 1.-568); simulation/identities/model.inc) --
   // COMPENSATION OF EMPLOYEES, which contains no transfers.
   [name='AU_CONSUMPTION_PAC']
   diff(log(AU_HH_COR)) = au_ecm_pac_consumption*(AU_HH_TARGET(-1) - log(AU_HH_COR(-1)))

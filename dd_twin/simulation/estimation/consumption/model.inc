@@ -23,7 +23,7 @@ AU_HH_OCOR_L = res_AU_HH_OCOR+au_consumption_tar_const+au_hh_ypot*log(AU_HH_YPOT
 AU_HH_YPOT = exp(AU_YSTAR_L)*(1-phi_fo_w_qn_m*(AU_QNM_CYC-au_ypot_qk*(AU_ELS_L-AU_QM_TREND-au_elsqmt_launch)))-w_nm_g*AU_G;
 
 [name='AU_WB_L']
-AU_WB_L = log(AU_HH_DIR)-AU_YSTAR_L-au_wb_l_launch;
+AU_WB_L = log(AU_HH_DIR)-AU_NSTAR_L-AU_EFF_L-AU_LSUP_L+AU_NSUP_L-au_wb_l_launch;
 
 [name='AU_HH_TARGET_LIVE', rename='AU_HH_TARGET_tmp->AU_HH_TARGET']
 AU_HH_TARGET = AU_TAU_PAYG_GAP*au_c_tw_tau+AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+beta_cl*AU_WT_H_REAL_GAP(-1)-beta_cl*AU_YH_INC_AGG(-1)+beta_ct*AU_TR_H_REAL_GAP(-1)-beta_ct*AU_TR_H_FISC(-1)-AU_YH_INC_AGG(-1)*beta_ct+beta_cp*AU_PROP_H_REAL_GAP(-1)-AU_YH_INC_AGG(-1)*beta_cp+au_c_w*AU_WEALTH_GAP(-1)-AU_YH_INC_AGG(-1)*au_c_w;

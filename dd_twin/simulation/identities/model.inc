@@ -11,7 +11,7 @@ AU_Y_GAP = log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP;
 AU_COE = AU_W * AU_N + res_AU_COE;
 
 [name='AU_HH_DIR', type='longrun']
-AU_HH_DIR = AU_COE / AU_PQ + res_AU_HH_DIR;
+AU_HH_DIR = AU_COE / exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100) + res_AU_HH_DIR;   // ROW IG7a (register 1.-568): deflated by the CONSUMPTION DEFLATOR (ruling 1.-557(3)), not the CPI
 
 [name='AU_Q_M', type='longrun']
 AU_Q_M = exp(AU_QNM_CYC + AU_QM_TREND + au_x_qm_leff*(AU_ELS_L - AU_QM_TREND) + AU_QM_GAP + AU_QADJ_M);   // STAGE M1 (2026-09-21, register 1.-510): THE MULTI-INDUSTRY LAYER, REAL SIDE -- five sector VA LEVELS ($bn chain volume, AU_YER's units) + the wedge to GDP; EXACT, RESIDUAL-FREE. SUPERSEDED: this line once said the five levels were read by nothing, which STAGES M3/M4 made false LATER THE SAME DAY and which stood until 2026-09-22 (register 1.-520). AU_Q_M, AU_Q_NMK and AU_Q_AG are each read by a LIVE employment leaf (AU_NLEAF_M / _NMK / _AG in supply.mod), feeding AU_N_LEVEL_AGG and thence AU_U_GAP at au_nsec = 1; AU_Q_NM and AU_Q_DW are read by the nominal layer and the wedge. The guard that should have caught it now reads .inc files and the reader graph (Check T CLASS R). WARNING TO THE NEXT EDITOR: square brackets are ILLEGAL on a model.inc line -- aggregate() reads them as an equation tag. AU_QADJ_* = exogenous log add-factors carrying ABS 5206 T6 on history, HELD at launch on the projection. | mining: the CAPITAL leg of capacity (AU_QNM_CYC + its trend) + the EFFECTIVE-LABOUR leg at 1-kappa_qk_m (production ln_QN_m :2457-2462; the same leg ROW N1.10 put in the export target -- MEASURED without it: mining +0.50 for a +1 % productivity shock) + the mining gap

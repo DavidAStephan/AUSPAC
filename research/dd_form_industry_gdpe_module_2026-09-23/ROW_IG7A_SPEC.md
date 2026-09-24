@@ -274,3 +274,20 @@ That is a principal decision. A bar is never re-set after seeing a result withou
 - **Reported:** K6 on the new object; the monetary consumption extremum (D2′ with disclosure); history corr(flow, proxy).
 
 **Kill clauses:** P1–P6; a guard failing for a reason not named here.
+
+## ✅ LANDED on L129A (2026-09-24, register §1.-568), on PC0′ under R84
+**Tier 0 (built, `evidence/ig7a_built_t0.txt`):**
+
+| bar | result |
+|---|---|
+| P1 | pilot ALL PASS |
+| P2 | PASS |
+| P3′ | PASS (drift +0.045; level −1.31 = −0.86 prices − 0.45 employment) |
+| P4 | PASS (−0.002 / −0.002 / −0.001) |
+| P5 | PASS (−2.9e-06) |
+| K6 | +0.00046 |
+
+- **Mini:** 288 / 0 / 0.
+- **L129A:** NO KILL (D0 22 standing none new; D1–D5 PASS).
+- **Disclosed comparators:** the monetary consumption trough deepens by 0.014–0.024 pp across regimes (already outside its band).
+- **Guards:** Z and Q standing only after the hand acts.

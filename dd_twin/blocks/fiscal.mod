@@ -134,6 +134,7 @@ AU_Y_GAP
 AU_I10Y_GAP
 AU_TAU_GST_GAP
 AU_TAU_PAYG_GAP
+AU_WB_L   // ROW IG7a (register 1.-568): real household labour income against trend (consumption.mod), foreign read
 AU_PCOM_L
 AU_HH_COR
 AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
@@ -230,7 +231,7 @@ au_rho_cp au_phi_db au_phi_df au_pcom_norm
 au_i_ss au_lh_anchor au_g_ih
 au_rho_idep au_omega_dep au_spread_dep au_rho_dep_inc au_dep2y_ss
 au_rho_blr au_rho_mapi au_rho_mapu au_rho_to au_a_to_ph au_a_to_stamp au_a_to_r
-au_rho_d2y au_a_d2y_to au_rho_wth au_alpha_wth_y au_alpha_wth_u au_alpha_wth_payg
+au_rho_d2y au_a_d2y_to au_alpha_wth_payg
 au_alpha_tr_u au_alpha_tr_payg au_w_sav_l au_w_sav_t au_w_sav_p au_c_share_sav
 au_rho_dsr au_d2y_ss au_kappa_dsr_d2y au_theta_fw au_s_fw au_alpha_fw_y au_alpha_fw_i
 au_rho_wlth au_kappa_ph au_kappa_ihq au_kappa_debt au_kappa_fw au_kappa_nfa
@@ -285,7 +286,7 @@ au_rho_dep_inc = 0.2897; au_dep2y_ss = 3.1939;
 au_rho_blr = 0.9; au_rho_mapi = 0.85; au_rho_mapu = 0.8;
 au_rho_to = 0.75; au_a_to_ph = 0.5; au_a_to_stamp = 1.5; au_a_to_r = 0.5;
 au_rho_d2y = 0.68; au_a_d2y_to = 0.1;
-au_rho_wth = 0.766; au_alpha_wth_y = 0.5; au_alpha_wth_u = 0.0; au_alpha_wth_payg = -0.4;
+au_alpha_wth_payg = -0.4;   // ROW IG7a (register 1.-568): rho_wtH, alpha_wtH_y, alpha_wtH_u RETIRED with the proxy
 au_alpha_tr_u = 0.3; au_alpha_tr_payg = -0.4;
 au_w_sav_l = 0.896; au_w_sav_t = 0.154; au_w_sav_p = 0.132; au_c_share_sav = 0.826;
 au_rho_dsr = 0.2897; au_d2y_ss = 5.9098; au_kappa_dsr_d2y = 0.05;
@@ -789,12 +790,11 @@ model;
   AU_D2Y_GAP = au_rho_d2y*AU_D2Y_GAP(-1) + au_a_d2y_to*AU_TO_GAP(-1) + res_AU_D2Y;
 
   // [H9] WAGE+TRANSFER real-income gap (au_pac.mod:3375).
-  // ⛔ alpha_wtH_u = 0 in the compiled model, so the SLACK leg is a DEAD CHANNEL. WRITTEN OUT
-  // rather than dropped (trap 11: AU_U_GAP exists), and fiscal.m asserts it is still zero.
+  // ROW IG7a (register 1.-568): the INCOME FLOW replaces production's AR proxy (rho_wtH on the lagged output gap). Real household labour income is
+  // COE at consumption prices against trend employment + trend productivity (AU_WB_L, consumption.mod, launch-centred), after
+  // payroll-type tax (the PAYG leg, kept at production's weight). A departure from production, disclosed in the coverage map.
   [name='AU_WT_H_REAL_GAP']
-  AU_WT_H_REAL_GAP = au_rho_wth*AU_WT_H_REAL_GAP(-1)
-                   + au_alpha_wth_y*AU_Y_GAP(-1)
-                   + au_alpha_wth_u*AU_U_GAP(-1)/100   // ROW 11.23: PERCENT -> FRACTION bridge (production u_gap is FRACTION); inert at 0 today
+  AU_WT_H_REAL_GAP = AU_WB_L
                    + au_alpha_wth_payg*AU_TAU_PAYG_GAP(-1)
                    + res_AU_WT_H;
 

@@ -210,11 +210,12 @@ assert(abs(pprod('beta_pac') - 0.98) < 1e-12, ...
 assert(pprod('b_HtM') == 0 && pprod('b_HtM_tr') == 0 && pprod('b_HtM_pr') == 0, ...
     'P53: a production HtM host leg is nonzero — the host port is no longer complete with alpha_c_wb alone.');
 % P53 K6: the netted wage-bill object must be mean-zero on the twin's own data.
-wb_raw = diff(log(dbase.AU_HH_DIR.data)); wb_net = wb_raw - diff(dbase.AU_YSTAR_L.data);
+wb_trend = dbase.AU_NSTAR_L.data + dbase.AU_EFF_L.data + dbase.AU_LSUP_L.data - dbase.AU_NSUP_L.data;   % ROW IG7a (register 1.-568): NSTAR + PROD_LAB
+wb_raw = diff(log(dbase.AU_HH_DIR.data)); wb_net = wb_raw - diff(wb_trend);
 wb_ok  = isfinite(wb_net);
 % the declared level object (its history is needed by the baseline inversion)
 % P57 (R3): the level is RE-CENTRED to its launch-quarter value — a constant, no economics.
-wb_lvl_raw = log(dbase.AU_HH_DIR.data) - dbase.AU_YSTAR_L.data;
+wb_lvl_raw = log(dbase.AU_HH_DIR.data) - wb_trend;
 wb_launch  = wb_lvl_raw(find(isfinite(wb_lvl_raw), 1, 'last'));
 assert(isfinite(wb_launch), 'P57: no finite launch value for the wage-bill level');
 dbase.AU_WB_L = dseries(wb_lvl_raw - wb_launch, dbase.dates(1), 'AU_WB_L');
@@ -1042,11 +1043,11 @@ fprintf(fid, '  c_hat wealth/HtM legs (a_c_w, beta_cl/ct/cp): states absent — 
 fprintf(fid, '  P52 income base: the phi_fo*w_qn_m mining slice (0.0826 of the base) needs a mining-\n');
 fprintf(fid, '   capacity state — owed to port #2 (mining); w_gi*n_gi govt investment (0.00077) — no\n');
 fprintf(fid, '   public GFCF in the twin. The base is exp(AU_YSTAR_L) - w_nm_g*AU_G, read LAGGED.\n');
-fprintf(fid, '  P53 host wage-bill leg alpha_c_wb*diff(AU_WB_L(-1)), AU_WB_L = log(AU_HH_DIR) - AU_YSTAR_L: the\n');
+fprintf(fid, '  P53 host wage-bill leg alpha_c_wb*diff(AU_WB_L(-1)), AU_WB_L = log(AU_HH_DIR) - (NSTAR + PROD_LAB), COE at consumption prices (ROW IG7a): the\n');
 fprintf(fid, '   (w_sav_T/w_sav_L)*diff(tr_H_real_gap) transfers term is dropped (no transfers in the twin);\n');
 fprintf(fid, '   dbase mean of the object: raw %+.5f, net of trend %+.5f (K6 wall 1e-3).\n', mean(wb_raw(isfinite(wb_raw))), mean(wb_net(wb_ok)));
 fprintf(fid, '\nderived (P57, REORDER_RULE_R3 — the wage-bill level''s launch value, a re-centring CONSTANT\n');
-fprintf(fid, 'with no economics: AU_WB_L = log(AU_HH_DIR) - AU_YSTAR_L - au_wb_l_launch, so the level is\n');
+fprintf(fid, 'with no economics: AU_WB_L = log(AU_HH_DIR) - (NSTAR + PROD_LAB) - au_wb_l_launch, so the level is\n');
 fprintf(fid, 'zero at launch and the PF cold path''s zero-initialised lag auxiliary is consistent — P53''s K1):\n');
 fprintf(fid, '  %-28s = %+.16f\n', 'au_wb_l_launch', pval('au_wb_l_launch'));
 fprintf(fid, '   Twin own-production share at launch: w_nm_g*G/Y* = %.4f (production 0.1154).\n', ...

@@ -72,6 +72,18 @@ for k = 1:numel(fn)
     m = mean(PL.(fn{k})(rw)); assert(isfinite(m), 'build_sector_layer M2: price level %s is not finite over the reference year', fn{k});
     PA.(fn{k}) = -m; dbase.(['AU_PADJ_' fn{k}]) = dseries(-m*ones(n, 1), d0, ['AU_PADJ_' fn{k}]);
 end
+% ROW IG7a (register 1.-568) IG7a-D: the consumption deflator's HISTORY is the ABS HFCE IPD (A2303940R), so AU_PADJ_C is TIME-VARYING there,
+% carried backward from its first finite value and forward from its last; the projection holds it (exogenous levels are held).
+% It reaches only the nominal reporting layer (AU_EN_C and its sums) and the household-income identity, which build_dbase built on the
+% same series, so that identity holds exactly on history.
+[hd_ig7, hv_ig7] = get_series('A2303940R'); hk_ig7 = year(hd_ig7)*4 + quarter(hd_ig7) - 1;
+dk_ig7 = zeros(n, 1); for i = 1:n, dk_ig7(i) = str2double(extractBefore(dq(i), 'Q'))*4 + str2double(extractAfter(dq(i), 'Q')) - 1; end
+ipd_ig7 = nan(n, 1); [tf_ig7, lo_ig7] = ismember(dk_ig7, hk_ig7); ipd_ig7(tf_ig7) = hv_ig7(lo_ig7(tf_ig7));
+pa_ig7 = 100*log(ipd_ig7/100) - PL.C; f1_ig7 = find(isfinite(pa_ig7), 1); f2_ig7 = find(isfinite(pa_ig7), 1, 'last');
+assert(~isempty(f1_ig7) && f2_ig7 - f1_ig7 > 100, 'build_sector_layer ROW IG7a: the HFCE IPD and the consumption price overlap in too few quarters');
+pa_ig7(1:f1_ig7-1) = pa_ig7(f1_ig7); pa_ig7(f2_ig7+1:end) = pa_ig7(f2_ig7);
+PA.C = pa_ig7; dbase.AU_PADJ_C = dseries(pa_ig7, d0, 'AU_PADJ_C');
+fprintf('build_sector_layer ROW IG7a-D: AU_PADJ_C time-varying on history (%s..%s), range %+.3f..%+.3f; held at %+.4f\n', char(dq(f1_ig7)), char(dq(f2_ig7)), min(pa_ig7), max(pa_ig7), pa_ig7(end));
 px = @(f) exp((PL.(f) + PA.(f))/100);
 VN = [QM.*px('M'), QNM.*px('NM'), QNMK.*px('NMK'), QDW.*px('DW'), QAG.*px('NM')]; vnm = {'AU_VN_M','AU_VN_NM','AU_VN_NMK','AU_VN_DW','AU_VN_AG'};
 for k = 1:5, dbase.(vnm{k}) = dseries(VN(:, k), d0, vnm{k}); end
