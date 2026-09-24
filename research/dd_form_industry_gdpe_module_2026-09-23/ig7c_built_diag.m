@@ -3,7 +3,7 @@
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ig7c_built_diag: CWD must be dd_twin/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
-T = 200; out = fullfile(fileparts(root), 'research', 'dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig7c_built_t0.txt');
+T = 200; out = fullfile(fileparts(root), 'research', 'dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig7c2_built_t0.txt');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;

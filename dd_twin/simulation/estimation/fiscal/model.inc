@@ -140,7 +140,7 @@ AU_WT_H_REAL_GAP = AU_WB_L+au_alpha_wth_payg*AU_TAU_PAYG_GAP(-1)+res_AU_WT_H;
 AU_TR_H_REAL_GAP = (1-au_rho_tr)*au_alpha_tr_tauG*(AU_TAU_G_GAP(-1)-AU_TAU_G_RES(-1))/au_tau_G_ss+au_rho_tr*AU_TR_H_REAL_GAP(-1)+au_alpha_tr_u*AU_U_GAP(-1)/100+AU_TAU_PAYG_GAP(-1)*au_alpha_tr_payg+res_AU_TR_H;
 
 [name='AU_PROP_H_REAL_GAP']
-AU_PROP_H_REAL_GAP = au_rho_prop_h*AU_PROP_H_REAL_GAP(-1)+AU_Y_GAP(-1)*au_alpha_prop_y+au_alpha_prop_ph*AU_PH_GAP(-1)+AU_I_GAP(-1)/100*au_alpha_prop_i+(AU_PCOM_L(-1)-au_pcom_norm)*au_alpha_prop_com+res_AU_PROP_H;
+AU_PROP_H_REAL_GAP = log(AU_PROP_HR)-AU_NSTAR_L-AU_EFF_L-AU_LSUP_L+AU_NSUP_L-au_prop_launch+res_AU_PROP_H;
 
 [name='AU_S_H_GAP']
 AU_S_H_GAP = AU_WT_H_REAL_GAP*au_w_sav_l+AU_TR_H_REAL_GAP*au_w_sav_t+AU_PROP_H_REAL_GAP*au_w_sav_p-au_c_share_sav*(log(AU_HH_COR)-AU_HH_OCOR_L);
@@ -158,7 +158,7 @@ AU_DSR_GAP = au_rho_dsr*AU_DSR_GAP(-1)+(AU_I_LH-au_lh_anchor-AU_PITAR_EFF)*(1-au
 AU_FWSTOCK_GAP = (1-au_theta_fw)*AU_FWSTOCK_GAP(-1)+au_s_fw*AU_S_H_GAP(-1)+AU_Y_GAP(-1)*au_alpha_fw_y+AU_I_GAP(-1)/100*au_alpha_fw_i+res_AU_FW;
 
 [name='AU_WEALTH_GAP']
-AU_WEALTH_GAP = au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(AU_PH_GAP(-1)*au_kappa_ph+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw);
+AU_WEALTH_GAP = au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw);
 
 [name='AU_POT_TREND']
 AU_POT_TREND = au_g_y/100+AU_POT_TREND(-1);

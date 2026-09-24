@@ -1585,7 +1585,10 @@ model;
   AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)
             + au_pqm_alpha0*(100*AU_DPCOM     + AU_E_L     - AU_E_L(-1)
                              + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1)))
-            + au_pqm_alpha1*(100*AU_DPCOM(-1) + AU_E_L(-1) - AU_E_L(-2));
+            + au_pqm_alpha1*(100*AU_DPCOM(-1) + AU_E_L(-1) - AU_E_L(-2))
+  // ROW PM0 (register 1.-573): the domestic INPUT-COST leg, so a uniform nominal shift moves the mining VA deflator 1:1 (the FX leg's long-run
+  // pass-through is (a0 + a1)/(1 - rho) = 1.53, the commodity leverage, which must apply to the RELATIVE commodity price only)
+            - (au_pqm_alpha0 + au_pqm_alpha1 - 1 + au_pqm_rho)*(AU_PQ_NM_CYC - AU_PQ_NM_CYC(-1));
 
   // au_pac.mod:2405 -- a pure accumulator, RESIDUAL-FREE, no anchor and no trending offset.
   // ⛔ NOTE WHAT IS *ABSENT*: unlike AU_P_M_L / AU_P_IB_L / AU_P_M_NE_L this carries NO

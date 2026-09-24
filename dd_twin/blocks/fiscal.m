@@ -277,9 +277,7 @@ f7map = { ...
     ... % ROW IG7a (register 1.-568): rho_wtH, alpha_wtH_y, alpha_wtH_u RETIRED with the proxy
     'alpha_wtH_tau','au_alpha_wth_payg'; 'alpha_tr_u','au_alpha_tr_u'; ...
     'alpha_tr_tau','au_alpha_tr_payg'; ...
-    'rho_prop','au_rho_prop_h'; 'alpha_prop_y','au_alpha_prop_y'; ...
-    'alpha_prop_ph','au_alpha_prop_ph'; 'alpha_prop_i','au_alpha_prop_i'; ...
-    'alpha_prop_com','au_alpha_prop_com'; ...
+    ... % ROW IG7c2 (register 1.-575): rho_prop, alpha_prop_y/ph/i/com RETIRED with the proxy
     'w_sav_L','au_w_sav_l'; 'w_sav_T','au_w_sav_t'; 'w_sav_P','au_w_sav_p'; ...
     'c_share_sav','au_c_share_sav'; 'rho_DSR','au_rho_dsr'; 'd2y_ss','au_d2y_ss'; ...
     'kappa_dsr_d2y','au_kappa_dsr_d2y'; 'theta_fw','au_theta_fw'; 's_fw','au_s_fw'; ...
@@ -389,6 +387,12 @@ wsum = pval('au_w_sav_l') + pval('au_w_sav_t') + pval('au_w_sav_p');
 % ROW IG7a (register 1.-568): the labour-income FLOW, by its own law on the dbase (AU_WB_L from consumption.m, pilot step 3)
 wflow = dbase.AU_WB_L.data + pval('au_alpha_wth_payg')*[NaN; E2.AU_TAU_PAYG_GAP(1:end-1)];
 assert(all(isfinite(wflow(f7t0:f7t1))), 'fiscal ROW IG7a: the labour-income flow is not finite over the household window');
+% ROW IG7c2 (register 1.-575): the property-income FLOW by its own law on the dbase (AU_PROP_HR from build_dbase), re-centred at its launch value
+prtrend = dbase.AU_NSTAR_L.data + dbase.AU_EFF_L.data + dbase.AU_LSUP_L.data - dbase.AU_NSUP_L.data;
+prraw = log(dbase.AU_PROP_HR.data) - prtrend; prlaunch = prraw(find(isfinite(prraw), 1, 'last'));
+set_param_value('au_prop_launch', prlaunch); assert(abs(pval('au_prop_launch') - prlaunch) < 1e-12, 'fiscal ROW IG7c: au_prop_launch did not land');
+prflow = prraw - prlaunch;
+assert(all(isfinite(prflow(f7t0:f7t1))), 'fiscal ROW IG7c: the property-income flow is not finite over the household window');
 gih  = pval('au_g_ih')/100;
 for t = f7t0:f7t1
     yg1 = E2.AU_Y_GAP(t-1); ug1 = E2.AU_U_GAP(t-1); ig1 = E2.AU_I_GAP(t-1);
@@ -407,9 +411,7 @@ for t = f7t0:f7t1
     trh(t)  = pval('au_rho_tr')*trh(t-1) + pval('au_alpha_tr_u')*(ug1/100) ...   % ROW 11.23: same bridge as fiscal.mod
             + pval('au_alpha_tr_payg')*E2.AU_TAU_PAYG_GAP(t-1) ...
             + (1-pval('au_rho_tr'))*pval('au_alpha_tr_tauG')*(tG(t-1) - tGr(t-1))/pval('au_tau_G_ss');
-    prh(t)  = pval('au_rho_prop_h')*prh(t-1) + pval('au_alpha_prop_y')*yg1 ...
-            + pval('au_alpha_prop_ph')*E2.AU_PH_GAP(t-1) + pval('au_alpha_prop_i')*(ig1/100) ...
-            + pval('au_alpha_prop_com')*(100*(E2.AU_PCOM_L(t-1) - e7_norm)/100);
+    prh(t)  = prflow(t);   % ROW IG7c2 (register 1.-575)
     % ---- wave 2
     d2y(t)  = pval('au_rho_d2y')*d2y(t-1) + pval('au_a_d2y_to')*tog(t-1);
     depi(t) = pval('au_rho_dep_inc')*depi(t-1) + (1-pval('au_rho_dep_inc'))*pval('au_dep2y_ss')*idep(t);
@@ -870,6 +872,8 @@ fprintf(fid, '  %-24s = %+.16g   <- mean(AU_PCOM_L) over the finite sample. DECL
 fprintf(fid, '    NORMALISATION: production''s pcom_level has SS = 0 (au_pac.mod:3770) where the\n');
 fprintf(fid, '    twin''s AU_PCOM_L is RAW log(pcom) (build_dbase.m:153). Without it a constant of\n');
 fprintf(fid, '    ~%.0f pp of GDP enters AU_REV_RES_GAP and thence AU_B_G.\n', 100*pval('au_pcom_norm'));
+fprintf(fid, '  %-24s = %+.16g   <- the launch value of log(AU_PROP_HR) - (NSTAR + PROD_LAB), a re-centring\n', 'au_prop_launch', pval('au_prop_launch'));   % ROW IG7c2 (register 1.-575)
+fprintf(fid, '    CONSTANT with no economics (the au_wb_l_launch idiom, ROW IG7c2): the property-income gap is zero at launch.\n');
 fprintf(fid, '\n⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live twin objects and is\n');
 fprintf(fid, 'READ BY NOTHING. Production''s four escape routes are all closed twin-side today:\n');
 fprintf(fid, '  tr_H_fisc/tau_G -> tr_H_real_gap -> c_hat : consumption.mod:19, the beta_cl/ct/cp\n');

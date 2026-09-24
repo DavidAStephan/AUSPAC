@@ -135,6 +135,11 @@ AU_I10Y_GAP
 AU_TAU_GST_GAP
 AU_TAU_PAYG_GAP
 AU_WB_L   // ROW IG7a (register 1.-568): real household labour income against trend (consumption.mod), foreign read
+AU_PROP_HR   // ROW IG7c2 (register 1.-575): household property income at consumption prices (identities), and its trend -- foreign reads
+AU_NSTAR_L
+AU_EFF_L
+AU_LSUP_L
+AU_NSUP_L
 AU_PCOM_L
 AU_HH_COR
 AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
@@ -235,7 +240,7 @@ au_rho_d2y au_a_d2y_to au_alpha_wth_payg
 au_alpha_tr_u au_alpha_tr_payg au_w_sav_l au_w_sav_t au_w_sav_p au_c_share_sav
 au_rho_dsr au_d2y_ss au_kappa_dsr_d2y au_theta_fw au_s_fw au_alpha_fw_y au_alpha_fw_i
 au_rho_wlth au_kappa_ph au_kappa_ihq au_kappa_debt au_kappa_fw au_kappa_nfa
-au_rho_prop_h au_alpha_prop_y au_alpha_prop_ph au_alpha_prop_i au_alpha_prop_com
+au_prop_launch
 ;
 
 @#for el in 1:length(pac_params)
@@ -293,8 +298,7 @@ au_rho_dsr = 0.2897; au_d2y_ss = 5.9098; au_kappa_dsr_d2y = 0.05;
 au_theta_fw = 0.05; au_s_fw = 0.0625; au_alpha_fw_y = 0.1; au_alpha_fw_i = -0.675;
 au_rho_wlth = 0.9; au_kappa_ph = 1.0; au_kappa_ihq = 0.1; au_kappa_debt = 0.3;
 au_kappa_fw = 0.5; au_kappa_nfa = 0.0;
-au_rho_prop_h = 0.644; au_alpha_prop_y = 0.377; au_alpha_prop_ph = 0.256;
-au_alpha_prop_i = 0.5; au_alpha_prop_com = 0.01;
+au_prop_launch = 0;   // ROW IG7c2 (register 1.-575): placeholder, set by fiscal.m to the launch value (re-centring). rho_prop, alpha_prop_y/ph/i/com RETIRED
 
 // P66: the companion is KEPT for the inversion and WALL 1 (nothing reads it as a PAC
 // expectation any more — production's govt equation is not a PAC block).
@@ -813,12 +817,12 @@ model;
   // [H11] PROPERTY income gap (au_pac.mod:3385). ⛔ TWO bridges on the commodity leg and both
   // are visible: production's own /100, and the x100 + au_pcom_norm that [S16] establishes for
   // AU_PCOM_L (raw log(pcom) against a production object whose SS is 0).
+  // ROW IG7c2 (register 1.-575): the INCOME FLOW replaces production's AR proxy. Household property income is the distributed share of operating
+  // surplus (identities AU_PROPN, the ABS series on history), at consumption prices, against trend employment + trend productivity,
+  // re-centred at launch. The proxy's house-price and interest legs go: imputed rent is AU_VN_DW and deposit interest is the host's
+  // own AU_DEP_INC_GAP leg. A departure from production, disclosed in the coverage map.
   [name='AU_PROP_H_REAL_GAP']
-  AU_PROP_H_REAL_GAP = au_rho_prop_h*AU_PROP_H_REAL_GAP(-1)
-                     + au_alpha_prop_y*AU_Y_GAP(-1)
-                     + au_alpha_prop_ph*AU_PH_GAP(-1)
-                     + au_alpha_prop_i*(AU_I_GAP(-1)/100)
-                     + au_alpha_prop_com*(100*(AU_PCOM_L(-1) - au_pcom_norm)/100)
+  AU_PROP_H_REAL_GAP = log(AU_PROP_HR) - AU_NSTAR_L - AU_EFF_L - AU_LSUP_L + AU_NSUP_L - au_prop_launch
                      + res_AU_PROP_H;
 
   // [H12] the SAVING gap (au_pac.mod:3399). ⭐ ln_c_level is production's STATIONARY consumption

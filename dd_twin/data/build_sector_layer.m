@@ -140,7 +140,8 @@ TP = [TP; {'au_x_qm_leff', 1 - pprod('kappa_qk_m')}];
 bw = @(nm) str2double(regexp(fileread(fullfile(root, '..', 'data', 'io_bridge_coefficients.csv')), ['(?m)^' nm ',([-+0-9.eE]+),'], 'tokens', 'once'));
 assert(bw('dw_cnr') == 0 && bw('s_crent_val') > 0, 'build_sector_layer IGDW: dw_cnr ~= 0 -- dw_c/s_crent_val is no longer the rent content');
 TP = [TP; {'au_od_rent', bw('dw_c')/bw('s_crent_val')}];
-TP = [TP; {'au_share_n_m', sh.M; 'au_share_n_nmk', sh.NMK; 'au_share_n_ag', sh.AG}];   % ROW IG5-D (register 1.-553): ABS DATA shares, READ here, one source
+TP = [TP; {'au_share_n_m', sh.M; 'au_share_n_nmk', sh.NMK; 'au_share_n_ag', sh.AG}];
+TP = [TP; {'au_phi_fo', pprod('phi_fo')}];   % ROW IG7c2 (register 1.-575): the foreign-owned mining share, READ (financial.mod ports the same value; one source, production)   % ROW IG5-D (register 1.-553): ABS DATA shares, READ here, one source
 dbase.AU_C_RDEV = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_C_RDEV');   % 0 on history: AU_DWS is 0 there
 idd = fullfile(root, 'simulation', 'identities');
 fp = fopen(fullfile(idd, 'parameters.inc'), 'w'); fprintf(fp, 'parameters %s ;\n', strjoin(TP(:, 1)', ' ')); fclose(fp);
@@ -159,6 +160,20 @@ dbase.AU_COE_M = dseries(cm, d0, 'AU_COE_M'); dbase.AU_COE_NMK = dseries(cn, d0,
 gm = VN(:, 1) - cm; gnm = VN(:, 2) - ck; gnk = VN(:, 3) - cn; gag = VN(:, 5) - ca;
 dbase.AU_GOS_M = dseries(gm, d0, 'AU_GOS_M'); dbase.AU_GOS_NM = dseries(gnm, d0, 'AU_GOS_NM'); dbase.AU_GOS_NMK = dseries(gnk, d0, 'AU_GOS_NMK'); dbase.AU_GOS_AG = dseries(gag, d0, 'AU_GOS_AG');
 gdpi = cm + cn + ca + ck + gm + gnm + gnk + VN(:, 4) + gag + tlsn; dbase.AU_GDPI_N = dseries(gdpi, d0, 'AU_GDPI_N');
+% ROW IG7c2 (register 1.-575): distributable GOS and the distributed share. AU_PROPADJ is TIME-VARYING on history (the ABS property income over the model's
+% distributable GOS), carried backward and forward, held at launch on the projection -- so AU_PROPN = exp(AU_PROPADJ)*AU_GOS_DIST holds exactly.
+gdist = gnm + gag + (1 - pprod('phi_fo'))*gm; dbase.AU_GOS_DIST = dseries(gdist, d0, 'AU_GOS_DIST');
+okd = isfinite(gdist); assert(all(gdist(okd) > 0), 'build_sector_layer ROW IG7c: distributable GOS is not positive somewhere');
+vadist = VN(:, 2) + VN(:, 5) + (1 - pprod('phi_fo'))*VN(:, 1); dbase.AU_VA_DIST = dseries(vadist, d0, 'AU_VA_DIST');
+shd = gdist ./ vadist; dbase.AU_SH_DIST = dseries(shd, d0, 'AU_SH_DIST'); sh0 = shd(find(isfinite(shd), 1, 'last'));
+assert(isfinite(sh0) && sh0 > 0.05 && sh0 < 0.95, 'build_sector_layer ROW IG7c2: the launch profit share %.4f is implausible', sh0);
+TP = [TP; {'au_sh_dist0', sh0}];   % the launch profit share, READ -- the identities TP files are REWRITTEN whole (aggregate reads one parameters line)
+fp = fopen(fullfile(idd, 'parameters.inc'), 'w'); fprintf(fp, 'parameters %s ;\n', strjoin(TP(:, 1)', ' ')); fclose(fp);
+fv = fopen(fullfile(idd, 'parameter-values.inc'), 'w'); for k = 1:size(TP, 1), fprintf(fv, '%s = %.16g;\n', TP{k, 1}, TP{k, 2}); end; fclose(fv);
+padj7 = log(g('AU_PROPN') ./ vadist) - (shd - sh0)/sh0; f1p = find(isfinite(padj7), 1); f2p = find(isfinite(padj7), 1, 'last');
+assert(~isempty(f1p) && f2p - f1p > 100, 'build_sector_layer ROW IG7c: property income and distributable GOS overlap in too few quarters');
+padj7(1:f1p-1) = padj7(f1p); padj7(f2p+1:end) = padj7(f2p); dbase.AU_PROPADJ = dseries(padj7, d0, 'AU_PROPADJ');
+fprintf('build_sector_layer ROW IG7c: property income / distributable GOS %.3f at %s (history range %.3f..%.3f), held on the projection\n', exp(padj7(f2p)), char(dq(f2p)), exp(min(padj7)), exp(max(padj7)));
 iT = find(isfinite(sd) & isfinite(tlsn), 1, 'last'); okT = isfinite(tls) & isfinite(ygdp);
 assert(sum(okT) >= 100, 'build_sector_layer IG0: only %d finite quarters of AU_TLS', sum(okT));
 assert(all(tls(okT) ./ ygdp(okT) > 0.03 & tls(okT) ./ ygdp(okT) < 0.10), 'build_sector_layer IG0: taxes less subsidies outside 3..10 %% of GDP somewhere -- units or the wrong column');

@@ -181,5 +181,20 @@ AU_GOS_NMK = AU_VN_NMK - AU_COE_NMK;
 [name='AU_GOS_AG', type='longrun']
 AU_GOS_AG = AU_VN_AG - AU_COE_AG;
 
+[name='AU_GOS_DIST', type='longrun']
+AU_GOS_DIST = AU_GOS_NM + AU_GOS_AG + (1 - au_phi_fo)*AU_GOS_M;   // ROW IG7c2 (register 1.-575): the operating surplus distributable to resident households -- market, farm and the domestically owned mining share. Non-market GOS goes to government and dwellings GOS is imputed rent, a separate household line
+
+[name='AU_VA_DIST', type='longrun']
+AU_VA_DIST = AU_VN_NM + AU_VN_AG + (1 - au_phi_fo)*AU_VN_M;   // ROW IG7c2 (register 1.-575): the matching distributable nominal VALUE ADDED, strictly positive
+
+[name='AU_SH_DIST', type='longrun']
+AU_SH_DIST = AU_GOS_DIST / AU_VA_DIST;   // ROW IG7c2 (register 1.-575): its profit share
+
+[name='AU_PROPN', type='longrun']
+AU_PROPN = exp(AU_PROPADJ + (AU_SH_DIST - au_sh_dist0)/au_sh_dist0)*AU_VA_DIST;   // ROW IG7c2 (register 1.-575): household property income receivable, nominal -- to first order the distributed share of GOS, on a base that cannot reach zero, the ABS series on history
+
+[name='AU_PROP_HR', type='longrun']
+AU_PROP_HR = AU_PROPN / exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100);   // ROW IG7c2 (register 1.-575): at consumption prices (IG7a's deflator)
+
 [name='AU_GDPI_N', type='longrun']
 AU_GDPI_N = AU_COE_M + AU_COE_NMK + AU_COE_AG + AU_COE_MKT + AU_GOS_M + AU_GOS_NM + AU_GOS_NMK + AU_VN_DW + AU_GOS_AG + AU_TLS_N;   // NOMINAL GDP(I): every dollar of VA assigned to labour or capital, plus product taxes. AU_VN_DW enters whole: dwellings VA is all operating surplus. GDP(I) = GDP(E) - AU_SD_N by construction; the sector probe checks that identity. Its behavioural consumers are row IG7's

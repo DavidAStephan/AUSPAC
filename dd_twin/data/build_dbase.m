@@ -1385,6 +1385,14 @@ assert(all(dbase.AU_N_MKT.data(isfinite(nall)) > 0), 'build_dbase IG5-D: market 
 iE = find(isfinite(nall), 1, 'last');
 fprintf('build_dbase IG5-D at %s: employment shares (ABS Labour Account) mining %.4f | non-market %.4f | farm %.4f | market %.4f\n', char(dbase.dates(iE)), es.m(iE), es.nmk(iE), es.ag(iE), es.mkt(iE));
 
+% ROW IG7c2 (register 1.-575): household PROPERTY INCOME receivable (interest, dividends, reinvested earnings, rent on natural assets), ABS 5206
+% household income account A2302916W (SA, $m -> $bn), read through get_series; at consumption prices by the HFCE IPD (IG7a's deflator).
+% build_sector_layer.m ties it to distributed GOS (AU_PROPADJ), so the identities hold exactly on history.
+[pi_d, pi_v] = get_series('A2302916W'); PROPN = align_on(qkey(pi_d), pi_v, mk) / M_PER_BN;
+assert(sum(isfinite(PROPN)) > 100 && all(PROPN(isfinite(PROPN)) > 0), 'build_dbase ROW IG7c: property income receivable is not a positive $bn series');
+dbase.AU_PROPN   = dseries(PROPN, dbase.dates(1), 'AU_PROPN');
+dbase.AU_PROP_HR = dseries(PROPN ./ (HFCE_IPD / 100), dbase.dates(1), 'AU_PROP_HR');
+
 dbase.save(fullfile(root, 'dbase'), 'mat');
 fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
     char(dbase.dates(1)), char(dbase.dates(end)), fullfile(root, 'dbase.mat'));

@@ -23,3 +23,8 @@
 ## Bars
 - **Built with IG7b** (PM0 alone moves only reporting identities), on IG7b's bars B1–B5.
 - **Additional bar:** under LR4 at Q200, |Δ mining investment| < 0.05 % (IG7b alone: −0.27 %).
+
+## Outcome
+- **With IG7b:** killed on L133A (IG7b's capital feedback).
+- **With IG7b2:** killed on L134A (the monetary channel into mining).
+- **✅ LANDED with IG7c2 on L135A** (register §1.-575). Mining nominal VA feeds IG7c2's distributable base, and there PM0's LR4 homogeneity holds: property income ΔLR4 at Q200 +0.041 % (bar 0.05). No battery row failed.

@@ -132,3 +132,25 @@ P1–P5; a guard failing for a reason not named here. Revert from the archived p
 - The rest is IG7c as built (the flow in `fiscal.mod`, the proxy's five parameters retired, R86's P3).
 - **Bars:** P1–P5 with R86's P3, and additionally **P6** — the landing battery's PF phase-2 (the HY 400-quarter drive-off reference) solves:
   L132A's kill, read explicitly.
+
+### IG7c2 + PM0: Tier 0 PASS (`evidence/ig7c2_built_t0.txt`, model 12468d04)
+- **Pilot:** ALL PASS; the identities TP files now carry `au_sh_dist0` (the first build's appended `parameters` line was ignored by the aggregator, "Unknown symbol", fixed by rewriting the TP files whole).
+- **P2** PASS: calibration YUP −0.007318, NADD −0.002058, MUP +0.014111; inflation Q4–Q8 2.33–2.47; u-gap peak 0.874 @Q3.
+- **P3′** PASS: the no-shock property gap is +3.27 @Q1, +8.50 @Q20, +7.01 @Q100, **+6.53 @Q200** (6.53 < 7.01). The level is disclosed (IG7c's as-built +6.38 @Q200).
+- **P4** PASS: ΔPROP at Q200 is LR1 −0.019, LR2 −0.020, LR4 +0.041 (bar 0.05).
+- **P5** PASS (Tier-0 legs).
+- **Reported:**
+  - commodity +10 % permanent: property income +2.27 % long run;
+  - monetary 100 bp: property gap −1.25 @Q8, consumption −0.653 % @Q13 (IG7c as built: the same).
+- **Check V:** `au_prop_launch` is tagged DERIVED in fiscal's report. This was L132A's flag, now carried in `apply_IG7C2.py`.
+- **Next:** calibration → mini → landing battery **L135A**; P5 and P6 are read there.
+
+### ✅ IG7c2 + PM0 LANDED on L135A (register §1.-575; model of record 12468d041339)
+- **Mini:** 288/0/0. Calibration YUP −0.00814, NADD −0.00183.
+- **L135A: NO KILL.**
+  - D0: 21 standing, none new; `LR3/eps_pibar_au/MCE/AU_IG` HEALED.
+  - **D1 PASS, and with it P6:** `pf_phase2` solves, terminal fixed point relres 1.5e-15.
+  - D2′: 0 implausible.
+  - D3: 0 lost; REGAINED R0 `eps_tot_perm/consumption_pct`.
+  - D4, D5: PASS.
+- **Guards:** Z 48 (was 49) and Q 31 are standing. U, W, TT and SEC pass after the hand acts, and V after the `au_prop_launch` DERIVED tag.
