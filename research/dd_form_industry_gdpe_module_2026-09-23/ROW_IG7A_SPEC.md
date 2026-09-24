@@ -145,3 +145,82 @@ price block:
 - **PC1:** the consumption-price level anchor rebased at launch (RW1c's doctrine).
 
 Then IG7a is re-measured on the same bars P1–P5.
+
+## Case D — the principal's direction ("we can't deflate by a de-anchored price level"; "ok try that approach"), PRE-REGISTERED BEFORE MEASURING
+**Design.** `AU_P_QNM_L` stays the ACTUAL VA deflator; nothing used as a deflator loses its anchor. Every place an actual level meets a
+net-of-anchor level, the comparison is made in ACTUAL levels: the net level `X_L` enters as `X_L + S̃`, with `S̃ = AU_P_STAR_L − S(launch)`.
+Each launch-quarter gap is therefore the record's, and only the post-launch accounting changes. The corrections, derived as
+"actual target − (net level + S̃)":
+
+| equation | correction |
+|---|---|
+| `AU_PI_C` EC | −(1−ω_pc)·S̃(−1) |
+| `AU_PI_IH` EC | −wq_ih·S̃(−1) |
+| `AU_PI_IB` EC | −wq_ib·S̃(−1) |
+| `AU_PI_X`, `AU_PI_M_NE`, `AU_PI_M_E`, `AU_PI_AU_FOOD` ECs | −S̃(−1) each |
+| `AU_PI_AU_EN` EC | −(1−ω_en)·S̃(−1) |
+| `AU_PI_AU_EN` growth leg | +(1−ρ_en)·ω_en·ΔS |
+| `AU_RP_K` | +S̃ |
+
+The commodity legs (`P_*_AUD_L − AU_PQ_NM_CYC`) do not involve the anchor and are unchanged. Scratch only, R0, record dbase; one run.
+
+**Bars:**
+- **D1:** LR4 at Q200: |Δ(P_C − P_QNM)| < 0.05 % and |ΔIG7a flow| < 0.05 %.
+- **D2:** LR1 and LR2 at Q200: |ΔIG7a flow| < 0.05 %.
+- **D3:** the calibration closes and no-shock inflation Q4–Q8 stays within 2.5 ± 0.5 %.
+- **Reported, not barred:**
+  - LR4 at Q200: each actual relative price (P_X + S, P_X = IH, IB, X, M_NE, M_E, EN, FOOD, M) against P_QNM;
+  - CPI − P_QNM, RER, RP_K, GDP and consumption;
+  - the no-shock IG7a flow (P3's remainder);
+  - the monetary consumption extremum;
+  - agreement with case C.
+
+### Case D measured (`evidence/ig7a_t0d_v1.txt`, dump `evidence/ig7a_t0cd_dump.txt`): the price side NEUTRAL, D1 FAILS (flow +0.54 %); cause found — two readers MISSED
+- **The price side (LR4, Q200):**
+  - P_C − P_QNM +0.001;
+  - the eight actual relative prices all within 0.012;
+  - RP_K −0.004.
+- **The real side:** GDP +0.24 %, consumption −0.45 %, u-gap −0.21 pp, still moving. So D1 FAILS: flow +0.54 %.
+- **The all-variable dump (C vs D, LR4) names the channel:**
+  - imports −3.0 % at Q200;
+  - `AU_RPM_E_GAP` +2.19;
+  - the trade balance, GNI, government wealth and tax-rate gaps drift.
+- **The cause is my own scoping error.** `AU_RPM_NE_GAP = (AU_P_M_NE_L − AU_P_QNM_L)/100` and `AU_RPM_E_GAP` are also mixed readers; they
+  feed the import target `AU_M_O`. The reader list that set case D's scope was cut off by `| head -12`, the same trap the memory records
+  for a truncated grep. The full list is 11 behavioural readers plus 2 nominal reporting identities (`AU_VN_NM`, `AU_VN_AG`, which
+  correctly read the actual level).
+- **Why the record looked neutral:** its import-price ECMs were mixed too, so the net import level tracked the actual P_QNM and the RPM
+  gaps stayed at zero by compensation.
+- **Case C is not clean either.** The dump shows `AU_PH_EQ` +68, `pe_ih_hat` +19.6 and `pe_ibhat` +4.0 at Q200 under C (≈0 under D).
+
+## Case D2 — case D plus the two RPM readers (the same actual-level form, `+ S̃`), PRE-REGISTERED: bars D1–D3 unchanged; one run.
+
+### Case D2 measured (`evidence/ig7a_t0d.txt`; all-variable dump against the record `evidence/ig7a_t0ad2_dump.txt`): ALL THREE BARS PASS
+| | record (A) | D2 | bar |
+|---|---|---|---|
+| **D1** LR4 Q200: Δ(P_C − P_QNM) / ΔIG7a flow | −5.07 / +5.07 | **−0.002 / −0.002** | < 0.05: PASS |
+| **D2** LR1 / LR2 Q200: ΔIG7a flow | −0.003 / −0.003 | −0.003 / −0.003 | < 0.05: PASS |
+| **D3** calibration; no-shock inflation Q4/Q5/Q6/Q8 | YUP −0.004076; 2.53/2.43/2.39/2.43 | YUP −0.004125 (6 passes); 2.49/2.38/2.33/2.35 | PASS |
+| LR4 Q200: GDP / cons / u-gap | −0.014 / −0.026 / −0.0005 | +0.013 / +0.024 / +0.002 | reported |
+| LR4 Q200: the eight actual relative prices vs P_QNM, RP_K | P_C −5.07; others track | all within 0.010; RP_K −0.003 | reported |
+| LR4 Q200: CPI − P_QNM (raw headline cumulation) | −4.94 | −0.136 | reported |
+| LR4 Q200: RER (S_GAP + S_BAR) | −0.005 | +0.025 | reported |
+| no-shock IG7a flow (P3's remainder) | −2.87 | −1.39 | reported (PC1's object) |
+| monetary consumption extremum | −0.630 @Q13 | −0.630 @Q13 | reported |
+
+**The all-variable dump (LR4, record vs D2), for what these bars cannot see:**
+- **The record carries an unbounded LR4 drift that D2 removes.** In the record, `AU_I10Y_GAP` = `AU_PV_I` reads +184 at Q100 and
+  +438 at Q200 (levels, linear growth, fed by belief states); under D2 it reads 0.0001. The channel is not identified. `[inferred]`
+  A belief state integrating the mixed-convention relative price, and possibly related to R82's pinned LR4 RER cell; to be checked
+  in the MCE/HY battery.
+- **The other large entries are logs of small or near-zero-mean levels**, flagged `[L]` by construction: `AU_PH_EQ`, `pe_ih_hat`,
+  `pe_ibhat`, the `AU_SHE_*` nominal shares, `AU_SD_N` (a REPORT). They move in BOTH the record and D2. Their levels are not read here.
+- **Not measured:** MCE, HY, and the history build.
+
+**Verdict:** the principal's direction works as designed at Tier 0. The actual `AU_P_QNM_L` stays the deflator, the 11 readers compare
+actual levels, and the price side and the real side are both LR4-neutral. Next per the recommendation:
+- **PC0′ build:** the same 11 edits with history; `AU_P_STAR_L`'s history makes `S̃` nonzero there, so the ECM constants and the price
+  residuals re-derive.
+- the mini and the full battery (MCE/HY);
+- **PC1:** the consumption-price launch rebase;
+- **IG7a**, re-measured.

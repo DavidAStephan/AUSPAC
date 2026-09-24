@@ -8,7 +8,7 @@ assert(isfile(fullfile(pwd, 'ig7a.mod')), 'ig7a_t0b_diag: CWD must be dd_twin/mo
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig7a_t0b.txt');
-if ~isempty(getenv('IG7A_T0B_CASES')), out = strrep(out, 'ig7a_t0b.txt', 'ig7a_t0c.txt'); end
+if ~isempty(getenv('IG7A_T0B_CASES')), out = strrep(out, 'ig7a_t0b.txt', sprintf('ig7a_t0%s.txt', char('a' + str2double(getenv('IG7A_T0B_CASES')) - 1))); end
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('ig7a', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
@@ -19,14 +19,15 @@ ip = @(n) find(strcmp(M_.param_names, n), 1); P0 = M_.params;
 db = dseries(fullfile(root, 'data', 'dbase_updated.mat')); psl = db{'AU_P_STAR_L'}.data;
 fprintf(fid, 'ig7a_t0b_diag | %s | R0 | T=%d | history AU_P_STAR_L: first finite %+.3f, last finite %+.3f\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T, psl(find(isfinite(psl), 1)), psl(find(isfinite(psl), 1, 'last')));
 Q = [1 4 8 20 40 100 200];
-CS = [1 2]; if ~isempty(getenv('IG7A_T0B_CASES')), CS = 3; end
+CS = [1 2]; if ~isempty(getenv('IG7A_T0B_CASES')), CS = str2double(getenv('IG7A_T0B_CASES')); end
 for cs = CS
-    Pv = P0; Pv(ip('au_ig7_on')) = 0; Pv(ip('au_pcfix')) = double(cs == 2); Pv(ip('au_qnmfix')) = double(cs == 3);
+    Pv = P0; Pv(ip('au_ig7_on')) = 0; Pv(ip('au_pcfix')) = double(cs == 2); Pv(ip('au_qnmfix')) = double(cs == 3); Pv(ip('au_absfix')) = double(cs == 4);
     yup = rd('YUP'); nadd = rd('NADD'); mup = rd('MUP');
     for it = 0:14
         M_.params = Pv;
         setenv('TWIN_REBASE_YUP', sprintf('%.14g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.14g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.14g', mup));
         [initB, innov0B, exonB, lastB] = twin_baseline(T);
+        if cs == 4 && it == 0, Pv(ip('au_s0')) = initB{'AU_P_STAR_L'}.data(end); M_.params = Pv; fprintf(fid, '\nCASE D: au_s0 = AU_P_STAR_L(launch) = %+.4f\n', Pv(ip('au_s0'))); [initB, innov0B, exonB, lastB] = twin_baseline(T); end
         if cs == 2 && it == 0   % the launch-quarter gap preserved: lvl0 absorbs -(1-omega)*P_STAR_L(launch)
             pl = initB{'AU_P_STAR_L'}.data(end); Pv(ip('au_pc_lvl0')) = P0(ip('au_pc_lvl0')) - (1 - Pv(ip('au_pc_omega')))*pl; M_.params = Pv;
             fprintf(fid, '\nCASE B: AU_P_STAR_L(launch) = %+.4f -> au_pc_lvl0 %+.6f -> %+.6f\n', pl, P0(ip('au_pc_lvl0')), Pv(ip('au_pc_lvl0')));
@@ -62,7 +63,8 @@ for cs = CS
         fprintf(fid, '  ARM %-26s Q%s\n', ARM{a, 1}, sprintf(' %8d', Q));
         R = {'GDP %', dl('AU_YER'); 'cons %', dl('AU_HH_COR'); 'u-gap pp', dd('AU_U_GAP'); 'P_STAR_L pp', dd('AU_P_STAR_L'); ...
              'P_C-P_QNM %', relc(s1, rs) - rc0; 'CPI-P_QNM %', relq(s1, rs) - rq0; 'IG7a flow %', 100*(flow(s1, rs) - fl0); 'RP_K pp', dd('AU_RP_K'); 'RER (S_GAP+S_BAR)', dd('AU_S_GAP') + dd('AU_S_BAR')};
-        for r = 1:size(R, 1), fprintf(fid, '    %-12s', R{r, 1}); fprintf(fid, ' %+8.4f', R{r, 2}(Q)); fprintf(fid, '\n'); end
+        if cs == 4, for nv = {'AU_P_IH_L','AU_P_IB_L','AU_P_X_L','AU_P_M_NE_L','AU_P_M_E_L','AU_P_EN_L','AU_P_FOOD_L','AU_P_M_L'}, ar = @(s) s{nv{1}}(rs).data + s{'AU_P_STAR_L'}(rs).data - 100*log(s{'AU_PQ_NM'}(rs).data); R(end+1, :) = {[strrep(nv{1}, 'AU_', '') '+S-QNM'], ar(s1) - ar(s0)}; end, end %#ok<AGROW>
+        for r = 1:size(R, 1), fprintf(fid, '    %-18s', R{r, 1}); fprintf(fid, ' %+8.4f', R{r, 2}(Q)); fprintf(fid, '\n'); end
         cc = dl('AU_HH_COR'); [~, qc] = max(abs(cc(1:40))); fprintf(fid, '    consumption extremum %+.4f %% @Q%d\n', cc(qc), qc);
     end
 end
