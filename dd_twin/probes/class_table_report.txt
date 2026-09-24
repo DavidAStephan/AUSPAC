@@ -3,13 +3,13 @@ rule: research/lean/ROW_5.2.md. No .mod edit, no battery owed, no wall/pin/ratch
 legs from shock_legs.m (NOT the ad-hoc 11-leg map); R0 from equivalence_battery.m's own
 ph_un rule; PF/HY solved via pf_class_shocks_probe.m / hyb_class_shocks_probe.m's idiom.
 every PF/HY number is a DIFFERENCE (shocked minus no-shock path), R9-P doctrine.
-run stamp: 2026-09-24 08:35:34
+run stamp: 2026-09-24 15:51:55
 
 BACKWARD NORMALISATION BASELINE (shared by R0/PF/HY, P66's own machinery): T=200 from 2026Q1
 res_carry 'rebase' / window 12 / decay 1
 
-ARM eps_c             kind=res    exo={res_AU_HH_COR} impulse=0.019490968
-  two-pass (P66): b1=51.3058 target=1 2 pass(es) err 0.404%
+ARM eps_c             kind=res    exo={res_AU_HH_COR} impulse=0.019489108
+  two-pass (P66): b1=51.3107 target=1 2 pass(es) err 0.404%
 ARM eps_s             kind=res    exo={res_AU_S_GAP,res_bs_s_gap} impulse=-9.4164631
   two-pass (P66): b1=1.06197 target=-10 2 pass(es) err 0.000%
 ARM eps_pibar_au      kind=res    exo={res_AU_PIBAR} impulse=0.25
@@ -24,20 +24,20 @@ ARM eps_wdr           kind=level  exo={AU_WDR_L} impulse=0.01
   two-pass (P66): b1=1 target=0.01 2 pass(es) err 0.000%
 ARM eps_i             kind=res    exo={res_AU_I_GAP,res_bs_i_gap} impulse=0.25
   two-pass (P66): b1=1 target=0.25 2 pass(es) err 0.000%
-ARM eps_g             kind=res    exo={res_AU_G} impulse=0.014836477
-  two-pass (P66): b1=67.4014 target=1 2 pass(es) err 0.000%
+ARM eps_g             kind=res    exo={res_AU_G} impulse=0.014835024
+  two-pass (P66): b1=67.408 target=1 2 pass(es) err 0.000%
 ARM eps_tot_perm      kind=res    exo={res_AU_PCOM_BAR} impulse=0.1
   two-pass (P66): b1=100 target=10 2 pass(es) err 0.000%
 
 PF SETUP (pf_exhibit_setup, default shk): 6 PAC hosts, beta=0.9800, PESTAR derived once at 2T=400
 
-PF NO-SHOCK REFERENCE: converged true, relres 1.887e-15 : true
+PF NO-SHOCK REFERENCE: converged true, relres 1.168e-15 : true
 
 
 HY MODEL BUILT HERE (row 11.6; NOT inherited): mode=hybrid pac=0 fin.on=1 fin.H=40
-HY SETUP (hyb_monetary_irf.m idiom): a0.ishk=71, a0.shock=0.250000, a0.mlP=1
+HY SETUP (hyb_monetary_irf.m idiom): a0.ishk=72, a0.shock=0.250000, a0.mlP=1
 
-HY NO-SHOCK REFERENCE: converged true, relres 1.538e-15 : true
+HY NO-SHOCK REFERENCE: converged true, relres 1.505e-15 : true
 
 
 PRODUCTION verdicts parsed from the standing CLASS BANDS block: 40 row(s) -- used ONLY for
@@ -49,244 +49,244 @@ THE D-STYLE CLASS TABLE -- legs down, regimes (R0/PF/HY) across, class_bands.txt
 
 -- eps_c (household consumption +1% of GDP at peak) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      (no band)   +0.8287 @Q2(cert-q,twin-q2) NA          +0.8222 @Q2            NA          +0.8238 @Q2   (NA)    
-      LEAD: R0 +0.7590 @Q1 | PF +0.7703 @Q1 | HY +0.7584 @Q1
-  consumption_pct              (no band)   +1.9692 @Q1(cert-q,twin-q1) NA          +1.9752 @Q1            NA          +1.9693 @Q1   (NA)    
-      LEAD: R0 +1.9692 @Q1 | PF +1.9752 @Q1 | HY +1.9693 @Q1
-  business_investment_pct      (no band)   -0.9597 @Q3(cert-q,twin-q13) NA          -0.7688 @Q11           NA          -1.4249 @Q12  (NA)    
-      LEAD: R0 +0.5603 @Q2 | PF +0.5171 @Q2 | HY +0.5455 @Q2
-  dwelling_investment_pct      (no band)   +0.2422 @Q1(cert-q,twin-q2) NA          +0.1672 @Q1            NA          +0.2408 @Q2   (NA)    
-      LEAD: R0 +0.1653 @Q1 | PF +0.1672 @Q1 | HY +0.1652 @Q1
-  govt_consumption_pct         (no band)   -0.0321 @Q59(cert-q,twin-q29) NA          -0.0229 @Q28           NA          -0.0522 @Q28  (NA)    
-      LEAD: R0 +0.0084 @Q12 | PF -0.0070 @Q19 | HY -0.0141 @Q18
-  govt_investment_pct          (no band)   -0.0359 @Q58(cert-q,twin-q28) NA          -0.0255 @Q27           NA          -0.0582 @Q27  (NA)    
-      LEAD: R0 +0.0094 @Q11 | PF -0.0080 @Q18 | HY -0.0159 @Q17
-  exports_pct                  (no band)   -0.0631 @Q1(cert-q,twin-q2) NA          -0.0701 @Q2            NA          -0.0838 @Q5   (NA)    
-      LEAD: R0 -0.0551 @Q1 | PF -0.0574 @Q1 | HY -0.0581 @Q1
-  imports_pct                  (no band)   +1.0261 @Q1(cert-q,twin-q2) NA          +1.0140 @Q1            NA          +1.0226 @Q2   (NA)    
-      LEAD: R0 +1.0140 @Q1 | PF +1.0140 @Q1 | HY +1.0136 @Q1
-  unemployment_rate_pp         (no band)   -0.3592 @Q4(cert-q,twin-q6) NA          -0.2130 @Q5            NA          -0.3515 @Q6   (NA)    
+  gdp_pct                      (no band)   +0.8286 @Q2(cert-q,twin-q2) NA          +0.8215 @Q2            NA          +0.8236 @Q2   (NA)    
+      LEAD: R0 +0.7591 @Q1 | PF +0.7696 @Q1 | HY +0.7584 @Q1
+  consumption_pct              (no band)   +1.9690 @Q1(cert-q,twin-q1) NA          +1.9750 @Q1            NA          +1.9691 @Q1   (NA)    
+      LEAD: R0 +1.9690 @Q1 | PF +1.9750 @Q1 | HY +1.9691 @Q1
+  business_investment_pct      (no band)   -0.9742 @Q3(cert-q,twin-q12) NA          -0.7743 @Q11           NA          -1.4406 @Q12  (NA)    
+      LEAD: R0 +0.5606 @Q2 | PF +0.5171 @Q2 | HY +0.5458 @Q2
+  dwelling_investment_pct      (no band)   +0.2422 @Q1(cert-q,twin-q2) NA          +0.1671 @Q1            NA          +0.2407 @Q2   (NA)    
+      LEAD: R0 +0.1653 @Q1 | PF +0.1671 @Q1 | HY +0.1652 @Q1
+  govt_consumption_pct         (no band)   -0.0318 @Q59(cert-q,twin-q29) NA          -0.0226 @Q28           NA          -0.0520 @Q28  (NA)    
+      LEAD: R0 +0.0085 @Q12 | PF -0.0072 @Q19 | HY -0.0152 @Q18
+  govt_investment_pct          (no band)   -0.0356 @Q58(cert-q,twin-q27) NA          -0.0253 @Q27           NA          -0.0580 @Q26  (NA)    
+      LEAD: R0 +0.0095 @Q11 | PF -0.0081 @Q18 | HY -0.0171 @Q17
+  exports_pct                  (no band)   -0.0631 @Q1(cert-q,twin-q2) NA          -0.0701 @Q2            NA          -0.0841 @Q5   (NA)    
+      LEAD: R0 -0.0551 @Q1 | PF -0.0573 @Q1 | HY -0.0581 @Q1
+  imports_pct                  (no band)   +1.0260 @Q1(cert-q,twin-q2) NA          +1.0139 @Q1            NA          +1.0225 @Q2   (NA)    
+      LEAD: R0 +1.0139 @Q1 | PF +1.0139 @Q1 | HY +1.0135 @Q1
+  unemployment_rate_pp         (no band)   -0.3607 @Q4(cert-q,twin-q6) NA          -0.2129 @Q5            NA          -0.3530 @Q6   (NA)    
       LEAD: R0 -0.1059 @Q2 | PF -0.0779 @Q1 | HY -0.1058 @Q2
-  unemployment_gap_pp          (no band)   -0.3592 @Q5(cert-q,twin-q6) NA          -0.2130 @Q5            NA          -0.3515 @Q6   (NA)    
+  unemployment_gap_pp          (no band)   -0.3607 @Q5(cert-q,twin-q6) NA          -0.2129 @Q5            NA          -0.3530 @Q6   (NA)    
       LEAD: R0 -0.1059 @Q2 | PF -0.0779 @Q1 | HY -0.1058 @Q2
-  cpi_inflation_qtr_pp         (no band)   -0.0129 @Q20(cert-q,twin-q17) NA          -0.0044 @Q14           NA          -0.0102 @Q17  (NA)    
+  cpi_inflation_qtr_pp         (no band)   -0.0131 @Q20(cert-q,twin-q17) NA          -0.0044 @Q14           NA          -0.0104 @Q17  (NA)    
       LEAD: R0 +0.0041 @Q5 | PF +0.0020 @Q5 | HY +0.0035 @Q6
-  cpi_inflation_yy_pp          (no band)   -0.0493 @Q21(cert-q,twin-q19) NA          -0.0160 @Q15           NA          -0.0382 @Q19  (NA)    
-      LEAD: R0 +0.0135 @Q6 | PF +0.0053 @Q6 | HY +0.0096 @Q7
+  cpi_inflation_yy_pp          (no band)   -0.0498 @Q21(cert-q,twin-q19) NA          -0.0161 @Q15           NA          -0.0389 @Q18  (NA)    
+      LEAD: R0 +0.0135 @Q6 | PF +0.0053 @Q6 | HY +0.0180 @Q8
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           (no band)   +0.2207 @Q11(cert-q,twin-q12) NA          +0.1188 @Q10           NA          +0.2071 @Q11  (NA)    
-      LEAD: R0 +0.0596 @Q5 | PF +0.0367 @Q4 | HY +0.0589 @Q5
-  policy_rate_qtr_pp           (no band)   +0.0552 @Q11(cert-q,twin-q12) NA          +0.0297 @Q10           NA          +0.0518 @Q11  (NA)    
+  policy_rate_ann_pp           (no band)   +0.2208 @Q11(cert-q,twin-q12) NA          +0.1186 @Q10           NA          +0.2072 @Q11  (NA)    
+      LEAD: R0 +0.0597 @Q5 | PF +0.0367 @Q4 | HY +0.0590 @Q5
+  policy_rate_qtr_pp           (no band)   +0.0552 @Q11(cert-q,twin-q12) NA          +0.0296 @Q10           NA          +0.0518 @Q11  (NA)    
       LEAD: R0 +0.0149 @Q5 | PF +0.0092 @Q4 | HY +0.0147 @Q5
-  real_exchange_rate_pct       (no band)   -0.0489 @Q12(cert-q,twin-q19) NA          -0.1343 @Q11           NA          -0.1802 @Q9   (NA)    
-      LEAD: R0 -0.0164 @Q13 | PF -0.0465 @Q2 | HY -0.0665 @Q2
-  i10y_ann_pp                  (no band)   -0.0000 @Q21(cert-q,twin-q21) NA          +0.0465 @Q3            NA          +0.0592 @Q4   (NA)    
-      LEAD: R0 +0.0000 @Q9 | PF +0.0461 @Q1 | HY +0.0581 @Q1
+  real_exchange_rate_pct       (no band)   -0.0490 @Q12(cert-q,twin-q19) NA          -0.1340 @Q11           NA          -0.1791 @Q9   (NA)    
+      LEAD: R0 -0.0162 @Q13 | PF -0.0464 @Q2 | HY -0.0663 @Q2
+  i10y_ann_pp                  (no band)   -0.0000 @Q21(cert-q,twin-q21) NA          +0.0466 @Q3            NA          +0.0590 @Q4   (NA)    
+      LEAD: R0 +0.0000 @Q9 | PF +0.0461 @Q1 | HY +0.0579 @Q1
 
 -- eps_s (10% exchange-rate APPRECIATION) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      -1.42..-0.3   -1.1733 @Q4(cert-q,twin-q4) INSIDE      -1.0338 @Q4            INSIDE      -1.1608 @Q4   (INSIDE)
-      LEAD: R0 -0.6882 @Q2 | PF -0.6471 @Q2 | HY -0.6851 @Q2
-  consumption_pct              -0.9..0.3   +0.3138 @Q6(cert-q,twin-q22) OUTSIDE     +0.1227 @Q19           INSIDE      +0.3172 @Q22  (OUTSIDE)
-      LEAD: R0 -0.1117 @Q3 | PF -0.0349 @Q1 | HY -0.1111 @Q3
+  gdp_pct                      -1.42..-0.3   -1.1796 @Q4(cert-q,twin-q4) INSIDE      -1.0394 @Q4            INSIDE      -1.1656 @Q4   (INSIDE)
+      LEAD: R0 -0.6882 @Q2 | PF -0.6477 @Q2 | HY -0.6849 @Q2
+  consumption_pct              -0.9..0.3   +0.3089 @Q6(cert-q,twin-q22) OUTSIDE     +0.1212 @Q19           INSIDE      +0.3117 @Q21  (OUTSIDE)
+      LEAD: R0 -0.1117 @Q3 | PF -0.0350 @Q1 | HY -0.1112 @Q3
       CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {employment,
                 consumption-remainder, wages}; ported block; worst input unemployment_gap_pp -> employment
       CAUSE[HY]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] no ratified entry and no PORT
                 row licenses tiers 123 for candidate block(s) {employment, consumption-remainder, wages}; ported
                 block; worst input unemployment_gap_pp -> employment
-  business_investment_pct      -2.6..1.7   +2.7052 @Q6(cert-q,twin-q16) OUTSIDE     +1.6897 @Q14           INSIDE      +2.8921 @Q15  (OUTSIDE)
-      LEAD: R0 -0.9355 @Q3 | PF -0.8548 @Q3 | HY -0.9019 @Q3
+  business_investment_pct      -2.6..1.7   +2.7075 @Q6(cert-q,twin-q16) OUTSIDE     +1.6926 @Q14           INSIDE      +2.9095 @Q15  (OUTSIDE)
+      LEAD: R0 -0.9375 @Q3 | PF -0.8568 @Q3 | HY -0.9022 @Q3
       CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {ib_nm}; owned by block
                 ib_nm
       CAUSE[HY]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] no ratified entry and no PORT
                 row licenses tiers 123 for candidate block(s) {ib_nm}; owned by block ib_nm
-  dwelling_investment_pct      -0.65..3    -1.1152 @Q4(cert-q,twin-q4) OUTSIDE     -0.7019 @Q4            OUTSIDE     -1.1059 @Q4   (OUTSIDE)
-      LEAD: R0 -0.2818 @Q2 | PF -0.3608 @Q2 | HY -0.2806 @Q2
+  dwelling_investment_pct      -0.65..3    -1.1166 @Q4(cert-q,twin-q4) OUTSIDE     -0.7029 @Q4            OUTSIDE     -1.1069 @Q4   (OUTSIDE)
+      LEAD: R0 -0.2818 @Q2 | PF -0.3609 @Q2 | HY -0.2805 @Q2
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-1.1684 @Q4; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-1.1684 @Q4; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-1.1684 @Q4; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  govt_consumption_pct         (no band)   +0.0829 @Q33(cert-q,twin-q32) NA          +0.0469 @Q31           NA          +0.0856 @Q30  (NA)    
-      LEAD: R0 -0.0209 @Q11 | PF -0.0151 @Q11 | HY -0.0252 @Q12
-  govt_investment_pct          (no band)   +0.0932 @Q32(cert-q,twin-q31) NA          +0.0528 @Q29           NA          +0.0963 @Q29  (NA)    
-      LEAD: R0 -0.0234 @Q10 | PF -0.0169 @Q10 | HY -0.0282 @Q11
-  exports_pct                  -3.55..-2.25   -3.0251 @Q4(cert-q,twin-q3) INSIDE      -3.0209 @Q3            INSIDE      -3.0101 @Q3   (INSIDE)
-      LEAD: R0 -0.8441 @Q1 | PF -0.8397 @Q1 | HY -0.8407 @Q1
-  imports_pct                  -2.05..1.2   +0.5966 @Q14(cert-q,twin-q16) INSIDE      +0.4770 @Q13           INSIDE      +0.6339 @Q16  (INSIDE)
-      LEAD: R0 -0.2089 @Q2 | PF -0.1368 @Q1 | HY -0.2068 @Q2
-  unemployment_rate_pp         0.353..0.353   +0.6198 @Q6(cert-q,twin-q8) OUTSIDE     +0.3085 @Q6            OUTSIDE     +0.6094 @Q8   (OUTSIDE)
-      LEAD: R0 +0.1980 @Q4 | PF +0.1341 @Q3 | HY +0.1969 @Q4
+  govt_consumption_pct         (no band)   +0.0779 @Q33(cert-q,twin-q32) NA          +0.0449 @Q31           NA          +0.0812 @Q30  (NA)    
+      LEAD: R0 -0.0216 @Q11 | PF -0.0119 @Q10 | HY -0.0207 @Q11
+  govt_investment_pct          (no band)   +0.0877 @Q32(cert-q,twin-q31) NA          +0.0506 @Q30           NA          +0.0915 @Q29  (NA)    
+      LEAD: R0 -0.0243 @Q10 | PF -0.0133 @Q9 | HY -0.0232 @Q10
+  exports_pct                  -3.55..-2.25   -3.0306 @Q4(cert-q,twin-q3) INSIDE      -3.0280 @Q3            INSIDE      -3.0142 @Q3   (INSIDE)
+      LEAD: R0 -0.8435 @Q1 | PF -0.8392 @Q1 | HY -0.8401 @Q1
+  imports_pct                  -2.05..1.2   +0.6022 @Q14(cert-q,twin-q16) INSIDE      +0.4797 @Q13           INSIDE      +0.6393 @Q16  (INSIDE)
+      LEAD: R0 -0.2089 @Q2 | PF -0.1368 @Q1 | HY -0.2067 @Q2
+  unemployment_rate_pp         0.353..0.353   +0.6278 @Q6(cert-q,twin-q8) OUTSIDE     +0.3102 @Q6            OUTSIDE     +0.6161 @Q8   (OUTSIDE)
+      LEAD: R0 +0.1985 @Q4 | PF +0.1345 @Q3 | HY +0.1974 @Q4
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.5698 @Q6; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: ⛔ OPPOSED -- production is also OUTSIDE (+0.5698 @Q6) but NOT the same miss: twin BELOW the band, production ABOVE it. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.5698 @Q6; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  unemployment_gap_pp          (no band)   +0.6198 @Q7(cert-q,twin-q8) NA          +0.3085 @Q6            NA          +0.6094 @Q8   (NA)    
-      LEAD: R0 +0.1980 @Q4 | PF +0.1341 @Q3 | HY +0.1969 @Q4
+  unemployment_gap_pp          (no band)   +0.6278 @Q7(cert-q,twin-q8) NA          +0.3102 @Q6            NA          +0.6161 @Q8   (NA)    
+      LEAD: R0 +0.1985 @Q4 | PF +0.1345 @Q3 | HY +0.1974 @Q4
   cpi_inflation_qtr_pp         (no band)   -0.5835 @Q1(cert-q,twin-q1) NA          -0.5824 @Q1            NA          -0.5813 @Q1   (NA)    
       LEAD: R0 -0.5835 @Q1 | PF -0.5824 @Q1 | HY -0.5813 @Q1
-  cpi_inflation_yy_pp          -0.8..-0.386   -0.7950 @Q3(cert-q,twin-q3) INSIDE      -0.7830 @Q3            INSIDE      -0.7863 @Q3   (INSIDE)
+  cpi_inflation_yy_pp          -0.8..-0.386   -0.7950 @Q3(cert-q,twin-q3) INSIDE      -0.7830 @Q3            INSIDE      -0.7862 @Q3   (INSIDE)
       LEAD: R0 -0.5835 @Q1 | PF -0.5824 @Q1 | HY -0.5813 @Q1
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           -0.28..0    -0.3483 @Q12(cert-q,twin-q13) OUTSIDE     -0.1628 @Q11           INSIDE      -0.3362 @Q13  (OUTSIDE)
-      LEAD: R0 -0.0912 @Q6 | PF -0.0494 @Q3 | HY -0.0901 @Q6
+  policy_rate_ann_pp           -0.28..0    -0.3545 @Q12(cert-q,twin-q13) OUTSIDE     -0.1641 @Q11           INSIDE      -0.3410 @Q13  (OUTSIDE)
+      LEAD: R0 -0.0915 @Q6 | PF -0.0494 @Q3 | HY -0.0903 @Q6
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.3615 @Q12; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.3615 @Q12; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  policy_rate_qtr_pp           (no band)   -0.0871 @Q12(cert-q,twin-q13) NA          -0.0407 @Q11           NA          -0.0840 @Q13  (NA)    
-      LEAD: R0 -0.0228 @Q6 | PF -0.0124 @Q3 | HY -0.0225 @Q6
-  real_exchange_rate_pct       (no band)  -10.0000 @Q1(cert-q,twin-q1) NA          -9.9721 @Q1            NA          -9.9559 @Q1   (NA)    
-      LEAD: R0 -10.0000 @Q1 | PF -9.9721 @Q1 | HY -9.9559 @Q1
-  i10y_ann_pp                  (no band)   -0.0115 @Q2(cert-q,twin-q2) NA          -0.0280 @Q1            NA          +0.0468 @Q21  (NA)    
-      LEAD: R0 -0.0115 @Q2 | PF -0.0280 @Q1 | HY -0.0367 @Q1
+  policy_rate_qtr_pp           (no band)   -0.0886 @Q12(cert-q,twin-q13) NA          -0.0410 @Q11           NA          -0.0853 @Q13  (NA)    
+      LEAD: R0 -0.0229 @Q6 | PF -0.0124 @Q3 | HY -0.0226 @Q6
+  real_exchange_rate_pct       (no band)  -10.0000 @Q1(cert-q,twin-q1) NA          -9.9718 @Q1            NA          -9.9553 @Q1   (NA)    
+      LEAD: R0 -10.0000 @Q1 | PF -9.9718 @Q1 | HY -9.9553 @Q1
+  i10y_ann_pp                  (no band)   -0.0115 @Q2(cert-q,twin-q2) NA          -0.0285 @Q1            NA          +0.0464 @Q21  (NA)    
+      LEAD: R0 -0.0115 @Q2 | PF -0.0285 @Q1 | HY -0.0383 @Q1
 
 -- eps_pibar_au (inflation target +1pp) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      (no band)   +0.6743 @Q15(cert-q,twin-q15) NA          +0.6059 @Q12           NA          +0.9200 @Q14  (NA)    
-      LEAD: R0 +0.1897 @Q5 | PF +0.1751 @Q3 | HY +0.2669 @Q5
-  consumption_pct              (no band)   +0.5750 @Q53(cert-q,twin-q49) NA          +0.4150 @Q47           NA          +0.6532 @Q49  (NA)    
-      LEAD: R0 +0.1516 @Q16 | PF +0.1107 @Q6 | HY +0.2031 @Q15
-  business_investment_pct      (no band)   +6.2247 @Q13(cert-q,twin-q12) NA          +5.3529 @Q11           NA          +7.5640 @Q12  (NA)    
-      LEAD: R0 +1.8440 @Q4 | PF +1.8040 @Q3 | HY +2.1163 @Q4
-  dwelling_investment_pct      (no band)   -0.5662 @Q5(cert-q,twin-q5) NA          -0.4391 @Q5            NA          -0.5419 @Q5   (NA)    
-      LEAD: R0 -0.2961 @Q3 | PF -0.2654 @Q3 | HY -0.2890 @Q3
-  govt_consumption_pct         (no band)   +0.3674 @Q33(cert-q,twin-q32) NA          +0.3203 @Q32           NA          +0.4621 @Q32  (NA)    
-      LEAD: R0 +0.1100 @Q16 | PF +0.0828 @Q14 | HY +0.1358 @Q16
-  govt_investment_pct          (no band)   +0.4045 @Q31(cert-q,twin-q30) NA          +0.3518 @Q30           NA          +0.5084 @Q31  (NA)    
-      LEAD: R0 +0.1231 @Q15 | PF +0.0926 @Q13 | HY +0.1520 @Q15
-  exports_pct                  (no band)   -0.2766 @Q17(cert-q,twin-q7) NA          -0.2194 @Q6            NA          -0.2210 @Q7   (NA)    
-      LEAD: R0 -0.0789 @Q2 | PF -0.0786 @Q2 | HY -0.0653 @Q2
-  imports_pct                  (no band)   +1.2900 @Q14(cert-q,twin-q14) NA          +1.1975 @Q11           NA          +1.5842 @Q14  (NA)    
-      LEAD: R0 +0.4465 @Q5 | PF +0.3277 @Q3 | HY +0.5266 @Q5
-  unemployment_rate_pp         (no band)   +0.1970 @Q14(cert-q,twin-q9) NA          +0.1270 @Q21           NA          +0.1804 @Q29  (NA)    
-      LEAD: R0 +0.0625 @Q4 | PF +0.0408 @Q3 | HY +0.0610 @Q4
-  unemployment_gap_pp          (no band)   +0.1970 @Q15(cert-q,twin-q9) NA          +0.1270 @Q21           NA          +0.1804 @Q29  (NA)    
-      LEAD: R0 +0.0625 @Q4 | PF +0.0408 @Q3 | HY +0.0610 @Q4
-  cpi_inflation_qtr_pp         (no band)   +0.1087 @Q9(cert-q,twin-q16) NA          +0.1132 @Q12           NA          +0.1101 @Q15  (NA)    
-      LEAD: R0 +0.0493 @Q4 | PF +0.0296 @Q3 | HY +0.0527 @Q4
-  cpi_inflation_yy_pp          (no band)   +0.4339 @Q11(cert-q,twin-q17) NA          +0.4518 @Q13           NA          +0.4394 @Q17  (NA)    
-      LEAD: R0 +0.1470 @Q5 | PF +0.1683 @Q5 | HY +0.1590 @Q5
+  gdp_pct                      (no band)   +0.6750 @Q15(cert-q,twin-q12) NA          +0.6181 @Q10           NA          +0.9269 @Q12  (NA)    
+      LEAD: R0 +0.2105 @Q5 | PF +0.1793 @Q3 | HY +0.2914 @Q5
+  consumption_pct              (no band)   +0.5801 @Q53(cert-q,twin-q48) NA          +0.4157 @Q47           NA          +0.6581 @Q48  (NA)    
+      LEAD: R0 +0.1661 @Q16 | PF +0.1119 @Q6 | HY +0.1854 @Q14
+  business_investment_pct      (no band)   +6.2819 @Q13(cert-q,twin-q12) NA          +5.4145 @Q10           NA          +7.6533 @Q12  (NA)    
+      LEAD: R0 +1.8554 @Q4 | PF +1.8136 @Q3 | HY +2.1372 @Q4
+  dwelling_investment_pct      (no band)   -0.5623 @Q5(cert-q,twin-q5) NA          -0.4363 @Q5            NA          -0.5375 @Q5   (NA)    
+      LEAD: R0 -0.2957 @Q3 | PF -0.2647 @Q3 | HY -0.2887 @Q3
+  govt_consumption_pct         (no band)   +0.3590 @Q33(cert-q,twin-q31) NA          +0.3161 @Q31           NA          +0.4522 @Q32  (NA)    
+      LEAD: R0 +0.0945 @Q15 | PF +0.0859 @Q14 | HY +0.1162 @Q15
+  govt_investment_pct          (no band)   +0.3952 @Q31(cert-q,twin-q30) NA          +0.3473 @Q30           NA          +0.4974 @Q30  (NA)    
+      LEAD: R0 +0.1058 @Q14 | PF +0.0962 @Q13 | HY +0.1301 @Q14
+  exports_pct                  (no band)   -0.2861 @Q17(cert-q,twin-q7) NA          -0.2247 @Q6            NA          -0.2334 @Q7   (NA)    
+      LEAD: R0 -0.0789 @Q2 | PF -0.0788 @Q2 | HY -0.0657 @Q2
+  imports_pct                  (no band)   +1.3057 @Q14(cert-q,twin-q13) NA          +1.2070 @Q11           NA          +1.6030 @Q14  (NA)    
+      LEAD: R0 +0.4479 @Q5 | PF +0.3284 @Q3 | HY +0.5305 @Q5
+  unemployment_rate_pp         (no band)   +0.2113 @Q14(cert-q,twin-q25) NA          +0.1416 @Q20           NA          +0.2025 @Q26  (NA)    
+      LEAD: R0 +0.0629 @Q4 | PF +0.0400 @Q3 | HY +0.0614 @Q4
+  unemployment_gap_pp          (no band)   +0.2113 @Q15(cert-q,twin-q25) NA          +0.1416 @Q20           NA          +0.2025 @Q26  (NA)    
+      LEAD: R0 +0.0629 @Q4 | PF +0.0400 @Q3 | HY +0.0614 @Q4
+  cpi_inflation_qtr_pp         (no band)   +0.1096 @Q9(cert-q,twin-q15) NA          +0.1134 @Q12           NA          +0.1115 @Q15  (NA)    
+      LEAD: R0 +0.0493 @Q4 | PF +0.0295 @Q3 | HY +0.0526 @Q4
+  cpi_inflation_yy_pp          (no band)   +0.4375 @Q11(cert-q,twin-q17) NA          +0.4525 @Q13           NA          +0.4446 @Q16  (NA)    
+      LEAD: R0 +0.1470 @Q5 | PF +0.1683 @Q5 | HY +0.1586 @Q5
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           (no band)   -0.3005 @Q25(cert-q,twin-q37) NA          -0.2038 @Q34           NA          -0.2216 @Q38  (NA)    
-      LEAD: R0 -0.0831 @Q7 | PF -0.0525 @Q5 | HY -0.0639 @Q6
-  policy_rate_qtr_pp           (no band)   -0.0751 @Q25(cert-q,twin-q37) NA          -0.0509 @Q34           NA          -0.0554 @Q38  (NA)    
-      LEAD: R0 -0.0208 @Q7 | PF -0.0131 @Q5 | HY -0.0160 @Q6
-  real_exchange_rate_pct       (no band)   -0.5547 @Q16(cert-q,twin-q4) NA          +0.4156 @Q30           NA          -0.4214 @Q4   (NA)    
-      LEAD: R0 -0.2583 @Q1 | PF -0.2203 @Q1 | HY -0.2182 @Q1
-  i10y_ann_pp                  (no band)   -0.0003 @Q5(cert-q,twin-q5) NA          -0.1843 @Q20           NA          -0.1828 @Q28  (NA)    
-      LEAD: R0 -0.0002 @Q3 | PF -0.1425 @Q1 | HY -0.1306 @Q1
+  policy_rate_ann_pp           (no band)   -0.3180 @Q25(cert-q,twin-q35) NA          -0.2091 @Q33           NA          -0.2345 @Q36  (NA)    
+      LEAD: R0 -0.0832 @Q7 | PF -0.0627 @Q6 | HY -0.0640 @Q6
+  policy_rate_qtr_pp           (no band)   -0.0795 @Q25(cert-q,twin-q35) NA          -0.0523 @Q33           NA          -0.0586 @Q36  (NA)    
+      LEAD: R0 -0.0208 @Q7 | PF -0.0157 @Q6 | HY -0.0160 @Q6
+  real_exchange_rate_pct       (no band)   -0.5547 @Q16(cert-q,twin-q4) NA          +0.4268 @Q30           NA          +0.4466 @Q34  (NA)    
+      LEAD: R0 -0.2583 @Q1 | PF -0.2205 @Q1 | HY -0.2192 @Q1
+  i10y_ann_pp                  (no band)   -0.0003 @Q5(cert-q,twin-q5) NA          -0.1877 @Q20           NA          -0.1922 @Q26  (NA)    
+      LEAD: R0 -0.0002 @Q3 | PF -0.1443 @Q1 | HY -0.1353 @Q1
 
 -- eps_ustarA (NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      (no band)   +1.0237 @Q12(cert-q,twin-q200) NA          +1.0138 @Q160 BOUNDARY NA          +1.0382 @Q13  (NA)    
-      LEAD: R0 +0.3114 @Q4 | PF +0.2562 @Q3 | HY +0.3407 @Q4
-  consumption_pct              (no band)   +1.0252 @Q13(cert-q,twin-q200) NA          +1.0134 @Q160 BOUNDARY NA          +1.0166 @Q160 BOUNDARY (NA)
-      LEAD: R0 +0.3317 @Q4 | PF +0.3847 @Q3 | HY +0.3336 @Q4
-  business_investment_pct      (no band)   +2.2478 @Q12(cert-q,twin-q11) NA          +1.7880 @Q11           NA          +2.6388 @Q11  (NA)    
-      LEAD: R0 +0.6088 @Q5 | PF +0.6884 @Q5 | HY +0.8047 @Q5
-  dwelling_investment_pct      (no band)   +1.3415 @Q6(cert-q,twin-q6) NA          +1.1881 @Q4            NA          +1.3658 @Q6   (NA)    
-      LEAD: R0 +0.5955 @Q3 | PF +0.6523 @Q2 | HY +0.6027 @Q3
-  govt_consumption_pct         (no band)   +1.0197 @Q15(cert-q,twin-q200) NA          +1.0037 @Q160 BOUNDARY NA          +1.0067 @Q160 BOUNDARY (NA)
+  gdp_pct                      (no band)   +1.0236 @Q12(cert-q,twin-q200) NA          +1.0137 @Q160 BOUNDARY NA          +1.0463 @Q12  (NA)    
+      LEAD: R0 +0.3101 @Q4 | PF +0.2555 @Q3 | HY +0.3396 @Q4
+  consumption_pct              (no band)   +1.0252 @Q13(cert-q,twin-q200) NA          +1.0133 @Q160 BOUNDARY NA          +1.0162 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3316 @Q4 | PF +0.3849 @Q3 | HY +0.3335 @Q4
+  business_investment_pct      (no band)   +2.2754 @Q12(cert-q,twin-q11) NA          +1.7921 @Q11           NA          +2.6639 @Q11  (NA)    
+      LEAD: R0 +0.6082 @Q5 | PF +0.6883 @Q5 | HY +0.8038 @Q5
+  dwelling_investment_pct      (no band)   +1.3426 @Q6(cert-q,twin-q6) NA          +1.1881 @Q4            NA          +1.3672 @Q6   (NA)    
+      LEAD: R0 +0.5954 @Q3 | PF +0.6522 @Q2 | HY +0.6025 @Q3
+  govt_consumption_pct         (no band)   +1.0196 @Q15(cert-q,twin-q200) NA          +1.0036 @Q160 BOUNDARY NA          +1.0063 @Q160 BOUNDARY (NA)
       LEAD: R0 +0.3371 @Q7 | PF +0.3387 @Q7 | HY +0.3373 @Q7
-  govt_investment_pct          (no band)   +1.0260 @Q14(cert-q,twin-q200) NA          +1.0151 @Q160 BOUNDARY NA          +1.0177 @Q160 BOUNDARY (NA)
+  govt_investment_pct          (no band)   +1.0259 @Q14(cert-q,twin-q200) NA          +1.0150 @Q160 BOUNDARY NA          +1.0174 @Q160 BOUNDARY (NA)
       LEAD: R0 +0.2751 @Q5 | PF +0.2762 @Q5 | HY +0.2752 @Q5
-  exports_pct                  (no band)   +1.0328 @Q8(cert-q,twin-q200) NA          +1.0242 @Q160 BOUNDARY NA          +1.0232 @Q160 BOUNDARY (NA)
-      LEAD: R0 +0.3569 @Q1 | PF +0.3515 @Q1 | HY +0.3610 @Q1
-  imports_pct                  (no band)   +1.1342 @Q13(cert-q,twin-q14) NA          +1.0294 @Q14           NA          +1.1898 @Q13  (NA)    
-      LEAD: R0 +0.3190 @Q4 | PF +0.3405 @Q3 | HY +0.3435 @Q4
-  unemployment_rate_pp         (no band)   -1.2181 @Q4(cert-q,twin-q16) NA          -1.0811 @Q14           NA          -1.2507 @Q15  (NA)    
+  exports_pct                  (no band)   +1.0328 @Q8(cert-q,twin-q200) NA          +1.0243 @Q160 BOUNDARY NA          +1.0233 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3570 @Q1 | PF +0.3516 @Q1 | HY +0.3611 @Q1
+  imports_pct                  (no band)   +1.1371 @Q13(cert-q,twin-q14) NA          +1.0291 @Q14           NA          +1.1937 @Q13  (NA)    
+      LEAD: R0 +0.3190 @Q4 | PF +0.3406 @Q3 | HY +0.3432 @Q4
+  unemployment_rate_pp         (no band)   -1.2215 @Q4(cert-q,twin-q16) NA          -1.0811 @Q14           NA          -1.2575 @Q15  (NA)    
       LEAD: R0 -0.3332 @Q2 | PF -0.4105 @Q1 | HY -0.3334 @Q2
   unemployment_gap_pp          (no band)   +0.7426 @Q4(cert-q,twin-q1) NA          +0.5895 @Q1            NA          +0.7426 @Q1   (NA)    
       LEAD: R0 +0.7426 @Q1 | PF +0.5895 @Q1 | HY +0.7426 @Q1
-  cpi_inflation_qtr_pp         (no band)   -0.0138 @Q6(cert-q,twin-q4) NA          -0.0051 @Q3            NA          +0.0099 @Q15  (NA)    
+  cpi_inflation_qtr_pp         (no band)   -0.0138 @Q6(cert-q,twin-q4) NA          -0.0051 @Q3            NA          +0.0103 @Q15  (NA)    
       LEAD: R0 -0.0049 @Q2 | PF -0.0027 @Q2 | HY +0.0026 @Q1
-  cpi_inflation_yy_pp          (no band)   +0.0498 @Q7(cert-q,twin-q16) NA          +0.0152 @Q11           NA          +0.0381 @Q16  (NA)    
-      LEAD: R0 -0.0156 @Q3 | PF -0.0066 @Q3 | HY -0.0152 @Q4
+  cpi_inflation_yy_pp          (no band)   +0.0508 @Q7(cert-q,twin-q16) NA          +0.0153 @Q11           NA          +0.0393 @Q16  (NA)    
+      LEAD: R0 -0.0156 @Q3 | PF -0.0066 @Q3 | HY -0.0153 @Q4
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           (no band)   -0.2329 @Q10(cert-q,twin-q9) NA          -0.1083 @Q8            NA          -0.2264 @Q9   (NA)    
+  policy_rate_ann_pp           (no band)   -0.2332 @Q10(cert-q,twin-q9) NA          -0.1082 @Q8            NA          -0.2267 @Q9   (NA)    
       LEAD: R0 -0.0811 @Q2 | PF -0.0643 @Q2 | HY -0.0810 @Q2
-  policy_rate_qtr_pp           (no band)   -0.0582 @Q10(cert-q,twin-q9) NA          -0.0271 @Q8            NA          -0.0566 @Q9   (NA)    
+  policy_rate_qtr_pp           (no band)   -0.0583 @Q10(cert-q,twin-q9) NA          -0.0271 @Q8            NA          -0.0567 @Q9   (NA)    
       LEAD: R0 -0.0203 @Q2 | PF -0.0161 @Q2 | HY -0.0202 @Q2
-  real_exchange_rate_pct       (no band)   +0.0663 @Q10(cert-q,twin-q16) NA          +0.1218 @Q9            NA          +0.1915 @Q9   (NA)    
-      LEAD: R0 +0.0271 @Q9 | PF +0.0483 @Q2 | HY +0.0500 @Q1
-  i10y_ann_pp                  (no band)   +0.0000 @Q18(cert-q,twin-q18) NA          -0.0345 @Q2            NA          -0.0578 @Q2   (NA)    
-      LEAD: R0 -0.0000 @Q4 | PF -0.0344 @Q1 | HY -0.0573 @Q1
+  real_exchange_rate_pct       (no band)   +0.0669 @Q10(cert-q,twin-q16) NA          +0.1218 @Q9            NA          +0.1895 @Q9   (NA)    
+      LEAD: R0 +0.0273 @Q9 | PF +0.0482 @Q2 | HY +0.0497 @Q1
+  i10y_ann_pp                  (no band)   +0.0000 @Q18(cert-q,twin-q18) NA          -0.0345 @Q2            NA          -0.0571 @Q2   (NA)    
+      LEAD: R0 -0.0000 @Q4 | PF -0.0344 @Q1 | HY -0.0566 @Q1
 
 -- eps_ustarB (NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVITY, NOT A WALL)) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      (no band)   +0.8114 @Q12(cert-q,twin-q11) NA          +0.7190 @Q10           NA          +0.8499 @Q11  (NA)    
-      LEAD: R0 +0.3091 @Q4 | PF +0.2242 @Q3 | HY +0.3284 @Q4
-  consumption_pct              (no band)   +0.7209 @Q13(cert-q,twin-q15) NA          +0.6003 @Q11           NA          +0.7332 @Q15  (NA)    
-      LEAD: R0 +0.3304 @Q4 | PF +0.1825 @Q2 | HY +0.3319 @Q4
-  business_investment_pct      (no band)   +2.0097 @Q12(cert-q,twin-q10) NA          +1.4255 @Q10           NA          +2.1840 @Q10  (NA)    
-      LEAD: R0 +0.6193 @Q5 | PF +0.5402 @Q5 | HY +0.7212 @Q5
-  dwelling_investment_pct      (no band)   +1.2890 @Q6(cert-q,twin-q5) NA          +1.1201 @Q4            NA          +1.3041 @Q5   (NA)    
-      LEAD: R0 +0.6032 @Q3 | PF +0.6347 @Q2 | HY +0.6086 @Q3
-  govt_consumption_pct         (no band)   +0.7015 @Q15(cert-q,twin-q15) NA          +0.6980 @Q15           NA          +0.7058 @Q15  (NA)    
+  gdp_pct                      (no band)   +0.8246 @Q12(cert-q,twin-q11) NA          +0.7232 @Q10           NA          +0.8633 @Q10  (NA)    
+      LEAD: R0 +0.3078 @Q4 | PF +0.2234 @Q3 | HY +0.3269 @Q4
+  consumption_pct              (no band)   +0.7258 @Q13(cert-q,twin-q15) NA          +0.6012 @Q11           NA          +0.7376 @Q15  (NA)    
+      LEAD: R0 +0.3303 @Q4 | PF +0.1826 @Q2 | HY +0.3318 @Q4
+  business_investment_pct      (no band)   +2.0421 @Q12(cert-q,twin-q10) NA          +1.4324 @Q10           NA          +2.2082 @Q10  (NA)    
+      LEAD: R0 +0.6190 @Q5 | PF +0.5394 @Q5 | HY +0.7180 @Q5
+  dwelling_investment_pct      (no band)   +1.2891 @Q6(cert-q,twin-q5) NA          +1.1201 @Q4            NA          +1.3042 @Q5   (NA)    
+      LEAD: R0 +0.6030 @Q3 | PF +0.6347 @Q2 | HY +0.6084 @Q3
+  govt_consumption_pct         (no band)   +0.7033 @Q15(cert-q,twin-q15) NA          +0.6988 @Q15           NA          +0.7076 @Q15  (NA)    
       LEAD: R0 +0.2374 @Q6 | PF +0.2382 @Q6 | HY +0.2374 @Q6
-  govt_investment_pct          (no band)   +0.7808 @Q14(cert-q,twin-q14) NA          +0.7769 @Q14           NA          +0.7856 @Q14  (NA)    
+  govt_investment_pct          (no band)   +0.7828 @Q14(cert-q,twin-q14) NA          +0.7777 @Q14           NA          +0.7877 @Q14  (NA)    
       LEAD: R0 +0.2660 @Q5 | PF +0.2669 @Q5 | HY +0.2661 @Q5
-  exports_pct                  (no band)   +0.6282 @Q8(cert-q,twin-q5) NA          +0.6601 @Q5            NA          +0.6768 @Q5   (NA)    
-      LEAD: R0 +0.3569 @Q1 | PF +0.3521 @Q1 | HY +0.3601 @Q1
-  imports_pct                  (no band)   +0.9328 @Q13(cert-q,twin-q12) NA          +0.7695 @Q11           NA          +0.9534 @Q12  (NA)    
-      LEAD: R0 +0.3147 @Q4 | PF +0.2961 @Q3 | HY +0.3282 @Q4
-  unemployment_rate_pp         (no band)   -0.9154 @Q4(cert-q,twin-q14) NA          -0.8602 @Q4            NA          -0.9385 @Q14  (NA)    
-      LEAD: R0 -0.2574 @Q1 | PF -0.4054 @Q1 | HY -0.2574 @Q1
-  unemployment_gap_pp          (no band)   +0.7426 @Q4(cert-q,twin-q1) NA          +0.5946 @Q1            NA          +0.7426 @Q1   (NA)    
-      LEAD: R0 +0.7426 @Q1 | PF +0.5946 @Q1 | HY +0.7426 @Q1
+  exports_pct                  (no band)   +0.6291 @Q8(cert-q,twin-q5) NA          +0.6613 @Q5            NA          +0.6773 @Q5   (NA)    
+      LEAD: R0 +0.3570 @Q1 | PF +0.3522 @Q1 | HY +0.3602 @Q1
+  imports_pct                  (no band)   +0.9378 @Q13(cert-q,twin-q12) NA          +0.7707 @Q11           NA          +0.9567 @Q12  (NA)    
+      LEAD: R0 +0.3147 @Q4 | PF +0.2961 @Q3 | HY +0.3277 @Q4
+  unemployment_rate_pp         (no band)   -0.9237 @Q4(cert-q,twin-q14) NA          -0.8602 @Q4            NA          -0.9470 @Q13  (NA)    
+      LEAD: R0 -0.2574 @Q1 | PF -0.4053 @Q1 | HY -0.2574 @Q1
+  unemployment_gap_pp          (no band)   +0.7426 @Q4(cert-q,twin-q1) NA          +0.5947 @Q1            NA          +0.7426 @Q1   (NA)    
+      LEAD: R0 +0.7426 @Q1 | PF +0.5947 @Q1 | HY +0.7426 @Q1
   cpi_inflation_qtr_pp         (no band)   -0.0133 @Q6(cert-q,twin-q4) NA          -0.0054 @Q3            NA          -0.0104 @Q4   (NA)    
-      LEAD: R0 -0.0049 @Q2 | PF -0.0029 @Q2 | HY -0.0074 @Q3
-  cpi_inflation_yy_pp          (no band)   +0.0490 @Q7(cert-q,twin-q16) NA          +0.0155 @Q11           NA          +0.0372 @Q16  (NA)    
-      LEAD: R0 -0.0154 @Q3 | PF -0.0072 @Q3 | HY -0.0174 @Q4
+      LEAD: R0 -0.0049 @Q2 | PF -0.0029 @Q2 | HY -0.0075 @Q3
+  cpi_inflation_yy_pp          (no band)   +0.0500 @Q7(cert-q,twin-q16) NA          +0.0155 @Q11           NA          +0.0381 @Q16  (NA)    
+      LEAD: R0 -0.0154 @Q3 | PF -0.0072 @Q3 | HY -0.0175 @Q4
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           (no band)   -0.1982 @Q10(cert-q,twin-q9) NA          -0.1015 @Q7            NA          -0.1952 @Q8   (NA)    
+  policy_rate_ann_pp           (no band)   -0.1985 @Q10(cert-q,twin-q9) NA          -0.1015 @Q7            NA          -0.1954 @Q8   (NA)    
       LEAD: R0 -0.0811 @Q2 | PF -0.0649 @Q2 | HY -0.0810 @Q2
-  policy_rate_qtr_pp           (no band)   -0.0496 @Q10(cert-q,twin-q9) NA          -0.0254 @Q7            NA          -0.0488 @Q8   (NA)    
+  policy_rate_qtr_pp           (no band)   -0.0496 @Q10(cert-q,twin-q9) NA          -0.0254 @Q7            NA          -0.0489 @Q8   (NA)    
       LEAD: R0 -0.0203 @Q2 | PF -0.0162 @Q2 | HY -0.0202 @Q2
-  real_exchange_rate_pct       (no band)   +0.0582 @Q10(cert-q,twin-q15) NA          +0.1049 @Q8            NA          +0.1331 @Q8   (NA)    
-      LEAD: R0 +0.0166 @Q8 | PF +0.0431 @Q2 | HY +0.0392 @Q1
-  i10y_ann_pp                  (no band)   +0.0000 @Q18(cert-q,twin-q18) NA          -0.0271 @Q1            NA          +0.0324 @Q18  (NA)    
-      LEAD: R0 -0.0000 @Q4 | PF -0.0271 @Q1 | HY -0.0281 @Q1
+  real_exchange_rate_pct       (no band)   +0.0587 @Q10(cert-q,twin-q15) NA          +0.1048 @Q8            NA          +0.1312 @Q8   (NA)    
+      LEAD: R0 +0.0167 @Q8 | PF +0.0430 @Q2 | HY +0.0388 @Q1
+  i10y_ann_pp                  (no band)   +0.0000 @Q18(cert-q,twin-q18) NA          -0.0270 @Q1            NA          +0.0332 @Q18  (NA)    
+      LEAD: R0 -0.0000 @Q4 | PF -0.0270 @Q1 | HY -0.0268 @Q1
 
 -- eps_pop_barA (population +1% PERMANENT (ARM A: AU_POP_L alone — the driver §2 table's named counterpart)) --------------------------------------------------------------
   ALL THREE REGIMES ABSENT: NORMALISATION BASE 0.000e+00 BELOW THE 1e-12 FLOOR (equivalence_battery.m's own class) -- structural-zero, no leg on ANY regime
 
 -- eps_pop_barB (population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_L — PRIMARY)) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      (no band)   +0.9859 @Q200(cert-q,horizon) NA          +0.9764 @Q160 BOUNDARY NA          +1.0071 @Q13  (NA)    
-      LEAD: R0 +0.3590 @Q4 | PF +0.3167 @Q3 | HY +0.3837 @Q4
-  consumption_pct              (no band)   +0.9876 @Q200(cert-q,horizon) NA          +0.9761 @Q160 BOUNDARY NA          +1.0342 @Q18  (NA)    
-      LEAD: R0 +0.3274 @Q4 | PF +0.4041 @Q3 | HY +0.3291 @Q4
-  business_investment_pct      (no band)   +2.0726 @Q44(cert-q,twin-q11) NA          +1.5869 @Q11           NA          +2.3600 @Q11  (NA)    
-      LEAD: R0 +0.6407 @Q5 | PF +0.7039 @Q5 | HY +0.7953 @Q5
-  dwelling_investment_pct      (no band)   +2.3710 @Q6(cert-q,twin-q5) NA          +2.3429 @Q4            NA          +2.3890 @Q5   (NA)    
+  gdp_pct                      (no band)   +0.9858 @Q200(cert-q,horizon) NA          +0.9763 @Q160 BOUNDARY NA          +1.0076 @Q13  (NA)    
+      LEAD: R0 +0.3568 @Q4 | PF +0.3156 @Q3 | HY +0.3816 @Q4
+  consumption_pct              (no band)   +0.9875 @Q200(cert-q,horizon) NA          +0.9760 @Q160 BOUNDARY NA          +1.0360 @Q18  (NA)    
+      LEAD: R0 +0.3272 @Q4 | PF +0.4042 @Q3 | HY +0.3289 @Q4
+  business_investment_pct      (no band)   +2.0987 @Q44(cert-q,twin-q11) NA          +1.5909 @Q11           NA          +2.3865 @Q10  (NA)    
+      LEAD: R0 +0.6396 @Q5 | PF +0.7028 @Q5 | HY +0.7931 @Q5
+  dwelling_investment_pct      (no band)   +2.3709 @Q6(cert-q,twin-q5) NA          +2.3428 @Q4            NA          +2.3890 @Q5   (NA)    
       LEAD: R0 +0.8789 @Q1 | PF +1.2123 @Q1 | HY +0.8791 @Q1
-  govt_consumption_pct         (no band)   +0.9821 @Q200(cert-q,horizon) NA          +0.9667 @Q160 BOUNDARY NA          +0.9687 @Q160 BOUNDARY (NA)
-      LEAD: R0 +0.3266 @Q7 | PF +0.3283 @Q7 | HY +0.3268 @Q7
-  govt_investment_pct          (no band)   +0.9882 @Q200(cert-q,horizon) NA          +0.9777 @Q160 BOUNDARY NA          +0.9795 @Q160 BOUNDARY (NA)
+  govt_consumption_pct         (no band)   +0.9820 @Q200(cert-q,horizon) NA          +0.9665 @Q160 BOUNDARY NA          +0.9683 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3267 @Q7 | PF +0.3283 @Q7 | HY +0.3268 @Q7
+  govt_investment_pct          (no band)   +0.9881 @Q200(cert-q,horizon) NA          +0.9776 @Q160 BOUNDARY NA          +0.9792 @Q160 BOUNDARY (NA)
       LEAD: R0 +0.2663 @Q5 | PF +0.2674 @Q5 | HY +0.2663 @Q5
-  exports_pct                  (no band)   +0.9943 @Q200(cert-q,horizon) NA          +0.9865 @Q160 BOUNDARY NA          +0.9857 @Q160 BOUNDARY (NA)
-      LEAD: R0 +0.3374 @Q1 | PF +0.3319 @Q1 | HY +0.3411 @Q1
-  imports_pct                  (no band)   +0.9865 @Q200(cert-q,horizon) NA          +1.0313 @Q15           NA          +1.1721 @Q14  (NA)    
-      LEAD: R0 +0.3786 @Q4 | PF +0.2720 @Q2 | HY +0.3982 @Q4
-  unemployment_rate_pp         (no band)   +0.7156 @Q3(cert-q,twin-q1) NA          +0.5647 @Q1            NA          +0.7156 @Q1   (NA)    
-      LEAD: R0 +0.7156 @Q1 | PF +0.5647 @Q1 | HY +0.7156 @Q1
-  unemployment_gap_pp          (no band)   +0.7156 @Q3(cert-q,twin-q1) NA          +0.5647 @Q1            NA          +0.7156 @Q1   (NA)    
-      LEAD: R0 +0.7156 @Q1 | PF +0.5647 @Q1 | HY +0.7156 @Q1
+  exports_pct                  (no band)   +0.9943 @Q200(cert-q,horizon) NA          +0.9865 @Q160 BOUNDARY NA          +0.9858 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3375 @Q1 | PF +0.3320 @Q1 | HY +0.3412 @Q1
+  imports_pct                  (no band)   +0.9864 @Q200(cert-q,horizon) NA          +1.0304 @Q15           NA          +1.1731 @Q14  (NA)    
+      LEAD: R0 +0.3785 @Q4 | PF +0.2721 @Q2 | HY +0.3978 @Q4
+  unemployment_rate_pp         (no band)   +0.7156 @Q3(cert-q,twin-q1) NA          +0.5648 @Q1            NA          +0.7156 @Q1   (NA)    
+      LEAD: R0 +0.7156 @Q1 | PF +0.5648 @Q1 | HY +0.7156 @Q1
+  unemployment_gap_pp          (no band)   +0.7156 @Q3(cert-q,twin-q1) NA          +0.5648 @Q1            NA          +0.7156 @Q1   (NA)    
+      LEAD: R0 +0.7156 @Q1 | PF +0.5648 @Q1 | HY +0.7156 @Q1
   cpi_inflation_qtr_pp         (no band)   -0.0132 @Q6(cert-q,twin-q4) NA          -0.0051 @Q3            NA          -0.0098 @Q4   (NA)    
-      LEAD: R0 -0.0047 @Q2 | PF -0.0027 @Q2 | HY -0.0067 @Q3
-  cpi_inflation_yy_pp          (no band)   +0.0456 @Q7(cert-q,twin-q16) NA          +0.0152 @Q11           NA          +0.0343 @Q16  (NA)    
+      LEAD: R0 -0.0047 @Q2 | PF -0.0027 @Q2 | HY -0.0068 @Q3
+  cpi_inflation_yy_pp          (no band)   +0.0465 @Q7(cert-q,twin-q16) NA          +0.0153 @Q11           NA          +0.0353 @Q16  (NA)    
       LEAD: R0 -0.0150 @Q3 | PF -0.0068 @Q3 | HY -0.0155 @Q4
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           (no band)   -0.2100 @Q128(cert-q,twin-q9) NA          -0.0948 @Q7            NA          -0.2044 @Q9   (NA)    
+  policy_rate_ann_pp           (no band)   -0.2103 @Q128(cert-q,twin-q9) NA          -0.0948 @Q7            NA          -0.2048 @Q9   (NA)    
       LEAD: R0 -0.0782 @Q2 | PF -0.0616 @Q2 | HY -0.0780 @Q2
-  policy_rate_qtr_pp           (no band)   -0.0525 @Q125(cert-q,twin-q9) NA          -0.0237 @Q7            NA          -0.0511 @Q9   (NA)    
+  policy_rate_qtr_pp           (no band)   -0.0526 @Q125(cert-q,twin-q9) NA          -0.0237 @Q7            NA          -0.0512 @Q9   (NA)    
       LEAD: R0 -0.0195 @Q2 | PF -0.0154 @Q2 | HY -0.0195 @Q2
-  real_exchange_rate_pct       (no band)   +0.0609 @Q11(cert-q,twin-q15) NA          +0.0984 @Q9            NA          +0.1638 @Q9   (NA)    
-      LEAD: R0 +0.0258 @Q9 | PF +0.0405 @Q2 | HY +0.0446 @Q1
-  i10y_ann_pp                  (no band)   +0.0000 @Q18(cert-q,twin-q18) NA          -0.0244 @Q1            NA          -0.0448 @Q2   (NA)    
-      LEAD: R0 -0.0000 @Q4 | PF -0.0244 @Q1 | HY -0.0444 @Q1
+  real_exchange_rate_pct       (no band)   +0.0614 @Q11(cert-q,twin-q15) NA          +0.0984 @Q9            NA          +0.1622 @Q8   (NA)    
+      LEAD: R0 +0.0260 @Q9 | PF +0.0405 @Q2 | HY +0.0443 @Q1
+  i10y_ann_pp                  (no band)   +0.0000 @Q18(cert-q,twin-q18) NA          -0.0243 @Q1            NA          -0.0440 @Q2   (NA)    
+      LEAD: R0 -0.0000 @Q4 | PF -0.0243 @Q1 | HY -0.0436 @Q1
 
 -- eps_wdr (world demand +1% PERMANENT) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      0.105..0.21   +0.0117 @Q200(cert-q,horizon) OUTSIDE     +0.0722 @Q5            OUTSIDE     +0.0750 @Q5   (OUTSIDE)
-      LEAD: R0 +0.0305 @Q2 | PF +0.0287 @Q2 | HY +0.0298 @Q2
+  gdp_pct                      0.105..0.21   +0.0116 @Q200(cert-q,horizon) OUTSIDE     +0.0719 @Q5            OUTSIDE     +0.0745 @Q5   (OUTSIDE)
+      LEAD: R0 +0.0305 @Q2 | PF +0.0287 @Q2 | HY +0.0297 @Q2
       CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] UP-fiscal (GDP decomposition at Q200: consumption -0.108; govt_consumption -0.047; exports -0.039;
                 imports +0.013; business_investment -0.013; govt_investment -0.008; dwelling_investment -0.001; ) —
                 [RESTATED 2026-08-25, CHARTER RESET §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD
@@ -350,20 +350,20 @@ THE D-STYLE CLASS TABLE -- legs down, regimes (R0/PF/HY) across, class_bands.txt
                 this row's legs are deliberately NOT extended to govt_investment_pct -- what licenses that leg is
                 measured, not granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and the
                 resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's withdrawal.
-  consumption_pct              (no band)   -0.0107 @Q200(cert-q,horizon) NA          -0.0178 @Q43           NA          -0.0379 @Q26  (NA)    
-      LEAD: R0 +0.0109 @Q6 | PF +0.0062 @Q3 | HY +0.0102 @Q6
-  business_investment_pct      0.165..0.55   -0.3118 @Q41(cert-q,twin-q16) OUTSIDE     -0.3079 @Q14           OUTSIDE     -0.4383 @Q16  (OUTSIDE)
-      LEAD: R0 -0.1044 @Q9 | PF -0.0886 @Q6 | HY -0.1485 @Q8
+  consumption_pct              (no band)   -0.0108 @Q200(cert-q,horizon) NA          -0.0183 @Q43           NA          -0.0375 @Q51  (NA)    
+      LEAD: R0 +0.0080 @Q5 | PF +0.0065 @Q3 | HY +0.0102 @Q6
+  business_investment_pct      0.165..0.55   -0.3039 @Q41(cert-q,twin-q16) OUTSIDE     -0.3077 @Q14           OUTSIDE     -0.4328 @Q16  (OUTSIDE)
+      LEAD: R0 -0.1072 @Q9 | PF -0.0926 @Q6 | HY -0.1581 @Q8
       CAUSE[R0]: ⛔ OPPOSED -- production is also OUTSIDE (+0.1454 @Q41) but NOT the same miss: twin BELOW the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.
       CAUSE[PF]: ⛔ OPPOSED -- production is also OUTSIDE (+0.1454 @Q41) but NOT the same miss: twin BELOW the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.
       CAUSE[HY]: ⛔ OPPOSED -- production is also OUTSIDE (+0.1454 @Q41) but NOT the same miss: twin BELOW the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.
-  dwelling_investment_pct      (no band)   -0.0478 @Q53(cert-q,twin-q19) NA          -0.0242 @Q8            NA          -0.0439 @Q17  (NA)    
-      LEAD: R0 -0.0165 @Q7 | PF -0.0130 @Q5 | HY -0.0111 @Q6
-  govt_consumption_pct         (no band)   +0.0044 @Q200(cert-q,horizon) NA          -0.0183 @Q34           NA          -0.0252 @Q34  (NA)    
-      LEAD: R0 -0.0050 @Q20 | PF -0.0050 @Q17 | HY -0.0075 @Q19
-  govt_investment_pct          (no band)   +0.0046 @Q200(cert-q,horizon) NA          -0.0201 @Q33           NA          -0.0278 @Q32  (NA)    
-      LEAD: R0 -0.0056 @Q19 | PF -0.0056 @Q16 | HY -0.0084 @Q18
-  exports_pct                  0.34..0.95   +0.3229 @Q14(cert-q,twin-q6) OUTSIDE     +0.3183 @Q6            OUTSIDE     +0.3182 @Q6   (OUTSIDE)
+  dwelling_investment_pct      (no band)   -0.0474 @Q53(cert-q,twin-q19) NA          -0.0243 @Q8            NA          -0.0426 @Q17  (NA)    
+      LEAD: R0 -0.0164 @Q7 | PF -0.0130 @Q5 | HY -0.0112 @Q6
+  govt_consumption_pct         (no band)   +0.0044 @Q200(cert-q,horizon) NA          -0.0181 @Q34           NA          -0.0248 @Q34  (NA)    
+      LEAD: R0 -0.0051 @Q20 | PF -0.0052 @Q17 | HY -0.0065 @Q18
+  govt_investment_pct          (no band)   +0.0046 @Q200(cert-q,horizon) NA          -0.0199 @Q33           NA          -0.0273 @Q33  (NA)    
+      LEAD: R0 -0.0046 @Q18 | PF -0.0059 @Q16 | HY -0.0072 @Q17
+  exports_pct                  0.34..0.95   +0.3250 @Q14(cert-q,twin-q6) OUTSIDE     +0.3205 @Q6            OUTSIDE     +0.3200 @Q6   (OUTSIDE)
       LEAD: R0 +0.1465 @Q2 | PF +0.1455 @Q2 | HY +0.1451 @Q2
       CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {exports}; owned by block
                 exports
@@ -371,107 +371,107 @@ THE D-STYLE CLASS TABLE -- legs down, regimes (R0/PF/HY) across, class_bands.txt
                 row licenses tiers 23 for candidate block(s) {exports}; owned by block exports
       CAUSE[HY]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] no ratified entry and no PORT
                 row licenses tiers 23 for candidate block(s) {exports}; owned by block exports
-  imports_pct                  0.43..0.565   +0.1948 @Q200(cert-q,horizon) OUTSIDE     +0.1957 @Q63           OUTSIDE     +0.1832 @Q64  (OUTSIDE)
-      LEAD: R0 +0.0549 @Q4 | PF +0.0531 @Q5 | HY +0.0503 @Q4
+  imports_pct                  0.43..0.565   +0.1948 @Q200(cert-q,horizon) OUTSIDE     +0.1956 @Q63           OUTSIDE     +0.1827 @Q65  (OUTSIDE)
+      LEAD: R0 +0.0550 @Q4 | PF +0.0532 @Q5 | HY +0.0501 @Q4
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2517 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2517 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2517 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  unemployment_rate_pp         (no band)   -0.0496 @Q10(cert-q,twin-q9) NA          -0.0272 @Q8            NA          -0.0452 @Q9   (NA)    
-      LEAD: R0 -0.0196 @Q5 | PF -0.0084 @Q3 | HY -0.0191 @Q5
-  unemployment_gap_pp          (no band)   -0.0496 @Q19(cert-q,twin-q9) NA          -0.0272 @Q8            NA          -0.0452 @Q9   (NA)    
-      LEAD: R0 -0.0196 @Q5 | PF -0.0084 @Q3 | HY -0.0191 @Q5
+  unemployment_rate_pp         (no band)   -0.0498 @Q10(cert-q,twin-q9) NA          -0.0271 @Q8            NA          -0.0448 @Q9   (NA)    
+      LEAD: R0 -0.0197 @Q5 | PF -0.0084 @Q3 | HY -0.0192 @Q5
+  unemployment_gap_pp          (no band)   -0.0498 @Q19(cert-q,twin-q9) NA          -0.0271 @Q8            NA          -0.0448 @Q9   (NA)    
+      LEAD: R0 -0.0197 @Q5 | PF -0.0084 @Q3 | HY -0.0192 @Q5
   cpi_inflation_qtr_pp         (no band)   -0.0071 @Q5(cert-q,twin-q5) NA          -0.0073 @Q5            NA          -0.0076 @Q5   (NA)    
       LEAD: R0 -0.0036 @Q1 | PF -0.0038 @Q1 | HY -0.0038 @Q1
   cpi_inflation_yy_pp          (no band)   -0.0277 @Q7(cert-q,twin-q6) NA          -0.0284 @Q6            NA          -0.0294 @Q6   (NA)    
       LEAD: R0 -0.0093 @Q2 | PF -0.0095 @Q2 | HY -0.0097 @Q2
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           0.06..0.06   +0.0347 @Q47(cert-q,twin-q16) OUTSIDE     +0.0180 @Q56           OUTSIDE     +0.0287 @Q15  (OUTSIDE)
-      LEAD: R0 +0.0091 @Q8 | PF +0.0056 @Q7 | HY +0.0086 @Q8
+  policy_rate_ann_pp           0.06..0.06   +0.0346 @Q47(cert-q,twin-q16) OUTSIDE     +0.0184 @Q52           OUTSIDE     +0.0279 @Q15  (OUTSIDE)
+      LEAD: R0 +0.0092 @Q8 | PF +0.0056 @Q7 | HY +0.0086 @Q8
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.0252 @Q47; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.0252 @Q47; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.0252 @Q47; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  policy_rate_qtr_pp           (no band)   +0.0087 @Q46(cert-q,twin-q16) NA          +0.0045 @Q56           NA          +0.0072 @Q15  (NA)    
-      LEAD: R0 +0.0023 @Q8 | PF +0.0014 @Q7 | HY +0.0021 @Q8
-  real_exchange_rate_pct       (no band)   -0.6172 @Q11(cert-q,twin-q51) NA          -0.6418 @Q47           NA          -0.6396 @Q48  (NA)    
-      LEAD: R0 -0.1683 @Q3 | PF -0.1788 @Q3 | HY -0.1809 @Q3
-  i10y_ann_pp                  (no band)   -0.0003 @Q12(cert-q,twin-q12) NA          +0.0178 @Q44           NA          +0.0158 @Q10  (NA)    
-      LEAD: R0 -0.0001 @Q3 | PF +0.0129 @Q1 | HY +0.0129 @Q1
+  policy_rate_qtr_pp           (no band)   +0.0087 @Q46(cert-q,twin-q16) NA          +0.0046 @Q52           NA          +0.0070 @Q15  (NA)    
+      LEAD: R0 +0.0023 @Q8 | PF +0.0014 @Q7 | HY +0.0022 @Q8
+  real_exchange_rate_pct       (no band)   -0.6170 @Q11(cert-q,twin-q51) NA          -0.6423 @Q46           NA          -0.6398 @Q47  (NA)    
+      LEAD: R0 -0.1682 @Q3 | PF -0.1790 @Q3 | HY -0.1811 @Q3
+  i10y_ann_pp                  (no band)   -0.0003 @Q12(cert-q,twin-q12) NA          +0.0181 @Q40           NA          +0.0169 @Q10  (NA)    
+      LEAD: R0 -0.0001 @Q3 | PF +0.0135 @Q1 | HY +0.0138 @Q1
 
 -- eps_i (100bp policy-rate tightening (1 quarter)) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      -0.68..-0.147   -0.5192 @Q9(cert-q,twin-q8) INSIDE      -0.4426 @Q7            INSIDE      -0.6327 @Q8   (INSIDE)
-      LEAD: R0 -0.1846 @Q3 | PF -0.1357 @Q2 | HY -0.2412 @Q3
-  consumption_pct              -0.3..-0.12   -0.6227 @Q10(cert-q,twin-q13) OUTSIDE     -0.4131 @Q12           OUTSIDE     -0.6642 @Q13  (OUTSIDE)
-      LEAD: R0 -0.2482 @Q3 | PF -0.1751 @Q2 | HY -0.2513 @Q3
+  gdp_pct                      -0.68..-0.147   -0.5444 @Q9(cert-q,twin-q9) INSIDE      -0.4538 @Q7            INSIDE      -0.6649 @Q8   (INSIDE)
+      LEAD: R0 -0.1850 @Q3 | PF -0.1359 @Q2 | HY -0.2417 @Q3
+  consumption_pct              -0.3..-0.12   -0.6296 @Q10(cert-q,twin-q13) OUTSIDE     -0.4142 @Q12           OUTSIDE     -0.6728 @Q13  (OUTSIDE)
+      LEAD: R0 -0.2482 @Q3 | PF -0.1753 @Q2 | HY -0.2513 @Q3
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.7276 @Q10; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.7276 @Q10; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.7276 @Q10; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  business_investment_pct      -3.3..-0.67   -2.1809 @Q11(cert-q,twin-q9) INSIDE      -1.8027 @Q8            INSIDE      -2.9471 @Q9   (INSIDE)
-      LEAD: R0 -0.8344 @Q4 | PF -0.6677 @Q3 | HY -1.2669 @Q4
-  dwelling_investment_pct      -2.5..-0.64   -0.8534 @Q7(cert-q,twin-q6) INSIDE      -0.5172 @Q5            OUTSIDE     -0.8835 @Q6   (INSIDE)
-      LEAD: R0 -0.3677 @Q3 | PF -0.2537 @Q3 | HY -0.3956 @Q3
+  business_investment_pct      -3.3..-0.67   -2.2364 @Q11(cert-q,twin-q9) INSIDE      -1.8266 @Q8            INSIDE      -3.0090 @Q9   (INSIDE)
+      LEAD: R0 -0.8392 @Q4 | PF -0.6696 @Q3 | HY -1.2715 @Q4
+  dwelling_investment_pct      -2.5..-0.64   -0.8559 @Q7(cert-q,twin-q6) INSIDE      -0.5182 @Q5            OUTSIDE     -0.8866 @Q6   (INSIDE)
+      LEAD: R0 -0.3678 @Q3 | PF -0.2539 @Q3 | HY -0.3957 @Q3
       CAUSE[PF]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] inside the certificate band
-  govt_consumption_pct         (no band)   -0.0963 @Q30(cert-q,twin-q25) NA          -0.0864 @Q26           NA          -0.1347 @Q25  (NA)    
-      LEAD: R0 -0.0274 @Q13 | PF -0.0268 @Q13 | HY -0.0380 @Q13
-  govt_investment_pct          (no band)   -0.1068 @Q29(cert-q,twin-q23) NA          -0.0956 @Q25           NA          -0.1493 @Q24  (NA)    
-      LEAD: R0 -0.0306 @Q12 | PF -0.0300 @Q12 | HY -0.0426 @Q12
-  exports_pct                  -0.95..-0.16   -0.1704 @Q9(cert-q,twin-q7) INSIDE      -0.2971 @Q7            INSIDE      -0.2289 @Q6   (INSIDE)
-      LEAD: R0 -0.0525 @Q3 | PF -0.0824 @Q2 | HY -0.0771 @Q2
-  imports_pct                  -1.52..-0.25   -0.7863 @Q10(cert-q,twin-q10) INSIDE      -0.5769 @Q9            INSIDE      -0.9393 @Q10  (INSIDE)
-      LEAD: R0 -0.2301 @Q3 | PF -0.1614 @Q2 | HY -0.2796 @Q3
-  unemployment_rate_pp         0.11..0.22   +0.3202 @Q10(cert-q,twin-q12) OUTSIDE     +0.1584 @Q10           INSIDE      +0.3858 @Q12  (OUTSIDE)
-      LEAD: R0 +0.1112 @Q6 | PF +0.0579 @Q4 | HY +0.1383 @Q6
+  govt_consumption_pct         (no band)   -0.0992 @Q30(cert-q,twin-q24) NA          -0.0869 @Q26           NA          -0.1372 @Q25  (NA)    
+      LEAD: R0 -0.0287 @Q13 | PF -0.0276 @Q13 | HY -0.0397 @Q13
+  govt_investment_pct          (no band)   -0.1101 @Q29(cert-q,twin-q23) NA          -0.0960 @Q25           NA          -0.1520 @Q24  (NA)    
+      LEAD: R0 -0.0321 @Q12 | PF -0.0309 @Q12 | HY -0.0445 @Q12
+  exports_pct                  -0.95..-0.16   -0.1691 @Q9(cert-q,twin-q7) INSIDE      -0.2981 @Q7            INSIDE      -0.2264 @Q6   (INSIDE)
+      LEAD: R0 -0.0526 @Q3 | PF -0.0824 @Q2 | HY -0.0768 @Q2
+  imports_pct                  -1.52..-0.25   -0.7943 @Q10(cert-q,twin-q10) INSIDE      -0.5805 @Q9            INSIDE      -0.9484 @Q10  (INSIDE)
+      LEAD: R0 -0.2301 @Q3 | PF -0.1615 @Q2 | HY -0.2794 @Q3
+  unemployment_rate_pp         0.11..0.22   +0.3344 @Q10(cert-q,twin-q12) OUTSIDE     +0.1615 @Q10           INSIDE      +0.4041 @Q12  (OUTSIDE)
+      LEAD: R0 +0.1118 @Q6 | PF +0.0584 @Q4 | HY +0.1390 @Q6
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2612 @Q10; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2612 @Q10; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  unemployment_gap_pp          0.11..0.22   +0.3202 @Q11(cert-q,twin-q12) OUTSIDE     +0.1584 @Q10           INSIDE      +0.3858 @Q12  (OUTSIDE)
-      LEAD: R0 +0.1112 @Q6 | PF +0.0579 @Q4 | HY +0.1383 @Q6
+  unemployment_gap_pp          0.11..0.22   +0.3344 @Q11(cert-q,twin-q12) OUTSIDE     +0.1615 @Q10           INSIDE      +0.4041 @Q12  (OUTSIDE)
+      LEAD: R0 +0.1118 @Q6 | PF +0.0584 @Q4 | HY +0.1390 @Q6
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.3334 @Q11; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.3334 @Q11; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  cpi_inflation_qtr_pp         (no band)   -0.0155 @Q5(cert-q,twin-q4) NA          -0.0196 @Q3            NA          -0.0180 @Q3   (NA)    
-      LEAD: R0 -0.0110 @Q2 | PF -0.0133 @Q1 | HY -0.0122 @Q1
-  cpi_inflation_yy_pp          -0.157..-0.054   -0.0550 @Q7(cert-q,twin-q5) INSIDE      -0.0700 @Q5            INSIDE      -0.0637 @Q5   (INSIDE)
+  cpi_inflation_qtr_pp         (no band)   -0.0155 @Q5(cert-q,twin-q4) NA          -0.0196 @Q3            NA          -0.0179 @Q3   (NA)    
+      LEAD: R0 -0.0110 @Q2 | PF -0.0133 @Q1 | HY -0.0121 @Q1
+  cpi_inflation_yy_pp          -0.157..-0.054   -0.0550 @Q7(cert-q,twin-q5) INSIDE      -0.0700 @Q5            INSIDE      -0.0635 @Q5   (INSIDE)
       LEAD: R0 -0.0262 @Q3 | PF -0.0320 @Q2 | HY -0.0292 @Q2
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
   policy_rate_ann_pp           (no band)   +1.0000 @Q1(cert-q,twin-q1) NA          +1.0000 @Q1            NA          +1.0000 @Q1   (NA)    
       LEAD: R0 +1.0000 @Q1 | PF +1.0000 @Q1 | HY +1.0000 @Q1
   policy_rate_qtr_pp           (no band)   +0.2500 @Q1(cert-q,twin-q1) NA          +0.2500 @Q1            NA          +0.2500 @Q1   (NA)    
       LEAD: R0 +0.2500 @Q1 | PF +0.2500 @Q1 | HY +0.2500 @Q1
-  real_exchange_rate_pct       -2.4..-0.4   -0.5228 @Q8(cert-q,twin-q6) INSIDE      -0.7844 @Q6            INSIDE      -0.6752 @Q6   (INSIDE)
-      LEAD: R0 -0.2109 @Q2 | PF -0.2791 @Q1 | HY -0.2553 @Q1
-  i10y_ann_pp                  0.108..0.275   +0.2062 @Q2(cert-q,twin-q2) INSIDE      +0.3966 @Q1            OUTSIDE     +0.3162 @Q1   (OUTSIDE)
-      LEAD: R0 +0.2062 @Q2 | PF +0.3966 @Q1 | HY +0.3162 @Q1
+  real_exchange_rate_pct       -2.4..-0.4   -0.5229 @Q8(cert-q,twin-q6) INSIDE      -0.7837 @Q6            INSIDE      -0.6718 @Q6   (INSIDE)
+      LEAD: R0 -0.2109 @Q2 | PF -0.2789 @Q1 | HY -0.2546 @Q1
+  i10y_ann_pp                  0.108..0.275   +0.2062 @Q2(cert-q,twin-q2) INSIDE      +0.3965 @Q1            OUTSIDE     +0.3150 @Q1   (OUTSIDE)
+      LEAD: R0 +0.2062 @Q2 | PF +0.3965 @Q1 | HY +0.3150 @Q1
       CAUSE[PF]: SPLIT UNKNOWN -- production's verdict on this band is not in the standing CLASS BANDS block (not in the standing block), so INHERITED-vs-TWIN-OWN cannot be computed and is NOT guessed.
       CAUSE[HY]: SPLIT UNKNOWN -- production's verdict on this band is not in the standing CLASS BANDS block (not in the standing block), so INHERITED-vs-TWIN-OWN cannot be computed and is NOT guessed.
 
 -- eps_g (govt consumption +1% of GDP at peak) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      0.855..1.24   +1.0321 @Q5(cert-q,twin-q5) INSIDE      +0.9374 @Q5            INSIDE      +0.9795 @Q5   (INSIDE)
-      LEAD: R0 +0.3136 @Q1 | PF +0.2878 @Q1 | HY +0.3126 @Q1
-  consumption_pct              -0.75..-0.24   -0.3269 @Q13(cert-q,twin-q14) INSIDE      -0.2921 @Q9            INSIDE      -0.3683 @Q15  (INSIDE)
-      LEAD: R0 -0.1241 @Q5 | PF -0.0957 @Q2 | HY -0.1280 @Q5
-  business_investment_pct      0.58..1.32   -1.7788 @Q14(cert-q,twin-q15) OUTSIDE     -1.0994 @Q14           OUTSIDE     -2.3107 @Q15  (OUTSIDE)
-      LEAD: R0 +0.5528 @Q4 | PF +0.2962 @Q4 | HY -0.8591 @Q9
+  gdp_pct                      0.855..1.24   +1.0293 @Q5(cert-q,twin-q5) INSIDE      +0.9322 @Q5            INSIDE      +0.9760 @Q5   (INSIDE)
+      LEAD: R0 +0.3136 @Q1 | PF +0.2879 @Q1 | HY +0.3127 @Q1
+  consumption_pct              -0.75..-0.24   -0.3288 @Q13(cert-q,twin-q14) INSIDE      -0.2926 @Q9            INSIDE      -0.3707 @Q15  (INSIDE)
+      LEAD: R0 -0.1243 @Q5 | PF -0.0957 @Q2 | HY -0.1282 @Q5
+  business_investment_pct      0.58..1.32   -1.7544 @Q14(cert-q,twin-q15) OUTSIDE     -1.0806 @Q14           OUTSIDE     -2.2766 @Q14  (OUTSIDE)
+      LEAD: R0 +0.5550 @Q4 | PF +0.2975 @Q4 | HY -0.8742 @Q9
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.7040 @Q14; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.7040 @Q14; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.7040 @Q14; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  dwelling_investment_pct      (no band)   -0.3472 @Q13(cert-q,twin-q15) NA          -0.1291 @Q12           NA          -0.3274 @Q14  (NA)    
-      LEAD: R0 +0.1362 @Q2 | PF +0.0621 @Q1 | HY +0.1341 @Q2
-  govt_consumption_pct         (no band)   +4.4046 @Q6(cert-q,twin-q6) NA          +4.4043 @Q6            NA          +4.4045 @Q6   (NA)    
-      LEAD: R0 +1.4836 @Q1 | PF +1.4836 @Q1 | HY +1.4836 @Q1
-  govt_investment_pct          (no band)   -0.0670 @Q26(cert-q,twin-q28) NA          -0.0424 @Q28           NA          -0.0965 @Q27  (NA)    
-      LEAD: R0 -0.0229 @Q20 | PF -0.0150 @Q19 | HY -0.0298 @Q18
-  exports_pct                  -0.83..-0.28   -0.0440 @Q19(cert-q,twin-q5) OUTSIDE     -0.1065 @Q8            OUTSIDE     -0.1288 @Q8   (OUTSIDE)
-      LEAD: R0 -0.0116 @Q1 | PF -0.0338 @Q2 | HY -0.0436 @Q2
+  dwelling_investment_pct      (no band)   -0.3435 @Q13(cert-q,twin-q15) NA          -0.1275 @Q12           NA          -0.3228 @Q14  (NA)    
+      LEAD: R0 +0.1361 @Q2 | PF +0.0621 @Q1 | HY +0.1341 @Q2
+  govt_consumption_pct         (no band)   +4.4042 @Q6(cert-q,twin-q6) NA          +4.4039 @Q6            NA          +4.4041 @Q6   (NA)    
+      LEAD: R0 +1.4835 @Q1 | PF +1.4835 @Q1 | HY +1.4835 @Q1
+  govt_investment_pct          (no band)   -0.0648 @Q26(cert-q,twin-q28) NA          -0.0411 @Q28           NA          -0.0936 @Q27  (NA)    
+      LEAD: R0 -0.0227 @Q20 | PF -0.0105 @Q18 | HY -0.0303 @Q18
+  exports_pct                  -0.83..-0.28   -0.0444 @Q19(cert-q,twin-q5) OUTSIDE     -0.1066 @Q8            OUTSIDE     -0.1283 @Q7   (OUTSIDE)
+      LEAD: R0 -0.0116 @Q1 | PF -0.0337 @Q2 | HY -0.0435 @Q2
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0578 @Q19; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0578 @Q19; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0578 @Q19; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  imports_pct                  0.41..1.13   -0.5371 @Q15(cert-q,twin-q17) OUTSIDE     +0.3584 @Q5            OUTSIDE     -0.6222 @Q17  (OUTSIDE)
-      LEAD: R0 +0.2810 @Q2 | PF +0.0939 @Q1 | HY +0.2764 @Q2
+  imports_pct                  0.41..1.13   -0.5332 @Q15(cert-q,twin-q17) OUTSIDE     +0.3577 @Q5            OUTSIDE     -0.6138 @Q17  (OUTSIDE)
+      LEAD: R0 +0.2810 @Q2 | PF +0.0939 @Q1 | HY +0.2765 @Q2
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.5332 @Q15; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: ⛔ OPPOSED -- production is also OUTSIDE (-0.5332 @Q15) but NOT the same miss: twin BELOW the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.5332 @Q15; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  unemployment_rate_pp         -0.44..-0.19   -0.5671 @Q5(cert-q,twin-q9) OUTSIDE     -0.3256 @Q7            INSIDE      -0.5363 @Q8   (OUTSIDE)
-      LEAD: R0 -0.1762 @Q3 | PF -0.1226 @Q2 | HY -0.1757 @Q3
+  unemployment_rate_pp         -0.44..-0.19   -0.5656 @Q5(cert-q,twin-q9) OUTSIDE     -0.3237 @Q7            INSIDE      -0.5351 @Q8   (OUTSIDE)
+      LEAD: R0 -0.1758 @Q3 | PF -0.1224 @Q2 | HY -0.1752 @Q3
       CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24,
                 RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief
                 COMPANION (P67) and the Okun/participation object (C-6) — which §1.-150 measured is reachable only
@@ -481,8 +481,8 @@ THE D-STYLE CLASS TABLE -- legs down, regimes (R0/PF/HY) across, class_bands.txt
                 P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief COMPANION (P67) and the
                 Okun/participation object (C-6) — which §1.-150 measured is reachable only once the SUPPLY block's
                 unemployment law ports (P68)
-  unemployment_gap_pp          -0.44..-0.19   -0.5671 @Q6(cert-q,twin-q9) OUTSIDE     -0.3256 @Q7            INSIDE      -0.5363 @Q8   (OUTSIDE)
-      LEAD: R0 -0.1762 @Q3 | PF -0.1226 @Q2 | HY -0.1757 @Q3
+  unemployment_gap_pp          -0.44..-0.19   -0.5656 @Q6(cert-q,twin-q9) OUTSIDE     -0.3237 @Q7            INSIDE      -0.5351 @Q8   (OUTSIDE)
+      LEAD: R0 -0.1758 @Q3 | PF -0.1224 @Q2 | HY -0.1752 @Q3
       CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24,
                 RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief
                 COMPANION (P67) and the Okun/participation object (C-6) — which §1.-150 measured is reachable only
@@ -492,37 +492,37 @@ THE D-STYLE CLASS TABLE -- legs down, regimes (R0/PF/HY) across, class_bands.txt
                 P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief COMPANION (P67) and the
                 Okun/participation object (C-6) — which §1.-150 measured is reachable only once the SUPPLY block's
                 unemployment law ports (P68)
-  cpi_inflation_qtr_pp         (no band)   -0.0267 @Q14(cert-q,twin-q20) NA          -0.0076 @Q17           NA          -0.0201 @Q20  (NA)    
+  cpi_inflation_qtr_pp         (no band)   -0.0265 @Q14(cert-q,twin-q20) NA          -0.0075 @Q17           NA          -0.0199 @Q20  (NA)    
       LEAD: R0 +0.0086 @Q7 | PF +0.0029 @Q6 | HY +0.0054 @Q7
-  cpi_inflation_yy_pp          0.147..0.445   -0.1014 @Q16(cert-q,twin-q22) OUTSIDE     -0.0286 @Q19           OUTSIDE     -0.0761 @Q21  (OUTSIDE)
+  cpi_inflation_yy_pp          0.147..0.445   -0.1007 @Q16(cert-q,twin-q21) OUTSIDE     -0.0282 @Q19           OUTSIDE     -0.0753 @Q21  (OUTSIDE)
       LEAD: R0 +0.0303 @Q8 | PF +0.0084 @Q7 | HY +0.0265 @Q9
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0251 @Q16; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0251 @Q16; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0251 @Q16; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           0.22..0.28   +0.4058 @Q11(cert-q,twin-q14) OUTSIDE     +0.2287 @Q13           INSIDE      +0.3726 @Q13  (OUTSIDE)
-      LEAD: R0 +0.1426 @Q7 | PF +0.0617 @Q5 | HY +0.0972 @Q6
+  policy_rate_ann_pp           0.22..0.28   +0.4034 @Q11(cert-q,twin-q14) OUTSIDE     +0.2271 @Q13           INSIDE      +0.3700 @Q13  (OUTSIDE)
+      LEAD: R0 +0.1423 @Q7 | PF +0.0616 @Q5 | HY +0.0970 @Q6
       CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {employment, policy};
                 inherits the worse Taylor input unemployment_gap_pp -> employment
       CAUSE[HY]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] no ratified entry and no PORT
                 row licenses tiers 23 for candidate block(s) {employment, policy}; inherits the worse Taylor input
                 unemployment_gap_pp -> employment
-  policy_rate_qtr_pp           (no band)   +0.1015 @Q11(cert-q,twin-q14) NA          +0.0572 @Q13           NA          +0.0932 @Q13  (NA)    
-      LEAD: R0 +0.0357 @Q7 | PF +0.0154 @Q5 | HY +0.0243 @Q6
-  real_exchange_rate_pct       (no band)   +0.0833 @Q17(cert-q,twin-q34) NA          -0.2217 @Q11           NA          -0.2811 @Q10  (NA)    
-      LEAD: R0 -0.0239 @Q15 | PF -0.0737 @Q2 | HY -0.0981 @Q2
-  i10y_ann_pp                  (no band)   -0.0001 @Q24(cert-q,twin-q24) NA          +0.0701 @Q4            NA          +0.0795 @Q6   (NA)    
-      LEAD: R0 +0.0000 @Q10 | PF +0.0681 @Q1 | HY +0.0711 @Q1
+  policy_rate_qtr_pp           (no band)   +0.1009 @Q11(cert-q,twin-q14) NA          +0.0568 @Q13           NA          +0.0925 @Q13  (NA)    
+      LEAD: R0 +0.0356 @Q7 | PF +0.0154 @Q5 | HY +0.0242 @Q6
+  real_exchange_rate_pct       (no band)   +0.0823 @Q17(cert-q,twin-q34) NA          -0.2204 @Q11           NA          -0.2786 @Q10  (NA)    
+      LEAD: R0 -0.0237 @Q15 | PF -0.0733 @Q2 | HY -0.0974 @Q2
+  i10y_ann_pp                  (no band)   -0.0001 @Q24(cert-q,twin-q24) NA          +0.0697 @Q4            NA          +0.0780 @Q6   (NA)    
+      LEAD: R0 +0.0000 @Q10 | PF +0.0677 @Q1 | HY +0.0698 @Q1
 
 -- eps_tot_perm (commodity prices +10% PERMANENT) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      0.33..0.35   +0.5386 @Q200(cert-q,horizon) OUTSIDE     +0.5009 @Q160 BOUNDARY OUTSIDE     +0.4204 @Q117 (OUTSIDE)
-      LEAD: R0 +0.1347 @Q37 | PF +0.1325 @Q36 | HY +0.1075 @Q31
+  gdp_pct                      0.33..0.35   +0.5390 @Q200(cert-q,horizon) OUTSIDE     +0.5013 @Q160 BOUNDARY OUTSIDE     +0.4229 @Q115 (OUTSIDE)
+      LEAD: R0 +0.1377 @Q37 | PF +0.1350 @Q36 | HY +0.1094 @Q31
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.7534 @Q200; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.7534 @Q200; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.7534 @Q200; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  consumption_pct              0.24..NaN   -0.1485 @Q91(cert-q,twin-q200) OUTSIDE     +0.0826 @Q55           OUTSIDE     -0.1965 @Q160 BOUNDARY (OUTSIDE)
-      LEAD: R0 -0.0299 @Q12 | PF -0.0377 @Q2 | HY +0.0497 @Q26
+  consumption_pct              0.24..NaN   -0.1481 @Q91(cert-q,twin-q200) OUTSIDE     +0.0844 @Q55           OUTSIDE     -0.1951 @Q160 BOUNDARY (OUTSIDE)
+      LEAD: R0 -0.0311 @Q12 | PF -0.0378 @Q2 | HY +0.0544 @Q27
       CAUSE[R0]: TWIN-OWN -- [equivalence_legs.csv] no ratified entry and no PORT row licenses tiers 123 for candidate block(s) {employment,
                 consumption-remainder, wages}; ported block; worst input unemployment_gap_pp -> employment
       CAUSE[PF]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] no ratified entry and no PORT
@@ -531,22 +531,22 @@ THE D-STYLE CLASS TABLE -- legs down, regimes (R0/PF/HY) across, class_bands.txt
       CAUSE[HY]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] no ratified entry and no PORT
                 row licenses tiers 123 for candidate block(s) {employment, consumption-remainder, wages}; ported
                 block; worst input unemployment_gap_pp -> employment
-  business_investment_pct      0.37..3     +2.5501 @Q55(cert-q,twin-q49) INSIDE      +2.4200 @Q42           INSIDE      +2.5266 @Q43  (INSIDE)
-      LEAD: R0 +0.7020 @Q9 | PF +0.6074 @Q5 | HY +0.6824 @Q6
-  dwelling_investment_pct      (no band)   +0.2061 @Q8(cert-q,twin-q4) NA          -0.1582 @Q8            NA          +0.2104 @Q4   (NA)    
-      LEAD: R0 +0.1950 @Q3 | PF +0.1202 @Q3 | HY +0.1971 @Q3
-  govt_consumption_pct         (no band)   +0.4040 @Q200(cert-q,horizon) NA          +0.3437 @Q126          NA          +0.3394 @Q102 (NA)    
-      LEAD: R0 +0.1007 @Q33 | PF +0.0897 @Q27 | HY +0.0874 @Q26
-  govt_investment_pct          (no band)   +0.4080 @Q200(cert-q,horizon) NA          +0.3544 @Q113          NA          +0.3537 @Q95  (NA)    
-      LEAD: R0 +0.1047 @Q31 | PF +0.0927 @Q25 | HY +0.0892 @Q24
-  exports_pct                  (no band)   +2.4068 @Q200(cert-q,horizon) NA          +2.3016 @Q160 BOUNDARY NA          +2.2870 @Q160 BOUNDARY (NA)
-      LEAD: R0 +0.6030 @Q48 | PF +0.5864 @Q47 | HY +0.5933 @Q48
-  imports_pct                  (no band)   +1.5816 @Q114(cert-q,twin-q59) NA          +1.5403 @Q65           NA          +1.5688 @Q54  (NA)    
-      LEAD: R0 +0.4204 @Q11 | PF +0.4004 @Q9 | HY +0.4153 @Q9
-  unemployment_rate_pp         (no band)   +0.1256 @Q11(cert-q,twin-q16) NA          -0.0547 @Q160 BOUNDARY NA          +0.0869 @Q15  (NA)    
-      LEAD: R0 +0.0410 @Q7 | PF +0.0210 @Q5 | HY +0.0219 @Q6
-  unemployment_gap_pp          (no band)   +0.1256 @Q13(cert-q,twin-q16) NA          -0.0547 @Q160 BOUNDARY NA          +0.0869 @Q15  (NA)    
-      LEAD: R0 +0.0410 @Q7 | PF +0.0210 @Q5 | HY +0.0219 @Q6
+  business_investment_pct      0.37..3     +2.5794 @Q55(cert-q,twin-q47) INSIDE      +2.4461 @Q41           INSIDE      +2.5913 @Q40  (INSIDE)
+      LEAD: R0 +0.7128 @Q10 | PF +0.7115 @Q6 | HY +0.6548 @Q6
+  dwelling_investment_pct      (no band)   +0.2059 @Q8(cert-q,twin-q4) NA          -0.1582 @Q8            NA          +0.2104 @Q4   (NA)    
+      LEAD: R0 +0.1950 @Q3 | PF +0.1201 @Q3 | HY +0.1970 @Q3
+  govt_consumption_pct         (no band)   +0.4045 @Q200(cert-q,horizon) NA          +0.3446 @Q125          NA          +0.3422 @Q102 (NA)    
+      LEAD: R0 +0.1015 @Q33 | PF +0.0896 @Q27 | HY +0.0870 @Q26
+  govt_investment_pct          (no band)   +0.4083 @Q200(cert-q,horizon) NA          +0.3554 @Q112          NA          +0.3569 @Q94  (NA)    
+      LEAD: R0 +0.1054 @Q31 | PF +0.0926 @Q25 | HY +0.0968 @Q25
+  exports_pct                  (no band)   +2.4068 @Q200(cert-q,horizon) NA          +2.3019 @Q160 BOUNDARY NA          +2.2865 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.6030 @Q48 | PF +0.5857 @Q47 | HY +0.5941 @Q48
+  imports_pct                  (no band)   +1.5854 @Q114(cert-q,twin-q59) NA          +1.5433 @Q65           NA          +1.5722 @Q55  (NA)    
+      LEAD: R0 +0.4182 @Q11 | PF +0.3998 @Q9 | HY +0.4156 @Q9
+  unemployment_rate_pp         (no band)   +0.1262 @Q11(cert-q,twin-q16) NA          -0.0547 @Q160 BOUNDARY NA          +0.0860 @Q16  (NA)    
+      LEAD: R0 +0.0420 @Q7 | PF +0.0211 @Q5 | HY +0.0224 @Q6
+  unemployment_gap_pp          (no band)   +0.1262 @Q13(cert-q,twin-q16) NA          -0.0547 @Q160 BOUNDARY NA          +0.0860 @Q16  (NA)    
+      LEAD: R0 +0.0420 @Q7 | PF +0.0211 @Q5 | HY +0.0224 @Q6
   cpi_inflation_qtr_pp         (no band)   +0.2103 @Q1(cert-q,twin-q1) NA          +0.2110 @Q1            NA          +0.2105 @Q1   (NA)    
       LEAD: R0 +0.2103 @Q1 | PF +0.2110 @Q1 | HY +0.2105 @Q1
   cpi_inflation_yy_pp          0.01..0.1   +0.2731 @Q2(cert-q,twin-q3) OUTSIDE     +0.2731 @Q3            OUTSIDE     +0.2743 @Q3   (OUTSIDE)
@@ -555,95 +555,95 @@ THE D-STYLE CLASS TABLE -- legs down, regimes (R0/PF/HY) across, class_bands.txt
       CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2346 @Q2; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2346 @Q2; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           0.12..NaN   +0.1635 @Q200(cert-q,horizon) INSIDE      +0.1270 @Q160 BOUNDARY INSIDE      +0.1155 @Q160 BOUNDARY (OUTSIDE)
-      LEAD: R0 -0.0474 @Q13 | PF -0.0368 @Q14 | HY -0.0352 @Q13
+  policy_rate_ann_pp           0.12..NaN   +0.1635 @Q200(cert-q,horizon) INSIDE      +0.1268 @Q160 BOUNDARY INSIDE      +0.1155 @Q160 BOUNDARY (OUTSIDE)
+      LEAD: R0 -0.0374 @Q12 | PF -0.0319 @Q13 | HY -0.0353 @Q13
       CAUSE[HY]: TWIN-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] UP-policy (inherits the worse
                 Taylor input unemployment_gap_pp -> employment) — [RESTATED 2026-08-24, RULING R4-1/R4-3] speeds
                 PAID at P59 (§1.-149). C-3 STRUCK — §1.-142(4) measured its premise FALSE against the compiled
                 model: pibar_au IS endogenous (au_pac.mod:2335) and the twin's AU_PIBAR is that law term for term.
                 REMAINING: the belief COMPANION's anticipation of the anchor (P67) and the §1.-79 perceived/realized
                 wedge. Tier 2 struck
-  policy_rate_qtr_pp           (no band)   +0.0409 @Q200(cert-q,horizon) NA          +0.0318 @Q160 BOUNDARY NA          +0.0289 @Q160 BOUNDARY (NA)
-      LEAD: R0 -0.0119 @Q13 | PF -0.0092 @Q14 | HY -0.0088 @Q13
-  real_exchange_rate_pct       -1.5..-1    -2.1398 @Q200(cert-q,horizon) OUTSIDE     -2.3162 @Q145          OUTSIDE     -2.3039 @Q151 (OUTSIDE)
-      LEAD: R0 -1.6297 @Q1 | PF -1.6205 @Q1 | HY -1.6189 @Q1
+  policy_rate_qtr_pp           (no band)   +0.0409 @Q200(cert-q,horizon) NA          +0.0317 @Q160 BOUNDARY NA          +0.0289 @Q160 BOUNDARY (NA)
+      LEAD: R0 -0.0093 @Q12 | PF -0.0080 @Q13 | HY -0.0088 @Q13
+  real_exchange_rate_pct       -1.5..-1    -2.1399 @Q200(cert-q,horizon) OUTSIDE     -2.3166 @Q145          OUTSIDE     -2.3043 @Q150 (OUTSIDE)
+      LEAD: R0 -1.6297 @Q1 | PF -1.6205 @Q1 | HY -1.6188 @Q1
       CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-2.1330 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-2.1330 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
       CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-2.1330 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production's miss, so it is a ticket, not a twin stage (§7.6(3)).
-  i10y_ann_pp                  (no band)   -0.0011 @Q12(cert-q,twin-q12) NA          +0.1374 @Q160 BOUNDARY NA          +0.1262 @Q160 BOUNDARY (NA)
-      LEAD: R0 -0.0010 @Q2 | PF -0.0442 @Q1 | HY -0.0583 @Q1
+  i10y_ann_pp                  (no band)   -0.0011 @Q12(cert-q,twin-q12) NA          +0.1373 @Q160 BOUNDARY NA          +0.1262 @Q160 BOUNDARY (NA)
+      LEAD: R0 -0.0010 @Q2 | PF -0.0444 @Q1 | HY -0.0588 @Q1
 
 -- eps_tp (100bp term-premium shock) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      (no band)   -0.4452 @Q9(cert-q,twin-q9) NA          -0.2857 @Q7            NA          -0.4187 @Q9   (NA)    
-      LEAD: R0 -0.1900 @Q4 | PF -0.1348 @Q3 | HY -0.1737 @Q4
-  consumption_pct              (no band)   -0.1893 @Q16(cert-q,twin-q16) NA          -0.0989 @Q12           NA          -0.1733 @Q15  (NA)    
-      LEAD: R0 -0.0696 @Q8 | PF -0.0313 @Q3 | HY -0.0641 @Q8
-  business_investment_pct      (no band)   -4.2739 @Q9(cert-q,twin-q9) NA          -2.6676 @Q8            NA          -3.9375 @Q9   (NA)    
-      LEAD: R0 -1.7358 @Q4 | PF -1.1366 @Q3 | HY -1.6228 @Q4
-  dwelling_investment_pct      (no band)   +0.1647 @Q22(cert-q,twin-q22) NA          +0.0356 @Q16           NA          +0.1457 @Q21  (NA)    
-      LEAD: R0 -0.0473 @Q5 | PF -0.0100 @Q2 | HY -0.0380 @Q5
-  govt_consumption_pct         (no band)   -0.1838 @Q26(cert-q,twin-q26) NA          -0.1161 @Q25           NA          -0.1665 @Q25  (NA)    
-      LEAD: R0 -0.0588 @Q14 | PF -0.0295 @Q12 | HY -0.0434 @Q13
-  govt_investment_pct          (no band)   -0.2035 @Q25(cert-q,twin-q25) NA          -0.1285 @Q24           NA          -0.1846 @Q24  (NA)    
-      LEAD: R0 -0.0510 @Q12 | PF -0.0331 @Q11 | HY -0.0486 @Q12
-  exports_pct                  (no band)   +0.0848 @Q10(cert-q,twin-q10) NA          +0.0824 @Q10           NA          +0.1425 @Q12  (NA)    
-      LEAD: R0 +0.0318 @Q4 | PF +0.0295 @Q3 | HY +0.0529 @Q4
-  imports_pct                  (no band)   -0.9075 @Q10(cert-q,twin-q10) NA          -0.5751 @Q9            NA          -0.8283 @Q10  (NA)    
-      LEAD: R0 -0.3105 @Q4 | PF -0.2187 @Q3 | HY -0.2883 @Q4
-  unemployment_rate_pp         (no band)   +0.2468 @Q12(cert-q,twin-q12) NA          +0.0925 @Q9            NA          +0.2307 @Q12  (NA)    
-      LEAD: R0 +0.0913 @Q7 | PF +0.0273 @Q4 | HY +0.0827 @Q7
-  unemployment_gap_pp          (no band)   +0.2468 @Q12(cert-q,twin-q12) NA          +0.0925 @Q9            NA          +0.2307 @Q12  (NA)    
-      LEAD: R0 +0.0913 @Q7 | PF +0.0273 @Q4 | HY +0.0827 @Q7
-  cpi_inflation_qtr_pp         (no band)   +0.0091 @Q1(cert-q,twin-q1) NA          +0.0095 @Q1            NA          +0.0098 @Q1   (NA)    
-      LEAD: R0 +0.0091 @Q1 | PF +0.0095 @Q1 | HY +0.0098 @Q1
-  cpi_inflation_yy_pp          (no band)   +0.0352 @Q26(cert-q,twin-q26) NA          +0.0219 @Q3            NA          +0.0243 @Q4   (NA)    
-      LEAD: R0 +0.0091 @Q1 | PF +0.0095 @Q1 | HY +0.0098 @Q1
+  gdp_pct                      (no band)   -0.5016 @Q9(cert-q,twin-q9) NA          -0.3041 @Q7            NA          -0.4670 @Q9   (NA)    
+      LEAD: R0 -0.1967 @Q4 | PF -0.1372 @Q3 | HY -0.1791 @Q4
+  consumption_pct              (no band)   -0.2010 @Q15(cert-q,twin-q15) NA          -0.1004 @Q12           NA          -0.1832 @Q15  (NA)    
+      LEAD: R0 -0.0744 @Q8 | PF -0.0318 @Q3 | HY -0.0682 @Q8
+  business_investment_pct      (no band)   -4.3935 @Q9(cert-q,twin-q9) NA          -2.7068 @Q8            NA          -4.0297 @Q9   (NA)    
+      LEAD: R0 -1.7465 @Q4 | PF -1.1402 @Q3 | HY -1.6294 @Q4
+  dwelling_investment_pct      (no band)   +0.1735 @Q21(cert-q,twin-q21) NA          +0.0368 @Q15           NA          +0.1522 @Q20  (NA)    
+      LEAD: R0 -0.0507 @Q5 | PF -0.0101 @Q2 | HY -0.0406 @Q5
+  govt_consumption_pct         (no band)   -0.1877 @Q25(cert-q,twin-q25) NA          -0.1173 @Q25           NA          -0.1699 @Q25  (NA)    
+      LEAD: R0 -0.0484 @Q13 | PF -0.0305 @Q12 | HY -0.0458 @Q13
+  govt_investment_pct          (no band)   -0.2082 @Q24(cert-q,twin-q24) NA          -0.1299 @Q24           NA          -0.1883 @Q24  (NA)    
+      LEAD: R0 -0.0542 @Q12 | PF -0.0341 @Q11 | HY -0.0513 @Q12
+  exports_pct                  (no band)   +0.0918 @Q10(cert-q,twin-q10) NA          +0.0847 @Q10           NA          +0.1497 @Q11  (NA)    
+      LEAD: R0 +0.0327 @Q4 | PF +0.0300 @Q3 | HY +0.0548 @Q4
+  imports_pct                  (no band)   -0.9262 @Q10(cert-q,twin-q10) NA          -0.5805 @Q9            NA          -0.8428 @Q10  (NA)    
+      LEAD: R0 -0.3108 @Q4 | PF -0.2190 @Q3 | HY -0.2880 @Q4
+  unemployment_rate_pp         (no band)   +0.2782 @Q12(cert-q,twin-q12) NA          +0.0975 @Q9            NA          +0.2576 @Q12  (NA)    
+      LEAD: R0 +0.0949 @Q7 | PF +0.0282 @Q4 | HY +0.0855 @Q7
+  unemployment_gap_pp          (no band)   +0.2782 @Q12(cert-q,twin-q12) NA          +0.0975 @Q9            NA          +0.2576 @Q12  (NA)    
+      LEAD: R0 +0.0949 @Q7 | PF +0.0282 @Q4 | HY +0.0855 @Q7
+  cpi_inflation_qtr_pp         (no band)   +0.0104 @Q24(cert-q,twin-q24) NA          +0.0095 @Q1            NA          +0.0099 @Q1   (NA)    
+      LEAD: R0 +0.0091 @Q1 | PF +0.0095 @Q1 | HY +0.0099 @Q1
+  cpi_inflation_yy_pp          (no band)   +0.0400 @Q26(cert-q,twin-q26) NA          +0.0219 @Q3            NA          +0.0277 @Q25  (NA)    
+      LEAD: R0 +0.0171 @Q2 | PF +0.0095 @Q1 | HY +0.0099 @Q1
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           (no band)   -0.2005 @Q19(cert-q,twin-q19) NA          -0.0722 @Q16           NA          -0.1797 @Q19  (NA)    
-      LEAD: R0 -0.0718 @Q11 | PF -0.0238 @Q8 | HY -0.0451 @Q10
-  policy_rate_qtr_pp           (no band)   -0.0501 @Q19(cert-q,twin-q19) NA          -0.0180 @Q16           NA          -0.0449 @Q19  (NA)    
-      LEAD: R0 -0.0179 @Q11 | PF -0.0060 @Q8 | HY -0.0113 @Q10
-  real_exchange_rate_pct       (no band)   -0.0400 @Q42(cert-q,twin-q42) NA          +0.0891 @Q16           NA          +0.1811 @Q16  (NA)    
-      LEAD: R0 +0.0147 @Q2 | PF +0.0368 @Q2 | HY +0.0545 @Q2
-  i10y_ann_pp                  (no band)   +1.0000 @Q1(cert-q,twin-q1) NA          +0.9685 @Q1            NA          +0.9398 @Q1   (NA)    
-      LEAD: R0 +1.0000 @Q1 | PF +0.9685 @Q1 | HY +0.9398 @Q1
+  policy_rate_ann_pp           (no band)   -0.2146 @Q19(cert-q,twin-q19) NA          -0.0743 @Q16           NA          -0.1911 @Q18  (NA)    
+      LEAD: R0 -0.0771 @Q11 | PF -0.0248 @Q8 | HY -0.0698 @Q11
+  policy_rate_qtr_pp           (no band)   -0.0537 @Q19(cert-q,twin-q19) NA          -0.0186 @Q16           NA          -0.0478 @Q18  (NA)    
+      LEAD: R0 -0.0193 @Q11 | PF -0.0062 @Q8 | HY -0.0175 @Q11
+  real_exchange_rate_pct       (no band)   -0.0423 @Q41(cert-q,twin-q41) NA          +0.0902 @Q16           NA          +0.1880 @Q16  (NA)    
+      LEAD: R0 +0.0147 @Q2 | PF +0.0373 @Q2 | HY +0.0564 @Q2
+  i10y_ann_pp                  (no band)   +1.0000 @Q1(cert-q,twin-q1) NA          +0.9683 @Q1            NA          +0.9385 @Q1   (NA)    
+      LEAD: R0 +1.0000 @Q1 | PF +0.9683 @Q1 | HY +0.9385 @Q1
 
 -- eps_pQ_nm (1pp cost-push (non-mining VA deflator)) --------------------------------------------------------------
   leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
-  gdp_pct                      (no band)   -0.1122 @Q6(cert-q,twin-q6) NA          -0.0892 @Q4            NA          +0.1302 @Q16  (NA)    
-      LEAD: R0 -0.0488 @Q3 | PF -0.0335 @Q2 | HY -0.0524 @Q3
-  consumption_pct              (no band)   -0.0870 @Q14(cert-q,twin-q14) NA          -0.0527 @Q3            NA          -0.0883 @Q14  (NA)    
-      LEAD: R0 +0.0437 @Q3 | PF +0.0188 @Q1 | HY +0.0435 @Q3
-  business_investment_pct      (no band)   +1.2647 @Q15(cert-q,twin-q15) NA          +0.8535 @Q13           NA          +1.3804 @Q16  (NA)    
-      LEAD: R0 -0.4800 @Q3 | PF -0.2940 @Q3 | HY -0.4871 @Q3
-  dwelling_investment_pct      (no band)   +0.4791 @Q4(cert-q,twin-q4) NA          -0.3669 @Q9            NA          +0.4755 @Q4   (NA)    
-      LEAD: R0 +0.3311 @Q3 | PF +0.2515 @Q3 | HY +0.3294 @Q3
-  govt_consumption_pct         (no band)   +0.0321 @Q31(cert-q,twin-q31) NA          +0.0244 @Q28           NA          +0.0390 @Q31  (NA)    
-      LEAD: R0 -0.0101 @Q12 | PF +0.0089 @Q20 | HY -0.0106 @Q12
-  govt_investment_pct          (no band)   +0.0362 @Q30(cert-q,twin-q30) NA          +0.0272 @Q27           NA          +0.0439 @Q30  (NA)    
-      LEAD: R0 -0.0113 @Q11 | PF +0.0100 @Q19 | HY -0.0119 @Q11
-  exports_pct                  (no band)   -0.0622 @Q11(cert-q,twin-q11) NA          -0.0704 @Q10           NA          -0.0739 @Q10  (NA)    
+  gdp_pct                      (no band)   -0.1241 @Q6(cert-q,twin-q6) NA          -0.0910 @Q4            NA          -0.1380 @Q7   (NA)    
+      LEAD: R0 -0.0498 @Q3 | PF -0.0336 @Q2 | HY -0.0532 @Q3
+  consumption_pct              (no band)   -0.0879 @Q14(cert-q,twin-q14) NA          -0.0528 @Q3            NA          -0.0891 @Q14  (NA)    
+      LEAD: R0 +0.0437 @Q3 | PF +0.0188 @Q1 | HY +0.0434 @Q3
+  business_investment_pct      (no band)   +1.2744 @Q15(cert-q,twin-q15) NA          +0.8533 @Q13           NA          +1.3809 @Q15  (NA)    
+      LEAD: R0 -0.4812 @Q3 | PF -0.2949 @Q3 | HY -0.4873 @Q3
+  dwelling_investment_pct      (no band)   +0.4783 @Q4(cert-q,twin-q4) NA          -0.3661 @Q9            NA          +0.4749 @Q4   (NA)    
+      LEAD: R0 +0.3309 @Q3 | PF +0.2514 @Q3 | HY +0.3293 @Q3
+  govt_consumption_pct         (no band)   +0.0302 @Q31(cert-q,twin-q31) NA          +0.0239 @Q28           NA          +0.0366 @Q31  (NA)    
+      LEAD: R0 -0.0081 @Q11 | PF +0.0087 @Q20 | HY -0.0112 @Q12
+  govt_investment_pct          (no band)   +0.0341 @Q30(cert-q,twin-q30) NA          +0.0267 @Q27           NA          +0.0412 @Q30  (NA)    
+      LEAD: R0 -0.0091 @Q10 | PF +0.0067 @Q18 | HY -0.0125 @Q11
+  exports_pct                  (no band)   -0.0635 @Q11(cert-q,twin-q11) NA          -0.0714 @Q10           NA          -0.0741 @Q11  (NA)    
       LEAD: R0 +0.0269 @Q1 | PF +0.0257 @Q1 | HY +0.0259 @Q1
-  imports_pct                  (no band)   +0.2106 @Q16(cert-q,twin-q16) NA          +0.1870 @Q13           NA          +0.2346 @Q16  (NA)    
-      LEAD: R0 -0.0643 @Q5 | PF +0.0699 @Q8 | HY -0.0689 @Q5
-  unemployment_rate_pp         (no band)   -0.2331 @Q5(cert-q,twin-q5) NA          -0.1237 @Q4            NA          -0.2321 @Q5   (NA)    
-      LEAD: R0 -0.0837 @Q3 | PF -0.0768 @Q2 | HY -0.0836 @Q3
-  unemployment_gap_pp          (no band)   -0.2331 @Q5(cert-q,twin-q5) NA          -0.1237 @Q4            NA          -0.2321 @Q5   (NA)    
-      LEAD: R0 -0.0837 @Q3 | PF -0.0768 @Q2 | HY -0.0836 @Q3
+  imports_pct                  (no band)   +0.2125 @Q15(cert-q,twin-q15) NA          +0.1875 @Q13           NA          +0.2365 @Q16  (NA)    
+      LEAD: R0 -0.0650 @Q5 | PF +0.0695 @Q8 | HY -0.0691 @Q5
+  unemployment_rate_pp         (no band)   -0.2341 @Q5(cert-q,twin-q5) NA          -0.1235 @Q4            NA          -0.2332 @Q5   (NA)    
+      LEAD: R0 -0.0839 @Q3 | PF -0.0768 @Q2 | HY -0.0837 @Q3
+  unemployment_gap_pp          (no band)   -0.2341 @Q5(cert-q,twin-q5) NA          -0.1235 @Q4            NA          -0.2332 @Q5   (NA)    
+      LEAD: R0 -0.0839 @Q3 | PF -0.0768 @Q2 | HY -0.0837 @Q3
   cpi_inflation_qtr_pp         (no band)   +0.3165 @Q1(cert-q,twin-q1) NA          +0.3175 @Q1            NA          +0.3159 @Q1   (NA)    
       LEAD: R0 +0.3165 @Q1 | PF +0.3175 @Q1 | HY +0.3159 @Q1
   cpi_inflation_yy_pp          (no band)   +0.6027 @Q3(cert-q,twin-q3) NA          +0.6043 @Q3            NA          +0.6001 @Q3   (NA)    
       LEAD: R0 +0.3165 @Q1 | PF +0.3175 @Q1 | HY +0.3159 @Q1
   gdp_deflator_inflation_qtr_pp NULL LEG (no twin counterpart, all regimes)
-  policy_rate_ann_pp           (no band)   +0.0989 @Q8(cert-q,twin-q8) NA          +0.0650 @Q6            NA          +0.0980 @Q8   (NA)    
+  policy_rate_ann_pp           (no band)   +0.0990 @Q8(cert-q,twin-q8) NA          +0.0650 @Q6            NA          +0.0981 @Q8   (NA)    
       LEAD: R0 +0.0269 @Q3 | PF +0.0193 @Q2 | HY +0.0268 @Q3
-  policy_rate_qtr_pp           (no band)   +0.0247 @Q8(cert-q,twin-q8) NA          +0.0163 @Q6            NA          +0.0245 @Q8   (NA)    
+  policy_rate_qtr_pp           (no band)   +0.0247 @Q8(cert-q,twin-q8) NA          +0.0162 @Q6            NA          +0.0245 @Q8   (NA)    
       LEAD: R0 +0.0067 @Q3 | PF +0.0048 @Q2 | HY +0.0067 @Q3
-  real_exchange_rate_pct       (no band)   +0.4462 @Q2(cert-q,twin-q2) NA          +0.4327 @Q2            NA          +0.4239 @Q2   (NA)    
-      LEAD: R0 +0.3165 @Q1 | PF +0.3094 @Q1 | HY +0.3045 @Q1
-  i10y_ann_pp                  (no band)   +0.0007 @Q4(cert-q,twin-q4) NA          -0.0135 @Q14           NA          -0.0159 @Q15  (NA)    
-      LEAD: R0 +0.0004 @Q2 | PF -0.0049 @Q6 | HY +0.0054 @Q1
+  real_exchange_rate_pct       (no band)   +0.4462 @Q2(cert-q,twin-q2) NA          +0.4327 @Q2            NA          +0.4244 @Q2   (NA)    
+      LEAD: R0 +0.3165 @Q1 | PF +0.3095 @Q1 | HY +0.3048 @Q1
+  i10y_ann_pp                  (no band)   +0.0007 @Q4(cert-q,twin-q4) NA          -0.0135 @Q14           NA          -0.0164 @Q15  (NA)    
+      LEAD: R0 +0.0004 @Q2 | PF -0.0049 @Q6 | HY +0.0045 @Q1
 
 P1 PASS -- the table's leg set is shock_legs.m's own LEGS(:,1) (17 legs), and every leg
    name parsed out of equivalence_report.txt's EPS_I block (16 names) is a MEMBER of it.
@@ -682,7 +682,7 @@ P6 ⚠ MEASURED -- per-regime coverage (scorable legs / total possible cells, an
    HY: 192 scorable; 1 unscorable
        eps_pop_barA: structural-zero base
 
-P5 PASS -- mod_sha1 entry=145788d3b5ad exit=145788d3b5ad (EQUAL: this probe moved nothing -- the invariant.
+P5 PASS -- mod_sha1 entry=e8373cfaefe1 exit=e8373cfaefe1 (EQUAL: this probe moved nothing -- the invariant.
    The value is PRINTED, not walled: row 5.2's frozen 737d70bf9331 was removed at row 7.4
    because row 7.6 legitimately moved the model and a frozen literal turned "the probe is
    clean" into "the model has not changed since 2026-09-07"); dynare/ clean: 1;

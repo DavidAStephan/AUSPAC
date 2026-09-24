@@ -84,3 +84,42 @@ Built as specified, plus the price target's LAUNCH STATE shifted by the same dis
 **For the principal:** a launch-consistent baseline needs the PRICE-level rebase (RW1b's core) AND a treatment of the wage-price launch
 momentum (the wage host's own dynamics at launch). That is a baseline-construction design (R74(a)'s doctrine extended to the wage-price
 block), not a one-anchor fix. The patch is in `evidence/rw1b_reverted_T0/`.
+
+## ⚖ ROW RW1c — the principal's option (a), 2026-09-24 ("Ok, do option A"): PRE-REGISTERED BEFORE ANY MEASUREMENT
+**Design.**
+- **Stage 1: both wage-price level anchors rebased at the LAUNCH-QUARTER distance.** `AU_RW_REB` = `AU_RW_L`(launch); the price target
+  gets `res_AU_PQ_O += log AU_PQ_NM(launch) − AU_PQ_TARGET(launch)`, plus the same shift on its launch state.
+  - **Why the launch quarter and not the 12-quarter window (RW1b):** these are LEVEL anchors whose launch distance is a measurement
+    artefact (the DFD stand-in's drift), so the projection must start with NO pull. The window mean started the price target 0.9 % below
+    prices, and that pull alone drove inflation to 1.8 % at Q4. Demand targets keep the window, which averages a cycle in composition.
+- **Stage 2, only if P4 fails after Stage 1: the wage host's launch momentum is carried like a host add-factor.** The wage host's
+  residual is carried at its launch-window mean, decaying at the wage equation's own persistence `au_w_pac_L1` (READ), so it fades as
+  the equation's own lag would.
+  - Stage 2 is added, measured once and kept or dropped on the SAME bars. There is no Stage 3.
+
+**Bars (the principal's, P2 re-set on Q4–Q8 per §1.-559's finding that the Q1 bar could not be met by the launch data):**
+- **P2:** no-shock inflation, annualised, within 2.5 ± 0.5 % in every quarter Q4–Q8.
+- **P3:** no-shock business-investment dip against potential under 2 % over Q1–Q12.
+- **P4:** no-shock u-gap peak (Q1–Q40) under 0.3 pp.
+- **P5:** the calibration closes; the mini holds its walls (R82's cells excepted); the landing battery shows no new D0 failure and no
+  lost D3 sign.
+
+**Reported, not barred:** the Q1–Q3 inflation path and the output-gap path.
+
+### RW1c measured (Tier 0, R0, re-calibrated, 2026-09-24)
+| no-shock | record | Stage 1 (launch-quarter anchors) | Stage 1 + 2 (wage momentum) |
+|---|---|---|---|
+| inflation Q1/Q2/Q4/Q5/Q6/Q8 (annualised %) | 5.44/6.44/6.14/5.55/4.96/4.09 | 3.39/2.97/**2.53/2.43/2.39/2.43** | 3.49/3.14/2.69/2.52/2.39/2.31 |
+| business investment vs potential, worst over Q1–Q12 | −8.6 % | **−2.03 %** (@Q12) | −2.16 % |
+| u-gap peak Q1–Q40 | +1.46 | **+0.85 @Q4** | +0.87 |
+| real wage (rebased), peak | +2.5 % (RW1b) | +0.76 % | +1.16 % |
+
+- **P2 HOLDS** on Stage 1. **P3 MISSES by 0.03.** **P4 MISSES** (+0.85 against 0.3).
+- **Stage 2 DROPPED as pre-registered:** the wage residual's launch-window mean is positive (+0.0037), so carrying it made both worse.
+- **The remaining u-gap rise lands at Q2** (+0.08 → +0.68 while the output gap is −0.15 %). `[inferred]` This is the employment host's own
+  launch distance: its target sits ~1 % below launch employment, with NADD the terminal scalar. Not acted on: the pre-registration said
+  no Stage 3.
+- **Verdict under the kill clauses:** RW1c as a whole misses P3 and P4. Stage 1 strictly improves every no-shock measure, so its landing
+  battery (L127A) was run, to put the full evidence to the principal (register §1.-560).
+
+### LANDED on L127A (2026-09-24, register §1.-561): the principal ("Land it"), Stage 1 only, P3/P4 misses disclosed.

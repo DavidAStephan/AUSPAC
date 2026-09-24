@@ -12,6 +12,7 @@ varexo
 	AU_PV_U
 	AU_QM_GAP
 	AU_RW_L
+	AU_RW_REB
 	AU_S_GAP
 	AU_S_GAP_LAG
 	AU_U_GAP

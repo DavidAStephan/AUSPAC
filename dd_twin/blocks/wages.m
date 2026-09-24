@@ -306,6 +306,7 @@ assert(d2_c4ok, 'wages C4: the spillover bracket has sd %.3e on history — a DE
 % ⭑⭑⭑ PQ1: the history must use the SAME deflator as the equation (wages.mod AU_RW_L) or the
 % fitted constant centres one series while the model corrects another. The .mod and this line are
 % the two places the deflator appears and they move together.
+dbase.AU_RW_REB = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_RW_REB');   % ROW RW1 (register 1.-559): 0 on history, so this history is unchanged
 dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_LAB.data ...
                         - pval('au_wage_tar_const'), dbase.dates(1), 'AU_RW_L');
 rw_launch = dbase.AU_RW_L.data(find(isfinite(dbase.AU_RW_L.data), 1, 'last'));

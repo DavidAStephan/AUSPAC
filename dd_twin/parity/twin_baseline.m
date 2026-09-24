@@ -337,6 +337,7 @@ end
 % it is ecm_j * D_j, since the host reads ecm_j*(T(-1) - log X(-1)) -- and carries NOTHING on the cyclical/nominal hosts, so the
 % labour market, prices, the policy rate and the exchange rate are the PURE model and must close on their own.
 nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the end of the function
+pqshift = 0;   % ROW RW1b: the price target's launch-state shift, applied to init at the end (the nmshift pattern)
 mup = 0;       % ROW IG2 (register 1.-539): MUP, the market-potential steady-state scalar -- READ inside the rebase block, applied with the AU_SD block below
 if strcmp(res_carry, 'rebase')
     % {residual, host, target, mode, ecm/const}. mode 'T': the add-factor sits on the TARGET's own residual and equals D_j, so EVERY
@@ -457,6 +458,30 @@ if strcmp(res_carry, 'rebase')
         X0(:, jr) = X0(:, jr) + af * (res_decay .^ (1:T)');
         fprintf('  %-14s D = %+8.4f  mode %s  add-factor = %+.6f on %s\n', RB{k,2}, D, RB{k,4}, af, RB{k,1});
     end
+    % ROW RW1 (register 1.-559) (the principal's ruling (1), register 1.-557): the REAL-WAGE LEVEL ANCHOR joins the rebase. AU_RW_REB (0 on history) takes the
+    % launch-window mean of the history AU_RW_L on the projection, so the wage ECM, the employment target's CES leg and MCE's referenced leg all
+    % read the gap against the LAUNCH real wage. Data check (ROW_RW1_SPEC.md): most of the +5.4 %% launch-window gap is the DFD stand-in
+    % deflator's drift against producer prices (GDP-deflated: -1.6 %%), not labour-cost excess to be corrected in a year.
+    jrw = find(strcmp(exon, 'AU_RW_REB'), 1);
+    if ~isempty(jrw)
+        Drw = dbase_full{'AU_RW_L'}(last).data;   % ROW RW1c: the LAUNCH-QUARTER value -- a level anchor whose launch distance is a measurement artefact starts with NO pull (the window mean pulled, RW1b)
+        assert(isfinite(Drw), 'twin_baseline ROW RW1: no finite launch-window AU_RW_L');
+        X0(:, jrw) = Drw;
+        fprintf('  %-14s D = %+8.4f  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB\n', 'AU_RW_L', Drw);
+    end
+    % ROW RW1b (register 1.-559): the PRICE-LEVEL anchor joins the rebase too. The price host launched +6.3 % below its own target (the markup
+    % gap AU_PQ_NM_CYC, the mirror of the real-wage gap), offset on history by its residual; zeroed at launch, the ECM term alone added +1.6 %%/q of
+    % inflation. The target's residual carries the launch-window distance, so the target starts where prices are. OUTSIDE the RB loop: that loop
+    % adds YUP, a real-demand scalar that must not move a price target.
+    jpo = find(strcmp(exon, 'res_AU_PQ_O'), 1);
+    if ~isempty(jpo) && ~isempty(jrw)
+        Dp = log(dbase_full{'AU_PQ_NM'}(last).data) - dbase_full{'AU_PQ_TARGET'}(last).data;   % ROW RW1c: the LAUNCH-QUARTER distance (the window mean started the target 0.9 %% below prices)
+        assert(isfinite(Dp), 'twin_baseline ROW RW1b: no finite launch-window price-target distance');
+        X0(:, jpo) = X0(:, jpo) + Dp; pqshift = Dp;   % the LAUNCH-QUARTER target too: the host reads AU_PQ_TARGET(-1) at Q1
+        fprintf('  %-14s D = %+8.4f  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O\n', 'AU_PQ_NM', Dp);
+    end
+    % ROW RW1c STAGE 2 (pre-registered): MEASURED AND DROPPED -- the wage host's launch-window residual is POSITIVE (+0.0037), so carrying it
+    % raised wage growth and worsened the u-gap hump (+0.85 -> +0.87 pp) and the investment dip (-2.03 -> -2.16 %%). Not built (register 1.-560).
 end
 if ~strcmp(res_carry, 'none') && ~strcmp(res_carry, 'rebase')
     isres = startsWith(exon, 'res_');
@@ -943,6 +968,9 @@ end
 innov0 = dseries(X0, last+1, exon);
 
 init = dbase_mod(firstobservedperiod(dbase_mod):last);
+if pqshift ~= 0   % ROW RW1b: the price target's launch STATE, shifted as the add-factor shifts it on the projection, so Q1 reads no history distance
+    init{'AU_PQ_TARGET'} = dseries(init{'AU_PQ_TARGET'}.data + pqshift, init.dates(1), 'AU_PQ_TARGET');
+end
 if nmshift ~= 0   % ROW N1.6b (rebase + TWIN_REBASE_NMDEM): the accumulator's launch level, shifted on the STATE so every regime inherits it
     for nmv = {'AU_Q_NM_DEM_L', 'AU_YHAT_NM_DEM'}
         init{nmv{1}} = dseries(init{nmv{1}}.data + nmshift, init.dates(1), nmv{1});
