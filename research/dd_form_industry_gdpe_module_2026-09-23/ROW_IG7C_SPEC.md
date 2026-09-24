@@ -154,3 +154,8 @@ P1–P5; a guard failing for a reason not named here. Revert from the archived p
   - D3: 0 lost; REGAINED R0 `eps_tot_perm/consumption_pct`.
   - D4, D5: PASS.
 - **Guards:** Z 48 (was 49) and Q 31 are standing. U, W, TT and SEC pass after the hand acts, and V after the `au_prop_launch` DERIVED tag.
+
+### ROW IG7e re-run on the ABS property flow (register §1.-576)
+- Δβ labour +2.40 (t 1.51); Δβ property +0.32 (t 1.87); Δβ wealth +0.03 (t 0.19); R² 0.06; T = 114.
+- **Nothing is significant, so nothing is applied.** The proxy-era property t 2.57 did not survive the switch to the ABS flow.
+- The host residual's history mean +0.0069 (t 2.62) is disclosed; it is history-only, because the projection is rebased at launch.
