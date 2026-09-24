@@ -1264,3 +1264,9 @@ Named here so Check O S1 resolves the row ids; nothing above is edited: **IGDW**
 CPI1 makes headline CPI neutral to a permanent inflation-target shift; RW1 makes the launch baseline consistent with the wage-price
 block's level anchors. Both were built, measured against pre-registered bars, and reverted; each carries its diagnosis.
 Named here so Check O S1 resolves the row ids; nothing above is edited: **CPI1**, **RW1**.
+
+## ADDENDUM A36 (2026-09-24) — ROW EMP1: THE EMPLOYMENT LAUNCH GAP (register §1.-562)
+
+After RW1c, the no-shock u-gap hump was traced to the real wage's launch state; re-basing it moved the hump rather than removing it, so
+the row was reverted and the hump attributed to the model's wage-price dynamics from the launch data.
+Named here so Check O S1 resolves the row id; nothing above is edited: **EMP1**.

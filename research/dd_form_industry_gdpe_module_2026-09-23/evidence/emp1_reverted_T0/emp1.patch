@@ -1,0 +1,31 @@
+diff --git a/dd_twin/parity/twin_baseline.m b/dd_twin/parity/twin_baseline.m
+index 36f541db..dd64d1f9 100644
+--- a/dd_twin/parity/twin_baseline.m
++++ b/dd_twin/parity/twin_baseline.m
+@@ -337,6 +337,7 @@
+ % it is ecm_j * D_j, since the host reads ecm_j*(T(-1) - log X(-1)) -- and carries NOTHING on the cyclical/nominal hosts, so the
+ % labour market, prices, the policy rate and the exchange rate are the PURE model and must close on their own.
+ nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the end of the function
++rwshift = 0;   % ROW EMP1: the real wage's launch-state shift (RW1c's rebase reaching the launch STATE, as the price target's does)
+ pqshift = 0;   % ROW RW1b: the price target's launch-state shift, applied to init at the end (the nmshift pattern)
+ mup = 0;       % ROW IG2 (register 1.-539): MUP, the market-potential steady-state scalar -- READ inside the rebase block, applied with the AU_SD block below
+ if strcmp(res_carry, 'rebase')
+@@ -466,7 +467,7 @@
+     if ~isempty(jrw)
+         Drw = dbase_full{'AU_RW_L'}(last).data;   % ROW RW1c: the LAUNCH-QUARTER value -- a level anchor whose launch distance is a measurement artefact starts with NO pull (the window mean pulled, RW1b)
+         assert(isfinite(Drw), 'twin_baseline ROW RW1: no finite launch-window AU_RW_L');
+-        X0(:, jrw) = Drw;
++        X0(:, jrw) = Drw; rwshift = Drw;   % ROW EMP1: the launch STATE too -- the wage ECM and the employment CES leg read AU_RW_L(-1) at Q1
+         fprintf('  %-14s D = %+8.4f  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB\n', 'AU_RW_L', Drw);
+     end
+     % ROW RW1b (register 1.-559): the PRICE-LEVEL anchor joins the rebase too. The price host launched +6.3 % below its own target (the markup
+@@ -968,6 +969,9 @@
+ innov0 = dseries(X0, last+1, exon);
+ 
+ init = dbase_mod(firstobservedperiod(dbase_mod):last);
++if rwshift ~= 0   % ROW EMP1 (register 1.-562): the whole series shifts, so diff(AU_RW_L(-1)) is unchanged and only the level the lags read moves
++    init{'AU_RW_L'} = dseries(init{'AU_RW_L'}.data - rwshift, init.dates(1), 'AU_RW_L');
++end
+ if pqshift ~= 0   % ROW RW1b: the price target's launch STATE, shifted as the add-factor shifts it on the projection, so Q1 reads no history distance
+     init{'AU_PQ_TARGET'} = dseries(init{'AU_PQ_TARGET'}.data + pqshift, init.dates(1), 'AU_PQ_TARGET');
+ end
