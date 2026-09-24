@@ -103,3 +103,10 @@ pinned those rows OPEN. Revert: `git checkout -- dd_twin`, pilot re-run, model m
     permanently lower and PC0′ brings back, a small late catch-up in inflation.
 - **Verdict:** a correctness wall the ruling does not cover ⇒ REVERTED again. The tree is back on the record, md5 4d65f8f39529; L128B's
   scoreboard and `pf_e2_e3` report are archived. R83 is NOT written into STANDING_CLAUSES.
+
+## ✅ LANDED on L128C (2026-09-24, register §1.-567) under R83 + R85 (STANDING_CLAUSES v20)
+- **The build:** the same 49-anchor patch, plus R85's E2a window in `pf_e2_e3.m`.
+- **D0:** 22 standing, none new after the R83 re-pin; 6 HEALED.
+- **D1–D6:** D1, D2′, D3, D4 and D5 PASS; D6 disclosed.
+- **D2 disclosure:** MCE `eps_s/business_investment_pct` leaves its band by 0.023 (a warning).
+- **Guards:** Z and Q standing; U, W, TT and O PASS after the hand acts; SEC re-run.

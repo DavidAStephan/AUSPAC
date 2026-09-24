@@ -69,6 +69,7 @@ AU_G_IAD
 AU_P_M_NE_L
 AU_P_M_E_L
 AU_P_QNM_L
+AU_P_STAR_L   // ROW PC0-prime (register 1.-564): the relative import prices compare ACTUAL levels
 // ⭑ M6 STAGE 1: AU_Y_GAP IS GONE FROM THIS BLOCK. Its last reader was the host's short-run gap
 // leg, which now reads AU_YHAT_NM_DEM -- production's own object at that site. A declared-but-
 // unread exogenous is a HARD Dynare ERROR, which is the free liveness check that proves the
@@ -226,9 +227,10 @@ model;
   // ⭐ ROW 3.5m: production's relative import prices (p_M_ne_level - pQ_level_nm)/100 and (p_M_e_level - pQ_level_nm)/100. PERCENT price
   // levels -> FRACTION via the visible /100. No residual: an identity on prices.mod's own levels (imports.m asserts the history satisfies it).
   [name='AU_RPM_NE_GAP']
-  AU_RPM_NE_GAP = (AU_P_M_NE_L - AU_P_QNM_L)/100;
+  // ROW PC0-prime (register 1.-564): (P_M_NE + S) - P_QNM, both ACTUAL
+  AU_RPM_NE_GAP = (AU_P_M_NE_L + AU_P_STAR_L - AU_P_QNM_L)/100;
   [name='AU_RPM_E_GAP']
-  AU_RPM_E_GAP = (AU_P_M_E_L - AU_P_QNM_L)/100;
+  AU_RPM_E_GAP = (AU_P_M_E_L + AU_P_STAR_L - AU_P_QNM_L)/100;
 
   [name='AU_IAD_L']
   AU_IAD_L = w_iad_c*log(AU_HH_COR) + w_iad_ibnm*log(AU_IB_NM) + w_iad_ibm*log(AU_IB_M)

@@ -40,7 +40,7 @@ frep('Baseline: reported below from twin_baseline''s own resolved options, never
 frep('T = 200 inside coarse T_valid = 520; fine-Q59 caveat disclosed.\n\n');
 
 allpass = true; void = false;
-T = 200; W40 = 1:40; W60 = 1:60;
+T = 200; W40 = 1:40; W60 = 1:60; W12 = 1:12;   % W12: R85 (register §1.-567), E2a's inflation sign is read over the impact phase
 
 % lambda_ibar READ from the compiled production object, never typed
 mo = jsondecode(fileread(fullfile(repo, 'dynare', 'aux', 'model_object.json')));
@@ -161,7 +161,7 @@ bwl = {S.bw.SR, S.bw.TR, S.bw.E2};
 
 frep('=== E2, twin-R0 (backward) — peaks over Q1-40 ===\n');
 frep('%-14s %18s %18s %18s %10s\n', 'var', 'SR', 'TR (forced path)', 'E2 (both)', 'TR share');
-sgn = struct();
+sgn = struct(); sgnI = struct();
 for regime = 1:2
     if regime == 1, L = bwl; else, L = pf; end
     if regime == 2
@@ -175,6 +175,8 @@ for regime = 1:2
             [~, q] = max(abs(x(W40)));
             pk(s3) = x(q); pq(s3) = q;
         end
+        pkI = zeros(1,3); for s3 = 1:3, xI = L{s3}(W12, v); [~, qI] = max(abs(xI)); pkI(s3) = xI(qI); end   % R85: the IMPACT-phase extremum
+        sgnI.(sprintf('r%d_v%d', regime, v)) = pkI;
         share = 1 - abs(pk(1)) / max(abs(pk(3)), 1e-12);
         frep('%-14s %+10.4f @Q%-3d %+10.4f @Q%-3d %+10.4f @Q%-3d %8.2f\n', ...
              VN{v}, pk(1), pq(1), pk(2), pq(2), pk(3), pq(3), share);
@@ -182,16 +184,22 @@ for regime = 1:2
     end
 end
 
-% W-E2a: GDP and CPI inflation fall in all three legs, both regimes
+% W-E2a: GDP and CPI inflation fall in all three legs, both regimes.
+% ⚖ R85 (register §1.-567, the principal's ruling 2026-09-24): CPI inflation's sign is read over the IMPACT phase Q1-12, GDP's over Q1-40
+% as before. The wall tests the DIRECTION of the response to a tightening. Under ROW PC0' a late positive inflation overshoot (R0 E2
+% +0.0176 @Q23 against -0.0176 @Q4) is the price-level CATCH-UP that makes relative prices neutral, not the response's direction.
+% The Q1-40 extremum is still printed and disclosed below.
 wE2a = true;
 for regime = 1:2
-    for v = [1 2]
-        wE2a = wE2a && all(sgn.(sprintf('r%d_v%d', regime, v)) < 0);
-    end
+    wE2a = wE2a && all(sgn.(sprintf('r%d_v1', regime)) < 0) && all(sgnI.(sprintf('r%d_v2', regime)) < 0);
+end
+for regime = 1:2
+    frep('R85 disclosure: regime %d CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum %+.4f %+.4f %+.4f | Q1-40 extremum %+.4f %+.4f %+.4f\n', ...
+         regime, sgnI.(sprintf('r%d_v2', regime)), sgn.(sprintf('r%d_v2', regime)));
 end
 % W-E2b: |E2 GDP peak| >= |SR GDP peak|, both regimes
 wE2b = abs(sgn.r1_v1(3)) >= abs(sgn.r1_v1(1)) && abs(sgn.r2_v1(3)) >= abs(sgn.r2_v1(1));
-frep('\nWALL E2a GDP and CPI inflation FALL in SR, TR and E2, both regimes : %s\n', string(wE2a));
+frep('\nWALL E2a GDP (Q1-40) and CPI inflation (impact Q1-12, R85) FALL in SR, TR and E2, both regimes : %s\n', string(wE2a));
 frep('WALL E2b |E2 GDP peak| >= |SR GDP peak|, both regimes : %s\n', string(wE2b));
 if ~wE2a, allpass = false; end
 if ~wE2b, allpass = false; end

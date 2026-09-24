@@ -1210,7 +1210,8 @@ model;
   [name='AU_PI_IB']
   AU_PI_IB = au_rho_pib*AU_PI_IB(-1) + au_beta_pib_m*AU_PI_M
            + (1 - au_rho_pib - au_alpha_pib - au_beta_pib_m)*AU_PIBAR
-           + au_b_ecm_pib*(AU_P_IB_STAR_L(-1) - AU_P_IB_L(-1))
+  // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels, the target omega*P_QNM + (1-omega)*(P_M + S) against P_IB + S
+           + au_b_ecm_pib*(AU_P_IB_STAR_L(-1) - au_pib_wq*AU_P_STAR_L(-1) - AU_P_IB_L(-1))
            + res_AU_PI_IB;
 
   // au_pac.mod:2310  p_IB_level = p_IB_level(-1) + (pi_ib - pibar_au) + pi_ss_au.
@@ -1234,7 +1235,8 @@ model;
            + au_alpha_pih*100*diff(log(AU_PQ_NM))
            + au_beta_pih_m*AU_PI_M
            + (1 - au_rho_pih - au_alpha_pih - au_beta_pih_m)*AU_PIBAR
-           + au_b_ecm_pih*(AU_P_IH_STAR_L(-1) - AU_P_IH_L(-1))
+  // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels, as AU_PI_IB
+           + au_b_ecm_pih*(AU_P_IH_STAR_L(-1) - au_pih_wq*AU_P_STAR_L(-1) - AU_P_IH_L(-1))
            + res_AU_PI_IH;
   // au_pac.mod:2317  p_IH_level = p_IH_level(-1) + (pi_ih - pibar_au) + pi_ss_au. ECM-ZERO-AT-LAUNCH
   // base (§8.3): seeded so the gap to AU_P_IH_STAR_L is exactly 0 at the family's launch (prices.m).
@@ -1268,7 +1270,8 @@ model;
           + au_alpha_px*100*diff(log(AU_PQ_NM))
           + (1 - au_rho_px - au_alpha_px)*AU_PIBAR
           + au_b_sr_px*(AU_P_OIL_AUD_L - AU_P_OIL_AUD_L(-1))
-          + au_b_ecm_px*(AU_P_X_STAR_L(-1) - AU_P_X_L(-1))
+  // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels, the target is actual P_QNM plus a commodity leg
+          + au_b_ecm_px*(AU_P_X_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_X_L(-1))
           + res_AU_PI_X;
   // au_pac.mod:3078  p_X_level = p_X_level(-1) + (pi_x - pibar_au) + pi_ss_au. ECM-ZERO-AT-LAUNCH
   // base (§8.3): seeded so the gap to AU_P_X_STAR_L is exactly 0 at the family's launch (prices.m).
@@ -1521,7 +1524,8 @@ model;
              + au_pmne_alpha*(100*diff(log(AU_PQ_NM)))
              + (1 - au_pmne_rho - au_pmne_alpha)*AU_PIBAR
              + au_pmne_sr*(AU_PCM_AUD_L - AU_PCM_AUD_L(-1))
-             + au_pmne_ecm*(AU_P_M_NE_STAR_L(-1) - AU_P_M_NE_L(-1))
+  // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels
+             + au_pmne_ecm*(AU_P_M_NE_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_M_NE_L(-1))
              + res_AU_PI_M_NE;
 
   // au_pac.mod:3060  p_M_ne_level = p_M_ne_level(-1) + (pi_m_ne - pibar_au) + pi_ss_au.
@@ -1544,7 +1548,8 @@ model;
             + au_pme_alpha*(100*diff(log(AU_PQ_NM)))
             + (1 - au_pme_rho - au_pme_alpha)*AU_PIBAR
             + au_pme_sr*(AU_P_FUEL_AUD_L - AU_P_FUEL_AUD_L(-1))
-            + au_pme_ecm*(AU_P_M_E_STAR_L(-1) - AU_P_M_E_L(-1))
+  // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels
+            + au_pme_ecm*(AU_P_M_E_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_M_E_L(-1))
             + res_AU_PI_M_E;
 
   // au_pac.mod:3049  p_M_e_level = p_M_e_level(-1) + (pi_m_e - pibar_au) + pi_ss_au.
@@ -1619,8 +1624,9 @@ model;
   // it non-zero this decision is re-adjudicated rather than silently wrong.
   [name='AU_PI_AU_EN']
   AU_PI_AU_EN = AU_PIBAR + au_en_rho*(AU_PI_AU_EN(-1) - AU_PIBAR)
-              + (1 - au_en_rho)*((AU_P_EN_STAR_L - AU_P_EN_STAR_L(-1)) - AU_PIBAR)
-              + au_en_ecm*(AU_P_EN_STAR_L(-1) - AU_P_EN_L(-1));
+  // ROW PC0-prime (register 1.-564): the growth leg reads the ACTUAL target growth (its P_M_E part is net) and the EC compares ACTUAL levels
+              + (1 - au_en_rho)*((AU_P_EN_STAR_L - AU_P_EN_STAR_L(-1)) + au_en_omega*(AU_P_STAR_L - AU_P_STAR_L(-1)) - AU_PIBAR)
+              + au_en_ecm*(AU_P_EN_STAR_L(-1) - (1 - au_en_omega)*AU_P_STAR_L(-1) - AU_P_EN_L(-1));
 
   [name='AU_P_EN_L']
   AU_P_EN_L = AU_P_EN_L(-1) + (AU_PI_AU_EN - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
@@ -1633,7 +1639,8 @@ model;
   [name='AU_PI_AU_FOOD']
   AU_PI_AU_FOOD = AU_PIBAR + au_food_rho*(AU_PI_AU_FOOD(-1) - AU_PIBAR)
                 + (1 - au_food_rho)*((AU_P_FOOD_STAR_L - AU_P_FOOD_STAR_L(-1)) - AU_PIBAR)
-                + au_food_ecm*(AU_P_FOOD_STAR_L(-1) - AU_P_FOOD_L(-1));
+  // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels
+                + au_food_ecm*(AU_P_FOOD_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_FOOD_L(-1));
 
   [name='AU_P_FOOD_L']
   AU_P_FOOD_L = AU_P_FOOD_L(-1) + (AU_PI_AU_FOOD - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
@@ -1664,7 +1671,9 @@ model;
                                                 + au_pc_w_nmk*AU_PI_G )
                               + au_pc_omega*AU_PI_M )
           + au_pc_gst*AU_TAU_GST_GAP
-          + au_b_ecm_pc*( (1 - au_pc_omega)*AU_P_QNM_L(-1) + au_pc_omega*AU_P_M_L(-1) - AU_P_C_L(-1) - au_pc_lvl0 )
+  // ROW PC0-prime (register 1.-564): the CPI-level EC compares ACTUAL levels, (1-omega)*P_QNM + omega*(P_M + S) - (P_C + S)
+          + au_b_ecm_pc*( (1 - au_pc_omega)*AU_P_QNM_L(-1) + au_pc_omega*AU_P_M_L(-1) - AU_P_C_L(-1)
+                          - (1 - au_pc_omega)*AU_P_STAR_L(-1) - au_pc_lvl0 )
           + res_AU_PI_C;
 
   // au_pac.mod:3314 -- pi_au_core = pi_c + eps_pi. A pure identity plus production's own shock.

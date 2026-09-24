@@ -38,6 +38,7 @@ varexo
 	AU_PV_I_UIP
 	AU_P_IB_L
 	AU_P_QNM_L
+	AU_P_STAR_L
 	AU_QM_GAP
 	AU_RKB_GAP
 	AU_RP_K

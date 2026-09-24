@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""apply_IG7A.py -- ROW IG7a (ROW_IG7A_SPEC.md, "IG7a on PC0-prime"; register 1.-567): household labour income from the income account,
+"""apply_IG7A.py -- ROW IG7a (ROW_IG7A_SPEC.md, "IG7a on PC0-prime"; register 1.-568): household labour income from the income account,
 deflated by the CONSUMPTION DEFLATOR (the principal's ruling 1.-557(3)).
   IG7a-D  AU_PADJ_C time-varying on history, so the consumption deflator IS the ABS HFCE IPD (5206 T5 A2303940R) there; held at launch.
   IG7a-1  AU_HH_DIR = AU_COE / exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100); history AU_COE/(IPD/100) in build_dbase (law = history).
@@ -10,7 +10,7 @@ Anchors asserted with their EXPECTED COUNT; a sentinel refuses a second applicat
 import pathlib, sys
 R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
-SENT = 'ROW IG7a (register 1.-567)'
+SENT = 'ROW IG7a (register 1.-568)'
 
 
 def edit(rel, pairs):

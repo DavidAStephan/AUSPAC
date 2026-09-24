@@ -596,6 +596,7 @@ fuelaud = fuelusd + eL;
 % for the non-energy leg and beta0_pm_e for the energy one (:3039 vs :3046). Reproduced, not tidied.
 starne = pqnml + (1 - port_pmx.au_pmne_w)*(pcmA - pqcyc);
 stare  = pqnml + port_pmx.au_pme_w      *(fuelaud - pqcyc);
+starne_g = starne - psl; stare_g = stare - psl;   % ROW PC0-prime (register 1.-564): the EC gap in ACTUAL levels (target minus its S weight, the level net); the stored star is unchanged
 
 % ⛔⛔ THE SEED IS THE §7.5 DECISION AND IT IS NOT THE FAMILY'S DEFAULT. Production's SS sets
 % p_M_ne_star_level = p_M_ne_level = 0 (:3670-3671), so ITS ECM disequilibrium is zero at
@@ -614,8 +615,8 @@ i0m   = find(finpm, 1);
 assert(~isempty(i0m), 'prices PHASE C: no quarter has all import-price inputs finite');
 pmne  = nan(size(Bq)); pmnel = nan(size(Bq));
 pme   = nan(size(Bq)); pmel  = nan(size(Bq));
-pmne(1:i0m)  = Bq(i0m);   pmnel(1:i0m) = starne(i0m);   % ECM gap == 0 at launch, by construction
-pme(1:i0m)   = Bq(i0m);   pmel(1:i0m)  = stare(i0m);
+pmne(1:i0m)  = Bq(i0m);   pmnel(1:i0m) = starne_g(i0m);   % ECM gap == 0 at launch, by construction
+pme(1:i0m)   = Bq(i0m);   pmel(1:i0m)  = stare_g(i0m);
 npmx = 0;
 for t = i0m+1:numel(Bq)
     if finpm(t)
@@ -625,13 +626,13 @@ for t = i0m+1:numel(Bq)
                 + port_pmx.au_pmne_alpha*dpq(t) ...
                 + (1 - port_pmx.au_pmne_rho - port_pmx.au_pmne_alpha)*Bq(t) ...
                 + port_pmx.au_pmne_sr*d_pcm ...
-                + port_pmx.au_pmne_ecm*(starne(t-1) - pmnel(t-1));
+                + port_pmx.au_pmne_ecm*(starne_g(t-1) - pmnel(t-1));
         pmnel(t) = pmnel(t-1) + (pmne(t) - Bq(t)) + port_pib.au_piss_au;
         pme(t)  = port_pmx.au_pme_rho*pme(t-1) ...
                 + port_pmx.au_pme_alpha*dpq(t) ...
                 + (1 - port_pmx.au_pme_rho - port_pmx.au_pme_alpha)*Bq(t) ...
                 + port_pmx.au_pme_sr*d_fue ...
-                + port_pmx.au_pme_ecm*(stare(t-1) - pmel(t-1));
+                + port_pmx.au_pme_ecm*(stare_g(t-1) - pmel(t-1));
         pmel(t) = pmel(t-1) + (pme(t) - Bq(t)) + port_pib.au_piss_au;
     else
         pmne(t) = pmne(t-1); pmnel(t) = pmnel(t-1);
@@ -691,8 +692,8 @@ end
 % ⭐⭐ CONTROL C1-C3 — THE BASE CONTROL. Each ECM disequilibrium is EXACTLY ZERO at the launch
 % date. THIS IS THE CONTROL THAT ABORTED PHASE B's FIRST ATTEMPT, written to fire the same way:
 % if a level on the wrong base leaks in, this is O(10-100), not O(0).
-ecm0_ne = starne(i0m) - pmnel(i0m);
-ecm0_e  = stare(i0m)  - pmel(i0m);
+ecm0_ne = starne_g(i0m) - pmnel(i0m);
+ecm0_e  = stare_g(i0m)  - pmel(i0m);
 assert(abs(ecm0_ne) < 1e-10 && abs(ecm0_e) < 1e-10, ...
     ['prices PHASE C (C1-C3): a launch-date ECM disequilibrium is not 0 (ne %.6e, e %.6e). ' ...
      'The import-price level is on a different base from its target and the leg injects a ' ...
@@ -774,14 +775,15 @@ pml(~finm) = NaN;
 % [A2b] the star level. 0 at the launch date BY CONSTRUCTION, because all three of pqnml, pml
 % and pibl are -- which is exactly why no normalising constant is calibrated (CONTROL A-C2).
 pibstar = port_pib.au_pib_wq*pqnml + (1 - port_pib.au_pib_wq)*pml;
+pibstar_g = pibstar - port_pib.au_pib_wq*psl;   % ROW PC0-prime (register 1.-564): the EC gap in ACTUAL levels (target minus its S weight, the level net); the stored star is unchanged
 
 % the pi_ib law and its LEVEL accumulator (au_pac.mod:3067, :2310), now ONE recursion.
 pib  = nan(size(Bq)); pib(1:i0n)  = Bq(i0n);
-pibl = nan(size(Bq)); pibl(1:i0n) = pibstar(i0n);   % ECM-ZERO-AT-LAUNCH (§8.3, §A3(2)), NOT launch-zero
+pibl = nan(size(Bq)); pibl(1:i0n) = pibstar_g(i0n);   % ECM-ZERO-AT-LAUNCH (§8.3, §A3(2)), NOT launch-zero
 necm = 0;                                    % quarters where the gap was not yet finite
 for t = i0n+1:numel(Bq)
     if finm(t)
-        gap = pibstar(t-1) - pibl(t-1);
+        gap = pibstar_g(t-1) - pibl(t-1);
         if ~isfinite(gap), gap = 0; necm = necm + 1; end
         pib(t)  = port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t) ...
                   + port_pib.au_b_ecm_pib*gap;
@@ -796,17 +798,17 @@ pib(~finm) = NaN; pibl(~finm) = NaN;
 % ⭐ CONTROL A-C2 — the ECM gap is EXACTLY ZERO at the launch date. This is the test that the
 % launch-base normalisation argument in prices.mod [A2a] is right; if a raw index log level
 % had leaked in anywhere this is ~460, not ~0.
-assert(abs(pibstar(i0n) - pibl(i0n)) < 1e-12, ...
+assert(abs(pibstar_g(i0n) - pibl(i0n)) < 1e-12, ...
     ['prices STAGE A (A-C2): the ECM gap is %.6e at the launch date, not 0. The star level ' ...
      'and AU_P_IB_L are on DIFFERENT bases, so the leg injects a constant into an ECM whose ' ...
-     'steady state must be zero.'], abs(pibstar(i0n) - pibl(i0n)));
+     'steady state must be zero.'], abs(pibstar_g(i0n) - pibl(i0n)));
 assert(necm == 0, ...
     ['prices STAGE A (A-C2): the ECM gap was non-finite in %d quarter(s) after launch and was ' ...
      'substituted with 0. The history then does NOT satisfy the written law there.'], necm);
 % ⭐ CONTROL A-C3 — the gap must MOVE. A leg multiplied by a constant is Check J's
 % wired-and-weightless class wearing a name (the 8b2-C5 idiom).
-ecm_rng = max(pibstar(isfinite(pibstar)) - pibl(isfinite(pibstar))) ...
-        - min(pibstar(isfinite(pibstar)) - pibl(isfinite(pibstar)));
+ecm_rng = max(pibstar_g(isfinite(pibstar)) - pibl(isfinite(pibstar))) ...
+        - min(pibstar_g(isfinite(pibstar)) - pibl(isfinite(pibstar)));
 assert(ecm_rng > 1e-8, ...
     'prices STAGE A (A-C3): the ECM gap does not move (range %.3e) -- the leg is inert', ecm_rng);
 
@@ -844,6 +846,7 @@ for k = 1:numel(fn_pih)
 end
 % [IH-star] au_pac.mod:2320 on two EXISTING launch-based levels; NaN where either is (§8.4).
 pihstar = port_pih.au_pih_wq*pqnml + (1 - port_pih.au_pih_wq)*pml;
+pihstar_g = pihstar - port_pih.au_pih_wq*psl;   % ROW PC0-prime (register 1.-564): the EC gap in ACTUAL levels (target minus its S weight, the level net); the stored star is unchanged
 % the pi_ih law and its LEVEL accumulator (au_pac.mod:3069, :2317), ONE recursion; the mask is the
 % set of quarters where EVERY input is evaluable (the composite, AU_PIBAR, non-mining VA inflation,
 % the star level) -- the whole series, not the region a loop wrote (§6).
@@ -852,12 +855,12 @@ i0h  = find(finh, 1);
 assert(~isempty(i0h) && i0h >= i0n, 'prices ROW 2.3a: the pi_ih launch (%d) precedes the composite''s (%d)', i0h, i0n);
 wbar_h = 1 - port_pih.au_rho_pih - port_pih.au_alpha_pih - port_pih.au_beta_pih_m;
 pih  = nan(size(Bq)); pih(1:i0h)  = Bq(i0h);          % a PERCENT rate with SS = pibar: seeds at AU_PIBAR
-pihl = nan(size(Bq)); pihl(1:i0h) = pihstar(i0h);     % ECM-ZERO-AT-LAUNCH (§8.3), NOT launch-zero
+pihl = nan(size(Bq)); pihl(1:i0h) = pihstar_g(i0h);     % ECM-ZERO-AT-LAUNCH (§8.3), NOT launch-zero
 pih0 = pih;                                            % the no-ECM twin, for 2.3a-C4
 necm_h = 0;
 for t = i0h+1:numel(Bq)
     if finh(t)
-        gap = pihstar(t-1) - pihl(t-1);
+        gap = pihstar_g(t-1) - pihl(t-1);
         if ~isfinite(gap), gap = 0; necm_h = necm_h + 1; end
         pih(t)  = port_pih.au_rho_pih*pih(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) ...
                   + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*gap;
@@ -869,9 +872,9 @@ for t = i0h+1:numel(Bq)
 end
 pih(~finh) = NaN; pihl(~finh) = NaN; pih0(~finh) = NaN; pihstar(~isfinite(pihstar)) = NaN;   % §8.4: never a carried value
 % ⭐ CONTROL 2.3a-C3 -- the ECM gap is EXACTLY 0 at launch and MOVES afterwards (A-C2/A-C3 pair).
-assert(abs(pihstar(i0h) - pihl(i0h)) < 1e-12 && necm_h == 0, ...
-    'prices ROW 2.3a (C3): the IH ECM gap is %.3e at launch (non-finite in %d quarters)', abs(pihstar(i0h) - pihl(i0h)), necm_h);
-gap_h = pihstar(finh) - pihl(finh);
+assert(abs(pihstar_g(i0h) - pihl(i0h)) < 1e-12 && necm_h == 0, ...
+    'prices ROW 2.3a (C3): the IH ECM gap is %.3e at launch (non-finite in %d quarters)', abs(pihstar_g(i0h) - pihl(i0h)), necm_h);
+gap_h = pihstar_g(finh) - pihl(finh);
 assert(max(gap_h) - min(gap_h) > 1e-8, 'prices ROW 2.3a (C3): the IH ECM gap does not move (range %.3e)', max(gap_h) - min(gap_h));
 % ⭐ CONTROL 2.3a-C4 -- the ECM leg BITES: with it and without it differ.
 ecm_bite_h = max(abs(pih(finh) - pih0(finh)));
@@ -881,7 +884,7 @@ chk_h1 = nan(size(Bq)); chk_h2 = nan(size(Bq)); chk_h3 = nan(size(Bq));
 for t = i0h+1:numel(Bq)
     if finh(t) && finh(t-1)
         chk_h1(t) = pih(t) - (port_pih.au_rho_pih*pih(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) ...
-                    + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*(pihstar(t-1) - pihl(t-1)));
+                    + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*(pihstar_g(t-1) - pihl(t-1)));
         chk_h2(t) = pihl(t) - (pihl(t-1) + (pih(t) - Bq(t)) + port_pib.au_piss_au);
     end
     if isfinite(pihstar(t))
@@ -1098,6 +1101,7 @@ end
 oilaud  = oilusd + eL;                                                   % [E0] :2653
 enstar  = (1 - port_ef.au_en_omega)*pqnml + port_ef.au_en_omega*pmel;    % :3302
 fdstar  = pqnml + port_ef.au_food_omega*(oilaud - pqcyc);                % :3290
+enstar_g = enstar - (1 - port_ef.au_en_omega)*psl; fdstar_g = fdstar - psl;   % ROW PC0-prime (register 1.-564): the EC gap in ACTUAL levels (target minus its S weight, the level net); the stored star is unchanged
 
 % ⭐⭐ THE TWO SEEDING DECISIONS, AND BOTH ARE THE OPPOSITE OF STAGE 1's.
 % (1) THE RATES SEED AT AU_PIBAR, NOT AT 0: production writes pi_au_x = pibar_au + rho*(x(-1) -
@@ -1111,18 +1115,18 @@ i0ef  = find(finef, 1);
 assert(~isempty(i0ef), 'prices STAGE 2: the food/energy components are nowhere evaluable');
 pien = nan(size(Bq)); pien(1:i0ef) = Bq(i0ef);      % SS = pibar_au
 pifd = nan(size(Bq)); pifd(1:i0ef) = Bq(i0ef);
-penl = nan(size(Bq)); penl(1:i0ef) = enstar(i0ef);  % ECM-ZERO-AT-LAUNCH
-pfdl = nan(size(Bq)); pfdl(1:i0ef) = fdstar(i0ef);
+penl = nan(size(Bq)); penl(1:i0ef) = enstar_g(i0ef);  % ECM-ZERO-AT-LAUNCH
+pfdl = nan(size(Bq)); pfdl(1:i0ef) = fdstar_g(i0ef);
 nef = 0;
 for t = i0ef+1:numel(Bq)
     if finef(t) && finef(t-1)
         pien(t) = Bq(t) + port_ef.au_en_rho*(pien(t-1) - Bq(t)) ...
-                + (1 - port_ef.au_en_rho)*((enstar(t) - enstar(t-1)) - Bq(t)) ...
-                + port_ef.au_en_ecm*(enstar(t-1) - penl(t-1));
+                + (1 - port_ef.au_en_rho)*((enstar(t) - enstar(t-1)) + port_ef.au_en_omega*(psl(t) - psl(t-1)) - Bq(t)) ...
+                + port_ef.au_en_ecm*(enstar_g(t-1) - penl(t-1));
         penl(t) = penl(t-1) + (pien(t) - Bq(t)) + port_pib.au_piss_au;
         pifd(t) = Bq(t) + port_ef.au_food_rho*(pifd(t-1) - Bq(t)) ...
                 + (1 - port_ef.au_food_rho)*((fdstar(t) - fdstar(t-1)) - Bq(t)) ...
-                + port_ef.au_food_ecm*(fdstar(t-1) - pfdl(t-1));
+                + port_ef.au_food_ecm*(fdstar_g(t-1) - pfdl(t-1));
         pfdl(t) = pfdl(t-1) + (pifd(t) - Bq(t)) + port_pib.au_piss_au;
     else
         pien(t) = pien(t-1); penl(t) = penl(t-1);
@@ -1164,12 +1168,12 @@ ef3 = nan(4, numel(Bq));
 for t = 2:numel(Bq)
     if finef(t) && finef(t-1) && isfinite(pien(t)) && isfinite(pien(t-1))
         ef3(1,t) = pien(t) - ( Bq(t) + port_ef.au_en_rho*(pien(t-1) - Bq(t)) ...
-                 + (1 - port_ef.au_en_rho)*((enstar(t) - enstar(t-1)) - Bq(t)) ...
-                 + port_ef.au_en_ecm*(enstar(t-1) - penl(t-1)) );
+                 + (1 - port_ef.au_en_rho)*((enstar(t) - enstar(t-1)) + port_ef.au_en_omega*(psl(t) - psl(t-1)) - Bq(t)) ...
+                 + port_ef.au_en_ecm*(enstar_g(t-1) - penl(t-1)) );
         ef3(2,t) = penl(t) - (penl(t-1) + (pien(t) - Bq(t)) + port_pib.au_piss_au);
         ef3(3,t) = pifd(t) - ( Bq(t) + port_ef.au_food_rho*(pifd(t-1) - Bq(t)) ...
                  + (1 - port_ef.au_food_rho)*((fdstar(t) - fdstar(t-1)) - Bq(t)) ...
-                 + port_ef.au_food_ecm*(fdstar(t-1) - pfdl(t-1)) );
+                 + port_ef.au_food_ecm*(fdstar_g(t-1) - pfdl(t-1)) );
         ef3(4,t) = pfdl(t) - (pfdl(t-1) + (pifd(t) - Bq(t)) + port_pib.au_piss_au);
     end
 end
@@ -1179,7 +1183,7 @@ assert(isempty(ef3v) || max(abs(ef3v)) < 1e-10, ...
      'NaN the non-evaluable region rather than carrying a value forward.'], max(abs(ef3v)));
 % ⭐⭐ CONTROL EF-C4 -- THE BASE CONTROL. Each ECM disequilibrium is EXACTLY 0 at launch; on a
 % wrong base this is O(1-100), which is battery PHB1's abort.
-ef4a = enstar(i0ef) - penl(i0ef); ef4b = fdstar(i0ef) - pfdl(i0ef);
+ef4a = enstar_g(i0ef) - penl(i0ef); ef4b = fdstar_g(i0ef) - pfdl(i0ef);
 assert(abs(ef4a) < 1e-10 && abs(ef4b) < 1e-10, ...
     ['prices STAGE 2 (EF-C4): a launch-date ECM disequilibrium is not 0 (en %.6e, food %.6e). ' ...
      'The level and its target are on DIFFERENT bases and the leg injects a constant.'], ef4a, ef4b);
@@ -1221,6 +1225,7 @@ end
 % [X-star] au_pac.mod:3075 on the family's launch-based levels -- the FOOD star's own shape (EF-C2b);
 % NaN where any input is (§8.4).
 pxstar = pqnml + (1 - port_px.au_px_wva)*(oilaud - pqcyc);
+pxstar_g = pxstar - psl;   % ROW PC0-prime (register 1.-564): the EC gap in ACTUAL levels (target minus its S weight, the level net); the stored star is unchanged
 % the pi_x law and its LEVEL accumulator (au_pac.mod:3081, :3078), ONE recursion; the mask is the set
 % of quarters where EVERY input is evaluable, INCLUDING the oil level's own lag (the b_sr_px leg reads
 % its first difference) -- the whole series, not the region a loop wrote (§6).
@@ -1230,12 +1235,12 @@ i0x  = find(finx, 1);
 assert(~isempty(i0x) && i0x >= i0n, 'prices ROW 2.4a: the pi_x launch (%d) precedes the composite''s (%d)', i0x, i0n);
 wbar_x = 1 - port_px.au_rho_px - port_px.au_alpha_px;
 pix  = nan(size(Bq)); pix(1:i0x)  = Bq(i0x);          % a PERCENT rate with SS = pibar: seeds at AU_PIBAR
-pxl  = nan(size(Bq)); pxl(1:i0x)  = pxstar(i0x);      % ECM-ZERO-AT-LAUNCH (§8.3), NOT launch-zero
+pxl  = nan(size(Bq)); pxl(1:i0x)  = pxstar_g(i0x);      % ECM-ZERO-AT-LAUNCH (§8.3), NOT launch-zero
 pix0 = pix;                                            % the no-ECM twin, for 2.4a-C4
 necm_x = 0;
 for t = i0x+1:numel(Bq)
     if finx(t)
-        gap = pxstar(t-1) - pxl(t-1);
+        gap = pxstar_g(t-1) - pxl(t-1);
         if ~isfinite(gap), gap = 0; necm_x = necm_x + 1; end
         doil = oilaud(t) - oilaud(t-1);
         pix(t)  = port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Bq(t) ...
@@ -1248,9 +1253,9 @@ for t = i0x+1:numel(Bq)
 end
 pix(~finx) = NaN; pxl(~finx) = NaN; pix0(~finx) = NaN; pxstar(~isfinite(pxstar)) = NaN;   % §8.4: never a carried value
 % ⭐ CONTROL 2.4a-C3 -- the ECM gap is EXACTLY 0 at launch and MOVES afterwards.
-assert(abs(pxstar(i0x) - pxl(i0x)) < 1e-12 && necm_x == 0, ...
-    'prices ROW 2.4a (C3): the X ECM gap is %.3e at launch (non-finite in %d quarters)', abs(pxstar(i0x) - pxl(i0x)), necm_x);
-gap_x = pxstar(finx) - pxl(finx);
+assert(abs(pxstar_g(i0x) - pxl(i0x)) < 1e-12 && necm_x == 0, ...
+    'prices ROW 2.4a (C3): the X ECM gap is %.3e at launch (non-finite in %d quarters)', abs(pxstar_g(i0x) - pxl(i0x)), necm_x);
+gap_x = pxstar_g(finx) - pxl(finx);
 assert(max(gap_x) - min(gap_x) > 1e-8, 'prices ROW 2.4a (C3): the X ECM gap does not move (range %.3e)', max(gap_x) - min(gap_x));
 % ⭐ CONTROL 2.4a-C4 -- the ECM leg BITES: with it and without it differ.
 ecm_bite_x = max(abs(pix(finx) - pix0(finx)));
@@ -1260,7 +1265,7 @@ chk_x1 = nan(size(Bq)); chk_x2 = nan(size(Bq)); chk_x3 = nan(size(Bq));
 for t = i0x+1:numel(Bq)
     if finx(t) && finx(t-1)
         chk_x1(t) = pix(t) - (port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Bq(t) ...
-                    + port_px.au_b_sr_px*(oilaud(t) - oilaud(t-1)) + port_px.au_b_ecm_px*(pxstar(t-1) - pxl(t-1)));
+                    + port_px.au_b_sr_px*(oilaud(t) - oilaud(t-1)) + port_px.au_b_ecm_px*(pxstar_g(t-1) - pxl(t-1)));
         chk_x2(t) = pxl(t) - (pxl(t-1) + (pix(t) - Bq(t)) + port_pib.au_piss_au);
     end
     if isfinite(pxstar(t))
@@ -1326,7 +1331,7 @@ for t = i0c+1:numel(Bq)
     end
     if finm(t) && finm(t-1) && isfinite(pibstar(t-1))
         chk_a4(t) = pib(t) - (port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) ...
-                    + w_bar*Bq(t) + port_pib.au_b_ecm_pib*(pibstar(t-1) - pibl(t-1)));
+                    + w_bar*Bq(t) + port_pib.au_b_ecm_pib*(pibstar_g(t-1) - pibl(t-1)));
     end
 end
 for a6 = {{chk_a1,'AU_PQ_NM_CYC'}, {chk_a2,'AU_P_QNM_L'}, {chk_a3,'AU_P_IB_STAR_L'}, {chk_a4,'AU_PI_IB'}}
@@ -1655,7 +1660,7 @@ dbase.AU_P_C_L = dseries(pcl, dbase.dates(1), 'AU_P_C_L');
 % ⭐ ROW N3.3 (register §1.-494): the CPI-LEVEL EC leg is in the MODEL but the AU_PI_C HISTORY above is the twin's law WITHOUT it (so every
 % series and every estimate downstream is byte-identical). History therefore carries the leg in res_AU_PI_C, exactly:
 % res(t) = -au_b_ecm_pc*(gap(t-1) - lvl0). WITHOUT THIS the pilot gate's WALL 1 (replication) fails at 8.9e-02 -- measured on the first build.
-pcgap_n33 = (1 - port_pc.au_pc_omega)*pqnml + port_pc.au_pc_omega*pml - pcl;
+pcgap_n33 = (1 - port_pc.au_pc_omega)*pqnml + port_pc.au_pc_omega*pml - pcl - (1 - port_pc.au_pc_omega)*psl;   % ROW PC0-prime (register 1.-564): the EC gap in ACTUAL levels (target minus its S weight, the level net); the stored star is unchanged
 k_n33 = find(isfinite(pcgap_n33), 1, 'last');
 assert(~isempty(k_n33), 'prices ROW N3.3: the CPI level gap is nowhere finite');
 pclvl0_n33 = pcgap_n33(k_n33);

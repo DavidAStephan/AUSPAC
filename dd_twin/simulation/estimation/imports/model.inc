@@ -11,10 +11,10 @@ AU_IAD_L = w_iad_c*log(AU_HH_COR)+w_iad_ibnm*log(AU_IB_NM)+w_iad_ibm*log(AU_IB_M
 AU_IAD_E_L = log(AU_HH_COR)*w_iad_e_c+log(AU_IB_NM)*w_iad_e_ibnm+log(AU_IB_M)*w_iad_e_ibm+log(AU_IH)*w_iad_e_ih+log(AU_G)*w_iad_e_g+log(AU_X)*w_iad_e_x+log(AU_IG)*w_iad_e_ig+res_AU_IAD_E_L;
 
 [name='AU_RPM_NE_GAP']
-AU_RPM_NE_GAP = (AU_P_M_NE_L-AU_P_QNM_L)/100;
+AU_RPM_NE_GAP = (AU_P_M_NE_L+AU_P_STAR_L-AU_P_QNM_L)/100;
 
 [name='AU_RPM_E_GAP']
-AU_RPM_E_GAP = (AU_P_M_E_L-AU_P_QNM_L)/100;
+AU_RPM_E_GAP = (AU_P_STAR_L+AU_P_M_E_L-AU_P_QNM_L)/100;
 
 [name='AU_PI_M']
 AU_PI_M = au_wm_ne*AU_PI_M_NE+au_wm_e*AU_PI_M_E;

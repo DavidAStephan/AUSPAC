@@ -14,6 +14,7 @@ varexo
 	AU_P_M_E_L
 	AU_P_M_NE_L
 	AU_P_QNM_L
+	AU_P_STAR_L
 	AU_RPM_E_GAP
 	AU_RPM_NE_GAP
 	AU_X

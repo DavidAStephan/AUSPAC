@@ -19,8 +19,8 @@ rng(20260820, 'twister');
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_M_tmp = log(dbase.AU_M);
 % ⭐ ROW 3.5m: the two relative import prices' HISTORY, from prices.m's levels (pilot 7c), BEFORE dyn_ols reads the target.
-dbase.AU_RPM_NE_GAP = dseries((dbase.AU_P_M_NE_L.data - dbase.AU_P_QNM_L.data)/100, dbase.dates(1), 'AU_RPM_NE_GAP');
-dbase.AU_RPM_E_GAP  = dseries((dbase.AU_P_M_E_L.data  - dbase.AU_P_QNM_L.data)/100, dbase.dates(1), 'AU_RPM_E_GAP');
+dbase.AU_RPM_NE_GAP = dseries((dbase.AU_P_M_NE_L.data + dbase.AU_P_STAR_L.data - dbase.AU_P_QNM_L.data)/100, dbase.dates(1), 'AU_RPM_NE_GAP');   % ROW PC0-prime (register 1.-564)
+dbase.AU_RPM_E_GAP  = dseries((dbase.AU_P_M_E_L.data  + dbase.AU_P_STAR_L.data - dbase.AU_P_QNM_L.data)/100, dbase.dates(1), 'AU_RPM_E_GAP');
 assert(sum(isfinite(dbase.AU_RPM_NE_GAP.data)) > 40 && sum(isfinite(dbase.AU_RPM_E_GAP.data)) > 40, ...
        'imports ROW 3.5m: the relative import price histories are empty -- the target would be fitted on nothing');
 

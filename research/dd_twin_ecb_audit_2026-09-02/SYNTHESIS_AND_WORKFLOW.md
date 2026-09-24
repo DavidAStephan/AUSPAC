@@ -1270,3 +1270,16 @@ Named here so Check O S1 resolves the row ids; nothing above is edited: **CPI1**
 After RW1c, the no-shock u-gap hump was traced to the real wage's launch state; re-basing it moved the hump rather than removing it, so
 the row was reverted and the hump attributed to the model's wage-price dynamics from the launch data.
 Named here so Check O S1 resolves the row id; nothing above is edited: **EMP1**.
+
+## ADDENDUM A37 (2026-09-24) — ROWS IG7a, PC0 AND PC1: HOUSEHOLD INCOME AT CONSUMPTION PRICES, AND THE PRICE BLOCK ON ACTUAL LEVELS (register §1.-563 … §1.-567)
+
+IG7a (household labour income from the income account, deflated by the consumption deflator — the principal's ruling §1.-557(3)) was
+killed at Tier 0. The failure was a price-block convention seam, not the income flow: `AU_P_QNM_L` is an actual level, while the other
+price levels are net of the anchor. PC0 makes the price block's eleven mixed comparisons use actual levels.
+- It was reverted twice and then landed on L128C under the principal's rulings R83 and R85.
+  - R83 pins 17 `LR3/eps_pibar_au` slow-mode rows OPEN.
+  - R85 reads wall E2a's inflation sign over the impact phase.
+- PC1 (a consumption-price launch rebase) was measured and found to have no object. The no-shock rise is import prices catching up, which
+  the principal ruled economics (R84).
+
+Named here so Check O S1 resolves the row ids; nothing above is edited: **IG7a**, **PC0**, **PC1**.

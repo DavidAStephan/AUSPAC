@@ -547,3 +547,51 @@ R81's form, and re-land IG5 (the market employment host). **The measurement (L12
   the kill on these TWO cells only; it may not be cited for any other cell, and a future D0 kill is a kill.
 - The LR4 row's owner is set to Phase N2 by hand (the instrument's default for LR4 is Phase N3); the ground is the mode, not the wall.
 - **Reverting IG5** is `git revert` of its landing commit, then the pilot and the calibration.
+
+# v20 — 2026-09-24, R83 + R85: PC0′'s LANDING — THE `LR3/eps_pibar_au` SLOW-MODE ROWS PINNED OPEN, AND WALL E2a READS INFLATION OVER THE IMPACT PHASE (register §1.-565, §1.-566, §1.-567) — THE PRINCIPAL'S RULING
+
+## R83 — the 17 `LR3/eps_pibar_au` rows L128A/L128B found NEW are pinned OPEN, owner Phase N2; they are not scored as ROW PC0′'s D0 kill
+PRINCIPAL RULINGS, 2026-09-24: "ok implement what your recommend" (on §1.-565) and "implement as you recommend" (on §1.-566). Pin the rows OPEN with owner Phase N2 in
+R81/R82's form, and re-land PC0′ (the price block compares ACTUAL levels, `X_L + AU_P_STAR_L`, in its 11 mixed readers).
+
+**The cells** (all on the one arm `LR3/eps_pibar_au`, a temporary anchor shock):
+
+| regime | objects |
+|---|---|
+| R0 | AU_G, AU_HH_COR, AU_Q_NMK_L |
+| MCE | AU_G, AU_HH_COR, AU_IG, AU_Q_NMK_L, AU_YER |
+| HY | AU_G, AU_HH_COR, AU_IG, AU_K, AU_KB_NM, AU_Q_NMK_L, AU_YER, AU_YSTAR_L, K_over_YSTAR |
+
+**The measurement** (L128A, re-measured on L128B and on the landing battery L128C, at the same model hash):
+- **The same cells were displaced in the RECORD, larger and opposite-signed, and were accepted there as R75 CONVERGING.** HY at Q200,
+  record → PC0′:
+
+  | object | record | PC0′ |
+  |---|---|---|
+  | K | +0.152 | −0.066 |
+  | KB_NM | +0.289 | −0.128 |
+  | HH_COR | +0.070 | −0.030 |
+  | YER | +0.051 | −0.019 |
+
+- **Under PC0′ the Phase-N2 slow mode peaks late**, near Q160 (HH_COR HY +0.003 / −0.049 / −0.030 at Q100/Q160/Q200). R75's
+  monotone-halving test therefore fails, although every magnitude is smaller.
+- **The price side behaves as designed on this arm:** `AU_P_STAR_L` shifts +3.62 permanently, the actual VA deflator does not move, and
+  every actual relative price is within 0.01 by Q200.
+
+**The GROUND:** a pre-existing slow mode re-phased by a row that heals 6 pinned-OPEN cells, including both of R82's (LR3 HY RER; LR3 MCE
+NFA_GDP, X, Y_GAP, RER; LR4 MCE RER). It also makes LR4 exact on the price and real sides, and removes an unbounded LR4 drift in
+`AU_I10Y_GAP` (+438 at Q200 in the record).
+
+- ⛔ **STATED PLAINLY:** under v6 each is a D0 KILL, and neither R81 nor R82 covers them. R83 substitutes pinned OPEN rows for the kill on
+  these cells only; it may not be cited for any other cell, and a future D0 kill is a kill.
+- **Reverting PC0′** is `git revert` of its landing commit, then the pilot and the calibration.
+
+## R85 — wall E2a (`pf_e2_e3.m`) reads CPI inflation's sign over the IMPACT phase Q1–12; GDP stays on Q1–40
+PRINCIPAL RULING, 2026-09-24: "implement as you recommend", on the recommendation of §1.-566.
+- **Why:** the wall tests the DIRECTION of the response to a tightening. Under PC0′ the one failing cell (twin-R0, E2) turns from
+  −0.0176 @Q4 to +0.0176 @Q23 over Q1–40. The late positive overshoot is the price-level catch-up that makes relative prices neutral, not
+  the response's direction. The single-shock response (−0.0155 @Q4) and every other cell were unchanged.
+- **What changes:** only the window over which the INFLATION sign is read. GDP's sign, the E2b magnitude wall and E3a–c are untouched.
+  The Q1–40 extremum is still printed on every run (the "R85 disclosure" line), so a sign change there stays visible.
+- ⛔ **This is a re-read of a correctness wall after a result, taken by the principal, not by the session.** It may not be cited to
+  re-window any other wall.

@@ -204,6 +204,7 @@ res_AU_S_BBB
 // ⛔ THIS IS WHY THE BLOCK RUNS AT PILOT 7c-ii, AFTER PRICES: dyn_ols parses the .mod (trap 17).
 AU_P_IB_L
 AU_P_QNM_L
+AU_P_STAR_L   // ROW PC0-prime (register 1.-564): AU_RP_K compares ACTUAL levels
 AU_TAU_CIT_GAP
 // ---- LADDER ROW 3.2b: AU_PV_I_UIP's eleven BELIEF slots read production's insulated belief states
 // AU_BS_* (endogenous in the joint model, cherrypicked from consumption.mod) -- declared here as
@@ -776,7 +777,8 @@ model;
   // carried as the NAMED constant au_rpk_launch (a constant, no economics -- the AU_Q_GAP / au_q_gap_launch
   // P57 idiom; cg_k, which reads the CHANGE, is untouched). financial.m asserts the offset's algebra (C3).
   [name='AU_RP_K']
-  AU_RP_K = AU_P_IB_L - AU_P_QNM_L - au_rpk_launch;
+  // ROW PC0-prime (register 1.-564): (P_IB + S) - P_QNM, both ACTUAL
+  AU_RP_K = AU_P_IB_L + AU_P_STAR_L - AU_P_QNM_L - au_rpk_launch;
 
   // ⭑⭑⭑ LADDER ROW 2.4c (2026-09-04, PREREG_2_4C_CG_K.md): au_pac.mod:2780, PORT, residual-free.
   // ⛔ NO UNIT BRIDGE AND THAT IS THE POINT: AU_RP_K is PERCENT, so its smoothed change is PERCENT/q

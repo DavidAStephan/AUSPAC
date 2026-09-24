@@ -43,12 +43,13 @@ h24b_sbar_hoist = dbase.AU_S_BAR.data;      % captured BEFORE the rebuild below 
 % production's steady state is the raw difference MINUS its launch value, carried as the NAMED re-centring constant
 % au_rpk_launch (the AU_Q_GAP / au_q_gap_launch idiom, P57 class: a constant, no economics; cg_k reads the CHANGE
 % and is untouched). The offset's ALGEBRA is asserted below (C3), so a base change in either level fails loudly.
-h24b_raw = dbase.AU_P_IB_L.data - dbase.AU_P_QNM_L.data;
-for h24b_nm = {'AU_P_IB_STAR_L', 'AU_P_M_L'}
+h24b_raw = dbase.AU_P_IB_L.data + dbase.AU_P_STAR_L.data - dbase.AU_P_QNM_L.data;   % ROW PC0-prime (register 1.-564): ACTUAL levels
+for h24b_nm = {'AU_P_IB_STAR_L', 'AU_P_M_L', 'AU_P_STAR_L'}
     assert(any(strcmp(dbase.name, h24b_nm{1})), 'financial ROW 2.4b: %s is not on the dbase (prices must have run)', h24b_nm{1});
 end
 h24b_i0 = find(isfinite(dbase.AU_P_IB_STAR_L.data), 1, 'first');        % the family's launch quarter i0n
-assert(~isempty(h24b_i0) && abs(dbase.AU_P_IB_L.data(h24b_i0) - dbase.AU_P_IB_STAR_L.data(h24b_i0)) < 1e-12, ...
+h24b_wq = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json'))); h24b_wq = h24b_wq.param(find(strcmp({h24b_wq.param.name}, 'omega_pib'), 1)).value;   % ROW PC0-prime (register 1.-564): the EC gap is in ACTUAL levels
+assert(~isempty(h24b_i0) && abs(dbase.AU_P_IB_L.data(h24b_i0) - (dbase.AU_P_IB_STAR_L.data(h24b_i0) - h24b_wq*dbase.AU_P_STAR_L.data(h24b_i0))) < 1e-12, ...
     'financial ROW 2.4b: AU_P_IB_L is not ECM-zero at the family launch (prices A-C2, read from this side)');
 h24b_off = h24b_raw(h24b_i0);
 h24b_rpk = h24b_raw - h24b_off;
@@ -99,7 +100,7 @@ assert(isequal(char(rangeOLS(1)), '1995Q1') && isequal(char(rangeOLS(end)), '202
 % (omega_pib READ from model_object.json), and the re-centred series is 0 there = production's SS rp_k = 0.
 h24b_PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
 h24b_omega = h24b_PJ.param(find(strcmp({h24b_PJ.param.name}, 'omega_pib'), 1)).value;
-h24b_off_alg = -(1 - h24b_omega) * (dbase.AU_P_QNM_L.data(h24b_i0) - dbase.AU_P_M_L.data(h24b_i0));
+h24b_off_alg = -(1 - h24b_omega) * (dbase.AU_P_QNM_L.data(h24b_i0) - dbase.AU_P_M_L.data(h24b_i0) - dbase.AU_P_STAR_L.data(h24b_i0));   % ROW PC0-prime (register 1.-564)
 assert(abs(h24b_off - h24b_off_alg) < 1e-10, ...
     'ROW 2.4b (C3): the launch offset %.6e is not -(1-omega_pib)*(AU_P_QNM_L - AU_P_M_L)(i0n) = %.6e -- a level changed base (§8.2/§8.3)', ...
     h24b_off, h24b_off_alg);
