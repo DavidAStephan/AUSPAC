@@ -83,3 +83,32 @@ B1–B5; a guard failing for a reason not named here.
 - **Next design, for the principal:** mining profits against the mining CAPACITY TREND (`AU_QM_TREND`) instead of the capital stock. That
   removes the stock feedback and keeps the commodity and monetary channels. Or accept the slow mode with W2 and the D0 row pinned (an
   R83-style ruling on a correctness wall).
+
+## ⚖ ROW IG7b2 (the principal: "implement your decisions", 2026-09-25; register §1.-574) — PRE-REGISTERED BEFORE THE BUILD
+- **The cash flow becomes UNIT PROFIT:** `AU_CF_M = log(AU_GOS_M) − log(AU_Q_M) − (AU_P_IB_L + AU_P_STAR_L + AU_PADJ_IB)/100`, mining gross operating
+  surplus per unit of mining output at investment-goods prices.
+- **Why not the capacity trend (§1.-573's suggestion):** `AU_QM_TREND` is exogenous. Under LR2 (efficiency +1 %) mining GOS scales up while the
+  trend does not, so the cash flow would rise permanently and fail B4 by construction. Unit profit is scale-free (LR1/LR2 neutral), has no
+  capital denominator (no slow stock feedback), and with PM0 is nominally homogeneous (LR4). It keeps the commodity channel (the mining VA
+  price) and the wage channel (the profit margin).
+- **Unchanged:** `AU_CF_IBM_GAP = (1 − s_rent)·AU_CF_M + AU_CFADJ` (the history stays the proxy); PM0 built with it.
+- **Bars:** B1–B5 as above, and additionally **B6** — the landing battery shows no PF W2 failure and no new D0 row: the two kills of L133A, read
+  explicitly.
+
+### ⛔ IG7b2 (unit profit) + PM0 on L134A: KILLED, REVERTED (patch `evidence/ig7b2_reverted_L134A/`) — IG7b CLOSES NEGATIVE (recommended)
+- **Tier 0** (`evidence/ig7b_t0_built_b2.txt`): all bars PASS.
+  - LR1/LR2 cash flow within 0.001 (mining investment scales +1 %); LR4 −0.00003; no drift.
+  - Monetary: mining investment −0.33 % @Q8.
+  - Commodity +10 % permanent: CF +6.86 long run (proxy +5.0), mining investment +13.7 % (record +9.95), through the mining VA price leverage.
+- **Mini:** 288/0/0.
+- **L134A:**
+  - **D0** 2 NEW: `LR3/eps_pibar_au/MCE/AU_KB_NM` −0.057 MOVING, `LR3/eps_pibar_au/R0/AU_YER` −0.011 MOVING.
+  - **D5:** PF **W2** (`PE_MCE_AU_IB_M` ratio 1.6e-2 vs 1e-2) and **W3e** (the IB_NM and N_MKT expectation drifts) NEW.
+  - **D2′:** 1 implausible, R0 `eps_tot_perm/policy_rate` +0.41 pp, 3.4× the far edge (the stronger commodity channel).
+  - D3 REGAINED R0 `eps_tot_perm/dwelling_investment`.
+- **Conclusion:** removing the capital denominator did NOT remove W2. `[inferred]` The slow mode is mining investment responding to MONETARY
+  shocks at all, a channel production's commodity-only proxy does not have. The MCE mining expectation reverts too slowly for W2's late-window
+  test. Two specifications failed on the same wall.
+- **Recommendation:** close IG7b NEGATIVE; keep production's commodity-only cash-flow proxy. The alternative is an R83-style ruling pinning W2's
+  mining state and the slow rows.
+- **PM0 continues** with IG7c2: mining nominal VA feeds IG7c2's distributable base, so its LR4 homogeneity matters there.

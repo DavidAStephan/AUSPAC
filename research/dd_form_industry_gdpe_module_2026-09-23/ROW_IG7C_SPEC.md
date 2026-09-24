@@ -119,3 +119,16 @@ P1–P5; a guard failing for a reason not named here. Revert from the archived p
   - The saving weights `w_sav_L/T/P` are already ABS GDI shares (production's SA re-pin, 2026-07-10), so there is nothing to re-estimate
     there.
 - **Re-run** once IG7c's property flow lands.
+
+## ⚖ ROW IG7c2 (the principal: "implement your decisions", 2026-09-25; register §1.-575) — PRE-REGISTERED BEFORE THE BUILD
+- **The base cannot reach zero.** Identities:
+  - `AU_VA_DIST = AU_VN_NM + AU_VN_AG + (1 − au_phi_fo)·AU_VN_M` — distributable nominal value added, strictly positive;
+  - `AU_SH_DIST = AU_GOS_DIST/AU_VA_DIST` — its profit share;
+  - `AU_PROPN = exp(AU_PROPADJ + (AU_SH_DIST − au_sh_dist0)/au_sh_dist0)·AU_VA_DIST`.
+- **To first order** this is IG7c's `PROPADJ·GOS_DIST`, since log(sh) ≈ log(sh0) + (sh − sh0)/sh0. It is strictly positive on any path, so
+  `log AU_PROP_HR` is always defined.
+- `au_sh_dist0` = the profit share at launch (READ, the identities TP). `AU_PROPADJ` is time-varying on history so `AU_PROPN` is the ABS series
+  there.
+- The rest is IG7c as built (the flow in `fiscal.mod`, the proxy's five parameters retired, R86's P3).
+- **Bars:** P1–P5 with R86's P3, and additionally **P6** — the landing battery's PF phase-2 (the HY 400-quarter drive-off reference) solves:
+  L132A's kill, read explicitly.

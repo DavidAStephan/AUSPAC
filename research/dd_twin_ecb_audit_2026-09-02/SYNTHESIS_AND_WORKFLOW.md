@@ -1302,3 +1302,6 @@ Named here so Check O S1 resolves the row id; nothing above is edited: **IG7b**.
 PM0 makes the mining value-added deflator nominally homogeneous (the prerequisite IG7b's first landing revealed). IG7e estimates the
 consumption income tilts on the new flows: nothing is significant on an ABS-based flow yet.
 Named here so Check O S1 resolves the row ids; nothing above is edited: **PM0**, **IG7e**.
+
+## ADDENDUM A41 (2026-09-25) — ROW IG7b2: UNIT PROFIT, KILLED ON L134A; IG7b RECOMMENDED CLOSED NEGATIVE (register §1.-574)
+IG7b's cash flow as mining GOS per unit of output at investment-goods prices (no capital denominator), built with PM0. Tier 0 and the mini pass; L134A kills on D0 (2 new slow rows), PF W2 (the MCE mining expectation, 1.6e-2 vs 1e-2) and W3e, and one D2′ implausible cell. Removing the capital feedback did not remove W2, so the slow mode is the monetary channel into mining investment itself, which production's commodity-only proxy does not have. Recommendation to the principal: keep the proxy (close IG7b negative); the alternative is an R83-style pin of W2's mining state. PM0 continues with IG7c2.
