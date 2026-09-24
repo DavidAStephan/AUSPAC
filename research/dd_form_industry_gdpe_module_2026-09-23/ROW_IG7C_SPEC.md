@@ -65,3 +65,16 @@ P1–P5; a guard failing for a reason not named here. Revert from the archived p
 - Market GVA (the demand residual) jumps +2.25 %, and market GOS +5.8 % (GOS is VA less COE, so leveraged).
 - The demand jumps are the demand targets' LAUNCH STATE: row BL1b (§1.-570) fixes it.
 - **IG7c is re-measured on the same bars once BL1b lands.**
+
+## ⛔ IG7c re-measured AFTER BL1b (L130B model): still KILLED on P3 (`evidence/ig7c_reverted_T0/ig7c_built_t0_after_BL1b.txt`), REVERTED again
+- **The no-shock property gap:** Q1 +4.28 → **+3.24 %**, but +6.80 @Q4, **+8.28 @Q20**, +7.87 @Q40, +6.85 @Q100, +6.38 @Q200. The
+  Q100 → Q200 drift is −0.47 against the 0.1 bar.
+- **Everything else holds:** P2, P4 (LR1/LR2/LR4 −0.019/−0.019/−0.004) and P5; the commodity channel +2.2 %.
+- **So the launch jump was only part of it.** `[inferred]` Distributable GOS inherits the no-shock path of MARKET PROFITS. Market GVA is the
+  demand residual and COE is wages × employment, so the profit share moves for decades and GOS (VA − COE) leverages it about 2.5×.
+- **For the principal (IG7c needs a design ruling, not a tolerance):**
+  - **(a)** a smoothed dividend payout (property income a Lintner-type partial adjustment toward the distributed share of GOS);
+  - **(b)** first make the market profit share's no-shock path stationary (a sector-layer row);
+  - **(c)** accept a level that converges slowly, with P3 re-set by you (P3 is a pre-registered bar, never widened here).
+
+  Patch archived; the design is otherwise sound (neutral, commodity channel live).

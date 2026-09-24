@@ -34,3 +34,31 @@ the commodity price, of which a share `1 − s_rent_m` accrues to reproducible c
 
 ## Kill clauses
 B1–B5; a guard failing for a reason not named here.
+
+## ⛔ IG7b: Tier 0 PASS, KILLED on the MINI (B5), REVERTED (patch `evidence/ig7b_reverted_mini/`, 2026-09-25)
+- **Control (the record, `evidence/ig7b_t0_control.txt`):**
+  - the proxy is flat on the no-shock path;
+  - permanent commodity +10 % → CF +5.0, mining investment +9.95 %;
+  - no monetary or LR response.
+- **Built Tier 0 (`evidence/ig7b_t0_built.txt`):**
+
+  | bar | result |
+  |---|---|
+  | B2 | PASS (13 passes; inflation Q4–Q8 2.33–2.48) |
+  | B3 | PASS (drift Q100 → Q200 +0.0012) |
+  | B4 | PASS (LR1/LR2/LR4 ΔCF at Q200 +0.000004 / +0.000004 / −0.0014) |
+
+  - **Commodity arm:** CF +5.46 on impact (the proxy took 20 q); mining investment +7.1 % @Q4, LR +9.1 % (the capital feedback).
+  - **New:** a monetary channel (mining investment −0.33 % @Q8).
+  - **The no-shock baseline shifts:** CF about +0.055 above launch; YUP −0.0051 → −0.0163 (then −0.0178 after the calibration); no-shock u-gap
+    peak 0.87 → 0.94.
+- **Mini: FAIL**
+  - HY `eps_pibar_perm` (LR4): `AU_KB_NM` +0.245 (MOVING), `AU_HH_COR` +0.051, against tol 0.05.
+- **Cause, measured (`evidence/ig7b_lr4_decomp.txt`, R0, LR4 at Q200):**
+  - mining nominal VA +48.85 = volume −0.12 + `AU_P_QM_L` −1.03 + `AU_PTREND_L` **+50.00** (the TARGET cumulation);
+  - the actual domestic price level +49.33 (VA deflator and investment deflator alike);
+  - mining's price level sits 0.36 % below the actual level, so the mining profit rate falls 0.27 % permanently, and HY amplifies it into
+    business capital and consumption.
+  - It is PC0′'s convention class, one level down: `AU_VN_M` values mining output on the target trend, not the actual price level.
+  - **Prerequisite:** mining nominal VA on the actual-price convention, a principal-level choice (the mining price's nominal anchor: the
+    domestic actual trend, or the exchange rate and foreign prices). Then IG7b is re-measured on the same bars.

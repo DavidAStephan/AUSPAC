@@ -1290,3 +1290,9 @@ IG7c (household property income as the distributed share of operating surplus) w
 was traced to each demand host reading its UNSHIFTED target at Q1. BL1b gives every rebased target a launch state that carries its
 add-factor, as the price target already did, and recomputes the auxiliaries.
 Named here so Check O S1 resolves the row ids; nothing above is edited: **IG7c**, **BL1b**.
+
+## ADDENDUM A39 (2026-09-25) — ROW IG7b: MINING CASH FLOW FROM MINING GOS (register §1.-571)
+
+The mining investment target's cash flow as the mining profit rate. It passed its own Tier 0 but failed the mini under a permanent
+inflation-target shift in HY: mining nominal VA is valued on the target trend, not the actual price level (PC0's class).
+Named here so Check O S1 resolves the row id; nothing above is edited: **IG7b**.
