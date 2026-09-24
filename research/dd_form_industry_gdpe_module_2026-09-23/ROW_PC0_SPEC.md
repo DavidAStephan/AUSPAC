@@ -89,3 +89,17 @@ Re-estimates moved slightly:
 
 **The IG5 precedent (§1.-553 → R82):** that build was reverted on new Phase-N2 slow-mode rows, archived, and re-landed once the principal
 pinned those rows OPEN. Revert: `git checkout -- dd_twin`, pilot re-run, model md5 re-verified 4d65f8f3952978aa62d41b41725700c0.
+
+## ⛔ CORRECTION and SECOND REVERT (2026-09-24, L128B): L128A ALSO FAILED D4/D5, which §1.-565 did not report
+- **The re-landing under R83** (the principal: "ok implement what your recommend") was rebuilt and re-run as **L128B**, at the same model
+  hash. D0 is identical: the 17 `LR3/eps_pibar_au` rows, the 6 cells HEALED.
+- **But L128B, and L128A before it, also carry D4 anticipation FAIL (KILL) and D5 FAIL (KILL):** the `pf_e2_e3` wall **E2a** ("GDP and CPI
+  inflation FALL in SR, TR and E2, both regimes") is false. The §1.-565 adjudication read D0 and D1 only, and so stated the kill
+  incompletely; R83 was drafted on that incomplete reading.
+- **The cell:** twin-R0, experiment E2 (both rate shocks). The CPI-inflation extremum over Q1–40 flips from **−0.0176 @Q4** (record) to
+  **+0.0176 @Q23** (PC0′): a late positive overshoot now matches the initial fall.
+  - The single-shock R0 response is unchanged (−0.015455 @Q4; wall P8 passes), and PF E2 and every other E2/E3 cell hold.
+  - `[inferred]` The overshoot is PC0′'s neutrality at work: the tightening lowers CPI relative to the VA deflator, which the record left
+    permanently lower and PC0′ brings back, a small late catch-up in inflation.
+- **Verdict:** a correctness wall the ruling does not cover ⇒ REVERTED again. The tree is back on the record, md5 4d65f8f39529; L128B's
+  scoreboard and `pf_e2_e3` report are archived. R83 is NOT written into STANDING_CLAUSES.

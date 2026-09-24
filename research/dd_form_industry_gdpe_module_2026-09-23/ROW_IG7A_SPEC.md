@@ -248,3 +248,29 @@ No-shock, change since launch at Q200, decomposed on `AU_PI_C`'s own law:
 - **(b)** a launch artefact of the law-generated import-price history, to be rebased under the RW1c doctrine.
 
 That is a principal decision. A bar is never re-set after seeing a result without that ruling.
+
+## ⚖ IG7a ON PC0′ — RE-SPECIFIED UNDER THE PRINCIPAL'S RULINGS (2026-09-24, "ok implement what your recommend"), PRE-REGISTERED BEFORE THE BUILD
+**Rulings taken (register §1.-566/§1.-567):**
+- **R83:** PC0′ re-lands with the `LR3/eps_pibar_au` slow-mode rows pinned OPEN to Phase N2.
+- **R84:** the import-price catch-up in the no-shock baseline is ECONOMICS, not an artefact. Import prices close a +1.69 % gap to their
+  commodity-in-AUD target, so real consumption wages fall with them. **P3's level bar (0.5 %) is therefore re-set by the principal to a
+  DRIFT bar**; the level is reported with its attribution.
+
+**The build** (`apply_IG7A.py`, on the landed PC0′) is the design above:
+- **IG7a-D:** `AU_PADJ_C` time-varying on history, so the consumption deflator equals the ABS HFCE IPD there.
+- **IG7a-1:** `AU_HH_DIR = COE / consumption deflator`; `AU_WB_L` netted by `AU_NSTAR_L + AU_PROD_LAB` (written through PROD_LAB's identity so
+  pilot step 3 has every input).
+- **IG7a-2:** `AU_WT_H_REAL_GAP = AU_WB_L + PAYG leg`; the three proxy parameters retire; coverage row `wt_H_real_gap` PORT → DDFORM, ratchet
+  158 → 157.
+
+**Bars:**
+- **P1:** pilot ALL PASS (WALL 1: the new identity and the flow equal their histories).
+- **P2:** the calibration closes; no-shock inflation Q4–Q8 within 2.5 ± 0.5 %.
+- **P3′ (R84):** no-shock labour-income gap |WT_H(Q200) − WT_H(Q100)| < 0.1 % (no drift). The Q200 level is REPORTED with the
+  price/employment attribution. The PC1 T0 measured −1.34 % = −0.86 prices − 0.47 employment on the PC0′ model.
+- **P4:** |ΔWT_H at Q200| < 0.05 % on LR1, LR2 and LR4.
+- **P5:** |mean diff(AU_WB_L)| over Q21–Q200 < 1e-4.
+- **P6:** the mini holds its walls; the landing battery shows no new D0 failure (against the R83-repinned pin) and no lost D3 sign.
+- **Reported:** K6 on the new object; the monetary consumption extremum (D2′ with disclosure); history corr(flow, proxy).
+
+**Kill clauses:** P1–P6; a guard failing for a reason not named here.
