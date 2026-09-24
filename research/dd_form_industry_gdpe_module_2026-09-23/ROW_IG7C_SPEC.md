@@ -78,3 +78,44 @@ P1–P5; a guard failing for a reason not named here. Revert from the archived p
   - **(c)** accept a level that converges slowly, with P3 re-set by you (P3 is a pre-registered bar, never widened here).
 
   Patch archived; the design is otherwise sound (neutral, commodity channel live).
+
+## ⚖ R86 (the principal, 2026-09-25: "implement your recommended decisions") — option (c): P3 RE-SET, IG7c re-lands
+- **P3 was the session's own Tier-0 bar, not a gate wall.** The no-shock property-income level is a property of the baseline (the market
+  profit share's slow path).
+- **P3 is re-set by the principal** from "no drift (|Δ Q100 → Q200| < 0.1 %)" to "**no divergence**": the no-shock gap is returning toward its
+  launch value, |PROP(Q200)| < |PROP(Q100)|.
+- The level (+8.3 % @Q20, +6.4 % @Q200 after BL1b) is DISCLOSED.
+- P1, P2, P4 and P5 are unchanged; every landing-battery wall still decides.
+- Re-land: the archived patch, then pilot → Tier 0 → calibration → mini → landing battery.
+
+## ⛔ IG7c under R86: Tier 0 and mini PASS, KILLED on L132A D1, REVERTED a third time (`evidence/ig7c_reverted_T0/L132A*`)
+- **Tier 0 under the re-set P3:** P2, P3 (6.38 < 6.85), P4 and P5 all PASS. Calibration YUP −0.00812. Mini 288/0/0.
+- **L132A:**
+  - D0 21 standing, none new, and one more pinned cell HEALED (`LR3/eps_pibar_au/MCE/AU_IG`).
+  - D3 REGAINED R0 `eps_tot_perm/consumption_pct`.
+  - D2′, D4 and D5 PASS.
+  - **D1 KILL:** `pf_phase2` crashed.
+- **The crash:** the HY regime's 400-quarter drive-OFF reference solve (`pf_uref_twin`) failed, relres Inf with 262 of 400 columns solved.
+  The mini's 200-quarter runs passed.
+- **`[inferred]`** Property income is `log` of distributable GOS. Market GOS (VA − COE) is a leveraged residual, and on the drive-off
+  reference path at long horizons it can reach zero, where the log is undefined.
+- **Check V** also flagged `au_prop_launch` untagged: a hand act, moot after the revert.
+- **For the principal:** property income needs a base that cannot reach zero. Options:
+  - a share of market VALUE ADDED with a profit-share elasticity;
+  - a Lintner-smoothed payout on a strictly positive base.
+
+  Both are specification choices beyond R86.
+
+## ROW IG7e — the consumption income tilts estimated (Tier 0, diagnosis only; `ig7e_tilt_estimation.m`, `evidence/ig7e_tilt_estimation.txt`)
+- **Method:** the model of record's history host residual regressed on b0·(x_i(t−2) − YH(t−2)), 1997Q3–2025Q4 (T = 114), OLS with Newey-West(4)
+  standard errors. The three income gaps less their `w_sav`-weighted mean are exactly collinear, so the transfers tilt is dropped and only
+  two income net tilts plus wealth are identified.
+- **Results:** Δβ labour (the IG7a ABS flow) +0.82 (t 0.49); Δβ property +1.06 (t **2.57**); Δβ wealth −1.44 (t −1.59). R² 0.11.
+- **Verdict: nothing changes.**
+  - Labour is not significant, so the imposed family propensity `beta_cl` 0.5135 stands (doctrine: calibrate where unidentified, disclosed).
+  - Wealth is not significant.
+  - Property is significant, but it is estimated on the PROXY (IG7c is not landed). It would put `beta_cp` near 1.15, above the labour
+    propensity, which is implausible. It is not an estimate on ABS property income, so it is not applied.
+  - The saving weights `w_sav_L/T/P` are already ABS GDI shares (production's SA re-pin, 2026-07-10), so there is nothing to re-estimate
+    there.
+- **Re-run** once IG7c's property flow lands.

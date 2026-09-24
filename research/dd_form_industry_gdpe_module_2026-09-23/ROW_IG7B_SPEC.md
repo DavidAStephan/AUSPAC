@@ -62,3 +62,24 @@ B1–B5; a guard failing for a reason not named here.
   - It is PC0′'s convention class, one level down: `AU_VN_M` values mining output on the target trend, not the actual price level.
   - **Prerequisite:** mining nominal VA on the actual-price convention, a principal-level choice (the mining price's nominal anchor: the
     domestic actual trend, or the exchange rate and foreign prices). Then IG7b is re-measured on the same bars.
+
+## ⚖ Re-land with PM0 (the principal: "implement your recommended decisions", 2026-09-25) — built together, same bars
+- **Tier 0 (`evidence/ig7b_t0_built_pm0.txt`):** B2, B3, B4 and B5 PASS.
+- **LR4 at Q200:** ΔCF ×100 −0.0058 (IG7b alone −0.135); Δ mining investment −0.013 % (IG7b alone −0.27 %).
+- **Commodity arm:** CF +5.46 on impact, mining investment +9.13 % long run.
+- **Monetary arm:** mining investment −0.32 % @Q8.
+
+### ⛔ PM0 + IG7b on L133A: TWO KILLS, REVERTED (patch `evidence/ig7b_reverted_L133A/pm0_ig7b.patch`)
+- **Before the battery:** calibration YUP −0.0180; mini 288/0/0 (IG7b's earlier HY LR4 failure is gone: PM0 works).
+- **D0:** 1 NEW, `LR3/eps_pibar_au/MCE/AU_KB_NM` −0.075, MOVING (the R83 slow-mode family; R83 pinned the HY cell, not this MCE one). 2 cells
+  HEALED (`LR3/eps_pibar_au/MCE/AU_IG`, `AU_YER`).
+- **D5:** PF wall **W2** (MCE jumper reversion) NEW FAILURE on `PE_MCE_AU_IB_M`, late/peak ratio 1.375e-2 against the 1e-2 wall. In the record
+  that state was at 0: mining investment never responded to a monetary shock.
+- D1–D4 PASS; D3 15 standing, 0 lost. Check Z 49 → 56 (a disclosure ratchet).
+- **`[inferred]` Both kills are the new MINING CAPITAL FEEDBACK:**
+  - the profit rate has mining capital in its denominator;
+  - mining capital adjusts slowly;
+  - so the cash flow, and with it the MCE mining expectation and non-mining business capital through the joint, carries a slow mode.
+- **Next design, for the principal:** mining profits against the mining CAPACITY TREND (`AU_QM_TREND`) instead of the capital stock. That
+  removes the stock feedback and keeps the commodity and monetary channels. Or accept the slow mode with W2 and the D0 row pinned (an
+  R83-style ruling on a correctness wall).

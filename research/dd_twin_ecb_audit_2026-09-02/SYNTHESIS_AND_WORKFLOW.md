@@ -1296,3 +1296,9 @@ Named here so Check O S1 resolves the row ids; nothing above is edited: **IG7c**
 The mining investment target's cash flow as the mining profit rate. It passed its own Tier 0 but failed the mini under a permanent
 inflation-target shift in HY: mining nominal VA is valued on the target trend, not the actual price level (PC0's class).
 Named here so Check O S1 resolves the row id; nothing above is edited: **IG7b**.
+
+## ADDENDUM A40 (2026-09-25) — ROWS PM0 AND IG7e (register §1.-573)
+
+PM0 makes the mining value-added deflator nominally homogeneous (the prerequisite IG7b's first landing revealed). IG7e estimates the
+consumption income tilts on the new flows: nothing is significant on an ABS-based flow yet.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **PM0**, **IG7e**.

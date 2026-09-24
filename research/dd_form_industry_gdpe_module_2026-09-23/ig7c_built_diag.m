@@ -34,7 +34,7 @@ fprintf(fid, '  attribution: -(P_C - P_QNM) change %s\n', sprintf(' %+8.4f', -(r
 fprintf(fid, '  attribution: employment vs NSTAR     %s\n', sprintf(' %+8.4f', emp(Q) - empL));
 fprintf(fid, '  inflation ann Q1/Q2/Q4/Q5/Q6/Q8 %s | u-gap peak |%.4f| @Q%d\n', sprintf('%.2f ', inf([1 2 4 5 6 8])), mx, iq);
 dwb = diff(wb(20:200)); fprintf(fid, '  mean diff(AU_WB_L) Q21-Q200 %+.3e\n', mean(dwb));
-p2 = closed && all(abs(inf(4:8) - 2.5) <= 0.5); p3 = abs(100*(w(200) - w(100))) < 0.1; p5 = abs(mean(dwb)) < 1e-4; p4 = true;
+p2 = closed && all(abs(inf(4:8) - 2.5) <= 0.5); p3 = abs(w(200)) < abs(w(100)); p5 = abs(mean(dwb)) < 1e-4; p4 = true;   % R86: P3 re-set to no-divergence
 ARM = {'monetary 100 bp', {'res_AU_I_GAP', 'res_bs_i_gap'}, 0.25, 'temp'; 'LR2 efficiency +1 %', {'AU_EFF_L'}, 0.01, 'perm'; ...
        'LR1 population +1 %', {'AU_POP_L', 'AU_NSUP_L', 'AU_LSUP_L'}, 0.01, 'perm'; 'LR4 inflation target +1 pp', {'AU_PITAR_DEV'}, 0.25, 'perm'; 'commodity +10 % permanent', {'res_AU_PCOM_BAR'}, 0.10, 'temp'};
 for a = 1:size(ARM, 1)

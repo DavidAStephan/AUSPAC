@@ -1,0 +1,132 @@
+diff --git a/dd_twin/blocks/mining.m b/dd_twin/blocks/mining.m
+index 4d86786d..67c52080 100644
+--- a/dd_twin/blocks/mining.m
++++ b/dd_twin/blocks/mining.m
+@@ -154,6 +154,9 @@
+ % one here (trap 29's boundary; a `== 0` control would pass on a broken port).
+ l1_cf = (1 - pval('au_s_rent_m')) * dbase.AU_PCOM_L.data;
+ dbase.AU_CF_IBM_GAP = dseries(l1_cf, dbase.dates(1), 'AU_CF_IBM_GAP');
++% ROW IG7b (register 1.-571): placeholder histories for the two new reads, satisfying the new law EXACTLY (CF_M = PCOM_L, CFADJ = 0 gives the proxy);
++% build_sector_layer.m (pilot step 6z, after mining GOS exists) overwrites both with the true series, the law still holding.
++dbase.AU_CF_M = dseries(dbase.AU_PCOM_L.data, dbase.dates(1), 'AU_CF_M'); dbase.AU_CFADJ = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_CFADJ');
+ l1_cff = l1_cf(isfinite(l1_cf));
+ assert(std(l1_cff) > 1e-8, ...
+     'mining STEP L1: CONTROL -- AU_CF_IBM_GAP has no variation (std %.3e); the cash-flow leg is dead', std(l1_cff));
+diff --git a/dd_twin/blocks/mining.mod b/dd_twin/blocks/mining.mod
+index f00b4136..f3570cfd 100644
+--- a/dd_twin/blocks/mining.mod
++++ b/dd_twin/blocks/mining.mod
+@@ -82,6 +82,8 @@ AU_P_FUEL_USD_L
+ ;
+ 
+ varexo
++AU_CF_M    // ROW IG7b (register 1.-571): the mining profit rate (identities) and the cash-flow adjuster -- foreign reads
++AU_CFADJ
+ AU_ELS_L
+ res_AU_YHAT_US
+ res_AU_IB_M
+@@ -403,7 +405,10 @@ model;
+   // the companion matrix spans only MEMBER states, so a non-member regressor contributes nothing
+   // to the minted h-vector. mining.m control L1-C2 asserts the membership, on code lines only.
+   [name='AU_CF_IBM_GAP']
+-  AU_CF_IBM_GAP = (1 - au_s_rent_m)*AU_PCOM_L;
++  // ROW IG7b (register 1.-571): the cash flow is the mining PROFIT RATE (identities AU_CF_M: mining GOS at investment-goods prices over mining
++  // capital), of which the non-rent share accrues to reproducible capital. AU_CFADJ (time-varying on history) keeps the history the
++  // ported proxy (1 - s_rent)*AU_PCOM_L. Mining capital now feeds back through the profit rate, a departure from production.
++  AU_CF_IBM_GAP = (1 - au_s_rent_m)*AU_CF_M + AU_CFADJ;
+ 
+   // ⭐ M6 STAGE 8b TRANCHE 1: production's ln_K_m (au_pac.mod:2410),
+   //     ln_K_m = ln_K_m(-1) + dln_k_m + g_y
+diff --git a/dd_twin/blocks/prices.m b/dd_twin/blocks/prices.m
+index d0072752..097d17f1 100644
+--- a/dd_twin/blocks/prices.m
++++ b/dd_twin/blocks/prices.m
+@@ -984,7 +984,7 @@
+ % applied to my own guard: where the guard is right, FIX THE CONSTRUCTION.
+ finqm = isfinite(dpcom_f) & isfinite(eL) & isfinite(eps_id);
+ okqm  = false(size(Bq));
+-okqm(3:end) = finqm(3:end) & finqm(2:end-1) & isfinite(eL(1:end-2));
++okqm(3:end) = finqm(3:end) & finqm(2:end-1) & isfinite(eL(1:end-2)) & isfinite(pqcyc(3:end)) & isfinite(pqcyc(2:end-1));   % ROW PM0 (register 1.-573)
+ i1qm  = find(okqm, 1);                           % first quarter the LAW is evaluable
+ assert(~isempty(i1qm), ...
+     ['prices STAGE 1: AU_PI_Q_M is nowhere evaluable -- it needs AU_DPCOM, AU_E_L at t, t-1 ' ...
+@@ -997,7 +997,8 @@
+     if okqm(t)
+         piqm(t) = port_pqm.au_pqm_rho*piqm(t-1) ...
+                 + port_pqm.au_pqm_alpha0*(100*dpcom_f(t)   + eL(t)   - eL(t-1) + 100*eps_id(t)) ...
+-                + port_pqm.au_pqm_alpha1*(100*dpcom_f(t-1) + eL(t-1) - eL(t-2));
++                + port_pqm.au_pqm_alpha1*(100*dpcom_f(t-1) + eL(t-1) - eL(t-2)) ...
++                - (port_pqm.au_pqm_alpha0 + port_pqm.au_pqm_alpha1 - 1 + port_pqm.au_pqm_rho)*(pqcyc(t) - pqcyc(t-1));   % ROW PM0 (register 1.-573)
+         pqml(t) = pqml(t-1) + piqm(t);
+     else
+         piqm(t) = piqm(t-1); pqml(t) = pqml(t-1); nqm = nqm + 1;
+@@ -1018,7 +1019,8 @@
+     if isfinite(piqm(t)) && isfinite(piqm(t-1)) && okqm(t)
+         mq1(t) = piqm(t) - ( port_pqm.au_pqm_rho*piqm(t-1) ...
+                + port_pqm.au_pqm_alpha0*(100*dpcom_f(t)   + eL(t)   - eL(t-1) + 100*eps_id(t)) ...
+-               + port_pqm.au_pqm_alpha1*(100*dpcom_f(t-1) + eL(t-1) - eL(t-2)) );
++               + port_pqm.au_pqm_alpha1*(100*dpcom_f(t-1) + eL(t-1) - eL(t-2)) ...
++               - (port_pqm.au_pqm_alpha0 + port_pqm.au_pqm_alpha1 - 1 + port_pqm.au_pqm_rho)*(pqcyc(t) - pqcyc(t-1)) );   % ROW PM0 (register 1.-573)
+     end
+ end
+ mq1 = mq1(isfinite(mq1));
+diff --git a/dd_twin/blocks/prices.mod b/dd_twin/blocks/prices.mod
+index 740f6c53..4c85a433 100644
+--- a/dd_twin/blocks/prices.mod
++++ b/dd_twin/blocks/prices.mod
+@@ -1585,7 +1585,10 @@ model;
+   AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)
+             + au_pqm_alpha0*(100*AU_DPCOM     + AU_E_L     - AU_E_L(-1)
+                              + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1)))
+-            + au_pqm_alpha1*(100*AU_DPCOM(-1) + AU_E_L(-1) - AU_E_L(-2));
++            + au_pqm_alpha1*(100*AU_DPCOM(-1) + AU_E_L(-1) - AU_E_L(-2))
++  // ROW PM0 (register 1.-573): the domestic INPUT-COST leg, so a uniform nominal shift moves the mining VA deflator 1:1 (the FX leg's long-run
++  // pass-through is (a0 + a1)/(1 - rho) = 1.53, the commodity leverage, which must apply to the RELATIVE commodity price only)
++            - (au_pqm_alpha0 + au_pqm_alpha1 - 1 + au_pqm_rho)*(AU_PQ_NM_CYC - AU_PQ_NM_CYC(-1));
+ 
+   // au_pac.mod:2405 -- a pure accumulator, RESIDUAL-FREE, no anchor and no trending offset.
+   // ⛔ NOTE WHAT IS *ABSENT*: unlike AU_P_M_L / AU_P_IB_L / AU_P_M_NE_L this carries NO
+diff --git a/dd_twin/data/build_sector_layer.m b/dd_twin/data/build_sector_layer.m
+index 8f38f1d3..dabe1515 100644
+--- a/dd_twin/data/build_sector_layer.m
++++ b/dd_twin/data/build_sector_layer.m
+@@ -159,6 +159,14 @@
+ gm = VN(:, 1) - cm; gnm = VN(:, 2) - ck; gnk = VN(:, 3) - cn; gag = VN(:, 5) - ca;
+ dbase.AU_GOS_M = dseries(gm, d0, 'AU_GOS_M'); dbase.AU_GOS_NM = dseries(gnm, d0, 'AU_GOS_NM'); dbase.AU_GOS_NMK = dseries(gnk, d0, 'AU_GOS_NMK'); dbase.AU_GOS_AG = dseries(gag, d0, 'AU_GOS_AG');
+ gdpi = cm + cn + ca + ck + gm + gnm + gnk + VN(:, 4) + gag + tlsn; dbase.AU_GDPI_N = dseries(gdpi, d0, 'AU_GDPI_N');
++% ROW IG7b (register 1.-571): the mining profit rate and the cash-flow adjuster. AU_CFADJ is TIME-VARYING on history, so AU_CF_IBM_GAP's history stays the
++% ported proxy (1 - s_rent)*AU_PCOM_L that mining.m built; carried backward and forward, held at launch -- the projection's cash flow
++% moves with the profit rate from the proxy's launch level. s_rent READ (production's s_rent_m, as mining.m ports it).
++cfm = log(gm) - (g('AU_P_IB_L') + g('AU_P_STAR_L') + PA.IB)/100 - g('AU_KM_L'); dbase.AU_CF_M = dseries(cfm, d0, 'AU_CF_M');
++cfadj = g('AU_CF_IBM_GAP') - (1 - pprod('s_rent_m'))*cfm; f1c = find(isfinite(cfadj), 1); f2c = find(isfinite(cfadj), 1, 'last');
++assert(~isempty(f1c) && f2c - f1c > 60, 'build_sector_layer ROW IG7b: the cash-flow adjuster has too few finite quarters');
++cfadj(1:f1c-1) = cfadj(f1c); cfadj(f2c+1:end) = cfadj(f2c); dbase.AU_CFADJ = dseries(cfadj, d0, 'AU_CFADJ');
++fprintf('build_sector_layer ROW IG7b: AU_CF_M %s..%s, sd %.4f; AU_CFADJ held at %+.4f\n', char(dq(f1c)), char(dq(f2c)), std(cfm(isfinite(cfm))), cfadj(end));
+ iT = find(isfinite(sd) & isfinite(tlsn), 1, 'last'); okT = isfinite(tls) & isfinite(ygdp);
+ assert(sum(okT) >= 100, 'build_sector_layer IG0: only %d finite quarters of AU_TLS', sum(okT));
+ assert(all(tls(okT) ./ ygdp(okT) > 0.03 & tls(okT) ./ ygdp(okT) < 0.10), 'build_sector_layer IG0: taxes less subsidies outside 3..10 %% of GDP somewhere -- units or the wrong column');
+diff --git a/dd_twin/simulation/identities/endogenous.inc b/dd_twin/simulation/identities/endogenous.inc
+index 7ce19cb7..1a897599 100644
+--- a/dd_twin/simulation/identities/endogenous.inc
++++ b/dd_twin/simulation/identities/endogenous.inc
+@@ -4,6 +4,7 @@ var
+ 	AU_Y_GAP
+ 	AU_COE
+ 	AU_HH_DIR
++	AU_CF_M
+ 	AU_Q_M
+ 	AU_Q_NM
+ 	AU_Q_NMK
+diff --git a/dd_twin/simulation/identities/model.inc b/dd_twin/simulation/identities/model.inc
+index e704a00f..8e08bdec 100644
+--- a/dd_twin/simulation/identities/model.inc
++++ b/dd_twin/simulation/identities/model.inc
+@@ -181,5 +181,8 @@ AU_GOS_NMK = AU_VN_NMK - AU_COE_NMK;
+ [name='AU_GOS_AG', type='longrun']
+ AU_GOS_AG = AU_VN_AG - AU_COE_AG;
+ 
++[name='AU_CF_M', type='longrun']
++AU_CF_M = log(AU_GOS_M) - (AU_P_IB_L + AU_P_STAR_L + AU_PADJ_IB)/100 - AU_KM_L;   // ROW IG7b (register 1.-571): the mining profit rate on capital, log -- mining GOS at the actual investment-goods price over the mining capital stock
++
+ [name='AU_GDPI_N', type='longrun']
+ AU_GDPI_N = AU_COE_M + AU_COE_NMK + AU_COE_AG + AU_COE_MKT + AU_GOS_M + AU_GOS_NM + AU_GOS_NMK + AU_VN_DW + AU_GOS_AG + AU_TLS_N;   // NOMINAL GDP(I): every dollar of VA assigned to labour or capital, plus product taxes. AU_VN_DW enters whole: dwellings VA is all operating surplus. GDP(I) = GDP(E) - AU_SD_N by construction; the sector probe checks that identity. Its behavioural consumers are row IG7's

@@ -1,0 +1,41 @@
+
+
+--------------------------------------------------------
+MODEL SIMULATION:
+
+Iter: 1,	 err. = NaN,	 time = 0.732749
+
+Total time of simulation: 0.732937.
+Maximum number of iterations is reached (modify option maxit).
+--------------------------------------------------------------
+
+
+Failed to solve perfect foresight model
+
+PF BATTERY: ABORTED
+Error using assert
+pf_uref_twin: the drive-OFF reference solve failed (relres Inf, 262 columns for
+400 quarters) -- no reference, no forward wage PV
+
+Error in pf_uref_twin (line 71)
+assert(~isfield(dR, 'rampfail') && size(ooR.endo_simul, 2) >= a.mlP + Nsolve && dR.relres < 1e-10, ...
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in pf_solve_twin (line 106)
+if any(strcmp(M_.exo_names, 'X_AU_UREF')) && (~isfield(a, 'uref') || isempty(a.uref)), a.uref = pf_uref_twin(a); end
+                                                                                                ^^^^^^^^^^^^^^^
+Error in pf_solve_pereq (line 89)
+    [oo, d] = pf_solve_twin(Tn, a, o);
+              ^^^^^^^^^^^^^^^^^^^^^^^
+Error in pf_solve_ramp (line 76)
+        [oo, d]  = pf_solve_pereq(Th, a, o);
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+Error in pf_phase2_probe (line 387)
+[ooPH, dPH] = pf_solve_ramp(2*T, aH, struct('tolmode','relative','auxinit',true));
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run_pf_battery (line 21)
+    pf_phase2_probe;
+    ^^^^^^^^^^^^^^^
+Error in run (line 100)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
