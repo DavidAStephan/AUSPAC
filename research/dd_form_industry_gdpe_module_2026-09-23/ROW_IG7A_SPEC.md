@@ -224,3 +224,27 @@ actual levels, and the price side and the real side are both LR4-neutral. Next p
 - the mini and the full battery (MCE/HY);
 - **PC1:** the consumption-price launch rebase;
 - **IG7a**, re-measured.
+
+## PC1 Tier 0 (on the BUILT PC0′ model, before its revert; `evidence/pc1_t0.txt`): the consumption-price anchor is NOT the source
+No-shock, change since launch at Q200, decomposed on `AU_PI_C`'s own law:
+
+| component | value |
+|---|---|
+| P_C − P_QNM | **+0.86 %** |
+| … ω·(P_M − P_QNM) | +0.73 |
+| … (1−ω)·w_nmk·(P_G − P_QNM) | +2.35 |
+| … the EC term | −2.47 (the PI_C EC gap itself −0.13: the EC holds P_C, it does not drive it) |
+| … GST | ≈ 0 |
+
+- **Import prices end 3.4 % above the VA deflator** (non-energy +3.3, energy +5.7). The non-energy import-price EC gap is **+1.69 at Q1**
+  (target above level: AUD commodity prices are high at launch) and closes by Q40.
+- **The government deflator drifts about 0.1 %/q above the VA deflator** (`AU_PI_G` has no level EC; public-sector productivity is below
+  the aggregate), the Baumol trend by design. The consumption-price EC offsets it.
+- **The IG7a flow (−1.34 %)** = −(P_C − P_QNM) −0.86 + employment against NSTAR −0.47.
+
+⇒ PC1 as named (rebase the consumption-price anchor) has no object. What remains is either:
+- **(a)** economics: import prices catching up with the launch commodity level, which lowers real consumption wages — then IG7a's P3 bar
+  (0.5 %) is mis-set; or
+- **(b)** a launch artefact of the law-generated import-price history, to be rebased under the RW1c doctrine.
+
+That is a principal decision. A bar is never re-set after seeing a result without that ruling.
