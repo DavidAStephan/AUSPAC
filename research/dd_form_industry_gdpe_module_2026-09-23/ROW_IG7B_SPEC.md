@@ -112,3 +112,9 @@ B1–B5; a guard failing for a reason not named here.
 - **Recommendation:** close IG7b NEGATIVE; keep production's commodity-only cash-flow proxy. The alternative is an R83-style ruling pinning W2's
   mining state and the slow rows.
 - **PM0 continues** with IG7c2: mining nominal VA feeds IG7c2's distributable base, so its LR4 homogeneity matters there.
+
+## ⚖ R87 — IG7b CLOSED NEGATIVE (the principal, 2026-09-25; register §1.-577)
+- **The ruling:** the mining cash flow stays production's commodity-only proxy `AU_CF_IBM_GAP = (1 − s_rent_m)·AU_PCOM_L`. The coverage row's PORT is final.
+- **Not taken:** pinning W2's mining state. W2 is a correctness wall.
+- **Evidence kept:** `apply_IG7B.py` and `apply_IG7B2.py` with their patches. They are not to be re-applied without a new ruling.
+- **Verification (the principal: "just the small one"):** the mini on the model of record 12468d041339 gave ALL WALLS PASS, 288/0/0 (`evidence/r87_mini_lr_neutrality_report.txt`). No landing battery was run, because the model did not change.
