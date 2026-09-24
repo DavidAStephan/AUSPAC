@@ -1283,3 +1283,10 @@ price levels are net of the anchor. PC0 makes the price block's eleven mixed com
   the principal ruled economics (R84).
 
 Named here so Check O S1 resolves the row ids; nothing above is edited: **IG7a**, **PC0**, **PC1**.
+
+## ADDENDUM A38 (2026-09-25) — ROWS IG7c AND BL1b: PROPERTY INCOME FROM GOS, AND THE DEMAND HOSTS' LAUNCH STATE (register §1.-569, §1.-570)
+
+IG7c (household property income as the distributed share of operating surplus) was killed at Tier 0 by a no-shock GDP launch jump. The jump
+was traced to each demand host reading its UNSHIFTED target at Q1. BL1b gives every rebased target a launch state that carries its
+add-factor, as the price target already did, and recomputes the auxiliaries.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **IG7c**, **BL1b**.

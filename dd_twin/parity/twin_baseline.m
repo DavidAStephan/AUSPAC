@@ -337,6 +337,7 @@ end
 % it is ecm_j * D_j, since the host reads ecm_j*(T(-1) - log X(-1)) -- and carries NOTHING on the cyclical/nominal hosts, so the
 % labour market, prices, the policy rate and the exchange rate are the PURE model and must close on their own.
 nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the end of the function
+tgtshift = cell(0, 2);   % ROW BL1b (register 1.-570): each 'T' target's launch STATE shift, applied to init at the end (the pqshift pattern)
 pqshift = 0;   % ROW RW1b: the price target's launch-state shift, applied to init at the end (the nmshift pattern)
 mup = 0;       % ROW IG2 (register 1.-539): MUP, the market-potential steady-state scalar -- READ inside the rebase block, applied with the AU_SD block below
 if strcmp(res_carry, 'rebase')
@@ -457,6 +458,7 @@ if strcmp(res_carry, 'rebase')
         if strcmp(RB{k,4}, 'T'), af = D; else, af = M_.params(strcmp(M_.param_names, RB{k,5})) * D; end
         X0(:, jr) = X0(:, jr) + af * (res_decay .^ (1:T)');
         fprintf('  %-14s D = %+8.4f  mode %s  add-factor = %+.6f on %s\n', RB{k,2}, D, RB{k,4}, af, RB{k,1});
+        if strcmp(RB{k,4}, 'T') && ~strcmp(getenv('TWIN_REBASE_TGTSHIFT'), '0'), tgtshift(end+1, :) = {RB{k,3}, af}; end   %#ok<AGROW> ROW BL1b (register 1.-570): ON by default; '0' disables
     end
     % ROW RW1 (register 1.-559) (the principal's ruling (1), register 1.-557): the REAL-WAGE LEVEL ANCHOR joins the rebase. AU_RW_REB (0 on history) takes the
     % launch-window mean of the history AU_RW_L on the projection, so the wage ECM, the employment target's CES leg and MCE's referenced leg all
@@ -968,6 +970,13 @@ end
 innov0 = dseries(X0, last+1, exon);
 
 init = dbase_mod(firstobservedperiod(dbase_mod):last);
+for kts = 1:size(tgtshift, 1)   % ROW BL1b: the host reads TARGET(-1) at Q1 -- the launch state carries the add-factor, as the projection does
+    init{tgtshift{kts,1}} = dseries(init{tgtshift{kts,1}}.data + tgtshift{kts,2}, init.dates(1), tgtshift{kts,1});
+end
+if ~isempty(tgtshift)   % ROW BL1b: the AUXILIARY lags Dynare built from the targets (e.g. AUX_ENDO_LAG = AU_IB_M_O(-1)) must move with them --
+    % the backward simulator rebuilds them, the PF harness reads them from init (measured: PF phase-0 LEG 4 failed 8.5 on AU_KB without this)
+    init = feval([M_.fname '.dynamic_set_auxiliary_series'], init, M_.params);
+end
 if pqshift ~= 0   % ROW RW1b: the price target's launch STATE, shifted as the add-factor shifts it on the projection, so Q1 reads no history distance
     init{'AU_PQ_TARGET'} = dseries(init{'AU_PQ_TARGET'}.data + pqshift, init.dates(1), 'AU_PQ_TARGET');
 end

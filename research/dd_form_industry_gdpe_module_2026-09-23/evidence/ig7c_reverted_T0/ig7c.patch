@@ -1,0 +1,185 @@
+diff --git a/dd_twin/blocks/fiscal.m b/dd_twin/blocks/fiscal.m
+index 377d01c4..96a6c5c7 100644
+--- a/dd_twin/blocks/fiscal.m
++++ b/dd_twin/blocks/fiscal.m
+@@ -277,9 +277,7 @@
+     ... % ROW IG7a (register 1.-568): rho_wtH, alpha_wtH_y, alpha_wtH_u RETIRED with the proxy
+     'alpha_wtH_tau','au_alpha_wth_payg'; 'alpha_tr_u','au_alpha_tr_u'; ...
+     'alpha_tr_tau','au_alpha_tr_payg'; ...
+-    'rho_prop','au_rho_prop_h'; 'alpha_prop_y','au_alpha_prop_y'; ...
+-    'alpha_prop_ph','au_alpha_prop_ph'; 'alpha_prop_i','au_alpha_prop_i'; ...
+-    'alpha_prop_com','au_alpha_prop_com'; ...
++    ... % ROW IG7c (register 1.-569): rho_prop, alpha_prop_y/ph/i/com RETIRED with the proxy
+     'w_sav_L','au_w_sav_l'; 'w_sav_T','au_w_sav_t'; 'w_sav_P','au_w_sav_p'; ...
+     'c_share_sav','au_c_share_sav'; 'rho_DSR','au_rho_dsr'; 'd2y_ss','au_d2y_ss'; ...
+     'kappa_dsr_d2y','au_kappa_dsr_d2y'; 'theta_fw','au_theta_fw'; 's_fw','au_s_fw'; ...
+@@ -389,6 +387,12 @@
+ % ROW IG7a (register 1.-568): the labour-income FLOW, by its own law on the dbase (AU_WB_L from consumption.m, pilot step 3)
+ wflow = dbase.AU_WB_L.data + pval('au_alpha_wth_payg')*[NaN; E2.AU_TAU_PAYG_GAP(1:end-1)];
+ assert(all(isfinite(wflow(f7t0:f7t1))), 'fiscal ROW IG7a: the labour-income flow is not finite over the household window');
++% ROW IG7c (register 1.-569): the property-income FLOW by its own law on the dbase (AU_PROP_HR from build_dbase), re-centred at its launch value
++prtrend = dbase.AU_NSTAR_L.data + dbase.AU_EFF_L.data + dbase.AU_LSUP_L.data - dbase.AU_NSUP_L.data;
++prraw = log(dbase.AU_PROP_HR.data) - prtrend; prlaunch = prraw(find(isfinite(prraw), 1, 'last'));
++set_param_value('au_prop_launch', prlaunch); assert(abs(pval('au_prop_launch') - prlaunch) < 1e-12, 'fiscal ROW IG7c: au_prop_launch did not land');
++prflow = prraw - prlaunch;
++assert(all(isfinite(prflow(f7t0:f7t1))), 'fiscal ROW IG7c: the property-income flow is not finite over the household window');
+ gih  = pval('au_g_ih')/100;
+ for t = f7t0:f7t1
+     yg1 = E2.AU_Y_GAP(t-1); ug1 = E2.AU_U_GAP(t-1); ig1 = E2.AU_I_GAP(t-1);
+@@ -407,9 +411,7 @@
+     trh(t)  = pval('au_rho_tr')*trh(t-1) + pval('au_alpha_tr_u')*(ug1/100) ...   % ROW 11.23: same bridge as fiscal.mod
+             + pval('au_alpha_tr_payg')*E2.AU_TAU_PAYG_GAP(t-1) ...
+             + (1-pval('au_rho_tr'))*pval('au_alpha_tr_tauG')*(tG(t-1) - tGr(t-1))/pval('au_tau_G_ss');
+-    prh(t)  = pval('au_rho_prop_h')*prh(t-1) + pval('au_alpha_prop_y')*yg1 ...
+-            + pval('au_alpha_prop_ph')*E2.AU_PH_GAP(t-1) + pval('au_alpha_prop_i')*(ig1/100) ...
+-            + pval('au_alpha_prop_com')*(100*(E2.AU_PCOM_L(t-1) - e7_norm)/100);
++    prh(t)  = prflow(t);   % ROW IG7c (register 1.-569)
+     % ---- wave 2
+     d2y(t)  = pval('au_rho_d2y')*d2y(t-1) + pval('au_a_d2y_to')*tog(t-1);
+     depi(t) = pval('au_rho_dep_inc')*depi(t-1) + (1-pval('au_rho_dep_inc'))*pval('au_dep2y_ss')*idep(t);
+diff --git a/dd_twin/blocks/fiscal.mod b/dd_twin/blocks/fiscal.mod
+index ef7e0031..1a21884d 100644
+--- a/dd_twin/blocks/fiscal.mod
++++ b/dd_twin/blocks/fiscal.mod
+@@ -135,6 +135,11 @@ AU_I10Y_GAP
+ AU_TAU_GST_GAP
+ AU_TAU_PAYG_GAP
+ AU_WB_L   // ROW IG7a (register 1.-568): real household labour income against trend (consumption.mod), foreign read
++AU_PROP_HR   // ROW IG7c (register 1.-569): household property income at consumption prices (identities), and its trend -- foreign reads
++AU_NSTAR_L
++AU_EFF_L
++AU_LSUP_L
++AU_NSUP_L
+ AU_PCOM_L
+ AU_HH_COR
+ AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
+@@ -235,7 +240,7 @@ au_rho_d2y au_a_d2y_to au_alpha_wth_payg
+ au_alpha_tr_u au_alpha_tr_payg au_w_sav_l au_w_sav_t au_w_sav_p au_c_share_sav
+ au_rho_dsr au_d2y_ss au_kappa_dsr_d2y au_theta_fw au_s_fw au_alpha_fw_y au_alpha_fw_i
+ au_rho_wlth au_kappa_ph au_kappa_ihq au_kappa_debt au_kappa_fw au_kappa_nfa
+-au_rho_prop_h au_alpha_prop_y au_alpha_prop_ph au_alpha_prop_i au_alpha_prop_com
++au_prop_launch
+ ;
+ 
+ @#for el in 1:length(pac_params)
+@@ -293,8 +298,7 @@ au_rho_dsr = 0.2897; au_d2y_ss = 5.9098; au_kappa_dsr_d2y = 0.05;
+ au_theta_fw = 0.05; au_s_fw = 0.0625; au_alpha_fw_y = 0.1; au_alpha_fw_i = -0.675;
+ au_rho_wlth = 0.9; au_kappa_ph = 1.0; au_kappa_ihq = 0.1; au_kappa_debt = 0.3;
+ au_kappa_fw = 0.5; au_kappa_nfa = 0.0;
+-au_rho_prop_h = 0.644; au_alpha_prop_y = 0.377; au_alpha_prop_ph = 0.256;
+-au_alpha_prop_i = 0.5; au_alpha_prop_com = 0.01;
++au_prop_launch = 0;   // ROW IG7c (register 1.-569): placeholder, set by fiscal.m to the launch value (re-centring). rho_prop, alpha_prop_y/ph/i/com RETIRED
+ 
+ // P66: the companion is KEPT for the inversion and WALL 1 (nothing reads it as a PAC
+ // expectation any more — production's govt equation is not a PAC block).
+@@ -813,12 +817,12 @@ model;
+   // [H11] PROPERTY income gap (au_pac.mod:3385). ⛔ TWO bridges on the commodity leg and both
+   // are visible: production's own /100, and the x100 + au_pcom_norm that [S16] establishes for
+   // AU_PCOM_L (raw log(pcom) against a production object whose SS is 0).
++  // ROW IG7c (register 1.-569): the INCOME FLOW replaces production's AR proxy. Household property income is the distributed share of operating
++  // surplus (identities AU_PROPN, the ABS series on history), at consumption prices, against trend employment + trend productivity,
++  // re-centred at launch. The proxy's house-price and interest legs go: imputed rent is AU_VN_DW and deposit interest is the host's
++  // own AU_DEP_INC_GAP leg. A departure from production, disclosed in the coverage map.
+   [name='AU_PROP_H_REAL_GAP']
+-  AU_PROP_H_REAL_GAP = au_rho_prop_h*AU_PROP_H_REAL_GAP(-1)
+-                     + au_alpha_prop_y*AU_Y_GAP(-1)
+-                     + au_alpha_prop_ph*AU_PH_GAP(-1)
+-                     + au_alpha_prop_i*(AU_I_GAP(-1)/100)
+-                     + au_alpha_prop_com*(100*(AU_PCOM_L(-1) - au_pcom_norm)/100)
++  AU_PROP_H_REAL_GAP = log(AU_PROP_HR) - AU_NSTAR_L - AU_EFF_L - AU_LSUP_L + AU_NSUP_L - au_prop_launch
+                      + res_AU_PROP_H;
+ 
+   // [H12] the SAVING gap (au_pac.mod:3399). ⭐ ln_c_level is production's STATIONARY consumption
+diff --git a/dd_twin/data/build_dbase.m b/dd_twin/data/build_dbase.m
+index 62828b95..bf78e0e4 100644
+--- a/dd_twin/data/build_dbase.m
++++ b/dd_twin/data/build_dbase.m
+@@ -1385,6 +1385,14 @@ AU_DLN_KM AU_DLN_KM_L(:,1) AU_DLN_KM_L(:,2) AU_DLN_KM_L(:,3) AU_DLN_KM_L(:,4) AU
+ iE = find(isfinite(nall), 1, 'last');
+ fprintf('build_dbase IG5-D at %s: employment shares (ABS Labour Account) mining %.4f | non-market %.4f | farm %.4f | market %.4f\n', char(dbase.dates(iE)), es.m(iE), es.nmk(iE), es.ag(iE), es.mkt(iE));
+ 
++% ROW IG7c (register 1.-569): household PROPERTY INCOME receivable (interest, dividends, reinvested earnings, rent on natural assets), ABS 5206
++% household income account A2302916W (SA, $m -> $bn), read through get_series; at consumption prices by the HFCE IPD (IG7a's deflator).
++% build_sector_layer.m ties it to distributed GOS (AU_PROPADJ), so the identities hold exactly on history.
++[pi_d, pi_v] = get_series('A2302916W'); PROPN = align_on(qkey(pi_d), pi_v, mk) / M_PER_BN;
++assert(sum(isfinite(PROPN)) > 100 && all(PROPN(isfinite(PROPN)) > 0), 'build_dbase ROW IG7c: property income receivable is not a positive $bn series');
++dbase.AU_PROPN   = dseries(PROPN, dbase.dates(1), 'AU_PROPN');
++dbase.AU_PROP_HR = dseries(PROPN ./ (HFCE_IPD / 100), dbase.dates(1), 'AU_PROP_HR');
++
+ dbase.save(fullfile(root, 'dbase'), 'mat');
+ fprintf('build_dbase: %d obs %s..%s -> %s\n', dbase.nobs, ...
+     char(dbase.dates(1)), char(dbase.dates(end)), fullfile(root, 'dbase.mat'));
+diff --git a/dd_twin/data/build_sector_layer.m b/dd_twin/data/build_sector_layer.m
+index 8f38f1d3..16be3660 100644
+--- a/dd_twin/data/build_sector_layer.m
++++ b/dd_twin/data/build_sector_layer.m
+@@ -140,7 +140,8 @@
+ bw = @(nm) str2double(regexp(fileread(fullfile(root, '..', 'data', 'io_bridge_coefficients.csv')), ['(?m)^' nm ',([-+0-9.eE]+),'], 'tokens', 'once'));
+ assert(bw('dw_cnr') == 0 && bw('s_crent_val') > 0, 'build_sector_layer IGDW: dw_cnr ~= 0 -- dw_c/s_crent_val is no longer the rent content');
+ TP = [TP; {'au_od_rent', bw('dw_c')/bw('s_crent_val')}];
+-TP = [TP; {'au_share_n_m', sh.M; 'au_share_n_nmk', sh.NMK; 'au_share_n_ag', sh.AG}];   % ROW IG5-D (register 1.-553): ABS DATA shares, READ here, one source
++TP = [TP; {'au_share_n_m', sh.M; 'au_share_n_nmk', sh.NMK; 'au_share_n_ag', sh.AG}];
++TP = [TP; {'au_phi_fo', pprod('phi_fo')}];   % ROW IG7c (register 1.-569): the foreign-owned mining share, READ (financial.mod ports the same value; one source, production)   % ROW IG5-D (register 1.-553): ABS DATA shares, READ here, one source
+ dbase.AU_C_RDEV = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_C_RDEV');   % 0 on history: AU_DWS is 0 there
+ idd = fullfile(root, 'simulation', 'identities');
+ fp = fopen(fullfile(idd, 'parameters.inc'), 'w'); fprintf(fp, 'parameters %s ;\n', strjoin(TP(:, 1)', ' ')); fclose(fp);
+@@ -159,6 +160,14 @@
+ gm = VN(:, 1) - cm; gnm = VN(:, 2) - ck; gnk = VN(:, 3) - cn; gag = VN(:, 5) - ca;
+ dbase.AU_GOS_M = dseries(gm, d0, 'AU_GOS_M'); dbase.AU_GOS_NM = dseries(gnm, d0, 'AU_GOS_NM'); dbase.AU_GOS_NMK = dseries(gnk, d0, 'AU_GOS_NMK'); dbase.AU_GOS_AG = dseries(gag, d0, 'AU_GOS_AG');
+ gdpi = cm + cn + ca + ck + gm + gnm + gnk + VN(:, 4) + gag + tlsn; dbase.AU_GDPI_N = dseries(gdpi, d0, 'AU_GDPI_N');
++% ROW IG7c (register 1.-569): distributable GOS and the distributed share. AU_PROPADJ is TIME-VARYING on history (the ABS property income over the model's
++% distributable GOS), carried backward and forward, held at launch on the projection -- so AU_PROPN = exp(AU_PROPADJ)*AU_GOS_DIST holds exactly.
++gdist = gnm + gag + (1 - pprod('phi_fo'))*gm; dbase.AU_GOS_DIST = dseries(gdist, d0, 'AU_GOS_DIST');
++okd = isfinite(gdist); assert(all(gdist(okd) > 0), 'build_sector_layer ROW IG7c: distributable GOS is not positive somewhere');
++padj7 = log(g('AU_PROPN') ./ gdist); f1p = find(isfinite(padj7), 1); f2p = find(isfinite(padj7), 1, 'last');
++assert(~isempty(f1p) && f2p - f1p > 100, 'build_sector_layer ROW IG7c: property income and distributable GOS overlap in too few quarters');
++padj7(1:f1p-1) = padj7(f1p); padj7(f2p+1:end) = padj7(f2p); dbase.AU_PROPADJ = dseries(padj7, d0, 'AU_PROPADJ');
++fprintf('build_sector_layer ROW IG7c: property income / distributable GOS %.3f at %s (history range %.3f..%.3f), held on the projection\n', exp(padj7(f2p)), char(dq(f2p)), exp(min(padj7)), exp(max(padj7)));
+ iT = find(isfinite(sd) & isfinite(tlsn), 1, 'last'); okT = isfinite(tls) & isfinite(ygdp);
+ assert(sum(okT) >= 100, 'build_sector_layer IG0: only %d finite quarters of AU_TLS', sum(okT));
+ assert(all(tls(okT) ./ ygdp(okT) > 0.03 & tls(okT) ./ ygdp(okT) < 0.10), 'build_sector_layer IG0: taxes less subsidies outside 3..10 %% of GDP somewhere -- units or the wrong column');
+diff --git a/dd_twin/simulation/identities/endogenous.inc b/dd_twin/simulation/identities/endogenous.inc
+index 7ce19cb7..6a2b0b25 100644
+--- a/dd_twin/simulation/identities/endogenous.inc
++++ b/dd_twin/simulation/identities/endogenous.inc
+@@ -4,6 +4,9 @@ var
+ 	AU_Y_GAP
+ 	AU_COE
+ 	AU_HH_DIR
++	AU_GOS_DIST
++	AU_PROPN
++	AU_PROP_HR
+ 	AU_Q_M
+ 	AU_Q_NM
+ 	AU_Q_NMK
+diff --git a/dd_twin/simulation/identities/exogenous.inc b/dd_twin/simulation/identities/exogenous.inc
+index 4bb9f2c6..10b5ccac 100644
+--- a/dd_twin/simulation/identities/exogenous.inc
++++ b/dd_twin/simulation/identities/exogenous.inc
+@@ -15,6 +15,7 @@ varexo
+ 	AU_PADJ_NMK
+ 	AU_PADJ_DW
+ 	AU_PADJ_C
++	AU_PROPADJ
+ 	AU_PADJ_IB
+ 	AU_PADJ_IH
+ 	AU_PADJ_X
+diff --git a/dd_twin/simulation/identities/model.inc b/dd_twin/simulation/identities/model.inc
+index e704a00f..e0a7d4f6 100644
+--- a/dd_twin/simulation/identities/model.inc
++++ b/dd_twin/simulation/identities/model.inc
+@@ -181,5 +181,14 @@ AU_GOS_NMK = AU_VN_NMK - AU_COE_NMK;
+ [name='AU_GOS_AG', type='longrun']
+ AU_GOS_AG = AU_VN_AG - AU_COE_AG;
+ 
++[name='AU_GOS_DIST', type='longrun']
++AU_GOS_DIST = AU_GOS_NM + AU_GOS_AG + (1 - au_phi_fo)*AU_GOS_M;   // ROW IG7c (register 1.-569): the operating surplus distributable to resident households -- market, farm and the domestically owned mining share. Non-market GOS goes to government and dwellings GOS is imputed rent, a separate household line
++
++[name='AU_PROPN', type='longrun']
++AU_PROPN = exp(AU_PROPADJ)*AU_GOS_DIST;   // ROW IG7c (register 1.-569): household property income receivable, nominal -- the distributed share of that surplus, the ABS series on history
++
++[name='AU_PROP_HR', type='longrun']
++AU_PROP_HR = AU_PROPN / exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100);   // ROW IG7c (register 1.-569): at consumption prices (IG7a's deflator)
++
+ [name='AU_GDPI_N', type='longrun']
+ AU_GDPI_N = AU_COE_M + AU_COE_NMK + AU_COE_AG + AU_COE_MKT + AU_GOS_M + AU_GOS_NM + AU_GOS_NMK + AU_VN_DW + AU_GOS_AG + AU_TLS_N;   // NOMINAL GDP(I): every dollar of VA assigned to labour or capital, plus product taxes. AU_VN_DW enters whole: dwellings VA is all operating surplus. GDP(I) = GDP(E) - AU_SD_N by construction; the sector probe checks that identity. Its behavioural consumers are row IG7's

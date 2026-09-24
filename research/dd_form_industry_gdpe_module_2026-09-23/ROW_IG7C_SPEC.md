@@ -1,0 +1,67 @@
+# ROW IG7c — household PROPERTY income from distributed GOS (the principal's ruling §1.-557(3); IG7 phase, WORKFLOW §IG7)
+<!-- written 2026-09-24 BEFORE the build, under the principal's instruction "ok implement the remaining items ... feel free to skip review
+     and run long batteries". Model of record f5622a16afb9 (IG7a landed on L129A, commit 8ba1fa43). -->
+
+**Written for:** the session that builds it and the principal reading the result in the morning.
+
+## Why
+`AU_PROP_H_REAL_GAP` (household property income, the `beta_cp` tilt and the saving and aggregate-income gaps) is a ported proxy:
+- an AR(0.644) on lagged output, house-price, rate and commodity gaps (`au_rho_prop_h`, `au_alpha_prop_y/ph/i/com`, `fiscal.mod` [H11]);
+- in the income account, household property income is the distributed part of operating surplus.
+
+The phase's goal: every dollar of GOS has a recipient.
+
+## The change
+- **Identities (`simulation/identities/model.inc`):**
+  - `AU_GOS_DIST = AU_GOS_NM + AU_GOS_AG + (1 − au_phi_fo)·AU_GOS_M` — the operating surplus that can be distributed to resident
+    households:
+    - market non-mining, farm, and the domestically owned share of mining (`au_phi_fo` = production's `phi_fo` 0.7, READ; the multi-block
+      pattern, the identities block's TP with an equality assert against the financial block);
+    - non-market GOS goes to government, and dwellings GOS is imputed rent, already a separate household line.
+  - `AU_PROPN = exp(AU_PROPADJ)·AU_GOS_DIST` — household property income receivable, nominal.
+  - `AU_PROP_HR = AU_PROPN / exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100)` — the same at consumption prices (IG7a's deflator).
+- **Data (`build_dbase.m`):**
+  - `AU_PROPN` = ABS 5206 household total property income receivable (A2302916W, SA, $m → $bn);
+  - `AU_PROP_HR` = `AU_PROPN/(IPD/100)`.
+- **`build_sector_layer.m`:** the `AU_GOS_DIST` history by its identity. `AU_PROPADJ` = log(`AU_PROPN`/`AU_GOS_DIST`) is TIME-VARYING on history
+  (carried backward and forward) and held at launch on the projection, so the identity holds exactly on history (the IG7a-D pattern).
+- **`fiscal.mod` [H11]:** `AU_PROP_H_REAL_GAP = log(AU_PROP_HR) − (AU_NSTAR_L + AU_EFF_L + AU_LSUP_L − AU_NSUP_L) − au_prop_launch + res_AU_PROP_H`.
+  - The trend is NSTAR + PROD_LAB, as for labour income. `au_prop_launch` re-centres the gap to 0 at the launch quarter (P57 idiom, set by
+    fiscal.m).
+  - `au_rho_prop_h`, `au_alpha_prop_y`, `au_alpha_prop_ph`, `au_alpha_prop_i` and `au_alpha_prop_com` RETIRE.
+  - **Disclosed:** the proxy's house-price and interest legs go. Imputed rent is `AU_VN_DW` (already household income), and interest on
+    deposits is the host's own `AU_DEP_INC_GAP` leg.
+  - The coverage row `prop_H_real_gap` goes PORT → DDFORM (ratchet re-based 157 → 156).
+
+## Bars (pre-registered)
+- **P1:** pilot ALL PASS; WALL 1 checks the new identities and the flow equal their histories.
+- **P2:** the calibration closes; no-shock inflation Q4–Q8 within 2.5 ± 0.5 %.
+- **P3:** no-shock property-income gap: |PROP(Q200) − PROP(Q100)| < 0.1 % (no drift); the level is reported.
+- **P4:** |ΔPROP at Q200| < 0.05 % on LR1, LR2 and LR4.
+- **P5:** the mini holds its walls. The landing battery shows no new D0 failure, no lost D3 sign, D4/D5 PASS and D2′ 0 implausible — every
+  D-row is read.
+- **Reported:**
+  - the monetary and commodity consumption cells;
+  - history corr(flow, proxy) and sd;
+  - the mean growth of real property income net of trend.
+
+## Kill clauses
+P1–P5; a guard failing for a reason not named here. Revert from the archived patch.
+
+## ⛔ IG7c as built: KILLED at Tier 0 on P3 and REVERTED (`evidence/ig7c_built_t0.txt`, `ig7c_launch_seam*.txt`; patch `evidence/ig7c_reverted_T0/`)
+- **Pilot:** ALL PASS. Property income / distributable GOS = 0.432 at launch (history 0.248 → 0.439, rising).
+- **Bars:**
+  - P2 PASS.
+  - P4 PASS: LR1 −0.019, LR2 −0.020, LR4 −0.004.
+  - **P3 FAIL:** the no-shock property gap reads +4.28 % at Q1 (launch 0), +8.57 @Q20, +6.85 @Q100, +6.38 @Q200.
+- **Reported:** a permanent +10 % commodity price raises property income +2.2 % (the mining-GOS channel, as designed); monetary consumption
+  −0.653 % @Q13.
+
+**Cause, measured:** a LAUNCH SEAM IN THE SECTOR LAYER, not the income flow. The flow `log PROP_HR − trend` is flat after Q1.
+- **No-shock GDP jumps +1.3 % at Q1:**
+  - dwelling investment +11 %;
+  - business investment +3.2 %;
+  - the IG2 discrepancy move 0.83 $bn.
+- Market GVA (the demand residual) jumps +2.25 %, and market GOS +5.8 % (GOS is VA less COE, so leveraged).
+- The demand jumps are the demand targets' LAUNCH STATE: row BL1b (§1.-570) fixes it.
+- **IG7c is re-measured on the same bars once BL1b lands.**
