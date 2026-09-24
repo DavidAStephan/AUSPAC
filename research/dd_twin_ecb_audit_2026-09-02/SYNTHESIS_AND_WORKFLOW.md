@@ -1258,3 +1258,9 @@ rent (option (b) of the dwelling-supply-shock review). IG5-0 (an employment reba
 build: its Tier 0 showed the rise is the live real-wage leg reading a +6 % launch real-wage gap plus a demand-side launch dip, which a
 rebase would not touch.
 Named here so Check O S1 resolves the row ids; nothing above is edited: **IGDW**, **IG5-0**.
+
+## ADDENDUM A35 (2026-09-24) — ROWS CPI1 AND RW1: THE PRINCIPAL's RULINGS (1) AND (2) OF §1.-557, BOTH BUILT AND REVERTED (register §1.-558, §1.-559)
+
+CPI1 makes headline CPI neutral to a permanent inflation-target shift; RW1 makes the launch baseline consistent with the wage-price
+block's level anchors. Both were built, measured against pre-registered bars, and reverted; each carries its diagnosis.
+Named here so Check O S1 resolves the row ids; nothing above is edited: **CPI1**, **RW1**.

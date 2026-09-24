@@ -1,0 +1,99 @@
+diff --git a/dd_twin/aux/provenance_pin.txt b/dd_twin/aux/provenance_pin.txt
+index fb481bfd..8be40f4f 100644
+--- a/dd_twin/aux/provenance_pin.txt
++++ b/dd_twin/aux/provenance_pin.txt
+@@ -145,3 +145,5 @@ DERIVED  au_theta_feer   # ROW N4.2 (§1.-518), the FEER coefficient: w_x*x_wdr_
+ DERIVED  au_qm_els0     # ROW MI8 (§1.-522): the launch value of AU_ELS_L - AU_QM_TREND, computed by supply.m from the dbase by the SAME rule consumption.m uses for au_elsqmt_launch (the last finite quarter), and asserted equal to it. A declared normalisation, never typed: AU_QNM_CYC is a de-drifted cycle at SS 0, so the effective-labour leg must enter against its launch value
+ DERIVED  w_iad_e_ibnm   # ROW MI6 (§1.-522): mu_iad_e_ib*iad_w_ib*(1-iad_w_ib_m)/N_iad_e -- the ENERGY absorption weight on non-mining business investment, from production's own compiled primitives (au_pac.mod:1722 and the shared io-bridge shares), in lockstep with dd_twin/iad_weights.m and walled by pilot_gate WALL 10's energy leg. The un-folded ib split is twin-only, which is why this name has no production counterpart
+ DERIVED  w_iad_e_ibm    # ROW MI6 (§1.-522): om_iad_e_ibm*iad_w_ib*iad_w_ib_m/N_iad_e -- the mining half of the same un-folded split; same source, same lockstep, same wall
++PORTED   au_b_ecm_pdw   # ROW CPI1b (register 1.-558): production b_ECM_pc, the consumer price level's own EC speed, reused for the rent level anchor
++DERIVED  au_pqdw_lvl0   # ROW CPI1b: the rent (dwelling-services) level at launch, so the anchor leg is zero at launch (N3.3's au_pc_lvl0 form)
+diff --git a/dd_twin/blocks/dwelling.m b/dd_twin/blocks/dwelling.m
+index 775f0a7f..3ea58358 100644
+--- a/dd_twin/blocks/dwelling.m
++++ b/dd_twin/blocks/dwelling.m
+@@ -332,7 +332,11 @@
+ end
+ dbase.AU_PI_Q_DW     = dseries(pq, dbase.dates(1), 'AU_PI_Q_DW');
+ dbase.AU_P_QDW_LEVEL = dseries(pl, dbase.dates(1), 'AU_P_QDW_LEVEL');
+-dbase.res_AU_PI_Q_DW = dseries(zeros(nT_d,1), dbase.dates(1), 'res_AU_PI_Q_DW');
++% ROW CPI1b (register 1.-558): the rent level anchor, N3.3's form -- speed READ (production b_ECM_pc, prices.m's own source), level zero AT LAUNCH, and the
++% history UNCHANGED: the residual carries +kappa*(level(t-1) - lvl0) on history, so the law holds exactly and projection residuals are 0.
++set_param_value('au_b_ecm_pdw', pprod('b_ECM_pc')); lvl0_pdw = pl(d1); set_param_value('au_pqdw_lvl0', lvl0_pdw);
++res_pdw = zeros(nT_d,1); for t = max(d0,2):d1, if isfinite(pl(t-1)), res_pdw(t) = pval('au_b_ecm_pdw')*(pl(t-1) - lvl0_pdw); end, end
++dbase.res_AU_PI_Q_DW = dseries(res_pdw, dbase.dates(1), 'res_AU_PI_Q_DW');
+ pqc = pq(isfinite(pq));
+ assert(std(pqc) > 1e-10, ...
+     'dwelling STEP F: CONTROL — AU_PI_Q_DW has no variation (std %.3e); the pi_w_gap leg is dead', std(pqc));
+@@ -612,6 +616,8 @@
+ fprintf(fid_fd, '\n=== M6 STAGE 7 STEP F: dln_ih_1, pi_Q_dw, p_Qdw_level (PORTED, READ not typed) ===\n');
+ fprintf(fid_fd, '  %-24s = %+.16g   <- production rho_pdw\n', 'au_rho_pdw', pval('au_rho_pdw'));
+ fprintf(fid_fd, '  %-24s = %+.16g   <- production phi_w_pdw\n', 'au_phi_w_pdw', pval('au_phi_w_pdw'));
++fprintf(fid_fd, '  %-24s = %+.16g   <- production b_ECM_pc   (PORTED, ROW CPI1b: the rent level EC speed = the consumer price''s own)\n', 'au_b_ecm_pdw', pval('au_b_ecm_pdw'));
++fprintf(fid_fd, '  %-24s = %+.16g   (DERIVED, ROW CPI1b: the rent level at launch, so the anchor leg is zero at launch)\n', 'au_pqdw_lvl0', pval('au_pqdw_lvl0'));
+ fprintf(fid_fd, '  CONTROLS: std(AU_PI_Q_DW) = %.6e, std(AU_DLN_IH_L1) = %.6e. Both > 0.\n', fd_piqdw_std, fd_dlnih_std);
+ fprintf(fid_fd, '  ⚠ INERT AND SAID SO: ph_eq''s beta_rent_ph is EXACTLY ZERO, so nothing in the twin\n');
+ fprintf(fid_fd, '  reads the dwelling deflator today. Carried because the object is real and cheap.\n');
+diff --git a/dd_twin/blocks/dwelling.mod b/dd_twin/blocks/dwelling.mod
+index b30fe13d..f99af126 100644
+--- a/dd_twin/blocks/dwelling.mod
++++ b/dd_twin/blocks/dwelling.mod
+@@ -210,6 +210,8 @@ au_c_eg_h
+ au_lh_anchor
+ // ---- M6 STAGE 7 STEP F. READ from model_object.json by dwelling.m, asserted to 1e-12.
+ au_rho_pdw
++au_b_ecm_pdw   // ROW CPI1b: = production b_ECM_pc, READ (dwelling.m)
++au_pqdw_lvl0   // ROW CPI1b: the rent level at launch (dwelling.m)
+ au_phi_w_pdw
+ ;
+ 
+@@ -323,6 +325,8 @@ pac_target_info(pac_ih);
+ 
+ end;
+ 
++au_b_ecm_pdw = 0.03;   // ROW CPI1b: placeholder, SET by dwelling.m
++au_pqdw_lvl0 = 0;
+ model;
+ 
+   // Perceived law of the trending desired-dwelling-capital scale: AR(1) in growth,
+@@ -606,7 +610,10 @@ model;
+   // reads these two today. They are carried because the object is real and cheap, and because an
+   // absence here would be the silent kind -- the AU_S_BAR / piQ_phil_rep adjudication again.
+   [name='AU_PI_Q_DW']
+-  AU_PI_Q_DW = au_rho_pdw*AU_PI_Q_DW(-1) + au_phi_w_pdw*AU_PIW_GAP + res_AU_PI_Q_DW;
++  // ROW CPI1b (register 1.-558): the rent (dwelling-services) price gets a LEVEL anchor at the consumer price's own EC speed (production b_ECM_pc, READ), zero at
++  // launch (N3.3's form: history unchanged, the residual carries the leg on history). Without it a transitional wage-inflation gap left the
++  // rent level ~1.6 % higher for ever after a permanent inflation-target shift (headline CPI +0.10 % above the VA deflator at Q200).
++  AU_PI_Q_DW = au_rho_pdw*AU_PI_Q_DW(-1) + au_phi_w_pdw*AU_PIW_GAP - au_b_ecm_pdw*(AU_P_QDW_LEVEL(-1) - au_pqdw_lvl0) + res_AU_PI_Q_DW;
+ 
+   // ...and its cumulated LEVEL. A residual-free accumulator, ported verbatim.
+   [name='AU_P_QDW_LEVEL']
+diff --git a/dd_twin/blocks/prices.m b/dd_twin/blocks/prices.m
+index a8c7e252..2c1273fd 100644
+--- a/dd_twin/blocks/prices.m
++++ b/dd_twin/blocks/prices.m
+@@ -2742,7 +2742,7 @@
+ % legs and the GST leg, each /100); that law lives on as AU_PI_C, built above, whose residual is zero
+ % on history by construction -- so res_AU_PQ_C now carries ONLY the wedge between the data CPI and
+ % the ported aggregate (food, energy, rent components included).
+-rhs_c = dbase.AU_PI_AU.data/100;
++rhs_c = (dbase.AU_PI_AU.data + pval('au_piss_au') - Bq)/100;   % ROW CPI1 (register 1.-558): + the anchor catch-up (AU_PITAR_DEV = 0 on history); law = history
+ resc  = pcq - rhs_c;
+ dbase.res_AU_PQ_C = dseries(resc, dbase.dates(1), 'res_AU_PQ_C');
+ 
+diff --git a/dd_twin/blocks/prices.mod b/dd_twin/blocks/prices.mod
+index 8e535236..dda7b537 100644
+--- a/dd_twin/blocks/prices.mod
++++ b/dd_twin/blocks/prices.mod
+@@ -1119,7 +1119,10 @@ model;
+   // AU_PI_M until T5 lands with Phase 3 (§1.-285)' -- row 2.1 LANDED first under R8 (§1.-289), so the
+   // core's import leg reads the LIVE composite here.]
+   [name='AU_CPI']
+-  diff(log(AU_PQ)) = AU_PI_AU/100
++  // ROW CPI1 (register 1.-558): headline CPI carries the inflation anchor catch-up (target - AU_PIBAR) that every convention price level carries,
++  // so its level moves with the VA deflator and the level-anchored consumer price on a permanent target shift (it was 4.9 % below
++  // at Q200 -- the principal ruling, register 1.-557). Applied to the WHOLE headline: core, food, energy and rent all read the anchor.
++  diff(log(AU_PQ)) = (AU_PI_AU + AU_PITAR_DEV + au_piss_au - AU_PIBAR)/100
+   + res_AU_PQ_C;
+   // [superseded 2026-09-03, STAGE 3b] the pi_c-SHAPED law that stood here from PQ1 (§1.-256) to STAGE 3a:
+   //   diff(log(AU_PQ)) = au_pc_rho*diff(log(AU_PQ(-1)))

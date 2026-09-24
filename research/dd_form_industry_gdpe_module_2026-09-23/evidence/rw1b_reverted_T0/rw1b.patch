@@ -1,0 +1,84 @@
+diff --git a/dd_twin/blocks/wages.m b/dd_twin/blocks/wages.m
+index a01a1c3b..ad299520 100644
+--- a/dd_twin/blocks/wages.m
++++ b/dd_twin/blocks/wages.m
+@@ -306,6 +306,7 @@
+ % ⭑⭑⭑ PQ1: the history must use the SAME deflator as the equation (wages.mod AU_RW_L) or the
+ % fitted constant centres one series while the model corrects another. The .mod and this line are
+ % the two places the deflator appears and they move together.
++dbase.AU_RW_REB = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_RW_REB');   % ROW RW1 (register 1.-559): 0 on history, so this history is unchanged
+ dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_LAB.data ...
+                         - pval('au_wage_tar_const'), dbase.dates(1), 'AU_RW_L');
+ rw_launch = dbase.AU_RW_L.data(find(isfinite(dbase.AU_RW_L.data), 1, 'last'));
+diff --git a/dd_twin/blocks/wages.mod b/dd_twin/blocks/wages.mod
+index 9b7acd7c..1c7bdbd7 100644
+--- a/dd_twin/blocks/wages.mod
++++ b/dd_twin/blocks/wages.mod
+@@ -110,6 +110,7 @@ AU_IB_M
+ AU_DLN_KM
+ res_AU_W
+ res_AU_W_O
++AU_RW_REB   // ROW RW1 (register 1.-559): the real-wage level rebase, 0 on history, the launch-window mean on the projection (twin_baseline)
+ ;
+ 
+ parameters
+@@ -176,7 +177,7 @@ model;
+   // wage block on AU_PQ is a coherent (if substituted) model, which is what makes the fallback
+   // available at all. See PREREG §M4/M5.
+   [name='AU_RW_L']
+-  AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_LAB - au_wage_tar_const;   // ROW 11.26: production's ln_rw_level nets dln_lambdaN, not capital deepening
++  AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_LAB - au_wage_tar_const - AU_RW_REB;   // ROW RW1 (register 1.-559): - the launch rebase (0 on history). ROW 11.26: production's ln_rw_level nets dln_lambdaN, not capital deepening
+ 
+   // ⭑⭑⭑ LADDER ROW 4a-B3 (2026-09-06, STAGE_SPEC_4A_B3_PV_U_GAP.md; probe P4B3 MEASURED
+   // LIVE, register §1.-327 / ADJUDICATION_P4B3.md): production's pv_u_gap
+diff --git a/dd_twin/parity/twin_baseline.m b/dd_twin/parity/twin_baseline.m
+index 81f3e10a..b012b9cd 100644
+--- a/dd_twin/parity/twin_baseline.m
++++ b/dd_twin/parity/twin_baseline.m
+@@ -337,6 +337,7 @@
+ % it is ecm_j * D_j, since the host reads ecm_j*(T(-1) - log X(-1)) -- and carries NOTHING on the cyclical/nominal hosts, so the
+ % labour market, prices, the policy rate and the exchange rate are the PURE model and must close on their own.
+ nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the end of the function
++pqshift = 0;   % ROW RW1b: the price target's launch-state shift, applied to init at the end (the nmshift pattern)
+ mup = 0;       % ROW IG2 (register 1.-539): MUP, the market-potential steady-state scalar -- READ inside the rebase block, applied with the AU_SD block below
+ if strcmp(res_carry, 'rebase')
+     % {residual, host, target, mode, ecm/const}. mode 'T': the add-factor sits on the TARGET's own residual and equals D_j, so EVERY
+@@ -457,6 +458,28 @@
+         X0(:, jr) = X0(:, jr) + af * (res_decay .^ (1:T)');
+         fprintf('  %-14s D = %+8.4f  mode %s  add-factor = %+.6f on %s\n', RB{k,2}, D, RB{k,4}, af, RB{k,1});
+     end
++    % ROW RW1 (register 1.-559) (the principal's ruling (1), register 1.-557): the REAL-WAGE LEVEL ANCHOR joins the rebase. AU_RW_REB (0 on history) takes the
++    % launch-window mean of the history AU_RW_L on the projection, so the wage ECM, the employment target's CES leg and MCE's referenced leg all
++    % read the gap against the LAUNCH real wage. Data check (ROW_RW1_SPEC.md): most of the +5.4 %% launch-window gap is the DFD stand-in
++    % deflator's drift against producer prices (GDP-deflated: -1.6 %%), not labour-cost excess to be corrected in a year.
++    jrw = find(strcmp(exon, 'AU_RW_REB'), 1);
++    if ~isempty(jrw)
++        Drw = mean(dbase_full{'AU_RW_L'}(wfirst:last).data);
++        assert(isfinite(Drw), 'twin_baseline ROW RW1: no finite launch-window AU_RW_L');
++        X0(:, jrw) = Drw;
++        fprintf('  %-14s D = %+8.4f  the real-wage level rebase (ROW RW1) on AU_RW_REB\n', 'AU_RW_L', Drw);
++    end
++    % ROW RW1b (register 1.-559): the PRICE-LEVEL anchor joins the rebase too. The price host launched +6.3 % below its own target (the markup
++    % gap AU_PQ_NM_CYC, the mirror of the real-wage gap), offset on history by its residual; zeroed at launch, the ECM term alone added +1.6 %%/q of
++    % inflation. The target's residual carries the launch-window distance, so the target starts where prices are. OUTSIDE the RB loop: that loop
++    % adds YUP, a real-demand scalar that must not move a price target.
++    jpo = find(strcmp(exon, 'res_AU_PQ_O'), 1);
++    if ~isempty(jpo) && ~isempty(jrw)
++        Dp = mean(log(dbase_full{'AU_PQ_NM'}(wfirst:last).data) - dbase_full{'AU_PQ_TARGET'}(wfirst:last).data);
++        assert(isfinite(Dp), 'twin_baseline ROW RW1b: no finite launch-window price-target distance');
++        X0(:, jpo) = X0(:, jpo) + Dp; pqshift = Dp;   % the LAUNCH-QUARTER target too: the host reads AU_PQ_TARGET(-1) at Q1
++        fprintf('  %-14s D = %+8.4f  the price-level rebase (ROW RW1b) on res_AU_PQ_O\n', 'AU_PQ_NM', Dp);
++    end
+ end
+ if ~strcmp(res_carry, 'none') && ~strcmp(res_carry, 'rebase')
+     isres = startsWith(exon, 'res_');
+@@ -943,6 +966,9 @@
+ innov0 = dseries(X0, last+1, exon);
+ 
+ init = dbase_mod(firstobservedperiod(dbase_mod):last);
++if pqshift ~= 0   % ROW RW1b: the price target's launch STATE, shifted as the add-factor shifts it on the projection, so Q1 reads no history distance
++    init{'AU_PQ_TARGET'} = dseries(init{'AU_PQ_TARGET'}.data + pqshift, init.dates(1), 'AU_PQ_TARGET');
++end
+ if nmshift ~= 0   % ROW N1.6b (rebase + TWIN_REBASE_NMDEM): the accumulator's launch level, shifted on the STATE so every regime inherits it
+     for nmv = {'AU_Q_NM_DEM_L', 'AU_YHAT_NM_DEM'}
+         init{nmv{1}} = dseries(init{nmv{1}}.data + nmshift, init.dates(1), nmv{1});

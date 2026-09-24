@@ -523,6 +523,8 @@ switch key
     if ok, x = 100*(log(P1.AU_IB_M + P1.AU_IB_NM) - log(P0.AU_IB_M + P0.AU_IB_NM)); end
   case {'AU_YSTAR_L','AU_Q_NMK_L','AU_QN_G_L'}                                     % log levels, FRACTION -> % (*100)
     unit = '%';  ok = has(key); if ok, x = 100*dv(key); end
+  case 'cpi_rel_va'   % ROW CPI1 (register 1.-558): headline CPI against the VA deflator, 100*dlog(PQ/PQ_NM) -- REPORT on the LR4 arm
+    unit = '%';  ok = has('AU_PQ','AU_PQ_NM'); if ok, x = dl('AU_PQ') - dl('AU_PQ_NM'); end
   case 'real_wage'                                                                % 100*dlog(W/PQ_NM)
     unit = '%';  ok = has('AU_W','AU_PQ_NM'); if ok, x = dl('AU_W') - dl('AU_PQ_NM'); end
   case 'AU_RW_L'
@@ -614,7 +616,7 @@ switch a.id
     W = add(W, {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YHAT_NM_DEM','real_policy_rate'}, 0, TOLG, 'wall');
     W = add(W, {'AU_PI_AU','cpi_infl','AU_I_AU'}, 1.00, TOLG, 'wall');
     W = add(W, {'AU_PIBAR','AU_PQ','AU_W','AU_I10Y_GAP','AU_QN_G_L','cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES', ...
-                'AU_W_G_GAP','AU_NFA_GDP','AU_SD_GDP'}, NaN, NaN, 'report');   % ⭐ ROW W0.1/N2.1
+                'AU_W_G_GAP','AU_NFA_GDP','AU_SD_GDP','cpi_rel_va'}, NaN, NaN, 'report');   % ⭐ ROW W0.1/N2.1; cpi_rel_va ROW CPI1
   otherwise   % LR3: every temporary arm
     W = add(W, [Q, {'real_wage','AU_RW_L','RER','AU_X','K_over_YSTAR'}], 0, NaN, 'lr3');
     W = add(W, {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YHAT_NM_DEM'}, 0, NaN, 'lr3');
