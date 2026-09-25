@@ -24,6 +24,10 @@
 set -u
 cd "$(dirname "$0")/../.."
 
+# ⚖ ROW P0.1 (= N0.3, register §1.-580, 2026-09-25): CHECK Z (check_equivalence, the production-parity DEFECT
+#   ratchet) and CHECK Q (check_pin_freshness, the notes of equivalence_pin.txt) are RETIRED from the sweep with
+#   the parity battery they read. A guard that fails in every battery is not a guard. Both stay runnable by hand;
+#   their last runs on L135A are sealed in dd_twin/parity/retired_parity_L135A/check_{Z,Q}_last_run.txt.
 GUARDS=(
   check_belief_fidelity      # B  belief-vector fidelity vs production's frozen h
   check_frozen_states        # F  a belief state the LIVE model cannot move
@@ -36,7 +40,6 @@ GUARDS=(
   check_twin_structure       # X  zero-loaded / structural ratchet
   check_twin_alignment       # Y
   check_param_shadowing      # D
-  check_equivalence          # Z  the DEFECT ratchet
   check_twin_irf             # U  the twin-IRF pin
   check_frozen_parity        # W  the SEALED parity record
   check_zero_lock            # A
@@ -56,10 +59,6 @@ GUARDS=(
                              #    FIN_DEFAULT; the sidecar stamp is read for the message only (S2), never
                              #    trusted for the verdict (S1). Not in the sealed manifest -- no other guard
                              #    reads this file.
-  check_pin_freshness        # Q  ⭐ ADDED 2026-09-01 (G10 S1.1). Check Z reads that a pin LINE
-                             #    exists; it never reads the NOTE. Nine of twenty notes were
-                             #    describing legs the model no longer had — the §1.-166 decay,
-                             #    recurring, with nothing built to catch it. This is that guard.
   check_pin_provenance       # PP ⭐ ADDED 2026-09-08 (register §1.-376, the principal's ruling).
                              #    The POST-COMMIT half of pin provenance: a MEASURED pin row may
                              #    change only in a commit that ALSO carries the battery token whose

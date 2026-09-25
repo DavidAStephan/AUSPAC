@@ -2009,3 +2009,7 @@ candidates. All three turned out to be window artefacts of the deliberately over
   2026-08-24: only PD-1/4/5 permanent), the ratchet `aux/equivalence_pin.txt` (DEFECT at ZERO — an OPEN
   line keeps Check Z FAILING; unported counts may only fall). **It is each port's acceptance test.**
   Band: sign · |Δq| ≤ 1 · |ln ratio| ≤ 0.07 (certificate); 0.36/8q diagnostic. Rule P51.
+  [superseded] ⚖ **RETIRED at row P0.1 (= N0.3, register §1.-580, 2026-09-25):** the equivalence battery, the
+  shock battery, phase attribution and Checks Z and Q no longer run in any battery or guard sweep (the charter
+  retired production as the benchmark). Their last measured run (L135A, model 12468d041339) is sealed in
+  `parity/retired_parity_L135A/`; the scripts stay runnable by hand, and nothing reads what a hand run writes.

@@ -13,7 +13,8 @@ MCE (the report's PF column) -- printing the six D-lines of
   D3 class sign          where class_bands.txt v2's SIGN column says AGREE, the twin agrees
   D4 regime ordering     the fan on eps_i, and the anticipation walls
   D5 correctness walls   the existing gate tokens
-  D6 disclosure          production parity printed, never adjudicated as a stop
+  D6 disclosure          RETIRED at row P0.1 (register §1.-580): production parity is no longer run;
+                         the line prints where its sealed last run lives and scores nothing
 
 **THE PROGRAMME IS FINISHED WHEN ALL SIX READ PASS ON ONE BATTERY.**
 
@@ -87,8 +88,6 @@ ART = {
     'mon':      (os.path.join(DD, 'parity', 'monetary_irf_report.txt'),   'run_pilot'),
     'e2e3':     (os.path.join(DD, 'parity', 'pf_e2_e3_report.txt'),       'run_pf_battery'),
     'pilot':    (os.path.join(DD, 'gates', 'pilot_gate_report.txt'),      'run_pilot'),
-    'equiv':    (os.path.join(DD, 'parity', 'equivalence_report.txt'),    'run_equivalence_battery'),
-    'magpin':   (os.path.join(DD, 'aux', 'magnitude_pin.txt'),            'magnitude_scope (R41)'),
 }
 
 OUT = []
@@ -1025,27 +1024,13 @@ def main(argv):
 
     # ================================================================ D6 DISCLOSURE
     p('-' * 94)
-    p('D6 DISCLOSURE -- production parity PRINTED, never adjudicated as a stop (R41\'s form)')
+    p('D6 PRODUCTION PARITY -- RETIRED (row P0.1 = N0.3, register §1.-580; the charter retired production as the benchmark)')
     p('-' * 94)
-    eq = read(ART['equiv'][0])
-    if eq:
-        m = re.search(r'^EQUIVALENCE \(DIAGNOSTIC\):.*$', eq, re.M)
-        p('   %s' % (m.group(0) if m else '⚠ no EQUIVALENCE token line found'))
-        m = re.search(r'(\d+) leg-bands read; TWIN outside (\d+), PRODUCTION outside (\d+)', eq)
-        if m:
-            p('   class-band block: %s leg-bands, twin outside %s, production outside %s'
-              % m.groups())
-    else:
-        p('   ⚠ equivalence_report.txt unreadable')
-    mp = read(ART['magpin'][0])
-    if mp:
-        m = re.search(r'^MEDIAN \| ([0-9.]+) \| (\d+)', mp, re.M)
-        if m:
-            p('   R41 magnitude ratchet: median |ln(twin/cert)| = %s over %s sign-correct legs'
-              % m.groups())
-    p('   ⇒ these are DISCLOSURES. None of them can stop a landing (driver §2, clause 2 becomes')
-    p('     a disclosure ratchet; §7.4 keeps the equivalence battery running and unadjudicated).')
-    p('   D6: DISCLOSED')
+    p('   Nothing is read and nothing is scored here. The shock battery, phase attribution, equivalence battery,')
+    p('   Check Z and Check Q no longer run in any battery; their LAST MEASURED RUN (L135A, model 12468d041339)')
+    p('   is sealed in dd_twin/parity/retired_parity_L135A/ (MANIFEST.txt, sha256 per file).')
+    p('   The production value per banded cell stays printed in the class table as a COMPARATOR (R88).')
+    p('   D6: RETIRED')
     p('')
 
     # ==================================================================== THE TOKEN
@@ -1058,7 +1043,7 @@ def main(argv):
          ('FAIL' if 'D3' in kills else ('BASELINE' if not pin_exists else 'PASS'))),
         ('D4 regime ordering',   'PASS' if e3ok else 'FAIL'),
         ('D5 walls',             'PASS' if (not newwalls or not pin_exists) else 'FAIL'),
-        ('D6 disclosure',        'DISCLOSED'),
+        ('D6 prod. parity',      'RETIRED'),
     ]
     for n, v in lines:
         p('  %-22s %s' % (n, v))

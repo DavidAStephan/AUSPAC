@@ -1,0 +1,21 @@
+# RETIRED PRODUCTION-PARITY OBJECT — THE LAST MEASURED RUN (row P0.1 = N0.3; register §1.-580)
+# SEALED: yes. These files are EVIDENCE of the retired instrument's final state on the model of record,
+# never a live report. Nothing in any battery regenerates them; check_twin_irf.py (Check U) reads its
+# production-parity claim numbers from HERE so docs quoting them are checked against a record that cannot move.
+# model of record: dd_twin/model/consumption_joint.mod git-hash-object 12468d041339 (battery L135A, 2026-09-25 09:16-09:19)
+# retired: 2026-09-25
+# verdicts at retirement (read from the files below):
+#   SHOCK BATTERY: TIER 1 STRUCTURAL MISS on 14 leg(s); TIER 2 PHASE MISS on 70; 88 of 92 TIER-3 COMPARATORS OUTSIDE BAND; 11 UNATTRIBUTED
+#   PHASE ATTRIBUTION: ABORTED -- pval: no compiled parameter named au_x_wdr_eff (standing since L124A; the instrument pre-dates N1.10's export target)
+#   EQUIVALENCE (DIAGNOSTIC): INSIDE 19; NEAR 31; ATTRIBUTED-UNPORTED 70; NULL 9; DEFECT 36
+#   CHECK Z: FAIL (48 finding(s))   CHECK Q: FAIL (31 hard-stale, 2 drift-only, 0 not-in-leg-set)
+# the scripts stay runnable by hand: dd_twin/parity/run_shock_battery.m, run_phase_attribution.m, run_equivalence_battery.m,
+#   dd_twin/aux/check_equivalence.py, check_pin_freshness.py -- a hand run writes dd_twin/parity/*.txt, which NOTHING reads.
+# file                                   sha256                                                            bytes
+L135A_phase_attribution_log.txt        e13eb2c5334c8dae2ee06231f725e9a55604bfd6f2543c7c2c99916e9cef6164 2422
+check_Q_last_run.txt                   66b6f3114d6bd3f57471cb2a606aece139a679c0a7e4fa9c93a6ac0d5e585520 5261
+check_Z_last_run.txt                   68e68be90430073dfb47811c6230078d661166cfe1fd49379e48fbe66341f5ed 7325
+equivalence_legs.csv                   d3fad58e435c513f10d521d306c8de768fbcfa2fc6ad1da3ae0342cfd756e313 69437
+equivalence_report.txt                 a41734c222bf24f47a752f4ae4e75db1a19afcd262e6c1d9d2ceedf3c52379a9 150003
+phase_attribution_report.txt           c1b20da1f4572b0d53ca2f794f294b19228012172a843a0bbe9ce90296d8f549 3719
+shock_battery_report.txt               2c2ae794120ecff097c0a45dc6ee481b7a70b16f236e3519b1249592665e1282 91351

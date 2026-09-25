@@ -232,13 +232,17 @@ def authority():
                 A[('phase6', _key + '_ported')] = (float(m.group(3)), None)
 
     # ---- STAGE 1: the six-shock battery (shock_battery_report.txt) -------------------
+    # ⚖ ROW P0.1 (register §1.-580): the production-parity object is RETIRED from every battery. Stages 1, 1b and
+    # the class-bands block now read the SEALED last run (parity/retired_parity_L135A/, MANIFEST sha256 per file) --
+    # a record that cannot move, so a doc quoting it is checked against evidence, never against a report a hand
+    # run may have rewritten. A hand re-run writes parity/*.txt, which nothing here reads.
     # ⭑ ADDED AT §1.-133, driver NEXT_SESSION_dd_twin_RDP.md STAGE 2: "Build the guard BEFORE
     # the prose it guards, so no claim is ever briefly unguarded." Stage 1 produced ~90 legs of
     # new numbers that the register, the findings memo and the paper all quote; before this,
     # NOTHING could see a doc left holding a superseded one.
-    t = rd('parity/shock_battery_report.txt')
+    t = rd('parity/retired_parity_L135A/shock_battery_report.txt')
     if t is None:
-        missing.append('parity/shock_battery_report.txt')
+        missing.append('parity/retired_parity_L135A/shock_battery_report.txt')
     else:
         m = re.search(r'SHOCK BATTERY \(6 shocks \+ 1 null port\): TIER 1 STRUCTURAL MISS on (\d+) '
                       r'leg\(s\); TIER 2 PHASE MISS on (\d+); (\d+) of (\d+) TIER-3 COMPARATORS '
@@ -272,9 +276,9 @@ def authority():
             A[('sb', 'nullport ctrl')] = (float(m.group(1)), None)
 
     # ---- STAGE 1b: the measured attributions (phase_attribution_report.txt) ----------
-    t = rd('parity/phase_attribution_report.txt')
+    t = rd('parity/retired_parity_L135A/phase_attribution_report.txt')
     if t is None:
-        missing.append('parity/phase_attribution_report.txt')
+        missing.append('parity/retired_parity_L135A/phase_attribution_report.txt')
     else:
         m = re.search(r'PHASE ATTRIBUTION: (\d+) of (\d+) LOCALISED \(I (\d+) / H-up (\d+) / '
                       r'H-speed (\d+) / S (\d+)\); (\d+) MULTI-SOURCE; (\d+) OPEN', t)
@@ -294,9 +298,9 @@ def authority():
     # ---- ladder row 0.2/0.6 (2026-09-02): the CLASS BANDS block (equivalence_report.txt) ----
     # Comparator numbers quoted in the RDP's twin class note are READ from the block the battery
     # prints; the block computes no flag, and neither does this -- it only keeps the prose honest.
-    t = rd('parity/equivalence_report.txt')
+    t = rd('parity/retired_parity_L135A/equivalence_report.txt')
     if t is None:
-        missing.append('parity/equivalence_report.txt')
+        missing.append('parity/retired_parity_L135A/equivalence_report.txt')
     else:
         m = re.search(r'(\d+) leg-bands read; TWIN outside (\d+), PRODUCTION outside (\d+)\.', t)
         if m:

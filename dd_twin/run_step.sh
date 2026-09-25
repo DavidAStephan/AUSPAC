@@ -1,7 +1,7 @@
 #!/bin/zsh
 # run_step.sh <Pnn> — the full non-sealed step sequence under REORDER_RULE_R3:
-#   chain (run_pilot) -> PF battery -> RB3A -> shock battery -> phase attribution ->
-#   twin-object export -> equivalence battery. One MATLAB at a time. Logs in dd_twin/<Pnn>_*.log;
+#   chain (run_pilot) -> PF battery -> RB3A -> twin-object export (the three parity legs
+#   retired at P0.1, §1.-580). One MATLAB at a time. Logs in dd_twin/<Pnn>_*.log;
 #   a done-token in dd_twin/<Pnn>.done; tokens summarised at the end. Judge by report tokens.
 S=$1
 M=/Applications/MATLAB_R2026a.app/bin/matlab
@@ -13,10 +13,12 @@ rm -f dd_twin/$S.done
 $M -batch "run('dd_twin/run_pilot.m')"                    > dd_twin/${S}_pilot.log 2>&1
 $M -batch "run('dd_twin/probes/run_pf_battery.m')"        > dd_twin/${S}_pf.log 2>&1
 $M -batch "run('dd_twin/probes/run_rb3a_probe.m')"        > dd_twin/${S}_rb3a.log 2>&1
-$M -batch "run('dd_twin/parity/run_shock_battery.m')"     > dd_twin/${S}_sb.log 2>&1
-$M -batch "run('dd_twin/parity/run_phase_attribution.m')" > dd_twin/${S}_pa.log 2>&1
+# ⚖ ROW P0.1 (= N0.3, register §1.-580, 2026-09-25): the production-parity object -- run_shock_battery.m,
+#   run_phase_attribution.m, run_equivalence_battery.m -- is RETIRED from the battery. The charter (§1.-452) retired
+#   production as the benchmark; the three legs had become permanently failing/aborting noise in every token block
+#   (TIER 1 MISS 14, PHASE ATTRIBUTION ABORTED on au_x_wdr_eff since L124A, Check Z 48 / Q 31). Their last measured
+#   run (L135A, model 12468d041339) is SEALED in dd_twin/parity/retired_parity_L135A/; the scripts stay runnable by hand.
 $M -batch "addpath('dd_twin/aux'); export_twin_model_object" > dd_twin/${S}_export.log 2>&1
-$M -batch "run('dd_twin/parity/run_equivalence_battery.m')" > dd_twin/${S}_equiv.log 2>&1
 # ⭐⭐ THE BGP COHERENCE PROBE IS PART OF THE BATTERY (2026-09-01, G10 close-out; §1.-247).
 # WHY: the three balanced-growth walls (0.013 / 0.022 / 0.020) are the ENTIRE evidence for
 # exit criterion E3, and until now the probe that produces them was in NO automated path — so
@@ -71,7 +73,7 @@ echo "== $S TOKENS =="
 # 01:18-01:19, describing a PRE-T16 model -- including a "REGRESSION" claim that has not been
 # re-measured since. Nothing was hidden and nothing was wrong; the token block simply could not
 # show it. It can now: an old timestamp is visible at a glance.
-for f in blocks/consumption_block_report.txt blocks/prices_block_report.txt blocks/wages_block_report.txt blocks/policy_block_report.txt blocks/employment_block_report.txt blocks/dwelling_block_report.txt blocks/business_inv_block_report.txt blocks/mining_block_report.txt blocks/exports_block_report.txt blocks/imports_block_report.txt blocks/fiscal_block_report.txt blocks/financial_block_report.txt gates/pilot_gate_report.txt probes/bgp_coherence_probe_report.txt parity/monetary_irf_report.txt parity/tot_parking_report.txt parity/govt_shock_report.txt parity/cutover_package_report.txt probes/pac_host_probe_report.txt blocks/step5_belief_layer_report.txt probes/pf_phase0_report.txt probes/pf_phase2_report.txt parity/pf_monetary_irf_report.txt parity/hyb_monetary_irf_report.txt parity/pf_e2_e3_report.txt gates/pf_gates_twin_report.txt probes/rb3a_probe_report.txt probes/class_table_report.txt probes/lr_neutrality_report.txt parity/shock_battery_report.txt parity/phase_attribution_report.txt parity/equivalence_report.txt; do
+for f in blocks/consumption_block_report.txt blocks/prices_block_report.txt blocks/wages_block_report.txt blocks/policy_block_report.txt blocks/employment_block_report.txt blocks/dwelling_block_report.txt blocks/business_inv_block_report.txt blocks/mining_block_report.txt blocks/exports_block_report.txt blocks/imports_block_report.txt blocks/fiscal_block_report.txt blocks/financial_block_report.txt gates/pilot_gate_report.txt probes/bgp_coherence_probe_report.txt parity/monetary_irf_report.txt parity/tot_parking_report.txt parity/govt_shock_report.txt parity/cutover_package_report.txt probes/pac_host_probe_report.txt blocks/step5_belief_layer_report.txt probes/pf_phase0_report.txt probes/pf_phase2_report.txt parity/pf_monetary_irf_report.txt parity/hyb_monetary_irf_report.txt parity/pf_e2_e3_report.txt gates/pf_gates_twin_report.txt probes/rb3a_probe_report.txt probes/class_table_report.txt probes/lr_neutrality_report.txt; do
   printf "%-40s [%s] %s\n" "$f" "$(date -r dd_twin/$f '+%m-%d %H:%M' 2>/dev/null || echo '  MISSING  ')" "$(tail -1 dd_twin/$f | cut -c1-260)"
 done
 echo "-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and"

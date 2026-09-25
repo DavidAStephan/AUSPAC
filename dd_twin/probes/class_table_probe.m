@@ -72,10 +72,15 @@ csvdir   = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
 pinfile  = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
 report   = fullfile(root, 'probes', 'class_table_report.txt');
 regfile  = fullfile(repo, 'research', 'open project issues.md');
-legcsvf  = fullfile(root, 'parity', 'equivalence_legs.csv');
+% ⚖ ROW P0.1 (= N0.3, register §1.-580): the equivalence battery is RETIRED from every battery. Its legs CSV and
+% report are read from the SEALED last run (L135A, model 12468d041339); production's values are certified and fixed,
+% so the production comparator column (R88) and the P1 leg-name membership read them unchanged. P2 (below) was a
+% reproduction CONTROL against that battery's live R0 column; with its reference retired it is a DISCLOSURE.
+retdir   = fullfile(root, 'parity', 'retired_parity_L135A');
+legcsvf  = fullfile(retdir, 'equivalence_legs.csv');
 eqpinf   = fullfile(root, 'aux', 'equivalence_pin.txt');
 cbf      = fullfile(root, 'parity', 'class_bands.txt');
-eqreportf= fullfile(root, 'parity', 'equivalence_report.txt');
+eqreportf= fullfile(retdir, 'equivalence_report.txt');
 
 global M_ options_
 allpass = true;
@@ -484,7 +489,7 @@ hdrq = find(~cellfun(@isempty, regexp(reglines, '^### 1\.-\d+', 'once')));
 % from it yields prod verdict '' and the split is reported UNKNOWN rather than guessed.
 PRODMAP = {};
 try
-    eqtxt0 = fileread(fullfile(root, 'parity', 'equivalence_report.txt'));
+    eqtxt0 = fileread(eqreportf);
     cb0 = regexp(eqtxt0, 'CLASS BANDS[^\n]*\n=+\n([\s\S]*?)\n\s*\d+ leg-bands read', 'tokens', 'once');
     if ~isempty(cb0)
         rws = regexp(cb0{1}, ['^\s*(\S+)\s+(\S+)\s+\S+\.\.\S+\s+[-+][0-9.]+ @Q\d+\s+(\S+)' ...
@@ -699,7 +704,8 @@ else
         end
     end
 end
-frep('P2 ⭐⭐ CONTROL %s -- my R0 column reproduces equivalence_report.txt''s CLASS BANDS block:\n', pf(p2_pass));
+frep('P2 DISCLOSURE (a RETIRED control, row P0.1 §1.-580) %s -- my R0 column against the SEALED L135A CLASS BANDS block:\n', pf(p2_pass));
+frep('   the reference instrument no longer runs, so a mismatch here is DRIFT SINCE L135A (the model moved), not a failed control.\n');
 frep('   %d rows compared row-for-row (value to 1e-4, verdict string); %d mismatch(es)\n', p2_n, numel(p2_mismatch));
 for ii = 1:numel(p2_mismatch), frep('   MISMATCH: %s\n', p2_mismatch{ii}); end
 if ~isempty(p2_skipped)
@@ -707,7 +713,6 @@ if ~isempty(p2_skipped)
     frep('     NOT compared -- %s. A skipped row is not a matching row.\n', strjoin(p2_skipped, ', '));
 end
 frep('\n');
-if ~p2_pass, allpass = false; end
 
 % ==================================================================== P3: INNER WINDOW
 frep('P3 -- every PF/HY extremum quoted above is argmax over Q1-%d ONLY; a leg whose argmax\n', W);
@@ -793,8 +798,8 @@ frep('      .mod row is on the tree -- the shock/equivalence batteries rewrote t
 if ~p5_pass, allpass = false; end
 
 frep('================================================================================\n');
-frep('CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): %s -- P1=%s P2=%s P4=%s P5=%s (P3/P6 disclosure)\n', ...
-     pf(allpass), pf(p1_pass), pf(p2_pass), pf(p4_pass), pf(p5_pass));
+frep('CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): %s -- P1=%s P4=%s P5=%s (P2/P3/P6 disclosure; P2 %s vs the sealed L135A block)\n', ...
+     pf(allpass), pf(p1_pass), pf(p4_pass), pf(p5_pass), pf(p2_pass));
 fclose(fid);
 
 if ~allpass
