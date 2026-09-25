@@ -171,3 +171,7 @@ correctness walls (mining, exports) and λ_kacc, which is rejected downward on t
 
 **D.2 (the cutover): APPROVED by the principal.** Executed as rows D.2a (the au_pac.mod banner; model_facts and the exporter), D.2b
 (Checks G/I/P) and D.2c (register §3 and CLAUDE.md). RDP1 follows D.2c.
+
+**Record update (2026-09-26, §1.-616):** E1-pol re-landed under R99 on **L148A** (model bd5a45a58922). NO KILL; D2 18/21/19. The
+T = 400 re-check on this record gives 30 PASS and 3 CONVERGING of the 33 open or disclosed rows, 0 FAIL, so the verdict stands. The battery
+of record for this declaration is L148A.

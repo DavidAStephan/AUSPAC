@@ -212,3 +212,29 @@ so E1-w cannot move it. **Nothing is significant, and the imposed family tilts s
 - **Bars:** the standard kill clauses, with R99's no-worse cap on family rows. Any new failure outside the family, or a family row worse
   than its LR_REF beyond 3× tol, kills. A lost D3 sign, a D5 wall or a D2′ implausible cell kills. Mini first (stop on any LR FAIL, R97),
   then the full battery L148A. That battery also serves as the post-declaration exit battery.
+
+### E1-pol RE-LAND RESULT — ✅ LANDED ON L148A under R99 (register §1.-616)
+Build **bd5a45a58922**. The re-estimated rule: ρ 0.9516 (t 57.96) and π 0.0360 (t 2.64), adopted by R89 (production 0.9576 / 0.0127).
+Mini 288/0/0.
+**L148A: NO KILL.**
+- **D0:** 33 standing, none new. 7 R96 family rows disclosed:
+  - MCE AU_K −0.0417 and AU_KB_NM −0.0837, **disclosed by R99** as no worse than the record (−0.0490 / −0.0974). These were the two rows
+    that killed L142A.
+  - MCE AU_IG, AU_YSTAR_L and K_over_YSTAR, inside 3× tol.
+  - MCE and HY AU_X, still moving but already inside tol at T.
+- **Healed:** 2 (LR3 eps_pibar_au MCE and R0 AU_YER).
+- **D1, D2′ (0 implausible), D4 anticipation and D5** all PASS.
+- **D2 improves: 18 / 21 / 19 of 40** (R0 +1, HY +3); the 2×-edge count falls to 10 (1 cleared).
+- **D3 PASS**, 17 standing. The new row is MCE eps_pQ_nm → GDP: the argmax lobe is +0.091 @Q14, but the lead lobe (−0.028) keeps the class
+  sign, so under R77 it is **disclosed, not a kill**. [inferred] With a threefold larger inflation weight, the rule tightens harder on the
+  cost-push shock, then eases, and GDP rebounds; not decomposed.
+- **README §6.2** moves to −1.6925 / −0.4247 and parity-1 to 100.08 %.
+
+**Hand acts:**
+- Check PP adjudicated (the principal's R99 re-pin, commit 23d62722).
+- lr and three-regime re-pins, and the parity record re-frozen (§1.-616).
+- The §11 table regenerated, README §6.2 updated, sector probe re-run (SEC PASS).
+- Every guard PASS.
+
+**The declaration's LR3 evidence was re-measured on this record** (`evidence/lr_T400_diag/lr_neutrality_report_T400_bd5a45a58922.txt`).
+Of L148A's 33 open or disclosed rows, 30 PASS and 3 are CONVERGING at T = 400, and **0 FAIL** in the whole run.

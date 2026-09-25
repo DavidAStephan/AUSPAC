@@ -464,6 +464,12 @@ for the claim's CONSEQUENCE, not just for its wording.**
 > `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
 > kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
+### 1.-616 ✅⭐⭐⭐ 2026-09-26: [dd-form production] ✅ **ROW E1-pol RE-LANDED ON L148A UNDER THE PRINCIPAL's R99. The policy rule's smoothing (0.9516, t 57.96) and inflation weight (0.0360, t 2.64) are estimated under R89. The two rows that killed L142A are disclosed as no worse than the record. D2 improves (18/21/19). The declaration's LR3 evidence holds on the new record (T = 400: 0 FAIL).** `rows/ROW_E1.md`; model bd5a45a58922.
+- **L148A: NO KILL.** D0 33 standing, none new; 7 family rows disclosed (MCE AU_K −0.0417 and AU_KB_NM −0.0837 via R99, against ref −0.0490 / −0.0974); 2 healed.
+- D1, D2′, D4 anticipation and D5 PASS. D2 is 18/21/19 (+1/0/+3), with 1 cleared from beyond 2× the edge.
+- D3: 17 standing. The new row, MCE eps_pQ_nm GDP (argmax +0.091 @Q14, lead lobe −0.028), is disclosed under R77, not a kill.
+- **Hand acts:** Check PP adjudicated (23d62722, the principal's R99 re-pin from the L147A record); lr and three-regime re-pins; parity re-frozen citing this entry; §11 table; README §6.2 −1.6925 / −0.4247, parity-1 100.08 %; sector probe. Every guard PASS.
+- **T = 400 re-check** (`evidence/lr_T400_diag/`): 30 PASS and 3 CONVERGING of 33, 0 FAIL, so the declaration (Amendment 1, R100) stands on this record.
 ### 1.-615 ⚖⭐⭐ 2026-09-26: [dd-form production] ⚖ **THE CUTOVER (D.2): PACKAGED FOR THE PRINCIPAL'S HAND. The permission check refused the agent's edit to `dynare/aux/model_facts.py` ("Modify Shared Resources") even under the approval of §1.-614, as it refused the R99 re-pin.** No tool, check or pin was changed by the agent. Ready to run:
 - **D.2a:** `python3 research/dd_form_production_workflow_2026-09-25/tools/apply_D2a.py`. It points model_facts at the dd-form model by default, keeps `--prod` for the feature reference, adds an explicit "rerun with --prod" note on a miss (never a silent cross-model answer), and runs 5 self-checks.
 - **D.2b: DECIDED, NO CHANGE.** Checks G/I/P keep guarding the prose and paper that describe au_pac.mod until RDP1 re-subjects the paper. The dd-form numbers in the paper are already guarded by TT/U/T and Check I's twin window, and re-pointing wholesale would flag Check I's 36 correctly-guarded production claims.
