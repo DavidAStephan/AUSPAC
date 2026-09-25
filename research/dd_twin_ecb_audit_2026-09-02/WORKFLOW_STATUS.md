@@ -429,9 +429,9 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 ## Phase P4 — LR3: the slow forward-regime mode (executes N2.2; exit = D0 PASS)
 | id | stage | status | battery | register | date | note |
 |---|---|---|---|---|---|---|
-| N2.2k | re-attribute after P1-P3: N2.2a four-switch decomposition re-run; the surviving rows and their leg named | OPEN |  | §1.-474, §1.-578 | 2026-09-25 | evidence file; row set named |
+| N2.2k | re-attribute after P1-P3: N2.2a four-switch decomposition re-run; the surviving rows and their leg named | RULED |  | §1.-590 | 2026-09-25 | MEASURED (MCE, Q200 levels by channel switch, tools/n22k_channel_switches.m): the 17 eps_pibar_au rows are ONE object -- the business capital stock's slow return (KB_NM -0.094) through potential into G/IG/YSTAR/YER; K-out-of-potential zeroes G/IG/YSTAR, no-user-cost halves all, the Taylor u-gap leg carries GDP/C. BINV NLS identifies nothing (ecm t 1.07). eps_i NFA rows: theta_nfa half-life ~27 q already < FR-BDF ~50 q -> N2.2m as specified is mis-aimed. rows/ROW_N2.2k.md |
 | N2.2l | the remaining leg shortened in ECB-MC form, one switch per row, pre-registered on the eps_s ratio (R68: it must FALL) | OPEN |  | §1.-578 | 2026-09-25 | Q400/Q200 on eps_s < 0.86; no new D0 row; D3 holds |
-| N2.2m | the LR3/eps_i NFA rows (HY/MCE NFA/GDP +0.13/+0.17): the half-life implied by au_s_nfa vs the class | OPEN |  | §1.-578 | 2026-09-25 | NFA/GDP under the R76 stock-ratio band in all regimes |
+| N2.2m | the LR3/eps_i NFA rows (HY/MCE NFA/GDP +0.13/+0.17): the half-life implied by au_s_nfa vs the class | OPEN |  | §1.-578, §1.-590 | 2026-09-25 | NFA/GDP under the R76 stock-ratio band in all regimes MEASURED AT N2.2k (§1.-590): the NFA stock-EC half-life is ~27 q (au_theta_nfa 0.025, production's) vs FR-BDF ~50 q; the FEER leg's bridge is correct -- the NFA rows ride on the slow real-side mode, so shortening the NFA half-life is not the object. |
 
 ## Phase P5 — aggregation and closure
 | id | stage | status | battery | register | date | note |
