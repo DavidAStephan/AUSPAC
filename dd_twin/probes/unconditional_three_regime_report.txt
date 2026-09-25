@@ -1,5 +1,5 @@
 dd-form LR NEUTRALITY PROBE -- Phase N0 (research/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.
-run stamp: 2026-09-25 15:09:05 | consumption_joint.mod 5c9fa636ec65 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
+run stamp: 2026-09-25 16:13:45 | consumption_joint.mod 5c9fa636ec65 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
 R70 (register §1.-468): T=200 is the ONLY scoreable horizon; this run is AT the scoreable horizon
 row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T-40 | dev@T | verdict
 verdict: PASS = inside tol at T AND SETTLED (|dev@T - dev@T-40| <= tol). MOVING = inside the band but still
@@ -12,73 +12,73 @@ ARMS (1):
   LRARMDEF | eps_eff_bar     | LR2 | kind=level | size=0.01 | exo={AU_EFF_L} | labour-augmenting efficiency +1 %
   (LR4 size = (1-0.93)*(1-0.3)*0.25, read from the compiled model)
 
-R0 solved (16 s)
-MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 1.419e-15 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
-MCE solved (74 s)
+R0 solved (17 s)
+MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 1.339e-15 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
+MCE solved (82 s)
 HY MODEL BUILT HERE: mode=hybrid fin.on=1
-HY NO-SHOCK REFERENCE at T=200: ok 1 relres 1.275e-15 : true
-HY solved (122 s)
+HY NO-SHOCK REFERENCE at T=200: ok 1 relres 1.457e-15 : true
+HY solved (135 s)
 
 ================================================================================
 LR2  eps_eff_bar  (labour-augmenting efficiency +1 %)
   LRARM | eps_eff_bar | R0 | SOLVED | simul_backward_model
-  LRROW | LR2 | eps_eff_bar | R0 | AU_YSTAR_L             | %      |  +1.000000 | 0.050000 |   +0.950300 |   +0.980479 |   +0.989381 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_YER                 | %      |  +1.000000 | 0.050000 |   +0.945576 |   +0.976957 |   +0.986051 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | R0 | AU_K                   | %      |  +1.000000 | 0.050000 |   +0.852421 |   +0.942334 |   +0.968682 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | R0 | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.978688 |   +1.005906 |   +1.008165 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_HH_COR              | %      |  +1.000000 | 0.050000 |   +0.960555 |   +0.982581 |   +0.990410 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.029555 |   +1.009742 |   +1.007328 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_YSTAR_L             | %      |  +1.000000 | 0.050000 |   +0.950302 |   +0.980479 |   +0.989381 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_YER                 | %      |  +1.000000 | 0.050000 |   +0.945577 |   +0.976957 |   +0.986051 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | R0 | AU_K                   | %      |  +1.000000 | 0.050000 |   +0.852428 |   +0.942335 |   +0.968682 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | R0 | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.978715 |   +1.005912 |   +1.008168 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_HH_COR              | %      |  +1.000000 | 0.050000 |   +0.960557 |   +0.982581 |   +0.990410 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.029552 |   +1.009740 |   +1.007327 | PASS
   LRROW | LR2 | eps_eff_bar | R0 | AU_IH                  | %      |  +1.000000 | 0.050000 |   +0.997773 |   +0.998936 |   +0.999869 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_M                   | %      |  +1.000000 | 0.050000 |   +0.964766 |   +0.980402 |   +0.986980 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_G                   | %      |  +1.000000 | 0.050000 |   +0.887553 |   +0.957158 |   +0.976660 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | R0 | AU_IG                  | %      |  +1.000000 | 0.050000 |   +0.948167 |   +0.979643 |   +0.988914 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | R0 | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.950070 |   +0.990621 |   +1.001742 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_N                   | %      |  +0.000000 | 0.050000 |   -0.002497 |   -0.002160 |   -0.002174 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_U_GAP               | pp     |  +0.000000 | 0.050000 |   +0.001639 |   +0.001437 |   +0.001452 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_U                   | pp     |  +0.000000 | 0.050000 |   +0.001639 |   +0.001437 |   +0.001452 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_LFP_GAP             | pp     |  +0.000000 | 0.050000 |   -0.001716 |   -0.001445 |   -0.001445 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_H_GAP               | pp     |  +0.000000 | 0.050000 |   -0.006017 |   -0.004432 |   -0.004169 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_Y_GAP               | pp     |  +0.000000 | 0.050000 |   -0.004724 |   -0.003522 |   -0.003331 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_YHAT_NM_DEM         | pp     |  +0.000000 | 0.050000 |   -0.008375 |   -0.008211 |   -0.007539 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_PI_AU               | pp_ann |  +0.000000 | 0.050000 |   +0.000018 |   +0.000009 |   +0.000004 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | cpi_infl               | pp_ann |  +0.000000 | 0.050000 |   +0.000018 |   +0.000009 |   +0.000004 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_M                   | %      |  +1.000000 | 0.050000 |   +0.964761 |   +0.980400 |   +0.986980 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_G                   | %      |  +1.000000 | 0.050000 |   +0.887549 |   +0.957157 |   +0.976660 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | R0 | AU_IG                  | %      |  +1.000000 | 0.050000 |   +0.948168 |   +0.979643 |   +0.988914 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | R0 | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.950069 |   +0.990621 |   +1.001741 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_N                   | %      |  +0.000000 | 0.050000 |   -0.002498 |   -0.002160 |   -0.002174 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_U_GAP               | pp     |  +0.000000 | 0.050000 |   +0.001639 |   +0.001437 |   +0.001451 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_U                   | pp     |  +0.000000 | 0.050000 |   +0.001639 |   +0.001437 |   +0.001451 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_LFP_GAP             | pp     |  +0.000000 | 0.050000 |   -0.001717 |   -0.001445 |   -0.001445 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_H_GAP               | pp     |  +0.000000 | 0.050000 |   -0.006019 |   -0.004432 |   -0.004169 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_Y_GAP               | pp     |  +0.000000 | 0.050000 |   -0.004725 |   -0.003522 |   -0.003330 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_YHAT_NM_DEM         | pp     |  +0.000000 | 0.050000 |   -0.008379 |   -0.008212 |   -0.007539 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_PI_AU               | pp_ann |  +0.000000 | 0.050000 |   +0.000019 |   +0.000009 |   +0.000004 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | cpi_infl               | pp_ann |  +0.000000 | 0.050000 |   +0.000019 |   +0.000009 |   +0.000004 | PASS
   LRROW | LR2 | eps_eff_bar | R0 | va_defl_infl           | pp_ann |  +0.000000 | 0.050000 |   +0.000001 |   -0.000001 |   +0.000000 | PASS
-  LRROW | LR2 | eps_eff_bar | R0 | AU_I_AU                | pp_ann |  +0.000000 | 0.050000 |   -0.005974 |   -0.003963 |   -0.003754 | PASS
+  LRROW | LR2 | eps_eff_bar | R0 | AU_I_AU                | pp_ann |  +0.000000 | 0.050000 |   -0.005976 |   -0.003964 |   -0.003754 | PASS
   LRROW | LR2 | eps_eff_bar | R0 | AU_I10Y_GAP            | pp_ann |  +0.000000 | 0.050000 |   +0.000000 |   +0.000000 |   +0.000000 | PASS
   LRROW | LR2 | eps_eff_bar | R0 | real_wage              | %      |  +1.000000 | 0.050000 |   +0.997599 |   +0.998334 |   +0.998421 | PASS
   LRROW | LR2 | eps_eff_bar | R0 | AU_RW_L                | %      |  +0.000000 | 0.050000 |   -0.002401 |   -0.001666 |   -0.001579 | PASS
   LRROW | LR2 | eps_eff_bar | R0 | AU_QN_G_L              | %      |        NaN |      NaN |   +0.103168 |   +0.111226 |   +0.113484 | REPORT
-  LRROW | LR2 | eps_eff_bar | R0 | RER                    | %      |        NaN |      NaN |   +0.010429 |   +0.003587 |   +0.001578 | REPORT
-  LRROW | LR2 | eps_eff_bar | R0 | AU_PQ                  | %      |        NaN |      NaN |   -0.000242 |   -0.000088 |   -0.000025 | REPORT
-  LRROW | LR2 | eps_eff_bar | R0 | AU_X                   | %      |        NaN |      NaN |   +0.949996 |   +0.986233 |   +0.994128 | REPORT
+  LRROW | LR2 | eps_eff_bar | R0 | RER                    | %      |        NaN |      NaN |   +0.010431 |   +0.003587 |   +0.001577 | REPORT
+  LRROW | LR2 | eps_eff_bar | R0 | AU_PQ                  | %      |        NaN |      NaN |   -0.000243 |   -0.000088 |   -0.000025 | REPORT
+  LRROW | LR2 | eps_eff_bar | R0 | AU_X                   | %      |        NaN |      NaN |   +0.949997 |   +0.986233 |   +0.994128 | REPORT
   LRROW | LR2 | eps_eff_bar | R0 | AU_W                   | %      |        NaN |      NaN |   +0.997752 |   +0.998417 |   +0.998499 | REPORT
-  LRROW | LR2 | eps_eff_bar | R0 | cum_B_ROW              | %GDPq  |        NaN |      NaN |   +2.528455 |   +2.677407 |   +2.763941 | REPORT
-  LRROW | LR2 | eps_eff_bar | R0 | cum_B_G                | %GDPq  |        NaN |      NaN |   -0.224444 |   -0.232473 |   -0.240099 | REPORT
+  LRROW | LR2 | eps_eff_bar | R0 | cum_B_ROW              | %GDPq  |        NaN |      NaN |   +2.528477 |   +2.677436 |   +2.763969 | REPORT
+  LRROW | LR2 | eps_eff_bar | R0 | cum_B_G                | %GDPq  |        NaN |      NaN |   -0.224451 |   -0.232477 |   -0.240102 | REPORT
   LRROW | LR2 | eps_eff_bar | R0 | AU_GOV_DEBT_RES        | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
   LRROW | LR2 | eps_eff_bar | R0 | AU_NFA_BAR             | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRROW | LR2 | eps_eff_bar | R0 | K_over_YSTAR           | %      |        NaN |      NaN |   -0.097879 |   -0.038145 |   -0.020699 | REPORT
-  LRROW | LR2 | eps_eff_bar | R0 | AU_W_G_GAP             | %GDP   |        NaN |      NaN |   -0.029680 |   -0.020665 |   -0.019059 | REPORT
-  LRROW | LR2 | eps_eff_bar | R0 | AU_NFA_GDP             | %GDP   |        NaN |      NaN |   -0.114969 |   -0.038746 |   -0.016912 | REPORT
+  LRROW | LR2 | eps_eff_bar | R0 | K_over_YSTAR           | %      |        NaN |      NaN |   -0.097874 |   -0.038144 |   -0.020699 | REPORT
+  LRROW | LR2 | eps_eff_bar | R0 | AU_W_G_GAP             | %GDP   |        NaN |      NaN |   -0.029686 |   -0.020665 |   -0.019059 | REPORT
+  LRROW | LR2 | eps_eff_bar | R0 | AU_NFA_GDP             | %GDP   |        NaN |      NaN |   -0.114989 |   -0.038745 |   -0.016910 | REPORT
   LRROW | LR2 | eps_eff_bar | R0 | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRARM | eps_eff_bar | MCE | SOLVED | pf_solve_twin relres 1.22e-15
-  LRROW | LR2 | eps_eff_bar | MCE | AU_YSTAR_L             | %      |  +1.000000 | 0.050000 |   +0.951644 |   +0.981836 |   +0.990726 | PASS
-  LRROW | LR2 | eps_eff_bar | MCE | AU_YER                 | %      |  +1.000000 | 0.050000 |   +0.945774 |   +0.977663 |   +0.986826 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | MCE | AU_K                   | %      |  +1.000000 | 0.050000 |   +0.857055 |   +0.946582 |   +0.972791 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.994090 |   +1.018144 |   +1.019178 | PASS
-  LRROW | LR2 | eps_eff_bar | MCE | AU_HH_COR              | %      |  +1.000000 | 0.050000 |   +0.959026 |   +0.981919 |   +0.989278 | PASS
-  LRROW | LR2 | eps_eff_bar | MCE | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.041776 |   +1.017235 |   +1.015267 | PASS
+  LRARM | eps_eff_bar | MCE | SOLVED | pf_solve_twin relres 1.36e-15
+  LRROW | LR2 | eps_eff_bar | MCE | AU_YSTAR_L             | %      |  +1.000000 | 0.050000 |   +0.951645 |   +0.981836 |   +0.990726 | PASS
+  LRROW | LR2 | eps_eff_bar | MCE | AU_YER                 | %      |  +1.000000 | 0.050000 |   +0.945775 |   +0.977663 |   +0.986826 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | MCE | AU_K                   | %      |  +1.000000 | 0.050000 |   +0.857058 |   +0.946582 |   +0.972791 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.994096 |   +1.018145 |   +1.019178 | PASS
+  LRROW | LR2 | eps_eff_bar | MCE | AU_HH_COR              | %      |  +1.000000 | 0.050000 |   +0.959027 |   +0.981919 |   +0.989278 | PASS
+  LRROW | LR2 | eps_eff_bar | MCE | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.041775 |   +1.017234 |   +1.015267 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | AU_IH                  | %      |  +1.000000 | 0.050000 |   +0.995088 |   +0.997812 |   +0.998885 | PASS
-  LRROW | LR2 | eps_eff_bar | MCE | AU_M                   | %      |  +1.000000 | 0.050000 |   +0.965594 |   +0.980203 |   +0.986679 | PASS
-  LRROW | LR2 | eps_eff_bar | MCE | AU_G                   | %      |  +1.000000 | 0.050000 |   +0.887968 |   +0.958421 |   +0.977960 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | MCE | AU_IG                  | %      |  +1.000000 | 0.050000 |   +0.949523 |   +0.981003 |   +0.990254 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | MCE | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.950241 |   +0.991459 |   +1.002451 | PASS
+  LRROW | LR2 | eps_eff_bar | MCE | AU_M                   | %      |  +1.000000 | 0.050000 |   +0.965595 |   +0.980203 |   +0.986679 | PASS
+  LRROW | LR2 | eps_eff_bar | MCE | AU_G                   | %      |  +1.000000 | 0.050000 |   +0.887970 |   +0.958422 |   +0.977960 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | MCE | AU_IG                  | %      |  +1.000000 | 0.050000 |   +0.949524 |   +0.981004 |   +0.990254 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | MCE | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.950243 |   +0.991460 |   +1.002451 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | AU_N                   | %      |  +0.000000 | 0.050000 |   -0.001976 |   -0.001564 |   -0.001553 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | AU_U_GAP               | pp     |  +0.000000 | 0.050000 |   +0.001291 |   +0.001040 |   +0.001037 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | AU_U                   | pp     |  +0.000000 | 0.050000 |   +0.001291 |   +0.001040 |   +0.001037 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | AU_LFP_GAP             | pp     |  +0.000000 | 0.050000 |   -0.001371 |   -0.001047 |   -0.001032 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | AU_H_GAP               | pp     |  +0.000000 | 0.050000 |   -0.007518 |   -0.005251 |   -0.004863 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | AU_Y_GAP               | pp     |  +0.000000 | 0.050000 |   -0.005870 |   -0.004172 |   -0.003900 | PASS
-  LRROW | LR2 | eps_eff_bar | MCE | AU_YHAT_NM_DEM         | pp     |  +0.000000 | 0.050000 |   -0.010188 |   -0.009457 |   -0.008593 | PASS
+  LRROW | LR2 | eps_eff_bar | MCE | AU_YHAT_NM_DEM         | pp     |  +0.000000 | 0.050000 |   -0.010189 |   -0.009457 |   -0.008593 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | AU_PI_AU               | pp_ann |  +0.000000 | 0.050000 |   +0.000035 |   +0.000013 |   +0.000053 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | cpi_infl               | pp_ann |  +0.000000 | 0.050000 |   +0.000035 |   +0.000013 |   +0.000053 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | va_defl_infl           | pp_ann |  +0.000000 | 0.050000 |   -0.000003 |   +0.000000 |   +0.000006 | PASS
@@ -87,56 +87,56 @@ LR2  eps_eff_bar  (labour-augmenting efficiency +1 %)
   LRROW | LR2 | eps_eff_bar | MCE | real_wage              | %      |  +1.000000 | 0.050000 |   +0.998007 |   +0.998758 |   +0.998854 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | AU_RW_L                | %      |  +0.000000 | 0.050000 |   -0.001993 |   -0.001242 |   -0.001146 | PASS
   LRROW | LR2 | eps_eff_bar | MCE | AU_QN_G_L              | %      |        NaN |      NaN |   +0.103217 |   +0.111373 |   +0.113635 | REPORT
-  LRROW | LR2 | eps_eff_bar | MCE | RER                    | %      |        NaN |      NaN |   +0.008492 |   +0.000785 |   +0.001237 | REPORT
+  LRROW | LR2 | eps_eff_bar | MCE | RER                    | %      |        NaN |      NaN |   +0.008493 |   +0.000785 |   +0.001237 | REPORT
   LRROW | LR2 | eps_eff_bar | MCE | AU_PQ                  | %      |        NaN |      NaN |   -0.000389 |   -0.000089 |   +0.000135 | REPORT
-  LRROW | LR2 | eps_eff_bar | MCE | AU_X                   | %      |        NaN |      NaN |   +0.948857 |   +0.985400 |   +0.994184 | REPORT
+  LRROW | LR2 | eps_eff_bar | MCE | AU_X                   | %      |        NaN |      NaN |   +0.948858 |   +0.985400 |   +0.994184 | REPORT
   LRROW | LR2 | eps_eff_bar | MCE | AU_W                   | %      |        NaN |      NaN |   +0.998081 |   +0.998812 |   +0.998931 | REPORT
-  LRROW | LR2 | eps_eff_bar | MCE | cum_B_ROW              | %GDPq  |        NaN |      NaN |   +2.588170 |   +2.832715 |   +2.967049 | REPORT
-  LRROW | LR2 | eps_eff_bar | MCE | cum_B_G                | %GDPq  |        NaN |      NaN |   -0.211349 |   -0.218263 |   -0.226152 | REPORT
+  LRROW | LR2 | eps_eff_bar | MCE | cum_B_ROW              | %GDPq  |        NaN |      NaN |   +2.588118 |   +2.832665 |   +2.967000 | REPORT
+  LRROW | LR2 | eps_eff_bar | MCE | cum_B_G                | %GDPq  |        NaN |      NaN |   -0.211344 |   -0.218257 |   -0.226146 | REPORT
   LRROW | LR2 | eps_eff_bar | MCE | AU_GOV_DEBT_RES        | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
   LRROW | LR2 | eps_eff_bar | MCE | AU_NFA_BAR             | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRROW | LR2 | eps_eff_bar | MCE | K_over_YSTAR           | %      |        NaN |      NaN |   -0.094590 |   -0.035254 |   -0.017935 | REPORT
-  LRROW | LR2 | eps_eff_bar | MCE | AU_W_G_GAP             | %GDP   |        NaN |      NaN |   -0.031877 |   -0.021124 |   -0.019533 | REPORT
-  LRROW | LR2 | eps_eff_bar | MCE | AU_NFA_GDP             | %GDP   |        NaN |      NaN |   -0.103730 |   -0.043412 |   -0.022474 | REPORT
+  LRROW | LR2 | eps_eff_bar | MCE | K_over_YSTAR           | %      |        NaN |      NaN |   -0.094588 |   -0.035254 |   -0.017935 | REPORT
+  LRROW | LR2 | eps_eff_bar | MCE | AU_W_G_GAP             | %GDP   |        NaN |      NaN |   -0.031878 |   -0.021124 |   -0.019533 | REPORT
+  LRROW | LR2 | eps_eff_bar | MCE | AU_NFA_GDP             | %GDP   |        NaN |      NaN |   -0.103727 |   -0.043409 |   -0.022473 | REPORT
   LRROW | LR2 | eps_eff_bar | MCE | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRARM | eps_eff_bar | HY | SOLVED | pf_solve_pereq(seeded) relres 1.44e-15
-  LRROW | LR2 | eps_eff_bar | HY | AU_YSTAR_L             | %      |  +1.000000 | 0.050000 |   +0.961514 |   +0.986878 |   +0.994245 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_YER                 | %      |  +1.000000 | 0.050000 |   +0.956220 |   +0.983405 |   +0.991503 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_K                   | %      |  +1.000000 | 0.050000 |   +0.885319 |   +0.961168 |   +0.983010 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | HY | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +1.044258 |   +1.043742 |   +1.037093 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_HH_COR              | %      |  +1.000000 | 0.050000 |   +0.972875 |   +0.989689 |   +0.995682 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.056868 |   +1.027113 |   +1.024149 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | HY | AU_IH                  | %      |  +1.000000 | 0.050000 |   +0.997771 |   +0.998733 |   +0.999615 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_M                   | %      |  +1.000000 | 0.050000 |   +0.974736 |   +0.985776 |   +0.991584 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_G                   | %      |  +1.000000 | 0.050000 |   +0.900178 |   +0.965234 |   +0.982617 | PASS HDEP
-  LRROW | LR2 | eps_eff_bar | HY | AU_IG                  | %      |  +1.000000 | 0.050000 |   +0.959689 |   +0.986191 |   +0.993847 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.963080 |   +0.998580 |   +1.007815 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_N                   | %      |  +0.000000 | 0.050000 |   -0.002907 |   -0.002103 |   -0.001729 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_U_GAP               | pp     |  +0.000000 | 0.050000 |   +0.001889 |   +0.001392 |   +0.001124 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_U                   | pp     |  +0.000000 | 0.050000 |   +0.001889 |   +0.001392 |   +0.001124 | PASS
+  LRARM | eps_eff_bar | HY | SOLVED | pf_solve_pereq(seeded) relres 1.46e-15
+  LRROW | LR2 | eps_eff_bar | HY | AU_YSTAR_L             | %      |  +1.000000 | 0.050000 |   +0.961505 |   +0.986875 |   +0.994244 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_YER                 | %      |  +1.000000 | 0.050000 |   +0.956211 |   +0.983403 |   +0.991501 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_K                   | %      |  +1.000000 | 0.050000 |   +0.885296 |   +0.961161 |   +0.983007 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | HY | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +1.044241 |   +1.043736 |   +1.037090 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_HH_COR              | %      |  +1.000000 | 0.050000 |   +0.972862 |   +0.989686 |   +0.995680 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.056863 |   +1.027114 |   +1.024149 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | HY | AU_IH                  | %      |  +1.000000 | 0.050000 |   +0.997769 |   +0.998732 |   +0.999614 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_M                   | %      |  +1.000000 | 0.050000 |   +0.974723 |   +0.985773 |   +0.991583 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_G                   | %      |  +1.000000 | 0.050000 |   +0.900155 |   +0.965227 |   +0.982614 | PASS HDEP
+  LRROW | LR2 | eps_eff_bar | HY | AU_IG                  | %      |  +1.000000 | 0.050000 |   +0.959677 |   +0.986188 |   +0.993846 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.963061 |   +0.998575 |   +1.007812 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_N                   | %      |  +0.000000 | 0.050000 |   -0.002906 |   -0.002103 |   -0.001730 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_U_GAP               | pp     |  +0.000000 | 0.050000 |   +0.001887 |   +0.001392 |   +0.001124 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_U                   | pp     |  +0.000000 | 0.050000 |   +0.001887 |   +0.001392 |   +0.001124 | PASS
   LRROW | LR2 | eps_eff_bar | HY | AU_LFP_GAP             | pp     |  +0.000000 | 0.050000 |   -0.002037 |   -0.001422 |   -0.001212 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_H_GAP               | pp     |  +0.000000 | 0.050000 |   -0.006779 |   -0.004387 |   -0.003540 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_H_GAP               | pp     |  +0.000000 | 0.050000 |   -0.006778 |   -0.004387 |   -0.003540 | PASS
   LRROW | LR2 | eps_eff_bar | HY | AU_Y_GAP               | pp     |  +0.000000 | 0.050000 |   -0.005294 |   -0.003472 |   -0.002742 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_YHAT_NM_DEM         | pp     |  +0.000000 | 0.050000 |   -0.011836 |   -0.010001 |   -0.008424 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_YHAT_NM_DEM         | pp     |  +0.000000 | 0.050000 |   -0.011838 |   -0.010002 |   -0.008425 | PASS
   LRROW | LR2 | eps_eff_bar | HY | AU_PI_AU               | pp_ann |  +0.000000 | 0.050000 |   +0.000042 |   +0.000015 |   +0.000108 | PASS
   LRROW | LR2 | eps_eff_bar | HY | cpi_infl               | pp_ann |  +0.000000 | 0.050000 |   +0.000042 |   +0.000015 |   +0.000108 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | va_defl_infl           | pp_ann |  +0.000000 | 0.050000 |   +0.000002 |   -0.000001 |   +0.000018 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_I_AU                | pp_ann |  +0.000000 | 0.050000 |   -0.006808 |   -0.004088 |   -0.003414 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_I10Y_GAP            | pp_ann |  +0.000000 | 0.050000 |   -0.005599 |   -0.003756 |   -0.003414 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | real_wage              | %      |  +1.000000 | 0.050000 |   +0.997263 |   +0.998353 |   +0.998630 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_RW_L                | %      |  +0.000000 | 0.050000 |   -0.002737 |   -0.001647 |   -0.001370 | PASS
-  LRROW | LR2 | eps_eff_bar | HY | AU_QN_G_L              | %      |        NaN |      NaN |   +0.104634 |   +0.112163 |   +0.114176 | REPORT
-  LRROW | LR2 | eps_eff_bar | HY | RER                    | %      |        NaN |      NaN |   +0.006802 |   -0.001661 |   +0.000677 | REPORT
-  LRROW | LR2 | eps_eff_bar | HY | AU_PQ                  | %      |        NaN |      NaN |   -0.000315 |   -0.000043 |   +0.000333 | REPORT
-  LRROW | LR2 | eps_eff_bar | HY | AU_X                   | %      |        NaN |      NaN |   +0.947643 |   +0.984340 |   +0.993876 | REPORT
+  LRROW | LR2 | eps_eff_bar | HY | va_defl_infl           | pp_ann |  +0.000000 | 0.050000 |   +0.000003 |   -0.000001 |   +0.000018 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_I_AU                | pp_ann |  +0.000000 | 0.050000 |   -0.006806 |   -0.004087 |   -0.003414 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_I10Y_GAP            | pp_ann |  +0.000000 | 0.050000 |   -0.005598 |   -0.003756 |   -0.003414 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | real_wage              | %      |  +1.000000 | 0.050000 |   +0.997262 |   +0.998353 |   +0.998630 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_RW_L                | %      |  +0.000000 | 0.050000 |   -0.002738 |   -0.001647 |   -0.001370 | PASS
+  LRROW | LR2 | eps_eff_bar | HY | AU_QN_G_L              | %      |        NaN |      NaN |   +0.104632 |   +0.112163 |   +0.114175 | REPORT
+  LRROW | LR2 | eps_eff_bar | HY | RER                    | %      |        NaN |      NaN |   +0.006807 |   -0.001659 |   +0.000677 | REPORT
+  LRROW | LR2 | eps_eff_bar | HY | AU_PQ                  | %      |        NaN |      NaN |   -0.000316 |   -0.000043 |   +0.000333 | REPORT
+  LRROW | LR2 | eps_eff_bar | HY | AU_X                   | %      |        NaN |      NaN |   +0.947646 |   +0.984340 |   +0.993876 | REPORT
   LRROW | LR2 | eps_eff_bar | HY | AU_W                   | %      |        NaN |      NaN |   +0.997443 |   +0.998457 |   +0.998777 | REPORT
-  LRROW | LR2 | eps_eff_bar | HY | cum_B_ROW              | %GDPq  |        NaN |      NaN |   +2.543542 |   +2.786968 |   +2.910948 | REPORT
-  LRROW | LR2 | eps_eff_bar | HY | cum_B_G                | %GDPq  |        NaN |      NaN |   -0.193400 |   -0.196874 |   -0.200941 | REPORT
+  LRROW | LR2 | eps_eff_bar | HY | cum_B_ROW              | %GDPq  |        NaN |      NaN |   +2.543757 |   +2.787159 |   +2.911130 | REPORT
+  LRROW | LR2 | eps_eff_bar | HY | cum_B_G                | %GDPq  |        NaN |      NaN |   -0.193440 |   -0.196914 |   -0.200980 | REPORT
   LRROW | LR2 | eps_eff_bar | HY | AU_GOV_DEBT_RES        | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
   LRROW | LR2 | eps_eff_bar | HY | AU_NFA_BAR             | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRROW | LR2 | eps_eff_bar | HY | K_over_YSTAR           | %      |        NaN |      NaN |   -0.076195 |   -0.025710 |   -0.011235 | REPORT
-  LRROW | LR2 | eps_eff_bar | HY | AU_W_G_GAP             | %GDP   |        NaN |      NaN |   -0.026742 |   -0.016036 |   -0.013169 | REPORT
-  LRROW | LR2 | eps_eff_bar | HY | AU_NFA_GDP             | %GDP   |        NaN |      NaN |   -0.103129 |   -0.044507 |   -0.024637 | REPORT
+  LRROW | LR2 | eps_eff_bar | HY | K_over_YSTAR           | %      |        NaN |      NaN |   -0.076209 |   -0.025714 |   -0.011236 | REPORT
+  LRROW | LR2 | eps_eff_bar | HY | AU_W_G_GAP             | %GDP   |        NaN |      NaN |   -0.026745 |   -0.016038 |   -0.013170 | REPORT
+  LRROW | LR2 | eps_eff_bar | HY | AU_NFA_GDP             | %GDP   |        NaN |      NaN |   -0.103169 |   -0.044505 |   -0.024633 | REPORT
   LRROW | LR2 | eps_eff_bar | HY | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
 
 ================================================================================
@@ -145,92 +145,92 @@ LR2  eps_eff_bar  (labour-augmenting efficiency +1 %)
 UNCONDITIONAL BASELINE -- the no-shock path's OWN gaps (levels, NOT deviations). Zero is the property.
 row format: LRBASE | regime | object | unit | value@T/2 | value@T
   LRBASE | R0  | AU_Y_GAP         | pp   |    -0.000510 |    -0.000030
-  LRBASE | R0  | AU_YHAT_NM_DEM   | pp   |    +0.000125 |    +0.000013
-  LRBASE | R0  | AU_U_GAP         | pp   |    +0.028038 |    -0.001443
-  LRBASE | R0  | AU_LFP_GAP       | pp   |    -0.000310 |    +0.000003
-  LRBASE | R0  | AU_H_GAP         | pp   |    -0.000654 |    -0.000046
-  LRBASE | R0  | AU_S_GAP         | %    |    +0.322713 |    -0.013456
-  LRBASE | R0  | AU_U             | pp   |    +4.254779 |    +4.225297
+  LRBASE | R0  | AU_YHAT_NM_DEM   | pp   |    +0.000126 |    +0.000013
+  LRBASE | R0  | AU_U_GAP         | pp   |    +0.028071 |    -0.001443
+  LRBASE | R0  | AU_LFP_GAP       | pp   |    -0.000311 |    +0.000003
+  LRBASE | R0  | AU_H_GAP         | pp   |    -0.000655 |    -0.000046
+  LRBASE | R0  | AU_S_GAP         | %    |    +0.322553 |    -0.013464
+  LRBASE | R0  | AU_U             | pp   |    +4.254811 |    +4.225297
   LRBASE | R0  | AU_UBAR_EFF      | pp   |    +4.226741 |    +4.226741
-  LRBASE | R0  | AU_YHAT_NMK_DEM  | pp   |    +0.015012 |    +0.014489
+  LRBASE | R0  | AU_YHAT_NMK_DEM  | pp   |    +0.015011 |    +0.014489
   LRBASE | R0  | AU_QM_GAP        | pp   |    +0.000000 |    +0.000000
   LRBASE | R0  | AU_YHAT_DW_GAP   | pp   |    +0.000332 |    -0.000009
   LRBASE | R0  | AU_IV_GAP        | pp   |    +0.000004 |    +0.000002
   LRBASE | R0  | AU_YHAT_AG_GAP   | pp   |    +0.000000 |    +0.000000
-  LRBASE | R0  | AU_Q_NM_DEM_L    | lvl  |    +4.049807 |    +4.368542
-  LRBASE | R0  | AU_QN_NM_L       | lvl  |    +7.092956 |    +7.644463
+  LRBASE | R0  | AU_Q_NM_DEM_L    | lvl  |    +4.049805 |    +4.368542
+  LRBASE | R0  | AU_QN_NM_L       | lvl  |    +7.092953 |    +7.644463
   LRBASE | R0  | AU_ELS_L         | lvl  |    +9.451535 |   +10.004153
-  LRBASE | R0  | AU_HH_COR        | lvl  |  +628.088496 | +1084.755568
-  LRBASE | R0  | AU_IB            | lvl  |  +158.977054 |  +275.985100
-  LRBASE | R0  | AU_IH            | lvl  |   +63.127379 |  +109.598462
-  LRBASE | R0  | AU_G             | lvl  |  +277.434794 |  +482.047186
-  LRBASE | R0  | AU_IG            | lvl  |   +47.811971 |   +82.721663
-  LRBASE | R0  | AU_X             | lvl  |  +293.329885 |  +507.138403
-  LRBASE | R0  | AU_M             | lvl  |  +264.556231 |  +457.418428
+  LRBASE | R0  | AU_HH_COR        | lvl  |  +628.081842 | +1084.753214
+  LRBASE | R0  | AU_IB            | lvl  |  +158.979292 |  +275.985051
+  LRBASE | R0  | AU_IH            | lvl  |   +63.127397 |  +109.598400
+  LRBASE | R0  | AU_G             | lvl  |  +277.430162 |  +482.045625
+  LRBASE | R0  | AU_IG            | lvl  |   +47.811631 |   +82.721499
+  LRBASE | R0  | AU_X             | lvl  |  +293.330043 |  +507.138332
+  LRBASE | R0  | AU_M             | lvl  |  +264.555183 |  +457.417554
   LRBASE | R0  | AU_K_DW_USE      | raw  |    -0.000287 |    -0.000081
   LRBASE | R0  | AU_X_RES_USE     | raw  |    -0.000176 |    -0.000009
   LRBASE | R0  | AU_X_AG_USE      | raw  |    +0.005526 |    +0.005526
   LRBASE | R0  | AU_IAD           | raw  |    -0.000087 |    -0.000018
-  LRBASE | R0  | AU_IAD_E         | raw  |    -0.000109 |    -0.000024
+  LRBASE | R0  | AU_IAD_E         | raw  |    -0.000108 |    -0.000024
   LRBASE | MCE | AU_Y_GAP         | pp   |    -0.004820 |    -0.003398
   LRBASE | MCE | AU_YHAT_NM_DEM   | pp   |    -0.001903 |    -0.001190
-  LRBASE | MCE | AU_U_GAP         | pp   |    -0.141510 |    -0.428426
+  LRBASE | MCE | AU_U_GAP         | pp   |    -0.141508 |    -0.428428
   LRBASE | MCE | AU_LFP_GAP       | pp   |    +0.001413 |    +0.002666
   LRBASE | MCE | AU_H_GAP         | pp   |    -0.006107 |    -0.004322
-  LRBASE | MCE | AU_S_GAP         | %    |    -0.143347 |    -0.064287
-  LRBASE | MCE | AU_U             | pp   |    +4.085230 |    +3.798315
+  LRBASE | MCE | AU_S_GAP         | %    |    -0.143279 |    -0.064283
+  LRBASE | MCE | AU_U             | pp   |    +4.085232 |    +3.798313
   LRBASE | MCE | AU_UBAR_EFF      | pp   |    +4.226741 |    +4.226741
   LRBASE | MCE | AU_YHAT_NMK_DEM  | pp   |    +0.013893 |    +0.013534
   LRBASE | MCE | AU_QM_GAP        | pp   |    +0.000000 |    +0.000000
   LRBASE | MCE | AU_YHAT_DW_GAP   | pp   |    -0.001940 |    -0.001374
   LRBASE | MCE | AU_IV_GAP        | pp   |    +0.000021 |    +0.000015
   LRBASE | MCE | AU_YHAT_AG_GAP   | pp   |    +0.000000 |    +0.000000
-  LRBASE | MCE | AU_Q_NM_DEM_L    | lvl  |    +4.043552 |    +4.362428
-  LRBASE | MCE | AU_QN_NM_L       | lvl  |    +7.086118 |    +7.636200
+  LRBASE | MCE | AU_Q_NM_DEM_L    | lvl  |    +4.043553 |    +4.362428
+  LRBASE | MCE | AU_QN_NM_L       | lvl  |    +7.086119 |    +7.636200
   LRBASE | MCE | AU_ELS_L         | lvl  |    +9.451535 |   +10.004153
-  LRBASE | MCE | AU_HH_COR        | lvl  |  +616.389949 | +1066.134804
-  LRBASE | MCE | AU_IB            | lvl  |  +157.108083 |  +271.014702
-  LRBASE | MCE | AU_IH            | lvl  |   +63.049444 |  +109.520988
-  LRBASE | MCE | AU_G             | lvl  |  +276.733226 |  +480.679178
-  LRBASE | MCE | AU_IG            | lvl  |   +47.685417 |   +82.467520
-  LRBASE | MCE | AU_X             | lvl  |  +295.936048 |  +513.141304
-  LRBASE | MCE | AU_M             | lvl  |  +261.112260 |  +451.732122
+  LRBASE | MCE | AU_HH_COR        | lvl  |  +616.391253 | +1066.134530
+  LRBASE | MCE | AU_IB            | lvl  |  +157.107648 |  +271.014667
+  LRBASE | MCE | AU_IH            | lvl  |   +63.049424 |  +109.520954
+  LRBASE | MCE | AU_G             | lvl  |  +276.733252 |  +480.679005
+  LRBASE | MCE | AU_IG            | lvl  |   +47.685432 |   +82.467489
+  LRBASE | MCE | AU_X             | lvl  |  +295.936150 |  +513.141190
+  LRBASE | MCE | AU_M             | lvl  |  +261.112371 |  +451.731813
   LRBASE | MCE | AU_K_DW_USE      | raw  |    -0.000263 |    -0.000067
   LRBASE | MCE | AU_X_RES_USE     | raw  |    -0.000122 |    -0.000014
   LRBASE | MCE | AU_X_AG_USE      | raw  |    +0.005526 |    +0.005526
   LRBASE | MCE | AU_IAD           | raw  |    -0.000066 |    -0.000028
   LRBASE | MCE | AU_IAD_E         | raw  |    -0.000080 |    -0.000042
-  LRBASE | HY  | AU_Y_GAP         | pp   |    -0.000655 |    +0.000028
-  LRBASE | HY  | AU_YHAT_NM_DEM   | pp   |    -0.000592 |    -0.000102
-  LRBASE | HY  | AU_U_GAP         | pp   |    +0.034905 |    -0.004659
-  LRBASE | HY  | AU_LFP_GAP       | pp   |    -0.000382 |    +0.000005
-  LRBASE | HY  | AU_H_GAP         | pp   |    -0.000841 |    -0.000009
-  LRBASE | HY  | AU_S_GAP         | %    |    +0.279448 |    -0.041357
-  LRBASE | HY  | AU_U             | pp   |    +4.261645 |    +4.222081
+  LRBASE | HY  | AU_Y_GAP         | pp   |    -0.000653 |    +0.000025
+  LRBASE | HY  | AU_YHAT_NM_DEM   | pp   |    -0.000584 |    -0.000104
+  LRBASE | HY  | AU_U_GAP         | pp   |    +0.034801 |    -0.004517
+  LRBASE | HY  | AU_LFP_GAP       | pp   |    -0.000381 |    +0.000004
+  LRBASE | HY  | AU_H_GAP         | pp   |    -0.000838 |    -0.000012
+  LRBASE | HY  | AU_S_GAP         | %    |    +0.286231 |    -0.040992
+  LRBASE | HY  | AU_U             | pp   |    +4.261542 |    +4.222224
   LRBASE | HY  | AU_UBAR_EFF      | pp   |    +4.226741 |    +4.226741
-  LRBASE | HY  | AU_YHAT_NMK_DEM  | pp   |    +0.015055 |    +0.014524
+  LRBASE | HY  | AU_YHAT_NMK_DEM  | pp   |    +0.015053 |    +0.014524
   LRBASE | HY  | AU_QM_GAP        | pp   |    +0.000000 |    +0.000000
-  LRBASE | HY  | AU_YHAT_DW_GAP   | pp   |    -0.000409 |    -0.000266
-  LRBASE | HY  | AU_IV_GAP        | pp   |    +0.000006 |    +0.000010
+  LRBASE | HY  | AU_YHAT_DW_GAP   | pp   |    -0.000399 |    -0.000265
+  LRBASE | HY  | AU_IV_GAP        | pp   |    +0.000006 |    +0.000009
   LRBASE | HY  | AU_YHAT_AG_GAP   | pp   |    +0.000000 |    +0.000000
-  LRBASE | HY  | AU_Q_NM_DEM_L    | lvl  |    +4.051138 |    +4.368949
-  LRBASE | HY  | AU_QN_NM_L       | lvl  |    +7.096701 |    +7.645458
+  LRBASE | HY  | AU_Q_NM_DEM_L    | lvl  |    +4.051126 |    +4.368944
+  LRBASE | HY  | AU_QN_NM_L       | lvl  |    +7.096667 |    +7.645452
   LRBASE | HY  | AU_ELS_L         | lvl  |    +9.451535 |   +10.004153
-  LRBASE | HY  | AU_HH_COR        | lvl  |  +629.416032 | +1085.485446
-  LRBASE | HY  | AU_IB            | lvl  |  +159.812015 |  +276.085659
-  LRBASE | HY  | AU_IH            | lvl  |   +63.124843 |  +109.603315
-  LRBASE | HY  | AU_G             | lvl  |  +278.028002 |  +482.452373
-  LRBASE | HY  | AU_IG            | lvl  |   +47.910134 |   +82.768102
-  LRBASE | HY  | AU_X             | lvl  |  +293.207176 |  +507.151271
-  LRBASE | HY  | AU_M             | lvl  |  +265.040583 |  +457.487702
-  LRBASE | HY  | AU_K_DW_USE      | raw  |    -0.000282 |    -0.000072
+  LRBASE | HY  | AU_HH_COR        | lvl  |  +629.394505 | +1085.477682
+  LRBASE | HY  | AU_IB            | lvl  |  +159.813991 |  +276.085736
+  LRBASE | HY  | AU_IH            | lvl  |   +63.124704 |  +109.603126
+  LRBASE | HY  | AU_G             | lvl  |  +278.016898 |  +482.448133
+  LRBASE | HY  | AU_IG            | lvl  |   +47.908919 |   +82.767671
+  LRBASE | HY  | AU_X             | lvl  |  +293.212111 |  +507.149151
+  LRBASE | HY  | AU_M             | lvl  |  +265.039168 |  +457.488024
+  LRBASE | HY  | AU_K_DW_USE      | raw  |    -0.000281 |    -0.000072
   LRBASE | HY  | AU_X_RES_USE     | raw  |    -0.000172 |    -0.000014
   LRBASE | HY  | AU_X_AG_USE      | raw  |    +0.005526 |    +0.005526
-  LRBASE | HY  | AU_IAD           | raw  |    -0.000114 |    -0.000018
-  LRBASE | HY  | AU_IAD_E         | raw  |    -0.000124 |    -0.000029
+  LRBASE | HY  | AU_IAD           | raw  |    -0.000113 |    -0.000018
+  LRBASE | HY  | AU_IAD_E         | raw  |    -0.000123 |    -0.000029
 ----------------------------------------------------------------------------------------------
 
-SUMMARY: 75 wall rows PASS, 0 FAIL, 39 REPORT, 0 arm-regime ABSENT (elapsed 122 s)
+SUMMARY: 75 wall rows PASS, 0 FAIL, 39 REPORT, 0 arm-regime ABSENT (elapsed 135 s)
   LR1 R0  failing rows: 0
   LR2 R0  failing rows: 0
   LR3 R0  failing rows: 0

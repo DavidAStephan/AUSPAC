@@ -338,6 +338,7 @@ end
 % labour market, prices, the policy rate and the exchange rate are the PURE model and must close on their own.
 nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the end of the function
 tgtshift = cell(0, 2);   % ROW BL1b (register 1.-570): each 'T' target's launch STATE shift, applied to init at the end (the pqshift pattern)
+rwshift = 0;   % ROW L3 (RW1d, register 1.-596): the real-wage launch-state shift, applied to init at the end (the BL1b pattern)
 pqshift = 0;   % ROW RW1b: the price target's launch-state shift, applied to init at the end (the nmshift pattern)
 mup = 0;       % ROW IG2 (register 1.-539): MUP, the market-potential steady-state scalar -- READ inside the rebase block, applied with the AU_SD block below
 if strcmp(res_carry, 'rebase')
@@ -470,6 +471,7 @@ if strcmp(res_carry, 'rebase')
         assert(isfinite(Drw), 'twin_baseline ROW RW1: no finite launch-window AU_RW_L');
         X0(:, jrw) = Drw;
         fprintf('  %-14s D = %+8.4f  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB\n', 'AU_RW_L', Drw);
+        if ~strcmp(getenv('TWIN_REBASE_RWSHIFT'), '0'), rwshift = -Drw; end   % ROW L3 (RW1d): ON by default; '0' disables
     end
     % ROW RW1b (register 1.-559): the PRICE-LEVEL anchor joins the rebase too. The price host launched +6.3 % below its own target (the markup
     % gap AU_PQ_NM_CYC, the mirror of the real-wage gap), offset on history by its residual; zeroed at launch, the ECM term alone added +1.6 %%/q of
@@ -979,6 +981,11 @@ if ~isempty(tgtshift)   % ROW BL1b: the AUXILIARY lags Dynare built from the tar
 end
 if pqshift ~= 0   % ROW RW1b: the price target's launch STATE, shifted as the add-factor shifts it on the projection, so Q1 reads no history distance
     init{'AU_PQ_TARGET'} = dseries(init{'AU_PQ_TARGET'}.data + pqshift, init.dates(1), 'AU_PQ_TARGET');
+end
+if rwshift ~= 0   % ROW L3 (RW1d, register 1.-596): the real-wage LAUNCH STATE carries RW1c's rebase, so every reader of AU_RW_L(-1) at Q1
+    % (the employment target's CES leg, the wage ECM, MCE's referenced leg) sees the launch gap as zero, as RW1c intended; the auxiliary lags follow (BL1b).
+    init{'AU_RW_L'} = dseries(init{'AU_RW_L'}.data + rwshift, init.dates(1), 'AU_RW_L');
+    init = feval([M_.fname '.dynamic_set_auxiliary_series'], init, M_.params);
 end
 if nmshift ~= 0   % ROW N1.6b (rebase + TWIN_REBASE_NMDEM): the accumulator's launch level, shifted on the STATE so every regime inherits it
     for nmv = {'AU_Q_NM_DEM_L', 'AU_YHAT_NM_DEM'}
