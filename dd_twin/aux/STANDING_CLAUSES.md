@@ -620,3 +620,18 @@ PRINCIPAL RULING, 2026-09-24: "implement as you recommend", on the recommendatio
 (R89 R-CUT lifted for the dd-form model · R90 MI7b · R91 θ_dem reopened in P5 · R92 N1.14 closed by measurement · R95 the forecast
 residual carry are recorded in register §1.-579; none changes a scoring rule, so none is carried here.)
 
+
+# v22 — 2026-09-25, R96: THE SLOW-MODE FAMILY PIN (register §1.-591) — THE PRINCIPAL'S RULING ("implement your recommendations", on option (A) of `research/dd_form_production_workflow_2026-09-25/STATUS_AND_RULING_NEEDED_2026-09-25.md`)
+
+## R96 — LR3 rows of the measured slow-mode family are pinned as a FAMILY, not cell by cell
+- Ground: row N2.2k (§1.-590) measured the standing LR3 failures as ONE slow forward-regime object — the business capital stock's
+  return through potential, and the NFA/FX flows it feeds. R83 pinned it cell by cell, so rows that move the forward regimes
+  (F1 §1.-587, L1 §1.-588) were killed by unpinned SIBLINGS whose own values were at or near their tolerance.
+- THE FAMILY: wall LR3; arms `eps_pibar_au`, `eps_ustar_B`, `eps_i`, `eps_g`; objects AU_G, AU_IG, AU_YER, AU_K, AU_KB_NM,
+  AU_Q_NMK_L, AU_YSTAR_L, K_over_YSTAR, AU_HH_COR, AU_NFA_GDP, AU_X, RER; every regime. Owner Phase N2.
+- A NEW failure on a family row is DISCLOSED with its Q100 / Q160 / Q200 numbers and pinned OPEN by the next hand `--repin`;
+  it is NOT a D0 kill — **provided |dev@T − required| ≤ 3 × tol** (the agent's implementing safeguard, flagged: the pin absorbs a
+  tipped marginal row, never a blow-up). Beyond 3 × tol, and on every row outside the family, a new failure KILLS as before.
+- Implemented in `check_lr_neutrality.py` (`R96_ARMS`, `R96_OBJS`, `R96_CAP`); self-tests S18/S19/S20; control: the archived
+  L137A (F1) and L138A (L1) reports score their 7 and 1 killing rows as R96 disclosures and nothing else changes.
+- ⛔ Not changed: LR1, LR2, LR4; the LR3 tolerance; R70's horizon; R75's CONVERGING test; D1–D5.

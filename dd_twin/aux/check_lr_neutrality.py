@@ -62,6 +62,21 @@ TOKEN = 'LR NEUTRALITY PROBE:'
 DIAG_TOKEN = 'LR NEUTRALITY PROBE (DIAGNOSTIC'
 OWNER = {'LR1': 'Phase N1', 'LR2': 'Phase N1', 'LR3': 'Phase N2', 'LR4': 'Phase N3'}
 SLACK = 1e-6   # the probe prints 6 decimals; a recomputation on rounded numbers needs that much slack
+# ⚖ R96 (THE PRINCIPAL, 2026-09-25, register §1.-591, STANDING_CLAUSES v22): THE SLOW-MODE FAMILY PIN. Row N2.2k (§1.-590) measured the
+# standing LR3 failures as ONE slow forward-regime object (the business capital stock's return through potential, and the NFA/FX
+# flows it feeds); R83 pinned it cell by cell, so a row that moves the forward regimes tipped unpinned SIBLINGS (F1 §1.-587, L1
+# §1.-588). A NEW failure on an LR3 row of this family is DISCLOSED with its numbers and pinned OPEN by the next --repin (owner
+# Phase N2), NOT a kill -- provided |dev@T - required| <= R96_CAP x tol, so the pin can absorb a tipped marginal row, never a blow-up.
+# ⛔ It reaches ONLY these arms x objects; every other new failure still KILLS. The cap (3x) is the agent's implementing safeguard.
+R96_ARMS = ('eps_pibar_au', 'eps_ustar_B', 'eps_i', 'eps_g')
+R96_OBJS = ('AU_G', 'AU_IG', 'AU_YER', 'AU_K', 'AU_KB_NM', 'AU_Q_NMK_L', 'AU_YSTAR_L', 'K_over_YSTAR', 'AU_HH_COR',
+            'AU_NFA_GDP', 'AU_X', 'RER')
+R96_CAP = 3.0
+R96_OWNER = 'Phase N2 (R96 slow-mode family, register §1.-591)'
+
+
+def r96_family(key):
+    return key[0] == 'LR3' and key[1] in R96_ARMS and key[3] in R96_OBJS
 
 
 def _num(s):
@@ -256,8 +271,20 @@ def evaluate(report_path=None, pin_path=None):
     if pin['rows'] is not None and walls < pin['rows']:
         kill = True
         L.append('  ⛔ ROW SET SHRANK: %d wall rows scored against %d pinned -- a wall cannot pass by leaving the table' % (walls, pin['rows']))
+    fam = []
     for k in new:
-        L.append('  ⛔ NEW FAILURE %s: %s' % ('/'.join(k), fails[k]))
+        r = R['rows'].get(k)
+        if r96_family(k) and r is not None and r['tol'] > 0 and abs(r['devT'] - r['req']) <= R96_CAP * r['tol'] + SLACK:
+            fam.append(k)
+    for k in new:
+        if k in fam:
+            r = R['rows'][k]
+            L.append('  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) %s: dev@Q100 %+.4f, '
+                     'dev@Q160 %+.4f, dev@T %+.4f vs tol %.4f (%.2fx) -- %s' % ('/'.join(k), r['devH'], r['devS'], r['devT'], r['tol'],
+                     abs(r['devT'] - r['req']) / r['tol'], fails[k]))
+        else:
+            L.append('  ⛔ NEW FAILURE %s: %s' % ('/'.join(k), fails[k]))
+    new = [k for k in new if k not in fam]
     for k in sorted(fails):
         if k in pin['open']:
             pv = pin['val'].get(k)
@@ -273,7 +300,8 @@ def evaluate(report_path=None, pin_path=None):
         L.append('  D0: FAIL (KILL) -- %d new failure(s)%s' % (len(new), '; row set shrank' if pin['rows'] is not None and walls < pin['rows'] else ''))
     elif fails:
         status = 'OPEN'
-        L.append('  D0: OPEN -- %d standing failure(s), each with its owner; no new failure' % len(fails))
+        L.append('  D0: OPEN -- %d standing failure(s), each with its owner; no new failure%s'
+                 % (len(fails), '' if not fam else ' (%d R96 family row(s) disclosed above)' % len(fam)))
     else:
         status = 'PASS'
         L.append('  D0: PASS -- every LR wall passes in every regime')
@@ -294,7 +322,7 @@ def write_pin(path, fails, walls, report_rows, old, horizon=None):
            'HORIZON | T=%s' % ('?' if horizon is None else horizon),
            'ROWS | %d' % walls]
     for k in sorted(fails):
-        out.append('LR_OPEN | %s | %s' % (' | '.join(k), old.get(k, OWNER.get(k[0], 'unowned'))))
+        out.append('LR_OPEN | %s | %s' % (' | '.join(k), old.get(k, R96_OWNER if r96_family(k) else OWNER.get(k[0], 'unowned'))))
     for k in sorted(fails):
         if k in report_rows:
             out.append('LR_VAL | %s | %.6f' % (' | '.join(k), report_rows[k]['devT']))
@@ -376,6 +404,13 @@ def selftest():
     case('S3 a NEW failure -> KILL', _syn(bad), 'ROWS | 2\n', 'FAIL', True, 'NEW FAILURE LR3/eps_c/HY/AU_K')
     case('S4 the same failure PINNED -> OPEN, no kill', _syn(bad), 'ROWS | 2\nLR_OPEN | LR3 | eps_c | HY | AU_K | Phase N2\n',
          'OPEN', False, 'OPEN-KNOWN')
+    # ⚖ R96 (§1.-591): a NEW family failure within 3x tol is disclosed, not killed; beyond 3x it kills; outside the family it kills.
+    f1 = [('LR3', 'eps_pibar_au', 'MCE', 'AU_IG', 0.0, 0.01, -0.0318, -0.0290, -0.0165, 'FAIL')]
+    case('S18 R96: a new family row within 3x tol -> OPEN, disclosed, NO kill', _syn(f1), 'ROWS | 1\n', 'OPEN', False, 'R96 FAMILY')
+    f2 = [('LR3', 'eps_pibar_au', 'MCE', 'AU_IG', 0.0, 0.01, -0.0600, -0.0500, -0.0450, 'FAIL')]
+    case('S19 R96: a new family row BEYOND 3x tol still KILLS', _syn(f2), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR3/eps_pibar_au/MCE/AU_IG')
+    f3 = [('LR3', 'eps_s', 'MCE', 'AU_IG', 0.0, 0.01, -0.0318, -0.0290, -0.0165, 'FAIL')]
+    case('S20 R96: the same row on an arm OUTSIDE the family still KILLS', _syn(f3), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR3/eps_s/MCE/AU_IG')
     case('S5 a truncated report -> NOT MEASURED, no kill', _syn(good, token=False), 'ROWS | 2\n', 'NOT MEASURED', False)
     case('S6 a shrinking row set -> KILL', _syn(good[:1] + good[2:]), 'ROWS | 2\n', 'FAIL', True, 'ROW SET SHRANK')
     case('S7 a NEW unsolved arm -> KILL', _syn(good, arms=[('eps_c', 'MCE', 'ABSENT')]), 'ROWS | 2\n', 'FAIL', True, '*SOLVE*')
