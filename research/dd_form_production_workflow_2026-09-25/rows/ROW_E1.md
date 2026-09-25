@@ -82,3 +82,23 @@ Every guard PASS.
   The estimate is significant, and the rule "never impose a stylised fact against a significant estimate" means the principal decides how to
   proceed. The options are (a) estimate the EC jointly with the mining-capacity target that production pairs with it, or (b) score LR at a
   horizon consistent with a half-life of ~51 q. Either is a ruling, not a row.
+
+## E1-inst — the instrument for the unfitted backward hosts (a measurement; the model is untouched)
+`tools/e1_inst_fits.m` → `evidence/e1_inst_fits.txt`. Imports, non-resource exports and wages are growth-form ECMs with no PAC expectation,
+so production has none either. OLS in each compiled equation's own form: no constant the equation lacks, every other leg held at its live
+value (`aux/twin_model_object.json`, mod 655c0781a598), fitted on the pilot's history from 1995Q1, with classical s.e.
+| host | live | fit (t) | R89 consequence | row |
+|---|---|---|---|---|
+| imports | EC 0.048, lag 0.0804 | EC 0.0229 (1.89), lag 0.146 (2.09); SSR 0.962× | EC held; the lag re-fitted conditional on it | **E1-m** |
+| non-resource exports | EC 0.3749, lag 0.0979 | EC 0.0887 (2.56), lag −0.282 (−3.12); SSR 0.621× | both | E1-x |
+| wages | lag 0.4979 (under dynamic homogeneity) | 0.5314 (6.16); SSR 0.999× | the lag, with anchor = prod = 1 − lag | E1-w |
+The wage EC speed is `lambda_rw_lvl`, a **closed item** (register §5). It is held and never fitted. Consumption is a PAC host, so its fit
+needs the block's `pac.estimate.nls` (row E1-c).
+
+### E1-m — pre-registration (written before the build)
+- **Change** (`tools/apply_E1m.py`, `blocks/imports.m`, 4 anchors): OLS of both speeds in the equation's form over the block's rangeOLS. An
+  insignificant speed keeps its ported value, the other is re-fitted conditional on it, and each is adopted iff |t| ≥ 1.96. The instrument's
+  preview holds the EC (t 1.89) and adopts a lag of about 0.15 against 0.0804. The block's own range decides.
+- **Reach:** imports enter GDP with a minus sign, so every arm that moves domestic demand. The import lag shapes the short-run leakage, which
+  touches D2 cells on eps_g, eps_i and eps_c (GDP and imports), and the external balance (cum_B_ROW, NFA).
+- **Bars:** the standard kill clauses. There is no IRF aim: the speed is an R89 estimate adopted by rule, and its effects are disclosed.
