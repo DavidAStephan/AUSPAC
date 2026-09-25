@@ -51,3 +51,13 @@ dwelling investment, R0 and HY — the cost-push dwelling sign production itself
 −0.64). **Hand acts:** Check B `ih` re-based on L144A (99.96 → 99.14 % reproduced, 10 → 7 signs; the comparator is production's h at
 production's coefficients); re-pins; README §6.2 −1.8449 / −0.4542, parity-1 101.63 %; regime table; parity record; sector probe.
 Every guard PASS.
+
+### E1-ibm — pre-registration (written before the build)
+- **Change** (`tools/apply_E1ibm.py`, 7 anchors): the mining-investment host's EC speed and lag re-estimated by `pac.estimate.nls` with the
+  commodity leg held at production's b3_ibm (unidentified, t 0.33); each adopted iff |t| ≥ 1.96. Unconditional preview: EC 0.0135 (t 3.47,
+  production 0.1269 — 9× slower), lag 0.283 (t 3.25, production 0.0742).
+- **Reach:** mining investment responds to the commodity price and to mining capacity; through the mining capital stock it reaches mining
+  VA, exports (resource capacity) and GDP on eps_tot_perm and every arm that moves them; the forward regimes' mining PAC expectation.
+- **Named risk:** the PF wall **W2** (MCE jumper reversion) on `PE_MCE_AU_IB_M` killed IG7b twice (§1.-573/-574) when mining expectations
+  slowed; W2 is a correctness wall, NOT covered by R96. A W2 or D5 failure kills.
+- **Bars:** the standard kill clauses. No IRF aim; adopted by rule, effects disclosed.
