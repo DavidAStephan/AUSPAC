@@ -153,3 +153,14 @@ Build **16dac6acf252**. The wage lag was estimated under dynamic homogeneity at 
 adopted; au_w_anchor and au_w_prod_sr move with it to 0.4826. λ_rw_lvl 0.055 is held (closed). Pilot ALL PASS; calibration fresh
 (YUP −0.007275); **mini 288 PASS / 0 FAIL** over 4 arms × 3 regimes (`evidence/MINI_E1w_*.log`). D1–D5, the PF walls and the re-pins wait
 for the P6 battery.
+
+### E1-c — pre-registration (written before the build)
+- **Change** (`tools/apply_E1c.py`, `blocks/consumption.m`, 2 anchors): `pac.estimate.nls` on the consumption host's EC and lag, over the
+  contiguous span where every host regressor is finite (from 1996Q2 or later, as the old retired call did). Every other leg is held live:
+  b3_c, α_c_wb, the cash-flow legs, and the composite target's components. The two-step applies if exactly one is significant, adoption is
+  iff |t| ≥ 1.96, and the PAC expectation is re-updated at the final values. α_c_r = 0 (load-bearing) is not touched. There is no preview:
+  the block has not run an NLS since §1.-136, and the old archived native coincided with the port (0.2006 / 0.01).
+- **Reach:** household consumption, and through it demand and GDP on every arm. The PAC expectation's h-vector moves with the speeds, so
+  the forward regimes are also reached. The mini adds **eps_c** to its four default arms.
+- **Bars (R97):** a pilot failure (the NLS not returning) stops the row. Any new mini LR FAIL reverts it. Everything else is read at the P6
+  battery.
