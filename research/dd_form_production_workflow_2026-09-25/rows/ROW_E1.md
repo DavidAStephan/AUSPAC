@@ -34,3 +34,10 @@ Q200; their Q100 improved more, the path turned non-monotone, and R75's test no 
 accepted the record's row at 9.6× tol while R96's cap (the agent's own safeguard) kills the improved one at 8.3×.
 **Not done:** widening the cap after seeing the result (a bar re-set; the principal's). **For the principal:** re-base R96's cap on the
 record's own |dev@T| (a family row that does not get worse is disclosed), or keep it.
+
+### E1-pq RESULT — the conditional estimate is NOT significant; the live lag stays production's; LANDED ON L143A as an instrument change (register §1.-600)
+`tools/apply_E1pq.py` (5 anchors): `prices.m` re-estimates the price host's lag by `pac.estimate.nls` with the EC speed (0.2577) and the ULC
+leg (0.3488) held at their imposed values. **Result: au_pq_pac_L1 0.651, t 0.81** — the unconditional significance (0.491, t 3.20) came
+with the jointly misfit EC (0.0028) and ULC (−0.071) legs; conditional on the imposed ones the lag is unidentified, so the rule keeps
+b1_pQ 0.3037 and **the compiled model is unchanged** (5c9fa636ec65). L143A: NO KILL, class table 0 cells moved; D0 29 standing, none new;
+every guard PASS after the regime-table stamp. The block now reports the conditional fit every build (the R89 record stays live).

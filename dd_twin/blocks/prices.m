@@ -2019,6 +2019,17 @@ nat_ec_pq  = pval('au_ecm_pac_pq');
 nat_L1_pq  = pval('au_pq_pac_L1');
 nat_ulc_sr = pval('au_pq_ulc_sr');
 
+% ---- ROW E1-pq (register 1.-600): R89. EC speed and ULC leg unidentified -> production's; the lag re-estimated CONDITIONAL on them.
+global oo_
+set_param_value('au_ecm_pac_pq', port_host.au_ecm_pac_pq); set_param_value('au_pq_ulc_sr', port_host.au_pq_ulc_sr);
+eparams_pc = rmfield(eparams_p, {'au_ecm_pac_pq', 'au_pq_ulc_sr'});
+pac.update.expectation('pac_pq');
+pac.estimate.nls('AU_PRICE_PAC', eparams_pc, dbase, rangePAC, 'annealing');
+cL1p = oo_.pac.pac_pq.estimator(strcmp(oo_.pac.pac_pq.parnames, 'au_pq_pac_L1')); tL1p = oo_.pac.pac_pq.student(strcmp(oo_.pac.pac_pq.parnames, 'au_pq_pac_L1'));
+assert(isscalar(cL1p) && isfinite(tL1p), 'prices ROW E1-pq: the conditional NLS did not return the lag');
+L1p_tag = sprintf('b1_pQ, ported (ROW E1-pq: conditional NLS %+.4f, t %.2f < 1.96)', cL1p, tL1p);
+if abs(tL1p) >= 1.96, port_host.au_pq_pac_L1 = cL1p; L1p_tag = sprintf('ESTIMATED (ROW E1-pq, R89: NLS conditional on the fixed EC and ULC legs, t %.2f)', tL1p); end
+
 % ---- then the PORT overwrites, before cherrypick and before wages.m reads the report --
 for fn = fieldnames(port_host)', set_param_value(fn{1}, port_host.(fn{1})); end
 
@@ -2036,7 +2047,7 @@ for fn = fieldnames(port_host)', set_param_value(fn{1}, port_host.(fn{1})); end
 pac.update.expectation('pac_pq');
 
 port_ok = abs(pval('au_ecm_pac_pq') - pprod('b0_pQ'))        < 1e-12 ...
-       && abs(pval('au_pq_pac_L1')  - pprod('b1_pQ'))        < 1e-12 ...
+       && abs(pval('au_pq_pac_L1')  - port_host.au_pq_pac_L1) < 1e-12 ...   % ROW E1-pq (register 1.-600)
        && abs(pval('au_pq_ulc_sr')  - pprod('gamma_ulc_nm')) < 1e-12 ...
        && abs(pval('au_pq_ygap_sr') - port_new.au_pq_ygap_sr) < 1e-15 ...
        && abs(pval('au_pq_uck_sr')  - port_new.au_pq_uck_sr)  < 1e-15 ...
@@ -2076,8 +2087,8 @@ fprintf(fid, '  scaling answer is now measured across four, not asserted for two
 fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_pQ        (1:1, both EC gaps own-unit)\n', ...
         'au_ecm_pac_pq', pval('au_ecm_pac_pq'));
-fprintf(fid, '  %-24s = %+.10f   <- b1_pQ        (1:1, lagged own inflation)\n', ...
-        'au_pq_pac_L1', pval('au_pq_pac_L1'));
+fprintf(fid, '  %-24s = %+.10f   <- %s\n', ...   % ROW E1-pq (register 1.-600)
+        'au_pq_pac_L1', pval('au_pq_pac_L1'), L1p_tag);
 fprintf(fid, '  %-24s = %+.10f   <- gamma_ulc_nm (1:1, ON THE DEMEANED ULC LEG)\n', ...
         'au_pq_ulc_sr', pval('au_pq_ulc_sr'));
 fprintf(fid, '  %-24s = %+.12f <- b2_pQ/w_qn_nm/100   (NEW leg)\n', ...
@@ -2086,7 +2097,7 @@ fprintf(fid, '  %-24s = %+.12f <- gamma_uck_nm/100    (NEW leg)\n', ...
         'au_pq_uck_sr', pval('au_pq_uck_sr'));
 fprintf(fid, '  %-24s = %+.12f <- theta_rer (1:1; ladder row 2.1, the /100 is inside AU_RER_PQ_GAP)\n', ...
         'au_pq_rer', pval('au_pq_rer'));
-fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-pq) : %s\n', string(port_ok));
 fprintf(fid, 'THE LIVE HOST. Rule P55 ports production''s speeds and cost legs under the\n');
 fprintf(fid, '§1.-136 FULL FIDELITY FIRST ruling; the native fit further down is a comparator.\n');
 fprintf(fid, '⚠ THE COMPANION HALF OF THE PORT ORDER''S ROW 1 WAS ALREADY PAID at §1.-97/-98 —\n');
@@ -2264,7 +2275,8 @@ fprintf(fid, 'provenance claim from a superseded number, and so pval_block''s fi
 fprintf(fid, 'in blocks/wages.m keeps finding the PORTED au_ecm_pac_pq above):\n');
 fprintf(fid, '  au_ecm_pac_pq  native %+.10f   ported %+.10f   ratio %.3fx\n', ...
         nat_ec_pq, pval('au_ecm_pac_pq'), pval('au_ecm_pac_pq')/nat_ec_pq);
-fprintf(fid, '  au_pq_pac_L1   native %+.10f   ported %+.10f\n', nat_L1_pq, pval('au_pq_pac_L1'));
+fprintf(fid, '  au_pq_pac_L1   native %+.10f   live %+.10f\n', nat_L1_pq, pval('au_pq_pac_L1'));
+fprintf(fid, 'CONDITIONAL NLS (ROW E1-pq) -- EC %.4f and ULC %.4f held: au_pq_pac_L1 %+.6f (t %.2f)\n', port_host.au_ecm_pac_pq, port_host.au_pq_ulc_sr, cL1p, tL1p);
 fprintf(fid, '  au_pq_ulc_sr   native %+.10f   ported %+.10f\n', nat_ulc_sr, pval('au_pq_ulc_sr'));
 fprintf(fid, '  ⚠ the native au_pq_ulc_sr is conditional on the DEMEANED regressor and on the\n');
 fprintf(fid, '    two new ported host legs, so it is NOT the §1.-73 number and is not comparable\n');
