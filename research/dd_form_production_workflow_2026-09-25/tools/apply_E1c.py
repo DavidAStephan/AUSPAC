@@ -22,7 +22,8 @@ NLS = A1 + """
 % insignificant (hold it at its ported value, re-fit the other conditional on it); adoption iff |t| >= 1.96; expectation re-updated.
 global oo_
 cNm = {'au_ecm_pac_consumption', 'au_hh_cor_pac_L1'}; cPort = [port.au_ecm_pac_consumption, port.au_hh_cor_pac_L1];
-cVars = {'AU_HH_COR', 'AU_HH_TARGET', 'AU_Y_GAP', 'AU_WB_L', 'AU_DSR_GAP', 'AU_DEP_INC_GAP', 'AU_TR_H_REAL_GAP', 'AU_HH_OCOR_L', 'AU_I_GAP', 'AU_PI_GAP', 'AU_YH_RATIO', 'AU_TAU_PAYG_GAP'};
+cVars = {'AU_HH_COR', 'AU_HH_TARGET', 'AU_Y_GAP', 'AU_WB_L', 'AU_DSR_GAP', 'AU_DEP_INC_GAP', 'AU_TR_H_REAL_GAP'};   % the host's explicit regressors
+cMiss = cVars(~ismember(cVars, dbase.name)); assert(isempty(cMiss), 'consumption ROW E1-c: host regressor(s) not on dbase: %s', strjoin(cMiss, ', '));
 cOk = true(dbase.nobs, 1); for k = 1:numel(cVars), cOk = cOk & isfinite(dbase.(cVars{k}).data); end
 cF = find(cOk); assert(numel(cF) > 60 && all(diff(cF) == 1), 'consumption ROW E1-c: the host regressors are not finite on one contiguous span');
 rangeC = max(dbase.dates(cF(1)) + 3, dates('1996Q2')):dbase.dates(cF(end));   % +3: the host reads up to (-2) of a differenced series

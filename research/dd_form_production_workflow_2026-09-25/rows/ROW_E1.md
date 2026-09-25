@@ -164,3 +164,19 @@ for the P6 battery.
   the forward regimes are also reached. The mini adds **eps_c** to its four default arms.
 - **Bars (R97):** a pilot failure (the NLS not returning) stops the row. Any new mini LR FAIL reverts it. Everything else is read at the P6
   battery.
+
+### E1-c RESULT — NOT BUILDABLE IN-BLOCK; nothing landed (register §1.-606)
+The pilot aborted in `consumption.m`: the host's cash-flow regressors **AU_DSR_GAP, AU_DEP_INC_GAP and AU_TR_H_REAL_GAP are built by
+`fiscal.m`** (fiscal.m:435-438). `run_pilot.m` runs consumption first (:123) and fiscal last (:195), so at estimation time the host's
+history does not exist. Reading the warm `dbase_updated.mat` instead is the documented sequential-residue hazard (run_block_check.sh
+header), so it was not done. **The host cannot be fitted where the other hosts are.** It needs a post-pilot estimation stage that fits after
+fiscal and re-mints consumption. That is a pipeline-design item for the principal, not a row. The tree is restored. The model stays the
+E1-w record 16dac6acf252.
+(Chain defect found and fixed on the way: `reland_mini.sh` judged the pilot by the tracked gate report, which a checkout leaves at ALL PASS,
+so an aborted pilot read as a pass. The chain now greps the pilot log for `PILOT: ABORTED` first. The earlier rows are unaffected: E1-w and
+E1-x changed the model hash, which only a completed pilot writes, and E1-m's pilot gate was read fresh.)
+
+### IG7e re-run (last, per the plan) — on the record 16dac6acf252
+`research/dd_form_industry_gdpe_module_2026-09-23/ig7e_tilt_estimation.m`, re-run: labour **t 1.51**, property **t 1.87**, wealth **t 0.19**.
+This is byte-identical to §1.-576. The consumption host is unchanged (E1-c not built), and the residual inversion is equation by equation,
+so E1-w cannot move it. **Nothing is significant, and the imposed family tilts stand.**
