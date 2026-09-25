@@ -313,6 +313,26 @@ rw_launch = dbase.AU_RW_L.data(find(isfinite(dbase.AU_RW_L.data), 1, 'last'));
 rw_kick   = pval('au_w_rw_gap') * abs(rw_launch);
 dbase.res_AU_W = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_W');
 
+% ---- ROW E1-w (register 1.-605): R89. The lag by OLS in the equation's form under dynamic homogeneity (anchor = prod = 1 - lag);
+% lambda_rw_lvl is CLOSED and held, as are kappa, the rw-gap and the spill legs. Classical s.e.; adopted iff |t| >= 1.96.
+dlw = @(r) log(dbase.AU_W(r).data) - log(dbase.AU_W(r-1).data);
+nomW = @(r) dbase.AU_PIBAR(r).data/100 + dbase.AU_PROD_LAB(r).data - dbase.AU_PROD_LAB(r-1).data;
+impW = -pval('au_w_kappa')*dbase.AU_PV_U(rangeOLS).data/100 - pval('au_w_rw_gap')*(dbase.AU_RW_L(rangeOLS-1).data - dbase.AU_RW_L(rangeOLS-2).data) ...
+       - pval('au_ecm_pac_w')*dbase.AU_RW_L(rangeOLS-1).data ...
+       + pval('au_wage_mspill')*(log(dbase.AU_IB_M(rangeOLS).data) - log(dbase.AU_IB_M(rangeOLS-1).data) - pval('au_g_km')/100 - dbase.AU_DLN_KM(rangeOLS).data);
+yW = dlw(rangeOLS) - nomW(rangeOLS) - impW; xW = dlw(rangeOLS-1) - nomW(rangeOLS);
+kW = isfinite(yW) & isfinite(xW); yW = yW(kW); xW = xW(kW);
+bW = xW \ yW; eW = yW - xW*bW; tW = bW / sqrt(((eW'*eW)/(numel(yW) - 1))/(xW'*xW));
+assert(numel(yW) > 40 && isfinite(tW), 'wages ROW E1-w: the OLS did not return');
+wTag = sprintf('lambda_w, ported (ROW E1-w: OLS %+.4f, t %.2f < 1.96)', bW, tW);
+if abs(tW) >= 1.96
+    port_w.au_w_pac_L1 = bW; port_w.au_w_anchor = 1 - bW; port_w.au_w_prod_sr = 1 - bW;
+    for fn = {'au_w_pac_L1', 'au_w_anchor', 'au_w_prod_sr'}, set_param_value(fn{1}, port_w.(fn{1})); end
+    wTag = sprintf('ESTIMATED (ROW E1-w, R89: OLS in the equation''s form under dynamic homogeneity, t %.2f, T %d)', tW, numel(yW));
+end
+port_ok = true;
+for fn = fieldnames(port_w)', port_ok = port_ok && abs(pval(fn{1}) - port_w.(fn{1})) < 1e-12; end
+
 % The real-wage gap's adjustment speed: with wages error-correcting to P + trend
 % productivity (level leg) and prices to W - productivity, the REAL wage gap follows an
 % AR(1) with root 1 - (ec_wage + ec_price); the NOMINAL level has a unit root (D3).
@@ -332,9 +352,9 @@ fprintf(fid, 'encoding diverges the PF seed, and §1.-145 that the price block''
 fprintf(fid, 'this block''s pibar indexation. The architecture kept here is production''s own.\n\n');
 
 fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
-fprintf(fid, '  %-24s = %+.10f   <- lambda_w       (lagged own wage inflation)\n', 'au_w_pac_L1', pval('au_w_pac_L1'));
-fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_w-gamma_w) on AU_PIBAR/100  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));
-fprintf(fid, '  %-24s = %+.10f   <- (1-lambda_w) on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));
+fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_w_pac_L1', pval('au_w_pac_L1'), wTag);   % ROW E1-w (register 1.-605)
+fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 (dynamic homogeneity, gamma_w = 0) on AU_PIBAR/100  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));   % ROW E1-w (register 1.-605)
+fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));   % ROW E1-w (register 1.-605)
 fprintf(fid, '  %-24s = %+.10f   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)\n', 'au_w_kappa', pval('au_w_kappa'));
 fprintf(fid, '  %-24s = %+.10f   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)\n', 'au_pi_ss', pval('au_pi_ss'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)\n', 'au_w_rw_gap', pval('au_w_rw_gap'));
@@ -342,7 +362,8 @@ fprintf(fid, '  %-24s = %+.10f   <- lambda_rw_lvl  on AU_RW_L(-1) = ln_rw_level(
 fprintf(fid, '  %-24s = %+.16g   <- kappa_spill*share_n_m on (diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)\n', 'au_wage_mspill', pval('au_wage_mspill'));
 fprintf(fid, '  %-24s = %+.16g   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod\n', 'au_g_km', pval('au_g_km'));
 fprintf(fid, '  %-24s = %+.16g   <- BGP2: the twin''s mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)\n', 'au_g_km', pval('au_g_km'));
-fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-w) : %s\n', string(port_ok));
+fprintf(fid, 'OLS (ROW E1-w) -- under homogeneity, EC lambda_rw_lvl %.4f held (closed): lag %+.6f (t %.2f), T %d\n', pval('au_ecm_pac_w'), bW, tW, numel(yW));
 fprintf(fid, '  WALL — KAPPA SIGN: au_w_kappa > 0 (the minus is now explicit in the equation,\n');
 fprintf(fid, '   -au_w_kappa*(AU_PV_U/100)) : %s\n', string(kappa_ok));
 fprintf(fid, '  gamma_w = 0 in production (asserted) -> no price-indexation leg.\n');

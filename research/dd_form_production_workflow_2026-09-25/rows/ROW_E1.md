@@ -147,3 +147,9 @@ the principal together with E1-ibm (§1.-602). Both are the same class: a signif
 - **Reach:** wage inflation, and through it every nominal and labour object on every arm. The mini's four default arms include LR4
   eps_pibar_perm (the nominal wall) and LR2 eps_eff_bar (the productivity pass-through the homogeneity leg carries).
 - **Bars (R97):** any new mini LR FAIL reverts the row. Everything else is read at the P6 battery.
+
+### E1-w RESULT — ✅ LANDED PROVISIONAL (R97; register §1.-605)
+Build **16dac6acf252**. The wage lag was estimated under dynamic homogeneity at **0.5174 (t 6.30, T 124)** against production's 0.4979 and
+adopted; au_w_anchor and au_w_prod_sr move with it to 0.4826. λ_rw_lvl 0.055 is held (closed). Pilot ALL PASS; calibration fresh
+(YUP −0.007275); **mini 288 PASS / 0 FAIL** over 4 arms × 3 regimes (`evidence/MINI_E1w_*.log`). D1–D5, the PF walls and the re-pins wait
+for the P6 battery.
