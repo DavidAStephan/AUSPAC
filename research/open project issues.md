@@ -10560,6 +10560,15 @@ Open **register items** on record:
 
 ## 3. Standing per-vintage battery (after ANY parameter/data change)
 
+> **§3.0 (cutover 2026-09-26, §1.-614/-615): the dd-form model's standing battery.** After any change to `dd_twin/`:
+> - one mini per row (`zsh dd_twin/run_mini.sh <TAG>`; any LR FAIL reverts the row, R97);
+> - one full battery per phase (`zsh dd_twin/run_step_fast.sh <TAG>`), with the landing hand acts: the lr and three-regime re-pins,
+>   the parity re-freeze, the §11 table (`make_twin_regime_table.py`), README §6.2 and the sector probe;
+> - the guard sweep (`zsh dd_twin/aux/run_guard_sweep.sh`).
+>
+> Judge a pilot by its log (`PILOT: ABORTED`), never by the tracked gate report. **Items 1–10 below remain the battery for
+> `dynare/au_pac.mod`** (the feature reference).
+
 > **RULED 2026-08-18 (principal): comparator bands are WARNINGS, not blockers — and they are a
 > different object from the gate walls.**
 >

@@ -5,6 +5,16 @@ semi-structural **polynomial adjustment cost (PAC)** macro models, multi-industr
 belief/expectations layer. It is written in **MATLAB + Dynare**. There is no R in this
 repository.
 
+> **Model of record (cutover 2026-09-26, register §1.-614/-615):** the **dd-form model** in `dd_twin/`. It has three regimes:
+> R0 backward (the forecast mode, `dd_twin/FORECASTING_MODE.md`), HY and full MCE. It was declared in
+> `research/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md` (Amendment 1).
+> `dynare/au_pac.mod` is the **feature reference**, the ll model the dd-form model was ported from. It stays compiled, gated and guarded,
+> and everything below about it still applies when it changes.
+> - **Model state:** `python3 dynare/aux/model_facts.py <name>` answers from the dd-form model; add `--prod` for `au_pac.mod`.
+> - **Battery for a dd-form change:** `zsh dd_twin/run_mini.sh <TAG>` per row (R97), `zsh dd_twin/run_step_fast.sh <TAG>` per phase or
+>   landing, plus `zsh dd_twin/aux/run_guard_sweep.sh`. Judge a pilot by its log (`PILOT: ABORTED`), never by the tracked gate report.
+> - **Quarterly vintage update:** `dd_twin/QUARTERLY_UPDATE_PROCEDURE.md`.
+
 > **Correction note (2026-07-26):** every earlier version of this file described AUSPAC as an
 > R project and told subagents to recommend `nleqslv` / `rootSolve` / `bvartools` / `rstan`.
 > That was wrong from the start — the repo has **zero** `.R` files and ~1,800 `.m` files. If you
