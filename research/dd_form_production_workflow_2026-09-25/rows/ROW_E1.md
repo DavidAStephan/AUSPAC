@@ -202,3 +202,13 @@ so E1-w cannot move it. **Nothing is significant, and the imposed family tilts s
 - **Neither is significant.** Production's EC 0.2006 and lag 0.01 are not rejected on the twin's history and stand. The post-pilot
   estimation stage is therefore not needed for this host.
 - Named limit: the PAC expectation's h-vector is held at the live speeds.
+
+### E1-pol RE-LAND under R99 — pre-registration (written before the build; register §1.-616)
+- **Change:** unchanged from E1-pol (`tools/apply_E1pol.py`). The policy rule's smoothing and inflation weight are re-estimated by OLS
+  conditional on the imposed u-weight and adopted iff |t| ≥ 1.96. At L142A: ρ 0.9516 (t 57.96), π 0.0360 (t 2.64).
+- **Why now:** the principal's R99 (§1.-614). A new R96-family failure no worse at T than the record's own dev@T (LR_REF) is disclosed,
+  not killed. L142A's two killing rows (MCE eps_pibar_au AU_K / AU_KB_NM) IMPROVED at T.
+- **Record:** model 16dac6acf252 (E1-w), pin re-based 2026-09-26 08:24.
+- **Bars:** the standard kill clauses, with R99's no-worse cap on family rows. Any new failure outside the family, or a family row worse
+  than its LR_REF beyond 3× tol, kills. A lost D3 sign, a D5 wall or a D2′ implausible cell kills. Mini first (stop on any LR FAIL, R97),
+  then the full battery L148A. That battery also serves as the post-declaration exit battery.
