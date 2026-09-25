@@ -1,0 +1,41 @@
+# Quarterly vintage update: the dd-form model's procedure (row FC2, register §1.-609)
+
+This is what a forecaster does when a new quarter of data arrives. It was **rehearsed on 2026-09-25** by rolling the launch back one
+quarter (2026Q1 → 2025Q4) in a separate git worktree. The four source files that reach 2026Q1 lost their last row, and everything
+downstream was re-run. The timings, hand acts and changed quantities below were **measured in that rehearsal**, not estimated.
+Evidence: `research/dd_form_production_workflow_2026-09-25/evidence/fc2_rehearsal/`.
+
+## The steps
+
+| # | step | command (repo root) | wall-clock (rehearsal) |
+|---|---|---|---|
+| 1 | Add the quarter to the raw sources. ABS for Australian series, FRED for foreign; builders read raw files. The four that set the launch are `data/manual_data_quarterly.csv`, `data/model_data_quarterly.csv`, `data/wdr_observable_q.csv` and `data/abs_rba/abs_5206_vol.csv`. The others (deflators, mining and dwelling investment, labour) end a quarter earlier; that is the **source-file stagger**, and the pipeline tolerates it (see FC2a). | by hand / the data builders | — |
+| 2 | Pilot: `build_dbase`, all blocks re-estimated, joint model built | `matlab -batch "run('dd_twin/run_pilot.m')"` | **101 s** |
+| 3 | Judge the pilot **by its log**: `grep "PILOT: ABORTED" <log>` must be empty. ⚠ The tracked `gates/pilot_gate_report.txt` still reads ALL PASS after an aborted run, because the abort happens before it is rewritten. | — | — |
+| 4 | Re-calibrate the rebased baseline's steady-state scalars (YUP, NADD, MUP) | `zsh dd_twin/run_unconditional.sh 200`, then `python3 dd_twin/aux/check_rebase_calibration.py` | **248 s** |
+| 5 | Projection plus conditional paths (the FC1 instrument: baseline by carry, policy-rate / commodity / world-demand paths, walls S1–S4) | `matlab -batch "addpath('research/dd_form_production_workflow_2026-09-25/tools'); fc1_forecast_mode"` | **73 s** |
+| 6 | Read the R89 adoption decisions (step below). If any flipped, it is a model change and needs the full battery. | `grep -h "ESTIMATED (ROW\|ported (ROW" dd_twin/blocks/*_block_report.txt` | — |
+| 7 | To make the new vintage the record: the full battery, then the landing hand acts (re-pins, parity re-freeze, the §11 table, README §6.2, sector probe) | `zsh dd_twin/run_step_fast.sh <TAG>` | ~60 min |
+
+**A projection-only update (steps 1–6) takes about 7 minutes of machine time.** Making the new vintage the record adds the battery.
+
+## What moves when a quarter is added, measured
+
+- **Parameters:** 63 of 754 compiled values moved. The largest relative moves are tiny PAC-expectation weights (e.g.
+  `h_pac_n_component2_var_AU_G_GAP_lag_1` −5.6e-5 → −8.1e-5). The estimated speeds moved under 2 % (au_n_dy +1.5 %, au_n_pac_L1 +0.5 %),
+  and the target constants about 1 %.
+- **Calibration scalars:** YUP −0.007275 → −0.007539, NADD −0.007679 → −0.007768, MUP 0.013959 → 0.013066.
+- **The R89 adoption decisions did not flip.** Each row kept its verdict and its t moved by at most 0.13. ⚠ **Watch the import EC
+  speed (t 1.88 against 1.96).** It is the one estimate close enough to the threshold that a vintage could switch it from production's
+  0.048 to the twin's own fit. That would be a discrete model change, and step 7 would then be mandatory.
+- **The projection's walls held.** FC1 reported ALL WALLS PASS on the rolled-back vintage.
+
+## Hand acts the rehearsal found (and what was done about them)
+
+1. **Hard-coded vintage dates.** `consumption.m` typed its estimation range as ending 2026Q1, and `financial.m` asserted 2026Q1 and
+   2025Q4 as literals. The rehearsal pilot aborted on both. **Fixed by row FC2a**: the end is now the panel's launch, derived as the last
+   observed AU_YER, and the asserts are vintage-relative. The user-cost range may end at the launch or one quarter before it (the
+   source-file stagger). At the 2026Q1 vintage the compiled model is byte-identical (16dac6acf252).
+2. **The stale gate report** (step 3). This is a procedure rule, not a code change.
+3. Nothing else needed a hand edit. No path, date or constant outside the two blocks above is tied to the vintage.
+   Checked with `grep -rn "2026Q1\|2025Q4" dd_twin/blocks/*.m dd_twin/data/*.m dd_twin/parity/twin_baseline.m`; the remaining hits are report prose.

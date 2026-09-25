@@ -294,8 +294,11 @@ dbase.res_c_taupayg   = dseries(zeros(size(yh)), dbase.dates(1), 'res_c_taupayg'
 igl = [nan; dbase.AU_I_GAP.data(1:end-1)];
 dbase.AU_I_GAP_LAG    = dseries(igl, dbase.dates(1), 'AU_I_GAP_LAG');
 
-rangeOLS    = dates('1995Q1'):dates('2026Q1');
-rangeExtVar = dates('1995Q1'):dates('2026Q1');
+% ROW FC2a (register 1.-609): the end is the panel's LAUNCH quarter (the last observed AU_YER), DERIVED -- it was typed 2026Q1, which a vintage
+% update had to hand-edit (FC2's rehearsal aborted here). At the 2026Q1 vintage it is 2026Q1, so nothing moves.
+fc2a_launch = dbase.dates(find(isfinite(dbase.AU_YER.data), 1, 'last'));
+rangeOLS    = dates('1995Q1'):fc2a_launch;
+rangeExtVar = dates('1995Q1'):fc2a_launch;
 
 if isfolder(sprintf('%s/+consumption', pwd())), rmdir('+consumption', 's'); end
 if isfolder(sprintf('%s/consumption', pwd())), rmdir('consumption', 's'); end

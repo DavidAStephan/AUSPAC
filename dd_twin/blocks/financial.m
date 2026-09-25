@@ -89,9 +89,10 @@ assert(h24c_sd > 0.01 && h24c_sd < 2, 'ROW 2.4c (C3b): sd(AU_CG_K) %.4f is not P
 ok       = find(isfinite(dbase.AU_I10Y_GAP.data) & isfinite(dbase.AU_I_GAP.data) ...
               & isfinite(dbase.AU_S_GAP.data) & isfinite(dbase.AU_RKB_GAP.data));
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
-assert(isequal(char(rangeOLS(1)), '1995Q1') && isequal(char(rangeOLS(end)), '2026Q1'), ...
-    'financial ROW 3.1 (C4): rangeOLS %s..%s is not byte-equal to L29B''s printed range 1995Q1..2026Q1', ...
-    char(rangeOLS(1)), char(rangeOLS(end)));
+fc2a_launch = dbase.dates(find(isfinite(dbase.AU_YER.data), 1, 'last'));   % ROW FC2a (register 1.-609): the panel's launch, DERIVED
+assert(isequal(char(rangeOLS(1)), '1995Q1') && rangeOLS(end) == fc2a_launch, ...
+    'financial ROW 3.1 (C4) / FC2a: rangeOLS %s..%s is not 1995Q1..the panel launch %s', ...
+    char(rangeOLS(1)), char(rangeOLS(end)), char(fc2a_launch));
 % ROW 2.4b C3/C4 (on DATA, before the model runs -- the §1.-194 idiom): the new regressors are finite over the
 % UNCHANGED OLS range (`ok` does not read them, so the range cannot move; asserted anyway); AU_RP_K is 0 at its
 % launch quarter (both levels launch-zero, prices CONTROL A-C2 -- production's SS rp_k = 0); unit classes read
@@ -119,7 +120,7 @@ h24b_last = find(h24b_fin, 1, 'last');
 rangeRKB  = rangeOLS(1):min(rangeOLS(end), dbase.dates(h24b_last));
 h24c_fin = h24b_fin & isfinite(dbase.AU_CG_K.data);
 assert(isequal(h24c_fin, h24b_fin), 'ROW 2.4c (C4b): AU_CG_K''s finite mask differs from the 2.4b regressors'' -- the user-cost OLS range would move');
-assert(rangeRKB(end) == dates('2025Q4'), 'ROW 2.4c (C4b): rangeRKB no longer ends 2025Q4');
+assert(rangeRKB(end) == fc2a_launch - 1 || rangeRKB(end) == fc2a_launch, 'ROW 2.4c (C4b) / FC2a: rangeRKB ends %s, neither the panel launch %s nor one quarter before it (the source-file stagger)', char(rangeRKB(end)), char(fc2a_launch));   % ROW FC2a (register 1.-609)
 assert(rangeRKB(1) == dates('1995Q1'), 'ROW 2.4b (C4): the user-cost OLS range no longer starts at 1995Q1');
 assert(numel(rangeOLS) - numel(rangeRKB) <= 1, ...
     'ROW 2.4b (C4): the user-cost OLS range is %d quarters short of the block range, not at most 1', numel(rangeOLS) - numel(rangeRKB));
