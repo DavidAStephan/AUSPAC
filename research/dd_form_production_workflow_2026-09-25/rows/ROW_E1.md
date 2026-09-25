@@ -112,3 +112,20 @@ reports the fit on every build.
 re-scored. Every D-row is deterministic in the model, and L144A already scored this one. The check is pilot ALL PASS plus the guard sweep:
 20 PASS, and Check TT passes once the stamp-only class-table report is restored. The regenerated artefacts differed only in stamps and wall
 times and were restored. Battery L146A was stopped in its LR leg, unscored.
+
+## ⚖ R97 — the P6 landing cadence (principal ruling, 2026-09-25, in answer to "can we make the batteries shorter")
+- **Model-changing rows:** Tier 0, then the mini (the default four LR arms plus any the prereg names; stops on any FAIL, which reverts the
+  row), then commit and push as **PROVISIONAL**.
+- **One full battery at the end of P6** scores every provisional row together. If it kills, the rows are bisected, reverting the most recent
+  first.
+- **A row whose compiled model is byte-identical to the record** gets no battery: pilot ALL PASS plus the guard sweep (E1-m, §1.-603).
+- **Named cost:** the mini sees D0 only on four arms. D2, D3, D4 and D5 and the PF walls are read at the phase battery, and a kill there must
+  be attributed by bisection.
+
+### E1-x — pre-registration (written before the build)
+- **Change** (`tools/apply_E1x.py`, `blocks/exports.m`, 4 anchors): OLS of the non-resource export host's EC and lag in the equation's form,
+  with the foreign-demand, FX and farm legs held live. The two-step applies if exactly one speed is significant, and each is adopted iff
+  |t| ≥ 1.96. Instrument preview: EC 0.0887 (t 2.56) against 0.3749, and lag −0.282 (t −3.12) against 0.0979.
+- **Reach:** non-resource exports, and through them GDP, the external balance and NFA on every arm that moves foreign demand, the exchange
+  rate or farm capacity. The mini adds **eps_tot_perm** to its four default arms, because it moves X through the farm and RER legs.
+- **Bars:** under R97, any new mini LR FAIL reverts the row. Everything else is read at the P6 battery.
