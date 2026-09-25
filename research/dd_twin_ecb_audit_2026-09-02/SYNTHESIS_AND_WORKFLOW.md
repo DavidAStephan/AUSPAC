@@ -1323,3 +1323,10 @@ bands v3 (13 R93 sign rows; a new twin-own finding: eps_eff_bar CPI y/y is bipha
 disinflation); P0.5 built R88 (D2 = 16/21/15 of 40, D2c deleted); P0.6's decomposition re-aimed Phase P1: the eps_g "wrong signs"
 are the late lobe of a 28.7-q cycle from the G host's own complex roots (production's rho_g 0.85 momentum, data-rejected), the FX
 channel is flat. L136A: NO KILL, every guard PASS. Next: row F1 (`au_g_pac_L1` 0.85 -> 0), pre-registered in `rows/ROW_F1.md`.
+
+## ADDENDUM A46 (2026-09-25) — ROWS F1 AND L1 REVERTED ON THE SLOW MODES; X4 CLOSED; X4b OPENED (register §1.-587..-589)
+F1 (the G host's momentum) and L1 (the employment host under R89) each improved their target cells and each was killed by the
+forward regimes' standing slow modes (N2.2m's NFA/FX mode; N2.2's capital/investment family, R83-pinned only cell by cell);
+both reverted, options recorded for the principal. X4 (= 5.5) closed by measurement: the term-premium port landed at row 7.6
+(L50A). New row **X4b** (Phase P2): the term-premium transmission — the twin's eps_tp CPI y/y is wrong-signed in every regime and
+its real legs are 5-13x the class. Sequencing taken provisionally: Phase P4 (N2.2k first) before P1-P3 are re-tried.
