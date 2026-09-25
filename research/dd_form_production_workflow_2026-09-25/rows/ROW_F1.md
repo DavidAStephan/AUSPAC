@@ -66,3 +66,46 @@ ECM value is visible. It is not built in this row.
 ## 7. Cadence
 Tier 0 by parameter override (`tools/f1_t0.m`, R0) → build (`apply_F1.py --root`) → pilot → Tier 0 on the built model → calibration
 (`run_unconditional.sh`) → mini → full battery (landing).
+
+---
+## 8. RESULT — Tier 0 PASS on its object; KILLED ON L137A (D0, 7 new rows); REVERTED (register §1.-587)
+
+**Tier 0** (`evidence/f1_t0.txt`, override; `evidence/eps_g_decomp_F1_built.txt`, built): B1 PASS (undershoot 31.6 % → 0.4 %);
+B2 PASS in R0 (imports argmax −0.558 @Q18 → +0.506 @Q2, inside the band); B3 not met, improved (business investment −1.77 → −1.33;
+early lobe +0.76, inside); B4 not met, improved (CPI y/y −0.104 → −0.066); B5 PASS (eps_i cells moved ≤ 0.0013). The ECM = 0.10
+sensitivity changed little. Built: pilot ALL PASS; calibration re-closed (YUP −0.00726); **mini 288 / 0 / 0**.
+
+**L137A** (launched 11:42, token 12:12; every stamp ≥ launch): **D0 KILL — 7 NEW failures**; D1 PASS; D2 R0 17 (+1), MCE 20 (−1),
+HY 16 (+1); one NEW beyond-2× cell (MCE eps_g/business_investment −1.48, not implausible → disclosure); D2′ PASS; D3 PASS with
+**R0 and HY eps_g/imports REGAINED** (the row's aim); D4 anticipation PASS; D5 PASS. Guards: X (S4 `au_g_pac_L1`, a new
+zero), U, W, TT, SEC failing only as landing hand acts would have repaid.
+
+**The 7 D0 rows, measured against the record (L136A) at Q100 / Q160 / Q200** `[stated: evidence/f1_reverted_L137A/]`:
+
+| row | record | F1 |
+|---|---|---|
+| LR3/eps_g/HY/AU_NFA_GDP (tol 0.05) | +0.019 / +0.029 / +0.026 PASS | −0.054 / +0.052 / +0.060 FAIL |
+| LR3/eps_g/MCE/AU_NFA_GDP | +0.008 / +0.028 / +0.026 PASS | −0.098 / +0.049 / +0.061 FAIL |
+| LR3/eps_g/HY/AU_X (tol 0.01) | settled −0.0008 | MOVING (Q160 +0.0109 → Q200 −0.0018) |
+| LR3/eps_g/HY/RER | CONVERGING +0.0016 | MOVING (+0.0426 → +0.0069) |
+| LR3/eps_g/MCE/AU_X | settled | MOVING (+0.0098 → −0.0021) |
+| LR3/eps_pibar_au/R0/AU_YER | −0.00975 PASS (97.5 % of tol) | −0.01058 FAIL |
+| LR3/eps_ustar_B/HY/AU_KB_NM | +0.0127 CONVERGING | −0.0068 MOVING (step 0.0100 = tol) |
+
+**Measured cause.** Five of seven are the eps_g arm's NFA / FX rows in the FORWARD regimes only (R0's NFA row: −0.0037 → −0.0137,
+passes). `[inferred from the paths]` Removing the momentum removes the G undershoot whose negative lobe cancelled most of the
+cumulative G impulse. The eps_g shock becomes a persistent AR(0.95) demand impulse, and it excites the forward regimes' slow
+NFA/FX oscillation, which is already a standing defect with owner N2.2m (LR3/eps_i NFA/GDP +0.126 HY / +0.170 MCE pinned OPEN).
+The same persistence doubles the forward 10-y response (+0.07 → +0.15 MCE, +0.08 → +0.17 HY), which deepens business
+investment there. The other two rows are floor-marginal members of N2.2's slow-mode family (one at 97.5 % of its tolerance, one
+moving by exactly its tolerance).
+
+**Verdict: REVERTED** (a new D0 failure kills). Patch archived at `evidence/f1_reverted_L137A/f1.patch`, with the L137A token, LR
+report, class table and cell diff. Tree restored; pilot rebuilt; model 12468d041339; calibration fresh; every guard PASS.
+
+**For the principal** (not taken here; the row stays OPEN):
+(a) an R83-style ruling pinning the 7 rows OPEN (owner N2.2/N2.2m) and landing F1. The fix is data-supported, and the rows are a
+standing forward-regime mode newly excited, not a new mechanism. Or
+(b) N2.2m (the forward NFA return) first, then F1 re-tried unchanged on the new measured cause.
+Not done: re-trying with ECM 0.10. It was pre-registered as a sensitivity only, and choosing it after seeing the wall would be
+tuning to the wall.
