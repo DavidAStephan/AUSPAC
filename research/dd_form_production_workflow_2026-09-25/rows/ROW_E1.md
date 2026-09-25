@@ -180,3 +180,25 @@ E1-x changed the model hash, which only a completed pilot writes, and E1-m's pil
 `research/dd_form_industry_gdpe_module_2026-09-23/ig7e_tilt_estimation.m`, re-run: labour **t 1.51**, property **t 1.87**, wealth **t 0.19**.
 This is byte-identical to §1.-576. The consumption host is unchanged (E1-c not built), and the residual inversion is equation by equation,
 so E1-w cannot move it. **Nothing is significant, and the imposed family tilts stand.**
+
+### P6 phase battery L147A (R97) — E1-w CONFIRMED; E1-c measured post-pilot (register §1.-607)
+**L147A: NO KILL.**
+- **D0:** 28 standing failures, each with an owner, and none new. One row healed (LR3 eps_pibar_au MCE AU_IG).
+- **D1** PASS. **D2′** PASS (0 implausible). **D3** PASS (16 standing, none lost). **D4** anticipation PASS. **D5** PASS (every wall).
+- **D2** is 17/21/16, unchanged. The 2×-edge count is 11, none new.
+
+**Guards:** every one passes after the hand acts.
+- The LR and three-regime pins were re-pinned.
+- The parity record was re-frozen (§1.-607).
+- The RDP §11 twin table was regenerated (Check TT).
+- README §6.2 now reads −1.8456 / −0.4544 and parity-1 101.62 % (Check U).
+- The sector probe was re-run (Check SEC PASS).
+- The PF variant `consumption_joint_pf.mod` now carries the E1-w wage values. The mini-only provisional commit ab05dec5 had left the old
+  ones there, because only the battery's PF leg regenerates it.
+
+**E1-c, measured post-pilot** (`tools/e1c_host_fit.m` → `evidence/e1c_host_fit.txt`, IG7e's residual method on the record 16dac6acf252,
+1997Q3–2025Q4, T 114, Newey-West):
+- The deviations from the live speeds are **EC −0.076 (t −1.71)** and **lag −0.048 (t −0.79)**, with a constant variant of t −1.67 / −1.02.
+- **Neither is significant.** Production's EC 0.2006 and lag 0.01 are not rejected on the twin's history and stand. The post-pilot
+  estimation stage is therefore not needed for this host.
+- Named limit: the PAC expectation's h-vector is held at the live speeds.
