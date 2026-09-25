@@ -698,7 +698,7 @@ def main(argv):
         for (sh, leg), b in bands.items():
             sgn[(sh, leg)] = (b[2], 'band')
         for (sh, leg), s in signs.items():
-            sgn.setdefault((sh, leg), (s[0], 'sign-only'))
+            sgn.setdefault((sh, leg), (s[0], 'sign-only R93-v3' if 'R93-v3' in s[1] else 'sign-only'))
         for (sh, leg), (want, src) in sorted(sgn.items()):
             c = cells.get((sh, leg))
             if c is None:
@@ -804,7 +804,13 @@ def main(argv):
             lead_ok = sv is not None and sv != 0 and ('+' if sv > 0 else '-') == want[-1]
             if lead_ok or (ne is not None and ne > 0 and abs(sv if sv is not None else val) < MATERIAL * ne):
                 d3_immat.add(key)   # R59/R58b: the LEAD lobe keeps the class sign, or the wrong sign is below the nearer edge
-        d3_new = sorted(d3_now - pin['D3_OPEN'] - d3_lobe - d3_negl - d3_immat - d3_lead)
+        # ⚖ R93 (§1.-579; built at row P0.4, §1.-584): a class_bands.txt v3 row (source tagged R93-v3) is DISCLOSURE for its
+        # FIRST landing battery. Operationally: a v3 cell with NO pinned history at all (in neither D3_OPEN nor D3_VAL) cannot be
+        # a NEW LOSS -- there is no before. The first --repin records it, and from then on it is an ordinary D3 row, so the
+        # exemption EXPIRES BY ITSELF. ⛔ It reaches ONLY R93-v3 rows: a v2 cell missing from the pin still kills as before.
+        d3_r93 = set((reg, sh, leg) for reg, sh, leg, want, val, src in d3_viol
+                     if 'R93-v3' in src and (reg, sh, leg) not in pin['D3_OPEN'] and (reg, sh, leg) not in pin['D3_VAL'])
+        d3_new = sorted(d3_now - pin['D3_OPEN'] - d3_lobe - d3_negl - d3_immat - d3_lead - d3_r93)
         for reg, sh, leg, want, val, src in d3_viol:
             key = (reg, sh, leg)
             known = key in pin['D3_OPEN']
@@ -817,6 +823,8 @@ def main(argv):
                 wastxt = '  (was %+.4f%s)' % (wv, '' if wq is None else ' @Q%d' % wq)
             if known:
                 mark, note = 'o', '  OPEN-KNOWN (ratcheted)'
+            elif key in d3_r93:
+                mark, note = '~', '  ⚖ R93 DISCLOSURE-FIRST: a v3 row on its first battery (no pinned history), NOT A KILL; --repin records it'
             elif key in d3_immat:
                 mark = '~'
                 note = ('  ⚖ R59 IMMATERIAL, NOT A KILL: |%.4f| < %.0f %% of the nearer band edge' % (val, 100 * MATERIAL))
@@ -1413,6 +1421,21 @@ def selftest():
         _syn_table(cons_pf='-5.0000'),
         pin_txt=pin0 + 'EDGE2X | MCE | eps_i | consumption_pct\n', expect_kill=False,
         expect_in=['MCE  INSIDE   3 /   4', '0 carry a COMPUTED INHERITED label'], expect_out=['D2c'])
+
+    # ⚖ R93 (§1.-584) -- DISCLOSURE-FIRST, both directions. C19: a wrong sign on an R93-v3 SIGN row with no pinned history is
+    # NOT a kill. C20: the SAME wrong sign on the same row once the pin has recorded it AGREEING (a D3_VAL row) IS a kill -- the
+    # exemption expires by itself. C21: a v2 SIGN row with no pinned history still KILLS (the rule reaches v3 rows only).
+    _b19 = _SYN_BANDS.replace('#SIGN eps_i | exports_pct | AGREE- | selftest sign-only row',
+                              '#SIGN eps_i | exports_pct | AGREE+ | R93-v3: selftest (the fixture exports are -0.07 in every regime)')
+    assert _b19 != _SYN_BANDS
+    run('C19 an R93-v3 sign row with no pinned history is DISCLOSURE-FIRST, not a kill', _b19, _syn_table(), pin_txt=pinbase,
+        expect_kill=False, expect_in=['R93 DISCLOSURE-FIRST'])
+    run('C20 the same row once pinned (D3_VAL agreeing) KILLS on a lost sign -- R93 expires', _b19, _syn_table(),
+        pin_txt=pinbase + ''.join('D3_VAL | %s | eps_i | exports_pct | 0.070000 | 9\n' % r for r in ('R0', 'MCE', 'HY')),
+        expect_kill=True, expect_in=['THE STAGE LOST THIS SIGN'])
+    _b21 = _b19.replace('R93-v3: selftest', 'v2: selftest')
+    run('C21 a v2 sign row with no pinned history still KILLS (R93 reaches v3 rows only)', _b21, _syn_table(), pin_txt=pinbase,
+        expect_kill=True, expect_in=['THE STAGE LOST THIS SIGN'])
 
     # C18 -- D0 is LIVE in the token: a NEW long-run failure KILLS the scoreboard (dd-form charter §4).
     open(LR_REPORT, 'w', encoding='utf-8').write(_lrn._syn([('LR1', 'syn', 'R0', 'AU_YER', 1.0, 0.02, 0.5, 0.5, 'FAIL')]))

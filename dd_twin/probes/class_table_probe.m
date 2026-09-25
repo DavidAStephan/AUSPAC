@@ -164,6 +164,18 @@ for k = 1:nA
         HASCSV(k) = false;
         continue
     end
+    if strcmp(sh.cert, 'eps_eff_bar')
+        % ⭐ ROW P0.4 (R93, §1.-584): NO normalisation exists (no shock_index.csv row, no pin block) -- the arm is the twin's own
+        % LR2 size, +0.01 on the log level of AU_EFF_L, PERMANENT, the same object as FR-BDF wp736 §5.2.7. Its class rows are SIGN
+        % rows only, which survive any rescaling. The realised level shift is read BACK OFF the path and asserted, not trusted.
+        IMP(k) = 0.01;
+        [S1B{k}, ~] = shock_run_arm(sh, IMP(k), innov0B, exonB, initB, T, lastB);
+        d_eff = S1B{k}.AU_EFF_L(rs0).data(end) - sim0B.AU_EFF_L(rs0).data(end);
+        assert(abs(d_eff - 0.01) < 1e-10, 'class_table_probe P0.4: eps_eff_bar moved AU_EFF_L by %.6g at T, not 0.01', d_eff);
+        NOTE{k} = sprintf('twin-own size: AU_EFF_L +%.4g PERMANENT (log level), realised %.6g at T, ASSERTED; no certified CSV -- sign rows only (R93)', IMP(k), d_eff);
+        HASCSV(k) = false;
+        continue
+    end
     if strcmp(sh.cert, 'eps_pQ_nm')
         IMP(k) = pp_target / UNIT_BRIDGE;
         NOTE{k} = sprintf('bridged pin shock size: %.4g pp /%d = %.6g (no shock_index.csv row -- no certified CSV, no class band possible)', pp_target, UNIT_BRIDGE, IMP(k));

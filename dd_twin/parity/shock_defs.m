@@ -114,6 +114,14 @@ if strcmp(mode, 'class')
          '%/q), NOT research/standard_shocks_2026-08-19/shock_index.csv, which carries no ' ...
          'eps_pQ_nm row at all — this is a CLASS comparator against the pin file, never a ' ...
          'parity leg (ROW_5.1.md §Object item 3)']);
+    % ---- ROW P0.4 (2026-09-25, R93, register §1.-584): eps_eff_bar, a CLASS-ONLY arm for class_bands.txt v3's SIGN rows.
+    % The twin's own LR2 object (lr_probe.m: AU_EFF_L +1 %, a PERMANENT level), which is FR-BDF wp736 §5.2.7's shock (a
+    % permanent +1 % level of trend labour efficiency). No certified CSV and no production pin exist for it, so it is NOT
+    % normalised: the size is the twin's own +1 % (class_table_probe.m's eps_eff_bar branch), and the rows are sign-only.
+    % 'class' mode only, so shock_defs() and shock_defs('equivalence') stay byte-identical.
+    S(end+1) = add('eps_eff_bar', 'labour efficiency +1% PERMANENT (level)', '', true, 'level', ...
+        {'AU_EFF_L'}, 'none', NaN, ...
+        'the twin''s own LR2 size (+0.01 on the log level, lr_probe.m); FR-BDF wp736 5.2.7 is the same object; sign-only rows, R93');
 elseif ~isempty(mode) && ~any(strcmp(mode, {'equivalence', 'armC'}))
     error('shock_defs: unknown mode ''%s''', mode);
 end

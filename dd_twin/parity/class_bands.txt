@@ -1,4 +1,15 @@
 # class_bands.txt -- THE CLASS-BAND COMPARATOR TABLE, in ONE place (ladder row 0.2, 2026-09-02).
+# ⭐ v3, 2026-09-25 (row P0.4 = E.2, ruling R93, register §1.-584). APPENDED, NOTHING EDITED: every v2 row above and
+#    below is byte-identical. v3 adds SIGN-ONLY rows (the #SIGN block, tagged `R93-v3`) for two arms the class publishes
+#    but at normalisations the twin's arms do not share -- so, by this file's own #SIGN doctrine, a sign and never a level:
+#    eps_eff_bar (labour efficiency +1 % PERMANENT; FR-BDF wp736 Fig 5.2.7 p.115 and ECB-(RE)BASE WP2965 Fig 8 p.39) and
+#    eps_c (household consumption; ECB-(RE)BASE WP2965 Fig 14 p.45, n=1 family). Read off the figures in session [read].
+#    ⚖ R93: a row tagged `R93-v3` is DISCLOSURE for its FIRST landing battery -- check_three_regime.py scores a v3 row with
+#    NO pinned history as `R93 DISCLOSURE-FIRST`, never a kill; the first --repin after that battery records it, and from
+#    then on it is an ordinary D3 row (the rule expires by itself, no edit needed).
+#    NOT ADDED, WITH THE READ GROUND: eps_pop_bar and eps_pibar_au (the #NOBAND lines below stand -- D §0.3 verified no
+#    reference model publishes either, re-checked 2026-09-25 by text search of all ten reference PDFs); eps_tp gains
+#    nothing (its #SIGN rows below were already live); the eps_i 10-y leg is already a SCORED banded cell (row 11.12).
 # ⭐ v2, 2026-09-12 (row 7.1, driver research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md
 #    §4 Phase 7). Read by parity/equivalence_battery.m, parity/monetary_irf.m,
 #    probes/class_table_probe.m, aux/p_entries.py and aux/check_three_regime.py (row 7.2).
@@ -124,6 +135,19 @@ eps_i          | i10y_ann_pp@AU           | 0.20    | 0.40    | AGREE+ | 2.1: th
 #SIGN eps_tp | gdp_pct | AGREE- | 2.6(8): FR-BDF -0.052/-0.186, ECB-BASE -0.27 impact -> -0.10 plateau. ⚠ AUSPAC production's -0.533 is 2.9-10x the class and the PROFILE differs (no impact-quarter transmission); that is a disclosed production finding
 #SIGN eps_tp | business_investment_pct | AGREE- | 2.6(8): FR-BDF 2019 -0.466, 2026 -0.862, ECB-BASE -0.60, each PER +1 pp of 10-y. The RATIO is comparable and the LEVEL is not, which is why this is a sign row
 #SIGN eps_tp | real_exchange_rate_pct | NA | 2.6(8): NOT ESTABLISHED -- ECB-BASE has an instantaneous -4.0 % FX jump, FR-BDF holds FX at exactly 0 BY CONSTRUCTION (a monetary union). One source and one constructional zero do not make a class sign
+#SIGN eps_eff_bar | gdp_pct | AGREE+ | R93-v3: FR-BDF wp736 Fig 5.2.7 +0.8 @Q40 still rising; ECB-(RE)BASE Fig 8 +0.9..+1.0 @Q40, all three regimes [read]. Normalisations differ (FR-BDF phases the +1 % level in with estimated persistence; ECB scales potential GDP +1 % on impact) -- a SIGN, not a level
+#SIGN eps_eff_bar | consumption_pct | AGREE+ | R93-v3: FR-BDF +0.72 @Q40; ECB-(RE)BASE +1.0..+1.3 @Q40, all three regimes [read]
+#SIGN eps_eff_bar | business_investment_pct | AGREE+ | R93-v3: FR-BDF +0.6 @Q40 rising; ECB-(RE)BASE hump +2.5..+3.2 @Q10-15, all three regimes [read]
+#SIGN eps_eff_bar | dwelling_investment_pct | AGREE+ | R93-v3: FR-BDF household investment +0.8 @Q40 (a -0.02 dip @Q4 is the minor lobe), n=1 -- ECB does not split dwelling out [read]
+#SIGN eps_eff_bar | exports_pct | AGREE+ | R93-v3: FR-BDF +0.4 @Q40 through the real depreciation, n=1 (ECB-(RE)BASE runs this arm with the exchange rate FIXED, so it is not a source) [read]
+#SIGN eps_eff_bar | imports_pct | AGREE+ | R93-v3: FR-BDF +0.24 @Q5 then +0.22 @Q40, n=1 [read]
+#SIGN eps_eff_bar | unemployment_rate_pp | SPLIT | R93-v3: FR-BDF unemployment +0.13 @Q9 (labour demand falls first); ECB-(RE)BASE employment -0.2 @Q1 then +0.3 @Q12 (bwd/HY), ~0 (full MCE) -- the argmax sign is not the class's to agree on. Reported only
+#SIGN eps_eff_bar | cpi_inflation_yy_pp | AGREE- | R93-v3: FR-BDF CPI y/y -0.07 @Q8; ECB-(RE)BASE HICP y/y -0.2 @Q5, all three regimes [read]
+#SIGN eps_eff_bar | policy_rate_ann_pp | AGREE- | R93-v3: ECB-(RE)BASE -0.2..-0.25 @Q3-5, all three regimes, n=1 (FR-BDF's 0 is a monetary union, excluded) [read]
+#SIGN eps_eff_bar | real_exchange_rate_pct | AGREE+ | R93-v3: FR-BDF 'continuously depreciates', -0.5 @Q40 in FR-BDF's convention = +0.5 in the certified one (POSITIVE = depreciation), n=1 (ECB-(RE)BASE holds FX fixed by construction, excluded) [read]
+#SIGN eps_eff_bar | i10y_ann_pp | AGREE- | R93-v3: ECB-(RE)BASE long-term rate -0.07..-0.15, all three regimes, n=1 (FR-BDF publishes no 10-y leg on this shock) [read]
+#SIGN eps_c | gdp_pct | AGREE+ | R93-v3: ECB-(RE)BASE WP2965 Fig 14 household consumption shock, 1 % of GDP ex-ante, GDP peak ~+1.1 @Q1-2 in all three regimes, n=1 family [read]. The twin's arm is +1 % of GDP at the CONSUMPTION peak -- a different normalisation, hence a sign
+#SIGN eps_c | policy_rate_ann_pp | AGREE+ | R93-v3: ECB-(RE)BASE Fig 14, short-term rate +0.17..+0.20 @Q2-4 in all three regimes, n=1 family [read]
 #
 # =========================================================================================
 # #REGIME — THE REGIME FAN. Bands per EXPECTATION REGIME where the class publishes one.
