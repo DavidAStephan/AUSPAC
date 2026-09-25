@@ -1,7 +1,10 @@
 <!-- model-sha1: 16dac6acf25290bd50538a4e0c38b6476d681f0d | repo-head: 0b9db465 | battery of record: L147A (full, NO KILL) | written: 2026-09-25 (ledger row D.1, register §1.-611) -->
 # THE dd-FORM MODEL: PRODUCTION-READY DECLARATION v3 (ledger row D.1)
 
-## ⛔ VERDICT: NOT DECLARED. One exit condition, the charter's own EXACT tier, is unmet: **LR3 (temporary shocks leave zero long-run trace) fails on 28 rows, all one slow mode.** Every other line holds.
+> ✅ **SUPERSEDED BY AMENDMENT 1 (2026-09-26, the principal's R100, register §1.-614): DECLARED.** The verdict below is the
+> 2026-09-25 record.
+
+## ⛔ VERDICT (2026-09-25): NOT DECLARED. One exit condition, the charter's own EXACT tier, is unmet: **LR3 (temporary shocks leave zero long-run trace) fails on 28 rows, all one slow mode.** Every other line holds.
 
 This supersedes `research/dd_twin_three_regime_2026-09-14/PRODUCTION_READY_DECLARATION_v2.md` (pre-charter, scored on the retired
 production-parity and 80 %-class tests). The standard here is the 2026-09-16 charter (register §1.-451) as the workflow to production
@@ -29,7 +32,7 @@ None is typed from memory.
 
 The 28 open LR3 rows are **one object** (N2.2k, §1.-590, measured by four channel switches). **The business capital stock returns slowly
 through potential output**, and government consumption, public investment, GDP, potential and consumption ride on it. The same slow
-real-side mode carries the NFA rows on eps_i and eps_g. Its half-life is of order 100 quarters: the rows are still travelling at T = 200.
+real-side mode carries the NFA rows on eps_i and eps_g. Its half-life is of order 100 quarters [superseded 2026-09-26: measured at T = 400 it is about 30 q, §1.-613]: the rows are still travelling at T = 200.
 Most are **converging** (Q160 → Q200 shrinks) but not yet inside the 0.01 % tolerance.
 
 - The candidate shortenings (wage-slack ρ, the CES capital response, the Taylor u-weight, participation ρ) were measured at N2.2l and are
@@ -139,3 +142,32 @@ When D0 passes, D.2 is mechanical.
 - **The RDP programme (RDP1)** is scheduled after D.2 by the workflow, so it is not started. The RDP §11 twin table is regenerated and
   current (Check TT PASS, §1.-607).
 - **Check W** was re-frozen at the P6 landing (§1.-607), which the ledger row asks for. It is not sealed as a cutover record.
+
+---
+
+## ✅ AMENDMENT 1 — 2026-09-26: DECLARED, under the principal's R100 (register §1.-614)
+
+**The principal's ruling:** *"it's ok if things are not quite zero (but close) in 200 or 400 quarters, that is pretty standard in these
+models."* The evidence it rests on is register §1.-613: `evidence/lr_T400_diag/`, the LR probe at T = 400 on the four family shocks in all
+regimes, model 16dac6acf252.
+- **0 FAIL.** Of the 28 rows open at T = 200, 25 pass at T = 400, inside tol and settled. The other 3 are the external rows (eps_g HY RER;
+  eps_i HY/MCE NFA/GDP +0.059/+0.077 @Q400), and they are converging.
+- **The capital family decays to ≤ 0.002 % by Q400**, a half-life of about 30 q, in the class's range (FR-BDF documents ~40 years to its
+  BGP). The largest GDP trace is −0.021 % at Q200 and −0.0004 % at Q400.
+- **12 rows differ at the same quarter** between the T = 200 and T = 400 solutions. Part of the T = 200 residue is the forward regimes'
+  terminal truncation.
+
+| # | line | status |
+|---|---|---|
+| D0 | LR1, LR2, LR4: exact, T = 200, all regimes | ✅ PASS |
+| D0 | LR3: temporary shocks leave a long-run impact that is close to zero and converging (R100) | ✅ **MET**. The 28 T = 200 rows are one converging mode, disclosed with the table in §2 |
+| D1, D2′, D3, D4, D5 | as in §1 | ✅ |
+| D2 | class-band INSIDE count (disclosure) | 17 / 21 / 16 of 40 |
+
+**VERDICT: DECLARED.** The dd-form model meets the charter's three tiers: EXACT (under R100), BALLPARK (D2′ and D3) and FEATURES
+(Check C). The disclosures in §2–§4 travel with it. Among them are the slow capital mode, the Okun over-response, the estimates refused on
+correctness walls (mining, exports) and λ_kacc, which is rejected downward on the twin's history and stays at production's 0.05.
+**Kills are unchanged:** every row is still scored at T = 200 (R70, R96, lr_pin), with R99's no-worse re-base once its pin is written.
+
+**D.2 (the cutover): APPROVED by the principal.** Executed as rows D.2a (the au_pac.mod banner; model_facts and the exporter), D.2b
+(Checks G/I/P) and D.2c (register §3 and CLAUDE.md). RDP1 follows D.2c.
