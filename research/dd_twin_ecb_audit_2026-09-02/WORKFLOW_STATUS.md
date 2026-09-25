@@ -437,9 +437,9 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 ## Phase P5 — aggregation and closure
 | id | stage | status | battery | register | date | note |
 |---|---|---|---|---|---|---|
-| MI7b | R90: production theta_E device on the remainder (theta READ 0.1, launch wedge reference); MI7_SCOPE.md P1-P6 | OPEN |  | §1.-524, §1.-579 | 2026-09-25 | supply gaps reach GDP > 60 % by Q8; no non-market Okun incoherence; LR1/LR2 exact; no-shock GDP within 0.1 % of L135A |
-| TD1 | R91: the theta_dem = 0 lock reopened -- the demand gap error-corrects at a class rate so the forecast baseline reads slack | OPEN |  | §1.-428, §1.-579 | 2026-09-25 | demand gap -12 % -> within +-2 % by Q80 on the no-shock path; LR1 holds; eps_i GDP moves < 0.05; D3 holds |
-| R86p | the property-income no-shock level (+6.5 % @Q200) re-measured after MI7b/TD1; if > 3 %, a Lintner payout on the same base | OPEN |  | §1.-575, §1.-578 | 2026-09-25 | < 3 % at Q200 or disclosed |
+| MI7b | R90: production theta_E device on the remainder (theta READ 0.1, launch wedge reference); MI7_SCOPE.md P1-P6 | OPEN |  | §1.-524, §1.-579, §1.-598 | 2026-09-25 | MEASURED INERT AS RULED (§1.-598): since IG2 market GVA is the residual, so sector supply gaps re-allocate inside VA and the wedge share moves 1e-4..1e-2 pp; the R90 theta device cannot see them. FOR THE PRINCIPAL: re-scope the target (market VA vs capacity) or close as disclosed. Not built. rows/ROW_P5_MEASURED.md |
+| TD1 | R91: the theta_dem = 0 lock reopened -- the demand gap error-corrects at a class rate so the forecast baseline reads slack | RULED |  | §1.-579, §1.-598 | 2026-09-25 | CLOSED BY MEASUREMENT: the live default res_carry='rebase' closes the no-shock demand gap (0.00 @Q200) and u-gap; the parking is the non-default 'hosts' carry. theta_dem stays 0 (R60). R95's 'hosts default' premise was a stale doc -- FORECASTING_MODE.md corrected. |
+| R86p | the property-income no-shock level (+6.5 % @Q200) re-measured after MI7b/TD1; if > 3 %, a Lintner payout on the same base | RULED |  | §1.-575, §1.-598 | 2026-09-25 | DISCLOSED WITH MECHANISM: +6.49 % @Q200 = profit-share term +4.48 (0.438 -> 0.457) + real distributable VA +2.01; a Lintner payout cannot move a Q200 level. |
 
 ## Phase P6 — estimation on the final structure (executes E.1 under R89; one row per block, opened when reached)
 | id | stage | status | battery | register | date | note |

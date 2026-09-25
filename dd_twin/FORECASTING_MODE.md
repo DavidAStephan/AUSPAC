@@ -10,7 +10,10 @@ ECB-MC's operational mode, reproduced in the backward (R0) twin:
 
 1. **Invert residuals on history.** `parity/twin_baseline.m` calibrates every equation's residual so the twin reproduces the data
    exactly to the last observed quarter.
-2. **Carry add-factors forward.** The default `res_carry = 'hosts'` holds the PAC hosts' residuals at their recent average
+2. **Carry add-factors forward.** ⚠ CORRECTED 2026-09-25 (register §1.-598): the live default is `res_carry = 'rebase'`
+   (`parity/twin_baseline.m:272`, since ROW N1.6d / R74(a), 2026-09-21) — the CLOSED baseline, add-factors rebased at the launch
+   distance and the steady-state scalars (YUP, NADD, MUP) READ from `parity/rebase_calibration.txt` (Check RC). [superseded] "The default
+   `res_carry = 'hosts'` holds the PAC hosts' residuals at their recent average"
    (`res_window`, `res_decay`, both READ back from `twin_baseline`'s fifth output `desc`, never typed). `'none'` is the pure-model
    sensitivity. Both conventions are the principal's rulings (R9-P, §1.-118); this note changes neither.
 3. **Extrapolate trend drivers.** `opts.trend = true` (default since §1.-87) extends population, labour supply, efficiency and world demand
@@ -36,7 +39,10 @@ Run from the repo root: `matlab -batch "run('dd_twin/probes/forecast_mode_smoke.
 
 - **It is a backward mode.** The forward regimes (PF/MCE, HY) are exhibits of *differenced* impulse responses (R9-P): their no-shock
   baselines carry the same add-factors but are never published as forecasts.
-- **Known baseline property (register §1.-428, row 11.18):** under `res_carry = 'hosts'` the demand-side output gap `AU_YHAT_NM_DEM`
+- **Measured 2026-09-25 (register §1.-598, row TD1), on model 5c9fa636ec65:** under the live default `'rebase'` the no-shock market
+  demand gap is +0.06 % at Q8 and 0.00 at Q200, the u-gap +0.55 pp at Q8 and 0.00 at Q200 — the slack reading closes without touching
+  `theta_dem`. Under the non-default `'hosts'` the demand gap parks at −2.6 % (market own) and the u-gap at +2.05 pp.
+- [superseded 2026-09-25, applies to the non-default 'hosts' carry only] **Known baseline property (register §1.-428, row 11.18):** under `res_carry = 'hosts'` the demand-side output gap `AU_YHAT_NM_DEM`
   (a pure integrator, `theta_dem = 0`, locked) parks at a large non-zero level and the unemployment gap parks below NAIRU in the
   projection. A forecast user should read the projection's *level* of those two gaps as an artefact of the carried add-factors, not as
   a forecast of slack; the principal question in §1.-428 is what would change it.
