@@ -41,3 +41,13 @@ leg (0.3488) held at their imposed values. **Result: au_pq_pac_L1 0.651, t 0.81*
 with the jointly misfit EC (0.0028) and ULC (−0.071) legs; conditional on the imposed ones the lag is unidentified, so the rule keeps
 b1_pQ 0.3037 and **the compiled model is unchanged** (5c9fa636ec65). L143A: NO KILL, class table 0 cells moved; D0 29 standing, none new;
 every guard PASS after the regime-table stamp. The block now reports the conditional fit every build (the R89 record stays live).
+
+### E1-ih RESULT — LANDED ON L144A (register §1.-601)
+`tools/apply_E1ih.py`: the dwelling host's lag re-estimated with the EC speed (0.5397) and the GDP-growth leg (0) held at their imposed
+values: **au_ih_pac_L1 0.568 (t 4.52)**, adopted (production's 0.291). Pilot PASS (model 655c0781a598); calibration fresh; mini 288/0/0.
+**L144A:** NO KILL — D0 29 standing, none new; D1, D2′, D4 anticipation, D5 PASS; **D3 REGAINED 4** (eps_pQ_nm and eps_tot_perm
+dwelling investment, R0 and HY — the cost-push dwelling sign production itself had wrong); D2 17/21/16; two new beyond-2× cells
+(eps_s dwelling R0/HY −1.42 vs −0.65..+3; not implausible; disclosed); eps_i dwelling moves toward its band (MCE −0.52 → −0.62, edge
+−0.64). **Hand acts:** Check B `ih` re-based on L144A (99.96 → 99.14 % reproduced, 10 → 7 signs; the comparator is production's h at
+production's coefficients); re-pins; README §6.2 −1.8449 / −0.4542, parity-1 101.63 %; regime table; parity record; sector probe.
+Every guard PASS.

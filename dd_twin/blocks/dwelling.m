@@ -396,15 +396,25 @@ pac.estimate.nls('AU_DWL_PAC', eparams_h, dbase, rangePAC, 'annealing');
 
 % ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
 nat_ec_ih = pval('au_ecm_pac_ih'); nat_L1_ih = pval('au_ih_pac_L1'); nat_dy_ih = pval('au_ih_dy');
+% ---- ROW E1-ih (register 1.-601): R89. EC speed and dy unidentified -> imposed (b0_ih, 0); the lag re-estimated CONDITIONAL on them.
+global oo_
+set_param_value('au_ecm_pac_ih', pprod('b0_ih')); set_param_value('au_ih_dy', 0);
+eparams_hc = rmfield(eparams_h, {'au_ecm_pac_ih', 'au_ih_dy'});
+pac.update.expectation('pac_ih');
+pac.estimate.nls('AU_DWL_PAC', eparams_hc, dbase, rangePAC, 'annealing');
+cL1h = oo_.pac.pac_ih.estimator(strcmp(oo_.pac.pac_ih.parnames, 'au_ih_pac_L1')); tL1h = oo_.pac.pac_ih.student(strcmp(oo_.pac.pac_ih.parnames, 'au_ih_pac_L1'));
+assert(isscalar(cL1h) && isfinite(tL1h), 'dwelling ROW E1-ih: the conditional NLS did not return the lag');
+L1h_live = pprod('b1_ih'); L1h_tag = sprintf('b1_ih, ported (ROW E1-ih: conditional NLS %+.4f, t %.2f < 1.96; b2_ih = 0 asserted)', cL1h, tL1h);
+if abs(tL1h) >= 1.96, L1h_live = cL1h; L1h_tag = sprintf('ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t %.2f; b2_ih = 0 asserted)', tL1h); end
 set_param_value('au_ecm_pac_ih', pprod('b0_ih'));
-set_param_value('au_ih_pac_L1',  pprod('b1_ih'));
+set_param_value('au_ih_pac_L1',  L1h_live);   % ROW E1-ih (register 1.-601)
 set_param_value('au_ih_dy',      0);
 % ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
 % Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
 % expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
 r1_probe = r1_native('dwelling', {'au_ecm_pac_ih', nat_ec_ih; 'au_ih_pac_L1', nat_L1_ih; 'au_ih_dy', nat_dy_ih});
 pac.update.expectation('pac_ih');
-port_ok = abs(pval('au_ecm_pac_ih') - pprod('b0_ih')) < 1e-12 && abs(pval('au_ih_pac_L1') - pprod('b1_ih')) < 1e-12 ...
+port_ok = abs(pval('au_ecm_pac_ih') - pprod('b0_ih')) < 1e-12 && abs(pval('au_ih_pac_L1') - L1h_live) < 1e-12 ...
        && pval('au_ih_dy') == 0 && abs(pval('au_ih_ygap_sr') - pprod('b3_ih')) < 1e-12 && abs(pval('au_ih_pop') - pprod('kappa_ih_pop')) < 1e-12;
 
 try
@@ -428,7 +438,7 @@ fprintf(fid, '  rate/inflation/slack legs consumption loads are all zero here, s
 fprintf(fid, '  built by analogy with consumption would have declared the wrong components.\n\n');
 fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P61 under R3) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_ih\n', 'au_ecm_pac_ih', pval('au_ecm_pac_ih'));
-fprintf(fid, '  %-24s = %+.10f   <- b1_ih (b2_ih = 0 asserted)\n', 'au_ih_pac_L1', pval('au_ih_pac_L1'));
+fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_ih_pac_L1', pval('au_ih_pac_L1'), L1h_tag);   % ROW E1-ih (register 1.-601)
 fprintf(fid, '  %-24s = %+.10f   <- b3_ih on diff(AU_Y_GAP) (aggregate gap change, fraction)\n', 'au_ih_ygap_sr', pval('au_ih_ygap_sr'));
 fprintf(fid, '  %-24s = %+.10f   <- kappa_ih_pop on diff(AU_POP_L) (production: TREND dln_pop_bar — disclosed)\n', 'au_ih_pop', pval('au_ih_pop'));
 fprintf(fid, '  %-24s = %+.10f   <- RETIRED: production has no GDP-growth host leg\n', 'au_ih_dy', pval('au_ih_dy'));
@@ -450,7 +460,7 @@ fprintf(fid, '  %-24s = %+.10f   <- w_qn_nmk\n', 'bc_w_qn_nmk', pval('bc_w_qn_nm
 fprintf(fid, '  %-24s = %+.10f   <- w_qn_dw\n',  'bc_w_qn_dw',  pval('bc_w_qn_dw'));
 fprintf(fid, '       sum = %.12f (asserted EXACTLY 1: a_ih_y stays a UNIT long-run elasticity)\n', ...
         pval('bc_w_qn_m')+pval('bc_w_qn_nm')+pval('bc_w_qn_ag')+pval('bc_w_qn_nmk')+pval('bc_w_qn_dw'));
-fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
+fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-ih) : %s\n', string(port_ok));
 if r1_probe
     fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
                   '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...
@@ -458,7 +468,8 @@ if r1_probe
 end
 fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
 fprintf(fid, '  au_ecm_pac_ih native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_ih, pval('au_ecm_pac_ih'), pval('au_ecm_pac_ih')/nat_ec_ih);
-fprintf(fid, '  au_ih_pac_L1  native %+.10f   ported %+.10f\n', nat_L1_ih, pval('au_ih_pac_L1'));
+fprintf(fid, '  au_ih_pac_L1  native %+.10f   live %+.10f\n', nat_L1_ih, pval('au_ih_pac_L1'));
+fprintf(fid, 'CONDITIONAL NLS (ROW E1-ih) -- EC %.4f and dy 0 held: au_ih_pac_L1 %+.6f (t %.2f)\n', pprod('b0_ih'), cL1h, tL1h);
 fprintf(fid, '  au_ih_dy      native %+.10f   retired 0\n', nat_dy_ih);
 fprintf(fid, '  %-24s = %+.16g   <- production a_ih_pnew (ported (READ), LADDER ROW 2.3b 2026-09-03: the new-dwelling\n', 'au_ih_pnew', pval('au_ih_pnew'));
 fprintf(fid, '                              relative-price leg -au_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100) on the LIVE target,\n');

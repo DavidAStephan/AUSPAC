@@ -1,5 +1,5 @@
 dd-twin dwelling investment — COMPOSITE (Design II) target
-run stamp: 2026-09-25 17:59:50
+run stamp: 2026-09-25 18:45:05
 estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
 
 PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
@@ -11,7 +11,7 @@ PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
 
 === PORTED (READ from dynare/aux/model_object.json — never typed; rule P61 under R3) ====
   au_ecm_pac_ih            = +0.5397000000   <- b0_ih
-  au_ih_pac_L1             = +0.2910000000   <- b1_ih (b2_ih = 0 asserted)
+  au_ih_pac_L1             = +0.5680359253   <- ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 4.52; b2_ih = 0 asserted)
   au_ih_ygap_sr            = +0.2179000000   <- b3_ih on diff(AU_Y_GAP) (aggregate gap change, fraction)
   au_ih_pop                = +1.0000000000   <- kappa_ih_pop on diff(AU_POP_L) (production: TREND dln_pop_bar — disclosed)
   au_ih_dy                 = +0.0000000000   <- RETIRED: production has no GDP-growth host leg
@@ -32,10 +32,11 @@ imposed (disclosed):
   bc_w_qn_nmk              = +0.1849000000   <- w_qn_nmk
   bc_w_qn_dw               = +0.0928000000   <- w_qn_dw
        sum = 1.000000000000 (asserted EXACTLY 1: a_ih_y stays a UNIT long-run elasticity)
-  PORT LANDED (live values equal production's to 1e-12) : true
+  PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-ih) : true
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
   au_ecm_pac_ih native +0.0647641665   ported +0.5397000000   ratio 8.33x
-  au_ih_pac_L1  native +0.2433724689   ported +0.2910000000
+  au_ih_pac_L1  native +0.2433724689   live +0.5680359253
+CONDITIONAL NLS (ROW E1-ih) -- EC 0.5397 and dy 0 held: au_ih_pac_L1 +0.568036 (t 4.52)
   au_ih_dy      native +0.4046937928   retired 0
   au_ih_pnew               = +0.1735616083009079   <- production a_ih_pnew (ported (READ), LADDER ROW 2.3b 2026-09-03: the new-dwelling
                               relative-price leg -au_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100) on the LIVE target,
@@ -87,8 +88,8 @@ standing claim that the twin had none. §1.-74 built blocks/financial.mod — AU
 reads AU_I10Y_GAP at 0.6811 and the twin HAS a term structure. Found by Check T.
 
 minted PAC expectation parameters:
-  h_pac_ih_component1_constant                         = +0.0049097713358235
-  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0596698586721323
+  h_pac_ih_component1_constant                         = +0.0029665454550799
+  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0595980573392608
   h_pac_ih_component1_var_AU_HD_GAP_lag_1              = +0.0000000000000000
   h_pac_ih_component1_var_AU_IH_HAT_lag_1              = +0.0000000000000000
   h_pac_ih_component1_var_AU_YHAT_NM_lag_1             = +0.0000000000000000
@@ -106,29 +107,29 @@ minted PAC expectation parameters:
   h_pac_ih_component1_var_AU_DPCOM_lag_1               = +0.0000000000000000
   h_pac_ih_component1_var_AU_PIBAR_lag_1               = +0.0000000000000000
   h_pac_ih_component1_var_AU_PI_M_lag_1                = +0.0000000000000000
-  pac_ih_component1_pac_growth_neutrality_correction   = -0.0068778880947509
-  h_pac_ih_component2_constant                         = -0.0000025954285013
+  pac_ih_component1_pac_growth_neutrality_correction   = -0.0241231089355438
+  h_pac_ih_component2_constant                         = -0.0000126640323459
   h_pac_ih_component2_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
   h_pac_ih_component2_var_AU_HD_GAP_lag_1              = +0.0000000000000000
-  h_pac_ih_component2_var_AU_IH_HAT_lag_1              = +0.3295132375499349
-  h_pac_ih_component2_var_AU_YHAT_NM_lag_1             = +0.1224235761382640
-  h_pac_ih_component2_var_AU_I_GAP_lag_1               = -0.0035632762575188
+  h_pac_ih_component2_var_AU_IH_HAT_lag_1              = +0.3609091963684022
+  h_pac_ih_component2_var_AU_YHAT_NM_lag_1             = +0.1261249539047439
+  h_pac_ih_component2_var_AU_I_GAP_lag_1               = -0.0029119434906860
   h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1           = +0.0000000000000000
-  h_pac_ih_component2_var_AU_PI_GAP_lag_1              = +0.0018598958115870
-  h_pac_ih_component2_var_AU_U_GAP_lag_1               = +0.0000187859663952
-  h_pac_ih_component2_var_AU_QM_GAP_lag_1              = +0.0231662070790136
-  h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0301825331534152
-  h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0196822043855003
-  h_pac_ih_component2_var_AU_S_GAP_lag_1               = +0.0000013731464547
-  h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1           = -0.0000005338475600
-  h_pac_ih_component2_var_AU_G_GAP_lag_1               = +0.0010659817359778
-  h_pac_ih_component2_var_AU_YHAT_US_lag_1             = +0.0000143395361172
-  h_pac_ih_component2_var_AU_DPCOM_lag_1               = +0.0004019806907062
-  h_pac_ih_component2_var_AU_PIBAR_lag_1               = -0.0000121756314805
-  h_pac_ih_component2_var_AU_PI_M_lag_1                = +0.0000163283170826
+  h_pac_ih_component2_var_AU_PI_GAP_lag_1              = +0.0020090506922641
+  h_pac_ih_component2_var_AU_U_GAP_lag_1               = -0.0000823176185245
+  h_pac_ih_component2_var_AU_QM_GAP_lag_1              = +0.0241663764967083
+  h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0333930065637286
+  h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0171139869120978
+  h_pac_ih_component2_var_AU_S_GAP_lag_1               = -0.0000012326718977
+  h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1           = +0.0000041234223439
+  h_pac_ih_component2_var_AU_G_GAP_lag_1               = -0.0005293317915282
+  h_pac_ih_component2_var_AU_YHAT_US_lag_1             = -0.0000018333377701
+  h_pac_ih_component2_var_AU_DPCOM_lag_1               = +0.0003209576631988
+  h_pac_ih_component2_var_AU_PIBAR_lag_1               = +0.0000048666610660
+  h_pac_ih_component2_var_AU_PI_M_lag_1                = +0.0000153957906875
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (25-Sep-2026 17:59:50).
+// This file has been generated by Dynare (25-Sep-2026 18:45:05).
 h_pac_ih_component1_constant+au_ih_hat_w*h_pac_ih_component2_constant + (h_pac_ih_component1_var_AUX_DIFF_10_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IH_O(-1))
  + (h_pac_ih_component1_var_AU_HD_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_HD_GAP_lag_1)*AU_HD_GAP(-1)
  + (h_pac_ih_component1_var_AU_IH_HAT_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_IH_HAT_lag_1)*AU_IH_HAT(-1)
