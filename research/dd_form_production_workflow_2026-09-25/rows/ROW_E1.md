@@ -22,3 +22,15 @@ Order: policy (F3's deferred half) → prices → dwellings → mining (last: hi
   eps_g rate +0.397 → +0.387, eps_i GDP −0.546 → −0.535; LR arms unchanged.
 - **Bars:** the standard kill clauses (a new D0 beyond R96's family cap, a lost D3 sign, a D5 wall, a D2′ implausible cell). No IRF aim —
   it is an R89 estimate, adopted by rule; effects disclosed.
+
+### E1-pol RESULT — built (ρ 0.9516 t 57.96, π 0.0360 t 2.64, T 124), mini 288/0/0; KILLED ON L142A BY R96's 3× CAP; REVERTED (register §1.-599)
+L142A: D0 KILL — `LR3/eps_pibar_au/MCE/AU_K` and `AU_KB_NM` NEW, at 4.1× and 8.3× tol (beyond R96's 3× cap, so not disclosed);
+four more family rows disclosed under R96 (MCE/HY AU_X 0.02–0.03×, MCE AU_YSTAR_L 1.40×, K_over_YSTAR 2.72×). D1, D2′, D4 anticipation,
+D5 PASS; D3 REGAINED R0 eps_tot_perm/dwelling investment; D2 18/21/17 (+1/0/+1; eps_s consumption INSIDE in R0 and HY); the forward
+10-y impact eases (MCE +0.394 → +0.369, HY +0.313 → +0.296); eps_g rate −0.007.
+**The two rows, measured** (Q100 / Q160 / Q200): MCE AU_K record −0.105 / −0.088 / **−0.0485** (R75 CONVERGING) → −0.067 / −0.073 /
+**−0.0412**; MCE AU_KB_NM record −0.210 / −0.175 / **−0.0963** (CONVERGING, 9.6× tol) → −0.135 / −0.148 / **−0.0828**. Both IMPROVED at
+Q200; their Q100 improved more, the path turned non-monotone, and R75's test no longer accepts them — L1's pattern (§1.-588). R75
+accepted the record's row at 9.6× tol while R96's cap (the agent's own safeguard) kills the improved one at 8.3×.
+**Not done:** widening the cap after seeing the result (a bar re-set; the principal's). **For the principal:** re-base R96's cap on the
+record's own |dev@T| (a family row that does not get worse is disclosed), or keep it.

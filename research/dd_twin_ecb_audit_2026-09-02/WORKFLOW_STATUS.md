@@ -444,7 +444,7 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 ## Phase P6 — estimation on the final structure (executes E.1 under R89; one row per block, opened when reached)
 | id | stage | status | battery | register | date | note |
 |---|---|---|---|---|---|---|
-| E1.0 | the order and instrument: employment, business investment, imports first (the clusters touched them), then consumption, dwellings, mining, prices, wages; IG7e re-run last | OPEN |  | §1.-579 | 2026-09-25 | each block: D0 unchanged or improved; D2-prime/D3 hold; count not below the P5 pin |
+| E1.0 | the order and instrument: employment, business investment, imports first (the clusters touched them), then consumption, dwellings, mining, prices, wages; IG7e re-run last | IN-PROGRESS |  | §1.-579, §1.-599 | 2026-09-25 | each block: D0 unchanged or improved; D2-prime/D3 hold; count not below the P5 pin INVENTORY WRITTEN (rows/ROW_E1.md): significant R89 estimates for policy (rho, pi), prices (lag), dwellings (lag), mining (EC, lag); BI and G nothing; consumption/wages/imports/X_NR have no native fit. E1-pol REVERTED on L142A (R96's 3x cap on two capital rows that improved; §1.-599). |
 
 ## Phase P7 — declaration, cutover and production hardening (D.1, D.2 as ledgered, plus)
 | id | stage | status | battery | register | date | note |
