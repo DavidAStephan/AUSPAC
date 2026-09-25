@@ -1,0 +1,136 @@
+diff --git a/dd_twin/blocks/mining.m b/dd_twin/blocks/mining.m
+index 4d86786d..33677d11 100644
+--- a/dd_twin/blocks/mining.m
++++ b/dd_twin/blocks/mining.m
+@@ -382,15 +382,29 @@
+ 
+ % ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
+ nat_ec_m = pval('au_ecm_pac_mining'); nat_L1_m = pval('au_ib_m_pac_L1'); nat_pc_m = pval('au_ib_m_pcom_sr');
+-set_param_value('au_ecm_pac_mining', pprod('b0_ibm'));
+-set_param_value('au_ib_m_pac_L1',    pprod('b1_ibm'));
++% ---- ROW E1-ibm (register 1.-602): R89. The commodity leg is unidentified -> production's; EC speed and lag re-estimated CONDITIONAL on it.
++global oo_
++set_param_value('au_ib_m_pcom_sr', pprod('b3_ibm'));
++eparams_mc = rmfield(eparams_m, {'au_ib_m_pcom_sr'});
++pac.update.expectation('pac_mining');
++pac.estimate.nls('AU_MINING_PAC', eparams_mc, dbase, rangePAC, 'annealing');
++pn_m = oo_.pac.pac_mining.parnames; pb_m = oo_.pac.pac_mining.estimator; pt_m = oo_.pac.pac_mining.student;
++cEm = pb_m(strcmp(pn_m, 'au_ecm_pac_mining')); tEm = pt_m(strcmp(pn_m, 'au_ecm_pac_mining'));
++cLm = pb_m(strcmp(pn_m, 'au_ib_m_pac_L1'));    tLm = pt_m(strcmp(pn_m, 'au_ib_m_pac_L1'));
++assert(isscalar(cEm) && isscalar(cLm) && isfinite(tEm) && isfinite(tLm), 'mining ROW E1-ibm: the conditional NLS did not return both legs');
++Em_live = pprod('b0_ibm'); Em_tag = sprintf('b0_ibm, ported (ROW E1-ibm: conditional NLS %+.4f, t %.2f < 1.96)', cEm, tEm);
++if abs(tEm) >= 1.96, Em_live = cEm; Em_tag = sprintf('ESTIMATED (ROW E1-ibm, R89: NLS conditional on the fixed commodity leg, t %.2f)', tEm); end
++Lm_live = pprod('b1_ibm'); Lm_tag = sprintf('b1_ibm, ported (ROW E1-ibm: conditional NLS %+.4f, t %.2f < 1.96)', cLm, tLm);
++if abs(tLm) >= 1.96, Lm_live = cLm; Lm_tag = sprintf('ESTIMATED (ROW E1-ibm, R89: NLS conditional on the fixed commodity leg, t %.2f)', tLm); end
++set_param_value('au_ecm_pac_mining', Em_live);   % ROW E1-ibm (register 1.-602)
++set_param_value('au_ib_m_pac_L1',    Lm_live);
+ set_param_value('au_ib_m_pcom_sr',   pprod('b3_ibm'));   % b3_ibm*(dln_pcom/100): percent->fraction, so 1:1 on diff(AU_PCOM_L)
+ % ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
+ % Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
+ % expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
+ r1_probe = r1_native('mining', {'au_ecm_pac_mining', nat_ec_m; 'au_ib_m_pac_L1', nat_L1_m; 'au_ib_m_pcom_sr', nat_pc_m});
+ pac.update.expectation('pac_mining');
+-port_ok = abs(pval('au_ecm_pac_mining') - pprod('b0_ibm')) < 1e-12 && abs(pval('au_ib_m_pac_L1') - pprod('b1_ibm')) < 1e-12 ...
++port_ok = abs(pval('au_ecm_pac_mining') - Em_live) < 1e-12 && abs(pval('au_ib_m_pac_L1') - Lm_live) < 1e-12 ...
+        && abs(pval('au_ib_m_pcom_sr') - pprod('b3_ibm')) < 1e-12 && abs(pval('au_lambda_pcom') - pprod('lambda_pcom')) < 1e-12;
+ 
+ % pac.print is what writes the .inc artefacts read below. It is guarded because it
+@@ -414,8 +428,8 @@
+ fprintf(fid, 'declared kind = %s   (§1.-46: dl can NEVER be inferred; Dynare would have said dd)\n\n', ...
+         M_.pac.pac_mining.kind);
+ fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P63 under R3) ====\n');
+-fprintf(fid, '  %-24s = %+.10f   <- b0_ibm\n', 'au_ecm_pac_mining', pval('au_ecm_pac_mining'));
+-fprintf(fid, '  %-24s = %+.10f   <- b1_ibm\n', 'au_ib_m_pac_L1', pval('au_ib_m_pac_L1'));
++fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_ecm_pac_mining', pval('au_ecm_pac_mining'), Em_tag);   % ROW E1-ibm (register 1.-602)
++fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_ib_m_pac_L1', pval('au_ib_m_pac_L1'), Lm_tag);   % ROW E1-ibm (register 1.-602)
+ fprintf(fid, '  %-24s = %+.10f   <- b3_ibm on diff(AU_PCOM_L) (production: dln_pcom/100 — 1:1 on the fraction)\n', 'au_ib_m_pcom_sr', pval('au_ib_m_pcom_sr'));
+ fprintf(fid, '  %-24s = %+.10f   <- lambda_pcom (level-to-trend EC, au_pac.mod:2376)\n', 'au_lambda_pcom', pval('au_lambda_pcom'));
+ fprintf(fid, '  %-24s = %+.10f   <- rho_pcom (:3085)\n', 'au_rho_pcom', pval('au_rho_pcom'));
+@@ -424,15 +438,16 @@
+ fprintf(fid, '  %-24s = %+.10f   <- delta_k_m (mining PIM)\n', 'au_delta_k_m', pval('au_delta_k_m'));
+ fprintf(fid, '  %-24s = %+.10f   <- kappa_qk_m (capacity returns to reproducible capital)\n', 'au_kappa_qk_m', pval('au_kappa_qk_m'));
+ fprintf(fid, '  au_w_ttb4..16 <- w_ttb4..16 (time-to-build weights), sum %.6f\n', sum(arrayfun(@(k) pval(sprintf('au_w_ttb%d',k)), 4:16)));
+-fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
++fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; EC and lag per ROW E1-ibm) : %s\n', string(port_ok));
++fprintf(fid, 'CONDITIONAL NLS (ROW E1-ibm) -- commodity leg %.4f held: EC %+.6f (t %.2f), lag %+.6f (t %.2f)\n', pprod('b3_ibm'), cEm, tEm, cLm, tLm);
+ if r1_probe
+     fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
+                   '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...
+                   '  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).\n'], char(9888));
+ end
+ fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
+-fprintf(fid, '  au_ecm_pac_mining native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_m, pval('au_ecm_pac_mining'), pval('au_ecm_pac_mining')/nat_ec_m);
+-fprintf(fid, '  au_ib_m_pac_L1    native %+.10f   ported %+.10f\n', nat_L1_m, pval('au_ib_m_pac_L1'));
++fprintf(fid, '  au_ecm_pac_mining native %+.10f   live %+.10f   ratio %.2fx\n', nat_ec_m, pval('au_ecm_pac_mining'), pval('au_ecm_pac_mining')/nat_ec_m);
++fprintf(fid, '  au_ib_m_pac_L1    native %+.10f   live %+.10f\n', nat_L1_m, pval('au_ib_m_pac_L1'));
+ fprintf(fid, '  au_ib_m_pcom_sr   native %+.10f   ported %+.10f\n', nat_pc_m, pval('au_ib_m_pcom_sr'));
+ fprintf(fid, 'NOT PORTED, S-3: b_cn_pcom %+.4f on the China gap (no series). rho_ibm_aux %+.4f is DEAD in\n', pprod('b_cn_pcom'), pprod('rho_ibm_aux'));
+ fprintf(fid, '  BOTH files and is deliberately NOT written -- it would re-destroy the -b0 slot (M2).\n');
+diff --git a/dd_twin/parity/rebase_calibration.txt b/dd_twin/parity/rebase_calibration.txt
+index 9073e791..f48ca092 100644
+--- a/dd_twin/parity/rebase_calibration.txt
++++ b/dd_twin/parity/rebase_calibration.txt
+@@ -1,18 +1,18 @@
+ # dd_twin/parity/rebase_calibration.txt -- WRITTEN by dd_twin/probes/unconditional_close.m, READ by twin_baseline (res_carry=rebase). NEVER hand-edit.
+ # The steady-state-consistency scalars that make the NO-SHOCK solve END at AU_Y_GAP = 0, AU_U_GAP = 0 and, since ROW IG2 (register 1.-539), AU_YHAT_NM_DEM = 0 via MUP (register 1.-489 / 1.-492).
+-YUP_REF=-0.00715699858625
+-NADD_REF=-0.00779314834944
+-terminal_REF_Y_GAP_pct=-0.000022
+-terminal_REF_U_GAP_pp=+0.000199
+-MUP_REF=0.0140675336488
+-terminal_REF_YHAT_NM_DEM_x100=-0.001912
+-MUP=0.0139587459331
+-terminal_YHAT_NM_DEM_x100=+0.001332
+-YUP=-0.00727449547344
+-NADD=-0.00767946120082
+-model_md5=a7a710b97e24edc42e40cefc8144f2d5
++YUP_REF=0.00199995099301
++NADD_REF=-0.00776610784036
++terminal_REF_Y_GAP_pct=+0.000758
++terminal_REF_U_GAP_pp=+0.000106
++MUP_REF=0.012918817537
++terminal_REF_YHAT_NM_DEM_x100=-0.002271
++MUP=0.0128878994156
++terminal_YHAT_NM_DEM_x100=-0.001695
++YUP=0.00198293872526
++NADD=-0.00785298638448
++model_md5=4a4ebee9cb23435cf411c8c2063a5412
+ T=200
+-passes=14
+-terminal_Y_GAP_pct=-0.002955
+-terminal_U_GAP_pp=-0.001442
+-stamp=2026-09-25 18:38:45
++passes=12
++terminal_Y_GAP_pct=-0.002899
++terminal_U_GAP_pp=+0.004901
++stamp=2026-09-25 19:31:44
+diff --git a/dd_twin/simulation/estimation/mining/parameter-values.inc b/dd_twin/simulation/estimation/mining/parameter-values.inc
+index bac96b84..0feffed9 100644
+--- a/dd_twin/simulation/estimation/mining/parameter-values.inc
++++ b/dd_twin/simulation/estimation/mining/parameter-values.inc
+@@ -4,9 +4,9 @@ au_beta_fp = 0.9253;
+ au_beta_pcmf_com = 0.1;
+ au_beta_pcmf_us = 1;
+ au_delta_k_m = 0.0154;
+-au_ecm_pac_mining = 0.1269;
++au_ecm_pac_mining = 0.01361025110036765;
+ au_g_km = 0.549743053408994;
+-au_ib_m_pac_L1 = 0.0742;
++au_ib_m_pac_L1 = 0.2933543674361229;
+ au_ib_m_pcom_sr = 0.09859999999999999;
+ au_ibm_cf_load = 1.9898;
+ au_ibm_leff = 1;
+@@ -32,8 +32,8 @@ au_w_ttb7 = 0.112481;
+ au_w_ttb8 = 0.095147;
+ au_w_ttb9 = 0.079667;
+ h_pac_mining_constant = 0;
+-h_pac_mining_var_AU_DPCOM_lag_1 = 0.1038844007828255;
+-h_pac_mining_var_AU_IB_M_O_lag_1 = -0.1269;
+-h_pac_mining_var_AU_PCOM_BAR_lag_1 = 0.12625281;
+-h_pac_mining_var_AU_PCOM_GAP_lag_1 = 0.08119812457211406;
+-pac_mining_pac_growth_neutrality_correction = 0.1010934985159645;
++h_pac_mining_var_AU_DPCOM_lag_1 = 0.005984214151553083;
++h_pac_mining_var_AU_IB_M_O_lag_1 = -0.01361025110036765;
++h_pac_mining_var_AU_PCOM_BAR_lag_1 = 0.01354083881975577;
++h_pac_mining_var_AU_PCOM_GAP_lag_1 = 0.00375547518763524;
++pac_mining_pac_growth_neutrality_correction = 0.3523022209460737;

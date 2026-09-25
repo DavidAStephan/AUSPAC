@@ -61,3 +61,24 @@ Every guard PASS.
 - **Named risk:** the PF wall **W2** (MCE jumper reversion) on `PE_MCE_AU_IB_M` killed IG7b twice (§1.-573/-574) when mining expectations
   slowed; W2 is a correctness wall, NOT covered by R96. A W2 or D5 failure kills.
 - **Bars:** the standard kill clauses. No IRF aim; adopted by rule, effects disclosed.
+
+### E1-ibm — result: ⛔ REVERTED (register §1.-602)
+- **Build:** model 31a64f36066f. The conditional NLS returned EC **0.01361 (t 3.51)** and lag **0.2934 (t 3.41)**; both adopted by rule. The rebase
+  calibration moved YUP from −0.00728 to +0.00198.
+- **Kill (mini, before the battery):** 284 PASS / **4 FAIL**. LR1 eps_pop_bar_B and LR2 eps_eff_bar, **AU_KB_NM**, req +1.000 tol 0.05, Q(T=200):
+  MCE +1.0508 / +1.0509, HY +1.0583 / +1.0586 (record +1.0193 / +1.0194 / +1.0370 / +1.0373). These are LR1/LR2 rows. R96 covers only the LR3
+  family, so no ruling reaches them and they are **new D0 kills**. Battery L145A was stopped in its PF leg. A mini D0 kill is decisive, and the
+  battery cannot un-kill it.
+- **Measured cause (one diagnostic pass, `evidence/e1ibm_reverted_L145A/`, the two arms re-probed with the full report kept):** the 9× slower
+  mining EC (half-life ~51 q against ~5 q) leaves the mining capacity build still travelling at T = 200.
+  - Exports lag: MCE AU_X is +0.863 at T100 against the record's +0.949.
+  - The external position builds: cum_B_ROW is +3.87 against +2.55 at T200 (MCE eps_pop_bar_B).
+  - Non-mining business capital overshoots and is not monotone. Its distance from the requirement at T100/T160/T200 is +0.046 / +0.062 / +0.051
+    in MCE, so the R75 CONVERGING test fails on d160 > d100.
+  - The overshoot is largest in the forward regimes. R0 passes.
+  - [stated] for the co-movement and timing. [inferred] for the channel from exports and NFA into the non-mining capital target, which has not
+    been decomposed term by term.
+- **Not done:** the cap is not widened, R96 is not extended to LR1/LR2 after the result, and the EC is not re-imposed at a value chosen to pass.
+  The estimate is significant, and the rule "never impose a stylised fact against a significant estimate" means the principal decides how to
+  proceed. The options are (a) estimate the EC jointly with the mining-capacity target that production pairs with it, or (b) score LR at a
+  horizon consistent with a half-life of ~51 q. Either is a ruling, not a row.
