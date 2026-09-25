@@ -73,6 +73,11 @@ R96_OBJS = ('AU_G', 'AU_IG', 'AU_YER', 'AU_K', 'AU_KB_NM', 'AU_Q_NMK_L', 'AU_YST
             'AU_NFA_GDP', 'AU_X', 'RER')
 R96_CAP = 3.0
 R96_OWNER = 'Phase N2 (R96 slow-mode family, register §1.-591)'
+# ⚖ R99 (THE PRINCIPAL's ruling, 2026-09-26, register §1.-614, STANDING_CLAUSES v23): R96's cap RE-BASED ON THE RECORD. A new family
+# failure is disclosed when |dev@T - req| <= max(R96_CAP x tol, |ref@T - req|), ref@T being the RECORD's own terminal deviation for that
+# row (LR_REF, written by --repin for every family row, passing or not). So a family row that does NOT GET WORSE at T than the record
+# is never a kill, and one that gets worse beyond 3x tol still is. E1-pol (§1.-599) was killed by the 3x cap on two rows that IMPROVED
+# at T (their path turned non-monotone); R99 is the no-worse rule that case needed. Without LR_REF lines R99 is inert (R96 exactly).
 
 
 def r96_family(key):
@@ -120,7 +125,7 @@ def parse_report(text):
 
 
 def parse_pin(path):
-    pin = dict(exists=False, open={}, rows=None, val={}, horizon=None)
+    pin = dict(exists=False, open={}, rows=None, val={}, horizon=None, ref={})
     if not os.path.exists(path):
         return pin
     pin['exists'] = True
@@ -137,6 +142,8 @@ def parse_pin(path):
             pin['open'][tuple(f[1:5])] = f[5]
         elif f[0] == 'LR_VAL' and len(f) >= 6:
             pin['val'][tuple(f[1:5])] = _num(f[5])
+        elif f[0] == 'LR_REF' and len(f) >= 6:      # ⚖ R99: the record's dev@T for a family row
+            pin['ref'][tuple(f[1:5])] = _num(f[5])
     return pin
 
 
@@ -274,14 +281,19 @@ def evaluate(report_path=None, pin_path=None):
     fam = []
     for k in new:
         r = R['rows'].get(k)
-        if r96_family(k) and r is not None and r['tol'] > 0 and abs(r['devT'] - r['req']) <= R96_CAP * r['tol'] + SLACK:
-            fam.append(k)
+        if r96_family(k) and r is not None and r['tol'] > 0:
+            ref = pin['ref'].get(k)
+            cap = max(R96_CAP * r['tol'], abs(ref - r['req']) if ref is not None else 0.0)   # ⚖ R99: no worse than the record
+            if abs(r['devT'] - r['req']) <= cap + SLACK:
+                fam.append(k)
     for k in new:
         if k in fam:
             r = R['rows'][k]
             L.append('  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) %s: dev@Q100 %+.4f, '
                      'dev@Q160 %+.4f, dev@T %+.4f vs tol %.4f (%.2fx) -- %s' % ('/'.join(k), r['devH'], r['devS'], r['devT'], r['tol'],
                      abs(r['devT'] - r['req']) / r['tol'], fails[k]))
+            if pin['ref'].get(k) is not None and abs(r['devT'] - r['req']) > R96_CAP * r['tol']:
+                L.append('     ⚖ R99: beyond 3x tol but NO WORSE than the record (ref@T %+.4f) -- disclosed' % pin['ref'][k])
         else:
             L.append('  ⛔ NEW FAILURE %s: %s' % ('/'.join(k), fails[k]))
     new = [k for k in new if k not in fam]
@@ -315,6 +327,7 @@ def write_pin(path, fails, walls, report_rows, old, horizon=None):
            '# ROWS    | n                                   wall rows scored; fewer on a later run is a KILL',
            '# LR_OPEN | wall | arm | regime | object | owner    a failure standing TODAY, with its owning row/phase; a NEW one is a KILL',
            '# LR_VAL  | wall | arm | regime | object | dev@T   the pinned terminal deviation of an OPEN row (disclosure only)',
+           '# LR_REF  | wall | arm | regime | object | dev@T   R99: the record\'s dev@T for EVERY R96 family row (the no-worse cap)',
            '# HORIZON | T=n                              the horizon the pin was taken at (R70, register §1.-468);',
            '#                                            a pin and a report at DIFFERENT T are different instruments and',
            '#                                            the change in the open count between them is NOT a kill',
@@ -326,6 +339,9 @@ def write_pin(path, fails, walls, report_rows, old, horizon=None):
     for k in sorted(fails):
         if k in report_rows:
             out.append('LR_VAL | %s | %.6f' % (' | '.join(k), report_rows[k]['devT']))
+    for k in sorted(report_rows):
+        if r96_family(k) and report_rows[k].get('devT') is not None:
+            out.append('LR_REF | %s | %.6f' % (' | '.join(k), report_rows[k]['devT']))
     open(path, 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 
 
@@ -411,6 +427,9 @@ def selftest():
     case('S19 R96: a new family row BEYOND 3x tol still KILLS', _syn(f2), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR3/eps_pibar_au/MCE/AU_IG')
     f3 = [('LR3', 'eps_s', 'MCE', 'AU_IG', 0.0, 0.01, -0.0318, -0.0290, -0.0165, 'FAIL')]
     case('S20 R96: the same row on an arm OUTSIDE the family still KILLS', _syn(f3), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR3/eps_s/MCE/AU_IG')
+    # ⚖ R99: beyond 3x tol, but no worse than the record's LR_REF -> disclosed; worse than it -> still a kill.
+    case('S21 R99: beyond 3x tol but NO WORSE than the record -> OPEN, no kill', _syn(f2), 'ROWS | 1\nLR_REF | LR3 | eps_pibar_au | MCE | AU_IG | -0.050000\n', 'OPEN', False, 'R99')
+    case('S22 R99: beyond 3x tol and WORSE than the record -> KILL', _syn(f2), 'ROWS | 1\nLR_REF | LR3 | eps_pibar_au | MCE | AU_IG | -0.040000\n', 'FAIL', True, 'NEW FAILURE LR3/eps_pibar_au/MCE/AU_IG')
     case('S5 a truncated report -> NOT MEASURED, no kill', _syn(good, token=False), 'ROWS | 2\n', 'NOT MEASURED', False)
     case('S6 a shrinking row set -> KILL', _syn(good[:1] + good[2:]), 'ROWS | 2\n', 'FAIL', True, 'ROW SET SHRANK')
     case('S7 a NEW unsolved arm -> KILL', _syn(good, arms=[('eps_c', 'MCE', 'ABSENT')]), 'ROWS | 2\n', 'FAIL', True, '*SOLVE*')

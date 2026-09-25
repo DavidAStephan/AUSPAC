@@ -18,9 +18,13 @@ TRUTH TAXONOMY (see CLAUDE.md "Where truth lives"):
   * MEASUREMENTS    -> the estimator artefact a claim cites.
   * RULINGS         -> `research/open project issues.md`. Prose IS authoritative.
 
-SOURCE
+SOURCE -- ⚖ THE CUTOVER (row D.2a, register §1.-614, 2026-09-26)
 ------
-`dynare/aux/model_object.json`, produced by `dynare/paper/export_model_object.m`. That
+DEFAULT: the dd-form MODEL OF RECORD -- `dd_twin/aux/twin_model_object.json`, produced by
+`dd_twin/aux/export_twin_model_object.m` (the battery's export leg), freshness-checked against the git blob
+hash of `dd_twin/model/consumption_joint.mod`, assignment sites read from that joint model.
+`--prod`: the FEATURE REFERENCE `dynare/au_pac.mod` (the ll production model until 2026-09-26), exactly as
+before -- `dynare/aux/model_object.json`, produced by `dynare/paper/export_model_object.m`. That
 exporter re-executes the generated `dynare/+au_pac/driver.m` up to (not including) its
 `stoch_simul` call, so it does NOT compile, does NOT solve, and does NOT touch the shared
 `dynare/au_pac/` directory -- it is therefore safe to run alongside anything, and is
@@ -56,14 +60,26 @@ from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-JSON_PATH = os.path.join(HERE, "model_object.json")
-MOD_PATH = os.path.join(REPO, "dynare", "au_pac.mod")
+# ⚖ D.2a: two models, one selected per call (never mixed). DEFAULT = the dd-form model of record.
+MODELS = {
+    "dd":   {"json": os.path.join(REPO, "dd_twin", "aux", "twin_model_object.json"),
+             "mod": os.path.join(REPO, "dd_twin", "model", "consumption_joint.mod"),
+             "label": "consumption_joint.mod (dd-form, model of record)",
+             "regen": "the battery's export leg: matlab -batch \"addpath('dd_twin/aux'); export_twin_model_object\""},
+    "prod": {"json": os.path.join(HERE, "model_object.json"),
+             "mod": os.path.join(REPO, "dynare", "au_pac.mod"),
+             "label": "au_pac.mod (feature reference)",
+             "regen": "matlab -batch \"addpath('dynare/paper'); export_model_object\""},
+}
+SEL = "prod" if "--prod" in sys.argv else "dd"
+JSON_PATH = MODELS[SEL]["json"]
+MOD_PATH = MODELS[SEL]["mod"]
 
 GREEN, RED, YEL, DIM, RST = "\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m"
 if not sys.stdout.isatty():
     GREEN = RED = YEL = DIM = RST = ""
 
-REGEN_HINT = 'matlab -batch "addpath(\'dynare\'); export_model_object"'
+REGEN_HINT = MODELS[SEL]["regen"]
 
 
 # --------------------------------------------------------------------------- load
@@ -106,8 +122,8 @@ def require_fresh(model, allow_stale=False):
         print(f"{YEL}model_facts: WARN could not verify freshness "
               f"(git or au_pac.mod unavailable); answering anyway.{RST}", file=sys.stderr)
         return
-    msg = (f"{RED}model_facts: model_object.json is STALE.{RST}\n"
-           f"  stamped au_pac.mod : {stamped}\n"
+    msg = (f"{RED}model_facts: {os.path.basename(JSON_PATH)} is STALE.{RST}\n"
+           f"  stamped {os.path.basename(MOD_PATH)} : {stamped}\n"
            f"  working tree       : {live}\n"
            f"  Regenerate:  {REGEN_HINT}")
     if allow_stale:
@@ -198,7 +214,7 @@ def describe(name, info, model, lines, as_json=False):
         out.append(f"  value       {info['value']!r}   {DIM}(compiled){RST}")
     if assignments:
         for n, text in assignments:
-            out.append(f"  assigned    dynare/au_pac.mod:{n}")
+            out.append(f"  assigned    {os.path.relpath(MOD_PATH, REPO)}:{n}")
             out.append(f"              {DIM}{truncate(text)}{RST}")
         if info["kind"] == "parameter" and len(assignments) > 1:
             out.append(f"  {YEL}note        {len(assignments)} assignments; "
@@ -206,7 +222,9 @@ def describe(name, info, model, lines, as_json=False):
     else:
         out.append(f"  assigned    {DIM}no `{name} = ...` line "
                    f"(declared-only, or set elsewhere){RST}")
-    out.append(f"  referenced  {refs} further live-code line(s) in au_pac.mod")
+    out.append(f"  referenced  {refs} further live-code line(s) in {os.path.basename(MOD_PATH)}")
+    if SEL == "dd":
+        out.append(f"  model       {MODELS[SEL]['label']}")
     out.append(f"  build       REGIME={flags.get('REGIME')} "
                f"BEVERIDGE={flags.get('BEVERIDGE')} COMFX={flags.get('COMFX')} "
                f"OPS={flags.get('OPS')}   "
@@ -290,6 +308,8 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument("--value", action="store_true",
                     help="print only the value (scripting; single name)")
+    ap.add_argument("--prod", action="store_true",
+                    help="query the FEATURE REFERENCE dynare/au_pac.mod instead of the dd-form model of record (D.2a)")
     ap.add_argument("--allow-stale", action="store_true",
                     help="answer even if model_object.json is stale (discouraged)")
     args = ap.parse_args(argv)
@@ -334,6 +354,14 @@ def main(argv=None):
         near = suggest(name, idx)
         if near:
             print(f"  did you mean: {', '.join(near)}", file=sys.stderr)
+        if SEL == "dd":   # ⚖ D.2a: say where else it lives -- never answer from the other model silently
+            try:
+                other = {q["name"] for q in json.load(open(MODELS["prod"]["json"])).get("param", [])}
+                if name in other:
+                    print(f"  {YEL}note: {name} is a name in the FEATURE REFERENCE au_pac.mod -- rerun with --prod{RST}",
+                          file=sys.stderr)
+            except (OSError, ValueError):
+                pass
     return 1 if missing else 0
 
 
