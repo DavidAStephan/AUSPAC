@@ -89,6 +89,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 MOD_PATH = os.path.join(REPO, "dynare", "au_pac.mod")
 
 sys.path.insert(0, HERE)
+os.environ['MODEL_FACTS_MODEL'] = 'prod'   # D.2b (§1.-615): this guard judges au_pac.mod's prose -- pinned to the feature reference
 import model_facts as mf  # noqa: E402  (freshness semantics reused verbatim, not copied)
 
 GREEN, RED, YEL, DIM, RST = mf.GREEN, mf.RED, mf.YEL, mf.DIM, mf.RST

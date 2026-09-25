@@ -76,6 +76,7 @@ ALLOWLIST = os.path.join(HERE, "prose_staleness_allowlist.txt")
 BASELINE = os.path.join(HERE, "prose_staleness_baseline.txt")
 
 sys.path.insert(0, HERE)
+os.environ['MODEL_FACTS_MODEL'] = 'prod'   # D.2b (§1.-615): this guard judges au_pac.mod's prose -- pinned to the feature reference
 from model_facts import load_model, freshness, REGEN_HINT  # noqa: E402
 
 GREEN, RED, YEL, DIM, RST = "\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m"

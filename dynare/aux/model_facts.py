@@ -71,7 +71,9 @@ MODELS = {
              "label": "au_pac.mod (feature reference)",
              "regen": "matlab -batch \"addpath('dynare/paper'); export_model_object\""},
 }
-SEL = "prod" if "--prod" in sys.argv else "dd"
+# An IMPORTING guard pins its model with MODEL_FACTS_MODEL (it must not inherit the CLI default): Checks G and the weight-closure
+# check judge au_pac.mod's prose and set it to "prod" before importing (D.2b: they stay on the feature reference until RDP1).
+SEL = "prod" if ("--prod" in sys.argv or os.environ.get("MODEL_FACTS_MODEL") == "prod") else "dd"
 JSON_PATH = MODELS[SEL]["json"]
 MOD_PATH = MODELS[SEL]["mod"]
 
