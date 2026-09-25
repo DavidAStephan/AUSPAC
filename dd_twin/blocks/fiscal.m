@@ -741,7 +741,10 @@ pprod = @(nm) PJg.param(find(strcmp({PJg.param.name}, nm), 1)).value;
 assert(pprod('phi_g') == 0, ['fiscal: production phi_g is nonzero — the government equation ' ...
        'has an output-gap leg again and the C-2 ruling must be re-read']);
 % ROW N1.0b / R69: au_g_g is the twin's own BGP; the two ECM speeds stay production's.
-port_g = struct('au_ecm_pac_g', pprod('b0_g'), 'au_g_pac_L1', pprod('rho_g'), 'au_g_g', g_bgp_n10b);
+% ROW F1 (register 1.-587): au_g_pac_L1 is IMPOSED 0, no longer production's rho_g 0.85 -- the growth momentum is data-rejected on the twin's history
+% (-0.154, t -1.44) and it alone gives G's law complex roots (a one-quarter res_AU_G overshoots 32 % below baseline, P0.6). The class's
+% G shock is an AR(1) in the LEVEL (FR-BDF 2026 s4.4) or sustained (ECB-MC Fig 13). au_ecm_pac_g stays production's b0_g (unidentified).
+port_g = struct('au_ecm_pac_g', pprod('b0_g'), 'au_g_pac_L1', 0, 'au_g_g', g_bgp_n10b);
 for fn = fieldnames(port_g)', set_param_value(fn{1}, port_g.(fn{1})); end
 % ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
 % Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
@@ -819,9 +822,13 @@ fprintf(fid, 'analogue. That is what opens the third parity exercise.\n\n');
 fprintf(fid, 'estimated:\n');
 fprintf(fid, '=== P66: PRODUCTION''S OWN GOVT-CONSUMPTION ECM (au_pac.mod:3098), READ not typed ===\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_g   on the log gap\n', 'au_ecm_pac_g', pval('au_ecm_pac_g'));
-fprintf(fid, '  %-24s = %+.10f   <- rho_g  on the DEVIATION (dlog G(-1) - g_g/100)\n', 'au_g_pac_L1', pval('au_g_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- g_g    (%%/q; /100 in the fraction host)\n', 'au_g_g', pval('au_g_g'));
-fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_g_ok));
+fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; ecm and g_g are production''s) : %s\n', string(port_g_ok));
+fprintf(fid, 'imposed (disclosed):\n');   % ROW F1 (register 1.-587)
+fprintf(fid, '  %-24s = %+.10f   <- IMPOSED 0 (ROW F1): production''s rho_g 0.85 is a calibrated device, data-rejected here\n', 'au_g_pac_L1', pval('au_g_pac_L1'));
+fprintf(fid, '    (twin history 1995Q3-2026Q1, NW(4): momentum -0.154 t -1.44; ECM -0.0054 t -0.44). With it the law had COMPLEX roots\n');
+fprintf(fid, '    and a one-quarter res_AU_G overshot 32 %% below baseline; the class G shock is an AR(1) in the level (FR-BDF s4.4).\n');
+fprintf(fid, 'estimated:\n');
 if r1_probe
     fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
                   '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...

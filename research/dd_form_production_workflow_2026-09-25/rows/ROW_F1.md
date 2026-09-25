@@ -109,3 +109,15 @@ standing forward-regime mode newly excited, not a new mechanism. Or
 (b) N2.2m (the forward NFA return) first, then F1 re-tried unchanged on the new measured cause.
 Not done: re-trying with ECM 0.10. It was pre-registered as a sensitivity only, and choosing it after seeing the wall would be
 tuning to the wall.
+
+---
+## 9. LANDED ON L139A UNDER R96 (register §1.-592)
+The principal took option (A) (R96, §1.-591). F1 was re-applied unchanged (`apply_F1.py`): pilot ALL PASS (model 3ba583e66d3c,
+the same compile as L137A); calibration YUP −0.00726; mini 288/0/0. **L139A** (launched 14:29, token 15:03): **NO KILL**. D0 28
+open, **the 7 L137A rows now R96 FAMILY disclosures** (worst 1.22× tol, eps_g MCE NFA/GDP), no other new row; D1, D2′, D4
+anticipation, D5 PASS; **D3 REGAINED eps_g/imports in R0 and HY**; D2 17/20/16 (+1/−1/+1; the MCE fall is eps_g/policy_rate
++0.2296 → +0.2170, 0.003 under the band's 0.22); one new beyond-2× cell (MCE eps_g/business investment −1.48, not implausible,
+disclosed); X4's six eps_tp rows ran disclosure-first (CPI and dwelling wrong-signed, as X4b records). Cell diff vs L136A in
+`evidence/L139A_ct_diff_vs_L136A.txt` (identical to L137A's). **Hand acts:** lr re-pin (7 rows under the R96 owner), three-regime
+re-pin, README §6.2 (business inv −1.8545 → −1.8651, GDP −0.4613 → −0.4621) and parity-1 (104.96 → 104.97 %), Check X
+`S4:au_g_pac_L1` EXPECTED, regime table, parity record re-frozen, sector probe (wedge −0.106 pp). Every guard PASS.

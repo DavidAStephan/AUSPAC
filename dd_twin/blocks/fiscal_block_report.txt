@@ -1,5 +1,5 @@
 dd-twin fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-09-25 10:49:48
+run stamp: 2026-09-25 14:30:20
 estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -10,13 +10,17 @@ analogue. That is what opens the third parity exercise.
 estimated:
 === P66: PRODUCTION'S OWN GOVT-CONSUMPTION ECM (au_pac.mod:3098), READ not typed ===
   au_ecm_pac_g             = +0.0500000000   <- b0_g   on the log gap
-  au_g_pac_L1              = +0.8500000000   <- rho_g  on the DEVIATION (dlog G(-1) - g_g/100)
   au_g_g                   = +0.5526175089   <- g_g    (%/q; /100 in the fraction host)
-  PORT LANDED (live values equal production's to 1e-12) : true
+  PORT LANDED (live values equal the port struct to 1e-12; ecm and g_g are production's) : true
+imposed (disclosed):
+  au_g_pac_L1              = +0.0000000000   <- IMPOSED 0 (ROW F1): production's rho_g 0.85 is a calibrated device, data-rejected here
+    (twin history 1995Q3-2026Q1, NW(4): momentum -0.154 t -1.44; ECM -0.0054 t -0.44). With it the law had COMPLEX roots
+    and a one-quarter res_AU_G overshot 32 % below baseline; the class G shock is an AR(1) in the level (FR-BDF s4.4).
+estimated:
   phi_g = 0 in production, ASSERTED not assumed — the whole subject of the ledger's
   C-2 row. NO output-gap leg: production's government spending does NOT chase the cycle.
   NATIVE FIT — comparator only (no "="): au_ecm_pac_g native -0.003913 ported +0.050000 ;
-    au_g_pac_L1 native -0.132088 ported +0.850000
+    au_g_pac_L1 native -0.132088 ported +0.000000
   ⭑ THE TARGET OBJECT CHANGED, and that is what pays C-2: the twin read LAGGED ACTUAL
   GDP (a share rule, so G MOVED WITH the cycle — opposite-signed to production by
   construction); production's ln_QN_gc_target cumulates POTENTIAL growth at

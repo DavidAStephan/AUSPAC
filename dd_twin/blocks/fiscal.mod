@@ -316,7 +316,7 @@ model;
   //   dln_g = g_g + rho_g*(dln_g(-1) - g_g) + b0_g*(ln_QN_gc_target(-1) - ln_G(-1))
   //         + phi_g*yhat_au + eps_g          with phi_g = 0 (RETIRED 2026-08-18, §1.-60)
   // THE MAP, every value READ from model_object.json by fiscal.m (never typed):
-  //   rho_g 0.85 -> au_g_pac_L1 on the DEVIATION (dlog G(-1) - g_g/100)   1:1
+  //   rho_g 0.85 -> au_g_pac_L1 on the DEVIATION (dlog G(-1) - g_g/100)   1:1 until ROW F1 (register 1.-587): IMPOSED 0 since (see fiscal.m)
   //   b0_g  0.05 -> au_ecm_pac_g on the log gap                           1:1
   //   g_g   0.75 -> au_g_g, the explicit drift (%/q, /100 in the fraction host)
   //   phi_g 0    -> NO output-gap leg. Asserted zero in fiscal.m rather than assumed.
