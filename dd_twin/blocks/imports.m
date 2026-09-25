@@ -200,6 +200,32 @@ dyn_ols(dbase, {}, {'AU_M_O'}, {}, {{'au_m_o_drift', 'au_m_o_ar_L1'}}, rangeOLS)
 
 dbase.res_AU_M = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_M');
 
+% ---- ROW E1-m (register 1.-603): R89. Both speeds fitted by OLS in the equation's own form (classical s.e., dyn_ols's convention);
+% an insignificant one keeps its ported value and the other is re-fitted conditional on it. Adoption iff |t| >= 1.96.
+lmE = log(dbase.AU_M(rangeOLS).data); lmL = log(dbase.AU_M(rangeOLS-1).data); lmL2 = log(dbase.AU_M(rangeOLS-2).data); gmE = pval('au_g_m')/100;
+yE = (lmE - lmL) - gmE - (dbase.AU_IAD_L(rangeOLS).data - dbase.AU_IAD_L(rangeOLS-1).data - dbase.AU_G_IAD(rangeOLS).data);
+XE = [dbase.AU_M_O(rangeOLS-1).data - lmL, (lmL - lmL2) - gmE];
+kE = isfinite(yE) & all(isfinite(XE), 2); yE = yE(kE); XE = XE(kE, :);
+bE = XE \ yE; eE = yE - XE*bE; tE = bE ./ sqrt(diag(((eE'*eE)/(numel(yE) - 2))*inv(XE'*XE)));
+assert(numel(yE) > 40 && all(isfinite(tE)), 'imports ROW E1-m: the OLS did not return');
+liveE = [port_m.au_ecm_pac_m; port_m.au_m_pac_L1]; sigE = abs(tE) >= 1.96; bC = bE; tC = tE;
+if any(sigE) && ~all(sigE)   % the two-step: hold the insignificant speed, re-fit the other conditional on it
+    j = find(sigE); i0 = find(~sigE); yC = yE - XE(:, i0)*liveE(i0); xC = XE(:, j);
+    bj = xC \ yC; ej = yC - xC*bj; tj = bj / sqrt(((ej'*ej)/(numel(yC) - 1))/(xC'*xC)); bC(j) = bj; tC(j) = tj;
+    sigE(j) = abs(tj) >= 1.96;
+end
+tagN = {'joint OLS', 'joint OLS'}; if any(abs(tE) >= 1.96) && ~all(abs(tE) >= 1.96), tagN(abs(tE) >= 1.96) = {'OLS conditional on the held speed'}; end
+mTag = {sprintf('b0_m_ne, ported (ROW E1-m: %s %+.4f, t %.2f < 1.96)', tagN{1}, bC(1), tC(1)), sprintf('b1_m_ne, ported (ROW E1-m: %s %+.4f, t %.2f < 1.96)', tagN{2}, bC(2), tC(2))};
+mNm = {'au_ecm_pac_m', 'au_m_pac_L1'};
+for i = 1:2
+    if sigE(i)
+        port_m.(mNm{i}) = bC(i); set_param_value(mNm{i}, bC(i));
+        mTag{i} = sprintf('ESTIMATED (ROW E1-m, R89: OLS in the equation''s form%s, t %.2f, T %d)', repmat(' conditional on the held speed', 1, ~all(sigE) && any(sigE)), tC(i), numel(yE));
+    end
+end
+port_ok = true;
+for fn = fieldnames(port_m)', port_ok = port_ok && abs(pval(fn{1}) - port_m.(fn{1})) < 1e-12; end
+
 % How different the two demand objects actually are, measured (kept from §1.-78).
 cm      = rangeOLS;
 g_iad   = 100*mean(diff(dbase.AU_IAD_L(cm).data), 'omitnan');
@@ -220,12 +246,13 @@ fprintf(fid, 'contemporaneous in the target, the output gap at (-1) — the old 
 fprintf(fid, 'index and read the gap contemporaneously.\n\n');
 
 fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
-fprintf(fid, '  %-24s = %+.10f   <- b0_m_ne (EC speed on the log gap; the old NLS estimate was 0.0639)\n', 'au_ecm_pac_m', pval('au_ecm_pac_m'));
-fprintf(fid, '  %-24s = %+.10f   <- b1_m_ne on (dlog M(-1) - g_m/100)\n', 'au_m_pac_L1', pval('au_m_pac_L1'));
+fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_ecm_pac_m', pval('au_ecm_pac_m'), mTag{1});   % ROW E1-m (register 1.-603)
+fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_m_pac_L1', pval('au_m_pac_L1'), mTag{2});   % ROW E1-m (register 1.-603)
 fprintf(fid, '  %-24s = %+.10f   <- g_m (%%/q; /100 in the fraction host)\n', 'au_g_m', pval('au_g_m'));
 fprintf(fid, '  %-24s = %+.10f   <- w_m_ne (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_NE; pct on pct, no bridge)\n', 'au_wm_ne', pval('au_wm_ne'));
 fprintf(fid, '  %-24s = %+.10f   <- w_m_e  (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_E;  pct on pct, no bridge)\n', 'au_wm_e',  pval('au_wm_e'));
-fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n\n', string(port_ok));
+fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; the speeds per ROW E1-m) : %s\n', string(port_ok));
+fprintf(fid, 'OLS (ROW E1-m) -- joint: EC %+.6f (t %.2f), lag %+.6f (t %.2f); after the two-step: EC %+.6f (t %.2f), lag %+.6f (t %.2f); T %d\n\n', bE(1), tE(1), bE(2), tE(2), bC(1), tC(1), bC(2), tC(2), numel(yE));
 fprintf(fid, 'derived (production arithmetic on READ values — the derivation is the tag):\n');
 fprintf(fid, '  %-24s = %+.10f   = SUM_i w_iad_i*g_i/100, the index''s steady HISTORY growth\n', 'AU_G_IAD (history)', g_iad_val);
 fprintf(fid, '                              (varexo since S2; seam-asserted against the dbase series;\n');

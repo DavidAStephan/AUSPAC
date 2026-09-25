@@ -102,3 +102,13 @@ needs the block's `pac.estimate.nls` (row E1-c).
 - **Reach:** imports enter GDP with a minus sign, so every arm that moves domestic demand. The import lag shapes the short-run leakage, which
   touches D2 cells on eps_g, eps_i and eps_c (GDP and imports), and the external balance (cum_B_ROW, NFA).
 - **Bars:** the standard kill clauses. There is no IRF aim: the speed is an R89 estimate adopted by rule, and its effects are disclosed.
+
+### E1-m RESULT — the conditional lag is not significant; the model is unchanged; LANDED as an instrument change (register §1.-603)
+`tools/apply_E1m.py`, `blocks/imports.m`. Block range, T 122. Joint OLS: EC 0.0229 (t 1.89, **held** at 0.048) and lag 0.146 (t 2.09).
+Refitted **conditional on the held EC**, the lag is **0.124 (t 1.77)**, which is not significant, so production's 0.0804 stays. The joint t
+is significant only while the EC is free, the same pattern as E1-pq. **The compiled model is unchanged (655c0781a598)**, and the block now
+reports the fit on every build.
+**Cadence (the principal asked for shorter batteries, 2026-09-25):** a row whose compiled model is byte-identical to the record is not
+re-scored. Every D-row is deterministic in the model, and L144A already scored this one. The check is pilot ALL PASS plus the guard sweep:
+20 PASS, and Check TT passes once the stamp-only class-table report is restored. The regenerated artefacts differed only in stamps and wall
+times and were restored. Battery L146A was stopped in its LR leg, unscored.

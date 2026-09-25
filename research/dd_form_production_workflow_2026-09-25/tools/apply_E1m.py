@@ -30,7 +30,8 @@ if any(sigE) && ~all(sigE)   % the two-step: hold the insignificant speed, re-fi
     bj = xC \\ yC; ej = yC - xC*bj; tj = bj / sqrt(((ej'*ej)/(numel(yC) - 1))/(xC'*xC)); bC(j) = bj; tC(j) = tj;
     sigE(j) = abs(tj) >= 1.96;
 end
-mTag = {sprintf('b0_m_ne, ported (ROW E1-m: OLS %+.4f, t %.2f < 1.96)', bE(1), tE(1)), sprintf('b1_m_ne, ported (ROW E1-m: OLS %+.4f, t %.2f < 1.96)', bE(2), tE(2))};
+tagN = {'joint OLS', 'joint OLS'}; if any(abs(tE) >= 1.96) && ~all(abs(tE) >= 1.96), tagN(abs(tE) >= 1.96) = {'OLS conditional on the held speed'}; end
+mTag = {sprintf('b0_m_ne, ported (ROW E1-m: %s %+.4f, t %.2f < 1.96)', tagN{1}, bC(1), tC(1)), sprintf('b1_m_ne, ported (ROW E1-m: %s %+.4f, t %.2f < 1.96)', tagN{2}, bC(2), tC(2))};
 mNm = {'au_ecm_pac_m', 'au_m_pac_L1'};
 for i = 1:2
     if sigE(i)
