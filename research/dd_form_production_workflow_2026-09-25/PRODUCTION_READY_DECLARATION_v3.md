@@ -1,0 +1,141 @@
+<!-- model-sha1: 16dac6acf25290bd50538a4e0c38b6476d681f0d | repo-head: 0b9db465 | battery of record: L147A (full, NO KILL) | written: 2026-09-25 (ledger row D.1, register §1.-611) -->
+# THE dd-FORM MODEL: PRODUCTION-READY DECLARATION v3 (ledger row D.1)
+
+## ⛔ VERDICT: NOT DECLARED. One exit condition, the charter's own EXACT tier, is unmet: **LR3 (temporary shocks leave zero long-run trace) fails on 28 rows, all one slow mode.** Every other line holds.
+
+This supersedes `research/dd_twin_three_regime_2026-09-14/PRODUCTION_READY_DECLARATION_v2.md` (pre-charter, scored on the retired
+production-parity and 80 %-class tests). The standard here is the 2026-09-16 charter (register §1.-451) as the workflow to production
+(`WORKFLOW_TO_PRODUCTION_2026-09-25.md`, phases P0–P7) implements it. The verdict was taken under the principal's 2026-09-25 delegation
+("finish the entire workflow; make the decisions you would recommend"). **It is the agent's assessment and is reversible by a register
+entry.** Every status below is READ from `dd_twin/L147A.done` (full battery, model 16dac6acf252, `NO KILL`) and the reports it seals.
+None is typed from memory.
+
+## 1. The checklist, per regime
+
+| # | line | R0 (backward) | MCE (full forward) | HY (hybrid) | kind |
+|---|---|---|---|---|---|
+| D0 | **EXACT tier**: LR1 (+1 % population → +1 % output), LR2 (+1 % productivity → +1 %), LR4 (permanent target shift), all at T = 200 | ✅ PASS | ✅ PASS | ✅ PASS | charter exit |
+| D0 | **EXACT tier**: LR3 (temporary shock → zero level trace at T = 200) | ⛔ 5 rows | ⛔ 8 rows | ⛔ 15 rows | charter exit |
+| D1 | solves the standard shock set | ✅ | ✅ | ✅ | wall |
+| D2′ | no implausible magnitude (R58) | ✅ 0 | ✅ 0 | ✅ 0 | wall |
+| D3 | class-consensus sign never newly lost (clause 3′) | ✅ (16 standing across regimes, all ratcheted) | ✅ | ✅ | wall |
+| D4 | anticipation (10-y and FX impacts decline with the announcement horizon) | ✅ | ✅ | ✅ | wall |
+| D4 | regime ordering on eps_i GDP: R0 −0.545, MCE −0.454, HY −0.658 | the twin dampens toward MCE (agrees with ECB-(RE)BASE, not FR-BDF); **HY lies outside the R0/MCE bracket** | | | disclosure |
+| D5 | correctness walls: PILOT, PF W2/W3a–e, E2/E3, TIER 1 ×3, BGP coherence, identities | ✅ | ✅ | ✅ | wall |
+| D2 | class-band INSIDE count (R88; a disclosure ratchet, not an exit) | 17/40 | 21/40 | 16/40 | disclosure |
+| — | guards (the full sweep, 25 checks) | every one PASS after the landing hand acts (§1.-607) | | | wall |
+
+## 2. Why D0 is not met, and why the workflow could not close it
+
+The 28 open LR3 rows are **one object** (N2.2k, §1.-590, measured by four channel switches). **The business capital stock returns slowly
+through potential output**, and government consumption, public investment, GDP, potential and consumption ride on it. The same slow
+real-side mode carries the NFA rows on eps_i and eps_g. Its half-life is of order 100 quarters: the rows are still travelling at T = 200.
+Most are **converging** (Q160 → Q200 shrinks) but not yet inside the 0.01 % tolerance.
+
+- The candidate shortenings (wage-slack ρ, the CES capital response, the Taylor u-weight, participation ρ) were measured at N2.2l and are
+  diagnostic, not remedies. R96 (§1.-591) pinned the family so the rest of the programme could proceed. It did **not** re-rule the exit.
+- P6's estimation made it **visible, not better**. Two significant AU estimates, the mining capacity speed (E1-ibm) and the export speed
+  (E1-x), were refused *because* they slow the capital/external build further and break LR1/LR3 walls (§1.-602, §1.-604, R98(a)).
+- Closing it is a **structural** change: a faster capital return through potential, or an explicit NFA/capital terminal condition. That is
+  outside every row the workflow defined, and it is the single next item.
+
+### The D0 table (L147A, T = 200, every open row, with Q100 and Q160 beside Q200)
+
+| wall | arm | regime | object | unit | tol | dev@Q100 | dev@Q160 | dev@Q200 | owner |
+|---|---|---|---|---|---|---|---|---|---|
+| LR3 | eps_g | HY | AU_NFA_GDP | %GDP | 0.05 | −0.0536 | +0.0538 | +0.0623 | Phase N2 (R96) |
+| LR3 | eps_g | HY | AU_X | % | 0.01 | +0.0172 | +0.0111 | −0.0018 | Phase N2 (R96) |
+| LR3 | eps_g | HY | RER | % | 0.01 | +0.0408 | +0.0433 | +0.0071 | Phase N2 (R96) |
+| LR3 | eps_g | MCE | AU_NFA_GDP | %GDP | 0.05 | −0.0950 | +0.0493 | +0.0609 | Phase N2 (R96) |
+| LR3 | eps_g | MCE | AU_X | % | 0.01 | +0.0154 | +0.0097 | −0.0021 | Phase N2 (R96) |
+| LR3 | eps_i | HY | AU_NFA_GDP | %GDP | 0.05 | +0.1773 | +0.1635 | +0.1275 | Phase N2 |
+| LR3 | eps_i | HY | AU_X | % | 0.01 | +0.0163 | +0.0113 | −0.0036 | Phase N2 |
+| LR3 | eps_i | MCE | AU_NFA_GDP | %GDP | 0.05 | +0.1840 | +0.2181 | +0.1715 | Phase N2 |
+| LR3 | eps_i | MCE | AU_X | % | 0.01 | +0.0220 | +0.0145 | −0.0051 | Phase N2 |
+| LR3 | eps_pibar_au | HY | AU_G | % | 0.01 | +0.0630 | −0.0315 | −0.0282 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | HY | AU_HH_COR | % | 0.01 | −0.0229 | −0.0597 | −0.0345 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | HY | AU_IG | % | 0.01 | −0.0223 | −0.0420 | −0.0255 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | HY | AU_K | % | 0.01 | −0.0783 | −0.1204 | −0.0724 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | HY | AU_KB_NM | % | 0.01 | −0.1505 | −0.2336 | −0.1391 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | HY | AU_Q_NMK_L | % | 0.01 | +0.0168 | −0.0449 | −0.0309 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | HY | AU_YER | % | 0.01 | +0.0042 | −0.0339 | −0.0215 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | HY | AU_YSTAR_L | % | 0.01 | −0.0263 | −0.0407 | −0.0245 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | HY | K_over_YSTAR | % | 0.01 | −0.0520 | −0.0797 | −0.0478 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | MCE | AU_G | % | 0.01 | +0.0161 | −0.0295 | −0.0215 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | MCE | AU_HH_COR | % | 0.01 | −0.0203 | −0.0375 | −0.0204 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | MCE | AU_Q_NMK_L | % | 0.01 | −0.0084 | −0.0347 | −0.0215 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | MCE | AU_YER | % | 0.01 | +0.0084 | −0.0206 | −0.0128 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | R0 | AU_G | % | 0.01 | +0.0370 | −0.0229 | −0.0163 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | R0 | AU_HH_COR | % | 0.01 | −0.0436 | −0.0472 | −0.0214 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | R0 | AU_IB | % | 0.01 | −0.3736 | −0.0158 | +0.0049 | Phase N2 |
+| LR3 | eps_pibar_au | R0 | AU_Q_NMK_L | % | 0.01 | −0.0023 | −0.0330 | −0.0181 | Phase N2 (R83) |
+| LR3 | eps_pibar_au | R0 | AU_YER | % | 0.01 | +0.0087 | −0.0203 | −0.0109 | Phase N2 (R96) |
+| LR3 | eps_ustar_B | HY | AU_KB_NM | % | 0.01 | +0.1168 | +0.0110 | −0.0029 | Phase N2 (R96) |
+
+Rows whose Q200 value is inside tolerance (e.g. eps_g HY AU_X, eps_ustar_B HY AU_KB_NM) fail R70's **settled** leg: they are still
+moving between Q160 and Q200. A further 90 rows pass as R75 CONVERGING and are disclosed in the battery token.
+**Scale, for a reader:** the largest GDP trace is −0.021 % (HY, eps_pibar_au) and the largest capital trace −0.14 % (HY business capital).
+These are small in economic terms, but the charter asked for this property "to small precision" and chose the tolerance.
+
+## 3. The class table: every OUTSIDE cell and its mechanism
+
+Of the OUTSIDE (cell, regime) instances, **38 are INHERITED**: production is outside the same side (R0 14, MCE 10, HY 14; computed from
+the production column, `class_table_report.txt`). **2 are SPLIT-UNKNOWN** (eps_i 10-y, MCE/HY). **23 are twin-own:**
+
+| shock → leg | regimes | twin vs band | mechanism (measured unless marked) |
+|---|---|---|---|
+| eps_s (10 % appreciation) → consumption, business investment | R0, HY | BI biphasic: −2.73 @Q6, then a +3.14 rebound @Q16 (band −2.6..+1.7) | The rebound is the investment host's own dynamics (lags, PAC expectations, accelerator). The "cheaper imported capital" route is refuted (−0.017 pp). No data-identified lever (the twin's NLS identifies none of the speeds). Row X1, `rows/ROW_P2_MEASURED.md` |
+| eps_wdr (+1 % world demand, permanent) → GDP, exports | all three | GDP +0.01 at Q200; total exports +0.23 LR | **Band re-read (X3):** resource exports (52 %) are supply-determined, a disclosed AUSPAC departure (R74(e)). Non-resource exports +0.52 LR are **inside** the class's +0.34..+0.95 |
+| eps_g → unemployment rate and gap | all three | −0.63/−0.59/−0.63 on impact vs −0.44..−0.19 | **Okun over-response**: labour input moves 1.5–2× GDP (AU history −0.49 in gap form). Not the employment host's speeds (L1, estimated). The labour-hoarding design is deferred to the feature ledger (R98(e), §1.-594) |
+| eps_g → policy rate | all three | R0 +0.40, HY +0.34 (above 0.28); MCE +0.20 (below 0.22) | Measured at F3: the lever is the Taylor u-weight, unidentified on AU data (t −1.02), with no sourced class value; production's value is kept (R98(f)) |
+| eps_i → dwelling investment | MCE | −0.62 vs edge −0.64 | 0.02 inside the edge's distance. E1-ih moved it toward the band (−0.52 → −0.62) |
+| eps_tot_perm → consumption | all three | below +0.24 (HY a standing D3 sign disagreement) | R0's sign was regained by IG7c (L135A). **[inferred]** the terms-of-trade gain reaches households only through the IG7 property flow and the wage bargain; not decomposed in this workflow |
+
+**D3's 16 standing sign disagreements**, all ratcheted, none newly lost:
+- eps_eff_bar → CPI (×3, sign-only R93-v3) and → 10-y (R0).
+- eps_g → CPI (×3): the fiscal price channel.
+- eps_tot_perm → HY consumption.
+- eps_tp → CPI (R0, HY) and → dwelling investment (×3). X4b measured the term-premium transmission: CPI wrong-signed, real legs 5–13×
+  FR-BDF.
+- eps_wdr → business investment (×3). X2 measured it: it follows X3's GDP path through the accelerator and a user-cost rise.
+
+## 4. The feature ledger: closed except for three named items
+
+Check C PASSES: every production equation is DDFORM, PORT, PARTIAL, SUBST or MINT, or ABSENT with a final ground. What remains is
+**three features the model does not yet have, each named with its measurement:**
+1. **A faster capital/external return** (the D0 exit, §2 above). This is the only item that blocks the declaration.
+2. **Labour hoarding** (the Okun over-response, L1b).
+3. **A post-pilot estimation stage.** It is not needed today: E1-c measured production's consumption speeds as not rejected (§1.-607).
+   It would be needed if a later vintage rejects them, because the consumption host's history is built after the consumption block runs.
+
+## 5. What IS ready, and for what
+
+- **Forecasting (R0, add-factored, launch 2026Q1)**, verified on the final model by FC1 (§1.-610).
+  - Conditional paths on the policy rate, the commodity price and world demand all hit their paths exactly and move nothing else (S1–S4
+    PASS).
+  - The default `res_carry = 'rebase'` baseline closes its gaps (Y-gap −0.07 %, u-gap +0.06 pp at Q40).
+  - 'hosts' is retired: it parks a recession (u-gap +4.3 pp).
+  - A quarterly vintage update is rehearsed and written down: `dd_twin/QUARTERLY_UPDATE_PROCEDURE.md`, about 7 minutes of machine time
+    for a projection, and the pipeline is now vintage-relative (FC2a).
+- **Impulse responses in all three regimes.** Every arm solves, no magnitude is implausible, no class sign is newly lost, and anticipation
+  works. Permanent supply shocks scale output 1:1 **exactly** in every regime (LR1/LR2), which is the charter's own headline property.
+- **Estimation under R89.**
+  - Adopted where significant: employment (L1), dwelling lag, wage lag.
+  - Kept where not identified: prices, imports, business investment, government, consumption.
+  - Refused on a correctness wall and disclosed: mining, exports.
+
+## 6. What this verdict decides for D.2 (the cutover): NOT TAKEN
+
+`dynare/au_pac.mod` stays the repository's production model. `model_facts.py`, `export_model_object` and Checks G/I/P keep pointing at
+it, and register §3's battery is unchanged. Making the dd-form model the repo's authority while it fails the one property the principal
+insisted on "to small precision" would certify the wrong thing. That is v2's reasoning for not re-freezing, applied to the cutover. The
+cutover package itself is ready (`dd_twin/parity/cutover_package_report.txt`: ALL WALLS PASS; the parity record re-frozen at §1.-607).
+When D0 passes, D.2 is mechanical.
+
+## 7. Deliberately NOT done
+
+- **R99 (re-basing R96's 3× cap on the record's own |dev@T|)** was drafted and withdrawn (R98(b)). Loosening a kill criterion after seeing
+  the result it would rescue is the one move this workflow forbids, delegated or not. It stays a question for the principal.
+- **The RDP programme (RDP1)** is scheduled after D.2 by the workflow, so it is not started. The RDP §11 twin table is regenerated and
+  current (Check TT PASS, §1.-607).
+- **Check W** was re-frozen at the P6 landing (§1.-607), which the ledger row asks for. It is not sealed as a cutover record.
