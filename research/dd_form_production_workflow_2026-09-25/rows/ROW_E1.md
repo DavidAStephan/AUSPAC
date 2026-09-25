@@ -129,3 +129,21 @@ times and were restored. Battery L146A was stopped in its LR leg, unscored.
 - **Reach:** non-resource exports, and through them GDP, the external balance and NFA on every arm that moves foreign demand, the exchange
   rate or farm capacity. The mini adds **eps_wdr_perm** (permanent world demand) to its four default arms, because it is the LR arm that moves X directly. (Corrected before the build: eps_tot_perm is not an LR-probe arm.)
 - **Bars:** under R97, any new mini LR FAIL reverts the row. Everything else is read at the P6 battery.
+
+### E1-x RESULT — ⛔ REVERTED on its mini (R97; register §1.-604)
+Build 38d3c75c3fb8: EC **0.0885 (t 2.57)**, lag **−0.272 (t −3.02)**, both adopted by rule. The mini gave 287 PASS / **1 FAIL**:
+**LR3 eps_s HY AU_NFA_GDP**, req 0 ± 0.05, T100/160/200 −0.128 / −0.122 / **−0.074** against the record's −0.139 / −0.063 / −0.034. That is
+not R75-CONVERGING (|d200| > 0.5·|d100|), and eps_s is outside R96's family arms, so it is a new D0 kill.
+**Measured cause** (`evidence/e1x_reverted_mini/`): with the slower export EC, exports take about 7.5 q to close their gap instead of about
+1.5 q. On the FX shock the cumulated external flow cum_B_ROW is **+1.63 against +0.56**, and AU_X at T100 is −0.0075 against −0.0012. The
+larger accumulated position then decays at the NFA's own slow rate. All other eps_s HY rows PASS.
+**Not done:** eps_s is not added to R96, and the EC is not re-imposed at a value chosen to pass. The estimate is significant, so this goes to
+the principal together with E1-ibm (§1.-602). Both are the same class: a significant slower speed that the T = 200 LR walls cannot absorb.
+
+### E1-w — pre-registration (written before the build)
+- **Change** (`tools/apply_E1w.py`, `blocks/wages.m`, 5 anchors): OLS of the wage lag in the equation's form under dynamic homogeneity
+  (anchor = prod = 1 − lag). λ_rw_lvl is **closed** and held, as are κ_w, the rw-gap and the spill legs. Adopted iff |t| ≥ 1.96.
+  Instrument preview: 0.531 (t 6.16) against 0.4979.
+- **Reach:** wage inflation, and through it every nominal and labour object on every arm. The mini's four default arms include LR4
+  eps_pibar_perm (the nominal wall) and LR2 eps_eff_bar (the productivity pass-through the homogeneity leg carries).
+- **Bars (R97):** any new mini LR FAIL reverts the row. Everything else is read at the P6 battery.
