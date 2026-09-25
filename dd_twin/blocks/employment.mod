@@ -60,7 +60,7 @@
 
 @#define pac_params = ["au_beta_discount_n", "au_ecm_pac_n", "au_n_pac_L1", "au_n_dy"]
 // P60 (R3): production's further host lags and its gap leg — PORTED, set by employment.m, not in pac_params
-// (nls holds them fixed). au_n_dy stays declared and is RETIRED at 0: production has no GDP-growth leg.
+// (nls holds them fixed). au_n_dy was RETIRED at 0 on a parity ground until ROW L1 (register 1.-588): now estimated (employment.m).
 @#define pac_vals   = [0.98, 0.20, 0.10, 0.20]
 
 eparams_n = struct();

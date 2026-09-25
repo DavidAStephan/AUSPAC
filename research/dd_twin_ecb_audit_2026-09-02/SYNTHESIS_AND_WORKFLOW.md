@@ -1330,3 +1330,9 @@ forward regimes' standing slow modes (N2.2m's NFA/FX mode; N2.2's capital/invest
 both reverted, options recorded for the principal. X4 (= 5.5) closed by measurement: the term-premium port landed at row 7.6
 (L50A). New row **X4b** (Phase P2): the term-premium transmission — the twin's eps_tp CPI y/y is wrong-signed in every regime and
 its real legs are 5-13x the class. Sequencing taken provisionally: Phase P4 (N2.2k first) before P1-P3 are re-tried.
+
+## ADDENDUM A47 (2026-09-25) — R96 TAKEN; F1 AND L1 LANDED (register §1.-591..-593)
+The principal took the family pin (R96): LR3 siblings of the N2.2k slow-mode family are disclosed and pinned, not killed, within
+3x tol. F1 landed on L139A (eps_g imports sign regained in R0/HY) and L1 on L140A (R89 estimates). L1 did not fix the Okun
+over-response (eps_g unemployment worse on impact); new row **L1b** decomposes the employment -> u-gap mapping. Model of record
+5c9fa636ec65.

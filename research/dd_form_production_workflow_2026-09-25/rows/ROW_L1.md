@@ -91,3 +91,25 @@ MCE sibling of `LR3/eps_pibar_au/HY/AU_IG`, which R83 pinned OPEN (owner N2.2); 
 calibration fresh, every guard PASS.
 **For the principal:** (a) extend R83's pin to the slow-mode family's MCE/R0 AU_IG siblings and land L1 — it is R89 applied as
 written, both estimates significant; or (b) Phase P4 first.
+
+---
+## 8. LANDED ON L140A UNDER R96, ON TOP OF F1 — AND ITS OWN AIM (B1) IS NOT MET (register §1.-593)
+Re-applied unchanged on the F1 record (3ba583e66d3c): the conditional NLS reproduced L1 0.5372 (t 4.56) and dy 0.6028 (t 3.77);
+pilot ALL PASS (model 5c9fa636ec65); calibration YUP −0.00728, NADD −0.00768; mini 288/0/0. **L140A** (15:14 → 15:49): **NO KILL**.
+D0 29 open, the one new row is the L138A row as an R96 family disclosure (MCE eps_pibar_au AU_IG −0.0172, 1.72× tol). D1, D2′,
+D4 anticipation and D5 PASS; D3 REGAINED MCE eps_tp/CPI; D2 17/21/16 (MCE +1).
+**Cell by cell against L139A** (`evidence/L140A_ct_diff_vs_L139A.txt`):
+- **B1 FAILS, and worse.** eps_g unemployment R0 −0.556 → −0.634, MCE −0.305 → −0.592 (INSIDE → OUTSIDE), HY −0.522 → −0.629, all
+  now peaking at Q2. The significant GDP-growth leg makes employment move with the GDP impulse on impact.
+- B2: eps_i unemployment R0 −0.023, HY −0.032 (toward the band, still outside). eps_s unemployment R0 0.634 → 0.488 and
+  HY 0.622 → 0.481, toward the class point 0.353; MCE 0.313 → 0.484, away from it.
+- B3: GDP cells move ≤ 0.023 (PASS). Also: MCE eps_s business investment +1.73 → −1.64, back INSIDE; eps_c unemployment larger on
+  impact (MCE −0.21 → −0.43).
+**Verdict: LANDED under R89** (both estimates significant; a significant estimate is never overridden; no kill clause fired).
+**What it teaches** `[inferred]`: the Okun over-response is **not** in the employment host's speeds. The data-estimated host
+reacts FASTER. The object moves to the employment → unemployment-gap mapping (`AU_U_GAP = 100·(au_phi_lfp·AU_LFP_GAP −
+AU_N_LEVEL)`, the participation response `au_alpha_lfp_u`, and the market-employment share of total employment). A new row (L1b)
+should decompose that first.
+**Hand acts:** lr and three-regime re-pins; README §6.2 −1.8426 / −0.4521 and parity-1 101.86 %; Check B `n_nm` re-based on L140A
+(the comparator is production's h at production's coefficients; R89 moved the twin's); Check T SCOPED verdict (a code comment quoting
+the retired parity ground); Check X `S4:au_n_dy` entry retired; regime table; parity record re-frozen; sector probe. Every guard PASS.
