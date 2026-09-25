@@ -1,0 +1,25 @@
+n22_kacc_fit | 2026-09-26 07:28:18 | model 16dac6acf25290bd50538a4e0c38b6476d681f0d | res_AU_IB_NM on AU_Q_GAP(-1), 1997Q3..2025Q4, T = 114 | live kacc 0.0500
+
+-- NO CONSTANT (the host's own form)
+  d_kacc      -0.08036  se  0.01213  t  -6.62
+  implied kacc -0.0304; SSR ratio 0.8289
+
+-- WITH A CONSTANT (variant)
+  constant    +0.00554  se  0.00467  t  +1.19
+  d_kacc      -0.09311  se  0.01662  t  -5.60
+  implied kacc -0.0431; SSR ratio 0.8219
+
+AU_Q_GAP(-1) on history: first -0.4503 last +0.2657, linear trend +0.00173 per q, sd 0.2116; detrended sd 0.2037
+
+-- WITH CONSTANT + LINEAR TREND
+  constant                                +0.00982  se  0.00721  t  +1.36
+  trend                                   -0.00008  se  0.00010  t  -0.81
+  d_kacc                                  -0.08952  se  0.01741  t  -5.14
+  implied kacc -0.0395
+
+-- DETRENDED GAP, no constant
+  d_kacc on the linearly DETRENDED gap    -0.08952  se  0.01917  t  -4.67
+  implied kacc -0.0395
+
+READ: |t| >= 1.96 on a deviation = the live speed is REJECTED on the twin history (a candidate for the post-pilot stage); otherwise it stands.
+DONE
