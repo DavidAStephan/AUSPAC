@@ -1315,3 +1315,11 @@ The principal took the recommendation. The mining cash flow stays production's c
 ## ADDENDUM A44 (2026-09-25) — THE WORKFLOW TO PRODUCTION (register §1.-578; rulings R88–R95, §1.-579)
 `research/dd_form_production_workflow_2026-09-25/WORKFLOW_TO_PRODUCTION_2026-09-25.md` supersedes `WORKFLOW_TO_DECLARATION_2026-09-19.md` for sequencing from L135A: the exact tier and the feature port are landed; what remains is the class ballpark (13 wrong-signed cells, three IRF clusters), the LR3 slow mode, aggregation, estimation and declaration. Named here so Check O S1 resolves the new ids: **P0.1 P0.2 P0.3 P0.4 P0.5 P0.6 · F1 F2 F3 F4 · X1 X2 X3 X4 X5 · L1 L3 · N2.2k N2.2l N2.2m · MI7b TD1 R86p · E1.0 · FC1 FC2 RDP1.** Rows N0.3, N1.6e, E.1, E.2, E.3, D.1, D.2, 11.19, 11.21, 3.6, 5.5, N2.2, MI7, N1.14, IG1, CPI1 and 8.1 are executed through them.
 
+
+## ADDENDUM A45 (2026-09-25) — PHASE P0 COMPLETE ON L136A (register §1.-580..-586)
+P0.1 (= N0.3) retired the production-parity object (sealed last run: `dd_twin/parity/retired_parity_L135A/`); P0.2 closed IG1, CPI1,
+8.1 and N1.14 by measurement; P0.3 (= N1.6e) landed by citation on L135A (the code had run since L109A); P0.4 (= E.2) landed class
+bands v3 (13 R93 sign rows; a new twin-own finding: eps_eff_bar CPI y/y is biphasic, +0.11..+0.13 @Q6 against the class's
+disinflation); P0.5 built R88 (D2 = 16/21/15 of 40, D2c deleted); P0.6's decomposition re-aimed Phase P1: the eps_g "wrong signs"
+are the late lobe of a 28.7-q cycle from the G host's own complex roots (production's rho_g 0.85 momentum, data-rejected), the FX
+channel is flat. L136A: NO KILL, every guard PASS. Next: row F1 (`au_g_pac_L1` 0.85 -> 0), pre-registered in `rows/ROW_F1.md`.
