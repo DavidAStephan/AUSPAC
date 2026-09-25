@@ -1,0 +1,86 @@
+diff --git a/dd_twin/blocks/employment.m b/dd_twin/blocks/employment.m
+index 23f48ee9..9ecf2f64 100644
+--- a/dd_twin/blocks/employment.m
++++ b/dd_twin/blocks/employment.m
+@@ -192,7 +192,24 @@
+ 
+ % ---- the NATIVE fit, captured BEFORE the port overwrites it (comparator only) ----------
+ nat_ec_n = pval('au_ecm_pac_n'); nat_L1_n = pval('au_n_pac_L1'); nat_dy_n = pval('au_n_dy');
+-port_n_host = struct('au_ecm_pac_n', pprod('b0_n'), 'au_n_pac_L1', pprod('b1_n'), 'au_n_dy', 0);
++
++% ---- ROW L1 (register 1.-588): R89 (R-CUT lifted for the dd-form model). The EC speed stays production's b0_n -- its native estimate is
++% not significant at 5 % -- and the host's lag and GDP-growth legs are RE-ESTIMATED CONDITIONAL on it (the unconstrained pair was
++% fitted jointly with a 0.055 EC speed and is not coherent with b0_n). Each is adopted iff |t| >= 1.96, else its imposed value.
++global oo_
++set_param_value('au_ecm_pac_n', pprod('b0_n'));
++eparams_c = rmfield(eparams_n, 'au_ecm_pac_n');
++pac.update.expectation('pac_n');
++pac.estimate.nls('AU_EMP_PAC', eparams_c, dbase, rangePAC, 'annealing');
++cnd_nm = oo_.pac.pac_n.parnames; cnd_b = oo_.pac.pac_n.estimator; cnd_t = oo_.pac.pac_n.student;
++cL1 = cnd_b(strcmp(cnd_nm, 'au_n_pac_L1')); tL1 = cnd_t(strcmp(cnd_nm, 'au_n_pac_L1'));
++cdy = cnd_b(strcmp(cnd_nm, 'au_n_dy'));     tdy = cnd_t(strcmp(cnd_nm, 'au_n_dy'));
++assert(isscalar(cL1) && isscalar(cdy) && isfinite(tL1) && isfinite(tdy), 'employment ROW L1: the conditional NLS did not return both legs');
++L1_live = pprod('b1_n'); L1_tag = sprintf('b1_n, ported (ROW L1: conditional NLS %+.4f, t %.2f < 1.96)', cL1, tL1);
++if abs(tL1) >= 1.96, L1_live = cL1; L1_tag = sprintf('ESTIMATED (ROW L1, R89: NLS conditional on the fixed EC speed, t %.2f)', tL1); end
++dy_live = 0; dy_tag = sprintf('IMPOSED 0 (ROW L1: conditional NLS %+.4f, t %.2f < 1.96)', cdy, tdy);
++if abs(tdy) >= 1.96, dy_live = cdy; dy_tag = sprintf('ESTIMATED (ROW L1, R89: NLS conditional on the fixed EC speed, t %.2f)', tdy); end
++port_n_host = struct('au_ecm_pac_n', pprod('b0_n'), 'au_n_pac_L1', L1_live, 'au_n_dy', dy_live);   % ROW L1 (register 1.-588)
+ for fn = fieldnames(port_n_host)', set_param_value(fn{1}, port_n_host.(fn{1})); end
+ % ⚠⚠⚠ RE-MINT AT THE PORTED SPEEDS (§1.-143(5)): h and the GN correction are functions of the
+ % host's own EC and lag coefficients; nls left them at the native fit.
+@@ -201,8 +218,8 @@
+ % expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
+ r1_probe = r1_native('employment', {'au_ecm_pac_n', nat_ec_n; 'au_n_pac_L1', nat_L1_n; 'au_n_dy', nat_dy_n});
+ pac.update.expectation('pac_n');
+-port_ok = abs(pval('au_ecm_pac_n') - pprod('b0_n')) < 1e-12 && abs(pval('au_n_pac_L1') - pprod('b1_n')) < 1e-12 ...
+-       && pval('au_n_dy') == 0 && abs(pval('au_n_ygap_sr') - port_n_pre.au_n_ygap_sr) < 1e-12 ...
++port_ok = abs(pval('au_ecm_pac_n') - pprod('b0_n')) < 1e-12 && abs(pval('au_n_pac_L1') - L1_live) < 1e-12 ...
++       && abs(pval('au_n_dy') - dy_live) < 1e-12 && abs(pval('au_n_ygap_sr') - port_n_pre.au_n_ygap_sr) < 1e-12 ...
+        && abs(pval('au_n_hat_rho') - pprod('rho_n_aux')) < 1e-12 ...
+        && abs(pval('au_n_hat_y')   - pprod('a_n_y'))     < 1e-12 ...
+        && abs(pval('au_n_hat_pop') - pprod('a_n_pop'))   < 1e-12 ...
+@@ -243,7 +260,7 @@
+ fprintf(fid, '  several sessions while this paragraph said otherwise.\n\n');
+ fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P60 under R3) ====\n');
+ fprintf(fid, '  %-24s = %+.10f   <- b0_n\n', 'au_ecm_pac_n', pval('au_ecm_pac_n'));
+-fprintf(fid, '  %-24s = %+.10f   <- b1_n\n', 'au_n_pac_L1', pval('au_n_pac_L1'));
++fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_n_pac_L1', pval('au_n_pac_L1'), L1_tag);   % ROW L1 (register 1.-588)
+ fprintf(fid, '  %-24s = %+.10f   <- b2_n (second lag, separate regressor)\n', 'au_n_pac_L2', pval('au_n_pac_L2'));
+ fprintf(fid, '  %-24s = %+.10f   <- b3_n (third lag; b4_n = 0 asserted)\n', 'au_n_pac_L3', pval('au_n_pac_L3'));
+ fprintf(fid, '  %-24s = %+.10f   <- b5_n / w_qn_nm on AU_Y_GAP (both fraction; aggregate->non-mining)\n', 'au_n_ygap_sr', pval('au_n_ygap_sr'));
+@@ -261,8 +278,8 @@
+ fprintf(fid, '  ⚠ AU_DPOP_BAR is diff(AU_POP_L) = ACTUAL population growth; production''s dln_pop_bar is a TREND.\n');
+ fprintf(fid, '       Inherited substitution (build_dbase.m:403-405, dwelling.mod:213), restated not silently reused.\n');
+ fprintf(fid, '       std(AU_DPOP_BAR) = %.3e (KILL-3 floor 1e-5)\n', std(dbase.AU_DPOP_BAR.data(isfinite(dbase.AU_DPOP_BAR.data))));
+-fprintf(fid, '  %-24s = %+.10f   <- RETIRED: production has no GDP-growth host leg\n', 'au_n_dy', pval('au_n_dy'));
+-fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
++fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_n_dy', pval('au_n_dy'), dy_tag);   % ROW L1 (register 1.-588) (the parity ground 'production has no GDP-growth leg' is retired)
++fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; L1 and dy per ROW L1) : %s\n', string(port_ok));
+ if r1_probe
+     fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
+                   '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...
+@@ -270,8 +287,9 @@
+ end
+ fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
+ fprintf(fid, '  au_ecm_pac_n  native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_n, pval('au_ecm_pac_n'), pval('au_ecm_pac_n')/nat_ec_n);
+-fprintf(fid, '  au_n_pac_L1   native %+.10f   ported %+.10f\n', nat_L1_n, pval('au_n_pac_L1'));
+-fprintf(fid, '  au_n_dy       native %+.10f   retired 0\n', nat_dy_n);
++fprintf(fid, '  au_n_pac_L1   native %+.10f   live %+.10f\n', nat_L1_n, pval('au_n_pac_L1'));   % ROW L1 (register 1.-588): the live value is no longer the port
++fprintf(fid, '  au_n_dy       native %+.10f   live %+.10f\n', nat_dy_n, pval('au_n_dy'));
++fprintf(fid, 'CONDITIONAL NLS (ROW L1) -- the EC speed held at b0_n %.4f: au_n_pac_L1 %+.6f (t %.2f), au_n_dy %+.6f (t %.2f)\n', pprod('b0_n'), cL1, tL1, cdy, tdy);
+ fprintf(fid, 'NOT PORTED, S-3, sized: rho_n_aux %+.4f (target AR; LR gap response 1/(1-rho) = %.2fx impact — the pQ\n', pprod('rho_n_aux'), 1/(1-pprod('rho_n_aux')));
+ fprintf(fid, '  S-3(a) class) -- ⭑ rho_n_aux and a_n_pop are NOW PORTED (M3 STAGE A); the §1.-99 KILL is VOID:\n');
+ fprintf(fid, '  it regressed a NON-demeaned population series and got rho 0.9863, and b0_n is imposed post-NLS.\n');
+diff --git a/dd_twin/blocks/employment.mod b/dd_twin/blocks/employment.mod
+index 39e1c43d..91c6730d 100644
+--- a/dd_twin/blocks/employment.mod
++++ b/dd_twin/blocks/employment.mod
+@@ -60,7 +60,7 @@
+ 
+ @#define pac_params = ["au_beta_discount_n", "au_ecm_pac_n", "au_n_pac_L1", "au_n_dy"]
+ // P60 (R3): production's further host lags and its gap leg — PORTED, set by employment.m, not in pac_params
+-// (nls holds them fixed). au_n_dy stays declared and is RETIRED at 0: production has no GDP-growth leg.
++// (nls holds them fixed). au_n_dy was RETIRED at 0 on a parity ground until ROW L1 (register 1.-588): now estimated (employment.m).
+ @#define pac_vals   = [0.98, 0.20, 0.10, 0.20]
+ 
+ eparams_n = struct();

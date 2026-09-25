@@ -1,0 +1,178 @@
+==== CHECK B -- belief-layer fidelity: the twin's EFFECTIVE h vs production's FROZEN LITERALS ====
+     production dynare/au_pac.mod (READ-ONLY) | twin dd_twin/model/consumption_joint.mod
+     A LOADING IS NOT A VARIANCE CONTRIBUTION (Check J's limit). Sign is the robust reading.
+
+     RESYNC (register §1.-176, ruling (a)): 6 block(s) validated < 1e-12
+
+--- h_pac_c_*  (consumption; twin host AU_HH_COR) ---
+    comparator: frozen h read at au_pac.mod:2127
+    twin state        production           twin EFF  production h    ratio  verdict
+    AUX_DIFF_10       (twin-only)          0.021907                         EXTRA
+    AU_DPCOM          dln_pcom             0.000004      0.000003     1.27  below-floor
+    AU_G_GAP          g_gap                0.001032      0.000806     1.28  ok
+    AU_I_GAP          i_gap               -0.001944     -0.002021     0.96  ok
+    AU_I_GAP_LAG      i_gap_lag            0.000000      0.000000      n/a  below-floor
+    AU_PIBAR          pibar_au            -0.000045     -0.000035     1.29  below-floor
+    AU_PI_GAP         pi_au_gap            0.000167      0.000629     0.27  scale
+    AU_PI_M           pi_m                 0.000015      0.000012     1.27  below-floor
+    AU_QM_GAP         q_m_gap              0.003902      0.003059     1.28  ok
+    AU_S_GAP          s_gap                0.000354      0.000277     1.28  ok
+    AU_S_GAP_LAG      s_gap_lag           -0.000638     -0.000499     1.28  ok
+    AU_TAU_PAYG_GAP   tau_PAYG_gap        -0.034239     -0.037216     0.92  ok
+    AU_U_GAP          u_gap                0.000272      0.000199     1.37  ok
+    AU_YHAT_DW_GAP    yhat_dw_gap          0.005974      0.004674     1.28  ok
+    AU_YHAT_NM        yhat_nm              0.020857      0.016344     1.28  ok
+    AU_YHAT_NMK_GAP   yhat_nmk_gap         0.003696      0.002904     1.27  ok
+    AU_YHAT_US        yhat_us              0.001382      0.001079     1.28  ok
+    AU_YH_RATIO       yh_ratio_hat         0.088532      0.112966     0.78  ok
+    STATES PRESENT 100.0% of production's |h|  |  ** REPRODUCED 99.6% ** (right sign AND within 2x)  |  SIGN 13/13 (100%)
+
+--- h_pac_ib_nm_*  (business investment; twin host AU_IB_NM)   ⚖ DORMANT, RESYNCED -- ratcheted separately, NOT in MEAN(LIVE) ---
+    comparator: regenerated at LIVE coefficients -- IDENTICAL to the satellite, resync is a NO-OP | validate 8.3e-17
+    twin state        production           twin EFF  production h    ratio  verdict
+    AUX_DIFF_10       (twin-only)          0.014515                         EXTRA
+    AU_DPCOM          dln_pcom            -0.000001     -0.000001     1.19  below-floor
+    AU_G_GAP          g_gap                0.000171      0.000615     0.28  scale
+    AU_IB_NM_HAT      ib_hat               0.022878      0.023658     0.97  ok
+    AU_I_GAP          i_gap               -0.007102     -0.007600     0.93  ok
+    AU_I_GAP_LAG      i_gap_lag            0.000000      0.000000      n/a  below-floor
+    AU_PIBAR          pibar_au             0.000015      0.000009     1.54  below-floor
+    AU_PI_GAP         pi_au_gap           -0.000216     -0.000203     1.06  ok
+    AU_PI_M           pi_m                -0.000004     -0.000004     1.17  below-floor
+    AU_QM_GAP         q_m_gap             -0.000312     -0.000259     1.21  ok
+    AU_RKB_GAP        rKB_hat             -0.006425     -0.006781     0.95  ok
+    AU_S_GAP          s_gap               -0.000091     -0.000089     1.02  below-floor
+    AU_S_GAP_LAG      s_gap_lag            0.000187      0.000146     1.28  ok
+    AU_U_GAP          u_gap                0.075632      0.073545     1.03  ok
+    AU_YHAT_DW_GAP    yhat_dw_gap         -0.000377     -0.000243     1.55  ok
+    AU_YHAT_NM        yhat_nm              0.010376      0.013740     0.76  ok
+    AU_YHAT_NMK_GAP   yhat_nmk_gap        -0.000495     -0.000455     1.09  ok
+    AU_YHAT_US        yhat_us             -0.000500     -0.000297     1.68  ok
+    MISSING 1 production state(s), worth 0.5% of |h|:
+      tau_CIT_gap (0.49%)
+    STATES PRESENT 99.5% of production's |h|  |  ** REPRODUCED 98.9% ** (right sign AND within 2x)  |  SIGN 12/12 (100%)
+
+--- h_pac_ih_*  (housing investment; twin host AU_IH)   ⚖ DORMANT, RESYNCED -- ratcheted separately, NOT in MEAN(LIVE) ---
+    comparator: regenerated at LIVE b0_ih 0.2974->0.5397, b1_ih 0.0609->0.291 | validate 4.7e-17
+    twin state        production           twin EFF  production h    ratio  verdict
+    AUX_DIFF_10       (twin-only)          0.059670                         EXTRA
+    AU_DPCOM          dln_pcom             0.000004      0.000004     1.00  below-floor
+    AU_G_GAP          g_gap                0.001066      0.001066     1.00  ok
+    AU_HD_GAP         (twin-only)          0.000000                         EXTRA
+    AU_IH_HAT         ih_hat               0.329513      0.329513     1.00  ok
+    AU_I_GAP          i_gap               -0.003563     -0.003563     1.00  ok
+    AU_I_GAP_LAG      i_gap_lag            0.000000      0.000000      n/a  below-floor
+    AU_PIBAR          pibar_au            -0.000012     -0.000012     1.01  below-floor
+    AU_PI_GAP         pi_au_gap            0.001860      0.001860     1.00  ok
+    AU_PI_M           pi_m                 0.000016      0.000016     1.00  below-floor
+    AU_QM_GAP         q_m_gap              0.023166      0.023166     1.00  ok
+    AU_S_GAP          s_gap                0.000137      0.000137     1.00  ok
+    AU_S_GAP_LAG      s_gap_lag           -0.000053     -0.000053     1.00  below-floor
+    AU_U_GAP          u_gap                0.001879      0.001879     1.00  ok
+    AU_YHAT_DW_GAP    yhat_dw_gap          0.019682      0.019682     1.00  ok
+    AU_YHAT_NM        yhat_nm              0.122424      0.122424     1.00  ok
+    AU_YHAT_NMK_GAP   yhat_nmk_gap         0.030183      0.030183     1.00  ok
+    AU_YHAT_US        yhat_us              0.001434      0.001434     1.00  ok
+    STATES PRESENT 100.0% of production's |h|  |  ** REPRODUCED 100.0% ** (right sign AND within 2x)  |  SIGN 11/11 (100%)
+
+--- h_pac_n_nm_*  (employment; twin host AU_N_MKT)   ⚖ DORMANT, RESYNCED -- ratcheted separately, NOT in MEAN(LIVE) ---
+    comparator: regenerated at LIVE coefficients -- IDENTICAL to the satellite, resync is a NO-OP | validate 4.7e-17
+    twin state        production           twin EFF  production h    ratio  verdict
+    AUX_DIFF_10       (twin-only)         -0.006947                         EXTRA
+    AU_DPCOM          dln_pcom            -0.000001      0.000000    -7.86  below-floor
+    AU_DPOP_BAR       dln_pop_bar          0.628145      0.588090     1.07  ok
+    AU_G_GAP          g_gap               -0.000056      0.002099    -0.03  SIGN <-- SIGN DISAGREES
+    AU_I_GAP          i_gap                0.000142     -0.000284    -0.50  SIGN <-- SIGN DISAGREES
+    AU_I_GAP_LAG      i_gap_lag            0.000000      0.000000      n/a  below-floor
+    AU_N_HAT          n_hat                0.353451      0.322458     1.10  ok
+    AU_PIBAR          pibar_au             0.000010      0.000001    12.72  below-floor
+    AU_PI_GAP         pi_au_gap            0.000231      0.000317     0.73  ok
+    AU_PI_M           pi_m                -0.000004      0.000001    -4.69  below-floor
+    AU_QM_GAP         q_m_gap             -0.000242      0.000007   -33.79  below-floor
+    AU_S_GAP          s_gap               -0.000304     -0.000028    11.04  below-floor
+    AU_S_GAP_LAG      s_gap_lag            0.000341      0.000047     7.24  below-floor
+    AU_U_GAP          u_gap               -0.002848     -0.000654     4.35  scale
+    AU_YHAT_DW_GAP    yhat_dw_gap         -0.000251     -0.000021    11.77  below-floor
+    AU_YHAT_NM        yhat_nm              0.163342      0.160350     1.02  ok
+    AU_YHAT_NMK_GAP   yhat_nmk_gap        -0.000200      0.000049    -4.11  below-floor
+    AU_YHAT_US        yhat_us             -0.000133      0.000216    -0.61  SIGN <-- SIGN DISAGREES
+    STATES PRESENT 100.0% of production's |h|  |  ** REPRODUCED 99.7% ** (right sign AND within 2x)  |  SIGN 5/8 (62%)
+
+--- h_pac_pQ_nm_*  (VA price; twin host AU_PQ_NM) ---
+    comparator: frozen h read at au_pac.mod:2207
+    host-unit bridge x100 applied (production host PERCENT, twin host FRACTION)
+    twin state        production           twin EFF  production h    ratio  verdict
+    AUX_DIFF_10       (twin-only)          0.000000                         EXTRA
+    AU_DPCOM          dln_pcom             0.000089      0.000089     1.00  below-floor
+    AU_G_GAP          g_gap                0.001922      0.001922     1.00  ok
+    AU_I_GAP          i_gap               -0.006684     -0.006684     1.00  ok
+    AU_I_GAP_LAG      i_gap_lag            0.000000      0.000000      n/a  below-floor
+    AU_PIBAR          pibar_au            -0.000560     -0.000555     1.01  ok
+    AU_PIW_GAP        pi_w_gap             0.053387      0.053387     1.00  ok
+    AU_PI_GAP         pi_au_gap            0.020969      0.020969     1.00  ok
+    AU_PI_M           pi_m                 0.000319      0.000319     1.00  ok
+    AU_PQ_HAT         piQ_hat              0.033248      0.033248     1.00  ok
+    AU_QM_GAP         q_m_gap              0.013488      0.013488     1.00  ok
+    AU_S_GAP          s_gap                0.008485      0.008485     1.00  ok
+    AU_S_GAP_LAG      s_gap_lag           -0.010351     -0.010351     1.00  ok
+    AU_TAU_GST_GAP    tau_GST_gap          0.014476      0.014476     1.00  ok
+    AU_U_GAP          u_gap                0.024956      0.024956     1.00  ok
+    AU_YHAT_DW_GAP    yhat_dw_gap          0.013981      0.013981     1.00  ok
+    AU_YHAT_NM        yhat_nm              0.078815      0.078815     1.00  ok
+    AU_YHAT_NMK_GAP   yhat_nmk_gap         0.015453      0.015453     1.00  ok
+    AU_YHAT_US        yhat_us              0.002084      0.002084     1.00  ok
+    STATES PRESENT 100.0% of production's |h|  |  ** REPRODUCED 100.0% ** (right sign AND within 2x)  |  SIGN 16/16 (100%)
+
+--- h_pac_ib_m_*  (mining investment; twin host AU_IB_M) ---
+    comparator: frozen h read at au_pac.mod:2395
+    twin state        production           twin EFF  production h    ratio  verdict
+    AU_DPCOM          dln_pcom             0.001039      0.001039     1.00  ok
+    AU_IB_M_O         ib_m_hat            -0.126900     -0.126900     1.00  ok
+    AU_PCOM_BAR       pcom_bar             0.001263      0.001263     1.00  ok
+    AU_PCOM_GAP       pcom_gap             0.000812      0.000812     1.00  ok
+    STATES PRESENT 100.0% of production's |h|  |  ** REPRODUCED 100.0% ** (right sign AND within 2x)  |  SIGN 4/4 (100%)
+
+==== SUMMARY ====
+  block       states present   REPRODUCED      sign   missing  comparator
+  c                   100.0%        99.6%     13/13         0  LIVE
+  ib_nm                99.5%        98.9%     12/12         1  DORM-RESYNC
+  ih                  100.0%       100.0%     11/11         0  DORM-RESYNC
+  n_nm                100.0%        99.7%       5/8         0  DORM-RESYNC
+  pQ_nm               100.0%       100.0%     16/16         0  LIVE
+  ib_m                100.0%       100.0%       4/4         0  LIVE
+  MEAN(LIVE)          100.0%        99.9%     33/33         0  <== THE FIDELITY NUMBER
+  MEAN(RESYNC)           99.8%        99.5%     28/31         1  <== the DORMANT three, ratcheted separately
+  (all six)            99.9%        99.7%                      memo only -- NOT the acceptance number
+  ⚖ 3 block(s) DORMANT-RESYNCED (ib_nm, ih, n_nm): the comparator is
+     production's OWN h REGENERATED at production's LIVE PAC coefficients
+     (dd_twin/aux/regen_prod_h.py, validated < 1e-12 against the frozen literals).
+     ⚠ STILL DORMANT: REGIME=0 runs the analytical kappa_pac_* form, so a perfect
+     score here is NOT evidence that production's live expectation is reproduced.
+     They are RATCHETED (they now have an arithmetically correct acceptance test)
+     but are NEVER averaged into MEAN(LIVE), which stays the headline fidelity number.
+  ** REPRODUCED is the fidelity number. STATES PRESENT is not -- mining is 97.6% present
+     and 0.0% reproduced, because it carries the state with a loading of exactly zero.
+
+==== ADJUDICATED (belief_fidelity_verdicts.txt) -- EXPECTED, never suppressed ====
+  none
+
+==== RATCHET (belief_fidelity_pin.txt) ====
+  c          reproduced 83.30% -> 99.63%   sign 6/6 -> 13/13
+  ib_nm      reproduced 98.83% -> 98.95%   sign 11/11 -> 12/12   [DORMANT-RESYNC: ratcheted, not in MEAN(LIVE)]
+  ih         reproduced 99.96% -> 99.98%   sign 10/10 -> 11/11   [DORMANT-RESYNC: ratcheted, not in MEAN(LIVE)]
+  pQ_nm      reproduced 88.55% -> 99.97%   sign 11/11 -> 16/16
+  ib_m       reproduced 100.00% -> 100.00%   sign 4/4 -> 4/4
+
+==== NEGATIVE CONTROLS (each must behave as stated) ====
+  NC1 a bogus host name is not found                       : True
+  NC2 a real host name IS found, with components           : True
+  NC3 a bogus component yields no loadings                 : True
+  NC4 a resync that FAILED validation is refused, not used : True
+  NC5 a missing resync file leaves the blocks DORMANT      : True
+  NC6 a below-floor state with NO verdicts row still counts : True
+  NC7 an ABOVE-floor state is NOT excused, even if EXPECTED : True
+
+  X n_nm: REPRODUCED weight FELL 99.99% -> 99.68%
+  X n_nm: right-signed states FELL 8 -> 5
+
+CHECK B: FAIL (2 finding(s))

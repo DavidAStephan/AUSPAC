@@ -422,7 +422,7 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 ## Phase P3 — the labour cluster
 | id | stage | status | battery | register | date | note |
 |---|---|---|---|---|---|---|
-| L1 | the Okun over-response (u-rate on eps_i 0.63 vs class 0.35; on eps_g 0.57 vs 0.19..0.44 with GDP inside): the employment host gap weight / speed ESTIMATED under R89 | OPEN |  | §1.-578, §1.-579 | 2026-09-25 | eps_i and eps_g unemployment inside in >= 2 regimes; GDP cells unchanged; no D0 loss |
+| L1 | the Okun over-response (u-rate on eps_i 0.63 vs class 0.35; on eps_g 0.57 vs 0.19..0.44 with GDP inside): the employment host gap weight / speed ESTIMATED under R89 | REVERTED | L138A | §1.-588 | 2026-09-25 | R89: EC imposed 0.5034 (native t 1.85); L1 0.537 (t 4.56) and dy 0.603 (t 3.77, formerly RETIRED on a parity ground) re-estimated conditional and adopted; mini 288/0/0. L138A D0 KILL, 1 row: LR3/eps_pibar_au/MCE/AU_IG -0.01686 -> -0.01650 (terminal IMPROVED) but R75's halving ratio 0.496 -> 0.519. REVERTED, patch evidence/l1_reverted_L138A/. FOR THE PRINCIPAL: extend R83 to the MCE/R0 siblings and land, or P4 first. rows/ROW_L1.md s7 |
 | L3 | EMP1-prime: the no-shock u-gap hump (+0.87 pp @Q3) re-measured after L1; if it persists, the launch real-wage state re-tried on the new labour block | OPEN |  | §1.-562, §1.-578 | 2026-09-25 | hump < 0.5 pp or disclosed with mechanism |
 
 ## Phase P4 — LR3: the slow forward-regime mode (executes N2.2; exit = D0 PASS)

@@ -59,3 +59,35 @@ LR1/LR2/LR3(eps_s)/LR4, and the full battery covers the rest.
 
 ## 6. Kill clauses
 Standard: a NEW D0 row; a LOST D3 sign; any D5 wall; a shrinking row set; an unadjudicated D2′ implausible cell.
+
+---
+## 7. RESULT — built under R89, mini 288/0/0; KILLED ON L138A by ONE D0 row (a knife-edge of R75's ratio); REVERTED (register §1.-588)
+
+**Build** (`tools/apply_L1.py`, 9 anchors). The conditional NLS with the EC speed held at 0.5034 gave **`au_n_pac_L1` 0.5372 (t 4.56)**
+and **`au_n_dy` 0.6028 (t 3.77)**, both significant and both adopted by the rule. Pilot ALL PASS; calibration re-closed (NADD
+−0.00183 → −0.00768; the GDP-growth leg enters the no-shock path); **mini 288 / 0 / 0**.
+**Tier 0 on the built model** (`evidence/l1_t0_built.txt`, R0): eps_g unemployment impact lobe −0.573 → −0.450 @Q3, but its argmax
+is now the late lobe +0.459 @Q19 (the record's own +0.50 @Q21, the G cycle's echo); eps_i unemployment +0.341 → +0.318; rate
++0.408 → +0.383.
+
+**L138A** (launched 12:41; every stamp ≥ launch): **D0 KILL — 1 NEW row**, `LR3/eps_pibar_au/MCE/AU_IG`. D1, D3, D4 anticipation
+and D5 PASS; D2 +0 / +1 / +0; four new beyond-2× cells (eps_g unemployment R0/HY, the late lobe; not implausible); D3's eps_g
+unemployment R0/HY scored R59 IMMATERIAL (lead lobe agrees). Guards B (the employment belief vector, re-minted at the new speeds, no
+longer equals production's frozen h — expected, would need adjudication) and T (one unadjudicated claim candidate) failing, plus U/W/TT/SEC
+as landing hand acts.
+
+**The D0 row, measured** `[stated]`:
+| MCE AU_IG | Q100 | Q160 | Q200 | R75 CONVERGING needs |d200| ≤ 0.5·|d100| |
+|---|---|---|---|---|
+| record | −0.0340 | −0.0299 | **−0.01686** | 0.496 → CONVERGING (accepted) |
+| L1 | −0.0318 | −0.0290 | **−0.01650** | 0.519 → FAIL MOVING |
+The terminal deviation **improved**. The row fails because Q100 improved more, and the halving ratio crossed 0.5. It is the
+MCE sibling of `LR3/eps_pibar_au/HY/AU_IG`, which R83 pinned OPEN (owner N2.2); `R0/AU_IG` is CONVERGING at 0.503 of its Q100.
+
+**Class-table cell by cell** (`evidence/l1_reverted_L138A/L138A_ct_diff_vs_L136A.txt`): eps_g BI −1.77/−1.10/−2.30 →
+−1.66/−1.01/−2.15; eps_g rate −0.02..−0.03 (MCE leaves its band at +0.210); eps_i unemployment R0 −0.023, HY −0.032; eps_i GDP ≤ 0.02.
+
+**Verdict: REVERTED** (a new D0 row kills). Patch at `evidence/l1_reverted_L138A/l1.patch`. Record restored: 12468d041339, pilot PASS,
+calibration fresh, every guard PASS.
+**For the principal:** (a) extend R83's pin to the slow-mode family's MCE/R0 AU_IG siblings and land L1 — it is R89 applied as
+written, both estimates significant; or (b) Phase P4 first.
