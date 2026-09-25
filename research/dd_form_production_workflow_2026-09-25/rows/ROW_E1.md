@@ -127,5 +127,5 @@ times and were restored. Battery L146A was stopped in its LR leg, unscored.
   with the foreign-demand, FX and farm legs held live. The two-step applies if exactly one speed is significant, and each is adopted iff
   |t| ≥ 1.96. Instrument preview: EC 0.0887 (t 2.56) against 0.3749, and lag −0.282 (t −3.12) against 0.0979.
 - **Reach:** non-resource exports, and through them GDP, the external balance and NFA on every arm that moves foreign demand, the exchange
-  rate or farm capacity. The mini adds **eps_tot_perm** to its four default arms, because it moves X through the farm and RER legs.
+  rate or farm capacity. The mini adds **eps_wdr_perm** (permanent world demand) to its four default arms, because it is the LR arm that moves X directly. (Corrected before the build: eps_tot_perm is not an LR-probe arm.)
 - **Bars:** under R97, any new mini LR FAIL reverts the row. Everything else is read at the P6 battery.
