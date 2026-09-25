@@ -1311,3 +1311,7 @@ Household property income is the ABS flow (5206 A2302916W) on history and distri
 
 ## ADDENDUM A43 (2026-09-25) — R87: IG7b CLOSED NEGATIVE; THE IG7 PHASE CLOSED (register §1.-577)
 The principal took the recommendation. The mining cash flow stays production's commodity-only proxy: three GOS-based specifications each opened a monetary channel into mining investment whose MCE expectation fails the correctness wall W2, and a wall is not pinned to admit a feature. The coverage row's PORT is final. The IG7 phase ends with labour income (IG7a) and property income (IG7c2) on ABS flows, the mining VA deflator nominally homogeneous (PM0), and the consumption income tilts at their imposed family values (IG7e: nothing significant). No model change; the mini was run on the model of record.
+
+## ADDENDUM A44 (2026-09-25) — THE WORKFLOW TO PRODUCTION (register §1.-578; rulings R88–R95, §1.-579)
+`research/dd_form_production_workflow_2026-09-25/WORKFLOW_TO_PRODUCTION_2026-09-25.md` supersedes `WORKFLOW_TO_DECLARATION_2026-09-19.md` for sequencing from L135A: the exact tier and the feature port are landed; what remains is the class ballpark (13 wrong-signed cells, three IRF clusters), the LR3 slow mode, aggregation, estimation and declaration. Named here so Check O S1 resolves the new ids: **P0.1 P0.2 P0.3 P0.4 P0.5 P0.6 · F1 F2 F3 F4 · X1 X2 X3 X4 X5 · L1 L3 · N2.2k N2.2l N2.2m · MI7b TD1 R86p · E1.0 · FC1 FC2 RDP1.** Rows N0.3, N1.6e, E.1, E.2, E.3, D.1, D.2, 11.19, 11.21, 3.6, 5.5, N2.2, MI7, N1.14, IG1, CPI1 and 8.1 are executed through them.
+

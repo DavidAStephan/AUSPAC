@@ -595,3 +595,28 @@ PRINCIPAL RULING, 2026-09-24: "implement as you recommend", on the recommendatio
   The Q1–40 extremum is still printed on every run (the "R85 disclosure" line), so a sign change there stays visible.
 - ⛔ **This is a re-read of a correctness wall after a result, taken by the principal, not by the session.** It may not be cited to
   re-window any other wall.
+
+# v21 — 2026-09-25, R88 + R93 + R94: THE WORKFLOW-TO-PRODUCTION RULINGS THAT CHANGE SCORING (register §1.-579) — PROVISIONAL, taken under the principal's delegation "make the rulings for me"
+
+## R88 — D2 is scored on ALL banded cells; R64's INHERITED exclusion (D2c) is RETIRED
+- The charter (§1.-452) retired production as the benchmark. A cell production also misses on the same side is therefore the twin's
+  to fix, and it stays in D2's denominator. `check_three_regime.py` prints ONE inside count per regime (all banded cells), the
+  production column beside each cell as a COMPARATOR, and the INHERITED / TWIN-OWN cause labels as disclosure only.
+- The ratchet re-bases on L135A: **16 / 21 / 15 of 40** (R0 / MCE / HY). A fall is disclosed and adjudicated in the landing verdict, as
+  now; it is not a kill. The eight two-edge pins stand.
+- ⛔ This does NOT make the 80 % count an exit test again (the charter retired it, v6). Exit is charter §13: D0, D2′, D3, D4, D5.
+- Build: row P0.5 (a guard change, no model change; the scoreboard's own control — the R64 branch must be REMOVED, not bypassed).
+
+## R93 — the class-band set: v2's five shocks are the exit set; v3 adds rows as DISCLOSURE-first
+- New band rows (the LR arms' transitions, eps_c, eps_tp, the eps_i 10-y leg) enter `class_bands.txt` v3 with `[vec]/[read]/[stated]`
+  provenance, NA where the class publishes nothing. **A new row is DISCLOSURE for its first landing battery** — pinned at the control's
+  value, so a bar the control already fails or already passes is seen before it can kill — and only then may clause 3′ read its SIGN.
+- Build: row P0.4.
+
+## R94 — D4's HY-bracket clause stays a DISCLOSURE
+- The class is split on the regime ordering (FR-BDF 2019/2026 amplify toward HY; ECB-(RE)BASE damps). Making the bracket a wall would
+  choose a family; the charter chooses none. The anticipation clauses (E3a/E3c) remain walls.
+
+(R89 R-CUT lifted for the dd-form model · R90 MI7b · R91 θ_dem reopened in P5 · R92 N1.14 closed by measurement · R95 the forecast
+residual carry are recorded in register §1.-579; none changes a scoring rule, so none is carried here.)
+

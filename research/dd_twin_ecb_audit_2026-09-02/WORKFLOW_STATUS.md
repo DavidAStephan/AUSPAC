@@ -389,3 +389,64 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 |---|---|---|---|---|---|---|
 | D.1 | PRODUCTION_READY_DECLARATION_v3.md from the exit battery token; RDP §11 twin table regenerated; Check W re-frozen | OPEN |  |  |  | workflow §2 |
 | D.2 | the cutover ruling; au_pac.mod banner-marked; model_facts / export_model_object pointed at the dd-form model; forecast mode verified; register §3 rewritten | OPEN |  |  |  | workflow §2 |
+
+## ⭐ PHASES P0–P7 — THE WORKFLOW TO PRODUCTION (2026-09-25; driver research/dd_form_production_workflow_2026-09-25/WORKFLOW_TO_PRODUCTION_2026-09-25.md; state read §1.-578; rulings R88–R95 §1.-579; SYNTHESIS Addendum A44 names the ids). Existing rows N0.3, N1.6e, E.1, E.2, E.3, D.1, D.2, 11.19, 11.21, 3.6, 5.5, N2.2, MI7, N1.14, IG1, CPI1, 8.1 are EXECUTED THROUGH the P-rows below and closed there.
+
+## Phase P0 — instruments and bookkeeping (no model change)
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| P0.1 | executes N0.3: retire the production-parity object (shock battery, equivalence battery, phase attribution, Checks Z and Q) from run_step_fast.sh and the guard sweep; one measured last run against L135A; scripts kept runnable by hand | OPEN |  | §1.-578 | 2026-09-25 | the next battery has no standing guard FAIL and no ABORTED token |
+| P0.2 | close by measurement: IG1 (wedge drift -0.10 pp), CPI1 (LR4 PASS all regimes -- state what is still owed on headline CPI), 8.1 (superseded by N2.1/L106A), N1.14 (R92: the CES leg is the default since R79) | OPEN |  | §1.-578, §1.-579 | 2026-09-25 | four ledger rows RULED with the measurement cited |
+| P0.3 | lands N1.6e (population extrapolated at au_g_pop on the projection; built, measured R0) | OPEN |  | §1.-492 | 2026-09-25 | mini -> full battery; NO KILL |
+| P0.4 | executes E.2 under R93: class bands v3 -- LR-arm transitions, eps_c, eps_tp, the eps_i 10-y leg (11.12); disclosure-first for one battery | OPEN |  | §1.-579 | 2026-09-25 | check_three_regime.py reads them; new rows pinned at the control |
+| P0.5 | implements R88: D2 scored on all banded cells, production a comparator, D2c removed from check_three_regime.py; ratchet re-based on 16/21/15 | OPEN |  | §1.-579 | 2026-09-25 | one inside count per regime; the R64 branch removed, not bypassed |
+| P0.6 | the eps_g decomposition probe (R0, 22 s): GDP components, imports by absorption component, CPI by import-price / domestic / FX leg, the Taylor inputs; class signs beside each leg | OPEN |  | §1.-578 | 2026-09-25 | evidence/eps_g_decomp_L135A.txt on the record |
+
+## Phase P1 — the fiscal cluster (eps_g)
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| F1 | business investment on eps_g (-1.8 vs class +0.58..+1.32): the accelerator vs user-cost legs of the target, weights re-derived from FR-BDF §4 / ECB-MC App. E; FIRST because the import sign follows it (absorption carries G/IG, imports.mod:237-238) | OPEN |  | §1.-578 | 2026-09-25 | eps_g business_investment AGREE+ regained in >= 2 regimes; eps_i cell stays inside |
+| F2 | the CPI leg on eps_g (-0.10/-0.03/-0.08 vs +0.147..+0.445): FX-appreciation import-price route vs the price PAC gap leg, decomposed first | OPEN |  | §1.-578 | 2026-09-25 | eps_g CPI AGREE+ regained in >= 2 regimes; eps_i CPI inside |
+| F3 | executes 3.6: the Taylor input -- scored after L1; if the rate still > 0.28 pp, the rule weights re-derived from the class with the source cited | OPEN |  | §1.-578 | 2026-09-25 | eps_g policy_rate inside +0.22..+0.28 in >= 2 regimes |
+| F4 | imports on eps_g re-measured after F1-F3; if still negative, the w_iad_* import contents (READ from IO) or the FX price elasticity | OPEN |  | §1.-578 | 2026-09-25 | eps_g imports AGREE+ regained R0/HY; eps_i imports inside |
+
+## Phase P2 — the external cluster
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| X1 | executes 11.19: eps_s -> consumption +0.36 (R0/HY) and business investment +2.8 (all): the imported-goods relative price in the consumption deflator and the imported-capital price in the user cost | OPEN |  | §1.-430, §1.-578 | 2026-09-25 | eps_s business investment inside -2.6..+1.7; consumption inside in R0/HY; eps_i user-cost legs unchanged |
+| X2 | executes 11.21: eps_wdr -> business investment OPPOSED (-0.31 vs +0.165..+0.55): the user cost of imported capital under the RER depreciation | OPEN |  | §1.-430, §1.-578 | 2026-09-25 | eps_wdr business investment AGREE+ regained in all regimes |
+| X3 | eps_wdr -> GDP +0.01 at Q200 (class +0.105..+0.21): the fiscal-rule and consumption offsets vs unit export elasticity; may close as a peak-vs-Q200 band reading with source | OPEN |  | §1.-578 | 2026-09-25 | GDP inside or the band re-read as a peak; exports >= +0.34 |
+| X4 | executes 5.5: port the +tp term into AU_I10Y_GAP so res_AU_TP reaches the economy; then the eps_tp class row (P0.4) | OPEN |  | §1.-345, §1.-578 | 2026-09-25 | eps_tp moves GDP/CPI with class signs; D4 anticipation unchanged |
+| X5 | eps_i 10-y impact in HY/MCE (+0.40/+0.31 vs +0.108..+0.275): is the term-premium VAR live in the forward regimes (device C)? | OPEN |  | §1.-578 | 2026-09-25 | i10y inside in >= 2 regimes; E3 declines with k |
+
+## Phase P3 — the labour cluster
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| L1 | the Okun over-response (u-rate on eps_i 0.63 vs class 0.35; on eps_g 0.57 vs 0.19..0.44 with GDP inside): the employment host gap weight / speed ESTIMATED under R89 | OPEN |  | §1.-578, §1.-579 | 2026-09-25 | eps_i and eps_g unemployment inside in >= 2 regimes; GDP cells unchanged; no D0 loss |
+| L3 | EMP1-prime: the no-shock u-gap hump (+0.87 pp @Q3) re-measured after L1; if it persists, the launch real-wage state re-tried on the new labour block | OPEN |  | §1.-562, §1.-578 | 2026-09-25 | hump < 0.5 pp or disclosed with mechanism |
+
+## Phase P4 — LR3: the slow forward-regime mode (executes N2.2; exit = D0 PASS)
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| N2.2k | re-attribute after P1-P3: N2.2a four-switch decomposition re-run; the surviving rows and their leg named | OPEN |  | §1.-474, §1.-578 | 2026-09-25 | evidence file; row set named |
+| N2.2l | the remaining leg shortened in ECB-MC form, one switch per row, pre-registered on the eps_s ratio (R68: it must FALL) | OPEN |  | §1.-578 | 2026-09-25 | Q400/Q200 on eps_s < 0.86; no new D0 row; D3 holds |
+| N2.2m | the LR3/eps_i NFA rows (HY/MCE NFA/GDP +0.13/+0.17): the half-life implied by au_s_nfa vs the class | OPEN |  | §1.-578 | 2026-09-25 | NFA/GDP under the R76 stock-ratio band in all regimes |
+
+## Phase P5 — aggregation and closure
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| MI7b | R90: production theta_E device on the remainder (theta READ 0.1, launch wedge reference); MI7_SCOPE.md P1-P6 | OPEN |  | §1.-524, §1.-579 | 2026-09-25 | supply gaps reach GDP > 60 % by Q8; no non-market Okun incoherence; LR1/LR2 exact; no-shock GDP within 0.1 % of L135A |
+| TD1 | R91: the theta_dem = 0 lock reopened -- the demand gap error-corrects at a class rate so the forecast baseline reads slack | OPEN |  | §1.-428, §1.-579 | 2026-09-25 | demand gap -12 % -> within +-2 % by Q80 on the no-shock path; LR1 holds; eps_i GDP moves < 0.05; D3 holds |
+| R86p | the property-income no-shock level (+6.5 % @Q200) re-measured after MI7b/TD1; if > 3 %, a Lintner payout on the same base | OPEN |  | §1.-575, §1.-578 | 2026-09-25 | < 3 % at Q200 or disclosed |
+
+## Phase P6 — estimation on the final structure (executes E.1 under R89; one row per block, opened when reached)
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| E1.0 | the order and instrument: employment, business investment, imports first (the clusters touched them), then consumption, dwellings, mining, prices, wages; IG7e re-run last | OPEN |  | §1.-579 | 2026-09-25 | each block: D0 unchanged or improved; D2-prime/D3 hold; count not below the P5 pin |
+
+## Phase P7 — declaration, cutover and production hardening (D.1, D.2 as ledgered, plus)
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| FC1 | forecast mode on the final model: conditional paths on the policy rate AND an external driver (commodity price, world demand), S1-S4 walls; R95 re-measures hosts vs none and the declaration states the default | OPEN |  | §1.-579 | 2026-09-25 | S1-S4 PASS on both paths; the baseline slack reading documented |
+| FC2 | the vintage-update rehearsal: one added (or rolled-back) quarter through build_dbase -> pilot -> calibration -> projection; wall-clock, changed add-factors and every hand act recorded | OPEN |  | §1.-578 | 2026-09-25 | a written, repeatable quarterly procedure |
+| RDP1 | the RDP re-subjected to the dd-form model after D.2 (§2 dimensions/equations, §11, appendices from the twin exporter) -- a documentation programme, not a hand act | OPEN |  | §1.-578 | 2026-09-25 | Checks I/TT/U/P PASS on the re-subjected paper |

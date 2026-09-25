@@ -1,4 +1,4 @@
-<!-- twin mod_sha1: 12468d041339 (consumption_joint.mod, battery L135A) | repo-head: 95e69a38 | written: 2026-09-25 -->
+<!-- twin mod_sha1: 12468d041339 (consumption_joint.mod, battery L135A) | repo-head: 95e69a38 | written: 2026-09-25 | rulings R88–R95 taken 2026-09-25 (§1.-579), §5 rewritten -->
 # WORKFLOW — from the L135A dd-form twin to a production model whose IRFs sit in the class ballpark
 
 **Written for:** the principal (David) deciding what to do next, and the sessions that will run the rows. Every number below is
@@ -8,7 +8,7 @@ evidence rather than a printed fact it is marked `[inferred]`.
 **Read this beside:** the charter `research/dd_form_production_2026-09-16/prompt.md` (§13 "done means"), the declaration workflow
 `WORKFLOW_TO_DECLARATION_2026-09-19.md` (§2 "finished state"), the scoreboard `dd_twin/L135A.done`, the class table
 `dd_twin/probes/class_table_report.txt`, the ledger `research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md`, and the register.
-This document adds no ruling; §5 lists the rulings it needs.
+The eight rulings it needed were taken under the principal's delegation on 2026-09-25 (R88–R95, register §1.-579; STANDING_CLAUSES v21); §5 records them. The ledger carries the rows (phases P0–P7, SYNTHESIS A44); `PROMPT_NEXT_SESSION.md` beside this file starts a session on them.
 
 ---
 
@@ -167,10 +167,10 @@ structure, then declaration.
 | row | object | acceptance |
 |---|---|---|
 | **P0.1 = N0.3** | Retire the production-parity object: drop `run_shock_battery.m`, `run_equivalence_battery.m`, `phase_attribution`, Check Z and Check Q from `run_step_fast.sh` and `run_guard_sweep.sh`; keep the scripts runnable by hand; one measured last run against L135A's token so the retirement is recorded, then the ruling | the next battery's guard sweep has **no standing FAIL and no ABORTED**; `check_three_regime.py` no longer prints D6's equivalence line as if it scored anything |
-| **P0.2** | Close by measurement: IG1 (wedge drift −0.10 pp, state the bar it now meets), CPI1 (LR4 PASS in all regimes — say what, if anything, is still owed on *headline* CPI), 8.1 (superseded by N2.1, cite L106A) | three ledger rows RULED with the measurement cited |
+| **P0.2** | Close by measurement: IG1 (wedge drift −0.10 pp, state the bar it now meets), CPI1 (LR4 PASS in all regimes — say what, if anything, is still owed on *headline* CPI), 8.1 (superseded by N2.1, cite L106A), N1.14 (R92: the CES leg is the default since R79) | four ledger rows RULED with the measurement cited |
 | **P0.3 = N1.6e** | Land the built population extrapolation (mini → full battery) | NO KILL; house-price gap no-shock artefact gone |
-| **P0.4 = E.2** | Class bands v3: (a) the LR arms' transitions (`eps_pop_bar`, `eps_eff_bar`, permanent `eps_pibar_au`) from FR-BDF/ECB-MC/PEER-A with `[vec]/[read]/[stated]` provenance, NA where unpublished; (b) **eps_c and eps_tp rows** from the same sources (the class table already runs eps_c; eps_tp waits on 5.5); (c) the 10-y leg for eps_i scored (row 11.12: a band with no cell) | `check_three_regime.py` reads them; a new "banded" count printed and pinned; no existing cell's band changes without a source line |
-| **P0.5** | **The INHERITED ruling** (§5.1): `check_three_regime.py` scores D2 on all 40 cells per regime, the production column printed as a comparator only; D2c retired; the pinned INHERITED set becomes the starting ratchet | the scoreboard prints one D2 count per regime, ratcheted from L135A's numbers |
+| **P0.4 = E.2** | Class bands v3 under R93 (new rows disclosure-first for one battery): (a) the LR arms' transitions (`eps_pop_bar`, `eps_eff_bar`, permanent `eps_pibar_au`) from FR-BDF/ECB-MC/PEER-A with `[vec]/[read]/[stated]` provenance, NA where unpublished; (b) **eps_c and eps_tp rows** from the same sources (the class table already runs eps_c; eps_tp waits on 5.5); (c) the 10-y leg for eps_i scored (row 11.12: a band with no cell) | `check_three_regime.py` reads them; a new "banded" count printed and pinned; no existing cell's band changes without a source line |
+| **P0.5** | **Implement R88**: `check_three_regime.py` scores D2 on all 40 cells per regime, the production column printed as a comparator only; the R64 branch (D2c) REMOVED, not bypassed; ratchet re-based on 16/21/15 | the scoreboard prints one D2 count per regime, ratcheted from L135A's numbers |
 | **P0.6** | The fiscal-cluster instrument: an R0 decomposition probe for eps_g (GDP components, imports by absorption component, CPI by import-price / domestic / exchange-rate leg, the Taylor inputs) — the 11.17 idiom, 22 s per run | `evidence/eps_g_decomp_L135A.txt` on the record, with the class signs beside each leg |
 
 ### Phase P1 — the fiscal cluster (eps_g): 3 wrong signs ×3 regimes, 2 twin-own magnitudes (4–6 rows, 2–3 full batteries)
@@ -203,9 +203,8 @@ from one equation.
 
 | row | object | bars |
 |---|---|---|
-| **L1** | **Okun over-response**: the employment host's gap elasticity / speed against the class (unemployment on eps_i: 0.35 pp class n=1 vs 0.63; on eps_g 0.19–0.44 vs 0.57). Decompose employment vs participation vs hours on the two shocks in R0; the object is the employment target's gap weight (production's `a_n_y`-class) or the host's speed — **estimate it** (this is a speed; R-CUT lift needed, §5.2) | eps_i and eps_g unemployment inside in ≥ 2 regimes; GDP cells unchanged; no D0 loss |
-| **L2 = N1.14** | The wage-employment leg's strength, chosen by the principal from the measured menu (−0.06 / −0.54 / −1.0), scored on the class table | D3 holds; the no-shock u-gap hump ≤ +0.87 pp |
-| **L3 = EMP1′** | The no-shock u-gap hump (+0.87 @Q3): after L1/L2 re-measure; if it persists, the launch real-wage state (EMP1's object, reverted once because it moved the hump to Q10 at +0.72) is re-tried on the new labour block | hump < 0.5 pp or disclosed with its mechanism |
+| **L1** | **Okun over-response** (estimated under R89): the employment host's gap elasticity / speed against the class (unemployment on eps_i: 0.35 pp class n=1 vs 0.63; on eps_g 0.19–0.44 vs 0.57). Decompose employment vs participation vs hours on the two shocks in R0; the object is the employment target's gap weight (production's `a_n_y`-class) or the host's speed — **estimate it** (this is a speed; R-CUT lift needed, §5.2) | eps_i and eps_g unemployment inside in ≥ 2 regimes; GDP cells unchanged; no D0 loss |
+| **L3 = EMP1′** | The no-shock u-gap hump (+0.87 @Q3): after L1 re-measure; if it persists, the launch real-wage state (EMP1's object, reverted once because it moved the hump to Q10 at +0.72) is re-tried on the new labour block | hump < 0.5 pp or disclosed with its mechanism |
 
 ### Phase P4 — LR3: the slow forward-regime mode (N2.2; 2–4 rows, 2 full batteries)
 
@@ -221,17 +220,17 @@ elasticity are two of the loop's four legs); re-measure first. Then:
 **Phase P4 exit = D0 PASS in all three regimes at T = 200** (the charter's exit condition 1). If rows remain that P1–P4 cannot move,
 they go to the principal as an R83-style pin **with a stated mechanism**, not silently.
 
-### Phase P5 — aggregation and closure (2–3 rows, 2 full batteries; one principal ruling each)
+### Phase P5 — aggregation and closure (2–3 rows, 2 full batteries; R90 and R91 taken)
 
 | row | object | bars |
 |---|---|---|
 | **MI7b** | Production's `theta_E` device on the twin's remainder: `AU_REST_DEM = R̄ − θ·(wedge share(−1) − w̄)·AU_YER(−1)`, θ READ from production (0.1), the wedge share reference the launch value (IG1's drift now −0.10 pp). Predictions P1–P6 in `MI7_SCOPE.md` | a +1 % farm / dwelling / non-market supply gap reaches GDP > 60 % by Q8 (production 100 %); no non-market Okun incoherence (u-gap moves with GDP); LR1/LR2 exact; no-shock GDP within 0.1 % of the L135A path over 200 q |
-| **θ_dem** | Reopen the `theta_dem = 0` lock under charter §11.3: the demand gap error-corrects toward zero at a class rate (ECB-MC's gap closes; FR-BDF's `yhat` is stationary), so the forecast baseline's slack reading is a forecast, not a park. Predict the baseline's u-gap and demand-gap path at Q40/Q200 before building | the demand gap returns toward 0 on the no-shock path (−12 % → within ±2 % by Q80); LR1 holds in all regimes; the eps_i GDP cell moves < 0.05; D3 holds |
-| **R86′** | The property-income level (+6.5 % at Q200): once MI7b/θ_dem move the market profit share's no-shock path, re-measure; if still > 3 %, a Lintner payout (ECB-MC's dividend smoothing) on the same base | no-shock property gap < 3 % at Q200, or disclosed |
+| **TD1** | Under R91, reopen the `theta_dem = 0` lock: the demand gap error-corrects toward zero at a class rate (ECB-MC's gap closes; FR-BDF's `yhat` is stationary), so the forecast baseline's slack reading is a forecast, not a park. Predict the baseline's u-gap and demand-gap path at Q40/Q200 before building | the demand gap returns toward 0 on the no-shock path (−12 % → within ±2 % by Q80); LR1 holds in all regimes; the eps_i GDP cell moves < 0.05; D3 holds |
+| **R86p** | The property-income level (+6.5 % at Q200): once MI7b/θ_dem move the market profit share's no-shock path, re-measure; if still > 3 %, a Lintner payout (ECB-MC's dividend smoothing) on the same base | no-shock property gap < 3 % at Q200, or disclosed |
 
 ### Phase P6 — estimation on the final structure (E.1; 6–8 rows, one per block, mini each, 1 full battery at the end)
 
-Needs R-CUT lifted (§5.2). Order: hosts whose speeds the clusters touched first (employment, business investment, imports), then
+Under R89 (R-CUT lifted for the dd-form model). Ledger row E1.0 carries the order; one row per block is opened when reached. Order: hosts whose speeds the clusters touched first (employment, business investment, imports), then
 consumption, dwellings, mining, prices, wages. For each block: `pac.estimate.nls` on the twin's own composite target, companions
 re-minted; **AU rejections disclosed and the imposed family value kept where the estimate is insignificant** (IG7e's rule); a
 significant estimate is never overridden. Re-run IG7e last (the income tilts, on the final consumption host).
@@ -257,9 +256,9 @@ Exit: each block's D0 unchanged or improved; D2′/D3 hold; the class-table coun
 | P0 instruments | 6 | 1 (N1.6e) | unblocks readable batteries; the INHERITED ruling changes the D2 numbers everywhere |
 | P1 fiscal | 4 | 2–3 | removes up to 9 of 13 wrong signs |
 | P2 external | 5 | 2–3 | removes 3 wrong signs, 5 magnitudes |
-| P3 labour | 3 | 1–2 | needs R-CUT for L1 |
+| P3 labour | 2 | 1–2 | L1 estimated under R89; N1.14 closed by R92 |
 | P4 LR3 | 3 | 2 | D0 PASS is the exit |
-| P5 aggregation | 3 | 2 | two principal rulings |
+| P5 aggregation | 3 | 2 | R90, R91 |
 | P6 estimation | 7 | 1 | mini per block |
 | P7 declaration | 6 | 1 (exit) | + the RDP programme |
 | **total** | **~37** | **12–15** | at the current cadence (a landing battery ~65 min, a mini ~10 min) this is 8–12 working sessions plus reverts |
@@ -269,22 +268,20 @@ the exact tier and the income account. The cluster phases are the part not yet s
 
 ---
 
-## 5. Rulings this workflow needs from the principal (in the order the phases need them)
+## 5. The rulings — TAKEN 2026-09-25 (R88–R95, register §1.-579; provisional, reversible by a register entry)
 
-1. **INHERITED cells are the twin's to fix** (P0.5). The charter retired production as the benchmark; the scoreboard still excludes 15/10/15
-   cells per regime because production misses the same side. Ruling: score all 40, print production as a comparator, retire D2c. Without
-   it the fiscal cluster (Cluster F) is invisible to the exit test.
-2. **Lift R-CUT for the dd-form model** (E.1, needed by P3.L1 and P6). Speeds, lags and companions re-estimated block by block; theory
-   targets stay imposed; never against a significant estimate.
-3. **MI7b: adopt production's `theta_E` device** on the twin's remainder (θ READ), precondition now met (wedge drift −0.10 pp).
-4. **Reopen `theta_dem = 0`** under charter §11.3 so the demand gap closes and the forecast baseline reads slack.
-5. **N1.14's strength** (−0.06 / −0.54 / −1.0) — a menu already measured.
-6. **What the class-band set is**: adopt v3 with the LR arms' transitions, eps_c and eps_tp rows (P0.4), or rule that the five v2 shocks
-   are the exit set.
-7. **D4's HY bracket**: disclosure (as now) or a wall; the class is split (FR-BDF amplifies, ECB-(RE)BASE damps), so a wall would be a
-   choice of family.
-8. **The forecast baseline's residual carry** (`res_carry='hosts'` vs `'none'`, R9-P): the production forecaster's default, decided once
-   before FC1.
+| ruling | decision | where it bites |
+|---|---|---|
+| **R88** | **INHERITED cells are the twin's to fix.** D2 is scored on all 40 banded cells per regime; production is printed as a comparator; D2c (R64) is retired; the ratchet re-bases on L135A's 16 / 21 / 15. Not an exit test (the charter retired the 80 % count). | P0.5 builds it; the fiscal cluster becomes visible to D2 |
+| **R89** | **R-CUT lifted for the dd-form model** (it stands for `dynare/au_pac.mod`). Speeds, lags and companions re-estimated block by block on the twin's own targets; targets stay imposed with source; insignificant → imposed family value kept and disclosed; significant → never overridden. | L1 first; Phase P6 |
+| **R90** | **MI7b adopted**: production's `theta_E` device on the remainder, θ READ (0.1), launch wedge reference; precondition met (−0.10 pp). | Phase P5, after the clusters |
+| **R91** | **`theta_dem = 0` reopened under charter §11.3, in Phase P5 only**; R60 stands until TD1 builds. | TD1 |
+| **R92** | **N1.14 closed by measurement**: the CES real-wage leg (`DD_TWIN_NLEG` default `ygap_rw`) has been the model of record since N1.15/R79 (`build_joint.m:27`); the row was stale. The Okun over-response is L1's object. | P0.2 closes the row; L2 is dropped from Phase P3 |
+| **R93** | **Class-band set**: v2's five shocks stay the exit set; v3 adds the LR-arm transitions, eps_c, eps_tp and the eps_i 10-y leg with provenance; a new row is disclosure-first for one landing battery (calibrated on the control) before clause 3′ can kill on it. | P0.4 |
+| **R94** | **D4's HY bracket stays a disclosure** (the class is split); anticipation stays a wall. | scoreboard unchanged |
+| **R95** | **Forecast residual carry**: `res_carry='hosts'` (R9-P) remains the default through P7; FC1 re-measures against `'none'` on the final model after TD1, and the declaration states the default and the baseline's slack reading. | FC1 |
+
+Nothing closed in CLAUDE.md or by R87 is reopened.
 
 ---
 
@@ -296,3 +293,17 @@ the exact tier and the income account. The cluster phases are the part not yet s
 - The row counts are a plan, not a budget. Every previous estimate of batteries-to-declaration was low by ~1.5×.
 - Nothing here re-opens a closed item: `alpha_c_r = 0`, the insulated belief VAR, the m = 1 recursion, the +1 PV restriction,
   `lambda_hyst = 0`, and IG7b (R87) stand. The `theta_dem` lock is the one closed item the charter itself (§11.3) asked to reopen.
+
+---
+
+## 7. How to run it
+
+From the repo root, in a new session:
+
+```
+cd /Users/davidstephan/Documents/AUSPAC && claude "Read research/dd_form_production_workflow_2026-09-25/PROMPT_NEXT_SESSION.md and follow it. Start at P0.1."
+```
+
+The prompt file carries V0 (what to verify before trusting anything), the standing rules, the phase order and the stop rule. Every
+row is pre-registered in `research/dd_form_production_workflow_2026-09-25/rows/ROW_<id>.md` before it is built.
+
