@@ -308,6 +308,7 @@ if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence) && any(strcmp(M_.exo_n
     if ~isempty(ipuT), ipuU = find(strcmp(M_.endo_names, 'AU_U_GAP'), 1); ipuA = find(strcmp(M_.endo_names, 'AU_PV_ANCHOR_U'), 1);
         ipuX = find(strcmp(M_.exo_names, 'X_AU_UREF'), 1); ipuL = M_.params(strcmp(M_.param_names, 'au_pvu_live')); end
 end
+nnewt = 0; nr1 = 0; r1last = ~strcmp(getenv('PF_R1_LAST'), '0');   % FB.5 LANDED ON (harness: path within 2.9e-11 abs / 1.2e-15 rel of the every-pass R1, R1 steps 15 -> 5); PF_R1_LAST=0 restores every-pass R1   % ROW FB.4/FB.5 (register 1.-617): every Newton step counted; FB.5 switch
 ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT); pu_tau0 = NaN; pu_g0 = NaN;   % ROW 7.5(i): the lead auxiliaries join the 10.0b fixed point
 for kfp = 1:(1 + 40*hasfp)
 if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end
@@ -329,6 +330,7 @@ if ~isempty(ilaux)
     oo.endo_simul(ilaux, end)  = oo.endo_simul(ilsrc, end-1);           % each lead aux carries y_root(T+1+h) = y_root(T)
 end
 oo = perfect_foresight_solver(M_, options_, oo);
+if isfield(oo.deterministic_simulation, 'iterations'), nnewt = nnewt + oo.deterministic_simulation.iterations; end   % ROW FB.4/FB.5 (register 1.-617)
 
 % ---- ROW 11.15 R1: take the Newton step Dynare's lin_solve REFUSES --------------------------------------------
 % ⚠ MEASURED, research/lean/ROW_11.15.md M5. Dynare 7.0 `lin_solve.m:39-42` returns x = 0 whenever
@@ -352,7 +354,7 @@ if polish && ~oo.deterministic_simulation.status && M_.maximum_lead > 0
             break                                   % converged, or not the dead zone: Dynare's own verdict stands
         end
         oo.endo_simul(:, a.mlP+(1:Tn)) = yyp - reshape(Jp \ resp, size(yyp));
-        npolish = kp;
+        npolish = kp; nnewt = nnewt + 1;   % ROW FB.4/FB.5 (register 1.-617)
     end
     if npolish > 0
         yyp = oo.endo_simul(:, a.mlP+(1:Tn));
@@ -365,12 +367,15 @@ if ~hasfp || ~polish, break; end   % ⛔ NEGATIVE CONTROLS (opt.maxit, no opt.po
 % an unconditional step here defeated the maxit-3 controls in pf_monetary_irf and pf_e2_e3 -- "the wall FIRES : false" -- and voided both)
 % the boundary moved, so the LAST-PERIOD PV equation can sit below Dynare's absolute stopping rule yet above the relative wall (its scale
 % is ~5e-2): one explicit Newton step on the stacked system after the terminal update, the R1 device, for every non-control solve.
-if all(isfinite(oo.endo_simul(:)))
+% ROW FB.4/FB.5 (register 1.-617) FB.5: with PF_R1_LAST=1 the R1 step is skipped on a pass whose boundary is still moving (it is discarded by the next pass).
+fb5_skip = r1last && kfp < (1 + 40*hasfp) && fb5_move(oo, iyhT, iyhD, ilaux, ilsrc, ipuT, ipuL, ipuU, ipuX, ipuA) > 1e-14;
+if ~fb5_skip && all(isfinite(oo.endo_simul(:)))
     yyp = oo.endo_simul(:, a.mlP+(1:Tn));
     [resp, Jp] = perfect_foresight_problem(yyp(:), oo.endo_simul(:, a.mlP), oo.endo_simul(:, a.mlP+Tn+1), ...
                      oo.exo_simul, M_.params, oo.steady_state, Tn, M_, options_);
     if all(isfinite(resp))
         oo.endo_simul(:, a.mlP+(1:Tn)) = yyp - reshape(Jp \ resp, size(yyp));
+        nnewt = nnewt + 1; nr1 = nr1 + 1;   % ROW FB.4/FB.5 (register 1.-617)
     end
 end
 ntermfp = kfp;
@@ -384,6 +389,7 @@ if fpmv <= 1e-14, break; end
 end
 d  = pf_resid_twin(oo, Tn, a);
 d.termfp = ntermfp;
+d.newton = nnewt; d.r1 = nr1;   % ROW FB.4/FB.5 (register 1.-617): every Newton step this call took; R1 steps alone
 d.nleadfp = numel(ilaux);                                               % ROW 7.5(i): lead auxiliaries on the fixed-point terminal (0 = no-op)
 d.polish = npolish;
 d.tolf    = options_.dynatol.f;
@@ -393,4 +399,14 @@ d.iter    = NaN;
 if isfield(oo.deterministic_simulation, 'iterations')
     d.iter = oo.deterministic_simulation.iterations;
 end
+end
+
+function fpmv = fb5_move(oo, iyhT, iyhD, ilaux, ilsrc, ipuT, ipuL, ipuU, ipuX, ipuA)
+% ROW FB.4/FB.5 (register 1.-617): the worst terminal boundary move, VERBATIM from the loop body (so PF_R1_LAST can read it before R1).
+fpmv = 0;
+if ~isempty(iyhT), fpmv = abs(oo.endo_simul(iyhD, end-1) - oo.endo_simul(iyhT, end)) / max(1, abs(oo.endo_simul(iyhD, end-1))); end
+if ~isempty(ilaux)
+    fpmv = max([fpmv; abs(oo.endo_simul(ilsrc, end-1) - oo.endo_simul(ilaux, end)) ./ max(1, abs(oo.endo_simul(ilsrc, end-1)))]);
+end
+if ~isempty(ipuT), pt = ipuL*(oo.endo_simul(ipuU, end-1) - oo.exo_simul(end-1, ipuX))/100 - oo.endo_simul(ipuA, end-1); fpmv = max(fpmv, abs(pt - oo.endo_simul(ipuT, end))/max(1, abs(pt))); end
 end

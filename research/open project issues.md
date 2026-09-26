@@ -469,6 +469,17 @@ for the claim's CONSEQUENCE, not just for its wording.**
 - **Sentences corrected because they became false:** "none of these numbers is computed on the twin" (§11), "the twin has no forecast harness" (§11.5), "no blocking test that its responses are the right size" (§2.7, now with D2′/D3), and "the twin is not a substitute" (§12, now "the difference-form model of record", with its two open items disclosed).
 - **New guard:** `dd_twin/aux/make_rdp_estimates_table.py` writes `tables/tab_h_r89_estimates.tex` from the block reports; `check_rdp_estimates_table.py` (CHECK RDP-H) is added to the guard sweep.
 - **Pre-existing, not introduced here:** two unresolved "Section ??" references in the §9/§10 exchange-rate text; the committed PDF already had them.
+### 1.-617 ✅⭐⭐ 2026-09-26: [dd-form production] ✅ **FB.4 AND FB.5 LANDED ON L149A (the PF harness cost rows, workflow FC3). FB.4: the PF solver now reports every Newton step it takes, and the old count under-reported by ~16×. FB.5: the R1 Newton step runs only on the final terminal fixed-point pass, which removes about two-thirds of R1 steps; the solution changes by at most 2.9e-11. Every D-line is identical to L148A.** `tools/apply_FB45.py`; harness `tools/fb45_harness.m` → `evidence/fb45/harness_ABC.txt` (one pf_solve_ramp at T = 200 on the exhibit setup).
+- **FB.4:** `pf_solve_twin` counts Dynare's iterations on every terminal pass, the row-11.15 polish steps and the R1 steps (`d.newton`, `d.r1`), and `pf_solve_pereq`'s `d.iter` is their sum (was k·inner). Harness B vs A: the path is **byte-identical** (diff 0); last-rung count 3 → 49.
+- **FB.5:** default ON; `PF_R1_LAST=0` restores every-pass R1. On a pass whose terminal boundary is still moving (>1e-14) the R1 step is skipped, because the next pass discards it. Harness C vs A:
+  - path diff 2.9e-11 absolute / 1.2e-15 relative, inside the 1e-10 wall;
+  - termfp unchanged (1); relres 1.695e-15 → 1.688e-15;
+  - R1 steps 15 → 5 and Newton steps 49 → 39 on the last rung.
+  - Wall clock 13.6 → 8.8 s is indicative only, since the machine swaps.
+  - The earlier FB.5 attempt's counter read 0 because it counted in the flagged branch only; the new count increments wherever R1 runs.
+- **L149A: NO KILL, identical to L148A:** D0 33 standing, none new; D1, D2′, D3 (17), D4 anticipation and D5 PASS; D2 18/21/19 unchanged; model hash unchanged (bd5a45a58922; only solver files changed). The class table moved only in its no-shock reference residuals (1.1e-15 → 1.7e-15).
+- **Hand acts:** re-pins, the parity record re-frozen (the PF reports print honest iteration counts), the §11 table (stamp line only). Every guard PASS.
+- **The ledger's last OPEN rows are closed** (FB.4, FB.5).
 ### 1.-616 ✅⭐⭐⭐ 2026-09-26: [dd-form production] ✅ **ROW E1-pol RE-LANDED ON L148A UNDER THE PRINCIPAL's R99. The policy rule's smoothing (0.9516, t 57.96) and inflation weight (0.0360, t 2.64) are estimated under R89. The two rows that killed L142A are disclosed as no worse than the record. D2 improves (18/21/19). The declaration's LR3 evidence holds on the new record (T = 400: 0 FAIL).** `rows/ROW_E1.md`; model bd5a45a58922.
 - **L148A: NO KILL.** D0 33 standing, none new; 7 family rows disclosed (MCE AU_K −0.0417 and AU_KB_NM −0.0837 via R99, against ref −0.0490 / −0.0974); 2 healed.
 - D1, D2′, D4 anticipation and D5 PASS. D2 is 18/21/19 (+1/0/+3), with 1 cleared from beyond 2× the edge.

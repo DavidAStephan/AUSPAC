@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).
 Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag: see the .done token that lists this report (no tag is typed here -- verifier (b), L38C).
-run stamp: 2026-09-26 08:52:43
+run stamp: 2026-09-26 10:17:42
 
 PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).
 
@@ -9,7 +9,7 @@ C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
          of consumption_joint_mce.mod : true
    (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : true
    (iii) sidecar reads the DECLARED form of record (FIN_DEFAULT) : true
-         sidecar: PRODUCER hyb_monetary_irf | FORM Form-A | SOURCE mod_sha1 bd5a45a58922 | ANCHOR off | built 2026-09-26T08:52:44
+         sidecar: PRODUCER hyb_monetary_irf | FORM Form-A | SOURCE mod_sha1 bd5a45a58922 | ANCHOR off | built 2026-09-26T10:17:43
    SEEN TO FAIL (EXECUTED at row 4c-H7, probes/h7_ch8_negative_report.txt): perturbing the
    equation-append anchor (build_joint_mce.m:209) makes (i) report FALSE and SILENTLY --
    107186 bytes against the tracked 108115, no error at all.
@@ -40,11 +40,11 @@ shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
 a.ipe (PE_MCE_ index set) is EMPTY : true
 
 --- E2.5 THE §0 TERMINAL SWEEP (four runs, same model, same shock, same baseline) ---
-  RUN A: T=200 terminal=flat leadrho=n/a | no-shock relres 1.134e-15 shocked relres 1.323e-15 (wall 1e-10) : true
+  RUN A: T=200 terminal=flat leadrho=n/a | no-shock relres 1.742e-15 shocked relres 1.361e-15 (wall 1e-10) : true
     hump +0.075921% @Q56  | trough -0.612908% @Q6   | ratio 0.123870
-  RUN B: T=300 terminal=flat leadrho=n/a | no-shock relres 1.471e-15 shocked relres 1.543e-15 (wall 1e-10) : true
+  RUN B: T=300 terminal=flat leadrho=n/a | no-shock relres 1.994e-15 shocked relres 1.550e-15 (wall 1e-10) : true
     hump +0.075921% @Q56  | trough -0.612908% @Q6   | ratio 0.123870
-  RUN C: T=400 terminal=flat leadrho=n/a | no-shock relres 1.660e-15 shocked relres 1.725e-15 (wall 1e-10) : true
+  RUN C: T=400 terminal=flat leadrho=n/a | no-shock relres 1.355e-15 shocked relres 1.406e-15 (wall 1e-10) : true
     hump +0.075921% @Q56  | trough -0.612908% @Q6   | ratio 0.123870
   RUN D: T=200 terminal=ar   leadrho=0.951638 | no-shock relres 1.624e-15 shocked relres 1.488e-15 (wall 1e-10) : true
     hump +0.075921% @Q56  | trough -0.612908% @Q6   | ratio 0.123870
@@ -94,7 +94,7 @@ FX Q1 DECOMPOSITION (HY, run A; printed, never gating): irf.S(1) = -2.391136421e
    +au_s_pi*AU_PI_GAP             = -1.135937933e-02  (  4.7506 %)
    -au_s_pi*AU_PI_US_GAP          = -0.000000000e+00  (  0.0000 %)
    -au_s_tot*(PCOM_L-PCOM_BAR)    = -0.000000000e+00  (  0.0000 %)
-   residual (a term not listed)   = +1.388e-16 : decomposition complete to 1e-10 : true
+   residual (a term not listed)   = +2.498e-16 : decomposition complete to 1e-10 : true
 
 --- E2.6 THE EIGHT LEGS (T=200, run A), pf_monetary_irf.m:215-224's exact construction.
     R1 AND R2 columns READ from the two certified artefacts, never typed.
