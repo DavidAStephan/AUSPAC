@@ -18,7 +18,6 @@ var
 	AU_BUF_M
 	AU_B_F
 	AU_B_G
-	AU_B_G_RES
 	AU_B_H
 	AU_B_N
 	AU_B_ROW
@@ -486,14 +485,14 @@ parameters
 	au_ces_gamma_l
 	au_ces_kl0_nm
 	au_ces_sigma
-	au_chi_cit_gos
+	au_chi_cit_gdp
 	au_chi_csup
 	au_chi_gnmk
 	au_chi_ivag
 	au_chi_ivm
 	au_chi_ivmcap
 	au_chi_nfa_i
-	au_chi_roy_vn
+	au_chi_roy_gdp
 	au_chi_wdrcap
 	au_chi_xag
 	au_chi_xagcap
@@ -554,7 +553,6 @@ parameters
 	au_gamma_m_e_w
 	au_gamma_m_ne_w
 	au_gamma_yed_w
-	au_gosm_y0
 	au_hh_cor_pac_L1
 	au_hh_ypot
 	au_hyst_lam
@@ -825,7 +823,6 @@ parameters
 	au_tp_ss
 	au_u_star_ss
 	au_uc_k_ss
-	au_vnm_y0
 	au_w_F_ss
 	au_w_G_ss
 	au_w_N_ss
@@ -1787,9 +1784,9 @@ au_b_ig = 0.05;
 au_beta_nmk_c = 0.12;
 au_beta_nmk_xed = 0.08;
 au_c_share_sav = 0.826;
-au_chi_cit_gos = 0.1024384440798316;
+au_chi_cit_gdp = 0.011;
 au_chi_gnmk = 1;
-au_chi_roy_vn = 0.08381327242895312;
+au_chi_roy_gdp = 0.008999999999999999;
 au_cit_ygap = 0.05;
 au_d2y_ss = 5.9098;
 au_delta_k_g = 0.01229;
@@ -1801,7 +1798,6 @@ au_g_ih = 0.5526175089122511;
 au_g_pac_L1 = 0;
 au_g_share = 1;
 au_g_y = 0.5526175089122511;
-au_gosm_y0 = 0.03054900044040716;
 au_ig_tar_const = 0.24958683376433;
 au_kappa_debt = 0.3;
 au_kappa_dsr_d2y = 0.05;
@@ -1840,7 +1836,6 @@ au_she_gx0 = 0.2628541542722618;
 au_tauG_ygap = 0.05;
 au_tau_G_ss = 0.065;
 au_theta_fw = 0.05;
-au_vnm_y0 = 0.03467128184056584;
 au_w_F_ss = -7;
 au_w_G_ss = -0.9;
 au_w_N_ss = 0;
@@ -2831,7 +2826,7 @@ model;
 	AU_B_F =  (-au_w_ib)*(diff(log(AU_IB))-AU_G_QNM/100)-AU_TAU_F_GAP+au_w_F_ss*AU_I_F_GAP/100;
 
 	[blockname='',name='AU_B_G']
-	AU_B_G =  (-au_she_gx0)*((AU_G+AU_IG)/AU_YER/au_rs0-1)+AU_Y_GAP*au_alpha_bG_y-AU_TAU_G_GAP+(AU_I_G_GAP+au_i_ss+au_tp_ss+AU_PITAR_DEV)/100*(AU_W_G_GAP(-1)+au_w_G_ss)*AU_YEN(-1)/AU_YEN-au_w_G_ss*(au_i_ss+au_tp_ss+AU_PITAR_DEV)/100*exp((-(AU_PITAR_DEV+au_g_y+au_pi_ss))/100)+au_w_c*AU_TAU_GST_GAP+au_w_bG_payg*AU_TAU_PAYG_GAP+au_w_bG_cit*AU_TAU_CIT_GAP+AU_REV_RES_GAP/100;
+	AU_B_G =  (-au_she_gx0)*((AU_G+AU_IG)/AU_YER/au_rs0-1)+AU_Y_GAP*au_alpha_bG_y-AU_TAU_G_GAP+AU_I_G_GAP/100*(AU_W_G_GAP(-1)+au_w_G_ss)+au_w_c*AU_TAU_GST_GAP+au_w_bG_payg*AU_TAU_PAYG_GAP+au_w_bG_cit*AU_TAU_CIT_GAP+AU_REV_RES_GAP/100;
 
 	[blockname='',name='AU_B_H']
 	AU_B_H =  au_w_c*(AU_Y_GAP-(AU_DLN_C-AU_G_QNM/100))-au_w_ih*(diff(log(AU_IH))-AU_G_QNM/100)+AU_I_H_GAP/100*(-(au_w_G_ss+au_w_F_ss+au_w_N_ss));
@@ -2843,7 +2838,7 @@ model;
 	AU_W_F_GAP =  AU_B_F+au_rho_wealth_smooth*AU_W_F_GAP(-1);
 
 	[blockname='',name='AU_W_G_GAP']
-	AU_W_G_GAP =  AU_B_G+(AU_W_G_GAP(-1)+au_w_G_ss)*AU_YEN(-1)/AU_YEN-au_w_G_ss*exp((-(AU_PITAR_DEV+au_g_y+au_pi_ss))/100);
+	AU_W_G_GAP =  AU_B_G+AU_W_G_GAP(-1)*exp((-(au_g_y+au_pi_ss+AU_PITAR_DEV))/100);
 
 	[blockname='',name='AU_W_H_GAP']
 	AU_W_H_GAP =  AU_B_H+au_rho_wealth_smooth*AU_W_H_GAP(-1);
@@ -2851,14 +2846,11 @@ model;
 	[blockname='',name='AU_W_N_GAP']
 	AU_W_N_GAP =  AU_B_N+au_rho_wealth_smooth*AU_W_N_GAP(-1);
 
-	[blockname='',name='AU_B_G_RES']
-	AU_B_G_RES =  AU_REV_RES_GAP/100-AU_TAU_G_RES+AU_YEN(-1)*(AU_I_G_GAP+au_i_ss+au_tp_ss+AU_PITAR_DEV)/100*AU_W_G_RES(-1)/AU_YEN;
-
 	[blockname='',name='AU_W_G_RES']
-	AU_W_G_RES =  AU_B_G_RES+AU_YEN(-1)*AU_W_G_RES(-1)/AU_YEN;
+	AU_W_G_RES =  AU_REV_RES_GAP/100+exp((-(au_g_y+au_pi_ss+AU_PITAR_DEV))/100)*AU_W_G_RES(-1)-AU_TAU_G_RES;
 
 	[blockname='',name='AU_TAU_G_RES']
-	AU_TAU_G_RES =  (1-au_rho_stab_1)*AU_TAU_G_RES(-1)+au_rho_stab_2*AU_B_G_RES+au_rho_stab_1*au_kappa_wG_stab*AU_W_G_RES(-1);
+	AU_TAU_G_RES =  (1-au_rho_stab_1)*AU_TAU_G_RES(-1)+au_rho_stab_2*(AU_REV_RES_GAP/100-AU_TAU_G_RES)+au_rho_stab_1*au_kappa_wG_stab*AU_W_G_RES(-1);
 
 	[blockname='',name='AU_TR_H_FISC']
 	AU_TR_H_FISC =  au_rho_tr*AU_TR_H_FISC(-1)+(1-au_rho_tr)*au_alpha_tr_tauG*(AU_TAU_G_GAP(-1)-AU_TAU_G_RES(-1))/au_tau_G_ss;
@@ -2867,7 +2859,7 @@ model;
 	AU_B_ROW =  (-(AU_B_N+AU_B_H+AU_B_G+AU_B_F));
 
 	[blockname='',name='AU_REV_RES_GAP']
-	AU_REV_RES_GAP =  100*au_chi_cit_gos*(AU_GOS_M/AU_YEN-au_gosm_y0)+100*au_chi_roy_vn*(AU_VN_M(-1)/AU_YEN(-1)-au_vnm_y0);
+	AU_REV_RES_GAP =  100*au_chi_cit_gdp*(AU_PCOM_L-au_pcom_norm)+100*au_chi_roy_gdp*(AU_PCOM_L(-1)-au_pcom_norm);
 
 	[blockname='',name='AU_GOV_DEBT_RES']
 	AU_GOV_DEBT_RES =  AU_GOV_DEBT_RES(-1)-AU_REV_RES_GAP;

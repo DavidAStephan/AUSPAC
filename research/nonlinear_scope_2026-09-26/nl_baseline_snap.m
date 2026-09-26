@@ -6,7 +6,8 @@ T = 200; dirv = fullfile(fileparts(root), 'research', 'nonlinear_scope_2026-09-2
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 [initB, innov0B, ~, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
-V = {'AU_YER', 'AU_Q_M', 'AU_Q_NM', 'AU_IB_M', 'AU_HH_COR', 'AU_N', 'AU_U_GAP', 'AU_PI_AU', 'AU_I_AU', 'AU_Y_GAP', 'AU_Q_NMK', 'AU_N_NMK', 'AU_YHAT_NM_DEM', 'AU_G', 'AU_KH', 'AU_X_RES'};   % ROW NL2-A3: six names added so a comparison snapshot can see the row's own object and its neighbours
+V = {'AU_YER', 'AU_Q_M', 'AU_Q_NM', 'AU_IB_M', 'AU_HH_COR', 'AU_N', 'AU_U_GAP', 'AU_PI_AU', 'AU_I_AU', 'AU_Y_GAP', 'AU_Q_NMK', 'AU_N_NMK', 'AU_YHAT_NM_DEM', 'AU_G', 'AU_KH', 'AU_X_RES', ...
+     'AU_NFA_GDP', 'AU_TB_GAP', 'AU_S_GAP'};   % ROW NL2-A3: six names added so a comparison snapshot can see the row's own object and its neighbours; ROW NL6-C1b: three more (nl6_c1b_controls.m's no-shock |Delta NFA| bound reads AU_NFA_GDP; AU_TB_GAP and AU_S_GAP are the row's own object and the FEER leg it feeds)
 S = struct(); for k = 1:numel(V), S.(V{k}) = s0.(V{k})(rs).data; end
 f = fullfile(dirv, ['nl_snap_' getenv('NL_TAG') '.mat']);
 if strcmp(getenv('NL_SNAP'), 'save'), save(f, 'S'); fprintf('snap saved %s\n', f); return, end

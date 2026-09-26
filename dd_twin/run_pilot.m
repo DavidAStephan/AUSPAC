@@ -190,16 +190,11 @@ try
     cd(fullfile(root, 'blocks'));
     imports;
 
-    fprintf('=== PILOT step 6y: pre-fiscal layer pass (ROW NL5-D1: AU_YEN/AU_SHE_G/AU_SHE_IG/AU_GOS_M/AU_VN_M\n             must exist before fiscal reads AU_YEN; run_isolated keeps its locals off this script''s workspace) ===\n');
-    setenv('DD_TWIN_LAYER_PASS', 'pre');
-    run_isolated(fullfile(root, 'data', 'build_sector_layer.m'));
-
     fprintf('=== PILOT step 7g: fiscal block (§1.-75, the last §4 block) ===\n');
     cd(fullfile(root, 'blocks'));
     fiscal;
 
     fprintf('=== PILOT step 6z: STAGE M1 -- the five-sector value-added history (AFTER the last block: it reads every block''s series) ===\n');
-    setenv('DD_TWIN_LAYER_PASS', 'final');
     run(fullfile(root, 'data', 'build_sector_layer.m'));
 
     fprintf('=== PILOT step 7: aggregate + compile joint model ===\n');

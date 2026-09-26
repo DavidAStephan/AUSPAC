@@ -177,3 +177,10 @@ Build 852aadcdd775.
   - C5: restated under R107 (the netting is exact; the registered bar sat below the backward solver's numerical floor; traced in
     `nl5_d3_controls.txt`).
 - **Mini:** 0 new unpinned.
+
+## NL5 PHASE RESULT (register §1.-633)
+- **Lands on L155A:** NL2-A3 + NL5-D2v. NO KILL; every guard PASS.
+- **⛔ NL5-D1 REVERTED:** PF wall W3e. The AU_IB_NM reversion ratio is 5.012e-2 with D1 against 4.948e-2 without; the wall is 5e-2.
+  - Isolated with L154A and a pilot plus PF-leg run on A3 + D2v.
+- **⛔ NL5-D3 REVERTED:** it sits on D1, and is not itself the cause (identical W3e with and without it).
+- **Evidence:** `evidence_D1D3_reverted/`, `evidence_L153A_D5kill/`.

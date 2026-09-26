@@ -83,7 +83,6 @@ AU_W_F_GAP
 AU_W_G_GAP
 AU_W_H_GAP
 AU_W_N_GAP
-AU_B_G_RES   // ROW NL5-D1: the resource twin's own stock leg (was folded into AU_W_G_RES's law)
 AU_W_G_RES
 AU_TAU_G_RES
 AU_TR_H_FISC
@@ -141,9 +140,7 @@ AU_NSTAR_L
 AU_EFF_L
 AU_LSUP_L
 AU_NSUP_L
-// AU_PCOM_L varexo declaration REMOVED here -- ROW NL5-D3 (REVISION 1): no equation in this file reads
-// AU_PCOM_L any more (AU_REV_RES_GAP moves to AU_GOS_M/AU_VN_M below). fiscal.m keeps reading the RAW
-// dbase series directly (e7in/f7in, unaffected -- that is a data read, not a model-equation read).
+AU_PCOM_L
 AU_HH_COR
 AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
 AU_IB
@@ -201,11 +198,6 @@ AU_YHAT_NMK_GAP        // supply.mod:887, production's yhat_nmk_gap (au_pac.mod:
 AU_YHAT_US             // PERCENT class -- the /100 bridge is visible at the point of use
 AU_YHAT_NM_DEM         // supply.mod:882
 AU_YER                 // ROW NL5-D2v (R104): real GDP, foreign read -- built by data/build_dbase.m, already in dbase at fiscal.m time (unlike AU_YEN)
-AU_YEN                 // ROW NL5-D1: nominal GDP, foreign read -- written by data/build_sector_layer.m's PRE-FISCAL layer pass (run_pilot.m
-                       // step 6y), so it exists here even though that file itself always ran LAST until this row
-AU_GOS_M               // ROW NL5-D3: mining GOS (data/build_sector_layer.m), foreign read -- same PRE-FISCAL layer pass
-                       // precedent as AU_YEN above
-AU_VN_M                // ROW NL5-D3: mining value added (data/build_sector_layer.m), foreign read -- ditto
 AU_Q_NMK_DEM_L         // ROW NL2-A3: the EXACT level of the non-market IO-content sum (supply.mod); supersedes the ported ln_Q_nmk_dem framing
 ;
 
@@ -230,26 +222,19 @@ au_w_gc au_w_nm_g au_w_gi au_n_gi au_ig_tar_const
 au_rho_nmk au_beta_nmk_xed au_beta_nmk_c
 au_w_qn_nmk au_yhat_nmkdem_const
 // ---- M6 STAGE 7 STEP E. Every one READ from model_object.json by fiscal.m and asserted
-// to 1e-12, never typed. [superseded ROW NL5-D3: au_pcom_norm is REMOVED from this file --
-// see [S16], now superseded -- and is a fiscal.m LOCAL only, lockstepped against financial.mod's own copy.]
+// to 1e-12, never typed. au_pcom_norm is the one DECLARED NORMALISATION (see [S16]).
 au_rho_i_asset au_w_F_ss au_w_G_ss au_w_N_ss
 au_rho_stab_1 au_rho_stab_2 au_tau_G_ss au_tauG_ygap au_kappa_wG_stab au_alpha_bG_y
 au_w_c au_w_bG_payg au_w_bG_cit au_w_ib au_g_ib au_w_ih au_g_ih au_g_c
 au_rho_wealth_smooth au_pi_ss au_rho_tr au_alpha_tr_tauG
-au_rho_tau_CIT au_cit_ygap
-au_rho_cp au_phi_db au_phi_df
-au_chi_cit_gos au_chi_roy_vn au_gosm_y0 au_vnm_y0   // ROW NL5-D3: exact resource-revenue coefficients
-  // (chi' = production's chi/s_vn0, unit price pass-through DISCLOSED) and launch constants (GOS_M/VN_M
-  // over AU_YEN at e7t1), set by fiscal.m; DERIVED, never typed. au_chi_cit_gdp, au_chi_roy_gdp and
-  // au_pcom_norm are REMOVED (REVISION 1): no equation reads them after this row.
+au_chi_cit_gdp au_chi_roy_gdp au_rho_tau_CIT au_cit_ygap
+au_rho_cp au_phi_db au_phi_df au_pcom_norm
 // ---- M6 STAGE 7 STEP F. All READ from model_object.json by fiscal.m, asserted to 1e-12.
 // ⭑ FOUR names differ from production's on purpose, to avoid Check D substring shadowing
 // (dyn_ols resolves parameters by SUBSTRING): rho_dep -> au_rho_idep (rho_dep is a substring
 // of rho_dep_inc), alpha_tr_tau -> au_alpha_tr_payg (substring of alpha_tr_tauG),
 // alpha_wtH_tau -> au_alpha_wth_payg, rho_w -> au_rho_wlth (substring of rho_wealth_smooth).
 au_i_ss au_lh_anchor au_g_ih
-au_tp_ss   // ROW NL5-D1: production's own term-premium steady state, PORTED via e7map (a cross-block duplicate at an
-           // equal value has au_i_ss as precedent -- financial.mod may carry its own tp_ss)
 au_rho_idep au_omega_dep au_spread_dep au_rho_dep_inc au_dep2y_ss
 au_rho_blr au_rho_mapi au_rho_mapu au_rho_to au_a_to_ph au_a_to_stamp au_a_to_r
 au_rho_d2y au_a_d2y_to au_alpha_wth_payg
@@ -297,17 +282,12 @@ au_tauG_ygap = 0.05; au_kappa_wG_stab = 0.25; au_alpha_bG_y = 0.3;
 au_w_c = 0.55; au_w_bG_payg = 0.47; au_w_bG_cit = 0.2;
 au_w_ib = 0.13; au_g_ib = 0.75; au_w_ih = 0.06; au_g_ih = 0.75; au_g_c = 0.75;
 au_rho_wealth_smooth = 0.98; au_pi_ss = 0.625; au_rho_tr = 0.5; au_alpha_tr_tauG = 0.4;
-au_rho_tau_CIT = 0.94; au_cit_ygap = 0.05;
-au_chi_cit_gos = 0.0; au_chi_roy_vn = 0.0; au_gosm_y0 = 0.0; au_vnm_y0 = 0.0;   // ROW NL5-D3: DECLARED
-  // NORMALISATION placeholders, set by fiscal.m; DERIVED, never typed.
+au_chi_cit_gdp = 0.011; au_chi_roy_gdp = 0.009; au_rho_tau_CIT = 0.94; au_cit_ygap = 0.05;
 au_rho_cp = 0.85; au_phi_db = 0.3; au_phi_df = 0.15;
-// au_pcom_norm placeholder REMOVED here -- ROW NL5-D3 (REVISION 1): the parameter no longer exists in
-// this file. fiscal.m keeps a LOCAL e7_norm (mean(AU_PCOM_L)) for the D3 launch-constant derivation
-// only, lockstepped against financial.mod's OWN au_pcom_norm copy (see [S16], now superseded).
+au_pcom_norm = 0.0;   // DECLARED NORMALISATION, set by fiscal.m from the data. See [S16].
 
 // M6 STAGE 7 STEP F placeholders — fiscal.m overwrites every one from the compiled model.
 au_i_ss = 1.0491; au_lh_anchor = 0.0; au_g_ih = 0.75;
-au_tp_ss = 0.3;   // ROW NL5-D1: placeholder, fiscal.m overwrites from the compiled model (production's tp_ss)
 au_rho_idep = 0.8; au_omega_dep = 0.7; au_spread_dep = -0.15;
 au_rho_dep_inc = 0.2897; au_dep2y_ss = 3.1939;
 au_rho_blr = 0.9; au_rho_mapi = 0.85; au_rho_mapu = 0.8;
@@ -564,10 +544,7 @@ model;
   // ⭐ THE PRODUCT IS WRITTEN OUT IN FULL: production's (i_G - (i_ss+tp_ss))/100 * w_G(-1)
   // multiplies a deviation by a LEVEL. Production solves at order=1 where the cross-term
   // vanishes; the twin also runs a PERFECT-FORESIGHT leg where it does not. Writing
-  // AU_I_G_GAP/100*(au_w_G_ss + AU_W_G_GAP(-1)) is exact in BOTH. [superseded ROW NL5-D1: the deviation x LEVEL
-  // product above is now ALSO multiplied by the exact AU_YEN dilution AU_YEN(-1)/AU_YEN, replacing the SS-rate
-  // erosion factor, and the rate itself is now ACTUAL (i_ss+tp_ss+PITAR_DEV+I_G_GAP), not i_ss+tp_ss+I_G_GAP
-  // implicit in the deviation form -- see the law below.]
+  // AU_I_G_GAP/100*(au_w_G_ss + AU_W_G_GAP(-1)) is exact in BOTH.
   // ⛔⛔⛔ M6 STAGE 7 STEP G4 (2026-08-29): THE TWO x100 THESE LEGS CARRIED ARE REMOVED. Same
   // refuted inference as [H12]/[H17] (see :382). production's (dln_g - g_g) IS Delta ln_g_level,
   // a plain log difference, because the g it adds is the g it subtracts. ⭐ AND AU_B_G WAS NOT A
@@ -595,8 +572,7 @@ model;
   AU_B_G = - au_she_gx0*((AU_G + AU_IG)/AU_YER/au_rs0 - 1)
            + au_alpha_bG_y*AU_Y_GAP
            - AU_TAU_G_GAP
-           + (au_i_ss + au_tp_ss + AU_PITAR_DEV + AU_I_G_GAP)/100*(au_w_G_ss + AU_W_G_GAP(-1))*AU_YEN(-1)/AU_YEN   // ROW NL5-D1: exact dilution, ACTUAL rate
-           - (au_i_ss + au_tp_ss + AU_PITAR_DEV)/100*au_w_G_ss*exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100)   // ROW NL5-D1: SS path subtracted (deviation form)
+           + AU_I_G_GAP/100*(au_w_G_ss + AU_W_G_GAP(-1))
            + au_w_c*AU_TAU_GST_GAP
            + au_w_bG_payg*AU_TAU_PAYG_GAP
            + au_w_bG_cit*AU_TAU_CIT_GAP
@@ -634,10 +610,7 @@ model;
   AU_W_F_GAP = au_rho_wealth_smooth*AU_W_F_GAP(-1) + AU_B_F;
 
   [name='AU_W_G_GAP']
-  // ROW NL5-D1: the SS-rate erosion factor above [superseded: exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100)*AU_W_G_GAP(-1)
-  // + AU_B_G] is replaced by the ACTUAL nominal-GDP dilution AU_YEN(-1)/AU_YEN, SS path subtracted (deviation form):
-  // w_t = w_ss + W_t, W_t = (w_ss+W_{t-1})*D_t - w_ss*D_ss + B_G_t.
-  AU_W_G_GAP = (au_w_G_ss + AU_W_G_GAP(-1))*AU_YEN(-1)/AU_YEN - au_w_G_ss*exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100) + AU_B_G;   // ROW NL5-D1: exact ratio, ACTUAL nominal-GDP dilution, SS path subtracted
+  AU_W_G_GAP = exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100)*AU_W_G_GAP(-1) + AU_B_G;   // ROW N3.1: nominal growth at the TARGET
 
   [name='AU_W_H_GAP']
   AU_W_H_GAP = au_rho_wealth_smooth*AU_W_H_GAP(-1) + AU_B_H;
@@ -645,22 +618,18 @@ model;
   [name='AU_W_N_GAP']
   AU_W_N_GAP = au_rho_wealth_smooth*AU_W_N_GAP(-1) + AU_B_N;
 
-  // [S16] RESOURCE-FISCAL FLOW (au_pac.mod:2951), pp of GDP. [superseded ROW NL5-D3: REV_RES reads
-  // AU_GOS_M/AU_VN_M; au_pcom_norm is a fiscal.m local -- see below.]
-  // ⛔⛔ [superseded ROW NL5-D3] THE ONE PLACE A NAME MATCH WOULD HAVE BEEN WRONG. Production's
-  // pcom_level has SS = 0 (au_pac.mod:3770) — a de-drifted real price. The twin's AU_PCOM_L is
-  // log(pcom) RAW (build_dbase.m:153), a level whose mean is of order +4.5. [This drove the OLD
-  // law below; au_pcom_norm no longer exists as a parameter of THIS file -- see fiscal.m.]
-  // ROW NL5-D3 (R104 tail, exact resource revenue): CIT is on mining's PROFITS (AU_GOS_M, gross
-  // operating surplus) and royalties are AD VALOREM on VALUE ADDED (AU_VN_M), both normalised by
-  // nominal GDP (AU_YEN) rather than read off the raw commodity price. chi' = production's own
-  // chi_cit_gdp/chi_roy_gdp divided by s_vn0 = VN_M(e7t1)/AU_YEN(e7t1) -- UNIT PRICE PASS-THROUGH,
-  // DISCLOSED. au_gosm_y0/au_vnm_y0 are launch constants set so REV_new(e7t1) == REV_old(e7t1)
-  // EXACTLY (CONTROL C4). x100 is the FRACTION->PERCENT bridge, visible, the same one the old law
-  // and financial.mod's au_s_tot both carry.
+  // [S16] RESOURCE-FISCAL FLOW (au_pac.mod:2951), pp of GDP.
+  // ⛔⛔ THE ONE PLACE A NAME MATCH WOULD HAVE BEEN WRONG. Production's pcom_level has
+  // SS = 0 (au_pac.mod:3770) — a de-drifted real price. The twin's AU_PCOM_L is
+  // log(pcom) RAW (build_dbase.m:153), a level whose mean is of order +4.5. Reading it
+  // directly would inject 100*4.5 = 450 pp of GDP into AU_REV_RES_GAP and thence into
+  // AU_B_G. ⭑ au_pcom_norm is a DECLARED NORMALISATION carrying that mean — the
+  // au_fisc_tar_const / au_ig_tar_const idiom this block already uses twice — set by
+  // fiscal.m from the data, never typed. x100 is the FRACTION->PERCENT bridge, the same
+  // one financial.mod's au_s_tot carries on the same series.
   [name='AU_REV_RES_GAP']
-  AU_REV_RES_GAP = au_chi_cit_gos*100*(AU_GOS_M/AU_YEN - au_gosm_y0)
-                 + au_chi_roy_vn*100*(AU_VN_M(-1)/AU_YEN(-1) - au_vnm_y0);   // ROW NL5-D3: x100 FRACTION->PERCENT, visible
+  AU_REV_RES_GAP = au_chi_cit_gdp*100*(AU_PCOM_L - au_pcom_norm)
+                 + au_chi_roy_gdp*100*(AU_PCOM_L(-1) - au_pcom_norm);
 
   // [S17] terminal accumulator (au_pac.mod:2953). Reporting in substance; production keeps
   // it un-tagged because the self-lag makes it dynamic, and so does the twin.
@@ -672,17 +641,14 @@ model;
   // tr_H_fisc can net commodity windfalls out of tau_G EXACTLY (the closed
   // "windfalls stay non-recycled" ruling). w_G_res replaces the 0.98 smoothing with the
   // same erosion factor as w_G, which is what keeps the superposition exact.
-  // ROW NL5-D1: AU_W_G_RES now reads the EXACT AU_YEN dilution via its own new stock leg AU_B_G_RES, mirroring
-  // AU_W_G_GAP -- the P2 linear-superposition proof still holds because D_t is the SAME AU_YEN ratio in both twins.
-  [name='AU_B_G_RES']
-  AU_B_G_RES = AU_REV_RES_GAP/100 - AU_TAU_G_RES + (au_i_ss + au_tp_ss + AU_PITAR_DEV + AU_I_G_GAP)/100*AU_W_G_RES(-1)*AU_YEN(-1)/AU_YEN;
-
   [name='AU_W_G_RES']
-  AU_W_G_RES = AU_W_G_RES(-1)*AU_YEN(-1)/AU_YEN + AU_B_G_RES;   // ROW NL5-D1, R101(a)
+  AU_W_G_RES = exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100)*AU_W_G_RES(-1)   // ROW N3.1
+             - AU_TAU_G_RES
+             + AU_REV_RES_GAP/100;
 
   [name='AU_TAU_G_RES']
   AU_TAU_G_RES = (1 - au_rho_stab_1)*AU_TAU_G_RES(-1)
-               + au_rho_stab_2*AU_B_G_RES
+               + au_rho_stab_2*(-AU_TAU_G_RES + AU_REV_RES_GAP/100)
                + au_rho_stab_1*au_kappa_wG_stab*AU_W_G_RES(-1);
 
   // [S20] FISCAL TRANSFERS TO HOUSEHOLDS (au_pac.mod:3269). /tau_G_ss is production's
