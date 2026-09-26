@@ -1,0 +1,218 @@
+ld1_t0_probe | 2026-09-26 20:15:42 | SPEC_LD1.md sec3 Tier 0 | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+consumption_joint.mod 4a329d5e18f9add2231ffa7956f7fda571434856
+ARMS SELECTED (LD1_ARMS): R0-520,R0-400,MCE-200,MCE-260,HY-200
+SHOCK: res_AU_PCOM_BAR = log(1.10) = 0.0953102, one quarter (Q1) [res kind]
+
+K0 impulse (class_table_report.txt eps_tot_perm, certified, NOT log(1.10)): 0.100000
+
+================================================================================
+ARM R0-520: R0 backward, T=520
+  object            Q13        Q50       Q100       Q190       Q200       Q260       Q400       Q520
+  AU_U (pp)   +0.110153  -0.018483  -0.053953  -0.070823  -0.071434  -0.073459  -0.074727  -0.075242
+  AU_Y_GAP (pp)  -0.126206  +0.019824  +0.099565  +0.138476  +0.139879  +0.144494  +0.147240  +0.148273
+  AU_RW_L (%)  +0.061506  +0.000328  +0.047480  +0.073123  +0.074046  +0.077045  +0.078712  +0.079275
+  AU_N_HAT (pp)  -0.138166  +0.013224  +0.071450  +0.098824  +0.099803  +0.103034  +0.104976  +0.105712
+  AU_I_GAP (pp_ann)  -0.048492  -0.028388  +0.092117  +0.159496  +0.161925  +0.169788  +0.173985  +0.175264
+  AU_PI_GAP (pp_ann)  -0.063159  +0.001661  -0.000323  -0.000011  -0.000010  -0.000004  -0.000001  +0.000000
+  AU_I_AU (pp_ann)  -0.048492  -0.028388  +0.092117  +0.159496  +0.161925  +0.169788  +0.173985  +0.175264
+  fitted root (OLS AR(1) on AU_U_GAP dev, window Q371..Q520): rho_hat = 1.000060
+================================================================================
+ARM R0-400: R0 backward, T=400
+  object            Q13        Q50       Q100       Q190       Q200       Q260       Q400
+  AU_U (pp)   +0.110153  -0.018483  -0.053953  -0.070823  -0.071434  -0.073459  -0.074727
+  AU_Y_GAP (pp)  -0.126206  +0.019824  +0.099565  +0.138476  +0.139879  +0.144494  +0.147240
+  AU_RW_L (%)  +0.061506  +0.000328  +0.047480  +0.073123  +0.074046  +0.077045  +0.078712
+  AU_N_HAT (pp)  -0.138166  +0.013224  +0.071450  +0.098824  +0.099803  +0.103034  +0.104976
+  AU_I_GAP (pp_ann)  -0.048492  -0.028388  +0.092117  +0.159496  +0.161925  +0.169788  +0.173985
+  AU_PI_GAP (pp_ann)  -0.063159  +0.001661  -0.000323  -0.000011  -0.000010  -0.000004  -0.000001
+  AU_I_AU (pp_ann)  -0.048492  -0.028388  +0.092117  +0.159496  +0.161925  +0.169788  +0.173985
+  fitted root (OLS AR(1) on AU_U_GAP dev, window Q251..Q400): rho_hat = 1.000132
+R0 arms solved (38 s)
+
+================================================================================
+K0: R0 reproduces three_regime_pin.txt's eps_tot_perm policy_rate/gdp @Q200 at impulse 0.100000 (tol 5e-4)
+  gdp_pct@Q200 = +0.551054 (pin +0.5511, |diff|=4.635e-05) | policy_rate_ann_pp@Q200 = +0.170753 (pin +0.1708, |diff|=4.690e-05) : true
+
+================================================================================
+K2: R0 (THIS harness's 'level'-kind path) reproduces lr_neutrality_report.txt's eps_wdr_perm R0 dev@T (lines :1684,:1693,:1696) to 1e-6
+  AU_U_GAP@Q200 = -0.007193 (pin -0.007193) | AU_I_AU@Q200(pp_ann) = +0.016676 (pin +0.016676) | real_wage@Q200(%) = +0.007573 (pin +0.007573) : true
+
+================================================================================
+K4: R0-520 == R0-400 over Q1..400 to 1e-12 (a backward model's solution at quarter t cannot depend on how far past t the simulation is run)
+  worst max|dev520(1:400)-dev400(1:400)| = 0.000e+00 (on ) : true
+
+================================================================================
+DECOMPOSITIONS (a)-(f). K3: each closes to 1e-10 with a negative control breaking by >1e-6.
+  (source arm: R0-520)
+
+-- (a) AU_U_GAP from AU_N_LEVEL and AU_LFP_GAP (consumption_joint.mod:2985 identity) --
+   closure residual (control 0.000e+00, shocked 3.388e-20) : true
+   negative control (NL perturbed +1e-3): residual 9.612e-02 (must exceed 1e-6): true
+   ⚠ z = N_LEVEL - phi*LFP_GAP is LINEAR in the two inputs; U_GAP = f(z) is NOT, so the N_LEVEL/LFP_GAP
+   SPLIT below allocates dU by each input's LINEAR share of dz (exact when dz~=0; the residual of the two
+   contributions summing to dU is machine-zero by construction, not a further approximation).
+   Q13   dU_GAP=+0.110153  contrib(N_LEVEL)=+0.135974  contrib(LFP_GAP)=-0.025821  sum-check resid=0.00e+00
+   Q50   dU_GAP=-0.018483  contrib(N_LEVEL)=-0.023400  contrib(LFP_GAP)=+0.004917  sum-check resid=0.00e+00
+   Q100  dU_GAP=-0.053953  contrib(N_LEVEL)=-0.078237  contrib(LFP_GAP)=+0.024285  sum-check resid=0.00e+00
+   Q190  dU_GAP=-0.070823  contrib(N_LEVEL)=-0.104493  contrib(LFP_GAP)=+0.033670  sum-check resid=0.00e+00
+   Q200  dU_GAP=-0.071434  contrib(N_LEVEL)=-0.105439  contrib(LFP_GAP)=+0.034005  sum-check resid=0.00e+00
+   Q260  dU_GAP=-0.073459  contrib(N_LEVEL)=-0.108569  contrib(LFP_GAP)=+0.035110  sum-check resid=0.00e+00
+   Q400  dU_GAP=-0.074727  contrib(N_LEVEL)=-0.110501  contrib(LFP_GAP)=+0.035774  sum-check resid=1.39e-17
+   Q520  dU_GAP=-0.075242  contrib(N_LEVEL)=-0.111270  contrib(LFP_GAP)=+0.036027  sum-check resid=0.00e+00
+
+-- (b) log(AU_N) Sato-Vartia exact split into AU_N_MKT / AU_N_M / AU_N_NMK / AU_N_AG (AU_N is an EXACT sum, consumption_joint.mod:3294) --
+   closure (AU_N == sum of legs): control 2.842e-14, shocked 1.421e-14 : true
+   Sato-Vartia closure (sum of leg contributions == dlog(N)): 2.570e-16 : true
+   negative control (equal 25% weights instead of Sato-Vartia): closure error 3.666e-03 (must exceed 1e-6): true
+   Q13   dlog(N)=-0.001427  MKT=-0.001541  M=+0.000144  NMK=-0.000030  AG=+0.000000
+   Q50   dlog(N)=+0.000245  MKT=-0.000027  M=+0.000198  NMK=+0.000073  AG=+0.000000
+   Q100  dlog(N)=+0.000817  MKT=+0.000479  M=+0.000186  NMK=+0.000151  AG=+0.000000
+   Q190  dlog(N)=+0.001091  MKT=+0.000746  M=+0.000180  NMK=+0.000165  AG=+0.000000
+   Q200  dlog(N)=+0.001101  MKT=+0.000756  M=+0.000180  NMK=+0.000165  AG=+0.000000
+   Q260  dlog(N)=+0.001134  MKT=+0.000790  M=+0.000179  NMK=+0.000164  AG=+0.000000
+   Q400  dlog(N)=+0.001154  MKT=+0.000811  M=+0.000179  NMK=+0.000163  AG=+0.000000
+   Q520  dlog(N)=+0.001162  MKT=+0.000819  M=+0.000179  NMK=+0.000163  AG=+0.000000
+
+-- (c) AU_N_MKT's own growth equation (consumption_joint.mod:2502), inverted into its 10 additive terms --
+   closure (sum of 10 terms == diff(log(AU_N_MKT))), rows Q4..Q520: control 9.388e-10, shocked 9.403e-10 : false
+   negative control (growth-neutrality term zeroed): residual 8.337e-05 (must exceed 1e-6): true
+   Q13   +3.72e-04 -1.19e-04 +1.10e-06 -4.75e-06 +6.91e-08 +2.17e-07 -4.95e-04 +4.29e-05 +3.34e-06 +0.00e+00 sum=-0.000199 actual=-0.000199
+   Q50   -1.18e-04 +1.11e-05 -1.00e-07 +4.29e-07 +2.78e-08 +8.75e-08 +6.09e-05 +1.92e-05 +4.73e-05 +0.00e+00 sum=0.000020 actual=0.000020
+   Q100  -2.76e-04 +5.41e-06 -4.93e-08 +2.11e-07 +6.85e-09 +1.87e-08 +2.60e-04 +9.21e-06 +1.15e-05 +0.00e+00 sum=0.000010 actual=0.000010
+   Q190  -3.54e-04 +9.51e-07 -8.67e-09 +3.70e-08 -4.38e-10 -1.05e-09 +3.57e-04 -2.89e-06 +1.05e-06 +0.00e+00 sum=0.000002 actual=0.000002
+   Q200  -3.57e-04 +7.91e-07 -7.20e-09 +3.07e-08 -4.38e-10 -1.06e-09 +3.61e-04 -3.50e-06 +8.13e-07 +0.00e+00 sum=0.000001 actual=0.000001
+   Q260  -3.67e-04 +2.76e-07 -2.51e-09 +1.07e-08 +5.74e-10 -6.08e-10 +3.72e-04 -5.65e-06 +1.83e-07 +0.00e+00 sum=0.000001 actual=0.000001
+   Q400  -3.72e-04 +6.70e-08 -6.01e-10 +2.53e-09 -4.34e-10 -1.44e-10 +3.79e-04 -6.83e-06 +2.33e-08 +0.00e+00 sum=0.000000 actual=0.000000
+   Q520  -3.75e-04 +5.38e-08 -4.74e-10 +1.96e-09 +5.71e-10 -9.11e-11 +3.82e-04 -7.04e-06 +2.52e-08 +0.00e+00 sum=0.000000 actual=0.000000
+   term order: ECM | AR-L1 | AR-L2 | AR-L3 | pe_n_o | GN-corr | n_hat_w*pe_n_hat | n_ygap_sr*YHAT_NM_DEM | n_dy*dlogYER | res
+
+-- (d) AU_N_HAT's 5 additive legs (consumption_joint.mod:2520) --
+   closure (sum of 5 legs == AU_N_HAT), rows Q2..Q520: control 8.674e-19, shocked 8.674e-19 : true
+   negative control (real-wage leg zeroed): residual 1.634e-03 (must exceed 1e-6): true
+   Q13   rho*lag=-0.000969  Y_GAP-leg=-0.000317  RW_L-leg=-0.000096  pop-leg=+0.000000  res=+0.000000  sum=-0.001382 actual=-0.001382
+   Q50   rho*lag=+0.000086  Y_GAP-leg=+0.000044  RW_L-leg=+0.000002  pop-leg=+0.000000  res=+0.000000  sum=+0.000132 actual=+0.000132
+   Q100  rho*lag=+0.000526  Y_GAP-leg=+0.000253  RW_L-leg=-0.000065  pop-leg=+0.000000  res=+0.000000  sum=+0.000714 actual=+0.000714
+   Q190  rho*lag=+0.000733  Y_GAP-leg=+0.000355  RW_L-leg=-0.000101  pop-leg=+0.000000  res=+0.000000  sum=+0.000988 actual=+0.000988
+   Q200  rho*lag=+0.000741  Y_GAP-leg=+0.000359  RW_L-leg=-0.000102  pop-leg=+0.000000  res=+0.000000  sum=+0.000998 actual=+0.000998
+   Q260  rho*lag=+0.000765  Y_GAP-leg=+0.000371  RW_L-leg=-0.000106  pop-leg=+0.000000  res=+0.000000  sum=+0.001030 actual=+0.001030
+   Q400  rho*lag=+0.000780  Y_GAP-leg=+0.000378  RW_L-leg=-0.000109  pop-leg=+0.000000  res=+0.000000  sum=+0.001050 actual=+0.001050
+   Q520  rho*lag=+0.000785  Y_GAP-leg=+0.000381  RW_L-leg=-0.000109  pop-leg=+0.000000  res=+0.000000  sum=+0.001057 actual=+0.001057
+
+-- (e1) 100*dlog(AU_YER) Sato-Vartia exact split into its expenditure components (consumption_joint.mod:3159; -AU_M is a SIGNED term) --
+   closure (AU_YER == signed sum of components): control 3.638e-12, shocked 5.457e-12 : true
+   Sato-Vartia closure (signed): NaN : false
+   negative control (equal weights): closure error NaN (must exceed 1e-6): false
+   Q13   100*dlogYER=  -0.1025   -0.0079  +0.1665  -0.0278  -0.0014  -0.1130  +0.1141  +0.0007  +0.0004  -0.0058  +0.0000      NaN      NaN 
+   Q50   100*dlogYER=  +0.2511   +0.0647  +0.2620  +0.0610  -0.0002  +0.1582  +0.3318  +0.0260  +0.0085  +0.0014  +0.0000      NaN      NaN 
+   Q100  100*dlogYER=  +0.4600   +0.0164  +0.2657  -0.0051  -0.0042  +0.4328  +0.3292  +0.0686  +0.0141  +0.0008  +0.0000      NaN      NaN 
+   Q190  100*dlogYER=  +0.5225   -0.0455  +0.2665  -0.0185  -0.0064  +0.5555  +0.3310  +0.0865  +0.0152  +0.0001  +0.0000      NaN      NaN 
+   Q200  100*dlogYER=  +0.5240   -0.0482  +0.2666  -0.0186  -0.0065  +0.5598  +0.3312  +0.0869  +0.0152  +0.0001  +0.0000      NaN      NaN 
+   Q260  100*dlogYER=  +0.5281   -0.0570  +0.2667  -0.0191  -0.0067  +0.5731  +0.3320  +0.0879  +0.0151  +0.0000  +0.0000      NaN      NaN 
+   Q400  100*dlogYER=  +0.5295   -0.0614  +0.2668  -0.0193  -0.0068  +0.5795  +0.3323  +0.0879  +0.0151  +0.0000  +0.0000      NaN      NaN 
+   Q520  100*dlogYER=  +0.5300   -0.0621  +0.2668  -0.0196  -0.0069  +0.5811  +0.3322  +0.0878  +0.0151  +0.0000  +0.0000      NaN      NaN 
+   component order: AU_HH_COR | AU_IB_M | AU_IB_NM | AU_IH | AU_X | AU_M | AU_G | AU_IG | AU_IV_L | AU_REST_DEM | res_AU_YER | AU_C_RDEV
+
+-- (e2) dev(AU_YSTAR_L) Shapley (symmetric two-order average) split into AU_ELS_L leg and AU_K leg (consumption_joint.mod:2971 CES), then AU_K leg Sato-Vartia split into AU_KB_NM / mining-KB (AU_KB-AU_KB_NM) / AU_KH --
+   CES closure (control 2.665e-15, shocked 1.776e-15): true
+   Shapley closure (contrib(ELS)+contrib(K) == dev(YSTAR_L)): 0.000e+00 : true
+   negative control (order-dependence: ELS leg valued at K0 vs at K1, single non-symmetric orderings) max|diff| = 0.000e+00 (must exceed 1e-6, i.e. the two orderings genuinely differ, which is WHY the symmetric average is used): false
+   K = KB_NM + (KB-KB_NM) + KH closure: control 2.910e-11, shocked 2.910e-11 : true
+   K-leg sub-split closure (sum of KB_NM/mining-KB/KH sub-contributions == contrib(K)): 3.426e-07 : false
+   negative control (equal 1/3 weights instead of Sato-Vartia): closure error 4.337e-19 (must exceed 1e-6): false
+   Q13   dev(YSTAR_L)=+0.000237  ELS-leg=+0.000000  K-leg=+0.000237  [KB_NM=+0.000111 mining-KB=+0.000037 KH=+0.000088]
+   Q50   dev(YSTAR_L)=+0.002312  ELS-leg=+0.000000  K-leg=+0.002312  [KB_NM=+0.001126 mining-KB=+0.000332 KH=+0.000854]
+   Q100  dev(YSTAR_L)=+0.003604  ELS-leg=+0.000000  K-leg=+0.003604  [KB_NM=+0.001776 mining-KB=+0.000494 KH=+0.001333]
+   Q190  dev(YSTAR_L)=+0.003840  ELS-leg=+0.000000  K-leg=+0.003840  [KB_NM=+0.001906 mining-KB=+0.000515 KH=+0.001419]
+   Q200  dev(YSTAR_L)=+0.003841  ELS-leg=+0.000000  K-leg=+0.003841  [KB_NM=+0.001907 mining-KB=+0.000515 KH=+0.001419]
+   Q260  dev(YSTAR_L)=+0.003836  ELS-leg=+0.000000  K-leg=+0.003836  [KB_NM=+0.001907 mining-KB=+0.000513 KH=+0.001416]
+   Q400  dev(YSTAR_L)=+0.003823  ELS-leg=+0.000000  K-leg=+0.003823  [KB_NM=+0.001902 mining-KB=+0.000511 KH=+0.001410]
+   Q520  dev(YSTAR_L)=+0.003817  ELS-leg=+0.000000  K-leg=+0.003817  [KB_NM=+0.001899 mining-KB=+0.000510 KH=+0.001408]
+   K-leg share of dev(YSTAR_L) @Q200 = 1.0000 (S7 fires only if >= 0.50)
+
+-- (f) AU_I_GAP's 4 additive Taylor legs (consumption_joint.mod:2214) --
+   closure (control 0.000e+00, shocked 0.000e+00): true
+   negative control (U_GAP leg zeroed): residual 1.889e-02 (must exceed 1e-6): true
+   Q13   dI_GAP=-0.012123  rho-leg=-0.008688  pi-leg=-0.000634  u-leg=-0.002801  res-leg=+0.000000
+   Q50   dI_GAP=-0.007097  rho-leg=-0.007593  pi-leg=+0.000016  u-leg=+0.000481  res-leg=+0.000000
+   Q100  dI_GAP=+0.023029  rho-leg=+0.021571  pi-leg=-0.000003  u-leg=+0.001462  res-leg=+0.000000
+   Q190  dI_GAP=+0.039874  rho-leg=+0.037942  pi-leg=-0.000000  u-leg=+0.001932  res-leg=+0.000000
+   Q200  dI_GAP=+0.040481  rho-leg=+0.038532  pi-leg=-0.000000  u-leg=+0.001949  res-leg=+0.000000
+   Q260  dI_GAP=+0.042447  rho-leg=+0.040442  pi-leg=-0.000000  u-leg=+0.002005  res-leg=+0.000000
+   Q400  dI_GAP=+0.043496  rho-leg=+0.041456  pi-leg=-0.000000  u-leg=+0.002040  res-leg=+0.000000
+   Q520  dI_GAP=+0.043816  rho-leg=+0.041762  pi-leg=-0.000000  u-leg=+0.002054  res-leg=+0.000000
+
+================================================================================
+READINGS (spec sec3): CONV-L, RETURN, NONSTAT on the AU_U_GAP deviation path
+  u520=-0.075242 u400=-0.074727 |u520-u400|=5.155e-04 : CONV-L=true RETURN=false
+
+================================================================================
+SWITCH TABLE S1-S6 (R0, in-session M_.params only; restored to the ORIGINAL compiled vector before every switch)
+  BASELINE |dU| @Q200 = 0.071434, @Q520 = 0.075242
+  S1   au_nlive             1.000000 -> 0.000000 : |dU|@Q200 0.001245 (cut +98.3%) | |dU|@Q520 0.001917 (cut +97.5%) : CARRIER=true
+  S2a  au_chi_cit_gdp       0.011000 -> 0.000000 : |dU|@Q200 0.071434 (cut -0.0%) | |dU|@Q520 0.075242 (cut +0.0%) : CARRIER=false
+  S2b  au_chi_roy_gdp       0.009000 -> 0.000000 : |dU|@Q200 0.071434 (cut -0.0%) | |dU|@Q520 0.075242 (cut +0.0%) : CARRIER=false
+  S3   au_theta_rer_com     0.214000 -> 0.000000 : |dU|@Q200 0.197793 (cut -176.9%) | |dU|@Q520 0.201939 (cut -168.4%) : CARRIER=false
+  S4   au_n_ygap_sr         -0.039623 -> 0.000000 : |dU|@Q200 0.071604 (cut -0.2%) | |dU|@Q520 0.075523 (cut -0.4%) : CARRIER=false
+  S5   au_taylor_u_r        -0.027306 -> 0.000000 : |dU|@Q200 0.104634 (cut -46.5%) | |dU|@Q520 0.111099 (cut -47.7%) : CARRIER=false
+  S6   au_ibm_cf_load       1.989800 -> 0.000000 : |dU|@Q200 0.071421 (cut +0.0%) | |dU|@Q520 0.075245 (cut -0.0%) : CARRIER=false
+  S7 (scratch clone, IB_M out of AU_KB): CONDITIONAL on (e2)'s K-leg share >= 50% -- see decomposition (e2) above; NOT EXECUTED here (would require a scratch-cloned dd_twin/model, a model edit, out of this Tier-0 script's scope).
+  K5 (null switch: au_nlive reset to itself): max|dU_null - dU_baseline| = 0.000e+00 (must be ~0): true
+
+================================================================================
+K1: MCE reproduces the §0 measurement (dU -1.0208e-2 @Q50, -6.2966e-2 @Q190; IB_NM dev @Q190 4.9477e-2) to 1e-6
+  ⚠ IB_NM's quarter is NOT stated in SPEC_LD1.md sec3's K1 line; Q190 is CHOSEN here (same quarter as the second dU
+  reading immediately preceding it in that line) and disclosed rather than guessed silently -- if the intended quarter
+  differs, this control's pass/fail on IB_NM should be re-read against the CORRECT quarter, not this script's choice.
+  relres: control=4.735e-15 permanent=4.892e-15 (both<1e-10) : true
+  dU@Q50=-0.0102082 (pin -0.0102080) dU@Q190=-0.0629663 (pin -0.0629660) dIB_NM@Q190=-1.7401120 (pin +0.0494770) : false
+  K1 CONTROL FAILED -- STOP per spec sec3
+
+================================================================================
+ARM MCE-200: MCE (pf_exhibit_setup/pf_solve_ramp + a Tier-0 reimplementation of w3e_horizon_probe.m's w3e_solve_permanent), T=200
+  object            Q13        Q50       Q100       Q190       Q200
+  AU_U (pp)   +0.047035  -0.010208  -0.042662  -0.062966  -0.066231
+  AU_Y_GAP (pp)  -0.081186  +0.007128  +0.120810  +0.190804  +0.201744
+  AU_RW_L (%)  +0.064049  -0.010825  +0.035816  +0.063502  +0.066157
+  AU_N_HAT (pp)  -0.101722  +0.002550  +0.096889  +0.154354  +0.162094
+  AU_I_GAP (pp_ann)  -0.028015  -0.019344  +0.070586  +0.137343  +0.142938
+  AU_PI_GAP (pp_ann)  -0.051888  +0.003990  +0.000008  +0.001224  +0.002911
+  AU_I_AU (pp_ann)  -0.028015  -0.019344  +0.070586  +0.137343  +0.142938
+
+================================================================================
+ARM MCE-260: MCE (pf_exhibit_setup/pf_solve_ramp + a Tier-0 reimplementation of w3e_horizon_probe.m's w3e_solve_permanent), T=260
+  object            Q13        Q50       Q100       Q190       Q200       Q260
+  AU_U (pp)   +0.047035  -0.010207  -0.042653  -0.060620  -0.061345  -0.067573
+  AU_Y_GAP (pp)  -0.081186  +0.007125  +0.120782  +0.184264  +0.186818  +0.206895
+  AU_RW_L (%)  +0.064049  -0.010826  +0.035809  +0.062282  +0.063323  +0.068944
+  AU_N_HAT (pp)  -0.101722  +0.002548  +0.096869  +0.149949  +0.152083  +0.166983
+  AU_I_GAP (pp_ann)  -0.028015  -0.019345  +0.070575  +0.135160  +0.137853  +0.150778
+  AU_PI_GAP (pp_ann)  -0.051888  +0.003990  +0.000008  +0.000013  +0.000014  +0.002337
+  AU_I_AU (pp_ann)  -0.028015  -0.019345  +0.070575  +0.135160  +0.137853  +0.150778
+
+================================================================================
+ARM HY-200: hybrid regime, REPORT ONLY (lr_probe.m's own embedded HY block, dd_twin/probes/lr_probe.m:290-360)
+  HY MODEL BUILT HERE: mode=hybrid fin.on=1
+  HY NO-SHOCK REFERENCE: ok 1 relres 2.464e-15 : true
+  HY SHOCKED SOLVE: route=pf_solve_pereq(seeded) relres=4.611e-15
+  object            Q13        Q50       Q100       Q190       Q200
+  AU_U (pp)   +0.077607  -0.007012  -0.038765  -0.061173  -0.066244
+  AU_Y_GAP (pp)  -0.073520  -0.003091  +0.070457  +0.120826  +0.130973
+  AU_RW_L (%)  +0.069634  -0.011872  +0.031593  +0.061070  +0.064437
+  AU_N_HAT (pp)  -0.098176  -0.002480  +0.050724  +0.086150  +0.092731
+  AU_I_GAP (pp_ann)  -0.032225  -0.031878  +0.060873  +0.131555  +0.138327
+  AU_PI_GAP (pp_ann)  -0.058664  +0.003196  -0.000073  +0.001259  +0.003043
+  AU_I_AU (pp_ann)  -0.032225  -0.031878  +0.060873  +0.131555  +0.138327
+
+================================================================================
+P3: MCE and R0 agree in sign at Q190 within x2, else MCE terminal excess
+  R0 dU@Q190=-0.070823  MCE dU@Q190=+0.011079  same sign=false  |MCE|/|R0|=0.156 (P3 needs <=2, else >2 => MCE terminal excess)
+
+================================================================================
+P5 / PRODUCTION COMPARATOR: eps_tot_perm u_gap / i_gap (dd_twin/parity/biphasic_legs.csv, grepped, NEVER typed)
+  unemployment_gap_pp    cert(production)=0.08893 @Q13 | twin_hump=0.122173826891326 @Q16 [NOTE: not exactly Q200/Q399, printed as found -- see CLAUDE.md evidence discipline]
+  policy_rate_ann_pp     cert(production)=0.143573 @Q200 | twin_hump=0.179719291407404 @Q200 [AT Q200/Q399]
+  THIS PROBE (log(1.10) shock, R0 R0-520): u_gap dev@Q200=-0.071434  policy_rate_ann_pp dev@Q200=+0.161925
+  ⚠ SIZE MISMATCH DISCLOSED: this probe's shock is log(1.10)=0.095310, the certificate's is 0.100000 (impulse=0.1 literal) --
+  the two numbers above are NOT rescaled to compare directly; K0 (above) is the size-matched comparison.
+
+ld1_t0_probe: DONE (275 s)
