@@ -43,7 +43,9 @@ e7map = { ...
     'w_ib','au_w_ib'; 'g_ib','au_g_ib'; 'w_ih','au_w_ih'; 'g_ih','au_g_ih'; ...
     'g_c','au_g_c'; 'rho_wealth_smooth','au_rho_wealth_smooth'; 'pi_ss_au','au_pi_ss'; ...
     'rho_tr','au_rho_tr'; 'alpha_tr_tauG','au_alpha_tr_tauG'; ...
-    'chi_cit_gdp','au_chi_cit_gdp'; 'chi_roy_gdp','au_chi_roy_gdp'; ...
+    ... % ROW NL5-D3: the chi_cit_gdp/chi_roy_gdp e7map row is DELETED here -- au_chi_cit_gdp and
+    % au_chi_roy_gdp no longer exist as twin parameters (REV_RES_GAP moved to AU_GOS_M/AU_VN_M).
+    % production's values are instead READ directly below (chi_cit0/chi_roy0), never ported.
     'rho_tau_CIT','au_rho_tau_CIT'; 'alpha_tau','au_cit_ygap'; ...
     'rho_cp','au_rho_cp'; 'phi_db','au_phi_db'; 'phi_df','au_phi_df'; ...
     'i_ss','au_i_ss'; 'tp_ss','au_tp_ss' };   % ROW NL5-D1: ported early (STEP E), not just at f7map,
@@ -61,13 +63,13 @@ for k = 1:size(e7map, 1)
 end
 assert(e7worst < 1e-12, 'fiscal STEP E: port failed, worst |diff| %.3e on %s', e7worst, e7worstname);
 
-% ⭐ PROBE SWITCH NL5_RES_OFF (SPEC_NL5-D.md, for CONTROL C5 at D3's landing): on THIS row (D1, before D3
-% lands) it zeroes the CIT/royalty commodity-windfall coefficients so the resource twin carries zero
-% revenue while the exact dilution law is still live. NOT exercised by the default battery.
-if isequal(getenv('NL5_RES_OFF'), '1')
-    set_param_value('au_chi_cit_gdp', 0); set_param_value('au_chi_roy_gdp', 0);
-    fprintf('fiscal NL5_RES_OFF=1: au_chi_cit_gdp and au_chi_roy_gdp zeroed (probe switch, CONTROL C5 at D3''s landing)\n');
-end
+% ROW NL5-D3: production's OWN chi_cit_gdp/chi_roy_gdp, READ (not ported into a twin parameter --
+% au_chi_cit_gdp/au_chi_roy_gdp and the e7map row that fed them are REMOVED by this row) and used only
+% to derive chi' = chi/s_vn0 below (unit price pass-through, DISCLOSED). The NL5_RES_OFF probe switch
+% (CONTROL C5) MOVES to after the D3 derivation, further down this file -- see there for why.
+chi_cit0 = pprod_e('chi_cit_gdp'); chi_roy0 = pprod_e('chi_roy_gdp');
+assert(isfinite(chi_cit0) && chi_cit0 > 0 && isfinite(chi_roy0) && chi_roy0 > 0, ...
+    'fiscal ROW NL5-D3: production chi_cit_gdp/chi_roy_gdp not READ');
 
 % ⛔ ASSERTED, NOT ASSUMED — the three structural zeros the deviation form exposes. Each is
 % ported verbatim and is inert; if production ever moves one off zero the channel goes live
@@ -86,14 +88,24 @@ assert(contains(e7_mod_txt, e7_tauF_txt) && contains(e7_mod_txt, e7_tauN_txt), .
     ['fiscal STEP E: production tau_F/tau_N are no longer driverless pure-decay rules — ' ...
      'the "identically zero in deviation form" disclosure in fiscal.mod is now FALSE']);
 
-% ⭐ au_pcom_norm — THE ONE DECLARED NORMALISATION. Production's pcom_level has SS = 0
-% (au_pac.mod:3770); the twin's AU_PCOM_L is RAW log(pcom) (build_dbase.m:153) with a mean of
-% order +4.5. Without this, AU_REV_RES_GAP would carry a constant of ~100*4.5 = 450 pp of GDP
-% straight into AU_B_G. Set from the DATA, from the same series the equation reads.
+% ⭐ au_pcom_norm — [superseded ROW NL5-D3 (REVISION 1): REV_RES_GAP no longer reads AU_PCOM_L, and
+% au_pcom_norm is REMOVED from fiscal.mod. e7_norm stays a fiscal.m LOCAL, used only to derive the D3
+% launch constants au_gosm_y0/au_vnm_y0 further down (matching REV_new(e7t1) to the OLD law's value at
+% the same date, CONTROL C4).] Production's pcom_level has SS = 0 (au_pac.mod:3770); the twin's
+% AU_PCOM_L is RAW log(pcom) (build_dbase.m:153) with a mean of order +4.5. Set from the DATA, from
+% the same series the OLD equation read.
 e7_pcl  = dbase.AU_PCOM_L.data;
 e7_norm = mean(e7_pcl(isfinite(e7_pcl)));
-set_param_value('au_pcom_norm', e7_norm);
-assert(abs(pval('au_pcom_norm') - e7_norm) < 1e-12, 'fiscal STEP E: au_pcom_norm did not land');
+% ROW NL5-D3: LOCKSTEP instead of set_param_value -- financial.mod carries its OWN au_pcom_norm
+% (financial.m, pilot step 7c-ii, BEFORE fiscal at 7g), computed the same way over the same series.
+% Assert the two independent means agree; e7_norm itself stays local (the multi-block au_pcom_norm
+% pattern financial.mod:289-291 already documents, now one-sided on fiscal's side of the pair).
+e7_fin_pv = fileread(fullfile('..', 'simulation', 'estimation', 'financial', 'parameter-values.inc'));
+e7_fin_tok = regexp(e7_fin_pv, 'au_pcom_norm\s*=\s*([-+0-9.eE]+)\s*;', 'tokens', 'once');
+assert(~isempty(e7_fin_tok), 'fiscal ROW NL5-D3: au_pcom_norm not found in financial''s parameter-values.inc');
+e7_fin_norm = str2double(e7_fin_tok{1});
+assert(abs(e7_norm - e7_fin_norm) < 1e-12, ...
+    'fiscal ROW NL5-D3: fiscal''s own mean(AU_PCOM_L) (%.16g) does not match financial''s au_pcom_norm (%.16g)', e7_norm, e7_fin_norm);
 
 % -------- HISTORIES. Each state is constructed by ITS OWN PORTED LAW over the sample, so
 % WALL 1 replication is a genuine solve (a small non-zero residual), not a dbase replay.
@@ -200,6 +212,45 @@ fprintf('fiscal ROW NL5-D2v (C-SHE): au_she_gx0 = %.6f (nominal launch share), a
 c4_spend_t1 = - pval('au_she_gx0')*((E.AU_G(e7t1) + E.AU_IG(e7t1))/E.AU_YER(e7t1)/pval('au_rs0') - 1);
 assert(abs(c4_spend_t1) < 1e-12, 'fiscal ROW NL5-D2v (C4): spending leg at e7t1 is %.3e, not 0', c4_spend_t1);
 
+% ⭐⭐⭐ ROW NL5-D3 (R104 tail, exact resource revenue): chi' = production's chi_cit_gdp/chi_roy_gdp
+% (chi_cit0/chi_roy0, READ above) divided by s_vn0 = VN_M(e7t1)/AU_YEN(e7t1) -- UNIT PRICE PASS-THROUGH,
+% DISCLOSED. au_gosm_y0/au_vnm_y0 are launch constants set so REV_new(e7t1) == REV_old(e7t1) EXACTLY
+% (CONTROL C4) -- e7t1 is the SAME launch date as D2v's au_rs0/au_she_gx0 above.
+E.AU_GOS_M = dbase.AU_GOS_M.data;   % ROW NL5-D3: loaded AFTER e7ok, on the AU_YEN precedent -- written by
+    % data/build_sector_layer.m's PRE-FISCAL layer pass (run_pilot.m step 6y)
+E.AU_VN_M  = dbase.AU_VN_M.data;    % ROW NL5-D3: ditto
+assert(all(isfinite(E.AU_GOS_M(e7t0:e7t1))), 'fiscal ROW NL5-D3: AU_GOS_M is not finite over the fiscal window');
+assert(all(isfinite(E.AU_VN_M(e7t0:e7t1))),  'fiscal ROW NL5-D3: AU_VN_M is not finite over the fiscal window');
+d3_s_vn0 = E.AU_VN_M(e7t1) / E.AU_YEN(e7t1);
+assert(d3_s_vn0 > 0.02 && d3_s_vn0 < 0.40, 'fiscal ROW NL5-D3 (C4): s_vn0 %.6f outside (0.02,0.40)', d3_s_vn0);
+au_chi_cit_gos = chi_cit0 / d3_s_vn0;
+au_chi_roy_vn  = chi_roy0 / d3_s_vn0;
+au_gosm_y0 = E.AU_GOS_M(e7t1)/E.AU_YEN(e7t1)     - d3_s_vn0*(E.AU_PCOM_L(e7t1)   - e7_norm);
+au_vnm_y0  = E.AU_VN_M(e7t1-1)/E.AU_YEN(e7t1-1)  - d3_s_vn0*(E.AU_PCOM_L(e7t1-1) - e7_norm);
+set_param_value('au_chi_cit_gos', au_chi_cit_gos); set_param_value('au_chi_roy_vn', au_chi_roy_vn);
+set_param_value('au_gosm_y0', au_gosm_y0);         set_param_value('au_vnm_y0', au_vnm_y0);
+assert(abs(pval('au_chi_cit_gos') - au_chi_cit_gos) < 1e-12, 'fiscal ROW NL5-D3: au_chi_cit_gos did not land');
+assert(abs(pval('au_chi_roy_vn') - au_chi_roy_vn) < 1e-12, 'fiscal ROW NL5-D3: au_chi_roy_vn did not land');
+assert(abs(pval('au_gosm_y0') - au_gosm_y0) < 1e-12, 'fiscal ROW NL5-D3: au_gosm_y0 did not land');
+assert(abs(pval('au_vnm_y0') - au_vnm_y0) < 1e-12, 'fiscal ROW NL5-D3: au_vnm_y0 did not land');
+% CONTROL C4 (D3): REV_new(e7t1) == REV_old(e7t1) to 1e-12, using chi_cit0/chi_roy0 (production's OWN
+% values -- the OLD law's au_chi_cit_gdp/au_chi_roy_gdp twin parameters no longer exist to read).
+d3_rev_old_T = chi_cit0*100*(E.AU_PCOM_L(e7t1) - e7_norm) + chi_roy0*100*(E.AU_PCOM_L(e7t1-1) - e7_norm);
+d3_rev_new_T = au_chi_cit_gos*100*(E.AU_GOS_M(e7t1)/E.AU_YEN(e7t1) - au_gosm_y0) ...
+             + au_chi_roy_vn*100*(E.AU_VN_M(e7t1-1)/E.AU_YEN(e7t1-1) - au_vnm_y0);
+assert(abs(d3_rev_new_T - d3_rev_old_T) <= 1e-12, ...
+    'fiscal ROW NL5-D3 (C4): REV_new(e7t1) - REV_old(e7t1) = %.3e, not <= 1e-12', d3_rev_new_T - d3_rev_old_T);
+fprintf('fiscal ROW NL5-D3 (C4): REV_new(e7t1) %.10f == REV_old(e7t1) %.10f (diff %.3e); s_vn0 = %.6f\n', ...
+    d3_rev_new_T, d3_rev_old_T, d3_rev_new_T - d3_rev_old_T, d3_s_vn0);
+
+% ⭐ PROBE SWITCH NL5_RES_OFF (SPEC_NL5-D.md, CONTROL C5), RELOCATED here from D1's landing (D1 zeroed
+% au_chi_cit_gdp/au_chi_roy_gdp right after the e7map port; those names are REMOVED by this row). MUST
+% run AFTER the derivation above lands the D3 parameters, or this zero would be silently overwritten.
+if isequal(getenv('NL5_RES_OFF'), '1')
+    set_param_value('au_chi_cit_gos', 0); set_param_value('au_chi_roy_vn', 0);
+    fprintf('fiscal NL5_RES_OFF=1: au_chi_cit_gos and au_chi_roy_vn zeroed (probe switch, CONTROL C5)\n');
+end
+
 Z   = @() nan(nT,1);
 iF=Z(); iG=Z(); iH=Z(); iN=Z(); tF=Z(); tN=Z(); tG=Z();
 bF=Z(); bG=Z(); bH=Z(); bN=Z(); wF=Z(); wG=Z(); wH=Z(); wN=Z();
@@ -266,8 +317,9 @@ for t = e7t0:e7t1
     iN(t) = (1-rho_i)*i10 + rho_i*iN(t-1);
     tF(t) = (1-r1)*tF(t-1);                       % structural zero
     tN(t) = (1-r1)*tN(t-1);                       % structural zero
-    rev(t)  = pval('au_chi_cit_gdp')*100*(E.AU_PCOM_L(t)   - e7_norm) ...
-            + pval('au_chi_roy_gdp')*100*(E.AU_PCOM_L(t-1) - e7_norm);
+    if t == e7t0, vr = E.AU_VN_M(t)/E.AU_YEN(t); else, vr = E.AU_VN_M(t-1)/E.AU_YEN(t-1); end   % ROW NL5-D3: contemporaneous at the seed quarter only (the D-SEED class, mirrors AU_YEN's C-SEED)
+    rev(t)  = pval('au_chi_cit_gos')*100*(E.AU_GOS_M(t)/E.AU_YEN(t) - pval('au_gosm_y0')) ...   % ROW NL5-D3: exact resource revenue
+            + pval('au_chi_roy_vn')*100*(vr - pval('au_vnm_y0'));
     gdr(t)  = gdr(t-1) - rev(t);
     tCIT(t) = pval('au_rho_tau_CIT')*tCIT(t-1) + pval('au_cit_ygap')*ygl;
 
@@ -1026,15 +1078,21 @@ for k = 1:size(e7map,1)
     fprintf(fid, '  %-24s = %+.16g   <- production %s\n', e7map{k,2}, pval(e7map{k,2}), e7map{k,1});
 end
 fprintf(fid, '\n=== DERIVED (computed from the data by this script, not read and not typed) ===\n');
-fprintf(fid, '  %-24s = %+.16g   <- mean(AU_PCOM_L) over the finite sample. DECLARED\n', 'au_pcom_norm', pval('au_pcom_norm'));
-fprintf(fid, '    NORMALISATION: production''s pcom_level has SS = 0 (au_pac.mod:3770) where the\n');
-fprintf(fid, '    twin''s AU_PCOM_L is RAW log(pcom) (build_dbase.m:153). Without it a constant of\n');
-fprintf(fid, '    ~%.0f pp of GDP enters AU_REV_RES_GAP and thence AU_B_G.\n', 100*pval('au_pcom_norm'));
+fprintf(fid, '  %-24s = %+.16g   <- mean(AU_PCOM_L) over the finite sample -- ROW NL5-D3: now a fiscal.m\n', 'au_pcom_norm (LOCAL)', e7_norm);
+fprintf(fid, '    LOCAL (e7_norm), not a twin parameter, lockstepped against financial.mod''s own copy.\n');
+fprintf(fid, '    Used only to derive au_gosm_y0/au_vnm_y0 below (CONTROL C4, REV_new(e7t1) == REV_old(e7t1)).\n');
+fprintf(fid, '    Formerly [superseded]: a constant of ~%.0f pp of GDP would enter AU_REV_RES_GAP raw.\n', 100*e7_norm);
 fprintf(fid, '  %-24s = %+.16g   <- the launch value of log(AU_PROP_HR) - (NSTAR + PROD_LAB), a re-centring\n', 'au_prop_launch', pval('au_prop_launch'));   % ROW IG7c2 (register 1.-575)
 fprintf(fid, '  %-24s = %+.16g   <- DERIVED, ROW NL5-D2v (R104): the launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN\n', 'au_she_gx0', pval('au_she_gx0'));
 fprintf(fid, '    at e7t1, duplicating build_sector_layer.m''s STAGE M2 nominal identity at one index (fiscal runs before that\n');
 fprintf(fid, '    file); LOCKED there by CONTROL C-SHE. Check V.\n');
 fprintf(fid, '  %-24s = %+.16g   <- DERIVED, ROW NL5-D2v (R104): the launch REAL volume share (AU_G+AU_IG)/AU_YER at e7t1\n', 'au_rs0', pval('au_rs0'));
+fprintf(fid, '  %-24s = %+.16g   <- DERIVED, ROW NL5-D3: s_vn0 = VN_M(e7t1)/AU_YEN(e7t1); production''s\n', 'au_chi_cit_gos', pval('au_chi_cit_gos'));
+fprintf(fid, '    chi_cit_gdp %.6f / s_vn0 %.6f (unit price pass-through, DISCLOSED).\n', chi_cit0, d3_s_vn0);
+fprintf(fid, '  %-24s = %+.16g   <- DERIVED, ROW NL5-D3: production''s chi_roy_gdp %.6f / s_vn0 (ditto)\n', 'au_chi_roy_vn', pval('au_chi_roy_vn'), chi_roy0);
+fprintf(fid, '  %-24s = %+.16g   <- DERIVED, ROW NL5-D3: launch constant, GOS_M/AU_YEN(e7t1) - s_vn0*(PCOM_L(e7t1)-e7_norm)\n', 'au_gosm_y0', pval('au_gosm_y0'));
+fprintf(fid, '    so that REV_new(e7t1) == REV_old(e7t1) EXACTLY (CONTROL C4, diff %.3e).\n', d3_rev_new_T - d3_rev_old_T);
+fprintf(fid, '  %-24s = %+.16g   <- DERIVED, ROW NL5-D3: launch constant, VN_M/AU_YEN(e7t1-1) - s_vn0*(PCOM_L(e7t1-1)-e7_norm)\n', 'au_vnm_y0', pval('au_vnm_y0'));
 fprintf(fid, '    CONSTANT with no economics (the au_wb_l_launch idiom, ROW IG7c2): the property-income gap is zero at launch.\n');
 fprintf(fid, '\n⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live twin objects and is\n');
 fprintf(fid, 'READ BY NOTHING. Production''s four escape routes are all closed twin-side today:\n');

@@ -167,3 +167,13 @@ Build 852aadcdd775.
 - **Mini:** 0 new unpinned.
 - **No-shock:** GDP ≤ −0.022 %; u-gap ≤ +0.009 pp.
 - **First pilot:** aborted on the helper's path, fixed.
+
+## NL5-D3 — exact resource revenue (R107)
+### NL5-D3 RESULT — ✅ LANDED PROVISIONAL (register §1.-632); scored at the NL5 phase battery
+- **Model:** 76a0d45c6116.
+- **Controls:**
+  - C4: exact.
+  - C12: eps_s moves REV_RES by 0.022 pp.
+  - C5: restated under R107 (the netting is exact; the registered bar sat below the backward solver's numerical floor; traced in
+    `nl5_d3_controls.txt`).
+- **Mini:** 0 new unpinned.

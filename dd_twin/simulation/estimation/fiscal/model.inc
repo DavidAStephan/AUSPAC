@@ -89,7 +89,7 @@ AU_TR_H_FISC = au_rho_tr*AU_TR_H_FISC(-1)+(1-au_rho_tr)*au_alpha_tr_tauG*(AU_TAU
 AU_B_ROW = (-(AU_B_N+AU_B_H+AU_B_G+AU_B_F));
 
 [name='AU_REV_RES_GAP']
-AU_REV_RES_GAP = 100*au_chi_cit_gdp*(AU_PCOM_L-au_pcom_norm)+100*au_chi_roy_gdp*(AU_PCOM_L(-1)-au_pcom_norm);
+AU_REV_RES_GAP = 100*au_chi_cit_gos*(AU_GOS_M/AU_YEN-au_gosm_y0)+100*au_chi_roy_vn*(AU_VN_M(-1)/AU_YEN(-1)-au_vnm_y0);
 
 [name='AU_GOV_DEBT_RES']
 AU_GOV_DEBT_RES = AU_GOV_DEBT_RES(-1)-AU_REV_RES_GAP;

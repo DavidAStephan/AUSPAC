@@ -322,8 +322,7 @@ fprintf(fid, '  potential), NOT to centre the gap — which is what leaves the g
 fprintf(fid, '  wall able to fail.\n');
 fprintf(fid, '  CES identity re-derived on data before the model ran: max|diff| = %.3e\n\n', ces_resid);
 fprintf(fid, 'derived (ROW 11.27, the sector CES normalisation, from data/supply_calib.mat):\n');
-fprintf(fid, '  %-24s = %+.10f   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase\n', 'au_ces_kl0_nm', pval('au_ces_kl0_nm'));
-fprintf(fid, '  %-24s = %+.10f   DERIVED: dw_c/s_crent_val from data/io_bridge_coefficients.csv (ROW NL2-A3; C-A3-3a locks it to the identities value)\n\n', 'au_od_rent', pval('au_od_rent'));
+fprintf(fid, '  %-24s = %+.10f   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase\n\n', 'au_ces_kl0_nm', pval('au_ces_kl0_nm'));
 
 fprintf(fid, 'estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.\n');
 fprintf(fid, '  The reduced-form Okun this block used to estimate is RETIRED. It was the\n');
@@ -751,6 +750,7 @@ au_od_rent_bw = @(nm) str2double(regexp(fileread(fullfile('..', '..', 'data', 'i
 assert(au_od_rent_bw('dw_cnr') == 0, ...
     'supply STAGE 8b2 (ROW NL2-A3): dw_cnr ~= 0 -- dw_c/s_crent_val is no longer the rent content');
 set_param_value('au_od_rent', au_od_rent_bw('dw_c')/au_od_rent_bw('s_crent_val'));
+fprintf(fid, '  %-24s = %+.10f   DERIVED: dw_c/s_crent_val from data/io_bridge_coefficients.csv (ROW NL2-A3; C-A3-3a locks it to the identities value) -- printed AFTER it is set\n', 'au_od_rent', pval('au_od_rent'));
 YDW = dbase.AU_YHAT_DW_GAP.data;
 CRK = QDW.*exp(-YDW)/pval('au_od_rent');
 CRK(~isfinite(QDW) | ~isfinite(YDW)) = NaN;

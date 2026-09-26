@@ -1,5 +1,5 @@
 dd-twin fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-09-26 14:59:14
+run stamp: 2026-09-26 15:24:03
 estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -53,7 +53,7 @@ The line that stood here until 2026-08-29 read: "NAMED DEBT: production's fiscal
 is not ported. The twin has no debt, no deficit and no tax block, so a rule reacting to
 any of them would be reacting to nothing." ⭐ IT NOW HAS ALL THREE. 27 rows ported from
 au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2025Q4.
-  PORT LANDED (all 31 values equal production's to 1e-12): worst |diff| 0.000e+00 on 
+  PORT LANDED (all 29 values equal production's to 1e-12): worst |diff| 0.000e+00 on 
 
 === PORTED (READ from dynare/aux/model_object.json — never typed; rule P63 under R3) ===
   au_rho_i_asset           = +0.983   <- production rho_i_asset
@@ -78,8 +78,6 @@ au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2025Q4.
   au_pi_ss                 = +0.625   <- production pi_ss_au
   au_rho_tr                = +0.5   <- production rho_tr
   au_alpha_tr_tauG         = +0.4   <- production alpha_tr_tauG
-  au_chi_cit_gdp           = +0.011   <- production chi_cit_gdp
-  au_chi_roy_gdp           = +0.008999999999999999   <- production chi_roy_gdp
   au_rho_tau_CIT           = +0.9399999999999999   <- production rho_tau_CIT
   au_cit_ygap              = +0.05   <- production alpha_tau
   au_rho_cp                = +0.85   <- production rho_cp
@@ -89,15 +87,21 @@ au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2025Q4.
   au_tp_ss                 = +0.3   <- production tp_ss
 
 === DERIVED (computed from the data by this script, not read and not typed) ===
-  au_pcom_norm             = +3.984970491344492   <- mean(AU_PCOM_L) over the finite sample. DECLARED
-    NORMALISATION: production's pcom_level has SS = 0 (au_pac.mod:3770) where the
-    twin's AU_PCOM_L is RAW log(pcom) (build_dbase.m:153). Without it a constant of
-    ~398 pp of GDP enters AU_REV_RES_GAP and thence AU_B_G.
+  au_pcom_norm (LOCAL)     = +3.984970491344492   <- mean(AU_PCOM_L) over the finite sample -- ROW NL5-D3: now a fiscal.m
+    LOCAL (e7_norm), not a twin parameter, lockstepped against financial.mod's own copy.
+    Used only to derive au_gosm_y0/au_vnm_y0 below (CONTROL C4, REV_new(e7t1) == REV_old(e7t1)).
+    Formerly [superseded]: a constant of ~398 pp of GDP would enter AU_REV_RES_GAP raw.
   au_prop_launch           = -4.575146165941123   <- the launch value of log(AU_PROP_HR) - (NSTAR + PROD_LAB), a re-centring
   au_she_gx0               = +0.2628541542722618   <- DERIVED, ROW NL5-D2v (R104): the launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN
     at e7t1, duplicating build_sector_layer.m's STAGE M2 nominal identity at one index (fiscal runs before that
     file); LOCKED there by CONTROL C-SHE. Check V.
   au_rs0                   = +0.2681613910417396   <- DERIVED, ROW NL5-D2v (R104): the launch REAL volume share (AU_G+AU_IG)/AU_YER at e7t1
+  au_chi_cit_gos           = +0.1024384440798316   <- DERIVED, ROW NL5-D3: s_vn0 = VN_M(e7t1)/AU_YEN(e7t1); production's
+    chi_cit_gdp 0.011000 / s_vn0 0.107382 (unit price pass-through, DISCLOSED).
+  au_chi_roy_vn            = +0.08381327242895312   <- DERIVED, ROW NL5-D3: production's chi_roy_gdp 0.009000 / s_vn0 (ditto)
+  au_gosm_y0               = +0.03054900044040716   <- DERIVED, ROW NL5-D3: launch constant, GOS_M/AU_YEN(e7t1) - s_vn0*(PCOM_L(e7t1)-e7_norm)
+    so that REV_new(e7t1) == REV_old(e7t1) EXACTLY (CONTROL C4, diff 0.000e+00).
+  au_vnm_y0                = +0.03467128184056584   <- DERIVED, ROW NL5-D3: launch constant, VN_M/AU_YEN(e7t1-1) - s_vn0*(PCOM_L(e7t1-1)-e7_norm)
     CONSTANT with no economics (the au_wb_l_launch idiom, ROW IG7c2): the property-income gap is zero at launch.
 
 ⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live twin objects and is
@@ -121,7 +125,7 @@ plus a c_hat re-mint is what makes it live — a separate step, its own pre-regi
   yf_N         : = -tau_N, hence zero too.
   ⚠ trap 21 distinction: these zeros are EXPECTED and ADJUDICATED. A zero on AU_B_G
   would be a FAILED port. Both are asserted, in opposite directions.
-  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 1.125084e-02 > 0. PASSED.
+  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 1.280852e-02 > 0. PASSED.
 
 === M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (17 of 23 rows) ===
 au_pac.mod:3354-:3443. The other 6 sit in business_inv (2), dwelling (3), financial (1).
