@@ -1,0 +1,75 @@
+diff --git a/dd_twin/blocks/fiscal.m b/dd_twin/blocks/fiscal.m
+index a2c553eb..c91d02d4 100644
+--- a/dd_twin/blocks/fiscal.m
++++ b/dd_twin/blocks/fiscal.m
+@@ -614,14 +614,14 @@
+     depi(t) = pval('au_rho_dep_inc')*depi(t-1) + (1-pval('au_rho_dep_inc'))*pval('au_dep2y_ss')*idep(t);
+     shg(t)  = pval('au_w_sav_l')*wth(t) + pval('au_w_sav_t')*trh(t) + pval('au_w_sav_p')*prh(t) ...
+             - pval('au_c_share_sav')*(log(E2.AU_HH_COR(t)) - E2.AU_HH_OCOR_L(t));   % STEP G3: the x100 removed, see fiscal.mod [H12]
+-    yhi(t)  = (pval('au_w_sav_l')*wth(t) + pval('au_w_sav_t')*(trh(t) - trH(t)) ...
+-             + pval('au_w_sav_p')*prh(t))/wsum;
++    yhi(t)  = log((pval('au_w_sav_l')*exp(wth(t)) + pval('au_w_sav_t')*exp(trh(t) - trH(t)) ...
++             + pval('au_w_sav_p')*exp(prh(t)))/wsum);   % ROW NL4-E1: law = history
+     % ---- wave 3
+     dsr(t)  = pval('au_rho_dsr')*dsr(t-1) + (1-pval('au_rho_dsr'))*pval('au_d2y_ss') ...
+               *(E2.AU_I_LH(t) - f7_lh_anchor) + pval('au_kappa_dsr_d2y')*d2y(t);
+     fws(t)  = (1-pval('au_theta_fw'))*fws(t-1) + pval('au_s_fw')*shg(t-1) ...
+             + pval('au_alpha_fw_y')*yg1 + pval('au_alpha_fw_i')*(ig1/100);
+-    yhd(t)  = yhi(t) + pval('au_w_sav_t')*trH(t)/wsum - E2.AU_TAU_PAYG_GAP(t);
++    yhd(t)  = log(exp(yhi(t)) + pval('au_w_sav_t')*(exp(trh(t)) - exp(trh(t) - trH(t)))/wsum) - E2.AU_TAU_PAYG_GAP(t);   % ROW NL4-E1
+     % ---- wave 4
+     wlt(t)  = pval('au_rho_wlth')*wlt(t-1) + (1-pval('au_rho_wlth'))* ...
+               (pval('au_kappa_ph')*E2.AU_PH_GAP(t-1) ...
+@@ -656,6 +656,16 @@
+ % that a nonzero there is a finding rather than a surprise.
+ f7_dyb = dbase.AU_DY_BAR_GAP.data;
+ assert(max(abs(f7_dyb(isfinite(f7_dyb)))) < 1e-12, 'fiscal STEP F: AU_DY_BAR_GAP is not zero');
++% ROW NL4-E1 CONTROL C-E1 -- the exact aggregate against its retired first-order law, WHOLE series.
++e1w = [pval('au_w_sav_l') pval('au_w_sav_t') pval('au_w_sav_p')]/wsum;
++e1x = [wth, trh - trH, prh]; e1lin = e1x*e1w';          % retired linear law: controls only, never saved
++e1J = yhi - e1lin; e1r = (q0+1:f7t1)';
++assert(all(isnan(yhi([1:q0-1, f7t1+1:nT]))) && all(isfinite(yhi(q0:f7t1))), 'fiscal NL4-E1 C-E1: history not NaN outside its window / finite inside');
++assert(all(e1J(e1r) >= -1e-15), 'fiscal NL4-E1 C-E1: Jensen violated -- a share or sign is wrong');
++assert(max(e1J(e1r)) > 1e-3, 'fiscal NL4-E1 C-E1 arm L: the history equals the retired linear law -- the exact form did not land');
++assert(abs(log(exp([0.1 0.1 0.1])*e1w') - 0.1) < 1e-14, 'fiscal NL4-E1 C-E1: common move not 1:1');
++fprintf('fiscal NL4-E1 C-E1: exact-minus-linear on history max %.4e at %s, launch %.4e\n', max(e1J(e1r)), ...
++    char(dbase.dates(q0 + find(e1J(e1r) == max(e1J(e1r)), 1))), e1J(f7t1));
+ f7_win = sprintf('%s..%s', char(dbase.dates(f7t0)), char(dbase.dates(f7t1)));
+ 
+ 
+@@ -1118,6 +1128,7 @@
+ fprintf(fid, '\n=== M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (17 of 23 rows) ===\n');
+ fprintf(fid, 'au_pac.mod:3354-:3443. The other 6 sit in business_inv (2), dwelling (3), financial (1).\n');
+ fprintf(fid, 'Window %s. Worst |diff| on %d ported values: %.3e on %s\n', f7_win, size(f7map,1), f7worst, f7worstname);
++fprintf(fid, 'ROW NL4-E1 CONTROL C-E1: exact-minus-linear on history max %.4e at %s, launch %.4e\n', max(e1J(e1r)), char(dbase.dates(q0 + find(e1J(e1r) == max(e1J(e1r)), 1))), e1J(f7t1));
+ fprintf(fid, '  au_lh_anchor DERIVED from production i_ss + (1-omega_lh)*tp_ss + spread_lh = %+.16g\n', f7_lh_anchor);
+ fprintf(fid, '⛔⛔ STILL A DYNAMIC SINK. Production''s only route from this chain into the live model\n');
+ fprintf(fid, 'is ph_eq''s beta_phy*(wt_H + tr_H + prop_H), and beta_phy is EXACTLY ZERO (asserted\n');
+diff --git a/dd_twin/blocks/fiscal.mod b/dd_twin/blocks/fiscal.mod
+index 1b5c9b76..a4df582b 100644
+--- a/dd_twin/blocks/fiscal.mod
++++ b/dd_twin/blocks/fiscal.mod
+@@ -894,16 +894,18 @@ model;
+ 
+   // [H13] AGGREGATE household income (au_pac.mod:3406) -- transfers enter NET of the fiscal
+   // component (production's Ricardian netting). IDENTITY.
++  // ROW NL4-E1: the EXACT log of the share-weighted levels sum; production's weighted average
++  // is its first-order form. A common move passes 1:1 in both.
+   [name='AU_YH_INC_AGG']
+-  AU_YH_INC_AGG = (au_w_sav_l*AU_WT_H_REAL_GAP
+-                 + au_w_sav_t*(AU_TR_H_REAL_GAP - AU_TR_H_FISC)
+-                 + au_w_sav_p*AU_PROP_H_REAL_GAP)/(au_w_sav_l + au_w_sav_t + au_w_sav_p);
++  AU_YH_INC_AGG = log((au_w_sav_l*exp(AU_WT_H_REAL_GAP)
++                     + au_w_sav_t*exp(AU_TR_H_REAL_GAP - AU_TR_H_FISC)
++                     + au_w_sav_p*exp(AU_PROP_H_REAL_GAP))/(au_w_sav_l + au_w_sav_t + au_w_sav_p));
+ 
+   // [H14] the DISPOSABLE-income reporting bridge (au_pac.mod:3408) -- puts the fiscal transfer
+   // component back in. REPORTING-ONLY on both sides. IDENTITY.
+   [name='AU_YH_DIS_REP']
+-  AU_YH_DIS_REP = AU_YH_INC_AGG
+-                + au_w_sav_t*AU_TR_H_FISC/(au_w_sav_l + au_w_sav_t + au_w_sav_p)
++  AU_YH_DIS_REP = log(exp(AU_YH_INC_AGG) + au_w_sav_t*(exp(AU_TR_H_REAL_GAP) - exp(AU_TR_H_REAL_GAP - AU_TR_H_FISC))
++                      /(au_w_sav_l + au_w_sav_t + au_w_sav_p))
+                 - AU_TAU_PAYG_GAP;
+ 
+   // [H15] DEBT-SERVICE RATIO gap (au_pac.mod:3362). Same (i_lh - anchor) bracket as [H3], and
