@@ -56,7 +56,7 @@ Marks: [S] = read in code or data at the cited line; [I] = inferred; [A] = assum
 - **Homogeneity:** log Σ σ e^{x+c} = c + log Σ σ e^{x}. A common move passes 1:1 in both forms, so:
   - LR1/LR2 and the −0.2735 non-tilt loading are untouched;
   - with β_ct = 0 the target moves by −0.2735·x on a common move in both forms (§1.-253's algebra holds unchanged).
-- **Known answer:** x = (0, 0, −0.65) (the property gap's history extreme, inventory #7) gives J = 0.017723.
+- **Known answer:** x = (0, 0, −0.65) (the property gap's history extreme, inventory #7) gives J = 0.0177359 [ERRATUM: first written 0.017723, J at the unrounded −0.6497414].
 
 **Netting reading** [I]: production nets `tr_H_fisc` additively in the log gap. So `exp(TR − TR_FISC)` is the level of transfers net of the fiscal component. No other reading exists without a transfers level.
 
@@ -78,7 +78,7 @@ Marks: [S] = read in code or data at the cited line; [I] = inferred; [A] = assum
   - Option-B first-order shift `x·(σ_B − σ_A)` for both transfer series (information for §5-D1).
   - The indicative W3e share ε (§3 C-W3) on R0 eps_tot_perm.
   - Known answers:
-    - K-J: J(0, 0, −0.65) = 0.017723 ± 1e-6.
+    - K-J: J(0, 0, −0.65) = 0.0177359 ± 1e-6 [ERRATUM, orchestrator, before any run: the spec first read 0.017723, which is J at the unrounded extreme −0.6497414].
     - K-C: J(c, c, c) = 0 to 1e-15 for c = 0.1.
     - K-NEG: J on a dispersed vector must be > 0.
   - Rule (SCOPE §2.1, fixed now): **CLOSE-LOW (not converted)** iff no-shock max_t 0.726524·J_t < 1e-4 **and** on every arm max_t 0.726524·|ΔJ_t| < 0.01·max_t|Δ AU_HH_TARGET_t|. Otherwise build.
