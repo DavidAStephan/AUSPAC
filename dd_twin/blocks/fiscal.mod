@@ -197,7 +197,8 @@ res_AU_NMK_RESID       // M6 STAGE 8 B1 -- production's eps_y_nmk (au_pac.mod:24
 AU_YHAT_NMK_GAP        // supply.mod:887, production's yhat_nmk_gap (au_pac.mod:2285)
 AU_YHAT_US             // PERCENT class -- the /100 bridge is visible at the point of use
 AU_YHAT_NM_DEM         // supply.mod:882
-AU_Q_NMK_DEM_L         // supply.mod:723, production's ln_Q_nmk_dem (au_pac.mod:3185)
+AU_YER                 // ROW NL5-D2v (R104): real GDP, foreign read -- built by data/build_dbase.m, already in dbase at fiscal.m time (unlike AU_YEN)
+AU_Q_NMK_DEM_L         // ROW NL2-A3: the EXACT level of the non-market IO-content sum (supply.mod); supersedes the ported ln_Q_nmk_dem framing
 ;
 
 parameters
@@ -241,6 +242,7 @@ au_alpha_tr_u au_alpha_tr_payg au_w_sav_l au_w_sav_t au_w_sav_p au_c_share_sav
 au_rho_dsr au_d2y_ss au_kappa_dsr_d2y au_theta_fw au_s_fw au_alpha_fw_y au_alpha_fw_i
 au_rho_wlth au_kappa_ph au_kappa_ihq au_kappa_debt au_kappa_fw au_kappa_nfa
 au_prop_launch
+au_she_gx0 au_rs0   // ROW NL5-D2v (R104): declared normalisations for D2 built IN VOLUMES at launch relative prices, set by fiscal.m
 ;
 
 @#for el in 1:length(pac_params)
@@ -299,6 +301,8 @@ au_theta_fw = 0.05; au_s_fw = 0.0625; au_alpha_fw_y = 0.1; au_alpha_fw_i = -0.67
 au_rho_wlth = 0.9; au_kappa_ph = 1.0; au_kappa_ihq = 0.1; au_kappa_debt = 0.3;
 au_kappa_fw = 0.5; au_kappa_nfa = 0.0;
 au_prop_launch = 0;   // ROW IG7c2 (register 1.-575): placeholder, set by fiscal.m to the launch value (re-centring). rho_prop, alpha_prop_y/ph/i/com RETIRED
+au_she_gx0 = 0;   // ROW NL5-D2v (R104): DECLARED NORMALISATION placeholder (launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN at e7t1), set by fiscal.m; DERIVED, never typed
+au_rs0 = 0;   // ROW NL5-D2v (R104): DECLARED NORMALISATION placeholder (launch REAL volume share (AU_G+AU_IG)/AU_YER at e7t1), set by fiscal.m; DERIVED, never typed
 
 // P66: the companion is KEPT for the inversion and WALL 1 (nothing reads it as a PAC
 // expectation any more — production's govt equation is not a PAC block).
@@ -558,8 +562,14 @@ model;
   // transfers THERE). History ≡ 0.75 bit-identically; fiscal.m's history recursion uses
   // the same constants and seam-asserts them against the dbase series.
   [name='AU_B_G']
-  AU_B_G = - au_w_gc*(diff(log(AU_G)) - AU_G_QNM/100)
-           - au_w_gi*(diff(log(AU_IG)) - AU_G_QNM/100)
+  // ROW NL5-D2v (R104, "D2 in VOLUMES at launch relative prices"): the two nominal-growth spending legs
+  // above [superseded: - au_w_gc*(diff(log(AU_G)) - AU_G_QNM/100) - au_w_gi*(diff(log(AU_IG)) - AU_G_QNM/100)]
+  // are replaced by the EXACT volume-share level, launch-zero at au_rs0. AU_G_QNM's spending-leg read is
+  // dropped (it is still read below at [S9]/[S10] and by AU_QN_G_L -- Check X S2 stays 0). The NOMINAL
+  // relative-price cost of government spending (the G-vs-IG deflator drifting from AU_YER's own deflator)
+  // stays a DISCLOSED OMISSION (R104): au_she_gx0 fixes the launch SCALE at the nominal share, but the
+  // running term tracks the REAL volume ratio only.
+  AU_B_G = - au_she_gx0*((AU_G + AU_IG)/AU_YER/au_rs0 - 1)
            + au_alpha_bG_y*AU_Y_GAP
            - AU_TAU_G_GAP
            + AU_I_G_GAP/100*(au_w_G_ss + AU_W_G_GAP(-1))
@@ -956,25 +966,18 @@ model;
   // equation ([F2]). fiscal is run_pilot.m's LAST block (step 7f) and supply is step 4c,
   // so the chain can read supply's objects and supply can never read these.
   //
-  // ⛔⛔ AU_Q_NMK_DEM_L's DROPPED LEG STAYS DROPPED, AND IT IS A DEFERRAL, NOT AN IMPOSSIBILITY.
-  // supply.mod:723 omits production's `- theta_dem_nmk*yhat_nmk_dem(-1)` because
-  // AU_YHAT_NMK_DEM did not exist. It exists NOW. ⛔ The first version of this comment said
-  // supply could never read it because AU_K_G_L / AU_NMK_RESID / AU_POT_TREND are all built in
-  // fiscal.m. THAT IS FALSE AND WAS WITHDRAWN BEFORE THE RESULT: build_dbase.m:1099 builds
-  // AU_K_G_L in the DATA layer, available to every block. ⭑ Exactly ONE object blocks it —
-  // AU_NMK_RESID, built in this file's [B1] section, hence absent from a COLD dbase at
-  // supply.m time. The route is short (move AU_NMK_RESID and AU_POT_TREND into build_dbase.m
-  // beside their only input AU_NMK_TREND, then relocate this chain to supply.mod) and its cost
-  // is a DATA-LAYER change for exactly ZERO numerical content, theta_dem_nmk being 0. §8 forbids
-  // recording a preference as an impossibility, so the row stays PARTIAL and the deferral is
-  // named. supply.m's CONTROL 8b2-C3 is untouched and still passes; fiscal.m's NEW CONTROL C-D4
-  // asserts the REAL precondition -- AU_NMK_RESID absent from build_dbase.m -- so the guard
-  // fires the day supply CAN read this chain rather than the day a string appears in a file.
+  // ⛔⛔ [superseded 2026-09-26, ROW NL2-A3] "AU_Q_NMK_DEM_L's DROPPED LEG STAYS DROPPED, AND
+  // IT IS A DEFERRAL, NOT AN IMPOSSIBILITY" -- the whole paragraph described the retired
+  // fused-accumulator's dropped `- theta_dem_nmk*yhat_nmk_dem(-1)` term. AU_Q_NMK_DEM_L is now
+  // the EXACT LEVEL au_w_qn_nmk*log(S) (supply.mod), a level with no increment to carry an ECM
+  // term at all -- there is no leg left to restore by moving AU_NMK_RESID into build_dbase.m.
+  // A non-zero theta_dem_nmk would need a partial-adjustment respecification of AU_Q_NMK_L
+  // (this block's [D3]), which fiscal.m's CONTROL C-D4 message now says explicitly.
   //
   // ⛔ UNITS: FRACTION throughout, the twin's convention, with every g_* bridged by a
   // visible /100 and AU_YHAT_US (PERCENT) bridged where it is read. Production's whole
-  // nmk family is PERCENT; the twin's counterpart is production's / 100, exactly as
-  // AU_Q_NMK_DEM_L (supply.mod:723) and AU_YHAT_NM_DEM (supply.mod:882) already are.
+  // nmk family is PERCENT; the twin's counterpart is production's / 100, and AU_Q_NMK_DEM_L
+  // is now a raw $bn level times au_w_qn_nmk (supply.mod), not a growth-form deviation.
   // ⭑ NONE OF THE SIX IS READ BY ANYTHING LIVE. That is the tranche's whole prediction.
 
   // [D0] ⭐⭐⭐ production's eps_nmk, AND IT NEEDS NO NEW RESIDUAL.
@@ -1021,11 +1024,12 @@ model;
   //   yhat_nmk_dem = ln_Q_nmk_dem - w_qn_nmk*ln_QN_nmk + w_qn_nmk*eps_nmk.
   // ⭑ au_yhat_nmkdem_const IS A DECLARED NORMALISATION, NOT A PORTED VALUE, and it is the
   // au_yhat_nmdem_const idiom of supply.mod:880 applied to the non-market sibling: the twin's
-  // AU_QN_NMK_L is a RAW log level (AU_YSTAR_L carries au_ces_gamma_l) while AU_Q_NMK_DEM_L
-  // is a deviation, so the difference of the two carries a level offset production does not
-  // have. fiscal.m sets it by zero-meaning the gap on history. That is production's SS = 0,
-  // arrived at by normalisation rather than by construction, and it is DISCLOSED rather
-  // than absorbed.
+  // ROW NL2-A3: AU_QN_NMK_L is a RAW log level (AU_YSTAR_L carries au_ces_gamma_l) and
+  // AU_Q_NMK_DEM_L is now ALSO a raw log level (= au_w_qn_nmk*log(S)), so the difference of the
+  // two carries log(Q_NMK/S) rather than a growth-form offset production does not have.
+  // fiscal.m sets the constant by zero-meaning the gap on history. That is production's SS = 0,
+  // arrived at by normalisation rather than by construction, and it is DISCLOSED rather than
+  // absorbed.
   [name='AU_YHAT_NMK_DEM']
   AU_YHAT_NMK_DEM = au_yhat_nmkdem_const + AU_Q_NMK_DEM_L
                   - au_w_qn_nmk*AU_QN_NMK_L;   // ROW IG6 (register 1.-555): production's + w_qn_nmk*eps_nmk is GONE -- under P-4 non-market GVA is set by G and IG;

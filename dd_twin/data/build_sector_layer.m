@@ -97,6 +97,24 @@ idn = sum(EN(:, 1:6), 2) - EN(:, 7); idr = g('AU_HH_COR') + g('AU_IB') + g('AU_I
 yen = idn .* g('AU_YER') ./ idr; dbase.AU_YEN = dseries(yen, d0, 'AU_YEN'); dbase.AU_PGDP = dseries(yen ./ g('AU_YER'), d0, 'AU_PGDP');
 she = {'AU_SHE_C','AU_SHE_IB','AU_SHE_IH','AU_SHE_G','AU_SHE_IG','AU_SHE_X','AU_SHE_M'}; SHE = EN ./ yen;
 for k = 1:7, dbase.(she{k}) = dseries(SHE(:, k), d0, she{k}); end
+% ⭐⭐ CONTROL C-SHE (ROW NL5-D2v, R104): fiscal.m's au_she_gx0 is a launch-time DERIVATION duplicating
+% THIS file's own STAGE M2 nominal identity (fiscal runs BEFORE this file, so it cannot read AU_SHE_G/AU_SHE_IG
+% directly). Recompute fiscal's OWN e7t1 here from the SAME e7in list and lag rule (SPEC_NL5-D.md C2) -- this
+% file has no access to fiscal.m's workspace -- and assert the two independent computations agree to 1e-10.
+c_she_ein = {'AU_I10Y_GAP','AU_Y_GAP','AU_TAU_GST_GAP','AU_TAU_PAYG_GAP','AU_PCOM_L','AU_HH_COR','AU_IB','AU_IH','AU_G','AU_IG'};
+c_she_ok = true(n, 1);
+for c_she_k = 1:numel(c_she_ein), c_she_ok = c_she_ok & isfinite(g(c_she_ein{c_she_k})); end
+c_she_ok(2:end) = c_she_ok(2:end) & c_she_ok(1:end-1); c_she_ok(1) = false;
+c_she_t1 = find(c_she_ok, 1, 'last');
+assert(~isempty(c_she_t1), 'build_sector_layer C-SHE: no finite fiscal window recomputed');
+c_she_fis = regexp(fileread(fullfile(root, 'simulation', 'estimation', 'fiscal', 'parameter-values.inc')), 'au_she_gx0 = ([-+0-9.eE]+);', 'tokens', 'once');
+assert(~isempty(c_she_fis), 'build_sector_layer C-SHE: au_she_gx0 not found in the fiscal block''s parameter-values.inc');
+c_she_val = str2double(c_she_fis{1});
+c_she_id = dbase.AU_SHE_G.data(c_she_t1) + dbase.AU_SHE_IG.data(c_she_t1);
+assert(abs(c_she_val - c_she_id) < 1e-10, ...
+    'build_sector_layer C-SHE (ROW NL5-D2v): fiscal.m''s au_she_gx0 (%.12f) does not equal (AU_SHE_G+AU_SHE_IG) at its own e7t1 (%s, %.12f)', ...
+    c_she_val, char(dbase.dates(c_she_t1)), c_she_id);
+fprintf('build_sector_layer C-SHE (ROW NL5-D2v): au_she_gx0 %.12f == SHE_G+SHE_IG(%s) %.12f (diff %.3e)\n', c_she_val, char(dbase.dates(c_she_t1)), c_she_id, abs(c_she_val-c_she_id));
 dbase.AU_SHE_REST = dseries(1 - sum(SHE(:, 1:6), 2) + SHE(:, 7), d0, 'AU_SHE_REST');
 dbase.AU_TBN_GDP = dseries(100*(SHE(:, 6) - SHE(:, 7)), d0, 'AU_TBN_GDP');   % PHASE F (2026-09-22): the nominal trade balance, percent of nominal GDP
 iL = find(isfinite(gvan) & isfinite(yen), 1, 'last');
@@ -140,6 +158,47 @@ TP = [TP; {'au_x_qm_leff', 1 - pprod('kappa_qk_m')}];
 bw = @(nm) str2double(regexp(fileread(fullfile(root, '..', 'data', 'io_bridge_coefficients.csv')), ['(?m)^' nm ',([-+0-9.eE]+),'], 'tokens', 'once'));
 assert(bw('dw_cnr') == 0 && bw('s_crent_val') > 0, 'build_sector_layer IGDW: dw_cnr ~= 0 -- dw_c/s_crent_val is no longer the rent content');
 TP = [TP; {'au_od_rent', bw('dw_c')/bw('s_crent_val')}];
+% ⭐ CONTROL C-A3-3a (ROW NL2-A3): supply.mod's au_od_rent must equal the identities value
+% computed here, to 1e-12 relative -- one source (the IO bridge), not two independently typed
+% numbers. supply's LIVE compiled value is read the SAME way kq4 (au_kappa_qh) is above: from its
+% own cherrypicked parameter file, not from model_object.json (which may be a different regime's
+% compile, or fiscal's -- the LAST block's -- by the time this script runs).
+odr_m = regexp(fileread(fullfile(root, 'simulation', 'estimation', 'supply', 'parameter-values.inc')), 'au_od_rent = ([-+0-9.eE]+);', 'tokens', 'once');
+assert(~isempty(odr_m), 'build_sector_layer C-A3-3a: au_od_rent not found in the supply block''s parameter-values.inc');
+odr_supply = str2double(odr_m{1});
+odr_id = bw('dw_c')/bw('s_crent_val');
+assert(abs(odr_supply - odr_id)/abs(odr_id) < 1e-12, ...
+    'build_sector_layer C-A3-3a: supply.mod''s au_od_rent (%.12f) does not equal the identities value dw_c/s_crent_val (%.12f)', odr_supply, odr_id);
+
+% ⭐⭐ CONTROL C-A3-3b (ROW NL2-A3), TWO HALVES, BOTH AFTER odr_id/odr_supply ARE DEFINED
+% (an earlier draft placed this before the au_od_rent TP entry above and read undefined names --
+% moved here, below 3a, rather than hoisting 3a's variables past their own computation).
+% (i) AU_C_RENT_K = AU_Q_DW*exp(-AU_YHAT_DW_GAP)/au_od_rent holds over every quarter the supply
+%     block wrote it (this file's OWN AU_Q_DW, from the sector loop above), with the exp(+YDW)
+%     power arm (the wrong sign inside the exponent) required to FAIL by > 1e-6.
+crk = g('AU_C_RENT_K'); ydw3a = g('AU_YHAT_DW_GAP'); qdw3a = dbase.AU_Q_DW.data;   % NOT g(): g captured dbase BY VALUE at :22, before the sector loop wrote AU_Q_DW
+crk_law = qdw3a.*exp(-ydw3a)/odr_id;
+crk_ok  = isfinite(crk) & isfinite(crk_law);
+assert(sum(crk_ok) >= 100, 'build_sector_layer C-A3-3b: AU_C_RENT_K has only %d finite quarters', sum(crk_ok));
+crk_d = crk(crk_ok) - crk_law(crk_ok);
+assert(max(abs(crk_d)) < 1e-12, 'build_sector_layer C-A3-3b: AU_C_RENT_K does not satisfy its own identity (max %.3e)', max(abs(crk_d)));
+crk_pow = qdw3a.*exp(ydw3a)/odr_id;
+crk_pd  = crk(crk_ok) - crk_pow(crk_ok);
+assert(max(abs(crk_pd)) > 1e-6, ...
+    'build_sector_layer C-A3-3b power arm DID NOT FAIL (max %.3e): the sign inside the exponent has no power', max(abs(crk_pd)));
+% (ii) THE TWO PANEL READS ARE LOCKED (closes ROW NL2-A3's supply.m defect: supply.m cannot read
+%     dbase.AU_Q_DW -- build_sector_layer runs LAST -- so it re-reads sector_va_panel.csv itself;
+%     this asserts that re-read reconstructs to THIS file's independently-aligned AU_Q_DW, via the
+%     AU_C_RENT_K supply.m actually saved: QDW_supply = AU_C_RENT_K*au_od_rent*exp(YDW)).
+qdw_recon = crk .* odr_supply .* exp(ydw3a);
+lock_ok = isfinite(qdw3a) & isfinite(qdw_recon);
+assert(sum(lock_ok) >= 100, 'build_sector_layer C-A3-3b (lock): only %d quarters to compare', sum(lock_ok));
+lock_rel = abs(qdw3a(lock_ok) - qdw_recon(lock_ok)) ./ abs(qdw3a(lock_ok));
+assert(max(lock_rel) < 1e-12, ...
+    'build_sector_layer C-A3-3b (lock): dbase.AU_Q_DW does not match supply''s own history (AU_C_RENT_K*au_od_rent*exp(YDW)) (max rel %.3e) -- the two sector_va_panel.csv reads have diverged', ...
+    max(lock_rel));
+fprintf('build_sector_layer C-A3-3 (ROW NL2-A3): au_od_rent supply==identities to %.3e; AU_C_RENT_K identity max %.3e (power arm %.3e); panel-read lock max rel %.3e\n', ...
+    abs(odr_supply - odr_id), max(abs(crk_d)), max(abs(crk_pd)), max(lock_rel));
 TP = [TP; {'au_share_n_m', sh.M; 'au_share_n_nmk', sh.NMK; 'au_share_n_ag', sh.AG}];
 TP = [TP; {'au_phi_fo', pprod('phi_fo')}];   % ROW IG7c2 (register 1.-575): the foreign-owned mining share, READ (financial.mod ports the same value; one source, production)   % ROW IG5-D (register 1.-553): ABS DATA shares, READ here, one source
 dbase.AU_C_RDEV = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_C_RDEV');   % 0 on history: AU_DWS is 0 there

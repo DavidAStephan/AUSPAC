@@ -144,3 +144,14 @@ Build 852aadcdd775.
   - P4: Q_NMK Q200 +0.27 % against a predicted −0.2 %.
   - P2: launch Q1 −0.028 % against a predicted < 0.02 %.
 - **Evidence:** `evidence_A3_reverted/`.
+- **Re-landed under R106 (register §1.-629/-630):** byte-identical to L152A's scored model (42ac14c30712); mini 0 new unpinned. P5's bar is
+  restated as the LR1/LR2 walls.
+
+## NL5-D2v — fiscal spending in volumes (R104; spec `specs/SPEC_NL5-D.md`)
+### NL5-D2v RESULT — ✅ LANDED PROVISIONAL (register §1.-630); scored at the NL5 phase battery
+- **Leg:** `−au_she_gx0·((G+IG)/YER/au_rs0 − 1)`.
+- **C-SHE lockstep:** 5.6e-17.
+- **15-arm mini:** 0 new; no W_G_GAP failure.
+- **C6 (sign):** −0.111.
+- **No-shock, D2v alone:** GDP −0.05 %, u-gap +0.045 pp, consumption −0.23 % permanently (the real-share drift under a debt rule with no
+  integral action).

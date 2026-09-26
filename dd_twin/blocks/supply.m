@@ -716,8 +716,9 @@ end
 % the control still passes and the equation is already right.
 assert(pprod('n_ib') == pprod('phi_mcapex_nmk'), ...
     ['supply STAGE 8b2 (C4): production has SEPARATED n_ib (%.12f) and phi_mcapex_nmk (%.12f). ' ...
-     'The dln_ib_m legs no longer cancel -- which is fine, both are written -- but the comment ' ...
-     'in supply.mod claiming they do is now false and must be corrected.'], ...
+     'ROW NL2-A3''s level form reads them as ONE uniform IB content coefficient -- ' ...
+     'n_ib*AU_IB_NM + phi_mcapex_nmk*AU_IB_M == n_ib*AU_IB while they are equal; if they diverge ' ...
+     'the two legs in AU_Q_NMK_DEM_L must be kept separate rather than fused.'], ...
     pprod('n_ib'), pprod('phi_mcapex_nmk'));
 
 % HISTORY. Read BELOW every input's own write (run-rule 29).
@@ -728,27 +729,134 @@ assert(pprod('n_ib') == pprod('phi_mcapex_nmk'), ...
 % RESIDUAL-FREE identity: rebuilding dln_c inline here would make its history encode a different
 % equation from consumption_joint.mod:2399, with no residual to absorb the difference.
 % AU_K_DW_USE / AU_X_RES_USE / AU_X_AG_USE all come from build_dbase.m.
-b82g = @(x) [NaN; diff(log(x))];
-b82d = pval('au_w_c')*( pval('au_n_cnr')*(dbase.AU_DLN_C.data - pval('au_g_c')/100) ...
-                      + pval('au_s_crent')*(pval('au_n_crent') - pval('au_n_cnr'))*dbase.AU_K_DW_USE.data ) ...
-     + pval('au_w_ib')*pval('au_n_ib')*( (b82g(dbase.AU_IB_M.data + dbase.AU_IB_NM.data) - pval('au_g_ib')/100) ...
-                                        - pval('au_w_ib_m')*b82g(dbase.AU_IB_M.data) ) ...
-     + pval('au_w_ib')*pval('au_phi_mcapex_nmk')*pval('au_w_ib_m')*b82g(dbase.AU_IB_M.data) ...
-     + pval('au_w_ih')*pval('au_n_ih')*(b82g(dbase.AU_IH.data) - pval('au_g_ih')/100) ...
-     + pval('au_w_gc')*pval('au_w_nm_g')*(b82g(dbase.AU_G.data) - pval('au_g_g')/100) ...
-     + pval('au_w_gi')*pval('au_n_gi')*(b82g(dbase.AU_IG.data) - pval('au_g_g')/100) ...
-     + pval('au_w_x')*( pval('au_n_xoth')*(b82g(dbase.AU_X.data) - pval('au_g_x')/100) ...
-                      + pval('au_w_x_res')*(pval('au_n_xres') - pval('au_n_xoth'))*dbase.AU_X_RES_USE.data ...
-                      + pval('au_w_x_ag_val')*(pval('au_n_xag') - pval('au_n_xoth'))*dbase.AU_X_AG_USE.data ) ...
-     + pval('au_w_qn_nmk')*pval('au_g_y')/100;
-b82d(~isfinite(b82d)) = 0;
-dbase.AU_Q_NMK_DEM_L = dseries(cumsum(b82d), dbase.dates(1), 'AU_Q_NMK_DEM_L');
+b82g = @(x) [NaN; diff(log(x))];   % KEPT (ROW NL2-A3): the STAGE 8b2 tilt legs below (tl_leg) still read this helper
+% HISTORY, EXACT LEVEL (ROW NL2-A3, 2026-09-26). S = the non-market IO-content sum in $bn
+% (SPEC_NL2-A3.md §0). AU_Q_DW is NOT read from dbase here: build_sector_layer.m writes it, but
+% run_pilot.m runs that LAST (:198) while supply is step 4c (:142), and dbase_updated is rebuilt
+% COLD every pilot (consumption.m:45/:1263) -- build_dbase never builds AU_Q_DW. This block reads
+% the ABS panel directly, data/sector_va_panel.csv column q_dwellings/1000 ($m -> $bn), aligned to
+% dbase's OWN dates EXACTLY as build_sector_layer.m:16-21 aligns it (same InputFormat, same
+% ismember join, same >= 120 floor) -- one alignment written twice, LOCKED by build_sector_layer's
+% own CONTROL C-A3-3b below, which reconstructs this block's QDW from what it saved and compares
+% it to build_sector_layer's independent read of the same file.
+b82P  = readtable(fullfile('..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string');
+b82pd = datetime(b82P.date, 'InputFormat', 'yyyy-MM-dd'); b82pq = string(year(b82pd)) + "Q" + string(quarter(b82pd));
+b82n  = dbase.nobs; b82dq = strings(b82n, 1); for b82i = 1:b82n, b82dq(b82i) = string(strtrim(char(dbase.dates(b82i)))); end
+[b82tf, b82loc] = ismember(b82dq, b82pq);
+assert(sum(b82tf) >= 120, 'supply STAGE 8b2 (ROW NL2-A3): only %d dbase quarters found in the ABS panel', sum(b82tf));
+QDW = nan(b82n, 1); QDW(b82tf) = double(b82P.q_dwellings(b82loc(b82tf))) / 1000;   % $m -> $bn
+au_od_rent_bw = @(nm) str2double(regexp(fileread(fullfile('..', '..', 'data', 'io_bridge_coefficients.csv')), ...
+    ['(?m)^' nm ',([-+0-9.eE]+),'], 'tokens', 'once'));
+assert(au_od_rent_bw('dw_cnr') == 0, ...
+    'supply STAGE 8b2 (ROW NL2-A3): dw_cnr ~= 0 -- dw_c/s_crent_val is no longer the rent content');
+set_param_value('au_od_rent', au_od_rent_bw('dw_c')/au_od_rent_bw('s_crent_val'));
+YDW = dbase.AU_YHAT_DW_GAP.data;
+CRK = QDW.*exp(-YDW)/pval('au_od_rent');
+CRK(~isfinite(QDW) | ~isfinite(YDW)) = NaN;
+dbase.AU_C_RENT_K = dseries(CRK, dbase.dates(1), 'AU_C_RENT_K');
 
-% ⭐ CONTROL 8b2-C5 -- the accumulator must accumulate. The `> 0` form: this is a LIVE object with
-% data behind every leg, so a zero would be a DEAD channel, not a derived zero (trap 29's boundary).
-b82v = dbase.AU_Q_NMK_DEM_L.data; b82v = b82v(isfinite(b82v));
-assert(~isempty(b82v) && std(b82v) > 1e-8, ...
-    'supply STAGE 8b2 (C5): AU_Q_NMK_DEM_L has no variation (std %.3e); the object is dead', std(b82v));
+% ⭐ ONE FUNCTION HANDLE, bound to the scalar parameters ONCE, used to build BOTH the real
+% history AND CONTROL C-A3-2 below -- so the control tests the CODED S, never a copy of it
+% (rule 22's class: a control that re-derives its own target from the same literals it checks has
+% no power. This one calls the object under test.)
+b82_w = pval('au_w_qn_nmk'); b82_n_cnr = pval('au_n_cnr'); b82_n_crent = pval('au_n_crent');
+b82_n_ib = pval('au_n_ib'); b82_phi = pval('au_phi_mcapex_nmk'); b82_n_ih = pval('au_n_ih');
+b82_w_nm_g = pval('au_w_nm_g'); b82_n_gi = pval('au_n_gi'); b82_n_xoth = pval('au_n_xoth');
+b82_n_xres = pval('au_n_xres'); b82_chi = pval('au_chi_csup');
+b82Sfun = @(HH,CRK_,YDW_,IBNM,IBM,IH,G,IG,XNR,XRES) ...
+    b82_n_cnr*(HH - CRK_) + b82_n_crent*CRK_.*exp(b82_chi*YDW_) ...
+    + b82_n_ib*IBNM + b82_phi*IBM + b82_n_ih*IH ...
+    + b82_w_nm_g*G + b82_n_gi*IG + b82_n_xoth*XNR + b82_n_xres*XRES;
+b82S = b82Sfun(dbase.AU_HH_COR.data, CRK, YDW, dbase.AU_IB_NM.data, dbase.AU_IB_M.data, ...
+    dbase.AU_IH.data, dbase.AU_G.data, dbase.AU_IG.data, dbase.AU_X_NR.data, dbase.AU_X_RES.data);
+% ⛔ NO NaN->0, NO FILL (SPEC E2(a)): a level with a missing input is a missing observation, not
+% a zero increment -- unlike the retired growth-form accumulator, this object has no cumulant to
+% protect from a single missing quarter.
+dbase.AU_Q_NMK_DEM_L = dseries(b82_w*log(b82S), dbase.dates(1), 'AU_Q_NMK_DEM_L');
+
+% ⭐⭐⭐ CONTROL C-A3-1 -- THE IDENTITY, EXACT, ITS NaN PATTERN, AND TWO POWER ARMS.
+b82in = [dbase.AU_HH_COR.data, YDW, dbase.AU_IB_NM.data, dbase.AU_IB_M.data, dbase.AU_IH.data, ...
+         dbase.AU_G.data, dbase.AU_IG.data, dbase.AU_X_NR.data, dbase.AU_X_RES.data, QDW];
+b82ok = all(isfinite(b82in), 2);
+assert(sum(b82ok) >= 100, 'supply C-A3-1: only %d finite quarters', sum(b82ok));
+assert(isequal(isfinite(b82S), b82ok), 'supply C-A3-1: the NaN pattern is not the union of the inputs');
+b82lastin = find(b82ok, 1, 'last');   % ROW NL2-A3: the last quarter EVERY input of S is finite; twin_baseline launches no later (its inputs are model variables; AU_IB_M and AU_IH end a quarter before dbase)
+assert(isfinite(dbase.AU_Q_NMK_DEM_L.data(b82lastin)), 'supply C-A3-1: AU_Q_NMK_DEM_L is not finite at the last quarter all its inputs are (%s)', char(dbase.dates(b82lastin)));
+fprintf('supply C-A3-1: AU_Q_NMK_DEM_L finite through %s, the last quarter every input is finite (dbase ends %s; NO fill)\n', char(dbase.dates(b82lastin)), char(dbase.dates(end)));
+b82chk = b82_w*log(b82S) - dbase.AU_Q_NMK_DEM_L.data;
+assert(max(abs(b82chk(b82ok))) < 1e-12, ...
+    'supply C-A3-1: AU_Q_NMK_DEM_L does not equal w*log(S) (max %.3e)', max(abs(b82chk(b82ok))));
+% power arm 1: n_crent := n_cnr must differ by > 1e-6
+b82Sp1 = b82_n_cnr*(dbase.AU_HH_COR.data - CRK) + b82_n_cnr*CRK.*exp(b82_chi*YDW) ...
+     + b82_n_ib*dbase.AU_IB_NM.data + b82_phi*dbase.AU_IB_M.data + b82_n_ih*dbase.AU_IH.data ...
+     + b82_w_nm_g*dbase.AU_G.data + b82_n_gi*dbase.AU_IG.data ...
+     + b82_n_xoth*dbase.AU_X_NR.data + b82_n_xres*dbase.AU_X_RES.data;
+b82d1 = b82_w*(log(b82Sp1(b82ok)) - log(b82S(b82ok)));
+assert(max(abs(b82d1)) > 1e-6, 'supply C-A3-1 power arm 1 DID NOT FAIL: n_crent := n_cnr has no power');
+% power arm 2: X_NR <-> X_RES swapped must differ by > 1e-6
+b82Sp2 = b82Sfun(dbase.AU_HH_COR.data, CRK, YDW, dbase.AU_IB_NM.data, dbase.AU_IB_M.data, ...
+    dbase.AU_IH.data, dbase.AU_G.data, dbase.AU_IG.data, dbase.AU_X_RES.data, dbase.AU_X_NR.data);
+b82d2 = b82_w*(log(b82Sp2(b82ok)) - log(b82S(b82ok)));
+assert(max(abs(b82d2)) > 1e-6, 'supply C-A3-1 power arm 2 DID NOT FAIL: swapping X_NR/X_RES has no power');
+
+% ⭐⭐⭐ CONTROL C-A3-2 (verifier's amended, ANALYTIC form; SPEC_NL2-A3.md §6.1 -- the
+% finite-difference form the pre-amendment spec proposed has NO POWER: log(sum s_j e^gamma_j) -
+% sum s_j*gamma_j is O(gamma) via a Jensen gap, so a COMMON gamma tests no weight). Evaluated AT
+% PRODUCTION'S SHARES (Y = 1, YDW = 0) by calling b82Sfun ITSELF -- never a hand-copied formula --
+% so a coding slip in b82Sfun (wrong parameter in the wrong argument) fails this, not just C-A3-1.
+b82_w_c = pval('au_w_c'); b82_s_crent = pval('au_s_crent'); b82_w_ib = pval('au_w_ib');
+b82_w_ib_m = pval('au_w_ib_m'); b82_w_ih_s = pval('au_w_ih'); b82_w_gc = pval('au_w_gc');
+b82_w_gi = pval('au_w_gi'); b82_w_x = pval('au_w_x'); b82_w_x_res = pval('au_w_x_res');
+b82_w_x_ag_val = pval('au_w_x_ag_val'); b82_n_xag = pval('au_n_xag');
+% ⛔ the IB slots are w_ib*(1-w_ib_m) / w_ib*w_ib_m, NOT w_ib/w_ib twice: the retired equation's IB
+% leg is au_w_ib*au_n_ib*(dlog(IB) - g_ib/100 - w_ib_m*dlog(IB_M)) + au_w_ib*phi*w_ib_m*dlog(IB_M),
+% and dlog(IB) = w_ib_m*dlog(IB_M) + (1-w_ib_m)*dlog(IB_NM) (IB = IB_M+IB_NM), so the w_ib_m*
+% dlog(IB_M) terms CANCEL and the surviving coefficients are n_ib*w_ib*(1-w_ib_m) on IB_NM and
+% phi*w_ib*w_ib_m on IB_M -- using w_ib for BOTH slots (as an earlier draft of this control did)
+% double-counts the mining-capex content and misses the scale check by +2.79e-3.
+b82base = {b82_w_c, b82_w_c*b82_s_crent, 0, b82_w_ib*(1-b82_w_ib_m), b82_w_ib*b82_w_ib_m, ...
+           b82_w_ih_s, b82_w_gc, b82_w_gi, b82_w_x*(1-b82_w_x_res), b82_w_x*b82_w_x_res};
+b82Sp = b82Sfun(b82base{:});
+b82farm = b82_w_x*b82_w_x_ag_val*(b82_n_xag - b82_n_xoth);
+assert(abs(b82Sp + b82farm - b82_w) < 1e-6, ...
+    'supply C-A3-2 scale: S_p (%.9f) plus the farm leg (%.9f) does not reproduce au_w_qn_nmk (%.9f)', ...
+    b82Sp, b82farm, b82_w);
+b82ratio = b82_w/b82Sp;   % measured 0.99632 by the verifier; DERIVED here, never typed
+% PER-LEG DERIVATIVE via DOUBLING: S is affine in every argument at YDW=0 (chi's exp() enters only
+% through the crent slot, held fixed here), so Sfun(2*x_j) - Sfun(x_j) = coefficient_j * x_j
+% EXACTLY -- no finite-difference truncation error, unlike the retired spec's common-gamma form.
+b82legs = { ...
+    'cnr',   1,  b82ratio*b82_w_c*b82_n_cnr; ...
+    'crent', 2,  b82ratio*b82_w_c*b82_s_crent*(b82_n_crent - b82_n_cnr); ...
+    'ibnm',  4,  b82ratio*b82_w_ib*b82_n_ib*(1 - b82_w_ib_m); ...
+    'ibm',   5,  b82ratio*b82_w_ib*b82_phi*b82_w_ib_m; ...
+    'ih',    6,  b82ratio*b82_w_ih_s*b82_n_ih; ...
+    'g',     7,  b82ratio*b82_w_gc*b82_w_nm_g; ...
+    'gi',    8,  b82ratio*b82_w_gi*b82_n_gi; ...
+    'xnr',   9,  b82ratio*b82_w_x*(1 - b82_w_x_res)*b82_n_xoth; ...
+    'xres',  10, b82ratio*b82_w_x*b82_w_x_res*b82_n_xres };
+for b82k = 1:size(b82legs, 1)
+    b82args = b82base; b82args{b82legs{b82k, 2}} = 2*b82base{b82legs{b82k, 2}};
+    b82Sd = b82Sfun(b82args{:});
+    b82lhs = b82_w*(b82Sd - b82Sp)/b82Sp;
+    b82rhs = b82legs{b82k, 3};
+    assert(abs(b82lhs - b82rhs)/abs(b82rhs) < 1e-12, ...
+        'supply C-A3-2 leg %s: doubling-derivative diverges from the retired coefficient (rel %.3e)', ...
+        b82legs{b82k, 1}, abs(b82lhs - b82rhs)/abs(b82rhs));
+end
+% BONUS: d/dYDW at 0 (a finite difference, since exp() is nonlinear in YDW; 1e-5 relative, looser
+% than the doubling checks' 1e-12, to absorb O(h) truncation at h = 1e-6).
+b82hstep = 1e-6; b82args_y = b82base; b82args_y{3} = b82hstep;
+b82dSdYDW = (b82Sfun(b82args_y{:}) - b82Sp)/b82hstep;
+b82lhs_y = b82_w*b82dSdYDW/b82Sp; b82rhs_y = b82ratio*b82_chi*b82_w_c*b82_s_crent*b82_n_crent;
+assert(abs(b82lhs_y - b82rhs_y)/abs(b82rhs_y) < 1e-5, ...
+    'supply C-A3-2 YDW bonus: finite-diff dS/dYDW diverges from the analytic target (rel %.3e)', ...
+    abs(b82lhs_y - b82rhs_y)/abs(b82rhs_y));
+% POWER ARM: swap the IBNM/IH slots in the SAME handle call -- must fail by > 1e-6.
+b82args_swap = b82base; b82args_swap{4} = b82base{6}; b82args_swap{6} = b82base{4};
+b82Sp_swap = b82Sfun(b82args_swap{:});
+assert(abs(b82Sp_swap - b82Sp)/abs(b82Sp) > 1e-6, ...
+    'supply C-A3-2 power arm DID NOT FAIL: swapping the IBNM/IH slots has no power');
 
 b82src  = splitlines(fileread('supply.mod'));
 b82code = b82src(~startsWith(strtrim(b82src), '//'));
@@ -758,7 +866,7 @@ b82h = strtrim(b82code(contains(b82code, 'AU_Q_NMK_DEM_L')));
 b82o = strcmp(b82h, 'AU_Q_NMK_DEM_L') | startsWith(b82h, '[name=''AU_Q_NMK_DEM_L''') ...
      | startsWith(b82h, 'AU_Q_NMK_DEM_L =');
 assert(all(b82o), ['supply STAGE 8b2 (C2): AU_Q_NMK_DEM_L is READ by another equation ' ...
-    '(offending line: "%s"). It is ported UNWIRED -- every production reader (yhat_nmk_dem, and ' ...
+    '(offending line: "%s"). Every production reader (yhat_nmk_dem, and ' ...
     'through it ln_Q_nmk / dln_Q_nmk / ln_N_nmk) is itself unadjudicated.'], strjoin(b82h(~b82o), ' | '));
 
 % ⭐⭐⭐ CONTROL 8b2-C3 -- THE SELF-ASSERTING DEBT GUARD, AND THE POINT OF THIS STEP'S HONESTY.
@@ -777,9 +885,9 @@ assert(pprod('theta_dem_nmk') == 0, ...
     ['supply STAGE 8b2 (C3): theta_dem_nmk is NO LONGER ZERO (%.12f). The leg dropped from ' ...
      'AU_Q_NMK_DEM_L is now LIVE and the row is understated, not merely PARTIAL.'], pprod('theta_dem_nmk'));
 assert(~any(contains(b82code, 'AU_YHAT_NMK_DEM')), ...
-    ['supply STAGE 8b2 (C3): AU_YHAT_NMK_DEM is now READ IN supply.mod. Restore production''s ' ...
-     'dropped leg to AU_Q_NMK_DEM_L -- `- au_theta_dem_nmk*AU_YHAT_NMK_DEM(-1)` -- exactly as ' ...
-     'AU_Q_NM_DEM_L writes its own, and re-pin dln_Q_nmk_dem from PARTIAL to PORT.']);
+    ['supply STAGE 8b2 (C3): AU_YHAT_NMK_DEM is now READ IN supply.mod. AU_Q_NMK_DEM_L is now an ' ...
+     'EXACT LEVEL (ROW NL2-A3) with no increment to carry a theta_dem_nmk term; restoring it needs ' ...
+     'a partial-adjustment respecification of AU_Q_NMK_L, not a leg add-back.']);
 
 
 % ======================================================================================
@@ -1012,9 +1120,11 @@ fprintf(['ITEM E supply: three division tilts built UNWIRED. theta_tilt = %.2f (
          'sum s_div = %.12f; std = [%.4e %.4e %.4e]\n'], ...
         pval('au_theta_tilt'), tl_rho, tl_sdiv, tl_std(1), tl_std(2), tl_std(3));
 
-fprintf(['STAGE 8b2 supply: AU_Q_NMK_DEM_L built UNWIRED. theta_dem_nmk = %.1f (the "cycle" edge, ' ...
-         'and it is a LAG); n_ib == phi_mcapex_nmk = %.12f so dln_ib_m cancels, both legs written\n'], ...
-        pprod('theta_dem_nmk'), pprod('n_ib'));
+fprintf(['STAGE 8b2 supply (ROW NL2-A3): AU_Q_NMK_DEM_L is now the EXACT LEVEL of the IO-content ' ...
+         'sum S [superseded: built UNWIRED, theta_dem_nmk-cycle language -- a level carries no ' ...
+         'increment for an ECM term]; n_ib == phi_mcapex_nmk = %.12f so the two IB legs are one ' ...
+         'uniform content coefficient\n'], ...
+        pprod('n_ib'));
 
 fprintf(fid, '\n=== M6 STAGE 7 STEP I: lfp_star_gap, dln_h_star ===\n');
 fprintf(fid, '  au_lfpstar_rho = %+.16g   <- production rho_lfpstar (au_pac.mod:3450)\n', pval('au_lfpstar_rho'));
@@ -1110,11 +1220,13 @@ fprintf(fid, '   arms changes WHAT THE TWIN IS SCORED ON for 13 eps_ustar legs, 
 fprintf(fid, '   by changing the test is ruled against at P67D. Structure lands here; the arms are a\n');
 fprintf(fid, '   separate step with the principal sighted.\n');
 
-fprintf(fid, '\n=== M6 STAGE 8b TRANCHE 2: the non-market demand VA level, PORTED ===\n');
-fprintf(fid, '  AU_Q_NMK_DEM_L = production dln_Q_nmk_dem (:3183) + ln_Q_nmk_dem (:3185), FUSED,\n');
-fprintf(fid, '  exactly as AU_Q_NM_DEM_L fuses their MARKET siblings :3150/:3152.\n');
+fprintf(fid, '\n=== M6 STAGE 8b TRANCHE 2: the non-market demand VA level (ROW NL2-A3, EXACT) ===\n');
+fprintf(fid, '  [superseded 2026-09-26: "PORTED" fused-accumulator framing -- production''s dln_Q_nmk_dem\n');
+fprintf(fid, '  (:3183) + ln_Q_nmk_dem (:3185) fusion is replaced by the exact identity of ROW NL2-A3.]\n');
+fprintf(fid, '  AU_Q_NMK_DEM_L = au_w_qn_nmk*log(S), S the non-market IO-content sum in $bn; the rent\n');
+fprintf(fid, '  leg reads AU_C_RENT_K = AU_Q_DW*exp(-AU_YHAT_DW_GAP)/au_od_rent.\n');
 fprintf(fid, '  Every coefficient below is READ from production''s compiled object, never typed,\n');
-fprintf(fid, '  and asserted equal to 1e-12 by control 8b2-C1.\n');
+fprintf(fid, '  and asserted equal to 1e-12 by control 8b2-C1 (unchanged).\n');
 % ⛔ ONE PARAMETER PER LINE, AND THAT IS LOAD-BEARING. check_provenance.py's VALLINE regex is
 % `^\s{2,}(name)\s*=\s*(value)` -- it matches only the FIRST assignment on a line. This section
 % first printed two and three per line, and Check V correctly reported au_n_crent, au_n_xag,
@@ -1131,21 +1243,16 @@ fprintf(fid, '  au_n_xag = %+.16g   <- production n_xag\n', pval('au_n_xag'));
 fprintf(fid, '  au_n_gi = %+.16g   <- production n_gi. ⛔ Live in the JOINT model via fiscal.mod,\n', pval('au_n_gi'));
 fprintf(fid, '   but a block compiles against its OWN .mod -- trap 35, and it cost a block check\n');
 fprintf(fid, '   (`Unknown symbol: au_n_gi`). Declared in supply.mod too, and re-asserted, not set.\n');
-fprintf(fid, '⛔ THERE IS NO nmk CYCLE. The edge closing dln_Q_nmk_dem -> ln_Q_nmk_dem ->\n');
-fprintf(fid, '   yhat_nmk_dem -> dln_Q_nmk_dem is -theta_dem_nmk*yhat_nmk_dem(-1), and it fails\n');
-fprintf(fid, '   twice: theta_dem_nmk = %.1f (au_pac.mod:1678, in production''s ratcheted zero\n', pprod('theta_dem_nmk'));
-fprintf(fid, '   set), AND it is a LAG, which can never be a simultaneity. One lag-blind edge in\n');
-fprintf(fid, '   make_coverage_inventory.py was reporting TWELVE rows blocked; the stage closure\n');
-fprintf(fid, '   goes from 25-reachable/14-blocked to 36/3 once contemporaneous edges are used.\n');
-fprintf(fid, '⛔ PARTIAL, NOT PORT: production''s -theta_dem_nmk*yhat_nmk_dem(-1) leg is DROPPED\n');
-fprintf(fid, '   because this block cannot READ AU_YHAT_NMK_DEM (trap 11: write a zero OUT when both\n');
-fprintf(fid, '   objects exist, DROP it only when one cannot). Numerically identical -- the\n');
-fprintf(fid, '   coefficient is zero -- and CONTROL 8b2-C3 FIRES the day this file reads it.\n');
-fprintf(fid, '   ⛔ AMENDED 2026-08-30: AU_YHAT_NMK_DEM now EXISTS (fiscal.mod [D2]). What blocks\n');
-fprintf(fid, '   the restore is BUILD ORDER, not absence -- AU_NMK_RESID is built in fiscal.m and\n');
-fprintf(fid, '   so is missing from a COLD dbase here. A DEFERRAL WITH A NAMED COST, not an\n');
-fprintf(fid, '   impossibility; fiscal.m CONTROL C-D4 watches that precondition from the far side.\n');
-fprintf(fid, '⭐ UNWIRED: nothing reads AU_Q_NMK_DEM_L, so ZERO parity legs are predicted to move.\n');
+fprintf(fid, '⛔ [superseded 2026-09-26, ROW NL2-A3] "THERE IS NO nmk CYCLE" / "PARTIAL, NOT PORT" --\n');
+fprintf(fid, '   both paragraphs described the RETIRED fused-accumulator''s dropped theta_dem_nmk*\n');
+fprintf(fid, '   yhat_nmk_dem(-1) leg. A LEVEL carries no increment for an error-correction term, so\n');
+fprintf(fid, '   the leg is not dropped or deferred -- it has no object to attach to. fiscal.m''s\n');
+fprintf(fid, '   CONTROL C-D4 is restated to match (see fiscal.m).\n');
+fprintf(fid, '⭐ READ BY fiscal.mod''s AU_YHAT_NMK_DEM (the only reader, joint:2952/fiscal.mod [D2]);\n');
+fprintf(fid, '   NOT unwired at the joint-model level, only within this block''s own equations (C2).\n');
+fprintf(fid, '⚠ THE FARM-EXPORT LEG IS AN APPROXIMATION, DISCLOSED: no farm-export level exists\n');
+fprintf(fid, '   (build_dbase.m:1209-1211), so it is folded into X_NR at n_xoth; the error is 0.0037\n');
+fprintf(fid, '   on log Q_NMK per unit of farm-export log change (SPEC_NL2-A3.md Sec.0).\n');
 
 fprintf(fid, '\n=== M6 STAGE 8 ITEM E: PRODUCTION''S THREE DIVISION COMPOSITION TILTS ===\n');
 fprintf(fid, '  au_pac.mod:3159 tilt_cst -> AU_TILT_CST   (PORT)\n');
@@ -1176,8 +1283,9 @@ fprintf(fid, '  the demand block X, and diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YH
 fprintf(fid, '  X/100 identically. Written as TWO legs, not collapsed: collapsing is correct today\n');
 fprintf(fid, '  (theta_dem = 0) and silently wrong the day it moves. E-C4 asserts the form.\n');
 fprintf(fid, '  ⭐ THIRD EXACT MINING-CAPEX CANCELLATION IN THIS FILE (after AU_Q_NM_DEM_L and\n');
-fprintf(fid, '  AU_Q_NMK_DEM_L): (o_div_ib/m_ib)*phi_mcapex_dom == o_div_ib, so dln_ib_m drops out\n');
-fprintf(fid, '  of production''s own equation. BOTH legs written anyway, on their precedent.\n');
+fprintf(fid, '  AU_Q_NMK_DEM_L, now a LEVEL under ROW NL2-A3): (o_div_ib/m_ib)*phi_mcapex_dom ==\n');
+fprintf(fid, '  o_div_ib, so dln_ib_m drops out of production''s own equation. Both legs written\n');
+fprintf(fid, '  anyway, on their precedent -- AU_Q_NMK_DEM_L''s own IB legs are similarly uncollapsed.\n');
 
 fprintf(fid, '\n=== T9 TRANCHE 1 (G13): THE THREE DIVISION REPORTING GAPS AND THEIR SUM ===\n');
 fprintf(fid, '  au_pac.mod:3165 yhat_cst_rep     -> AU_YHAT_CST_REP       (PORT)\n');
@@ -1244,7 +1352,7 @@ cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
      'AU_DLN_LFP_STAR', ...                          % M6 STAGE 7 STEP L1
      'AU_DLN_KAGG', ...                             % M6 STAGE 7 STEP L2
      'AU_KDW_L', 'AU_DLN_YSTAR_DW_REP', 'AU_YHAT_NONFARM', 'AU_Q_DIV_L', ...   % M6 STAGE 8b
-     'AU_Q_NMK_DEM_L', ...   % M6 STAGE 8b TRANCHE 2
+     'AU_Q_NMK_DEM_L', 'AU_C_RENT_K', ...   % M6 STAGE 8b TRANCHE 2; ROW NL2-A3: RULE 15, the name in the list in the same edit
      ... % ---- M6 STAGE 8 ITEM E: the three division composition tilts. RULE 15.
      'AU_TILT_CST', 'AU_TILT_GDS', 'AU_TILT_SVC', ...
      ... % ---- T9 TRANCHE 1 (G13): the three division reporting gaps + their sum. RULE 15.

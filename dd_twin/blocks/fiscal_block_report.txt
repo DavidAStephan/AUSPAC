@@ -1,5 +1,5 @@
 dd-twin fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-09-26 12:22:54
+run stamp: 2026-09-26 14:28:00
 estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -92,6 +92,10 @@ au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2025Q4.
     twin's AU_PCOM_L is RAW log(pcom) (build_dbase.m:153). Without it a constant of
     ~398 pp of GDP enters AU_REV_RES_GAP and thence AU_B_G.
   au_prop_launch           = -4.575146165941123   <- the launch value of log(AU_PROP_HR) - (NSTAR + PROD_LAB), a re-centring
+  au_she_gx0               = +0.2628541542722618   <- DERIVED, ROW NL5-D2v (R104): the launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN
+    at e7t1, duplicating build_sector_layer.m's STAGE M2 nominal identity at one index (fiscal runs before that
+    file); LOCKED there by CONTROL C-SHE. Check V.
+  au_rs0                   = +0.2681613910417396   <- DERIVED, ROW NL5-D2v (R104): the launch REAL volume share (AU_G+AU_IG)/AU_YER at e7t1
     CONSTANT with no economics (the au_wb_l_launch idiom, ROW IG7c2): the property-income gap is zero at launch.
 
 ⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live twin objects and is
@@ -115,7 +119,7 @@ plus a c_hat re-mint is what makes it live — a separate step, its own pre-regi
   yf_N         : = -tau_N, hence zero too.
   ⚠ trap 21 distinction: these zeros are EXPECTED and ADJUDICATED. A zero on AU_B_G
   would be a FAILED port. Both are asserted, in opposite directions.
-  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 8.249258e-03 > 0. PASSED.
+  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 1.075504e-02 > 0. PASSED.
 
 === M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (17 of 23 rows) ===
 au_pac.mod:3354-:3443. The other 6 sit in business_inv (2), dwelling (3), financial (1).
@@ -127,7 +131,7 @@ above, not assumed). ⇒ STEP F cannot move TOTALGAP either. ⭐ The c_hat RE-MI
 what makes BOTH steps live: beta_cl 0.5135 / beta_ct 0.2735 / beta_cp 0.0937 /
 a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc direct.
 ⭐ CONTROLS (each must FAIL if the chain is inert): std(AU_WT_H_REAL_GAP) = 5.834224e-02,
-  std(AU_WEALTH_GAP) = 2.434066e-02. Both > 0. PASSED.
+  std(AU_WEALTH_GAP) = 2.867934e-02. Both > 0. PASSED.
 ⭐⭐⭐ CONTROL C3, ON THE DATA, AND IT FIRED ON ITS FIRST RUN — the abort is on the record.
   It guards the two seams where production's ln_c_level / ln_ih_level are STATIONARY
   SS=0 objects and the twin's AU_HH_COR / AU_IH are RAW TRENDING levels. Getting it
@@ -290,8 +294,8 @@ PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
   au_w_qn_nmk              = +0.1849   <- production w_qn_nmk
   au_kappa_qk_g            = +0.1079   <- production kappa_qk_g
   DECLARED NORMALISATION, not a ported value (the au_yhat_nmdem_const idiom):
-  au_yhat_nmkdem_const     = +0.912415342973013   <- zero-means the gap on history
-  history window: 1993Q3..2026Q1
+  au_yhat_nmkdem_const     = +0.2123175718931145   <- zero-means the gap on history
+  history window: 1993Q3..2025Q4
   CONTROL C-D1 (eps_nmk inversion EXACT: max |x| 1.735e-18 < 1e-12)          : PASS
   CONTROL C-D1 POWER (same inversion at rho = 0: max |x| 3.129e-03 > 1e-6)   : PASS
   CONTROL C-D2 (AU_QN_NMK_L's law READS AU_K_G_L(-1) -- its first reader) : PASS
@@ -318,11 +322,11 @@ PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
   ABSOLUTE wall is meaningless on a huge-scale equation; a RELATIVE one is
   meaningless on a near-zero-scale one. Reverted under default 3.6 -- walls block,
   and "it failed for a benign reason" is not the porter's call. See fiscal.mod [D5].
-  ⛔ AU_Q_NMK_DEM_L's DROPPED LEG STAYS DROPPED and dln_Q_nmk_dem stays PARTIAL.
-  This is a DEFERRAL WITH A NAMED COST, not an impossibility: build_dbase.m:1099
-  builds AU_K_G_L in the data layer, so only AU_NMK_RESID -- built HERE -- keeps
-  the chain out of supply. Moving it to build_dbase.m is a DATA-LAYER change for
-  exactly zero numerical content (theta_dem_nmk = 0), which the principal owns.
+  ⛔ [superseded 2026-09-26, ROW NL2-A3] "AU_Q_NMK_DEM_L's DROPPED LEG STAYS DROPPED
+  and dln_Q_nmk_dem stays PARTIAL" / the deferral paragraph below it: AU_Q_NMK_DEM_L
+  is now the EXACT LEVEL of the non-market IO-content sum S (supply.mod), so there is
+  no accumulator leg left to be PARTIAL. A non-zero theta_dem_nmk would need a
+  partial-adjustment respecification of AU_Q_NMK_L, which the principal owns.
   CONTROL C-D4 watches that precondition, so it fires the day the deferral ends.
   ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the five, so
   this tranche shares TRANCHE B1's prediction -- 0 of 136 parity legs move.

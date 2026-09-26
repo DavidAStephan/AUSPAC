@@ -107,8 +107,81 @@ e7ok(2:end) = e7ok(2:end) & e7ok(1:end-1);  e7ok(1) = false;
 % ⭑ The window must be set by the DATA the accounts need, not by a derived series that carries a
 % differencing NaN. AU_DLN_C is finite wherever AU_HH_COR's growth is, which e7ok already covers.
 E.AU_DLN_C = dbase.AU_DLN_C.data;
+E.AU_YER = dbase.AU_YER.data;   % ROW NL5-D2v (R104): loaded AFTER e7ok, on the AU_DLN_C precedent -- AU_YER is not one of e7in's window-defining series
 e7t0 = find(e7ok, 1, 'first'); e7t1 = find(e7ok, 1, 'last');
 assert(~isempty(e7t0) && e7t1 > e7t0 + 8, 'fiscal STEP E: no usable window for the accounts');
+% ⭐⭐⭐ ROW NL5-D2v (R104, "D2 in VOLUMES at launch relative prices"): au_rs0 (the REAL launch
+% volume share) and au_she_gx0 (the LAUNCH NOMINAL spending share, used only as the coefficient's
+% SCALE) -- both DERIVED here, never typed.
+assert(all(isfinite(E.AU_YER(e7t0:e7t1))), 'fiscal ROW NL5-D2v: AU_YER is not finite over the fiscal window');
+au_rs0 = (E.AU_G(e7t1) + E.AU_IG(e7t1)) / E.AU_YER(e7t1);
+set_param_value('au_rs0', au_rs0);
+assert(abs(pval('au_rs0') - au_rs0) < 1e-12, 'fiscal ROW NL5-D2v: au_rs0 did not land');
+% au_she_gx0 = (AU_EN_G+AU_EN_IG)/AU_YEN at e7t1 -- the NOMINAL launch share build_sector_layer.m
+% reports as AU_SHE_G(e7t1)+AU_SHE_IG(e7t1). NOT read from dbase: build_sector_layer runs AFTER
+% fiscal (run_pilot.m step 6z) on a dbase rebuilt COLD every pilot, so AU_SHE_G/AU_SHE_IG/AU_YEN do
+% not exist yet. DUPLICATED here from build_sector_layer.m's own STAGE M2 nominal identity
+% (:50-99), evaluated at ONE index (e7t1) rather than the whole series, from inputs that DO exist
+% by fiscal time: prices.mod's price LEVELS (step 7c, before fiscal at 7g) and the raw ABS panel
+% (data/sector_va_panel.csv, ROW NL2-A3's own precedent for reading it directly here). LOCKED
+% against build_sector_layer's own (AU_SHE_G+AU_SHE_IG)(e7t1) by CONTROL C-SHE there (this file
+% cannot see it -- it runs first).
+if isempty(which('get_series')), addpath(fullfile('..', '..', 'data')); end
+d2v_P  = readtable(fullfile('..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string');
+d2v_pd = datetime(d2v_P.date, 'InputFormat', 'yyyy-MM-dd');
+d2v_dq = strings(nT, 1); for d2v_i = 1:nT, d2v_dq(d2v_i) = string(strtrim(char(dbase.dates(d2v_i)))); end
+d2v_gp = abs(d2v_P.q_gdp - d2v_P.q_gva - d2v_P.q_tls - d2v_P.q_sd) ./ d2v_P.q_gdp;
+d2v_best = Inf; d2v_ry = NaN;
+for d2v_y = 2015:year(d2v_pd(end))
+    d2v_w = (d2v_pd >= datetime(d2v_y-1, 7, 1)) & (d2v_pd <= datetime(d2v_y, 6, 30));
+    if sum(d2v_w) == 4 && all(isfinite(d2v_gp(d2v_w))) && mean(d2v_gp(d2v_w)) < d2v_best, d2v_best = mean(d2v_gp(d2v_w)); d2v_ry = d2v_y; end
+end
+assert(isfinite(d2v_ry), 'fiscal ROW NL5-D2v: no complete July-June reference year found in the panel');
+d2v_wf   = (d2v_pd >= datetime(d2v_ry-1, 7, 1)) & (d2v_pd <= datetime(d2v_ry, 6, 30));
+d2v_refq = string(year(d2v_pd(d2v_wf))) + "Q" + string(quarter(d2v_pd(d2v_wf)));
+d2v_rw   = ismember(d2v_dq, d2v_refq);
+assert(sum(d2v_rw) == 4, 'fiscal ROW NL5-D2v: the reference year is not inside dbase');
+d2v_star = dbase.AU_P_STAR_L.data;
+d2v_PL = struct('C', dbase.AU_P_C_L.data + d2v_star, 'IB', dbase.AU_P_IB_L.data + d2v_star, ...
+                 'IH', dbase.AU_P_IH_L.data + d2v_star, 'NMK', dbase.AU_P_QG_L.data + d2v_star, ...
+                 'X', dbase.AU_P_X_L.data + d2v_star, 'IMP', dbase.AU_P_M_L.data + d2v_star);
+d2v_fn = fieldnames(d2v_PL); d2v_PA = struct();
+for d2v_k = 1:numel(d2v_fn)
+    d2v_m = mean(d2v_PL.(d2v_fn{d2v_k})(d2v_rw));
+    assert(isfinite(d2v_m), 'fiscal ROW NL5-D2v: price level %s not finite over the reference year', d2v_fn{d2v_k});
+    d2v_PA.(d2v_fn{d2v_k}) = -d2v_m;
+end
+% AU_PADJ_C is TIME-VARYING in build_sector_layer (ROW IG7a-D, the ABS HFCE IPD A2303940R), not
+% the reference-year mean above -- reproduced here at e7t1 ONLY, with the same boundary-carry rule.
+[d2v_hd, d2v_hv] = get_series('A2303940R'); d2v_hk = year(d2v_hd)*4 + quarter(d2v_hd) - 1;
+d2v_dk = zeros(nT, 1); for d2v_i = 1:nT, d2v_dk(d2v_i) = str2double(extractBefore(d2v_dq(d2v_i), 'Q'))*4 + str2double(extractAfter(d2v_dq(d2v_i), 'Q')) - 1; end
+d2v_ipd = nan(nT, 1); [d2v_tf, d2v_lo] = ismember(d2v_dk, d2v_hk); d2v_ipd(d2v_tf) = d2v_hv(d2v_lo(d2v_tf));
+d2v_paC = 100*log(d2v_ipd/100) - d2v_PL.C;
+d2v_f1 = find(isfinite(d2v_paC), 1); d2v_f2 = find(isfinite(d2v_paC), 1, 'last');
+assert(~isempty(d2v_f1) && d2v_f2 - d2v_f1 > 100, 'fiscal ROW NL5-D2v: the HFCE IPD and the consumption price overlap in too few quarters');
+if e7t1 < d2v_f1, d2v_paC_t1 = d2v_paC(d2v_f1); elseif e7t1 > d2v_f2, d2v_paC_t1 = d2v_paC(d2v_f2); else, d2v_paC_t1 = d2v_paC(e7t1); end
+d2v_px = @(f, pa) exp((d2v_PL.(f)(e7t1) + pa)/100);
+d2v_enC  = dbase.AU_HH_COR.data(e7t1) * d2v_px('C', d2v_paC_t1);
+d2v_enIB = dbase.AU_IB.data(e7t1)     * d2v_px('IB', d2v_PA.IB);
+d2v_enIH = dbase.AU_IH.data(e7t1)     * d2v_px('IH', d2v_PA.IH);
+d2v_enG  = dbase.AU_G.data(e7t1)      * d2v_px('NMK', d2v_PA.NMK);
+d2v_enIG = dbase.AU_IG.data(e7t1)     * d2v_px('NMK', d2v_PA.NMK);
+d2v_enX  = dbase.AU_X.data(e7t1)      * d2v_px('X', d2v_PA.X);
+d2v_enM  = dbase.AU_M.data(e7t1)      * d2v_px('IMP', d2v_PA.IMP);
+d2v_idn  = d2v_enC + d2v_enIB + d2v_enIH + d2v_enG + d2v_enIG + d2v_enX - d2v_enM;
+d2v_idr  = dbase.AU_HH_COR.data(e7t1) + dbase.AU_IB.data(e7t1) + dbase.AU_IH.data(e7t1) ...
+         + dbase.AU_G.data(e7t1) + dbase.AU_IG.data(e7t1) + dbase.AU_X.data(e7t1) - dbase.AU_M.data(e7t1);
+d2v_yen  = d2v_idn * dbase.AU_YER.data(e7t1) / d2v_idr;
+au_she_gx0 = (d2v_enG + d2v_enIG) / d2v_yen;
+set_param_value('au_she_gx0', au_she_gx0);
+assert(abs(pval('au_she_gx0') - au_she_gx0) < 1e-12, 'fiscal ROW NL5-D2v: au_she_gx0 did not land');
+% CONTROL C-SHE: both launch shares plausible for AU government spending (~0.20-0.24 of GDP)
+assert(au_she_gx0 > 0.15 && au_she_gx0 < 0.40, 'fiscal ROW NL5-D2v (C-SHE): au_she_gx0 %.6f outside (0.15,0.40)', au_she_gx0);
+assert(au_rs0 > 0.15 && au_rs0 < 0.40, 'fiscal ROW NL5-D2v (C-SHE): au_rs0 %.6f outside (0.15,0.40)', au_rs0);
+fprintf('fiscal ROW NL5-D2v (C-SHE): au_she_gx0 = %.6f (nominal launch share), au_rs0 = %.6f (real launch share), diff %.4f\n', au_she_gx0, au_rs0, au_she_gx0-au_rs0);
+% CONTROL C4 (D2v): the spending leg is 0 at e7t1 EXACTLY, by construction (RS(e7t1) = au_rs0)
+c4_spend_t1 = - pval('au_she_gx0')*((E.AU_G(e7t1) + E.AU_IG(e7t1))/E.AU_YER(e7t1)/pval('au_rs0') - 1);
+assert(abs(c4_spend_t1) < 1e-12, 'fiscal ROW NL5-D2v (C4): spending leg at e7t1 is %.3e, not 0', c4_spend_t1);
 
 Z   = @() nan(nT,1);
 iF=Z(); iG=Z(); iH=Z(); iN=Z(); tF=Z(); tN=Z(); tG=Z();
@@ -185,8 +258,7 @@ for t = e7t0:e7t1
     dlnIH = log(E.AU_IH(t)) - log(E.AU_IH(t-1));
 
     % --- SCC 1: {b_G, tau_G, w_G} solved in closed form (see fiscal.mod [S7]/[S8]/[S13])
-    X = - pval('au_w_gc')*(dlnG  - gg) ...   % STEP G4: x100 removed, see fiscal.mod [S7]
-        - pval('au_w_gi')*(dlnIG - gg) ...
+    X = - pval('au_she_gx0')*((E.AU_G(t) + E.AU_IG(t))/E.AU_YER(t)/pval('au_rs0') - 1) ...   % ROW NL5-D2v (R104): exact volume-share level, launch-zero at au_rs0 (nominal relative-price cost DISCLOSED OMISSION)
         + pval('au_alpha_bG_y')*yg ...
         + iG(t)/100*(wGss + wG(t-1)) ...
         + pval('au_w_c')*E.AU_TAU_GST_GAP(t) ...
@@ -612,6 +684,11 @@ d8_ok  = false(nT, 1);
 d8_ok(2:end) = d8_now(2:end) & d8_lag(1:end-1);
 d8t0 = find(d8_ok, 1, 'first'); d8t1 = find(d8_ok, 1, 'last');
 assert(~isempty(d8t0) && d8t1 > d8t0 + 8, 'fiscal D: no usable window');
+% ⭐ CONTROL C-A3-4 (ROW NL2-A3): [D2]'s window must carry at least 100 quarters -- the
+% level-form scale/derivative controls in supply.m (C-A3-1/C-A3-2) and this row's declared
+% normalisation (au_yhat_nmkdem_const, :628 above) all rest on this window's fidelity.
+assert(d8t1 - d8t0 + 1 >= 100, ...
+    'fiscal D (C-A3-4): [D2] window is only %d quarters (need >= 100)', d8t1 - d8t0 + 1);
 
 d8_eps = nan(nT,1); d8_qn = nan(nT,1); d8_raw = nan(nT,1);
 for t = find(d8_ok).'
@@ -625,10 +702,11 @@ for t = find(d8_ok).'
     d8_raw(t) = d8_qd(t) - d8_wnmk*d8_qn(t);   % ROW IG6 (register 1.-555): the eps leg left the law (d8_eps is identically 0 here anyway, C-D1)
 end
 
-% ⭑ THE DECLARED NORMALISATION (supply.mod:880's au_yhat_nmdem_const idiom). AU_QN_NMK_L is a
-% RAW log level and AU_Q_NMK_DEM_L is a deviation, so their difference carries a level offset
-% production does not have. Zero-meaned on history: production's SS = 0, reached by
-% normalisation rather than construction, DISCLOSED rather than absorbed.
+% ⭑ THE DECLARED NORMALISATION (supply.mod:880's au_yhat_nmdem_const idiom). ROW NL2-A3: both
+% AU_QN_NMK_L and AU_Q_NMK_DEM_L are now RAW log levels (AU_Q_NMK_DEM_L = au_w_qn_nmk*log(S)), so
+% their difference carries log(Q_NMK/S), not a growth-form level offset. Zero-meaned on history:
+% production's SS = 0, reached by normalisation rather than construction, DISCLOSED rather than
+% absorbed.
 d8_const = -mean(d8_raw(d8_ok));
 set_param_value('au_yhat_nmkdem_const', d8_const);
 d8_yd = d8_raw + d8_const;
@@ -704,9 +782,9 @@ d8_bdh  = sum(~cellfun(@isempty, ...
 assert(d8_bdh == 0, ...
     ['fiscal D (C-D4) FIRED: AU_NMK_RESID now occurs in build_dbase.m code (%d site(s)), so ' ...
      'its history exists BEFORE supply.m runs and the whole nmk chain is constructible there. ' ...
-     'The build-order deferral that keeps AU_Q_NMK_DEM_L PARTIAL is over: restore ' ...
-     '`- au_theta_dem_nmk*AU_YHAT_NMK_DEM(-1)` to supply.mod:723 and re-pin dln_Q_nmk_dem ' ...
-     'from PARTIAL to PORT.'], d8_bdh);
+     'AU_Q_NMK_DEM_L is now an EXACT LEVEL (ROW NL2-A3) with no accumulator to keep PARTIAL: ' ...
+     'a non-zero theta_dem_nmk needs a partial-adjustment respecification of AU_Q_NMK_L, not a ' ...
+     'restored growth-form leg.'], d8_bdh);
 
 d8_win = sprintf('%s..%s', char(dbase.dates(d8t0)), char(dbase.dates(d8t1)));
 
@@ -880,6 +958,10 @@ fprintf(fid, '    NORMALISATION: production''s pcom_level has SS = 0 (au_pac.mod
 fprintf(fid, '    twin''s AU_PCOM_L is RAW log(pcom) (build_dbase.m:153). Without it a constant of\n');
 fprintf(fid, '    ~%.0f pp of GDP enters AU_REV_RES_GAP and thence AU_B_G.\n', 100*pval('au_pcom_norm'));
 fprintf(fid, '  %-24s = %+.16g   <- the launch value of log(AU_PROP_HR) - (NSTAR + PROD_LAB), a re-centring\n', 'au_prop_launch', pval('au_prop_launch'));   % ROW IG7c2 (register 1.-575)
+fprintf(fid, '  %-24s = %+.16g   <- DERIVED, ROW NL5-D2v (R104): the launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN\n', 'au_she_gx0', pval('au_she_gx0'));
+fprintf(fid, '    at e7t1, duplicating build_sector_layer.m''s STAGE M2 nominal identity at one index (fiscal runs before that\n');
+fprintf(fid, '    file); LOCKED there by CONTROL C-SHE. Check V.\n');
+fprintf(fid, '  %-24s = %+.16g   <- DERIVED, ROW NL5-D2v (R104): the launch REAL volume share (AU_G+AU_IG)/AU_YER at e7t1\n', 'au_rs0', pval('au_rs0'));
 fprintf(fid, '    CONSTANT with no economics (the au_wb_l_launch idiom, ROW IG7c2): the property-income gap is zero at launch.\n');
 fprintf(fid, '\n⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live twin objects and is\n');
 fprintf(fid, 'READ BY NOTHING. Production''s four escape routes are all closed twin-side today:\n');
@@ -1107,11 +1189,11 @@ fprintf(fid, '  (1.746e-10 -- reported `ok = true` for the whole system on the s
 fprintf(fid, '  ABSOLUTE wall is meaningless on a huge-scale equation; a RELATIVE one is\n');
 fprintf(fid, '  meaningless on a near-zero-scale one. Reverted under default 3.6 -- walls block,\n');
 fprintf(fid, '  and "it failed for a benign reason" is not the porter''s call. See fiscal.mod [D5].\n');
-fprintf(fid, '  ⛔ AU_Q_NMK_DEM_L''s DROPPED LEG STAYS DROPPED and dln_Q_nmk_dem stays PARTIAL.\n');
-fprintf(fid, '  This is a DEFERRAL WITH A NAMED COST, not an impossibility: build_dbase.m:1099\n');
-fprintf(fid, '  builds AU_K_G_L in the data layer, so only AU_NMK_RESID -- built HERE -- keeps\n');
-fprintf(fid, '  the chain out of supply. Moving it to build_dbase.m is a DATA-LAYER change for\n');
-fprintf(fid, '  exactly zero numerical content (theta_dem_nmk = 0), which the principal owns.\n');
+fprintf(fid, '  ⛔ [superseded 2026-09-26, ROW NL2-A3] "AU_Q_NMK_DEM_L''s DROPPED LEG STAYS DROPPED\n');
+fprintf(fid, '  and dln_Q_nmk_dem stays PARTIAL" / the deferral paragraph below it: AU_Q_NMK_DEM_L\n');
+fprintf(fid, '  is now the EXACT LEVEL of the non-market IO-content sum S (supply.mod), so there is\n');
+fprintf(fid, '  no accumulator leg left to be PARTIAL. A non-zero theta_dem_nmk would need a\n');
+fprintf(fid, '  partial-adjustment respecification of AU_Q_NMK_L, which the principal owns.\n');
 fprintf(fid, '  CONTROL C-D4 watches that precondition, so it fires the day the deferral ends.\n');
 fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the five, so\n');
 fprintf(fid, '  this tranche shares TRANCHE B1''s prediction -- 0 of 136 parity legs move.\n');

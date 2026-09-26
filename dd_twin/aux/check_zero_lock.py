@@ -87,7 +87,7 @@ LOCK = [
              '§2A -- it would mask a demand/supply alignment defect, not remove it.'),
     dict(twin=None, block=None, prod='theta_dem_nmk', value=0.0,
          why='the non-market sibling. The twin does not carry it: the leg is DROPPED from '
-             'AU_Q_NMK_DEM_L and disclosed at supply.mod:734-735 / fiscal.m:623-644. Guarded on '
+             'AU_Q_NMK_DEM_L, now the exact LEVEL of the IO-content sum (ROW NL2-A3), which has no increment to carry it; see fiscal.m C-D4. Guarded on '
              'production alone, so the drop stays a zero-content drop.'),
     dict(twin='au_kappa_mqc', block='supply', prod='kappa_mqc', value=0.0, live=False,
          why='mining-capacity absorption into the market gap. RETIRED in production '

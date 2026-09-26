@@ -124,6 +124,7 @@ AU_YHAT_NONFARM
 AU_Q_DIV_L
 // M6 STAGE 8b TRANCHE 2 (au_pac.mod:3183 + :3185, FUSED as the market sibling is)
 AU_Q_NMK_DEM_L
+AU_C_RENT_K   // ROW NL2-A3: rent consumption at a zero dwelling gap, $bn (OD output at the capital stock / au_od_rent)
 // ---- M6 STAGE 7 STEP K (au_pac.mod:2714, :2726) ----
 AU_USTAR_GAP
 AU_UBAR_EFF
@@ -149,7 +150,7 @@ AU_DWS   // ROW IGDW (register 1.-552): the dwelling gap's SHOCK component, deli
 ;
 
 varexo
-AU_Q_M AU_Q_NMK AU_Q_AG AU_KM_L   // STAGE M3: sector output levels (identities) and mining capital (mining block), foreign reads
+AU_Q_M AU_Q_NMK AU_Q_AG AU_Q_DW AU_KM_L   // STAGE M3: sector output levels (identities) and mining capital (mining block), foreign reads; ROW NL2-A3: AU_Q_DW, the rent base
 AU_NADJ_M AU_NADJ_NMK AU_NADJ_AG   // STAGE M3: the leaves' launch-window centring constants (data/build_sector_layer.m)
 AU_QM_TREND   // ROW N1.10c: the mining trend (exogenous), foreign read -- the use identity's labour leg de-trends against it
 AU_BUF_M   // ROW IG3 (register 1.-545): the supply buffers (exports.mod), foreign reads
@@ -216,8 +217,10 @@ res_AU_HD_GAP
 // CONSEQUENCE worth naming: naming production's dln_c as AU_DLN_C left this block reading the
 // GROWTH object and never the LEVEL, so Dynare's `not used in model block` check fired -- a
 // declared-but-unread variable. The check is right and the declaration is gone rather than
-// bypassed with `nostrict`. ⭐ Naming an object can ORPHAN ITS INPUT'S DECLARATION.
+// bypassed with `nostrict`. ⭐ Naming an object can ORPHAN ITS INPUT'S DECLARATION.  [superseded 2026-09-26, ROW NL2-A3]
 AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
+AU_HH_COR   // ROW NL2-A3: RE-DECLARED -- the non-market content sum reads the consumption LEVEL (the STEP L2 removal above is superseded)
+AU_X_NR AU_X_RES   // ROW NL2-A3: the export split (exports.mod), foreign reads
 AU_IB
 AU_G
 AU_X
@@ -317,7 +320,7 @@ au_n_q_m au_n_q_nmk au_n_q_ag au_a3_nem   // ROW IG5: au_nmkt_share and au_nsec 
 // check that did not read green. supply.mod already re-declares au_w_gc / au_w_nm_g /
 // au_w_gi for exactly this reason; au_n_gi simply had no prior reader in this block.
 au_n_cnr au_n_crent au_n_ib au_phi_mcapex_nmk au_n_ih
-au_n_xoth au_n_xres au_n_xag au_w_qn_nmk au_n_gi
+au_n_xoth au_n_xres au_n_xag au_w_qn_nmk au_n_gi au_od_rent
 au_chi_csup au_eta_xm au_b_xres au_chi_xsup au_chi_xdd au_mn_xres_c
 au_xres_leff   // ROW N1.10c: 1 - kappa_qk_m, READ in supply.m. ⭐ ROW MI8 (2026-09-22) reuses it for AU_IV_M and AU_QNM_ABS: it is the SAME
                // economic object (the effective-labour leg of mining capacity) and the SAME number, so a fourth alias for 1 - kappa_qk_m
@@ -382,6 +385,7 @@ au_n_q_m = 0.2414; au_n_q_nmk = 0.2538; au_n_q_ag = 0.25; au_a3_nem = 0.1762;   
 au_n_cnr = 0.1; au_n_crent = 0.002; au_n_ib = 0.02; au_phi_mcapex_nmk = 0.02;
 au_n_ih = 0.018; au_n_xoth = 0.075; au_n_xres = 0.007; au_n_xag = 0.007;
 au_w_qn_nmk = 0.1849; au_n_gi = 0.019174845957;   // fiscal.mod:211's value; supply.m re-asserts it
+au_od_rent = 0.81;   // ROW NL2-A3 placeholder; supply.m SETS dw_c/s_crent_val from the IO bridge; build_sector_layer asserts it equals the identities value
 au_g_x = 0.75; au_g_m = 0.75;
 au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;
 au_xres_leff = 0.49;   % ROW N1.10c placeholder -- supply.m SETS it to 1 - kappa_qk_m
@@ -854,68 +858,47 @@ model;
              + (AU_IV_M   - AU_IV_M(-1))
              + au_g_y/100;
 
-  // ⭐⭐⭐ M6 STAGE 8b TRANCHE 2: production's dln_Q_nmk_dem (au_pac.mod:3183) and
-  // ln_Q_nmk_dem (:3185), FUSED into one accumulator exactly as AU_Q_NM_DEM_L below fuses
-  // their MARKET siblings :3150 and :3152. The NON-MARKET demand-side VA level.
+  // ⭐⭐⭐ M6 STAGE 8b TRANCHE 2 (ROW NL2-A3, 2026-09-26): AU_Q_NMK_DEM_L IS NOW AN EXACT LEVEL.
+  // [superseded: the "FUSED accumulator" / "SIMULTANEOUS CYCLE" / "PARTIAL, NOT PORT" framing
+  // below described production's growth-form dln_Q_nmk_dem (:3183) + ln_Q_nmk_dem (:3185),
+  // ported as one residual-free accumulator. That object is RETIRED.]
   //
-  // ⛔⛔⛔ THE DRIVER SENT THIS ROW HERE AS PART OF A "SIMULTANEOUS CYCLE". THERE IS NO CYCLE.
-  // The only edge closing dln_Q_nmk_dem -> ln_Q_nmk_dem -> yhat_nmk_dem -> dln_Q_nmk_dem is
-  // `- theta_dem_nmk*yhat_nmk_dem(-1)`, and it fails to close it TWICE OVER:
-  //   (1) theta_dem_nmk = 0 (au_pac.mod:1678, "CANDIDATE 2026-08-08"), and the zero is already
-  //       in production's own ratcheted Check-J zero set -- §4's dominant error class, case 7;
-  //   (2) it is a LAG. A predetermined reference can never be a simultaneity. The inventory
-  //       reports it as one only because make_coverage_inventory.py:178 builds `reads` with a
-  //       token scan that records no lag information.
-  // ⭐ ONE LAG-BLIND EDGE WAS REPORTING TWELVE ROWS BLOCKED: re-running the stage closure with
-  // contemporaneous edges only takes STAGE 8b from 25-reachable/14-blocked to 36/3.
+  // EXACT FORM (SPEC_NL2-A3.md §0): S, the non-market IO-content sum in $bn --
+  //   S = n_cnr*(HH_COR - C_RK) + n_crent*C_RK*e^{chi*YDW} + n_ib*IB_NM + phi_mcapex_nmk*IB_M
+  //     + n_ih*IH + w_nm_g*G + n_gi*IG + n_xoth*X_NR + n_xres*X_RES
+  // AU_Q_NMK_DEM_L = w_qn_nmk*log(S). C_RK = AU_C_RENT_K is rent consumption at a zero dwelling
+  // gap (below). No new estimated parameter; au_od_rent is DATA (dw_c/s_crent_val, the IO bridge).
   //
-  // ⭐ THE MINING-CAPEX PAIR CANCELS EXACTLY, FOR THE SECOND TIME IN THIS FILE. n_ib and
-  // phi_mcapex_nmk are the same number to every printed digit (0.021478928388), so the C4
-  // add-back annihilates the subtraction it offsets and dln_ib_m drops out of production's own
-  // equation. BOTH LEGS ARE WRITTEN ANYWAY, present and self-cancelling, on the AU_Q_NM_DEM_L /
-  // chi_wdrcap precedent: Check J's class stays VISIBLE, and if production ever separates the
-  // two values this equation is already right.
+  // ⭐ THE §0 PROOF: at production's launch shares every g_j = g_y, so no de-drift term survives
+  // the level form (the retired equation's trailing `+ au_w_qn_nmk*au_g_y/100` drift term has no
+  // counterpart here -- a level needs none). n_ib == phi_mcapex_nmk (the mining-capex pair still
+  // cancels exactly, BOTH legs still written, on the AU_Q_NM_DEM_L precedent). Consumption maps
+  // exactly via AU_DLN_C = dlog(HH_COR) + chi_csup*s_crent*dYDW (consumption.mod:849): the level
+  // form's C_RK growth reproduces the retired AU_K_DW_USE leg exactly, timing shifted to KH(-1).
+  // Exports: X = X_NR + X_RES (joint:2730), so the X_RES leg is the actual series, not a proxy.
   //
-  // ⛔ ONE LEG OF PRODUCTION'S IS **DROPPED**, AND IT COSTS THIS ROW ITS `PORT`.
-  // The market sibling WRITES its `- au_theta_dem*AU_YHAT_NM_DEM(-1)` because AU_YHAT_NM_DEM
-  // exists. `- au_theta_dem_nmk*AU_YHAT_NMK_DEM(-1)` is not written here. Trap 11's boundary:
-  // write a structural zero OUT when both objects exist, DROP it only when one cannot -- and a
-  // dropped leg makes the row PARTIAL. Numerically the row is IDENTICAL to production's,
-  // because the dropped coefficient is exactly zero.
+  // ⚠ THE FARM-EXPORT LEG IS THE ROW'S ONE DISCLOSED APPROXIMATION: no farm-export level exists
+  // (build_dbase.m:1209-1211), so it is folded into X_NR at n_xoth; the error is 0.0037 on log
+  // Q_NMK per unit of farm-export log change (a 10% shock gives ~0.037% of Q_NMK).
   //
-  // ⛔⛔ AMENDED 2026-08-30 (M6 STAGE 8 ITEM D), AND THE REASON CHANGED CLASS.
-  // This paragraph said "AU_YHAT_NMK_DEM does NOT exist yet". ⭐ IT EXISTS NOW, at
-  // fiscal.mod's [D2], and Check T is what refused to let that claim stand unamended in a file
-  // this step never opened. What blocks the restore is no longer the object's absence but
-  // BUILD ORDER: fiscal is run_pilot.m's LAST block and supply is step 4c, and exactly ONE of
-  // the chain's inputs -- AU_NMK_RESID, built in fiscal.m's [B1] section -- is missing from a
-  // COLD dbase when this block runs. (⚠ NOT AU_K_G_L: build_dbase.m:1099 builds that in the
-  // DATA layer. The first draft of this amendment said otherwise and was withdrawn before the
-  // result.) ⛔ That is a DEFERRAL WITH A NAMED COST, NOT AN IMPOSSIBILITY, and §8 forbids
-  // recording a preference as one: moving AU_NMK_RESID to build_dbase.m beside its only input
-  // AU_NMK_TREND and relocating the chain here is a DATA-LAYER change for EXACTLY ZERO
-  // numerical content, theta_dem_nmk being 0. The row therefore stays PARTIAL and the trade
-  // stays visible.
-  // ⭐ supply.m's CONTROL 8b2-C3 is UNCHANGED and still passes -- it guards THIS file's text.
-  // fiscal.m's CONTROL C-D4 now watches the REAL precondition (AU_NMK_RESID absent from
-  // build_dbase.m) and fires the day the deferral ends. A dropped term that nothing watches is
-  // how a PARTIAL outlives its cause; this one is watched from both sides.
+  // ⛔ theta_dem_nmk HAS NO LEG TO DROP HERE. The retired equation's `- theta_dem_nmk*
+  // yhat_nmk_dem(-1)` was an error-correction TERM on a growth-form accumulator; a LEVEL carries
+  // no increment for an EC term to attach to, so the row is not PARTIAL and there is nothing for
+  // fiscal.m's CONTROL C-D4 to restore -- a non-zero theta_dem_nmk would need a partial-
+  // adjustment RESPECIFICATION of AU_Q_NMK_L (fiscal.mod [D3]), not a restored leg here.
   //
-  // ⚠ NO IMPORT TERM, and that is production's economics, not an omission: :3183 has no
-  // -phi_msub*w_m*(...) leg because the non-market sector has no import content in this model.
+  // ⭐ THE ONLY READER is fiscal.mod's AU_YHAT_NMK_DEM ([D2]); this file's own CONTROL 8b2-C2
+  // (below, unchanged) still asserts nothing IN THIS FILE reads it.
+  // ⚠ NO IMPORT TERM, and that is production's economics, not an omission: the non-market sector
+  // has no import content in this model.
+  [name='AU_C_RENT_K']
+  AU_C_RENT_K = AU_Q_DW*exp(-AU_YHAT_DW_GAP)/au_od_rent;
   [name='AU_Q_NMK_DEM_L']
-  AU_Q_NMK_DEM_L = AU_Q_NMK_DEM_L(-1)
-    + au_w_c*( au_n_cnr*(AU_DLN_C - au_g_c/100)
-             + au_s_crent*(au_n_crent - au_n_cnr)*AU_K_DW_USE )
-    + au_w_ib*au_n_ib*( (diff(log(AU_IB)) - au_g_ib/100) - au_w_ib_m*diff(log(AU_IB_M)) )
-    + au_w_ib*au_phi_mcapex_nmk*au_w_ib_m*diff(log(AU_IB_M))
-    + au_w_ih*au_n_ih*(diff(log(AU_IH)) - au_g_ih/100)
-    + au_w_gc*au_w_nm_g*(diff(log(AU_G)) - au_g_g/100)
-    + au_w_gi*au_n_gi*(diff(log(AU_IG)) - au_g_g/100)
-    + au_w_x*( au_n_xoth*(diff(log(AU_X)) - au_g_x/100)
-             + au_w_x_res*(au_n_xres - au_n_xoth)*AU_X_RES_USE
-             + au_w_x_ag_val*(au_n_xag - au_n_xoth)*AU_X_AG_USE )
-    + au_w_qn_nmk*au_g_y/100;
+  AU_Q_NMK_DEM_L = au_w_qn_nmk*log( au_n_cnr*(AU_HH_COR - AU_C_RENT_K)
+      + au_n_crent*AU_C_RENT_K*exp(au_chi_csup*AU_YHAT_DW_GAP)
+      + au_n_ib*AU_IB_NM + au_phi_mcapex_nmk*AU_IB_M + au_n_ih*AU_IH
+      + au_w_nm_g*AU_G + au_n_gi*AU_IG
+      + au_n_xoth*AU_X_NR + au_n_xres*AU_X_RES );
   // ======================================================================
   // [E] ⭑⭑ M6 STAGE 8 ITEM E — PRODUCTION'S THREE DIVISION COMPOSITION TILTS.
   // au_pac.mod:3159 / :3161 / :3163. Construction, goods and services: AR(1-theta_tilt) =

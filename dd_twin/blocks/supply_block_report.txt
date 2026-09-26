@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-09-26 12:22:21
+run stamp: 2026-09-26 14:27:28
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -193,11 +193,13 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
    by changing the test is ruled against at P67D. Structure lands here; the arms are a
    separate step with the principal sighted.
 
-=== M6 STAGE 8b TRANCHE 2: the non-market demand VA level, PORTED ===
-  AU_Q_NMK_DEM_L = production dln_Q_nmk_dem (:3183) + ln_Q_nmk_dem (:3185), FUSED,
-  exactly as AU_Q_NM_DEM_L fuses their MARKET siblings :3150/:3152.
+=== M6 STAGE 8b TRANCHE 2: the non-market demand VA level (ROW NL2-A3, EXACT) ===
+  [superseded 2026-09-26: "PORTED" fused-accumulator framing -- production's dln_Q_nmk_dem
+  (:3183) + ln_Q_nmk_dem (:3185) fusion is replaced by the exact identity of ROW NL2-A3.]
+  AU_Q_NMK_DEM_L = au_w_qn_nmk*log(S), S the non-market IO-content sum in $bn; the rent
+  leg reads AU_C_RENT_K = AU_Q_DW*exp(-AU_YHAT_DW_GAP)/au_od_rent.
   Every coefficient below is READ from production's compiled object, never typed,
-  and asserted equal to 1e-12 by control 8b2-C1.
+  and asserted equal to 1e-12 by control 8b2-C1 (unchanged).
   au_w_qn_nmk = +0.1849   <- production w_qn_nmk
   au_n_cnr = +0.12876808834   <- production n_cnr
   au_n_crent = +0.001939559326246896   <- production n_crent
@@ -210,21 +212,16 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   au_n_gi = +0.019174845957   <- production n_gi. ⛔ Live in the JOINT model via fiscal.mod,
    but a block compiles against its OWN .mod -- trap 35, and it cost a block check
    (`Unknown symbol: au_n_gi`). Declared in supply.mod too, and re-asserted, not set.
-⛔ THERE IS NO nmk CYCLE. The edge closing dln_Q_nmk_dem -> ln_Q_nmk_dem ->
-   yhat_nmk_dem -> dln_Q_nmk_dem is -theta_dem_nmk*yhat_nmk_dem(-1), and it fails
-   twice: theta_dem_nmk = 0.0 (au_pac.mod:1678, in production's ratcheted zero
-   set), AND it is a LAG, which can never be a simultaneity. One lag-blind edge in
-   make_coverage_inventory.py was reporting TWELVE rows blocked; the stage closure
-   goes from 25-reachable/14-blocked to 36/3 once contemporaneous edges are used.
-⛔ PARTIAL, NOT PORT: production's -theta_dem_nmk*yhat_nmk_dem(-1) leg is DROPPED
-   because this block cannot READ AU_YHAT_NMK_DEM (trap 11: write a zero OUT when both
-   objects exist, DROP it only when one cannot). Numerically identical -- the
-   coefficient is zero -- and CONTROL 8b2-C3 FIRES the day this file reads it.
-   ⛔ AMENDED 2026-08-30: AU_YHAT_NMK_DEM now EXISTS (fiscal.mod [D2]). What blocks
-   the restore is BUILD ORDER, not absence -- AU_NMK_RESID is built in fiscal.m and
-   so is missing from a COLD dbase here. A DEFERRAL WITH A NAMED COST, not an
-   impossibility; fiscal.m CONTROL C-D4 watches that precondition from the far side.
-⭐ UNWIRED: nothing reads AU_Q_NMK_DEM_L, so ZERO parity legs are predicted to move.
+⛔ [superseded 2026-09-26, ROW NL2-A3] "THERE IS NO nmk CYCLE" / "PARTIAL, NOT PORT" --
+   both paragraphs described the RETIRED fused-accumulator's dropped theta_dem_nmk*
+   yhat_nmk_dem(-1) leg. A LEVEL carries no increment for an error-correction term, so
+   the leg is not dropped or deferred -- it has no object to attach to. fiscal.m's
+   CONTROL C-D4 is restated to match (see fiscal.m).
+⭐ READ BY fiscal.mod's AU_YHAT_NMK_DEM (the only reader, joint:2952/fiscal.mod [D2]);
+   NOT unwired at the joint-model level, only within this block's own equations (C2).
+⚠ THE FARM-EXPORT LEG IS AN APPROXIMATION, DISCLOSED: no farm-export level exists
+   (build_dbase.m:1209-1211), so it is folded into X_NR at n_xoth; the error is 0.0037
+   on log Q_NMK per unit of farm-export log change (SPEC_NL2-A3.md Sec.0).
 
 === M6 STAGE 8 ITEM E: PRODUCTION'S THREE DIVISION COMPOSITION TILTS ===
   au_pac.mod:3159 tilt_cst -> AU_TILT_CST   (PORT)
@@ -268,8 +265,9 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   X/100 identically. Written as TWO legs, not collapsed: collapsing is correct today
   (theta_dem = 0) and silently wrong the day it moves. E-C4 asserts the form.
   ⭐ THIRD EXACT MINING-CAPEX CANCELLATION IN THIS FILE (after AU_Q_NM_DEM_L and
-  AU_Q_NMK_DEM_L): (o_div_ib/m_ib)*phi_mcapex_dom == o_div_ib, so dln_ib_m drops out
-  of production's own equation. BOTH legs written anyway, on their precedent.
+  AU_Q_NMK_DEM_L, now a LEVEL under ROW NL2-A3): (o_div_ib/m_ib)*phi_mcapex_dom ==
+  o_div_ib, so dln_ib_m drops out of production's own equation. Both legs written
+  anyway, on their precedent -- AU_Q_NMK_DEM_L's own IB legs are similarly uncollapsed.
 
 === T9 TRANCHE 1 (G13): THE THREE DIVISION REPORTING GAPS AND THEIR SUM ===
   au_pac.mod:3165 yhat_cst_rep     -> AU_YHAT_CST_REP       (PORT)

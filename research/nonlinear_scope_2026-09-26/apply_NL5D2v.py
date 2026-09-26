@@ -27,7 +27,7 @@ there (build_sector_layer runs LAST, so it is the one file that can see both num
 build_sector_layer recomputes fiscal's OWN e7t1 index independently (same e7in list, same lag
 rule, SPEC_NL5-D.md C2) since it has no access to fiscal.m's workspace.
 
-RE-ANCHORED ON HEAD (NL2-A3 was REVERTED, register 1.-628): the varexo-list anchor below matches HEAD's (was A3's edited)
+RE-ANCHORED (register 1.-628/-629): the varexo-list anchor below is the START of the AU_Q_NMK_DEM_L line, present with or without A3's edited
 text (fiscal.mod's AU_Q_NMK_DEM_L comment), and none of this row's other anchors fall inside any
 text A3 touches (checked against apply_NL2A3.py's own anchor list).
 Usage: python3 apply_NL5D2v.py [--root <dd_twin dir>]"""
@@ -46,10 +46,10 @@ def edit(rel, pairs):
 
 # ---- E1-E3 dd_twin/blocks/fiscal.mod: varexo foreign read, declared normalisations, AU_B_G spending legs ----------------------------
 edit('blocks/fiscal.mod', [
-    ("AU_Q_NMK_DEM_L         // supply.mod:723, production's ln_Q_nmk_dem (au_pac.mod:3185)\n;\n",
-     "AU_Q_NMK_DEM_L         // supply.mod:723, production's ln_Q_nmk_dem (au_pac.mod:3185)\n"
-     "AU_YER                 // " + SENT + " (R104): real GDP, foreign read -- built by data/build_dbase.m, already in dbase at fiscal.m time (unlike AU_YEN)\n;\n",
-     1, 'AU_YER foreign read (varexo list)'),
+    ("\nAU_Q_NMK_DEM_L         //",
+     "\nAU_YER                 // " + SENT + " (R104): real GDP, foreign read -- built by data/build_dbase.m, already in dbase at fiscal.m time (unlike AU_YEN)"
+     "\nAU_Q_NMK_DEM_L         //",
+     1, 'AU_YER foreign read (varexo list; anchored on the line START so it holds with or without ROW NL2-A3)'),
     ("au_kappa_fw au_kappa_nfa\nau_prop_launch\n;\n",
      "au_kappa_fw au_kappa_nfa\nau_prop_launch\n"
      "au_she_gx0 au_rs0   // " + SENT + " (R104): declared normalisations for D2 built IN VOLUMES at launch relative prices, set by fiscal.m\n;\n",
