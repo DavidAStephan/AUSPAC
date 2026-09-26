@@ -1,0 +1,15 @@
+apply_NL6C1c: substring check (both directions) against twin_model_object.json: PASS (AU_YEN/AU_PITAR_DEV/au_g_y already live elsewhere, expected; au_nfa_rho0/au_nfa_carry collide with nothing, either direction)
+apply_NL6C1c: PRE-BUILD joint-side counts (whitespace-stripped, report only -- C-NL6-4 §6.1):
+  consumption_joint.mod: AU_YEN(-1)/AU_YEN = 2x (post-build expect 2x, was already >=2x pre-C1c per A2.4) | AU_NFA_GDP(-1)*au_theta_nfa = 1x (post-build expect 0x)
+  consumption_joint_pf.mod: AU_YEN(-1)/AU_YEN = 2x (post-build expect 2x, was already >=2x pre-C1c per A2.4) | AU_NFA_GDP(-1)*au_theta_nfa = 1x (post-build expect 0x)
+  consumption_joint_mce.mod: AU_YEN(-1)/AU_YEN = 2x (post-build expect 2x, was already >=2x pre-C1c per A2.4) | AU_NFA_GDP(-1)*au_theta_nfa = 1x (post-build expect 0x)
+apply_NL6C1c: edited blocks/financial.mod (8 anchors)
+apply_NL6C1c: edited blocks/financial.m (2 anchors)
+apply_NL6C1c: edited aux/coverage_map_pin.txt (2 anchors)
+apply_NL6C1c: done
+apply_NL6C1c: financial.mod -- varexo AU_YEN/AU_PITAR_DEV, params au_g_y/au_nfa_rho0/au_nfa_carry declared
+  + placeholders, [H4]/[H5] prose superseded in part, AU_TB_GAP unaffected, INC_OUT_GAP/NFA_GDP laws changed.
+apply_NL6C1c: financial.m -- C1c compute block after h7_win (C-NL6-1 asserted), derived report section for Check V.
+apply_NL6C1c: coverage_map_pin.txt -- inc_out_gap/nfa_gdp keep PORT, NL6-C1c notes added.
+apply_NL6C1c: NOT DONE HERE (deferred to nl6_c1c_controls.m, post-build): C-NL6-2/3/4(post)/5/6/7/8,
+  the joint POST-build counts, the SS-root Jacobian measurement, and the T=400 no-shock arm.

@@ -1,13 +1,13 @@
-nl6_t0 | 2026-09-26 17:42:07 | SPEC_NL6-C.md sec2 Tier 0 | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
-consumption_joint.mod 4a329d5e18f9add2231ffa7956f7fda571434856
+nl6_t0 | 2026-09-27 07:15:56 | SPEC_NL6-C.md sec2 Tier 0 | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+consumption_joint.mod ebd983ad09be5589b6052752236887a2d3a06546
 PARAMS (M_.params of the compiled twin; g_y from twin_bgp_rate(), the D1-precedent single source):
   au_pi_ss=0.6250000  g_y=twin_bgp_rate()=0.5526175  n=g_y+pi_ss=1.1776175  Dbar_ss=exp(-n/100)=0.9882929  au_phi_fo=0.700000
   spec sec0 cross-check: |n - 1.1776175| = 8.912e-09 | |Dbar_ss - 0.9882929| = 7.323e-09 (STOP, do not proceed on stale numbers, if either is not tiny)
 
 ================================================================================
 T0(1) epsilon = mean over Q161-200 of [100*Delta(log YEN) - (g_y+pi_ss+PITAR_DEV)] on the no-shock R0 path
-  100*Delta(log YEN) over Q161-Q200: mean=1.203748 min=1.202793 max=1.204607
-  epsilon = 0.026130 %/q  (n = 1.177618 %/q)
+  100*Delta(log YEN) over Q161-Q200: mean=1.203750 min=1.202794 max=1.204610
+  epsilon = 0.026133 %/q  (n = 1.177618 %/q)
   MEASURED, not assumed: AU_YEN IS endogenous in the compiled model (identities/model.inc's own nominal-
   GDP(E) identity, cherrypicked into consumption_joint.mod -- see the header note), so this is a DIRECT
   READ of what that identity's own compiled dynamics do to AU_YEN on the R0 no-shock baseline, not an
@@ -16,19 +16,25 @@ T0(1) epsilon = mean over Q161-200 of [100*Delta(log YEN) - (g_y+pi_ss+PITAR_DEV
   happens to track n exactly on this window. Neither is assumed.
 
 ================================================================================
-T0(2) the launch step D_1 - Dbar_1
-  YEN at launch (Q0) = 733.876781, Q1 = 749.759823
-  D_1 (realized AU_YEN(0)/AU_YEN(1)) = 0.9788158 | Dbar_1 (assumed constant, = Dbar_ss) = 0.9882929
-  D_1 - Dbar_1 = -0.0094771
-  equivalently, the sec2 STOP-line quantity: 100*log(YEN_1/YEN_0) = 2.141178 vs n = 1.177618 -> |diff| = 0.963560 %/q
-  SPEC_NL6-C.md sec2 STOP line (C1c no-shock): "STOP if |100*log(YEN_1/YEN_0) - n| > 0.5 %/q (a jump, not
-  dynamics)". Measured on TODAY's compiled identity (AU_YEN is ALREADY endogenous -- see the header note):
-  STOP-line fires = true (|diff| 0.963560 vs bound 0.5)
-  CONDITIONAL reading, neither asserted here: if TRUE, the launch quarter's history-to-projection SEAM in
-  the nominal-GDP identity's own inputs (price/nominal component growth rates switching from historical to
-  projected values) produces a one-off jump distinct from the model's smooth quarter-to-quarter dynamics --
-  a pre-existing seam this row does not touch, since C1b/C1c do not edit AU_YEN's own identity. If FALSE,
-  the launch step is already within C1c's own STOP tolerance and no seam issue is indicated here.
+T0(2) Shat -- the AMENDMENT 2 (R111) STOP line: E(8) - M(8), M(t) the quadratic-OLS momentum fit to d_2..d_8
+  E(t), t=1..10:   +0.9556  +1.5979  +1.9532  +2.1393  +2.1970  +2.1702  +2.1202  +2.0995  +2.1319  +2.2111
+  M(t), t=1..10 (momentum fit):   +0.9365  +1.5655  +1.9440  +2.1293  +2.1785  +2.1486  +2.0969  +2.0804  +2.1562  +2.3816
+  d(t), t=1..10:   +0.9556  +0.6422  +0.3553  +0.1861  +0.0577  -0.0269  -0.0500  -0.0207  +0.0324  +0.0792
+  OLS coefficients (a,b,c) on t=2..8:  +1.301153 -0.393218 +0.028564
+  Shat = E(8) - M(8) = 0.019146  (arithmetic self-check |Shat - (d_1-P(1))| = 1.887e-15, must be < 1e-12)
+  FC (validity control): Shat(t0=2) = 0.064148 | Shat(t0=3) = 0.027824  (VALID iff max|.| <= 0.25)
+  STOP iff |Shat| > 0.50 : fires = false | FC VALID = true
+  REPORTED (history, NOT a STOP; A2.1 reason 1): d_0 (legacy quantity |d_1| under the OLD reading) = +1.734179 %/q
+  history d_{-8}..d_0 (REPORTED, 9 values): mean=0.037106 sd=1.173053 :   +0.6987  -0.0313  -1.9010  -1.1830  +1.0466  +0.6003  -0.9696  +0.3390  +1.7342
+  legacy |d_1| (the pre-Amendment-2 STOP quantity, |100*log(YEN_1/YEN_0) - n|) = 0.955644 %/q -- REPORTED ONLY, no longer a STOP
+
+  PC-A (synthetic step, arithmetic only): delta = +/- 2*b = +/- 1.00
+    delta=+1.00 : Delta(Shat) = +1.0000000000 (want +1.00) : true
+    delta=-1.00 : Delta(Shat) = -1.0000000000 (want -1.00) : true
+
+  PC-M (model-propagated seam, TWIN_RES_CARRY=none):
+    Shat = -1.029051 (STOP fires = true) | FC(2)=-0.466225 FC(3)=0.276617 (VALID = false)
+    PC-M must read NOT-PASS: true
 
 ================================================================================
 T0(3) PE increments of C1b, C1c, C1a -- ALGEBRA transcribed from SPEC_NL6-C.md, NOT computed here (the
@@ -40,33 +46,39 @@ spec's own words: "used only to choose what Tier 0 measures ... not outcome pred
     R36 zeroes AU_TB_GAP itself, by fiat) gives a second-order launch difference from the old law of
     approx 0.004 pp -- both DISCLOSED launch increments, not steady-state PE algebra.
   C1c [PE] (sec2 "C1c no-shock"): "each 0.01 %/q of epsilon gives about +0.6 pp of permanent NFA gap."
+    [superseded in part, AMENDMENT 2 sec A2.2, R110]: EPSILON DOES NOT DECAY (yen_tail_probe_report.txt,
+    measured over the FULL T=400 no-shock horizon, not just Q161-200): 0.0129 (Q41-80), 0.0223 (Q101-140),
+    0.0261 (Q161-200, THIS item's own window), 0.0290 (Q241-280), 0.0318 (Q361-400). The spec's own
+    0.6pp-per-0.01-of-epsilon pricing is right for the TAIL but OMITTED the launch momentum, which now
+    carries the PEAK (A2.2's own finding) -- G(accounting) is predicted Q8 in [1.6,2.6], peak in [1.8,3.0]
+    within Q12-Q40, Q200 in [1.0,2.0] pp, and the Q200 gap is NOT closed (a T=400 arm REPORTS Q400).
     Item 1 above MEASURED epsilon on TODAY's model (AU_YEN's identity is UNCHANGED by C1c -- C1c only adds
     a NEW read of AU_YEN(-1)/AU_YEN inside AU_NFA_GDP's dilution law, it does not touch AU_YEN's own
-    determination) at 0.026130 %/q. Printed for the record, naive linear scaling only, NOT a prediction of
-    what C1c's own compiled dilution law will show (the PE line is steady-state algebra; this epsilon is a
-    Q161-200 window average, and the two need not coincide if AU_YEN's growth deviation is not constant
-    over that window -- check the min/max spread printed in item 1 before treating them as the same number):
-    0.026130/0.01 * 0.6 = 1.5678 pp.
+    determination) at 0.026133 %/q over Q161-200. Printed for the record, naive linear scaling only, NOT a
+    prediction of what C1c's own compiled dilution law will show (the PE line is steady-state algebra; this
+    epsilon is a single-window average, and the rising series above shows it is not even constant across
+    windows): 0.026133/0.01 * 0.6 = 1.5680 pp (the NAIVE, now-superseded scaling; nl6_c1c_controls.m measures
+    G(t) properly, post-build, against the exact accounting law of A2.2).
 
 ================================================================================
 T0(4) six-arm paths of Delta(log YEN) and 100*au_phi_fo*(AU_GOS_M/AU_YEN) (mining-profit-share x foreign-owned
 share, the C1a dividend-outflow object), SIX ARMS = the default four (eps_c/i/g/s) + eps_tp + eps_pQ_nm.
 ARMS (6):
-  ARMDEF | eps_c        | kind=res   | size=0.019282719 | exo={res_AU_HH_COR}
+  ARMDEF | eps_c        | kind=res   | size=0.019285139 | exo={res_AU_HH_COR}
   ARMDEF | eps_i        | kind=res   | size=0.25 | exo={res_AU_I_GAP,res_bs_i_gap}
-  ARMDEF | eps_g        | kind=res   | size=0.043732328 | exo={res_AU_G}
+  ARMDEF | eps_g        | kind=res   | size=0.043728914 | exo={res_AU_G}
   ARMDEF | eps_s        | kind=res   | size=-9.4164784 | exo={res_AU_S_GAP,res_bs_s_gap}
   ARMDEF | eps_tp       | kind=res   | size=0.25 | exo={res_AU_TP}
   ARMDEF | eps_pQ_nm    | kind=res   | size=0.01 | exo={res_AU_PQ_NM}
 
 row format: ARM | Delta log(YEN) % (Q1/Q4/Q20/Q100/Q200) | Delta [100*phi_fo*GOS_M/YEN] pp (same quarters)
-  BASELINE 100*phi_fo*GOS_M/YEN at Q1/Q4/Q20/Q100/Q200 =    +7.2716   +7.5143   +7.6032   +7.1062   +6.8892
-  eps_c        | dlogYEN%  +0.7694  +0.5781  -0.1014  -0.0039  -0.0004 | d[div.share]pp  -0.0557  -0.0439  +0.0074  +0.0003  +0.0000
-  eps_i        | dlogYEN%  -0.0071  -0.3280  -0.1878  -0.0116  -0.0015 | d[div.share]pp  +0.0005  -0.0217  +0.0347  +0.0008  +0.0001
-  eps_g        | dlogYEN%  +0.9224  +0.9025  +0.0448  -0.0225  -0.0025 | d[div.share]pp  -0.0668  -0.0679  -0.0046  +0.0016  +0.0002
-  eps_s        | dlogYEN%  -0.5697  -1.6648  +0.6205  -0.0060  -0.0001 | d[div.share]pp  -0.8568  -0.2485  +0.0677  -0.0004  -0.0000
-  eps_tp       | dlogYEN%  +0.0092  -0.1854  -0.1358  -0.0255  -0.0019 | d[div.share]pp  -0.0008  +0.0147  +0.0120  +0.0021  +0.0001
-  eps_pQ_nm    | dlogYEN%  +0.2924  +0.3929  +0.0114  -0.0013  -0.0000 | d[div.share]pp  -0.0240  -0.0070  +0.0120  +0.0001  +0.0000
+  BASELINE 100*phi_fo*GOS_M/YEN at Q1/Q4/Q20/Q100/Q200 =    +7.2722   +7.5157   +7.6013   +7.1072   +6.8895
+  eps_c        | dlogYEN%  +0.7694  +0.5788  -0.1030  -0.0039  -0.0004 | d[div.share]pp  -0.0557  -0.0438  +0.0076  +0.0003  +0.0000
+  eps_i        | dlogYEN%  -0.0071  -0.3280  -0.1882  -0.0116  -0.0015 | d[div.share]pp  +0.0005  -0.0217  +0.0345  +0.0008  +0.0001
+  eps_g        | dlogYEN%  +0.9224  +0.9035  +0.0413  -0.0224  -0.0025 | d[div.share]pp  -0.0668  -0.0680  -0.0045  +0.0016  +0.0002
+  eps_s        | dlogYEN%  -0.5698  -1.6650  +0.6284  -0.0061  -0.0001 | d[div.share]pp  -0.8569  -0.2480  +0.0672  -0.0005  -0.0000
+  eps_tp       | dlogYEN%  +0.0092  -0.1854  -0.1367  -0.0255  -0.0019 | d[div.share]pp  -0.0008  +0.0148  +0.0118  +0.0021  +0.0001
+  eps_pQ_nm    | dlogYEN%  +0.2924  +0.3932  +0.0101  -0.0013  -0.0000 | d[div.share]pp  -0.0240  -0.0070  +0.0121  +0.0001  +0.0000
   NOTE: AU_YEN is endogenous (identities/model.inc's own nominal-GDP identity -- see the header note), and
   none of these six arms perturbs the AU_YEN column of innov0 directly, so any dlogYEN% printed above comes
   ENTIRELY through the compiled identity's own inputs (nominal expenditure components, prices, AU_YER)

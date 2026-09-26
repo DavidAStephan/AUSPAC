@@ -1,0 +1,76 @@
+nl6_c1c_controls | 2026-09-27 07:34:19 | R0 | T=200 | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+
+CONTROL C-NL6-4 (block-side, blocks/financial.mod, code lines only, sec6.1 restated):
+  'AU_SHE_X*(1 - exp(AU_X_GAP))' occurs 1 x (expect 1, C1b's own share)
+  'AU_YEN(-1)/AU_YEN' occurs 2 x (expect 2, C1c's own share)
+  'AU_NFA_GDP(-1)*au_theta_nfa' occurs 0 x (expect 0, C1c REPLACED this term)
+  C-NL6-4 (block-side): true
+
+CONTROL C-NL6-4 (joint-side, whitespace-stripped, POST-build):
+  consumption_joint.mod        AU_YEN(-1)/AU_YEN = 0 x (printed only) | AU_NFA_GDP(-1)*au_theta_nfa = 0 x (expect 0)
+  consumption_joint_pf.mod     AU_YEN(-1)/AU_YEN = 0 x (printed only) | AU_NFA_GDP(-1)*au_theta_nfa = 0 x (expect 0)
+  consumption_joint_mce.mod    AU_YEN(-1)/AU_YEN = 0 x (printed only) | AU_NFA_GDP(-1)*au_theta_nfa = 0 x (expect 0)
+  C-NL6-4 (joint-side, theta term gone): true
+
+CONTROL C-NL6-8 (static text scan of CODE lines, blocks/financial.m; the real test is a cold-dbase PILOT):
+  dbase.AU_YEN     : in code = false (must be false) | anywhere incl. comments = true (REPORTED)
+  dbase.AU_SHE_X   : in code = false (must be false) | anywhere incl. comments = false (REPORTED)
+  dbase.AU_SHE_M   : in code = false (must be false) | anywhere incl. comments = false (REPORTED)
+  dbase.AU_GOS_M   : in code = false (must be false) | anywhere incl. comments = false (REPORTED)
+  C-NL6-8 NEGATIVE CONTROL (a synthetic code read appended) is found : true (must be true)
+  C-NL6-8 (static scan): true
+
+consumption_joint.mod d1e48da3e91a8ed9afbddb0ce828f8d25f05a057 -- must differ from the record's pre-row sha (SPEC_NL6-C.md sec2: mod_sha1
+changes for C1b and C1c, not for C2).
+
+CONTROL C-NL6-1 (joint, re-checked):
+  au_nfa_rho0 = 0.9817455000 | h7_ero (recomputed) = 0.9817455000 | |diff| = 0.000e+00 (tol 1e-12)
+  theta_prime_ss = 0.0132139  (0 < . < au_theta_nfa=0.0250000) : true
+  au_g_y = 0.5526175089 | twin_bgp_rate() = 0.5526175089 | |diff| = 0.000e+00 (tol 1e-12)
+  au_pi_ss = 0.6250000000 (READ, never typed; C-NL6-1's "before any use" is worded per A2.4: the compiled
+  value equals production's, not a strict ordering claim -- financial.m:444 is a text-match list, not a read)
+  C-NL6-1: true
+
+CONTROL C-NL6-2 (joint): au_pi_ss = 0.6250000000 | au_piss_au = 0.6250000000 | true
+
+CONTROL C-NL6-3 (the dilution ratio term is alive on history): std[YEN(-1)/YEN - exp(-n/100)] = 1.596410e-02 (wall 1e-4) : true
+
+CONTROL C-NL6-5 (compiled SS root, DISCLOSED best-effort numerical method -- see header comment):
+  evaluation point: Q100 of the R0 no-shock projection (a REAL point, not an abstract fixed point)
+  measured coefficient on AU_NFA_GDP(-1) = 0.9750789704 | au_nfa_rho0 = 0.9817455000 | |diff| = 6.667e-03 (tol 1e-4) : false
+  C-NL6-5 MISS under THIS script's own construction -- REPORTED, not asserted fatally (best-effort,
+  disclosed method; the principal's own analytic re-derivation via M_.lead_lag_incidence is authoritative).
+
+CONTROL C-NL6-6 (three residuals identically zero, forward projection, R0 ONLY):
+  max|res_AU_TB_GAP| over Q1-Q200 = 0.000e+00 (must be exactly 0)
+  max|res_AU_INC_OUT_GAP| over Q1-Q200 = 0.000e+00 (must be exactly 0)
+  max|res_AU_NFA_GDP| over Q1-Q200 = 0.000e+00 (must be exactly 0)
+  C-NL6-6 (R0): true -- "all regimes" (HY/MCE) is the phase battery's own job, NOT tested here
+
+CONTROL C-NL6-7 (NFA_BAR LR row, one representative arm eps_s = res_AU_S_GAP; C-37c inherited):
+  LR (Q200, shock minus baseline) of AU_NFA_BAR = +0.000000 (must be exactly 0) : true
+  C-37c (history NFA gap == 0, financial.m's own assertion): UNTOUCHED by this row, INHERITED here,
+  not independently re-derived (its own law and inputs, NFA_BAR's recursion, are not edited by C1c).
+  C-NL6-7: true
+
+Shat_post (A2.1, via nl6_seam_stat.m, the SINGLE SOURCE nl6_t0.m also calls):
+  Shat_post = 0.016581 | FC(2)=0.062816 FC(3)=0.028294 | STOP fires = false | FC VALID = true
+  Shat_T0 (read from nl6_t0.txt) = 0.019146 | |Shat_post - Shat_T0| = 0.002565 (prediction: <= 0.02, [I], disclosure only)
+
+A2.2 G(t) ACCOUNTING (self-contained, T=200 run):
+  G(Q8) = +2.0517 pp | peak = +2.8721 pp at Q32 (within Q12-Q40) | G(Q100) = +2.3649 pp | G(Q200) = +3.6208 pp
+  Predicted (A2.2, disclosure only): Q8 in [1.6,2.6]; peak in [1.8,3.0] within Q12-Q40; Q200 in [1.0,2.0]
+
+GE DELTAS (T=200, no-shock, vs nl_snap_NL6C1cpre.mat -- A2.2):
+  max|Delta YER|     = 0.028102 % at Q11
+  max|Delta U_GAP|   = 0.017069 pp at Q14
+  max|Delta NFA|     = +2.910849 pp at Q200 (peak Q8-Q20) | at Q200 = +2.910849 pp
+  max|Delta S_GAP|   = 0.242515 % at Q200
+  max|Delta NFA_BAR| = 0.000000e+00 pp at Q1 (CONTROL: must be EXACTLY 0)
+  ΔNFA/G(Q200) ratio (GE vs accounting, MEASURED not predicted) = 0.8039
+  ΔNFA_BAR ≡ 0 control: true
+
+T=400 NO-SHOCK ARM (A2.2, accounting G(Q400) only -- no pre-build reference exists at T=400):
+  G(Q400) = +4.8656 pp (REPORTED; SPEC_NL6-C.md sec2's own "Q200 gap NOT closed" finding, A2.2)
+
+NL6 C1c CONTROLS: DONE

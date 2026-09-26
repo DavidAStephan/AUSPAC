@@ -1,0 +1,157 @@
+diff --git a/dd_twin/aux/coverage_map_pin.txt b/dd_twin/aux/coverage_map_pin.txt
+index 5198e54f..9b9fe959 100644
+--- a/dd_twin/aux/coverage_map_pin.txt
++++ b/dd_twin/aux/coverage_map_pin.txt
+@@ -786,8 +786,8 @@ pv_i_uip | AU_I10Y_GAP | SUBST | au_pac.mod:2864, the belief-VAR present value o
+ ln_YEN | AU_YEN | DDFORM | au_pac.mod:2908 ln_YEN = ln_Q + pQ_level/100, nominal GDP. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: nominal GDP(E) as the SUM of price x volume over the expenditure components, exact every period (production's is a log sum at a CPI-spine deflator, and first-order).
+ tbn_gdp | AU_TBN_GDP | DDFORM | au_pac.mod:2923. ⭐ BUILT 2026-09-22 (Phase F; was ABSENT/DEFERRED): 100*(AU_SHE_X - AU_SHE_M), the EXACT nominal trade balance as a percent of nominal GDP from the M2 shares -- production's is the first-order share-weighted log form of the same ratio. A SINK.
+ tb_gap | AU_TB_GAP | PARTIAL | au_pac.mod:2934. ⭐ BUILT by dd-form ROW N2.1 (2026-09-19, register §1.-472); this row read ABSENT/DEFERRED until 2026-09-21 (§1.-507). ROW NL6-C1b (2026-09-26, SPEC_NL6-C.md, the NL1-A1 precedent): AU_TB_GAP moved off the linear form onto the EXACT target-relative form 100*(SHE_X*(1-exp(x_gap)) - SHE_M*(1-exp(m_gap))) + 100*w_x_res*SHE_X*exp(x_gap)*(1-exp(pcom_bar-pcom_level)), which linearises to the form below at zero gaps (SHE_X=w_x, SHE_M=w_m); relation STAYS PARTIAL, unaffected by this row -- the leg named below is untouched. [superseded, ROW NL6-C1b: the compiled equation is no longer this form] Same form and weights: 100*(-w_x*x_gap + w_m*m_gap) + w_x_res*w_x*pcom_gap. ⛔ PARTIAL, leg named: production splits the import gap w_m_ne*m_ne_gap + w_m_e*m_e_gap; the twin reads the COMPOSITE AU_M_O - log(AU_M), because it has no energy-import VOLUME (the m_e rows below, DATA).
+-inc_out_gap | AU_INC_OUT_GAP | PORT | au_pac.mod:2936. ⭐ BUILT by dd-form ROW N2.1 (§1.-472); ABSENT/DEFERRED until 2026-09-21 (§1.-507). phi_fo*w_qn_m*(pcom_level + 100*q_m_gap) - chi_nfa_i*((i_ss+tp_ss)/100)*nfa_gdp(-1): the twin's 100*(AU_PCOM_L - au_pcom_norm) IS production's percent pcom_level, the *100 bridge visible; coefficients READ.
+-nfa_gdp | AU_NFA_GDP | PORT | au_pac.mod:2938. ⭐ BUILT by dd-form ROW N2.1 (§1.-472); ABSENT/DEFERRED until 2026-09-21 (§1.-507). The NIIP/GDP stock law: own lag, the theta_nfa stock-EC (production's nfa_gdp_ss is 0, so -theta_nfa*nfa_gdp(-1) is the same term), tb_gap - inc_out_gap, and the revaluation leg on the change in the FX gap (AU_S_GAP is percent, as production's 100*s_gap). kappa_nfa = 0 is untouched (CLAUDE.md closed item).
++inc_out_gap | AU_INC_OUT_GAP | PORT | au_pac.mod:2936. ⭐ BUILT by dd-form ROW N2.1 (§1.-472); ABSENT/DEFERRED until 2026-09-21 (§1.-507). ROW NL6-C1c (2026-09-26, SPEC_NL6-C.md): the interest leg gains *AU_YEN(-1)/AU_YEN (the dilution ratio); relation STAYS PORT, coefficients still READ. phi_fo*w_qn_m*(pcom_level + 100*q_m_gap) - chi_nfa_i*((i_ss+tp_ss)/100)*nfa_gdp(-1): the twin's 100*(AU_PCOM_L - au_pcom_norm) IS production's percent pcom_level, the *100 bridge visible; coefficients READ.
++nfa_gdp | AU_NFA_GDP | PORT | au_pac.mod:2938. ⭐ BUILT by dd-form ROW N2.1 (§1.-472); ABSENT/DEFERRED until 2026-09-21 (§1.-507). ROW NL6-C1c (2026-09-26, SPEC_NL6-C.md): the own-lag term moves off the CONSTANT theta_nfa-EC onto an EXACT AU_YEN(-1)/AU_YEN dilution with an INDEXED theta' (R101(b)); the compiled SS root is UNCHANGED (C-NL6-5). [superseded, ROW NL6-C1c: the equation below is no longer the compiled form] The NIIP/GDP stock law: own lag, the theta_nfa stock-EC (production's nfa_gdp_ss is 0, so -theta_nfa*nfa_gdp(-1) is the same term), tb_gap - inc_out_gap, and the revaluation leg on the change in the FX gap (AU_S_GAP is percent, as production's 100*s_gap). kappa_nfa = 0 is untouched (CLAUDE.md closed item).
+ ca_gap | AU_CA_GAP | PORT | au_pac.mod:2945. ⭐ BUILT 2026-09-22 (Phase F; was ABSENT/DEFERRED): AU_TB_GAP - AU_INC_OUT_GAP, both built by N2.1. A SINK; residual-free; history by its own law (zero: both inputs are zero on history by ruling R36).
+ gni_gap | AU_GNI_GAP | PORT | au_pac.mod:2948. ⭐ BUILT 2026-09-22 (Phase F; was ABSENT/DEFERRED): 100*AU_Y_GAP + w_x_res*w_x*100*(AU_PCOM_L - au_pcom_norm) - AU_INC_OUT_GAP; the *100 bridge on the FRACTION-class output gap is visible. A SINK; residual-free.
+ dln_wdr |  | ABSENT | DESIGN: [R78 2026-09-22, was DEFERRED] the twin holds world demand as the exogenous LEVEL AU_WDR_L and the shock battery perturbs it directly (eps_wdr, a permanent level shift); a law on two shocks would be a second copy of an exogenous series. au_pac.mod:2956 dln_wdr = g_world + eps_wdr + eps_gprod, world-demand growth as a law on two shocks. The twin carries AU_WDR_L as OBSERVED DATA with no law (a varexo), which is why Check C's S2 refused the M6 STAGE 1 row that mapped this equation to it (the comment block above: an object the twin HAS is not an equation the twin REPRODUCES). Constructible as a two-line random walk with drift AU_G_WORLD/100 on a residual -- but that would make AU_WDR_L ENDOGENOUS, changing how the shock battery applies eps_wdr (today it perturbs the exogenous series) and how AU_WDR_DD/AU_WDR_CAP (both PORT) are seeded: a design change to the exports block's forcing, its own prereg, not an adjudication.
+diff --git a/dd_twin/blocks/financial.m b/dd_twin/blocks/financial.m
+index 2195bf40..9dcd09eb 100644
+--- a/dd_twin/blocks/financial.m
++++ b/dd_twin/blocks/financial.m
+@@ -895,6 +895,37 @@
+         pval('au_s_nfa'), pval('au_nfa_reval'), char(rangeS37(1)), char(rangeS37(end)), char(rangeOLS(1)), char(rangeOLS(end)));
+ h7_win = sprintf('%s..%s', char(dbase.dates(h0)), char(dbase.dates(h1)));
+ 
++% ==================================================================================================
++% ROW NL6-C1c (SPEC_NL6-C.md sec1 C1c; Amendment 2 sec A2.4): exact nominal-GDP dilution, theta' DERIVED.
++% au_pi_ss is set HERE TOO -- an INTENTIONAL EARLIER DUPLICATE (sec6.3(iii)): the .mod's OLS-style
++% regressor text (AU_PI_M(-1) - au_pi_ss, financial.mod:449/:562) may parse before financial.m:1041's own
++% canonical read; both set the SAME value (pprod('pi_ss_au')), so the first reader never sees a
++% placeholder. financial.m:1041 is KEPT, not removed (A2.4's own instruction).
++% ⛔ C-NL6-8 (cold-dbase pilot): nothing below reads dbase.AU_YEN / .AU_SHE_X / .AU_SHE_M / .AU_GOS_M
++% HISTORY -- build_sector_layer builds those AFTER the blocks compile.
++set_param_value('au_pi_ss', pprod('pi_ss_au'));
++assert(abs(pval('au_pi_ss') - pprod('pi_ss_au')) < 1e-12, ...
++    'financial ROW NL6-C1c (C-NL6-1): au_pi_ss did not land from pprod(''pi_ss_au'')');
++set_param_value('au_g_y', twin_bgp_rate());
++assert(abs(pval('au_g_y') - twin_bgp_rate()) < 1e-15, 'financial ROW NL6-C1c (C-NL6-1): au_g_y ~= twin_bgp_rate() to 1e-15');
++% h7_ero (ABOVE, financial.m:812) is production's OLD NFA root, rho0 = 1-theta_nfa+chi_nfa_i*(i_ss+tp_ss)/100
++% -- UNCHANGED by this row (C-NL6-5: the compiled SS root stays exactly this value, for ANY PITAR_DEV;
++% verified post-build in nl6_c1c_controls.m, not here).
++set_param_value('au_nfa_rho0', h7_ero);
++assert(abs(pval('au_nfa_rho0') - h7_ero) < 1e-15, 'financial ROW NL6-C1c (C-NL6-1): au_nfa_rho0 ~= h7_ero to 1e-15');
++c1c_carry = 1 + pval('au_chi_nfa_i')*((pval('au_i_ss') + pval('au_tp_ss'))/100);   % dilution*interest-carry constant
++set_param_value('au_nfa_carry', c1c_carry);
++assert(pval('au_nfa_carry') == c1c_carry, 'financial ROW NL6-C1c (C-NL6-1): au_nfa_carry did not land');
++c1c_Dbar = exp(-(pval('au_g_y') + pval('au_pi_ss'))/100);   % at PITAR_DEV = 0 (SPEC_NL6-C.md sec0)
++c1c_theta_prime = pval('au_nfa_carry')*c1c_Dbar - pval('au_nfa_rho0');
++assert(c1c_theta_prime > 0 && c1c_theta_prime < pval('au_theta_nfa'), ...
++    'financial ROW NL6-C1c (C-NL6-1): theta_prime_ss %.7f is not inside (0, au_theta_nfa=%.7f)', ...
++    c1c_theta_prime, pval('au_theta_nfa'));
++c1c_halflife = log(0.5) / log(pval('au_nfa_rho0'));
++fprintf('financial ROW NL6-C1c: theta_prime_ss = %.7f (au_theta_nfa = %.7f) ; root stays au_nfa_rho0 = %.7f (half-life %.2f q)\n', ...
++        c1c_theta_prime, pval('au_theta_nfa'), pval('au_nfa_rho0'), c1c_halflife);
++
++
+ % ---- ⭐ M6 STAGE 7 STEP I: the two CORPORATE CREDIT SPREADS (au_pac.mod:2845, :2848) --------
+ % ⛔ BOTH ARE SINKS AND THAT IS WHY THEY ARE HERE. Measured before building (trap 25): nothing
+ % in the twin reads either, so this step cannot move one of the 136 equivalence legs -- it buys
+@@ -1581,6 +1612,14 @@
+ fprintf(fid_fc, '  J''s founding case) and AU_USTP_GAP identically zero by its own pin. ⇒ tp is a\n');
+ fprintf(fid_fc, '  channel ONLY A SHOCK CAN OPEN, the AU_USTP_GAP/pibar_us idiom, and its history is\n');
+ fprintf(fid_fc, '  legitimately zero. My first control demanded non-zero and rightly aborted.\n');
++fprintf(fid_fc, '\n=== ROW NL6-C1c: exact nominal-GDP dilution, theta'' derived (SPEC_NL6-C.md sec1 C1c) ===\n');
++fprintf(fid_fc, '  %-16s = %+.16g   <- derived, twin_bgp_rate() (R69 single source, the D1 precedent)\n', 'au_g_y', pval('au_g_y'));
++fprintf(fid_fc, '  %-16s = %+.16g   <- derived, = h7_ero (C-NL6-1; production''s OLD NFA root, UNCHANGED)\n', 'au_nfa_rho0', pval('au_nfa_rho0'));
++fprintf(fid_fc, '  %-16s = %+.16g   <- derived, 1 + au_chi_nfa_i*(au_i_ss+au_tp_ss)/100\n', 'au_nfa_carry', pval('au_nfa_carry'));
++fprintf(fid_fc, '  theta_prime_ss (DERIVED, at PITAR_DEV=0, not itself a parameter) = %.7f ; half-life at au_nfa_rho0 = %.2f q\n', c1c_theta_prime, c1c_halflife);
++fprintf(fid_fc, '⭐ CONTROL C-NL6-1 asserted above (not merely printed): au_pi_ss set here too (an intentional\n');
++fprintf(fid_fc, '  earlier duplicate of financial.m:1041, the SAME value); au_g_y == twin_bgp_rate(); au_nfa_rho0\n');
++fprintf(fid_fc, '  == h7_ero; 0 < theta_prime_ss < au_theta_nfa.\n');
+ fprintf(fid_fc, '\nFINANCIAL BLOCK: PORTED\n');
+ fclose(fid_fc);
+ 
+diff --git a/dd_twin/blocks/financial.mod b/dd_twin/blocks/financial.mod
+index b9733aa4..55960d63 100644
+--- a/dd_twin/blocks/financial.mod
++++ b/dd_twin/blocks/financial.mod
+@@ -236,6 +236,13 @@ AU_SHE_X               // ROW NL6-C1b: nominal export share of GDP -- varexo HER
+                        // inside financial.mod itself (SPEC_NL6-C.md sec6.4/C-NL6-8)
+ AU_SHE_M               // ROW NL6-C1b: nominal import share of GDP -- ditto (identities/model.inc's own
+                        // AU_SHE_M=AU_EN_M/AU_YEN)
++AU_YEN                 // ROW NL6-C1c: nominal GDP level -- varexo HERE only because financial.mod's OWN
++                       // equations never define it; identities/model.inc's own AU_YEN identity makes it
++                       // ENDOGENOUS at the joint-model level regardless of this declaration -- the SAME
++                       // block-local-fiction class as AU_SHE_X/AU_SHE_M above (C1b's own precedent)
++AU_PITAR_DEV           // ROW NL6-C1c: the inflation target's deviation, %/q -- fiscal.mod:123's own
++                       // varexo, IDENTICALLY ZERO in history and on every baseline (fiscal.m:299-303);
++                       // GENUINELY exogenous at the joint level (never an equation's LHS), unlike AU_YEN
+ res_AU_TB_GAP
+ res_AU_INC_OUT_GAP
+ res_AU_NFA_GDP
+@@ -303,6 +310,10 @@ au_i_ss au_tp_ss au_pcom_norm
+ au_s_nfa au_nfa_reval au_w_x au_w_x_res   // ROW NL6-C1b: au_w_m REMOVED here -- no equation in this file
+                                           // reads it any more (the old TB_GAP law, just replaced); supply.mod
+                                           // keeps its own independent copy (CALIBRATED 0.23), untouched
++au_g_y au_nfa_rho0 au_nfa_carry   // ROW NL6-C1c: au_g_y = twin_bgp_rate() (R69 single source, the
++                                  // au_g_y multi-block pattern -- fiscal.mod/mining.mod carry their own);
++                                  // au_nfa_rho0/au_nfa_carry are NEW, checked as substrings against
++                                  // twin_model_object.json in both directions at apply time (G18/Check D)
+ // ---- M6 STAGE 7 STEP I. READ from model_object.json by financial.m, asserted to 1e-12.
+ au_rho_lb au_kappa_lev_lb au_rho_bbb au_kappa_lev_bbb
+ ;
+@@ -320,6 +331,9 @@ au_theta_feer = 0.0; au_rho_wdrcap = 0.90;   // ROW N4.2: cold-build placeholder
+ // LADDER ROW 3.7 placeholders -- financial.m overwrites every one from the compiled model.
+ au_s_nfa = 0.0001899; au_nfa_reval = 0.45; au_w_x = 0.25; au_w_x_res = 0.515788;   // ROW NL6-C1b: au_w_m
+   // placeholder REMOVED here (declaration removed above)
++au_g_y = 0.75; au_nfa_rho0 = 0.98; au_nfa_carry = 1.0;   // ROW NL6-C1c: cold-build placeholders (the
++  // fiscal.mod:281 precedent for 0.75), SET in financial.m from twin_bgp_rate() / h7_ero / the
++  // dilution*interest-carry constant, and ASSERTED there (C-NL6-1)
+ 
+ // M6 STAGE 7 STEP I placeholders — financial.m overwrites all four from the compiled model.
+ au_rho_lb = 0.7997; au_kappa_lev_lb = 0.0115; au_rho_bbb = 0.7611; au_kappa_lev_bbb = 0.0191;
+@@ -863,6 +877,9 @@ model;
+   // directly would inject a constant of order 100*3.98 into the NFA trend. ⇒ x100 for the class
+   // AND the au_pcom_norm DECLARED NORMALISATION for the level, exactly as STEP E's rev_res_gap.
+   // ⭑ The (i_ss + tp_ss)/100 factor is PRODUCTION'S OWN visible bridge, ported unchanged.
++  // ⭐ ROW NL6-C1c (2026-09-26, SPEC_NL6-C.md sec1 C1c): this AU_NFA_BAR law above STAYS AS WRITTEN --
++  // it already carries the constant-theta convention on the trend. The dilution law two equations down
++  // (AU_NFA_GDP) gains the INDEXED theta', built on the SAME expression as AU_W_G_GAP (consumption_joint.mod).
+   [name='AU_NFA_BAR']
+   AU_NFA_BAR = (1 - au_theta_nfa + au_chi_nfa_i*((au_i_ss + au_tp_ss)/100))*AU_NFA_BAR(-1)
+              - au_phi_fo*au_wqn_m*100*(AU_PCOM_BAR - au_pcom_norm);
+@@ -871,7 +888,10 @@ model;
+   // SPEC_NL6-C.md): AU_TB_GAP's bridge description two paragraphs down described the OLD LINEAR form
+   // (-au_w_x*AU_X_GAP + au_w_m*(...)) + au_w_x_res*au_w_x*100*(AU_PCOM_L - AU_PCOM_BAR). See the new
+   // paragraph below for the EXACT form that replaces it. AU_INC_OUT_GAP and AU_NFA_GDP two equations down
+-  // are UNCHANGED by this row and this header still describes them.]: PRODUCTION'S NFA BLOCK, au_pac.mod:2934-2938, the stock
++  // are UNCHANGED by this row and this header still describes them. [superseded, ROW NL6-C1c (2026-09-26,
++  // SPEC_NL6-C.md sec1 C1c): AU_INC_OUT_GAP and AU_NFA_GDP two equations down ARE CHANGED by THIS row --
++  // the INC_OUT interest leg gains the AU_YEN(-1)/AU_YEN dilution ratio and AU_NFA_GDP's own law is
++  // REPLACED. See the new paragraph after this header for the exact dilution law.]]: PRODUCTION'S NFA BLOCK, au_pac.mod:2934-2938, the stock
+   // the FEER leg of AU_S_GAP reads. Every bridge visible:
+   //   x_gap, m_gap, q_m_gap FRACTION both sides. AU_X_GAP = AU_X_O - log(AU_X) is production's ln_x_eq - ln_x_level;
+   //   the twin's ONE import equation's gap AU_M_O - log(AU_M) stands for production's w_m_ne*m_ne_gap +
+@@ -880,6 +900,8 @@ model;
+   //   s_gap FRACTION in production, AU_S_GAP PERCENT here: production's 100*(s_gap - s_gap(-1)) IS
+   //   AU_S_GAP - AU_S_GAP(-1), so no bridge is left to write on the revaluation term.
+   //   nfa_gdp_ss = 0 (asserted), so production's -theta_nfa*(nfa_gdp(-1) - nfa_gdp_ss) is -au_theta_nfa*AU_NFA_GDP(-1).
++  //   [superseded, ROW NL6-C1c (2026-09-26, SPEC_NL6-C.md sec1 C1c): AU_NFA_GDP's own-lag coefficient is
++  //   REPLACED by the indexed theta' dilution law two paragraphs below -- see the new [H5] paragraph.]
+   // One residual per law (production has none): the histories are the gap-zero construction of ruling R36, so each
+   // residual is solved by calibrateresiduals on history and is zero on every forward path.
+   //
+@@ -911,11 +933,12 @@ model;
+ 
+   [name='AU_INC_OUT_GAP']
+   AU_INC_OUT_GAP = au_phi_fo*au_wqn_m*(100*(AU_PCOM_L - au_pcom_norm) + 100*AU_QM_GAP)
+-                 - au_chi_nfa_i*((au_i_ss + au_tp_ss)/100)*AU_NFA_GDP(-1)
++                 - au_chi_nfa_i*((au_i_ss + au_tp_ss)/100)*AU_NFA_GDP(-1)*AU_YEN(-1)/AU_YEN   // ROW NL6-C1c: gains the dilution ratio
+                  + res_AU_INC_OUT_GAP;
+ 
+   [name='AU_NFA_GDP']
+-  AU_NFA_GDP = AU_NFA_GDP(-1) - au_theta_nfa*AU_NFA_GDP(-1)
++  AU_NFA_GDP = AU_NFA_GDP(-1)*AU_YEN(-1)/AU_YEN   // ROW NL6-C1c: EXACT nominal-GDP dilution, theta' DERIVED
++             - AU_NFA_GDP(-1)*(au_nfa_carry*exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100) - au_nfa_rho0)
+              + AU_TB_GAP - AU_INC_OUT_GAP
+              + au_nfa_reval*(AU_S_GAP - AU_S_GAP(-1))
+              + res_AU_NFA_GDP;
