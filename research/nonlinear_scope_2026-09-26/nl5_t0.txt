@@ -1,0 +1,247 @@
+nl5_t0 | 2026-09-26 13:30:11 | SPEC_NL5-D.md Tier 0 | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+PARAMS (M_.params of the compiled twin; au_tp_ss from production tp_ss, D1 precedent):
+  rho1=0.1 rho2=0.1 kappa=0.25 a_y=0.05 alpha_bG_y=0.3 w_G_ss=-0.9 w_gc=0.2 w_gi=0.04
+  chi_cit=0.011 chi_roy=0.009 au_pcom_norm=3.98497 g_y=0.552618 pi_ss=0.625 i_ss=1.0491 tp_ss=0.3 D_ss=0.9882928927
+  spec §0 Live-values cross-check: worst |diff| 2.491e-06 on g_y
+
+================================================================================
+T0(a) HISTORY REPLAY (fiscal.m:164-220, the record dbase_updated.mat)
+C2(a/b): window 1993Q2..2025Q4 (spec: 1993Q2..2025Q4)
+C4: SHE_GX(T)-au_she_gx0=0.000e+00 (must be 0 by construction) | REV_new(T)-REV_old(T)=0.000e+00 (<=1e-12) | s_vn0=0.107382 in (0.02,0.40)=true
+C1 OLD-LAW REPLAY vs RECORD (tol 1e-10): B_G 8.674e-18 | TAU_G_GAP 1.128e-17 | W_G_GAP 5.551e-17 | TAU_G_RES 1.561e-17 | W_G_RES 5.551e-17 | TR_H_FISC 6.939e-17
+C1 PASSED.
+
+T0(a) LAUNCH VALUES at t1=2025Q4 and max|Delta W,TAU| vs OLD over [1993Q2..2025Q4]:
+  OLD       | W=+0.057687 TAU=+0.019253 TAU_R=+0.013881 W_R=+0.050345 TR_H=+0.035714 | max|dW|=0.0000e+00 max|dTAU|=0.0000e+00 max|dTR_H|=0.0000e+00
+  D2        | W=+0.058518 TAU=+0.024305 TAU_R=+0.013881 W_R=+0.050345 TR_H=+0.079334 | max|dW|=3.0031e-01 max|dTAU|=5.9690e-02 max|dTR_H|=3.6430e-01
+  D2+D1     | W=+0.071585 TAU=+0.029763 TAU_R=+0.014527 W_R=+0.056486 TR_H=+0.122386 | max|dW|=3.2629e-01 max|dTAU|=6.3743e-02 max|dTR_H|=3.9222e-01
+  D2+D1+D3  | W=+0.075697 TAU=+0.034244 TAU_R=+0.019018 W_R=+0.062192 TR_H=+0.122711 | max|dW|=3.5702e-01 max|dTAU|=7.0656e-02 max|dTR_H|=3.9288e-01
+  (P0's 'record's 24/24 LR3 W_G_GAP PASS' clause is a claim about lr_neutrality_report.txt, NOT independently
+   re-run here -- lr_probe.m was not invoked in this script. See dd_twin/probes/lr_neutrality_report.txt.)
+
+================================================================================
+T0(b) PATH REPLAY (R0 backward, T=200)
+consumption_joint.mod daf44439d95ec6fdb429508837c1a82f92934a80
+ARMS (10, 8 LR3 + 2 REPORT: eps_tot_perm, eps_wdr_perm):
+  ARMDEF | eps_c           | LR3    | kind=res   | size=0.01927975 | exo={res_AU_HH_COR}
+  ARMDEF | eps_i           | LR3    | kind=res   | size=0.25 | exo={res_AU_I_GAP,res_bs_i_gap}
+  ARMDEF | eps_g           | LR3    | kind=res   | size=0.043736517 | exo={res_AU_G}
+  ARMDEF | eps_s           | LR3    | kind=res   | size=-9.4164779 | exo={res_AU_S_GAP,res_bs_s_gap}
+  ARMDEF | eps_pibar_au    | LR3    | kind=res   | size=0.25 | exo={res_AU_PIBAR}
+  ARMDEF | eps_ustar_B     | LR3    | kind=decay | size=-1 | exo={AU_UBAR}
+  ARMDEF | eps_tp          | LR3    | kind=res   | size=0.25 | exo={res_AU_TP}
+  ARMDEF | eps_pQ_nm       | LR3    | kind=res   | size=0.01 | exo={res_AU_PQ_NM}
+  ARMDEF | eps_tot_perm    | REPORT | kind=res   | size=0.1 | exo={res_AU_PCOM_BAR}
+  ARMDEF | eps_wdr_perm    | REPORT | kind=level | size=0.01 | exo={AU_WDR_L}
+
+fwd seed (launch 2025Q4): B_G=-1.010787e-02 TAU_G=1.925344e-02 W_G=5.768665e-02 TAU_G_RES=1.388050e-02 W_G_RES=5.034549e-02 TR_H_FISC=3.571430e-02
+P0 (baseline): forward OLD-law replay vs simulated AU_W_G_GAP, max|diff| = 1.697e-10 (tol 1e-8)
+
+T0(b) LR3 W_G_GAP verdicts, OLD vs NEW (D2+D1+D3) law, deviation from each law's OWN baseline, %GDP:
+row format: ARM | law | tol | dev@H | dev@S | dev@T | verdict
+  eps_c           | OLD (P0 check vs sim: 1.69e-10) | 0.0500 |  +0.0003 |  +0.0002 |  +0.0001 | PASS
+                  | NEW              | 0.0500 |  +0.0049 |  +0.0016 |  +0.0007 | PASS
+  eps_i           | OLD (P0 check vs sim: 1.69e-10) | 0.0500 |  -0.0149 |  -0.0005 |  -0.0000 | PASS
+                  | NEW              | 0.0500 |  -0.0026 |  +0.0030 |  +0.0017 | PASS
+  eps_g           | OLD (P0 check vs sim: 1.41e-10) | 0.0500 |  +0.0092 |  +0.0016 |  +0.0006 | PASS
+                  | NEW              | 0.0500 |  +0.0093 |  +0.0082 |  +0.0041 | PASS
+  eps_s           | OLD (P0 check vs sim: 1.74e-10) | 0.0500 |  -0.0048 |  -0.0009 |  -0.0002 | PASS
+                  | NEW              | 0.0500 |  -0.0053 |  -0.0004 |  -0.0001 | PASS
+  eps_pibar_au    | OLD (P0 check vs sim: 1.77e-10) | 0.0500 |  +0.3066 |  +0.0424 |  +0.0126 | PASS
+                  | NEW              | 0.0500 |  -1.0595 |  -1.3017 |  -1.3529 | FAIL MOVING
+  eps_ustar_B     | OLD (P0 check vs sim: 1.66e-10) | 0.0500 |  +0.0234 |  +0.0085 |  +0.0039 | PASS
+                  | NEW              | 0.0500 |  -0.0461 |  -0.0179 |  -0.0099 | PASS
+  eps_tp          | OLD (P0 check vs sim: 1.70e-10) | 0.0500 |  -0.0063 |  -0.0086 |  -0.0051 | PASS
+                  | NEW              | 0.0500 |  +0.0220 |  -0.0003 |  -0.0018 | PASS
+  eps_pQ_nm       | OLD (P0 check vs sim: 1.71e-10) | 0.0500 |  +0.0004 |  -0.0003 |  -0.0001 | PASS
+                  | NEW              | 0.0500 |  +0.0007 |  -0.0001 |  -0.0000 | PASS
+  eps_tot_perm    | OLD (P0 check vs sim: 1.75e-10) | 0.0500 |  +1.2731 |  +1.4970 |  +1.5493 | FAIL MOVING
+                  | NEW              | 0.0500 |  +3.4472 |  +3.7369 |  +3.8160 | FAIL MOVING
+  eps_wdr_perm    | OLD (P0 check vs sim: 1.69e-10) | 0.0500 |  +0.0391 |  +0.0443 |  +0.0453 | PASS
+                  | NEW              | 0.0500 |  -0.0903 |  -0.0908 |  -0.0910 | FAIL
+
+|Delta SHE_GX(Q200)| on the baseline: |0.298770 - 0.262854| = 0.035916 (STOP if > 0.02)
+
+================================================================================
+T0(c) STOP VERDICT (SPEC_NL5-D.md §1/§4)
+STOP: LR3 W_G_GAP FAIL/MOVING under the new law on: eps_pibar_au; |Delta SHE_GX(Q200)| = 0.035916 > 0.02 -- R104 required before building D2/D1/D3.
+
+================================================================================
+T0(d) C8 -- companion matrix M = [a c; -a A-c], moduli = |eig(M)|
+  positive  (kappa=0.25): a=0.818182 c=0.023939 A=1.001626 | max|eig|=0.9053 (expect ~0.9053, <1)
+  NC-a (kappa=rho2=0)  : a=0.900000 c=0.000000 A=1.001626 | max|eig|=1.0016 (expect ~1.0016, >1)
+  NC-b (kappa=-0.25)   : a=0.818182 c=-0.021515 A=1.001626 | max|eig|=1.0883 (expect ~1.0883, >1)
+  kappa=0 alone (info) : a=0.818182 c=0.001212 A=1.001626 | max|eig|=0.9948 (expect ~0.9948, printed only)
+
+================================================================================
+T0-EXT: R104 LAW-VARIANT MEASUREMENTS (coordinator request, appended -- nothing above this line changed)
+D2v spend leg: -au_she_gx0*(RS_t/RS_T - 1), RS_t = (AU_G_t+AU_IG_t)/AU_YER_t (real/volume shares).
+Unit check: consumption_joint.mod:3153 AU_YER = AU_HH_COR+AU_IB_M+AU_IB_NM+AU_IH+AU_X-AU_M+AU_G+AU_IG+AU_IV_L+... is
+a DIRECT additive identity, so AU_G/AU_IG/AU_YER are the SAME unit ($bn chain-volume) -- read, not assumed.
+RS_T (launch 2025Q4) = 0.268161
+
+T0-EXT(a) HISTORY: launch W/TAU/TR_H and max|Delta| vs OLD over [1993Q2..2025Q4], all variants:
+  OLD        | W=+0.057687 TAU=+0.019253 TR_H=+0.035714 | max|dW|=0.0000e+00 max|dTR_H|=0.0000e+00
+  D2         | W=+0.058518 TAU=+0.024305 TR_H=+0.079334 | max|dW|=3.0031e-01 max|dTR_H|=3.6430e-01
+  D1         | W=+0.066944 TAU=+0.023770 TR_H=+0.072542 | max|dW|=1.4422e-01 max|dTR_H|=7.6243e-02
+  D3         | W=+0.059370 TAU=+0.023171 TR_H=+0.035229 | max|dW|=5.6356e-02 max|dTR_H|=5.0810e-04
+  D2+D1      | W=+0.071585 TAU=+0.029763 TR_H=+0.122386 | max|dW|=3.2629e-01 max|dTR_H|=3.9222e-01
+  D2+D1+D3   | W=+0.075697 TAU=+0.034244 TR_H=+0.122711 | max|dW|=3.5702e-01 max|dTR_H|=3.9288e-01
+  D2v        | W=+0.040807 TAU=+0.019888 TR_H=+0.048042 | max|dW|=2.8686e-01 max|dTR_H|=3.9405e-01
+  D2v+D1     | W=+0.048490 TAU=+0.024040 TR_H=+0.082721 | max|dW|=3.1214e-01 max|dTR_H|=4.2932e-01
+  D2v+D1+D3  | W=+0.052602 TAU=+0.028521 TR_H=+0.083045 | max|dW|=3.4287e-01 max|dTR_H|=4.2941e-01
+  D1+D3      | W=+0.071056 TAU=+0.028251 TR_H=+0.072866 | max|dW|=1.8438e-01 max|dTR_H|=7.6987e-02
+
+T0-EXT(b) PATH REPLAY: per-arm W_G_GAP dev@Q200 (%GDP) and verdict, all variants (LR3 arms, then REPORT arms):
+row format: variant | arm | dev@T | verdict
+  OLD        | eps_c           |  +0.0001 | PASS
+  OLD        | eps_i           |  -0.0000 | PASS
+  OLD        | eps_g           |  +0.0006 | PASS
+  OLD        | eps_s           |  -0.0002 | PASS
+  OLD        | eps_pibar_au    |  +0.0126 | PASS
+  OLD        | eps_ustar_B     |  +0.0039 | PASS
+  OLD        | eps_tp          |  -0.0051 | PASS
+  OLD        | eps_pQ_nm       |  -0.0001 | PASS
+  OLD        | eps_tot_perm    |  +1.5493 | FAIL MOVING (REPORT)
+  OLD        | eps_wdr_perm    |  +0.0453 | PASS (REPORT)
+  OLD        DRIFT: n/a (old law has no launch-zero share anchor)
+  OLD        VERDICT: PASS
+  D2         | eps_c           |  +0.0006 | PASS
+  D2         | eps_i           |  +0.0013 | PASS
+  D2         | eps_g           |  +0.0033 | PASS
+  D2         | eps_s           |  -0.0001 | PASS
+  D2         | eps_pibar_au    |  -1.2598 | FAIL
+  D2         | eps_ustar_B     |  -0.0081 | PASS
+  D2         | eps_tp          |  -0.0022 | PASS
+  D2         | eps_pQ_nm       |  -0.0000 | PASS
+  D2         | eps_tot_perm    |  +3.1785 | FAIL MOVING (REPORT)
+  D2         | eps_wdr_perm    |  -0.0267 | PASS (REPORT)
+  D2         DRIFT: |Delta SHE_GX(Q200)| = 0.035916
+  D2         VERDICT: STOP -- LR3 W_G_GAP FAIL/MOVING on: eps_pibar_au; |Delta SHE_GX(Q200)| = 0.035916 > 0.02
+  D1         | eps_c           |  +0.0001 | PASS
+  D1         | eps_i           |  +0.0001 | PASS
+  D1         | eps_g           |  +0.0010 | PASS
+  D1         | eps_s           |  -0.0002 | PASS
+  D1         | eps_pibar_au    |  +0.0164 | PASS
+  D1         | eps_ustar_B     |  +0.0024 | PASS
+  D1         | eps_tp          |  -0.0049 | PASS
+  D1         | eps_pQ_nm       |  -0.0001 | PASS
+  D1         | eps_tot_perm    |  +1.6242 | FAIL MOVING (REPORT)
+  D1         | eps_wdr_perm    |  +0.0476 | PASS (REPORT)
+  D1         DRIFT: n/a (old law has no launch-zero share anchor)
+  D1         VERDICT: PASS
+  D3         | eps_c           |  +0.0001 | PASS
+  D3         | eps_i           |  +0.0001 | PASS
+  D3         | eps_g           |  +0.0007 | PASS
+  D3         | eps_s           |  -0.0002 | PASS
+  D3         | eps_pibar_au    |  -0.0208 | PASS
+  D3         | eps_ustar_B     |  +0.0045 | PASS
+  D3         | eps_tp          |  -0.0050 | PASS
+  D3         | eps_pQ_nm       |  -0.0001 | PASS
+  D3         | eps_tot_perm    |  +2.0095 | FAIL MOVING (REPORT)
+  D3         | eps_wdr_perm    |  -0.0149 | PASS (REPORT)
+  D3         DRIFT: n/a (old law has no launch-zero share anchor)
+  D3         VERDICT: PASS
+  D2+D1      | eps_c           |  +0.0007 | PASS
+  D2+D1      | eps_i           |  +0.0016 | PASS
+  D2+D1      | eps_g           |  +0.0039 | PASS
+  D2+D1      | eps_s           |  -0.0001 | PASS
+  D2+D1      | eps_pibar_au    |  -1.3180 | FAIL
+  D2+D1      | eps_ustar_B     |  -0.0104 | PASS
+  D2+D1      | eps_tp          |  -0.0018 | PASS
+  D2+D1      | eps_pQ_nm       |  -0.0000 | PASS
+  D2+D1      | eps_tot_perm    |  +3.3332 | FAIL MOVING (REPORT)
+  D2+D1      | eps_wdr_perm    |  -0.0279 | PASS (REPORT)
+  D2+D1      DRIFT: |Delta SHE_GX(Q200)| = 0.035916
+  D2+D1      VERDICT: STOP -- LR3 W_G_GAP FAIL/MOVING on: eps_pibar_au; |Delta SHE_GX(Q200)| = 0.035916 > 0.02
+  D2+D1+D3   | eps_c           |  +0.0007 | PASS
+  D2+D1+D3   | eps_i           |  +0.0017 | PASS
+  D2+D1+D3   | eps_g           |  +0.0041 | PASS
+  D2+D1+D3   | eps_s           |  -0.0001 | PASS
+  D2+D1+D3   | eps_pibar_au    |  -1.3529 | FAIL MOVING
+  D2+D1+D3   | eps_ustar_B     |  -0.0099 | PASS
+  D2+D1+D3   | eps_tp          |  -0.0018 | PASS
+  D2+D1+D3   | eps_pQ_nm       |  -0.0000 | PASS
+  D2+D1+D3   | eps_tot_perm    |  +3.8160 | FAIL MOVING (REPORT)
+  D2+D1+D3   | eps_wdr_perm    |  -0.0910 | FAIL (REPORT)
+  D2+D1+D3   DRIFT: |Delta SHE_GX(Q200)| = 0.035916
+  D2+D1+D3   VERDICT: STOP -- LR3 W_G_GAP FAIL/MOVING on: eps_pibar_au; |Delta SHE_GX(Q200)| = 0.035916 > 0.02
+  D2v        | eps_c           |  +0.0005 | PASS
+  D2v        | eps_i           |  +0.0013 | PASS
+  D2v        | eps_g           |  +0.0032 | PASS
+  D2v        | eps_s           |  -0.0001 | PASS
+  D2v        | eps_pibar_au    |  +0.0174 | PASS
+  D2v        | eps_ustar_B     |  -0.0072 | PASS
+  D2v        | eps_tp          |  -0.0018 | PASS
+  D2v        | eps_pQ_nm       |  -0.0000 | PASS
+  D2v        | eps_tot_perm    |  +1.6965 | FAIL MOVING (REPORT)
+  D2v        | eps_wdr_perm    |  +0.0533 | FAIL (REPORT)
+  D2v        DRIFT: |she_gx0*(RS(Q200)/RS_T-1)| = 0.001219 (RS(Q200)=0.269405, RS_T=0.268161)
+  D2v        VERDICT: PASS
+  D2v+D1     | eps_c           |  +0.0006 | PASS
+  D2v+D1     | eps_i           |  +0.0015 | PASS
+  D2v+D1     | eps_g           |  +0.0037 | PASS
+  D2v+D1     | eps_s           |  -0.0000 | PASS
+  D2v+D1     | eps_pibar_au    |  +0.0215 | PASS
+  D2v+D1     | eps_ustar_B     |  -0.0092 | PASS
+  D2v+D1     | eps_tp          |  -0.0015 | PASS
+  D2v+D1     | eps_pQ_nm       |  -0.0000 | PASS
+  D2v+D1     | eps_tot_perm    |  +1.7786 | FAIL MOVING (REPORT)
+  D2v+D1     | eps_wdr_perm    |  +0.0560 | FAIL (REPORT)
+  D2v+D1     DRIFT: |she_gx0*(RS(Q200)/RS_T-1)| = 0.001219 (RS(Q200)=0.269405, RS_T=0.268161)
+  D2v+D1     VERDICT: PASS
+  D2v+D1+D3  | eps_c           |  +0.0006 | PASS
+  D2v+D1+D3  | eps_i           |  +0.0016 | PASS
+  D2v+D1+D3  | eps_g           |  +0.0038 | PASS
+  D2v+D1+D3  | eps_s           |  -0.0001 | PASS
+  D2v+D1+D3  | eps_pibar_au    |  -0.0135 | PASS
+  D2v+D1+D3  | eps_ustar_B     |  -0.0086 | PASS
+  D2v+D1+D3  | eps_tp          |  -0.0014 | PASS
+  D2v+D1+D3  | eps_pQ_nm       |  -0.0000 | PASS
+  D2v+D1+D3  | eps_tot_perm    |  +2.2614 | FAIL MOVING (REPORT)
+  D2v+D1+D3  | eps_wdr_perm    |  -0.0072 | PASS (REPORT)
+  D2v+D1+D3  DRIFT: |she_gx0*(RS(Q200)/RS_T-1)| = 0.001219 (RS(Q200)=0.269405, RS_T=0.268161)
+  D2v+D1+D3  VERDICT: PASS
+  D1+D3      | eps_c           |  +0.0001 | PASS
+  D1+D3      | eps_i           |  +0.0002 | PASS
+  D1+D3      | eps_g           |  +0.0011 | PASS
+  D1+D3      | eps_s           |  -0.0002 | PASS
+  D1+D3      | eps_pibar_au    |  -0.0186 | PASS
+  D1+D3      | eps_ustar_B     |  +0.0030 | PASS
+  D1+D3      | eps_tp          |  -0.0048 | PASS
+  D1+D3      | eps_pQ_nm       |  -0.0001 | PASS
+  D1+D3      | eps_tot_perm    |  +2.1070 | FAIL MOVING (REPORT)
+  D1+D3      | eps_wdr_perm    |  -0.0155 | PASS (REPORT)
+  D1+D3      DRIFT: n/a (old law has no launch-zero share anchor)
+  D1+D3      VERDICT: PASS
+
+T0-EXT: eps_pibar_au under D2 -- B_G leg decomposition of the Q200 W_G_GAP deviation (%GDP):
+  (counterfactual one-driver-group swap: each leg's macro drivers are taken from the arm path, every OTHER
+   driver held at the baseline path, then the FULL D2 recursion is re-run. Not an exact linear partition --
+   the interest leg's coefficient on W_G(t-1) is the exogenous AU_I_G_GAP path itself, so a residual is
+   printed rather than hidden. "tax gaps" bundles AU_Y_GAP with AU_TAU_GST/PAYG/CIT_GAP: alpha_bG_y*Y_GAP is
+   inside B_G's X and au_tauG_ygap*Y_GAP is the SCC's own TAU_G substitution -- spec named 4 legs, this run
+   groups both Y_GAP-linked terms under "tax gaps" rather than inventing an unnamed 5th bucket.)
+  total dev@Q200 = -1.259836
+  leg spending             dev@Q200 = -1.272591
+  leg interest             dev@Q200 = +0.000084
+  leg resource revenue     dev@Q200 = +0.000000
+  leg tax gaps (+ygap)     dev@Q200 = +0.012670
+  sum of legs = -1.259837 | actual total = -1.259836 | residual = +0.000001
+
+================================================================================
+T0-EXT2: C6 LIVENESS (coordinator request, appended -- nothing above this line changed)
+eps_g R0: min(W_G_GAP dev, Q1-Q20, %GDP) and cum_B_G(Q200) (%GDPq, x100), each variant vs ITS OWN baseline.
+Spec bars: min(Q1-20) <= -1.0 %GDP; cum_B_G(Q200) < 0 (the record gives +0.634 [S lr_neutrality_report.txt:896]).
+row format: variant | min(Q1-20) | cum_B_G(Q200) | PASS/FAIL
+  OLD        | min(Q1-20)= -0.4956 (bar<=-1.0: false) | cum_B_G(Q200)= +0.6312 (bar<0: false) | FAIL
+  D2         | min(Q1-20)= -0.4558 (bar<=-1.0: false) | cum_B_G(Q200)= -0.1218 (bar<0: true) | FAIL
+  D2v        | min(Q1-20)= -0.4477 (bar<=-1.0: false) | cum_B_G(Q200)= -0.0935 (bar<0: true) | FAIL
+  D2v+D1     | min(Q1-20)= -0.5026 (bar<=-1.0: false) | cum_B_G(Q200)= -0.0841 (bar<0: true) | FAIL
+  D2v+D1+D3  | min(Q1-20)= -0.5173 (bar<=-1.0: false) | cum_B_G(Q200)= -0.0934 (bar<0: true) | FAIL
+
+eps_g impact B_G spending-leg coefficient @Q1 = Delta(spending leg) / Delta log(G+IG): Delta log(G+IG) = +0.037494
+  D2  : Delta(spending leg) = -0.007504 -> coefficient = -0.200153 (|.| 0.2002, spec ~0.23)
+  D2v : Delta(spending leg) = -0.007467 -> coefficient = -0.199162 (|.| 0.1992, cf. old-law w_gc/w_gi ~0.20)
+
+NL5 T0: DONE

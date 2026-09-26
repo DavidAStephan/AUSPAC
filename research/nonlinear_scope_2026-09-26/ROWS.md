@@ -127,3 +127,20 @@ Build 852aadcdd775.
 - **Coverage:** u_gap is relabelled PORT-EXACT by the principal's `apply_R105.py` (R105).
 - **Disclosed, not edited:** the hand-run probes `p38_twin_ugap_probe.m` (T-L1) and `n22j_supply_split.m` (IDENT-U) still test the linear
   form.
+
+## NL2-A3 — the non-market output accumulator (spec `specs/SPEC_NL2-A3.md`)
+### NL2-A3 RESULT — ⛔ REVERTED under its own kill clause 2 (register §1.-628); no scoreboard kill; re-landing is the principal's call
+- **Build:** four pilot aborts, all construction defects: a finiteness premise; a deleted helper; a closure capturing dbase by value; a patch
+  that failed to apply.
+- **Fifth pilot:** passed. Every control is clean and Check H passes. Mini: 0 new unpinned failures.
+- **L152A:** NO KILL.
+  - D0: 33 standing, none new.
+  - D1–D5: PASS.
+  - Class table: 27 moved, 0 verdict changes.
+- **The kill:** P5 said "LR1/LR2 on AU_Q_NMK_L within 1e-4 of the record" and measured +0.9875 against +1.0021.
+  - The record's value was the artefact: the retired main legs weighed 1.133w, offset by under-cumulating proxy legs.
+  - The exact level lands at its components' weighted mix.
+- **Other misses:**
+  - P4: Q_NMK Q200 +0.27 % against a predicted −0.2 %.
+  - P2: launch Q1 −0.028 % against a predicted < 0.02 %.
+- **Evidence:** `evidence_A3_reverted/`.

@@ -350,3 +350,36 @@ and re-saves dbase_updated.mat whole (:186); model.inc is written by neither pas
 3. Note: the lockstep path is `fullfile('..','simulation','estimation','financial','parameter-values.inc')` from CWD dd_twin/blocks.
 4. **Verified PASS:** every Revision-1 anchor; C8's moduli (0.9053 / 1.0016 / 1.0883; κ = 0 alone 0.9948); the seed quarter (e7t0
    1993Q2, e7t1 2025Q4, YEN(e7t0−1) NaN, Check H masks non-finite rows); the removals are safe for aggregate() and every guard.
+
+---
+# R104 (the principal, 2026-09-26): D2 in VOLUMES; C6 restated as its calibrated half
+**Tier 0** (`nl5_t0.m` → `nl5_t0.txt`). Controls: C1 (old-law history replay) 7e-17; P0 (forward replay against the simulated W_G_GAP) 1.7e-10.
+
+**The STOP fired:**
+- eps_pibar_au: LR3 W_G_GAP −1.35 %GDP at Q200, FAIL MOVING.
+- Baseline |ΔSHE_GX(Q200)| 0.036 > 0.02.
+
+**Per-law decomposition:**
+- D1 alone, D3 alone and D1+D3: PASS.
+- Every variant containing nominal D2: STOP.
+- On eps_pibar_au the spending leg carries −1.273 of the −1.260 %GDP deviation. The target shock moves the NOMINAL share while nothing
+  real changes.
+
+**D2v** (`−au_she_gx0·(RS_t/RS_T − 1)`, with RS = (AU_G + AU_IG)/AU_YER in chained volumes; T = e7t1):
+- PASS with drift 0.0012, alone, with D1, and with D1+D3.
+
+**C6 as registered** (eps_g W_G_GAP trough ≤ −1.0 %GDP by Q20, AND cum_B_G(Q200) < 0) fails for EVERY variant.
+- Trough: −0.45 to −0.52 for all variants, nominal D2 included.
+- cum_B_G: the record +0.63 FAILS; D2 −0.12, D2v −0.09 and D2v+D1+D3 −0.09 PASS.
+- The trough bar came from P1's partial-equilibrium hand iteration (−2 to −5) and was never calibrated on a control.
+- Impact spending-leg coefficient: D2 0.200, D2v 0.199 (the "0.23" in §0.1 was the share LEVEL, not the flow impact).
+
+**Asked, the principal chose the recommended option (R104):**
+- D2 is built in VOLUMES at launch relative prices. The nominal relative-price cost of spending stays a disclosed omission.
+- C6 is restated as its calibrated half: cum_B_G(Q200) < 0 on eps_g R0.
+- The trough bar is withdrawn, and P1's miss is disclosed.
+
+**Consequence:** D2v reads only AU_G, AU_IG and AU_YER, which already exist in dbase history. The pre-fiscal layer pass therefore moves from
+D2 to D1, the first row that reads AU_YEN.
+- Order: D2v → mini → D1 (with the layer pass) → mini → D3 → mini → the NL5 battery.
+- D1 and D3 wait on R105's relabel (apply_R105.py, the principal's act).

@@ -1,0 +1,1137 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+=== PILOT step 1: data bridge ===
+build_dbase: NOMINAL anchor (§1.-79) — AU_I_GAP is now i_nom - ibar, not a real gap
+  ibar  1.3024 -> 1.0836 %/q (AR 0.985 toward i_ss 1.0491)
+  pibar 0.6432 -> 0.6885 %/q (AR 0.930, omega 0.30 toward pi_ss 0.6250)
+  AU_I_GAP  mean -0.1494 sd 0.4537   (the RETIRED real gap: mean +0.0000 sd 0.7362)
+  AU_PI_GAP mean +0.0366 sd 0.5815   corr(nominal gap, retired real gap) = +0.5944
+build_dbase ROW NL3-B1: exact vs retired u-gap max|d| 0.2854 pp, sd ratio 0.9357
+  M6S3 u_gap identity: corr(new, observed gap) +0.9378  sd 0.8145 -> 0.9724 pp  (ratio 1.1938)  max|d| 0.8711 pp
+build_dbase: supply construction record -> /Users/davidstephan/Documents/AUSPAC/dd_twin/data/supply_construction_report.txt
+build_dbase: AU_IAD_L import-content-weighted demand index (§1.-78)
+  weights  c 0.5146  ib_nm 0.1400  ib_m 0.0372  ih 0.0475  g 0.0833  x 0.1316  (sum 0.954268850682)
+  mean growth 0.8738%/q vs raw absorption 0.7995%/q over 132 common quarters
+build_dbase ROW N1.6c: AU_YHAT_NM_DEM normalised on the LAUNCH window: window mean -0.004220 (= AU_Y_GAP's -0.004220), full-sample mean +0.033358
+build_dbase ROW IG3: X_RES 97.13 of X 173.61 $bn at the last quarter (share 0.559); exact mining IO ratio at launch 0.88837 (smoothed 0.92325); mining buffer on history max |.| 3.55e-15 (farm withdrawn: 0) $bn over 132 obs; ESTIMATION target gap sd 0.0391
+build_dbase: M5 STEP D yhat_nm chain (DECISION_RULE_M5D.md)
+  AU_YHAT_NM sd 0.015762  vs AU_Y_GAP sd 0.010046  (ratio 1.57 — the P7 unit test)
+  corr(AU_YHAT_NM, AU_Y_GAP) = +0.3454   AU_YHAT_DOM sd 0.015440
+  inventory netting factors: ag +0.016344  mining +0.023216
+build_dbase: M5 STEP B+C TIER B non-market supply chain (GATE 2)
+  au_ig_tar_const = +0.2495868338  (DECLARED NORMALISATION, ig ECM level)
+  mean AU_YSTAR_NMK_G 0.007722/q vs mean diff(AU_YSTAR_L) 0.007390/q  (wedge +0.033173 pp/q)
+  AU_K_G_G sd 0.002674   the kappa_qk_g = 0.1079 public-capital channel is LIVE
+build_dbase: M5 STEP B+C demand aggregate (DECISION_RULE_M5BC.md)
+  au_yhat_nmdem_const = +0.0875479764  (DECLARED NORMALISATION, fixed point in 8 iters)
+  AU_YHAT_NM_DEM   sd 0.032308  (AU_Y_GAP sd 0.010046 — SAME unit class, the P6 test)
+  AU_YHAT_NMK_GAP  sd 0.005597   AU_YHAT_DW_GAP sd 0.020010
+  GAP-STATIONARITY AU_Y_GAP         sd 0.010046  trend -0.000003/q    -0.03 pp over sample  sd(detrended) 0.010045  corr(AU_Y_GAP) +1.000
+  GAP-STATIONARITY AU_YHAT_NM       sd 0.015762  trend -0.000094/q    -1.25 pp over sample  sd(detrended) 0.015343  corr(AU_Y_GAP) +0.345
+  GAP-STATIONARITY AU_YHAT_NM_DEM   sd 0.032308  trend -0.000780/q   -10.30 pp over sample  sd(detrended) 0.012379  corr(AU_Y_GAP) +0.089
+  AU_IG            sd(dln) 0.104206   share of GDP at end 0.0389
+build_dbase IG5-D at 2026Q1: employment shares (ABS Labour Account) mining 0.0153 | non-market 0.3096 | farm 0.0284 | market 0.6468
+build_dbase: 133 obs 1993Q1..2026Q1 -> /Users/davidstephan/Documents/AUSPAC/dd_twin/data/dbase.mat
+  AU_IB_M    observed 1993Q1..2025Q4 (132 obs)
+  AU_PCOM_L  observed 1993Q1..2026Q1 (133 obs)
+  AU_I_GAP   observed 1993Q1..2026Q1 (133 obs)
+  AU_IB_NM   observed 1993Q1..2026Q1 (133 obs)
+  AU_RKB_GAP observed 1993Q2..2026Q1 (132 obs)
+  AU_IH      observed 1993Q1..2025Q4 (132 obs)
+  AU_N       observed 1993Q1..2026Q1 (133 obs)
+  AU_PQ      observed 1993Q1..2026Q1 (133 obs)
+  AU_COE     observed 1993Q1..2026Q1 (133 obs)
+  AU_PIW_GAP observed 1993Q2..2026Q1 (132 obs)
+  AU_I10Y_GAP observed 1993Q1..2026Q1 (133 obs)
+  AU_S_GAP   observed 1993Q1..2026Q1 (133 obs)
+  AU_W       observed 1993Q1..2026Q1 (133 obs)
+  AU_PIBAR   observed 1993Q1..2026Q1 (133 obs)
+  AU_PI_GAP  observed 1993Q2..2026Q1 (132 obs)
+  AU_X       observed 1993Q1..2026Q1 (133 obs)
+  AU_M       observed 1993Q1..2026Q1 (133 obs)
+  AU_WDR_L   observed 1993Q1..2026Q1 (133 obs)
+  AU_YHAT_US observed 1993Q1..2026Q1 (133 obs)
+  AU_ABS     observed 1993Q1..2026Q1 (133 obs)
+  AU_IAD_L   observed 1993Q1..2025Q4 (132 obs)
+  AU_G       observed 1993Q1..2026Q1 (133 obs)
+  AU_U       observed 1993Q1..2025Q4 (132 obs)
+  AU_U_GAP   observed 1993Q1..2025Q4 (132 obs)
+  AU_Y_GAP   observed 1993Q1..2025Q4 (132 obs)
+  AU_LFP_GAP observed 1993Q1..2025Q4 (132 obs)
+  AU_H_GAP   observed 1993Q1..2025Q4 (132 obs)
+  AU_N_LEVEL observed 1993Q1..2025Q4 (132 obs)
+  AU_K       observed 1993Q1..2025Q4 (132 obs)
+  AU_ELS_L   observed 1993Q1..2025Q4 (132 obs)
+  AU_NSTAR_L observed 1993Q1..2025Q4 (132 obs)
+  AU_YSTAR_L observed 1993Q1..2025Q4 (132 obs)
+  AU_PROD_TR observed 1993Q1..2025Q4 (132 obs)
+  AU_NSUP_L  observed 1993Q1..2025Q4 (132 obs)
+  AU_LSUP_L  observed 1993Q1..2025Q4 (132 obs)
+  AU_EFF_L   observed 1993Q1..2026Q1 (133 obs)
+  AU_UBAR    observed 1993Q1..2025Q4 (132 obs)
+  AU_POP_L   observed 1993Q1..2025Q4 (132 obs)
+  AU_HD_GAP  observed 1993Q2..2025Q4 (131 obs)
+  AU_KB_NM   observed 1993Q1..2026Q1 (133 obs)
+  AU_WDR_DD  observed 1993Q2..2026Q1 (132 obs)
+  AU_WDR_CAP observed 1993Q2..2026Q1 (132 obs)
+  AU_QN_NM_L observed 1993Q2..2025Q4 (131 obs)
+  AU_IG      observed 1993Q1..2026Q1 (133 obs)
+  AU_IAD_E_L observed 1993Q1..2025Q4 (132 obs)
+  AU_Q_NM_DEM_L observed 1993Q2..2026Q1 (132 obs)
+  AU_YHAT_NM_DEM observed 1993Q2..2026Q1 (132 obs)
+=== PILOT step 2: DESIGN II mint on the production 23-state companion ===
+Note: 1 warning(s) encountered in the preprocessor
+consumption_design2: mint report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/consumption_design2_mint.txt
+
+dd-twin DESIGN II mint — composite pac_target_info on the production 23-state companion
+block: consumption_design2 (dd_twin/blocks) | companion: esat_consumption, parameters verbatim
+frozen-literal source: dynare/au_pac.mod (read-only)
+run stamp: 2026-09-26 13:36:20 | au_pac.mod mtime: 2026-08-20 11:51:21
+
+LEG 1 compile: PASS (34 endo, 23 exo, 119 params)
+        companion members = 24, components = 2
+        component 1: c_star   kind=dd
+        component 2: c_hat    kind=ll
+
+LEG 2 initialize + mint: PASS (trend = Fix-B driftless RW in levels, the
+      aux_consumption_dd.mod eq_cstar vintage, as a direct var_model member)
+
+--- component 1 (c_star, kind dd) : 25 h-parameters ---
+  [shape caveat: this file ships trend-entry idiom C (level member, kind dd) because
+   it reproduces aux_consumption_dd.mod's leg-B mint exactly. The loading below is on
+   a LEVEL. See the .mod header and probes/trend_entry_probe_report.txt — the estimable
+   block consumption.mod ships idiom A instead, and must.]
+  h_pac_c_component1_var_c_star_lag_1                      = +0.9181182187881258
+  (24 of 25 are exactly zero)
+  growth-neutrality correction                             = +0.0718817812118743
+
+--- component 2 (c_hat, kind ll) : 25 h-parameters ---
+  h_pac_c_component2_constant                              = +0.0000146168832613
+  h_pac_c_component2_var_g_gap_lag_1                       = +0.0008057558498323
+  h_pac_c_component2_var_s_gap_lag_1                       = +0.0002766817366719
+  h_pac_c_component2_var_s_gap_lag_lag_1                   = -0.0004985793024910
+  h_pac_c_component2_var_yhat_nm_lag_1                     = +0.0163439845261991
+  h_pac_c_component2_var_q_m_gap_lag_1                     = +0.0030586813867827
+  h_pac_c_component2_var_yhat_nmk_gap_lag_1                = +0.0029036090427275
+  h_pac_c_component2_var_yhat_dw_gap_lag_1                 = +0.0046741684766123
+  h_pac_c_component2_var_i_gap_lag_1                       = -0.0020213363799273
+  h_pac_c_component2_var_i_gap_lag_lag_1                   = +0.0000000000000000
+  h_pac_c_component2_var_pi_au_gap_lag_1                   = +0.0006292627005450
+  h_pac_c_component2_var_u_gap_lag_1                       = +0.0001990224454602
+  h_pac_c_component2_var_yhat_us_lag_1                     = +0.0010790511814750
+  h_pac_c_component2_var_pi_us_gap_lag_1                   = +0.0000000000000000
+  h_pac_c_component2_var_ibar_lag_1                        = +0.0000000000000000
+  h_pac_c_component2_var_pibar_au_lag_1                    = -0.0000347185951813
+  h_pac_c_component2_var_pibar_us_lag_1                    = +0.0000000000000000
+  h_pac_c_component2_var_piQ_lag_1                         = -0.0000002959920823
+  h_pac_c_component2_var_pi_m_lag_1                        = +0.0000116275740456
+  h_pac_c_component2_var_dln_pcom_lag_1                    = +0.0000034108417202
+  h_pac_c_component2_var_tau_PAYG_gap_lag_1                = -0.0372160066937631
+  h_pac_c_component2_var_wt_H_real_gap_lag_1               = +0.0000000000000000
+  h_pac_c_component2_var_yh_ratio_hat_lag_1                = +0.1129662637657012
+  h_pac_c_component2_var_c_hat_lag_1                       = +0.0000000000000000
+  h_pac_c_component2_var_c_star_lag_1                      = +0.0000000000000000
+  growth-neutrality parameter declared for the ll component: false
+
+WALL A  all component h-vectors finite AND dd growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen ll vector (24 literals parsed from au_pac.mod)
+coefficient                                      Design II component2      frozen au_pac.mod     abs diff
+h_pac_c_constant                                  +0.0000146168832613    +0.0000146168832613    2.439e-17
+h_pac_c_var_g_gap_lag_1                           +0.0008057558498323    +0.0008057558498323    3.101e-17
+h_pac_c_var_s_gap_lag_1                           +0.0002766817366719    +0.0002766817366719    4.483e-17
+h_pac_c_var_s_gap_lag_lag_1                       -0.0004985793024910    -0.0004985793024910    8.674e-19
+h_pac_c_var_yhat_nm_lag_1                         +0.0163439845261991    +0.0163439845261991    4.510e-17
+h_pac_c_var_q_m_gap_lag_1                         +0.0030586813867827    +0.0030586813867827    2.429e-17
+h_pac_c_var_yhat_nmk_gap_lag_1                    +0.0029036090427275    +0.0029036090427275    1.821e-17
+h_pac_c_var_yhat_dw_gap_lag_1                     +0.0046741684766123    +0.0046741684766123    6.939e-18
+h_pac_c_var_i_gap_lag_1                           -0.0020213363799273    -0.0020213363799273    1.821e-17
+h_pac_c_var_i_gap_lag_lag_1                       +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_pi_au_gap_lag_1                       +0.0006292627005450    +0.0006292627005450    4.716e-17
+h_pac_c_var_u_gap_lag_1                           +0.0001990224454602    +0.0001990224454602    4.104e-17
+h_pac_c_var_yhat_us_lag_1                         +0.0010790511814750    +0.0010790511814750    2.342e-17
+h_pac_c_var_pi_us_gap_lag_1                       +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_ibar_lag_1                            +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_pibar_au_lag_1                        -0.0000347185951813    -0.0000347185951813    3.701e-17
+h_pac_c_var_pibar_us_lag_1                        +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_piQ_lag_1                             -0.0000002959920823    -0.0000002959920823    3.583e-18
+h_pac_c_var_pi_m_lag_1                            +0.0000116275740456    +0.0000116275740456    3.829e-19
+h_pac_c_var_dln_pcom_lag_1                        +0.0000034108417202    +0.0000034108417202    2.544e-17
+h_pac_c_var_tau_PAYG_gap_lag_1                    -0.0372160066937631    -0.0372160066937631    4.163e-17
+h_pac_c_var_wt_H_real_gap_lag_1                   +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_yh_ratio_hat_lag_1                    +0.1129662637657012    +0.1129662637657012    0.000e+00
+h_pac_c_var_c_hat_lag_1                           +0.0000000000000000    +0.0000000000000000    0.000e+00
+
+  matched 24 of 24 frozen literals; 1 component2 parameters have no frozen twin:
+    h_pac_c_component2_var_c_star_lag_1 = +0.0000000000000000
+  0 frozen literals have no component2 twin: 
+
+WALL B  ll component reproduces the frozen ll vector: worst |diff| = 4.716e-17 on h_pac_c_var_pi_au_gap_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_c = 0.2500 (production value 0.2006), then restore
+  dd  component max|delta| = 1.690920e-02 (must MOVE)
+  ll  component max|delta| = 4.383425e-02 (must MOVE)
+  growth-neutrality        +0.0718817812118743 -> +0.0549725834957172
+  round trip back to b0_c = 0.2006: max|delta| vs the headline mint = 0.000e+00
+
+WALL C  re-mint bites (negative control) : true | bit-exact round trip : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts) ---
+pac_c-expression.inc: ABSENT
+pac_c-growth-neutrality-correction.inc: ABSENT
+pac.print on this composite target: FAILS — Index in position 2 exceeds array bounds. Index must not exceed 1. (shipped-code limitation, guarded)
+
+DESIGN II MINT: ALL PASS
+=== PILOT step 2b: STEP 5 — Design II across the other FIVE production companions ===
+Note: 1 warning(s) encountered in the preprocessor
+design2_mint(business_inv_nm): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/business_inv_nm_design2_mint.txt
+
+dd-twin DESIGN II mint — business_inv_nm (register §1.-76 Step 5)
+generated from dynare/aux/aux_business_inv_nm.mod (read-only) | companion esat_business_inv | pac pac_ib_nm | form DESIGN2
+run stamp: 2026-09-26 13:36:21 | au_pac.mod mtime: 2026-08-20 11:51:21
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  sigma_nm = 0.5366 LIVE on rKB_hat, and the twin already ships an estimable composite here (blocks/business_inv.mod). DESIGN II.
+
+LEG 1 compile: PASS (34 endo, 22 exo, 111 params)
+        companion members = 23
+        component 1: d2_star    kind=dd
+        component 2: ib_hat     kind=ll
+LEG 2 initialize + mint: PASS
+
+--- component 1 (d2_star, kind dd) : 24 h-parameters, max|h| = 5.292781e-01 ---
+  growth-neutrality correction = +0.0307218699075408
+
+--- component 2 (ib_hat, kind ll) : 24 h-parameters ---
+  19 of 24 nonzero; max|h| = 7.354534e-02
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (23 h_pac_ib_nm_* literals parsed from au_pac.mod)
+  h_pac_ib_nm_constant                                 mint -0.0000037259633819  frozen -0.0000037259633819  |d| 2.115e-17
+  h_pac_ib_nm_var_g_gap_lag_1                          mint +0.0006152310111101  frozen +0.0006152310111101  |d| 2.288e-17
+  h_pac_ib_nm_var_s_gap_lag_1                          mint -0.0000892636806958  frozen -0.0000892636806958  |d| 9.704e-18
+  h_pac_ib_nm_var_s_gap_lag_lag_1                      mint +0.0001462392935397  frozen +0.0001462392935397  |d| 2.122e-17
+  h_pac_ib_nm_var_yhat_nm_lag_1                        mint +0.0137395353456846  frozen +0.0137395353456846  |d| 2.082e-17
+  h_pac_ib_nm_var_q_m_gap_lag_1                        mint -0.0002589112392858  frozen -0.0002589112392858  |d| 4.234e-17
+  h_pac_ib_nm_var_yhat_nmk_gap_lag_1                   mint -0.0004552298813583  frozen -0.0004552298813583  |d| 2.841e-17
+  h_pac_ib_nm_var_yhat_dw_gap_lag_1                    mint -0.0002428981197214  frozen -0.0002428981197214  |d| 4.554e-18
+  h_pac_ib_nm_var_i_gap_lag_1                          mint -0.0075995115426382  frozen -0.0075995115426382  |d| 2.602e-17
+  h_pac_ib_nm_var_i_gap_lag_lag_1                      mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_nm_var_pi_au_gap_lag_1                      mint -0.0002026529086212  frozen -0.0002026529086212  |d| 3.575e-17
+  h_pac_ib_nm_var_u_gap_lag_1                          mint +0.0735453385921173  frozen +0.0735453385921172  |d| 6.939e-17
+  h_pac_ib_nm_var_yhat_us_lag_1                        mint -0.0002971987516617  frozen -0.0002971987516617  |d| 4.082e-17
+  h_pac_ib_nm_var_pi_us_gap_lag_1                      mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_nm_var_ibar_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_nm_var_pibar_au_lag_1                       mint +0.0000094298694810  frozen +0.0000094298694810  |d| 4.564e-17
+  h_pac_ib_nm_var_pibar_us_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_nm_var_piQ_lag_1                            mint +0.0000000832567343  frozen +0.0000000832567343  |d| 4.103e-17
+  h_pac_ib_nm_var_pi_m_lag_1                           mint -0.0000035515848043  frozen -0.0000035515848043  |d| 1.550e-18
+  h_pac_ib_nm_var_dln_pcom_lag_1                       mint -0.0000010324330384  frozen -0.0000010324330384  |d| 2.914e-17
+  h_pac_ib_nm_var_tau_CIT_gap_lag_1                    mint -0.0006340071725703  frozen -0.0006340071725703  |d| 3.383e-17
+  h_pac_ib_nm_var_ib_hat_lag_1                         mint +0.0236578056710401  frozen +0.0236578056710401  |d| 3.123e-17
+  h_pac_ib_nm_var_rKB_hat_lag_1                        mint -0.0067812729066146  frozen -0.0067812729066146  |d| 3.036e-17
+
+  matched 23 of 23 frozen literals; 1 minted parameters have no frozen twin
+    h_pac_ib_nm_component2_var_d2_star_lag_1
+  0 frozen literals have no minted twin: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 6.939e-17 on h_pac_ib_nm_var_u_gap_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_ib = 0.194000 (production 0.096000), then restore
+  component-1 max|delta| = 3.061344e-02 (must MOVE)
+  component-2 max|delta| = 5.426849e-02 (must MOVE)
+  growth-neutrality +0.0307218699075408 -> +0.0001084343327487
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  companion lambda_q 0.676900 -> 0.575365
+  h-vector max|delta| = 1.487865e-03 (must MOVE, wall 1e-8)
+  growth-neutrality   |delta| = 0.000000e+00 (must be EXACTLY 0)
+  restore: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL D  GN is companion-independent AND the perturbation demonstrably bites : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT BUSINESS_INV_NM: ALL PASS
+Note: 1 warning(s) encountered in the preprocessor
+design2_mint(housing_inv): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/housing_inv_design2_mint.txt
+
+dd-twin DESIGN II mint — housing_inv (register §1.-76 Step 5)
+generated from dynare/aux/aux_housing_inv.mod (read-only) | companion esat_housing_inv | pac pac_ih | form DESIGN2
+run stamp: 2026-09-26 13:36:22 | au_pac.mod mtime: 2026-08-20 11:51:21
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  a_ih_i = a_ih_pi = a_ih_u = 0 but a_ih_uc/a_ih_hd/a_ih_ph/a_ih_pnew LIVE (§1.-73) — housing-specific content, which is why the read must be per block.
+
+LEG 1 compile: PASS (32 endo, 20 exo, 102 params)
+        companion members = 21
+        component 1: d2_star    kind=dd
+        component 2: ih_hat     kind=ll
+LEG 2 initialize + mint: PASS
+
+--- component 1 (d2_star, kind dd) : 22 h-parameters, max|h| = 9.024916e-01 ---
+  growth-neutrality correction = +0.0366084064261801
+
+--- component 2 (ih_hat, kind ll) : 22 h-parameters ---
+  17 of 22 nonzero; max|h| = 1.275748e-01
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (21 h_pac_ih_* literals parsed from au_pac.mod)
+  h_pac_ih_constant                                    mint +0.0000099979114840  frozen +0.0000099979114840  |d| 2.618e-17
+  h_pac_ih_var_g_gap_lag_1                             mint +0.0023463089719838  frozen +0.0023463089719838  |d| 2.168e-17
+  h_pac_ih_var_s_gap_lag_1                             mint +0.0003349311249936  frozen +0.0003349311249936  |d| 4.667e-17
+  h_pac_ih_var_s_gap_lag_lag_1                         mint -0.0004810966133024  frozen -0.0004810966133024  |d| 4.380e-17
+  h_pac_ih_var_yhat_nm_lag_1                           mint +0.0645744400159583  frozen +0.0645744400159583  |d| 1.388e-17
+  h_pac_ih_var_q_m_gap_lag_1                           mint +0.0120333505034030  frozen +0.0120333505034030  |d| 2.949e-17
+  h_pac_ih_var_yhat_nmk_gap_lag_1                      mint +0.0125233485714733  frozen +0.0125233485714733  |d| 1.561e-17
+  h_pac_ih_var_yhat_dw_gap_lag_1                       mint +0.0149382959050726  frozen +0.0149382959050726  |d| 1.561e-17
+  h_pac_ih_var_i_gap_lag_1                             mint -0.0029177444611920  frozen -0.0029177444611920  |d| 2.645e-17
+  h_pac_ih_var_i_gap_lag_lag_1                         mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ih_var_pi_au_gap_lag_1                         mint +0.0008411663544015  frozen +0.0008411663544015  |d| 4.120e-18
+  h_pac_ih_var_u_gap_lag_1                             mint +0.0172158585740834  frozen +0.0172158585740834  |d| 3.123e-17
+  h_pac_ih_var_yhat_us_lag_1                           mint +0.0029544608926899  frozen +0.0029544608926899  |d| 2.125e-17
+  h_pac_ih_var_pi_us_gap_lag_1                         mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ih_var_ibar_lag_1                              mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ih_var_pibar_au_lag_1                          mint -0.0000289412687803  frozen -0.0000289412687803  |d| 4.372e-17
+  h_pac_ih_var_pibar_us_lag_1                          mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ih_var_piQ_lag_1                               mint -0.0000002665491745  frozen -0.0000002665491745  |d| 3.211e-17
+  h_pac_ih_var_pi_m_lag_1                              mint +0.0000132111595804  frozen +0.0000132111595804  |d| 3.395e-17
+  h_pac_ih_var_dln_pcom_lag_1                          mint +0.0000037553367750  frozen +0.0000037553367750  |d| 4.643e-17
+  h_pac_ih_var_ih_hat_lag_1                            mint +0.1275747978398046  frozen +0.1275747978398046  |d| 0.000e+00
+
+  matched 21 of 21 frozen literals; 1 minted parameters have no frozen twin
+    h_pac_ih_component2_var_d2_star_lag_1
+  0 frozen literals have no minted twin: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 4.667e-17 on h_pac_ih_var_s_gap_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_ih = 0.496100 (production 0.297400), then restore
+  component-1 max|delta| = 2.245571e-02 (must MOVE)
+  component-2 max|delta| = 1.453274e-01 (must MOVE)
+  growth-neutrality +0.0366084064261801 -> +0.0141526915249411
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  companion lambda_q 0.676900 -> 0.575365
+  h-vector max|delta| = 6.957850e-03 (must MOVE, wall 1e-8)
+  growth-neutrality   |delta| = 0.000000e+00 (must be EXACTLY 0)
+  restore: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL D  GN is companion-independent AND the perturbation demonstrably bites : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT HOUSING_INV: ALL PASS
+Note: 1 warning(s) encountered in the preprocessor
+design2_mint(employment_nm): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/employment_nm_design2_mint.txt
+
+dd-twin DESIGN II mint — employment_nm (register §1.-76 Step 5)
+generated from dynare/aux/aux_employment_nm.mod (read-only) | companion esat_employment | pac pac_n_nm | form DESIGN2
+run stamp: 2026-09-26 13:36:23 | au_pac.mod mtime: 2026-08-20 11:51:21
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  a_n_y = 0.257 on yhat_nm. §1.-73 ruled this block SIMPLE + a NAMED DEBT because the twin could not construct an output gap; §1.-75 paid the debt and §1.-76 made the gap structural. The MINT was always Design II — the companion carries the state whatever the twin can build.
+
+LEG 1 compile: PASS (35 endo, 21 exo, 108 params)
+        companion members = 22
+        component 1: d2_star    kind=dd
+        component 2: n_hat      kind=ll
+LEG 2 initialize + mint: PASS
+
+--- component 1 (d2_star, kind dd) : 23 h-parameters, max|h| = 7.496257e-01 ---
+  growth-neutrality correction = -0.0040257151907213
+
+--- component 2 (n_hat, kind ll) : 23 h-parameters ---
+  18 of 23 nonzero; max|h| = 5.880900e-01
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (22 h_pac_n_nm_* literals parsed from au_pac.mod)
+  h_pac_n_nm_constant                                  mint -0.0000010793826528  frozen -0.0000010793826528  |d| 7.438e-18
+  h_pac_n_nm_var_g_gap_lag_1                           mint +0.0020988860120775  frozen +0.0020988860120775  |d| 9.541e-18
+  h_pac_n_nm_var_s_gap_lag_1                           mint -0.0000275115253092  frozen -0.0000275115253092  |d| 3.096e-17
+  h_pac_n_nm_var_s_gap_lag_lag_1                       mint +0.0000470395752469  frozen +0.0000470395752469  |d| 1.559e-17
+  h_pac_n_nm_var_yhat_nm_lag_1                         mint +0.1603497095945069  frozen +0.1603497095945069  |d| 2.776e-17
+  h_pac_n_nm_var_q_m_gap_lag_1                         mint +0.0000071540473539  frozen +0.0000071540473539  |d| 1.787e-18
+  h_pac_n_nm_var_yhat_nmk_gap_lag_1                    mint +0.0000485700337045  frozen +0.0000485700337045  |d| 2.566e-17
+  h_pac_n_nm_var_yhat_dw_gap_lag_1                     mint -0.0000213385305355  frozen -0.0000213385305355  |d| 4.683e-17
+  h_pac_n_nm_var_i_gap_lag_1                           mint -0.0002835218578826  frozen -0.0002835218578826  |d| 6.072e-18
+  h_pac_n_nm_var_i_gap_lag_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_pi_au_gap_lag_1                       mint +0.0003172880649656  frozen +0.0003172880649656  |d| 7.535e-18
+  h_pac_n_nm_var_u_gap_lag_1                           mint -0.0006541495638748  frozen -0.0006541495638748  |d| 8.999e-18
+  h_pac_n_nm_var_yhat_us_lag_1                         mint +0.0002163140848532  frozen +0.0002163140848532  |d| 2.214e-17
+  h_pac_n_nm_var_pi_us_gap_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_ibar_lag_1                            mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_pibar_au_lag_1                        mint +0.0000007955644504  frozen +0.0000007955644504  |d| 3.379e-17
+  h_pac_n_nm_var_pibar_us_lag_1                        mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_piQ_lag_1                             mint +0.0000000050528927  frozen +0.0000000050528927  |d| 4.705e-17
+  h_pac_n_nm_var_pi_m_lag_1                            mint +0.0000009263949015  frozen +0.0000009263949015  |d| 2.726e-17
+  h_pac_n_nm_var_dln_pcom_lag_1                        mint +0.0000001769497401  frozen +0.0000001769497401  |d| 1.042e-17
+  h_pac_n_nm_var_dln_pop_bar_lag_1                     mint +0.5880899920037916  frozen +0.5880899920037916  |d| 0.000e+00
+  h_pac_n_nm_var_n_hat_lag_1                           mint +0.3224578973693139  frozen +0.3224578973693139  |d| 0.000e+00
+
+  matched 22 of 22 frozen literals; 1 minted parameters have no frozen twin
+    h_pac_n_nm_component2_var_d2_star_lag_1
+  0 frozen literals have no minted twin: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 4.705e-17 on h_pac_n_nm_var_piQ_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_n = 0.805100 (production 0.503400), then restore
+  component-1 max|delta| = 8.396976e-03 (must MOVE)
+  component-2 max|delta| = 2.811848e-01 (must MOVE)
+  growth-neutrality -0.0040257151907213 -> -0.0124226909522878
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  companion lambda_q 0.676900 -> 0.575365
+  h-vector max|delta| = 7.703092e-03 (must MOVE, wall 1e-8)
+  growth-neutrality   |delta| = 0.000000e+00 (must be EXACTLY 0)
+  restore: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL D  GN is companion-independent AND the perturbation demonstrably bites : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT EMPLOYMENT_NM: ALL PASS
+Note: 1 warning(s) encountered in the preprocessor
+design2_mint(pQ_nm): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/pQ_nm_design2_mint.txt
+
+dd-twin DESIGN II mint — pQ_nm (register §1.-76 Step 5)
+generated from dynare/aux/aux_pQ_nm.mod (read-only) | companion esat_pQ | pac pac_pQ_nm | form DESIGN2
+run stamp: 2026-09-26 13:36:23 | au_pac.mod mtime: 2026-08-20 11:51:21
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  EVERY loading live, a_pQ_w = 0.4367 dominant (§1.-73). The strongest precondition read of the six.
+
+LEG 1 compile: PASS (33 endo, 22 exo, 111 params)
+        companion members = 23
+        component 1: d2_star    kind=dd
+        component 2: piQ_hat    kind=ll
+LEG 2 initialize + mint: PASS
+
+--- component 1 (d2_star, kind dd) : 24 h-parameters, max|h| = 6.846970e-01 ---
+  growth-neutrality correction = +0.0116030441554685
+
+--- component 2 (piQ_hat, kind ll) : 24 h-parameters ---
+  19 of 24 nonzero; max|h| = 7.881480e-02
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (23 h_pac_pQ_nm_* literals parsed from au_pac.mod)
+  h_pac_pQ_nm_constant                                 mint +0.0001503996244054  frozen +0.0001503996244054  |d| 6.017e-18
+  h_pac_pQ_nm_var_g_gap_lag_1                          mint +0.0019221395380803  frozen +0.0019221395380803  |d| 3.946e-17
+  h_pac_pQ_nm_var_s_gap_lag_1                          mint +0.0084854998675737  frozen +0.0084854998675737  |d| 4.163e-17
+  h_pac_pQ_nm_var_s_gap_lag_lag_1                      mint -0.0103512568889333  frozen -0.0103512568889333  |d| 3.990e-17
+  h_pac_pQ_nm_var_yhat_nm_lag_1                        mint +0.0788148019497620  frozen +0.0788148019497620  |d| 4.163e-17
+  h_pac_pQ_nm_var_q_m_gap_lag_1                        mint +0.0134882500508720  frozen +0.0134882500508720  |d| 1.735e-17
+  h_pac_pQ_nm_var_yhat_nmk_gap_lag_1                   mint +0.0154527066661293  frozen +0.0154527066661293  |d| 2.776e-17
+  h_pac_pQ_nm_var_yhat_dw_gap_lag_1                    mint +0.0139808871553540  frozen +0.0139808871553540  |d| 1.388e-17
+  h_pac_pQ_nm_var_i_gap_lag_1                          mint -0.0066837459502380  frozen -0.0066837459502380  |d| 3.209e-17
+  h_pac_pQ_nm_var_i_gap_lag_lag_1                      mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_pQ_nm_var_pi_au_gap_lag_1                      mint +0.0209690709232338  frozen +0.0209690709232338  |d| 2.429e-17
+  h_pac_pQ_nm_var_u_gap_lag_1                          mint +0.0249558259900370  frozen +0.0249558259900370  |d| 4.163e-17
+  h_pac_pQ_nm_var_yhat_us_lag_1                        mint +0.0020844263223565  frozen +0.0020844263223565  |d| 1.605e-17
+  h_pac_pQ_nm_var_pi_us_gap_lag_1                      mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_pQ_nm_var_ibar_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_pQ_nm_var_pibar_au_lag_1                       mint -0.0005545872590311  frozen -0.0005545872590311  |d| 2.591e-17
+  h_pac_pQ_nm_var_pibar_us_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_pQ_nm_var_piQ_lag_1                            mint -0.0000054030568850  frozen -0.0000054030568850  |d| 3.991e-18
+  h_pac_pQ_nm_var_pi_m_lag_1                           mint +0.0003193509168675  frozen +0.0003193509168675  |d| 8.457e-18
+  h_pac_pQ_nm_var_dln_pcom_lag_1                       mint +0.0000888381829132  frozen +0.0000888381829132  |d| 3.265e-17
+  h_pac_pQ_nm_var_pi_w_gap_lag_1                       mint +0.0533871447053588  frozen +0.0533871447053588  |d| 0.000e+00
+  h_pac_pQ_nm_var_tau_GST_gap_lag_1                    mint +0.0144757242650596  frozen +0.0144757242650596  |d| 3.123e-17
+  h_pac_pQ_nm_var_piQ_hat_lag_1                        mint +0.0332475666089975  frozen +0.0332475666089975  |d| 1.388e-17
+
+  matched 23 of 23 frozen literals; 1 minted parameters have no frozen twin
+    h_pac_pQ_nm_component2_var_d2_star_lag_1
+  0 frozen literals have no minted twin: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 4.163e-17 on h_pac_pQ_nm_var_s_gap_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_pQ = 0.436550 (production 0.257700), then restore
+  component-1 max|delta| = 1.510707e-02 (must MOVE)
+  component-2 max|delta| = 7.869559e-02 (must MOVE)
+  growth-neutrality +0.0116030441554685 -> -0.0035040274654916
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  companion lambda_q 0.676900 -> 0.575365
+  h-vector max|delta| = 6.165547e-03 (must MOVE, wall 1e-8)
+  growth-neutrality   |delta| = 0.000000e+00 (must be EXACTLY 0)
+  restore: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL D  GN is companion-independent AND the perturbation demonstrably bites : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT PQ_NM: ALL PASS
+Note: 1 warning(s) encountered in the preprocessor
+design2_mint(business_inv_m): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/business_inv_m_design2_mint.txt
+
+dd-twin DESIGN II mint — business_inv_m (register §1.-76 Step 5)
+generated from dynare/aux/aux_business_inv_m.mod (read-only) | companion esat_business_inv_m | pac pac_ib_m | form SIMPLE
+run stamp: 2026-09-26 13:36:24 | au_pac.mod mtime: 2026-08-20 11:51:21
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  sigma_ibm = 0 — the target is theta_ibm_cf*(cf_ibm_gap/100) + ln_Leff_cyc and carries NO stationary gap. SIMPLE, kind dl DECLARED not inferred (§1.-46: dl can never be inferred). A kind-ll component here would be the Check J failure mode.
+
+LEG 1 compile: PASS (27 endo, 20 exo, 78 params)
+        companion members = 22
+        SIMPLE target, kind = dl (declared, not inferred — §1.-46)
+LEG 2 initialize + mint: PASS
+
+--- component 1 (the single vector, kind dl) : 23 h-parameters, max|h| = 1.269000e-01 ---
+  growth-neutrality correction = NaN
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (23 h_pac_ib_m_* literals parsed from au_pac.mod)
+  h_pac_ib_m_constant                                  mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_g_gap_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_s_gap_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_s_gap_lag_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_yhat_nm_lag_1                         mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_q_m_gap_lag_1                         mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_yhat_nmk_gap_lag_1                    mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_yhat_dw_gap_lag_1                     mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_i_gap_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_i_gap_lag_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_pi_au_gap_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_u_gap_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_yhat_us_lag_1                         mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_pi_us_gap_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_ibar_lag_1                            mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_pibar_au_lag_1                        mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_pibar_us_lag_1                        mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_piQ_lag_1                             mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_pi_m_lag_1                            mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_dln_pcom_lag_1                        mint +0.0010388440078283  frozen +0.0010388440078283  |d| 4.597e-17
+  h_pac_ib_m_var_pcom_gap_lag_1                        mint +0.0008119812457211  frozen +0.0008119812457211  |d| 4.066e-17
+  h_pac_ib_m_var_pcom_bar_lag_1                        mint +0.0012625281000000  frozen +0.0012625281000000  |d| 2.168e-19
+  h_pac_ib_m_var_ib_m_hat_lag_1                        mint -0.1269000000000000  frozen -0.1269000000000000  |d| 0.000e+00
+
+  matched 23 of 23 frozen literals; 0 minted parameters have no frozen twin
+  0 frozen literals have no minted twin: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 4.597e-17 on h_pac_ib_m_var_dln_pcom_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_ibm = 0.240350 (production 0.126900), then restore
+  component-1 max|delta| = 1.134500e-01 (must MOVE)
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  SKIPPED: lambda_q absent from this companion, or no GN scalar to test.
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT BUSINESS_INV_M: ALL PASS
+step5: report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/step5_belief_layer_report.txt
+
+dd-twin STEP 5 — the Design II belief layer across ALL SIX production PAC blocks
+register §1.-76. run stamp: 2026-09-26 13:36:24
+
+block            form         c1     c2 frozen  worst|diff|    verdict
+consumption      design2      25     25     24    4.716e-17       true
+business_inv_nm  design2      24     24     23    6.939e-17       true
+housing_inv      design2      22     22     21    4.667e-17       true
+employment_nm    design2      23     23     22    4.705e-17       true
+pQ_nm            design2      24     24     23    4.163e-17       true
+business_inv_m   simple       23     23     23    4.597e-17       true
+
+--- WHAT THE SIX ESTABLISH JOINTLY, and could not establish one at a time -----
+
+(1) THE BELIEF LAYER IS NOT A CONSUMPTION RESULT. §1.-71 ratified Design II on one
+    companion. A single block cannot distinguish "the composite target preserves the
+    forward transmission" from "this companion happens to be block-diagonal in a way
+    that makes it work". Six companions with different state sets, different member
+    counts and different target economics do.
+
+(2) THE MINTED h-VECTOR IS INVARIANT TO THE HOST'S ERROR-CORRECTION EXPRESSION, and
+    that had never been tested. blocks/consumption_design2.mod ships the §1.-71 host
+    form, ec*(pac_target_nonstationary(...) - level(-1)); the five generated units ship
+    the §1.-74 CORRECTED form, ec*(TARGET(-1) - level(-1)). Both reproduce their frozen
+    literals bijectively at bit level. pac-tools/hVectors.m says the mint reads {ec
+    speed, ar lag, discount} and the companion and NEVER the EC's target expression;
+    this is that claim measured rather than read. It also means the §1.-74 defect was
+    purely a SIMULATION defect — the expectation was always right, the error correction
+    was pointed at the wrong object.
+
+(3) MINING IS THE CONTROL, and it is the reason this is a reading and not a policy.
+    Five blocks read LIVE and take a composite; mining reads DEAD (sigma_ibm = 0) and
+    takes a SIMPLE kind-dl target. If every block took a composite, the precondition
+    would be decorative. It is not: one of the six comes out the other way.
+
+--- WHAT THIS DOES NOT ESTABLISH ------------------------------------------
+These are MINT units, never cherrypicked and never simulated. They establish that the
+composite machinery reproduces production's forward transmission on production's own
+companions. They do NOT put a 23-state gap-space companion inside the twin: those
+states are model-internal by design (production's insulated belief VAR), so host NLS
+against them stays impossible until every block producing them migrates AND the twin
+grows the states themselves. The twin's estimable blocks still run 2-4 state reduced
+companions fitted on bridge data, and §1.-72's measurement of what that costs
+(yh_ratio_hat alone is 54.6% of consumption's expectation and has no twin state)
+stands unchanged. Step 5 closes the DESIGN question, not the STATE question.
+
+STEP 5 BELIEF LAYER: ALL PASS
+=== PILOT step 3: consumption block estimation (composite target) ===
+STEP L2 consumption: AU_DLN_C named; std 0.016833 over 132 obs. ITEM B: production's rent leg chi_csup*s_crent = 0.217552 is now PORTED (sd 2.963038e-04, 1.76 % of consumption-growth sd)
+P57 AU_WB_L re-centred: launch value -3.098524 -> level at launch +0.000e+00
+P53 wage-bill object on dbase: mean raw +0.00827, mean NET of trend +0.00046 (K6 wall 1e-3)
+Note: 1 warning(s) encountered in the preprocessor
+
+
+                       OLS Estimation of equation 'AU_HH_OCOR_TARGET'
+
+    Dependent Variable: AU_HH_COR_tmp
+    No. Independent Variables: 1
+    Observations: 124 from 1995Q2 to 2026Q1
+
+                                   Estimates          t-statistic          Std. Error   
+                                ________________    ________________    ________________
+
+    au_consumption_tar_const            -0.53217             -132.26           0.0040235
+
+    R^2: 0.972974
+    R^2 Adjusted: 0.972974
+    s^2: 0.002007
+    Durbin-Watson: 0.199978
+________________________________________________________________________________________
+
+
+
+                                   SUR Estimation
+
+    Model name: AU_HH_OCOR_L
+    No. Equations: 1
+    No. Independent Variables: 2
+    Observations: 122
+                           Estimates          t-statistic          Std. Error   
+                        ________________    ________________    ________________
+
+    au_hh_ocor_drift           0.0060841              6.7294          0.00090411
+    au_hh_ocor_ar_L1              0.1006              1.1167            0.090087
+
+    R^2: 0.010118
+    R^2 Adjusted: 0.001869
+    s^2: 0.000054
+    Durbin-Watson: 1.921620
+________________________________________________________________________________
+
+C-T16b: all 13 written AU_PV_YH coefficients re-derived from the compiled belief VAR, max |d| = 4.90e-13
+ROW B2: 12 AU_BS_* histories set to ZERO on dbase (1993Q1..2026Q1), before AU_PV_YH's history reads them
+C-T16e: AU_PV_YH history built from the SAME 13 coefficients and bridges the .mod runs
+STEP G C1a production adding-up: sum = 1.0000000000000000  (1 - sum = +0.000e+00)
+STEP G C1b twin wired: beta_cl 0.5134840981707649 + beta_ct 0.0000000000000000 (REFUSED) + beta_cp 0.0937084573942923 + au_c_w 0.1193317422434368
+                       = 0.7265242978084940   (target 1 - beta_ct = 0.7265242978084940)
+STEP G C3 net tilts: wt -0.244553127  (tr - tr_fisc) +0.143188054  prop -0.017966670  wealth +0.119331742
+STEP G2 D4: all three host legs present in consumption.mod; host diff() count = 3
+STEP G2 host cash-flow legs LIVE: au_c_dsr -0.001006  au_c_dep +0.0005  au_c_trwb +0.0309375
+
+Parameters declarations and calibrations are saved in consumption/model/pac-expectations/pac_consumption-parameters.inc.
+Expectation unrolled expression is saved in consumption/model/pac-expectations/pac_consumption-expression.inc.
+Growth neutrality correction is saved in consumption/model/pac-expectations/pac_consumption-growth-neutrality-correction.inc.
+Expectation dseries expression is saved in +consumption/+pac_expectations/+pac_consumption/evaluate.m.
+
+C-T16c(1): AU_PV_YH absent from the BELIEF target — the Zimic split holds
+STEP G C2 wiring: all 6 household states present in cherrypicked consumption/model.inc
+C-T16c(2): AU_PV_YH present in cherrypicked consumption/model.inc
+STEP G2 D2 sink control: AU_DSR_GAP and AU_DEP_INC_GAP now reach the joint model
+C-B1 ARRIVAL: all 12 AU_BS_* states reached ../simulation/estimation/consumption/model.inc with their own equation (tag + LHS + endogenous.inc)
+consumption block: ported, minted, cherrypicked, dbase_updated saved
+
+dd-twin consumption block — FIDELITY-PORTED (register §1.-136, rule P48; income object P52)
+companion: esat_consumption (var_model, 14 members — the SHARED BELIEF CORE's ELEVEN
+           readable states plus this block's own AU_HH_OCOR_L / AU_YH_RATIO /
+           AU_TAU_PAYG_GAP; M3 STAGE C, was 8 hand-rolled members)
+
+estimated (the disclosed exception: dd-form objects with no production counterpart):
+  au_consumption_tar_const     = -0.5321686355
+  au_hh_ocor_drift             = +0.0060841342
+  au_hh_ocor_ar_L1             = +0.1006009222
+
+ARCHIVED NATIVE — comparator only, and ⚠⚠⚠ IT SELF-ERASES (rule P55; the class
+was found at P54). These are read from aux/twin_model_object.json, which the seal
+cycle RE-EXPORTS at the end of every cycle — so from the next run on this "archive"
+is the PORTED value. It is inert today ONLY because the two coincide. Printed
+without "=" and under a header that classifies to nothing, so no provenance claim
+is ever read off a superseded number. ⛔ It is NOT re-derived from data the way
+policy/prices/wages now are: this block has no pac.estimate.nls call left, and
+restoring one purely to produce a comparator is a behaviour change, recorded and
+not taken here.
+  au_ecm_pac_consumption   archived +0.2006000000
+  au_hh_cor_pac_L1         archived +0.0100000000
+
+PORTED (READ from dynare/aux/model_object.json — companion laws, host speeds):
+  rho_tau_PAYG                 = +0.9200000000000000
+  alpha_tau                    = +0.0500000000000000
+  rho_yh_aux                   = +0.7837000000000000
+  a_yh_y                       = +0.1200000000000000
+  a_yh_u                       = -0.0700000000000000
+  au_ecm_pac_consumption       = +0.2006000000000000
+  au_hh_cor_pac_L1             = +0.0100000000000000
+  b3_c                         = +0.0265000000000000
+  w_nm_g                       = +0.5770980000000000
+  phi_fo_w_qn_m                = +0.0826000000000000
+  alpha_c_wb                   = +0.1800000000000000
+  beta_cl                      = +0.5134840981707649
+  beta_ct                      = +0.0000000000000000
+  beta_cp                      = +0.0937084573942923
+  au_c_w                       = +0.1193317422434368
+  au_c_dsr                     = -0.0010060000000000
+  au_c_dep                     = +0.0005000000000000
+  au_c_trwb                    = +0.0309375000000000
+  au_ypot_qk                   = +0.5100000000000000
+  au_elsqmt_launch             = +8.8989177551768961
+
+M3 STAGE C — the ten PERCEIVED companion-law coefficients this block used to own,
+now supplied by the SHARED BELIEF CORE (belief_core_vals.inc, generated from the compiled
+production model). Printed as core-literal beside the pv chain's local copy; consumption.m
+ASSERTS every pair equal to 1e-12, and dd_twin/aux/nc_m3c_control.py checked the same
+ten offline, |diff| 0.00e+00, BEFORE the migration:
+  bc_lambda_q            = +0.6768999999999999   (perceived core literal; pv-chain copy +0.6768999999999999)
+  bc_sigma_q             = +0.0042000000000000   (perceived core literal; pv-chain copy +0.0042000000000000)
+  bc_a1_i                = +0.9300000000000000   (perceived core literal; pv-chain copy +0.9300000000000000)
+  bc_a2_i                = +0.0000000000000000   (perceived core literal; pv-chain copy +0.0000000000000000)
+  bc_alpha_i_belief      = +0.0294000000000000   (perceived core literal; pv-chain copy +0.0294000000000000)
+  bc_beta_u_belief       = +0.0480000000000000   (perceived core literal; pv-chain copy +0.0480000000000000)
+  bc_lambda_pi_belief    = +0.2578000000000000   (perceived core literal; pv-chain copy +0.2578000000000000)
+  bc_kappa_pi_belief     = +5.1181999999999999   (perceived core literal; pv-chain copy +5.1181999999999999)
+  bc_rho_u_gap           = +0.8260999999999999   (perceived core literal; pv-chain copy +0.8260999999999999)
+  bc_okun_map            = -11.4299999999999997   (perceived core literal; pv-chain copy -11.4299999999999997)
+  ⭑ AU_S_GAP / AU_S_GAP_LAG / AU_PIBAR / AU_PI_M are IN eqtags as of M4 STEP B.
+   Until then NO EQUATION IN belief_core_eqns.inc READ THEM (a statement about the
+   BELIEF CORE only -- in the JOINT model all three have live laws and move): their
+   only production route is var_pi_m (aux_consumption.mod:216 -> :192), which the core
+   did not emit -- so they minted EXACTLY 0.000000 and were left out, not shipped weightless.
+   belief_core_eqns.inc now emits var_pi_m (two coefficients READ from the satellite,
+   ruled DECISION_RULE_M4B.md §0), so all four mint non-zero and c MISSING falls to 0.
+   ⛔ The /100 on (AU_S_GAP - AU_S_GAP_LAG) is LOAD-BEARING: b_pm_s_belief is
+   calibrated on production's FRACTION s_gap and AU_S_GAP is PERCENT.
+  ⭑ AMENDMENT C6: AU_YH_RATIO (production's var_yh, aux_consumption.mod:227-228) now
+   carries the FOUR-SECTOR VA combination, not the collapse onto AU_Y_GAP. The retired
+   w_qn_c_sum = 0.9787000000 DROPPED AGRICULTURE; the satellite's own w_qn_nm = 0.6043 is the
+   compiled w_qn_nm + w_qn_ag = 0.5830000000 + 0.0213000000 EXACTLY, and the five weights sum to 1.0000000000000000.
+   ⭐ PAID BY T16 / STAGE 8a (2026-09-01): the SEVEN-STATE pv chain that used the collapsed
+   w_qn_c_sum is RETIRED. AU_PV_YH carries production's own 15-leg pv_yh literal, so no
+   twin weight is derived from the agriculture-dropping sum any more. Measured cost of
+   the chain before it went: b_yhat_nm +46.4%, b_i_gap/b_pi_au_gap +41.1%, b_u_gap
+   -37.3%, and eleven states invisible = 13.8% of the PV weight mass.
+
+imposed (coefficient policy: targets imposed, disclosed):
+  au_hh_ypot                   = +1.0000000000000000
+  au_beta_discount_consumption = +0.9800000000000000
+
+target-leg weights (T16 / STAGE 8a: the DIRECT c_hat legs alone — the pv share is
+no longer a WEIGHT, it is the state AU_PV_YH at unit weight):
+  au_c_tw_i                    = -0.0114558472553699
+  au_c_tw_pi                   = +0.0114558472553699
+  au_c_tw_yh                   = +1.0000000000000000
+  au_c_tw_tau                  = -0.2386634844868736
+  au_c_tw_i_live               = -0.0114558472553699
+  au_c_tw_pi_live              = +0.0114558472553699
+  ⭑ live == belief on i and pi after STAGE 8a (CONTROL C-T16d): production's live
+    c_hat and its companion var_c load a_c_i / a_c_pi identically.
+  ⛔ au_c_tw_yh_live / au_c_tw_u_live / au_c_tw_y_live RETIRED with the 7-state chain.
+
+dropped companion legs (disclosed; production h_pac_c shares in brackets):
+  b_yhat_nm: delta*b_yhat_us [0.6%], phi_g_belief*b_g_gap [0.4%]
+  b_pi_au_gap: alpha_pc/beta_pc_m/gamma_oil legs [<0.01% each]
+  c_hat wealth/HtM legs (a_c_w, beta_cl/ct/cp): states absent — stage 5
+  P52 income base: the phi_fo*w_qn_m mining slice (0.0826 of the base) needs a mining-
+   capacity state — owed to port #2 (mining); w_gi*n_gi govt investment (0.00077) — no
+   public GFCF in the twin. The base is exp(AU_YSTAR_L) - w_nm_g*AU_G, read LAGGED.
+  P53 host wage-bill leg alpha_c_wb*diff(AU_WB_L(-1)), AU_WB_L = log(AU_HH_DIR) - (NSTAR + PROD_LAB), COE at consumption prices (ROW IG7a): the
+   (w_sav_T/w_sav_L)*diff(tr_H_real_gap) transfers term is dropped (no transfers in the twin);
+   dbase mean of the object: raw +0.00827, net of trend +0.00046 (K6 wall 1e-3).
+
+derived (P57, REORDER_RULE_R3 — the wage-bill level's launch value, a re-centring CONSTANT
+with no economics: AU_WB_L = log(AU_HH_DIR) - (NSTAR + PROD_LAB) - au_wb_l_launch, so the level is
+zero at launch and the PF cold path's zero-initialised lag auxiliary is consistent — P53's K1):
+  au_wb_l_launch               = -3.0985243976695935
+   Twin own-production share at launch: w_nm_g*G/Y* = 0.1312 (production 0.1154).
+  (tau_PAYG: the LIVE alpha_tau stabiliser law IS ported — the Zimic rename
+   idiom carries it to the joint while the companion mints off the belief AR)
+
+minted PAC expectation parameters:
+  h_pac_consumption_component1_constant                    = +0.0060625690533946
+  h_pac_consumption_component1_var_AUX_DIFF_10_lag_1       = +0.0219070537979702
+  h_pac_consumption_component1_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_YHAT_NM_lag_1        = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_I_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_PI_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_U_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_QM_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_YHAT_NMK_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_YHAT_DW_GAP_lag_1    = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_G_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_YHAT_US_lag_1        = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_DPCOM_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_S_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_S_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_PIBAR_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_PI_M_lag_1           = +0.0000000000000000
+  pac_consumption_component1_pac_growth_neutrality_correction = +0.0718817812118743
+  h_pac_consumption_component2_constant                    = +0.0001908548530543
+  h_pac_consumption_component2_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_YHAT_NM_lag_1        = +0.3566813236281198
+  h_pac_consumption_component2_var_AU_I_GAP_lag_1          = +0.1416411518389273
+  h_pac_consumption_component2_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_PI_GAP_lag_1         = +0.0082744059409668
+  h_pac_consumption_component2_var_AU_U_GAP_lag_1          = -0.0173152864676096
+  h_pac_consumption_component2_var_AU_QM_GAP_lag_1         = +0.0096772823511270
+  h_pac_consumption_component2_var_AU_YHAT_NMK_GAP_lag_1   = +0.0139937025787202
+  h_pac_consumption_component2_var_AU_YHAT_DW_GAP_lag_1    = +0.0117435947451903
+  h_pac_consumption_component2_var_AU_G_GAP_lag_1          = +0.0330277067737195
+  h_pac_consumption_component2_var_AU_YHAT_US_lag_1        = +0.0001661623212107
+  h_pac_consumption_component2_var_AU_DPCOM_lag_1          = +0.0044412425007532
+  h_pac_consumption_component2_var_AU_S_GAP_lag_1          = +0.0000360228114968
+  h_pac_consumption_component2_var_AU_S_GAP_LAG_lag_1      = -0.0000649128471440
+  h_pac_consumption_component2_var_AU_PIBAR_lag_1          = -0.0004567728381707
+  h_pac_consumption_component2_var_AU_PI_M_lag_1           = +0.0001514050732839
+  h_pac_consumption_component3_constant                    = +0.0016585190055005
+  h_pac_consumption_component3_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_YHAT_NM_lag_1        = +0.3729930431782008
+  h_pac_consumption_component3_var_AU_I_GAP_lag_1          = -0.0044223001134709
+  h_pac_consumption_component3_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_PI_GAP_lag_1         = +0.0154445367932894
+  h_pac_consumption_component3_var_AU_U_GAP_lag_1          = +0.0003858741613098
+  h_pac_consumption_component3_var_AU_QM_GAP_lag_1         = +0.0664773417653157
+  h_pac_consumption_component3_var_AU_YHAT_NMK_GAP_lag_1   = +0.0631298101051346
+  h_pac_consumption_component3_var_AU_YHAT_DW_GAP_lag_1    = +0.1017220909000047
+  h_pac_consumption_component3_var_AU_G_GAP_lag_1          = +0.0193885636038605
+  h_pac_consumption_component3_var_AU_YHAT_US_lag_1        = +0.0002436444371816
+  h_pac_consumption_component3_var_AU_DPCOM_lag_1          = +0.0382609966900620
+  h_pac_consumption_component3_var_AU_S_GAP_lag_1          = +0.0003129598677121
+  h_pac_consumption_component3_var_AU_S_GAP_LAG_lag_1      = -0.0005640237434122
+  h_pac_consumption_component3_var_AU_PIBAR_lag_1          = -0.0039559525899297
+  h_pac_consumption_component3_var_AU_PI_M_lag_1           = +0.0013023221811289
+  h_pac_consumption_component4_constant                    = +0.0000019575647854
+  h_pac_consumption_component4_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component4_var_AU_YH_RATIO_lag_1       = +0.0885316609131800
+  h_pac_consumption_component4_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component4_var_AU_YHAT_NM_lag_1        = +0.0206701121419767
+  h_pac_consumption_component4_var_AU_I_GAP_lag_1          = -0.0002709992902411
+  h_pac_consumption_component4_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component4_var_AU_PI_GAP_lag_1         = +0.0000850937628529
+  h_pac_consumption_component4_var_AU_U_GAP_lag_1          = -0.0002000624054157
+  h_pac_consumption_component4_var_AU_QM_GAP_lag_1         = +0.0032514934468547
+  h_pac_consumption_component4_var_AU_YHAT_NMK_GAP_lag_1   = +0.0031326170958017
+  h_pac_consumption_component4_var_AU_YHAT_DW_GAP_lag_1    = +0.0049431818659206
+  h_pac_consumption_component4_var_AU_G_GAP_lag_1          = +0.0011881439033570
+  h_pac_consumption_component4_var_AU_YHAT_US_lag_1        = +0.0000129303608402
+  h_pac_consumption_component4_var_AU_DPCOM_lag_1          = +0.0000455543716942
+  h_pac_consumption_component4_var_AU_S_GAP_lag_1          = +0.0000003694799700
+  h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1      = -0.0000006657999599
+  h_pac_consumption_component4_var_AU_PIBAR_lag_1          = -0.0000046850921983
+  h_pac_consumption_component4_var_AU_PI_M_lag_1           = +0.0000015529885416
+  h_pac_consumption_component5_constant                    = +0.0000000000000000
+  h_pac_consumption_component5_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_TAU_PAYG_GAP_lag_1   = +0.1434602626031178
+  h_pac_consumption_component5_var_AU_YHAT_NM_lag_1        = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_I_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_PI_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_U_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_QM_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_YHAT_NMK_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_YHAT_DW_GAP_lag_1    = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_G_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_YHAT_US_lag_1        = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_DPCOM_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_S_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_S_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_PIBAR_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_PI_M_lag_1           = +0.0000000000000000
+
+unrolled PAC expectation (the SHAPE is the thing to read — it must load
+GROWTH states, not log levels):
+// This file has been generated by Dynare (26-Sep-2026 13:36:25).
+h_pac_consumption_component1_constant+au_c_tw_i*h_pac_consumption_component2_constant+au_c_tw_pi*h_pac_consumption_component3_constant+au_c_tw_yh*h_pac_consumption_component4_constant+au_c_tw_tau*h_pac_consumption_component5_constant + (h_pac_consumption_component1_var_AUX_DIFF_10_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AUX_DIFF_10_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AUX_DIFF_10_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AUX_DIFF_10_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AUX_DIFF_10_lag_1)*diff(AU_HH_OCOR_L(-1))
+ + (h_pac_consumption_component1_var_AU_YH_RATIO_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YH_RATIO_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YH_RATIO_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YH_RATIO_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YH_RATIO_lag_1)*AU_YH_RATIO(-1)
+ + (h_pac_consumption_component1_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_TAU_PAYG_GAP_lag_1)*AU_TAU_PAYG_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_YHAT_NM_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YHAT_NM_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YHAT_NM_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YHAT_NM_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YHAT_NM_lag_1)*AU_YHAT_NM(-1)
+ + (h_pac_consumption_component1_var_AU_I_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_I_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_I_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_I_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_I_GAP_LAG_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_I_GAP_LAG_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_I_GAP_LAG_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_I_GAP_LAG_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_I_GAP_LAG_lag_1)*AU_I_GAP_LAG(-1)
+ + (h_pac_consumption_component1_var_AU_PI_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_PI_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_PI_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_PI_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_PI_GAP_lag_1)*AU_PI_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_U_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_U_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_U_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_U_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_U_GAP_lag_1)*AU_U_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_QM_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_QM_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_QM_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_QM_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_QM_GAP_lag_1)*AU_QM_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_YHAT_NMK_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YHAT_NMK_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YHAT_NMK_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YHAT_NMK_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YHAT_NMK_GAP_lag_1)*AU_YHAT_NMK_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_YHAT_DW_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YHAT_DW_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YHAT_DW_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YHAT_DW_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YHAT_DW_GAP_lag_1)*AU_YHAT_DW_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_G_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_G_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_G_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_G_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_G_GAP_lag_1)*AU_G_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_YHAT_US_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YHAT_US_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YHAT_US_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YHAT_US_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YHAT_US_lag_1)*AU_YHAT_US(-1)
+ + (h_pac_consumption_component1_var_AU_DPCOM_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_DPCOM_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_DPCOM_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_DPCOM_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_DPCOM_lag_1)*AU_DPCOM(-1)
+ + (h_pac_consumption_component1_var_AU_S_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_S_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_S_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_S_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_S_GAP_lag_1)*AU_S_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_S_GAP_LAG_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_S_GAP_LAG_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_S_GAP_LAG_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_S_GAP_LAG_lag_1)*AU_S_GAP_LAG(-1)
+ + (h_pac_consumption_component1_var_AU_PIBAR_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_PIBAR_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_PIBAR_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_PIBAR_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_PIBAR_lag_1)*AU_PIBAR(-1)
+ + (h_pac_consumption_component1_var_AU_PI_M_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_PI_M_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_PI_M_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_PI_M_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_PI_M_lag_1)*AU_PI_M(-1)
+
+growth-neutrality term:
+// This file has been generated by Dynare (26-Sep-2026 13:36:25).
+pac_consumption_component1_pac_growth_neutrality_correction*diff(AU_HH_OCOR_L(-1))
+
+pac.print on the composite target succeeded: true
+
+=== M6 STAGE 7 STEP G — the LIVE c_hat income-composition tilts (au_pac.mod:2140) ===
+PORTED (READ from model_object.json, never typed):
+  beta_cl    = +0.5134840981707649   <- production beta_cl
+  beta_ct    = +0   <- production beta_ct
+  beta_cp    = +0.0937084573942923   <- production beta_cp
+  au_c_w     = +0.1193317422434368   <- production a_c_w   [RENAMED: Check D, a_c_w is a SUBSTRING of alpha_c_wb]
+
+⭐ C1 ADDING-UP: the four propensities sum to 0.7265242978084940 (1 - sum = +2.735e-01).
+   That is a RESTRICTION, not a coincidence: production's P1/F3 recomposition is a
+   pure COMPOSITION TILT, so the aggregate loading on yh_inc_agg is EXACTLY -1 and
+   a common move in all four income gaps contributes ZERO to the target.
+   ⛔ THE DRIVER SAID -0.9800. It is -1.0. Corrected in the record.
+
+⭐ C3 NET TILTS against the normalised w_sav shares [0.758037 0.130288 0.111675]:
+   wt_H -0.244553127 | (tr_H - tr_H_fisc) +0.143188054 | prop_H -0.017966670 | wealth +0.119331742
+   The labour MPC sits BELOW the labour income share, so a wage-led income mix
+   tilts the consumption target DOWN. That sign pattern is production's, not a choice.
+
+⛔⛔ LIVE TARGET ONLY. The belief companion does NOT gain these states and must not:
+   yh_inc_agg is HOST-ONLY, aux_consumption.mod:108-118 holds wt_H_real_gap as a pure
+   SINK, h_pac_c_var_wt_H_real_gap_lag_1 = 0 EXACTLY, and zero_loaded_verdicts.txt
+   records the seam as EXPECTED. Production's own Zimic split, not a simplification.
+
+⛔ HOST LEGS NOT WIRED, AND THE REASON IS THAT THEY ARE DEAD: production's ln_c_level
+   carries the same states again at b_HtM = b_HtM_tr = b_HtM_pr = alpha_c_w = 0,
+   all four EXACTLY zero in the compiled model. Measured: 0 0 0 0.
+
+⚠ NO dbase HISTORY IS BUILT FOR THE SIX NEW varexo, DELIBERATELY. consumption.m loads
+   dbase.mat (the COLD bridge, 104 series) where every other block loads
+   dbase_updated.mat, so this block can never see fiscal's output. The states enter
+   ONLY AU_HH_TARGET_LIVE, which is neither dyn_ols-estimated nor equation.evaluate'd.
+   ⇒ G22 (a second consumption pass) is NOT needed if this block completes. That is
+   the step's P1, and the cold-start battery is its acceptance test.
+
+⚠ G23 RAISED, NOT FIXED: this equation's PRE-EXISTING gap legs are CONTEMPORANEOUS
+   where production's c_hat lags EVERY regressor (live :2140 and companion
+   aux_consumption.mod:231 both). The anchor leg AU_HH_OCOR_L does carry production's
+   timing, so inside one equation the anchor matches c_hat(t) and the gap legs match
+   c_hat(t+1). STEP G's four new legs are written at (-1), production-verbatim.
+
+---- M6 STAGE 7 STEP G2: THE HOST CASH-FLOW LEGS (au_pac.mod:2134) ----
+Until this step the twin had NO consumption cash-flow channel, while the register's own
+b2_c->0 adjudication justified that zero by saying "the cash-flow channel remains explicit
+in alpha_DSR/alpha_dep". It did not. AU_DSR_GAP and AU_DEP_INC_GAP were LIVE states with
+real production coefficients read by NOTHING -- Check J's class one level up, on a LIVE
+HOST LEG, where neither Check J nor the twin's Check F looks.
+  au_c_dsr     = -0.001006   <- production alpha_DSR/100
+  au_c_dep     = +0.0005   <- production alpha_dep/100
+  au_c_trwb    = +0.0309375   <- production alpha_c_wb*w_sav_T/w_sav_L
+  production inputs, so the folds stay legible: alpha_DSR -0.1006 / alpha_dep +0.05 /
+  alpha_c_wb 0.18 x w_sav_T/w_sav_L = 0.154000/0.896000. All READ, never typed.
+⛔ THE FOLD IS FORCED BY DYNARE'S PAC GRAMMAR, NOT CHOSEN. Production's own
+  expressions were written verbatim first and the preprocessor rejected the block with
+  "Unsupported expression in PAC equation" (run S7I1). The PAC additive-part parser
+  accepts each non-EC term ONLY as <one parameter>*<one variable>: no parameter
+  products, no /100, no parenthesised (A - B). Hence two additive regressors per leg.
+⭑ THE DISCLOSURE ABOVE THE HOST IS CORRECTED, NOT JUST EXTENDED. :2134 puts ONE
+  alpha_c_wb on a THREE-element bracket; diff(AU_WB_L(-1)) substitutes for the first two
+  and the third is now restored, so "the transfers term is dropped" is retired as FALSE.
+⭑ NO NEW UNIT BRIDGE. The /100 on both rate gaps carries over verbatim (au_d2y_ss,
+  au_dep2y_ss, au_rho_dsr, au_rho_dep_inc, au_kappa_dsr_d2y are all BIT-EQUAL to
+  production's); tr_H_real_gap is FRACTION on both sides and gets none.
+
+⭐ M6 STAGE 8 ITEM B — THE RENT LEG OF production's dln_c, PORTED (READ from
+  dynare/aux/model_object.json). Both already existed in the joint model via
+  supply.mod:231/233, so the joint parameter count does NOT move; they are declared
+  here because a block compiles against its OWN .mod (trap 35).
+  au_chi_csup      = +1   <- production chi_csup
+  au_s_crent       = +0.217552   <- production s_crent
+⭑ UNBRIDGED, and that is checkable rather than asserted: supply.mod:783 already
+  carries the identical bracket into AU_K_DW_USE, whose AU_K_DW_G is FRACTION.
+⛔ THE COST WAS NEVER IN THIS BLOCK. AU_DLN_C is read by SIX residual-free identities
+  with histories in three other files, and FIVE more read those. CHECK H
+  (aux/check_identity_histories.py) verifies all eleven in two seconds.
+
+CONSUMPTION BLOCK: PORTED + MINTED
+=== PILOT step 4: policy block — Taylor rule, speeds PORTED (P54) ===
+
+
+                    OLS Estimation of equation 'AU_I_GAP_RULE'
+
+    Dependent Variable: AU_I_GAP
+    No. Independent Variables: 3
+    Observations: 123 from 1995Q2 to 2025Q4
+
+                         Estimates          t-statistic          Std. Error   
+                      ________________    ________________    ________________
+
+    au_taylor_rho              0.96428              50.334            0.019158
+    au_taylor_pi_r            0.043693               3.041            0.014368
+    au_taylor_u_r             -0.01193             -1.0142            0.011763
+
+    R^2: 0.966203
+    R^2 Adjusted: 0.965640
+    s^2: 0.007380
+    Durbin-Watson: 0.873951
+______________________________________________________________________________
+
+policy block: PORTED, cherrypicked
+
+dd-twin policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)
+run stamp: 2026-09-26 13:36:27
+estimation range 1995Q1..2025Q4 (DERIVED — AU_U_GAP ends a quarter before the panel)
+
+=== WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================
+From §1.-70 to §1.-78 this block was a reduced-form AR(2) placeholder. §1.-78
+promoted the missing rule from "the reason parity 3's crowding-out legs miss"
+(§1.-75) to THE REASON A WALL FAILS: tot_parking WALL T6 fired because the twin's
+slack gap never closed, so the wage host's Phillips leg drove a permanent real-wage
+drift. A Phillips curve is only well posed if the slack it reads MEAN-REVERTS.
+§1.-79 migrated production's FORM and estimated its three speeds natively.
+P54 ports the SPEEDS: under the §1.-136 FULL FIDELITY FIRST ruling the twin is to
+RECREATE production first and re-estimate later, so production's compiled values
+ship and the native fit becomes a comparator.
+
+=== ⚠⚠⚠ THE PRECONDITION FOUND AN OBJECT MISMATCH FIRST =============
+Production's i_gap is the NOMINAL cash-rate gap (au_pac.mod:110, :2261), and
+where production wants a real rate it writes i_gap - pi_au_gap out (:1788).
+The twin's AU_I_GAP was an EX-POST REAL gap from §1.-70 to §1.-78, under a
+header in build_dbase.m asserting "Same object class as production's belief
+state i_gap". It was not. A Taylor rule cannot be written on a real rate
+without changing what its inflation coefficient means, so the OBJECT was
+corrected first (§1.-79) and measured on its own before the rule was added.
+
+=== THE RULE, production's form (au_pac.mod:2291) ===================
+  i_gap = lambda_i*i_gap(-1)
+        + (1-lambda_i)*(alpha_i_live*pi_au_gap(-1) - beta_u*(100*u_gap(-1)))
+B1's full swap put the activity leg on the UNEMPLOYMENT gap (MARTIN),
+not the output gap, and the twin follows it.
+
+⚠⚠ THE 100x BRIDGE IS ABSENT AND ITS ABSENCE IS THE CORRECT PORT — verified,
+not assumed. The certified column is unemployment_gap_pp = 100*u_gap
+(make_shock_csvs.m:123) and the twin's AU_U_GAP is compared to it UNSCALED
+(parity/shock_legs.m:25), so the two are the same object in PERCENTAGE POINTS
+and beta_u ports at face value. AU_PI_GAP and pi_au_gap are both %/q. [stated]
+
+=== PORTED (READ from dynare/aux/model_object.json — never typed) ====
+THE LIVE VALUES. Production's compiled constants, re-expressed in the twin's
+algebraically identical reduced form:
+  au_taylor_rho            = +0.9531637743   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 58.15, T 124)
+  au_taylor_pi_r           = +0.0368432624   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 2.71, T 124)
+  au_taylor_u_r            = -0.0273056000   <- -(1-lambda_i)*beta_u
+production's own three, READ (printed without "=" — they are not twin
+parameters and must not be read as a provenance claim about one):
+  lambda_i     (au_pac.mod:2291)   +0.9576000000
+  alpha_i_live (au_pac.mod:1176)   +0.3001000000
+  beta_u       (au_pac.mod:1179)   +0.6440000000
+  PORT LANDED (live values equal the port struct to 1e-12; rho and pi_r per ROW E1-pol) : true
+CONDITIONAL OLS (ROW E1-pol) -- u-weight held at -0.027306: rho +0.953164 (t 58.15), pi_r +0.036843 (t 2.71), T 124
+
+THE NOMINAL ANCHOR, also READ (au_pac.mod:2335). ⚠ These three were TYPED
+LITERALS in policy.mod while build_dbase.m read the same three from
+model_object.json to build the AU_PIBAR SERIES — two copies of one constant,
+the WALL 10 pattern. P54 makes both sides read. Numerically a no-op today.
+  au_lambda_pibar          = +0.9300000000
+  au_omega_pibar           = +0.3000000000
+  au_pi_ss                 = +0.6250000000   (%/q; = 2.5%/yr, the RBA midpoint)
+⭑ AND PRODUCTION'S pibar_au IS ENDOGENOUS, NOT EXOGENOUS. The ruled ledger's
+C-3 (equivalence_ledger.txt rows UP-policy / UP-policy-pibar) says the twin's
+"endogenous AU_PIBAR with indexation" differs from "production's exogenous
+pibar_au". Against the compiled model that is FALSE: pibar_au is ENDOGENOUS
+(model_object.json; au_pac.mod:2335) and its law is this one, term for term, at
+these same three constants, indexing to the same object (production's pi_au is
+CPI inflation; the twin's 100*diff(log(AU_PQ)) is CPI inflation, AU_PQ = au_cpi,
+build_dbase.m:173). The anchor is ALREADY a faithful port and there is no
+"exogenous target object" to move to. The ledger is a RULED artefact and is NOT
+edited here; the finding is raised in FINDINGS_P54.md §5. [stated]
+⚠ ibar is NOT wired to pibar. Production keeps them independent and register
+§5.47 ruled that Fisher wiring "not worth doing"; porting it would be porting a
+wiring production ruled against.
+
+=== NATIVE OLS — COMPARATOR ONLY, NOT THE LIVE VALUE =================
+RE-RUN EVERY CYCLE, never archived: an estimate re-derived from data cannot go
+stale, and the P48 archive template reads the superseded value out of
+twin_model_object.json — which the seal cycle re-exports, so by the next run the
+"archive" is the PORTED value (visible today in consumption_block_report.txt,
+whose ARCHIVED NATIVE au_ecm_pac_consumption is byte-identical to its PORTED one).
+Reduced form (dyn_ols is linear in parameters and (1-rho)*alpha is not):
+  au_taylor_rho    native  +0.9642840587  (s.e. 0.019158)
+  au_taylor_pi_r   native  +0.0436925802  (s.e. 0.014368)
+  au_taylor_u_r    native  -0.0119298577  (s.e. 0.011763)
+  R2               native  0.966203
+STRUCTURAL long-run coefficients of the native fit, against what SHIPS:
+  smoothing   rho     native +0.964284   ->  PORTED +0.953164
+  inflation   alpha   native +1.223336   ->  PORTED +0.300100   (x0.245)
+  slack       beta_u  native +0.334021   ->  PORTED +0.644000   (x1.928)
+  ⚠ The native fit's inflation response is 4.08x production's and its slack
+    response 0.52x. Under §1.-136 these are COMPARATORS, and the re-estimation
+    phase — not this port — is where they are re-litigated against the
+    recreated baseline. A number outside a comparator obliges re-verification
+    and disclosure, never tuning (ruled 2026-08-18).
+  native slack-sign control (au_taylor_u_r < 0) : true
+
+WALLS (asserted on the LIVE values, before anything downstream reads the rule):
+  SLACK SIGN: au_taylor_u_r < 0 — a rise in unemployment must LOWER the policy
+  rate. The leg is written with a PLUS in the .mod precisely so a wrong-signed
+  value cannot be disguised by the parameter's name (the fx_ok lesson, ported
+  to a new leg) : true
+  STABILITY: |rho| < 1 : true
+  PORT LANDED : true
+
+DISCLOSED: the BELIEF companions are untouched. consumption.mod and its kin
+declare their own PERCEIVED AR law for AU_I_GAP; this file declares the
+REALIZED law. Production makes the same split and it IS the insulated-belief-
+VAR property (register §5, closed). The perceived/realized wedge is production's
+own configuration (ledger UP-belief), disclosed rather than repaired — and the
+belief architecture is the LAST row of the port order, after the companions exist.
+⚠ CONSUMER: blocks/financial.m DERIVES the 10y EH weights au_i10y_i0/au_i10y_i1
+from au_taylor_rho and runs AFTER this block, so the rho move propagates there.
+That is why the CHAIN is the unit of re-run, never a single block driver.
+
+POLICY BLOCK: PORTED
+=== PILOT step 4b: financial anchors (row 2.4b hoist: AU_PIBAR_US, AU_S_BAR; the block itself runs at 7c-ii) ===
+financial_anchors (row 2.4b): AU_PIBAR_US (pi_ss_us 0.500000) and AU_S_BAR (theta_rer_com 0.214000, norm 3.984970; ROW N4.2 theta_feer 0.589464, leg zero on history) built ahead of mining/prices; financial runs at 7c-ii
+=== PILOT step 4c: supply / slack block (§1.-75, the Okun relation) ===
+Note: 1 warning(s) encountered in the preprocessor
+supply: AU_G_WORLD history = 1.299392 %/q (twin sample, seam-asserted) vs production g_world = 0.7500 %/q — DECLARED normalisation
+supply: AU_G_IAD history = 0.007500 fraction/q (= production g_y/100, seam-asserted)
+supply: AU_G_QNM history = 0.750000 %/q (= production g_qnm, seam-asserted; one-rate premise held across 8 g_j)
+supply C1: residual the identity implies — arm A (shipped history) sd 0.000e+00 max 0.000e+00 ; arm B (retired history) sd 0.3513 max 0.8711 pp
+supply C1 arm L (ROW NL3-B1): the history against the RETIRED linear law, max 0.2854 pp (must exceed 0.1)
+STEP I/L1 supply: au_lfpstar_rho 0.9700; AU_LFP_STAR_GAP, AU_DLN_H_STAR and AU_DLN_LFP_STAR asserted ZERO on history; AU_DLN_LFP_STAR unwired (2 code refs)
+STEP L2 supply: AU_DLN_KAGG ported UNWIRED. corr vs twin dlog(AU_KB) = +0.8019, mean|diff| = 0.00397, twin I/KB 0.012527..0.029594 vs production's FIXED 0.018926
+supply ROW MI8: au_qm_els0 = 8.898917755177 (launch AU_ELS_L - AU_QM_TREND, 2025Q4); the effective-labour leg at 1 - kappa_qk_m = 0.4900 now reaches AU_IV_M (LIVE) and AU_QNM_ABS (dead at kappa_mqc = 0)
+STAGE 8b supply: au_kappa_qh 1.0000; AU_KDW_L (= log AU_KH, read by AU_Q_DW -- ROW NL1-A1 (register 1.-621))/AU_DLN_YSTAR_DW_REP/AU_YHAT_NONFARM/AU_Q_DIV_L built
+supply C-A3-1: AU_Q_NMK_DEM_L finite through 2025Q4, the last quarter every input is finite (dbase ends 2026Q1; NO fill)
+PILOT: ABORTED
+Undefined function 'b82g' for input arguments of type 'double'.
+
+Error in supply>@(oc,oib,og,ox)pval('au_w_c')*oc*(dbase.AU_DLN_C.data-pval('au_g_c')/100)+pval('au_w_ib')*oib*((b82g(dbase.AU_IB.data)-pval('au_g_ib')/100)-pval('au_w_ib_m')*b82g(dbase.AU_IB_M.data))+pval('au_w_ib')*(oib/pval('au_m_ib'))*pval('au_phi_mcapex_dom')*pval('au_w_ib_m')*b82g(dbase.AU_IB_M.data)+pval('au_w_ih')*oib*(b82g(dbase.AU_IH.data)-pval('au_g_ih')/100)+pval('au_w_gc')*og*(b82g(dbase.AU_G.data)-pval('au_g_g')/100)+pval('au_w_gi')*oib*(b82g(dbase.AU_IG.data)-pval('au_g_g')/100)+pval('au_w_x')*ox*(b82g(dbase.AU_X.data)-pval('au_g_x')/100) (line 957)
+    + pval('au_w_ib')*oib*( (b82g(dbase.AU_IB.data) - pval('au_g_ib')/100) ...
+                             ^^^^^^^^^^^^^^^^^^^^^^
+Error in supply (line 970)
+    f = tl_leg(pval(['au_o_' z '_c']), pval(['au_o_' z '_ib']), ...
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run_pilot (line 142)
+    supply;   % BEFORE every block that reads AU_Y_GAP or AU_U_GAP
+    ^^^^^^
+Error in run (line 100)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
