@@ -288,7 +288,8 @@ the BK verification outputs by regime.
 \subsection{Dimensions and Stability}
 \label{sec:overview:dims}
 
-The default production build (\texttt{REGIME=0}, \texttt{COMFX=0},
+This subsection describes the \emph{ll} feature reference; the model of record's dimensions are
+stated in Section~\ref{sec:overview:twoforms}.  The default \emph{ll} build (\texttt{REGIME=0}, \texttt{COMFX=0},
 \texttt{OPS=0}) compiles to \textbf{430 endogenous variables}, \textbf{92 exogenous shocks},
 and \textbf{735 parameters}.  Throughout this paper, dimensions are the \emph{compiled}
 dimensions Dynare solves: exactly \texttt{M\_.endo\_nbr}, \texttt{M\_.exo\_nbr} and
@@ -319,20 +320,22 @@ $\lambda_{hyst}=0$ (long-run neutral).
 \label{sec:overview:twoforms}
 
 AUSPAC is carried in \emph{two} model forms, and a reader needs to know which one every claim
-in this paper rests on.  The model described in Sections~\ref{sec:supply}--\ref{sec:properties}
-and quantified throughout is the \textbf{levels-and-levels (\emph{ll}) form}, compiled from
-\texttt{dynare/au\_pac.mod}.  Alongside it the project maintains a \textbf{genuine
-difference-form (\emph{dd}) twin} on the native Dynare PAC stack, solved under perfect
-foresight, compiled from \texttt{dd\_twin/model/consumption\_joint.mod}.  The two are not
-alternative calibrations of one file: they are separate implementations of the same economics
-in two representations, built so that the representation itself could be tested rather than
-assumed.
+in this paper rests on.  The \textbf{model of record} is the \textbf{difference-form (\emph{dd})
+model} on the native Dynare PAC stack, compiled from \texttt{dd\_twin/model/consumption\_joint.mod}
+and solved under backward, hybrid and fully model-consistent expectations.  It was built as a twin
+of the \textbf{levels-and-levels (\emph{ll}) form} compiled from \texttt{dynare/au\_pac.mod}, which
+is described and quantified in Sections~\ref{sec:supply}--\ref{sec:properties:optcontrol} and is now
+the \textbf{feature reference}.  The two are not alternative calibrations of one file: they are
+separate implementations of the same economics in two representations, built so that the
+representation itself could be tested rather than assumed.
 
 The twin exists because the \emph{ll} form reaches its polynomial-adjustment-cost expectations
 through frozen belief vectors spliced into the model file, while the ECB-MC toolchain's native
 \emph{dd} form mints them at build time from a companion declared inside each block.  Migrating
 was the only way to establish whether any published property depended on the splice.  The
-migration is complete; the two forms now divide authority as follows.
+migration is complete, the \emph{dd} model was declared production-ready in September 2026 against
+the programme's three tiers (Section~\ref{sec:properties:record}), and authority is now divided as
+follows.
 
 \begin{table}[htbp]
 \centering
@@ -343,15 +346,17 @@ migration is complete; the two forms now divide authority as follows.
 \toprule
 \textbf{Claim} & \textbf{Authoritative form} \\
 \midrule
-Structure of the \emph{dd} representation; the PAC blocks in difference form; the
-perfect-foresight solution and every PF exhibit; the twin's own estimates
-& The \textbf{dd/PF twin}. \\[0.4em]
-Response magnitudes; response phase; regime uniqueness (\texttt{REGIME=1}/\texttt{2}
-Blanchard--Kahn certificates); parameter values, dimensions and every impulse response reported
-in this paper
-& The \textbf{\emph{ll} form}, which is the \textbf{certified reference vintage}: archived in
-place, still runnable, and hashed into the parity record
-(\texttt{git hash-object} \texttt{=} \texttt{81152876c356c591092d579de017fe671ace2b20}). \\
+The model of record: its dimensions, parameter values and own estimates
+(Appendix~\ref{app:record}); its three-regime responses, long-run neutrality and production
+declaration (Section~\ref{sec:properties:record}); the forecasting mode; the perfect-foresight
+solution and every PF exhibit
+& The \textbf{\emph{dd} model}, queried by default through \texttt{model\_facts.py}. \\[0.4em]
+The block-level economics of Sections~\ref{sec:supply}--\ref{sec:fiscal_monetary}; the impulse
+responses, regime-uniqueness certificates (\texttt{REGIME=1}/\texttt{2} Blanchard--Kahn) and
+dimensions quoted in Sections~\ref{sec:overview:dims} and
+\ref{sec:properties:neutrality}--\ref{sec:properties:optcontrol}
+& The \textbf{\emph{ll} form}, the \textbf{feature reference}: still compiled, gated and guarded,
+queried through \texttt{model\_facts.py --prod}. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -585,6 +590,9 @@ and leverage satellites, the resource-fiscal satellite, or the operational forec
 optimal-control modes described in Section~\ref{sec:overview:aux}.
 
 \paragraph{The parity record, and what it does and does not certify.}
+Until September 2026 the \emph{dd} model was measured against the \emph{ll} form; the production
+programme then retired parity as the benchmark and scores the model of record against its class
+instead (Section~\ref{sec:properties:record}).  The record is kept sealed as evidence.
 The bridge between the two forms is a frozen, hashed and sealed \emph{parity record} of eleven
 verdict-bearing reports, anchored to the reference vintage above.  Its structural results are
 strong: the twin reproduces the frozen belief vectors bit-for-bit, satisfies the demand and
@@ -640,7 +648,9 @@ one-per-cent reference band.%
 % an inconsistency BECOMING VISIBLE rather than one being introduced. The peak-quarter tally rose
 % 4 -> 12 over the same stages.  Those magnitude bands are printed comparators and compute no
 pass/fail flag, which means---in the words the project register uses---\emph{the twin ships with
-no blocking test that its responses are the right size}.  The misses are measured and attributed
+no blocking test that its responses are the right size}.  (The production programme has since added two:
+no response of implausible magnitude, and no class-consensus sign lost; Section~\ref{sec:properties:record}.)
+The misses are measured and attributed
 rather than unexplained: they trace to belief-layer content that is absent from the twin by
 construction and to error-correction speeds estimated on the twin's own data --- except the
 consumption block, whose belief companion and speeds are ported from the \emph{ll} model under
@@ -831,9 +841,11 @@ wants the full table will find it, with every standard error, at
 % (policy's inflation leg, mining, prices) STAY PORTED under §1.-136 FULL FIDELITY FIRST.
 
 \paragraph{What this means for the rest of the paper.}
-Every parameter value, dimension, elasticity and impulse response reported below is computed on
-the certified reference vintage, and is guarded against it by the mechanical checks described in
-Appendix~\ref{app:solution}.  Nothing in this paper is computed on the twin.  Where the twin's
+Sections~\ref{sec:supply}--\ref{sec:fiscal_monetary} document the block-level economics on the \emph{ll}
+feature reference, and every parameter value, dimension, elasticity and impulse response they report is
+computed on it and guarded against it by the mechanical checks described in
+Appendix~\ref{app:solution}.  The model of record's own properties are collected in
+Section~\ref{sec:properties:record} and Appendix~\ref{app:record}.  Where the \emph{dd} model's
 form differs in a way that bears on the economics rather than on the implementation---most
 importantly in how expectations are formed, Section~\ref{sec:expectations}---the difference is
 described at the point it matters.

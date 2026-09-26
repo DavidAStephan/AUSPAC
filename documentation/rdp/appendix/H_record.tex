@@ -1,0 +1,42 @@
+%% H_record.tex — Appendix H: the model of record (row RDP1, register §1.-618)
+%% Dimensions are twin-scoped claims checked by Check I against dd_twin/aux/twin_model_object.json; the estimates table is GENERATED
+%% by dd_twin/aux/make_rdp_estimates_table.py (--check guards it). No number in this appendix is typed from memory.
+
+\section{The Model of Record}
+\label{app:record}
+
+This appendix collects what is specific to the \emph{dd} model of record (the difference-form twin of
+Section~\ref{sec:overview:twoforms}).  Its block-level economics are those of the \emph{ll} feature
+reference documented in Sections~\ref{sec:supply}--\ref{sec:fiscal_monetary}; what differs is the
+representation, the estimates the \emph{dd} model makes on its own history, and the properties it was
+declared on (Section~\ref{sec:properties:record}).
+
+\paragraph{Dimensions.}
+The twin compiles to 479 endogenous variables (407 declared and 72 preprocessor auxiliaries),
+163 exogenous shocks and 770 parameters across thirteen blocks.  Model state is queried with
+\texttt{python3 dynare/aux/model\_facts.py <name>}, which answers from the compiled \emph{dd} model
+and refuses to answer from a stale model object; \texttt{--prod} queries the \emph{ll} feature
+reference instead.
+
+\paragraph{Estimation on the model's own history.}
+The coefficient policy is unchanged from the \emph{ll} form: theory targets are imposed, speeds and
+short-run dynamics are estimated, and a parameter is calibrated only where the data cannot identify it.
+In the \emph{dd} model each speed or short-run coefficient was re-estimated on the model's own history
+conditional on the imposed legs of its equation, and adopted only where its $t$-statistic is at least
+1.96; otherwise the ported value is held.  Table~\ref{tab:h:r89} lists every such decision, read from
+the block reports.  Three further significant estimates were \emph{refused} because, adopted, they
+broke a correctness wall of the exact long-run tier: a much slower mining-investment error-correction
+speed and a much slower non-resource-export speed each left a capital or external stock outside its
+long-run tolerance at the 200-quarter horizon, and the capital-gap feedback on business investment was
+estimated with the wrong sign.  In each case the ported value, itself an estimate on Australian data,
+is kept and the refusal is disclosed (register \S1.-602, \S1.-604, \S1.-613).  The consumption host's
+speeds, whose regressors are built after its block runs, were tested after the full pipeline and are
+not rejected (register \S1.-607).
+
+\input{tables/tab_h_r89_estimates}
+
+\paragraph{Comparator responses.}
+The class bands the declaration is judged against are transcribed from the reference papers.  A
+fuller dataset --- the impulse-response paths of eighteen comparator models across the eight reference
+papers, read from each paper's charts in one schema with an impact-aligned horizon --- is maintained in
+\texttt{research/comparator\_irfs\_2026-09-26/} for overlay charts of standard shocks.

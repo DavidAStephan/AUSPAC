@@ -68,6 +68,7 @@ GUARDS=(
                              #    (§1.-375). The two are COMPLEMENTARY, not redundant: S4 blocks a
                              #    stage, PP audits the record, retroactively and forever.
   check_twin_regime_table    # TT ⭐ ADDED 2026-09-14 (row 12.1): the RDP's three-regime twin table
+  check_rdp_estimates_table  # RDP-H ⭐ ADDED 2026-09-26 (row RDP1, §1.-618): the RDP Appendix H table of the dd-form model's R89 estimates
                              #    (tables/tab_s11_twin_three_regime.tex) must regenerate byte-identically
                              #    from the live class table -- a generated .tex that can go stale silently
                              #    is Check U's defect in a new place.

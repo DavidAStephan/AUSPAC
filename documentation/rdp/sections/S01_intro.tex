@@ -33,7 +33,7 @@ adjustment toward those targets, closed by an explicit expectations layer whose 
 feed each forward-looking behavioural equation.  Every behavioural coefficient the data can
 identify is estimated; theory targets are imposed where the data identify them; and a parameter
 is calibrated only where the available Australian sample --- up to 55 years for the price
-system, roughly 30 for the PAC behavioural blocks --- cannot separately identify it.  The resulting model is a fully gated, three-regime gap system whose default production
+system, roughly 30 for the PAC behavioural blocks --- cannot separately identify it.  The resulting levels model is a fully gated, three-regime gap system whose default
 build compiles to 430 endogenous variables, 92 exogenous shocks and 735 parameters, carrying
 no numerical steady-state solve
 and achieving static-residual precision of $4.4\times10^{-16}$.
@@ -240,15 +240,17 @@ Australian economy consistent with the peer AU models comparators, not a modelli
 \subsection{Two model forms}
 \label{sec:intro:twoforms}
 
-One point of orientation before the substance.  AUSPAC is maintained in two forms: the
-levels-and-levels model described and quantified throughout this paper, and a genuine
-difference-form twin on the native Dynare PAC stack, solved under perfect foresight.  The two
-divide authority --- the twin for the structure of the difference-form representation and its
-solution, the levels form for every parameter, dimension and impulse response reported here ---
-and Section~\ref{sec:overview:twoforms} sets out the split, the parity evidence between them,
-and what that evidence does and does not establish.  A reader who wants only the model's
-properties can proceed without it; a reader who wants to know how much of what follows depends
-on the representation should read it first.
+One point of orientation before the substance.  AUSPAC is maintained in two forms: a genuine
+difference-form (dd) model on the native Dynare PAC stack, solved under backward, hybrid and fully
+model-consistent expectations, and the levels-and-levels (ll) model it was ported from.  Since
+September 2026 the dd form is the \textbf{model of record}: it carries the model's forecasting
+mode, its own estimates and the three-regime properties of Section~\ref{sec:properties:record},
+and it has been declared production-ready against the three tiers the programme set (exact
+long-run neutrality, class-plausible responses and a complete feature set).  The ll form is the
+\textbf{feature reference}: Sections~\ref{sec:supply}--\ref{sec:fiscal_monetary} document its block-level
+economics, which the dd model ports block by block, and the impulse responses quoted in
+Sections~\ref{sec:properties:neutrality}--\ref{sec:properties:optcontrol} are the ll form's.
+Section~\ref{sec:overview:twoforms} sets out the split and what each form is authoritative for.
 
 \subsection{Structure of the paper}
 \label{sec:intro_roadmap}

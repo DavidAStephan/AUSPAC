@@ -26,15 +26,15 @@ rates are fraction-class (displayed as per cent, $\times 100$); inflation and in
 rates are percent-class (displayed in \%/quarter, $\times 1$).
 
 \paragraph{Which model these numbers are computed on.}
-Every number in this section is computed on the \emph{ll} form --- the \textbf{certified
-reference vintage} of Section~\ref{sec:overview:twoforms}, which is the authoritative source for
-response magnitudes, response phase and regime uniqueness.  \textbf{None of them is computed on
-the dd/PF twin, and none should be.}  The twin is authoritative for the structure of the
-difference-form representation and for its perfect-foresight solution; it is explicitly
-\emph{not} authoritative for how large or how fast the model's responses are, because it carries
-no blocking test that its responses are the right size.
+Subsection~\ref{sec:properties:record} reports the properties of the \textbf{model of record}, the
+\emph{dd} model, on which the production declaration rests.  Every other number in this section is
+computed on the \emph{ll} \textbf{feature reference} of Section~\ref{sec:overview:twoforms}, whose
+impulse responses and regime-uniqueness certificates are kept as the reference the \emph{dd} model
+was ported from.  The two are not expected to agree number for number: the \emph{dd} model is judged
+against its class of models, not against the \emph{ll} form, and the parity comparison below is the
+measurement that led the programme to retire production parity as a benchmark.
 
-That is not a formality, and the twin's own parity battery sizes it.  Compared leg by leg against
+Historically (before that retirement) the twin's own parity battery sized the difference.  Compared leg by leg against
 the certified answers reported below, the twin agrees on the \emph{sign} of 78 of 92 decidable
 legs, on the \emph{peak quarter} of 11 of 81, and sits outside a one-per-cent relative band on 88
 of 92 magnitude comparisons.%
@@ -88,6 +88,55 @@ where they presently agree.%
 % firing and its token cites the ruling rather than being widened). ⚠ NO NUMBER IS QUOTED IN THIS
 % PARAGRAPH ON PURPOSE: both results are qualitative rulings, and quoting a magnitude here would
 % add an unguarded claim to a section whose other twin numbers are all in Check U's registry.
+
+%---------------------------------------------------------------------------
+\subsection{The Model of Record: Declaration and Three-Regime Properties}
+\label{sec:properties:record}
+
+The \emph{dd} model (the twin of Section~\ref{sec:overview:twoforms}, compiled from
+\texttt{dd\_twin/model/consumption\_joint.mod}) was declared production-ready in September 2026
+against three tiers set by the programme's charter: an \textbf{exact} tier (permanent supply shocks
+move output one for one in the long run, and temporary shocks leave no long-run trace), a
+\textbf{ballpark} tier (no response of implausible magnitude and no class-consensus sign lost,
+against the comparator models FR-BDF, ECB-BASE, ECB-(RE)BASE, MARTIN, DINGO and the RBA
+multi-sector model) and a \textbf{features} tier (every block of the feature reference ported, or
+absent on a stated ground).  Every status below is read from the battery of record, whose
+verdicts are recomputed by \texttt{dd\_twin/aux/check\_three\_regime.py}; none is typed.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The model of record's production declaration, per expectation regime (battery of record
+L148A).}
+\label{tab:s11:declaration}
+\begin{tabular}{@{}p{0.34\textwidth}p{0.56\textwidth}@{}}
+\toprule
+\textbf{Line} & \textbf{Status (backward / fully model-consistent / hybrid)} \\
+\midrule
+D0 exact: permanent population and labour-efficiency shocks, permanent target shift & Pass in all three
+regimes: output moves one for one at the 200-quarter horizon. \\[0.3em]
+D0 exact: temporary shocks & A slow converging capital mode leaves traces of at most a few
+hundredths of a per cent at quarter 200; at quarter 400 no row fails.  Accepted by the principal as
+standard for this class of model (register \S1.-614). \\[0.3em]
+D1 every regime solves the standard shock set & Pass. \\[0.3em]
+D2$'$ no implausible magnitude & Pass (no implausible cell). \\[0.3em]
+D3 no class-consensus sign lost & Pass; the standing disagreements are listed with their mechanisms
+in the declaration. \\[0.3em]
+D4 anticipation (ten-year and exchange-rate impacts fall with the announcement horizon) & Pass; the
+regime ordering is disclosed. \\[0.3em]
+D5 correctness walls (solver, identities, exchange-rate sign and phase, balanced growth) & Pass. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:s11:twin_three_regime} below reports the model of record's responses to the standard
+shock set in each regime against the class bands, and Appendix~\ref{app:record} lists the
+coefficients it estimates on its own history.  Its forecasting mode --- an add-factored backward
+projection with conditional paths on the policy rate, a commodity price or world demand --- passes
+every mechanical wall on all three paths, and a quarterly vintage update has been rehearsed end to
+end (\texttt{dd\_twin/QUARTERLY\_UPDATE\_PROCEDURE.md}).  The full declaration, with the long-run
+table at quarters 100, 160 and 200, every out-of-band cell's mechanism and the feature ledger, is
+\texttt{research/dd\_form\_production\_workflow\_2026-09-25/PRODUCTION\_READY\_DECLARATION\_v3.md}.
 
 %---------------------------------------------------------------------------
 \subsection{Long-Run Neutrality and Identity Verification}
@@ -695,8 +744,8 @@ variables at $\approx 0$).  No permanent shift results.
 
 \input{tables/tab_s11_regime_comparison}
 
-\paragraph{The dd/PF twin under three expectation regimes.}
-Table~\ref{tab:s11:twin_three_regime} reports the twin's responses to the standard shock set in its backward (VAR), full model-consistent
+\paragraph{The model of record under three expectation regimes.}
+Table~\ref{tab:s11:twin_three_regime} reports the \emph{dd} model's (the twin's) responses to the standard shock set in its backward (VAR), full model-consistent
 and hybrid regimes against the band spanned by the comparator models. It is generated from the twin's class-table report by
 \texttt{dd\_twin/aux/make\_twin\_regime\_table.py} and guarded against drift by that script's \texttt{--check} mode; no number in it is
 typed. The bottom row counts the banded cells inside the band in each regime. That count is a disclosure: the exit standard is economic
@@ -1056,9 +1105,10 @@ AU-estimated.
 \subsection{Optimal-Control Forecast Mode}
 \label{sec:properties:optcontrol}
 
-\emph{This subsection describes a capability of the certified reference vintage only.}  The
-dd/PF twin has no forecast harness and no optimal-control mode; the machinery below is layered on
-the operational forecast path, which was not part of the migration and is not scheduled for it.
+\emph{This subsection describes a capability of the \emph{ll} feature reference only.}  The
+\emph{dd} model of record carries its own forecasting mode (add-factored projections with conditional
+paths, Subsection~\ref{sec:properties:record}) but no optimal-control mode; the machinery below is
+layered on the \emph{ll} form's operational forecast path.
 The content is retained rather than retired because the capability still exists and still runs on
 the model this section reports --- but it should not be read as a property of the difference-form
 representation, which does not have it.
