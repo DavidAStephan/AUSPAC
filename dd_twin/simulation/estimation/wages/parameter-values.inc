@@ -1,13 +1,13 @@
 au_ecm_pac_w = 0.055;
 au_g_km = 0.549743053408994;
 au_pi_ss = 0.625;
-au_w_anchor = 0.4826292582255323;
+au_w_anchor = 0.4807747024568296;
 au_w_hom = 1;
 au_w_kappa = 289.8781;
 au_w_o_ar_L1 = 0.2295154100274323;
 au_w_o_drift = 0.006627742849975918;
-au_w_pac_L1 = 0.5173707417744677;
-au_w_prod_sr = 0.4826292582255323;
+au_w_pac_L1 = 0.5192252975431704;
+au_w_prod_sr = 0.4807747024568296;
 au_w_prod_tr = 1;
 au_w_rw_gap = 0.03;
 au_wage_mspill = 0.007816;

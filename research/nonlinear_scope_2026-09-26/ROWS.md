@@ -90,3 +90,40 @@ Build 852aadcdd775.
   `AU_X_AG_USE`) likewise have levels (`AU_X_RES`) only partly matching.
 - **Status:** OPEN, with the specification pass (rent-consumption level; export split) first. The calibration hold (R102) applies when it is
   built.
+
+## NL3-B1 — the exact unemployment gap (spec: `specs/SPEC_NL3-B1.md`, verifier read (a) PASS with six amendments)
+### NL3-B1 RESULT — ✅ LANDED ON L151A (NO KILL; register §1.-626)
+- **Build:** `apply_NL3B1.py` (13 anchors). Model daf44439d95e.
+- **Pilot:** ALL PASS by its log.
+- **Controls, as predicted:**
+  - build_dbase: the exact vs retired history differs by max 0.2854 pp, sd ratio 0.936.
+  - C1 arm A 0 (exact law), arm L 0.2854 pp (> 0.1). U4 and C-IB pass.
+- **Mini** (9 arms plus a supplementary eps_ustar_B; the first list named `eps_ustar`, which is not an arm id): 0 new unpinned failures. The
+  9 FAIL/MOVING rows are the pinned eps_i/eps_g NFA/X/RER rows.
+- **C-H:**
+  - LIVE blocks (consumption, prices, business_inv, mining) byte-identical.
+  - Policy ρ 0.9516 → 0.9532, π 0.0360 → 0.0368 (< 2e-3). Native u_r t −1.01 (no adoption).
+  - Wages au_w_pac_L1 0.5174 → 0.5192. No R89 flip (π t 2.64 → 2.71; pq held at t 0.81).
+  - ⚠ **MISSED:** employment h within 1e-3 relative — max 3.0 % on a −5.6e-5 loading. The block is dormant, so K5 does not fire; disclosed.
+- **C-LIVE:** eps_g R0 u-gap Q1 −0.5495 (= NL0's ex-post exact).
+- **C-TAYLOR:** the eps_g R0 policy-rate peak +0.3893 → +0.3806 (lower, as u_r·Δu implies).
+- **C-Q1:** YER and N at Q1 ≤ 2e-4 %.
+- **No-shock B1 vs A1** (`nl_snap_B1_vs_A1.txt`): u-gap Q1 +0.0124 pp (predicted +0.0131 ± 0.003); max |Δ| 0.022; Q200 0.0006; GDP
+  ≤ 0.005 %; Y-gap 0.
+- **L151A:** NO KILL.
+  - D0: 33 standing, none new.
+  - D1, D2′, D3 PASS (17 standing, 0 lost); D4 anticipation PASS; D5 PASS.
+  - D2 INSIDE R0 18 / MCE 21 / HY 19 (0 verdict changes); 2×-edge 10 pinned, 0 new.
+- **Class table:** 101 of 208 cells moved by more than 0.005, as the u-gap scale implies. u-gap legs are ~4 % smaller (eps_g R0 −0.635 →
+  −0.613, eps_s R0 +0.491 → +0.470).
+  - ⚠ **MISSED:** "GDP peaks move < 0.5 % relative". The eps_i GDP trough deepens 2.1 % (MCE −0.4250 → −0.4339) and 1.6 % (HY), inside the
+    band. [inferred] The Taylor rule's u-gap leg now offsets less. The prediction was partial-equilibrium.
+  - **Two extremum sign flips in UNBANDED cells:**
+    - R0 eps_g dwelling investment: +0.3015 @Q2 against −0.3014 @Q15, so the argmax swapped between equal lobes (measured in
+      `nl3_b1_controls.txt`).
+    - MCE eps_c business investment: +0.7038 @Q3 → −0.7044 @Q10, the same signature [inferred].
+- **Hand acts:** README §6.2 business inv −1.6934 → −1.7415, GDP −0.425 → −0.4339, parity-1 100.12 → 100.71 %; regime table and R89
+  estimates table regenerated; parity record re-frozen; sector probe (SEC PASS).
+- **Coverage:** u_gap is relabelled PORT-EXACT by the principal's `apply_R105.py` (R105).
+- **Disclosed, not edited:** the hand-run probes `p38_twin_ugap_probe.m` (T-L1) and `n22j_supply_split.m` (IDENT-U) still test the linear
+  form.

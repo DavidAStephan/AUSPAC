@@ -496,15 +496,21 @@ switch name
     % three sector leaves enter as ONE term (they are read from sector output, not from a twin PAC host, so the chain stops there).
     % ROW IG5 (register 1.-553): the composite is RETIRED -- AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ), AU_N the sum of the
     % industries' employment. The sector leaves reach it THROUGH AU_N, so the leaf term is zero by construction and kept as a visible row.
-    a   = -100 * (dn - dns);
-    c   = zeros(size(du));
-    b   =  100 * phi * dl;
+    % ROW NL3-B1: the gap is EXACT, U = 100(1-ub/100)(1-exp(X)), X = N_LEVEL - phi*LFP_GAP. Exact two-run split with the secant
+    % slope m = (e^X1 - e^X0)/(X1 - X0): du = -100(1-ub1/100)m[(dn-dns) - phi*dl] - (1-e^X0)(ub1-ub0). Leg c is the NAIRU scale.
+    ub0 = s0.AU_UBAR_EFF(rs).data;  ub1 = s1.AU_UBAR_EFF(rs).data;
+    X0  = s0.AU_N_LEVEL(rs).data - phi*s0.AU_LFP_GAP(rs).data;
+    dX  = (dn - dns) - phi*dl;
+    m   = exp(X0);  nz = abs(dX) > 1e-12;  m(nz) = (exp(X0(nz) + dX(nz)) - exp(X0(nz)))./dX(nz);
+    a   = -100 * (1 - ub1/100) .* m .* (dn - dns);
+    c   = -(1 - exp(X0)) .* (ub1 - ub0);
+    b   =  100 * (1 - ub1/100) .* m * phi .* dl;
     resid = max(abs(a + b + c - du));               % ABSOLUTE (rule P43 §1)
     K = 100 + 100*abs(phi);                         % the node's own coefficient scale
-    eqtxt = ['AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ), AU_N = sum of the industries (au_pac.mod:2684; ROW IG5 retired the M4 composite)' ...
+    eqtxt = ['AU_U_GAP = 100*(1 - AU_UBAR_EFF/100)*(1 - exp(AU_N_LEVEL - au_phi_lfp*AU_LFP_GAP)), AU_N = sum of the industries (ROW NL3-B1; ROW IG5 retired the M4 composite)' ...
              '  [identity, contemporaneous]'];
-    tab = {'-100*AU_N_LEVEL        [employment gap, the sum]',  a(q), a(q)/du(q), 'AU_N'
-           '(sector leaves reach it through AU_N)', c(q), c(q)/du(q), 'AU_NLEAF'
+    tab = {'employment gap (exact, secant)  [the sum]',  a(q), a(q)/du(q), 'AU_N'
+           'NAIRU scale (1-u*/100)', c(q), c(q)/du(q), 'AU_UBAR_EFF'
            '+100*phi_lfp*AU_LFP_GAP [participation]',  b(q), b(q)/du(q), 'AU_LFP_GAP'};
 
   case 'AU_I_GAP'

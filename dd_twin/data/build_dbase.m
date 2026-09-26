@@ -547,7 +547,8 @@ AU_H_STAR_GAP(~isfinite(AU_UBAR)) = NaN;
 % 0.39 pp residual and make the identity decoration — DECISION_RULE_M6S3.md §7 turns
 % exactly that into control C1 and requires it to be SHOWN, not asserted.
 %
-% ⛔ THE 100x IS HERE, VISIBLE, AND IT IS THE ONLY ONE. AU_N_LEVEL and AU_LFP_GAP are
+% ⛔ ROW NL3-B1: TWO VISIBLE BRIDGES NOW -- AU_UBAR/100 and the outer 100x (the exact gap). [superseded 2026-09-26: THE 100x IS HERE,
+% VISIBLE, AND IT IS THE ONLY ONE.] AU_N_LEVEL and AU_LFP_GAP are
 % FRACTION (production's own class for ln_n_level and lfp_gap); AU_U_GAP is PERCENT,
 % because AU_UBAR is percent and thirty-two h-loadings were minted against that
 % convention (check_belief_fidelity.py's BRIDGE_CONST carries `u_gap: x100`).
@@ -558,7 +559,14 @@ AU_H_STAR_GAP(~isfinite(AU_UBAR)) = NaN;
 % :2194 adjudicates SUBST while :2684 adjudicates PORT.
 au_phi_lfp   = 0.5;                                            % au_pac.mod:2684, PORTED
 AU_N_LEVEL   = log(AU_N) - AU_NSTAR_L;                         % au_pac.mod:2608 rearranged; FRACTION
-AU_U_GAP     = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP );    % au_pac.mod:2684; PERCENT
+% ROW NL3-B1: the EXACT gap, the same form as supply.mod (AU_UBAR == AU_UBAR_EFF on history). ugap_lin_ctl is the RETIRED first-order
+% form, kept for controls only and never saved.
+ugap_lin_ctl = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP );     % au_pac.mod:2684 [superseded form]; controls only
+AU_U_GAP     = 100*(1 - AU_UBAR/100).*(1 - exp(AU_N_LEVEL - au_phi_lfp*AU_LFP_GAP));   % PERCENT
+assert(isequal(isfinite(AU_U_GAP), isfinite(ugap_lin_ctl)), ...
+    'build_dbase ROW NL3-B1 C-NaN: the exact u-gap''s finite range differs from the retired form''s (AU_UBAR coverage?)');
+fprintf('build_dbase ROW NL3-B1: exact vs retired u-gap max|d| %.4f pp, sd ratio %.4f\n', ...
+    max(abs(AU_U_GAP - ugap_lin_ctl), [], 'omitnan'), std(AU_U_GAP, 'omitnan')/std(ugap_lin_ctl, 'omitnan'));
 % AU_U is the RECONSTITUTED rate its own equation already says it is (supply.mod: "the
 % unemployment RATE, reconstituted ... so the parity harness can compare an unemployment
 % response"). That equation carries no residual, so its history follows the gap's.
@@ -707,6 +715,10 @@ xi       = (sigma_nm - 1)/sigma_nm;
 L_act    = AU_N .* hrs_q;                                      % ACTUAL labour input, hours
 cand     = find(isfinite(AU_U_GAP) & isfinite(AU_K) & isfinite(L_act) & isfinite(AU_YER));
 [~, ibase] = min(abs(AU_U_GAP(cand)));  ibase = cand(ibase);
+% ROW NL3-B1 C-IB: the CES base quarter must not move with the exact gap (a moved base re-normalises potential; SPEC §5a).
+cand_l = find(isfinite(ugap_lin_ctl) & isfinite(AU_K) & isfinite(L_act) & isfinite(AU_YER));
+[~, ib_l] = min(abs(ugap_lin_ctl(cand_l)));  ib_l = cand_l(ib_l);
+assert(ib_l == ibase, 'build_dbase ROW NL3-B1 C-IB: the CES base quarter MOVED (%d exact vs %d retired) -- STOP, SPEC §5(a)', ibase, ib_l);
 au_ces_gamma = AU_YER(ibase)/AU_K(ibase);
 
 % Efficiency: invert the CES at ACTUAL inputs, then take the wp1044 Eq-7 BROKEN

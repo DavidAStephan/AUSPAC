@@ -160,3 +160,32 @@ the reference as `A1x`. Add a Tier 0 script `nl2_a3_t0.m` (the exact vs recorded
 2. **Demand-driven rent:** keep the sum booking rent on the full YDW (today's form); the difference against GDP(E)'s shock-only
    `AU_C_RDEV` is 0.0013 per unit of gap.
 3. **The now reporting-only linear chain:** keep it and disclose; retiring it is a separate row.
+
+## §6 Verifier read (a): STOP on two lines, amended here BEFORE any build (no result exists yet)
+1. **C-A3-2 restated.** The finite-difference form could not reach 1e-9: log Σ s_j e^{γ_j} − Σ s_j γ_j ≈ ½Var_s(γ), so the error is O(γ), and
+   a common γ tests no weight.
+   - **New C-A3-2 (exact, analytic):** at production's shares, for each leg j, the per-leg derivative `w·a_j·X_j/S` must equal
+     `0.99632·w_j·n_j` to 1e-12 relative, where a_j is the leg's content coefficient in S.
+   - The scale half is unchanged: |S_p − 0.000683 − au_w_qn_nmk| < 1e-6. The verifier recomputed −6.0e-14.
+   - **Power arm:** swap two legs' coefficients; the check must fail by > 1e-6.
+2. **P7 restricted.** Only Q1 is exact: Δ[C_RK(e^{χYDW}−1)] = ΔC_RDEV at Q1 to 1e-10 (the verifier derived it with χ_csup = 1 and
+   AU_DWS(1) = e). From Q2 on, Q_NMK feeds back through the AU_Q_NM residual → AU_YHAT_NM_DEM → AU_YHAT_DW_GAP (supply.mod:1269) →
+   AU_DLN_C, and through employment and income → AU_HH_COR.
+   - For Q2+ the AU_DLN_C, AU_HH_COR and AU_C_RDEV paths are a DISCLOSURE (max |Δ| printed), not a bar. The general-equilibrium size is
+     governed by P4.
+3. **Non-blocking notes.**
+   - "Its last live reader" is reworded transitively. AU_K_DW_USE and AU_X_RES_USE are still read by AU_Q_NM_DEM_L → the three tilts →
+     *_REP (read by nothing); Check T tests any comment saying so.
+   - Stale prose to update in the same edit: supply.m:715-722, the fiscal.m:1110 report line, coverage_map_pin.txt:578, and
+     param_shadow_pin.txt:59 (line references; re-adjudicated as a hand act).
+4. **Verified PASS:**
+   - all 11 anchors occur exactly once;
+   - the §0 proof (every g_j = 0.75 compiled; n_ib = φ_mcapex_nmk);
+   - C_RK matches the AU_Q_DW and AU_C_RDEV laws;
+   - the only reader is fiscal.mod:1030;
+   - Check H auto-discovers the new rows;
+   - the cross-block var/varexo declarations have precedent (aggregate.m:236-251 dedups; au_od_rent is tolerated at ≤ 1e-10 by
+     aggregate.m:208);
+   - the history inputs exist at step 4c.
+
+   **Status: buildable after NL3-B1**, with the amended controls.

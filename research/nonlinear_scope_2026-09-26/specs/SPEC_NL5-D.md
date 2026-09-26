@@ -246,3 +246,107 @@ w_gi 0.04, χ_cit 0.011, χ_roy 0.009, au_pcom_norm 3.98497.
   **Recommend (a) for D2 and (c) for D3 if D3 alone breaches.**
 - **Disclosed:** the fiscal pseudo-history is a recursion from a 1993 zero, so its launch states change. D3 adds an FX channel to resource
   revenue.
+
+---
+# REVISION 1 (analyst, answering verifier read (a)'s STOP): replaces the named paragraphs; everything else stands
+**Correction to item 4(a):** FOUR names go dead after D3, not three. `au_pcom_norm` is also read by nothing in fiscal.mod after D3 (its only
+equation reads are :621-622; :224, :616, :733 and :818 are comments). All four declarations are removed.
+
+## §0.3 corrected
+- **With κ = 0 the exact system is still stable:** c = ρ2(J_ss/100)D_ss/(1+ρ2) = 0.001212 > (1−a)(A−1) = 0.000296.
+  - The roots are 0.9948 and 0.8238, a half-life of 133 q; 0.9948^200 = 0.35, so it has not converged within R70's horizon.
+  - **κ is what makes the rule converge inside the scoreable horizon** (modulus 0.9053 at κ = 0.25).
+- **Explosive cases:**
+  - κ = ρ2 = 0 gives roots 0.9 and A = 1.001626;
+  - κ = −0.25 (a sign error) gives c = −0.021515 and roots 1.0883 and 0.7530.
+
+## §1 revised edits
+**Anchors.** `au_prop_launch` occurs 3× in fiscal.mod (:243, :301, :825).
+- Declarations go after fiscal.mod:243, the whole line `au_prop_launch`.
+- Placeholders go after fiscal.mod:301, the whole line
+  `au_prop_launch = 0;   // ROW IG7c2 (register 1.-575): placeholder, set by fiscal.m to the launch value (re-centring). rho_prop, alpha_prop_y/ph/i/com RETIRED`
+  (this replaces the ":285 au_pcom_norm" placeholder anchor, because D3 deletes :285).
+- Report tags go beside fiscal.m:882, the fprintf containing `'au_prop_launch', pval('au_prop_launch')` (fiscal.m has 2 occurrences, :393
+  and :882).
+
+**Pre-fiscal pass: C3 extended.** The final pass rewrites identities parameters.inc and parameter-values.inc whole (:147-148, :171-172)
+and re-saves dbase_updated.mat whole (:186); model.inc is written by neither pass.
+- **Pass 'pre':** save the five series plus the SHA-1 of both identities parameter files to `data/nl5_prepass_layer.mat`.
+- **Pass 'final':**
+  - (i) the five series are identical to the pre-pass (same NaN pattern, ≤ 1e-12·scale over the whole series);
+  - (ii) both parameter files hash-equal the pre-pass;
+  - (iii) `AU_QADJ_NMK` max |x| over finite observations > 1e-8 (the placeholder did not survive);
+  - then delete the sidecar.
+- **Standalone:** print "C3 skipped".
+
+**D1 seed quarter.** AU_YEN is finite 1993Q2..2025Q4 and the window is 1993Q2..2025Q4, so YEN(e7t0−1) is NaN. The window is NOT moved.
+- At t = e7t0 only, `dil = ero` (D_ss), disclosed. The rows reading AU_YEN(-1) are not evaluated by Check H there.
+- After `e7t0 = find(e7ok, 1, 'first'); e7t1 = find(e7ok, 1, 'last');` (:110) add:
+  - `assert(all(isfinite(E.AU_YEN(e7t0:e7t1))), 'fiscal NL5-D1: AU_YEN is not finite over the fiscal window');`
+  - `assert(isnan(E.AU_YEN(e7t0-1)), 'fiscal NL5-D1 C-SEED: AU_YEN now exists at e7t0-1 -- REMOVE the seed-quarter D_ss special case (a stale workaround)');`
+- In the loop: `if t == e7t0, dil = ero; else, dil = E.AU_YEN(t-1)/E.AU_YEN(t); end   % NL5-D1: D_ss at the seed quarter only (YEN(e7t0-1) is NaN)`.
+- D2's shares have no lag; assert them finite on [e7t0, e7t1].
+
+**D3 royalty seed and dead declarations.**
+- The rev(t) lines at fiscal.m:172-173 become:
+  - `if t == e7t0, vr = E.AU_VN_M(t)/E.AU_YEN(t); else, vr = E.AU_VN_M(t-1)/E.AU_YEN(t-1); end   % NL5-D3: contemporaneous at the seed quarter only`
+  - `rev(t) = pval('au_chi_cit_gos')*100*(E.AU_GOS_M(t)/E.AU_YEN(t) - pval('au_gosm_y0')) + pval('au_chi_roy_vn')*100*(vr - pval('au_vnm_y0'));`
+- Assert GOS_M and VN_M finite on [e7t0, e7t1].
+- **fiscal.mod removals (Check X S2 stays n = 0):**
+
+| Line | Old (whole line) | New |
+|---|---|---|
+| :143 | `AU_PCOM_L` | delete |
+| :229 | `au_chi_cit_gdp au_chi_roy_gdp au_rho_tau_CIT au_cit_ygap` | `au_rho_tau_CIT au_cit_ygap` |
+| :230 | `au_rho_cp au_phi_db au_phi_df au_pcom_norm` | `au_rho_cp au_phi_db au_phi_df` |
+| :283 | `au_chi_cit_gdp = 0.011; au_chi_roy_gdp = 0.009; au_rho_tau_CIT = 0.94; au_cit_ygap = 0.05;` | `au_rho_tau_CIT = 0.94; au_cit_ygap = 0.05;` |
+| :285 | `au_pcom_norm = 0.0;   // DECLARED NORMALISATION, set by fiscal.m from the data. See [S16].` | delete |
+
+- Prose at :224 and :611-619 is marked `[superseded NL5-D3: REV_RES reads AU_GOS_M/AU_VN_M; au_pcom_norm is a fiscal.m local]`.
+- **fiscal.m after the removals:**
+  - Delete the e7map line `    'chi_cit_gdp','au_chi_cit_gdp'; 'chi_roy_gdp','au_chi_roy_gdp'; ...` (:46). After the e7map assert (:59) add
+    `chi_cit0 = pprod_e('chi_cit_gdp'); chi_roy0 = pprod_e('chi_roy_gdp'); assert(isfinite(chi_cit0) && chi_cit0 > 0 && isfinite(chi_roy0) && chi_roy0 > 0, 'fiscal NL5-D3: production chi_cit_gdp/chi_roy_gdp not READ');`.
+    χ' = chi_cit0/s_vn0 and chi_roy0/s_vn0.
+  - :84-85 `set_param_value('au_pcom_norm', e7_norm);` and its assert become a lockstep: parse `au_pcom_norm` from
+    `simulation/estimation/financial/parameter-values.inc` and assert `abs(e7_norm - that) < 1e-12`. Financial runs at 7c-ii, before
+    fiscal at 7g. `e7_norm` stays local.
+  - :881 `100*pval('au_pcom_norm')` becomes `100*e7_norm`.
+  - AU_PCOM_L stays in e7in (:91-92) and f7in (:318); it is data, and removing it would move the window.
+- **NL5_RES_OFF:** on D3 it zeroes au_chi_cit_gos and au_chi_roy_vn; on D1 it zeroes au_chi_cit_gdp and au_chi_roy_gdp.
+- **Why D1 and D2 leave S2 at 0:** au_w_gc/au_w_gi are still read by AU_QN_G_L, and AU_G_QNM by B_F/B_H (joint:2796, :2823, :2829). D1 adds
+  only names that are read.
+
+## §1 lockstep additions
+- **twin_structure_pin.txt:60** (Check X S2, n = 0 of 927): n must stay 0 on each row. The denominator is a count, not a verdict; update
+  it if ratcheted.
+- **coverage_map_pin.txt** (Check C S3): the relations are UNCHANGED. :418 rev_res_gap, :420 tau_G_res and :421 w_G_res stay PORT; :429
+  b_G, :430 tau_G and :431 w_G stay PARTIAL. Each gets an NL5 note addendum. There is no row for AU_B_G_RES (production has no b_G_res).
+  The earlier "text becomes PARTIAL" is WITHDRAWN.
+
+## §3 revised controls
+- **C2 (window)** is defined by e7ok over e7in = {AU_I10Y_GAP, AU_Y_GAP, AU_TAU_GST_GAP, AU_TAU_PAYG_GAP, AU_PCOM_L, AU_HH_COR, AU_IB,
+  AU_IH, AU_G, AU_IG} (:91-92), with the lag rule (:97-98).
+  - (a) e7in byte-identical to the record;
+  - (b) e7t0..e7t1 print 1993Q2..2025Q4, equal to fiscal_block_report.txt:55;
+  - (c) every new layer series finite on [e7t0, e7t1].
+  - "e7t1 = last finite AU_YER" is WITHDRAWN.
+- **C-SEED (new):** `isnan(E.AU_YEN(e7t0-1))`.
+- **C8 recalibrated:** a = (1−ρ1)/(1+ρ2), c = (ρ1κ + ρ2(J_ss/100)D_ss)/(1+ρ2), A = D_ss(1+J_ss/100).
+  - Positive: max|eig| < 1 (expected 0.9053).
+  - NC-a (κ = ρ2 = 0) > 1 (expected 1.001626).
+  - NC-b (κ = −0.25) > 1 (expected 1.0883).
+  - κ = 0 alone gives 0.9948, printed as information only. The κ = 0 negative control is WITHDRAWN.
+- **C3** as extended above.
+
+## Verifier read (a) on Revision 1: STOP ×2
+1. **Fixed here:** fiscal.m has THREE `pval('au_pcom_norm')` readers (:85, :878, :881; pval.m:9 asserts on an unknown name). **:878's
+   fprintf also becomes `e7_norm`**, like :881. No other block .m reads fiscal's copy (financial.m reads its own at 7c-ii); aggregate.m:208
+   drops the equal duplicate, so the merged value is unchanged.
+2. **OPEN, for the principal (programme-wide):** Check C's PORT means "production's equation with production's coefficients"
+   (check_coverage.py:24-25). After D1 and D3, rev_res_gap (derived χ', GOS/VN levels), tau_G_res (its ρ2 leg reads B_G_RES with
+   interest) and w_G_res (actual-YEN dilution plus interest) are not that. Keeping PORT is a relabel that holds the ratchet by assertion.
+   The same question applies to NL1-A1's ln_K_dw (landed, kept PORT), NL3-B1's u_gap (kept PORT) and NL6's TB/NFA rows. **D1 and D3 are
+   not built until it is ruled.** D2 is unaffected (b_G is already PARTIAL).
+3. Note: the lockstep path is `fullfile('..','simulation','estimation','financial','parameter-values.inc')` from CWD dd_twin/blocks.
+4. **Verified PASS:** every Revision-1 anchor; C8's moduli (0.9053 / 1.0016 / 1.0883; κ = 0 alone 0.9948); the seed quarter (e7t0
+   1993Q2, e7t1 2025Q4, YEN(e7t0−1) NaN, Check H masks non-finite rows); the removals are safe for aggregate() and every guard.

@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-09-26 11:42:46
+run stamp: 2026-09-26 12:22:21
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -60,6 +60,8 @@ estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.
   IT AT ALL — au_pac.mod:2684 makes the unemployment gap an ACCOUNTING
   IDENTITY, u_gap = -ln_n_level + phi_lfp*lfp_gap, and au_pac.mod:2608 makes
   ln_n_level = ln_N - ln_N_star. Both halves already existed in the twin.
+  ROW NL3-B1: the identity is now EXACT, u_gap = 100(1-u*/100)(1-exp(ln_n_level - phi_lfp*lfp_gap));
+  its first order is (1-u*/100) x the form above. Ported per-pp slack coefficients are not rescaled.
   [superseded] the estimates it used to print (au_u_rho, au_okun) and the
   0.5 / 0.66 Okun-ratio comparators that went with them.
 
@@ -91,8 +93,8 @@ ported labour constants (every one READ from model_object.json, asserted 1e-12):
 
 CONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:
   arm A  shipped history satisfies the identity : sd 0.000e+00  max 0.000e+00 pp
-  arm B  RETIRED history against the same identity: sd 0.3886  max 1.0643 pp
-  ratio sd(B)/sd(A) = 1.747e+307  — arm B fired : true
+  arm B  RETIRED history against the same identity: sd 0.3513  max 0.8711 pp
+  ratio sd(B)/sd(A) = 1.579e+307  — arm B fired : true
   ⭑ Had the history been left on the observed gap, res_AU_U_GAP would have
   absorbed that wedge and the identity would have been decoration.
 

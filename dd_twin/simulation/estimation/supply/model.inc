@@ -23,7 +23,7 @@ AU_PROD_TR = AU_YSTAR_L-AU_NSTAR_L;
 AU_PROD_LAB = AU_EFF_L+AU_LSUP_L-AU_NSUP_L;
 
 [name='AU_U_GAP']
-AU_U_GAP = 100*(au_phi_lfp*AU_LFP_GAP-AU_N_LEVEL)+res_AU_U_GAP;
+AU_U_GAP = 100*(1-AU_UBAR_EFF/100)*(1-exp(AU_N_LEVEL-au_phi_lfp*AU_LFP_GAP))+res_AU_U_GAP;
 
 [name='AU_U']
 AU_U = AU_UBAR_EFF+AU_U_GAP;

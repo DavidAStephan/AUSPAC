@@ -191,3 +191,38 @@ through NFA → S_GAP for the first time.
 - **D3:** keep the R36 NFA history. If Tier 0's ABS 5302 comparison differs by more than 2×, raise a data row.
 - **D4:** keep the coverage relation PORT with an NL6 note (programme question for NL7).
 - **D5:** C2 is an instrument only; a model-level SFC closure is a respecification.
+
+## §6 Verifier read (a): STOP on one control, amended here BEFORE any build
+1. **C-NL6-4 restated.** The joint .mods are Dynare re-serialised: financial.mod:871-872 appears at joint:2409 as
+   `100*((-au_w_x)*AU_X_GAP+au_w_m*(AU_M_O-log(AU_M)))+(AU_PCOM_L-AU_PCOM_BAR)*100*au_w_x*au_w_x_res`, with no spaces and factors reordered.
+   Spaced block strings would read 0× on a CORRECT build.
+   - **New C-NL6-4:** the two positive counts are asserted on **`blocks/financial.mod`** (block text, code lines only):
+     - `AU_SHE_X*(1 - exp(AU_X_GAP))` occurs 1×;
+     - `AU_YEN(-1)/AU_YEN` occurs 2×.
+   - The joint-side check is **calibrated on today's build first**: `AU_NFA_GDP(-1)*au_theta_nfa`, whitespace-stripped, occurs 1× today in each
+     of consumption_joint{,_pf,_mce}.mod and must be 0× after.
+   - Any further joint-side count is taken whitespace-stripped, and its pre-build value is printed before the build.
+2. **Wording (spec §1 C1c, §5-D2):** "indexed to the perceived target" becomes "**indexed to the inflation target's deviation `AU_PITAR_DEV`**"
+   (fiscal.mod:123; the same variable the price-level trends and AU_W_G_GAP use). It is NOT the perceived `AU_PITAR_EFF`, which must not be
+   substituted.
+3. **Lockstep misses:**
+   - (i) `probes/w37_nfa_probe.m:22-78` re-derives the TB/INC_OUT/NFA laws to 1e-10 and is in no runner. The apply script marks it
+     `[superseded, ROW NL6-C1b/C1c]` in its header.
+   - (ii) `simulation/estimation/financial/{model,exogenous,parameters,parameter-values}.inc` are cherrypick outputs: listed as regenerated
+     by the pilot, and diffed.
+   - (iii) the new `set_param_value('au_pi_ss', ...)` after h7_win is an **intentional earlier duplicate** of financial.m:1038 (the same
+     value; the first reader must not see a placeholder). financial.m:1038 is kept.
+4. **Disclosures added:**
+   - C1b's first-order slope is SHE_X/SHE_M at launch, 0.248496/0.228673 against au_w_x/au_w_m 0.25/0.23: a −0.6 % share rescale, not an
+     exact linearisation.
+   - AU_X_GAP at launch = 0.01816 (history is not gap-zero; R36 zeroes TB_GAP by fiat), so the second-order launch difference is ≈ 0.004 pp.
+   - C1b/C1c are the first block .mods to read identity-layer variables. The mechanism is the same (aggregate.m:248-251 drops an exo that is
+     endogenous elsewhere), but there is no precedent: C-NL6-8's cold-dbase pilot is the test.
+   - "AU_NFA_BAR exactly 0" is an invariance check only.
+   - C-NL6-5 is measured on the compiled model: the NFA equation's Jacobian entry w.r.t. NFA(-1) from `M_.lead_lag_incidence` and a
+     numerical derivative of the static residual at the SS with YEN(-1)/YEN = e^{-n/100}. It is not the arithmetic of C-NL6-1.
+5. **Verified PASS:** the anchors (6/6 once); the varexo precedent; au_g_y across blocks (aggregate.m:207-208 errors beyond 1e-10, and the spec
+   sets it by the same twin_bgp_rate()); no param-shadowing; θ′ arithmetic reproduced; the root = ρ0 for any PITAR_DEV; eps_pibar_perm is
+   in the default mini; the histories are finite from 1993Q2.
+
+   **Status: buildable (last in the programme), with the amended control.**

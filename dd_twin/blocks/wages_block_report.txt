@@ -1,5 +1,5 @@
 dd-twin wages — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host
-run stamp: 2026-09-26 11:43:10
+run stamp: 2026-09-26 12:22:52
 estimation range: target/companion 1995Q1..2025Q4 (the only estimated objects)
 
 WHY NOT A PAC HOST (wages.mod header): production's wage equation (au_pac.mod:2707) is a
@@ -9,9 +9,9 @@ encoding diverges the PF seed, and §1.-145 that the price block's pibar netting
 this block's pibar indexation. The architecture kept here is production's own.
 
 === PORTED (READ from dynare/aux/model_object.json — never typed) ====
-  au_w_pac_L1              = +0.5173707418   <- ESTIMATED (ROW E1-w, R89: OLS in the equation's form under dynamic homogeneity, t 6.30, T 124)
-  au_w_anchor              = +0.4826292582   <- derived: 1 - au_w_pac_L1 (dynamic homogeneity, gamma_w = 0) on AU_PIBAR/100  [%/q -> fraction]
-  au_w_prod_sr             = +0.4826292582   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
+  au_w_pac_L1              = +0.5192252975   <- ESTIMATED (ROW E1-w, R89: OLS in the equation's form under dynamic homogeneity, t 6.32, T 124)
+  au_w_anchor              = +0.4807747025   <- derived: 1 - au_w_pac_L1 (dynamic homogeneity, gamma_w = 0) on AU_PIBAR/100  [%/q -> fraction]
+  au_w_prod_sr             = +0.4807747025   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
   au_w_kappa               = +289.8781000000   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)
   au_pi_ss                 = +0.6250000000   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)
   au_w_rw_gap              = +0.0300000000   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)
@@ -20,7 +20,7 @@ this block's pibar indexation. The architecture kept here is production's own.
   au_g_km                  = +0.549743053408994   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod
   au_g_km                  = +0.549743053408994   <- BGP2: the twin's mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)
   PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-w) : true
-OLS (ROW E1-w) -- under homogeneity, EC lambda_rw_lvl 0.0550 held (closed): lag +0.517371 (t 6.30), T 124
+OLS (ROW E1-w) -- under homogeneity, EC lambda_rw_lvl 0.0550 held (closed): lag +0.519225 (t 6.32), T 124
   WALL — KAPPA SIGN: au_w_kappa > 0 (the minus is now explicit in the equation,
    -au_w_kappa*(AU_PV_U/100)) : true
   gamma_w = 0 in production (asserted) -> no price-indexation leg.
@@ -93,7 +93,7 @@ production's own, READ (printed WITHOUT "=" — not twin parameters):
     AU_YHAT_US, AU_DPCOM. Movable mass on those shocks is 94.975%, not the static
     97.110% Sec0 computed off coefficient magnitude alone. The sd(AU_PV_U) figure
     below is a HISTORY statistic (all quarters) and is a DIFFERENT object.
-  sd(AU_PV_U) = 0.000742   sd(AU_U_GAP) = 1.0392   sd(AU_YHAT_NM) = 0.015762
+  sd(AU_PV_U) = 0.000715   sd(AU_U_GAP) = 0.9724   sd(AU_YHAT_NM) = 0.015762
   C1 launch 1993Q2 (<= AU_U_GAP's own first-finite date + 4q)             : PASS
   C2 whole-series law sweep (13 lagged inputs, 1e-12, NaN pattern asserted) : PASS
   C3 sd(AU_PV_U) in (1e-8, 1) -- dead-channel / 100x-bridge guard         : true

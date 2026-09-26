@@ -506,7 +506,7 @@ model;
   [name='AU_USTAR_GAP']
   AU_USTAR_GAP = au_rho_ustar*AU_USTAR_GAP(-1) + res_AU_USTAR;
 
-  // ⭑ ONE PLACE FOR THE CONCEPT. The NAIRU is read in THREE equations below; three separate
+  // ⭑ ONE PLACE FOR THE CONCEPT. The NAIRU is read in FOUR equations below (ROW NL3-B1: AU_U_GAP); separate
   // `AU_UBAR + AU_USTAR_GAP` expressions would be three places for a future edit to diverge.
   [name='AU_UBAR_EFF']
   AU_UBAR_EFF = AU_UBAR + AU_USTAR_GAP;
@@ -656,7 +656,8 @@ model;
   // as the income-ratio pair does since §1.-188 — and confusing the two cost §1.-173 two
   // reversals. The core is not cherrypicked; this equation is.
   //
-  // ⛔ UNITS — ONE VISIBLE 100x, AND IT IS THE ONLY BRIDGE IN THIS EQUATION.
+  // ⛔ UNITS — TWO VISIBLE BRIDGES SINCE ROW NL3-B1: AU_UBAR_EFF/100 (percent -> fraction) and the outer 100x (fraction -> percent).
+  // [superseded 2026-09-26: ONE VISIBLE 100x, AND IT IS THE ONLY BRIDGE IN THIS EQUATION.]
   // AU_N_LEVEL and AU_LFP_GAP are FRACTION, production's own class for ln_n_level and
   // lfp_gap. AU_U_GAP is PERCENT and MUST STAY SO: AU_UBAR is percent, and thirty-two
   // belief loadings in the joint model were minted against that convention
@@ -704,7 +705,10 @@ model;
   // composite (au_nsec = 1). At 0 this line is algebraically the old one.
   // ROW IG5 (register 1.-553): the EXACT u-gap -- AU_N is the sum of the industries' employment, so its gap needs no composite (the composite counted the
   // host's gap at 0.644 on top of target legs already scaled by 0.644, §1.-550 F1). Law = history: build_dbase builds this exact form.
-  AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;
+  // ROW NL3-B1 (2026-09-26): the EXACT gap. u/100 = 1 - (1-u*/100)*N/(LF_trend) gives u - u* = 100(1-u*/100)(1 - exp(N_LEVEL - LFP_GAP));
+  // phi_lfp stays inside the exponent (production's half-weight on participation, a disclosed hybrid). First order = (1-u*/100) x the
+  // retired form [superseded: AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP )]. Ported per-pp u-gap coefficients are not rescaled.
+  AU_U_GAP = 100*(1 - AU_UBAR_EFF/100)*(1 - exp(AU_N_LEVEL - au_phi_lfp*AU_LFP_GAP)) + res_AU_U_GAP;
 
   // ---- production's lfp_gap (au_pac.mod:2731): the discouraged-worker feedback from the
   // LAGGED unemployment gap. ⛔ Production reads u_gap(-1) in FRACTION; AU_U_GAP is
