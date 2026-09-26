@@ -76,3 +76,17 @@ Build 852aadcdd775.
 - Patch and evidence: `evidence_A2_reverted/`. The record stays NL1-A1 (620a886c6708).
 - **Lesson carried into every later row:** measure the no-shock forecast twice, recalibrated and with the calibration held. A row whose
   recalibration moves YUP/NADD/MUP materially is flagged before landing.
+
+## NL2-A3 — the non-market output accumulator — SCOPED, NOT BUILT (a respecification, not an exactness swap)
+- **The target:** `AU_Q_NMK_DEM_L = w·log(Σ n_j·X_j)`. The level of the IO-content sum reproduces the accumulator's increments exactly at
+  production's shares, and the downstream `AU_YHAT_NMK_DEM`, `AU_Q_NMK_L`, the NMKS shock and the employment leaf would be unchanged.
+  The constant re-normalises in `fiscal.m` [D2], and the adjuster re-inverts.
+- **Why it was not built:** the consumption and dwelling legs are growth-form mechanics of the dwelling-supply rent channel (IGDW):
+  - `AU_DLN_C = dlog C + χ·s_crent·Δ YHAT_DW_GAP`;
+  - `AU_K_DW_USE = AU_K_DW_G + χ·Δ YHAT_DW_GAP`;
+  - their levels counterpart is `AU_C_RDEV = Q_DW(1 − e^{−DWS})/od_rent`.
+  A levels sum needs a rent-consumption LEVEL consistent with those three. That redesigns how a dwelling-supply shock reaches consumption
+  (a working channel), so it needs its own specification pass. The export legs (resource and farm growth proxies `AU_X_RES_USE`,
+  `AU_X_AG_USE`) likewise have levels (`AU_X_RES`) only partly matching.
+- **Status:** OPEN, with the specification pass (rent-consumption level; export split) first. The calibration hold (R102) applies when it is
+  built.
