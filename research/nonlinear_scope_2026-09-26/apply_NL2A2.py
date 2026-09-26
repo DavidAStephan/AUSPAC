@@ -84,4 +84,17 @@ edit('blocks/mining.m', [
     ("{'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_KM_L', ",
      "{'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_KM_L', 'AU_KM', ", 1, 'cherrypick'),
 ])
+
+edit('blocks/wages.m', [
+    ("c5_ok   = ~isempty(regexp(mn_line, 'diff\\(log\\(AU_IB_M\\)\\)\\s*-\\s*au_g_km\\s*/\\s*100', 'once'));",
+     "% " + SENT + ": the EXACT form de-drifts the exact stock's growth by the SAME au_g_km, so the bracket (dlog IB_M - g - AU_DLN_KM)\n"
+     "% becomes exactly dlog(IB_M/K_M), the change in the investment/capital ratio the linear chain approximated. Either form keeps the lockstep.\n"
+     "c5_ok   = ~isempty(regexp(mn_line, 'diff\\(log\\(AU_IB_M\\)\\)\\s*-\\s*au_g_km\\s*/\\s*100', 'once')) ...\n"
+     "       || ~isempty(regexp(mn_line, '^\\s*AU_DLN_KM\\s*=\\s*diff\\(log\\(AU_KM\\)\\)\\s*-\\s*au_g_km\\s*/\\s*100\\s*;', 'once'));", 1, 'wages C5'),
+    ("d2_idn  = ((1 - d2_a)/d2_a) * (d2_dk(2:end) - d2_dk(1:end-1));       % the PIM identity\n",
+     "% " + SENT + ": with the EXACT stock the bracket is IDENTICALLY dlog(IB_M) - dlog(K_M) = the change in the investment/capital ratio,\n"
+     "% the object the linear ((1-a)/a)*diff(dln_k) identity stood for. C3 now tests THAT object on history, at the same 1e-12.\n"
+     "d2_km   = dbase.AU_KM.data;\n"
+     "d2_idn  = diff(log(d2_ib)) - diff(log(d2_km));                        % the exact identity: dlog(I/K)\n", 1, 'wages C3'),
+])
 print('apply_NL2A2: done')

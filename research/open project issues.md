@@ -464,6 +464,10 @@ for the claim's CONSEQUENCE, not just for its wording.**
 > `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
 > kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
+### 1.-622 ⛔📐⭐⭐⭐ 2026-09-26: [dd-form production] ⛔ **ROW NL2-A2 (the exact mining capital stock) REVERTED. It is correct in itself (the exact PIM reproduces ABS mining capital; mini 288/0/0; Check H PASS) but BLOCKED ON A CLOSURE INTERACTION.** On its own it gives the sensible no-shock revision: GDP −0.22 % and u-gap +0.22 pp by Q200 as the post-boom capital overhang runs off. The rebase calibration then re-closes the terminal u-gap by raising every real demand target ~1 % (YUP −0.0072 → +0.0028), turning the supply loss into a demand boost (GDP +0.26 %, the policy rate ~+30 bp at Q20). `research/nonlinear_scope_2026-09-26/ROWS.md`; `evidence_A2_reverted/`; `nl_snap_A2*_vs_A1.txt`.
+- **For the principal:** (i) land with recalibration; (ii) land with the calibration held (a Check RC ruling); (iii) defer until labour re-absorption after a sectoral capacity change converges within 200 q. Recommend (iii), with (ii) as the interim.
+- **Protocol amended for later rows:** measure the forecast both recalibrated and calibration-held, and flag a material YUP/NADD/MUP move before landing.
+- The record stays NL1-A1 (620a886c6708).
 ### 1.-620 ⚖⭐⭐⭐ 2026-09-26: [dd-form production] ⚖ **R101 — THE PRINCIPAL TAKES THE FIVE LINEARISATION DECISIONS OF §1.-619 AS RECOMMENDED ("Go, recommended decisions"), AND ORDERS NL0–NL7 IMPLEMENTED IN ORDER: a mini per row, a battery per phase, revert on any wall.**
 - **(a) Fiscal windfall netting:** the non-recycled ruling's intent is kept and re-derived exactly. The resource-revenue stock accumulates at the same exact dilution and is subtracted in levels.
 - **(b) NFA closure:** exact nominal-GDP dilution, with θ′ DERIVED so the closure keeps its current 38-quarter half-life. It is derived from the existing closure and not tuned to any wall.

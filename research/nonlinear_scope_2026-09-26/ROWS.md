@@ -50,3 +50,29 @@ Build **620a886c6708**.
 - **Bars:** pilot ALL PASS by its log; Check H; mini on the default four LR arms plus eps_wdr_perm and eps_ustar (0 new unpinned failures);
   the NL1+NL2 battery. **LR1/LR2 must stay exact:** the permanent supply shocks move the mining stock through the capacity target, and an
   exact PIM scales one for one.
+
+### NL2-A2 RESULT — ⛔ REVERTED: correct in itself, blocked on a closure interaction; for the principal (register §1.-622)
+Build 852aadcdd775.
+- **Pilot:** ALL PASS, after two lockstep checks in `wages.m` were upgraded to the exact object. The spill bracket becomes exactly
+  dlog(I_M/K_M): the C5 constant is shared, and C3 asserts the exact identity. **Check H PASS.**
+- **Mini:** 288/0/0, all walls pass.
+- **Not landed, because of what it does to the NO-SHOCK FORECAST.** Measured exactly against the pre-row snapshot, R0, Q1/Q20/Q40/Q200:
+  - **The exact stock alone**, with the A1 calibration held (`nl_snap_A2oldcal_vs_A1.txt`): mining output −0.11/−1.85/−3.15/−6.08 %; GDP
+    −0.01/−0.18/−0.23/−0.22 %; u-gap +0.01/+0.12/+0.14/+0.22 pp; mining investment unchanged. This is the sensible supply-side revision
+    (the post-boom capital overhang).
+  - **The calibration's reaction** (the recalibrated baseline, `nl_snap_A2_vs_A1.txt`): the u-gap no longer closes by Q200 (mining jobs are
+    lost and the market sector does not re-absorb them within 200 q). `unconditional_close` therefore re-closes it by moving YUP from
+    −0.0072 to +0.0028, i.e. **every real demand target rises ~1 %**, and MUP moves from 0.0115 to 0.0174. Result: GDP
+    +0.10/+0.31/+0.23/+0.26 %, consumption +1.1 to +1.7 %, and the policy rate ~30 bp higher at Q20. A supply loss is turned into a demand
+    boost by the closure.
+- **Why reverted, not landed:** landing would either let the calibration fabricate that demand boost, or require holding the calibration
+  fixed, which changes Check RC's regime. Both are the principal's call ("do not break what works").
+- **Options:**
+  - (i) land with recalibration, disclosed;
+  - (ii) land with the calibration held at its pre-row values (a ruling on Check RC);
+  - (iii) defer until the long-run labour reallocation after a sectoral capacity change converges within 200 q (it is the same slow mode
+    as the D0 family).
+  - *Recommend (iii)*, with (ii) as the interim.
+- Patch and evidence: `evidence_A2_reverted/`. The record stays NL1-A1 (620a886c6708).
+- **Lesson carried into every later row:** measure the no-shock forecast twice, recalibrated and with the calibration held. A row whose
+  recalibration moves YUP/NADD/MUP materially is flagged before landing.
