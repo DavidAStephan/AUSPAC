@@ -191,3 +191,14 @@ Build 852aadcdd775.
   plus the drift in the live nominal shares.
 - **NL6-C1c:** blocked by its Tier 0 STOP (the AU_YEN launch step of 0.96 %/q exceeds 0.5).
 - **Evidence:** `evidence_C1b_reverted/`.
+
+## LD1 — the permanent-ToT u-gap (spec `specs/SPEC_LD1.md`)
+- **Tier 0 + C1 (§1.-636):** u ≈ −0.07 pp permanent in all regimes (CONV-L); the carrier is the employment target's live legs; INHERITED.
+- **R108 (§1.-637):** disclosed as N4.1's class.
+
+## PROGRAMME STATE AT SESSION CLOSE (register §1.-637)
+- **Landed:** NL1-A1, NL3-B1, NL2-A3, NL5-D2v (record L155A).
+- **Reverted:** A2, D1, D3, C1b.
+- **Blocked:** C1c.
+- **Not started:** NL4, NL7.
+- **Open:** the W3e redesign (§1.-635(b)).
