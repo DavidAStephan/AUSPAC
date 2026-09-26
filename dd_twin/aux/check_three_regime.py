@@ -954,8 +954,9 @@ def main(argv):
             # FIRST colon never reaches the verdict. Match to the LAST colon on the line.
             m = re.search(r'^\s*(?:WALL )?%s\b.*:\s*(true|false)\s*$' % re.escape(w), pg, re.M)
             walls.append(('PF wall %s' % w, m.group(1) == 'true' if m else None))
-        m = re.search(r'^\s*WALL W3e : (true|false)', pg, re.M)
-        walls.append(('PF wall W3e', m.group(1) == 'true' if m else None))
+        # W3E-R (register 1.-641, R109): the verdict is read only if EXACTLY ONE `WALL W3e` line exists
+        mm = re.findall(r'^\s*WALL W3e : (true|false)\s*$', pg, re.M)
+        walls.append(('PF wall W3e', mm[0] == 'true' if len(mm) == 1 else None))
     walls.append(('pf_e2_e3 walls', e3ok))
     walls.append(('PF monetary exhibit TIER 1', bool(read(ART['pfmon'][0]) and
                                                      'TIER 1 STRUCTURAL WALLS PASS' in read(ART['pfmon'][0]))))
@@ -1174,8 +1175,9 @@ def _live_open_walls():
     pg = read(ART['pfgates'][0]) or ''
     out = []
     for w in ('W2', 'W3a', 'W3b', 'W3c', 'W3e'):
-        m = re.search(r'^\s*(?:WALL )?%s\b.*:\s*(true|false)\s*$' % re.escape(w), pg, re.M)
-        if m is None or m.group(1) == 'false':
+        mm = re.findall(r'^\s*(?:WALL )?%s\b.*:\s*(true|false)\s*$' % re.escape(w), pg, re.M)
+        m = mm[0] if (len(mm) == 1 or w != 'W3e') and mm else None   # W3E-R (register 1.-641, R109): W3e counted once
+        if m is None or m == 'false':
             out.append('PF wall %s' % w)
     for name, path, needle in (('PILOT gate', ART['pilot'][0], 'PILOT GATE: ALL PASS'),
                                ('pf_e2_e3 walls', ART['e2e3'][0], 'PF E2/E3 (§6.3): ALL WALLS PASS'),

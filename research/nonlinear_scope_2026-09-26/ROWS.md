@@ -202,3 +202,11 @@ Build 852aadcdd775.
 - **Blocked:** C1c.
 - **Not started:** NL4, NL7.
 - **Open:** the W3e redesign (§1.-635(b)).
+
+## SESSION 2 (2026-09-26 evening; register §1.-638..-644)
+- **Workstream 2, the no-shock nominal drift (§1.-638):** Baumol. AU_PI_G runs +0.0946 %/q above target forever (au_prod_pub = 0, no level ECM); ε grows 0.013 → 0.032 by Q361–400. **R110:** keep it and disclose.
+- **Workstream 4, LD1 (§1.-639):** the permanent-ToT output gap is 46 % mining in potential and 54 % non-mining capital crowd-out. By the pre-set line it is N4.1's class, and R108 stands.
+- **Workstream 7:** Check X S2's two blind spots are fixed (§1.-640; 0 → 38 of 1,882, the principal's run).
+- **Workstream 1, W3e (§1.-641/-642/-643/-644):** W3E-R certifies neutrality (δg decay roots at T\* 320, witness 380). **R109:** ρ̄ = twice the slower control's half-life, capped at 0.995, giving 0.99288. The probe reads VALID | record PASS (run 1 STOPPED on a mis-transcribed K-G metric, disclosed). The principal applied it. **L157A NO KILL.**
+- **Rulings:** R109 (bar), R110 (Baumol kept), R111 (C1c STOP restated on E(t)), R112 (A2 under the R102 hold), R113 provisional (NL4-E1: option A shares; DIS_REP in the same row; after W3E-R).
+- **Specs:** `specs/SPEC_W3E_R.md` (+ Amendment 1), `specs/SPEC_NL4-E1.md`.

@@ -105,6 +105,48 @@ def refs(rhs):
     return set(re.findall(r"\bAU_[A-Z0-9_]+\b", rhs))
 
 
+def s2_strip(src):
+    """X-S2: remove // and /* */ comments and @# directives BEFORE any statement is located
+    (S2 placeholder-assignment fix (workstream 7, 2026-09-26)). A `;` inside a comment in a declaration list ended the statement early and hid
+    763 declared names from S2."""
+    return re.sub(r"@#.*", "", re.sub(r"/\*.*?\*/", "", re.sub(r"//.*", "", src), flags=re.S))
+
+
+def s2_used(bsrc):
+    """X-S2's liveness set for one block file (S2 placeholder-assignment fix (workstream 7, 2026-09-26)).
+    A name is USED if it appears in the model block, in any non-assignment statement outside it
+    (pac_model, var_model, shocks, ...), or on the right of the assignment of a parameter that is
+    itself used, closed transitively. A parameter's own assignment LHS is NEVER a use: counting it
+    let a declared-and-assigned au_w_m with no equation reader pass (register 1.-634)."""
+    bsrc = s2_strip(bsrc)
+    pars = set()
+    for m in re.finditer(r"^parameters\b(.*?);", bsrc, re.S | re.M):
+        pars |= {t for t in re.split(r"[\s,]+", m.group(1)) if t and t[0].isalpha()}
+    body = bsrc
+    for m in re.finditer(r"^(var|varexo|parameters)\b(.*?);", bsrc, re.S | re.M):
+        body = body.replace(m.group(0), " ")
+    keep, asg = [], {}
+    for part in re.split(r"(^model\b[^;]*;.*?^end\s*;)", body, flags=re.S | re.M):
+        if re.match(r"model\b", part):
+            keep.append(part)
+            continue
+        for stm in part.split(";"):
+            m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)(.*)$", stm, re.S)
+            if m and m.group(1) in pars:
+                asg.setdefault(m.group(1), set()).update(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", m.group(2)))
+            else:
+                keep.append(stm)
+    used = set(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", " ".join(keep)))
+    grew = True
+    while grew:
+        grew = False
+        for lhs, rhs in asg.items():
+            if lhs in used and not rhs <= used:
+                used |= rhs
+                grew = True
+    return used
+
+
 # ----------------------------------------------------------------- the pin
 def load_pin():
     """{key: (verdict, reason)}; verdict in EXPECTED | OPEN."""
@@ -177,7 +219,7 @@ def main():
     for f in sorted(os.listdir(BLK)):
         if not f.endswith(".mod"):
             continue
-        bsrc = open(os.path.join(BLK, f)).read()
+        bsrc = s2_strip(open(os.path.join(BLK, f)).read())   # S2 placeholder-assignment fix (workstream 7, 2026-09-26)
         names = set()
         for kw in ("var", "varexo", "parameters"):
             for m in re.finditer(r"^%s\b(.*?);" % kw, bsrc, re.S | re.M):
@@ -188,12 +230,7 @@ def main():
                 # entire first result.
                 bd = re.sub(r"@#.*", "", bd)
                 names |= {t for t in re.split(r"[\s,]+", bd) if t and t[0].isalpha()}
-        body = bsrc
-        for m in re.finditer(r"^(var|varexo|parameters)\b(.*?);", bsrc, re.S | re.M):
-            body = body.replace(m.group(0), " ")
-        body = re.sub(r"//.*", "", body)                    # comments are NOT liveness
-        body = re.sub(r"@#.*", "", body)                    # nor preprocessor directives
-        used = set(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", body))
+        used = s2_used(bsrc)
         dead = sorted(n for n in names if n not in used)
         tot_decl += len(names)
         tot_unread += len(dead)
@@ -357,14 +394,17 @@ def main():
         for m in re.finditer(r"^parameters\b(.*?);", probe, re.S | re.M):
             bd = re.sub(r"@#.*", "", re.sub(r"//.*", "", m.group(1)))
             pnames |= {t for t in re.split(r"[\s,]+", bd) if t and t[0].isalpha()}
-        pbody = probe
-        for m in re.finditer(r"^(var|varexo|parameters)\b(.*?);", probe, re.S | re.M):
-            pbody = pbody.replace(m.group(0), " ")
-        pbody = re.sub(r"//.*", "", pbody)
-        pbody = re.sub(r"@#.*", "", pbody)
-        pused = set(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", pbody))
+        pused = s2_used(probe)                              # the SAME path S2 runs
         print(f"  NC4 a synthetic declared-but-unread parameter injected into a REAL block is "
               f"reported : {'au_synthetic_dead_param' in pnames and 'au_synthetic_dead_param' not in pused}")
+        # NC4b (S2 placeholder-assignment fix (workstream 7, 2026-09-26)): the au_w_m case. Remove financial.mod's only equation read of
+        # au_w_m on a TEXT COPY; its declaration and placeholder assignment remain, and S2 must now
+        # report it (the pre-fix rule counted the assignment and passed it).
+        fin = open(os.path.join(BLK, "financial.mod")).read()
+        fin2 = fin.replace("au_w_m*(AU_M_O", "(AU_M_O", 1)
+        nc4b = fin2 != fin and "au_w_m" in s2_used(fin) and "au_w_m" not in s2_used(fin2)
+        print(f"  NC4b a parameter left with ONLY its declaration and placeholder assignment is "
+              f"reported (the au_w_m case, register 1.-634) : {nc4b}")
         # NC5: S4 must separate the populations AND report an unpinned substantive zero.
         fake = dict(vals); fake["au_synthetic_zero"] = 0.0
         fz = [n for n in fake if fake[n] == 0.0 and not n.startswith("h_pac_")]

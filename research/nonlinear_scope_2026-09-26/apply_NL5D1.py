@@ -167,7 +167,7 @@ edit('blocks/fiscal.m', [
      "    dlnIG = log(E.AU_IG(t)) - log(E.AU_IG(t-1));\n"
      "    % \u2b50 M6 STAGE 8 ITEM B:",
      "    % " + SENT + ": dlnG/dlnIG deleted here -- dead since ROW NL5-D2v (AU_B_G's spending legs moved to\n"
-     "    % the exact volume-share form and stopped reading them). dlnIG had no reader anywhere in this file;\n"
+     "    % the exact volume-share form and stopped reading them). dlnIG was never used again in this file;\n"
      "    % dlnG was silently REASSIGNED at the B1 section below before any read in between (checked by grep).\n"
      "    % \u2b50 M6 STAGE 8 ITEM B:",
      1, 'dead dlnG/dlnIG loop lines'),
@@ -356,7 +356,7 @@ edit('data/build_sector_layer.m', [
     ("% \u2b50\u2b50 CONTROL C-SHE (ROW NL5-D2v, R104): fiscal.m's au_she_gx0 is a launch-time DERIVATION duplicating\n"
      "% THIS file's own STAGE M2 nominal identity (fiscal runs BEFORE this file, so it cannot read AU_SHE_G/AU_SHE_IG\n"
      "% directly). Recompute fiscal's OWN e7t1 here from the SAME e7in list and lag rule (SPEC_NL5-D.md C2) -- this\n"
-     "% file has no access to fiscal.m's workspace -- and assert the two independent computations agree to 1e-10.\n"
+     "% file cannot see fiscal.m's workspace -- and assert the two independent computations agree to 1e-10.\n"
      "c_she_ein = {'AU_I10Y_GAP','AU_Y_GAP','AU_TAU_GST_GAP','AU_TAU_PAYG_GAP','AU_PCOM_L','AU_HH_COR','AU_IB','AU_IH','AU_G','AU_IG'};\n"
      "c_she_ok = true(n, 1);\n"
      "for c_she_k = 1:numel(c_she_ein), c_she_ok = c_she_ok & isfinite(g(c_she_ein{c_she_k})); end\n"

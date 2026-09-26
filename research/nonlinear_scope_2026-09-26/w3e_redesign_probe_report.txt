@@ -1,0 +1,126 @@
+w3e_redesign_probe (W3E-R) | 2026-09-26 22:00:03 | SPEC_W3E_R.md sec3 + Amendment 1, R109 | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+consumption_joint.mod 4a329d5e18f9add2231ffa7956f7fda571434856
+K0 record blob and clean tree : true
+
+RELRES (every solve): max 4.958e-15 (wall 1e-10) : true
+
+K1 legacy ratios at T=200 vs ARM H-a (rel 2e-4 or abs 1e-12):
+  AU_HH_COR  1.2549e-02 vs 1.2549e-02 : true
+  AU_IB_M    3.0125e-09 vs 3.0125e-09 : true
+  AU_IB_NM   4.9477e-02 vs 4.9477e-02 : true
+  AU_IH      9.7753e-04 vs 9.7753e-04 : true
+  AU_N_MKT   3.9040e-02 vs 3.9040e-02 : true
+  AU_PQ_NM   8.2682e-04 vs 8.2682e-04 : true
+K2 dg(51/101/191) at T=200 vs the gate's W3d2 Q50/Q100/Q190 (rel 1e-3):
+  AU_HH_COR  +1.5670e-06 -1.8864e-05 -5.9141e-06 vs +1.567e-06 -1.886e-05 -5.914e-06 : true
+  AU_IB_M    +5.4300e-05 +2.7985e-07 +2.1320e-11 vs +5.430e-05 +2.799e-07 +2.132e-11 : true
+  AU_IB_NM   -1.0719e-04 -6.8784e-05 -8.6828e-06 vs -1.072e-04 -6.878e-05 -8.683e-06 : true
+  AU_IH      -2.5081e-06 -2.9910e-06 -3.2061e-07 vs -2.508e-06 -2.991e-06 -3.206e-07 : true
+  AU_N_MKT   +2.2845e-05 +1.1646e-05 +6.2499e-06 vs +2.285e-05 +1.165e-05 +6.250e-06 : true
+  AU_PQ_NM   -4.1934e-07 -1.4973e-07 +9.2880e-09 vs -4.193e-07 -1.497e-07 +9.288e-09 : true
+K3 at T=260: dg_IBNM(190) -1.38957e-05 vs -1.3896e-05 : true | legacy IB_NM 1.10393e-01 vs 1.1039e-01 : true
+
+STATISTICS (dg = the host TARGET's growth deviation, permanent minus control; E = forward envelope max|dg|)
+  GA_200 (T=200):
+    AU_HH_COR  ec 0.2006 rho1 1.00000 rho2 0.99705 E(M) 1.897e-05 E(L1) 1.897e-05 E(L2) 1.737e-05 N2 c/E(L2) -0.978          
+    AU_IB_M    ec 0.1269 rho1 0.90000 rho2 0.90000 E(M) 3.206e-05 E(L1) 1.359e-06 E(L2) 5.762e-08 N2 c/E(L2) 0.000           
+    AU_IB_NM   ec 0.0960 rho1 0.99025 rho2 0.98210 E(M) 1.207e-04 E(L1) 8.998e-05 E(L2) 5.233e-05 N2 c/E(L2) 12.857          
+    AU_IH      ec 0.5397 rho1 0.99822 rho2 0.98861 E(M) 3.657e-06 E(L1) 3.467e-06 E(L2) 2.459e-06 N2 c/E(L2) -1.351          
+    AU_N_MKT   ec 0.5034 rho1 0.98793 rho2 0.98450 E(M) 2.106e-05 E(L1) 1.463e-05 E(L2) 9.156e-06 N2 c/E(L2) -1.707          
+    AU_PQ_NM   ec 0.2577 rho1 0.97816 rho2 0.98882 E(M) 3.409e-07 E(L1) 1.758e-07 E(L2) 1.255e-07 N2 c/E(L2) -0.648          
+  GB_260 (T=260):
+    AU_HH_COR  ec 0.2006 rho1 0.99181 rho2 0.98450 E(M) 1.901e-05 E(L1) 1.260e-05 E(L2) 5.771e-06 N2 c/E(L2) 14.974          
+    AU_IB_M    ec 0.1269 rho1 0.90000 rho2 0.90000 E(M) 4.739e-07 E(L1) 2.443e-09 E(L2) 1.259e-11 N2 c/E(L2) 0.000           DUST
+    AU_IB_NM   ec 0.0960 rho1 0.98200 rho2 0.98264 E(M) 7.530e-05 E(L1) 3.036e-05 E(L2) 1.265e-05 N2 c/E(L2) -0.137          
+    AU_IH      ec 0.5397 rho1 0.98581 rho2 0.98320 E(M) 3.163e-06 E(L1) 1.548e-06 E(L2) 6.636e-07 N2 c/E(L2) 0.460           
+    AU_N_MKT   ec 0.5034 rho1 0.98390 rho2 0.98375 E(M) 1.259e-05 E(L1) 5.591e-06 E(L2) 2.464e-06 N2 c/E(L2) -0.003          
+    AU_PQ_NM   ec 0.2577 rho1 0.98629 rho2 0.98164 E(M) 1.580e-07 E(L1) 7.925e-08 E(L2) 3.137e-08 N2 c/E(L2) 1.009           
+  GA_260 (T=260):
+    AU_HH_COR  ec 0.2006 rho1 1.00000 rho2 0.99714 E(M) 1.901e-05 E(L1) 1.901e-05 E(L2) 1.744e-05 N2 c/E(L2) -0.978          
+    AU_IB_M    ec 0.1269 rho1 0.90000 rho2 0.90000 E(M) 3.206e-05 E(L1) 1.359e-06 E(L2) 5.762e-08 N2 c/E(L2) 0.000           
+    AU_IB_NM   ec 0.0960 rho1 0.99024 rho2 0.98202 E(M) 1.207e-04 E(L1) 8.994e-05 E(L2) 5.218e-05 N2 c/E(L2) 13.985          
+    AU_IH      ec 0.5397 rho1 0.99822 rho2 0.98860 E(M) 3.657e-06 E(L1) 3.467e-06 E(L2) 2.458e-06 N2 c/E(L2) -1.351          
+    AU_N_MKT   ec 0.5034 rho1 0.98792 rho2 0.98445 E(M) 2.106e-05 E(L1) 1.463e-05 E(L2) 9.139e-06 N2 c/E(L2) -1.760          
+    AU_PQ_NM   ec 0.2577 rho1 0.97817 rho2 0.98885 E(M) 3.409e-07 E(L1) 1.758e-07 E(L2) 1.256e-07 N2 c/E(L2) -0.650          
+  GB_320 (T=320):
+    AU_HH_COR  ec 0.2006 rho1 0.99184 rho2 0.98498 E(M) 1.901e-05 E(L1) 1.262e-05 E(L2) 5.923e-06 N2 c/E(L2) 10.431          
+    AU_IB_M    ec 0.1269 rho1 0.90000 rho2 0.90000 E(M) 4.739e-07 E(L1) 2.443e-09 E(L2) 1.259e-11 N2 c/E(L2) 0.000           DUST
+    AU_IB_NM   ec 0.0960 rho1 0.98198 rho2 0.98196 E(M) 7.529e-05 E(L1) 3.033e-05 E(L2) 1.220e-05 N2 c/E(L2) 0.006           
+    AU_IH      ec 0.5397 rho1 0.98581 rho2 0.98322 E(M) 3.163e-06 E(L1) 1.548e-06 E(L2) 6.642e-07 N2 c/E(L2) 0.442           
+    AU_N_MKT   ec 0.5034 rho1 0.98389 rho2 0.98346 E(M) 1.259e-05 E(L1) 5.588e-06 E(L2) 2.427e-06 N2 c/E(L2) -0.059          
+    AU_PQ_NM   ec 0.2577 rho1 0.98630 rho2 0.98179 E(M) 1.580e-07 E(L1) 7.927e-08 E(L2) 3.162e-08 N2 c/E(L2) 0.955           
+  GB_380 (T=380):
+    AU_HH_COR  ec 0.2006 rho1 0.99184 rho2 0.98501 E(M) 1.901e-05 E(L1) 1.262e-05 E(L2) 5.932e-06 N2 c/E(L2) 10.213          
+    AU_IB_M    ec 0.1269 rho1 0.90000 rho2 0.90000 E(M) 4.739e-07 E(L1) 2.443e-09 E(L2) 1.259e-11 N2 c/E(L2) 0.000           DUST
+    AU_IB_NM   ec 0.0960 rho1 0.98198 rho2 0.98193 E(M) 7.529e-05 E(L1) 3.033e-05 E(L2) 1.219e-05 N2 c/E(L2) 0.010           
+    AU_IH      ec 0.5397 rho1 0.98581 rho2 0.98322 E(M) 3.163e-06 E(L1) 1.548e-06 E(L2) 6.640e-07 N2 c/E(L2) 0.444           
+    AU_N_MKT   ec 0.5034 rho1 0.98389 rho2 0.98344 E(M) 1.259e-05 E(L1) 5.588e-06 E(L2) 2.425e-06 N2 c/E(L2) -0.062          
+    AU_PQ_NM   ec 0.2577 rho1 0.98630 rho2 0.98179 E(M) 1.580e-07 E(L1) 7.927e-08 E(L2) 3.163e-08 N2 c/E(L2) 0.952           
+
+INVARIANCE (max over scored hosts and windows of |E(T2)-E(T1)|/E(T2); bar 1e-2; DUST mismatch voids):
+  G-A (200,260) 4.415e-03 dust-mismatch 0 [REPORTED]
+  G-B (260,320) 3.675e-02 dust-mismatch 0 [REPORTED]
+  G-B (320,380) 1.544e-03 dust-mismatch 0 : INVARIANT   <== the ruled witness
+  implied contamination root per host from the (320,380) envelope pair (|dE|/E ~ q^60): AU_HH_COR 0.8977; AU_IB_NM 0.8948; AU_IH 0.8729; AU_N_MKT 0.8866; AU_PQ_NM 0.8775; 
+
+R109 BAR: slower control max rho 0.98581 (half-life 48.5 q) -> sqrt 0.99288 (half-life 97.0 q), cap 0.995 -> rho_bar = 0.99288
+  [the pre-R109 "comfort" line (controls max rho <= 0.990), REPORTED: IH 0.98581, N_MKT 0.98389]
+
+K5 known root AU_IB_M 0.90000 vs 1-au_lambda_pcom 0.90000 (condition: max|dev AU_ELS_L| 0.00e+00 < 1e-12) : true
+K5-neg (arithmetic sanity: the LEVEL fed in, reads 1.0 for any monotone level) 1.00000 > 0.999 : true
+NC4 (arithmetic) synthetic permanent component: 5 of 5 scored hosts FAIL : FIRES
+NC-S2 Aitken on an injected c = 0.5 E(L2): AU_HH_COR dc/c 1.000; AU_IB_NM dc/c 1.000; AU_IH dc/c 1.000; AU_N_MKT dc/c 1.000; AU_PQ_NM dc/c 1.000; 
+NC-R relres 4.584e-15
+  NC-R per host (max rho; N2 c-hat):
+    AU_HH_COR  ec 0.2006 rho1 0.99373 rho2 0.98789 E(M) 1.677e-05 E(L1) 1.225e-05 E(L2) 6.661e-06 N2 c/E(L2) -16.641         
+    AU_IB_M    ec 0.1269 rho1 0.99996 rho2 1.00000 E(M) 2.492e-04 E(L1) 2.487e-04 E(L2) 2.487e-04 N2 c/E(L2) 1.000           
+    AU_IB_NM   ec 0.0960 rho1 0.98851 rho2 0.99270 E(M) 8.657e-05 E(L1) 4.858e-05 E(L2) 3.368e-05 N2 c/E(L2) -0.715          
+    AU_IH      ec 0.5397 rho1 0.99270 rho2 0.99433 E(M) 4.224e-06 E(L1) 2.928e-06 E(L2) 2.203e-06 N2 c/E(L2) -0.635          
+    AU_N_MKT   ec 0.5034 rho1 0.98953 rho2 0.99273 E(M) 1.410e-05 E(L1) 8.327e-06 E(L2) 5.780e-06 N2 c/E(L2) 0.659           
+    AU_PQ_NM   ec 0.2577 rho1 0.99028 rho2 0.98976 E(M) 1.627e-07 E(L1) 9.985e-08 E(L2) 5.968e-08 N2 c/E(L2) -0.035          
+  NC-R AU_IB_M max rho 1.00000 >= 0.999 : FIRES | N2 c-hat 2.4873e-04 vs 0.9949*2.5e-4 = 2.4872e-04 [inferred elasticity; REPORTED]
+  PC (transitory monetary shock) per host:
+    AU_HH_COR  ec 0.2006 rho1 0.96606 rho2 0.97009 E(M) 1.453e-05 E(L1) 2.586e-06 E(L2) 5.664e-07 N2 c/E(L2) 0.275           
+    AU_IB_M    ec 0.1269 rho1 NaN rho2 NaN E(M) 0.000e+00 E(L1) 0.000e+00 E(L2) 0.000e+00 N2 c/E(L2) NaN             DUST
+    AU_IB_NM   ec 0.0960 rho1 0.95473 rho2 0.98725 E(M) 8.941e-06 E(L1) 8.818e-07 E(L2) 4.642e-07 N2 c/E(L2) 0.913           
+    AU_IH      ec 0.5397 rho1 0.96291 rho2 0.97627 E(M) 1.046e-06 E(L1) 1.580e-07 E(L2) 4.756e-08 N2 c/E(L2) 0.638           
+    AU_N_MKT   ec 0.5034 rho1 0.98436 rho2 0.98232 E(M) 9.910e-07 E(L1) 4.505e-07 E(L2) 1.846e-07 N2 c/E(L2) 0.046           
+    AU_PQ_NM   ec 0.2577 rho1 0.96909 rho2 0.98922 E(M) 9.641e-09 E(L1) 2.006e-09 E(L2) 1.167e-09 N2 c/E(L2) ill-conditioned 
+  PC every host PASS or DUST under rho_bar 0.99288 : true
+
+K-G ramp vs chained control at 320: relres 4.741e-15, worst W1-metric deviation 1.814e-12 (W1 bar 1e-8) : true
+  [REPORTED: the run-1 element-wise metric |diff|/max(|y|,1e-8) = 5.087e-06]
+  dg noise floor per host (max|dg(ramp ctrl) - dg(chained ctrl)| over Q1-Q205) vs E(L2):
+    AU_HH_COR  floor 4.441e-15  E(L2) 5.923e-06  (>= 100x floor or DUST) : true
+    AU_IB_M    floor 0.000e+00  E(L2) 1.259e-11  (>= 100x floor or DUST) : true
+    AU_IB_NM   floor 1.776e-15  E(L2) 1.220e-05  (>= 100x floor or DUST) : true
+    AU_IH      floor 1.776e-15  E(L2) 6.642e-07  (>= 100x floor or DUST) : true
+    AU_N_MKT   floor 1.332e-15  E(L2) 2.427e-06  (>= 100x floor or DUST) : true
+    AU_PQ_NM   floor 1.776e-15  E(L2) 3.162e-08  (>= 100x floor or DUST) : true
+
+================================================================================
+VERDICT TABLE (record L155A, G-B T*=320, rho_bar 0.99288 from R109):
+  AU_HH_COR  ec 0.2006 rho1 0.99184 rho2 0.98498 margin +0.00104  PASS              | lobe reading: argmax Q97/Q146/Q196 sign -1/-1/-1 - | legacy T=200 1.255e-02  T*=320 1.397e-02
+  AU_IB_M    ec 0.1269 rho1 0.90000 rho2 0.90000 margin +0.09288  DUST (converged)  | lobe reading: argmax Q96/Q146/Q196 sign +1/+1/+1 GROWTH-CANDIDATE | legacy T=200 3.012e-09  T*=320 3.118e-09
+  AU_IB_NM   ec 0.0960 rho1 0.98198 rho2 0.98196 margin +0.01090  PASS              | lobe reading: argmax Q96/Q146/Q196 sign -1/-1/-1 GROWTH-CANDIDATE | legacy T=200 4.948e-02  T*=320 1.053e-01
+  AU_IH      ec 0.5397 rho1 0.98581 rho2 0.98322 margin +0.00707  PASS              | lobe reading: argmax Q96/Q146/Q196 sign -1/-1/-1 GROWTH-CANDIDATE | legacy T=200 9.775e-04  T*=320 1.764e-03
+  AU_N_MKT   ec 0.5034 rho1 0.98389 rho2 0.98346 margin +0.00899  PASS              | lobe reading: argmax Q96/Q146/Q196 sign +1/+1/+1 GROWTH-CANDIDATE | legacy T=200 3.904e-02  T*=320 1.819e-02
+  AU_PQ_NM   ec 0.2577 rho1 0.98630 rho2 0.98179 margin +0.00658  PASS              | lobe reading: argmax Q96/Q146/Q196 sign -1/-1/-1 GROWTH-CANDIDATE | legacy T=200 8.268e-04  T*=320 3.463e-03
+
+TIMING (seconds):
+  setup(200)                      103.6
+  control 200 (ramp)                6.9
+  permanent 200                     3.1
+  control 260 (grown)               6.7
+  permanent 260                     4.7
+  control 320 (grown)               5.6
+  permanent 320                     7.6
+  control 380 (grown)               8.4
+  permanent 380                     7.9
+  NC-R permanent growth 320         6.4
+  PC transitory 320                 5.6
+  K-G control 320 (ramp)           24.2
+  battery delta for G-B (grown controls 260/320/380 + permanents 320/380 + NC-R): 42.6 s
+
+SELECTED: geometry=G-B T*=320 witness=380 M=96-105 L1=146-155 L2=196-205 DW=50 RHO=0.99288
+W3E-R PROBE: VALID | record: PASS

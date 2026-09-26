@@ -57,7 +57,15 @@ S1:AU_PIW_GAP | EXPECTED | PAID at P50 — realized law live (prices.mod AU_PIW_
 # ⭑ The twin is CLEANER THAN PRODUCTION on this dimension: CLAUDE.md records find_dead_names
 #   reporting 0 dead against Dynare's ~99 for au_pac.mod. Seeding at n=0 makes this a TIGHT
 #   ratchet — any newly dead name fails on the commit that introduces it.
-S2:count | EXPECTED | n=0 of 927 declared names across 19 hand-written block files; NC4 proves the path can fail.
+# ⭑ S2 placeholder-assignment fix (workstream 7, 2026-09-26): the n=0 above had two blind spots -- a parameter's own placeholder
+#   assignment counted as a use, and a `;` inside a // comment ended a declaration list early (763 of 1882
+#   declared names were never collected). Re-measured: 38 of 1882 declared names are declared and assigned with
+#   no equation reader in their block -- exports.mod au_g_c au_g_g au_g_ib au_g_ih au_gamma_x au_x_qm_sr
+#   au_x_wdr_eff au_x_xdd; fiscal.mod au_g_c au_g_ib au_kappa_nfa au_spread_dep; financial.mod au_s_coe_ss;
+#   mining.mod au_g_y; supply.mod au_n_xag; beta_i beta_i_belief lambda_i in the six *_design2.mod mint blocks;
+#   business_inv_m_design2 rho_ibm_aux; business_inv_nm_design2 a_ib_CIT a_ib_pi a_ib_u a_ib_y.
+#   NL7-F1 retirement candidates. Re-pinned by the principal; NC4b proves the fixed path reports the au_w_m case.
+S2:count | EXPECTED | n=38 of 1882 declared names across 19 hand-written block files (re-pinned, S2 placeholder-assignment fix (workstream 7, 2026-09-26)); NC4 and NC4b prove the path can fail.
 
 # ================================ X-S3 : perceived-state completion =============================
 #
