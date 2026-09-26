@@ -28,8 +28,19 @@ for k, v in vals.items():
     if v is None: fails.append('S1 %s missing from the calibration file' % k)
 if not fails:
     now = hashlib.md5(open(mod, 'rb').read()).hexdigest()
+    # ⚖ R102 (register 1.-623, the principal): the calibration may be HELD for the linearisation programme. A hold file naming EXACTLY this
+    # calibration's own model hash turns S2's staleness into a disclosed HELD status; any other mismatch is still a failure.
+    hold = os.path.join(ROOT, 'dd_twin', 'parity', 'rebase_calibration_HOLD.txt')
+    held = None
+    if os.path.isfile(hold):
+        m = re.search(r'^held_model_md5=([0-9a-f]+)\s*$', open(hold, encoding='utf-8').read(), re.M)
+        held = m.group(1) if m else None
     if now != vals['model_md5']:
-        fails.append('S2 STALE: calibrated on model %s, the live consumption_joint.mod is %s' % (vals['model_md5'][:12], now[:12]))
+        if held is not None and held == vals['model_md5']:
+            print('  S2 HELD (R102, register 1.-623): calibrated on model %s, the live model is %s -- the scalars are held by ruling; the '
+                  'terminal gaps a row leaves open are disclosed in its row, not re-closed' % (vals['model_md5'][:12], now[:12]))
+        else:
+            fails.append('S2 STALE: calibrated on model %s, the live consumption_joint.mod is %s' % (vals['model_md5'][:12], now[:12]))
     y, u = abs(float(vals['terminal_Y_GAP_pct'])), abs(float(vals['terminal_U_GAP_pp']))
     if y > 0.01 or u > 0.01:
         fails.append('S3 NOT CONVERGED: terminal AU_Y_GAP %s %%, AU_U_GAP %s pp (bar 0.01 each)' % (vals['terminal_Y_GAP_pct'], vals['terminal_U_GAP_pp']))
