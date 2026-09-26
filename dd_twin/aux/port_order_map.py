@@ -41,13 +41,13 @@ INV = os.path.join(HERE, 'coverage_inventory.csv')
 PIN = os.path.join(HERE, 'coverage_map_pin.txt')
 LEGS = os.path.join(ROOT, 'parity', 'equivalence_legs.csv')
 OUT = os.path.join(HERE, 'port_order_map_report.txt')
-DONE = {'PORT', 'DDFORM', 'MINT'}          # rows that are structurally done (never in the work set)
+DONE = {'PORT', 'PORT-EXACT', 'DDFORM', 'MINT'}   # R105 (register 1.-625)          # rows that are structurally done (never in the work set)
 # ⛔ BUT AN INPUT IS FAITHFULLY AVAILABLE ONLY IF PORT OR DDFORM. A MINT state lives in the BELIEF
 # namespace, which the joint model never cherrypicks, so a LIVE equation reading b_* has no such input.
 # make_coverage_inventory.py:602-604 says the same (`pin_rel ... not in ('PORT', 'DDFORM')`). The first
 # run used DONE here and C2 FIRED on pv_r_lh_gap's five b_* reads -- the control caught the map, not the
 # inventory (row T0, M2).
-AVAIL = {'PORT', 'DDFORM'}
+AVAIL = {'PORT', 'PORT-EXACT', 'DDFORM'}   # R105 (register 1.-625)
 # twin block FILE -> the block NAME equivalence_legs.csv uses. Design-2 variants map to their block.
 FILE2BLK = [('business_inv_m', 'mining'), ('business_inv', 'ib_nm'), ('mining', 'mining'),
             ('consumption', 'consumption-remainder'), ('dwelling', 'housing'), ('housing', 'housing'),

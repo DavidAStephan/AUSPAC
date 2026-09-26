@@ -13,7 +13,9 @@ WHAT IT CHECKS
   S2 PIN SANITY  every coverage_map_pin.txt line names a production equation that EXISTS in the
                  REGIME=0 build, and a twin equation that EXISTS. ⭑ This is the guard Check R could
                  not be: R checks names in PROSE, this checks names in the MAPPING.
-  S3 RATCHET     COVERAGE (relation=PORT) may not FALL; UNADJUDICATED may not RISE.
+  S3 RATCHET     COVERAGE (relation=PORT or PORT-EXACT) may not FALL; UNADJUDICATED may not RISE.
+  ⭑ PORT-EXACT    a SIXTH relation, R105 (register 1.-625): production's equation and coefficients with ONE named first-order
+                 approximation replaced by its exact form (the linearisation programme). COUNTED in COVERAGE.
   ⭑ DDFORM        a FOURTH relation (gate G9, 2026-08-27) for production equations the `ll -> dd`
                  rewrite folds into a named twin equation. Reported, NEVER added to COVERAGE.
   S4 HONESTY     SUBST and PARTIAL are reported beside COVERAGE and never added to it. An equation
@@ -125,7 +127,8 @@ def main():
       f'   ({n_mint_rows} MINT row(s) resolved against the belief core)')
 
     # ---- S3/S4 the counts -----------------------------------------------------------------
-    port = sum(r['relation'] == 'PORT' for r in rows)
+    port = sum(r['relation'] in ('PORT', 'PORT-EXACT') for r in rows)   # R105 (register 1.-625): PORT-EXACT counts
+    pex  = sum(r['relation'] == 'PORT-EXACT' for r in rows)
     sub  = sum(r['relation'].startswith('SUBST') for r in rows)
     par  = sum(r['relation'].startswith('PARTIAL') for r in rows)
     # ⭑⭑⭑ DDFORM (M6 STAGE 2, gate G9). The FOURTH class, and it exists because THIRTEEN of the
@@ -191,7 +194,7 @@ def main():
     live = sum(r['liveness'] == 'LIVE' for r in rows)
     now  = sum(r['blocker'] == 'NONE' for r in rows)
     P(f'  S4 production equations {n} (LIVE {live}, REPORTING-ONLY {n-live})')
-    P(f'  S4 ⭑ COVERAGE = {port}/{n} = {100.0*port/n:.1f} %   (relation=PORT ONLY)')
+    P(f'  S4 ⭑ COVERAGE = {port}/{n} = {100.0*port/n:.1f} %   (relation=PORT, incl. {pex} PORT-EXACT -- R105 (register 1.-625))')
     P(f'  S4   NOT coverage, reported beside it: SUBST {sub}, PARTIAL {par} -- a counterpart exists')
     P(f'  S4   and the object DIFFERS or is incomplete, so fidelity is NOT achieved')
     P(f'  S4   NOT coverage, reported beside it: DDFORM {ddf} -- the `ll -> dd` rewrite folds')
@@ -207,7 +210,7 @@ def main():
     tot = port + sub + par + ddf + mnt + mntp + absn + una
     P(f'  S4 ⭑ SUM CONTROL: PORT + SUBST + PARTIAL + DDFORM + MINT(+P) + ABSENT + UNADJUDICATED = {tot} of {n} : {tot == n}')
     if tot != n:
-        odd = sorted({r['relation'] for r in rows} - {'PORT','UNADJUDICATED','ABSENT'} - {x for x in {r['relation'] for r in rows} if x.startswith(('SUBST','PARTIAL','DDFORM','MINT'))})
+        odd = sorted({r['relation'] for r in rows} - {'PORT','PORT-EXACT','UNADJUDICATED','ABSENT'} - {x for x in {r['relation'] for r in rows} if x.startswith(('SUBST','PARTIAL','DDFORM','MINT'))})
         fails.append(f'S4: the relation buckets sum to {tot}, not {n} -- a relation outside the vocabulary: {odd}')
     P(f'  S4 UNADJUDICATED {una} ; PORTABLE NOW (all reads exist in the twin) {now}')
     P(f'  S4 ⚠ `PORTABLE NOW` is the `blocker == NONE` TEXT column and is documented to fail in BOTH')

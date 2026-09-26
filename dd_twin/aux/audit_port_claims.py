@@ -113,8 +113,8 @@ def main():
 
     flagged, clean, noparam = [], [], []
     for ln, pname, teq, rel, note in pin:
-        if rel != 'PORT':
-            continue
+        if rel != 'PORT':   # R105 (register 1.-625): PORT-EXACT rows are audited by their own row controls, not here (an exact form can
+            continue        # absorb production's coefficient names, e.g. AU_KDW_L = log(AU_KH))
         body = bodies.get(pname, '')
         params = sorted({t for t in re.findall(r'[A-Za-z_]\w*', body)
                          if t in pval and t not in pnames})
