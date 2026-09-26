@@ -328,7 +328,7 @@ frep('HY MODEL BUILT HERE: mode=%s fin.on=%d\n', bHyb.mode, bHyb.fin.on);
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
-opt = struct('tolmode', 'relative', 'auxinit', true);
+opt = struct('tolmode', 'relative', 'auxinit', true, 'accept_relres', 1e-10);   % HY accept_relres (register 1.-650): rungs judged on the correctness wall (N1.2b/N1.6d)
 [oo0h, d0h] = pf_solve_ramp(T, a0h, opt);
 okH = ~isfield(d0h, 'rampfail') && d0h.ok && d0h.relres < 1e-10;
 frep('HY NO-SHOCK REFERENCE at T=%d: ok %d relres %.3e : %s\n', T, d0h.ok, d0h.relres, string(okH));

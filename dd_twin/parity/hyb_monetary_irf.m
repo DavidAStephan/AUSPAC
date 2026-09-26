@@ -213,7 +213,7 @@ runres = struct('label',{},'T',{},'hump',{},'hump_q',{},'trough',{},'trough_q',{
 frep('--- E2.5 THE §0 TERMINAL SWEEP (four runs, same model, same shock, same baseline) ---\n');
 for r = 1:nruns
     Tn = runspec{r,2};
-    opt = struct('tolmode','relative','auxinit',true);
+    opt = struct('tolmode','relative','auxinit',true,'accept_relres',1e-10);   % HY accept_relres (register 1.-650): rungs judged on the correctness wall (N1.2b/N1.6d)
     if strcmp(runspec{r,3}, 'ar')
         opt.leadterm = 'ar'; opt.leadrho = runspec{r,4};
     end

@@ -407,7 +407,7 @@ a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_sho
 frep('HY SETUP (hyb_monetary_irf.m idiom): a0.ishk=%d, a0.shock=%.6f, a0.mlP=%d\n\n', a0h.ishk, a0h.shock, a0h.mlP);
 mlP_hy = a0h.mlP;
 mk_dsH = @(oo) dseries(oo.endo_simul(:, mlP_hy+(1:T))', DATE0, M_.endo_names);
-opt = struct('tolmode', 'relative', 'auxinit', true);
+opt = struct('tolmode', 'relative', 'auxinit', true, 'accept_relres', 1e-10);   % HY accept_relres (register 1.-650): rungs judged on the correctness wall (N1.2b/N1.6d)
 [oo0hy, d0hy] = pf_solve_ramp(T, a0h, opt);
 okBaseHY = d0hy.ok && d0hy.relres < 1e-10;
 frep('HY NO-SHOCK REFERENCE: converged %s, relres %.3e : %s\n\n', string(d0hy.ok), d0hy.relres, string(okBaseHY));
