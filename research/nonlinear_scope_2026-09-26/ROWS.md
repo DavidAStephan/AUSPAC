@@ -31,3 +31,22 @@ Build **620a886c6708**.
 - **Mini: 0 new failures.** The 4 rows it flagged are exactly the record's pinned eps_i rows (MCE/HY NFA/GDP, AU_X), equal to ~1e-5.
 - The chain's stop rule was fixed to count only rows the pin does not already carry (`mini_newfails.py`).
 - NL1 has one row, so its battery is merged with NL2's (R97: one battery per phase; attribution by bisection if it kills).
+
+## NL2-A2 — the exact mining capital stock — pre-registration (before the build)
+- **Change** (`apply_NL2A2.py`):
+  - `mining.mod`: a new `AU_KM = (1−δ_m)AU_KM(−1) + AU_IB_M` ($bn); `AU_DLN_KM = dlog(AU_KM) − g_km/100`; `AU_KM_L = log(AU_KM)`.
+  - `build_dbase`: the history is the exact PIM anchored on ABS k_mining at June 1993.
+  - `mining.m`: the seam and control C5 assert the exact law; AU_KM is cherrypicked.
+  - The 16 time-to-build lags, `AU_QNM_CYC`, `AU_NLEAF_M` and the wage spill read the new objects unchanged. Adjusters re-invert and the
+    export target constant re-estimates on the new history.
+- **Tier 0** (`nl2_a2_t0.txt`): the exact PIM reproduces ABS 2005/2012/2020/2025 within 0.6–2.7 %. The launch I/K is 0.0171 against the
+  balanced-growth 0.0209, so the exact stock falls at −0.36 %/q against the linear chain's −0.17 %/q. Ex post (the base IB_M path held
+  fixed): mining capacity −1.6 % at Q20, −2.8 % at Q40, −5.3 % by Q200; mining is 10.7 % of GDP. **This is an upper bound:** in the model,
+  a lower stock raises the investment incentive and offsets part of it.
+- **The no-shock forecast WILL move.** It is measured exactly against the pre-row snapshot (`nl_snap_A2_vs_A1.txt`) and disclosed; not
+  pre-judged.
+- **Reach:** mining capacity and output, the market-GVA residual, mining employment (`AU_NLEAF_M`) and through it the u-gap, wages (the
+  spill), resource exports, household income (the φ_fo slice).
+- **Bars:** pilot ALL PASS by its log; Check H; mini on the default four LR arms plus eps_wdr_perm and eps_ustar (0 new unpinned failures);
+  the NL1+NL2 battery. **LR1/LR2 must stay exact:** the permanent supply shocks move the mining stock through the capacity target, and an
+  exact PIM scales one for one.
