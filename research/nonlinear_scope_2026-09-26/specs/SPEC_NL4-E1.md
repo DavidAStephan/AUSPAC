@@ -223,3 +223,26 @@ Marks: [S] = read in code or data at the cited line; [I] = inferred; [A] = assum
   - Under the legacy wall (IB_NM 4.948e-2 against 5e-2), E1 reaches IB_NM only through GE and I cannot bound it. D1 and C1b tipped that wall by +0.6–0.8e-3.
 - **D4: none needed if T0 says BUILD.** A CLOSE-LOW would mean the exact form is kept off the model; re-opening it for exactness alone would be the principal's call.
 
+
+---
+
+## Amendment 1 — verifier read (a) STOPPED on four lines (2026-09-27); all resolved here BEFORE any build
+
+1. **§3 item 5, C-LIVE: order-independent.** Dynare re-serialises the joint text (`build_joint.m:23`) and reorders terms. On the `[name='AU_YH_INC_AGG']` equation line of consumption_joint.mod, each of these tokens must occur **exactly once**: `log(`, `exp(AU_WT_H_REAL_GAP)`, `exp(AU_TR_H_REAL_GAP-AU_TR_H_FISC)` and `exp(AU_PROP_H_REAL_GAP)`. The negative arm stays: `(AU_PROP_H_REAL_GAP*au_w_sav_p+` must occur 0 times; it is 1 today, so the arm can be seen to fail.
+2. **§1 E6 and P1: the arm-L bar is now calibrated on a measurement, not on inventory prose.**
+   - The verifier's measurement is on `dd_twin/data/dbase_updated.mat` (pilot 2026-09-27 06:23).
+   - History PROP gap min is −0.6498. History **J max is 1.255e-2** at obs 36 (WT −0.2007 is co-negative, so dispersion is below the (0,0,−0.65) known answer). 56 of 122 observations exceed 1e-3, and J at launch is 5.8e-7.
+   - C-E1 arm L (> 1e-3) holds with a 12.5× margin. **P1 is amended** to "C-E1 prints a history max ≈ 1.26e-2 (the measured value) and launch |J| ≤ 1e-6". The "0.018–0.03" is [superseded, Amendment 1].
+3. **§2, the W3E-R base, and ε's definition.**
+   - Δρ is read against the HH_COR max(ρ1,ρ2) of the battery that scores NL6-C1b, L159A. The fallback is L158A's 0.99182 (margin 0.00106).
+   - ε is **growth over growth**: max over the forward envelopes [W_start, Q205] of |δ(0.7265·J)| / |δ(dTGT)|, with δ = the first difference of the deviation. This is what the corrected T0 script computes.
+   - T0 (R0-indicative, on blob ebd983ad09be = L158A + NL6-C1b) reads ε 1.49 %, giving |Δρ| ≤ 5.9e-4.
+4. **§4 clause 3 carries R8 and §1.-299 verbatim**, marked **in force but inert, instrument retired at §1.-580** (the D6 parity battery; SPEC_LD1:112's reading; no register entry empties the block).
+   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+   - **§1.-299 clause 3(b), carried forward:** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
+
+**Disclosures carried into the adjudication (not stops):**
+- **P5/P6's "Δ HH_COR ≤ 0" is DOWNGRADED** to a measured disclosure. It is a one-equation sign on a GE outcome (§1.-645 P8's lesson); the magnitude bounds stay.
+- **P0's "no-shock max ≤ 2e-4" already MISSED:** T0 reads 3.745e-4. The pre-fixed rule's BUILD governs. T0 ran on ebd983ad09be, not L155A.
+- **Check C S1 will FAIL after the build:** E2 adds `tr_H_real_gap` to `yh_dis_rep`'s drivers. The fix is `make_coverage_inventory.py` (regenerate), never a pin edit.
+- The K-J erratum (0.0177359) and the T0 C-W3 fix are recorded in the T0 report and the register.

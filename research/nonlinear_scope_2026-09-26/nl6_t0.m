@@ -15,8 +15,19 @@
 % compiled twin. twin_baseline.m's generic terminal-value default for exogenous levels it does not name explicitly
 % never applies to any of the three, because all three are endogenous in the joint model to begin with. Items 1,
 % 2 and 4 below MEASURE what the compiled identity actually does on the R0
-% no-shock baseline and under six shocks; none of them predicts the answer, and the boolean printed for item 2's
-% STOP line is reported with what EITHER value would mean, not with which one obtains.
+% no-shock baseline and under six shocks; none of them predicts the answer.
+%
+% ⭐ AMENDMENT 2 (SPEC_NL6-C.md sec A2.1, R111, 2026-09-27): item 2's STOP line is RESTATED. The
+% reference is now the momentum path M(t) (a quadratic OLS fit to d_2..d_8, extrapolated to t=1),
+% not the constant trend n -- a smooth decelerating decay would otherwise read as a false seam.
+% Shat = E(8) - M(8), computed by nl6_seam_stat.m (the SINGLE SOURCE this script shares with
+% nl6_c1c_controls.m). STOP iff |Shat| > 0.5; a validity control FC (seam-free anchors t0=2,3)
+% must also VALIDATE (max|Shat(t0)| <= 0.25) or the STOP line's own absence-of-seam reading is
+% not trustworthy. Two controls prove the code path has power: PC-A (a synthetic, arithmetic-only
+% level step -- no model re-run) and PC-M (a genuinely model-propagated seam, the
+% TWIN_RES_CARRY=none arm, yen_seam_probe.m's own idiom). The legacy quantity |d_1| (the old
+% item 2's STOP line) is now printed as REPORTED ONLY, per Amendment 2's own finding that it is
+% no longer a STOP.
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl6_t0: CWD must be dd_twin/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks'));
@@ -74,23 +85,71 @@ frep('  artefact of AU_YEN being held at a constant value. epsilon != 0 reflects
 frep('  behaviour (nominal component growth net of AU_YER''s real growth); epsilon == 0 would mean the identity\n');
 frep('  happens to track n exactly on this window. Neither is assumed.\n');
 
-% ================================================================= T0 ITEM 2: the launch step D_1 - Dbar_1
-frep('\n================================================================================\nT0(2) the launch step D_1 - Dbar_1\n');
-D1_actual = YENf(1)/YENf(2);   % D_1 = AU_YEN(0)/AU_YEN(1), the realized FIRST forward-step dilution factor
-stepline = 100*log(YENf(2)/YENf(1));   % the sec2 STOP-line quantity, 100*log(YEN_1/YEN_0)
-frep('  YEN at launch (Q0) = %.6f, Q1 = %.6f\n', YENf(1), YENf(2));
-frep('  D_1 (realized AU_YEN(0)/AU_YEN(1)) = %.7f | Dbar_1 (assumed constant, = Dbar_ss) = %.7f\n', D1_actual, Dbar_ss);
-frep('  D_1 - Dbar_1 = %.7f\n', D1_actual - Dbar_ss);
-frep('  equivalently, the sec2 STOP-line quantity: 100*log(YEN_1/YEN_0) = %.6f vs n = %.6f -> |diff| = %.6f %%/q\n', ...
-     stepline, n_bgp, abs(stepline - n_bgp));
-frep('  SPEC_NL6-C.md sec2 STOP line (C1c no-shock): "STOP if |100*log(YEN_1/YEN_0) - n| > 0.5 %%/q (a jump, not\n');
-frep('  dynamics)". Measured on TODAY''s compiled identity (AU_YEN is ALREADY endogenous -- see the header note):\n');
-frep('  STOP-line fires = %s (|diff| %.6f vs bound 0.5)\n', string(abs(stepline - n_bgp) > 0.5), abs(stepline - n_bgp));
-frep('  CONDITIONAL reading, neither asserted here: if TRUE, the launch quarter''s history-to-projection SEAM in\n');
-frep('  the nominal-GDP identity''s own inputs (price/nominal component growth rates switching from historical to\n');
-frep('  projected values) produces a one-off jump distinct from the model''s smooth quarter-to-quarter dynamics --\n');
-frep('  a pre-existing seam this row does not touch, since C1b/C1c do not edit AU_YEN''s own identity. If FALSE,\n');
-frep('  the launch step is already within C1c''s own STOP tolerance and no seam issue is indicated here.\n');
+% ================================================================= T0 ITEM 2: Shat, the AMENDMENT 2 / R111 STOP line
+% (SPEC_NL6-C.md sec A2.1; [superseded, AMENDMENT 2] the old D_1 - Dbar_1 / 100*log(YEN_1/YEN_0) vs n reading below)
+frep('\n================================================================================\nT0(2) Shat -- the AMENDMENT 2 (R111) STOP line: E(8) - M(8), M(t) the quadratic-OLS momentum fit to d_2..d_8\n');
+addpath(fullfile(repo, 'research', 'nonlinear_scope_2026-09-26'));   % nl6_seam_stat.m, the single source
+YEN_hist10 = s0.AU_YEN((lastB-9):lastB).data;             % t = -9..0 (10 points -> 9 history growth rates)
+dlogYEN_hist = 100*diff(log(YEN_hist10));                 % raw growth, t = -8..0 (9 values), last one is t=0
+dlogYEN_pct_vec = [dlogYEN_hist(end), dlogYEN(1:10)'];    % 11 entries: t=0 (REPORTED only), then t=1..10
+[Shat, FC, M_mom, dvec, Evec, si] = nl6_seam_stat(dlogYEN_pct_vec, n_bgp); %#ok<ASGLU>
+frep('  E(t), t=1..10: %s\n', sprintf(' %+8.4f', Evec));
+frep('  M(t), t=1..10 (momentum fit): %s\n', sprintf(' %+8.4f', M_mom));
+frep('  d(t), t=1..10: %s\n', sprintf(' %+8.4f', dvec));
+frep('  OLS coefficients (a,b,c) on t=2..8: %s\n', sprintf(' %+.6f', si.ols_coef));
+frep('  Shat = E(8) - M(8) = %.6f  (arithmetic self-check |Shat - (d_1-P(1))| = %.3e, must be < 1e-12)\n', ...
+     Shat, si.agree_diff);
+frep('  FC (validity control): Shat(t0=2) = %.6f | Shat(t0=3) = %.6f  (VALID iff max|.| <= %.2f)\n', ...
+     si.FC2, si.FC3, si.b/2);
+frep('  STOP iff |Shat| > %.2f : fires = %s | FC VALID = %s\n', si.b, string(si.stop), string(si.valid));
+assert(~si.stop, 'nl6_t0: T0(2) Shat STOP line FIRED (|Shat| = %.6f > %.2f) -- STOP, do not proceed', abs(Shat), si.b);
+assert(si.valid, 'nl6_t0: T0(2) FC INVALID (max|Shat(t0)| > %.2f) -- the STOP line''s own absence-of-seam reading is not trustworthy -- STOP', si.b/2);
+frep('  REPORTED (history, NOT a STOP; A2.1 reason 1): d_0 (legacy quantity |d_1| under the OLD reading) = %+.6f %%/q\n', si.d0);
+histd = dlogYEN_hist - n_bgp;   % d_{-8}..d_0, 9 values, REPORTED per A2.1 reason 1
+frep('  history d_{-8}..d_0 (REPORTED, 9 values): mean=%.6f sd=%.6f : %s\n', ...
+     mean(histd), std(histd), sprintf(' %+8.4f', histd));
+legacy_d1 = abs(dvec(1));
+frep('  legacy |d_1| (the pre-Amendment-2 STOP quantity, |100*log(YEN_1/YEN_0) - n|) = %.6f %%/q -- REPORTED ONLY, no longer a STOP\n', legacy_d1);
+
+% ---- PC-A: synthetic, ARITHMETIC-ONLY level step (no model re-run). A uniform level shift on
+% YEN_t for all t >= 1 by exp(delta/100) enters d_1 ONCE (every d_2..d_10 is a ratio of two
+% shifted values and is unaffected), so it must move Shat by EXACTLY delta -- if it does not, the
+% code path is broken (SPEC_NL6-C.md sec A2.1 "Controls").
+frep('\n  PC-A (synthetic step, arithmetic only): delta = +/- 2*b = +/- %.2f\n', 2*si.b);
+pcA_ok = true;
+for delta = [2*si.b, -2*si.b]
+    dvec_pc = dlogYEN_pct_vec; dvec_pc(2) = dvec_pc(2) + delta;   % index 2 = t=1 (index 1 is t=0)
+    [Shat_pc, ~, ~, ~, ~, ~] = nl6_seam_stat(dvec_pc, n_bgp);
+    dS = Shat_pc - Shat;
+    okd = abs(dS - delta) < 1e-10;
+    frep('    delta=%+.2f : Delta(Shat) = %+.10f (want %+.2f) : %s\n', delta, dS, delta, string(okd));
+    pcA_ok = pcA_ok && okd;
+end
+assert(pcA_ok, 'nl6_t0: PC-A FAILED -- the Shat code path does not respond exactly to a synthetic Q1 level step');
+
+% ---- PC-M: model-propagated seam, the TWIN_RES_CARRY=none arm (yen_seam_probe.m's own env idiom,
+% restored after). Predicted from P-Y1's printed E(t): Shat ~ -1.03, Shat(2) ~ -0.47 -- both flags
+% should trip (NOT-PASS: STOP fires or FC INVALID). This shows the line is not blind to a real,
+% model-propagated seam; it does not by itself show the line ISOLATES that class (A2.1's own limit).
+frep('\n  PC-M (model-propagated seam, TWIN_RES_CARRY=none):\n');
+oldcarry = getenv('TWIN_RES_CARRY'); hadcarry = true;
+setenv('TWIN_RES_CARRY', 'none');
+restore_pcm = onCleanup(@() restore_env_nl6t0('TWIN_RES_CARRY', oldcarry, hadcarry));
+[initM, innov0M, ~, lastM] = twin_baseline(T);
+s0m = simul_backward_model(initM, T, innov0M);
+YENm_hist10 = s0m.AU_YEN((lastM-9):lastM).data;
+dlogYENm_hist = 100*diff(log(YENm_hist10));
+YENm0 = s0m.AU_YEN(lastM:lastM).data; rsM = (lastM+1):(lastM+T);
+YENmf = [YENm0; s0m.AU_YEN(rsM).data];
+dlogYENm = 100*diff(log(YENmf));
+dvecm_pct = [dlogYENm_hist(end), dlogYENm(1:10)'];
+[Shat_m, FCm, ~, ~, ~, sim] = nl6_seam_stat(dvecm_pct, n_bgp);
+pass_pcm = (~sim.stop) && sim.valid;
+frep('    Shat = %.6f (STOP fires = %s) | FC(2)=%.6f FC(3)=%.6f (VALID = %s)\n', ...
+     Shat_m, string(sim.stop), sim.FC2, sim.FC3, string(sim.valid));
+frep('    PC-M must read NOT-PASS: %s\n', string(~pass_pcm));
+assert(~pass_pcm, 'nl6_t0: PC-M FAILED -- the TWIN_RES_CARRY=none arm PASSED the Shat line, which should have flagged it');
+clear restore_pcm
 
 % ================================================================= T0 ITEM 3: PE increments (ALGEBRA, not measured)
 frep('\n================================================================================\nT0(3) PE increments of C1b, C1c, C1a -- ALGEBRA transcribed from SPEC_NL6-C.md, NOT computed here (the\n');
@@ -102,13 +161,19 @@ frep('    au_w_x/au_w_m (0.25/0.23) is a -0.6%% share rescale; AU_X_GAP at launc
 frep('    R36 zeroes AU_TB_GAP itself, by fiat) gives a second-order launch difference from the old law of\n');
 frep('    approx 0.004 pp -- both DISCLOSED launch increments, not steady-state PE algebra.\n');
 frep('  C1c [PE] (sec2 "C1c no-shock"): "each 0.01 %%/q of epsilon gives about +0.6 pp of permanent NFA gap."\n');
+frep('    [superseded in part, AMENDMENT 2 sec A2.2, R110]: EPSILON DOES NOT DECAY (yen_tail_probe_report.txt,\n');
+frep('    measured over the FULL T=400 no-shock horizon, not just Q161-200): 0.0129 (Q41-80), 0.0223 (Q101-140),\n');
+frep('    0.0261 (Q161-200, THIS item''s own window), 0.0290 (Q241-280), 0.0318 (Q361-400). The spec''s own\n');
+frep('    0.6pp-per-0.01-of-epsilon pricing is right for the TAIL but OMITTED the launch momentum, which now\n');
+frep('    carries the PEAK (A2.2''s own finding) -- G(accounting) is predicted Q8 in [1.6,2.6], peak in [1.8,3.0]\n');
+frep('    within Q12-Q40, Q200 in [1.0,2.0] pp, and the Q200 gap is NOT closed (a T=400 arm REPORTS Q400).\n');
 frep('    Item 1 above MEASURED epsilon on TODAY''s model (AU_YEN''s identity is UNCHANGED by C1c -- C1c only adds\n');
 frep('    a NEW read of AU_YEN(-1)/AU_YEN inside AU_NFA_GDP''s dilution law, it does not touch AU_YEN''s own\n');
-frep('    determination) at %.6f %%/q. Printed for the record, naive linear scaling only, NOT a prediction of\n', eps_val);
-frep('    what C1c''s own compiled dilution law will show (the PE line is steady-state algebra; this epsilon is a\n');
-frep('    Q161-200 window average, and the two need not coincide if AU_YEN''s growth deviation is not constant\n');
-frep('    over that window -- check the min/max spread printed in item 1 before treating them as the same number):\n');
-frep('    %.6f/0.01 * 0.6 = %.4f pp.\n', eps_val, eps_val/0.01*0.6);
+frep('    determination) at %.6f %%/q over Q161-200. Printed for the record, naive linear scaling only, NOT a\n', eps_val);
+frep('    prediction of what C1c''s own compiled dilution law will show (the PE line is steady-state algebra; this\n');
+frep('    epsilon is a single-window average, and the rising series above shows it is not even constant across\n');
+frep('    windows): %.6f/0.01 * 0.6 = %.4f pp (the NAIVE, now-superseded scaling; nl6_c1c_controls.m measures\n', eps_val, eps_val/0.01*0.6);
+frep('    G(t) properly, post-build, against the exact accounting law of A2.2).\n');
 
 % ================================================================= T0 ITEM 4: six-arm Delta(log YEN) and dividend-share paths
 % SIX ARMS, a DISCLOSED CHOICE (SPEC_NL6-C.md sec2 item 4 names "six arms" without listing them): the "default
@@ -240,5 +305,16 @@ switch a.kind
   case 'level', s = ones(T,1);
   case 'decay', s = a.decay .^ (0:T-1)';
   otherwise,    error('nl6_t0: unknown kind %s', a.kind);
+end
+end
+
+function restore_env_nl6t0(varname, oldval, hadold)
+% AMENDMENT 2 (SPEC_NL6-C.md sec A2.1) PC-M: yen_seam_probe.m's own restore_env idiom, copied
+% here (script-local functions are not shared across files; explicit args, no script closures).
+if isempty(varname), return; end
+if hadold && ~isempty(oldval)
+    setenv(varname, oldval);
+else
+    unsetenv(varname);
 end
 end

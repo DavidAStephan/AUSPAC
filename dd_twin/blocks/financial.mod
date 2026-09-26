@@ -229,6 +229,13 @@ AU_X_GAP
 AU_M_O
 AU_M
 AU_QM_GAP
+AU_SHE_X               // ROW NL6-C1b: nominal export share of GDP -- varexo HERE only because financial.mod's
+                       // OWN equations never define it (the AU_YEN precedent, fiscal.mod:204); identities/model.inc
+                       // ALREADY carries AU_SHE_X=AU_EN_X/AU_YEN, so aggregate.m makes it ENDOGENOUS at the
+                       // joint-model level regardless of this declaration. The FIRST such block-local read
+                       // inside financial.mod itself (SPEC_NL6-C.md sec6.4/C-NL6-8)
+AU_SHE_M               // ROW NL6-C1b: nominal import share of GDP -- ditto (identities/model.inc's own
+                       // AU_SHE_M=AU_EN_M/AU_YEN)
 res_AU_TB_GAP
 res_AU_INC_OUT_GAP
 res_AU_NFA_GDP
@@ -293,7 +300,9 @@ au_rho_tp au_beta1_tp au_beta2_tp au_rho_lev au_alpha_lev_y
 au_theta_nfa au_chi_nfa_i au_phi_fo au_wqn_m au_omega_coe
 au_i_ss au_tp_ss au_pcom_norm
 // ---- LADDER ROW 3.7. READ from model_object.json by financial.m, asserted to 1e-12; au_s_nfa = (1-rho_s)*alpha_s_nfa.
-au_s_nfa au_nfa_reval au_w_x au_w_m au_w_x_res
+au_s_nfa au_nfa_reval au_w_x au_w_x_res   // ROW NL6-C1b: au_w_m REMOVED here -- no equation in this file
+                                          // reads it any more (the old TB_GAP law, just replaced); supply.mod
+                                          // keeps its own independent copy (CALIBRATED 0.23), untouched
 // ---- M6 STAGE 7 STEP I. READ from model_object.json by financial.m, asserted to 1e-12.
 au_rho_lb au_kappa_lev_lb au_rho_bbb au_kappa_lev_bbb
 ;
@@ -309,7 +318,8 @@ au_theta_nfa = 0.025; au_chi_nfa_i = 0.5; au_phi_fo = 0.7; au_wqn_m = 0.118;
 au_omega_coe = 0.15; au_i_ss = 1.0491; au_tp_ss = 0.3; au_pcom_norm = 0.0;
 au_theta_feer = 0.0; au_rho_wdrcap = 0.90;   // ROW N4.2: cold-build placeholders, SET in financial.m
 // LADDER ROW 3.7 placeholders -- financial.m overwrites every one from the compiled model.
-au_s_nfa = 0.0001899; au_nfa_reval = 0.45; au_w_x = 0.25; au_w_m = 0.23; au_w_x_res = 0.515788;
+au_s_nfa = 0.0001899; au_nfa_reval = 0.45; au_w_x = 0.25; au_w_x_res = 0.515788;   // ROW NL6-C1b: au_w_m
+  // placeholder REMOVED here (declaration removed above)
 
 // M6 STAGE 7 STEP I placeholders — financial.m overwrites all four from the compiled model.
 au_rho_lb = 0.7997; au_kappa_lev_lb = 0.0115; au_rho_bbb = 0.7611; au_kappa_lev_bbb = 0.0191;
@@ -857,7 +867,11 @@ model;
   AU_NFA_BAR = (1 - au_theta_nfa + au_chi_nfa_i*((au_i_ss + au_tp_ss)/100))*AU_NFA_BAR(-1)
              - au_phi_fo*au_wqn_m*100*(AU_PCOM_BAR - au_pcom_norm);
 
-  // [H5] ⭑⭑⭑ LADDER ROW 3.7 (2026-09-12; rulings R32/R36): PRODUCTION'S NFA BLOCK, au_pac.mod:2934-2938, the stock
+  // [H5] ⭑⭑⭑ LADDER ROW 3.7 (2026-09-12; rulings R32/R36) [superseded in part, ROW NL6-C1b (2026-09-26,
+  // SPEC_NL6-C.md): AU_TB_GAP's bridge description two paragraphs down described the OLD LINEAR form
+  // (-au_w_x*AU_X_GAP + au_w_m*(...)) + au_w_x_res*au_w_x*100*(AU_PCOM_L - AU_PCOM_BAR). See the new
+  // paragraph below for the EXACT form that replaces it. AU_INC_OUT_GAP and AU_NFA_GDP two equations down
+  // are UNCHANGED by this row and this header still describes them.]: PRODUCTION'S NFA BLOCK, au_pac.mod:2934-2938, the stock
   // the FEER leg of AU_S_GAP reads. Every bridge visible:
   //   x_gap, m_gap, q_m_gap FRACTION both sides. AU_X_GAP = AU_X_O - log(AU_X) is production's ln_x_eq - ln_x_level;
   //   the twin's ONE import equation's gap AU_M_O - log(AU_M) stands for production's w_m_ne*m_ne_gap +
@@ -868,9 +882,31 @@ model;
   //   nfa_gdp_ss = 0 (asserted), so production's -theta_nfa*(nfa_gdp(-1) - nfa_gdp_ss) is -au_theta_nfa*AU_NFA_GDP(-1).
   // One residual per law (production has none): the histories are the gap-zero construction of ruling R36, so each
   // residual is solved by calibrateresiduals on history and is zero on every forward path.
+  //
+  // ⭐ ROW NL6-C1b (2026-09-26, SPEC_NL6-C.md): AU_TB_GAP moves onto the EXACT target-relative form built on
+  // AU_SHE_X/AU_SHE_M, declared varexo below because financial.mod's OWN equations never define them (a BLOCK-
+  // LOCAL fact only -- the AU_YEN precedent, fiscal.mod:204, but the FIRST such read INSIDE financial.mod: no
+  // in-file precedent, SPEC_NL6-C.md sec6.4/C-NL6-8 names this and the cold-dbase pilot is the test). AT THE
+  // JOINT-MODEL LEVEL both are ALREADY endogenous today via identities/model.inc (AU_SHE_X=AU_EN_X/AU_YEN,
+  // AU_SHE_M=AU_EN_M/AU_YEN, AU_YEN its own identity there too) -- Dynare's aggregate.m promotes any name
+  // that is an equation's LHS anywhere in the merged model to endogenous, overriding a block-local varexo of
+  // the same name. So this row reads GENUINELY LIVE, model-determined objects, not static data. It linearises
+  // to the OLD form above at zero gaps (SHE_X=au_w_x, SHE_M=au_w_m) and stays target-relative (SS 0), so NFA
+  // stays bounded. DISCLOSED: (i) AU_SHE_X/AU_SHE_M at launch are 0.248496/0.228673 against au_w_x/au_w_m's
+  // 0.25/0.23 -- a -0.6% share rescale, not an exact linearisation; (ii) AU_X_GAP at launch is 0.01816
+  // (history is not gap-zero; ruling R36 zeroes AU_TB_GAP itself, by fiat), so the second-order launch
+  // difference from the old law is ~0.004 pp; (iii) au_w_x_res = 0.515788 (a volume share) is disclosed
+  // against the export deflator's 0.68 commodity weight (AU_P_X_STAR_L, prices.mod) -- UNCHANGED from the
+  // old law. au_w_x (still read below, AU_GNI_GAP) and au_w_x_res (read in the new law) stay declared and
+  // live here. au_w_m does NOT: its only equation in THIS file was the old law above, and it is REMOVED
+  // (declaration and placeholder both, below) rather than left dead -- supply.mod carries its OWN
+  // independently-declared au_w_m (CALIBRATED 0.23, identical to production's w_m and to financial's own
+  // former cherrypicked value, so removing this copy changes nothing the joint model compiles to; the
+  // au_pcom_norm multi-block declaration pattern, one name declared and valued separately in two blocks).
+  // financial.m's C-37a (ROW 3.7) r37map is amended in the same edit to stop porting it.
   [name='AU_TB_GAP']
-  AU_TB_GAP = 100*(-au_w_x*AU_X_GAP + au_w_m*(AU_M_O - log(AU_M)))
-            + au_w_x_res*au_w_x*100*(AU_PCOM_L - AU_PCOM_BAR)
+  AU_TB_GAP = 100*(AU_SHE_X*(1 - exp(AU_X_GAP)) - AU_SHE_M*(1 - exp(AU_M_O - log(AU_M))))   // ROW NL6-C1b: EXACT form
+            + 100*au_w_x_res*AU_SHE_X*exp(AU_X_GAP)*(1 - exp(AU_PCOM_BAR - AU_PCOM_L))
             + res_AU_TB_GAP;
 
   [name='AU_INC_OUT_GAP']

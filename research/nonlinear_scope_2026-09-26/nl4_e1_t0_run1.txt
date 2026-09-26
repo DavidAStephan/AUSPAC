@@ -1,0 +1,82 @@
+nl4_e1_t0 | 2026-09-27 06:29:18 | SPEC_NL4-E1.md sec1 E0 / sec3 K-J,K-C,K-NEG | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+consumption_joint.mod ebd983ad09be5589b6052752236887a2d3a06546
+
+COMPILED SHARES (READ): au_w_sav_l=0.896000000 au_w_sav_t=0.154000000 au_w_sav_p=0.132000000 sum=1.182000000
+sigma_A = [labour=0.758037225 transfers=0.130287648 property=0.111675127]  (spec sec0: 0.758037/0.130288/0.111675)
+AU_HH_TARGET loading (READ): beta_cl=0.5134840982 beta_ct=0.0000000000 beta_cp=0.0937084574 au_c_w=0.1193317422  sum=0.726524298  (spec: 0.726524)
+
+================================================================================
+K-J / K-C / K-NEG (sec3): pure algebra on sigma_A, no simulation
+K-J: J(0,0,-0.65) = 0.0177359487  (target 0.0177359487 = the exact algebra; spec erratum 0.017723; tol 1e-6, |diff|=4.342e-11) : true
+K-C: J(0.1,0.1,0.1) = 6.939e-17  (target 0 to 1e-15) : true
+K-NEG: J(0.05,-0.10,0.15) = 0.00195199  (must be > 0, dispersed vector) : true
+
+================================================================================
+NO-SHOCK BASELINE (T=200, T=400): K0 (linear recon == compiled AU_YH_INC_AGG), its negative control, J_t levels
+T=200: no-shock max|0.726524*J_t| = 3.745403e-04 (rule bar 1e-4) | J@Q1=2.084448e-05 (loaded 1.514402e-05) | J@Q200=2.672485e-04 (loaded 1.941625e-04)
+  K0: linear recon (x.sigma_A) vs compiled AU_YH_INC_AGG, max|diff| = 3.253e-18 (bar 1e-12) : true
+  K0 NEGATIVE CONTROL (TR_FISC netting dropped): max|diff| = 9.146e-03 (must exceed 1e-6) : FIRES=true
+  option-B first-order shift x.(sigma_B-sigma_A), INFORMATION ONLY (sec5-D1): max|B-SA|=5.068867e-03 @Q200=3.634999e-03 | max|B-SI|=5.122676e-03 @Q200=3.712307e-03
+T=400: no-shock max|0.726524*J_t| = 3.745403e-04 (rule bar 1e-4) | J@Q1=2.084448e-05 (loaded 1.514402e-05) | J@Q400=2.488402e-04 (loaded 1.807884e-04)
+  K0: linear recon (x.sigma_A) vs compiled AU_YH_INC_AGG, max|diff| = 3.253e-18 (bar 1e-12) : true
+  K0 NEGATIVE CONTROL (TR_FISC netting dropped): max|diff| = 9.146e-03 (must exceed 1e-6) : FIRES=true
+  option-B first-order shift x.(sigma_B-sigma_A), INFORMATION ONLY (sec5-D1): max|B-SA|=5.068867e-03 @Q400=3.518217e-03 | max|B-SI|=5.122676e-03 @Q400=3.579177e-03
+
+================================================================================
+ARM TABLE (15 LR arms, read from dd_twin/probes/lr_probe.m's addA table, never typed)
+  LRARMDEF | eps_pop_bar_B    | wall=LR1  | kind=level | size=0.01 | exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L}
+  LRARMDEF | eps_part_bar     | wall=LR2  | kind=level | size=0.01 | exo={AU_NSUP_L,AU_LSUP_L}
+  LRARMDEF | eps_hours_bar    | wall=LR2  | kind=level | size=0.01 | exo={AU_LSUP_L}
+  LRARMDEF | eps_ustar_A      | wall=LR2  | kind=level | size=-1 | exo={AU_UBAR}
+  LRARMDEF | eps_eff_bar      | wall=LR2  | kind=level | size=0.01 | exo={AU_EFF_L}
+  LRARMDEF | eps_c            | wall=LR3  | kind=res   | size=0.019285139 | exo={res_AU_HH_COR}
+  LRARMDEF | eps_i            | wall=LR3  | kind=res   | size=0.25 | exo={res_AU_I_GAP,res_bs_i_gap}
+  LRARMDEF | eps_g            | wall=LR3  | kind=res   | size=0.043728914 | exo={res_AU_G}
+  LRARMDEF | eps_s            | wall=LR3  | kind=res   | size=-9.4164784 | exo={res_AU_S_GAP,res_bs_s_gap}
+  LRARMDEF | eps_pibar_au     | wall=LR3  | kind=res   | size=0.25 | exo={res_AU_PIBAR}
+  LRARMDEF | eps_ustar_B      | wall=LR3  | kind=decay | size=-1 | exo={AU_UBAR}
+  LRARMDEF | eps_tp           | wall=LR3  | kind=res   | size=0.25 | exo={res_AU_TP}
+  LRARMDEF | eps_pQ_nm        | wall=LR3  | kind=res   | size=0.01 | exo={res_AU_PQ_NM}
+  LRARMDEF | eps_pibar_perm   | wall=LR4  | kind=level | size=0.25 | exo={AU_PITAR_DEV}
+  LRARMDEF | eps_wdr_perm     | wall=LR5  | kind=level | size=0.01 | exo={AU_WDR_L}
+  LRARMDEF | eps_tot_perm     | wall=LR5  | kind=res   | size=0.09531018 | exo={res_AU_PCOM_BAR}  (LD1, required alongside the 15)
+
+================================================================================
+ARMS AT T=200 (control = the T=200 no-shock baseline above; the CLOSE-LOW/BUILD rule is scored here)
+  ARM eps_pop_bar_B    wall=LR1  T=200: max|0.7265*dJ|=4.054052e-05  Q1=-4.896938e-06  Q200=-2.014435e-07  max|dTGT|=1.014875e-02  ratio=3.994633e-03 (bar 0.01) : true
+  ARM eps_part_bar     wall=LR2  T=200: max|0.7265*dJ|=4.623173e-05  Q1=-5.885500e-06  Q200=-2.151089e-07  max|dTGT|=9.921973e-03  ratio=4.659530e-03 (bar 0.01) : true
+  ARM eps_hours_bar    wall=LR2  T=200: max|0.7265*dJ|=5.462029e-05  Q1=-1.411206e-05  Q200=-2.159087e-07  max|dTGT|=9.921452e-03  ratio=5.505272e-03 (bar 0.01) : true
+  ARM eps_ustar_A      wall=LR2  T=200: max|0.7265*dJ|=4.849188e-05  Q1=-6.010003e-06  Q200=-2.069419e-07  max|dTGT|=1.031054e-02  ratio=4.703135e-03 (bar 0.01) : true
+  ARM eps_eff_bar      wall=LR2  T=200: max|0.7265*dJ|=5.462029e-05  Q1=-1.411206e-05  Q200=-2.159087e-07  max|dTGT|=9.921452e-03  ratio=5.505272e-03 (bar 0.01) : true
+  ARM eps_c            wall=LR3  T=200: max|0.7265*dJ|=6.393897e-05  Q1=2.693663e-05  Q200=-3.314267e-08  max|dTGT|=1.006341e-03  ratio=6.353609e-02 (bar 0.01) : false
+  ARM eps_i            wall=LR3  T=200: max|0.7265*dJ|=4.337157e-05  Q1=-1.867526e-07  Q200=-6.544736e-08  max|dTGT|=3.399532e-03  ratio=1.275810e-02 (bar 0.01) : false
+  ARM eps_g            wall=LR3  T=200: max|0.7265*dJ|=9.678045e-05  Q1=9.284801e-06  Q200=-2.166737e-07  max|dTGT|=7.378566e-03  ratio=1.311643e-02 (bar 0.01) : false
+  ARM eps_s            wall=LR3  T=200: max|0.7265*dJ|=2.071989e-04  Q1=-1.280696e-05  Q200=-7.407101e-09  max|dTGT|=6.684743e-03  ratio=3.099579e-02 (bar 0.01) : false
+  ARM eps_pibar_au     wall=LR3  T=200: max|0.7265*dJ|=1.079224e-04  Q1=-5.565155e-06  Q200=-1.638103e-06  max|dTGT|=5.170889e-03  ratio=2.087116e-02 (bar 0.01) : false
+  ARM eps_ustar_B      wall=LR3  T=200: max|0.7265*dJ|=5.285049e-05  Q1=-6.010003e-06  Q200=4.475427e-07  max|dTGT|=8.887953e-03  ratio=5.946306e-03 (bar 0.01) : true
+  ARM eps_tp           wall=LR3  T=200: max|0.7265*dJ|=4.616127e-05  Q1=9.240397e-07  Q200=-2.253168e-07  max|dTGT|=1.516377e-03  ratio=3.044182e-02 (bar 0.01) : false
+  ARM eps_pQ_nm        wall=LR3  T=200: max|0.7265*dJ|=7.642616e-05  Q1=4.746225e-05  Q200=-1.230397e-09  max|dTGT|=3.626473e-03  ratio=2.107451e-02 (bar 0.01) : false
+  ARM eps_pibar_perm   wall=LR4  T=200: max|0.7265*dJ|=7.990682e-05  Q1=4.971508e-07  Q200=2.182031e-06  max|dTGT|=2.669945e-03  ratio=2.992826e-02 (bar 0.01) : false
+  ARM eps_wdr_perm     wall=LR5  T=200: max|0.7265*dJ|=1.581130e-05  Q1=-1.432319e-07  Q200=-4.717484e-06  max|dTGT|=2.728516e-04  ratio=5.794836e-02 (bar 0.01) : false
+  ARM eps_tot_perm     wall=LR5  T=200: max|0.7265*dJ|=1.408480e-04  Q1=2.658126e-05  Q200=1.110967e-04  max|dTGT|=2.296657e-03  ratio=6.132740e-02 (bar 0.01) : false
+R0 arms solved: 16/16 (65 s)
+
+================================================================================
+EXTRA: eps_tot_perm at T=400 (feeds C-W3's windows below; NOT part of the T=200 CLOSE-LOW/BUILD gate, to avoid double counting)
+  ARM eps_tot_perm T=400: max|0.7265*dJ|=1.408480e-04  Q1=2.658126e-05  Q400=1.069102e-04  max|dTGT|=2.296657e-03  ratio=6.132740e-02
+
+================================================================================
+C-W3 (spec sec3 C-W3, R0-INDICATIVE reading ONLY -- the PF gate (W3E-R) is the wall, not this number)
+  window M  (Q96-105): num=envelope|0.7265*dJ|=1.267247e-04  den=envelope|d(dTGT growth)|=2.186193e-05  eps_w=5.796590e+00
+  window L1 (Q146-155): num=envelope|0.7265*dJ|=1.165180e-04  den=envelope|d(dTGT growth)|=1.124106e-05  eps_w=1.036540e+01
+  window L2 (Q196-205): num=envelope|0.7265*dJ|=1.113623e-04  den=envelope|d(dTGT growth)|=4.624636e-06  eps_w=2.408023e+01
+  C-W3 (R0-INDICATIVE): epsilon = max over windows = 2.408023e+01  =>  implied |Delta rho| bound = -3.105476e-04 at rho=0.99184
+  ⚠ labelled R0-INDICATIVE ONLY; the PF gate under W3E-R (spec sec2) is the wall, not this number.
+
+================================================================================
+DECISION
+no-shock max 0.7265*J < 1e-4 at BOTH T=200 and T=400 : false
+every SOLVED arm (16/16) has max 0.7265*|dJ| < 0.01*max|dTGT| : false
+NL4-E1 T0: BUILD
+
+nl4_e1_t0: DONE (71 s)

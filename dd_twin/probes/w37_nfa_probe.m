@@ -1,4 +1,9 @@
 % w37_nfa_probe -- ladder row 3.7 (research/lean/ROW_3.7.md; rulings R32, R35, R36): production's NFA block and its
+% [superseded, ROW NL6-C1b/NL6-C1c (2026-09-26, SPEC_NL6-C.md sec6.3(i))]: part (A)'s CONTROL C2 below (line
+% ~68) re-derives AU_TB_GAP/AU_INC_OUT_GAP/AU_NFA_GDP's OLD LINEAR laws in deviation form and checks them
+% against the compiled paths to 1e-10. Since this row the compiled AU_TB_GAP is the EXACT SHE_X/SHE_M form;
+% C2's algebra is NOT updated here -- this probe is in no runner (SPEC_NL6-C.md's own finding). Re-derive
+% before trusting C2's number again.
 % FEER leg, measured UNDER row 3.7's build inside clause3_dryrun.sh --probe. Three parts:
 %   (A) CLOSED-LOOP SPLIT of the twin's dAU_S_GAP into its compiled legs (shortcut, ToT, price, the new NFA leg),
 %       each accumulated through the same au_s_rho recursion. C1: the legs sum to dS (1e-10). C1-N, a NEGATIVE

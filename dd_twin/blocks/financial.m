@@ -848,7 +848,10 @@ assert(h7_nfa_std > 1e-10, 'financial STEP H: CONTROL — AU_NFA_BAR inert (std 
 
 % ---- ⭑⭑⭑ LADDER ROW 3.7 (2026-09-12, research/lean/ROW_3.7.md; rulings R32, R36): PRODUCTION'S NFA BLOCK AND ITS
 % FEER LEG (au_pac.mod:2878, :2934-2938). Every coefficient READ from the compiled model, never typed.
-r37map = {'w_x','au_w_x'; 'w_m','au_w_m'; 'w_x_res','au_w_x_res'; 'nfa_reval','au_nfa_reval'};
+r37map = {'w_x','au_w_x'; 'w_x_res','au_w_x_res'; 'nfa_reval','au_nfa_reval'};   % ROW NL6-C1b: the
+    % 'w_m','au_w_m' row is REMOVED -- au_w_m no longer exists as a declared parameter of financial.mod
+    % (this row's TB_GAP law reads AU_SHE_X/AU_SHE_M, not au_w_m/au_w_x). supply.mod carries its OWN
+    % independent au_w_m (CALIBRATED 0.23, matching production's w_m exactly), untouched by this row.
 for k = 1:size(r37map,1), set_param_value(r37map{k,2}, pprod(r37map{k,1})); end
 set_param_value('au_s_nfa', (1 - pprod('rho_s'))*pprod('alpha_s_nfa'));   % ONE constant: production's (1-rho_s)*alpha_s_nfa
 r37worst = max([cellfun(@(p, t) abs(pval(t) - pprod(p)), r37map(:,1), r37map(:,2)); ...

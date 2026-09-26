@@ -56,7 +56,7 @@ AU_I_COE_GAP = AU_S_COE_GAP+au_omega_coe*(AU_I_AU-au_i_ss-AU_PITAR_EFF)+AU_I10Y_
 AU_NFA_BAR = AU_NFA_BAR(-1)*(1-au_theta_nfa+au_chi_nfa_i*(au_i_ss+au_tp_ss)/100)-(AU_PCOM_BAR-au_pcom_norm)*100*au_phi_fo*au_wqn_m;
 
 [name='AU_TB_GAP']
-AU_TB_GAP = 100*((-au_w_x)*AU_X_GAP+au_w_m*(AU_M_O-log(AU_M)))+(AU_PCOM_L-AU_PCOM_BAR)*100*au_w_x*au_w_x_res+res_AU_TB_GAP;
+AU_TB_GAP = 100*(AU_SHE_X*(1-exp(AU_X_GAP))-AU_SHE_M*(1-exp(AU_M_O-log(AU_M))))+exp(AU_X_GAP)*AU_SHE_X*100*au_w_x_res*(1-exp(AU_PCOM_BAR-AU_PCOM_L))+res_AU_TB_GAP;
 
 [name='AU_INC_OUT_GAP']
 AU_INC_OUT_GAP = au_phi_fo*au_wqn_m*(100*(AU_PCOM_L-au_pcom_norm)+100*AU_QM_GAP)-AU_NFA_GDP(-1)*au_chi_nfa_i*(au_i_ss+au_tp_ss)/100+res_AU_INC_OUT_GAP;
@@ -68,7 +68,7 @@ AU_NFA_GDP = AU_TB_GAP+AU_NFA_GDP(-1)-AU_NFA_GDP(-1)*au_theta_nfa-AU_INC_OUT_GAP
 AU_CA_GAP = AU_TB_GAP-AU_INC_OUT_GAP;
 
 [name='AU_GNI_GAP']
-AU_GNI_GAP = 100*AU_Y_GAP+100*au_w_x*au_w_x_res*(AU_PCOM_L-au_pcom_norm)-AU_INC_OUT_GAP;
+AU_GNI_GAP = 100*AU_Y_GAP+(AU_PCOM_L-au_pcom_norm)*100*au_w_x_res*au_w_x-AU_INC_OUT_GAP;
 
 [name='AU_FEER_L']
 AU_FEER_L = au_rho_wdrcap*AU_FEER_L(-1)+(1-au_rho_wdrcap)*(AU_WDR_DD-AU_WDR_DD_BAR);

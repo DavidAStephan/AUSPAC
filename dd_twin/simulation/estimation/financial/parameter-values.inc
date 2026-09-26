@@ -47,7 +47,6 @@ au_theta_feer = 0.5894640047284505;
 au_theta_nfa = 0.025;
 au_theta_rer_com = 0.214;
 au_tp_ss = 0.3;
-au_w_m = 0.23;
 au_w_x = 0.25;
 au_w_x_res = 0.515788;
 au_wqn_m = 0.118;

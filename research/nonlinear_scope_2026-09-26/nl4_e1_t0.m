@@ -190,8 +190,11 @@ else
     wins = {'M', 96:105; 'L1', 146:155; 'L2', 196:205};
     epsw = nan(1, size(wins,1));
     for w = 1:size(wins,1)
-        r = wins{w,2};
-        num = max(abs(LOAD * dJ400(r))); den = max(abs(dTGTgrowth(r)));
+        r = wins{w,2}(1):205;   % the W3E-R FORWARD envelope [W_start, L2_end] (SPEC_W3E_R sec1(a))
+        % ORCHESTRATOR FIX (before adjudication, register 1.-646): the first run divided the LEVEL of dJ by the GROWTH of the
+        % target deviation (unit mismatch, eps 24). The spec's eps is growth over growth: the numerator is delta(0.7265*J).
+        dJgrowth = diff([0; dJ400]);
+        num = max(abs(LOAD * dJgrowth(r))); den = max(abs(dTGTgrowth(r)));
         epsw(w) = num / max(den, eps);
         frep('  window %-2s (Q%d-%d): num=envelope|%.4f*dJ|=%.6e  den=envelope|d(dTGT growth)|=%.6e  eps_w=%.6e\n', ...
              wins{w,1}, r(1), r(end), LOAD, num, den, epsw(w));
