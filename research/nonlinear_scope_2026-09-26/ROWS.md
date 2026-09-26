@@ -184,3 +184,10 @@ Build 852aadcdd775.
   - Isolated with L154A and a pilot plus PF-leg run on A3 + D2v.
 - **⛔ NL5-D3 REVERTED:** it sits on D1, and is not itself the cause (identical W3e with and without it).
 - **Evidence:** `evidence_D1D3_reverted/`, `evidence_L153A_D5kill/`.
+
+## NL6-C1b — the exact trade balance
+### NL6-C1b RESULT — ⛔ REVERTED (register §1.-634): PF wall W3e 5.025e-2 against 5e-2 on L156A
+- **Correct in construction.** The no-shock NFA miss (0.67 pp) is attributed to the exact form's curvature at the −4.1 % launch import gap,
+  plus the drift in the live nominal shares.
+- **NL6-C1c:** blocked by its Tier 0 STOP (the AU_YEN launch step of 0.96 %/q exceeds 0.5).
+- **Evidence:** `evidence_C1b_reverted/`.

@@ -1,0 +1,22 @@
+nl6_c1b_controls | 2026-09-26 17:47:54 | R0 | T=200 | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+
+CONTROL C-NL6-4 (block-side, blocks/financial.mod, code lines only):
+  'AU_SHE_X*(1 - exp(AU_X_GAP))' occurs 1 x (expect 1)
+  C-NL6-4 (C1b share): true
+  NOT TESTED HERE (C1c-only, SPEC_NL6-C.md sec6.1): 'AU_YEN(-1)/AU_YEN' (expect 2x once C1c lands) and
+  the joint-side 'AU_NFA_GDP(-1)*au_theta_nfa' -> 0x count (C1c's own row, not C1b's).
+
+consumption_joint.mod e49c01967a52490392567572aab8be9ee52825d9 -- must differ from the record's pre-row sha (SPEC_NL6-C.md sec2: mod_sha1
+changes for C1b and C1c, not for C2).
+
+CONTROL C-NL6-6 (TB_GAP residual identically zero, forward projection, R0):
+  max|res_AU_TB_GAP| over Q1-Q200 = 0.000e+00 (must be exactly 0)
+  C-NL6-6: true
+
+C1b NO-SHOCK BOUNDS (SPEC_NL6-C.md sec2): |Delta YER| < 0.005 %, |Delta U_GAP| < 0.002 pp, |Delta NFA| < 0.1 pp
+  max|Delta YER|   = 0.004715 % at Q26  (bound 0.005): true
+  max|Delta U_GAP| = 0.002530 pp at Q23 (bound 0.002): false
+  max|Delta NFA|   = 0.671224 pp at Q36 (bound 0.100): false
+  C1b no-shock bounds: false
+  FAILED -- a SPEC_NL6-C.md sec2 no-shock bound miss; report and let the principal adjudicate
+  against sec4's kill clauses rather than reverting here (this is a controls script, not a gate).
