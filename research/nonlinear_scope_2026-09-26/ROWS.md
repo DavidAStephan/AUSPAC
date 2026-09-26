@@ -210,3 +210,10 @@ Build 852aadcdd775.
 - **Workstream 1, W3e (§1.-641/-642/-643/-644):** W3E-R certifies neutrality (δg decay roots at T\* 320, witness 380). **R109:** ρ̄ = twice the slower control's half-life, capped at 0.995, giving 0.99288. The probe reads VALID | record PASS (run 1 STOPPED on a mis-transcribed K-G metric, disclosed). The principal applied it. **L157A NO KILL.**
 - **Rulings:** R109 (bar), R110 (Baumol kept), R111 (C1c STOP restated on E(t)), R112 (A2 under the R102 hold), R113 provisional (NL4-E1: option A shares; DIS_REP in the same row; after W3E-R).
 - **Specs:** `specs/SPEC_W3E_R.md` (+ Amendment 1), `specs/SPEC_NL4-E1.md`.
+
+## SESSION 2, continued (2026-09-27; register §1.-645..-649)
+- **NL5-D1 + D3 re-landed** under W3E-R: **L158A**, NO KILL. R105 relabel (COVERAGE 157 → 154) and the D2 re-pin were run by the principal. P8 (the Baumol dilution sign) MISSED and was disclosed.
+- **NL6-C1b re-landed on its own battery: L159A, NO KILL. THE RECORD: L159A, ebd983ad09be.**
+- **NL6-C1c** (R111 statistic, Ŝ +0.019): walled controls and W3E-R PASS, but **L160A D3 KILL** (R0 eps_eff_bar/RER lost its class sign) → REVERTED. Separately, under R110 the no-shock NFA drifts without bound.
+- **NL4-E1** (Tier 0 BUILD): pilot and controls PASS, but the **HY no-shock reference does not converge** → REVERTED (undiagnosed).
+- **NL2-A2 (R112):** the supply effect reproduces and W3E-R PASSES, but the **LR2/eps_ustar_A/HY/AU_KB_NM wall** (a near-edge record row) → REVERTED.

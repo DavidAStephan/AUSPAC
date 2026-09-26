@@ -1,0 +1,169 @@
+diff --git a/dd_twin/blocks/mining.m b/dd_twin/blocks/mining.m
+index 4d86786d..bab7f31e 100644
+--- a/dd_twin/blocks/mining.m
++++ b/dd_twin/blocks/mining.m
+@@ -44,15 +44,13 @@
+ % law's constant and build_dbase's must be IDENTICAL. Re-run the recursion here with the
+ % COMPILED constant over the stored history and assert against the stored series.
+ dkm_chk = dbase.AU_DLN_KM.data; ibm_chk = dbase.AU_IB_M.data;
+-dln_chk = [NaN; diff(log(ibm_chk))];
+-rec = zeros(size(ibm_chk)); dkm_par = pval('au_delta_k_m'); gkm_par = pval('au_g_km');
+-for t = 2:numel(ibm_chk)
+-    if isfinite(dln_chk(t))
+-        rec(t) = (1 - dkm_par - gkm_par/100)*rec(t-1) + (dkm_par + gkm_par/100)*(dln_chk(t) - gkm_par/100);
+-    else
+-        rec(t) = rec(t-1);
+-    end
+-end
++% ROW NL2-A2 (register 1.-622): the seam now asserts the EXACT law -- AU_DLN_KM = dlog(AU_KM) - au_g_km/100 and AU_KM = (1 - d)AU_KM(-1) + AU_IB_M
++% on history (the first quarter uses build_dbase's one-step back-cast, so it is excluded).
++km_chk = dbase.AU_KM.data; dkm_par = pval('au_delta_k_m'); gkm_par = pval('au_g_km');
++rec = [NaN; diff(log(km_chk))] - gkm_par/100;
++pim_chk = km_chk(2:end) - ((1 - dkm_par)*km_chk(1:end-1) + ibm_chk(2:end));
++assert(max(abs(pim_chk(isfinite(pim_chk)))) < 1e-9, 'NL2-A2 SEAM: the AU_KM history does not satisfy the exact PIM at the compiled delta_k_m');
++dkm_chk(1) = NaN;
+ seam = max(abs(rec(isfinite(dkm_chk)) - dkm_chk(isfinite(dkm_chk))));
+ assert(seam < 1e-9, ['BGP2 SEAM: the compiled au_g_km recursion does not reproduce the dbase''s ' ...
+     'AU_DLN_KM (max |diff| %.3e) — build_dbase.m and mining.mod carry DIFFERENT constants'], seam);
+@@ -178,10 +176,7 @@
+ % ⚠ MEASURED COST OF THE MISMATCH, exactly: (au_g_km - au_g_y)/100 = -0.0020026 per quarter, which
+ % is Check H's reported max residual 2.003e-03 to five significant figures, and the identical
+ % 0.0020026 that has been sitting in every PF Newton-failure diagnostic since 08-31.
+-b8_dkm = dbase.AU_DLN_KM.data;
+-b8_inc = b8_dkm + pval('au_g_km')/100;
+-b8_inc(~isfinite(b8_inc)) = 0;
+-dbase.AU_KM_L = dseries(cumsum(b8_inc), dbase.dates(1), 'AU_KM_L');
++dbase.AU_KM_L = dseries(log(dbase.AU_KM.data), dbase.dates(1), 'AU_KM_L');   % ROW NL2-A2 (register 1.-622): the exact level
+ % ---- ⭐⭐ CONTROL 8b-C5 (U1, 2026-09-01): THE HISTORY'S RE-TREND RATE IS READ OUT OF THE .mod.
+ % The defect this replaces was invisible for a day because TWO FILES each held the rate and only
+ % one was updated. So the rate is no longer asserted equal to a name typed here -- it is PARSED
+@@ -190,10 +185,9 @@
+ c5_src = fileread('mining.mod');
+ c5_eq  = regexp(c5_src, ['\[name=''AU_KM_L''\](.*?);'], 'tokens', 'once');
+ assert(~isempty(c5_eq), '8b-C5: could not locate the AU_KM_L equation in mining.mod.');
+-c5_rate = regexp(regexprep(c5_eq{1}, '\s+', ''), ...
+-                 ['\+' '(au_g_[A-Za-z0-9_]+)' '/100'], 'tokens', 'once');
+-assert(~isempty(c5_rate), ...
+-    '8b-C5: mining.mod''s AU_KM_L equation has no `+ au_g_*/100` re-trend term to match.');
++% ROW NL2-A2 (register 1.-622): the exact level has no re-trend term; C5 now asserts the .mod carries EXACTLY log(AU_KM), which is what the history is built as.
++c5_rate = {'au_g_km'};
++assert(strcmp(regexprep(c5_eq{1}, '\s+', ''), 'AU_KM_L=log(AU_KM)'), '8b-C5 (NL2-A2): mining.mod''s AU_KM_L is not the exact log(AU_KM) the history is built as');
+ assert(strcmp(c5_rate{1}, 'au_g_km'), ...
+     ['8b-C5: mining.mod re-trends AU_KM_L at `%s` but this history is built with au_g_km. ' ...
+      'The .m/.mod replication rule (run-rule 8) has been missed again -- rebuild the history ' ...
+@@ -542,7 +536,7 @@
+ fprintf(fid, '  recorded so the question stays visible rather than silently fixed.\n');
+ 
+ cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...
+-    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_KM_L', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_CN_GAP', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', ...
++    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_KM_L', 'AU_KM', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_CN_GAP', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', ...
+      ... % M6 STAGE 8 DEEP PUSH, TRANCHE B1 -- rule 15 / trap 22: the name goes in THIS list
+      ... % in the SAME EDIT as the equation, or the port reaches the joint model as a varexo
+      ... % with every guard passing.
+diff --git a/dd_twin/blocks/mining.mod b/dd_twin/blocks/mining.mod
+index f00b4136..4864f406 100644
+--- a/dd_twin/blocks/mining.mod
++++ b/dd_twin/blocks/mining.mod
+@@ -48,6 +48,8 @@ AU_PCOM_L
+ AU_CF_IBM_GAP
+ // M6 STAGE 8b (au_pac.mod:2410): the mining capital LEVEL
+ AU_KM_L
++// ROW NL2-A2 (register 1.-622): the EXACT mining capital stock, $bn (perpetual inventory)
++AU_KM
+ AU_PCOM_BAR
+ AU_DPCOM
+ // ---- M6 STAGE 7 STEP J: production's China IP-yoy gap leaf (au_pac.mod:3088) ----
+@@ -334,7 +336,11 @@ model;
+   [name='AU_DLN_KM']
+   // BGP2: all three au_g_y slots (decay, weight, de-drift) move to au_g_km TOGETHER — the PI
+   // approximation is linearised around the rate capex actually grows at on the twin's BGP.
+-  AU_DLN_KM = (1 - au_delta_k_m - au_g_km/100)*AU_DLN_KM(-1) + (au_delta_k_m + au_g_km/100)*(diff(log(AU_IB_M)) - au_g_km/100);
++  // ROW NL2-A2 (register 1.-622): the EXACT de-drifted growth of the exact stock. [superseded 2026-09-26: the first-order recursion
++  // (1 - d - g)*AU_DLN_KM(-1) + (d + g)*(dlog IB_M - g), which assumed the balanced-growth I/K (0.0209; launch 0.0171)]
++  AU_DLN_KM = diff(log(AU_KM)) - au_g_km/100;
++  [name='AU_KM']
++  AU_KM = (1 - au_delta_k_m)*AU_KM(-1) + AU_IB_M;
+   [name='AU_DLN_KM_L1']
+   AU_DLN_KM_L1 = AU_DLN_KM(-1);
+   [name='AU_DLN_KM_L2']
+@@ -409,11 +415,11 @@ model;
+   //     ln_K_m = ln_K_m(-1) + dln_k_m + g_y
+   // the mining capital LEVEL, accumulated from the growth rate the twin already ports as
+   // AU_DLN_KM. ⚠ UNIT CLASS FRACTION with the /100 bridge visible (production's g_y is %/q).
+-  // ⛔ PORTED UNWIRED: production's reader is ln_QN_m (:2462), which is still UNADJUDICATED and
++  // ⛔ PORTED UNWIRED [superseded 2026-09-26, ROW NL2-A2 (register 1.-622): AU_NLEAF_M reads AU_KM_L]: production's reader is ln_QN_m (:2462), which is still UNADJUDICATED and
+   // sits in a later 8b wave together with ln_pot_trend, whose UNIT CLASS cannot be settled until
+   // exactly those readers exist. The equation lands; the wiring waits for the wave that needs it.
+   [name='AU_KM_L']
+-  AU_KM_L = AU_KM_L(-1) + AU_DLN_KM + au_g_km/100;   // BGP2: re-trend matches the de-drift, so KM_L stays the true capital level
++  AU_KM_L = log(AU_KM);   // ROW NL2-A2 (register 1.-622): the exact level [superseded 2026-09-26: AU_KM_L(-1) + AU_DLN_KM + au_g_km/100]
+ 
+   // ==================================================================================
+   // [B1] ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — THE THREE FOREIGN PRICE LEVELS.
+diff --git a/dd_twin/blocks/wages.m b/dd_twin/blocks/wages.m
+index 95b50c3c..ca05cb13 100644
+--- a/dd_twin/blocks/wages.m
++++ b/dd_twin/blocks/wages.m
+@@ -119,7 +119,10 @@
+ mn_src  = regexprep(fileread('mining.mod'), '//[^\n]*', '');
+ mn_line = regexp(mn_src, '^\s*AU_DLN_KM\s*=[^;]*;', 'match', 'lineanchors', 'once');
+ assert(~isempty(mn_line), 'wages C5: mining.mod AU_DLN_KM equation not found');
+-c5_ok   = ~isempty(regexp(mn_line, 'diff\(log\(AU_IB_M\)\)\s*-\s*au_g_km\s*/\s*100', 'once'));
++% ROW NL2-A2 (register 1.-622): the EXACT form de-drifts the exact stock's growth by the SAME au_g_km, so the bracket (dlog IB_M - g - AU_DLN_KM)
++% becomes exactly dlog(IB_M/K_M), the change in the investment/capital ratio the linear chain approximated. Either form keeps the lockstep.
++c5_ok   = ~isempty(regexp(mn_line, 'diff\(log\(AU_IB_M\)\)\s*-\s*au_g_km\s*/\s*100', 'once')) ...
++       || ~isempty(regexp(mn_line, '^\s*AU_DLN_KM\s*=\s*diff\(log\(AU_KM\)\)\s*-\s*au_g_km\s*/\s*100\s*;', 'once'));
+ assert(c5_ok, 'wages C5: mining.mod no longer de-drifts diff(log(AU_IB_M)) by au_g_km/100 — the wage spillover bracket is now mis-specified.');
+ % ⚠ regex lesson (BGP2 run 2 abort, on record): the bracket has NESTED parens
+ % (diff(log(AU_IB_M)) ...), so '\([^)]*\)' truncates at the first ')' and misses au_g_km.
+@@ -290,7 +293,10 @@
+ d2_dk   = dbase.AU_DLN_KM.data;
+ d2_a    = pprod('delta_k_m') + pval('au_g_km')/100;
+ d2_brk  = diff(log(d2_ib)) - pval('au_g_km')/100 - d2_dk(2:end);     % the ported bracket
+-d2_idn  = ((1 - d2_a)/d2_a) * (d2_dk(2:end) - d2_dk(1:end-1));       % the PIM identity
++% ROW NL2-A2 (register 1.-622): with the EXACT stock the bracket is IDENTICALLY dlog(IB_M) - dlog(K_M) = the change in the investment/capital ratio,
++% the object the linear ((1-a)/a)*diff(dln_k) identity stood for. C3 now tests THAT object on history, at the same 1e-12.
++d2_km   = dbase.AU_KM.data;
++d2_idn  = diff(log(d2_ib)) - diff(log(d2_km));                        % the exact identity: dlog(I/K)
+ d2_fin  = isfinite(d2_brk) & isfinite(d2_idn);
+ d2_c3   = max(abs(d2_brk(d2_fin) - d2_idn(d2_fin)));                 % C3
+ d2_c3ok = d2_c3 < 1e-12;
+diff --git a/dd_twin/data/build_dbase.m b/dd_twin/data/build_dbase.m
+index a18458c0..76dd0d94 100644
+--- a/dd_twin/data/build_dbase.m
++++ b/dd_twin/data/build_dbase.m
+@@ -950,15 +950,17 @@
+ g_km = 0.175 + 100*mean(diff(AU_LSUP_L(isfinite(AU_LSUP_L))));
+ assert(isfinite(g_km) && g_km > 0.3 && g_km < 0.8, 'BGP2: derived g_km = %.4f is implausible', g_km);
+ w_ttb = arrayfun(@(k) pprod(sprintf('w_ttb%d', k)), 4:16);
+-dln_ibm = [NaN; diff(log(AU_IB_M))];
+-AU_DLN_KM = zeros(size(AU_IB_M));
+-for t = 2:numel(AU_IB_M)
+-    if isfinite(dln_ibm(t))
+-        AU_DLN_KM(t) = (1 - delta_k_m - g_km/100)*AU_DLN_KM(t-1) + (delta_k_m + g_km/100)*(dln_ibm(t) - g_km/100);
+-    else
+-        AU_DLN_KM(t) = AU_DLN_KM(t-1);
+-    end
+-end
++% ROW NL2-A2 (register 1.-622): the EXACT mining capital stock, a perpetual inventory at delta_k_m anchored on ABS k_mining at June 1993
++% (data/market_sector_capital.csv, $m -> $bn), forward over AU_IB_M and back-cast one step at each end; AU_DLN_KM is its de-drifted log
++% growth. [superseded 2026-09-26: the first-order recursion from a zero start, which assumed the balanced-growth I/K]
++kcsv = readtable(fullfile(root, '..', '..', 'data', 'market_sector_capital.csv'));
++i93  = find(year(T.date) == 1993 & floor((month(T.date) - 1)/3) + 1 == 2, 1);
++assert(~isempty(i93) && isfinite(AU_IB_M(i93)), 'NL2-A2: the June 1993 anchor quarter is not on the panel');
++AU_KM = NaN(size(AU_IB_M)); AU_KM(i93) = kcsv.k_mining(kcsv.year == 1993) / M_PER_BN;
++for t = i93+1:numel(AU_IB_M), if isfinite(AU_IB_M(t)), AU_KM(t) = (1 - delta_k_m)*AU_KM(t-1) + AU_IB_M(t); else, AU_KM(t) = AU_KM(t-1); end, end   % carried flat where IB_M is unobserved (the old chain's convention; AU_DLN_KM is NaN there)
++for t = i93-1:-1:1, if isfinite(AU_IB_M(t+1)), AU_KM(t) = (AU_KM(t+1) - AU_IB_M(t+1))/(1 - delta_k_m); end, end
++km_pre = (AU_KM(1) - AU_IB_M(1))/(1 - delta_k_m);   % one back-cast step so the first growth rate is defined
++AU_DLN_KM = [log(AU_KM(1)/km_pre); diff(log(AU_KM))] - g_km/100;
+ AU_DLN_KM(~isfinite(AU_IB_M)) = NaN;
+ lagk = @(x, k) [NaN(k,1); x(1:end-k)];
+ AU_DLN_KM_L = zeros(numel(AU_IB_M), 15);
+@@ -1390,6 +1392,7 @@ AU_DLN_KM AU_DLN_KM_L(:,1) AU_DLN_KM_L(:,2) AU_DLN_KM_L(:,3) AU_DLN_KM_L(:,4) AU
+ % market employment, the market host's O-target driver: trend employment at the NAIRU less what the output-driven sectors employ.
+ addpath(fileparts(root)); es = emp_division_shares(dbase.dates(1), dbase.nobs); nall = dbase.AU_N.data;
+ nm_ = es.m.*nall; nk_ = es.nmk.*nall; na_ = es.ag.*nall;
++dbase.AU_KM = dseries(AU_KM, dbase.dates(1), 'AU_KM');   % ROW NL2-A2 (register 1.-622)
+ dbase.AU_N_M = dseries(nm_, dbase.dates(1), 'AU_N_M'); dbase.AU_N_NMK = dseries(nk_, dbase.dates(1), 'AU_N_NMK'); dbase.AU_N_AG = dseries(na_, dbase.dates(1), 'AU_N_AG');
+ dbase.AU_N_MKT = dseries(nall - nm_ - nk_ - na_, dbase.dates(1), 'AU_N_MKT');
+ dbase.AU_NSTAR_MKT_L = dseries(log(exp(dbase.AU_NSTAR_L.data) - nm_ - nk_ - na_), dbase.dates(1), 'AU_NSTAR_MKT_L');
