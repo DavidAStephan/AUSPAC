@@ -1,0 +1,313 @@
+dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
+run stamp: 2026-09-26 11:42:46
+estimation range: 1995Q1..2025Q4 (DERIVED)
+
+WHAT REPLACED WHAT (§1.-75 -> §1.-76):
+  AU_YSTAR_L  potential emp x cumulated trailing-mean productivity growth
+              -> CES PRODUCTION FUNCTION over perpetual-inventory capital and
+                 trend effective labour, at the compiled model's own sigma_nm
+                 and alpha_nm. Capital accumulates the TWIN'S OWN investment,
+                 so potential output is ENDOGENOUS and reads ACTUAL capital —
+                 production's own standing ruling.
+  AU_PROD_TR  cumulated trailing-mean of measured productivity
+              -> AU_YSTAR_L - AU_NSTAR_L, the production function's own trend
+                 productivity, whose efficiency component is the wp1044 Eq-7
+                 BROKEN DETERMINISTIC TREND — a trend that cannot bend to the
+                 cycle, which is what the §1.-75 price-sign finding required.
+  AU_UBAR     40q ONE-SIDED trailing mean of the unemployment rate
+              -> production's OWN NAIRU proxy, the full-history two-sided
+                 HP(1e5) of data/build_u_meas_rep_observable.m.
+
+⚠⚠ THE NAIRU IS STILL NOT A STRUCTURAL OBJECT, AND THAT IS SAID PLAINLY.
+It is a trend of the unemployment rate. Two structural constructions were built
+and BOTH FAILED, measured (data/supply_construction_report.txt §1):
+  (a) a wage-Phillips-curve NAIRU as an unobserved AR(0.97) state estimated by
+      ML with a Kalman filter — PILED UP at signal/noise 1e-6 and returned a
+      CONSTANT 6.28pp NAIRU with a slack coefficient of -0.019. The repo's own
+      flat-AU-Phillips finding arriving from a new direction.
+  (b) an Okun-identified NAIRU — DEGENERATE, and the reason generalises: the
+      NAIRU re-enters potential output through the labour-supply term (1-u*) at
+      CES weight 1-alpha = 0.65, so a NAIRU identified FROM the output gap has
+      no independent content. The fixed point collapses onto u* = u: y_gap sd
+      falls to 0.9% and u_gap sd to 0.33pp, i.e. no cycle at all.
+  Production escapes the same circularity by making u_star_gap EXOGENOUS
+  (au_pac.mod:2713, AR(0.97) on eps_ustar) and calibrating it. The twin now
+  does the same thing with the same object. NAMED DEBT, open.
+  What the swap DID fix, and it is not cosmetic: the trailing mean is ONE-SIDED
+  and carried a measured 0.68pp end-of-sample bias — a permanent phantom
+  unemployment gap under every block that loads slack.
+
+imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
+  au_ces_sigma             = +0.5366000000
+  au_ces_alpha             = +0.3500000000
+  au_delta_k               = +0.0134000000
+  au_delta_h               = +0.0071800000
+  au_ces_gamma_l           = -2.3754386269
+  sigma_nm and alpha_nm are the pair au_pac.mod:2480 writes into ln_QN_nm;
+  sigma_ces = 0.5178 is a DIFFERENT object (the aggregate labour-FOC estimate)
+  and is a comparator only. gamma is pinned by the wp1044 §3.1.2 normalisation
+  K = E*L at a base period chosen STRUCTURALLY (the quarter closest to
+  potential), NOT to centre the gap — which is what leaves the gate's mean-zero
+  wall able to fail.
+  CES identity re-derived on data before the model ran: max|diff| = 0.000e+00
+
+derived (ROW 11.27, the sector CES normalisation, from data/supply_calib.mat):
+  au_ces_kl0_nm            = -0.8537036218   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase
+
+estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.
+  The reduced-form Okun this block used to estimate is RETIRED. It was the
+  twin's only estimated slack relation and production has NO COUNTERPART FOR
+  IT AT ALL — au_pac.mod:2684 makes the unemployment gap an ACCOUNTING
+  IDENTITY, u_gap = -ln_n_level + phi_lfp*lfp_gap, and au_pac.mod:2608 makes
+  ln_n_level = ln_N - ln_N_star. Both halves already existed in the twin.
+  [superseded] the estimates it used to print (au_u_rho, au_okun) and the
+  0.5 / 0.66 Okun-ratio comparators that went with them.
+
+=== ROW IG4 (register 1.-548): IMPOSED ===
+  au_kappa_qh              = +1.0000000000   (ownership of dwellings is pure capital: no labour leg; production 0.95 "~1", PEER-A 1)
+
+ported labour constants (every one READ from model_object.json, asserted 1e-12):
+  au_g_pop                 = +0.3500000000   (production g_pop, %/q: the population drift AU_HD_GAP nets since ladder row 1.5, READ via supply_calib.mat)
+  au_share_n_m / _nmk / _ag MOVED (ROW IG5): ABS Labour Account shares, generated into simulation/identities by build_sector_layer.m
+  au_n_q_m                 = +0.2414000000   <- production n_q_m   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
+  au_n_q_nmk               = +0.2538000000   <- production n_q_nmk   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
+  au_n_q_ag                = +0.2500000000   <- production n_q_ag   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
+  au_a3_nem                = +0.1762000000   <- production a3_nem   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
+  au_nsec / au_nmkt_share / AU_N_LEVEL_AGG RETIRED (ROW IG5): the u-gap reads the exact sum of the industries' employment
+  au_xres_leff             = +0.4900000000   (1 - production kappa_qk_m, READ: the effective-labour leg of mining capacity on the USE side, AU_X_RES_USE -- ROW N1.10c, mirroring ROW N1.2's au_x_qm_leff on the export TARGET)
+                              potential loading on lagged dwelling-capital growth.
+                              M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)
+  au_phi_lfp               = +0.5000000000
+  au_rho_lfp               = +0.8500000000
+  au_alpha_lfp_u           = -0.1500000000
+  au_rho_h                 = +0.7000000000
+  au_alpha_h_y             = +0.5000000000
+  au_lambda_h              = +0.1000000000
+  au_rhoh_star             = +0.9000000000
+  au_lfpstar_rho           = +0.9700000000
+  au_rho_ustar             = +0.9700000000
+  au_u_star_ss             = +4.5000000000
+  worst |twin - production| over the seven = 0.000e+00
+
+CONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:
+  arm A  shipped history satisfies the identity : sd 0.000e+00  max 0.000e+00 pp
+  arm B  RETIRED history against the same identity: sd 0.3886  max 1.0643 pp
+  ratio sd(B)/sd(A) = 1.747e+307  — arm B fired : true
+  ⭑ Had the history been left on the observed gap, res_AU_U_GAP would have
+  absorbed that wedge and the identity would have been decoration.
+
+⚠ WHAT THE RETIREMENT COSTS, STATED RATHER THAN LEFT TO THE ROW COUNT. The
+twin's AU_U_GAP is no longer the observed unemployment gap; it is what
+production's identity implies from employment and participation. The two
+agree closely but not exactly, and the difference is REPORTED by build_dbase
+rather than filtered away. AU_UBAR is unchanged and is still a TREND OF THE
+UNEMPLOYMENT RATE — the NAIRU debt this header records is NOT paid by G4.
+
+UNITS, and they matter more here than anywhere else in the twin:
+  AU_Y_GAP   FRACTION class (0.01 = 1pp), matching production's yhat_nm_dem
+             EXACTLY, so loadings on it port with NO bridge.
+  AU_U_GAP   PERCENT class (pp) while production's u_gap is FRACTION — so
+             every consumer of it carries its own visible /100.
+  AU_K*      $bn — and since §1.-94 SO ARE THE FLOWS, so the accumulation carries
+             NO bridge at all: build_dbase.m applies M_PER_BN once per series and a
+             second division inside the identity would be the double-bridge 1000x
+             (the §1.-84 ik_closure_probe was VOID on exactly that). Why $bn is
+             unchanged: dynatol.f is an ABSOLUTE residual tolerance (§1.-73), so a
+             stock carried in $m at ~8e6 would floor its accumulation residual at
+             ~1e-9 — the gate's own wall.
+  AU_N       MILLIONS of persons since §1.-94 (it was persons, ~1.5e7 at launch and
+             7.1e7 by Q346), and AU_NSTAR_L / AU_NSUP_L / AU_LSUP_L are the log of
+             the SAME head-count unit — the error corrections and AU_PROD_TR only
+             mean anything if the two sides share a unit.
+
+WHAT THIS BLOCK OWES THE GATE (new walls this pass):
+  WALL 7  the capital accumulation identity inverts to machine zero
+  WALL 8  the production function holds END TO END THROUGH THE SIMULATION
+  WALL 9  the output gap is mean-zero and driftless WITHOUT being re-centred
+  and it makes AU_UBAR a LIVE MODEL STATE: the (1 - u*/100) margin is applied
+  INSIDE the model rather than folded into the bridge series, so a NAIRU shock —
+  one of the ten certified standard shocks — now has transmission. Without the
+  split it had NONE, because AU_U feeds no other equation. Live, still not
+  structural.
+  each with a negative control that can be seen failing (§1.-56).
+
+M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
+  PORTED from the compiled production model, each asserted to 1e-12:
+    au_kappa_xq      = 0.2400000000
+    au_rho_wdrcap    = 0.9000000000
+    au_chi_wdrcap    = 1.0000000000
+  data-side CES re-derivation |resid| = 0.000e+00   (wall 1e-12)
+
+  ESTIMATED (native to the twin, disclosed — deliberately NOT production's value):
+    AU_G_WORLD       = 1.2993924242   (varexo; history = twin sample mean of dlog(AU_WDR_L), %%/q)
+  ⛔ AU_G_WORLD's history = 1.299392 %/q is a DECLARED NORMALISATION (twin sample mean of
+     dlog(AU_WDR_L)), NOT production's ported g_world = 0.7500 %/q. Production defines
+     ln_wdr_dd (:2470) as SS=0 and 0.75 does not deliver that on this series; using it
+     put +0.1319 pp/q of pure drift into sector potential. P2 FAILED on that build.
+  ⭑ S1 (PREREG_S1_WDR_SEAM.md): the rate is a SERIES so the projection can carry its
+     own rate (twin_baseline wdr_dedrift_mode) without touching this history constant.
+  P2  mean growth  AU_QN_NM_L +0.7505 %/q  vs  AU_YSTAR_L +0.7291 %/q  (|gap| 0.0215 pp)
+  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.0038  min -0.0255  max +0.0434
+  ⛔ NOTHING READS AU_QN_NM_L YET. It is built for M5 STEP B (yhat_nm_dem);
+     the acceptance test is that EVERY existing IRF leg is unchanged (P4).
+
+=== M6 STAGE 7 STEP I: lfp_star_gap, dln_h_star ===
+  au_lfpstar_rho = +0.97   <- production rho_lfpstar (au_pac.mod:3450)
+  AU_DLN_H_STAR = AU_H_STAR_GAP - AU_H_STAR_GAP(-1), production :2720 verbatim (no parameter).
+⛔ BOTH ARE INERT ON ARRIVAL and BOTH ARE ASSERTED ZERO ON HISTORY. The zero is EXPECTED
+   and DERIVED (trap 21): AU_LFP_STAR_GAP has SS = 0 and only its own shock, and
+   AU_H_STAR_GAP is zeros by construction (build_dbase.m:477). A `> 0` control here
+   would have aborted a CORRECT port -- STEP H's AU_TP_GAP lesson, applied in advance.
+⛔ AU_LFP_STAR_GAP IS NOT AU_LFP_GAP. Production's lfp_star_gap (:3450) is the TREND
+   participation gap; lfp_gap (:2731) is the CYCLICAL discouraged-worker feedback.
+   Two objects one word apart -- trap 27.
+⛔ dln_h_star IS PORTED AS AN EQUATION AND DELIBERATELY NOT WIRED. Its production reader
+   ln_N_eff maps to AU_ELS_L, which EXISTS -- so the reader test calls this row USEFUL,
+   not inert. But AU_ELS_L already carries AU_LSUP_L, trend labour supply IN HOURS, so
+   wiring it would DOUBLE-COUNT HOURS. The equation lands; the wiring does not.
+⚠ lfp_star_gap was INERT ON ARRIVAL. ⭐ M6 STEP L1 CORRECTED THE REST OF THIS LINE,
+  which read "its only production reader is dln_lfp_star -- UNADJUDICATED, STAGE 8b":
+  STEP I unblocked that row and STEP L1 landed it (PORT, deliberately unwired).
+  ⛔ THE SAME DECAYED CLAIM LIVED IN THREE ARTEFACTS -- supply.mod, coverage_map_pin.txt
+  and this report -- and STEP L1 corrected only the first two. Trap 23s real shape is
+  not that a claim decays but that it decays in every copy independently.
+
+=== M6 STAGE 7 STEP K: u_star_gap, nairu_rep (au_pac.mod:2714, :2726) ===
+  au_rho_ustar = +0.97   <- production rho_ustar
+  au_u_star_ss = +4.5   <- production u_star_ss
+⭐⭐ THE TRANSMISSION WAS NEVER THE GAP; THE PROCESS WAS. Production reaches activity
+   through dln_emprate = -(Delta u_star_gap)/(100 - u_star_ss); the twin writes
+   log(1 - AU_UBAR/100). MEASURED equivalent: exact derivative -0.0104712042 vs production's
+   linearised -0.0104712042, relative difference 6.65e-10. Production LINEARISES the log; the
+   twin takes the EXACT one. What the twin lacked was the stationary AR(0.97) STATE.
+⭑ ADDITIVE, AND THE DATA TREND IS KEPT. AU_UBAR is unchanged; the gap is added, is
+   ZERO on history, and AU_UBAR_EFF == AU_UBAR on history is ASSERTED (U2) -- which is
+   the assertion that this step cannot move WALL 1.
+⛔ THE CIRCULARITY HALF OF D1 IS UNTOUCHED (production's defect as much as the twin's).
+⛔⛔ AND THE SHOCK ARMS ARE DELIBERATELY UNCHANGED. shock_defs.m still shocks AU_UBAR as
+   a permanent level (ARM A) and its 0.97 decay (ARM B). ARM A's stated justification is
+   now FALSE -- a production-faithful stationary alternative exists -- but changing the
+   arms changes WHAT THE TWIN IS SCORED ON for 13 eps_ustar legs, and improving a score
+   by changing the test is ruled against at P67D. Structure lands here; the arms are a
+   separate step with the principal sighted.
+
+=== M6 STAGE 8b TRANCHE 2: the non-market demand VA level, PORTED ===
+  AU_Q_NMK_DEM_L = production dln_Q_nmk_dem (:3183) + ln_Q_nmk_dem (:3185), FUSED,
+  exactly as AU_Q_NM_DEM_L fuses their MARKET siblings :3150/:3152.
+  Every coefficient below is READ from production's compiled object, never typed,
+  and asserted equal to 1e-12 by control 8b2-C1.
+  au_w_qn_nmk = +0.1849   <- production w_qn_nmk
+  au_n_cnr = +0.12876808834   <- production n_cnr
+  au_n_crent = +0.001939559326246896   <- production n_crent
+  au_n_ib = +0.021478928388   <- production n_ib
+  au_phi_mcapex_nmk = +0.021478928388   <- production phi_mcapex_nmk (EQUAL to au_n_ib => dln_ib_m cancels)
+  au_n_ih = +0.017625658707   <- production n_ih
+  au_n_xoth = +0.07450665033001562   <- production n_xoth
+  au_n_xres = +0.006828370051   <- production n_xres
+  au_n_xag = +0.007054584432   <- production n_xag
+  au_n_gi = +0.019174845957   <- production n_gi. ⛔ Live in the JOINT model via fiscal.mod,
+   but a block compiles against its OWN .mod -- trap 35, and it cost a block check
+   (`Unknown symbol: au_n_gi`). Declared in supply.mod too, and re-asserted, not set.
+⛔ THERE IS NO nmk CYCLE. The edge closing dln_Q_nmk_dem -> ln_Q_nmk_dem ->
+   yhat_nmk_dem -> dln_Q_nmk_dem is -theta_dem_nmk*yhat_nmk_dem(-1), and it fails
+   twice: theta_dem_nmk = 0.0 (au_pac.mod:1678, in production's ratcheted zero
+   set), AND it is a LAG, which can never be a simultaneity. One lag-blind edge in
+   make_coverage_inventory.py was reporting TWELVE rows blocked; the stage closure
+   goes from 25-reachable/14-blocked to 36/3 once contemporaneous edges are used.
+⛔ PARTIAL, NOT PORT: production's -theta_dem_nmk*yhat_nmk_dem(-1) leg is DROPPED
+   because this block cannot READ AU_YHAT_NMK_DEM (trap 11: write a zero OUT when both
+   objects exist, DROP it only when one cannot). Numerically identical -- the
+   coefficient is zero -- and CONTROL 8b2-C3 FIRES the day this file reads it.
+   ⛔ AMENDED 2026-08-30: AU_YHAT_NMK_DEM now EXISTS (fiscal.mod [D2]). What blocks
+   the restore is BUILD ORDER, not absence -- AU_NMK_RESID is built in fiscal.m and
+   so is missing from a COLD dbase here. A DEFERRAL WITH A NAMED COST, not an
+   impossibility; fiscal.m CONTROL C-D4 watches that precondition from the far side.
+⭐ UNWIRED: nothing reads AU_Q_NMK_DEM_L, so ZERO parity legs are predicted to move.
+
+=== M6 STAGE 8 ITEM E: PRODUCTION'S THREE DIVISION COMPOSITION TILTS ===
+  au_pac.mod:3159 tilt_cst -> AU_TILT_CST   (PORT)
+  au_pac.mod:3161 tilt_gds -> AU_TILT_GDS   (PORT)
+  au_pac.mod:3163 tilt_svc -> AU_TILT_SVC   (PORT)
+  REPORT-ONLY IN PRODUCTION'S OWN DECLARATIONS (au_pac.mod:167-169), and their only
+  readers yhat_*_rep are report-only too -- so the twin reproduces production's
+  inertness instead of manufacturing a weightless channel.
+  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod:
+  au_theta_tilt      = +0.05   <- production theta_tilt
+  au_o_cst_c         = +0.017809337548   <- production o_cst_c
+  au_o_cst_ib        = +0.225677161498   <- production o_cst_ib
+  au_o_cst_g         = +0.023313814201   <- production o_cst_g
+  au_o_cst_x         = +0.026296925979   <- production o_cst_x
+  au_s_div_cst       = +0.129752   <- production s_div_cst
+  au_o_gds_c         = +0.061002559327   <- production o_gds_c
+  au_o_gds_ib        = +0.074922083956   <- production o_gds_ib
+  au_o_gds_g         = +0.029055167573   <- production o_gds_g
+  au_o_gds_x         = +0.066187871437   <- production o_gds_x
+  au_s_div_gds       = +0.138829   <- production s_div_gds
+  au_o_svc_c         = +0.409104754443   <- production o_svc_c
+  au_o_svc_ib        = +0.324709913852   <- production o_svc_ib
+  au_o_svc_g         = +0.258517474708   <- production o_svc_g
+  au_o_svc_x         = +0.298295524453   <- production o_svc_x
+  au_s_div_svc       = +0.731419   <- production s_div_svc
+  CONTROL E-C1  (o_div partition HOLDS on ib and g, to 1e-12)            : PASS
+  CONTROL E-C1b (and does NOT hold on c or x -- asserted as an inequality) : PASS
+  CONTROL E-C2  (sum s_div_* == 1 exactly: 1)                : PASS
+  CONTROL E-C3  (phi_mcapex_dom == m_ib, so both dln_ib_m legs cancel)   : PASS
+  CONTROL E-C4  (the demand bracket is in its TWO-LEG form, structurally) : PASS
+  CONTROL E-C5  (all three MOVE: std 4.2061e-03 2.3483e-03 1.1791e-02)      : PASS
+  ⛔⛔ THE THREE DO NOT SUM TO ZERO, AND I CHECKED BECAUSE I EXPECTED THEM TO.
+  sum(s_div_*) = 1 EXACTLY, so they would telescope to zero if sum_div o_div_z == m_z
+  for every leg z. Measured: ib 0.000e+00 and g 5.551e-17 HOLD; c 9.568e-02 and
+  x 2.548e-01 FAIL. Structural, not a mis-port -- dln_Q_nm_dem carries the dwelling-
+  rent term on consumption and the resource/ag terms on exports, and the tilts do
+  not. E-C1/E-C1b assert BOTH directions so the reasoning cannot outlive its evidence.
+  ⭐ THE DEMAND BRACKET IS THIS FILE'S OWN ACCUMULATOR: production subtracts
+  s_div*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1)), which is exactly
+  the demand block X, and diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1) is
+  X/100 identically. Written as TWO legs, not collapsed: collapsing is correct today
+  (theta_dem = 0) and silently wrong the day it moves. E-C4 asserts the form.
+  ⭐ THIRD EXACT MINING-CAPEX CANCELLATION IN THIS FILE (after AU_Q_NM_DEM_L and
+  AU_Q_NMK_DEM_L): (o_div_ib/m_ib)*phi_mcapex_dom == o_div_ib, so dln_ib_m drops out
+  of production's own equation. BOTH legs written anyway, on their precedent.
+
+=== T9 TRANCHE 1 (G13): THE THREE DIVISION REPORTING GAPS AND THEIR SUM ===
+  au_pac.mod:3165 yhat_cst_rep     -> AU_YHAT_CST_REP       (PORT)
+  au_pac.mod:3167 yhat_gds_rep     -> AU_YHAT_GDS_REP       (PORT)
+  au_pac.mod:3169 yhat_svc_rep     -> AU_YHAT_SVC_REP       (PORT)
+  au_pac.mod:3171 yhat_sat_sum_rep -> AU_YHAT_SAT_SUM_REP   (PORT)
+  REPORTING-ONLY in production too, and they read only objects this block already
+  carries (the three tilts above + AU_YHAT_NM_DEM). FRACTION throughout, no bridge.
+  ALGEBRAIC (no own lag), so no seed and none of the Check-H head artefact the tilts
+  needed the i0-1 seed for -- histories built by direct evaluation.
+  CONTROL T9-C1 (sat_sum collapses to the TILT SUM, an identity of sum s_div == 1:
+                 max|diff| = 2.082e-17, wall 1e-12)                       : PASS
+  CONTROL T9-C2 (and it is NOT vacuously zero: std = 1.771071e-02, floor 1e-6) : PASS
+  CONTROL T9-C3 (the four rows internally consistent: 0.0e+00)             : PASS
+  ⭐⭐ PRODUCTION CALLS yhat_sat_sum_rep AN "adding-up trap: == 0" AND IT IS NOT ZERO.
+  T9-C1 shows why: sum(s_div_*) = 1 EXACTLY, so the definition collapses to the sum of
+  the three tilts -- which E-C1b above already measured as NON-zero, because the o_div
+  partition fails on the c and x legs. So this row is the SIZE of that incompleteness,
+  and T9-C2 is the control that would have refused the row had it been vacuous.
+  ⛔ NOT TAKEN in this tranche: ln_q_{cst,gds,svc}_rep (au_pac.mod:3176-3180). They read
+  ln_QN_nm_cyc, production's NON-MINING capacity, and the twin's similarly-spelled
+  AU_QNM_CYC is the MINING time-to-build chain (mining.mod:368). A NAME COLLISION,
+  established by reading both equations rather than matching names (trap 42).
+
+=== T9 TRANCHE 2: TWO IDENTITIES OVER OBJECTS THIS BLOCK ALREADY CARRIES ===
+  au_pac.mod:3024 ln_d_iad_e  -> AU_D_IAD_E    (PORT)
+  ⛔⛔ au_pac.mod:2423 dln_k_nm -> AU_DLN_K_NM   REFUSED, and by THIS FILE'S OWN GUARD.
+  It was written; CONTROL L2-C1 refused it on the block check, before a battery was
+  spent: AU_DLN_KAGG is ported DELIBERATELY UNWIRED because the twin already reaches
+  non-mining capital EXACTLY via AU_KB_NM, and two disagreeing capital objects must
+  not both go live -- "STAGE 8b must CHOOSE". Every read the row needs EXISTS, so it
+  is blocked by a DEFERRED DESIGN DECISION, not by absence. The guard was not silenced.
+  CONTROL T9B-C4  (AU_D_IAD_E satisfies its recursion at EVERY evaluable date
+                   including the first -- the early seed, Check H's head class:
+                   0.0e+00; and it accumulates, range 2.0449e-01)                  : PASS
+  ⛔ PORTED UNWIRED: nothing in the twin reads either, and that is the tranche's own
+  falsifiable prediction (P1: zero legs move). Inertness never justifies refusing a
+  port; it does oblige saying so.
+  ⚠ AU_D_IAD_E's input AU_IAD_E is adjudicated PARTIAL, so the EQUATION is
+  production's while the series it accumulates is production's only in part.
+  ⛔ PORTED UNWIRED: nothing live reads any of the three.
+
+SUPPLY BLOCK: ESTIMATED
