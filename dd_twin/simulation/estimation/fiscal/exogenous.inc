@@ -2,6 +2,7 @@ varexo
 	AU_BLR_HAT
 	AU_B_F
 	AU_B_G
+	AU_B_G_RES
 	AU_B_H
 	AU_B_N
 	AU_CP_GAP
@@ -77,6 +78,7 @@ varexo
 	AU_W_G_RES
 	AU_W_H_GAP
 	AU_W_N_GAP
+	AU_YEN
 	AU_YER
 	AU_YHAT_NMK_DEM
 	AU_YHAT_NMK_GAP

@@ -322,7 +322,8 @@ fprintf(fid, '  potential), NOT to centre the gap — which is what leaves the g
 fprintf(fid, '  wall able to fail.\n');
 fprintf(fid, '  CES identity re-derived on data before the model ran: max|diff| = %.3e\n\n', ces_resid);
 fprintf(fid, 'derived (ROW 11.27, the sector CES normalisation, from data/supply_calib.mat):\n');
-fprintf(fid, '  %-24s = %+.10f   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase\n\n', 'au_ces_kl0_nm', pval('au_ces_kl0_nm'));
+fprintf(fid, '  %-24s = %+.10f   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase\n', 'au_ces_kl0_nm', pval('au_ces_kl0_nm'));
+fprintf(fid, '  %-24s = %+.10f   DERIVED: dw_c/s_crent_val from data/io_bridge_coefficients.csv (ROW NL2-A3; C-A3-3a locks it to the identities value)\n\n', 'au_od_rent', pval('au_od_rent'));
 
 fprintf(fid, 'estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.\n');
 fprintf(fid, '  The reduced-form Okun this block used to estimate is RETIRED. It was the\n');

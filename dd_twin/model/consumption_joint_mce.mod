@@ -25,6 +25,7 @@ var
 	AU_BUF_M
 	AU_B_F
 	AU_B_G
+	AU_B_G_RES
 	AU_B_H
 	AU_B_N
 	AU_B_ROW
@@ -2600,7 +2601,7 @@ model;
 	[blockname='',name='AU_B_F']
 	AU_B_F =  (-au_w_ib)*(diff(log(AU_IB))-AU_G_QNM/100)-AU_TAU_F_GAP+au_w_F_ss*AU_I_F_GAP/100;
 	[blockname='',name='AU_B_G']
-	AU_B_G =  (-au_she_gx0)*((AU_G+AU_IG)/AU_YER/au_rs0-1)+AU_Y_GAP*au_alpha_bG_y-AU_TAU_G_GAP+AU_I_G_GAP/100*(AU_W_G_GAP(-1)+au_w_G_ss)+au_w_c*AU_TAU_GST_GAP+au_w_bG_payg*AU_TAU_PAYG_GAP+au_w_bG_cit*AU_TAU_CIT_GAP+AU_REV_RES_GAP/100;
+	AU_B_G =  (-au_she_gx0)*((AU_G+AU_IG)/AU_YER/au_rs0-1)+AU_Y_GAP*au_alpha_bG_y-AU_TAU_G_GAP+(AU_I_G_GAP+au_i_ss+au_tp_ss+AU_PITAR_DEV)/100*(AU_W_G_GAP(-1)+au_w_G_ss)*AU_YEN(-1)/AU_YEN-au_w_G_ss*(au_i_ss+au_tp_ss+AU_PITAR_DEV)/100*exp((-(AU_PITAR_DEV+au_g_y+au_pi_ss))/100)+au_w_c*AU_TAU_GST_GAP+au_w_bG_payg*AU_TAU_PAYG_GAP+au_w_bG_cit*AU_TAU_CIT_GAP+AU_REV_RES_GAP/100;
 	[blockname='',name='AU_B_H']
 	AU_B_H =  au_w_c*(AU_Y_GAP-(AU_DLN_C-AU_G_QNM/100))-au_w_ih*(diff(log(AU_IH))-AU_G_QNM/100)+AU_I_H_GAP/100*(-(au_w_G_ss+au_w_F_ss+au_w_N_ss));
 	[blockname='',name='AU_B_N']
@@ -2608,15 +2609,17 @@ model;
 	[blockname='',name='AU_W_F_GAP']
 	AU_W_F_GAP =  AU_B_F+au_rho_wealth_smooth*AU_W_F_GAP(-1);
 	[blockname='',name='AU_W_G_GAP']
-	AU_W_G_GAP =  AU_B_G+AU_W_G_GAP(-1)*exp((-(au_g_y+au_pi_ss+AU_PITAR_DEV))/100);
+	AU_W_G_GAP =  AU_B_G+(AU_W_G_GAP(-1)+au_w_G_ss)*AU_YEN(-1)/AU_YEN-au_w_G_ss*exp((-(AU_PITAR_DEV+au_g_y+au_pi_ss))/100);
 	[blockname='',name='AU_W_H_GAP']
 	AU_W_H_GAP =  AU_B_H+au_rho_wealth_smooth*AU_W_H_GAP(-1);
 	[blockname='',name='AU_W_N_GAP']
 	AU_W_N_GAP =  AU_B_N+au_rho_wealth_smooth*AU_W_N_GAP(-1);
+	[blockname='',name='AU_B_G_RES']
+	AU_B_G_RES =  AU_REV_RES_GAP/100-AU_TAU_G_RES+AU_YEN(-1)*(AU_I_G_GAP+au_i_ss+au_tp_ss+AU_PITAR_DEV)/100*AU_W_G_RES(-1)/AU_YEN;
 	[blockname='',name='AU_W_G_RES']
-	AU_W_G_RES =  AU_REV_RES_GAP/100+exp((-(au_g_y+au_pi_ss+AU_PITAR_DEV))/100)*AU_W_G_RES(-1)-AU_TAU_G_RES;
+	AU_W_G_RES =  AU_B_G_RES+AU_YEN(-1)*AU_W_G_RES(-1)/AU_YEN;
 	[blockname='',name='AU_TAU_G_RES']
-	AU_TAU_G_RES =  (1-au_rho_stab_1)*AU_TAU_G_RES(-1)+au_rho_stab_2*(AU_REV_RES_GAP/100-AU_TAU_G_RES)+au_rho_stab_1*au_kappa_wG_stab*AU_W_G_RES(-1);
+	AU_TAU_G_RES =  (1-au_rho_stab_1)*AU_TAU_G_RES(-1)+au_rho_stab_2*AU_B_G_RES+au_rho_stab_1*au_kappa_wG_stab*AU_W_G_RES(-1);
 	[blockname='',name='AU_TR_H_FISC']
 	AU_TR_H_FISC =  au_rho_tr*AU_TR_H_FISC(-1)+(1-au_rho_tr)*au_alpha_tr_tauG*(AU_TAU_G_GAP(-1)-AU_TAU_G_RES(-1))/au_tau_G_ss;
 	[blockname='',name='AU_B_ROW']

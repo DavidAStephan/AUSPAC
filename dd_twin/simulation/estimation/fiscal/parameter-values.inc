@@ -69,6 +69,7 @@ au_she_gx0 = 0.2628541542722618;
 au_tauG_ygap = 0.05;
 au_tau_G_ss = 0.065;
 au_theta_fw = 0.05;
+au_tp_ss = 0.3;
 au_w_F_ss = -7;
 au_w_G_ss = -0.9;
 au_w_N_ss = 0;

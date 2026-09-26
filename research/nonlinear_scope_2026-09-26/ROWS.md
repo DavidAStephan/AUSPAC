@@ -155,3 +155,15 @@ Build 852aadcdd775.
 - **C6 (sign):** −0.111.
 - **No-shock, D2v alone:** GDP −0.05 %, u-gap +0.045 pp, consumption −0.23 % permanently (the real-share drift under a debt rule with no
   integral action).
+
+## NL5-D1 — exact debt dilution plus the pre-fiscal layer pass
+### NL5-D1 RESULT — ✅ LANDED PROVISIONAL (register §1.-631); scored at the NL5 phase battery
+- **Model:** 44f73e5cd9bf.
+- **Controls:**
+  - C3: layer lockstep and hashes pass.
+  - C7: 0.141.
+  - C8: 0.9053, with NC-a 1.0016 and NC-b 1.0883.
+  - C-SEED, Check H and Check X: pass.
+- **Mini:** 0 new unpinned.
+- **No-shock:** GDP ≤ −0.022 %; u-gap ≤ +0.009 pp.
+- **First pilot:** aborted on the helper's path, fixed.

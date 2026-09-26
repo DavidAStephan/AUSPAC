@@ -23,7 +23,7 @@ g = @(nm) dbase.(nm).data;
 lag1 = @(x) [NaN; x(1:end-1)];
 lawM   = g('AU_QNM_CYC') + g('AU_QM_TREND') + (1 - pprod('kappa_qk_m'))*(g('AU_ELS_L') - g('AU_QM_TREND')) + g('AU_QM_GAP');   % the labour leg at 1-kappa_qk_m (= au_x_qm_leff, READ)
 lawNM  = g('AU_QN_NM_L') + g('AU_YHAT_NM_DEM')/wnm;
-lawNMK = g('AU_Q_NMK_L');
+if any(strcmp(dbase.name, 'AU_Q_NMK_L')), lawNMK = g('AU_Q_NMK_L'); else, lawNMK = log(QNMK); fprintf('build_sector_layer: PRE-FISCAL PASS (ROW NL5-D1) -- AU_QADJ_NMK placeholder, the final pass overwrites\n'); end   % ROW NL5-D1: AU_Q_NMK_L is fiscal's OWN compiled output, absent on the cold pre-fiscal-pass dbase
 lawDW  = kqh*lag1(g('AU_KDW_L')) + (1-kqh)*g('AU_ELS_L') + g('AU_YHAT_DW_GAP');
 lawAG  = g('AU_ELS_L') + g('AU_YHAT_AG_GAP');
 S = {'AU_Q_M', QM, lawM, 'AU_QADJ_M'; 'AU_Q_NM', QNM, lawNM, 'AU_QADJ_NM'; 'AU_Q_NMK', QNMK, lawNMK, 'AU_QADJ_NMK'; ...
@@ -97,10 +97,10 @@ idn = sum(EN(:, 1:6), 2) - EN(:, 7); idr = g('AU_HH_COR') + g('AU_IB') + g('AU_I
 yen = idn .* g('AU_YER') ./ idr; dbase.AU_YEN = dseries(yen, d0, 'AU_YEN'); dbase.AU_PGDP = dseries(yen ./ g('AU_YER'), d0, 'AU_PGDP');
 she = {'AU_SHE_C','AU_SHE_IB','AU_SHE_IH','AU_SHE_G','AU_SHE_IG','AU_SHE_X','AU_SHE_M'}; SHE = EN ./ yen;
 for k = 1:7, dbase.(she{k}) = dseries(SHE(:, k), d0, she{k}); end
-% ⭐⭐ CONTROL C-SHE (ROW NL5-D2v, R104): fiscal.m's au_she_gx0 is a launch-time DERIVATION duplicating
-% THIS file's own STAGE M2 nominal identity (fiscal runs BEFORE this file, so it cannot read AU_SHE_G/AU_SHE_IG
-% directly). Recompute fiscal's OWN e7t1 here from the SAME e7in list and lag rule (SPEC_NL5-D.md C2) -- this
-% file has no access to fiscal.m's workspace -- and assert the two independent computations agree to 1e-10.
+% ⭐⭐ CONTROL C-SHE (ROW NL5-D2v, R104), GATED to the FINAL pass (ROW NL5-D1): at PRE-pass time fiscal's
+% parameter-values.inc still holds the PREVIOUS pilot run's au_she_gx0 (or a placeholder on a cold checkout) --
+% fiscal has not run YET this pilot, so the lockstep would fail on every pre-pass rather than test anything.
+if ~strcmp(getenv('DD_TWIN_LAYER_PASS'), 'pre')
 c_she_ein = {'AU_I10Y_GAP','AU_Y_GAP','AU_TAU_GST_GAP','AU_TAU_PAYG_GAP','AU_PCOM_L','AU_HH_COR','AU_IB','AU_IH','AU_G','AU_IG'};
 c_she_ok = true(n, 1);
 for c_she_k = 1:numel(c_she_ein), c_she_ok = c_she_ok & isfinite(g(c_she_ein{c_she_k})); end
@@ -115,6 +115,9 @@ assert(abs(c_she_val - c_she_id) < 1e-10, ...
     'build_sector_layer C-SHE (ROW NL5-D2v): fiscal.m''s au_she_gx0 (%.12f) does not equal (AU_SHE_G+AU_SHE_IG) at its own e7t1 (%s, %.12f)', ...
     c_she_val, char(dbase.dates(c_she_t1)), c_she_id);
 fprintf('build_sector_layer C-SHE (ROW NL5-D2v): au_she_gx0 %.12f == SHE_G+SHE_IG(%s) %.12f (diff %.3e)\n', c_she_val, char(dbase.dates(c_she_t1)), c_she_id, abs(c_she_val-c_she_id));
+else
+fprintf('build_sector_layer C-SHE: skipped on the PRE-FISCAL PASS (ROW NL5-D1) -- fiscal has not run yet this pilot, so parameter-values.inc is stale\n');
+end
 dbase.AU_SHE_REST = dseries(1 - sum(SHE(:, 1:6), 2) + SHE(:, 7), d0, 'AU_SHE_REST');
 dbase.AU_TBN_GDP = dseries(100*(SHE(:, 6) - SHE(:, 7)), d0, 'AU_TBN_GDP');   % PHASE F (2026-09-22): the nominal trade balance, percent of nominal GDP
 iL = find(isfinite(gvan) & isfinite(yen), 1, 'last');
@@ -242,9 +245,52 @@ fprintf(['build_sector_layer IG0 at %s: TLS %.3f %% of GDP (tax ratio AU_XR_TLS 
          '  discrepancy AU_SD %.3f $bn = %.3f %% of GDP (history range %.2f .. %.2f %%); nominal SD_N %.3f %% of GDP(E); GOS share of nominal GVA %.3f\n'], ...
         char(dbase.dates(iT)), 100*tls(iT)/ygdp(iT), xr(iT), tw.c, tw.ibx, tw.ih, tw.gc, tw.gi, tw.x, tw.inv, sd(iT), 100*sd(iT)/ygdp(iT), ...
         100*min(sd(okT)./ygdp(okT)), 100*max(sd(okT)./ygdp(okT)), 100*(yen(iT) - gvan(iT) - tlsn(iT))/yen(iT), (gm(iT) + gnm(iT) + gnk(iT) + VN(iT, 4) + gag(iT))/gvan(iT));
+
+% ⭐⭐ CONTROL C3 (ROW NL5-D1, the layer lockstep): the PRE-FISCAL pass (run_pilot.m step 6y) and the
+% FINAL pass (step 6z, after fiscal) must compute an IDENTICAL layer -- the five series this row's
+% pre-pass exists to provide, and the two identities parameter files this pass writes whole (above).
+dd_pass = getenv('DD_TWIN_LAYER_PASS');
+c3_sidecar = fullfile(here, 'nl5_prepass_layer.mat');
+c3_series = {'AU_YEN','AU_SHE_G','AU_SHE_IG','AU_GOS_M','AU_VN_M'};
+if strcmp(dd_pass, 'pre')
+    c3_vals = struct();
+    for c3_k = 1:numel(c3_series), c3_vals.(c3_series{c3_k}) = dbase.(c3_series{c3_k}).data; end
+    c3_hash_params = dd_sha1(fullfile(idd, 'parameters.inc'));
+    c3_hash_pvals  = dd_sha1(fullfile(idd, 'parameter-values.inc'));
+    save(c3_sidecar, 'c3_vals', 'c3_hash_params', 'c3_hash_pvals');
+    fprintf('build_sector_layer C3 (ROW NL5-D1): PRE-FISCAL PASS -- saved %s\n', c3_sidecar);
+elseif strcmp(dd_pass, 'final')
+    assert(isfile(c3_sidecar), 'build_sector_layer C3: the PRE-FISCAL PASS sidecar is missing at the FINAL pass');
+    c3_pre = load(c3_sidecar);
+    for c3_k = 1:numel(c3_series)
+        c3_nm = c3_series{c3_k}; c3_a = c3_pre.c3_vals.(c3_nm); c3_b = dbase.(c3_nm).data;
+        assert(isequal(isfinite(c3_a), isfinite(c3_b)), ...
+            'build_sector_layer C3: %s NaN pattern differs between the pre-fiscal and final layer passes', c3_nm);
+        c3_ok = isfinite(c3_a); c3_scale = max(1, max(abs(c3_a(c3_ok))));
+        assert(max(abs(c3_a(c3_ok) - c3_b(c3_ok))) <= 1e-12*c3_scale, ...
+            'build_sector_layer C3: %s differs between the pre-fiscal and final layer passes by more than 1e-12*scale', c3_nm);
+    end
+    assert(strcmp(dd_sha1(fullfile(idd, 'parameters.inc')), c3_pre.c3_hash_params), ...
+        'build_sector_layer C3: identities parameters.inc hash differs between the pre-fiscal and final layer passes');
+    assert(strcmp(dd_sha1(fullfile(idd, 'parameter-values.inc')), c3_pre.c3_hash_pvals), ...
+        'build_sector_layer C3: identities parameter-values.inc hash differs between the pre-fiscal and final layer passes');
+    c3_qadj = dbase.AU_QADJ_NMK.data; c3_qadj_ok = isfinite(c3_qadj);
+    assert(max(abs(c3_qadj(c3_qadj_ok))) > 1e-8, ...
+        'build_sector_layer C3: AU_QADJ_NMK looks like the PRE-FISCAL placeholder (max|x| too small) -- the FINAL pass must see the real AU_Q_NMK_L');
+    delete(c3_sidecar);
+    fprintf('build_sector_layer C3 (ROW NL5-D1): FINAL PASS -- five series + two identities-file hashes match the pre-fiscal pass; AU_QADJ_NMK placeholder did not survive (max|x| %.4e); sidecar deleted\n', max(abs(c3_qadj(c3_qadj_ok))));
+else
+    fprintf('build_sector_layer C3: skipped (standalone)\n');
+end
 dbase.save(fullfile(here, 'dbase_updated'), 'mat');
 fprintf('build_sector_layer: M1 (sector levels + wedge), M2 (the exact nominal layer) and M3/M4 (sector employment + the composite gap) written to dbase_updated\n');
 
 function v = local_col(x, tf, loc, n)
 v = nan(n, 1); v(tf) = double(x(loc(tf)));
+end
+
+function h = dd_sha1(path)   % ROW NL5-D1: the twin_baseline.m / unconditional_close.m MessageDigest idiom, SHA-1
+fid = fopen(path, 'rb'); bytes = fread(fid, Inf, '*uint8'); fclose(fid);
+md = java.security.MessageDigest.getInstance('SHA-1'); md.update(bytes);
+h = sprintf('%02x', typecast(md.digest(), 'uint8'));
 end

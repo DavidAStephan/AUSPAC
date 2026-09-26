@@ -45,7 +45,10 @@ e7map = { ...
     'rho_tr','au_rho_tr'; 'alpha_tr_tauG','au_alpha_tr_tauG'; ...
     'chi_cit_gdp','au_chi_cit_gdp'; 'chi_roy_gdp','au_chi_roy_gdp'; ...
     'rho_tau_CIT','au_rho_tau_CIT'; 'alpha_tau','au_cit_ygap'; ...
-    'rho_cp','au_rho_cp'; 'phi_db','au_phi_db'; 'phi_df','au_phi_df' };
+    'rho_cp','au_rho_cp'; 'phi_db','au_phi_db'; 'phi_df','au_phi_df'; ...
+    'i_ss','au_i_ss'; 'tp_ss','au_tp_ss' };   % ROW NL5-D1: ported early (STEP E), not just at f7map,
+    % so the SCC loop's Jt/dil read production's live values rather than fiscal.mod's placeholders
+    % (au_i_ss's own value happens to already equal its placeholder -- the 'ero trap' class of silent bug).
 e7worst = 0; e7worstname = '';
 for k = 1:size(e7map, 1)
     % ROW N1.0b / R69: the growth constants take the twin's derived BGP; every other name lands
@@ -57,6 +60,14 @@ for k = 1:size(e7map, 1)
     if d > e7worst, e7worst = d; e7worstname = e7map{k,2}; end
 end
 assert(e7worst < 1e-12, 'fiscal STEP E: port failed, worst |diff| %.3e on %s', e7worst, e7worstname);
+
+% ⭐ PROBE SWITCH NL5_RES_OFF (SPEC_NL5-D.md, for CONTROL C5 at D3's landing): on THIS row (D1, before D3
+% lands) it zeroes the CIT/royalty commodity-windfall coefficients so the resource twin carries zero
+% revenue while the exact dilution law is still live. NOT exercised by the default battery.
+if isequal(getenv('NL5_RES_OFF'), '1')
+    set_param_value('au_chi_cit_gdp', 0); set_param_value('au_chi_roy_gdp', 0);
+    fprintf('fiscal NL5_RES_OFF=1: au_chi_cit_gdp and au_chi_roy_gdp zeroed (probe switch, CONTROL C5 at D3''s landing)\n');
+end
 
 % ⛔ ASSERTED, NOT ASSUMED — the three structural zeros the deviation form exposes. Each is
 % ported verbatim and is inert; if production ever moves one off zero the channel goes live
@@ -108,7 +119,13 @@ e7ok(2:end) = e7ok(2:end) & e7ok(1:end-1);  e7ok(1) = false;
 % differencing NaN. AU_DLN_C is finite wherever AU_HH_COR's growth is, which e7ok already covers.
 E.AU_DLN_C = dbase.AU_DLN_C.data;
 E.AU_YER = dbase.AU_YER.data;   % ROW NL5-D2v (R104): loaded AFTER e7ok, on the AU_DLN_C precedent -- AU_YER is not one of e7in's window-defining series
+E.AU_YEN = dbase.AU_YEN.data;   % ROW NL5-D1: loaded AFTER e7ok, on the AU_YER precedent -- written by data/build_sector_layer.m's
+    % PRE-FISCAL layer pass (run_pilot.m step 6y), so it exists here even though that file itself runs LAST
 e7t0 = find(e7ok, 1, 'first'); e7t1 = find(e7ok, 1, 'last');
+% ROW NL5-D1 C-SEED: the window is NOT moved for AU_YEN. AU_YEN is finite 1993Q2..2025Q4 exactly like
+% every other e7in series, so YEN(e7t0-1) is NaN -- the seed quarter is handled inside the loop (dil=ero there).
+assert(all(isfinite(E.AU_YEN(e7t0:e7t1))), 'fiscal ROW NL5-D1: AU_YEN is not finite over the fiscal window');
+assert(isnan(E.AU_YEN(e7t0-1)), 'fiscal ROW NL5-D1 C-SEED: AU_YEN now exists at e7t0-1 -- REMOVE the seed-quarter D_ss special case (a stale workaround)');
 assert(~isempty(e7t0) && e7t1 > e7t0 + 8, 'fiscal STEP E: no usable window for the accounts');
 % ⭐⭐⭐ ROW NL5-D2v (R104, "D2 in VOLUMES at launch relative prices"): au_rs0 (the REAL launch
 % volume share) and au_she_gx0 (the LAUNCH NOMINAL spending share, used only as the coefficient's
@@ -186,7 +203,7 @@ assert(abs(c4_spend_t1) < 1e-12, 'fiscal ROW NL5-D2v (C4): spending leg at e7t1 
 Z   = @() nan(nT,1);
 iF=Z(); iG=Z(); iH=Z(); iN=Z(); tF=Z(); tN=Z(); tG=Z();
 bF=Z(); bG=Z(); bH=Z(); bN=Z(); wF=Z(); wG=Z(); wH=Z(); wN=Z();
-wGr=Z(); tGr=Z(); trH=Z(); bROW=Z(); rev=Z(); gdr=Z(); tCIT=Z(); cp=Z();
+wGr=Z(); tGr=Z(); bGr=Z(); trH=Z(); bROW=Z(); rev=Z(); gdr=Z(); tCIT=Z(); cp=Z();   % ROW NL5-D1: bGr added
 yfF=Z(); yfG=Z(); yfH=Z(); yfN=Z();
 
 r1  = pval('au_rho_stab_1');  r2 = pval('au_rho_stab_2');
@@ -226,11 +243,18 @@ set_param_value('au_g_y', g_bgp_n10b);
 ero = exp(-(pval('au_g_y') + pval('au_pi_ss'))/100);
 fprintf('fiscal: AU_G_QNM history = %.6f %%/q (T4 flow de-drifts, READ from the series); ero on au_g_y = %.6f %%/q\n', gqh(1), pval('au_g_y'));
 wFss = pval('au_w_F_ss'); wGss = pval('au_w_G_ss'); wNss = pval('au_w_N_ss');
+% ROW NL5-D1: i_ss/tp_ss are constants (no history), so read them once here, before the loop.
+i_ss = pval('au_i_ss'); tp_ss = pval('au_tp_ss'); Jss = i_ss + tp_ss;
+% ROW NL5-D1: the .m recursion's Jt/dil omit AU_PITAR_DEV (it is a VAREXO, not part of E) -- valid only
+% because it is identically zero on history. Asserted, not assumed (the ero trap's class).
+pitar_h = dbase.AU_PITAR_DEV.data; pitar_h = pitar_h(isfinite(pitar_h));
+assert(isempty(pitar_h) || max(abs(pitar_h)) < 1e-12, ...
+    'fiscal ROW NL5-D1: AU_PITAR_DEV is not identically zero on history -- the .m recursion''s Jt/dil must read it too');
 
 % all states start from their steady state (deviation 0) at the first usable date
 p0 = e7t0 - 1;
 for v = {'iF','iG','iH','iN','tF','tN','tG','bF','bG','bH','bN','wF','wG','wH','wN', ...
-         'wGr','tGr','trH','bROW','rev','gdr','tCIT','cp','yfF','yfG','yfH','yfN'}
+         'wGr','tGr','bGr','trH','bROW','rev','gdr','tCIT','cp','yfF','yfG','yfH','yfN'}   % ROW NL5-D1: bGr added
     eval([v{1} '(p0) = 0;']);
 end
 
@@ -247,8 +271,9 @@ for t = e7t0:e7t1
     gdr(t)  = gdr(t-1) - rev(t);
     tCIT(t) = pval('au_rho_tau_CIT')*tCIT(t-1) + pval('au_cit_ygap')*ygl;
 
-    dlnG  = log(E.AU_G(t))  - log(E.AU_G(t-1));
-    dlnIG = log(E.AU_IG(t)) - log(E.AU_IG(t-1));
+    % ROW NL5-D1: dlnG/dlnIG deleted here -- dead since ROW NL5-D2v (AU_B_G's spending legs moved to
+    % the exact volume-share form and stopped reading them). dlnIG was never used again in this file;
+    % dlnG was silently REASSIGNED at the B1 section below before any read in between (checked by grep).
     % ⭐ M6 STAGE 8 ITEM B: production's dln_c carries a rent leg, so this leg must READ the
     % named object rather than rebuild it from AU_HH_COR. AU_B_H is a RESIDUAL-FREE identity --
     % it has nothing to absorb a history that disagrees with consumption_joint.mod:2135 -- and
@@ -257,21 +282,30 @@ for t = e7t0:e7t1
     dlnIB = log(E.AU_IB(t)) - log(E.AU_IB(t-1));
     dlnIH = log(E.AU_IH(t)) - log(E.AU_IH(t-1));
 
+    % ROW NL5-D1: the ACTUAL nominal-GDP dilution (not the SS erosion factor) and the ACTUAL (not
+    % SS-target) short rate driving the interest leg -- both read at their own dates.
+    if t == e7t0, dil = ero; else, dil = E.AU_YEN(t-1)/E.AU_YEN(t); end   % D_ss at the seed quarter only (C-SEED)
+    Jt = Jss + iG(t);
+
     % --- SCC 1: {b_G, tau_G, w_G} solved in closed form (see fiscal.mod [S7]/[S8]/[S13])
     X = - pval('au_she_gx0')*((E.AU_G(t) + E.AU_IG(t))/E.AU_YER(t)/pval('au_rs0') - 1) ...   % ROW NL5-D2v (R104): exact volume-share level, launch-zero at au_rs0 (nominal relative-price cost DISCLOSED OMISSION)
         + pval('au_alpha_bG_y')*yg ...
-        + iG(t)/100*(wGss + wG(t-1)) ...
+        + Jt/100*(wGss + wG(t-1))*dil - Jss/100*wGss*ero ...   % ROW NL5-D1: exact dilution, SS path subtracted
         + pval('au_w_c')*E.AU_TAU_GST_GAP(t) ...
         + pval('au_w_bG_payg')*E.AU_TAU_PAYG_GAP(t) ...
         + pval('au_w_bG_cit')*tCIT(t) ...
         + rev(t)/100;
     bG(t) = (X - (1-r1)*tG(t-1) + pval('au_tauG_ygap')*yg - r1*kap*wG(t-1)) / (1 + r2);
     tG(t) = (1-r1)*tG(t-1) - pval('au_tauG_ygap')*yg + r2*bG(t) + r1*kap*wG(t-1);
-    wG(t) = ero*wG(t-1) + bG(t);
+    wG(t) = (wGss + wG(t-1))*dil - wGss*ero + bG(t);   % ROW NL5-D1: exact AU_YEN dilution, SS path subtracted
 
-    % --- SCC 2: {tau_G_res, w_G_res}, same closed form on the resource-only twins
-    tGr(t) = ((1-r1)*tGr(t-1) + r2*rev(t)/100 + r1*kap*wGr(t-1)) / (1 + r2);
-    wGr(t) = ero*wGr(t-1) - tGr(t) + rev(t)/100;
+    % --- SCC 2: {tau_G_res, w_G_res}, same closed form on the resource-only twins -- ROW NL5-D1:
+    % Xr replaces rev(t)/100 alone with the interest leg AU_B_G_RES now carries (exact AU_YEN dilution,
+    % same dil/Jt as SCC 1, so the P2 linear-superposition proof still holds: D_t is identical).
+    Xr = rev(t)/100 + Jt/100*wGr(t-1)*dil;
+    tGr(t) = ((1-r1)*tGr(t-1) + r2*Xr + r1*kap*wGr(t-1)) / (1 + r2);
+    bGr(t) = Xr - tGr(t);   % ROW NL5-D1: AU_B_G_RES's own history (was implicit; now cherrypicked)
+    wGr(t) = wGr(t-1)*dil + bGr(t);
 
     bF(t) = -pval('au_w_ib')*(dlnIB - gib) - tF(t) + iF(t)/100*wFss;   % STEP G4: x100 removed
     bH(t) =  pval('au_w_c')*(yg - (dlnC - gc)) ...                     % STEP G4: x100 removed
@@ -291,6 +325,29 @@ for t = e7t0:e7t1
     yfN(t) = iN(t)*wNss - tN(t);
 end
 
+% ⭐⭐ CONTROL C7 (D1 liveness, ROW NL5-D1): the OLD (pre-D1) debt law replayed ALONGSIDE the NEW
+% one on the SAME drivers (bG/tG/rev/tCIT already built by the loop above) -- the two accumulators must
+% differ by more than a rounding artefact, or the exact-dilution law is not actually being exercised.
+bG_old = Z(); tG_old = Z(); wG_old = Z();
+bG_old(p0) = 0; tG_old(p0) = 0; wG_old(p0) = 0;
+for t = e7t0:e7t1
+    c7_yg = E.AU_Y_GAP(t);
+    c7_X = - pval('au_she_gx0')*((E.AU_G(t) + E.AU_IG(t))/E.AU_YER(t)/pval('au_rs0') - 1) ...
+        + pval('au_alpha_bG_y')*c7_yg ...
+        + iG(t)/100*(wGss + wG_old(t-1)) ...          % C7: the OLD (pre-D1) interest leg -- no dilution
+        + pval('au_w_c')*E.AU_TAU_GST_GAP(t) ...
+        + pval('au_w_bG_payg')*E.AU_TAU_PAYG_GAP(t) ...
+        + pval('au_w_bG_cit')*tCIT(t) ...
+        + rev(t)/100;
+    bG_old(t) = (c7_X - (1-r1)*tG_old(t-1) + pval('au_tauG_ygap')*c7_yg - r1*kap*wG_old(t-1)) / (1 + r2);
+    tG_old(t) = (1-r1)*tG_old(t-1) - pval('au_tauG_ygap')*c7_yg + r2*bG_old(t) + r1*kap*wG_old(t-1);
+    wG_old(t) = ero*wG_old(t-1) + bG_old(t);           % C7: the OLD (pre-D1) erosion-only law
+end
+c7_diff = max(abs(wG(e7t0:e7t1) - wG_old(e7t0:e7t1)));
+assert(c7_diff > 1e-6, ...
+    'fiscal ROW NL5-D1 CONTROL C7 FAILED: the new (exact-dilution) W_G_GAP history differs from the OLD-LAW replay by only %.3e -- D1 is not live', c7_diff);
+fprintf('fiscal ROW NL5-D1 CONTROL C7 (liveness): new vs OLD-LAW W_G_GAP history max|diff| = %.6e (must exceed 1e-6)\n', c7_diff);
+
 % ⭐ LADDER ROW 2.4b (2026-09-03) CONTROL C2c: AU_TAU_CIT_GAP was ALREADY built at PILOT 7c-i by
 % fiscal_cit_history.m (the hoist that lets the financial block, now at 7c-ii, estimate AU_RKB_GAP conditional on
 % production's alpha_CIT*tau_CIT_gap leg). The recursion above is kept verbatim and must reproduce it to 1e-12
@@ -306,7 +363,7 @@ e7names = {'AU_I_F_GAP',iF; 'AU_I_G_GAP',iG; 'AU_I_H_GAP',iH; 'AU_I_N_GAP',iN; .
            'AU_TAU_F_GAP',tF; 'AU_TAU_N_GAP',tN; 'AU_TAU_G_GAP',tG; ...
            'AU_B_F',bF; 'AU_B_G',bG; 'AU_B_H',bH; 'AU_B_N',bN; ...
            'AU_W_F_GAP',wF; 'AU_W_G_GAP',wG; 'AU_W_H_GAP',wH; 'AU_W_N_GAP',wN; ...
-           'AU_W_G_RES',wGr; 'AU_TAU_G_RES',tGr; 'AU_TR_H_FISC',trH; 'AU_B_ROW',bROW; ...
+           'AU_B_G_RES',bGr; 'AU_W_G_RES',wGr; 'AU_TAU_G_RES',tGr; 'AU_TR_H_FISC',trH; 'AU_B_ROW',bROW; ...   % ROW NL5-D1: AU_B_G_RES added
            'AU_REV_RES_GAP',rev; 'AU_GOV_DEBT_RES',gdr; 'AU_TAU_CIT_GAP',tCIT; ...
            'AU_CP_GAP',cp; 'AU_YF_F',yfF; 'AU_YF_G',yfG; 'AU_YF_H',yfH; 'AU_YF_N',yfN};
 for k = 1:size(e7names,1)
@@ -333,6 +390,22 @@ e7_bG_std = std(e7bg);
 assert(e7_bG_std > 1e-8, ...
     ['fiscal STEP E: CONTROL C1 FAILED — AU_B_G has no variation (std %.3e). The sector ' ...
      'accounts are inert; this is a failed port, not a clean one.'], e7_bG_std);
+
+% ⭐⭐ CONTROL C8 (ROW NL5-D1): the {tau_G, w_G} rule's companion matrix M = [a c; -a, A-c] (nl5_t0.m's
+% validated form) from the COMPILED values -- max|eig| < 1 on the positive case, negative controls NC-a
+% (kappa=rho2=0) and NC-b (kappa=-0.25) both > 1.
+c8_D = ero; c8_A = c8_D*(1 + Jss/100);
+c8_fn = @(rho1, rho2, kappa) deal((1-rho1)/(1+rho2), (rho1*kappa + rho2*(Jss/100)*c8_D)/(1+rho2), c8_D*(1+Jss/100));
+c8_mods = @(a, c, Amat) sort(abs(eig([a c; -a, Amat-c])), 'descend');
+[c8_a, c8_c, c8_Am] = c8_fn(r1, r2, kap);       c8_m  = c8_mods(c8_a, c8_c, c8_Am);
+[c8_aa, c8_ca, c8_Aa] = c8_fn(r1, 0, 0);        c8_ma = c8_mods(c8_aa, c8_ca, c8_Aa);   % NC-a: kappa=rho2=0
+[c8_ab, c8_cb, c8_Ab] = c8_fn(r1, r2, -0.25);   c8_mb = c8_mods(c8_ab, c8_cb, c8_Ab);   % NC-b: kappa=-0.25
+fprintf('fiscal ROW NL5-D1 CONTROL C8: positive a=%.6f c=%.6f A=%.6f max|eig|=%.4f (expect ~0.9053, <1)\n', c8_a, c8_c, c8_Am, c8_m(1));
+fprintf('  NC-a (kappa=rho2=0)  : a=%.6f c=%.6f A=%.6f max|eig|=%.4f (expect ~1.0016, >1)\n', c8_aa, c8_ca, c8_Aa, c8_ma(1));
+fprintf('  NC-b (kappa=-0.25)   : a=%.6f c=%.6f A=%.6f max|eig|=%.4f (expect ~1.0883, >1)\n', c8_ab, c8_cb, c8_Ab, c8_mb(1));
+assert(c8_m(1) < 1, 'fiscal ROW NL5-D1 CONTROL C8 FAILED: the positive case is not stable (max|eig| %.6f)', c8_m(1));
+assert(c8_ma(1) > 1, 'fiscal ROW NL5-D1 CONTROL C8 FAILED: negative control NC-a did not fire (max|eig| %.6f)', c8_ma(1));
+assert(c8_mb(1) > 1, 'fiscal ROW NL5-D1 CONTROL C8 FAILED: negative control NC-b did not fire (max|eig| %.6f)', c8_mb(1));
 e7_win = sprintf('%s..%s', char(dbase.dates(e7t0)), char(dbase.dates(e7t1)));
 
 % ======================================================================================
@@ -1213,7 +1286,7 @@ cherrypick('fiscal', fullfile('..', 'simulation', 'estimation', 'fiscal'), ...
      'AU_TAU_F_GAP', 'AU_TAU_N_GAP', 'AU_TAU_G_GAP', ...
      'AU_B_F', 'AU_B_G', 'AU_B_H', 'AU_B_N', ...
      'AU_W_F_GAP', 'AU_W_G_GAP', 'AU_W_H_GAP', 'AU_W_N_GAP', ...
-     'AU_W_G_RES', 'AU_TAU_G_RES', 'AU_TR_H_FISC', 'AU_B_ROW', ...
+     'AU_B_G_RES', 'AU_W_G_RES', 'AU_TAU_G_RES', 'AU_TR_H_FISC', 'AU_B_ROW', ...   % ROW NL5-D1 (RULE 15)
      'AU_REV_RES_GAP', 'AU_GOV_DEBT_RES', 'AU_TAU_CIT_GAP', 'AU_CP_GAP', ...
      'AU_YF_F', 'AU_YF_G', 'AU_YF_H', 'AU_YF_N', ...
      ... % ---- M6 STAGE 7 STEP F: the household income / wealth chain, all 17 ----

@@ -890,7 +890,7 @@ model;
   // ⭐ THE ONLY READER is fiscal.mod's AU_YHAT_NMK_DEM ([D2]); this file's own CONTROL 8b2-C2
   // (below, unchanged) still asserts nothing IN THIS FILE reads it.
   // ⚠ NO IMPORT TERM, and that is production's economics, not an omission: the non-market sector
-  // has no import content in this model.
+  // carries zero import content in this model.
   [name='AU_C_RENT_K']
   AU_C_RENT_K = AU_Q_DW*exp(-AU_YHAT_DW_GAP)/au_od_rent;
   [name='AU_Q_NMK_DEM_L']
