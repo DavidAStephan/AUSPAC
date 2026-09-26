@@ -464,6 +464,13 @@ for the claim's CONSEQUENCE, not just for its wording.**
 > `TRADE_PRICE`, `INVERTED`, `RATE_LEG`, `IRF_FINISH`, `R4_LADDER` and their predecessors are all
 > kept as the record. **Every §3 step of `TRADE_PRICE` is DONE — do not re-run them.**
 
+### 1.-620 ⚖⭐⭐⭐ 2026-09-26: [dd-form production] ⚖ **R101 — THE PRINCIPAL TAKES THE FIVE LINEARISATION DECISIONS OF §1.-619 AS RECOMMENDED ("Go, recommended decisions"), AND ORDERS NL0–NL7 IMPLEMENTED IN ORDER: a mini per row, a battery per phase, revert on any wall.**
+- **(a) Fiscal windfall netting:** the non-recycled ruling's intent is kept and re-derived exactly. The resource-revenue stock accumulates at the same exact dilution and is subtracted in levels.
+- **(b) NFA closure:** exact nominal-GDP dilution, with θ′ DERIVED so the closure keeps its current 38-quarter half-life. It is derived from the existing closure and not tuned to any wall.
+- **(c) Unemployment gap:** converted to the exact ratio, with its history rebuilt. Everything fitted or minted on the linear series (the Taylor u-weight, `AU_PV_U`, the h-vectors) is re-minted or re-estimated in the same row; R89 adopts a newly identified u-weight.
+- **(d) The domestic-demand proxy `AU_YHAT_DOM`:** treated as accounting, with launch shares.
+- **(e) Launch rebase:** where an exact form sits at a different launch level, a launch constant keeps quarter 1 unchanged (the RW1c precedent).
+- **Unchanged:** the walls, R70, R96/R99, R100's declaration reading and every closed item.
 ### 1.-619 📐⭐⭐⭐ 2026-09-26: [dd-form production] 📐 **SCOPE: REMOVING THE REMAINING LINEARISATIONS FROM THE dd-FORM MODEL (the principal's request). Three read-only inventories of the record (bd5a45a58922) find the accounting objects still in production's first-order form. They are consolidated into 16 rows (A1–F2) in 8 phases, NL0–NL7, safest first and the external block last, with a per-row protocol that keeps the no-shock baseline and every wall where they are.** `research/nonlinear_scope_2026-09-26/SCOPE.md` + three inventories. **HIGH:**
 - dwelling capital: a live linear chain beside the exact `AU_KH` (two disagreeing capital objects);
 - mining capital: a log-linear PIM, where the exact PIM reproduces ABS 1993–2025;
