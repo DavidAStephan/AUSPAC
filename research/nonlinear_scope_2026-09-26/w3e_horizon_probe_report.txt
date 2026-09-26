@@ -1,0 +1,73 @@
+w3e_horizon_probe (P-W2) | 2026-09-26 19:09:27 | SPEC_W3E_DIAG.md sec1(e) | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+consumption_joint.mod 4a329d5e18f9add2231ffa7956f7fda571434856
+
+
+================================================================================
+ARM H-a: T=200 (K1: the shipped construction)
+  SETUP(200): PESTAR at 2T=400, 6 hosts, beta=0.9800
+  relres: control=4.735e-15 permanent=4.892e-15 (both<1e-10) : true
+  host       ec         ratio       
+  AU_HH_COR  0.2006     1.2549e-02  
+  AU_IB_M    0.1269     3.0125e-09  
+  AU_IB_NM   0.0960     4.9477e-02  
+  AU_IH      0.5397     9.7753e-04  
+  AU_N_MKT   0.5034     3.9040e-02  
+  AU_PQ_NM   0.2577     8.2682e-04  
+
+================================================================================
+ARM H-b: T=260, SAME PESTAR as H-a (S200.fullb.termPE held fixed)
+  relres: control=4.682e-15 permanent=4.584e-15 (both<1e-10) : true
+  host       ec         ratio       
+  AU_HH_COR  0.2006     1.3687e-02  
+  AU_IB_M    0.1269     3.1183e-09  
+  AU_IB_NM   0.0960     1.1039e-01  
+  AU_IH      0.5397     1.7647e-03  
+  AU_N_MKT   0.5034     1.8377e-02  
+  AU_PQ_NM   0.2577     3.4431e-03  
+
+================================================================================
+ARM H-c: T=260, FRESH PESTAR (pf_exhibit_setup(260), 2T=520). VOID if the fixed point fails.
+  SETUP(260): PESTAR at 2T=520, fp 2 iters, last move 3.2e-09
+  relres: control=4.781e-15 permanent=4.492e-15 (both<1e-10) : true
+  host       ec         ratio       
+  AU_HH_COR  0.2006     1.3688e-02  
+  AU_IB_M    0.1269     3.1183e-09  
+  AU_IB_NM   0.0960     1.1039e-01  
+  AU_IH      0.5397     1.7647e-03  
+  AU_N_MKT   0.5034     1.8376e-02  
+  AU_PQ_NM   0.2577     3.4431e-03  
+
+================================================================================
+ARM H-d: REPORT ONLY -- the terminal at the SHOCKED fixed point (2T=520), vs H-c's no-shock PESTAR.
+  fp iters=2, last move=3.1e-09
+  host       PESTAR(noshk)  PESTAR(shk)    diff          
+  AU_HH_COR  5.0975e-03     5.0920e-03     -5.4260e-06   
+  AU_IB_M    4.8577e-03     4.8577e-03     7.9605e-10    
+  AU_IB_NM   4.6504e-03     4.6504e-03     0.0000e+00    
+  AU_IH      5.4335e-03     5.4335e-03     0.0000e+00    
+  AU_N_MKT   3.7035e-03     3.7039e-03     3.1573e-07    
+  AU_PQ_NM   5.9096e-03     5.9096e-03     6.0715e-18    
+  REPORT ONLY -- not used to re-score any ratio above. A large diff here is the
+  'superseded paragraph''s concern' pf_solve_fp.m documents: the held-fixed no-shock
+  PESTAR carries a terminal-condition error under a shocked path whose own tail drift
+  differs from the baseline's -- bounded and reported, not assumed away.
+
+================================================================================
+delta-g (AU_IB_NM_TARGET deviation growth) at Q190 and Q250:
+  Hb  : delta-g(Q190)=-1.3896e-05  delta-g(Q250)=-4.1789e-06  ratio=0.3007
+    ratio << 1 -> neutral (the shock's growth effect on this target has died by Q250);
+    ratio ~ 1 -> a permanent growth-rate change (a model defect), per spec sec1(e) readings.
+  Hc  : delta-g(Q190)=-1.3895e-05  delta-g(Q250)=-4.1748e-06  ratio=0.3004
+    ratio << 1 -> neutral (the shock's growth effect on this target has died by Q250);
+    ratio ~ 1 -> a permanent growth-rate change (a model defect), per spec sec1(e) readings.
+
+================================================================================
+THE BAR (spec sec1(e)): s = |r(H-b)-r(H-a)|/r(H-a). CONTROL: AU_N_MKT and AU_IH must show s<0.5%,
+else IB_NM's own s is UNATTRIBUTABLE (the horizon change cannot be isolated from noise elsewhere).
+  CONTROL AU_N_MKT   r(H-a)=3.9040e-02 r(H-b)=1.8377e-02 s=52.9284% (<0.5%) : false
+  CONTROL AU_IH      r(H-a)=9.7753e-04 r(H-b)=1.7647e-03 s=80.5237% (<0.5%) : false
+  IB_NM: r(H-a)=4.9477e-02 r(H-b)=1.1039e-01 s=123.1188%
+  CONTROL FAILED -> IB_NM's s is UNATTRIBUTABLE (the controls themselves moved >=0.5%, so a
+  horizon-sensitivity reading on IB_NM cannot be isolated from whatever moved the controls).
+
+w3e_horizon_probe (P-W2): DONE
