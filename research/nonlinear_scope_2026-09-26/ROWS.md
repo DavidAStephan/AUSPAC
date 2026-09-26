@@ -24,3 +24,10 @@
 - **Bars:** pilot ALL PASS by its log; Check H (identity histories) on the new history; mini on the default four LR arms plus eps_i (any
   new LR FAIL reverts); the NL1 phase battery (a new D0 failure, a lost D3 sign, any D5 wall or an implausible cell reverts).
   **Prediction: none.** The probe says the dynamic wedge is small; the row removes a duplicate object and is judged on the walls.
+
+### NL1-A1 RESULT — ✅ LANDED PROVISIONAL (R97; scored at the NL1+NL2 phase battery; register §1.-621)
+Build **620a886c6708**.
+- Pilot ALL PASS (by its log). **Check H PASS** on the new history. Calibration fresh (YUP −0.007275 → −0.007189).
+- **Mini: 0 new failures.** The 4 rows it flagged are exactly the record's pinned eps_i rows (MCE/HY NFA/GDP, AU_X), equal to ~1e-5.
+- The chain's stop rule was fixed to count only rows the pin does not already carry (`mini_newfails.py`).
+- NL1 has one row, so its battery is merged with NL2's (R97: one battery per phase; attribution by bisection if it kills).

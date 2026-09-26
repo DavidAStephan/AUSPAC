@@ -806,13 +806,16 @@ model;
   // wave 0's thirteen is in PREREG_M6_S7L4_STAGE8B_WAVE0.md: the other eight need sector VA
   // objects the twin does not have (the pin's own dln_y_star note -- "a two-way mining/non-mining
   // split and NO non-market, agriculture or dwellings-VA objects"), so 8b is largely a
-  // MODEL-BUILDING job and only this part of it is genuinely a port. ⛔ ALL FIVE ARE UNWIRED:
+  // MODEL-BUILDING job and only this part of it is genuinely a port. ⛔ ALL FIVE ARE UNWIRED [superseded 2026-09-26, ROW NL1-A1 (register 1.-621): AU_KDW_L is read by AU_Q_DW in the identities block]:
   // every production reader is itself unadjudicated and in a later wave.
 
   // production's ln_K_dw (au_pac.mod:2528) = ln_K_dw(-1) + dln_k_dw + g_y. AU_K_DW_G is the twin's
   // already-PORTED dln_k_dw. FRACTION, /100 bridge visible.
+  // ROW NL1-A1 (register 1.-621): the EXACT stock. The log-linear accumulator above (production's ln_K_dw, a first-order PIM at a fixed I/K, re-trended
+  // at au_g_y) disagreed with the live exact AU_KH by 0.31 log pts over history while AU_Q_DW read it at kappa_qh = 1: two capital
+  // objects for one stock. [superseded 2026-09-26: AU_KDW_L = AU_KDW_L(-1) + AU_K_DW_G + au_g_y/100]
   [name='AU_KDW_L']
-  AU_KDW_L = AU_KDW_L(-1) + AU_K_DW_G + au_g_y/100;
+  AU_KDW_L = log(AU_KH);
 
   // production's dln_y_star_dw_rep (au_pac.mod:2535) = kappa_qh*dln_k_dw(-1), the dwelling-services
   // potential growth. One parameter, READ. ⚠ production calls it `_rep` and it is REPORTING there

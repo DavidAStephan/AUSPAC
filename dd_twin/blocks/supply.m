@@ -610,7 +610,7 @@ assert(abs(pval('au_w_qn_ag') - pprod('w_qn_ag')) < 1e-12, ...
 b8n   = dbase.nobs;
 b8kdw = dbase.AU_K_DW_G.data;
 b8inc = b8kdw + pval('au_g_y')/100; b8inc(~isfinite(b8inc)) = 0;
-dbase.AU_KDW_L = dseries(cumsum(b8inc), dbase.dates(1), 'AU_KDW_L');
+dbase.AU_KDW_L = dseries(log(dbase.AU_KH.data), dbase.dates(1), 'AU_KDW_L');   % ROW NL1-A1 (register 1.-621): the exact stock's log (build_dbase's PIM)
 dbase.AU_DLN_YSTAR_DW_REP = dseries([NaN; pval('au_kappa_qh')*b8kdw(1:end-1)], dbase.dates(1), 'AU_DLN_YSTAR_DW_REP');
 dbase.AU_YHAT_NONFARM = dseries(dbase.AU_Y_GAP.data - pval('au_w_qn_ag')*dbase.AU_YHAT_AG_GAP.data, ...
                                 dbase.dates(1), 'AU_YHAT_NONFARM');
@@ -668,7 +668,7 @@ for b8n2 = {'AU_KDW_L','AU_DLN_YSTAR_DW_REP','AU_YHAT_NONFARM','AU_Q_DIV_L'}
         'All five rows of this tranche are ported UNWIRED -- every production reader is itself ' ...
         'unadjudicated and in a later 8b wave.'], b8nm2, strjoin(b8h(~b8o), ' | '));
 end
-fprintf('STAGE 8b supply: au_kappa_qh %.4f; AU_KDW_L/AU_DLN_YSTAR_DW_REP/AU_YHAT_NONFARM/AU_Q_DIV_L built, all UNWIRED\n', ...
+fprintf('STAGE 8b supply: au_kappa_qh %.4f; AU_KDW_L (= log AU_KH, read by AU_Q_DW -- ROW NL1-A1 (register 1.-621))/AU_DLN_YSTAR_DW_REP/AU_YHAT_NONFARM/AU_Q_DIV_L built\n', ...
         pval('au_kappa_qh'));
 
 % ---- ⭐⭐⭐ M6 STAGE 8b TRANCHE 2: production's dln_Q_nmk_dem (:3183) + ln_Q_nmk_dem (:3185),

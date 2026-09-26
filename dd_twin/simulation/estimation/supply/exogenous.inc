@@ -30,7 +30,6 @@ varexo
 	AU_K
 	AU_KB
 	AU_KB_NM
-	AU_KDW_L
 	AU_KH
 	AU_KM_L
 	AU_K_DW_G

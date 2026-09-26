@@ -137,7 +137,7 @@ AU_DLN_LFP_STAR = AU_LFP_STAR_GAP-AU_LFP_STAR_GAP(-1);
 AU_DLN_KAGG = (1-au_delta_k-au_g_y/100)*AU_DLN_KAGG(-1)+(au_delta_k+au_g_y/100)*(diff(log(AU_IB))-au_g_ib/100);
 
 [name='AU_KDW_L']
-AU_KDW_L = au_g_y/100+AU_KDW_L(-1)+AU_K_DW_G;
+AU_KDW_L = log(AU_KH);
 
 [name='AU_DLN_YSTAR_DW_REP']
 AU_DLN_YSTAR_DW_REP = au_kappa_qh*AU_K_DW_G(-1);
