@@ -420,6 +420,7 @@ var
 ;
 parameters
 	au_pvu_live
+	au_theta_h
 	au_nlive
 	au_n_mkt_w
 	au_n_rw
@@ -2156,6 +2157,7 @@ varexo
 au_nlive = 1;   // ROW N1.12: 1 = the live legs of the employment target; 0 switches them off
 au_n_mkt_w = 1;   // ROW IG5: IMPOSED 1 -- the host IS market employment (production's clone weight share_n_nm - share_n_nmk - share_n_ag retired)
 au_n_rw = -au_ces_sigma*(1-au_n_hat_rho);   // ROW N1.14b: long-run elasticity of the target to the real wage = -au_ces_sigma (the model's own technology), DERIVED
+au_theta_h = 1 - 0.30/(1 - 0.67);   // ROW DH3 (R133, register 1.-672): the HOURS share of the cyclical labour requirement; desired heads load (1 - theta_h) on the output gap. CALIBRATED: FR-BDF wp736 Table 4.5.7 p.52 (n_hat = 0.30*y_hat(-1) + 0.67*n_hat(-1), long-run 0.909); the twin's own estimate is 0.0665, t 0.46, not identified (evidence/dh3/theta_h_fit.txt)
 au_pvu_live = 1;   // ROW 10.2r: 1 = the wage-slack PV reads the referenced slack; 0 ONLY inside pf_uref_twin
 model;
 	[blockname='',name='pe_ocor']
@@ -2415,7 +2417,7 @@ model;
 	[blockname='',name='AU_DLN_N3']
 	AU_DLN_N3 =  AU_DLN_N2(-1);
 	[blockname='',name='AU_N_HAT']
-	AU_N_HAT =  au_n_hat_rho*AU_N_HAT(-1)+au_nlive*au_n_mkt_w*((AU_Y_GAP(-1)-X_AU_YGAPREF)*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))+au_n_hat_pop*AU_DPOP_BAR(-1)+res_b_nhat;
+	AU_N_HAT =  au_n_hat_rho*AU_N_HAT(-1)+au_nlive*au_n_mkt_w*((AU_Y_GAP(-1)-X_AU_YGAPREF)*au_n_hat_y*(1-au_theta_h)+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))+au_n_hat_pop*AU_DPOP_BAR(-1)+res_b_nhat;
 	[blockname='',name='AU_DPOP_BAR']
 	AU_DPOP_BAR =  AU_DPOP_BAR(-1)*au_n_dpop_rho+res_b_dpopbar;
 	[blockname='',name='pe_pq_o']

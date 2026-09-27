@@ -82,9 +82,9 @@ assert(n_mkt_w > 0 && n_mkt_w <= 1, ...
 % `au_n_hat_y*AU_YHAT_NM(-1)` and the joint model carries `AU_YHAT_NM(-1)*au_n_hat_y`.
 anc  = 'AU_YHAT_NM(-1)*au_n_hat_y';
 if strcmp(legs, 'ygap_rw')
-    live = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y+au_n_rw*AU_RW_L(-1))';   % build_joint_mce.m recognises THIS EXACT STRING too
+    live = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)+au_n_rw*AU_RW_L(-1))';   % ROW DH3 (R133: hours absorb theta_h of the gap leg)   % build_joint_mce.m recognises THIS EXACT STRING too
 elseif strcmp(legs, 'ygap')
-    live = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y';   % build_joint_mce.m recognises THIS EXACT STRING too
+    live = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)';   % ROW DH3 (R133)   % build_joint_mce.m recognises THIS EXACT STRING too
 elseif strcmp(legs, 'demand')
     live = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y';   % build_joint_mce.m recognises THIS EXACT STRING as the base's anchor
 else
@@ -122,6 +122,10 @@ end
 if any(strcmp(legs, {'demand','ygap'}))
     asg = sprintf(['au_nlive = 1;   // ROW N1.12: 1 = production''s DEMAND leg in the employment target; 0 switches it off\n' ...
                    'au_n_mkt_w = %.16g;   // ROW IG5: IMPOSED 1 -- the host IS market employment (production''s clone weight share_n_nm - share_n_nmk - share_n_ag retired)\n'], n_mkt_w);
+end
+if any(strcmp(legs, {'ygap', 'ygap_rw'}))   % ROW DH3 (R133): declare and assign theta_h only where the live string reads it
+    txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_theta_h\n')], 'once', 'lineanchors');
+    asg = [asg sprintf('au_theta_h = 1 - 0.30/(1 - 0.67);   // ROW DH3 (R133, register 1.-672): the HOURS share of the cyclical labour requirement; desired heads load (1 - theta_h) on the output gap. CALIBRATED: FR-BDF wp736 Table 4.5.7 p.52 (n_hat = 0.30*y_hat(-1) + 0.67*n_hat(-1), long-run 0.909); the twin''s own estimate is 0.0665, t 0.46, not identified (evidence/dh3/theta_h_fit.txt)\n')];
 end
 n0  = numel(txt);
 txt = regexprep(txt, '^model;', [asg 'model;'], 'once', 'lineanchors');

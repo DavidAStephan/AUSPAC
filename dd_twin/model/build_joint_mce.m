@@ -358,9 +358,9 @@ if pac_on
     % construction. The reference is now ~0 (the rebased no-shock output gap), so it is nearly a numerical no-op -- which is the disclosure:
     % the OBJECT was the defect, not the referencing.
     ancOld = 'AU_YHAT_NM(-1)*au_n_hat_y'; ancNew = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y';
-    mceform = 'au_nlive*au_n_mkt_w*((AU_Y_GAP(-1)-X_AU_YGAPREF)*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';   % ROW N4.3
-    ancY = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y';   % ROW N1.13: the base built with DD_TWIN_NLEG=ygap
-    ancYR = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y+au_n_rw*AU_RW_L(-1))';   % ROW N1.14: the base built with DD_TWIN_NLEG=ygap_rw (it DECLARES au_n_rw)
+    mceform = 'au_nlive*au_n_mkt_w*((AU_Y_GAP(-1)-X_AU_YGAPREF)*au_n_hat_y*(1-au_theta_h)+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';   % ROW DH3 (R133)   % ROW N4.3
+    ancY = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)';   % ROW DH3 (R133): the base's gap leg carries (1 - theta_h)   % ROW N1.13: the base built with DD_TWIN_NLEG=ygap
+    ancYR = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)+au_n_rw*AU_RW_L(-1))';   % ROW DH3 (R133)   % ROW N1.14: the base built with DD_TWIN_NLEG=ygap_rw (it DECLARES au_n_rw)
     base_rw = contains(lines{hnh}, ancYR); if base_rw, lines{hnh} = strrep(lines{hnh}, ancYR, ancY); end   % normalise, then the ygap path below applies
     base_y = contains(lines{hnh}, ancY); base_live = base_y || contains(lines{hnh}, ancNew);
     assert(base_live || contains(lines{hnh}, ancOld), '11.1m: anchor');

@@ -463,10 +463,10 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 | DH1b | launch u-gap hump measured; ruling | RULED | — | §1.-670 | 2026-09-28 | R137 leave and disclose (R74 not re-opened); market host +1.15 % launch distance |
 | DH2a | belief conventions measured; C-EQ control | RULED | — | §1.-671 | 2026-09-28 | RULED (measurement, no model change): C-EQ 0.0; partnered GDP -0.543 vs naive -0.339 on 100 bp |
 | DH2b | convention documented (R132) and guarded | RULED | — | §1.-671 | 2026-09-28 | R132 in code: scenario/condition_path.m DEFAULT partnered; Check U section 2; test ALL PASS |
-| DH3.0 | labour inventory | OPEN | — | — | — | rows/ROW_DH3_0_INVENTORY.md |
-| DH3.1 | Tier 0 hours-margin override (bars calibrated) | OPEN | — | — | — | evidence/dh3 |
-| DH3.2 | theta_h estimated on ABS hours (R89) | OPEN | — | — | — | evidence/dh3 |
-| DH3.3 | labour-hoarding row: spec, prereg, apply, gates, mini | OPEN | — | — | — | PREREG_DH3; R133 |
+| DH3.0 | labour inventory | RULED | — | §1.-672 | 2026-09-28 | RULED (measurement): live target via apply_live_n_target.m + build_joint_mce.m; AU_H_GAP read by nothing; au_n_dy R89 |
+| DH3.1 | Tier 0 hours-margin override (bars calibrated) | RULED | — | §1.-672 | 2026-09-28 | RULED (measurement): tier0.txt; eps_g impact unreachable |
+| DH3.2 | theta_h estimated on ABS hours (R89) | RULED | — | §1.-672 | 2026-09-28 | RULED (measurement): S1 0.0665 t 0.46 not identified; S3 routed to the principal |
+| DH3.3 | labour-hoarding row: spec, prereg, apply, gates, mini | IN-PROGRESS | — | §1.-672 | 2026-09-28 | landed PROVISIONAL (§1.-672), every per-row gate PASS; scored at DH7 |
 | DH4.1 | eps_g CPI decomposition on the DH3 state | OPEN | — | — | — | evidence/dh4 |
 | DH4.2 | Taylor u-weight re-estimate (R134) | OPEN | — | — | — | policy block |
 | DH4.3 | price demand leg (only if still wrong-signed) | OPEN | — | — | — | sourced value only |
