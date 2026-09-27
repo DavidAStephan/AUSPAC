@@ -856,10 +856,14 @@ model;
   // P63 (R3): the phi_fo*w_qn_m mining slice (P52's disclosed absence) — production nets
   // phi_fo*w_qn_m*ln_QN_m_cyc from the log base; on the level base that is a factor
   // (1 - phi_fo*w_qn_m*AU_QNM_CYC), zero at launch (AU_QNM_CYC is de-drifted, SS 0).
+  // [superseded ROW NL4-E2d 2026-09-27]: the factor below is now the EXACT
+  // (1 - phi_fo*w_qn_m*(exp(q) - 1)), q the launch-netted mining gap AU_QNM_CYC -
+  // au_ypot_qk*(AU_ELS_L - AU_QM_TREND - au_elsqmt_launch), first-order identical at the
+  // same launch-zero expansion point (production's own q = 0).
   // ROW N1.10: the slice reads mining capacity RELATIVE to economy-wide effective labour. AU_QNM_CYC is mining CAPITAL against a fixed
   // exogenous trend, so after a PERMANENT economy-wide expansion it sits +kappa_qk_m % above trend for ever and the bare term reads a
   // mining boom that is not one. The subtracted term is 0 at launch (au_elsqmt_launch READ from the dbase) and constant on the bgp baseline.
-  AU_HH_YPOT = exp(AU_YSTAR_L)*(1 - phi_fo_w_qn_m*(AU_QNM_CYC - au_ypot_qk*(AU_ELS_L - AU_QM_TREND - au_elsqmt_launch))) - w_nm_g*AU_G;
+  AU_HH_YPOT = exp(AU_YSTAR_L)*(1 - phi_fo_w_qn_m*(exp(AU_QNM_CYC - au_ypot_qk*(AU_ELS_L - AU_QM_TREND - au_elsqmt_launch)) - 1)) - w_nm_g*AU_G;   // ROW NL4-E2d
 
   // The O-target's structural equation (income elasticity IMPOSED at 1 — production's
   // a_c_y = 1 on the normalised base). Reads the base LAGGED, as au_pac.mod:2140

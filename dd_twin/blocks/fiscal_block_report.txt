@@ -1,5 +1,5 @@
 dd-twin fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-09-27 11:09:46
+run stamp: 2026-09-27 11:54:35
 estimation range: 1995Q1..2026Q1, host 1996Q2..2026Q1 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -139,7 +139,7 @@ above, not assumed). ⇒ STEP F cannot move TOTALGAP either. ⭐ The c_hat RE-MI
 what makes BOTH steps live: beta_cl 0.5135 / beta_ct 0.2735 / beta_cp 0.0937 /
 a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc direct.
 ⭐ CONTROLS (each must FAIL if the chain is inert): std(AU_WT_H_REAL_GAP) = 5.834224e-02,
-  std(AU_WEALTH_GAP) = 2.741793e-02. Both > 0. PASSED.
+  std(AU_WEALTH_GAP) = 2.754441e-02. Both > 0. PASSED.
 ⭐⭐⭐ CONTROL C3, ON THE DATA, AND IT FIRED ON ITS FIRST RUN — the abort is on the record.
   It guards the two seams where production's ln_c_level / ln_ih_level are STATIONARY
   SS=0 objects and the twin's AU_HH_COR / AU_IH are RAW TRENDING levels. Getting it
@@ -147,7 +147,7 @@ a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc dir
   forbids in terms ("the true ln_K_dw is I(1)/trending and must not enter a gap").
                     raw sd    raw drift   det sd    det drift
   log(AU_IH)        0.1921    +0.5597    0.1158    -0.2658
-  log(AU_HH_COR)    0.2682    +0.9092    0.0448    +0.1287
+  log(AU_HH_COR)    0.2682    +0.9092    0.0474    +0.1403
   ⛔⛔ MY FIRST C3 USED THE WRONG CRITERION and it is recorded, not quietly replaced:
   it asserted |slope(raw)| > 10*|slope(de-trended)| — a SLOPE RATIO, a poor proxy for
   stationarity. It aborted the block on AU_IH (ratio 2.1). Right outcome, wrong test.

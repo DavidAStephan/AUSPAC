@@ -141,9 +141,19 @@ elsqmt_raw = dbase.AU_ELS_L.data - dbase.AU_QM_TREND.data;
 port.au_elsqmt_launch = elsqmt_raw(find(isfinite(elsqmt_raw), 1, 'last'));
 assert(isfinite(port.au_elsqmt_launch), 'ROW N1.10: no finite launch value for AU_ELS_L - AU_QM_TREND');
 qrel = dbase.AU_QNM_CYC.data - port.au_ypot_qk*(elsqmt_raw - port.au_elsqmt_launch);
-dbase.AU_HH_YPOT = dseries(exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*qrel) - port.w_nm_g*dbase.AU_G.data, dbase.dates(1), 'AU_HH_YPOT');
+dbase.AU_HH_YPOT = dseries(exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*(exp(qrel) - 1)) - port.w_nm_g*dbase.AU_G.data, dbase.dates(1), 'AU_HH_YPOT');   % ROW NL4-E2d: law = history
 assert(all(dbase.AU_HH_YPOT.data(isfinite(dbase.AU_HH_YPOT.data)) > 0), ...
     'P52: the private potential-income base must be positive everywhere it is defined.');
+% ROW NL4-E2d CONTROL C-D: the exact mining-slice factor against its retired linear law,
+% WHOLE series (isfinite mask -- a superset of rangeOLS, defined below at :300).
+n42d_lin = exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*qrel) - port.w_nm_g*dbase.AU_G.data;   % retired linear law: controls only, never saved
+n42d_ok = isfinite(dbase.AU_HH_YPOT.data) & isfinite(n42d_lin);
+assert(all(isfinite(dbase.AU_HH_YPOT.data(isfinite(qrel)))), 'consumption ROW NL4-E2d C-D: AU_HH_YPOT is not finite wherever the mining-relative factor q is defined');
+assert(all(dbase.AU_HH_YPOT.data(n42d_ok) - n42d_lin(n42d_ok) <= 1e-12), 'consumption ROW NL4-E2d C-D: exact HH_YPOT exceeds its retired linear law -- e^q-1>=q is violated (a sign error)');
+n42d_relwedge = abs(dbase.AU_HH_YPOT.data(n42d_ok) - n42d_lin(n42d_ok)) ./ abs(dbase.AU_HH_YPOT.data(n42d_ok));
+n42d_relmax = max(n42d_relwedge);
+assert(n42d_relmax > 4.104304e-03, 'consumption ROW NL4-E2d C-D arm L: max relative wedge %.4e does not exceed the T0 bar 4.104304e-03 -- the history equals the retired linear law', n42d_relmax);
+fprintf('consumption ROW NL4-E2d CONTROL C-D: max relative wedge %.4e (bar 4.1043e-03), max level wedge %.4e\n', n42d_relmax, max(abs(dbase.AU_HH_YPOT.data(n42d_ok) - n42d_lin(n42d_ok))));
 
 % ---- ⭐⭐ M6 STAGE 7 STEP L2: production's dln_c (au_pac.mod:2353), named rather than inline.
 % ⛔ ABOVE THE dyn_ols CALL (run-rule 11) and BELOW the dbase load that supplies AU_HH_COR
@@ -345,6 +355,24 @@ end
 
 % Target: constant estimated, income elasticity imposed at 1 (in the .mod).
 dbase = dyn_ols(dbase, {'AU_HH_OCOR_TARGET', 'AU_HH_OCOR_L'}, {'AU_HH_OCOR_TARGET'}, {}, {{'au_consumption_tar_const'}}, rangeOLS);
+% ROW NL4-E2d CONTROL C-D (Delta-const): the OLD au_consumption_tar_const, read as a LITERAL
+% from simulation/estimation/consumption/parameter-values.inc AT APPLY TIME by apply_NL4E2d.py
+% (a second estimation to recover it live is not available to that script -- see its report).
+n42d_const_old = -0.532168635487207;
+n42d_const_new = pval('au_consumption_tar_const');
+n42d_dconst = n42d_const_new - n42d_const_old;
+% CONSTRUCTION FIX (register 1.-654, disclosed): the first two pilots compared a DIFFERENCE of constants against an outside
+% computation and missed by 2.5e-5 on sample handling. The control now tests the property DIRECTLY: au_hh_ypot is imposed (=1)
+% and only the constant is estimated, so the OLS constant is EXACTLY mean(y_t - log YPOT_exact(t-1)) over dyn_ols's finite sample.
+assert(ismember('AU_HH_COR_tmp', dbase.name), 'consumption ROW NL4-E2d C-D: the OLS dependent AU_HH_COR_tmp is not in dbase');
+n42d_iS = find(dbase.dates == rangeOLS(1)); n42d_iE = find(dbase.dates == rangeOLS(end));
+n42d_t = ((n42d_iS+1):n42d_iE)';   % dyn_ols drops the first quarter of rangeOLS (measured: this sample reproduces the record's constant to 1e-9)
+n42d_y = dbase.AU_HH_COR_tmp.data(n42d_t); n42d_x = pval('au_hh_ypot')*log(dbase.AU_HH_YPOT.data(n42d_t-1));
+n42d_ok2 = isfinite(n42d_y) & isfinite(n42d_x);
+n42d_chat = mean(n42d_y(n42d_ok2) - n42d_x(n42d_ok2));
+n42d_expect = mean(log(n42d_lin(n42d_t(n42d_ok2)-1)) - log(dbase.AU_HH_YPOT.data(n42d_t(n42d_ok2)-1)));   % the Delta-const disclosure
+assert(abs(n42d_const_new - n42d_chat) < 1e-10, 'consumption ROW NL4-E2d C-D: the estimated constant %.12f is not the OLS on the EXACT history (%.12f)', n42d_const_new, n42d_chat);
+fprintf('consumption ROW NL4-E2d CONTROL C-D (Delta-const): new %.10f - old %.10f = %.8f; expected on the same sample %.8f (T0 printout 0.00312088, a different window)\n', n42d_const_new, n42d_const_old, n42d_dconst, n42d_expect);
 
 % Trend drift/persistence: the ONLY companion equation still estimated — the
 % I(1) trend is a dd-form object with no production counterpart. The gap-state

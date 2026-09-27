@@ -1209,7 +1209,7 @@ au_c_tw_tau = -0.2386634844868736;
 au_c_tw_yh = 1;
 au_c_w = 0.1193317422434368;
 au_chi_csup = 1;
-au_consumption_tar_const = -0.5321686354872071;
+au_consumption_tar_const = -0.5290226003323159;
 au_ecm_pac_consumption = 0.2006;
 au_elsqmt_launch = 8.898917755176896;
 au_hh_cor_pac_L1 = 0.01;
@@ -1221,8 +1221,8 @@ b3_c = 0.0265;
 beta_cl = 0.5134840981707649;
 beta_cp = 0.0937084573942923;
 beta_ct = 0;
-h_pac_consumption_component1_constant = 0.006062569053394576;
-h_pac_consumption_component1_var_AUX_DIFF_10_lag_1 = 0.02190705379797017;
+h_pac_consumption_component1_constant = 0.006004336155316288;
+h_pac_consumption_component1_var_AUX_DIFF_10_lag_1 = 0.02155591652302264;
 h_pac_consumption_component1_var_AU_DPCOM_lag_1 = 0;
 h_pac_consumption_component1_var_AU_G_GAP_lag_1 = 0;
 h_pac_consumption_component1_var_AU_I_GAP_LAG_lag_1 = 0;
@@ -2157,7 +2157,7 @@ model;
 	[blockname='',name='AU_HH_OCOR_L', rename='AU_HH_COR_tmp->AU_HH_OCOR_L']
 	AU_HH_OCOR_L =  res_AU_HH_OCOR+au_consumption_tar_const+au_hh_ypot*log(AU_HH_YPOT(-1));
 	[blockname='',name='AU_HH_YPOT']
-	AU_HH_YPOT =  exp(AU_YSTAR_L)*(1-phi_fo_w_qn_m*(AU_QNM_CYC-au_ypot_qk*(AU_ELS_L-AU_QM_TREND-au_elsqmt_launch)))-w_nm_g*AU_G;
+	AU_HH_YPOT =  exp(AU_YSTAR_L)*(1-phi_fo_w_qn_m*(exp(AU_QNM_CYC-au_ypot_qk*(AU_ELS_L-AU_QM_TREND-au_elsqmt_launch))-1))-w_nm_g*AU_G;
 	[blockname='',name='AU_WB_L']
 	AU_WB_L =  log(AU_HH_DIR)-AU_NSTAR_L-AU_EFF_L-AU_LSUP_L+AU_NSUP_L-au_wb_l_launch;
 	[blockname='',name='AU_HH_TARGET', rename='AU_HH_TARGET_tmp->AU_HH_TARGET']
