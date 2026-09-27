@@ -403,8 +403,15 @@ if strcmp(ctx.kind, 'ds')
 else
     global M_
     ix = find(strcmp(M_.endo_names, name), 1);
-    assert(~isempty(ix), 'dkb_probe: %s not present in M_.endo_names (%s)', name, ctx.label);
-    v = ctx.oo.endo_simul(ix, ctx.mlP+(1:ctx.T)).';
+    if ~isempty(ix)
+        v = ctx.oo.endo_simul(ix, ctx.mlP+(1:ctx.T)).';
+    else
+        % an EXOGENOUS state (e.g. AU_G_GAP is a varexo read by the pe expectation terms): the R0 dseries carries it, the PF
+        % solution carries it in oo.exo_simul (periods x exo, the same period indexing as endo_simul's columns)
+        jx = find(strcmp(M_.exo_names, name), 1);
+        assert(~isempty(jx), 'dkb_probe: %s not present in M_.endo_names or M_.exo_names (%s)', name, ctx.label);
+        v = ctx.oo.exo_simul(ctx.mlP+(1:ctx.T), jx);
+    end
 end
 v = v(:);
 end

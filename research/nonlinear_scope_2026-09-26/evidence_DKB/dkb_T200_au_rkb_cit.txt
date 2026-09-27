@@ -1,0 +1,92 @@
+dkb_probe -- D-KB read-only diagnosis (DESIGN_D-KB.md, model-sha1 491d626c3d1793957fd89de87336d2afd63d48fe, R124, §1.-660)
+run stamp: 2026-09-27 20:03:57 | consumption_joint.mod 491d626c3d17 | DKB_T=200 | DKB_CUT=au_rkb_cit | DKB_REGIMES=R0,HY | report quarters: [100 160 200]
+
+M0 (the MATLAB-free git-log sweep of lr_neutrality_report.txt vintages) is done SEPARATELY, not by this script.
+Controls C0-C5 and the output content list are per DESIGN_D-KB.md "(2) Hypotheses". See the header of this .m file for what each control can/cannot see.
+
+STATIC PARSE ok: joint:2333/:2369/:2219 equation text matches this script's hardcoded decomposition; pe_ibnm_o has 18 h-state terms, pe_ibhat has 18.
+
+R0 C3 (cut takes effect, self-contained): max|RKB_cut-RKB_uncut| over the no-shock reference = 5.379683e-03  CHANGED (cut took effect)
+R0 solved (18 s)
+R0 C0: N/A (only checked on the uncut T=200 run)
+R0 C2 (reference): 100ΔELS@T=1.03871937 vs required@T=1.03871937 (|diff|=7.216e-14, want<1e-6); ΔAU_UBAR_EFF@T=-1.00000000 (want -1); au_binv_scale=1.00000000 (want 1) -> PASS
+
+==== R0 | joint:2333 AU_IB_NM additive-term identity | max|LHS-sum| over Q1..200 = 8.800e-10  PASS <1e-9
+  Q100 | LHS -0.000008 | ecm-term -0.000031 | L1 -0.000003 | L2 -0.000001 | pe_o +0.000000 | gn-corr +0.000000 | hatw.pe_hat +0.000008 | ygap -0.000001 | kacc.Qgap +0.000020 | res 0 | sum -0.000008
+  Q160 | LHS -0.000001 | ecm-term -0.000010 | L1 -0.000000 | L2 -0.000000 | pe_o +0.000000 | gn-corr +0.000000 | hatw.pe_hat +0.000008 | ygap -0.000000 | kacc.Qgap +0.000001 | res 0 | sum -0.000001
+  Q200 | LHS -0.000000 | ecm-term -0.000007 | L1 -0.000000 | L2 -0.000000 | pe_o +0.000000 | gn-corr +0.000000 | hatw.pe_hat +0.000008 | ygap +0.000000 | kacc.Qgap -0.000002 | res 0 | sum -0.000000
+
+==== R0 | joint:2369 AU_RKB_GAP six-leg identity | max|Δ-sum| over Q1..200 = 8.674e-17  PASS <1e-9
+  Q100 | dRKB -0.000007 | i10y +0.000000 (share  -0.18%) | ar -0.000002 | fisher +0.000001 | rpk -0.000007 | cgk +0.000002 | cit -0.000000 | sum -0.000007
+  Q160 | dRKB -0.000008 | i10y +0.000000 (share  -0.37%) | ar -0.000003 | fisher -0.000001 | rpk -0.000003 | cgk -0.000002 | cit -0.000000 | sum -0.000008
+  Q200 | dRKB -0.000004 | i10y +0.000000 (share  -0.39%) | ar -0.000001 | fisher -0.000000 | rpk -0.000001 | cgk -0.000001 | cit -0.000000 | sum -0.000004
+
+==== R0 | pe_ibnm_o by-state identity max|err| = 2.602e-17 PASS | pe_ibhat by-state identity max|err| = 8.403e-19 PASS
+  Q100 pe_ibnm_o=+0.000000 (top5 by |.|@T): AUX_DIFF_10=+0.000000 AU_RKB_GAP=-0.000000 AU_IB_NM_HAT=+0.000000 AU_YHAT_NM=+0.000000 AU_I_GAP=-0.000000
+  Q100 pe_ibhat =+0.000008 (top5 by |.|@T): AU_I_GAP=+0.000007 AU_U_GAP=+0.000001 AU_IB_NM_HAT=+0.000000 AU_YHAT_NM=+0.000000 AU_YHAT_DW_GAP=-0.000000
+  Q160 pe_ibnm_o=+0.000000 (top5 by |.|@T): AUX_DIFF_10=+0.000000 AU_RKB_GAP=-0.000000 AU_IB_NM_HAT=+0.000000 AU_YHAT_NM=+0.000000 AU_I_GAP=-0.000000
+  Q160 pe_ibhat =+0.000008 (top5 by |.|@T): AU_I_GAP=+0.000007 AU_U_GAP=+0.000001 AU_IB_NM_HAT=+0.000000 AU_YHAT_NM=+0.000000 AU_YHAT_DW_GAP=+0.000000
+  Q200 pe_ibnm_o=+0.000000 (top5 by |.|@T): AUX_DIFF_10=+0.000000 AU_RKB_GAP=-0.000000 AU_IB_NM_HAT=+0.000000 AU_YHAT_NM=+0.000000 AU_I_GAP=-0.000000
+  Q200 pe_ibhat =+0.000008 (top5 by |.|@T): AU_I_GAP=+0.000007 AU_U_GAP=+0.000001 AU_IB_NM_HAT=+0.000000 AU_YHAT_NM=+0.000000 AU_YHAT_DW_GAP=+0.000000
+
+==== R0 | Taylor-implied long-run gap (φπΔPI+φuΔU)/(1-ρ) vs measured Δ AU_I_GAP
+  Q100 | taylor_lr -0.000879 | measured dI_GAP -0.000959 | dPI_GAP +0.000008 | dU_GAP +0.001519
+  Q160 | taylor_lr -0.000958 | measured dI_GAP -0.000948 | dPI_GAP +0.000002 | dU_GAP +0.001646
+  Q200 | taylor_lr -0.000997 | measured dI_GAP -0.000977 | dPI_GAP +0.000001 | dU_GAP +0.001711
+
+==== R0 | top-line levels (%) and the required value
+  Q100 | 100.Δlog KB_NM +1.000542 | 100.Δlog IB_NM +1.070809 | 100.ΔELS +1.038719 | required +1.038719 | excess-over-required(KB) -0.038177
+  Q160 | 100.Δlog KB_NM +1.037458 | 100.Δlog IB_NM +1.048950 | 100.ΔELS +1.038719 | required +1.038719 | excess-over-required(KB) -0.001262
+  Q200 | 100.Δlog KB_NM +1.042462 | 100.Δlog IB_NM +1.045859 | 100.ΔELS +1.038719 | required +1.038719 | excess-over-required(KB) +0.003743
+
+==== R0 | wedges of the (x-ΔELS) long-run fixed-point identity (x=Δlog IB_NM; ecm=0.096 kacc=0.05 scale=1)
+  Q100 | x-ΔELS +0.000321 | W_scale +0.000000 | W_RKB +0.000002 | W_PE +0.000057 | W_stock +0.000241 | W_dyn +0.000021
+  Q160 | x-ΔELS +0.000102 | W_scale +0.000000 | W_RKB +0.000002 | W_PE +0.000056 | W_stock +0.000039 | W_dyn +0.000005
+  Q200 | x-ΔELS +0.000071 | W_scale +0.000000 | W_RKB +0.000001 | W_PE +0.000057 | W_stock +0.000012 | W_dyn +0.000002
+HY MODEL BUILT HERE: mode=hybrid fin.on=1
+HY UNCUT NO-SHOCK REFERENCE at T=200: ok 1 relres 5.760e-14 : true
+HY CUT NO-SHOCK REFERENCE at T=200: ok 1 relres 8.242e-14 : true
+HY C3 (cut takes effect, self-contained): max|RKB_cut-RKB_uncut| over the no-shock reference = 4.627777e-03  CHANGED (cut took effect)
+HY eps_ustar_A arm SOLVED via pf_solve_pereq(seeded) relres 6.17e-14 (156 s)
+HY C0: N/A (only checked on the uncut T=200 run)
+HY C2 (reference): 100ΔELS@T=1.03871937 vs required@T=1.03871937 (|diff|=7.216e-14, want<1e-6); ΔAU_UBAR_EFF@T=-1.00000000 (want -1); au_binv_scale=1.00000000 (want 1) -> PASS
+
+==== HY | joint:2333 AU_IB_NM additive-term identity | max|LHS-sum| over Q1..200 = 1.712e-15  PASS <1e-9
+  Q100 | LHS -0.000011 | ecm-term -0.000033 | L1 -0.000004 | L2 -0.000001 | pe_o +0.000000 | gn-corr +0.000000 | hatw.pe_hat +0.000019 | ygap -0.000001 | kacc.Qgap +0.000009 | res 0 | sum -0.000011
+  Q160 | LHS -0.000001 | ecm-term -0.000014 | L1 -0.000000 | L2 -0.000000 | pe_o +0.000000 | gn-corr +0.000000 | hatw.pe_hat +0.000015 | ygap +0.000000 | kacc.Qgap -0.000002 | res 0 | sum -0.000001
+  Q200 | LHS -0.000000 | ecm-term -0.000012 | L1 -0.000000 | L2 -0.000000 | pe_o +0.000000 | gn-corr +0.000000 | hatw.pe_hat +0.000013 | ygap +0.000001 | kacc.Qgap -0.000002 | res 0 | sum -0.000000
+
+==== HY | joint:2369 AU_RKB_GAP six-leg identity | max|Δ-sum| over Q1..200 = 1.076e-16  PASS <1e-9
+  Q100 | dRKB -0.001044 | i10y -0.000702 (share +67.26%) | ar -0.000333 | fisher -0.000002 | rpk -0.000005 | cgk -0.000002 | cit -0.000000 | sum -0.001044
+  Q160 | dRKB -0.000852 | i10y -0.000577 (share +67.76%) | ar -0.000271 | fisher -0.000001 | rpk -0.000001 | cgk -0.000002 | cit -0.000000 | sum -0.000852
+  Q200 | dRKB -0.000811 | i10y -0.000542 (share +66.81%) | ar -0.000257 | fisher -0.000003 | rpk +0.000007 | cgk -0.000016 | cit -0.000000 | sum -0.000811
+
+==== HY | pe_ibnm_o by-state identity max|err| = 1.084e-19 PASS | pe_ibhat by-state identity max|err| = 1.071e-18 PASS
+  Q100 pe_ibnm_o=+0.000000 (top5 by |.|@T): AUX_DIFF_10=+0.000000 AU_RKB_GAP=-0.000000 AU_IB_NM_HAT=+0.000000 AU_YHAT_NM=+0.000000 AU_I_GAP=-0.000000
+  Q100 pe_ibhat =+0.000019 (top5 by |.|@T): AU_I_GAP=+0.000009 AU_IB_NM_HAT=+0.000006 AU_RKB_GAP=+0.000003 AU_U_GAP=+0.000001 AU_YHAT_NM=+0.000000
+  Q160 pe_ibnm_o=+0.000000 (top5 by |.|@T): AUX_DIFF_10=+0.000000 AU_RKB_GAP=-0.000000 AU_IB_NM_HAT=+0.000000 AU_YHAT_NM=+0.000000 AU_I_GAP=-0.000000
+  Q160 pe_ibhat =+0.000015 (top5 by |.|@T): AU_I_GAP=+0.000007 AU_IB_NM_HAT=+0.000004 AU_RKB_GAP=+0.000002 AU_U_GAP=+0.000001 AU_YHAT_NM=+0.000000
+  Q200 pe_ibnm_o=+0.000000 (top5 by |.|@T): AUX_DIFF_10=+0.000000 AU_RKB_GAP=-0.000000 AU_IB_NM_HAT=+0.000000 AU_YHAT_NM=+0.000000 AU_I_GAP=-0.000000
+  Q200 pe_ibhat =+0.000013 (top5 by |.|@T): AU_I_GAP=+0.000006 AU_IB_NM_HAT=+0.000004 AU_RKB_GAP=+0.000002 AU_U_GAP=+0.000001 AU_YHAT_NM=+0.000000
+
+==== HY | Taylor-implied long-run gap (φπΔPI+φuΔU)/(1-ρ) vs measured Δ AU_I_GAP
+  Q100 | taylor_lr -0.001021 | measured dI_GAP -0.001269 | dPI_GAP +0.000002 | dU_GAP +0.001755
+  Q160 | taylor_lr -0.000915 | measured dI_GAP -0.000957 | dPI_GAP +0.000002 | dU_GAP +0.001572
+  Q200 | taylor_lr -0.000732 | measured dI_GAP -0.000867 | dPI_GAP +0.000030 | dU_GAP +0.001295
+
+==== HY | top-line levels (%) and the required value
+  Q100 | 100.Δlog KB_NM +1.056015 | 100.Δlog IB_NM +1.094849 | 100.ΔELS +1.038719 | required +1.038719 | excess-over-required(KB) +0.017296
+  Q160 | 100.Δlog KB_NM +1.070431 | 100.Δlog IB_NM +1.071572 | 100.ΔELS +1.038719 | required +1.038719 | excess-over-required(KB) +0.031711
+  Q200 | 100.Δlog KB_NM +1.069901 | 100.Δlog IB_NM +1.068576 | 100.ΔELS +1.038719 | required +1.038719 | excess-over-required(KB) +0.031182
+
+==== HY | wedges of the (x-ΔELS) long-run fixed-point identity (x=Δlog IB_NM; ecm=0.096 kacc=0.05 scale=1)
+  Q100 | x-ΔELS +0.000561 | W_scale +0.000000 | W_RKB +0.000268 | W_PE +0.000129 | W_stock +0.000133 | W_dyn +0.000032
+  Q160 | x-ΔELS +0.000329 | W_scale +0.000000 | W_RKB +0.000219 | W_PE +0.000100 | W_stock +0.000004 | W_dyn +0.000006
+  Q200 | x-ΔELS +0.000299 | W_scale +0.000000 | W_RKB +0.000208 | W_PE +0.000092 | W_stock -0.000005 | W_dyn +0.000003
+
+================================================================================
+C4/C5 (cross-run; diff this file against another dkb_T200_<other-cut>.txt -- see header for exact bars):
+  R0 100*Δlog KB_NM@T = +1.042462
+  HY 100*Δlog KB_NM@T = +1.069901
+
+DKB PROBE: DONE (regimes=R0,HY, T=200, cut=au_rkb_cit) in 156 s
