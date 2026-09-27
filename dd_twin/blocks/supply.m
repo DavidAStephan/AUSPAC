@@ -649,6 +649,74 @@ for b8c = {{'AU_KDW_L', dbase.AU_KDW_L.data}, {'AU_DLN_YSTAR_DW_REP', dbase.AU_D
         'supply STAGE 8b (C4): %s has no variation (std %.3e); the object is dead', b8nm, std(b8v));
 end
 
+% ================================================================================================
+% ⭐⭐⭐ ROW NL4-E3 (R101(d)/R114): LAUNCH REAL EXPENDITURE SHARES for AU_YHAT_DOM/AU_YHAT_NM.
+% e3 = ydom_launch_shares.m (dd_twin root, on the pilot path). Sets the 8 au_ldsh_* placeholders
+% supply.mod declares (E2/E3), each asserted to land to 1e-15. CONTROL C-E3 (whole series) follows.
+% ================================================================================================
+e3 = ydom_launch_shares(struct('HH_COR', dbase.AU_HH_COR.data, 'IB', dbase.AU_IB.data, ...
+    'IH', dbase.AU_IH.data, 'G', dbase.AU_G.data, 'IG', dbase.AU_IG.data, 'X', dbase.AU_X.data, ...
+    'M', dbase.AU_M.data, 'IB_M', dbase.AU_IB_M.data, 'YER', dbase.AU_YER.data));
+e3names = {'au_ldsh_c','au_ldsh_ibt','au_ldsh_ih','au_ldsh_gc','au_ldsh_gi','au_ldsh_x','au_ldsh_m','au_ldsh_ibm'};
+e3vals  = [e3.c, e3.ibt, e3.ih, e3.gc, e3.gi, e3.x, e3.m, e3.ibm];
+for e3i = 1:numel(e3names)
+    set_param_value(e3names{e3i}, e3vals(e3i));
+    assert(abs(pval(e3names{e3i}) - e3vals(e3i)) < 1e-15, 'supply ROW NL4-E3: %s did not land', e3names{e3i});
+end
+e3sumsigned = e3.c + e3.ibt + e3.ih + (1 - pval('au_w_nm_g'))*e3.gc + e3.gi + e3.x - e3.m;   % DERIVED, printed AFTER the set (Check V)
+e3sumprod   = pval('au_w_c') + pval('au_w_ib') + pval('au_w_ih') + (1 - pval('au_w_nm_g'))*pval('au_w_gc') + pval('au_w_gi') + pval('au_w_x') - pval('au_w_m');
+fprintf('supply ROW NL4-E3: launch shares at %s: c=%.6f ibt=%.6f ih=%.6f gc=%.6f gi=%.6f x=%.6f m=%.6f ibm=%.6f; market-slice signed sum %.6f (production %.6f)\n', ...
+    char(dbase.dates(e3.k)), e3.c, e3.ibt, e3.ih, e3.gc, e3.gi, e3.x, e3.m, e3.ibm, e3sumsigned, e3sumprod);
+
+% ⭐⭐⭐ CONTROL C-E3 (whole series): law_A (production au_w_*) vs law_B (launch au_ldsh_*),
+% independently reconstructed from the SAME raw dbase histories the compiled equation reads --
+% never merely re-reading dbase.AU_YHAT_NM back at itself.
+e3gQ   = dbase.AU_G_QNM.data / 100;
+e3dg   = @(x) [NaN; diff(log(x))];
+e3dC   = dbase.AU_DLN_C.data - e3gQ;
+e3dIB  = e3dg(dbase.AU_IB.data)   - e3gQ;
+e3dIH  = e3dg(dbase.AU_IH.data)   - e3gQ;
+e3dG   = e3dg(dbase.AU_G.data)    - e3gQ;
+e3dIG  = e3dg(dbase.AU_IG.data)   - e3gQ;
+e3dX   = e3dg(dbase.AU_X.data)    - e3gQ;
+e3dM   = e3dg(dbase.AU_M.data)    - e3gQ;
+e3dIBM = e3dg(dbase.AU_IB_M.data);
+e3dIV  = [NaN; diff(dbase.AU_IV_GAP.data)] + [NaN; diff(dbase.AU_IV_AG.data)] + [NaN; diff(dbase.AU_IV_M.data)];
+% verifier STOP 2: the HISTORY law (build_dbase.m) fin()s every leg (missing -> 0; e.g. AU_IB_M ends 2025Q4 while the
+% panel runs to 2026Q1), so the control applies the SAME convention -- never a looser mask.
+e3fin = @(x) fillmissing(x, 'constant', 0);
+e3dC = e3fin(e3dC); e3dIB = e3fin(e3dIB); e3dIH = e3fin(e3dIH); e3dG = e3fin(e3dG); e3dIG = e3fin(e3dIG);
+e3dX = e3fin(e3dX); e3dM = e3fin(e3dM); e3dIBM = e3fin(e3dIBM); e3dIV = e3fin(e3dIV);
+e3epsQ = dbase.AU_EPS_Q.data;
+e3k0 = find(isfinite(dbase.AU_YHAT_NM.data), 1); e3k1 = find(isfinite(dbase.AU_YHAT_NM.data), 1, 'last');
+assert(all(isfinite(dbase.AU_YHAT_NM.data(e3k0:e3k1))), 'supply ROW NL4-E3 C-E3: AU_YHAT_NM has an interior NaN between k0 and k1');
+e3seed = dbase.AU_YHAT_NM.data(e3k0); e3rho = pval('au_rho_ynm'); e3n = dbase.nobs;
+YNM_A = e3c3_recon(e3dC, e3dIB, e3dIH, e3dG, e3dIG, e3dX, e3dM, e3dIV, e3dIBM, e3epsQ, ...
+    pval('au_w_c'), pval('au_w_ib'), pval('au_w_ih'), pval('au_w_gc'), pval('au_w_gi'), pval('au_w_x'), pval('au_w_m'), ...
+    pval('au_w_nm_g'), pval('au_w_ib')*pval('au_w_ib_m'), e3rho, e3k0, e3k1, e3seed, e3n);
+YNM_B = e3c3_recon(e3dC, e3dIB, e3dIH, e3dG, e3dIG, e3dX, e3dM, e3dIV, e3dIBM, e3epsQ, ...
+    pval('au_ldsh_c'), pval('au_ldsh_ibt'), pval('au_ldsh_ih'), pval('au_ldsh_gc'), pval('au_ldsh_gi'), ...
+    pval('au_ldsh_x'), pval('au_ldsh_m'), pval('au_w_nm_g'), pval('au_ldsh_ibm'), e3rho, e3k0, e3k1, e3seed, e3n);
+YNM_ID = e3c3_recon(e3dC, e3dIB, e3dIH, e3dG, e3dIG, e3dX, e3dM, e3dIV, e3dIBM, e3epsQ, ...
+    pval('au_w_c'), pval('au_w_ib'), pval('au_w_ih'), pval('au_w_gc'), pval('au_w_gi'), pval('au_w_x'), pval('au_w_m'), ...
+    pval('au_w_nm_g'), pval('au_w_ib')*pval('au_w_ib_m'), e3rho, e3k0, e3k1, e3seed, e3n);
+assert(isequal(isnan(YNM_B), isnan(dbase.AU_YHAT_NM.data)), ...
+    'supply ROW NL4-E3 C-E3 (i): law_B NaN mask != dbase.AU_YHAT_NM''s');
+e3resid = max(abs(YNM_B(e3k0:e3k1) - dbase.AU_YHAT_NM.data(e3k0:e3k1)));
+assert(e3resid <= 1e-12, 'supply ROW NL4-E3 C-E3 (i): |law_B - dbase.AU_YHAT_NM| = %.3e > 1e-12', e3resid);
+e3armL = max(abs(YNM_A(e3k0:e3k1) - YNM_B(e3k0:e3k1)));
+assert(e3armL >= 1.469823e-04, ['supply ROW NL4-E3 C-E3 arm L: max|law_A - law_B| = %.3e < the T0 bar ' ...
+    '1.469823e-04 -- the placeholders may have survived'], e3armL);
+e3kid = max(abs(YNM_ID(e3k0:e3k1) - YNM_A(e3k0:e3k1)));
+assert(e3kid < 1e-15, 'supply ROW NL4-E3 C-E3 K-ID: shares := production weights does not reproduce law_A (%.3e)', e3kid);
+fprintf(['supply ROW NL4-E3 CONTROL C-E3: (i) law_B==dbase.AU_YHAT_NM to %.3e (<=1e-12); ' ...
+    '(ii) arm L max|law_A-law_B|=%.6e (>= bar 1.469823e-04); (iii) K-ID %.3e (<1e-15)\n'], e3resid, e3armL, e3kid);
+fprintf(fid, '\nROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to %.3e; arm L max|law_A-law_B|=%.6e (bar 1.469823e-04); K-ID %.3e\n', ...
+    e3resid, e3armL, e3kid);
+for e3i = 1:numel(e3names)   % ROW NL4-E3r TAGS (register 1.-664): Check V provenance tags for the 8 launch shares
+    fprintf(fid, '  %-24s = %+.10f   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)\n', e3names{e3i}, pval(e3names{e3i}));
+end
+
 % ⭐⭐⭐ CONTROL 8b-C3 -- AU_Q_DIV_L MUST NOT HAVE SILENTLY BECOME AU_YHAT_DOM. Production's
 % ln_Q_div carries government consumption at the FULL w_gc; yhat_dom carries it at the MARKET-INPUT
 % SLICE (1 - w_nm_g)*w_gc. Writing this row as `AU_YHAT_DOM + drift` is the shortcut the equation
@@ -1380,4 +1448,17 @@ global M_
 ix = find(strcmp(M_.param_names, nm), 1);
 assert(~isempty(ix), 'supply: parameter %s not declared in supply.mod', nm);
 M_.params(ix) = v;
+end
+
+function YNM = e3c3_recon(dC, dIB, dIH, dG, dIG, dX, dM, dIVsum, ibmdiff, epsQ, ...
+    wc, wib, wih, wgc, wgi, wx, wm, wnmg, wibm, rho, k0, k1, seed, n)
+% ROW NL4-E3 CONTROL C-E3: ONE YHAT_NM reconstruction, parameterised on the weight set
+% (production au_w_* or launch au_ldsh_*), so law_A/law_B/K-ID share ONE algorithm -- a
+% divergence between the two call sites can only be a WEIGHT-VALUE bug, never an ALGEBRA bug.
+YDOM = wc*dC + wib*dIB + wih*dIH + (1 - wnmg)*wgc*dG + wgi*dIG + wx*dX - wm*dM + dIVsum;
+YNM = nan(n, 1);
+YNM(k0) = seed;
+for t = k0+1:k1
+    YNM(t) = rho*YNM(t-1) + (YDOM(t) - wibm*ibmdiff(t) + epsQ(t));
+end
 end

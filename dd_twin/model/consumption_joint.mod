@@ -608,6 +608,14 @@ parameters
 	au_lambda_ppp
 	au_lambda_q_us
 	au_lambda_yed
+	au_ldsh_c
+	au_ldsh_gc
+	au_ldsh_gi
+	au_ldsh_ibm
+	au_ldsh_ibt
+	au_ldsh_ih
+	au_ldsh_m
+	au_ldsh_x
 	au_lfpstar_rho
 	au_lh_anchor
 	au_m_abs
@@ -1480,7 +1488,7 @@ au_ih_hat_pi = 0.003132;
 au_ih_hat_rho = 0.699;
 au_ih_hat_w = 1;
 au_ih_hat_y = 0.301;
-au_ih_pac_L1 = 0.5680229057161428;
+au_ih_pac_L1 = 0.5690978959103199;
 au_ih_ph = 0.043390402075227;
 au_ih_pnew = 0.1735616083009079;
 au_ih_pop = 1;
@@ -1501,8 +1509,8 @@ bc_w_qn_dw = 0.09279999999999999;
 bc_w_qn_m = 0.118;
 bc_w_qn_nm = 0.583;
 bc_w_qn_nmk = 0.1849;
-h_pac_ih_component1_constant = 0.002966637700516511;
-h_pac_ih_component1_var_AUX_DIFF_10_lag_1 = 0.05959806080988121;
+h_pac_ih_component1_constant = 0.002959020959374618;
+h_pac_ih_component1_var_AUX_DIFF_10_lag_1 = 0.05959777421917117;
 h_pac_ih_component1_var_AU_DPCOM_lag_1 = 0;
 h_pac_ih_component1_var_AU_G_GAP_lag_1 = 0;
 h_pac_ih_component1_var_AU_HD_GAP_lag_1 = 0;
@@ -1520,41 +1528,41 @@ h_pac_ih_component1_var_AU_YHAT_DW_GAP_lag_1 = 0;
 h_pac_ih_component1_var_AU_YHAT_NMK_GAP_lag_1 = 0;
 h_pac_ih_component1_var_AU_YHAT_NM_lag_1 = 0;
 h_pac_ih_component1_var_AU_YHAT_US_lag_1 = 0;
-h_pac_ih_component2_constant = -1.266350176482771e-05;
+h_pac_ih_component2_constant = -1.270732980681193e-05;
 h_pac_ih_component2_var_AUX_DIFF_10_lag_1 = 0;
-h_pac_ih_component2_var_AU_DPCOM_lag_1 = 0.0003209625912083121;
-h_pac_ih_component2_var_AU_G_GAP_lag_1 = -0.0005292415462818599;
+h_pac_ih_component2_var_AU_DPCOM_lag_1 = 0.0003205552831613851;
+h_pac_ih_component2_var_AU_G_GAP_lag_1 = -0.000536698325637386;
 h_pac_ih_component2_var_AU_HD_GAP_lag_1 = 0;
-h_pac_ih_component2_var_AU_IH_HAT_lag_1 = 0.360907563990663;
+h_pac_ih_component2_var_AU_IH_HAT_lag_1 = 0.3610423997969455;
 h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1 = 0;
-h_pac_ih_component2_var_AU_I_GAP_lag_1 = -0.002911978683780458;
-h_pac_ih_component2_var_AU_PIBAR_lag_1 = 4.865747014497283e-06;
-h_pac_ih_component2_var_AU_PI_GAP_lag_1 = 0.002009043400034926;
-h_pac_ih_component2_var_AU_PI_M_lag_1 = 1.539585580922705e-05;
-h_pac_ih_component2_var_AU_QM_GAP_lag_1 = 0.02416633063978673;
-h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1 = 4.123166612664182e-06;
-h_pac_ih_component2_var_AU_S_GAP_lag_1 = -1.232530997162914e-06;
-h_pac_ih_component2_var_AU_U_GAP_lag_1 = -8.23127265363761e-05;
-h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1 = 0.01711412574796681;
-h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1 = 0.03339283969382277;
-h_pac_ih_component2_var_AU_YHAT_NM_lag_1 = 0.1261248186251493;
-h_pac_ih_component2_var_AU_YHAT_US_lag_1 = -1.8324620788013e-06;
-pac_ih_component1_pac_growth_neutrality_correction = -0.02412242174914425;
+h_pac_ih_component2_var_AU_I_GAP_lag_1 = -0.002909071290054493;
+h_pac_ih_component2_var_AU_PIBAR_lag_1 = 4.941256845723357e-06;
+h_pac_ih_component2_var_AU_PI_GAP_lag_1 = 0.002009645580390135;
+h_pac_ih_component2_var_AU_PI_M_lag_1 = 1.539047084517572e-05;
+h_pac_ih_component2_var_AU_QM_GAP_lag_1 = 0.0241701163042434;
+h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1 = 4.144294922094268e-06;
+h_pac_ih_component2_var_AU_S_GAP_lag_1 = -1.244171540403486e-06;
+h_pac_ih_component2_var_AU_U_GAP_lag_1 = -8.271667628616053e-05;
+h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1 = 0.0171026560669877;
+h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1 = 0.0334066232558677;
+h_pac_ih_component2_var_AU_YHAT_NM_lag_1 = 0.1261359728575709;
+h_pac_ih_component2_var_AU_YHAT_US_lag_1 = -1.904806081673763e-06;
+pac_ih_component1_pac_growth_neutrality_correction = -0.02417912138593481;
 au_ecm_pac_n = 0.5034;
 au_emp_scale = 1;
 au_emp_tar_const = 0.004558278480555189;
 au_n_dpop_rho = 0.5579;
-au_n_dy = 0.6027454056841083;
+au_n_dy = 0.5989089531879003;
 au_n_hat_pop = 1;
 au_n_hat_rho = 0.743;
 au_n_hat_w = 1;
 au_n_hat_y = 0.257;
-au_n_pac_L1 = 0.5369684881883026;
+au_n_pac_L1 = 0.5537593061133509;
 au_n_pac_L2 = -0.0048;
 au_n_pac_L3 = 0.0201;
 au_n_ygap_sr = -0.03962264150943396;
-h_pac_n_component1_constant = 0.002049631869393444;
-h_pac_n_component1_var_AUX_DIFF_10_lag_1 = -0.006946648750908387;
+h_pac_n_component1_constant = 0.001983627125183701;
+h_pac_n_component1_var_AUX_DIFF_10_lag_1 = -0.006946606790241686;
 h_pac_n_component1_var_AU_DPCOM_lag_1 = 0;
 h_pac_n_component1_var_AU_DPOP_BAR_lag_1 = 0;
 h_pac_n_component1_var_AU_G_GAP_lag_1 = 0;
@@ -1572,26 +1580,26 @@ h_pac_n_component1_var_AU_YHAT_DW_GAP_lag_1 = 0;
 h_pac_n_component1_var_AU_YHAT_NMK_GAP_lag_1 = 0;
 h_pac_n_component1_var_AU_YHAT_NM_lag_1 = 0;
 h_pac_n_component1_var_AU_YHAT_US_lag_1 = 0;
-h_pac_n_component2_constant = -3.609078874389644e-06;
+h_pac_n_component2_constant = -3.75465513658018e-06;
 h_pac_n_component2_var_AUX_DIFF_10_lag_1 = 0;
-h_pac_n_component2_var_AU_DPCOM_lag_1 = -0.0001390201011501255;
-h_pac_n_component2_var_AU_DPOP_BAR_lag_1 = 0.6281151358807765;
-h_pac_n_component2_var_AU_G_GAP_lag_1 = -5.388119618869462e-05;
+h_pac_n_component2_var_AU_DPCOM_lag_1 = -0.000150160688842792;
+h_pac_n_component2_var_AU_DPOP_BAR_lag_1 = 0.6306867715774164;
+h_pac_n_component2_var_AU_G_GAP_lag_1 = -0.0002019677975575083;
 h_pac_n_component2_var_AU_I_GAP_LAG_lag_1 = 0;
-h_pac_n_component2_var_AU_I_GAP_lag_1 = 0.0001421488884664886;
-h_pac_n_component2_var_AU_N_HAT_lag_1 = 0.3534280076707965;
-h_pac_n_component2_var_AU_PIBAR_lag_1 = 1.011415067383908e-05;
-h_pac_n_component2_var_AU_PI_GAP_lag_1 = 0.0002312433928327929;
-h_pac_n_component2_var_AU_PI_M_lag_1 = -4.33962447481564e-06;
-h_pac_n_component2_var_AU_QM_GAP_lag_1 = -0.0002415244663415704;
-h_pac_n_component2_var_AU_S_GAP_LAG_lag_1 = 3.402765241173385e-06;
-h_pac_n_component2_var_AU_S_GAP_lag_1 = -3.034866082475484e-06;
-h_pac_n_component2_var_AU_U_GAP_lag_1 = -2.846368368884102e-05;
-h_pac_n_component2_var_AU_YHAT_DW_GAP_lag_1 = -0.0002509359158359245;
-h_pac_n_component2_var_AU_YHAT_NMK_GAP_lag_1 = -0.0001994643410202294;
-h_pac_n_component2_var_AU_YHAT_NM_lag_1 = 0.1633406762249152;
-h_pac_n_component2_var_AU_YHAT_US_lag_1 = -1.326759934440587e-06;
-pac_n_component1_pac_growth_neutrality_correction = -0.02183471728609043;
+h_pac_n_component2_var_AU_I_GAP_lag_1 = 0.0001698834325595289;
+h_pac_n_component2_var_AU_N_HAT_lag_1 = 0.3554167529734054;
+h_pac_n_component2_var_AU_PIBAR_lag_1 = 1.071710346352119e-05;
+h_pac_n_component2_var_AU_PI_GAP_lag_1 = 0.000225188958717541;
+h_pac_n_component2_var_AU_PI_M_lag_1 = -4.70965524499291e-06;
+h_pac_n_component2_var_AU_QM_GAP_lag_1 = -0.0002591464966159039;
+h_pac_n_component2_var_AU_S_GAP_LAG_lag_1 = 3.623811883986148e-06;
+h_pac_n_component2_var_AU_S_GAP_lag_1 = -3.252268910073916e-06;
+h_pac_n_component2_var_AU_U_GAP_lag_1 = -2.956824247985175e-05;
+h_pac_n_component2_var_AU_YHAT_DW_GAP_lag_1 = -0.000265698124792876;
+h_pac_n_component2_var_AU_YHAT_NMK_GAP_lag_1 = -0.0002170522202701931;
+h_pac_n_component2_var_AU_YHAT_NM_lag_1 = 0.1634834686349411;
+h_pac_n_component2_var_AU_YHAT_US_lag_1 = -1.555496631709603e-06;
+pac_n_component1_pac_growth_neutrality_correction = -0.02278761929936679;
 au_alpha_pg = 0.54;
 au_alpha_pib = 0;
 au_alpha_pih = 0.256;
@@ -1709,13 +1717,13 @@ h_pac_pq_component2_var_AU_YHAT_NM_lag_1 = 0.0788148019497619;
 h_pac_pq_component2_var_AU_YHAT_US_lag_1 = 2.084426322356515e-05;
 pac_pq_component1_pac_growth_neutrality_correction = 0.01160304415546853;
 au_ecm_pac_w = 0.055;
-au_w_anchor = 0.4807747024568296;
+au_w_anchor = 0.4818594242177809;
 au_w_hom = 1;
 au_w_kappa = 289.8781;
 au_w_o_ar_L1 = 0.2295154100274323;
 au_w_o_drift = 0.006627742849975918;
-au_w_pac_L1 = 0.5192252975431704;
-au_w_prod_sr = 0.4807747024568296;
+au_w_pac_L1 = 0.5181405757822191;
+au_w_prod_sr = 0.4818594242177809;
 au_w_prod_tr = 1;
 au_w_rw_gap = 0.03;
 au_wage_mspill = 0.007816;
@@ -1884,6 +1892,14 @@ au_kappa_qh = 1;
 au_kappa_xq = 0.24;
 au_lambda_h = 0.1;
 au_lambda_iv = 0.2553;
+au_ldsh_c = 0.5129091797170484;
+au_ldsh_gc = 0.2299604778392055;
+au_ldsh_gi = 0.03820091320253415;
+au_ldsh_ibm = 0.02784159293182967;
+au_ldsh_ibt = 0.1481710907568861;
+au_ldsh_ih = 0.05328647731185909;
+au_ldsh_m = 0.2370090527793026;
+au_ldsh_x = 0.2501379601493283;
 au_lfpstar_rho = 0.97;
 au_m_cnr = 0.583593099397;
 au_m_crent = 0.1438065284668316;
@@ -3065,10 +3081,10 @@ model;
 	AU_IV_L =  AU_IV_GAP*exp(AU_YSTAR_L)+AU_BUF_M;
 
 	[blockname='',name='AU_YHAT_DOM']
-	AU_YHAT_DOM =  AU_IV_M-AU_IV_M(-1)+AU_IV_AG-AU_IV_AG(-1)+AU_IV_GAP-AU_IV_GAP(-1)+au_w_c*(AU_DLN_C-AU_G_QNM/100)+au_w_ib*(diff(log(AU_IB))-AU_G_QNM/100)+au_w_ih*(diff(log(AU_IH))-AU_G_QNM/100)+(diff(log(AU_G))-AU_G_QNM/100)*au_w_gc*(1-au_w_nm_g)+au_w_gi*(diff(log(AU_IG))-AU_G_QNM/100)+au_w_x*(diff(log(AU_X))-AU_G_QNM/100)-au_w_m*(diff(log(AU_M))-AU_G_QNM/100);
+	AU_YHAT_DOM =  AU_IV_M-AU_IV_M(-1)+AU_IV_AG-AU_IV_AG(-1)+AU_IV_GAP-AU_IV_GAP(-1)+(AU_DLN_C-AU_G_QNM/100)*au_ldsh_c+(diff(log(AU_IB))-AU_G_QNM/100)*au_ldsh_ibt+(diff(log(AU_IH))-AU_G_QNM/100)*au_ldsh_ih+(diff(log(AU_G))-AU_G_QNM/100)*(1-au_w_nm_g)*au_ldsh_gc+(diff(log(AU_IG))-AU_G_QNM/100)*au_ldsh_gi+(diff(log(AU_X))-AU_G_QNM/100)*au_ldsh_x-(diff(log(AU_M))-AU_G_QNM/100)*au_ldsh_m;
 
 	[blockname='',name='AU_YHAT_NM']
-	AU_YHAT_NM =  au_rho_ynm*AU_YHAT_NM(-1)+AU_EPS_Q+AU_YHAT_DOM-diff(log(AU_IB_M))*au_w_ib*au_w_ib_m;
+	AU_YHAT_NM =  au_rho_ynm*AU_YHAT_NM(-1)+AU_EPS_Q+AU_YHAT_DOM-diff(log(AU_IB_M))*au_ldsh_ibm;
 
 	[blockname='',name='AU_EPS_Q']
 	AU_EPS_Q =  res_AU_EPS_Q;

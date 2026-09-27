@@ -95,10 +95,10 @@ AU_IV_M = AU_QM_GAP*au_chi_ivm*(au_w_qn_m-au_mn_xres_c*au_w_x_res*au_w_x*au_eta_
 AU_IV_L = AU_IV_GAP*exp(AU_YSTAR_L)+AU_BUF_M;
 
 [name='AU_YHAT_DOM']
-AU_YHAT_DOM = AU_IV_M-AU_IV_M(-1)+AU_IV_AG-AU_IV_AG(-1)+AU_IV_GAP-AU_IV_GAP(-1)+au_w_c*(AU_DLN_C-AU_G_QNM/100)+au_w_ib*(diff(log(AU_IB))-AU_G_QNM/100)+au_w_ih*(diff(log(AU_IH))-AU_G_QNM/100)+(diff(log(AU_G))-AU_G_QNM/100)*au_w_gc*(1-au_w_nm_g)+au_w_gi*(diff(log(AU_IG))-AU_G_QNM/100)+au_w_x*(diff(log(AU_X))-AU_G_QNM/100)-au_w_m*(diff(log(AU_M))-AU_G_QNM/100);
+AU_YHAT_DOM = AU_IV_M-AU_IV_M(-1)+AU_IV_AG-AU_IV_AG(-1)+AU_IV_GAP-AU_IV_GAP(-1)+(AU_DLN_C-AU_G_QNM/100)*au_ldsh_c+(diff(log(AU_IB))-AU_G_QNM/100)*au_ldsh_ibt+(diff(log(AU_IH))-AU_G_QNM/100)*au_ldsh_ih+(diff(log(AU_G))-AU_G_QNM/100)*(1-au_w_nm_g)*au_ldsh_gc+(diff(log(AU_IG))-AU_G_QNM/100)*au_ldsh_gi+(diff(log(AU_X))-AU_G_QNM/100)*au_ldsh_x-(diff(log(AU_M))-AU_G_QNM/100)*au_ldsh_m;
 
 [name='AU_YHAT_NM']
-AU_YHAT_NM = au_rho_ynm*AU_YHAT_NM(-1)+AU_EPS_Q+AU_YHAT_DOM-diff(log(AU_IB_M))*au_w_ib*au_w_ib_m;
+AU_YHAT_NM = au_rho_ynm*AU_YHAT_NM(-1)+AU_EPS_Q+AU_YHAT_DOM-diff(log(AU_IB_M))*au_ldsh_ibm;
 
 [name='AU_EPS_Q']
 AU_EPS_Q = res_AU_EPS_Q;

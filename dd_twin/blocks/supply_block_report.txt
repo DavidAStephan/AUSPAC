@@ -1,5 +1,5 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-09-27 16:29:42
+run stamp: 2026-09-27 22:14:28
 estimation range: 1995Q1..2025Q4 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -152,6 +152,16 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.0038  min -0.0255  max +0.0434
   ⛔ NOTHING READS AU_QN_NM_L YET. [superseded] NL7-F2 2026-09-27: AU_YHAT_NM_DEM (supply.mod) now reads it, M5 STEP B+C, 114/136 legs moved. It is built for M5 STEP B (yhat_nm_dem);
      the acceptance test is that EVERY existing IRF leg is unchanged (P4).
+
+ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 1.388e-17; arm L max|law_A-law_B|=6.209364e-03 (bar 1.469823e-04); K-ID 0.000e+00
+  au_ldsh_c                = +0.5129091797   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_ibt              = +0.1481710908   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_ih               = +0.0532864773   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_gc               = +0.2299604778   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_gi               = +0.0382009132   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_x                = +0.2501379601   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_m                = +0.2370090528   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_ibm              = +0.0278415929   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
   au_od_rent               = +0.8115301169   DERIVED: dw_c/s_crent_val from data/io_bridge_coefficients.csv (ROW NL2-A3; C-A3-3a locks it to the identities value) -- printed AFTER it is set
 
 === M6 STAGE 7 STEP I: lfp_star_gap, dln_h_star ===

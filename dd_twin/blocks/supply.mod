@@ -338,6 +338,10 @@ au_yhat_nmdem_const
 // ---- M5 STEP D. All READ from model_object.json by supply.m, asserted to 1e-12.
 au_lambda_iv au_psi_iv au_chi_ivag au_chi_ivm au_chi_ivmcap
 au_w_qn_ag au_ag_xag_c au_w_qn_m au_w_nm_g au_rho_ynm
+au_ldsh_c au_ldsh_ibt au_ldsh_ih au_ldsh_gc au_ldsh_gi au_ldsh_x au_ldsh_m au_ldsh_ibm   // ROW NL4-E3 (R101(d)/R114): LAUNCH real expenditure shares (accounting); DERIVED by
+                                           // ydom_launch_shares.m, set in supply.m. `au_ldsh_ib` is
+                                           // DELIBERATELY absent so `ibt`/`ibm` do not collide by
+                                           // substring (dyn_ols resolves parameters by substring).
 // ---- M6 STAGE 8 ITEM E: the three division composition tilts (au_pac.mod:3159/:3161/:3163) ----
 au_theta_tilt
 au_o_cst_c au_o_cst_ib au_o_cst_g au_o_cst_x au_s_div_cst
@@ -420,6 +424,8 @@ au_o_svc_g = 0.258517474708; au_o_svc_x = 0.298295524453; au_s_div_svc = 0.73141
 au_lambda_iv = 0.2553; au_psi_iv = 0.1978; au_chi_ivag = 1; au_chi_ivm = 1; au_chi_ivmcap = 1;
 au_w_qn_ag = 0.0213; au_ag_xag_c = 0.489347; au_w_qn_m = 0.118; au_w_nm_g = 0.577098;
 au_rho_ynm = 0.3;
+au_ldsh_c = 0.55; au_ldsh_ibt = 0.13; au_ldsh_ih = 0.06; au_ldsh_gc = 0.2; au_ldsh_gi = 0.04; au_ldsh_x = 0.25; au_ldsh_m = 0.23; au_ldsh_ibm = 0.0273;   // ROW NL4-E3 placeholders; supply.m sets
+                                                                          // the DERIVED launch shares
 
 model;
 
@@ -1333,16 +1339,17 @@ model;
   // twin's BGP — +0.175 pp of permanent bias in an object that is also a PAC regressor. The history
   // keeps production's rate (build_dbase.m:1139 builds it there) and the projection takes the BGP.
   [name='AU_YHAT_DOM']
-  AU_YHAT_DOM = au_w_c*(AU_DLN_C - AU_G_QNM/100)
-              + au_w_ib*(diff(log(AU_IB)) - AU_G_QNM/100)
-              + au_w_ih*(diff(log(AU_IH)) - AU_G_QNM/100)
-              + (1 - au_w_nm_g)*au_w_gc*(diff(log(AU_G)) - AU_G_QNM/100)
-              + au_w_gi*(diff(log(AU_IG)) - AU_G_QNM/100)
-              + au_w_x*(diff(log(AU_X)) - AU_G_QNM/100)
-              - au_w_m*(diff(log(AU_M)) - AU_G_QNM/100)
+  AU_YHAT_DOM = au_ldsh_c*(AU_DLN_C - AU_G_QNM/100)
+              + au_ldsh_ibt*(diff(log(AU_IB)) - AU_G_QNM/100)
+              + au_ldsh_ih*(diff(log(AU_IH)) - AU_G_QNM/100)
+              + (1 - au_w_nm_g)*au_ldsh_gc*(diff(log(AU_G)) - AU_G_QNM/100)
+              + au_ldsh_gi*(diff(log(AU_IG)) - AU_G_QNM/100)
+              + au_ldsh_x*(diff(log(AU_X)) - AU_G_QNM/100)
+              - au_ldsh_m*(diff(log(AU_M)) - AU_G_QNM/100)
               + (AU_IV_GAP - AU_IV_GAP(-1))
               + (AU_IV_AG  - AU_IV_AG(-1))
               + (AU_IV_M   - AU_IV_M(-1));
+  // ROW NL4-E3 (R101(d)/R114): LAUNCH real expenditure shares (accounting); ydom_launch_shares.m
 
   // [D6] ⭑⭑⭑ THE DAMPED MARKET OUTPUT-GAP PROXY (au_pac.mod:2278). Production's own comment
   // calls it a "belief-seam reader only" object — and the seam is the h-vector's FIRST SLOT.
@@ -1350,7 +1357,7 @@ model;
   // (D7): ONE shock, TWO loadings, as production has it.
   [name='AU_YHAT_NM']
   AU_YHAT_NM = au_rho_ynm*AU_YHAT_NM(-1)
-             + (AU_YHAT_DOM - au_w_ib*au_w_ib_m*diff(log(AU_IB_M)) + AU_EPS_Q);
+             + (AU_YHAT_DOM - au_ldsh_ibm*diff(log(AU_IB_M)) + AU_EPS_Q);   // ROW NL4-E3
 
   // [D8] ⛔⛔ THE SHOCK CARRIER, AND IT EXISTS BECAUSE THE CONTAINER REQUIRES IT.
   // Production's eps_q appears in TWO equations — yhat_nm (:2278) at 1 and yhat_nm_dem
