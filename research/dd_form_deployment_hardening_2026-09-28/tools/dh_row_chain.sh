@@ -31,7 +31,7 @@ python3 dd_twin/aux/check_twin_claims.py | tail -1
 fi
 if (( FROM <= 3 )); then
 echo "== 3 C-PV (base joint)"
-python3 $TOOLS/dh_cpv.py compare $EV/pre ${CPV_ALLOW:-} || stop "P3 C-PV"
+python3 $TOOLS/dh_cpv.py compare $EV/pre ${=CPV_ALLOW:-} || stop "P3 C-PV"
 fi
 if (( FROM <= 4 )); then
 echo "== 4 C-Q1 (calibration held: the row's own no-shock effect)"
@@ -60,6 +60,6 @@ grep -q "PF GATES (twin, §6.5 PF half): ALL WALLS PASS" dd_twin/gates/pf_gates_
 fi
 if (( FROM <= 8 )); then
 echo "== 8 C-PV (every joint)"
-python3 $TOOLS/dh_cpv.py compare $EV/pre ${CPV_ALLOW:-} || stop "P3 C-PV (all joints)"
+python3 $TOOLS/dh_cpv.py compare $EV/pre ${=CPV_ALLOW:-} || stop "P3 C-PV (all joints)"
 fi
 echo "CHAIN DONE"

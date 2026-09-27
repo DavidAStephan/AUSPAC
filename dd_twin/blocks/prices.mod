@@ -741,7 +741,7 @@ au_pme_w      = 0.8000;   // = beta0_pm_e
 //   bridge is /w_qn_nm then /100 — bit for bit a_pQ_y_w's. ⚠ b2_pQ is wrong-signed and
 //   insignificant in production (au_pac.mod:3920 says so); FULL FIDELITY FIRST ports the
 //   live value anyway, and re-estimation is the later phase.
-au_pq_ygap_sr = -0.001304;  // placeholder; = b2_pQ/w_qn_nm/100, derived in prices.m
+au_pq_ygap_sr = 0.154374;  // placeholder; ROW DH4.3 (register 1.-673): = 0.09/w_qn_nm (FR-BDF beta2, CALIBRATED), derived in prices.m
 au_pq_rer     = 0.0067;     // placeholder; = theta_rer, READ in prices.m (ladder row 2.1)
 //   au_pq_uck_sr = gamma_uck_nm/100. dln_uc_k and diff(AU_RKB_GAP) are both changes in a
 //   real rate in %/q, so the only bridge is percent -> fraction.

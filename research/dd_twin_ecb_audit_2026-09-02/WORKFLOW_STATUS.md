@@ -467,10 +467,10 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 | DH3.1 | Tier 0 hours-margin override (bars calibrated) | RULED | — | §1.-672 | 2026-09-28 | RULED (measurement): tier0.txt; eps_g impact unreachable |
 | DH3.2 | theta_h estimated on ABS hours (R89) | RULED | — | §1.-672 | 2026-09-28 | RULED (measurement): S1 0.0665 t 0.46 not identified; S3 routed to the principal |
 | DH3.3 | labour-hoarding row: spec, prereg, apply, gates, mini | IN-PROGRESS | — | §1.-672 | 2026-09-28 | landed PROVISIONAL (§1.-672), every per-row gate PASS; scored at DH7 |
-| DH4.1 | eps_g CPI decomposition on the DH3 state | OPEN | — | — | — | evidence/dh4 |
-| DH4.2 | Taylor u-weight re-estimate (R134) | OPEN | — | — | — | policy block |
-| DH4.3 | price demand leg (only if still wrong-signed) | OPEN | — | — | — | sourced value only |
-| DH4.4 | fiscal-CPI ruling | OPEN | — | — | — | — |
+| DH4.1 | eps_g CPI decomposition on the DH3 state | RULED | — | §1.-673 | 2026-09-28 | RULED (measurement): late lobe = EC + ULC turn under the rate path; tier0.txt §A |
+| DH4.2 | Taylor u-weight re-estimate (R134) | RULED | — | §1.-673 | 2026-09-28 | RULED (measurement): t -1.01, production's value kept (R134) |
+| DH4.3 | price demand leg (only if still wrong-signed) | IN-PROGRESS | — | §1.-673 | 2026-09-28 | landed PROVISIONAL (§1.-673): 0.09/w_qn_nm, every per-row gate PASS; scored at DH7 |
+| DH4.4 | fiscal-CPI ruling | RULED | — | §1.-673 | 2026-09-28 | not needed: the PREREG_DH4 rule chose BUILD (DH4.3) |
 | DH5.1 | ToT consumption decomposition + channel switches | OPEN | — | — | — | evidence/dh5 |
 | DH5.2 | trading-gain income row (R135) | OPEN | — | — | — | PREREG_DH5 |
 | DH5.6 | CPI commodity pass-through measured | OPEN | — | — | — | measurement only |
