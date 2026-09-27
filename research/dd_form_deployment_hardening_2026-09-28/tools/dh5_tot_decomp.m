@@ -29,7 +29,7 @@ T = {'tau leg  au_c_tw_tau*TAU_PAYG_GAP', pv('au_c_tw_tau')*d('AU_TAU_PAYG_GAP')
      'wealth tilt au_c_w*(WEALTH(-1) - AGG(-1))', pv('au_c_w')*(L1(d('AU_WEALTH_GAP')) - agg)};
 tot = zeros(H, 1);
 for k = 1:size(T, 1), tot = tot + T{k, 2}; rep('  %-44s%s\n', T{k, 1}, sprintf('%+9.4f', 100*T{k, 2}(Q))); end
-rep('  %-44s%s\n', 'SUM', sprintf('%+9.4f', 100*tot(Q))); rep('  %-44s%s\n', 'AU_HH_TARGET (compiled)', sprintf('%+9.4f', 100*d('AU_HH_TARGET')'*0 + 100*subsref(d('AU_HH_TARGET'), struct('type','()','subs',{{Q}}))'));
+rep('  %-44s%s\n', 'SUM', sprintf('%+9.4f', 100*tot(Q))); tg = d('AU_HH_TARGET'); rep('  %-44s%s\n', 'AU_HH_TARGET (compiled)', sprintf('%+9.4f', 100*tg(Q)));
 lc = 100*(log(s.AU_HH_COR(rs).data) - log(s0.AU_HH_COR(rs).data));
 rep('  %-44s%s\n', 'consumption % dev', sprintf('%+9.4f', lc(Q)));
 rep('  -- income components (deviation x100)\n');
@@ -38,9 +38,9 @@ for v = {'AU_WT_H_REAL_GAP','AU_WB_L','AU_PROP_H_REAL_GAP','AU_TR_H_REAL_GAP','A
 end
 rep('  %-44s%s\n', 'log YPOT x100', sprintf('%+9.4f', 100*(log(s.AU_HH_YPOT(rs(Q)).data) - log(s0.AU_HH_YPOT(rs(Q)).data))));
 rep('  %-44s%s\n', 'GDP % dev', sprintf('%+9.4f', 100*(log(s.AU_YER(rs(Q)).data) - log(s0.AU_YER(rs(Q)).data))));
-rep('  %-44s%s\n', 'CPI level P_C_L dev (log x100 units)', sprintf('%+9.4f', d('AU_P_C_L')'*0 + subsref(d('AU_P_C_L'), struct('type','()','subs',{{Q}}))'));
-rep('  %-44s%s\n', 'P_X_L - P_M_L dev (ToT, log x100)', sprintf('%+9.4f', subsref(d('AU_P_X_L') - d('AU_P_M_L'), struct('type','()','subs',{{Q}}))'));
-rep('  %-44s%s\n', 'PCOM_L dev (x100)', sprintf('%+9.4f', 100*subsref(d('AU_PCOM_L'), struct('type','()','subs',{{Q}}))'));
+pc = d('AU_P_C_L'); rep('  %-44s%s\n', 'CPI level P_C_L dev (log x100 units)', sprintf('%+9.4f', pc(Q)));
+tt = d('AU_P_X_L') - d('AU_P_M_L'); rep('  %-44s%s\n', 'P_X_L - P_M_L dev (ToT, log x100)', sprintf('%+9.4f', tt(Q)));
+pcm = d('AU_PCOM_L'); rep('  %-44s%s\n', 'PCOM_L dev (x100)', sprintf('%+9.4f', 100*pcm(Q)));
 rep('  %-44s%s\n', 'nominal GDP % dev', sprintf('%+9.4f', 100*(log(s.AU_YEN(rs(Q)).data) - log(s0.AU_YEN(rs(Q)).data))));
 % ---- B. dump every variable
 for qq = [1 20 200]

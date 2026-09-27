@@ -1,0 +1,136 @@
+dh5_tot_decomp | 2026-09-28 09:33:10 | model 775264808132fffc732059c3abd57a8cec7e0f17 | eps_tot_perm impulse 0.1 on res_AU_PCOM_BAR (class table)
+
+==== A. the consumption TARGET legs (deviation x100; the target enters the host lagged one quarter)
+  quarter                                            Q1       Q2       Q4       Q8      Q12      Q20      Q40     Q100     Q200
+  tau leg  au_c_tw_tau*TAU_PAYG_GAP             -0.0000  -0.0001  -0.0000  +0.0024  +0.0065  +0.0130  +0.0121  -0.0055  -0.0127
+  AU_PV_YH (expected income ratio)              +0.0000  +0.0000  +0.0001  -0.0026  -0.0090  -0.0160  -0.0062  +0.0052  +0.0094
+  anchor AU_HH_OCOR_L = log YPOT(-1)            +0.0000  +0.0000  +0.0020  +0.0093  +0.0138  +0.0112  -0.0452  -0.1686  -0.2547
+  rate leg  au_c_tw_i_live*I_GAP                -0.0000  -0.0090  -0.0106  -0.0018  +0.0127  +0.0378  +0.0223  -0.0117  -0.0269
+  inflation leg  au_c_tw_pi_live*PI_GAP         +0.2415  +0.0610  -0.0193  -0.0319  -0.0261  -0.0034  +0.0030  +0.0001  +0.0001
+  real-wage tilt beta_cl*(WT(-1) - AGG(-1))     +0.0000  -0.0807  -0.0975  -0.0827  -0.0879  -0.1131  -0.1049  -0.1125  -0.1068
+  transfer tilt beta_ct*(...)                   +0.0000  -0.0000  -0.0000  -0.0000  -0.0000  -0.0000  -0.0000  -0.0000  -0.0000
+  property tilt beta_cp*(PROP(-1) - AGG(-1))    +0.0000  +0.1189  +0.1471  +0.1273  +0.1274  +0.1480  +0.1524  +0.1769  +0.1773
+  wealth tilt au_c_w*(WEALTH(-1) - AGG(-1))     +0.0000  -0.0239  -0.0350  -0.0288  -0.0348  -0.0321  -0.0046  -0.0194  -0.0396
+  SUM                                           +0.2415  +0.0661  -0.0133  -0.0090  +0.0026  +0.0454  +0.0290  -0.1356  -0.2540
+  AU_HH_TARGET (compiled)                       +0.2415  +0.0661  -0.0133  -0.0090  +0.0026  +0.0454  +0.0290  -0.1356  -0.2540
+  consumption % dev                             +0.0003  +0.0591  +0.0595  +0.0137  -0.0190  -0.0189  +0.0470  -0.1165  -0.2463
+  -- income components (deviation x100)
+  AU_WT_H_REAL_GAP                              +0.0433  +0.0886  +0.1451  +0.1750  +0.1544  +0.1039  +0.1962  +0.2379  +0.2695
+  AU_WB_L                                       +0.0433  +0.0886  +0.1454  +0.1726  +0.1451  +0.0831  +0.1752  +0.2468  +0.2907
+  AU_PROP_H_REAL_GAP                            +1.4688  +1.8292  +1.8553  +1.6596  +1.7311  +1.9280  +2.0306  +2.3449  +2.3695
+  AU_TR_H_REAL_GAP                              +0.0000  +0.0027  +0.2021  +0.5275  +0.4503  -0.2686  -0.5758  +0.3789  +0.6314
+  AU_YH_INC_AGG                                 +0.2004  +0.2782  +0.3284  +0.3329  +0.3349  +0.3272  +0.4002  +0.4567  +0.4774
+  AU_YH_RATIO                                   +0.0000  +0.0014  +0.0009  -0.0272  -0.0676  -0.1065  -0.0373  +0.0344  +0.0614
+  AU_WEALTH_GAP                                 +0.0000  +0.0000  +0.0471  +0.0856  +0.0342  +0.0700  +0.3655  +0.2909  +0.1445
+  AU_Y_GAP                                      +0.0097  +0.0037  -0.0226  -0.1031  -0.1215  -0.1353  -0.0425  +0.0507  +0.0870
+  AU_U_GAP                                      -0.3701  -0.7427  +0.6378  +6.5453 +11.2849  +9.8257  -0.2083  -2.8340  -4.1794
+  log YPOT x100                                 +0.0000  +0.0006  +0.0039  +0.0105  +0.0147  +0.0093  -0.0476  -0.1703  -0.2550
+  GDP % dev                                     +0.0097  +0.0042  -0.0193  -0.0927  -0.0994  -0.0751  +0.1370  +0.4433  +0.5211
+  CPI level P_C_L dev (log x100 units)          -0.0395  -0.0782  -0.1376  -0.2402  -0.3411  -0.4380  -0.3285  -0.3025  -0.2931
+  P_X_L - P_M_L dev (ToT, log x100)             +5.2049  +5.5713  +5.6446  +5.7344  +5.8212  +5.9578  +6.1105  +6.1842  +6.1988
+  PCOM_L dev (x100)                             +0.0000  +1.0000  +2.7100  +5.2170  +6.8619  +8.6491  +9.8358  +9.9997 +10.0000
+  nominal GDP % dev                             +1.3038  +1.3678  +1.3365  +1.2302  +1.1635  +1.1127  +1.4250  +1.8041  +1.8749
+
+==== B. the 30 largest |raw deviation| at Q1 (units as the variable)
+  AU_PI_Q_M                        +10.206413
+  AU_P_QM_L                        +10.206413
+  AU_P_OIL_USD_L                   +10.000000
+  AU_YEN                            +9.836607
+  AU_P_FUEL_USD_L                   +9.253000
+  AU_GDPI_N                         +9.134047
+  AU_EN_X                           +9.066121
+  AU_GVAN                           +9.031599
+  AU_GOS_M                          +8.953460
+  AU_VN_M                           +8.953460
+  AU_P_OIL_AUD_L                    +8.370802
+  AU_P_FUEL_AUD_L                   +7.623802
+  AU_P_M_E_STAR_L                   +6.099496
+  AU_P_M_E_L                        +6.099156
+  AU_PI_M_E                         +6.099156
+  AU_P_X_STAR_L                     +5.692873
+  AU_P_X_L                          +4.659699
+  AU_PI_X                           +4.659699
+  AU_VA_DIST                        +2.758385
+  AU_GOS_DIST                       +2.745881
+  AU_P_EN_STAR_L                    +2.231293
+  AU_S_BAR                          -2.140000
+  AU_PI_AU_EN                       +1.892582
+  AU_P_EN_L                         +1.892582
+  AU_PCM_AUD_L                      -1.629198
+  AU_E_L                            -1.629198
+  AU_TBN_GDP                        +1.285633
+  AU_PROPN                          +1.194356
+  AU_PROP_HR                        +1.145235
+  AU_CA_GAP                         -1.038255
+
+==== B. the 30 largest |raw deviation| at Q20 (units as the variable)
+  AU_KB                            +16.784028
+  AU_K                             +16.486062
+  AU_VN_M                          +14.716549
+  AU_GOS_M                         +14.647776
+  AU_NFA_GDP                       -14.263995
+  AU_NFA_BAR                       -13.945934
+  AU_GDPI_N                        +12.540120
+  AU_GVAN                          +12.478998
+  AU_P_QM_L                        +12.108622
+  AU_YEN                           +10.695813
+  AU_EN_X                          +10.688704
+  AU_P_OIL_USD_L                   +10.000000
+  AU_P_FUEL_USD_L                   +9.253000
+  AU_P_OIL_AUD_L                    +7.605764
+  AU_P_FUEL_AUD_L                   +6.858764
+  AU_P_M_E_L                        +5.488689
+  AU_P_M_E_STAR_L                   +5.453476
+  AU_P_X_STAR_L                     +5.118262
+  AU_GOV_DEBT_RES                   -5.096986
+  AU_P_X_L                          +4.707701
+  AU_GOS_DIST                       +3.721074
+  AU_VA_DIST                        +2.465370
+  AU_E_L                            -2.394236
+  AU_PCM_AUD_L                      -2.394236
+  AU_EN_C                           -2.151987
+  AU_S_BAR                          -2.140000
+  AU_KB_NM                          -1.939871
+  AU_VN_NM                          -1.918011
+  AU_P_EN_STAR_L                    +1.900289
+  AU_P_EN_L                         +1.895648
+
+==== B. the 30 largest |raw deviation| at Q200 (units as the variable)
+  AU_KB                           +307.952215
+  AU_K                            +302.607128
+  AU_VN_M                         +164.066298
+  AU_GOS_M                        +163.394902
+  AU_GDPI_N                       +162.518564
+  AU_GVAN                         +160.866041
+  AU_EN_X                         +158.580661
+  AU_YEN                          +156.597224
+  AU_GOV_DEBT_RES                  -61.065827
+  AU_NFA_BAR                       -44.113076
+  AU_NFA_GDP                       -44.078393
+  AU_VA_DIST                       +43.581401
+  AU_GOS_DIST                      +43.174017
+  AU_EN_C                          -20.502286
+  AU_PROPN                         +19.133288
+  AU_EN_IB                         +17.770408
+  AU_X_RES                         +16.459705
+  AU_X                             +12.363048
+  AU_P_QM_L                        +12.320965
+  AU_YER                           +10.952612
+  AU_Q_M                           +10.667359
+  AU_P_OIL_USD_L                   +10.000000
+  AU_EN_M                           +9.525829
+  AU_P_FUEL_USD_L                   +9.253000
+  AU_EN_G                           +8.841145
+  AU_P_OIL_AUD_L                    +7.779632
+  AU_P_FUEL_AUD_L                   +7.032632
+  AU_M                              +6.922069
+  AU_SD_N                           -5.921340
+  AU_IB_M                           +5.892619
+
+==== C. channel switches (R0): consumption peak (Q1-200) / Q40 / Q200; CPI y/y peak; GDP Q200; policy rate Q40 (pp ann)
+  record                                         C  -0.2463@Q200  +0.0470  -0.2463 | CPI +0.2735@Q3  | GDP200 +0.5211 | rate40 -0.0778
+  beta_cp x2 (property tilt)                     C  +0.1898@Q34   +0.1817  -0.1206 | CPI +0.2739@Q3  | GDP200 +0.5482 | rate40 -0.0378
+  phi_fo_w_qn_m = 0 (mining-cyc out of YPOT)     C  +0.3969@Q84   +0.2555  +0.3012 | CPI +0.2735@Q3  | GDP200 +0.6482 | rate40 -0.0427
+  au_wage_mspill = 0 (mining wage spill)         C  -0.2453@Q200  +0.0353  -0.2453 | CPI +0.2716@Q3  | GDP200 +0.5215 | rate40 -0.0732
+  au_food_omega = 0 (oil into food)              C  -0.2460@Q200  +0.0451  -0.2460 | CPI +0.1069@Q2  | GDP200 +0.5211 | rate40 -0.0774
+  au_c_tw_i_live = 0 (rate leg in target)        C  -0.2235@Q200  +0.0177  -0.2235 | CPI +0.2735@Q3  | GDP200 +0.5266 | rate40 -0.0878
