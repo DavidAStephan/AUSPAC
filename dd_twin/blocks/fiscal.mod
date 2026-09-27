@@ -49,7 +49,7 @@ AU_QN_G_TARGET
 AU_K_G_G
 AU_K_G_L
 AU_NMK_TREND
-// ---- M6 STAGE 8 DEEP PUSH, TRANCHE B1: four INERT ports (nothing live reads them yet).
+// ---- M6 STAGE 8 DEEP PUSH, TRANCHE B1: four INERT ports (nothing live reads them yet). [superseded] NL7-F2 2026-09-27: AU_NMK_RESID is now read by AU_QN_NMK_L; AU_POT_TREND/AU_DLN_G_REP/AU_G_DEM_GAP remain genuinely unread.
 // au_pac.mod :2476 :2479 :2643 :2645. See the [B1] block at the foot of the model.
 AU_POT_TREND
 AU_NMK_RESID
@@ -894,16 +894,18 @@ model;
 
   // [H13] AGGREGATE household income (au_pac.mod:3406) -- transfers enter NET of the fiscal
   // component (production's Ricardian netting). IDENTITY.
+  // ROW NL4-E1: the EXACT log of the share-weighted levels sum; production's weighted average
+  // is its first-order form. A common move passes 1:1 in both.
   [name='AU_YH_INC_AGG']
-  AU_YH_INC_AGG = (au_w_sav_l*AU_WT_H_REAL_GAP
-                 + au_w_sav_t*(AU_TR_H_REAL_GAP - AU_TR_H_FISC)
-                 + au_w_sav_p*AU_PROP_H_REAL_GAP)/(au_w_sav_l + au_w_sav_t + au_w_sav_p);
+  AU_YH_INC_AGG = log((au_w_sav_l*exp(AU_WT_H_REAL_GAP)
+                     + au_w_sav_t*exp(AU_TR_H_REAL_GAP - AU_TR_H_FISC)
+                     + au_w_sav_p*exp(AU_PROP_H_REAL_GAP))/(au_w_sav_l + au_w_sav_t + au_w_sav_p));
 
   // [H14] the DISPOSABLE-income reporting bridge (au_pac.mod:3408) -- puts the fiscal transfer
   // component back in. REPORTING-ONLY on both sides. IDENTITY.
   [name='AU_YH_DIS_REP']
-  AU_YH_DIS_REP = AU_YH_INC_AGG
-                + au_w_sav_t*AU_TR_H_FISC/(au_w_sav_l + au_w_sav_t + au_w_sav_p)
+  AU_YH_DIS_REP = log(exp(AU_YH_INC_AGG) + au_w_sav_t*(exp(AU_TR_H_REAL_GAP) - exp(AU_TR_H_REAL_GAP - AU_TR_H_FISC))
+                      /(au_w_sav_l + au_w_sav_t + au_w_sav_p))
                 - AU_TAU_PAYG_GAP;
 
   // [H15] DEBT-SERVICE RATIO gap (au_pac.mod:3362). Same (i_lh - anchor) bracket as [H3], and
@@ -946,7 +948,7 @@ model;
                                    + au_kappa_fw*AU_FWSTOCK_GAP(-1));
 
   // ==================================================================================
-  // [B1] ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — FOUR INERT PORTS. Nothing live reads any
+  // [B1] ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — FOUR INERT PORTS. Nothing live reads any [superseded] NL7-F2 2026-09-27: AU_NMK_RESID is now read by AU_QN_NMK_L; the other three remain unread.
   // of these four yet, which is exactly why they can share ONE falsifiable prediction:
   // 0 of 136 parity legs move while mod_sha1 and the counts line both change (trap 25).
   // Scoped with the FIXED coverage inventory — the old one called all four `CYCLE`.
@@ -1012,7 +1014,7 @@ model;
   // visible /100 and AU_YHAT_US (PERCENT) bridged where it is read. Production's whole
   // nmk family is PERCENT; the twin's counterpart is production's / 100, and AU_Q_NMK_DEM_L
   // is now a raw $bn level times au_w_qn_nmk (supply.mod), not a growth-form deviation.
-  // ⭑ NONE OF THE SIX IS READ BY ANYTHING LIVE. That is the tranche's whole prediction.
+  // ⭑ NONE OF THE SIX IS READ BY ANYTHING LIVE. [superseded] NL7-F2 2026-09-27: AU_QN_NMK_L, AU_YHAT_NMK_DEM and AU_Q_NMK_L are now read (each other, and AU_Q_NMK); AU_EPS_NMK and AU_DLN_Q_NMK remain unread. That is the tranche's whole prediction.
 
   // [D0] ⭐⭐⭐ production's eps_nmk, AND IT NEEDS NO NEW RESIDUAL.
   // eps_nmk drives THREE of production's equations — yhat_nmk_gap (:2285) at 1,
@@ -1116,7 +1118,7 @@ model;
   // guard from S == 0 to a scale FLOOR, so an equation whose own variables sit at the solver's
   // noise level is judged ABSOLUTELY rather than relatively. That is a change to the PROBE, it
   // must be argued on its own evidence, and it must not be smuggled in under a port.
-  // ⚠ AU_EPS_NMK [D0] STAYS, and that was CHECKED not assumed: it is read by [D2], and its own
+  // ⚠ AU_EPS_NMK [D0] STAYS, and that was CHECKED not assumed: it is read by [D2], [superseded] NL7-F2 2026-09-27, ROW IG6: [D2]'s + w_qn_nmk*eps_nmk leg was REMOVED (register 1.-555); AU_EPS_NMK now has NO reader in the joint model. and its own
   // equation carries AU_YHAT_US, which is PERCENT-class and O(1), so its scale is nowhere near
   // this wall. So are AU_QN_NMK_L, AU_YHAT_NMK_DEM and AU_Q_NMK_L (all O(5)) and AU_DLN_Q_NMK
   // (which carries AU_Q_NMK_L). AU_SUP_REC_E was the only new equation ALL of whose variables

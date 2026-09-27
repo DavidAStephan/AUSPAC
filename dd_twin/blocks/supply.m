@@ -421,7 +421,7 @@ fprintf(fid, '  P2  mean growth  AU_QN_NM_L %+.4f %%/q  vs  AU_YSTAR_L %+.4f %%/
         g_qnm_pq, g_ys_pq, abs(g_qnm_pq - g_ys_pq));
 fprintf(fid, '  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean %+.4f  min %+.4f  max %+.4f\n', ...
         mean(wedge,'omitnan'), min(wedge), max(wedge));
-fprintf(fid, '  ⛔ NOTHING READS AU_QN_NM_L YET. It is built for M5 STEP B (yhat_nm_dem);\n');
+fprintf(fid, '  ⛔ NOTHING READS AU_QN_NM_L YET. [superseded] NL7-F2 2026-09-27: AU_YHAT_NM_DEM (supply.mod) now reads it, M5 STEP B+C, 114/136 legs moved. It is built for M5 STEP B (yhat_nm_dem);\n');
 fprintf(fid, '     the acceptance test is that EVERY existing IRF leg is unchanged (P4).\n');
 
 % ⛔ THE VERDICT TOKEN MUST STAY LAST. run_pilot.m's header and every token summary read
@@ -666,7 +666,7 @@ assert(~contains(b8div{1}, 'au_w_nm_g'), ...
 assert(~contains(b8div{1}, 'AU_YHAT_DOM'), ...
     'supply STAGE 8b (C3): AU_Q_DIV_L was written in terms of AU_YHAT_DOM, which drops the government asymmetry.');
 
-% ⭐ CONTROL 8b-C2 -- all four UNWIRED, asserted STRUCTURALLY (trap 40).
+% ⭐ CONTROL 8b-C2 -- all four UNWIRED WITHIN supply.mod, asserted STRUCTURALLY (trap 40). [superseded] NL7-F2 2026-09-27: AU_KDW_L now has a cross-block reader, AU_Q_DW (simulation/identities/model.inc); AU_DLN_YSTAR_DW_REP/AU_YHAT_NONFARM/AU_Q_DIV_L remain genuinely unread.
 for b8n2 = {'AU_KDW_L','AU_DLN_YSTAR_DW_REP','AU_YHAT_NONFARM','AU_Q_DIV_L'}
     b8nm2 = b8n2{1};
     b8h = strtrim(b8src(~startsWith(strtrim(b8src), '//') & contains(b8src, b8nm2)));
@@ -862,7 +862,7 @@ assert(abs(b82Sp_swap - b82Sp)/abs(b82Sp) > 1e-6, ...
 b82src  = splitlines(fileread('supply.mod'));
 b82code = b82src(~startsWith(strtrim(b82src), '//'));
 
-% ⭐ CONTROL 8b2-C2 -- UNWIRED, asserted STRUCTURALLY (trap 40), on CODE LINES ONLY (trap 22).
+% ⭐ CONTROL 8b2-C2 -- UNWIRED WITHIN supply.mod, asserted STRUCTURALLY (trap 40), on CODE LINES ONLY (trap 22). [superseded] NL7-F2 2026-09-27: AU_Q_NMK_DEM_L now has a cross-block reader, AU_YHAT_NMK_DEM (fiscal.mod:1068).
 b82h = strtrim(b82code(contains(b82code, 'AU_Q_NMK_DEM_L')));
 b82o = strcmp(b82h, 'AU_Q_NMK_DEM_L') | startsWith(b82h, '[name=''AU_Q_NMK_DEM_L''') ...
      | startsWith(b82h, 'AU_Q_NMK_DEM_L =');

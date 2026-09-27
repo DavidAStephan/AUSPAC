@@ -58,9 +58,13 @@ FILES = [MINING_MOD, MINING_M, SUPPLY_MOD, SUPPLY_M, DWELLING_MOD, DWELLING_M,
 DATE = '2026-09-27'
 
 
+ANCHOR_COUNT = [0]
+
+
 def sub(s, old, new, path):
     n = s.count(old)
     assert n == 1, 'anchor found %d times in %s, expected exactly once: %r' % (n, path, old[:100])
+    ANCHOR_COUNT[0] += 1
     return s.replace(old, new)
 
 
@@ -84,21 +88,21 @@ mining_mod = texts[MINING_MOD]
 mining_mod = sub(mining_mod,
 "  // ⛔ PORTED UNWIRED: production's reader is ln_QN_m (:2462), which is still UNADJUDICATED and\n",
 "  // ⛔ PORTED UNWIRED: production's reader is ln_QN_m (:2462), which is still UNADJUDICATED and "
-"[superseded] NL7-F2 %s: AU_KM_L IS now read in the joint model, cross-block, by AU_NLEAF_M "
-"(supply.mod:694) -- ln_QN_m itself remains unadjudicated, so\n" % DATE, MINING_MOD)
+"[superseded] NL7-F2 2026-09-27: AU_KM_L IS now read in the joint model, cross-block, by AU_NLEAF_M "
+"(supply.mod:694) -- ln_QN_m itself remains unadjudicated, so\n", MINING_MOD)
 texts[MINING_MOD] = mining_mod
 
 mining_m = texts[MINING_M]
 mining_m = sub(mining_m,
 '% is UNWIRED), so only its increments carry meaning. ⛔ Built here, ABOVE the dyn_ols call\n',
-'% is UNWIRED). [superseded] NL7-F2 %s: AU_KM_L is now read cross-block by AU_NLEAF_M '
+'% is UNWIRED). [superseded] NL7-F2 2026-09-27: AU_KM_L is now read cross-block by AU_NLEAF_M '
 '(supply.mod) -- unwired WITHIN mining.mod only, so only its increments carry meaning here. '
-'⛔ Built here, ABOVE the dyn_ols call\n' % DATE, MINING_M)
+'⛔ Built here, ABOVE the dyn_ols call\n', MINING_M)
 mining_m = sub(mining_m,
 '% ⭐ CONTROL 8b-C2 -- UNWIRED, asserted STRUCTURALLY (trap 40), on code lines only (trap 22).\n',
 '% ⭐ CONTROL 8b-C2 -- UNWIRED WITHIN mining.mod, asserted STRUCTURALLY (trap 40), on code '
-'lines only (trap 22). [superseded] NL7-F2 %s: AU_KM_L IS read cross-block by AU_NLEAF_M '
-'(supply.mod); this control only ever asserted no reader IN THIS FILE.\n' % DATE, MINING_M)
+'lines only (trap 22). [superseded] NL7-F2 2026-09-27: AU_KM_L IS read cross-block by AU_NLEAF_M '
+'(supply.mod); this control only ever asserted no reader IN THIS FILE.\n', MINING_M)
 mining_m = sub(mining_m,
 '    \'(offending line: "%s"). It is ported UNWIRED -- its production reader ln_QN_m is in a later wave.\'], ...\n',
 '    \'(offending line: "%s"). It is ported UNWIRED -- its production reader ln_QN_m is in a '
@@ -112,9 +116,9 @@ MINING_M)
 mining_m = sub(mining_m,
 '% ⭐ CONTROL B1-C2 -- UNWIRED, asserted STRUCTURALLY on code lines only (the 8b-C2 pattern).\n',
 '% ⭐ CONTROL B1-C2 -- UNWIRED WITHIN mining.mod, asserted STRUCTURALLY on code lines only '
-'(the 8b-C2 pattern). [superseded] NL7-F2 %s: all three now have cross-block readers -- '
+'(the 8b-C2 pattern). [superseded] NL7-F2 2026-09-27: all three now have cross-block readers -- '
 'AU_P_OIL_USD_L/AU_P_FUEL_USD_L/AU_PCM_F_L are read by AU_P_OIL_AUD_L/AU_P_FUEL_AUD_L/'
-'AU_PCM_AUD_L (prices.mod); this control only ever asserted no reader IN THIS FILE.\n' % DATE,
+'AU_PCM_AUD_L (prices.mod); this control only ever asserted no reader IN THIS FILE.\n',
 MINING_M)
 mining_m = sub(mining_m,
 '        \'(offending line: "%s"). All three are ported UNWIRED and the tranche predicts \' ...\n',
@@ -144,9 +148,9 @@ supply_mod = texts[SUPPLY_MOD]
 supply_mod = sub(supply_mod,
 '  // ADDITIVE ONLY: nothing above changes, and NOTHING IN THE TWIN READS THESE FOUR YET.\n',
 '  // ADDITIVE ONLY: nothing above changes, and NOTHING IN THE TWIN READS THESE FOUR YET. '
-'[superseded] NL7-F2 %s: all four (AU_KB_NM, AU_WDR_DD, AU_WDR_CAP, AU_QN_NM_L) are now read '
+'[superseded] NL7-F2 2026-09-27: all four (AU_KB_NM, AU_WDR_DD, AU_WDR_CAP, AU_QN_NM_L) are now read '
 "-- AU_QN_NM_L by AU_YHAT_NM_DEM (M5 STEP B+C), and AU_KB_NM/AU_WDR_DD/AU_WDR_CAP feed "
-'AU_QN_NM_L\'s own law.\n' % DATE, SUPPLY_MOD)
+'AU_QN_NM_L\'s own law.\n', SUPPLY_MOD)
 texts[SUPPLY_MOD] = supply_mod
 
 supply_m = texts[SUPPLY_M]
@@ -158,14 +162,14 @@ supply_m = sub(supply_m,
 supply_m = sub(supply_m,
 '% ⭐ CONTROL 8b-C2 -- all four UNWIRED, asserted STRUCTURALLY (trap 40).\n',
 '% ⭐ CONTROL 8b-C2 -- all four UNWIRED WITHIN supply.mod, asserted STRUCTURALLY (trap 40). '
-'[superseded] NL7-F2 %s: AU_KDW_L now has a cross-block reader, AU_Q_DW '
+'[superseded] NL7-F2 2026-09-27: AU_KDW_L now has a cross-block reader, AU_Q_DW '
 '(simulation/identities/model.inc); AU_DLN_YSTAR_DW_REP/AU_YHAT_NONFARM/AU_Q_DIV_L remain '
-'genuinely unread.\n' % DATE, SUPPLY_M)
+'genuinely unread.\n', SUPPLY_M)
 supply_m = sub(supply_m,
 '% ⭐ CONTROL 8b2-C2 -- UNWIRED, asserted STRUCTURALLY (trap 40), on CODE LINES ONLY (trap 22).\n',
 '% ⭐ CONTROL 8b2-C2 -- UNWIRED WITHIN supply.mod, asserted STRUCTURALLY (trap 40), on CODE '
-'LINES ONLY (trap 22). [superseded] NL7-F2 %s: AU_Q_NMK_DEM_L now has a cross-block reader, '
-'AU_YHAT_NMK_DEM (fiscal.mod:1068).\n' % DATE, SUPPLY_M)
+'LINES ONLY (trap 22). [superseded] NL7-F2 2026-09-27: AU_Q_NMK_DEM_L now has a cross-block reader, '
+'AU_YHAT_NMK_DEM (fiscal.mod:1068).\n', SUPPLY_M)
 texts[SUPPLY_M] = supply_m
 
 # ================================================================================================
@@ -177,9 +181,9 @@ dwelling_mod = texts[DWELLING_MOD]
 dwelling_mod = sub(dwelling_mod,
 '// ⚠ INERT IN THIS PASS BY DESIGN: nothing reads these seven until STEP B repoints the LIVE\n',
 '// ⚠ INERT IN THIS PASS BY DESIGN: nothing reads these seven until STEP B repoints the LIVE '
-'[superseded] NL7-F2 %s: STEP B landed -- all seven (AU_TAU_PROP_GAP, AU_TAU_STAMP_GAP, '
+'[superseded] NL7-F2 2026-09-27: STEP B landed -- all seven (AU_TAU_PROP_GAP, AU_TAU_STAMP_GAP, '
 'AU_UC_TREND, AU_PH_EQ, AU_DLN_PH, AU_PH_GAP, AU_UC_H_GAP) are now read, e.g. AU_IH_TARGET '
-'reads AU_UC_H_GAP and AU_PH_GAP.\n' % DATE, DWELLING_MOD)
+'reads AU_UC_H_GAP and AU_PH_GAP.\n', DWELLING_MOD)
 texts[DWELLING_MOD] = dwelling_mod
 
 dwelling_m = texts[DWELLING_M]
@@ -199,8 +203,8 @@ consumption_mod = texts[CONSUMPTION_MOD]
 consumption_mod = sub(consumption_mod,
 '// so the JOINT model carries belief states a PV literal can read. At B1 nothing reads them.\n',
 '// so the JOINT model carries belief states a PV literal can read. At B1 nothing reads them. '
-'[superseded] NL7-F2 %s: ROW B2 wired the eleven b_* slots to read AU_BS_* (consumption.m); 11 '
-'of 12 AU_BS_* states are now read by AU_PV_YH/AU_PV_I/AU_PV_I_UIP.\n' % DATE, CONSUMPTION_MOD)
+'[superseded] NL7-F2 2026-09-27: ROW B2 wired the eleven b_* slots to read AU_BS_* (consumption.m); 11 '
+'of 12 AU_BS_* states are now read by AU_PV_YH/AU_PV_I/AU_PV_I_UIP.\n', CONSUMPTION_MOD)
 texts[CONSUMPTION_MOD] = consumption_mod
 
 # ================================================================================================
@@ -213,18 +217,17 @@ prices_mod = texts[PRICES_MOD]
 prices_mod = sub(prices_mod,
 '// ⛔ INERT BY CONSTRUCTION, AND THAT IS THE DESIGN: nothing reads either object yet. The\n',
 '// ⛔ INERT BY CONSTRUCTION, AND THAT IS THE DESIGN: nothing reads either object yet. '
-'[superseded] NL7-F2 %s: AU_PI_Q_M is now read by AU_P_QM_L, which is read by AU_VN_M. The\n'
-% DATE, PRICES_MOD)
+'[superseded] NL7-F2 2026-09-27: AU_PI_Q_M is now read by AU_P_QM_L, which is read by AU_VN_M. The\n', PRICES_MOD)
 prices_mod = sub(prices_mod,
 '// ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD yet. The aggregate pi_au\n',
 '// ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD yet. [superseded] '
-'NL7-F2 %s: STAGE 3 landed -- both are now read by AU_PI_AU (STAGE 3a), beside their own level '
-'accumulators. The aggregate pi_au\n' % DATE, PRICES_MOD)
+'NL7-F2 2026-09-27: STAGE 3 landed -- both are now read by AU_PI_AU (STAGE 3a), beside their own level '
+'accumulators. The aggregate pi_au\n', PRICES_MOD)
 prices_mod = sub(prices_mod,
 '// ⛔ PURELY ADDITIVE: AU_CPI is NOT touched, so nothing live reads any of these three and the\n',
 '// ⛔ PURELY ADDITIVE: AU_CPI is NOT touched, so nothing live reads any of these three and '
-'the [superseded] NL7-F2 %s, STAGE 3b: AU_CPI (AU_PQ) now reads AU_PI_AU -- all three are '
-'live.\n' % DATE, PRICES_MOD)
+'the [superseded] NL7-F2 2026-09-27, STAGE 3b: AU_CPI (AU_PQ) now reads AU_PI_AU -- all three are '
+'live.\n', PRICES_MOD)
 prices_mod = sub(prices_mod,
 "  // nothing reads AU_PI_C until STAGE 3b flips AU_CPI. Recorded so 3b's attribution names BOTH\n",
 "  // nothing reads AU_PI_C until STAGE 3b flips AU_CPI. [superseded] NL7-F2 " + DATE + ": STAGE "
@@ -233,9 +236,9 @@ prices_mod = sub(prices_mod,
 prices_mod = sub(prices_mod,
 '  // ⛔ PORTED UNWIRED, and it will STAY unwired for a reason worth naming: its only production\n',
 '  // ⛔ PORTED UNWIRED, and it will STAY unwired for a reason worth naming: its only '
-'production [superseded] NL7-F2 %s: AU_P_STAR_L now has 21 readers in the joint model (e.g. '
+'production [superseded] NL7-F2 2026-09-27: AU_P_STAR_L now has 21 readers in the joint model (e.g. '
 'AU_PI_IB, AU_PI_C, AU_PI_AU_FOOD) -- the SUBST ruling on pQ_level does not block cross-block '
-'reads elsewhere.\n' % DATE, PRICES_MOD)
+'reads elsewhere.\n', PRICES_MOD)
 prices_mod = sub(prices_mod,
 "  // chain is PORTED UNWIRED -- nothing reads any of the four -- which is the tranche's own\n",
 "  // chain is PORTED UNWIRED -- nothing reads any of the four -- which is the tranche's own "
@@ -248,12 +251,12 @@ prices_m = texts[PRICES_M]
 prices_m = sub(prices_m,
 '% contemporaneously. ⛔ INERT BY CONSTRUCTION -- nothing reads either object yet (the consumer\n',
 '% contemporaneously. ⛔ INERT BY CONSTRUCTION -- nothing reads either object yet '
-'[superseded] NL7-F2 %s: AU_PI_Q_M is now read by AU_P_QM_L (prices.mod), which AU_VN_M reads '
-'in turn. (the consumer\n' % DATE, PRICES_M)
+'[superseded] NL7-F2 2026-09-27: AU_PI_Q_M is now read by AU_P_QM_L (prices.mod), which AU_VN_M reads '
+'in turn. (the consumer\n', PRICES_M)
 prices_m = sub(prices_m,
 '% ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD. STAGE 3 is the aggregate.\n',
 '% ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD. [superseded] NL7-F2 '
-'%s: STAGE 3 landed -- both are now read by AU_PI_AU. STAGE 3 is the aggregate.\n' % DATE,
+'2026-09-27: STAGE 3 landed -- both are now read by AU_PI_AU. STAGE 3 is the aggregate.\n',
 PRICES_M)
 prices_m = sub(prices_m,
 "fprintf(fid, '  ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD. The aggregate\\n');\n",
@@ -262,8 +265,7 @@ prices_m = sub(prices_m,
 prices_m = sub(prices_m,
 '% ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing live reads any of\n',
 '% ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing live reads any '
-'of [superseded] NL7-F2 %s, STAGE 3b: AU_CPI/AU_PQ now reads AU_PI_AU -- all three are live.\n'
-% DATE, PRICES_M)
+'of [superseded] NL7-F2 2026-09-27, STAGE 3b: AU_CPI/AU_PQ now reads AU_PI_AU -- all three are live.\n', PRICES_M)
 prices_m = sub(prices_m,
 "fprintf(fid, '  ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing live\\n');\n",
 "fprintf(fid, '  ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing "
@@ -311,13 +313,13 @@ fiscal_mod = texts[FISCAL_MOD]
 fiscal_mod = sub(fiscal_mod,
 '// ---- M6 STAGE 8 DEEP PUSH, TRANCHE B1: four INERT ports (nothing live reads them yet).\n',
 '// ---- M6 STAGE 8 DEEP PUSH, TRANCHE B1: four INERT ports (nothing live reads them yet). '
-'[superseded] NL7-F2 %s: AU_NMK_RESID is now read by AU_QN_NMK_L; AU_POT_TREND/AU_DLN_G_REP/'
-'AU_G_DEM_GAP remain genuinely unread.\n' % DATE, FISCAL_MOD)
+'[superseded] NL7-F2 2026-09-27: AU_NMK_RESID is now read by AU_QN_NMK_L; AU_POT_TREND/AU_DLN_G_REP/'
+'AU_G_DEM_GAP remain genuinely unread.\n', FISCAL_MOD)
 fiscal_mod = sub(fiscal_mod,
 '  // [B1] ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — FOUR INERT PORTS. Nothing live reads any\n',
 '  // [B1] ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — FOUR INERT PORTS. Nothing live reads any '
-'[superseded] NL7-F2 %s: AU_NMK_RESID is now read by AU_QN_NMK_L; the other three remain '
-'unread.\n' % DATE, FISCAL_MOD)
+'[superseded] NL7-F2 2026-09-27: AU_NMK_RESID is now read by AU_QN_NMK_L; the other three remain '
+'unread.\n', FISCAL_MOD)
 fiscal_mod = sub(fiscal_mod,
 "  // ⭑ NONE OF THE SIX IS READ BY ANYTHING LIVE. That is the tranche's whole prediction.\n",
 "  // ⭑ NONE OF THE SIX IS READ BY ANYTHING LIVE. [superseded] NL7-F2 " + DATE + ": "
@@ -327,16 +329,16 @@ FISCAL_MOD)
 fiscal_mod = sub(fiscal_mod,
 '  // ⚠ AU_EPS_NMK [D0] STAYS, and that was CHECKED not assumed: it is read by [D2], and its own\n',
 '  // ⚠ AU_EPS_NMK [D0] STAYS, and that was CHECKED not assumed: it is read by [D2], '
-"[superseded] NL7-F2 %s, ROW IG6: [D2]'s + w_qn_nmk*eps_nmk leg was REMOVED (register 1.-555); "
-'AU_EPS_NMK now has NO reader in the joint model. and its own\n' % DATE, FISCAL_MOD)
+"[superseded] NL7-F2 2026-09-27, ROW IG6: [D2]'s + w_qn_nmk*eps_nmk leg was REMOVED (register 1.-555); "
+'AU_EPS_NMK now has NO reader in the joint model. and its own\n', FISCAL_MOD)
 texts[FISCAL_MOD] = fiscal_mod
 
 fiscal_m = texts[FISCAL_M]
 fiscal_m = sub(fiscal_m,
 '% ⭑ THE PREDICTION THESE FOUR SHARE: nothing live reads any of them, so 0 of 136 parity legs\n',
 '% ⭑ THE PREDICTION THESE FOUR SHARE: nothing live reads any of them, [superseded] NL7-F2 '
-'%s: AU_NMK_RESID is now read by AU_QN_NMK_L; the other three remain unread. so 0 of 136 '
-'parity legs\n' % DATE, FISCAL_M)
+'2026-09-27: AU_NMK_RESID is now read by AU_QN_NMK_L; the other three remain unread. so 0 of 136 '
+'parity legs\n', FISCAL_M)
 fiscal_m = sub(fiscal_m,
 "fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the four, so\\n');\n",
 "fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the "
@@ -379,8 +381,7 @@ employment_m = sub(employment_m,
 texts[EMPLOYMENT_M] = employment_m
 
 # ================================================================================================
-n_anchors = 9 + 3 + 2 + 1 + 6 + 11 + 4 + 4 + 1 + 1
-print('NL7-F2: %d anchors across %d files (dry run unless --apply)' % (n_anchors, len(FILES)))
+print('NL7-F2: %d anchors across %d files (dry run unless --apply)' % (ANCHOR_COUNT[0], len(FILES)))
 for p in FILES:
     print('  ', os.path.relpath(p, REPO))
 

@@ -263,7 +263,7 @@ fprintf(fid, '  %-24s = %+.10f   <- b0_n\n', 'au_ecm_pac_n', pval('au_ecm_pac_n'
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_n_pac_L1', pval('au_n_pac_L1'), L1_tag);   % ROW L1 (register 1.-588)
 fprintf(fid, '  %-24s = %+.10f   <- b2_n (second lag, separate regressor)\n', 'au_n_pac_L2', pval('au_n_pac_L2'));
 fprintf(fid, '  %-24s = %+.10f   <- b3_n (third lag; b4_n = 0 asserted)\n', 'au_n_pac_L3', pval('au_n_pac_L3'));
-fprintf(fid, '  %-24s = %+.10f   <- b5_n / w_qn_nm on AU_Y_GAP (both fraction; aggregate->non-mining)\n', 'au_n_ygap_sr', pval('au_n_ygap_sr'));
+fprintf(fid, '  %-24s = %+.10f   <- b5_n / w_qn_nm on AU_YHAT_NM_DEM (both fraction; aggregate->non-mining)\n', 'au_n_ygap_sr', pval('au_n_ygap_sr'));
 fprintf(fid, '  %-24s = %+.10f   <- rho_n_aux (var_n own lag)\n', 'au_n_hat_rho', pval('au_n_hat_rho'));
 fprintf(fid, '  %-24s = %+.10f   <- a_n_y  ⚠ CONVENTION CHANGE, not a correction: the retired a_n_y_w was\n', 'au_n_hat_y', pval('au_n_hat_y'));
 fprintf(fid, '       a_n_y/w_qn_nm = %.4f/%.4f = %.4f, right while AU_Y_GAP stood in for the LIVE yhat_nm_dem (a\n', pprod('a_n_y'), pprod('w_qn_nm'), pprod('a_n_y')/pprod('w_qn_nm'));

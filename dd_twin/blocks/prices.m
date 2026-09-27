@@ -296,7 +296,7 @@ assert(pprod('alpha_pib') == 0, ...
      'CPI-for-VA substitution, so it lands SUBST) or re-adjudicate the row.'], pprod('alpha_pib'));
 assert(pprod('b_ECM_pib') ~= 0, ...
     ['prices ITEM C (C-C2): b_ECM_pib is now ZERO. The dropped ECM leg was the ONLY reason ' ...
-     'AU_PI_IB is PARTIAL and the only reason AU_P_IB_L has no reader. Re-pin pi_ib PORT.']);
+     'AU_PI_IB is PARTIAL and the only reason AU_P_IB_L has no reader. [superseded] NL7-F2 2026-09-27: AU_P_IB_L now has readers (AU_IBN_L, AU_RP_K, AU_EN_IB, AU_PI_IB) via the ECM leg. Re-pin pi_ib PORT.']);
 % ⭐ CONTROL A-C5 (STAGE A, the INVERSE class extended rather than replaced). The ECM leg
 % below is written ONLY because both of its constants are live in production. If either ever
 % goes to zero the leg becomes a structural zero that should be written OUT (trap 11), and
@@ -913,7 +913,7 @@ pih_std = std(pih(finh)); pihl_rng = max(pihl(finh)) - min(pihl(finh));
 % ⭑⭑⭑ STAGE 1 — THE MINING VA DEFLATOR (2026-09-02). au_pac.mod:2453 and :2405.
 % Prereg research/phase_c_2026-09-02/PREREG_MINING_VA_DEFLATOR.md. §1.-270 located this as the
 % twin's missing ToT IMPACT impulse: production's pi_Q_m reads eps_tot_perm DIRECTLY and
-% contemporaneously. ⛔ INERT BY CONSTRUCTION -- nothing reads either object yet (the consumer
+% contemporaneously. ⛔ INERT BY CONSTRUCTION -- nothing reads either object yet [superseded] NL7-F2 2026-09-27: AU_PI_Q_M is now read by AU_P_QM_L (prices.mod), which AU_VN_M reads in turn. (the consumer
 % is pQ_level -> piQ, a separate and much larger stage). The §1.-251 idiom.
 port_pqm = struct('au_pqm_rho',    pprod('rho_pQm'), ...
                   'au_pqm_alpha0', pprod('alpha_pQm'), ...
@@ -1046,7 +1046,7 @@ end
 % ⭑⭑⭑ STAGE 2 — THE CPI's FOOD AND ENERGY COMPONENTS (2026-09-02).
 % au_pac.mod:2653, :3290, :3293, :3296, :3302, :3305, :3308.
 % Prereg research/phase_c_2026-09-02/PREREG_CPI_COMPONENTS.md; motivation §1.-272.
-% ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD. STAGE 3 is the aggregate.
+% ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD. [superseded] NL7-F2 2026-09-27: STAGE 3 landed -- both are now read by AU_PI_AU. STAGE 3 is the aggregate.
 port_ef = struct('au_en_omega',   pprod('omega_en'),   'au_en_rho',   pprod('rho_en'), ...
                  'au_en_ecm',     pprod('b_ECM_en'), ...
                  'au_food_omega', pprod('omega_food'), 'au_food_rho', pprod('rho_food'), ...
@@ -1555,7 +1555,7 @@ dbase.res_AU_PI_G     = dseries(zeros(size(Bq)), dbase.dates(1), 'res_AU_PI_G');
 % ======================================================================
 % ⭑⭑⭑ STAGE 3a — THE pi_au AGGREGATE (2026-09-02). au_pac.mod:3063, :3314, :2293.
 % Prereg research/phase_c_2026-09-02/PREREG_CPI_AGGREGATE.md.
-% ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing live reads any of
+% ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing live reads any of [superseded] NL7-F2 2026-09-27, STAGE 3b: AU_CPI/AU_PQ now reads AU_PI_AU -- all three are live.
 % these three. STAGE 3b is the one-line repoint and carries the whole attribution.
 port_ag = struct('au_cpi_w_food', pprod('w_cpi_food'), ...
                  'au_cpi_w_en',   pprod('w_cpi_energy'), ...
@@ -1851,7 +1851,7 @@ g13std = [std(pwn(isfinite(pwn))), std(pgg(isfinite(pgg))), std(pqg(isfinite(pqg
 g13rng = max(pqg(isfinite(pqg))) - min(pqg(isfinite(pqg)));
 assert(all(g13std > 1e-6) && g13rng > 1e-4, ...
     'prices T13: the cascade does not move end to end (std %s, range %.3e)', mat2str(g13std,4), g13rng);
-fprintf(['T13 prices: the government-deflator cascade built UNWIRED. C1 law %.3e (wall 1e-12); ' ...
+fprintf(['T13 prices: the government-deflator cascade built UNWIRED. [superseded] NL7-F2 2026-09-27: 3 of 4 now read (AU_GN_L alone unread). C1 law %.3e (wall 1e-12); ' ...
          'C2 both bridges present structurally; C3 port %.1e; C4 residuals exactly 0; ' ...
          'std = %.4e %.4e %.4e %.4e, range(P_QG_L) %.4e\n'], ...
         g13c1, g13worst, g13std(1), g13std(2), g13std(3), g13std(4), g13rng);
@@ -2518,7 +2518,7 @@ fprintf(fid, '  ⭐ AND pi_au_core IS pi_c -- the equation THIS BLOCK''s AU_CPI 
 fprintf(fid, '  -0.0610 at Q1. ⇒ THE TWIN IS NOT WRONG-SIGNED ON THE OBJECT IT MODELS; it had no\n');
 fprintf(fid, '  food or energy component at all, and the parity leg has been comparing a CORE-shaped\n');
 fprintf(fid, '  CPI against production''s HEADLINE. That is what these seven equations start to fix.\n');
-fprintf(fid, '  ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD. The aggregate\n');
+fprintf(fid, '  ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD. [superseded] NL7-F2 2026-09-27: both now read by AU_PI_AU. The aggregate\n');
 fprintf(fid, '  pi_au and the AU_PQ repoint are STAGE 3. §1.-251''s idiom.\n');
 fprintf(fid, '  ⛔ AND IT DOES NOT PROMISE THE MAGNITUDE: even STAGE 3 only makes the OBJECTS MATCH.\n');
 fprintf(fid, '  The components carry their own coefficients and AU_P_QNM_L stays a ruled SUBST.\n');
@@ -2548,7 +2548,7 @@ for nmag = {'au_cpi_w_food','au_cpi_w_en','au_cpi_w_rent'}
 end
 fprintf(fid, '  %-24s = %+.10f   DERIVED as (1 - the three), production''s own form\n', ...
         'core weight', ag_core_w);
-fprintf(fid, '  ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing live\n');
+fprintf(fid, '  ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing live [superseded] NL7-F2 2026-09-27, STAGE 3b: AU_CPI/AU_PQ now reads AU_PI_AU.\n');
 fprintf(fid, '  reads AU_PI_C, AU_PI_AU_CORE or AU_PI_AU. STAGE 3b is the ONE-LINE repoint that\n');
 fprintf(fid, '  makes AU_PQ read AU_PI_AU, and it carries the entire attribution.\n');
 fprintf(fid, '  ⛔⛔ AU_PI_C IS NOT A PURE RENAME OF AU_CPI''s RHS, AND THE DIFFERENCE IS A SECOND\n');
@@ -2587,7 +2587,7 @@ fprintf(fid, '  precedent. au_alpha_pib is still READ, in the intercept weight.\
 fprintf(fid, '  [superseded 2026-09-03, ladder row 2.1] "AU_PI_M IS FROZEN (varexo in the joint model), so\n');
 fprintf(fid, '  AU_PI_IB moves only on its own residual." AU_PI_M is now the live composite; AU_PI_IB moves\n');
 fprintf(fid, '  on it through au_beta_pib_m as production''s pi_ib (:3067) does.\n');
-fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads either object -- AU_P_IB_L''s only production\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads either object -- AU_P_IB_L''s only production [superseded] NL7-F2 2026-09-27: AU_P_IB_L now has readers (AU_IBN_L, AU_RP_K, AU_EN_IB, AU_PI_IB) -- the ECM leg is written, not dropped.\n');
 fprintf(fid, '  reader IS the dropped ECM leg -- so this pair shares item D''s prediction that 0 of\n');
 fprintf(fid, '  136 parity legs move.\n');
 
@@ -2608,7 +2608,7 @@ fprintf(fid, '  AU_P_IB_STAR_L composes them. ⛔ [The sentence that stood here 
 fprintf(fid, '  would substitute AU_PQ (a CPI) at omega_pib = 0.678, which is a modelling decision\n');
 fprintf(fid, '  and not a port" -- was RIGHT when written and is now MOOT ON ITS OWN TERMS: the\n');
 fprintf(fid, '  substitute is NOT a CPI, it is AU_PQ_NM, ruled for this purpose at §1.-245(7).]\n');
-fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads either. AU_P_STAR_L will stay that way --\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads either. [superseded] NL7-F2 2026-09-27: AU_P_STAR_L now has 21 cross-block readers. AU_P_STAR_L will stay that way --\n');
 fprintf(fid, '  its only production reader ln_P (:2616) needs pQ_level, which is SUBST.\n');
 
 fprintf(fid, '\n=== T9 TRANCHE 2 [F]: THE TWO NOMINAL EXPENDITURE LEVELS ===\n');
@@ -2690,8 +2690,8 @@ fprintf(fid, '  [G3] carry no bridge at all -- but the twin has NO VARIABLE HOLD
 fprintf(fid, '  the wage LEVEL, wages.mod:49), so [G1] needs a visible x100 and [G4] the usual\n');
 fprintf(fid, '  /100. The x100 is not a new pattern here: AU_PIW_LIVE already writes one.\n');
 fprintf(fid, '  ⚠⚠ DISCLOSED: pi_w_nmk and pi_g are LIVE in production and this chain sits on a\n');
-fprintf(fid, '  wage host the coverage pin adjudicates PARTIAL. In the TWIN it is PORTED UNWIRED\n');
-fprintf(fid, '  -- nothing reads any of the four -- which is the tranche''s own prediction, not a\n');
+fprintf(fid, '  wage host the coverage pin adjudicates PARTIAL. In the TWIN it is PORTED UNWIRED [superseded] NL7-F2 2026-09-27: 3 of 4 now read, AU_GN_L alone unread.\n');
+fprintf(fid, '  -- nothing reads any of the four -- [superseded] NL7-F2 2026-09-27: AU_PI_W_NMK/AU_PI_G/AU_P_QG_L now read; only AU_GN_L unread -- which is the tranche''s own prediction, not a\n');
 fprintf(fid, '  claim that the partiality does not matter.\n');
 fprintf(fid, '  ⛔ au_rho_pg and au_prod_pub are ZERO and are WRITTEN OUT, not folded away\n');
 fprintf(fid, '  (trap 11), so the equations keep production''s shape and T13-C3b can fire.\n');

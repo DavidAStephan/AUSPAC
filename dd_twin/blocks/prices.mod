@@ -252,7 +252,7 @@ AU_P_M_E_L
 // system. The twin had NO mining VA deflator at all, so a boom reached its prices only through
 // the exchange rate, which is why the certified piQ spikes +1.1888 @Q1 against the twin's
 // substitute at -0.0223.
-// ⛔ INERT BY CONSTRUCTION, AND THAT IS THE DESIGN: nothing reads either object yet. The
+// ⛔ INERT BY CONSTRUCTION, AND THAT IS THE DESIGN: nothing reads either object yet. [superseded] NL7-F2 2026-09-27: AU_PI_Q_M is now read by AU_P_QM_L, which is read by AU_VN_M. The
 // consumer is pQ_level -> piQ, which needs four ENDOGENOUS VA-share equations and collides with
 // the standing pQ_level -> AU_PQ SUBST ruling. §1.-251's idiom, as PHASE C STEP 1 used it.
 // ⛔ HOME: pi_Q_m reads e_level, and AU_E_L is built by PHASE B in THIS block at PILOT step 7c;
@@ -268,7 +268,7 @@ AU_P_QM_L
 // pi_c -- the equation this block's AU_CPI already models, both -0.0610 at Q1. ⇒ THE TWIN IS
 // NOT WRONG-SIGNED ON THE OBJECT IT MODELS; it has no food or energy component at all, and the
 // parity leg has been comparing a CORE-shaped CPI against production's HEADLINE.
-// ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD yet. The aggregate pi_au
+// ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD yet. [superseded] NL7-F2 2026-09-27: STAGE 3 landed -- both are now read by AU_PI_AU (STAGE 3a), beside their own level accumulators. The aggregate pi_au
 // and the AU_PQ repoint are STAGE 3. §1.-251's idiom, as PHASE C STEP 1 and STAGE 1 used it.
 AU_P_OIL_AUD_L
 AU_P_EN_STAR_L
@@ -278,7 +278,7 @@ AU_P_FOOD_STAR_L
 AU_PI_AU_FOOD
 AU_P_FOOD_L
 // ⭑⭑⭑ STAGE 3a — THE pi_au AGGREGATE (2026-09-02). au_pac.mod:3063, :3314, :2293.
-// ⛔ PURELY ADDITIVE: AU_CPI is NOT touched, so nothing live reads any of these three and the
+// ⛔ PURELY ADDITIVE: AU_CPI is NOT touched, so nothing live reads any of these three and the [superseded] NL7-F2 2026-09-27, STAGE 3b: AU_CPI (AU_PQ) now reads AU_PI_AU -- all three are live.
 // stage is INERT. STAGE 3b is the one-line repoint that makes AU_PQ read AU_PI_AU, and it
 // carries the entire attribution. §1.-251's idiom, fourth use this session.
 AU_PI_C
@@ -1312,7 +1312,7 @@ model;
   // live input. Note the sign is the MIRROR of the accumulators above — they carry
   // (inflation - target) + pi_ss, this carries (target - pi_ss) — and that is production's
   // arithmetic, not a transcription slip: ln_P is the TARGET path, ln_P_star + pQ_level.
-  // ⛔ PORTED UNWIRED, and it will STAY unwired for a reason worth naming: its only production
+  // ⛔ PORTED UNWIRED, and it will STAY unwired for a reason worth naming: its only production [superseded] NL7-F2 2026-09-27: AU_P_STAR_L now has 21 readers in the joint model (e.g. AU_PI_IB, AU_PI_C, AU_PI_AU_FOOD) -- the SUBST ruling on pQ_level does not block cross-block reads elsewhere.
   // reader is ln_P (:2616) = ln_P_star + pQ_level, and pQ_level is adjudicated SUBST (AU_PQ is
   // a CPI, production's pQ_level a four-sector VA composite). Inertness never justifies a
   // refusal (§8); it does oblige saying so.
@@ -1655,7 +1655,7 @@ model;
   // MISMATCH. AU_CPI writes its AR term as au_pc_rho*diff(log(AU_PQ(-1))) -- LAGGED HEADLINE --
   // where production's pi_c (:3063) writes rho_pc*pi_c(-1) -- LAGGED CORE. This equation uses
   // AU_PI_C(-1), production's object. ⇒ the repair is made HERE and changes NO leg, because
-  // nothing reads AU_PI_C until STAGE 3b flips AU_CPI. Recorded so 3b's attribution names BOTH
+  // nothing reads AU_PI_C until STAGE 3b flips AU_CPI. [superseded] NL7-F2 2026-09-27: STAGE 3b landed -- AU_CPI/AU_PQ now reads AU_PI_AU, which reads AU_PI_AU_CORE, which reads AU_PI_C. Recorded so 3b's attribution names BOTH
   // repairs (the aggregate AND the AR object), not one.
   //
   // ⛔ UNITS: AU_PI_C is PERCENT, production's own class. That is why AU_CPI's three /100
@@ -1795,7 +1795,7 @@ model;
   //
   // ⚠⚠ DISCLOSED, NOT DISCOVERED LATER: pi_w_nmk and pi_g are LIVE in production and this
   // chain sits on top of a wage host the coverage pin adjudicates PARTIAL. In the TWIN the
-  // chain is PORTED UNWIRED -- nothing reads any of the four -- which is the tranche's own
+  // chain is PORTED UNWIRED -- nothing reads any of the four -- which is the tranche's own [superseded] NL7-F2 2026-09-27: 3 of 4 are now read (AU_PI_W_NMK by AU_PI_G, AU_PI_G by AU_PI_C/AU_P_QG_L, AU_P_QG_L by AU_GN_L/AU_EN_G/AU_EN_IG/AU_VN_NMK); AU_GN_L alone remains unread.
   // falsifiable prediction, not a claim that the partiality does not matter.
 
   // [G1] au_pac.mod:2452  pi_w_nmk = rho_wnmk*pi_w_nmk(-1) + (1-rho_wnmk)*pi_w + eps_wnmk.

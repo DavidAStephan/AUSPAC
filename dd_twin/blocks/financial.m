@@ -1283,7 +1283,7 @@ fprintf(fid, '  ⚠ INERT BY CONSTRUCTION, DISCLOSED: AU_I_US\n');
 % that "its reader i_au is blocked". THAT IS NOW FALSE: AU_I_AU is live below and reads it.
 % Found by GREPPING FOR IT before the battery did -- §6 trap 14, fourth stage running.
 
-fprintf(fid, '  (its reader pv_i_uip is a belief-VAR literal the twin does not carry) and\n');
+fprintf(fid, '  (its reader pv_i_uip is a belief-VAR literal the twin does not carry) [superseded] NL7-F2 2026-09-27: the twin DOES carry it, as AU_PV_I_UIP, which reads AU_I_US. and\n');
 fprintf(fid, '  AU_USTP_GAP (its reader tp is the closed ruling). They are carried because the\n');
 fprintf(fid, '  block is ported as a BLOCK; the row count does not imply they transmit.\n');
 fprintf(fid, '  ABSENT, all FOREIGN and disclosed (the ledger''s ex PD-8 row, unchanged): pi_us_gap,\n');

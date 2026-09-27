@@ -125,7 +125,9 @@ for Th = [200 400]
     [YNM_A, YDOM_A] = e3_recon(s0, rs, w, rho_ynm);
     NS.(sprintf('T%d', Th)) = struct('initB', initB, 'innov0B', innov0B, 'exonB', {exonB}, 'lastB', lastB, 'rs', rs, 's0', s0, 'YNM_A', YNM_A, 'YDOM_A', YDOM_A);
     k0resid = max(abs(YNM_A - s0.AU_YHAT_NM(rs).data));
-    frep('T=%d K-HIST (no-shock): max|YNM_A - compiled AU_YHAT_NM| = %.3e (bar 1e-12) : %s\n', Th, k0resid, string(k0resid < 1e-12));
+    % K-HIST bar restated BEFORE its first valid reading (register 1.-652): 1e-12 sat below the backward solver's floor (~1e-11 absolute
+    % measured on AU_YHAT_DOM); a reconstruction check on SOLVED paths is scored at 1e-9.
+    frep('T=%d K-HIST (no-shock): max|YNM_A - compiled AU_YHAT_NM| = %.3e (bar 1e-9, the solver floor) : %s\n', Th, k0resid, string(k0resid < 1e-9));
     wID = w; wID_ldsh = struct('c',w.c,'ibt',w.ib,'ih',w.ih,'gc',w.gc,'gi',w.gi,'x',w.x,'m',w.m,'ibm',w.ib*w.ibm);
     [YNM_ID, ~] = e3_recon_ldsh(s0, rs, wID_ldsh, w.nmg, rho_ynm);
     kidresid = max(abs(YNM_ID - YNM_A));
@@ -149,7 +151,7 @@ for kk = 1:nAll
     solved(kk) = true;
     [YNM_A1, ~] = e3_recon(s1, NS.T200.rs, w, rho_ynm);
     [YNM_B1, ~] = e3_recon_ldsh(s1, NS.T200.rs, ldsh_launch, w.nmg, rho_ynm);
-    [YNM_A0, ~] = deal(NS.T200.YNM_A);
+    YNM_A0 = NS.T200.YNM_A;
     [YNM_B0, ~] = e3_recon_ldsh(NS.T200.s0, NS.T200.rs, ldsh_launch, w.nmg, rho_ynm);
     dYNM_arm  = YNM_B1 - YNM_A1;   % the E3 reweighting wedge UNDER this arm
     dYNM_base = YNM_B0 - YNM_A0;   % the same wedge on the no-shock baseline (already reported below via T200's own dYNM)
@@ -238,9 +240,9 @@ YDOM = wgt_c*(s.AU_DLN_C(rs).data - gQ) ...
      + wgt_gi*(diff(log([s.AU_IG(rs(1)-1).data; s.AU_IG(rs).data])) - gQ) ...
      + wgt_x*(diff(log([s.AU_X(rs(1)-1).data; s.AU_X(rs).data])) - gQ) ...
      - wgt_m*(diff(log([s.AU_M(rs(1)-1).data; s.AU_M(rs).data])) - gQ) ...
-     + (s.AU_IV_GAP(rs).data - [s.AU_IV_GAP(rs(1)-1).data; s.AU_IV_GAP(rs(1):rs(end)-1).data]) ...
-     + (s.AU_IV_AG(rs).data  - [s.AU_IV_AG(rs(1)-1).data;  s.AU_IV_AG(rs(1):rs(end)-1).data]) ...
-     + (s.AU_IV_M(rs).data   - [s.AU_IV_M(rs(1)-1).data;   s.AU_IV_M(rs(1):rs(end)-1).data]);
+     + diff([s.AU_IV_GAP(rs(1)-1).data; s.AU_IV_GAP(rs).data]) ...
+     + diff([s.AU_IV_AG(rs(1)-1).data;  s.AU_IV_AG(rs).data]) ...
+     + diff([s.AU_IV_M(rs(1)-1).data;   s.AU_IV_M(rs).data]);
 end
 
 function [YNM, YDOM] = e3_recon(s, rs, w, rho_ynm)
@@ -248,7 +250,7 @@ function [YNM, YDOM] = e3_recon(s, rs, w, rho_ynm)
 [YDOM, ~] = e3_ydom_legs(s, rs, w.c, w.ib, w.ih, w.gc, w.gi, w.x, w.m, w.nmg);
 ibmdiff = diff(log([s.AU_IB_M(rs(1)-1).data; s.AU_IB_M(rs).data]));
 epsQ = s.AU_EPS_Q(rs).data;
-T = numel(rs); YNM = zeros(T,1); prev = s.AU_YHAT_NM(rs(1)-1).data;
+T = numel(epsQ); YNM = zeros(T,1); prev = s.AU_YHAT_NM(rs(1)-1).data;   % numel on a dates range is 1 (the first-run defect)
 for t = 1:T
     YNM(t) = rho_ynm*prev + (YDOM(t) - w.ib*w.ibm*ibmdiff(t) + epsQ(t));
     prev = YNM(t);
@@ -260,7 +262,7 @@ function [YNM, YDOM] = e3_recon_ldsh(s, rs, ldsh, wnmg, rho_ynm)
 [YDOM, ~] = e3_ydom_legs(s, rs, ldsh.c, ldsh.ibt, ldsh.ih, ldsh.gc, ldsh.gi, ldsh.x, ldsh.m, wnmg);
 ibmdiff = diff(log([s.AU_IB_M(rs(1)-1).data; s.AU_IB_M(rs).data]));
 epsQ = s.AU_EPS_Q(rs).data;
-T = numel(rs); YNM = zeros(T,1); prev = s.AU_YHAT_NM(rs(1)-1).data;
+T = numel(epsQ); YNM = zeros(T,1); prev = s.AU_YHAT_NM(rs(1)-1).data;   % numel on a dates range is 1 (the first-run defect)
 for t = 1:T
     YNM(t) = rho_ynm*prev + (YDOM(t) - ldsh.ibm*ibmdiff(t) + epsQ(t));
     prev = YNM(t);
@@ -271,7 +273,7 @@ function [YNM, YDOM] = e3_recon_noibm(s, rs, w, rho_ynm)
 % NEG control: production weights but the IB_M netting term dropped entirely
 [YDOM, ~] = e3_ydom_legs(s, rs, w.c, w.ib, w.ih, w.gc, w.gi, w.x, w.m, w.nmg);
 epsQ = s.AU_EPS_Q(rs).data;
-T = numel(rs); YNM = zeros(T,1); prev = s.AU_YHAT_NM(rs(1)-1).data;
+T = numel(epsQ); YNM = zeros(T,1); prev = s.AU_YHAT_NM(rs(1)-1).data;   % numel on a dates range is 1 (the first-run defect)
 for t = 1:T
     YNM(t) = rho_ynm*prev + (YDOM(t) + epsQ(t));   % no -w.ib*w.ibm*ibmdiff term
     prev = YNM(t);

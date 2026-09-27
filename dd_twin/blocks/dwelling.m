@@ -595,7 +595,7 @@ fprintf(fid, '  ⛔ a_ih_uc = %+.4f — NOT ZERO. The M6 driver §3.1 and CLAUDE
 fprintf(fid, '  is 0 and instruct porting uc_h_gap "zero-weighted with a live assertion that\n');
 fprintf(fid, '  it is still zero"; THAT ASSERTION WOULD FAIL. au_pac.mod:2027 tags it\n');
 fprintf(fid, '  "XM-H1, LIVE". CLAUDE.md records Check J''s FOUNDING CASE, true when written.\n');
-fprintf(fid, '  ⚠ INERT IN THIS PASS BY DESIGN: nothing reads these seven until STEP B\n');
+fprintf(fid, '  ⚠ INERT IN THIS PASS BY DESIGN: nothing reads these seven until STEP B [superseded] NL7-F2 2026-09-27: STEP B landed, all seven now read\n');
 fprintf(fid, '  repoints the LIVE dwelling target from its AU_I_GAP substitute onto\n');
 fprintf(fid, '  AU_UC_H_GAP and adds the a_ih_ph*AU_PH_GAP leg. The inertness IS the control.\n');
 fprintf(fid, '  ⭑ DECLARED NORMALISATION on AU_PH_GAP: production defines ph_gap as the\n');

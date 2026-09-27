@@ -614,14 +614,14 @@ for t = f7t0:f7t1
     depi(t) = pval('au_rho_dep_inc')*depi(t-1) + (1-pval('au_rho_dep_inc'))*pval('au_dep2y_ss')*idep(t);
     shg(t)  = pval('au_w_sav_l')*wth(t) + pval('au_w_sav_t')*trh(t) + pval('au_w_sav_p')*prh(t) ...
             - pval('au_c_share_sav')*(log(E2.AU_HH_COR(t)) - E2.AU_HH_OCOR_L(t));   % STEP G3: the x100 removed, see fiscal.mod [H12]
-    yhi(t)  = (pval('au_w_sav_l')*wth(t) + pval('au_w_sav_t')*(trh(t) - trH(t)) ...
-             + pval('au_w_sav_p')*prh(t))/wsum;
+    yhi(t)  = log((pval('au_w_sav_l')*exp(wth(t)) + pval('au_w_sav_t')*exp(trh(t) - trH(t)) ...
+             + pval('au_w_sav_p')*exp(prh(t)))/wsum);   % ROW NL4-E1: law = history
     % ---- wave 3
     dsr(t)  = pval('au_rho_dsr')*dsr(t-1) + (1-pval('au_rho_dsr'))*pval('au_d2y_ss') ...
               *(E2.AU_I_LH(t) - f7_lh_anchor) + pval('au_kappa_dsr_d2y')*d2y(t);
     fws(t)  = (1-pval('au_theta_fw'))*fws(t-1) + pval('au_s_fw')*shg(t-1) ...
             + pval('au_alpha_fw_y')*yg1 + pval('au_alpha_fw_i')*(ig1/100);
-    yhd(t)  = yhi(t) + pval('au_w_sav_t')*trH(t)/wsum - E2.AU_TAU_PAYG_GAP(t);
+    yhd(t)  = log(exp(yhi(t)) + pval('au_w_sav_t')*(exp(trh(t)) - exp(trh(t) - trH(t)))/wsum) - E2.AU_TAU_PAYG_GAP(t);   % ROW NL4-E1
     % ---- wave 4
     wlt(t)  = pval('au_rho_wlth')*wlt(t-1) + (1-pval('au_rho_wlth'))* ...
               (pval('au_kappa_ph')*E2.AU_PH_GAP(t-1) ...
@@ -656,6 +656,16 @@ assert(f7_wlt_std > 1e-8, ...
 % that a nonzero there is a finding rather than a surprise.
 f7_dyb = dbase.AU_DY_BAR_GAP.data;
 assert(max(abs(f7_dyb(isfinite(f7_dyb)))) < 1e-12, 'fiscal STEP F: AU_DY_BAR_GAP is not zero');
+% ROW NL4-E1 CONTROL C-E1 -- the exact aggregate against its retired first-order law, WHOLE series.
+e1w = [pval('au_w_sav_l') pval('au_w_sav_t') pval('au_w_sav_p')]/wsum;
+e1x = [wth, trh - trH, prh]; e1lin = e1x*e1w';          % retired linear law: controls only, never saved
+e1J = yhi - e1lin; e1r = (q0+1:f7t1)';
+assert(all(isnan(yhi([1:q0-1, f7t1+1:nT]))) && all(isfinite(yhi(q0:f7t1))), 'fiscal NL4-E1 C-E1: history not NaN outside its window / finite inside');
+assert(all(e1J(e1r) >= -1e-15), 'fiscal NL4-E1 C-E1: Jensen violated -- a share or sign is wrong');
+assert(max(e1J(e1r)) > 1e-3, 'fiscal NL4-E1 C-E1 arm L: the history equals the retired linear law -- the exact form did not land');
+assert(abs(log(exp([0.1 0.1 0.1])*e1w') - 0.1) < 1e-14, 'fiscal NL4-E1 C-E1: common move not 1:1');
+fprintf('fiscal NL4-E1 C-E1: exact-minus-linear on history max %.4e at %s, launch %.4e\n', max(e1J(e1r)), ...
+    char(dbase.dates(q0 + find(e1J(e1r) == max(e1J(e1r)), 1))), e1J(f7t1));
 f7_win = sprintf('%s..%s', char(dbase.dates(f7t0)), char(dbase.dates(f7t1)));
 
 
@@ -663,7 +673,7 @@ f7_win = sprintf('%s..%s', char(dbase.dates(f7t0)), char(dbase.dates(f7t1)));
 % M6 STAGE 8 DEEP PUSH — TRANCHE B1. FOUR INERT PORTS (au_pac.mod :2476 :2479 :2643 :2645).
 % ⛔ STILL ABOVE EVERY dyn_ols CALL IN THIS FILE (run-rule 13): dyn_ols PARSES the .mod, so
 % the four new endogenous names and res_AU_NMK_RESID must already exist in dbase when it runs.
-% ⭑ THE PREDICTION THESE FOUR SHARE: nothing live reads any of them, so 0 of 136 parity legs
+% ⭑ THE PREDICTION THESE FOUR SHARE: nothing live reads any of them, [superseded] NL7-F2 2026-09-27: AU_NMK_RESID is now read by AU_QN_NMK_L; the other three remain unread. so 0 of 136 parity legs
 % move while mod_sha1 and the counts line both change. That is falsifiable precisely BECAUSE
 % they are unwired (trap 25) — a port that cannot move anything is the only kind whose "nothing
 % happened" is a result rather than an absence of evidence.
@@ -770,7 +780,7 @@ b1_win = sprintf('%s..%s', char(dbase.dates(b1t0)), char(dbase.dates(b1t1)));
 % :3124) plus the eps_nmk inversion [D0].
 % ⛔ STILL ABOVE EVERY dyn_ols CALL IN THIS FILE (run-rule 13): dyn_ols PARSES the .mod, so
 % the six new endogenous names must already exist in dbase when it runs.
-% ⭑ THE PREDICTION THESE SIX SHARE with item C's two: nothing live reads any of them, so 0 of
+% ⭑ THE PREDICTION THESE SIX SHARE with item C's two: nothing live reads any of them, [superseded] NL7-F2 2026-09-27: AU_QN_NMK_L/AU_YHAT_NMK_DEM/AU_Q_NMK_L now read each other and AU_Q_NMK; AU_EPS_NMK and AU_DLN_Q_NMK remain unread. so 0 of
 % 136 parity legs move while mod_sha1 and the counts line both change (trap 25).
 % ⛔⛔ TRAP 10 IS WHY THIS SECTION BUILDS ITS OWN WINDOW GATE AND TOUCHES NEITHER e7in NOR
 % b1_ok. A NaN at t=1 dropped into an existing gate list shifts that gate's whole sample by a
@@ -1118,6 +1128,7 @@ fprintf(fid, '  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = %
 fprintf(fid, '\n=== M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (17 of 23 rows) ===\n');
 fprintf(fid, 'au_pac.mod:3354-:3443. The other 6 sit in business_inv (2), dwelling (3), financial (1).\n');
 fprintf(fid, 'Window %s. Worst |diff| on %d ported values: %.3e on %s\n', f7_win, size(f7map,1), f7worst, f7worstname);
+fprintf(fid, 'ROW NL4-E1 CONTROL C-E1: exact-minus-linear on history max %.4e at %s, launch %.4e\n', max(e1J(e1r)), char(dbase.dates(q0 + find(e1J(e1r) == max(e1J(e1r)), 1))), e1J(f7t1));
 fprintf(fid, '  au_lh_anchor DERIVED from production i_ss + (1-omega_lh)*tp_ss + spread_lh = %+.16g\n', f7_lh_anchor);
 fprintf(fid, '⛔⛔ STILL A DYNAMIC SINK. Production''s only route from this chain into the live model\n');
 fprintf(fid, 'is ph_eq''s beta_phy*(wt_H + tr_H + prop_H), and beta_phy is EXACTLY ZERO (asserted\n');
@@ -1275,7 +1286,7 @@ fprintf(fid, '  AU_NMK_TREND identically zero on history, so its accumulation mu
 fprintf(fid, '  The upstream half of C1b is a DEBT GUARD: the day AU_NMK_TREND gains a\n');
 fprintf(fid, '  history it fires and names the control that has to be restored.\n');
 fprintf(fid, '  CONTROL B1-C2 (AU_G_GAP still absent from fiscal.mod code): PASS\n');
-fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the four, so\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the four, [superseded] NL7-F2 2026-09-27: AU_NMK_RESID now read by AU_QN_NMK_L; the other three remain unread. so\n');
 fprintf(fid, '  the tranche predicts 0 of 136 parity legs move. Recording it here so a later\n');
 fprintf(fid, '  reader knows the zero was PREDICTED, not discovered.\n');
 
@@ -1326,7 +1337,7 @@ fprintf(fid, '  is now the EXACT LEVEL of the non-market IO-content sum S (suppl
 fprintf(fid, '  no accumulator leg left to be PARTIAL. A non-zero theta_dem_nmk would need a\n');
 fprintf(fid, '  partial-adjustment respecification of AU_Q_NMK_L, which the principal owns.\n');
 fprintf(fid, '  CONTROL C-D4 watches that precondition, so it fires the day the deferral ends.\n');
-fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the five, so\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the five, [superseded] NL7-F2 2026-09-27: three of the five now read each other/AU_Q_NMK; AU_EPS_NMK and AU_DLN_Q_NMK remain unread. so\n');
 fprintf(fid, '  this tranche shares TRANCHE B1''s prediction -- 0 of 136 parity legs move.\n');
 
 fprintf(fid, '\nFISCAL BLOCK: PORTED\n');

@@ -163,7 +163,7 @@ if cacheOn
         C = load(cfile);
         S.ooT0 = C.ooT0; S.dT0 = C.dT0; S.oo2T0 = C.oo2T0; S.d2T0 = C.d2T0; S.fpPS = C.fpPS;
         S.PESTAR = S.d2T0.termPE;
-        S.fullb  = struct('tolmode','relative','auxinit',true,'termPE',S.PESTAR);
+        S.fullb  = struct('tolmode','relative','auxinit',true,'termPE',S.PESTAR,'accept_relres',1e-10);   % fullb accept_relres (register 1.-652)
         fprintf('pf_exhibit_setup: CACHE HIT %s (T=%d) -- step 5 solves loaded, not recomputed\n', ckey(1:16), T);
         return
     end
@@ -190,7 +190,7 @@ pstarOpt = struct('tolmode','relative','auxinit',true, 'guess', oo2Tseed.endo_si
 [S.oo2T0, S.d2T0, S.fpPS] = pf_solve_fp(2*T, S.a, pstarOpt, S.binfo, 1e-4, 40);
 assert(S.d2T0.ok, 'pf_exhibit_setup: the terminal-condition fixed point did not converge');
 S.PESTAR = S.d2T0.termPE;
-S.fullb  = struct('tolmode','relative','auxinit',true,'termPE',S.PESTAR);
+S.fullb  = struct('tolmode','relative','auxinit',true,'termPE',S.PESTAR,'accept_relres',1e-10);   % fullb accept_relres (register 1.-652): as seedopt (N1.6d)
 if cacheOn
     ooT0 = S.ooT0; dT0 = S.dT0; oo2T0 = S.oo2T0; d2T0 = S.d2T0; fpPS = S.fpPS; %#ok<NASGU>
     save(cfile, 'ooT0', 'dT0', 'oo2T0', 'd2T0', 'fpPS', '-v7.3');

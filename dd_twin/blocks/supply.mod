@@ -550,7 +550,7 @@ model;
 
   // ============================================================================
   // ⭑⭑⭑ M5 STEP A — THE NON-MINING-MARKET SECTOR POTENTIAL (DECISION_RULE_M5A.md).
-  // ADDITIVE ONLY: nothing above changes, and NOTHING IN THE TWIN READS THESE FOUR YET.
+  // ADDITIVE ONLY: nothing above changes, and NOTHING IN THE TWIN READS THESE FOUR YET. [superseded] NL7-F2 2026-09-27: all four (AU_KB_NM, AU_WDR_DD, AU_WDR_CAP, AU_QN_NM_L) are now read -- AU_QN_NM_L by AU_YHAT_NM_DEM (M5 STEP B+C), and AU_KB_NM/AU_WDR_DD/AU_WDR_CAP feed AU_QN_NM_L's own law.
   // They exist because production's yhat_nm_dem (:3156) needs ln_QN_nm, and both frozen
   // quasi-industries need yhat_nm_dem. FINDINGS_M5_SCOPING.md §3 is the measurement.
   // ⛔ AU_YSTAR_L ABOVE IS DELIBERATELY UNTOUCHED. It is the AGGREGATE potential and must

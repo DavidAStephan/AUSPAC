@@ -1,0 +1,66 @@
+nl4_e3_t0 | 2026-09-27 10:21:11 | SPEC_NL4-E3_E4.md E3 sec1 E0 | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+consumption_joint.mod 1e12cb4958064c9bc989f1cd557818bde9f10644
+
+COMPILED PRODUCTION WEIGHTS (READ): c=0.5500 ib=0.1300 ih=0.0600 gc=0.2000 gi=0.0400 x=0.2500 m=0.2300 nm_g=0.577098 ib_m=0.2100 rho_ynm=0.3000
+
+================================================================================
+LAUNCH SHARES (ydom_launch_shares.m's own convention, inlined here -- T0 makes NO model change)
+launch index (all-9-finite) k = 2025Q4 ;  find(isfinite(AU_IB_M),1,'last') = 2025Q4
+LAUNCH SHARES at k=2025Q4: c=0.512909 ibt=0.148171 ih=0.053286 gc=0.229960 gi=0.038201 x=0.250138 m=0.237009 ibm=0.027842  sum(c..m, signed C+IB+IH+G+IG+X-M)=0.995657
+spec sec0 comparator (its own read): C 0.514, IB 0.148, IH 0.053, G 0.229, IG 0.039, X 0.247, M 0.241
+
+================================================================================
+ARM TABLE (15 LR arms, read from dd_twin/probes/lr_probe.m's addA table, never typed)
+  LRARMDEF | eps_pop_bar_B    | wall=LR1  | kind=level | size=0.01 | exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L}
+  LRARMDEF | eps_part_bar     | wall=LR2  | kind=level | size=0.01 | exo={AU_NSUP_L,AU_LSUP_L}
+  LRARMDEF | eps_hours_bar    | wall=LR2  | kind=level | size=0.01 | exo={AU_LSUP_L}
+  LRARMDEF | eps_ustar_A      | wall=LR2  | kind=level | size=-1 | exo={AU_UBAR}
+  LRARMDEF | eps_eff_bar      | wall=LR2  | kind=level | size=0.01 | exo={AU_EFF_L}
+  LRARMDEF | eps_c            | wall=LR3  | kind=res   | size=0.019285139 | exo={res_AU_HH_COR}
+  LRARMDEF | eps_i            | wall=LR3  | kind=res   | size=0.25 | exo={res_AU_I_GAP,res_bs_i_gap}
+  LRARMDEF | eps_g            | wall=LR3  | kind=res   | size=0.043728914 | exo={res_AU_G}
+  LRARMDEF | eps_s            | wall=LR3  | kind=res   | size=-9.4164784 | exo={res_AU_S_GAP,res_bs_s_gap}
+  LRARMDEF | eps_pibar_au     | wall=LR3  | kind=res   | size=0.25 | exo={res_AU_PIBAR}
+  LRARMDEF | eps_ustar_B      | wall=LR3  | kind=decay | size=-1 | exo={AU_UBAR}
+  LRARMDEF | eps_tp           | wall=LR3  | kind=res   | size=0.25 | exo={res_AU_TP}
+  LRARMDEF | eps_pQ_nm        | wall=LR3  | kind=res   | size=0.01 | exo={res_AU_PQ_NM}
+  LRARMDEF | eps_pibar_perm   | wall=LR4  | kind=level | size=0.25 | exo={AU_PITAR_DEV}
+  LRARMDEF | eps_wdr_perm     | wall=LR5  | kind=level | size=0.01 | exo={AU_WDR_L}
+  LRARMDEF | eps_tot_perm     | wall=LR5  | kind=res   | size=0.09531018 | exo={res_AU_PCOM_BAR}
+
+================================================================================
+NO-SHOCK BASELINE (T=200, T=400): K-HIST (recon==compiled), K-ID (shares:=prod weights => 0), NEG (drop IB_M netting)
+T=200 K-HIST (no-shock): max|YNM_A - compiled AU_YHAT_NM| = 5.451e-03 (bar 1e-12) : false
+T=200 K-ID (shares := production weights): max|dYNM| = 0.000e+00 (bar 1e-15) : true
+T=200 NEG (IB_M netting dropped): max|dYNM vs compiled| = 5.743e-03 (must exceed 1e-6) : FIRES=true
+T=400 K-HIST (no-shock): max|YNM_A - compiled AU_YHAT_NM| = 5.451e-03 (bar 1e-12) : false
+T=400 K-ID (shares := production weights): max|dYNM| = 0.000e+00 (bar 1e-15) : true
+T=400 NEG (IB_M netting dropped): max|dYNM vs compiled| = 5.743e-03 (must exceed 1e-6) : FIRES=true
+
+================================================================================
+ARMS AT T=200 (control = the T=200 no-shock baseline; the CLOSE-LOW/BUILD rule is scored here)
+  ARM eps_pop_bar_B    wall=LR1  T=200: max|dYNM_move|=5.848630e-05  max|YNM_A|=5.761094e-03  ratio=1.015194e-02 (bar 0.01)  dYNM@Q1=-5.848630e-05 dYNM@Q200=-5.848630e-05 : false
+  ARM eps_part_bar     wall=LR2  T=200: max|dYNM_move|=1.298819e-05  max|YNM_A|=5.273861e-03  ratio=2.462748e-03 (bar 0.01)  dYNM@Q1=1.298819e-05 dYNM@Q200=1.298819e-05 : true
+  ARM eps_hours_bar    wall=LR2  T=200: max|dYNM_move|=1.305140e-05  max|YNM_A|=5.263484e-03  ratio=2.479612e-03 (bar 0.01)  dYNM@Q1=1.305140e-05 dYNM@Q200=1.305140e-05 : true
+  ARM eps_ustar_A      wall=LR2  T=200: max|dYNM_move|=1.348982e-05  max|YNM_A|=5.302362e-03  ratio=2.544116e-03 (bar 0.01)  dYNM@Q1=1.348982e-05 dYNM@Q200=1.348982e-05 : true
+  ARM eps_eff_bar      wall=LR2  T=200: max|dYNM_move|=1.305140e-05  max|YNM_A|=5.263484e-03  ratio=2.479612e-03 (bar 0.01)  dYNM@Q1=1.305140e-05 dYNM@Q200=1.305140e-05 : true
+  ARM eps_c            wall=LR3  T=200: max|dYNM_move|=8.042588e-04  max|YNM_A|=1.291001e-02  ratio=6.229730e-02 (bar 0.01)  dYNM@Q1=-8.042588e-04 dYNM@Q200=-8.042588e-04 : false
+  ARM eps_i            wall=LR3  T=200: max|dYNM_move|=7.513931e-06  max|YNM_A|=4.460104e-03  ratio=1.684699e-03 (bar 0.01)  dYNM@Q1=7.513931e-06 dYNM@Q200=7.513931e-06 : true
+  ARM eps_g            wall=LR3  T=200: max|dYNM_move|=5.041855e-04  max|YNM_A|=7.531048e-03  ratio=6.694759e-02 (bar 0.01)  dYNM@Q1=5.041855e-04 dYNM@Q200=5.041855e-04 : false
+  ARM eps_s            wall=LR3  T=200: max|dYNM_move|=1.150522e-05  max|YNM_A|=2.644390e-03  ratio=4.350804e-03 (bar 0.01)  dYNM@Q1=1.150522e-05 dYNM@Q200=1.150522e-05 : true
+  ARM eps_pibar_au     wall=LR3  T=200: max|dYNM_move|=2.950382e-07  max|YNM_A|=4.489836e-03  ratio=6.571247e-05 (bar 0.01)  dYNM@Q1=2.950382e-07 dYNM@Q200=2.950382e-07 : true
+  ARM eps_ustar_B      wall=LR3  T=200: max|dYNM_move|=1.348982e-05  max|YNM_A|=5.302362e-03  ratio=2.544116e-03 (bar 0.01)  dYNM@Q1=1.348982e-05 dYNM@Q200=1.348982e-05 : true
+  ARM eps_tp           wall=LR3  T=200: max|dYNM_move|=7.202191e-07  max|YNM_A|=4.547488e-03  ratio=1.583773e-04 (bar 0.01)  dYNM@Q1=-7.202191e-07 dYNM@Q200=-7.202191e-07 : true
+  ARM eps_pQ_nm        wall=LR3  T=200: max|dYNM_move|=3.671155e-07  max|YNM_A|=4.598670e-03  ratio=7.983081e-05 (bar 0.01)  dYNM@Q1=-3.671155e-07 dYNM@Q200=-3.671155e-07 : true
+  ARM eps_pibar_perm   wall=LR4  T=200: max|dYNM_move|=2.429778e-06  max|YNM_A|=4.562126e-03  ratio=5.325978e-04 (bar 0.01)  dYNM@Q1=-2.429778e-06 dYNM@Q200=-2.429778e-06 : true
+  ARM eps_wdr_perm     wall=LR5  T=200: max|dYNM_move|=4.228923e-09  max|YNM_A|=4.537636e-03  ratio=9.319661e-07 (bar 0.01)  dYNM@Q1=4.228923e-09 dYNM@Q200=4.228923e-09 : true
+  ARM eps_tot_perm     wall=LR5  T=200: max|dYNM_move|=5.641627e-07  max|YNM_A|=4.631053e-03  ratio=1.218217e-04 (bar 0.01)  dYNM@Q1=-5.641627e-07 dYNM@Q200=-5.641627e-07 : true
+R0 arms solved: 16/16 (74 s)
+
+================================================================================
+EXTRA: eps_tot_perm at T=400 (feeds C-W3 below)
+
+================================================================================
+C-W3 (R0-INDICATIVE reading ONLY -- the PF gate (W3E-R) is the wall, not this number), growth over growth
+
+nl4_e3_t0: ABORTED -- Index exceeds the number of array elements. Index must not exceed 1.

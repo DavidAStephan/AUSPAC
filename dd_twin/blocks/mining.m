@@ -162,7 +162,7 @@ fprintf('STEP L1 mining: au_s_rent_m %.4f au_ibm_cf_load %.4f; unfold BIT-EXACT 
 
 % ---- ⭐ M6 STAGE 8b TRANCHE 1: production's ln_K_m (au_pac.mod:2410), the mining capital LEVEL.
 % Accumulated from AU_DLN_KM. Zero start: the object is a LEVEL whose own level is never read (it
-% is UNWIRED), so only its increments carry meaning. ⛔ Built here, ABOVE the dyn_ols call
+% is UNWIRED). [superseded] NL7-F2 2026-09-27: AU_KM_L is now read cross-block by AU_NLEAF_M (supply.mod) -- unwired WITHIN mining.mod only, so only its increments carry meaning here. ⛔ Built here, ABOVE the dyn_ols call
 % (run-rule 11) and BELOW the dbase load that supplies AU_DLN_KM (run-rule 29).
 %
 % ⭐⭐⭐ THE RE-TREND RATE IS au_g_km AND NOT au_g_y — CORRECTED 2026-09-01 (U1), AND CHECK H IS
@@ -204,14 +204,14 @@ fprintf('8b-C5: AU_KM_L re-trend rate READ from mining.mod = %s (history matches
 b8_km = dbase.AU_KM_L.data;
 assert(all(isfinite(b8_km)), 'mining STAGE 8b: AU_KM_L is not finite');
 assert(std(b8_km) > 1e-8, 'mining STAGE 8b: AU_KM_L is constant (std %.3e); the accumulator is dead', std(b8_km));
-% ⭐ CONTROL 8b-C2 -- UNWIRED, asserted STRUCTURALLY (trap 40), on code lines only (trap 22).
+% ⭐ CONTROL 8b-C2 -- UNWIRED WITHIN mining.mod, asserted STRUCTURALLY (trap 40), on code lines only (trap 22). [superseded] NL7-F2 2026-09-27: AU_KM_L IS read cross-block by AU_NLEAF_M (supply.mod); this control only ever asserted no reader IN THIS FILE.
 b8_ln  = splitlines(fileread('mining.mod'));
 b8_hit = strtrim(b8_ln(~startsWith(strtrim(b8_ln), '//') & contains(b8_ln, 'AU_KM_L')));
 b8_ok  = strcmp(b8_hit,'AU_KM_L') | startsWith(b8_hit,'[name=''AU_KM_L''') | startsWith(b8_hit,'AU_KM_L =');
 assert(all(b8_ok), ['mining STAGE 8b (C2): AU_KM_L is READ by another equation in mining.mod ' ...
-    '(offending line: "%s"). It is ported UNWIRED -- its production reader ln_QN_m is in a later wave.'], ...
+    '(offending line: "%s"). It is ported UNWIRED -- its production reader ln_QN_m is in a later wave. [superseded] NL7-F2 2026-09-27: AU_KM_L now has a cross-block reader, AU_NLEAF_M (supply.mod); this message describes mining.mod-internal wiring only.'], ...
     strjoin(b8_hit(~b8_ok), ' | '));
-fprintf('STAGE 8b mining: AU_KM_L accumulated (std %.4f), UNWIRED\n', std(b8_km));
+fprintf('STAGE 8b mining: AU_KM_L accumulated (std %.4f), UNWIRED within mining.mod [superseded] NL7-F2 2026-09-27: cross-block reader AU_NLEAF_M exists\n', std(b8_km));
 
 % ======================================================================================
 % ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — THE THREE FOREIGN PRICE LEVELS.
@@ -312,7 +312,7 @@ assert(strcmp(b1_rhs, 'AU_PCOM_BAR(-1)+res_AU_PCOM_BAR'), ...
      'eps_tot_perm; that identity is now BROKEN. Build an explicit carrier before going further.'], ...
     b1_rhs);
 
-% ⭐ CONTROL B1-C2 -- UNWIRED, asserted STRUCTURALLY on code lines only (the 8b-C2 pattern).
+% ⭐ CONTROL B1-C2 -- UNWIRED WITHIN mining.mod, asserted STRUCTURALLY on code lines only (the 8b-C2 pattern). [superseded] NL7-F2 2026-09-27: all three now have cross-block readers -- AU_P_OIL_USD_L/AU_P_FUEL_USD_L/AU_PCM_F_L are read by AU_P_OIL_AUD_L/AU_P_FUEL_AUD_L/AU_PCM_AUD_L (prices.mod); this control only ever asserted no reader IN THIS FILE.
 % ⛔⛔ WORD BOUNDARIES ARE LOAD-BEARING HERE AND I CAUGHT THIS BEFORE RUNNING IT (rule 20).
 % A plain `contains` matches res_AU_P_FUEL_USD_L and res_AU_PCM_F_L -- the equations' OWN
 % residuals -- so the control would have aborted a CORRECT port on its own shock name. That is
@@ -324,10 +324,10 @@ for nm = {'AU_P_OIL_USD_L','AU_P_FUEL_USD_L','AU_PCM_F_L'}
     ok = strcmp(h, nm{1}) | startsWith(h, ['[name=' char(39) nm{1} char(39)]) ...
        | startsWith(h, [nm{1} ' =']);
     assert(all(ok), ['mining B1 (C2): %s is READ by another equation in mining.mod ' ...
-        '(offending line: "%s"). All three are ported UNWIRED and the tranche predicts ' ...
+        '(offending line: "%s"). All three are ported UNWIRED [superseded] NL7-F2 2026-09-27: all now have cross-block readers in prices.mod (AU_P_OIL_AUD_L/AU_P_FUEL_AUD_L/AU_PCM_AUD_L); this control only asserts no reader IN mining.mod. and the tranche predicts ' ...
         '0 of 136 parity legs move.'], nm{1}, strjoin(h(~ok), ' | '));
 end
-fprintf('B1 mining: 3 foreign price levels accumulated, UNWIRED (oil std %.4f)\n', ...
+fprintf('B1 mining: 3 foreign price levels accumulated, UNWIRED within mining.mod [superseded] NL7-F2 2026-09-27: cross-block readers exist in prices.mod (oil std %.4f)\n', ...
     std(dbase.AU_P_OIL_USD_L.data));
 
 % Target: constant estimated, commodity elasticity imposed at theta_ibm (in the .mod).
@@ -529,7 +529,7 @@ fprintf(fid, '  %-24s = %+.16g   <- production pi_ss_us\n',       'au_piss_us', 
 fprintf(fid, '  eps_tot_perm NEEDED NO CARRIER: AU_PCOM_BAR is production''s pcom_bar, a driftless\n');
 fprintf(fid, '  RW, so (AU_PCOM_BAR - AU_PCOM_BAR(-1)) IS eps_tot_perm identically at every date.\n');
 fprintf(fid, '  CONTROL B1-C1 (AU_PCOM_BAR still a driftless RW -- the identity debt guard): PASS\n');
-fprintf(fid, '  CONTROL B1-C2 (all three UNWIRED, structural, code lines only)              : PASS\n');
+fprintf(fid, '  CONTROL B1-C2 (all three UNWIRED within mining.mod, structural, code lines only) [superseded] NL7-F2 2026-09-27: cross-block readers now exist in prices.mod : PASS\n');
 fprintf(fid, '  CONTROL B1-C3 (all three accumulate: finite and non-constant)               : PASS\n');
 fprintf(fid, '  CONTROL B1-C4 (AU_PIBAR_US still CONSTANT on history, so the US leg is 0)  : PASS\n');
 fprintf(fid, '  ⚠ TWO HISTORY CONVENTIONS DISCLOSED, not discovered later: AU_PIBAR_US is a\n');

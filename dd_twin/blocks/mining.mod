@@ -409,7 +409,7 @@ model;
   //     ln_K_m = ln_K_m(-1) + dln_k_m + g_y
   // the mining capital LEVEL, accumulated from the growth rate the twin already ports as
   // AU_DLN_KM. ⚠ UNIT CLASS FRACTION with the /100 bridge visible (production's g_y is %/q).
-  // ⛔ PORTED UNWIRED: production's reader is ln_QN_m (:2462), which is still UNADJUDICATED and
+  // ⛔ PORTED UNWIRED: production's reader is ln_QN_m (:2462), which is still UNADJUDICATED and [superseded] NL7-F2 2026-09-27: AU_KM_L IS now read in the joint model, cross-block, by AU_NLEAF_M (supply.mod:694) -- ln_QN_m itself remains unadjudicated, so
   // sits in a later 8b wave together with ln_pot_trend, whose UNIT CLASS cannot be settled until
   // exactly those readers exist. The equation lands; the wiring waits for the wave that needs it.
   [name='AU_KM_L']
