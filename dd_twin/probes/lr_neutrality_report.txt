@@ -1,5 +1,5 @@
 dd-form LR NEUTRALITY PROBE -- Phase N0 (research/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.
-run stamp: 2026-09-27 22:37:57 | consumption_joint.mod 24eb6e0ba45d | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
+run stamp: 2026-09-28 01:07:37 | consumption_joint.mod 24eb6e0ba45d | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
 R70 (register §1.-468): T=200 is the ONLY scoreable horizon; this run is AT the scoreable horizon
 row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T-40 | dev@T | verdict
 verdict: PASS = inside tol at T AND SETTLED (|dev@T - dev@T-40| <= tol). MOVING = inside the band but still
@@ -7,16 +7,15 @@ travelling through it -- a FAIL (R70). FAIL = outside tol at T, with MOVING appe
 HDEP appended when dev@T/2 is outside tol of required (horizon dependence);
 REPORT = a design output, not a wall; ABSENT = the object is not in that regime's compiled model or the arm did not solve.
 
-⚠ LR_ARMS FILTER ACTIVE: 16 of the full arm set. THIS REPORT IS NOT SCOREABLE AS D0.
 ARMS (16):
   LRARMDEF | eps_pop_bar_B   | LR1 | kind=level | size=0.01 | exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L} | population +1 %: heads, trend heads, trend hours together
   LRARMDEF | eps_part_bar    | LR2 | kind=level | size=0.01 | exo={AU_NSUP_L,AU_LSUP_L} | participation +1 %: AU_POP_L untouched
   LRARMDEF | eps_hours_bar   | LR2 | kind=level | size=0.01 | exo={AU_LSUP_L} | trend hours per head +1 %: AU_LSUP_L = AU_NSUP_L + trend hours (build_dbase.m:717)
   LRARMDEF | eps_ustar_A     | LR2 | kind=level | size=-1 | exo={AU_UBAR} | NAIRU -1 pp, permanent
   LRARMDEF | eps_eff_bar     | LR2 | kind=level | size=0.01 | exo={AU_EFF_L} | labour-augmenting efficiency +1 %
-  LRARMDEF | eps_c           | LR3 | kind=res   | size=0.019285635 | exo={res_AU_HH_COR} | household consumption +1% of GDP at peak
+  LRARMDEF | eps_c           | LR3 | kind=res   | size=0.019285512 | exo={res_AU_HH_COR} | household consumption +1% of GDP at peak
   LRARMDEF | eps_i           | LR3 | kind=res   | size=0.25 | exo={res_AU_I_GAP,res_bs_i_gap} | 100bp policy-rate tightening (1 quarter)
-  LRARMDEF | eps_g           | LR3 | kind=res   | size=0.043728216 | exo={res_AU_G} | govt consumption +1% of GDP at peak
+  LRARMDEF | eps_g           | LR3 | kind=res   | size=0.043728267 | exo={res_AU_G} | govt consumption +1% of GDP at peak
   LRARMDEF | eps_s           | LR3 | kind=res   | size=-9.4164785 | exo={res_AU_S_GAP,res_bs_s_gap} | 10% exchange-rate APPRECIATION
   LRARMDEF | eps_pibar_au    | LR3 | kind=res   | size=0.25 | exo={res_AU_PIBAR} | inflation target +1pp
   LRARMDEF | eps_ustar_B     | LR3 | kind=decay | size=-1 | exo={AU_UBAR} | NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVITY, NOT A WALL)
@@ -27,13 +26,13 @@ ARMS (16):
   LRARMDEF | eps_tot_perm    | LR5 | kind=res   | size=0.09531018 | exo={res_AU_PCOM_BAR} | commodity-price TREND +10 % PERMANENT (ROW LD1: REPORT rows only, no wall)
   (LR4 size = (1-0.93)*(1-0.3)*0.25, read from the compiled model)
 
-R0 solved (82 s)
+R0 solved (61 s)
 MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 2.620e-14 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
   ROW N3.1 terminal: host AU_PQ_NM PE* +5.909553e-03 -> +8.273374e-03 (ec 0.2577, target drift +0.2500 %/q)
-MCE solved (303 s)
+MCE solved (218 s)
 HY MODEL BUILT HERE: mode=hybrid fin.on=1
 HY NO-SHOCK REFERENCE at T=200: ok 1 relres 5.497e-14 : true
-HY solved (1843 s)
+HY solved (1287 s)
 
 ================================================================================
 LR1  eps_pop_bar_B  (population +1 %: heads, trend heads, trend hours together)
@@ -649,7 +648,7 @@ LR3  eps_c  (household consumption +1% of GDP at peak)
   LRROW | LR3 | eps_c | R0 | AU_RW_L                | %      |  +0.000000 | 0.010000 |   +0.000116 |   +0.000038 |   +0.000014 | PASS
   LRROW | LR3 | eps_c | R0 | RER                    | %      |  +0.000000 | 0.010000 |   +0.001691 |   +0.000719 |   +0.000358 | PASS
   LRROW | LR3 | eps_c | R0 | AU_X                   | %      |  +0.000000 | 0.010000 |   +0.000438 |   +0.000156 |   +0.000074 | PASS
-  LRROW | LR3 | eps_c | R0 | K_over_YSTAR           | %      |  +0.000000 | 0.010000 |   -0.007980 |   -0.001905 |   -0.000843 | PASS
+  LRROW | LR3 | eps_c | R0 | K_over_YSTAR           | %      |  +0.000000 | 0.010000 |   -0.007979 |   -0.001905 |   -0.000843 | PASS
   LRROW | LR3 | eps_c | R0 | AU_U_GAP               | pp     |  +0.000000 | 0.010000 |   -0.000065 |   -0.000028 |   -0.000010 | PASS
   LRROW | LR3 | eps_c | R0 | AU_U                   | pp     |  +0.000000 | 0.010000 |   -0.000065 |   -0.000028 |   -0.000010 | PASS
   LRROW | LR3 | eps_c | R0 | AU_Y_GAP               | pp     |  +0.000000 | 0.010000 |   +0.000098 |   +0.000047 |   +0.000016 | PASS
@@ -663,14 +662,14 @@ LR3  eps_c  (household consumption +1% of GDP at peak)
   LRROW | LR3 | eps_c | R0 | AU_PI_AU               | pp_ann |        NaN |      NaN |   -0.000019 |   +0.000001 |   +0.000001 | REPORT
   LRROW | LR3 | eps_c | R0 | AU_I_AU                | pp_ann |        NaN |      NaN |   +0.000401 |   +0.000122 |   +0.000049 | REPORT
   LRROW | LR3 | eps_c | R0 | AU_QN_G_L              | %      |        NaN |      NaN |   -0.000889 |   -0.000259 |   -0.000120 | REPORT
-  LRROW | LR3 | eps_c | R0 | cum_B_G                | %GDPq  |        NaN |      NaN |   +0.231620 |   +0.227689 |   +0.226871 | REPORT
+  LRROW | LR3 | eps_c | R0 | cum_B_G                | %GDPq  |        NaN |      NaN |   +0.231618 |   +0.227687 |   +0.226870 | REPORT
   LRROW | LR3 | eps_c | R0 | AU_GOV_DEBT_RES        | raw    |        NaN |      NaN |   +0.033301 |   +0.031260 |   +0.030890 | REPORT
   LRROW | LR3 | eps_c | R0 | AU_NFA_BAR             | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRROW | LR3 | eps_c | R0 | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -1.616380 |   -1.613455 |   -1.613039 | REPORT
+  LRROW | LR3 | eps_c | R0 | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -1.616370 |   -1.613444 |   -1.613029 | REPORT
   LRROW | LR3 | eps_c | R0 | AU_TB_GAP              | %GDPq  |        NaN |      NaN |   -0.000104 |   -0.000008 |   +0.000003 | REPORT
   LRROW | LR3 | eps_c | R0 | AU_INC_OUT_GAP         | %GDPq  |        NaN |      NaN |   +0.000131 |   +0.000054 |   +0.000027 | REPORT
   LRROW | LR3 | eps_c | R0 | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRARM | eps_c | MCE | SOLVED | pf_solve_twin relres 2.00e-14
+  LRARM | eps_c | MCE | SOLVED | pf_solve_twin relres 2.08e-14
   LRROW | LR3 | eps_c | MCE | AU_YSTAR_L             | %      |  +0.000000 | 0.010000 |   -0.004631 |   -0.001226 |   -0.000499 | PASS
   LRROW | LR3 | eps_c | MCE | AU_YER                 | %      |  +0.000000 | 0.010000 |   -0.003857 |   -0.000924 |   -0.000906 | PASS
   LRROW | LR3 | eps_c | MCE | AU_N                   | %      |  +0.000000 | 0.010000 |   +0.000396 |   +0.000147 |   -0.000179 | PASS
@@ -692,7 +691,7 @@ LR3  eps_c  (household consumption +1% of GDP at peak)
   LRROW | LR3 | eps_c | MCE | AU_U                   | pp     |  +0.000000 | 0.010000 |   -0.000246 |   -0.000092 |   +0.000140 | PASS
   LRROW | LR3 | eps_c | MCE | AU_Y_GAP               | pp     |  +0.000000 | 0.010000 |   +0.000773 |   +0.000302 |   -0.000407 | PASS
   LRROW | LR3 | eps_c | MCE | AU_YHAT_NM_DEM         | pp     |  +0.000000 | 0.010000 |   +0.002125 |   +0.000635 |   -0.000234 | PASS
-  LRROW | LR3 | eps_c | MCE | AU_NFA_GDP             | %GDP   |  +0.000000 | 0.050000 |   -0.005205 |   +0.014896 |   +0.014473 | PASS
+  LRROW | LR3 | eps_c | MCE | AU_NFA_GDP             | %GDP   |  +0.000000 | 0.050000 |   -0.005205 |   +0.014895 |   +0.014473 | PASS
   LRROW | LR3 | eps_c | MCE | AU_W_G_GAP             | %GDP   |  +0.000000 | 0.050000 |   +0.006053 |   +0.002126 |   -0.002012 | PASS
   LRROW | LR3 | eps_c | MCE | AU_PIBAR               | pp_ann |        NaN |      NaN |   -0.000014 |   +0.000001 |   -0.000018 | REPORT
   LRROW | LR3 | eps_c | MCE | AU_PQ                  | %      |        NaN |      NaN |   -0.000228 |   -0.000114 |   -0.000494 | REPORT
@@ -701,14 +700,14 @@ LR3  eps_c  (household consumption +1% of GDP at peak)
   LRROW | LR3 | eps_c | MCE | AU_PI_AU               | pp_ann |        NaN |      NaN |   +0.000008 |   -0.000000 |   -0.000139 | REPORT
   LRROW | LR3 | eps_c | MCE | AU_I_AU                | pp_ann |        NaN |      NaN |   +0.001277 |   +0.000348 |   -0.000005 | REPORT
   LRROW | LR3 | eps_c | MCE | AU_QN_G_L              | %      |        NaN |      NaN |   -0.000836 |   -0.000288 |   -0.000134 | REPORT
-  LRROW | LR3 | eps_c | MCE | cum_B_G                | %GDPq  |        NaN |      NaN |   +0.258716 |   +0.254994 |   +0.251540 | REPORT
-  LRROW | LR3 | eps_c | MCE | AU_GOV_DEBT_RES        | raw    |        NaN |      NaN |   +0.039345 |   +0.038124 |   +0.038953 | REPORT
+  LRROW | LR3 | eps_c | MCE | cum_B_G                | %GDPq  |        NaN |      NaN |   +0.258714 |   +0.254993 |   +0.251539 | REPORT
+  LRROW | LR3 | eps_c | MCE | AU_GOV_DEBT_RES        | raw    |        NaN |      NaN |   +0.039345 |   +0.038123 |   +0.038953 | REPORT
   LRROW | LR3 | eps_c | MCE | AU_NFA_BAR             | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRROW | LR3 | eps_c | MCE | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -1.936364 |   -1.982691 |   -1.992001 | REPORT
+  LRROW | LR3 | eps_c | MCE | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -1.936352 |   -1.982679 |   -1.991989 | REPORT
   LRROW | LR3 | eps_c | MCE | AU_TB_GAP              | %GDPq  |        NaN |      NaN |   +0.000695 |   +0.000422 |   +0.000239 | REPORT
   LRROW | LR3 | eps_c | MCE | AU_INC_OUT_GAP         | %GDPq  |        NaN |      NaN |   +0.000040 |   -0.000100 |   -0.000099 | REPORT
   LRROW | LR3 | eps_c | MCE | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRARM | eps_c | HY | SOLVED | FALLBACK-RAMP (seeded pereq NON-CONVERGED relres 4.73e-14) relres 6.58e-14
+  LRARM | eps_c | HY | SOLVED | FALLBACK-RAMP (seeded pereq NON-CONVERGED relres 9.32e-14) relres 9.04e-14
   LRROW | LR3 | eps_c | HY | AU_YSTAR_L             | %      |  +0.000000 | 0.010000 |   -0.010134 |   -0.003064 |   -0.001393 | PASS HDEP
   LRROW | LR3 | eps_c | HY | AU_YER                 | %      |  +0.000000 | 0.010000 |   -0.009191 |   -0.002703 |   -0.001839 | PASS
   LRROW | LR3 | eps_c | HY | AU_N                   | %      |  +0.000000 | 0.010000 |   +0.000758 |   +0.000294 |   -0.000278 | PASS
@@ -730,7 +729,7 @@ LR3  eps_c  (household consumption +1% of GDP at peak)
   LRROW | LR3 | eps_c | HY | AU_U                   | pp     |  +0.000000 | 0.010000 |   -0.000463 |   -0.000184 |   +0.000230 | PASS
   LRROW | LR3 | eps_c | HY | AU_Y_GAP               | pp     |  +0.000000 | 0.010000 |   +0.000943 |   +0.000361 |   -0.000447 | PASS
   LRROW | LR3 | eps_c | HY | AU_YHAT_NM_DEM         | pp     |  +0.000000 | 0.010000 |   +0.003713 |   +0.001161 |   -0.000058 | PASS
-  LRROW | LR3 | eps_c | HY | AU_NFA_GDP             | %GDP   |  +0.000000 | 0.050000 |   +0.001916 |   +0.018915 |   +0.018118 | PASS
+  LRROW | LR3 | eps_c | HY | AU_NFA_GDP             | %GDP   |  +0.000000 | 0.050000 |   +0.001916 |   +0.018914 |   +0.018118 | PASS
   LRROW | LR3 | eps_c | HY | AU_W_G_GAP             | %GDP   |  +0.000000 | 0.050000 |   +0.010229 |   +0.003652 |   -0.001467 | PASS
   LRROW | LR3 | eps_c | HY | AU_PIBAR               | pp_ann |        NaN |      NaN |   -0.000014 |   +0.000000 |   -0.000024 | REPORT
   LRROW | LR3 | eps_c | HY | AU_PQ                  | %      |        NaN |      NaN |   -0.000250 |   -0.000138 |   -0.000654 | REPORT
@@ -739,10 +738,10 @@ LR3  eps_c  (household consumption +1% of GDP at peak)
   LRROW | LR3 | eps_c | HY | AU_PI_AU               | pp_ann |        NaN |      NaN |   -0.000005 |   -0.000003 |   -0.000188 | REPORT
   LRROW | LR3 | eps_c | HY | AU_I_AU                | pp_ann |        NaN |      NaN |   +0.002021 |   +0.000664 |   +0.000097 | REPORT
   LRROW | LR3 | eps_c | HY | AU_QN_G_L              | %      |        NaN |      NaN |   -0.001825 |   -0.000669 |   -0.000334 | REPORT
-  LRROW | LR3 | eps_c | HY | cum_B_G                | %GDPq  |        NaN |      NaN |   +0.222356 |   +0.215041 |   +0.210564 | REPORT
+  LRROW | LR3 | eps_c | HY | cum_B_G                | %GDPq  |        NaN |      NaN |   +0.222354 |   +0.215040 |   +0.210562 | REPORT
   LRROW | LR3 | eps_c | HY | AU_GOV_DEBT_RES        | raw    |        NaN |      NaN |   +0.005832 |   +0.000816 |   +0.000993 | REPORT
   LRROW | LR3 | eps_c | HY | AU_NFA_BAR             | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRROW | LR3 | eps_c | HY | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -1.668874 |   -1.722481 |   -1.735240 | REPORT
+  LRROW | LR3 | eps_c | HY | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -1.668863 |   -1.722470 |   -1.735229 | REPORT
   LRROW | LR3 | eps_c | HY | AU_TB_GAP              | %GDPq  |        NaN |      NaN |   +0.000625 |   +0.000509 |   +0.000302 | REPORT
   LRROW | LR3 | eps_c | HY | AU_INC_OUT_GAP         | %GDPq  |        NaN |      NaN |   -0.000009 |   -0.000127 |   -0.000124 | REPORT
   LRROW | LR3 | eps_c | HY | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
@@ -874,7 +873,7 @@ LR3  eps_g  (govt consumption +1% of GDP at peak)
   LRROW | LR3 | eps_g | R0 | AU_IB                  | %      |  +0.000000 | 0.010000 |   +0.033043 |   +0.008117 |   +0.002631 | PASS HDEP
   LRROW | LR3 | eps_g | R0 | AU_IH                  | %      |  +0.000000 | 0.010000 |   -0.004750 |   -0.000567 |   -0.000291 | PASS
   LRROW | LR3 | eps_g | R0 | AU_M                   | %      |  +0.000000 | 0.010000 |   -0.016765 |   -0.001785 |   -0.000787 | PASS HDEP
-  LRROW | LR3 | eps_g | R0 | AU_G                   | %      |  +0.000000 | 0.010000 |   -0.007718 |   -0.010782 |   -0.005486 | PASS
+  LRROW | LR3 | eps_g | R0 | AU_G                   | %      |  +0.000000 | 0.010000 |   -0.007719 |   -0.010782 |   -0.005486 | PASS
   LRROW | LR3 | eps_g | R0 | AU_IG                  | %      |  +0.000000 | 0.010000 |   -0.024637 |   -0.006249 |   -0.002707 | PASS HDEP
   LRROW | LR3 | eps_g | R0 | AU_Q_NMK_L             | %      |  +0.000000 | 0.010000 |   -0.020690 |   -0.008790 |   -0.003981 | PASS HDEP
   LRROW | LR3 | eps_g | R0 | real_wage              | %      |  +0.000000 | 0.010000 |   +0.000467 |   +0.000210 |   +0.000095 | PASS
@@ -898,11 +897,11 @@ LR3  eps_g  (govt consumption +1% of GDP at peak)
   LRROW | LR3 | eps_g | R0 | cum_B_G                | %GDPq  |        NaN |      NaN |   -0.083592 |   -0.087667 |   -0.091404 | REPORT
   LRROW | LR3 | eps_g | R0 | AU_GOV_DEBT_RES        | raw    |        NaN |      NaN |   +0.130775 |   +0.116651 |   +0.113844 | REPORT
   LRROW | LR3 | eps_g | R0 | AU_NFA_BAR             | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRROW | LR3 | eps_g | R0 | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -5.122646 |   -5.108352 |   -5.106601 | REPORT
+  LRROW | LR3 | eps_g | R0 | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -5.122652 |   -5.108358 |   -5.106607 | REPORT
   LRROW | LR3 | eps_g | R0 | AU_TB_GAP              | %GDPq  |        NaN |      NaN |   -0.000595 |   -0.000153 |   -0.000042 | REPORT
   LRROW | LR3 | eps_g | R0 | AU_INC_OUT_GAP         | %GDPq  |        NaN |      NaN |   +0.000069 |   +0.000102 |   +0.000065 | REPORT
   LRROW | LR3 | eps_g | R0 | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRARM | eps_g | MCE | SOLVED | pf_solve_twin relres 1.56e-14
+  LRARM | eps_g | MCE | SOLVED | pf_solve_twin relres 1.37e-14
   LRROW | LR3 | eps_g | MCE | AU_YSTAR_L             | %      |  +0.000000 | 0.010000 |   -0.036847 |   -0.010552 |   -0.004241 | PASS HDEP
   LRROW | LR3 | eps_g | MCE | AU_YER                 | %      |  +0.000000 | 0.010000 |   -0.028652 |   -0.008480 |   -0.006075 | PASS HDEP
   LRROW | LR3 | eps_g | MCE | AU_N                   | %      |  +0.000000 | 0.010000 |   +0.004075 |   +0.001025 |   -0.000792 | PASS
@@ -936,11 +935,11 @@ LR3  eps_g  (govt consumption +1% of GDP at peak)
   LRROW | LR3 | eps_g | MCE | cum_B_G                | %GDPq  |        NaN |      NaN |   +0.073121 |   +0.048288 |   +0.027876 | REPORT
   LRROW | LR3 | eps_g | MCE | AU_GOV_DEBT_RES        | raw    |        NaN |      NaN |   +0.128217 |   +0.107194 |   +0.108291 | REPORT
   LRROW | LR3 | eps_g | MCE | AU_NFA_BAR             | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRROW | LR3 | eps_g | MCE | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -7.159975 |   -7.542382 |   -7.626763 | REPORT
+  LRROW | LR3 | eps_g | MCE | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -7.159984 |   -7.542391 |   -7.626772 | REPORT
   LRROW | LR3 | eps_g | MCE | AU_TB_GAP              | %GDPq  |        NaN |      NaN |   +0.002672 |   +0.001854 |   +0.001074 | REPORT
   LRROW | LR3 | eps_g | MCE | AU_INC_OUT_GAP         | %GDPq  |        NaN |      NaN |   +0.000442 |   -0.000364 |   -0.000403 | REPORT
   LRROW | LR3 | eps_g | MCE | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRARM | eps_g | HY | SOLVED | FALLBACK-RAMP (seeded pereq NON-CONVERGED relres 7.22e-14) relres 8.54e-14
+  LRARM | eps_g | HY | SOLVED | FALLBACK-RAMP (seeded pereq NON-CONVERGED relres 6.24e-14) relres 5.62e-14
   LRROW | LR3 | eps_g | HY | AU_YSTAR_L             | %      |  +0.000000 | 0.010000 |   -0.063035 |   -0.020093 |   -0.008954 | CONVERGING HDEP
   LRROW | LR3 | eps_g | HY | AU_YER                 | %      |  +0.000000 | 0.010000 |   -0.056403 |   -0.018065 |   -0.010568 | CONVERGING HDEP
   LRROW | LR3 | eps_g | HY | AU_N                   | %      |  +0.000000 | 0.010000 |   +0.005444 |   +0.001691 |   -0.000955 | PASS
@@ -971,10 +970,10 @@ LR3  eps_g  (govt consumption +1% of GDP at peak)
   LRROW | LR3 | eps_g | HY | AU_PI_AU               | pp_ann |        NaN |      NaN |   -0.000167 |   -0.000024 |   -0.000746 | REPORT
   LRROW | LR3 | eps_g | HY | AU_I_AU                | pp_ann |        NaN |      NaN |   +0.017164 |   +0.004312 |   +0.000943 | REPORT
   LRROW | LR3 | eps_g | HY | AU_QN_G_L              | %      |        NaN |      NaN |   -0.006566 |   -0.003946 |   -0.002043 | REPORT
-  LRROW | LR3 | eps_g | HY | cum_B_G                | %GDPq  |        NaN |      NaN |   -0.171294 |   -0.200634 |   -0.223009 | REPORT
+  LRROW | LR3 | eps_g | HY | cum_B_G                | %GDPq  |        NaN |      NaN |   -0.171295 |   -0.200634 |   -0.223010 | REPORT
   LRROW | LR3 | eps_g | HY | AU_GOV_DEBT_RES        | raw    |        NaN |      NaN |   -0.006624 |   -0.047487 |   -0.051425 | REPORT
   LRROW | LR3 | eps_g | HY | AU_NFA_BAR             | raw    |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
-  LRROW | LR3 | eps_g | HY | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -5.307648 |   -5.673157 |   -5.765941 | REPORT
+  LRROW | LR3 | eps_g | HY | cum_B_ROW              | %GDPq  |        NaN |      NaN |   -5.307655 |   -5.673164 |   -5.765948 | REPORT
   LRROW | LR3 | eps_g | HY | AU_TB_GAP              | %GDPq  |        NaN |      NaN |   +0.002311 |   +0.001781 |   +0.001108 | REPORT
   LRROW | LR3 | eps_g | HY | AU_INC_OUT_GAP         | %GDPq  |        NaN |      NaN |   +0.000173 |   -0.000399 |   -0.000418 | REPORT
   LRROW | LR3 | eps_g | HY | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
@@ -1974,7 +1973,7 @@ row format: LRBASE | regime | object | unit | value@T/2 | value@T
   LRBASE | HY  | AU_IAD_E         | raw  |    -0.000121 |    -0.000030
 ----------------------------------------------------------------------------------------------
 
-SUMMARY: 961 wall rows PASS, 32 FAIL, 774 REPORT, 0 arm-regime ABSENT (elapsed 1843 s)
+SUMMARY: 961 wall rows PASS, 32 FAIL, 774 REPORT, 0 arm-regime ABSENT (elapsed 1287 s)
   LR1 R0  failing rows: 0
   LR2 R0  failing rows: 0
   LR3 R0  failing rows: 4
@@ -1988,4 +1987,4 @@ SUMMARY: 961 wall rows PASS, 32 FAIL, 774 REPORT, 0 arm-regime ABSENT (elapsed 1
   LR3 HY  failing rows: 15
   LR4 HY  failing rows: 0
 
-LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 961 PASS, 32 FAIL, 0 ABSENT arm-regimes over 16 arms x 3 regimes
+LR NEUTRALITY PROBE: WALLS OPEN -- 961 PASS, 32 FAIL, 0 ABSENT arm-regimes over 16 arms x 3 regimes

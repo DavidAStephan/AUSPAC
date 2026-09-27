@@ -1,0 +1,55 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+twin_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888369
+twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch 0.8310 $bn into the market level, AU_QADJ_NM +0.002208) and MUP +0.000000
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+twin_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888369
+twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch 0.8310 $bn into the market level, AU_QADJ_NM +0.002208) and MUP +0.000000
+
+dd-twin BGP COHERENCE PROBE — g(potential) = g(value-added) = g(expenditure), measured
+run stamp: 2026-09-28 00:51:37
+ruling 2026-08-31: "everything growing at our assumed pop+prody rates ... to a very
+small degree of precision". baseline: shipped defaults, trend=true, res_carry 'none'
+
+solves to Q400; late window = last 40 quarters. resolved: eff_regime=rba nsup=bgp qm=bgp wdr_dedrift=bgp iad_dedrift=bgp qnm_dedrift=bgp
+
+g_y* = g_EFF + g_LSUP = +0.5526 %/q  (the assumed pop+prody rate, read back)
+
+object                                g (%/q) wedge to g_y*
+POTENTIAL  AU_YSTAR_L                 +0.5527      +0.0001
+POTENTIAL  AU_QN_NM_L (sector)        +0.5525      -0.0002
+VA (sect.) AU_Q_NM_DEM_L /w           +0.5495      -0.0031
+  (raw scaled drift)                  +0.3204                (share-scaled drift, NOT growth — the pre-M8A row [superseded])
+EXPEND.    AU_YER (GDP)               +0.5528      +0.0002
+
+  AU_HH_COR                           +0.5522      -0.0004
+  AU_IB_M                             +0.5526      -0.0000
+  AU_IB_NM                            +0.5523      -0.0003
+  AU_IH                               +0.5525      -0.0001
+  AU_X                                +0.5539      +0.0013
+  AU_M                                +0.5526      -0.0000
+  AU_G                                +0.5527      +0.0001
+  AU_REST_DEM                         +0.5526      +0.0000
+
+  AU_QNM_CYC + AU_QM_TREND            +0.5544      +0.0018   (export target's capacity leg)
+
+THE TRIPLE (the ruling's own test; sector legs UNIT-COHERENT since M8A —
+the 0.2717/0.1032 vintage mixed unit classes and is [superseded]):
+  |g(POTENTIAL) - g(EXPENDITURE)|  = 0.0001 %/q   (WALLED, 0.013)
+  |g(POTENTIAL) - g(sector VA)|    = 0.0032 %/q   (WALLED, 0.022 — armed at M8A)
+  |g(sector VA) - g(sector POTL)|  = 0.0029 %/q   (WALLED, 0.020 — armed at S10; the
+     WDR/IAD/one-rate seams REPAIRED at S1/S2/S10: AU_Q_NM_DEM_L carries the ONE rate AU_G_QNM)
+  ⚠ the twin carries NO economy-wide VA aggregate distinct from the expenditure sum
+  (AU_YER is C+I+G+X-M+REST, consumption_joint.mod:2493); the VA leg of the triple is
+  therefore tested at the SECTOR level, reported not hidden. [stated]
+
+NC1 held-flat exogenous 'AU_G_GAP' reads exactly 0: 0.000e+00 : true
+NC2 qm_trend_mode='sample' derives the history ramp 0.75: +0.7500 : true
+
+BGP COHERENCE PROBE: WALLS PASS (economy 0.013, sector 0.022, transition 0.020 %/q — ALL THREE pairs)

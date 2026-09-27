@@ -1,5 +1,5 @@
 dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
-run stamp: 2026-09-27 23:08:52
+run stamp: 2026-09-28 00:08:34
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -155,26 +155,8 @@ host AU_N_MKT (target AU_N_TARGET, trend half AU_N_O): SPREAD WALL: the trend ha
     stop. Attribution: AU_PQ_TARGET's four-window spread is 0.11 here against the
     1.51 the ANCHOR_DEFAULT decision was taken on; the spiral is measurably weaker.
     Live: AU_HH_COR p = 0.05748, margin -0.0925. Ledger row 11.4 carries the consequence.
-  baseline (stopping rule §1.-95) false     Inf         1.234e-09    Inf         201   NaN        NaN       
-  + [obsolete] scale-aware wall   false     Inf         1.234e-09    Inf         201   NaN        NaN       
-  + continuous continuation       false     Inf         1.523e-09    Inf         201   NaN        NaN       
-  + MCE-own aux init              true      1.819e-12   1.323e-09    4.478e-15   2     3.721e-03  3.721e-03 
-  + terminal PE (model-wide)      true      1.819e-12   1.323e-09    4.892e-15   2     3.786e-03  3.786e-03 
-
-  ROW 1 == ROW 2 (correction #1 is a no-op once the scale is hygienic — the
-  falsifiable form of this table's relabelling): 0 disagreeing column(s), LEG C
-  delta 0.000e+00 : true
-
-  READING (restated at §1.-95). Rows 1-2 no longer reproduce §1.-80's failure and
-  its rescue: the §1.-94 scale-hygiene pass removed the object those rows were about
-  — an absolute wall below the reachable floor — so correction #1 is now vacuous and
-  the two rows are identical by construction (checked above). Rows 3-5 are
-  corrections that are RIGHT and were never the blocker; the LEG C column is what
-  they are worth, it is dimensionless, and it is the part of the pinned §1.-85
-  record that survives a units change. ⚠ "Row 5 must still read 8.137e-03" is
-  RETIRED [superseded]: that was the tail-mode trend-off PESTARH vintage, which the
-  2026-08-30 structural mode already zeroed (BGP1: row 5 = row 4 = 1.003e-05) and
-  the 2026-08-31 trend-ON ruling re-records — row 5 now carries the LIVE PESTAR.
+  ⚡ STAGED ATTRIBUTION ROWS 1-5 AND THE ROW 1 == ROW 2 SELF-CHECK: SKIPPED (PF2_TIER=landing; the
+    pinned historical record -- run the default RECORD tier to reproduce it). No wall is skipped.
 
 LEG B the forward twin SOLVES from the twin's own history, 200 quarters:
       converged = true   iterations = 237
@@ -191,13 +173,14 @@ LEG B the forward twin SOLVES from the twin's own history, 200 quarters:
 
 THE TERMINAL CONDITION, derived from the twin's own drift to a fixed point, ONCE, and
 held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition):
+  (PE_T-under-0 column is the row-4 RECORD: NaN under PF2_TIER=landing)
   host         ec       g (/q)      g_tail      PE* terminal  PE_T under 0  (1-ec)*beta  half-life q
-  AU_HH_COR    0.2006   5.486e-03   5.498e-03   5.081e-03     -1.102e-06    0.7834       2.8
-  AU_IB_M      0.1269   5.526e-03   5.526e-03   4.858e-03     -2.341e-07    0.8556       4.4
-  AU_IB_NM     0.0960   5.526e-03   5.397e-03   4.650e-03     2.423e-04     0.8859       5.7
-  AU_IH        0.5397   5.526e-03   5.522e-03   5.433e-03     -1.106e-04    0.4511       0.9
-  AU_N_MKT     0.5034   3.777e-03   4.038e-03   3.704e-03     -3.008e-04    0.4867       1.0
-  AU_PQ_NM     0.2577   6.250e-03   6.254e-03   5.910e-03     1.590e-03     0.7275       2.2
+  AU_HH_COR    0.2006   5.486e-03   5.498e-03   5.081e-03     NaN           0.7834       2.8
+  AU_IB_M      0.1269   5.526e-03   5.526e-03   4.858e-03     NaN           0.8556       4.4
+  AU_IB_NM     0.0960   5.526e-03   5.397e-03   4.650e-03     NaN           0.8859       5.7
+  AU_IH        0.5397   5.526e-03   5.522e-03   5.433e-03     NaN           0.4511       0.9
+  AU_N_MKT     0.5034   3.777e-03   4.038e-03   3.704e-03     NaN           0.4867       1.0
+  AU_PQ_NM     0.2577   6.250e-03   6.254e-03   5.910e-03     NaN           0.7275       2.2
   ⭐ TERMINAL-CONDITION MODE: **OWN**.  `g` is the drift of each host's OWN TREND HALF (the
   object its growth-neutrality term names) over the classifier's early window — row 4b-M5,
   §1.-293. [superseded 2026-09-03] in mode STRUCTURAL/TYPED g was AU_ELS_L's trend, plus
@@ -294,53 +277,11 @@ LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 200 vs 400, comp
       number" was true AT T = 80 and is what this raise removes.
       REPORT-ONLY context: over the 40-quarter parity window the same read is 7.421e-06
 
-THE HORIZON LADDER — REPORT-ONLY since §1.-87 (was a wall §1.-81..86; retired by the
-principal, LEG C's G3 form above is the sole wall; the ladder is kept for the shape
-of the horizon dependence and the disclosure it produces):
-  T      max|IRF-IRF160| step |IRF_k+1-IRF_k| relative to peak
-  40     4.4655e-02     3.7964e-02     1.118e-01
-  60     6.6904e-03     5.3187e-03     1.674e-02
-  80     1.3717e-03     9.5489e-04     3.433e-03
-  100    4.1679e-04     2.8201e-04     1.043e-03
-  120    1.3477e-04     9.8735e-05     3.373e-04
-  140    3.6038e-05     3.6038e-05     9.019e-05
-  160    0.0000e+00     NaN            0.000e+00
-  successive-step ratio over the last three rungs rho = 0.3576 (geometric requires
-    0 < rho < 1) ; steps monotonically decreasing : true
-  ⚠ THE DISCLOSURE. Geometric extrapolation of the remaining horizon error beyond
-  T = 160: 2.0057e-05 pp on the consumption IRF, i.e. 5.020e-05 RELATIVE to the peak of
-  0.3996%. Every forward number this twin reports carries that error, and §6.2 may
-  use one only with the disclosure attached. This is NOT a claim of horizon
-  independence; it is a measured bound on horizon dependence.
-  ladder criterion (REPORT-ONLY since §1.-87): true (monotone AND geometric)
-  ⚠ RETIRED AS A WALL by the principal at §1.-87 (memo
-  research/dd_twin_ladder_criterion_2026-08-22/): verdict M made non-monotone
-  |steps| a property of the model's mixed-sign modes, not a defect signal —
-  stalls recur (rungs 100 AND 180) and LEG C's own form is the wall. The ladder
-  keeps running for the DISCLOSURE it produces.
+THE HORIZON LADDER (REPORT-ONLY since §1.-87): SKIPPED (PF2_TIER=landing). LEG C above is the wall.
 
 REPORT-ONLY — THE LADDER CONTINUED BEYOND T = 160 (no wall; scored against the
 pre-registered prediction from the blip attribution, pf_blip_report.txt):
-  T      max|IRF-IRF400|  step           step ratio
-  160    2.1300e-05       1.3357e-05     NaN
-  180    7.9430e-06       4.9777e-06     0.373
-  200    2.9653e-06       1.8583e-06     0.373
-  220    1.1070e-06       6.9393e-07     0.373
-  240    4.1303e-07       2.5903e-07     0.373
-  260    1.5400e-07       9.6652e-08     0.373
-  280    5.7346e-08       3.6054e-08     0.373
-  300    2.1292e-08       1.3448e-08     0.373
-  320    7.8447e-09       5.0155e-09     0.373
-  340    2.8292e-09       1.8708e-09     0.373
-  360    9.5843e-10       6.9793e-10     0.373
-  380    2.6050e-10       2.6050e-10     0.373
-  400    0.0000e+00       NaN            NaN
-  steps monotone beyond T = 160 : true ; successive ratios in [0.373, 0.373]
-  scored vs the pre-registered band 0.15..0.55 per 20q (slowest mode 0.375):
-    all ratios in band = true ; step sizes are printed so a reader can see where
-    the sequence approaches the solver's own floor (LEG B's relative residual
-    is ~1e-12 of scale; steps below ~1e-8 pp are arithmetic dust, not modes)
-  ⚠ NO VERDICT ATTACHES — report-only; the walled criterion above is unchanged
+  SKIPPED (PF2_TIER=landing; report-only)
 
 WHAT THE FORWARD REGIME CHANGES (100bp eps_i, consumption, twin only):
   backward (h-vector, the twin's R0)  peak -0.624742 % @Q13
