@@ -1,0 +1,48 @@
+dh4_tier0 | 2026-09-28 08:41:00 | model a8d1d73ff63b01ac3d21146f80bf39c5dd7f1d7d (DH3 applied)
+
+==== au_pq_ygap_sr = -0.0013 (record)
+  eps_g         CPI y/y argmax  -0.0536 @Q19  | early Q6  +0.0463 | GDP pk  +1.164 @Q2  | rate pk  +0.343 @Q12
+  eps_i         CPI y/y argmax  -0.0578 @Q6   | early Q6  -0.0578 | GDP pk  -0.542 @Q8  | rate pk  +1.000 @Q1
+  eps_s         CPI y/y argmax  -0.7976 @Q3   | early Q6  +0.3546 | GDP pk  -1.210 @Q4  | rate pk  -0.252 @Q11
+  eps_tot_perm  CPI y/y argmax  +0.2734 @Q3   | early Q6  -0.0356 | GDP pk  +0.140 @Q40 | rate pk  -0.131 @Q25
+  eps_tp        CPI y/y argmax  +0.0371 @Q24  | early Q6  -0.0104 | GDP pk  -0.514 @Q9  | rate pk  -0.192 @Q17
+  eps_eff_bar   CPI y/y argmax  +0.1292 @Q7   | early Q6  +0.1231 | GDP pk  +0.851 @Q40 | rate pk  -0.088 @Q12
+
+==== au_pq_ygap_sr = +0.0900 (FR-BDF 0.09 unbridged (run 1-2 value))
+  eps_g         CPI y/y argmax  +0.1483 @Q5   | early Q6  +0.1300 | GDP pk  +1.164 @Q2  | rate pk  +0.364 @Q12
+  eps_i         CPI y/y argmax  -0.1178 @Q7   | early Q6  -0.1100 | GDP pk  -0.532 @Q8  | rate pk  +1.000 @Q1
+  eps_s         CPI y/y argmax  -0.8706 @Q3   | early Q6  +0.1529 | GDP pk  -1.206 @Q4  | rate pk  -0.308 @Q11
+  eps_tot_perm  CPI y/y argmax  +0.2735 @Q3   | early Q6  -0.0419 | GDP pk  +0.138 @Q40 | rate pk  -0.139 @Q25
+  eps_tp        CPI y/y argmax  -0.0948 @Q9   | early Q6  -0.0473 | GDP pk  -0.504 @Q9  | rate pk  -0.212 @Q16
+  eps_eff_bar   CPI y/y argmax  +0.1331 @Q8   | early Q6  +0.0829 | GDP pk  +0.853 @Q40 | rate pk  -0.098 @Q11
+
+==== au_pq_ygap_sr = +0.1544 (FR-BDF 0.09 on the aggregate gap, bridged /au_w_qn_nm (the build value))
+  eps_g         CPI y/y argmax  +0.2232 @Q5   | early Q6  +0.1872 | GDP pk  +1.164 @Q2  | rate pk  +0.377 @Q12
+  eps_i         CPI y/y argmax  -0.1668 @Q8   | early Q6  -0.1467 | GDP pk  -0.525 @Q8  | rate pk  +1.000 @Q1
+  eps_s         CPI y/y argmax  -0.9320 @Q4   | early Q6  +0.0124 | GDP pk  -1.203 @Q4  | rate pk  -0.345 @Q11
+  eps_tot_perm  CPI y/y argmax  +0.2735 @Q3   | early Q6  -0.0464 | GDP pk  +0.137 @Q40 | rate pk  -0.144 @Q24
+  eps_tp        CPI y/y argmax  -0.1403 @Q9   | early Q6  -0.0732 | GDP pk  -0.497 @Q9  | rate pk  -0.228 @Q16
+  eps_eff_bar   CPI y/y argmax  +0.1593 @Q8   | early Q6  +0.0561 | GDP pk  +0.853 @Q40 | rate pk  -0.105 @Q11
+
+==== PREREG_DH4 DECISION RULE
+  1. eps_g CPI y/y argmax positive at the build value: +0.2232 : 1
+  2. no other CPI sign lost (eps_i -0.1668<0, eps_s -0.9320<0, eps_tot_perm +0.2735>0, eps_tp -0.1403 vs +0.0371, eps_eff_bar +0.1593 vs +0.1292) : 1
+  3. eps_i CPI trough magnitude does not fall: 0.0578 -> 0.1668 : 1
+DECISION: BUILD DH4.3
+
+==== A. eps_g: the non-mining VA price host, each term cumulated (x100 log points), record value
+  quarter                                Q1       Q2       Q4       Q6       Q8      Q12      Q16      Q20      Q24      Q30      Q40
+  EC ecm*(target(-1) - p(-1))       +0.0000  +0.0001  -0.0067  -0.0227  -0.0473  -0.0882  -0.1099  -0.0870  -0.0415  +0.0070  +0.0098
+  own lag                           +0.0000  -0.0002  +0.0094  +0.0199  +0.0192  +0.0150  -0.0001  -0.0173  -0.0191  -0.0074  +0.0017
+  pe_pq_o                           +0.0000  +0.0000  +0.0000  +0.0000  +0.0000  +0.0000  +0.0000  +0.0000  +0.0000  +0.0000  +0.0000
+  hat expectation                   +0.0000  +0.0001  +0.0052  +0.0109  +0.0132  +0.0176  +0.0138  +0.0028  -0.0071  -0.0135  -0.0132
+  ULC (PIW_GAP/100)                 +0.0000  +0.0114  +0.0456  +0.0623  +0.0751  +0.1045  +0.0832  +0.0435  +0.0112  -0.0031  +0.0077
+  RER leg                           +0.0000  +0.0000  -0.0002  -0.0006  -0.0012  -0.0023  -0.0029  -0.0023  -0.0012  +0.0003  +0.0008
+  demand gap leg                    -0.0006  -0.0015  -0.0029  -0.0035  -0.0037  -0.0035  -0.0031  -0.0029  -0.0028  -0.0027  -0.0025
+  user cost leg                     -0.0000  +0.0004  +0.0016  +0.0019  +0.0015  +0.0010  +0.0002  +0.0005  +0.0015  +0.0019  +0.0005
+  SUM (excl. GN, residual)          -0.0006  +0.0104  +0.0521  +0.0681  +0.0568  +0.0442  -0.0188  -0.0626  -0.0590  -0.0174  +0.0049
+  log PQ_NM (actual)                -0.0006  +0.0104  +0.0521  +0.0681  +0.0568  +0.0442  -0.0188  -0.0626  -0.0590  -0.0174  +0.0049
+  CPI level log x100                -0.0002  +0.0038  +0.0272  +0.0500  +0.0568  +0.0570  +0.0210  -0.0299  -0.0498  -0.0295  +0.0025
+  policy rate pp ann                +0.0000  +0.0615  +0.1684  +0.1922  +0.2397  +0.3427  +0.2996  +0.2313  +0.1728  +0.1377  +0.1157
+  FX S_GAP (+ = depreciation)       -0.0002  +0.0038  +0.0180  +0.0175  +0.0001  -0.0237  -0.0522  -0.0583  -0.0311  +0.0116  +0.0095
+  demand gap YHAT_NM_DEM x100       +0.4356  +0.6835  +0.4573  +0.1799  +0.0440  -0.0646  -0.0699  -0.0320  -0.0115  -0.0108  -0.0084

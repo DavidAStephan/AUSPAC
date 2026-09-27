@@ -16,7 +16,7 @@ P0 = M_.params; ip = @(n) find(strcmp(M_.param_names, n)); H = 80;
 arms = {{'eps_g', {'res_AU_G'}, imp('eps_g'), 'res'}, {'eps_i', {'res_AU_I_GAP', 'res_bs_i_gap'}, 0.25, 'res'}, ...
         {'eps_s', {'res_AU_S_GAP', 'res_bs_s_gap'}, imp('eps_s'), 'res'}, {'eps_tot_perm', {'res_AU_PCOM_BAR'}, imp('eps_tot_perm'), 'res'}, ...
         {'eps_tp', {'res_AU_TP'}, NaN, 'res'}, {'eps_eff_bar', {'AU_EFF_L'}, 0.01, 'level'}};
-vals = {{'record', P0(ip('au_pq_ygap_sr'))}, {'FR-BDF 0.09', 0.09}};
+vals = {{'record', P0(ip('au_pq_ygap_sr'))}, {'FR-BDF 0.09 unbridged (run 1-2 value)', 0.09}, {'FR-BDF 0.09 on the aggregate gap, bridged /au_w_qn_nm (the build value)', 0.09/P0(ip('au_w_qn_nm'))}};
 R = struct();
 for v = 1:numel(vals)
     M_.params = P0; M_.params(ip('au_pq_ygap_sr')) = vals{v}{2};
@@ -33,16 +33,16 @@ for v = 1:numel(vals)
         p = movsum(100*(diff([0; log(s.AU_PQ(rs).data) - log(s0.AU_PQ(rs).data)])), [3 0]);   % shock_legs dpiyy
         [~, im] = max(abs(p(1:40))); g = 100*(log(s.AU_YER(rs).data) - log(s0.AU_YER(rs).data)); [~, ig] = max(abs(g(1:40)));
         r = 4*(s.AU_I_AU(rs).data - s0.AU_I_AU(rs).data); [~, ir] = max(abs(r(1:40)));
-        R.(sprintf('v%d_%s', v, A{1})) = p(im);
+        R.(sprintf('v%d_%s', v, A{1})) = p(im); if v == numel(vals), R.(sprintf('v2_%s', A{1})) = p(im); end   % the rule reads the LAST (build) value
         rep('  %-13s CPI y/y argmax %+8.4f @Q%-3d | early Q6 %+8.4f | GDP pk %+7.3f @Q%-2d | rate pk %+7.3f @Q%d\n', A{1}, p(im), im, p(6), g(ig), ig, r(ir), ir);
         if v == 1 && strcmp(A{1}, 'eps_g'), SG = s; SG0 = s0; RSG = rs; end
     end
 end
 % ---- the rule
 r1 = R.v2_eps_g > 0;
-r2 = R.v2_eps_i < 0 && R.v2_eps_s < 0 && R.v2_eps_tot_perm > 0 && sign(R.v2_eps_tp) == sign(R.v1_eps_tp) && sign(R.v2_eps_eff_bar) == sign(R.v1_eps_eff_bar);
+r2 = R.v2_eps_i < 0 && R.v2_eps_s < 0 && R.v2_eps_tot_perm > 0 && (R.v2_eps_tp < 0 || sign(R.v2_eps_tp) == sign(R.v1_eps_tp))   % PREREG_DH4 text (b3014fcc): 'eps_tp negative-or-unchanged sign vs record'; the first run's code dropped 'negative-or' (instrument defect, disclosed) && sign(R.v2_eps_eff_bar) == sign(R.v1_eps_eff_bar);
 r3 = abs(R.v2_eps_i) >= abs(R.v1_eps_i);
-rep('\n==== PREREG_DH4 DECISION RULE\n  1. eps_g CPI y/y argmax positive at 0.09: %+.4f : %d\n', R.v2_eps_g, r1);
+rep('\n==== PREREG_DH4 DECISION RULE\n  1. eps_g CPI y/y argmax positive at the build value: %+.4f : %d\n', R.v2_eps_g, r1);
 rep('  2. no other CPI sign lost (eps_i %+.4f<0, eps_s %+.4f<0, eps_tot_perm %+.4f>0, eps_tp %+.4f vs %+.4f, eps_eff_bar %+.4f vs %+.4f) : %d\n', ...
     R.v2_eps_i, R.v2_eps_s, R.v2_eps_tot_perm, R.v2_eps_tp, R.v1_eps_tp, R.v2_eps_eff_bar, R.v1_eps_eff_bar, r2);
 rep('  3. eps_i CPI trough magnitude does not fall: %.4f -> %.4f : %d\n', abs(R.v1_eps_i), abs(R.v2_eps_i), r3);

@@ -30,3 +30,29 @@ reason the rule below demands a clean result rather than a partial one.
 
 ## Kill clauses at DH7
 As PREREG_DH3.
+
+---
+
+## AMENDMENT 1 (2026-09-28, after the DH4 Tier 0 and BEFORE any build)
+
+**(1) Instrument defect in the rule's code, disclosed.** The committed rule 2 (above, b3014fcc) reads "eps_tp negative-or-unchanged sign vs
+record". The first run's code tested only "unchanged" and printed DO NOT BUILD because eps_tp's CPI y/y went NEGATIVE (−0.0948), i.e.
+REGAINED its class sign (class AGREE−; the record's +0.0371 is a standing D3 disagreement). The code is corrected to the committed text;
+the first run is kept as `evidence/dh4/tier0_run1_instrument_defect.txt`. The rule itself is unchanged.
+
+**(2) Unit bridge, corrected before the build.** §DH4.3 above says FR-BDF's 0.09 enters "same units, so no bridge". That is wrong for the
+CONCEPT: FR-BDF's ŷ is the aggregate output gap, while the twin's leg reads `AU_YHAT_NM_DEM = au_w_qn_nm·(own market gap)`
+(`consumption_joint.mod:3206`), a share-weighted contribution; production's own mapping of b2_pQ divides by w_qn_nm for the same reason
+(`prices.m:61`). The build value is therefore **au_pq_ygap_sr = 0.09/w_qn_nm = 0.1544** (no /100: FR-BDF's equation is log-fraction on
+both sides, where production's was percent-class). The committed rule was re-applied at 0.1544 BEFORE the build
+(`evidence/dh4/tier0.txt`): (1) eps_g CPI y/y argmax +0.2232 @Q5 ✓; (2) eps_i −0.1668, eps_s −0.9320, eps_tot_perm +0.2735, eps_tp −0.1403
+(regained), eps_eff_bar sign unchanged ✓; (3) eps_i trough 0.0578 → 0.1668 ✓. **DECISION: BUILD.**
+
+**Predictions for the build (R0; NOT STOPs):** eps_g CPI y/y argmax +0.223 ± 0.01 @Q5; eps_i CPI y/y −0.167 ± 0.01; eps_s −0.932 ± 0.01;
+eps_tp −0.140 ± 0.01; eps_g rate peak +0.377 ± 0.01; eps_i GDP −0.525 ± 0.01. **Comparator warnings expected (bands are warnings):** eps_i
+CPI 0.01 past the class band's far edge (−0.157) though inside the RBA band; eps_s CPI 0.13 past its far edge (−0.8); eps_g rate outside
++0.22..+0.28.
+
+**Build:** `apply_DH4.py` edits `dd_twin/blocks/prices.m:61` (`pprod('b2_pQ')/pprod('w_qn_nm')/100` → `0.09/pprod('w_qn_nm')`) and the
+report line that prints its derivation. **Gates:** the DH row chain (PREREG_DH3's P1–P7), C-PV with `--allow au_pq_ygap_sr` (the prices
+`parameter-values.inc` line for this one name may move; every other line and every h_pac literal must not).
