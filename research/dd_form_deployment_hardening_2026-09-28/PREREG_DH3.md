@@ -50,3 +50,41 @@ MCE and HY: disclosed at the DH7 battery. LR: θ_h multiplies a gap, so LR1/LR2/
 
 ## Hand acts
 At DH7: the battery re-pins; Check X/T adjudications if a new parameter is flagged, with the ground "R133, a cited class calibration".
+
+---
+
+## AMENDMENT 1 (2026-09-28, after verifier read (a) returned STOP; written BEFORE step 7 (pf_phase2 + gates-only) of the row chain and before any battery)
+
+Clauses: dd_twin/aux/STANDING_CLAUSES.md @ e06c8ded3527
+R8 block status: EMPTY (0 members; §1.-323, standing per §1.-324) — clause 3's R8 sentence exempts nothing.
+
+**Verifier STOP 1 (the deciding specification) — DISCLOSED, NOT RESOLVED BY THE AGENT.** Nothing committed before the fit names S1 as
+the deciding specification: the S1 [DECIDES] label sits in `tools/dh3_theta_h_fit.py`, written and run in one step, and committed with
+its result (49532327). The workflow (§5.2) left the specification open and expected θ_h ∈ [0.3, 0.6]. S3 (excluding 2020Q1–2021Q4, the
+JobKeeper hours collapse) gives θ_h = 0.323, t 2.05. Choosing S3 now would be choosing the verdict after the result, which a delegation
+cannot license (memory: delegation cannot re-judge results). **The row therefore proceeds at the value the in-code rule gives
+(0.0909, from the cited class value, since S1 is unidentified), as a PROVISIONAL landing that moves θ_h from the record's 0 toward every
+estimate.** The choice of deciding specification is recorded as a **recommendation to the principal** (register entry of this row):
+if S3 is ruled the deciding specification, θ_h = 0.323 replaces 0.0909 by a one-literal edit and a re-run of these gates. Tier 0 at
+θ_h 0.30 (`evidence/dh3/tier0.txt`): eps_i unemployment peak +0.192 (inside +0.11..+0.22), eps_g policy rate +0.258 (inside
++0.22..+0.28), eps_g CPI argmax +0.043 @Q6 (class sign regained). Verifier facts carried: the FR-BDF value is a DERIVED ratio of two
+coefficients each with s.e. 0.09 from a reduced-form E-SAT projection (wp736 Table 4.5.7, PDF p.54), not a published hours share; FR-BDF's
+structural target (eq. 55) carries −(1 − σ)·h with σ = 0.53.
+
+**Additions to the gates (verifier STOP 2):**
+- **W3E-R HH_COR (prediction, NOT a STOP):** ρ1 within ±4e-4 of the record 0.98827; N_MKT ρ1 within ±1e-3 of 0.98361. The W3E-R WALL
+  itself (every host ≤ 0.99288) is STOP P7, unchanged.
+- **Other arms (§0.4):** no direction is predicted for eps_c, eps_s, eps_pibar_au, eps_ustar, eps_tot_perm, eps_pop_bar, eps_wdr, eps_tp,
+  eps_pQ_nm, eps_eff_bar, or for MCE/HY. They are MEASURED DISCLOSURES at DH7; the standing kill clauses (a D3 sign newly lost, a new D0
+  row, D2′) apply to every one of them. A Tier-0 all-arm R0 run is added before DH7 and its numbers are recorded as predictions for the
+  DH7 battery in AMENDMENT 2 before that battery starts.
+- **Fragile pairs (read from `dd_twin/parity/biphasic_legs.csv`, lobe ratio ≥ 0.9):** eps_ustar/cpi_qtr 0.999 (t1b 0); eps_s/business
+  investment 0.971 (t1b 1); eps_pop_bar/cpi_qtr 0.942 (t1b 0); eps_g/RER 0.938 (t1b 1). A lobe swap on these is the knife-edge class
+  (§1.-299 refinement), adjudicated with both lobes' numbers.
+- **Latent, non-default build (disclosed):** a `demand`-legs base built into MCE would write `mceform` reading au_theta_h with no
+  declaration — a loud Dynare error, not a silent one. The default (`ygap_rw`) and `ygap` are covered.
+
+## Risks
+- R1 the calibrated value is small: the row may be judged not worth its complexity; that is a finding, not a kill.
+- R2 the live/expectation split (pe_n_hat forecasts the companion's unit loading, the live target loads 0.909) is the 12.7/N1.14b precedent.
+- R3 the fiscal impact over-response is out of the row's reach (au_n_dy, R89) — measured, disclosed, and routed to the DH6 disclosure block.

@@ -1,6 +1,6 @@
 % dh3_tier0 -- DH3.1: Tier 0 of the labour-hoarding design (R133) on the backward model, no build.
 % The design multiplies the live employment target's output-gap loading by (1 - theta_h). On R0 that is EXACTLY the override
-% au_n_hat_y -> au_n_hat_y*(1 - theta_h) (the belief companion's minted literals are frozen and not re-minted here -- the build does it).
+% au_n_hat_y -> au_n_hat_y*(1 - theta_h) (the belief companion's minted literals are frozen; the DH3 build is LIVE-ONLY and does NOT re-mint them either, PREREG_DH3 §0 (i)).
 % Arms (R0, the live rebase baseline): eps_g (res_AU_G, the class table's normalised impulse, READ from class_table_report.txt) and
 % eps_i (+0.25 on res_AU_I_GAP and its belief partner). Also: the heads host decomposed term by term at theta = 0, and a DISCLOSURE-ONLY
 % sensitivity to the EC speed at FR-BDF's 0.06 (wp736 Table 4.5.6) -- not a candidate change (R133 rejected speed overrides).
