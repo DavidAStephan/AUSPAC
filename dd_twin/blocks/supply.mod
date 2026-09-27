@@ -1321,10 +1321,11 @@ model;
   //   defines AU_Y_GAP = log(AU_YER) - AU_YSTAR_L). exp(AU_YSTAR_L) is therefore the $bn scale.
   //   POTENTIAL and not AU_YER, so the identity stays NON-SIMULTANEOUS: the loop it closes runs
   //   AU_Y_GAP(-1) -> AU_IV_STOCK -> AU_IV_GAP -> AU_YER -> AU_Y_GAP, at a one-quarter lag.
+  // ROW NL4-E4c (R121): the line above is SUPERSEDED -- the law reads AU_IV_STOCK at t and t-1, so the loop runs AU_Y_GAP(-1) -> AU_IV_STOCK -> AU_IV_L -> AU_YER at the same one-quarter lag; AU_IV_STOCK(-1)*exp(AU_YSTAR_L(-1)) is predetermined and exp(AU_YSTAR_L) at t was already read.
   // ROW IG3 (register 1.-545): the MINING and FARM buffers (exports.mod) are inventory investment -- output not taken by its IO content of actual
   // final demand. Long run the mining buffer is the resource-export ECM's lag only.
   [name='AU_IV_L']
-  AU_IV_L = AU_IV_GAP*exp(AU_YSTAR_L) + AU_BUF_M;   // the FARM buffer withdrawn (exports.mod says why)
+  AU_IV_L = AU_IV_STOCK*exp(AU_YSTAR_L) - AU_IV_STOCK(-1)*exp(AU_YSTAR_L(-1)) + AU_BUF_M;   // ROW NL4-E4c (R121): the EXACT stock difference. The FARM buffer withdrawn (exports.mod says why)
 
   // [D5] the expenditure-side domestic gap (au_pac.mod:3110).
   // ⭑ GOVERNMENT ENTERS ASYMMETRICALLY AND IT IS PRODUCTION'S ECONOMICS, NOT A TYPO:

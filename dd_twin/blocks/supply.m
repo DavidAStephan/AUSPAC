@@ -717,6 +717,33 @@ for e3i = 1:numel(e3names)   % ROW NL4-E3r TAGS (register 1.-664): Check V prove
     fprintf(fid, '  %-24s = %+.10f   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)\n', e3names{e3i}, pval(e3names{e3i}));
 end
 
+% ⭐⭐⭐ ROW NL4-E4c (R121) CONTROL C-E4c (whole series, $bn, tolerances relative to max|AU_IV_L|)
+c4S = dbase.AU_IV_STOCK.data; c4Y = dbase.AU_YSTAR_L.data; c4B = dbase.AU_BUF_M.data;
+c4L = dbase.AU_IV_L.data;     c4G = dbase.AU_IV_GAP.data;
+c4f = @(x) fillmissing(x, 'constant', 0); c4Sl = [NaN; c4S(1:end-1)]; c4Yl = [NaN; c4Y(1:end-1)];
+assert(isequal(isfinite(c4L), isfinite(c4Y)), 'supply ROW NL4-E4c C-E4c (i): AU_IV_L NaN mask moved');
+c4sc  = max(1, max(abs(c4L(isfinite(c4L)))));
+c4law = c4S.*exp(c4Y) - c4Sl.*exp(c4Yl) + c4B;   c4ok = isfinite(c4law) & isfinite(c4L);
+assert(sum(c4ok) >= 100, 'supply ROW NL4-E4c C-E4c (ii): only %d evaluable quarters', sum(c4ok));
+c4res = max(abs(c4law(c4ok) - c4L(c4ok)));
+assert(c4res <= 1e-12*c4sc, 'supply ROW NL4-E4c C-E4c (ii): |law - dbase.AU_IV_L| = %.3e', c4res);
+c4drop = isfinite(c4Y) & ~isfinite(c4Yl) & (c4f(c4Sl) ~= 0);
+assert(~any(c4drop), 'supply ROW NL4-E4c C-E4c (iii): fin() drops a nonzero lagged stock at %d quarters', sum(c4drop));
+c4lin = c4f(c4G).*exp(c4Y) + c4f(c4B);  c4x = c4f(c4Sl).*(exp(c4Y) - exp(c4Yl));
+c4d = c4L - c4lin;  c4okd = isfinite(c4d) & isfinite(c4x);
+c4attr = max(abs(c4d(c4okd) - c4x(c4okd)));
+assert(c4attr <= 1e-12*c4sc, 'supply ROW NL4-E4c C-E4c (iv): history - pre-row form ~= the cross term (%.3e)', c4attr);
+c4armL = max(abs(c4d(c4okd)));
+assert(c4armL >= 1.090001e-01, 'supply ROW NL4-E4c C-E4c arm L: %.3e < BAR_L (1.090001e-01) -- the history stayed at the pre-row form', c4armL);
+c4xA = c4f(c4S).*(exp(c4Y) - exp(c4Yl));                                                 % NEG-A: lag dropped
+assert(max(abs(c4d(c4okd) - c4xA(c4okd))) > 1e-9*c4sc, 'C-E4c NEG-A did not fire');
+assert(max(abs(c4law(c4ok) - c4lin(c4ok))) > 1e-12*c4sc, 'C-E4c NEG-B (unpatched history) did not fire');
+c4lawC = c4S.*exp(c4Y) + c4Sl.*exp(c4Yl) + c4B;                                           % NEG-C: lag sign flipped
+assert(max(abs(c4lawC(c4ok) - c4L(c4ok))) > 1e-9*c4sc, 'C-E4c NEG-C did not fire');
+c4k = find(isfinite(dbase.AU_IB_M.data), 1, 'last'); c4seam = c4d(c4k);
+fprintf(fid, '\nROW NL4-E4c CONTROL C-E4c: law==history %.3e; attribution %.3e; arm L %.6e (bar 1.090001e-01); launch seam S=%+.6e $bn = %+.3e of GDP at %s\n', ...
+    c4res, c4attr, c4armL, c4seam, c4seam/dbase.AU_YER.data(c4k), char(dbase.dates(c4k)));
+
 % ⭐⭐⭐ CONTROL 8b-C3 -- AU_Q_DIV_L MUST NOT HAVE SILENTLY BECOME AU_YHAT_DOM. Production's
 % ln_Q_div carries government consumption at the FULL w_gc; yhat_dom carries it at the MARKET-INPUT
 % SLICE (1 - w_nm_g)*w_gc. Writing this row as `AU_YHAT_DOM + drift` is the shortcut the equation

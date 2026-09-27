@@ -1,0 +1,94 @@
+== 0 pre
+== 1 apply+pilot
+apply_NL4E4c: K-REP0: max|fin(AU_IV_GAP)*exp(AU_YSTAR_L)+fin(AU_BUF_M) - AU_IV_L| = 4.440892e-16 (bar 4.508068e-12, relative to max|AU_IV_L|=4.508068) : True
+apply_NL4E4c: H (max cross term over both-finite quarters, n=131) = 2.180002e-01 $bn
+apply_NL4E4c: BAR_L = 0.5*H = 1.090001e-01 $bn
+apply_NL4E4c: launch seam: k=131 (2025Q4), S = -2.063663e-02 $bn, S/AU_YER(k) = -2.973402e-05, |S|/AU_YER(k) = 2.973402e-05 (refusal bar 1e-4)
+apply_NL4E4c: supply.m -- CONTROL C-E4c inserted before CONTROL 8b-C3, BAR_L=1.090001e-01 (A4)
+PILOT GATE: ALL PASS
+blob 24eb6e0ba45d
+== 2 Check H / C-E4c / Check T
+CHECK H: PASS
+ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 6.835e-16; arm L 2.180002e-01 (bar 1.090001e-01); launch seam S=-2.063663e-02 $bn = -2.973e-05 of GDP at 2025Q4
+CHECK T: PASS
+== 3 NEG-LOCK / C-LIVE
+nl4_e4c_controls: C-LIVE token 'AU_BUF_M': 1x (expect 1x)
+nl4_e4c_controls: C-LIVE: AU_IV_GAP read on 5 other model line(s) (expect >= 2): PASS
+nl4_e4c_controls: NEG-LOCK: max residual (old-row history vs NEW joint AU_IV_L law) = 2.180002e-01 (Check H wall 1.000000e-10) -- breach: True
+nl4_e4c_controls: NEG-LOCK: independently recomputed H = 2.180002e-01; |residual - H|/H = 2.928e-15 (bar 1e-9)
+nl4_e4c_controls: NEG-LOCK PASS: breaches as required, max residual == H to 1e-9 relative
+nl4_e4c_controls: C-LIVE PASS; NEG-LOCK PASS
+== 3b C-NS
+nl4_e4c_controls | 2026-09-27 22:28:45 | SPEC_NL4-E4c_AMENDMENT.md sec3 item 6 (C-NS) | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+  T=200: C-NS arm L = max|AU_IV_L(compiled) - (AU_IV_GAP*exp(AU_YSTAR_L)+AU_BUF_M)| = 2.772884e-02 $bn (bar 1.386346e-02) : true
+  T=400: C-NS arm L = max|AU_IV_L(compiled) - (AU_IV_GAP*exp(AU_YSTAR_L)+AU_BUF_M)| = 2.772884e-02 $bn (bar 1.386346e-02) : true
+C-NS: true
+C-LIVE (joint AU_IV_L line, order-independent): AU_IV_GAP 0x(0) AU_IV_STOCK(-1) 1x(1) AU_YSTAR_L(-1) 1x(1) AU_IV_STOCK 2x(2) exp( 2x(2) AU_BUF_M 1x(1) : true
+== 3c C-PV
+  STOP mining.parameters: present in the pre snapshot, MISSING from the tree
+  STOP policy.parameters: present in the pre snapshot, MISSING from the tree
+  STOP prices.parameters: present in the pre snapshot, MISSING from the tree
+  STOP supply.parameters: present in the pre snapshot, MISSING from the tree
+  STOP wages.parameters: present in the pre snapshot, MISSING from the tree
+C-PV (E4c, strict): STOP
+STOP: C-PV
+== 4 HY-S / C-HY
+HY NO-SHOCK REFERENCE at T=200: ok 1 relres 5.497e-14 : true
+HY NO-SHOCK REFERENCE at T=200: ok 1 relres 5.497e-14 : true
+== 4b C-Q1 (Q1 |dYER| <= 0.005 % is a STOP)
+no-shock projection: E4c vs E4cpre (R0, T=200)   Q1/Q4/Q8/Q20/Q40/Q100/Q200
+  AU_YER     % level     -0.0008   -0.0002   +0.0028   +0.0021   +0.0015   +0.0012   +0.0011
+  AU_Q_M     % level     +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  AU_Q_NM    % level     -0.0014   -0.0004   +0.0051   +0.0037   +0.0029   +0.0025   +0.0026
+  AU_IB_M    % level     +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  AU_HH_COR  % level     -0.0000   -0.0001   +0.0002   +0.0008   -0.0005   -0.0014   -0.0018
+  AU_N       % level     -0.0003   -0.0001   +0.0006   +0.0020   +0.0012   +0.0014   +0.0015
+  AU_U_GAP   abs         +0.0003   +0.0000   -0.0005   -0.0013   -0.0009   -0.0009   -0.0010
+  AU_PI_AU   % level     +0.0000   -0.0012   +0.0015   -0.0013   +0.0040   +0.0000   -0.0000
+  AU_I_AU    % level     +0.0000   -0.0028   +0.0002   +0.0455   +0.0382   +0.0500   +0.0552
+  AU_Y_GAP   abs         -0.0000   -0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  AU_Q_NMK   % level     -0.0000   -0.0001   +0.0001   +0.0002   -0.0003   -0.0008   -0.0012
+  AU_N_NMK   % level     -0.0000   -0.0000   +0.0000   +0.0001   -0.0001   -0.0002   -0.0003
+  AU_YHAT_NM_DEM abs         -0.0000   -0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  AU_G       % level     +0.0000   -0.0000   -0.0000   +0.0000   -0.0001   -0.0005   -0.0009
+  AU_KH      % level     -0.0000   -0.0000   +0.0000   -0.0000   -0.0002   -0.0006   -0.0009
+  AU_X_RES   % level     +0.0000   +0.0001   -0.0002   +0.0001   +0.0001   +0.0002   +0.0003
+  AU_NFA_GDP abs         -0.0000   -0.0006   +0.0006   +0.0043   +0.0031   +0.0017   +0.0005
+  AU_TB_GAP  abs         -0.0000   -0.0002   +0.0005   +0.0002   +0.0001   +0.0000   +0.0000
+  AU_S_GAP   abs         +0.0000   -0.0000   +0.0000   -0.0002   -0.0002   -0.0002   -0.0000
+  AU_W_G_GAP % level     -0.0221   -0.0539   +0.1956   +0.2475   +0.1762   +0.2683   +0.3101
+  AU_YEN     % level     -0.0008   -0.0003   +0.0028   +0.0025   +0.0015   +0.0013   +0.0013
+  AU_NFA_BAR abs         +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+C-Q1 Q1 |dYER| = 0.0008 % (STOP bar 0.005)
+== 5 mini
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_KB_NM
+  D0: FAIL (KILL) -- 0 new failure(s); row set shrank
+MINI SCORE: 0 new kill-class row(s), 0 R96/R99 family disclosure(s), arms not SOLVED: []
+== 6 pf_phase2 + gates
+PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+  W3E-R T* 320, witness 380; PASS iff max(rho1,rho2) <= 0.99288 (half-life 97 q; ruling R109)
+    AU_HH_COR    ec 0.2006 rho1 0.98827 rho2 0.98388 E(M) 2.314e-05 E(L1) 1.283e-05 E(L2) 5.692e-06 N2 c/E(L2) 1.280           PASS
+    AU_IB_M      ec 0.1269 rho1 0.90000 rho2 0.90000 E(M) 4.739e-07 E(L1) 2.443e-09 E(L2) 1.259e-11 N2 c/E(L2) 0.000           DUST (converged)
+    AU_IB_NM     ec 0.0960 rho1 0.98173 rho2 0.98167 E(M) 5.964e-05 E(L1) 2.372e-05 E(L2) 9.408e-06 N2 c/E(L2) 0.015           PASS
+    AU_IH        ec 0.5397 rho1 0.98626 rho2 0.98311 E(M) 2.395e-06 E(L1) 1.199e-06 E(L2) 5.118e-07 N2 c/E(L2) 0.589           PASS
+    AU_N_MKT     ec 0.5034 rho1 0.98361 rho2 0.98312 E(M) 9.671e-06 E(L1) 4.232e-06 E(L2) 1.807e-06 N2 c/E(L2) -0.066          PASS
+    AU_PQ_NM     ec 0.2577 rho1 0.98728 rho2 0.98170 E(M) 1.193e-07 E(L1) 6.289e-08 E(L2) 2.498e-08 N2 c/E(L2) 1.455           PASS
+PF GATES (twin, §6.5 PF half): ALL WALLS PASS
+CHAIN DONE
+== 5 mini
+  ⚖ R75 CONVERGING (accepted and DISCLOSED, not failed): 80 row(s) -- R0 23 / MCE 25 / HY 32; |d200|/tol median 1.5, max 6.7 (LR3/eps_pibar_au/R0/AU_KB_NM: -0.1755 -> -0.1426 -> -0.0668)
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_KB_NM
+  D0: OPEN -- 32 standing failure(s), each with its owner; no new failure
+MINI SCORE: 0 new kill-class row(s), 0 R96/R99 family disclosure(s), arms not SOLVED: []
+== 6 pf_phase2 + gates
+PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+  W3E-R T* 320, witness 380; PASS iff max(rho1,rho2) <= 0.99288 (half-life 97 q; ruling R109)
+    AU_HH_COR    ec 0.2006 rho1 0.98827 rho2 0.98388 E(M) 2.314e-05 E(L1) 1.283e-05 E(L2) 5.692e-06 N2 c/E(L2) 1.280           PASS
+    AU_IB_M      ec 0.1269 rho1 0.90000 rho2 0.90000 E(M) 4.739e-07 E(L1) 2.443e-09 E(L2) 1.259e-11 N2 c/E(L2) 0.000           DUST (converged)
+    AU_IB_NM     ec 0.0960 rho1 0.98173 rho2 0.98167 E(M) 5.964e-05 E(L1) 2.372e-05 E(L2) 9.408e-06 N2 c/E(L2) 0.015           PASS
+    AU_IH        ec 0.5397 rho1 0.98626 rho2 0.98311 E(M) 2.395e-06 E(L1) 1.199e-06 E(L2) 5.118e-07 N2 c/E(L2) 0.589           PASS
+    AU_N_MKT     ec 0.5034 rho1 0.98361 rho2 0.98312 E(M) 9.671e-06 E(L1) 4.232e-06 E(L2) 1.807e-06 N2 c/E(L2) -0.066          PASS
+    AU_PQ_NM     ec 0.2577 rho1 0.98728 rho2 0.98170 E(M) 1.193e-07 E(L1) 6.289e-08 E(L2) 2.498e-08 N2 c/E(L2) 1.455           PASS
+PF GATES (twin, §6.5 PF half): ALL WALLS PASS
+CHAIN DONE

@@ -1249,7 +1249,8 @@ fprintf(['build_dbase ROW IG3: X_RES %.2f of X %.2f $bn at the last quarter (sha
          'mining buffer on history max |.| %.2e (farm withdrawn: %d) $bn over %d obs; ESTIMATION target gap sd %.4f\n'], AU_X_RES(find(ok3,1,'last')), AU_X(find(ok3,1,'last')), ...
         AU_X_RES(find(ok3,1,'last'))/AU_X(find(ok3,1,'last')), AU_XR_M(find(ok3,1,'last')), XRMs3(find(ok3,1,'last')), max(abs(AU_BUF_M(ok3))), 0, sum(ok3), ...
         std(AU_X_RES_O_EST(ok3) - log(AU_X_RES(ok3))));
-AU_IV_L     = fin(AU_IV_GAP) .* exp(AU_YSTAR_L) + fin(AU_BUF_M);   % ROW IG3: the mining buffer is inventory investment (0 on history by construction)
+IVP_L       = fin(AU_IV_STOCK) .* exp(AU_YSTAR_L);   % ROW NL4-E4c (R121): the stock at the $bn scale, NaN exactly where AU_YSTAR_L is (the pre-row mask)
+AU_IV_L     = IVP_L - fin([NaN; IVP_L(1:end-1)]) + fin(AU_BUF_M);   % ROW NL4-E4c: the EXACT stock difference, supply.mod's law. ROW IG3: the mining buffer is inventory investment (0 on history by construction)
 AU_REST_DEM = AU_REST_DEM - AU_IV_L;   % row 1.2a netted AU_IG here in one line; same mechanism,
                                        % so WALL 2 stays EXACT BY CONSTRUCTION (res_AU_YER == 0).
 AU_YHAT_DOM = YDOM; AU_YHAT_NM = YNM;
