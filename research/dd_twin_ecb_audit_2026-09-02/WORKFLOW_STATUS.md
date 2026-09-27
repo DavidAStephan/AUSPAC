@@ -461,8 +461,8 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 | DH0.3 | rulings R131-R136 | RULED | — | §1.-669 | 2026-09-28 | DECISIONS_DH_2026-09-28.md; taken by the agent on the principal's instruction |
 | DH1 | rebase calibration re-solved on the record (R131 lifts R102); held-vs-recal diff | IN-PROGRESS | — | §1.-670 | 2026-09-28 | landed PROVISIONAL (§1.-670), scored at DH7; PREREG_DH1; Check RC FRESH |
 | DH1b | launch u-gap hump measured; ruling | RULED | — | §1.-670 | 2026-09-28 | R137 leave and disclose (R74 not re-opened); market host +1.15 % launch distance |
-| DH2a | belief conventions measured; C-EQ control | OPEN | — | — | — | tools/dh2_belief_conventions.m |
-| DH2b | convention documented (R132) and guarded | OPEN | — | — | — | FORECASTING_MODE |
+| DH2a | belief conventions measured; C-EQ control | RULED | — | §1.-671 | 2026-09-28 | RULED (measurement, no model change): C-EQ 0.0; partnered GDP -0.543 vs naive -0.339 on 100 bp |
+| DH2b | convention documented (R132) and guarded | RULED | — | §1.-671 | 2026-09-28 | R132 in code: scenario/condition_path.m DEFAULT partnered; Check U section 2; test ALL PASS |
 | DH3.0 | labour inventory | OPEN | — | — | — | rows/ROW_DH3_0_INVENTORY.md |
 | DH3.1 | Tier 0 hours-margin override (bars calibrated) | OPEN | — | — | — | evidence/dh3 |
 | DH3.2 | theta_h estimated on ABS hours (R89) | OPEN | — | — | — | evidence/dh3 |

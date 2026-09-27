@@ -35,6 +35,27 @@ it for the policy-rate gap (`res_AU_I_GAP`, 100 bp annualised above the uncondit
 
 Run from the repo root: `matlab -batch "run('dd_twin/probes/forecast_mode_smoke.m')"`.
 
+### Beliefs in a conditional projection (row DH2, register §1.-671, ruling R132)
+
+The conditioning loop is `dd_twin/scenario/condition_path.m`, the one copy. Its belief convention is `opts.beliefs`, DEFAULT
+'partnered' (guarded by Check U section 2):
+
+- **partnered**: when the conditioned residual has a belief partner (`dd_twin/belief_partner.m`: the policy-rate gap and the
+  exchange-rate gap), the partner receives the same innovation inside the loop. This is how the certified IRF arms fire, and a
+  partnered one-quarter +100 bp path reproduces the eps_i arm exactly (DH2a control C-EQ).
+- **naive**: the live residual only; the sensitivity. Measured on the record (`research/dd_form_deployment_hardening_2026-09-28/evidence/dh2/belief_conventions.txt`):
+  a +100 bp policy path held four quarters gives a GDP trough of −0.62 % partnered against −0.38 % naive, and naive leaves the
+  exchange rate almost unmoved because the UIP leg reads the belief state. On the exchange-rate path the two differ by < 0.01.
+- Drivers without a partner (government spending, commodity prices, world demand, …) leave the insulated belief VAR to its own laws
+  under either convention. That is a disclosed limit: the government belief state is frozen (`frozen_states_pin.txt`).
+
+### Known baseline property: the launch u-gap hump (row DH1b, register §1.-670, ruling R137)
+
+On the 2026Q1 launch the no-shock projection's unemployment gap rises from −0.20 to about +0.66 pp at Q6 and is back near +0.10 pp by
+Q40, while the output gap stays within ±0.25 %. The market employment host starts 1.15 log points above its target and closes that
+distance in about six quarters; the rebase carries nothing on the cyclical hosts (R74), so this is the pure model's launch correction,
+not a demand forecast. Read it as a property of the baseline in every projection chart.
+
 ## What the mode does NOT claim
 
 - **It is a backward mode.** The forward regimes (PF/MCE, HY) are exhibits of *differenced* impulse responses (R9-P): their no-shock

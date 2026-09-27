@@ -1,4 +1,4 @@
-<!-- written 2026-09-28 on the record L163A (mod_sha1 24eb6e0ba45d) | register §1.-669 | rulings R131–R136, taken by the agent on the principal's instruction of 2026-09-28 ("implement the WORKFLOW_DEPLOYMENT_HARDENING.md in full ... if there is a decision to be made, you make it for me"), BEFORE any measurement they govern -->
+<!-- model-sha1: 24eb6e0ba45dc3da2206a00c83f3dfb3bfcda803 | written 2026-09-28 on the record L163A (mod_sha1 24eb6e0ba45d) | register §1.-669 | rulings R131–R136, taken by the agent on the principal's instruction of 2026-09-28 ("implement the WORKFLOW_DEPLOYMENT_HARDENING.md in full ... if there is a decision to be made, you make it for me"), BEFORE any measurement they govern -->
 # Decisions for the deployment-hardening programme (R131–R136)
 
 **The rule for choosing.** Each decision picks among MODEL or INSTRUMENT options and is taken before the measurement it governs. None

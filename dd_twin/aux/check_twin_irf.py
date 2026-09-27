@@ -589,13 +589,16 @@ DEFAULTS = [
      r"^\s{4}qnmded = '(\w+)';", r"`opts\.qnm_dedrift_mode`[^\n]*DEFAULT '(\w+)'"),
     ('rest_growth', 'parity/twin_baseline.m',
      r"^\s{4}restg = '(\w+)';", r"DEFAULT '(\w+)': flipped with wdr_window"),
+    # ROW DH2b (register 1.-671, R132): the scenario belief convention, owned by the one copy of the conditioning loop.
+    ('beliefs', 'scenario/condition_path.m',
+     r"^beliefs = '(\w+)';", r"`opts\.beliefs`[^\n]*DEFAULT '(\w+)'"),
 ]
 
 # Prose ANYWHERE under dd_twin/ that states a default for one of the options above is a
 # CANDIDATE. Deliberately over-inclusive: a [superseded] marker is what retires one, and that
 # is adjudicated in the pin, not guessed here.
 CANDIDATE = re.compile(
-    r'(?i)(?:^|[^`\w])(res_carry|res_window|res_decay|opts\.trend|eff_regime|rest_growth|nsup_mode|qm_trend_mode|wdr_dedrift_mode|iad_dedrift_mode|qnm_dedrift_mode)\b'
+    r'(?i)(?:^|[^`\w])(res_carry|res_window|res_decay|opts\.trend|eff_regime|rest_growth|nsup_mode|qm_trend_mode|wdr_dedrift_mode|iad_dedrift_mode|qnm_dedrift_mode|opts\.beliefs)\b'
     r'[^\n]{0,80}?\bdefaults?\b[^\n]{0,40}?'
     r"(?:'([a-z_]+)'|\b(\d+(?:\.\d+)?)\b|\b(true|false)\b)")
 
