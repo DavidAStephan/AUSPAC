@@ -1336,3 +1336,16 @@ The principal took the family pin (R96): LR3 siblings of the N2.2k slow-mode fam
 3x tol. F1 landed on L139A (eps_g imports sign regained in R0/HY) and L1 on L140A (R89 estimates). L1 did not fix the Okun
 over-response (eps_g unemployment worse on impact); new row **L1b** decomposes the employment -> u-gap mapping. Model of record
 5c9fa636ec65.
+
+## ADDENDUM A48 (2026-09-28) — THE DEPLOYMENT-HARDENING PROGRAMME (register §1.-669; rulings R131–R136)
+`research/dd_form_deployment_hardening_2026-09-28/WORKFLOW_DEPLOYMENT_HARDENING.md` is the plan for the five items of the 2026-09-28
+readiness assessment on the record L163A (model 24eb6e0ba45d). Its ledger rows, in order: **DH0.1** (folder, ledger, opening entry),
+**DH0.2** (the deployment baseline read), **DH0.3** (rulings R131–R136, `DECISIONS_DH_2026-09-28.md`), **DH1** (the rebase calibration
+re-solved on the record, R102 lifted), **DH1b** (the launch u-gap hump measured and ruled), **DH2a** (belief conventions measured, the
+C-EQ control), **DH2b** (the convention documented and guarded), **DH3.0** (labour inventory), **DH3.1** (Tier 0 hours-margin override),
+**DH3.2** (θ_h estimated on ABS hours), **DH3.3** (the labour-hoarding row: spec, prereg, apply, gates, mini), **DH4.1** (the eps_g CPI
+decomposition), **DH4.2** (the Taylor u-weight re-estimate), **DH4.3** (the price demand leg, only if still wrong-signed), **DH4.4** (the
+fiscal-CPI ruling), **DH5.1** (the ToT consumption decomposition), **DH5.2** (the trading-gain income row), **DH5.6** (CPI commodity
+pass-through measured), **DH6.1** (the `dd_twin/scenario` wrapper and Check SCN), **DH6.2** (the diagnostic fans), **DH7.1** (the scoring
+battery), **DH7.2** (hand acts and RDP §11), **DH7.3** (Amendment 2 to the declaration). Battery scale per the principal: minis per row,
+one fast battery at DH7.

@@ -1,0 +1,62 @@
+fc1_forecast_mode | 2026-09-28 07:37:42 | model 24eb6e0ba45dc3da2206a00c83f3dfb3bfcda803
+
+==== (A) THE UNCONDITIONAL BASELINE BY RESIDUAL CARRY (R95) -- Q1/Q4/Q8/Q20/Q40
+  -- res_carry = rebase (desc says rebase)
+     GDP growth % ann        +4.083   +2.590   +2.138   +2.117   +2.139
+     AU_Y_GAP x100           -0.566   +0.058   -0.230   -0.204   -0.129
+     AU_YHAT_NM_DEM x100     -0.589   +0.221   +0.120   +0.188   +0.201
+     AU_U_GAP pp             -0.312   +0.339   +0.579   +0.133   +0.095
+     policy rate % ann       +3.501   +3.684   +3.499   +3.384   +3.715
+     CPI inflation % ann     +3.477   +2.556   +2.236   +2.625   +2.483
+     finite over 40 q: 1
+  -- res_carry = hosts (desc says hosts)
+     GDP growth % ann        +2.279   +0.638   +1.538   +2.473   +2.245
+     AU_Y_GAP x100           -1.014   -1.935   -3.332   -2.051   -1.700
+     AU_YHAT_NM_DEM x100     -0.456   -1.257   -2.514   -1.483   -1.533
+     AU_U_GAP pp             -0.409   +1.919   +4.126   +2.406   +2.270
+     policy rate % ann       +3.501   +3.608   +2.374   -0.481   -0.527
+     CPI inflation % ann     +3.347   +2.431   +1.939   +2.984   +2.381
+     finite over 40 q: 1
+  -- res_carry = none (desc says none)
+     GDP growth % ann        +4.680   +1.873   +1.782   +2.890   +2.334
+     AU_Y_GAP x100           -0.437   +0.352   -1.501   +1.085   +0.781
+     AU_YHAT_NM_DEM x100     +0.279   +1.639   +0.488   +3.568   +3.370
+     AU_U_GAP pp             -0.317   +1.179   +0.614   -0.701   -0.412
+     policy rate % ann       +3.501   +3.915   +3.675   +3.808   +4.866
+     CPI inflation % ann     +5.392   +5.769   +3.476   +2.708   +2.433
+     finite over 40 q: 1
+
+==== (B) CONDITIONAL PATHS on the default baseline (res_carry = rebase)
+S1 the unconditional projection is finite over 40 q: 1
+
+-- B1 policy rate +100 bp ann, 4 q (instrument res_AU_I_GAP)
+   S2 path hit in Q1..Q4: max miss 0.000e+00 : 1
+   S3 only res_AU_I_GAP moved, only in the window : 1
+   S4 finite and different : 1
+   GDP % dev        Q1/Q4/Q8/Q20/Q40:   -0.0070  -0.2485  -0.3807  -0.1930  -0.0947
+   CPI % ann dev    Q1/Q4/Q8/Q20/Q40:   +0.0000  -0.0107  -0.0205  +0.0238  -0.0071
+   policy rate dev  Q1/Q4/Q8/Q20/Q40:   +1.0000  +1.0000  +0.7712  +0.2728  +0.0756
+   u-gap pp dev     Q1/Q4/Q8/Q20/Q40:   +0.0029  +0.0949  +0.1747  +0.0580  +0.0270
+   instrument moves Q1..Q4: [0.25 0.01179 0.0125 0.01349]
+
+-- B2 commodity price +10 %, 8 q (instrument res_AU_PCOM)
+   S2 path hit in Q1..Q8: max miss 8.882e-16 : 1
+   S3 only res_AU_PCOM moved, only in the window : 1
+   S4 finite and different : 1
+   GDP % dev        Q1/Q4/Q8/Q20/Q40:   +0.0186  +0.2372  +0.2082  +0.1642  +0.1309
+   CPI % ann dev    Q1/Q4/Q8/Q20/Q40:   +1.2271  +0.2643  +0.1467  -0.0066  -0.0096
+   policy rate dev  Q1/Q4/Q8/Q20/Q40:   +0.0000  +0.0904  +0.1282  +0.0977  +0.0885
+   u-gap pp dev     Q1/Q4/Q8/Q20/Q40:   -0.0092  -0.0853  -0.0901  +0.0030  -0.0399
+   instrument moves Q1..Q8: [0.1 -0.02839 0.006161 0.006161 0.006161 0.006161 0.006161 0.006161]
+
+-- B3 world demand +1 %, 8 q (instrument AU_WDR_L)
+   S2 path hit in Q1..Q8: max miss 0.000e+00 : 1
+   S3 only AU_WDR_L moved, only in the window : 1
+   S4 finite and different : 1
+   GDP % dev        Q1/Q4/Q8/Q20/Q40:   -0.0001  +0.0770  +0.0601  -0.0318  +0.0005
+   CPI % ann dev    Q1/Q4/Q8/Q20/Q40:   -0.0146  -0.0273  -0.0215  +0.0039  -0.0011
+   policy rate dev  Q1/Q4/Q8/Q20/Q40:   +0.0000  +0.0020  +0.0119  -0.0024  +0.0043
+   u-gap pp dev     Q1/Q4/Q8/Q20/Q40:   -0.0003  -0.0331  -0.0370  +0.0378  -0.0010
+   instrument moves Q1..Q8: [0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01]
+
+FC1 FORECAST MODE: ALL WALLS PASS

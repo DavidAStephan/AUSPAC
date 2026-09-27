@@ -452,3 +452,30 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 | FC1 | forecast mode on the final model: conditional paths on the policy rate AND an external driver (commodity price, world demand), S1-S4 walls; R95 re-measures hosts vs none and the declaration states the default | LANDED | L147A | §1.-579, §1.-610, §1.-608 | 2026-09-25 | S1-S4 PASS on both paths; the baseline slack reading documented DONE (§1.-610): tools/fc1_forecast_mode.m -- S1-S4 PASS on the policy-rate, commodity-price and world-demand paths; slack reading by carry documented; default rebase (R98(g)). |
 | FC2 | the vintage-update rehearsal: one added (or rolled-back) quarter through build_dbase -> pilot -> calibration -> projection; wall-clock, changed add-factors and every hand act recorded | LANDED | L147A | §1.-578, §1.-609 | 2026-09-25 | a written, repeatable quarterly procedure DONE (§1.-609): rehearsal 2026Q1->2025Q4 in a worktree; dd_twin/QUARTERLY_UPDATE_PROCEDURE.md; FC2a made the pipeline vintage-relative (model byte-identical 16dac6acf252); pilot 101 s, calibration 248 s, projection 73 s. |
 | RDP1 | the RDP re-subjected to the dd-form model after D.2 (§2 dimensions/equations, §11, appendices from the twin exporter) -- a documentation programme, not a hand act | LANDED | L148A | §1.-578, §1.-611, §1.-618 | 2026-09-26 | DONE (§1.-618): abstract, §1, §2.7 authority table, new §11.1 (declaration) and Appendix H (dims + GENERATED R89 table) lead with the dd model of record; §4-§10 = the ll feature reference; Checks I/P/TT/U/RDP-H PASS; builds 270 pp. [superseded 2026-09-26: BLOCKED on D.2a-c] |
+
+## Phase DH — deployment hardening (2026-09-28; plan research/dd_form_deployment_hardening_2026-09-28/WORKFLOW_DEPLOYMENT_HARDENING.md, SYNTHESIS A48)
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| DH0.1 | folder, ledger block, register opening entry | RULED | — | §1.-669 | 2026-09-28 | the principal's instruction of 2026-09-28 opens the programme |
+| DH0.2 | deployment baseline read on the record (sweep, scoreboard, Check RC, fc1) | RULED | — | §1.-669 | 2026-09-28 | RULED (measurement): sweep 25/25, NO KILL, RC HELD, fc1 PASS; evidence/dh0 |
+| DH0.3 | rulings R131-R136 | RULED | — | §1.-669 | 2026-09-28 | DECISIONS_DH_2026-09-28.md; taken by the agent on the principal's instruction |
+| DH1 | rebase calibration re-solved on the record (R131 lifts R102); held-vs-recal diff | IN-PROGRESS | — | §1.-670 | 2026-09-28 | landed PROVISIONAL (§1.-670), scored at DH7; PREREG_DH1; Check RC FRESH |
+| DH1b | launch u-gap hump measured; ruling | RULED | — | §1.-670 | 2026-09-28 | R137 leave and disclose (R74 not re-opened); market host +1.15 % launch distance |
+| DH2a | belief conventions measured; C-EQ control | OPEN | — | — | — | tools/dh2_belief_conventions.m |
+| DH2b | convention documented (R132) and guarded | OPEN | — | — | — | FORECASTING_MODE |
+| DH3.0 | labour inventory | OPEN | — | — | — | rows/ROW_DH3_0_INVENTORY.md |
+| DH3.1 | Tier 0 hours-margin override (bars calibrated) | OPEN | — | — | — | evidence/dh3 |
+| DH3.2 | theta_h estimated on ABS hours (R89) | OPEN | — | — | — | evidence/dh3 |
+| DH3.3 | labour-hoarding row: spec, prereg, apply, gates, mini | OPEN | — | — | — | PREREG_DH3; R133 |
+| DH4.1 | eps_g CPI decomposition on the DH3 state | OPEN | — | — | — | evidence/dh4 |
+| DH4.2 | Taylor u-weight re-estimate (R134) | OPEN | — | — | — | policy block |
+| DH4.3 | price demand leg (only if still wrong-signed) | OPEN | — | — | — | sourced value only |
+| DH4.4 | fiscal-CPI ruling | OPEN | — | — | — | — |
+| DH5.1 | ToT consumption decomposition + channel switches | OPEN | — | — | — | evidence/dh5 |
+| DH5.2 | trading-gain income row (R135) | OPEN | — | — | — | PREREG_DH5 |
+| DH5.6 | CPI commodity pass-through measured | OPEN | — | — | — | measurement only |
+| DH6.1 | dd_twin/scenario wrapper, condition_path.m, Check SCN, docs | OPEN | — | — | — | — |
+| DH6.2 | residual-bootstrap and parameter fans (R136, DIAGNOSTIC) | OPEN | — | — | — | — |
+| DH7.1 | the scoring battery | OPEN | — | — | — | run_step_fast.sh |
+| DH7.2 | hand acts, RDP §11 | OPEN | — | — | — | — |
+| DH7.3 | Amendment 2 to the declaration | OPEN | — | — | — | — |
