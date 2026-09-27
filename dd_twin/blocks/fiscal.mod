@@ -695,7 +695,7 @@ model;
   [name='AU_TR_H_FISC']
   AU_TR_H_FISC = au_rho_tr*AU_TR_H_FISC(-1)
                + (1 - au_rho_tr)*au_alpha_tr_tauG
-                 *(AU_TAU_G_GAP(-1) - AU_TAU_G_RES(-1))/au_tau_G_ss;
+                 *log(1 + (AU_TAU_G_GAP(-1) - AU_TAU_G_RES(-1))/au_tau_G_ss);   // ROW NL4-E2a: exact alpha*log(tau_G/tau_G_ss); netting inside the log
 
   // [S21] the rest of the world closes the four sector balances (au_pac.mod:3281).
   // ⚠ b_N is identically zero ([S11]), so this is -(b_F + b_G + b_H) in substance. Written
@@ -855,7 +855,7 @@ model;
                    + au_alpha_tr_u*AU_U_GAP(-1)/100    // ⭐ ROW 11.23: the /100 WAS MISSING -- the leg ran 100x production (eps_i transfers +8.77 % vs +0.05 %)
                    + au_alpha_tr_payg*AU_TAU_PAYG_GAP(-1)
                    + (1 - au_rho_tr)*au_alpha_tr_tauG
-                     *(AU_TAU_G_GAP(-1) - AU_TAU_G_RES(-1))/au_tau_G_ss
+                     *log(1 + (AU_TAU_G_GAP(-1) - AU_TAU_G_RES(-1))/au_tau_G_ss)   // ROW NL4-E2a: the SAME leg as AU_TR_H_FISC
                    + res_AU_TR_H;
 
   // [H11] PROPERTY income gap (au_pac.mod:3385). ⛔ TWO bridges on the commodity leg and both

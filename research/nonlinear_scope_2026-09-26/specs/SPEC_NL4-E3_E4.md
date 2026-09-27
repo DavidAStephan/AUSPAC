@@ -335,3 +335,173 @@ The R8 block is in force but inert (D6 retired at §1.-580; no register entry em
 - /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/coverage_map_pin.txt
 - /Users/davidstephan/Documents/AUSPAC/research/nonlinear_scope_2026-09-26/nl4_e1_t0.m (template)
 
+
+
+---
+
+## Amendments for NL4-E4b and NL4-E4e (append to `/Users/davidstephan/Documents/AUSPAC/research/nonlinear_scope_2026-09-26/specs/SPEC_NL4-E3_E4.md`)
+
+I edited nothing and ran nothing. Three premises in the brief are wrong or sharper than stated, and they drive the recommendations:
+- **The E4b BUILD comes from a unit-class bar.** "1e-4 in the reader's units" is 1e-6 in fraction terms when the reader is AU_PI_GAP (percent). Measured against the bar the fraction readers faced, E4b would be CLOSE-LOW.
+- **About 98 % of the E4e wedge is a constant coefficient gap, not a linearisation.** Production's 0.02 sits against the twin's own ABS share 0.0152.
+- **E4e cannot move COVERAGE.** `pi_w | AU_W` is already PARTIAL (coverage_map_pin.txt:165).
+
+**Recommendation: build neither in the NL4 phase.** Both need rulings first, and both would share HH_COR's 0.00078 margin with E3 and E4a.
+
+```
+## Amendment 2 — rows E4b and E4e (T0 = BUILD, nl4_e4_t0.txt). Anchors avoid E3/E2a/E2d/E4a text. [S] read/measured, [I] inferred, [A] assumed.
+
+### A2.0 What the T0 decided, read exactly
+- E4b [S nl4_e4_t0.txt:44,142]: J_max 1.0105e-5 (fraction); growth wedge 100·ΔJ max 2.290e-4 %/q > bar 1e-4; max arm ratio 0.910 % (eps_tot_perm, <1 %). BUILD on (a) only.
+  ⚠ The bar (nl4_e4_t0.m:233) is 1e-4 "in the reader's units". AU_PI_GAP is PERCENT, so the bar is 1e-6 in fraction — 100× tighter than the bar E4a/E4e met. In fraction the wedge is 2.29e-6, 44× under.
+  This row's BUILD rests on the unit class alone [S :233, :298]. Restating the bar after the result is the principal's act → §5 D-b1.
+- E4e [S :49,135,146]: no-shock 1.2909e-5 < 1e-4; arm eps_tot_perm 7.119 % > 1 %; BUILD on (b). N_M/N ∈ [0.015227, 0.015384].
+  ⚠ Arithmetic [I]: κ·s̄ − 0.007816 = 0.3908·0.0153055 − 0.007816 = −1.835e-3, a CONSTANT coefficient gap. The time variation κ·(half-range 7.85e-5) = 3.1e-5 is 1.7 % of it.
+  The no-shock wedge is therefore ~98 % a first-order coefficient change (−23.5 %), not a second-order object. The arm split is [A] (not measured).
+
+### A2.1 E4b — the CPI aggregate as a Lowe level index
+**§0 Object.** prices.mod:1692-1695 = joint :2699 [S]: `AU_PI_AU = Σ w_j π_j` (PERCENT, residual-free).
+- Weights: au_cpi_w_food 0.17, _en 0.07, _rent 0.065 on (AU_PIBAR+AU_PI_Q_DW), core 0.695.
+- Readers [S joint grep]: AU_CPI `diff(log(AU_PQ)) = AU_PI_AU/100 + res_AU_PQ_C` (:2627); AU_PI_AU_NONTRAD (:2609, reporting).
+- AU_PQ is read by AU_PIBAR (:2225, lagged) and AU_PI_GAP (:2228). AU_PI_GAP is read by the Taylor rule (:2219), directly by **AU_HH_TARGET (:2168, au_c_tw_pi_live 0.01146 and via I_GAP −0.01146)**, by every pe_* h-literal (IB_NM :2327/2330, IH :2453/2456, N :2501/2504, PQ :2531/2534), and by S_GAP, IH_HAT, UC_TREND, DLN_PH, UC_H_GAP and PQ_HAT.
+- Production :2295 is the same linear form. `pi_au | AU_PI_AU | PORT` (coverage_map_pin:161) [S].
+**Exact form** (launch base k = the last history quarter, T0: 2025Q4):
+- r_j = x_j − L, with x_j = p_j − p_j(k) and L = log Σ w e^{x}. The identity Σ w e^{r_j} ≡ 1 holds by construction.
+- Law: AU_PI_AU/100 = log Σ w_j e^{r_j(−1)+π_j/100}; r_j = r_j(−1) + (π_j − AU_PI_AU)/100.
+- Units: r_j are FRACTION; AU_PI_AU stays PERCENT. The bridges are the visible `100*log(...)` and `/100` on every rate inside exp/r laws.
+- SS: if all π_j = π̄ then AU_PI_AU = π̄ exactly (algebra) [S]. First order: Σ w r_j ≡ 0, so the rate is identical to Σ w π_j at the base [S algebra]. J ≥ 0 (Jensen).
+- Stationarity of r_j needs equal component SS rates. T0's J_max is identical at T=200 and T=400 [S], so they are equal on no-shock [I].
+**Coverage (R105)** [I]: Production's fixed-weight rate sum is the first-order approximation of the headline Lowe CPI it is scored against (make_shock_csvs `cpi_inflation` = pi_au).
+- At the launch base the shares are production's w exactly, so no coefficient changes → **PORT-EXACT, count unchanged**.
+- Any other base changes the launch shares at first order → PARTIAL, −1. The label is the principal's pin act (§5 D-b4).
+**Not changed:** AU_PQ data, res carry doctrine, h-vectors/belief layer (closed), Taylor coefficients. No parameter is added, so there is no dyn_ols substring risk. `AU_LOWE` occurs 0 times in dd_twin [S grep].
+
+**§1 Edits** (each anchor asserted once; inserts on NEW lines):
+1. prices.mod var list — after the whole-line `^AU_PI_AU_NONTRAD$` (:302) insert 4 lines: `AU_LOWE_R_FOOD` / `AU_LOWE_R_EN` / `AU_LOWE_R_RENT` / `AU_LOWE_R_CORE`. No `;` or brackets in any comment.
+2. prices.mod:1693-1695, the 3 lines verbatim, from `  AU_PI_AU = au_cpi_w_food*AU_PI_AU_FOOD + au_cpi_w_en*AU_PI_AU_EN` to `...*AU_PI_AU_CORE;`. Replace with:
+   `  AU_PI_AU = 100*log( au_cpi_w_food*exp(AU_LOWE_R_FOOD(-1) + AU_PI_AU_FOOD/100)`
+   `                    + au_cpi_w_en*exp(AU_LOWE_R_EN(-1) + AU_PI_AU_EN/100)`
+   `                    + au_cpi_w_rent*exp(AU_LOWE_R_RENT(-1) + (AU_PIBAR + AU_PI_Q_DW)/100)`
+   `                    + (1 - au_cpi_w_food - au_cpi_w_en - au_cpi_w_rent)*exp(AU_LOWE_R_CORE(-1) + AU_PI_AU_CORE/100) );   // ROW NL4-E4b Lowe`
+   Then 4 new tagged equations: `[name='AU_LOWE_R_FOOD']` `AU_LOWE_R_FOOD = AU_LOWE_R_FOOD(-1) + (AU_PI_AU_FOOD - AU_PI_AU)/100;`, and likewise _EN (AU_PI_AU_EN), _RENT ((AU_PIBAR + AU_PI_Q_DW - AU_PI_AU)/100) and _CORE (AU_PI_AU_CORE).
+   Add one new comment line above :1686's block: `// [superseded] NL4-E4b 2026-09-27: the linear aggregate is now the Lowe level form below` (Check T).
+3. prices.m:1634-1635 (`piau   = port_ag.au_cpi_w_food*pifd ...` two lines, verbatim) → the history BY THE LAW:
+   - PJ = [pifd, pien, Bq+AU_PI_Q_DW, picore]; WJ = the four weights; k = last all-finite quarter; s0 = start of the contiguous all-finite block ending at k (assert contiguous).
+   - X0 = −sum(PJ(s0:k,:))/100 (p_j=0 at s0−1, the T0's convention); R(s0−1,:) = X0 − log(WJ·e^{X0}).
+   - For t = s0..k: piau(t) = 100·log(WJ·e^{R(t−1,:)+PJ(t,:)/100}); R(t,:) = R(t−1,:) + (PJ(t,:) − piau(t))/100.
+   - R is NaN before s0−1. piau's finite mask is unchanged (s0..k). Write dbase.AU_LOWE_R_* from R.
+4. prices.m:1794-1798 (AG-C3, `ag3 = piau - (port_ag...` through its assert, verbatim) → **C-E4b**, whole series:
+   (i) max|R(k,:)| ≤ 1e-12 (base reached);
+   (ii) max|WJ·e^{R} − 1| ≤ 1e-12 on every finite quarter;
+   (iii) law re-evaluation ≤ 1e-12;
+   (iv) K-HOM: +c on all four rates moves piau by exactly c, to 1e-12;
+   (v) Jensen: J ≥ −1e-15;
+   (vi) arm L: max|piau − Σ WJ·PJ| on history ≥ 1.145e-4 %/q (half T0's no-shock max; history is larger [I]). It fires on an unpatched build (0).
+   :2564's report line → the C-E4b print.
+5. prices.m cherrypick: new line before `     'AU_RER_PQ_GAP'}, false);` (:2867): `     'AU_LOWE_R_FOOD', 'AU_LOWE_R_EN', 'AU_LOWE_R_RENT', 'AU_LOWE_R_CORE', ...`. Same 4 names on a new line before `                'AU_XN_L', 'AU_CN_L', ...'AU_PI_AU_NONTRAD'};` (:2892, A-C7 guard).
+6. New `research/nonlinear_scope_2026-09-26/nl4_e4b_controls.m`: C-LIVE, C-NS, C-CARRY, C-W3 (§3). Evidence snapshot `evidence_E4b/pre/` (all *.inc, joint, dbase).
+History consequences [S prices.m:2764; twin_baseline:538]:
+- res_AU_PQ_C = Δlog CPI − AU_PI_AU/100 moves by −ΔJ(t), and it is CARRIED (trailing-window mean). Near k, ΔJ → 0 [I]. C-CARRY prints the carried value's move.
+- AU_PI_AU_NONTRAD is rebuilt from dbase.AU_PI_AU (R26-C2 holds). No estimator reads AU_PI_AU [I].
+- Check H OWNS AU_PI_AU, AU_LOWE_R_×4 and AU_PI_AU_NONTRAD. The evaluator has exp/log (check_identity_histories.py:65).
+
+**§2 Predictions.** mod_sha1 changes; every parameter-values.inc byte-identical (no params, nothing estimated) [I].
+| # | prediction | what else would produce it |
+|---|---|---|
+| P0 | Pilot ALL PASS by its log; C-E4b (i)-(vi) pass; arm L prints its history max | arm L at 0 = history stayed linear |
+| P1 | Check H PASS; the 6 owned rows clean; H3 unchanged (no NOEVAL) | a NOEVAL = R not written to dbase |
+| P2 | C-HY true (MCE and HY references), pre-mini | false = the §1.-648 class → STOP |
+| P3 | Mini: 0 new unpinned; LR1/LR2 exact (K-HOM); LR4 AU_PI_AU 1.00 wall exact (SS algebra) [I] | byte-identical mini = not compiled; C-LIVE separates |
+| P4 | No-shock vs pre: max|ΔAU_PI_AU| ≤ 5e-4 %/q, policy rate ≤ 0.1 bp, GDP ≤ 0.002 %. Sign of 100ΔJ is a MEASURED disclosure (J≥0 fixes level, not growth) | GE feedback via PIBAR; the res_AU_PQ_C carry move |
+| P5 | Arms: |ΔAU_PI_GAP| ≤ 1.5 % of each arm's own response (T0 0.91 % + GE) | — |
+- W3E-R: all five non-dust hosts read AU_PI_GAP. HH_COR's reach is direct (:2168) and via the Taylor rate, so **E4b CAN move HH_COR's δg root**.
+  - Direct bound [I], worst case (every bit of δg through PI_GAP, T0 max ratio): ε ≤ 0.91 % → |Δρ| ≤ (1/50)·ln(1.0091/0.9909) = **3.6e-4 on every host**.
+  - Margins: HH_COR 0.00078 (post-E1); L159A: IB_NM 0.0109, IH 0.0069, N_MKT 0.0090, PQ_NM 0.0067; IB_M DUST (K5).
+  - Only HH_COR is at risk. E3's bound alone is 7.8e-4, and E3 + E4b > margin. The late-window wedge decays at the component-ECM roots [A]; C-W3 measures ε.
+- D3: CPI class cells move by ≤ 1 %. The builder lists CPI cells with lobe ratio ≥ 0.95 from the class table before the build [A].
+- P4b: biphasic_legs.csv belongs to the retired parity battery (D6, §1.-580); no T1 label is scored, so no fragile pair is pre-registered. Under the refined 3(b), INVERTED kills only if t1b_sign_ok changes 1 → 0.
+
+### A2.2 E4e — the mining wage-spill share, time-varying
+**§0 Object.** wages.mod:248 = joint :2705 [S]: `+ au_wage_mspill*(diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)`.
+- au_wage_mspill = κ_spill·share_n_m = 0.3908·0.02 (wages.m:139), in FRACTION/q. There is no net bridge (production's *100 cancels the PERCENT LHS, wages.mod:56-58).
+- The twin's own mining employment identity uses **au_share_n_m = 0.015201** (joint :1957, :3293 `AU_N_M = au_share_n_m*exp(AU_NSTAR_L+AU_NLEAF_M)`; ABS data, IG5-D, build_sector_layer.m:205) [S].
+  The twin therefore carries two mining-employment shares, 0.02 and 0.0152 [S]: the A1 two-objects pattern [I].
+**Exact form (E4e-T, the T0's object):** κ·(N_M/N)_t, written as `au_wage_mspill*AU_WSPILL_X*(bracket)` with `AU_WSPILL_X = (AU_N_M/AU_N)/au_wspill_sh0` and au_wspill_sh0 = share_n_m = 0.02. Then au_wage_mspill·X ≡ κ·N_M/N [S algebra].
+- X is unit-free, so there is no bridge. Launch X ≈ 0.76, a **first-order −24 % cut in the spill coefficient** [I].
+- The single-parameter variant E4e-N (au_wspill_sh0 = the launch data share) keeps X(k)=1 and carries only the time variation.
+- Keeping au_wage_mspill READ avoids two principal's acts:
+  - a Check X S2 re-pin;
+  - a gate crash. pf_gates_twin.m:297 reads it in the REPORTED W3d4 row; with it removed, `v4(min(50,0))` → index 0 error [I].
+**Coverage:** `pi_w | AU_W` is already PARTIAL (:165) → **no count move** under any variant [S]. The brief's "−1" does not apply. The note gains a third ground.
+**Not changed:** κ, the bracket and its C5/C5b lockstep (C5b's regex still matches `au_wage_mspill*`), AU_N_M's law, the insulated belief VAR.
+**Data regressor:** wages.m's ROW E1-w OLS (:318-332) reads the leg over rangeOLS. AU_N/AU_N_M end dates against rangeOLS are [A]; print both. Its adopt rule |t| ≥ 1.96 is a knife edge (C-TW).
+
+**§1 Edits:**
+1. wages.mod: after the whole-line `^AU_DLN_KM$` (:110) insert `AU_N_M`, `AU_N`, `AU_WSPILL_X`. After the whole-line `^au_g_km$` (:133) insert `au_wspill_sh0`. After `au_g_km      = 0.556;` (:153) insert `au_wspill_sh0 = 0.02;   // ROW NL4-E4e placeholder, OVERWRITTEN by wages.m`.
+2. wages.mod:248 verbatim → `  + au_wage_mspill*AU_WSPILL_X*(diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)   // ROW NL4-E4e`. After `  + res_AU_W;` (:249) insert: `  [name='AU_WSPILL_X']` / `  AU_WSPILL_X = (AU_N_M/AU_N)/au_wspill_sh0;`.
+3. wages.m: after the line `    'au_wage_mspill',  kappa_spill * share_n_m);          % D2 — 1:1, NO net bridge (see below)` (:139) insert:
+   - `set_param_value('au_wspill_sh0', share_n_m)`, asserted to 1e-15;
+   - `dbase.AU_WSPILL_X` = (AU_N_M./AU_N)/au_wspill_sh0 over the whole finite range (a static identity of existing histories; NaN where an input is NaN);
+   - assert both inputs exist in dbase.
+4. wages.m:299 `d2_leg  = pval('au_wage_mspill') * d2_sd;` → sd of `mspill·X·bracket` on the joint finite mask. wages.m:322 (`       + pval('au_wage_mspill')*(log(dbase.AU_IB_M(rangeOLS).data) ...`) → the same term times `dbase.AU_WSPILL_X(rangeOLS).data`.
+5. wages.m:497 `           {'AU_WAGE_PC', 'AU_RW_L', 'AU_WAGE_TARGET', 'AU_W_O', 'AU_PV_U'}, false);` → the same with `, 'AU_WSPILL_X'` appended.
+6. Check both ways that `au_wspill_sh0` and every live parameter name are not substrings of each other (wages.m calls dyn_ols at :252/:256).
+7. Evidence `evidence_E4e/pre/`; print the E1-w t before and after.
+History: res_AU_W is CARRIED (twin_baseline:501); its history moves by −(X−1)·m·bracket, so C-CARRY prints the carried move. Check H OWNS AU_WSPILL_X.
+
+**§2 Predictions** (E4e-T). mod_sha1 changes; C-PV: only wages.inc moves, +1 line (au_wspill_sh0); au_w_pac_L1 unchanged unless C-TW flips.
+| # | prediction | what else |
+|---|---|---|
+| P0 | Pilot ALL PASS; Check H AU_WSPILL_X clean; C-TW: E1-w |t| stays < 1.96 (adoption unchanged) | a flip = a first-order wage-lag change → STOP, re-spec |
+| P1 | C-HY true (MCE, HY) | false → STOP |
+| P2 | Spill leg scaled by X≈0.76 at launch (algebra). eps_tot_perm wage growth in the build phase: sign MEASURED (T0 |Δ| 1.16e-5) | — |
+| P3 | Mini: 0 new unpinned; LR1/LR2 exact (share invariant to common N scaling [I]; bracket SS 0 [S C5]) | not compiled; C-LIVE separates |
+| P4 | No-shock: max|Δ dlog W| ≤ 5e-5 fraction/q incl. carry; GDP ≤ 0.005 %; u-gap ≤ 0.005 pp | carry move dominates [I] |
+- W3E-R: E4e sits on the W3E scenario's own channel (a commodity-driven mining build: W → wage income → HH target; RW_L → PQ_NM).
+  - Worst-case direct bound from the 7.12 % arm ratio: |Δρ| ≤ (1/50)·ln(1.0712/0.9288) = 2.85e-3 — **no useful bound on HH_COR** (margin 0.00078); the others clear. The gate decides.
+  - Leg roots IB_M 0.9 (K5) and RW ~0.95 [A] suggest window-dust [I, weak, not a prediction].
+
+### A2.3 §3 Controls (both rows; each can be seen to fail)
+1. T0 K-REP/K-HOM (done). C-E4b (i)-(vi); the linear-form arm fires on an unpatched build.
+2. Check H PASS with `--negative` firing; the owned rows are listed above.
+3. **C-LIVE** (joint, order-independent; each negative arm is 1 today [S]):
+   - E4b, `[name='AU_PI_AU']` line: `log(` 1, `exp(` 4, each `AU_LOWE_R_<j>(-1)` 1; `AU_PI_AU_FOOD*au_cpi_w_food` must be 0.
+   - E4e, `[name='AU_WAGE_PC']` line: `AU_WSPILL_X` 1; `au_wage_mspill*(diff(` must be 0. `[name='AU_WSPILL_X']` line: `au_wspill_sh0` 1, `AU_N_M` 1.
+4. **C-HY (mandatory, pre-mini):** `LR_REGIMES=MCE,HY LR_ARMS=eps_c`, `run('dd_twin/probes/run_lr_probe.m')`. Read lr_probe.m:244 and :334; both must end `: true`. Calibrate on the current tree first (must read true). Its false branch is on record (§1.-648).
+5. C-PV (diff vs pre, with a perturbed-file negative); any h_pac_* move → STOP.
+6. C-NS arm L on the no-shock R0 path: E4b max|AU_PI_AU − ΣWJ·π_j| ≥ 1.145e-4 %/q; E4e-T max|m(X−1)·bracket| ≥ 6.45e-6 (half of T0).
+7. C-CARRY: carried res_AU_PQ_C / res_AU_W, before and after. C-TW (E4e). C-W3: ε per window, disclosure only.
+
+### A2.4 §4 Kill clauses (as E3 §4, owned rows substituted)
+1. PILOT ABORTED by the log, C-HY false, a PF own-rate REFUSAL on any host, or Check H FAIL on an owned row → STOP (fix the construction).
+2. Mini: a new unpinned LR FAIL/MOVING or an arm NOT SOLVED/ABSENT → REVERT. Check Z growing unadjudicated falls here.
+3. Own battery: a new D0 outside R96/R99; a lost D3 sign; any D5 wall (W3E-R FAIL/VOID); a D2′ implausible cell; LR1/LR2 not exact; (E4b) the LR4 AU_PI_AU wall → REVERT.
+   The R8 block is **in force but inert**: its instrument (the D6 parity battery) was retired at §1.-580, and no register entry empties it.
+   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+   - **§1.-299 clause 3(b):** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
+4. Any §3 control fails → STOP. An h_pac_* move, or (E4e) an E1-w adoption flip → STOP and re-spec.
+5. Check H breaks an identity the row does not own → fix the construction, never the pin.
+Comparator bands are warnings.
+
+### A2.5 §5 Decisions
+- **D-b1 (needs a ruling).** E4b's BUILD rests only on a percent-class bar that is 100× tighter than the others (CLAUDE.md's category-error class). Recommend the principal restate it in fraction units → E4b CLOSE-LOW, with the Jensen wedge disclosed. It is a bar change after the result, so the delegation cannot take it.
+- **D-b2 / D-e4 (sequencing).** Recommend **DEFER both beyond the NL4 phase battery.** HH_COR's margin 0.00078 is already about the size of E3's own bound (7.8e-4), and E4a has no bound. Adding E4b's 3.6e-4 or E4e's unbounded channel makes a D5 kill unattributable. If built later: each goes after E3/E4a land and the margin is re-read, with its own mini and battery (the C1b precedent).
+- **D-b3 (the base, a spec choice).** Launch base k with the whole-sample backcast by the law (§1 item 3). The literal "NaN before launch" alternative leaves 5 new Check H NOEVAL rows (H3 FAIL, a pin act) and a lockstep no history quarter can test. A sample-start base changes the launch shares at first order (PARTIAL; not what T0 measured).
+- **D-b4.** Coverage: recommend PORT-EXACT (R105), no count move; the principal's relabel.
+- **D-e1 (needs a ruling).** E4e-T is a −24 % recalibration of a ported production coefficient, which unifies the spill share with the twin's ABS share. Recommend CLOSE E4e as an NL row: "not a linearisation", the E2c/R115 precedent.
+  - File the share unification as its own calibration row. It changes a PORT coefficient, so it needs a ruling (R117 candidate).
+  - E4e-N (pure time variation) needs its own T0 wedge block before any build; its no-shock wedge is ≈1.7 % of T0's [I].
+- **D-e2.** pf_gates_twin.m:297 (REPORTED W3d4 row) omits X after E4e. It does not crash; an optional label fix is the principal's (D0 instrument).
+```
+
+Files the amendment anchors on:
+- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/prices.mod
+- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/prices.m
+- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/wages.mod
+- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/wages.m
+- /Users/davidstephan/Documents/AUSPAC/dd_twin/gates/pf_gates_twin.m
+- /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/twin_baseline.m
+- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/check_identity_histories.py
+- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/coverage_map_pin.txt
+- /Users/davidstephan/Documents/AUSPAC/research/nonlinear_scope_2026-09-26/nl4_e4_t0.m
+- /Users/davidstephan/Documents/AUSPAC/research/nonlinear_scope_2026-09-26/nl4_e4_t0.txt
