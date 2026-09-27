@@ -1,0 +1,40 @@
+apply_PHASE2_LIVEB_ACCEPT_RELRES: edited probes/pf_phase2_probe.m (LIVEB + LEG B fullb options, seed completeness assert)
+BISDIAG HIST added
+     354
+LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
+      column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)
+⚠ SINCE §1.-95 ONLY THE **LEG C** COLUMN IS COMPARABLE TO THE PUBLISHED
+  configuration (cumulative)      conv 2T   abs resid   wall dynatol rel resid   iter  LEG C hz  
+LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 9.156e-11, absolute residual 4.366e-11 (ok = true, 360 iter),
+      terminal-condition fixed point: absolute 4.366e-11 (ok = true), CORRECTNESS relres = 2.636e-14 (wall 1e-10) : true
+HISTORICAL SEED (trend-OFF, RAMPED at P64): relres 9.922e-15 (wall 1e-10) : true
+    C-B1  synthetic p = 0.02 (converged to REAL) -> ABSENT, control FAILS : true
+    C-B3  synthetic p = 0.98 (converged to NOMINAL) -> ABSENT, control FAILS : true
+    mismatch -> STOP : true. SEEN TO FAIL: make the comparator constant and one of these
+    two goes false. ⚠ It tests the COMPARATOR, not the wiring into allpass; the wiring is
+  falsifiable form of this table's relabelling): 0 disagreeing column(s), LEG C
+  corrections that are RIGHT and were never the blocker; the LEG C column is what
+LEG B the forward twin SOLVES from the twin's own history, 200 quarters:
+  condition, so ONE PASS IS NOT A DERIVATION — the first version of this probe did one
+    separate fixed point for the T and the 2T solve — took LEG C from 4.977e-03 to
+    by construction, so it ADDS to the very thing LEG C is measuring.
+LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 200 vs 400, compared
+principal, LEG C's G3 form above is the sole wall; the ladder is kept for the shape
+  stalls recur (rungs 100 AND 180) and LEG C's own form is the wall. The ladder
+    the sequence approaches the solver's own floor (LEG B's relative residual
+  ⚠ Horizon-independent to 1.0e-04 relative over the reported window (LEG C).
+PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+BISDIAG HIST rungmodes: STALLED STALLED STALLED STALLED STALLED STALLED STALLED STALLED | rampfail 0
+BISDIAG HISTPATH AU_QNM_CYC min -0.2766 max 0.5161 Q1 0.3813 Q400 -0.2766
+BISDIAG HISTPATH AU_HH_YPOT min 588.6 max 694.4 Q1 588.6 Q400 694.4
+BISDIAG HISTPATH AU_YSTAR_L min 6.555 max 6.7 Q1 6.555 Q400 6.7
+BISDIAG HISTPATH AU_ELS_L min 8.899 max 8.899 Q1 8.899 Q400 8.899
+BISDIAG HISTPATH AU_TAU_G_GAP min -0.1305 max 0.0261 Q1 0.0261 Q400 -0.1305
+BISDIAG HISTPATH AU_TAU_G_RES min 0.004283 max 0.01819 Q1 0.01819 Q400 0.00447
+pf_phase2_probe: report written to /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/c6bb3bcd-708f-4b88-b6dc-9ce991703ff2/scratchpad/bis_E1/dd_twin/probes/pf_phase2_report.txt
+  (it errored, but not on the classification: pf_termpe REFUSED (own-rate classifier, row 4b-M5): PE* must not be pinned by this route until understood. 3 host(s):
+    AU_RW_L          -7.076e-06  -1.948e-07  -2.077e-08  7.138e-06   369.94   the REAL PRODUCT WAGE -- the price ECM error AND the wage drag
+    AU_RW_L          0.00157     0.00149     0.00148     0.00148     last/first step = 0.04   the real product wage (the ECM error AND the wage drag)
+  ⚠ THE DISCLOSURE. Geometric extrapolation of the remaining horizon error beyond
+  0.3993%. Every forward number this twin reports carries that error, and §6.2 may
+PHASE2ONLY_DONE

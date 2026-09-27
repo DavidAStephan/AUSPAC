@@ -1,0 +1,17 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+PF GATES: ABORTED
+Error using assert
+pf_gates_twin: PF PHASE-2 PROBE is not at PASS — regression, stop the session
+
+Error in pf_gates_twin (line 29)
+assert(contains(p2, 'PF PHASE-2 PROBE: PASS'), ...
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run_pf_gates_only (line 4)
+try, cd(fullfile(root,'model')); pf_gates_twin; catch ME, fprintf('PF GATES: ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end
+                                 ^^^^^^^^^^^^^
+Error in run (line 100)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

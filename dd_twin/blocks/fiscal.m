@@ -368,7 +368,7 @@ for t = e7t0:e7t1
     wN(t) = rws*wN(t-1) + bN(t);                  % structural zero
     trH(t)  = pval('au_rho_tr')*trH(t-1) ...
             + (1-pval('au_rho_tr'))*pval('au_alpha_tr_tauG') ...
-              *log(1 + (tG(t-1) - tGr(t-1))/pval('au_tau_G_ss'));   % ROW NL4-E2a: law = history
+              *(tG(t-1) - tGr(t-1))/pval('au_tau_G_ss');
     bROW(t) = -(bF(t) + bG(t) + bH(t) + bN(t));
     cp(t)   = pval('au_rho_cp')*cp(t-1) - pval('au_phi_db')*wG(t-1) - pval('au_phi_df')*bG(t-1);
     yfF(t) = iF(t)*wFss - tF(t);
@@ -607,7 +607,7 @@ for t = f7t0:f7t1
     wth(t)  = wflow(t);   % ROW IG7a (register 1.-568)
     trh(t)  = pval('au_rho_tr')*trh(t-1) + pval('au_alpha_tr_u')*(ug1/100) ...   % ROW 11.23: same bridge as fiscal.mod
             + pval('au_alpha_tr_payg')*E2.AU_TAU_PAYG_GAP(t-1) ...
-            + (1-pval('au_rho_tr'))*pval('au_alpha_tr_tauG')*log(1 + (tG(t-1) - tGr(t-1))/pval('au_tau_G_ss'));   % ROW NL4-E2a
+            + (1-pval('au_rho_tr'))*pval('au_alpha_tr_tauG')*(tG(t-1) - tGr(t-1))/pval('au_tau_G_ss');
     prh(t)  = prflow(t);   % ROW IG7c2 (register 1.-575)
     % ---- wave 2
     d2y(t)  = pval('au_rho_d2y')*d2y(t-1) + pval('au_a_d2y_to')*tog(t-1);
@@ -643,34 +643,6 @@ for rn = {'res_AU_I_DEP','res_AU_DEP_INC','res_AU_BLR','res_AU_MAPI','res_AU_MAP
     dbase.(rn{1}) = dseries(zeros(nT,1), dbase.dates(1), rn{1});
 end
 
-% ROW NL4-E2a CONTROLS C-E2a and C-NET -- the exact log(1+u) tau_G leg against its retired
-% linear law, WHOLE series (isfinite mask, broader than any one loop's own index range).
-n42a_u = nan(nT,1);
-n42a_u(2:end) = (tG(1:end-1) - tGr(1:end-1))/pval('au_tau_G_ss');
-n42a_ufin = isfinite(n42a_u);
-assert(all(1 + n42a_u(n42a_ufin) > 0.5), 'fiscal ROW NL4-E2a C-E2a: 1+u <= 0.5 somewhere on history -- too close to the log singularity');
-n42a_wedge = (1 - pval('au_rho_tr'))*pval('au_alpha_tr_tauG')*(log(1 + n42a_u) - n42a_u);
-assert(all(n42a_wedge(n42a_ufin) <= 1e-15), 'fiscal ROW NL4-E2a C-E2a: Jensen violated -- a share or sign is wrong');
-n42a_wedge_max = max(abs(n42a_wedge(n42a_ufin)));
-assert(n42a_wedge_max > 1.152414e-03, 'fiscal ROW NL4-E2a C-E2a arm L: max|wedge| %.4e does not exceed the T0 bar 1.152414e-03 -- the history equals the retired linear law', n42a_wedge_max);
-% C-NET: replay BOTH retired linear recursions (controls only, never saved) and assert the
-% exact and linear differences agree past the 0.5^t start-remnant decay horizon.
-n42a_trH_lin = nan(nT,1); n42a_trH_lin(p0) = 0;
-for t = e7t0:e7t1
-    n42a_trH_lin(t) = pval('au_rho_tr')*n42a_trH_lin(t-1) + (1-pval('au_rho_tr'))*pval('au_alpha_tr_tauG')*(tG(t-1) - tGr(t-1))/pval('au_tau_G_ss');
-end
-n42a_trh_lin = nan(nT,1); n42a_trh_lin(q0) = 0;
-for t = f7t0:f7t1
-    n42a_trh_lin(t) = pval('au_rho_tr')*n42a_trh_lin(t-1) + pval('au_alpha_tr_u')*(E2.AU_U_GAP(t-1)/100) ...
-        + pval('au_alpha_tr_payg')*E2.AU_TAU_PAYG_GAP(t-1) ...
-        + (1-pval('au_rho_tr'))*pval('au_alpha_tr_tauG')*(tG(t-1) - tGr(t-1))/pval('au_tau_G_ss');
-end
-n42a_net = (trh - trH) - (n42a_trh_lin - n42a_trH_lin);
-n42a_t0 = q0 + 60;
-assert(n42a_t0 <= f7t1, 'fiscal ROW NL4-E2a C-NET: q0+60 exceeds f7t1 -- the household window is too short for the decay horizon');
-n42a_netmax = max(abs(n42a_net(n42a_t0:f7t1)));
-assert(n42a_netmax <= 1e-12, 'fiscal ROW NL4-E2a C-NET: exact-minus-linear leg mismatch max %.3e for t>=q0+60 -- the .mod and .m edits disagree', n42a_netmax);
-fprintf('fiscal ROW NL4-E2a CONTROL C-E2a: max|wedge| %.4e (bar 1.1524e-03); C-NET max|diff| %.3e for t>=q0+60\n', n42a_wedge_max, n42a_netmax);
 % ⭐ CONTROLS C1/C2 — each must FAIL if the chain is inert (trap 21).
 f7c = @(nm) std(dbase.(nm).data(isfinite(dbase.(nm).data)));
 f7_wth_std = f7c('AU_WT_H_REAL_GAP');
@@ -1156,7 +1128,6 @@ fprintf(fid, '  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = %
 fprintf(fid, '\n=== M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (17 of 23 rows) ===\n');
 fprintf(fid, 'au_pac.mod:3354-:3443. The other 6 sit in business_inv (2), dwelling (3), financial (1).\n');
 fprintf(fid, 'Window %s. Worst |diff| on %d ported values: %.3e on %s\n', f7_win, size(f7map,1), f7worst, f7worstname);
-fprintf(fid, 'ROW NL4-E2a CONTROL C-E2a: max|wedge| %.4e (bar 1.1524e-03); C-NET max|diff| %.3e for t>=q0+60\n', n42a_wedge_max, n42a_netmax);
 fprintf(fid, 'ROW NL4-E1 CONTROL C-E1: exact-minus-linear on history max %.4e at %s, launch %.4e\n', max(e1J(e1r)), char(dbase.dates(q0 + find(e1J(e1r) == max(e1J(e1r)), 1))), e1J(f7t1));
 fprintf(fid, '  au_lh_anchor DERIVED from production i_ss + (1-omega_lh)*tp_ss + spread_lh = %+.16g\n', f7_lh_anchor);
 fprintf(fid, '⛔⛔ STILL A DYNAMIC SINK. Production''s only route from this chain into the live model\n');

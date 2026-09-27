@@ -1,0 +1,89 @@
+==============================================================================
+MINI BATTERY 'E1E2d'  —  2026-09-27 15:14:29
+  arms : eps_c,eps_eff_bar,eps_g,eps_hours_bar,eps_i,eps_pQ_nm,eps_part_bar,eps_pibar_au,eps_pibar_perm,eps_pop_bar_B,eps_s,eps_tp,eps_ustar_B,eps_ustar_A,eps_wdr_perm,eps_tot_perm
+  T    : 200   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: 491d626c3d17 (git blob hash, as the probe stamps it)
+  swap : total = 5120.00M  used = 3998.69M  free = 1121.31M  (encrypted)
+==============================================================================
+
+== MINI 'E1E2d': 1410 s wall clock ==
+
+-- solve --
+R0 solved (65 s)
+MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 1.175e-14 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
+MCE solved (234 s)
+HY NO-SHOCK REFERENCE at T=200: ok 1 relres 5.760e-14 : true
+HY solved (1398 s)
+
+-- verdicts per regime (wall rows only) --
+  R0     23 CONVERGING HDEP    1 FAIL HDEP    2 FAIL MOVING HDEP    1 MOVING HDEP  211 PASS   93 PASS HDEP 
+  MCE    25 CONVERGING HDEP    4 FAIL HDEP    1 FAIL MOVING    5 FAIL MOVING HDEP    3 MOVING HDEP  207 PASS   86 PASS HDEP 
+  HY     32 CONVERGING HDEP    1 FAIL    4 FAIL HDEP    2 FAIL MOVING    4 FAIL MOVING HDEP    4 MOVING HDEP  210 PASS   74 PASS HDEP 
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+   MCE   eps_i          AU_X                    Q(T/2)   +0.020106  Q(T-40)   +0.013318  Q(T)   -0.004764    MOVING HDEP
+   HY    eps_i          AU_X                    Q(T/2)   +0.015162  Q(T-40)   +0.010629  Q(T)   -0.003435    MOVING HDEP
+   MCE   eps_g          AU_X                    Q(T/2)   +0.013903  Q(T-40)   +0.008550  Q(T)   -0.001966    MOVING HDEP
+   HY    eps_g          RER                     Q(T/2)   +0.038737  Q(T-40)   +0.039225  Q(T)   +0.006173    MOVING HDEP
+   HY    eps_g          AU_X                    Q(T/2)   +0.015597  Q(T-40)   +0.009968  Q(T)   -0.001795    MOVING HDEP
+   R0    eps_pibar_au   AU_HH_COR               Q(T/2)   -0.025105  Q(T-40)   -0.043070  Q(T)   -0.019396    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_IB                   Q(T/2)   -0.386078  Q(T-40)   -0.016189  Q(T)   +0.005114    MOVING HDEP
+   R0    eps_pibar_au   AU_Q_NMK_L              Q(T/2)   +0.010860  Q(T-40)   -0.029443  Q(T)   -0.016715    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_YSTAR_L              Q(T/2)   -0.023268  Q(T-40)   -0.025624  Q(T)   -0.014474    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_K                    Q(T/2)   -0.068886  Q(T-40)   -0.075462  Q(T)   -0.042530    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_KB_NM                Q(T/2)   -0.139904  Q(T-40)   -0.152271  Q(T)   -0.085459    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_HH_COR               Q(T/2)   +0.008988  Q(T-40)   -0.029438  Q(T)   -0.015821    FAIL MOVING
+   MCE   eps_pibar_au   AU_IG                   Q(T/2)   -0.021250  Q(T-40)   -0.026607  Q(T)   -0.015068    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_X                    Q(T/2)   -0.050987  Q(T-40)   -0.016021  Q(T)   +0.000922    MOVING HDEP
+   MCE   eps_pibar_au   K_over_YSTAR            Q(T/2)   -0.045618  Q(T-40)   -0.049838  Q(T)   -0.028056    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_YSTAR_L              Q(T/2)   -0.007628  Q(T-40)   -0.034179  Q(T)   -0.021171    FAIL MOVING
+   HY    eps_pibar_au   AU_K                    Q(T/2)   -0.022750  Q(T-40)   -0.101164  Q(T)   -0.062505    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_KB_NM                Q(T/2)   -0.048443  Q(T-40)   -0.199990  Q(T)   -0.122612    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_HH_COR               Q(T/2)   +0.011624  Q(T-40)   -0.049415  Q(T)   -0.028922    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_IG                   Q(T/2)   -0.002720  Q(T-40)   -0.035184  Q(T)   -0.021979    FAIL MOVING
+   HY    eps_pibar_au   AU_X                    Q(T/2)   -0.046990  Q(T-40)   -0.014401  Q(T)   +0.000844    MOVING HDEP
+   HY    eps_pibar_au   K_over_YSTAR            Q(T/2)   -0.015122  Q(T-40)   -0.066985  Q(T)   -0.041334    FAIL MOVING HDEP
+
+-- FAIL rows --
+   MCE   eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.160284    FAIL HDEP
+   HY    eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.120519    FAIL HDEP
+   MCE   eps_g          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.058645    FAIL HDEP
+   HY    eps_g          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.060559    FAIL
+   R0    eps_pibar_au   AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.019396    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_G                    req  +0.000000  tol 0.010000   Q(T)   -0.015327    FAIL HDEP
+   R0    eps_pibar_au   AU_Q_NMK_L              req  +0.000000  tol 0.010000   Q(T)   -0.016715    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_YSTAR_L              req  +0.000000  tol 0.010000   Q(T)   -0.014474    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_K                    req  +0.000000  tol 0.010000   Q(T)   -0.042530    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.085459    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.015821    FAIL MOVING
+   MCE   eps_pibar_au   AU_G                    req  +0.000000  tol 0.010000   Q(T)   -0.017360    FAIL HDEP
+   MCE   eps_pibar_au   AU_IG                   req  +0.000000  tol 0.010000   Q(T)   -0.015068    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_Q_NMK_L              req  +0.000000  tol 0.010000   Q(T)   -0.016912    FAIL HDEP
+   MCE   eps_pibar_au   K_over_YSTAR            req  +0.000000  tol 0.010000   Q(T)   -0.028056    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_YSTAR_L              req  +0.000000  tol 0.010000   Q(T)   -0.021171    FAIL MOVING
+   HY    eps_pibar_au   AU_YER                  req  +0.000000  tol 0.010000   Q(T)   -0.017039    FAIL HDEP
+   HY    eps_pibar_au   AU_K                    req  +0.000000  tol 0.010000   Q(T)   -0.062505    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.122612    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.028922    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_G                    req  +0.000000  tol 0.010000   Q(T)   -0.022247    FAIL HDEP
+   HY    eps_pibar_au   AU_IG                   req  +0.000000  tol 0.010000   Q(T)   -0.021979    FAIL MOVING
+   HY    eps_pibar_au   AU_Q_NMK_L              req  +0.000000  tol 0.010000   Q(T)   -0.024691    FAIL HDEP
+   HY    eps_pibar_au   K_over_YSTAR            req  +0.000000  tol 0.010000   Q(T)   -0.041334    FAIL MOVING HDEP
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 961 PASS, 32 FAIL, 0 ABSENT arm-regimes over 16 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [09-27 15:37] dd_twin/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (1767 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_c,eps_eff_bar,eps_g,eps_hours_bar,eps_i,eps_pQ_nm,eps_part_bar,eps_pibar_au,eps_pibar_perm,eps_pop_bar_B,eps_s,eps_tp,eps_ustar_B,eps_ustar_A,eps_wdr_perm,eps_tot_perm'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh dd_twin/run_step_fast.sh <TAG>
+
+log: dd_twin/MINI_E1E2d_20260927_151429.log
