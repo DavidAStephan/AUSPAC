@@ -1,0 +1,189 @@
+diff --git a/dd_twin/blocks/supply.m b/dd_twin/blocks/supply.m
+index 7856911f..33523863 100644
+--- a/dd_twin/blocks/supply.m
++++ b/dd_twin/blocks/supply.m
+@@ -649,6 +649,71 @@
+         'supply STAGE 8b (C4): %s has no variation (std %.3e); the object is dead', b8nm, std(b8v));
+ end
+ 
++% ================================================================================================
++% ⭐⭐⭐ ROW NL4-E3 (R101(d)/R114): LAUNCH REAL EXPENDITURE SHARES for AU_YHAT_DOM/AU_YHAT_NM.
++% e3 = ydom_launch_shares.m (dd_twin root, on the pilot path). Sets the 8 au_ldsh_* placeholders
++% supply.mod declares (E2/E3), each asserted to land to 1e-15. CONTROL C-E3 (whole series) follows.
++% ================================================================================================
++e3 = ydom_launch_shares(struct('HH_COR', dbase.AU_HH_COR.data, 'IB', dbase.AU_IB.data, ...
++    'IH', dbase.AU_IH.data, 'G', dbase.AU_G.data, 'IG', dbase.AU_IG.data, 'X', dbase.AU_X.data, ...
++    'M', dbase.AU_M.data, 'IB_M', dbase.AU_IB_M.data, 'YER', dbase.AU_YER.data));
++e3names = {'au_ldsh_c','au_ldsh_ibt','au_ldsh_ih','au_ldsh_gc','au_ldsh_gi','au_ldsh_x','au_ldsh_m','au_ldsh_ibm'};
++e3vals  = [e3.c, e3.ibt, e3.ih, e3.gc, e3.gi, e3.x, e3.m, e3.ibm];
++for e3i = 1:numel(e3names)
++    set_param_value(e3names{e3i}, e3vals(e3i));
++    assert(abs(pval(e3names{e3i}) - e3vals(e3i)) < 1e-15, 'supply ROW NL4-E3: %s did not land', e3names{e3i});
++end
++e3sumsigned = e3.c + e3.ibt + e3.ih + (1 - pval('au_w_nm_g'))*e3.gc + e3.gi + e3.x - e3.m;   % DERIVED, printed AFTER the set (Check V)
++e3sumprod   = pval('au_w_c') + pval('au_w_ib') + pval('au_w_ih') + (1 - pval('au_w_nm_g'))*pval('au_w_gc') + pval('au_w_gi') + pval('au_w_x') - pval('au_w_m');
++fprintf('supply ROW NL4-E3: launch shares at %s: c=%.6f ibt=%.6f ih=%.6f gc=%.6f gi=%.6f x=%.6f m=%.6f ibm=%.6f; market-slice signed sum %.6f (production %.6f)\n', ...
++    char(dbase.dates(e3.k)), e3.c, e3.ibt, e3.ih, e3.gc, e3.gi, e3.x, e3.m, e3.ibm, e3sumsigned, e3sumprod);
++
++% ⭐⭐⭐ CONTROL C-E3 (whole series): law_A (production au_w_*) vs law_B (launch au_ldsh_*),
++% independently reconstructed from the SAME raw dbase histories the compiled equation reads --
++% never merely re-reading dbase.AU_YHAT_NM back at itself.
++e3gQ   = dbase.AU_G_QNM.data / 100;
++e3dg   = @(x) [NaN; diff(log(x))];
++e3dC   = dbase.AU_DLN_C.data - e3gQ;
++e3dIB  = e3dg(dbase.AU_IB.data)   - e3gQ;
++e3dIH  = e3dg(dbase.AU_IH.data)   - e3gQ;
++e3dG   = e3dg(dbase.AU_G.data)    - e3gQ;
++e3dIG  = e3dg(dbase.AU_IG.data)   - e3gQ;
++e3dX   = e3dg(dbase.AU_X.data)    - e3gQ;
++e3dM   = e3dg(dbase.AU_M.data)    - e3gQ;
++e3dIBM = e3dg(dbase.AU_IB_M.data);
++e3dIV  = [NaN; diff(dbase.AU_IV_GAP.data)] + [NaN; diff(dbase.AU_IV_AG.data)] + [NaN; diff(dbase.AU_IV_M.data)];
++% verifier STOP 2: the HISTORY law (build_dbase.m) fin()s every leg (missing -> 0; e.g. AU_IB_M ends 2025Q4 while the
++% panel runs to 2026Q1), so the control applies the SAME convention -- never a looser mask.
++e3fin = @(x) fillmissing(x, 'constant', 0);
++e3dC = e3fin(e3dC); e3dIB = e3fin(e3dIB); e3dIH = e3fin(e3dIH); e3dG = e3fin(e3dG); e3dIG = e3fin(e3dIG);
++e3dX = e3fin(e3dX); e3dM = e3fin(e3dM); e3dIBM = e3fin(e3dIBM); e3dIV = e3fin(e3dIV);
++e3epsQ = dbase.AU_EPS_Q.data;
++e3k0 = find(isfinite(dbase.AU_YHAT_NM.data), 1); e3k1 = find(isfinite(dbase.AU_YHAT_NM.data), 1, 'last');
++assert(all(isfinite(dbase.AU_YHAT_NM.data(e3k0:e3k1))), 'supply ROW NL4-E3 C-E3: AU_YHAT_NM has an interior NaN between k0 and k1');
++e3seed = dbase.AU_YHAT_NM.data(e3k0); e3rho = pval('au_rho_ynm'); e3n = dbase.nobs;
++YNM_A = e3c3_recon(e3dC, e3dIB, e3dIH, e3dG, e3dIG, e3dX, e3dM, e3dIV, e3dIBM, e3epsQ, ...
++    pval('au_w_c'), pval('au_w_ib'), pval('au_w_ih'), pval('au_w_gc'), pval('au_w_gi'), pval('au_w_x'), pval('au_w_m'), ...
++    pval('au_w_nm_g'), pval('au_w_ib')*pval('au_w_ib_m'), e3rho, e3k0, e3k1, e3seed, e3n);
++YNM_B = e3c3_recon(e3dC, e3dIB, e3dIH, e3dG, e3dIG, e3dX, e3dM, e3dIV, e3dIBM, e3epsQ, ...
++    pval('au_ldsh_c'), pval('au_ldsh_ibt'), pval('au_ldsh_ih'), pval('au_ldsh_gc'), pval('au_ldsh_gi'), ...
++    pval('au_ldsh_x'), pval('au_ldsh_m'), pval('au_w_nm_g'), pval('au_ldsh_ibm'), e3rho, e3k0, e3k1, e3seed, e3n);
++YNM_ID = e3c3_recon(e3dC, e3dIB, e3dIH, e3dG, e3dIG, e3dX, e3dM, e3dIV, e3dIBM, e3epsQ, ...
++    pval('au_w_c'), pval('au_w_ib'), pval('au_w_ih'), pval('au_w_gc'), pval('au_w_gi'), pval('au_w_x'), pval('au_w_m'), ...
++    pval('au_w_nm_g'), pval('au_w_ib')*pval('au_w_ib_m'), e3rho, e3k0, e3k1, e3seed, e3n);
++assert(isequal(isnan(YNM_B), isnan(dbase.AU_YHAT_NM.data)), ...
++    'supply ROW NL4-E3 C-E3 (i): law_B NaN mask != dbase.AU_YHAT_NM''s');
++e3resid = max(abs(YNM_B(e3k0:e3k1) - dbase.AU_YHAT_NM.data(e3k0:e3k1)));
++assert(e3resid <= 1e-12, 'supply ROW NL4-E3 C-E3 (i): |law_B - dbase.AU_YHAT_NM| = %.3e > 1e-12', e3resid);
++e3armL = max(abs(YNM_A(e3k0:e3k1) - YNM_B(e3k0:e3k1)));
++assert(e3armL >= 1.469823e-04, ['supply ROW NL4-E3 C-E3 arm L: max|law_A - law_B| = %.3e < the T0 bar ' ...
++    '1.469823e-04 -- the placeholders may have survived'], e3armL);
++e3kid = max(abs(YNM_ID(e3k0:e3k1) - YNM_A(e3k0:e3k1)));
++assert(e3kid < 1e-15, 'supply ROW NL4-E3 C-E3 K-ID: shares := production weights does not reproduce law_A (%.3e)', e3kid);
++fprintf(['supply ROW NL4-E3 CONTROL C-E3: (i) law_B==dbase.AU_YHAT_NM to %.3e (<=1e-12); ' ...
++    '(ii) arm L max|law_A-law_B|=%.6e (>= bar 1.469823e-04); (iii) K-ID %.3e (<1e-15)\n'], e3resid, e3armL, e3kid);
++fprintf(fid, '\nROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to %.3e; arm L max|law_A-law_B|=%.6e (bar 1.469823e-04); K-ID %.3e\n', ...
++    e3resid, e3armL, e3kid);
++
+ % ⭐⭐⭐ CONTROL 8b-C3 -- AU_Q_DIV_L MUST NOT HAVE SILENTLY BECOME AU_YHAT_DOM. Production's
+ % ln_Q_div carries government consumption at the FULL w_gc; yhat_dom carries it at the MARKET-INPUT
+ % SLICE (1 - w_nm_g)*w_gc. Writing this row as `AU_YHAT_DOM + drift` is the shortcut the equation
+@@ -1381,3 +1446,16 @@ function assignp(nm, v)
+ assert(~isempty(ix), 'supply: parameter %s not declared in supply.mod', nm);
+ M_.params(ix) = v;
+ end
++
++function YNM = e3c3_recon(dC, dIB, dIH, dG, dIG, dX, dM, dIVsum, ibmdiff, epsQ, ...
++    wc, wib, wih, wgc, wgi, wx, wm, wnmg, wibm, rho, k0, k1, seed, n)
++% ROW NL4-E3 CONTROL C-E3: ONE YHAT_NM reconstruction, parameterised on the weight set
++% (production au_w_* or launch au_ldsh_*), so law_A/law_B/K-ID share ONE algorithm -- a
++% divergence between the two call sites can only be a WEIGHT-VALUE bug, never an ALGEBRA bug.
++YDOM = wc*dC + wib*dIB + wih*dIH + (1 - wnmg)*wgc*dG + wgi*dIG + wx*dX - wm*dM + dIVsum;
++YNM = nan(n, 1);
++YNM(k0) = seed;
++for t = k0+1:k1
++    YNM(t) = rho*YNM(t-1) + (YDOM(t) - wibm*ibmdiff(t) + epsQ(t));
++end
++end
+diff --git a/dd_twin/blocks/supply.mod b/dd_twin/blocks/supply.mod
+index 2a99eba1..394f4c22 100644
+--- a/dd_twin/blocks/supply.mod
++++ b/dd_twin/blocks/supply.mod
+@@ -338,6 +338,10 @@ au_yhat_nmdem_const
+ // ---- M5 STEP D. All READ from model_object.json by supply.m, asserted to 1e-12.
+ au_lambda_iv au_psi_iv au_chi_ivag au_chi_ivm au_chi_ivmcap
+ au_w_qn_ag au_ag_xag_c au_w_qn_m au_w_nm_g au_rho_ynm
++au_ldsh_c au_ldsh_ibt au_ldsh_ih au_ldsh_gc au_ldsh_gi au_ldsh_x au_ldsh_m au_ldsh_ibm   // ROW NL4-E3 (R101(d)/R114): LAUNCH real expenditure shares (accounting); DERIVED by
++                                           // ydom_launch_shares.m, set in supply.m. `au_ldsh_ib` is
++                                           // DELIBERATELY absent so `ibt`/`ibm` do not collide by
++                                           // substring (dyn_ols resolves parameters by substring).
+ // ---- M6 STAGE 8 ITEM E: the three division composition tilts (au_pac.mod:3159/:3161/:3163) ----
+ au_theta_tilt
+ au_o_cst_c au_o_cst_ib au_o_cst_g au_o_cst_x au_s_div_cst
+@@ -420,6 +424,8 @@ au_o_svc_g = 0.258517474708; au_o_svc_x = 0.298295524453; au_s_div_svc = 0.73141
+ au_lambda_iv = 0.2553; au_psi_iv = 0.1978; au_chi_ivag = 1; au_chi_ivm = 1; au_chi_ivmcap = 1;
+ au_w_qn_ag = 0.0213; au_ag_xag_c = 0.489347; au_w_qn_m = 0.118; au_w_nm_g = 0.577098;
+ au_rho_ynm = 0.3;
++au_ldsh_c = 0.55; au_ldsh_ibt = 0.13; au_ldsh_ih = 0.06; au_ldsh_gc = 0.2; au_ldsh_gi = 0.04; au_ldsh_x = 0.25; au_ldsh_m = 0.23; au_ldsh_ibm = 0.0273;   // ROW NL4-E3 placeholders; supply.m sets
++                                                                          // the DERIVED launch shares
+ 
+ model;
+ 
+@@ -1333,16 +1339,17 @@ model;
+   // twin's BGP — +0.175 pp of permanent bias in an object that is also a PAC regressor. The history
+   // keeps production's rate (build_dbase.m:1139 builds it there) and the projection takes the BGP.
+   [name='AU_YHAT_DOM']
+-  AU_YHAT_DOM = au_w_c*(AU_DLN_C - AU_G_QNM/100)
+-              + au_w_ib*(diff(log(AU_IB)) - AU_G_QNM/100)
+-              + au_w_ih*(diff(log(AU_IH)) - AU_G_QNM/100)
+-              + (1 - au_w_nm_g)*au_w_gc*(diff(log(AU_G)) - AU_G_QNM/100)
+-              + au_w_gi*(diff(log(AU_IG)) - AU_G_QNM/100)
+-              + au_w_x*(diff(log(AU_X)) - AU_G_QNM/100)
+-              - au_w_m*(diff(log(AU_M)) - AU_G_QNM/100)
++  AU_YHAT_DOM = au_ldsh_c*(AU_DLN_C - AU_G_QNM/100)
++              + au_ldsh_ibt*(diff(log(AU_IB)) - AU_G_QNM/100)
++              + au_ldsh_ih*(diff(log(AU_IH)) - AU_G_QNM/100)
++              + (1 - au_w_nm_g)*au_ldsh_gc*(diff(log(AU_G)) - AU_G_QNM/100)
++              + au_ldsh_gi*(diff(log(AU_IG)) - AU_G_QNM/100)
++              + au_ldsh_x*(diff(log(AU_X)) - AU_G_QNM/100)
++              - au_ldsh_m*(diff(log(AU_M)) - AU_G_QNM/100)
+               + (AU_IV_GAP - AU_IV_GAP(-1))
+               + (AU_IV_AG  - AU_IV_AG(-1))
+               + (AU_IV_M   - AU_IV_M(-1));
++  // ROW NL4-E3 (R101(d)/R114): LAUNCH real expenditure shares (accounting); ydom_launch_shares.m
+ 
+   // [D6] ⭑⭑⭑ THE DAMPED MARKET OUTPUT-GAP PROXY (au_pac.mod:2278). Production's own comment
+   // calls it a "belief-seam reader only" object — and the seam is the h-vector's FIRST SLOT.
+@@ -1350,7 +1357,7 @@ model;
+   // (D7): ONE shock, TWO loadings, as production has it.
+   [name='AU_YHAT_NM']
+   AU_YHAT_NM = au_rho_ynm*AU_YHAT_NM(-1)
+-             + (AU_YHAT_DOM - au_w_ib*au_w_ib_m*diff(log(AU_IB_M)) + AU_EPS_Q);
++             + (AU_YHAT_DOM - au_ldsh_ibm*diff(log(AU_IB_M)) + AU_EPS_Q);   // ROW NL4-E3
+ 
+   // [D8] ⛔⛔ THE SHOCK CARRIER, AND IT EXISTS BECAUSE THE CONTAINER REQUIRES IT.
+   // Production's eps_q appears in TWO equations — yhat_nm (:2278) at 1 and yhat_nm_dem
+diff --git a/dd_twin/data/build_dbase.m b/dd_twin/data/build_dbase.m
+index a18458c0..1fd24b1c 100644
+--- a/dd_twin/data/build_dbase.m
++++ b/dd_twin/data/build_dbase.m
+@@ -1180,6 +1180,9 @@
+          'w_qn_m','w_nm_g','rho_ynm'}
+     d5.(f{1}) = pprod(f{1});
+ end
++e3 = ydom_launch_shares(struct('HH_COR', AU_HH_COR, 'IB', AU_IB, 'IH', AU_IH, 'G', AU_G, ...
++    'IG', AU_IG, 'X', AU_X, 'M', AU_M, 'IB_M', AU_IB_M, 'YER', AU_YER));   % ROW NL4-E3 (R101(d)/R114):
++    % LAUNCH real expenditure shares, on the SAME rule supply.m's CONTROL C-E3 re-derives
+ IVS = zz(); IVG = zz(); IVA = zz(); IVM = zz(); YDOM = zz(); YNM = zz();
+ % the two constant netting factors, production's own bracketed expressions
+ nf_ag = d5.chi_ivag*(d5.w_qn_ag - m5.chi_xag*m5.eta_xag*m5.w_x*m5.w_x_ag_val*d5.ag_xag_c);
+@@ -1193,15 +1196,15 @@
+     IVG(t)  = IVS(t) - IVS(t-1);
+     IVA(t)  = nf_ag*AGG(t);
+     IVM(t)  = d5.chi_ivm*nf_m*fin(AU_QM_GAP(t)) + d5.chi_ivmcap*nf_m*mi8_cap(t);
+-    YDOM(t) = m5.w_c *fin(dC(t) + RENTV(t) - m5.g_c/100) ...
+-            + m5.w_ib*fin(dIB(t) - m5.g_ib/100) ...
+-            + m5.w_ih*fin(dIH(t) - m5.g_ih/100) ...
+-            + (1 - d5.w_nm_g)*m5.w_gc*fin(dG(t)  - m5.g_g/100) ...
+-            + m5.w_gi*fin(dIG(t) - m5.g_g/100) ...
+-            + m5.w_x *fin(dX(t)  - m5.g_x/100) ...
+-            - m5.w_m *fin(dM(t)  - m5.g_m/100) ...
++    YDOM(t) = e3.c  *fin(dC(t) + RENTV(t) - m5.g_c/100) ...
++            + e3.ibt*fin(dIB(t) - m5.g_ib/100) ...
++            + e3.ih *fin(dIH(t) - m5.g_ih/100) ...
++            + (1 - d5.w_nm_g)*e3.gc*fin(dG(t)  - m5.g_g/100) ...
++            + e3.gi *fin(dIG(t) - m5.g_g/100) ...
++            + e3.x  *fin(dX(t)  - m5.g_x/100) ...
++            - e3.m  *fin(dM(t)  - m5.g_m/100) ...
+             + (IVG(t) - IVG(t-1)) + (IVA(t) - IVA(t-1)) + (IVM(t) - IVM(t-1));
+-    YNM(t)  = d5.rho_ynm*YNM(t-1) + (YDOM(t) - m5.w_ib*m5.w_ib_m*fin(dIBM(t)));
++    YNM(t)  = d5.rho_ynm*YNM(t-1) + (YDOM(t) - e3.ibm*fin(dIBM(t)));   % ROW NL4-E3: launch shares, (1-d5.w_nm_g) and the m5.g_* de-drift KEPT
+ end
+ AU_IV_STOCK = IVS;  AU_IV_GAP = IVG;  AU_IV_AG = IVA;  AU_IV_M = IVM;
+ % ---- LADDER ROW 1.2b: the $bn inventories flow, and the remainder netted by it -----------------

@@ -91,7 +91,7 @@ assert(abs(au_wage_mspill - kappa_spill*0.02) < 1e-6, 'nl4_e4_t0: au_wage_mspill
 
 REQNAMES = {'AU_HH_COR','AU_IB_NM','AU_IB_M','AU_IH','AU_G','AU_X','AU_IG','AU_IAD_L', ...
             'AU_PI_AU','AU_PI_AU_FOOD','AU_PI_AU_EN','AU_PIBAR','AU_PI_Q_DW','AU_PI_AU_CORE','AU_PI_GAP', ...
-            'AU_IV_STOCK','AU_YSTAR_L','AU_BUF_M','AU_IV_L', ...
+            'AU_IV_STOCK','AU_IV_GAP','AU_YSTAR_L','AU_BUF_M','AU_IV_L', ...   % AU_IV_GAP added (R121 K-REP fix)
             'AU_N_M','AU_N','AU_IB_M','AU_DLN_KM','AU_W'};
 
 % ================================================================================ ARM TABLE: 15 LR arms, READ from lr_probe.m's addA table (never typed)
@@ -138,6 +138,7 @@ end
 % ================================================================================ NO-SHOCK BASELINE (T=200, T=400)
 frep('\n================================================================================\nNO-SHOCK BASELINE (T=200, T=400): per-block K-REP / K-HOM / NEG, and the no-shock wedge levels\n');
 NS = struct();
+KOK = struct('e4a', true, 'e4b', true, 'e4c', true, 'e4e', true);   % R121: a block whose reconstruction fails has NO VALID READING
 for Th = [200 400]
     [initB, innov0B, exonB, lastB] = twin_baseline(Th);
     s0 = simul_backward_model(initB, Th, innov0B);
@@ -159,7 +160,14 @@ for Th = [200 400]
     frep('  E4b no-shock max|level Jensen J| = %.6e ; max|growth wedge, loaded onto AU_PI_GAP| = %.6e\n', max(abs(b.e4b.J)), max(abs(b.e4b.wedge)));
     % E4c K-REP/K-HOM
     ivrecon = max(abs(b.e4c.lin - s0.AU_IV_L(rs).data) ./ max(abs(s0.AU_IV_L(rs).data), 1));   % RELATIVE ($bn object), solver floor
-    frep('  E4c K-REP: max|IV_L(recon linear) - compiled AU_IV_L| = %.3e (relative, bar 1e-9) : %s\n', ivrecon, string(ivrecon < 1e-9));
+    frep('  E4c K-REP [superseded construction, R121]: max|IV_L(recon from the STOCK DIFFERENCE) - compiled AU_IV_L| = %.3e (relative, bar 1e-9) : %s\n', ivrecon, string(ivrecon < 1e-9));
+    % ⚖ R121 (register 1.-657), fixed BEFORE the re-read: the construction above multiplies the stock-difference identity's solver residual
+    % (~1e-9, fraction) by exp(AU_YSTAR_L) ~ 7e2, so its floor is ~7e-7 and a 1e-9 bar sits BELOW it (the run-1 miss 5.4e-7 is that floor).
+    % Each identity is now checked in its OWN units, each at the unchanged 1e-9 bar:
+    ivrecon2 = max(abs(b.e4c.lin_gap - s0.AU_IV_L(rs).data) ./ max(abs(s0.AU_IV_L(rs).data), 1));
+    frep('  E4c K-REP1 (R121): max|IV_L(recon from the COMPILED AU_IV_GAP) - compiled AU_IV_L| = %.3e (relative, bar 1e-9) : %s\n', ivrecon2, string(ivrecon2 < 1e-9));
+    frep('  E4c K-REP2 (R121): max|AU_IV_GAP - (IV_STOCK - IV_STOCK(-1))| = %.3e (fraction, bar 1e-9) : %s\n', b.e4c.dgap, string(b.e4c.dgap < 1e-9));
+    KOK.e4a = KOK.e4a && georesid < 1e-9; KOK.e4b = KOK.e4b && pirecon < 1e-12; KOK.e4c = KOK.e4c && ivrecon2 < 1e-9 && b.e4c.dgap < 1e-9;
     frep('  E4c K-HOM (YSTAR_L held flat, synthetic): max|wedge| = %.3e (bar 1e-14) : %s\n', b.e4c.khom, string(b.e4c.khom < 1e-14));
     frep('  E4c no-shock max|wedge| (loaded onto AU_IV_L) = %.6e\n', max(abs(b.e4c.wedge)));
     % E4e (no pure K-HOM/NEG here: kappa_spill*(N_M/N) IS the time-varying object itself; a "common move" test is not
@@ -239,7 +247,9 @@ for bi = 1:numel(blocknames)
     arms_ok = maxratio.(bn) < 0.01;
     frep('  %s: no-shock max|W| < %.0e at both T=200/T=400 (T200=%.3e T400=%.3e) : %s | max arm ratio = %.6e : %s\n', ...
          labels.(bn), bars.(bn), max(abs(NS.T200.b.(bn).(wf))), max(abs(NS.T400.b.(bn).(wf))), string(noshock_ok), maxratio.(bn), string(arms_ok));
-    if noshock_ok && arms_ok
+    if ~KOK.(bn)
+        frep('NL4-%s T0: NO VALID READING (its K-REP reconstruction failed; R121)\n', labels.(bn)(1:3));
+    elseif noshock_ok && arms_ok
         frep('NL4-%s T0: CLOSE-LOW\n', labels.(bn)(1:3));
     else
         frep('NL4-%s T0: BUILD\n', labels.(bn)(1:3));
@@ -308,7 +318,9 @@ lin = (IVScur - IVSlag).*exp(YScur) + s.AU_BUF_M(rs).data;
 wedge_c = IVSlag.*(exp(YScur) - exp(YSlag));
 % K-HOM/synthetic: hold YSTAR_L flat (YScur := YSlag) and confirm wedge -> 0
 khom_c = max(abs(IVSlag.*(exp(YSlag) - exp(YSlag))));
-b.e4c = struct('lin', lin, 'wedge', wedge_c, 'khom', khom_c);
+lin_gap = s.AU_IV_GAP(rs).data.*exp(YScur) + s.AU_BUF_M(rs).data;   % R121: the IV_L identity rebuilt from the COMPILED AU_IV_GAP
+dgap = max(abs(s.AU_IV_GAP(rs).data - (IVScur - IVSlag)));                % R121: the IV_GAP identity checked in its OWN (fraction) units
+b.e4c = struct('lin', lin, 'lin_gap', lin_gap, 'dgap', dgap, 'wedge', wedge_c, 'khom', khom_c);
 % ORCHESTRATOR CORRECTION (before any run, register 1.-652): E4c's reader AU_IV_L is a $bn flow, so a flat 1e-4 in its own
 % units would force BUILD mechanically (GDP ~ $700bn). Its NO-SHOCK bar is read on the wedge as a FRACTION OF GDP, like
 % every other E4 object; the arm ratio stays in IV_L's own units (a ratio, unit-free).
