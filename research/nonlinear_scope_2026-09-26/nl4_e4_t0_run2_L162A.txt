@@ -1,0 +1,156 @@
+nl4_e4_t0 | 2026-09-27 18:50:36 | SPEC_NL4-E3_E4.md E4 section | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+E4d SKIPPED throughout: AU_D2Y_GAP's unit class (percent vs fraction) cannot be established from the .mod -- no visible /100 or
+  *100 bridge on any of its terms, and no comment declares it, unlike AU_TO_GAP two lines above it in fiscal.mod. See header.
+E4f/g/h/i are NOT probed here (spec: needs a ruling / routes to NL7-F1 / a units convention / out of scope; no T0 wedge asked).
+consumption_joint.mod 491d626c3d1793957fd89de87336d2afd63d48fe
+  mu recovered as w_iad_j/w_j^prod (up to 1/N); mu_c/mu_ib ratio 0.686537 vs iad_weights.m 0.21548/0.313865 = 0.686537 (a CONTROL on the recovery)
+
+E4a COMPILED (READ): mu_c=0.935656588 mu_ib=1.362863630 mu_ih=0.791960266 mu_g=0.416594713 mu_x=0.526595587 mu_ig=1.143278733 om_ibm=1.362863630
+              w_iad_c=0.514611123 w_iad_ibnm=0.139966095 w_iad_ibm=0.037206177 w_iad_ih=0.047517616 w_iad_g=0.083318943 w_iad_x=0.131648897 w_iad_ig=0.045731149  sum=1.000000000
+au_ecm_pac_m (imports ECM PAC speed, READ) = 0.0480000000
+
+E4b COMPILED (READ): au_cpi_w_food=0.170000 au_cpi_w_en=0.070000 au_cpi_w_rent=0.065000 (core=1-sum=0.695000)
+
+E4e: kappa_spill=0.3908 (PORT, production-only literal, NOT a compiled twin parameter) au_wage_mspill=0.007816 (compiled, = kappa_spill*share_n_m=0.02) au_g_km=0.549743
+
+================================================================================
+ARM TABLE (15 LR arms, read from dd_twin/probes/lr_probe.m's addA table, never typed)
+  LRARMDEF | eps_pop_bar_B    | wall=LR1  | kind=level | size=0.01 | exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L}
+  LRARMDEF | eps_part_bar     | wall=LR2  | kind=level | size=0.01 | exo={AU_NSUP_L,AU_LSUP_L}
+  LRARMDEF | eps_hours_bar    | wall=LR2  | kind=level | size=0.01 | exo={AU_LSUP_L}
+  LRARMDEF | eps_ustar_A      | wall=LR2  | kind=level | size=-1 | exo={AU_UBAR}
+  LRARMDEF | eps_eff_bar      | wall=LR2  | kind=level | size=0.01 | exo={AU_EFF_L}
+  LRARMDEF | eps_c            | wall=LR3  | kind=res   | size=0.019285635 | exo={res_AU_HH_COR}
+  LRARMDEF | eps_i            | wall=LR3  | kind=res   | size=0.25 | exo={res_AU_I_GAP,res_bs_i_gap}
+  LRARMDEF | eps_g            | wall=LR3  | kind=res   | size=0.043728216 | exo={res_AU_G}
+  LRARMDEF | eps_s            | wall=LR3  | kind=res   | size=-9.4164785 | exo={res_AU_S_GAP,res_bs_s_gap}
+  LRARMDEF | eps_pibar_au     | wall=LR3  | kind=res   | size=0.25 | exo={res_AU_PIBAR}
+  LRARMDEF | eps_ustar_B      | wall=LR3  | kind=decay | size=-1 | exo={AU_UBAR}
+  LRARMDEF | eps_tp           | wall=LR3  | kind=res   | size=0.25 | exo={res_AU_TP}
+  LRARMDEF | eps_pQ_nm        | wall=LR3  | kind=res   | size=0.01 | exo={res_AU_PQ_NM}
+  LRARMDEF | eps_pibar_perm   | wall=LR4  | kind=level | size=0.25 | exo={AU_PITAR_DEV}
+  LRARMDEF | eps_wdr_perm     | wall=LR5  | kind=level | size=0.01 | exo={AU_WDR_L}
+  LRARMDEF | eps_tot_perm     | wall=LR5  | kind=res   | size=0.09531018 | exo={res_AU_PCOM_BAR}
+
+================================================================================
+NO-SHOCK BASELINE (T=200, T=400): per-block K-REP / K-HOM / NEG, and the no-shock wedge levels
+--- T=200 ---
+  E4a K-REP: max|IAD_geo(recon) - compiled AU_IAD_L| = 7.386e-11 (bar 1e-9, solver floor) : true
+  E4a K-HOM: common log-move a=0.3 on all D_j -> Delta wedge = 1.362e+00 (bar 1e-14) : false
+  E4a NEG (mu_c perturbed +10%): max|Delta wedge| = 1.411e+00 (must exceed 1e-8) : FIRES=true
+  E4a no-shock max|wedge| (loaded onto AU_IAD_L) = 2.570742e-03
+  E4b K-REP: max|pi_recon(from p_j) - compiled AU_PI_AU| = 2.220e-16 (bar 1e-12) : true
+  E4b K-HOM: common log-move a=0.3 on all p_j -> Delta J = 4.441e-16 (bar 1e-14) : true
+  E4b no-shock max|level Jensen J| = 1.010323e-05 ; max|growth wedge, loaded onto AU_PI_GAP| = 2.289983e-04
+  E4c K-REP [superseded construction, R121]: max|IV_L(recon from the STOCK DIFFERENCE) - compiled AU_IV_L| = 1.417e-12 (relative, bar 1e-9) : true
+  E4c K-REP1 (R121): max|IV_L(recon from the COMPILED AU_IV_GAP) - compiled AU_IV_L| = 1.417e-12 (relative, bar 1e-9) : true
+  E4c K-REP2 (R121): max|AU_IV_GAP - (IV_STOCK - IV_STOCK(-1))| = 0.000e+00 (fraction, bar 1e-9) : true
+  E4c K-HOM (YSTAR_L held flat, synthetic): max|wedge| = 0.000e+00 (bar 1e-14) : true
+  E4c no-shock max|wedge| (loaded onto AU_IV_L) = 2.772691e-02
+  E4e K-REP: bracket term recomputed vs read directly, max|diff| = 0.000e+00 (bar 1e-12) : true
+  E4e no-shock max|wedge| (loaded onto diff(log(AU_W))) = 1.290888e-05 ; N_M/N range = [0.015227, 0.015384]
+--- T=400 ---
+  E4a K-REP: max|IAD_geo(recon) - compiled AU_IAD_L| = 7.386e-11 (bar 1e-9, solver floor) : true
+  E4a K-HOM: common log-move a=0.3 on all D_j -> Delta wedge = 1.362e+00 (bar 1e-14) : false
+  E4a NEG (mu_c perturbed +10%): max|Delta wedge| = 1.411e+00 (must exceed 1e-8) : FIRES=true
+  E4a no-shock max|wedge| (loaded onto AU_IAD_L) = 2.570742e-03
+  E4b K-REP: max|pi_recon(from p_j) - compiled AU_PI_AU| = 2.220e-16 (bar 1e-12) : true
+  E4b K-HOM: common log-move a=0.3 on all p_j -> Delta J = 6.661e-16 (bar 1e-14) : true
+  E4b no-shock max|level Jensen J| = 1.010323e-05 ; max|growth wedge, loaded onto AU_PI_GAP| = 2.289983e-04
+  E4c K-REP [superseded construction, R121]: max|IV_L(recon from the STOCK DIFFERENCE) - compiled AU_IV_L| = 1.417e-12 (relative, bar 1e-9) : true
+  E4c K-REP1 (R121): max|IV_L(recon from the COMPILED AU_IV_GAP) - compiled AU_IV_L| = 1.417e-12 (relative, bar 1e-9) : true
+  E4c K-REP2 (R121): max|AU_IV_GAP - (IV_STOCK - IV_STOCK(-1))| = 0.000e+00 (fraction, bar 1e-9) : true
+  E4c K-HOM (YSTAR_L held flat, synthetic): max|wedge| = 0.000e+00 (bar 1e-14) : true
+  E4c no-shock max|wedge| (loaded onto AU_IV_L) = 2.772691e-02
+  E4e K-REP: bracket term recomputed vs read directly, max|diff| = 0.000e+00 (bar 1e-12) : true
+  E4e no-shock max|wedge| (loaded onto diff(log(AU_W))) = 1.290888e-05 ; N_M/N range = [0.015227, 0.015384]
+
+================================================================================
+HISTORY (E4a only): Delta const = -mean over the imports dyn_ols rangeOLS of (IAD_ex - IAD_geo)
+launch quarter for the normalisation: 2025Q4
+rangeOLS = 1995Q1:2025Q4 (124 obs, 124 finite); Delta const = -mean(IAD_ex-IAD_geo) = -0.00536159 ; ecm*Delta const (au_ecm_pac_m) = -0.00025736
+|ecm*Delta const| >= 1e-4 (spec D6: apply the RW1c launch rebase if so) : true
+
+================================================================================
+ARMS AT T=200 (control = the T=200 no-shock baseline; the CLOSE-LOW/BUILD rule is scored here, per block)
+  ARM eps_pop_bar_B    wall=LR1  T=200: e4a max|dwedge|=3.411378e-04  max|dreader|=1.044885e-02  ratio=3.264835e-02 (bar 0.01) : false
+  ARM eps_pop_bar_B    wall=LR1  T=200: e4b max|dwedge|=9.389756e-06  max|dreader|=1.240703e-02  ratio=7.568095e-04 (bar 0.01) : true
+  ARM eps_pop_bar_B    wall=LR1  T=200: e4c max|dwedge|=2.927493e-02  max|dreader|=8.070181e-01  ratio=3.627543e-02 (bar 0.01) : false
+  ARM eps_pop_bar_B    wall=LR1  T=200: e4e max|dwedge|=3.952188e-06  max|dreader(diff log AU_W)|=5.235997e-04  ratio=7.548110e-03 (bar 0.01) : true
+  ARM eps_part_bar     wall=LR2  T=200: e4a max|dwedge|=3.445529e-04  max|dreader|=1.000566e-02  ratio=3.443581e-02 (bar 0.01) : false
+  ARM eps_part_bar     wall=LR2  T=200: e4b max|dwedge|=9.538317e-06  max|dreader|=1.290638e-02  ratio=7.390389e-04 (bar 0.01) : true
+  ARM eps_part_bar     wall=LR2  T=200: e4c max|dwedge|=2.920515e-02  max|dreader|=8.646040e-01  ratio=3.377864e-02 (bar 0.01) : false
+  ARM eps_part_bar     wall=LR2  T=200: e4e max|dwedge|=3.944018e-06  max|dreader(diff log AU_W)|=5.412808e-04  ratio=7.286454e-03 (bar 0.01) : true
+  ARM eps_hours_bar    wall=LR2  T=200: e4a max|dwedge|=2.272364e-04  max|dreader|=9.934109e-03  ratio=2.287437e-02 (bar 0.01) : false
+  ARM eps_hours_bar    wall=LR2  T=200: e4b max|dwedge|=3.588213e-05  max|dreader|=5.442054e-02  ratio=6.593490e-04 (bar 0.01) : true
+  ARM eps_hours_bar    wall=LR2  T=200: e4c max|dwedge|=2.920513e-02  max|dreader|=8.657455e-01  ratio=3.373409e-02 (bar 0.01) : false
+  ARM eps_hours_bar    wall=LR2  T=200: e4e max|dwedge|=4.148175e-06  max|dreader(diff log AU_W)|=4.807747e-03  ratio=8.628105e-04 (bar 0.01) : true
+  ARM eps_ustar_A      wall=LR2  T=200: e4a max|dwedge|=3.605511e-04  max|dreader|=1.041448e-02  ratio=3.462015e-02 (bar 0.01) : false
+  ARM eps_ustar_A      wall=LR2  T=200: e4b max|dwedge|=9.933160e-06  max|dreader|=1.350551e-02  ratio=7.354892e-04 (bar 0.01) : true
+  ARM eps_ustar_A      wall=LR2  T=200: e4c max|dwedge|=3.033816e-02  max|dreader|=8.982389e-01  ratio=3.377516e-02 (bar 0.01) : false
+  ARM eps_ustar_A      wall=LR2  T=200: e4e max|dwedge|=4.093211e-06  max|dreader(diff log AU_W)|=5.658715e-04  ratio=7.233464e-03 (bar 0.01) : true
+  ARM eps_eff_bar      wall=LR2  T=200: e4a max|dwedge|=2.272364e-04  max|dreader|=9.934109e-03  ratio=2.287437e-02 (bar 0.01) : false
+  ARM eps_eff_bar      wall=LR2  T=200: e4b max|dwedge|=3.588213e-05  max|dreader|=5.442054e-02  ratio=6.593490e-04 (bar 0.01) : true
+  ARM eps_eff_bar      wall=LR2  T=200: e4c max|dwedge|=2.920513e-02  max|dreader|=8.657455e-01  ratio=3.373409e-02 (bar 0.01) : false
+  ARM eps_eff_bar      wall=LR2  T=200: e4e max|dwedge|=4.148175e-06  max|dreader(diff log AU_W)|=4.807747e-03  ratio=8.628105e-04 (bar 0.01) : true
+  ARM eps_c            wall=LR3  T=200: e4a max|dwedge|=6.322625e-04  max|dreader|=1.003443e-02  ratio=6.300930e-02 (bar 0.01) : false
+  ARM eps_c            wall=LR3  T=200: e4b max|dwedge|=6.267062e-06  max|dreader|=1.206585e-02  ratio=5.194051e-04 (bar 0.01) : true
+  ARM eps_c            wall=LR3  T=200: e4c max|dwedge|=1.577764e-02  max|dreader|=1.067477e+00  ratio=1.478030e-02 (bar 0.01) : false
+  ARM eps_c            wall=LR3  T=200: e4e max|dwedge|=1.363723e-07  max|dreader(diff log AU_W)|=3.175258e-04  ratio=4.294841e-04 (bar 0.01) : true
+  ARM eps_i            wall=LR3  T=200: e4a max|dwedge|=4.382687e-04  max|dreader|=7.120447e-03  ratio=6.155074e-02 (bar 0.01) : false
+  ARM eps_i            wall=LR3  T=200: e4b max|dwedge|=3.261399e-05  max|dreader|=1.552700e-02  ratio=2.100470e-03 (bar 0.01) : true
+  ARM eps_i            wall=LR3  T=200: e4c max|dwedge|=1.365401e-02  max|dreader|=3.940213e-01  ratio=3.465299e-02 (bar 0.01) : false
+  ARM eps_i            wall=LR3  T=200: e4e max|dwedge|=9.605778e-09  max|dreader(diff log AU_W)|=2.753638e-04  ratio=3.488395e-05 (bar 0.01) : true
+  ARM eps_g            wall=LR3  T=200: e4a max|dwedge|=7.485966e-04  max|dreader|=5.038675e-03  ratio=1.485701e-01 (bar 0.01) : false
+  ARM eps_g            wall=LR3  T=200: e4b max|dwedge|=8.048179e-06  max|dreader|=1.598986e-02  ratio=5.033303e-04 (bar 0.01) : true
+  ARM eps_g            wall=LR3  T=200: e4c max|dwedge|=2.276769e-02  max|dreader|=1.322680e+00  ratio=1.721330e-02 (bar 0.01) : false
+  ARM eps_g            wall=LR3  T=200: e4e max|dwedge|=2.409780e-07  max|dreader(diff log AU_W)|=5.142379e-04  ratio=4.686120e-04 (bar 0.01) : true
+  ARM eps_s            wall=LR3  T=200: e4a max|dwedge|=6.811751e-04  max|dreader|=8.298398e-03  ratio=8.208513e-02 (bar 0.01) : false
+  ARM eps_s            wall=LR3  T=200: e4b max|dwedge|=4.966343e-04  max|dreader|=5.835223e-01  ratio=8.510973e-04 (bar 0.01) : true
+  ARM eps_s            wall=LR3  T=200: e4c max|dwedge|=2.552357e-02  max|dreader|=1.222897e+00  ratio=2.087140e-02 (bar 0.01) : false
+  ARM eps_s            wall=LR3  T=200: e4e max|dwedge|=5.478601e-08  max|dreader(diff log AU_W)|=8.052469e-04  ratio=6.803629e-05 (bar 0.01) : true
+  ARM eps_pibar_au     wall=LR3  T=200: e4a max|dwedge|=3.258770e-03  max|dreader|=1.493653e-02  ratio=2.181745e-01 (bar 0.01) : false
+  ARM eps_pibar_au     wall=LR3  T=200: e4b max|dwedge|=2.114701e-04  max|dreader|=2.545211e-01  ratio=8.308549e-04 (bar 0.01) : true
+  ARM eps_pibar_au     wall=LR3  T=200: e4c max|dwedge|=2.473965e-02  max|dreader|=6.040906e-01  ratio=4.095354e-02 (bar 0.01) : false
+  ARM eps_pibar_au     wall=LR3  T=200: e4e max|dwedge|=1.477990e-08  max|dreader(diff log AU_W)|=1.569837e-03  ratio=9.414928e-06 (bar 0.01) : true
+  ARM eps_ustar_B      wall=LR3  T=200: e4a max|dwedge|=3.499970e-04  max|dreader|=8.474799e-03  ratio=4.129857e-02 (bar 0.01) : false
+  ARM eps_ustar_B      wall=LR3  T=200: e4b max|dwedge|=1.002197e-05  max|dreader|=1.306310e-02  ratio=7.671973e-04 (bar 0.01) : true
+  ARM eps_ustar_B      wall=LR3  T=200: e4c max|dwedge|=3.033816e-02  max|dreader|=8.982422e-01  ratio=3.377504e-02 (bar 0.01) : false
+  ARM eps_ustar_B      wall=LR3  T=200: e4e max|dwedge|=4.098848e-06  max|dreader(diff log AU_W)|=5.544031e-04  ratio=7.393263e-03 (bar 0.01) : true
+  ARM eps_tp           wall=LR3  T=200: e4a max|dwedge|=1.163466e-03  max|dreader|=8.192381e-03  ratio=1.420180e-01 (bar 0.01) : false
+  ARM eps_tp           wall=LR3  T=200: e4b max|dwedge|=1.011437e-05  max|dreader|=1.056994e-02  ratio=9.569002e-04 (bar 0.01) : true
+  ARM eps_tp           wall=LR3  T=200: e4c max|dwedge|=1.125196e-02  max|dreader|=3.466896e-01  ratio=3.245544e-02 (bar 0.01) : false
+  ARM eps_tp           wall=LR3  T=200: e4e max|dwedge|=9.691165e-09  max|dreader(diff log AU_W)|=2.854378e-04  ratio=3.395193e-05 (bar 0.01) : true
+  ARM eps_pQ_nm        wall=LR3  T=200: e4a max|dwedge|=4.094532e-04  max|dreader|=1.810039e-03  ratio=2.262123e-01 (bar 0.01) : false
+  ARM eps_pQ_nm        wall=LR3  T=200: e4b max|dwedge|=3.278714e-04  max|dreader|=3.165609e-01  ratio=1.035729e-03 (bar 0.01) : true
+  ARM eps_pQ_nm        wall=LR3  T=200: e4c max|dwedge|=2.820336e-03  max|dreader|=1.653996e-01  ratio=1.705165e-02 (bar 0.01) : false
+  ARM eps_pQ_nm        wall=LR3  T=200: e4e max|dwedge|=1.339896e-08  max|dreader(diff log AU_W)|=1.067444e-03  ratio=1.255238e-05 (bar 0.01) : true
+  ARM eps_pibar_perm   wall=LR4  T=200: e4a max|dwedge|=7.799212e-04  max|dreader|=5.169646e-03  ratio=1.508655e-01 (bar 0.01) : false
+  ARM eps_pibar_perm   wall=LR4  T=200: e4b max|dwedge|=8.469985e-05  max|dreader|=1.412243e-01  ratio=5.997540e-04 (bar 0.01) : true
+  ARM eps_pibar_perm   wall=LR4  T=200: e4c max|dwedge|=8.915318e-03  max|dreader|=1.901847e-01  ratio=4.687717e-02 (bar 0.01) : false
+  ARM eps_pibar_perm   wall=LR4  T=200: e4e max|dwedge|=1.200034e-08  max|dreader(diff log AU_W)|=3.093271e-03  ratio=3.879498e-06 (bar 0.01) : true
+  ARM eps_wdr_perm     wall=LR5  T=200: e4a max|dwedge|=8.163411e-05  max|dreader|=5.050058e-04  ratio=1.616498e-01 (bar 0.01) : false
+  ARM eps_wdr_perm     wall=LR5  T=200: e4b max|dwedge|=1.310714e-05  max|dreader|=6.504454e-03  ratio=2.015103e-03 (bar 0.01) : true
+  ARM eps_wdr_perm     wall=LR5  T=200: e4c max|dwedge|=1.984179e-03  max|dreader|=8.002351e-02  ratio=2.479495e-02 (bar 0.01) : false
+  ARM eps_wdr_perm     wall=LR5  T=200: e4e max|dwedge|=2.382951e-09  max|dreader(diff log AU_W)|=3.626362e-05  ratio=6.571189e-05 (bar 0.01) : true
+  ARM eps_tot_perm     wall=LR5  T=200: e4a max|dwedge|=3.250372e-04  max|dreader|=5.827231e-03  ratio=5.577902e-02 (bar 0.01) : false
+  ARM eps_tot_perm     wall=LR5  T=200: e4b max|dwedge|=1.824666e-03  max|dreader|=2.004790e-01  ratio=9.101532e-03 (bar 0.01) : true
+  ARM eps_tot_perm     wall=LR5  T=200: e4c max|dwedge|=7.156231e-03  max|dreader|=8.615803e-02  ratio=8.305936e-02 (bar 0.01) : false
+  ARM eps_tot_perm     wall=LR5  T=200: e4e max|dwedge|=1.162255e-05  max|dreader(diff log AU_W)|=1.635786e-04  ratio=7.105179e-02 (bar 0.01) : false
+R0 arms solved: 16/16 (67 s)
+
+================================================================================
+DECISION (per block: CLOSE-LOW iff no-shock max|W| < bar in reader's units AND every arm max|DW| < 0.01*max|D reader|)
+  E4a IAD: no-shock max|W| < 1e-04 at both T=200/T=400 (T200=2.571e-03 T400=2.571e-03) : false | max arm ratio = 2.262123e-01 : false
+NL4-E4a T0: BUILD
+  E4b CPI: no-shock max|W| < 1e-04 at both T=200/T=400 (T200=2.290e-04 T400=2.290e-04) : false | max arm ratio = 9.101532e-03 : true
+NL4-E4b T0: BUILD
+  E4c IV_L: no-shock max|W| < 1e-04 at both T=200/T=400 (T200=3.916e-05 T400=3.916e-05) : true | max arm ratio = 8.305936e-02 : false
+NL4-E4c T0: BUILD
+  E4e mining wage-spill: no-shock max|W| < 1e-04 at both T=200/T=400 (T200=1.291e-05 T400=1.291e-05) : true | max arm ratio = 7.105179e-02 : false
+NL4-E4e T0: BUILD
+
+NL4-E4d T0: SKIPPED (unit class of AU_D2Y_GAP cannot be established from the .mod -- see header)
+NL4-E4f/g/h/i T0: NOT PROBED (spec: needs a ruling / retire-route / units convention / out of scope)
+
+nl4_e4_t0: DONE (67 s)

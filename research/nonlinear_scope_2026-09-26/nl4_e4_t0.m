@@ -138,7 +138,7 @@ end
 % ================================================================================ NO-SHOCK BASELINE (T=200, T=400)
 frep('\n================================================================================\nNO-SHOCK BASELINE (T=200, T=400): per-block K-REP / K-HOM / NEG, and the no-shock wedge levels\n');
 NS = struct();
-KOK = struct('e4a', true, 'e4b', true, 'e4c', true, 'e4e', true);   % R121: a block whose reconstruction fails has NO VALID READING
+KOK = struct('e4a', true, 'e4b', true, 'e4c', true, 'e4e', true, 'e4en', true);   % R121: a block whose reconstruction fails has NO VALID READING
 for Th = [200 400]
     [initB, innov0B, exonB, lastB] = twin_baseline(Th);
     s0 = simul_backward_model(initB, Th, innov0B);
@@ -201,9 +201,9 @@ frep('|ecm*Delta const| >= 1e-4 (spec D6: apply the RW1c launch rebase if so) : 
 
 % ================================================================================ ARMS AT T=200 (CLOSE-LOW/BUILD rule scored here, per block)
 frep('\n================================================================================\nARMS AT T=200 (control = the T=200 no-shock baseline; the CLOSE-LOW/BUILD rule is scored here, per block)\n');
-blocknames = {'e4a','e4b','e4c','e4e'};
-readerof = struct('e4a', 'AU_IAD_L', 'e4b', 'AU_PI_GAP', 'e4c', 'AU_IV_L', 'e4e', '');
-maxratio = struct('e4a', -inf, 'e4b', -inf, 'e4c', -inf, 'e4e', -inf);
+blocknames = {'e4a','e4b','e4c','e4e','e4en'};
+readerof = struct('e4a', 'AU_IAD_L', 'e4b', 'AU_PI_GAP', 'e4c', 'AU_IV_L', 'e4e', '', 'e4en', '');
+maxratio = struct('e4a', -inf, 'e4b', -inf, 'e4c', -inf, 'e4e', -inf, 'e4en', -inf);
 solved = false(1, nAll);
 for kk = 1:nAll
     a = AarmAll(kk);
@@ -233,13 +233,16 @@ for kk = 1:nAll
     if ratio > maxratio.e4e, maxratio.e4e = ratio; end
     frep('  ARM %-16s wall=%-4s T=200: e4e max|dwedge|=%.6e  max|dreader(diff log AU_W)|=%.6e  ratio=%.6e (bar 0.01) : %s\n', ...
          a.id, a.wall, mxw, mxr, ratio, string(ratio < 0.01));
+    dwn = b1.e4en.wedge - NS.T200.b.e4en.wedge; mxwn = max(abs(dwn)); ration = mxwn / max(mxr, eps);   % R122 E4e-N, same reader
+    if ration > maxratio.e4en, maxratio.e4en = ration; end
+    frep('  ARM %-16s wall=%-4s T=200: e4en max|dwedge|=%.6e  ratio=%.6e (bar 0.01) : %s\n', a.id, a.wall, mxwn, ration, string(ration < 0.01));
 end
 frep('R0 arms solved: %d/%d (%.0f s)\n', sum(solved), nAll, toc(t0));
 
 % ================================================================================ DECISION per block
 frep('\n================================================================================\nDECISION (per block: CLOSE-LOW iff no-shock max|W| < bar in reader''s units AND every arm max|DW| < 0.01*max|D reader|)\n');
-bars = struct('e4a', 1e-4, 'e4b', 1e-4, 'e4c', 1e-4, 'e4e', 1e-4);
-labels = struct('e4a', 'E4a IAD', 'e4b', 'E4b CPI', 'e4c', 'E4c IV_L', 'e4e', 'E4e mining wage-spill');
+bars = struct('e4a', 1e-4, 'e4b', 1e-4, 'e4c', 1e-4, 'e4e', 1e-4, 'e4en', 1e-4);
+labels = struct('e4a', 'E4a IAD', 'e4b', 'E4b CPI', 'e4c', 'E4c IV_L', 'e4e', 'E4e mining wage-spill', 'e4en', 'E4e-N wage-spill time variation');
 for bi = 1:numel(blocknames)
     bn = blocknames{bi};
     wf = 'wedge'; if isfield(NS.T200.b.(bn), 'wedge_rel'), wf = 'wedge_rel'; end   % E4c: fraction of GDP (see e4_blocks)
@@ -248,11 +251,11 @@ for bi = 1:numel(blocknames)
     frep('  %s: no-shock max|W| < %.0e at both T=200/T=400 (T200=%.3e T400=%.3e) : %s | max arm ratio = %.6e : %s\n', ...
          labels.(bn), bars.(bn), max(abs(NS.T200.b.(bn).(wf))), max(abs(NS.T400.b.(bn).(wf))), string(noshock_ok), maxratio.(bn), string(arms_ok));
     if ~KOK.(bn)
-        frep('NL4-%s T0: NO VALID READING (its K-REP reconstruction failed; R121)\n', labels.(bn)(1:3));
+        frep('NL4-%s T0: NO VALID READING (its K-REP reconstruction failed; R121)\n', strtok(labels.(bn)));
     elseif noshock_ok && arms_ok
-        frep('NL4-%s T0: CLOSE-LOW\n', labels.(bn)(1:3));
+        frep('NL4-%s T0: CLOSE-LOW\n', strtok(labels.(bn)));
     else
-        frep('NL4-%s T0: BUILD\n', labels.(bn)(1:3));
+        frep('NL4-%s T0: BUILD\n', strtok(labels.(bn)));
     end
 end
 frep('\nNL4-E4d T0: SKIPPED (unit class of AU_D2Y_GAP cannot be established from the .mod -- see header)\n');
@@ -334,6 +337,10 @@ bracket = dlnIBM - au_g_km/100 - DLNKM;
 bracket_recon = diff(log([s.AU_IB_M(rs(1)-1).data; s.AU_IB_M(rs).data])) - au_g_km/100 - DLNKM;   % same quantity, built a second way (K-REP)
 wedge_e = (kappa_spill*share - au_wage_mspill) .* bracket;
 b.e4e = struct('share', share, 'bracket', bracket, 'bracket_recon', bracket_recon, 'wedge', wedge_e);
+% R122 E4e-N: the SAME kappa loading at launch (X(k)=1), carrying only the TIME VARIATION of N_M/N: wedge = m*(X-1)*bracket,
+% X = (N_M/N)/(N_M/N at the launch quarter rs(1)-1, the twin_baseline launch)
+shareL = s.AU_N_M(rs(1)-1).data / s.AU_N(rs(1)-1).data;
+b.e4en = struct('share', share, 'shareL', shareL, 'wedge', au_wage_mspill*(share/shareL - 1).*bracket);
 end
 
 function v = nl4e4_parse_imp(ctab, cert, arm)
