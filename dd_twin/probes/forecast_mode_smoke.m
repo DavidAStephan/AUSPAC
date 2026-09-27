@@ -11,7 +11,7 @@
 % Run from the repo root.
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
-addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'model'));
+addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'model')); addpath(fullfile(root,'scenario'));
 cd(fullfile(root,'model')); global M_ options_ oo_ %#ok<GVMIS>
 fid = fopen(fullfile(root,'probes','forecast_mode_smoke_report.txt'),'w'); rep = @(varargin) fprintf(fid, varargin{:});
 rep('forecast_mode_smoke -- ROW 12.2 (backward twin, add-factored projection)\nrun stamp: %s\n', datestr(now,'yyyy-mm-dd HH:MM:SS'));
@@ -24,23 +24,14 @@ rs = (last+1):(last+H);
 S1 = all(isfinite(sim0.AU_YER(rs).data)) && all(isfinite(sim0.AU_I_GAP(rs).data));
 rep('S1 unconditional projection finite over %dq : %d\n', H, S1);
 
-% ---- conditional: AU_I_GAP = unconditional + PATH for quarters 1..NC, by sequential residual inversion
+% ---- conditional: AU_I_GAP = unconditional + PATH for quarters 1..NC. ROW DH6.1 (register §1.-674): the loop is dd_twin/scenario/condition_path.m,
+% the one copy (Check SCN S1); beliefs 'naive' is EXPLICIT because this smoke was recorded with the live residual only (the tool's default is 'partnered', R132).
 j = find(strcmp(exon, 'res_AU_I_GAP')); assert(~isempty(j), 'res_AU_I_GAP not an exogenous');
-X = innov0.data; X0 = X;
-target = sim0.AU_I_GAP(rs).data; target(1:NC) = target(1:NC) + PATH;
-for q = 1:NC
-    for it = 1:3                                           % the equation is linear in its residual: one pass is exact, two confirm
-        s = simul_backward_model(init, H, dseries(X, last+1, exon));
-        miss = target(q) - s.AU_I_GAP(rs(q)).data;
-        X(q, j) = X(q, j) + miss;
-    end
-end
-s1 = simul_backward_model(init, H, dseries(X, last+1, exon));
-hit = max(abs(s1.AU_I_GAP(rs(1:NC)).data - target(1:NC)));
-S2 = hit < 1e-10;
+X0 = innov0.data; target = sim0.AU_I_GAP(rs).data; target(1:NC) = target(1:NC) + PATH;
+[s1, X, info] = condition_path(init, H, innov0, exon, last, sim0, struct('var', 'AU_I_GAP', 'instr', 'res_AU_I_GAP', 'mode', 'delta', 'path', PATH*ones(NC, 1), 'window', [1 NC]), struct('beliefs', 'naive'));
+hit = info.leg(1).hit; S2 = info.leg(1).S2;
 rep('S2 conditioned AU_I_GAP path hit in Q1..Q%d: max miss %.3e : %d\n', NC, hit, S2);
-dX = X - X0; others = dX; others(1:NC, j) = 0;
-S3 = max(abs(others(:))) == 0 && all(dX(NC+1:end, j) == 0);
+dX = X - X0; S3 = info.leg(1).S3;
 rep('S3 only res_AU_I_GAP moved, only in the conditioning window : %d\n', S3);
 dy = 100*(log(s1.AU_YER(rs).data) - log(sim0.AU_YER(rs).data));
 dp = s1.AU_PI_C(rs).data - sim0.AU_PI_C(rs).data;

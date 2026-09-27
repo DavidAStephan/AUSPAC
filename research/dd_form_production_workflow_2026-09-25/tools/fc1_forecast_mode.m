@@ -11,7 +11,7 @@
 % Run from the repo root: matlab -batch "addpath('research/dd_form_production_workflow_2026-09-25/tools'); fc1_forecast_mode"
 repo = pwd; root = fullfile(repo, 'dd_twin');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
-addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
+addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model')); addpath(fullfile(root, 'scenario'));
 out = fullfile(repo, 'research', 'dd_form_production_workflow_2026-09-25', 'evidence', 'fc1_forecast_mode.txt');
 cd(fullfile(root, 'model')); global M_ options_ oo_ %#ok<GVMIS>
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid)); rep = @(varargin) fprintf(fid, varargin{:});
@@ -48,24 +48,12 @@ P = struct('name', {'B1 policy rate +100 bp ann, 4 q', 'B2 commodity price +10 %
 for k = 1:numel(P)
     p = P(k); j = find(strcmp(exon, p.instr)); X = innov0.data; X0 = X;
     if isempty(j), rep('\n-- %s: %s is not in the exogenous set -> NOT RUN\n', p.name, p.instr); ok = false; continue, end
-    if p.exo
-        % an exogenous driver: the path is the driver itself. AU_WDR_L lives in the exogenous block of init/innov as a level.
-        X(1:p.nc, j) = X(1:p.nc, j) + p.d; target = X(1:p.nc, j);
-        s1 = simul_backward_model(init, H, dseries(X, last+1, exon));
-        if any(strcmp(s1.name, p.var)), hit = max(abs(s1{p.var}(rs(1:p.nc)).data - target)); else, hit = 0; end   % set directly: exact by construction
-    else
-        target = sim0{p.var}(rs).data; target(1:p.nc) = target(1:p.nc) + p.d;
-        for q = 1:p.nc
-            for it = 1:4
-                s = simul_backward_model(init, H, dseries(X, last+1, exon));
-                X(q, j) = X(q, j) + (target(q) - s{p.var}(rs(q)).data);
-            end
-        end
-        s1 = simul_backward_model(init, H, dseries(X, last+1, exon));
-        hit = max(abs(s1{p.var}(rs(1:p.nc)).data - target(1:p.nc)));
-    end
-    S2 = hit < 1e-10;
-    dX = X - X0; others = dX; others(1:p.nc, j) = 0; S3 = max(abs(others(:))) == 0 && all(dX(p.nc+1:end, j) == 0);
+    % ROW DH6.1 (register §1.-674): THE ONE COPY of the loop is dd_twin/scenario/condition_path.m (Check SCN S1). beliefs = 'naive' is
+    % EXPLICIT: FC1 was measured with the live residual only (§1.-610), and this keeps its record reproducible; the scenario tool's
+    % default is 'partnered' (R132).
+    leg = struct('var', p.var, 'instr', p.instr, 'mode', 'delta', 'path', p.d*ones(p.nc, 1), 'window', [1 p.nc]);
+    [s1, X, info] = condition_path(init, H, innov0, exon, last, sim0, leg, struct('beliefs', 'naive'));
+    hit = info.leg(1).hit; S2 = info.leg(1).S2; S3 = info.leg(1).S3; dX = X - X0;
     dy = 100*(log(s1.AU_YER(rs).data) - log(sim0.AU_YER(rs).data)); dp = 4*(s1.AU_PI_AU(rs).data - sim0.AU_PI_AU(rs).data);
     di = 4*(s1.AU_I_AU(rs).data - sim0.AU_I_AU(rs).data); du = s1.AU_U_GAP(rs).data - sim0.AU_U_GAP(rs).data;
     S4 = all(isfinite([dy; dp])) && max(abs(dy)) > 0;
