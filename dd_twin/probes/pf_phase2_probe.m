@@ -268,7 +268,7 @@ stages = { ...
 % along. ⚠ The STAGED ATTRIBUTION below and the HISTORICAL trend-OFF legs are a PINNED
 % record (§1.-85's; row 5 re-recorded 2026-08-31 under the trend-ON terminal-PE
 % authorization) and re-defining their stopping modes would silently re-baseline it.
-LIVEB = struct('tolmode','relative','auxinit',true);
+LIVEB = struct('tolmode','relative','auxinit',true,'accept_relres',1e-10);   % LIVEB accept_relres (register 1.-655): rungs judged on the correctness wall (N1.2b/N1.6d)
 [ooP, dP] = pf_solve_ramp(2*T, a, LIVEB);
 frep(['\nLIVE SEED (tolmode ''relative'', §1.-95): stopping rule dynatol.f = %.3e, absolute ' ...
       'residual %.3e (ok = %s, %d iter),\n      CORRECTNESS relres = %.3e on %s @Q%d ' ...
@@ -277,6 +277,10 @@ frep(['\nLIVE SEED (tolmode ''relative'', §1.-95): stopping rule dynatol.f = %.
 assert(dP.relres < RELWALL, ...
        'pf_phase2_probe: the seed solve missed the RELATIVE correctness wall (relres %.3e >= %.0e)', ...
        dP.relres, RELWALL);
+rfP = 0; if isfield(dP, 'rampfail'), rfP = dP.rampfail; end   % LIVEB accept_relres (register 1.-655)
+assert(rfP == 0 && size(ooP.endo_simul, 2) >= a.mlP + 2*T, ...
+       'pf_phase2_probe: the seed ramp returned a TRUNCATED path (rampfail at rung %d, %d columns) -- a relres on a short horizon is not a 2T seed', ...
+       rfP, size(ooP.endo_simul, 2));
 pstarOpt = struct('tolmode','relative','auxinit',true, 'guess', ooP.endo_simul);
 [ooPS_fp, dPS, fpPS] = pf_solve_fp(2*T, a, pstarOpt, binfo, FP_TOL, FP_MAX);
 ooPS_path = ooPS_fp.endo_simul;   % B-C2 reads the typed classifier on THIS path
@@ -753,7 +757,7 @@ end   % PF2_LANDING (staged attribution)
 % ⚠ RAMPED since §1.-88: the staged rows now live on the PINNED trend-OFF baseline, so
 % their paths are the wrong basin for a live trend-ON solve; the ramp replaces the
 % chain (guess-independence of the converged path is pf_blip_probe's CONTROL G).
-fullb = struct('tolmode','relative','auxinit',true,'termPE',PESTAR);   % §1.-95: live legs
+fullb = struct('tolmode','relative','auxinit',true,'termPE',PESTAR,'accept_relres',1e-10);   % §1.-95: live legs; LIVEB accept_relres (register 1.-655)
 fbs   = fullb; fbs.shock = true;
 [fooT0, fdT0] = pf_solve_ramp(T, a, fullb);
 [fooT1, fdT1] = pf_solve_ramp(T, a, fbs);
