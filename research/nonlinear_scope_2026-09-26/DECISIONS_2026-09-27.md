@@ -17,3 +17,9 @@
 
 **Order of work (R97: a mini per row, a battery per phase; plus, from the L161A lesson, pf_phase2 + gates-only per row):**
 E3r → E4a → E4b → E4c T0 (fixed) → E4e-N T0 → the NL4 wave-2 phase battery → D-KB (read-only).
+
+## Added 2026-09-27 evening (register §1.-659)
+| # | Item | Decision | Why |
+|---|---|---|---|
+| **R126** | **NL4-E4a's two pre-build points** (`specs/SPEC_NL4-E4a_AMENDMENT_R119.md` F1 and §3.4) | **(a)** The R116 launch rebase is **RW1c's launch-quarter mechanism** (N0 in `twin_baseline.m`), NOT the old script's "−Δconst on res_AU_M_O". The old form would inject a Q1 step of +2.57e-4 instead of removing one [inferred algebra, F1]. Because RW1c's form also removes the record's own imports window-versus-launch gap (unmeasured), it is built as a separate `--stage rb`. **C-RB0 gates it** with P7's bounds; a breach is a STOP. **(b)** E4a's C-PV admits the **R118-class widening**, stated before the build: in any block whose estimator reads AU_YHAT_NM_DEM / AU_Q_NM_DEM_L history, only that block's tree-marked `<- ESTIMATED` coefficients, their identity complements and its own h_pac/pac re-mints may move. Ported speeds, closed values and everything else STOP. | Both are spec choices before any build. (a) follows R116's own words ("an RW1c launch rebase") with the mechanism RW1c used. (b) applies R118's reasoning (R101(c) requires re-estimation on moved histories) to the next row. |
+| — | **E3 after E3r's STOP (§1.-658)** | **No new decision.** E3r stays reverted. Whether P6's u-gap bound is a prediction (as the spec wrote it) or a STOP (as my prereg made it) is **the principal's call**, because it is a post-result bar question. | Delegation cannot re-judge a measured result. |
