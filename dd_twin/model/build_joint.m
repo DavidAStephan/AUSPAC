@@ -28,5 +28,6 @@ nleg = getenv('DD_TWIN_NLEG'); if isempty(nleg), nleg = 'ygap_rw'; end   % ⭐ D
 apply_live_n_target(fullfile(root, 'model', 'consumption_joint.mod'), root, nleg);
 wsl = getenv('DD_TWIN_WAGE_SLACK'); if isempty(wsl), wsl = 'ecbmc'; end   % ROW N1.15: ECB-MC's wage-slack form in the BASE (R0 and HY inherit it; MCE has had it since N2.2g); 'pv' = the control
 apply_wage_slack(fullfile(root, 'model', 'consumption_joint.mod'), root, wsl);
+apply_tg_income(fullfile(root, 'model', 'consumption_joint.mod'), root);   % ROW DH5.2 (R135, register 1.-674): the residents' real trading gain in the income anchor
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime')
 fprintf('build_joint: consumption_joint compiled (%d endo, %d exo)\n', M_.endo_nbr, M_.exo_nbr);

@@ -471,8 +471,8 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 | DH4.2 | Taylor u-weight re-estimate (R134) | RULED | — | §1.-673 | 2026-09-28 | RULED (measurement): t -1.01, production's value kept (R134) |
 | DH4.3 | price demand leg (only if still wrong-signed) | IN-PROGRESS | — | §1.-673 | 2026-09-28 | landed PROVISIONAL (§1.-673): 0.09/w_qn_nm, every per-row gate PASS; scored at DH7 |
 | DH4.4 | fiscal-CPI ruling | RULED | — | §1.-673 | 2026-09-28 | not needed: the PREREG_DH4 rule chose BUILD (DH4.3) |
-| DH5.1 | ToT consumption decomposition + channel switches | OPEN | — | — | — | evidence/dh5 |
-| DH5.2 | trading-gain income row (R135) | OPEN | — | — | — | PREREG_DH5 |
+| DH5.1 | ToT consumption decomposition + channel switches | RULED | — | §1.-674 | 2026-09-28 | RULED (measurement): the anchor falls; trading gain uncounted; F-DH5a/b filed |
+| DH5.2 | trading-gain income row (R135) | IN-PROGRESS | — | §1.-674 | 2026-09-28 | landed PROVISIONAL (§1.-674), every per-row gate PASS; scored at DH7 |
 | DH5.6 | CPI commodity pass-through measured | OPEN | — | — | — | measurement only |
 | DH6.1 | dd_twin/scenario wrapper, condition_path.m, Check SCN, docs | OPEN | — | — | — | — |
 | DH6.2 | residual-bootstrap and parameter fans (R136, DIAGNOSTIC) | OPEN | — | — | — | — |
