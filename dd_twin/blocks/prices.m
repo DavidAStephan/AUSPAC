@@ -2510,8 +2510,9 @@ fprintf(fid, '  ⚠ %d quarter(s) non-evaluable and held NaN, not carried forwar
 
 fprintf(fid, '\n=== STAGE 2: THE CPI''s FOOD AND ENERGY COMPONENTS (au_pac.mod:2653/:3290-:3312) ===\n');
 for nmef = {'au_en_omega','au_en_rho','au_en_ecm','au_food_omega','au_food_rho','au_food_ecm'}
-    fprintf(fid, '  %-24s = %+.10f   PORTED from model_object.json via pprod (asserted 1e-12)\n', ...
-            nmef{1}, pval(nmef{1}));
+    eftag = 'PORTED from model_object.json via pprod (asserted 1e-12)';
+    if strcmp(nmef{1}, 'au_food_omega'), eftag = 'IMPOSED 0 -- RULED by the principal (ROW DP3, R140, register 1.-682; production omega_food kept; Check A lock)'; end
+    fprintf(fid, '  %-24s = %+.10f   %s\n', nmef{1}, pval(nmef{1}), eftag);
 end
 fprintf(fid, '  ⭐⭐⭐ WHY: §1.-272 decomposed the certified cpi_inflation_qtr_pp leg on a PRODUCTION\n');
 fprintf(fid, '  run (residual ~1e-17). That leg is pi_au, a FOUR-COMPONENT aggregate, and its ENTIRE\n');

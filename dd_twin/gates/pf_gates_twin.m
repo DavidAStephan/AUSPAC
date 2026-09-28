@@ -338,7 +338,7 @@ end
 % it carries a growing deviation. The MCE host is
 %   diff(log(AU_N)) = au_ecm_pac_n*(TARGET(-1) - log(AU_N(-1))) + au_n_pac_L1*diff(log(AU_N(-1)))
 %                   + au_n_pac_L2*AU_DLN_N2 + au_n_pac_L3*AU_DLN_N2(-1)
-%                   + au_n_ygap_sr*AU_YHAT_NM_DEM + au_n_dy*diff(log(AU_YER))
+%                   + au_n_ygap_sr*AU_YHAT_NM_DEM + au_n_dy*diff(log(AU_Q_NM))   (ROW DP5, R142: market GVA growth; was diff(log(AU_YER)))
 %                   + PE_MCE_AU_N + res_AU_N
 % ⭑ THE PRIOR IS AU_YHAT_NM_DEM, AND IT IS DOCUMENTED RATHER THAN GUESSED: prices.mod records
 % from M5 STEP E that "the twin's AU_YHAT_NM_DEM TRENDS -10.85 pp across the sample where

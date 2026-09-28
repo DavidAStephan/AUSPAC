@@ -213,3 +213,37 @@ output-gap trace); the Baumol nominal drift; the launch u-gap hump; the N4.1 per
 4. **R137's option (c)** (§1.-670): rebase the employment target at launch if a forecast user needs the projection to start on-model.
 5. **The Okun impact** needs a labour-market design beyond this programme: the host's GDP-growth leg is estimated (t 3.75) on market
    employment against total GDP, which a fiscal shock inflates.
+
+---
+
+## ✅ AMENDMENT 3 — 2026-09-28: THE PRINCIPAL'S FIVE DEPLOYMENT DECISIONS (R138–R142, register §1.-679..-686)
+
+<!-- model-sha1: 44b24ff0677fb52c0267f8cf8774d70e682c2bad | battery of record: L165A (full fast tier, NO KILL) | written 2026-09-28 -->
+
+**Verdict.** Amendment 2's verdict stands — **deployment-ready for R0 scenario work** — on the new record L165A. Two of the five rulings
+landed; two reverted on their own pre-registered STOPs and one was parked on its own measurement, each routed back to the principal with
+the evidence. The programme was `research/dd_form_deployment_decisions_2026-09-28/WORKFLOW_DEPLOYMENT_DECISIONS.md`: a prereg committed
+before every build, one row chain and one verifier read per row, one battery for the phase.
+
+| ruling | row | outcome | evidence |
+|---|---|---|---|
+| R138 θ_h = 0.323 (S3) | DP1 | **REVERTED** on STOP P6 (mini): LR4/eps_pibar_perm/HY AU_K +0.0595, AU_KB_NM +0.1235 (MOVING) — smaller at T than the record but non-monotone, so R75's shape rule fails them; T = 400: +0.0038/+0.0073. θ_h stays 0.0909 | §1.-680 |
+| R139 mining slice re-weighted | DP2 | **REVERTED** on STOP P3 (C-PV): ε_mining 0.0631 → φ 0.0442 also re-minted the consumption target's nonstationary component (SUR drift/AR → two h_pac literals), outside the workflow's allowance (the NL4-E2d precedent allowed them) | §1.-681 |
+| R140 au_food_omega = 0 | DP3 | **LANDED.** ToT CPI y/y +0.275 → +0.107 (R0; MCE +0.114, HY +0.106), the 2×-edge cell cleared in all three regimes; eps_tot_perm/dwelling REGAINS its class sign in R0 and HY | §1.-682, §1.-685 |
+| R142 employment leg on market GVA | DP5 | **LANDED.** au_n_dy 0.4793 (t 4.51) on dlog AU_Q_NM; fiscal u impact −0.635 → −0.551 (R0; MCE −0.488, HY −0.546). Two provisional decisions (the widened mint allowance; P3 re-scored on a byte-level test) await ratification | §1.-683, §1.-685 |
+| R141 employment launch carry | DP4 | **PARKED, not built.** ρ_N 0.806; the carry deepens the early no-shock u-gap to −0.83 @Q3 and leaves the +0.78 hump — no STOP would have caught it | §1.-684 |
+
+**Exit items revisited.** **E4 (Okun): still PARTLY** — the fiscal impact falls to −0.55 pp (class −0.44..−0.19) and the monetary peak
+to +0.31 pp (class +0.11..+0.22; MCE +0.18, inside); both disclosed as upper bounds. **E6** holds (ToT consumption peak +0.60 %). **E7**
+(correctness walls): L165A NO KILL — LR1/LR2/LR4 exact, 31 standing LR3 rows at their pins and no new failure; D1, D2′, D4 anticipation,
+D5 PASS; **D3 11 standing, 2 regained**. **E9:** guards 26/26. Every other line of Amendment 2 is unchanged.
+
+**Class conformance (D2, a disclosure):** INSIDE 18/40 (R0), 20/40 (MCE), 17/40 (HY); the MCE −3 are edge crossings of ≤ 0.03 adjudicated
+before the battery (PREREG_DP7). Dimensions: 483 endogenous (74 auxiliaries), 163 shocks, 785 parameters.
+
+**Returned to the principal (each needs a ruling the delegation cannot take):**
+1. **DP1:** rule LR4/eps_pibar_perm/HY/{AU_K, AU_KB_NM} at θ_h 0.323 an R75-class slow mode (the R100 precedent), and θ_h = 0.323 re-lands by one literal.
+2. **DP2:** re-land as DP2b with NL4-E2d's allowance (the consumption SUR drift/AR and the two h_pac component-1 literals).
+3. **DP4:** choose among (a) keep the hump as a disclosed property, (b) a carry at or above the host's own closing persistence, (c) carry
+   the distance on the host's residual — each would need its own pre-named specification.
+4. **DP5:** ratify or overturn the two provisional decisions of §1.-683 (the mint allowance widened before the build; P3 re-scored after it).
