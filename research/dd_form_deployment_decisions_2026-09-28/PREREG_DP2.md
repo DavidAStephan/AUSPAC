@@ -59,3 +59,8 @@ At DP7: re-pins; DISCLOSURES.txt line 4 (F-DH5a closed by R139, measured numbers
 - R1 C-Q1: the 2.1 % no-shock YPOT level shift must be absorbed at launch; if the consumption rebase does not take all of it, P5 stops.
 - R2 the Q100 elasticity is lower than the ToT arm's (0.063 vs 0.080): the deduction is now smaller than R139's comparison arm would
   give; that is the pre-named arm's result, not a choice made after it.
+
+---
+## §5 OUTCOME (2026-09-28): REVERTED on STOP P3 (C-PV) — register §1.-681
+P1 PASS (C-D wedge 5.5423e-03 as predicted), P2 PASS; P3: `h_pac_consumption_component1_constant` and `…_var_AUX_DIFF_10_lag_1` moved
+outside the allowance. The target's nonstationary-component mint reads the rebuilt target history [inferred]. Re-land is the principal's call.
