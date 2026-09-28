@@ -175,3 +175,41 @@ correctness walls (mining, exports) and λ_kacc, which is rejected downward on t
 **Record update (2026-09-26, §1.-616):** E1-pol re-landed under R99 on **L148A** (model bd5a45a58922). NO KILL; D2 18/21/19. The
 T = 400 re-check on this record gives 30 PASS and 3 CONVERGING of the 33 open or disclosed rows, 0 FAIL, so the verdict stands. The battery
 of record for this declaration is L148A.
+
+---
+
+## ✅ AMENDMENT 2 — 2026-09-28: DEPLOYMENT-READY FOR R0 SCENARIOS (the deployment-hardening programme, register §1.-669..-678)
+
+<!-- model-sha1: 748c3d2e2144d5878706cc67ae6617079fa1b14d | battery of record: L164A (full fast tier, NO KILL) | written 2026-09-28 -->
+
+**Verdict.** The dd-form model is **deployment-ready for backward (R0) scenario work**: a stable scenario tool, a fresh baseline, a stated
+and guarded belief convention, and a disclosure list printed on every report. The forward regimes (MCE, HY) remain differenced IRF
+exhibits (R9-P). The programme was `research/dd_form_deployment_hardening_2026-09-28/WORKFLOW_DEPLOYMENT_HARDENING.md`, run under rulings
+R131–R137, each taken by the agent before the measurement it governed, on the principal's instruction of 2026-09-28.
+
+| # | item | outcome | evidence |
+|---|---|---|---|
+| E1 | calibration on the record | **MET.** R102's hold lifted (R131); Check RC FRESH on every model since; recalibrated at each row | §1.-670, §1.-672..-674 |
+| E2 | scenarios tied to the published IRFs | **MET.** C-EQ: a partnered +100 bp one-quarter path equals the eps_i arm to 0.0, in every scenario run | §1.-671, `dd_twin/scenario/` |
+| E3 | the belief convention stated and guarded | **MET.** `opts.beliefs` DEFAULT 'partnered' (R132), Check U section 2; naive drops a third of the monetary GDP effect | §1.-671 |
+| E4 | the Okun over-response | **PARTLY.** θ_h (hours share, calibrated 0.0909) landed; the fiscal impact (−0.63 pp) is the host's estimated short-run leg and is untouched; the monetary peak is +0.33 pp on the record (DH4/DH5 offset DH3's −0.035); **disclosed as an upper bound** | §1.-672, §1.-676 |
+| E5 | the fiscal CPI sign | **MET.** +0.22/+0.18/+0.19 pp (R0/MCE/HY), inside the class band; the price host's demand leg calibrated to FR-BDF | §1.-673, §1.-676 |
+| E6 | the ToT consumption sign | **MET.** +0.59/+0.63/+0.57 % peak, the class sign in all three regimes; the residents' trading gain counted in the income anchor | §1.-674, §1.-676 |
+| E7 | correctness walls | **MET.** L164A NO KILL: LR1/LR2/LR4 exact; no new LR3 failure; D1, D2′, D4 anticipation, D5 PASS; D3 **13 standing, 11 regained** | §1.-676 |
+| E8 | the scenario tool | **MET.** Three example scenarios WALLS PASS with DIAGNOSTIC fans | §1.-678 |
+| E9 | guards | **MET.** 26/26 (Check SCN added) | §1.-677, §1.-678 |
+
+**Class conformance on the record (D2, a disclosure):** INSIDE 18/40 (R0), 23/40 (MCE), 17/40 (HY), from 16/20/16.
+
+**Standing disclosures** (printed on every scenario report from `dd_twin/scenario/DISCLOSURES.txt`): the unemployment over-response; the two
+calibrated coefficients (θ_h, the price demand leg); the ToT caveats (F-DH5a mining slice, F-DH5b oil-into-food CPI, the larger permanent
+output-gap trace); the Baumol nominal drift; the launch u-gap hump; the N4.1 permanent-gap class; the insulated beliefs on unpartnered drivers.
+
+**Recommendations to the principal (not applied; each is a ruling this delegation cannot take):**
+1. **θ_h's deciding specification** (§1.-672): if the ex-2020/21 estimate (0.323, t 2.05) is ruled decisive, one literal and the row gates.
+2. **F-DH5a** (§1.-674): re-weight the anchor's foreign-owned mining slice to potential's effective mining weight (a ported production term).
+3. **F-DH5b** (§1.-675): the oil-into-food CPI leg (au_food_omega) is not supported by AU data (food t 0.93); setting it to the data would
+   halve the ToT CPI overshoot.
+4. **R137's option (c)** (§1.-670): rebase the employment target at launch if a forecast user needs the projection to start on-model.
+5. **The Okun impact** needs a labour-market design beyond this programme: the host's GDP-growth leg is estimated (t 3.75) on market
+   employment against total GDP, which a fiscal shock inflates.

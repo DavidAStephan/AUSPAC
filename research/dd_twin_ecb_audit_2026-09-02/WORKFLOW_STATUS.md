@@ -459,23 +459,23 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 | DH0.1 | folder, ledger block, register opening entry | RULED | — | §1.-669 | 2026-09-28 | the principal's instruction of 2026-09-28 opens the programme |
 | DH0.2 | deployment baseline read on the record (sweep, scoreboard, Check RC, fc1) | RULED | — | §1.-669 | 2026-09-28 | RULED (measurement): sweep 25/25, NO KILL, RC HELD, fc1 PASS; evidence/dh0 |
 | DH0.3 | rulings R131-R136 | RULED | — | §1.-669 | 2026-09-28 | DECISIONS_DH_2026-09-28.md; taken by the agent on the principal's instruction |
-| DH1 | rebase calibration re-solved on the record (R131 lifts R102); held-vs-recal diff | IN-PROGRESS | — | §1.-670 | 2026-09-28 | landed PROVISIONAL (§1.-670), scored at DH7; PREREG_DH1; Check RC FRESH |
+| DH1 | rebase calibration re-solved on the record (R131 lifts R102); held-vs-recal diff | LANDED | L164A | §1.-670, §1.-676 | 2026-09-28 | scored at L164A NO KILL; Check RC FRESH |
 | DH1b | launch u-gap hump measured; ruling | RULED | — | §1.-670 | 2026-09-28 | R137 leave and disclose (R74 not re-opened); market host +1.15 % launch distance |
 | DH2a | belief conventions measured; C-EQ control | RULED | — | §1.-671 | 2026-09-28 | RULED (measurement, no model change): C-EQ 0.0; partnered GDP -0.543 vs naive -0.339 on 100 bp |
 | DH2b | convention documented (R132) and guarded | RULED | — | §1.-671 | 2026-09-28 | R132 in code: scenario/condition_path.m DEFAULT partnered; Check U section 2; test ALL PASS |
 | DH3.0 | labour inventory | RULED | — | §1.-672 | 2026-09-28 | RULED (measurement): live target via apply_live_n_target.m + build_joint_mce.m; AU_H_GAP read by nothing; au_n_dy R89 |
 | DH3.1 | Tier 0 hours-margin override (bars calibrated) | RULED | — | §1.-672 | 2026-09-28 | RULED (measurement): tier0.txt; eps_g impact unreachable |
 | DH3.2 | theta_h estimated on ABS hours (R89) | RULED | — | §1.-672 | 2026-09-28 | RULED (measurement): S1 0.0665 t 0.46 not identified; S3 routed to the principal |
-| DH3.3 | labour-hoarding row: spec, prereg, apply, gates, mini | IN-PROGRESS | — | §1.-672 | 2026-09-28 | landed PROVISIONAL (§1.-672), every per-row gate PASS; scored at DH7 |
+| DH3.3 | labour-hoarding row: spec, prereg, apply, gates, mini | LANDED | L164A | §1.-672, §1.-676 | 2026-09-28 | theta_h 0.0909 (calibrated); S3 routed to the principal |
 | DH4.1 | eps_g CPI decomposition on the DH3 state | RULED | — | §1.-673 | 2026-09-28 | RULED (measurement): late lobe = EC + ULC turn under the rate path; tier0.txt §A |
 | DH4.2 | Taylor u-weight re-estimate (R134) | RULED | — | §1.-673 | 2026-09-28 | RULED (measurement): t -1.01, production's value kept (R134) |
-| DH4.3 | price demand leg (only if still wrong-signed) | IN-PROGRESS | — | §1.-673 | 2026-09-28 | landed PROVISIONAL (§1.-673): 0.09/w_qn_nm, every per-row gate PASS; scored at DH7 |
+| DH4.3 | price demand leg (only if still wrong-signed) | LANDED | L164A | §1.-673, §1.-676 | 2026-09-28 | 0.09/w_qn_nm; eps_g CPI sign regained x3 |
 | DH4.4 | fiscal-CPI ruling | RULED | — | §1.-673 | 2026-09-28 | not needed: the PREREG_DH4 rule chose BUILD (DH4.3) |
 | DH5.1 | ToT consumption decomposition + channel switches | RULED | — | §1.-674 | 2026-09-28 | RULED (measurement): the anchor falls; trading gain uncounted; F-DH5a/b filed |
-| DH5.2 | trading-gain income row (R135) | IN-PROGRESS | — | §1.-674 | 2026-09-28 | landed PROVISIONAL (§1.-674), every per-row gate PASS; scored at DH7 |
-| DH5.6 | CPI commodity pass-through measured | OPEN | — | — | — | measurement only |
-| DH6.1 | dd_twin/scenario wrapper, condition_path.m, Check SCN, docs | OPEN | — | — | — | — |
-| DH6.2 | residual-bootstrap and parameter fans (R136, DIAGNOSTIC) | OPEN | — | — | — | — |
-| DH7.1 | the scoring battery | OPEN | — | — | — | run_step_fast.sh |
-| DH7.2 | hand acts, RDP §11 | OPEN | — | — | — | — |
-| DH7.3 | Amendment 2 to the declaration | OPEN | — | — | — | — |
+| DH5.2 | trading-gain income row (R135) | LANDED | L164A | §1.-674, §1.-676 | 2026-09-28 | eps_tot_perm consumption sign regained x3 |
+| DH5.6 | CPI commodity pass-through measured | RULED | — | §1.-675 | 2026-09-28 | RULED (measurement): food t 0.93; F-DH5b to the principal |
+| DH6.1 | dd_twin/scenario wrapper, condition_path.m, Check SCN, docs | LANDED | L164A | §1.-675, §1.-678 | 2026-09-28 | 3 examples WALLS PASS; Check SCN PASS |
+| DH6.2 | residual-bootstrap and parameter fans (R136, DIAGNOSTIC) | LANDED | L164A | §1.-675, §1.-678 | 2026-09-28 | DIAGNOSTIC, never a wall |
+| DH7.1 | the scoring battery | LANDED | L164A | §1.-676 | 2026-09-28 | NO KILL; D3 11 regained; D2 18/23/17 |
+| DH7.2 | hand acts, RDP §11 | RULED | — | §1.-677 | 2026-09-28 | re-pins, README, RDP dims, W re-freeze, TT, RDP-H, SEC, twin object; 26/26 |
+| DH7.3 | Amendment 2 to the declaration | RULED | — | §1.-678 | 2026-09-28 | DEPLOYMENT-READY FOR R0 SCENARIOS; E4 partly |

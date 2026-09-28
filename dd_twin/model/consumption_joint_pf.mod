@@ -413,6 +413,10 @@ var
 ;
 
 parameters
+	au_c_tg
+	au_tg_res
+	au_tg_rp0
+	au_theta_h
 	au_nlive
 	au_n_mkt_w
 	au_n_rw
@@ -1659,7 +1663,7 @@ au_pq_pac_L1 = 0.3037;
 au_pq_rer = 0.0067;
 au_pq_uck_sr = 0.001878;
 au_pq_ulc_sr = 0.3488;
-au_pq_ygap_sr = -0.001303602058319039;
+au_pq_ygap_sr = 0.1543739279588336;
 au_pqm_alpha0 = 1.2194;
 au_pqm_alpha1 = -0.0265;
 au_pqm_rho = 0.2226;
@@ -2151,6 +2155,10 @@ varexo
 au_nlive = 1;   // ROW N1.12: 1 = the live legs of the employment target; 0 switches them off
 au_n_mkt_w = 1;   // ROW IG5: IMPOSED 1 -- the host IS market employment (production's clone weight share_n_nm - share_n_nmk - share_n_ag retired)
 au_n_rw = -au_ces_sigma*(1-au_n_hat_rho);   // ROW N1.14b: long-run elasticity of the target to the real wage = -au_ces_sigma (the model's own technology), DERIVED
+au_theta_h = 1 - 0.30/(1 - 0.67);   // ROW DH3 (R133, register 1.-672): the HOURS share of the cyclical labour requirement; desired heads load (1 - theta_h) on the output gap. CALIBRATED: FR-BDF wp736 Table 4.5.7 p.52 (n_hat = 0.30*y_hat(-1) + 0.67*n_hat(-1), long-run 0.909); the twin's own estimate is 0.0665, t 0.46, not identified (evidence/dh3/theta_h_fit.txt)
+au_c_tg = 1;   // ROW DH5.2 (R135): IMPOSED, the anchor's unit income elasticity applied to purchasing-power income
+au_tg_res = 1 - au_phi_fo;   // ROW DH5.2: the RESIDENT share of mining value added, the model's own
+au_tg_rp0 = 0.9909778519695294;   // ROW DH5.2: launch relative price AU_VN_M/(AU_Q_M*P_C), READ from data/dbase_updated.mat row 132
 model;
 
 	[blockname='',name='pe_ocor']
@@ -2172,7 +2180,7 @@ model;
 	diff(log(AU_HH_COR)) =  au_ecm_pac_consumption*(AU_HH_TARGET(-1)-log(AU_HH_COR(-1)))+au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))+b3_c*AU_Y_GAP+alpha_c_wb*diff(AU_WB_L(-1))+au_c_dsr*AU_DSR_GAP-au_c_dsr*AU_DSR_GAP(-1)+au_c_dep*AU_DEP_INC_GAP-au_c_dep*AU_DEP_INC_GAP(-1)+AU_TR_H_REAL_GAP(-1)*au_c_trwb-au_c_trwb*AU_TR_H_REAL_GAP(-2)+pe_ocor+pac_consumption_component1_pac_growth_neutrality_correction*diff(AU_HH_OCOR_L(-1))+au_c_tw_i*pe_i_gap+au_c_tw_pi*pe_pi_gap+au_c_tw_yh*pe_yh+au_c_tw_tau*pe_c_tau+res_AU_HH_COR;
 
 	[blockname='',name='AU_HH_OCOR_L', rename='AU_HH_COR_tmp->AU_HH_OCOR_L']
-	AU_HH_OCOR_L =  res_AU_HH_OCOR+au_consumption_tar_const+au_hh_ypot*log(AU_HH_YPOT(-1));
+	AU_HH_OCOR_L =  res_AU_HH_OCOR+au_consumption_tar_const+au_hh_ypot*log(AU_HH_YPOT(-1))+au_c_tg*log(1+au_tg_res*(AU_VN_M(-1)/exp((AU_P_C_L(-1)+AU_P_STAR_L(-1)+AU_PADJ_C(-1))/100)-au_tg_rp0*AU_Q_M(-1))/AU_HH_YPOT(-1));
 
 	[blockname='',name='AU_HH_YPOT']
 	AU_HH_YPOT =  exp(AU_YSTAR_L)*(1-phi_fo_w_qn_m*(exp(AU_QNM_CYC-au_ypot_qk*(AU_ELS_L-AU_QM_TREND-au_elsqmt_launch))-1))-w_nm_g*AU_G;
@@ -2538,7 +2546,7 @@ model;
 	AU_DLN_N3 =  AU_DLN_N2(-1);
 
 	[blockname='',name='AU_N_HAT']
-	AU_N_HAT =  au_n_hat_rho*AU_N_HAT(-1)+au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y+au_n_rw*AU_RW_L(-1))+au_n_hat_pop*AU_DPOP_BAR(-1)+res_b_nhat;
+	AU_N_HAT =  au_n_hat_rho*AU_N_HAT(-1)+au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)+au_n_rw*AU_RW_L(-1))+au_n_hat_pop*AU_DPOP_BAR(-1)+res_b_nhat;
 
 	[blockname='',name='AU_DPOP_BAR']
 	AU_DPOP_BAR =  AU_DPOP_BAR(-1)*au_n_dpop_rho+res_b_dpopbar;

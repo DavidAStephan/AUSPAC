@@ -35,6 +35,13 @@ it for the policy-rate gap (`res_AU_I_GAP`, 100 bp annualised above the uncondit
 
 Run from the repo root: `matlab -batch "run('dd_twin/probes/forecast_mode_smoke.m')"`.
 
+### Scenarios (row DH6, register §1.-675)
+
+A conditional projection for a user is run with the scenario tool, not with the probes: `zsh dd_twin/scenario/run_scenario.sh <spec.json>`
+(`dd_twin/scenario/README.md`). It uses the same baseline and the same conditioning loop as this note, adds the C-EQ wall (a partnered
++100 bp path equals the published eps_i IRF), writes CSVs and a report with the standing disclosures, and can add DIAGNOSTIC fans.
+Check SCN keeps it to one conditioning loop and keeps its example reports fresh on the live model.
+
 ### Beliefs in a conditional projection (row DH2, register §1.-671, ruling R132)
 
 The conditioning loop is `dd_twin/scenario/condition_path.m`, the one copy. Its belief convention is `opts.beliefs`, DEFAULT

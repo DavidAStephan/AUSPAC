@@ -1349,3 +1349,8 @@ fiscal-CPI ruling), **DH5.1** (the ToT consumption decomposition), **DH5.2** (th
 pass-through measured), **DH6.1** (the `dd_twin/scenario` wrapper and Check SCN), **DH6.2** (the diagnostic fans), **DH7.1** (the scoring
 battery), **DH7.2** (hand acts and RDP §11), **DH7.3** (Amendment 2 to the declaration). Battery scale per the principal: minis per row,
 one fast battery at DH7.
+
+## ADDENDUM A49 (2026-09-28) — DEPLOYMENT HARDENING FINISHED (register §1.-669..-678)
+Battery L164A (DH1 + DH3 + DH4 + DH5, model 748c3d2e2144): NO KILL; D3 11 signs regained (13 standing); D2 18/23/17. The dd-form model is
+declared deployment-ready for R0 scenarios (Amendment 2 to PRODUCTION_READY_DECLARATION_v3.md) with the `dd_twin/scenario` tool and Check
+SCN. Open for the principal: θ_h's deciding specification, F-DH5a (mining slice), F-DH5b (oil-into-food), R137 (c), the fiscal Okun impact.

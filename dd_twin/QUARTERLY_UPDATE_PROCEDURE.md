@@ -14,6 +14,7 @@ Evidence: `research/dd_form_production_workflow_2026-09-25/evidence/fc2_rehearsa
 | 3 | Judge the pilot **by its log**: `grep "PILOT: ABORTED" <log>` must be empty. ⚠ The tracked `gates/pilot_gate_report.txt` still reads ALL PASS after an aborted run, because the abort happens before it is rewritten. | — | — |
 | 4 | Re-calibrate the rebased baseline's steady-state scalars (YUP, NADD, MUP) | `zsh dd_twin/run_unconditional.sh 200`, then `python3 dd_twin/aux/check_rebase_calibration.py` | **248 s** |
 | 5 | Projection plus conditional paths (the FC1 instrument: baseline by carry, policy-rate / commodity / world-demand paths, walls S1–S4) | `matlab -batch "addpath('research/dd_form_production_workflow_2026-09-25/tools'); fc1_forecast_mode"` | **73 s** |
+| 5b | Re-run the three example scenarios so Check SCN reads fresh (row DH6, §1.-675); a user's own scenarios run the same way | `for s in dd_twin/scenario/specs/EXAMPLE_*.json; do zsh dd_twin/scenario/run_scenario.sh $s; done` | about 20 min each with bands |
 | 6 | Read the R89 adoption decisions (step below). If any flipped, it is a model change and needs the full battery. | `grep -h "ESTIMATED (ROW\|ported (ROW" dd_twin/blocks/*_block_report.txt` | — |
 | 7 | To make the new vintage the record: the full battery, then the landing hand acts (re-pins, parity re-freeze, the §11 table, README §6.2, sector probe) | `zsh dd_twin/run_step_fast.sh <TAG>` | ~60 min |
 
