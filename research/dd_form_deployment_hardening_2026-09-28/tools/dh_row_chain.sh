@@ -2,10 +2,11 @@
 # dh_row_chain.sh <TAG> <apply-command> -- the per-row gates of a DH model row (PREREG_DH3/DH5), stopping at the first named STOP.
 # 0 pre snapshots | 1 apply + pilot (P1) | 2 Check H (P2) + Check T | 3 C-PV (P3) | 4 C-Q1 held (P5) | 5 recalibration + Check RC (P4)
 # | 6 mini (P6) | 7 pf_phase2 + gates-only (P7) | 8 C-PV on every joint. Evidence -> research/dd_form_deployment_hardening_2026-09-28/evidence/<tag>/
+# (or $EV_ROOT/<tag>/ when EV_ROOT is set: the DP programme, WORKFLOW_DEPLOYMENT_DECISIONS.md, keeps its evidence in its own folder)
 set -u; caffeinate -i -w $$ &
 cd "$(dirname "$0")/../../.."
 TAG=$1; APPLY=$2; M=/Applications/MATLAB_R2026a.app/bin/matlab; DYN=/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab
-EV=research/dd_form_deployment_hardening_2026-09-28/evidence/${TAG:l}; mkdir -p $EV; NL=$PWD/research/nonlinear_scope_2026-09-26
+EV=${EV_ROOT:-research/dd_form_deployment_hardening_2026-09-28/evidence}/${TAG:l}; mkdir -p $EV; NL=$PWD/research/nonlinear_scope_2026-09-26
 TOOLS=research/dd_form_deployment_hardening_2026-09-28/tools
 FROM=${FROM:-0}
 stop() { echo "STOP: $1"; echo "CHAIN STOPPED"; exit 1; }
