@@ -1,6 +1,6 @@
 dd-twin PARITY EXHIBIT §6.3 — E2 double shock + E3 forward guidance (twin-R0 and
 twin-PF). Register §1.-86; rule DECISION_RULE_63.md, pre-registered.
-run stamp: 2026-09-28 17:29:36
+run stamp: 2026-09-28 21:12:25
 
 R6: PF certifies EXISTENCE only, never parity/uniqueness; scenario exhibit, never
 gate evidence. HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative.
@@ -15,7 +15,7 @@ BASELINE (READ from twin_baseline, never typed): res_carry = 'rebase', res_windo
   res_decay = 1, trend true, eff_regime rba, rest_g bgp. The residual carry is INERT for
   this exhibit — every leg differences a shocked run against the same baseline.
 
-SETUP: 6 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 2 iters, last move 5.5e-08),
+SETUP: 6 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 2 iters, last move 4.9e-08),
 held fixed in every run. Shock = +0.2500 %/q (pin convention; x4 = +100bp ann.)
 ⚠ TR CONSTRUCTION RESTATED AFTER RUNS 1-2 OF THIS EXHIBIT, recorded not re-scored:
 the pre-registered CLOSED-LOOP forcing (residuals fixed-pointed so the realized rate
@@ -30,32 +30,32 @@ Backward realized-rate tracking: peak dev +0.2500 vs anchor peak +0.2500 %/q (th
 the rule REACTING to the downturn — the mechanism, not an error term).
 
 PF realized-rate tracking: peak dev +0.2500 %/q @Q1 vs anchor peak +0.2500 (rule live)
-SOLVES: base/SR/TR/E2 relative residuals 1.16e-14 / 1.12e-14 / 8.88e-15 / 7.22e-15 (wall 1e-10)
-NEGATIVE CONTROL (maxit = 3 on E2): rel resid 8.29e-01 — the wall FIRES : true
+SOLVES: base/SR/TR/E2 relative residuals 1.09e-14 / 1.38e-14 / 2.53e-14 / 1.20e-14 (wall 1e-10)
+NEGATIVE CONTROL (maxit = 3 on E2): rel resid 7.94e-01 — the wall FIRES : true
 
 === E2, twin-R0 (backward) — peaks over Q1-40 ===
 var                            SR   TR (forced path)          E2 (both)   TR share
-GDP %             -0.5294 @Q8      -0.3838 @Q8      -0.9097 @Q8       0.42
-pi %/q            -0.0460 @Q6      -0.0298 @Q7      -0.0752 @Q6       0.39
+GDP %             -0.5270 @Q8      -0.3860 @Q21     -0.9054 @Q8       0.42
+pi %/q            -0.0459 @Q6      -0.0294 @Q7      -0.0749 @Q6       0.39
 i_gap %/q         +0.2500 @Q1      +0.2500 @Q1      +0.5000 @Q1       0.50
-i_10y pp ann      +0.2062 @Q2      -0.0001 @Q11     +0.2062 @Q2      -0.00
-s_gap %           -0.6070 @Q7      -0.0760 @Q8      -0.6786 @Q7       0.11
-ln_C %            -0.6403 @Q12     -0.7618 @Q18     -1.3609 @Q13      0.53
-ln_IB %           -1.9668 @Q8      -1.1956 @Q8      -3.1557 @Q8       0.38
-u_gap pp          +0.3114 @Q11     +0.2565 @Q12     +0.5652 @Q12      0.45
+i_10y pp ann      +0.2062 @Q2      -0.0001 @Q10     +0.2062 @Q2      -0.00
+s_gap %           -0.6065 @Q7      -0.0750 @Q8      -0.6777 @Q7       0.10
+ln_C %            -0.6332 @Q12     -0.7827 @Q22     -1.3604 @Q14      0.53
+ln_IB %           -1.9718 @Q8      -1.2000 @Q8      -3.1650 @Q8       0.38
+u_gap pp          +0.2309 @Q12     +0.1980 @Q12     +0.4275 @Q12      0.46
 
 === E2, twin-PF (m=1 MCE) — peaks over Q1-40 ===
 var                            SR   TR (forced path)          E2 (both)   TR share
-GDP %             -0.4335 @Q7      -0.8134 @Q8      -1.2286 @Q7       0.65
-pi %/q            -0.0431 @Q5      -0.0739 @Q6      -0.1155 @Q5       0.63
+GDP %             -0.4469 @Q7      -0.8501 @Q8      -1.2744 @Q7       0.65
+pi %/q            -0.0439 @Q5      -0.0761 @Q6      -0.1185 @Q5       0.63
 i_gap %/q         +0.2500 @Q1      +0.2500 @Q1      +0.5000 @Q1       0.50
-i_10y pp ann      +0.3788 @Q1      +0.6942 @Q1      +1.0740 @Q1       0.65
-s_gap %           -0.7938 @Q7      -1.3437 @Q8      -2.1210 @Q7       0.63
-ln_C %            -0.4013 @Q11     -0.8546 @Q19     -1.2315 @Q14      0.67
-ln_IB %           -1.6950 @Q8      -3.9037 @Q10     -5.5365 @Q9       0.69
-u_gap pp          +0.1753 @Q5      +0.3050 @Q5      +0.4773 @Q5       0.63
-R85 disclosure: regime 1 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0460 -0.0298 -0.0752 | Q1-40 extremum -0.0460 -0.0298 -0.0752
-R85 disclosure: regime 2 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0431 -0.0739 -0.1155 | Q1-40 extremum -0.0431 -0.0739 -0.1155
+i_10y pp ann      +0.3947 @Q1      +0.7328 @Q1      +1.1284 @Q1       0.65
+s_gap %           -0.8211 @Q7      -1.4077 @Q8      -2.2108 @Q8       0.63
+ln_C %            -0.4133 @Q12     -0.9095 @Q22     -1.2899 @Q15      0.68
+ln_IB %           -1.7899 @Q8      -4.1826 @Q10     -5.8996 @Q9       0.70
+u_gap pp          +0.1536 @Q5      +0.2717 @Q5      +0.4224 @Q5       0.64
+R85 disclosure: regime 1 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0459 -0.0294 -0.0749 | Q1-40 extremum -0.0459 -0.0294 -0.0749
+R85 disclosure: regime 2 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0439 -0.0761 -0.1185 | Q1-40 extremum -0.0439 -0.0761 -0.1185
 
 WALL E2a GDP (Q1-40) and CPI inflation (impact Q1-12, R85) FALL in SR, TR and E2, both regimes : true
 WALL E2b |E2 GDP peak| >= |SR GDP peak|, both regimes : true
@@ -70,36 +70,36 @@ prod R1 0.53. FR-BDF comparator: TR ~ half of peak GDP/inflation. WARNINGS only.
 
 E3 k-sweep SOLVES (a failed leg is NAMED, not a stack trace — M6 STAGE 3):
   k=1   stopping true   correctness wall true   relative residual 0.000e+00
-  k=4   stopping true   correctness wall true   relative residual 1.163e-14
-  k=8   stopping true   correctness wall true   relative residual 1.222e-14
-  k=12  stopping true   correctness wall true   relative residual 1.230e-14
-  k=16  stopping true   correctness wall true   relative residual 1.863e-14
+  k=4   stopping true   correctness wall true   relative residual 1.793e-14
+  k=8   stopping true   correctness wall true   relative residual 1.812e-14
+  k=12  stopping true   correctness wall true   relative residual 1.064e-14
+  k=16  stopping true   correctness wall true   relative residual 1.460e-14
 === E3, twin-PF: +100bp dated quarter k, announced Q1 — peaks over Q1-60 ===
 var                   k=1        k=4        k=8       k=12       k=16
-GDP %             -0.4335    -0.4862    -0.4824    -0.4674    -0.4660
-pi %/q            -0.0431    -0.0446    -0.0368    -0.0286    +0.0252
-ln_C %            -0.4013    -0.4318    -0.4593    -0.4705    -0.4780
-ln_IB %           -1.6950    -1.9597    -2.1193    -2.1415    -2.1321
-i_10y pp ann      +0.3788    +0.3703    +0.3652    +0.3655    +0.3679
-s_gap %           -0.7938    -0.8868    -0.9017    -0.8483    -0.8183
+GDP %             -0.4469    -0.5018    -0.5017    -0.4893    -0.4886
+pi %/q            -0.0439    -0.0455    -0.0377    -0.0296    +0.0252
+ln_C %            -0.4133    -0.4411    -0.4721    -0.4889    -0.4997
+ln_IB %           -1.7899    -2.0686    -2.2432    -2.2733    -2.2631
+i_10y pp ann      +0.3947    +0.3884    +0.3853    +0.3866    +0.3893
+s_gap %           -0.8211    -0.9180    -0.9366    -0.8870    -0.8582
 
 IMPACT (Q1, announcement-quarter) response:
 var                   k=1        k=4        k=8       k=12       k=16
-GDP %             -0.0532    -0.0351    -0.0280    -0.0243    -0.0217
-pi %/q            -0.0113    -0.0074    -0.0042    -0.0022    -0.0009
-ln_C %            -0.1001    -0.0556    -0.0393    -0.0318    -0.0277
-ln_IB %           -0.0846    -0.0940    -0.0995    -0.0996    -0.0960
-i_10y pp ann      +0.3788    +0.3604    +0.3353    +0.3081    +0.2777
-s_gap %           -0.2615    -0.1937    -0.1287    -0.0839    -0.0531
+GDP %             -0.0541    -0.0361    -0.0291    -0.0254    -0.0228
+pi %/q            -0.0114    -0.0075    -0.0043    -0.0023    -0.0010
+ln_C %            -0.1011    -0.0566    -0.0403    -0.0328    -0.0287
+ln_IB %           -0.0898    -0.0996    -0.1055    -0.1058    -0.1024
+i_10y pp ann      +0.3947    +0.3776    +0.3534    +0.3264    +0.2958
+s_gap %           -0.2667    -0.1990    -0.1338    -0.0886    -0.0572
 
-WALL E3a no-FG-puzzle: max_k>1 peak / k=1 peak — GDP 1.121, pi 1.035 (wall <= 1.5) : true
+WALL E3a no-FG-puzzle: max_k>1 peak / k=1 peak — GDP 1.123, pi 1.037 (wall <= 1.5) : true
   (production measured 1.060 / 1.021; monotone GROWTH in k would refute the family
   claim even under the wall — GDP peaks monotone increasing in k : false)
 
 WALL E3b the BACKWARD twin cannot react before a k=8 dated shock: max|ln_C dev| over
   Q1-7 = 0.000e+00 (wall 1e-12) : true
 WALL E3c the PF twin DOES react before it (anticipation): max|ln_C IRF| over Q1-7 =
-  2.762e-01 % (wall > 1e-6) : true
+  2.810e-01 % (wall > 1e-6) : true
   The pair is the visible-failing control: one construction, fires on exactly one side.
 
 10y IMPACT declines with k (production 0.2755 -> 0.1478 ann.): twin-PF true

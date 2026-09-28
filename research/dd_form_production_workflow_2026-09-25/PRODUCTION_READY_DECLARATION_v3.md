@@ -247,3 +247,29 @@ before the battery (PREREG_DP7). Dimensions: 483 endogenous (74 auxiliaries), 16
 3. **DP4:** choose among (a) keep the hump as a disclosed property, (b) a carry at or above the host's own closing persistence, (c) carry
    the distance on the host's residual — each would need its own pre-named specification.
 4. **DP5:** ratify or overturn the two provisional decisions of §1.-683 (the mint allowance widened before the build; P3 re-scored after it).
+
+---
+
+## ✅ AMENDMENT 4 — 2026-09-28: THE FOUR RETURNED ITEMS (R143–R146, register §1.-687..-692)
+
+<!-- model-sha1: 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | battery of record: L166A (full fast tier, NO KILL) | written 2026-09-28 -->
+
+**Verdict.** Amendment 2's verdict stands — **deployment-ready for R0 scenario work** — on the new record **L166A**. The principal ruled
+"implement what you recommend" on Amendment 3's four returned items:
+
+| ruling | row | outcome | evidence |
+|---|---|---|---|
+| R143 θ_h's slow capital rows join the family | DP1b | **LANDED.** θ_h = 0.323 ESTIMATED; eps_i u peak +0.311 → +0.231 (R0), eps_g rate +0.372 → +0.280; **eps_s/unemployment REGAINS its class sign in R0 and HY**; the two HY LR4 capital rows disclosed as family rows (+0.059 / +0.123 at T) | §1.-688, §1.-691 |
+| R144 the mining re-weight re-lands with NL4-E2d's allowance | DP2b | **REVERTED** on the launch check C-Q1 (+0.0054 % vs 0.005 %) — the allowance itself held (C-PV PASS); reading C-Q1 after recalibration for level-concept rows is recommended | §1.-689 |
+| R145 the launch-carry design by a pre-fixed rule | DP4b | **RULED (a).** Both candidates fail the purpose test (max \|u-gap\| 1.18 and 1.05 pp vs the record's 0.75, bar 0.30); the swing stays disclosed; R141 closed | §1.-690 |
+| R146 DP5's provisional decisions | — | **RATIFIED** | §1.-687 |
+
+**Exit items revisited.** **E4 (Okun): still PARTLY, narrower** — fiscal impact −0.55 pp (class −0.44..−0.19), monetary peak +0.23 pp in R0
+(class +0.11..+0.22, 0.01 outside; MCE +0.15 inside). **E7:** L166A NO KILL — LR1/LR2 exact, LR4 exact but for the two R143 family rows,
+30 standing LR3 rows (seven healed), D1, D2′, D4 anticipation, D5 PASS; **D3 9 standing (from 11), 2 regained**. **E9:** guards 26/26.
+
+**Class conformance (D2):** INSIDE 18/40 (R0), 21/40 (MCE), 19/40 (HY); 2×-edge 5. Dimensions unchanged: 483 endogenous (74 auxiliaries),
+163 shocks, 785 parameters.
+
+**Still with the principal:** R139 (F-DH5a) — a bar question now, not a design one: C-Q1 read after the recalibration step for a row whose
+purpose is an income-level concept change (§1.-689).
