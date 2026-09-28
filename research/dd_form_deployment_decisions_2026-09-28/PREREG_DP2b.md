@@ -29,3 +29,7 @@ the rebuilt target history and feed component 1 of the consumption h-vector. Any
 - W3E-R HH_COR ρ1 within ±6e-4 of 0.98549 (the DP1b value).
 
 ## Kill clauses at DP7b: STANDING_CLAUSES @ 0955470c980d; D0–D5.
+
+---
+## §5 OUTCOME (2026-09-28): REVERTED on STOP P5 (C-Q1 +0.0054 % vs 0.005 %) — register §1.-689
+P1–P3 PASS (C-PV with R144's allowance: exactly the allowed names moved). Risk R1 realised by 0.0004 pp.
