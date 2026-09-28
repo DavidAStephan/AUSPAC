@@ -6,6 +6,7 @@
 %   env DP_CASES = 'label1|name=value,name=value;label2|...'   (label 'record' with no overrides is always run first)
 %   env DP_OUT   = output text path (repo-relative)
 %   env DP_ARMS  = optional comma list of arm keys to restrict (e.g. 'eps_i,eps_g')
+%   env DP_MODEL = optional model name in dd_twin/model (default consumption_joint; DP5 uses a scratch joint with the host leg re-pointed)
 % Output: one line per (case, arm, leg): value @quarter and Q200 level; a SIGN-CHANGE list against the record case.
 % A Tier-0 number is a PREDICTION source, never a STOP (R129). CWD = repo root.
 repo = pwd; root = fullfile(repo, 'dd_twin');
@@ -25,10 +26,11 @@ for c = 1:numel(cs)
 end
 armsel = getenv('DP_ARMS');
 cd(fullfile(root, 'model')); global M_ options_ oo_ %#ok<GVMIS>
-dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-[~, sha] = system('git hash-object consumption_joint.mod');
+mdl = getenv('DP_MODEL'); if isempty(mdl), mdl = 'consumption_joint'; end
+dynare(mdl, 'stochastic', 'nopreprocessoroutput', 'notime');
+[~, sha] = system(['git hash-object ' mdl '.mod']);
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid)); rep = @(varargin) fprintf(fid, varargin{:});
-rep('dp_tier0_r0 | %s | model %s | T 200, W 160 | class table R0 column rule, re-normalised per case\n', ...
+rep(['dp_tier0_r0 | %s | model %s (' mdl ') | T 200, W 160 | class table R0 column rule, re-normalised per case\n'], ...
     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha));
 P0 = M_.params; ip = @(n) find(strcmp(M_.param_names, n));
 T = 200; W = 160; PHQ = 0.95; UNIT_BRIDGE = 100;
