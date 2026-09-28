@@ -1,0 +1,21 @@
+dp4_tier0 | 2026-09-28 16:39:48 | model 44b24ff0677fb52c0267f8cf8774d70e682c2bad | rho_N 0.806394 (READ) | D (12-q launch-window mean of log N_MKT - N_TARGET) +0.017129 | launch-quarter distance +0.011471 | finite quarters in window 12 | launch 2025Q4
+
+==== no-shock paths (R0)
+  quarter                                        Q1       Q2       Q4       Q6       Q8      Q12      Q20      Q40     Q100     Q200
+  record (no carry)
+    u-gap pp                                -0.3920  -0.3610  +0.3158  +0.7710  +0.6929  +0.4380  +0.0526  +0.0926  +0.0352  -0.0012
+    Y-gap %                                 -0.6065  -0.2873  -0.1098  -0.2276  -0.3307  -0.0779  -0.2085  -0.1376  -0.0700  -0.0033
+    N_TARGET - log N_MKT (log pts)          -0.0166  -0.0174  -0.0077  +0.0004  -0.0001  -0.0024  -0.0043  -0.0044  -0.0051  -0.0056
+    u-gap argmax Q1-40 +0.7772 @Q7 | max |Y-gap| 0.6065 @Q1 | terminal u -0.00117 Y -0.00330
+  mode D carry
+    u-gap pp                                -0.3920  -0.7694  -0.5040  +0.4642  +0.7826  +0.5130  +0.1216  +0.0978  +0.0353  -0.0012
+    Y-gap %                                 -0.6065  -0.2873  -0.0619  -0.2291  -0.4270  -0.1888  -0.2196  -0.1448  -0.0704  -0.0033
+    N_TARGET - log N_MKT (log pts)          -0.0027  -0.0128  -0.0150  -0.0023  +0.0018  -0.0024  -0.0034  -0.0044  -0.0051  -0.0056
+    u-gap argmax Q1-40 -0.8307 @Q3 | max |Y-gap| 0.6065 @Q1 | terminal u -0.00119 Y -0.00326
+  Q1 100*dlog AU_YER (carry - record) +0.000000 % | Q200 -0.000349 %
+
+==== IRF arms (differenced), with and without the carry
+  record   eps_i  u-gap +0.3114 @Q11 | GDP -0.5294 @Q8
+  record   eps_g  u-gap -0.5508 @Q2 | GDP +1.1562 @Q2
+  mode D   eps_i  u-gap +0.3103 @Q11 | GDP -0.5281 @Q8
+  mode D   eps_g  u-gap -0.5531 @Q2 | GDP +1.1562 @Q2

@@ -19,9 +19,10 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid)); rep = @(varargin) fprintf(fid, varargin{:});
 T = 200; Q = [1 2 4 6 8 12 20 40 100 200];
 [init, innov0, exon, last] = twin_baseline(T); rs = (last+1):(last+T);
-w = (last - 11):last; dist = log(db.AU_N_MKT(w).data) - db.AU_N_TARGET(w).data; D = mean(dist);
-rep('dp4_tier0 | %s | model %s | rho_N %.6f (READ) | D (12-q launch-window mean of log N_MKT - N_TARGET) %+.6f | launch-quarter distance %+.6f\n', ...
-    char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(evalc('system(''git hash-object consumption_joint.mod'');')), rho, D, dist(end));
+w = (last - 11):last; dist = log(db.AU_N_MKT(w).data) - db.AU_N_TARGET(w).data; nfin = sum(isfinite(dist)); D = mean(dist, 'omitnan');   % twin_baseline's mode T takes mean() over the same window; a NaN there would be its own defect -- counted and printed
+dist = dist(isfinite(dist));
+rep('dp4_tier0 | %s | model %s | rho_N %.6f (READ) | D (12-q launch-window mean of log N_MKT - N_TARGET) %+.6f | launch-quarter distance %+.6f | finite quarters in window %d | launch %s\n', ...
+    char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(evalc('system(''git hash-object consumption_joint.mod'');')), rho, D, dist(end), nfin, char(last));
 jr = find(strcmp(exon, 'res_AU_N_O'));
 X0 = innov0.data; X1 = X0; X1(:, jr) = X1(:, jr) + D*rho.^(1:T)';
 s0 = simul_backward_model(init, T, innov0); s1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
