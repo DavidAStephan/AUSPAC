@@ -80,3 +80,17 @@ At DP7: re-pins; RDP-H (au_n_dy's row names the new regressor through its tag); 
 - R2 the estimate is significant but LARGER than 0.599 → the fiscal and consumption u impacts GROW (Tier 0 @0.90): a landing that moves
   E4 the wrong way; it is the estimate's result, disclosed, not re-judged.
 - R3 an estimator the inventory missed moves an .inc line → P3 STOP.
+
+---
+## AMENDMENT 1 (2026-09-28, after chain step 3 STOPPED, BEFORE steps 4–8 and any battery) — ⚖ PROVISIONAL, the principal's to overturn
+**What stopped:** C-PV (P3) listed, besides the allowed parameter lines (au_n_dy 0.5989 → 0.4793, au_n_pac_L1 0.5538 → 0.5518, the 39
+pac_n mint lines), two NON-parameter `.inc` diffs: `simulation/estimation/employment/exogenous.inc` (AU_YER removed, AU_Q_NM added,
+re-sorted) and `simulation/estimation/employment/model.inc` (the host equation). Those files are the compiled form of Build edit A
+(employment.mod), which §Build pre-registers; P3's text named parameters only — a gap in THIS prereg's wording, not an unforeseen move.
+**Mechanical test (no judgement):** the pre snapshot's `model.inc` with the ONE pre-registered substitution `au_n_dy*diff(log(AU_YER))` →
+`au_n_dy*diff(log(AU_Q_NM))` (1 occurrence) EQUALS the post file byte-for-byte; the pre `exogenous.inc` set minus AU_YER plus AU_Q_NM
+EQUALS the post set (29 lines each). Nothing else in any `.inc` or literal moved (every other line ALLOWED by name).
+**Decision taken (the principal's instruction: a decision the rulings do not cover is taken, recorded provisional, and the work
+continues):** P3 is scored PASS on this test, and the chain resumes at step 4 (FROM=4). No bar, tolerance or allowance of any other
+STOP changes; P-R89 already passed (au_n_dy 0.4793, t 4.51; au_n_pac_L1 0.5518, t 5.27; C-DP5 0.0e+00 over 133/131 q).
+If the principal rules that a wording gap in P3 must revert the row regardless, DP5 reverts by §0.9 with this evidence kept.
