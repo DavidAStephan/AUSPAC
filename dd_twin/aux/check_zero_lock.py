@@ -94,6 +94,10 @@ LOCK = [
              '(au_pac.mod:1364); makes AU_QNM_ABS inert in AU_YHAT_NM_DEM. ROW IG2 (register 1.-539): live=False -- the '
              'joint model derives the gap from market GVA and no longer compiles the accumulator form that reads it, so S1 is N/A; '
              'S2 still asserts every .mod assignment (supply.mod keeps it at 0 in the history law).'),
+    dict(twin='au_food_omega', block='prices', prod=None, value=0.0,
+         why='ROW DP3 (R140, register 1.-682): the oil-into-food CPI leg of AU_P_FOOD_STAR_L, REMOVED by the principal\'s ruling -- ABS '
+             'CPI food on AUD fuel import prices t 0.93 (dh5/passthrough.txt), not identified. Production keeps omega_food; the twin may '
+             'not re-open it without a significant AU estimate and a register entry.'),
     dict(twin='au_b_xres', block='supply', prod='b_xres', value=0.0,
          why='the AU_S_GAP leg of AU_X_RES_USE. supply.m:111 asserts production\'s side only.'),
     dict(twin='au_chi_wdrcap', block='supply', prod='chi_wdrcap', value=1.0,

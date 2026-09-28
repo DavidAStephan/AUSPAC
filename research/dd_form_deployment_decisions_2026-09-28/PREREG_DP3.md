@@ -83,3 +83,7 @@ removed from dd_twin/model; re-running the t19 probe regenerates them from the l
 the report text is corrected at DP7 (the block's print line), not by hand-editing a generated report. (b) §1.-682 is forward-cited by the
 new comments until the landing entry exists. (c) C-Q1 passed (Q1 ΔYER −0.0011 %), but the no-shock AU_PI_AU level moves −7.4 % at Q1
 (a rate of ≈ −0.045 pp/q) and AU_W_G_GAP −5.3 % @Q8 — not predicted; disclosed, measured again at DP7.
+
+---
+## §5 OUTCOME (2026-09-28): LANDED PROVISIONAL — register §1.-682
+P1–P7 PASS; step 8 PASS on the pre-registered file set after the t19 restore (see §1.-682). Scored at DP7 (L165A).

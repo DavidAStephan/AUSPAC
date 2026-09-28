@@ -1049,7 +1049,7 @@ end
 % ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD. [superseded] NL7-F2 2026-09-27: STAGE 3 landed -- both are now read by AU_PI_AU. STAGE 3 is the aggregate.
 port_ef = struct('au_en_omega',   pprod('omega_en'),   'au_en_rho',   pprod('rho_en'), ...
                  'au_en_ecm',     pprod('b_ECM_en'), ...
-                 'au_food_omega', pprod('omega_food'), 'au_food_rho', pprod('rho_food'), ...
+                 'au_food_omega', 0, 'au_food_rho', pprod('rho_food'), ...   % ROW DP3 (R140, register 1.-682): the oil-into-food leg REMOVED -- ABS CPI food y/y on AUD fuel import prices +0.0065, t 0.93 (research/dd_form_deployment_hardening_2026-09-28/evidence/dh5/passthrough.txt), not identified; was production's omega_food. The food target is then the non-mining VA price level; Check A locks the zero
                  'au_food_ecm',   pprod('b_ECM_food'));
 fn_ef = fieldnames(port_ef);
 for k = 1:numel(fn_ef), set_param_value(fn_ef{k}, port_ef.(fn_ef{k})); end
@@ -1076,6 +1076,8 @@ for c6b = {'omega_en','rho_en','b_ECM_en','omega_food','rho_food','b_ECM_food'}
     assert(pprod(c6b{1}) ~= 0, ...
         'prices STAGE 2 (EF-C6): production''s %s is now ZERO -- write the leg OUT, do not carry it', c6b{1});
 end
+% ROW DP3 (R140, register 1.-682): the TWIN carries the food leg at a RULED zero (au_food_omega = 0, locked by Check A) while production's
+% omega_food stays non-zero, so EF-C6 (a production-side control) still passes; the form is kept so a re-estimate can re-open it by one value.
 % ⭐⭐ CONTROL EF-C7 -- CHECK D, BOTH DIRECTIONS, INCLUDING THE SIX AGAINST EACH OTHER.
 all_ef = pnames();
 for k = 1:numel(fn_ef)
