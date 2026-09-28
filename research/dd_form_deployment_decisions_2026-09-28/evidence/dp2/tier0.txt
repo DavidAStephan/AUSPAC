@@ -1,0 +1,44 @@
+dp2_tier0 | 2026-09-28 14:42:09 | model 748c3d2e2144d5878706cc67ae6617079fa1b14d | eps_tot_perm impulse 0.1 (class table)
+parameters: phi_fo_w_qn_m 0.082600 | au_phi_fo 0.7000 | au_ypot_qk 0.5100 | au_elsqmt_launch 8.898918 | w_nm_g 0.5771
+
+==== (a) epsilon = 100 dlog Y* / 100 dq (deviation from the no-shock path)
+  quarter                                                           Q1        Q4        Q8       Q20       Q40      Q100      Q200
+  MINING-CAPACITY ARM: res_AU_IB_M +0.01 PERMANENT (decides)
+    100 dq (slice argument)                                    +0.0000   +0.0000   +0.0291   +0.5364   +1.6667   +3.3548   +3.9385
+    100 dlog Y*                                                +0.0008   +0.0078   +0.0231   +0.0749   +0.1433   +0.2117   +0.2240
+    epsilon = dlog Y*/dq                                          +Inf      +Inf   +0.7960   +0.1396   +0.0860   +0.0631   +0.0569
+    100 dlog AU_K                                              +0.0025   +0.0236   +0.0697   +0.2266   +0.4320   +0.6292   +0.6610
+    100 dlog AU_Q_M                                            +0.0000   +0.0000   +0.0291   +0.5364   +1.6667   +3.3548   +3.9385
+  disclosure: res_AU_IB_M +0.01 one quarter
+    100 dq (slice argument)                                    +0.0000   +0.0000   +0.0137   +0.0583   +0.0494   +0.0142   +0.0017
+    100 dlog Y*                                                +0.0008   +0.0030   +0.0041   +0.0044   +0.0024   +0.0003   -0.0000
+    epsilon = dlog Y*/dq                                          +Inf      +Inf   +0.2961   +0.0749   +0.0485   +0.0229   -0.0052
+    100 dlog AU_K                                              +0.0025   +0.0089   +0.0122   +0.0132   +0.0072   +0.0010   -0.0000
+    100 dlog AU_Q_M                                            +0.0000   +0.0000   +0.0137   +0.0583   +0.0494   +0.0142   +0.0017
+  eps_tot_perm (class impulse)
+    100 dq (slice argument)                                    +0.0000   +0.0000   +0.0096   +0.4076   +1.7218   +4.1084   +4.9571
+    100 dlog Y*                                                +0.0000   +0.0036   +0.0128   +0.0531   +0.1547   +0.3265   +0.3546
+    epsilon = dlog Y*/dq                                          +Inf      +Inf   +1.3293   +0.1304   +0.0898   +0.0795   +0.0715
+    100 dlog AU_K                                              +0.0000   +0.0107   +0.0385   +0.1608   +0.4663   +0.9715   +1.0473
+    100 dlog AU_Q_M                                            +0.0000   +0.0000   +0.0096   +0.4076   +1.7218   +4.1084   +4.9571
+
+RULE eps_mining(Q100) = 0.0631  -> phi_fo_w_qn_m := au_phi_fo * eps_mining = 0.7000 * 0.0631 = 0.044170  (record 0.082600)
+
+==== (b) the no-shock slice argument and factor (baseline drift)
+  quarter                                         Q1        Q4        Q8       Q20       Q40      Q100      Q200
+  q (no-shock) x100                         +38.1258  +37.8786  +37.5384  +36.4698  +34.7938  +32.2100  +31.4189
+  factor 1-phi*(e^q-1) at record            0.961663  0.961962  0.962372  0.963649  0.965627  0.968610  0.969508
+  factor at the rule value                  0.979500  0.979659  0.979878  0.980562  0.981619  0.983214  0.983695
+
+==== (c) eps_tot_perm at phi_fo_w_qn_m in {record, rule}  (% deviation from each case's own no-shock path)
+  quarter                                             Q1        Q4        Q8       Q20       Q40      Q100      Q200
+  phi_fo_w_qn_m = 0.082600
+    consumption AU_HH_COR %                      +0.0003   +0.2927   +0.5032   +0.5695   +0.5522   +0.3332   +0.1932
+    YPOT %                                       +0.0000   +0.0041   +0.0133   +0.0012   -0.0748   -0.2374   -0.3332
+    GDP %                                        +0.0097   +0.0838   +0.1219   +0.1020   +0.2785   +0.5506   +0.6171
+    no-shock YPOT level vs record case %         +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  phi_fo_w_qn_m = 0.044170
+    consumption AU_HH_COR %                      +0.0003   +0.2879   +0.4919   +0.5700   +0.6402   +0.5619   +0.4425
+    YPOT %                                       +0.0000   +0.0041   +0.0138   +0.0292   +0.0414   +0.0214   -0.0398
+    GDP %                                        +0.0097   +0.0824   +0.1190   +0.1056   +0.3105   +0.6153   +0.6759
+    no-shock YPOT level vs record case %         +2.1250   +2.1078   +2.0923   +1.9779   +1.7963   +1.4998   +1.4366

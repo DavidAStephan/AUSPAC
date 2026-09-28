@@ -485,7 +485,7 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 |---|---|---|---|---|---|---|
 | DP0 | setup: ledger, register, record verified | RULED | — | §1.-679 | 2026-09-28 | the principal's rulings R138-R142 recorded |
 | DP1 | R138: theta_h = 0.323 (S3 decides), one literal in apply_live_n_target.m | REVERTED | MINI_DP1 | §1.-680 | 2026-09-28 | STOP P6: 2 new kill-class LR rows (LR4/eps_pibar_perm/HY AU_K +0.0595, AU_KB_NM +0.1235 MOVING; non-monotone, smaller at T than the record; T=400 diag +0.0038/+0.0073). Reverted; record 748c3d2e2144 stands. Verdict question routed to the principal (R75-class slow mode?); re-land = one literal + chain from step 7 |
-| DP2 | R139: mining deduction weight = phi_fo x potential's mining elasticity (Tier 0 measures it) | OPEN | — | — | — | PREREG_DP2; allow phi_fo_w_qn_m, au_consumption_tar_const |
+| DP2 | R139: mining deduction weight = phi_fo x potential's mining elasticity (Tier 0 measures it) | IN-PROGRESS | — | — | 2026-09-28 | PREREG_DP2 committed before the build: eps_mining(Q100) 0.0631 -> phi_fo_w_qn_m 0.044170 (was 0.0826); Tier 0 eps_tot_perm consumption Q200 +0.193 -> +0.44, 0 sign changes; allow phi_fo_w_qn_m, au_consumption_tar_const |
 | DP3 | R140: au_food_omega = 0 | OPEN | — | — | — | PREREG_DP3 |
 | DP5 | R142: employment host short-run leg on market GVA growth, re-estimated (R89) | OPEN | — | — | — | PREREG_DP5; reverts if not identified |
 | DP4 | R141: employment target launch distance carried with measured decay (twin_baseline mode D) | OPEN | — | — | — | PREREG_DP4; no equation change |
