@@ -27,3 +27,7 @@ their Q100/Q160/Q200 numbers. Any OTHER new LR row, or those two beyond their ca
 - W3E-R: HH_COR ρ1 within ±4e-4 of 0.98628, N_MKT within ±1e-3 of 0.98328 (L165A values).
 
 ## Kill clauses at DP7b: STANDING_CLAUSES @ 0955470c980d; D0–D5.
+
+---
+## §5 OUTCOME (2026-09-28): LANDED PROVISIONAL — register §1.-688
+Every STOP passed; the two R143 rows disclosed (+0.0593 / +0.1232 @T). Miss: HH_COR ρ1 0.98549 vs 0.98628 ± 4e-4.

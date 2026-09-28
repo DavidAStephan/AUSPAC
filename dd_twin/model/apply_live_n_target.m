@@ -125,7 +125,7 @@ if any(strcmp(legs, {'demand','ygap'}))
 end
 if any(strcmp(legs, {'ygap', 'ygap_rw'}))   % ROW DH3 (R133): declare and assign theta_h only where the live string reads it
     txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_theta_h\n')], 'once', 'lineanchors');
-    asg = [asg sprintf('au_theta_h = 1 - 0.30/(1 - 0.67);   // ROW DH3 (R133, register 1.-672): the HOURS share of the cyclical labour requirement; desired heads load (1 - theta_h) on the output gap. CALIBRATED: FR-BDF wp736 Table 4.5.7 p.52 (n_hat = 0.30*y_hat(-1) + 0.67*n_hat(-1), long-run 0.909); the twin''s own estimate is 0.0665, t 0.46, not identified (evidence/dh3/theta_h_fit.txt)\n')];
+    asg = [asg sprintf('au_theta_h = 0.3230;   // ROW DP1 (R138, register 1.-680): the HOURS share of the cyclical labour requirement; desired heads load (1 - theta_h) on the output gap (ROW DH3). ESTIMATED: S3 = the dynamic hours-per-worker-gap regression excluding 2020Q1-2021Q4 (the JobKeeper hours collapse), long-run 0.3230, s.e. 0.1578, t 2.05, N 123 (research/dd_form_deployment_hardening_2026-09-28/evidence/dh3/theta_h_fit.txt); S3 made the deciding specification by the principal (R138); was the FR-BDF-derived 0.0909 (R133)\n')];
 end
 n0  = numel(txt);
 txt = regexprep(txt, '^model;', [asg 'model;'], 'once', 'lineanchors');

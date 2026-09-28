@@ -2160,7 +2160,7 @@ varexo
 au_nlive = 1;   // ROW N1.12: 1 = the live legs of the employment target; 0 switches them off
 au_n_mkt_w = 1;   // ROW IG5: IMPOSED 1 -- the host IS market employment (production's clone weight share_n_nm - share_n_nmk - share_n_ag retired)
 au_n_rw = -au_ces_sigma*(1-au_n_hat_rho);   // ROW N1.14b: long-run elasticity of the target to the real wage = -au_ces_sigma (the model's own technology), DERIVED
-au_theta_h = 1 - 0.30/(1 - 0.67);   // ROW DH3 (R133, register 1.-672): the HOURS share of the cyclical labour requirement; desired heads load (1 - theta_h) on the output gap. CALIBRATED: FR-BDF wp736 Table 4.5.7 p.52 (n_hat = 0.30*y_hat(-1) + 0.67*n_hat(-1), long-run 0.909); the twin's own estimate is 0.0665, t 0.46, not identified (evidence/dh3/theta_h_fit.txt)
+au_theta_h = 0.3230;   // ROW DP1 (R138, register 1.-680): the HOURS share of the cyclical labour requirement; desired heads load (1 - theta_h) on the output gap (ROW DH3). ESTIMATED: S3 = the dynamic hours-per-worker-gap regression excluding 2020Q1-2021Q4 (the JobKeeper hours collapse), long-run 0.3230, s.e. 0.1578, t 2.05, N 123 (research/dd_form_deployment_hardening_2026-09-28/evidence/dh3/theta_h_fit.txt); S3 made the deciding specification by the principal (R138); was the FR-BDF-derived 0.0909 (R133)
 au_c_tg = 1;   // ROW DH5.2 (R135): IMPOSED, the anchor's unit income elasticity applied to purchasing-power income
 au_tg_res = 1 - au_phi_fo;   // ROW DH5.2: the RESIDENT share of mining value added, the model's own
 au_tg_rp0 = 0.9909778519695294;   // ROW DH5.2: launch relative price AU_VN_M/(AU_Q_M*P_C), READ from data/dbase_updated.mat row 132
