@@ -72,7 +72,7 @@ GUARDS=(
                              #    (tables/tab_s11_twin_three_regime.tex) must regenerate byte-identically
                              #    from the live class table -- a generated .tex that can go stale silently
                              #    is Check U's defect in a new place.
-  check_scenario_tool        # SCN ⭐ ADDED 2026-09-28 (row DH6.1, register §1.-674): one conditioning loop (dd_twin/scenario/condition_path.m),
+  check_scenario_tool        # SCN ⭐ ADDED 2026-09-28 (row DH6.1, register §1.-675): one conditioning loop (dd_twin/scenario/condition_path.m),
                              #    disclosures owned by register entries, example scenario reports fresh on the live model and walled.
   check_rebase_calibration   # RC ⭐ ADDED 2026-09-21 (ROW N1.6d, register §1.-492): twin_baseline's DEFAULT convention READS two
                              #    steady-state scalars from parity/rebase_calibration.txt, stamped with the MD5 of the model they

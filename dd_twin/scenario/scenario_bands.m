@@ -1,7 +1,8 @@
 function [B, txt] = scenario_bands(S, L, init, innov0, exon, last, desc, s0, s1, rs, names, D)
 % scenario_bands -- DIAGNOSTIC fans for the scenario tool (row DH6.2, R136). ⛔ NOT GATE EVIDENCE: no wall, pin or ratchet reads them.
 % (1) RESIDUAL BOOTSTRAP (forecast uncertainty): each draw adds 4-quarter blocks of the model's OWN historical residuals (desc.residuals,
-%     inverted by twin_baseline on 1996Q4..launch; 2020Q1-2021Q4 EXCLUDED, disclosed) to every res_* column over the horizon, re-solves the
+%     inverted by twin_baseline on 1996Q4..launch; 2020Q1-2021Q4 EXCLUDED, disclosed; each column DEMEANED) to the BEHAVIOURAL equations' residuals
+%     (the PAC hosts, the trade, labour, price and policy laws, commodity prices -- the POOL list; identity residuals are data gaps, not shocks) over the horizon, re-solves the
 %     baseline, and re-imposes the scenario legs on it as DELTAS. Bands: 16/50/84 of the BASELINE path (GDP growth, u-gap, CPI, rate) and
 %     of the scenario DEVIATION (each draw's scenario minus that draw's baseline -- narrow by construction in a near-linear model).
 % (2) PARAMETER FAN (transmission uncertainty; the C18 design): the R89-ESTIMATED speeds are drawn as independent normals with s.e. =
@@ -21,8 +22,12 @@ for m = mods
     BL = nan(H, 4, nd); DV = nan(H, nl, nd); fail = 0;
     if strcmp(m{1}, 'residual')
         R = desc.residuals; rd = R.dates; keep = ~(rd >= dates('2020Q1') & rd <= dates('2021Q4'));
-        cols = intersect(R.name, exon(startsWith(exon, 'res_'))); E = R{cols{:}}.data(keep, :); E(~isfinite(E)) = 0;
+        POOL = {'res_AU_HH_COR','res_AU_IB_NM','res_AU_IB_M','res_AU_IH','res_AU_X_NR','res_AU_X_RES','res_AU_M','res_AU_G','res_AU_IG', ...
+                'res_AU_N_MKT','res_AU_LFP_GAP','res_AU_W','res_AU_PQ_NM','res_AU_PI_C','res_AU_PI_X','res_AU_I_GAP','res_AU_S_GAP','res_AU_I10Y','res_AU_PCOM'};
+        cols = intersect(intersect(R.name, exon), POOL); E = R{cols{:}}.data(keep, :); E(~isfinite(E)) = 0;   % BEHAVIOURAL residuals only: identity/definition residuals are data gaps, not shocks
+        E = E - mean(E, 1);   % DEMEANED: the carried add-factors already set each residual's level (the rebase); the bootstrap adds only its variation
         jc = cellfun(@(c) find(strcmp(exon, c)), cols); nb = size(E, 1) - 3;
+        [sd, o] = sort(std(E, 0, 1), 'descend'); txt = [txt sprintf('  residual pool: %d columns, %d quarters (1996Q4..launch, 2020-21 excluded), demeaned; largest s.d.: %s\n', numel(cols), size(E, 1), strjoin(arrayfun(@(i) sprintf('%s %.4g', cols{o(i)}, sd(i)), 1:5, 'UniformOutput', false), ', '))];
     else
         est = parse_estimates(root); txt = [txt sprintf('  parameter fan draws: %s\n', strjoin(cellfun(@(e) sprintf('%s %.4f (s.e. %.4f)', e{1}, e{2}, e{3}), est, 'UniformOutput', false), '; '))]; %#ok<AGROW>
     end
@@ -43,6 +48,15 @@ for m = mods
         M_.params = P0;
     end
     txt = [txt sprintf('  %s: %d of %d draws solved (%d refused)\n', m{1}, nd - fail, nd, fail)]; %#ok<AGROW>
+    if strcmp(m{1}, 'residual')   % CALIBRATION READ: is the fan's one-quarter spread in line with history's? (printed, never a wall)
+        try
+            hy = init.AU_YER.data; hy = hy(isfinite(hy)); hg = 400*diff(log(hy)); hs = std(hg(max(1, end-107):end));
+            b1 = squeeze(BL(1, 1, :)); b1 = b1(isfinite(b1));
+            txt = [txt sprintf('  calibration: 1-q-ahead GDP growth 16-84 half-width %.2f pp ann vs history''s s.d. of q/q growth %.2f pp ann (last 108 q of the initial conditions)\n', (prctile(b1, 84) - prctile(b1, 16))/2, hs)]; %#ok<AGROW>
+        catch
+            txt = [txt sprintf('  calibration: history of AU_YER not available in the initial conditions -- not computed\n')]; %#ok<AGROW>
+        end
+    end
     pc = @(A) prctile(A, [16 50 84], 3);
     PB = pc(BL); PD = pc(DV); lab = names(1:nl);
     for v = 1:4, B = [B; table(repmat(string(m{1}), H, 1), repmat("baseline", H, 1), repmat(string(bv{v}), H, 1), (1:H)', PB(:, v, 1), PB(:, v, 2), PB(:, v, 3), ...

@@ -1001,6 +1001,7 @@ desc = struct('res_carry', res_carry, 'res_window', res_window, 'res_decay', res
               'trend', opts.trend, 'eff_regime', 'n/a', 'rest_g', 'n/a', 'nsup_mode', 'n/a', ...
               'qm_trend_mode', 'n/a', 'wdr_dedrift_mode', 'n/a', 'iad_dedrift_mode', 'n/a', ...
               'qnm_dedrift_mode', 'n/a');
+desc.residuals = residuals;   % ROW DH6.2 (register 1.-675): the inverted residual HISTORY, for the scenario tool's DIAGNOSTIC bootstrap fan; changes no number
 if opts.trend
     desc.eff_regime = effreg;
     desc.rest_g     = restg;

@@ -1,5 +1,5 @@
 function ok = scenario_run(specfile)
-% scenario_run -- the dd-form model's SCENARIO TOOL (row DH6.1, register §1.-674; R132/R136). R0 (backward) ONLY: the forward regimes
+% scenario_run -- the dd-form model's SCENARIO TOOL (row DH6.1, register §1.-675; R132/R136). R0 (backward) ONLY: the forward regimes
 % (MCE, HY) are differenced IRF exhibits (R9-P) and are never run here.
 %
 %   zsh dd_twin/scenario/run_scenario.sh dd_twin/scenario/specs/EXAMPLE_policy_rate.json      (the shell refuses a STALE calibration)
@@ -57,7 +57,7 @@ ex = {'nominal_gdp_pct', @(a, b) 100*(log(a.AU_YEN(rs).data) - log(b.AU_YEN(rs).
       'employment_pct', @(a, b) 100*(log(a.AU_N(rs).data) - log(b.AU_N(rs).data)); ...
       'output_gap_pp', @(a, b) 100*(a.AU_Y_GAP(rs).data - b.AU_Y_GAP(rs).data)};
 for k = 1:size(ex, 1), names{end+1} = ex{k, 1}; D(:, end+1) = ex{k, 2}(s1, s0); end %#ok<AGROW>
-qlab = cellstr(string(s0.dates(rs)));
+qlab = strings(rs); qlab = qlab(:);
 writetable(array2table(D, 'VariableNames', names, 'RowNames', qlab), fullfile(odir, 'deviations.csv'), 'WriteRowNames', true);
 LV = {'AU_YER','AU_HH_COR','AU_IB','AU_IH','AU_G','AU_IG','AU_X','AU_M','AU_N','AU_U','AU_U_GAP','AU_Y_GAP','AU_PI_AU','AU_I_AU','AU_S_GAP','AU_YEN','AU_NFA_GDP','AU_TB_GAP','AU_W_G_GAP','AU_W'};
 lv = @(s) cell2mat(cellfun(@(v) s.(v)(rs).data, LV, 'UniformOutput', false));
@@ -75,12 +75,13 @@ fid = fopen(fullfile(odir, 'report.txt'), 'w'); c1 = onCleanup(@() fclose(fid));
 [~, sha] = system('git hash-object consumption_joint.mod'); [~, md] = system('md5 -q consumption_joint.mod'); md = strtrim(md);
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt')); cm = regexp(cal, 'model_md5=(\w+)', 'tokens', 'once');
 ct = regexp(fileread(fullfile(root, 'probes', 'class_table_report.txt')), 'run stamp: ([^\n]+)', 'tokens', 'once');
-rep('SCENARIO %s: %s\n', S.name, ifelse_(ok, 'WALLS PASS', 'A WALL FAILED'));
+dev = ~isempty(getenv('SCN_DEV')); verdict = ifelse_(ok, 'WALLS PASS', 'A WALL FAILED'); if dev, verdict = ['DEV RUN -- NOT A RECORD (walls ' verdict ')']; end
+rep('SCENARIO %s: %s\n', S.name, verdict);
 rep('run %s | model sha1 %s | consumption_joint.mod md5 %s | calibration md5 %s (%s) | class table %s\n', ...
     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha), md, cm{1}, ifelse_(strcmp(cm{1}, md), 'FRESH', 'STALE'), ct{1});
 [~, sh] = system(sprintf('shasum -a 256 "%s" | cut -c1-64', fullfile(repo, specfile))); rep('spec %s sha256 %s\n', specfile, strtrim(sh));
 rep('baseline (twin_baseline, resolved): res_carry %s | res_window %d | res_decay %g | trend %d | launch %s | H %d | beliefs %s\n', ...
-    desc.res_carry, desc.res_window, desc.res_decay, desc.trend, char(string(s0.dates(last))), H, S.beliefs);
+    desc.res_carry, desc.res_window, desc.res_decay, desc.trend, char(strings(last)), H, S.beliefs);
 for k = 1:numel(L)
     rep('leg %d: %s via %s (%s) window Q%d-Q%d path %s | hit %.2e | partner %s\n', k, L(k).var, L(k).instr, L(k).mode, L(k).window, ...
         mat2str(L(k).path', 4), info.leg(k).hit, ifelse_(isempty(info.leg(k).partner), 'none', info.leg(k).partner));
@@ -93,7 +94,7 @@ for k = 1:numel(names)
 end
 if ~isempty(btxt), rep('\n%s', btxt); end
 rep('\nDISCLOSURES (dd_twin/scenario/DISCLOSURES.txt; each line is removed only by the landing that closes it)\n');
-rep('%s', fileread(fullfile(here, 'DISCLOSURES.txt')));
-fprintf('SCENARIO %s: %s -> %s\n', S.name, ifelse_(ok, 'WALLS PASS', 'A WALL FAILED'), odir);
+dl = splitlines(string(fileread(fullfile(here, 'DISCLOSURES.txt')))); dl = dl(~startsWith(dl, '#') & strlength(strtrim(dl)) > 0); rep('%s\n', dl{:});
+fprintf('SCENARIO %s: %s -> %s\n', S.name, verdict, odir);
 end
 function v = ifelse_(c, a, b), if c, v = a; else, v = b; end, end

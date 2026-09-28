@@ -24,7 +24,7 @@ rs = (last+1):(last+H);
 S1 = all(isfinite(sim0.AU_YER(rs).data)) && all(isfinite(sim0.AU_I_GAP(rs).data));
 rep('S1 unconditional projection finite over %dq : %d\n', H, S1);
 
-% ---- conditional: AU_I_GAP = unconditional + PATH for quarters 1..NC. ROW DH6.1 (register §1.-674): the loop is dd_twin/scenario/condition_path.m,
+% ---- conditional: AU_I_GAP = unconditional + PATH for quarters 1..NC. ROW DH6.1 (register §1.-675): the loop is dd_twin/scenario/condition_path.m,
 % the one copy (Check SCN S1); beliefs 'naive' is EXPLICIT because this smoke was recorded with the live residual only (the tool's default is 'partnered', R132).
 j = find(strcmp(exon, 'res_AU_I_GAP')); assert(~isempty(j), 'res_AU_I_GAP not an exogenous');
 X0 = innov0.data; target = sim0.AU_I_GAP(rs).data; target(1:NC) = target(1:NC) + PATH;

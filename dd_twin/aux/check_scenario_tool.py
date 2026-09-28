@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """check_scenario_tool.py -- CHECK SCN: the dd-form scenario tool is one loop, fresh, walled, and honest about what it cannot do
-(row DH6.1, register §1.-674; rulings R132, R136).
+(row DH6.1, register §1.-675; rulings R132, R136).
 
   S1  ONE LOOP: dd_twin/scenario/condition_path.m is the only file under dd_twin/ that defines `function ... condition_path`, and the two
       earlier conditioning scripts (research/dd_form_production_workflow_2026-09-25/tools/fc1_forecast_mode.m and

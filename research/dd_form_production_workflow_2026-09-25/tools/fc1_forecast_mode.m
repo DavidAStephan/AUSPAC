@@ -48,7 +48,7 @@ P = struct('name', {'B1 policy rate +100 bp ann, 4 q', 'B2 commodity price +10 %
 for k = 1:numel(P)
     p = P(k); j = find(strcmp(exon, p.instr)); X = innov0.data; X0 = X;
     if isempty(j), rep('\n-- %s: %s is not in the exogenous set -> NOT RUN\n', p.name, p.instr); ok = false; continue, end
-    % ROW DH6.1 (register §1.-674): THE ONE COPY of the loop is dd_twin/scenario/condition_path.m (Check SCN S1). beliefs = 'naive' is
+    % ROW DH6.1 (register §1.-675): THE ONE COPY of the loop is dd_twin/scenario/condition_path.m (Check SCN S1). beliefs = 'naive' is
     % EXPLICIT: FC1 was measured with the live residual only (§1.-610), and this keeps its record reproducible; the scenario tool's
     % default is 'partnered' (R132).
     leg = struct('var', p.var, 'instr', p.instr, 'mode', 'delta', 'path', p.d*ones(p.nc, 1), 'window', [1 p.nc]);
