@@ -69,3 +69,17 @@ CPI +0.107); Check X/T adjudication if flagged, ground "R140, a ruled zero on an
 ## Risks
 - R1 a D3 CPI sign in HY/MCE — not measured by Tier 0; the battery decides.
 - R2 an estimator the inventory missed moves an .inc line → P3 STOP (DP2's failure mode); the inventory above is the defence.
+
+---
+## AMENDMENT 1 (2026-09-28, after verifier read (a) returned STOP; written during chain step 5, BEFORE step 7 and any battery)
+**Verifier STOP (the post-chain sweep line):** Check A S2 scans every `.mod` under dd_twin/model; three GITIGNORED, stale probe joints
+`consumption_joint_t19{,ia,ib}.mod` (written 2026-09-04 by `dd_twin/probes/t19_prod_loop_probe.m`, regenerated only by that probe, read
+by nothing in any pilot/chain/battery) still assign au_food_omega = 0.1171, so "26/26 with Check A ok" could not hold. The five older
+locks pass on them only because their values never changed. **Remedy (agent, disclosed, no checker edit and no lock edit):** the three
+files are archived to `evidence/dp3/stale_t19_joints_2026-09-04.tar.gz` (values recorded in `evidence/dp3/stale_t19_values.txt`) and
+removed from dd_twin/model; re-running the t19 probe regenerates them from the live joint. The pf/mce/hyb joints clear at step 7
+(regenerated from the base joint). The sweep line stands as written.
+**Verifier advisories, recorded:** (a) `prices_block_report.txt` prints au_food_omega "PORTED ... via pprod" — false for a ruled zero;
+the report text is corrected at DP7 (the block's print line), not by hand-editing a generated report. (b) §1.-682 is forward-cited by the
+new comments until the landing entry exists. (c) C-Q1 passed (Q1 ΔYER −0.0011 %), but the no-shock AU_PI_AU level moves −7.4 % at Q1
+(a rate of ≈ −0.045 pp/q) and AU_W_G_GAP −5.3 % @Q8 — not predicted; disclosed, measured again at DP7.
