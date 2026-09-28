@@ -24,7 +24,7 @@ assert(si_d < 1e-14, ...
     'employment STEP I C1: AU_DLN_N3 is not AU_DLN_N2 lagged once (max |diff| %.3e).', si_d);
 fprintf('STEP I employment: AU_DLN_N3 = AU_DLN_N2(-1) on history to %.1e\n', si_d);
 
-ok       = find(isfinite(dbase.AU_N_MKT.data) & isfinite(dbase.AU_YER.data) ...
+ok       = find(isfinite(dbase.AU_N_MKT.data) & isfinite(dbase.AU_YER.data) & isfinite(dbase.AU_Q_NM.data) ...   % ROW DP5 (R142): the growth leg's regressor is market GVA
               & isfinite(dbase.AU_Y_GAP.data) & isfinite(dbase.AU_NSTAR_MKT_L.data) ...
               & isfinite(dbase.AU_YHAT_NM.data) ...
               & isfinite(dbase.AU_YHAT_NM_DEM.data));   % AU_YHAT_NM M5 STEP E, AU_YHAT_NM_DEM M6 S1
@@ -207,8 +207,9 @@ cdy = cnd_b(strcmp(cnd_nm, 'au_n_dy'));     tdy = cnd_t(strcmp(cnd_nm, 'au_n_dy'
 assert(isscalar(cL1) && isscalar(cdy) && isfinite(tL1) && isfinite(tdy), 'employment ROW L1: the conditional NLS did not return both legs');
 L1_live = pprod('b1_n'); L1_tag = sprintf('b1_n, ported (ROW L1: conditional NLS %+.4f, t %.2f < 1.96)', cL1, tL1);
 if abs(tL1) >= 1.96, L1_live = cL1; L1_tag = sprintf('ESTIMATED (ROW L1, R89: NLS conditional on the fixed EC speed, t %.2f)', tL1); end
-dy_live = 0; dy_tag = sprintf('IMPOSED 0 (ROW L1: conditional NLS %+.4f, t %.2f < 1.96)', cdy, tdy);
-if abs(tdy) >= 1.96, dy_live = cdy; dy_tag = sprintf('ESTIMATED (ROW L1, R89: NLS conditional on the fixed EC speed, t %.2f)', tdy); end
+dy_live = 0; dy_tag = sprintf('IMPOSED 0 (ROW L1: conditional NLS %+.4f, t %.2f < 1.96; ROW DP5 R142: regressor dlog AU_Q_NM)', cdy, tdy);
+if abs(tdy) >= 1.96, dy_live = cdy; dy_tag = sprintf('ESTIMATED (ROW L1, R89: NLS conditional on the fixed EC speed, t %.2f; ROW DP5 R142: regressor dlog AU_Q_NM, market GVA)', tdy); end
+fprintf('employment ROW DP5 (R142): growth leg on dlog AU_Q_NM; conditional NLS au_n_dy %+.6f (t %.2f), au_n_pac_L1 %+.6f (t %.2f); rangePAC %s..%s\n', cdy, tdy, cL1, tL1, char(rangePAC(1)), char(rangePAC(end)));
 port_n_host = struct('au_ecm_pac_n', pprod('b0_n'), 'au_n_pac_L1', L1_live, 'au_n_dy', dy_live);   % ROW L1 (register 1.-588)
 for fn = fieldnames(port_n_host)', set_param_value(fn{1}, port_n_host.(fn{1})); end
 % ⚠⚠⚠ RE-MINT AT THE PORTED SPEEDS (§1.-143(5)): h and the GN correction are functions of the

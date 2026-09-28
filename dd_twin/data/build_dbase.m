@@ -1400,6 +1400,12 @@ dbase.AU_NSTAR_MKT_L = dseries(log(exp(dbase.AU_NSTAR_L.data) - nm_ - nk_ - na_)
 assert(all(dbase.AU_N_MKT.data(isfinite(nall)) > 0), 'build_dbase IG5-D: market employment is not positive somewhere');
 iE = find(isfinite(nall), 1, 'last');
 fprintf('build_dbase IG5-D at %s: employment shares (ABS Labour Account) mining %.4f | non-market %.4f | farm %.4f | market %.4f\n', char(dbase.dates(iE)), es.m(iE), es.nmk(iE), es.ag(iE), es.mkt(iE));
+% ROW DP5 (R142, register 1.-683): MARKET GVA on the dbase BEFORE the employment block, whose host's growth leg reads it at PILOT step 7b
+% (the sector layer runs at 6y/6z). The ABS panel's q_market column, the SAME column build_sector_layer.m reads; its CONTROL C-DP5
+% asserts the layer's series equals this one to 1e-10 wherever both are finite.
+QNM5 = align_on(sk3, SP3.q_market, mk) / M_PER_BN;
+assert(sum(isfinite(QNM5)) >= 100 && all(QNM5(isfinite(QNM5)) > 0), 'build_dbase ROW DP5: market GVA is not a positive $bn series with >= 100 quarters');
+dbase.AU_Q_NM = dseries(QNM5, dbase.dates(1), 'AU_Q_NM');
 
 % ROW IG7c2 (register 1.-575): household PROPERTY INCOME receivable (interest, dividends, reinvested earnings, rent on natural assets), ABS 5206
 % household income account A2302916W (SA, $m -> $bn), read through get_series; at consumption prices by the HFCE IPD (IG7a's deflator).

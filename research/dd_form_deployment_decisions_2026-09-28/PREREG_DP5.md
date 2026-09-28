@@ -94,3 +94,8 @@ EQUALS the post set (29 lines each). Nothing else in any `.inc` or literal moved
 continues):** P3 is scored PASS on this test, and the chain resumes at step 4 (FROM=4). No bar, tolerance or allowance of any other
 STOP changes; P-R89 already passed (au_n_dy 0.4793, t 4.51; au_n_pac_L1 0.5518, t 5.27; C-DP5 0.0e+00 over 133/131 q).
 If the principal rules that a wording gap in P3 must revert the row regardless, DP5 reverts by §0.9 with this evidence kept.
+
+---
+## §5 OUTCOME (2026-09-28): LANDED PROVISIONAL — register §1.-683
+P-R89 PASS (au_n_dy 0.4793, t 4.51); P1–P7 PASS with P3 scored by Amendment 1 (the principal's to ratify). Measured R0: eps_g u −0.551,
+eps_i u +0.311, eps_c u −0.446, eps_s u −0.594 @Q17 (`evidence/dp5/landed_r0.txt`; measured, not interpolated — verifier item B).

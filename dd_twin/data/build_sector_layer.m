@@ -28,6 +28,13 @@ lawDW  = kqh*lag1(g('AU_KDW_L')) + (1-kqh)*g('AU_ELS_L') + g('AU_YHAT_DW_GAP');
 lawAG  = g('AU_ELS_L') + g('AU_YHAT_AG_GAP');
 S = {'AU_Q_M', QM, lawM, 'AU_QADJ_M'; 'AU_Q_NM', QNM, lawNM, 'AU_QADJ_NM'; 'AU_Q_NMK', QNMK, lawNMK, 'AU_QADJ_NMK'; ...
      'AU_Q_DW', QDW, lawDW, 'AU_QADJ_DW'; 'AU_Q_AG', QAG, lawAG, 'AU_QADJ_AG'};
+% ROW DP5 (R142, register 1.-683) CONTROL C-DP5: build_dbase.m put AU_Q_NM on the dbase for the employment block (PILOT 7b); the
+% layer's series (the same panel column) must equal it wherever both are finite, or the host was estimated on a different object.
+if any(strcmp(dbase.name, 'AU_Q_NM'))
+    qpre5 = dbase.AU_Q_NM.data; ok5 = isfinite(qpre5) & isfinite(QNM);
+    assert(sum(ok5) >= 100 && max(abs(qpre5(ok5) - QNM(ok5))) < 1e-10, 'build_sector_layer ROW DP5 C-DP5: the pre-block AU_Q_NM (build_dbase) differs from the layer''s (max %.3e over %d q)', max(abs(qpre5(ok5) - QNM(ok5))), sum(ok5));
+    fprintf('build_sector_layer ROW DP5 C-DP5: pre-block AU_Q_NM = the layer''s to %.1e over %d quarters\n', max(abs(qpre5(ok5) - QNM(ok5))), sum(ok5));
+end
 tot = zeros(n, 1);
 fprintf('build_sector_layer: sector | finite quarters | add-factor first/last | its slope over the last 40 q (%%/q; ~0 means the LAW carries the sector''s trend)\n');
 for k = 1:size(S, 1)
