@@ -1,0 +1,38 @@
+== 1. calibrating on the backward model (T=200) ==
+  it          YUP         NADD |    Y_GAP(T)%   U_GAP(T)pp     I_GAP(T)    PI_GAP(T)     S_GAP(T)    H_GAP(T)%
+   0    +0.000000    +0.000000 |     +0.10017     -0.21296     +0.12166     -0.00004     -0.01602     +0.12398
+     MUP  +0.00000000 | AU_YHAT_NM_DEM(T) x100   +0.56812
+   1    -0.001002    -0.003194 |     +0.18697     -0.15744     +0.08929     -0.00004     -0.01286     +0.23247
+     MUP  +0.00974484 | AU_YHAT_NM_DEM(T) x100   +0.13464
+   2    -0.002871    -0.005556 |     +0.16848     -0.08302     +0.04591     -0.00004     -0.01098     +0.20937
+     MUP  +0.01205431 | AU_YHAT_NM_DEM(T) x100   +0.01455
+   3    -0.004556    -0.006801 |     +0.12156     -0.03023     +0.01515     -0.00004     -0.00973     +0.15072
+     MUP  +0.01230390 | AU_YHAT_NM_DEM(T) x100   -0.01972
+   4    -0.005772    -0.007255 |     +0.07521     -0.00072     -0.00205     -0.00004     -0.00895     +0.09280
+     MUP  +0.01196573 | AU_YHAT_NM_DEM(T) x100   -0.02583
+   -> TWIN_REBASE_YUP=-0.006967601762  TWIN_REBASE_NADD=-0.006390023585
+
+== 2. the no-shock path in R0 / MCE / HY on that baseline (T=200, R70's horizon) ==
+   no-shock gaps at Q100 | Q200. ⚠ RAW UNITS: Y_GAP / YHAT_NM_DEM / H_GAP are FRACTIONS (x100 = %), U_GAP is pp, S_GAP is %.
+  LRBASE | R0  | AU_Y_GAP         | pp   |    -0.000621 |    -0.000038
+  LRBASE | R0  | AU_YHAT_NM_DEM   | pp   |    +0.000616 |    +0.000005
+  LRBASE | R0  | AU_U_GAP         | pp   |    +0.027442 |    +0.001335
+  LRBASE | R0  | AU_H_GAP         | pp   |    -0.000797 |    -0.000060
+  LRBASE | R0  | AU_S_GAP         | %    |    +0.307119 |    -0.008422
+  LRBASE | MCE | AU_Y_GAP         | pp   |    -0.004588 |    -0.003091
+  LRBASE | MCE | AU_YHAT_NM_DEM   | pp   |    -0.001368 |    -0.001179
+  LRBASE | MCE | AU_U_GAP         | pp   |    -0.136483 |    -0.376573
+  LRBASE | MCE | AU_H_GAP         | pp   |    -0.005816 |    -0.003929
+  LRBASE | MCE | AU_S_GAP         | %    |    -0.105554 |    -0.049182
+  LRBASE | HY  | AU_Y_GAP         | pp   |    -0.000785 |    -0.000003
+  LRBASE | HY  | AU_YHAT_NM_DEM   | pp   |    -0.000018 |    -0.000100
+  LRBASE | HY  | AU_U_GAP         | pp   |    +0.031979 |    -0.001286
+  LRBASE | HY  | AU_H_GAP         | pp   |    -0.001007 |    -0.000047
+  LRBASE | HY  | AU_S_GAP         | %    |    +0.258262 |    -0.030266
+   productivity arm (eps_eff_bar) scored on the SAME baseline:
+     HY   pass 25  fail 0
+     R0   pass 25  fail 0
+     MCE  pass 25  fail 0
+     regime pass 1  fail 0
+
+(live LR report restored)

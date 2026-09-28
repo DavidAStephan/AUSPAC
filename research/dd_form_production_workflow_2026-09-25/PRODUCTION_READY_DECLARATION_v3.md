@@ -273,3 +273,9 @@ before the battery (PREREG_DP7). Dimensions: 483 endogenous (74 auxiliaries), 16
 
 **Still with the principal:** R139 (F-DH5a) — a bar question now, not a design one: C-Q1 read after the recalibration step for a row whose
 purpose is an income-level concept change (§1.-689).
+
+**Amendment 4, closing note (2026-09-29, register §1.-693/-694).** The principal delegated the last open call. The agent ruled R147 (read
+C-Q1 after the recalibration for income-level rows, bar unchanged) and re-ran R139 as DP2c: the recalibrated reading is +0.0413 % at Q1,
+eight times the bar — the re-weight changes the steady-state demand scalar (YUP −0.0102 → −0.0070), so it moves the launch point under
+either reading. **R147 is withdrawn, R139 is closed as not landable on this model, and F-DH5a stays a standing disclosure.** The record is
+unchanged: **L166A**. Nothing remains open in the ledger.
