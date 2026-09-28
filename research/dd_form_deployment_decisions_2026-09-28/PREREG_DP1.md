@@ -65,3 +65,10 @@ At DP7: re-pins; RDP-H (θ_h becomes an ESTIMATED row: the ROW DP1 comment says 
 ## Risks
 - R1 the eps_i u peak stays above the band's far edge (+0.246 vs +0.22): a disclosure, not a tune (bands are warnings).
 - R2 the lobe swaps above may be read by D3's lobe rule if the checker's class set includes them; they are not AGREE rows today.
+
+---
+## §5 OUTCOME (2026-09-28, after the chain): REVERTED on STOP P6 — register §1.-680
+P1–P5 PASS; **P6 mini: 2 new kill-class rows**, LR4/eps_pibar_perm/HY/AU_K (+0.0595 @T vs tol 0.05) and AU_KB_NM (+0.1235, MOVING).
+Both rows are SMALLER at T than on the record (+0.0784 / +0.1573, R75 CONVERGING there) but non-monotone, so R75's shape rule fails them.
+T = 400 diagnostic (not D0): +0.0038 / +0.0073 at Q400. Predictions were not reached (the chain stopped before any battery). The
+"≥ 0.9 lobe ratio" wording in the predictions section is [unverified] (verifier read (a)). The verdict question is the principal's.
