@@ -1354,3 +1354,10 @@ one fast battery at DH7.
 Battery L164A (DH1 + DH3 + DH4 + DH5, model 748c3d2e2144): NO KILL; D3 11 signs regained (13 standing); D2 18/23/17. The dd-form model is
 declared deployment-ready for R0 scenarios (Amendment 2 to PRODUCTION_READY_DECLARATION_v3.md) with the `dd_twin/scenario` tool and Check
 SCN. Open for the principal: θ_h's deciding specification, F-DH5a (mining slice), F-DH5b (oil-into-food), R137 (c), the fiscal Okun impact.
+
+## ADDENDUM A50 (2026-09-28) — THE FIVE DEPLOYMENT DECISIONS (register §1.-679; rulings R138–R142, the principal)
+`research/dd_form_deployment_decisions_2026-09-28/WORKFLOW_DEPLOYMENT_DECISIONS.md` implements the principal's rulings on the five items
+Amendment 2 routed up. Ledger rows, in order: **DP0** (setup), **DP1** (R138: θ_h = 0.323, S3 decides), **DP2** (R139: the mining
+deduction re-weighted to potential's mining elasticity), **DP3** (R140: au_food_omega = 0), **DP5** (R142: the employment host's
+short-run leg on market GVA growth, re-estimated), **DP4** (R141: the employment target's launch distance carried with a measured
+decay, mode 'D' in twin_baseline), **DP7** (battery L165A, hand acts, Amendment 3).

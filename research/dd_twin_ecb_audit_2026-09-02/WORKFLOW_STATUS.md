@@ -479,3 +479,14 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 | DH7.1 | the scoring battery | LANDED | L164A | §1.-676 | 2026-09-28 | NO KILL; D3 11 regained; D2 18/23/17 |
 | DH7.2 | hand acts, RDP §11 | RULED | — | §1.-677 | 2026-09-28 | re-pins, README, RDP dims, W re-freeze, TT, RDP-H, SEC, twin object; 26/26 |
 | DH7.3 | Amendment 2 to the declaration | RULED | — | §1.-678 | 2026-09-28 | DEPLOYMENT-READY FOR R0 SCENARIOS; E4 partly |
+
+## Phase DP — the five deployment decisions (2026-09-28; plan research/dd_form_deployment_decisions_2026-09-28/WORKFLOW_DEPLOYMENT_DECISIONS.md, SYNTHESIS A50)
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| DP0 | setup: ledger, register, record verified | RULED | — | §1.-679 | 2026-09-28 | the principal's rulings R138-R142 recorded |
+| DP1 | R138: theta_h = 0.323 (S3 decides), one literal in apply_live_n_target.m | OPEN | — | — | — | PREREG_DP1 |
+| DP2 | R139: mining deduction weight = phi_fo x potential's mining elasticity (Tier 0 measures it) | OPEN | — | — | — | PREREG_DP2; allow phi_fo_w_qn_m, au_consumption_tar_const |
+| DP3 | R140: au_food_omega = 0 | OPEN | — | — | — | PREREG_DP3 |
+| DP5 | R142: employment host short-run leg on market GVA growth, re-estimated (R89) | OPEN | — | — | — | PREREG_DP5; reverts if not identified |
+| DP4 | R141: employment target launch distance carried with measured decay (twin_baseline mode D) | OPEN | — | — | — | PREREG_DP4; no equation change |
+| DP7 | battery L165A, hand acts, disclosures, Amendment 3 | OPEN | — | — | — | one battery for the phase |
