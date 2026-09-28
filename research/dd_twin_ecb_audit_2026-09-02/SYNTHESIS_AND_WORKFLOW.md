@@ -1368,3 +1368,8 @@ The principal ruled "implement what you recommend" on DP1, DP2, DP4 and DP5 (Ame
 **DP1b** (R143: θ_h = 0.323 re-lands; the two HY LR4 capital rows join the slow-mode family), **DP2b** (R144: the mining re-weight re-lands
 with NL4-E2d's allowance), **DP4b** (R145: the launch-carry design chosen by a pre-fixed purpose rule, or (a) disclosed), **DP7b** (battery
 L166A, hand acts, Amendment 4). R146 ratifies DP5 and needs no row.
+
+
+## ADDENDUM A52 (2026-09-29) — R147 (register §1.-693)
+The principal delegated the one open call of §1.-692; R147 reads C-Q1 after the recalibration for income-level concept rows. Ledger row:
+**DP2c** (R139 re-run under R147; if it lands, battery L167A and Amendment 5 follow in the same row).

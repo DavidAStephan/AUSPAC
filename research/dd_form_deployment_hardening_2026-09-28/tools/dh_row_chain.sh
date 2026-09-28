@@ -34,16 +34,25 @@ if (( FROM <= 3 )); then
 echo "== 3 C-PV (base joint)"
 python3 $TOOLS/dh_cpv.py compare $EV/pre ${=CPV_ALLOW:-} || stop "P3 C-PV"
 fi
-if (( FROM <= 4 )); then
+cq1() {
 echo "== 4 C-Q1 (calibration held: the row's own no-shock effect)"
 NL_SNAP=compare NL_TAG=$TAG NL_REF=${TAG}pre $M -batch "addpath('$DYN'); dynare_config; cd dd_twin/model; addpath('$NL'); nl_baseline_snap" > $EV/cq1.log 2>&1
 cp $NL/nl_snap_${TAG}_vs_${TAG}pre.txt $EV/ 2>/dev/null; cat $EV/nl_snap_${TAG}_vs_${TAG}pre.txt
 q1=$(awk '/AU_YER /{print $4}' $EV/nl_snap_${TAG}_vs_${TAG}pre.txt); python3 -c "import sys; sys.exit(0 if abs(float('$q1'))<=0.005 else 1)" || stop "P5 C-Q1 |dYER Q1| = $q1 %"
-fi
-if (( FROM <= 5 )); then
+}
+recal() {
 echo "== 5 recalibration + Check RC"
 zsh dd_twin/run_unconditional.sh 200 > $EV/unconditional.log 2>&1; grep -E "TWIN_REBASE_YUP|LRBASE \| R0  \| AU_(Y|U)_GAP" $EV/unconditional.log
 python3 dd_twin/aux/check_rebase_calibration.py | tail -1; python3 dd_twin/aux/check_rebase_calibration.py >/dev/null || stop "P4 Check RC"
+}
+# ⚖ R147 (register §1.-693): CQ1_AFTER_RECAL=1 scores C-Q1 on the RECALIBRATED no-shock path (step 5 before step 4), bar unchanged;
+# for a row whose purpose is an income-LEVEL concept change. Default order unchanged.
+if [[ "${CQ1_AFTER_RECAL:-0}" == 1 ]]; then
+  if (( FROM <= 5 )); then recal; fi
+  if (( FROM <= 5 )); then echo '   (R147: C-Q1 read AFTER the recalibration)'; cq1; fi
+else
+  if (( FROM <= 4 )); then cq1; fi
+  if (( FROM <= 5 )); then recal; fi
 fi
 if (( FROM <= 6 )); then
 echo "== 6 mini"
