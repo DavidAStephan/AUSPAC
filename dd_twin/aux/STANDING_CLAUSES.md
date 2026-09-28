@@ -635,3 +635,17 @@ residual carry are recorded in register §1.-579; none changes a scoring rule, s
 - Implemented in `check_lr_neutrality.py` (`R96_ARMS`, `R96_OBJS`, `R96_CAP`); self-tests S18/S19/S20; control: the archived
   L137A (F1) and L138A (L1) reports score their 7 and 1 killing rows as R96 disclosures and nothing else changes.
 - ⛔ Not changed: LR1, LR2, LR4; the LR3 tolerance; R70's horizon; R75's CONVERGING test; D1–D5.
+
+
+# v24 — 2026-09-28, R143: TWO LR4 ROWS JOIN THE SLOW-MODE FAMILY (register §1.-687) — THE PRINCIPAL'S RULING ("for DP1, 2, 4 and 5, implement what you recommend", on the recommendation of §1.-680)
+(v23 is R99, the no-worse-than-record cap, register §1.-614; it is implemented in `check_lr_neutrality.py` and cited there.)
+
+## R143 — LR4/eps_pibar_perm/HY/{AU_K, AU_KB_NM} are family rows
+- Ground: row DP1 (§1.-680) measured both at θ_h 0.323 as the same slow business-capital mode as R96's family: smaller at T than the
+  record (+0.0595 / +0.1235 vs +0.0784 / +0.1573) but non-monotone, and settled at T = 400 (+0.0038 / +0.0073).
+- EXACTLY these two rows (wall LR4, arm eps_pibar_perm, regime HY) inherit R96's treatment and caps (3 × tol; R99's no-worse-than-record
+  via LR_REF): a new failure within the cap is DISCLOSED and pinned OPEN (owner Phase N3, R143), not a D0 kill.
+- Implemented in `check_lr_neutrality.py` (`R143_ROWS`, `R143_OWNER`); self-tests S23 (the ruled row → OPEN), S24 (same object, another
+  regime → KILL), S25 (another HY object → KILL); control: DP1's archived mini scores its two killing rows as family disclosures and
+  nothing else changes; the L165A record's D0 is unchanged.
+- ⛔ Not changed: every other LR4 row, LR1, LR2, LR3's family, the tolerances, R70's horizon, R75's CONVERGING test, D1–D5.

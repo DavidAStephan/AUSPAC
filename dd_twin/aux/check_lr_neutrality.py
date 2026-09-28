@@ -80,8 +80,16 @@ R96_OWNER = 'Phase N2 (R96 slow-mode family, register §1.-591)'
 # at T (their path turned non-monotone); R99 is the no-worse rule that case needed. Without LR_REF lines R99 is inert (R96 exactly).
 
 
+# ⚖ R143 (THE PRINCIPAL, 2026-09-28, register §1.-687: "for DP1 ... implement what you recommend", the recommendation of §1.-680): the
+# permanent inflation-target arm's HY business-capital rows are the SAME slow capital mode (DP1's T = 400 read: AU_K +0.0038, AU_KB_NM
+# +0.0073 at Q400 on θ_h 0.323), so EXACTLY these two LR4 rows join the family and inherit its caps (3x tol, R99 no-worse-than-record).
+# ⛔ Nothing else in LR4 changes: every other LR4 row -- other objects, other regimes, other arms -- still KILLS on a new failure.
+R143_ROWS = {('LR4', 'eps_pibar_perm', 'HY', 'AU_K'), ('LR4', 'eps_pibar_perm', 'HY', 'AU_KB_NM')}
+R143_OWNER = 'Phase N3 (R143 slow capital mode, register §1.-687)'
+
+
 def r96_family(key):
-    return key[0] == 'LR3' and key[1] in R96_ARMS and key[3] in R96_OBJS
+    return (key[0] == 'LR3' and key[1] in R96_ARMS and key[3] in R96_OBJS) or tuple(key) in R143_ROWS
 
 
 def _num(s):
@@ -345,7 +353,7 @@ def write_pin(path, fails, walls, report_rows, old, horizon=None):
            'HORIZON | T=%s' % ('?' if horizon is None else horizon),
            'ROWS | %d' % walls]
     for k in sorted(fails):
-        out.append('LR_OPEN | %s | %s' % (' | '.join(k), old.get(k, R96_OWNER if r96_family(k) else OWNER.get(k[0], 'unowned'))))
+        out.append('LR_OPEN | %s | %s' % (' | '.join(k), old.get(k, R143_OWNER if tuple(k) in R143_ROWS else R96_OWNER if r96_family(k) else OWNER.get(k[0], 'unowned'))))
     for k in sorted(fails):
         if k in report_rows:
             out.append('LR_VAL | %s | %.6f' % (' | '.join(k), report_rows[k]['devT']))
@@ -437,6 +445,13 @@ def selftest():
     case('S19 R96: a new family row BEYOND 3x tol still KILLS', _syn(f2), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR3/eps_pibar_au/MCE/AU_IG')
     f3 = [('LR3', 'eps_s', 'MCE', 'AU_IG', 0.0, 0.01, -0.0318, -0.0290, -0.0165, 'FAIL')]
     case('S20 R96: the same row on an arm OUTSIDE the family still KILLS', _syn(f3), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR3/eps_s/MCE/AU_IG')
+    # ⚖ R143 (§1.-687): the two ruled LR4 rows are family rows; a neighbouring LR4 row (another regime or object) still KILLS.
+    f4 = [('LR4', 'eps_pibar_perm', 'HY', 'AU_KB_NM', 0.0, 0.05, 0.2027, 0.2127, 0.1235, 'FAIL')]
+    case('S23 R143: a new LR4/eps_pibar_perm/HY/AU_KB_NM failure within 3x tol -> OPEN, disclosed, NO kill', _syn(f4), 'ROWS | 1\n', 'OPEN', False, 'R96 FAMILY')
+    f5 = [('LR4', 'eps_pibar_perm', 'MCE', 'AU_KB_NM', 0.0, 0.05, 0.2027, 0.2127, 0.1235, 'FAIL')]
+    case('S24 R143: the same object in ANOTHER regime still KILLS', _syn(f5), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR4/eps_pibar_perm/MCE/AU_KB_NM')
+    f6 = [('LR4', 'eps_pibar_perm', 'HY', 'AU_YER', 0.0, 0.05, 0.2027, 0.2127, 0.1235, 'FAIL')]
+    case('S25 R143: another LR4 object in HY still KILLS', _syn(f6), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR4/eps_pibar_perm/HY/AU_YER')
     # ⚖ R99: beyond 3x tol, but no worse than the record's LR_REF -> disclosed; worse than it -> still a kill.
     case('S21 R99: beyond 3x tol but NO WORSE than the record -> OPEN, no kill', _syn(f2), 'ROWS | 1\nLR_REF | LR3 | eps_pibar_au | MCE | AU_IG | -0.050000\n', 'OPEN', False, 'R99')
     case('S22 R99: beyond 3x tol and WORSE than the record -> KILL', _syn(f2), 'ROWS | 1\nLR_REF | LR3 | eps_pibar_au | MCE | AU_IG | -0.040000\n', 'FAIL', True, 'NEW FAILURE LR3/eps_pibar_au/MCE/AU_IG')

@@ -1361,3 +1361,10 @@ Amendment 2 routed up. Ledger rows, in order: **DP0** (setup), **DP1** (R138: θ
 deduction re-weighted to potential's mining elasticity), **DP3** (R140: au_food_omega = 0), **DP5** (R142: the employment host's
 short-run leg on market GVA growth, re-estimated), **DP4** (R141: the employment target's launch distance carried with a measured
 decay, mode 'D' in twin_baseline), **DP7** (battery L165A, hand acts, Amendment 3).
+
+
+## ADDENDUM A51 (2026-09-28) — THE FOUR RETURNED ITEMS (register §1.-687; rulings R143–R146, the principal)
+The principal ruled "implement what you recommend" on DP1, DP2, DP4 and DP5 (Amendment 3's returned list). Ledger rows, in order:
+**DP1b** (R143: θ_h = 0.323 re-lands; the two HY LR4 capital rows join the slow-mode family), **DP2b** (R144: the mining re-weight re-lands
+with NL4-E2d's allowance), **DP4b** (R145: the launch-carry design chosen by a pre-fixed purpose rule, or (a) disclosed), **DP7b** (battery
+L166A, hand acts, Amendment 4). R146 ratifies DP5 and needs no row.
