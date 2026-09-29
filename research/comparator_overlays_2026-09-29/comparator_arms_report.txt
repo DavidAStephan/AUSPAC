@@ -1,0 +1,378 @@
+comparator_arms_probe | 2026-09-29 09:37:53 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+32 arms
+R0  mon_100bp                        endo           policy pp_ann Q1 +1.000 Q4 +0.848 Q16 +0.271 Q17 +0.251 Q20 +0.221
+R0  mon_m100bp                       endo           policy pp_ann Q1 -1.000 Q4 -0.848 Q16 -0.269 Q17 -0.249 Q20 -0.220
+R0  mon_100bp_ant20                  endo           policy pp_ann Q1 +0.000 Q4 +0.000 Q16 +0.000 Q17 +0.000 Q20 +1.000
+R0  wdr_1pct_permanent               endo           WDR % Q1 +1.000 Q8 +1.000 Q20 +1.000; X_NR % Q1 -0.001
+R0  tp_100bp_rho06                   endo           10y pp_ann Q1 +1.000 Q4 +0.216 Q16 +0.001
+  NORM costpush_025_endo: scale 0.00245902 realised 0.249993 target 0.25
+R0  costpush_025_endo                endo           PQ_NM level % Q1 +0.250 Q4 +0.145
+R0  fx_10pct_8q_ruleoff              rulefix        RER apprec % Q1 +10.489 Q8 +10.447 Q9 +9.213 Q16 +3.037
+R0  mon_100bp_fxfix                  fxfix          policy pp_ann Q1 +1.000 Q4 +0.853 Q16 +0.307 Q17 +0.284 Q20 +0.238
+R0  fisc_1pct_sustained_fxfix        fxfix          G % Q1 +4.372 Q8 +4.373 Q20 +4.365 Q40 +4.332 (target +4.372 at Q1)
+R0  fisc_1pct_ant20_fxfix            fxfix          G % Q1 +0.000 Q8 +0.000 Q20 +4.372 Q40 +4.364 (target +4.372 at Q1)
+R0  wdr_ar09_1pctgdp_fxfix           fxfix          WDR % Q1 +9.024 Q8 +4.316 Q20 +1.219; X_NR % Q1 +0.000
+R0  oil_10pct_sustained_fxfix        fxfix          fuel USD lvl Q1 +10.00 Q8 +10.00 Q20 +10.00
+R0  oil_10pct_ant20_fxfix            fxfix          fuel USD lvl Q1 +0.00 Q8 +0.00 Q20 +10.00
+R0  prod_1pct_sustained_fxfix        fxfix          EFF % Q1 +1.000 Q20 +1.000 Q40 +1.000; YSTAR Q1 +0.666
+R0  prod_1pct_ant20_fxfix            fxfix          EFF % Q1 +0.000 Q20 +1.000 Q40 +1.000; YSTAR Q1 +0.000
+R0  cons_1pctgdp_fxfix               fxfix          C % Q1 +1.977 (x share = +1.010 % GDP)
+R0  inv_1pctgdp_fxfix                fxfix          IB_NM % Q1 +8.213 (x share = +1.000 % GDP)
+R0  mon_100bp_16q_ruleoff            rulefix_fxfix  policy pp_ann Q1 +1.000 Q4 +1.000 Q16 +1.000 Q17 +0.000 Q20 +0.000
+R0  fisc_1pct_rho09_ruleoff          rulefix_fxfix  G % Q1 +4.372 Q8 +2.092 Q20 +0.588 Q40 +0.064 (target +4.372 at Q1)
+R0  fisc_1pct_16q_ruleoff            rulefix_fxfix  G % Q1 +4.372 Q8 +4.373 Q20 -0.003 Q40 -0.012 (target +4.372 at Q1)
+R0  wdr_1pct_rho09_ruleoff           rulefix_fxfix  WDR % Q1 +1.000 Q8 +0.478 Q20 +0.135; X_NR % Q1 +0.000
+R0  wdr_1pct_16q_ruleoff             rulefix_fxfix  WDR % Q1 +1.000 Q8 +1.000 Q20 +0.000; X_NR % Q1 +0.000
+R0  fx_10pct_16q_ruleoff_fxfix       rulefix_fxfix  RER apprec % Q1 +10.000 Q8 +2.250 Q9 +2.250 Q16 +2.250
+R0  oil_10pct_8q_ruleoff             rulefix_fxfix  fuel USD lvl Q1 +10.00 Q8 +10.00 Q20 +2.82
+R0  tp_100bp_rho091_ruleoff          rulefix_fxfix  10y pp_ann Q1 +1.000 Q4 +0.754 Q16 +0.243
+R0  tp_100bp_16q_ruleoff             rulefix_fxfix  10y pp_ann Q1 +1.000 Q4 +1.000 Q16 +1.000
+R0  prod_1pct_phased_ruleoff         rulefix_fxfix  EFF % Q1 +0.140 Q20 +0.951 Q40 +0.998; YSTAR Q1 +0.093
+  NORM costpush_1pct_ruleoff: scale 0.00984273 realised 1 target 1
+R0  costpush_1pct_ruleoff            rulefix_fxfix  PQ_NM level % Q1 +1.000 Q4 +0.552
+
+
+===== comparator_arms_report_r0fix.txt =====
+comparator_arms_probe | 2026-09-29 09:47:50 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+1 arms; regimes R0
+R0  fx_10pct_16q_ruleoff_fxfix       rulefix_fxfix  RER apprec % Q1 +10.000 Q8 +10.000 Q9 +10.000 Q16 +10.000
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_ENDO1.txt =====
+comparator_arms_probe | 2026-09-29 09:48:25 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes MCE
+
+
+===== comparator_arms_report_r0fix.txt =====
+comparator_arms_probe | 2026-09-29 09:47:50 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+1 arms; regimes R0
+R0  fx_10pct_16q_ruleoff_fxfix       rulefix_fxfix  RER apprec % Q1 +10.000 Q8 +10.000 Q9 +10.000 Q16 +10.000
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_ENDO1.txt =====
+comparator_arms_probe | 2026-09-29 09:48:25 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes MCE
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [endo]: ok=1 relres 1.095e-14 : true
+MCE mon_100bp                        endo           relres 1.38e-14  policy pp_ann Q1 +1.000 Q4 +0.832 Q16 +0.377 Q17 +0.360 Q20 +0.321
+MCE mon_m100bp                       endo           relres 5.11e-14  policy pp_ann Q1 -1.000 Q4 -0.832 Q16 -0.376 Q17 -0.360 Q20 -0.320
+MCE mon_100bp_ant20                  endo           relres 1.49e-14  policy pp_ann Q1 +0.000 Q4 -0.012 Q16 -0.094 Q17 -0.098 Q20 +0.892
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_RF1.txt =====
+comparator_arms_probe | 2026-09-29 09:54:42 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes MCE
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [rulefix]: ok=1 relres 2.235e-14 : true
+MCE fx_10pct_8q_ruleoff              rulefix        relres 3.92e-14  RER apprec % Q1 +10.494 Q8 +10.373 Q9 +9.103 Q16 +2.993
+PF  no-shock [rulefix_fxfix]: ok=1 relres 1.549e-14 : true
+MCE mon_100bp_16q_ruleoff            rulefix_fxfix  relres 1.30e-14  policy pp_ann Q1 +1.000 Q4 +1.000 Q16 +1.000 Q17 +0.000 Q20 +0.000
+MCE fisc_1pct_16q_ruleoff            rulefix_fxfix  relres 9.76e-15  G % Q1 +4.372 Q8 +4.373 Q20 +0.002 Q40 -0.008 (target +4.372 at Q1)
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_FX1.txt =====
+comparator_arms_probe | 2026-09-29 09:59:39 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes MCE
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [fxfix]: ok=1 relres 1.480e-14 : true
+MCE mon_100bp_fxfix                  fxfix          relres 1.39e-14  policy pp_ann Q1 +1.000 Q4 +0.845 Q16 +0.402 Q17 +0.381 Q20 +0.328
+MCE fisc_1pct_sustained_fxfix        fxfix          relres 8.63e-15  G % Q1 +4.372 Q8 +4.372 Q20 +4.351 Q40 +4.273 (target +4.372 at Q1)
+MCE fisc_1pct_ant20_fxfix            fxfix          relres 2.06e-14  G % Q1 +0.000 Q8 -0.001 Q20 +4.358 Q40 +4.307 (target +4.372 at Q1)
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_RFX1.txt =====
+comparator_arms_probe | 2026-09-29 10:08:38 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes MCE
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [rulefix_fxfix]: ok=1 relres 1.549e-14 : true
+MCE fisc_1pct_rho09_ruleoff          rulefix_fxfix  relres 2.12e-14  G % Q1 +4.372 Q8 +2.092 Q20 +0.591 Q40 +0.067 (target +4.372 at Q1)
+MCE wdr_1pct_rho09_ruleoff           rulefix_fxfix  relres 2.63e-14  WDR % Q1 NaN Q8 NaN Q20 NaN; X_NR % Q1 +0.000
+MCE wdr_1pct_16q_ruleoff             rulefix_fxfix  relres 1.09e-14  WDR % Q1 NaN Q8 NaN Q20 NaN; X_NR % Q1 -0.000
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_RFX2.txt =====
+comparator_arms_probe | 2026-09-29 10:11:29 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes MCE
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [rulefix_fxfix]: ok=1 relres 1.549e-14 : true
+MCE fx_10pct_16q_ruleoff_fxfix       rulefix_fxfix  relres 3.24e-14  RER apprec % Q1 +10.000 Q8 +10.000 Q9 +10.000 Q16 +10.000
+MCE oil_10pct_8q_ruleoff             rulefix_fxfix  relres 2.10e-14  fuel USD lvl Q1 +10.00 Q8 +10.00 Q20 +2.82
+MCE tp_100bp_rho091_ruleoff          rulefix_fxfix  relres 2.42e-14  10y pp_ann Q1 +1.000 Q4 +0.754 Q16 +0.243
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_RFX3.txt =====
+comparator_arms_probe | 2026-09-29 10:14:18 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes MCE
+  NORM costpush_1pct_ruleoff: scale 0.00984273 realised 1 target 1
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [rulefix_fxfix]: ok=1 relres 1.549e-14 : true
+MCE tp_100bp_16q_ruleoff             rulefix_fxfix  relres 8.81e-15  10y pp_ann Q1 +1.000 Q4 +1.000 Q16 +1.000
+MCE prod_1pct_phased_ruleoff         rulefix_fxfix  relres 1.51e-14  EFF % Q1 NaN Q20 NaN Q40 NaN; YSTAR Q1 +0.094
+MCE costpush_1pct_ruleoff            rulefix_fxfix  relres 2.15e-14  PQ_NM level % Q1 +1.006 Q4 +0.544
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_FG.txt =====
+comparator_arms_probe | 2026-09-29 10:17:18 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+4 arms; regimes MCE
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [rulefix_fxfix]: ok=1 relres 1.549e-14 : true
+MCE fg_25bp_1q                       rulefix_fxfix  relres 1.19e-14  policy pp_ann Q1 -0.250 Q4 -0.195 Q16 -0.072 Q17 -0.066 Q20 -0.051
+MCE fg_25bp_2q                       rulefix_fxfix  relres 1.32e-14  policy pp_ann Q1 -0.250 Q4 -0.212 Q16 -0.078 Q17 -0.072 Q20 -0.056
+MCE fg_25bp_4q                       rulefix_fxfix  relres 1.05e-14  policy pp_ann Q1 -0.250 Q4 -0.250 Q16 -0.092 Q17 -0.085 Q20 -0.066
+MCE fg_25bp_8q                       rulefix_fxfix  relres 1.47e-14  policy pp_ann Q1 -0.250 Q4 -0.250 Q16 -0.128 Q17 -0.118 Q20 -0.092
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_ENDO2.txt =====
+comparator_arms_probe | 2026-09-29 10:26:35 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes MCE
+  NORM costpush_025_endo: scale 0.00245902 realised 0.249993 target 0.25
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [endo]: ok=1 relres 1.095e-14 : true
+MCE wdr_1pct_permanent               endo           relres 2.04e-14  WDR % Q1 NaN Q8 NaN Q20 NaN; X_NR % Q1 -0.001
+MCE tp_100bp_rho06                   endo           relres 1.24e-14  10y pp_ann Q1 +0.995 Q4 +0.211 Q16 +0.003
+MCE costpush_025_endo                endo           relres 1.94e-14  PQ_NM level % Q1 +0.251 Q4 +0.142
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_FX2.txt =====
+comparator_arms_probe | 2026-09-29 10:31:21 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes MCE
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [fxfix]: ok=1 relres 1.480e-14 : true
+MCE wdr_ar09_1pctgdp_fxfix           fxfix          relres 2.53e-14  WDR % Q1 NaN Q8 NaN Q20 NaN; X_NR % Q1 +0.000
+MCE oil_10pct_sustained_fxfix        fxfix          relres 1.33e-14  fuel USD lvl Q1 +10.00 Q8 +10.00 Q20 +10.00
+MCE oil_10pct_ant20_fxfix            fxfix          relres 1.20e-14  fuel USD lvl Q1 +0.00 Q8 +0.00 Q20 +10.00
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_mce_FX3.txt =====
+comparator_arms_probe | 2026-09-29 10:34:43 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+4 arms; regimes MCE
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [fxfix]: ok=1 relres 1.480e-14 : true
+MCE prod_1pct_sustained_fxfix        fxfix          relres 1.78e-14  EFF % Q1 NaN Q20 NaN Q40 NaN; YSTAR Q1 +0.666
+MCE prod_1pct_ant20_fxfix            fxfix          relres 3.06e-14  EFF % Q1 NaN Q20 NaN Q40 NaN; YSTAR Q1 +0.000
+MCE cons_1pctgdp_fxfix               fxfix          relres 1.14e-14  C % Q1 +1.990 (x share = +1.017 % GDP)
+MCE inv_1pctgdp_fxfix                fxfix          relres 2.55e-14  IB_NM % Q1 +8.199 (x share = +0.998 % GDP)
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_hy_ENDO1.txt =====
+comparator_arms_probe | 2026-09-29 10:37:53 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes HY
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [endo]: ok=1 relres 6.495e-14 : true
+HY  mon_100bp                        endo           relres 6.00e-14  policy pp_ann Q1 +1.000 Q4 +0.840 Q16 +0.219 Q17 +0.200 Q20 +0.176
+HY  mon_m100bp                       endo           relres 6.42e-14  policy pp_ann Q1 -1.000 Q4 -0.840 Q16 -0.216 Q17 -0.197 Q20 -0.174
+HY  mon_100bp_ant20                  endo           relres 6.37e-14  policy pp_ann Q1 +0.000 Q4 -0.002 Q16 -0.104 Q17 -0.112 Q20 +0.871
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_hy_ENDO2.txt =====
+comparator_arms_probe | 2026-09-29 10:41:30 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes HY
+  NORM costpush_025_endo: scale 0.00245902 realised 0.249993 target 0.25
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [endo]: ok=1 relres 6.495e-14 : true
+HY  wdr_1pct_permanent               endo           relres 9.82e-14  WDR % Q1 NaN Q8 NaN Q20 NaN; X_NR % Q1 -0.001
+HY  tp_100bp_rho06                   endo           relres 6.11e-14  10y pp_ann Q1 +0.987 Q4 +0.203 Q16 +0.003
+HY  costpush_025_endo                endo           relres 7.41e-14  PQ_NM level % Q1 +0.250 Q4 +0.144
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_hy_RF1.txt =====
+comparator_arms_probe | 2026-09-29 10:45:17 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes HY
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [rulefix]: ok=1 relres 5.814e-14 : true
+HY  fx_10pct_8q_ruleoff              rulefix        relres 4.97e-14  RER apprec % Q1 +10.489 Q8 +10.453 Q9 +9.216 Q16 +3.009
+HY  no-shock [rulefix_fxfix]: ok=1 relres 5.047e-14 : true
+HY  mon_100bp_16q_ruleoff            rulefix_fxfix  relres 4.79e-14  policy pp_ann Q1 +1.000 Q4 +1.000 Q16 +1.000 Q17 +0.000 Q20 +0.000
+HY  fisc_1pct_16q_ruleoff            rulefix_fxfix  relres 4.97e-14  G % Q1 +4.372 Q8 +4.373 Q20 -0.003 Q40 -0.012 (target +4.372 at Q1)
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_hy_FX1.txt =====
+comparator_arms_probe | 2026-09-29 10:47:53 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes HY
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [fxfix]: ok=1 relres 6.038e-14 : true
+HY  mon_100bp_fxfix                  fxfix          relres 7.62e-14  policy pp_ann Q1 +1.000 Q4 +0.851 Q16 +0.263 Q17 +0.239 Q20 +0.195
+HY  fisc_1pct_sustained_fxfix        fxfix          relres 6.36e-14  G % Q1 +4.372 Q8 +4.372 Q20 +4.339 Q40 +4.223 (target +4.372 at Q1)
+HY  fisc_1pct_ant20_fxfix            fxfix          relres 3.24e-14  G % Q1 +0.000 Q8 -0.000 Q20 +4.359 Q40 +4.293 (target +4.372 at Q1)
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_hy_FX2.txt =====
+comparator_arms_probe | 2026-09-29 10:51:31 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes HY
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [fxfix]: ok=1 relres 6.038e-14 : true
+HY  wdr_ar09_1pctgdp_fxfix           fxfix          relres 9.01e-14  WDR % Q1 NaN Q8 NaN Q20 NaN; X_NR % Q1 +0.000
+HY  oil_10pct_sustained_fxfix        fxfix          relres 4.85e-14  fuel USD lvl Q1 +10.00 Q8 +10.00 Q20 +10.00
+HY  oil_10pct_ant20_fxfix            fxfix          relres 5.08e-14  fuel USD lvl Q1 +0.00 Q8 +0.00 Q20 +10.00
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_hy_FX3.txt =====
+comparator_arms_probe | 2026-09-29 10:55:40 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+4 arms; regimes HY
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [fxfix]: ok=1 relres 6.038e-14 : true
+HY  prod_1pct_sustained_fxfix        fxfix          relres 7.50e-14  EFF % Q1 NaN Q20 NaN Q40 NaN; YSTAR Q1 +0.666
+HY  prod_1pct_ant20_fxfix            fxfix          relres 7.08e-14  EFF % Q1 NaN Q20 NaN Q40 NaN; YSTAR Q1 -0.000
+HY  cons_1pctgdp_fxfix               fxfix          relres 6.02e-14  C % Q1 +1.978 (x share = +1.010 % GDP)
+HY  inv_1pctgdp_fxfix                fxfix          relres 7.67e-14  IB_NM % Q1 +8.213 (x share = +1.000 % GDP)
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_hy_RFX1.txt =====
+comparator_arms_probe | 2026-09-29 11:00:05 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes HY
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [rulefix_fxfix]: ok=1 relres 5.047e-14 : true
+HY  fisc_1pct_rho09_ruleoff          rulefix_fxfix  relres 4.33e-14  G % Q1 +4.372 Q8 +2.092 Q20 +0.588 Q40 +0.064 (target +4.372 at Q1)
+HY  wdr_1pct_rho09_ruleoff           rulefix_fxfix  relres 5.04e-14  WDR % Q1 NaN Q8 NaN Q20 NaN; X_NR % Q1 +0.000
+HY  wdr_1pct_16q_ruleoff             rulefix_fxfix  relres 5.17e-14  WDR % Q1 NaN Q8 NaN Q20 NaN; X_NR % Q1 +0.000
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_hy_RFX2.txt =====
+comparator_arms_probe | 2026-09-29 11:02:35 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes HY
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [rulefix_fxfix]: ok=1 relres 5.047e-14 : true
+HY  fx_10pct_16q_ruleoff_fxfix       rulefix_fxfix  relres 3.77e-14  RER apprec % Q1 +10.000 Q8 +10.000 Q9 +10.000 Q16 +10.000
+HY  oil_10pct_8q_ruleoff             rulefix_fxfix  relres 5.19e-14  fuel USD lvl Q1 +10.00 Q8 +10.00 Q20 +2.82
+HY  tp_100bp_rho091_ruleoff          rulefix_fxfix  relres 4.20e-14  10y pp_ann Q1 +1.000 Q4 +0.754 Q16 +0.243
+
+COMPARATOR ARMS PROBE: DONE
+
+
+===== comparator_arms_report_hy_RFX3.txt =====
+comparator_arms_probe | 2026-09-29 11:04:52 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5110 IB_NM 0.1218 X_NR 0.1108
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes HY
+  NORM costpush_1pct_ruleoff: scale 0.00984273 realised 1 target 1
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [rulefix_fxfix]: ok=1 relres 5.047e-14 : true
+HY  tp_100bp_16q_ruleoff             rulefix_fxfix  relres 5.15e-14  10y pp_ann Q1 +1.000 Q4 +1.000 Q16 +1.000
+HY  prod_1pct_phased_ruleoff         rulefix_fxfix  relres 3.59e-14  EFF % Q1 NaN Q20 NaN Q40 NaN; YSTAR Q1 +0.093
+HY  costpush_1pct_ruleoff            rulefix_fxfix  relres 4.89e-14  PQ_NM level % Q1 +1.000 Q4 +0.552
+
+COMPARATOR ARMS PROBE: DONE

@@ -1,0 +1,51 @@
+# Overlay index
+
+One PNG per paper figure and shock. Paper lines solid (digitised from the PDF), twin lines dashed (R0 black, HY red, MCE blue). Panels are the variables both sides carry, in the paper's unit.
+
+- `ECB_REBASE_Fig_2_p.34_monetary.png` -- ECB-REBASE Fig 2 p.34, monetary; arms mon_100bp; panels 10; paper-only variables not drawn: other_nfc_cost_of_financing, other_nominal_financial_wealth, other_nominal_wage_growth, other_stock_price, trade_balance
+- `ECB_REBASE_Fig_3_p.35_monetary.png` -- ECB-REBASE Fig 3 p.35, monetary; arms mon_100bp; panels 10; paper-only variables not drawn: other_nfc_cost_of_financing, other_nominal_financial_wealth, other_nominal_total_wealth, other_nominal_wage_growth, other_permanent_labour_income
+- `ECB_REBASE_Fig_1_p.21_monetary.png` -- ECB-REBASE Fig 1 p.21, monetary; arms mon_100bp; panels 1
+- `ECB_BASE_Fig_D.3_p.111_monetary.png` -- ECB-BASE Fig D.3 p.111, monetary; arms mon_100bp; panels 12
+- `FR_BDF_2026_Fig_4.1.1_p.97_monetary.png` -- FR-BDF-2026 Fig 4.1.1 p.97, monetary; arms mon_100bp; panels 12
+- `FR_BDF_2026_Fig_5.1.1_p.107_monetary.png` -- FR-BDF-2026 Fig 5.1.1 p.107, monetary; arms mon_100bp; panels 12
+- `FR_BDF_2019_Fig_5.2.1_p.109_monetary.png` -- FR-BDF-2019 Fig 5.2.1 p.109, monetary; arms mon_100bp; panels 15
+- `ECB_REBASE_Fig_4_p.36_monetary.png` -- ECB-REBASE Fig 4 p.36, monetary; arms mon_100bp_fxfix; panels 10; paper-only variables not drawn: other_nfc_cost_of_financing, other_nominal_financial_wealth, other_nominal_total_wealth, other_nominal_wage_growth, other_permanent_labour_income
+- `FR_BDF_2026_Fig_C.4_p.130_monetary.png` -- FR-BDF-2026 Fig C.4 p.130, monetary; arms mon_100bp_fxfix; panels 12; paper-only variables not drawn: other_long_rate_5y
+- `FR_BDF_2019_Fig_6.2.1_p.121_monetary.png` -- FR-BDF-2019 Fig 6.2.1 p.121, monetary; arms mon_m100bp; panels 1
+- `FR_BDF_2019_Fig_6.2.2_p.122_monetary.png` -- FR-BDF-2019 Fig 6.2.2 p.122, monetary; arms mon_m100bp; panels 2
+- `FR_BDF_2019_Fig_6.2.3_p.123_monetary.png` -- FR-BDF-2019 Fig 6.2.3 p.123, monetary; arms mon_m100bp; panels 3; paper-only variables not drawn: other_consumption_target, other_expected_real_disposable_income, other_expected_unemployment_gap_pv
+- `FR_BDF_2019_Fig_6.2.5_p.126_monetary.png` -- FR-BDF-2019 Fig 6.2.5 p.126, monetary; arms mon_m100bp; panels 3; paper-only variables not drawn: other_expected_real_disposable_income, other_hh_lending_rate, other_wacc
+- `FR_BDF_2019_Fig_A.2_p.142_monetary.png` -- FR-BDF-2019 Fig A.2 p.142, monetary; arms mon_m100bp; panels 4
+- `ECB_MC_Fig_9_p.64_monetary.png` -- ECB-MC Fig 9 p.64, monetary; arms mon_100bp_16q_ruleoff; panels 8; paper-only variables not drawn: other_consumption_deflator_level, other_export_deflator_level, other_gdp_deflator_level, other_import_deflator_level
+- `ECB_REBASE_Fig_5_p.37_monetary.png` -- ECB-REBASE Fig 5 p.37, monetary; arms mon_100bp_ant20; panels 10; paper-only variables not drawn: other_nfc_cost_of_financing, other_nominal_financial_wealth, other_nominal_total_wealth, other_nominal_wage_growth, other_permanent_labour_income
+- `FR_BDF_2019_Fig_6.3.1_p.128_other_forward_guidance.png` -- FR-BDF-2019 Fig 6.3.1 p.128, other_forward_guidance; arms fg_25bp_1q,fg_25bp_2q,fg_25bp_4q,fg_25bp_8q; panels 1
+- `ECB_REBASE_Fig_12_p.44_gov_spending.png` -- ECB-REBASE Fig 12 p.44, gov_spending; arms fisc_1pct_sustained_fxfix; panels 11; paper-only variables not drawn: other_nfc_cost_of_financing, other_nominal_financial_wealth, other_nominal_total_wealth, other_nominal_wage_growth, other_permanent_labour_income
+- `ECB_REBASE_Fig_13_p.45_gov_spending.png` -- ECB-REBASE Fig 13 p.45, gov_spending; arms fisc_1pct_ant20_fxfix; panels 11; paper-only variables not drawn: other_nfc_cost_of_financing, other_nominal_financial_wealth, other_nominal_total_wealth, other_nominal_wage_growth, other_permanent_labour_income
+- `FR_BDF_2019_Fig_5.2.4_p.113_gov_spending.png` -- FR-BDF-2019 Fig 5.2.4 p.113, gov_spending; arms fisc_1pct_rho09_ruleoff; panels 13; paper-only variables not drawn: other_gov_consumption_to_gdp, other_social_transfers_to_gdp
+- `FR_BDF_2026_Fig_4.4.1_p.102_gov_spending.png` -- FR-BDF-2026 Fig 4.4.1 p.102, gov_spending; arms fisc_1pct_rho09_ruleoff; panels 10; paper-only variables not drawn: other_gov_consumption_gdp_ratio, other_social_transfers_gdp_ratio
+- `FR_BDF_2026_Fig_5.2.1_p.108_gov_spending.png` -- FR-BDF-2026 Fig 5.2.1 p.108, gov_spending; arms fisc_1pct_rho09_ruleoff; panels 10; paper-only variables not drawn: other_gov_consumption_gdp_ratio, other_social_transfers_gdp_ratio
+- `FR_BDF_2026_Fig_F.7_p.133_gov_spending.png` -- FR-BDF-2026 Fig F.7 p.133, gov_spending; arms fisc_1pct_rho09_ruleoff; panels 10; paper-only variables not drawn: other_gov_consumption_gdp_ratio, other_social_transfers_gdp_ratio
+- `ECB_MC_Fig_13_p.68_gov_spending.png` -- ECB-MC Fig 13 p.68, gov_spending; arms fisc_1pct_16q_ruleoff; panels 8; paper-only variables not drawn: other_consumption_deflator_level, other_export_deflator_level, other_gdp_deflator_level, other_import_deflator_level
+- `ECB_BASE_Fig_D.8_p.116_foreign_demand.png` -- ECB-BASE Fig D.8 p.116, foreign_demand; arms wdr_1pct_permanent; panels 12
+- `FR_BDF_2019_Fig_5.2.3_p.112_foreign_demand.png` -- FR-BDF-2019 Fig 5.2.3 p.112, foreign_demand; arms wdr_1pct_rho09_ruleoff; panels 14; paper-only variables not drawn: other_foreign_demand
+- `FR_BDF_2026_Fig_4.6.1_p.104_foreign_demand.png` -- FR-BDF-2026 Fig 4.6.1 p.104, foreign_demand; arms wdr_1pct_rho09_ruleoff; panels 11; paper-only variables not drawn: other_foreign_demand
+- `ECB_REBASE_Fig_14_p.46_foreign_demand.png` -- ECB-REBASE Fig 14 p.46, foreign_demand; arms wdr_ar09_1pctgdp_fxfix; panels 4
+- `ECB_MC_Fig_12_p.67_foreign_demand.png` -- ECB-MC Fig 12 p.67, foreign_demand; arms wdr_1pct_16q_ruleoff; panels 8; paper-only variables not drawn: other_consumption_deflator_level, other_export_deflator_level, other_gdp_deflator_level, other_import_deflator_level
+- `FR_BDF_2026_Fig_4.3.1_p.100_exchange_rate.png` -- FR-BDF-2026 Fig 4.3.1 p.100, exchange_rate; arms fx_10pct_8q_ruleoff; panels 11; paper-only variables not drawn: other_oil_price
+- `ECB_MC_Fig_11_p.66_exchange_rate.png` -- ECB-MC Fig 11 p.66, exchange_rate; arms fx_10pct_16q_ruleoff_fxfix; panels 8; paper-only variables not drawn: other_consumption_deflator_level, other_export_deflator_level, other_gdp_deflator_level, other_import_deflator_level
+- `FR_BDF_2019_Fig_5.2.5_p.114_oil_price.png` -- FR-BDF-2019 Fig 5.2.5 p.114, oil_price; arms oil_10pct_8q_ruleoff; panels 14; paper-only variables not drawn: other_oil_price
+- `FR_BDF_2026_Fig_4.7.1_p.105_oil_price.png` -- FR-BDF-2026 Fig 4.7.1 p.105, oil_price; arms oil_10pct_8q_ruleoff; panels 11; paper-only variables not drawn: other_oil_price
+- `FR_BDF_2026_Fig_E.6_p.132_other_energy_price.png` -- FR-BDF-2026 Fig E.6 p.132, other_energy_price; arms oil_10pct_8q_ruleoff; panels 11; paper-only variables not drawn: other_energy_price_index
+- `ECB_REBASE_Fig_10_p.42_oil_price.png` -- ECB-REBASE Fig 10 p.42, oil_price; arms oil_10pct_sustained_fxfix; panels 10; paper-only variables not drawn: other_nfc_cost_of_financing, other_nominal_financial_wealth, other_nominal_total_wealth, other_nominal_wage_growth, other_oil_price, other_permanent_labour_income
+- `ECB_REBASE_Fig_11_p.43_oil_price.png` -- ECB-REBASE Fig 11 p.43, oil_price; arms oil_10pct_ant20_fxfix; panels 10; paper-only variables not drawn: other_nfc_cost_of_financing, other_nominal_financial_wealth, other_nominal_total_wealth, other_nominal_wage_growth, other_oil_price, other_permanent_labour_income
+- `FR_BDF_2019_Fig_5.2.2_p.110_term_premium.png` -- FR-BDF-2019 Fig 5.2.2 p.110, term_premium; arms tp_100bp_rho091_ruleoff; panels 15
+- `FR_BDF_2026_Fig_4.2.1_p.99_term_premium.png` -- FR-BDF-2026 Fig 4.2.1 p.99, term_premium; arms tp_100bp_rho091_ruleoff; panels 12; paper-only variables not drawn: other_long_rate_5y
+- `ECB_BASE_Fig_D.7_p.115_term_premium.png` -- ECB-BASE Fig D.7 p.115, term_premium; arms tp_100bp_rho06; panels 12
+- `ECB_MC_Fig_10_p.65_term_premium.png` -- ECB-MC Fig 10 p.65, term_premium; arms tp_100bp_16q_ruleoff; panels 8; paper-only variables not drawn: other_consumption_deflator_level, other_export_deflator_level, other_gdp_deflator_level, other_import_deflator_level
+- `ECB_REBASE_Fig_8_p.40_productivity.png` -- ECB-REBASE Fig 8 p.40, productivity; arms prod_1pct_sustained_fxfix; panels 10; paper-only variables not drawn: other_nfc_cost_of_financing, other_nominal_financial_wealth, other_nominal_total_wealth, other_nominal_wage_growth, other_permanent_labour_income
+- `ECB_REBASE_Fig_9_p.41_productivity.png` -- ECB-REBASE Fig 9 p.41, productivity; arms prod_1pct_ant20_fxfix; panels 10; paper-only variables not drawn: other_nfc_cost_of_financing, other_nominal_financial_wealth, other_nominal_total_wealth, other_nominal_wage_growth, other_permanent_labour_income
+- `FR_BDF_2019_Fig_5.2.7_p.118_productivity.png` -- FR-BDF-2019 Fig 5.2.7 p.118, productivity; arms prod_1pct_phased_ruleoff; panels 14; paper-only variables not drawn: other_trend_labour_efficiency
+- `FR_BDF_2019_Fig_5.2.6_p.116_price_markup.png` -- FR-BDF-2019 Fig 5.2.6 p.116, price_markup; arms costpush_1pct_ruleoff; panels 15
+- `ECB_BASE_Fig_D.9_p.117_price_markup.png` -- ECB-BASE Fig D.9 p.117, price_markup; arms costpush_025_endo; panels 12
+- `ECB_REBASE_Fig_14_p.46_consumption.png` -- ECB-REBASE Fig 14 p.46, consumption; arms cons_1pctgdp_fxfix; panels 4
+- `ECB_REBASE_Fig_14_p.46_investment.png` -- ECB-REBASE Fig 14 p.46, investment; arms inv_1pctgdp_fxfix; panels 4
