@@ -65,8 +65,10 @@ not a demand forecast. Read it as a property of the baseline in every projection
 
 ## What the mode does NOT claim
 
-- **It is a backward mode.** The forward regimes (PF/MCE, HY) are exhibits of *differenced* impulse responses (R9-P): their no-shock
-  baselines carry the same add-factors but are never published as forecasts.
+- **It is a backward mode.** The forward regimes (PF/MCE, HY) publish only *differences* from their own no-shock paths (R9-P): those
+  baselines carry the same add-factors but are never published as forecasts. Since 2026-09-29 (register §1.-697) the scenario tool
+  conditions announced, fully credible paths in MCE and HY too (`"regime": "MCE"` / `"HY"`), and reports them the same way: deviations
+  from the regime's own no-shock path, no levels, no bands (`dd_twin/scenario/README.md`).
 - **Measured 2026-09-25 (register §1.-598, row TD1), on model 5c9fa636ec65:** under the live default `'rebase'` the no-shock market
   demand gap is +0.06 % at Q8 and 0.00 at Q200, the u-gap +0.55 pp at Q8 and 0.00 at Q200 — the slack reading closes without touching
   `theta_dem`. Under the non-default `'hosts'` the demand gap parks at −2.6 % (market own) and the u-gap at +2.05 pp.

@@ -16,7 +16,7 @@ class-table probe's own three routes) and the realised size of the shock read ba
 
 | file | what |
 |---|---|
-| `comparator_arms_probe.m` | the MATLAB probe: 32 arms x {R0, MCE, HY} (forward-guidance arms MCE only). CWD contract dd_twin/model, called BY NAME |
+| `comparator_arms_probe.m` | the MATLAB probe: 32 arms x {R0, MCE, HY} (forward-guidance arms MCE only). CWD contract dd_twin/model, called BY NAME; `COMPARM_ONLY` / `COMPARM_REGIMES` / `COMPARM_SUFFIX` run a subset |
 | `comparator_arms_report.txt` | the run report (residuals, routes, realised shocks) |
 | `auspac_ddform.csv` | the twin's paths, 100 quarters, 27 variables, in the comparator schema (`model = AUSPAC-DD`, `method = model`, `source_ref = arm_id`, `variant = R0 / HY / MCE`, `h` = quarters since impact) |
 | `twin_arm_map.csv` | arm_id -> paper figure (model, figure prefix, the paper's variants drawn, the twin regimes drawn, a note on the residual mismatch) |
@@ -91,10 +91,7 @@ reader can see how far feedback moved it.
 ## Results (run of 2026-09-29, model 5c887c9bd23f, 32 arms, 88 arm-regime cells, 0 refusals, every solve inside the 1e-10 wall)
 
 `overlays/INDEX.md` lists the 47 overlays; `SUMMARY_peaks.md` gives, per figure, the max-|.| over 40 quarters of nine headline
-variables for the paper's variants beside the twin's three regimes. The run needed two mechanical repairs, both recorded in
-`batch_logs/`: one long MATLAB process segfaulted in the interpreter after three forward arms (matlab_crash_dump.2990-1), so the
-forward and hybrid arms were run as 22 short processes (`run_batches.sh`, `run_repair.sh`, merged by `merge_batches.py`); and a
-name-lookup slip in the realised-shock printer (exogenous drivers are not in the forward solvers' output) cost five batches, re-run.
+variables for the paper's variants beside the twin's three regimes. The run needed one mechanical repair, recorded in `batch_logs/`: a name-lookup slip in the realised-shock printer (exogenous drivers such as AU_WDR_L are not in the forward solvers' output) raised a MATLAB error, and MATLAB's known teardown segfault after a -batch error (register §1.-66) followed it. ⚠ CORRECTED 2026-09-29: the first run's crash was read at the time as an interpreter segfault after three forward arms, and the commit message of 32ce3423 says so. The log shows the same printer error before the segfault. The forward and hybrid arms were then run as 22 short processes (`run_batches.sh`, `run_repair.sh`, merged by `merge_batches.py`); that split was not in fact needed.
 
 **Monetary, +100 bp one quarter (ECB-(RE)BASE Figs 2-4, ECB-BASE D.3, FR-BDF 2026 4.1.1/5.1.1/C.4, FR-BDF 2019 5.2.1/6.2.x).**
 GDP trough R0 -0.53, HY -0.65, MCE -0.45 against ECB-(RE)BASE Backward -0.68 / Hybrid -0.59 / Full MCE -0.37, ECB-BASE -0.53 and

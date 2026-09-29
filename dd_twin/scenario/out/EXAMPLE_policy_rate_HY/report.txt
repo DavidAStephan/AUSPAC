@@ -1,0 +1,40 @@
+SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+run 2026-09-29 11:47:03 | model sha1 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | consumption_joint.mod md5 297ba7892d5e88b047de2ebecbc21ada | consumption_joint_hyb.mod md5 fafdd8507601000ff09ada57f9b6f6a8 | calibration md5 297ba7892d5e88b047de2ebecbc21ada (FRESH) | class table 2026-09-28 21:30:06
+spec dd_twin/scenario/specs/EXAMPLE_policy_rate_HY.json sha256 8e050ba503e6df829a51b821da6ab26f820177e9c7a1eeb94c4b27db6a0173bf
+REGIME HY -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime's own no-shock solve; no level is published. The path is ANNOUNCED AT 2026Q1 AND FULLY CREDIBLE (perfect foresight).
+baseline (twin_baseline at 2T, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | calibration pair default | launch 2025Q4 | T 200 | H 40 | beliefs partnered
+leg 1: AU_I_GAP via res_AU_I_GAP (delta) window Q1-Q4 path [0.25 0.25 0.25 0.25] | hit 5.07e-13 | partner res_bs_i_gap
+WALLS: S2 1 | S3 1 | S4 1 | RELRES max 7.18e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.6500 @Q8 vs class table -0.6500) | solves 7 | Newton passes 2 | cond(J) 4.93
+
+DEVIATIONS from the regime's own no-shock path (class-table units)          Q1       Q2       Q4       Q8      Q12      Q20      Q40   | peak (argmax |.|)
+  gdp_pct                           -0.0120  -0.1099  -0.4293  -0.7631  -0.6066  -0.3372  -0.1689   |   -0.7631 @Q8
+  consumption_pct                   -0.0177  -0.1444  -0.3861  -0.6861  -0.7978  -0.5964  -0.4013   |   -0.7983 @Q13
+  business_investment_pct           +0.0000  -0.2520  -1.4359  -3.2791  -2.7004  -1.6071  +0.1467   |   -3.2918 @Q9
+  dwelling_investment_pct           -0.0026  -0.1002  -0.7847  -0.9343  -0.2793  -0.0198  -0.0880   |   -1.2157 @Q6
+  govt_consumption_pct              +0.0000  +0.0000  -0.0001  -0.0034  -0.0148  -0.0497  -0.1191   |   -0.1191 @Q40
+  govt_investment_pct               -0.0000  -0.0000  -0.0004  -0.0113  -0.0505  -0.1585  -0.1691   |   -0.1895 @Q27
+  exports_pct                       -0.0230  -0.0845  -0.2021  -0.2167  -0.0868  +0.0744  +0.0110   |   -0.2418 @Q6
+  imports_pct                       -0.0122  -0.1281  -0.5078  -1.0709  -1.0660  -0.7707  -0.2316   |   -1.1097 @Q10
+  unemployment_rate_pp              +0.0057  +0.0494  +0.1903  +0.2628  +0.3330  -0.0237  +0.0200   |   +0.3330 @Q12
+  unemployment_gap_pp               +0.0057  +0.0494  +0.1903  +0.2628  +0.3330  -0.0237  +0.0200   |   +0.3330 @Q12
+  cpi_inflation_qtr_pp              -0.0096  -0.0196  -0.0452  -0.0529  +0.0049  +0.0412  -0.0027   |   -0.0615 @Q6
+  cpi_inflation_yy_pp               -0.0096  -0.0293  -0.1066  -0.2307  -0.0699  +0.1679  -0.0131   |   -0.2307 @Q8
+  policy_rate_ann_pp                +1.0000  +1.0000  +1.0000  +0.7007  +0.4444  +0.2084  +0.1290   |   +1.0000 @Q3
+  policy_rate_qtr_pp                +0.2500  +0.2500  +0.2500  +0.1752  +0.1111  +0.0521  +0.0322   |   +0.2500 @Q3
+  real_exchange_rate_pct            -0.2767  -0.4828  -0.7473  -0.8520  -0.5694  -0.0795  -0.0443   |   -0.8720 @Q7
+  i10y_ann_pp                       +0.3865  +0.3645  +0.3199  +0.2401  +0.1869  +0.1364  +0.0488   |   +0.3865 @Q1
+  nominal_gdp_pct                   -0.0204  -0.1295  -0.5064  -1.0447  -0.9868  -0.5112  -0.1189   |   -1.0678 @Q9
+  nfa_gdp_pp                        -0.0749  -0.1010  -0.1752  -0.6344  -1.0026  -0.9050  -0.2734   |   -1.0651 @Q15
+  employment_pct                    -0.0059  -0.0518  -0.2117  -0.3395  -0.4531  -0.0567  -0.0204   |   -0.4531 @Q12
+  output_gap_pp                     -0.0120  -0.1086  -0.4168  -0.6978  -0.4929  -0.1795  -0.0108   |   -0.6985 @Q7
+
+DISCLOSURES (dd_twin/scenario/DISCLOSURES.txt; each line is removed only by the landing that closes it)
+1. Unemployment over-responds to demand shocks, read unemployment paths as an upper bound: per 1 % of GDP of government spending the impact is about -0.55 pp in R0 (MCE -0.45; class -0.44..-0.19), carried by the employment host's estimated short-run leg on MARKET GVA growth (0.48, t 4.5, R142); per +100 bp the peak is about +0.23 pp in R0 (MCE +0.15; class +0.11..+0.22) after the ESTIMATED hours share (theta_h 0.323, R138) (§1.-683, §1.-688, §1.-691).
+2. The hours share theta_h = 0.323 is ESTIMATED on hours per worker excluding 2020/21 (t 2.05, R138; the full-sample fit is not identified); at it, two HY business-capital rows of the permanent inflation-target arm converge slowly (R143 slow-mode family, disclosed at T = 200) (§1.-687, §1.-688, §1.-691).
+3. The price host's demand leg is CALIBRATED to FR-BDF (0.09 on the aggregate gap); the AU estimate is not identified. It restores the class sign of the fiscal CPI response (+0.22 pp) and deepens the monetary disinflation (-0.17 pp y/y per 100 bp, inside the RBA band); an exchange-rate shock's CPI response is now 0.07 pp past the class band (-0.87 against -0.80) (§1.-673, §1.-685).
+4. Terms of trade: household income counts the residents' trading gain, so a permanent commodity gain raises consumption (peak about +0.65 %); the oil-into-food CPI leg is removed (R140), so ToT CPI y/y is +0.11 against class +0.01..+0.10; the anchor's foreign-owned mining slice still over-subtracts (F-DH5a: re-weighting it moves the model's launch point -- the steady-state demand scalar shifts 0.32 pp -- so R139 is closed and the over-subtraction is a standing property), and the permanent output-gap trace is about +0.25 % at Q200; read the long-run ToT gap as an upper bound (§1.-674, §1.-682, §1.-691, §1.-694).
+5. Nominal ratios drift in the baseline: the government deflator runs about 0.09 pp/q above target (Baumol, kept by ruling R110), so debt and NFA ratios drift over long horizons (§1.-638).
+6. The no-shock projection carries a launch u-gap swing (about -0.39 pp at launch, +0.71 pp at Q6) from the employment host's launch distance; every decaying carry tried (target at 0.806 and 0.913, host residual at 0.806) made the swing larger, so by R145's rule it is a disclosed property (§1.-670, §1.-684, §1.-690).
+7. Permanent world-demand and commodity-price shocks leave small permanent output and unemployment gaps (the N4.1 class, R108) (§1.-516, §1.-637).
+8. Beliefs are partnered on the policy rate and the exchange rate only; other drivers leave the insulated belief VAR to its own laws (§1.-671).
+9. Forward-regime scenarios (regime MCE or HY) are paths ANNOUNCED AT LAUNCH AND FULLY CREDIBLE (perfect foresight), reported only as deviations from that regime's own no-shock path, never as levels and without bands (R9-P, §1.-314); the MCE and HY no-shock paths use different baseline calibration pairs (ref and default), and a sequence of unannounced surprises is not available (§1.-697).

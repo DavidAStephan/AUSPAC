@@ -1,5 +1,6 @@
 function [s1, X, info] = condition_path(init, H, innov0, exon, last, s0, legs, opts)
-% condition_path -- THE ONE COPY of the dd-form model's conditional-projection loop (row DH2b, register §1.-671; R132).
+% condition_path -- THE R0 (backward) conditional-projection loop of the dd-form model (row DH2b, register §1.-671; R132). Its forward
+% counterpart is condition_path_fwd.m (§1.-697); the LEG CONVENTION both obey is stated once, in condition_legs.m.
 %
 % A path imposed on an endogenous variable is achieved by inverting THAT variable's own additive residual, quarter by quarter, on the
 % backward (R0) model. An exogenous level driver (e.g. AU_WDR_L) is set directly. Several legs are solved JOINTLY per quarter
@@ -26,16 +27,15 @@ if isfield(opts, 'beliefs'), beliefs = opts.beliefs; end
 assert(any(strcmp(beliefs, {'partnered', 'naive'})), 'condition_path: opts.beliefs must be ''partnered'' or ''naive''');
 tol = 1e-12; maxit = 60;
 rs = (last+1):(last+H); X = innov0.data; X0 = X; sim = @(X) simul_backward_model(init, H, dseries(X, last+1, exon));
-L = numel(legs); jl = zeros(1, L); jp = cell(1, L); isexo = false(1, L); tgt = cell(1, L);
+L = numel(legs); tgt = cell(1, L);
+G = condition_legs(legs, beliefs, exon);   % THE leg convention (instrument, exogenous driver, belief partner), shared with the forward loop
+jl = [G.jl]; jp = {G.jp}; isexo = [G.isexo];
 for k = 1:L
-    g = legs(k); jl(k) = find(strcmp(exon, g.instr)); assert(~isempty(jl(k)), 'condition_path: %s is not exogenous', g.instr);
-    w = g.window(1):g.window(2); v = g.path(:); assert(numel(v) == numel(w), 'condition_path: leg %d path length ~= window', k);
-    isexo(k) = strcmp(g.var, g.instr);
+    w = G(k).w; v = G(k).v;
     if isexo(k)
-        base = X(w, jl(k)); if strcmp(g.mode, 'delta'), X(w, jl(k)) = base + v; else, X(w, jl(k)) = v; end
+        base = X(w, jl(k)); if strcmp(G(k).mode, 'delta'), X(w, jl(k)) = base + v; else, X(w, jl(k)) = v; end
     else
-        t = s0.(g.var)(rs).data; if strcmp(g.mode, 'delta'), t(w) = t(w) + v; else, t(w) = v; end; tgt{k} = t;
-        p = belief_partner(g.instr); if strcmp(beliefs, 'partnered') && ~isempty(p), jp{k} = find(strcmp(exon, p{1})); end
+        t = s0.(G(k).var)(rs).data; if strcmp(G(k).mode, 'delta'), t(w) = t(w) + v; else, t(w) = v; end; tgt{k} = t;
     end
 end
 qs = unique(cell2mat(arrayfun(@(g) g.window(1):g.window(2), legs(~isexo), 'UniformOutput', false)));

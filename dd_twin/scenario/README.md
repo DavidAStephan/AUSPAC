@@ -1,4 +1,4 @@
-# dd_twin/scenario — the dd-form model's scenario tool (rows DH2b, DH6.1, DH6.2)
+# dd_twin/scenario — the dd-form model's scenario tool (rows DH2b, DH6.1, DH6.2; forward regimes §1.-697)
 
 Written for a forecaster who needs a conditional projection from the model of record without reading the battery machinery.
 
@@ -9,8 +9,8 @@ zsh dd_twin/scenario/run_scenario.sh dd_twin/scenario/specs/EXAMPLE_policy_rate.
 head -1 dd_twin/scenario/out/EXAMPLE_policy_rate/report.txt      # SCENARIO ...: WALLS PASS is the verdict
 ```
 
-The shell refuses to run (C-STAMP) if the rebase calibration is stale against the live model (Check RC) or the class table is older
-than the compiled model. Judge a run by the first line of its `report.txt`, never by the exit code: MATLAB R2026a can segfault at
+The shell refuses to run (C-STAMP) if the rebase calibration is stale against the live model (Check RC) or the class table scored a
+different model than the live `consumption_joint.mod` (its recorded mod_sha1; a content test since 2026-09-29, §1.-697). Judge a run by the first line of its `report.txt`, never by the exit code: MATLAB R2026a can segfault at
 teardown after writing everything.
 
 ## What it does
@@ -31,6 +31,7 @@ teardown after writing everything.
 | field | meaning |
 |---|---|
 | `name` | output folder name |
+| `regime` | `R0` (backward; levels, deviations, bands) \| `MCE` (full model-consistent) \| `HY` (hybrid) — the forward two publish deviations only, see below |
 | `H` | horizon, quarters |
 | `res_carry` | `rebase` (the default convention of the forecasting mode) \| `hosts` \| `none` |
 | `trend` | `true` (trend drivers extrapolated at their measured drift) \| `false` |
@@ -57,9 +58,31 @@ consumption is conditioned through `res_AU_G`.
 - **parameter**: the R89-estimated speeds drawn with their standard errors, the baseline re-inverted per draw; unidentified parameters are
   not drawn, so this fan is a lower bound on transmission uncertainty.
 
+## Forward regimes: `"regime": "MCE"` or `"HY"` (register §1.-697)
+
+```
+zsh dd_twin/scenario/run_scenario.sh dd_twin/scenario/specs/EXAMPLE_policy_rate_MCE.json
+```
+
+- **What a path means.** Agents see the whole conditioned path at the launch quarter and believe it: an announced, fully credible path
+  (perfect foresight), the forward-guidance reading. A sequence of unannounced surprises is a different experiment and is not built.
+- **How it is imposed.** `condition_path_fwd.m` solves the whole residual path at once: exogenous drivers are set directly, the Jacobian
+  of the conditioned deviations with respect to each (leg, quarter) residual is measured by one dated-impulse solve per column, and a
+  chord Newton iterates to a 1e-10 hit. The leg convention (instrument, driver, belief partner, window) is the R0 loop's, stated once in
+  `condition_legs.m` (Check SCN S5).
+- **What it publishes (R9-P, §1.-314).** `deviations.csv` and `report.txt` only: the conditioned solve minus the regime's own no-shock
+  solve. No `baseline.csv` / `scenario.csv` (the forward no-shock level is not a forecast) and no bands. Only `mode` `delta` is accepted.
+- **Baselines.** The class table's: MCE on `pf_exhibit_setup` (the `ref` calibration pair), HY on its own `twin_baseline` at 2T (the
+  default pair). The spec must say `res_carry` `rebase`, `trend` `true`, `bands` `none`, and `H` ≤ 160.
+- **Walls.** S2 (hit < 1e-9), S3, S4, every solve inside the 1e-10 correctness wall, **C-EQ** (a conditioned one-quarter +100 bp path
+  equals the directly fired eps_i arm to 1e-9) and **C-CT** (that arm's GDP peak equals the published class table's cell for the
+  regime, to its printed precision).
+- **Cost.** One forward solve per conditioned (leg, quarter), plus the base, the Newton passes and the two tie-backs; see the example
+  reports for the measured solve counts.
+
 ## What the tool will not do
 
-- No forward-looking regime: MCE and HY stay differenced IRF exhibits (R9-P).
+- No sequence of unannounced surprises in the forward regimes, no forward-regime levels, no forward-regime bands.
 - No optimal policy or rule switching.
 - Drivers with no belief partner (government spending, commodity prices, world demand) leave the insulated belief VAR alone.
 - The standing model properties that every scenario inherits are listed in `DISCLOSURES.txt` and printed at the foot of every report.

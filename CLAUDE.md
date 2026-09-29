@@ -5,36 +5,197 @@ semi-structural **polynomial adjustment cost (PAC)** macro models, multi-industr
 belief/expectations layer. It is written in **MATLAB + Dynare**. There is no R in this
 repository.
 
-> **Model of record (cutover 2026-09-26, register §1.-614/-615):** the **dd-form model** in `dd_twin/`. It has three regimes:
-> R0 backward (the forecast mode, `dd_twin/FORECASTING_MODE.md`), HY and full MCE. It was declared in
-> `research/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md` (Amendment 1).
-> `dynare/au_pac.mod` is the **feature reference**, the ll model the dd-form model was ported from. It stays compiled, gated and guarded,
-> and everything below about it still applies when it changes.
-> - **Model state:** `python3 dynare/aux/model_facts.py <name>` answers from the dd-form model; add `--prod` for `au_pac.mod`.
-> - **Battery for a dd-form change:** `zsh dd_twin/run_mini.sh <TAG>` per row (R97), `zsh dd_twin/run_step_fast.sh <TAG>` per phase or
+## ONE MODEL: the dd-form model in `dd_twin/`
+
+**AUSPAC has one model: the dd-form model in `dd_twin/`.** It is the model of record since the cutover of 2026-09-26 (register
+§1.-614/-615), declared production-ready in `research/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`
+(Amendments 1–5). The folder name is historical: it began as a "twin" of the older model and is no longer a twin of anything. It is
+not renamed because hundreds of scripts, pins, sealed manifests and register entries address it by that path.
+
+`dynare/au_pac.mod` is **not a second model**. It is the **frozen feature reference** the dd model was ported from (register
+§1.-695): nothing develops it, its battery is not run, and Check FZ blocks any change to it without an UNFREEZE ruling. It stays in the
+repo for three reasons: the dd model's blocks read PORTED parameter values from its `dynare/aux/model_object.json`; the dd model's
+comparator columns read its certified IRFs from `dynare/pins/CURRENT_IRF_PINS.txt`; and the paper's §4–§10 still describe it. Its
+material is collected in the last section of this file, "The frozen feature reference".
+
+> - **Model state:** `python3 dynare/aux/model_facts.py <name>` answers from the dd model (`--prod` for the frozen reference).
+> - **Battery for a change:** `zsh dd_twin/run_mini.sh <TAG>` per row (R97), `zsh dd_twin/run_step_fast.sh <TAG>` per phase or
 >   landing, plus `zsh dd_twin/aux/run_guard_sweep.sh`. Judge a pilot by its log (`PILOT: ABORTED`), never by the tracked gate report.
-> - **Quarterly vintage update:** `dd_twin/QUARTERLY_UPDATE_PROCEDURE.md`.
+> - **Forecasting:** `dd_twin/FORECASTING_MODE.md` (R0, add-factored); **quarterly vintage update:** `dd_twin/QUARTERLY_UPDATE_PROCEDURE.md`.
+> - **Scenarios:** `zsh dd_twin/scenario/run_scenario.sh <spec.json>` in all three regimes (`"regime"` R0 / MCE / HY). The forward two
+>   condition announced, fully credible paths and publish deviations from their own no-shock path only, no levels (R9-P; §1.-697).
 
 > **Correction note (2026-07-26):** every earlier version of this file described AUSPAC as an
 > R project and told subagents to recommend `nleqslv` / `rootSolve` / `bvartools` / `rstan`.
 > That was wrong from the start — the repo has **zero** `.R` files and ~1,800 `.m` files. If you
 > are reading advice anywhere that assumes R, it is stale; the toolchain below is authoritative.
 
-## Toolchain and how to run things
+## How the model is built and run
 
 - **MATLAB R2026a**, **Dynare 7.0**. MATLAB is *not* on `PATH` — invoke it as
   `/Applications/MATLAB_R2026a.app/bin/matlab`. Dynare is added inside scripts via
   `addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab')`.
-- The model is a single monolith: **`dynare/au_pac.mod`**. Most scripts run as
+- **Blocks, then one joint model.** `dd_twin/blocks/<block>.mod` + `<block>.m` estimate each behavioural block (ECB/Zimic workflow:
+  dyn_ols targets, SUR companions, PAC NLS hosts); `dd_twin/run_pilot.m` chains bridge → mint → estimate → aggregate → gate, and
+  `dd_twin/model/build_joint.m` writes the simulation model **`dd_twin/model/consumption_joint.mod`** (generated, tracked).
+  `dd_twin/README.md` carries the layout and the block-level traps.
+- **Three expectation regimes.** **R0** (backward) simulates `consumption_joint.mod` with `simul_backward_model` from the
+  data-launched baseline `dd_twin/parity/twin_baseline.m`; it is the forecast and scenario mode. **MCE** (full model-consistent) and
+  **HY** (hybrid: financial markets forward) are generated from it by `dd_twin/model/build_joint_mce.m` (`consumption_joint_mce.mod`,
+  `consumption_joint_hyb.mod`) and solved by perfect foresight (`pf_exhibit_setup.m`, `pf_solve_twin.m`, `pf_solve_ramp.m`,
+  `pf_solve_pereq.m`). The forward regimes publish differences from their own no-shock path only (R9-P).
+- **CWD contract.** The joint model and every gate, probe and scenario run with CWD = `dd_twin/model/`; block estimation with CWD =
+  `dd_twin/blocks/`. Call scripts BY NAME with their folder on the path, never via `run()`, which changes the working directory.
+- **Judge a run by its report token, never the exit code.** MATLAB R2026a segfaults at teardown after a `-batch` error and sometimes
+  after success (§1.-66): read the lines ABOVE "Abnormal termination" before calling it a crash.
+- **The published IRFs** are `dd_twin/probes/class_table_report.txt` (all three regimes, scored against
+  `dd_twin/parity/class_bands.txt`); Check TT regenerates the paper's regime table from it.
+- MATLAB/Dynare runs are slow (a fast battery is about an hour; a forward scenario 3–9 minutes). Use generous timeouts or run in the
+  background and poll the log. The Mac sleeps after a minute idle: wrap long runs in `caffeinate -i`.
+
+## Where truth lives
+
+Three classes of claim live in this repo, and they do **not** have the same authority. Mixing
+them up is how stale numbers get quoted with confidence — measured 2026-08-01, **561
+parameter-value claims** in `research/` and `documentation/` disagreed with the compiled model
+(reproduce: `python3 dynare/aux/check_prose_staleness.py --all`). Most are legitimate
+historical records; the defect is that nothing in the text says which.
+
+| class | authoritative source | prose status |
+|---|---|---|
+| **Model state** — parameter values, equations, dimensions, wiring, active flags | the compiled model | **never authoritative** |
+| **Measurements** — t-stats, elasticities, OOS scores | the estimator artefact the claim cites | pointer only; no artefact ⇒ `[unverified]` |
+| **Rulings** — open/closed, what is ruled out and why, scope | the register (below) | **authoritative** — a decision has no other home |
+
+**The rule: read the register for verdicts, never for values.**
+
+**Look model state up, don't grep for it.** `dynare/aux/model_facts.py` answers from the
+compiled model object and **refuses to answer when that object is stale**, which grepping the
+`.mod` cannot do:
+
+```
+python3 dynare/aux/model_facts.py kappa_w        # value + assignment sites + build flags
+python3 dynare/aux/model_facts.py --like alpha_s # search
+python3 dynare/aux/model_facts.py --check        # freshness only
+python3 dynare/aux/model_facts.py --stamp        # front matter for a new doc
+```
+
+It reads `dd_twin/aux/twin_model_object.json` (the dd model's compiled object; `model_facts.py --check` prints the live
+counts, do not hand-maintain them), freshness-checked against `dd_twin/model/consumption_joint.mod` and written by the battery's
+export leg (`matlab -batch "addpath('dd_twin/aux'); export_twin_model_object"` from the repo root). `--prod` answers from the
+frozen reference's `dynare/aux/model_object.json` instead.
+
+**Investigation protocol.** 1. Start from the model — `model_facts` for values, the `.mod` for
+equations; cite `file:line`. 2. *Then* the register, for rulings only. 3. A measurement in prose
+is a pointer — follow it to its artefact or mark it `[unverified]`. 4. Never derive model state
+from a summary, including memory and previous session reports. 5. Open new research documents
+with a `model-sha1` stamp (`model_facts.py --stamp`) so staleness is visible at read time.
+
+**Check G** (`dynare/aux/check_prose_staleness.py`, pre-commit) enforces this on the lines a
+commit *adds*: a line written today quoting a superseded value is a new error, while a line
+written in June quoting June's value is history and is never touched. Mark a deliberate
+historical quote `[superseded]`. `--all` gives an advisory full-repo sweep that never blocks. Since 2026-09-29 (§1.-696) it judges
+each name against the model that owns it: the dd-form object (`dd_twin/aux/twin_model_object.json`) for dd names, the frozen
+reference's `model_object.json` for ll names, and file or line scope for the 16 names both compile. Check I scopes the paper's
+dimension claims the same way, and pre-commit **Check PD** runs Checks TT, U and RDP-H whenever the paper or the class table is
+staged, so the dd model's numbers in the paper are gated at commit time, not only in the sweep.
+
+## Start here: the register
+
+**`research/open project issues.md`** (note the spaces — quote it in shell) is the single
+living record of what is open, what is waiting on a calendar, what checks to run, and what is
+closed and must not be re-chased. Read it before proposing work. It supersedes the retired
+dated `NEXT_STEPS_<date>.md` rollover; do not create a new dated register. Per the taxonomy
+above, it is authoritative for **rulings**, not for parameter values.
+
+Its **§3.0** is the dd model's standing battery (a mini per row, the fast battery per phase, the guard sweep). The
+old §3 items 1–10 belong to the frozen reference and are listed in the last section.
+
+## Hard rules
+
+- **Never commit, push, branch, or stash unless the user asks.** The human commits. Subagents
+  in particular must leave the tree dirty and report.
+- **Closed items — do not re-litigate** (each has a documented verdict in the register §5):
+  `theta_cost=0`, `lambda_hyst=0`, `kappa_nfa=0`, `beta_s_tot=0.0003`, `lambda_rw_lvl=0.055`,
+  `b_fill_n=0`, `a_to_stamp=1.50`, the imposed +1 PV restriction, the insulated belief VAR,
+  and the hand-rolled m=1 MCE recursion. `alpha_c_r=0` is **load-bearing**.
+- **Pinning doctrine** (ruled 2026-07-25): transmission normalisation constants pin to the
+  belief companion's own sustained/long-run moments. Realised live-simulation moments are
+  diagnostics, never pinning targets.
+- **Coefficient policy:** impose theory targets, estimate speeds and short-run dynamics,
+  calibrate only where unidentified — and disclose when you calibrate.
+- **Never impose a stylised fact against a significant estimate** (lesson, 2026-06-14).
+- **Comparator bands are WARNINGS, not blockers** (ruled 2026-08-18). The empirical comparator
+  bands — the RBA year-ended-CPI band `−0.10..−0.25 pp`, the AU event-study 10y band
+  `+20..40 bp per +100 bp`, and any family-magnitude range quoted from FR-BDF / ECB-BASE /
+  ECB-(RE)BASE / peer AU models — exist to make you **double-check a result and disclose it**.
+  They do **not** stop an implementation, and a result outside one is not a defect by that fact
+  alone. Landing outside a band obliges you to: re-verify the number, say plainly that it sits
+  outside and by how much, and record why the model produces it. It does not oblige you to tune
+  the model back into the band — doing so against an estimate would violate the rule above.
+  ⚠ **This does NOT extend to the gate walls, which DO block:** `check_bk*`'s SANE magnitude
+  (`|yhat_au|<2%`, `|s_gap|<5%`) and nominal bounds (`pi_au<0.15`, `pi_w<0.50`), reversion,
+  the FX sign/phase legs, BK determinacy, identity residuals, and every ratchet pin
+  (`EIG_PIN`, `zero_loaded_pin`, `pv_literal_hashes`, `target_convention_pin`). Those are
+  correctness assertions, not empirical comparisons; a failure there is a stop.
+  **Test for which kind you are looking at:** does a gate script compute a pass/fail flag from
+  it? If yes it is a wall; if it is only *printed beside* a number (as `repin_irf.m` prints the
+  RBA band) it is a comparator.
+
+## Conventions
+
+- **Two unit classes.** *Percent* (`%/q`: `i_gap`, `pi_*`, `b_i_gap`, `p_*_level`) and
+  *fraction* (log-deviation, `0.01 = 1pp`: `u_gap`, `yhat_nm`, `s_gap`, `b_u_gap`). Any
+  cross-class coupling needs a **visible** `/100` or `*100` bridge in the equation — implicit
+  coefficient rescales are the seam that has caused repeated 100× errors.
+- **Data sourcing:** ABS for all Australian series, FRED only for foreign. Builders read raw
+  files; estimators read through `get_series`.
+- **Evidence discipline:** mark claims `[stated]` (directly supported by code or a run),
+  `[inferred]`, or `[assumed-absent]`. Never present an inference with the confidence of a
+  stated fact. If you cannot find something, say so rather than assuming what "should" be
+  there by FR-BDF/ECB convention.
+- **Staleness is this project's dominant failure mode.** A superseded tool that still runs is
+  a hazard; one that checks itself against the authoritative artefact is not. When you supersede
+  something, either delete it or make it self-asserting.
+- Research deliverables go in `research/<topic>_<date>/`; the paper is
+  `documentation/rdp/` (native LaTeX, built with `documentation/rdp/build.sh`).
+
+## Review subagents
+
+`.claude/agents/` holds a review fleet — `codebase-scanner` (Haiku, mechanical inventory),
+six `eval-*` evaluators (theory consistency, adjustment cost on Opus, industry
+disaggregation, estimation/identification, solution/computation, policy validation), matching
+`impl-*` implementers, `change-reviewer`, and two orchestrators. The shared output contract is
+`.claude/docs/REVIEW_RUBRIC.md`.
+
+Run a full review with `claude --agent orchestrator`, then ask for what you want reviewed.
+For most day-to-day work an orchestrated workflow with tiered models (cheap models for
+mechanical edits, strong models for the maths and adjudication, and an independent verification
+pass at the end) has been the more productive pattern — see the session reports under
+`research/` for worked examples.
+
+## The frozen feature reference (`dynare/`)
+
+Everything in this section describes `dynare/au_pac.mod`, the ll model the dd model was ported from. **It is FROZEN (2026-09-29,
+register §1.-695):** Check FZ (`dynare/aux/check_frozen_reference.py`) pins it, its `aux_*.mod` satellites, `build_pv_var.m`,
+`model_object.json` and `CURRENT_IRF_PINS.txt`; the pre-commit hook blocks any change to them unless `AUSPAC_UNFREEZE=1.-NNN`
+cites a register entry whose heading contains UNFREEZE. None of what follows is owed routinely; it applies again only after such a
+ruling. Its own pre-commit guards (Checks A–F and K–N) still fire if a frozen file is staged under an unfreeze.
+
+### How the reference was run
+
+- The reference is a single monolith: **`dynare/au_pac.mod`**. Most scripts run as
   `matlab -sd dynare -batch "script_name"` from the repo root.
 - **Three expectation regimes**, selected by preprocessor flag: `REGIME=0` backward VAR
-  (**production default**), `REGIME=1` full-MCE, `REGIME=2` HYBRID. Non-default regimes are
+  (its default), `REGIME=1` full-MCE, `REGIME=2` HYBRID. Non-default regimes are
   selected with the environment variable, e.g.
   `DYN_FLAGS="-DREGIME=1" matlab -sd dynare -batch "check_bk"`.
-- MATLAB/Dynare runs are slow. Use generous timeouts (up to 600000 ms) or run in the
-  background and poll the log.
 
-## dynare/ layout (restructured 2026-07-27)
+- Its object `dynare/aux/model_object.json` (now frozen) was regenerated by
+  `matlab -batch "addpath('dynare/paper'); export_model_object"` from the repo root (the script asserts CWD = repo root). That
+  exporter does **not** compile, solve, or touch `dynare/au_pac/`, so it was exempt from the never-run-gates-concurrently hazard.
+
+### dynare/ layout (restructured 2026-07-27)
 
 Top level holds **only** `au_pac.mod` (plus its `au_pac_model_data.csv` companion and
 `startup.m`). Everything else is grouped by role:
@@ -64,59 +225,9 @@ load('estimation_data.mat')              % LOAD:  bare, resolved via the MATLAB 
 Self-locating `fullfile(fileparts(mfilename('fullpath')), 'x.txt')` is also correct and preferred
 for new code — it survives future moves.
 
-## Where truth lives
+### Its battery and guards
 
-Three classes of claim live in this repo, and they do **not** have the same authority. Mixing
-them up is how stale numbers get quoted with confidence — measured 2026-08-01, **561
-parameter-value claims** in `research/` and `documentation/` disagree with the compiled model
-(reproduce: `python3 dynare/aux/check_prose_staleness.py --all`). Most are legitimate
-historical records; the defect is that nothing in the text says which.
-
-| class | authoritative source | prose status |
-|---|---|---|
-| **Model state** — parameter values, equations, dimensions, wiring, active flags | the compiled model | **never authoritative** |
-| **Measurements** — t-stats, elasticities, OOS scores | the estimator artefact the claim cites | pointer only; no artefact ⇒ `[unverified]` |
-| **Rulings** — open/closed, what is ruled out and why, scope | the register (below) | **authoritative** — a decision has no other home |
-
-**The rule: read the register for verdicts, never for values.**
-
-**Look model state up, don't grep for it.** `dynare/aux/model_facts.py` answers from the
-compiled model object and **refuses to answer when that object is stale**, which grepping the
-`.mod` cannot do:
-
-```
-python3 dynare/aux/model_facts.py kappa_w        # value + assignment sites + build flags
-python3 dynare/aux/model_facts.py --like alpha_s # search
-python3 dynare/aux/model_facts.py --check        # freshness only
-python3 dynare/aux/model_facts.py --stamp        # front matter for a new doc
-```
-
-It reads `dynare/aux/model_object.json` (740 params / 438 endo / 93 exo — do not hand-maintain this
-count; `model_facts.py --check` prints the live one), regenerated by
-`matlab -batch "addpath('dynare/paper'); export_model_object"` from the repo root (the script
-lives in `dynare/paper/` since the restructure and asserts CWD = repo root). That exporter does **not** compile,
-solve, or touch `dynare/au_pac/`, so it is exempt from the never-run-gates-concurrently hazard.
-
-**Investigation protocol.** 1. Start from the model — `model_facts` for values, the `.mod` for
-equations; cite `file:line`. 2. *Then* the register, for rulings only. 3. A measurement in prose
-is a pointer — follow it to its artefact or mark it `[unverified]`. 4. Never derive model state
-from a summary, including memory and previous session reports. 5. Open new research documents
-with a `model-sha1` stamp (`model_facts.py --stamp`) so staleness is visible at read time.
-
-**Check G** (`dynare/aux/check_prose_staleness.py`, pre-commit) enforces this on the lines a
-commit *adds*: a line written today quoting a superseded value is a new error, while a line
-written in June quoting June's value is history and is never touched. Mark a deliberate
-historical quote `[superseded]`. `--all` gives an advisory full-repo sweep that never blocks.
-
-## Start here: the register
-
-**`research/open project issues.md`** (note the spaces — quote it in shell) is the single
-living record of what is open, what is waiting on a calendar, what checks to run, and what is
-closed and must not be re-chased. Read it before proposing work. It supersedes the retired
-dated `NEXT_STEPS_<date>.md` rollover; do not create a new dated register. Per the taxonomy
-above, it is authoritative for **rulings**, not for parameter values.
-
-Its §3 is the **standing gate battery** to run after any parameter or data change:
+Its §3 lists the **gate battery for `au_pac.mod`**. Since the freeze (§1.-695) it is owed only after an UNFREEZE ruling, on the changed reference; the dd-form model's own battery is §3.0 (mini per row, fast battery per phase, guard sweep). The items, for that case:
 
 1. All three stability gates — `check_bk_var` (REGIME=0), `check_bk` (HYBRID), and
    `DYN_FLAGS="-DREGIME=1" check_bk` (full-MCE). **Run all three**: the full-MCE report once
@@ -263,66 +374,3 @@ closure is fine, which is why `ln_IB`/`ln_IH` correctly pass.
 `dynare/pins/CURRENT_IRF_PINS.txt` is the authoritative IRF record. Never hardcode pin values into
 scripts or doc headers — read them from the pin file. Hardcoded baselines have silently
 decoupled from the model at least three times.
-
-## Hard rules
-
-- **Never commit, push, branch, or stash unless the user asks.** The human commits. Subagents
-  in particular must leave the tree dirty and report.
-- **Closed items — do not re-litigate** (each has a documented verdict in the register §5):
-  `theta_cost=0`, `lambda_hyst=0`, `kappa_nfa=0`, `beta_s_tot=0.0003`, `lambda_rw_lvl=0.055`,
-  `b_fill_n=0`, `a_to_stamp=1.50`, the imposed +1 PV restriction, the insulated belief VAR,
-  and the hand-rolled m=1 MCE recursion. `alpha_c_r=0` is **load-bearing**.
-- **Pinning doctrine** (ruled 2026-07-25): transmission normalisation constants pin to the
-  belief companion's own sustained/long-run moments. Realised live-simulation moments are
-  diagnostics, never pinning targets.
-- **Coefficient policy:** impose theory targets, estimate speeds and short-run dynamics,
-  calibrate only where unidentified — and disclose when you calibrate.
-- **Never impose a stylised fact against a significant estimate** (lesson, 2026-06-14).
-- **Comparator bands are WARNINGS, not blockers** (ruled 2026-08-18). The empirical comparator
-  bands — the RBA year-ended-CPI band `−0.10..−0.25 pp`, the AU event-study 10y band
-  `+20..40 bp per +100 bp`, and any family-magnitude range quoted from FR-BDF / ECB-BASE /
-  ECB-(RE)BASE / peer AU models — exist to make you **double-check a result and disclose it**.
-  They do **not** stop an implementation, and a result outside one is not a defect by that fact
-  alone. Landing outside a band obliges you to: re-verify the number, say plainly that it sits
-  outside and by how much, and record why the model produces it. It does not oblige you to tune
-  the model back into the band — doing so against an estimate would violate the rule above.
-  ⚠ **This does NOT extend to the gate walls, which DO block:** `check_bk*`'s SANE magnitude
-  (`|yhat_au|<2%`, `|s_gap|<5%`) and nominal bounds (`pi_au<0.15`, `pi_w<0.50`), reversion,
-  the FX sign/phase legs, BK determinacy, identity residuals, and every ratchet pin
-  (`EIG_PIN`, `zero_loaded_pin`, `pv_literal_hashes`, `target_convention_pin`). Those are
-  correctness assertions, not empirical comparisons; a failure there is a stop.
-  **Test for which kind you are looking at:** does a gate script compute a pass/fail flag from
-  it? If yes it is a wall; if it is only *printed beside* a number (as `repin_irf.m` prints the
-  RBA band) it is a comparator.
-
-## Conventions
-
-- **Two unit classes.** *Percent* (`%/q`: `i_gap`, `pi_*`, `b_i_gap`, `p_*_level`) and
-  *fraction* (log-deviation, `0.01 = 1pp`: `u_gap`, `yhat_nm`, `s_gap`, `b_u_gap`). Any
-  cross-class coupling needs a **visible** `/100` or `*100` bridge in the equation — implicit
-  coefficient rescales are the seam that has caused repeated 100× errors.
-- **Data sourcing:** ABS for all Australian series, FRED only for foreign. Builders read raw
-  files; estimators read through `get_series`.
-- **Evidence discipline:** mark claims `[stated]` (directly supported by code or a run),
-  `[inferred]`, or `[assumed-absent]`. Never present an inference with the confidence of a
-  stated fact. If you cannot find something, say so rather than assuming what "should" be
-  there by FR-BDF/ECB convention.
-- **Staleness is this project's dominant failure mode.** A superseded tool that still runs is
-  a hazard; one that checks itself against the authoritative artefact is not. When you supersede
-  something, either delete it or make it self-asserting.
-- Research deliverables go in `research/<topic>_<date>/`; the paper is
-  `documentation/rdp/` (native LaTeX, built with `documentation/rdp/build.sh`).
-
-## Review subagents
-
-`.claude/agents/` holds a review fleet — `codebase-scanner` (Haiku, mechanical inventory),
-six `eval-*` evaluators (theory consistency, adjustment cost on Opus, industry
-disaggregation, estimation/identification, solution/computation, policy validation), matching
-`impl-*` implementers, `change-reviewer`, and two orchestrators. The shared output contract is
-`.claude/docs/REVIEW_RUBRIC.md`.
-
-Run a full review with `claude --agent orchestrator`, then ask for what you want reviewed.
-For most day-to-day work an orchestrated workflow with tiered models (cheap models for
-mechanical edits, strong models for the maths and adjudication, and an independent verification
-pass at the end) has been the more productive pattern — see the session reports under
-`research/` for worked examples.

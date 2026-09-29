@@ -97,3 +97,8 @@ for g in "${GUARDS[@]}"; do
   printf "%-28s " "$g"
   python3 dd_twin/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1
 done
+
+# ⭐ ADDED 2026-09-29 (register §1.-695): CHECK FZ -- the feature reference dynare/au_pac.mod is FROZEN. It lives in dynare/aux
+#    beside the reference's other guards, so it is run here by path rather than through the GUARDS list.
+printf "%-28s " "check_frozen_reference"
+python3 dynare/aux/check_frozen_reference.py 2>&1 | grep -E "^CHECK FZ" | tail -1

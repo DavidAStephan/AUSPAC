@@ -7,6 +7,11 @@ set -u; caffeinate -i -w $$ &
 cd "$(dirname "$0")/../.."
 SPEC=$1; [ -f "$SPEC" ] || { echo "run_scenario: no spec $SPEC"; exit 2; }
 python3 dd_twin/aux/check_rebase_calibration.py > /dev/null || { echo "run_scenario C-STAMP: REFUSED -- Check RC fails (calibration stale); run zsh dd_twin/run_unconditional.sh 200"; exit 3; }
-[ -z "${SCN_DEV:-}" ] && [ dd_twin/probes/class_table_report.txt -ot dd_twin/model/consumption_joint.mod ] && { echo "run_scenario C-STAMP: REFUSED -- class_table_report.txt is older than consumption_joint.mod; the C-EQ tie cannot be read"; exit 3; }
+# C-STAMP part 2 (content, not mtime -- register §1.-697, 2026-09-29): the class table must have scored THIS model. It records the model
+# it scored (P5: "mod_sha1 entry=<12> exit=<12>"); an mtime test refused a class table of the identical model after a revert rewrote
+# the file with the same bytes.
+CT_SHA=$(sed -n 's/.*P5 PASS -- mod_sha1 entry=\([0-9a-f]*\) exit=\([0-9a-f]*\).*/\2/p' dd_twin/probes/class_table_report.txt | head -1)
+LIVE_SHA=$(git hash-object dd_twin/model/consumption_joint.mod | cut -c1-12)
+[ -z "${SCN_DEV:-}" ] && [ "$CT_SHA" != "$LIVE_SHA" ] && { echo "run_scenario C-STAMP: REFUSED -- class_table_report.txt scored model ${CT_SHA:-<none>}, the live consumption_joint.mod is $LIVE_SHA; the C-EQ/C-CT ties cannot be read"; exit 3; }
 /Applications/MATLAB_R2026a.app/bin/matlab -batch "addpath('dd_twin/scenario'); scenario_run('$SPEC')" 2>&1 | grep -E "^SCENARIO|Error" 
 N=$(python3 -c "import json,sys; print(json.load(open('$SPEC'))['name'])"); head -1 dd_twin/scenario/out/$N/report.txt

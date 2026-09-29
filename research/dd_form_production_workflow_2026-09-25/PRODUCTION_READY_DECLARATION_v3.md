@@ -279,3 +279,25 @@ C-Q1 after the recalibration for income-level rows, bar unchanged) and re-ran R1
 eight times the bar — the re-weight changes the steady-state demand scalar (YUP −0.0102 → −0.0070), so it moves the launch point under
 either reading. **R147 is withdrawn, R139 is closed as not landable on this model, and F-DH5a stays a standing disclosure.** The record is
 unchanged: **L166A**. Nothing remains open in the ledger.
+
+---
+
+## ✅ AMENDMENT 5 — 2026-09-29: SCENARIOS IN ALL THREE REGIMES; THE REFERENCE FROZEN; THE PROSE GUARDS RE-POINTED (register §1.-695..-697)
+
+<!-- model-sha1: 5c887c9bd23f6e8e473fde65a781ed9ad2605585 | battery of record: L166A (unchanged; no model change) | written 2026-09-29 -->
+
+**Verdict.** The dd-form model is **deployment-ready for scenario work in all three regimes**. R0 scenarios are unchanged: levels and
+deviations, with bands. MCE and HY scenarios condition **announced, fully credible paths** and publish **deviations from the regime's
+own no-shock path only**, with no levels and no bands (R9-P). The record stays **L166A**, because nothing in the model changed.
+
+| item | outcome | evidence |
+|---|---|---|
+| Forward-regime scenarios | **BUILT.** A `regime` spec field; `condition_path_fwd.m` (a whole-path Newton on the anticipated residual path); one leg convention shared with R0 (`condition_legs.m`, the R0 loop reproduced to max\|dX\| = 0) | §1.-697 |
+| Tie to the published IRFs | **MET** in every forward run. C-EQ 0.0 (a conditioned one-quarter +100 bp path equals the fired eps_i arm); C-CT exact (GDP −0.4469 MCE, −0.6500 HY) | §1.-697, `dd_twin/scenario/out/EXAMPLE_*_{MCE,HY}/report.txt` |
+| Examples | +100 bp for 4 q: GDP trough R0 −0.60 %, MCE −0.53 %, HY −0.76 %; world demand +1 % for 8 q (MCE): +0.08 % | the example reports |
+| The ll reference | **FROZEN** by Check FZ (pin + hook + sweep); its battery is owed only after an UNFREEZE ruling | §1.-695 |
+| Prose guards | **RE-POINTED.** Check G judges each name against its owning model; Check I checks the dd object's freshness and scopes claims by the nearest model marker; Check PD gates the dd model's numbers in the paper at commit time | §1.-696 |
+
+**Standing limits added:** no sequence of unannounced surprises in the forward regimes; no forward levels or bands; the MCE and HY
+no-shock paths use different calibration pairs (DISCLOSURES.txt line 9). A full re-point of the prose to the dd model as the default
+authority waits on rewriting the paper's ll-era sections.

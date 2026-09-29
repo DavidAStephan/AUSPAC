@@ -25,14 +25,14 @@ runners; edit them for a different machine).
 - Raw data: `data/model_data_quarterly.csv`, `data/labour_macro_series.csv`,
   `data/dwelling_data_quarterly.csv`, `data/mining_investment_quarterly_cvm.csv`,
   `data/wdr_observable_q.csv` (build_dbase's five readtable sources).
-- Production-side artefacts (READ-only): `dynare/aux/model_object.json` (the compiled
-  production parameter source every block asserts against),
+- Frozen-reference artefacts (READ-only; frozen by Check FZ, §1.-695): `dynare/aux/model_object.json`
+  (the ported parameter source every block asserts against),
   `dynare/pins/CURRENT_IRF_PINS.txt`, `research/standard_shocks_2026-08-19/csv/eps_i.csv`,
   `dynare/pf/pf_e2_report.txt` (exhibit comparators).
 - Everything else the battery loads (`dbase.mat`, `supply_calib.mat`,
   `consumption_design2_mint.mat`, the compiled joints) is BUILT by the run itself.
 
-⚠ **The production (dynare/) estimation workflow is a different question**:
+⚠ **The frozen reference's (dynare/) estimation workflow is a different question**:
 `dynare/{estimation_data,estimation_meta,nairu_bar}.mat` are gitignored and rebuilt per
 CLAUDE.md's MANUAL-mode recipe — the twin battery does not read them.
 

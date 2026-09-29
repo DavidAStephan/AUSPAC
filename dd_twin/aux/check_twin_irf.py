@@ -518,7 +518,13 @@ def section1(A, pin):
         if not os.path.exists(path):
             gaps.append('%s (missing file %s)' % (label, rel))
             continue
-        m = re.search(pat, norm(open(path).read()))
+        txt = open(path).read()
+        if rel.endswith('.tex'):
+            # ⭐ 2026-09-29 (register §1.-696): a FULL-LINE LaTeX comment is not text. The re-pin notes the landings insert
+            # between wrapped lines (S02_overview.tex:365-367) split 'preprocessor auxiliaries' and turned the RDP twin exo-count
+            # claim into a permanent 'claim not found' gap. Only whole comment lines are dropped, so an inline \\% is untouched.
+            txt = '\n'.join(l for l in txt.split('\n') if not re.match(r'^\s*%', l))
+        m = re.search(pat, norm(txt))
         if not m:
             gaps.append('%s (claim not found -- reworded or removed?)' % label)
             continue

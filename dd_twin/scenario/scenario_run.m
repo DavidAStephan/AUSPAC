@@ -1,11 +1,13 @@
 function ok = scenario_run(specfile)
-% scenario_run -- the dd-form model's SCENARIO TOOL (row DH6.1, register §1.-675; R132/R136). R0 (backward) ONLY: the forward regimes
-% (MCE, HY) are differenced IRF exhibits (R9-P) and are never run here.
+% scenario_run -- the dd-form model's SCENARIO TOOL (row DH6.1, register §1.-675; R132/R136). THREE REGIMES since 2026-09-29
+% (register §1.-697): `regime` 'R0' (backward; levels and deviations, bands) runs below; 'MCE' and 'HY' (forward) go to
+% scenario_run_fwd.m, which publishes DEVIATIONS ONLY from the regime's own no-shock path (R9-P, §1.-314) for an announced,
+% fully credible path, and walls them against the fired eps_i arm (C-EQ) and the published class table (C-CT).
 %
 %   zsh dd_twin/scenario/run_scenario.sh dd_twin/scenario/specs/EXAMPLE_policy_rate.json      (the shell refuses a STALE calibration)
 %
 % THE SPEC (JSON; every field required, none defaulted silently -- C-SPEC):
-%   name, H (quarters), res_carry ('rebase'|'hosts'|'none'), trend (true|false), beliefs ('partnered'|'naive'),
+%   name, regime ('R0'|'MCE'|'HY'), H (quarters), res_carry ('rebase'|'hosts'|'none'), trend (true|false), beliefs ('partnered'|'naive'),
 %   legs: [{var, instrument, mode ('delta'|'level'), path: [..], window: [q1, q2]}]   -- quarters after launch; units are the VARIABLE'S:
 %         AU_I_GAP %/q (0.25 = +100 bp annualised); AU_S_GAP percent (negative = appreciation); AU_PCOM_L log (0.10 = +10 %);
 %         AU_WDR_L log (0.01 = +1 %, an exogenous driver: var == instrument); AU_G via res_AU_G (a residual, log units of G).
@@ -19,10 +21,11 @@ here = fileparts(mfilename('fullpath')); root = fileparts(here); repo = filepart
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model')); addpath(here);
 raw = fileread(specfile); S = jsondecode(raw);
-req = {'name','H','res_carry','trend','beliefs','legs','bands','draws','seed'};
+req = {'name','regime','H','res_carry','trend','beliefs','legs','bands','draws','seed'};
 miss = req(~isfield(S, req)); assert(isempty(miss), 'scenario_run C-SPEC: spec %s lacks %s', specfile, strjoin(miss, ', '));
 assert(any(strcmp(S.res_carry, {'rebase','hosts','none'})) && any(strcmp(S.beliefs, {'partnered','naive'})) && ...
-       any(strcmp(S.bands, {'none','residual','parameter','both'})), 'scenario_run C-SPEC: an enumerated field has an unknown value');
+       any(strcmp(S.bands, {'none','residual','parameter','both'})) && any(strcmp(S.regime, {'R0','MCE','HY'})), ...
+       'scenario_run C-SPEC: an enumerated field has an unknown value');
 L = S.legs; if ~isstruct(L), L = [L{:}]; end
 for k = 1:numel(L)
     assert(all(isfield(L(k), {'var','instrument','mode','path','window'})), 'scenario_run C-SPEC: leg %d lacks a field', k);
@@ -30,6 +33,7 @@ for k = 1:numel(L)
 end
 L = rmfield(L, 'instrument');
 odir = fullfile(here, 'out', S.name); if ~isfolder(odir), mkdir(odir); end
+if ~strcmp(S.regime, 'R0'), ok = scenario_run_fwd(S, L, specfile, here, root, repo, odir); return, end
 cd(fullfile(root, 'model')); global M_ options_ oo_ %#ok<GVMIS>
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 setenv('TWIN_RES_CARRY', '');

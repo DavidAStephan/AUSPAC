@@ -42,6 +42,14 @@ MODEL_OBJ = rp('dynare', 'aux', 'model_object.json')
 # guards) were the two alternatives, and both are worse.
 TWIN_OBJ = rp('dd_twin', 'aux', 'twin_model_object.json')
 MOD_FILE = rp('dynare', 'au_pac.mod')
+TWIN_MOD = rp('dd_twin', 'model', 'consumption_joint.mod')
+# ⭐ RE-POINTED 2026-09-29 (register §1.-696). (1) The dd object's FRESHNESS is now checked against consumption_joint.mod, as the
+# reference's always was: until today a stale twin object would have certified the paper's dd counts against the wrong model.
+# (2) The scope marker is no longer only the word 'twin': since RDP1 the paper names the model of record 'the dd model',
+# 'dd-form' or 'model of record'. A dd claim written without 'twin' would have been judged against the reference and failed loud;
+# the markers below scope it correctly. The reference is FROZEN (§1.-695), so its counts can no longer move.
+TWIN_MARKERS = re.compile(r'\btwin\b|\bdd[- ]form\b|\bdd model\b|model of record', re.I)
+REF_MARKERS = re.compile(r'\bll\b|feature reference|au_pac', re.I)
 RDP = rp('documentation', 'rdp')
 
 
@@ -74,7 +82,14 @@ def twin_scoped(lines, i):
     claim being checked against the twin object -- where it then FAILS unless it happens to
     match the twin exactly. It cannot silently pass.
     """
-    return 'twin' in ' '.join(lines[max(0, i - 3):i]).lower()
+    # When a window names BOTH models ("This subsection describes the ll feature reference; the model of record's dimensions are
+    # stated in ..."), the marker NEAREST the claim decides. Measured 2026-09-29: S02_overview.tex:293 is the one such site.
+    win = ' '.join(lines[max(0, i - 3):i])
+    dd = [m.end() for m in TWIN_MARKERS.finditer(win)]
+    ref = [m.end() for m in REF_MARKERS.finditer(win)]
+    if not dd:
+        return False
+    return not ref or max(dd) > max(ref)
 
 
 def build_rules(mo):
@@ -123,6 +138,10 @@ def main():
     proc = subprocess.run(['git', 'hash-object', MOD_FILE], capture_output=True, text=True)
     if proc.stdout.strip() != mo['stamp']['mod_sha1']:
         stale = True
+    twin_stale = False
+    if twin_rules is not None:
+        tproc = subprocess.run(['git', 'hash-object', TWIN_MOD], capture_output=True, text=True)
+        twin_stale = tproc.stdout.strip() != (json.load(open(TWIN_OBJ)).get('stamp') or {}).get('mod_sha1')
 
     failures = []
     checked = 0
@@ -158,6 +177,10 @@ def main():
     if stale:
         print(f"[WARN] Check I: {checked} dimension claims consistent, but model_object.json "
               "is STALE vs au_pac.mod -- re-run export_model_object and re-check")
+        return 2
+    if twin_stale:
+        print(f"[WARN] Check I: {checked} dimension claims consistent, but twin_model_object.json is STALE vs "
+              "dd_twin/model/consumption_joint.mod -- re-run export_twin_model_object (the battery's export leg) and re-check")
         return 2
     # ⭑ NEGATIVE CONTROL, non-negotiable 7: a re-scope that cannot be seen FAILING is
     # indistinguishable from an exemption. Assert the twin rules reject production's counts.

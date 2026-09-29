@@ -1,0 +1,29 @@
+{
+  "name": "EXAMPLE_policy_rate_MCE",
+  "regime": "MCE",
+  "description": "+100 bp annualised held for four quarters, announced at launch and fully credible (full MCE); deviations only (R9-P)",
+  "H": 40,
+  "res_carry": "rebase",
+  "trend": true,
+  "beliefs": "partnered",
+  "legs": [
+    {
+      "var": "AU_I_GAP",
+      "instrument": "res_AU_I_GAP",
+      "mode": "delta",
+      "path": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "window": [
+        1,
+        4
+      ]
+    }
+  ],
+  "bands": "none",
+  "draws": 0,
+  "seed": 20260929
+}

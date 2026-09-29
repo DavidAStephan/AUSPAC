@@ -1,4 +1,11 @@
-# dd_twin — the parallel genuine-dd model on the native Dynare ECB stack
+# dd_twin — AUSPAC's model: the dd-form model on the native Dynare ECB stack
+
+> **THIS IS THE MODEL (2026-09-29).** AUSPAC has one model, and this folder holds it: the model of record since the cutover of
+> 2026-09-26 (register §1.-614/-615), production-ready per `research/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`
+> (Amendments 1–5). The name `dd_twin` is historical: it began as a twin of the ll model in `dynare/`, which is now only the FROZEN
+> feature reference (register §1.-695). Forecasting: `FORECASTING_MODE.md`; vintage update: `QUARTERLY_UPDATE_PROCEDURE.md`; scenarios
+> in all three regimes: `scenario/README.md`. Text below that calls this model "the twin" or the ll model "production" is the build
+> history, kept as written.
 
 > **Fresh clone?** `BOOTSTRAP.md` (this folder) is the verified from-clone recipe — one
 > command, no gitignored inputs needed for the twin battery (T1/§1.-233, CLEAN1-verified:
@@ -22,7 +29,7 @@
 > an identity nothing targets. PARITY-2 WALL T4 was RESTATED to the new object (the T6 precedent).
 
 Register §1.-68 (the ruling) / §1.-69 (Phase-0 probes + plan, see
-`research/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md`). **The production ll model under
+`research/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md`). [superseded 2026-09-26 by the cutover, §1.-614/-615] **The production ll model under
 `dynare/` — its gates, pins, and the RDP — stays authoritative and untouched until a
 principal-adjudicated cutover on parity evidence. Nothing in this folder is gate evidence
 for the production model.**

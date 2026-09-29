@@ -76,8 +76,49 @@ ALLOWLIST = os.path.join(HERE, "prose_staleness_allowlist.txt")
 BASELINE = os.path.join(HERE, "prose_staleness_baseline.txt")
 
 sys.path.insert(0, HERE)
-os.environ['MODEL_FACTS_MODEL'] = 'prod'   # D.2b (§1.-615): this guard judges au_pac.mod's prose -- pinned to the feature reference
+os.environ['MODEL_FACTS_MODEL'] = 'prod'   # the FEATURE REFERENCE is loaded through model_facts (frozen, §1.-695) ...
 from model_facts import load_model, freshness, REGEN_HINT  # noqa: E402
+
+# ⭐ RE-POINTED 2026-09-29 (register §1.-696): TWO AUTHORITIES, NOT ONE. Until today this guard judged every claim against
+# au_pac.mod's object (D.2b pinned it, §1.-615). The dd-form model is the model of record, but the two objects share only 16
+# parameter names, so a path swap would have silently dropped every judgeable claim about the reference (the paper's §4-§10 are
+# still about it). OWNERSHIP IS PER NAME: a name only the dd model compiles is judged against the dd object; a name only the
+# reference compiles is judged against the (frozen) reference; a SHARED name is judged against the model its file or line is
+# about (dd_twin/ and research/dd_* files, or a line naming the dd model, go to dd; everything else to the reference).
+DD_JSON = os.path.join(REPO, "dd_twin", "aux", "twin_model_object.json")
+DD_MOD = "dd_twin/model/consumption_joint.mod"
+DD_REGEN = "matlab -batch \"addpath('dd_twin/aux'); export_twin_model_object\" (the battery's export leg)"
+DD_FILE_PREFIXES = ("dd_twin/", "research/dd_")
+DD_LINE_MARKERS = re.compile(r"\b(twin|dd[- ]form|dd model|model of record|consumption_joint)\b", re.I)
+
+
+def load_dd():
+    """(params, fresh, stamped, live) for the dd-form object; params {} when missing."""
+    try:
+        with open(DD_JSON) as fh:
+            mo = json.load(fh)
+    except (OSError, ValueError):
+        return {}, None, None, None
+    stamped = (mo.get("stamp") or {}).get("mod_sha1")
+    live = subprocess.run(["git", "hash-object", DD_MOD], capture_output=True, text=True, cwd=REPO).stdout.strip()
+    fresh = bool(stamped and live and stamped == live) if (stamped and live) else None
+    return {q["name"]: q["value"] for q in mo.get("param", []) if q.get("value") is not None}, fresh, stamped, live
+
+
+def make_judge(prod, dd):
+    """judge(name, path, text) -> (live_value, 'dd'|'ref') or None when the name is not a parameter of either model."""
+    def judge(name, path, text):
+        in_dd, in_ref = name in dd, name in prod
+        if in_dd and not in_ref:
+            return dd[name], "dd"
+        if in_ref and not in_dd:
+            return prod[name], "ref"
+        if not (in_dd or in_ref):
+            return None
+        if path.startswith(DD_FILE_PREFIXES) or DD_LINE_MARKERS.search(text):
+            return dd[name], "dd"
+        return prod[name], "ref"
+    return judge
 
 GREEN, RED, YEL, DIM, RST = "\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m"
 if not sys.stdout.isatty():
@@ -85,7 +126,7 @@ if not sys.stdout.isatty():
 
 # Prose trees whose parameter claims are checked. CLAUDE.md is excluded on purpose:
 # it is doctrine, and its few numbers are illustrative rather than authoritative.
-PROSE_DIRS = ("research/", "documentation/")
+PROSE_DIRS = ("research/", "documentation/", "dd_twin/")   # dd_twin/ added §1.-696
 
 # Names that are ordinary words or notation as often as they are model parameters.
 # Judging them would trade precision for recall, which this repo has already paid for once.
@@ -161,7 +202,7 @@ def load_baseline():
 
 def write_baseline(findings, prev):
     """Shrink-only, like every other ratchet in this repo."""
-    keys = {finding_key(p, n, c, t) for p, _, n, c, _, t in findings}
+    keys = {finding_key(p, n, c, t) for p, _, n, c, _, t, *_ in findings}
     grew = keys - prev
     if prev and grew:
         print(f"{RED}[prose-stale] REFUSING to re-pin: {len(grew)} entr(ies) would be "
@@ -219,8 +260,8 @@ def in_expression(text, match):
     return bool(after) and after[0] in OPERATOR_AFTER
 
 
-def scan_line(text, params, allowed):
-    """Return [(name, claimed_text, live)] for judgeable, disagreeing claims on one line."""
+def scan_line(text, judge, allowed, path=""):
+    """Return [(name, claimed_text, live, model)] for judgeable, disagreeing claims on one line."""
     if SUPPRESS_MARKER in text:
         return []
     matches = list(CLAIM_RE.finditer(text))
@@ -228,16 +269,18 @@ def scan_line(text, params, allowed):
     out = []
     for m in matches:
         name, val = m.group(1), m.group(2)
-        if name in AMBIGUOUS_NAMES or name not in params:
+        j = None if name in AMBIGUOUS_NAMES else judge(name, path, text)
+        if j is None:
             continue
+        live, owner = j
         if seen.count(name) > 1:      # sweep, or before/after -> not a claim about the live value
             continue
         if in_expression(text, m):
             continue
         if (name, val) in allowed:
             continue
-        if not agrees(val, params[name]):
-            out.append((name, val, params[name]))
+        if not agrees(val, live):
+            out.append((name, val, live, owner))
     return out
 
 
@@ -363,7 +406,15 @@ def main(argv=None):
         print(f"  Cannot judge prose against a stale model. Regenerate: {REGEN_HINT}")
         return 2
 
-    params, allowed = params_of(model), load_allowlist()
+    prod, allowed = params_of(model), load_allowlist()
+    dd, dd_fresh, dd_stamped, dd_live = load_dd()
+    if dd_fresh is False:
+        print(f"{YEL}[prose-stale] dd-form object is STALE (stamped {str(dd_stamped)[:12]}, tree {str(dd_live)[:12]}): claims about "
+              f"dd-only names are NOT judged this run. Regenerate: {DD_REGEN}{RST}")
+        dd = {}
+    elif not dd:
+        print(f"{YEL}[prose-stale] dd-form object missing ({os.path.relpath(DD_JSON, REPO)}): only reference-owned claims judged.{RST}")
+    judge = make_judge(prod, dd)
 
     if args.files:
         lines, targets, advisory = whole_files(args.files), args.files, False
@@ -378,13 +429,15 @@ def main(argv=None):
 
     findings = []
     for path, lineno, text in lines:
-        for name, claimed, live in scan_line(text, params, allowed):
-            findings.append((path, lineno, name, claimed, live, text.strip()))
+        for name, claimed, live, owner in scan_line(text, judge, allowed, path):
+            findings.append((path, lineno, name, claimed, live, text.strip(), owner))
 
     if advisory:
         print(f"{DIM}[prose-stale] advisory sweep: {len(targets)} files, "
               f"{len(lines)} lines{RST}")
-        print(f"  parameter claims disagreeing with the live model: {len(findings)}")
+        nd = sum(1 for f in findings if f[6] == "dd")
+        print(f"  parameter claims disagreeing with the live model: {len(findings)} "
+              f"({nd} against the dd-form model of record, {len(findings) - nd} against the frozen reference)")
         if findings:
             from collections import Counter
             top = Counter(f[2] for f in findings).most_common(10)
@@ -435,12 +488,13 @@ def main(argv=None):
 
     print(f"\n{RED}==== prose-staleness gate (Check G): BLOCKED "
           f"({len(findings)} stale claim(s)) ===={RST}")
-    for path, lineno, name, claimed, live, text in findings:
+    for path, lineno, name, claimed, live, text, owner in findings:
+        who = "the dd-form model of record" if owner == "dd" else "the frozen feature reference au_pac.mod"
         print(f"{RED}  ! {path}:{lineno}{RST}")
-        print(f"      {name} = {claimed}   but the compiled model has {live}")
+        print(f"      {name} = {claimed}   but {who} has {live}")
         print(f"      {DIM}{text[:110]}{RST}")
     print(f"\n  These are lines this commit ADDS, so they are new claims, not history.")
-    print(f"  Confirm the live value:  python3 dynare/aux/model_facts.py <name>")
+    print(f"  Confirm the live value:  python3 dynare/aux/model_facts.py <name>   (add --prod for the reference)")
     print(f"  If you are deliberately quoting a superseded value, mark the line "
           f"{SUPPRESS_MARKER}.")
     print(f"  If the value recurs constantly, add it (with a reason) to")

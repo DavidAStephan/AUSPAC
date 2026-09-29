@@ -43,10 +43,16 @@ Blocks on:
      2026-08-13): `_hat` used for something that is not one of the six PAC blocks (or a PAC
      block whose target is not `_hat`), or a new/removed error-correction target not reflected
      in dynare/aux/target_convention_pin.txt. Fast, MATLAB-free, no model_object.json.
-  G. a line ADDED to research/ or documentation/ prose that quotes a parameter value the
-     compiled model contradicts (dynare/aux/check_prose_staleness.py, 2026-08-01). Judges
-     added lines only, so historical records are never touched; mark a deliberate historical
-     quote [superseded].
+  G. a line ADDED to research/, documentation/ or dd_twin/ prose (.md, and the paper's .tex) that
+     quotes a parameter value the compiled model contradicts (dynare/aux/check_prose_staleness.py,
+     2026-08-01; re-pointed 2026-09-29, §1.-696: each name is judged against the model that owns it,
+     the dd-form model of record or the frozen reference). Judges added lines only, so historical
+     records are never touched; mark a deliberate historical quote [superseded].
+  PD. a paper edit that disagrees with the dd-form model of record (Checks TT, U and RDP-H from
+     dd_twin/aux, 2026-09-29, §1.-696).
+  FZ. any change to the FROZEN feature reference dynare/au_pac.mod, its satellites, build_pv_var.m,
+     model_object.json or CURRENT_IRF_PINS.txt (dynare/aux/check_frozen_reference.py, 2026-09-29,
+     §1.-695). Admitted only with AUSPAC_UNFREEZE=1.-NNN citing a register entry headed UNFREEZE.
 
 Checks F and G have their OWN triggers (RDP sections / the pin file / prose .md) rather than
 au_pac.mod, and run before the belief-sync early return, so a docs-only commit is still gated.
@@ -62,6 +68,7 @@ Env var summary:
   AUSPAC_SKIP_HOOKS=1   bypass this hook entirely (not recommended)
   AUSPAC_FULL_SYNC=1    run MATLAB Tier-1/2 guard (check_belief_sync) when aux_*.mod staged
   AUSPAC_TIER3=1        additionally run Tier-3 gate (check_tier3_sync.sh); requires FULL_SYNC
+  AUSPAC_UNFREEZE=1.-N  admit a change to the frozen reference under that register ruling (Check FZ)
 
 Bypass: `AUSPAC_SKIP_HOOKS=1 git commit ...` or `git commit --no-verify`.
 """
@@ -193,7 +200,10 @@ def main():
     # commit ADDS: a line written today quoting a superseded value is a new error, while a
     # line written in June quoting June's value is history and is never touched. Suppress a
     # deliberate historical quote with [superseded] on the line.
-    prose_files = re.compile(r"^(research|documentation)/.*\.md$")
+    # RE-POINTED 2026-09-29 (register §1.-696): the guard now judges each claim against the model that owns the name (the dd-form
+    # model of record or the frozen reference), and the trigger covers dd_twin/*.md and the paper's .tex, which the script already
+    # read but the hook never staged it for.
+    prose_files = re.compile(r"^((research|documentation|dd_twin)/.*\.md|documentation/rdp/.*\.tex)$")
     if check_all or any(prose_files.match(f) for f in staged):
         guard = os.path.join(REPO, "dynare", "aux", "check_prose_staleness.py")
         if not os.path.isfile(guard):
@@ -214,7 +224,9 @@ def main():
     # neither reads a DIMENSION; the 2026-08-07 sweep then found five MORE stale sites the
     # hand sweep had missed. Compares every "N endogenous/exogenous/parameters/equations"
     # claim in the RDP prose against model_object.json. Exit 2 = model object stale (warn).
-    dims_files = re.compile(r"^(documentation/rdp/.*\.tex|dynare/au_pac\.mod)$")
+    # RE-POINTED 2026-09-29 (§1.-696): also fires on the dd-form model and its object, since the paper quotes both models' counts.
+    dims_files = re.compile(r"^(documentation/rdp/.*\.tex|dynare/au_pac\.mod|dd_twin/model/consumption_joint\.mod"
+                            r"|dd_twin/aux/twin_model_object\.json)$")
     if check_all or any(dims_files.match(f) for f in staged):
         guard = os.path.join(REPO, "dynare", "aux", "check_paper_dims.py")
         if not os.path.isfile(guard):
@@ -226,9 +238,9 @@ def main():
             elif r.returncode != 0:
                 print(f"\n{RED}==== paper-dimensions gate (Check I): BLOCKED ===={RST}")
                 print(r.stdout.rstrip())
-                print(f"\n  Fix the RDP claim (live counts are in dynare/aux/model_object.json),")
-                print(f"  or if the model genuinely changed dimensions, re-export first:")
-                print(f"  matlab -batch \"addpath('dynare/paper'); export_model_object\"")
+                print(f"\n  Fix the RDP claim. Live counts: dd_twin/aux/twin_model_object.json (the dd-form model of record) or")
+                print(f"  dynare/aux/model_object.json (the frozen reference). If the dd model changed dimensions, re-export first:")
+                print(f"  matlab -batch \"addpath('dd_twin/aux'); export_twin_model_object\"")
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
                 return 1
 
@@ -256,6 +268,55 @@ def main():
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
                 return 1
             print(r.stdout.rstrip())
+
+    # ---- Check PD: the dd-form model's numbers in the paper (2026-09-29, register §1.-696) ----
+    # Check P guards the ll reference's IRF numbers against CURRENT_IRF_PINS.txt, which is now FROZEN (§1.-695). The model of
+    # record's numbers in the paper were guarded only in the dd_twin guard sweep: Check TT (the §11 three-regime table must
+    # regenerate byte-identically from the live class table), Check U (the S02/S11 exhibit-number registry against the twin's
+    # reports and object) and Check RDP-H (Appendix H's estimates table). A commit could publish a paper edit that disagreed with
+    # the model of record, and the sweep would only say so afterwards. This runs all three at commit time (about one second).
+    dd_paper = re.compile(r"^(documentation/rdp/(sections|tables|appendix)/[^/]*\.tex|dd_twin/probes/class_table_report\.txt"
+                          r"|dd_twin/aux/twin_model_object\.json)$")
+    if check_all or any(dd_paper.match(f) for f in staged):
+        for label, script in (("TT", "check_twin_regime_table.py"), ("U", "check_twin_irf.py"),
+                              ("RDP-H", "check_rdp_estimates_table.py")):
+            guard = os.path.join(REPO, "dd_twin", "aux", script)
+            if not os.path.isfile(guard):
+                print(f"{RED}==== dd-paper gate (Check PD/{label}): BLOCKED -- {script} missing ===={RST}")
+                return 1
+            r = subprocess.run([sys.executable, "-B", guard], capture_output=True, text=True, cwd=REPO)
+            last = [l for l in r.stdout.splitlines() if l.startswith(("CHECK", "["))][-1:] or ["(no verdict line)"]
+            if r.returncode != 0:
+                print(f"\n{RED}==== dd-paper gate (Check PD/{label}): BLOCKED ===={RST}")
+                print(r.stdout.rstrip()[-3000:])
+                print(f"\n  The paper disagrees with the dd-form model of record. Fix the paper, or regenerate the table")
+                print(f"  (python3 dd_twin/aux/make_twin_regime_table.py / make_rdp_estimates_table.py) after a battery.")
+                print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
+                return 1
+            print(f"[dd-paper] {last[0]}")
+
+    # ---- Check FZ: the FROZEN feature reference (2026-09-29, register §1.-695) ----
+    # Trigger: a staged path in the frozen set (au_pac.mod, its data CSV, the aux_*.mod satellites,
+    # build_pv_var.m, model_object.json, CURRENT_IRF_PINS.txt). BLOCKS unless AUSPAC_UNFREEZE cites a
+    # register entry whose heading contains UNFREEZE. Runs before the belief-sync early return so no
+    # commit that touches the reference can skip it.
+    frozen_files = re.compile(r"^dynare/(au_pac\.mod|au_pac_model_data\.csv|aux/aux_[^/]*\.mod|aux/build_pv_var\.m"
+                              r"|aux/model_object\.json|pins/CURRENT_IRF_PINS\.txt)$")
+    fz_staged = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=D"],
+                               capture_output=True, text=True).stdout.split()
+    if check_all or any(frozen_files.match(f) for f in staged + fz_staged):
+        guard = os.path.join(REPO, "dynare", "aux", "check_frozen_reference.py")
+        if not os.path.isfile(guard):
+            print(f"{RED}==== frozen-reference gate (Check FZ): BLOCKED -- check_frozen_reference.py missing ===={RST}")
+            return 1
+        r = subprocess.run([sys.executable, guard] + ([] if check_all else ["--staged"]), capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"\n{RED}==== frozen-reference gate (Check FZ): BLOCKED ===={RST}")
+            print(r.stdout.rstrip())
+            print(f"\n  dynare/au_pac.mod is the FROZEN feature reference; the model of record is dd_twin/.")
+            print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
+            return 1
+        print(r.stdout.rstrip())
 
     if not (touch_literals or touch_hsources):
         return 0  # nothing belief-related staged
