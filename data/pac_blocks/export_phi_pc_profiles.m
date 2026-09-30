@@ -1,5 +1,5 @@
 %% export_phi_pc_profiles.m -- emit the estimated CUMULATIVE consumer ERPT profiles + HAC
-%  covariances, for the MODEL-SPACE minimum distance in dynare/b4_phi_pc_mindist.m.
+%  covariances, for the MODEL-SPACE minimum distance in archive/b4_phi_pc_mindist.m.
 %
 %  Four profiles: {full, 1993Q2+} x {consumer eq WITH own AR(1), consumer eq in the MODEL's own
 %  form (ECM level term, no own lag)}.  The AR variant is the one MOST favourable to a Koyck

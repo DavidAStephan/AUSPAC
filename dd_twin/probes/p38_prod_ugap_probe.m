@@ -14,7 +14,7 @@
 % TEMPLATE: dd_twin/probes/m5_prod_cpi_perm_probe.m (same compile, T=-(J0\Jm1)/R=-(J0\Jexo) state
 % space, pval off M_.params via a LOCAL anonymous handle -- never a captured-by-value M_ --, H=400,
 % the A3 shock-size normalisation off shock_index.csv's own target_size column, ONE fprintf per
-% number). PRODUCTION SIDE ONLY -- one compile, REGIME=0, dynare/ read-only.
+% number). PRODUCTION SIDE ONLY -- one compile, REGIME=0, archive/ read-only.
 %
 % BECAUSE ln_N_m/ln_N_nmk/ln_N_ag/ln_n_level_nm/n_hat are THEMSELVES compiled endogenous STATES
 % (each carries its own accumulator law in au_pac.mod), every split in P-L1..P-L4 is a per-period
@@ -33,19 +33,19 @@
 %       K_nhat = rho_n_aux + a_n_y + a_n_pop + abs(a_n_rw) + 1
 %   C3  superposition: the ln_N_m/ln_N_nmk/ln_N_ag own-VA + trend-netting cumulative splits sum to
 %       the actual dv at every q<=H, DERIVED floor (accounting, exact by construction to fp noise).
-%   C8  dbase pre-flight (au_pac.mod reads dynare/estimation_data.mat via the model's own baseline,
+%   C8  dbase pre-flight (au_pac.mod reads archive/estimation_data.mat via the model's own baseline,
 %       not a dseries file here -- the PRODUCTION-side C8 substitute is the compiled endo/exo/param
 %       triple PRINTED, matching C9's twin-side scope discipline).
 %   C10 solver triple re-asserted post-compile, PRINTED.
 %
-% NO MODEL FILE IS EDITED. dynare/ touched only by compiling (its own gitignored build artefacts).
+% NO MODEL FILE IS EDITED. archive/ touched only by compiling (its own gitignored build artefacts).
 %
 % CWD CONTRACT: a SCRIPT (m4/m5 prod-probe idiom), root self-resolved via mfilename.
 %   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_p38_prod_ugap_probe.m')"
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 repo = fileparts(root);                                % repo root
-dynareDir = fullfile(repo, 'dynare');
+dynareDir = fullfile(repo, 'archive');
 dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
 reportPath = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'p38_prod_ugap_report_3_8A.txt');
 p38fid = fopen(reportPath, 'w');
@@ -55,7 +55,7 @@ p38rep('dd-twin 3.8A MEASUREMENT -- ladder row 3.8, LABOUR-side (no model change
 p38rep('STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.2\n');
 p38rep('run stamp: %s\n\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 
-[~, mfOut] = system(sprintf('cd %s && python3 dynare/aux/model_facts.py --stamp', repo));
+[~, mfOut] = system(sprintf('cd %s && python3 dd_twin/aux/model_facts.py --stamp', repo));
 p38rep('%s\n', mfOut);
 
 global M_ oo_ options_ %#ok<TLEV>

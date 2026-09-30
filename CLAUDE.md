@@ -12,13 +12,20 @@ repository.
 (Amendments 1–5). The folder name is historical: it began as a "twin" of the older model and is no longer a twin of anything. It is
 not renamed because hundreds of scripts, pins, sealed manifests and register entries address it by that path.
 
-`dynare/au_pac.mod` is **not a second model**. It is the **frozen feature reference** the dd model was ported from (register
-§1.-695): nothing develops it, its battery is not run, and Check FZ blocks any change to it without an UNFREEZE ruling. It stays in the
-repo for three reasons: the dd model's blocks read PORTED parameter values from its `dynare/aux/model_object.json`; the dd model's
-comparator columns read its certified IRFs from `dynare/pins/CURRENT_IRF_PINS.txt`; and the paper's §4–§10 still describe it. Its
-material is collected in the last section of this file, "The frozen feature reference".
+**The earlier ll-form model is ARCHIVED in `archive/`** (it was `dynare/` until 2026-10-01, register §1.-714). `archive/au_pac.mod` is
+**not a second model**: it is the **frozen feature reference** the dd model was ported from (§1.-695). Nothing develops it, its battery
+is not run, and Check FZ blocks any change to it without an UNFREEZE ruling. Production does not run code from `archive/`:
+- the dd model reads the reference's two record files from **frozen copies in `dd_twin/ported/`** (`model_object.json`, the ported
+  parameter values its blocks read; `CURRENT_IRF_PINS.txt`, the certified IRFs its comparator columns read). Check FZ holds each copy
+  byte-identical to its original in `archive/aux/` and `archive/pins/`;
+- the tools production uses every day live in `dd_twin/aux/`: `model_facts.py`, Check G `check_prose_staleness.py`, Check I
+  `check_paper_dims.py`, Check P `check_paper_irf.py`, Check F `check_paper_pins.py`, Check FZ `check_frozen_reference.py`;
+- a few guards and probes READ the reference's text for comparison (`archive/au_pac.mod`, the `archive/aux/aux_*.mod` satellites), read-only.
+The paper's §4–§10 still describe the reference. Its material is collected in the last section of this file, "The archived feature
+reference". Older register entries and research records say `dynare/…`: read those paths as `archive/…` (history is not rewritten).
+Dead dd experiments are in `archive/dd_twin_experiments/`; battery markers (`<TAG>.done`, `.blockcheck`) are in `dd_twin/ledger/`.
 
-> - **Model state:** `python3 dynare/aux/model_facts.py <name>` answers from the dd model (`--prod` for the frozen reference).
+> - **Model state:** `python3 dd_twin/aux/model_facts.py <name>` answers from the dd model (`--prod` for the frozen reference).
 > - **Battery for a change:** `zsh dd_twin/run_mini.sh <TAG>` per row (R97), `zsh dd_twin/run_step_fast.sh <TAG>` per phase or
 >   landing, plus `zsh dd_twin/aux/run_guard_sweep.sh`. Judge a pilot by its log (`PILOT: ABORTED`), never by the tracked gate report.
 > - **Forecasting:** `dd_twin/FORECASTING_MODE.md` (R0, add-factored); **quarterly vintage update:** `dd_twin/QUARTERLY_UPDATE_PROCEDURE.md`.
@@ -62,7 +69,7 @@ material is collected in the last section of this file, "The frozen feature refe
 Three classes of claim live in this repo, and they do **not** have the same authority. Mixing
 them up is how stale numbers get quoted with confidence — measured 2026-08-01, **561
 parameter-value claims** in `research/` and `documentation/` disagreed with the compiled model
-(reproduce: `python3 dynare/aux/check_prose_staleness.py --all`). Most are legitimate
+(reproduce: `python3 dd_twin/aux/check_prose_staleness.py --all`). Most are legitimate
 historical records; the defect is that nothing in the text says which.
 
 | class | authoritative source | prose status |
@@ -73,21 +80,21 @@ historical records; the defect is that nothing in the text says which.
 
 **The rule: read the register for verdicts, never for values.**
 
-**Look model state up, don't grep for it.** `dynare/aux/model_facts.py` answers from the
+**Look model state up, don't grep for it.** `dd_twin/aux/model_facts.py` answers from the
 compiled model object and **refuses to answer when that object is stale**, which grepping the
 `.mod` cannot do:
 
 ```
-python3 dynare/aux/model_facts.py kappa_w        # value + assignment sites + build flags
-python3 dynare/aux/model_facts.py --like alpha_s # search
-python3 dynare/aux/model_facts.py --check        # freshness only
-python3 dynare/aux/model_facts.py --stamp        # front matter for a new doc
+python3 dd_twin/aux/model_facts.py kappa_w        # value + assignment sites + build flags
+python3 dd_twin/aux/model_facts.py --like alpha_s # search
+python3 dd_twin/aux/model_facts.py --check        # freshness only
+python3 dd_twin/aux/model_facts.py --stamp        # front matter for a new doc
 ```
 
 It reads `dd_twin/aux/twin_model_object.json` (the dd model's compiled object; `model_facts.py --check` prints the live
 counts, do not hand-maintain them), freshness-checked against `dd_twin/model/consumption_joint.mod` and written by the battery's
 export leg (`matlab -batch "addpath('dd_twin/aux'); export_twin_model_object"` from the repo root). `--prod` answers from the
-frozen reference's `dynare/aux/model_object.json` instead.
+frozen reference's object instead (its copy `dd_twin/ported/model_object.json`, byte-identical to `archive/aux/model_object.json`).
 
 **Investigation protocol.** 1. Start from the model — `model_facts` for values, the `.mod` for
 equations; cite `file:line`. 2. *Then* the register, for rulings only. 3. A measurement in prose
@@ -95,7 +102,7 @@ is a pointer — follow it to its artefact or mark it `[unverified]`. 4. Never d
 from a summary, including memory and previous session reports. 5. Open new research documents
 with a `model-sha1` stamp (`model_facts.py --stamp`) so staleness is visible at read time.
 
-**Check G** (`dynare/aux/check_prose_staleness.py`, pre-commit) enforces this on the lines a
+**Check G** (`dd_twin/aux/check_prose_staleness.py`, pre-commit) enforces this on the lines a
 commit *adds*: a line written today quoting a superseded value is a new error, while a line
 written in June quoting June's value is history and is never touched. Mark a deliberate
 historical quote `[superseded]`. `--all` gives an advisory full-repo sweep that never blocks. Since 2026-09-29 (§1.-696) it judges
@@ -178,28 +185,29 @@ mechanical edits, strong models for the maths and adjudication, and an independe
 pass at the end) has been the more productive pattern — see the session reports under
 `research/` for worked examples.
 
-## The frozen feature reference (`dynare/`)
+## The archived feature reference (`archive/`)
 
-Everything in this section describes `dynare/au_pac.mod`, the ll model the dd model was ported from. **It is FROZEN (2026-09-29,
-register §1.-695):** Check FZ (`dynare/aux/check_frozen_reference.py`) pins it, its `aux_*.mod` satellites, `build_pv_var.m`,
-`model_object.json` and `CURRENT_IRF_PINS.txt`; the pre-commit hook blocks any change to them unless `AUSPAC_UNFREEZE=1.-NNN`
+Everything in this section describes `archive/au_pac.mod`, the ll model the dd model was ported from, **archived in `archive/`
+since 2026-10-01 (register §1.-714; it was `dynare/`, and every path below was re-pointed)**. **It is FROZEN (2026-09-29,
+register §1.-695):** Check FZ (`dd_twin/aux/check_frozen_reference.py`) pins it, its `aux_*.mod` satellites, `build_pv_var.m`,
+`model_object.json` and `CURRENT_IRF_PINS.txt` (and their copies in `dd_twin/ported/`); the pre-commit hook blocks any change to them unless `AUSPAC_UNFREEZE=1.-NNN`
 cites a register entry whose heading contains UNFREEZE. None of what follows is owed routinely; it applies again only after such a
 ruling. Its own pre-commit guards (Checks A–F and K–N) still fire if a frozen file is staged under an unfreeze.
 
 ### How the reference was run
 
-- The reference is a single monolith: **`dynare/au_pac.mod`**. Most scripts run as
-  `matlab -sd dynare -batch "script_name"` from the repo root.
+- The reference is a single monolith: **`archive/au_pac.mod`**. Most scripts run as
+  `matlab -sd archive -batch "script_name"` from the repo root.
 - **Three expectation regimes**, selected by preprocessor flag: `REGIME=0` backward VAR
   (its default), `REGIME=1` full-MCE, `REGIME=2` HYBRID. Non-default regimes are
   selected with the environment variable, e.g.
-  `DYN_FLAGS="-DREGIME=1" matlab -sd dynare -batch "check_bk"`.
+  `DYN_FLAGS="-DREGIME=1" matlab -sd archive -batch "check_bk"`.
 
-- Its object `dynare/aux/model_object.json` (now frozen) was regenerated by
-  `matlab -batch "addpath('dynare/paper'); export_model_object"` from the repo root (the script asserts CWD = repo root). That
-  exporter does **not** compile, solve, or touch `dynare/au_pac/`, so it was exempt from the never-run-gates-concurrently hazard.
+- Its object `archive/aux/model_object.json` (now frozen) was regenerated by
+  `matlab -batch "addpath('archive/paper'); export_model_object"` from the repo root (the script asserts CWD = repo root). That
+  exporter does **not** compile, solve, or touch `archive/au_pac/`, so it was exempt from the never-run-gates-concurrently hazard.
 
-### dynare/ layout (restructured 2026-07-27)
+### archive/ layout (restructured 2026-07-27; moved from dynare/ 2026-10-01)
 
 Top level holds **only** `au_pac.mod` (plus its `au_pac_model_data.csv` companion and
 `startup.m`). Everything else is grouped by role:
@@ -211,18 +219,19 @@ Top level holds **only** `au_pac.mod` (plus its `au_pac_model_data.csv` companio
 | `paper/` | RDP figure/table generators (`make_rdp_*`, `export_*`, `gen_*`, `extract_*`) + `paper_artifacts/` |
 | `forecast/` | `run_forecast`, the `forecast_*` harness, `D26_oos_harness`, OOS results |
 | `diagnostics/` | `c_shock_diag*`, `m7_*`, `v_final_verify_*` and the tracked evidence `.txt` they produce |
-| `aux/` | Tier-3 sync machinery (unchanged) |
+| `aux/` | Tier-3 sync machinery and the reference's own guards (Checks E, J, K, M, N, weight closure, generator constants) |
+| `dd_twin_experiments/` | abandoned dd experiments (`M2*_killed`, `M2*_bak`), moved out of `dd_twin/` on 2026-10-01 |
 
-**Invocation is unchanged.** `matlab -sd dynare -batch "check_bk"` still works: `dynare/startup.m`
+**Invocation (after an UNFREEZE only).** `matlab -sd archive -batch "check_bk"` works: `archive/startup.m`
 runs automatically from the start directory and adds each subfolder to the path. Do not "fix"
 call sites by adding subfolders to them.
 
-**The CWD convention is load-bearing.** Scripts run with CWD = `dynare/`, because the Dynare
+**The CWD convention is load-bearing.** Scripts run with CWD = `archive/`, because the Dynare
 preprocessor must find `au_pac.mod` there and writes `au_pac/` and `+au_pac/` alongside it. So a
 script in a subfolder must **prefix what it writes** and **leave bare what it loads**:
 
 ```matlab
-fopen('gates/check_bk_report.txt','w')   % WRITE: explicit prefix, resolved from dynare/
+fopen('gates/check_bk_report.txt','w')   % WRITE: explicit prefix, resolved from archive/
 load('estimation_data.mat')              % LOAD:  bare, resolved via the MATLAB path
 ```
 
@@ -236,34 +245,34 @@ Its §3 lists the **gate battery for `au_pac.mod`**. Since the freeze (§1.-695)
 1. All three stability gates — `check_bk_var` (REGIME=0), `check_bk` (HYBRID), and
    `DYN_FLAGS="-DREGIME=1" check_bk` (full-MCE). **Run all three**: the full-MCE report once
    went 30 days stale across two promotion cycles.
-2. `bash dynare/aux/check_tier3_sync.sh` — four legs (h_pac regen, kappa_c_gn, PV-literal
+2. `bash archive/aux/check_tier3_sync.sh` — four legs (h_pac regen, kappa_c_gn, PV-literal
    hashes, kappa_w lambda drift). Requires a **clean tree**; it git-mutates and restores.
 3. `research/fix_workflow_2026-07-23/C21_fragility_register_run.m` — fragility register.
 4. `check_gn_residuals` — growth-neutrality identity, and the single source for the RDP's GN
    tables.
-5. `repin_irf` — regenerates `dynare/pins/CURRENT_IRF_PINS.txt` end to end; follow with
+5. `repin_irf` — regenerates `archive/pins/CURRENT_IRF_PINS.txt` end to end; follow with
    `derive_nominal_pins` / `derive_supply_pins`, which independently re-derive and `error()`
    on divergence.
 6. `irf_uncertainty_bands` — the C18 fan.
-7. `python3 dynare/aux/check_appendix_tables.py` — the Appendix C/D bijection against
+7. `python3 archive/aux/check_appendix_tables.py` — the Appendix C/D bijection against
    `model_object.json` (9 checks). MATLAB-free, but it belongs in the battery rather than with
    the cheap checks below: it is the **consumer side** of `export_model_object`, so it goes
    stale on exactly the events this battery exists to catch. Regenerate with
    `make_appendix_tables.py`. It was found four-checks-failing on 2026-08-06 with 58 parameters
    missing from the published appendix.
-8. `python3 dynare/aux/check_appendix_b.py` — Appendix B coverage/naming bijection against the
+8. `python3 archive/aux/check_appendix_b.py` — Appendix B coverage/naming bijection against the
    compiled equation list (same consumer-side coupling as item 7; backlog ratchet in
    `documentation/rdp/_inventory/appendix_b_backlog.txt`). Coverage and naming only — it
    cannot see wrong maths inside a correctly-named entry.
-9. `python3 dynare/aux/check_paper_dims.py` — Check I, RDP dimension claims vs
+9. `python3 dd_twin/aux/check_paper_dims.py` — Check I, RDP dimension claims vs
    `model_object.json` (also pre-commit, fires on staged RDP `.tex` or `au_pac.mod`).
-10. `python3 dynare/aux/check_zero_loaded.py` — **Check J**, the zero-loaded-live-channel guard.
+10. `python3 archive/aux/check_zero_loaded.py` — **Check J**, the zero-loaded-live-channel guard.
     Same consumer-side coupling as items 7–8 (it reads `model_object.json`), and it belongs in
     the battery rather than with the cheap checks because a companion regen is exactly the event
     that can leave a state wired but weightless. See the fuller note below.
 
 Six further MATLAB-free checks, cheap enough to run any time:
-`python3 dynare/aux/check_paper_irf.py` (**Check P**, the paper-IRF guard — pre-commit, fires on
+`python3 dd_twin/aux/check_paper_irf.py` (**Check P**, the paper-IRF guard — pre-commit, fires on
 staged `S11_properties.tex` / `tab_s11_regime_comparison.tex` or `CURRENT_IRF_PINS.txt`. Checks the
 RDP's monetary-IRF numbers against the pin file from an **explicit claim registry**, so it has no
 false positives and an unguarded claim shows up as a visible registry gap rather than silence.
@@ -271,17 +280,17 @@ Built 2026-08-18 after §11.1's whole regime table was found a vintage behind �
 −0.535/−0.489/−0.527 against a live −0.336/−0.325/−0.342 — under a note claiming every row was read
 from the pin file. Check F reads the pin file's *provenance*, Check G *parameter values*, Check I
 *dimensions*; **none reads an IRF number in prose**, which is how it survived every guard);
-`python3 dynare/aux/check_structural_claims.py` (also enforced as pre-commit **Check E**);
-`python3 dynare/aux/find_dead_names.py` (declared-but-unreferenced names; **hand-verify every
+`python3 archive/aux/check_structural_claims.py` (also enforced as pre-commit **Check E**);
+`python3 archive/aux/find_dead_names.py` (declared-but-unreferenced names; **hand-verify every
 survivor** — it reported 43 `h_pac_*` false positives before it learned to shield families that
 are referenced by regex in `patch_hpac.m`);
-`python3 dynare/aux/check_zero_loaded.py` (**Check J**, the zero-loaded-live-channel guard — see
+`python3 archive/aux/check_zero_loaded.py` (**Check J**, the zero-loaded-live-channel guard — see
 below);
-`python3 dynare/aux/check_target_convention.py` (**Check M**, the ECM-target naming guard — see
+`python3 archive/aux/check_target_convention.py` (**Check M**, the ECM-target naming guard — see
 below);
-`python3 dynare/aux/check_satellite_fidelity.py` (**Check N**, the satellite-vs-live guard — see
+`python3 archive/aux/check_satellite_fidelity.py` (**Check N**, the satellite-vs-live guard — see
 below); and
-`python3 dynare/aux/check_prose_staleness.py --all` (advisory sweep of parameter claims in
+`python3 dd_twin/aux/check_prose_staleness.py --all` (advisory sweep of parameter claims in
 prose — the blocking form is pre-commit **Check G**, which judges only the lines a commit
 *adds*, so historical records are never touched).
 
@@ -342,14 +351,14 @@ and nothing tested it. `check_bk_var` and `check_bk` now both carry an `fx_ok` l
 `s_gap < 0` on the monetary shock in all three regimes (`s_gap < 0` = appreciation).
 
 ⚠ **Running the REGIME=1 gate LAST leaves the build artefacts in MCE state, and two battery items
-read them.** `DYN_FLAGS="-DREGIME=1" check_bk` recompiles, overwriting `dynare/au_pac/model/json/`
+read them.** `DYN_FLAGS="-DREGIME=1" check_bk` recompiles, overwriting `archive/au_pac/model/json/`
 with the full-MCE variant (417 equations, no belief-VAR `b_*` block). Battery items 7 and 8 —
 `check_appendix_tables.py` (4.8) and `check_appendix_b.py` (B1/B4) — read that JSON, not
 `model_object.json`, so they then fail *spuriously*: B1 reports an equation count ~14 short of
 `endo` and B4 reports twelve `b_*` orphans. **Following the documented battery order reproduces
 this exactly** (gates are item
 1, the appendix checks items 7–8). Fix is not to adjudicate the findings — recompile the
-production regime first: `matlab -sd dynare -batch "addpath('<dynare>/matlab'); dynare au_pac.mod
+production regime first: `matlab -sd archive -batch "addpath('<dynare>/matlab'); dynare au_pac.mod
 -DREGIME=0 nograph"`. Hit 2026-08-13.
 
 ⚠ **A gate report is not proof the gate ran.** Two scripts died silently at the 2026-07-27
@@ -365,16 +374,16 @@ source reaching **2026Q1**; `dataset.csv`/`extended_dataset.csv` stop at 2025Q4 
 matlab -batch "cd data; build_from_manual"                # -> 132 obs, 1993Q2-2026Q1
 matlab -batch "run('data/build_u_meas_rep_observable.m')" # -> 11th observable + nairu_bar.mat
 ```
-`dynare/{estimation_data,estimation_meta,nairu_bar}.mat` are gitignored and unrecoverable from git.
+`archive/{estimation_data,estimation_meta,nairu_bar}.mat` are gitignored and unrecoverable from git.
 `prepare_estimation_data.m` now refuses to overwrite a longer panel.
 
 A comment in `au_pac.mod` asserting **"X feeds nothing live"** or **"is reporting-only"** is a
 falsifiable claim about the reference graph, not commentary. Two have already been wrong. It is now
-checked mechanically by `dynare/aux/check_structural_claims.py`, wired into the pre-commit hook as
+checked mechanically by `archive/aux/check_structural_claims.py`, wired into the pre-commit hook as
 **Check E** (fires whenever `au_pac.mod` is staged; fast, MATLAB-free). The test is transitive: a
 claim fails only if the variable's reader closure reaches a *dynamic* variable — a pure reporting
 closure is fine, which is why `ln_IB`/`ln_IH` correctly pass.
 
-`dynare/pins/CURRENT_IRF_PINS.txt` is the authoritative IRF record. Never hardcode pin values into
+`archive/pins/CURRENT_IRF_PINS.txt` is the authoritative IRF record. Never hardcode pin values into
 scripts or doc headers — read them from the pin file. Hardcoded baselines have silently
 decoupled from the model at least three times.

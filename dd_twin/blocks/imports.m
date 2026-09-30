@@ -38,9 +38,9 @@ dynare('imports', 'nopreprocessoroutput', 'notime')
 % ======================================================================
 % CHECK A — THE PORT REPRODUCES PRODUCTION'S OWN WEIGHTS, BIT FOR BIT (§1.-78,
 % unchanged at P64). Both sides are read, neither assumed: the twin's from the compiled
-% block just built, production's from dynare/aux/model_object.json (READ ONLY — R6).
+% block just built, production's from dd_twin/ported/model_object.json (READ ONLY — R6).
 % ======================================================================
-PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 
 N_full = pval('N_iad_tw');   % includes the ig leg, exactly as production's N_iad_ne does
@@ -245,7 +245,7 @@ fprintf(fid, 'b0_m_e/b1_m_e not carried, disclosed). TIMING is production''s (:3
 fprintf(fid, 'contemporaneous in the target, the output gap at (-1) — the old twin target lagged the\n');
 fprintf(fid, 'index and read the gap contemporaneously.\n\n');
 
-fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
+fprintf(fid, '=== PORTED (READ from dd_twin/ported/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_ecm_pac_m', pval('au_ecm_pac_m'), mTag{1});   % ROW E1-m (register 1.-603)
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_m_pac_L1', pval('au_m_pac_L1'), mTag{2});   % ROW E1-m (register 1.-603)
 fprintf(fid, '  %-24s = %+.10f   <- g_m (%%/q; /100 in the fraction host)\n', 'au_g_m', pval('au_g_m'));

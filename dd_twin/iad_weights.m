@@ -17,7 +17,7 @@ function w = iad_weights()
 % absorption (1.731, §1.-77) and production's imposed 1 were never estimates of the
 % same thing. See the long note in data/build_dbase.m.
 %
-% PRIMITIVES, all READ from dynare/au_pac.mod and cited. None is re-derived here.
+% PRIMITIVES, all READ from archive/au_pac.mod and cited. None is re-derived here.
 
 % --- import content per dollar of final demand (mu_iad_*), au_pac.mod:1707-1713.
 % These are the io_bridge imp_* rows: direct imported final demand plus imported
@@ -121,7 +121,7 @@ assert(abs(se - 1) < 1e-12, 'iad_weights: energy weights sum to %.16f, not 1', s
 w.Ne = Ne;
 
 % ⭑ EVERY WEIGHT ABOVE REPRODUCES PRODUCTION'S COMPILED VALUE TO 0.000e+00 -- verified
-% against dynare/aux/model_object.json before this file was written, both sets:
+% against dd_twin/ported/model_object.json before this file was written, both sets:
 %   w_iad_ne_{c,ib,ih,g,x,ig} = {0.5146111234838946, 0.1771722719290163, 0.04751761596716478,
 %                                0.08331894256909451, 0.1316488967325409, 0.045731149318288825}
 %   w_iad_e_{c,ib,ih,g,x,ig}  = {0.7956343849973438, 0.04966067651032608, 0.003261795179183132,

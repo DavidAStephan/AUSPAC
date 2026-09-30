@@ -18,7 +18,7 @@ if nargin < 3 || isempty(form), form = 'ecbmc'; end
 assert(any(strcmp(form, {'ecbmc','pv'})), 'apply_wage_slack: form must be ''ecbmc'' or ''pv''');
 assert(isfile(modpath), 'apply_wage_slack: %s does not exist', modpath);
 if strcmp(form, 'pv'), fprintf('apply_wage_slack: form = pv -- the belief-VAR literal is left as aggregated (CONTROL)\n'); return, end
-PJ = jsondecode(fileread(fullfile(root, '..', 'dynare', 'aux', 'model_object.json')));
+PJ = jsondecode(fileread(fullfile(root, '..', 'dd_twin', 'ported', 'model_object.json')));
 beta_w = PJ.param(find(strcmp({PJ.param.name}, 'beta_w'), 1)).value;
 assert(isscalar(beta_w) && beta_w > 0 && beta_w < 1, 'apply_wage_slack: production beta_w not read');
 lines = regexp(fileread(modpath), '\n', 'split');

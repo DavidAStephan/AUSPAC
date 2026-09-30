@@ -63,7 +63,7 @@ frep('STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_4BM8_M9.md §1.1\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 % M8-C7 (start): consumption_joint.mod must be untouched by this probe -- hash taken BEFORE
-% any dynare/build call.
+% any archive/build call.
 [gs0, sha1_before] = system(sprintf('git hash-object %s', fullfile(pwd, 'consumption_joint.mod')));
 sha1_before = strtrim(sha1_before);
 assert(gs0 == 0 && ~isempty(sha1_before), 'pf_ih_regressor_drift_probe: could not hash consumption_joint.mod');

@@ -364,17 +364,17 @@ frep('per arm and per leg -- see the ARM block above for the full per-leg table.
 frep('P5 (MEASURED convergence, per arm/horizon): see the ARM block above; any REFUSAL is\n');
 frep('filed as the finding, never cured (clause 4).\n\n');
 
-% ============================================================= P6: mod_sha1 + dynare/ + legs + pins
+% ============================================================= P6: mod_sha1 + archive/ + legs + pins
 [~, sha1rawX] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
 shaExit = strtrim(sha1rawX);
-[~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
+[~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- archive', repo));
 [~, legdiff] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
     'dd_twin/parity/equivalence_legs.csv dd_twin/parity/biphasic_legs.csv'], repo));
 [~, pindiff] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
     'dd_twin/aux/fx_phase_pin.txt dd_twin/aux/fx_q1_pos_pin.txt'], repo));
 p6_pass = strcmp(shaEntry, shaExit) && startsWith(shaExit, '737d70bf9331') && ...
           isempty(strtrim(dynstat)) && isempty(strtrim(legdiff)) && isempty(strtrim(pindiff));
-frep('P6 %s -- mod_sha1 entry=%s exit=%s (expect 737d70bf9331...) ; dynare/ clean: %d ;\n', ...
+frep('P6 %s -- mod_sha1 entry=%s exit=%s (expect 737d70bf9331...) ; archive/ clean: %d ;\n', ...
      pf(p6_pass), shaEntry(1:12), shaExit(1:12), isempty(strtrim(dynstat)));
 frep('   legs untouched (0 of 145 legs move): %d ; fx pins untouched: %d\n\n', ...
      isempty(strtrim(legdiff)), isempty(strtrim(pindiff)));

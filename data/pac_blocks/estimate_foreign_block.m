@@ -6,7 +6,7 @@
 %   yhat_us_t   = lambda_q_us  * yhat_us_{t-1}                            + eps_q_us
 %   pi_us_gap_t = lambda_pi_us * pi_us_gap_{t-1} + kappa_pi_us*yhat_us_{t-1} + eps_pi_us
 %
-% Data: dynare/estimation_data.mat — the canonical demeaned estimation sample
+% Data: archive/estimation_data.mat — the canonical demeaned estimation sample
 %   built by prepare_estimation_data.m.  yhat_us <- us_ygap; pi_us is demeaned
 %   US inflation, which equals pi_us_gap at the steady state (pi_us = pi_us_gap
 %   + pibar_us, and pibar_us is constant once demeaned).
@@ -22,7 +22,7 @@ fprintf('=== Foreign (US) block — AU OLS residual stds (NEXT_STEPS A2) ===\n\n
 
 here = fileparts(mfilename('fullpath'));
 root = fileparts(fileparts(here));
-E = load(fullfile(root, 'dynare', 'estimation_data.mat'));
+E = load(fullfile(root, 'archive', 'estimation_data.mat'));
 
 y = E.yhat_us;            % US output gap (demeaned)
 p = E.pi_us;              % US inflation, demeaned ~ pi_us_gap at SS
@@ -59,7 +59,7 @@ fprintf('  kappa_pi_us : free %.4f  vs model %.4f   (R2=%.3f, insignificant)\n',
 %% write results
 fid = fopen(fullfile(here, 'results_foreign_block.txt'), 'w');
 fprintf(fid, 'Foreign (US) block — AU OLS residual stds (NEXT_STEPS A2, %s)\n', datestr(now));
-fprintf(fid, 'Canonical estimation sample (dynare/estimation_data.mat), N=%d, demeaned, no intercept.\n', n);
+fprintf(fid, 'Canonical estimation sample (archive/estimation_data.mat), N=%d, demeaned, no intercept.\n', n);
 fprintf(fid, 'Shock std = std of model-equation residual at production coefficients.\n\n');
 fprintf(fid, '[eps_q_us]  yhat_us_t = %.4f*yhat_us_{t-1} + eps_q_us\n', lambda_q_us);
 fprintf(fid, '  resid_sd = %.4f  -->  WRITEBACK eps_q_us stderr (was calibrated 1.138)\n', sd_q_us);

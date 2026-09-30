@@ -116,7 +116,7 @@ def block_laws():
 
 
 def main():
-    par = {p['name']: p['value'] for p in json.load(open(G('dynare', 'aux', 'model_object.json')))['param']}
+    par = {p['name']: p['value'] for p in json.load(open(G('dd_twin', 'ported', 'model_object.json')))['param']}
     var, exo, has_eq = joint_liveness()
     states = core_states()
 

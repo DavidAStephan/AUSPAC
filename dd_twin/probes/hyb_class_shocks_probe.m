@@ -60,7 +60,7 @@ root = fileparts(pwd);                                     % dd_twin/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'probes', 'hyb_class_shocks_report.txt');
 
 % ---- the standing PF PHASE-2 token is load-bearing (E2.1's own precondition, reused) ----
@@ -475,12 +475,12 @@ for k = 1:nA
 end
 frep('  (no pass/fail wall on this line -- P4 is a disclosure, not a control)\n\n');
 
-% ============================================================= P5: mod hashes + dynare/ + legs
+% ============================================================= P5: mod hashes + archive/ + legs
 [~, shaHybRawX] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint_hyb.mod', repo));
 shaHybExit = strtrim(shaHybRawX);
 [~, sha1rawX] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
 shaExit = strtrim(sha1rawX);
-[~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
+[~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- archive', repo));
 [~, legdiff] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
     'dd_twin/parity/equivalence_legs.csv dd_twin/parity/biphasic_legs.csv'], repo));
 p5_hyb_ok = strcmp(shaHybEntry, shaHybExit);
@@ -489,7 +489,7 @@ p5_pass = p5_hyb_ok && p5_twin_ok && isempty(strtrim(dynstat)) && isempty(strtri
 frep('P5 %s -- consumption_joint_hyb.mod hash entry=%s exit=%s (byte-identical, NEVER\n', pf(p5_pass), shaHybEntry(1:12), shaHybExit(1:12));
 frep('  regenerated) : %d ; consumption_joint.mod (the standing mod_sha1) entry=%s exit=%s\n', ...
      p5_hyb_ok, shaEntry(1:12), shaExit(1:12));
-frep('  (expect 737d70bf9331...) : %d ; dynare/ clean : %d ; equivalence_legs.csv/\n', ...
+frep('  (expect 737d70bf9331...) : %d ; archive/ clean : %d ; equivalence_legs.csv/\n', ...
      p5_twin_ok, isempty(strtrim(dynstat)));
 frep('  biphasic_legs.csv untouched (0 of 145 legs move) : %d\n\n', isempty(strtrim(legdiff)));
 if ~p5_pass, allpass = false; end

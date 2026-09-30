@@ -3,7 +3,7 @@
 % ⛔ MEASURES AND FIXES NOTHING. ONE no-shock solve; no .mod edit, no recompile, no parameter change.
 %
 % WHY (register §1.-478 + the production cross-check). Production has NO reference machinery at all
-% (`grep -c UREF` on dynare/au_pac.mod = 0): its anchor reads u_gap DIRECTLY, because production is solved
+% (`grep -c UREF` on archive/au_pac.mod = 0): its anchor reads u_gap DIRECTLY, because production is solved
 % around its steady state so u_gap IS the deviation. The twin's X_AU_UREF is a TWIN-ONLY workaround added by
 % ROW 10.2r for the twin's PARKED u-gap level (§1.-428 measured AU_U_GAP parking at -0.82 pp under the RULED
 % default res_carry='hosts', res_decay=1.0).

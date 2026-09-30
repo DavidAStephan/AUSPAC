@@ -114,20 +114,20 @@ frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 % ---------------------------------------------------------------- anchors, VERIFIED
 ANCHOR = '81152876c356c591092d579de017fe671ace2b20';
 TWIN   = '6bedf259de8e10aab131498e7b8f3a2168f56c52';
-[~, ph] = system(sprintf('cd %s && git hash-object dynare/au_pac.mod', repo));
+[~, ph] = system(sprintf('cd %s && git hash-object archive/au_pac.mod', repo));
 [~, th] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
 anchor_ok = strcmp(strtrim(ph), ANCHOR); twin_ok = strcmp(strtrim(th), TWIN);
-frep('CERTIFIED ANCHOR dynare/au_pac.mod   = %s  HOLDS: %s\n', strtrim(ph), string(anchor_ok));
+frep('CERTIFIED ANCHOR archive/au_pac.mod   = %s  HOLDS: %s\n', strtrim(ph), string(anchor_ok));
 frep('TWIN            consumption_joint.mod = %s  HOLDS: %s\n\n', strtrim(th), string(twin_ok));
 assert(anchor_ok, 'trade_price_probe: the reference vintage MOVED — stop.');
 assert(twin_ok,   'trade_price_probe: the twin .mod MOVED — stop.');
 
-modp = fileread(fullfile(repo, 'dynare', 'au_pac.mod'));
+modp = fileread(fullfile(repo, 'archive', 'au_pac.mod'));
 modt = fileread(fullfile(root, 'model', 'consumption_joint.mod'));
 csvg = fileread(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'make_shock_csvs.m'));
 dbb  = fileread(fullfile(root, 'data', 'build_dbase.m'));
 legm = fileread(fullfile(root, 'parity', 'shock_legs.m'));
-PJ    = jsondecode(fileread(fullfile(repo, 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile(repo, 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 
 % ============================================================================

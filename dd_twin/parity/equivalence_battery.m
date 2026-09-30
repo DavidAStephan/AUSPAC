@@ -31,9 +31,9 @@ frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 % ---- the anchor (verified, never assumed) ----
 ANCHOR = '81152876c356c591092d579de017fe671ace2b20';
-[st, out] = system(sprintf('cd %s && git hash-object dynare/au_pac.mod', repo));
+[st, out] = system(sprintf('cd %s && git hash-object archive/au_pac.mod', repo));
 anchor_ok = (st == 0) && strcmp(strtrim(out), ANCHOR);
-frep('\nCERTIFIED ANCHOR: git hash-object dynare/au_pac.mod = %s ; ANCHOR HOLDS : %s\n', strtrim(out), string(anchor_ok));
+frep('\nCERTIFIED ANCHOR: git hash-object archive/au_pac.mod = %s ; ANCHOR HOLDS : %s\n', strtrim(out), string(anchor_ok));
 assert(anchor_ok, 'equivalence_battery: the reference vintage MOVED — stop (driver §2).');
 [~, twh] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
 frep('TWIN .mod: git hash-object = %s\n', strtrim(twh));

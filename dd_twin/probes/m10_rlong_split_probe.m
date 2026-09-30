@@ -67,7 +67,7 @@ allctrl = true; failNote = '';
 frep('--- P6 SCOPE (repo %s), measured at START by the runner, before either compile ---\n', repo);
 frep('  git hash-object dd_twin/model/consumption_joint.mod = %s (expect prefix %s) -- PASS=%d\n', ...
     hashBefore, SHIPPED_HASH12, strncmp(hashBefore, SHIPPED_HASH12, numel(SHIPPED_HASH12)));
-frep('  git status --porcelain -- dynare/ : "%s" (expect empty)\n\n', statusBefore);
+frep('  git status --porcelain -- archive/ : "%s" (expect empty)\n\n', statusBefore);
 if ~scopeBeforeOK
     allctrl = false; failNote = [failNote, 'P6 SCOPE FAIL at START; '];
 end
@@ -401,7 +401,7 @@ end
 % ---- P6 SCOPE, END ----
 [stH1, hashOut1] = system(sprintf('git -C %s hash-object dd_twin/model/consumption_joint.mod', repo));
 hashAfter = strtrim(hashOut1);
-[stS1, statusOut1] = system(sprintf('git -C %s status --porcelain -- dynare/', repo));
+[stS1, statusOut1] = system(sprintf('git -C %s status --porcelain -- archive/', repo));
 statusAfter = strtrim(statusOut1);
 scopeAfterOK = (stH1 == 0) && (stS1 == 0) && strncmp(hashAfter, SHIPPED_HASH12, numel(SHIPPED_HASH12)) && isempty(statusAfter);
 hashStableOK = strcmp(hashBefore, hashAfter);
@@ -413,7 +413,7 @@ end
 frep('--- P6 SCOPE, measured at END ---\n');
 frep('  git hash-object dd_twin/model/consumption_joint.mod = %s (expect prefix %s and == START''s %s) -- PASS=%d\n', ...
     hashAfter, SHIPPED_HASH12, hashBefore, strncmp(hashAfter, SHIPPED_HASH12, numel(SHIPPED_HASH12)) && hashStableOK);
-frep('  git status --porcelain -- dynare/ : "%s" (expect empty) -- PASS=%d\n', statusAfter, isempty(statusAfter));
+frep('  git status --porcelain -- archive/ : "%s" (expect empty) -- PASS=%d\n', statusAfter, isempty(statusAfter));
 frep('  P6 overall PASS=%d (before=%d after=%d hashStable=%d)\n\n', p6ok, scopeBeforeOK, scopeAfterOK, hashStableOK);
 
 if allctrl

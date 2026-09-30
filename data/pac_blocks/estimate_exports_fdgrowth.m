@@ -7,8 +7,8 @@ projectdir = '/Users/davidstephan/Documents/AUSPAC';
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 addpath(fullfile(projectdir, 'data'));                 % get_series (single source of truth)
 D = load(fullfile(projectdir,'data','trade_price_data.mat'));
-E = load(fullfile(projectdir,'dynare','estimation_data.mat'));
-M = load(fullfile(projectdir,'dynare','estimation_meta.mat'));
+E = load(fullfile(projectdir,'archive','estimation_data.mat'));
+M = load(fullfile(projectdir,'archive','estimation_meta.mat'));
 [Wd,Wv] = get_series('OECDNAEXKP01IXOBSAQ');           % was: readtable(...,'fred_OECDNAEXKP01IXOBSAQ.csv')
 qkey=@(d) year(d)*10+ceil(month(d)/3); lag1=@(x)[NaN; x(1:end-1)];
 md=D.vol_dates; T=numel(md); mk=qkey(md); dln_x=D.dln_x; ln_X=log(D.x_vol)*100;

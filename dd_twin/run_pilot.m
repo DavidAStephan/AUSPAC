@@ -112,7 +112,7 @@ try
     S5 = design2_spec();
     D5 = cell(numel(S5),1);
     for i5 = 1:numel(S5)
-        make_design2(S5(i5), fullfile(root, '..', 'dynare', 'aux'), fullfile(root, 'blocks'));
+        make_design2(S5(i5), fullfile(root, '..', 'archive', 'aux'), fullfile(root, 'blocks'));
         cd(fullfile(root, 'blocks'));
         D5{i5} = design2_mint(S5(i5));
     end

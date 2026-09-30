@@ -1,5 +1,5 @@
 function build_house_price_spliced()
-% build_house_price_spliced  MATLAB port of dynare/tools/splice_housing_prices.py
+% build_house_price_spliced  MATLAB port of archive/tools/splice_housing_prices.py
 % Byte-identical reproduction of data/house_price_spliced.csv
 % (CRLF line endings, header "date,ph_spliced", date=ISO yyyy-mm-dd, value=%.4f).
 %

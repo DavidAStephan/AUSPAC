@@ -25,7 +25,7 @@ if isfolder(sprintf('%s/exports', pwd())), rmdir('exports', 's'); end
 dynare('exports', 'nopreprocessoroutput', 'notime')
 
 % ---- PORT: production values READ from model_object.json (never typed) ---------------
-PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 % ROW IG3 (register 1.-545): au_x_qm_leff (now the identities block's, build_sector_layer.m) and au_x_nr_leff (now the DERIVED au_xnr_leff below) left this block
 
@@ -159,7 +159,7 @@ fprintf(fid, 'WHY NOT A PAC HOST (exports.mod header): production''s export equa
 fprintf(fid, 'is a growth-form ECM with no forward expectation and no growth-neutrality term — the\n');
 fprintf(fid, 'P58 wages class (R3 §5 amendment). The architecture kept here is production''s own.\n\n');
 
-fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
+fprintf(fid, '=== PORTED (READ from dd_twin/ported/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_x  (EC speed on the log gap; the old NLS estimate was 0.0476)\n', 'au_ecm_pac_x', pval('au_ecm_pac_x'));
 fprintf(fid, '  %-24s = %+.10f   <- b1_x  on (dlog X(-1) - g_x/100)\n', 'au_x_pac_L1', pval('au_x_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]\n', 'au_x_us', pval('au_x_us'));

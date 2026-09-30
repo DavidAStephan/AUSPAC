@@ -4,7 +4,7 @@
 % covering 1990Q1-2024Q4 for the FR-BDF Section 4.3 CES production-function
 % calibration.
 %
-% Output: dynare/supply_data.mat (see field list at end).
+% Output: archive/supply_data.mat (see field list at end).
 
 clear; clc;
 fprintf('=== Phase G Stage 0: Supply-side data preparation ===\n\n');
@@ -421,7 +421,7 @@ for k = 1:length(fields)
     end
 end
 
-savefile = fullfile(projectdir, 'dynare', 'supply_data.mat');
+savefile = fullfile(projectdir, 'archive', 'supply_data.mat');
 save(savefile, '-struct', 'out');
 fprintf('\nSaved to %s\n', savefile);
 fprintf('=== Done ===\n');

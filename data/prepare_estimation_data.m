@@ -4,7 +4,7 @@
 % Loads dataset.csv (E-SAT core) + extended_dataset.csv (demand/labor/financial)
 % + trend_series.mat (Phase L1.2 HP-filtered trend objects), transforms to
 % model-consistent units (quarterly %, demeaned), aligns sample, and saves
-% as dynare/estimation_data.mat.
+% as archive/estimation_data.mat.
 %
 % Observable mapping (10 variables):
 %   yhat_au     <- au_ygap                          (already quarterly %)
@@ -214,7 +214,7 @@ end
 %% Save for Dynare estimation
 % Dynare expects a .mat file with variables named as in varobs statement,
 % each as a column vector of length nObs.
-outfile = fullfile(projectdir, 'dynare', 'estimation_data.mat');
+outfile = fullfile(projectdir, 'archive', 'estimation_data.mat');
 
 % ---- NO-SHRINK GUARD (2026-07-28) --------------------------------------------------------
 % estimation_data.mat is UNVERSIONED (gitignored), so a shorter rebuild is not recoverable by
@@ -265,6 +265,6 @@ meta.demean_values = struct( ...
     'dln_ib_mean', dln_ib_mean, ...
     'i_10y_mean', i_10y_mean, ...
     'dy_bar_gap_mean', dy_bar_gap_mean);
-save(fullfile(projectdir, 'dynare', 'estimation_meta.mat'), 'meta');
+save(fullfile(projectdir, 'archive', 'estimation_meta.mat'), 'meta');
 
 fprintf('\n=== Estimation data preparation complete ===\n');

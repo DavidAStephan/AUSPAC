@@ -37,7 +37,7 @@ CONTROLS, each asserted so a failure is an exit code and not a paragraph:
       H1/H2 results are PRINTED whether or not they fire.
   C4  PROVENANCE: the object list is PARSED from miss_adjudicate_report.txt's ADJUDICATION block,
       the band from class_bands.txt, production's path from the certified CSVs, every parameter
-      value from dynare/aux/model_object.json. Nothing in the six objects is typed.
+      value from dd_twin/ported/model_object.json. Nothing in the six objects is typed.
   C5  REPRODUCTION: the argmax recomputed from the certified CSV must reproduce the `prod` value
       §1.-351's class table published, for every one of the 12 objects. If it does not, this file
       is reading a different object from the one 5.3b adjudicated.
@@ -56,7 +56,7 @@ import miss_adjudicate as MA                 # ONE source of truth for the direc
 ADJ   = os.path.join(HERE, 'miss_adjudicate_report.txt')
 BANDS = os.path.join(REPO, 'dd_twin', 'parity', 'class_bands.txt')
 CSVD  = os.path.join(REPO, 'research', 'standard_shocks_2026-08-19', 'csv')
-MOBJ  = os.path.join(REPO, 'dynare', 'aux', 'model_object.json')
+MOBJ  = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
 CLS   = os.path.join(REPO, 'dd_twin', 'probes', 'class_table_report.txt')
 OUT   = os.path.join(HERE, 'p_entries_report.txt')
 
@@ -289,7 +289,7 @@ def main():
     p('    bands           dd_twin/parity/class_bands.txt')
     p('    production      research/standard_shocks_2026-08-19/csv/<shock>.csv  (regime 0)')
     p('    normalisation   research/standard_shocks_2026-08-19/csv/shock_index.csv')
-    p('    parameters      dynare/aux/model_object.json  mod_sha1 %s' % stamp['mod_sha1'][:12])
+    p('    parameters      dd_twin/ported/model_object.json  mod_sha1 %s' % stamp['mod_sha1'][:12])
     p('                    generated %s  flags %s' % (stamp['generated'], stamp['flags']))
     p('    direction test  dd_twin/aux/miss_adjudicate.py, IMPORTED (MA.survives) -- the same code')
     p('                    that judged P1..P14 at §1.-361, not a re-implementation.')

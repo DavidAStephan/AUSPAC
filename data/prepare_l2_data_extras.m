@@ -20,7 +20,7 @@
 %
 % Inputs:
 %   data/l2_data_layer.mat  (Phase A output)
-%   dynare/supply_data.mat
+%   archive/supply_data.mat
 %   data/abs_rba/abs_5206_vol.xlsx  (exports, imports volume)
 %   data/abs_rba/abs_5206_ipd.xlsx  (housing IPD)
 %   data/abs_rba/abs_6416_rppi.csv  (RPPI weighted average)
@@ -35,7 +35,7 @@ projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
 addpath(fullfile(projectdir, 'data'));                       % get_series (single source of truth)
 addpath(fullfile(projectdir, 'data', 'pac_blocks', 'matlab_io'));
 L2 = load(fullfile(projectdir, 'data', 'l2_data_layer.mat'));
-S  = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
+S  = load(fullfile(projectdir, 'archive', 'supply_data.mat'));
 
 supply_dates = L2.dates;
 nQ = L2.nQ;

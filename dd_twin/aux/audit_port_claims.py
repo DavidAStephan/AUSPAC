@@ -32,9 +32,9 @@ that has caused repeated 100x errors, so a MATCH(x100) here is itself something 
 import json, os, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PROD = os.path.join(REPO, 'dynare', 'au_pac.mod')
+PROD = os.path.join(REPO, 'archive', 'au_pac.mod')
 PIN  = os.path.join(REPO, 'dd_twin', 'aux', 'coverage_map_pin.txt')
-POBJ = os.path.join(REPO, 'dynare', 'aux', 'model_object.json')
+POBJ = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
 TOBJ = os.path.join(REPO, 'dd_twin', 'aux', 'twin_model_object.json')
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -2,7 +2,7 @@
 
 > **THIS IS THE MODEL (2026-09-29).** AUSPAC has one model, and this folder holds it: the model of record since the cutover of
 > 2026-09-26 (register §1.-614/-615), production-ready per `research/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`
-> (Amendments 1–5). The name `dd_twin` is historical: it began as a twin of the ll model in `dynare/`, which is now only the FROZEN
+> (Amendments 1–5). The name `dd_twin` is historical: it began as a twin of the ll model in `archive/`, which is now only the FROZEN
 > feature reference (register §1.-695). Forecasting: `FORECASTING_MODE.md`; vintage update: `QUARTERLY_UPDATE_PROCEDURE.md`; scenarios
 > in all three regimes: `scenario/README.md`. Text below that calls this model "the twin" or the ll model "production" is the build
 > history, kept as written.
@@ -30,7 +30,7 @@
 
 Register §1.-68 (the ruling) / §1.-69 (Phase-0 probes + plan, see
 `research/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md`). [superseded 2026-09-26 by the cutover, §1.-614/-615] **The production ll model under
-`dynare/` — its gates, pins, and the RDP — stays authoritative and untouched until a
+`archive/` — its gates, pins, and the RDP — stays authoritative and untouched until a
 principal-adjudicated cutover on parity evidence. Nothing in this folder is gate evidence
 for the production model.**
 
@@ -47,7 +47,7 @@ for the production model.**
 - `parity/` — parity exercises against the certified ll answers, plus `twin_baseline.m` (the
   shared inversion-then-forward-baseline setup) and `run_parity.m`. Both sides of every
   comparison are READ, never assumed: shock conventions and certified numbers are parsed out
-  of `dynare/pins/CURRENT_IRF_PINS.txt` at run time.
+  of `dd_twin/ported/CURRENT_IRF_PINS.txt` at run time.
 - `pval.m` — read a compiled parameter from the LIVE global `M_`. Use it instead of an
   anonymous handle: `@(nm) M_.params(...)` captures `M_` **by value at creation** and silently
   turns any post-re-mint check into a vacuous one (measured 2026-08-20).
@@ -1075,7 +1075,7 @@ for the production model.**
   attribution of the chronic 1–11% magnitudes to "no Taylor rule, reduced belief companions" was
   wrong about the dominant cause. **The fix is production's own anchor** — `ibar` AR(0.985) to
   `i_ss`, `pibar_au` at `lambda_pibar`/`omega_pibar`/`pi_ss_au` — with all five constants READ from
-  `dynare/aux/model_object.json`, never typed. ⚠ `ibar` is NOT wired to `pibar`: register §5.47
+  `dd_twin/ported/model_object.json`, never typed. ⚠ `ibar` is NOT wired to `pibar`: register §5.47
   ruled that Fisher wiring "not worth doing".
 - **THE TAYLOR RULE IS LIVE, ESTIMATED, AND ITS FREE ESTIMATES LAND ON PRODUCTION'S** (§1.-79).
   Production's form verbatim (`au_pac.mod:2291`), B1's activity leg on the unemployment gap,
@@ -1741,7 +1741,7 @@ for the production model.**
   or imposes, and within that family **`a_c_i` alone carries +4.48 lp of the +5.54 while the two
   INVESTMENT rate loadings carry −0.03 and +0.04 — they are inert on the level**.
 - ⚠⚠ **A COMMENT IN `au_pac.mod` CONTRADICTS ITS OWN EQUATION about which object the non-mining
-  investment target scales with** (§1.-77, a production READING — nothing in `dynare/` was
+  investment target scales with** (§1.-77, a production READING — nothing in `archive/` was
   touched). `:2489` says of `ln_Leff_cyc`: *"ib_hat keys off THIS (exogenous) instead of
   potential, so capital can't chase its own output contribution → the deepening loop is broken
   (k*→0)"*. The equation at `:2147` keys off `ln_QN_nm_cyc`, which IS capital-inclusive
@@ -1755,7 +1755,7 @@ for the production model.**
   repo's own doctrine that the compiled model is authoritative and prose never is.
 - **Step 5's mint units are GENERATED, not hand-copied** (`blocks/make_design2.m` +
   `design2_spec.m` + `design2_mint.m`). A hand-copy of a 250-line production companion is a
-  snapshot that goes stale silently; the generator reads the companion from `dynare/aux/`
+  snapshot that goes stale silently; the generator reads the companion from `archive/aux/`
   every run and ERRORS if its shape has moved. `consumption_design2.mod` stays hand-written —
   it is the §1.-71 ratification article.
 - **The minted h-vector is INVARIANT to the host's error-correction expression** (§1.-76,

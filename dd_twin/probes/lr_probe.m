@@ -41,7 +41,7 @@ root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 report  = fullfile(root, 'probes', 'lr_neutrality_report.txt');
 ctabf   = fullfile(root, 'probes', 'class_table_report.txt');
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 
 global M_ options_
 % ⭐⭐ R70 -- THE HORIZON (PRINCIPAL RULING, register §1.-468; STANDING_CLAUSES v9), ROW W0.1, 2026-09-19:

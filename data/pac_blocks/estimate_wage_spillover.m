@@ -19,7 +19,7 @@ end
 root = auspac_root();
 SHARE_N_M = 0.02;
 
-E = load(fullfile(root, 'dynare', 'estimation_data.mat'));
+E = load(fullfile(root, 'archive', 'estimation_data.mat'));
 pw = E.pi_w(:); pa = E.pi_au(:);
 yq_e = (1994*4+3:1994*4+2+numel(pw))';
 
@@ -32,7 +32,7 @@ ug(vu) = g;                                   % unemployment-rate gap, pp
 [yq_mi, miv] = load_macro_csv(fullfile(root, 'data', 'mining_investment_quarterly_cvm.csv'), ...
                               'mining_gfcf_cvm_q');
 dib = [NaN; 100*diff(log(miv))];
-S = load(fullfile(root, 'dynare', 'supply_data_sector.mat'));
+S = load(fullfile(root, 'archive', 'supply_data_sector.mat'));
 km = S.k_m_lvl(:);
 yq_s = (1990*4+1) + (0:numel(km)-1)';
 dkm = [NaN; 100*diff(km)];

@@ -17,7 +17,7 @@ opposite of what the twin exists to measure.
 
 WHAT IT CHECKS
 Section 1. Every `A vs B` numeric pair in a row's grounds is resolved against the compiled twin
-  (dd_twin/aux/twin_model_object.json) and production (dynare/aux/model_object.json):
+  (dd_twin/aux/twin_model_object.json) and production (dd_twin/ported/model_object.json):
     NAMED form  `<param> A vs B`  -- <param> is a twin parameter; if its LIVE value is B (the
                 production side) to RELTOL, the cited gap is CLOSED -> the row is STALE.
     BARE form   `(A vs B)`        -- no name given. STALE if some live twin parameter equals B
@@ -51,7 +51,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEDGER = os.path.join(REPO, 'dd_twin', 'aux', 'equivalence_ledger.txt')
 TWIN = os.path.join(REPO, 'dd_twin', 'aux', 'twin_model_object.json')
-PROD = os.path.join(REPO, 'dynare', 'aux', 'model_object.json')
+PROD = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
 PIN = os.path.join(REPO, 'dd_twin', 'aux', 'ledger_freshness_pin.txt')
 RELTOL = 1e-9
 

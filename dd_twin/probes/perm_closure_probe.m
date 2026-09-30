@@ -31,7 +31,7 @@
 %     they are NOT production's belief-VAR okun_coeff/rho_u_gap (au_pac.mod:2106), which was
 %     the first hypothesis and is REFUTED by reading before it was ever published.
 %
-%   PRODUCTION  dynare/au_pac.mod:2684
+%   PRODUCTION  archive/au_pac.mod:2684
 %       u_gap = -ln_n_level + phi_lfp*lfp_gap
 %       ln_n_level = share-weighted employment composite                                 (:2196)
 %       ln_n_level_nm: PAC host on n_hat                                                 (:2257)
@@ -119,10 +119,10 @@ frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 % ---- the anchor (verified, never assumed) — equivalence_battery.m's own check ----
 ANCHOR = '81152876c356c591092d579de017fe671ace2b20';
-[st, out] = system(sprintf('cd %s && git hash-object dynare/au_pac.mod', repo));
+[st, out] = system(sprintf('cd %s && git hash-object archive/au_pac.mod', repo));
 anchor_ok = (st == 0) && strcmp(strtrim(out), ANCHOR);
 [~, twh] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
-frep('\nCERTIFIED ANCHOR dynare/au_pac.mod = %s ; ANCHOR HOLDS : %s\n', strtrim(out), string(anchor_ok));
+frep('\nCERTIFIED ANCHOR archive/au_pac.mod = %s ; ANCHOR HOLDS : %s\n', strtrim(out), string(anchor_ok));
 frep('TWIN .mod                          = %s\n', strtrim(twh));
 assert(anchor_ok, 'perm_closure_probe: the reference vintage MOVED — stop.');
 
@@ -131,7 +131,7 @@ frep('\n========================================================================
 frep('§1 P4 — STRUCTURE OR SPEED? THE TWO CLOSURES, SCANNED MECHANICALLY FROM THE .mod FILES\n');
 frep('================================================================================\n');
 twmod = fileread(fullfile(pwd, 'consumption_joint.mod'));
-prmod = fileread(fullfile(repo, 'dynare', 'au_pac.mod'));
+prmod = fileread(fullfile(repo, 'archive', 'au_pac.mod'));
 grab = @(txt, pat) regexp(txt, pat, 'match', 'once');
 % ⛔⛔⛔ M6 STAGE 3, GATE G4 — THIS PROBE'S PREMISE IS NOW HISTORICAL, AND IT SAYS SO
 % INSTEAD OF SILENTLY PRODUCING NUMBERS FROM IT.

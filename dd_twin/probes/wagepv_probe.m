@@ -105,9 +105,9 @@ frep('   C-EQ : %s\n\n', string(ceq));
 if ~ceq && isempty(kill), kill = 'C-EQ'; allctrl = false; end
 
 % ============================================================= C-LIT
-pj = jsondecode(fileread(fullfile(repo, 'dynare', 'aux', 'model_object.json')));
+pj = jsondecode(fileread(fullfile(repo, 'dd_twin', 'ported', 'model_object.json')));
 betaWJson = pj.param(find(strcmp({pj.param.name}, 'beta_w'), 1)).value;
-auTxt = fileread(fullfile(repo, 'dynare', 'au_pac.mod'));
+auTxt = fileread(fullfile(repo, 'archive', 'au_pac.mod'));
 tkRho = regexp(auTxt, 'rho_pv_anchor\s*=\s*([0-9.]+)\s*;', 'tokens', 'once');
 rhoRegex = str2double(tkRho{1});
 clit = abs(infoOn.wagepv.bw - betaWJson) < 1e-15 && abs(infoOn.wagepv.rho - rhoRegex) < 1e-15;
@@ -131,7 +131,7 @@ Tmax = 400;                                          % the "2T" rung of C-T2T (T
 [init, innov0, exon, last, bdesc] = twin_baseline(Tmax);
 enames = M_.endo_names; xnames = M_.exo_names;
 ishk = find(strcmp(exon, 'res_AU_I_GAP'));
-pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tk = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock = str2double(tk{1});
 frep('BASELINE, READ from twin_baseline: res_carry=''%s'', res_window=%d, res_decay=%.3g, trend %s\n', ...

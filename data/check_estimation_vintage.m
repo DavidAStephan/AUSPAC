@@ -23,7 +23,7 @@ if nargin < 1, mode = 'current'; end
 %         it is NOT regenerated here.)
 %     2. re-runs the five core estimators in ISOLATED matlab -batch subprocesses (the scripts
 %        call `clear`), 3. compares key coefficients to the LIVE assignments parsed from
-%        dynare/au_pac.mod, 4. snapshots outputs to data/pac_blocks/vintage_snapshots/ (committed),
+%        archive/au_pac.mod, 4. snapshots outputs to data/pac_blocks/vintage_snapshots/ (committed),
 %     5. RESTORES everything (onCleanup-guarded).
 %
 %   Verdicts: EXACT (<1e-3), CLOSE (<0.01), MISMATCH. b1_c is informational (documented clamp).
@@ -90,7 +90,7 @@ else
 end
 
 % --- parse live au_pac.mod assignments -----------------------------------------------------
-modtxt = fileread(fullfile(projectdir, 'dynare', 'au_pac.mod'));
+modtxt = fileread(fullfile(projectdir, 'archive', 'au_pac.mod'));
 modval = @(p) str2double(regexp(modtxt, ['^\s*' p '\s*=\s*([-+]?\d+\.?\d*)\s*;'], 'tokens', 'once', 'lineanchors'));
 
 % --- run each estimator in an isolated subprocess ------------------------------------------

@@ -18,7 +18,7 @@ so the twin's EFFECTIVE loading on a state is  sum_j w_j * h_j(S).  This compare
 state by state, against production's literal -- a DIRECT, per-coefficient test of the
 belief port that owes nothing to a simulation.
 
-  file:line on both sides:  production dynare/au_pac.mod (READ-ONLY);
+  file:line on both sides:  production archive/au_pac.mod (READ-ONLY);
                             twin dd_twin/model/consumption_joint.mod (generated, tracked).
 
 STATED LIMITS -- read these before quoting a number.
@@ -35,7 +35,7 @@ STATED LIMITS -- read these before quoting a number.
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PROD = os.path.join(ROOT, 'dynare', 'au_pac.mod')
+PROD = os.path.join(ROOT, 'archive', 'au_pac.mod')
 TWIN = os.path.join(ROOT, 'dd_twin', 'model', 'consumption_joint.mod')
 PIN  = os.path.join(ROOT, 'dd_twin', 'aux', 'belief_fidelity_pin.txt')
 VERD = os.path.join(ROOT, 'dd_twin', 'aux', 'belief_fidelity_verdicts.txt')
@@ -324,7 +324,7 @@ def main():
     findings, rows_all = [], []
 
     print("==== CHECK B -- belief-layer fidelity: the twin's EFFECTIVE h vs production's FROZEN LITERALS ====")
-    print("     production dynare/au_pac.mod (READ-ONLY) | twin dd_twin/model/consumption_joint.mod")
+    print("     production archive/au_pac.mod (READ-ONLY) | twin dd_twin/model/consumption_joint.mod")
     print("     A LOADING IS NOT A VARIANCE CONTRIBUTION (Check J's limit). Sign is the robust reading.\n")
 
     print(f"     RESYNC (register §1.-176, ruling (a)): {rs_note}\n")

@@ -31,8 +31,8 @@ projectdir = '/Users/davidstephan/Documents/AUSPAC';
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
-E = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
-M = load(fullfile(projectdir, 'dynare', 'estimation_meta.mat'));
+E = load(fullfile(projectdir, 'archive', 'estimation_data.mat'));
+M = load(fullfile(projectdir, 'archive', 'estimation_meta.mat'));
 
 % Align by quarter key (yyyy*10+q) since different sources use different
 % within-quarter datetime conventions.

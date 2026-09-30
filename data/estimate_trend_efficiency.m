@@ -30,9 +30,9 @@
 % Sample: 1990Q1 onwards (so T_1 starts at 0 in the first observation).
 %
 % Inputs:
-%   dynare/supply_data.mat        - q_market_lvl, k_total_lvl, n_total_lvl,
+%   archive/supply_data.mat        - q_market_lvl, k_total_lvl, n_total_lvl,
 %                                   h_lvl, dates, nQ
-%   dynare/ces_2026_calibration.mat - sigma, gamma, alpha
+%   archive/ces_2026_calibration.mat - sigma, gamma, alpha
 %
 % Outputs:
 %   data/trend_efficiency.mat     - z1..z9 coefficients with SEs, fitted
@@ -54,8 +54,8 @@ projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
 %% ------------------------------------------------------------
 %% 0. Load supply data and CES calibration
 %% ------------------------------------------------------------
-S = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
-C = load(fullfile(projectdir, 'dynare', 'ces_2026_calibration.mat'));
+S = load(fullfile(projectdir, 'archive', 'supply_data.mat'));
+C = load(fullfile(projectdir, 'archive', 'ces_2026_calibration.mat'));
 
 dates = S.dates;
 nQ    = S.nQ;

@@ -94,7 +94,7 @@ RELWALL = 1e-10;               % LEG B: worst residual relative to its own equat
 binfo = build_joint_mce();
 frep('THE TRANSFORM, generated from the compiled backward model (never hand-written):\n');
 frep('  %d PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))\n', binfo.n_hosts);
-frep('  beta = %.4f, READ from dynare/aux/model_object.json (beta_pac), not typed\n\n', binfo.beta);
+frep('  beta = %.4f, READ from dd_twin/ported/model_object.json (beta_pac), not typed\n\n', binfo.beta);
 for k = 1:binfo.n_hosts
     frep('  %-10s ec %-24s target %-18s (%d backward expectation terms replaced)\n', ...
          binfo.hosts{k}, binfo.ec{k}, binfo.target{k}, binfo.npe(k));
@@ -120,7 +120,7 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 [init, innov0, exon, last] = twin_baseline(2*T);
 enames = M_.endo_names; xnames = M_.exo_names;
 ishk   = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner
-pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(fileparts(root), 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
 simB0  = simul_backward_model(init, T, innov0(last+1:last+T));

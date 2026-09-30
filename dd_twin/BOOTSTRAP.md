@@ -14,7 +14,7 @@ zsh dd_twin/run_step.sh CLEAN1        # ~30-40 min cold; judge by dd_twin/CLEAN1
 rebuilds every gitignored intermediate from tracked sources, in order: `data/build_dbase.m`
 (writes `dd_twin/data/dbase.mat` + `supply_calib.mat` from the tracked CSVs) → the Design
 II belief mint (writes `blocks/*_design2_mint.mat` from the tracked
-`dynare/aux/model_object.json`) → the 12 block estimations → `cherrypick` → the joint
+`dd_twin/ported/model_object.json`) → the 12 block estimations → `cherrypick` → the joint
 models. Machine prerequisites (config, not data): MATLAB R2026a at
 `/Applications/MATLAB_R2026a.app/bin/matlab` and Dynare 7.0-arm64 at
 `/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab` (both paths appear in the
@@ -25,15 +25,15 @@ runners; edit them for a different machine).
 - Raw data: `data/model_data_quarterly.csv`, `data/labour_macro_series.csv`,
   `data/dwelling_data_quarterly.csv`, `data/mining_investment_quarterly_cvm.csv`,
   `data/wdr_observable_q.csv` (build_dbase's five readtable sources).
-- Frozen-reference artefacts (READ-only; frozen by Check FZ, §1.-695): `dynare/aux/model_object.json`
+- Frozen-reference artefacts (READ-only; frozen by Check FZ, §1.-695): `dd_twin/ported/model_object.json`
   (the ported parameter source every block asserts against),
-  `dynare/pins/CURRENT_IRF_PINS.txt`, `research/standard_shocks_2026-08-19/csv/eps_i.csv`,
-  `dynare/pf/pf_e2_report.txt` (exhibit comparators).
+  `dd_twin/ported/CURRENT_IRF_PINS.txt`, `research/standard_shocks_2026-08-19/csv/eps_i.csv`,
+  `archive/pf/pf_e2_report.txt` (exhibit comparators).
 - Everything else the battery loads (`dbase.mat`, `supply_calib.mat`,
   `consumption_design2_mint.mat`, the compiled joints) is BUILT by the run itself.
 
-⚠ **The frozen reference's (dynare/) estimation workflow is a different question**:
-`dynare/{estimation_data,estimation_meta,nairu_bar}.mat` are gitignored and rebuilt per
+⚠ **The frozen reference's (archive/) estimation workflow is a different question**:
+`archive/{estimation_data,estimation_meta,nairu_bar}.mat` are gitignored and rebuilt per
 CLAUDE.md's MANUAL-mode recipe — the twin battery does not read them.
 
 ## The defect T1 found and fixed

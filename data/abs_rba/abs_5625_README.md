@@ -2,7 +2,7 @@
 
 **Downloaded**: 2026-05-26, Dec-2025 release (latest at time).
 
-**Purpose**: enables the Phase L3 mining-vs-non-mining BI hypothesis test referenced in §5.3 and Appendix G of `dynare/AUSPAC_WORKING_PAPER.md`. Specifically, Hypothesis B (mining-sector dominance of AU BI dynamics): if the wp1044 PAC rejection on aggregate AU `dln_ib` is driven by mining heterogeneity, then re-estimating the wp1044 PAC equation on the non-mining sub-component should show a smaller PV(Δq̂) deviation from the structural +1.
+**Purpose**: enables the Phase L3 mining-vs-non-mining BI hypothesis test referenced in §5.3 and Appendix G of `archive/AUSPAC_WORKING_PAPER.md`. Specifically, Hypothesis B (mining-sector dominance of AU BI dynamics): if the wp1044 PAC rejection on aggregate AU `dln_ib` is driven by mining heterogeneity, then re-estimating the wp1044 PAC equation on the non-mining sub-component should show a smaller PV(Δq̂) deviation from the structural +1.
 
 ## Files
 

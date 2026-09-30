@@ -42,7 +42,7 @@ M=/Applications/MATLAB_R2026a.app/bin/matlab
 # ⚠ THE CLASS, not the line: a fix applied to ONE file in a family is not applied to the
 # family. run_step.sh and run_guard_sweep.sh already derive; this was the last one that did not.
 cd "$(dirname "$0")/.."
-rm -f dd_twin/${S}.blockcheck
+rm -f dd_twin/ledger/${S}.blockcheck
 # ⭐ THE PRECONDITION, NAMED RATHER THAN DISCOVERED INSIDE DYNARE (2026-09-01, §1.-252).
 # Every block loads dd_twin/data/dbase_updated.mat, which only run_pilot builds -- so in a COLD
 # CLONE (or any tree where the pilot has not run) the block dies inside Dynare as
@@ -101,5 +101,5 @@ echo "   this run started: [$(date -r dd_twin/${S}_block.log '+%m-%d %H:%M')]"
 echo "-- CHECK B --"
 sed -n '/==== SUMMARY ====/,/^  \*\* REPRODUCED/p' dd_twin/${S}_checkB.log
 tail -1 dd_twin/${S}_checkB.log
-} > dd_twin/${S}.blockcheck
-cat dd_twin/${S}.blockcheck
+} > dd_twin/ledger/${S}.blockcheck
+cat dd_twin/ledger/${S}.blockcheck

@@ -140,7 +140,7 @@ try
     v2p = fullfile(projectdir,'data','l2_data_layer_v2.mat');
     if isfile(v2p), L2=load(v2p); else, L2=load(fullfile(projectdir,'data','l2_data_layer.mat')); end
     base = readtable(fullfile(projectdir,'dataset.csv'));
-    S_s  = load(fullfile(projectdir,'dynare','supply_data.mat'));
+    S_s  = load(fullfile(projectdir,'archive','supply_data.mat'));
 
     [yq_ih, v_ih] = load_abs_csv_col(fullfile(projectdir,'data','abs_rba','abs_5206_vol.csv'), 91);
     au_ih = nan(L2.nQ,1);
@@ -203,8 +203,8 @@ try
     R = load(fullfile(projectdir, 'data', 'pac_blocks', 'results_business_inv.mat'));
     v2p = fullfile(projectdir,'data','l2_data_layer_v2.mat');
     if isfile(v2p), L2=load(v2p); else, L2=load(fullfile(projectdir,'data','l2_data_layer.mat')); end
-    S_s   = load(fullfile(projectdir,'dynare','supply_data.mat'));
-    C_ces = load(fullfile(projectdir,'dynare','ces_2026_calibration.mat'));
+    S_s   = load(fullfile(projectdir,'archive','supply_data.mat'));
+    C_ces = load(fullfile(projectdir,'archive','ces_2026_calibration.mat'));
     base  = readtable(fullfile(projectdir,'dataset.csv'));
     sigma_ces = C_ces.sigma;
 
@@ -377,8 +377,8 @@ end
 log_msg('--- Block: wage_phillips ---\n');
 try
     R   = load(fullfile(projectdir, 'data', 'pac_blocks', 'results_wage_phillips.mat'));
-    E   = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
-    S_s = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
+    E   = load(fullfile(projectdir, 'archive', 'estimation_data.mat'));
+    S_s = load(fullfile(projectdir, 'archive', 'supply_data.mat'));
     L_v = load(fullfile(projectdir, 'data', 'l2_data_layer_v2.mat'));
 
     T_w = numel(E.pi_w);
@@ -430,7 +430,7 @@ log_msg('--- Block: exports ---\n');
 try
     R   = load(fullfile(projectdir, 'data', 'pac_blocks', 'results_exports.mat'));
     D   = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
-    E_x = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
+    E_x = load(fullfile(projectdir, 'archive', 'estimation_data.mat'));
 
     T_x = numel(D.dln_x);
     % ABS BOP goods exports volumes start 1959Q4 (266 quarters to 2025Q3)
@@ -491,7 +491,7 @@ log_msg('--- Block: imports ---\n');
 try
     R    = load(fullfile(projectdir, 'data', 'pac_blocks', 'results_imports.mat'));
     D_m  = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
-    E_m  = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
+    E_m  = load(fullfile(projectdir, 'archive', 'estimation_data.mat'));
 
     T_m = numel(D_m.dln_m);
     vol_dates_m = datetime(1959,10,1) + calquarters(0:T_m-1);

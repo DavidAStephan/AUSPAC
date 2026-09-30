@@ -5,7 +5,7 @@ function check_calibration_sync()
 %
 %   It does NOT edit au_pac.mod. Auto-writeback of ~100 heterogeneously-formatted parameters into the
 %   production model is unsafe, so this instead tells you WHICH blocks to refresh; then re-run that
-%   estimator and transcribe its printed coefficient into au_pac.mod (or use dynare/aux/patch_hpac.m /
+%   estimator and transcribe its printed coefficient into au_pac.mod (or use archive/aux/patch_hpac.m /
 %   patch_pv.m for the belief-VAR h/pv vectors). Uses each block's git-tracked results_*.matport.txt as
 %   the "last-committed coefficient" snapshot -- no per-estimator parameter map needed. Drifted results
 %   files are restored to their committed snapshot so the working tree is left clean.

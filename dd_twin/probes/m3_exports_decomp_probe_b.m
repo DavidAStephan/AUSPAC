@@ -14,7 +14,7 @@
 % CWD CONTRACT: a SCRIPT, matching shock_battery.m's OWN contract exactly -- runs with
 % CWD = dd_twin/model/ and M_/oo_/options_ ALREADY COMPILED by the runner
 % (run_m3_exports_decomp_probe_b.m), called BY NAME, never via run(). Do NOT call
-% dynare/startup.m and do NOT compile production here -- that is PART (a)'s job, in the OTHER
+% archive/startup.m and do NOT compile production here -- that is PART (a)'s job, in the OTHER
 % session. This script re-asserts the solver triple (twin_baseline.m's own canonical values)
 % immediately, since dynare() resets options_ on every compile and the runner's compile is the
 % most recent one. Local functions (logdev_) follow all executable statements;
@@ -506,19 +506,19 @@ cd(entryDir0);
 % ============================================================================================
 % C9 -- SCOPE. git clean, mod_sha1 unchanged.
 % ============================================================================================
-[st1, out1] = system(sprintf('cd %s && git hash-object dynare/au_pac.mod', repo));
+[st1, out1] = system(sprintf('cd %s && git hash-object archive/au_pac.mod', repo));
 prodHashOK = (st1==0) && strcmp(strtrim(out1), '81152876c356c591092d579de017fe671ace2b20');
 [st2, out2] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
 twinHashShort = strtrim(out2); twinHashShort = twinHashShort(1:min(12,numel(twinHashShort)));
 twinHashOK = (st2==0) && strcmp(twinHashShort, '6d584195df63');
-[st3, out3] = system(sprintf('cd %s && git status --short dynare dd_twin/model', repo));
+[st3, out3] = system(sprintf('cd %s && git status --short archive dd_twin/model', repo));
 gitCleanOK = (st3==0) && isempty(strtrim(out3));
 c9ok = prodHashOK && twinHashOK && gitCleanOK;
 if ~c9ok
     allctrl = false;
     failNote = [failNote, sprintf('C9 SCOPE FAIL: prodHashOK=%d twinHashOK=%d gitCleanOK=%d (status: %s); ', prodHashOK, twinHashOK, gitCleanOK, strtrim(out3))];
 end
-m3frep('C9 (SCOPE): prod mod_sha1 == 81152876... : %d ; twin mod_sha1 == 6d584195df63 : %d (live=%s) ; git status clean (dynare/, dd_twin/model/) : %d -- PASS=%d\n\n', ...
+m3frep('C9 (SCOPE): prod mod_sha1 == 81152876... : %d ; twin mod_sha1 == 6d584195df63 : %d (live=%s) ; git status clean (archive/, dd_twin/model/) : %d -- PASS=%d\n\n', ...
     prodHashOK, twinHashOK, twinHashShort, gitCleanOK, c9ok);
 
 % ============================================================================================

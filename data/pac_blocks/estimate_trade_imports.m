@@ -21,8 +21,8 @@ projectdir = '/Users/davidstephan/Documents/AUSPAC';
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
-E = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
-M = load(fullfile(projectdir, 'dynare', 'estimation_meta.mat'));
+E = load(fullfile(projectdir, 'archive', 'estimation_data.mat'));
+M = load(fullfile(projectdir, 'archive', 'estimation_meta.mat'));
 
 % wp1044 iad weights (copied from au_pac.mod; line numbers in the old comment were stale).
 % AUDIT 2026-08-04: these are wp1044 Eq (106) CONTENTS applied directly to growth rates, where

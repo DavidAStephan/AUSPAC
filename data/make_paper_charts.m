@@ -1,7 +1,7 @@
 %% make_paper_charts.m -- regenerate paper charts from Phase L2 .mat outputs
 %
 % Produces the chart set referenced from the regenerated working paper
-% into dynare/paper_artifacts/.
+% into archive/paper_artifacts/.
 %
 % Run from MATLAB GUI (R2020a -batch is blocked on Apple Silicon; see
 % WORKING_PAPER_BLOCKERS.md):
@@ -9,7 +9,7 @@
 %     cd ~/Documents/AUSPAC/data
 %     make_paper_charts
 %
-% Output PNGs into dynare/paper_artifacts/:
+% Output PNGs into archive/paper_artifacts/:
 %   chart_fitted_actual_<block>.png      (5 panels: VA-price, employment,
 %                                         consumption, housing_inv, business_inv)
 %   chart_residual_hist_<block>.png      (5 panels)
@@ -21,7 +21,7 @@
 clear; clc;
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
 blocks_dir = fullfile(projectdir, 'data', 'pac_blocks');
-art_dir    = fullfile(projectdir, 'dynare', 'paper_artifacts');
+art_dir    = fullfile(projectdir, 'archive', 'paper_artifacts');
 if ~exist(art_dir, 'dir'); mkdir(art_dir); end
 
 fprintf('=== make_paper_charts ===\n');

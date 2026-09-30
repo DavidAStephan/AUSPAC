@@ -181,7 +181,7 @@ frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 HOSTS6_AT_4BM4 = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_N','AU_PQ_NM'};
 
 % ---- C7 (start): neither .mod file may be touched by this probe -- hashes taken BEFORE any
-% dynare/build call (the 4b-M8/M9 M8-C7/M9-C7 idiom).
+% archive/build call (the 4b-M8/M9 M8-C7/M9-C7 idiom).
 % R16 (run 4): consumption_joint_mce.mod has TWO producers -- pf_exhibit_setup (below) builds it
 % with R-B3(a) OFF (perceived-law backward AU_I10Y_GAP, "fin-OFF"); rb3a_probe, later in
 % run_step.sh, builds it OFF then ON and leaves Form A (the 40-q forward average) on disk, which

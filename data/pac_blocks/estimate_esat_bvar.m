@@ -25,7 +25,7 @@ addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 
 %% ---------- 1. Data assembly (percent-native) --------------------------------------------
 L2 = load(fullfile(projectdir, 'data', 'l2_data_layer.mat'));
-S  = load(fullfile(projectdir, 'dynare', 'supply_data_sector.mat'));
+S  = load(fullfile(projectdir, 'archive', 'supply_data_sector.mat'));
 TP = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
 base = readtable(fullfile(projectdir, 'dataset.csv'));
 

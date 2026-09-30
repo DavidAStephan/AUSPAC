@@ -183,7 +183,7 @@ options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 20
 [init, innov0, exon, last, bdesc] = twin_baseline(2*T);
 enames = M_.endo_names; xnames = M_.exo_names;
 ishk   = find(strcmp(exon, 'res_AU_I_GAP'));
-pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
 frep('BASELINE, READ from twin_baseline: res_carry = ''%s'', res_window = %d, res_decay = %.3g,\n', ...
@@ -271,7 +271,7 @@ irf.N  = lg('AU_N');
 
 % certified R1 (walled elsewhere)/R2 (this exhibit's own object), both READ, never typed --
 % the SAME two-artefact read pf_monetary_irf.m:65-130 performs.
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 tk = regexp(pintxt, '\n\s*MCE\s+([-+][0-9.]+)\s+([-+][0-9.]+)\s+([-+][0-9.]+)\s+([-+][0-9.]+)', 'tokens', 'once');
 r1 = struct('lnC',str2double(tk{1}), 'lnIB',str2double(tk{2}), 'lnIH',str2double(tk{3}), 'i10y_ann',str2double(tk{4}));
 tk = regexp(pintxt, '\n\s*HYBRID\s+([-+][0-9.]+)\s+([-+][0-9.]+)\s+([-+][0-9.]+)\s+([-+][0-9.]+)', 'tokens', 'once');

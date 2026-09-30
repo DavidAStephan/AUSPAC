@@ -18,9 +18,9 @@
 %   (a) production's OWN s_gap(Q1) on eps_i, REGIME=0: CURRENT_IRF_PINS.txt's REGIME=0
 %       block prints only the peak/two-phase lines, not Q1 at %.3e, so this is
 %       COMPUTED by replicating repin_irf.m's own T,R/g1 backward state-space (the
-%       same formula, same lines 73-90 of dynare/pins/repin_irf.m) -- READS
-%       dynare/au_pac.mod (a normal compile, gitignored build artefacts only) and
-%       WRITES NOTHING under dynare/pins/.
+%       same formula, same lines 73-90 of archive/pins/repin_irf.m) -- READS
+%       archive/au_pac.mod (a normal compile, gitignored build artefacts only) and
+%       WRITES NOTHING under archive/pins/.
 %   (b) the twin's irf_s(1) at R0 (monetary_irf.m's own irf_s, called unmodified)
 %       and at PF (pf_monetary_irf.m's own irf.S, called unmodified) on the SAME
 %       shipped model, plus the "zero-10y residual" DRY line: every contemporaneous
@@ -32,14 +32,14 @@
 %       FRESH C5 recompute in (d) for the pv_i_uip b_i_gap loading (never the
 %       hardcoded spec-text literal alone).
 %   (d) Phi + both h-vectors recomputed INDEPENDENTLY via the STAGE SPEC's own C5
-%       licensed route: dynare/aux/build_pv_var.m + dynare/aux/aux_consumption.mod
+%       licensed route: archive/aux/build_pv_var.m + archive/aux/aux_consumption.mod
 %       COPIED into a scratch directory under dd_twin/probes/ and run there -- READS
-%       dynare/, WRITES scratch only.
+%       archive/, WRITES scratch only.
 %
 % NO MODEL FILE IS EDITED. The only parameter override (au_s_uip = 0, backward twin)
 % is on a live global M_ and is restored via set_param_value before this probe
-% returns. dynare/ is touched only by compiling (gitignored build artefacts); no
-% file under dynare/pins/ or any tracked dynare/ source is written.
+% returns. archive/ is touched only by compiling (gitignored build artefacts); no
+% file under archive/pins/ or any tracked archive/ source is written.
 %
 % CWD CONTRACT: a SCRIPT (this file's own idiom, matching pf_gn_wedge_probe.m), root
 % self-resolved via mfilename. Entered from wherever the runner cd's it (dd_twin/model/
@@ -51,7 +51,7 @@
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 repo = fileparts(root);                                   % repo root
-dynareDir = fullfile(repo, 'dynare');
+dynareDir = fullfile(repo, 'archive');
 dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
 report = fullfile(root, 'probes', 'm1_prestage_report.txt');
 m1fid = fopen(report, 'w');
@@ -73,18 +73,18 @@ allctrl = true; failNote = '';
 
 % ============================================================================
 % PART (a) -- PRODUCTION's OWN s_gap(Q1) on eps_i, REGIME=0 (SUPPLEMENTARY)
-% Replicates dynare/pins/repin_irf.m:73-90's T,R/g1 backward state-space verbatim
+% Replicates archive/pins/repin_irf.m:73-90's T,R/g1 backward state-space verbatim
 % (same formula, no new solver path). Runs FIRST, before any twin compile, and
-% touches dynare/ ONLY by compiling (gitignored build artefacts) -- writes NOTHING
-% under dynare/pins/ or any tracked file.
+% touches archive/ ONLY by compiling (gitignored build artefacts) -- writes NOTHING
+% under archive/pins/ or any tracked file.
 % ============================================================================
 entryDir0 = pwd;
 try
     cd(dynareDir);
     addpath(dynareMatlab);
-    run(fullfile(dynareDir, 'startup.m'));   % dynare/'s own path bootstrap (gates/, aux/, ...) --
+    run(fullfile(dynareDir, 'startup.m'));   % archive/'s own path bootstrap (gates/, aux/, ...) --
                                               % not relied on to auto-run, since this session was
-                                              % not launched with -sd dynare
+                                              % not launched with -sd archive
     dynare au_pac.mod -DREGIME=0 nograph nolog noclearall fast
     n = M_.endo_nbr; ne = M_.exo_nbr; ss = oo_.dr.ys;
     assert_ss_resid(M_, oo_, 'tol', 1e-6, 'label', 'm1_prestage_probe(prod R0)');
@@ -106,7 +106,7 @@ catch ME
 end
 cd(entryDir0);
 if prodOK
-    m1frep('--- PART (a): PRODUCTION s_gap on eps_i, REGIME=0 (dynare/au_pac.mod, repin_irf.m T,R/g1 formula) ---\n');
+    m1frep('--- PART (a): PRODUCTION s_gap on eps_i, REGIME=0 (archive/au_pac.mod, repin_irf.m T,R/g1 formula) ---\n');
     m1frep('  s_gap path Q1..Q4 = %.3e / %.3e / %.3e / %.3e\n', prod_s_gap(1), prod_s_gap(2), prod_s_gap(3), prod_s_gap(4));
     m1frep('  cross-check: CURRENT_IRF_PINS.txt REGIME=0 line only prints peak/two-phase, no Q1 at %%.3e (read, confirmed absent)\n\n');
 else
@@ -194,7 +194,7 @@ end
 c0maxIdx = max(c0lastIdx(~isnan(c0lastIdx)));
 c0tailGap = c0maxIdx - c0lastIdx;
 c0tailBad = ~isnan(c0lastIdx) & (c0tailGap > 1);
-c0doneFiles = dir(fullfile(root, '*.done'));
+c0doneFiles = dir(fullfile(root, 'ledger', '*.done'));
 if ~isempty(c0doneFiles)
     [~, c0ix] = max([c0doneFiles.datenum]);
     c0lastDone = c0doneFiles(c0ix);
@@ -357,13 +357,13 @@ end
 
 % ============================================================================
 % PART (d) -- Phi + h-vectors recomputed INDEPENDENTLY, C5's licensed route:
-% copy dynare/aux/build_pv_var.m + aux_consumption.mod into a scratch dir under
-% dd_twin/probes/ and run there. READS dynare/, WRITES scratch only.
+% copy archive/aux/build_pv_var.m + aux_consumption.mod into a scratch dir under
+% dd_twin/probes/ and run there. READS archive/, WRITES scratch only.
 % ============================================================================
 scratch = fullfile(root, 'probes', 'm1_scratch');
 if ~isfolder(scratch), mkdir(scratch); end
-copyfile(fullfile(repo, 'dynare', 'aux', 'build_pv_var.m'), fullfile(scratch, 'build_pv_var.m'));
-copyfile(fullfile(repo, 'dynare', 'aux', 'aux_consumption.mod'), fullfile(scratch, 'aux_consumption.mod'));
+copyfile(fullfile(repo, 'archive', 'aux', 'build_pv_var.m'), fullfile(scratch, 'build_pv_var.m'));
+copyfile(fullfile(repo, 'archive', 'aux', 'aux_consumption.mod'), fullfile(scratch, 'aux_consumption.mod'));
 entryDirD = pwd;
 try
     cd(scratch);
@@ -401,7 +401,7 @@ specLit = containers.Map( ...
    -7.892865301408, -0.042706705601, -0.060167279357, -0.000028793997, 0.000762089630, ...
    0.000232911872});
 
-m1frep('--- PART (d): Phi/h-vector recompute (dynare/aux/build_pv_var.m, scratch=%s) ---\n', scratch);
+m1frep('--- PART (d): Phi/h-vector recompute (archive/aux/build_pv_var.m, scratch=%s) ---\n', scratch);
 if phiOK
     ks = keys(specLit); maxdiff = 0; missing = {};
     for kk = 1:numel(ks)

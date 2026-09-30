@@ -24,13 +24,13 @@ ok       = find(isfinite(dbase.AU_W.data) & isfinite(dbase.AU_PQ_NM.data) ...
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 
 % ---- PORT: production values READ from model_object.json (never typed) ---------------
-PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 
 % kappa_w multiplies pv_u_gap, a LINEAR belief-VAR LITERAL inside an equation rather than
 % a parameter, so model_facts.py cannot answer for it and the .mod IS the authority for an
 % equation. Parsed with an asserted regexp; the matched line is echoed into the report.
-pv_src  = fileread(fullfile('..', '..', 'dynare', 'au_pac.mod'));
+pv_src  = fileread(fullfile('..', '..', 'archive', 'au_pac.mod'));
 pv_line = regexp(pv_src, '^\s*pv_u_gap\s*=[^;]*;', 'match', 'lineanchors', 'once');
 assert(~isempty(pv_line), 'wages: pv_u_gap equation not found in au_pac.mod');
 pv_tok  = regexp(pv_line, '([-+]?\d*\.?\d+)\s*\*\s*b_u_gap\(-1\)', 'tokens', 'once');
@@ -101,7 +101,7 @@ assert(kappa_spill ~= 0 && share_n_m ~= 0, ...                                  
 % C1 — production must still CARRY the leg.  Comments stripped before matching (rule 19: a
 % control measured on prose is not a control), and the matched statement is echoed into the
 % report so the claim is auditable rather than asserted.
-pw_src  = regexprep(fileread(fullfile('..', '..', 'dynare', 'au_pac.mod')), '//[^\n]*', '');
+pw_src  = regexprep(fileread(fullfile('..', '..', 'archive', 'au_pac.mod')), '//[^\n]*', '');
 pw_line = regexp(pw_src, '^\s*pi_w\s*=[^;]*;', 'match', 'lineanchors', 'once');
 assert(~isempty(pw_line), 'wages C1: pi_w equation not found in au_pac.mod');
 c1_ok   = ~isempty(regexp(pw_line, 'kappa_spill\s*\*\s*share_n_m', 'once'));
@@ -351,7 +351,7 @@ fprintf(fid, 'twin''s dd-PAC encoding added both; §1.-143 measured that lambda_
 fprintf(fid, 'encoding diverges the PF seed, and §1.-145 that the price block''s pibar netting needs\n');
 fprintf(fid, 'this block''s pibar indexation. The architecture kept here is production''s own.\n\n');
 
-fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
+fprintf(fid, '=== PORTED (READ from dd_twin/ported/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_w_pac_L1', pval('au_w_pac_L1'), wTag);   % ROW E1-w (register 1.-605)
 fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 (dynamic homogeneity, gamma_w = 0) on AU_PIBAR/100  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));   % ROW E1-w (register 1.-605)
 fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));   % ROW E1-w (register 1.-605)

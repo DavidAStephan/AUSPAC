@@ -103,7 +103,7 @@ realHashBefore = strtrim(hashOut0);
 [stS0, statusOut0] = system(sprintf('git -C %s status --porcelain', REAL_REPO));
 linesBefore = strsplit(statusOut0, newline);
 linesBefore = linesBefore(~cellfun(@isempty, linesBefore));
-reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'dynare/', 'data/', 'documentation/'}, 7)), L));
+reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'archive/', 'data/', 'documentation/'}, 7)), L));
 tmoPath = fullfile(REAL_REPO, 'dd_twin', 'aux', 'twin_model_object.json');
 tmoTxt0 = fileread(tmoPath);
 tmoStamp0 = regexp(tmoTxt0, '"generated"\s*:\s*"([^"]+)"', 'tokens', 'once');
@@ -347,11 +347,11 @@ try
     cqrep('  eps_ustar Q6 AU_U_GAP=%.6e AU_PIW_GAP=%.6e (SHIPPED.txt:106, regexp)\n\n', c5Q6_ugap, c5Q6_piwgap);
 
     % ---- rho_pop, READ from au_pac.mod by regexp, never typed (T-L6 ramp arm) ----
-    prodModTxt = fileread(fullfile(REAL_REPO, 'dynare', 'au_pac.mod'));
+    prodModTxt = fileread(fullfile(REAL_REPO, 'archive', 'au_pac.mod'));
     rhoPopMatch = regexp(prodModTxt, 'rho_pop\s*=\s*([\d.]+)', 'tokens', 'once');
     assert(~isempty(rhoPopMatch), 'p38_twin: rho_pop not found in au_pac.mod by regexp');
     rho_pop_prod = str2double(rhoPopMatch{1});
-    cqrep('T-L6 ramp arm: rho_pop = %.6f (READ from dynare/au_pac.mod by regexp, never typed)\n\n', rho_pop_prod);
+    cqrep('T-L6 ramp arm: rho_pop = %.6f (READ from archive/au_pac.mod by regexp, never typed)\n\n', rho_pop_prod);
 
     % ================================================================================================
     % C4: the seam-2 self-test (the control that makes P2 falsifiable). A SEPARATE simulation fires

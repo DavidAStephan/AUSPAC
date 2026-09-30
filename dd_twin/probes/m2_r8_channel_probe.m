@@ -13,7 +13,7 @@
 %
 % METHOD. repin_irf.m:73-90's own T,R/g1 backward state-space, replicated verbatim (the SAME
 % Jacobian formula: T=-(J0\Jm1), R=-(J0\Jexo) from au_pac.dynamic_g1 at steady state). PRODUCTION
-% SIDE ONLY -- one compile, REGIME=0, no twin model touched, dynare/ read-only (compiling writes
+% SIDE ONLY -- one compile, REGIME=0, no twin model touched, archive/ read-only (compiling writes
 % only its own gitignored build artefacts).
 %
 % SHOCK SIZE. research/standard_shocks_2026-08-19/make_shock_csvs.m:63 names eps_pibar_au
@@ -53,8 +53,8 @@
 %   C4  ibar's law block (au_pac.mod:2329) grepped for the substring 'pibar_au' -- ASSERTED
 %       ABSENT
 %
-% NO MODEL FILE IS EDITED. No twin compile. dynare/ touched only by compiling (gitignored
-% build artefacts under dynare/au_pac/ and +au_pac/).
+% NO MODEL FILE IS EDITED. No twin compile. archive/ touched only by compiling (gitignored
+% build artefacts under archive/au_pac/ and +au_pac/).
 %
 % CWD CONTRACT: a SCRIPT (pf_gn_wedge_probe.m / m1_prestage_probe.m PART (a) idiom), root
 % self-resolved via mfilename. Entered from wherever the runner cd's it, returns to it.
@@ -62,7 +62,7 @@
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 repo = fileparts(root);                                % repo root
-dynareDir = fullfile(repo, 'dynare');
+dynareDir = fullfile(repo, 'archive');
 dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
 reportPath = fullfile(root, 'probes', 'm2_r8_channel_report.txt');
 m2fid = fopen(reportPath, 'w');

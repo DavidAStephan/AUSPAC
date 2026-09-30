@@ -58,7 +58,7 @@ fprintf('=== Phase L2-A: building wp1044 data layer ===\n\n');
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
 
 %% Load existing data
-S = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
+S = load(fullfile(projectdir, 'archive', 'supply_data.mat'));
 TS = load(fullfile(projectdir, 'data', 'trend_series.mat'));
 T_ext = readtable(fullfile(projectdir, 'data', 'extended_dataset.csv'));
 T_base = readtable(fullfile(projectdir, 'dataset.csv'));

@@ -38,7 +38,7 @@ binfo = build_joint_mce();                       %#ok<NASGU>  (regenerates the M
 
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 enames = M_.endo_names; xnames = M_.exo_names; mlB = M_.maximum_lag;
-pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(fileparts(root), 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
 

@@ -8,7 +8,7 @@
 clear; clc;
 projectdir = fullfile(fileparts(mfilename('fullpath')),'..','..');
 addpath(fullfile(projectdir,'data','pac_helpers'));
-S = load(fullfile(projectdir,'dynare','supply_data.mat'));
+S = load(fullfile(projectdir,'archive','supply_data.mat'));
 dates=S.dates(:);
 logK   = log(S.k_nonmining_market_lvl(:));   % non-mining-market capital (matches the inv LHS)
 logKmk = log(S.k_market_lvl(:));             % market capital (consistent w/ q_market)

@@ -31,7 +31,7 @@ cv   = cv(ok_c);
 dpc_all = 100 * diff(log(cv));
 yq_d = yq_c(2:end);
 
-E = load(fullfile(root, 'dynare', 'estimation_data.mat'));
+E = load(fullfile(root, 'archive', 'estimation_data.mat'));
 yus = E.yhat_us(:);
 yq_e = (1994*4+3:1994*4+2+numel(yus))';
 

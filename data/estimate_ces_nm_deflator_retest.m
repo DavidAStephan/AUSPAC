@@ -21,7 +21,7 @@
 % Run: matlab -batch "run('/Users/davidstephan/Documents/AUSPAC/data/estimate_ces_nm_deflator_retest.m')"
 
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
-S = load(fullfile(projectdir, 'dynare', 'supply_data_sector.mat'));
+S = load(fullfile(projectdir, 'archive', 'supply_data_sector.mat'));
 nQ = S.nQ; dates = S.dates;
 
 % non-mining-market series (same selection as estimate_ces_2026_sector.m sector='nonmining')

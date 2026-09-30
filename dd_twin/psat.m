@@ -8,17 +8,17 @@ function v = psat(satfile, name)
 % BELIEF equation that is the WRONG OBJECT. The live model retires `a_ih_i` to 0 because the
 % live housing target routes the rate through the composite `uc_h_gap`; the COMPANION carries
 % no `uc_h_gap` and reproduces the same channel through `a_ih_i = -0.004966`. Check N
-% adjudicates the divergence DELIBERATE (dynare/aux/satellite_fidelity_pin.txt:57-58).
+% adjudicates the divergence DELIBERATE (archive/aux/satellite_fidelity_pin.txt:57-58).
 % ⇒ `pprod('a_ih_i')` returns 0 and silently re-creates the defect the ih port exists to fix.
 %
-% dynare/ is READ-ONLY: this only READS the .mod text and never compiles or runs it.
+% archive/ is READ-ONLY: this only READS the .mod text and never compiles or runs it.
 %
 % ⚠ THE SCAN IS NOT LINE-ANCHORED, DELIBERATELY. These satellites pack several assignments onto
 % one line (`rho_ih_aux = 0.699;   a_ih_y = 0.3010;   a_ih_i = -0.004966;`), and a line-anchored
 % pattern silently returns only the FIRST — which lost `sigma_q` in the Python sibling of this
 % reader on 2026-08-26.
     here = fileparts(mfilename('fullpath'));
-    p    = fullfile(here, '..', 'dynare', 'aux', satfile);
+    p    = fullfile(here, '..', 'archive', 'aux', satfile);
     assert(exist(p, 'file') == 2, 'psat: satellite %s not found at %s', satfile, p);
     txt = fileread(p);
     txt = regexprep(txt, '/\*.*?\*/', ' ');          % block comments

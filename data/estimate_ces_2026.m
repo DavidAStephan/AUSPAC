@@ -25,12 +25,12 @@
 % (FR-BDF 2026 still uses these, just over a 1-D α grid since γ is fixed).
 %
 % Inputs:
-%   - dynare/supply_data.mat   - Q_market, K, N, H, P_Q, W (WPI), δ
+%   - archive/supply_data.mat   - Q_market, K, N, H, P_Q, W (WPI), δ
 %   - data/extended_dataset.csv - p_ib (business investment deflator)
 %   - dataset.csv               - au_pi_bar (LR inflation anchor), au_irate
 %
 % Outputs:
-%   - dynare/ces_2026_calibration.{txt,mat}
+%   - archive/ces_2026_calibration.{txt,mat}
 %
 % This replaces estimate_sigma_stage1.m + estimate_ces_stage23.m as the
 % preferred calibration when the user accepts the FR-BDF 2026 procedure.
@@ -44,7 +44,7 @@ projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
 %% ------------------------------------------------------------
 %% 0. Load data
 %% ------------------------------------------------------------
-S = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
+S = load(fullfile(projectdir, 'archive', 'supply_data.mat'));
 nQ = S.nQ;
 dates = S.dates;
 fprintf('Loaded supply_data.mat: %d quarters, %s to %s\n', ...
@@ -579,10 +579,10 @@ out.trend_growth_E_2002_2008 = g_E_mid;
 out.trend_growth_E_post2008 = g_E_post;
 out.z1_phi = z1_hat;
 out.z1_E = z1_E;
-save(fullfile(projectdir, 'dynare', 'ces_2026_calibration.mat'), '-struct', 'out');
+save(fullfile(projectdir, 'archive', 'ces_2026_calibration.mat'), '-struct', 'out');
 
 % Save .txt report
-fid = fopen(fullfile(projectdir, 'dynare', 'ces_2026_calibration.txt'), 'w');
+fid = fopen(fullfile(projectdir, 'archive', 'ces_2026_calibration.txt'), 'w');
 fprintf(fid, 'CES calibration: FR-BDF 2026 method\n');
 fprintf(fid, 'Reference: Dubois et al. (2026), BdF WP #1044, Section 3.1.2\n');
 fprintf(fid, 'Generated %s\n\n', datestr(now));
@@ -623,6 +623,6 @@ fprintf(fid, '  Headline μ: %.3f (2026)         vs  1.20 (2019 RBA RDP)\n', mu_
 fclose(fid);
 
 fprintf('Saved:\n');
-fprintf('  dynare/ces_2026_calibration.mat\n');
-fprintf('  dynare/ces_2026_calibration.txt\n');
+fprintf('  archive/ces_2026_calibration.mat\n');
+fprintf('  archive/ces_2026_calibration.txt\n');
 fprintf('=== Done ===\n');

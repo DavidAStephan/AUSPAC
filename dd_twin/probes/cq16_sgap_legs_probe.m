@@ -271,7 +271,7 @@ end
 % ---- C9-style SCOPE ----
 [stTw, twinHashOut] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
 twinModSha1 = strtrim(twinHashOut);
-[stDyn, dynStatus] = system(sprintf('cd %s && git status --short dynare', repo));
+[stDyn, dynStatus] = system(sprintf('cd %s && git status --short archive', repo));
 dynCleanOK = (stDyn == 0) && isempty(strtrim(dynStatus));
 [stG1, gitAfter] = system(sprintf('cd %s && git status --short dd_twin/model', repo));
 selfCleanOK = (stG0 == 0) && (stG1 == 0) && isequal(gitBefore, gitAfter);
@@ -282,7 +282,7 @@ if ~c9ok
 end
 cqrep('\n--- C9 (SCOPE) ---\n');
 cqrep('  twin mod_sha1 (dd_twin/model/consumption_joint.mod, PRINTED not asserted -- the battery decides it) = %s\n', twinModSha1);
-cqrep('  dynare/ git status --short: PASS(empty)=%d (production never touched)\n', dynCleanOK);
+cqrep('  archive/ git status --short: PASS(empty)=%d (production never touched)\n', dynCleanOK);
 cqrep('  dd_twin/model git status --short UNCHANGED by this probe run: PASS=%d (this probe is read-only; BEFORE=%s ; AFTER=%s)\n', ...
     selfCleanOK, strtrim(gitBefore), strtrim(gitAfter));
 cqrep('  ⚠ dd_twin/model MAY carry the stage''s own tracked edits (e.g. build_joint_mce.m) at this point -- that is\n');

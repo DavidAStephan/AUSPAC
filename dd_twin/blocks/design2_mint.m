@@ -23,7 +23,7 @@ function d2 = design2_mint(s)
 %      the claim aux_consumption_dd.mod's own header got wrong.
 
 here    = fileparts(mfilename('fullpath'));
-modfile = fullfile(here, '..', '..', 'dynare', 'au_pac.mod');
+modfile = fullfile(here, '..', '..', 'archive', 'au_pac.mod');
 unit    = [s.key '_design2'];
 reporth = fullfile(here, [unit '_mint.txt']);
 matout  = fullfile(here, [unit '_mint.mat']);
@@ -31,7 +31,7 @@ matout  = fullfile(here, [unit '_mint.mat']);
 fid  = fopen(reporth, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-twin DESIGN II mint — %s (register §1.-76 Step 5)\n', s.key);
-frep('generated from dynare/aux/%s.mod (read-only) | companion %s | pac %s | form %s\n', ...
+frep('generated from archive/aux/%s.mod (read-only) | companion %s | pac %s | form %s\n', ...
      s.aux, s.companion, s.pac, upper(s.form));
 frep('run stamp: %s | au_pac.mod mtime: %s\n', ...
      char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), ...

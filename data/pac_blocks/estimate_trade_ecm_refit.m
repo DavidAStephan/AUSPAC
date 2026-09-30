@@ -9,8 +9,8 @@ clc;
 projectdir = '/Users/davidstephan/Documents/AUSPAC';
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
-E = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
-M = load(fullfile(projectdir, 'dynare', 'estimation_meta.mat'));
+E = load(fullfile(projectdir, 'archive', 'estimation_data.mat'));
+M = load(fullfile(projectdir, 'archive', 'estimation_meta.mat'));
 qkey = @(d) year(d)*10 + ceil(month(d)/3);
 
 master_dates = D.vol_dates; T = numel(master_dates); mk = qkey(master_dates);

@@ -25,10 +25,10 @@ function report_pv_restriction_tests()
 %   scratch files are deleted afterwards too.
 %
 %   Output: data/pac_blocks/results_pv_restriction_test.txt AND (repo
-%   convention for cross-cutting audit reports) dynare/pv_restriction_test_report.txt
+%   convention for cross-cutting audit reports) archive/pv_restriction_test_report.txt
 %   -- identical content, two locations for discoverability next to both the
 %   estimator-side (data/pac_blocks/results_hac_tstats.txt) and model-side
-%   (dynare/check_moments_report.txt) report families.
+%   (archive/check_moments_report.txt) report families.
 
 here    = fileparts(mfilename('fullpath'));          % .../data/pac_blocks
 datadir = fileparts(here);                            % .../data
@@ -144,7 +144,7 @@ L_txt{end+1} = 'pac_helpers/pv_restriction_test.m for the exact nested-test cons
 
 txt = strjoin(L_txt, newline);
 out1 = fullfile(here, 'results_pv_restriction_test.txt');
-out2 = fullfile(rootdir, 'dynare', 'pv_restriction_test_report.txt');
+out2 = fullfile(rootdir, 'archive', 'pv_restriction_test_report.txt');
 fid = fopen(out1, 'w'); fprintf(fid, '%s\n', txt); fclose(fid);
 fid = fopen(out2, 'w'); fprintf(fid, '%s\n', txt); fclose(fid);
 fprintf('\n%s\n\nWrote %s\nWrote %s\n', txt, out1, out2);

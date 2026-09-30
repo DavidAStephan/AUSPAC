@@ -7,7 +7,7 @@ function res = estimate_mining_employment(outfile)
 %   (joint n_q_m + a3_nem fit) — retained as the output-only baseline /
 %   provenance record; do NOT re-wire au_pac.mod from here.
 %
-%   Data: dynare/supply_data_sector.mat (*_lvl fields are ALREADY logs).
+%   Data: archive/supply_data_sector.mat (*_lvl fields are ALREADY logs).
 %   Headline = with-constant slope (the constant absorbs the mining-employment
 %   trend, which the model carries via ln_N_star). No-constant and hours-incl
 %   regressions are robustness only; the no-const R2 is NEGATIVE (centred-SST

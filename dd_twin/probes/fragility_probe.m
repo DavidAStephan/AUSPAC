@@ -40,7 +40,7 @@ STEP = 0.10;                       % +/-10 % relative, one parameter at a time
 T = 60;
 
 % ---- the SHIPPED baseline and the SHIPPED shock, read not typed (§1.-122)
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 tok = regexp(fileread(pinfile), '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock_size = str2double(tok{1});
 base = M_.params;                  % the pristine vector, restored after EVERY draw

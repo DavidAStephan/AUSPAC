@@ -18,7 +18,7 @@
 %       (ABS Labour Account quarterly SA; MEASURE M19=employment ('000 persons),
 %        M28=hours actually worked ('000 hrs). IND B=mining, TOTAL=all industries.
 %        Non-mining N = TOTAL - B; non-mining H/worker = non-mining hrs / non-mining emp.)
-%   P_Q, W, delta_q              : reused from dynare/supply_data.mat
+%   P_Q, W, delta_q              : reused from archive/supply_data.mat
 %       (NO sector VA deflator exists -- see Phase-0 download task FAIL. The
 %        mining VA deflator is the AUD commodity price (handled in the model's
 %        deflator block off dln_pcom), NOT a regressed series. For the CES
@@ -27,7 +27,7 @@
 %        sigma uses the real EFFICIENT wage W/(P_Q*Phi*H), and a level/scale
 %        proxy in P_Q only shifts the intercept b_0, not the slope -sigma.)
 %
-% Output: dynare/supply_data_sector.mat
+% Output: archive/supply_data_sector.mat
 %   q_nm_lvl, k_nm_lvl, n_nm_lvl, h_nm_lvl, p_q_nm_lvl   (non-mining MARKET)
 %   q_m_lvl,  k_m_lvl,  n_m_lvl,  h_m_lvl                 (mining)
 %   + dates, nQ, delta_q, wpi_lvl, awe_lvl (carried for the wage proxy)
@@ -146,7 +146,7 @@ fprintf('   mining hours     : %d obs, share latest=%.4f mean=%.4f\n', ...
 %%    NO sector VA deflator -> use aggregate GDP IPD as P_Q proxy and FLAG.
 %% ------------------------------------------------------------
 fprintf('\n4. Loading P_Q / W / delta proxies from supply_data.mat ...\n');
-S = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
+S = load(fullfile(projectdir, 'archive', 'supply_data.mat'));
 % supply_data.mat is on the 1990Q1..2024Q4 grid; remap onto our grid by date.
 p_q_proxy = remap_by_date(S.dates, S.p_q_total_lvl, dates_q);   % log GDP IPD
 wpi_lvl   = remap_by_date(S.dates, S.wpi_lvl,        dates_q);   % log WPI (SA)
@@ -212,7 +212,7 @@ g_m  = exp(mean(out.q_m_lvl(b19 & common_m)  - out.k_m_lvl(b19 & common_m)));
 fprintf('  gamma_nm (Q_nm/K_nm, 2019) = %.4f\n', g_nm);
 fprintf('  gamma_m  (Q_m /K_m , 2019) = %.4f\n', g_m);
 
-savefile = fullfile(projectdir, 'dynare', 'supply_data_sector.mat');
+savefile = fullfile(projectdir, 'archive', 'supply_data_sector.mat');
 save(savefile, '-struct', 'out');
 fprintf('\nSaved to %s\n', savefile);
 fprintf('=== Done ===\n');

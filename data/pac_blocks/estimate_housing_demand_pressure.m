@@ -92,7 +92,7 @@ rho_hd = Rc.b(1);
 % ---------- L1 rents: piR_dev = rho_pdw*lag + phi_w*pi_w + phi_rd*hd_pct(-1) ----------
 Pr = double(T0.('rent_defl'));
 piR = [NaN; 100*diff(log(Pr))];
-E = load(fullfile(root, 'dynare', 'estimation_data.mat'));
+E = load(fullfile(root, 'archive', 'estimation_data.mat'));
 pw = E.pi_w(:);
 % FIXED 2026-08-18 (register 1.-53). The date grid for pi_w was HARDCODED as
 %     yq_e = (1994*4+3 : 1994*4+2+numel(pw))'
@@ -104,7 +104,7 @@ pw = E.pi_w(:);
 % the live provenance for rho_ph / alpha_ph_r / lambda_ph / alpha_ph_hd, no longer ran at all
 % while its committed results_*.txt sat on disk looking like evidence.
 % Now derived from the panel's own metadata and intersected rather than asserted.
-meta = load(fullfile(root, 'dynare', 'estimation_meta.mat'));
+meta = load(fullfile(root, 'archive', 'estimation_meta.mat'));
 d0 = meta.meta.sample_start;
 if ~isdatetime(d0), d0 = datetime(d0); end
 yq_e = (year(d0)*4 + quarter(d0) + (0:numel(pw)-1))';

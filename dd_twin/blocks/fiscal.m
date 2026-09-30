@@ -22,7 +22,7 @@ dynare('fiscal', 'nopreprocessoroutput', 'notime')
 % the dbase BEFORE the AU_FISC_TARGET / AU_G_O fits run, or the parse fails on a name it
 % cannot resolve. prices.m records the identical ordering constraint at STEP D.
 % ======================================================================================
-PJe   = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJe   = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod_e = @(nm) PJe.param(find(strcmp({PJe.param.name}, nm), 1)).value;
 % ⭐⭐ ROW N1.0b / PRINCIPAL RULING R69 (register §1.-464): the seven growth constants
 % au_g_c/g/ib/ih/m/x/y are the TWIN's own balanced-growth rate, never production's g_*. This file
@@ -83,7 +83,7 @@ assert(pprod_e('tau_N_ss') == 0, ...
 % the SS anchor, so the deviation is identically zero.
 e7_tauF_txt = 'tau_F =  (1 - rho_stab_1) * tau_F(-1) + rho_stab_1 * tau_F_ss;';
 e7_tauN_txt = 'tau_N =  (1 - rho_stab_1) * tau_N(-1) + rho_stab_1 * tau_N_ss;';
-e7_mod_txt  = fileread(fullfile('..', '..', 'dynare', 'au_pac.mod'));
+e7_mod_txt  = fileread(fullfile('..', '..', 'archive', 'au_pac.mod'));
 assert(contains(e7_mod_txt, e7_tauF_txt) && contains(e7_mod_txt, e7_tauN_txt), ...
     ['fiscal STEP E: production tau_F/tau_N are no longer driverless pure-decay rules — ' ...
      'the "identically zero in deviation form" disclosure in fiscal.mod is now FALSE']);
@@ -948,7 +948,7 @@ kp   = isfinite(yv) & all(isfinite(Xv), 2);
 bnat = Xv(kp,:) \ yv(kp);
 nat_L1_g = bnat(1); nat_ec_g = bnat(2);
 
-PJg   = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJg   = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJg.param(find(strcmp({PJg.param.name}, nm), 1)).value;
 % phi_g is the C-2 row's whole subject — asserted zero, never assumed (§1.-60 retired it).
 assert(pprod('phi_g') == 0, ['fiscal: production phi_g is nonzero — the government equation ' ...
@@ -1083,7 +1083,7 @@ fprintf(fid, 'any of them would be reacting to nothing." ⭐ IT NOW HAS ALL THRE
 fprintf(fid, 'au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window %s.\n', e7_win);
 fprintf(fid, '  PORT LANDED (all %d values equal production''s to 1e-12): worst |diff| %.3e on %s\n', ...
         size(e7map,1), e7worst, e7worstname);
-fprintf(fid, '\n=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P63 under R3) ===\n');
+fprintf(fid, '\n=== PORTED (READ from dd_twin/ported/model_object.json — never typed; rule P63 under R3) ===\n');
 for k = 1:size(e7map,1)
     fprintf(fid, '  %-24s = %+.16g   <- production %s\n', e7map{k,2}, pval(e7map{k,2}), e7map{k,1});
 end
@@ -1120,7 +1120,7 @@ fprintf(fid, '\n⭐ THE THREE STRUCTURAL ZEROS, PORTED VERBATIM AND ASSERTED LIV
 fprintf(fid, '  tau_F, tau_N : (1-rho)*lag + rho*ss — NO shock, NO driver. Identically zero in\n');
 fprintf(fid, '                 deviation form, IN PRODUCTION TOO. So are their legs in b_F/yf_F/yf_H/yf_N.\n');
 fprintf(fid, '  b_N, w_N     : w_N_ss = 0, already an ADJUDICATED zero in production''s own Check J\n');
-fprintf(fid, '                 ratchet (dynare/aux/zero_loaded_pin.txt:96). NEW here is the CONSEQUENCE.\n');
+fprintf(fid, '                 ratchet (archive/aux/zero_loaded_pin.txt:96). NEW here is the CONSEQUENCE.\n');
 fprintf(fid, '  yf_N         : = -tau_N, hence zero too.\n');
 fprintf(fid, '  ⚠ trap 21 distinction: these zeros are EXPECTED and ADJUDICATED. A zero on AU_B_G\n');
 fprintf(fid, '  would be a FAILED port. Both are asserted, in opposite directions.\n');

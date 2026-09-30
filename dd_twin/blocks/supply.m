@@ -46,7 +46,7 @@ assignp('au_g_pop',       C.au_g_pop);       % ladder row 1.5 / T9: production g
 % ⭑⭑⭑ M5 STEP A — the four sector-potential constants, READ from the COMPILED production
 % model, never typed here (exports.m:27's pattern). Each is asserted equal to production's
 % to 1e-12 below, as P56–P67 do, so a divergence is a stop rather than a silent drift.
-PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 port_s = struct( ...
     'au_kappa_xq',   pprod('kappa_xq'), ...

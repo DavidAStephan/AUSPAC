@@ -13,7 +13,7 @@ turn RED. A control that cannot visibly fail proves nothing (register §1.-56).
 
 ⭑ MATLAB-FREE and run BEFORE any edit: it reads the coefficients out of
 `dd_twin/blocks/belief_core_vals.inc` (generated from the compiled production model) and
-`dynare/aux/model_object.json`, and evaluates the two forms on random state draws.
+`dd_twin/ported/model_object.json`, and evaluates the two forms on random state draws.
 
 STATED LIMIT: this proves the two ENCODINGS agree at the equal-gaps point. It does NOT prove
 the un-collapsed form is what production runs -- that is `belief_core_eqns.inc`'s own citation
@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 VALS = os.path.join(ROOT, 'dd_twin', 'blocks', 'belief_core_vals.inc')
 EQNS = os.path.join(ROOT, 'dd_twin', 'blocks', 'belief_core_eqns.inc')
 CMOD = os.path.join(ROOT, 'dd_twin', 'blocks', 'consumption.mod')
-PJ   = os.path.join(ROOT, 'dynare', 'aux', 'model_object.json')
+PJ   = os.path.join(ROOT, 'dd_twin', 'ported', 'model_object.json')
 
 TOL = 1e-12
 

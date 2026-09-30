@@ -1,6 +1,6 @@
 %% make_paper_tables.m -- regenerate the 9 paper tables from Phase L2 .mat outputs
 %
-% Produces nine sets of (.txt, .tex) files into dynare/paper_artifacts/ for
+% Produces nine sets of (.txt, .tex) files into archive/paper_artifacts/ for
 % inclusion in the regenerated working paper.  Numbers come from per-block
 % results_*.mat files in data/pac_blocks/ (Phase L2 iterative-OLS outputs)
 % and from a hard-coded wp1044 look-up table (sourced from Dubois et al.
@@ -12,7 +12,7 @@
 %     cd ~/Documents/AUSPAC/data
 %     make_paper_tables
 %
-% Output files (in dynare/paper_artifacts/):
+% Output files (in archive/paper_artifacts/):
 %   table_1_trend_efficiency.{txt,tex}
 %   table_2_block_trend_regimes.{txt,tex}
 %   table_3_va_price.{txt,tex}
@@ -26,7 +26,7 @@
 clear; clc;
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
 blocks_dir = fullfile(projectdir, 'data', 'pac_blocks');
-art_dir    = fullfile(projectdir, 'dynare', 'paper_artifacts');
+art_dir    = fullfile(projectdir, 'archive', 'paper_artifacts');
 if ~exist(art_dir, 'dir'); mkdir(art_dir); end
 
 fprintf('=== make_paper_tables ===\n');

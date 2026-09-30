@@ -1,6 +1,6 @@
 function ok = optcontrol_run(specfile)
 % optcontrol_run -- OPTIMAL-CONTROL policy paths on the dd-form model, in all three regimes (register §1.-712, 2026-09-30). The port of
-% the frozen reference's dynare/forecast/forecast_optcontrol.m (its loss, its constraints, its QP, its mandate panel and its audit) onto
+% the frozen reference's archive/forecast/forecast_optcontrol.m (its loss, its constraints, its QP, its mandate panel and its audit) onto
 % the model of record. Run through the scenario tool's shell, which applies the same C-STAMP:
 %
 %   zsh dd_twin/scenario/run_scenario.sh dd_twin/scenario/specs/OC_EXAMPLE_R0.json

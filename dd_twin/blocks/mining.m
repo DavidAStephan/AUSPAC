@@ -23,7 +23,7 @@ if isfolder(sprintf('%s/mining', pwd())), rmdir('mining', 's'); end
 dynare('mining', 'nopreprocessoroutput', 'notime')
 
 % ---- P63 (R3): production values READ from model_object.json (never typed) ------------
-PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 assert(pprod('sigma_ibm') == 0, 'P63: production sigma_ibm is nonzero — a rate leg must be ported into the target.');
 set_param_value('au_lambda_q_us', pprod('lambda_q_us'));
@@ -413,7 +413,7 @@ fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED fr
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
 fprintf(fid, 'declared kind = %s   (§1.-46: dl can NEVER be inferred; Dynare would have said dd)\n\n', ...
         M_.pac.pac_mining.kind);
-fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P63 under R3) ====\n');
+fprintf(fid, '=== PORTED (READ from dd_twin/ported/model_object.json — never typed; rule P63 under R3) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_ibm\n', 'au_ecm_pac_mining', pval('au_ecm_pac_mining'));
 fprintf(fid, '  %-24s = %+.10f   <- b1_ibm\n', 'au_ib_m_pac_L1', pval('au_ib_m_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- b3_ibm on diff(AU_PCOM_L) (production: dln_pcom/100 — 1:1 on the fraction)\n', 'au_ib_m_pcom_sr', pval('au_ib_m_pcom_sr'));
@@ -538,7 +538,7 @@ fprintf(fid, '  COMMODITY leg alone; and AU_PCOM_BAR = AU_PCOM_L on history\n');
 fprintf(fid, '  (build_dbase.m:868), so the oil level''s two legs COINCIDE on history and\n');
 fprintf(fid, '  separate only in simulation, where res_AU_PCOM_BAR is its own shock.\n');
 fprintf(fid, '  PRODUCTION OWN /100 ON THE US-INFLATION LEG IS REPRODUCED VERBATIM. It makes that\n');
-fprintf(fid, '  leg 100x smaller than the neighbouring commodity leg scale. dynare/ is READ-ONLY;\n');
+fprintf(fid, '  leg 100x smaller than the neighbouring commodity leg scale. archive/ is READ-ONLY;\n');
 fprintf(fid, '  recorded so the question stays visible rather than silently fixed.\n');
 
 cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...

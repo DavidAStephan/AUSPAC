@@ -1,6 +1,6 @@
 % run_m4_prod_sgap_legs_probe -- runner for m4_prod_sgap_legs_probe (ladder row M4, PARKED-PHASE
 % MEASUREMENT, PART (a)). PRODUCTION-SIDE ONLY: no twin model is compiled, no dd_twin/model
-% pipeline is touched. dynare/ is read-only (compiling writes only its own gitignored build
+% pipeline is touched. archive/ is read-only (compiling writes only its own gitignored build
 % artefacts), exactly as m2_r8_channel_probe.m's own runner does.
 %
 %   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_m4_prod_sgap_legs_probe.m')"

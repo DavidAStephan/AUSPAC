@@ -115,7 +115,7 @@ for sp = 1:size(specs,1)
   end
 end
 
-pp('MODEL COMPARATORS (dynare/b1_cpi_decomp.txt, REGIME=0, exact backward T,R):');
+pp('MODEL COMPARATORS (archive/b1_cpi_decomp.txt, REGIME=0, exact backward T,R):');
 pp('  import deflator, impact ERPT   : b_sr_pm = 0.5494 (a PARAMETER, estimated here as g_0)');
 pp('  consumer CPI,   impact ERPT    : d pi_au(Q1)/d e_level(Q1) = +0.095601  =>  data g_0 should be -0.0956');
 pp('  consumer CPI,   long-run ERPT  : cum = +0.161 (Q200, permanent-FX experiment)');

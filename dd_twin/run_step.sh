@@ -9,7 +9,7 @@ M=/Applications/MATLAB_R2026a.app/bin/matlab
 # `cd /Users/davidstephan/Documents/AUSPAC` made a clean-checkout battery silently run
 # against the MAIN tree, which is exactly the defect the clean-checkout leg exists to catch.
 cd "$(dirname "$0")/.."
-rm -f dd_twin/$S.done
+rm -f dd_twin/ledger/$S.done
 $M -batch "run('dd_twin/run_pilot.m')"                    > dd_twin/${S}_pilot.log 2>&1
 $M -batch "run('dd_twin/probes/run_pf_battery.m')"        > dd_twin/${S}_pf.log 2>&1
 $M -batch "run('dd_twin/probes/run_rb3a_probe.m')"        > dd_twin/${S}_rb3a.log 2>&1
@@ -94,4 +94,4 @@ cat dd_twin/${S}_guards.log
 # construction (driver §2). Its exit code is deliberately ignored here.
 echo "== $S THREE-REGIME SCOREBOARD (dd_twin/aux/check_three_regime.py; driver §1) =="
 python3 dd_twin/aux/check_three_regime.py || true
-} > dd_twin/$S.done
+} > dd_twin/ledger/$S.done

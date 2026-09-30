@@ -69,7 +69,7 @@ root = fileparts(pwd);                                     % dd_twin/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 csvdir   = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
-pinfile  = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile  = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report   = fullfile(root, 'probes', 'class_table_report.txt');
 regfile  = fullfile(repo, 'research', 'open project issues.md');
 % ⚖ ROW P0.1 (= N0.3, register §1.-580): the equivalence battery is RETIRED from every battery. Its legs CSV and
@@ -766,7 +766,7 @@ frep('\n');
 % ==================================================================== P5: NO NEW SURFACE
 [~, sha1rawX] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
 shaExit = strtrim(sha1rawX);
-[~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
+[~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- archive', repo));
 [~, pinExit] = system(sprintf('cd %s && git --no-pager status --porcelain -- dd_twin/aux/fx_phase_pin.txt dd_twin/aux/fx_q1_pos_pin.txt dd_twin/aux/equivalence_pin.txt', repo));
 [~, legExit] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
     'dd_twin/parity/equivalence_legs.csv dd_twin/parity/biphasic_legs.csv'], repo));
@@ -797,7 +797,7 @@ p5_pass = strcmp(shaEntry, shaExit) && ...
 frep(['P5 %s -- mod_sha1 entry=%s exit=%s (EQUAL: this probe moved nothing -- the invariant.\n' ...
       '   The value is PRINTED, not walled: row 5.2''s frozen 737d70bf9331 was removed at row 7.4\n' ...
       '   because row 7.6 legitimately moved the model and a frozen literal turned "the probe is\n' ...
-      '   clean" into "the model has not changed since 2026-09-07"); dynare/ clean: %d;\n'], ...
+      '   clean" into "the model has not changed since 2026-09-07"); archive/ clean: %d;\n'], ...
      pf(p5_pass), shaEntry(1:12), shaExit(1:12), isempty(strtrim(dynstat)));
 frep('   pin files (fx_phase/fx_q1_pos/equivalence_pin) byte-identical entry->exit: %d;\n', strcmp(strtrim(pinEntry), strtrim(pinExit)));
 % ROW 11.7: print what is TESTED (the invariant, computed since row 5.2 but never printed) ...

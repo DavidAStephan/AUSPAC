@@ -5,7 +5,7 @@
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 dbase = dseries(fullfile(here, 'dbase_updated.mat'));
 P = readtable(fullfile(fileparts(root), 'data', 'sector_va_panel.csv'), 'TextType', 'string');
-PJ = jsondecode(fileread(fullfile(fileparts(root), 'dynare', 'aux', 'model_object.json')));
+PJ = jsondecode(fileread(fullfile(fileparts(root), 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 wnm = pprod('w_qn_nm');
 % ROW IG4 (register 1.-548): kappa_qh is the SUPPLY block's compiled value (IMPOSED 1), read from its cherrypicked parameter file -- one source, not production's 0.95

@@ -1,7 +1,7 @@
 %% build_u_meas_rep_observable.m
 % S2 implementation, register item 4.7 (research/open project issues.md).
 % Appends the 11th residual-replay observable -- u_meas_rep, the model's measured-unemployment
-% counterpart -- to the EXISTING dynare/estimation_data.mat / estimation_meta.mat.
+% counterpart -- to the EXISTING archive/estimation_data.mat / estimation_meta.mat.
 %
 % NON-DESTRUCTIVE BY DESIGN (S2_design_verification.md S5.1 / required correction 2): the
 % on-disk estimation_data.mat is 132 obs, 1993Q2-2026Q1. Re-running
@@ -29,13 +29,13 @@
 % NOT demeaned: it is already a gap around a slow trend (in-sample mean ~+0.02pp) -- see
 % S2_design_verification.md required correction 8.
 %
-% Also saves dynare/nairu_bar.mat (full-history {ud, nairu_bar}) for downstream forecast
+% Also saves archive/nairu_bar.mat (full-history {ud, nairu_bar}) for downstream forecast
 % scripts that need the trend at the ragged edge (S2 design S3.2, corrected per S5.2).
 clear; clc;
 here = fileparts(mfilename('fullpath'));
 if isempty(here), here = pwd; end
 projectdir = fullfile(here, '..');
-dynaredir  = fullfile(projectdir, 'dynare');
+dynaredir  = fullfile(projectdir, 'archive');
 addpath(here);
 
 fprintf('=== build_u_meas_rep_observable (S2, register 4.7) ===\n\n');

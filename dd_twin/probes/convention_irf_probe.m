@@ -19,11 +19,11 @@ fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-twin CONVENTION-IRF PROBE (§1.-103 step 3a, 5th pass; rule DECISION_RULE_I.md, PRE-REGISTERED)\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
-pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tok = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 assert(~isempty(tok), 'convention_irf_probe: shock convention not found in the pin file');
 shock_size = str2double(tok{1});
-frep('§1 THE SHOCK: 100bp eps_i = %.4f %%/q, READ from dynare/pins/CURRENT_IRF_PINS.txt\n\n', shock_size);
+frep('§1 THE SHOCK: 100bp eps_i = %.4f %%/q, READ from dd_twin/ported/CURRENT_IRF_PINS.txt\n\n', shock_size);
 
 T = 60;
 CONV = {'none', 'hosts'};

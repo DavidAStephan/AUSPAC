@@ -48,7 +48,7 @@ for h24b_nm = {'AU_P_IB_STAR_L', 'AU_P_M_L', 'AU_P_STAR_L'}
     assert(any(strcmp(dbase.name, h24b_nm{1})), 'financial ROW 2.4b: %s is not on the dbase (prices must have run)', h24b_nm{1});
 end
 h24b_i0 = find(isfinite(dbase.AU_P_IB_STAR_L.data), 1, 'first');        % the family's launch quarter i0n
-h24b_wq = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json'))); h24b_wq = h24b_wq.param(find(strcmp({h24b_wq.param.name}, 'omega_pib'), 1)).value;   % ROW PC0-prime (register 1.-564): the EC gap is in ACTUAL levels
+h24b_wq = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json'))); h24b_wq = h24b_wq.param(find(strcmp({h24b_wq.param.name}, 'omega_pib'), 1)).value;   % ROW PC0-prime (register 1.-564): the EC gap is in ACTUAL levels
 assert(~isempty(h24b_i0) && abs(dbase.AU_P_IB_L.data(h24b_i0) - (dbase.AU_P_IB_STAR_L.data(h24b_i0) - h24b_wq*dbase.AU_P_STAR_L.data(h24b_i0))) < 1e-12, ...
     'financial ROW 2.4b: AU_P_IB_L is not ECM-zero at the family launch (prices A-C2, read from this side)');
 h24b_off = h24b_raw(h24b_i0);
@@ -59,7 +59,7 @@ dbase.AU_RP_K = dseries(h24b_rpk, dbase.dates(1), 'AU_RP_K');
 % launch quarter (§8.4). V1 CORRECTION: pprod is defined only at :194 (after this site) -- read
 % rho_cg / delta_k directly from model_object.json here (the dwelling_deflator.m:9-12 idiom); C7
 % later asserts r24c_rho_prod == pprod('rho_cg') once PJf exists (ROW UC1: r24c_rho itself is now the R152 class value).
-h24c_PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+h24c_PJ    = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 h24c_tp0   = @(nm) h24c_PJ.param(find(strcmp({h24c_PJ.param.name}, nm), 1)).value;
 r24c_rho_prod = h24c_tp0('rho_cg');   % au_pac.mod:1236, production's CALIBRATED-DISCLOSED value, kept for the C7 provenance assert
 r24c_rho   = 0.975;                   % ROW UC1 (MW4.1, R151 + R152, register 1.-704): ECB-MC's coded smoother (WP3119 code appendix,
@@ -103,7 +103,7 @@ assert(isequal(char(rangeOLS(1)), '1995Q1') && rangeOLS(end) == fc2a_launch, ...
 % off the series: AU_RP_K is a PERCENT relative price (sd of order 1-20), AU_TAU_CIT_GAP a FRACTION tax-rate gap.
 % C3 (ADDENDUM A1 form): the launch offset IS the base algebra -(1-omega_pib)*(AU_P_QNM_L - AU_P_M_L)(i0n), to 1e-10
 % (omega_pib READ from model_object.json), and the re-centred series is 0 there = production's SS rp_k = 0.
-h24b_PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+h24b_PJ = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 h24b_omega = h24b_PJ.param(find(strcmp({h24b_PJ.param.name}, 'omega_pib'), 1)).value;
 h24b_off_alg = -(1 - h24b_omega) * (dbase.AU_P_QNM_L.data(h24b_i0) - dbase.AU_P_M_L.data(h24b_i0) - dbase.AU_P_STAR_L.data(h24b_i0));   % ROW PC0-prime (register 1.-564)
 assert(abs(h24b_off - h24b_off_alg) < 1e-10, ...
@@ -241,7 +241,7 @@ ehw_ok = abs(w(1) - 0.10) > 1e-6 && abs(w(1) - ehw_indep) < 1e-12;
 % is ported term for term (financial.mod's header carries the map and the unit bridges).
 % The NATIVE fit still runs first, as a COMPARATOR only, exactly as mining/business_inv do:
 % throwing the free estimate away would destroy evidence (§1.-77's au_emp_scale doctrine).
-PJf   = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJf   = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJf.param(find(strcmp({PJf.param.name}, nm), 1)).value;
 assert(r24c_rho_prod == pprod('rho_cg'), 'ROW 2.4c (C7): the value read as production''s rho_cg is not production''s');
 assert(r24c_rho == 0.975, 'ROW UC1 (R152): rho_cg is not the class value 0.975');
@@ -331,14 +331,14 @@ r31_coef   = [ +0.184840183326; +0.002967893292; -0.024559316990; +1.31459469243
 r31_bridge = {'none','div100','div100','none','none','none','none','none','none','div100','div100', ...
               'dev_iss','dev_piss','mul100'};
 
-% ⛔ C5, THE LITERAL IS PRODUCTION'S. The companion Phi is NOT in dynare/aux/model_object.json
+% ⛔ C5, THE LITERAL IS PRODUCTION'S. The companion Phi is NOT in dd_twin/ported/model_object.json
 % (build_pv_var.m needs get_companion_matrix('esat_consumption','var') on the COMPILED model in
 % memory -- a one-off script, not a static export). SUBSTITUTION, disclosed: assert the 14
-% coefficients against a regexp of dynare/au_pac.mod's OWN pv_i literal line rather than a
+% coefficients against a regexp of archive/au_pac.mod's OWN pv_i literal line rather than a
 % recompute from Phi.
-r31_modtxt = fileread(fullfile('..', '..', 'dynare', 'au_pac.mod'));
+r31_modtxt = fileread(fullfile('..', '..', 'archive', 'au_pac.mod'));
 r31_tok = regexp(r31_modtxt, 'pv_i\s*=\s*([^;]+);\s*// belief-companion VAR-PV literal', 'tokens', 'once');
-assert(~isempty(r31_tok), 'financial ROW 3.1 (C5): could not find the pv_i literal in dynare/au_pac.mod');
+assert(~isempty(r31_tok), 'financial ROW 3.1 (C5): could not find the pv_i literal in archive/au_pac.mod');
 r31_nums = regexp(r31_tok{1}, '([+-]\d+\.\d+)\*', 'tokens');
 r31_nums = cellfun(@(c) str2double(c{1}), r31_nums);
 % order in the .mod: g_gap, s_gap, s_gap_lag, yhat_nm, q_m_gap, yhat_nmk_gap, yhat_dw_gap, i_gap,
@@ -347,7 +347,7 @@ assert(numel(r31_nums) == 15, 'financial ROW 3.1 (C5): parsed %d coefficients fr
 r31_prodcoef = r31_nums([1:12, 14, 15]);
 r31_c5worst = max(abs(r31_coef(:) - r31_prodcoef(:)));
 assert(r31_c5worst < 1e-12, 'financial ROW 3.1 (C5): the 14 coefficients differ from au_pac.mod''s pv_i literal, worst |diff| %.3e', r31_c5worst);
-fprintf('financial ROW 3.1 (C5): 14 coefficients match dynare/au_pac.mod:2825''s pv_i literal to %.3e (TEXT-PARSE substitution -- Phi is not in model_object.json)\n', r31_c5worst);
+fprintf('financial ROW 3.1 (C5): 14 coefficients match archive/au_pac.mod:2825''s pv_i literal to %.3e (TEXT-PARSE substitution -- Phi is not in model_object.json)\n', r31_c5worst);
 
 % C1: first/last finite date of EVERY regressor, printed BEFORE anything is built (the L25A/L25B lesson).
 fprintf('financial ROW 3.1 (C1): regressor finite ranges (warm dbase, printed before the build):\n');
@@ -1264,7 +1264,7 @@ fprintf(fid, '    the stock: AU_TB_GAP / AU_INC_OUT_GAP / AU_NFA_GDP (au_pac.mod
 % parameter no matter how faithful the port behind it.
 fprintf(fid, '\nM6 STAGE 5 — PRODUCTION''S FOREIGN BLOCK, PORTED (au_pac.mod:2271/2326/2329/2338/3336/3339/3342)\n');
 fprintf(fid, 'plus the alpha_s_pi differential leg of s_gap (au_pac.mod:2877). READ from\n');
-fprintf(fid, 'dynare/aux/model_object.json, asserted to 1e-12, never typed:\n');
+fprintf(fid, 'dd_twin/ported/model_object.json, asserted to 1e-12, never typed:\n');
 for nmf = fn_f'
     fprintf(fid, '  %-24s = %+.10f\n', nmf{1}, pval(nmf{1}));
 end
@@ -1298,7 +1298,7 @@ fprintf(fid, '  the DOMESTIC halves of production''s differentials.\n');
 % ⭑ TAGGED for Check V, for the same reason the block above is: a value printed without a
 % header word is an untagged live parameter no matter how faithful the port behind it.
 fprintf(fid, '\nM6 STEP s_bar — PRODUCTION''S RER TREND, PORTED (au_pac.mod:2381)\n');
-fprintf(fid, 'READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:\n');
+fprintf(fid, 'READ from dd_twin/ported/model_object.json, asserted to 1e-12, never typed:\n');
 fprintf(fid, '  %-24s = %+.10f   <- theta_rer_com\n', 'au_theta_rer_com', pval('au_theta_rer_com'));
 fprintf(fid, '  worst |twin - production| = %.3e\n', sbworst);
 fprintf(fid, '  ⛔ THE ONE BRIDGE: 100* on AU_PCOM_BAR. production''s pcom_bar is PERCENT --\n');
@@ -1347,7 +1347,7 @@ fprintf(fid, '  STATIONARY s_gap there, so the twin''s au_x_fx leg is already fa
 fprintf(fid, '  adding s_bar to it would be a DEFECT. DECISION_RULE_M6_SBAR.md §5.\n');
 
 fprintf(fid, '\nM6 STAGE 7 STEP A — THE DOMESTIC RATE CHAIN, PORTED (au_pac.mod:2260, :3199)\n');
-fprintf(fid, 'READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:\n');
+fprintf(fid, 'READ from dd_twin/ported/model_object.json, asserted to 1e-12, never typed:\n');
 for nmr = fn_rc'
     fprintf(fid, '  %-24s = %+.10f\n', nmr{1}, pval(nmr{1}));
 end

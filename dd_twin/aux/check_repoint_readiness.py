@@ -36,8 +36,8 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TWIN_OBJ = os.path.join(REPO, 'dd_twin', 'aux', 'twin_model_object.json')
-PROD_OBJ = os.path.join(REPO, 'dynare', 'aux', 'model_object.json')
-AUX = os.path.join(REPO, 'dynare', 'aux')
+PROD_OBJ = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
+AUX = os.path.join(REPO, 'archive', 'aux')
 
 # (check, reads a model object?, note on the SEMANTIC question the schema check cannot answer)
 CONSUMERS = [

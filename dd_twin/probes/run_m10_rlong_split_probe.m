@@ -25,7 +25,7 @@
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 repo = fileparts(root);                                % repo root
-dynareDir = fullfile(repo, 'dynare');
+dynareDir = fullfile(repo, 'archive');
 dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
 entryDir = pwd;
 
@@ -34,7 +34,7 @@ SHIPPED_HASH12 = '737d70bf9331';   % ROW_M10.md header stamp: "twin mod_sha1: 73
 % ---- P6 SCOPE, measured at START (before either compile) ----
 [stH0, hashOut0] = system(sprintf('git -C %s hash-object dd_twin/model/consumption_joint.mod', repo));
 hashBefore = strtrim(hashOut0);
-[stS0, statusOut0] = system(sprintf('git -C %s status --porcelain -- dynare/', repo));
+[stS0, statusOut0] = system(sprintf('git -C %s status --porcelain -- archive/', repo));
 statusBefore = strtrim(statusOut0);
 scopeBeforeOK = (stH0 == 0) && (stS0 == 0) && strncmp(hashBefore, SHIPPED_HASH12, numel(SHIPPED_HASH12)) && isempty(statusBefore);
 
@@ -50,7 +50,7 @@ matFile = fullfile(root, 'probes', 'm10_prod_pass.mat');
 assert(isfile(matFile), ['run_m10_rlong_split_probe: %s missing -- run PASS 1 FIRST:\n' ...
     '  matlab -batch "run(''dd_twin/probes/run_m10_prod_pass.m'')"'], matFile);
 load(matFile);
-[~, prodHashNow] = system(sprintf('git -C %s hash-object dynare/au_pac.mod', repo));
+[~, prodHashNow] = system(sprintf('git -C %s hash-object archive/au_pac.mod', repo));
 prodHashNow = strtrim(prodHashNow);
 assert(strcmp(prodHashNow, prodHash), ['run_m10_rlong_split_probe: m10_prod_pass.mat was taken ' ...
     'against au_pac.mod %s but the file on disk is %s -- re-run PASS 1'], prodHash(1:12), prodHashNow(1:12));

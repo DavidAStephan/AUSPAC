@@ -66,7 +66,7 @@ assert(exist('m5Arm', 'var') == 1 && ismember(m5Arm, {'S', 'L', 'CF0', 'CF1'}), 
 root = fileparts(pwd);                                 % <arm root>/dd_twin (self-resolved)
 repo = fileparts(root);                                % <arm root> (real repo for ARM S; a
                                                         % scratch for ARM L/CF, where research/
-                                                        % dynare/data/documentation are symlinked)
+                                                        % archive/data/documentation are symlinked)
 isCF = ismember(m5Arm, {'CF0', 'CF1'});
 hasRlong = ismember(m5Arm, {'L', 'CF0', 'CF1'});   % ARM S carries no row-3.3 leg (measured at build time)
 
@@ -530,7 +530,7 @@ realHashAfter = strtrim(hashOutB1);
 linesAfter = strsplit(statusOutB1, newline);
 linesAfter = linesAfter(~cellfun(@isempty, linesAfter));
 nonQQAfter = linesAfter(~cellfun(@(l) numel(l) >= 2 && strcmp(l(1:2), '??'), linesAfter));
-reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'dynare/', 'data/', 'documentation/'}, 7)), L));
+reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'archive/', 'data/', 'documentation/'}, 7)), L));
 statusStableOK = isequal(sort(reachable(linesBefore)), sort(reachable(linesAfter)));
 hashStableOK = strcmp(realHashBefore, realHashAfter);
 c8ok = scopeBeforeOK && (stHB1==0) && (stSB1==0) && ~isempty(realHashAfter) && statusStableOK && hashStableOK;

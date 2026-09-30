@@ -28,7 +28,7 @@ Pr = double(T0.('rent_defl'));
 yq = yr*4 + qt;
 
 piR = [NaN; 100*diff(log(Pr))];              % quarterly rent inflation, %
-E = load(fullfile(root, 'dynare', 'estimation_data.mat'));
+E = load(fullfile(root, 'archive', 'estimation_data.mat'));
 pw = E.pi_w(:);                              % demeaned %/q, 1994Q3..2024Q4
 yq_e = (1994*4+3:1994*4+2+numel(pw))';
 

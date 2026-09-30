@@ -21,7 +21,7 @@ Each was cheap to check and expensive to miss. This guard checks them mechanical
 
 WHAT IT CHECKS
 Every backtick-quoted identifier in the scanned documents that LOOKS like a model name (it
-matches one of the naming families below) must exist in dynare/aux/model_object.json (endo,
+matches one of the naming families below) must exist in dd_twin/ported/model_object.json (endo,
 exo or param) or dd_twin/aux/twin_model_object.json. Families are deliberately narrow, because
 prose is prose: `b_*` / `pv_*` / `h_pac_*` / `AU_*` / `res_*` / `eps_*` and the production
 Greek-parameter families (alpha_/beta_/gamma_/kappa_/lambda_/rho_/sigma_/theta_/chi_/psi_/
@@ -46,7 +46,7 @@ import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PROD = os.path.join(REPO, 'dynare', 'aux', 'model_object.json')
+PROD = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
 TWIN = os.path.join(REPO, 'dd_twin', 'aux', 'twin_model_object.json')
 PIN = os.path.join(REPO, 'dd_twin', 'aux', 'claim_names_pin.txt')
 SCAN_DIRS = [os.path.join(REPO, 'research', 'dd_twin_irf_replication_2026-08-24')]

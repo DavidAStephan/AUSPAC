@@ -1,5 +1,5 @@
 dd-form LR NEUTRALITY PROBE -- Phase N0 (research/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.
-run stamp: 2026-09-30 11:34:29 | consumption_joint.mod 3ccc44b8f675 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
+run stamp: 2026-10-01 07:44:30 | consumption_joint.mod 3ccc44b8f675 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
 R70 (register §1.-468): T=200 is the ONLY scoreable horizon; this run is AT the scoreable horizon
 row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T-40 | dev@T | verdict
 verdict: PASS = inside tol at T AND SETTLED (|dev@T - dev@T-40| <= tol). MOVING = inside the band but still
@@ -29,10 +29,10 @@ ARMS (16):
 R0 solved (61 s)
 MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 1.552e-14 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
   ROW N3.1 terminal: host AU_PQ_NM PE* +5.909553e-03 -> +8.273374e-03 (ec 0.2577, target drift +0.2500 %/q)
-MCE solved (197 s)
+MCE solved (196 s)
 HY MODEL BUILT HERE: mode=hybrid fin.on=1
 HY NO-SHOCK REFERENCE at T=200: ok 1 relres 8.598e-15 : true
-HY solved (485 s)
+HY solved (480 s)
 
 ================================================================================
 LR1  eps_pop_bar_B  (population +1 %: heads, trend heads, trend hours together)
@@ -1973,7 +1973,7 @@ row format: LRBASE | regime | object | unit | value@T/2 | value@T
   LRBASE | HY  | AU_IAD_E         | raw  |    -0.000106 |    -0.000027
 ----------------------------------------------------------------------------------------------
 
-SUMMARY: 956 wall rows PASS, 37 FAIL, 774 REPORT, 0 arm-regime ABSENT (elapsed 485 s)
+SUMMARY: 956 wall rows PASS, 37 FAIL, 774 REPORT, 0 arm-regime ABSENT (elapsed 480 s)
   LR1 R0  failing rows: 0
   LR2 R0  failing rows: 0
   LR3 R0  failing rows: 9

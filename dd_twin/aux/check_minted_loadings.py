@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check_minted_loadings.py -- Check MJ, ladder row 4a-B4 (S13), STAGE_SPEC_4A_B1_B4_B5.md E3.
 
-WHY THIS EXISTS. Check J (dynare/aux/check_zero_loaded.py) closed the "wired live, weightless
+WHY THIS EXISTS. Check J (archive/aux/check_zero_loaded.py) closed the "wired live, weightless
 everywhere" blind spot ONE LEVEL UP -- inside PRODUCTION's frozen h_pac_*/pv_* literals. Nothing
 asked the same question of the TWIN's OWN minted h-vectors (the fourteen `dd_twin/simulation/
 estimation/{consumption,dwelling,business_inv,employment,prices,mining}/parameter-values.inc`
@@ -32,7 +32,7 @@ trap -- verified against it directly).]
 
 UNIT CLASS -- the HARDCODED table below, sourced from the LANDED bridge
 (`dd_twin/blocks/consumption.mod:645-658`, `AU_PV_YH`'s explicit `/100`/`*100` bridges) and
-Check J's own CLASS idiom (`dynare/aux/check_zero_loaded.py:91-105`). The script ABORTS on any
+Check J's own CLASS idiom (`archive/aux/check_zero_loaded.py:91-105`). The script ABORTS on any
 state found in a vector that is in NEITHER this table NOR the UNCLASSED list -- class
 completeness is asserted, never inferred.
 
@@ -53,7 +53,7 @@ SIM = os.path.join(REPO, 'dd_twin', 'simulation', 'estimation')
 VERDICTS = os.path.join(HERE, 'minted_loadings_verdicts.txt')
 PIN = os.path.join(HERE, 'minted_loadings_pin.txt')
 
-REL_THRESH = 1e-3   # copied from dynare/aux/check_zero_loaded.py:86, NOT tuned
+REL_THRESH = 1e-3   # copied from archive/aux/check_zero_loaded.py:86, NOT tuned
 NEAR_MISS_UPPER = 2e-3   # diagnostic band only -- never used to decide a finding
 
 FILES = {
@@ -83,7 +83,7 @@ CLASS = {
 # UNCLASSED, skipped with a printed note (never a Section-1 candidate):
 #   AUX_DIFF_10 -- a Dynare auxiliary variable, not an economic state.
 #   AU_G_GAP    -- its unit class is an OPEN QUESTION ABOUT PRODUCTION, confined at
-#                  dynare/aux/... frozen_states_pin.txt:15 (dd_twin/aux/frozen_states_pin.txt:15).
+#                  archive/aux/... frozen_states_pin.txt:15 (dd_twin/aux/frozen_states_pin.txt:15).
 #                  MJ must NOT classify it (spec §0.3). See kappa_live_report.txt's P5
 #                  diagnostic for its (non-weightless) ratio if it WERE classed fraction.
 UNCLASSED = {'AUX_DIFF_10', 'AU_G_GAP'}
@@ -177,7 +177,7 @@ def section2(vectors, repin=False):
         with open(PIN, 'w') as fh:
             fh.write("# minted_loadings_pin.txt -- pinned SET of exactly-zero minted h_pac_* loadings.\n")
             fh.write("# Guarded by dd_twin/aux/check_minted_loadings.py Section 2 (a RATCHET, not a\n")
-            fh.write("# threshold, mirroring dynare/aux/zero_loaded_pin.txt): the check fails when this\n")
+            fh.write("# threshold, mirroring archive/aux/zero_loaded_pin.txt): the check fails when this\n")
             fh.write("# SET CHANGES. Format: <vector>:<STATE>. No @Qn tokens (Check Q).\n")
             fh.write("# Re-pin with --repin AND say why in the commit.\n")
             for n in zero_names:

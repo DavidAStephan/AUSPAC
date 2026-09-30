@@ -19,7 +19,7 @@ of them reads the reports' NUMBERS. Not one reads their PROSE. An attribution pa
 the least-guarded text in the twin, and it is exactly where a reader forms their model of
 what the twin can and cannot do.
 
-Production answers this class with dynare/aux/check_structural_claims.py (Check E), which
+Production answers this class with archive/aux/check_structural_claims.py (Check E), which
 tests "X feeds nothing live" against the reference graph. This is the twin's version, and it
 tests the mirror-image claim: "X has no driver / is driven by its own residual alone" against
 the COMPILED JOINT MODEL's own equations.

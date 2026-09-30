@@ -48,7 +48,7 @@ frep('DECAY RATIO = |x(%d)| / |x(%d)|; N2.2b wants <= 0.5 (half-life <= %d q). L
 dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 CLS = shock_defs('class');
 ctab = fileread(fullfile(root,'probes','class_table_report.txt'));
-pintxt = fileread(fullfile(repo,'dynare','pins','CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(repo,'dd_twin','ported','CURRENT_IRF_PINS.txt'));
 ttp = regexp(pintxt,'100bp term-prem eps_tp: i_10y\s+peak\s*\+([0-9.]+) %/q @Q1','tokens','once');
 
 SW = {'BASE',            '',              NaN; ...

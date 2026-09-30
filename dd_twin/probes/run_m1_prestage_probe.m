@@ -5,9 +5,9 @@
 %
 % M1 is a MEASUREMENT: no model file is edited, no pin moves. Every parameter
 % override (`au_s_uip = 0`) is on a live global M_ and is restored before the probe
-% returns. The probe touches `dynare/` only by COMPILING (au_pac.mod under REGIME=0,
+% returns. The probe touches `archive/` only by COMPILING (au_pac.mod under REGIME=0,
 % the same read-only compile every gate/pin script performs) — it never writes into
-% dynare/pins/ or any tracked dynare/ source file.
+% archive/pins/ or any tracked archive/ source file.
 %
 %   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_m1_prestage_probe.m')"
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');

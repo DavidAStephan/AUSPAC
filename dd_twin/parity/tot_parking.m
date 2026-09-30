@@ -22,7 +22,7 @@
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'tot_parking: CWD must be dd_twin/model');
 root    = fileparts(pwd);
 repo    = fileparts(root);
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'parity', 'tot_parking_report.txt');
 
 fid = fopen(report, 'w');

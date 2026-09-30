@@ -37,7 +37,7 @@ if isfolder(sprintf('%s/employment', pwd())), rmdir('employment', 's'); end
 dynare('employment', 'nopreprocessoroutput', 'notime')
 
 % ---- P60 (R3): production values READ from model_object.json (never typed) ------------
-PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 assert(pprod('b4_n') == 0, 'P60: production b4_n is nonzero — a fourth lag must be ported.');
 assert(pprod('a_n_i') == 0 && pprod('a_n_pi') == 0 && pprod('a_n_u') == 0, 'P60: a dead target loading came alive.');
@@ -267,7 +267,7 @@ fprintf(fid, '  verdict: DESIGN II. ⚠⚠ THE VERDICT PRINTED HERE UNTIL §1.-9
 fprintf(fid, '  ... the twin CANNOT CONSTRUCT [the gap] ... no supply block" [superseded] —\n');
 fprintf(fid, '  correct at §1.-73, void from §1.-75, and the block had ALREADY been Design II for\n');
 fprintf(fid, '  several sessions while this paragraph said otherwise.\n\n');
-fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P60 under R3) ====\n');
+fprintf(fid, '=== PORTED (READ from dd_twin/ported/model_object.json — never typed; rule P60 under R3) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_n\n', 'au_ecm_pac_n', pval('au_ecm_pac_n'));
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_n_pac_L1', pval('au_n_pac_L1'), L1_tag);   % ROW L1 (register 1.-588)
 fprintf(fid, '  %-24s = %+.10f   <- b2_n (second lag, separate regressor)\n', 'au_n_pac_L2', pval('au_n_pac_L2'));

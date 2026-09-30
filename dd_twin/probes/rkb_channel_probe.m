@@ -68,12 +68,12 @@ frep('  impact gain of the rate leg, arithmetic: (AU_PV_I coeff on AU_I_GAP(-1))
 frep('  user-cost gap per 1 %%/q of policy gap, then weighted by |sigma_nm_w| = %.6e.\n\n', abs(w_sig));
 
 % ---------------------------------------------------------------- the shock, READ
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 pintxt  = fileread(pinfile);
 tok = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 assert(~isempty(tok), 'rkb_channel_probe: shock convention not found in the pin file');
 shock_size = str2double(tok{1});
-frep('§2 THE SHOCK: 100bp eps_i = %.4f %%/q, READ from dynare/pins/CURRENT_IRF_PINS.txt\n', shock_size);
+frep('§2 THE SHOCK: 100bp eps_i = %.4f %%/q, READ from dd_twin/ported/CURRENT_IRF_PINS.txt\n', shock_size);
 frep('  (read-only; the same convention parity 1 uses, never hardcoded here)\n\n');
 
 T = 60;

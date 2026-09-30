@@ -63,7 +63,7 @@ frep('not adjudicated (§1.-84(5) — the wall redesign is the principal''s).\n\
 allpass = true; void = false;
 
 % ================================ the certified side (READ, two artefacts) =======
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 pintxt  = fileread(pinfile);
 
 % components table rows (magnitudes, annualised 10y): MCE and HYBRID
@@ -121,7 +121,7 @@ xpairs = [cs.r1_consumption_pct(1) - r1.lnC, cs.r1_business_investment_pct(1) - 
 xdev = max(abs(xpairs));
 xok = xdev < 5e-4;
 frep('CERTIFIED ll R1/R2, TWO independent artefacts, both READ:\n');
-frep('  (a) dynare/pins/CURRENT_IRF_PINS.txt (mtime %s) — magnitudes\n', ...
+frep('  (a) dd_twin/ported/CURRENT_IRF_PINS.txt (mtime %s) — magnitudes\n', ...
      char(datetime(dir(pinfile).datenum,'ConvertFrom','datenum','Format','yyyy-MM-dd HH:mm:ss')));
 frep('  (b) research/standard_shocks_2026-08-19/csv/eps_i.csv — full 200q per-regime paths\n');
 frep('  CROSS-CHECK worst |pin - csv| over the eight shared R1+R2 peaks = %.2e (wall 5e-4) : %s\n', xdev, string(xok));

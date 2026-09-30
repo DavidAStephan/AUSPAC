@@ -92,7 +92,7 @@ S.enames = M_.endo_names; S.xnames = M_.exo_names;
 if nargin < 3, shk = []; end
 if isempty(shk)
     root   = fileparts(pwd);
-    pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+    pintxt = fileread(fullfile(fileparts(root), 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
     tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
     assert(~isempty(tk), 'pf_exhibit_setup: shock convention not found in the pin file');
     S.shock = str2double(tk{1});

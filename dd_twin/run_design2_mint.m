@@ -20,7 +20,7 @@ root = fileparts(mfilename('fullpath'));
 addpath(root);                            % pval.m — the live-M_ parameter reader
 addpath(fullfile(root, 'blocks'));
 
-auxdir = fullfile(root, '..', 'dynare', 'aux');
+auxdir = fullfile(root, '..', 'archive', 'aux');
 blkdir = fullfile(root, 'blocks');
 
 try

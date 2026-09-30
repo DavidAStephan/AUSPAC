@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check_zero_lock.py -- CHECK A, the twin's ADJUDICATED-VALUE guard.
 
-Production's Check J (dynare/aux/check_zero_loaded.py) ratchets the set of exactly-zero COMPILED
+Production's Check J (archive/aux/check_zero_loaded.py) ratchets the set of exactly-zero COMPILED
 parameters so that a newly-zeroed one must be justified when it is introduced. This is the twin's
 mirror image, and it asks the question Check J does not: a parameter whose value is a RULING
 rather than an estimate must not quietly LEAVE that value.
@@ -38,7 +38,7 @@ WHAT IT CHECKS, per entry in the LOCK list below
   S2 NO DIVERGENCE   every .mod that ASSIGNS the name assigns the same locked value, so
                      blocks/*.mod and the three model/*.mod cannot drift apart.
   S3 PRODUCTION      production's counterpart still holds its own value, read from
-                     dynare/aux/model_object.json. This generalises supply.m's pprod asserts and
+                     dd_twin/ported/model_object.json. This generalises supply.m's pprod asserts and
                      is MATLAB-free, so if production ever un-zeroes theta_dem the twin is TOLD
                      rather than silently carrying a stale port.
 
@@ -68,7 +68,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TWIN = os.path.dirname(HERE)                       # dd_twin/
 REPO = os.path.dirname(TWIN)                       # repo root
-MODEL_OBJECT = os.path.join(REPO, 'dynare', 'aux', 'model_object.json')
+MODEL_OBJECT = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
 
 GRN, RED, YEL, RST = "\033[32m", "\033[31m", "\033[33m", "\033[0m"
 
@@ -216,7 +216,7 @@ def main():
             print('  %s%-16s ok%s    %d .mod files, all %.12g' % (GRN, e['twin'], RST, len(hits), e['value']))
     print()
 
-    print('S3 PRODUCTION STILL AGREES (dynare/aux/model_object.json)')
+    print('S3 PRODUCTION STILL AGREES (dd_twin/ported/model_object.json)')
     for e in LOCK:
         if e['prod'] is None:
             continue

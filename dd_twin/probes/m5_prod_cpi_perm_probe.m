@@ -13,7 +13,7 @@
 % TEMPLATE: dd_twin/probes/m4_prod_sgap_legs_probe.m (same compile, T=-(J0\Jm1)/R=-(J0\Jexo)
 % state space, pval off M_.params, H=400, A3 shock-size normalisation off shock_index.csv's own
 % target_size column). PRODUCTION SIDE ONLY -- one compile, REGIME=0, no twin model touched,
-% dynare/ read-only (compiling writes only its own gitignored build artefacts).
+% archive/ read-only (compiling writes only its own gitignored build artefacts).
 %
 % CHANGES FROM THE TEMPLATE:
 %   the six-leg s_gap decomposition -> the six-term pi_c decomposition (au_pac.mod:3063);
@@ -41,14 +41,14 @@
 %        collapses to y_t = rho*y_{t-1} + f_t on a synthetic path, checked to 1e-14 -- the
 %        two-state generalisation of the brief's own m3_propagate_filter self-test
 %
-% NO MODEL FILE IS EDITED. No twin compile. dynare/ touched only by compiling.
+% NO MODEL FILE IS EDITED. No twin compile. archive/ touched only by compiling.
 %
 % CWD CONTRACT: a SCRIPT (m4_prod_sgap_legs_probe.m idiom), root self-resolved via mfilename.
 %   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_m5_prod_cpi_perm_probe.m')"
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 repo = fileparts(root);                                % repo root
-dynareDir = fullfile(repo, 'dynare');
+dynareDir = fullfile(repo, 'archive');
 dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
 reportPath = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'm5_prod_cpi_perm_report_M5A.txt');
 m5fid = fopen(reportPath, 'w');

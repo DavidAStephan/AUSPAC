@@ -1,6 +1,6 @@
 % run_m5_prod_cpi_perm_probe -- runner for m5_prod_cpi_perm_probe (ladder row M5, PARKED-PHASE
 % MEASUREMENT, PART (a)). PRODUCTION-SIDE ONLY: no twin model is compiled, no dd_twin/model
-% pipeline is touched. dynare/ is read-only (compiling writes only its own gitignored build
+% pipeline is touched. archive/ is read-only (compiling writes only its own gitignored build
 % artefacts), exactly as m4_prod_sgap_legs_probe.m's own runner does. RUN THIS FIRST -- PART (b)'s
 % T7 idiom (not used by M5 directly, but the report this writes is a standing artefact other
 % stages may read) reads production's report from the REAL repo.

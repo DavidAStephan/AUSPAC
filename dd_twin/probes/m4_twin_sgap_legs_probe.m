@@ -66,7 +66,7 @@ assert(isfile(fullfile(pwd, 'consumption_joint.mod')), ...
     'm4_twin_sgap_legs_probe: CWD must be dd_twin/model (run via run_m4_twin_sgap_legs_probe.m)');
 root = fileparts(pwd);                                 % $SCR/dd_twin (self-resolved: works
                                                         % identically in place or copied into $SCR)
-repo = fileparts(root);                                % $SCR (research/dynare/data/documentation
+repo = fileparts(root);                                % $SCR (research/archive/data/documentation
                                                         % are SYMLINKED here, so repo-relative
                                                         % reads of THOSE resolve to the real repo)
 reportPath = fullfile(root, 'probes', 'm4_twin_sgap_legs_report.txt');
@@ -102,7 +102,7 @@ nonQQBefore = linesBefore(~cellfun(@(l) numel(l) >= 2 && strcmp(l(1:2), '??'), l
 % the real repo carries concurrent stages' tracked edits (4c-H1's build_joint_mce.m /
 % check_mce_form.py / .gitignore, 4a-B3's wages block) that this probe neither reads nor
 % touches. The control therefore asserts (i) the shipped consumption_joint.mod hash and
-% (ii) START == END on the porcelain status restricted to the symlink-reachable paths (dynare/, data/, documentation/; set equality), and DISCLOSES the non-`??` lines
+% (ii) START == END on the porcelain status restricted to the symlink-reachable paths (archive/, data/, documentation/; set equality), and DISCLOSES the non-`??` lines
 % rather than requiring none.
 scopeBeforeOK = (stHB0 == 0) && (stSB0 == 0) && strncmp(realHashBefore, SHIPPED_HASH12, numel(SHIPPED_HASH12));
 cqrep('--- T10/P7 SCOPE (REAL repo %s), measured at START ---\n', REAL_REPO);
@@ -421,13 +421,13 @@ realHashAfter = strtrim(hashOutB1);
 linesAfter = strsplit(statusOutB1, newline);
 linesAfter = linesAfter(~cellfun(@isempty, linesAfter));
 nonQQAfter = linesAfter(~cellfun(@(l) numel(l) >= 2 && strcmp(l(1:2), '??'), linesAfter));
-% Set equality is asserted on the paths this scratch can REACH through its symlinks (dynare/,
+% Set equality is asserted on the paths this scratch can REACH through its symlinks (archive/,
 % data/, documentation/ -- m4_scratch_build.sh step 2; research/ is symlinked too but is
 % being edited by concurrent DOCS steps and the probe only READS it, so it is disclosed, not
 % asserted). dd_twin/ in the real repo has no filesystem relationship to this scratch.
-reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'dynare/', 'data/', 'documentation/'}, 7)), L));
+reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'archive/', 'data/', 'documentation/'}, 7)), L));
 statusStableOK = isequal(sort(reachable(linesBefore)), sort(reachable(linesAfter)));   % START == END on the reachable set
-cqrep('  reachable-path status lines (dynare/ data/ documentation/): START %d, END %d\n', numel(reachable(linesBefore)), numel(reachable(linesAfter)));
+cqrep('  reachable-path status lines (archive/ data/ documentation/): START %d, END %d\n', numel(reachable(linesBefore)), numel(reachable(linesAfter)));
 scopeAfterOK = (stHB1 == 0) && (stSB1 == 0) && strncmp(realHashAfter, SHIPPED_HASH12, numel(SHIPPED_HASH12)) && statusStableOK;
 hashStableOK = strcmp(realHashBefore, realHashAfter);
 c9ok = scopeBeforeOK && scopeAfterOK && hashStableOK;

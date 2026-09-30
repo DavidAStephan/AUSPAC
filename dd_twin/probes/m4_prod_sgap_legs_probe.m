@@ -13,7 +13,7 @@
 %
 % TEMPLATE: dd_twin/probes/m2_r8_channel_probe.m (repin_irf.m:73-90's own T,R/g1 backward
 % state-space, replicated verbatim: T=-(J0\Jm1), R=-(J0\Jexo) from au_pac.dynamic_g1 at SS).
-% PRODUCTION SIDE ONLY -- one compile, REGIME=0, no twin model touched, dynare/ read-only
+% PRODUCTION SIDE ONLY -- one compile, REGIME=0, no twin model touched, archive/ read-only
 % (compiling writes only its own gitignored build artefacts).
 %
 % CHANGES FROM THE TEMPLATE (STAGE_SPEC_M4_SGAP_LEGS_PERMANENT.md Sec1 PART(a) table):
@@ -53,14 +53,14 @@
 %   C4  ibar's law block (au_pac.mod:2329) grepped for 'pibar_au' -- ASSERTED ABSENT (carried
 %       forward harmlessly; not this stage's object)
 %
-% NO MODEL FILE IS EDITED. No twin compile. dynare/ touched only by compiling.
+% NO MODEL FILE IS EDITED. No twin compile. archive/ touched only by compiling.
 %
 % CWD CONTRACT: a SCRIPT (m2_r8_channel_probe.m idiom), root self-resolved via mfilename.
 %   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_m4_prod_sgap_legs_probe.m')"
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 repo = fileparts(root);                                % repo root
-dynareDir = fullfile(repo, 'dynare');
+dynareDir = fullfile(repo, 'archive');
 dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
 reportPath = fullfile(root, 'probes', 'm4_prod_sgap_legs_report.txt');
 m4fid = fopen(reportPath, 'w');

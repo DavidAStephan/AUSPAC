@@ -77,7 +77,7 @@
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 repo = fileparts(root);                                % repo root
-dynareDir = fullfile(repo, 'dynare');
+dynareDir = fullfile(repo, 'archive');
 dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
 reportPath = fullfile(root, 'probes', 'm3_exports_decomp_report.txt');
 matPath = fullfile(root, 'probes', 'm3_prod_stage.mat');

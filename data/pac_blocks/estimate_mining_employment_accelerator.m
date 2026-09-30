@@ -8,7 +8,7 @@ function res = estimate_mining_employment_accelerator(outfile)
 %   i.e. mining employment growth on mining VA growth and the PEER-A NEMIN
 %   short-run investment-rate accelerator Delta log(I/K).
 %
-%   Data: dynare/supply_data_sector.mat (*_lvl fields are ALREADY logs; grid
+%   Data: archive/supply_data_sector.mat (*_lvl fields are ALREADY logs; grid
 %   1990Q1+) and data/mining_investment_quarterly_cvm.csv. Growth rates stay
 %   raw log-diffs (no x100), unlike the PAC-block scripts.
 here = fileparts(mfilename('fullpath'));

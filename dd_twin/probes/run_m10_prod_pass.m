@@ -16,8 +16,8 @@
 % (the RUNNER compiles, then calls the probe BY NAME so it can read the compiled globals/
 % extracted data from the caller's own workspace) -- extended here to TWO compiles in one
 % session, because this row needs BOTH sides:
-%   THIS FILE IS PASS 1 ONLY -- PRODUCTION (au_pac.mod, REGIME=0, dynare/) -- read-only, compiling writes only its
-%           own gitignored build artefacts (dynare/au_*/  dynare/+*/ -- see .gitignore).
+%   THIS FILE IS PASS 1 ONLY -- PRODUCTION (au_pac.mod, REGIME=0, archive/) -- read-only, compiling writes only its
+%           own gitignored build artefacts (archive/au_*/  archive/+*/ -- see .gitignore).
 %           Template: m4_prod_sgap_legs_probe.m:78-177 (compile + assert_ss_resid + T_/R_
 %           Jacobian), trimmed to the six rlong-input constituents this row needs.
 %   PASS 2  the LIVE TWIN (dd_twin/model/consumption_joint.mod) -- UNMODIFIED, NOT a scratch
@@ -34,7 +34,7 @@
 
 root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 repo = fileparts(root);                                % repo root
-dynareDir = fullfile(repo, 'dynare');
+dynareDir = fullfile(repo, 'archive');
 dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
 entryDir = pwd;
 
@@ -43,7 +43,7 @@ SHIPPED_HASH12 = '737d70bf9331';   % ROW_M10.md header stamp: "twin mod_sha1: 73
 % ---- P6 SCOPE, measured at START (before either compile) ----
 [stH0, hashOut0] = system(sprintf('git -C %s hash-object dd_twin/model/consumption_joint.mod', repo));
 hashBefore = strtrim(hashOut0);
-[stS0, statusOut0] = system(sprintf('git -C %s status --porcelain -- dynare/', repo));
+[stS0, statusOut0] = system(sprintf('git -C %s status --porcelain -- archive/', repo));
 statusBefore = strtrim(statusOut0);
 scopeBeforeOK = (stH0 == 0) && (stS0 == 0) && strncmp(hashBefore, SHIPPED_HASH12, numel(SHIPPED_HASH12)) && isempty(statusBefore);
 
@@ -116,7 +116,7 @@ for shk = 1:numel(shockList)
         'rawBase', rawBase, 'baseVar', baseVar, 'baseIdx', baseIdx, 'sc', sc, 'P', P);
 end
 matFile = fullfile(root, 'probes', 'm10_prod_pass.mat');
-[~, prodHash] = system(sprintf('git -C %s hash-object dynare/au_pac.mod', repo));
+[~, prodHash] = system(sprintf('git -C %s hash-object archive/au_pac.mod', repo));
 prodHash = strtrim(prodHash);
 save(matFile, 'PROD', 'i_ss_v', 'tp_ss_v', 'i_ss_us_v', 'pi_ss_au_v', 'pi_ss_us_v', ...
      'alpha_s_rlong_v', 'sgapBlockProd', 'hasPVMODE0', 'hasCOMFX0', 'prodHash', 'H', 'need', ...

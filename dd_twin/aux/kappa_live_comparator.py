@@ -16,8 +16,8 @@ frozen `h_pac_*` DORMANT vectors were minted against) and once at production's L
 of coefficients via `regen_prod_h.py`, which is proven (its own `--validate`) to reproduce every
 one of production's six frozen literals to ~1e-16.
 
-NO MATLAB. Reads dynare/au_pac.mod (READ-ONLY, never run) and model_object.json; writes only
-under dd_twin/aux/ and dd_twin/gates/. Does not touch dynare/, does not re-mint `ih` (S11 stays
+NO MATLAB. Reads archive/au_pac.mod (READ-ONLY, never run) and model_object.json; writes only
+under dd_twin/aux/ and dd_twin/gates/. Does not touch archive/, does not re-mint `ih` (S11 stays
 out of scope -- refused at regen_prod_h.py:34-37).
 """
 import json
@@ -31,8 +31,8 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import regen_prod_h as rph  # noqa: E402
 
-MOD = os.path.join(REPO, 'dynare', 'au_pac.mod')
-MODEL_OBJ = os.path.join(REPO, 'dynare', 'aux', 'model_object.json')
+MOD = os.path.join(REPO, 'archive', 'au_pac.mod')
+MODEL_OBJ = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
 REPORT = os.path.join(HERE, 'kappa_live_report.txt')
 PIN = os.path.join(HERE, 'kappa_live_pin.txt')
 WALL5B = os.path.join(REPO, 'dd_twin', 'gates', 'wall5b_claim_split.txt')
@@ -322,7 +322,7 @@ def main():
     with open(scratch_mod, 'w') as fh:
         fh.write(replaced)
     mem2, live2, dormant2 = wall5b_counts(replaced)
-    out(f"  written to {scratch_mod} (scratchpad only, NEVER dynare/)")
+    out(f"  written to {scratch_mod} (scratchpad only, NEVER archive/)")
     out(f"  BEFORE: {len(live_blocks)} of 6 (LIVE {'/'.join(live_blocks)})")
     out(f"  AFTER:  {len(live2)} of 6 (LIVE {'/'.join(live2)})")
     if len(live2) == len(live_blocks) + 1 and 'ib_nm' in live2:
@@ -338,7 +338,7 @@ def main():
         fh.write("and is NOT done here.\n\n")
         fh.write(wall5b_i + "\n")
         fh.write(wall5b_ii + "\n\n")
-        fh.write("C9 (confinement control, scratch copy only, never dynare/):\n")
+        fh.write("C9 (confinement control, scratch copy only, never archive/):\n")
         fh.write(f"  BEFORE: {len(live_blocks)} of 6 (LIVE {'/'.join(live_blocks)})\n")
         fh.write(f"  AFTER:  {len(live2)} of 6 (LIVE {'/'.join(live2)})\n")
         fh.write(f"  {'PASS' if (len(live2) == len(live_blocks)+1 and 'ib_nm' in live2) else 'FAIL'}"

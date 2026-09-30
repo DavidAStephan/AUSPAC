@@ -60,7 +60,7 @@ fprintf(fid, 'run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm
 fclose(fid);
 
 % M9-C7 (start): neither .mod file may be touched by this probe -- hashes taken BEFORE any
-% dynare/build call.
+% archive/build call.
 mjfile  = fullfile(pwd, 'consumption_joint.mod');
 mcefile = fullfile(pwd, 'consumption_joint_mce.mod');
 [gs0a, sha_bw_before]  = system(sprintf('git hash-object %s', mjfile));

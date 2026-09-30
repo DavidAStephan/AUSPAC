@@ -1,6 +1,6 @@
 % dd-twin consumption block — FIDELITY-PORTED driver (register §1.-136, rule P48).
 % Successor to the estimable-pilot driver: the companion laws and host speeds are
-% now PORTED from production (READ from dynare/aux/model_object.json, never typed);
+% now PORTED from production (READ from dd_twin/ported/model_object.json, never typed);
 % the trend drift/AR and the target constant stay natively estimated (dd-form
 % objects with no production counterpart). Native speed estimates are ARCHIVED in
 % the block report before overwrite. Runs with CWD = dd_twin/blocks/.
@@ -47,7 +47,7 @@ dbase = dseries(fullfile('..', 'data', 'dbase.mat'));
 dbase.AU_HH_COR_tmp = log(dbase.AU_HH_COR);
 
 % ---- PORT: production values READ from model_object.json (never typed) --------
-PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 
 port = struct();
@@ -172,7 +172,7 @@ l2_dc0 = [NaN; l2_c(2:end) - l2_c(1:end-1)];
 l2_dw   = dbase.AU_YHAT_DW_GAP.data;
 % ⛔ pprod, NOT pval: STEP L2 sits ABOVE this block's own dynare compile, so the live global M_
 % is still the PREVIOUS model and pval would read a parameter set that does not yet contain
-% these two. pprod reads dynare/aux/model_object.json -- and it is the SAME source
+% these two. pprod reads dd_twin/ported/model_object.json -- and it is the SAME source
 % data/build_dbase.m uses for its inline copy of this leg, so the two cannot diverge by
 % construction. Control B-C4 below asserts the compiled twin literals match, after the compile.
 l2_rent = pprod('chi_csup')*pprod('s_crent')*[NaN; l2_dw(2:end) - l2_dw(1:end-1)];
@@ -612,7 +612,7 @@ assert(abs(pval('au_c_tw_i_live')  - pval('au_c_tw_i'))  < 1e-15 && ...
 % ---- ⭑⭑⭑ M6 STAGE 7 STEP G: the four income-composition tilts, LIVE TARGET ONLY -------------
 % ⛔⛔ The BELIEF target does NOT gain them and must not. Production's own Zimic split:
 % yh_inc_agg is HOST-ONLY, aux_consumption.mod:108-118 carries wt_H_real_gap as a pure SINK, the
-% frozen literal h_pac_c_var_wt_H_real_gap_lag_1 is EXACTLY 0, and dynare/aux/
+% frozen literal h_pac_c_var_wt_H_real_gap_lag_1 is EXACTLY 0, and archive/aux/
 % zero_loaded_verdicts.txt records the seam as EXPECTED. Re-minting the companion with these
 % states would DIVERGE from production and Check B would only say so after the fact.
 % ⭐⭐⭐ DOCUMENTED NEGATIVE-CONTROL SWITCH (M6 STAGE 7, 2026-08-29). Setting the environment
@@ -1000,7 +1000,7 @@ fprintf(fid, 'restoring one purely to produce a comparator is a behaviour change
 fprintf(fid, 'not taken here.\n');
 fprintf(fid, '  au_ecm_pac_consumption   archived %+.10f\n', native.au_ecm_pac_consumption);
 fprintf(fid, '  au_hh_cor_pac_L1         archived %+.10f\n', native.au_hh_cor_pac_L1);
-fprintf(fid, '\nPORTED (READ from dynare/aux/model_object.json — companion laws, host speeds):\n');
+fprintf(fid, '\nPORTED (READ from dd_twin/ported/model_object.json — companion laws, host speeds):\n');
 for fn = fieldnames(port)'
     fprintf(fid, '  %-28s = %+.16f\n', fn{1}, pval(fn{1}));
 end
@@ -1186,7 +1186,7 @@ assert(abs(pval('au_chi_csup') - pprod('chi_csup')) < 1e-12 && ...
     pval('au_chi_csup'), pval('au_s_crent'), pprod('chi_csup'), pprod('s_crent'));
 
 fprintf(fid, '\n⭐ M6 STAGE 8 ITEM B — THE RENT LEG OF production''s dln_c, PORTED (READ from\n');
-fprintf(fid, '  dynare/aux/model_object.json). Both already existed in the joint model via\n');
+fprintf(fid, '  dd_twin/ported/model_object.json). Both already existed in the joint model via\n');
 fprintf(fid, '  supply.mod:231/233, so the joint parameter count does NOT move; they are declared\n');
 fprintf(fid, '  here because a block compiles against its OWN .mod (trap 35).\n');
 fprintf(fid, '  %-16s = %+.16g   <- production chi_csup\n', 'au_chi_csup', pval('au_chi_csup'));

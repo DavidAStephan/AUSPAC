@@ -39,7 +39,7 @@ allctrl = true; failNote = '';
 QS = [1 4 8 12 16 17 20 26];
 liveVerdict = false; liveNote = '';
 
-% ---- PC6 SCOPE snapshot BEFORE any work (scoped to dynare/ and dd_twin/model, per spec: two
+% ---- PC6 SCOPE snapshot BEFORE any work (scoped to archive/ and dd_twin/model, per spec: two
 % parity files of row 4a-B8 are legitimately dirty elsewhere in dd_twin right now) ----
 [stG0, gitBefore] = system(sprintf('cd %s && git status --short dd_twin/model', repo));
 [st0hash, hashBefore] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
@@ -93,12 +93,12 @@ try
     IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
     EL = readtable(fullfile(root, 'parity', 'equivalence_legs.csv'), 'TextType', 'string');
 
-    % ---- the 14 coefficients, PARSED at run time from dynare/au_pac.mod:2691 (wages.m:33-38's
+    % ---- the 14 coefficients, PARSED at run time from archive/au_pac.mod:2691 (wages.m:33-38's
     % idiom generalised to all 14 terms) -- never typed ----------------------------------------
-    auSrc  = fileread(fullfile(repo, 'dynare', 'au_pac.mod'));
+    auSrc  = fileread(fullfile(repo, 'archive', 'au_pac.mod'));
     pvLine = regexp(auSrc, '^\s*pv_u_gap\s*=[^;]*;', 'match', 'lineanchors', 'once');
     assert(~isempty(pvLine), 'p4b3: pv_u_gap equation not found in au_pac.mod');
-    p4rep('--- production pv_u_gap literal (dynare/au_pac.mod), VERBATIM ---\n%s\n\n', pvLine);
+    p4rep('--- production pv_u_gap literal (archive/au_pac.mod), VERBATIM ---\n%s\n\n', pvLine);
 
     % production regressor name -> {twin state ('' = ABSENT/DROPPED), bridge tag}
     prodNames = {'b_g_gap', 'b_s_gap', 'b_s_gap_lag', 'b_yhat_nm', 'b_q_m_gap', 'b_yhat_nmk_gap', ...
@@ -132,10 +132,10 @@ try
 
     % ---- kappa_w: NOT a twin-compiled parameter (au_w_slack already embeds it) -- read from
     % production via model_object.json, exactly wages.m:26-27's pprod idiom, never typed ----
-    PJ    = jsondecode(fileread(fullfile(repo, 'dynare', 'aux', 'model_object.json')));
+    PJ    = jsondecode(fileread(fullfile(repo, 'dd_twin', 'ported', 'model_object.json')));
     pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
     kappa_w = pprod('kappa_w');
-    p4rep('kappa_w (pprod, dynare/aux/model_object.json) = %+.10f\n', kappa_w);
+    p4rep('kappa_w (pprod, dd_twin/ported/model_object.json) = %+.10f\n', kappa_w);
 
     % ---- PC1: compiled-equation scan -- the shipped wage equation (compiled tag is name=''AU_W'',
     % the joint model''s own tag; AU_WAGE_PC is the ESTIMATION-mod tag), au_w_slack by \< \> ----
@@ -353,9 +353,9 @@ catch ME
     p4rep('P4B3 PROBE -- ABORTED\n%s\n', getReport(ME, 'extended', 'hyperlinks', 'off'));
 end
 
-% ---- PC6: SCOPE (dynare/ and dd_twin/model ONLY -- other dd_twin subdirs are legitimately
+% ---- PC6: SCOPE (archive/ and dd_twin/model ONLY -- other dd_twin subdirs are legitimately
 % dirty right now from row 4a-B8's in-flight work, per spec) ----
-[stDyn, dynStatus] = system(sprintf('cd %s && git status --short dynare', repo));
+[stDyn, dynStatus] = system(sprintf('cd %s && git status --short archive', repo));
 dynCleanOK = (stDyn == 0) && isempty(strtrim(dynStatus));
 [stG1, gitAfter] = system(sprintf('cd %s && git status --short dd_twin/model', repo));
 [st1hash, hashAfter] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
@@ -367,13 +367,13 @@ if ~pc6OK
     allctrl = false;
     failNote = [failNote, sprintf('PC6 SCOPE FAIL: dynCleanOK=%d selfCleanOK=%d hashOK=%d; ', dynCleanOK, selfCleanOK, hashOK)];
 end
-p4rep('\n--- PC6 (SCOPE, dynare/ + dd_twin/model only) ---\n');
+p4rep('\n--- PC6 (SCOPE, archive/ + dd_twin/model only) ---\n');
 p4rep('  consumption_joint.mod hash-object BEFORE=%s AFTER=%s -- PASS=%d\n', hashBefore, hashAfter, hashOK);
-p4rep('  dynare/ git status --short: PASS(empty)=%d (production never touched)\n', dynCleanOK);
+p4rep('  archive/ git status --short: PASS(empty)=%d (production never touched)\n', dynCleanOK);
 p4rep('  dd_twin/model git status --short UNCHANGED by this probe run: PASS=%d (BEFORE=%s ; AFTER=%s)\n', ...
     selfCleanOK, strtrim(gitBefore), strtrim(gitAfter));
 p4rep('  scope note: two parity files of row 4a-B8 (equivalence_legs.csv/biphasic_legs.csv siblings)\n');
-p4rep('  are legitimately dirty elsewhere in dd_twin right now -- PC6 is scoped to dynare/ + dd_twin/model,\n');
+p4rep('  are legitimately dirty elsewhere in dd_twin right now -- PC6 is scoped to archive/ + dd_twin/model,\n');
 p4rep('  not the whole dd_twin tree, and that scoping is deliberate, not an omission.\n\n');
 
 if exist('twinOK', 'var') && twinOK && allctrl

@@ -46,7 +46,7 @@ REF = struct('r400', 6.621e-16, 'r520', 8.622e-07, 'abs400', 1.164e-10);
 binfo = build_joint_mce();
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 enames = M_.endo_names; xnames = M_.exo_names; mlB = M_.maximum_lag;
-pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(fileparts(root), 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
 % ⚠⚠ PINNED AT §1.-121. §1.-118 made res_carry='hosts' the twin_baseline DEFAULT, so this

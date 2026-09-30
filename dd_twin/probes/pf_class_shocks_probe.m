@@ -63,7 +63,7 @@ root = fileparts(pwd);                                     % dd_twin/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'probes', 'pf_class_shocks_report.txt');
 
 % ---- the standing token is load-bearing: a PF regression stops the session ------
@@ -509,15 +509,15 @@ p5_pass = isempty(strtrim(pin1));
 frep('P5 %s -- fx_phase_pin.txt / fx_q1_pos_pin.txt byte-identical (git status clean): %d\n\n', pf(p5_pass), p5_pass);
 if ~p5_pass, allpass = false; end
 
-% ============================================================= P6: mod_sha1 + dynare/ + legs
+% ============================================================= P6: mod_sha1 + archive/ + legs
 [~, sha1rawX] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
 shaExit = strtrim(sha1rawX);
-[~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
+[~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- archive', repo));
 [~, legdiff] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
     'dd_twin/parity/equivalence_legs.csv dd_twin/parity/biphasic_legs.csv'], repo));
 p6_pass = strcmp(shaEntry, shaExit) && startsWith(shaExit, '737d70bf9331') && ...
           isempty(strtrim(dynstat)) && isempty(strtrim(legdiff));
-frep('P6 %s -- mod_sha1 entry=%s exit=%s (expect 737d70bf9331...) ; dynare/ clean: %d ;\n', ...
+frep('P6 %s -- mod_sha1 entry=%s exit=%s (expect 737d70bf9331...) ; archive/ clean: %d ;\n', ...
      pf(p6_pass), shaEntry(1:12), shaExit(1:12), isempty(strtrim(dynstat)));
 frep('   equivalence_legs.csv/biphasic_legs.csv untouched (0 of 145 legs move): %d\n\n', isempty(strtrim(legdiff)));
 if ~p6_pass, allpass = false; end

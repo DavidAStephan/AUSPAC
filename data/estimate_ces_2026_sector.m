@@ -2,7 +2,7 @@
 %
 % Runs the FR-BDF wp1044 CES calibration procedure (the same gamma->sigma->
 % alpha->mu pipeline as estimate_ces_2026.m) on a SINGLE industry branch,
-% reading dynare/supply_data_sector.mat (built by prepare_supply_data_sector.m).
+% reading archive/supply_data_sector.mat (built by prepare_supply_data_sector.m).
 %
 % Usage (set `sector` in the base workspace before running, default 'nonmining'):
 %     sector = 'nonmining'; estimate_ces_2026_sector   % -> ces_2026_calibration_nm.mat
@@ -26,7 +26,7 @@ fprintf('=== Per-sector CES calibration (FR-BDF wp1044 method): sector = %s ===\
 fprintf('========================================================================\n\n');
 
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
-S = load(fullfile(projectdir, 'dynare', 'supply_data_sector.mat'));
+S = load(fullfile(projectdir, 'archive', 'supply_data_sector.mat'));
 nQ = S.nQ; dates = S.dates;
 
 %% Select sector series ------------------------------------------------------
@@ -249,7 +249,7 @@ out.trend_growth_phi_pre2002    = 100*z3;
 out.trend_growth_phi_2002_2008  = 100*(z3+z4);
 out.trend_growth_phi_post2008   = 100*(z3+z4+z5);
 
-savefile = fullfile(projectdir, 'dynare', sprintf('ces_2026_calibration_%s.mat', tag));
+savefile = fullfile(projectdir, 'archive', sprintf('ces_2026_calibration_%s.mat', tag));
 save(savefile, '-struct', 'out');
 fprintf('Saved: %s\n', savefile);
 fprintf('=== Done (%s) ===\n', sector);

@@ -22,7 +22,7 @@ R2 = 1 - (r'*r)/sum((y-mean(y)).^2);
 % alpha_DSR: consumption-growth response to Delta(DSR_gap)
 % Align BY DATE: estimation_data dln_c spans 1994Q3..2024Q4 (122 q); the DSR series runs to
 % 2025Q4, so a positional trailing match would be off by 4 quarters — use the date column.
-E = load(fullfile(root,'dynare','estimation_data.mat')); dln_c = E.dln_c(:);
+E = load(fullfile(root,'archive','estimation_data.mat')); dln_c = E.dln_c(:);
 dates = string(D.date);
 i0 = find(dates=="1994Q3",1); i1 = find(dates=="2024Q4",1);
 dg = [NaN; diff(g)];                 % Δ(DSR_gap) on the full series

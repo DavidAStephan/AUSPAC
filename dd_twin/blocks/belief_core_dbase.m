@@ -18,7 +18,7 @@ function dbase = belief_core_dbase(dbase, pprod)
 
     % ⭑ M4 STEP B. `pcore` reads a bc_* value out of the GENERATED belief_core_vals.inc.
     % ⛔ WHY NOT `pprod`: rho_pm and b_pm_s_belief are ABSENT from the compiled production model
-    % -- they live only in the satellite dynare/aux/aux_consumption.mod, which is the whole of
+    % -- they live only in the satellite archive/aux/aux_consumption.mod, which is the whole of
     % FINDINGS_M4_STEP_A.md §6.2 and the reason DECISION_RULE_M4B.md §0 had to be ruled. Reading
     % them from the generated .inc means the history and the EQUATION use ONE source; a second
     % hand-copy here is exactly this repo's dominant failure mode.

@@ -39,8 +39,8 @@ addpath(fullfile(proj,'data','pac_blocks','matlab_io'));
 addpath(fullfile(proj,'data'));
 
 D = load(fullfile(proj,'data','trade_price_data.mat'));
-E = load(fullfile(proj,'dynare','estimation_data.mat'));
-M = load(fullfile(proj,'dynare','estimation_meta.mat'));
+E = load(fullfile(proj,'archive','estimation_data.mat'));
+M = load(fullfile(proj,'archive','estimation_meta.mat'));
 
 fid = fopen(fullfile(proj,'data','pac_blocks','results_trade_relprice_xm.txt'),'w');
 pr = @(varargin) fprintf(fid, varargin{:});

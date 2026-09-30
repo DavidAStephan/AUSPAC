@@ -94,7 +94,7 @@ COLUMNS
                  to NONE would have replaced a true warning with a false all-clear.
   n_reads_contemp how many of them are contemporaneous
 
-LIVENESS is the transitive test dynare/aux/check_structural_claims.py already implements and the
+LIVENESS is the transitive test archive/aux/check_structural_claims.py already implements and the
 pre-commit hook already trusts: a variable is DYNAMIC if it appears under a lead/lag operator, or is
 read by something dynamic (fixpoint). An equation is REPORTING-ONLY when its LHS reaches no dynamic
 variable through the reader graph. ⚠ Production's own comments have been WRONG about this twice
@@ -104,14 +104,14 @@ variable through the reader graph. ⚠ Production's own comments have been WRONG
 import csv, json, math, os, random, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PROD = os.path.join(REPO, 'dynare', 'au_pac.mod')
+PROD = os.path.join(REPO, 'archive', 'au_pac.mod')
 TWIN = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint.mod')
 OUT  = os.path.join(REPO, 'dd_twin', 'aux', 'coverage_inventory.csv')
 PIN  = os.path.join(REPO, 'dd_twin', 'aux', 'coverage_map_pin.txt')
 # ⛔ THE COMPILED production object. Parameter VALUES are read from HERE and never parsed out of
 # the .mod -- CLAUDE.md's "look model state up, don't grep for it". Production is READ-ONLY and
 # frozen, so this cannot drift under us; the freshness question belongs to model_facts.py --check.
-POBJ = os.path.join(REPO, 'dynare', 'aux', 'model_object.json')
+POBJ = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
 
 # the CERTIFIED build's flags -- au_pac.mod:19-58 @#ifndef defaults, verified against
 # model_object.json's stamp ("DYN_FLAGS empty => .mod @#ifndef defaults").

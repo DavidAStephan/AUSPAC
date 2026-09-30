@@ -71,7 +71,7 @@
 % 2x the arm's own impulse, and the branch verdict is reported impulse-invariant or not.
 %
 % P6 (⛔ KILL/SCOPE): no `.mod`, coefficient, pin or wall; `consumption_joint.mod` and
-% `consumption_joint_hyb.mod` hashed at entry and exit (expect byte-identical); `dynare/`
+% `consumption_joint_hyb.mod` hashed at entry and exit (expect byte-identical); `archive/`
 % clean; no tolerance/maxit/wall is changed anywhere in this file to make a cell converge
 % -- every dynatol/maxit value used is the standard 1e-9/1e-12/200 re-assert idiom every
 % precedent in this file family uses after a `dynare()` compile.
@@ -101,11 +101,11 @@ Tmax = 200; T100 = 100;
 shaOf = @(rel) strtrim(evalcSys(sprintf('git -C %s hash-object %s', repo, rel)));
 srcShaEntry = shaOf('dd_twin/model/consumption_joint.mod');
 hybShaEntry = shaOf('dd_twin/model/consumption_joint_hyb.mod');
-[~, dynstat0] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
+[~, dynstat0] = system(sprintf('cd %s && git --no-pager status --porcelain -- archive', repo));
 frep('--- P6 ENTRY SNAPSHOT ---\n');
 frep('  consumption_joint.mod      = %s (expect 737d70bf9331...) : %d\n', srcShaEntry, startsWith(srcShaEntry, '737d70bf9331'));
 frep('  consumption_joint_hyb.mod  = %s\n', hybShaEntry);
-frep('  dynare/ clean : %d\n\n', isempty(strtrim(dynstat0)));
+frep('  archive/ clean : %d\n\n', isempty(strtrim(dynstat0)));
 
 % =========================================== THE BACKWARD MODEL + EPS_C IMPULSE (ONCE)
 % Verbatim block from epsc_path_regime_probe.m (5.6e): the impulse is regime-independent.
@@ -166,7 +166,7 @@ frep('MAP-BASELINE, READ from twin_baseline(2*Tmax=%d): res_carry ''%s'' / windo
 frep('   trend %s, eff_regime %s, rest_g %s\n\n', string(bdesc.trend), bdesc.eff_regime, bdesc.rest_g);
 ishk_i = find(strcmp(exon, 'res_AU_I_GAP'));
 assert(~isempty(ishk_i), 'epsc_ramp_seed_probe: res_AU_I_GAP not an exogenous of the backward model');
-pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tkS = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 assert(~isempty(tkS), 'epsc_ramp_seed_probe: eps_i shock size did not parse from the pin file');
 eps_i_shock = str2double(tkS{1});
@@ -300,14 +300,14 @@ end
 % ================================================================================= P6
 srcShaExit = shaOf('dd_twin/model/consumption_joint.mod');
 hybShaExit = shaOf('dd_twin/model/consumption_joint_hyb.mod');
-[~, dynstat1] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
+[~, dynstat1] = system(sprintf('cd %s && git --no-pager status --porcelain -- archive', repo));
 p6_srcok = strcmp(srcShaEntry, srcShaExit) && startsWith(srcShaExit, '737d70bf9331');
 p6_hybok = strcmp(hybShaEntry, hybShaExit);
 p6_pass  = p6_srcok && p6_hybok && isempty(strtrim(dynstat1));
 frep('--- P6 EXIT SNAPSHOT (no .mod, no coefficient, no pin, no wall, no leg scored) ---\n');
 frep('  consumption_joint.mod      entry=%s exit=%s (==, 737d70bf9331 prefix) : %d\n', srcShaEntry(1:12), srcShaExit(1:12), p6_srcok);
 frep('  consumption_joint_hyb.mod  entry=%s exit=%s (==) : %d\n', hybShaEntry(1:12), hybShaExit(1:12), p6_hybok);
-frep('  dynare/ clean : %d\n', isempty(strtrim(dynstat1)));
+frep('  archive/ clean : %d\n', isempty(strtrim(dynstat1)));
 frep('  P6 : %d\n\n', p6_pass);
 if ~p6_pass, allpass = false; end
 

@@ -9,21 +9,21 @@
 % called BY NAME with parity/ and probes/ on the path -- never via run(). Judge by
 % class_shocks_report.txt's final token.
 %
-% Every certified number is PARSED from dynare/pins/CURRENT_IRF_PINS.txt (read-only;
-% dynare/ is never written here) -- P7's control fails hard (assert) if a parse misses,
+% Every certified number is PARSED from dd_twin/ported/CURRENT_IRF_PINS.txt (read-only;
+% archive/ is never written here) -- P7's control fails hard (assert) if a parse misses,
 % rather than falling back to a typed literal.
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'class_shocks_probe: CWD must be dd_twin/model');
 root = fileparts(pwd);                                    % dd_twin/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'probes', 'class_shocks_report.txt');
 
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-twin CLASS SHOCKS PROBE -- ROW 5.1 (ledger, register), tag L43P, PROBE-ONLY.\n');
-frep('rule: research/lean/ROW_5.1.md. certified side READ from dynare/pins/CURRENT_IRF_PINS.txt\n');
+frep('rule: research/lean/ROW_5.1.md. certified side READ from dd_twin/ported/CURRENT_IRF_PINS.txt\n');
 frep('(read-only, mtime %s). run stamp: %s\n\n', ...
      char(datetime(dir(pinfile).datenum,'ConvertFrom','datenum','Format','yyyy-MM-dd HH:mm:ss')), ...
      char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
@@ -31,7 +31,7 @@ frep('(read-only, mtime %s). run stamp: %s\n\n', ...
 global M_ options_
 allpass = true;
 
-% ---- P5 entry snapshot: mod_sha1 + dynare/ cleanliness, re-checked at exit -------------
+% ---- P5 entry snapshot: mod_sha1 + archive/ cleanliness, re-checked at exit -------------
 [~, sha1raw] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
 shaEntry = strtrim(sha1raw);
 
@@ -246,12 +246,12 @@ frep('P6 %s -- shock_defs() identical to HEAD: %d (n=%d) ; shock_defs(''equivale
      pf(p6_pass), p6a, numel(S_now_default), p6b, numel(S_now_equiv));
 if ~p6_pass, allpass = false; end
 
-% P5 -- mod_sha1 unchanged, dynare/ untouched
+% P5 -- mod_sha1 unchanged, archive/ untouched
 [~, sha1rawX] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
 shaExit = strtrim(sha1rawX);
-[~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
+[~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- archive', repo));
 p5_pass = strcmp(shaEntry, shaExit) && startsWith(shaExit, '737d70bf9331') && isempty(strtrim(dynstat));
-frep('P5 %s -- mod_sha1 entry=%s exit=%s (expect 737d70bf9331...) ; dynare/ status clean: %d\n\n', ...
+frep('P5 %s -- mod_sha1 entry=%s exit=%s (expect 737d70bf9331...) ; archive/ status clean: %d\n\n', ...
      pf(p5_pass), shaEntry(1:12), shaExit(1:12), isempty(strtrim(dynstat)));
 if ~p5_pass, allpass = false; end
 

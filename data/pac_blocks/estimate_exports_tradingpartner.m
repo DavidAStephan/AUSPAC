@@ -11,8 +11,8 @@ projectdir = '/Users/davidstephan/Documents/AUSPAC';
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 addpath(fullfile(projectdir, 'data'));                 % get_series (single source of truth)
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
-E = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
-M = load(fullfile(projectdir, 'dynare', 'estimation_meta.mat'));
+E = load(fullfile(projectdir, 'archive', 'estimation_data.mat'));
+M = load(fullfile(projectdir, 'archive', 'estimation_meta.mat'));
 [W_dates, W_vals] = get_series('OECDNAEXKP01IXOBSAQ');  % was: readtable(fred_OECDNAEXKP01IXOBSAQ.csv) [W{:,1}=date, W{:,2}=OECD real GDP index]
 qkey = @(d) year(d)*10 + ceil(month(d)/3);
 

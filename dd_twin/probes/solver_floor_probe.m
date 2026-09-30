@@ -65,7 +65,7 @@ frep('workflow WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md §2.1 (P1.5); predictions 
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 ANCHOR='81152876c356c591092d579de017fe671ace2b20'; TWINH='6bedf259de8e10aab131498e7b8f3a2168f56c52';
-[~,ph]=system(sprintf('cd %s && git hash-object dynare/au_pac.mod',repo));
+[~,ph]=system(sprintf('cd %s && git hash-object archive/au_pac.mod',repo));
 [~,th]=system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod',repo));
 frep('CERTIFIED ANCHOR %s  HOLDS: %s\n', strtrim(ph), string(strcmp(strtrim(ph),ANCHOR)));
 frep('TWIN             %s  HOLDS: %s\n\n', strtrim(th), string(strcmp(strtrim(th),TWINH)));

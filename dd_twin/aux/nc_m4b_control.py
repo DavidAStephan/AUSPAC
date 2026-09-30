@@ -98,7 +98,7 @@ for st in ('pibar_au', 'pi_m'):
     leg(f'C3 NO bridge for {st}', f"'{st}':" not in bc, 'PERCENT on both sides')
 
 # ---------------------------------------------------------------- D. mining gets nothing
-par = {p['name']: p['value'] for p in json.load(open(G('dynare','aux','model_object.json')))['param']}
+par = {p['name']: p['value'] for p in json.load(open(G('dd_twin','ported','model_object.json')))['param']}
 zero = all(par.get(f'h_pac_ib_m_var_{s}_lag_1', 0) == 0
            for s in ('pi_m', 's_gap', 's_gap_lag', 'pibar_au'))
 mining = open(G('dd_twin','blocks','mining.mod')).read()
@@ -111,13 +111,13 @@ leg('D2 mining is given NONE of them',
 
 # ---------------------------------------------------------------- E. the generator refuses a default
 gen = open(G('dd_twin','aux','make_belief_core.py')).read()
-SAT = G('dynare', 'aux', 'aux_consumption.mod')
+SAT = G('archive', 'aux', 'aux_consumption.mod')
 leg('E1 satellite values are PARSED, never typed',
     'SAT_PARAMS' in gen and re.search(r"aux_consumption\.mod", gen) is not None,
     'the never-hand-copy rule, extended rather than relaxed')
 # ⭑ E2 is RUN, not grepped for: strip rho_pm from a TEMP COPY of the satellite, point the
 # generator at it via DD_TWIN_SAT_FILE, and require a non-zero exit. ⛔ PRODUCTION IS NEVER
-# WRITTEN -- an earlier version of this leg edited dynare/aux/aux_consumption.mod in place and
+# WRITTEN -- an earlier version of this leg edited archive/aux/aux_consumption.mod in place and
 # restored it, which worked and was still the wrong shape for a READ-ONLY file.
 import subprocess, tempfile
 with tempfile.TemporaryDirectory() as td:

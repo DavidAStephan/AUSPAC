@@ -13,7 +13,7 @@
 % (pi_ss_us, au_pac.mod:2338 family; theta_rer_com, :2381). No compiled model here; prefixed names so
 % nothing leaks into the pilot's shared script workspace. Runs with CWD = dd_twin/blocks/.
 h24b_db = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
-h24b_PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+h24b_PJ = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 h24b_pp = @(nm) h24b_PJ.param(find(strcmp({h24b_PJ.param.name}, nm), 1)).value;
 h24b_nT = h24b_db.nobs;
 % (a) AU_PIBAR_US: production's US inflation anchor sits AT its steady state on history (financial.m

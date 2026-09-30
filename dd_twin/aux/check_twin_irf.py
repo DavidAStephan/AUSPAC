@@ -4,7 +4,7 @@ the artefacts that produce them.
 
 WHY THIS EXISTS (register 1.-119; driver research/NEXT_SESSION_dd_twin_cutover.md 3(1))
 
-Production carries Check P (dynare/aux/check_paper_irf.py) because RDP 11.1's whole regime
+Production carries Check P (dd_twin/aux/check_paper_irf.py) because RDP 11.1's whole regime
 table was found a vintage behind -- output-gap troughs -0.535/-0.489/-0.527 against a live
 -0.336/-0.325/-0.342 -- under a note claiming every row was read from the pin file. The twin
 had no analogue, and 1.-118's convention flip re-pinned the 6.2 exhibit (twin-PF business

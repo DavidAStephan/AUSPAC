@@ -2,7 +2,7 @@
 %
 % Authoritative spec: research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 7 (this file
 % implements it verbatim; where anything here and that file disagree, the .md governs).
-% Role: MEASUREMENT ONLY. Never edits dynare/au_pac.mod. Never writes dynare/estimation_data.mat
+% Role: MEASUREMENT ONLY. Never edits archive/au_pac.mod. Never writes archive/estimation_data.mat
 % or any other gitignored/unrecoverable estimation artefact. Confined to the three permitted
 % output paths enforced by the FORBIDDEN-output guard immediately below.
 %
@@ -17,7 +17,7 @@
 %
 % Modelled on data/pac_blocks/estimate_trade_imports.m and estimate_trade_imports_dl.m for
 % data loading/alignment (READ, not modified, not overwritten). Parameter values are read
-% from dynare/aux/model_object.json (model_facts.py's own source) wherever the .mod already
+% from dd_twin/ported/model_object.json (model_facts.py's own source) wherever the .mod already
 % compiles them; the ONLY hand-typed "experimental" literal is wp1044's IG leg (sec 8.2,
 % Phase-3-prime "Tier 1a-prime"), which AUSPAC's compiled model does not read at all and so
 % cannot be sourced from model_object.json -- it lives in the single clearly-labelled block
@@ -56,7 +56,7 @@ OUTPUTS   = { OUT_TXT, OUT_MAT, OUT_CSV };
 for k = 1:numel(OUTPUTS)
     [~,nm,ex] = fileparts(OUTPUTS{k});
     assert(~any(strcmpi([nm ex], FORBIDDEN)), 'ABORT: output %s is on the protected list', OUTPUTS{k});
-    assert(isempty(strfind(OUTPUTS{k}, [filesep 'dynare' filesep])), 'ABORT: refuses to write under dynare/'); %#ok<STREMP>
+    assert(isempty(strfind(OUTPUTS{k}, [filesep 'archive' filesep])), 'ABORT: refuses to write under archive/'); %#ok<STREMP>
 end
 fprintf('I/O guard OK. Permitted outputs:\n  %s\n  %s\n  %s\n\n', OUT_TXT, OUT_MAT, OUT_CSV);
 
@@ -73,15 +73,15 @@ L{end+1} = 'All t-ratios in Steps 1 and 1b are NON-STANDARD under no cointegrati
 L{end+1} = '';
 
 %% ================= SECTION 1: model parameters, read not re-typed =========================
-% dynare/aux/model_object.json is model_facts.py's own source (the compiled model object).
-% Freshness is NOT re-checked here (this script never compiles/touches dynare/au_pac/); if it
+% dd_twin/ported/model_object.json is model_facts.py's own source (the compiled model object).
+% Freshness is NOT re-checked here (this script never compiles/touches archive/au_pac/); if it
 % is stale, every number below is a mis-read of a superseded model and the run should be voided
 % -- flagged via P.stamp printed into the report so a human can compare against
-% `python3 dynare/aux/model_facts.py --check`.
+% `python3 dd_twin/aux/model_facts.py --check`.
 P = load_model_params(ROOT);
 L{end+1} = sprintf('model_object.json stamp: mod_sha1=%s generated=%s repo_head=%s', ...
     P.stamp.mod_sha1, P.stamp.generated, P.stamp.repo_head);
-L{end+1} = '(cross-check against `python3 dynare/aux/model_facts.py --check` before trusting the run)';
+L{end+1} = '(cross-check against `python3 dd_twin/aux/model_facts.py --check` before trusting the run)';
 L{end+1} = '';
 
 w_c    = mf_get(P, 'w_c');    w_ib  = mf_get(P, 'w_ib');   w_ih = mf_get(P, 'w_ih');
@@ -435,8 +435,8 @@ L{end+1} = 'SECTION 4 -- DATA LOAD AND ALIGNMENT';
 L{end+1} = '================================================================================';
 
 TRADE_MAT = fullfile(DATADIR, 'trade_price_data.mat');
-EST_DATA_MAT = fullfile(ROOT, 'dynare', 'estimation_data.mat');
-EST_META_MAT = fullfile(ROOT, 'dynare', 'estimation_meta.mat');
+EST_DATA_MAT = fullfile(ROOT, 'archive', 'estimation_data.mat');
+EST_META_MAT = fullfile(ROOT, 'archive', 'estimation_meta.mat');
 assert(exist(TRADE_MAT,'file')==2, 'A1 FAIL: %s missing', TRADE_MAT);
 assert(exist(EST_DATA_MAT,'file')==2, 'A1 FAIL: %s missing', EST_DATA_MAT);
 assert(exist(EST_META_MAT,'file')==2, 'A1 FAIL: %s missing', EST_META_MAT);
@@ -840,7 +840,7 @@ fprintf('\n=== iad_basis_experiment.m done. Rollback check: git status --porcela
 
 %% ============================ local functions ================================================
 function P = load_model_params(root)
-jf = fullfile(root, 'dynare', 'aux', 'model_object.json');
+jf = fullfile(root, 'dd_twin', 'ported', 'model_object.json');
 assert(exist(jf,'file')==2, 'A1 FAIL: model_object.json missing at %s -- run export_model_object first', jf);
 raw = jsondecode(fileread(jf));
 n = numel(raw.param);

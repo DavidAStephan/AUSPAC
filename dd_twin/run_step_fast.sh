@@ -26,7 +26,7 @@ cd "$(dirname "$0")/.."
 #   L111A logged 35 sleep events in 3 h and woke only when someone looked at it -- its '2.5 h PF phase' was mostly SUSPENSION (solver time 24 min),
 #   and a Tier 2 run lost 43 min the same way. caffeinate -i holds an idle-sleep assertion for exactly as long as THIS script lives.
 caffeinate -i -w $$ &
-rm -f dd_twin/$S.done
+rm -f dd_twin/ledger/$S.done
 $M -batch "run('dd_twin/run_pilot.m')"                    > dd_twin/${S}_pilot.log 2>&1
 $M -batch "run('dd_twin/probes/run_pf_battery.m')"        > dd_twin/${S}_pf.log 2>&1
 # (RB3A probe: record battery only — run_step.sh)
@@ -111,4 +111,4 @@ cat dd_twin/${S}_guards.log
 # construction (driver §2). Its exit code is deliberately ignored here.
 echo "== $S THREE-REGIME SCOREBOARD (dd_twin/aux/check_three_regime.py; driver §1) =="
 python3 dd_twin/aux/check_three_regime.py || true
-} > dd_twin/$S.done
+} > dd_twin/ledger/$S.done

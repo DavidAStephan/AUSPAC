@@ -42,7 +42,7 @@ dbase.AU_PQ_tmp = log(dbase.AU_PQ_NM);   % the O-target block is written in logs
 % and never typed (consumption.m:21's convention — the §1.-90 lesson is that a typed
 % companion-space number is how the wrong object gets loaded). The /100 is the PERCENT ->
 % LOG-LEVEL bridge, carried here and in the .mod's placeholder comment and nowhere else.
-PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(strcmp({PJ.param.name}, nm)).value;
 % ⚠ HISTORICAL NOTE, kept because it is the reason the derive-never-type convention exists here:
 % four target weights used to be TYPED decimal literals in prices.mod and a_pQ_y_w had drifted by
@@ -157,11 +157,11 @@ assert(abs(pval('au_pq_hat_rho') + 0 - pprod('rho_pQ_aux')) < 1e-15, 'M2/pQ: rho
 % SELF-ASSERTING instead: the guard below re-reads the companion file and fails if the literal
 % here ever stops matching it, which is the same protection pprod() gives everywhere else.
 piw_port = struct('rho', 0.21, 'pi', 0.35, 'u', -0.05);   % aux_pQ_nm.mod:96 (READ-ONLY)
-aux_txt  = fileread(fullfile('..', '..', 'dynare', 'aux', 'aux_pQ_nm.mod'));
+aux_txt  = fileread(fullfile('..', '..', 'archive', 'aux', 'aux_pQ_nm.mod'));
 rd = @(nm) str2double(regexp(aux_txt, ['(?<=\<' nm '\s{0,40}=\s{0,40})[-+]?[\d.]+'], 'match', 'once'));
 assert(abs(rd('rho_pi_w_gap') - piw_port.rho) < 1e-12 && abs(rd('a_w_pi') - piw_port.pi) < 1e-12 ...
     && abs(rd('a_w_u') - piw_port.u) < 1e-12, ...
-    'M2/pQ: a typed var_pi_w_gap coefficient no longer matches dynare/aux/aux_pQ_nm.mod — re-read it');
+    'M2/pQ: a typed var_pi_w_gap coefficient no longer matches archive/aux/aux_pQ_nm.mod — re-read it');
 set_param_value('au_piw_rho', piw_port.rho);
 set_param_value('au_piw_pi',  piw_port.pi);
 set_param_value('au_piw_u',   piw_port.u);
@@ -2086,7 +2086,7 @@ fprintf(fid, '  FOUR kind-ll components (TWO when the block was written at §1.-
 fprintf(fid, '  §1.-75, four at §1.-97). Nothing in the API restricts the count, and a multi-gap\n');
 fprintf(fid, '  composite had never been minted in this repo before this block — so the Design II\n');
 fprintf(fid, '  scaling answer is now measured across four, not asserted for two.\n\n');
-fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
+fprintf(fid, '=== PORTED (READ from dd_twin/ported/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_pQ        (1:1, both EC gaps own-unit)\n', ...
         'au_ecm_pac_pq', pval('au_ecm_pac_pq'));
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', ...   % ROW E1-pq (register 1.-600)
@@ -2319,7 +2319,7 @@ fprintf(fid, 'answered by the wage block rather than by leaving the channel out.
 % "PORTED" is what Check V's HEADER_RULES classifies on; a value printed without one is an
 % untagged live parameter no matter how faithful the port behind it.
 fprintf(fid, '\nM6 STAGE 4 — production''s report-only deflator Phillips, PORTED (au_pac.mod:3454).\n');
-fprintf(fid, 'READ from dynare/aux/model_object.json, asserted to 1e-12, never typed:\n');
+fprintf(fid, 'READ from dd_twin/ported/model_object.json, asserted to 1e-12, never typed:\n');
 for nm = fn_yed'
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end

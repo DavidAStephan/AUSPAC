@@ -181,7 +181,7 @@ Tmax = 400;
 [init, innov0, exon, last, bdesc] = twin_baseline(2*Tmax);
 ishk   = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner
 assert(numel(ishk) == 2, 'hyb_monetary_irf ROW B1b: expected res_AU_I_GAP AND res_bs_i_gap among the exogenous');
-pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
 frep('BASELINE, READ from twin_baseline: res_carry = ''%s'', res_window = %d, res_decay = %.3g,\n', ...
@@ -392,7 +392,7 @@ frep('   %-30s = %+.9e  (%8.4f %%)\n', '-au_s_pi*AU_PI_US_GAP', q1pius, 100*q1pi
 frep('   %-30s = %+.9e  (%8.4f %%)\n', '-au_s_tot*(PCOM_L-PCOM_BAR)', q1tot, 100*q1tot/irf.S(1));
 frep('   residual (a term not listed)   = %+.3e : decomposition complete to 1e-10 : %s\n\n', q1res, string(abs(q1res) < 1e-10));
 
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 tk = regexp(pintxt, '\n\s*MCE\s+([-+][0-9.]+)\s+([-+][0-9.]+)\s+([-+][0-9.]+)\s+([-+][0-9.]+)', 'tokens', 'once');
 r1 = struct('lnC',str2double(tk{1}), 'lnIB',str2double(tk{2}), 'lnIH',str2double(tk{3}), 'i10y_ann',str2double(tk{4}));
 tk = regexp(pintxt, '\n\s*HYBRID\s+([-+][0-9.]+)\s+([-+][0-9.]+)\s+([-+][0-9.]+)\s+([-+][0-9.]+)', 'tokens', 'once');

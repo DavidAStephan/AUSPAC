@@ -86,7 +86,7 @@ zsh dd_twin/scenario/run_scenario.sh dd_twin/scenario/specs/EXAMPLE_policy_rate_
 zsh dd_twin/scenario/run_scenario.sh dd_twin/scenario/specs/OC_EXAMPLE_R0.json
 ```
 
-`optcontrol_run.m` is the port of the frozen reference's `dynare/forecast/forecast_optcontrol.m` to the dd model: the same loss, ELB and
+`optcontrol_run.m` is the port of the frozen reference's `archive/forecast/forecast_optcontrol.m` to the dd model: the same loss, ELB and
 unemployment-floor constraints, QP (quadprog, cross-checked against the ported active-set solver), mandate panel and audit.
 
 - **The problem.** Choose deviations of the policy rate from its estimated rule in quarters 1..`Hc` (added to `res_AU_I_GAP` and its

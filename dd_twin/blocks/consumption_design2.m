@@ -12,7 +12,7 @@
 % and pac.estimate.nls cannot be run against them until the blocks that produce
 % them migrate. The estimable composite-target pilot is consumption.mod.
 %
-% Reads dynare/au_pac.mod READ-ONLY for the frozen literals (never hardcode them —
+% Reads archive/au_pac.mod READ-ONLY for the frozen literals (never hardcode them —
 % hardcoded baselines have silently decoupled from the model three times).
 % Writes consumption_design2_mint.txt (tracked evidence; its final token is the
 % verdict) and consumption_design2_mint.mat (gitignored; the pilot gate reads it).
@@ -20,13 +20,13 @@
 here    = fileparts(mfilename('fullpath'));            % dd_twin/blocks
 reporth = fullfile(here, 'consumption_design2_mint.txt');
 matout  = fullfile(here, 'consumption_design2_mint.mat');
-modfile = fullfile(here, '..', '..', 'dynare', 'au_pac.mod');
+modfile = fullfile(here, '..', '..', 'archive', 'au_pac.mod');
 
 fid = fopen(reporth, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-twin DESIGN II mint — composite pac_target_info on the production 23-state companion\n');
 frep('block: consumption_design2 (dd_twin/blocks) | companion: esat_consumption, parameters verbatim\n');
-frep('frozen-literal source: dynare/au_pac.mod (read-only)\n');
+frep('frozen-literal source: archive/au_pac.mod (read-only)\n');
 % Self-dating: a gate report is not proof the gate ran (§1.-2). A run that dies
 % before its final token leaves the PREVIOUS run's complete report on disk looking
 % like evidence, which is exactly what happened here on 2026-08-20.

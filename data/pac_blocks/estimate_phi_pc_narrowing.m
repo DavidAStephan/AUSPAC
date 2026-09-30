@@ -19,7 +19,7 @@
 % ROUTE C  IV variant instrumenting d p_M with TWI lags.
 %
 % Writes data/pac_blocks/phi_pc_dataprofile.mat for the model-space min distance in
-% dynare/b4_phi_pc_mindist.m.
+% archive/b4_phi_pc_mindist.m.
 %
 % UNITS 100*dlog => PERCENT class.  SIGN: TWI UP = APPRECIATION; reported ERPTs are flipped to the
 % model's convention (e_level up = depreciation = prices up).

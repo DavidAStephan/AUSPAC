@@ -66,7 +66,7 @@ assert(isfile(modpath), 'apply_live_n_target: %s does not exist', modpath);
 txt = fileread(modpath);
 
 % ---- the two coefficients, READ from the compiled production model, never typed -------------
-PJ    = jsondecode(fileread(fullfile(root, '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile(root, '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 a_n_rw  = pprod('a_n_rw');
 n_mkt_w = 1;   % ROW IG5 (register 1.-553): the host IS market employment, so its target's live legs carry weight 1 (was production's market clone weight)

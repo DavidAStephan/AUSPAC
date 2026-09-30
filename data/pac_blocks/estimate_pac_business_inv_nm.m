@@ -28,8 +28,8 @@ else
     L2 = load(fullfile(projectdir, 'data', 'l2_data_layer.mat'));
 end
 l2_time_integrity(L2);   % refuse a scrambled/displaced L2 vintage (data/pac_helpers/l2_time_integrity.m; 2026-08-11)
-S = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
-C_ces = load(fullfile(projectdir, 'dynare', 'ces_2026_calibration.mat'));
+S = load(fullfile(projectdir, 'archive', 'supply_data.mat'));
+C_ces = load(fullfile(projectdir, 'archive', 'ces_2026_calibration.mat'));
 base = readtable(fullfile(projectdir, 'dataset.csv'));
 ext  = readtable(fullfile(projectdir, 'data', 'extended_dataset.csv'));
 

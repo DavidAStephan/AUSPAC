@@ -26,7 +26,7 @@ Tmax = 400;
 [init, innov0, exon, last, bdesc] = twin_baseline(Tmax, struct('res_decay', 0.9));   % ARM W: a DIAGNOSTIC baseline (the ruled default is 1.0, §1.-105 / 2026-08-23) -- measured, never adopted
 enames = M_.endo_names; xnames = M_.exo_names;
 ishk = find(strcmp(exon, 'res_AU_I_GAP'));
-pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tk = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once'); shock = str2double(tk{1});
 frep('BASELINE, READ from twin_baseline: res_carry=''%s'', res_window=%d, res_decay=%.3g, trend %s\n\n', ...
      bdesc.res_carry, bdesc.res_window, bdesc.res_decay, string(bdesc.trend));

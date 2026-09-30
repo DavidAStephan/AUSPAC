@@ -6,7 +6,7 @@
 % WHAT CHANGED AT P54 (driver NEXT_SESSION_dd_twin_IRF_REPLICATION.md §1 row 1, under
 % the §1.-136 FULL FIDELITY FIRST ruling). The rule's three speeds were NATIVE OLS
 % estimates from §1.-79; they are now PORTED — production's compiled lambda_i /
-% alpha_i_live / beta_u, READ from dynare/aux/model_object.json and re-expressed in the
+% alpha_i_live / beta_u, READ from dd_twin/ported/model_object.json and re-expressed in the
 % twin's algebraically identical reduced form:
 %     au_taylor_rho  = lambda_i
 %     au_taylor_pi_r = (1 - lambda_i)*alpha_i_live
@@ -55,7 +55,7 @@ rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 
 % ---- PORT: production values READ from model_object.json (never typed) --------------
 % R6 — read only; nothing here regenerates that artefact.
-PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 
 lambda_i     = pprod('lambda_i');       % au_pac.mod:2291 rate smoothing
@@ -180,7 +180,7 @@ fprintf(fid, '(make_shock_csvs.m:123) and the twin''s AU_U_GAP is compared to it
 fprintf(fid, '(parity/shock_legs.m:25), so the two are the same object in PERCENTAGE POINTS\n');
 fprintf(fid, 'and beta_u ports at face value. AU_PI_GAP and pi_au_gap are both %%/q. [stated]\n\n');
 
-fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed) ====\n');
+fprintf(fid, '=== PORTED (READ from dd_twin/ported/model_object.json — never typed) ====\n');
 fprintf(fid, 'THE LIVE VALUES. Production''s compiled constants, re-expressed in the twin''s\n');
 fprintf(fid, 'algebraically identical reduced form:\n');
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_taylor_rho', rho, rho_tag);   % ROW E1-pol (register 1.-599)

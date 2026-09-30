@@ -13,54 +13,54 @@ Only fires when belief-relevant files are staged; other commits are untouched.
 
 Blocks on:
   A. a *_belief param in au_pac.mod != its counterpart in aux_consumption.mod
-  B. kappa_c_gn in au_pac.mod != kappa_c_gn_regen in dynare/aux/kappa_c_gn_regen.txt
+  B. kappa_c_gn in au_pac.mod != kappa_c_gn_regen in archive/aux/kappa_c_gn_regen.txt
   C. a kappa_c_gn mint-input (b0_c/rho_c_aux/b1_c/beta_pac) in au_pac.mod != the value
      recorded in kappa_c_gn_regen.txt  (=> kappa_c_gn is stale, re-run regen_kappa_c_gn)
   D. any of the five VAR-PV companion literal expressions (pv_u_gap, pv_yh, pv_r_lh_gap,
      pv_i, pv_i_uip) in au_pac.mod does not match its pinned SHA-256 in
-     dynare/aux/pv_literal_hashes.txt. Extracted by equation NAME+TAG (not line number);
+     archive/aux/pv_literal_hashes.txt. Extracted by equation NAME+TAG (not line number);
      fast, MATLAB-free; catches the stale-paste class (the kappa_c_gn-incident pattern)
      before it reaches a Dynare compile. (A5-pv-literal-guard, 2026-07-23)
   E. a "X feeds nothing live" / "reporting-only" comment in au_pac.mod that the reference
-     graph falsifies (dynare/aux/check_structural_claims.py, 2026-07-28)
+     graph falsifies (archive/aux/check_structural_claims.py, 2026-07-28)
   K. a PV discount factor (beta_c/beta_w/beta_uip/kappa_10) in au_pac.mod != its duplicate
-     in dynare/aux/build_pv_var.m, which mints the VAR-PV literals (=> the backward and
+     in archive/aux/build_pv_var.m, which mints the VAR-PV literals (=> the backward and
      forward branches price DIFFERENT discounts; Check D cannot see it, 2026-08-11)
-  L. ANY hardcoded model constant in a dynare/{aux,paper,diagnostics,gates} script that no
-     longer matches the compiled model (dynare/aux/check_generator_constants.py, 2026-08-12).
+  L. ANY hardcoded model constant in a archive/{aux,paper,diagnostics,gates} script that no
+     longer matches the compiled model (archive/aux/check_generator_constants.py, 2026-08-12).
      The generalisation of Check K: it caught three stale belief parameters in the paper's
      var-IRF figure generator, i.e. two PUBLISHED figures drawn from a companion that no
      longer existed. Carries a verified allowlist for legitimate name-collisions/unit bridges.
   F. an RDP figure that disagrees with CURRENT_IRF_PINS.txt, or a published IRF number with
-     no pin at all (dynare/aux/check_paper_pins.py, 2026-07-28)
-  N. a SATELLITE that no longer matches the LIVE model (dynare/aux/check_satellite_fidelity.py,
+     no pin at all (archive/aux/check_paper_pins.py, 2026-07-28)
+  N. a SATELLITE that no longer matches the LIVE model (archive/aux/check_satellite_fidelity.py,
      2026-08-13): a shared parameter name holding different values in a satellite and au_pac.mod,
      a driver of a live PAC target the companion cannot see, or a newly declared parameter no
      equation reads. Closes the gap that let the mining companion go wrong-signed for seven weeks:
      Tier-3 Leg A checks satellite->splice fidelity, NOTHING checked satellite<->live-model
-     fidelity. Fires on au_pac.mod OR any dynare/aux/aux_*.mod.
-  M. an ECM-target naming violation in au_pac.mod (dynare/aux/check_target_convention.py,
+     fidelity. Fires on au_pac.mod OR any archive/aux/aux_*.mod.
+  M. an ECM-target naming violation in au_pac.mod (archive/aux/check_target_convention.py,
      2026-08-13): `_hat` used for something that is not one of the six PAC blocks (or a PAC
      block whose target is not `_hat`), or a new/removed error-correction target not reflected
-     in dynare/aux/target_convention_pin.txt. Fast, MATLAB-free, no model_object.json.
+     in archive/aux/target_convention_pin.txt. Fast, MATLAB-free, no model_object.json.
   G. a line ADDED to research/, documentation/ or dd_twin/ prose (.md, and the paper's .tex) that
-     quotes a parameter value the compiled model contradicts (dynare/aux/check_prose_staleness.py,
+     quotes a parameter value the compiled model contradicts (dd_twin/aux/check_prose_staleness.py,
      2026-08-01; re-pointed 2026-09-29, §1.-696: each name is judged against the model that owns it,
      the dd-form model of record or the frozen reference). Judges added lines only, so historical
      records are never touched; mark a deliberate historical quote [superseded].
   PD. a paper edit that disagrees with the dd-form model of record (Checks TT, U and RDP-H from
      dd_twin/aux, 2026-09-29, §1.-696).
-  FZ. any change to the FROZEN feature reference dynare/au_pac.mod, its satellites, build_pv_var.m,
-     model_object.json or CURRENT_IRF_PINS.txt (dynare/aux/check_frozen_reference.py, 2026-09-29,
+  FZ. any change to the FROZEN feature reference archive/au_pac.mod, its satellites, build_pv_var.m,
+     model_object.json or CURRENT_IRF_PINS.txt (dd_twin/aux/check_frozen_reference.py, 2026-09-29,
      §1.-695). Admitted only with AUSPAC_UNFREEZE=1.-NNN citing a register entry headed UNFREEZE.
 
 Checks F and G have their OWN triggers (RDP sections / the pin file / prose .md) rather than
 au_pac.mod, and run before the belief-sync early return, so a docs-only commit is still gated.
 
 Reminds (and, with AUSPAC_FULL_SYNC=1 + matlab on PATH, runs+blocks on) the slow Tier-2/3
-h_pac regen when dynare/aux/aux_*.mod or build_pv_var.m are staged.
+h_pac regen when archive/aux/aux_*.mod or build_pv_var.m are staged.
 
-With AUSPAC_FULL_SYNC=1 + AUSPAC_TIER3=1: also runs dynare/aux/check_tier3_sync.sh, the
+With AUSPAC_FULL_SYNC=1 + AUSPAC_TIER3=1: also runs archive/aux/check_tier3_sync.sh, the
 Tier-3 gate (h_pac regen + kappa_c_gn regen, ~5 min, 7 Dynare runs).  AUSPAC_TIER3=1
 alone (without AUSPAC_FULL_SYNC=1) is a no-op in this hook.
 
@@ -80,9 +80,9 @@ import sys
 
 REPO = subprocess.run(["git", "rev-parse", "--show-toplevel"],
                       capture_output=True, text=True).stdout.strip()
-AU = os.path.join(REPO, "dynare", "au_pac.mod")
-AUX_C = os.path.join(REPO, "dynare", "aux", "aux_consumption.mod")
-KAPPA_REGEN = os.path.join(REPO, "dynare", "aux", "kappa_c_gn_regen.txt")
+AU = os.path.join(REPO, "archive", "au_pac.mod")
+AUX_C = os.path.join(REPO, "archive", "aux", "aux_consumption.mod")
+KAPPA_REGEN = os.path.join(REPO, "archive", "aux", "kappa_c_gn_regen.txt")
 
 # (au_pac.mod name, aux_consumption.mod name)  -- from check_belief_sync.m Tier 1a
 BELIEF_PAIRS = [
@@ -96,14 +96,14 @@ BELIEF_PAIRS = [
 KAPPA_MINT_INPUTS = ["b0_c", "rho_c_aux", "b1_c", "beta_pac"]
 
 # Check K: the PV discount factors are DUPLICATED. au_pac.mod declares them as parameters (used
-# by the PVMODE_*==1 forward branches) and dynare/aux/build_pv_var.m re-declares its own copies
+# by the PVMODE_*==1 forward branches) and archive/aux/build_pv_var.m re-declares its own copies
 # at :28, which are what MINT the PVMODE_*==0 VAR-PV literals pasted into au_pac.mod. Check D
 # hashes those literals, so it catches a hand-edited literal -- but NOT a beta edited in one file
 # and not the other, because the literal still matches its own pin. Editing beta_uip in
 # au_pac.mod alone therefore leaves the backward branch pricing the OLD discount while the
 # forward branches price the new one: a silent branch asymmetry, the exact defect class M7 was
 # opened to remove. Found 2026-08-11 during the beta_uip scoping pass.
-BUILD_PV_VAR = os.path.join(REPO, "dynare", "aux", "build_pv_var.m")
+BUILD_PV_VAR = os.path.join(REPO, "archive", "aux", "build_pv_var.m")
 PV_BETA_MINT_INPUTS = ["beta_c", "beta_w", "beta_uip", "kappa_10"]
 TOL = 1e-9
 
@@ -158,8 +158,8 @@ def main():
     check_all = "--check-all" in sys.argv
     staged = staged_files()
 
-    belief_literal_files = {"dynare/au_pac.mod"}
-    hvec_source_files = re.compile(r"^dynare/aux/(aux_.*\.mod|build_pv_var\.m|.*\.inc)$")
+    belief_literal_files = {"archive/au_pac.mod"}
+    hvec_source_files = re.compile(r"^archive/aux/(aux_.*\.mod|build_pv_var\.m|.*\.inc)$")
 
     touch_literals = check_all or any(f in belief_literal_files for f in staged)
     touch_hsources = check_all or any(hvec_source_files.match(f) for f in staged)
@@ -174,9 +174,9 @@ def main():
     # Fast, MATLAB-free. Reports MISMATCH (paper disagrees with a pin) and ABSENT (a published
     # IRF figure with no pin at all, so no guard can ever see it drift).
     paper_pin_files = re.compile(
-        r"^(documentation/rdp/sections/S\d+_.*\.tex|dynare/pins/CURRENT_IRF_PINS\.txt)$")
+        r"^(documentation/rdp/sections/S\d+_.*\.tex|archive/pins/CURRENT_IRF_PINS\.txt|dd_twin/ported/CURRENT_IRF_PINS\.txt)$")
     if check_all or any(paper_pin_files.match(f) for f in staged):
-        guard = os.path.join(REPO, "dynare", "aux", "check_paper_pins.py")
+        guard = os.path.join(REPO, "dd_twin", "aux", "check_paper_pins.py")
         if not os.path.isfile(guard):
             print(f"{YEL}[paper-pins] WARN: check_paper_pins.py not found; skipped Check F{RST}")
         else:
@@ -185,9 +185,9 @@ def main():
                 print(f"\n{RED}==== paper-pin gate: BLOCKED ===={RST}")
                 print(r.stdout.rstrip())
                 print(f"\n  Either correct the RDP figure, or -- if the model genuinely moved --")
-                print(f"  re-pin first:  matlab -sd dynare -batch \"repin_irf\"")
+                print(f"  re-pin first:  matlab -sd archive -batch \"repin_irf\"")
                 print(f"  An ABSENT finding means the figure has NO pin: measure it with")
-                print(f"  dynare/diagnostics/verify_unpinned_figures.m and give it a pin line.")
+                print(f"  archive/diagnostics/verify_unpinned_figures.m and give it a pin line.")
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
                 return 1
 
@@ -205,7 +205,7 @@ def main():
     # read but the hook never staged it for.
     prose_files = re.compile(r"^((research|documentation|dd_twin)/.*\.md|documentation/rdp/.*\.tex)$")
     if check_all or any(prose_files.match(f) for f in staged):
-        guard = os.path.join(REPO, "dynare", "aux", "check_prose_staleness.py")
+        guard = os.path.join(REPO, "dd_twin", "aux", "check_prose_staleness.py")
         if not os.path.isfile(guard):
             print(f"{YEL}[prose-stale] WARN: check_prose_staleness.py not found; "
                   f"skipped Check G{RST}")
@@ -225,10 +225,10 @@ def main():
     # hand sweep had missed. Compares every "N endogenous/exogenous/parameters/equations"
     # claim in the RDP prose against model_object.json. Exit 2 = model object stale (warn).
     # RE-POINTED 2026-09-29 (§1.-696): also fires on the dd-form model and its object, since the paper quotes both models' counts.
-    dims_files = re.compile(r"^(documentation/rdp/.*\.tex|dynare/au_pac\.mod|dd_twin/model/consumption_joint\.mod"
+    dims_files = re.compile(r"^(documentation/rdp/.*\.tex|archive/au_pac\.mod|dd_twin/model/consumption_joint\.mod"
                             r"|dd_twin/aux/twin_model_object\.json)$")
     if check_all or any(dims_files.match(f) for f in staged):
-        guard = os.path.join(REPO, "dynare", "aux", "check_paper_dims.py")
+        guard = os.path.join(REPO, "dd_twin", "aux", "check_paper_dims.py")
         if not os.path.isfile(guard):
             print(f"{YEL}[paper-dims] WARN: check_paper_dims.py not found; skipped Check I{RST}")
         else:
@@ -239,7 +239,7 @@ def main():
                 print(f"\n{RED}==== paper-dimensions gate (Check I): BLOCKED ===={RST}")
                 print(r.stdout.rstrip())
                 print(f"\n  Fix the RDP claim. Live counts: dd_twin/aux/twin_model_object.json (the dd-form model of record) or")
-                print(f"  dynare/aux/model_object.json (the frozen reference). If the dd model changed dimensions, re-export first:")
+                print(f"  dd_twin/ported/model_object.json (the frozen reference). If the dd model changed dimensions, re-export first:")
                 print(f"  matlab -batch \"addpath('dd_twin/aux'); export_twin_model_object\"")
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
                 return 1
@@ -253,9 +253,9 @@ def main():
     # pin file's provenance, Check G reads parameter VALUES, Check I reads DIMENSIONS -- none
     # reads an IRF number in prose. This does.
     irf_files = re.compile(r"^(documentation/rdp/(sections/S11_properties|tables/tab_s11_regime_comparison)\.tex"
-                           r"|dynare/pins/CURRENT_IRF_PINS\.txt)$")
+                           r"|archive/pins/CURRENT_IRF_PINS\.txt|dd_twin/ported/CURRENT_IRF_PINS\.txt)$")
     if check_all or any(irf_files.match(f) for f in staged):
-        guard = os.path.join(REPO, "dynare", "aux", "check_paper_irf.py")
+        guard = os.path.join(REPO, "dd_twin", "aux", "check_paper_irf.py")
         if not os.path.isfile(guard):
             print(f"{YEL}[paper-irf] WARN: check_paper_irf.py not found; skipped Check P{RST}")
         else:
@@ -264,7 +264,7 @@ def main():
                 print(f"\n{RED}==== paper-IRF gate (Check P): BLOCKED ===={RST}")
                 print(r.stdout.rstrip())
                 print(f"\n  CURRENT_IRF_PINS.txt is authoritative. Regenerate it end-to-end with")
-                print(f"  matlab -sd dynare -batch \"repin_irf\", then update the paper to match.")
+                print(f"  matlab -sd archive -batch \"repin_irf\", then update the paper to match.")
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
                 return 1
             print(r.stdout.rstrip())
@@ -300,12 +300,12 @@ def main():
     # build_pv_var.m, model_object.json, CURRENT_IRF_PINS.txt). BLOCKS unless AUSPAC_UNFREEZE cites a
     # register entry whose heading contains UNFREEZE. Runs before the belief-sync early return so no
     # commit that touches the reference can skip it.
-    frozen_files = re.compile(r"^dynare/(au_pac\.mod|au_pac_model_data\.csv|aux/aux_[^/]*\.mod|aux/build_pv_var\.m"
-                              r"|aux/model_object\.json|pins/CURRENT_IRF_PINS\.txt)$")
+    frozen_files = re.compile(r"^archive/(au_pac\.mod|au_pac_model_data\.csv|aux/aux_[^/]*\.mod|aux/build_pv_var\.m"
+                              r"|aux/model_object\.json|pins/CURRENT_IRF_PINS\.txt)$|^dd_twin/ported/(model_object\.json|CURRENT_IRF_PINS\.txt)$")
     fz_staged = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=D"],
                                capture_output=True, text=True).stdout.split()
     if check_all or any(frozen_files.match(f) for f in staged + fz_staged):
-        guard = os.path.join(REPO, "dynare", "aux", "check_frozen_reference.py")
+        guard = os.path.join(REPO, "dd_twin", "aux", "check_frozen_reference.py")
         if not os.path.isfile(guard):
             print(f"{RED}==== frozen-reference gate (Check FZ): BLOCKED -- check_frozen_reference.py missing ===={RST}")
             return 1
@@ -313,7 +313,7 @@ def main():
         if r.returncode != 0:
             print(f"\n{RED}==== frozen-reference gate (Check FZ): BLOCKED ===={RST}")
             print(r.stdout.rstrip())
-            print(f"\n  dynare/au_pac.mod is the FROZEN feature reference; the model of record is dd_twin/.")
+            print(f"\n  archive/au_pac.mod is the FROZEN feature reference; the model of record is dd_twin/.")
             print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
             return 1
         print(r.stdout.rstrip())
@@ -365,8 +365,8 @@ def main():
     # Runs whenever au_pac.mod is staged. Catches stale pastes (the kappa_c_gn-incident
     # class) before they reach a Dynare compile.
     if touch_literals:
-        pv_guard = os.path.join(REPO, "dynare", "aux", "check_pv_literals.sh")
-        hashfile = os.path.join(REPO, "dynare", "aux", "pv_literal_hashes.txt")
+        pv_guard = os.path.join(REPO, "archive", "aux", "check_pv_literals.sh")
+        hashfile = os.path.join(REPO, "archive", "aux", "pv_literal_hashes.txt")
         if not os.path.isfile(pv_guard):
             warnings.append(f"check_pv_literals.sh not found at {pv_guard}; skipped Check D")
         elif not os.path.isfile(hashfile):
@@ -384,8 +384,8 @@ def main():
                     + result.stdout.rstrip()
                     + "\n  Fix:\n"
                     "    (a) Accidental digit edit in au_pac.mod: restore from "
-                    "dynare/aux/pv_var_hvectors.txt, then\n"
-                    "          matlab -sd dynare/aux -batch \"patch_pv\"\n"
+                    "archive/aux/pv_var_hvectors.txt, then\n"
+                    "          matlab -sd archive/aux -batch \"patch_pv\"\n"
                     "    (b) Legitimate regen (new VAR vintage): build_pv_var -> patch_pv -> "
                     "check_pv_literals.sh --repin"
                 )
@@ -410,19 +410,19 @@ def main():
                         f"PVMODE==1 (forward) branch prices {current} -- a silent branch "
                         f"asymmetry.\n"
                         f"  Fix: set both to the intended value, then regenerate the literals:\n"
-                        f"    matlab -sd dynare/aux -batch \"build_pv_var\"\n"
-                        f"    matlab -sd dynare/aux -batch \"patch_pv\"\n"
-                        f"    dynare/aux/check_pv_literals.sh --repin")
+                        f"    matlab -sd archive/aux -batch \"build_pv_var\"\n"
+                        f"    matlab -sd archive/aux -batch \"patch_pv\"\n"
+                        f"    archive/aux/check_pv_literals.sh --repin")
 
     # ---- Check L: generator-constant drift (2026-08-12) ----
     # Generalises Check K from build_pv_var.m's four betas to every hardcoded model constant in
-    # dynare/{aux,paper,diagnostics,gates}. Trigger is deliberately WIDE -- au_pac.mod (a value
+    # archive/{aux,paper,diagnostics,gates}. Trigger is deliberately WIDE -- au_pac.mod (a value
     # moved) OR any of those scripts (a copy moved) -- because the defect is a DIVERGENCE and
     # either side can open it. Reads model_object.json, so it is skipped (warn) when stale.
     gen_trigger = check_all or touch_literals or touch_hsources or any(
-        re.match(r"^dynare/(aux|paper|diagnostics|gates)/.*\.(m|py)$", f) for f in staged)
+        re.match(r"^archive/(aux|paper|diagnostics|gates)/.*\.(m|py)$", f) for f in staged)
     if gen_trigger:
-        guard = os.path.join(REPO, "dynare", "aux", "check_generator_constants.py")
+        guard = os.path.join(REPO, "archive", "aux", "check_generator_constants.py")
         if not os.path.isfile(guard):
             warnings.append("check_generator_constants.py not found; skipped Check L")
         else:
@@ -441,7 +441,7 @@ def main():
     # Check D. It only judges claims whose subject it can identify, and tests whether the
     # reader closure reaches a DYNAMIC variable -- a pure reporting closure is not a failure.
     if touch_literals:
-        claims = os.path.join(REPO, "dynare", "aux", "check_structural_claims.py")
+        claims = os.path.join(REPO, "archive", "aux", "check_structural_claims.py")
         if not os.path.isfile(claims):
             warnings.append(f"check_structural_claims.py not found; skipped Check E")
         else:
@@ -459,7 +459,7 @@ def main():
     # introduced. Built because a scoping document mis-counted the inventory 10-vs-25 off a
     # too-narrow grep, and nothing in the battery knew what an ECM target was.
     if touch_literals:
-        tconv = os.path.join(REPO, "dynare", "aux", "check_target_convention.py")
+        tconv = os.path.join(REPO, "archive", "aux", "check_target_convention.py")
         if not os.path.isfile(tconv):
             warnings.append("check_target_convention.py not found; skipped Check M")
         else:
@@ -472,7 +472,7 @@ def main():
     # Trigger is deliberately WIDE -- au_pac.mod OR any aux_*.mod -- because the defect is a
     # DIVERGENCE and either side can open it, exactly like Check L. Fast, MATLAB-free.
     if touch_literals or touch_hsources:
-        satfid = os.path.join(REPO, "dynare", "aux", "check_satellite_fidelity.py")
+        satfid = os.path.join(REPO, "archive", "aux", "check_satellite_fidelity.py")
         if not os.path.isfile(satfid):
             warnings.append("check_satellite_fidelity.py not found; skipped Check N")
         else:
@@ -487,13 +487,13 @@ def main():
     # Compiled-object based. Staleness (rc 2) is a WARN unless the staged diff touches a
     # weight line -- then it BLOCKS: a stale object cannot certify the lines being changed.
     if touch_literals:
-        closure = os.path.join(REPO, "dynare", "aux", "check_weight_closure.py")
+        closure = os.path.join(REPO, "archive", "aux", "check_weight_closure.py")
         if not os.path.isfile(closure):
             warnings.append("check_weight_closure.py not found; skipped Check H")
         else:
             r = subprocess.run([sys.executable, closure], capture_output=True, text=True)
             weight_line = re.compile(r"^[+-]\s*(m_|n_|o_(cst|gds)_|s_div_|w_qn_|w_nm_g|omega_m_imp|w_ib_m)")
-            d = subprocess.run(["git", "diff", "--cached", "-U0", "--", "dynare/au_pac.mod"],
+            d = subprocess.run(["git", "diff", "--cached", "-U0", "--", "archive/au_pac.mod"],
                                capture_output=True, text=True, cwd=REPO)
             touches_weights = any(weight_line.match(l) for l in d.stdout.splitlines())
             closure_fail = None
@@ -501,7 +501,7 @@ def main():
                 if touches_weights:
                     closure_fail = ("model object STALE while weight lines are staged -- Check H cannot\n"
                                     "    certify the closure. Regenerate first (compile-free):\n"
-                                    "      matlab -batch \"addpath('dynare/paper'); export_model_object\"")
+                                    "      matlab -batch \"addpath('archive/paper'); export_model_object\"")
                 else:
                     warnings.append("model object stale -- Check H could not run (no weight line staged)")
             elif r.returncode != 0:
@@ -509,7 +509,7 @@ def main():
             if closure_fail:
                 print(f"\n{RED}==== weight-closure gate (Check H): BLOCKED ===={RST}")
                 print(f"{RED}  ! {closure_fail}{RST}")
-                print(f"  Diagnose: python3 dynare/aux/check_weight_closure.py --explain")
+                print(f"  Diagnose: python3 archive/aux/check_weight_closure.py --explain")
                 print(f"  Doctrine: research/weight_closure_2026-08-02/SPEC_A_closure.md")
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...  or  --no-verify\n")
                 return 1
@@ -522,10 +522,10 @@ def main():
         for f in failures:
             print(f"{RED}  ! {f}{RST}")
         print(f"\n  Fix by regenerating the frozen literals, then re-stage au_pac.mod:")
-        print(f"    matlab -sd dynare/aux -batch \"regen_kappa_c_gn\"        # kappa_c_gn")
-        print(f"    matlab -sd dynare/aux -batch \"regen_hpac\"              # h_pac vectors")
-        print(f"    matlab -sd dynare/aux -batch \"patch_hpac('--write')\"   # splice into au_pac.mod")
-        print(f"    dynare/aux/check_pv_literals.sh --repin                 # PV-literal hashes (Check D)")
+        print(f"    matlab -sd archive/aux -batch \"regen_kappa_c_gn\"        # kappa_c_gn")
+        print(f"    matlab -sd archive/aux -batch \"regen_hpac\"              # h_pac vectors")
+        print(f"    matlab -sd archive/aux -batch \"patch_hpac('--write')\"   # splice into au_pac.mod")
+        print(f"    archive/aux/check_pv_literals.sh --repin                 # PV-literal hashes (Check D)")
         print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...  or  --no-verify\n")
         return 1
 
@@ -536,27 +536,27 @@ def main():
         full_sync = os.environ.get("AUSPAC_FULL_SYNC") == "1" and matlab
         if full_sync:
             print("[belief-sync] AUSPAC_FULL_SYNC=1 -> running the MATLAB guard (Tier 1+2)...")
-            subprocess.run([matlab, "-sd", os.path.join(REPO, "dynare", "aux"),
+            subprocess.run([matlab, "-sd", os.path.join(REPO, "archive", "aux"),
                             "-batch", "check_belief_sync"], cwd=REPO)
-            rep = read(os.path.join(REPO, "dynare", "aux", "check_belief_sync_report.txt")) or ""
+            rep = read(os.path.join(REPO, "archive", "aux", "check_belief_sync_report.txt")) or ""
             if rep.splitlines() and "FAIL" in rep.splitlines()[0]:
                 print(f"{RED}==== belief-sync gate: BLOCKED (MATLAB guard FAILED) ===={RST}")
-                print("  see dynare/aux/check_belief_sync_report.txt")
+                print("  see archive/aux/check_belief_sync_report.txt")
                 return 1
             print(f"{GREEN}[belief-sync] MATLAB guard PASS.{RST}")
 
             # ---- Tier-3: h_pac regen + kappa_c_gn regen (gated on AUSPAC_TIER3=1) ----
             if os.environ.get("AUSPAC_TIER3") == "1":
-                tier3_sh = os.path.join(REPO, "dynare", "aux", "check_tier3_sync.sh")
+                tier3_sh = os.path.join(REPO, "archive", "aux", "check_tier3_sync.sh")
                 print("[belief-sync] AUSPAC_TIER3=1 -> running Tier-3 gate (check_tier3_sync.sh)...")
                 if not os.path.isfile(tier3_sh):
                     print(f"{RED}  Tier-3 ABORTED: {tier3_sh} not found{RST}")
                     return 1
                 t3_result = subprocess.run([tier3_sh], cwd=REPO)
-                rep3 = read(os.path.join(REPO, "dynare", "aux", "check_tier3_report.txt")) or ""
+                rep3 = read(os.path.join(REPO, "archive", "aux", "check_tier3_report.txt")) or ""
                 if rep3.splitlines() and "FAIL" in rep3.splitlines()[0]:
                     print(f"{RED}==== belief-sync gate: BLOCKED (Tier-3 FAILED) ===={RST}")
-                    print("  see dynare/aux/check_tier3_report.txt")
+                    print("  see archive/aux/check_tier3_report.txt")
                     return 1
                 if t3_result.returncode != 0:
                     print(f"{RED}==== belief-sync gate: BLOCKED (Tier-3 nonzero exit) ===={RST}")
@@ -564,10 +564,10 @@ def main():
                 print(f"{GREEN}[belief-sync] Tier-3 PASS.{RST}")
         else:
             print(f"{YEL}  REMINDER: before merging, run the full h_pac regen + verify:{RST}")
-            print("    matlab -sd dynare/aux -batch \"regen_hpac\"")
-            print("    matlab -sd dynare/aux -batch \"patch_hpac('--write')\"")
-            print("    matlab -sd dynare/aux -batch \"check_belief_sync\"   # then: git diff au_pac.mod must be EMPTY")
-            print("  Full Tier-3 automated gate: dynare/aux/check_tier3_sync.sh")
+            print("    matlab -sd archive/aux -batch \"regen_hpac\"")
+            print("    matlab -sd archive/aux -batch \"patch_hpac('--write')\"")
+            print("    matlab -sd archive/aux -batch \"check_belief_sync\"   # then: git diff au_pac.mod must be EMPTY")
+            print("  Full Tier-3 automated gate: archive/aux/check_tier3_sync.sh")
             print("  (or set AUSPAC_FULL_SYNC=1 AUSPAC_TIER3=1 to run both guards now.)")
 
     print(f"{GREEN}[belief-sync] fast checks PASS.{RST}")

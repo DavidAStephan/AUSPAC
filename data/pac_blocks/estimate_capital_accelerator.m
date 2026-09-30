@@ -11,7 +11,7 @@
 clear; clc;
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..', '..');
 addpath(fullfile(projectdir,'data','pac_helpers'));
-S = load(fullfile(projectdir,'dynare','supply_data.mat'));
+S = load(fullfile(projectdir,'archive','supply_data.mat'));
 dates = S.dates(:);
 K   = S.k_nonmining_market_lvl(:);
 EMP = S.n_total_lvl(:); HRS = S.h_lvl(:); Y = S.q_market_lvl(:);

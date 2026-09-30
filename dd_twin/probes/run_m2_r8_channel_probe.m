@@ -1,6 +1,6 @@
 % run_m2_r8_channel_probe -- runner for m2_r8_channel_probe (ladder rows 3.1+3.2 JOINT,
 % pre-stage measurement M2). PRODUCTION-SIDE ONLY: no twin model is compiled, no dd_twin/model
-% pipeline is touched. dynare/ is read-only (compiling writes only its own gitignored build
+% pipeline is touched. archive/ is read-only (compiling writes only its own gitignored build
 % artefacts, exactly as m1_prestage_probe.m PART (a) does).
 %
 %   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_m2_r8_channel_probe.m')"

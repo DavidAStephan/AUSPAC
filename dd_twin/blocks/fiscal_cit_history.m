@@ -13,7 +13,7 @@
 % AU_TAU_GST_GAP from prices) and two PORTED constants (rho_tau_CIT, alpha_tau) from model_object.json.
 % No compiled model; prefixed names. Runs with CWD = dd_twin/blocks/.
 c24b_db = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
-c24b_PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+c24b_PJ = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 c24b_pp = @(nm) c24b_PJ.param(find(strcmp({c24b_PJ.param.name}, nm), 1)).value;
 c24b_in = {'AU_I10Y_GAP','AU_Y_GAP','AU_TAU_GST_GAP','AU_TAU_PAYG_GAP','AU_PCOM_L', ...
            'AU_HH_COR','AU_IB','AU_IH','AU_G','AU_IG'};            % fiscal.m e7in, verbatim

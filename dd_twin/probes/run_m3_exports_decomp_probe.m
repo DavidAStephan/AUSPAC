@@ -1,5 +1,5 @@
 % run_m3_exports_decomp_probe -- runner for m3_exports_decomp_probe, PART (a) ONLY (ladder row
-% M3, the eps_g EXPORTS/RER transmission MEASUREMENT). Compiles PRODUCTION ONLY (dynare/,
+% M3, the eps_g EXPORTS/RER transmission MEASUREMENT). Compiles PRODUCTION ONLY (archive/,
 % read-only) -- the twin half runs in a SEPARATE session via run_m3_exports_decomp_probe_b.m
 % (see m3_exports_decomp_probe.m's own header: the same-session hypothesis for the twin's
 % earlier Newton failure is FALSIFIED -- the real cause was a mis-templated +1.0 trial).

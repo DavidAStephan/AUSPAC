@@ -90,7 +90,7 @@ CLASS_BAND = 2;          % rule §5(A): the classification band, in quarters. TO
 % ---------------------------------------------------------------- the certified side (READ)
 % Read the SAME way parity 1 reads it, from the SAME two artefacts, so the quarters this probe
 % rules on are the quarters the walls are computed from. Never typed.
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 csvfile = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
 assert(isfile(pinfile) && isfile(csvfile), 'phase_probe: certified artefacts not found');
 pintxt = fileread(pinfile);
@@ -118,7 +118,7 @@ frep('BASELINE, READ from twin_baseline and never typed: res_carry = ''%s'', res
      bdesc.res_carry, bdesc.res_window);
 frep('  res_decay = %.3g, trend %s; T = %d quarters; shock = %+.4f on res_AU_I_GAP at Q1,\n', ...
      bdesc.res_decay, string(bdesc.trend), T, shock_size);
-frep('  READ from dynare/pins/CURRENT_IRF_PINS.txt. Only the shock column differs between the\n');
+frep('  READ from dd_twin/ported/CURRENT_IRF_PINS.txt. Only the shock column differs between the\n');
 frep('  two runs, so every UNSHOCKED residual cancels EXACTLY in the difference — which is why\n');
 frep('  the res_* terms are omitted from the enumerated forcing below and why that omission is\n');
 frep('  not an approximation.\n\n');

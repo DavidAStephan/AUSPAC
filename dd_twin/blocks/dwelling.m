@@ -24,7 +24,7 @@ if isfolder(sprintf('%s/dwelling', pwd())), rmdir('dwelling', 's'); end
 dynare('dwelling', 'nopreprocessoroutput', 'notime')
 
 % ---- P61 (R3): production values READ from model_object.json (never typed) ------------
-PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 assert(pprod('b2_ih') == 0 && pprod('b_ph_ih') == 0, 'P61: a dead dwelling host leg came alive — port it.');
 set_param_value('au_ih_ygap_sr', pprod('b3_ih'));
@@ -59,7 +59,7 @@ set_param_value('au_ih_hat_y',   pprod('a_ih_y'));
 % ⛔ pprod('a_ih_i') returns 0 -- the LIVE value, which is the WRONG OBJECT for a belief
 % equation (the live target routes the rate through uc_h_gap; the companion has no uc_h_gap and
 % carries the channel here instead). Check N adjudicates the divergence DELIBERATE:
-% dynare/aux/satellite_fidelity_pin.txt:57-58. Using pprod here silently re-creates the exact
+% archive/aux/satellite_fidelity_pin.txt:57-58. Using pprod here silently re-creates the exact
 % defect this port exists to fix -- see PORT_SPEC_ih.md §8.2(a).
 set_param_value('au_ih_hat_i',   psat('aux_housing_inv.mod', 'a_ih_i'));
 set_param_value('au_ih_hat_pi',  psat('aux_housing_inv.mod', 'a_ih_pi'));
@@ -436,7 +436,7 @@ fprintf(fid, '  a_ih_uc = -0.4966  a_ih_hd = 0.301   a_ih_ph = 0.0434 a_ih_pnew 
 fprintf(fid, '  verdict: DESIGN II. The live content is entirely HOUSING-SPECIFIC — the\n');
 fprintf(fid, '  rate/inflation/slack legs consumption loads are all zero here, so a composite\n');
 fprintf(fid, '  built by analogy with consumption would have declared the wrong components.\n\n');
-fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P61 under R3) ====\n');
+fprintf(fid, '=== PORTED (READ from dd_twin/ported/model_object.json — never typed; rule P61 under R3) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_ih\n', 'au_ecm_pac_ih', pval('au_ecm_pac_ih'));
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_ih_pac_L1', pval('au_ih_pac_L1'), L1h_tag);   % ROW E1-ih (register 1.-601)
 fprintf(fid, '  %-24s = %+.10f   <- b3_ih on diff(AU_Y_GAP) (aggregate gap change, fraction)\n', 'au_ih_ygap_sr', pval('au_ih_ygap_sr'));
@@ -578,7 +578,7 @@ fprintf(fid, '\nDWELLING BLOCK: PORTED\n');
 
 fprintf(fid, '\nM6 STAGE 7 STEP A — PRODUCTION''S HOUSE-PRICE / USER-COST CHAIN, PORTED\n');
 fprintf(fid, '(au_pac.mod :3205 :3210 :3352 :3428 :3432 :3436 :3441). READ from\n');
-fprintf(fid, 'dynare/aux/model_object.json, asserted to 1e-12, never typed:\n');
+fprintf(fid, 'dd_twin/ported/model_object.json, asserted to 1e-12, never typed:\n');
 for nmh = fn_hp'
     fprintf(fid, '  %-24s = %+.10f\n', nmh{1}, pval(nmh{1}));
 end

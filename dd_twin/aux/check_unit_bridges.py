@@ -12,7 +12,7 @@ states, and a uniform 1/100 is not zero. Nothing asserted the PRODUCT.
 
 WHAT IT CHECKS (registry: dd_twin/aux/unit_bridges_pin.txt)
   S1  every EXPECTED row: twin_value == prod_value * factor, to RELTOL, on the compiled values
-      (dd_twin/aux/twin_model_object.json and dynare/aux/model_object.json -- never a .mod literal)
+      (dd_twin/aux/twin_model_object.json and dd_twin/ported/model_object.json -- never a .mod literal)
   S2  every OPEN row is printed with its live ratio and FAILS the guard (ratchet at zero); a
       RULED row is printed with its citation and passes
   S3  BACKLOG: PORTED-tagged live coefficients (Check V's own classification, imported) that are
@@ -26,7 +26,7 @@ coefficient absent from the registry is counted, not judged. Judge by the final 
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); TWIN = os.path.dirname(HERE); REPO = os.path.dirname(TWIN)
 PIN  = os.path.join(HERE, 'unit_bridges_pin.txt')
-TJ   = os.path.join(HERE, 'twin_model_object.json'); PJ = os.path.join(REPO, 'dynare', 'aux', 'model_object.json')
+TJ   = os.path.join(HERE, 'twin_model_object.json'); PJ = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
 RELTOL = 1e-9
 sys.path.insert(0, HERE)
 

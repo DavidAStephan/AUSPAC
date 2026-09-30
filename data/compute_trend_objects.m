@@ -32,7 +32,7 @@
 % (1990Q1-2024Q4, 140 obs) so they align with the supply block.
 %
 % Inputs:
-%   dynare/supply_data.mat        - q_total_lvl, q_market_lvl, p_q_total_lvl,
+%   archive/supply_data.mat        - q_total_lvl, q_market_lvl, p_q_total_lvl,
 %                                   k_total_lvl, n_total_lvl, h_lvl,
 %                                   delta_q, urate, dates
 %   data/extended_dataset.csv     - au_gfcf_dwelling, au_i10
@@ -54,7 +54,7 @@ projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
 %% ------------------------------------------------------------
 %% 0. Load inputs
 %% ------------------------------------------------------------
-S = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
+S = load(fullfile(projectdir, 'archive', 'supply_data.mat'));
 E = load(fullfile(projectdir, 'data', 'trend_efficiency.mat'));
 ext = readtable(fullfile(projectdir, 'data', 'extended_dataset.csv'));
 
@@ -183,7 +183,7 @@ report_trend('  ỹ_t', ytilde, dates);
 %% what enters the PAC consumption block per wp1044 Eq 35.
 %% ------------------------------------------------------------
 fprintf('\n8. ȳ_t^struct (structural long-run output from Ē_t, CES; for documentation)\n');
-C = load(fullfile(projectdir, 'dynare', 'ces_2026_calibration.mat'));
+C = load(fullfile(projectdir, 'archive', 'ces_2026_calibration.mat'));
 sigma_hat = C.sigma;  gamma_hat = C.gamma;  alpha_hat = C.alpha;
 xi_ces = (sigma_hat - 1) / sigma_hat;
 

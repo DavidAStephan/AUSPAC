@@ -25,7 +25,7 @@ root   = fileparts(fileparts(mfilename('fullpath')));      % dd_twin/
 srcGen = fullfile(root, 'model', 'build_joint_mce.m');
 srcMod = fullfile(root, 'model', 'consumption_joint.mod');
 refMod = fullfile(root, 'model', 'consumption_joint_mce.mod');
-objJson = fullfile(root, '..', 'dynare', 'aux', 'model_object.json');
+objJson = fullfile(root, '..', 'dd_twin', 'ported', 'model_object.json');
 outF   = fullfile(root, 'probes', 'h7_ch8_negative_report.txt');
 fid    = fopen(outF, 'w');
 frep   = @(varargin) fprintf(fid, varargin{:});
@@ -39,9 +39,9 @@ refTxt = fileread(refMod);
 
 % ---- the temp root -------------------------------------------------------------------------
 base = tempname; mkdir(fullfile(base, 'dd_twin', 'model'));
-mkdir(fullfile(base, 'dynare', 'aux'));
+mkdir(fullfile(base, 'archive', 'aux'));
 copyfile(srcMod,  fullfile(base, 'dd_twin', 'model', 'consumption_joint.mod'));
-copyfile(objJson, fullfile(base, 'dynare', 'aux', 'model_object.json'));
+copyfile(objJson, fullfile(base, 'dd_twin', 'ported', 'model_object.json'));
 addpath(fullfile(base, 'dd_twin', 'model'));
 cleanup = onCleanup(@() rmpath(fullfile(base, 'dd_twin', 'model')));
 frep('TEMP ROOT: %s  (dd_twin/model/ is never written by this probe)\n\n', base);

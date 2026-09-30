@@ -306,9 +306,9 @@ r_real_q = i_nom_q - pi_au_q;                        % kept: reported as a compa
 
 % ⚠ The five anchor constants are READ FROM THE COMPILED ll MODEL, not typed. A hand-
 % typed copy is a snapshot that goes stale silently, and staleness is this project's
-% dominant failure mode; `dynare/aux/model_object.json` is the authoritative artefact
+% dominant failure mode; `dd_twin/ported/model_object.json` is the authoritative artefact
 % and it is READ ONLY here (R6 — nothing regenerates it).
-PJ    = jsondecode(fileread(fullfile(root, '..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile(root, '..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 lambda_pibar = pprod('lambda_pibar');   % au_pac.mod:2335
 omega_pibar  = pprod('omega_pibar');

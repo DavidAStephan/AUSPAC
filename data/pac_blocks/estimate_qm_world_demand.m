@@ -34,7 +34,7 @@ yq_qm = year(d(keep))*4 + quarter(d(keep));
 qmgap = g;                                  % FRACTION (matches the model class)
 
 % yhat_us (fraction in-model; estimation_data stores percent -> /100)
-E = load(fullfile(root, 'dynare', 'estimation_data.mat'));
+E = load(fullfile(root, 'archive', 'estimation_data.mat'));
 yus = E.yhat_us(:) / 100;
 yq_e = (1994*4+3:1994*4+2+numel(yus))';
 

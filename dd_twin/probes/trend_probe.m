@@ -34,11 +34,11 @@ frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 frep('decision rule PRE-REGISTERED at research/dd_twin_bgp_2026-08-21/DECISION_RULE_step_i.md\n\n');
 
 % ---------------------------------------------------- production's own, READ not typed
-PJ = jsondecode(fileread(fullfile(fileparts(root), 'dynare', 'aux', 'model_object.json')));
+PJ = jsondecode(fileread(fullfile(fileparts(root), 'dd_twin', 'ported', 'model_object.json')));
 pv_ = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 g_pop_p = pv_('g_pop'); g_y_p = pv_('g_y'); g_ib_p = pv_('g_ib');
 g_prod_p = g_y_p - g_pop_p;
-frep('PRODUCTION''S OWN, read from dynare/aux/model_object.json (never typed):\n');
+frep('PRODUCTION''S OWN, read from dd_twin/ported/model_object.json (never typed):\n');
 frep('  g_pop  = %.4f %%/q      (au_pac.mod:1192, calibrated)\n', g_pop_p);
 frep('  g_prod = %.4f %%/q      (implied: g_y - g_pop)\n', g_prod_p);
 frep('  g_y    = %.4f %%/q      (:1194, IMPOSED as g_prod + g_pop)\n', g_y_p);

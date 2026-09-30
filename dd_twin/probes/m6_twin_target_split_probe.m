@@ -39,7 +39,7 @@ assert(strcmp(REAL_REPO, '/Users/davidstephan/Documents/AUSPAC'), ...
     'm6_twin_target_split_probe: ARM S runs on the REAL repo only, no scratch');
 
 reportPath = fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', 'm6_twin_target_split_report_M6A.txt');
-doneGuard = fullfile(root, 'M6A.done');
+doneGuard = fullfile(root, 'ledger', 'M6A.done');
 
 global M_ options_ %#ok<TLEV>
 cqStamp = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss'));
@@ -77,7 +77,7 @@ realHashBefore = strtrim(hashOutB0);
 [stSB0, statusOutB0] = system(sprintf('git -C %s status --porcelain', REAL_REPO));
 linesBefore = strsplit(statusOutB0, newline);
 linesBefore = linesBefore(~cellfun(@isempty, linesBefore));
-reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'dynare/', 'data/', 'documentation/'}, 7)), L));
+reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'archive/', 'data/', 'documentation/'}, 7)), L));
 scopeBeforeOK = (stHB0 == 0) && (stSB0 == 0) && ~isempty(realHashBefore);
 doneAbsentBefore = ~isfile(doneGuard);
 cqrep('--- C-N8 SCOPE (REAL repo %s), measured at START ---\n', REAL_REPO);
@@ -316,7 +316,7 @@ try
     cqrep('\n');
 
     % ---- C-N13: shipped Check Z count, printed ----
-    czPath = fullfile(REAL_REPO, 'dd_twin', 'L38D.done');
+    czPath = fullfile(REAL_REPO, 'dd_twin', 'ledger', 'L38D.done');
     czOK = false; czLine = '';
     if isfile(czPath)
         czTxt = fileread(czPath);

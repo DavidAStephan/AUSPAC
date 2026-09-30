@@ -5,7 +5,7 @@ forecast observable, its file/column, *exactly* where the data comes from (with 
 works as of 2026-06-28), the transform, the known gotchas, and the update → rebuild → forecast workflow.
 
 For the full 118-series **estimation** data, see [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md). The legacy
-[`../dynare/au_pac_model_data_README.md`](../dynare/au_pac_model_data_README.md) documents the original
+[`../archive/au_pac_model_data_README.md`](../archive/au_pac_model_data_README.md) documents the original
 FRED layer (now stale/blocked — superseded by this guide for the forecast inputs).
 
 > **STATUS (2026-07-26) — legacy-vs-measured audit of all 11 observables:**
@@ -35,19 +35,19 @@ FRED layer (now stale/blocked — superseded by this guide for the forecast inpu
 Measured unemployment (`u_meas_rep`) joined the set so that the residual-replay jump-off — and
 therefore the production forecast — is disciplined by ABS unemployment data instead of leaving
 the model's live unemployment state to free-drift. The canonical map now lives in
-`dynare/forecast/forecast_obsmap.m` (`forecast_obsmap('production')` returns all eleven rows;
+`archive/forecast/forecast_obsmap.m` (`forecast_obsmap('production')` returns all eleven rows;
 `forecast_obsmap('legacy10')` reproduces the pre-2026-07-25 ten-row mode for one deprecation
 cycle, same-session A/B use only — see `research/stages012_2026-07-25/S2_design_u_gap_oos.md`
 and `S2_results.md`). **UPDATED 2026-07-26 (P1 publisher-fix plan):** all four production/eval
-scripts now run `forecast_obsmap('production')` — `dynare/forecast/forecast_backtest_mh.m` and
-`dynare/forecast/D26_oos_harness.m` were migrated 2026-07-25; `run_forecast.m` and
-`dynare/forecast/forecast_currentvintage.m` were migrated 2026-07-26, which also repaired an unrelated
+scripts now run `forecast_obsmap('production')` — `archive/forecast/forecast_backtest_mh.m` and
+`archive/forecast/D26_oos_harness.m` were migrated 2026-07-25; `run_forecast.m` and
+`archive/forecast/forecast_currentvintage.m` were migrated 2026-07-26, which also repaired an unrelated
 pre-existing splice bug and a cash/16 scale bug in `forecast_currentvintage.m` (Gotchas E and G)
 as a precondition. The eight other legacy diagnostic scripts still keep their ten-observable
 maps (flag-only, not re-run).
 
 These are the series the (migrated) forecast harnesses need. The original ten are built by
-`data/prepare_estimation_data.m` into `dynare/estimation_data.mat`; the eleventh
+`data/prepare_estimation_data.m` into `archive/estimation_data.mat`; the eleventh
 (`u_meas_rep`) is appended **non-destructively** by the companion script
 `data/build_u_meas_rep_observable.m`. Re-running `prepare_estimation_data.m` rolls the on-disk
 132-obs/2026Q1 panel back to 127 obs/2024Q4 — **not** because `dataset.csv` is missing (it is on
@@ -57,7 +57,7 @@ disk with 132 rows; that claim was corrected 2026-07-28), but because `dy_bar_ga
 (→ 132 obs) then `matlab -batch "run('data/build_u_meas_rep_observable.m')"` (→ 11th observable
 plus `nairu_bar.mat`). See that script's header for the append contract and its hard bit-identity
 assert on the original ten fields.
-Both files are then read by the forecast drivers (`dynare/forecast_*.m`, `run_forecast.m`).
+Both files are then read by the forecast drivers (`archive/forecast_*.m`, `run_forecast.m`).
 
 | # | Model var | File · column | What it is (units) | Transform in `prepare_estimation_data.m` | Authoritative source (verified 2026-06-28) |
 |---|---|---|---|---|---|
@@ -76,16 +76,16 @@ Both files are then read by the forecast drivers (`dynare/forecast_*.m`, `run_fo
 **`forecast_currentvintage.m` reads this column differently from the other three harnesses**
 (`run_forecast.m`, `forecast_backtest_mh.m`, `D26_oos_harness.m`, which all read
 `estimation_data.mat`'s `u_meas_rep` field): it builds the observable itself, directly from
-`get_series('A84423050A')` + `dynare/nairu_bar.mat`, over its own self-pulled panel (in-sample
+`get_series('A84423050A')` + `archive/nairu_bar.mat`, over its own self-pulled panel (in-sample
 *and* the hand-entered new quarters alike — see Gotcha G). Consequently a current-vintage round
 needs `build_u_meas_rep_observable.m` to have been **run at least once** (so that
-`dynare/nairu_bar.mat` exists), but does **not** need the estimation panel (`estimation_data.mat`)
+`archive/nairu_bar.mat` exists), but does **not** need the estimation panel (`estimation_data.mat`)
 refreshed first.
 
 **Four of the eleven are CONSTRUCTED, not raw downloads** (`yhat_au`, `yhat_us`, `dy_bar_gap`,
 `u_meas_rep`): they are filter outputs (output gaps, trend growth, NAIRU-gap). Updating them
 means re-running the filter on the extended GDP/unemployment series, not pasting a downloaded
-value. `u_meas_rep` additionally saves its trend object to `dynare/nairu_bar.mat` for downstream
+value. `u_meas_rep` additionally saves its trend object to `archive/nairu_bar.mat` for downstream
 forecast scripts. Its controlling shock `eps_n_nm` implies a within-sample innovation standard
 deviation roughly 19× the model's declared shocks-block standard error for that shock (see
 `S2_results.md`) — a structural finding about the employment block's ability to reconcile ABS
@@ -193,20 +193,20 @@ the `fredgraph.csv` download is blocked to automated fetches (use a browser / th
 2. **Rebuild the output-gap / trend objects:** re-run `data/compute_trend_objects.m` (rebuilds
    `trend_series.mat` → `dy_bar_gap`) and your output-gap filter (Hamilton/HP) for `au_ygap`/`us_ygap`.
 3. **Rebuild the observable file:** `matlab -batch "run('data/prepare_estimation_data.m')"` →
-   `dynare/estimation_data.mat` (truncates to the common no-NaN sample). Then
+   `archive/estimation_data.mat` (truncates to the common no-NaN sample). Then
    `matlab -batch "run('data/build_u_meas_rep_observable.m')"` to append the 11th observable
-   (`u_meas_rep`) non-destructively and (re)write `dynare/nairu_bar.mat` (see row 11 above).
-3b. **Refresh the OOS calibration artefact:** `matlab -sd dynare -batch "forecast_backtest_mh"` —
+   (`u_meas_rep`) non-destructively and (re)write `archive/nairu_bar.mat` (see row 11 above).
+3b. **Refresh the OOS calibration artefact:** `matlab -sd archive -batch "forecast_backtest_mh"` —
    this must be re-run after ANY panel refresh, because `run_forecast.m`'s density-fan calibration
-   scalar is derived per-run from `dynare/forecast/results_forecast_eval_mh.csv` (emitted by this step) via
-   `dynare/forecast/read_oos_rmse.m`, and that reader **hard-fails** (no fallback constant) if the artefact
+   scalar is derived per-run from `archive/forecast/results_forecast_eval_mh.csv` (emitted by this step) via
+   `archive/forecast/read_oos_rmse.m`, and that reader **hard-fails** (no fallback constant) if the artefact
    is missing, wrong-mode, or built on a different-sized panel than the current round (see §"Forecast
    mode 1b" below).
-4. **Forecast:** `matlab -sd dynare -batch "run_forecast"` (or `forecast_currentvintage` for the
-   self-pulled current-vintage variant). Output: `dynare/forecast/forecast_round.txt` /
-   `dynare/forecast/forecast_currentvintage.txt`.
+4. **Forecast:** `matlab -sd archive -batch "run_forecast"` (or `forecast_currentvintage` for the
+   self-pulled current-vintage variant). Output: `archive/forecast/forecast_round.txt` /
+   `archive/forecast/forecast_currentvintage.txt`.
 
-**Worked example (2026Q1):** `dynare/forecast/forecast_currentvintage.m` does steps 1–4 end-to-end from self-pulled
+**Worked example (2026Q1):** `archive/forecast/forecast_currentvintage.m` does steps 1–4 end-to-end from self-pulled
 RBA/ABS data, with the Hamilton output gap and US/national-accounts/wages imputed — read it as the
 template. Its vintage-extension block (the hand-entered `cashA`/`i10A`/`cpiA`/`NEW_START`) now merges by
 date rather than positionally appending: quarters already present in `dataset.csv` are **overwritten**
@@ -220,7 +220,7 @@ Gotcha G.
 `run_forecast.m`'s section (3) density fan draws shocks each Monte-Carlo quarter; two magic numbers
 that used to be bare literals are now derived per run, with printed provenance:
 
-- **Shock scale basis** (`dynare/forecast/forecast_shock_scale.m`). The 11 *controlled* shocks (the ones the
+- **Shock scale basis** (`archive/forecast/forecast_shock_scale.m`). The 11 *controlled* shocks (the ones the
   residual replay solves for each quarter to hit the observables) draw at their **replay-implied**
   sample standard deviation — the actual quarter-to-quarter surprise the replay needed, not the `.mod`
   shocks-block stderr (an *equation-residual* s.d., the correct object for `stoch_simul`/IRF bands, but
@@ -232,8 +232,8 @@ that used to be bare literals are now derived per run, with printed provenance:
 - **Calibration scalar** (was `CFG.cal_fac = 0.55`, hardcoded, undocumented provenance). Now derived
   closed-form each run: `c = median( RMSE_oos(v,h) / sd_fan_raw(v,h) )` over the four legacy evaluated
   variables (`pi_au`, `yhat_au`, `i_au`, `dln_c`) × h ∈ {1,2,4,8}, where `RMSE_oos` is read from
-  `dynare/forecast/results_forecast_eval_mh.csv` (emitted by `forecast_backtest_mh.m`, §4 step 3b) via the
-  self-asserting `dynare/forecast/read_oos_rmse.m` (hard-fails on a missing, wrong-mode, or stale-panel artefact —
+  `archive/forecast/results_forecast_eval_mh.csv` (emitted by `forecast_backtest_mh.m`, §4 step 3b) via the
+  self-asserting `archive/forecast/read_oos_rmse.m` (hard-fails on a missing, wrong-mode, or stale-panel artefact —
   **no fallback constant**). `u_meas_rep`'s own implied `c` is computed and printed as a **diagnostic
   only**, never folded into the median (a known model failure on unemployment must not widen the CPI/cash
   fans). The one surviving literal `0.55` (`CFG.legacy_cal_fac_archived`) is reproduced, labelled
@@ -254,7 +254,7 @@ Before this fix, `run_forecast.m` had two `assert()`-style hard stops in its den
 (**STOP-7**, the per-series width/yardstick ratio band `[0.67, 1.50]` at h ∈ {1,2,4,8}; **STOP-8**,
 the raw GDP-growth ensemble width against an **11.63 pp** external falsification bound from realised
 AU quarterly GDP growth, RBA H1 `GGDPCVGDP`, full sample) that, on failure, **halted the entire
-script** — before `dynare/forecast/forecast_round.txt` was ever (re)written. A single failing fan (most
+script** — before `archive/forecast/forecast_round.txt` was ever (re)written. A single failing fan (most
 recently GDP growth, raw T+1 width ≈13.2–13.7pp vs the 11.63pp bound) therefore blocked the
 **baseline path** and every other, passing fan too. `forecast_round.txt` could go stale for days
 while still looking like a fresh report from an earlier run that predated the failing check.
@@ -286,7 +286,7 @@ test?"):
   check on the *raw* (uncalibrated) ensemble on top of that pre-existing structural absence, not the
   thing that newly suppresses it.
 
-**What this does not change:** `check_bk*`/BK-stability gates, anything in `dynare/au_pac.mod`, the
+**What this does not change:** `check_bk*`/BK-stability gates, anything in `archive/au_pac.mod`, the
 STOP-5b implementation-correctness check (MC-vs-analytic s.d. cross-check — still a hard `assert`,
 since it tests code correctness rather than a data-dependent fan-acceptance outcome), or any pinned
 value in `research/open project issues.md` / `documentation/rdp/**`.
@@ -297,7 +297,7 @@ value in `research/open project issues.md` / `documentation/rdp/**`.
 
 - Full estimation-data dictionary (118 series): [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md)
 - Provenance gaps / refresh-pending: [`PROVENANCE_GAPS.md`](PROVENANCE_GAPS.md)
-- Legacy FRED-layer column reference: [`../dynare/au_pac_model_data_README.md`](../dynare/au_pac_model_data_README.md)
+- Legacy FRED-layer column reference: [`../archive/au_pac_model_data_README.md`](../archive/au_pac_model_data_README.md)
 - Forecasting scope + full audit trail: [`../research/FORECASTING_READINESS_SCOPING_2026-06-28.md`](../research/FORECASTING_READINESS_SCOPING_2026-06-28.md)
 - Saved data vintage (RBA H1 GDP, 2026Q1): `data/rba_h1_gdp_2026q1.csv`
 
@@ -318,7 +318,7 @@ hand-maintained CSV**:
 1. `matlab -batch "cd data; make_manual_data"` — (re)generate the quarterly template pre-filled from current sources (one-off).
 2. Edit `manual_data_quarterly.csv` by hand each quarter.
 3. `matlab -batch "cd data; build_from_manual"` — reads the CSV, applies the same transforms (HP(1600) gap,
-   q/q growth, AENA per employee, rate scalings, demean, common-sample) and writes `dynare/estimation_data.mat`
+   q/q growth, AENA per employee, rate scalings, demean, common-sample) and writes `archive/estimation_data.mat`
    directly. **No ABS/RBA/FRED calls.**
 4. Forecast as usual (`run_forecast.m`).
 
@@ -335,8 +335,8 @@ The fetch pipeline (`build_dataset.m` + `refresh_vintage.m` + `prepare_estimatio
 path minimises the RBA's loss given the model?* This is the FRB/US- and ECB-BASE-style optimal-control exercise,
 and it lives in its own driver:
 
-- **`dynare/forecast/forecast_optcontrol.m`** — run with `matlab -sd dynare -batch "forecast_optcontrol"`; writes
-  `dynare/forecast/forecast_optcontrol.txt`.
+- **`archive/forecast/forecast_optcontrol.m`** — run with `matlab -sd archive -batch "forecast_optcontrol"`; writes
+  `archive/forecast/forecast_optcontrol.txt`.
 
 **Expectations regime (`CFG.regime`, replicates the FRB/US optimal-control convention).** FRB/US, FR-BDF (wp736)
 and ECB-BASE are one model family: PAC dynamics run under either VAR-based (limited-information) or model-consistent
@@ -348,7 +348,7 @@ credible **commitment** (agents' expectations are consistent with it). AUSPAC's 
 - `CFG.regime = 1` — full MCE (all five PV objects forward; the rational upper bracket).
 - `CFG.regime = 2` — **HYBRID** (financial forward, real VAR) — the FRB/US-faithful **default**.
 
-Sweep without editing the file: `matlab -sd dynare -batch "OC_REGIME=0; forecast_optcontrol"` (the `OC_REGIME` variable, if
+Sweep without editing the file: `matlab -sd archive -batch "OC_REGIME=0; forecast_optcontrol"` (the `OC_REGIME` variable, if
 set, overrides `CFG.regime`).
 
 **Method (finite-horizon linear-quadratic).** Reuses the same reduced form as `run_forecast` (Jacobian blocks from
@@ -392,6 +392,6 @@ not of the vintage.
 
 **Caveat — levels vs. deltas.** The optimal *path*, the loss ranking, and the mandate ordering are properties of the
 model dynamics and are vintage-independent. The baseline *levels* it is compared against come from whatever vintage
-is loaded in `dynare/estimation_data.mat`; a stale/extreme endpoint gap shows through as an extreme baseline (the
+is loaded in `archive/estimation_data.mat`; a stale/extreme endpoint gap shows through as an extreme baseline (the
 audit flags this). For realistic levels, refresh the vintage first (fetch pipeline or `build_from_manual`), exactly
 as for modes 1-2.

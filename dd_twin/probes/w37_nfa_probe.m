@@ -131,7 +131,7 @@ end
 P('(B) worst relative IRF dependence on a +10 pp NFA-gap start: %.2e\n', worstB);
 
 % ================================================================ (C) R35 ground, R0
-pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));   % monetary_irf.m:25's own source
+pintxt = fileread(fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));   % monetary_irf.m:25's own source
 tok = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 assert(~isempty(tok), 'w37_nfa_probe: shock convention not found in CURRENT_IRF_PINS.txt');
 shock_size = str2double(tok{1});

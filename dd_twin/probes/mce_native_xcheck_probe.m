@@ -139,7 +139,7 @@ allctrl = true; failId = ''; failVal = NaN;
 % may move -- hashes BEFORE any dynare()/build call touches anything (the pf_gn_wedge_probe idiom).
 watchFiles = {fullfile(dtwinDir,'model','consumption_joint_mce.mod'), ...
               fullfile(dtwinDir,'model','consumption_joint.mod'), ...
-              fullfile(repoRoot,'dynare','au_pac.mod')};
+              fullfile(repoRoot,'archive','au_pac.mod')};
 % C5 scope (orchestrator V2, 2026-09-06, BEFORE the first run): ASSERT only the block files this
 % probe reads or compiles -- dwelling.mod and whatever it @#includes -- and DISCLOSE the other
 % block .mod hashes (a concurrent LIVE build, row 4a-B3, edits wages.mod/.m during this run and
@@ -162,7 +162,7 @@ for i = 1:numel(watchFiles)
     assert(gs == 0, 'mce_native_xcheck_probe: could not hash %s', watchFiles{i});
     shaBefore{i} = strtrim(out);
 end
-frep('C5 (start) hashed %d ASSERTED files (consumption_joint[_mce].mod, dynare/au_pac.mod, dwelling.mod + %d includes) BEFORE any edit; %d other block .mod files DISCLOSED only\n\n', numel(watchFiles), numel(incs), numel(discloseFiles));
+frep('C5 (start) hashed %d ASSERTED files (consumption_joint[_mce].mod, archive/au_pac.mod, dwelling.mod + %d includes) BEFORE any edit; %d other block .mod files DISCLOSED only\n\n', numel(watchFiles), numel(incs), numel(discloseFiles));
 
 % ================================================================ E1 the scratch dwelling block
 frep('E1 SCRATCH DWELLING BLOCK -- one anchor edit, asserted to occur exactly once\n');

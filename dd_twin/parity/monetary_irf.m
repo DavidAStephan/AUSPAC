@@ -6,7 +6,7 @@
 % investment, prices and employment (register §1.-73 extends the last three).
 % Both sides of the comparison are READ, never
 % assumed: the certified peak and the shock convention come out of
-% dynare/pins/CURRENT_IRF_PINS.txt at run time (read-only; hardcoded baselines have
+% dd_twin/ported/CURRENT_IRF_PINS.txt at run time (read-only; hardcoded baselines have
 % silently decoupled from the model at least three times), and the twin side is
 % simulated from the compiled joint model.
 %
@@ -22,7 +22,7 @@
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'monetary_irf: CWD must be dd_twin/model');
 root   = fileparts(pwd);                                  % dd_twin/
 repo   = fileparts(root);                                 % repo root
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'parity', 'monetary_irf_report.txt');
 
 fid = fopen(report, 'w');
@@ -31,7 +31,7 @@ frep('dd-twin PARITY EXERCISE 1 — monetary IRF, EIGHT legs (twin-R0 vs certifi
 frep('  consumption | business investment | dwelling investment | prices | employment |\n');
 frep('  term structure | exchange rate | unemployment\n');
 frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
-frep('certified side READ from dynare/pins/CURRENT_IRF_PINS.txt (read-only, mtime %s)\n\n', ...
+frep('certified side READ from dd_twin/ported/CURRENT_IRF_PINS.txt (read-only, mtime %s)\n\n', ...
      char(datetime(dir(pinfile).datenum,'ConvertFrom','datenum','Format','yyyy-MM-dd HH:mm:ss')));
 
 allpass = true;
@@ -134,7 +134,7 @@ xcheck = max(abs([ss_lnC_peak - ll_lnC_peak, ss_lnIB_peak - ll_lnIB_peak, ...
 xcheck_ok = xcheck < 5e-4;
 
 frep('CERTIFIED ll R0, TWO independent artefacts, both READ:\n');
-frep('  (a) dynare/pins/CURRENT_IRF_PINS.txt — magnitudes\n');
+frep('  (a) dd_twin/ported/CURRENT_IRF_PINS.txt — magnitudes\n');
 frep('  (b) research/standard_shocks_2026-08-19/csv/eps_i.csv — full 200q paths, so PEAK\n');
 frep('      QUARTERS too. §1.-72 recorded the peak quarter as a REGISTRY GAP; it was not\n');
 frep('      missing, it was in the other certified artefact. The gap is closed.\n');

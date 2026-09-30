@@ -23,20 +23,20 @@ allctrl = true; failNote = '';
 mceFile = fullfile(root, 'model', 'consumption_joint_mce.mod');
 hybFile = fullfile(root, 'model', 'consumption_joint_hyb.mod');
 srcFile = fullfile(root, 'model', 'consumption_joint.mod');
-doneGuard = fullfile(root, '4c_H4.done');
+doneGuard = fullfile(root, 'ledger', '4c_H4.done');
 
 % ================================================================= C-R8 SCOPE at START
 [~, hS0] = system(sprintf('git -C %s hash-object dd_twin/model/consumption_joint.mod', repo));
 srcShaEntry = strtrim(hS0);
 [~, st0] = system(sprintf('git -C %s status --porcelain', repo));
 linesBefore = strsplit(st0, newline); linesBefore = linesBefore(~cellfun(@isempty, linesBefore));
-reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'dynare/','data/','documentation/'}, 7)), L));
+reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'archive/','data/','documentation/'}, 7)), L));
 txtRefMce = fileread(mceFile);
 txtRefHyb = ''; if isfile(hybFile), txtRefHyb = fileread(hybFile); end
 doneAbsent0 = ~isfile(doneGuard);
 frep('--- C-R8 SCOPE at START ---\n');
 frep('  hash-object consumption_joint.mod = %s\n', srcShaEntry);
-frep('  reachable-path status lines (dynare/ data/ documentation/): %d\n', numel(reachable(linesBefore)));
+frep('  reachable-path status lines (archive/ data/ documentation/): %d\n', numel(reachable(linesBefore)));
 frep('  dd_twin/4c_H4.done ABSENT at START: %d\n\n', doneAbsent0);
 
 % ================================================================= C-R9 Check Z at START
@@ -104,7 +104,7 @@ enames = M_.endo_names; xnames = M_.exo_names;
 TBIG = 600;                                   % run E is the longest rung
 [init, innov0, exon, last, bdesc] = twin_baseline(2*TBIG);
 ishk = find(strcmp(exon, 'res_AU_I_GAP'));
-pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tkS = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock = str2double(tkS{1});
 frep('BASELINE, READ from twin_baseline: res_carry=''%s'', res_window=%d, res_decay=%.3g, trend %s\n', ...

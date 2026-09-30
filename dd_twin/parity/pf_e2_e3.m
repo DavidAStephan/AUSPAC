@@ -43,13 +43,13 @@ allpass = true; void = false;
 T = 200; W40 = 1:40; W60 = 1:60; W12 = 1:12;   % W12: R85 (register §1.-567), E2a's inflation sign is read over the impact phase
 
 % lambda_ibar READ from the compiled production object, never typed
-mo = jsondecode(fileread(fullfile(repo, 'dynare', 'aux', 'model_object.json')));
+mo = jsondecode(fileread(fullfile(repo, 'dd_twin', 'ported', 'model_object.json')));
 pnames = {mo.param.name};
 lam = mo.param(strcmp(pnames, 'lambda_ibar')).value;
-frep('TR decay: lambda_ibar = %.4f (READ from dynare/aux/model_object.json)\n', lam);
+frep('TR decay: lambda_ibar = %.4f (READ from dd_twin/ported/model_object.json)\n', lam);
 
 % production's own E2 TR shares, READ from its report as comparators (never typed)
-e2txt = fileread(fullfile(repo, 'dynare', 'pf', 'pf_e2_report.txt'));
+e2txt = fileread(fullfile(repo, 'archive', 'pf', 'pf_e2_report.txt'));
 prodshare = struct();
 for rg = [0 2 1]
     % ⚠ the lookahead must anchor to LINE STARTS: the table's own column header
@@ -60,7 +60,7 @@ for rg = [0 2 1]
     prodshare.(sprintf('r%d', rg)) = str2double(v{1});
 end
 frep('Comparators (WARNINGS): FR-BDF TR leg ~ half of peak GDP/inflation; production GDP\n');
-frep('TR shares R0 %.2f / R2 %.2f / R1 %.2f (READ from dynare/pf/pf_e2_report.txt)\n\n', ...
+frep('TR shares R0 %.2f / R2 %.2f / R1 %.2f (READ from archive/pf/pf_e2_report.txt)\n\n', ...
      prodshare.r0, prodshare.r2, prodshare.r1);
 
 % the forced-rate deviation target: +shock held Q1-16, then decay at lambda_ibar

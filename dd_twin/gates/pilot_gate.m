@@ -255,7 +255,7 @@ else
 
     bijective = (d2.nmatched == d2.nfrozen);
     ok5 = bijective && (d2.worst_reconciliation < 1e-12);
-    frep('\nWALL 5 ll component vs the frozen h_pac_c_* literals in dynare/au_pac.mod:\n');
+    frep('\nWALL 5 ll component vs the frozen h_pac_c_* literals in archive/au_pac.mod:\n');
     frep('       matched %d of %d frozen literals (bijection required) : %s\n', ...
          d2.nmatched, d2.nfrozen, string(bijective));
     frep('       worst |diff| = %.3e on %s (wall 1e-12, a BIT-LEVEL claim)\n', ...
@@ -551,7 +551,7 @@ if ~ok10 || ~(ctrl10 > 1e-12), allpass = false; end
 % What this wall does NOT establish, stated: it checks that the two copies agree, not
 % that either reproduces production's construction. That is CHECK A in
 % blocks/imports.m, which compares the reconstruction against the compiled ll model's
-% own w_iad_ne_* in dynare/aux/model_object.json and asserts at 1e-14.
+% own w_iad_ne_* in dd_twin/ported/model_object.json and asserts at 1e-14.
 frep('        STATED LIMIT: this proves the two copies AGREE, not that either is\n');
 frep('        production''s construction. That is CHECK A in blocks/imports.m, which\n');
 frep('        reconciles the reconstruction against the compiled ll model''s own\n');
@@ -562,7 +562,7 @@ frep('        w_iad_ne_* at 1e-14 and would fail on a wrong mu_iad_* or w_*.\n')
 % AU_PI_GAP are each built twice — once in data/build_dbase.m to make the series the
 % Taylor rule is estimated on, once in blocks/policy.mod as compiled equations so they
 % can be endogenous in the joint model. The bridge reads production's five anchor
-% constants out of dynare/aux/model_object.json; the .mod carries its own copies. If
+% constants out of dd_twin/ported/model_object.json; the .mod carries its own copies. If
 % those ever diverge, or if the bridge's recursion and the compiled law stop being the
 % same recursion, these residuals stop inverting to zero.
 %

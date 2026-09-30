@@ -57,7 +57,7 @@ eps_sd  = R1.sd;
 
 % --- (2) alpha_DSR re-run (identical native regression to estimate_credit_dsr.m;
 %     dln_c PERCENT class, DSR pp => coefficient is percent-per-pp) ---
-E = load(fullfile(root, 'dynare', 'estimation_data.mat')); dln_c = E.dln_c(:);
+E = load(fullfile(root, 'archive', 'estimation_data.mat')); dln_c = E.dln_c(:);
 i0 = find(ds == "1994Q3", 1); i1 = find(ds == "2024Q4", 1);
 dg = [NaN; diff(g)];
 dgwin = dg(i0:i1);

@@ -13,7 +13,7 @@
 % that vintage's output and a re-run would create a third artefact able to disagree with
 % both the CSVs and the pin file.
 %
-% THE ANCHOR IS VERIFIED RATHER THAN ASSUMED (driver §2): `git hash-object dynare/au_pac.mod`
+% THE ANCHOR IS VERIFIED RATHER THAN ASSUMED (driver §2): `git hash-object archive/au_pac.mod`
 % must still equal 81152876c356c591092d579de017fe671ace2b20. If it does not, the CSVs are
 % stale and THAT is the finding — the assertion below is the whole point, not a formality.
 %
@@ -30,7 +30,7 @@ assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'shock_battery: CWD must 
 root    = fileparts(pwd);                                  % dd_twin/
 repo    = fileparts(root);                                 % repo root
 csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'parity', 'shock_battery_report.txt');
 
 assert(isfolder(csvdir), 'shock_battery: certified CSV battery not found at %s', csvdir);
@@ -46,11 +46,11 @@ frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 % ⚠ git hash-object, NOT shasum -a 1: it prefixes "blob <len>\0" and a reader who recomputes
 % the wrong way reads a mismatch as corruption (PORT_COMPLETE.md §5).
 ANCHOR = '81152876c356c591092d579de017fe671ace2b20';
-[st, out] = system(sprintf('cd %s && git hash-object dynare/au_pac.mod', repo));
+[st, out] = system(sprintf('cd %s && git hash-object archive/au_pac.mod', repo));
 livehash = strtrim(out);
 anchor_ok = (st == 0) && strcmp(livehash, ANCHOR);
 frep('\nCERTIFIED ANCHOR (driver §2 — verify the anchor, do NOT re-run production):\n');
-frep('  git hash-object dynare/au_pac.mod = %s\n', livehash);
+frep('  git hash-object archive/au_pac.mod = %s\n', livehash);
 frep('  archived reference vintage        = %s\n', ANCHOR);
 frep('  ANCHOR HOLDS : %s   %s\n', string(anchor_ok), ...
      "(if false: the CSVs are stale and THAT is the finding — not a formality)");
@@ -447,7 +447,7 @@ for k = 1:numel(S)
     end
 
     % ---- the certified cross-check, where a second artefact carries the quantity ------
-    frep('\n  CERTIFIED CROSS-CHECK — the CSV against dynare/pins/CURRENT_IRF_PINS.txt.\n');
+    frep('\n  CERTIFIED CROSS-CHECK — the CSV against dd_twin/ported/CURRENT_IRF_PINS.txt.\n');
     frep('    Driver §2: two independently generated certified artefacts must agree, and if\n');
     frep('    they ever stop that is itself a finding.\n');
     xc = crosscheck(sh.cert, C, r0txt, suptxt{1}, ixr);
@@ -478,7 +478,7 @@ frep('  the twin''s ONLY foreign driver of any kind: AU_YHAT_US, entering export
 frep('  short-run leg at au_x_us. There is no foreign INTEREST RATE anywhere in the twin.\n');
 frep('\n  ⭑ RETROSPECTIVE NEGATIVE CONTROL — a detector reading 0 proves nothing unless it can\n');
 frep('    be seen reading NON-zero. The control is not written for the purpose: it is\n');
-frep('    PRODUCTION''S OWN hand-written dynare/au_pac.mod, which carries ibar_us and i_us.\n');
+frep('    PRODUCTION''S OWN hand-written archive/au_pac.mod, which carries ibar_us and i_us.\n');
 frep('    same pattern, same code path, over au_pac.mod''s declarations : %d match(es)\n', wr.ctrl);
 frep('    CONTROL FIRES : %s   (if false, the 0/0 above is the detector failing silently —\n', string(wr.ctrl_fires));
 frep('    the §1.-56 "a control that does not visibly FAIL proves nothing" failure mode)\n');
@@ -685,7 +685,7 @@ wr.endo = numel(regexp(en{1}, pat, 'match'));
 fx = regexp(t, 'name=''AU_S_GAP''\]\s*\n([^\n]*)', 'tokens', 'once');
 wr.fx = ''; if ~isempty(fx), wr.fx = strtrim(fx{1}); end
 % the retrospective control, on production's own hand-written .mod
-pt = fileread(fullfile(fileparts(root), 'dynare', 'au_pac.mod'));
+pt = fileread(fullfile(fileparts(root), 'archive', 'au_pac.mod'));
 pex = regexp(pt, 'varexo(.*?);', 'tokens', 'once'); if isempty(pex), pex = {''}; end
 pen = regexp(pt, '\nvar\s(.*?);',  'tokens', 'once'); if isempty(pen), pen = {''}; end
 wr.ctrl = numel(regexp(pex{1}, pat, 'match')) + numel(regexp(pen{1}, pat, 'match'));

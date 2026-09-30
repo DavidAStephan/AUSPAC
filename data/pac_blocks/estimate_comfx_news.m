@@ -21,7 +21,7 @@
 % Sub-samples (all three, reported): full; 1993Q2+ (inflation-targeting, the decisive window per
 % the theta_cost precedent); ex-COVID (drop 2020Q1-2020Q4).
 %
-% Run: matlab -sd dynare -batch "run('/Users/davidstephan/Documents/AUSPAC/data/pac_blocks/estimate_comfx_news.m')"
+% Run: matlab -sd archive -batch "run('/Users/davidstephan/Documents/AUSPAC/data/pac_blocks/estimate_comfx_news.m')"
 
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..', '..');
 absdir = fullfile(projectdir, 'data', 'abs_rba');

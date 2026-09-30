@@ -30,11 +30,11 @@ frep('was ''full'' and the choice was flagged; §1.-83 then RULED (principal-del
 frep('default is ''terminal''. This probe stays the sensitivity record for that ruling.\n\n');
 
 % ---------------------------------------------------- production's own, READ not typed
-PJ  = jsondecode(fileread(fullfile(fileparts(root), 'dynare', 'aux', 'model_object.json')));
+PJ  = jsondecode(fileread(fullfile(fileparts(root), 'dd_twin', 'ported', 'model_object.json')));
 pv_ = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 g_y_p = pv_('g_y'); g_pop_p = pv_('g_pop');
 iLam  = find(strcmp({PJ.param.name}, 'g_lambdaN'), 1);
-frep('COMPARATORS (production, read from dynare/aux/model_object.json; WARNINGS never walls):\n');
+frep('COMPARATORS (production, read from dd_twin/ported/model_object.json; WARNINGS never walls):\n');
 frep('  g_y      = %.4f %%/q   (IMPOSED as g_prod + g_pop)\n', g_y_p);
 frep('  g_prod   = %.4f %%/q   (implied: g_y - g_pop)\n', g_y_p - g_pop_p);
 if isempty(iLam)

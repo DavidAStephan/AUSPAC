@@ -79,17 +79,17 @@ shaOf = @(rel) strtrim(evalcSys(sprintf('git -C %s hash-object %s', repo, rel)))
 srcShaEntry = shaOf('dd_twin/model/consumption_joint.mod');
 mceShaEntry = shaOf('dd_twin/model/consumption_joint_mce.mod');
 hybShaEntry = shaOf('dd_twin/model/consumption_joint_hyb.mod');
-[~, dynstat0] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
+[~, dynstat0] = system(sprintf('cd %s && git --no-pager status --porcelain -- archive', repo));
 [~, legdiff0] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
     'dd_twin/parity/equivalence_legs.csv dd_twin/parity/biphasic_legs.csv'], repo));
 [~, pinstat0] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
-    'dynare/pins/CURRENT_IRF_PINS.txt dd_twin/aux/fx_phase_pin.txt dd_twin/aux/fx_q1_pos_pin.txt ' ...
+    'dd_twin/ported/CURRENT_IRF_PINS.txt dd_twin/aux/fx_phase_pin.txt dd_twin/aux/fx_q1_pos_pin.txt ' ...
     'dd_twin/aux/equivalence_pin.txt'], repo));
 frep('--- P3 ENTRY SNAPSHOT ---\n');
 frep('  consumption_joint.mod      = %s (expect 737d70bf9331...) : %d\n', srcShaEntry, startsWith(srcShaEntry, '737d70bf9331'));
 frep('  consumption_joint_mce.mod  = %s\n', mceShaEntry);
 frep('  consumption_joint_hyb.mod  = %s\n', hybShaEntry);
-frep('  dynare/ clean : %d ; legs csv clean : %d ; pin files clean : %d\n\n', ...
+frep('  archive/ clean : %d ; legs csv clean : %d ; pin files clean : %d\n\n', ...
      isempty(strtrim(dynstat0)), isempty(strtrim(legdiff0)), isempty(strtrim(pinstat0)));
 
 % =========================================== THE BACKWARD MODEL + EPS_C IMPULSE (ONCE)
@@ -153,7 +153,7 @@ frep('MAP-BASELINE, READ from twin_baseline(2*Tmax=%d): res_carry ''%s'' / windo
 frep('   trend %s, eff_regime %s, rest_g %s\n\n', string(bdesc.trend), bdesc.eff_regime, bdesc.rest_g);
 ishk_i = find(strcmp(exon, 'res_AU_I_GAP'));
 assert(~isempty(ishk_i), 'epsc_path_regime_probe: res_AU_I_GAP not an exogenous of the backward model');
-pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
+pintxt = fileread(fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt'));
 tkS = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 assert(~isempty(tkS), 'epsc_path_regime_probe: eps_i shock size did not parse from the pin file');
 eps_i_shock = str2double(tkS{1});
@@ -329,11 +329,11 @@ frep('  every precedent in this file family uses after a dynare() compile.\n\n')
 srcShaExit = shaOf('dd_twin/model/consumption_joint.mod');
 mceShaExit = shaOf('dd_twin/model/consumption_joint_mce.mod');
 hybShaExit = shaOf('dd_twin/model/consumption_joint_hyb.mod');
-[~, dynstat1] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
+[~, dynstat1] = system(sprintf('cd %s && git --no-pager status --porcelain -- archive', repo));
 [~, legdiff1] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
     'dd_twin/parity/equivalence_legs.csv dd_twin/parity/biphasic_legs.csv'], repo));
 [~, pinstat1] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
-    'dynare/pins/CURRENT_IRF_PINS.txt dd_twin/aux/fx_phase_pin.txt dd_twin/aux/fx_q1_pos_pin.txt ' ...
+    'dd_twin/ported/CURRENT_IRF_PINS.txt dd_twin/aux/fx_phase_pin.txt dd_twin/aux/fx_q1_pos_pin.txt ' ...
     'dd_twin/aux/equivalence_pin.txt'], repo));
 p3_srcok = strcmp(srcShaEntry, srcShaExit) && startsWith(srcShaExit, '737d70bf9331');
 p3_mceok = strcmp(mceShaEntry, mceShaExit);
@@ -345,7 +345,7 @@ frep('  consumption_joint.mod      entry=%s exit=%s (== , 737d70bf9331 prefix) :
      srcShaEntry(1:12), srcShaExit(1:12), p3_srcok);
 frep('  consumption_joint_mce.mod  entry=%s exit=%s (==) : %d\n', mceShaEntry(1:12), mceShaExit(1:12), p3_mceok);
 frep('  consumption_joint_hyb.mod  entry=%s exit=%s (==) : %d\n', hybShaEntry(1:12), hybShaExit(1:12), p3_hybok);
-frep('  dynare/ clean : %d ; legs csv clean (nothing scored) : %d ; pin files clean (no pin row written) : %d\n', ...
+frep('  archive/ clean : %d ; legs csv clean (nothing scored) : %d ; pin files clean (no pin row written) : %d\n', ...
      isempty(strtrim(dynstat1)), isempty(strtrim(legdiff1)), isempty(strtrim(pinstat1)));
 frep('  P3 : %d\n\n', p3_pass);
 if ~p3_pass, allpass = false; end

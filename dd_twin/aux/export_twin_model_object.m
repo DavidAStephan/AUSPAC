@@ -1,11 +1,11 @@
-% export_twin_model_object.m — the twin's analogue of dynare/paper/export_model_object.m.
+% export_twin_model_object.m — the twin's analogue of archive/paper/export_model_object.m.
 %
 % RUN FROM REPO ROOT: matlab -batch "addpath('dd_twin/aux'); export_twin_model_object"
 %
 % WHY THIS EXISTS (register §1.-123; scoping §6 tail, driver §4 item 3). The cutover requires
 % "re-pointing the consumer-side python checks (appendix bijections, zero-loaded ratchet,
 % target-convention ratchet, Check N's collapsed question) at the twin's model object". Those
-% checks all read dynare/aux/model_object.json. THE TWIN HAS NO SUCH OBJECT, so the re-point
+% checks all read dd_twin/ported/model_object.json. THE TWIN HAS NO SUCH OBJECT, so the re-point
 % is not blocked on a decision — it is blocked on an artefact that does not exist. This builds
 % it, to production's OWN schema, so the re-point becomes an edit rather than a project.
 %

@@ -22,7 +22,7 @@ if isfolder(sprintf('%s/business_inv', pwd())), rmdir('business_inv', 's'); end
 dynare('business_inv', 'nopreprocessoroutput', 'notime')
 
 % ---- P62 (R3): production values READ from model_object.json (never typed) ------------
-PJ    = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile('..', '..', 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 set_param_value('au_ib_nm_pac_L2', pprod('b2_ib'));
 set_param_value('au_binv_kacc',    pprod('lambda_kacc'));
@@ -53,7 +53,7 @@ assert(abs(pval('rho_ib_aux_w') + (1 - pval('rho_ib_aux_w')) - 1) < 1e-12 && ...
 assert(pval('au_binv_hat_w') == 1, 'var_ib: the ll component weight must be exactly 1');
 
 % ⚠ A SATELLITE-VS-LIVE DISCREPANCY, RECORDED, NOT ACTED ON (Check N S1's class, and
-% dynare/ is READ-ONLY so it is production's to adjudicate): the companion carries
+% archive/ is READ-ONLY so it is production's to adjudicate): the companion carries
 % sigma_nm = 0.545 while the compiled model carries 0.5366 -- a 1.6 % difference, far inside
 % Check B's 2x band, so it changes no verdict. The twin uses the COMPILED value above, because
 % the compiled model is this project's authority on model state. Recorded here so a future
@@ -300,7 +300,7 @@ fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
 fprintf(fid, 'form: Design II BECAUSE production''s sigma_nm = 0.5366 is LIVE — the target\n');
 fprintf(fid, 'carries real gap content, unlike mining (sigma_ibm = 0). §1.-72 per-block ruling.\n\n');
-fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P62 under R3) ====\n');
+fprintf(fid, '=== PORTED (READ from dd_twin/ported/model_object.json — never typed; rule P62 under R3) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_ib\n', 'au_ecm_pac_binv', pval('au_ecm_pac_binv'));
 fprintf(fid, '  %-24s = %+.10f   <- b1_ib\n', 'au_ib_nm_pac_L1', pval('au_ib_nm_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- b2_ib on AU_DLN_IB1(-1) (declared lag state)\n', 'au_ib_nm_pac_L2', pval('au_ib_nm_pac_L2'));
@@ -416,7 +416,7 @@ fprintf(fid, 'loop is broken". The equation at :2147 keys off the CAPITAL-INCLUS
 fprintf(fid, '(dln_y_star_nm carries alpha_nm*dln_k_nm, :2425) and the loop closes through\n');
 fprintf(fid, 'dln_k_nm <- dln_k <- dln_ib. The compiled model is authoritative for model state\n');
 fprintf(fid, 'and prose never is, so the twin follows the equation. FLAGGED for the principal\n');
-fprintf(fid, 'in register §1.-77 as a PRODUCTION READING; nothing in dynare/ was touched.\n');
+fprintf(fid, 'in register §1.-77 as a PRODUCTION READING; nothing in archive/ was touched.\n');
 fprintf(fid, 'The consequence is arithmetic: long-run desired capital solves\n');
 fprintf(fid, 'k = leff - sigma_nm*rKB/(1-alpha_nm), so the USER-COST elasticity is\n');
 fprintf(fid, '0.5366/0.65 = 0.8255 rather than sigma_nm = 0.5366 — a 53.8%% amplification.\n');

@@ -27,7 +27,7 @@ projectdir = '/Users/davidstephan/Documents/AUSPAC';
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 
 %% Load data
-E = load(fullfile(projectdir, 'dynare', 'estimation_data.mat'));
+E = load(fullfile(projectdir, 'archive', 'estimation_data.mat'));
 L = load(fullfile(projectdir, 'data',   'l2_data_layer_v2.mat'));
 l2_time_integrity(L);   % refuse a scrambled/displaced L2 vintage (data/pac_helpers/l2_time_integrity.m; 2026-08-11)
 

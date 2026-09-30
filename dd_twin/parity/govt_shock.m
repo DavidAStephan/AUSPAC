@@ -28,7 +28,7 @@
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'govt_shock: CWD must be dd_twin/model');
 root    = fileparts(pwd);
 repo    = fileparts(root);
-pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'parity', 'govt_shock_report.txt');
 
 fid = fopen(report, 'w');

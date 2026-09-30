@@ -18,7 +18,7 @@ WHAT IT CHECKS, from research/lean/ROW_<id>.md's own declarations:
   S4  no LIVE pin ROW is edited. Pin files may gain comment lines (a disclosure); a changed or
       added non-comment row must be written BY A RUN, never by a build, so at pre-battery time
       the live rows must be byte-identical to HEAD.
-  S5  dynare/ is clean -- it is READ-ONLY and a production defect is a ticket, never an edit.
+  S5  archive/ is clean -- it is READ-ONLY and a production defect is a ticket, never an edit.
 
 USAGE:  python3 dd_twin/aux/check_stage.py <row-id>      # e.g. 3.3b, rulings, 4b-M1
 EXIT:   0 all pass, 1 any fail. Prints one line per section.
@@ -134,7 +134,7 @@ def main():
         batt = []
         tagm = re.search(r'^Tag:\s*(\S+)', txt, re.M)
         tag = tagm.group(1).strip() if tagm else ''
-        if tag and os.path.exists(os.path.join(REPO, 'dd_twin', '%s.done' % tag)):
+        if tag and os.path.exists(os.path.join(REPO, 'dd_twin', 'ledger', '%s.done' % tag)):
             keep = []
             for p_ in extra:
                 if p_.startswith(BATTERY_OUTPUTS) and p_.endswith(BATTERY_SUFFIX):
@@ -142,7 +142,7 @@ def main():
                 else:
                     keep.append(p_)
             extra = keep
-            print('  + S1 battery %s ran (dd_twin/%s.done present): %d generated report(s)/artefact(s)'
+            print('  + S1 battery %s ran (dd_twin/ledger/%s.done present): %d generated report(s)/artefact(s)'
                   ' rewritten, allowed and counted' % (tag, tag, len(batt)))
         if extra:
             fails.append('S1: modified but NOT declared: %s' % ', '.join(extra))
@@ -457,12 +457,12 @@ def main():
     if not pins:
         print('  + S4 no pin file modified')
 
-    # ---- S5 dynare/ is read-only ------------------------------------------------
-    dyn = [p for p in mod if p.startswith('dynare/')]
+    # ---- S5 archive/ is read-only ------------------------------------------------
+    dyn = [p for p in mod if p.startswith('archive/')]
     if dyn:
-        fails.append('S5: dynare/ is READ-ONLY, modified: %s' % ', '.join(dyn))
+        fails.append('S5: archive/ is READ-ONLY, modified: %s' % ', '.join(dyn))
     else:
-        print('  + S5 dynare/ clean')
+        print('  + S5 archive/ clean')
 
     if fails:
         print('CHECK STAGE: FAIL (%d)' % len(fails))

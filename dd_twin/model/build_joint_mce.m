@@ -36,7 +36,7 @@ function info = build_joint_mce(opts)
 % no expectation at all — which would look like a working model and be a different one.
 %
 % ⚠ beta is READ from the compiled ll model (`beta_pac` in
-% dynare/aux/model_object.json), never typed.
+% dd_twin/ported/model_object.json), never typed.
 %
 % The `pe_*` equations are LEFT IN PLACE and become reporting-only: they still define
 % their variables, the inversion machinery still sees them, and nothing reads them.
@@ -125,13 +125,13 @@ else
 end
 assert(isfile(src), 'build_joint_mce: run build_joint first (%s missing)', src);
 
-PJ    = jsondecode(fileread(fullfile(root, '..', 'dynare', 'aux', 'model_object.json')));
+PJ    = jsondecode(fileread(fullfile(root, '..', 'dd_twin', 'ported', 'model_object.json')));
 beta  = PJ.param(find(strcmp({PJ.param.name}, 'beta_pac'), 1)).value;
 % ROW 9.2: production's forward-UIP constants, READ. beta_uip is compiled; rho_pv_anchor is assigned only under production's
 % forward macro branch and so is absent from the object -- read from its single assignment in au_pac.mod, asserted once.
 beta_uip = PJ.param(find(strcmp({PJ.param.name}, 'beta_uip'), 1)).value;
 assert(isscalar(beta_uip) && beta_uip > 0 && beta_uip < 1, 'build_joint_mce ROW 9.2: beta_uip not read from model_object.json');
-auptxt = fileread(fullfile(root, '..', 'dynare', 'au_pac.mod'));
+auptxt = fileread(fullfile(root, '..', 'archive', 'au_pac.mod'));
 tkr = regexp(auptxt, '(?m)^rho_pv_anchor\s*=\s*([0-9.eE+-]+)\s*;', 'tokens');
 assert(numel(tkr) == 1, 'build_joint_mce ROW 9.2: expected ONE rho_pv_anchor assignment in au_pac.mod, found %d', numel(tkr));
 rho_pv_anchor = str2double(tkr{1}{1});
@@ -293,7 +293,7 @@ if pac_on
     beta_w = PJ.param(find(strcmp({PJ.param.name}, 'beta_w'), 1)).value;
     assert(isscalar(beta_w) && beta_w > 0 && beta_w < 1, 'build_joint_mce ROW 10.2: beta_w not read');
     if ~exist('rho_pv_anchor', 'var')
-        tkr2 = regexp(fileread(fullfile(root, '..', 'dynare', 'au_pac.mod')), '(?m)^rho_pv_anchor\s*=\s*([0-9.eE+-]+)\s*;', 'tokens');
+        tkr2 = regexp(fileread(fullfile(root, '..', 'archive', 'au_pac.mod')), '(?m)^rho_pv_anchor\s*=\s*([0-9.eE+-]+)\s*;', 'tokens');
         assert(numel(tkr2) == 1, 'build_joint_mce ROW 10.2: expected ONE rho_pv_anchor assignment in au_pac.mod, found %d', numel(tkr2));
         rho_pv_anchor = str2double(tkr2{1}{1});
     end

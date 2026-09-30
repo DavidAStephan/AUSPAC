@@ -79,7 +79,7 @@ def main():
 
     # ---- P2 the same kind of change, WITH a token in the same commit
     open(os.path.join(aux, 'alpha_pin.txt'), 'w').write(HDR % 'MEASURED' + 'R0 | 5.000000e+00 | 2.0e-02\n')
-    open(os.path.join(repo, 'dd_twin', 'L99A.done'), 'w').write('== L99A TOKENS ==\n')
+    open(os.path.join(repo, 'dd_twin', 'ledger', 'L99A.done'), 'w').write('== L99A TOKENS ==\n')
     commit(repo, 'move a measured row, WITH the battery token')
     out = run(repo)
     p2 = out.count('alpha_pin.txt [MEASURED]') == 1     # only P1's commit, not this one

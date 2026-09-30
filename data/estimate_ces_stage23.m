@@ -15,7 +15,7 @@
 %               + |c_0 − log(μ/γ)|                                 (eq 41)
 %   Pick (α, γ, μ) minimising L1-norm.
 %
-% Outputs: dynare/stage23_ces_calibration.{txt,mat}
+% Outputs: archive/stage23_ces_calibration.{txt,mat}
 
 clear; clc;
 fprintf('=== Phase G Stages 2+3: CES calibration grid search ===\n\n');
@@ -23,12 +23,12 @@ fprintf('=== Phase G Stages 2+3: CES calibration grid search ===\n\n');
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
 
 %% Load Stage 1 result + supply data
-S1 = load(fullfile(projectdir, 'dynare', 'stage1_sigma_results.mat'));
+S1 = load(fullfile(projectdir, 'archive', 'stage1_sigma_results.mat'));
 sigma = S1.sigma_hat;
 a_0 = S1.a_0_hat;
 fprintf('Stage 1 inputs:\n  σ = %.4f (Bayesian regularised)\n  a_0 = %.4f\n\n', sigma, a_0);
 
-S = load(fullfile(projectdir, 'dynare', 'supply_data.mat'));
+S = load(fullfile(projectdir, 'archive', 'supply_data.mat'));
 nQ = S.nQ;
 dates = S.dates;
 
@@ -238,9 +238,9 @@ out.alphas = alphas;
 out.gammas = gammas;
 out.L1_grid = L1;
 
-save(fullfile(projectdir, 'dynare', 'stage23_ces_calibration.mat'), '-struct', 'out');
+save(fullfile(projectdir, 'archive', 'stage23_ces_calibration.mat'), '-struct', 'out');
 
-fid = fopen(fullfile(projectdir, 'dynare', 'stage23_ces_calibration.txt'), 'w');
+fid = fopen(fullfile(projectdir, 'archive', 'stage23_ces_calibration.txt'), 'w');
 fprintf(fid, 'Phase G Stages 2+3: CES calibration grid search\n');
 fprintf(fid, 'Generated %s\n\n', datestr(now));
 fprintf(fid, 'Inputs from Stage 1: σ = %.4f, a_0 = %.4f\n\n', sigma, a_0);
@@ -265,7 +265,7 @@ fprintf(fid, 'replications) is the same approach we used in Phases B/C/D when AU
 fprintf(fid, 'failed direct identification.\n');
 fclose(fid);
 
-fprintf('\nSaved: dynare/stage23_ces_calibration.{txt,mat}\n');
+fprintf('\nSaved: archive/stage23_ces_calibration.{txt,mat}\n');
 fprintf('=== Stages 2+3 done ===\n');
 
 %% --- Helper ---
