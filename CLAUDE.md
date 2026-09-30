@@ -24,6 +24,10 @@ material is collected in the last section of this file, "The frozen feature refe
 > - **Forecasting:** `dd_twin/FORECASTING_MODE.md` (R0, add-factored); **quarterly vintage update:** `dd_twin/QUARTERLY_UPDATE_PROCEDURE.md`.
 > - **Scenarios:** `zsh dd_twin/scenario/run_scenario.sh <spec.json>` in all three regimes (`"regime"` R0 / MCE / HY). The forward two
 >   condition announced, fully credible paths and publish deviations from their own no-shock path only, no levels (R9-P; §1.-697).
+> - **Optimal control:** the same shell with a spec carrying `"tool": "optcontrol"` (`dd_twin/scenario/optcontrol_run.m`, §1.-712): the
+>   frozen reference's `forecast_optcontrol.m` loss, ELB/u-floor QP and mandate panel on measured multipliers, in all three regimes
+>   (forward = commitment, deviations only), around the forecast or a scenario (`"scenario"` legs, §1.-713). Examples
+>   `dd_twin/scenario/specs/OC_EXAMPLE_*.json`; Check SCN S6.
 
 > **Correction note (2026-07-26):** every earlier version of this file described AUSPAC as an
 > R project and told subagents to recommend `nleqslv` / `rootSolve` / `bvartools` / `rstan`.
