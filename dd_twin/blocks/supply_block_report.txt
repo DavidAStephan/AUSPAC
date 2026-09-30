@@ -1,6 +1,6 @@
 dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-09-28 20:43:13
-estimation range: 1995Q1..2025Q4 (DERIVED)
+run stamp: 2026-09-30 10:53:14
+estimation range: 1995Q1..2026Q2 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
   AU_YSTAR_L  potential emp x cumulated trailing-mean productivity growth
@@ -42,7 +42,7 @@ imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
   au_ces_alpha             = +0.3500000000
   au_delta_k               = +0.0134000000
   au_delta_h               = +0.0071800000
-  au_ces_gamma_l           = -2.3754386269
+  au_ces_gamma_l           = -2.4005844688
   sigma_nm and alpha_nm are the pair au_pac.mod:2480 writes into ln_QN_nm;
   sigma_ces = 0.5178 is a DIFFERENT object (the aggregate labour-FOC estimate)
   and is a comparator only. gamma is pinned by the wp1044 §3.1.2 normalisation
@@ -52,7 +52,7 @@ imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
   CES identity re-derived on data before the model ran: max|diff| = 0.000e+00
 
 derived (ROW 11.27, the sector CES normalisation, from data/supply_calib.mat):
-  au_ces_kl0_nm            = -0.8537036218   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase
+  au_ces_kl0_nm            = -0.8569895495   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase
 
 estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.
   The reduced-form Okun this block used to estimate is RETIRED. It was the
@@ -93,8 +93,8 @@ ported labour constants (every one READ from model_object.json, asserted 1e-12):
 
 CONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:
   arm A  shipped history satisfies the identity : sd 0.000e+00  max 0.000e+00 pp
-  arm B  RETIRED history against the same identity: sd 0.3513  max 0.8711 pp
-  ratio sd(B)/sd(A) = 1.579e+307  — arm B fired : true
+  arm B  RETIRED history against the same identity: sd 0.3488  max 0.8691 pp
+  ratio sd(B)/sd(A) = 1.568e+307  — arm B fired : true
   ⭑ Had the history been left on the observed gap, res_AU_U_GAP would have
   absorbed that wedge and the identity would have been decoration.
 
@@ -141,29 +141,29 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   data-side CES re-derivation |resid| = 0.000e+00   (wall 1e-12)
 
   ESTIMATED (native to the twin, disclosed — deliberately NOT production's value):
-    AU_G_WORLD       = 1.2993924242   (varexo; history = twin sample mean of dlog(AU_WDR_L), %%/q)
-  ⛔ AU_G_WORLD's history = 1.299392 %/q is a DECLARED NORMALISATION (twin sample mean of
+    AU_G_WORLD       = 1.2728390977   (varexo; history = twin sample mean of dlog(AU_WDR_L), %%/q)
+  ⛔ AU_G_WORLD's history = 1.272839 %/q is a DECLARED NORMALISATION (twin sample mean of
      dlog(AU_WDR_L)), NOT production's ported g_world = 0.7500 %/q. Production defines
      ln_wdr_dd (:2470) as SS=0 and 0.75 does not deliver that on this series; using it
      put +0.1319 pp/q of pure drift into sector potential. P2 FAILED on that build.
   ⭑ S1 (PREREG_S1_WDR_SEAM.md): the rate is a SERIES so the projection can carry its
      own rate (twin_baseline wdr_dedrift_mode) without touching this history constant.
-  P2  mean growth  AU_QN_NM_L +0.7505 %/q  vs  AU_YSTAR_L +0.7291 %/q  (|gap| 0.0215 pp)
-  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.0038  min -0.0255  max +0.0434
+  P2  mean growth  AU_QN_NM_L +0.7525 %/q  vs  AU_YSTAR_L +0.7261 %/q  (|gap| 0.0265 pp)
+  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.0028  min -0.0252  max +0.0432
   ⛔ NOTHING READS AU_QN_NM_L YET. [superseded] NL7-F2 2026-09-27: AU_YHAT_NM_DEM (supply.mod) now reads it, M5 STEP B+C, 114/136 legs moved. It is built for M5 STEP B (yhat_nm_dem);
      the acceptance test is that EVERY existing IRF leg is unchanged (P4).
 
-ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 1.388e-17; arm L max|law_A-law_B|=6.209364e-03 (bar 1.469823e-04); K-ID 0.000e+00
-  au_ldsh_c                = +0.5129091797   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
-  au_ldsh_ibt              = +0.1481710908   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
-  au_ldsh_ih               = +0.0532864773   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
-  au_ldsh_gc               = +0.2299604778   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
-  au_ldsh_gi               = +0.0382009132   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
-  au_ldsh_x                = +0.2501379601   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
-  au_ldsh_m                = +0.2370090528   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
-  au_ldsh_ibm              = +0.0278415929   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 1.388e-17; arm L max|law_A-law_B|=6.850104e-03 (bar 1.469823e-04); K-ID 0.000e+00
+  au_ldsh_c                = +0.5131994493   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_ibt              = +0.1515369763   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_ih               = +0.0544504983   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_gc               = +0.2282929284   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_gi               = +0.0398764191   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_x                = +0.2479795157   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_m                = +0.2418833931   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_ibm              = +0.0282318814   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at the twin launch quarter (R114; ydom_launch_shares.m)
 
-ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 6.835e-16; arm L 2.180002e-01 (bar 1.090001e-01); launch seam S=-2.063663e-02 $bn = -2.973e-05 of GDP at 2025Q4
+ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 5.863e-16; arm L 2.057866e-01 (bar 1.090001e-01); launch seam S=-2.136348e-02 $bn = -3.054e-05 of GDP at 2026Q2
   au_od_rent               = +0.8115301169   DERIVED: dw_c/s_crent_val from data/io_bridge_coefficients.csv (ROW NL2-A3; C-A3-3a locks it to the identities value) -- printed AFTER it is set
 
 === M6 STAGE 7 STEP I: lfp_star_gap, dln_h_star ===
@@ -265,7 +265,7 @@ ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 6.835e-16; arm L 
   CONTROL E-C2  (sum s_div_* == 1 exactly: 1)                : PASS
   CONTROL E-C3  (phi_mcapex_dom == m_ib, so both dln_ib_m legs cancel)   : PASS
   CONTROL E-C4  (the demand bracket is in its TWO-LEG form, structurally) : PASS
-  CONTROL E-C5  (all three MOVE: std 4.2061e-03 2.3483e-03 1.1791e-02)      : PASS
+  CONTROL E-C5  (all three MOVE: std 4.1917e-03 2.3481e-03 1.1801e-02)      : PASS
   ⛔⛔ THE THREE DO NOT SUM TO ZERO, AND I CHECKED BECAUSE I EXPECTED THEM TO.
   sum(s_div_*) = 1 EXACTLY, so they would telescope to zero if sum_div o_div_z == m_z
   for every leg z. Measured: ib 0.000e+00 and g 5.551e-17 HOLD; c 9.568e-02 and
@@ -292,8 +292,8 @@ ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 6.835e-16; arm L 
   ALGEBRAIC (no own lag), so no seed and none of the Check-H head artefact the tilts
   needed the i0-1 seed for -- histories built by direct evaluation.
   CONTROL T9-C1 (sat_sum collapses to the TILT SUM, an identity of sum s_div == 1:
-                 max|diff| = 2.082e-17, wall 1e-12)                       : PASS
-  CONTROL T9-C2 (and it is NOT vacuously zero: std = 1.771071e-02, floor 1e-6) : PASS
+                 max|diff| = 1.388e-17, wall 1e-12)                       : PASS
+  CONTROL T9-C2 (and it is NOT vacuously zero: std = 1.769864e-02, floor 1e-6) : PASS
   CONTROL T9-C3 (the four rows internally consistent: 0.0e+00)             : PASS
   ⭐⭐ PRODUCTION CALLS yhat_sat_sum_rep AN "adding-up trap: == 0" AND IT IS NOT ZERO.
   T9-C1 shows why: sum(s_div_*) = 1 EXACTLY, so the definition collapses to the sum of
@@ -315,7 +315,7 @@ ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 6.835e-16; arm L 
   is blocked by a DEFERRED DESIGN DECISION, not by absence. The guard was not silenced.
   CONTROL T9B-C4  (AU_D_IAD_E satisfies its recursion at EVERY evaluable date
                    including the first -- the early seed, Check H's head class:
-                   0.0e+00; and it accumulates, range 2.0449e-01)                  : PASS
+                   0.0e+00; and it accumulates, range 2.0466e-01)                  : PASS
   ⛔ PORTED UNWIRED: nothing in the twin reads either, and that is the tranche's own
   falsifiable prediction (P1: zero legs move). Inertness never justifies refusing a
   port; it does oblige saying so.

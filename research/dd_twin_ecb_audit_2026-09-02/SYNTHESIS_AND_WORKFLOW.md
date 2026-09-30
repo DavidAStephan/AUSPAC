@@ -1373,3 +1373,14 @@ L166A, hand acts, Amendment 4). R146 ratifies DP5 and needs no row.
 ## ADDENDUM A52 (2026-09-29) — R147 (register §1.-693)
 The principal delegated the one open call of §1.-692; R147 reads C-Q1 after the recalibration for income-level concept rows. Ledger row:
 **DP2c** (R139 re-run under R147; if it lands, battery L167A and Amendment 5 follow in the same row).
+
+
+## ADDENDUM A53 (2026-09-29) — THE SCENARIO-FACING MODEL WEAKNESSES (register §1.-701; rulings R148–R151, the principal)
+`research/model_weaknesses_workflow_2026-09-29/WORKFLOW_MODEL_WEAKNESSES.md` (decisions in `DECISIONS_MW_2026-09-29.md`). Ledger rows,
+in order: **MW0.1** (setup), **MW0.2** (baseline read), **MW0.3** (rulings R148–R151), **MW1.1** (comparator summariser: trough, peak,
+lead lobe), **MW1.2** (nominal-rate-held comparator variants and re-run), **MW1.3** (overlays and README rewrite), **MW1.4** (register
+correction of §1.-699's cost-push line), **MW1.5** (DISCLOSURES additions and example reports), **MW1.6** (farm / dwelling / non-market
+GDP delivery re-measured, text only), **MW2.1** (user-cost Tier 0), **MW2.2** (consumption attribution), **MW2.3** (labour decomposition
+and IV audit), **MW3.1** (UC1 decision under R151), **MW3.2** (LB1 / CS1 rulings), **MW4.1** (UC1 build and mini), **MW4.2** (UC1 phase
+battery), **MW5.1** / **MW5.2** (LB1), **MW6.1** / **MW6.2** (CS1), **MW7.1** (record battery and comparator re-run), **MW7.2** (hand acts,
+DISCLOSURES, sweep), **MW7.3** (declaration amendment and register close-out).

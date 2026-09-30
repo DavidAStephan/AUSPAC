@@ -338,3 +338,9 @@ dd_twin/probes/lr_neutrality_report.before_*
 #     blob sha1 of every file of the FROZEN feature reference dynare/au_pac.mod. Untracked, the freeze would exist only on this
 #     machine. The FOURTH occurrence of the blanket *.txt trap at line 19 (Checks J, M and N before it). ---
 !dynare/aux/frozen_reference_pin.txt
+
+# --- the world-demand observable's raw cache (2026-09-29): data/refresh_wdr_raw.py rebuilds it from the OECD and BEA when FRED is
+#     unreachable, and data/wdr_observable_q.csv is built from it, so it is tracked for provenance (216 KB), as the 2026-08-08 cache
+#     under research/cross_model_comparison_2026-08-08/phase0/raw/ is. The blanket fred_*.csv rule at line 59 would otherwise drop it.
+!data/wdr_raw/
+!data/wdr_raw/*

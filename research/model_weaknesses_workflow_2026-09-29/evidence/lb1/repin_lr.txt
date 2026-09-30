@@ -1,0 +1,50 @@
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [09-30 11:42] dd_twin/probes/lr_neutrality_report.txt; pin present
+  horizon: report T=200
+  LR1  R0 PASS | MCE PASS | HY PASS
+  LR2  R0 PASS | MCE PASS | HY PASS
+  LR3  R0 9 FAIL | MCE 11 FAIL | HY 15 FAIL
+  LR4  R0 PASS | MCE PASS | HY 2 FAIL
+  993 wall row(s) scored; 37 failing (incl. unsolved arms / absent objects); 92 MOVING (R70 settled leg); 300 HDEP pass(es) disclosed
+  ⚖ N4.1 DISCLOSURE (no wall): world demand +1 % PERMANENT leaves at Q200 -- R0 Y-gap +0.002 / u-gap -0.004 pp / rate +0.009 | MCE Y-gap +0.005 / u-gap -0.005 pp / rate +0.010 | HY Y-gap +0.002 / u-gap -0.004 pp / rate +0.008
+  ⚖ LD1 DISCLOSURE (no wall): commodity-price trend +10 % PERMANENT leaves at Q200 -- R0 Y-gap +0.246 / u-gap -0.087 pp / rate +0.197 | MCE Y-gap +0.336 / u-gap -0.073 pp / rate +0.160 | HY Y-gap +0.235 / u-gap -0.083 pp / rate +0.179
+  ⚖ R75 CONVERGING (accepted and DISCLOSED, not failed): 74 row(s) -- R0 19 / MCE 24 / HY 31; |d200|/tol median 1.4, max 5.9 (LR3/eps_pibar_au/R0/AU_NFA_GDP: +0.8619 -> +0.6109 -> +0.2950)
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/HY/AU_NFA_GDP: dev@Q100 -0.0325, dev@Q160 +0.0490, dev@T +0.0504 vs tol 0.0500 (1.01x) -- dev@T +0.0504 vs required +0.0000 (tol 0.0500)
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/HY/AU_X: dev@Q100 +0.0143, dev@Q160 +0.0087, dev@T -0.0014 vs tol 0.0100 (0.14x) -- MOVING: |dev@T - dev@T-40| = 0.0101 > tol 0.0100 (dev@T-40 +0.0087) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_pibar_au/HY/AU_YER: dev@Q100 +0.0720, dev@Q160 -0.0142, dev@T -0.0105 vs tol 0.0100 (1.05x) -- dev@T -0.0105 vs required +0.0000 (tol 0.0100) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_pibar_au/MCE/AU_HH_COR: dev@Q100 +0.0542, dev@Q160 -0.0179, dev@T -0.0103 vs tol 0.0100 (1.03x) -- dev@T -0.0103 vs required +0.0000 (tol 0.0100) HDEP
+  o OPEN-KNOWN LR3/eps_g/HY/RER -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T +0.0046, pinned +0.0045)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_NFA_GDP -> Phase N2 (dev@T +0.1427, pinned +0.1421)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_X -> Phase N2 (dev@T -0.0040, pinned -0.0040)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_NFA_GDP -> Phase N2 (dev@T +0.1782, pinned +0.1776)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_X -> Phase N2 (dev@T -0.0052, pinned -0.0052)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_G -> Phase N2 (R83, register §1.-567) (dev@T -0.0106, pinned -0.0096)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_HH_COR -> Phase N2 (R83, register §1.-567) (dev@T -0.0193, pinned -0.0184)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_IG -> Phase N2 (R83, register §1.-567) (dev@T -0.0173, pinned -0.0167)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_K -> Phase N2 (R83, register §1.-567) (dev@T -0.0491, pinned -0.0473)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_KB_NM -> Phase N2 (R83, register §1.-567) (dev@T -0.1001, pinned -0.0967)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_Q_NMK_L -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0143, pinned -0.0134)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_X -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T +0.0020, pinned +0.0018)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_YSTAR_L -> Phase N2 (R83, register §1.-567) (dev@T -0.0169, pinned -0.0163)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/K_over_YSTAR -> Phase N2 (R83, register §1.-567) (dev@T -0.0323, pinned -0.0311)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_G -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0130, pinned -0.0124)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_IG -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0145, pinned -0.0142)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_K -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0405, pinned -0.0400)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_KB_NM -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0819, pinned -0.0805)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_Q_NMK_L -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0123, pinned -0.0119)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_X -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T +0.0019, pinned +0.0018)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_YSTAR_L -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0140, pinned -0.0138)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/K_over_YSTAR -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0265, pinned -0.0262)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_G -> Phase N2 (R83, register §1.-567) (dev@T -0.0171, pinned -0.0170)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_HH_COR -> Phase N2 (R83, register §1.-567) (dev@T -0.0203, pinned -0.0200)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_IG -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0165, pinned -0.0164)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_K -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0459, pinned -0.0457)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_KB_NM -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0940, pinned -0.0937)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_Q_NMK_L -> Phase N2 (R83, register §1.-567) (dev@T -0.0190, pinned -0.0188)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_YER -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0124, pinned -0.0123)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_YSTAR_L -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0158, pinned -0.0157)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/K_over_YSTAR -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0302, pinned -0.0300)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_K -> Phase N3 (R143 slow capital mode, register §1.-687) (dev@T +0.0713, pinned +0.0701)
+  o OPEN-KNOWN LR4/eps_pibar_perm/HY/AU_KB_NM -> Phase N3 (R143 slow capital mode, register §1.-687) (dev@T +0.1440, pinned +0.1418)
+  D0: OPEN -- 37 standing failure(s), each with its owner; no new failure (4 R96 family row(s) disclosed above)
+RE-PINNED /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/lr_pin.txt (37 open, 993 rows)

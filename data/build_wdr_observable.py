@@ -38,7 +38,10 @@ from collections import defaultdict
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RAW = os.path.join(HERE, "raw")
+REPO = os.path.dirname(HERE)
+# 2026-09-29: the raw cache directory is settable (WDR_RAW); refresh it from the original publishers with data/refresh_wdr_raw.py
+# when FRED is unreachable. Default kept as before.
+RAW = os.environ.get("WDR_RAW") or os.path.join(HERE, "raw")
 os.makedirs(RAW, exist_ok=True)
 
 # ----------------------------------------------------------------------------
@@ -224,7 +227,9 @@ def main():
     dlogs = {p: leg_dlog(p) for p in LEGS}
     shares, raw_vals = annual_shares()
 
-    t0, t1 = qidx(1991, 1), qidx(2026, 1)
+    # 2026-09-29: the end is the last quarter EVERY leg covers (was hard-coded 2026Q1), so a new vintage needs no edit here.
+    t0 = qidx(1991, 1)
+    t1 = min(max(d) for d in dlogs.values())
     recs = []
     for t in range(t0, t1 + 1):
         avail = [p for p in LEGS if t in dlogs[p] and weight_at(shares, p, t)]
@@ -268,8 +273,40 @@ def main():
             f"{shares.get((p, y), float('nan')) * 100:6.1f}" for p in LEGS)
         print(line)
 
-    # ---- comparison vs the yhat_us proxy (US GDP HP-gap) ----
-    repo = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
+    if "--write-observable" in sys.argv:
+        write_observable(recs)
+    # ---- comparison vs the yhat_us proxy (US GDP HP-gap) ---- (a diagnostic; 2026-09-29: its path now resolves inside the repo,
+    #      and it cannot abort the build)
+    try:
+        compare_us(recs, lev)
+    except Exception as exc:  # noqa: BLE001
+        print("comparison vs US GDP skipped:", exc)
+    print("\nwrote wdr_series.csv (%d quarters, %s-%s)" % (len(recs), recs[0]["q"], recs[-1]["q"]))
+
+
+def write_observable(recs):
+    """Rewrite data/wdr_observable_q.csv's DATA rows from this build, keeping its '#' provenance header and replacing only the
+    'Moments' line (recomputed) and a 'Vintage' line (added once)."""
+    path = os.path.join(REPO, "data", "wdr_observable_q.csv")
+    head = [l for l in open(path).read().splitlines() if l.startswith("#")]
+    cols = (["q", "dln_wdr_obs", "ln_wdr_obs_x100", "coverage_nlegs", "covered_weight"] +
+            [f"w_{p}" for p in LEGS] + [f"dlog_{p}" for p in LEGS])
+    use = [r for r in recs if r["_t"] >= qidx(1994, 2)]
+    x = np.array([r["dln_wdr_obs"] for r in use]) * 100.0
+    mom = ("# Moments %s-%s (n=%d): mean dln %.3f%%/q, std %.3f%%/q, AR(1)=%.3f." %
+           (use[0]["q"], use[-1]["q"], len(x), x.mean(), x.std(), np.corrcoef(x[1:], x[:-1])[0, 1]))
+    head = [mom if l.startswith("# Moments") else l for l in head if not l.startswith("# Vintage")]
+    head.append("# Vintage %s: legs rebuilt from the original publishers by data/refresh_wdr_raw.py (OECD QNA/IMTS, BEA A021RX), "
+                "FRED being unreachable; raw cache %s." % (recs[-1]["q"], os.path.relpath(RAW, REPO)))
+    with open(path, "w", newline="") as f:
+        f.write("\n".join(head) + "\n")
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader(); w.writerows(recs)
+    print("wrote data/wdr_observable_q.csv (%d quarters, %s-%s)" % (len(recs), recs[0]["q"], recs[-1]["q"]))
+
+
+def compare_us(recs, lev):
+    repo = REPO
     gd = {}
     with open(os.path.join(repo, "data", "abs_rba", "fred_gdpc1.csv")) as f:
         for line in list(f)[1:]:
@@ -304,8 +341,6 @@ def main():
     with open(os.path.join(HERE, "wdr_compare.txt"), "w") as f:
         f.write(txt + "\n")
 
-    print("\nwrote wdr_series.csv (%d quarters, %s-%s)" %
-          (len(recs), recs[0]["q"], recs[-1]["q"]))
 
 
 if __name__ == "__main__":

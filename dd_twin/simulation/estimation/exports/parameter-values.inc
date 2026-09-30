@@ -1,7 +1,7 @@
 au_ecm_pac_x = 0.3749;
-au_ecm_xres = 1.175589479920738;
-au_exp_tar_const = -5.991407369918961;
-au_g_x = 0.5526175089122511;
+au_ecm_xres = 1.191061999752239;
+au_exp_tar_const = -6.024273425075382;
+au_g_x = 0.5536810775594332;
 au_mn_xres_c = 0.735062;
 au_mnio_c = 0.010275;
 au_mnio_gc = 0.00617;
@@ -25,4 +25,4 @@ au_xdd_x = 0.0149255;
 au_xnr_gamma = 0.8112149223893667;
 au_xnr_leff = 1;
 au_xnr_wdr = 1;
-au_xres_a = 0.9552118087339257;
+au_xres_a = 0.9838071450637426;

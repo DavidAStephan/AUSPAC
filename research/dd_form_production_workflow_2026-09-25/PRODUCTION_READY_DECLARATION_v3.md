@@ -301,3 +301,62 @@ own no-shock path only**, with no levels and no bands (R9-P). The record stays *
 **Standing limits added:** no sequence of unannounced surprises in the forward regimes; no forward levels or bands; the MCE and HY
 no-shock paths use different calibration pairs (DISCLOSURES.txt line 9). A full re-point of the prose to the dd model as the default
 authority waits on rewriting the paper's ll-era sections.
+
+---
+
+## ✅ AMENDMENT 6 — 2026-09-29: THE JUNE-QUARTER 2026 DATA VINTAGE; THE RECORD IS L167A (register §1.-700)
+
+<!-- model-sha1: a06d580c567d9ff00ea3f99cecd8254848ac59f2 | battery of record: L167A (full fast tier, NO KILL) | data to 2026Q2 | written 2026-09-29 -->
+
+**Verdict.** Amendment 5's verdict stands on new data: the dd-form model is deployment-ready for scenario work in all three regimes, now
+launched from **2026Q2**. The quarterly update procedure ran end to end: raw tables refreshed and checked, every block re-estimated,
+recalibrated, the projection walls passed, and the fast battery **L167A returned NO KILL**.
+
+| line | outcome |
+|---|---|
+| Estimation decisions (R89) | unchanged; the import EC speed stays ported (t 1.87 against 1.96) |
+| D0 long-run neutrality | no new failure; 30 standing, one healed, one slow-mode family row disclosed |
+| D1, D2′, D3, D4 anticipation, D5 | PASS |
+| D2 class conformance (disclosure) | INSIDE 21 / 20 / 19 of 40 (R0 / MCE / HY), from 18 / 21 / 19 |
+| Monetary GDP trough | R0 −0.54 %, MCE −0.45 %, HY −0.66 % (from −0.53, −0.45, −0.65) |
+| Example scenarios | all six WALLS PASS |
+| Guards | see the final sweep in §1.-700 |
+
+**New standing disclosure:** the June 2026 US output gap is a construction (BEA growth, extrapolated CBO potential), because FRED and
+CBO are unreachable from this machine; world demand is rebuilt from the OECD and BEA for the same reason. The largest change the new
+data caused is in the rebased baseline's output-level scalar (YUP −0.0102 → −0.0295) and in the launch unemployment-gap swing (now
++0.03 pp at launch rising to +0.87 pp at Q9).
+
+## ✅ AMENDMENT 7 — 2026-09-30: THE SCENARIO-FACING WEAKNESSES PROGRAMME (MW0–MW7); THE RECORD IS L169A (register §1.-701..-711)
+
+Programme `research/model_weaknesses_workflow_2026-09-29/WORKFLOW_MODEL_WEAKNESSES.md`, rulings R148–R155
+(`DECISIONS_MW_2026-09-29.md`, `DECISIONS_MW_2026-09-30.md`). Every model row passed a pre-registration, two independent verifier
+reads, its per-row gates and a phase battery. Each landing was put to the principal as a trade-off before its hand acts.
+
+**Landed (two model rows):**
+- **UC1** (L168A, §1.-706): the user cost's capital-gains smoothing 0.85 → 0.975 (ECB-MC's class value; AU data do not identify it).
+  It removes the ±1.5 % business-investment swing that any transitory price or cost shock produced (cost-push GDP −0.21/+0.12 →
+  −0.08/0.00), and regains MCE's cost-push GDP sign. Costs: launch u-swing +0.2 pp; the temporary inflation-target capital rows converge
+  more slowly (re-pinned).
+- **LB1** (L169A, §1.-710): the market employment host's legs estimated excluding 2020Q1–2021Q4. The full-sample growth leg's
+  significance was carried by the pandemic quarters: 0.482 → 0.232, t 2.06; lag 0.557 → 0.793. Fiscal u per 1 % of GDP: R0/MCE/HY
+  −0.55/−0.46/−0.55 → −0.49/−0.31/−0.44 (MCE inside its band). Costs: monetary u +0.24/+0.13/+0.29 → +0.29/+0.13/+0.36; the
+  exchange-rate shock's u path gains a larger late opposite-signed lobe; launch u-swing peak +1.19 pp @Q8.
+
+**Ruled "disclose", nothing built:**
+- **CS1** (R155, §1.-709): consumption's rate over-response is the target's FR-BDF real-rate term acting twice on a persistent rate
+  path. AU data do not support a weaker term: −0.0175, t −2.11, and not distinguishable from FR-BDF's anchor (t −0.72). The anchor is
+  kept.
+- The labour findings not built (§1.-707):
+  - half of the fiscal u impact is public-sector hiring the class shocks do not carry;
+  - participation's same-quarter response is not identified in the available design;
+  - the CES real-wage leg hires on a cost-push shock.
+
+**Instruments and disclosures (MW1, §1.-703):**
+- The comparator now holds the NOMINAL exchange rate where the papers do. No paper holds a real rate; the probe had.
+- Its summary reports both lobes of a two-lobed path.
+- DISCLOSURES carries 16 owned lines (lines 10–16 new or rewritten by this programme).
+
+**Verdict.** Amendment 6's verdict stands on the new record: the dd-form model is deployment-ready for scenario work in all three
+regimes, with the disclosures above. **Record battery L169A** (joint blob 3ccc44b8f675): NO KILL (D0 OPEN with 37 owned standing rows,
+D1/D2′/D3/D5 PASS, D4 disclosed); guard sweep 26/26 PASS.

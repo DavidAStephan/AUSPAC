@@ -205,6 +205,14 @@ cnd_nm = oo_.pac.pac_n.parnames; cnd_b = oo_.pac.pac_n.estimator; cnd_t = oo_.pa
 cL1 = cnd_b(strcmp(cnd_nm, 'au_n_pac_L1')); tL1 = cnd_t(strcmp(cnd_nm, 'au_n_pac_L1'));
 cdy = cnd_b(strcmp(cnd_nm, 'au_n_dy'));     tdy = cnd_t(strcmp(cnd_nm, 'au_n_dy'));
 assert(isscalar(cL1) && isscalar(cdy) && isfinite(tL1) && isfinite(tdy), 'employment ROW L1: the conditional NLS did not return both legs');
+% ---- ROW LB1 (MW5.1, R153, register 1.-708): the host's legs are taken from the ex-2020Q1-2021Q4 sample, EXACTLY (one free dummy per
+% quarter, on a GENERATED estimation copy of this model -- employment_xcovid_nls.m; the dummies never reach the joint model). The
+% full-sample fit above is kept as the comparator. The pandemic quarters carried the full-sample significance of the growth leg
+% (research/model_weaknesses_workflow_2026-09-29/rows/ROW_MW23.md); theta_h's R138 used the same exclusion.
+lb1_full = struct('cL1', cL1, 'tL1', tL1, 'cdy', cdy, 'tdy', tdy);
+lb1_x = employment_xcovid_nls(dbase, rangePAC, eparams_c);
+cL1 = lb1_x.cL1; tL1 = lb1_x.tL1; cdy = lb1_x.cdy; tdy = lb1_x.tdy;
+fprintf('employment ROW LB1 (R153): ex-2020Q1-2021Q4 conditional NLS au_n_dy %+.6f (t %.2f), au_n_pac_L1 %+.6f (t %.2f) | full-sample comparator au_n_dy %+.6f (t %.2f), au_n_pac_L1 %+.6f (t %.2f)\n', cdy, tdy, cL1, tL1, lb1_full.cdy, lb1_full.tdy, lb1_full.cL1, lb1_full.tL1);
 L1_live = pprod('b1_n'); L1_tag = sprintf('b1_n, ported (ROW L1: conditional NLS %+.4f, t %.2f < 1.96)', cL1, tL1);
 if abs(tL1) >= 1.96, L1_live = cL1; L1_tag = sprintf('ESTIMATED (ROW L1, R89: NLS conditional on the fixed EC speed, t %.2f)', tL1); end
 dy_live = 0; dy_tag = sprintf('IMPOSED 0 (ROW L1: conditional NLS %+.4f, t %.2f < 1.96; ROW DP5 R142: regressor dlog AU_Q_NM)', cdy, tdy);
@@ -291,6 +299,7 @@ fprintf(fid, '  au_ecm_pac_n  native %+.10f   ported %+.10f   ratio %.2fx\n', na
 fprintf(fid, '  au_n_pac_L1   native %+.10f   live %+.10f\n', nat_L1_n, pval('au_n_pac_L1'));   % ROW L1 (register 1.-588): the live value is no longer the port
 fprintf(fid, '  au_n_dy       native %+.10f   live %+.10f\n', nat_dy_n, pval('au_n_dy'));
 fprintf(fid, 'CONDITIONAL NLS (ROW L1) -- the EC speed held at b0_n %.4f: au_n_pac_L1 %+.6f (t %.2f), au_n_dy %+.6f (t %.2f)\n', pprod('b0_n'), cL1, tL1, cdy, tdy);
+fprintf(fid, '  ROW LB1 (R153): the fit above is on the EX-2020Q1-2021Q4 sample (one free dummy per quarter: %s); the full-sample comparator is au_n_pac_L1 %+.6f (t %.2f), au_n_dy %+.6f (t %.2f)\n', sprintf('%+.4f ', lb1_x.dummies), lb1_full.cL1, lb1_full.tL1, lb1_full.cdy, lb1_full.tdy);
 fprintf(fid, 'NOT PORTED, S-3, sized: rho_n_aux %+.4f (target AR; LR gap response 1/(1-rho) = %.2fx impact — the pQ\n', pprod('rho_n_aux'), 1/(1-pprod('rho_n_aux')));
 fprintf(fid, '  S-3(a) class) -- ⭑ rho_n_aux and a_n_pop are NOW PORTED (M3 STAGE A); the §1.-99 KILL is VOID:\n');
 fprintf(fid, '  it regressed a NON-demeaned population series and got rho 0.9863, and b0_n is imposed post-NLS.\n');

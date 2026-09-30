@@ -1,6 +1,6 @@
 dd-twin policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)
-run stamp: 2026-09-28 20:43:12
-estimation range 1995Q1..2025Q4 (DERIVED — AU_U_GAP ends a quarter before the panel)
+run stamp: 2026-09-30 10:53:13
+estimation range 1995Q1..2026Q2 (DERIVED — AU_U_GAP ends a quarter before the panel)
 
 === WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================
 From §1.-70 to §1.-78 this block was a reduced-form AR(2) placeholder. §1.-78
@@ -37,8 +37,8 @@ and beta_u ports at face value. AU_PI_GAP and pi_au_gap are both %/q. [stated]
 === PORTED (READ from dynare/aux/model_object.json — never typed) ====
 THE LIVE VALUES. Production's compiled constants, re-expressed in the twin's
 algebraically identical reduced form:
-  au_taylor_rho            = +0.9531637743   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 58.15, T 124)
-  au_taylor_pi_r           = +0.0368432624   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 2.71, T 124)
+  au_taylor_rho            = +0.9524817305   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 58.40, T 126)
+  au_taylor_pi_r           = +0.0379662483   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 2.82, T 126)
   au_taylor_u_r            = -0.0273056000   <- -(1-lambda_i)*beta_u
 production's own three, READ (printed without "=" — they are not twin
 parameters and must not be read as a provenance claim about one):
@@ -46,7 +46,7 @@ parameters and must not be read as a provenance claim about one):
   alpha_i_live (au_pac.mod:1176)   +0.3001000000
   beta_u       (au_pac.mod:1179)   +0.6440000000
   PORT LANDED (live values equal the port struct to 1e-12; rho and pi_r per ROW E1-pol) : true
-CONDITIONAL OLS (ROW E1-pol) -- u-weight held at -0.027306: rho +0.953164 (t 58.15), pi_r +0.036843 (t 2.71), T 124
+CONDITIONAL OLS (ROW E1-pol) -- u-weight held at -0.027306: rho +0.952482 (t 58.40), pi_r +0.037966 (t 2.82), T 126
 
 THE NOMINAL ANCHOR, also READ (au_pac.mod:2335). ⚠ These three were TYPED
 LITERALS in policy.mod while build_dbase.m read the same three from
@@ -76,16 +76,16 @@ twin_model_object.json — which the seal cycle re-exports, so by the next run t
 "archive" is the PORTED value (visible today in consumption_block_report.txt,
 whose ARCHIVED NATIVE au_ecm_pac_consumption is byte-identical to its PORTED one).
 Reduced form (dyn_ols is linear in parameters and (1-rho)*alpha is not):
-  au_taylor_rho    native  +0.9642840587  (s.e. 0.019158)
-  au_taylor_pi_r   native  +0.0436925802  (s.e. 0.014368)
-  au_taylor_u_r    native  -0.0119298577  (s.e. 0.011763)
-  R2               native  0.966203
+  au_taylor_rho    native  +0.9635087368  (s.e. 0.019059)
+  au_taylor_pi_r   native  +0.0447564539  (s.e. 0.014241)
+  au_taylor_u_r    native  -0.0120201858  (s.e. 0.011697)
+  R2               native  0.965914
 STRUCTURAL long-run coefficients of the native fit, against what SHIPS:
-  smoothing   rho     native +0.964284   ->  PORTED +0.953164
-  inflation   alpha   native +1.223336   ->  PORTED +0.300100   (x0.245)
-  slack       beta_u  native +0.334021   ->  PORTED +0.644000   (x1.928)
-  ⚠ The native fit's inflation response is 4.08x production's and its slack
-    response 0.52x. Under §1.-136 these are COMPARATORS, and the re-estimation
+  smoothing   rho     native +0.963509   ->  PORTED +0.952482
+  inflation   alpha   native +1.226498   ->  PORTED +0.300100   (x0.245)
+  slack       beta_u  native +0.329399   ->  PORTED +0.644000   (x1.955)
+  ⚠ The native fit's inflation response is 4.09x production's and its slack
+    response 0.51x. Under §1.-136 these are COMPARATORS, and the re-estimation
     phase — not this port — is where they are re-litigated against the
     recreated baseline. A number outside a comparator obliges re-verification
     and disclosure, never tuning (ruled 2026-08-18).

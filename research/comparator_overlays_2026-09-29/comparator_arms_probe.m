@@ -15,6 +15,13 @@
 %   rulefix       policy rule off: au_taylor_rho = au_taylor_pi_r = au_taylor_u_r = 0, so AU_I_GAP = res_AU_I_GAP exactly
 %   fxfix         exchange rate exogenised: au_s_rho = au_s_uip = au_s_tot = au_s_pi = au_s_nfa = 0, so AU_S_GAP = res_AU_S_GAP
 %   rulefix_fxfix both
+%   neerfix / rulefix_neerfix  (ROW MW1.2, R149, register §1.-701) the fxfix overrides PLUS the NOMINAL rate held: fxfix holds
+%                 the REAL gap AU_S_GAP (the nominal AU_E_L then moves through its PPP correction); these variants add a
+%                 res_AU_S_GAP path, found by damped fixed-point iteration (pin <- pin - 0.8*dE_L), so that AU_E_L equals its
+%                 same-variant no-shock path. The path is mirrored 1:1 into its belief partner (R132's partnered convention).
+%                 Token per arm: NEER-PIN iters/max|dE_L| over the exported window; a pin that does not reach NEERTOL prints
+%                 NEER-PIN FAILED and the arm writes NO rows. Arms '<id>_neer' are clones of every fxfix/rulefix_fxfix arm
+%                 that does not itself shock the exchange rate; forward regimes warm-start from the R0 pin (neer_pins.mat).
 % ⚠ The belief VAR is insulated (register §1.-671): under rulefix the belief companion still believes in the estimated rule, and the
 %   R0 long rate (AU_PV_I, a belief-state sum) does not see a forced path except through the partnered residual. Disclosed.
 %
@@ -36,7 +43,13 @@ fprintf(fc, 'model,paper,source_ref,shock,shock_definition,variant,variable,vari
 VARIANTS = struct('endo', {{}}, ...
     'rulefix', {{'au_taylor_rho',0,'au_taylor_pi_r',0,'au_taylor_u_r',0}}, ...
     'fxfix', {{'au_s_rho',0,'au_s_uip',0,'au_s_tot',0,'au_s_pi',0,'au_s_nfa',0}}, ...
-    'rulefix_fxfix', {{'au_taylor_rho',0,'au_taylor_pi_r',0,'au_taylor_u_r',0,'au_s_rho',0,'au_s_uip',0,'au_s_tot',0,'au_s_pi',0,'au_s_nfa',0}});
+    'rulefix_fxfix', {{'au_taylor_rho',0,'au_taylor_pi_r',0,'au_taylor_u_r',0,'au_s_rho',0,'au_s_uip',0,'au_s_tot',0,'au_s_pi',0,'au_s_nfa',0}}, ...
+    'neerfix', {{'au_s_rho',0,'au_s_uip',0,'au_s_tot',0,'au_s_pi',0,'au_s_nfa',0}}, ...
+    'rulefix_neerfix', {{'au_taylor_rho',0,'au_taylor_pi_r',0,'au_taylor_u_r',0,'au_s_rho',0,'au_s_uip',0,'au_s_tot',0,'au_s_pi',0,'au_s_nfa',0}});
+NEERTOL = 1e-6; NEERMAX_R0 = 40; NEERMAX_F = 14; NEERSTEP = 1.0;   % pin tolerance on max|dE_L| over h <= HEXP; iteration caps; damping
+SPIN = [{'res_AU_S_GAP'}, belief_partner('res_AU_S_GAP')];          % the pin path goes into the live residual and its partner
+if strcmp(getenv('COMPARM_NEER_NOPARTNER'), '1'), SPIN = {'res_AU_S_GAP'}; end   % control only (MW1.2 step 5: evidence/origin case C had no partner)
+pinf = fullfile(outdir, 'neer_pins.mat');
 VN = fieldnames(VARIANTS);
 
 % ------------------------------------------------------------------ BACKWARD (R0)
@@ -75,7 +88,7 @@ for iv = 1:numel(VN)
     sim0v = simul_backward_model(initB, T, innov0B);
     for k = 1:nA
         A = ARMS(k); if ~strcmp(A.variant, v) || ~any(strcmp(A.regimes, 'R0')), continue, end
-        if ~any(strcmp(REGS, 'R0')) && isempty(A.norm), continue, end
+        if ~any(strcmp(REGS, 'R0')) && isempty(A.norm) && ~A.neer, continue, end
         if ~isempty(A.norm)      % two-pass normalisation on the Q1 base
             scale = 1; b = NaN;
             for pass = 1:4
@@ -87,9 +100,17 @@ for iv = 1:numel(VN)
             ARMS(k).scale = scale;
             frep('  NORM %s: scale %.6g realised %.6g target %.4g\n', A.id, scale, b, A.norm_target);
         end
-        if ~any(strcmp(REGS, 'R0')), continue, end
-        s1 = run_r0(ARMS(k), ARMS(k).scale, innov0B, exonB, initB, T, lastB);
-        chk = realised(ARMS(k), s1, sim0v, rs0);
+        if ~any(strcmp(REGS, 'R0')) && (~ARMS(k).neer || any(load_pin(pinf, A.id, T))), continue, end   % forward-only batch: reuse a saved R0 pin
+        if ARMS(k).neer
+            [s1, pin, nit, mdE] = run_r0_neer(ARMS(k), ARMS(k).scale, innov0B, exonB, initB, T, lastB, sim0v, rs0, SPIN, NEERTOL, NEERMAX_R0, NEERSTEP, HEXP, ARMS(k).neer_target);
+            save_pin(pinf, A.id, pin);
+            ntok = sprintf('NEER-PIN iters %d max|dE_L| %.2e', nit, mdE);
+            if mdE > NEERTOL, frep('R0  %-32s %-14s NEER-PIN FAILED (%s)\n', A.id, v, ntok); continue, end
+            if ~any(strcmp(REGS, 'R0')), frep('R0  %-32s %-14s pin saved for the forward regimes (%s)\n', A.id, v, ntok); continue, end
+        else
+            s1 = run_r0(ARMS(k), ARMS(k).scale, innov0B, exonB, initB, T, lastB); ntok = '';
+        end
+        chk = strtrim([realised(ARMS(k), s1, sim0v, rs0) ' ' ntok]);
         frep('R0  %-32s %-14s %s\n', A.id, v, chk);
         ROWS = [ROWS; rows_of(ARMS(k), 'R0', s1, sim0v, rs0, HEXP, chk)]; %#ok<AGROW>
     end
@@ -124,14 +145,20 @@ for iv = 1:numel(VN)
         assert(numel(a1.ishk) == numel(A.exo) && all(S0.a.x2p(a1.ishk) > 0), 'PF %s: exogenous not mapped', A.id);
         a1.shock = A.scale; a1.shape = A.path(:);
         b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul;
+        if A.neer
+            [oo1, d1, ntok, okp] = pf_neer(@(aa, bb) pf_solve_twin(T, aa, bb), a1, b1, S0.xnames, SPIN, load_pin(pinf, A.id, T), mk_ds, s0, rsF, T, NEERTOL, NEERMAX_F, NEERSTEP, HEXP, A.neer_target);
+            if ~okp, frep('MCE %-32s %-14s NEER-PIN FAILED (%s)\n', A.id, v, ntok); continue, end
+            route = ntok;
+        else
         [oo1, d1] = pf_solve_twin(T, a1, b1); route = '';
+        end
         conv = d1.ok && isfinite(d1.relres) && d1.relres < 1e-10;
-        if ~conv && isfield(S0, 'oo2T0')
+        if ~conv && ~A.neer && isfield(S0, 'oo2T0')
             b1r = S0.fullb; b1r.shock = true; b1r.guess = S0.oo2T0.endo_simul;
             [oo1r, d1r] = pf_solve_twin(T, a1, b1r);
             if d1r.ok && isfinite(d1r.relres) && d1r.relres < 1e-10, oo1 = oo1r; d1 = d1r; conv = true; route = 'RETRY-2TSEED'; end
         end
-        if ~conv
+        if ~conv && ~A.neer
             b2 = S0.fullb; b2.shock = true; b2.guess = oo0.endo_simul; b2.pereq = 0;
             [oo1b, d1b] = pf_solve_pereq(T, a1, b2);
             if any(strcmp(d1b.pereq_mode, {'CONVERGED','STALLED'})) && isfinite(d1b.relres) && d1b.relres < 1e-10
@@ -181,9 +208,15 @@ for iv = 1:numel(VN)
         assert(numel(a1.ishk) == numel(A.exo) && all(a0h.x2p(a1.ishk) > 0), 'HY %s: exogenous not mapped', A.id);
         a1.shock = A.scale; a1.shape = A.path(:);
         b1 = optH; b1.shock = true; b1.guess = oo0.endo_simul;
+        if A.neer
+            [oo1, d1, ntok, okp] = pf_neer(@(aa, bb) pf_solve_ramp(T, aa, bb), a1, b1, xnamesB, SPIN, load_pin(pinf, A.id, T), mk_dsH, s0, rsF, T, NEERTOL, NEERMAX_F, NEERSTEP, HEXP, A.neer_target);
+            if ~okp, frep('HY  %-32s %-14s NEER-PIN FAILED (%s)\n', A.id, v, ntok); continue, end
+            route = ntok;
+        else
         [oo1, d1] = pf_solve_ramp(T, a1, b1); route = '';
+        end
         conv = ~isfield(d1, 'rampfail') && fld(d1,'ok',0) && isfinite(fld(d1,'relres',Inf)) && fld(d1,'relres',Inf) < 1e-10;
-        if ~conv
+        if ~conv && ~A.neer
             b2 = optH; b2.shock = true; b2.guess = oo0.endo_simul; b2.pereq = 0;
             [oo1b, d1b] = pf_solve_pereq(T, a1, b2);
             if any(strcmp(d1b.pereq_mode, {'CONVERGED','STALLED'})) && isfinite(d1b.relres) && d1b.relres < 1e-10
@@ -332,11 +365,11 @@ olG  = @(p) ol_g(p, ecm_g, L1_g);                         % AU_G ECM: res = e + 
 bp = belief_partner('res_AU_I_GAP'); bs = belief_partner('res_AU_S_GAP');
 dG = 0.01/sh.G; dC = 0.01/sh.C; dIB = 0.01/sh.IBNM; dW = 0.01/sh.XNR;
 mk = @(id, shock, def, variant, regimes, exo, path, check) struct('id', id, 'shock', shock, 'definition', def, 'variant', variant, ...
-      'regimes', {regimes}, 'exo', {exo}, 'path', path, 'check', check, 'norm', '', 'norm_target', NaN, 'target_q1', NaN, 'share', NaN);
+      'regimes', {regimes}, 'exo', {exo}, 'path', path, 'check', check, 'norm', '', 'norm_target', NaN, 'target_q1', NaN, 'share', NaN, 'neer', false, 'neer_target', zeros(T,1));
 R3 = {'R0','MCE','HY'};
 ARMS = [
  mk('mon_100bp',            'monetary',       'policy rate +100bp (annualised) one quarter, the twin''s own rule (rho 0.953) thereafter; belief partner fired; everything endogenous', 'endo', R3, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
- mk('mon_100bp_fxfix',      'monetary',       'policy rate +100bp one quarter, rule on; nominal exchange rate EXOGENISED (held at baseline)', 'fxfix', R3, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
+ mk('mon_100bp_fxfix',      'monetary',       'policy rate +100bp one quarter, rule on; REAL exchange-rate gap AU_S_GAP exogenised (held at baseline) [label corrected 2026-09-29, MW1.2: the code always held the real gap]', 'fxfix', R3, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
  mk('mon_m100bp',           'monetary',       'policy rate -100bp (an EASING) one quarter, rule thereafter; everything endogenous', 'endo', R3, [{'res_AU_I_GAP'}, bp], -0.25*imp, 'rate')
  mk('mon_100bp_16q_ruleoff','monetary',       'policy rate +100bp held 16 quarters then back to baseline; rule OFF; exchange rate exogenised (ECB-MC BME partialisation)', 'rulefix_fxfix', R3, [{'res_AU_I_GAP'}, bp], 0.25*q16, 'rate')
  mk('mon_100bp_ant20',      'monetary',       'policy rate +100bp one quarter dated Q20, announced Q1 (perfect foresight in MCE/HY; R0 cannot anticipate); rule on; everything endogenous', 'endo', R3, [{'res_AU_I_GAP'}, bp], 0.25*dated20, 'rate')
@@ -377,4 +410,96 @@ for k = 1:numel(ARMS)
     end
     if strcmp(ARMS(k).check, 'g'), ARMS(k).target_q1 = dG; end
 end
+% ROW MW1.2 (R149): a '_neer' clone of every real-held arm that does not itself shock the exchange rate (FX arms shock the gap they
+% would pin) and is not a forward-guidance arm (FR-BDF 6.3.1 draws only the rate path). The clone holds the NOMINAL rate.
+C = ARMS([]);
+for k = 1:numel(ARMS)
+    A = ARMS(k);
+    isfx = any(strcmp(A.exo, 'res_AU_S_GAP'));
+    if startsWith(A.id, 'fg_'), continue, end
+    if strcmp(A.id, 'mon_100bp_ant20')                     % ECB-(RE)BASE Fig 5 holds the NOMINAL rate (p19, p37); the rule stays on
+        A.variant = 'neerfix';
+    elseif isfx                                             % the papers' FX shocks are NOMINAL paths (FR-BDF 2026 p100-101; ECB-MC p32)
+        A.variant = 'rulefix_neerfix';
+        switch A.id
+          case 'fx_10pct_8q_ruleoff',        A.neer_target = -10*q8then09;
+          case 'fx_10pct_16q_ruleoff_fxfix', A.neer_target = -10*q16;
+          otherwise, continue
+        end
+    elseif any(strcmp(A.variant, {'fxfix', 'rulefix_fxfix'}))
+        A.variant = strrep(A.variant, 'fxfix', 'neerfix');
+    else
+        continue
+    end
+    A.id = [A.id '_neer']; A.neer = true;
+    if isfx
+        A.definition = [strtok(A.definition, ';') ' of the NOMINAL rate AU_E_L, imposed by an iterated AU_S_GAP residual path; rule off; belief partner fired (R149)'];
+    else
+        A.definition = [A.definition '; NOMINAL exchange rate AU_E_L held at its no-shock path by an iterated AU_S_GAP residual path, belief partner fired (R149)'];
+    end
+    C(end+1) = A; %#ok<AGROW>
+end
+ARMS = [ARMS; C(:)];
+end
+
+function [s1, pin, it, mdE] = run_r0_neer(A, scale, innov0, exon, init, T, last, s0, rs, SPIN, tol, maxit, step, H, tgt)
+% the R0 nominal pin: iterate a res_AU_S_GAP (+ partner) path until AU_E_L equals the no-shock path over h <= H
+iS = cellfun(@(n) find(strcmp(exon, n), 1), SPIN);
+pin = zeros(T, 1); E0 = s0.AU_E_L(rs).data + tgt(:); mdE = Inf;   % tgt: an imposed NOMINAL path (FX arms), else zeros
+for it = 1:maxit
+    X1 = innov0.data;
+    for a = 1:numel(A.exo)
+        ii = find(strcmp(exon, A.exo{a}), 1); X1(1:T, ii) = X1(1:T, ii) + scale * A.path(:);
+    end
+    X1(1:T, iS) = X1(1:T, iS) + pin;
+    s1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
+    dE = s1.AU_E_L(rs).data - E0; mdE = max(abs(dE(1:H)));
+    if mdE < tol, return, end
+    pin = pin + neer_update(s1, s0, rs, tgt, step);
+end
+end
+
+function [oo1, d1, tok, ok] = pf_neer(solve, a1, b1, xnames, SPIN, pin, mk, s0, rs, T, tol, maxit, step, H, tgt)
+% the forward nominal pin: the pin path enters the shocked run's a.Xall (the no-shock reference is untouched); each iterate warm-starts
+% from the last. pin starts from the R0 pin (neer_pins.mat) when one exists.
+jS = cellfun(@(n) find(strcmp(xnames, n), 1), SPIN);
+X0 = a1.Xall; E0 = s0.AU_E_L(rs).data + tgt(:); ok = false; mdE = Inf; oo1 = []; d1 = struct('ok', 0, 'relres', Inf);
+for it = 1:maxit
+    a1.Xall = X0; a1.Xall(1:T, jS) = a1.Xall(1:T, jS) + pin;
+    [oo1, d1] = solve(a1, b1);
+    good = isfield(d1, 'ok') && d1.ok && isfield(d1, 'relres') && isfinite(d1.relres) && d1.relres < 1e-10 && ~isfield(d1, 'rampfail');
+    if ~good, tok = sprintf('solve failed at pin iteration %d', it); return, end
+    s1 = mk(oo1); dE = s1.AU_E_L(rs).data - E0; mdE = max(abs(dE(1:H)));
+    if mdE < tol, ok = true; break, end
+    pin = pin + neer_update(s1, s0, rs, tgt, step); b1.guess = oo1.endo_simul;
+end
+tok = sprintf('NEER-PIN iters %d max|dE_L| %.2e', it, mdE);
+end
+
+function u = neer_update(s1, s0, rs, tgt, step)
+% The pin update, from AU_E_L's own law (identical in the base, MCE and HY joints):
+%   E_L = E_L(-1) + res_E_L + dS_GAP + dS_BAR - lam*(PCM_AUD(-1) - PQ_NM_CYC(-1) - S_BAR(-1)),  PCM_AUD = E_L + PCM_F.
+% With the gap law exogenised, dE_L = tgt for all t requires, in deviations from the no-shock path,
+%   dS_t = dS_{t-1} + (tgt_t - tgt_{t-1}) - (dSB_t - dSB_{t-1}) + lam*(tgt_{t-1} + dPCMF_{t-1} - dPQC_{t-1} - dSB_{t-1}).
+% The required dS is read off the latest iterate's prices; the update moves the pin by step*(required - current), step = NEERSTEP
+% (the map is a contraction: prices answer the gap path through lam = au_lambda_ppp ~ 0.09 and lagged legs).
+% [first version, superseded 2026-09-29 before any row was written: pin <- pin - 0.8*dE_L, which crept in MCE (8.6e-04 after 14).]
+global M_
+lam = M_.params(strcmp(M_.param_names, 'au_lambda_ppp'));
+d = @(v) s1{v}(rs).data - s0{v}(rs).data;
+dS = d('AU_S_GAP'); dSB = d('AU_S_BAR'); dPQC = d('AU_PQ_NM_CYC'); dPCMF = d('AU_PCM_AUD_L') - d('AU_E_L');
+tg = tgt(:); n = numel(dS); req = zeros(n, 1); lag = @(x) [0; x(1:end-1)];
+inc = (tg - lag(tg)) - (dSB - lag(dSB)) + lam * (lag(tg) + lag(dPCMF) - lag(dPQC) - lag(dSB));
+req(1) = inc(1); for t = 2:n, req(t) = req(t-1) + inc(t); end
+u = step * (req - dS);
+end
+
+function save_pin(f, id, pin)
+P = struct(); if isfile(f), P = load(f); end
+P.(matlab.lang.makeValidName(id)) = pin; save(f, '-struct', 'P');
+end
+
+function pin = load_pin(f, id, T)
+pin = zeros(T, 1); if ~isfile(f), return, end
+P = load(f); n = matlab.lang.makeValidName(id); if isfield(P, n), pin = P.(n); end
 end

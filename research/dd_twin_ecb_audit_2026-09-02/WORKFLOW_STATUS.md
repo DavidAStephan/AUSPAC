@@ -495,3 +495,30 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose dd_twin/<TAG>.don
 | DP4b | R145: the R141 design by a pre-fixed purpose rule ((c), (b), else (a)) | RULED | — | §1.-690 | 2026-09-28 | outcome (a): (c) max|u| 1.181, (b) 1.054 vs record 0.748 (bar 0.30); nothing built |
 | DP7b | battery L166A, hand acts, Amendment 4 | LANDED | L166A | §1.-691 | 2026-09-28 | NO KILL; D2 18/21/19; re-pins, README, S02 coherence, W re-freeze, TT, RDP-H, SEC, twin object, DH6 examples, DISCLOSURES; Amendment 4 (§1.-692) |
 | DP2c | R139 re-run under R147 (C-Q1 after recalibration), then battery L167A + Amendment 5 | REVERTED | MINI_DP2c | §1.-694 | 2026-09-29 | C-Q1 after recalibration +0.0413 % (8x the bar; YUP moves 0.32 pp): R147 withdrawn, R139 closed as not landable, F-DH5a stays disclosed; no battery needed (record unchanged, L166A) |
+
+## Phase MW — the scenario-facing model weaknesses (2026-09-29; plan research/model_weaknesses_workflow_2026-09-29/WORKFLOW_MODEL_WEAKNESSES.md, SYNTHESIS A53)
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| MW0.1 | folder, ledger block, register opening entry | RULED | — | §1.-701 | 2026-09-29 | the principal's instruction of 2026-09-29 opens the programme |
+| MW0.2 | baseline read on the record (sweep, scoreboard, model object) | RULED | — | §1.-701 | 2026-09-29 | RULED (measurement): sweep 26/26 PASS, NO KILL, model_facts FRESH a06d580c567d; evidence/mw0 |
+| MW0.3 | rulings R148-R151 | RULED | — | §1.-701 | 2026-09-29 | DECISIONS_MW_2026-09-29.md; taken by the principal ("i agree with your rulings") |
+| MW1.1 | comparator summariser: trough, peak, lead lobe | RULED | — | §1.-703 | 2026-09-29 | RULED (instrument): lead/min/max cells; control cost-push R0 lead -0.16, max +0.17 |
+| MW1.2 | nominal-rate-held comparator variants (R149) and re-run | RULED | — | §1.-703 | 2026-09-29 | RULED (instrument, no model change): neerfix variants; 69/69 pinned; control = origin case C to 1e-3; fx_held/neer_arm in the map |
+| MW1.3 | overlays and README rewrite | RULED | — | §1.-703 | 2026-09-29 | RULED (instrument): 47 overlays, README re-run section; superseded sentences marked |
+| MW1.4 | register correction of §1.-699's cost-push line | RULED | — | §1.-703 | 2026-09-29 | RULED: Open-now cost-push line superseded (summary artefact; §1.-513/R77) |
+| MW1.5 | DISCLOSURES additions (R150) and example reports | RULED | — | §1.-703 | 2026-09-29 | RULED (disclosure): DISCLOSURES 10-14; six example reports re-run WALLS PASS; Check SCN PASS |
+| MW1.6 | farm / dwelling / non-market GDP delivery re-measured (text only) | RULED | — | §1.-703 | 2026-09-29 | RULED (measurement): Q1 GDP delivery farm 34 % / dwellings 126 % / non-market 0 %; evidence/mw1/mi7_remeasure_L167A.txt |
+| MW2.1 | user-cost Tier 0, candidates (a)-(d) | RULED | — | §1.-704 | 2026-09-30 | RULED (measurement): rho_cg not identified (profile); (c) not identified; lobe ratios; rows/ROW_MW21.md |
+| MW2.2 | consumption attribution | RULED | — | §1.-707 | 2026-09-30 | RULED (measurement): exact accounting; rate term twice + persistent path; income shares; rows/ROW_MW22.md |
+| MW2.3 | labour decomposition and IV audit | RULED | — | §1.-707 | 2026-09-30 | RULED (measurement): fiscal u half public hiring; au_n_dy significant only with 2020-21; participation test withdrawn; rows/ROW_MW23.md |
+| MW3.1 | UC1 decision under R151 | RULED | — | §1.-704 | 2026-09-30 | RULED (R151+R152 applied mechanically): UC1 = au_rho_cg 0.975 (ECB-MC class calibration); lobe 0.000 vs bar 0.294 |
+| MW3.2 | LB1 / CS1 rulings | RULED | — | §1.-708 | 2026-09-30 | R153/R154 applied: LB1 BUILD (au_n_dy 0.2316 ex-2020-21); CS1 BUILD (rate pair -0.0175), principal confirmed |
+| MW4.1 | UC1 build and mini | LANDED | L168A | §1.-705, §1.-706 | 2026-09-30 | LANDED: au_rho_cg 0.85 -> 0.975 (R152); every per-row gate + P-PUR PASS; verifier (a) STOP fixed then PASS |
+| MW4.2 | UC1 phase battery | LANDED | L168A | §1.-706 | 2026-09-30 | L168A NO KILL; D3 1 regained; D2 R0 -2; LR rows re-pinned worse (disclosed); principal chose Land; verifier (b) PASS |
+| MW5.1 | LB1 build and mini (or RULED: disclose) | LANDED | L169A | §1.-710 | 2026-09-30 | LANDED: au_n_dy 0.482->0.232, au_n_pac_L1 0.557->0.793 (ex-2020-21, in-pipeline); gates + P-PUR PASS; verifier (a) STOP fixed then PASS |
+| MW5.2 | LB1 phase battery | LANDED | L169A | §1.-710 | 2026-09-30 | L169A NO KILL; fiscal u R0/MCE/HY -0.494/-0.312/-0.441; monetary u larger; principal chose Land; verifier (b) PASS |
+| MW6.1 | CS1 build and mini (or RULED: disclose) | RULED | — | §1.-709 | 2026-09-30 | RULED (R155, the principal): CS1 NOT built; FR-BDF anchor kept (AU estimate does not reject it, t -0.72); disclose |
+| MW6.2 | CS1 phase battery | RULED | — | §1.-709 | 2026-09-30 | RULED (R155): no battery owed (nothing built) |
+| MW7.1 | record battery and comparator re-run | LANDED | L169A | §1.-711 | 2026-09-30 | record battery L169A (UC1+LB1); comparator re-run 157/157 cells on the record, 0 failures |
+| MW7.2 | hand acts, DISCLOSURES, sweep | RULED | — | §1.-711 | 2026-09-30 | hand acts done at §1.-706/-710; DISCLOSURES 16 lines owned; sweep 26/26 |
+| MW7.3 | declaration amendment and register close-out | RULED | — | §1.-711 | 2026-09-30 | Amendment 7 to PRODUCTION_READY_DECLARATION_v3.md; register header updated; programme closed |

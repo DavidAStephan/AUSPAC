@@ -40,3 +40,45 @@ Evidence: `research/dd_form_production_workflow_2026-09-25/evidence/fc2_rehearsa
 2. **The stale gate report** (step 3). This is a procedure rule, not a code change.
 3. Nothing else needed a hand edit. No path, date or constant outside the two blocks above is tied to the vintage.
    Checked with `grep -rn "2026Q1\|2025Q4" dd_twin/blocks/*.m dd_twin/data/*.m dd_twin/parity/twin_baseline.m`; the remaining hits are report prose.
+
+## The first real vintage update: the June quarter 2026 (2026-09-29, register §1.-700, battery L167A)
+
+The rehearsal only removed a quarter. Adding one found more than the four launch files above. What a real update needs:
+
+1. **Seven inputs, not four, must reach the new quarter or the one before it.** Besides the four launch files,
+   `data/mining_investment_quarterly_cvm.csv`, `data/dwelling_data_quarterly.csv` and `data/labour_macro_series.csv` feed the user-cost
+   window (`financial.m`), which may end at most one quarter before the launch; at a new quarter they must advance.
+2. **The raw ABS/RBA tables and where they come from** (all reachable by script; the table numbers are the release's own):
+   | repo file (`data/abs_rba/`) | release table |
+   |---|---|
+   | `abs_5206_vol.xlsx`, `_ipd`, `_household_income`, `_industry_gva`, `_hfce`, `_taxes`, `_social_assistance` | 5206 Tables 2, 5, 20, 6, 8, 22, 23 |
+   | `abs_5625_07_…capex.xlsx`, `abs_5625_04_…capex.xlsx` | 5625 Tables 7 and 4 |
+   | `abs_6202_labour_force.xlsx`, `abs_6202_hours.xlsx` | 6202 Table 1 and **Table 17** (the hours table was renumbered: it carries `A84426277X`) |
+   | `abs_6432_643201.xlsx`, `abs_6432_643202_transfers.xlsx` | 6432 Tables 1 and 2 |
+   | `rba_i02_commodity.xlsx`, `rba_f11_exchange.xls` | RBA `tables/xls/i02hist.xlsx`, `tables/xls-hist/f11hist.xls` |
+   Compare each new file with the old before swapping (same series IDs, last date, revision size); the 2026Q2 swap had no lost IDs.
+3. **Builders, in order:** `data/abs_rba/regen_vol_csv.m`, `data/build_model_data.m`, then `build_sector_va_panel`, `build_domestic_deflators`,
+   `build_dwelling_data`, `build_mining_investment_quarterly`, `build_nonmining_investment_quarterly`, `build_house_price_spliced`,
+   `build_house_price_extended`. ⚠ `build_model_data.m` and `build_dwelling_data.m` are scripts that `clear` the workspace: run each in
+   its own MATLAB call, not in a loop.
+4. **`data/manual_data_quarterly.csv`** (hand file; never regenerate it with `make_manual_data.m`, which drops the hand rows):
+   - `au_gdp_cvm`, `au_consumption_cvm`, `au_coe` equal ABS series (`abs_5206_124`, `abs_5206_87`, `A2302915V` in model_data) EXACTLY,
+     so the whole column takes the new vintage;
+   - `au_cash_rate`, `au_10y`: mean of the quarter's three monthly values of RBA F1.1 `FIRMMCRT` and F2.1 `FCMYGBAG10` (reproduces the
+     stored cells exactly);
+   - `au_cpi`: RBA G1 `GCPIAG` (new base) × 143.6/99.73 onto the old base, rounded to two decimals;
+   - `au_employment`, `au_nm_investment_cvm`: growth-spliced onto the stored previous quarter (their history is not one source vintage);
+   - `us_pi`: 100·Δlog of the quarterly mean of BLS `CUSR0000SA0` (= FRED CPIAUCSL; reproduces the stored cells);
+   - `us_ygap`: FRED and CBO are unreachable from this machine, so it is carried forward with BEA real GDP growth (`A191RX`,
+     `NipaDataQ.txt`) and potential extrapolated at the mean of its last four implied quarterly growth rates. **Disclosed construction.**
+5. **`data/labour_macro_series.csv`** has no committed builder. Its construction, verified to reproduce every stored value: unemployment,
+   participation and labour force are quarterly means of `A84423050A`, `A84423051C`, `A84423047L`; hours per worker is the mean of
+   `A84426277X` divided by the mean of `A84423043C`; capital continues its linear rule past the last June observation (5204 is annual);
+   the cash rate is the F1.1 quarterly mean; non-farm value added (not read by the model) is left blank for new quarters.
+6. **World demand** (`data/wdr_observable_q.csv`): FRED is unreachable, so `python3 data/refresh_wdr_raw.py <old_cache> data/wdr_raw`
+   rebuilds the legs from the OECD (QNA, IMTS) and BEA with overlap checks, then
+   `WDR_RAW=data/wdr_raw python3 data/build_wdr_observable.py --write-observable`. The builder's end quarter is now derived from the data.
+7. **Order after the data:** pilot (judge by the log) → recalibration (`run_unconditional.sh 200`, Check RC) → FC1 → the fast battery →
+   the landing hand acts (the two re-pins, README §6.2, parity re-freeze with `--refreeze --register=`, the two paper tables, the sector
+   probe) → the example scenarios (their C-STAMP needs the battery's class table) → the disclosure lines quoting record numbers → the
+   guard sweep.

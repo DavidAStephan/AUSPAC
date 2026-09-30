@@ -256,7 +256,7 @@ au_rkb_cit
 // ROW 2.4b ADDENDUM A1: the re-centring constant of AU_RP_K (the family's two levels sit on DIFFERENT bases;
 // SET from the data in financial.m and its algebra asserted there; the au_q_gap_launch / P57 idiom).
 au_rpk_launch
-// ---- LADDER ROW 2.4c: au_rho_cg = rho_cg READ (CALIBRATED-DISCLOSED in production, au_pac.mod:1236);
+// ---- LADDER ROW 2.4c: au_rho_cg = rho_cg, SET in financial.m (ROW UC1, R152: ECB-MC's class value 0.975; production's 0.85, au_pac.mod:1236);
 // au_rkb_cgk = (1 - au_rkb_ar_L1)*(1 - delta_k), DERIVED in financial.m (dyn_ols refuses a product of two
 // parameters in a fixed term, parse_ols_style_equation.m:267) -- ONE name, asserted at its LR gain.
 au_rho_cg
@@ -363,7 +363,7 @@ au_pi_ss      = 0.625;
 au_rkb_rpk    = 1.90;     // = (1 - au_rkb_ar_L1)*chi_rpk*uc_k_ss
 au_rkb_cit    = 2.71;     // = (1 - au_rkb_ar_L1)*alpha_CIT
 au_rpk_launch = 0.0;      // SET by financial.m: (AU_P_IB_L - AU_P_QNM_L) at the family's launch quarter (ADDENDUM A1)
-au_rho_cg    = 0.85;      // placeholder; SET by financial.m from pprod('rho_cg') and asserted ==
+au_rho_cg    = 0.85;      // placeholder; SET by financial.m to 0.975 (ROW UC1, R152: ECB-MC's class calibration; production's 0.85 kept for provenance)
 au_rkb_cgk   = 0.78;      // placeholder; SET inside the OLS fixed point as (1 - ar)*(1 - delta_k)
 
 model;

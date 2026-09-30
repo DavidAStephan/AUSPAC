@@ -1,0 +1,25 @@
+  return _core_matmul(x1, x2)
+  return _core_matmul(x1, x2)
+  return _core_matmul(x1, x2)
+  Pz = Z @ np.linalg.pinv(Z)
+  Pz = Z @ np.linalg.pinv(Z)
+  Pz = Z @ np.linalg.pinv(Z)
+  Xh = Pz @ X
+  Xh = Pz @ X
+  Xh = Pz @ X
+  b, *_ = np.linalg.lstsq(X, Y, rcond=None); e = Y - X @ b; n, k = X.shape
+  b, *_ = np.linalg.lstsq(X, Y, rcond=None); e = Y - X @ b; n, k = X.shape
+  b, *_ = np.linalg.lstsq(X, Y, rcond=None); e = Y - X @ b; n, k = X.shape
+  V = (e @ e / (n - k)) * np.linalg.inv(X.T @ X); return b, np.sqrt(np.diag(V)), e
+  V = (e @ e / (n - k)) * np.linalg.inv(X.T @ X); return b, np.sqrt(np.diag(V)), e
+  V = (e @ e / (n - k)) * np.linalg.inv(X.T @ X); return b, np.sqrt(np.diag(V)), e
+(1) au_n_dy -- market employment on contemporaneous market GVA growth (block estimate R142: 0.482, t 4.56)
+  full          n 124 | OLS dy +0.542 (t +8.15) | 2SLS dy +0.510 (t +3.05) | first-stage F 3.0 on 7 instruments | Sargan 8.08 (chi2 df 6)
+  excl. 2020-21 n 116 | OLS dy +0.235 (t +1.89) | 2SLS dy +0.392 (t +0.85) | first-stage F 1.2 on 7 instruments | Sargan 9.87 (chi2 df 6)
+
+(2) participation response to the employment gap (model: lag only, -0.15 on U_GAP/100, rho 0.85)
+  full          n 131 | OLS rho 0.867 k0 +0.626 (t +16.81) k1 -0.555 (t -13.57) | 2SLS k0 +0.491 (t +5.03) k1 -0.433, first-stage F 6.0, Sargan 44.79 (df 3)
+  excl. 2020-21 n 123 | OLS rho 0.906 k0 +0.644 (t +15.01) k1 -0.573 (t -12.55) | 2SLS k0 +0.290 (t +2.70) k1 -0.236, first-stage F 9.7, Sargan 5.94 (df 3)
+  reading: in the model, participation moves only a quarter AFTER unemployment. A significant k0 > 0 is a same-quarter
+  discouraged-worker response. Mapping: u ~ -(N_LEVEL - phi LFP_GAP), so a same-quarter k0 lowers the impact u response by
+  phi*k0 per unit of the employment gap (phi = 0.5).

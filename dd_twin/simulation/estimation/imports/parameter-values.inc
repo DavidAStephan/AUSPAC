@@ -1,8 +1,8 @@
 au_ecm_pac_m = 0.048;
-au_g_m = 0.5526175089122511;
+au_g_m = 0.5536810775594332;
 au_gamma_m_e_w = -0.009500000000000001;
 au_gamma_m_ne_w = -0.818425;
-au_imp_tar_const = -0.3370695296262496;
+au_imp_tar_const = -0.3347369839178945;
 au_m_abs = 1;
 au_m_pac_L1 = 0.0804;
 au_wm_e = 0.05;

@@ -1,6 +1,6 @@
 dd-twin dwelling investment — COMPOSITE (Design II) target
-run stamp: 2026-09-28 20:43:38
-estimation range: target/companion 1995Q1..2025Q4, host 1996Q2..2025Q4 (DERIVED)
+run stamp: 2026-09-30 10:53:48
+estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
   a_ih_i  = 0        a_ih_pi = 0       a_ih_u = 0       -> DEAD, not declared
@@ -11,7 +11,7 @@ PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
 
 === PORTED (READ from dynare/aux/model_object.json — never typed; rule P61 under R3) ====
   au_ecm_pac_ih            = +0.5397000000   <- b0_ih
-  au_ih_pac_L1             = +0.5690978959   <- ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 4.51; b2_ih = 0 asserted)
+  au_ih_pac_L1             = +0.5665094439   <- ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 4.51; b2_ih = 0 asserted)
   au_ih_ygap_sr            = +0.2179000000   <- b3_ih on diff(AU_Y_GAP) (aggregate gap change, fraction)
   au_ih_pop                = +1.0000000000   <- kappa_ih_pop on diff(AU_POP_L) (production: TREND dln_pop_bar — disclosed)
   au_ih_dy                 = +0.0000000000   <- RETIRED: production has no GDP-growth host leg
@@ -34,20 +34,20 @@ imposed (disclosed):
        sum = 1.000000000000 (asserted EXACTLY 1: a_ih_y stays a UNIT long-run elasticity)
   PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-ih) : true
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_ih native +0.0645967772   ported +0.5397000000   ratio 8.35x
-  au_ih_pac_L1  native +0.2433869918   live +0.5690978959
-CONDITIONAL NLS (ROW E1-ih) -- EC 0.5397 and dy 0 held: au_ih_pac_L1 +0.569098 (t 4.51)
-  au_ih_dy      native +0.4044294807   retired 0
+  au_ecm_pac_ih native +0.0642550442   ported +0.5397000000   ratio 8.40x
+  au_ih_pac_L1  native +0.2425252511   live +0.5665094439
+CONDITIONAL NLS (ROW E1-ih) -- EC 0.5397 and dy 0 held: au_ih_pac_L1 +0.566509 (t 4.51)
+  au_ih_dy      native +0.4107362154   retired 0
   au_ih_pnew               = +0.1735616083009079   <- production a_ih_pnew (ported (READ), LADDER ROW 2.3b 2026-09-03: the new-dwelling
                               relative-price leg -au_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100) on the LIVE target,
-                              regressor FRACTION (PERCENT - PERCENT, /100 visible); C3 live-law wedge max 2.7489e-02, leg max 5.2675e-03 sd 2.3628e-03)
+                              regressor FRACTION (PERCENT - PERCENT, /100 visible); C3 live-law wedge max 2.7411e-02, leg max 5.2669e-03 sd 2.3558e-03)
 [superseded 2026-09-03, ladder row 2.3b: all three are ported now] NOT PORTED, S-3, sized: c_eg +0.5481 on dln_ph(-1), a_ih_ph +0.0434, a_ih_pnew +0.1736 — no house-price /
   IH-deflator series in the twin (UP-housing); rho_ih_aux +0.6990 (target AR; LR gap response 3.32x impact).
 
 estimated:
-  au_dwl_tar_const         = -5.1474667746
-  au_ih_o_drift            = +0.0066932128
-  au_ih_o_ar_L1            = +0.1054288051
+  au_dwl_tar_const         = -5.1875662219
+  au_ih_o_drift            = +0.0066506724
+  au_ih_o_ar_L1            = +0.1069596116
 
 imposed (disclosed):
   au_dwl_scale             = +1.0000000000   (unit LR elasticity; production imposes a_ih_y == 1-rho_ih_aux)
@@ -88,8 +88,8 @@ standing claim that the twin had none. §1.-74 built blocks/financial.mod — AU
 reads AU_I10Y_GAP at 0.6811 and the twin HAS a term structure. Found by Check T.
 
 minted PAC expectation parameters:
-  h_pac_ih_component1_constant                         = +0.0029590209593746
-  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0595977742191712
+  h_pac_ih_component1_constant                         = +0.0029567787040682
+  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0605020656440830
   h_pac_ih_component1_var_AU_HD_GAP_lag_1              = +0.0000000000000000
   h_pac_ih_component1_var_AU_IH_HAT_lag_1              = +0.0000000000000000
   h_pac_ih_component1_var_AU_YHAT_NM_lag_1             = +0.0000000000000000
@@ -107,29 +107,29 @@ minted PAC expectation parameters:
   h_pac_ih_component1_var_AU_DPCOM_lag_1               = +0.0000000000000000
   h_pac_ih_component1_var_AU_PIBAR_lag_1               = +0.0000000000000000
   h_pac_ih_component1_var_AU_PI_M_lag_1                = +0.0000000000000000
-  pac_ih_component1_pac_growth_neutrality_correction   = -0.0241791213859348
-  h_pac_ih_component2_constant                         = -0.0000127073298068
+  pac_ih_component1_pac_growth_neutrality_correction   = -0.0240424599777052
+  h_pac_ih_component2_constant                         = -0.0000126018636816
   h_pac_ih_component2_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
   h_pac_ih_component2_var_AU_HD_GAP_lag_1              = +0.0000000000000000
-  h_pac_ih_component2_var_AU_IH_HAT_lag_1              = +0.3610423997969455
-  h_pac_ih_component2_var_AU_YHAT_NM_lag_1             = +0.1261359728575709
-  h_pac_ih_component2_var_AU_I_GAP_lag_1               = -0.0029090712900545
+  h_pac_ih_component2_var_AU_IH_HAT_lag_1              = +0.3607179192751000
+  h_pac_ih_component2_var_AU_YHAT_NM_lag_1             = +0.1261090618985330
+  h_pac_ih_component2_var_AU_I_GAP_lag_1               = -0.0029160664743833
   h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1           = +0.0000000000000000
-  h_pac_ih_component2_var_AU_PI_GAP_lag_1              = +0.0020096455803901
-  h_pac_ih_component2_var_AU_U_GAP_lag_1               = -0.0000827166762862
-  h_pac_ih_component2_var_AU_QM_GAP_lag_1              = +0.0241701163042434
-  h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0334066232558677
-  h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0171026560669877
-  h_pac_ih_component2_var_AU_S_GAP_lag_1               = -0.0000012441715404
-  h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1           = +0.0000041442949221
-  h_pac_ih_component2_var_AU_G_GAP_lag_1               = -0.0005366983256374
-  h_pac_ih_component2_var_AU_YHAT_US_lag_1             = -0.0000019048060817
-  h_pac_ih_component2_var_AU_DPCOM_lag_1               = +0.0003205552831614
-  h_pac_ih_component2_var_AU_PIBAR_lag_1               = +0.0000049412568457
-  h_pac_ih_component2_var_AU_PI_M_lag_1                = +0.0000153904708452
+  h_pac_ih_component2_var_AU_PI_GAP_lag_1              = +0.0020081958795790
+  h_pac_ih_component2_var_AU_U_GAP_lag_1               = -0.0000817441222493
+  h_pac_ih_component2_var_AU_QM_GAP_lag_1              = +0.0241609987652689
+  h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0333734531801718
+  h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0171302518059196
+  h_pac_ih_component2_var_AU_S_GAP_lag_1               = -0.0000012161657176
+  h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1           = +0.0000040934659891
+  h_pac_ih_component2_var_AU_G_GAP_lag_1               = -0.0005187620652853
+  h_pac_ih_component2_var_AU_YHAT_US_lag_1             = -0.0000017307494332
+  h_pac_ih_component2_var_AU_DPCOM_lag_1               = +0.0003215346070898
+  h_pac_ih_component2_var_AU_PIBAR_lag_1               = +0.0000047595722493
+  h_pac_ih_component2_var_AU_PI_M_lag_1                = +0.0000154034096412
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (28-Sep-2026 20:43:38).
+// This file has been generated by Dynare (30-Sep-2026 10:53:48).
 h_pac_ih_component1_constant+au_ih_hat_w*h_pac_ih_component2_constant + (h_pac_ih_component1_var_AUX_DIFF_10_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IH_O(-1))
  + (h_pac_ih_component1_var_AU_HD_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_HD_GAP_lag_1)*AU_HD_GAP(-1)
  + (h_pac_ih_component1_var_AU_IH_HAT_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_IH_HAT_lag_1)*AU_IH_HAT(-1)
@@ -163,7 +163,7 @@ trend and NOT capital-inclusive potential: "housing chased its own capital ->
 business investment reads AU_YSTAR_L, exactly as production splits them.
 
 THE SCARCITY GAP (§1.-96), perceived vs realized persistence:
-  au_hd_gap_ar_L1 = +0.9947570854   PERCEIVED (estimated here, a speed)
+  au_hd_gap_ar_L1 = +0.9933395343   PERCEIVED (estimated here, a speed)
   au_rho_hd       = +0.7140000000   REALIZED  (ported, au_pac.mod:2533, a theory persistence)
   a_ih_hd_w       = +0.3010000000   the loading, RAW and lagged — production's own
     (a_ih_hd = 0.301, au_pac.mod:2192). FRACTION class both sides, so NO /100
@@ -217,9 +217,9 @@ dynare/aux/model_object.json, asserted to 1e-12, never typed:
   "zero real housing price growth at SS"), while P69's series is a NOMINAL
   index. History = log(ph) - log(AU_PQ), LINEARLY DE-TRENDED; AU_DLN_PH is built
   as diff(AU_PH_GAP) so the residual-free accumulator identity holds exactly.
-  CONTROL C2 (on data, before the model runs): raw real drift +0.00798 log/q,
-  de-trended drift +1.49e-18 log/q — the de-trend is load-bearing, not decoration.
-  ⚠ DISCLOSED, NOT GATED: sd(AU_DLN_PH) = 0.02073. The ported law has effective
+  CONTROL C2 (on data, before the model runs): raw real drift +0.00796 log/q,
+  de-trended drift +1.20e-18 log/q — the de-trend is load-bearing, not decoration.
+  ⚠ DISCLOSED, NOT GATED: sd(AU_DLN_PH) = 0.02078. The ported law has effective
   root 1-lambda_ph = 0.816 (half-life ~3.4 q) while the de-trended house-price
   gap has decade-long swings, so res_AU_DLN_PH is EXPECTED to be large. That is
   an honest statement about the object, not a failed port: production carries
@@ -228,7 +228,7 @@ dynare/aux/model_object.json, asserted to 1e-12, never typed:
 === M6 STAGE 7 STEP F: dln_ih_1, pi_Q_dw, p_Qdw_level (PORTED, READ not typed) ===
   au_rho_pdw               = +0.6848   <- production rho_pdw
   au_phi_w_pdw             = +0.09669999999999999   <- production phi_w_pdw
-  CONTROLS: std(AU_PI_Q_DW) = 1.099797e-01, std(AU_DLN_IH_L1) = 4.209052e+00. Both > 0.
+  CONTROLS: std(AU_PI_Q_DW) = 1.096348e-01, std(AU_DLN_IH_L1) = 4.193432e+00. Both > 0.
   ⚠ INERT AND SAID SO: ph_eq's beta_rent_ph is EXACTLY ZERO, so nothing in the twin
   reads the dwelling deflator today. Carried because the object is real and cheap.
 

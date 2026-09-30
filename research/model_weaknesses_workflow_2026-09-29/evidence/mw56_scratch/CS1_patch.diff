@@ -1,0 +1,33 @@
+--- dd_twin/blocks/consumption.m	2026-09-29 06:55:11
++++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/c03fa17b-ee30-4de7-973d-c185b2bd0ee9/scratchpad/mw56_twin/dd_twin/blocks/consumption.m	2026-09-30 10:03:42
+@@ -243,6 +243,16 @@
+ % a_c_i/a_c_pi are DISPLAY SPACE in au_pac.mod (x100; /100 in the equation):
+ direct_i  = pprod('a_c_i')  / 100;
+ direct_pi = pprod('a_c_pi') / 100;
++% ---- ROW CS1 (MW6.1, R154, register 1.-708): the target's real-rate semi-elasticity is the AU ESTIMATE, not FR-BDF's anchor. theta is the
++% tied pair (a_c_i = -a_c_pi) estimated with every ported coefficient held, on the model's own residual (the exact route, full sample,
++% t -2.11; research/model_weaknesses_workflow_2026-09-29/evidence/mw3/cs1_rate_estimate.txt). A literal with provenance (the DP1/R138
++% precedent): this block has no estimation stage. Re-estimate at each data vintage with tools/mw3_cs1_rate_estimate.py's exact route.
++cs1_prod_i = direct_i; cs1_prod_pi = direct_pi;   % FR-BDF's anchor (production a_c_i/100, a_c_pi/100), kept for provenance
++cs1_ev = fileread(fullfile('..', '..', 'research', 'model_weaknesses_workflow_2026-09-29', 'evidence', 'mw3', 'cs1_rate_estimate.txt'));
++cs1_tok = regexp(cs1_ev, 'CS1_THETA_FULL ([-+0-9.]+)', 'tokens', 'once'); assert(~isempty(cs1_tok), 'ROW CS1: the evidence file carries no CS1_THETA_FULL line');
++direct_i  = -0.017451569012;
++direct_pi = -direct_i;
++assert(abs(direct_i - str2double(cs1_tok{1})) < 1e-12, 'ROW CS1: the literal %.12f is not the evidence file''s %s', direct_i, cs1_tok{1});
+ % the BELIEF c_hat income combo weight: a_c_y*((1-phi_fo)*w_qn_m + w_qn_nm +
+ % w_qn_nmk + w_qn_dw)  [aux_consumption.mod var_c — the h-relevant object; the
+ % LIVE :2140 leg reads de-drifted POTENTIAL levels the twin does not carry, whose
+@@ -585,9 +595,10 @@
+ % Self-asserting: the belief legs must equal production's COMPANION values, not its live ones.
+ assert(abs(pval('au_c_tw_yh') - 1.0) < 1e-12, ...
+     'M2/c: the belief yh weight must be the companion a_c_yh = 1.0, not the live/PV 0.0862');
+-assert(abs(pval('au_c_tw_i')  - pprod('a_c_i')/100)  < 1e-15 && ...
+-       abs(pval('au_c_tw_pi') - pprod('a_c_pi')/100) < 1e-15, ...
+-    'M2/c: belief rate/inflation weights must be production display-space a_c_i,a_c_pi over 100');
++assert(abs(pval('au_c_tw_i')  - direct_i)  < 1e-15 && abs(pval('au_c_tw_pi') - direct_pi) < 1e-15, ...
++    'ROW CS1: belief rate/inflation weights must be the AU estimate (the tied pair)');
++assert(abs(cs1_prod_i - pprod('a_c_i')/100) < 1e-15 && abs(cs1_prod_pi - pprod('a_c_pi')/100) < 1e-15, ...
++    'M2/c (provenance): the anchor kept beside the estimate must still be production display-space a_c_i,a_c_pi over 100');
+ % ⚠ a_c_y = 0 and a_c_u = 0 in the COMPANION, so those legs are GONE from the belief target.
+ % direct_y is retained ONLY to size the disclosure in the report below; it is not wired.
+ assert(pprod('a_c_u') == 0, 'M2/c: a_c_u came alive in the compiled model -- port it.');
