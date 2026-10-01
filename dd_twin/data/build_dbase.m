@@ -94,7 +94,7 @@ root = fileparts(mfilename('fullpath'));
 addpath(fileparts(root));   % dd_twin/ — iad_weights.m, pval.m. run_pilot adds it too;
                             % this makes the bridge runnable on its own.
 csvpath = fullfile(root, '..', '..', 'data', 'manual_data_quarterly.csv');
-T = readtable(csvpath);
+T = twin_cut(readtable(csvpath), 'manual_data_quarterly.csv');   % E1 (register 1.-715): TWIN_DATA_END, no-op when unset
 
 d1 = T.date(1);
 q1 = dates(sprintf('%dQ%d', year(d1), floor((month(d1)-1)/3)+1));
@@ -145,10 +145,10 @@ pi_au_q_pre = [NaN; 100*diff(log(T.au_cpi))];        % percent/quarter, used twi
 qkey = @(d) year(d)*4 + floor((month(d)-1)/3);
 mk   = qkey(T.date);
 
-M         = readtable(fullfile(root, '..', '..', 'data', 'mining_investment_quarterly_cvm.csv'));
+M         = twin_cut(readtable(fullfile(root, '..', '..', 'data', 'mining_investment_quarterly_cvm.csv')), 'mining_investment_quarterly_cvm.csv');
 AU_IB_M   = align_on(qkey(M.date), M.mining_gfcf_cvm_q, mk) / M_PER_BN;   % $m -> $bn
 
-P         = readtable(fullfile(root, '..', '..', 'data', 'model_data_quarterly.csv'));
+P         = twin_cut(readtable(fullfile(root, '..', '..', 'data', 'model_data_quarterly.csv')), 'model_data_quarterly.csv');
 pcom      = align_on(qkey(P.date), P.GRCPAIAD, mk);
 AU_PCOM_L = log(pcom);
 
@@ -178,7 +178,7 @@ AU_RKB_GAP = r_10y_q - mean(r_10y_q, 'omitnan');
 % --- Step 4 blocks (register §1.-73): dwelling investment, employment, prices.
 % Dwelling investment is the only one that arrives from outside the manual panel,
 % and it carries its date as year/quarter columns rather than a date column.
-D     = readtable(fullfile(root, '..', '..', 'data', 'dwelling_data_quarterly.csv'));
+D     = twin_cut(readtable(fullfile(root, '..', '..', 'data', 'dwelling_data_quarterly.csv')), 'dwelling_data_quarterly.csv');
 dkey  = D.year*4 + (D.quarter - 1);
 AU_IH = align_on(dkey, D.I_dw_cvm_sa, mk) / M_PER_BN;   % $m -> $bn
 
@@ -221,7 +221,7 @@ AU_PQ  = T.au_cpi;
 % ⚠ NOT `P`: this script already binds `P` to the manual/ABS panel and reads it again at
 % AU_X/AU_M/AU_G and the TWI, all BELOW this line. Shadowing it here would have handed those
 % four reads a table with no such columns. Caught before the first run; named PDEF instead.
-PDEF     = readtable(fullfile(root, '..', '..', 'data', 'au_domestic_deflators_q.csv'));
+PDEF     = twin_cut(readtable(fullfile(root, '..', '..', 'data', 'au_domestic_deflators_q.csv')), 'au_domestic_deflators_q.csv');
 AU_PQ_NM = align_on(qkey(PDEF.date), PDEF.dfd_ipd, mk);   % index, same class as AU_PQ (au_cpi)
 % ROW IG7a (register 1.-568): real household labour income = COE deflated by the CONSUMPTION DEFLATOR (the principal's ruling 1.-557(3)), whose
 % history is the ABS 5206 T5 household final consumption implicit price deflator A2303940R (SA, 2023-24 = 100), read through get_series.
@@ -229,7 +229,7 @@ AU_PQ_NM = align_on(qkey(PDEF.date), PDEF.dfd_ipd, mk);   % index, same class as
 if isempty(which('get_series')), addpath(fullfile(root, '..', '..', 'data')); end
 [hfce_d, hfce_v] = get_series('A2303940R');
 HFCE_IPD  = align_on(qkey(hfce_d), hfce_v, mk);
-assert(sum(isfinite(HFCE_IPD)) > 100, 'build_dbase ROW IG7a: the HFCE IPD has %d finite quarters on the panel', sum(isfinite(HFCE_IPD)));
+assert(sum(isfinite(HFCE_IPD)) > twin_min_obs(100), 'build_dbase ROW IG7a: the HFCE IPD has %d finite quarters on the panel', sum(isfinite(HFCE_IPD)));
 AU_HH_DIR = (T.au_coe / M_PER_BN) ./ (HFCE_IPD / 100);   % $bn at 2023-24 consumption prices
 % ⚠ 266 source rows, 1959Q3-2025Q4, against a panel reaching 2026Q1 -- so the LAST quarter is
 % NaN by construction. align_on does not interpolate on purpose (see its header): a missing
@@ -357,7 +357,7 @@ fprintf('  AU_PI_GAP mean %+.4f sd %.4f   corr(nominal gap, retired real gap) = 
 AU_X = align_on(qkey(P.date), P.A2304114F, mk) / M_PER_BN;   % exports of g&s, cvm, $m -> $bn
 AU_M = align_on(qkey(P.date), P.A2304115J, mk) / M_PER_BN;   % imports of g&s, cvm, $m -> $bn
 
-W        = readtable(fullfile(root, '..', '..', 'data', 'wdr_observable_q.csv'));
+W        = twin_cut(readtable(fullfile(root, '..', '..', 'data', 'wdr_observable_q.csv')), 'wdr_observable_q.csv');
 wq       = W.q;                                        % '1991Q1' style keys
 wkey     = zeros(numel(wq),1);
 for t = 1:numel(wq)
@@ -404,6 +404,7 @@ addpath(fullfile(root, '..', '..', 'data', 'pac_blocks', 'matlab_io'));
 [igk, igv, igType] = load_abs_csv_col(fullfile(root, '..', '..', 'data', 'abs_rba', ...
                                      'abs_5206_vol.csv'), 115);
 assert(contains(igType, 'Seasonally Adjusted'), 'build_dbase: AU_IG series type = %s', igType);
+ig_k0 = twin_data_end(); ig_keep = ~(igk - 1 > ig_k0); igk = igk(ig_keep); igv = igv(ig_keep);   % E1 (register 1.-715): igk is load_abs_csv_col's 1-BASED key year*4+q, hence the -1
 AU_IG = align_on(igk, igv, mk) / M_PER_BN;                   % genGov GFCF, cvm, $m -> $bn
 assert(any(isfinite(AU_IG)), 'build_dbase: AU_IG is all-NaN after alignment');
 
@@ -442,7 +443,7 @@ assert(any(isfinite(AU_IG)), 'build_dbase: AU_IG is all-NaN after alignment');
 % The labour objects are built on the LABOUR SERIES' OWN 1978Q1 grid and
 % aligned afterwards: a two-sided filter and a break-dated trend are both
 % much better determined over 192 quarters than over the manual panel's 132.
-L        = readtable(fullfile(root, '..', '..', 'data', 'labour_macro_series.csv'));
+L        = twin_cut(readtable(fullfile(root, '..', '..', 'data', 'labour_macro_series.csv')), 'labour_macro_series.csv');
 lk       = qkey(L.date);
 AU_U     = align_on(lk, L.unemployment_rate_sa, mk);           % unemployment rate, PERCENT
 
@@ -1224,7 +1225,7 @@ AU_IV_STOCK = IVS;  AU_IV_GAP = IVG;  AU_IV_AG = IVA;  AU_IV_M = IVM;
 % the target equals the data and the speeds are not identified). The FARM buffer is WITHDRAWN: farm exports sit inside the non-resource host at
 % the average content, so any shock that moves non-resource exports (the RER on a terms-of-trade rise) left a PERMANENT farm inventory flow
 % (+0.010 % of GDP/q, measured); a farm export split needs a data row first (ABS rural goods include processed food, IO xag does not).
-BG3  = readtable(fullfile(root, '..', '..', 'data', 'abs_bop_goods_exports_cvm_2026q2.csv'), 'TextType', 'string', 'Delimiter', ',');
+BG3  = twin_cut(readtable(fullfile(root, '..', '..', 'data', 'abs_bop_goods_exports_cvm_2026q2.csv'), 'TextType', 'string', 'Delimiter', ','), 'abs_bop_goods_exports_cvm_2026q2.csv');
 bk3  = @(s) str2double(extractBefore(s, 5))*4 + str2double(extractAfter(s, 6)) - 1;   % '2026-Q1' -> the qkey of 2026Q1
 xr3  = zeros(numel(mk), 1);
 for it3 = [1400 1450 1500]
@@ -1234,7 +1235,7 @@ for it3 = [1400 1450 1500]
 end
 AU_X_RES = xr3 / M_PER_BN;                          % $m -> $bn, NaN wherever any of the three items is missing
 AU_X_NR  = AU_X - AU_X_RES;
-SP3  = readtable(fullfile(root, '..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string');
+SP3  = twin_cut(readtable(fullfile(root, '..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string'), 'sector_va_panel.csv');
 sk3  = qkey(datetime(SP3.date, 'InputFormat', 'yyyy-MM-dd'));
 QM3  = align_on(sk3, SP3.q_mining, mk) / M_PER_BN; QA3 = align_on(sk3, SP3.q_ag, mk) / M_PER_BN;   % the SAME columns build_sector_layer.m reads
 IW3  = io_content_weights();
@@ -1404,14 +1405,14 @@ fprintf('build_dbase IG5-D at %s: employment shares (ABS Labour Account) mining 
 % (the sector layer runs at 6y/6z). The ABS panel's q_market column, the SAME column build_sector_layer.m reads; its CONTROL C-DP5
 % asserts the layer's series equals this one to 1e-10 wherever both are finite.
 QNM5 = align_on(sk3, SP3.q_market, mk) / M_PER_BN;
-assert(sum(isfinite(QNM5)) >= 100 && all(QNM5(isfinite(QNM5)) > 0), 'build_dbase ROW DP5: market GVA is not a positive $bn series with >= 100 quarters');
+assert(sum(isfinite(QNM5)) >= twin_min_obs(100) && all(QNM5(isfinite(QNM5)) > 0), 'build_dbase ROW DP5: market GVA is not a positive $bn series with >= 100 quarters');
 dbase.AU_Q_NM = dseries(QNM5, dbase.dates(1), 'AU_Q_NM');
 
 % ROW IG7c2 (register 1.-575): household PROPERTY INCOME receivable (interest, dividends, reinvested earnings, rent on natural assets), ABS 5206
 % household income account A2302916W (SA, $m -> $bn), read through get_series; at consumption prices by the HFCE IPD (IG7a's deflator).
 % build_sector_layer.m ties it to distributed GOS (AU_PROPADJ), so the identities hold exactly on history.
 [pi_d, pi_v] = get_series('A2302916W'); PROPN = align_on(qkey(pi_d), pi_v, mk) / M_PER_BN;
-assert(sum(isfinite(PROPN)) > 100 && all(PROPN(isfinite(PROPN)) > 0), 'build_dbase ROW IG7c: property income receivable is not a positive $bn series');
+assert(sum(isfinite(PROPN)) > twin_min_obs(100) && all(PROPN(isfinite(PROPN)) > 0), 'build_dbase ROW IG7c: property income receivable is not a positive $bn series');
 dbase.AU_PROPN   = dseries(PROPN, dbase.dates(1), 'AU_PROPN');
 dbase.AU_PROP_HR = dseries(PROPN ./ (HFCE_IPD / 100), dbase.dates(1), 'AU_PROP_HR');
 

@@ -966,7 +966,7 @@ assert(std(rc_lh(isfinite(rc_lh))) > 1e-6, ...
 % correlation against the generated path is REPORTED in the block report.
 rc_cmp = NaN;
 try
-    rc_T = readtable(fullfile('..', '..', 'data', 'au_mortgage_rate_q.csv'));
+    rc_T = twin_cut(readtable(fullfile('..', '..', 'data', 'au_mortgage_rate_q.csv')), 'au_mortgage_rate_q.csv');   % E1 (register 1.-715)
     rc_m = rc_T.mortgage_rate_ann_pct(:) / 4;          % annual per cent -> %/q, the visible bridge
     rc_n = min(numel(rc_m), nT);
     rc_a = rc_lh(1:rc_n); rc_b = rc_m(1:rc_n);

@@ -133,6 +133,14 @@ dbase_trend = dbase;
 mv   = intersect(dbase.name, [M_.endo_names; M_.exo_names]);
 obs  = all(isfinite(dbase{mv{:}}.data), 2);
 last     = dbase.dates(find(obs, 1, 'last'));
+% FORECAST EVALUATION T0/T1 ONLY (register §1.-715): TWIN_LAUNCH=<YYYYQn> launches at an EARLIER observed quarter of THIS dbase. The
+% inversion, the rebase windows and every launch value then stop at it; dbase_trend (the AU_EFF_L / AU_LSUP_L drifts, R69) keeps the
+% whole history on purpose -- those tiers hold today's trends, which is what makes them diagnostics. Unset = unchanged.
+envl = strtrim(getenv('TWIN_LAUNCH'));
+if ~isempty(envl)
+    ql = dates(envl); assert(ql <= last && obs(dbase.dates == ql), 'twin_baseline: TWIN_LAUNCH=%s is not an observed quarter on or before %s', envl, char(last));
+    last = ql; fprintf('twin_baseline: TWIN_LAUNCH -- launch moved to %s (trend drifts still from the whole dbase)\n', envl);
+end
 firstinv = max(dates('1995Q1'), dbase.dates(find(obs, 1, 'first')));
 
 [dbase, info]     = checkdatabaseforinversion(dbase(firstinv:last), M_);

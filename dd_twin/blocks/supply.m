@@ -556,7 +556,7 @@ l2_dkb  = [NaN; l2_kb(2:end) - l2_kb(1:end-1)] - pval('au_g_ib')/100;
 l2_ok   = isfinite(l2_k) & isfinite(l2_dkb); l2_ok(1:8) = false;   % drop the recursion's burn-in
 l2_corr = corr(l2_k(l2_ok), l2_dkb(l2_ok));
 l2_mad  = mean(abs(l2_k(l2_ok) - l2_dkb(l2_ok)));
-assert(l2_corr > 0.40 && l2_corr < 0.95, ...
+twin_bar(l2_corr > 0.40 && l2_corr < 0.95, ...   % E1 (register 1.-715): an assert unless TWIN_DATA_END
     ['supply STEP L2 (C3): corr(ported recursion, twin dlog(AU_KB)) = %.4f is OUTSIDE the band ' ...
      '[0.40, 0.95] this row''s disclosure asserts. Above it the two forms would be equivalent and ' ...
      'the row should be DDFORM; below it they would be unrelated and the port would need a reason ' ...
@@ -705,7 +705,7 @@ assert(isequal(isnan(YNM_B), isnan(dbase.AU_YHAT_NM.data)), ...
 e3resid = max(abs(YNM_B(e3k0:e3k1) - dbase.AU_YHAT_NM.data(e3k0:e3k1)));
 assert(e3resid <= 1e-12, 'supply ROW NL4-E3 C-E3 (i): |law_B - dbase.AU_YHAT_NM| = %.3e > 1e-12', e3resid);
 e3armL = max(abs(YNM_A(e3k0:e3k1) - YNM_B(e3k0:e3k1)));
-assert(e3armL >= 1.469823e-04, ['supply ROW NL4-E3 C-E3 arm L: max|law_A - law_B| = %.3e < the T0 bar ' ...
+twin_bar(e3armL >= 1.469823e-04, ['supply ROW NL4-E3 C-E3 arm L: max|law_A - law_B| = %.3e < the T0 bar ' ...
     '1.469823e-04 -- the placeholders may have survived'], e3armL);
 e3kid = max(abs(YNM_ID(e3k0:e3k1) - YNM_A(e3k0:e3k1)));
 assert(e3kid < 1e-15, 'supply ROW NL4-E3 C-E3 K-ID: shares := production weights does not reproduce law_A (%.3e)', e3kid);
@@ -724,7 +724,7 @@ c4f = @(x) fillmissing(x, 'constant', 0); c4Sl = [NaN; c4S(1:end-1)]; c4Yl = [Na
 assert(isequal(isfinite(c4L), isfinite(c4Y)), 'supply ROW NL4-E4c C-E4c (i): AU_IV_L NaN mask moved');
 c4sc  = max(1, max(abs(c4L(isfinite(c4L)))));
 c4law = c4S.*exp(c4Y) - c4Sl.*exp(c4Yl) + c4B;   c4ok = isfinite(c4law) & isfinite(c4L);
-assert(sum(c4ok) >= 100, 'supply ROW NL4-E4c C-E4c (ii): only %d evaluable quarters', sum(c4ok));
+assert(sum(c4ok) >= twin_min_obs(100), 'supply ROW NL4-E4c C-E4c (ii): only %d evaluable quarters', sum(c4ok));
 c4res = max(abs(c4law(c4ok) - c4L(c4ok)));
 assert(c4res <= 1e-12*c4sc, 'supply ROW NL4-E4c C-E4c (ii): |law - dbase.AU_IV_L| = %.3e', c4res);
 c4drop = isfinite(c4Y) & ~isfinite(c4Yl) & (c4f(c4Sl) ~= 0);
@@ -734,7 +734,7 @@ c4d = c4L - c4lin;  c4okd = isfinite(c4d) & isfinite(c4x);
 c4attr = max(abs(c4d(c4okd) - c4x(c4okd)));
 assert(c4attr <= 1e-12*c4sc, 'supply ROW NL4-E4c C-E4c (iv): history - pre-row form ~= the cross term (%.3e)', c4attr);
 c4armL = max(abs(c4d(c4okd)));
-assert(c4armL >= 1.090001e-01, 'supply ROW NL4-E4c C-E4c arm L: %.3e < BAR_L (1.090001e-01) -- the history stayed at the pre-row form', c4armL);
+twin_bar(c4armL >= 1.090001e-01, 'supply ROW NL4-E4c C-E4c arm L: %.3e < BAR_L (1.090001e-01) -- the history stayed at the pre-row form', c4armL);
 c4xA = c4f(c4S).*(exp(c4Y) - exp(c4Yl));                                                 % NEG-A: lag dropped
 assert(max(abs(c4d(c4okd) - c4xA(c4okd))) > 1e-9*c4sc, 'C-E4c NEG-A did not fire');
 assert(max(abs(c4law(c4ok) - c4lin(c4ok))) > 1e-12*c4sc, 'C-E4c NEG-B (unpatched history) did not fire');
@@ -834,11 +834,11 @@ b82g = @(x) [NaN; diff(log(x))];   % KEPT (ROW NL2-A3): the STAGE 8b2 tilt legs 
 % ismember join, same >= 120 floor) -- one alignment written twice, LOCKED by build_sector_layer's
 % own CONTROL C-A3-3b below, which reconstructs this block's QDW from what it saved and compares
 % it to build_sector_layer's independent read of the same file.
-b82P  = readtable(fullfile('..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string');
+b82P  = twin_cut(readtable(fullfile('..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string'), 'sector_va_panel.csv');   % E1 (register 1.-715)
 b82pd = datetime(b82P.date, 'InputFormat', 'yyyy-MM-dd'); b82pq = string(year(b82pd)) + "Q" + string(quarter(b82pd));
 b82n  = dbase.nobs; b82dq = strings(b82n, 1); for b82i = 1:b82n, b82dq(b82i) = string(strtrim(char(dbase.dates(b82i)))); end
 [b82tf, b82loc] = ismember(b82dq, b82pq);
-assert(sum(b82tf) >= 120, 'supply STAGE 8b2 (ROW NL2-A3): only %d dbase quarters found in the ABS panel', sum(b82tf));
+assert(sum(b82tf) >= twin_min_obs(120), 'supply STAGE 8b2 (ROW NL2-A3): only %d dbase quarters found in the ABS panel', sum(b82tf));
 QDW = nan(b82n, 1); QDW(b82tf) = double(b82P.q_dwellings(b82loc(b82tf))) / 1000;   % $m -> $bn
 au_od_rent_bw = @(nm) str2double(regexp(fileread(fullfile('..', '..', 'data', 'io_bridge_coefficients.csv')), ...
     ['(?m)^' nm ',([-+0-9.eE]+),'], 'tokens', 'once'));
@@ -874,7 +874,7 @@ dbase.AU_Q_NMK_DEM_L = dseries(b82_w*log(b82S), dbase.dates(1), 'AU_Q_NMK_DEM_L'
 b82in = [dbase.AU_HH_COR.data, YDW, dbase.AU_IB_NM.data, dbase.AU_IB_M.data, dbase.AU_IH.data, ...
          dbase.AU_G.data, dbase.AU_IG.data, dbase.AU_X_NR.data, dbase.AU_X_RES.data, QDW];
 b82ok = all(isfinite(b82in), 2);
-assert(sum(b82ok) >= 100, 'supply C-A3-1: only %d finite quarters', sum(b82ok));
+assert(sum(b82ok) >= twin_min_obs(100), 'supply C-A3-1: only %d finite quarters', sum(b82ok));
 assert(isequal(isfinite(b82S), b82ok), 'supply C-A3-1: the NaN pattern is not the union of the inputs');
 b82lastin = find(b82ok, 1, 'last');   % ROW NL2-A3: the last quarter EVERY input of S is finite; twin_baseline launches no later (its inputs are model variables; AU_IB_M and AU_IH end a quarter before dbase)
 assert(isfinite(dbase.AU_Q_NMK_DEM_L.data(b82lastin)), 'supply C-A3-1: AU_Q_NMK_DEM_L is not finite at the last quarter all its inputs are (%s)', char(dbase.dates(b82lastin)));

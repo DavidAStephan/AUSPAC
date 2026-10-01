@@ -202,6 +202,9 @@ try
     setenv('DD_TWIN_LAYER_PASS', 'final');
     run(fullfile(root, 'data', 'build_sector_layer.m'));
 
+    twin_cut_guard(fullfile(root, 'data', 'dbase.mat'));           % E1 (register 1.-715): no-op unless TWIN_DATA_END is set
+    twin_cut_guard(fullfile(root, 'data', 'dbase_updated.mat'));
+
     fprintf('=== PILOT step 7: aggregate + compile joint model ===\n');
     cd(fullfile(root, 'model'));
     build_joint;

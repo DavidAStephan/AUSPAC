@@ -156,14 +156,14 @@ assert(abs(pval('au_rs0') - au_rs0) < 1e-12, 'fiscal ROW NL5-D2v: au_rs0 did not
 % against build_sector_layer's own (AU_SHE_G+AU_SHE_IG)(e7t1) by CONTROL C-SHE there (this file
 % cannot see it -- it runs first).
 if isempty(which('get_series')), addpath(fullfile('..', '..', 'data')); end
-d2v_P  = readtable(fullfile('..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string');
+d2v_P  = twin_cut(readtable(fullfile('..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string'), 'sector_va_panel.csv');   % E1 (register 1.-715)
 d2v_pd = datetime(d2v_P.date, 'InputFormat', 'yyyy-MM-dd');
 d2v_dq = strings(nT, 1); for d2v_i = 1:nT, d2v_dq(d2v_i) = string(strtrim(char(dbase.dates(d2v_i)))); end
 d2v_gp = abs(d2v_P.q_gdp - d2v_P.q_gva - d2v_P.q_tls - d2v_P.q_sd) ./ d2v_P.q_gdp;
 d2v_best = Inf; d2v_ry = NaN;
-for d2v_y = 2015:year(d2v_pd(end))
+for d2v_y = min(2015, year(d2v_pd(end)) - 1):year(d2v_pd(end))   % E1 (register 1.-715): the floor moves only when the data end before 2016
     d2v_w = (d2v_pd >= datetime(d2v_y-1, 7, 1)) & (d2v_pd <= datetime(d2v_y, 6, 30));
-    if sum(d2v_w) == 4 && all(isfinite(d2v_gp(d2v_w))) && mean(d2v_gp(d2v_w)) < d2v_best, d2v_best = mean(d2v_gp(d2v_w)); d2v_ry = d2v_y; end
+    if sum(d2v_w) == 4 && all(isfinite(d2v_gp(d2v_w))) && (mean(d2v_gp(d2v_w)) < d2v_best || isfinite(twin_data_end())), d2v_best = mean(d2v_gp(d2v_w)); d2v_ry = d2v_y; end   % A2: build_sector_layer.m's rule
 end
 assert(isfinite(d2v_ry), 'fiscal ROW NL5-D2v: no complete July-June reference year found in the panel');
 d2v_wf   = (d2v_pd >= datetime(d2v_ry-1, 7, 1)) & (d2v_pd <= datetime(d2v_ry, 6, 30));
@@ -187,7 +187,7 @@ d2v_dk = zeros(nT, 1); for d2v_i = 1:nT, d2v_dk(d2v_i) = str2double(extractBefor
 d2v_ipd = nan(nT, 1); [d2v_tf, d2v_lo] = ismember(d2v_dk, d2v_hk); d2v_ipd(d2v_tf) = d2v_hv(d2v_lo(d2v_tf));
 d2v_paC = 100*log(d2v_ipd/100) - d2v_PL.C;
 d2v_f1 = find(isfinite(d2v_paC), 1); d2v_f2 = find(isfinite(d2v_paC), 1, 'last');
-assert(~isempty(d2v_f1) && d2v_f2 - d2v_f1 > 100, 'fiscal ROW NL5-D2v: the HFCE IPD and the consumption price overlap in too few quarters');
+assert(~isempty(d2v_f1) && d2v_f2 - d2v_f1 > twin_min_obs(100), 'fiscal ROW NL5-D2v: the HFCE IPD and the consumption price overlap in too few quarters');
 if e7t1 < d2v_f1, d2v_paC_t1 = d2v_paC(d2v_f1); elseif e7t1 > d2v_f2, d2v_paC_t1 = d2v_paC(d2v_f2); else, d2v_paC_t1 = d2v_paC(e7t1); end
 d2v_px = @(f, pa) exp((d2v_PL.(f)(e7t1) + pa)/100);
 d2v_enC  = dbase.AU_HH_COR.data(e7t1) * d2v_px('C', d2v_paC_t1);
@@ -822,7 +822,7 @@ assert(~isempty(d8t0) && d8t1 > d8t0 + 8, 'fiscal D: no usable window');
 % ⭐ CONTROL C-A3-4 (ROW NL2-A3): [D2]'s window must carry at least 100 quarters -- the
 % level-form scale/derivative controls in supply.m (C-A3-1/C-A3-2) and this row's declared
 % normalisation (au_yhat_nmkdem_const, :628 above) all rest on this window's fidelity.
-assert(d8t1 - d8t0 + 1 >= 100, ...
+assert(d8t1 - d8t0 + 1 >= twin_min_obs(100), ...   % E1 (register 1.-715): twin_min_obs = 100 unless TWIN_DATA_END
     'fiscal D (C-A3-4): [D2] window is only %d quarters (need >= 100)', d8t1 - d8t0 + 1);
 
 d8_eps = nan(nT,1); d8_qn = nan(nT,1); d8_raw = nan(nT,1);

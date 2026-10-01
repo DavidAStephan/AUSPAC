@@ -25,6 +25,16 @@ function [dates, vals] = get_series(name, freq)
             dcol = vn{1};                                   % first column is the date
             dates = datetime(string(T.(dcol)), 'InputFormat','yyyy-MM-dd');
             vals  = T{:, j};
+            % E1 of the dd forecast evaluation (register §1.-715): TWIN_DATA_END=<YYYYQn> drops every observation dated after
+            % the cut-off; an ANNUAL observation survives only if its whole year is observed. Unset = untouched (production).
+            ce = strtrim(getenv('TWIN_DATA_END'));
+            if ~isempty(ce)
+                tk = regexp(ce, '^(\d{4})Q([1-4])$', 'tokens', 'once');
+                assert(~isempty(tk), 'get_series: TWIN_DATA_END must be YYYYQn, got ''%s''', ce);
+                k0 = str2double(tk{1})*4 + str2double(tk{2}) - 1;
+                if contains(files{k}, 'annual'), kk = year(dates)*4 + 3; else, kk = year(dates)*4 + floor((month(dates)-1)/3); end
+                keep = ~(kk > k0); dates = dates(keep); vals = vals(keep);
+            end
             return;
         end
     end

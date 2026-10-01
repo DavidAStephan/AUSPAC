@@ -152,7 +152,7 @@ assert(all(isfinite(dbase.AU_HH_YPOT.data(isfinite(qrel)))), 'consumption ROW NL
 assert(all(dbase.AU_HH_YPOT.data(n42d_ok) - n42d_lin(n42d_ok) <= 1e-12), 'consumption ROW NL4-E2d C-D: exact HH_YPOT exceeds its retired linear law -- e^q-1>=q is violated (a sign error)');
 n42d_relwedge = abs(dbase.AU_HH_YPOT.data(n42d_ok) - n42d_lin(n42d_ok)) ./ abs(dbase.AU_HH_YPOT.data(n42d_ok));
 n42d_relmax = max(n42d_relwedge);
-assert(n42d_relmax > 4.104304e-03, 'consumption ROW NL4-E2d C-D arm L: max relative wedge %.4e does not exceed the T0 bar 4.104304e-03 -- the history equals the retired linear law', n42d_relmax);
+twin_bar(n42d_relmax > 4.104304e-03, 'consumption ROW NL4-E2d C-D arm L: max relative wedge %.4e does not exceed the T0 bar 4.104304e-03 -- the history equals the retired linear law', n42d_relmax);
 fprintf('consumption ROW NL4-E2d CONTROL C-D: max relative wedge %.4e (bar 4.1043e-03), max level wedge %.4e\n', n42d_relmax, max(abs(dbase.AU_HH_YPOT.data(n42d_ok) - n42d_lin(n42d_ok))));
 
 % ---- ⭐⭐ M6 STAGE 7 STEP L2: production's dln_c (au_pac.mod:2353), named rather than inline.

@@ -211,7 +211,7 @@ dbase.AU_UC_TREND = dseries(uc_tr, dbase.dates(1), 'AU_UC_TREND');
 % ⛔ AU_DLN_PH IS BUILT AS diff(AU_PH_GAP), NOT INDEPENDENTLY. AU_PH_GAP's equation is a
 % RESIDUAL-FREE identity, so the accumulation must hold to machine precision; building the
 % two separately is exactly how §6 trap 2 broke WALL 1 twice.
-ph_T   = readtable(fullfile('..', '..', 'data', 'house_price_spliced_ext.csv'));
+ph_T   = twin_cut(readtable(fullfile('..', '..', 'data', 'house_price_spliced_ext.csv')), 'house_price_spliced_ext.csv');   % E1 (register 1.-715)
 ph_d   = datetime(ph_T.date);
 ph_q   = year(ph_d)*4 + floor((month(ph_d)-1)/3);            % integer quarter index
 ph_v   = log(ph_T.ph_spliced(:));
@@ -228,14 +228,14 @@ for t = 1:nT_hp
     j = find(ph_q == t0q + (t-1), 1);
     if ~isempty(j), ph_al(t) = ph_v(j); end
 end
-assert(sum(isfinite(ph_al)) > 100, ...
+assert(sum(isfinite(ph_al)) > twin_min_obs(100), ...   % E1 (register 1.-715): twin_min_obs = 100 unless TWIN_DATA_END
     ['dwelling: the house-price join matched only %d of %d quarters from %s -- a DATE ' ...
      'ALIGNMENT failure, not a data gap (the file carries 267 obs to 2026Q1).'], ...
     sum(isfinite(ph_al)), nT_hp, ph_ds);
 ph_cpi = log(dbase.AU_PQ.data);                               % the twin's CPI == AU_PQ
 ph_re  = ph_al - ph_cpi;                                      % log REAL house price
 ph_ok  = isfinite(ph_re);
-assert(sum(ph_ok) > 100, 'dwelling: real house-price series has only %d usable obs', sum(ph_ok));
+assert(sum(ph_ok) > twin_min_obs(100), 'dwelling: real house-price series has only %d usable obs', sum(ph_ok));
 ph_idx = (1:nT_hp)';
 ph_b   = [ones(sum(ph_ok),1) ph_idx(ph_ok)] \ ph_re(ph_ok);   % linear trend
 ph_gp  = nan(nT_hp,1);

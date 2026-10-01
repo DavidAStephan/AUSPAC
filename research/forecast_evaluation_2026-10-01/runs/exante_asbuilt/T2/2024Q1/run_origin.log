@@ -1,0 +1,31 @@
+run_origin T2 2024Q1 | 2026-10-01 14:36:13 | clone /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2024Q1/AUSPAC
+== pilot (TWIN_DATA_END=2024Q1)
+PILOT: ABORTED
+Error using assert
+fiscal ROW NL5-D3 (C4): s_vn0 0.582039 outside (0.02,0.40)
+
+Error in fiscal (line 225)
+assert(d3_s_vn0 > 0.02 && d3_s_vn0 < 0.40, 'fiscal ROW NL5-D3 (C4): s_vn0 %.6f outside (0.02,0.40)', d3_s_vn0);
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6:twin_cut: manual_data_quarterly.csv                      TWIN_DATA_END=2024Q1 keeps 125 of 134 rows
+7:twin_cut: mining_investment_quarterly_cvm.csv            TWIN_DATA_END=2024Q1 keeps 147 of 156 rows
+8:twin_cut: model_data_quarterly.csv                       TWIN_DATA_END=2024Q1 keeps 309 of 319 rows
+9:twin_cut: dwelling_data_quarterly.csv                    TWIN_DATA_END=2024Q1 keeps 259 of 268 rows
+10:twin_cut: au_domestic_deflators_q.csv                    TWIN_DATA_END=2024Q1 keeps 259 of 268 rows
+16:twin_cut: wdr_observable_q.csv                           TWIN_DATA_END=2024Q1 keeps 133 of 142 rows
+17:twin_cut: labour_macro_series.csv                        TWIN_DATA_END=2024Q1 keeps 259 of 268 rows
+25:twin_cut: abs_bop_goods_exports_cvm_2026q2.csv           TWIN_DATA_END=2024Q1 keeps 1554 of 1608 rows
+26:twin_cut: sector_va_panel.csv                            TWIN_DATA_END=2024Q1 keeps 259 of 268 rows
+44:twin_cut: abs_labour_account_emp_by_division_q.csv       TWIN_DATA_END=2024Q1 keeps 714 of 768 rows
+1133:supply ROW NL4-E3: launch shares at 2024Q1: c=0.515672 ibt=0.143674 ih=0.050314 gc=0.222706 gi=0.040222 x=0.248438 m=0.229799 ibm=0.028086; market-slice signed sum 0.862702 (production 0.884580)
+1134:supply ROW NL4-E3 CONTROL C-E3: (i) law_B==dbase.AU_YHAT_NM to 5.204e-18 (<=1e-12); (ii) arm L max|law_A-law_B|=5.143213e-03 (>= bar 1.469823e-04); (iii) K-ID 0.000e+00 (<1e-15)
+1136:twin_cut: sector_va_panel.csv                            TWIN_DATA_END=2024Q1 keeps 259 of 268 rows
+1300:ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 5.204e-18; arm L max|law_A-law_B|=5.143213e-03 (bar 1.469823e-04); K-ID 0.000e+00
+5237:twin_cut: au_mortgage_rate_q.csv                         TWIN_DATA_END=2024Q1 keeps 125 of 128 rows
+5794:twin_cut: house_price_spliced_ext.csv                    TWIN_DATA_END=2024Q1 keeps 259 of 268 rows
+7053:twin_cut: sector_va_panel.csv                            TWIN_DATA_END=2024Q1 keeps 259 of 268 rows
+7080:twin_cut: sector_va_panel.csv                            TWIN_DATA_END=2024Q1 keeps 259 of 268 rows
+pilot: gate ALL PASS lines 1, gate mtime 1790802274 | WALL1 PILOT: ABORTED before step 9 (log line 7082)
+FAILED: WALL1 PILOT: ABORTED before step 9 (log line 7082)
+main tree untouched (witness mtimes unchanged)
+elapsed 54 s

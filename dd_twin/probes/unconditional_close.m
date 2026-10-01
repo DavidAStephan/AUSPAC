@@ -12,6 +12,7 @@ repname = 'unconditional_close_report.txt'; if ucdry, repname = 'unconditional_c
 rep = fullfile(root,'probes',repname); fid = fopen(rep,'w'); c = onCleanup(@() fclose(fid));
 dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
+if ~isempty(getenv('TWIN_SOLVE_ALGO')), options_.solve_algo = str2double(getenv('TWIN_SOLVE_ALGO')); fprintf('unconditional_close: TWIN_SOLVE_ALGO -- backward solver solve_algo %d (forecast evaluation T2-F, register 1.-715 A1)\n', options_.solve_algo); end
 % UC_SET='name=value,...' : POST-COMPILE parameter switches (DIAGNOSTIC). UC_DRY=1 (forced when UC_SET is given): the calibration file is NOT
 % written and the report goes to unconditional_close_report_DRY.txt -- a diagnostic pass must never replace the calibration of record.
 if ~isempty(ucset)

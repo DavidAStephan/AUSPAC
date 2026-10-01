@@ -75,6 +75,7 @@ allpass = true;
 % replication wall in log space.
 options_.dynatol.f = 1e-9;
 options_.dynatol.x = 1e-12;
+if ~isempty(getenv('TWIN_SOLVE_ALGO')), options_.solve_algo = str2double(getenv('TWIN_SOLVE_ALGO')); fprintf('pilot_gate: TWIN_SOLVE_ALGO -- backward solver solve_algo %d (forecast evaluation T2-F, register 1.-715 A1)\n', options_.solve_algo); end
 options_.simul.maxit = 200;
 
 dbase = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
@@ -149,6 +150,10 @@ if ~(idmax < w2), allpass = false; end
 % is carried as a log variable) — comparing it in logs again would be a log of a
 % log, so it is differenced in its own space.
 start_date = dates('2013Q1'); end_date = dates('2015Q4');
+if end_date > lastobs   % E1 (register 1.-715): a cut-off before 2015Q4 -- the same 12-quarter replication, ending at the last observation
+    end_date = lastobs; start_date = lastobs - 11;
+    frep('WALL 1 window: the data end at %s, before 2015Q4 -- replication over %s..%s instead (TWIN_DATA_END)\n', char(lastobs), char(start_date), char(end_date));
+end
 dbase_full = merge(dbase, residuals);
 innovations = dbase_full{M_.exo_names{:}};
 all_vars  = [setdiff(M_.exo_names, residuals.name); M_.endo_names];

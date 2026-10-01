@@ -9,7 +9,7 @@ function S = emp_division_shares(first, n)
 % Quarters before the first ABS quarter (1994Q3) take its shares and quarters after the last take the last shares (disclosed).
 % ONE function, two consumers (data/build_dbase.m builds the histories; blocks/supply.m reads the launch-window shares from those histories).
 f = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'abs_labour_account_emp_by_division_q.csv');
-T = readtable(f, 'TextType', 'string');
+T = twin_cut(readtable(f, 'TextType', 'string'), 'abs_labour_account_emp_by_division_q.csv');   % E1 (register 1.-715)
 assert(all(T.MEASURE == "M19") && all(T.TSEST == 20), 'emp_division_shares: the file must hold M19 (employed persons), seasonally adjusted only');
 key = @(s) str2double(extractBefore(s, '-Q'))*4 + str2double(extractAfter(s, '-Q')) - 1;
 T.k = key(T.TIME_PERIOD);
@@ -18,7 +18,7 @@ val = @(ind) arrayfun(@(k) sum(T.OBS_VALUE(T.k == k & T.LABOURACCT_IND == ind)),
 tot = val("TOTAL"); a = val("A"); b = val("B"); o = val("O") + val("P") + val("Q");
 full = arrayfun(@(k) all(ismember(["A" "B" "O" "P" "Q" "TOTAL"], T.LABOURACCT_IND(T.k == k))), ks);
 ks = ks(full); tot = tot(full); a = a(full); b = b(full); o = o(full);
-assert(numel(ks) > 100 && all(diff(ks) == 1), 'emp_division_shares: the ABS series is short or has a gap');
+assert(numel(ks) > twin_min_obs(100) && all(diff(ks) == 1), 'emp_division_shares: the ABS series is short or has a gap');
 tk = sscanf(char(first), '%dQ%d'); k1 = tk(1)*4 + tk(2) - 1; kr = k1 + (0:n-1)';
 idx = min(max(kr - ks(1) + 1, 1), numel(ks));   % nearest ABS quarter: held flat outside the ABS range
 S = struct('ag', a(idx)./tot(idx), 'm', b(idx)./tot(idx), 'nmk', o(idx)./tot(idx), ...

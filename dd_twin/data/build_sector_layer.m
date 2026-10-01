@@ -4,7 +4,7 @@
 % ⛔ NOTHING IS ESTIMATED OR TYPED: au_kappa_qh and au_w_qn_nm are READ from the compiled production model, as the supply block reads them.
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 dbase = dseries(fullfile(here, 'dbase_updated.mat'));
-P = readtable(fullfile(fileparts(root), 'data', 'sector_va_panel.csv'), 'TextType', 'string');
+P = twin_cut(readtable(fullfile(fileparts(root), 'data', 'sector_va_panel.csv'), 'TextType', 'string'), 'sector_va_panel.csv');   % E1 (register 1.-715)
 PJ = jsondecode(fileread(fullfile(fileparts(root), 'dd_twin', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 wnm = pprod('w_qn_nm');
@@ -16,7 +16,7 @@ n = dbase.nobs; d0 = dbase.dates(1);
 pd = datetime(P.date, 'InputFormat', 'yyyy-MM-dd'); pq = string(year(pd)) + "Q" + string(quarter(pd));
 dq = strings(n, 1); for i = 1:n, dq(i) = string(strtrim(char(dbase.dates(i)))); end
 [tf, loc] = ismember(dq, pq);
-assert(sum(tf) >= 120, 'build_sector_layer: only %d dbase quarters found in the ABS panel', sum(tf));
+assert(sum(tf) >= twin_min_obs(120), 'build_sector_layer: only %d dbase quarters found in the ABS panel', sum(tf));
 col = @(nm) local_col(P.(nm), tf, loc, n) / 1000;                 % $m -> $bn, the units of AU_YER
 QM = col('q_mining'); QNM = col('q_market'); QNMK = col('q_nonmarket'); QDW = col('q_dwellings'); QAG = col('q_ag');
 g = @(nm) dbase.(nm).data;
@@ -32,7 +32,7 @@ S = {'AU_Q_M', QM, lawM, 'AU_QADJ_M'; 'AU_Q_NM', QNM, lawNM, 'AU_QADJ_NM'; 'AU_Q
 % layer's series (the same panel column) must equal it wherever both are finite, or the host was estimated on a different object.
 if any(strcmp(dbase.name, 'AU_Q_NM'))
     qpre5 = dbase.AU_Q_NM.data; ok5 = isfinite(qpre5) & isfinite(QNM);
-    assert(sum(ok5) >= 100 && max(abs(qpre5(ok5) - QNM(ok5))) < 1e-10, 'build_sector_layer ROW DP5 C-DP5: the pre-block AU_Q_NM (build_dbase) differs from the layer''s (max %.3e over %d q)', max(abs(qpre5(ok5) - QNM(ok5))), sum(ok5));
+    assert(sum(ok5) >= twin_min_obs(100) && max(abs(qpre5(ok5) - QNM(ok5))) < 1e-10, 'build_sector_layer ROW DP5 C-DP5: the pre-block AU_Q_NM (build_dbase) differs from the layer''s (max %.3e over %d q)', max(abs(qpre5(ok5) - QNM(ok5))), sum(ok5));
     fprintf('build_sector_layer ROW DP5 C-DP5: pre-block AU_Q_NM = the layer''s to %.1e over %d quarters\n', max(abs(qpre5(ok5) - QNM(ok5))), sum(ok5));
 end
 tot = zeros(n, 1);
@@ -40,7 +40,7 @@ fprintf('build_sector_layer: sector | finite quarters | add-factor first/last | 
 for k = 1:size(S, 1)
     q = S{k, 2}; adj = log(q) - S{k, 3}; ok = isfinite(adj);
     q(~ok) = NaN; adj(~ok) = NaN;
-    assert(sum(ok) >= 100, 'build_sector_layer: %s has only %d finite quarters', S{k, 1}, sum(ok));
+    assert(sum(ok) >= twin_min_obs(100), 'build_sector_layer: %s has only %d finite quarters', S{k, 1}, sum(ok));
     dbase.(S{k, 1}) = dseries(q,   d0, S{k, 1});
     dbase.(S{k, 4}) = dseries(adj, d0, S{k, 4});
     i1 = find(ok, 1); i2 = find(ok, 1, 'last'); sl = 100*(adj(i2) - adj(max(i1, i2-40)))/min(40, i2-i1);
@@ -60,9 +60,11 @@ assert(all(wedge(okw)./dbase.AU_YER.data(okw) > 0.02 & wedge(okw)./dbase.AU_YER.
 % publishes no quarterly current-price industry VA. The price indices are re-based to the ABS REFERENCE YEAR, which is FOUND, not typed:
 % chain-volume components add up exactly in the reference year, so it is the July-June year minimising |GDP - GVA - TLS - SD|.
 gp = abs(P.q_gdp - P.q_gva - P.q_tls - P.q_sd) ./ P.q_gdp; best = Inf; ry = NaN;
-for y = 2015:year(pd(end))
+for y = min(2015, year(pd(end)) - 1):year(pd(end))   % E1 (register 1.-715): the floor moves only when the data end before 2016
     w = (pd >= datetime(y-1, 7, 1)) & (pd <= datetime(y, 6, 30));
-    if sum(w) == 4 && all(isfinite(gp(w))) && mean(gp(w)) < best, best = mean(gp(w)); ry = y; end
+    % A2 (register 1.-715, the principal's ruling): under TWIN_DATA_END the LATEST complete July-June year, the year a real-time ABS vintage
+    % would be referenced to (the final vintage's 2025-26 reference is invisible to a truncated build); unset = the minimum-gap rule, unchanged.
+    if sum(w) == 4 && all(isfinite(gp(w))) && (mean(gp(w)) < best || isfinite(twin_data_end())), best = mean(gp(w)); ry = y; end
 end
 assert(isfinite(ry), 'build_sector_layer M2: no complete July-June year found in the panel');
 refq = string(year(pd((pd >= datetime(ry-1, 7, 1)) & (pd <= datetime(ry, 6, 30))))) + "Q" + string(quarter(pd((pd >= datetime(ry-1, 7, 1)) & (pd <= datetime(ry, 6, 30)))));
@@ -87,7 +89,7 @@ end
 dk_ig7 = zeros(n, 1); for i = 1:n, dk_ig7(i) = str2double(extractBefore(dq(i), 'Q'))*4 + str2double(extractAfter(dq(i), 'Q')) - 1; end
 ipd_ig7 = nan(n, 1); [tf_ig7, lo_ig7] = ismember(dk_ig7, hk_ig7); ipd_ig7(tf_ig7) = hv_ig7(lo_ig7(tf_ig7));
 pa_ig7 = 100*log(ipd_ig7/100) - PL.C; f1_ig7 = find(isfinite(pa_ig7), 1); f2_ig7 = find(isfinite(pa_ig7), 1, 'last');
-assert(~isempty(f1_ig7) && f2_ig7 - f1_ig7 > 100, 'build_sector_layer ROW IG7a: the HFCE IPD and the consumption price overlap in too few quarters');
+assert(~isempty(f1_ig7) && f2_ig7 - f1_ig7 > twin_min_obs(100), 'build_sector_layer ROW IG7a: the HFCE IPD and the consumption price overlap in too few quarters');
 pa_ig7(1:f1_ig7-1) = pa_ig7(f1_ig7); pa_ig7(f2_ig7+1:end) = pa_ig7(f2_ig7);
 PA.C = pa_ig7; dbase.AU_PADJ_C = dseries(pa_ig7, d0, 'AU_PADJ_C');
 fprintf('build_sector_layer ROW IG7a-D: AU_PADJ_C time-varying on history (%s..%s), range %+.3f..%+.3f; held at %+.4f\n', char(dq(f1_ig7)), char(dq(f2_ig7)), min(pa_ig7), max(pa_ig7), pa_ig7(end));
@@ -146,7 +148,7 @@ els = g('AU_ELS_L'); nst = g('AU_NSTAR_L');
 raw = struct('M', pprod('n_q_m')*(log(QM) - els) + pprod('a3_nem')*(log(g('AU_IB_M')) - g('AU_KM_L')), 'NMK', pprod('n_q_nmk')*(log(QNMK) - els), 'AG', pprod('n_q_ag')*(log(QAG) - els));
 fl = fieldnames(raw); LEAF = struct();
 for k = 1:numel(fl)
-    x = raw.(fl{k}); okx = find(isfinite(x)); assert(numel(okx) >= 100, 'build_sector_layer M3: leaf %s has only %d finite quarters', fl{k}, numel(okx));
+    x = raw.(fl{k}); okx = find(isfinite(x)); assert(numel(okx) >= twin_min_obs(100), 'build_sector_layer M3: leaf %s has only %d finite quarters', fl{k}, numel(okx));
     LEAF.(fl{k}) = log(g(['AU_N_' fl{k}])/sh.(fl{k})) - nst;   % the head identity AU_N_i = share*exp(NSTAR + LEAF) holds on history EXACTLY
     adj = LEAF.(fl{k}) - x; fa = find(isfinite(adj), 1); adj(1:fa-1) = adj(fa);   % time-varying on history; the first finite value backwards
     dbase.(['AU_NADJ_' fl{k}])  = dseries(adj, d0, ['AU_NADJ_' fl{k}]);
@@ -189,7 +191,7 @@ assert(abs(odr_supply - odr_id)/abs(odr_id) < 1e-12, ...
 crk = g('AU_C_RENT_K'); ydw3a = g('AU_YHAT_DW_GAP'); qdw3a = dbase.AU_Q_DW.data;   % NOT g(): g captured dbase BY VALUE at :22, before the sector loop wrote AU_Q_DW
 crk_law = qdw3a.*exp(-ydw3a)/odr_id;
 crk_ok  = isfinite(crk) & isfinite(crk_law);
-assert(sum(crk_ok) >= 100, 'build_sector_layer C-A3-3b: AU_C_RENT_K has only %d finite quarters', sum(crk_ok));
+assert(sum(crk_ok) >= twin_min_obs(100), 'build_sector_layer C-A3-3b: AU_C_RENT_K has only %d finite quarters', sum(crk_ok));
 crk_d = crk(crk_ok) - crk_law(crk_ok);
 assert(max(abs(crk_d)) < 1e-12, 'build_sector_layer C-A3-3b: AU_C_RENT_K does not satisfy its own identity (max %.3e)', max(abs(crk_d)));
 crk_pow = qdw3a.*exp(ydw3a)/odr_id;
@@ -202,7 +204,7 @@ assert(max(abs(crk_pd)) > 1e-6, ...
 %     AU_C_RENT_K supply.m actually saved: QDW_supply = AU_C_RENT_K*au_od_rent*exp(YDW)).
 qdw_recon = crk .* odr_supply .* exp(ydw3a);
 lock_ok = isfinite(qdw3a) & isfinite(qdw_recon);
-assert(sum(lock_ok) >= 100, 'build_sector_layer C-A3-3b (lock): only %d quarters to compare', sum(lock_ok));
+assert(sum(lock_ok) >= twin_min_obs(100), 'build_sector_layer C-A3-3b (lock): only %d quarters to compare', sum(lock_ok));
 lock_rel = abs(qdw3a(lock_ok) - qdw_recon(lock_ok)) ./ abs(qdw3a(lock_ok));
 assert(max(lock_rel) < 1e-12, ...
     'build_sector_layer C-A3-3b (lock): dbase.AU_Q_DW does not match supply''s own history (AU_C_RENT_K*au_od_rent*exp(YDW)) (max rel %.3e) -- the two sector_va_panel.csv reads have diverged', ...
@@ -240,11 +242,11 @@ TP = [TP; {'au_sh_dist0', sh0}];   % the launch profit share, READ -- the identi
 fp = fopen(fullfile(idd, 'parameters.inc'), 'w'); fprintf(fp, 'parameters %s ;\n', strjoin(TP(:, 1)', ' ')); fclose(fp);
 fv = fopen(fullfile(idd, 'parameter-values.inc'), 'w'); for k = 1:size(TP, 1), fprintf(fv, '%s = %.16g;\n', TP{k, 1}, TP{k, 2}); end; fclose(fv);
 padj7 = log(g('AU_PROPN') ./ vadist) - (shd - sh0)/sh0; f1p = find(isfinite(padj7), 1); f2p = find(isfinite(padj7), 1, 'last');
-assert(~isempty(f1p) && f2p - f1p > 100, 'build_sector_layer ROW IG7c: property income and distributable GOS overlap in too few quarters');
+assert(~isempty(f1p) && f2p - f1p > twin_min_obs(100), 'build_sector_layer ROW IG7c: property income and distributable GOS overlap in too few quarters');
 padj7(1:f1p-1) = padj7(f1p); padj7(f2p+1:end) = padj7(f2p); dbase.AU_PROPADJ = dseries(padj7, d0, 'AU_PROPADJ');
 fprintf('build_sector_layer ROW IG7c: property income / distributable GOS %.3f at %s (history range %.3f..%.3f), held on the projection\n', exp(padj7(f2p)), char(dq(f2p)), exp(min(padj7)), exp(max(padj7)));
 iT = find(isfinite(sd) & isfinite(tlsn), 1, 'last'); okT = isfinite(tls) & isfinite(ygdp);
-assert(sum(okT) >= 100, 'build_sector_layer IG0: only %d finite quarters of AU_TLS', sum(okT));
+assert(sum(okT) >= twin_min_obs(100), 'build_sector_layer IG0: only %d finite quarters of AU_TLS', sum(okT));
 assert(all(tls(okT) ./ ygdp(okT) > 0.03 & tls(okT) ./ ygdp(okT) < 0.10), 'build_sector_layer IG0: taxes less subsidies outside 3..10 %% of GDP somewhere -- units or the wrong column');
 assert(max(abs(tls(okT) - qtls(okT))) < 1e-9*max(qtls(okT)), 'build_sector_layer IG0: the AU_TLS law does not reproduce the ABS series it was inverted from');
 assert(max(abs(yen(iT) - gdpi(iT) - (yen(iT) - gvan(iT) - tlsn(iT)))) < 1e-9*yen(iT), 'build_sector_layer IG0: GDP(I) + SD_N ~= GDP(E) -- the income account does not close');

@@ -1,0 +1,27 @@
+forecast_eval_origin | origin 2017Q3 | tier T2 | start 2026-10-01 13:56:37 | H 40
+model sha1 b71df6ae266a775f4f198fb7141984226f79451a
+cal: # dd_twin/parity/rebase_calibration.txt -- WRITTEN by dd_twin/probes/unconditional_close.m, READ by twin_baseline (res_carry=rebase). NEVER hand-edit. | # The steady-state-consistency scalars that make the NO-SHOCK solve END at AU_Y_GAP = 0, AU_U_GAP = 0 and, since ROW IG2 (register 1.-539), AU_YHAT_NM_DEM = 0 via MUP (register 1.-489 / 1.-492). | YUP_REF=0.0271098981977 | NADD_REF=-0.00152626947194 | terminal_REF_Y_GAP_pct=+0.003684 | terminal_REF_U_GAP_pp=-0.000868 | MUP_REF=-0.00846024988865 | terminal_REF_YHAT_NM_DEM_x100=+0.003005 | MUP=-0.0083728850099 | terminal_YHAT_NM_DEM_x100=-0.003305 | YUP=0.0269540828234 | NADD=-0.00172790854457 | model_md5=178d672c789fce5b231cec9c31a7d645 | T=200 | passes=12 | terminal_Y_GAP_pct=+0.004105 | terminal_U_GAP_pp=+0.002586 | stamp=2026-10-01 13:56:29 | 
+env: TWIN_DATA_END=[2017Q3] TWIN_LAUNCH=[] TWIN_RES_CARRY=[] TWIN_SOLVE_ALGO=[] solve_algo 4
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+twin_baseline rebase: scalars from rebase_calibration.txt (model hash MATCHES)
+twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = +0.031007 (launch gap removed, +YUP +0.026954), NADD -0.001728
+  AU_HH_COR      D =  +0.0860  mode T  add-factor = +0.086019 on res_AU_HH_OCOR
+  AU_IB_M        D =  +0.1150  mode T  add-factor = +0.115034 on res_AU_IB_M_O
+  AU_IB_NM       D =  -0.0464  mode T  add-factor = -0.046357 on res_AU_IB_NM_O
+  AU_IH          D =  +0.0179  mode T  add-factor = +0.017872 on res_AU_IH_O
+  AU_X_NR        D =  -0.1841  mode T  add-factor = -0.184108 on res_AU_X_NR_O
+  AU_M           D =  +0.2906  mode T  add-factor = +0.290569 on res_AU_M_O
+  AU_G           D =  +0.0096  mode T  add-factor = +0.009596 on res_AU_G_O
+  AU_IG          D =  +0.1805  mode H  add-factor = +0.009026 on res_AU_IG
+  AU_RW_L        D =  +0.0281  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB
+  AU_PQ_NM       D =  -0.1107  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
+twin_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.910238
+twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch -1.3340 $bn into the market level, AU_QADJ_NM -0.004189) and MUP -0.008373
+calibration source matches the model: 1
+WALL3 cut-off/launch: launch 2017Q3, origin 2017Q3 : 1
+WALL4 inversion: max err 5.963e-08 over 2015Q4..2017Q3 (log for AU_YER/AU_PQ, abs for AU_U/AU_I_AU) : 1
+launch: AU_U 5.3358  AU_U_GAP -0.1447  D_n = AU_N_TARGET - log AU_N_MKT -0.002606  | forecast AU_U_GAP peak (h<=12) -0.2977
+WALL5 finite: 1
+elapsed 8.9 s
+FE_DONE 2017Q3 T2 2026-10-01 13:56:37 WALLS PASS
