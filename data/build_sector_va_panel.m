@@ -1,5 +1,5 @@
 function build_sector_va_panel()
-% build_sector_va_panel -- STAGE M0 of research/multi_industry_layer_2026-09-21/WORKFLOW_MULTI_INDUSTRY_LAYER.md.
+% build_sector_va_panel -- STAGE M0 of research/blocks/industry/multi_industry_layer_2026-09-21/WORKFLOW_MULTI_INDUSTRY_LAYER.md.
 % ADDITIVE builder. Writes data/sector_va_panel.csv: the FIVE-SECTOR quarterly chain-volume value-added panel the dd-form
 % multi-industry layer is built on, from ABS 5206 Table 6 (data/abs_rba/abs_5206_industry_gva.xlsx, sheet Data1;
 % seasonally adjusted, chain volume, $ millions). ABS only (data-sourcing rule); reads the RAW workbook.

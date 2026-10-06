@@ -29,7 +29,7 @@
 %
 % a_to_stamp itself remains NOT ESTIMABLE without exogenous rate variation
 % (state rate schedules / reform-episode IV â€” see
-% research/STAMP_DUTY_ELASTICITY_2026-07-24.md section 8).
+% research/blocks/households/STAMP_DUTY_ELASTICITY_2026-07-24.md section 8).
 %
 % Verified against an independent numpy implementation 2026-07-24 (same numbers).
 
@@ -156,7 +156,7 @@ fprintf('(b) a_to_ph on TRUE counts (RPPI): %.3f (t %.2f, N %d)  [model +0.50 â€
 
 %% ---- 4. Annual effective-rate elasticity (division-biased upper bound) ----
 % national SDC from ABS 5506 (hard-coded from Tables 2-9 row 35, FY 2015-16..2024-25;
-% see research/STAMP_DUTY_ELASTICITY_2026-07-24.md Table in section 2)
+% see research/blocks/households/STAMP_DUTY_ELASTICITY_2026-07-24.md Table in section 2)
 sdc = [20607 21586 21700 18785 19065 23971 35674 28535 30811 34448]';   % $m
 fy0 = 2015;   % FY 2015-16 first
 fyc = nan(10,1); fyv = nan(10,1);

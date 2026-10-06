@@ -72,7 +72,7 @@
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'phase_attribution: CWD must be dd_twin/model');
 root    = fileparts(pwd);
 repo    = fileparts(root);
-csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 report  = fullfile(root, 'parity', 'phase_attribution_report.txt');
 
 fid  = fopen(report, 'w');

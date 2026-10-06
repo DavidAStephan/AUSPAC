@@ -27,7 +27,7 @@ archive/*.txt
 # =============================================================================
 # `*.txt` at line 19 is a build-detritus rule that silently swallowed analyst EVIDENCE.
 # Seven load-bearing provenance defects in one week traced to it (see
-# research/provenance_2026-07-30/A_provenance_guard_design.md §1). Estimator OUTPUT is the
+# research/audits_reviews/provenance_2026-07-30/A_provenance_guard_design.md §1). Estimator OUTPUT is the
 # artefact a cited estimate must be reproducible from; it is source, not detritus.
 #
 # F1 CORRECTION (2026-07-27, this session's verifier flagged it): the original inversion was
@@ -84,7 +84,7 @@ archive/*.png
 
 # --- Tracked provenance-guard backlog pin (force-tracked; provenance inversion 2026-07-30,
 #     Leg E reads it via check_provenance.sh). Ratchet: this SET may only shrink -- see
-#     research/provenance_2026-07-30/A_provenance_guard_design.md §4.4/§5.2. ---
+#     research/audits_reviews/provenance_2026-07-30/A_provenance_guard_design.md §4.4/§5.2. ---
 !archive/aux/provenance_backlog.txt
 
 # --- Tracked C18 IRF-uncertainty report (negated 2026-07-28). documentation/rdp/
@@ -171,11 +171,11 @@ archive/*.png
 # The determinacy-boundary measurement (2026-08-07): the number check_bk.m's margin line
 # divides by. Its predecessor (1.1183) lived ONLY in an untracked research/ file — the
 # exact failure class the four negations above exist for. measure_det_boundary.m
-# (research/determinacy_boundary_2026-08-07/) regenerates it; stamped with the .mod sha1.
+# (research/model_build/expectations_pac/determinacy_boundary_2026-08-07/) regenerates it; stamped with the .mod sha1.
 !archive/gates/determinacy_boundary_report.txt
 
 # --- Tracked Appendix C/D [undescribed] ratchet pin (force-tracked; Appendix generator
-#     pipeline, research/rdp_fix_2026-07-31/C_appendix_generators.md §2.2/§4.5). Same shrink-
+#     pipeline, research/paper_rdp/rdp_fix_2026-07-31/C_appendix_generators.md §2.2/§4.5). Same shrink-
 #     only-set contract as provenance_backlog.txt above. Verified 2026-07-27: the blanket
 #     `*.txt` rule (line 19) DOES catch this path (archive/aux/provenance_backlog.txt is
 #     already safe via its own negation above; this file lives under documentation/rdp/
@@ -195,12 +195,12 @@ archive/*.png
 # --- Wage-Phillips estimator results: superseded by the blanket data/pac_blocks/results_*.txt
 #     rule above (provenance inversion, 2026-07-30). These two per-file negations (originally
 #     force-tracked 2026-07-26, W1 wage-anchor provenance investigation) are now redundant;
-#     left as a pointer only. See research/session_2026-07-26/W1_wage_anchor_provenance.md ---
+#     left as a pointer only. See research/sessions_archive/session_2026-07-26/W1_wage_anchor_provenance.md ---
 #
 # --- COMFX Phase-A data/pac_blocks/ evidence: likewise superseded by the blanket rule above
 #     (originally force-tracked 2026-07-27, S3 landing). archive/-rooted COMFX files below are a
 #     different directory, NOT covered by the data/pac_blocks/ blanket rule, and stay explicit.
-#     research/open project issues.md §1 (c); research/session_2026-07-27/ ---
+#     research/open project issues.md §1 (c); research/sessions_archive/session_2026-07-27/ ---
 !archive/a_comfx_activate_measure.txt
 !archive/m7_feer_diag_out.txt
 !archive/m7_feer_regime_out.txt
@@ -341,6 +341,6 @@ dd_twin/probes/lr_neutrality_report.before_*
 
 # --- the world-demand observable's raw cache (2026-09-29): data/refresh_wdr_raw.py rebuilds it from the OECD and BEA when FRED is
 #     unreachable, and data/wdr_observable_q.csv is built from it, so it is tracked for provenance (216 KB), as the 2026-08-08 cache
-#     under research/cross_model_comparison_2026-08-08/phase0/raw/ is. The blanket fred_*.csv rule at line 59 would otherwise drop it.
+#     under research/comparators/cross_model_comparison_2026-08-08/phase0/raw/ is. The blanket fred_*.csv rule at line 59 would otherwise drop it.
 !data/wdr_raw/
 !data/wdr_raw/*

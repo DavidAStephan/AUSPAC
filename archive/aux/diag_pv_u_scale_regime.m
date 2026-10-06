@@ -16,7 +16,7 @@
 % Writes/appends archive/aux/kappa_w_lambda_regime.txt (one block per regime).
 % NOT part of the commit-time Tier-3 gate -- see Leg D (check_tier3_sync.sh), which guards REGIME=0 only.
 %
-% ADJUDICATED KEEP 2026-07-25 (research/stages012_2026-07-25/Q3_doctrine_ruling.md): the companion-space
+% ADJUDICATED KEEP 2026-07-25 (research/model_build/ll_production/stages012_2026-07-25/Q3_doctrine_ruling.md): the companion-space
 % pin (Leg D) is the calibration basis; the MATCH6 kappa_w*lambda printed below is a shock-mix-CONDITIONAL
 % diagnostic, not a target. Reproduced REGIME=0 MATCH6 slope 37.4973; LOO shock-set band [33.53, 42.01]
 % contains 34.32; adding the wage curve's own shock (eps_w) gives 30.34 (sign of the discrepancy flips).

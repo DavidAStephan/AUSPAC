@@ -1,0 +1,117 @@
+dd-twin ROW 4c-H4 -- the §0 TERMINAL RULE's two defects + C-H8's negative arm (tag H4A)
+Spec: research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4C_H4_TERMINAL_RULE.md
+run stamp: 2026-09-06 21:54:01
+
+--- C-R8 SCOPE at START ---
+  hash-object consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca
+  reachable-path status lines (dynare/ data/ documentation/): 0
+  dd_twin/4c_H4.done ABSENT at START: 1
+
+--- C-R9 Check Z + pin/leg sha1s at START ---
+  CHECK Z: FAIL (41 finding(s))
+  equivalence_pin.txt      84cc20e68e8ee4ef5de1d48e139eb6c6fe8d404f
+  equivalence_legs.csv     f4b33bfd1515f176eb356719087a665b8b3c6189
+  biphasic_legs.csv        451e21c9dbd00e192d87d0aba8b89a55516f2f2f
+  fx_phase_pin.txt         9223c95d29da57b10ac3765a50774860b634662e
+  fx_q1_pos_pin.txt        825d6fe9eec1af7bc747de76ddb21b4b840c0dcb
+
+C-R3 (the floor is READ, never typed): FX_PHASE_TOL = 0.02 from the pin header;
+   the live R0 row's own tol field = 0.02 (must agree) ; == 0.02 to 1e-12 : 1
+   SEEN TO FAIL: point the regexp at a file carrying no FX_PHASE_TOL -- the assert above fires.
+   C-R3 : 1
+
+C-R7 (C-H8's comparator, exercised in both directions):
+   POSITIVE: build_joint_mce() no-args rewrites consumption_joint_mce.mod byte-identically : 1
+   NEGATIVE: the same byte-comparison against a perturbed copy (temp dir /private/var/folders/l8/j684zy8n0gg_l_8x97yw_m980000gn/T/tp16cc4364_f146_4382_a60b_68d722d4c38f,
+             tracked file untouched) returns DIFFERENT : 1
+   ⚠ SCOPE, corrected at the verifier read (b) 2026-09-06: this exercises the COMPARATOR
+   (strcmp discriminates), NOT the regeneration path C-H8 guards -- build_joint_mce never
+   sees the perturbed copy. C-H8's structural negative (perturb the generator's own anchor
+   at build_joint_mce.m's regexp, hyb_monetary_irf.m:101-102) remains UNEXECUTED. Do not
+   read this as "C-H8 now has a negative arm".
+   C-R7 : 1
+
+HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40
+RUN D leadrho READ (never typed): 0.957600
+
+BASELINE, READ from twin_baseline: res_carry='hosts', res_window=12, res_decay=1, trend true
+shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
+
+a.ipe (PE_MCE_ index set) is EMPTY : 1
+
+--- THE SWEEP (A-D are §0's own four runs; E and F are NEW rungs, PRINTED AND NEVER WALLED) ---
+  RUN A: T=200 terminal=flat | no-shock relres 7.813e-16 shocked relres 1.149e-12 (wall 1e-10) : 1
+    hump +0.027816% @Q200 | trough -0.106280% @Q8   | ratio 0.261725
+  RUN B: T=300 terminal=flat | no-shock relres 1.164e-15 shocked relres 1.230e-15 (wall 1e-10) : 1
+    hump +0.001470% @Q300 | trough -0.106280% @Q8   | ratio 0.013832
+  RUN C: T=400 terminal=flat | no-shock relres 1.191e-15 shocked relres 1.639e-15 (wall 1e-10) : 1
+    hump +0.000789% @Q135 | trough -0.106280% @Q8   | ratio 0.007421
+  RUN D: T=200 terminal=ar   | no-shock relres 7.602e-16 shocked relres 1.869e-12 (wall 1e-10) : 1
+    hump +0.003152% @Q200 | trough -0.106280% @Q8   | ratio 0.029656
+  RUN E: T=600 terminal=flat | no-shock relres 1.210e-15 shocked relres 4.575e-15 (wall 1e-10) : 1
+    hump +0.000789% @Q135 | trough -0.106280% @Q8   | ratio 0.007421
+  RUN F: T=250 terminal=flat | no-shock relres 7.821e-16 shocked relres 7.842e-16 (wall 1e-10) : 1
+    hump +0.000789% @Q135 | trough -0.106280% @Q8   | ratio 0.007421
+
+C-R6 (solve correctness + NEGATIVE control): all six runs' shocked and no-shock relres < 1e-10 (above)
+   COLD control (guess-free base options, maxit=3): relres 2.061e-03 -- FIRED (did not converge) : 1
+   C-R6 : 1
+
+--- C-R1 REPRODUCTION of L38C's four runs (read by regexp from hyb_monetary_irf_report.txt) ---
+  RUN A: hump here +0.027816 vs L38C +0.027816 (|d| 1.76e-08) | q 200 vs 200 | trough |d| 2.62e-07 | ratio here 0.261725 vs 0.261725 (|d| 4.39e-07) | wall 1.0e-06 ABS (2 x the half-ulp of the report's %.6f) : 1
+  RUN B: hump here +0.001470 vs L38C +0.001470 (|d| 1.05e-07) | q 300 vs 300 | trough |d| 2.62e-07 | ratio here 0.013832 vs 0.013832 (|d| 4.07e-07) | wall 1.0e-06 ABS (2 x the half-ulp of the report's %.6f) : 1
+  RUN C: hump here +0.000789 vs L38C +0.000789 (|d| 3.00e-07) | q 135 vs 135 | trough |d| 2.62e-07 | ratio here 0.007421 vs 0.007421 (|d| 2.10e-08) | wall 1.0e-06 ABS (2 x the half-ulp of the report's %.6f) : 1
+  RUN D: hump here +0.003152 vs L38C +0.003152 (|d| 1.50e-07) | q 200 vs 200 | trough |d| 2.62e-07 | ratio here 0.029656 vs 0.029656 (|d| 1.73e-07) | wall 1.0e-06 ABS (2 x the half-ulp of the report's %.6f) : 1
+   C-R1 : 1  (FAIL => STOP: the probe is not measuring L38C's object)
+
+--- C-R2 BOTH RULES, ONE SET OF NUMBERS ---
+  CURRENT rule (as shipped at §1.-333, hyb_monetary_irf.m):
+     TERMINAL-1 : false [200>=198 300>=298 135>=398 | ratios 0.261725 0.013832 0.007421 vs tol 0.02]
+     TERMINAL-2 : true  [rD=0.029656 0.5*rA=0.130862 | dtr=1.172e-12 vs 5.314e-03]
+     PHASE-1    : false [hq 200 300 135, spread 165]
+     PHASE-2    : true  [|r(400)-r(300)|=0.006411 | min ratio 0.007421 vs tol 0.02]
+  => CURRENT classification: UNDECIDED
+
+  AMENDED rule (TERMINAL-1' amplitude arm + PHASE-2' hump floor, floor = FX_PHASE_TOL = 0.02 READ):
+     TERMINAL-1 : true  [200>=198 300>=298 135>=398 | ratios 0.261725 0.013832 0.007421 vs tol 0.02]
+     TERMINAL-2 : true  [rD=0.029656 0.5*rA=0.130862 | dtr=1.172e-12 vs 5.314e-03]
+     PHASE-1    : false [hq 200 300 135, spread 165]
+     PHASE-2    : false [|r(400)-r(300)|=0.006411 | min ratio 0.007421 vs tol 0.02]
+  => AMENDED classification: TERMINAL-ARTEFACT
+
+--- C-R4 (the amended rule can still return ALL THREE verdicts: synthetics) ---
+                                                     CURRENT rule      AMENDED rule
+  (a) last-column humps + collapsing D             -> TERMINAL-ARTEFACT TERMINAL-ARTEFACT (expect amended TERMINAL-ARTEFACT)
+  (b) interior stable hump ABOVE the floor         -> PHASE-PROPERTY    PHASE-PROPERTY    (expect amended PHASE-PROPERTY)
+  (c) interior humps, unstable ratios              -> UNDECIDED         UNDECIDED         (expect amended UNDECIDED)
+  (d) interior STABLE hump BELOW the floor  ⭐      -> PHASE-PROPERTY    UNDECIDED         (expect PHASE-PROPERTY -> UNDECIDED)
+   (a)-(c) classify the SAME under both rules: they prove REACHABILITY, not DISCRIMINATION.
+   (d) is the DECISIVE case: PHASE-2''s new floor changes the verdict. Without it C-R4 would
+   show only that the amended rule can still say three things, never that either new clause
+   ever does any work. [verifier read (b), 2026-09-06]
+   C-R4 : 1  (a rule that always returns one verdict is not a rule; a clause that never
+   changes an answer is not a clause)
+
+--- C-R5 (the floor's sensitivity, DISCLOSED not tuned; the probe never SELECTS a tol) ---
+  tol = 0.01 (0.5 x the ported value) -> AMENDED classification TERMINAL-ARTEFACT
+  tol = 0.02 (1.0 x the ported value) -> AMENDED classification TERMINAL-ARTEFACT
+  tol = 0.04 (2.0 x the ported value) -> AMENDED classification TERMINAL-ARTEFACT
+
+--- THE NEW RUNGS (P4, P5) ---
+  P4: hump(E,T=600) +7.886997e-04 vs hump(C,T=400) +7.886997e-04 -- still decaying : 1 ; ratio(E) 0.007421 < ratio(C) 0.007421 : 1
+  P5: run F (T=250) hump_q 135 (>= 248 : 0) ; ratio 0.007421 (>= tol 0.02 : 0)
+
+--- C-R8 SCOPE at END / C-R9 Check Z at END ---
+  hash-object consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca (== START: 1)
+  reachable-path status set-equal (START==END): 1
+  consumption_joint_mce.mod restored to entry bytes: 1 | consumption_joint_hyb.mod: 1
+  dd_twin/4c_H4.done ABSENT at END: 1
+  Check Z: CHECK Z: FAIL (41 finding(s)) (START: CHECK Z: FAIL (41 finding(s)))
+  equivalence_pin.txt      84cc20e68e8ee4ef5de1d48e139eb6c6fe8d404f (== START: 1)
+  equivalence_legs.csv     f4b33bfd1515f176eb356719087a665b8b3c6189 (== START: 1)
+  biphasic_legs.csv        451e21c9dbd00e192d87d0aba8b89a55516f2f2f (== START: 1)
+  fx_phase_pin.txt         9223c95d29da57b10ac3765a50774860b634662e (== START: 1)
+  fx_q1_pos_pin.txt        825d6fe9eec1af7bc747de76ddb21b4b840c0dcb (== START: 1)
+  C-R8 : 1 | pins/legs unchanged : 1
+
+H4: MEASURED -- CURRENT rule UNDECIDED, AMENDED rule TERMINAL-ARTEFACT (floor FX_PHASE_TOL = 0.02 READ from the pin); all controls PASS

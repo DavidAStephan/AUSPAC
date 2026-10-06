@@ -6,7 +6,7 @@
 % EXPLOSIVE root). Extra UNIT roots under the override are EXPECTED (+~5: two severed
 % cointegrations + three tilt AR(1-theta_dem) roots reaching 1) -- do NOT BK-count.
 % NOT part of the register S3 standing battery. Workstream C reads the TC|/KX| lines
-% (research/weight_closure_2026-08-02/); the eps_wdr THETA0 row is the kappa_xq anchor wedge.
+% (research/model_build/accounting_identities/weight_closure_2026-08-02/); the eps_wdr THETA0 row is the kappa_xq anchor wedge.
 %
 % theta_dem=0 configuration is an IN-MEMORY counterfactual (M_.params override, restored
 % before exit) -- never written to au_pac.mod, never proposed as production. It does not

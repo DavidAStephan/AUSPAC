@@ -11,7 +11,7 @@
 %                          the S2 migration -- see note below)
 %   (4) GDP growth       (dln_Q state, avg % q/q over h; INTERNAL -- see note below)
 %
-% S2 MIGRATION (2026-07-25, register item 4.7; design research/stages012_2026-07-25/
+% S2 MIGRATION (2026-07-25, register item 4.7; design research/model_build/ll_production/stages012_2026-07-25/
 % S2_design_u_gap_oos.md + S2_design_verification.md required corrections). Unemployment moves
 % from a free-drifting latent state (u_gap, benchmarked against its OWN model-replay path --
 % "structurally INVALID for forecast skill", per the 2026-07-23 adversarial review below) to a
@@ -351,7 +351,7 @@ p('  benchmarks were built from that SAME model-replay path (YP(rU,1:t0)), not f
 p('  That made the ratios structurally invalid (RMSE_model 7.52pp at h=1; the old m/RW=0.12 at');
 p('  h=8 reflected a catastrophically wrong benchmark, not model skill). The fix scoped in');
 p('  register item 4.7 and executed here replaces u_gap with u_meas_rep (ABS-data-controlled)');
-p('  and rebuilds RW/AR from the data row. See research/stages012_2026-07-25/S2_design_u_gap_oos.md.');
+p('  and rebuilds RW/AR from the data row. See research/model_build/ll_production/stages012_2026-07-25/S2_design_u_gap_oos.md.');
 p('');
 
 % Overall skill summary: all four vars, now that u_meas_rep is externally valid.
@@ -435,7 +435,7 @@ p('companion quarterly-origin scheme, regenerated the same day under the same 11
 p('production map, including the legacy10-vs-production comparability block for the four');
 p('vars common to both harnesses (pi_au, yhat_au, i_au, dln_c) and the u_meas_rep sensitivity');
 p('blocks (rho_af=0, constant-NAIRU). Numbers are NOT reproduced here to avoid a second place');
-p('for them to go stale -- see research/stages012_2026-07-25/S2_results.md for the full');
+p('for them to go stale -- see research/model_build/ll_production/stages012_2026-07-25/S2_results.md for the full');
 p('old-vs-new reconciliation across both harnesses.');
 p('');
 p('D26 extends coverage to: annual jump-off scheme (2015-2022 Q4), and GFC/COVID episode');

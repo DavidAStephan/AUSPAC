@@ -1,0 +1,26 @@
+diff --git a/dd_twin/blocks/consumption.m b/dd_twin/blocks/consumption.m
+index 3d28032a..bcd36ba1 100644
+--- a/dd_twin/blocks/consumption.m
++++ b/dd_twin/blocks/consumption.m
+@@ -92,7 +92,7 @@
+ % P52: the income OBJECT — production's own-production share of G (au_pac.mod:1640),
+ % the w_nm_g in ln_QN_g's law (:2435); the level base is exp(AU_YSTAR_L) - w_nm_g*AU_G.
+ port.w_nm_g                 = pprod('w_nm_g');
+-port.phi_fo_w_qn_m          = pprod('phi_fo') * pprod('w_qn_m');   % P63: the mining slice of the income base
++port.phi_fo_w_qn_m          = pprod('phi_fo') * 0.0631;   % ROW DP2 (R139, register 1.-681): the foreign-owned mining slice weighted by POTENTIAL's own mining elasticity eps_mining = dlog Y*/dq at Q100 on a permanent +0.01 res_AU_IB_M arm (research/model_build/programmes/dd_form_deployment_decisions_2026-09-28/evidence/dp2/tier0.txt; spec committed before the measurement); was phi_fo*w_qn_m (P63), which subtracted more than mining adds to potential (F-DH5a)
+ % P53: the host's wage-bill leg (au_pac.mod:2134) — production's labour-income
+ % transmission into consumption (its target legs are composition terms, its belief
+ % companion holds wt_H_real_gap as a pure sink: FINDINGS_P52.md §2).
+diff --git a/dd_twin/blocks/consumption.mod b/dd_twin/blocks/consumption.mod
+index cc54ffba..c7788d59 100644
+--- a/dd_twin/blocks/consumption.mod
++++ b/dd_twin/blocks/consumption.mod
+@@ -331,7 +331,7 @@ rho_tau_PAYG = 0.92;  alpha_tau = 0.05;
+ rho_yh_aux = 0.78;  a_yh_y = 0.12;  a_yh_u = -0.07;
+ b3_c = 0.03;
+ w_nm_g = 0.58;
+-phi_fo_w_qn_m = 0.0826;   % P63: phi_fo*w_qn_m, the foreign-owned mining slice of the income base (READ)
++phi_fo_w_qn_m = 0.044170;   % ROW DP2 (R139, register 1.-681): phi_fo*eps_mining, derived in consumption.m (was P63 phi_fo*w_qn_m 0.0826)
+ alpha_c_wb = 0.18;
+ au_ypot_qk = 0.51;  au_elsqmt_launch = 0;   % ROW N1.10 placeholders -- consumption.m SETS both
+ au_wb_l_launch = 0;   % placeholder — set by consumption.m to the dbase launch value of the wage-bill level (ROW IG7a (register 1.-568))

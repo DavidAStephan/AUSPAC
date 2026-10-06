@@ -38,7 +38,7 @@ SUBJECTS = ['eps_ustar', 'eps_pop_bar']          # the two legs R18(a) wanted ca
 CONTROL = 'eps_pibar_au'                          # the historical R8 member -- the discriminating control
 
 # state label -> (biphasic csv, equivalence csv), oldest first
-L = os.path.join(REPO, 'research', 'ecb_ladder_2026-09-02')
+L = os.path.join(REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02')
 STATES = [
     ('L34A  (joint 3.1+3.2+1.3, reverted)',
      os.path.join(L, 'L34A_reports', 'biphasic_legs_L34A.csv'),

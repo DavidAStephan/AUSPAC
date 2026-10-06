@@ -203,7 +203,7 @@ STATE = {
     # for the history. It tests WIRING, not UNITS -- Check F's founding lesson (§1.-190, "Check B
     # compares COEFFICIENTS, never asked what the model can MOVE") one level up. The driver that
     # commissioned this row proposed exactly that ratio as the 100x test; it is WITHDRAWN in
-    # research/dd_twin_m6_2026-08-29/PREREG_M6_S7D_TAU_GST.md §1.1.
+    # research/model_build/dd_twin_port/dd_twin_m6_2026-08-29/PREREG_M6_S7D_TAU_GST.md §1.1.
     'AU_TAU_GST_GAP': 'tau_GST_gap',
 }
 

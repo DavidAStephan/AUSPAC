@@ -1,0 +1,853 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+40 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+monetary_irf: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/monetary_irf_report.txt
+
+dd-twin PARITY EXERCISE 1 — monetary IRF, EIGHT legs (twin-R0 vs certified ll R0):
+  consumption | business investment | dwelling investment | prices | employment |
+  term structure | exchange rate | unemployment
+run stamp: 2026-08-24 14:49:45
+certified side READ from dynare/pins/CURRENT_IRF_PINS.txt (read-only, mtime 2026-08-20 11:41:26)
+
+CERTIFIED ll R0, TWO independent artefacts, both READ:
+  (a) dynare/pins/CURRENT_IRF_PINS.txt — magnitudes
+  (b) research/comparators/standard_shocks_2026-08-19/csv/eps_i.csv — full 200q paths, so PEAK
+      QUARTERS too. §1.-72 recorded the peak quarter as a REGISTRY GAP; it was not
+      missing, it was in the other certified artefact. The gap is closed.
+  CROSS-CHECK worst |pin - csv| over the five shared peaks = 3.50e-05 (wall 5e-4) : true
+
+  shock convention 100bp eps_i      = 0.2500 /q
+  ln_C peak                         = -0.7276 % @Q10
+  ln_IB peak                        = -2.1568 % @Q11
+  ln_IH peak                        = -0.9053 % @Q7
+  pi_au peak                        = -0.0748 %/q @Q5  (object-matched to the twin CPI host)
+  piQ peak                          = -0.1025 %/q @Q4  COMPARATOR ONLY — no flag is
+    computed from it; production's pQ_nm is a VA deflator and the twin's host is CPI
+  u_gap peak                        = +0.3334 pp @Q11   (the employment leg's sign reference)
+  yhat_au peak (context)            = -0.5790 % @Q9
+
+TWIN R0 (backward simulation, 60 quarters from 2026Q1; baseline res_carry = 'hosts',
+  res_window = 12, res_decay = 1, trend true — READ from twin_baseline, never typed;
+  only the shock column differs between the two runs, so the carry cancels here):
+  policy-rate impulse Q1            = +0.2500 %/q  (decays at the estimated rule persistence)
+  AU_HH_COR peak                    = -0.642414 % @Q10
+  AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = +0.000000 / -0.146060 / -0.365214 / -0.612462 / -0.374468 %
+  reverts by Q60                     : true (|Q60| = 5.56e-02 vs peak 6.42e-01)
+
+--- §6 PROVISIONAL WALLS (twin-R0 vs ll-R0: 1e-2 relative on peak, sign and peak
+    quarter exact). NEVER tuned toward; every miss disclosed. ---
+WALL P1 sign of the consumption peak matches the certified ll answer : true
+COMPARATOR P2 relative peak miss = 0.1171  (reference band 1e-02, 12x it) — TIER 3,
+  NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
+WALL P3 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q10 vs certified Q10 : true
+
+TWIN R0 business investment (AU_IB_M + AU_IB_NM):
+  peak -0.445560 % @Q8 against a certified ln_IB peak of -2.1568 %
+WALL P4 sign of the business-investment peak matches : true
+COMPARATOR P5 relative peak miss = 0.7934  (reference band 1e-02, 79x it) — TIER 3,
+  NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
+WALL P5q (TIER 2, PHASE — BLOCKS) peak quarter: twin Q8 vs certified Q11 : false
+
+TWIN R0 dwelling investment (AU_IH):
+  peak -0.283536 % @Q4 against a certified ln_IH peak of -0.9053 %
+  path Q1/Q2/Q4/Q8/Q20              = +0.000000 / -0.150283 / -0.283536 / -0.185170 / -0.040380 %
+WALL P6 sign of the dwelling-investment peak matches : true
+COMPARATOR P7 relative peak miss = 0.6868  (reference band 1e-02, 69x it) — TIER 3,
+  NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
+WALL P7q (TIER 2, PHASE — BLOCKS) peak quarter: twin Q4 vs certified Q7 : false
+
+TWIN R0 prices (AU_PQ, a CPI host — object mismatch vs production's VA deflator):
+  inflation peak -0.072845 %/q @Q18 against a certified pi_au peak of -0.0748 %/q @Q5
+  price LEVEL Q4/Q8/Q20             = +0.055296 / -0.052953 / -0.796807 %
+WALL P8 sign of the inflation peak matches : true
+COMPARATOR P9 relative peak miss = 0.0261  (reference band 1e-02, 3x it) — TIER 3,
+  NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
+WALL P10 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q18 vs certified Q5 : false
+
+        THE PRICE LEG, and the history of its sign, because three sessions attributed
+        it wrongly before it was localised. §1.-73 measured the response POSITIVE on a
+        tightening and blamed the missing wage block; §1.-74 built wages, it HALVED and
+        stayed positive, and the blame moved to the supply side; §1.-75 built the supply
+        side too and it barely moved, which is what finally localised the cause in the
+        dd FORM: the target had to carry a trend and unit labour cost was the only one
+        available, so ACTUAL productivity sat in a LONG-RUN target that production
+        deliberately keeps it out of. §1.-75 moved the target to TREND unit labour cost
+        and the sign flipped. §1.-76 replaced that trend with a STRUCTURAL one — the
+        production function's own Y*/N* — and the sign HELD, which is the load-bearing
+        result of this pass: the fix was not an artefact of the particular filter.
+        The magnitude is 97.4% of certified and the peak is late, both attributed below.
+
+TWIN R0 term structure (AU_I10Y_GAP, percent/quarter):
+  peak +0.121351 %/q @Q1 = +0.4854 pp annualised, against a certified +0.0520 %/q @Q2
+  (= +0.2062 pp ann. in the components table; the x4 is the only unit bridge here)
+WALL P13 the long rate RISES on a tightening : true
+COMPARATOR P14 relative peak miss = 1.3337  (reference band 1e-02, 133x it) — TIER 3,
+  NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
+        ATTRIBUTION, stated in blocks/financial.mod BEFORE this was run: the EH mapping
+        is IDENTICAL in both models — production's long rate is the same identity — so
+        the whole difference is PERCEIVED PERSISTENCE. Production's pv_i runs off the
+        belief VAR at a1_i = 0.93; the twin's runs off the realized TAYLOR RULE's own-lag
+        persistence 0.9576 (§1.-79 — it was a reduced-form AR(2) until then, and the
+        §1.-74 prediction "about a third as far" was built on that). The measured
+        ratio is 2.33. Nothing structural is missing; a belief law is.
+
+TWIN R0 exchange rate (AU_S_GAP; NEGATIVE = APPRECIATION, production's convention):
+  peak -0.267257 % @Q14 against a certified -1.3200 % @Q8
+  path Q1/Q2/Q4/Q8/Q12              = -0.041264 / -0.078418 / -0.141448 / -0.226222 / -0.263323 %
+WALL P15 fx_ok — the AUD APPRECIATES on a tightening over Q1-Q12 (s_gap <= 0 throughout,
+        peak negative). This is production's own gate leg, ported the day the block
+        existed rather than after a wrong sign survived a re-pin cycle : true
+COMPARATOR P16 relative peak miss = 0.7975  (reference band 1e-02, 80x it) — TIER 3,
+  NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
+        OBJECT MISMATCH, disclosed: the twin's is a NOMINAL TWI gap, production's a REAL
+        exchange rate gap. The sign and phase legs are unaffected by that; the magnitude
+        leg is not strictly comparable and is reported rather than leaned on.
+
+TWIN R0 employment (AU_N):
+  peak -0.274769 % @Q10
+WALL P11 employment MAGNITUDE : still UNAVAILABLE — ln_N under a 100bp eps_i is absent
+        from both certified artefacts. But the leg is no longer BLIND: §1.-75's supply
+        block gives the twin an unemployment rate, and unemployment IS certified.
+
+TWIN R0 unemployment gap (AU_U_GAP, pp — NEW at §1.-75):
+  peak +0.234355 pp @Q14 against a certified +0.3334 pp @Q11
+WALL P17 unemployment RISES on a tightening : true
+COMPARATOR P18 relative peak miss = 0.2971  (reference band 1e-02, 30x it) — TIER 3,
+  NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
+        The unemployment response inherits the whole magnitude gap of the output
+        response it is derived from, so this leg carries no independent information
+        about magnitude — sign and mechanism only. Its Okun persistence and slope are
+        read from the block report rather than quoted here (§1.-76 re-estimated both
+        on the structural gap, and a quoted number would go stale the next time).
+WALL P12 sign: the certified u_gap peak is +0.3334 pp @Q11, so employment must FALL : true
+
+--- ATTRIBUTION OF THE MISS: which part is missing blocks, which is form change ---
+twin -0.642414 % vs certified -0.7276 % — the twin delivers 88.29% of the certified magnitude.
+
+The twin has EXACTLY ONE monetary channel into consumption: the kind-ll component of
+the composite PAC target. The rate gap does not enter the error-correction term at all —
+pac_target_nonstationary() resolves to the trend alone — so the entire response runs
+through au_c_tw_i * pe_i_gap, the forward-expectation leg Design II exists to preserve.
+Effective loading on AU_I_GAP(-1) in the host = h1_igap + au_c_tw_i*h2_igap = -1.804584e-03.
+
+The business-investment leg is where the twin's remaining monetary gap lives. The peak
+is -0.445560% against a certified -2.1568% — 20.66% of it. ⚠ THE ATTRIBUTION THAT STOOD HERE
+UNTIL §1.-97 WAS STALE AND IS CORRECTED AGAINST A MEASUREMENT. It read "NONE of that
+response comes from a rate channel ... THERE IS STILL NO TERM STRUCTURE IN THE TWIN"
+[superseded] — true when written at §1.-72/-73, false since §1.-74 built the financial
+block, and contradicted by WALL P13/P14 in this same report. Measured now
+(probes/rkb_channel_probe_report.txt, each channel's own zeroed-weight counterfactual):
+the chain AU_I_GAP -> AU_I10Y_GAP (au_i10y_i0 = +0.4854) -> AU_RKB_GAP (au_rkb_i10y =
++0.6811) -> the target (sigma_nm_w = -0.005366) is LIVE at every link, and the user-cost
+component carries about 14% of AU_IB_NM's peak response with production's sign. The
+other ~87% is the §1.-78 demand ACCELERATOR. So the miss is a channel-STRENGTH result —
+the §1.-79 D2 weak-rate-channels debt — and NOT a target-CONTENT gap: production's
+ib_hat (au_pac.mod:2147) has exactly two drivers and BOTH already have twin components,
+which is why §1.-97 adjudicated ib_nm a NULL PORT rather than porting a state.
+
+DWELLING investment reaches the rate through its own kind-ll component AU_I_GAP, at
+production's own a_ih_uc, because production's uc_h_gap is a real HOUSING-LOAN rate gap
+and Australian mortgages are priced off the cash rate — the first such path the twin
+had (§1.-73 Step 4). It gained a second component, the dwellings-per-capita scarcity
+gap AU_HD_GAP, at §1.-96; ⚠ that one is a SLOW NEGATIVE FEEDBACK and moved this leg by
+only 0.23pp, which is a structural fact about the monetary shock and not a weak wiring
+(probes/hd_channel_probe_report.txt measures it on a population shock instead).
+
+What carries most of the business-investment response is the ACCELERATOR, and that is
+worth recording as a positive result: non-mining investment's host reads the CHANGE in
+the output gap at au_binv_ygap = +1.1835 (§1.-78 — ⚠ the O-target was built on OBSERVED
+GDP until §1.-77 [superseded]; it is now the effective-labour trend AU_ELS_L, and the
+demand channel moved from the target to the host, which is where production puts it).
+GDP carries consumption through the demand identity and consumption falls on the shock,
+so the blocks are genuinely coupled and the sign propagates correctly (WALL P4 passes).
+
+MISSING BLOCKS (the miss is theirs; each closes as its block migrates):
+  - the host's DIRECT rate leg b2_c*i_gap(-1) — NOT ported, and correctly so: production b2_c = 0
+    (CLOSED NEGATIVE 2026-08-18, asserted by blocks/consumption.m). This bullet read "b2_c = -0.0137"
+    [superseded] until P52 — a stale value inside a sealed generator, corrected 2026-08-24;
+    it is a host regressor, not target content, and it arrives with the host's full spec
+  - ⚠ ALSO STALE AND CORRECTED AT §1.-97: this bullet used to read "the Taylor rule:
+    production's rule REACTS to the downturn and damps it; the twin's policy process is
+    a reduced-form AR" [superseded]. §1.-79 MIGRATED THE RULE — blocks/policy.mod ships
+    production's own form with the activity leg on the unemployment gap, and its free
+    speeds are PORTED at P59 (P54's port, re-applied under R3): rho 0.9576 IS lambda_i 0.9576,
+    and the native fit that used to land near it is a comparator, not the live value. What remains is the
+    BELIEF/REALIZED wedge below, which is production's own design and not a defect
+  - ⚠ ALSO STALE AND CORRECTED AT §1.-76: this bullet used to read "no income,
+    employment, wealth, house-price or FX response exists in the twin". Income,
+    employment and FX all exist now (§1.-74/-75). WEALTH and HOUSE PRICES do not, and
+    they are production's two largest remaining indirect consumption channels
+  - trade, fiscal and financial/FX have all landed. ALL SIX production PAC blocks now
+    have a twin counterpart (c, ib_m, ib_nm, ih, n_nm, pQ_nm), so the miss is no longer
+    a PAC-block count at all — what is outstanding is the BELIEF LAYER, i.e. the twin's
+    two-to-four-state reduced companions against production's 23-24 state gap-space
+    ones. That is Step 5
+  - ⚠ THIS BULLET IS STALE AND IS CORRECTED AT §1.-76: the loop from prices and
+    employment BACK to household income is CLOSED. AU_HH_DIR became the identity
+    AU_COE/AU_PQ when the wage block landed at §1.-74, and AU_COE = AU_W*AU_N, so a
+    tightening now reaches consumption through both the wage and the employment leg.
+    What remains absent on the income side is wealth and house prices
+  - a BELIEF/REALIZED PERSISTENCE WEDGE, which is structural and not a bug: the agents'
+    perceived rate law (consumption.mod's var_model, PORTED belief a1_i 0.9300) is a
+    from the realized one (policy.mod, the TAYLOR RULE at own-lag 0.9576 plus two reaction
+    legs). The agents UNDERSTATE how long the gap lasts, which damps the forward channel.
+    ⚠ §1.-79 CHANGED WHAT THIS WEDGE IS. It used to be "an artefact of two reduced-form
+    fits" that would close "when the nominal block brings a rule". The rule has arrived
+    and the wedge did NOT close — it is now PRODUCTION'S OWN CONFIGURATION: a realized
+    Taylor rule against a reduced perceived law, exactly the belief-a1_i-vs-live-rule
+    split production makes deliberately and register §5 closed as the insulated-belief-VAR
+    property. It is no longer a defect to be closed; it is a design choice, disclosed.
+  - the belief companion is REDUCED: 2 states here against production's 24. The frozen
+    vector's dominant gap loading is yh_ratio_hat (+0.1130, 54.6% of the expectation);
+    the twin carries no income-ratio state yet, so the largest forward channel is absent
+FORM CHANGE (the dd migration itself): NONE identified in this leg. The composite target
+  reproduces the frozen ll gap loadings bit for bit (pilot gate WALL 5), so the dd form
+  is not what makes this number small — the missing model is.
+
+READ THIS RESULT AS: the harness works, the magnitude gap is fully accounted for by
+absent blocks, and the twin now passes parity on TWO dimensions rather than one —
+SIGN on four of five legs, and PHASE exact on NEITHER investment leg (business
+investment peaks Q8 against a certified Q11; dwelling Q4 against Q7). Phase is the
+first parity dimension the twin has actually met, and it was not tuned for: the peak
+quarter is set by the EC speed, the AR lag and the expectation's persistence, all
+estimated on twin data with no reference to the certified answer. Consumption misses
+phase (Q10 vs Q10) and prices miss phase, both attributed above. It is NOT evidence for
+or against the dd form, and it is NOT conformance evidence for production (R6).
+
+
+--- THE THREE TIERS, SINCE §1.-120 (the principal's ruling, option C) ---
+  TIER 1 STRUCTURAL (BLOCKS): sign of every peak, fx_ok, the direction legs : true
+  TIER 2 PHASE      (BLOCKS): peak-quarter exactness, 4 legs               : false
+  TIER 3 MAGNITUDE  (COMPARATOR, NO FLAG): 7 of 7 legs outside the 1e-02 reference
+    band; worst term structure at 133x the band. ⚠⚠ THE TWIN HAS NO BLOCKING TEST THAT ITS
+    RESPONSES ARE THE RIGHT SIZE. That is what the ruling bought and it is disclosed
+    here, at every read, rather than recorded once in a register entry.
+  ⚠ TIER 2 WAS NOT DEMOTED. The memo the ruling was taken on said phase was "exact on
+    both investment legs"; it is exact on NEITHER, and that sentence came from THIS
+    file's own summary and was false when written (§1.-120 §0). Phase stays BLOCKING.
+
+  SIGN passes on ALL EIGHT legs — consumption, both investment legs, PRICES (§1.-75),
+  employment, unemployment, the term structure and the exchange rate (fx_ok).
+  MAGNITUDE, recomputed every run rather than asserted (twin as %% of certified):
+    consumption       88.29%%
+    business inv      20.66%%
+    dwelling          31.32%%
+    term struct      233.37%%
+    exchange rate     20.25%%
+    unemployment      70.29%%
+PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 7 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+40 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+40 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+40 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+dynare_solve: starting value results in complex values. Randomize initial guess...
+Newton failed on iteration i = 29.
+
+Values of the endogenous variables before the nonlinear solver failure
+----------------------------------------------------------------------
+
+VARIABLES                               VALUES
+AU_ABS                            83252.844863
+AU_COE                         10184094.526066
+AU_DLN_IB1                           -0.228654
+AU_DLN_KM                             0.131069
+AU_DLN_KM_L1                          0.131148
+AU_DLN_KM_L10                         0.116068
+AU_DLN_KM_L11                         0.112090
+AU_DLN_KM_L12                         0.107548
+AU_DLN_KM_L13                         0.102421
+AU_DLN_KM_L14                         0.096696
+AU_DLN_KM_L15                         0.090365
+AU_DLN_KM_L2                          0.130953
+AU_DLN_KM_L3                          0.130456
+AU_DLN_KM_L4                          0.129631
+AU_DLN_KM_L5                          0.128446
+AU_DLN_KM_L6                          0.126872
+AU_DLN_KM_L7                          0.124878
+AU_DLN_KM_L8                          0.122433
+AU_DLN_KM_L9                          0.119506
+AU_DLN_N1                             0.106409
+AU_DLN_N2                             0.114416
+AU_DPCOM                              0.000013
+AU_ELS_L                              9.133793
+AU_G                               2104.231788
+AU_G_O                                9.478452
+AU_HD_GAP                            -0.006458
+AU_HH_COR                           749.620897
+AU_HH_DIR                           299.640590
+AU_HH_OCOR_L                          4.383823
+AU_HH_TARGET                          4.397572
+AU_HH_YPOT                          -10.704180
+AU_I10Y_GAP                          26.320790
+AU_IAD_L                              6.233958
+AU_IB_M                           80194.108265
+AU_IB_M_O                            12.754014
+AU_IB_NM                            143.260911
+AU_IB_NM_O                            4.342996
+AU_IB_NM_TARGET                       4.218955
+AU_IH                                27.418113
+AU_IH_O                               3.890877
+AU_IH_TARGET                          3.619655
+AU_I_GAP                             54.224346
+AU_I_GAP_LAG                         48.843237
+AU_K                             457034.723175
+AU_KB                            453617.730955
+AU_KH                              3416.992219
+AU_M                               5824.451137
+AU_M_O                                6.012943
+AU_M_TARGET                           9.928717
+AU_N                                263.014686
+AU_NSTAR_L                            2.805003
+AU_N_O                                2.804285
+AU_N_TARGET                           4.603803
+AU_PCOM_BAR                          14.163575
+AU_PCOM_L                            13.613232
+AU_PIBAR                              7.934585
+AU_PIW_GAP                           70.362361
+AU_PI_GAP                            60.579339
+AU_PQ                             33987.700205
+AU_PQ_O                              11.108488
+AU_PQ_TARGET                         11.412168
+AU_PROD_TR                            4.372377
+AU_QNM_CYC                            0.978425
+AU_Q_GAP                             -4.564091
+AU_RKB_GAP                           23.116137
+AU_RW_L                               1.441700
+AU_S_GAP                            -48.144653
+AU_TAU_PAYG_GAP                       1.401997
+AU_U                               -254.533067
+AU_U_GAP                           -258.759808
+AU_W                              38720.630650
+AU_WB_L                               4.187446
+AU_W_O                                8.433088
+AU_X                                189.642639
+AU_X_O                                5.419809
+AU_X_TARGET                           5.230697
+AU_YER                            77618.036365
+AU_YHAT_US                            0.002423
+AU_YH_RATIO                           2.472928
+AU_YSTAR_L                            7.177380
+AU_Y_GAP                              4.082175
+pac_expectation_pac_g                 0.003307
+pac_expectation_pac_mining            0.014445
+pe_c_tau                              0.187700
+pe_c_ugap                           -30.985104
+pe_c_ygap                             0.179654
+pe_i_gap                             13.245706
+pe_ibnm_o                             0.004660
+pe_ih_hd                             -0.004165
+pe_ih_igap                           25.505836
+pe_ih_o                               0.005236
+pe_m_o                                0.005786
+pe_m_s                               -1.521423
+pe_m_ygap                             0.056562
+pe_n_o                                0.003646
+pe_n_ygap                             1.560625
+pe_ocor                              -0.001531
+pe_pi_gap                             2.812924
+pe_pq_igap                           11.856372
+pe_pq_o                               0.015724
+pe_pq_pigap                           1.022092
+pe_pq_piw                             0.054226
+pe_pq_ugap                          -51.275022
+pe_pq_ygap                            0.490791
+pe_rkb                                0.232618
+pe_x_o                                0.007468
+pe_x_s                               -1.026308
+pe_yh                                 0.366155
+
+Values of the exogenous variables before the nonlinear solver failure
+---------------------------------------------------------------------
+
+VARIABLES              VALUES
+AU_EFF_L             1.436236
+AU_LSUP_L            7.745996
+AU_NSUP_L            2.852675
+AU_POP_L             3.131545
+AU_REST_DEM         34.385008
+AU_UBAR              4.226741
+AU_WDR_L             1.760255
+res_AU_ABS           0.000000
+res_AU_COE           0.000000
+res_AU_G             0.006755
+res_AU_G_O           0.000000
+res_AU_HD_GAP        0.000000
+res_AU_HH_COR        0.004485
+res_AU_HH_DIR        0.000000
+res_AU_HH_OCOR       0.000000
+res_AU_I10Y          0.000000
+res_AU_IAD_L         0.000000
+res_AU_IB_M         -0.097813
+res_AU_IB_M_O        0.000000
+res_AU_IB_NM         0.021921
+res_AU_IB_NM_O       0.000000
+res_AU_IH           -0.089238
+res_AU_IH_O          0.000000
+res_AU_I_GAP         0.000000
+res_AU_KB            0.000000
+res_AU_KH            0.000000
+res_AU_M             0.019167
+res_AU_M_O           0.000000
+res_AU_N             0.007305
+res_AU_N_O           0.000000
+res_AU_PCOM          0.000000
+res_AU_PCOM_BAR      0.000000
+res_AU_PIBAR         0.000000
+res_AU_PIW_GAP       0.000000
+res_AU_PI_GAP        0.000000
+res_AU_PQ           -0.002241
+res_AU_PQ_O          0.000000
+res_AU_RKB_GAP       0.000000
+res_AU_S_GAP         0.000000
+res_AU_U_GAP         0.000000
+res_AU_W             0.000843
+res_AU_W_O           0.000000
+res_AU_X            -0.009673
+res_AU_X_O           0.000000
+res_AU_YER           0.000000
+res_AU_YHAT_US       0.000000
+res_AU_YH_RATIO      0.000000
+res_AU_Y_GAP         0.000000
+res_c_taupayg        0.000000
+
+
+40 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+tot_parking: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/tot_parking_report.txt
+
+dd-twin PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)
+run stamp: 2026-08-24 14:49:48
+shock: PERMANENT +10.0% commodity price level (pin convention), applied to res_AU_PCOM_BAR at Q1 (P63: the TREND; the level converges at lambda_pcom)
+horizon: 217 quarters from 2026Q1 (DERIVED)
+  T_shk   = 217  (§1.-91: the SHOCKED path's own solvable horizon, probed like the
+            baseline; equals the requested horizon — no step-down)
+  T_ec    = 217  (quarters the mining EC at 0.126900 AND the commodity level at lambda_pcom 0.1000 need to park — P63)
+  T_valid = 520  (FINE partition, EXIT-WITHOUT-SETTLING — the §1.-87 ruled criterion:
+            a share outside [0.5x,2x] of launch invalidates only if NOT settling;
+            settling = mean |dlog share| over the last 20 solvable quarters < 1e-03)
+            no fine share fires the criterion; every band exit settles
+  before/after (§1.-87 publication): legacy launch-band T_valid — coarse 520, fine 520
+  late-window mean |dlog share| per fine share (settling floor 1e-03):
+    M       8.283e-05
+    X       3.400e-05
+    HH_COR  6.493e-05
+    IB_M    1.629e-05
+    IB_NM   1.963e-05
+    IH      2.649e-05
+  the baseline outlasts the error correction, so the long-run walls are read at a
+  genuinely converged horizon
+
+response (log)             Q1         Q8        Q40       Q217
+AU_PCOM_L            0.000000   0.049724   0.093745   0.095310
+AU_IB_M_O            0.000000   0.049470   0.093267   0.094824
+log(AU_IB_M)         0.000000   0.024731   0.090693   0.094824
+log(AU_YER)          0.000000   0.000890   0.001108   0.002399
+log(AU_HH_COR)       0.000000   0.000195  -0.000928  -0.000646
+log(AU_IH)           0.000000   0.000056  -0.000327   0.000373
+log(AU_N)            0.000000   0.000400  -0.000157  -0.000482
+log(AU_PQ)           0.000000  -0.000049   0.006556  -0.024665
+
+WALL T1 the commodity shock is permanent: |Q217 - shock| = 1.665e-16 on the TREND AU_PCOM_BAR (wall 1e-9) : true
+        the LEVEL AU_PCOM_L at Q217: 0.095310 (converging at lambda_pcom; |gap| 1.880e-08 — reported, P63)
+WALL T2 mining investment parks: |Q217 - Q197| = 5.391e-09 (wall 1e-6) : true
+WALL T3 long-run elasticity dlog(IB_M)/dlog(PCOM) = 0.994900 vs the IMPOSED theta_ibm = 0.994900
+        |diff| = 2.870e-08 (wall 1e-4) : true
+        ⚠ WHICH WALLS GO UNAVAILABLE IS A STATED CRITERION, NOT A CHOICE OF
+        CONVENIENCE. A wall goes unavailable exactly when its criterion is a LIMIT
+        of the mining error correction, whose root is 1 - 0.1269 and which therefore
+        needs Q217. T2 and T3 are those two. T1 is exact at any horizon (an I(1)
+        level shift); T4 and T6 are still EVALUATED because their own error
+        corrections are fast — consumption at 0.2006 and the wage/price real gap at
+        root 1 - (0.0550 + 0.2577) — and are converged well inside Q520; T5a/T5b are
+        IMPACT tests. Nothing that could be evaluated was declared unavailable.
+WALL T4 consumption inherits the ToT gain THROUGH PRIVATE POTENTIAL INCOME and through
+        nothing else — its target is unit-elastic in AU_HH_YPOT(-1) (P52), so the two
+        long-run responses must coincide: dlog C @Q217 = -0.000646 vs dlog(AU_HH_YPOT) = -0.001425,
+        |diff| = 7.790e-04 (wall 5e-3) : true
+        disclosed wedge, NOT a wall since P52: dlog(AU_HH_DIR) = 0.002110 (the pre-P52 object)
+        ⚠ REPLACES the old inertness control, which FIRED when the wage block gave
+        consumption this channel. Widening it would have hidden the new coupling.
+        RESTATED at P52 from AU_HH_DIR to AU_HH_YPOT — the T6 precedent, not a widening.
+WALL T6 the real product wage equals TREND labour productivity in the long run
+        (both unit elasticities IMPOSED, tested end to end): dlog W -0.022073 -
+        dlog P -0.024665 - dAU_PROD_TR 0.003081 = 4.895e-04 (wall 5e-3) : true
+        ⚠ RESTATED at §1.-76. It compared against ACTUAL dlog(Y/N) until then, which
+        stopped being what the model imposes when §1.-75 moved the PRICE target to
+        trend unit labour cost. It kept passing only because the filter AU_PROD_TR
+        was inert under this shock; a structural one is not, and the wall FIRED at
+        7.4e-03. The wall was right and the model was wrong — the WAGE target now
+        reads trend productivity too, a port of production's dln_prod = dln_lambdaN.
+        DISCLOSED, not walled: the trend-vs-measured productivity wedge at Q217 is
+        dAU_PROD_TR 0.003081 - dlog(Y/N) 0.002881 = +2.001e-04. Nothing in the twin restricts
+        it: potential output responds to the capital a permanent commodity boom
+        builds, while ACTUAL output is demand-determined and the employment
+        target's output elasticity is 0.666. A supply-side channel from potential
+        to actual output is a NAMED DEBT and this number is its size.
+
+WALL T6 DIAGNOSIS (§1.-78) — the residual is REPORTED, not explained away:
+             Q       dlogW    residual resid/dlogW   dU_GAP pp
+            20    0.002964   5.144e-04      0.1735   -0.093116
+            40    0.008241   2.689e-04      0.0326   -0.001767
+            60    0.007425  -2.574e-04     -0.0347    0.052745
+            80    0.004147  -4.263e-04     -0.1028    0.054548
+           100    0.000545  -4.527e-04     -0.8311    0.051019
+           120   -0.003102  -4.584e-04      0.1478    0.050536
+           217   -0.022073  -4.895e-04      0.0222    0.053480
+        The ABSOLUTE residual grows and the RATIO falls, monotonically in both
+        directions. That is the signature of an error correction CHASING an
+        exponentially growing nominal level, not of a restriction that is absent.
+        ⚠⚠ THE CAUSE IS THAT THE SLACK GAP NEVER CLOSES, AND THAT IS A DEFECT.
+        AU_U_GAP diverges monotonically to +0.0535 pp by Q217 and is still widening;
+        the output gap reaches -0.0007. The wage host loads a LEVEL of slack,
+        au_w_slack = -0.001834 — legitimate, it is a Phillips curve and production's
+        own form — but a Phillips curve is only well posed if the slack it reads
+        MEAN-REVERTS.
+        ⚠⚠ §1.-79 GAVE THE TWIN A TAYLOR RULE AND THE GAP STILL DOES NOT CLOSE — it
+        only CLOSES BY ABOUT TWO THIRDS. Measured across the two runs at the same
+        horizon convention: the T6 residual went 4.085e-02 -> 4.895e-04 and the terminal
+        slack divergence -2.6038pp -> +0.0535pp, both about a 64%% reduction, and the
+        nominal spiral more than halved (dlog P at the horizon 0.2142 -> -0.0247). The
+        rule is production's own form at freely estimated coefficients that land
+        close to production's. SO THE REMAINING GAP IS NOT THE MISSING RULE. What is
+        left is that a permanent commodity boom raises the twin's ACTUAL employment
+        above a TREND employment that cannot follow it: trend employment is built
+        from population, trend participation and an exogenous AR(0.97) NAIRU
+        (§1.-76), none of which a ToT boom moves. A rule can lean against that gap
+        but cannot close it, because the object the gap is measured against is
+        exogenous to the shock. THE ATTRIBUTION MOVES FROM "no policy rule" TO "the
+        NAIRU is not structural" — §1.-76's named debt, and its circularity result
+        bounds how it can be paid. Cumulated slack push on dlog W to
+        Q217 = -0.012745, against a T6 residual of -0.000490 — the channel is an order of
+        magnitude larger than the miss, so it is amply able to account for it.
+        ⚠ §1.-78 DID NOT CREATE THIS. At §1.-77's import elasticity the same defect
+        measured 3.443e-03 at Q142 — under the 5e-3 wall, and passing. Imposing the
+        unit elasticity raised this shock's real transmission about sevenfold, which
+        pushed a pre-existing miss through a wall it had been sitting just under.
+        THE WALL IS DOING ITS JOB, and it has now done it twice: it survived the
+        Taylor rule that was supposed to close it and named the next debt instead.
+WALL T5a dwelling investment's impact response IS its GDP-growth leg:
+        |dlog IH(1) - au_ih_dy*dlog Y(1) - au_ih_ygap_sr*(dlog Y(1) - dY*(1))| = 2.459e-12 (wall 1e-9; RESTATED at P61, the Newton's reachable
+        floor on a 1e5-scale identity — not a modelling tolerance) : true
+WALL T5b GDP inherits mining through the SIMULTANEOUS identity (AU_YER = AU_HH_COR +
+        AU_IB_M + AU_IB_NM + AU_IH + AU_REST_DEM). Impact (Q2, the first quarter mining moves — P63) dlog(Y) simulated 0.00002722 vs
+        the exact identity solution 0.00002722, |diff| = 1.179e-13 (wall 1e-9) : true
+        first-order reading s_ibm/(1 - (au_ih_dy+au_ih_ygap_sr)*s_ih - b3_c*s_c) = 0.028256/(1 - 0.2179*0.051792 - 0.0265*0.513608) = 0.028978,
+        against a simulated ratio of 0.028969 — the linearisation misses by 3.09e-04 relative
+        on a 10% shock, which is why the wall is stated on the exact solution.
+        The bare mining share 0.028256 is in any case now the WRONG prediction — it was
+        right until dwelling investment put a contemporaneous accelerator in the identity —
+        and the §1.-136 port added consumption's b3_c leg as the second such term (P49).
+
+DISCLOSED baseline artefact: the same ratio read at Q217 is 0.0253, not 0.0283. The twin's
+  no-shock baseline is NOT a balanced growth path — each block drifts at its own
+  estimated rate (mining O-target 0.0175/q) while AU_REST_DEM is held fixed, so GDP
+  composition drifts over a long run. Read long-horizon SHARES at the launch point,
+  never at the terminal one. Growth consistency arrives with the supply side.
+
+STEP 3 BEFORE/AFTER (§1.-87 — the ruled criterion is the VERDICT above; legacy re-read):
+  T_valid: ruled (fine, exit-without-settling) = Q520 | legacy fine launch-band = Q520 |
+  legacy coarse launch-band = Q520
+  mining's share: launch 0.0280 -> max 0.0291 (1.036x) -> terminal 0.0278 (0.991x) — the
+  settled transition the legacy band read as invalidity (§1.-84(5)).
+  T2/T3 RE-READ under the ruled criterion: T_valid = Q520 >= T_ec = Q217, so T2/T3
+  are EVALUATED — the §1.-82 win is preserved under the redesigned wall.
+  Legacy-fine-horizon context (what the walls would read at Q217): T1 1.880e-08; T4 2.755e-03;
+  T6 4.895e-04 (walls 1e-9 / 5e-3 / 5e-3).
+
+NEGATIVE CONTROL (§1.-87): the §1.-82 drift re-injected (+0.010012/q on res_AU_PCOM_BAR, the trend — P63) —
+  control horizon Q400; ruled criterion reads T_valid = Q87, firing: X, HH_COR, IB_M, IB_NM, IH
+  the criterion FIRES with mining among the firing shares : true
+
+NEGATIVE CONTROL (§1.-91): the shocked-path solvability machinery — a x100 shock
+  at the full requested horizon Q217: solved = false
+  the mega-shock does NOT solve the full horizon: the Newton-death class that
+  crashed §1.-90 is caught by the ladder (UNAVAILABLE/step-down, not a crash) : true
+
+WALL T7 (§1.-103, option A) the NO-SHOCK projection OUTPUT-GAP LEVEL: mean AU_Y_GAP over
+  Q41-200 = -0.00900 (wall |.| < 0.01) : true
+  the same criterion on the inversion HISTORY (last 40 quarters) = -0.00011 : true
+  (Q21-40 mean -0.01582; Q200 mean U_GAP +0.721 pp; I_GAP -0.527 %/q — on the CARRIED baseline)
+
+T7-D (§1.-107, DIAGNOSTIC — no flag. ⛔ SUPERSEDED BY §1.-118 AND NOW A TAUTOLOGY: it
+  re-runs res_carry = 'hosts' / res_window = 12, which §1.-118 made the twin_baseline
+  DEFAULT, so it necessarily agrees with WALL T7 above. Left computing exactly what it
+  computed; inverting it to the superseded 'none' arm is a behaviour change and is a
+  named follow-up, not a side effect. WALL T7 above PASSES, on its own unedited terms.)
+  the same statistic under res_carry = 'hosts', res_window = 12 = -0.00900, against
+  T7's -0.00900 — equal by construction since §1.-118, and that is the point of this note.
+  launch-disequilibrium ledger: max |carried host residual| = 9.781e-02; mining's target sits at
+  2.04x actual mining investment at the launch quarter.
+  READING (§1.-105, rules E..I): zeroing the residuals does not hold the economy where the data
+  left it — it teleports each target to its fitted value, and the projection is then the model
+  SPRINTING to its own internal fixed point. T7-D is therefore a FIT statistic — how far the
+  launch data sits from that fixed point — and NOT a stability property.
+  ⭑ THE FLIP WAS ATTEMPTED FIVE TIMES AND SHIPPED AT §1.-118, on the principal's ruling
+  (DECISION_RULE_H.md clause 1, course (a)). The three kills that held it off are each
+  closed BY MEASUREMENT: §1.-106's was MIS-ATTRIBUTED (rules L/M — the live PF path does
+  take the convention; what broke was an unpinned trend-OFF leg); §1.-107's LEG B is VOID
+  (§1.-114: 4.417e-16 under §1.-112's TOL_REL re-pin); and §1.-115's K5 was the SHOCKED
+  solves stalling against an infinity-norm STOPPING rule while relres 1.346e-11 sat INSIDE
+  the 1e-10 correctness wall — §1.-95's debt, PAID at §1.-117. WALL T7 was NEVER TOUCHED.
+  ⚠⚠ AND THE CAVEAT IS UNCHANGED BY ANY OF THAT: A CHANGE IN T7 UNDER THIS CONVENTION IS
+  NOT A CHANGE IN THE MODEL. T7 now reads a level produced under a carried-residual
+  projection; passing means the projection no longer teleports each block to its fitted
+  target, not that the model became stable. Three further caveats ship with it: the
+  passing point's neighbourhood is THIN, though HALVED at §1.-121 — of pf_legb_probe's two
+  small perturbations, LEG C (PESTAR at 2T = 520) NOW CONVERGES under the §1.-117
+  per-equation rule (201 iters/1.143e-11 -> 4 iters/4.635e-16, Newton at its own floor),
+  while LEG D (its OWN fixed point at T = 200) is BIT-IDENTICAL to the §1.-114 record and
+  still does not; the convention HARD-CODES A FITTED MIS-SPECIFICATION into every
+  forward exercise; and res_decay = 1.0 is UNRULED, so the launch disequilibrium is
+  carried forever rather than closed (rule H legs H4/H5, never put to the principal).
+
+COMPARATOR (warning only, 2026-08-18 ruling — no gate flag is computed from this):
+  certified ll R0, 10% eps_pcom: dln_ib peak +0.473% @Q2 — TOTAL business investment
+  twin, same shock: mining investment GROWTH peak +0.4459% @Q8
+  DIFFERENT OBJECTS: production's dln_ib is total (mining + non-mining) business
+  investment; the twin carries only the mining leg. Not a parity claim.
+
+PARITY 2 (permanent ToT parking): ALL WALLS PASS
+40 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+govt_shock: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/govt_shock_report.txt
+
+dd-twin PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (twin-R0 vs certified ll R0)
+run stamp: 2026-08-24 14:49:58
+
+CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
+  yhat_au    peak  +0.5820 @Q5
+  ln_C       peak  -0.3590 @Q13
+  ln_IB      peak  -0.4180 @Q14
+  ln_N       peak  +0.2740 @Q7
+  pi_au      peak  -0.0039 @Q14
+
+shock: +1pp of GDP on government consumption = 0.0434 in log(G) at Q1
+       (government share of GDP at the launch point 2026Q1 = 0.2305, DERIVED)
+horizon: 60 quarters from 2026Q1
+
+TWIN R0:
+  leg        twin peak              certified peak         sign match
+  yhat_au    +1.592780 @Q4         +0.5820 @Q5        true
+  ln_C       -1.086579 @Q24        -0.3590 @Q13       true
+  ln_IB      +1.888393 @Q4         -0.4180 @Q14       false
+  ln_N       +1.143706 @Q5         +0.2740 @Q7        true
+  pi_au      -0.379376 @Q1         -0.0039 @Q14       true
+
+WALL G1 GDP RISES on a government spending increase : true
+WALL G2 the impact response satisfies the demand identity EXACTLY:
+        dY 7.316483 vs dC 0.098884 + dIB 0.000000 + dIH 0.083251 + dX 0.000000 - dM 0.000000 + dG 7.134348
+        |residual| = 2.842e-14 : true
+        impact multiplier dY/dG = 1.0255
+
+--- ATTRIBUTION ---
+THE CROWDING-OUT LEGS ARE EXPECTED TO MISS ON SIGN, and it was written down before
+the run. Production's certified answer has ln_C at -0.359% and ln_IB at -0.418% while
+GDP rises — that is CROWDING OUT, and it needs a policy REACTION.
+
+⚠⚠⚠ §1.-79 MIGRATED THE TAYLOR RULE AND THESE LEGS DID NOT CLOSE. THE PREDICTION
+THAT THEY WOULD IS THEREFORE FALSIFIED, AND IT IS RECORDED HERE RATHER THAN QUIETLY
+RESTATED. §1.-75 wrote, and this script's own header repeated: "the sign misses on
+ln_C and ln_IB are NOT defects to chase — they are the missing Taylor rule, and they
+close when a rule migrates". The rule has migrated. It is production's own form at
+freely estimated coefficients that come out close to production's (rho 0.9616 vs
+0.9576, beta_u 0.5954 vs 0.6440, alpha 1.0700 vs a calibrated 0.3001), and the legs
+still miss.
+
+WHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:
+  policy rate  AU_I_GAP   peak +0.203334 %/q @Q18
+  long rate    AU_I10Y_GAP peak +0.098699 %/q @Q18
+  unemployment AU_U_GAP   peak -0.778659 pp  @Q8
+The rule REACTS and in the right direction — spending raises output, unemployment
+falls, the rate rises. It is simply not enough to overturn the direct demand boost:
+consumption's only rate channel is the kind-ll AU_I_GAP component of its target at
+au_c_tw_i, and business investment's is AU_RKB_GAP through the long rate, both small
+against a 1pp-of-GDP spending impulse. ⚠ AND THE EH DERIVATION UNDERSTATES THE LONG
+RATE'S JOB HERE IN THE OTHER DIRECTION: blocks/financial.m excludes the rule's own
+reaction legs from the expected policy path (a NAMED DEBT stated there), so the
+long rate is an upper bound on a tightening but the user-cost channel into IB is
+still the twin's weakest — 6.2% of certified on the monetary shock.
+SO THE ATTRIBUTION MOVES: from "no policy reaction" to "the rate channels the
+reaction has to work through are too weak". That is a DIFFERENT debt, it is named,
+and nothing here may be retuned toward these legs.
+
+What this exercise DOES test, and it is new: the twin's demand multiplier and the
+identity that carries it. Every previous parity exercise ran through a rate or a
+relative price; this one runs through the demand side alone.
+
+R6: not conformance evidence for production, in either direction.
+
+PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+40 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+cutover_package: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/cutover_package_report.txt
+
+dd-twin CUTOVER PACKAGE — scoping §6 items 1 and 4 (register §1.-76)
+certified side: research/comparators/standard_shocks_2026-08-19/csv/ (READ, never regenerated)
+run stamp: 2026-08-24 14:49:59
+
+horizon 60 quarters from 2026Q1; twin-R0 (backward), res_carry = 'hosts' / res_window = 12,
+trend true (READ from twin_baseline); only the shock column differs between the runs
+
+--- §6.1 THE STANDARD-SHOCK BATTERY --------------------------------------
+Certified battery: 10 shocks. Constructible in the twin: 8.
+
+
+eps_i          100bp policy tightening
+  leg                      twin R0 peak             certified R0 peak        sign
+  gdp_pct                   -0.397583 @Q9     -0.635934 @Q9    true  (twin/cert 0.625)
+  consumption_pct           -0.642414 @Q10    -0.727621 @Q10   true  (twin/cert 0.883)
+  dwelling_investment_pct   -0.283536 @Q4     -0.905297 @Q7    true  (twin/cert 0.313)
+  exports_pct               -0.097720 @Q28    -0.565289 @Q9    true  (twin/cert 0.173)
+  imports_pct               -0.286597 @Q15    -0.947979 @Q10   true  (twin/cert 0.302)
+  unemployment_gap_pp       +0.234355 @Q14    +0.333429 @Q11   true  (twin/cert 0.703)
+  cpi_inflation_qtr_pp      -0.072845 @Q18    -0.074807 @Q5    true  (twin/cert 0.974)
+
+               shock RESCALED to the certified normalisation: peak consumption
+               response = 1.004685% of GDP against a target of 1.000000% (DERIVED)
+
+eps_c          household consumption demand
+  leg                      twin R0 peak             certified R0 peak        sign
+  gdp_pct                   +1.011121 @Q1     +0.776937 @Q2    true  (twin/cert 1.301)
+  consumption_pct           +1.940317 @Q1     +1.818182 @Q1    true  (twin/cert 1.067)
+  dwelling_investment_pct   +0.220246 @Q1     +0.156111 @Q1    true  (twin/cert 1.411)
+  exports_pct               -0.040928 @Q34    -0.068112 @Q1    true  (twin/cert 0.601)
+  imports_pct               +0.734060 @Q7     +1.203761 @Q1    true  (twin/cert 0.610)
+  unemployment_gap_pp       -0.386017 @Q5     -0.321826 @Q5    true  (twin/cert 1.199)
+  cpi_inflation_qtr_pp      -0.367904 @Q1     +0.000587 @Q20   false (twin/cert -626.753)
+
+eps_s          10% exchange rate APPRECIATION
+  leg                      twin R0 peak             certified R0 peak        sign
+  gdp_pct                   -2.573849 @Q12    -1.298211 @Q4    true  (twin/cert 1.983)
+  consumption_pct           +1.751340 @Q40    -0.295370 @Q6    false (twin/cert -5.929)
+  dwelling_investment_pct   +0.596310 @Q30    -1.168421 @Q4    false (twin/cert -0.510)
+  exports_pct               -2.088886 @Q18    -3.833317 @Q4    true  (twin/cert 0.545)
+  imports_pct               +4.220222 @Q10    +0.703869 @Q14   true  (twin/cert 5.996)
+  unemployment_gap_pp       +1.620576 @Q16    +0.679263 @Q7    true  (twin/cert 2.386)
+  cpi_inflation_qtr_pp      -0.510787 @Q20    -0.581605 @Q1    true  (twin/cert 0.878)
+
+eps_g          government consumption +1pp of GDP
+  leg                      twin R0 peak             certified R0 peak        sign
+  gdp_pct                   +1.592780 @Q4     +0.985561 @Q5    true  (twin/cert 1.616)
+  consumption_pct           -1.086579 @Q24    -0.604035 @Q13   true  (twin/cert 1.799)
+  dwelling_investment_pct   +0.256096 @Q2     -0.210506 @Q13   false (twin/cert -1.217)
+  exports_pct               -0.164479 @Q47    -0.057784 @Q19   true  (twin/cert 2.846)
+  imports_pct               +1.094729 @Q10    -0.533188 @Q15   false (twin/cert -2.053)
+  unemployment_gap_pp       -0.778659 @Q8     -0.384994 @Q6    true  (twin/cert 2.023)
+  cpi_inflation_qtr_pp      -0.379376 @Q1     -0.006573 @Q14   true  (twin/cert 57.717)
+
+eps_tot_perm   commodity prices +10% PERMANENT
+  leg                      twin R0 peak             certified R0 peak        sign
+  gdp_pct                   +0.181198 @Q19    +0.753423 @Q200  true  (twin/cert 0.241)
+  consumption_pct           -0.111930 @Q49    +0.273780 @Q91   false (twin/cert -0.409)
+  dwelling_investment_pct   -0.036677 @Q33    -0.476901 @Q8    true  (twin/cert 0.077)
+  exports_pct               -0.030850 @Q57    +1.731547 @Q200  false (twin/cert -0.018)
+  imports_pct               +0.339721 @Q33    +1.642191 @Q114  true  (twin/cert 0.207)
+  unemployment_gap_pp       -0.093116 @Q20    +0.088930 @Q13   false (twin/cert -1.047)
+  cpi_inflation_qtr_pp      +0.029881 @Q25    +0.196527 @Q1    true  (twin/cert 0.152)
+
+eps_ustar      NAIRU -1pp PERMANENT
+  leg                      twin R0 peak             certified R0 peak        sign
+  gdp_pct                   +0.810975 @Q60    +0.611914 @Q12   true  (twin/cert 1.325)
+  consumption_pct           +1.034954 @Q60    +0.572298 @Q13   true  (twin/cert 1.808)
+  dwelling_investment_pct   +1.235441 @Q5     +0.904649 @Q6    true  (twin/cert 1.366)
+  exports_pct               +0.071336 @Q60    +0.303213 @Q8    true  (twin/cert 0.235)
+  imports_pct               +0.580546 @Q60    +0.721533 @Q13   true  (twin/cert 0.805)
+  unemployment_gap_pp       +0.307878 @Q5     +0.277844 @Q4    true  (twin/cert 1.108)
+  cpi_inflation_qtr_pp      -0.103952 @Q7     +0.001065 @Q6    false (twin/cert -97.608)
+
+eps_wdr        world demand +1% PERMANENT
+  leg                      twin R0 peak             certified R0 peak        sign
+  gdp_pct                   +0.179287 @Q11    +0.209479 @Q200  true  (twin/cert 0.856)
+  consumption_pct           -0.141409 @Q58    +0.202258 @Q200  false (twin/cert -0.699)
+  dwelling_investment_pct   -0.055548 @Q48    -0.016903 @Q53   true  (twin/cert 3.286)
+  exports_pct               +0.903515 @Q60    +0.390977 @Q14   true  (twin/cert 2.311)
+  imports_pct               +0.320616 @Q60    +0.251706 @Q200  true  (twin/cert 1.274)
+  unemployment_gap_pp       -0.118679 @Q18    -0.015916 @Q19   true  (twin/cert 7.457)
+  cpi_inflation_qtr_pp      +0.038738 @Q24    +0.000373 @Q5    true  (twin/cert 103.855)
+eps_pop_bar    NOT CONSTRUCTIBLE — population +1% PERMANENT
+eps_ibar_us    NOT CONSTRUCTIBLE — world interest rate +1pp
+
+eps_pibar_au   inflation target +1pp
+  leg                      twin R0 peak             certified R0 peak        sign
+  gdp_pct                   -0.427720 @Q13    +0.572865 @Q15   false (twin/cert -0.747)
+  consumption_pct           -0.973836 @Q18    +0.390528 @Q53   false (twin/cert -2.494)
+  dwelling_investment_pct   +0.396397 @Q49    -0.779600 @Q5    false (twin/cert -0.508)
+  exports_pct               +0.460227 @Q60    +0.542262 @Q17   true  (twin/cert 0.849)
+  imports_pct               -1.396103 @Q60    +1.070425 @Q14   false (twin/cert -1.304)
+  unemployment_gap_pp       +0.275414 @Q18    -0.200504 @Q15   false (twin/cert -1.374)
+  cpi_inflation_qtr_pp      +2.866233 @Q60    +0.127103 @Q9    true  (twin/cert 22.550)
+
+SCORE across the constructible battery, in THREE counts so nothing is conflated:
+  41 of 56 comparable legs match on SIGN
+  15 legs WRONG-SIGNED
+  0 legs ABSENT — the twin cannot move that variable under that shock at all,
+    which is a missing channel and is named, not scored as a wrong answer
+⚠ SIGN ONLY. The §6 provisional magnitude walls are deliberately NOT applied here —
+see the header. The twin/cert ratios are printed so the size is visible without a
+flag being computed from it.
+
+NAMED DEBTS this battery exposes:
+  eps_pop_bar   the twin has no population block; trend labour supply is exogenous
+                (AU_NSUP_L), so a permanent population shift has no transmission.
+  eps_ibar_us   no world interest rate: the twin's UIP leg reads AU_I_GAP alone.
+  eps_pibar_au  ⚠ DEBT DISCHARGED AT §1.-79 — it is CONSTRUCTIBLE and is scored
+                above. The reason it was not ("no inflation target and no Taylor
+                rule, so the nominal anchor the shock moves does not exist") died
+                when the policy block gained production's own anchor law and rule.
+                §1.-74's disclosed NOMINAL UNIT ROOT closes with it.
+  eps_ustar     CONSTRUCTIBLE ONLY SINCE §1.-76 (the (1-u*/100) margin is applied
+                INSIDE blocks/supply.mod rather than folded into the bridge), and
+                ⚠ ITS GDP LEG FLIPPED AT §1.-77. At §1.-76 this shock missed on ALL
+                SEVEN legs because the twin had no supply-side channel from potential
+                output to ACTUAL output — a NAIRU cut only opened a negative gap.
+                §1.-77 ported four target drivers to production's own supply objects
+                (mining and dwelling and business investment scale on effective trend
+                labour supply, employment on trend employment) and the channel is now
+                live. What still misses is CONSUMPTION and IMPORTS: a NAIRU cut lowers
+                trend productivity (N* rises more than Y*), so the wage norm falls and
+                the real-income gain arrives only through the slow employment EC.
+                Production offsets that with income channels the twin has not got.
+
+--- §6.4 THE §11.1 RULED PROPERTY ---------------------------------------
+RULED (§1.-56): on a 100bp tightening, the demand COMPONENTS fall and the 10-year
+rate RISES. The depth ranking across regimes was DEMOTED and is not tested.
+  consumption            peak  -0.642414 % @Q10  falls : true
+  business investment    peak  -0.551253 % @Q8   falls : true
+  dwelling investment    peak  -0.283536 % @Q4   falls : true
+  imports                peak  -0.286597 % @Q15  falls : true
+  10-year rate           peak  +0.121351 %/q @Q1   rises : true
+WALL C1 the §11.1 ruled property holds in the twin : true
+        NEGATIVE CONTROL: the same test on the NO-SHOCK baseline against itself —
+        every component is EXACTLY 0 (max |dev| = 0.000e+00), so "falls" comes out FALSE
+        and the wall is not passing on a vacuous comparison : true
+
+--- §6.5 (part) THE GROWTH-NEUTRALITY IDENTITY --------------------------
+NOT TESTED HERE, and the reason is that the honest test lives upstream. §1.-71
+measured that the growth-neutrality scalar is a function of {ec speed, ar lag,
+discount} ALONE and NOT of the companion. Re-deriving that closed form in this
+script would only compare a hand-transcription of hVectors.m against hVectors.m's
+own output — a check that fails when the TRANSCRIPTION is wrong and passes when
+the model is. The falsifiable version is COMPANION-INDEPENDENCE, and it is tested
+where the companion can actually be perturbed: LEG 5 of each Step-5 mint
+(blocks/design2_mint.m) moves a companion parameter and requires the h-vector to
+MOVE while the GN scalar stays BIT-IDENTICAL. Six blocks, each with the control.
+See blocks/step5_belief_layer_report.txt.
+
+--- §6 COVERAGE, READ FROM THE ARTEFACTS ---------------------------------
+  §6.2  twin-PF vs ll R1/R2 through the G1 chain
+        DELIVERED — PF PARITY (§6.2 monetary, twin-PF vs ll-R1): TIER 1 STRUCTURAL WALLS PASS; 8 of 8
+  §6.3  E2 double shock + E3 forward guidance
+        DELIVERED — PF E2/E3 (§6.3): ALL WALLS PASS
+  §6.5  PF zero-path, jumper reversion, horizon walls
+        DELIVERED — PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+  ⚠ ONE regime analogue, unchanged: the twin has a backward regime and a PF regime, and
+  the PF path certifies EXISTENCE only (R6). A per-regime record in production's sense
+  (R0/R1/R2) does not exist here and is not owed — §1.-68 accepted that trade.
+
+CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS

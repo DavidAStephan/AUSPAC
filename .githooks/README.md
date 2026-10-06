@@ -1,7 +1,7 @@
 # Git hooks — belief-VAR / PAC sync gate
 
 Automates the fast half of the belief-sync guard (2026-07-14 machinery audit,
-`research/AUDIT_ECBMC_MACHINERY_COMPARISON_2026-07-14.md` §4, action item 3). The frozen
+`research/comparators/AUDIT_ECBMC_MACHINERY_COMPARISON_2026-07-14.md` §4, action item 3). The frozen
 `h_pac_*` / `pv_*` literals, the `b_*_belief` companion params, and `kappa_c_gn` in
 `archive/au_pac.mod` are minted offline from the aux generators; when a source changes
 without regeneration they go **silently stale**. This gate catches the cheap-to-detect

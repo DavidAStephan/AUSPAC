@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-P3 production copy of research/cross_model_comparison_2026-08-08/phase0/build_wdr_series.py
+P3 production copy of research/comparators/cross_model_comparison_2026-08-08/phase0/build_wdr_series.py
 (paths adapted: caches in data/wdr_raw/, output data/wdr_observable_q.csv with provenance header).
 
 build_wdr_series.py — candidate ln_wdr observable: "demand addressed to Australia"
 ====================================================================================
-Trade F1/F2 of research/cross_model_comparison_2026-08-08/trade_external.md.
+Trade F1/F2 of research/comparators/cross_model_comparison_2026-08-08/trade_external.md.
 
 Construction (Hubrich-Karlsson style, as used by FR-BDF wdr / ECB-BASE wdex):
 

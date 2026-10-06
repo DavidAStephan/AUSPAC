@@ -1,0 +1,173 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+
+=== M5 TWIN CPI PERM PROBE -- ARM L (run stamp 2026-09-06 13:05:03) ===
+STAGE_SPEC_M5_TWIN_CPI_PERMANENT.md Sec1 PART(b) | arm root = /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7d97ce79-6b75-4f37-9f67-4f0c1bb23dca/scratchpad/M5L/dd_twin
+
+SELF-TEST (m3_propagate_filter, b0=1-rho b1=0 denom=1, y_t=rho*y_{t-1}+f_t, synthetic H=50): max|err|=4.441e-16 -- PASS=1
+SELF-TEST (m5_two_state_pc_filter, bECM=0 collapse): max|err|=0.000e+00 -- PASS=1
+
+C-M9 (1 of 2) solver triple re-asserted post-compile: dynatol.f=1.000e-09 dynatol.x=1.000e-12 simul.maxit=200
+twin recompiled OK (by the runner): endo 375 | exo 122 | param 737
+
+--- C-M8 SCOPE (REAL repo /Users/davidstephan/Documents/AUSPAC), measured at START -- HASH PRINTED, no literal prefix asserted ---
+  hash-object dd_twin/model/consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca
+  git status --porcelain: 28 non-empty line(s), 6 non-`??` (DISCLOSED; START==END asserted at END)
+     M dd_twin/aux/check_mce_form.py
+     M dd_twin/aux/fx_phase_pin.txt
+     M dd_twin/aux/fx_q1_pos_pin.txt
+     M dd_twin/model/build_joint_mce.m
+     M dd_twin/probes/run_pf_battery.m
+     M dd_twin/run_step.sh
+
+--- C-M10: dbase integrity pre-flight (tail spread <= 1 quarter) ---
+  AU_PI_C        last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PI_AU       last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PQ_NM       last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_P_QNM_L     last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_P_M_NE_L    last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_P_C_L       last non-NaN = 2025Q4 (tail gap 1 q)
+  AU_PIW_GAP     last non-NaN = 2026Q1 (tail gap 0 q)
+  AU_U_GAP       last non-NaN = 2025Q4 (tail gap 1 q)
+C-M10 PASS
+
+69 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+C-M9 (2 of 2) solver triple re-asserted after twin_baseline: PASS
+
+--- C-M7 compiled AU_PI_C, VERBATIM ---
+name='AU_PI_C']
+	AU_PI_C =  au_pc_rho*AU_PI_C(-1)+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_NM))*100*au_pc_w_nm+au_pc_w_nmk*AU_PI_G)+AU_PI_M*au_pc_omega)+AU_TAU_GST_GAP*au_pc_gst+res_AU_PI_C;
+
+--- C-M7 compiled AU_PI_AU, VERBATIM ---
+name='AU_PI_AU']
+	AU_PI_AU =  AU_PI_AU_FOOD*au_cpi_w_food+AU_PI_AU_EN*au_cpi_w_en+au_cpi_w_rent*(AU_PIBAR+AU_PI_Q_DW)+AU_PI_AU_CORE*(1-au_cpi_w_food-au_cpi_w_en-au_cpi_w_rent);
+
+--- C-M7 compiled AU_PRICE_PAC, VERBATIM ---
+name='AU_PQ_NM']
+	diff(log(AU_PQ_NM)) =  au_ecm_pac_pq*(AU_PQ_TARGET(-1)-log(AU_PQ_NM(-1)))+au_pq_pac_L1*diff(log(AU_PQ_NM(-1)))+pe_pq_o+pac_pq_component1_pac_growth_neutrality_correction*diff(AU_PQ_O(-1))+au_pq_hat_tw*pe_pq_hat+AU_PIW_GAP*au_pq_ulc_sr/100+au_pq_rer*AU_RER_PQ_GAP(-1)+au_pq_ygap_sr*AU_YHAT_NM_DEM+au_pq_uck_sr*diff(AU_RKB_GAP)+res_AU_PQ_NM;
+
+--- C-M7 compiled AU_WAGE_PC, VERBATIM ---
+name='AU_W']
+	diff(log(AU_W)) =  au_w_pac_L1*diff(log(AU_W(-1)))+au_w_anchor*AU_PIBAR/100+au_w_prod_sr*diff(AU_PROD_TR)+au_w_slack*AU_U_GAP(-1)-au_w_rw_gap*diff(AU_RW_L(-1))-AU_RW_L(-1)*au_ecm_pac_w+au_wage_mspill*(diff(log(AU_IB_M))-au_g_km/100-AU_DLN_KM)+res_AU_W;
+
+--- C-M7 compiled AU_PV_U, VERBATIM ---
+(no AU_PV_U on this arm: pre-4a-B3 wage block, au_w_slack*AU_U_GAP(-1) -- see the wage block below)
+
+--- C-M7 compiled AU_RLONG_DIFF, VERBATIM ---
+name='AU_RLONG_DIFF']
+	AU_RLONG_DIFF =  AU_PV_I+AU_TP_GAP-(AU_PI_C-au_pi_ss)-(AU_IBAR_US-au_iss_us+AU_USTP_GAP-(AU_PI_US-au_piss_us));
+
+C-M7: au_pc_ecm occurs 0 times in the compiled AU_PI_C block (expect 0 for arm L) -- PASS=1
+
+compiled coefficients (pval, never typed): au_pc_rho=0.6609000000 au_pc_omega=0.2162000000 au_pc_w_nm=0.8484000000 au_pc_w_nmk=0.1516000000 au_pc_gst=0.0500000000 au_piss_au=0.6250000000
+  au_ecm_pac_pq=0.2577000000 au_pq_pac_L1=0.3037000000 au_pq_ulc_sr=0.3488000000 au_pq_rer=0.0067000000 au_pq_ygap_sr=-0.0013036021 au_pq_uck_sr=0.0018780000 au_pc_ecm=0.0000000000 (N/A=0 unless CF)
+
+DERIVED floors: K_pic=24.373840->4.875e-08 | K_pac=1.920082->3.840e-09 | K_rlong=7.000000->1.400e-08 | K_sgap=10.625000->2.125e-08 | K_cum1=1.660900->1.438e-07
+
+C-M1 (ARM L, quoted from the FROZEN L35B archive): AU_S_GAP+AU_S_BAR@Q8 eps_ustar=-0.522801786881509 eps_pop_bar=-0.507922319648963
+
+  eps_ustar normalisation pass 2: scale -1 -> achieved -1 (err 0.000 %)
+  eps_ustar normalisation: base(pass1) +1 ; final err 0.000 % (K3 wall 1 %: true) ; applied as a PERMANENT level shift to AU_UBAR (all 200 quarters)
+
+=== eps_ustar LEVEL 1 (AU_PI_C): C-M2 identity max|resid|=2.207e-08 (floor 4.875e-08) PASS=1 | C-M3 superposition max|resid|=3.606e-08 (floor 1.438e-07) PASS=1 ===
+  Q1   AU_PI_C +1.186344e-02 | VA +1.391e-02 | PIG -3.053e-03 | PIMNE +1.002e-03 | GST +0.000e+00 | RES +0.000e+00
+  Q2   AU_PI_C -1.222905e-02 | VA -1.172e-02 | PIG -7.559e-03 | PIMNE +7.072e-03 | GST -1.739e-05 | RES +0.000e+00
+  Q4   AU_PI_C -5.282381e-02 | VA -4.764e-02 | PIG -1.209e-02 | PIMNE +6.974e-03 | GST -6.837e-05 | RES +0.000e+00
+  Q6   AU_PI_C -1.058404e-01 | VA -7.755e-02 | PIG -6.397e-03 | PIMNE -2.179e-02 | GST -1.047e-04 | RES +0.000e+00
+  Q8   AU_PI_C -7.485507e-02 | VA -4.430e-02 | PIG -6.999e-04 | PIMNE -2.968e-02 | GST -1.764e-04 | RES +0.000e+00
+  Q10  AU_PI_C -2.074506e-02 | VA -9.026e-03 | PIG -1.062e-03 | PIMNE -1.040e-02 | GST -2.580e-04 | RES +0.000e+00
+  Q11  AU_PI_C -8.716038e-03 | VA -5.349e-03 | PIG -2.015e-03 | PIMNE -1.068e-03 | GST -2.835e-04 | RES +0.000e+00
+  Q12  AU_PI_C -7.015991e-03 | VA -7.871e-03 | PIG -2.197e-03 | PIMNE +3.347e-03 | GST -2.952e-04 | RES +0.000e+00
+  Q16  AU_PI_C +1.464614e-02 | VA +1.365e-02 | PIG +3.565e-03 | PIMNE -2.282e-03 | GST -2.845e-04 | RES +0.000e+00
+  Q20  AU_PI_C +4.230925e-02 | VA +3.182e-02 | PIG +2.419e-03 | PIMNE +8.309e-03 | GST -2.413e-04 | RES +0.000e+00
+  Q30  AU_PI_C +1.124097e-02 | VA +9.303e-03 | PIG +8.270e-04 | PIMNE +1.167e-03 | GST -5.618e-05 | RES +0.000e+00
+  Q40  AU_PI_C -1.605684e-02 | VA -1.369e-02 | PIG -9.860e-04 | PIMNE -1.318e-03 | GST -6.037e-05 | RES +0.000e+00
+  Q100 AU_PI_C +4.997656e-03 | VA +3.711e-03 | PIG +4.940e-04 | PIMNE +9.414e-04 | GST -1.485e-04 | RES +0.000e+00
+  Q200 AU_PI_C +2.818793e-03 | VA +1.892e-03 | PIG +2.447e-04 | PIMNE +8.285e-04 | GST -1.460e-04 | RES +0.000e+00
+  P2 (VA source share of cumulated dv): @Q6 = 73.3 % ; @Q8 = 59.2 % (predicted >= 60%)
+
+  DIAG2: b0=au_ecm_pac_pq=+0.257700 b1=au_pq_pac_L1=+0.303700 | yACTUAL(1:3)=[+6.171e-04 -3.107e-04 -1.036e-03] lagv(yA)(1:3)=[+0.000e+00 +6.171e-04 -3.107e-04] | lagv(d)(1:3)=[+0.000e+00 +6.171e-04 -9.277e-04] | totalForcing(1:3)=[+6.171e-04 -9.561e-04 -5.237e-04] | dTot(1:3)=[+6.171e-04 -9.277e-04 -7.253e-04] | which m3_propagate_filter: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7d97ce79-6b75-4f37-9f67-4f0c1bb23dca/scratchpad/M5L/dd_twin/probes/m3_propagate_filter.m
+  DIAG L2: max|filter(totalForcing)-d| = 0.000e+00 ; max|sum_j filter(f_j) - filter(totalForcing)| = 8.132e-19 ; d(1:3)=[+6.171e-04 -9.277e-04 -7.253e-04] ; Sum(1:3)=[+6.171e-04 -9.277e-04 -7.253e-04] ; numel d=200 f=200
+=== eps_ustar LEVEL 2 (100*dlog(AU_PQ_NM)): identity+superposition max|resid|=8.132e-19 (floor 3.840e-09) PASS=1 ===
+  Q1   100*dlogPQNM +6.170655e-02 | TARGET +0.000e+00 | PACEXP[accounting] -2.192e-14 | ULC +6.035e-02 | RER +0.000e+00 | YGAP +4.076e-04 | UCK +9.500e-04 | RES +0.000e+00
+  Q2   100*dlogPQNM -9.277405e-02 | TARGET +0.000e+00 | PACEXP[accounting] +9.874e-03 | ULC -9.580e-02 | RER -2.919e-04 | YGAP +5.046e-04 | UCK -7.063e-03 | RES +0.000e+00
+  Q4   100*dlogPQNM -1.406353e-01 | TARGET -5.046e-02 | PACEXP[accounting] -2.982e-02 | ULC -6.471e-02 | RER +3.047e-03 | YGAP -3.652e-04 | UCK +1.671e-03 | RES +0.000e+00
+  Q6   100*dlogPQNM -1.376092e-01 | TARGET -2.036e-01 | PACEXP[accounting] -9.959e-03 | ULC +7.058e-02 | RER +2.080e-03 | YGAP +5.590e-04 | UCK +2.763e-03 | RES +0.000e+00
+  Q8   100*dlogPQNM -2.373361e-03 | TARGET -8.478e-02 | PACEXP[accounting] +1.941e-02 | ULC +6.143e-02 | RER -2.106e-03 | YGAP +5.866e-04 | UCK +3.087e-03 | RES +0.000e+00
+  Q10  100*dlogPQNM +2.630301e-02 | TARGET +3.132e-02 | PACEXP[accounting] +1.340e-02 | ULC -1.659e-02 | RER -2.646e-03 | YGAP -3.454e-04 | UCK +1.164e-03 | RES +0.000e+00
+  Q11  100*dlogPQNM +2.732131e-03 | TARGET +2.940e-02 | PACEXP[accounting] +3.490e-03 | ULC -2.844e-02 | RER -1.226e-03 | YGAP -6.273e-04 | UCK +1.388e-04 | RES +0.000e+00
+  Q12  100*dlogPQNM -1.922783e-02 | TARGET -1.859e-04 | PACEXP[accounting] -3.497e-03 | ULC -1.487e-02 | RER +4.041e-04 | YGAP -6.126e-04 | UCK -4.657e-04 | RES +0.000e+00
+  Q16  100*dlogPQNM +5.735192e-02 | TARGET +1.436e-02 | PACEXP[accounting] +1.073e-02 | ULC +3.215e-02 | RER +1.828e-04 | YGAP +9.482e-05 | UCK -1.647e-04 | RES +0.000e+00
+  Q20  100*dlogPQNM +4.020038e-02 | TARGET +6.064e-02 | PACEXP[accounting] -2.809e-03 | ULC -1.616e-02 | RER -1.704e-05 | YGAP -3.969e-04 | UCK -1.058e-03 | RES +0.000e+00
+  Q30  100*dlogPQNM -1.009043e-03 | TARGET +9.012e-03 | PACEXP[accounting] -4.590e-03 | ULC -4.998e-03 | RER -3.408e-04 | YGAP +7.123e-05 | UCK -1.635e-04 | RES +0.000e+00
+  Q40  100*dlogPQNM -2.152960e-02 | TARGET -2.534e-02 | PACEXP[accounting] -1.548e-04 | ULC +3.062e-03 | RER +3.430e-04 | YGAP +1.484e-04 | UCK +4.082e-04 | RES +0.000e+00
+  Q100 100*dlogPQNM +6.011125e-03 | TARGET +5.914e-03 | PACEXP[accounting] +1.015e-04 | ULC +8.763e-05 | RER -3.783e-05 | YGAP -1.034e-05 | UCK -4.389e-05 | RES +0.000e+00
+  Q200 100*dlogPQNM +2.825930e-03 | TARGET +2.834e-03 | PACEXP[accounting] -4.310e-06 | ULC -6.716e-06 | RER +1.374e-06 | YGAP +4.510e-07 | UCK +1.300e-06 | RES +0.000e+00
+  P3 (ULC leg share of cumulated VA fall @Q6): -51.3 % (predicted >= 40%, band 40-90%) ; YGAP leg share @Q6: -0.4 %
+
+LEVEL 3 (print only): AU_PV_U coefficients recovered by regex -- on AU_U_GAP(-1): NaN ; on (AU_S_GAP(-1)/100): NaN
+  Q6   AU_U_GAP -3.306100e-01 | AU_S_GAP -1.474369e-01 | AU_PIW_GAP +3.353614e-02
+  Q8   AU_U_GAP +9.599273e-02 | AU_S_GAP -5.228018e-01 | AU_PIW_GAP +6.144505e-02
+
+C-M1 (ARM L) @Q8: AU_S_GAP+AU_S_BAR = -0.522801786881509 vs frozen L35B archive = -0.522801786881509 (|diff|=3.331e-16, tol 1e-6) -- PASS=1
+
+  (AU_PI_C - au_piss_au) @Q6 = -7.308404e-01 (spec quotes -1.058e-01/-1.007e-01) ; @Q8 = -6.998551e-01 (spec quotes -7.486e-02/-6.910e-02)
+
+  eps_pop_bar normalisation pass 2: scale +0.01 -> achieved +0.01 (err 0.000 %)
+  eps_pop_bar normalisation: base(pass1) +1 ; final err 0.000 % (K3 wall 1 %: true) ; applied as a PERMANENT level shift to AU_POP_L + AU_NSUP_L + AU_LSUP_L (all 200 quarters)
+
+=== eps_pop_bar LEVEL 1 (AU_PI_C): C-M2 identity max|resid|=2.207e-08 (floor 4.875e-08) PASS=1 | C-M3 superposition max|resid|=3.733e-08 (floor 1.438e-07) PASS=1 ===
+  Q1   AU_PI_C +1.135227e-02 | VA +1.332e-02 | PIG -2.925e-03 | PIMNE +9.594e-04 | GST +0.000e+00 | RES +0.000e+00
+  Q2   AU_PI_C -1.192601e-02 | VA -1.138e-02 | PIG -7.252e-03 | PIMNE +6.723e-03 | GST -1.574e-05 | RES +0.000e+00
+  Q4   AU_PI_C -5.086143e-02 | VA -4.577e-02 | PIG -1.151e-02 | PIMNE +6.476e-03 | GST -6.169e-05 | RES +0.000e+00
+  Q6   AU_PI_C -1.007373e-01 | VA -7.360e-02 | PIG -5.866e-03 | PIMNE -2.118e-02 | GST -9.258e-05 | RES +0.000e+00
+  Q8   AU_PI_C -6.909575e-02 | VA -4.038e-02 | PIG -3.495e-04 | PIMNE -2.821e-02 | GST -1.588e-04 | RES +0.000e+00
+  Q10  AU_PI_C -1.633620e-02 | VA -6.253e-03 | PIG -8.529e-04 | PIMNE -8.994e-03 | GST -2.365e-04 | RES +0.000e+00
+  Q11  AU_PI_C -5.263726e-03 | VA -3.219e-03 | PIG -1.885e-03 | PIMNE +1.018e-04 | GST -2.609e-04 | RES +0.000e+00
+  Q12  AU_PI_C -4.623750e-03 | VA -6.425e-03 | PIG -2.161e-03 | PIMNE +4.235e-03 | GST -2.718e-04 | RES +0.000e+00
+  Q16  AU_PI_C +1.289463e-02 | VA +1.247e-02 | PIG +3.418e-03 | PIMNE -2.740e-03 | GST -2.576e-04 | RES +0.000e+00
+  Q20  AU_PI_C +4.108334e-02 | VA +3.096e-02 | PIG +2.332e-03 | PIMNE +8.009e-03 | GST -2.136e-04 | RES +0.000e+00
+  Q30  AU_PI_C +9.498572e-03 | VA +7.796e-03 | PIG +6.522e-04 | PIMNE +1.088e-03 | GST -3.789e-05 | RES +0.000e+00
+  Q40  AU_PI_C -1.689277e-02 | VA -1.426e-02 | PIG -1.053e-03 | PIMNE -1.531e-03 | GST -5.350e-05 | RES +0.000e+00
+  Q100 AU_PI_C +4.858671e-03 | VA +3.636e-03 | PIG +4.785e-04 | PIMNE +8.873e-04 | GST -1.431e-04 | RES +0.000e+00
+  Q200 AU_PI_C +2.700160e-03 | VA +1.813e-03 | PIG +2.343e-04 | PIMNE +7.940e-04 | GST -1.407e-04 | RES +0.000e+00
+  P2 (VA source share of cumulated dv): @Q6 = 73.1 % ; @Q8 = 58.4 % (predicted >= 60%)
+
+  DIAG2: b0=au_ecm_pac_pq=+0.257700 b1=au_pq_pac_L1=+0.303700 | yACTUAL(1:3)=[+5.906e-04 -3.044e-04 -1.004e-03] lagv(yA)(1:3)=[+0.000e+00 +5.906e-04 -3.044e-04] | lagv(d)(1:3)=[+0.000e+00 +5.906e-04 -8.951e-04] | totalForcing(1:3)=[+5.906e-04 -9.222e-04 -5.060e-04] | dTot(1:3)=[+5.906e-04 -8.951e-04 -6.993e-04] | which m3_propagate_filter: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7d97ce79-6b75-4f37-9f67-4f0c1bb23dca/scratchpad/M5L/dd_twin/probes/m3_propagate_filter.m
+  DIAG L2: max|filter(totalForcing)-d| = 0.000e+00 ; max|sum_j filter(f_j) - filter(totalForcing)| = 6.437e-19 ; d(1:3)=[+5.906e-04 -8.951e-04 -6.993e-04] ; Sum(1:3)=[+5.906e-04 -8.951e-04 -6.993e-04] ; numel d=200 f=200
+=== eps_pop_bar LEVEL 2 (100*dlog(AU_PQ_NM)): identity+superposition max|resid|=6.437e-19 (floor 3.840e-09) PASS=1 ===
+  Q1   100*dlogPQNM +5.906288e-02 | TARGET +0.000e+00 | PACEXP[accounting] -3.451e-14 | ULC +5.782e-02 | RER +0.000e+00 | YGAP +3.335e-04 | UCK +9.093e-04 | RES +0.000e+00
+  Q2   100*dlogPQNM -8.950737e-02 | TARGET +0.000e+00 | PACEXP[accounting] +9.500e-03 | ULC -9.244e-02 | RER -2.794e-04 | YGAP +4.358e-04 | UCK -6.728e-03 | RES +0.000e+00
+  Q4   100*dlogPQNM -1.347051e-01 | TARGET -4.904e-02 | PACEXP[accounting] -2.870e-02 | ULC -6.116e-02 | RER +2.907e-03 | YGAP -3.890e-04 | UCK +1.671e-03 | RES +0.000e+00
+  Q6   100*dlogPQNM -1.292010e-01 | TARGET -1.950e-01 | PACEXP[accounting] -9.184e-03 | ULC +6.978e-02 | RER +1.934e-03 | YGAP +5.390e-04 | UCK +2.708e-03 | RES +0.000e+00
+  Q8   100*dlogPQNM +2.766387e-03 | TARGET -7.748e-02 | PACEXP[accounting] +1.917e-02 | ULC +5.964e-02 | RER -2.101e-03 | YGAP +6.078e-04 | UCK +2.921e-03 | RES +0.000e+00
+  Q10  100*dlogPQNM +2.865295e-02 | TARGET +3.530e-02 | PACEXP[accounting] +1.295e-02 | ULC -1.774e-02 | RER -2.537e-03 | YGAP -3.068e-04 | UCK +9.853e-04 | RES +0.000e+00
+  Q11  100*dlogPQNM +4.050005e-03 | TARGET +3.254e-02 | PACEXP[accounting] +3.088e-03 | ULC -2.985e-02 | RER -1.116e-03 | YGAP -6.013e-04 | UCK -8.653e-06 | RES +0.000e+00
+  Q12  100*dlogPQNM -1.905974e-02 | TARGET +2.283e-03 | PACEXP[accounting] -3.923e-03 | ULC -1.674e-02 | RER +4.940e-04 | YGAP -6.065e-04 | UCK -5.637e-04 | RES +0.000e+00
+  Q16  100*dlogPQNM +5.429784e-02 | TARGET +1.154e-02 | PACEXP[accounting] +1.027e-02 | ULC +3.231e-02 | RER +1.474e-04 | YGAP +8.949e-05 | UCK -6.114e-05 | RES +0.000e+00
+  Q20  100*dlogPQNM +3.936616e-02 | TARGET +5.977e-02 | PACEXP[accounting] -2.603e-03 | ULC -1.631e-02 | RER -9.535e-05 | YGAP -3.841e-04 | UCK -1.014e-03 | RES +0.000e+00
+  Q30  100*dlogPQNM -3.261484e-03 | TARGET +6.810e-03 | PACEXP[accounting] -4.570e-03 | ULC -5.144e-03 | RER -2.861e-04 | YGAP +7.705e-05 | UCK -1.489e-04 | RES +0.000e+00
+  Q40  100*dlogPQNM -2.209300e-02 | TARGET -2.621e-02 | PACEXP[accounting] -8.877e-05 | ULC +3.308e-03 | RER +3.504e-04 | YGAP +1.458e-04 | UCK +4.022e-04 | RES +0.000e+00
+  Q100 100*dlogPQNM +5.860423e-03 | TARGET +5.808e-03 | PACEXP[accounting] +9.090e-05 | ULC +5.623e-05 | RER -4.054e-05 | YGAP -1.010e-05 | UCK -4.423e-05 | RES +0.000e+00
+  Q200 100*dlogPQNM +2.708670e-03 | TARGET +2.715e-03 | PACEXP[accounting] -3.954e-06 | ULC -5.639e-06 | RER +1.388e-06 | YGAP +4.577e-07 | UCK +1.319e-06 | RES +0.000e+00
+  P3 (ULC leg share of cumulated VA fall @Q6): -54.0 % (predicted >= 40%, band 40-90%) ; YGAP leg share @Q6: -0.4 %
+
+LEVEL 3 (print only): AU_PV_U coefficients recovered by regex -- on AU_U_GAP(-1): NaN ; on (AU_S_GAP(-1)/100): NaN
+  Q6   AU_U_GAP -3.343220e-01 | AU_S_GAP -1.536570e-01 | AU_PIW_GAP +3.798860e-02
+  Q8   AU_U_GAP +9.055673e-02 | AU_S_GAP -5.079223e-01 | AU_PIW_GAP +6.375130e-02
+
+C-M1 (ARM L) @Q8: AU_S_GAP+AU_S_BAR = -0.507922319648963 vs frozen L35B archive = -0.507922319648963 (|diff|=1.110e-16, tol 1e-6) -- PASS=1
+
+  (AU_PI_C - au_piss_au) @Q6 = -7.257373e-01 (spec quotes -1.058e-01/-1.007e-01) ; @Q8 = -6.940957e-01 (spec quotes -7.486e-02/-6.910e-02)
+
+--- C-M8 SCOPE, measured at END ---
+  hash-object = 737d70bf9331ce2db74b1ced8e85d0b3292debca (== START's 737d70bf9331ce2db74b1ced8e85d0b3292debca: 1)
+  reachable-path status lines: START 0, END 0 ; set-equal (START==END): 1
+  C-M8 overall PASS=1
+
+M5b (ARM L): MEASURED
+m5_twin_cpi_perm_probe (ARM L): report written to /Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/m5_twin_cpi_perm_report_M5A_L35B.txt

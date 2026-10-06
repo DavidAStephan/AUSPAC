@@ -62,7 +62,7 @@ if nargin >= 1 && (ischar(p) || isstring(p)) && strcmp(char(p), '--selftest')
 end
 
 % ⭐⭐⭐ THE BAND, FIXED IN ADVANCE WITH ITS DERIVATION (§1.-248(5); prereg
-% research/spiral_control_2026-09-01/PREREG_B_SPIRAL_CONTROL.md §2).
+% research/model_build/dd_twin_port/spiral_control_2026-09-01/PREREG_B_SPIRAL_CONTROL.md §2).
 % PLO = 0.15 IS DERIVED FROM THE FIVE CONVERGED HOSTS AND NOT FROM AU_PQ: on the trend-off
 % path the five hosts that HAVE converged to a BGP rate sit at p <= 0.041355 (AU_HH_COR), and
 % 0.15 is 3.6x the largest of them — comfortably above the observed "converged" scale, so a

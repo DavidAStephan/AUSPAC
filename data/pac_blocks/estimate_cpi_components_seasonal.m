@@ -201,7 +201,7 @@ L{end+1} = sprintf('delta d_en_pcom:   %+.4f  (%.4f -> %.4f)', ...
 L{end+1} = '';
 L{end+1} = '--- PROMOTION RECOMMENDATION ---';
 L{end+1} = 'No automatic promotion to au_pac.mod (Hard Rule 3). Human adjudication required.';
-L{end+1} = 'See report: research/fix_workflow_2026-07-23/A4-cpi-energy-seasonal.md';
+L{end+1} = 'See report: research/model_build/programmes/fix_workflow_2026-07-23/A4-cpi-energy-seasonal.md';
 
 write_results(outfile, L);
 end

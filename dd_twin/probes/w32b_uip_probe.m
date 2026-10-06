@@ -14,7 +14,7 @@ od = getenv('C3DRY_OUT');
 if isempty(od), report = fullfile(root, 'probes', 'w32b_uip_probe_report_LIVE.txt');
 else, report = fullfile(od, 'w32b_uip_probe_report.txt'); end
 fid = fopen(report, 'w'); P = @(varargin) fprintf(fid, varargin{:});
-P('ROW 3.2b -- the UIP literal on belief states, split by term (research/lean/ROW_3.2b.md) -- %s\n', ...
+P('ROW 3.2b -- the UIP literal on belief states, split by term (research/model_build/dd_twin_port/lean/ROW_3.2b.md) -- %s\n', ...
   char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 assert(any(strcmp(M_.endo_names, 'AU_PV_I_UIP')), 'w32b_uip_probe: AU_PV_I_UIP is not in the compiled model -- 3.2b not applied');
 terms = w32g_parse_literal(fileread(fullfile(root, 'blocks', 'financial.mod')));
@@ -24,7 +24,7 @@ T = 200;
 [init, innov0, exon, last, ~] = twin_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 rs = (last+1):(last+T);
-IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
 SE = shock_defs('equivalence');
 okall = true;
 SHK = {'eps_g', 'eps_i', 'eps_pibar_au'};
@@ -68,7 +68,7 @@ for shk = SHK
         if t == 1, C(t, :) = drive(t, :); else, C(t, :) = rho*C(t-1, :) + drive(t, :); end
     end
     c2r = max(abs(dS - sum(C, 2)));
-    CE = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', [shk{1} '.csv']));
+    CE = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', [shk{1} '.csv']));
     ce = CE.real_exchange_rate_pct(CE.regime == 0);
     [~, cq] = max(abs(ce(1:min(60, numel(ce)))));
     rer = dS + dSB; [~, tq] = max(abs(rer(1:60)));

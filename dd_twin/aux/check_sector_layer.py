@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_sector_layer.py -- CHECK SEC, the multi-industry layer's guard (research/multi_industry_layer_2026-09-21; register 1.-510..-512).
+"""check_sector_layer.py -- CHECK SEC, the multi-industry layer's guard (research/blocks/industry/multi_industry_layer_2026-09-21; register 1.-510..-512).
 READS dd_twin/probes/sector_layer_report.txt (written by dd_twin/probes/sector_layer_probe.m via dd_twin/run_sector_probe.sh); RUNS NOTHING.
   S0  the report is COMPLETE and was made on the LIVE consumption_joint.mod (md5) -- a stale or truncated report is NOT MEASURED, never a pass
   S1  ADDING-UP: |AU_YER - sum(five sectors) - wedge| <= 1e-8 $bn

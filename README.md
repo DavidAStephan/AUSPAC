@@ -7,7 +7,7 @@ five industries, an expectations layer, and three expectation regimes. MATLAB R2
 ## One model
 
 **The model is the dd-form model in `dd_twin/`.** It has been the model of record since 2026-09-26 and is declared
-production-ready in `research/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`. The folder name is
+production-ready in `research/model_build/programmes/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`. The folder name is
 historical; it began as a "twin" of an earlier model.
 
 The earlier model is **archived in `archive/`** (it was `dynare/` until 2026-10-01): `archive/au_pac.mod` is kept as a **frozen

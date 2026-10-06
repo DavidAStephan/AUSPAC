@@ -1,5 +1,5 @@
 M2a — KILLED AND REVERTED 2026-08-25.
-Rule + full result: research/dd_twin_irf_replication_2026-08-24/DECISION_RULE_M2.md §10/§11.
+Rule + full result: research/model_build/dd_twin_port/dd_twin_irf_replication_2026-08-24/DECISION_RULE_M2.md §10/§11.
 
 WHAT THIS FOLDER IS: the evidence for a step that was measured and REFUSED, preserved per the
 driver's §5 protocol. The model change is NOT in the tree — the twin is back at 6bedf259de8e.

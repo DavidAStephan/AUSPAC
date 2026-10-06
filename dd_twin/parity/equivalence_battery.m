@@ -1,5 +1,5 @@
-% equivalence_battery — THE EQUIVALENCE TEST (driver research/NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md
-% §0/§1; rule research/dd_twin_irf_equiv_2026-08-24/DECISION_RULE_P51.md, pre-registered).
+% equivalence_battery — THE EQUIVALENCE TEST (driver research/sessions_archive/NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md
+% §0/§1; rule research/model_build/dd_twin_port/dd_twin_irf_equiv_2026-08-24/DECISION_RULE_P51.md, pre-registered).
 %
 % For EVERY leg of ALL TEN certified shocks: twin-R0 vs the certified ll-R0 CSV, adjudicated as
 %   INSIDE            inside the RULED certificate band (sign exact, |dq| <= DQ, |ln ratio| <= LX)
@@ -18,7 +18,7 @@
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'equivalence_battery: CWD must be dd_twin/model');
 root    = fileparts(pwd); repo = fileparts(root);
-csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 ledgerf = fullfile(root, 'aux', 'equivalence_ledger.txt');
 report  = fullfile(root, 'parity', 'equivalence_report.txt');
 legcsv  = fullfile(root, 'parity', 'equivalence_legs.csv');
@@ -325,7 +325,7 @@ frep('\n  %d leg-bands read; TWIN outside %d, PRODUCTION outside %d. NO FLAG IS 
 % ===================================================================================
 % §3.1 THE BIPHASIC LOBE SWEEP — DIAGNOSTIC, REPORT-ONLY, AND IT SCORES NOTHING
 % ===================================================================================
-% Driver research/NEXT_SESSION_dd_twin_RATE_LEG.md §3.1, itself the recommendation
+% Driver research/sessions_archive/NEXT_SESSION_dd_twin_RATE_LEG.md §3.1, itself the recommendation
 % register §1.-165(4) made and did NOT take. THE PROBLEM IT MEASURES:
 %
 %   this harness reports the max|.| quarter. On a BIPHASIC path — one lobe positive,

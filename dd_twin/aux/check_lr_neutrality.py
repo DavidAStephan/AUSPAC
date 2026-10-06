@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check_lr_neutrality.py -- D0, LONG-RUN NEUTRALITY (dd-form production programme, Phase N0).
 
-Source: research/dd_form_production_2026-09-16/prompt.md §4 ("How the walls are wired") and §10.
+Source: research/model_build/programmes/dd_form_production_2026-09-16/prompt.md §4 ("How the walls are wired") and §10.
 
 WHAT IT IS. The scoreboard line for the EXACT tier -- the only exact requirement the principal states: permanent supply shocks
 move output one-for-one with supply (LR1, LR2), temporary shocks leave every real level and stock ratio at baseline (LR3), and a
@@ -341,7 +341,7 @@ def evaluate(report_path=None, pin_path=None):
 def write_pin(path, fails, walls, report_rows, old, horizon=None):
     out = ['# lr_pin.txt -- D0 LONG-RUN NEUTRALITY ratchet (check_lr_neutrality.py).',
            '# PIN-CLASS: MIXED   (ROWS / LR_VAL are run-written numbers; LR_OPEN owners are adjudicated; Check PP governs row by row)',
-           '# Written by --repin (a HAND action; the battery never re-pins). Charter: research/dd_form_production_2026-09-16/prompt.md §4.',
+           '# Written by --repin (a HAND action; the battery never re-pins). Charter: research/model_build/programmes/dd_form_production_2026-09-16/prompt.md §4.',
            '# ROWS    | n                                   wall rows scored; fewer on a later run is a KILL',
            '# LR_OPEN | wall | arm | regime | object | owner    a failure standing TODAY, with its owning row/phase; a NEW one is a KILL',
            '# LR_VAL  | wall | arm | regime | object | dev@T   the pinned terminal deviation of an OPEN row (disclosure only)',

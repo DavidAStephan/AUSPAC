@@ -3,7 +3,7 @@
 #
 # ⭐⭐⭐ WHY THIS FILE EXISTS, and it is the fix for a root cause rather than for one guard.
 # Until 2026-09-01 the sweep list lived ONLY in the §E command block of
-# research/NEW_SESSION_PROMPT.md — a PROSE driver that is rewritten from scratch every
+# research/sessions_archive/NEW_SESSION_PROMPT.md — a PROSE driver that is rewritten from scratch every
 # session. `check_identity_histories.py` (CHECK H) was never in that list, was in no other
 # automated path either (not run_step.sh, not run_block_check.sh, not .githooks/pre-commit),
 # and was therefore NEVER RUN. It had been FAILING since 2026-08-31: BGP2 moved the AU_KM_L
@@ -48,7 +48,7 @@ GUARDS=(
   check_unit_bridges         # BR ⭐ ADDED 2026-09-02 (ladder row 0.4): LHS/RHS unit-class bridge
                              #    products on ported scale coefficients. FAILS BY DESIGN on T1
                              #    (au_s_pi, OPEN) until ladder row 1.3 lands the x100 bridge.
-                             #    (research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md) must
+                             #    (research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md) must
                              #    cite a real battery token and register entry for every LANDED /
                              #    REVERTED / RULED row. A plan kept in prose has no status.
   check_minted_loadings      # MJ ⭐ ADDED 2026-09-04 (ladder row 4a-B4): Check J's pattern one level down --

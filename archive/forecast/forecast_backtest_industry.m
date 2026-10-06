@@ -29,7 +29,7 @@
 % in estimation_data.mat were prepared (empirical-mean demeaning, NOT a structural-parameter detrend;
 % verified empirically: the model's own steady-state value for a "fraction-class" growth variable like
 % dln_c is never referenced anywhere in the T/R shock-inversion recursion, only the empirically
-% demeaned data is). See research/INDUSTRY_BACKTEST_C6_NOTE.md for the caveat this convention implies
+% demeaned data is). See research/blocks/industry/INDUSTRY_BACKTEST_C6_NOTE.md for the caveat this convention implies
 % for the mining-boom decade (a persistent trend shift gets partly absorbed into "the mean").
 %
 % DATE ALIGNMENT: estimation_data.mat's date grid uses quarter-START-month labels (Jan/Apr/Jul/Oct;

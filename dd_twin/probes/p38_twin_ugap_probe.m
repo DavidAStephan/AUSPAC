@@ -1,5 +1,5 @@
 % p38_twin_ugap_probe -- LADDER ROW 3.8, a MEASUREMENT-first row (no model change). Tag 3.8A.
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.3, ARM T (twin,
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.3, ARM T (twin,
 % the SHIPPED tree, compiled as it stands, NO EDIT). Runs T-L1..T-L6 for eps_ustar/eps_pop_bar.
 %
 % TEMPLATE: dd_twin/probes/m5_twin_cpi_perm_probe.m's ARM-S skeleton (the amended T1 [S.primary]
@@ -40,7 +40,7 @@ REAL_REPO = repo;
 % NUMBERS -- the worst shape of this repo's dominant failure mode. The tag now names the RUN;
 % a dated evidence file is written only when one is asked for explicitly.
 reportTag  = getenv('P38_TWIN_TAG'); if isempty(reportTag), reportTag = 'LIVE'; end
-reportPath = fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', ...
+reportPath = fullfile(REAL_REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', ...
                       sprintf('p38_twin_ugap_report_%s.txt', reportTag));
 
 global M_ options_ %#ok<TLEV>
@@ -48,7 +48,7 @@ cqStamp = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss'));
 cqfid = fopen(reportPath, 'w');
 cqrep = @(varargin) fprintf(cqfid, varargin{:}) + fprintf(varargin{:});
 cqrep('dd-twin 3.8A MEASUREMENT -- ladder row 3.8, LABOUR-side (no model change), ARM T twin\n');
-cqrep('STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.3 (run stamp %s)\n\n', cqStamp);
+cqrep('STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.3 (run stamp %s)\n\n', cqStamp);
 
 % ---- SELF-TEST 1: m3_propagate_filter (single-lag), b0=1-rho b1=0 denom=1 collapse ----
 addpath(fullfile(root, 'probes'));
@@ -214,7 +214,7 @@ try
     cqrep('C10 (2 of 2) solver triple re-asserted after twin_baseline: PASS\n\n');
 
     S = shock_defs('equivalence');
-    IX = readtable(fullfile(REAL_REPO, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+    IX = readtable(fullfile(REAL_REPO, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
 
     % ---- C6: compiled equation scan, VERBATIM, LHS-tagged (the C-M7 idiom) ----
     modTxt = fileread('consumption_joint.mod');
@@ -327,7 +327,7 @@ try
     certQ = containers.Map('KeyType', 'char', 'ValueType', 'any');
     certSrc = containers.Map('KeyType', 'char', 'ValueType', 'char');
     for shN0 = shockList
-        cpath = fullfile(REAL_REPO, 'research', 'standard_shocks_2026-08-19', 'csv', [shN0{1} '.csv']);
+        cpath = fullfile(REAL_REPO, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', [shN0{1} '.csv']);
         CT = readtable(cpath, 'TextType', 'string');
         cvar = CT.Properties.VariableNames;
         icol = find(strcmp(cvar, 'unemployment_gap_pp'), 1);
@@ -336,9 +336,9 @@ try
         certSrc(shN0{1}) = cpath;
     end
     p8provOK = ~strcmp(certSrc('eps_ustar'), fullfile(REAL_REPO, 'dd_twin', 'parity', 'equivalence_legs.csv'));
-    cqrep('C-P8PROV (the two sides of P8 come from DIFFERENT files): twin side = dd_twin/parity/equivalence_legs.csv field 5 (twin) ; cert side = research/standard_shocks_2026-08-19/csv/<shock>.csv col unemployment_gap_pp -- PASS=%d\n\n', p8provOK);
+    cqrep('C-P8PROV (the two sides of P8 come from DIFFERENT files): twin side = dd_twin/parity/equivalence_legs.csv field 5 (twin) ; cert side = research/comparators/standard_shocks_2026-08-19/csv/<shock>.csv col unemployment_gap_pp -- PASS=%d\n\n', p8provOK);
     if ~p8provOK, allctrl = false; failNote = [failNote, 'C-P8PROV: P8 sides share a source; ']; end
-    shippedTxt = fileread(fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', 'm5_twin_cpi_perm_report_M5A_SHIPPED.txt'));
+    shippedTxt = fileread(fullfile(REAL_REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm5_twin_cpi_perm_report_M5A_SHIPPED.txt'));
     q6Match = regexp(shippedTxt, 'Q6\s+AU_U_GAP\s+([+-][\d.]+e[+-]\d+)\s*\|\s*AU_S_GAP\s+[+-][\d.]+e[+-]\d+\s*\|\s*AU_PIW_GAP\s+([+-][\d.]+e[+-]\d+)', 'tokens', 'once');
     assert(~isempty(q6Match), 'p38_twin: C5 could not regexp SHIPPED.txt:106 for the AU_U_GAP/AU_PIW_GAP @Q6 pair');
     c5Q6_ugap = str2double(q6Match{1}); c5Q6_piwgap = str2double(q6Match{2});

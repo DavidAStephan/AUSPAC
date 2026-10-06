@@ -1,7 +1,7 @@
 % trade_price_probe — WHAT IS THE TWIN'S TRADE PRICE LEG ACTUALLY MISSING, AND DOES
 % RESTORING IT CLOSE THE TRADE CLUSTER?
 %
-% Driver research/NEXT_SESSION_dd_twin_TRADE_PRICE.md §3.1 (STEP 1, the object-class
+% Driver research/sessions_archive/NEXT_SESSION_dd_twin_TRADE_PRICE.md §3.1 (STEP 1, the object-class
 % scoping). CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with probes/ and parity/
 % on the path. Judge by trade_price_probe_report.txt's final token (§1.-66).
 %
@@ -124,7 +124,7 @@ assert(twin_ok,   'trade_price_probe: the twin .mod MOVED — stop.');
 
 modp = fileread(fullfile(repo, 'archive', 'au_pac.mod'));
 modt = fileread(fullfile(root, 'model', 'consumption_joint.mod'));
-csvg = fileread(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'make_shock_csvs.m'));
+csvg = fileread(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'make_shock_csvs.m'));
 dbb  = fileread(fullfile(root, 'data', 'build_dbase.m'));
 legm = fileread(fullfile(root, 'parity', 'shock_legs.m'));
 PJ    = jsondecode(fileread(fullfile(repo, 'dd_twin', 'ported', 'model_object.json')));
@@ -242,7 +242,7 @@ frep('  TWIN        gamma_x_w %+.10f   gamma_m_w %+.10f\n', gxw, gmw);
 frep('  gamma_x_w == gamma_x/100 to 1e-12 : %s\n', string(abs(gxw - gx/100) < 1e-12));
 frep('  gamma_m_w == gamma_m_pne/100 to 1e-12 : %s\n\n', string(abs(gmw - gmn/100) < 1e-12));
 
-IX = readtable(fullfile(repo,'research','standard_shocks_2026-08-19','csv','shock_index.csv'), 'TextType','string');
+IX = readtable(fullfile(repo,'research','comparators/standard_shocks_2026-08-19','csv','shock_index.csv'), 'TextType','string');
 PCOMBAR_TARGET = IX.target_size(strcmp(IX.shock,'eps_tot_perm'));
 sbar_lr = -trc * PCOMBAR_TARGET;
 frep('  THE DECOMPOSITION, derived from R1-R4 (an identity on production''s own equations):\n');
@@ -252,7 +252,7 @@ frep('    The twin''s AU_S_GAP is a stationary gap error-correcting to ZERO.\n')
 frep('    THE MISSING OBJECT IS EXACTLY s_bar = -theta_rer_com*pcom_bar.\n\n');
 frep('  At the certified normalisation pcom_bar = %+.4f (READ from shock_index.csv):\n', PCOMBAR_TARGET);
 frep('    s_bar (long run)                       = %+.5f  %%\n', sbar_lr);
-Ctp = readtable(fullfile(repo,'research','standard_shocks_2026-08-19','csv','eps_tot_perm.csv'));
+Ctp = readtable(fullfile(repo,'research','comparators/standard_shocks_2026-08-19','csv','eps_tot_perm.csv'));
 Ctp = Ctp(Ctp.regime == 0, :);
 cert_rer_lr = Ctp.real_exchange_rate_pct(end);   % READ, never typed
 frep('    certified eps_tot_perm/RER @Q%-3d       = %+.5f  %%  (100*s_gap + s_bar)\n', height(Ctp), cert_rer_lr);
@@ -274,7 +274,7 @@ sim0 = simul_backward_model(init, T, innov0);
 rs   = (last+1):(last+T);
 LEGS = shock_legs(rs);
 S    = shock_defs('equivalence');
-csvdir = fullfile(repo,'research','standard_shocks_2026-08-19','csv');
+csvdir = fullfile(repo,'research','comparators/standard_shocks_2026-08-19','csv');
 frep('TWIN BASELINE (READ): T = %d from %s ; res_carry ''%s''/%d ; trend %s\n\n', T, char(last+1), ...
      bdesc.res_carry, bdesc.res_window, string(bdesc.trend));
 

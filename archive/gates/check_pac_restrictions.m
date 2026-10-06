@@ -1,6 +1,6 @@
 % check_pac_restrictions.m — PAC COINTEGRATION-RESTRICTION + NETTING GUARD
 % =========================================================================
-% Stage 0 of the ECB-MC alignment workflow (research/ECBMC_ALIGNMENT_FIX_WORKFLOW_2026-07-04.md,
+% Stage 0 of the ECB-MC alignment workflow (research/comparators/ECBMC_ALIGNMENT_FIX_WORKFLOW_2026-07-04.md,
 % items S1 + S5 of ECBMC_COMPARISON_GAPS_VS_LEVELS_2026-07-04).
 %
 % WHY: the demand-side PAC targets keep their cointegration with the permanent [D]-class

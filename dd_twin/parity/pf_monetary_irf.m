@@ -1,7 +1,7 @@
 % pf_monetary_irf — §6.2: THE MONETARY 100bp IRF, TWIN-PF vs CERTIFIED ll-R1/R2.
 % Register §1.-86 (stage 1(a) of the roadmap), unblocked by §1.-85's
 % `PF PHASE-2 PROBE: PASS`. Decision rule PRE-REGISTERED in
-% research/dd_twin_pf_parity_2026-08-21/DECISION_RULE_62.md before this was run.
+% research/model_build/dd_twin_port/dd_twin_pf_parity_2026-08-21/DECISION_RULE_62.md before this was run.
 %
 % WHAT IS COMPARED. The twin's forward regime is the m=1 MCE recursion — production's
 % own REGIME==1 form, bit-identical (au_pac.mod:2125 + five siblings) — solved as
@@ -93,7 +93,7 @@ r2.yhat = str2double(v{1}); r2.yhat_q = str2double(v{2});
 
 % the SECOND certified artefact: full per-regime 200q paths (peak quarters + the CPI
 % and GDP legs the pin's per-regime sections do not carry)
-csvfile = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
+csvfile = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
 assert(isfile(csvfile), 'pf_monetary_irf: certified standard-shock CSV not found');
 Sall = readtable(csvfile);
 cs = struct();
@@ -224,7 +224,7 @@ legs = { ...
   'GDP',            irf.Y,  cs.r1_gdp_pct(1),       cs.r1_gdp_pct(2),                   cs.r2_gdp_pct(1), '%'};
 
 % ⭑⭑⭑ THE TWO TIERS, SINCE §1.-120 (the principal's ruling of 2026-08-23 on
-% research/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md, option C). Same ruling as parity
+% research/model_build/dd_twin_port/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md, option C). Same ruling as parity
 % 1's; the reasoning is written out there and not repeated. Here the split is two-way, because
 % this exhibit's peak quarter was ALREADY reported-not-walled (§1.-86) — there was never a
 % phase tier to demote.
@@ -292,7 +292,7 @@ frep('  (s_gap <= 0 throughout, peak negative): %s   [path Q1/Q2/Q4/Q8/Q12 = %+.
 frep('  fx_ok (R10-P §1.-319: production''s window form + irf.S(qs)<0 + positives confined\n');
 frep('  to Q1) : %s\n', string(fx_ok));
 frep('  strict all(fx<=0) [diagnostic, not gating] : %s ; fx(1) = %+.3e ;\n', string(fx_strict), fx(1));
-m1_report = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'm1_prestage_report_RUN6.txt');
+m1_report = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm1_prestage_report_RUN6.txt');
 m1_txt = fileread(m1_report);
 tokm1 = regexp(m1_txt, 's_gap path Q1\.\.Q4 = ([-+0-9.eE]+)', 'tokens', 'once');
 assert(~isempty(tokm1), 'pf_monetary_irf: production Q1 s_gap not found in m1_prestage_report_RUN6.txt');

@@ -1,6 +1,6 @@
 % pf_ih_regressor_drift_probe — LADDER ROW 4b-M8 (S3): does the AU_IH_TARGET regressor
 % -au_ih_pnew*(AU_P_IH_L(-1)-AU_P_C_L(-1))/100 need its own PF anchor?
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_4BM8_M9.md §1.1 (2026-09-04).
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4BM8_M9.md §1.1 (2026-09-04).
 % <model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin after L29A: endo 372 (aux 66) |
 %  exo 122 | param 738 | mod_sha1 6d584195df63>
 %

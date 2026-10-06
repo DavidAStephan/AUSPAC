@@ -41,10 +41,10 @@ function [init, innov0, exon, last, desc] = twin_baseline(T, opts)
 %
 % ⚠⚠ THE DEFAULT IS NOW TRUE — RULED BY THE PRINCIPAL AT §1.-87 (2026-08-22) and
 % executed as its own session with the full battery re-run and the before/after
-% published (`research/dd_twin_trend_flip_2026-08-22/`). The history of the default:
+% published (`research/model_build/dd_twin_port/dd_twin_trend_flip_2026-08-22/`). The history of the default:
 % built FALSE at §1.-81 (the trend-ON nominal spiral was the recorded blocker);
 % blocker removed by §1.-84's step (ii) (d(Y_GAP) +0.00019 %/q, inflation acceleration
-% +0.00006); flip memo `research/dd_twin_trend_default_2026-08-22/DECISION_MEMO.md`.
+% +0.00006); flip memo `research/model_build/dd_twin_port/dd_twin_trend_default_2026-08-22/DECISION_MEMO.md`.
 % `opts.trend = false` remains available and is the SENSITIVITY mode (the stationary
 % baseline), no longer the default. §1.-78's one-change-at-a-time lesson is why the
 % flip travelled through a checkpoint rather than a session side effect.
@@ -200,7 +200,7 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 %             lives. Which of these actually closes the level is MEASURED, not assumed.
 %   'all'     every residual carried from its terminal value
 % ⭑⭑⭑ `opts.res_decay` — **DEFAULT 1.0, AND RULED EXPLICITLY BY THE PRINCIPAL ON 2026-08-23**
-% (§1.-120; memo research/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md §5). It applies
+% (§1.-120; memo research/model_build/dd_twin_port/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md §5). It applies
 % geometrically: a carried residual enters quarter k at `carried * res_decay^k`, so
 % `res_decay < 1` reads the launch disequilibrium as something the economy CLOSES rather than
 % something it keeps forever. ⚠ IT WAS 1.0 BY DEFAULT AND NOT BY DECISION from §1.-105 to
@@ -617,11 +617,11 @@ if opts.trend
     % stops being one). A DISCLOSED CALIBRATION, and the cost is disclosed with it:
     % the twin's implied trend growth moves BELOW production's g_y = 0.75 (measured
     % side by side in probes/eff_regime_probe_report.txt and
-    % research/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_item2.md — GDP-ON
+    % research/model_build/dd_twin_port/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_item2.md — GDP-ON
     % 0.636 vs 0.779, worst differential 0.373 vs 0.248, finer T_valid Q183 vs Q73).
     % 'full' is kept as an option for sensitivity, not as a shipped path. The option
     % is INERT unless opts.trend is true.
-    % ⭐⭐⭐ `'rba'` (2026-08-31, PRINCIPAL'S RULING — research/rba_prod_2026-08-31/): the
+    % ⭐⭐⭐ `'rba'` (2026-08-31, PRINCIPAL'S RULING — research/blocks/supply/rba_prod_2026-08-31/): the
     % long-run productivity assumption is IMPOSED at the RBA's own 0.7 %/yr = 0.175 %/q,
     % replacing a rate derived from the twin's history. This is a DISCLOSED CALIBRATION with
     % an INSTITUTIONAL CITATION, and CLAUDE.md's coefficient policy is the warrant: a long-run
@@ -648,7 +648,7 @@ if opts.trend
     end
     % ⚠ `opts.wdr_window` (§1.-83 STAGE 3; DEFAULT 'half2' — RULED §1.-84 under the
     % session delegation "read and implement", disclosed as delegated in
-    % research/dd_twin_step_ii_2026-08-21/DECISION_RULE.md and one line to flip):
+    % research/model_build/dd_twin_port/dd_twin_step_ii_2026-08-21/DECISION_RULE.md and one line to flip):
     % `AU_WDR_L`'s history carries a world-trade regime change its halves measure at
     % ~2× (full 1.092 vs trailing-half ~0.758 %/q), and unlike `AU_EFF_L` it has NO
     % declared break structure — so no terminal segment is derivable and ANY window is

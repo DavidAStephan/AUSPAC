@@ -1,5 +1,5 @@
 % m1_prestage_probe — LADDER ROWS 3.1+3.2 (JOINT), the PRE-STAGE MEASUREMENT M1.
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_1_3_2_JOINT.md Sec3/Sec5(iii);
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_1_3_2_JOINT.md Sec3/Sec5(iii);
 % ADJUDICATION_3_1_L31B.md THE FINDING (4) + its evening CORRECTION.
 %
 % WHAT THIS MEASURES (the spec's own words, Sec5(iii)/Sec3):
@@ -65,7 +65,7 @@ monIrfRun1   = fullfile(scratch, 'monetary_irf_report_RUN1.txt');
 monIrfRun2   = fullfile(scratch, 'monetary_irf_report_RUN2.txt');
 
 m1frep('dd-twin M1 PRE-STAGE MEASUREMENT -- ladder rows 3.1+3.2 (JOINT), R10 dependency\n');
-m1frep('STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_1_3_2_JOINT.md Sec5(iii)/Sec3\n');
+m1frep('STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_1_3_2_JOINT.md Sec5(iii)/Sec3\n');
 m1frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 global M_ oo_ options_ %#ok<TLEV>

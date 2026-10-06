@@ -2,7 +2,7 @@
 % the channel is about rather than on the one the standard battery happens to carry.
 %
 % ⚠ THIS PROBE IS POST-HOC AND SAYS SO. It was built AFTER the pre-registered prediction
-% P-A (research/dd_twin_pQnm_port_2026-08-22/DECISION_RULE.md §6) was read as REFUTED in
+% P-A (research/model_build/dd_twin_port/dd_twin_pQnm_port_2026-08-22/DECISION_RULE.md §6) was read as REFUTED in
 % magnitude: parity 1's inflation peak moved -0.032709 -> -0.032710 %/q, the right
 % DIRECTION and essentially no size. Its walls are therefore DIRECTION-ONLY, exactly as
 % hd_channel_probe's are, and nothing here is a prediction that was at risk. What it adds

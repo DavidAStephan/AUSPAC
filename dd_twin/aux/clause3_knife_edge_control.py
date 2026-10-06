@@ -37,7 +37,7 @@ def _load(name, fn):
 
 c3 = _load('c3', 'clause3_scan.py')
 rr = _load('rr', 'revert_replay.py')
-E = 'research/ecb_ladder_2026-09-02/'
+E = 'research/model_build/dd_twin_port/ecb_ladder_2026-09-02/'
 
 
 def verdict(before, after):

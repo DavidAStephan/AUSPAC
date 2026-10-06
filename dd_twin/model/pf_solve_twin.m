@@ -187,7 +187,7 @@ end
 % ---- terminal condition ---------------------------------------------------------
 % Before R-B3(a) the ONLY terminal condition that bound was PE(+1): with maximum_lead
 % = 1 no other variable's terminal column was read. ⚠ THAT SENTENCE IS FALSE SINCE
-% THE FINANCIAL EXTENSION (research/dd_twin_rb3a_2026-08-22/): the model-consistent
+% THE FINANCIAL EXTENSION (research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/): the model-consistent
 % 10y reads AU_I_GAP(+1..+H-1), which the preprocessor carries as AUX_ENDO_LEAD_*
 % chains, so the terminal column now binds on those auxiliaries too. The STATED
 % terminal condition (pre-registered, DECISION_RULE §2.2): each lead auxiliary's
@@ -258,7 +258,7 @@ switch tolmode
     case 'absolute'
         options_.dynatol.f = 1e-9;
     case 'relative'
-        % §1.-95 (rule research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md).
+        % §1.-95 (rule research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md).
         % ⚠⚠⚠ `dynatol.f` IS A STOPPING RULE. `d.relres` IS THE CORRECTNESS TEST.
         % Conflating them was the defect, and the §1.-94 scale-hygiene pass is what
         % exposed it: 'derived' was ALREADY a relative wall — 8*eps(S) ~ 1.78e-15*S —
@@ -333,7 +333,7 @@ oo = perfect_foresight_solver(M_, options_, oo);
 if isfield(oo.deterministic_simulation, 'iterations'), nnewt = nnewt + oo.deterministic_simulation.iterations; end   % ROW FB.4/FB.5 (register 1.-617)
 
 % ---- ROW 11.15 R1: take the Newton step Dynare's lin_solve REFUSES --------------------------------------------
-% ⚠ MEASURED, research/lean/ROW_11.15.md M5. Dynare 7.0 `lin_solve.m:39-42` returns x = 0 whenever
+% ⚠ MEASURED, research/model_build/dd_twin_port/lean/ROW_11.15.md M5. Dynare 7.0 `lin_solve.m:39-42` returns x = 0 whenever
 % norm(b,2) < sqrt(eps) = 1.49e-8 -- an ABSOLUTE test on the 2-norm. The 'relative' wall above is
 % dynatol.f = TOL_REL*max|endo| ~ 2.4e-9 on the infinity norm. An iterate between the two gets a ZERO step
 % at every later iteration: 11.14's PF eps_i sat 201 iterations at relres 1.310e-10 "identical at maxit

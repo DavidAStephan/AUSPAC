@@ -49,7 +49,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 PROD = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
 TWIN = os.path.join(REPO, 'dd_twin', 'aux', 'twin_model_object.json')
 PIN = os.path.join(REPO, 'dd_twin', 'aux', 'claim_names_pin.txt')
-SCAN_DIRS = [os.path.join(REPO, 'research', 'dd_twin_irf_replication_2026-08-24')]
+SCAN_DIRS = [os.path.join(REPO, 'research', 'model_build/dd_twin_port/dd_twin_irf_replication_2026-08-24')]
 
 GREEK = r'alpha|beta|gamma|kappa|lambda|rho|sigma|theta|chi|psi|delta|omega|phi|mu|tau|nu'
 FAMILIES = re.compile(

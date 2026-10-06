@@ -1,7 +1,7 @@
 % pf_phase3_probe — WHY THE MCE TWIN SOLVES AT T=80 AND NOT AT T=160 (register §1.-81).
 %
 % ⚠ THIS PROBE MEASURES. IT DOES NOT FIX. Its whole job is to discriminate between the
-% five candidates in research/dd_twin_pf_terminal_2026-08-21/DECISION_RULE.md, which was
+% five candidates in research/model_build/dd_twin_port/dd_twin_pf_terminal_2026-08-21/DECISION_RULE.md, which was
 % written BEFORE this file was run and is not edited afterwards. A test whose
 % interpretation is chosen after the result is not a test.
 %

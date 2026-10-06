@@ -1,0 +1,132 @@
+<!-- model-sha1: 785d917401a045a928c35b93eeee078f73bbb9f7 | repo-head: 045c0713 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-19 -->
+
+# Standard-shock re-run at the §1.-61 vintage (2026-08-19)
+
+**This folder holds the CURRENT standard-shock artefacts.** Both batteries were re-run end to end
+after the §1.-60/§1.-61 promotions (symmetric FX spec, `phi_g` retired, ESAT conditional re-fit,
+`kappa_pac_n` employment promotion, `kappa_w` 289.8781). Earlier copies elsewhere in `research/`
+are point-in-time records of superseded vintages — see "supersedes" below.
+
+| artefact | what it is | generator |
+|---|---|---|
+| `STANDARD_SHOCKS.txt` | **10 shocks × 3 regimes**, 9 reported series, Q1–Q120 profiles + peak/@Q | `standard_shocks_run(0/1/2)` → `standard_shocks_report` |
+| `auspac_shock_matrix.txt` | **7 shocks × 3 regimes**, ECB-BASE/(RE)BASE-comparable levels + annualised rates | `ecb_shock_matrix.m` |
+
+Shocks covered by the 10-shock battery: `eps_i`, `eps_c`, `eps_s`, `eps_g`, `eps_ibar_us`,
+`eps_ustar`, `eps_pibar_au`, `eps_pop_bar` (permanent), `eps_tot_perm` (permanent), `eps_wdr`
+(permanent). The ECB matrix additionally carries `eps_tp`, `eps_q_us`, `eps_pQ_nm`, `eps_pcom`.
+
+## Cross-validation (both instruments against the pin file, this run)
+
+`STANDARD_SHOCKS.txt`'s own validation block and `auspac_shock_matrix.txt` agree with
+`dynare/pins/CURRENT_IRF_PINS.txt` to the printed digit on the 100bp monetary shock:
+
+| R0, 100bp `eps_i` | standard battery | ECB matrix | pin file |
+|---|---|---|---|
+| `ln_Q` trough | −0.636 @Q9 | −0.6359 @Q9 | −0.636 @Q9 |
+| `yhat_au` trough | — | −0.5789 @Q9 | −0.579 @Q9 |
+| RER / `s_gap` | −1.320 @Q8 | −1.3202 @Q8 | −1.320 @Q8 |
+| `u_meas_rep` | +0.261 @Q10 | — | +0.261 @Q10 |
+| `i_10y` | — | +0.2062 @Q2 | +0.206 @Q2 (×4 ann.) |
+
+Three independent constructions (backward state-space `T,R`; `stoch_simul` `oo_.irfs`; the pin
+file's own path) — so this is a genuine reconciliation, not a shared-source restatement. `[stated]`
+
+## What moved since the last committed battery (2026-08-14, `research/blocks/industry/mining_pac_2026-08-14/`)
+
+Five promotions separate the two vintages (§1.-57 term structure, §1.-58/-59 investigation,
+§1.-60 symmetric FX + `phi_g` + ESAT, §1.-61 `kappa_pac_n`). On the 100bp monetary shock, R0:
+
+- **Real GDP trough −0.402 → −0.636** (the §1.-57 term-structure repair is most of it).
+- **RER −0.602 → −1.320**, and the forward regimes now move the currency *more* than the
+  backward one (−1.750 / −1.567 vs −1.320) — the family configuration, per §1.-60.
+- **`ln_G` +0.927 @Q14 → −0.184 @Q30** (this row from the ECB matrix, whose prior vintage is
+  2026-08-18): the endogenous fiscal expansion is gone (`phi_g` = 0), so monetary IRFs are now
+  fiscal-exogenous in the ECB-BASE §4.2 sense on the `dln_g` leg.
+- **Unemployment 0.268 → 0.261 pp against a much deeper GDP trough**: the unemployment response
+  per unit of output falls **0.67 → 0.41 pp per %**, which is the §1.-61 `kappa_pac_n` promotion
+  doing what it was promoted to do (the separately-measured employment/GDP trough ratio is 0.66,
+  against the R1-exact benchmark's 0.61).
+- Permanent shocks unchanged in character: `eps_pop_bar` → GDP 0.93–0.99 at Q120 (growth-neutral
+  1.0), `eps_wdr` → 0.19–0.21 (ECB-BASE comparator +0.175).
+
+## Per-shock CSVs (`csv/`)
+
+One CSV per standard shock — ten files plus `shock_index.csv` — for plotting and downstream
+analysis. Each file stacks all three expectation regimes (`regime` column: 0 = backward belief VAR
+/ production, 1 = full MCE, 2 = HYBRID) over 200 quarters, so a single file answers both "what
+does this shock do" and "how much does the expectation regime matter".
+
+| column | meaning | units |
+|---|---|---|
+| `gdp_pct` | real GDP | % deviation in the level |
+| `consumption_pct` | household consumption | % dev |
+| `business_investment_pct` | business investment (`ln_IB`) | % dev |
+| `dwelling_investment_pct` | dwelling investment (`ln_IH`) | % dev |
+| `govt_consumption_pct` / `govt_investment_pct` | public consumption / investment | % dev |
+| `exports_pct` / `imports_pct` | exports / imports | % dev |
+| `unemployment_rate_pp` | unemployment rate (`u_meas_rep`) | pp change |
+| `unemployment_gap_pp` | unemployment gap (`100*u_gap`) | pp change |
+| `cpi_inflation_qtr_pp` | CPI inflation, **quarterly** rate | pp change |
+| `gdp_deflator_inflation_qtr_pp` | GDP-deflator inflation, **quarterly** rate | pp change |
+| `policy_rate_ann_pp` / `policy_rate_qtr_pp` | policy rate, annualised / model-native quarterly | pp level deviation |
+| `real_exchange_rate_pct` | real exchange rate; **negative = appreciation** | % dev in the level |
+
+`shock_index.csv` carries each shock's description, what it is normalised to, the target size, and
+the **impulse actually used in each regime** — the sizes are normalised within each regime so that
+100bp means 100bp everywhere, and a divergence in the impulse column is the thing to look at first
+if two regimes disagree oddly.
+
+Generated by [`make_shock_csvs.m`](make_shock_csvs.m), which reads the same state-space objects
+and applies the same normalisation as the battery. Verified against `CURRENT_IRF_PINS.txt` on the
+100bp monetary shock: GDP −0.636 @Q9, consumption −0.728 @Q10, business investment −3.533 @Q10,
+dwelling investment −0.905 @Q7, RER −1.320 @Q8, unemployment +0.261 @Q10, policy +1.000 @Q1 —
+**all seven exact**. Self-checks: `eps_s` puts the RER at exactly −10.000 in Q1, `eps_i` the policy
+rate at +1.000; permanent population → GDP +0.963 by Q200 (growth-neutral 1.0), permanent world
+demand → +0.209 (ECB-BASE +0.175).
+
+⚠ The components are each series' own % deviation; they do **not** sum to GDP, because the model's
+expenditure identity is a share-weighted growth-contribution identity with an inventories leg.
+
+## ⚠ A defect this pass found and fixed: the battery's investment rows read the wrong object
+
+`standard_shocks_run.m` reported rows labelled "Business investment" and "Dwelling investment"
+from `ln_ib_level` / `ln_ih_level` — the **cyclical PAC pieces**, not the GDP expenditure
+components. The model defines `ln_IB = ln_IB_star + ln_ib_level`, and the star leg is *not* inert:
+it carries `−sigma_nm*Δ rKB_hat` (the user-cost channel), so it moves on any rate shock.
+
+Measured on the 100bp tightening, R0 at Q10: the cyclical piece is **−2.14** where the total is
+**−3.53** — the published row understated business investment by **39%**, and disagreed with
+`CURRENT_IRF_PINS.txt`, the ECB matrix and the RDP's §11.1 table, all three of which report
+`ln_IB`. Dwellings were affected too but only trivially (−0.9036 vs −0.9053), because the housing
+star leg barely moves on this shock. Both scripts now read the totals, and `STANDARD_SHOCKS.txt`
+is regenerated.
+
+**This bears on a closed ruling and is flagged, not re-adjudicated** (register §1.-62): the
+2026-08-18 investment family check concluded "BI is inside the family envelope, ratio 3.8 ∈
+[3.1, ~5]" from BI −1.309 against GDP −0.346. That BI is the cyclical object — its ratio to that
+vintage's pinned `ln_IB` (−2.135) is 0.613, the same proportion as today's 2.144/3.533 = 0.607.
+On the **total**, the same vintage gives BI/GDP ≈ **6.2**, i.e. *above* the family envelope, not
+inside it — which is exactly what register §1.-58's own composition table independently reported
+(IB/GDP 6.7 vs ECB-BASE 4.1 / ECB-(RE)BASE 5.0 / FR-BDF 4.5). The two register statements were in
+direct conflict and the object mismatch explains why. Re-opening the family-conformance verdict is
+a principal decision.
+
+## Supersedes (kept as historical records, do NOT read as live)
+
+- `research/blocks/industry/mining_pac_2026-08-14/STANDARD_SHOCKS.txt` — 2026-08-14 vintage.
+- `research/comparators/ecb_shock_comparison_2026-08-18/auspac_shock_matrix.txt` — 2026-08-18 §1.-57 vintage
+  (and `_BASELINE_prefix.txt` beside it, the pre-§1.-57 run). The ECB comparison narrative in that
+  folder's `.md` remains the analytical record; its *numbers* are that vintage's.
+
+## Reproduce
+
+```
+matlab -sd dynare -batch "addpath('../research/comparators/standard_shocks_2026-08-19'); standard_shocks_run(0)"   # and 1, 2
+matlab -batch "addpath('research/comparators/standard_shocks_2026-08-19'); standard_shocks_report"
+matlab -sd dynare -batch "run('<repo>/research/comparators/standard_shocks_2026-08-19/ecb_shock_matrix.m')"
+```
+
+⚠ `standard_shocks_run` does **not** restore the production build; `ecb_shock_matrix.m` does.
+Recompile REGIME=0 last either way (done in this run — `restore_r0.log`), or the appendix checks
+read forward-regime JSON and fail spuriously (the documented battery-order hazard).

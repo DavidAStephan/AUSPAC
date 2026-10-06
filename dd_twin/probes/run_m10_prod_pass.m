@@ -1,4 +1,4 @@
-% run_m10_prod_pass -- M10 PASS 1 (PRODUCTION), ladder row M10, research/lean/ROW_M10.md.
+% run_m10_prod_pass -- M10 PASS 1 (PRODUCTION), ladder row M10, research/model_build/dd_twin_port/lean/ROW_M10.md.
 %
 % ⛔ WHY THIS IS ITS OWN MATLAB PROCESS, AND IT IS NOT STYLE. The first build ran PASS 1 and
 % PASS 2 in ONE session with `noclearall` on both dynare() calls, so production's globals
@@ -85,7 +85,7 @@ alpha_s_rlong_v = pvalp('alpha_s_rlong');
 
 H = 400;   % pop_bar's own base reads Q399 (make_shock_csvs.m:106; m4_prod_sgap_legs_probe.m A1)
 need = {'i_10y_eh', 'cp_gap', 'pi_c', 'ibar_us', 'ustp_gap', 'pi_us', 'u_star_gap', 'ln_Leff_cyc'};
-IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
 baseVarMap = containers.Map({'eps_ustar', 'eps_pop_bar'}, {'u_star_gap', 'ln_Leff_cyc'});
 baseIdxMap = containers.Map({'eps_ustar', 'eps_pop_bar'}, {1, 399});
 certQMap   = containers.Map({'eps_ustar', 'eps_pop_bar'}, {10, 11});

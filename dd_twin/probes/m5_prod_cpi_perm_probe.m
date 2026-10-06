@@ -1,5 +1,5 @@
 % m5_prod_cpi_perm_probe -- LADDER ROW M5, a PARKED-PHASE MEASUREMENT. Tag M5A.
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_M5_TWIN_CPI_PERMANENT.md Sec1 PART (a).
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_M5_TWIN_CPI_PERMANENT.md Sec1 PART (a).
 %
 % WHAT THIS MEASURES. Production's pi_c (au_pac.mod:3063) SIX-TERM decomposition (AR, VA, pi_g,
 % pi_m_ne, ECM, GST) on the TWO PERMANENT supply shocks eps_ustar/eps_pop_bar, at H=400, exactly
@@ -50,12 +50,12 @@ root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 repo = fileparts(root);                                % repo root
 dynareDir = fullfile(repo, 'archive');
 dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
-reportPath = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'm5_prod_cpi_perm_report_M5A.txt');
+reportPath = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm5_prod_cpi_perm_report_M5A.txt');
 m5fid = fopen(reportPath, 'w');
 m5frep = @(varargin) fprintf(m5fid, varargin{:}) + fprintf(varargin{:});
 
 m5frep('dd-twin M5A MEASUREMENT -- ladder row M5, PARKED-PHASE (no model change), PART (a) production\n');
-m5frep('STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_M5_TWIN_CPI_PERMANENT.md Sec1 PART(a)\n');
+m5frep('STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_M5_TWIN_CPI_PERMANENT.md Sec1 PART(a)\n');
 m5frep('run stamp: %s\n\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 
 % ---- SELF-TEST of m5_two_state_pc_filter (bECM=0 collapse), on a synthetic path, BEFORE
@@ -111,7 +111,7 @@ try
     need = {'pi_c', 'pi_au', 'pQ_level_nm', 'pi_g', 'pi_m_ne', 'p_C_star_level', 'p_C_level', ...
             'pibar_au', 'tau_GST_gap', 's_gap', 's_bar', 'u_star_gap', 'ln_Leff_cyc'};
 
-    IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+    IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
     baseVarMap = containers.Map({'eps_ustar', 'eps_pop_bar'}, {'u_star_gap', 'ln_Leff_cyc'});
     baseIdxMap = containers.Map({'eps_ustar', 'eps_pop_bar'}, {1, 399});
     certQMap   = containers.Map({'eps_ustar', 'eps_pop_bar'}, {10, 11});
@@ -244,7 +244,7 @@ try
         m5frep('\n');
 
         % ---- M4 cross-check: 100*s_gap+s_bar @ the certified quarter, ONE fprintf per number ----
-        csvPath = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', [shName '.csv']);
+        csvPath = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', [shName '.csv']);
         CT = readtable(csvPath);
         certRow = CT(CT.regime == 0 & CT.quarter == qc, :);
         certCsvVal = certRow.real_exchange_rate_pct;

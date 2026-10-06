@@ -1,4 +1,4 @@
-% sector_layer_probe -- the MULTI-INDUSTRY LAYER's own instrument (research/multi_industry_layer_2026-09-21; register 1.-510). R0, seconds.
+% sector_layer_probe -- the MULTI-INDUSTRY LAYER's own instrument (research/blocks/industry/multi_industry_layer_2026-09-21; register 1.-510). R0, seconds.
 % (A) NO-SHOCK PATH: each sector's share of GDP and its growth, and the wedge's share -- does the layer ADD UP on the projection, or drift?
 % (B) PERMANENT +1 % productivity: every sector's long-run deviation (the walls say GDP +1; does each INDUSTRY scale?).
 % (C) objects of later stages (nominal VA, shares, sector employment) are printed WHEN THEY EXIST in the compiled model.

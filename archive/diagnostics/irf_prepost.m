@@ -1,5 +1,5 @@
 % irf_prepost.m -- bitwise pre/post oo_.irfs comparison for main-session au_pac.mod edits.
-% DESIGN_SPEC_v2 W3.1/W3.3 (research/nominal_pq_golive_2026-08-03, edits E1-E4). Two modes:
+% DESIGN_SPEC_v2 W3.1/W3.3 (research/model_build/accounting_identities/nominal_pq_golive_2026-08-03, edits E1-E4). Two modes:
 %   IRF_PREPOST_MODE=save     compile + the .mod's own stoch_simul(order=1, irf=200) and SAVE
 %                             oo_.irfs as the PRE-EDIT baseline (run BEFORE applying E1-E4);
 %   IRF_PREPOST_MODE=compare  recompile on the edited .mod and compare field-by-field against

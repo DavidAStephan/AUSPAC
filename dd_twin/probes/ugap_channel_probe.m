@@ -2,7 +2,7 @@
 % the channel is about rather than on the one the standard battery happens to carry.
 %
 % ⚠ POST-HOC AND SAYS SO, like pigap_channel_probe. The pre-registered rule for this
-% component (research/dd_twin_pQnm_port_2026-08-22/DECISION_RULE_apQu.md) put the decision
+% component (research/model_build/dd_twin_port/dd_twin_pQnm_port_2026-08-22/DECISION_RULE_apQu.md) put the decision
 % entirely on WALL 6 and predicted the parity move would be smaller than the inflation-gap
 % component's (P-U3, direction only). This probe measures the channel; it does not adjudicate
 % it, and no prediction here was at risk.

@@ -1,5 +1,5 @@
 % h4_terminal_rule_probe -- LADDER ROW 4c-H4, a MEASUREMENT. Tag H4A.
-% Spec: research/ecb_ladder_2026-09-02/STAGE_SPEC_4C_H4_TERMINAL_RULE.md.
+% Spec: research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4C_H4_TERMINAL_RULE.md.
 % Measures what the §0 terminal rule (as shipped at §1.-333) and an AMENDED rule say about
 % the SAME six runs, so the principal can rule R19 option (b). It EDITS NOTHING: the tracked
 % parity leg dd_twin/parity/hyb_monetary_irf.m keeps its rule.
@@ -13,7 +13,7 @@
 % ⚠ MATLAB may segfault at teardown after PF runs (§1.-66) -- judge by the report token.
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'h4_terminal_rule_probe: CWD must be dd_twin/model');
 root = fileparts(pwd); repo = fileparts(root);
-report = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'h4_terminal_rule_report_H4A.txt');
+report = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'h4_terminal_rule_report_H4A.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-twin ROW 4c-H4 -- the §0 TERMINAL RULE''s two defects + C-H8''s negative arm (tag H4A)\n');
 frep('Spec: research/ecb_ladder_2026-09-02/STAGE_SPEC_4C_H4_TERMINAL_RULE.md\n');

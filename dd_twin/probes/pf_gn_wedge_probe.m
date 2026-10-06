@@ -1,10 +1,10 @@
 % pf_gn_wedge_probe — LADDER ROW 4b-M4 (MEASURE): GN on a trending target under PF.
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_4BM4.md (2026-09-04), ADDENDUM A2 (run 4).
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4BM4.md (2026-09-04), ADDENDUM A2 (run 4).
 % <model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin after L31R: endo 372 (aux 66) |
 %  exo 122 | param 738 | mod_sha1 6d584195df63>
 %
 % RUN 3: the analyst's adjudication of run 2's report
-% (research/ecb_ladder_2026-09-02/pf_gn_wedge_probe_report_RUN2.txt) re-specifies four things,
+% (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/pf_gn_wedge_probe_report_RUN2.txt) re-specifies four things,
 % each named below (R11-R13) rather than silently changed. Run 2's G3 FAILED on a typed 1e-10
 % wall (HH_COR/IB_M/IB_NM at 1.397e-10/1.092e-09/1.070e-10) and its G7/C8 test was a JOINT
 % six-param re-solve, not the single-equation experiment the algebra describes. C1-C6, C9, the G5
@@ -12,7 +12,7 @@
 % from run 2.
 %
 % RUN 4 (this revision): the analyst's adjudication of run 3's report
-% (research/ecb_ladder_2026-09-02/pf_gn_wedge_probe_report_RUN3.txt, ADDENDUM A2) re-specifies two
+% (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/pf_gn_wedge_probe_report_RUN3.txt, ADDENDUM A2) re-specifies two
 % controls, named R14/R16 below. Run 3 FAILED G3-RUNG on AU_N (R11's >=3x-on-tightening RATIO
 % test cannot pass a residual already below the tight tolerance, 2.133e-11 < 1e-10; R11's by-name
 % AU_PQ_NM exemption is [superseded by R14] with a derived LEVEL rule, no exemptions by name) and

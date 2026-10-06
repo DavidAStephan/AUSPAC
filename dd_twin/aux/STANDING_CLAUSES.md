@@ -71,7 +71,7 @@ an upstream defect MUST flip some leg away from production, and the clause set c
 from a regression.** The principal's goal (2026-09-12) is **class conformance**, not leg-by-leg
 replication of production; those are different objectives and the second is unattainable by a model
 whose upstream blocks legitimately differ. Driver
-`research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` §1.2 and §2 are the authority.
+`research/model_build/dd_twin_port/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` §1.2 and §2 are the authority.
 
 | clause | v1 | v2, from this entry | why |
 |---|---|---|---|
@@ -268,7 +268,7 @@ expectations VAR-based and the term premium/foreign block exogenous — a stated
 ## R61 — §1.-430 (the unattainable 80 % exit): ANSWERED BY R58
 The inherited-miss ceiling is moot under R58: a cell outside the comparator band is acceptable if it is plausible.
 
-# v6 — 2026-09-16, THE dd-FORM PRODUCTION CHARTER (register §1.-452; prompt research/dd_form_production_2026-09-16/prompt.md)
+# v6 — 2026-09-16, THE dd-FORM PRODUCTION CHARTER (register §1.-452; prompt research/model_build/programmes/dd_form_production_2026-09-16/prompt.md)
 
 ## D0 — LONG-RUN NEUTRALITY IS THE EXACT TIER, AND IT IS A WALL
 The scoreboard gains **D0** above D1 (`check_lr_neutrality.py`, called by `check_three_regime.py`; instrument `run_lr_probe.m`,
@@ -346,7 +346,7 @@ report as D0 (row W0.1). `lr_pin.txt` is re-pinned at T = 200 by hand (row W0.2)
 and the change between the two instruments is NOT a kill.
 
 ## THE WORKFLOW TO THE DECLARATION
-`research/dd_form_production_2026-09-16/WORKFLOW_TO_DECLARATION_2026-09-19.md` supersedes `DRIVER.md` for phases, sequence
+`research/model_build/programmes/dd_form_production_2026-09-16/WORKFLOW_TO_DECLARATION_2026-09-19.md` supersedes `DRIVER.md` for phases, sequence
 and exits (phases W0 · N2 · N1r · N3 · F · E · D). R68's order stands (N2 before N1.1's third attempt). FB.6's ⛔ stands:
 no battery launches on a swapping machine and no solver-performance row opens before W0.2's unswapped denominator exists;
 if the T = 200 forward setup cannot complete unswapped, the programme reports hardware and attempts nothing else on the
@@ -448,7 +448,7 @@ now holds a `caffeinate` assertion. **R73's tiers stand** — on the reason that
 # v14 — 2026-09-22, R77–R78: PROVISIONAL rulings taken under the principal's delegation of 2026-09-22 (register §1.-513, §1.-514)
 ⚖ **STATUS: PROVISIONAL.** The principal's instruction — "implement the decisions you recommend … design a workflow and implement it (without
 waiting for review)" — delegates the adjudication; it does not make these the principal's own words. Each is reversible by a register entry, and
-each is listed in `research/dd_form_closeout_2026-09-22/WORKFLOW_CLOSEOUT_2026-09-22.md` §4 for the principal to overturn.
+each is listed in `research/model_build/programmes/dd_form_closeout_2026-09-22/WORKFLOW_CLOSEOUT_2026-09-22.md` §4 for the principal to overturn.
 
 ## R77 — R59's LEAD-LOBE CLAUSE REACHES SIGN-ONLY ROWS (row N1.16)
 R59 reads: a newly lost class sign is IMMATERIAL "when the lead lobe keeps the class sign or the wrong-signed value is below 1.0× the nearer
@@ -468,7 +468,7 @@ also pass, and is caught only by D2′ where a band exists.
 ## R78 — PHASE F: EVERY ABSENT FEATURE CARRIES A FINAL GROUND (workflow row F.1)
 `DEFERRED` ("constructible, not built") is not a final ground (WORKFLOW_TO_DECLARATION §2.3). Check C's vocabulary gains **DATA-BLOCKED** and
 **OUT-OF-CHARTER**; `DEFERRED` stays legal but is ratcheted in `coverage_pin.txt` at **0**. The 28 rows that read DEFERRED on 2026-09-22 were
-adjudicated (`research/dd_form_closeout_2026-09-22/apply_F_grounds.py`): 3 BUILT (`ca_gap`, `gni_gap`, `tbn_gdp` — constructible only since N2.1
+adjudicated (`research/model_build/programmes/dd_form_closeout_2026-09-22/apply_F_grounds.py`): 3 BUILT (`ca_gap`, `gni_gap`, `tbn_gdp` — constructible only since N2.1
 and M2), 4 DATA-BLOCKED (energy import volumes), 6 DESIGN (ll-form trend levels, world demand as a law, the GDP(E) supply reconciliation, the
 non-farm level), 3 OUT-OF-CHARTER on `alpha_c_r = 0`, 12 OUT-OF-CHARTER as reporting rows with no consumer. ⚠ The last group is the ruling a
 principal is most likely to overturn: "no consumer" is a fact about today's RDP tables and forecast products, and each note keeps its recipe.
@@ -621,7 +621,7 @@ PRINCIPAL RULING, 2026-09-24: "implement as you recommend", on the recommendatio
 residual carry are recorded in register §1.-579; none changes a scoring rule, so none is carried here.)
 
 
-# v22 — 2026-09-25, R96: THE SLOW-MODE FAMILY PIN (register §1.-591) — THE PRINCIPAL'S RULING ("implement your recommendations", on option (A) of `research/dd_form_production_workflow_2026-09-25/STATUS_AND_RULING_NEEDED_2026-09-25.md`)
+# v22 — 2026-09-25, R96: THE SLOW-MODE FAMILY PIN (register §1.-591) — THE PRINCIPAL'S RULING ("implement your recommendations", on option (A) of `research/model_build/programmes/dd_form_production_workflow_2026-09-25/STATUS_AND_RULING_NEEDED_2026-09-25.md`)
 
 ## R96 — LR3 rows of the measured slow-mode family are pinned as a FAMILY, not cell by cell
 - Ground: row N2.2k (§1.-590) measured the standing LR3 failures as ONE slow forward-regime object — the business capital stock's

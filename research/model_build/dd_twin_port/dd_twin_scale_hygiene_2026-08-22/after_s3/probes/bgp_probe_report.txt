@@ -1,0 +1,119 @@
+dd-twin BGP PROBE — WHAT ENDS T_valid, DECOMPOSED (§1.-81 ITEM 3, diagnostic only)
+run stamp: 2026-08-21 18:54:40
+decision rule PRE-REGISTERED at research/model_build/dd_twin_port/dd_twin_bgp_2026-08-21/DECISION_RULE.md
+  A the I/K loop | B imports | C mining | D no single block, the twin has no g_y
+
+no-shock baseline solves to Q520 (stepped DOWN until it solved, never assumed)
+
+STAGE 1  GROWTH DIFFERENTIALS AGAINST GDP (the BGP condition is that these are ZERO)
+  GDP itself: 0.57265 %/q early (Q1-40), 0.00098 %/q late (Q481-520)
+
+  component      g early     g late      diff early    diff late     accelerating?
+  AU_HH_COR      0.81840     0.00133     0.24575       0.00035       false
+  AU_IB_M        1.99584     0.00000     1.42319       -0.00098      false
+  AU_IB_NM       -0.18831    -0.00007    -0.76096      -0.00105      false
+  AU_IH          0.35686     -0.00020    -0.21578      -0.00117      false
+  AU_X           0.60079     0.00033     0.02814       -0.00065      false
+  AU_M           0.72799     0.00043     0.15535       -0.00055      false
+  AU_G           0.35676     0.00126     -0.21589      0.00028       false
+  AU_REST_DEM    0.00000     0.00000     -0.57265      -0.00098      false
+  (all figures %/quarter)
+
+  NEGATIVE CONTROL: AU_REST_DEM is exogenous and held constant, so its growth must be
+  EXACTLY 0 and its differential exactly -(GDP growth). measured g = 0.000e+00,
+  differential + gY = 0.000e+00 : true
+
+STAGE 2  DEMAND SHARES — where each one leaves [0.5x, 2x] of its launch value
+  (tot_parking's own T_valid criterion, decomposed: it reports only the FIRST)
+  component      share Q1    share Q100  share Q240  terminal    leaves band at
+  AU_HH_COR      0.5120      0.5468      0.5575      0.5597      never (<=Q520)
+  AU_IB_M        0.0286      0.0615      0.0582      0.0576      Q60
+  AU_IB_NM       0.1181      0.0874      0.0832      0.0823      never (<=Q520)
+  AU_IH          0.0540      0.0523      0.0491      0.0485      never (<=Q520)
+  AU_X           0.2511      0.2618      0.2516      0.2500      never (<=Q520)
+  AU_M           -0.2325     -0.2620     -0.2490     -0.2480     never (<=Q520)
+  AU_G           0.2268      0.2168      0.2163      0.2171      never (<=Q520)
+  AU_REST_DEM    0.0419      0.0354      0.0332      0.0328      never (<=Q520)
+  FIRST to leave the band: AU_IB_M at Q60 — this is what sets T_valid = 59
+
+STAGE 3  THE I/K RATIOS — the half of candidate A that can REFUTE it
+  production imposes BGP I/K = g + delta (au_pac.mod:2364). delta_k = 0.0134,
+  delta_h = 0.0072, so a settled I/K implies g = I/K - delta.
+  ratio            Q1          Q40         Q100        Q240        terminal    implied g (late)
+  (IB_M+IB_NM)/KB  0.02078     0.01865     0.01559     0.01373     0.01341     0.00001
+  IH/KH            0.01248     0.01143     0.00953     0.00790     0.00727     0.00009
+  movement over the FIRST 100q vs the LAST 100q — business 5.190e-03 vs 1.919e-05,
+  dwelling 2.942e-03 vs 9.098e-05. SETTLED (last < a quarter of first, both) : true
+  ⚠ A settled I/K with a drifting investment share REFUTES candidate A: the stock is
+  not running away from the flow, so a stock-flow closure would not touch the drift.
+
+STAGE 4  DOES THE IMPORT SCALE DRIVER EXPLAIN THE IMPORT DRIFT? (a test, not a story)
+  component      import wt   share Q1     share term   g early     g late      w*g early
+  AU_HH_COR      0.5146      0.5120       0.5597       0.81840     0.00133     0.421159
+  AU_IB_NM       0.1857      0.1181       0.0823       -0.18831    -0.00007    -0.034969
+  AU_IB_M        0.0372      0.0286       0.0576       1.99584     0.00000     0.074258
+  AU_IH          0.0475      0.0540       0.0485       0.35686     -0.00020    0.016957
+  AU_G           0.0833      0.2268       0.2171       0.35676     0.00126     0.029725
+  AU_X           0.1316      0.2511       0.2500       0.60079     0.00033     0.079094
+  SUM            1.0000       (the import weights sum to one by construction, §1.-78 WALL 10)
+
+  THE RECONCILIATION. Under a unit elasticity the index growth IS the import growth:
+                                     early (Q1-40)  late
+  index growth  SUM w*g              0.58622        0.00081
+  MEASURED import growth             0.72799        0.00043
+  UNEXPLAINED residual               0.14177        -0.00038
+  GDP growth, for scale              0.57265        0.00098
+  the driver accounts for the import drift : false
+
+  ⚠⚠⚠ IT DOES NOT, AND THAT REFUTES THE STORY ABOVE RATHER THAN DECORATING IT.
+  Early the index implies 0.586 %/q against a measured 0.728, and LATE it implies
+  0.001 against a measured 0.000 — the index would push imports BELOW GDP late
+  (0.001 vs 0.001) while they in fact grow far above it. **So the import drift is NOT
+  the re-weighting**, and "imports lead because the index re-weights" is WITHDRAWN.
+  Whatever carries it is inside the import block's own target — its constant, the
+  relative-price component, or the growth-neutrality term — and that is a NAMED,
+  UNRESOLVED question, not a conclusion. It is not chased here: the pre-registered
+  rule says a D verdict forbids starting a single-block fix.
+
+  ADDING-UP CONTROL: Y = SUM SIGN_i*X_i + REST holds every period, so dlogY must equal
+  SUM SIGN_i*(X_i/Y)*dlogX_i PERIOD BY PERIOD with that period's own shares.
+  worst |gap| over Q1-Q520 = 1.647e-05 (wall 5e-4) : true
+  ⚠ RESTATED, NOT WIDENED: the first version used LAUNCH shares against 40-quarter
+  AVERAGE growth and read 0.570 vs 0.629 %/q. The shares move over forty quarters, so
+  that version was asserting something false about its own two sides.
+
+STAGE 5  WHAT GIVING THE PROJECTION ITS TRENDS IS WORTH (step (i), default STILL OFF)
+  trend-ON baseline solves to Q400; GDP growth late = 0.52506 %/q (was 0.00098)
+  component      diff late OFF   diff late ON    |improvement|
+  AU_HH_COR      0.00035         -0.00057        -0.00021
+  AU_IB_M        -0.00098        -0.00055        0.00042
+  AU_IB_NM       -0.00105        -0.00053        0.00052
+  AU_IH          -0.00117        -0.00080        0.00037
+  AU_X           -0.00065        0.00027         0.00037
+  AU_M           -0.00055        -0.00153        -0.00098
+  AU_G           0.00028         0.00012         0.00016
+  WORST |differential|  OFF 0.00117 %/q   ON 0.00153 %/q   ratio 1.307
+  MEAN  |differential|  OFF 0.00072 %/q   ON 0.00063 %/q   ratio 0.871
+  ⚠ SOLVABILITY COST, reported because it is one: the trend-OFF baseline solves to
+  Q520 and the trend-ON baseline only to Q400. Giving the projection its trends is
+  not a free change.
+  T_valid on the FINER partition (every component separately, not IB_M+IB_NM):
+    trend OFF Q59   ->   trend ON Q59
+  step (i) reduces the worst differential : false
+  ⚠ A REDUCTION IS NOT A BGP. The condition is that every differential is ZERO, and
+  step (i) can only supply the common trend — step (ii) still has to make each
+  target inherit it, which is why the scoping put them in that order.
+
+THE VERDICT, read through the PRE-REGISTERED rule and nothing else
+  ranked by |growth differential vs GDP| over the last 40 quarters:
+    1. AU_IH          0.00117 %/q
+    2. AU_IB_NM       0.00105 %/q
+    3. AU_IB_M        0.00098 %/q
+    4. AU_X           0.00065 %/q
+  FIRES: D (no single block: the top three differentials are within a factor 1.20, so the twin's problem is that it has no common g_y)
+  FIRES: A REFUTED: an investment block leads but the I/K ratio SETTLES, so this is target drift, not a stock-flow problem
+
+  ⚠ This probe is DIAGNOSTIC. It walls nothing and fixes nothing. R6 stands;
+  production is untouched.
+
+BGP PROBE: MEASURED

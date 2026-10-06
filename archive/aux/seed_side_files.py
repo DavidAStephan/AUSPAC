@@ -23,7 +23,7 @@ Inputs (read-only):
 Outputs:
   documentation/rdp/_inventory/var_glossary.tsv
   documentation/rdp/_inventory/param_glossary.tsv
-  research/rdp_fix_2026-07-31/seed_report.txt            -- what came from where, what's still blank
+  research/paper_rdp/rdp_fix_2026-07-31/seed_report.txt            -- what came from where, what's still blank
 """
 import json, re, sys, os
 
@@ -43,7 +43,7 @@ VAR_DB = rp('documentation', 'rdp', '_inventory', 'variables_db.md')
 PARAM_DB = rp('documentation', 'rdp', '_inventory', 'parameters_db.md')
 VAR_OUT = rp('documentation', 'rdp', '_inventory', 'var_glossary.tsv')
 PARAM_OUT = rp('documentation', 'rdp', '_inventory', 'param_glossary.tsv')
-REPORT_OUT = rp('research', 'rdp_fix_2026-07-31', 'seed_report.txt')
+REPORT_OUT = rp('research', 'paper_rdp/rdp_fix_2026-07-31', 'seed_report.txt')
 
 D_GROUPS = [
     "Balanced-growth-path and trend parameters", "PAC discount factor", "Consumption PAC",

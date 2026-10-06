@@ -1,4 +1,4 @@
-% hyb_class_shocks_probe -- ROW 7 (ledger 5.6b, research/lean/ROW_5.6b.md), tag L46P,
+% hyb_class_shocks_probe -- ROW 7 (ledger 5.6b, research/model_build/dd_twin_port/lean/ROW_5.6b.md), tag L46P,
 % PROBE-ONLY: no `.mod` edit, no battery owed (the 4c-H1/L36P precedent), NO WALL/PIN/
 % RATCHET added.
 %
@@ -59,7 +59,7 @@ assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'hyb_class_shocks_probe: 
 root = fileparts(pwd);                                     % dd_twin/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
-csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'probes', 'hyb_class_shocks_report.txt');
 
@@ -302,7 +302,7 @@ for k = 1:nA
         % ⭐⭐⭐ LEDGER ROW 7.4 (2026-09-12, driver §4 Phase 7): THE FALLBACK ROUTE, AND IT IS
         % ROW 5.6i's OWN CELL R2, NOT A NEW IDEA AND NOT A CURE.
         %
-        % 5.6i (§1.-3xx, research/lean/ROW_5.6i.md) crossed SEED x SOLVER on exactly this refusal
+        % 5.6i (§1.-3xx, research/model_build/dd_twin_port/lean/ROW_5.6i.md) crossed SEED x SOLVER on exactly this refusal
         % and MEASURED the branch: the operative factor is the SEED `pf_solve_ramp` builds for its
         % own rung 100 -- `pf_grow_continue`d from the rung-50 SHOCKED solve -- and `pf_solve_pereq`
         % is EXONERATED. Its cell R2 (the ramp's own solver, given a CONVERGED no-shock path as the

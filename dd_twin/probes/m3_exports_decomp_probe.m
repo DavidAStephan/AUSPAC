@@ -1,7 +1,7 @@
 % m3_exports_decomp_probe -- LADDER ROW M3 PART (a): PRODUCTION ONLY. MEASUREMENT: the eps_g
 % EXPORTS/RER transmission, term by term. NO MODEL CHANGE, NO PIN, NO BATTERY, NO RULING.
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_M3_EXPORTS_DECOMP.md
-% PREREG   research/ecb_ladder_2026-09-02/PREREG_M3_EXPORTS_DECOMP.md
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_M3_EXPORTS_DECOMP.md
+% PREREG   research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_M3_EXPORTS_DECOMP.md
 %
 % TWO-SESSION SPLIT -- THE SAME-SESSION HYPOTHESIS IS FALSIFIED, KEPT ANYWAY (costs nothing,
 % is the battery's own shape). Run 1 (single script, production then twin in ONE session) and
@@ -86,7 +86,7 @@ m3frep = @(varargin) fprintf(m3fid, varargin{:}) + fprintf(varargin{:});
 
 stampA = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss'));
 m3frep('dd-twin M3 MEASUREMENT -- ladder row M3, eps_g EXPORTS/RER TRANSMISSION, TERM BY TERM\n');
-m3frep('STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_M3_EXPORTS_DECOMP.md\n');
+m3frep('STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_M3_EXPORTS_DECOMP.md\n');
 m3frep('PART (a): PRODUCTION ONLY (two-session split; see header) -- PART (b) is m3_exports_decomp_probe_b.m\n');
 m3frep('run stamp: %s\n\n', stampA);
 
@@ -337,7 +337,7 @@ try
     end
 
     % ---- C2: certificate reproduction (production side, csv/eps_g.csv regime 0) ----
-    csvPath = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'eps_g.csv');
+    csvPath = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'eps_g.csv');
     Ccert = readtable(csvPath);
     Ccert = Ccert(Ccert.regime == 0, :);
     c2diffs = [max(abs(100*ln_x_level_p - Ccert.exports_pct(1:HP))), ...

@@ -10,7 +10,7 @@
 % MCE compile -> pf_map_twin). Restores flag-OFF on exit and prints the hash.
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'wagepv_armY_probe: CWD must be dd_twin/model');
 root = fileparts(pwd); repo = fileparts(root);
-report = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'wagepv_probe_report_armY.txt');
+report = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'wagepv_probe_report_armY.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-twin WAGEPV ARM Y -- row 4b-M6 report-only first-iteration path (no PE* pinned)\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));

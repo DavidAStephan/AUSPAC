@@ -1,4 +1,4 @@
-% sd_gap_decomp.m -- W1 of research/sd_gap_2026-08-03/SD_GAP_SPEC_v2.md: the sd_gap
+% sd_gap_decomp.m -- W1 of research/model_build/accounting_identities/sd_gap_2026-08-03/SD_GAP_SPEC_v2.md: the sd_gap
 % (production-vs-expenditure GDP discrepancy) decomposition diagnostic.
 %
 % sd_gap = yhat_E - yhat_au (au_pac.mod:3486) is identically ln_Q_E - ln_Q (F0: both gaps
@@ -128,7 +128,7 @@ fprintf('%s\n', strjoin(L(bs:end),'\n'));
 %           (phi_msub=1), both landed 2026-08-04 on the discharged §1.-4 adjudication.
 %           CURRENT. ⚠ std(yhat_au) moved TOO, 2.4717 -> 3.5424 on this harness, and that is
 %           NOT an accounting artefact -- it is the substitution channel doing its job. Measured
-%           analytically (research/gdp_identity_closure_2026-08-04/yhat_volatility_probe.txt,
+%           analytically (research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/yhat_volatility_probe.txt,
 %           Lyapunov rather than this harness's single 12k draw, hence different levels):
 %           std(yhat_au) 2.8169 -> 3.3847 (+20.2%), of which the export split is +11.1% and the
 %           substitution channel +4.9%, and the movers are exactly eps_pcom / eps_m_ne / eps_s /
@@ -586,7 +586,7 @@ half_life = log(0.5)/log(rho_th);
 acf_dD = acf_manual(dD_ret, 4);
 
 ABS_COMPARATOR_1 = 0.5151;   % EXTERNAL DATA REFERENCE (NOT a model parameter): F6 comparator (1),
-                              % 100*(SD(E)-SD(P))/GDP, ABS 5206, research/sd_gap_2026-08-03/SD_GAP_SPEC_v2.md F6
+                              % 100*(SD(E)-SD(P))/GDP, ABS 5206, research/model_build/accounting_identities/sd_gap_2026-08-03/SD_GAP_SPEC_v2.md F6
                               % / sd_gap_data_benchmark.py. Printed for the like-for-like comparator (4) line.
 excess_ratio = (std_dD*100)/ABS_COMPARATOR_1;
 % HEURISTIC classification only (SD_GAP_SPEC_v2.md M6/DE-X5 gives the qualitative rule -- "std(dD)

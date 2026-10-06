@@ -19,8 +19,8 @@ function d = bw_resid_twin(sim, X, last, T)
 % T = 346) leaves ~10% RELATIVE error on the 1e-4-scale PAC auxiliaries. Floor needs
 % >= 1.5e-5; auxiliaries need <= 1e-10; no single absolute tolerance serves the
 % twin's 1e8..1e-4 span. The fix is SCALE HYGIENE at the bridge, not a cleverer
-% tolerance — see research/dd_twin_d1_nairu_2026-08-22/FINDINGS_AB.md and the
-% driver research/NEXT_SESSION_dd_twin_scale_hygiene.md. Do NOT wire this as a gate
+% tolerance — see research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_AB.md and the
+% driver research/sessions_archive/NEXT_SESSION_dd_twin_scale_hygiene.md. Do NOT wire this as a gate
 % wall while the scale span stands.
 %
 % ⚠ STATED LIMIT: an equation whose variables are all ~0 on the path (e.g.

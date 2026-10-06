@@ -1,0 +1,278 @@
+dd-twin T19 PROBE — housing -> productivity -> wage -> price loop (ladder row 2.7)
+driver research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_2_7.md
+run stamp: 2026-09-04 08:39:18
+
+§1 THE FIVE AU_PROD_TR READER SITES, read from the LIVE compiled model (pval):
+  price ECM target   au_pq_ulc    = +1.0000000000 (:2263)
+  price ECM speed    au_ecm_pac_pq= +0.2577000000 (transition, vs wage speed below)
+  ULC gap 100* bridge, no parameter (:2269), scored via au_pq_ulc_sr = +0.3488000000
+  wage PAC speed     au_w_prod_sr = +0.5021000000 (:2428)
+  wage ECM level, no parameter (:2431)
+  wage target        au_w_prod_tr = +1.0000000000 (:2434)
+  wage PAC speed     au_ecm_pac_w = +0.0550000000 (transition)
+  CES: au_ces_alpha=0.350000 au_ces_sigma=0.536600 au_ces_gamma_l=-2.37543862686364 ; au_delta_h=0.007180
+
+§1.3 TWIN BASELINE (READ, ONE call, reused for the clone pass — R2): T=200 res_carry='hosts'/12 trend=true
+
+§1.4 ARM A — res_AU_IH, two-pass normalised (equivalence_battery.m:104 idiom)
+  pass1 raw innovation 1.000000 -> peak dwelling_investment_pct +101.651529% @Q1
+  final raw innovation 0.009838 -> peak dwelling_investment_pct +0.992349% @Q1 (target +1.000%, err 0.7651%)
+
+§1.4 ARM B — eps_pop_bar ARM B (certified, PERMANENT, largest dwelling response)
+  normalised scale +0.01 ; err 0.0000% (K3 wall 1%) ; applied as a PERMANENT level shift to AU_POP_L + AU_NSUP_L + AU_LSUP_L (all 200 quarters)
+
+§1.4 ARM C — eps_i (RUN_ARM_C = true)
+  normalised scale +0.25 ; err 0.0000% (K3 wall 1%) ; applied as a Q1 innovation to res_AU_I_GAP
+
+CONTROL C2b: shock_run_arm_kh(khcol=0) == shock_run_arm bit-for-bit : true (max|d| = 0.000e+00)
+
+§1.2 CLONE WRITTEN: /Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint_t19.mod (107819 bytes) — E1/E2/E3/E4 each asserted unique before substitution
+  E3 (transcribed from the live :2671 line): 	AU_PROD_TR =  AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB+AU_KH+(au_t19_narrow+au_t19_wide)*res_AU_KH)-AU_ELS_L))+1-au_ces_alpha)-AU_NSTAR_L;
+
+CLONE COMPILED: au_t19_narrow=0.0 au_t19_wide=0.0 (shipped defaults, READ via pval)
+
+CONTROL C1: clone(0,0) vs shipped, ALL endogenous both dseries carry (428/372 compared), 200q — no-shock max rel = 2.048e-01 ; arm-A-raw max rel = 1.898e-01 (428 compared) : false
+
+CONTROL C4: flags(1,0), res_AU_KH=0, NO shock — ALL endogenous both dseries carry (428/372 compared) max rel vs shipped baseline = 2.048e-01 : false
+
+CONTROL C6 (POSITIVE): au_pq_ulc_sr=0 under arm A moves cpi_inflation_qtr_pp peak by 15.3096% of itself (wall 1%) : true
+  (base peak +0.180401 @Q7 ; zeroed peak +0.208019 @Q8)
+
+
+================================================================================
+ARM A — eps_ih (scale +0.00983753)
+================================================================================
+  [NARROW] fixed point: converged=true in 5/12 iterations, final |dAU_KH| gap = 9.095e-12 ; C3 (cut exactness) = 9.095e-12 : true
+  [NARROW] C5: dAU_YSTAR_L ratio (cf/ship) = 5.9158 (wall [0.95,1.05]) ; AU_HD_GAP alive = true : false
+  leg                            SHARE_PEAK%   AT_PEAK%     dq per-Q1/4/8/20/40/200 %
+  gdp_pct                          739.4863     0.0127    199  0.0127 0.7494 0.2880 32.6209 6.4974 739.4863 
+    ⚠ argmax MOVED (dq=199): cf hump/tail = +0.04100/-0.30290 ; base hump/tail = +0.04099/-0.00936 ; lobe ratio 7.3897
+  consumption_pct                  428.7487     2.5621    191  0.0003 0.6338 0.3984 110.9988 59.3544 428.7487 
+    ⚠ argmax MOVED (dq=191): cf hump/tail = +0.20964/-0.00575 ; base hump/tail = +0.04882/-0.02468 ; lobe ratio 4.2941
+  business_investment_pct          473.9546     2.1642    197  0.0350 3.3661 6.6316 113.0491 126.1146 473.9546 
+    ⚠ argmax MOVED (dq=197): cf hump/tail = +0.21117/-0.07688 ; base hump/tail = +0.04455/-0.03365 ; lobe ratio 4.7404
+  dwelling_investment_pct            3.1714     0.0083      0  0.0083 0.0965 0.1888 0.0700 1.0819 2.9660 
+  govt_consumption_pct           13739.1871    15.4930    186  0.0000 3.8538 18.9357 13.3855 179.4001 13739.1871 
+    ⚠ argmax MOVED (dq=186): cf hump/tail = +0.00346/-0.43031 ; base hump/tail = +0.00313/+0.00000 ; lobe ratio 137.2845
+  govt_investment_pct              874.8828     4.5012     98  0.0138 0.8577 2.0577 11.7273 212.0531 810.5522 
+    ⚠ argmax MOVED (dq=98): cf hump/tail = +0.01329/-0.02968 ; base hump/tail = +0.00349/+0.00000 ; lobe ratio 8.4949
+  exports_pct                    22070.8210     0.0114    199  0.0114 2.2216 0.3956 25.1629 332.2333 22070.8210 
+    ⚠ argmax MOVED (dq=199): cf hump/tail = +0.00347/-1.32802 ; base hump/tail = +0.00341/-0.00602 ; lobe ratio 220.7078
+  imports_pct                      184.1209     0.5828    198  0.0125 1.0917 1.2749 47.7265 23.6725 184.1209 
+    ⚠ argmax MOVED (dq=198): cf hump/tail = +0.04781/-0.08729 ; base hump/tail = +0.04753/-0.01290 ; lobe ratio 1.8366
+  unemployment_rate_pp              79.4083     3.3216      0  0.3191 3.3216 39.4586 72.2608 31.3412 18.5295 
+  unemployment_gap_pp               79.4083     3.3216      0  0.3191 3.3216 39.4586 72.2608 31.3412 18.5295 
+  cpi_inflation_qtr_pp             247.9523    17.4562    116  4.6941 6.1869 6.8109 200.8814 176.0737 97.3200 
+    ⚠ argmax MOVED (dq=116): cf hump/tail = +0.00395/-0.00006 ; base hump/tail = +0.00160/-0.00096 ; lobe ratio 2.4754
+  cpi_inflation_yy_pp              300.3743    11.3930    154  1.4319 1.9020 11.3930 227.2232 204.3980 118.4734 
+    ⚠ argmax MOVED (dq=154): cf hump/tail = +0.01570/-0.00008 ; base hump/tail = +0.00523/-0.00336 ; lobe ratio 3.0005
+  policy_rate_ann_pp               450.5220     5.4217    158  0.0000 0.4109 26.9895 291.6681 397.2623 214.9748 
+    ⚠ argmax MOVED (dq=158): cf hump/tail = +0.01982/-0.00019 ; base hump/tail = +0.00440/-0.00223 ; lobe ratio 4.4994
+  policy_rate_qtr_pp               450.5220     5.4217    158  0.0000 0.4109 26.9895 291.6681 397.2623 214.9748 
+    ⚠ argmax MOVED (dq=158): cf hump/tail = +0.00495/-0.00005 ; base hump/tail = +0.00110/-0.00056 ; lobe ratio 4.4994
+  real_exchange_rate_pct          1679.0946    10.2559    163  0.1916 0.0760 20.1493 412.4410 1056.4279 1245.9869 
+    ⚠ argmax MOVED (dq=163): cf hump/tail = +0.00001/-0.00658 ; base hump/tail = +0.00029/-0.00039 ; lobe ratio 16.7784
+  wage_infl_pp                     108.0584     0.8107    151  17.1425 8.0437 28.7989 91.9544 42.8029 47.0502 
+    ⚠ argmax MOVED (dq=151): cf hump/tail = +0.00486/-0.00228 ; base hump/tail = +0.00451/-0.00396 ; lobe ratio 1.0785
+  ulc_target_dev                  4372.2813     8.6556    193  6.6860 1.3237 19.6473 364.1530 858.5935 4372.2813 
+    ⚠ argmax MOVED (dq=193): cf hump/tail = +0.00500/-0.00000 ; base hump/tail = +0.00011/-0.00005 ; lobe ratio 43.6242
+  [WIDE] fixed point: converged=true in 5/12 iterations, final |dAU_KH| gap = 4.366e-11 ; C3 (cut exactness) = 4.366e-11 : true
+  [WIDE] C5: dAU_YSTAR_L ratio (cf/ship) = 6.1249 (expected << 1, the loop is cut) ; AU_HD_GAP alive = true : false
+  leg                            SHARE_PEAK%   AT_PEAK%     dq per-Q1/4/8/20/40/200 %
+  gdp_pct                          738.5503     0.0858    199  0.0858 0.3197 1.9689 29.3961 6.6576 738.5503 
+    ⚠ argmax MOVED (dq=199): cf hump/tail = +0.04103/-0.30252 ; base hump/tail = +0.04099/-0.00936 ; lobe ratio 7.3803
+  consumption_pct                  438.2807     0.3847    191  0.0854 0.2306 3.0061 104.5165 60.8388 438.2807 
+    ⚠ argmax MOVED (dq=191): cf hump/tail = +0.21430/-0.00674 ; base hump/tail = +0.04882/-0.02468 ; lobe ratio 4.3894
+  business_investment_pct          452.7741     2.4875    197  0.0350 3.5413 4.0143 112.4500 134.0671 452.7741 
+    ⚠ argmax MOVED (dq=197): cf hump/tail = +0.20174/-0.07726 ; base hump/tail = +0.04455/-0.03365 ; lobe ratio 4.5286
+  dwelling_investment_pct            3.1056     0.0427      0  0.0427 0.1099 0.2196 0.0706 1.0789 3.1056 
+  govt_consumption_pct           13699.8318    54.3424    186  0.0000 5.4805 39.2273 22.1482 191.2410 13699.8318 
+    ⚠ argmax MOVED (dq=186): cf hump/tail = +0.00221/-0.42907 ; base hump/tail = +0.00313/+0.00000 ; lobe ratio 136.8909
+  govt_investment_pct              877.7824    94.3603     98  0.0138 16.6382 62.9118 96.0922 268.0531 776.8052 
+    ⚠ argmax MOVED (dq=98): cf hump/tail = +0.01261/-0.02978 ; base hump/tail = +0.00349/+0.00000 ; lobe ratio 8.5239
+  exports_pct                    22096.3109     0.0693    199  0.0693 2.5601 0.9723 25.1061 332.5615 22096.3109 
+    ⚠ argmax MOVED (dq=199): cf hump/tail = +0.00351/-1.32955 ; base hump/tail = +0.00341/-0.00602 ; lobe ratio 220.9627
+  imports_pct                      180.2094     1.0581    198  0.0908 0.6475 1.5981 42.9107 22.1665 180.2094 
+    ⚠ argmax MOVED (dq=198): cf hump/tail = +0.04803/-0.08543 ; base hump/tail = +0.04753/-0.01290 ; lobe ratio 1.7975
+  unemployment_rate_pp              77.9352     4.4258      0  0.3123 4.4258 37.1811 72.5157 32.6150 18.9734 
+  unemployment_gap_pp               77.9352     4.4258      0  0.3123 4.4258 37.1811 72.5157 32.6150 18.9734 
+  cpi_inflation_qtr_pp             259.7940    16.3702    153  4.6934 6.0566 7.8645 197.8064 181.7957 105.2369 
+    ⚠ argmax MOVED (dq=153): cf hump/tail = +0.00414/-0.00006 ; base hump/tail = +0.00160/-0.00096 ; lobe ratio 2.5954
+  cpi_inflation_yy_pp              315.6316    10.3696    154  1.4317 1.9466 10.3696 223.4783 212.2661 131.1541 
+    ⚠ argmax MOVED (dq=154): cf hump/tail = +0.01650/-0.00008 ; base hump/tail = +0.00523/-0.00336 ; lobe ratio 3.1530
+  policy_rate_ann_pp               473.6885     6.5119    160  0.0000 0.2605 27.7159 286.5396 405.9619 245.5607 
+    ⚠ argmax MOVED (dq=160): cf hump/tail = +0.02084/-0.00019 ; base hump/tail = +0.00440/-0.00223 ; lobe ratio 4.7305
+  policy_rate_qtr_pp               473.6885     6.5119    160  0.0000 0.2605 27.7159 286.5396 405.9619 245.5607 
+    ⚠ argmax MOVED (dq=160): cf hump/tail = +0.00521/-0.00005 ; base hump/tail = +0.00110/-0.00056 ; lobe ratio 4.7305
+  real_exchange_rate_pct          1724.4950    11.3173    163  0.1915 0.1324 21.2677 404.4200 1069.1375 1314.2052 
+    ⚠ argmax MOVED (dq=163): cf hump/tail = +0.00001/-0.00676 ; base hump/tail = +0.00029/-0.00039 ; lobe ratio 17.2324
+  wage_infl_pp                     109.5955     1.6755    150  17.1425 7.7709 28.3104 91.0330 44.5211 45.2659 
+    ⚠ argmax MOVED (dq=150): cf hump/tail = +0.00493/-0.00236 ; base hump/tail = +0.00451/-0.00396 ; lobe ratio 1.0941
+  ulc_target_dev                  4473.3585     9.8806    193  6.6860 1.4128 20.7177 357.6148 866.7381 4473.3585 
+    ⚠ argmax MOVED (dq=193): cf hump/tail = +0.00511/-0.00000 ; base hump/tail = +0.00011/-0.00005 ; lobe ratio 44.6349
+  P1 [A]: 100*dPROD_TR(Q20) = +0.001739% (band [0.002,0.015]) : false (monotone check: false)
+  P2 [A]: |ULC target dev(Q200)| / peak = 0.0987 (band <= 0.20) : true
+
+================================================================================
+ARM B — eps_pop_bar (scale +0.01)
+================================================================================
+  [NARROW] fixed point: converged=true in 5/12 iterations, final |dAU_KH| gap = 8.549e-11 ; C3 (cut exactness) = 8.549e-11 : true
+  [NARROW] C5: dAU_YSTAR_L ratio (cf/ship) = 1.0159 (wall [0.95,1.05]) ; AU_HD_GAP alive = true : true
+  [C2] clone(0,0) at the certified scale reproduces equivalence_legs.csv (twin @ twin_q, 1e-9) : false
+  leg                            SHARE_PEAK%   AT_PEAK%     dq per-Q1/4/8/20/40/200 %
+  gdp_pct                           28.3102     1.1076      0  0.0005 0.0101 0.0984 1.1076 0.3179 28.3102 
+  consumption_pct                   12.6105     3.3387      0  0.0000 0.0102 0.1008 2.7139 1.3669 12.6105 
+  business_investment_pct            5.5387     0.3723      0  0.0005 0.0252 0.1356 1.5673 1.9155 5.5387 
+  dwelling_investment_pct            1.3488     0.0076      0  0.0036 0.0045 0.0043 0.0105 0.5502 1.3292 
+  govt_consumption_pct              35.9674    35.9674   -113  0.0000 0.0000 0.0003 0.0708 0.4737 35.9674 
+    ⚠ argmax MOVED (dq=-113): cf hump/tail = +0.90740/+0.00000 ; base hump/tail = +0.99982/+0.00000 ; lobe ratio 0.9076
+  govt_investment_pct                3.0730     2.6528    -29  0.0000 0.0005 0.0046 0.1119 0.7636 2.6528 
+    ⚠ argmax MOVED (dq=-29): cf hump/tail = +0.98897/-0.00000 ; base hump/tail = +1.00478/+0.00000 ; lobe ratio 0.9843
+  exports_pct                      556.2139   556.2139      0  0.0003 0.0702 0.0362 0.4674 6.2907 556.2139 
+  imports_pct                        6.1870     1.4641      0  0.0004 0.0147 0.1320 1.4641 0.6202 6.1870 
+  unemployment_rate_pp               1.3344     0.0053      0  0.0053 0.0524 0.6545 1.2709 0.5526 0.5301 
+  unemployment_gap_pp                1.3344     0.0053      0  0.0053 0.0524 0.6545 1.2709 0.5526 0.5301 
+  cpi_inflation_qtr_pp               3.9176     0.2714      0  0.0721 0.2304 0.3229 3.0913 2.8954 2.2039 
+  cpi_inflation_yy_pp                4.4452     0.2943      0  0.0205 0.1509 0.3206 3.2198 3.2006 2.5654 
+  policy_rate_ann_pp                 9.7148     0.0112      0  0.0000 0.0112 0.5090 5.4410 7.2699 7.1285 
+  policy_rate_qtr_pp                 9.7148     0.0112      0  0.0000 0.0112 0.5090 5.4410 7.2699 7.1285 
+  real_exchange_rate_pct            26.3992     1.4252      0  0.0024 0.0076 0.2613 5.9358 15.0466 22.9189 
+  wage_infl_pp                       1.4125     0.5760      0  0.2346 0.8965 0.0723 0.9042 0.3794 0.7489 
+  ulc_target_dev                    73.8545     0.4439    195  0.1038 0.3707 0.5731 6.5501 14.8251 73.8545 
+    ⚠ argmax MOVED (dq=195): cf hump/tail = +0.00737/-0.00642 ; base hump/tail = +0.00261/-0.00645 ; lobe ratio 1.1429
+  [WIDE] fixed point: converged=true in 6/12 iterations, final |dAU_KH| gap = 1.000e-11 ; C3 (cut exactness) = 1.000e-11 : true
+  [WIDE] C5: dAU_YSTAR_L ratio (cf/ship) = 0.9020 (expected << 1, the loop is cut) ; AU_HD_GAP alive = true : false
+  leg                            SHARE_PEAK%   AT_PEAK%     dq per-Q1/4/8/20/40/200 %
+  gdp_pct                           34.5231     0.3109      0  0.0029 0.0047 0.3786 0.3109 2.5459 34.5231 
+  consumption_pct                    7.5678     1.4667      0  0.0020 0.0019 0.3819 1.3523 0.6176 7.5678 
+  business_investment_pct            4.3226     0.6113      0  0.0005 0.0223 0.1965 1.7731 2.3601 4.3226 
+  dwelling_investment_pct            1.5881     0.0730      0  0.0168 0.0604 0.0007 0.0572 0.5541 1.4750 
+  govt_consumption_pct              49.8345    49.8345   -113  0.0000 0.0212 0.3514 2.5438 4.8490 49.8345 
+    ⚠ argmax MOVED (dq=-113): cf hump/tail = +0.83119/+0.00000 ; base hump/tail = +0.99982/+0.00000 ; lobe ratio 0.8313
+  govt_investment_pct               14.3054    14.3054   -184  0.0000 0.0609 0.5852 2.8930 5.4819 14.3054 
+    ⚠ argmax MOVED (dq=-184): cf hump/tail = +0.91731/-0.00000 ; base hump/tail = +1.00478/+0.00000 ; lobe ratio 0.9129
+  exports_pct                      556.3805   556.3805      0  0.0015 0.0681 0.1071 0.3681 6.1979 556.3805 
+  imports_pct                       13.0245     0.0248      0  0.0028 0.0057 0.4015 0.0248 1.9734 13.0245 
+  unemployment_rate_pp               1.3190     0.0053      0  0.0053 0.0694 0.6778 1.1109 0.6048 0.5136 
+  unemployment_gap_pp                1.3190     0.0053      0  0.0053 0.0694 0.6778 1.1109 0.6048 0.5136 
+  cpi_inflation_qtr_pp               4.4711     0.2890      0  0.0721 0.2329 0.3732 2.7117 2.9255 2.4402 
+  cpi_inflation_yy_pp                5.0189     0.3115      0  0.0205 0.1517 0.3515 2.8015 3.2061 2.7420 
+  policy_rate_ann_pp                10.0162     0.0144      0  0.0000 0.0144 0.5695 4.8854 6.9380 7.3608 
+  policy_rate_qtr_pp                10.0162     0.0144      0  0.0000 0.0144 0.5695 4.8854 6.9380 7.3608 
+  real_exchange_rate_pct            26.5332     1.4463      0  0.0024 0.0066 0.2986 5.3903 14.3280 23.0263 
+  wage_infl_pp                       1.5310     0.5760      0  0.2346 0.8919 0.0312 0.7330 0.4112 0.8716 
+  ulc_target_dev                    78.0527     0.4515    195  0.1038 0.3725 0.6267 5.9725 13.8691 78.0527 
+    ⚠ argmax MOVED (dq=195): cf hump/tail = +0.00764/-0.00642 ; base hump/tail = +0.00261/-0.00645 ; lobe ratio 1.1848
+  P1 [B]: 100*dPROD_TR(Q20) = -0.185975% (band [0.002,0.015]) : false (monotone check: true)
+  P2 [B]: |ULC target dev(Q200)| / peak = 0.4043 (band <= 0.20) : false
+
+================================================================================
+ARM C — eps_i (scale +0.25)
+================================================================================
+  [NARROW] fixed point: converged=true in 5/12 iterations, final |dAU_KH| gap = 6.912e-11 ; C3 (cut exactness) = 6.912e-11 : true
+  [NARROW] C5: dAU_YSTAR_L ratio (cf/ship) = 1.0293 (wall [0.95,1.05]) ; AU_HD_GAP alive = true : true
+  [C2] clone(0,0) at the certified scale reproduces equivalence_legs.csv (twin @ twin_q, 1e-9) : false
+  leg                            SHARE_PEAK%   AT_PEAK%     dq per-Q1/4/8/20/40/200 %
+  gdp_pct                           38.8135     1.0028      0  0.0007 0.0763 0.0757 1.4476 0.5737 38.8135 
+  consumption_pct                   17.5984     3.0164      0  0.0000 0.0720 0.0327 3.7073 1.8365 17.5984 
+  business_investment_pct            5.7481     0.0640      0  0.0004 0.0523 0.1238 1.3734 1.5603 5.4224 
+  dwelling_investment_pct            3.6320     0.0301      0  0.0101 0.0414 0.0075 0.1045 1.1491 3.4506 
+  govt_consumption_pct             234.0252     0.4716    148  0.0000 0.0367 0.1851 0.3533 3.3158 234.0252 
+    ⚠ argmax MOVED (dq=148): cf hump/tail = +0.00003/-0.46703 ; base hump/tail = +0.00000/-0.19554 ; lobe ratio 2.3884
+  govt_investment_pct               13.6785     2.1158     -1  0.0002 0.0014 0.0156 0.4286 4.0638 8.4310 
+    ⚠ argmax MOVED (dq=-1): cf hump/tail = -0.00000/-0.21235 ; base hump/tail = +0.00000/-0.20777 ; lobe ratio 1.0220
+  exports_pct                     1859.3997     0.8400    183  0.0011 0.1565 0.0245 1.8475 28.4913 1859.3997 
+    ⚠ argmax MOVED (dq=183): cf hump/tail = -0.00321/-1.32845 ; base hump/tail = -0.00009/-0.07144 ; lobe ratio 18.5953
+  imports_pct                        5.9528     0.8501      0  0.0004 0.0650 0.0906 1.3807 0.5324 5.6757 
+  unemployment_rate_pp               8.0528     3.4932      0  0.0334 0.2991 4.1970 7.2493 3.0938 4.0309 
+  unemployment_gap_pp                8.0528     3.4932      0  0.0334 0.2991 4.1970 7.2493 3.0938 4.0309 
+  cpi_inflation_qtr_pp              12.4314     5.8199      0  0.0010 0.6322 0.5195 9.5599 8.1057 7.3763 
+  cpi_inflation_yy_pp               12.6183     5.7785      0  0.0003 0.1879 0.4218 8.8590 8.5829 7.2968 
+  policy_rate_ann_pp                 2.0534     0.0000      0  0.0000 0.0048 0.1131 1.2349 1.6968 1.3255 
+  policy_rate_qtr_pp                 2.0534     0.0000      0  0.0000 0.0048 0.1131 1.2349 1.6968 1.3255 
+  real_exchange_rate_pct             5.2391     0.0565      0  0.0000 0.0005 0.0565 1.2285 3.1848 4.2096 
+  wage_infl_pp                       7.4031     4.1951      0  0.0019 0.9175 3.6591 6.7179 3.5021 5.0131 
+  ulc_target_dev                   102.1160     8.1951     -1  0.0003 0.1409 0.2657 8.1951 19.8328 102.1160 
+    ⚠ argmax MOVED (dq=-1): cf hump/tail = +0.00309/-0.00446 ; base hump/tail = +0.00004/-0.00485 ; lobe ratio 0.9208
+  [WIDE] fixed point: converged=true in 6/12 iterations, final |dAU_KH| gap = 3.638e-12 ; C3 (cut exactness) = 3.638e-12 : true
+  [WIDE] C5: dAU_YSTAR_L ratio (cf/ship) = 0.9623 (expected << 1, the loop is cut) ; AU_HD_GAP alive = true : false
+  leg                            SHARE_PEAK%   AT_PEAK%     dq per-Q1/4/8/20/40/200 %
+  gdp_pct                           38.8775     1.4374      0  0.0007 0.0672 0.2004 2.2531 0.2287 38.8775 
+  consumption_pct                   16.0332     3.6455      0  0.0000 0.0602 0.1865 4.4440 2.5368 16.0332 
+  business_investment_pct            6.7535     0.1016      0  0.0004 0.0516 0.1301 1.2826 1.4511 6.6876 
+  dwelling_investment_pct            3.5226     0.0366      0  0.0100 0.0012 0.0403 0.1747 1.1756 3.3987 
+  govt_consumption_pct             229.4210     6.3626    148  0.0000 0.0405 0.5438 5.1726 3.0501 229.4210 
+    ⚠ argmax MOVED (dq=148): cf hump/tail = +0.00003/-0.45802 ; base hump/tail = +0.00000/-0.19554 ; lobe ratio 2.3423
+  govt_investment_pct               15.2949     4.7231     -1  0.0002 0.0239 0.6254 5.6071 2.2689 5.6417 
+    ⚠ argmax MOVED (dq=-1): cf hump/tail = -0.00000/-0.19825 ; base hump/tail = +0.00000/-0.20777 ; lobe ratio 0.9542
+  exports_pct                     1858.8751     1.0108    183  0.0011 0.1659 0.0811 2.0052 28.5353 1858.8751 
+    ⚠ argmax MOVED (dq=183): cf hump/tail = -0.00321/-1.32808 ; base hump/tail = -0.00009/-0.07144 ; lobe ratio 18.5900
+  imports_pct                        5.9006     1.1422      0  0.0004 0.0580 0.1753 1.9684 1.2368 5.9006 
+  unemployment_rate_pp               8.4543     3.3845      0  0.0334 0.2941 4.0729 7.7411 2.7974 0.3094 
+  unemployment_gap_pp                8.4543     3.3845      0  0.0334 0.2941 4.0729 7.7411 2.7974 0.3094 
+  cpi_inflation_qtr_pp              13.9579     5.8383      0  0.0010 0.6323 0.4874 9.9978 7.8614 5.3276 
+  cpi_inflation_yy_pp               14.0156     5.8468      0  0.0003 0.1880 0.4355 9.2409 8.4126 5.3368 
+  policy_rate_ann_pp                 2.0496     0.0000      0  0.0000 0.0048 0.1095 1.2844 1.7082 0.5823 
+  policy_rate_qtr_pp                 2.0496     0.0000      0  0.0000 0.0048 0.1095 1.2844 1.7082 0.5823 
+  real_exchange_rate_pct             5.2358     0.0549      0  0.0000 0.0005 0.0549 1.2688 3.2323 3.3157 
+  wage_infl_pp                       8.4473     4.1101      0  0.0019 0.9175 3.5915 7.1162 3.2864 3.4321 
+  ulc_target_dev                   101.3643     8.4767     -1  0.0003 0.1409 0.2498 8.4767 20.2381 101.3643 
+    ⚠ argmax MOVED (dq=-1): cf hump/tail = +0.00305/-0.00445 ; base hump/tail = +0.00004/-0.00485 ; lobe ratio 0.9185
+  P1 [C]: 100*dPROD_TR(Q20) = -0.171340% (band [0.002,0.015]) : false (monotone check: false)
+  P2 [C]: |ULC target dev(Q200)| / peak = 0.3846 (band <= 0.20) : false
+
+================================================================================
+CONTROL C7 — SCALE SENSITIVITY, arm A only (R5): headline shares at 0.5x / 2x scaleA
+================================================================================
+  scale 0.5x  cpi_inflation_qtr_pp   SHARE_PEAK 18.4225% (base 247.9523%, rel move 0.926) : false (converged=true)
+  scale 0.5x  wage_infl_pp           SHARE_PEAK 22.9715% (base 108.0584%, rel move 0.787) : false (converged=true)
+  scale 0.5x  gdp_pct                SHARE_PEAK 1.7857% (base 739.4863%, rel move 0.998) : false (converged=true)
+  scale 2.0x  cpi_inflation_qtr_pp   SHARE_PEAK 14.8638% (base 247.9523%, rel move 0.940) : false (converged=true)
+  scale 2.0x  wage_infl_pp           SHARE_PEAK 22.3933% (base 108.0584%, rel move 0.793) : false (converged=true)
+  scale 2.0x  gdp_pct                SHARE_PEAK 2.0636% (base 739.4863%, rel move 0.997) : false (converged=true)
+CONTROL C7 overall: false
+
+================================================================================
+PREDICTION P7 (ASSERTED) — WIDE >= NARROW on every SCORED leg (15 legs), both arms
+================================================================================
+  ⛔ P7 VIOLATED [A/gdp_pct]: WIDE 738.550313% < NARROW 739.486251%
+  ⛔ P7 VIOLATED [A/business_investment_pct]: WIDE 452.774061% < NARROW 473.954635%
+  ⛔ P7 VIOLATED [A/dwelling_investment_pct]: WIDE 3.105621% < NARROW 3.171450%
+  ⛔ P7 VIOLATED [A/govt_consumption_pct]: WIDE 13699.831833% < NARROW 13739.187077%
+  ⛔ P7 VIOLATED [A/imports_pct]: WIDE 180.209404% < NARROW 184.120897%
+  ⛔ P7 VIOLATED [A/unemployment_rate_pp]: WIDE 77.935221% < NARROW 79.408321%
+  ⛔ P7 VIOLATED [A/unemployment_gap_pp]: WIDE 77.935221% < NARROW 79.408321%
+  ⛔ P7 VIOLATED [B/consumption_pct]: WIDE 7.567808% < NARROW 12.610461%
+  ⛔ P7 VIOLATED [B/business_investment_pct]: WIDE 4.322643% < NARROW 5.538724%
+  ⛔ P7 VIOLATED [B/unemployment_rate_pp]: WIDE 1.319019% < NARROW 1.334365%
+  ⛔ P7 VIOLATED [B/unemployment_gap_pp]: WIDE 1.319019% < NARROW 1.334365%
+  ⛔ P7 VIOLATED [C/consumption_pct]: WIDE 16.033199% < NARROW 17.598382%
+  ⛔ P7 VIOLATED [C/dwelling_investment_pct]: WIDE 3.522611% < NARROW 3.631971%
+  ⛔ P7 VIOLATED [C/govt_consumption_pct]: WIDE 229.421042% < NARROW 234.025221%
+  ⛔ P7 VIOLATED [C/exports_pct]: WIDE 1858.875138% < NARROW 1859.399684%
+  ⛔ P7 VIOLATED [C/imports_pct]: WIDE 5.900612% < NARROW 5.952763%
+  ⛔ P7 VIOLATED [C/policy_rate_ann_pp]: WIDE 2.049597% < NARROW 2.053418%
+  ⛔ P7 VIOLATED [C/policy_rate_qtr_pp]: WIDE 2.049597% < NARROW 2.053418%
+  ⛔ P7 VIOLATED [C/real_exchange_rate_pct]: WIDE 5.235838% < NARROW 5.239115%
+P7 holds on every leg, both arms: false
+
+CONTROL C8 (RESTORATION): au_t19_narrow/au_t19_wide/au_pq_ulc_sr back to read-in values : false (max|d| = 1.000e+00)
+
+
+================================================================================
+§4 CONTROL SUMMARY
+================================================================================
+  C1 (clone identity)        : false
+  C2 (cert leg reproduction) : false
+  C2b (helper == shock_run_arm at khcol=0) : true
+  C3 (cut exactness, all arms/flags)       : true
+  C4 (no-shock invariance)   : false
+  C5 (right channel only)    : false
+  C6 (positive control)      : true
+  C7 (scale sensitivity)     : false
+  P7 (WIDE >= NARROW, asserted) : false
+  C8 (restoration)           : false
+  fixed-point convergence, all arms/flags  : true
+  ALL CONTROLS PASS: false
+
+T19 PROD LOOP PROBE: FAIL — C1,C2,C4,C5,C7,P7,C8: control(s) failed, see §4 above   [no share is quoted]

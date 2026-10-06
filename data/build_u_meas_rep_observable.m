@@ -107,7 +107,7 @@ meta = M_before.meta;
 meta.varnames{end+1} = 'u_meas_rep';
 meta.u_meas_rep_note = ['ABS 6202 A84423050A SA u-rate minus full-history two-sided HP(lambda=1e5) ' ...
     'NAIRU trend, pp; NOT demeaned (already a gap, in-sample mean ~+0.02pp); appended ' ...
-    'non-destructively 2026-07-25, S2 register 4.7 -- see research/stages012_2026-07-25/'];
+    'non-destructively 2026-07-25, S2 register 4.7 -- see research/model_build/ll_production/stages012_2026-07-25/'];
 save(em_path, 'meta');
 fprintf('meta.varnames now: %s\n', strjoin(meta.varnames, ', '));
 

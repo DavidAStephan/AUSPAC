@@ -1,5 +1,5 @@
 % pf_price_host_rate_probe — LADDER ROW 4b-M5 PART (a): EXPLAIN p = 1.27.
-% PREREG research/ecb_ladder_2026-09-02/PREREG_4BM5A_PRICE_HOST_RATE_MEASUREMENT.md (2026-09-03).
+% PREREG research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_4BM5A_PRICE_HOST_RATE_MEASUREMENT.md (2026-09-03).
 %
 % WHY. On the L23B state pf_termpe prints, for the price host,
 %     AU_PQ_NM (AU_PQ_TARGET) gObs +1.3509e-02 -> NOMINAL (distance 0.604 of the 0.45 wall, p 1.27177)

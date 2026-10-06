@@ -1,0 +1,63 @@
+=== CLAUSE-3 DRY RUN -- 2026-09-11 22:58:18 -- out /Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_B2_evidence/splitB_pvu_only ===
+⛔ PROBE, NEVER EVIDENCE -- no .done token is minted; a row is never sealed on this output.
+   MEASURED: the pilot gate, clause 3 (clause3_scan), clause 2's TOTALGAP/INSIDE ratchets (check_equivalence).
+   NOT MEASURED: PF solvability, pf_termpe, fx_ok R0/PF/HY, fx_phase, BGP (clause 1); clause 4; Check H (clause 5).
+  joint .mod: HEAD edb52c32cefd6f095eebb44b0322c8bf892adc01 | working (pre-run) edb52c32cefd6f095eebb44b0322c8bf892adc01 | source files dirty vs HEAD: 3
+  PILOT: PILOT GATE: ALL PASS (75 s)
+  SCORED MODEL: 65db4a657741c093792381d334792fa35b8a2065 (== joint .mod after the pilot: yes) (192 s)
+     (the hash is of the joint .mod TEXT; parameter values arriving through @#include'd .inc files are not in it)
+  biphasic_legs.csv: DIFFERS from HEAD (135 line(s))
+  equivalence_legs.csv: DIFFERS from HEAD (132 line(s))
+
+CLAUSE 3 SCAN -- HEAD (pre) vs the live biphasic_legs.csv (post)
+  legs: 135 pre, 135 post ; R8 block members READ from STANDING_CLAUSES.md's own status line (never the pin note): 0 (empty -- the R8 sentence exempts nothing)
+  eps_c         govt_consumption_pct     t1b_sign_ok 1 -> 0  label (none)         lobe_ratio 0.5151  twin_at_cert_peak 0.0029073888 cert -0.013273   => ⛔ CLAUSE-3 KILL (sign flip AWAY, no qualification applies)
+  eps_c         govt_investment_pct      t1b_sign_ok 1 -> 0  label (none)         lobe_ratio 0.5379  twin_at_cert_peak 0.0033351329 cert -0.014465   => ⛔ CLAUSE-3 KILL (sign flip AWAY, no qualification applies)
+  eps_g         cpi_inflation_yy_pp      t1b_sign_ok 1 -> 0  label INVERTED       lobe_ratio nan     twin_at_cert_peak 0.0014695093 cert -0.025066   => ⛔ CLAUSE-3(b) KILL (new inversion, 1 -> 0)
+  eps_g         real_exchange_rate_pct   t1b_sign_ok 1 -> 0  label INVERTED       lobe_ratio nan     twin_at_cert_peak 0.0001335680 cert -0.127553   => KNIFE-EDGE, NOT a kill: |twin@certQ| below the floor 1e-02 on BOTH sides (-0.00072280 -> 0.000133568)
+
+  ARGMAX SIGN FLIPS (row T2.1 -- the `reported` column, diff_legs.py's object; §1.-321):
+    eps_g         cpi_inflation_qtr_pp     reported -0.0282347 -> +0.000395013  cert -0.006573  => AWAY -- T1b-NEGL, certified peak below the floor (row KE1), NOT a kill
+    eps_g         cpi_inflation_yy_pp      reported -0.109138 -> +0.00152863  cert -0.025066  => AWAY, and t1b 1 -> 0 on the same leg -- scored ONCE, in the t1b section above
+    eps_g         imports_pct              reported +0.382905 -> -0.382911  cert -0.533188  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_pop_bar   cpi_inflation_qtr_pp     reported -0.0809643 -> +0.0163517  cert 0.00101  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_pop_bar   cpi_inflation_yy_pp      reported -0.277806 -> +0.0285071  cert 0.003676  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_ustar     cpi_inflation_qtr_pp     reported -0.0858569 -> +0.0170847  cert 0.001065  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_ustar     cpi_inflation_yy_pp      reported -0.297106 -> +0.0300806  cert 0.004023  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_wdr       dwelling_investment_pct  reported -0.0275106 -> +0.0256202  cert -0.016903  => AWAY -- LOBE-ORDER with t1b_sign_ok = 1, pinned OPEN (clause 3(b)), NOT a kill
+
+  ALREADY-0 INVERTED legs (the row 0.7 knife-edge class -- NOT kills, listed so a reader
+  does not mistake a standing inversion for a new one):
+    eps_g         cpi_inflation_yy_pp      lobe_ratio nan 
+    eps_g         real_exchange_rate_pct   lobe_ratio nan 
+    eps_pibar_au  real_exchange_rate_pct   lobe_ratio nan 
+    eps_pop_bar   unemployment_gap_pp      lobe_ratio 0.3943 
+    eps_pop_bar   unemployment_rate_pp     lobe_ratio 0.3943 
+    eps_ustar     unemployment_rate_pp     lobe_ratio 0.0188 
+    eps_wdr       business_investment_pct  lobe_ratio 0.0890 
+    eps_wdr       real_exchange_rate_pct   lobe_ratio nan 
+
+  PRE-REGISTERED KILL RISKS, printed whether or not they moved:
+    eps_g         cpi_inflation_yy_pp      t1b_sign_ok 1 -> 0  label INVERTED       twin_at_cert_peak -0.05621567 -> 0.001469509
+    eps_s         consumption_pct          t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak -0.05531995 -> -0.01483448
+    eps_c         govt_consumption_pct     t1b_sign_ok 1 -> 0  label (none)         twin_at_cert_peak -0.01382323 -> 0.002907388
+    eps_c         govt_investment_pct      t1b_sign_ok 1 -> 0  label (none)         twin_at_cert_peak -0.01561473 -> 0.003335132
+
+CLAUSE 3: KILL (3): eps_c/govt_consumption_pct, eps_c/govt_investment_pct, eps_g/cpi_inflation_yy_pp
+  LEG COUNT: 135 pre, 135 post ; shocks that contributed no legs: 0
+
+  clause 2:   S4 TOTAL GAP (DEFECT 43 + UNPORTED 64) = 107 against a pin of 103
+  clause 2:   S5 INSIDE ratchet (monotone UPWARD): 18 against a pin of 22
+  clause 2:   ✗ S4: TOTALGAP ROSE 103 -> 107 (DEFECT 43 + UNPORTED 64); the ratchet is monotone downward
+  clause 2:   ✗ S5: INSIDE FELL 22 -> 18 -- a leg LEFT the certificate band; the ratchet is monotone upward
+  clause 2: Check Z  pre [CHECK Z: FAIL (41 finding(s))]  ->  post [CHECK Z: FAIL (49 finding(s))]
+
+⛔ PROBE, NEVER EVIDENCE -- no .done token is minted; a row is never sealed on this output.
+   MEASURED: the pilot gate, clause 3 (clause3_scan), clause 2's TOTALGAP/INSIDE ratchets (check_equivalence).
+   NOT MEASURED: PF solvability, pf_termpe, fx_ok R0/PF/HY, fx_phase, BGP (clause 1); clause 4; Check H (clause 5).
+  wall time 192 s
+CLAUSE-3 DRY RUN: KILL -- CLAUSE 3: KILL (3): eps_c/govt_consumption_pct, eps_c/govt_investment_pct, eps_g/cpi_inflation_yy_pp -- PROBE ONLY (scanner exit 1)
+  RESTORED 63 file(s) (tracked, plus pre-existing gitignored .mat) from the pre-run tar (mtimes preserved)
+  TREE: git status IDENTICAL to the pre-run state (12 entr(y/ies))
+  ⚠ LEFT REBUILT: logs and every Dynare build dir (the joint model's, the ~20 blocks/<name>/ and blocks/+<name>/
+    dirs, probes/pac_host_one_difflog/) -- a battery rebuilds them; the .mat files in them that existed before the run WERE restored

@@ -1,6 +1,6 @@
 % w32g_uip_probe — ladder row M11: WHICH TERM OF THE PORTED UIP OBJECT TURNS eps_g's EXCHANGE RATE?
 % TWIN-INTERNAL ONLY. Run it UNDER row 3.2's build (apply_3_2.py applied), inside clause3_dryrun.sh
-% --probe, which applies nothing itself and restores the tree afterwards (research/lean/ROW_M11.md).
+% --probe, which applies nothing itself and restores the tree afterwards (research/model_build/dd_twin_port/lean/ROW_M11.md).
 %
 % Row 3.2 (§1.-386) killed on eps_g/real_exchange_rate_pct: twin_at_cert_peak -0.00072 -> +0.0537 at
 % the certified quarter against cert -0.1276. That leg is AU_S_GAP + AU_S_BAR (shock_legs.m:86). Under
@@ -23,7 +23,7 @@ od = getenv('C3DRY_OUT');
 if isempty(od), report = fullfile(root, 'probes', 'w32g_uip_probe_report_LIVE.txt');
 else, report = fullfile(od, 'w32g_uip_probe_report.txt'); end
 fid = fopen(report, 'w'); P = @(varargin) fprintf(fid, varargin{:});
-P('M11 -- WHICH UIP TERM TURNS eps_g''s EXCHANGE RATE (research/lean/ROW_M11.md) -- %s\n', ...
+P('M11 -- WHICH UIP TERM TURNS eps_g''s EXCHANGE RATE (research/model_build/dd_twin_port/lean/ROW_M11.md) -- %s\n', ...
   char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 [~, twh] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
 P('TWIN .mod: git hash-object = %s ; twin-internal, no production number read except the certified quarter\n', strtrim(twh));
@@ -39,7 +39,7 @@ T = 200;
 [init, innov0, exon, last, ~] = twin_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 rs = (last+1):(last+T);
-IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
 target = IX.target_size(strcmp(IX.shock, 'eps_g'));
 SE = shock_defs('equivalence'); sh = SE(strcmp({SE.cert}, 'eps_g'));
 % ⚠ THE BATTERY'S OWN TWO-PASS NORMALISATION, VERBATIM (equivalence_battery.m:119-153) -- C3 compares this
@@ -98,7 +98,7 @@ P('CONTROL C2 -- the accumulated term paths sum to dS: max|dS - sum| = %.3e : %s
   c2r, string(c2), max(abs(dSB)));
 
 % ---- the certified quarter, READ from the certificate (the RER trough) --------------------------
-CE = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'eps_g.csv'));
+CE = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'eps_g.csv'));
 ce = CE.real_exchange_rate_pct(CE.regime == 0);
 [~, cq] = max(abs(ce(1:min(60, numel(ce)))));
 rer = dS + dSB;

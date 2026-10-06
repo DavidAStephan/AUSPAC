@@ -1,7 +1,7 @@
 # dd_twin — AUSPAC's model: the dd-form model on the native Dynare ECB stack
 
 > **THIS IS THE MODEL (2026-09-29).** AUSPAC has one model, and this folder holds it: the model of record since the cutover of
-> 2026-09-26 (register §1.-614/-615), production-ready per `research/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`
+> 2026-09-26 (register §1.-614/-615), production-ready per `research/model_build/programmes/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`
 > (Amendments 1–5). The name `dd_twin` is historical: it began as a twin of the ll model in `archive/`, which is now only the FROZEN
 > feature reference (register §1.-695). Forecasting: `FORECASTING_MODE.md`; vintage update: `QUARTERLY_UPDATE_PROCEDURE.md`; scenarios
 > in all three regimes: `scenario/README.md`. Text below that calls this model "the twin" or the ll model "production" is the build
@@ -29,7 +29,7 @@
 > an identity nothing targets. PARITY-2 WALL T4 was RESTATED to the new object (the T6 precedent).
 
 Register §1.-68 (the ruling) / §1.-69 (Phase-0 probes + plan, see
-`research/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md`). [superseded 2026-09-26 by the cutover, §1.-614/-615] **The production ll model under
+`research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md`). [superseded 2026-09-26 by the cutover, §1.-614/-615] **The production ll model under
 `archive/` — its gates, pins, and the RDP — stays authoritative and untouched until a
 principal-adjudicated cutover on parity evidence. Nothing in this folder is gate evidence
 for the production model.**
@@ -94,7 +94,7 @@ for the production model.**
   equation), each `pe_*` being its own endogenous auxiliary, alongside the target's
   `_ns` variable. Anything that evaluated `pac_expectation_pac_<model>` must switch.
 - **Composite-target rules, all measured 2026-08-20** (register §1.-71, memo
-  `research/dd_twin_consumption_p2_2026-08-20/DESIGN_II_RATIFICATION.md`):
+  `research/model_build/dd_twin_port/dd_twin_consumption_p2_2026-08-20/DESIGN_II_RATIFICATION.md`):
   - the `target` equation may contain **nothing but declared components** — with
     `transform_unary_ops` a `log(X)` term is an `AUX_UOP` auxiliary, not the component `X`, and
     the preprocessor refuses. Carry the trend as a **log-level variable**;
@@ -282,7 +282,7 @@ for the production model.**
     robust to it, so it is a HYGIENE debt rather than a blocker — but the next absolute tolerance
     anyone writes will hit it again.
 - **WHAT ENDS `T_valid`: NOT THE I/K CLOSURE, AND NOT ANY ONE BLOCK** (§1.-81 ITEM 3, measured;
-  `probes/bgp_probe.m`, memo `research/dd_twin_bgp_2026-08-21/`). Growth differentials against GDP
+  `probes/bgp_probe.m`, memo `research/model_build/dd_twin_port/dd_twin_bgp_2026-08-21/`). Growth differentials against GDP
   on the no-shock baseline, last 40 of 400 solvable quarters (%/q): `AU_M` **+0.675**, `AU_IB_M`
   **+0.657**, `AU_X` **−0.591**, `AU_IH` −0.476, `AU_IB_NM` −0.373, `AU_HH_COR` −0.120, `AU_G`
   **−0.001**. **The top three are within a factor of 1.14 and of both signs** — the twin has no
@@ -332,7 +332,7 @@ for the production model.**
     (v) only then re-run `pf_phase2_probe`.
 - ⚠⚠⚠ **STEP (i): THE TWIN'S FORWARD BASELINE HAS NO TRENDS IN IT AT ALL, AND EVERY GATE, PARITY
   EXERCISE AND PF PROBE EVER RUN HAS RUN WITHOUT THEM** (§1.-81 ITEM 3 step (i), measured;
-  `probes/trend_probe.m`, memo `research/dd_twin_bgp_2026-08-21/FINDINGS_step_i.md`).
+  `probes/trend_probe.m`, memo `research/model_build/dd_twin_port/dd_twin_bgp_2026-08-21/FINDINGS_step_i.md`).
   `twin_baseline` builds the projection as `X0 = repmat(Xterm(last).data, T, 1)` — every exogenous
   held at its last historical value — and the trend drivers are exogenous. Stated as a falsifiable
   prediction and confirmed: `AU_NSUP_L`, `AU_LSUP_L`, `AU_EFF_L`, `AU_UBAR` and `AU_WDR_L` all grow
@@ -416,7 +416,7 @@ for the production model.**
     with no fixed point.
 - ⚠⚠⚠ **THE COMMODITY-PRICE DRIFT WAS 100% OF MINING'S TARGET DRIFT, AND REMOVING IT IS WHAT ENDED
   THE TREND-OFF INSTABILITY** (§1.-82, measured; decision rule pre-registered and P0 baseline
-  archived in `research/dd_twin_commodity_drift_2026-08-21/`). The twin's real commodity price was
+  archived in `research/model_build/dd_twin_port/dd_twin_commodity_drift_2026-08-21/`). The twin's real commodity price was
   an RW **with drift** (`au_pcom_drift` = +0.010012/q, estimated), so it rose 1 %/q FOREVER in
   every no-shock projection; mining's target loads it at `theta_ibm` = 0.9949 and §1.-81 measured
   the target drift at 0.9961 %/q = `theta_ibm`×drift to seven significant figures. **Production
@@ -461,7 +461,7 @@ for the production model.**
 - ⚠⚠⚠ **STEP (ii)'s OPENING ATTRIBUTION: THE TRADE-PAIR DRIFT'S PATHOLOGICAL PART IS A NOMINAL
   SPIRAL ROOTED IN THE OUTPUT-GAP DRIFT — AND TWO THIRDS OF THAT IS THE WDR WINDOW** (§1.-83,
   measured; `probes/trade_drift_probe.m`, rules pre-registered in
-  `research/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_step_ii{,_b}.md`).
+  `research/model_build/dd_twin_port/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_step_ii{,_b}.md`).
   Identity-anchored decomposition on the trend-ON baseline: import target drift +0.888 %/q =
   index +0.616 (**benign** — tracks GDP's 0.636) + FX gap **+0.171** + output gap +0.101;
   exports are **their own economics** (world demand share 1.08). ⚠⚠⚠ §1.-81's candidates — the
@@ -487,7 +487,7 @@ for the production model.**
     RESTATED, not widened, when its premise proved false — seventh instance.
 - ⚠⚠⚠ **STEP (ii) LANDED: THE TWIN'S FORWARD BASELINE IS ON A COMMON TREND FOR THE FIRST TIME,
   AND THE I/K CLOSURE IS PAID BY MEASUREMENT, NOT BY AN EQUATION** (§1.-84, session-delegated
-  "read and implement"; rules pre-registered in `research/dd_twin_step_ii_2026-08-21/`, memo
+  "read and implement"; rules pre-registered in `research/model_build/dd_twin_port/dd_twin_step_ii_2026-08-21/`, memo
   `FINDINGS.md` there; probes `probes/ygap_carrier_probe.m` + `probes/ik_closure_probe.m`).
   Production untouched; R6 holds; every ruling delegated-implemented, disclosed, one line to flip.
   - **The WDR window was ruled 'half2', measured green, then SUPERSEDED the same session**:
@@ -548,7 +548,7 @@ for the production model.**
     after the 80→100 monotonicity blip is attributed.
 - ⚠⚠⚠ **LEG C PASSES AT THE RAISED HORIZON — `PF PHASE-2 PROBE: PASS` FOR THE FIRST TIME; THE
   TWIN HAS A FORWARD-EXPECTATIONS REGIME** (§1.-85, session-delegated "read and implement";
-  rule pre-registered in `research/dd_twin_leg_c_horizon_2026-08-21/`, memo `FINDINGS.md`
+  rule pre-registered in `research/model_build/dd_twin_port/dd_twin_leg_c_horizon_2026-08-21/`, memo `FINDINGS.md`
   there; new `probes/pf_blip_probe.m`). Production untouched; **R6 holds — PF certifies
   EXISTENCE only, never parity**; §6.2/§6.3 and the PF half of §6.5 unblock.
   - **The 80→100 blip was attributed BEFORE the ladder was lengthened** (the prompt's
@@ -578,7 +578,7 @@ for the production model.**
     monotone-|steps| criterion tests |·| of a signed, repeatedly-stalling object — whether
     to restate it (signed error / envelope) is a wall redesign.
 - ⚠⚠⚠ **STAGE 1 OF THE ROADMAP IS DONE — THE THREE PF PARITY EXHIBIT SETS ARE MEASURED**
-  (§1.-86, rules pre-registered per exhibit in `research/dd_twin_pf_parity_2026-08-21/`;
+  (§1.-86, rules pre-registered per exhibit in `research/model_build/dd_twin_port/dd_twin_pf_parity_2026-08-21/`;
   new `model/pf_exhibit_setup.m` + `parity/pf_monetary_irf.m` + `parity/pf_e2_e3.m` +
   `gates/pf_gates_twin.m`, reports tracked; R6 on every number, ~1.2e-04 horizon
   disclosure, trend-OFF).
@@ -617,7 +617,7 @@ for the production model.**
     unmeetable tolerances.
 - ⚠⚠⚠ **THE §1.-87 RULINGS ARE EXECUTED — `opts.trend` DEFAULTS TRUE, THE RULED `T_valid`
   CRITERION IS LIVE, THE LADDER IS REPORT-ONLY** (§1.-88; rule + before/after in
-  `research/dd_twin_trend_flip_2026-08-22/`; verdict `EXECUTION: COMPLETE`, every battery
+  `research/model_build/dd_twin_port/dd_twin_trend_flip_2026-08-22/`; verdict `EXECUTION: COMPLETE`, every battery
   move in the 3rd decimal).
   - ⚠⚠⚠ **A COLD FLAT GUESS DIVERGES UNDER THE TREND-ON DEFAULT AT T = 200** (relres Inf
     at maxit 500 — the trended solution is ~2.7× launch by Q200; sim1 has no line
@@ -648,7 +648,7 @@ for the production model.**
     And the battery must invoke parity/gates through `run_parity.m`/`run_gate_only.m` —
     the standing does-not-compile trap.
 - ⚠⚠⚠ **THE PER-BLOCK PRECONDITION IS NOT A FORMALITY — `ih`'s RATE/INFLATION/SLACK LEGS ARE ALL
-  ZERO** (§1.-96, the `ih` state port; rule + memo in `research/dd_twin_ih_port_2026-08-22/`).
+  ZERO** (§1.-96, the `ih` state port; rule + memo in `research/model_build/dd_twin_port/dd_twin_ih_port_2026-08-22/`).
   Read off the compiled model, `ih_hat` has `a_ih_i = a_ih_pi = a_ih_u = 0` — the three legs a
   block like consumption loads are DEAD here and the live content is entirely housing-specific
   (user cost, dwellings-per-capita scarcity, the price-to-cost pair). **A composite built by
@@ -699,7 +699,7 @@ for the production model.**
     DIRECT dwelling-stock benchmark, where `AU_KH` is anchored on nonfarm capital × a dwelling
     share. A better anchor exists; one change at a time.
 - ⚠⚠ **THE +6 % BOOM IS THREE TARGET LEVELS, AND WALL T7 NOW READS IT** (§1.-104; `probes/ygap_level_probe.m`,
-  memo `research/dd_twin_d1_nairu_2026-08-22/FINDINGS_D.md`). The §1.-84 identity device on the LEVEL:
+  memo `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_D.md`). The §1.-84 identity device on the LEVEL:
   consumption **+5.1 lp** (own level +11 % vs potential), mining investment **+3.3 lp** (+84 %, the §1.-82
   2.01× transition), exports **+2.8 lp**; non-mining investment −2.6, government −1.8; the demand remainder
   −0.2 (innocent). ELS-keyed targets inherit potential's GROWTH, their estimated constants decide where they
@@ -708,7 +708,7 @@ for the production model.**
   pay lands or C is ruled; T1–T6 unchanged. ⚠ A red parity-2 token is NOT a regression while that suffix is
   on it. ⛔ Step 3 (B-b the wage slack leg first; B-a re-basing; B-c rate channels; C disclose) is a ruling.
 - ⚠⚠⚠ **THE TWIN'S NO-SHOCK PROJECTION IS A PERMANENT +6 % OUTPUT-GAP BOOM, AND NO WALL EVER READ THE
-  LEVEL** (§1.-103; `probes/policy_drift_probe.m`, memo `research/dd_twin_d1_nairu_2026-08-22/FINDINGS_C.md`).
+  LEVEL** (§1.-103; `probes/policy_drift_probe.m`, memo `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_C.md`).
   Launch 2025Q4: `Y_GAP` −0.9 %, `U_GAP` +0.03 pp, `I_GAP` −0.18 %/q. With every residual zero the
   projection reaches **+14 % / −9.9 pp by Q21-40** and parks at **+6 % / −4.6 pp / cash-rate gap +3.3 %/q
   (≈ 13 %/yr) / inflation 1.4 %/q** — trend-ON and trend-OFF alike. The §1.-82 "stationary point" is
@@ -721,7 +721,7 @@ for the production model.**
   - **A drift repaired after a level has accumulated leaves the level; convert every settled drift into
     the level it implies before declaring a baseline usable.** ⛔ Design options in the memo, none taken.
 - ⚠⚠⚠ **R-B3(a) — THE FINANCIAL/FX MCE EXTENSION — WAS BUILT, MEASURED AND KILLED AT LEG C; OPTION
-  (b) IS PERMANENT** (§1.-101; rule + memo + `before/` in `research/dd_twin_rb3a_2026-08-22/`;
+  (b) IS PERMANENT** (§1.-101; rule + memo + `before/` in `research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/`;
   `probes/rb3a_probe.m`, `probes/rb3a_termcond_probe.m`). `build_joint_mce(struct('fin',true))`
   rewrites the MCE variant's 10y to the model-consistent 40-quarter average
   `(1/40)Σ AU_I_GAP(+h)` (Form A; H READ from the block report; default **OFF**, `FIN_DEFAULT`).
@@ -960,7 +960,7 @@ for the production model.**
   each counterfactual is a full re-solve and the channels interact through the demand identity.
 - ⚠⚠⚠ **`dynatol.f` IS A STOPPING RULE; `d.relres` IS THE CORRECTNESS TEST — AND THE GATE NOW
   SAYS SO** (§1.-95, the principal's R-S2 ruling; rule + memo in
-  `research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md` / `FINDINGS_RS2.md`).
+  `research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md` / `FINDINGS_RS2.md`).
   `pf_solve_twin`'s header had stated this doctrine since §1.-81 and only the GATE had never been
   moved onto it: `pf_phase2_probe` asserted on Dynare's absolute `status`. §1.-94's scale-hygiene
   pass made that untenable — the `max(1e-9, 8*eps(scale))` wall collapsed onto its typed floor and
@@ -996,7 +996,7 @@ for the production model.**
     one — the §1.-93 B1 tension one level milder.
 - ⚠⚠⚠ **THE TWIN IS ON A HYGIENIC SCALE, AND WHAT THAT PAID FOR** (§1.-94, the principal's
   ruling **S** on §1.-93; rule + before/after + memo in
-  `research/dd_twin_scale_hygiene_2026-08-22/`; new `probes/scale_inventory.m`,
+  `research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/`; new `probes/scale_inventory.m`,
   `probes/scale_map_check.m`, `probes/pf_stall_probe.m`). `options_.dynatol.f` is an ABSOLUTE
   ∞-norm residual tolerance, so the typed 1e-9 is a wall only while every equation's own
   variables are small enough that 1e-9 sits ABOVE the double-precision floor `8*eps(S)`.

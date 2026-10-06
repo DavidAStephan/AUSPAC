@@ -1,6 +1,6 @@
 % ygap_carrier_probe — step (ii) step 1: WHAT CARRIES THE RESIDUAL Y_GAP DRIFT, and
 % what the two common-trend repairs are worth (register §1.-84; decision rule
-% pre-registered at research/dd_twin_step_ii_2026-08-21/DECISION_RULE_step1.md,
+% pre-registered at research/model_build/dd_twin_port/dd_twin_step_ii_2026-08-21/DECISION_RULE_step1.md,
 % written before this file and not edited after).
 %
 % After the §1.-84 window ruling the shipped trend-ON baseline still carries

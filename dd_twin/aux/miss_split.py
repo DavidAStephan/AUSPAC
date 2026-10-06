@@ -25,7 +25,7 @@ import os, re, sys, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 TBL  = os.path.join(REPO, 'dd_twin', 'probes', 'class_table_report.txt')
-SYN  = os.path.join(REPO, 'research', 'dd_twin_ecb_audit_2026-09-02', 'SYNTHESIS_AND_WORKFLOW.md')
+SYN  = os.path.join(REPO, 'research', 'model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02', 'SYNTHESIS_AND_WORKFLOW.md')
 OUT  = os.path.join(HERE, 'miss_split_report.txt')
 
 # What each shock IS, in the words §4's P-table uses. Keys are the shock ids; values are the

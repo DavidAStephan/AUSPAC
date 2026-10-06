@@ -1,4 +1,4 @@
-% cq16_sgap_legs_probe -- STAGE SPEC 3.1+3.2+3.3 JOINT v3 (research/ecb_ladder_2026-09-02/
+% cq16_sgap_legs_probe -- STAGE SPEC 3.1+3.2+3.3 JOINT v3 (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/
 % STAGE_SPEC_3_1_3_2_3_3_JOINT_v3.md) §3 CONTROL C-Q16: the twin's AU_S_GAP SIX-LEG
 % decomposition (lag/uip/tot/rlong/pi_dom/pi_for) on TWO shocks, eps_pibar_au and eps_g, on
 % the model the L35A battery builds (row 3.3's AU_RLONG_DIFF leg). Read-only: this script
@@ -80,7 +80,7 @@ try
         'cq16: canonical solver triple not asserted after twin compile/baseline');
 
     S = shock_defs('equivalence');
-    IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+    IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
 
     % ---- read the COMPILED equation text so a missing leg is a visible FAIL, not a silent
     % zero (financial.mod's terms are concatenated into consumption_joint.mod at build time) ----
@@ -205,7 +205,7 @@ try
         end
 
         if strcmp(shName, 'eps_pibar_au')
-            m2path = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'm2_r8_channel_report_RUN1.txt');
+            m2path = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm2_r8_channel_report_RUN1.txt');
             m2Txt = fileread(m2path);
             m2Lines = regexp(m2Txt, '(?m)^\s*Q16\s+s_gap[^\n]*$', 'match');
             assert(numel(m2Lines) == 1, 'cq16: M2 report Q16 line count = %d (expect 1)', numel(m2Lines));
@@ -229,7 +229,7 @@ try
         end
 
         if strcmp(shName, 'eps_g')
-            m3path = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'm3_exports_decomp_report_RUN5.txt');
+            m3path = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm3_exports_decomp_report_RUN5.txt');
             m3Txt = fileread(m3path);
             prodBlock = regexp(m3Txt, 'PART \(d\) PRODUCTION[\s\S]*?ASSERT ~0\)', 'match', 'once');
             assert(~isempty(prodBlock), 'cq16: M3 PART (d) PRODUCTION block not found');

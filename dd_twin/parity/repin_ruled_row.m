@@ -54,7 +54,7 @@ function [didWrite, readback, note] = repin_ruled_row(pinfile, regime, measured,
     baseName = [b e];
     if nargin < 5 || isempty(rulingsFile)
         repo = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-        rulingsFile = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'PROVISIONAL_RULINGS.md');
+        rulingsFile = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'PROVISIONAL_RULINGS.md');
     end
 
     txt   = fileread(pinfile);

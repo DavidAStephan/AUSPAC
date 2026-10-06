@@ -1,0 +1,61 @@
+dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
+run stamp: 2026-08-24 12:12:30
+
+THE TRANSFORM, generated from the compiled backward model (never hand-written):
+  10 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
+  beta = 0.9800, READ from dynare/aux/model_object.json (beta_pac), not typed
+
+  AU_HH_COR  ec au_ecm_pac_consumption   target AU_HH_TARGET       (8 backward expectation terms replaced)
+  AU_IB_M    ec au_ecm_pac_mining        target AU_IB_M_O          (2 backward expectation terms replaced)
+  AU_IB_NM   ec au_ecm_pac_binv          target AU_IB_NM_TARGET    (3 backward expectation terms replaced)
+  AU_IH      ec au_ecm_pac_ih            target AU_IH_TARGET       (4 backward expectation terms replaced)
+  AU_N       ec au_ecm_pac_n             target AU_N_TARGET        (3 backward expectation terms replaced)
+  AU_PQ      ec au_ecm_pac_pq            target AU_PQ_TARGET       (7 backward expectation terms replaced)
+  AU_W       ec au_ecm_pac_w             target AU_W_O             (2 backward expectation terms replaced)
+  AU_X       ec au_ecm_pac_x             target AU_X_TARGET        (3 backward expectation terms replaced)
+  AU_M       ec au_ecm_pac_m             target AU_M_TARGET        (4 backward expectation terms replaced)
+  AU_G       ec au_ecm_pac_g             target AU_G_O             (2 backward expectation terms replaced)
+  R-B3(a) financial/FX extension OFF: the 10y keeps its perceived-law EH weights (option (b))
+
+LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
+      141 endogenous (was 133 — one PE state per PAC host)
+      ⚠ maximum_lead = 1 is the PREPROCESSED lead: orig_maximum_endo_lead = 1, carried by 0
+      AUX_ENDO_LEAD auxiliaries (R-B3(a): 0 before the financial extension; their terminal
+      column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)
+
+      THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):
+        backward-only, dropped by the transform : 44 (each a Dynare auxiliary whose
+          only reader was a retired growth-neutrality term)
+        MCE-only                                : 52, of which PE states 10
+        ⚠ MCE-only and NOT a PE state           : 42 — these carried NO initial
+          condition at all under §1.-80's by-name map. Dynare numbers auxiliaries
+          by equation index and the transform adds ten equations, so the same object
+          has a different name in the two models. Reconstructed from the MCE model's
+          own generated dynamic_set_auxiliary_series (see pf_map_twin).
+        auxiliaries reconstructed               : 49 (42 new, 7 shared by name,
+          of which 3 had a DIFFERENT value under the MCE model's own definition —
+          a shared name is not a shared definition, so this is counted, not assumed)
+
+      dropped: AUX_DIFF_LAG_326 AUX_DIFF_351 AUX_DIFF_LAG_355 AUX_DIFF_346 AUX_DIFF_368 AUX_DIFF_394 
+               AUX_DIFF_413 AUX_DIFF_LAG_418 AUX_DIFF_483 AUX_DIFF_520 AUX_DIFF_LAG_525 AUX_DIFF_544 
+               AUX_DIFF_569 AUX_DIFF_587 AUX_DIFF_LAG_592 AUX_DIFF_628 AUX_DIFF_449 AUX_DIFF_827 
+               AUX_DIFF_LAG_806 AUX_DIFF_829 AUX_DIFF_839 AUX_DIFF_857 AUX_DIFF_881 AUX_DIFF_899 
+               AUX_DIFF_LAG_904 AUX_DIFF_941 AUX_DIFF_977 AUX_DIFF_LAG_982 AUX_DIFF_1043 AUX_DIFF_1031 
+               AUX_DIFF_LAG_1051 AUX_DIFF_1146 AUX_ENDO_LAG_8_1 AUX_ENDO_LAG_13_1 AUX_ENDO_LAG_15_1 AUX_ENDO_LAG_53_1 
+               AUX_ENDO_LAG_30_1 AUX_ENDO_LAG_37_1 AUX_ENDO_LAG_46_1 AUX_ENDO_LAG_48_1 AUX_ENDO_LAG_26_1 AUX_ENDO_LAG_4_1 
+               AUX_EXO_LAG_355_0 AUX_EXO_LAG_352_0 
+
+STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = 160) — PINNED at the
+historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the
+§1.-87 default flip must not silently re-baseline a pinned record): this table is
+the §1.-80/§1.-84 record, its terminal PE derived at 2T = 400 on the SAME trend-OFF
+baseline. ⚠ SINCE §1.-95 ONLY THE **LEG C** COLUMN IS COMPARABLE TO THE PUBLISHED
+§1.-85 TABLE: rows 1-2 were statements about ABSOLUTE tolerances on units the §1.-94
+scale-hygiene pass replaced, so every row now runs the §1.-95 stopping rule and the
+abs-resid/wall/iter columns are NOT the published ones. Rows 1 and 2 must be
+IDENTICAL (correction #1 is what §1.-94/§1.-95 made unnecessary) — checked below.
+Published vintage: research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/before/probes/.
+  configuration (cumulative)      conv 2T   abs resid   wall dynatol rel resid   iter  LEG C hz  
+
+LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 7.972e-12, absolute residual Inf (ok = false, 1 iter),
+      CORRECTNESS relres = Inf on eq#96{AU_PQ} @Q13 (wall 1e-10) : false

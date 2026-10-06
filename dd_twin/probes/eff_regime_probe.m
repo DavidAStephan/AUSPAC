@@ -1,6 +1,6 @@
 % eff_regime_probe — ITEM 2: the terminal-regime `g_prod`, measured BOTH ways and
 % PICKED NEITHER (register §1.-82; decision rule pre-registered at
-% research/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_item2.md, written before
+% research/model_build/dd_twin_port/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_item2.md, written before
 % this file ran and not edited after).
 %
 % WHAT IT MEASURES. `opts.trend` extrapolates `AU_EFF_L` at its FULL-SAMPLE mean
@@ -60,7 +60,7 @@ frep('    %.3e (must be EXACTLY 0) : %s\n\n', c1, string(c1 == 0));
 % every series comes from whichever of {simulation output, exogenous path} carries it.
 COMP = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G'};
 SIGN = [ 1, 1, 1, 1, 1, -1, 1];
-% ⭐ 'rba' JOINED THIS LIST 2026-08-31 (principal's ruling, research/rba_prod_2026-08-31/).
+% ⭐ 'rba' JOINED THIS LIST 2026-08-31 (principal's ruling, research/blocks/supply/rba_prod_2026-08-31/).
 % §1.-107's rule, quoted in this file's own lineage: A PINNED LEG MUST PIN EVERY OPTION THAT
 % GAINS A DEFAULT. 'rba' is now the shipped default, so the sensitivity record MUST cover it
 % or it stops describing the shipped path. The loop is generalised over numel(CFG) rather

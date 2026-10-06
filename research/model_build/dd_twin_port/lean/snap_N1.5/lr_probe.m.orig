@@ -1,0 +1,416 @@
+% lr_probe -- PHASE N0 of the dd-form production programme (research/model_build/programmes/dd_form_production_2026-09-16/prompt.md §4, §8).
+% THE EXACT TIER'S INSTRUMENT. Nothing in the battery before this read a long-run LEVEL response: BGP coherence walls growth
+% RATES, W3 walls PE-jumper REVERSION. This probe reads, per arm and per regime (R0 backward VAR, MCE full, HY hybrid), the
+% deviation of every named object from the no-shock baseline at T/2 and at the terminal T, and scores the charter's walls:
+%
+%   LR1  eps_pop_bar B (AU_POP_L + AU_NSUP_L + AU_LSUP_L +1 %, permanent): real quantities +1.00 %, gaps/rates/real wage 0
+%   LR2  eps_part_bar (AU_NSUP_L + AU_LSUP_L), eps_hours_bar (AU_LSUP_L alone -- AU_LSUP_L = AU_NSUP_L + trend hours per head,
+%        build_dbase.m:717, so trend hours ARE carried), eps_ustar A (AU_UBAR -1 pp), eps_eff_bar (AU_EFF_L +1 %)
+%   LR3  every temporary arm of the class set: every real LEVEL and STOCK RATIO back to baseline
+%   LR4  a PERMANENT inflation-target shift (+1 pp annualised): real levels, u, real wage, RER, real rate unchanged; pi and i +1 pp
+%
+% ⛔ N0 FIXES NOTHING. It measures; a FAIL here is the baseline every later row is scored against.
+%
+% ⚖ THREE MEASUREMENT CONVENTIONS, each stated because each is a choice (register entry of the charter ruling):
+%   (1) PRICE LEVELS under LR3 are REPORTED, not walled. Every inflation-targeting member of the class (ECB-MC, ECB-BASE,
+%       FR-BDF, MARTIN) exhibits base drift in the price LEVEL after a temporary nominal shock; the charter's LR1 row already
+%       treats price levels as a design output. Real levels and stock ratios are walled.
+%   (2) LR4's permanent target shift is a PERMANENT residual on AU_PIBAR's own law, sized (1-lambda)(1-omega)*0.25 so the
+%       law's fixed point moves by exactly 0.25 %/q = 1 pp annualised (lambda, omega READ from the compiled M_.params). The twin
+%       carries no separate target-level parameter an exogenous path can move; this is the exact equivalent of au_pi_ss + 0.25
+%       inside that one equation.
+%   (3) Temporary arm SIZES are the class table's own normalised impulses, PARSED from class_table_report.txt (never typed);
+%       eps_tp / eps_pQ_nm use the pin-file parse class_table_probe.m uses. LR3's tolerance is relative to each object's own
+%       peak, so size is not load-bearing for the verdict.
+%
+% UNITS: '%' = 100*log-difference; 'pp' = percentage points of a percent-class object (fraction-class gaps *100, visible
+% below); 'pp_ann' = annualised pp (4 * a %/q difference). Stock proxies: cumulated flow balances (AU_B_ROW, AU_B_G are
+% FRACTION-of-GDP flows, *100 visible) -- the twin has no NFA or debt STOCK object (ledger row 8.1); the proxy is labelled.
+%
+% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ and probes/ on the path. MATLAB may segfault at teardown after
+% PF runs (§1.-66) -- judge by the report token (last line: "LR NEUTRALITY PROBE: ...").
+
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'lr_probe: CWD must be dd_twin/model');
+root = fileparts(pwd); repo = fileparts(root);
+addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
+report  = fullfile(root, 'probes', 'lr_neutrality_report.txt');
+ctabf   = fullfile(root, 'probes', 'class_table_report.txt');
+pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
+
+global M_ options_
+T = 400; H = T/2;
+ABSF = 0.01;              % LR3 absolute floor: 1e-4 in log/fraction units = 0.01 in % / pp units
+t0 = tic;
+
+fid  = fopen(report, 'w');
+frep = @(varargin) fprintf(fid, varargin{:});
+frep('dd-form LR NEUTRALITY PROBE -- Phase N0 (research/model_build/programmes/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.\n');
+[~, sha] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
+frep('run stamp: %s | consumption_joint.mod %s | T=%d, half-horizon %d\n', ...
+     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha(1:min(12,end))), T, H);
+frep('row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T | verdict\n');
+frep('verdict: PASS/FAIL on the dev@T (terminal); HDEP appended when dev@T/2 is outside tol of required (horizon dependence);\n');
+frep('REPORT = a design output, not a wall; ABSENT = the object is not in that regime''s compiled model or the arm did not solve.\n\n');
+
+% ============================================================================ ARM TABLE
+ctab = fileread(ctabf);
+CLS = shock_defs('class');
+imp_of = @(cert, arm) parse_imp(ctab, cert, arm);
+pintxt = fileread(pinfile);
+tpq = regexp(pintxt, '--\s*([0-9.]+)pp cost-push eps_pQ_nm', 'tokens', 'once');       assert(~isempty(tpq), 'lr_probe: pQ size');
+ttp = regexp(pintxt, '100bp term-prem eps_tp: i_10y\s+peak\s*\+([0-9.]+) %/q @Q1', 'tokens', 'once'); assert(~isempty(ttp), 'lr_probe: tp size');
+
+A = struct('id', {}, 'wall', {}, 'exo', {}, 'kind', {}, 'size', {}, 'decay', {}, 'note', {});
+addA = @(A, id, wall, exo, kind, sz, dec, note) [A, struct('id', id, 'wall', wall, 'exo', {exo}, 'kind', kind, 'size', sz, 'decay', dec, 'note', note)];
+A = addA(A, 'eps_pop_bar_B', 'LR1', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L'}, 'level', 0.01, NaN, 'population +1 %: heads, trend heads, trend hours together');
+A = addA(A, 'eps_part_bar',  'LR2', {'AU_NSUP_L','AU_LSUP_L'},            'level', 0.01, NaN, 'participation +1 %: AU_POP_L untouched');
+A = addA(A, 'eps_hours_bar', 'LR2', {'AU_LSUP_L'},                         'level', 0.01, NaN, 'trend hours per head +1 %: AU_LSUP_L = AU_NSUP_L + trend hours (build_dbase.m:717)');
+A = addA(A, 'eps_ustar_A',   'LR2', {'AU_UBAR'},                           'level', -1,   NaN, 'NAIRU -1 pp, permanent');
+A = addA(A, 'eps_eff_bar',   'LR2', {'AU_EFF_L'},                          'level', 0.01, NaN, 'labour-augmenting efficiency +1 %');
+tmp = {'eps_c','';'eps_i','';'eps_g','';'eps_s','';'eps_pibar_au','';'eps_ustar','B';'eps_tp','';'eps_pQ_nm',''};
+for k = 1:size(tmp,1)
+    ix = find(strcmp({CLS.cert}, tmp{k,1}) & strcmp({CLS.arm}, tmp{k,2}), 1);
+    assert(~isempty(ix), 'lr_probe: %s%s not in shock_defs(''class'')', tmp{k,1}, tmp{k,2});
+    sh = CLS(ix);
+    switch sh.cert
+      case 'eps_tp',    sz = str2double(ttp{1});
+      case 'eps_pQ_nm', sz = str2double(tpq{1}) / 100;     % the class table's own /100 bridge (pp -> fraction)
+      otherwise,        sz = imp_of(sh.cert, sh.arm);
+    end
+    A = addA(A, [sh.cert ternary(isempty(sh.arm), '', ['_' sh.arm])], 'LR3', sh.exo, sh.kind, sz, sh.decay, sh.label);
+end
+% ⚠ DIAGNOSTIC MODE (scratch only; the battery never sets it): LR_DIAG=1 adds decomposition arms that are NOT walls of the
+% charter, and LR_REGIMES (e.g. 'R0') restricts the regimes solved. A report written in either mode carries no completion token
+% the scoreboard accepts ("LR NEUTRALITY PROBE (DIAGNOSTIC)"), so it can never be scored as D0.
+DIAG = strcmp(getenv('LR_DIAG'), '1');
+REGSEL = strsplit(getenv('LR_REGIMES'), ','); if isempty(REGSEL{1}), REGSEL = {'R0','MCE','HY'}; end
+A = addA(A, 'eps_pibar_perm', 'LR4', {'res_AU_PIBAR'}, 'level', NaN, NaN, 'inflation target +1 pp annualised, PERMANENT (size set from compiled lambda/omega)');
+if DIAG
+    A = addA(A, 'diag_pop_wdr', 'LR1', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L','AU_WDR_L'}, 'level', 0.01, NaN, ...
+             'DIAGNOSTIC: population +1 % AND world demand +1 % (export target +au_x_wdr_eff %) -- isolates the export leg');
+    A = addA(A, 'diag_pop_xo', 'LR1', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L','res_AU_X_O'}, 'level', 0.01, NaN, ...
+             'DIAGNOSTIC: population +1 % AND the export TARGET +1 % (res_AU_X_O level) -- option (a) without touching the baseline');
+end
+nA = numel(A);
+
+% ============================================================================ R0 (backward VAR)
+dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
+lam = M_.params(strcmp(M_.param_names, 'au_lambda_pibar')); omg = M_.params(strcmp(M_.param_names, 'au_omega_pibar'));
+assert(isscalar(lam) && isscalar(omg), 'lr_probe: au_lambda_pibar / au_omega_pibar not in the compiled model');
+A(strcmp({A.id}, 'eps_pibar_perm')).size = (1-lam)*(1-omg)*0.25;
+frep('ARMS (%d):\n', nA);
+for k = 1:nA
+    frep('  LRARMDEF | %-15s | %s | kind=%-5s | size=%.8g | exo={%s} | %s\n', A(k).id, A(k).wall, A(k).kind, A(k).size, strjoin(A(k).exo, ','), A(k).note);
+end
+frep('  (LR4 size = (1-%.4g)*(1-%.4g)*0.25, read from the compiled model)\n\n', lam, omg);
+
+VARS = {'AU_YER','AU_YSTAR_L','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_M','AU_X','AU_G','AU_IG', ...
+        'AU_Q_NMK_L','AU_QN_G_L','AU_U_GAP','AU_U','AU_LFP_GAP','AU_H_GAP','AU_Y_GAP','AU_YHAT_NM_DEM','AU_PQ','AU_PQ_NM', ...
+        'AU_PI_AU','AU_I_AU','AU_I10Y_GAP','AU_W','AU_RW_L','AU_S_GAP','AU_S_BAR','AU_B_ROW','AU_B_G','AU_GOV_DEBT_RES', ...
+        'AU_NFA_BAR','AU_UBAR_EFF','AU_PIBAR'};
+
+[initB, innov0B, exonB, lastB] = twin_baseline(T);
+rs = (lastB+1):(lastB+T);
+sim0 = simul_backward_model(initB, T, innov0B);
+P0.R0 = paths_ds(sim0, VARS, rs);
+PATH.R0 = cell(nA,1); WHY.R0 = cell(nA,1);
+for k = 1:nA
+    X1 = innov0B.data;
+    for e = 1:numel(A(k).exo)
+        ii = find(strcmp(exonB, A(k).exo{e}), 1);
+        if isempty(ii), WHY.R0{k} = sprintf('exogenous %s not in the backward model', A(k).exo{e}); break, end
+        X1(:, ii) = X1(:, ii) + A(k).size * shape_of(A(k), T);
+    end
+    if ~isempty(WHY.R0{k}), continue, end
+    try
+        s1 = simul_backward_model(initB, T, dseries(X1, lastB+1, exonB));
+        PATH.R0{k} = paths_ds(s1, VARS, rs);
+        if ~all(isfinite(PATH.R0{k}.AU_YER)), WHY.R0{k} = 'non-finite GDP path'; PATH.R0{k} = []; end
+    catch err
+        WHY.R0{k} = ['simul_backward_model threw: ' err.message];
+    end
+end
+frep('R0 solved (%.0f s)\n', toc(t0));
+
+% ============================================================================ MCE (full model-consistent)
+okM = false; PATH.MCE = cell(nA,1); WHY.MCE = repmat({'regime not selected (LR_REGIMES)'}, nA, 1); ROUTE.MCE = cell(nA,1);
+if any(strcmp(REGSEL, 'MCE'))
+S0 = pf_exhibit_setup(T/2);                 % PESTAR derived at 2*(T/2) = T and held fixed; a.Xall carries T rows
+b0 = S0.fullb; b0.guess = S0.oo2T0.endo_simul;
+[oo0, d0] = pf_solve_twin(T, S0.a, b0);
+okM = d0.ok && d0.relres < 1e-10;
+frep('MCE NO-SHOCK REFERENCE at T=%d: ok %d relres %.3e (seed: pf_exhibit_setup''s 2T fixed-point solve) : %s\n', T, d0.ok, d0.relres, string(okM));
+PATH.MCE = cell(nA,1); WHY.MCE = cell(nA,1); ROUTE.MCE = cell(nA,1);
+if okM
+    P0.MCE = paths_oo(oo0, VARS, S0.a.mlP, T);
+    for k = 1:nA
+        a_arm = S0.a;
+        a_arm.ishk = find(ismember(S0.xnames, A(k).exo));
+        if numel(a_arm.ishk) ~= numel(A(k).exo) || ~all(S0.a.x2p(a_arm.ishk) > 0)
+            WHY.MCE{k} = 'an exogenous of the arm is not mapped into the MCE model'; continue
+        end
+        a_arm.shock = A(k).size; a_arm.shape = shape_of(A(k), T);
+        b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul;
+        [oo1, d1] = pf_solve_twin(T, a_arm, b1);
+        ROUTE.MCE{k} = 'pf_solve_twin';
+        if ~(d1.ok && isfinite(d1.relres) && d1.relres < 1e-10)
+            b2 = b1; b2.pereq = 0;
+            [oo1, d1b] = pf_solve_pereq(T, a_arm, b2);
+            if any(strcmp(d1b.pereq_mode, {'CONVERGED','STALLED'})) && isfinite(d1b.relres) && d1b.relres < 1e-10
+                ROUTE.MCE{k} = sprintf('FALLBACK-PEREQ (primary ok=%d relres %.2e)', d1.ok, d1.relres); d1 = d1b;
+            else
+                WHY.MCE{k} = sprintf('REFUSED: primary ok=%d relres %.2e; pereq %s relres %.2e', d1.ok, d1.relres, d1b.pereq_mode, d1b.relres);
+                continue
+            end
+        end
+        PATH.MCE{k} = paths_oo(oo1, VARS, S0.a.mlP, T);
+        ROUTE.MCE{k} = sprintf('%s relres %.2e', ROUTE.MCE{k}, d1.relres);
+    end
+else
+    [WHY.MCE{:}] = deal('MCE no-shock reference did not converge');
+end
+end
+frep('MCE solved (%.0f s)\n', toc(t0));
+
+% ============================================================================ HY (hybrid)
+PATH.HY = cell(nA,1); WHY.HY = repmat({'regime not selected (LR_REGIMES)'}, nA, 1); ROUTE.HY = cell(nA,1);
+if any(strcmp(REGSEL, 'HY'))
+dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
+options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
+[initH, innov0H, exonH, lastH] = twin_baseline(T);
+enames = M_.endo_names; xnamesB = M_.exo_names;
+ishkH = find(strcmp(exonH, 'res_AU_I_GAP'));
+BinitH = zeros(numel(enames), M_.maximum_lag);
+for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-M_.maximum_lag+1:lastH).data; end
+XallH = zeros(T, numel(xnamesB));
+for j = 1:numel(xnamesB), XallH(:,j) = innov0H{xnamesB{j}}.data; end
+bHyb = build_joint_mce(struct('mode', 'hybrid', 'fin', true));
+frep('HY MODEL BUILT HERE: mode=%s fin.on=%d\n', bHyb.mode, bHyb.fin.on);
+dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
+options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
+a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
+opt = struct('tolmode', 'relative', 'auxinit', true);
+[oo0h, d0h] = pf_solve_ramp(T, a0h, opt);
+okH = ~isfield(d0h, 'rampfail') && d0h.ok && d0h.relres < 1e-10;
+frep('HY NO-SHOCK REFERENCE at T=%d: ok %d relres %.3e : %s\n', T, d0h.ok, d0h.relres, string(okH));
+PATH.HY = cell(nA,1); WHY.HY = cell(nA,1); ROUTE.HY = cell(nA,1);
+if okH
+    P0.HY = paths_oo(oo0h, VARS, a0h.mlP, T);
+    for k = 1:nA
+        a_arm = a0h;
+        a_arm.ishk = find(ismember(xnamesB, A(k).exo));
+        if numel(a_arm.ishk) ~= numel(A(k).exo) || ~all(a0h.x2p(a_arm.ishk) > 0)
+            WHY.HY{k} = 'an exogenous of the arm is not mapped into the HY model'; continue
+        end
+        a_arm.shock = A(k).size; a_arm.shape = shape_of(A(k), T);
+        % seeded per-equation solve first (row 5.6i cell R2: the converged no-shock path is a sound seed); the ramp is the fallback
+        b1 = opt; b1.shock = true; b1.guess = oo0h.endo_simul; b1.pereq = 0;
+        [oo1, d1] = pf_solve_pereq(T, a_arm, b1);
+        ROUTE.HY{k} = 'pf_solve_pereq(seeded)';
+        if ~(any(strcmp(d1.pereq_mode, {'CONVERGED','STALLED'})) && isfinite(d1.relres) && d1.relres < 1e-10)
+            b2 = opt; b2.shock = true;
+            [oo1, d1b] = pf_solve_ramp(T, a_arm, b2);
+            if ~isfield(d1b, 'rampfail') && d1b.ok && isfinite(d1b.relres) && d1b.relres < 1e-10
+                ROUTE.HY{k} = sprintf('FALLBACK-RAMP (seeded pereq %s relres %.2e)', d1.pereq_mode, d1.relres); d1 = d1b;
+            else
+                WHY.HY{k} = sprintf('REFUSED: seeded pereq %s relres %.2e; ramp relres %.2e', d1.pereq_mode, d1.relres, d1b.relres);
+                continue
+            end
+        end
+        PATH.HY{k} = paths_oo(oo1, VARS, a0h.mlP, T);
+        ROUTE.HY{k} = sprintf('%s relres %.2e', ROUTE.HY{k}, d1.relres);
+    end
+else
+    [WHY.HY{:}] = deal('HY no-shock reference did not converge');
+end
+end
+frep('HY solved (%.0f s)\n\n', toc(t0));
+
+% ============================================================================ SCORING
+REG = {'R0','MCE','HY'};
+npass = 0; nfail = 0; nabs = 0; nrep = 0; FAILS = {};
+for k = 1:nA
+    frep('================================================================================\n');
+    frep('%s  %s  (%s)\n', A(k).wall, A(k).id, A(k).note);
+    for r = 1:3
+        rg = REG{r};
+        if isempty(PATH.(rg){k})
+            frep('  LRARM | %s | %s | ABSENT | %s\n', A(k).id, rg, WHY.(rg){k});
+            nabs = nabs + 1;
+            continue
+        end
+        route = ''; if isfield(ROUTE, rg) && ~isempty(ROUTE.(rg){k}), route = ROUTE.(rg){k}; end
+        frep('  LRARM | %s | %s | SOLVED | %s\n', A(k).id, rg, ternary(isempty(route), 'simul_backward_model', route));
+        W = walls_for(A(k));
+        for w = 1:size(W,1)
+            key = W{w,1}; req = W{w,2}; tol = W{w,3}; cls = W{w,4};
+            [x, unit, okobj] = lr_obj(key, PATH.(rg){k}, P0.(rg));
+            if ~okobj
+                frep('  LRROW | %s | %s | %s | %-22s | %-6s | %8s | %6s | %9s | %9s | ABSENT\n', A(k).wall, A(k).id, rg, key, unit, '-', '-', '-', '-');
+                continue
+            end
+            if isa(req, 'function_handle'), rq = req(P0.(rg)); rT = rq(T); rH = rq(H); else, rT = req; rH = req; end
+            if strcmp(cls, 'lr3')
+                tolT = max(1e-3 * max(abs(x)), ABSF); tolstr = sprintf('%.6f', tolT);
+            else
+                tolT = tol; tolstr = sprintf('%.6f', tol);
+            end
+            if strcmp(cls, 'report')
+                v = 'REPORT'; nrep = nrep + 1;
+            else
+                okT = abs(x(T) - rT) <= tolT + 1e-12;
+                v = ternary(okT, 'PASS', 'FAIL');
+                if abs(x(H) - rH) > tolT + 1e-12, v = [v ' HDEP']; end
+                if okT, npass = npass + 1; else, nfail = nfail + 1; FAILS{end+1} = sprintf('%s/%s/%s', A(k).id, rg, key); end %#ok<AGROW>
+            end
+            frep('  LRROW | %s | %s | %s | %-22s | %-6s | %+10.6f | %8s | %+11.6f | %+11.6f | %s\n', ...
+                 A(k).wall, A(k).id, rg, key, unit, rT, tolstr, x(H), x(T), v);
+        end
+    end
+end
+frep('\n================================================================================\n');
+frep('SUMMARY: %d wall rows PASS, %d FAIL, %d REPORT, %d arm-regime ABSENT (elapsed %.0f s)\n', npass, nfail, nrep, nabs, toc(t0));
+for r = 1:3
+    for wl = {'LR1','LR2','LR3','LR4'}
+        n = sum(startsWith(FAILS, strcat({A(strcmp({A.wall}, wl{1})).id}, ['/' REG{r} '/'])));
+        frep('  %s %-3s failing rows: %d\n', wl{1}, REG{r}, n);
+    end
+end
+frep('\n%s: %s -- %d PASS, %d FAIL, %d ABSENT arm-regimes over %d arms x 3 regimes\n', ...
+     ternary(DIAG || numel(REGSEL) < 3, 'LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE)', 'LR NEUTRALITY PROBE'), ...
+     ternary(nfail == 0 && nabs == 0, 'ALL WALLS PASS', 'WALLS OPEN'), npass, nfail, nabs, nA);
+fclose(fid);
+fprintf('lr_probe: done in %.0f s -- %d PASS %d FAIL %d ABSENT\n', toc(t0), npass, nfail, nabs);
+
+% ============================================================================ LOCAL FUNCTIONS
+function v = parse_imp(ctab, cert, arm)
+if isempty(arm), pat = ['^ARM ' cert '\s+kind=\S+\s+exo=\{[^}]*\}\s+impulse=(\S+)'];
+else,            pat = ['^ARM ' cert '\s+' arm '\s+kind=\S+\s+exo=\{[^}]*\}\s+impulse=(\S+)']; end
+t = regexp(ctab, pat, 'tokens', 'once', 'lineanchors');
+assert(~isempty(t), 'lr_probe: no ARM line for %s%s in class_table_report.txt -- run the class table first', cert, arm);
+v = str2double(t{1});
+end
+
+function s = shape_of(a, T)
+switch a.kind
+  case 'res',   s = [1; zeros(T-1,1)];
+  case 'level', s = ones(T,1);
+  case 'decay', s = a.decay .^ (0:T-1)';
+  otherwise,    error('lr_probe: unknown kind %s', a.kind);
+end
+end
+
+function P = paths_ds(ds, V, rs)
+P = struct();
+for i = 1:numel(V)
+    if any(strcmp(ds.name, V{i})), P.(V{i}) = ds{V{i}}(rs).data; end
+end
+end
+
+function P = paths_oo(oo, V, mlP, T)
+global M_
+P = struct();
+for i = 1:numel(V)
+    ix = find(strcmp(M_.endo_names, V{i}), 1);
+    if ~isempty(ix), P.(V{i}) = oo.endo_simul(ix, mlP+(1:T)).'; end
+end
+end
+
+function [x, unit, ok] = lr_obj(key, P1, P0)
+% every object's deviation path, in its stated unit; the unit bridges are VISIBLE here (*100, *4)
+x = []; ok = true;
+has = @(varargin) all(cellfun(@(v) isfield(P1, v) && isfield(P0, v), varargin));
+dl  = @(v) 100*(log(P1.(v)) - log(P0.(v)));          % level variable -> %
+dv  = @(v) P1.(v) - P0.(v);                          % already in its own unit
+switch key
+  case {'AU_YER','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IH','AU_M','AU_X','AU_G','AU_IG','AU_PQ','AU_PQ_NM','AU_W'}
+    unit = '%';  ok = has(key); if ok, x = dl(key); end
+  case 'AU_IB'
+    unit = '%';  ok = has('AU_IB_M','AU_IB_NM');
+    if ok, x = 100*(log(P1.AU_IB_M + P1.AU_IB_NM) - log(P0.AU_IB_M + P0.AU_IB_NM)); end
+  case {'AU_YSTAR_L','AU_Q_NMK_L','AU_QN_G_L'}                                     % log levels, FRACTION -> % (*100)
+    unit = '%';  ok = has(key); if ok, x = 100*dv(key); end
+  case 'real_wage'                                                                % 100*dlog(W/PQ_NM)
+    unit = '%';  ok = has('AU_W','AU_PQ_NM'); if ok, x = dl('AU_W') - dl('AU_PQ_NM'); end
+  case 'AU_RW_L'
+    unit = '%';  ok = has(key); if ok, x = 100*dv(key); end
+  case 'K_over_YSTAR'
+    unit = '%';  ok = has('AU_K','AU_YSTAR_L'); if ok, x = dl('AU_K') - 100*dv('AU_YSTAR_L'); end
+  case {'AU_U_GAP','AU_U'}                                                         % percent class already
+    unit = 'pp'; ok = has(key); if ok, x = dv(key); end
+  case {'AU_LFP_GAP','AU_H_GAP','AU_Y_GAP','AU_YHAT_NM_DEM'}                        % FRACTION class -> pp (*100)
+    unit = 'pp'; ok = has(key); if ok, x = 100*dv(key); end
+  case {'AU_PI_AU','AU_I_AU','AU_I10Y_GAP','AU_PIBAR'}                                        % %/q -> annualised pp (*4)
+    unit = 'pp_ann'; ok = has(key); if ok, x = 4*dv(key); end
+  case 'cpi_infl'                                                                 % 400*d dlog(PQ)
+    unit = 'pp_ann'; ok = has('AU_PQ'); if ok, z = dl('AU_PQ'); x = 4*[z(1); diff(z)]; end
+  case 'va_defl_infl'
+    unit = 'pp_ann'; ok = has('AU_PQ_NM'); if ok, z = dl('AU_PQ_NM'); x = 4*[z(1); diff(z)]; end
+  case 'real_policy_rate'
+    unit = 'pp_ann'; ok = has('AU_I_AU','AU_PI_AU'); if ok, x = 4*(dv('AU_I_AU') - dv('AU_PI_AU')); end
+  case 'RER'                                                                      % percent class (shock_legs.m's own object)
+    unit = '%';  ok = has('AU_S_GAP','AU_S_BAR'); if ok, x = dv('AU_S_GAP') + dv('AU_S_BAR'); end
+  case 'cum_B_ROW'                                                                % FRACTION-of-GDP flow, cumulated, *100
+    unit = '%GDPq'; ok = has('AU_B_ROW'); if ok, x = 100*cumsum(dv('AU_B_ROW')); end
+  case 'cum_B_G'
+    unit = '%GDPq'; ok = has('AU_B_G'); if ok, x = 100*cumsum(dv('AU_B_G')); end
+  case {'AU_GOV_DEBT_RES','AU_NFA_BAR'}
+    unit = 'raw'; ok = has(key); if ok, x = dv(key); end
+  otherwise
+    error('lr_probe: unknown object %s', key);
+end
+end
+
+function W = walls_for(a)
+% {object, required (number or @(P0) path), tol, class}; class: 'wall' | 'lr3' (peak-relative tol) | 'report'
+% ⚖ TOLERANCES — PRINCIPAL RULING R67 (register §1.-453, 2026-09-16): "±0.05, production's bar" (check_bk's |GDP/trend labour - 1|
+%   <= 0.05). Applied to quantity and real-wage rows (TOLQ, %) and, by §1.-453's stated extension, to gap and annualised-rate rows
+%   (TOLG, pp) -- production's own population response parks u-gap +0.03 pp. LR3's peak-relative tolerance is unchanged.
+%   [superseded] §1.-452 item 1's provisional ±0.02 / ±0.01.
+TOLQ = 0.05; TOLG = 0.05;
+% ⚠ AU_QN_G_L is NOT a value-added level: it integrates share-weighted govt spending growth (a GDP CONTRIBUTION, ~0.12 per 1 %),
+%   so it is REPORTED, never walled at +1 (smoke finding, 2026-09-16).
+Q  = {'AU_YSTAR_L','AU_YER','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB','AU_IH','AU_M','AU_G','AU_IG','AU_Q_NMK_L'};
+G  = {'AU_U_GAP','AU_U','AU_LFP_GAP','AU_H_GAP','AU_Y_GAP','AU_YHAT_NM_DEM'};
+R  = {'AU_PI_AU','cpi_infl','va_defl_infl','AU_I_AU','AU_I10Y_GAP'};
+RPT = {'AU_QN_G_L','RER','AU_PQ','AU_X','AU_W','cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES','AU_NFA_BAR','K_over_YSTAR'};
+W = {};
+add = @(W, keys, req, tol, cls) [W; [keys(:), repmat({req}, numel(keys), 1), repmat({tol}, numel(keys), 1), repmat({cls}, numel(keys), 1)]];
+switch a.id
+  case {'eps_pop_bar_B','eps_part_bar','eps_hours_bar','eps_eff_bar','eps_ustar_A'}
+    if strcmp(a.id, 'eps_ustar_A')
+        one = @(P0) 100*(log(1 - (P0.AU_UBAR_EFF - 1)/100) - log(1 - P0.AU_UBAR_EFF/100));   % +1/(1-u) %, u = the BASELINE NAIRU path
+    else
+        one = 1.00;
+    end
+    W = add(W, setdiff(Q, {'AU_N'}, 'stable'), one, TOLQ, 'wall');
+    if any(strcmp(a.id, {'eps_hours_bar','eps_eff_bar'})), W = add(W, {'AU_N'}, 0, TOLQ, 'wall');
+    else,                                                  W = add(W, {'AU_N'}, one, TOLQ, 'wall'); end
+    if strcmp(a.id, 'eps_ustar_A')
+        W = add(W, {'AU_U'}, -1, TOLG, 'wall'); W = add(W, setdiff(G, {'AU_U'}, 'stable'), 0, TOLG, 'wall');
+    else
+        W = add(W, G, 0, TOLG, 'wall');
+    end
+    W = add(W, R, 0, TOLG, 'wall');
+    switch a.id
+      case 'eps_eff_bar',   W = add(W, {'real_wage'}, 1.00, TOLQ, 'wall'); W = add(W, {'AU_RW_L'}, 0, TOLQ, 'wall');
+      case 'eps_hours_bar', W = add(W, {'real_wage'}, 1.00, TOLQ, 'report'); W = add(W, {'AU_RW_L'}, 0, TOLQ, 'wall');
+      otherwise,            W = add(W, {'real_wage','AU_RW_L'}, 0, TOLQ, 'wall');
+    end
+    W = add(W, RPT, NaN, NaN, 'report');
+  case 'eps_pibar_perm'
+    W = add(W, [Q, {'real_wage','AU_RW_L','RER'}], 0, TOLQ, 'wall');
+    W = add(W, {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YHAT_NM_DEM','real_policy_rate'}, 0, TOLG, 'wall');
+    W = add(W, {'AU_PI_AU','cpi_infl','AU_I_AU'}, 1.00, TOLG, 'wall');
+    W = add(W, {'AU_PIBAR','AU_PQ','AU_W','AU_I10Y_GAP','AU_QN_G_L','cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES'}, NaN, NaN, 'report');
+  otherwise   % LR3: every temporary arm
+    W = add(W, [Q, {'real_wage','AU_RW_L','RER','AU_X','K_over_YSTAR'}], 0, NaN, 'lr3');
+    W = add(W, {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YHAT_NM_DEM'}, 0, NaN, 'lr3');
+    W = add(W, {'cum_B_ROW','cum_B_G','AU_GOV_DEBT_RES','AU_NFA_BAR'}, 0, NaN, 'lr3');
+    W = add(W, {'AU_PIBAR','AU_PQ','AU_PQ_NM','AU_W','AU_PI_AU','AU_I_AU','AU_QN_G_L'}, NaN, NaN, 'report');
+end
+end
+
+function s = ternary(c, a, b)
+if c, s = a; else, s = b; end
+end

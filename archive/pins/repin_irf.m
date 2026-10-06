@@ -34,7 +34,7 @@
 % 2026-08-18 (P9/A8, register 1.-58): three coverage extensions from the ECB/FR-BDF comparison.
 %   (a) LEVEL rows (ln_C, ln_IB, cumulated ln_X/ln_M) beside the dln_* rows in the conditional-
 %       shock section -- every ECB reference figure plots LEVELS, and comparing dln_* to them is
-%       the category error documented in research/ecb_shock_comparison_2026-08-18/ §0.
+%       the category error documented in research/comparators/ecb_shock_comparison_2026-08-18/ §0.
 %   (b) eps_wdr as the world-demand pin (permanent +1% LEVEL, the ECB-BASE Fig D.8 comparable).
 %       eps_q_us stays, labelled as what it is: a transitory US output GAP, not a Fig D.8 peer.
 %   (c) the conditional shocks are emitted for REGIME=1/2 as well, so the regime question can be
@@ -143,7 +143,7 @@ pp('\n== REGIME=0 other conditional shocks ==   [%s vintage; supersedes the pape
 frac={'yhat_au','ln_Q','s_gap','dln_ib','dln_c','dln_x','dln_m','ln_N'};   % x100
 % P9/A8 (2026-08-18, register 1.-58): LEVEL rows alongside the dln_* growth rows -- every ECB
 % reference figure plots LEVEL deviations, so the dln_* rows cannot be compared to any of them
-% (the category error is documented in research/ecb_shock_comparison_2026-08-18/ §0). ln_X/ln_M
+% (the category error is documented in research/comparators/ecb_shock_comparison_2026-08-18/ §0). ln_X/ln_M
 % are cumulated from dln_x/dln_m (first-order exact); ln_C/ln_IB are direct states.
 lvls={'ln_C','ln_IB'};                                                     % x100, direct
 pcte={'pi_au','pi_c','piQ','i_10y','i_au'};                                % as-is
@@ -348,7 +348,7 @@ regnames = {'VAR','MCE','HYBRID'};
 % models DISAGREE on the sign of the VAR->Hybrid step (ECB-(RE)BASE -24%, FR-BDF +89%), and
 % AUSPAC now sits on ECB's side (-22%). The demotion of the depth ranking to informational is
 % UNAFFECTED -- if anything the disagreement strengthens it -- but the FR-BDF citation must not
-% be used to license any particular ordering. Evidence: research/ecb_alignment_2026-08-18/.
+% be used to license any particular ordering. Evidence: research/model_build/dd_twin_port/ecb_alignment_2026-08-18/.
 %
 % THE RULED PROPERTY IS NOW THE INVARIANT THAT ACTUALLY CARRIES THE MECHANISM, and it is what
 % §1.-48 was really defending. In EVERY regime:
@@ -396,7 +396,7 @@ function t = sgn_guard(x)
     if x < 0
         t = 'SIGN OK: s_gap<0 = AUD appreciates on impact';
     else
-        t = '*** WRONG SIGN: s_gap>0 = AUD DEPRECIATES on a commodity boom -- see M6 (research/m6_2026-07-26/) before citing ***';
+        t = '*** WRONG SIGN: s_gap>0 = AUD DEPRECIATES on a commodity boom -- see M6 (research/blocks/trade_fx/m6_2026-07-26/) before citing ***';
     end
 end
 

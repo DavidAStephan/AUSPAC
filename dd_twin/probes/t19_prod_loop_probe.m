@@ -1,5 +1,5 @@
 % t19_prod_loop_probe -- THE HOUSING -> PRODUCTIVITY -> WAGE -> PRICE LOOP (ladder row 2.7, T19)
-% research/ecb_ladder_2026-09-02/STAGE_SPEC_2_7.md, AMENDED by SPEC ADDENDUM A1 (same file,
+% research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_2_7.md, AMENDED by SPEC ADDENDUM A1 (same file,
 % lines 135-173) after run 2 (2026-09-04 08:39:18) returned token FAIL on C1,C2,C4,C5,C7,P7,C8.
 % A1.1 diagnosed each: C1/C4 walled a Dynare AUX-variable identity mismatch, not a modelling
 % defect; C2 never implemented the battery's own phase-unbound (PHQ) rule; C5 was a ratio wall
@@ -88,7 +88,7 @@ ship_endo_names = M_.endo_names;
 
 root   = fileparts(pwd);                 % dd_twin/
 repo   = fileparts(root);                % AUSPAC/
-csvdir = fullfile(repo,'research','standard_shocks_2026-08-19','csv');
+csvdir = fullfile(repo,'research','comparators/standard_shocks_2026-08-19','csv');
 report = fullfile(root, 'probes', 't19_prod_loop_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-twin T19 PROBE -- housing -> productivity -> wage -> price loop (ladder row 2.7)\n');
@@ -185,7 +185,7 @@ frep('  final raw innovation %.6f -> peak dwelling_investment_pct %+.6f%% @Q%d (
 % itself generates (consumption_joint_t19ia.mod / _t19ib.mod).
 if ~exist('T19_IDENTITY_TEST', 'var'), T19_IDENTITY_TEST = false; end
 % T19_IDENTITY_ARMS (this session): a workspace switch so a run can skip an already-archived arm
-% (I-A is measured, RUN1 report archived at research/ecb_ladder_2026-09-02/t19_identity_test_report_RUN1.txt)
+% (I-A is measured, RUN1 report archived at research/model_build/dd_twin_port/ecb_ladder_2026-09-02/t19_identity_test_report_RUN1.txt)
 % without touching the other two. Default runs all three, matching the original design.
 if ~exist('T19_IDENTITY_ARMS', 'var'), T19_IDENTITY_ARMS = {'I-A','I-B','I-C'}; end
 if T19_IDENTITY_TEST

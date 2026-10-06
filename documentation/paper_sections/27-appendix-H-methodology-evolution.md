@@ -559,7 +559,7 @@ prototype are illustrative, not estimated.
 
 ### H.17 The forward-regime label transposition and the 2026-07-12 IRF re-pin
 
-A full-model evaluation (2026-07-12; `research/AUSPAC_MODEL_EVALUATION_2026-07-12.md`) found that
+A full-model evaluation (2026-07-12; `research/audits_reviews/AUSPAC_MODEL_EVALUATION_2026-07-12.md`) found that
 `repin_irf.m`'s forward-regime section had its two label strings transposed (`nm{reg+1}` indexed a
 cell whose HYBRID and full-MCE entries were swapped), so every pin and paper draft descended from it
 carried the HYBRID numbers under the full-MCE header and vice versa — while the *gate* reports

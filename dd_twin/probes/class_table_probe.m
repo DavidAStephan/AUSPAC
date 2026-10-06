@@ -1,4 +1,4 @@
-% class_table_probe -- ROW 9 (ledger 5.2, research/lean/ROW_5.2.md), tag L48P, PROBE-ONLY:
+% class_table_probe -- ROW 9 (ledger 5.2, research/model_build/dd_twin_port/lean/ROW_5.2.md), tag L48P, PROBE-ONLY:
 % no `.mod` edit, no battery owed (the 4c-H1/L36P precedent), NO WALL/PIN/RATCHET added.
 %
 % WHAT THIS IS: the D-style class table across all THREE regimes (R0/PF/HY), legs down,
@@ -68,7 +68,7 @@ assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'class_table_probe: CWD m
 root = fileparts(pwd);                                     % dd_twin/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
-csvdir   = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir   = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 pinfile  = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report   = fullfile(root, 'probes', 'class_table_report.txt');
 regfile  = fullfile(repo, 'research', 'open project issues.md');

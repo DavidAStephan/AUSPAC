@@ -29,7 +29,7 @@ the adding-up hold BY CONSTRUCTION instead: au_pac.mod:1610 derives
 
 as an adding-up RESIDUAL, over five sector weights that sum to exactly 1.0000. The twin must be
 fixed the same way -- by ALIGNMENT. A non-zero au_theta_dem would MASK the defect while adding a
-feedback production does not have. See research/theta_dem_lock_2026-08-31/.
+feedback production does not have. See research/model_build/dd_twin_port/theta_dem_lock_2026-08-31/.
 
 WHAT IT CHECKS, per entry in the LOCK list below
   S1 LIVE VALUE      the twin's live value -- read from simulation/estimation/<block>/

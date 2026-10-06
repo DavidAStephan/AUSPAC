@@ -1,7 +1,7 @@
 % perm_closure_probe — ON A PERMANENT SHOCK, WHERE DOES THE TWIN'S UNEMPLOYMENT SIGN
 % COME FROM, AND DOES PRODUCTION'S CLOSURE DIFFER IN STRUCTURE OR ONLY IN SPEED?
 %
-% ⚠ WHY THIS PROBE EXISTS. research/NEXT_SESSION_dd_twin_INVERTED.md §3 records a `[stated]`
+% ⚠ WHY THIS PROBE EXISTS. research/sessions_archive/NEXT_SESSION_dd_twin_INVERTED.md §3 records a `[stated]`
 % finding off equivalence_report.txt's T1b table: on PERMANENT level shocks the twin's
 % unemployment moves OPPOSITE to production's, IN BOTH DIRECTIONS.
 %
@@ -109,7 +109,7 @@ for v = {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YSTAR_L','AU_ELS_L','AU_N','AU_NSTAR_L
     assert(any(strcmp(M_.endo_names, v{1})), 'perm_closure_probe: %s is not in the joint model', v{1});
 end
 root   = fileparts(pwd); repo = fileparts(root);
-csvdir = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 report = fullfile(root, 'probes', 'perm_closure_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-twin PERMANENT-CLOSURE PROBE — where does the twin''s unemployment sign come from on a\n');

@@ -1,4 +1,4 @@
-% pf_terminal_window_probe -- ROW 5.6d (research/lean/ROW_5.6d.md), tag L47P, PROBE-ONLY:
+% pf_terminal_window_probe -- ROW 5.6d (research/model_build/dd_twin_port/lean/ROW_5.6d.md), tag L47P, PROBE-ONLY:
 % no `.mod` edit, no battery owed (the 4c-H1/L36P precedent), NO WALL/PIN/RATCHET added.
 %
 % THE QUESTION (§Object): does the no-shock-derived terminal condition (PESTAR pins
@@ -61,7 +61,7 @@ assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_terminal_window_probe
 root = fileparts(pwd);                                     % dd_twin/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
-csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 report  = fullfile(root, 'probes', 'pf_terminal_window_report.txt');
 
 % ---- the standing token is load-bearing: a PF regression stops the session ------

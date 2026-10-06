@@ -83,6 +83,6 @@ w('stored chi=0.21 (not a root; "re-run with chi=0.40"). That was a STALE leftov
 w('pre-fix run: the fix had already landed -- employment chi=0.3679 in the table above is\n');
 w('a valid root -- but the footer text was not regenerated to match. No action outstanding.\n');
 w('Verified in the 2026-07-14 machinery audit\n');
-w('(research/AUDIT_ECBMC_MACHINERY_COMPARISON_2026-07-14.md, Task 4).\n');
+w('(research/comparators/AUDIT_ECBMC_MACHINERY_COMPARISON_2026-07-14.md, Task 4).\n');
 fclose(fid);
 fprintf('Wrote results_chi_pv_verification.txt\n');

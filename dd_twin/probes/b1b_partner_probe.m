@@ -19,7 +19,7 @@ od = getenv('C3DRY_OUT');
 if isempty(od), report = fullfile(root, 'probes', 'b1b_partner_probe_report_LIVE.txt');
 else, report = fullfile(od, 'b1b_partner_probe_report.txt'); end
 fid = fopen(report, 'w'); P = @(varargin) fprintf(fid, varargin{:});
-P('ROW B1b -- the certified arms fire their belief partners (research/lean/ROW_B1b.md) -- %s\n', ...
+P('ROW B1b -- the certified arms fire their belief partners (research/model_build/dd_twin_port/lean/ROW_B1b.md) -- %s\n', ...
   char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 bsn = M_.endo_names(startsWith(M_.endo_names, 'AU_BS_'));
 assert(numel(bsn) == 12, 'b1b_partner_probe: expected 12 AU_BS_* states, found %d', numel(bsn));

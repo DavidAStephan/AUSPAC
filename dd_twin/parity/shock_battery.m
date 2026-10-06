@@ -1,8 +1,8 @@
-% shock_battery — STAGE 1 of the RDP driver (research/NEXT_SESSION_dd_twin_RDP.md §2/§3):
+% shock_battery — STAGE 1 of the RDP driver (research/sessions_archive/NEXT_SESSION_dd_twin_RDP.md §2/§3):
 % the SIX certified standard shocks that had no twin-vs-certified comparison, plus the
 % recorded NULL-PORT VERDICT for the one that cannot have one.
 %
-% Rule: research/dd_twin_rdp_2026-08-23/DECISION_RULE_P40.md, pre-registered before this
+% Rule: research/paper_rdp/dd_twin_rdp_2026-08-23/DECISION_RULE_P40.md, pre-registered before this
 % file was written and NOT edited afterwards.
 %
 % WHAT THIS IS AND IS NOT. It is a NEW report. It writes nothing that the sealed parity
@@ -29,7 +29,7 @@
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'shock_battery: CWD must be dd_twin/model');
 root    = fileparts(pwd);                                  % dd_twin/
 repo    = fileparts(root);                                 % repo root
-csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'parity', 'shock_battery_report.txt');
 

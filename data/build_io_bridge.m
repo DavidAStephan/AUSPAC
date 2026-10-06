@@ -24,7 +24,7 @@
 % the product and industry classifications, which is exactly why it was invisible: the matrices
 % conform, they just do not mean the same thing.
 %
-% VERIFIED (research/gdp_identity_closure_2026-08-04/leontief_basis_probe.txt):
+% VERIFIED (research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/leontief_basis_probe.txt):
 %   max|Table7/100 - inv(I - Z5*diag(1/x5))| = 1.19e-06   -- the published table is SOUND
 %   Table 5 row balance rowsum(Z5)+FD = x5               to 3.9e-06
 %   Table 5 (domestic) + Table 3 (imports) = Table 2      to <=3e-07, EVERY final-use column
@@ -51,7 +51,7 @@
 % m_ibx/n_ibx etc: BUSINESS GFCF = total GFCF minus residential building (IOIG 3001) minus the
 % general-government column. Those, m_ih_io and m_gi_io PARTITION gross fixed capital formation
 % exactly, which is what makes the closure an identity rather than a target.
-% Full derivation: research/gdp_identity_closure_2026-08-04/SPEC.md sec 4x.
+% Full derivation: research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/SPEC.md sec 4x.
 % =========================================================================================
 
 HERE = fileparts(mfilename('fullpath'));
@@ -430,7 +430,7 @@ assert(abs(content.n_xnr - n_xnr) < 1e-12, 'build_io_bridge: n_xnr partition dis
 % valued at m_xnr = 0.5333 market VA -- while a farm export is mostly AGRICULTURE VA. That is why
 % the identity census could not close eps_ag / eps_y_ag: an agriculture supply shock has no
 % expenditure counterpart it can be routed at the right content. The prerequisite recorded in
-% research/gdp_identity_closure_2026-08-04/SPEC.md §4n was "a three-way export content partition
+% research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/SPEC.md §4n was "a three-way export content partition
 % out of build_io_bridge.m", and it needs no new data at all -- agri_pos is already computed above
 % and the carve is the identical zero-the-other-rows construction fX_res uses.
 D_Xag = cv(D_X, agri_pos);   M_Xag = cv(M_X, agri_pos);

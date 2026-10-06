@@ -2,7 +2,7 @@
 """check_twin_irf.py -- CHECK U: the twin's exhibit NUMBERS and DECLARED DEFAULTS, against
 the artefacts that produce them.
 
-WHY THIS EXISTS (register 1.-119; driver research/NEXT_SESSION_dd_twin_cutover.md 3(1))
+WHY THIS EXISTS (register 1.-119; driver research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md 3(1))
 
 Production carries Check P (dd_twin/aux/check_paper_irf.py) because RDP 11.1's whole regime
 table was found a vintage behind -- output-gap troughs -0.535/-0.489/-0.527 against a live
@@ -347,39 +347,39 @@ REGISTRY = [
     ('README parity-1 business inv %', 'dd_twin/README.md',
      r'parity-1\s+business inv \*\*([\d.]+) %\*\*', ('p1pct', 'business inv')),
     # -- the standing roadmap ledger (stage-6 row)
-    ('roadmap LEG C after flip', 'research/NEXT_SESSION_dd_twin_roadmap.md',
+    ('roadmap LEG C after flip', 'research/sessions_archive/NEXT_SESSION_dd_twin_roadmap.md',
      r'LEG C 1\.177e-04 -> \*\*([\d.]+e-\d+)\*\* \(better\)', ('pf', 'legc')),
-    ('roadmap WALL T7 after flip', 'research/NEXT_SESSION_dd_twin_roadmap.md',
+    ('roadmap WALL T7 after flip', 'research/sessions_archive/NEXT_SESSION_dd_twin_roadmap.md',
      r'`WALL T7 = (-[\d.]+) : true`', ('t7', 'ygap')),
-    ('roadmap 6.2 business inv peak', 'research/NEXT_SESSION_dd_twin_roadmap.md',
+    ('roadmap 6.2 business inv peak', 'research/sessions_archive/NEXT_SESSION_dd_twin_roadmap.md',
      r'business inv -0\.0703 @Q11 -> (-[\d.]+) @Q12', ('pf62', 'business inv')),
     # -- STAGE 1 (§1.-133). The findings memo and the register both quote these; the registry
     #    is EXPLICIT, so an unguarded claim shows up as a visible gap rather than as silence.
-    ('findings T1 miss count', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings T1 miss count', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'\*\*T1 sign PASS 73 / MISS (\d+)\*\*', ('sb', 't1miss')),
-    ('findings T2 miss count', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings T2 miss count', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'\*\*T2 phase PASS 3 / MISS (\d+)\*\*', ('sb', 't2miss')),
-    ('findings T3 outside', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings T3 outside', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'T3 (\d+) of 83 outside the retained band', ('sb', 't3out')),
-    ('findings unattributed', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings unattributed', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'returned \*\*(\d+) UNATTRIBUTED\*\* legs', ('sb', 'unattr')),
-    ('findings pop-B GDP long run', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings pop-B GDP long run', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'gives long-run GDP \*\*\+([\d.]+) %\*\*', ('sb', 'pop gdp lr')),
-    ('findings ustar GDP', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings ustar GDP', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'Twin `\+([\d.]+) % @Q71`', ('sb', 'ustar gdp')),
-    ('findings null-port control', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings null-port control', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r"over \*\*production's own `au_pac\.mod`\*\* returns \*\*(\d+) matches\*\*",
      ('sb', 'nullport ctrl')),
-    ('findings localised count', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings localised count', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'PHASE ATTRIBUTION: (\d+) of 25 LOCALISED', ('pa', 'loc')),
-    ('findings multi-source', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings multi-source', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'The (\d+) \(M\) legs are all `eps_s`', ('pa', 'M')),
-    ('findings HH_COR chains', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings HH_COR chains', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'\| `AU_HH_COR` \| \*\*(\d+)\*\* \|', ('pa', 'hhcor chains')),
-    ('findings ruled chains', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings ruled chains', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'\*\*(\d+) of 20 localised chains reach an actual §1\.-125 phase ruling\.\*\*',
      ('pa', 'ruled chains')),
-    ('findings P43-A residual', 'research/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
+    ('findings P43-A residual', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'measured with no differencing, is \*\*([\d.]+e-\d+)\*\*', ('pa', 'p43a resid')),
     # -- ⭑ THE RDP's NEW §2 SUBSECTION (§1.-133). Driver criterion 5: "every IRF number in the
     #    rewritten paper is covered by a Check P analogue reading the twin's own pin file, with an
@@ -484,15 +484,15 @@ REGISTRY = [
     ('RDP prod RBA yy', 'documentation/rdp/sections/S02_overview.tex',
      r'the certified \$(-[\d.]+)\$ sits just outside', ('cb', 'rba cert')),
     # -- the live cutover driver
-    ('driver LEG C after flip', 'research/NEXT_SESSION_dd_twin_cutover.md',
+    ('driver LEG C after flip', 'research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md',
      r'LEG C 1\.177e-04 -> \*\*([\d.]+e-\d+)\*\*', ('pf', 'legc')),
-    ('driver WALL T7 after flip', 'research/NEXT_SESSION_dd_twin_cutover.md',
+    ('driver WALL T7 after flip', 'research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md',
      r'WALL T7 \+0\.06330 -> (-[\d.]+) : true', ('t7', 'ygap')),
-    ('driver 6.2 business inv peak', 'research/NEXT_SESSION_dd_twin_cutover.md',
+    ('driver 6.2 business inv peak', 'research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md',
      r'twin-PF business inv \*\*-0\.0703 @Q11 -> (-[\d.]+) @Q12\*\*', ('pf62', 'business inv')),
-    ('driver 6.2 GDP peak', 'research/NEXT_SESSION_dd_twin_cutover.md',
+    ('driver 6.2 GDP peak', 'research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md',
      r'GDP \*\*-0\.1554 @Q20 -> (-[\d.]+) @Q19\*\*', ('pf62', 'GDP')),
-    ('driver parity-1 business inv %', 'research/NEXT_SESSION_dd_twin_cutover.md',
+    ('driver parity-1 business inv %', 'research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md',
      r'parity-1 business inv \*\*6\.45 -> ([\d.]+) %\*\*', ('p1pct', 'business inv')),
 ]
 

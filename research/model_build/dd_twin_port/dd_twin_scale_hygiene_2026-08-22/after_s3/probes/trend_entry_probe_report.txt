@@ -1,0 +1,44 @@
+dd-twin trend-entry probe — how the I(1) target trend enters a var_model composite companion
+scoping doc research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md §5 open issue (iii)
+
+=== A  differenced state, kind dd   diff(c_star) = rho*diff(c_star(-1)) + eps ===
+  compile     : PASS (11 endo, 2 companion members)
+  initialize  : PASS
+  mint        : PASS
+  dd component: 3 h-params, max|h| = 7.831702e-02, nonzero entries:
+      h_pac_probe_component1_var_AUX_DIFF_10_lag_1         = +0.0783170233572334
+  ll component: 3 h-params, max|h| = 9.623408e-02
+  growth-neutrality correction (dd)                 = +0.0553354513175108 (finite: true)
+  VERDICT     : true
+
+=== B  cointegrated pair,  kind dd   {c_star, c_bel} EC law (the aux_consumption_dd idiom) ===
+  compile     : PASS (13 endo, 3 companion members)
+  initialize  : PASS
+  mint        : PASS
+  dd component: 4 h-params, max|h| = 0.000000e+00, nonzero entries:
+  ll component: 4 h-params, max|h| = 9.623408e-02
+  growth-neutrality correction (dd)                 = +0.0553354513175108 (finite: true)
+  VERDICT     : true
+
+=== C  level random walk,  kind dd   c_star = c_star(-1) + eps  (WRONG CELL of the FRB/US table) ===
+  compile     : PASS (11 endo, 2 companion members)
+  initialize  : PASS
+  mint        : PASS
+  dd component: 3 h-params, max|h| = 8.446645e-01, nonzero entries:
+      h_pac_probe_component1_var_c_star_lag_1              = +0.8446645486824892
+  ll component: 3 h-params, max|h| = 9.623408e-02
+  growth-neutrality correction (dd)                 = +0.0553354513175108 (finite: true)
+  VERDICT     : true
+
+=== D  level random walk,  kind dl   c_star = c_star(-1) + eps  (the taxonomy-consistent pairing) ===
+  compile     : PASS (11 endo, 2 companion members)
+  initialize  : PASS
+  mint        : PASS
+  dd component: 3 h-params, max|h| = 0.000000e+00, nonzero entries:
+  ll component: 3 h-params, max|h| = 9.623408e-02
+  growth-neutrality correction (dd)                 = +0.0553354513175108 (finite: true)
+  VERDICT     : true
+
+summary: 4 of 4 idioms mint successfully
+
+TREND ENTRY PROBE: COMPLETE

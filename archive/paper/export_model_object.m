@@ -1,5 +1,5 @@
 % export_model_object.m -- Stage 1 of the Appendix C/D generator pipeline
-% (research/rdp_fix_2026-07-31/C_appendix_generators.md §2.1).
+% (research/paper_rdp/rdp_fix_2026-07-31/C_appendix_generators.md §2.1).
 %
 % RUN FROM REPO ROOT: matlab -batch "addpath('archive/paper'); export_model_object"
 %

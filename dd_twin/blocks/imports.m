@@ -132,7 +132,7 @@ end
 
 % ======================================================================
 % ⭑⭑⭑ LADDER ROW 2.1 / PHASE C STEP 2 (2026-09-03) -- THE COMPOSITE AU_PI_M, ITS CONTROLS.
-% Prereg research/ecb_ladder_2026-09-02/PREREG_2_1_PI_M_THETA_RER_JOINT.md. The EQUATION lives
+% Prereg research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_2_1_PI_M_THETA_RER_JOINT.md. The EQUATION lives
 % in imports.mod (above); the HISTORY was composed in prices.m at PILOT 7c, upstream of every
 % consumer (§1.-265(4)/§1.-266(1)). What this block owns is the assertion that the two agree.
 % ⭐ CONTROL C2-C2 -- the weights SUM TO ONE on production's values. A composite whose weights do

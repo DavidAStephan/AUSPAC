@@ -1,5 +1,5 @@
 % run_rb3a_probe_conv — the §1.-108 REOPEN leg: rb3a_probe on the CARRIED-RESIDUAL baseline.
-% Rule research/dd_twin_rb3a_2026-08-22/DECISION_RULE_REOPEN.md. Report-only; no default flips.
+% Rule research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/DECISION_RULE_REOPEN.md. Report-only; no default flips.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config; set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));

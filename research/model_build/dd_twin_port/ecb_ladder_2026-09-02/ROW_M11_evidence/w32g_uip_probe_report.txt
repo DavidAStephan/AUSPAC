@@ -1,0 +1,55 @@
+M11 -- WHICH UIP TERM TURNS eps_g's EXCHANGE RATE (research/model_build/dd_twin_port/lean/ROW_M11.md) -- 2026-09-11 20:06:19
+TWIN .mod: git hash-object = c616dcd0c20f87d714d9d6ba4bf2cf9d34692e60 ; twin-internal, no production number read except the certified quarter
+LITERAL PARSED from blocks/financial.mod: 15 terms (row 3.2 writes FIFTEEN)
+   -0.080000000000 * (AU_I_US-AU_IBAR_US)
+   +0.253693928187 * AU_G_GAP(-1)
+   +0.010729372277 * (AU_S_GAP(-1)/100)
+   -0.038491623043 * (AU_S_GAP_LAG(-1)/100)
+   +2.049440936593 * AU_YHAT_NM(-1)
+   +0.055964094429 * AU_QM_GAP(-1)
+   +0.068317768005 * AU_YHAT_NMK_GAP(-1)
+   +0.114143322430 * AU_YHAT_DW_GAP(-1)
+   +0.432276770508 * AU_I_GAP(-1)
+   +0.034114627263 * AU_PI_GAP(-1)
+   -7.892865301408 * (AU_U_GAP(-1)/100)
+   -0.042706705601 * (AU_YHAT_US(-1)/100)
+   -0.060167279357 * AU_PI_US_GAP(-1)
+   +0.000762089630 * (AU_PI_M(-1)-au_pi_ss)
+   +0.000232911872 * (100*AU_DPCOM(-1))
+pass-1 probe scale 1e-02 (the battery's step-down ladder)
+eps_g: target 1.0000 (READ) ; scale +0.014594957 ; achieved err 1.10e-07 after 2 passes
+
+CONTROL C1 -- the parsed literal reproduces the compiled AU_PV_I_UIP: max|dPV - sum| = 1.134e-16 : true
+CONTROL C2 -- the accumulated term paths sum to dS: max|dS - sum| = 1.203e-15 : true ; dAU_S_BAR max|.| = 0.000e+00
+
+eps_g/RER: cert -0.127553 @Q17 ; twin at that quarter +0.053723 ; twin argmax +0.092452 @Q21
+
+TERM PATHS AT Q17 (percent; sum = dS +0.053723):
+   UIP (AU_U_GAP(-1)/100)                       +0.046680  (   86.9 % of dS)
+   UIP AU_YHAT_NM(-1)                           +0.013689  (   25.5 % of dS)
+   UIP AU_I_GAP(-1)                             -0.007484  (  -13.9 % of dS)
+   UIP AU_PI_GAP(-1)                            +0.001916  (    3.6 % of dS)
+   UIP AU_YHAT_DW_GAP(-1)                       -0.000504  (   -0.9 % of dS)
+   PRICE +au_s_pi*PI_GAP                        -0.000458  (   -0.9 % of dS)
+   UIP (AU_PI_M(-1)-au_pi_ss)                   -0.000064  (   -0.1 % of dS)
+   UIP (AU_S_GAP_LAG(-1)/100)                   -0.000035  (   -0.1 % of dS)
+
+TERM PATHS AT Q21 (percent; sum = dS +0.092452):
+   UIP (AU_U_GAP(-1)/100)                       +0.056581  (   61.2 % of dS)
+   UIP AU_I_GAP(-1)                             +0.026923  (   29.1 % of dS)
+   UIP AU_PI_GAP(-1)                            +0.005111  (    5.5 % of dS)
+   UIP AU_YHAT_NM(-1)                           +0.004823  (    5.2 % of dS)
+   PRICE +au_s_pi*PI_GAP                        -0.000871  (   -0.9 % of dS)
+   UIP AU_YHAT_DW_GAP(-1)                       -0.000279  (   -0.3 % of dS)
+   UIP (AU_S_GAP_LAG(-1)/100)                   +0.000119  (    0.1 % of dS)
+   UIP AU_YHAT_NMK_GAP(-1)                      +0.000081  (    0.1 % of dS)
+
+THE DRIVERS (twin deviations, the literal's regressors) at Q1/Q4/Q8/Q12/Q17/Q24:
+   AU_I_GAP         +0.00000 +0.00138 +0.01254 +0.00584 -0.00741 -0.01678
+   AU_U_GAP         +0.00375 -0.09916 -0.01353 +0.08457 +0.12484 -0.02813
+   AU_YHAT_NM       +0.00100 +0.00075 -0.00090 -0.00065 -0.00047 +0.00042
+   AU_PI_GAP        -0.00004 +0.00347 +0.01735 +0.00037 -0.02230 -0.01197
+   AU_YHAT_DW_GAP   +0.00000 +0.00025 +0.00057 +0.00065 +0.00035 -0.00027
+   AU_S_GAP         -0.00000 -0.02083 -0.06297 -0.01923 +0.05372 +0.07881
+
+M11 PROBE: C1 true ; C2 true ; the term carrying the certified quarter's wrong sign: UIP (AU_U_GAP(-1)/100) (+0.046680 of +0.053723)

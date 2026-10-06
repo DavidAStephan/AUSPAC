@@ -4,7 +4,7 @@
 % REAL repo: this script never edits blocks/, parity/, model/, any pin, or the dbase, and T10
 % asserts the REAL repo's shipped dd_twin/model/consumption_joint.mod is untouched.
 %
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_M4_SGAP_LEGS_PERMANENT.md Sec1 PART(b).
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_M4_SGAP_LEGS_PERMANENT.md Sec1 PART(b).
 % TEMPLATE: dd_twin/probes/cq16_sgap_legs_probe.m (STAGE_SPEC_3_1_3_2_3_3_JOINT_v3.md C-Q16).
 %
 % CHANGES FROM THE TEMPLATE (spec's T-table):
@@ -15,7 +15,7 @@
 %   T2  shockList = {'eps_ustar', 'eps_pop_bar'}
 %   T3  certQ = containers.Map({'eps_ustar','eps_pop_bar'}, {10, 11}) -- production's own
 %       certified quarters
-%   T4  certVal READ from research/standard_shocks_2026-08-19/csv/<shock>.csv, regime 0,
+%   T4  certVal READ from research/comparators/standard_shocks_2026-08-19/csv/<shock>.csv, regime 0,
 %       real_exchange_rate_pct at the certified quarter -- never typed
 %   T5  QS = [1 2 4 6 8 10 11 12 16 20 30 40 100 200]
 %   T6  argmax computed over BOTH 1:40 and 1:200; shares also anchored at Q8 (the L35B
@@ -45,7 +45,7 @@
 %         table (a skipped arm FAILS rather than yielding an empty section)
 %   C-M1  leg reproduction (the licence for skipping the batteries): AU_S_GAP(8)+AU_S_BAR(8)
 %         reproduces the ARCHIVED L35B decomposition
-%         (research/ecb_ladder_2026-09-02/L35B_reports/equivalence_legs_L35B.csv) to 1e-6 --
+%         (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/L35B_reports/equivalence_legs_L35B.csv) to 1e-6 --
 %         read with `split`, never typed. FAIL => STOP (nothing downstream is interpretable).
 %   C-M3  the cumulated identity (T8) to the derived floor
 %   C-M5  extended to also assert max|AU_TP_GAP| < 1e-12 (au_beta1_tp = 0)
@@ -158,7 +158,7 @@ try
         'm4_twin: C-M9 (2 of 2): canonical solver triple not asserted after twin compile/baseline');
 
     S = shock_defs('equivalence');
-    IX = readtable(fullfile(REAL_REPO, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+    IX = readtable(fullfile(REAL_REPO, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
 
     % ---- compiled equation text (C-M7): a missing leg is a visible FAIL, not a silent zero ----
     modTxt = fileread('consumption_joint.mod');
@@ -203,7 +203,7 @@ try
     for si0 = 1:numel(shockList)
         shN0 = shockList{si0};
         qc0 = certQ(shN0);
-        CT0 = readtable(fullfile(REAL_REPO, 'research', 'standard_shocks_2026-08-19', 'csv', [shN0 '.csv']));
+        CT0 = readtable(fullfile(REAL_REPO, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', [shN0 '.csv']));
         certRow0 = CT0(CT0.regime == 0 & CT0.quarter == qc0, :);
         certVal(shN0) = certRow0.real_exchange_rate_pct;
     end
@@ -211,7 +211,7 @@ try
         certVal('eps_ustar'), certQ('eps_ustar'), certVal('eps_pop_bar'), certQ('eps_pop_bar'));
 
     % ---- C-M1 archived-leg reproduction values, READ with split(), never typed ----
-    archPath = fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', 'L35B_reports', 'equivalence_legs_L35B.csv');
+    archPath = fullfile(REAL_REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'L35B_reports', 'equivalence_legs_L35B.csv');
     archLines = strsplit(fileread(archPath), newline);
     archLookup = containers.Map('KeyType', 'char', 'ValueType', 'double');
     for shN0 = shockList

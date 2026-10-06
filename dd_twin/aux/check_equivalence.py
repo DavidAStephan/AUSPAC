@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """check_equivalence.py -- CHECK Z: the equivalence ratchet (driver NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md
-§1 criterion 1; rule research/dd_twin_irf_equiv_2026-08-24/DECISION_RULE_P51.md).
+§1 criterion 1; rule research/model_build/dd_twin_port/dd_twin_irf_equiv_2026-08-24/DECISION_RULE_P51.md).
 
 WHAT IT CHECKS
   S1  the report TOKEN is reproduced from equivalence_legs.csv (a token nobody can recompute is prose)

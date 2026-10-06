@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """check_appendix_tables.py -- Stage 3 of the Appendix C/D generator pipeline
-(research/rdp_fix_2026-07-31/C_appendix_generators.md §4). Read-only, python3, no Dynare
+(research/paper_rdp/rdp_fix_2026-07-31/C_appendix_generators.md §4). Read-only, python3, no Dynare
 compile, no clean-tree precondition. Implements checks 4.1-4.8 and, with --falsify, the 7
 falsification tests of §4.9 (each run against a SCRATCH COPY; nothing under version control
 is ever mutated by this script).
@@ -357,7 +357,7 @@ def falsify():
             os.makedirs(os.path.join(td, 'archive', 'aux'), exist_ok=True)
             os.makedirs(os.path.join(td, 'documentation', 'rdp', '_inventory'), exist_ok=True)
             os.makedirs(os.path.join(td, 'documentation', 'rdp', 'appendix', 'gen'), exist_ok=True)
-            os.makedirs(os.path.join(td, 'research', 'rdp_fix_2026-07-31'), exist_ok=True)
+            os.makedirs(os.path.join(td, 'research', 'paper_rdp/rdp_fix_2026-07-31'), exist_ok=True)
             shutil.copy(MODEL_OBJ, os.path.join(td, 'archive', 'aux', 'model_object.json'))
             shutil.copy(MOD_FILE, os.path.join(td, 'archive', 'au_pac.mod'))
             shutil.copy(VAR_GLOSS, os.path.join(td, 'documentation', 'rdp', '_inventory', 'var_glossary.tsv'))

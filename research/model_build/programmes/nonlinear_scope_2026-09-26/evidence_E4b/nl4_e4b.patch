@@ -1,0 +1,206 @@
+diff --git a/dd_twin/blocks/prices.m b/dd_twin/blocks/prices.m
+index aa07c80c..5ce7073d 100644
+--- a/dd_twin/blocks/prices.m
++++ b/dd_twin/blocks/prices.m
+@@ -1631,12 +1631,30 @@
+ % is written correctly here BECAUSE that was luck, not a convention.
+ pic(~finag) = NaN;
+ picore = pic;                                        % :3314, pi_c + eps_pi with eps_pi = 0
+-piau   = port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
+-       + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data) + ag_core_w*picore;
++% ROW NL4-E4b: the EXACT Lowe level law (SPEC_NL4-E4b_AMENDMENT.md sec1 E4). UNITS: lw_PJ is
++% PERCENT (%/q rates); lw_R is FRACTION (log relative level, launch-zero at lw_kL). Every new
++% local here takes the lw_ prefix (F3): PJ/R/L are already used elsewhere in this file.
++lw_PJ = [pifd, pien, Bq + dbase.AU_PI_Q_DW.data, picore];
++lw_W  = [port_ag.au_cpi_w_food, port_ag.au_cpi_w_en, port_ag.au_cpi_w_rent, ag_core_w];
++lw_lin = lw_PJ*lw_W';                          % the linear aggregate, kept only for C-E4b (vi)/(vii)
++lw_fin = all(isfinite(lw_PJ),2); lw_kE = find(lw_fin,1,'last');
++lw_s0 = find(~lw_fin(1:lw_kE),1,'last') + 1; if isempty(lw_s0), lw_s0 = 1; end
++assert(lw_s0 >= 2 && all(lw_fin(lw_s0:lw_kE)) && ~any(lw_fin(1:lw_s0-1)), 'prices ROW NL4-E4b: component rates not one contiguous block (s0 %d kE %d)', lw_s0, lw_kE);
++lw_kL = find(isfinite(dbase.AU_IB_M.data),1,'last');   % the twin_baseline launch (register 1.-628)
++assert(lw_kL >= lw_s0 && lw_kL <= lw_kE, 'prices ROW NL4-E4b: launch %d outside [%d,%d]', lw_kL, lw_s0, lw_kE);
++lw_X0 = -sum(lw_PJ(lw_s0:lw_kL,:),1)/100;
++lw_R = nan(numel(Bq),4); lw_R(lw_s0-1,:) = lw_X0 - log(lw_W*exp(lw_X0)');
++piau = nan(size(Bq));
++for lw_t = lw_s0:lw_kE
++    piau(lw_t) = 100*log(lw_W*exp(lw_R(lw_t-1,:) + lw_PJ(lw_t,:)/100)');
++    lw_R(lw_t,:) = lw_R(lw_t-1,:) + (lw_PJ(lw_t,:) - piau(lw_t))/100;
++end
+ 
+ dbase.AU_PI_C           = dseries(pic,    dbase.dates(1), 'AU_PI_C');
+ dbase.AU_PI_AU_CORE     = dseries(picore, dbase.dates(1), 'AU_PI_AU_CORE');
+ dbase.AU_PI_AU          = dseries(piau,   dbase.dates(1), 'AU_PI_AU');
++lw_nm = {'AU_LOWE_R_FOOD','AU_LOWE_R_EN','AU_LOWE_R_RENT','AU_LOWE_R_CORE'};   % ROW NL4-E4b
++for lw_jl = 1:4, dbase.(lw_nm{lw_jl}) = dseries(lw_R(:,lw_jl), dbase.dates(1), lw_nm{lw_jl}); end
+ dbase.res_AU_PI_C       = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_C');
+ dbase.res_AU_PI_AU_CORE = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_AU_CORE');
+ % ⭑⭑⭑ LADDER ROW 2.3a -- production's p_C_level (au_pac.mod:2297) on STAGE 3a's AU_PI_C, built HERE
+@@ -1791,11 +1809,51 @@
+ % ⭐ CONTROL AG-C2/AG-C3 -- the identity and the weighted sum, FULL series.
+ ag2 = picore - pic; ag2 = ag2(isfinite(ag2));
+ assert(isempty(ag2) || max(abs(ag2)) < 1e-12, 'prices STAGE 3a (AG-C2): AU_PI_AU_CORE ~= AU_PI_C');
+-ag3 = piau - (port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
+-      + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data) + ag_core_w*picore);
+-ag3 = ag3(isfinite(ag3));
+-assert(isempty(ag3) || max(abs(ag3)) < 1e-12, ...
+-    'prices STAGE 3a (AG-C3): AU_PI_AU does not equal its own weighted sum (max %.3e)', max(abs(ag3)));
++% [superseded] ROW NL4-E4b: CONTROL AG-C3 (the linear weighted-sum identity) is replaced
++% by CONTROL C-E4b below, the exact Lowe law's own controls (i)-(vii). F5, DISCLOSED: arm
++% (iii) recomputes the SAME lw_R history the loop above built (a vectorised re-evaluation of
++% the identical formula), so it is close to tautological as a check on the CONSTRUCTION --
++% the independent evaluation is Check H (Python, against the compiled joint), not this arm.
++lw_rs = lw_s0:lw_kE;
++% (i) the base is reached at the launch quarter
++lw_arm_i = max(abs(lw_R(lw_kL,:)));
++assert(lw_arm_i <= 1e-12, ...
++    'prices ROW NL4-E4b C-E4b(i): max|lw_R(launch,:)| %.3e exceeds 1e-12', lw_arm_i);
++% (ii) the identity Sum w*exp(R) == 1 on every finite row (lw_s0-1:lw_kE)
++lw_rows2 = (lw_s0-1):lw_kE;
++lw_arm_ii = max(abs(sum(lw_W.*exp(lw_R(lw_rows2,:)), 2) - 1));
++assert(lw_arm_ii <= 1e-12, ...
++    'prices ROW NL4-E4b C-E4b(ii): max|Sum w.*exp(R) - 1| %.3e exceeds 1e-12', lw_arm_ii);
++% (iii) law re-evaluation (F5: near-tautological, disclosed)
++lw_piau_re = nan(size(piau));
++for lw_t2 = lw_rs
++    lw_piau_re(lw_t2) = 100*log(lw_W*exp(lw_R(lw_t2-1,:) + lw_PJ(lw_t2,:)/100)');
++end
++lw_arm_iii = max(abs(lw_piau_re(lw_rs) - piau(lw_rs)));
++assert(lw_arm_iii <= 1e-12, ...
++    'prices ROW NL4-E4b C-E4b(iii): law re-evaluation max|diff| %.3e exceeds 1e-12', lw_arm_iii);
++% (iv) K-HOM: c = 0.3 added to all four rates moves piau by exactly c on s0..kE
++lw_khc = 0.3;
++[lw_piau_khom, ~] = lw_lowe_recon(lw_PJ + lw_khc, lw_W, lw_s0, lw_kL, lw_kE);
++lw_arm_iv = max(abs((lw_piau_khom(lw_rs) - piau(lw_rs)) - lw_khc));
++assert(lw_arm_iv <= 1e-12, ...
++    'prices ROW NL4-E4b C-E4b(iv) K-HOM: max|Delta piau - c| %.3e exceeds 1e-12', lw_arm_iv);
++% (v) Jensen: min over s0-1..kE of [log(Sum w*exp(x)) - Sum w*x] >= -1e-15, x = X0 + cumsum(PJ/100)
++lw_cum = [zeros(1,4); cumsum(lw_PJ(lw_rs,:)/100, 1)];
++lw_x   = lw_X0 + lw_cum;
++lw_J   = log(exp(lw_x)*lw_W') - lw_x*lw_W';
++lw_arm_v = min(lw_J);
++assert(lw_arm_v >= -1e-15, ...
++    'prices ROW NL4-E4b C-E4b(v) Jensen: min(J) %.3e below -1e-15', lw_arm_v);
++% (vi) arm L: max|piau - lw_lin| on s0..kE >= 1.145e-4 %%/q (0 on an unpatched build)
++lw_armL_bar = 1.145e-4;
++lw_arm_vi = max(abs(piau(lw_rs) - lw_lin(lw_rs)));
++assert(lw_arm_vi >= lw_armL_bar, ...
++    'prices ROW NL4-E4b C-E4b(vi) arm L: max|piau - lw_lin| %.6e below the bar %.6e (history stayed linear)', ...
++    lw_arm_vi, lw_armL_bar);
++% (vii) the finite mask is unchanged
++lw_arm_vii = isequal(isfinite(piau), isfinite(lw_lin));
++assert(lw_arm_vii, 'prices ROW NL4-E4b C-E4b(vii): finite mask of piau and lw_lin disagree');
+ % ⭐ CONTROL AG-C5 -- the residuals are identically ZERO, so "generated by the law" is asserted.
+ assert(max(abs(dbase.res_AU_PI_C.data - respc_n33)) == 0 && max(abs(dbase.res_AU_PI_AU_CORE.data)) == 0, ...   % ROW N3.3: res_AU_PI_C is EXACTLY minus the level-EC leg, nothing else
+     'prices STAGE 3a (AG-C5): a declared residual is not what the law implies on history');
+@@ -2561,7 +2619,15 @@
+ fprintf(fid, '  is a restructure and not a re-litigation. The pi_c row stays PARTIAL, leg named.\n');
+ fprintf(fid, '  CONTROL AG-C1 (AU_PI_C satisfies its own law, FULL series): PASS\n');
+ fprintf(fid, '  CONTROL AG-C2 (AU_PI_AU_CORE == AU_PI_C to 1e-12): PASS\n');
+-fprintf(fid, '  CONTROL AG-C3 (AU_PI_AU equals its own weighted sum): PASS\n');
++fprintf(fid, '  [superseded] ROW NL4-E4b: CONTROL AG-C3 is replaced by CONTROL C-E4b (the exact Lowe law):\n');
++fprintf(fid, '    kL=%s s0=%s kE=%s\n', char(dbase.dates(lw_kL)), char(dbase.dates(lw_s0)), char(dbase.dates(lw_kE)));
++fprintf(fid, '    (i)   base reached at launch: max|R(kL,:)| = %.3e (bar 1e-12) : PASS\n', lw_arm_i);
++fprintf(fid, '    (ii)  Sum w*exp(R) == 1 on every finite row: max|.-1| = %.3e (bar 1e-12) : PASS\n', lw_arm_ii);
++fprintf(fid, '    (iii) law re-evaluation (F5: near-tautological, disclosed): max|diff| = %.3e (bar 1e-12) : PASS\n', lw_arm_iii);
++fprintf(fid, '    (iv)  K-HOM (c=0.3 on all four rates): max|Delta piau - c| = %.3e (bar 1e-12) : PASS\n', lw_arm_iv);
++fprintf(fid, '    (v)   Jensen: min(J) = %.3e (bar >= -1e-15) : PASS\n', lw_arm_v);
++fprintf(fid, '    (vi)  arm L (distance from the retired linear form): max|piau-lin| = %.6e (bar >= %.6e) : PASS\n', lw_arm_vi, lw_armL_bar);
++fprintf(fid, '    (vii) finite mask unchanged (piau vs lin) : PASS\n');
+ fprintf(fid, '  CONTROL AG-C4 (the FOUR weights sum to EXACTLY 1): PASS  [%.16g]\n', ag_sum);
+ fprintf(fid, '  CONTROL AG-C5 (both declared residuals identically ZERO on history): PASS\n');
+ fprintf(fid, '  CONTROL AG-C6 (Check D, both directions): PASS\n');
+@@ -2864,6 +2930,9 @@
+      ... % ---- LADDER ROW 2.1, the theta_rer FOLD. RULE 15 an ELEVENTH time. Omitted, the host's
+      ... % new term reads AU_RER_PQ_GAP EXOGENOUS-FROM-DBASE (a frozen history), the leg is dead
+      ... % in every IRF and every wall passes. (AU_PI_M itself is cherrypicked by imports.m.)
++     ... % ---- ROW NL4-E4b: the four Lowe-level accumulators join the same list (CONTROL
++     ... % C-E4b covers their history; A-C7 below covers the two-way guard).
++     'AU_LOWE_R_FOOD', 'AU_LOWE_R_EN', 'AU_LOWE_R_RENT', 'AU_LOWE_R_CORE', ...
+      'AU_RER_PQ_GAP'}, false);
+ % ⭐⭐ CONTROL A-C7 (STAGE A) — THE CHERRYPICK-LIST REGRESSION GUARD, AND IT CLOSES A GAP CHECK S
+ % STRUCTURALLY CANNOT SEE. check_cherrypick.py:103 tests `v in joint_exo and v not in joint_endo`,
+@@ -2889,6 +2958,8 @@
+                 ... % ⭐ ROW 2.1's fold joins it (CONTROL C2-C6, prices half).
+                 'AU_RER_PQ_GAP', ...
+                 ... % ⭐ ROW 2.6's five join the same two-way guard (CONTROL R26-C6).
++                ... % ⭐ ROW NL4-E4b's four Lowe-level accumulators join the same two-way guard.
++                'AU_LOWE_R_FOOD', 'AU_LOWE_R_EN', 'AU_LOWE_R_RENT', 'AU_LOWE_R_CORE', ...
+                 'AU_XN_L', 'AU_CN_L', 'AU_IHN_L', 'AU_PI_AU_TRAD', 'AU_PI_AU_NONTRAD'};
+ cp_src = fileread('prices.mod');
+ for a7n = stageA_names
+@@ -2928,3 +2999,17 @@
+ dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
+ fprintf('prices block: estimated, cherrypicked\n');
+ type('prices_block_report.txt');
++
++function [piau_o, R_o] = lw_lowe_recon(PJ, W, s0, kL, kE)
++% ROW NL4-E4b (C-E4b K-HOM, script-function rule -- explicit args only, no closures): the
++% SAME Lowe-law construction as the main equation body above, callable on a perturbed PJ.
++% Returns piau and R over the WHOLE series (NaN outside s0-1:kE).
++X0 = -sum(PJ(s0:kL,:), 1)/100;
++R_o = nan(size(PJ,1), size(PJ,2));
++R_o(s0-1,:) = X0 - log(W*exp(X0)');
++piau_o = nan(size(PJ,1), 1);
++for t = s0:kE
++    piau_o(t) = 100*log(W*exp(R_o(t-1,:) + PJ(t,:)/100)');
++    R_o(t,:) = R_o(t-1,:) + (PJ(t,:) - piau_o(t))/100;
++end
++end
+diff --git a/dd_twin/blocks/prices.mod b/dd_twin/blocks/prices.mod
+index f61ec4a5..d99ea237 100644
+--- a/dd_twin/blocks/prices.mod
++++ b/dd_twin/blocks/prices.mod
+@@ -300,6 +300,10 @@ AU_CN_L
+ AU_IHN_L
+ AU_PI_AU_TRAD
+ AU_PI_AU_NONTRAD
++AU_LOWE_R_FOOD
++AU_LOWE_R_EN
++AU_LOWE_R_RENT
++AU_LOWE_R_CORE
+ ;
+ 
+ varexo
+@@ -1683,6 +1687,7 @@ model;
+   [name='AU_PI_AU_CORE']
+   AU_PI_AU_CORE = AU_PI_C + res_AU_PI_AU_CORE;
+ 
++  // [superseded] ROW NL4-E4b 2026-09-27: the linear aggregate is now the Lowe level form below
+   // au_pac.mod:2293 -- the CPI as a structural aggregate. RESIDUAL-FREE, as production's is.
+   // ⭐ THE FOUR WEIGHTS SUM TO EXACTLY 1 and that is load-bearing, not tidy: without it the
+   // aggregate has no steady state and every wall measures a drifting object. CONTROL AG-C4
+@@ -1690,9 +1695,18 @@ model;
+   // ⚠ THE RENT LEG IS (AU_PIBAR + AU_PI_Q_DW), production's own SS-exact form: a trend plus the
+   // dwelling-rent deflator, NOT a separate estimated component. AU_PI_Q_DW is already PORT.
+   [name='AU_PI_AU']
+-  AU_PI_AU = au_cpi_w_food*AU_PI_AU_FOOD + au_cpi_w_en*AU_PI_AU_EN
+-           + au_cpi_w_rent*(AU_PIBAR + AU_PI_Q_DW)
+-           + (1 - au_cpi_w_food - au_cpi_w_en - au_cpi_w_rent)*AU_PI_AU_CORE;
++  AU_PI_AU = 100*log( au_cpi_w_food*exp(AU_LOWE_R_FOOD(-1) + AU_PI_AU_FOOD/100)
++                    + au_cpi_w_en*exp(AU_LOWE_R_EN(-1) + AU_PI_AU_EN/100)
++                    + au_cpi_w_rent*exp(AU_LOWE_R_RENT(-1) + (AU_PIBAR + AU_PI_Q_DW)/100)
++                    + (1 - au_cpi_w_food - au_cpi_w_en - au_cpi_w_rent)*exp(AU_LOWE_R_CORE(-1) + AU_PI_AU_CORE/100) );   // ROW NL4-E4b Lowe
++  [name='AU_LOWE_R_FOOD']
++  AU_LOWE_R_FOOD = AU_LOWE_R_FOOD(-1) + (AU_PI_AU_FOOD - AU_PI_AU)/100;
++  [name='AU_LOWE_R_EN']
++  AU_LOWE_R_EN = AU_LOWE_R_EN(-1) + (AU_PI_AU_EN - AU_PI_AU)/100;
++  [name='AU_LOWE_R_RENT']
++  AU_LOWE_R_RENT = AU_LOWE_R_RENT(-1) + (AU_PIBAR + AU_PI_Q_DW - AU_PI_AU)/100;
++  [name='AU_LOWE_R_CORE']
++  AU_LOWE_R_CORE = AU_LOWE_R_CORE(-1) + (AU_PI_AU_CORE - AU_PI_AU)/100;
+   // ======================================================================
+   // ======================================================================
+   // ======================================================================
+diff --git a/research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_NL4-E3_E4.md b/research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_NL4-E3_E4.md
+index 40566ba6..8d2ceb07 100644
+--- a/research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_NL4-E3_E4.md
++++ b/research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_NL4-E3_E4.md
+@@ -401,7 +401,7 @@ I edited nothing and ran nothing. Three premises in the brief are wrong or sharp
+ 5. prices.m cherrypick: new line before `     'AU_RER_PQ_GAP'}, false);` (:2867): `     'AU_LOWE_R_FOOD', 'AU_LOWE_R_EN', 'AU_LOWE_R_RENT', 'AU_LOWE_R_CORE', ...`. Same 4 names on a new line before `                'AU_XN_L', 'AU_CN_L', ...'AU_PI_AU_NONTRAD'};` (:2892, A-C7 guard).
+ 6. New `research/model_build/programmes/nonlinear_scope_2026-09-26/nl4_e4b_controls.m`: C-LIVE, C-NS, C-CARRY, C-W3 (§3). Evidence snapshot `evidence_E4b/pre/` (all *.inc, joint, dbase).
+ History consequences [S prices.m:2764; twin_baseline:538]:
+-- res_AU_PQ_C = Δlog CPI − AU_PI_AU/100 moves by −ΔJ(t), and it is CARRIED (trailing-window mean). Near k, ΔJ → 0 [I]. C-CARRY prints the carried value's move.
++- res_AU_PQ_C = Δlog CPI − AU_PI_AU/100 moves by −ΔJ(t). [superseded NL4-E4b] "it is CARRIED (trailing-window mean)" is FALSE under the DEFAULT baseline (F1: twin_baseline.m:272 defaults res_carry='rebase'; :148 zeroes every res_* on the projection; the :490 carry block runs only when res_carry is NOT in {none, rebase} -- so res_AU_PQ_C == 0 exactly on every default-path projection, before and after this row). Near k, ΔJ → 0 [I]. C-CARRY (nl4_e4b_controls.m) prints the carried value's move; it is live content only under TWIN_RES_CARRY=hosts.
+ - AU_PI_AU_NONTRAD is rebuilt from dbase.AU_PI_AU (R26-C2 holds). No estimator reads AU_PI_AU [I].
+ - Check H OWNS AU_PI_AU, AU_LOWE_R_×4 and AU_PI_AU_NONTRAD. The evaluator has exp/log (check_identity_histories.py:65).
+ 

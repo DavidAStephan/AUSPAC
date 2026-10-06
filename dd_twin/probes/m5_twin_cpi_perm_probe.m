@@ -4,7 +4,7 @@
 % leg live), selected by the caller setting `m5Arm` BEFORE invoking this script by name (a
 % SCRIPT, matching shock_battery.m's/m4_twin_sgap_legs_probe.m's own contract exactly).
 %
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_M5_TWIN_CPI_PERMANENT.md Sec1 PART(b).
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_M5_TWIN_CPI_PERMANENT.md Sec1 PART(b).
 % TEMPLATE: dd_twin/probes/m4_twin_sgap_legs_probe.m (T1 PRIMARY-arm fix, T3/T4/T5 quarters,
 % the two-pass normaliser cq_run_norm_arm/cq_parse_labeled_line, C-M7/C-M8/C-M9/C-M10 idioms).
 %
@@ -25,7 +25,7 @@
 %
 % ARM DISPATCH (m5Arm, set by the runner):
 %   'S'   -- the REAL repo's shipped dd_twin, compiled in place, NO EDIT.
-%   'L'   -- a scratch rebuilt to L35B (research/ecb_ladder_2026-09-02/m4_scratch_build.sh).
+%   'L'   -- a scratch rebuilt to L35B (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/m4_scratch_build.sh).
 %   'CF0' -- a SECOND scratch (never ARM L's own tree), au_pc_ecm edits applied
 %            (apply_m5_cf.py) then FORCED TO 0 after set_param_value -- the null control.
 %   'CF1' -- the same CF scratch, au_pc_ecm = pprod('b_ECM_pc') (live). MUST run AFTER CF0 has
@@ -74,13 +74,13 @@ REAL_REPO = '/Users/davidstephan/Documents/AUSPAC';   % ALWAYS the real repo -- 
 
 switch m5Arm
     case 'S'
-        reportPath = fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', 'm5_twin_cpi_perm_report_M5A_SHIPPED.txt');
+        reportPath = fullfile(REAL_REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm5_twin_cpi_perm_report_M5A_SHIPPED.txt');
         openMode = 'w';
     case 'L'
-        reportPath = fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', 'm5_twin_cpi_perm_report_M5A_L35B.txt');
+        reportPath = fullfile(REAL_REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm5_twin_cpi_perm_report_M5A_L35B.txt');
         openMode = 'w';
     otherwise
-        reportPath = fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', 'm5_twin_cpi_ecm_cf_report_M5A.txt');
+        reportPath = fullfile(REAL_REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm5_twin_cpi_ecm_cf_report_M5A.txt');
         openMode = 'w'; if strcmp(m5Arm, 'CF1'), openMode = 'a'; end   % CF0 then CF1, ONE file, sectioned
 end
 
@@ -203,7 +203,7 @@ try
     cqrep('C-M9 (2 of 2) solver triple re-asserted after twin_baseline: PASS\n\n');
 
     S = shock_defs('equivalence');
-    IX = readtable(fullfile(REAL_REPO, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+    IX = readtable(fullfile(REAL_REPO, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
 
     % ---- C-M7: compiled equation scan, VERBATIM, every arm ----
     modTxt = fileread('consumption_joint.mod');
@@ -289,7 +289,7 @@ try
     certVal = containers.Map('KeyType', 'char', 'ValueType', 'double');
     for si0 = 1:numel(shockList)
         shN0 = shockList{si0}; qc0 = certQ(shN0);
-        CT0 = readtable(fullfile(REAL_REPO, 'research', 'standard_shocks_2026-08-19', 'csv', [shN0 '.csv']));
+        CT0 = readtable(fullfile(REAL_REPO, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', [shN0 '.csv']));
         certRow0 = CT0(CT0.regime == 0 & CT0.quarter == qc0, :);
         certVal(shN0) = certRow0.real_exchange_rate_pct;
     end

@@ -287,7 +287,7 @@ BEVERIDGE: labour-market vacancy block. Two variants (both default OFF, bit-iden
 
 ```text
 COMFX: fast commodity-NEWS channel into the FX risk premium. Register 4.3 (impact-timing gap).
-  research/session_2026-07-26/C1_commodity_timing_mechanism.md. New AR(1) state rp_com driven by
+  research/sessions_archive/session_2026-07-26/C1_commodity_timing_mechanism.md. New AR(1) state rp_com driven by
   dln_pcom (the commodity price GROWTH rate, not the level pcom_gap), entered into s_gap QUASI-
   DIFFERENCED so rho_s does not re-accumulate it (rp_com's own persistence rho_rp_com carries it,
   not the RER's rho_s=0.775). Two new parameters (beta_s_news, rho_rp_com), one new state, NO new
@@ -327,7 +327,7 @@ COMFX: fast commodity-NEWS channel into the FX risk premium. Register 4.3 (impac
   is presently an ABANDON-grade result, not a DORMANT one, and shipping it as default-on would
   smuggle a re-badged beta_s_tot (closed item) past the closed-item rule.
   M6 ADDENDUM (2026-07-26, dynare/au_pac.mod L3081 = the PVMODE_iuip==1 branch of [name='s_gap'] wiring fix,
-  research/m6_2026-07-26/M6_diagnosis.md):
+  research/blocks/trade_fx/m6_2026-07-26/M6_diagnosis.md):
   the s_gap PVMODE_iuip==1 branch (REGIME=1/2) now carries a genuine "- beta_s_tot * pcom_gap" level
   channel in ALL THREE regimes (it previously carried none in REGIME=1/2). The marginal case for
   ALSO shipping COMFX default-on as a second, K5-failed, level-like channel is correspondingly
@@ -426,9 +426,9 @@ Full-coverage import-netted expenditure-GDP LEVEL minus the same aggregate poten
 statistical-discrepancy gap sd_gap: stationary BY the theta_E error-correction and NOT small -- its std is 0.84x the
 output gap's own, and 1.4x-7x the ABS E-vs-P counterpart depending on which comparator (published SD, chain-volume
 direct, scale-free, or innovation-matched) is used. Measured 2026-08-03; panel:
-research/sd_gap_2026-08-03/sd_gap_data_benchmark.py; leg attribution: diagnostics/sd_gap_decomp_report.txt.
+research/model_build/accounting_identities/sd_gap_2026-08-03/sd_gap_data_benchmark.py; leg attribution: diagnostics/sd_gap_decomp_report.txt.
 Report-only. Govt enters as w_gc + w_gi (= w_g by Check H (g)) -- the full expenditure concept, unlike yhat_dom's market slice.
-STAGE A (2026-08-04, research/gdp_identity_closure_2026-08-04/SPEC.md §4): + the cap_rec_E EC MIRROR below.
+STAGE A (2026-08-04, research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/SPEC.md §4): + the cap_rec_E EC MIRROR below.
 ```
 
 <sub>from `au_pac.mod` block comment, pre-split line 4691</sub>
@@ -544,7 +544,7 @@ non-mining CES substitution elasticity; loads user-cost target ib_hat  [sector r
 <sub>from `au_pac.mod` trailing comment, pre-split line 1081</sub>
 
 ```text
-belief-IS rate slope, MODEL UNITS. IMPOSED (reclassified from CALIBRATED, A1 sigma_q IV/SVAR review 2026-07-25, research/long_horizon_2026-07-25/A1_sigma_q_iv_design.md SS10): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2_c doctrine), and no in-repo instrument is both relevant (max first-stage F=6.01<10) and excludable (every candidate -- commodity, world demand, TWI/term-spread -- has a model-wired direct channel per au_pac.mod's own equations); the AR 95% set [-0.090,+0.095] and 2SLS span [-0.062,+0.084] both straddle 0 and are NOT decisive because invalid instruments make AR a confidence set for the wrong parameter. Correcting the prior provenance: the cited ESAT "percent-native posterior 0.0555 even under a 0.0648-pinning prior" is prior-dominated (posterior sd 0.0047 vs effective prior sd 0.005; lambda-sensitivity 0.0640/0.0552/0.0306 at lam=0.1/0.2/0.5) and unrestricted HAC OLS is 0.0016 (t=0.10) -- neither is data support for the value. Value is instead PINNED by the belief-live transmission-consistency inversion sigma_q = LR*(1-lambda_q)/25 with LR*=0.3250% (the sustained belief-IS gap under a 100bp rate shock), which is a theory/consistency target under project policy, not a free calibration. CLOSED (adjudicated 2026-07-25, companion-space doctrine -- research/stages012_2026-07-25/Q3_doctrine_ruling.md): sustained-gap pin KEPT. LR*=0.3250% is a BELIEF-INTERNAL consistency target -- the live model's DC gain is exactly 0 (LR-neutral), so LR* has no live counterpart and must not be described as live long-run transmission. Trough-matching (fixed point 0.00799017, 1.90x) REJECTED: metric undefined under REGIME=1 (sigma_q inert); first-order self-defeating (live trough shallows 3.4%); collapses lambda_companion -42%, fails Leg D ~1.7x, forces kappa_w->606; regen h-loading effects (-14..-29%) dominate and oppose first-order deltas. Leg D admissible band: sigma_q in [0.004163, 0.004294].
+belief-IS rate slope, MODEL UNITS. IMPOSED (reclassified from CALIBRATED, A1 sigma_q IV/SVAR review 2026-07-25, research/model_build/ll_production/long_horizon_2026-07-25/A1_sigma_q_iv_design.md SS10): the single-equation slope is unidentified by the gap-on-rate simultaneity (b2_c doctrine), and no in-repo instrument is both relevant (max first-stage F=6.01<10) and excludable (every candidate -- commodity, world demand, TWI/term-spread -- has a model-wired direct channel per au_pac.mod's own equations); the AR 95% set [-0.090,+0.095] and 2SLS span [-0.062,+0.084] both straddle 0 and are NOT decisive because invalid instruments make AR a confidence set for the wrong parameter. Correcting the prior provenance: the cited ESAT "percent-native posterior 0.0555 even under a 0.0648-pinning prior" is prior-dominated (posterior sd 0.0047 vs effective prior sd 0.005; lambda-sensitivity 0.0640/0.0552/0.0306 at lam=0.1/0.2/0.5) and unrestricted HAC OLS is 0.0016 (t=0.10) -- neither is data support for the value. Value is instead PINNED by the belief-live transmission-consistency inversion sigma_q = LR*(1-lambda_q)/25 with LR*=0.3250% (the sustained belief-IS gap under a 100bp rate shock), which is a theory/consistency target under project policy, not a free calibration. CLOSED (adjudicated 2026-07-25, companion-space doctrine -- research/model_build/ll_production/stages012_2026-07-25/Q3_doctrine_ruling.md): sustained-gap pin KEPT. LR*=0.3250% is a BELIEF-INTERNAL consistency target -- the live model's DC gain is exactly 0 (LR-neutral), so LR* has no live counterpart and must not be described as live long-run transmission. Trough-matching (fixed point 0.00799017, 1.90x) REJECTED: metric undefined under REGIME=1 (sigma_q inert); first-order self-defeating (live trough shallows 3.4%); collapses lambda_companion -42%, fails Leg D ~1.7x, forces kappa_w->606; regen h-loading effects (-14..-29%) dominate and oppose first-order deltas. Leg D admissible band: sigma_q in [0.004163, 0.004294].
 ```
 
 ## beta_u_belief
@@ -627,7 +627,7 @@ the cumulative Q13 appreciation; most of the eventual response is carried by the
 endogenous NFA/FEER stabiliser (-alpha_s_nfa*(nfa_gdp(-1)-nfa_bar(-1))), NOT the
 UIP/monetary-reaction channel (sweep_beta_sgap.m).
 CORRECTED 2026-07-26 (C1 commodity-timing investigation, register 4.3;
-research/session_2026-07-26/C1_commodity_timing_mechanism.md S1.3): this comment
+research/sessions_archive/session_2026-07-26/C1_commodity_timing_mechanism.md S1.3): this comment
 previously said "the UIP/monetary-reaction channel carries the transitory commodity
 appreciation" -- that is FALSE, re-measured this session via rho_s-accumulated
 term-by-term attribution of a 10pp eps_pcom IRF. Cumulative share of the Q13
@@ -642,7 +642,7 @@ not UIP); even 0.0010 overshoots (-7.2%), and the AR(1)-consistent 0.024 gives -
 direct leg DOUBLE-COUNTS a channel that is already live).
 Do NOT raise this coefficient on cointegration arithmetic; sweep the TOTAL, not the leg.
 M6 WIRING FIX (2026-07-26, dynare/au_pac.mod L3081 = the PVMODE_iuip==1 branch of
-[name='s_gap']; research/m6_2026-07-26/M6_diagnosis.md):
+[name='s_gap']; research/blocks/trade_fx/m6_2026-07-26/M6_diagnosis.md):
 the attribution above was REGIME=0-only because the PVMODE_iuip==1 branch (REGIME=1
 full-MCE, REGIME=2 HYBRID) carried NO "-beta_s_tot*pcom_gap" term at all -- an unratified
 implicit zero, not a swept value. M6 added the identical term to that branch (VALUE
@@ -690,7 +690,7 @@ the disclosure that lambda_w/gamma_w (this 24-Jul AENA run) and the kappa_w nume
 
 ```text
 ESTIMATED/ESAT-BVAR; corrected 2026-07-26, W1 wage-anchor-provenance investigation,
-research/session_2026-07-26/W1_wage_anchor_provenance.md). TRUE PROVENANCE of the 0.3432
+research/sessions_archive/session_2026-07-26/W1_wage_anchor_provenance.md). TRUE PROVENANCE of the 0.3432
 numerator: constrained OLS (quadprog QP), estimate_wage_phillips_constrained.m,
 commit 3829d8b, 2026-05-30, run on the THEN-CURRENT synthetic-ULC pi_w regressand
 (pi_w = diff(log(ulc))*100, retired as spurious on 2026-06-30 / 061fcb7). The ESAT-BVAR
@@ -834,7 +834,7 @@ wealth_gap, :3680) -- nfa_gdp does NOT reach consumption. What is LIVE: the alph
 competitiveness stabiliser below (-alpha_s_nfa*(nfa_gdp(-1)-nfa_bar(-1)) in s_gap, both PVMODE_iuip
 branches) is NOT reporting-only and is quantitatively dominant -- it carries 63.31% of the Q13
 commodity appreciation in REGIME=0 and 78.09% (HYBRID) / 84.25% (full-MCE) post-M6. See
-research/session_2026-07-27/B_m7_feer.md for the full attribution.
+research/sessions_archive/session_2026-07-27/B_m7_feer.md for the full attribution.
 ```
 
 ## theta_nfa
@@ -844,7 +844,7 @@ research/session_2026-07-27/B_m7_feer.md for the full attribution.
 <sub>from `au_pac.mod` block comment, pre-split line 1480</sub>
 
 ```text
-2026-07-30 (research/session_2026-07-30/B_theta_nfa_vs_alpha_s_nfa.md §4.2): it
+2026-07-30 (research/sessions_archive/session_2026-07-30/B_theta_nfa_vs_alpha_s_nfa.md §4.2): it
 sits beside flow legs (tb_gap, inc_out_gap feeding nfa_gdp, :3185) that are
 QUARTERLY-GDP class (no /4 bridge). A dedicated FX-revaluation regression could not
 adjudicate the unit class (t=+1.46 quarterly-class / consistent-looking annual-class
@@ -862,7 +862,7 @@ half-life arithmetic is correct: ln0.5/ln0.95=13.51q). NOT report-only: nfa_gdp'
 mean-reversion speed shapes the LIVE alpha_s_nfa FEER leg in s_gap (see the
 retraction note above nfa_reval). Only the kappa_nfa=0 wealth/consumption leg is
 reporting-only. ⚠ CLOSED-BY-OMISSION, NOT CLOSED-BY-DECISION (2026-07-30,
-research/session_2026-07-30/B_theta_nfa_vs_alpha_s_nfa.md): this comment carries no
+research/sessions_archive/session_2026-07-30/B_theta_nfa_vs_alpha_s_nfa.md): this comment carries no
 identification claim, and none was ever made -- but three independent AU-data routes
 now agree the value is rejected, all on the FAST side: accounting-identity drag
 0.0141 (se 0.0010), structural regression with flow coefficients free 0.0153 (se
@@ -907,7 +907,7 @@ hit that target given a measured within-period GE loop gain of 1.1035:
     beta_s_news = (0.0624 - 0.0188) / 1.1035 = 0.0395   [SUPERSEDED -- see beta_s_news= line below]
 That comparator (0.0624) has since been RETRACTED (-> 0.22-0.27, impact TWI-level-per-ln-pcom
 elasticity; the model's own undershoot is ~12x, not ~3.3x). See
-research/session_2026-07-27/A_comfx_phaseA.md.
+research/sessions_archive/session_2026-07-27/A_comfx_phaseA.md.
 NOTE (added 2026-07-26, M6): the "+0.0188" premise above is REGIME=0-measured and was, at the time it
 was written, silently assumed to hold everywhere. It did not: pre-M6, the PVMODE_iuip==1 branch
 (REGIME=1 full-MCE, REGIME=2 HYBRID) had NO beta_s_tot term at all and delivered Q1 = -0.0134 (wrong
@@ -916,9 +916,9 @@ calibration hit the RF target only in REGIME=0 and under-delivered by ~52% in th
 regimes. Measured with COMFX=1 POST-M6 (dynare/au_pac.mod L3081, the PVMODE_iuip==1 branch of [name='s_gap'], wiring fix; beta_s_tot value
 UNCHANGED at 0.0003): R0 +0.062352 | R1 +0.061926 | R2 +0.062976 -- M6 does NOT invalidate the OLD
 calibration's internal logic; it REPAIRS the premise the calibration silently assumed. See
-research/m6_2026-07-26/M6_diagnosis.md.
+research/blocks/trade_fx/m6_2026-07-26/M6_diagnosis.md.
 
-S3 RE-ESTIMATION (2026-07-27, Phase-A, research/session_2026-07-27/A_comfx_phaseA.md): DIRECT
+S3 RE-ESTIMATION (2026-07-27, Phase-A, research/sessions_archive/session_2026-07-27/A_comfx_phaseA.md): DIRECT
 finite-distributed-lag estimation on dln_pcom (spec DT, filter-free cumulated dln_twi, 1993Q2+,
 N=133) gives beta0 = 0.2206 (HAC se 0.0739, t=2.99), implying beta_s_news = 0.1829 (se 0.0670);
 corroborated by spec D (dln_pcom lags, primary spec) at beta_s_news = 0.2163 (se 0.1152, t=2.02).
@@ -976,7 +976,7 @@ ones: long-run demand-to-potential and demand-to-VA reconciliation (sd_gap close
 <sub>from `au_pac.mod` block comment, pre-split line 1609</sub>
 
 ```text
-STAGE A SWITCH (2026-08-04, research/gdp_identity_closure_2026-08-04/SPEC.md §4): scales the cap_rec_E
+STAGE A SWITCH (2026-08-04, research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/SPEC.md §4): scales the cap_rec_E
 expenditure-side mirror of the theta_dem/theta_dem_nmk demand-to-potential drains. 1 = mirror ON (the drain
 cancels out of sd_gap and becomes the named cap_rec_E line); 0 = reproduces the pre-2026-08-04 model
 BIT-IDENTICALLY (the phi_mcapex_dom=0 precedent). Not an estimated elasticity -- a disclosed reconciliation
@@ -1114,7 +1114,7 @@ On any io_bridge re-pin, re-derive s_m — guarded by dynare/aux/check_weight_cl
 
 ===== PHASE 1 (2026-08-04): s_m 0.985389 -> 1.004045, and s_m STOPS BEING A FUDGE. =====
 Two defects were found underneath every content in this block and fixed together. Full derivation
-and measurement: research/gdp_identity_closure_2026-08-04/SPEC.md §4x.
+and measurement: research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/SPEC.md §4x.
 
 (1) THE I-O BRIDGE DID NOT CLOSE. data/build_io_bridge.m combined an INDUSTRY x INDUSTRY,
     domestic-only Leontief inverse (Table 7, direct allocation of imports) with a PRODUCT-axis,
@@ -1199,7 +1199,7 @@ import-intensive (leak 0.273170 vs 0.323403).
 
 ```text
 Option 0a DIVISION SATELLITE rows (report-only; build_io_division_rows.m, ABS 5209 2021-22 IxI; see
-research/IO_LINKAGES_SCOPING_2026-07-23.md). Divisions partition market-ex-ag: cst = construction
+research/blocks/industry/IO_LINKAGES_SCOPING_2026-07-23.md). Divisions partition market-ex-ag: cst = construction
 (IOIG 3001-3201), gds = goods-producing ex construction (manufacturing 1101-2502 + utilities 2601-2901),
 svc = market services (rest, incl 6702 real-estate services). The svc row and s_div_svc are EXACT
 residuals of the pinned m_k bridge scalars / of 1, so the three divisions sum to the live aggregate to
@@ -1430,7 +1430,7 @@ POSITIVE because dln_ib itself mechanically CONTAINS w_ib_m*dln_ib_m via the agg
 ln_ib_level = w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_cyc (with diff(ln_ib_m_cyc) == dln_ib_m exactly): the
 pre-existing -w_ib*m_ib*w_ib_m*dln_ib_m subtraction exactly cancels that embedded term, so the net mining-capex
 coefficient in dln_Q_nm_dem is +w_ib*phi_mcapex_dom*w_ib_m >= 0 -- no double-count. Gated live by this
-parameter (=0 restores the pre-C4 zero-multiplier behavior bit-identically); see research/MCAPEX_SPILLOVER_C4_NOTE.md
+parameter (=0 restores the pre-C4 zero-multiplier behavior bit-identically); see research/blocks/investment/MCAPEX_SPILLOVER_C4_NOTE.md
 for the 2003-2012 historical-decomposition test that set the default below.
 ===== STAGE J (2026-08-04): the C4 construction DOUBLE-DEDUCTS IMPORTS. =====
 Measured, not asserted. AT chi_mcapex = 0 (the pre-Stage-J model, which these figures describe)
@@ -1439,7 +1439,7 @@ a $ of mining capex routed phi_mcapex_dom = 0.5459 of market VA, ZERO non-market
 slot at all), and 0.1633 of imports -- 0.7092 in total, leaving 0.2908 per dollar uncovered
 against 0.0596 for every other investment dollar. That 4.9x gap WAS eps_ib_m's 58%
 identity error: at impact the whole sd_gap is mining capex's, and 0.0612pp/0.2104pp = 0.2909
-reproduces the parameter algebra exactly (research/gdp_identity_closure_2026-08-04/SPEC.md §4u).
+reproduces the parameter algebra exactly (research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/SPEC.md §4u).
 WHY IT DOUBLE-DEDUCTS: m_ib is VA content per $ of the capital-goods bundle and ALREADY nets that
 bundle's own import content (1-m_ib-n_ib = 0.3227; io_bridge's own leak_ib = 0.288660). Multiplying
 by (1-omega_m_imp) removes another 17.4% of the SAME leakage. The C4 note's stated rationale --
@@ -1759,7 +1759,7 @@ PHASE 1 basis (was 1.245147987969), and are thereby chain-volume-consistent cont
 coefficients (raw pins stay in data/io_bridge_coefficients.csv). w_nm_g deliberately NOT rescaled (belief-seam
 reader :~3430 + ln_QN_g netting :~2614 + its own I-O provenance). The historical -0.0131 [superseded] wedge
 (old sum 0.1718 vs 0.1849) is retired; guarded by dynare/aux/check_weight_closure.py (Check H). Derivation +
-wedge-attribution caveats: research/weight_closure_2026-08-02/SPEC_A_closure.md (sec 1.3, R3, R9).
+wedge-attribution caveats: research/model_build/accounting_identities/weight_closure_2026-08-02/SPEC_A_closure.md (sec 1.3, R3, R9).
 ```
 
 ## ln_QN_nm
@@ -1785,7 +1785,7 @@ build_io_bridge.m writes it verbatim -- the 2026-07-27 Leg-E tag pointed there w
 the literal WAS the raw pin; that lineage is kept on the record here).
 @prov-exempt DERIVED 2026-08-02 closure rescale: literal = raw io_bridge pin 0.081823
 (provenanced: data/io_bridge_coefficients.csv, nominal_basic_price) x s_n
-1.245147987969; see research/weight_closure_2026-08-02/SPEC_A_closure.md
+1.245147987969; see research/model_build/accounting_identities/weight_closure_2026-08-02/SPEC_A_closure.md
 ```
 
 ## ln_Leff_cyc
@@ -1805,7 +1805,7 @@ effective-labour-supply input anchor = pop x partrate x hours x (1-u*) x lambdaN
 <sub>from `au_pac.mod` block comment, pre-split line 2266</sub>
 
 ```text
-===== EXPORT CONTENT SPLIT (2026-08-04, research/gdp_identity_closure_2026-08-04/SPEC.md) =====
+===== EXPORT CONTENT SPLIT (2026-08-04, research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/SPEC.md) =====
 m_x/n_x are TOTAL-export averages. The demand-driven export leg (RER b3_x*s_gap, world activity
 b2_x*yhat_us) is economically NON-RESOURCE: resource volumes are price-rationed and already enter
 production via dln_x_res = eta_xm*(dln_Q_m-g_qm) (register §5.44). Applying the total-export
@@ -1835,7 +1835,7 @@ because the residual derivation then returns m_xnr = m_x.
     "the split makes dln_x_res live, and dln_x_res == eta_xm*(dln_Q_m - g_qm), so yhat_nm_dem
      acquires a NEW read of MINING OUTPUT, which propagates into the UIP jumper."
   That was an inference from co-occurrence and it is FALSE. Two independent measurements kill it
-  (research/gdp_identity_closure_2026-08-04/xsplit_mechanism_probe.txt):
+  (research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/xsplit_mechanism_probe.txt):
     (1) re-driving the correction off mining CAPACITY ln_QN_m -- which carries no q_m_gap at all,
         since ln_Q_m == ln_QN_m + q_m_gap -- gives max|eig| = 1.089225, IDENTICAL to six decimals.
     (2) setting eta_xm = 0 and b_xres = 0, which makes the correction term identically zero and
@@ -1862,7 +1862,7 @@ because the residual derivation then returns m_xnr = m_x.
   makes the DERIVED residual return *nr == the same average, so both accumulators collapse to
   the pre-split w_x*m_x*(dln_x-g_x) form and the correction coefficient (m_xres-m_xnr) is
   EXACTLY ZERO -- no Jacobian entry, no coupling, bit-identical to the pre-split model.
-  Evidence: research/gdp_identity_closure_2026-08-04/SPEC.md §4c, §4m.
+  Evidence: research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/SPEC.md §4c, §4m.
 ===== CONSUMPTION RENT/NON-RENT CONTENT SPLIT (2026-08-04) =====
 dw_c = 0.1766 of every consumption dollar is DWELLINGS VA, i.e. actual + imputed RENT. Rent is
 proportional to the dwelling capital STOCK, which is predetermined -- so under a cyclical shock
@@ -2279,7 +2279,7 @@ VALUES BELOW ARE UNCHANGED pending the basis experiment (data/pac_blocks/iad_bas
 ANY FIX MUST MOVE BOTH TWINS IN THE SAME COMMIT: correcting non-energy alone takes the GDP-E closure
 error from -0.042% to +1.085%, i.e. WORSE (Sum_j w_j - w_m = 1.000000 exactly, so the expenditure
 identity closes iff the import elasticity is 1).
-AUDIT 2026-08-04, research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 2.
+AUDIT 2026-08-04, research/model_build/accounting_identities/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 2.
 TIER 1a (2026-08-04, IAD_AUDIT_v2.md sec 8.2): the kappa are DERIVED, never typed -- hand-typed
 6-dp literals close the recombination only to ~2.5e-07, which a 1e-9 assert would fail; derived,
 they close to 1.000000000000. Ordering is safe: w_c..w_m are set at :1588-1598 and w_ib_m at :1728.
@@ -2314,7 +2314,7 @@ leg are data-derived and only the self-normalisation fixed point is solved for.
 Solved as a FIXED POINT, not a one-shot ratio, because iad is self-normalising: raising mu_iad_ih
 also raises N and partly gives the weight back. 1.687709 delivers 0.246018 to 0.0e+00.
 TWIN RULE RESPECTED: mu_iad_e_ih carries the SAME factor, so no composition shifts between twins.
-Derivation + assert: research/gdp_identity_closure_2026-08-04/derive_stage_jk_pins.m.
+Derivation + assert: research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/derive_stage_jk_pins.m.
 ```
 
 ## + eps_s;
@@ -2330,7 +2330,7 @@ FX reads the TRANSITORY commodity gap only (keeps s_gap STATIONARY). PERMANENT D
 <sub>from `au_pac.mod` trailing comment, pre-split line 2652</sub>
 
 ```text
-2026-07-26 M6 WIRING FIX: this branch was silently missing "- beta_s_tot * pcom_gap" (present in the PVMODE_iuip==0 branch above), producing a wrong-signed Q1 s_gap commodity elasticity (-0.0134, i.e. AUD depreciates on a commodity boom) in REGIME=1 (full-MCE) and REGIME=2 (HYBRID) -- the two regimes designated for IRF/scenario work. Fix: added the identical term, SAME closed value beta_s_tot=0.0003 (UNCHANGED, not re-litigated), same regressor pcom_gap, same date t, same sign as the PVMODE_iuip==0 branch above (L3075) -- verified REGIME=0 bit-identical (max|delta|=0.000e+00) and all three BK gates untouched to 9dp. The 2026-06-09 (6c2cf64) "pure forward rate differential, no commodity term (foreign exogenous)" rationale for the original omission no longer governs: 6029160 (alpha_s_rlong) and 51207b8 (alpha_s_nfa) subsequently added two backward-dated DOMESTIC legs to this same branch -- one of which (NFA/FEER) delivers 78.09% (REGIME=2 HYBRID) / 84.25% (REGIME=1 full-MCE) of this branch's own Q13 commodity response -- so "pure forward differential" no longer describes this equation. [S1 CORRECTION, 2026-07-27: this comment previously cited 91.5%, sourced from research/m6_2026-07-26/M6_diagnosis.md §3, which computed the REGIME=2 total WITHOUT the beta_s_tot slice this fix adds two lines above (+0.1478 at Q13) -- an apples-to-oranges pre-fix/post-fix mismatch, not a re-measurement. The correct post-M6 shares (78.09% / 84.25%) are measured against the fixed branch and reported in research/session_2026-07-27/B_m7_feer.md §1.3.] rho_s remains DELIBERATELY ABSENT here. RE-MEASURED 2026-07-30 (research/session_2026-07-30/A_3141_claim_audit.md; scratch mods dynare/au_pac_A3141{ctl,rhos}_SCRATCH.mod, control byte-identical to this file and reproducing both pinned gate values exactly): adding rho_s * s_gap(-1) to this branch does NOT break determinacy in either forward regime -- n_exp==nfwd holds in both (HYBRID 3==3, full-MCE 11==11) -- and the full-MCE gate PASSES unchanged (max|eig| 2.216785 -> 2.216783, band 2.221267; the binding PAC-employment root is inert). The previous wording here ("load-bearing for the full-MCE BK gate") was FALSE on both nouns: it is not the BK condition and it is not full-MCE. What restoring rho_s actually does is displace the beta_uip jumper root 1.087599 -> 1.089274, which exceeds the HYBRID band 1.088043 by 0.11% -- so the HYBRID gate fails on eig_ok alone (7 of its 8 predicates still pass) -- and amplify the 100bp monetary s_gap peak 3.3-3.5x (-0.609 -> -2.148 HYBRID; -0.594 -> -1.968 full-MCE, both still inside the gate's own |s_gap|<5% bound). The 2026-06-09 (6c2cf64) basis for the original deletion -- "left full-MCE s_gap at -8% after the jumper normalization alone" -- no longer describes this model: alpha_s_uip has since gone 0.15 -> 0.0185 (8.1x), and the measured figure today is -1.97%. OPERATIONALLY: still do NOT add rho_s back -- a committed gate does fail -- but cite the HYBRID eigenvalue band, not determinacy, and not full-MCE.
+2026-07-26 M6 WIRING FIX: this branch was silently missing "- beta_s_tot * pcom_gap" (present in the PVMODE_iuip==0 branch above), producing a wrong-signed Q1 s_gap commodity elasticity (-0.0134, i.e. AUD depreciates on a commodity boom) in REGIME=1 (full-MCE) and REGIME=2 (HYBRID) -- the two regimes designated for IRF/scenario work. Fix: added the identical term, SAME closed value beta_s_tot=0.0003 (UNCHANGED, not re-litigated), same regressor pcom_gap, same date t, same sign as the PVMODE_iuip==0 branch above (L3075) -- verified REGIME=0 bit-identical (max|delta|=0.000e+00) and all three BK gates untouched to 9dp. The 2026-06-09 (6c2cf64) "pure forward rate differential, no commodity term (foreign exogenous)" rationale for the original omission no longer governs: 6029160 (alpha_s_rlong) and 51207b8 (alpha_s_nfa) subsequently added two backward-dated DOMESTIC legs to this same branch -- one of which (NFA/FEER) delivers 78.09% (REGIME=2 HYBRID) / 84.25% (REGIME=1 full-MCE) of this branch's own Q13 commodity response -- so "pure forward differential" no longer describes this equation. [S1 CORRECTION, 2026-07-27: this comment previously cited 91.5%, sourced from research/blocks/trade_fx/m6_2026-07-26/M6_diagnosis.md §3, which computed the REGIME=2 total WITHOUT the beta_s_tot slice this fix adds two lines above (+0.1478 at Q13) -- an apples-to-oranges pre-fix/post-fix mismatch, not a re-measurement. The correct post-M6 shares (78.09% / 84.25%) are measured against the fixed branch and reported in research/sessions_archive/session_2026-07-27/B_m7_feer.md §1.3.] rho_s remains DELIBERATELY ABSENT here. RE-MEASURED 2026-07-30 (research/sessions_archive/session_2026-07-30/A_3141_claim_audit.md; scratch mods dynare/au_pac_A3141{ctl,rhos}_SCRATCH.mod, control byte-identical to this file and reproducing both pinned gate values exactly): adding rho_s * s_gap(-1) to this branch does NOT break determinacy in either forward regime -- n_exp==nfwd holds in both (HYBRID 3==3, full-MCE 11==11) -- and the full-MCE gate PASSES unchanged (max|eig| 2.216785 -> 2.216783, band 2.221267; the binding PAC-employment root is inert). The previous wording here ("load-bearing for the full-MCE BK gate") was FALSE on both nouns: it is not the BK condition and it is not full-MCE. What restoring rho_s actually does is displace the beta_uip jumper root 1.087599 -> 1.089274, which exceeds the HYBRID band 1.088043 by 0.11% -- so the HYBRID gate fails on eig_ok alone (7 of its 8 predicates still pass) -- and amplify the 100bp monetary s_gap peak 3.3-3.5x (-0.609 -> -2.148 HYBRID; -0.594 -> -1.968 full-MCE, both still inside the gate's own |s_gap|<5% bound). The 2026-06-09 (6c2cf64) basis for the original deletion -- "left full-MCE s_gap at -8% after the jumper normalization alone" -- no longer describes this model: alpha_s_uip has since gone 0.15 -> 0.0185 (8.1x), and the measured figure today is -1.97%. OPERATIONALLY: still do NOT add rho_s back -- a committed gate does fail -- but cite the HYBRID eigenvalue band, not determinacy, and not full-MCE.
 ```
 
 ## - rp_com
@@ -2353,7 +2353,7 @@ COMFX: commodity-news wedge; this branch (PVMODE_iuip==1, REGIME=1/2) has no rho
 PHASE 1 re-solve: 1.687709 -> 1.464597. The required ih import content
 1 - m_ih - n_ih moved 0.2460 -> 0.2154 on the corrected I-O basis, and the
 fixed point is re-solved against it (residual -2.8e-17); see
-research/gdp_identity_closure_2026-08-04/phase1_pins.txt.
+research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/phase1_pins.txt.
 ```
 
 ## chi_iad_x
@@ -2375,7 +2375,7 @@ leg so the MODEL'S OWN accounting identity closes, claims nothing about AU impor
 disclosed as a calibration. For scale, the audit's AU I-O value is mu_x = 0.1396 (0.1611 with
 re-exports); this trim stops at 0.2510, well short of it.
 
-THE DERIVATION (research/gdp_identity_closure_2026-08-04/derive_iad_export_calibration.m).
+THE DERIVATION (research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/derive_iad_export_calibration.m).
 For a component j moving alone, GDP-E gains w_j*(1-content_j) and GDP-P gains w_j*routed_j plus
 whatever the unrouted sectors do, so the identity wants imports to absorb exactly what is NOT
 routed. Per export leg, from the five-sector I-O partition:
@@ -2631,7 +2631,7 @@ because tripling |gamma_m_ne| triples the FX->trade->yhat->Taylor loop gain in a
 with 0.0396% of HYBRID band left (check_bk.m:92-108). For reference, wp1044's own
 non-energy relative-price elasticity is beta1 = 1.05 with s.e. 1.16 -- insignificant in
 France too, on a different regressor (p_X - p_MO, not the RER).
-See research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 4.3-4.4.
+See research/model_build/accounting_identities/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 4.3-4.4.
 ```
 
 ## b1_m_ne
@@ -2679,7 +2679,7 @@ bundled into a renormalisation commit (it would make an eigenvalue move un-attri
 of HYBRID band left, check_bk.m:92-108). Register T3-7.
 Note also: wp1044 Eq (111) puts 1.26 (Table 3.8.7 beta0) on Delta d_MNRJ where :3370 puts a literal 1, with
 an explicit (1-beta0-beta1)*Delta ybar BGP-restoring term AUSPAC omits (coherent in deviation form).
-See research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 1 item 13, sec 6.4.
+See research/model_build/accounting_identities/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 1 item 13, sec 6.4.
 ```
 
 ## @#if (REGIME == 0) || (PVMODE_yh == 0) || (PVMODE_ugap == 0)
@@ -2843,7 +2843,7 @@ moved to the exogenous ln_Leff_cyc because under the OLD frozen belief-VAR h-lit
 inclusive anchor fed a self-reinforcing capital->output->target->capital loop (k* drifted to +0.32). Under the
 CURRENT analytic growth-neutral kappa expectation (below) the loop is damped: re-tested 2026-08-01, k* wedge
 -0.0037% at H=200 under a permanent +1% TFP step, monetary IRF within 0.14% of the ln_Leff_cyc form
-(research/A2_pac_targets_2026-08-01/A2_DEEPDIVE.md par.6, evidence/v_e1ib_results.txt). REGIME=0-evidence; the
+(research/model_build/expectations_pac/A2_pac_targets_2026-08-01/A2_DEEPDIVE.md par.6, evidence/v_e1ib_results.txt). REGIME=0-evidence; the
 REGIME=1 recursion loads ib_hat growth only, so the swap propagates identically in all regimes (gated all 3).
 ```
 
@@ -3310,7 +3310,7 @@ fraction class and silently 100x. u_meas_rep is a pure leaf -- no state, no equa
 PAC/belief object reads it (verified: max|T(:,u_meas_rep)| = 0) -- so this shock is SPECTRUM-NEUTRAL:
 it adds a column to R and leaves T, every eigenvalue and every other variable's IRF untouched.
 PURPOSE: it gives residual-replay forecasting a dedicated instrument for measured unemployment, so
-eps_n_nm no longer has to be driven to 19-39 s.d. to hit ABS 6202 (research/session_2026-07-28/
+eps_n_nm no longer has to be driven to 19-39 s.d. to hit ABS 6202 (research/sessions_archive/session_2026-07-28/
 A_measurement_shock.md). NB the residual it absorbs is MISFIT, not survey noise -- the ABS series
 shows no identifiable quarterly-frequency measurement error (gamma1(diff) > 0).
 ```
@@ -3495,7 +3495,7 @@ on AU data: omega_m_imp = 0.174 sits BELOW the AU private-GFCF import content 0.
 the NON-MINING content, which is what wp1044 measures (France's I_B is essentially all non-mining) and what
 this strip-and-route structure asserts. omega_m_imp itself is CALIBRATED with no reproducing artefact and is
 load-bearing at :1727 (phi_mcapex_dom), so it must not be rescaled here.
-AUDIT 2026-08-04, research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 2.4.
+AUDIT 2026-08-04, research/model_build/accounting_identities/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 2.4.
 ```
 
 ## iad
@@ -3942,7 +3942,7 @@ A2 ADOPTION STAGE 2 (2026-08-01): PURE-COINTEGRATION STRUCTURE — rho_c_aux 0.5
 rescaled by 1/(1-0.581)=2.3866 so the LONG-RUN content is preserved leg-by-leg (LR loading a_x/(1-rho)
 unchanged); c_hat is now a static structural cointegrating combination (ECB-MC OCOR form) instead of a
 smoothed AR(1) aux. Tested: BK PASS all metrics, supply closure preserved, monetary yhat_au peak
--0.389 vs -0.369 (~5% deeper; research/A2_pac_targets_2026-08-01, evidence/v_e1c_struct_results.txt).
+-0.389 vs -0.369 (~5% deeper; research/model_build/expectations_pac/A2_pac_targets_2026-08-01, evidence/v_e1c_struct_results.txt).
 The old rho_c_aux=0.581 was an ESTIMATED smoothing persistence; replacing it with imposed structure is a
 disclosed deviation under the impose-theory-targets policy (register entry, A2 adoption program).
 kappa_c_gn RE-MINTED and h_pac_c REGENERATED at rho_c_aux=0 the same day (Tier-3 legs A/B coherent).
@@ -4122,7 +4122,7 @@ artefact and must carry the measured number.]
 NOT ABS survey error: the local-level estimator on ABS 6202
 returns sigma_meas=0 (gamma1(diff)=+0.054>0, 193q) -- there is no
 identifiable quarterly-frequency survey noise. See
-research/session_2026-07-28/A_measurement_shock.md Sec.4.
+research/sessions_archive/session_2026-07-28/A_measurement_shock.md Sec.4.
 ```
 
 ## shock_groups(name=ops);
@@ -4414,7 +4414,7 @@ i_10y to i_10y_eh to keep the counter-cyclical gap premia (chi_i10y_u, chi_i10y_
 exchange-rate loop -- see [name='i_10y_eh'] and 5.20. That removed TWO of the three premia and
 left the third. This is the same ruling carried to completion.
 
-EVIDENCE: research/sgap_wedge_2026-08-11/FINDINGS.md; harnesses
+EVIDENCE: research/blocks/trade_fx/sgap_wedge_2026-08-11/FINDINGS.md; harnesses
 diagnostics/m7_sgap_wedge.m and m7_rlong_trace.m (leg decomposition closes to 9.3e-17).
 The wedge it targets is register 1.-35's, and note what that attribution REFUTED: the wedge is
 NOT the branch's 1/(1-rho_s) gain -- both FORWARD regimes, which carry no rho_s term at all,
@@ -4439,7 +4439,7 @@ model-consistent PV there, so its leg is already compensated. Wrapping the WHOLE
 and -0.6859% (full-MCE) -- 3-6x too SMALL, i.e. it breaks monetary transmission -- and barely
 moves the phase ratio (0.999 -> 0.828 vs FIX-A's 0.449). Of the regime-INVARIANT legs,
 beta_s_tot is closed by M6 on a REGIME=0 TOTAL-response sweep (do not re-litigate), which
-leaves this one. research/bop_netlending_2026-08-11/M7_DEEP_DIVE.md.
+leaves this one. research/blocks/trade_fx/bop_netlending_2026-08-11/M7_DEEP_DIVE.md.
 
 EVIDENCE, and note what it is NOT: there is NO surviving empirical comparator for this
 quantity, on either object. The commodity->RER comparators were withdrawn or reject the
@@ -4457,7 +4457,7 @@ excised by the preprocessor there) -- verified, not predicted. max|eig| 1.000000
 
 *block. Lifted 2026-08-12 from `dynare/au_pac.mod` pre-lift L3627.*
 
-SCOPE OF THE "BY DESIGN" CLAIM -- CORRECTED 2026-07-30: the statement previously here -- that the absence of rho_s makes the same coefficient deliver a smaller CUMULATIVE response "by design (Q13 +0.148pp here vs REGIME=0's +0.891pp)" -- is true of the beta_s_tot COMMODITY leg and of that leg only (M6_diagnosis.md §5.3, whose three supporting reasons are each beta_s_tot-specific: that leg's own "sweep the TOTAL, not the leg" rule; the commodity->FX comparator overshoot; and the fact that M6 was fixing an impact-SIGN defect). It does NOT extend to the alpha_s_nfa FEER leg and must not be read as ratifying branch asymmetry in general. The two legs differ in kind: pcom_gap is a stationary transitory gap, so there the branch difference is a difference in response profile; nfa_gdp(-1)-nfa_bar(-1) is a near-I(1) stock, so there the branch difference is a difference in the long-run LEVEL gain -- alpha_s_nfa/(1-rho_s) = 0.889 pp of RER per pp-of-GDP of NIIP in the PVMODE_iuip==0 branch versus alpha_s_nfa = 0.200 pp/pp here. Nobody selected 0.889; it is the quotient of two independently-calibrated numbers, and alpha_s_nfa=0.002 was never swept (research/session_2026-07-27/B_m7_feer.md). That asymmetry is an OPEN QUESTION, not a design, and nothing in this comment bears on M7 FIX-A, which edits only the PVMODE_iuip==0 branch (excised here by the preprocessor) and adds rho_s nowhere. See research/m6_2026-07-26/M6_diagnosis.md for the M6 derivation and gate re-verification, and research/session_2026-07-30/A_3141_claim_audit.md for the re-measurement.
+SCOPE OF THE "BY DESIGN" CLAIM -- CORRECTED 2026-07-30: the statement previously here -- that the absence of rho_s makes the same coefficient deliver a smaller CUMULATIVE response "by design (Q13 +0.148pp here vs REGIME=0's +0.891pp)" -- is true of the beta_s_tot COMMODITY leg and of that leg only (M6_diagnosis.md §5.3, whose three supporting reasons are each beta_s_tot-specific: that leg's own "sweep the TOTAL, not the leg" rule; the commodity->FX comparator overshoot; and the fact that M6 was fixing an impact-SIGN defect). It does NOT extend to the alpha_s_nfa FEER leg and must not be read as ratifying branch asymmetry in general. The two legs differ in kind: pcom_gap is a stationary transitory gap, so there the branch difference is a difference in response profile; nfa_gdp(-1)-nfa_bar(-1) is a near-I(1) stock, so there the branch difference is a difference in the long-run LEVEL gain -- alpha_s_nfa/(1-rho_s) = 0.889 pp of RER per pp-of-GDP of NIIP in the PVMODE_iuip==0 branch versus alpha_s_nfa = 0.200 pp/pp here. Nobody selected 0.889; it is the quotient of two independently-calibrated numbers, and alpha_s_nfa=0.002 was never swept (research/sessions_archive/session_2026-07-27/B_m7_feer.md). That asymmetry is an OPEN QUESTION, not a design, and nothing in this comment bears on M7 FIX-A, which edits only the PVMODE_iuip==0 branch (excised here by the preprocessor) and adds rho_s nowhere. See research/blocks/trade_fx/m6_2026-07-26/M6_diagnosis.md for the M6 derivation and gate re-verification, and research/sessions_archive/session_2026-07-30/A_3141_claim_audit.md for the re-measurement.
 
 ## CPI_BOUND
 
@@ -4480,7 +4480,7 @@ than by inference: fx_root_probe.m read this root's composition and found nfa_gd
 it. A change to the NFA block's own decay MUST therefore move it, and the sign is the expected one
 (a slower stock -- theta_eff 0.0433 -> 0.0183 -- lengthens the FX/traded-price root). The move is
 9.7e-05 in ABSOLUTE terms on a root of 1.0895, and the determinacy margin is essentially unchanged
-(39.2% -> 38.7% consumed). research/theta_nfa_scoping_2026-08-11/.
+(39.2% -> 38.7% consumed). research/blocks/trade_fx/theta_nfa_scoping_2026-08-11/.
 R2 RE-PINNED 2026-08-11d (W6, XM-T2/T3): 1.090589715 -> 1.089419134, drift -1.07e-03, the largest
 of the five and again DOWNWARD. Determinacy holds (n_exp == nsfwrd = 3); R1 unmoved (+3.33e-07),
 not re-pinned; tolerances NOT widened. ★ THIS ONE IS NO LONGER A MYSTERY. fx_root_probe.m
@@ -4523,7 +4523,7 @@ drift +5.94e-07, inside tolerance, so it is NOT re-pinned. EIG_DRIFT_TOL was not
 
 ============================================================================================
 THE EIGENVALUE CHECK WAS SPLIT INTO TWO SEPARATE JOBS (2026-08-04, adjudicated by the principal
-on the evidence in research/gdp_identity_closure_2026-08-04/ROOT_DISPLACEMENT_RULING.md).
+on the evidence in research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/ROOT_DISPLACEMENT_RULING.md).
 
 WHAT WAS WRONG. A single derived band, eig_band = max(1./disc)*(1+eps_hr), was doing two
 unrelated jobs at once:
@@ -4538,7 +4538,7 @@ A tripwire that must be loosened every time it fires stops being a tripwire.
 MEASURED, not assumed: determinacy holds far beyond any root this model has ever produced.
 RE-MEASURED 2026-08-07 at the current vintage (gates/determinacy_boundary_report.txt --
 TRACKED, stamped with the .mod sha1, regenerated by
-research/determinacy_boundary_2026-08-07/measure_det_boundary.m): the export-content ray was
+research/model_build/expectations_pac/determinacy_boundary_2026-08-07/measure_det_boundary.m): the export-content ray was
 overdriven to lambda=512 with n_exp == nsfwrd HOLDING at every point, reaching
 max|eig| = 1.2075 (+10.8% of level). The boundary is BEYOND that; 1.2075 is the
 verified-determinate point. This supersedes the 2026-08-04 figure 1.1183, which (a) was a
@@ -4584,7 +4584,7 @@ REGIME=2 HYBRID   1.089898  -- 2026-08-04, EXPORT CONTENT SPLIT (au_pac.mod m_xr
 STAGE F IMPORT SUBSTITUTION (phi_msub=1) both LANDED, on the
 discharged §1.-4 adjudication. Displacement +0.001251 = +0.1150%
 of level. MEASURED per-edge and jointly on one compile
-(research/gdp_identity_closure_2026-08-04/
+(research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/
 combined_displacement_probe.txt): export split alone +0.000579
 (+0.0532%), import substitution alone +0.000681 (+0.0625%), sum
 of parts +0.001260, measured combined +0.001251 -- a cross-term
@@ -4710,17 +4710,17 @@ its closure devices (kappa_xq 0.24 via ln_wdr_cap, theta_rer_com 0.214,
 chi_i10y_pv 4.00 on the i_10y/i_10y_eh split, chi_m_cyc 0.50;
 chi_i10y_u ruled out by the ray attribution) -- the rate-block split is
 a genuine wiring change; tripwire fired as designed, determinacy holds
-at both regimes (research/theta_zero_closure_2026-08-08/DIAG_PV.txt).
+at both regimes (research/model_build/ll_production/theta_zero_closure_2026-08-08/DIAG_PV.txt).
 2026-08-08 P1 income-package re-pin: R2 1.091724 -> 1.092277 (+5.07e-04 rel), moved by the
 household income re-plumbing (cross-model shortlist #1,
-research/cross_model_comparison_2026-08-08/P1_SPEC.md): alpha_c_wb
+research/comparators/cross_model_comparison_2026-08-08/P1_SPEC.md): alpha_c_wb
 wage-bill leg + alpha_tr_tauG transfer-rule bite with the
 w_G_res/tau_G_res exact resource netting + recomposition-form c_hat
 tilts (a_c_y KEPT 1.0 -- trend-absorption; the 0.7613 residual
 variant was rejected by check_bk_var nonmon reversion). bk_ok holds
 (n_exp==nsfwrd==3); R1 pin unmoved within tol.
 2026-08-08 P2 fiscal-arithmetic re-pin: R2 1.092277 -> 1.091788 (-4.47e-04 rel), moved by the P2
-package (research/cross_model_comparison_2026-08-08/P2_SPEC.md +
+package (research/comparators/cross_model_comparison_2026-08-08/P2_SPEC.md +
 RUN_STATE.md P2 entry): w_G debt identity w/ nominal-growth erosion,
 FR-BDF eq.125 FLOW-form tau_G rule (rho_stab_2=0.1, kappa_debt_fiscal
 removed), kappa_wG_stab=0.25 target-form stock leg, revenue legs, AU
@@ -4759,7 +4759,7 @@ IMPROVED (-0.1491 -> -0.1422 %/q against the 0.15 bound). R1 measured
 2.216539019 (-1.17e-05 rel — first R1 re-pin since the theta closure;
 it moved because XM-C5 changes the PAC block's own feedback, which is
 where the R1 jumper lives). Moved by the consumption follow-up program
-(research/consumption_followup_2026-08-09/): XM-C5 retiring the level-gap
+(research/blocks/households/consumption_followup_2026-08-09/): XM-C5 retiring the level-gap
 hand-to-mouth legs (b_HtM/b_HtM_tr/b_HtM_pr -> 0), XM-P4 the ECB-MC
 stock-flow wealth accumulation (theta_fw/s_fw/kappa_ihq), and
 alpha_tr_tauG restored 0.05 -> 0.40. bk_ok holds in BOTH forward regimes
@@ -4926,7 +4926,7 @@ chain of custody is honest; the per-change measurements live in those sessions' 
 R1 2.221311789 unchanged (measured 2.221310748, drift -4.69e-07,
 inside tol). Moved by the four forward-PV cycle anchors
 (pv_anchor_i/uip/rlh/ugap, rho_pv_anchor=0.995, PVMODE_*==1
-branches only — research/shock_longrun_2026-08-14/): each forward
+branches only — research/model_build/ll_production/shock_longrun_2026-08-14/): each forward
 PV now prices its argument NET of a slow anchor so its fixed point
 matches the belief-VAR literal (zero / ibar-consistent). This is
 the fix for the REGIME=1/2 permanent-shock long-run failures
@@ -4952,13 +4952,13 @@ UNMASKING, not a degradation -- the same pattern as the FEER leg before FIX-A, a
 b_s_gap before that. The APPRECIATION phase is essentially untouched in both regimes (R2 trough
 -0.3207%, R1 -0.6822%), i.e. the monetary-transmission claim fx_ok guards is unaffected.
 ⚠ FX_PHASE_TOL was NOT widened. ⚠ Both remain below 1.0, past which the medium-run FX response
-would reverse sign; R2 now sits 0.20 from that boundary. research/sgap_wedge_2026-08-11/.
+would reverse sign; R2 now sits 0.20 from that boundary. research/blocks/trade_fx/sgap_wedge_2026-08-11/.
 AFTER the kappa_w 417.2426 re-pin (was
 R2 0.612364 / R1 0.137220 at kappa_w
 416.9313). Moves of +1.0e-04 and +1.8e-04
 -- kappa_w feeds the wage block, which
 reaches s_gap through the price legs.
-RE-PINNED 2026-08-14 (forward-PV cycle anchors, research/shock_longrun_2026-08-14/): R2
+RE-PINNED 2026-08-14 (forward-PV cycle anchors, research/model_build/ll_production/shock_longrun_2026-08-14/): R2
 0.796661 -> 0.769819, R1 0.214134 -> 0.227971. Both PASSED the one-sided check before the
 re-pin (R2 moved DOWN, R1 +0.0139 within the +0.02 tol); re-pinned anyway so the next
 change is measured against this model, not cumulatively. Cause: pv_anchor_uip/pv_anchor_i
@@ -4989,7 +4989,7 @@ quasi-differencing the drivers (V1, transmission collapses 3.5x), dropping eithe
 (V2a/V2b), recalibrating (a_rl, a_uip) jointly, and structural strip-back -- every configuration
 keeping a live commodity channel lands above the forward range, because the R0-vs-forward gap IS
 the rho_s accumulation and shared coefficients cannot close a branch-asymmetric gap.
-research/sgap_wedge_2026-08-11/ (FINDINGS.md, FX_REFERENCE_COMPARISON.md, 21 artefacts).
+research/blocks/trade_fx/sgap_wedge_2026-08-11/ (FINDINGS.md, FX_REFERENCE_COMPARISON.md, 21 artefacts).
 % (historical) RE-PINNED DOWN 2026-08-11 when M7 FIX-A
 landed: 0.999298 -> 0.449341. This is a RATCHET TIGHTENING, the
 first this pin has had -- every prior move was upward. The hump
@@ -4999,7 +4999,7 @@ and monetary transmission got better, not worse. REGIME=0 now sits
 INSIDE the forward-regime range (full-MCE 0.1423 < 0.4493 <
 HYBRID 0.6232) instead of above both. The headroom warning that
 stood here for one morning is DISCHARGED. Provenance and the
-rejected general correction: research/bop_netlending_2026-08-11/
+rejected general correction: research/blocks/trade_fx/bop_netlending_2026-08-11/
 M7_DEEP_DIVE.md and the FIX-A note at [name='s_gap'].
 PRIOR HISTORY (the 2026-08-11 BOP-1 entry, kept because it records
 why the pin was briefly at ~1.000): the chi_nfa_i net-interest leg
@@ -5023,7 +5023,7 @@ is 1/theta_nfa = 20, and theta_nfa has NO empirical support at all
 (AU NIIP/GDP AR(1) rho = 1.0078, ADF-style t = +0.52 -- a unit root
 is not rejected). Treat any further growth in this hump as BLOCKING
 and resolve M7 rather than re-pinning a third time.
-research/bop_netlending_2026-08-11/.
+research/blocks/trade_fx/bop_netlending_2026-08-11/.
 
 move (~0.03 across 5.1182->8.5191): a change that shifts the
 phase balance enough to matter must be ADJUDICATED and RE-PINNED,
@@ -5202,7 +5202,7 @@ that leg was the whole wedge -- +0.1117% of it, 131%, against the FEER leg's off
 STRUCTURAL rather than a cancellation. The 2026-08-11 attribution also RETIRED the hypothesis
 recorded below (that the wedge was the branch's 4.44x on alpha_s_pi / alpha_s_uip): both of
 those legs measured EXACTLY ZERO, and both FORWARD regimes -- which carry no rho_s at all --
-left a wedge of the same order and the OPPOSITE sign. research/sgap_wedge_2026-08-11/.
+left a wedge of the same order and the OPPOSITE sign. research/blocks/trade_fx/sgap_wedge_2026-08-11/.
 
 ## NM_SGAP_END_PIN_TOL
 
@@ -5215,7 +5215,7 @@ re-pin deliberately, same procedure as NM_END_PIN.
 builds its transition from oo_.dr.ghx rather than this gate's T = -(J0\Jm1). |0.0854-0.0868| =
 0.0014 vs tol 0.010, so the leg PASSES and nothing is broken; recorded so the next re-pin uses
 the gate's own object at the gate's own horizon. diagnostics/m7_rlong_trace.m reproduces both
-numbers side by side. research/sgap_wedge_2026-08-11/FINDINGS.md 2.1.
+numbers side by side. research/blocks/trade_fx/sgap_wedge_2026-08-11/FINDINGS.md 2.1.
 
 ⚠⚠ AND THE ATTRIBUTION NOTE ABOVE IS NOW SUPERSEDED BY MEASUREMENT. "The wedge belongs to
 alpha_s_pi / alpha_s_rlong / alpha_s_uip, each of which still carries the branch's 4.44x" is
@@ -5527,7 +5527,7 @@ were calibrated at 0.03/0.02/0.0 x 2.3866 = 0.0716/0.0477/0. P1 F3 rewrote them 
 (x_j - yh_inc_agg) and XM-C1 brought wealth in, so a BALANCED income+wealth move now nets to zero and
 only recompositions bite. Re-measured on that form, the fragility is gone: C21 at beta_cl = 0.80 —
 the value the 2026-06-19 scoping rejected — returns hump +0.032% R0 / +0.038% R2 against the 0.25%
-threshold and PASSES both regimes (research/fix_workflow_2026-07-23/C21_fragility_register_results.txt,
+threshold and PASSES both regimes (research/model_build/programmes/fix_workflow_2026-07-23/C21_fragility_register_results.txt,
 2026-08-09 run). The constraint that set these values was an artefact of the additive form.
 
 THE VALUES. Relative ordering imposed from ECB-MC Table 1 DE (eta_L 0.537, eta_T 0.286, eta_P 0.098;
@@ -5561,7 +5561,7 @@ share-weighted income aggregate — so a balanced transient income rise adds ZER
 transient budget) while pure recompositions still tilt by relative propensity. [SUPERSEDED 2026-08-09,
 XM-C1: wealth USED to sit outside the transient budget — a disclosed divergence — and now does not;
 a_c_w multiplies (wealth_gap - yh_inc_agg) and the ECB-MC OCOR adding-up is complete. See the a_c_pv/a_c_w
-block below.] Full post-mortem: research/cross_model_comparison_2026-08-08/phase0/adding_up_derivation.md
+block below.] Full post-mortem: research/comparators/cross_model_comparison_2026-08-08/phase0/adding_up_derivation.md
 + P1_SPEC.md addendum.
 
 ## a_c_yh
@@ -5670,7 +5670,7 @@ c*, growth in Dc — instead of AUSPAC's previous both-in-both.
 NOTE the "b_HtM = 0.32 ~ ECB-BASE's estimated theta" comparison recorded in earlier reviews is a
 CATEGORY ERROR: ECB-BASE's theta multiplies a GROWTH term, b_HtM multiplied a LEVEL gap. Same number,
 different object. Terms kept in the equation but zeroed for traceability (alpha_c_w/alpha_c_r pattern).
-Artefact: research/consumption_followup_2026-08-09/results_x1_consumption_sr.txt
+Artefact: research/blocks/households/consumption_followup_2026-08-09/results_x1_consumption_sr.txt
 
 ## alpha_pc_belief
 
@@ -5693,7 +5693,7 @@ compromise: FR-BDF eq.82 has no value-added-price term in the business-investmen
 deflator at all. With it zeroed AUSPAC's four coefficients (own lag 0.474 / pi_Q 0 /
 import 0.097 / anchor 0.429) reproduce FR-BDF's Table 4.7.4 (0.42 / - / 0.11 / 0.47)
 to within rounding. LIVE since chi_rpk=1 (XM-B3). MEASURED, per leg, on a +1pp
-eps_pQ_nm domestic cost push (research/prices_deflators_2026-08-09/
+eps_pQ_nm domestic cost push (research/blocks/prices/prices_deflators_2026-08-09/
 XMP_per_leg_decomp.txt; the other four XM-P legs move rp_k/uc_k/dln_ib by
 EXACTLY zero, so the attribution is unambiguous): the old sign made a domestic
 COST PUSH make capital goods CHEAPER — pi_ib Q1 -0.0262, now +0.0339 — and so
@@ -5878,7 +5878,7 @@ XM-C5 — a material behavioural change bought with a window choice. It would al
 b1_c is mirrored in aux_consumption.mod (h_pac_c) AND aux_consumption_dd.mod (the kappa_c_gn mint), so
 it needs regen_hpac + patch_hpac + regen_kappa_c_gn, not a scalar edit. Becomes adoptable if a future
 vintage restores significance with COVID retained. Artefact:
-research/consumption_followup_2026-08-09/results_x1_consumption_sr.txt
+research/blocks/households/consumption_followup_2026-08-09/results_x1_consumption_sr.txt
 
 ## b_ECM_en
 
@@ -6112,7 +6112,7 @@ measured nfa_level_ss = -188.16 in quarterly-GDP class) was DELIBERATELY NOT IMP
 route i_10y into nfa_gdp -> alpha_s_nfa -> s_gap, and at the committed alpha_s_nfa/theta_nfa it makes
 a 100bp rate rise DEPRECIATE the AUD by ~4.2% -- wrong-signed for monetary transmission, and large
 only because of the 1/theta_nfa = 20 amplification that section 4 below shows has no empirical
-support. Re-open it only together with M7. research/bop_netlending_2026-08-11/.
+support. Re-open it only together with M7. research/blocks/trade_fx/bop_netlending_2026-08-11/.
 
 ## chi_rpk
 
@@ -6439,7 +6439,7 @@ belief seam, cf var_ib in the nm aux).
 
 *parameter. Lifted 2026-08-12 from `dynare/gates/check_identities.m` pre-lift L80.*
 
-(6) import-deflator composite identity (register close 2026-08-03, research/sd_gap_2026-08-03 W2):
+(6) import-deflator composite identity (register close 2026-08-03, research/model_build/accounting_identities/sd_gap_2026-08-03 W2):
 p_M_level == w_m_ne*p_M_ne_level + w_m_e*p_M_e_level identically. Marginal guard value is the
 recursion FORM premises (single unconditional assignment each; same LT_P group; zero SS) -- the
 weight-sum premise is already Check H (i).4. Drift-row style: zero in exact arithmetic; the
@@ -6537,7 +6537,7 @@ now forces one (the published production monetary FX peak would become a Q20
 depreciation while the Q7 appreciation stays intact). What blocks adoption is
 now the explicit fx_phase_ok ratchet in check_bk_var.m/check_bk.m -- a named
 ratchet with a named owner, not an unexplained ceiling.
-See research/var_expectations_2026-08-10/FX_PHASE_ADJUDICATION.md (register
+See research/model_build/expectations_pac/var_expectations_2026-08-10/FX_PHASE_ADJUDICATION.md (register
 1.-34); the older NEXT_SESSION_BRIEF.md in that folder is superseded on this
 point and carries a header saying so.
 THE ADJUDICATION: the belief row's free OLS (+0.1397, t=2.07) and the repo's
@@ -6555,7 +6555,7 @@ estimate_cpi_phillips.m (results_cpi_phillips.txt), the RDP S11 claim is
 withdrawn in a footnote, and EMPIRICAL_ISSUES Issue 3's evidence line is
 replaced. (The earlier note here said the claim also sat in CLAUDE.md; it does
 not -- the theta_yed note is in THIS file, at the theta_yed assignment.)
-Evidence: research/var_expectations_2026-08-10/R2_KAPPA_PI_ADJUDICATION.md.
+Evidence: research/model_build/expectations_pac/var_expectations_2026-08-10/R2_KAPPA_PI_ADJUDICATION.md.
 The value the adjudication would have adopted is 8.5191 -- the SUR posterior
 under the same prior-width rule used for the two persistences (a prior may not
 be tighter than its own OLS se), landing between the 0.05 prior and the 0.1397
@@ -6701,7 +6701,7 @@ targets read a stationary RER gap, which was the only thing insulating the model
 permanent real exchange rate.
 
 WHY THE FX SIDE AND NOT theta_rer -- MEASURED, and this REVERSED the prior of the ticket. The
-correction was decomposed on AU data (research/rer_anchor_2026-08-11/R1_rer_reversion.py; the
+correction was decomposed on AU data (research/blocks/trade_fx/rer_anchor_2026-08-11/R1_rer_reversion.py; the
 object is the model's own pcm_aud_level - pQ_level_nm, built as lnP_US - lnTWI - lnP_AU; ABS 5206
 GDP IPD A2303730T, RBA F11 TWI spliced, RBA I2 GRCPAIUSD; 1993Q1-2026Q1, T=133). Regressing each
 component of dz on ec(-1) over a COMMON regressor set, so the split closes as an IDENTITY
@@ -6738,7 +6738,7 @@ Unconditionally it still cannot reject (ADF -1.837, rho 0.9730, half-life 25.4 q
 Rogoff's 12-20 q band). So the anchor is still IMPOSED on theory with the speed estimated --
 the coefficient policy, and exactly what ECB-BASE does (Table D.11, st. error 0.000) -- but it
 now has some direct empirical support rather than resting on theory plus family precedent.
-Evidence: research/rer_anchor_2026-08-11/{W3_RESULTS.md,R2_rer_bis.py}.
+Evidence: research/blocks/trade_fx/rer_anchor_2026-08-11/{W3_RESULTS.md,R2_rer_bis.py}.
 
 DO NOT ALSO RAISE theta_rer. The measured TOTAL reversion is 0.1062 (BIS mean); this term (0.0937)
 plus the incumbent theta_rer (0.0067) gives 0.1004, which reproduces it. Raising theta_rer as well
@@ -6881,7 +6881,7 @@ csv's imp_ib row is the all-GFCF average and is the WRONG object. Doorless suppl
 wedge until it gets Stage-M/O-class doors (a separate ruling). Net product taxes were already
 never charged (§1.-13). Derivation + predicted per-leg covers (0.94–1.02, dispersion = the
 energy twin's data-free French allocation + the ig proxy below):
-research/wedge_residual_legs_2026-08-07/derive_iad_import_basis.py
+research/model_build/accounting_identities/wedge_residual_legs_2026-08-07/derive_iad_import_basis.py
 
 ### mu_iad_e_c — lifted 2026-08-12
 
@@ -7126,7 +7126,7 @@ permanent-vs-transitory neutrality of the leaf (see the pm_ne comment block) is 
 *parameter. Lifted 2026-08-12 from `dynare/au_pac.mod` pre-lift L2184.*
 
 mining foreign liabilities (A3539070F, $736bn Jun-2025) vs 5204 mining net capital stock
--> implied ~0.71 (range 0.58-0.81); see research/PHIFO_ANCHOR_2026-07-24.md. (Earlier
+-> implied ~0.71 (range 0.58-0.81); see research/blocks/labour/PHIFO_ANCHOR_2026-07-24.md. (Earlier
 "5352 ballpark" attribution was wrong -- 5352 has no industry split.) C19: IRFs robust 0.6-0.8.
 
 ## phi_mcapex_nmk
@@ -7376,7 +7376,7 @@ STRUCTURAL rho_qm/psi_qm_wd/lambda_q_us are unchanged. Kept in sync with dynare/
 *parameter. Lifted 2026-08-12 from `dynare/au_pac.mod` pre-lift L5181.*
 
 AR(1) on the Hamilton(8,4) gap of log national count (ABS 6432 T2, 2003Q3-2026Q1, N=79)
-gives 0.771 (t=10.6) -- 0.75 is within 1 SE. See research/STAMP_DUTY_ELASTICITY_2026-07-24.md.
+gives 0.771 (t=10.6) -- 0.75 is within 1 SE. See research/blocks/households/STAMP_DUTY_ELASTICITY_2026-07-24.md.
 
 ## rho_u_gap
 
@@ -7509,7 +7509,7 @@ XM-P4 (2026-08-09): the fin-wealth stock now ACCUMULATES. rho_fw and omega_sav a
 This is the P4 design of the 2026-08-08 run, which was implemented, gate-REJECTED at every
 persistence on the full-MCE CPI bound, and reverted byte-clean. The bound had 0.6% of headroom
 then; the XM consumption re-wiring (C1/C3/C5) returned it to 10.2%, and P4 now passes.
-Design + the original rejection record: research/cross_model_comparison_2026-08-08/P4_SPEC.md
+Design + the original rejection record: research/comparators/cross_model_comparison_2026-08-08/P4_SPEC.md
 rho_fw (0.802) and omega_sav (0.10) are DELETED, not zeroed: unlike alpha_c_w/alpha_c_r — which
 still multiply live TERMS and are kept at zero for traceability — these two multiplied nothing at all
 after the accumulation rewrite, and a superseded name that still parses is exactly the hazard the
@@ -7566,14 +7566,14 @@ never-route-I(1)-into-a-gap ruling forbids in spirit.
 The old comment's "1/theta_nfa = 20" flow->stock multiplier was wrong on its own terms: the true
 figure was 1/0.043255 = 23.1. It is now 1/0.018254 = 54.8. That gain is still an artefact of the
 device rather than a measurement -- do not read any FEER elasticity built on it as data-supported.
-research/bop_netlending_2026-08-11/, research/theta_nfa_scoping_2026-08-11/.
+research/blocks/trade_fx/bop_netlending_2026-08-11/, research/blocks/trade_fx/theta_nfa_scoping_2026-08-11/.
 
 ### theta_rer_com — lifted 2026-08-12
 
 *parameter. Lifted 2026-08-12 from `dynare/au_pac.mod` pre-lift L1527.*
 
 measured value at which a permanent ToT shock is REAL-NEUTRAL at theta_dem=0 (LR yhat_au
-zero-crossing; research/theta_zero_closure_2026-08-08/DIAG_DIALS.txt PANEL B; end/peak
+zero-crossing; research/model_build/ll_production/theta_zero_closure_2026-08-08/DIAG_DIALS.txt PANEL B; end/peak
 0.018 at Q400). The :2595 real-neutrality claim was previously enforced by the drain.
 nfa_reval -- MEASURED 2026-08-11, register ticket 5.39 CLOSED and its proposed 4x rescale REFUTED.
 The old provenance ("~45% of GDP net foreign-currency exposure", an ANNUAL-GDP-class figure sitting
@@ -7587,7 +7587,7 @@ stock is end-of-quarter -- use end-of-quarter FX. ⚠ CAVEAT, not a defect to fi
 changes" component is negatively correlated with the FX component, so fx+price together give ~0.014
 (t 0.14) -- i.e. the NET valuation effect on the NIIP is statistically zero, and this leg models the
 FX translation channel only. Offsetting it would need a global equity-price state the model lacks.
-research/bop_netlending_2026-08-11/D1_bop_facts.py sections 3 and 7.
+research/blocks/trade_fx/bop_netlending_2026-08-11/D1_bop_facts.py sections 3 and 7.
 
 ## tr_H_fisc
 
@@ -7760,7 +7760,7 @@ laws are pure AR(1): rho_nmk=0.2134 (near-acyclical, beta_nmk=0), rho_dw=0.945.
 P2 (2026-08-08, fiscal F3): AU steady-state vector from in-repo ABS data (5232 T28 / 5512 GFS / 5206),
 replacing FR-BDF's France-verbatim wp736 eq.123-125 values (were: w_F -2.8, w_G -1.6, w_N 0.08,
 tau_F 0.026, tau_G 0.16, tau_N 0.00026). All ratios to QUARTERLY GDP (w_G -0.9 = -22.5% of annual).
-Derivation + series IDs: research/cross_model_comparison_2026-08-08/phase0/au_fiscal_ss_vector.md.
+Derivation + series IDs: research/comparators/cross_model_comparison_2026-08-08/phase0/au_fiscal_ss_vector.md.
 CALIBRATED-DISCLOSED. Known caveat: the satellite closure forces SS NIIP=0 -> households absorb +7.9
 (measured ~6.7-7.35), disclosed there. w_N_ss=0: ABS folds NPISH into households; sector goes inert.
 
@@ -7905,7 +7905,7 @@ live members sit under the same banner as the three dead ones.
 
 P1 (2026-08-08, fiscal F5): REPORTING-ONLY household disposable-income bridge — the share-weighted
 receivable income gaps (normalized w_sav shares; receivable-only + wt_H transfer-double-count caveats:
-research/cross_model_comparison_2026-08-08/phase0/saving_ratio_diag.md) minus a unit-loading PAYG payable
+research/comparators/cross_model_comparison_2026-08-08/phase0/saving_ratio_diag.md) minus a unit-loading PAYG payable
 leg [approximation, disclosed]. Purpose: one aggregate whose cyclical elasticity can be confronted with the
 government-side alpha_bG_y=0.30 revenue proxy — the two automatic-stabiliser calibrations were previously
 unrelated. yh_dis_rep feeds nothing live (reporting-only).
@@ -7919,13 +7919,13 @@ The head of each trailing comment stayed on the code line (it is the description
 
 *`dynare/au_pac.mod` L1176.*
 
-PROVENANCE CORRECTED 2026-08-09: this is an OKUN-EQUIVALENCE CALIBRATION (beta_i/|okun_coeff|), NOT an OLS estimate - the previous 'NATIVE OLS value' tag was false as provenance ('NATIVE' only ever meant native units after the B13 Phase-1 bridge). It is now CORROBORATED by direct single-equation estimation: 0.582-0.671 ex-ELB, 0.536-0.730 pre-COVID, u-gap leg t_NW -4.4 to -6.3 (research/cross_model_comparison_2026-08-08/p5/monetary_f1/f4_results_taylor_rule.txt).
+PROVENANCE CORRECTED 2026-08-09: this is an OKUN-EQUIVALENCE CALIBRATION (beta_i/|okun_coeff|), NOT an OLS estimate - the previous 'NATIVE OLS value' tag was false as provenance ('NATIVE' only ever meant native units after the B13 Phase-1 bridge). It is now CORROBORATED by direct single-equation estimation: 0.582-0.671 ex-ELB, 0.536-0.730 pre-COVID, u-gap leg t_NW -4.4 to -6.3 (research/comparators/cross_model_comparison_2026-08-08/p5/monetary_f1/f4_results_taylor_rule.txt).
 
 #### chi_m_cyc
 
 *`dynare/au_pac.mod` L1339.*
 
-PEER-B value, AU-CONFIRMED (P5, 2026-08-09 — the owed §1.-21 rider is DISCHARGED): free re-estimation on the model's own gap object gives chi_hat=+0.513 (se 0.617), i.e. 0.50 sits AT the profile minimum (nested F=0.00) and is not rejected in any of six profiles (max F=2.36). No significant estimate exists to override the calibration. Data also gives an UPPER bound: chi>=2.0 rejected (chi>=1.5 pre-COVID) - do not raise. Artefact: research/cross_model_comparison_2026-08-08/p5/chi_m_cyc/results_chi_m_cyc.txt
+PEER-B value, AU-CONFIRMED (P5, 2026-08-09 — the owed §1.-21 rider is DISCHARGED): free re-estimation on the model's own gap object gives chi_hat=+0.513 (se 0.617), i.e. 0.50 sits AT the profile minimum (nested F=0.00) and is not rejected in any of six profiles (max F=2.36). No significant estimate exists to override the calibration. Data also gives an UPPER bound: chi>=2.0 rejected (chi>=1.5 pre-COVID) - do not raise. Artefact: research/comparators/cross_model_comparison_2026-08-08/p5/chi_m_cyc/results_chi_m_cyc.txt
 
 #### rho_stab_2
 
@@ -8021,7 +8021,7 @@ APPLIED to yhat_nm in the clone (T7 provenance fix 2026-07-04) -- valid to the e
 
 *`dynare/au_pac.mod` L3984.*
 
-[SUPERSEDED rationale: originally calibrated conservative, below b_HtM=0.32, because the level-gap HtM legs stayed and overlapped through yhat_au — those legs are RETIRED as of XM-C5, so this leg is now the SOLE rule-of-thumb channel, as in every reference.] ESTIMATED in the P5 pass and ADOPTED 2026-08-09: 0.1834 (t_NW=2.27), significant at 5% HAC in every predetermined window (0.145-0.188 over six), the imposed (pi_w-pi_c)+dln_n form passes its own test (t=0.17), and the regressor is 71% orthogonal to the rest of the equation -> doctrine says estimate, don't calibrate. Rounded to 0.18. XM-C5 re-check (2026-08-09): re-estimated on the RETIRED-b_HtM specification the leg gives 0.1914 (t_HAC 2.24) full sample, 0.1953 to-2024, 0.1424 pre-COVID, 0.1383 ex-COVID — the incumbent 0.18 sits inside every window and the shift from 0.1834 is 0.09 standard errors, so NO writeback (chasing it would be noise). Artefact: research/consumption_followup_2026-08-09/results_x1_consumption_sr.txt. Original artefact: research/cross_model_comparison_2026-08-08/p5/households_f6/. Monetary-IRF sign guard re-run at adoption.
+[SUPERSEDED rationale: originally calibrated conservative, below b_HtM=0.32, because the level-gap HtM legs stayed and overlapped through yhat_au — those legs are RETIRED as of XM-C5, so this leg is now the SOLE rule-of-thumb channel, as in every reference.] ESTIMATED in the P5 pass and ADOPTED 2026-08-09: 0.1834 (t_NW=2.27), significant at 5% HAC in every predetermined window (0.145-0.188 over six), the imposed (pi_w-pi_c)+dln_n form passes its own test (t=0.17), and the regressor is 71% orthogonal to the rest of the equation -> doctrine says estimate, don't calibrate. Rounded to 0.18. XM-C5 re-check (2026-08-09): re-estimated on the RETIRED-b_HtM specification the leg gives 0.1914 (t_HAC 2.24) full sample, 0.1953 to-2024, 0.1424 pre-COVID, 0.1383 ex-COVID — the incumbent 0.18 sits inside every window and the shift from 0.1834 is 0.09 standard errors, so NO writeback (chasing it would be noise). Artefact: research/blocks/households/consumption_followup_2026-08-09/results_x1_consumption_sr.txt. Original artefact: research/comparators/cross_model_comparison_2026-08-08/p5/households_f6/. Monetary-IRF sign guard re-run at adoption. [superseded]
 
 #### kappa_pac_ih
 
@@ -8238,7 +8238,7 @@ missing it is how a 2026-08-13 scoping pass lost `ph_eq`, `pcom_bar`, `nfa_bar` 
 
 ECB-MC pairs every error-correcting variable `X` with a target `OX` (`DE_HH_COR` →
 `DE_HH_OCOR`). Adopting it was scoped on 2026-08-13
-(`research/otarget_rename_scoping_2026-08-13/`) and **rejected**. The reasoning, in full in
+(`research/model_build/expectations_pac/otarget_rename_scoping_2026-08-13/`) and **rejected**. The reasoning, in full in
 `FINDINGS_target_convention_premise_check.md`:
 
 1. **The `O`-prefix carries less information than the suffixes it would replace.** It flattens

@@ -1,6 +1,6 @@
 % pf_e2_e3 — §6.3: E2 DOUBLE SHOCK + E3 FORWARD GUIDANCE, the §1.-67 PF exhibits
 % ported to the twin. Register §1.-86 (stage 1(b) of the roadmap). Decision rule
-% PRE-REGISTERED in research/dd_twin_pf_parity_2026-08-21/DECISION_RULE_63.md.
+% PRE-REGISTERED in research/model_build/dd_twin_port/dd_twin_pf_parity_2026-08-21/DECISION_RULE_63.md.
 %
 % E2 (FR-BDF section-6.4 stylised twin, production's pf_e2_double_shock_run ported):
 %   SR = +100bp policy innovation at Q1; TR = the rate path FORCED to +100bp held

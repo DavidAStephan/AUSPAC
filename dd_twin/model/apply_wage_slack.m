@@ -3,7 +3,7 @@ function apply_wage_slack(modpath, root, form)
 % equation MCE has carried since N2.2g (R74). SHARED by build_joint.m and build_joint_pf.m: two aggregate() sites that must agree (row 12.7).
 %   form = 'ecbmc' (DEFAULT)  AU_PV_U = (1-beta_w)*AU_U_GAP(-1)/100   -- a CURRENT LAGGED unemployment gap (ECBMC_APPENDIX_E_F_REFERENCE.md:318)
 %   form = 'pv'               the block's belief-VAR present-value literal is LEFT AS AGGREGATED (the control; production's REGIME=0 form)
-% WHY. MEASURED in R0 (r0_supply_diag, 100 bp one-quarter tightening, research/dd_form_closeout_2026-09-22/): under the PV literal wage inflation
+% WHY. MEASURED in R0 (r0_supply_diag, 100 bp one-quarter tightening, research/model_build/programmes/dd_form_closeout_2026-09-22/): under the PV literal wage inflation
 % falls -0.084 %/q AT Q2, before unemployment has moved (+0.008 pp) -- the literal loads the POLICY RATE itself (+0.00115*AU_I_GAP(-1)), so
 % wage-setters price a forecast of unemployment off the rate. Prices error-correct to their own de-drifted path (row 11.14), not to unit labour
 % cost, so nothing pulls them after wages: the real product wage falls -1.38 % at Q20 against GDP -0.55 % (N1.15's defect, register 1.-502), and

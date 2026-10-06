@@ -1,4 +1,4 @@
-% build_io_division_rows.m -- I-O linkages scoping follow-up (research/IO_LINKAGES_SCOPING_2026-07-23.md).
+% build_io_division_rows.m -- I-O linkages scoping follow-up (research/blocks/industry/IO_LINKAGES_SCOPING_2026-07-23.md).
 % ADDITIVE builder: does NOT touch io_bridge_coefficients.csv / closure_shares.csv (build_io_bridge.m owns those).
 %
 % Two jobs, one pass over ABS 5209 2021-22 (io_tables_australia.xlsx, same sheets as build_io_bridge.m):

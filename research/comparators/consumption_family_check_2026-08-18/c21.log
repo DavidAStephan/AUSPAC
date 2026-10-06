@@ -1,0 +1,174 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+C21 FRAGILITY REGISTER BATTERY -- 2026-07-24 (repair: H=400, overshoot+reversion gates added)
+=========================================================================================
+Baseline (from CURRENT_IRF_PINS.txt): REGIME=0 yhat_au -0.377%@Q7
+Baseline natural rebound: max_pos_after_Q20 ~ +0.108% (Q68, REGIME=0) [heuristic, sets HUMP_THRESH]
+ 
+Gate criteria (applied uniformly to all channels):
+  R0: max|eig|<=1+1e-6 AND |yhat_au_trough|<2.0% AND |s_gap|<5.0%
+      AND max_pos_after20 < 0.25%  (overshoot gate; baseline rebound ~0.108%)
+      AND |end|/|peak| <= 0.10    (reversion gate; baseline ~0.0000)
+  R2: n_exp==nfwd (determinacy) AND the same IRF/overshoot/reversion criteria.
+      NO eigenvalue band: it was a stale copy of check_bk.m's, and check_bk.m has since
+      split that band into determinacy (bk_ok) + a drift tripwire. A drift tripwire is the
+      WRONG test here -- this runner perturbs parameters, so every point drifts by design.
+      max|eig| is REPORTED for every channel but is not a pass/fail criterion. See the note
+      at the R2 baseline below.
+ 
+Overshoot gate rationale: HUMP_THRESH=0.25% ~ 2.3x baseline rebound; far below the
+  documented beta_cl=0.80 hazard (+0.59%@Q31 from scoping; the sign-flip concern).
+  A binary post_hump flag is uninformative because the production baseline also has
+  yhat_au>0 briefly at Q38-Q100 as rates normalize (this is physically expected).
+ 
+=== COMPILING au_pac REGIME=0 ===
+Starting Dynare (version 7.0).
+Calling Dynare with arguments: -DREGIME=0 nograph nolog noclearall fast
+Starting preprocessing of the model file ...
+WARNING: in the 'steady_state_model' block, variable 'c_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'ib_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'ih_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'n_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_c' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_ih' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_pQ_nm' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_ib_nm' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_ib_m' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_n_nm' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'piQ_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'rKB_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'yh_ratio_hat' is not assigned a value
+WARNING: Parameter(s) a_rKB_CIT alpha_i g_lambdaN g_prod omega_m_imp chi_mcapex rho_pcomgap rho_iv theta_g_nmk n_c n_x alpha_pc_lag phi_iad_ig mu_iad_c mu_iad_ib chi_iad_ih mu_iad_ih mu_iad_g mu_iad_x mu_iad_e_c mu_iad_e_ib mu_iad_e_ih mu_iad_e_g mu_iad_e_x N_iad_ne N_iad_e om_iad_ibm om_iad_e_ibm h_pac_ih_var_g_gap_lag_1 h_pac_ib_nm_var_g_gap_lag_1 h_pac_ih_var_s_gap_lag_1 h_pac_ib_nm_var_s_gap_lag_1 h_pac_ih_var_s_gap_lag_lag_1 h_pac_ib_nm_var_s_gap_lag_lag_1 beta_c beta_i beta_pac beta_pc_m beta_pm_com beta_uip beta_w m_xnr n_xnr q_iad_xnr imp_xag_io chi_iad_x gamma_oil h_pac_ih_constant h_pac_ih_var_dln_pcom_lag_1 h_pac_ih_var_i_gap_lag_1 h_pac_ih_var_i_gap_lag_lag_1 h_pac_ih_var_ibar_lag_1 h_pac_ih_var_ih_hat_lag_1 h_pac_ih_var_piQ_lag_1 h_pac_ih_var_pi_au_gap_lag_1 h_pac_ih_var_pi_m_lag_1 h_pac_ih_var_pi_us_gap_lag_1 h_pac_ih_var_pibar_au_lag_1 h_pac_ih_var_pibar_us_lag_1 h_pac_ih_var_u_gap_lag_1 h_pac_ih_var_yhat_nm_lag_1 h_pac_ih_var_q_m_gap_lag_1 h_pac_ih_var_yhat_nmk_gap_lag_1 h_pac_ih_var_yhat_dw_gap_lag_1 h_pac_ih_var_yhat_us_lag_1 h_pac_ib_nm_constant h_pac_ib_nm_var_dln_pcom_lag_1 h_pac_ib_nm_var_i_gap_lag_1 h_pac_ib_nm_var_i_gap_lag_lag_1 h_pac_ib_nm_var_ib_hat_lag_1 h_pac_ib_nm_var_ibar_lag_1 h_pac_ib_nm_var_piQ_lag_1 h_pac_ib_nm_var_pi_au_gap_lag_1 h_pac_ib_nm_var_pi_m_lag_1 h_pac_ib_nm_var_pi_us_gap_lag_1 h_pac_ib_nm_var_pibar_au_lag_1 h_pac_ib_nm_var_pibar_us_lag_1 h_pac_ib_nm_var_rKB_hat_lag_1 h_pac_ib_nm_var_tau_CIT_gap_lag_1 h_pac_ib_nm_var_u_gap_lag_1 h_pac_ib_nm_var_yhat_nm_lag_1 h_pac_ib_nm_var_q_m_gap_lag_1 h_pac_ib_nm_var_yhat_nmk_gap_lag_1 h_pac_ib_nm_var_yhat_dw_gap_lag_1 h_pac_ib_nm_var_yhat_us_lag_1 rho_ibm_aux kappa_10 omega_c omega_ib omega_ih m_c mu_iad_ig mu_iad_e_ig chi_inc_norm s_inc_dom m_x w_g xriotc tau_CIT_ss  not used in the model
+Substitution of Diff operator: added 15 auxiliary variables and equations.
+Substitution of endo lags >= 2: added 37 auxiliary variables and equations.
+Found 430 equation(s).
+Evaluating expressions...
+Computing static model derivatives (order 1).
+Normalizing the static model...
+Normalization failed with cutoff, trying symbolic normalization...
+Finding the optimal block decomposition of the static model...
+140 block(s) found:
+  134 recursive block(s) and 6 simultaneous block(s).
+  the largest simultaneous block has 191 equation(s)
+                                 and 191 feedback variable(s).
+Computing dynamic model derivatives (order 1).
+Normalizing the dynamic model...
+Finding the optimal block decomposition of the dynamic model...
+6 block(s) found:
+  4 recursive block(s) and 2 simultaneous block(s).
+  the largest simultaneous block has 63 equation(s)
+                                 and 5 feedback variable(s).
+JSON written after Computing step.
+Preprocessing completed.
+Preprocessing time: 0h00m00s.
+Total computing time : 0h00m15s
+Note: 14 warning(s) encountered in the preprocessor
+assert_ss_resid[C21_R0]: max|static resid @ dr.ys| = 1.776e-15  (tol 1.0e-06)  [replaces the nocheck-disabled Dynare SS check]  PASS
+SS residual: 1.776e-15
+R0 baseline: max|eig|=1.000000 gate_eig=1 trough=-0.3196%@Q7 s_gap=-0.6026% nom=1 |end|/|peak|=0.0000 max_pos_after20=+0.0047%
+R0 baseline headroom: overshoot 0.0047% / 0.25% thresh (2% consumed) ; reversion 0.0000 / 0.10 (0% consumed)
+ 
+--- R0 channel tests ---
+Channel                 freeVal    max|eig|  eig<=1     yhat_trough%     @Q  |end|/|peak|  max_pos_after20%   GATE
+-------------------------------------------------------------------------------------------------------------------
+alpha_c_r=-0.95         -0.9500  1.000000       1          -3.7580%  Q  5        0.0000           +0.3708%  FAIL
+alpha_c_r=-1.10         -1.1000  1.000000       1          -4.3110%  Q  5        0.0000           +0.4336%  FAIL
+beta_cl=0.80            +0.8000  1.000000       1          -0.3211%  Q  7        0.0000           +0.0051%  PASS
+beta_cl=0.10            +0.1000  1.000000       1          -0.3174%  Q  7        0.0000           +0.0045%  PASS
+beta_ct=0.10            +0.1000  1.000000       1          -0.3195%  Q  7        0.0000           +0.0063%  PASS
+psi_dw=0.0119           +0.0119  1.000000       1          -0.3271%  Q  8        0.0000           +0.0055%  PASS
+psi_qm=0.0199           +0.0199  1.000000       1          -0.3209%  Q  8        0.0000           +0.0077%  PASS
+b3_ih=0.6066            +0.6066  1.000000       1          -0.3214%  Q  7        0.0000           +0.0076%  PASS
+ 
+=== COMPILING au_pac REGIME=2 (HYBRID) ===
+Starting Dynare (version 7.0).
+Calling Dynare with arguments: -DREGIME=2 nograph nolog noclearall fast
+Starting preprocessing of the model file ...
+WARNING: in the 'steady_state_model' block, variable 'c_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'ib_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'ih_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'n_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_c' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_ih' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_pQ_nm' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_ib_nm' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_ib_m' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'pac_expectation_pac_n_nm' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'piQ_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'rKB_hat' is not assigned a value
+WARNING: in the 'steady_state_model' block, variable 'yh_ratio_hat' is not assigned a value
+WARNING: Parameter(s) a_rKB_CIT alpha_i g_lambdaN g_prod omega_m_imp chi_mcapex rho_pcomgap rho_iv theta_g_nmk n_c n_x alpha_pc_lag phi_iad_ig mu_iad_c mu_iad_ib chi_iad_ih mu_iad_ih mu_iad_g mu_iad_x mu_iad_e_c mu_iad_e_ib mu_iad_e_ih mu_iad_e_g mu_iad_e_x N_iad_ne N_iad_e om_iad_ibm om_iad_e_ibm h_pac_ih_var_g_gap_lag_1 h_pac_ib_nm_var_g_gap_lag_1 h_pac_ih_var_s_gap_lag_1 h_pac_ib_nm_var_s_gap_lag_1 h_pac_ih_var_s_gap_lag_lag_1 h_pac_ib_nm_var_s_gap_lag_lag_1 beta_i beta_pac beta_pc_m beta_pm_com beta_w m_xnr n_xnr q_iad_xnr imp_xag_io chi_iad_x gamma_oil h_pac_ih_constant h_pac_ih_var_dln_pcom_lag_1 h_pac_ih_var_i_gap_lag_1 h_pac_ih_var_i_gap_lag_lag_1 h_pac_ih_var_ibar_lag_1 h_pac_ih_var_ih_hat_lag_1 h_pac_ih_var_piQ_lag_1 h_pac_ih_var_pi_au_gap_lag_1 h_pac_ih_var_pi_m_lag_1 h_pac_ih_var_pi_us_gap_lag_1 h_pac_ih_var_pibar_au_lag_1 h_pac_ih_var_pibar_us_lag_1 h_pac_ih_var_u_gap_lag_1 h_pac_ih_var_yhat_nm_lag_1 h_pac_ih_var_q_m_gap_lag_1 h_pac_ih_var_yhat_nmk_gap_lag_1 h_pac_ih_var_yhat_dw_gap_lag_1 h_pac_ih_var_yhat_us_lag_1 h_pac_ib_nm_constant h_pac_ib_nm_var_dln_pcom_lag_1 h_pac_ib_nm_var_i_gap_lag_1 h_pac_ib_nm_var_i_gap_lag_lag_1 h_pac_ib_nm_var_ib_hat_lag_1 h_pac_ib_nm_var_ibar_lag_1 h_pac_ib_nm_var_piQ_lag_1 h_pac_ib_nm_var_pi_au_gap_lag_1 h_pac_ib_nm_var_pi_m_lag_1 h_pac_ib_nm_var_pi_us_gap_lag_1 h_pac_ib_nm_var_pibar_au_lag_1 h_pac_ib_nm_var_pibar_us_lag_1 h_pac_ib_nm_var_rKB_hat_lag_1 h_pac_ib_nm_var_tau_CIT_gap_lag_1 h_pac_ib_nm_var_u_gap_lag_1 h_pac_ib_nm_var_yhat_nm_lag_1 h_pac_ib_nm_var_q_m_gap_lag_1 h_pac_ib_nm_var_yhat_nmk_gap_lag_1 h_pac_ib_nm_var_yhat_dw_gap_lag_1 h_pac_ib_nm_var_yhat_us_lag_1 rho_ibm_aux omega_c omega_ib omega_ih rho_s m_c mu_iad_ig mu_iad_e_ig chi_inc_norm s_inc_dom m_x w_g xriotc tau_CIT_ss  not used in the model
+Substitution of Diff operator: added 15 auxiliary variables and equations.
+Substitution of endo lags >= 2: added 37 auxiliary variables and equations.
+Found 433 equation(s).
+Evaluating expressions...
+Computing static model derivatives (order 1).
+Normalizing the static model...
+Normalization failed with cutoff, trying symbolic normalization...
+Finding the optimal block decomposition of the static model...
+142 block(s) found:
+  136 recursive block(s) and 6 simultaneous block(s).
+  the largest simultaneous block has 193 equation(s)
+                                 and 193 feedback variable(s).
+Computing dynamic model derivatives (order 1).
+Normalizing the dynamic model...
+Finding the optimal block decomposition of the dynamic model...
+6 block(s) found:
+  3 recursive block(s) and 3 simultaneous block(s).
+  the largest simultaneous block has 271 equation(s)
+                                 and 253 feedback variable(s).
+JSON written after Computing step.
+Preprocessing completed.
+Preprocessing time: 0h00m00s.
+Total computing time : 0h00m18s
+Note: 14 warning(s) encountered in the preprocessor
+assert_ss_resid[C21_R2]: max|static resid @ dr.ys| = 1.776e-15  (tol 1.0e-06)  [replaces the nocheck-disabled Dynare SS check]  PASS
+SS residual: 1.776e-15
+R2 baseline: max|eig|=1.089241 n_exp=3 nfwd=3 bk=1 trough=-0.3272%@Q7 nom=1 |end|/|peak|=0.0054 max_pos_after20=+0.0145%
+ 
+--- R2 channel tests ---
+Channel                 freeVal    max|eig|  BK_ok  (eig)     yhat_trough%     @Q  |end|/|peak|  max_pos_after20%   GATE
+-----------------------------------------------------------------------------------------------------------------------------
+alpha_c_r=-0.95         -0.9500  1.221486      1    NaN          -3.3518%  Q  4        0.0014           +2.3406%  FAIL
+alpha_c_r=-1.10         -1.1000  1.231844      1    NaN          -3.6484%  Q 22        0.0009           +3.0094%  FAIL
+beta_cl=0.80            +0.8000  1.089276      1    NaN          -0.3289%  Q  7        0.0056           +0.0168%  PASS
+beta_cl=0.10            +0.1000  1.089194      1    NaN          -0.3248%  Q  7        0.0051           +0.0113%  PASS
+beta_ct=0.10            +0.1000  1.089295      1    NaN          -0.3253%  Q  7        0.0050           +0.0122%  PASS
+psi_dw=0.0119           +0.0119  1.089347      1    NaN          -0.3301%  Q  7        0.0043           +0.0057%  PASS
+psi_qm=0.0199           +0.0199  1.089349      1    NaN          -0.3257%  Q  7        0.0050           +0.0132%  PASS
+b3_ih=0.6066            +0.6066  1.089354      1    NaN          -0.3256%  Q  7        0.0050           +0.0130%  PASS
+ 
+=== MASTER REGISTER TABLE ===
+Channel                | free_val   | base_val   | R0_eig     | R0_GATE | R0_trough% @Q | R0_eop  | R0_hump% | R2_eig     | R2_BK | R2_GATE | R2_trough% @Q | R2_eop  | R2_hump% | delta_R0% | delta_R2%
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+alpha_c_r=-0.95        |    -0.9500 |    +0.0000 | 1.000000 | FAIL    |   -3.7580% Q5   |  0.0000 |    0.3708 | 1.221486 |     1 | FAIL    |   -3.3518% Q4   |  0.0014 |    2.3406 |   -3.4384% |   -3.0246%
+alpha_c_r=-1.10        |    -1.1000 |    +0.0000 | 1.000000 | FAIL    |   -4.3110% Q5   |  0.0000 |    0.4336 | 1.231844 |     1 | FAIL    |   -3.6484% Q22  |  0.0009 |    3.0094 |   -3.9915% |   -3.3212%
+beta_cl=0.80           |    +0.8000 |    +0.0300 | 1.000000 | PASS    |   -0.3211% Q7   |  0.0000 |    0.0051 | 1.089276 |     1 | PASS    |   -0.3289% Q7   |  0.0056 |    0.0168 |   -0.0015% |   -0.0017%
+beta_cl=0.10           |    +0.1000 |    +0.0300 | 1.000000 | PASS    |   -0.3174% Q7   |  0.0000 |    0.0045 | 1.089194 |     1 | PASS    |   -0.3248% Q7   |  0.0051 |    0.0113 |   +0.0022% |   +0.0024%
+beta_ct=0.10           |    +0.1000 |    +0.0200 | 1.000000 | PASS    |   -0.3195% Q7   |  0.0000 |    0.0063 | 1.089295 |     1 | PASS    |   -0.3253% Q7   |  0.0050 |    0.0122 |   +0.0001% |   +0.0019%
+psi_dw=0.0119          |    +0.0119 |    +0.0000 | 1.000000 | PASS    |   -0.3271% Q8   |  0.0000 |    0.0055 | 1.089347 |     1 | PASS    |   -0.3301% Q7   |  0.0043 |    0.0057 |   -0.0076% |   -0.0029%
+psi_qm=0.0199          |    +0.0199 |    +0.0000 | 1.000000 | PASS    |   -0.3209% Q8   |  0.0000 |    0.0077 | 1.089349 |     1 | PASS    |   -0.3257% Q7   |  0.0050 |    0.0132 |   -0.0013% |   +0.0015%
+b3_ih=0.6066           |    +0.6066 |    +0.2179 | 1.000000 | PASS    |   -0.3214% Q7   |  0.0000 |    0.0076 | 1.089354 |     1 | PASS    |   -0.3256% Q7   |  0.0050 |    0.0130 |   -0.0018% |   +0.0016%
+ 
+=== CHANNEL NOTES ===
+  alpha_c_r=-0.95: FR-BDF wp1044 PV(r_LH); before ECB demotion
+  alpha_c_r=-1.10: Item free-estimate; dominant MCE explosion amplifier
+  beta_cl=0.80: ECB labour-dominant weight. SPEC NOTE (2026-08-09): the spec is NOW NETTED -- beta_cl*(wt_H_real_gap-yh_inc_agg), P1 F3 + XM-C1 -- and the documented hazard is GONE (hump +0.032%% R0 / +0.038%% R2 vs 0.25%%, PASS both regimes, against +0.240%% additive). That measurement licensed XM-C4. base_val 0.03 is the PRE-XM-C4 baseline; live beta_cl is 0.5135, so this row now perturbs DOWNWARD.
+  beta_cl=0.10: Borderline: scoping |end|/peak=0.124>0.10 (earlier model)
+  beta_ct=0.10: Transfer-leg moderate boost; countercyclical amplifier
+  psi_dw=0.0119: AU OLS; Q200 non-reversion hazard (MODEL_HISTORY:399)
+  psi_qm=0.0199: AU OLS price; spurious commodity->mining->GDP chain
+  b3_ih=0.6066: Free OLS (t=1.21 insig); currently shrunk to 0.2179
+ 
+Gate summary:
+  |end|/|peak| (eop): |yhat_au(H=400)| / max|yhat_au|. Baseline ~0.000. FAIL if >0.10.
+  max_pos_after20 (hump): max(yhat_au[21:400], 0)%. Baseline ~+0.108%. FAIL if >0.25%.
+  HUMP_THRESH=0.25% chosen as ~2.3x baseline rebound; below scoping hazard (+0.59%@Q31).
+  References: WEALTH_INCOME_...2026-06-19.md:53 (beta_cl), MODEL_HISTORY_AND_FINDINGS.md:399 (psi_dw).
+ 
+DONE. File: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/fix_workflow_2026-07-23/C21_fragility_register_results.txt
+
+C21 fragility register COMPLETE. Results at:
+  /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/fix_workflow_2026-07-23/C21_fragility_register_results.txt

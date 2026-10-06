@@ -1,0 +1,69 @@
+=== CLAUSE-3 DRY RUN -- 2026-09-12 08:36:01 -- out /Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_3_7_evidence/dryrun ===
+⛔ PROBE, NEVER EVIDENCE -- no .done token is minted; a row is never sealed on this output.
+   MEASURED: the pilot gate, clause 3 (clause3_scan), clause 2's TOTALGAP/INSIDE ratchets (check_equivalence).
+   NOT MEASURED: PF solvability, pf_termpe, fx_ok R0/PF/HY, fx_phase, BGP (clause 1); clause 4; Check H (clause 5).
+  joint .mod: HEAD 3f741049191cfa8d1331e6b7c678028fa22dea42 | working (pre-run) 3f741049191cfa8d1331e6b7c678028fa22dea42 | source files dirty vs HEAD: 2
+  PILOT: PILOT GATE: ALL PASS (71 s)
+  SCORED MODEL: b5753a54ec0110bd87c2c583f496232bb208f27a (== joint .mod after the pilot: yes) (153 s)
+     (the hash is of the joint .mod TEXT; parameter values arriving through @#include'd .inc files are not in it)
+  biphasic_legs.csv: DIFFERS from HEAD (135 line(s))
+  equivalence_legs.csv: DIFFERS from HEAD (125 line(s))
+
+CLAUSE 3 SCAN -- HEAD (pre) vs the live biphasic_legs.csv (post)
+  legs: 135 pre, 135 post ; R8 block members READ from STANDING_CLAUSES.md's own status line (never the pin note): 0 (empty -- the R8 sentence exempts nothing)
+  eps_g         exports_pct              t1b_sign_ok 0 -> 1  label (none)         lobe_ratio nan     twin_at_cert_peak -0.00497632  cert -0.057784   => ✅ IMPROVEMENT (TOWARD) -- the pin row must be re-noted, never a kill
+  eps_wdr       real_exchange_rate_pct   t1b_sign_ok 0 -> 1  label (none)         lobe_ratio nan     twin_at_cert_peak 0.018899     cert 0.019451   => ✅ IMPROVEMENT (TOWARD) -- the pin row must be re-noted, never a kill
+
+  ARGMAX SIGN FLIPS (row T2.1 -- the `reported` column, diff_legs.py's object; §1.-321):
+    eps_c         real_exchange_rate_pct   reported +0.0126425 -> -0.0368251  cert -0.023961  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_g         real_exchange_rate_pct   reported +0.0101874 -> -0.0181776  cert -0.127553  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_pibar_au  exports_pct              reported -0.0360781 -> +0.041965  cert 0.542262  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_pibar_au  real_exchange_rate_pct   reported -0.00920432 -> +0.0583134  cert 0.918572  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_tot_perm  unemployment_gap_pp      reported +0.0353515 -> -0.0337261  cert 0.08893  => ⛔ CLAUSE-3 KILL (argmax AWAY; label INVERTED, t1b 0 -> 0, ratio 0.8581; no whitelisted qualification -- §1.-321, R14(iii) refused §1.-343)
+    eps_tot_perm  unemployment_rate_pp     reported +0.0353515 -> -0.0337261  cert 0.0687  => ⛔ CLAUSE-3 KILL (argmax AWAY; label INVERTED, t1b 0 -> 0, ratio 0.8581; no whitelisted qualification -- §1.-321, R14(iii) refused §1.-343)
+    eps_wdr       real_exchange_rate_pct   reported -0.00432749 -> +0.0203773  cert 0.019451  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+
+  ALREADY-0 INVERTED legs (the row 0.7 knife-edge class -- NOT kills, listed so a reader
+  does not mistake a standing inversion for a new one):
+    eps_pop_bar   unemployment_gap_pp      lobe_ratio 0.4009 
+    eps_pop_bar   unemployment_rate_pp     lobe_ratio 0.4009 
+    eps_tot_perm  unemployment_gap_pp      lobe_ratio 0.8581 
+    eps_tot_perm  unemployment_rate_pp     lobe_ratio 0.8581 
+    eps_ustar     unemployment_rate_pp     lobe_ratio 0.0187 
+    eps_wdr       business_investment_pct  lobe_ratio 0.0872 
+
+  PRE-REGISTERED KILL RISKS, printed whether or not they moved:
+    eps_ustar     real_exchange_rate_pct   t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak 0.0267593 -> 0.0456082
+    eps_pop_bar   real_exchange_rate_pct   t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak 0.0261528 -> 0.0467256
+    eps_wdr       real_exchange_rate_pct   t1b_sign_ok 0 -> 1  label (none)         twin_at_cert_peak -0.00229238 -> 0.018899
+    eps_g         real_exchange_rate_pct   t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak -0.000704598 -> -0.0146314
+    eps_c         real_exchange_rate_pct   t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak -0.00975713 -> -0.0335969
+    eps_c         exports_pct              t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak -0.067269 -> -0.067269
+    eps_c         imports_pct              t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak 0.998348 -> 0.998348
+    eps_wdr       exports_pct              t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak 0.481549 -> 0.495412
+    eps_wdr       imports_pct              t1b_sign_ok 0 -> 0  label (none)         twin_at_cert_peak nan -> nan
+    eps_g         exports_pct              t1b_sign_ok 0 -> 1  label (none)         twin_at_cert_peak 0.00379983 -> -0.00497632
+    eps_g         imports_pct              t1b_sign_ok 1 -> 1  label LOBE-ORDER     twin_at_cert_peak -0.180282 -> -0.180355
+    eps_ustar     exports_pct              t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak 0.0356753 -> 0.0392698
+    eps_pop_bar   exports_pct              t1b_sign_ok 0 -> 0  label (none)         twin_at_cert_peak nan -> nan
+    eps_ustar     imports_pct              t1b_sign_ok 1 -> 1  label (none)         twin_at_cert_peak 0.78247 -> 0.782008
+    eps_pop_bar   imports_pct              t1b_sign_ok 0 -> 0  label (none)         twin_at_cert_peak nan -> nan
+
+CLAUSE 3: KILL (2): eps_tot_perm/unemployment_gap_pp, eps_tot_perm/unemployment_rate_pp
+  LEG COUNT: 135 pre, 135 post ; shocks that contributed no legs: 0
+
+  clause 2:   S4 TOTAL GAP (DEFECT 40 + UNPORTED 65) = 105 against a pin of 103
+  clause 2:   S5 INSIDE ratchet (monotone UPWARD): 20 against a pin of 22
+  clause 2:   ✗ S4: TOTALGAP ROSE 103 -> 105 (DEFECT 40 + UNPORTED 65); the ratchet is monotone downward
+  clause 2:   ✗ S5: INSIDE FELL 22 -> 20 -- a leg LEFT the certificate band; the ratchet is monotone upward
+  clause 2: Check Z  pre [CHECK Z: FAIL (41 finding(s))]  ->  post [CHECK Z: FAIL (45 finding(s))]
+
+⛔ PROBE, NEVER EVIDENCE -- no .done token is minted; a row is never sealed on this output.
+   MEASURED: the pilot gate, clause 3 (clause3_scan), clause 2's TOTALGAP/INSIDE ratchets (check_equivalence).
+   NOT MEASURED: PF solvability, pf_termpe, fx_ok R0/PF/HY, fx_phase, BGP (clause 1); clause 4; Check H (clause 5).
+  wall time 153 s
+CLAUSE-3 DRY RUN: KILL -- CLAUSE 3: KILL (2): eps_tot_perm/unemployment_gap_pp, eps_tot_perm/unemployment_rate_pp -- PROBE ONLY (scanner exit 1)
+  RESTORED 66 file(s) (tracked, plus pre-existing gitignored .mat) from the pre-run tar (mtimes preserved)
+  TREE: git status IDENTICAL to the pre-run state (11 entr(y/ies))
+  ⚠ LEFT REBUILT: logs and every Dynare build dir (the joint model's, the ~20 blocks/<name>/ and blocks/+<name>/
+    dirs, probes/pac_host_one_difflog/) -- a battery rebuilds them; the .mat files in them that existed before the run WERE restored

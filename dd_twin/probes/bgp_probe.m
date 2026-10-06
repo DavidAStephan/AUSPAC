@@ -1,7 +1,7 @@
 % bgp_probe — WHAT ENDS `T_valid`, DECOMPOSED (register §1.-81 ITEM 3, diagnostic only).
 %
 % ⚠ THIS PROBE MEASURES. IT DOES NOT FIX. Its job is to discriminate between the four
-% candidates in research/dd_twin_bgp_2026-08-21/DECISION_RULE.md, which was written BEFORE
+% candidates in research/model_build/dd_twin_port/dd_twin_bgp_2026-08-21/DECISION_RULE.md, which was written BEFORE
 % this file was run and is not edited afterwards.
 %
 % WHY IT EXISTS. §1.-81 measured that the twin's PAC targets have no asymptotic drift, so

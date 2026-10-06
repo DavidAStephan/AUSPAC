@@ -1,0 +1,351 @@
+function info = build_joint_mce(opts)
+% build_joint_mce — the twin's FORWARD-EXPECTATIONS (MCE) variant, for perfect
+% foresight. Register §1.-80 Phase 2. Runs with CWD = dd_twin/model/.
+%
+% WHAT IT IS. The twin's R0 analogue is the backward VAR: every PAC expectation is a
+% frozen h-vector over lagged states, which is why M_.maximum_lead = 0 and why the PF
+% Phase-0 probe could prove PF ≡ backward exactly. Scoping §6.2 and §6.3 need the
+% twin's analogue of production's R1/R2 — expectations that are model-consistent — and
+% register §1.-68 ruled that those migrate as PF rather than as a stochastic MCE solve.
+% This file builds that variant.
+%
+% THE SUBSTITUTION, and it is production's own m=1 recursion (au_pac.mod REGIME==1):
+%
+%     pac_expectation_pac_c = (1 - b0_c)*beta_pac*pac_expectation_pac_c(+1)
+%                           + b0_c*(c_hat - c_hat(-1));
+%
+% i.e. the whole backward expectation block of a host — the `pe_*` component terms AND
+% the growth-neutrality correction — collapses into ONE forward recursion on the
+% composite target. That recursion is a CLOSED item in production (CLAUDE.md's
+% do-not-re-litigate list, "the hand-rolled m=1 MCE recursion"), so it is ported, not
+% redesigned.
+%
+% ⚠ THE TRANSFORM IS GENERATED FROM THE COMPILED BACKWARD MODEL, NOT HAND-WRITTEN.
+% Ten PAC hosts would be ten chances to mistype a parameter name, and a hand-copied
+% variant is a snapshot that goes stale the moment a block is re-estimated — the
+% doctrine Step 5's mint generator already established. Every host is PARSED out of
+% `consumption_joint.mod` by its own shape:
+%
+%     diff(log(X)) = ec*(TARGET(-1) - log(X(-1))) + ar*diff(log(X(-1)))
+%                    + <expectation terms> + res_X;
+%
+% and the expectation terms are IDENTIFIED, not assumed: a term qualifies if it names a
+% `pe_*` auxiliary, a `pac_expectation_pac_*` variable, or a growth-neutrality
+% correction. If the parse does not find exactly one EC term and at least one
+% expectation term for a host, this errors rather than silently shipping a host with
+% no expectation at all — which would look like a working model and be a different one.
+%
+% ⚠ beta is READ from the compiled ll model (`beta_pac` in
+% dynare/aux/model_object.json), never typed.
+%
+% The `pe_*` equations are LEFT IN PLACE and become reporting-only: they still define
+% their variables, the inversion machinery still sees them, and nothing reads them.
+% Deleting them would change the variable set and with it every by-name mapping the
+% probes rely on.
+
+% R-B3(a) (register §1.-89 ruling, probe research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/): the
+% FINANCIAL/FX extension of the transform. The twin's 10y is ALREADY a 40-quarter
+% expectations-hypothesis average — computed off the PERCEIVED policy law
+% (au_i10y_i0/i1, DERIVED in blocks/financial.m from au_taylor_rho). Under perfect
+% foresight the model-consistent path is available, so the extension replaces that
+% expectation operator with the path itself:
+%     AU_I10Y_GAP = (1/H) * sum_{h=0}^{H-1} AU_I_GAP(+h) + res_AU_I10Y      (Form A)
+% H READ from the block report, never typed. AU_S_GAP and AU_RKB_GAP are NOT rewritten —
+% they read the 10y contemporaneously and become forward-looking THROUGH it. Units:
+% both objects are percent/quarter, so the sum carries no bridge; the x4 to annualised
+% pp stays a REPORTING bridge in the exhibits. ⚠ The preprocessor reduces the leads to
+% lead-1 auxiliaries (AUX_ENDO_LEAD_*), so M_.maximum_lead stays 1 while
+% orig_maximum_endo_lead becomes H-1 — and the terminal column now binds on those
+% auxiliaries (handled in pf_solve_twin). opts.fin overrides FIN_DEFAULT below; the
+% probe runs both settings and asserts the OFF setting is byte-identical to the
+% pre-extension generator.
+FIN_DEFAULT = false;  % OFF until rb3a_probe PASSES (DECISION_RULE §3 K-ladder); flipped only on a recorded PASS
+% ⭐⭐⭐ ANCHOR_DEFAULT — au_omega_pibar = 0 in the FORWARD variant ONLY (2026-08-30).
+% ⛔ THIS MAKES THE FORWARD TWIN DELIBERATELY DIFFER FROM PRODUCTION ON ONE COEFFICIENT, and
+% it is the principal's call, recorded in PREREG_PF_ANCHOR_OMEGA0.md, not assumed here.
+% WHY. consumption_joint.mod:1797 blends the fixed target with LAGGED REALIZED inflation at
+% au_omega_pibar = 0.30, and :2109's wage law reads the anchor at au_w_anchor. That closes a
+% loop -- realized pi down -> anchor down -> wage growth down -> nominal ULC down -> AU_PQ_O
+% drift down -> the PV of target changes down -> realized pi down. MEASURED on the no-shock
+% 2T=400 path: the anchor tracks (1-omega)*pi_ss + omega*pi_realized to +0.015 (so it FOLLOWS
+% rather than leads), realized inflation starts at 1.12 %/q, overshoots the 0.625 target and is
+% still falling at 0.149 by Q392, and AU_PQ_TARGET's four-window drift spread is 1.51 against
+% 0.00-0.05 for the other five hosts. A PF solve needs a constant asymptotic drift to pin its
+% terminal condition; that host has none.
+% ⚠⚠ [superseded 2026-09-12, ledger row 7.5(iii)] THE TWO SPREADS IN THE SENTENCE ABOVE ARE THE
+% 2026-08-30 MEASUREMENT AND BOTH ARE STALE. They are kept because they are the evidence the
+% ANCHOR_DEFAULT decision was taken on and a historical record is not edited (CLAUDE.md) — but a
+% reader must not carry them forward as the live state. LIVE, read from
+% `dd_twin/probes/pf_phase2_report.txt`'s own four-window table (Q52-100 / Q152-200 / Q252-300 /
+% Q348-396) rather than typed: AU_PQ_TARGET's spread is **0.11**, not 1.51, and the other five
+% hosts run **0.00-0.13**, not 0.00-0.05 — so AU_PQ_TARGET is no longer the outlier the sentence
+% describes; at this vintage it sits INSIDE the range of its peers. The decomposition in the same
+% table shows why: AU_PQ_O, its trending half, tracks it at 0.11 while AU_PQ_HAT, its gap half,
+% carries the 4.51. ⚖ THE DECISION IS NOT RE-OPENED HERE and ANCHOR_DEFAULT is untouched: this
+% row is a disclosure, and whether a 0.11 spread still warrants the override is a measurement a
+% Phase-10 row (10.2, the anchor under MCE) is scoped to take.
+% ⚠ PRODUCTION IS NOT THEREBY WRONG. omega = 0.30 is its estimated de-anchoring weight and is
+% harmless in a BACKWARD STOCHASTIC solve, where a slow loop never gets 400 quarters to run. It
+% is the deterministic FORWARD solve that exposes it -- which is the twin's whole purpose.
+ANCHOR_DEFAULT = false;  % OFF until this probe records a PASS -- the FIN_DEFAULT idiom exactly
+if nargin < 1 || ~isstruct(opts), opts = struct(); end
+% ⭑ ROW 4b-M1 (2026-09-07): the ENV VERB, in this file's own idiom. R1 (§1.-343) authorises
+% "K7/K8 read-only, FIN_DEFAULT NOT flipped" -- and until now there was NO WAY to run them with
+% FIN on except by flipping the committed default, which the ruling forbids. That is the
+% "the tool has no verb for the ruled operation" trap (§6.5, four times on 2026-09-07). The verb
+% is added, exactly as DD_TWIN_ANCHOR0 does for the anchor twelve lines below, so the TEST is
+% explicit and reproducible while the committed default stays production-faithful.
+%     DD_TWIN_FIN=1 matlab -batch "run('dd_twin/probes/run_pf_battery.m')"
+if ~isfield(opts, 'fin') || isempty(opts.fin)
+    opts.fin = FIN_DEFAULT || strcmp(getenv('DD_TWIN_FIN'), '1');
+end
+% ROW 4c-H1: opts.mode selects the OUTPUT OBJECT. 'mce' (DEFAULT, byte-identical to the
+% pre-4c-H1 generator) = production's REGIME=1 analogue. 'hybrid' = production's REGIME=2
+% analogue: the fin rewrite ON, the m=1 PAC rewrite SKIPPED, its OWN output file.
+if ~isfield(opts, 'mode') || isempty(opts.mode), opts.mode = 'mce'; end
+assert(any(strcmp(opts.mode, {'mce','hybrid'})), 'build_joint_mce: unknown mode ''%s''', opts.mode);
+pac_on = strcmp(opts.mode, 'mce');
+assert(pac_on || opts.fin, ['build_joint_mce: mode ''hybrid'' with fin=false is the shipped ' ...
+       'backward twin minus its PAC expectations, which is not an object this repo defines']);
+% ⭑ The env var makes the TEST explicit and reproducible without flipping the committed
+% default, which must stay production-faithful until a PASS is recorded:
+%     DD_TWIN_ANCHOR0=1 matlab -batch "run('dd_twin/probes/run_pf_battery.m')"
+if ~isfield(opts, 'anchor') || isempty(opts.anchor)
+    opts.anchor = ANCHOR_DEFAULT || strcmp(getenv('DD_TWIN_ANCHOR0'), '1');
+end
+
+root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
+src  = fullfile(root, 'model', 'consumption_joint.mod');
+if pac_on
+    dst = fullfile(root, 'model', 'consumption_joint_mce.mod');
+else
+    dst = fullfile(root, 'model', 'consumption_joint_hyb.mod');   % NEVER the fin-OFF file of record
+end
+assert(isfile(src), 'build_joint_mce: run build_joint first (%s missing)', src);
+
+PJ    = jsondecode(fileread(fullfile(root, '..', 'dynare', 'aux', 'model_object.json')));
+beta  = PJ.param(find(strcmp({PJ.param.name}, 'beta_pac'), 1)).value;
+
+txt   = fileread(src);
+lines = strsplit(txt, newline);
+
+% ---- 1. find the PAC hosts and parse each one -----------------------------------
+isexp = @(t) contains(t, 'pe_') || contains(t, 'pac_expectation_pac_') ...
+          || contains(t, 'growth_neutrality_correction');
+% ⭐ ROW 4b-M5 (2026-09-03, T18, register §1.-293): each host's TREND HALF is READ off its own
+% growth-neutrality term `pac_<x>_growth_neutrality_correction*diff(<TREND>(-1))` before that term
+% is stripped below, and travels in info.trend so pf_termpe can pin PE* to the drift of the
+% object production itself declares the host must grow with (never a typed rate, never a
+% hand-maintained table). Every host carries one (six, measured); a host without one is an
+% assertion failure, not a silent fallback. ⚠ The GENERATED .mod TEXT IS UNCHANGED by this
+% (R-B3(a)'s K0 compares it byte-for-byte to the archive).
+hosts = struct('name', {}, 'line', {}, 'lhsvar', {}, 'ec', {}, 'target', {}, 'pe', {}, 'trend', {});
+for i = 1:numel(lines)
+    L = lines{i};
+    if ~contains(L, '=') || startsWith(strtrim(L), '['), continue; end
+    lhs = strtrim(extractBefore(L, '='));
+    if ~startsWith(lhs, 'diff(log('), continue; end
+    rhs = extractAfter(L, '=');
+    tk = regexp(rhs, '(\w+)\*\((\w+)\(-1\)-log\((\w+)\(-1\)\)\)', 'tokens', 'once');
+    if isempty(tk), continue; end
+    terms = strsplit(regexprep(strtrim(rhs), ';$', ''), '+');
+    petms = terms(cellfun(isexp, terms));
+    if isempty(petms), continue; end
+    tr = regexp(rhs, '_pac_growth_neutrality_correction\*diff\((\w+)\(-1\)\)', 'tokens', 'once');
+    assert(~isempty(tr), ...
+        'build_joint_mce: host %s carries no growth-neutrality term, so its trend half cannot be read (row 4b-M5)', tk{3});
+    h = struct('name', tk{3}, 'line', i, 'lhsvar', lhs, ...
+               'ec', tk{1}, 'target', tk{2}, 'pe', {petms}, 'trend', tr{1});
+    hosts(end+1) = h; %#ok<AGROW>
+end
+% P64 (R3): the floor is 6, not 8 — three of production's ten "hosts" were never PAC blocks
+% (wages re-specified as production's Phillips curve at P58; exports and imports as
+% production's growth-form ECMs at P64), so the joint model legitimately carries 7 PAC hosts.
+% P66 lowers this again: government consumption is production's ECM too, so SIX of
+% production's ten "hosts" were never PAC blocks (wages P58, exports+imports P64, govt P66).
+assert(numel(hosts) >= 5, ...
+    'build_joint_mce: parsed only %d PAC hosts — the generated .mod shape has moved', numel(hosts));
+
+% ---- 2. rewrite each host and append its forward recursion -----------------------
+% ROW 4c-H1: in 'hybrid' mode (pac_on = false) the m=1 PAC rewrite is SKIPPED entirely —
+% the loop body still executes shape validation via the host PARSE above, but nrw = 0
+% means it writes nothing: no host line is touched, no PE_MCE_ variable is declared.
+nrw = numel(hosts); if ~pac_on, nrw = 0; end
+newvars = cell(nrw,1);
+neweqs  = cell(nrw,1);
+for k = 1:nrw
+    h  = hosts(k);
+    pv = sprintf('PE_MCE_%s', h.name);
+    L  = lines{h.line};
+    % drop every expectation term, then splice in the single forward one
+    for j = 1:numel(h.pe)
+        L = strrep(L, ['+' strtrim(h.pe{j})], '');
+        L = strrep(L, strtrim(h.pe{j}), '');
+    end
+    L = regexprep(L, '\+\s*\+', '+');
+    L = strrep(L, ['+res_' h.name], ['+' pv '+res_' h.name]);
+    assert(contains(L, pv), 'build_joint_mce: could not splice %s into its host', pv);
+    lines{h.line} = L;
+    newvars{k} = pv;
+    neweqs{k}  = sprintf(['\t[blockname='''',name=''%s'']\n\t%s =  (1-%s)*%.16g*%s(+1)' ...
+                          ' + %s*(%s - %s(-1));\n'], ...
+                         pv, pv, h.ec, beta, pv, h.ec, h.target, h.target);
+end
+
+% ---- 2b. R-B3(a): the financial/FX extension (Form A, explicit leads) -------------
+fin = struct('on', logical(opts.fin), 'H', NaN, 'line', 0, 'eq', '');
+if opts.fin
+    rep = fileread(fullfile(root, 'blocks', 'financial_block_report.txt'));
+    tkH = regexp(rep, 'H = (\d+) quarters', 'tokens', 'once');
+    assert(~isempty(tkH), 'build_joint_mce: the EH horizon H is not in financial_block_report.txt');
+    fin.H = str2double(tkH{1});
+    % ⭐⭐⭐ ROW 7.6 (2026-09-12): THE ANCHOR CARRIES THE TERM-PREMIUM TERM AND SO DOES THE
+    % REWRITE. Row 7.6 landed `+AU_TP_GAP` in financial.mod's backward AU_I10Y_GAP (production's
+    % own `i_10y_eh = pv_i + tp + cp_gap`, au_pac.mod:2833), which moved this exact-match anchor.
+    % ⛔ THE ASSERT BELOW FIRED AND THAT IS THE GUARD WORKING: it refused to rewrite a line whose
+    %    shape it no longer recognised rather than silently matching something else. The fix is
+    %    the anchor and the replacement, not the assert.
+    % ⚖ AND THE PREMIUM MUST SURVIVE THE REWRITE. What Form A replaces is the PERCEIVED-AR
+    %    approximation to `pv_i` -- the expected-policy-path half -- with the model-consistent
+    %    EH average. The term premium is a SEPARATE additive term in production's own identity and
+    %    is VAR/exogenous in all three regimes by the driver's own bounding device (C). Dropping
+    %    it here would make the forward 10-y regime-INCONSISTENT with the backward one and would
+    %    silently disable the `eps_tp` arm under HY and MCE -- which is exactly what the first
+    %    L50A class table showed: every HY `eps_tp` leg reading +0.0000 because the hybrid model
+    %    in that run predated the term.
+    % The anchor accepts BOTH shapes so this generator still runs against a pre-7.6 block.
+    % ⭐⭐⭐ ROW 8.2 (2026-09-13, register §1.-416): the anchor accepts the BELIEF-CORE PV law too.
+    % Form A replaces whatever the BACKWARD law is with the forward 40-quarter EH average (driver §3's
+    % table: R0 gets the belief-core PV, HY/MCE get Form A), so only the ANCHOR moves -- the
+    % REPLACEMENT below is untouched. Row 8.2 turns the backward law into `AU_I10Y_GAP = AU_PV_I
+    % [+AU_TP_GAP] + res_AU_I10Y`, and without this the generator asserted "found 0 -- the block shape
+    % has moved", which is row 7.6's design working (it asserts rather than mis-rewriting).
+    % ⚠ NARROWED 2026-09-13 AFTER CHECK T FAILED THIS VERY COMMENT. [superseded] "Under HY/MCE the
+    % AU_PV_I equation then has NO READER" -- that OVER-CLAIMED, and the generated files say so:
+    % consumption_joint_hyb.mod declares and defines AU_PV_I with NO reader (this rewrite removed it),
+    % while consumption_joint_mce.mod still carries `AU_I10Y_GAP = AU_PV_I+AU_TP_GAP+res_AU_I10Y;`.
+    % The reason is that the MCE file of record is built FIN-OFF (FIN_DEFAULT = false; Check MF reports
+    % "on-disk form (fin-OFF)") and this rewrite runs ONLY when fin is on.
+    % ⇒ TRUE CLAIM: in any FIN-ON build -- which is the HY exhibit's -- AU_PV_I loses its only reader.
+    % Production goes further and does not emit the VAR literal at all under its forward branch
+    % (au_pac.mod:2821-2830, `@#if PVMODE_i == 0`). Left to the dead-name / zero-loaded guards to
+    % report rather than pre-empted here.
+    pat = ['^\s*AU_I10Y_GAP\s*=\s*(au_i10y_i0\*AU_I_GAP\+au_i10y_i1\*AU_I_GAP\(-1\)|AU_PV_I)' ...
+           '(\+AU_TP_GAP)?\+res_AU_I10Y;\s*$'];
+    hit = find(~cellfun(@isempty, regexp(lines, pat, 'once')));
+    assert(numel(hit) == 1, ...
+        'build_joint_mce: expected exactly one perceived-law AU_I10Y_GAP equation, found %d — the block shape has moved', numel(hit));
+    has_tp = ~isempty(regexp(lines{hit}, 'AU_TP_GAP', 'once'));
+    terms = cell(1, fin.H);
+    terms{1} = 'AU_I_GAP';
+    for h = 1:fin.H-1, terms{h+1} = sprintf('AU_I_GAP(+%d)', h); end
+    tptail = '';
+    if has_tp, tptail = '+AU_TP_GAP'; end
+    fin.eq = sprintf('\tAU_I10Y_GAP =  (1/%d)*(%s)%s+res_AU_I10Y;', fin.H, strjoin(terms, '+'), tptail);
+    lines{hit} = fin.eq;
+    fin.line = hit;
+    assert(~contains(fin.eq, 'au_i10y_'), 'build_joint_mce: the perceived EH weights survived the rewrite');
+end
+
+% ---- ROW 10.1 (2026-09-14): PERMANENT INCOME FORWARD in 'mce' mode -- production REGIME=1's pv_yh branch (au_pac.mod:2755),
+% WP2965 Eq 16. One reader (AU_HH_TARGET), replaced in place. beta_c READ, never typed.
+if pac_on
+    beta_c = PJ.param(find(strcmp({PJ.param.name}, 'beta_c'), 1)).value;
+    assert(isscalar(beta_c) && beta_c > 0 && beta_c < 1, 'build_joint_mce ROW 10.1: beta_c not read');
+    hyh = find(~cellfun(@isempty, regexp(lines, '^\s*AU_PV_YH\s*=.*;\s*$', 'once')));
+    assert(numel(hyh) == 1, 'build_joint_mce ROW 10.1: expected exactly one AU_PV_YH equation, found %d', numel(hyh));
+    lines{hyh} = sprintf('\tAU_PV_YH =  (1-%.16g)*AU_YH_RATIO+%.16g*AU_PV_YH(+1);', beta_c, beta_c);
+end
+
+% ---- 3. declare the new endogenous and append the equations ---------------------
+txt2 = strjoin(lines, newline);
+% ROW 4c-H1: guarded by nrw > 0 — 'hybrid' mode has an EMPTY newvars/neweqs (E3 above), and
+% `sprintf('\t%s\n', newvars{:})` on an empty cell array is a legal no-op, but
+% `assert(contains(txt2, newvars{1}))` on an empty cell indexes newvars{1}, which errors. Guard
+% both, not just the assert, so the declaration/append is skipped as a unit in hybrid mode.
+if nrw > 0
+    vblock = sprintf('\t%s\n', newvars{:});
+    txt2 = regexprep(txt2, '^var\n', ['var' newline vblock], 'once', 'lineanchors');
+    % ⛔ ROW 4c-H7 (2026-09-07): this assert USED TO READ `contains(txt2, newvars{1})`, which the
+    % SPLICE at :165 already guarantees (and :166 already asserts) -- so it could not fail for the
+    % reason its own message gives. DEMONSTRATED: with the `^var` anchor above perturbed, the
+    % declaration was skipped, this assert PASSED, and the file shipped 95 bytes short with
+    % PE_MCE_* used but never declared. Test the INSERTED BLOCK, which is what :202 does.
+    assert(contains(txt2, vblock), 'build_joint_mce: failed to declare the MCE variables');
+    txt2 = regexprep(txt2, 'end;\s*$', [strjoin(neweqs, newline) newline 'end;' newline]);
+end
+
+% ---- the FORWARD-ONLY anchor override (see ANCHOR_DEFAULT above) --------------------
+% Rewrites the PARAMETER ASSIGNMENT, not the equation: the de-anchoring TERM stays visible in
+% the .mod so a reader sees production's structure and sees it multiplied by zero, which is
+% this repo's standing preference (trap 11 -- write a structural zero OUT when both objects
+% exist). ⛔ Word-boundary regexp, never a bare replace: `au_omega_pibar` is a substring of
+% nothing today, but the guard costs nothing and Check D exists because that changes.
+anchor_hits = 0;
+if opts.anchor
+    % ⛔ ONE output. regexprep returns only the string -- asking for a second is
+    % "Too many output arguments", which is exactly how this line failed on its first run.
+    txt2 = regexprep(txt2, ...
+        '(?<![A-Za-z0-9_])au_omega_pibar(?![A-Za-z0-9_])\s*=\s*[^;]+;', ...
+        'au_omega_pibar = 0;   // FORWARD-VARIANT OVERRIDE (build_joint_mce): production 0.30', ...
+        'once');
+    anchor_hits = ~isempty(regexp(txt2, 'FORWARD-VARIANT OVERRIDE', 'once'));
+    assert(anchor_hits == 1, ...
+        ['build_joint_mce: the anchor override did NOT reach the generated MCE model. The ' ...
+         'assignment `au_omega_pibar = ...;` was not found in consumption_joint.mod -- so the ' ...
+         'forward variant would silently keep production''s 0.30 and the test would report a ' ...
+         'null result as a failure.']);
+end
+
+% ROW 4c-H3: 'hybrid' mode skips the `end;` re-append at :204, which is what terminates the
+% mce file with a newline -- so consumption_joint_hyb.mod ended without one. A NO-OP on the
+% 'mce' path, and C-H8's byte-identity is what says so.
+if ~endsWith(txt2, newline), txt2 = [txt2 newline]; end
+fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);
+
+% ⭐ LADDER ROW 4a-B7 (2026-09-04, E7's decision (C)): a SIDECAR provenance stamp beside the
+% generated .mod, NEVER a byte inside it -- rb3a_probe.m's K0 byte-identity (k0a) and one-line-
+% diff (k0b) checks would break on any in-file PRODUCER/FORM line. Gitignored (.gitignore).
+% Check MF (dd_twin/aux/check_mce_form.py) reads this ONLY for the reader's benefit (S2); the
+% FORM verdict itself (S1) is always derived from the .mod's own AU_I10Y_GAP line, never from
+% this stamp.
+[~, src_sha_raw] = system(sprintf('git hash-object %s', src));
+src_sha = strtrim(src_sha_raw);
+if numel(src_sha) >= 12, src_sha12 = src_sha(1:12); else, src_sha12 = src_sha; end
+stk = dbstack('-completenames');
+if numel(stk) >= 2
+    producer_name = stk(2).name;
+else
+    producer_name = 'base/command-line';
+end
+form_tag = 'fin-OFF'; if fin.on, form_tag = 'Form-A'; end
+if ~pac_on, form_tag = 'Hybrid'; end     % ROW 4c-H1: Form A + PAC rewrite SKIPPED
+anchor_tag = 'off'; if opts.anchor, anchor_tag = 'on'; end
+sidecar_path = [dst(1:end-4) '.PRODUCER.txt'];  % ROW 4c-H1: the sidecar follows the file
+scfh = fopen(sidecar_path, 'w');
+fprintf(scfh, 'PRODUCER %s | FORM %s | SOURCE mod_sha1 %s | ANCHOR %s | built %s\n', ...
+        producer_name, form_tag, src_sha12, anchor_tag, ...
+        char(datetime('now', 'Format', 'yyyy-MM-dd''T''HH:mm:ss')));
+fclose(scfh);
+
+info = struct('n_hosts', numel(hosts), 'beta', beta, ...
+              'hosts', {arrayfun(@(h) h.name, hosts, 'UniformOutput', false)}, ...
+              'ec',    {arrayfun(@(h) h.ec, hosts, 'UniformOutput', false)}, ...
+              'target',{arrayfun(@(h) h.target, hosts, 'UniformOutput', false)}, ...
+              'trend', {arrayfun(@(h) h.trend, hosts, 'UniformOutput', false)}, ...
+              'npe',   {arrayfun(@(h) numel(h.pe), hosts)}, ...
+              'fin',   fin, ...
+              'file',  dst, 'anchor', opts.anchor, 'mode', opts.mode, 'pac', pac_on);
+fprintf('build_joint_mce: %d PAC hosts rewritten to the m=1 forward recursion at beta = %.4f\n', ...
+        numel(hosts), beta);
+% ROW 4c-H1 (E8): a THIRD branch, for the hybrid mode, printing mode/pac_on/H/dst — purely
+% narrative, no gating value. mce-mode fin-ON/OFF keep their pre-4c-H1 two-branch messages.
+if ~pac_on
+    fprintf(['build_joint_mce: HYBRID mode=%s pac_on=%d — Form-A 10y (H=%d quarters) + the m=1 ' ...
+             'PAC rewrite SKIPPED (hosts stay backward), file=%s\n'], opts.mode, pac_on, fin.H, dst);
+elseif fin.on
+    fprintf('build_joint_mce: R-B3(a) ON — AU_I10Y_GAP rewritten to the model-consistent %d-quarter EH average (Form A)\n', fin.H);
+else
+    fprintf('build_joint_mce: R-B3(a) OFF — the 10y keeps its perceived-law EH weights\n');
+end
+end

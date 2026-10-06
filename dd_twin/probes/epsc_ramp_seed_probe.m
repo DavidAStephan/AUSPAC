@@ -1,4 +1,4 @@
-% epsc_ramp_seed_probe -- ROW 17 (ledger 5.6i), research/lean/ROW_5.6i.md, tag L49A,
+% epsc_ramp_seed_probe -- ROW 17 (ledger 5.6i), research/model_build/dd_twin_port/lean/ROW_5.6i.md, tag L49A,
 % PROBE-ONLY: no `.mod` edit, no coefficient, no battery owed.
 %
 % WHAT THIS IS. §1.-355 (5.6e) filed the ramp's cold-grown rung-100 start as the
@@ -84,7 +84,7 @@ assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'epsc_ramp_seed_probe: CW
 root = fileparts(pwd);                                     % dd_twin/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
-csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 report  = fullfile(root, 'probes', 'epsc_ramp_seed_report.txt');
 
 fid  = fopen(report, 'w');

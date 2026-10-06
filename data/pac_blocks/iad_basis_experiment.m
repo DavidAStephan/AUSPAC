@@ -1,6 +1,6 @@
 %% iad_basis_experiment.m -- W2 experiment for the w_iad_* content-vs-share audit
 %
-% Authoritative spec: research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 7 (this file
+% Authoritative spec: research/model_build/accounting_identities/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 7 (this file
 % implements it verbatim; where anything here and that file disagree, the .md governs).
 % Role: MEASUREMENT ONLY. Never edits archive/au_pac.mod. Never writes archive/estimation_data.mat
 % or any other gitignored/unrecoverable estimation artefact. Confined to the three permitted
@@ -62,7 +62,7 @@ fprintf('I/O guard OK. Permitted outputs:\n  %s\n  %s\n  %s\n\n', OUT_TXT, OUT_M
 
 L = {};   % cumulative report lines (written to OUT_TXT at the end), appended via L{end+1}=sprintf(...) throughout
 
-L{end+1} = 'IAD BASIS EXPERIMENT -- W2 (research/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 7)';
+L{end+1} = 'IAD BASIS EXPERIMENT -- W2 (research/model_build/accounting_identities/w_iad_audit_2026-08-03/IAD_AUDIT_v2.md sec 7)';
 L{end+1} = sprintf('Generated %s by data/pac_blocks/iad_basis_experiment.m', char(datetime('now')));
 L{end+1} = '';
 L{end+1} = 'IDENTIFICATION NOTE: beta is NOT identified on this data. Across bases and detrending choices';
@@ -223,7 +223,7 @@ L{end+1} = sprintf('  kappa_ig(7-leg) = %.6f; recombined non-energy kappa (7-leg
 fprintf('Section 2 (parameter-arithmetic diagnostics) done.\n\n');
 
 %% ================= SECTION 3: AU import-content artefact (port of io_import_content_derive.py) =
-% Port of research/w_iad_audit_2026-08-03/io_import_content_derive.py to MATLAB (sec 7.2), on
+% Port of research/model_build/accounting_identities/w_iad_audit_2026-08-03/io_import_content_derive.py to MATLAB (sec 7.2), on
 % the SAME reading conventions already validated in-repo by data/build_io_bridge.m (readcell,
 % numcell, find_label_row, fd_vector; column/row offsets are that script's own, +1 for MATLAB
 % 1-based indexing where it differs from the Python source). Adds the energy/non-energy split

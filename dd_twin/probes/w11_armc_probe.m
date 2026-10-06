@@ -1,9 +1,9 @@
 % w11_armc_probe — completion workflow TIER 1, rows W1.1 (ARM C) and W1.3 (the eps_ustar policy-rule
-% decomposition). research/lean/ROW_W1.1.md. A MEASUREMENT: no model change, no battery, no token.
+% decomposition). research/model_build/dd_twin_port/lean/ROW_W1.1.md. A MEASUREMENT: no model change, no battery, no token.
 %
 % ⭐ ARM C gives the twin production's OWN eps_ustar OBJECT: production fires
 %   u_star_gap = 0.97*u_star_gap(-1) + eps_ustar   (au_pac.mod:2714), normalised on u_star_gap @Q1
-%   (research/standard_shocks_2026-08-19/make_shock_csvs.m:104, target -1.00)
+%   (research/comparators/standard_shocks_2026-08-19/make_shock_csvs.m:104, target -1.00)
 % and the twin has carried that law since M6 STAGE 7 STEP K (supply.mod:454, au_rho_ustar = 0.97),
 % fired by res_AU_USTAR, which NO certified arm fires (supply.mod:482). ARM A (the PRIMARY, a wall)
 % steps the exogenous LEVEL AU_UBAR permanently; ARM B decays AU_UBAR at 0.97 from outside.
@@ -19,11 +19,11 @@
 % (the P38_TWIN_TAG lesson: a default path once overwrote cited evidence).
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'w11_armc_probe: CWD must be dd_twin/model');
 root = fileparts(pwd); repo = fileparts(root);
-csvdir = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 tag = getenv('W11_TAG'); if isempty(tag), tag = 'LIVE'; end
 report = fullfile(root, 'probes', ['w11_armc_probe_report_' tag '.txt']);
 fid = fopen(report, 'w'); P = @(varargin) fprintf(fid, varargin{:});
-P('W1.1 ARM C + W1.3 POLICY-RULE DECOMPOSITION (research/lean/ROW_W1.1.md) -- tag %s -- %s\n', tag, ...
+P('W1.1 ARM C + W1.3 POLICY-RULE DECOMPOSITION (research/model_build/dd_twin_port/lean/ROW_W1.1.md) -- tag %s -- %s\n', tag, ...
   char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 [~, twh] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
 P('TWIN .mod: git hash-object = %s\n', strtrim(twh));
@@ -116,7 +116,7 @@ P('   (the workflow''s control reads "ARM B and ARM C must DIFFER, or the new ar
 P('K3 ARM C at rho = 1 vs ARM A, max |leg difference|                  : %.3e\n', maxAC1);
 
 % ---- W1.1's verdict object: the three ROOT-A legs under the commensurable instrument ----
-% DELTA = the move row 3.8C's (beta) port produced on each leg UNDER ARM A (L55A, research/lean/ROW_3.8C.md
+% DELTA = the move row 3.8C's (beta) port produced on each leg UNDER ARM A (L55A, research/model_build/dd_twin_port/lean/ROW_3.8C.md
 % P3) -- the move that killed it. A leg is NOT FRAGILE under ARM C iff it is sign-correct AND its margin
 % exceeds that move. [inferred] transfer: the move under ARM C itself is UNMEASURED (no stage on the tree).
 DELTA = struct('exports_pct', -0.014238 - 0.035158, 'policy_rate_ann_pp', 0.054985 - (-0.166263), ...

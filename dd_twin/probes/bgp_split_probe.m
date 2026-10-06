@@ -1,5 +1,5 @@
 % bgp_split_probe — §3B of NEW_SESSION_PROMPT (2026-08-31): do the two OPEN BGP-audit items
-% (research/bgp_audit_2026-08-31/FINDINGS_BGP_TRENDS.md §2-cond-2 and its `AU_QNM_CYC` oddity)
+% (research/model_build/numerics_bgp/bgp_audit_2026-08-31/FINDINGS_BGP_TRENDS.md §2-cond-2 and its `AU_QNM_CYC` oddity)
 % propagate into the SHIPPED PROJECTION (eff_regime='rba', trend=true), or are they
 % HISTORY-ONLY? The audit measured HISTORY; §1.-221(9) and trap 27 forbid conflating a
 % history constant with a projection rate, so the projection is measured here on its own.

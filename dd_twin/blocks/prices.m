@@ -9,7 +9,7 @@
 % component with a weight DERIVED from model_object.json (§1.-97/-98). P55 ports the HOST
 % — production's b0_pQ / b1_pQ / b2_pQ speeds and its gamma_ulc_nm / gamma_uck_nm cost
 % legs, which had never been ported. theta_rer, rho_pQ_aux and a_pQ_GST are S-3 items,
-% sized and recorded in research/dd_twin_irf_replication_2026-08-24/DECISION_RULE_P55.md
+% sized and recorded in research/model_build/dd_twin_port/dd_twin_irf_replication_2026-08-24/DECISION_RULE_P55.md
 % §4; the derivation of every ported leg is in prices.mod's header.
 %
 % ⚠⚠⚠ THE NATIVE FIT IS KEPT AND RE-RUN EVERY CYCLE, and that is deliberate (rule P55 §5
@@ -328,7 +328,7 @@ assert(pibworst < 1e-12, 'prices ITEM C: port failed, worst |diff| %.3e on %s', 
 % object at zero would inject a spurious -0.6 %/q initial condition that the AR(0.47) would
 % carry for years. Exactly the reason AU_PIQ_PHIL_REP seeds the same way.
 % ⭑⭑⭑ LADDER ROW 2.1 / PHASE C STEP 2 (2026-09-03) -- THE §1.-266(11) REORDER, RE-APPLIED.
-% Prereg research/ecb_ladder_2026-09-02/PREREG_2_1_PI_M_THETA_RER_JOINT.md.
+% Prereg research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_2_1_PI_M_THETA_RER_JOINT.md.
 % [superseded] this line read `Mp = dbase.AU_PI_M.data; ... finc = isfinite(Mp) & isfinite(Bq)`,
 % capturing the belief core's AR STAND-IN (belief_core_dbase.m:125) ONCE, and every object below
 % (AU_P_M_L, AU_PI_IB, the AU_PI_C history, the res_AU_PQ_C fit) consumed THAT series. Battery C2A
@@ -394,7 +394,7 @@ pqnml(~isfinite(pqnm)) = NaN; pqcyc(~isfinite(pqnm)) = NaN;
 
 % ======================================================================
 % ⭑⭑⭑ PHASE B (2026-09-01) — THE NOMINAL FX LEVEL AND THE COMMODITY PRICE IN AUD.
-% au_pac.mod:2622-2627 and :2648. Prereg research/e_level_2026-09-01/PREREG_PHASE_B_E_LEVEL.md.
+% au_pac.mod:2622-2627 and :2648. Prereg research/model_build/dd_twin_port/e_level_2026-09-01/PREREG_PHASE_B_E_LEVEL.md.
 %
 % ⛔⛔ THE RUN ORDER IS WHY THIS IS HERE AND NOT IN financial.m. AU_E_L needs AU_S_GAP/AU_S_BAR
 % (financial, PILOT step 4b), AU_PCM_F_L (mining, step 5) and AU_PQ_NM_CYC (built above, step 7c).
@@ -524,7 +524,7 @@ assert(abs(pprod('theta_rer_com') - pprod('theta_rer')) > 1e-6, ...
 % ======================================================================
 % ⭑⭑⭑ PHASE C STEP 1 (2026-09-02) — PRODUCTION'S IMPORT-PRICE BLOCK, SEVEN EQUATIONS.
 % au_pac.mod :2660, :3039, :3042, :3046, :3049, :3052, :3060.
-% Prereg research/phase_c_2026-09-02/PREREG_PHASE_C1_IMPORT_PRICE_BLOCK.md.
+% Prereg research/model_build/dd_twin_port/phase_c_2026-09-02/PREREG_PHASE_C1_IMPORT_PRICE_BLOCK.md.
 %
 % ⭐⭐⭐ NO DATA IS TOUCHED, AND THE DRIVER SAID OTHERWISE. next_session_2sept.md §3.1 measured
 % correctly that the twin carries NO import-price data, then inferred that PHASE C must start
@@ -818,7 +818,7 @@ dbase.res_AU_PI_IB   = dseries(zeros(size(pib)), dbase.dates(1), 'res_AU_PI_IB')
 dbase.AU_P_IB_STAR_L = dseries(pibstar, dbase.dates(1), 'AU_P_IB_STAR_L');
 % ======================================================================
 % ⭑⭑⭑ LADDER ROW 2.3a (2026-09-03) -- PRODUCTION'S HOUSING-INVESTMENT DEFLATOR FAMILY [IH].
-% Prereg research/ecb_ladder_2026-09-02/PREREG_2_3A_PI_IH_FAMILY.md. Built HERE, after the composite
+% Prereg research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_2_3A_PI_IH_FAMILY.md. Built HERE, after the composite
 % and AU_P_M_L it reads, above every dyn_ols/NLS call (trap 17). The pib recursion above is the
 % template, term for term, with production's pi_ih coefficients READ via pprod.
 port_pih = struct('au_rho_pih',    pprod('rho_pih'), ...
@@ -911,7 +911,7 @@ pih_std = std(pih(finh)); pihl_rng = max(pihl(finh)) - min(pihl(finh));
 
 % ======================================================================
 % ⭑⭑⭑ STAGE 1 — THE MINING VA DEFLATOR (2026-09-02). au_pac.mod:2453 and :2405.
-% Prereg research/phase_c_2026-09-02/PREREG_MINING_VA_DEFLATOR.md. §1.-270 located this as the
+% Prereg research/model_build/dd_twin_port/phase_c_2026-09-02/PREREG_MINING_VA_DEFLATOR.md. §1.-270 located this as the
 % twin's missing ToT IMPACT impulse: production's pi_Q_m reads eps_tot_perm DIRECTLY and
 % contemporaneously. ⛔ INERT BY CONSTRUCTION -- nothing reads either object yet [superseded] NL7-F2 2026-09-27: AU_PI_Q_M is now read by AU_P_QM_L (prices.mod), which AU_VN_M reads in turn. (the consumer
 % is pQ_level -> piQ, a separate and much larger stage). The §1.-251 idiom.
@@ -1045,11 +1045,11 @@ end
 % ======================================================================
 % ⭑⭑⭑ STAGE 2 — THE CPI's FOOD AND ENERGY COMPONENTS (2026-09-02).
 % au_pac.mod:2653, :3290, :3293, :3296, :3302, :3305, :3308.
-% Prereg research/phase_c_2026-09-02/PREREG_CPI_COMPONENTS.md; motivation §1.-272.
+% Prereg research/model_build/dd_twin_port/phase_c_2026-09-02/PREREG_CPI_COMPONENTS.md; motivation §1.-272.
 % ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD. [superseded] NL7-F2 2026-09-27: STAGE 3 landed -- both are now read by AU_PI_AU. STAGE 3 is the aggregate.
 port_ef = struct('au_en_omega',   pprod('omega_en'),   'au_en_rho',   pprod('rho_en'), ...
                  'au_en_ecm',     pprod('b_ECM_en'), ...
-                 'au_food_omega', 0, 'au_food_rho', pprod('rho_food'), ...   % ROW DP3 (R140, register 1.-682): the oil-into-food leg REMOVED -- ABS CPI food y/y on AUD fuel import prices +0.0065, t 0.93 (research/dd_form_deployment_hardening_2026-09-28/evidence/dh5/passthrough.txt), not identified; was production's omega_food. The food target is then the non-mining VA price level; Check A locks the zero
+                 'au_food_omega', 0, 'au_food_rho', pprod('rho_food'), ...   % ROW DP3 (R140, register 1.-682): the oil-into-food leg REMOVED -- ABS CPI food y/y on AUD fuel import prices +0.0065, t 0.93 (research/model_build/programmes/dd_form_deployment_hardening_2026-09-28/evidence/dh5/passthrough.txt), not identified; was production's omega_food. The food target is then the non-mining VA price level; Check A locks the zero
                  'au_food_ecm',   pprod('b_ECM_food'));
 fn_ef = fieldnames(port_ef);
 for k = 1:numel(fn_ef), set_param_value(fn_ef{k}, port_ef.(fn_ef{k})); end
@@ -1201,7 +1201,7 @@ for c9e = {{oilaud,'AU_P_OIL_AUD_L'},{enstar,'AU_P_EN_STAR_L'},{pien,'AU_PI_AU_E
 end
 % ======================================================================
 % ⭑⭑⭑ LADDER ROW 2.4a (2026-09-03) -- PHASE F: PRODUCTION'S EXPORT-DEFLATOR FAMILY [X].
-% Prereg research/ecb_ladder_2026-09-02/PREREG_2_4A_EXPORT_DEFLATOR_FAMILY.md. Built HERE, after the
+% Prereg research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_2_4A_EXPORT_DEFLATOR_FAMILY.md. Built HERE, after the
 % oil-in-AUD level (oilaud) and the two VA levels it reads, above every dyn_ols/NLS call (trap 17).
 % The [IH] recursion is the template, term for term, with production's pi_x coefficients READ via pprod.
 port_px = struct('au_rho_px',   pprod('rho_px'), ...
@@ -1418,7 +1418,7 @@ assert(psl_rng > 1e-8, 'prices ITEM E (E-C6): AU_P_STAR_L does not accumulate (r
 
 % ======================================================================
 % ⭑⭑⭑ T9 TRANCHE 2 [F] — THE TWO NOMINAL EXPENDITURE LEVELS (au_pac.mod:2912, :2917).
-% Pre-registration: research/t9_2026-08-31/PREREG_T9_TRANCHE2_NOMINAL_AND_IDENTITIES.md
+% Pre-registration: research/model_build/dd_twin_port/t9_2026-08-31/PREREG_T9_TRANCHE2_NOMINAL_AND_IDENTITIES.md
 % ⛔ TRAP 17 / rule 13: still ABOVE every dyn_ols call in this file.
 % ⛔ NO NEW PARAMETER: the deflators are already built above and the real levels are dbase
 % series (AU_M at build_dbase.m:307, AU_IB at :890).
@@ -1484,7 +1484,7 @@ fprintf(['T9 TRANCHE 2 prices: AU_MN_L / AU_IBN_L built UNWIRED. C1 growth-decom
 
 % ======================================================================
 % ⭑⭑⭑ T13 [G] — THE GOVERNMENT-DEFLATOR CASCADE (au_pac.mod:2452, :3107, :2117, :2921).
-% Pre-registration: research/t9_2026-08-31/PREREG_T13_GOVT_DEFLATOR_CASCADE.md
+% Pre-registration: research/model_build/dd_twin_port/t9_2026-08-31/PREREG_T13_GOVT_DEFLATOR_CASCADE.md
 % ⛔ TRAP 17 / rule 13: still ABOVE every dyn_ols call in this file.
 % ⛔ FOUR NEW PARAMETERS, ALL READ FROM PRODUCTION AND NEVER TYPED, two of them ZERO and
 % written OUT rather than folded away (trap 11).
@@ -1556,7 +1556,7 @@ dbase.res_AU_PI_G     = dseries(zeros(size(Bq)), dbase.dates(1), 'res_AU_PI_G');
 % position has to satisfy: the first dyn_ols in this file comes ~120 lines below.
 % ======================================================================
 % ⭑⭑⭑ STAGE 3a — THE pi_au AGGREGATE (2026-09-02). au_pac.mod:3063, :3314, :2293.
-% Prereg research/phase_c_2026-09-02/PREREG_CPI_AGGREGATE.md.
+% Prereg research/model_build/dd_twin_port/phase_c_2026-09-02/PREREG_CPI_AGGREGATE.md.
 % ⛔ PURELY ADDITIVE AND THEREFORE INERT: AU_CPI is NOT touched, so nothing live reads any of [superseded] NL7-F2 2026-09-27, STAGE 3b: AU_CPI/AU_PQ now reads AU_PI_AU -- all three are live.
 % these three. STAGE 3b is the one-line repoint and carries the whole attribution.
 port_ag = struct('au_cpi_w_food', pprod('w_cpi_food'), ...
@@ -1677,7 +1677,7 @@ pcl_rng = max(pcl(isfinite(pcl))) - min(pcl(isfinite(pcl)));
 
 % ======================================================================
 % ⭐ LADDER ROW 2.6 (2026-09-03, §1.-300) -- FIVE REPORTING-ONLY EQUATIONS, PORTED UNWIRED.
-% Prereg research/ecb_ladder_2026-09-02/PREREG_2_6_UNADJUDICATED_ADJUDICATION.md §3-§6.
+% Prereg research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_2_6_UNADJUDICATED_ADJUDICATION.md §3-§6.
 % ⛔ STILL ABOVE EVERY dyn_ols CALL (trap 17 / rule 13). Placed HERE because pcl (AU_P_C_L) exists
 % only from this point; pxl (AU_P_X_L), pihl (AU_P_IH_L), AU_E_L, AU_PI_M's composite history and
 % AU_PI_AU are all built ABOVE. Every other input is a build_dbase series (cold-safe).
@@ -2227,7 +2227,7 @@ fprintf(fid, '    the tension above VISIBLE; it is reported, not acted on.\n');
 % in a block-diagonal companion h is a function of the state's OWN perceived persistence,
 % and AU_U_GAP had no perceived law in this block. So it has one now, and the decision is
 % made by the wall on a rule pre-registered before the run
-% (research/dd_twin_pQnm_port_2026-08-22/DECISION_RULE_apQu.md).
+% (research/model_build/dd_twin_port/dd_twin_pQnm_port_2026-08-22/DECISION_RULE_apQu.md).
 fprintf(fid, '\n⚠⚠⚠ a_pQ_u = %+.4f — DECLARED at the §1.-97 follow-up, and WALL 6 DECIDES.\n', pprod('a_pQ_u'));
 fprintf(fid, 'From §1.-75 to §1.-97 it was excluded on "about 1:2000, immaterial" — a RAW-COEFFICIENT\n');
 fprintf(fid, 'argument, where WALL 6 (the twin''s Check J) is a CONTRIBUTION test |w*h| x std(state).\n');

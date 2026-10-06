@@ -11,7 +11,7 @@
 % Walls (correctness, a failure is a STOP) set 2026-08-20 from Phase-0 measured values with
 % 3-5x headroom (measured: G1 100bp median 1.55e-3 / max-excl-junk 1.16e-2; 1bp median 5.6e-5 /
 % max 8.9e-4; shrink 27.7x; T400-vs-T600 Q1-40 7.9e-5, Q1-200 3.9e-3; jumpers@Q395 3.1e-5;
-% pcom_bar park diff 0.0). See research/pf_mode_implementation_2026-08-20/.
+% pcom_bar park diff 0.0). See research/model_build/numerics_bgp/pf_mode_implementation_2026-08-20/.
 %
 % G2 (PFMODE=0 json byte-identity) is NOT here: it was verified at the 2026-08-20 vintage
 % (R0 json sha1 7c8d3633... identical before/after the branch landed) and is structural --

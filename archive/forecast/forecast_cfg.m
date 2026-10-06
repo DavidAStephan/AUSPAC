@@ -6,7 +6,7 @@ function C = forecast_cfg()
 % forecast_backtest_industry.m:102, forecast_optcontrol.m:62, forecast_density.m:26,
 % forecast_conditional.m:28, forecast_baseline.m:39, forecast_backtest.m:22,
 % forecast_currentvintage.m:180, forecast_ragged.m:62), so the forecast and the OOS yardstick it
-% calibrates against could silently disagree. See research/session_2026-07-27/D_forecast_device_fix.md.
+% calibrates against could silently disagree. See research/sessions_archive/session_2026-07-27/D_forecast_device_fix.md.
 %
 % rho_af = per-quarter decay of the terminal residual add-factor, AND (from 2026-07-27) the AR(1)
 %   coefficient of the persistent add-factor process whose innovation s.d. is estimated AT this

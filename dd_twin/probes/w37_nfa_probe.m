@@ -1,4 +1,4 @@
-% w37_nfa_probe -- ladder row 3.7 (research/lean/ROW_3.7.md; rulings R32, R35, R36): production's NFA block and its
+% w37_nfa_probe -- ladder row 3.7 (research/model_build/dd_twin_port/lean/ROW_3.7.md; rulings R32, R35, R36): production's NFA block and its
 % [superseded, ROW NL6-C1b/NL6-C1c (2026-09-26, SPEC_NL6-C.md sec6.3(i))]: part (A)'s CONTROL C2 below (line
 % ~68) re-derives AU_TB_GAP/AU_INC_OUT_GAP/AU_NFA_GDP's OLD LINEAR laws in deviation form and checks them
 % against the compiled paths to 1e-10. Since this row the compiled AU_TB_GAP is the EXACT SHE_X/SHE_M form;
@@ -22,7 +22,7 @@ od = getenv('C3DRY_OUT');
 if isempty(od), report = fullfile(root, 'probes', 'w37_nfa_probe_report_LIVE.txt');
 else, report = fullfile(od, 'w37_nfa_probe_report.txt'); end
 fid = fopen(report, 'w'); P = @(varargin) fprintf(fid, varargin{:});
-P('ROW 3.7 -- the NFA block and its FEER leg (research/lean/ROW_3.7.md) -- %s\n', ...
+P('ROW 3.7 -- the NFA block and its FEER leg (research/model_build/dd_twin_port/lean/ROW_3.7.md) -- %s\n', ...
   char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 for v = {'AU_NFA_GDP', 'AU_TB_GAP', 'AU_INC_OUT_GAP'}
     assert(any(strcmp(M_.endo_names, v{1})), 'w37_nfa_probe: %s is not in the compiled model -- 3.7 not applied', v{1});
@@ -40,7 +40,7 @@ T = 200;
 [init, innov0, exon, last, ~] = twin_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 rs = (last+1):(last+T);
-IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
 SE = shock_defs('equivalence');
 okA = true;
 SHK = {'eps_ustar', 'eps_pop_bar', 'eps_i', 'eps_g', 'eps_c', 'eps_wdr'};
@@ -81,7 +81,7 @@ for shk = SHK
         nfa(t) = (1 - th)*prev + tb(t) - inc(t) + rev*(dS(t) - sprev); prev = nfa(t); sprev = dS(t);
     end
     c2r = max([max(abs(tb - d('AU_TB_GAP'))), max(abs(inc - d('AU_INC_OUT_GAP'))), max(abs(nfa - dN))]);
-    CE = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', [shk{1} '.csv']));
+    CE = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', [shk{1} '.csv']));
     ce = CE.real_exchange_rate_pct(CE.regime == 0);
     [~, cq] = max(abs(ce(1:min(60, numel(ce)))));
     rer = dS + dSB;

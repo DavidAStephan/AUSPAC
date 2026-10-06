@@ -851,7 +851,7 @@ assert(h7_lev_std > 1e-10, 'financial STEP H: CONTROL — AU_LEV_NFC_GAP inert (
 assert(h7_coe_std > 1e-10, 'financial STEP H: CONTROL — AU_I_COE_GAP inert (std %.3e)', h7_coe_std);
 assert(h7_nfa_std > 1e-10, 'financial STEP H: CONTROL — AU_NFA_BAR inert (std %.3e)', h7_nfa_std);
 
-% ---- ⭑⭑⭑ LADDER ROW 3.7 (2026-09-12, research/lean/ROW_3.7.md; rulings R32, R36): PRODUCTION'S NFA BLOCK AND ITS
+% ---- ⭑⭑⭑ LADDER ROW 3.7 (2026-09-12, research/model_build/dd_twin_port/lean/ROW_3.7.md; rulings R32, R36): PRODUCTION'S NFA BLOCK AND ITS
 % FEER LEG (au_pac.mod:2878, :2934-2938). Every coefficient READ from the compiled model, never typed.
 r37map = {'w_x','au_w_x'; 'w_x_res','au_w_x_res'; 'nfa_reval','au_nfa_reval'};   % ROW NL6-C1b: the
     % 'w_m','au_w_m' row is REMOVED -- au_w_m no longer exists as a declared parameter of financial.mod

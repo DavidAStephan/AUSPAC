@@ -1,5 +1,5 @@
 % run_epsc_ramp_seed_probe — runner for epsc_ramp_seed_probe (ROW 17, ledger 5.6i,
-% research/lean/ROW_5.6i.md, tag L49A). Judge by the report token, never the exit code --
+% research/model_build/dd_twin_port/lean/ROW_5.6i.md, tag L49A). Judge by the report token, never the exit code --
 % MATLAB may segfault at teardown after a PF/HY run (§1.-66). SESSION SHAPE per
 % run_epsc_path_regime_probe.m's own precedent: set paths, cd to dd_twin/model/, call the
 % probe BY NAME.

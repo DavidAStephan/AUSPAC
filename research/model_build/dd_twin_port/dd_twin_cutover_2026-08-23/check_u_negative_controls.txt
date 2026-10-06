@@ -1,0 +1,66 @@
+CHECK U — NEGATIVE CONTROLS (rule P24 clause K5). A guard that has never been seen
+failing is not evidence (§1.-56). One control per section; each mutates a live file,
+runs the guard, and restores the file byte-for-byte.
+run: 2026-08-23 09:17:29
+
+== BASELINE (unmutated tree) ==
+  S2 DECLARED DEFAULTS: 6 owning declaration(s) checked, 8 candidate claim(s) swept
+
+[twin-irf] Check U PASS.
+  exit=0
+
+== CONTROL 1 — S1 EXHIBIT NUMBERS ==
+mutation: in research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md, the §6.2 GDP peak −0.1590 → −0.1550 (a 2.5% move, the size of a
+          one-vintage re-pin; the kind of drift that produced production's Check P).
+[twin-irf] Check U -- the twin exhibit numbers and declared defaults
+
+  authority: 17 quantities read from the twin's own generated reports
+
+  S1 EXHIBIT NUMBERS: 11 registry claim(s) checked
+
+  S1 STALE:
+  driver 6.2 GDP peak                quoted -0.155       vs live -0.159        [research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md]
+
+  S2 DECLARED DEFAULTS: 6 owning declaration(s) checked, 8 candidate claim(s) swept
+
+[twin-irf] Check U FAIL.
+  The generated reports are authoritative. Re-run the twin battery, then correct
+  the claim -- or, if you are deliberately quoting a superseded vintage, mark it
+  [superseded] at the site rather than leaving it in live prose.
+  exit=1
+
+== CONTROL 2 — S2 DECLARED DEFAULTS ==
+mutation: in dd_twin/parity/twin_baseline.m, flip the live assignment res_carry = 'hosts' → 'none', leaving the
+          corrected prose declaration saying 'hosts'. This is the §1.-118 defect with
+          its sign reversed — code moved, prose left behind — and is the exact shape
+          section 2 exists for.
+[twin-irf] Check U -- the twin exhibit numbers and declared defaults
+
+  authority: 17 quantities read from the twin's own generated reports
+
+  S1 EXHIBIT NUMBERS: 11 registry claim(s) checked
+
+  S2 DECLARED DEFAULTS: 6 owning declaration(s) checked, 5 candidate claim(s) swept
+
+  S2 OWNING FILE DECLARES A DEFAULT IT DOES NOT USE:
+  res_carry    declared hosts      vs live none        [parity/twin_baseline.m]
+
+  S2 UNADJUDICATED DEFAULT CLAIM(S) -- mark [superseded] at the site, correct it,
+  or add a verdict to dd_twin/aux/twin_irf_pin.txt:
+  dd_twin/probes/convention_irf_probe.m:12                   res_carry declared hosts    vs live none
+  dd_twin/parity/twin_baseline.m:118                         res_carry declared hosts    vs live none
+
+[twin-irf] Check U FAIL.
+  The generated reports are authoritative. Re-run the twin battery, then correct
+  the claim -- or, if you are deliberately quoting a superseded vintage, mark it
+  [superseded] at the site rather than leaving it in live prose.
+  exit=1
+
+== RESTORE VERIFICATION ==
+  research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md restored byte-identical : true
+  dd_twin/parity/twin_baseline.m restored byte-identical : true
+
+[twin-irf] Check U PASS.
+
+VERDICT: both sections SEEN FAILING on a planted defect and PASSING on the restored
+tree. K5 satisfied.

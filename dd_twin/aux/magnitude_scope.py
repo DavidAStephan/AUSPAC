@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""magnitude_scope.py -- completion workflow TIER 6 scoping (research/lean/ROW_T6.md): HOW WRONG IS THE SIZE?
+"""magnitude_scope.py -- completion workflow TIER 6 scoping (research/model_build/dd_twin_port/lean/ROW_T6.md): HOW WRONG IS THE SIZE?
 
 WHY IT EXISTS. The workflow's §G Tier 6: "89 of 92 tier-3 comparators sit outside the band" and the twin
 "ships with NO BLOCKING TEST THAT ITS RESPONSES ARE THE RIGHT SIZE" (phase_attribution_report.txt, §1.-120).
@@ -36,7 +36,7 @@ sc = [r for r in scored if f(r['lr']) is not None]                     # sign-co
 sw = [r for r in scored if f(r['lr']) is None]                         # sign-wrong at the reported extremum
 out = []
 P = out.append
-P('MAGNITUDE SCOPE -- completion workflow Tier 6 (research/lean/ROW_T6.md). GENERATED; decides nothing.')
+P('MAGNITUDE SCOPE -- completion workflow Tier 6 (research/model_build/dd_twin_port/lean/ROW_T6.md). GENERATED; decides nothing.')
 P('legs: %d in equivalence_legs.csv ; %d scored (NULL / CERT-NEGLIGIBLE / OBJECT-MISMATCH excluded) ;'
   ' %d sign-correct (ln-ratio defined) ; %d sign-wrong at the reported extremum' % (len(rows), len(scored), len(sc), len(sw)))
 lr = sorted(abs(f(r['lr'])) for r in sc)

@@ -1,0 +1,112 @@
+dd-twin PARITY EXHIBIT §6.3 — E2 double shock + E3 forward guidance (twin-R0 and
+twin-PF). Register §1.-86; rule DECISION_RULE_63.md, pre-registered.
+run stamp: 2026-09-16 08:26:02
+
+R6: PF certifies EXISTENCE only, never parity/uniqueness; scenario exhibit, never
+gate evidence. HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative.
+Baseline: reported below from twin_baseline's own resolved options, never typed.
+T = 200 inside coarse T_valid = 520; fine-Q59 caveat disclosed.
+
+TR decay: lambda_ibar = 0.9850 (READ from dynare/aux/model_object.json)
+Comparators (WARNINGS): FR-BDF TR leg ~ half of peak GDP/inflation; production GDP
+TR shares R0 0.57 / R2 0.44 / R1 0.53 (READ from dynare/pf/pf_e2_report.txt)
+
+BASELINE (READ from twin_baseline, never typed): res_carry = 'hosts', res_window = 12,
+  res_decay = 1, trend true, eff_regime rba, rest_g bgp. The residual carry is INERT for
+  this exhibit — every leg differences a shocked run against the same baseline.
+
+SETUP: 6 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 2 iters, last move 9.5e-06),
+held fixed in every run. Shock = +0.2500 %/q (pin convention; x4 = +100bp ann.)
+⚠ TR CONSTRUCTION RESTATED AFTER RUNS 1-2 OF THIS EXHIBIT, recorded not re-scored:
+the pre-registered CLOSED-LOOP forcing (residuals fixed-pointed so the realized rate
+EQUALS the anchor path) disables the rule's reaction legs for the whole horizon, and
+the twin MEASURABLY cannot absorb that: the backward Newton dies at Q47 of the first
+pass (a sustained pinned-above-neutral rate with no stabilizer — the deflationary
+spiral production's E2 never meets, because ITS rule stays live and tracks the
+shifted ibar). The restatement IS production's own mechanism: an OPEN-LOOP anchor
+path res(t) = tgt(t) - rho*tgt(t-1), rho = 0.9576 (the estimated au_taylor_rho, READ),
+reaction legs LIVE, realized rate = anchor + the rule's endogenous reaction.
+Backward realized-rate tracking: peak dev +0.2500 vs anchor peak +0.2500 %/q (the gap is
+the rule REACTING to the downturn — the mechanism, not an error term).
+
+PF realized-rate tracking: peak dev +0.2500 %/q @Q1 vs anchor peak +0.2500 (rule live)
+SOLVES: base/SR/TR/E2 relative residuals 7.72e-16 / 9.43e-16 / 8.65e-16 / 7.68e-16 (wall 1e-10)
+NEGATIVE CONTROL (maxit = 3 on E2): rel resid 9.40e-04 — the wall FIRES : true
+
+=== E2, twin-R0 (backward) — peaks over Q1-40 ===
+var                            SR   TR (forced path)          E2 (both)   TR share
+GDP %             -0.5405 @Q8      -0.4705 @Q22     -0.9377 @Q8       0.42
+pi %/q            -0.0557 @Q5      -0.0508 @Q6      -0.1041 @Q6       0.47
+i_gap %/q         +0.2500 @Q1      +0.2500 @Q2      +0.5000 @Q1       0.50
+i_10y pp ann      +0.2062 @Q2      -0.0003 @Q10     +0.2062 @Q2       0.00
+s_gap %           -0.6461 @Q7      -0.1459 @Q8      -0.7865 @Q7       0.18
+ln_C %            -0.6710 @Q11     -0.8805 @Q37     -1.4324 @Q12      0.53
+ln_IB %           -1.8354 @Q9      -1.6407 @Q21     -2.8650 @Q9       0.36
+u_gap pp          +0.1604 @Q8      +0.1271 @Q7      +0.2853 @Q7       0.44
+
+=== E2, twin-PF (m=1 MCE) — peaks over Q1-40 ===
+var                            SR   TR (forced path)          E2 (both)   TR share
+GDP %             -0.4348 @Q7      -0.7810 @Q8      -1.2009 @Q8       0.64
+pi %/q            -0.0597 @Q3      -0.1285 @Q4      -0.1871 @Q3       0.68
+i_gap %/q         +0.2500 @Q1      +0.2500 @Q1      +0.5000 @Q1       0.50
+i_10y pp ann      +0.3782 @Q1      +0.6684 @Q1      +1.0466 @Q1       0.64
+s_gap %           -0.8666 @Q6      -1.4569 @Q7      -2.3175 @Q6       0.63
+ln_C %            -0.4579 @Q9      -0.8751 @Q11     -1.3250 @Q10      0.65
+ln_IB %           -1.5481 @Q9      -3.6608 @Q13     -5.0861 @Q11      0.70
+u_gap pp          +0.1860 @Q10     +0.3258 @Q11     +0.5107 @Q10      0.64
+
+WALL E2a GDP and CPI inflation FALL in SR, TR and E2, both regimes : true
+WALL E2b |E2 GDP peak| >= |SR GDP peak|, both regimes : true
+
+FRONT-LOADING (reported, not walled): 10y TR-leg impact/peak = -0.000 (R0) vs 1.000 (PF).
+Production's flip: 10y under TR peaks @Q19 in R0 but @Q1 in R1/R2. The twin-R0 10y is
+a truncated perceived-AR sum (an object production R0 does not have), so only the PF
+side is form-comparable; a PF ratio near 1 reproduces the forward regimes' front-load.
+GDP TR share vs production (comparator): twin-R0 0.42 vs prod R0 0.57; twin-PF 0.64 vs
+prod R1 0.53. FR-BDF comparator: TR ~ half of peak GDP/inflation. WARNINGS only.
+
+
+E3 k-sweep SOLVES (a failed leg is NAMED, not a stack trace — M6 STAGE 3):
+  k=1   stopping true   correctness wall true   relative residual 0.000e+00
+  k=4   stopping true   correctness wall true   relative residual 7.860e-16
+  k=8   stopping true   correctness wall true   relative residual 6.615e-16
+  k=12  stopping true   correctness wall true   relative residual 1.414e-15
+  k=16  stopping true   correctness wall true   relative residual 7.849e-16
+=== E3, twin-PF: +100bp dated quarter k, announced Q1 — peaks over Q1-60 ===
+var                   k=1        k=4        k=8       k=12       k=16
+GDP %             -0.4348    -0.4760    -0.4708    -0.4556    -0.4468
+pi %/q            -0.0597    -0.0630    -0.0577    -0.0529    -0.0486
+ln_C %            -0.4579    -0.4796    -0.4758    -0.4456    -0.4136
+ln_IB %           -1.5481    -1.8029    -2.0472    -2.1675    -2.1834
+i_10y pp ann      +0.3782    +0.3668    +0.3589    +0.3579    +0.3613
+s_gap %           -0.8666    -0.9500    -0.9195    -0.8171    -0.7818
+
+IMPACT (Q1, announcement-quarter) response:
+var                   k=1        k=4        k=8       k=12       k=16
+GDP %             -0.0535    -0.0353    -0.0285    -0.0250    -0.0227
+pi %/q            -0.0286    -0.0252    -0.0217    -0.0188    -0.0166
+ln_C %            -0.0997    -0.0551    -0.0395    -0.0329    -0.0293
+ln_IB %           -0.0813    -0.0900    -0.0955    -0.0962    -0.0936
+i_10y pp ann      +0.3782    +0.3578    +0.3329    +0.3079    +0.2809
+s_gap %           -0.2882    -0.2195    -0.1530    -0.1066    -0.0742
+
+WALL E3a no-FG-puzzle: max_k>1 peak / k=1 peak — GDP 1.095, pi 1.054 (wall <= 1.5) : true
+  (production measured 1.060 / 1.021; monotone GROWTH in k would refute the family
+  claim even under the wall — GDP peaks monotone increasing in k : false)
+
+WALL E3b the BACKWARD twin cannot react before a k=8 dated shock: max|ln_C dev| over
+  Q1-7 = 0.000e+00 (wall 1e-12) : true
+WALL E3c the PF twin DOES react before it (anticipation): max|ln_C IRF| over Q1-7 =
+  3.172e-01 % (wall > 1e-6) : true
+  The pair is the visible-failing control: one construction, fires on exactly one side.
+
+10y IMPACT declines with k (production 0.2755 -> 0.1478 ann.): twin-PF true
+  ⚠ DESIGN STATEMENT, PERMANENT (R-B3 ruled §1.-89; probe KILLED at K6, §1.-101,
+  research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/): the twin-PF term structure and FX run the PERCEIVED
+  policy law under PF — a deliberate belief/realized wedge, production's insulated-belief
+  design read one way — so dated shocks are NOT anticipated by the 10y or s_gap (impacts
+  exactly 0 for k > 1). The model-consistent EH object was built, anticipated correctly
+  (10y impact 0.4020 -> 0.2915 over k = 1..16) and failed LEG C at 1.510e-03 on the
+  drifting-policy-gap substrate (D1/D3), so option (b) is the recorded stance, not interim.
+
+PF E2/E3 (§6.3): ALL WALLS PASS

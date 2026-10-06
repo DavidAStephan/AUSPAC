@@ -1,7 +1,7 @@
 % solver_floor_probe — HOW MUCH OF THE TWIN-vs-PRODUCTION IRF GAP IS THE SOLUTION CONCEPT
 % ALONE, AND NOT THE MISSING EQUATIONS?
 %
-% Workflow research/WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md §2.1 (P1.5), register §1.-171.
+% Workflow research/model_build/dd_twin_port/WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md §2.1 (P1.5), register §1.-171.
 % CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with probes/ and parity/ on the path.
 % Judge by solver_floor_probe_report.txt's final token, never the exit code (§1.-66).
 %
@@ -72,7 +72,7 @@ frep('TWIN             %s  HOLDS: %s\n\n', strtrim(th), string(strcmp(strtrim(th
 assert(strcmp(strtrim(ph),ANCHOR) && strcmp(strtrim(th),TWINH), 'solver_floor_probe: an anchor MOVED');
 
 % ---------------------------------------------------------------- §1 the reading
-srun = fileread(fullfile(repo,'research','standard_shocks_2026-08-19','standard_shocks_run.m'));
+srun = fileread(fullfile(repo,'research','comparators/standard_shocks_2026-08-19','standard_shocks_run.m'));
 batt = fileread(fullfile(root,'parity','equivalence_battery.m'));
 S1 = ~isempty(strfind(srun,'dr.ghu*u')) && ~isempty(strfind(srun,'dr.ghx*Y(sidx,t-1)'));
 S2 = ~isempty(strfind(batt,'simul_backward_model'));
@@ -94,7 +94,7 @@ sim0 = simul_backward_model(init, T, innov0);
 rs   = (last+1):(last+T);
 LEGS = shock_legs(rs);
 S    = shock_defs('equivalence');
-IX   = readtable(fullfile(repo,'research','standard_shocks_2026-08-19','csv','shock_index.csv'),'TextType','string');
+IX   = readtable(fullfile(repo,'research','comparators/standard_shocks_2026-08-19','csv','shock_index.csv'),'TextType','string');
 SHOCKS = {'eps_i','eps_c','eps_s','eps_g','eps_tot_perm','eps_pibar_au'};
 MULT   = [1/16 1/8 1/4 1/2 1 2];             % ladder of shock SIZES, as multiples of certified
 LEGNM  = {'gdp_pct','consumption_pct','business_investment_pct','exports_pct','imports_pct', ...
@@ -108,7 +108,7 @@ for si = 1:numel(SHOCKS)
     shn = SHOCKS{si};
     ii = find(strcmp({S.cert},shn) & [S.primary],1);
     sh = S(ii); target = IX.target_size(strcmp(IX.shock,shn));
-    C = readtable(fullfile(repo,'research','standard_shocks_2026-08-19','csv',[shn '.csv']));
+    C = readtable(fullfile(repo,'research','comparators/standard_shocks_2026-08-19','csv',[shn '.csv']));
     C = C(C.regime==0,:); HC = height(C);
 
     % the certified-size scale, by the battery's own normalisation

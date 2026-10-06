@@ -9,7 +9,7 @@
 % solution degrades as the horizon shortens: E1 (100bp eps_i, REGIME=1) solved at
 % T in {100,200,300,400}, each compared with T=600 over reporting windows. The slow
 % near-unit-root levels (ln_rw_level class) dominate every gap -- see the G3 re-specification
-% note in research/pf_mode_implementation_2026-08-20/.
+% note in research/model_build/numerics_bgp/pf_mode_implementation_2026-08-20/.
 %
 % R6: exhibit, never gate evidence. The STOCHASTIC solve remains the production/gate object.
 

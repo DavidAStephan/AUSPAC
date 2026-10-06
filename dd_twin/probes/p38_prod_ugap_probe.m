@@ -1,5 +1,5 @@
 % p38_prod_ugap_probe -- LADDER ROW 3.8, a MEASUREMENT-first row (no model change). Tag 3.8A.
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.2, ARM P (production).
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.2, ARM P (production).
 %
 % WHAT THIS MEASURES. Production's u_gap = -ln_n_level + phi_lfp*lfp_gap (au_pac.mod:2684) on the
 % two PERMANENT supply shocks eps_ustar/eps_pop_bar, split into P-L1..P-L4 (spec Sec1.2):
@@ -47,12 +47,12 @@ root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
 repo = fileparts(root);                                % repo root
 dynareDir = fullfile(repo, 'archive');
 dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
-reportPath = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'p38_prod_ugap_report_3_8A.txt');
+reportPath = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'p38_prod_ugap_report_3_8A.txt');
 p38fid = fopen(reportPath, 'w');
 p38rep = @(varargin) fprintf(p38fid, varargin{:}) + fprintf(varargin{:});
 
 p38rep('dd-twin 3.8A MEASUREMENT -- ladder row 3.8, LABOUR-side (no model change), ARM P production\n');
-p38rep('STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.2\n');
+p38rep('STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.2\n');
 p38rep('run stamp: %s\n\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 
 [~, mfOut] = system(sprintf('cd %s && python3 dd_twin/aux/model_facts.py --stamp', repo));
@@ -131,7 +131,7 @@ try
             'yhat_nm_dem', 'i_gap', 'pi_au_gap', 'ln_rw_level', 'pac_expectation_pac_n_nm', ...
             'u_star_gap', 'ln_Leff_cyc'};
 
-    IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+    IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
     baseVarMap = containers.Map({'eps_ustar', 'eps_pop_bar'}, {'u_star_gap', 'ln_Leff_cyc'});
     baseIdxMap = containers.Map({'eps_ustar', 'eps_pop_bar'}, {1, 399});
 
@@ -323,7 +323,7 @@ try
         p38rep('\n');
 
         % ---- C5: reproduction of csv/<shock>.csv unemployment_gap_pp, Q1-Q12 ----
-        csvPath = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', [shName '.csv']);
+        csvPath = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', [shName '.csv']);
         CT = readtable(csvPath);
         certRows = CT(CT.regime == 0 & CT.quarter >= 1 & CT.quarter <= 12, :);
         measGapPp = 100 * P.u_gap(1:12);

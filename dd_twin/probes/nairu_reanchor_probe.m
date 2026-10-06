@@ -1,5 +1,5 @@
 % nairu_reanchor_probe — D1 pay session step 1 (register §1.-92; rule pre-registered
-% in research/dd_twin_d1_nairu_2026-08-22/DECISION_RULE.md). Does a NAIRU that
+% in research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/DECISION_RULE.md). Does a NAIRU that
 % ABSORBS the commodity boom's labour-market shift rescue the §1.-90-killed state-port
 % configuration's shocked path? Runs against the RE-APPLIED port (the joint model must
 % carry AU_YH_RATIO). CWD = dd_twin/model; judge by the report token only.

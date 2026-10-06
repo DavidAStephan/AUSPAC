@@ -31,7 +31,7 @@ i_au_raw       = M.au_cash_rate/4;                      % cash/4 -- quarterly (m
                                                          % file, a parallel hand-copied builder, was never updated, so
                                                          % it silently wrote a 4x-compressed i_au into the on-disk
                                                          % estimation_data.mat used by the forecast/OOS/OPS family.
-                                                         % See research/provenance_2026-07-30/B_i_au_data_forensics.md.
+                                                         % See research/audits_reviews/provenance_2026-07-30/B_i_au_data_forensics.md.
 yhat_us_raw    = M.us_ygap;                             % US gap (direct)
 pi_us_raw      = M.us_pi;                               % US CPI q/q (direct)
 pi_w_raw       = 100*d1(log(M.au_coe ./ M.au_employment));  % AENA per employee q/q (%)

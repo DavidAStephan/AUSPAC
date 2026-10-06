@@ -1,6 +1,6 @@
 % rb3a_probe — R-B3(a): the FINANCIAL/FX extension of the MCE transform, as a
 % phase-0-style feasibility probe with pre-registered kill criteria
-% (research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md, written before this file).
+% (research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/DECISION_RULE.md, written before this file).
 %
 % THE OBJECT. The twin's 10y is a 40-quarter expectations-hypothesis average computed
 % off the PERCEIVED policy law (blocks/financial.m). Under PF the model-consistent path
@@ -12,7 +12,7 @@
 % PF while the ten PAC hosts ran the m=1 recursion.
 %
 % LADDER K0..K6 here (K7 = the PF battery, K8 = the backward battery, run after this
-% script by their own runners and diffed against research/dd_twin_rb3a_2026-08-22/before/).
+% script by their own runners and diffed against research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/before/).
 % The FIRST failure kills; the probe keeps going only to report, never to adjudicate.
 %
 % CWD = dd_twin/model/, called BY NAME. Judge by the token; MATLAB segfaults at teardown
@@ -21,7 +21,7 @@
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'rb3a_probe: CWD must be dd_twin/model');
 root   = fileparts(pwd);
 repo   = fileparts(root);
-rdir   = fullfile(repo, 'research', 'dd_twin_rb3a_2026-08-22');
+rdir   = fullfile(repo, 'research', 'model_build/dd_twin_port/dd_twin_rb3a_2026-08-22');
 report = fullfile(root, 'probes', 'rb3a_probe_report.txt');
 fid    = fopen(report, 'w');
 frep   = @(varargin) fprintf(fid, varargin{:});
@@ -65,7 +65,7 @@ if ~(k0a && k0b) && isempty(kill), kill = 'K0'; end
 
 % ------------------------------------------------------- the backward side + baseline
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-% ⚠ `RB3A_BASE` (§1.-108, rule research/dd_twin_rb3a_2026-08-22/DECISION_RULE_REOPEN.md) — the
+% ⚠ `RB3A_BASE` (§1.-108, rule research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/DECISION_RULE_REOPEN.md) — the
 % baseline this probe runs on, DEFAULT struct() so a bare re-run is BIT-IDENTICAL to §1.-101's.
 % It exists because §1.-101 killed this extension at K6 and attributed the kill to "a drifting
 % policy gap meeting any constant terminal continuation" — and §1.-105 then measured that the

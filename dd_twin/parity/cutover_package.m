@@ -14,7 +14,7 @@
 %   §6.5 GN identity / PF zero-path / jumper reversion -> PARTIAL (GN below; the rest
 %        are PF constructions)
 %
-% BOTH SIDES ARE READ. The certified side is research/standard_shocks_2026-08-19/csv/,
+% BOTH SIDES ARE READ. The certified side is research/comparators/standard_shocks_2026-08-19/csv/,
 % the full 200-quarter paths per regime that §1.-73 found had been sitting unread while
 % a "registry gap" was recorded against the pin file. Nothing here is regenerated: that
 % artefact and CURRENT_IRF_PINS.txt are both READ-ONLY (R6).
@@ -34,7 +34,7 @@
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'cutover_package: CWD must be dd_twin/model');
 root   = fileparts(pwd);
 repo   = fileparts(root);
-certd  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+certd  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 report = fullfile(root, 'parity', 'cutover_package_report.txt');
 
 fid  = fopen(report, 'w');

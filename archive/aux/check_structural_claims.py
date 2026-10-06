@@ -244,7 +244,7 @@ def main():
 # =====================================================================================
 # Section 2 -- POSITIVE-LIVENESS claims (2026-09-02, dd-twin ECB-audit ladder row 0.4; P12).
 # Check E's original grammar judges ABSENCE claims ("X feeds nothing live"). The 2026-09-02 audit
-# (research/dd_twin_ecb_audit_2026-09-02/E_production_errors_vs_ecb.md, P12) found the mirror
+# (research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/E_production_errors_vs_ecb.md, P12) found the mirror
 # class in au_pac.mod's own comments: POSITIVE claims that name consumers the graph does not have --
 # ":2951 rev_res_gap 'Feeds ONLY gov_debt_res'" while it also feeds b_G, w_G_res and tau_G_res, and
 # ":2348 piQ_dom 'Consumed by food/trimmed-mean/pi_c SR'" while only rw_gap and pi_au_trim read it.

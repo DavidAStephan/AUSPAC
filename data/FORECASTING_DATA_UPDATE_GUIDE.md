@@ -37,7 +37,7 @@ therefore the production forecast — is disciplined by ABS unemployment data in
 the model's live unemployment state to free-drift. The canonical map now lives in
 `archive/forecast/forecast_obsmap.m` (`forecast_obsmap('production')` returns all eleven rows;
 `forecast_obsmap('legacy10')` reproduces the pre-2026-07-25 ten-row mode for one deprecation
-cycle, same-session A/B use only — see `research/stages012_2026-07-25/S2_design_u_gap_oos.md`
+cycle, same-session A/B use only — see `research/model_build/ll_production/stages012_2026-07-25/S2_design_u_gap_oos.md`
 and `S2_results.md`). **UPDATED 2026-07-26 (P1 publisher-fix plan):** all four production/eval
 scripts now run `forecast_obsmap('production')` — `archive/forecast/forecast_backtest_mh.m` and
 `archive/forecast/D26_oos_harness.m` were migrated 2026-07-25; `run_forecast.m` and
@@ -298,7 +298,7 @@ value in `research/open project issues.md` / `documentation/rdp/**`.
 - Full estimation-data dictionary (118 series): [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md)
 - Provenance gaps / refresh-pending: [`PROVENANCE_GAPS.md`](PROVENANCE_GAPS.md)
 - Legacy FRED-layer column reference: [`../archive/au_pac_model_data_README.md`](../archive/au_pac_model_data_README.md)
-- Forecasting scope + full audit trail: [`../research/FORECASTING_READINESS_SCOPING_2026-06-28.md`](../research/FORECASTING_READINESS_SCOPING_2026-06-28.md)
+- Forecasting scope + full audit trail: [`../research/forecasting/FORECASTING_READINESS_SCOPING_2026-06-28.md`](../research/forecasting/FORECASTING_READINESS_SCOPING_2026-06-28.md)
 - Saved data vintage (RBA H1 GDP, 2026Q1): `data/rba_h1_gdp_2026q1.csv`
 
 ---

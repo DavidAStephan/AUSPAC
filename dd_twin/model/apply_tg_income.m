@@ -1,5 +1,5 @@
 function apply_tg_income(modpath, root)
-% apply_tg_income -- ROW DH5.2 (2026-09-28, register 1.-674; ruling R135; research/dd_form_deployment_hardening_2026-09-28/PREREG_DH5.md).
+% apply_tg_income -- ROW DH5.2 (2026-09-28, register 1.-674; ruling R135; research/model_build/programmes/dd_form_deployment_hardening_2026-09-28/PREREG_DH5.md).
 % The household O-target's income anchor reads POTENTIAL private income (P52), a GDP concept: a pure terms-of-trade gain cannot reach it,
 % and a permanent +10 % commodity trend LOWERED consumption (DH5.1). This adds the residents' real trading gain, LIVE-ONLY at the joint
 % level (the AU_PV_YH idiom -- the consumption block's own estimation and history are untouched):

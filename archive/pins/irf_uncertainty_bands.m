@@ -32,7 +32,7 @@
 %   production model.
 %
 %   CORRECTED 2026-07-26 (W1 wage-anchor-provenance investigation; register item;
-%   research/session_2026-07-26/W1_wage_anchor_provenance.md): Step 1's 0.3432 was
+%   research/sessions_archive/session_2026-07-26/W1_wage_anchor_provenance.md): Step 1's 0.3432 was
 %   PREVIOUSLY mislabelled "ESAT-BVAR" throughout this file. TRUE provenance: constrained
 %   OLS (quadprog QP), estimate_wage_phillips_constrained.m, commit 3829d8b, 2026-05-30,
 %   on the then-current synthetic-ULC pi_w regressand (retired as spurious 2026-06-30).

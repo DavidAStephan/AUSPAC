@@ -1,5 +1,5 @@
 % monetary_irf — THE FIRST PARITY EXERCISE (register §1.-70 Step 2; parity doctrine
-% in research/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md §6).
+% in research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md §6).
 %
 % Compares the twin-R0 response to a 100bp policy-rate innovation against the
 % CERTIFIED ll R0 answer, leg by leg: consumption, business investment, dwelling
@@ -36,7 +36,7 @@ frep('certified side READ from dd_twin/ported/CURRENT_IRF_PINS.txt (read-only, m
 
 allpass = true;
 % ⭑⭑⭑ THE THREE TIERS (§1.-120, executing the principal's ruling of 2026-08-23 on
-% research/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md, option C).
+% research/model_build/dd_twin_port/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md, option C).
 %
 % WHAT WAS RULED AND WHY. 15 of 15 magnitude legs sat outside the provisional walls (this
 % exercise 15x-148x, §6.2 11x-19x) while SIGN passed on 15 of 15 and every structural wall was
@@ -105,13 +105,13 @@ ll_yhat_peak = str2double(tok{1}); ll_yhat_q = str2double(tok{2});
 % ---- the SECOND certified source, and it closes the §1.-72 registry gap.
 % The pin file's components table carries magnitudes but no peak quarter, which is
 % why §1.-72 reported the peak-quarter leg as UNAVAILABLE. The certified
-% standard-shock battery (research/standard_shocks_2026-08-19, the set the Step-4
+% standard-shock battery (research/comparators/standard_shocks_2026-08-19, the set the Step-4
 % prompt names for per-block parity) carries the full 200-quarter path per regime, so
 % the quarters ARE certified — they were in the other artefact. Read them here, and
 % CROSS-CHECK the magnitudes against the pin file: two independently generated
 % certified artefacts must agree, and if they ever stop agreeing that is a finding in
 % itself rather than a silent choice of source.
-csvfile = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
+csvfile = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
 assert(isfile(csvfile), 'monetary_irf: certified standard-shock CSV not found at %s', csvfile);
 S  = readtable(csvfile);
 S  = S(S.regime == 0, :);                       % REGIME=0 = the production VAR leg
@@ -397,7 +397,7 @@ frep('  fx_ok (R10-P §1.-319: production''s window form + twin_s_peak<0 + posit
 frep('  to Q1) : %s\n', string(fx_ok));
 frep('  strict all(irf_s(1:12)<=0) [diagnostic, not gating] : %s ; irf_s(1) = %+.3e ;\n', ...
      string(fx_strict), irf_s(1));
-m1_report = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'm1_prestage_report_RUN6.txt');
+m1_report = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm1_prestage_report_RUN6.txt');
 m1_txt = fileread(m1_report);
 tokm1 = regexp(m1_txt, 's_gap path Q1\.\.Q4 = ([-+0-9.eE]+)', 'tokens', 'once');
 assert(~isempty(tokm1), 'monetary_irf: production Q1 s_gap not found in m1_prestage_report_RUN6.txt');
@@ -567,7 +567,7 @@ frep('        leg is not strictly comparable and is reported rather than leaned 
 % --- fifth leg: EMPLOYMENT. The magnitude leg is UNAVAILABLE, not passed and not
 % invented: the pin registry carries ln_N under eps_g, eps_pQ_nm, eps_tp, eps_wdr and
 % eps_q_us but NOT under eps_i, and the certified standard-shock CSVs
-% (research/standard_shocks_2026-08-19/csv/eps_i.csv) carry unemployment, not
+% (research/comparators/standard_shocks_2026-08-19/csv/eps_i.csv) carry unemployment, not
 % employment. Reported as a visible registry gap — the Check P discipline.
 irf_N = 100*(log(sim1.AU_N(rng_sim).data) - log(sim0.AU_N(rng_sim).data));
 [~, iqn] = max(abs(irf_N));

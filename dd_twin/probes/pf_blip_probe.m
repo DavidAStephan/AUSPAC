@@ -1,6 +1,6 @@
 % pf_blip_probe — ATTRIBUTE the ladder's 80→100 monotonicity blip before any longer
 % ladder is trusted. Register §1.-85; rule pre-registered in
-% research/dd_twin_leg_c_horizon_2026-08-21/DECISION_RULE.md BEFORE this run.
+% research/model_build/dd_twin_port/dd_twin_leg_c_horizon_2026-08-21/DECISION_RULE.md BEFORE this run.
 %
 % THE OBJECT. pf_phase2_probe's horizon ladder (rungs T = 40..160, one fixed 40-quarter
 % window) fails its monotone-steps criterion at the same place under two DIFFERENT

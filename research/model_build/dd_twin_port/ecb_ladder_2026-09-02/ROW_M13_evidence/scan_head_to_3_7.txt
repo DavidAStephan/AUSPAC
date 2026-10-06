@@ -1,0 +1,24 @@
+CLAUSE 3 SCAN -- research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_M13_evidence/head_biphasic_legs.csv (pre) vs research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_3_7_evidence/dryrun_clause3/biphasic_legs.csv (post)
+  legs: 135 pre, 135 post ; R8 block members READ from STANDING_CLAUSES.md's own status line (never the pin note): 0 (empty -- the R8 sentence exempts nothing)
+  eps_g         exports_pct              t1b_sign_ok 0 -> 1  label (none)         lobe_ratio nan     twin_at_cert_peak -0.00497632  cert -0.057784   => ✅ IMPROVEMENT (TOWARD) -- the pin row must be re-noted, never a kill
+  eps_wdr       real_exchange_rate_pct   t1b_sign_ok 0 -> 1  label (none)         lobe_ratio nan     twin_at_cert_peak 0.018899     cert 0.019451   => ✅ IMPROVEMENT (TOWARD) -- the pin row must be re-noted, never a kill
+
+  ARGMAX SIGN FLIPS (row T2.1 -- the `reported` column, diff_legs.py's object; §1.-321):
+    eps_c         real_exchange_rate_pct   reported +0.0126425 -> -0.0368251  cert -0.023961  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_g         real_exchange_rate_pct   reported +0.0101874 -> -0.0181776  cert -0.127553  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_pibar_au  exports_pct              reported -0.0360781 -> +0.041965  cert 0.542262  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_pibar_au  real_exchange_rate_pct   reported -0.00920432 -> +0.0583134  cert 0.918572  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+    eps_tot_perm  unemployment_gap_pp      reported +0.0353515 -> -0.0337261  cert 0.08893  => ⛔ CLAUSE-3 KILL (argmax AWAY; label INVERTED, t1b 0 -> 0, ratio 0.8581; no whitelisted qualification -- §1.-321, R14(iii) refused §1.-343)
+    eps_tot_perm  unemployment_rate_pp     reported +0.0353515 -> -0.0337261  cert 0.0687  => ⛔ CLAUSE-3 KILL (argmax AWAY; label INVERTED, t1b 0 -> 0, ratio 0.8581; no whitelisted qualification -- §1.-321, R14(iii) refused §1.-343)
+    eps_wdr       real_exchange_rate_pct   reported -0.00432749 -> +0.0203773  cert 0.019451  => ✅ ARGMAX TOWARD -- an improvement, never a kill
+
+  ALREADY-0 INVERTED legs (the row 0.7 knife-edge class -- NOT kills, listed so a reader
+  does not mistake a standing inversion for a new one):
+    eps_pop_bar   unemployment_gap_pp      lobe_ratio 0.4009 
+    eps_pop_bar   unemployment_rate_pp     lobe_ratio 0.4009 
+    eps_tot_perm  unemployment_gap_pp      lobe_ratio 0.8581 
+    eps_tot_perm  unemployment_rate_pp     lobe_ratio 0.8581 
+    eps_ustar     unemployment_rate_pp     lobe_ratio 0.0187 
+    eps_wdr       business_investment_pct  lobe_ratio 0.0872 
+
+CLAUSE 3: KILL (2): eps_tot_perm/unemployment_gap_pp, eps_tot_perm/unemployment_rate_pp

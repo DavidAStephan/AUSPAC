@@ -1,0 +1,45 @@
+=== CLAUSE-3 DRY RUN -- 2026-09-11 21:44:46 -- out /Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_B1b_evidence/dryrun ===
+⛔ PROBE, NEVER EVIDENCE -- no .done token is minted; a row is never sealed on this output.
+   MEASURED: the pilot gate, clause 3 (clause3_scan), clause 2's TOTALGAP/INSIDE ratchets (check_equivalence).
+   NOT MEASURED: PF solvability, pf_termpe, fx_ok R0/PF/HY, fx_phase, BGP (clause 1); clause 4; Check H (clause 5).
+  joint .mod: HEAD edb52c32cefd6f095eebb44b0322c8bf892adc01 | working (pre-run) edb52c32cefd6f095eebb44b0322c8bf892adc01 | source files dirty vs HEAD: 2
+  PILOT: PILOT GATE: ALL PASS (72 s)
+  PROBE: dd_twin/probes/run_b1b_partner_probe.m ran (matlab exit 0) -- its log, and any report it wrote to C3DRY_OUT, are in /Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_B1b_evidence/dryrun
+  SCORED MODEL: edb52c32cefd6f095eebb44b0322c8bf892adc01 (== joint .mod after the pilot: yes) (181 s)
+     (the hash is of the joint .mod TEXT; parameter values arriving through @#include'd .inc files are not in it)
+  ⚠ the rebuilt joint .mod TEXT equals HEAD's: expected for a stage that edits only a block .m, data/ or an .inc
+  biphasic_legs.csv: BYTE-IDENTICAL to HEAD
+  equivalence_legs.csv: BYTE-IDENTICAL to HEAD
+
+CLAUSE 3 SCAN -- HEAD (pre) vs the live biphasic_legs.csv (post)
+  legs: 135 pre, 135 post ; R8 block members READ from STANDING_CLAUSES.md's own status line (never the pin note): 0 (empty -- the R8 sentence exempts nothing)
+  no leg changed t1b_sign_ok
+
+  ARGMAX SIGN FLIPS (row T2.1 -- the `reported` column, diff_legs.py's object; §1.-321):
+    no leg's argmax crossed the certified sign
+
+  ALREADY-0 INVERTED legs (the row 0.7 knife-edge class -- NOT kills, listed so a reader
+  does not mistake a standing inversion for a new one):
+    eps_pibar_au  real_exchange_rate_pct   lobe_ratio nan 
+    eps_pop_bar   unemployment_gap_pp      lobe_ratio 0.4003 
+    eps_pop_bar   unemployment_rate_pp     lobe_ratio 0.4003 
+    eps_ustar     unemployment_rate_pp     lobe_ratio 0.0187 
+    eps_wdr       business_investment_pct  lobe_ratio 0.0853 
+    eps_wdr       real_exchange_rate_pct   lobe_ratio nan 
+
+CLAUSE 3: PASS -- no kill
+  LEG COUNT: 135 pre, 135 post ; shocks that contributed no legs: 0
+
+  clause 2:   S4 TOTAL GAP (DEFECT 41 + UNPORTED 62) = 103 against a pin of 103
+  clause 2:   S5 INSIDE ratchet (monotone UPWARD): 22 against a pin of 22
+  clause 2: Check Z  pre [CHECK Z: FAIL (41 finding(s))]  ->  post [CHECK Z: FAIL (41 finding(s))]
+
+⛔ PROBE, NEVER EVIDENCE -- no .done token is minted; a row is never sealed on this output.
+   MEASURED: the pilot gate, clause 3 (clause3_scan), clause 2's TOTALGAP/INSIDE ratchets (check_equivalence).
+   NOT MEASURED: PF solvability, pf_termpe, fx_ok R0/PF/HY, fx_phase, BGP (clause 1); clause 4; Check H (clause 5).
+  wall time 181 s
+CLAUSE-3 DRY RUN: PASS (no clause-3 kill) -- PROBE ONLY, clauses 1/4/5 NOT MEASURED (scanner exit 0)
+  RESTORED 58 file(s) (tracked, plus pre-existing gitignored .mat) from the pre-run tar (mtimes preserved)
+  TREE: git status IDENTICAL to the pre-run state (16 entr(y/ies))
+  ⚠ LEFT REBUILT: logs and every Dynare build dir (the joint model's, the ~20 blocks/<name>/ and blocks/+<name>/
+    dirs, probes/pac_host_one_difflog/) -- a battery rebuilds them; the .mat files in them that existed before the run WERE restored

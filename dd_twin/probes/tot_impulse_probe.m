@@ -128,7 +128,7 @@ end
 % ---- ⭐⭐⭐ THE CERTIFIED PATH, SIDE BY SIDE. This is the half the earlier stages never read.
 % The battery scores ONE number per leg (the peak and its quarter); the SHAPE is what says
 % whether a sign is "wrong" or merely mis-timed, and it was on disk the whole time.
-CC = readtable(fullfile(here, '..', '..', 'research', 'standard_shocks_2026-08-19', 'csv', ...
+CC = readtable(fullfile(here, '..', '..', 'research', 'comparators/standard_shocks_2026-08-19', 'csv', ...
                         'eps_tot_perm.csv'));
 CC = CC(CC.regime == 0, :);
 frep('\n================================================================================\n');

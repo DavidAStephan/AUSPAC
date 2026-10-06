@@ -2,7 +2,7 @@
 """AUSPAC pre-commit gate: belief-VAR / PAC frozen-literal sync guard.
 
 Automates the fast, always-runnable half of the belief-sync guard flagged by the
-2026-07-14 machinery audit (research/AUDIT_ECBMC_MACHINERY_COMPARISON_2026-07-14.md, §4).
+2026-07-14 machinery audit (research/comparators/AUDIT_ECBMC_MACHINERY_COMPARISON_2026-07-14.md, §4).
 The frozen h_pac_*/pv_* literals, the b_*_belief companion params, and kappa_c_gn in
 au_pac.mod must stay consistent with the aux generators they were minted from; when a
 belief param or a kappa_c_gn mint-input changes without regeneration, they go silently
@@ -483,7 +483,7 @@ def main():
 
     # ---- Check H: demand-weight closure guard (2026-08-02) ----
     # S = w_qn_nm, S_nmk = w_qn_nmk, sum_d o_d_k = m_k, phi_mcapex_dom = (1-omega_m_imp)*m_ib
-    # < m_ib hold BY CONSTRUCTION (research/weight_closure_2026-08-02/SPEC_A_closure.md).
+    # < m_ib hold BY CONSTRUCTION (research/model_build/accounting_identities/weight_closure_2026-08-02/SPEC_A_closure.md).
     # Compiled-object based. Staleness (rc 2) is a WARN unless the staged diff touches a
     # weight line -- then it BLOCKS: a stale object cannot certify the lines being changed.
     if touch_literals:
@@ -510,7 +510,7 @@ def main():
                 print(f"\n{RED}==== weight-closure gate (Check H): BLOCKED ===={RST}")
                 print(f"{RED}  ! {closure_fail}{RST}")
                 print(f"  Diagnose: python3 archive/aux/check_weight_closure.py --explain")
-                print(f"  Doctrine: research/weight_closure_2026-08-02/SPEC_A_closure.md")
+                print(f"  Doctrine: research/model_build/accounting_identities/weight_closure_2026-08-02/SPEC_A_closure.md")
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...  or  --no-verify\n")
                 return 1
 

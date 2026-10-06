@@ -1,6 +1,6 @@
 function w = tls_weights()
 % tls_weights — the twin's NET-PRODUCT-TAX content per $ of PURCHASERS'-price final demand, one field per
-% expenditure leg of AU_YER. ROW IG0 (register §1.-529; research/dd_form_industry_gdpe_module_2026-09-23/ROW_IG0_SPEC.md).
+% expenditure leg of AU_YER. ROW IG0 (register §1.-529; research/blocks/industry/dd_form_industry_gdpe_module_2026-09-23/ROW_IG0_SPEC.md).
 % ONE definition (the iad_weights pattern), called by data/build_sector_layer.m, which both generates the identities
 % block's parameter files from it and builds the AU_TLS history with it; pilot_gate WALL 13 asserts the compiled
 % parameters equal it, so the two consumers cannot drift apart.

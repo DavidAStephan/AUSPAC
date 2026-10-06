@@ -2,7 +2,7 @@
 """check_workflow_status.py -- CHECK O: the dd-twin ECB-audit workflow ledger is consistent with
 the plan it tracks, with the batteries it cites, and with the register.
 
-WHY THIS EXISTS (2026-09-02). research/dd_twin_ecb_audit_2026-09-02/SYNTHESIS_AND_WORKFLOW.md §7
+WHY THIS EXISTS (2026-09-02). research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/SYNTHESIS_AND_WORKFLOW.md §7
 is a seven-phase plan. A plan in prose has no status, so a session cannot tell what is done, and a
 "done" written in prose decays exactly like every other claim in this repo (§1.-166, §1.-245). The
 ledger WORKFLOW_STATUS.md is the checklist; this guard makes a ledger row that claims LANDED /
@@ -30,7 +30,7 @@ Prints one CHECK line; exit 1 on any finding. Judge by the printed line (§1.-66
 """
 import re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-AUD  = ROOT / 'research' / 'dd_twin_ecb_audit_2026-09-02'
+AUD  = ROOT / 'research' / 'model_build' / 'dd_twin_port' / 'dd_twin_ecb_audit_2026-09-02'
 LED  = AUD / 'WORKFLOW_STATUS.md'
 SYN  = AUD / 'SYNTHESIS_AND_WORKFLOW.md'
 REG  = ROOT / 'research' / 'open project issues.md'
@@ -74,7 +74,7 @@ def main():
             # cite MINI_<label>, and it must then carry the evidence directory that holds its report.
             # ⚠ A LANDED row may NEVER cite a MINI label -- that is the distinction this clause protects.
             if r['status'] == 'REVERTED' and tag.startswith('MINI_'):
-                if not (ROOT/'research'/'dd_form_production_2026-09-16'/f"ROW_{r['id'].replace('.','_')}").is_dir():
+                if not (ROOT/'research'/'model_build'/'programmes'/'dd_form_production_2026-09-16'/f"ROW_{r['id'].replace('.','_')}").is_dir():
                     f.append(f"S2 {i}: REVERTED cites mini '{tag}' but its evidence directory is absent")
             elif not tag or not (ROOT/'dd_twin'/'ledger'/f'{tag}.done').exists():
                 f.append(f"S2 {i}: {r['status']} cites battery '{tag}' but dd_twin/ledger/{tag}.done does not exist")

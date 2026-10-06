@@ -55,7 +55,7 @@ import miss_adjudicate as MA                 # ONE source of truth for the direc
 
 ADJ   = os.path.join(HERE, 'miss_adjudicate_report.txt')
 BANDS = os.path.join(REPO, 'dd_twin', 'parity', 'class_bands.txt')
-CSVD  = os.path.join(REPO, 'research', 'standard_shocks_2026-08-19', 'csv')
+CSVD  = os.path.join(REPO, 'research', 'comparators/standard_shocks_2026-08-19', 'csv')
 MOBJ  = os.path.join(REPO, 'dd_twin', 'ported', 'model_object.json')
 CLS   = os.path.join(REPO, 'dd_twin', 'probes', 'class_table_report.txt')
 OUT   = os.path.join(HERE, 'p_entries_report.txt')

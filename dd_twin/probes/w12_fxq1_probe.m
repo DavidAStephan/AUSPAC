@@ -1,5 +1,5 @@
 % w12_fxq1_probe — completion workflow TIER 1 row W1.2: WHAT IS FX_Q1_POS_PIN A NUMBER OF?
-% TWIN-INTERNAL ONLY (research/lean/ROW_W1.2.md). ⛔ §1.-368's cross-model FX-Q1 comparison is CLOSED
+% TWIN-INTERNAL ONLY (research/model_build/dd_twin_port/lean/ROW_W1.2.md). ⛔ §1.-368's cross-model FX-Q1 comparison is CLOSED
 % PREMISE FALSE and stays closed: NOTHING in this probe reads a production number.
 %
 % The live FX equation (consumption_joint.mod, [name='AU_S_GAP']) is
@@ -14,11 +14,11 @@
 % OUTPUT: probes/w12_fxq1_probe_report_<W12_TAG>.txt, default tag LIVE (never a dated file by default).
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'w12_fxq1_probe: CWD must be dd_twin/model');
 root = fileparts(pwd); repo = fileparts(root);
-csvdir = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 tag = getenv('W12_TAG'); if isempty(tag), tag = 'LIVE'; end
 report = fullfile(root, 'probes', ['w12_fxq1_probe_report_' tag '.txt']);
 fid = fopen(report, 'w'); P = @(varargin) fprintf(fid, varargin{:});
-P('W1.2 FX-Q1 OBJECT, TWIN-INTERNAL (research/lean/ROW_W1.2.md) -- tag %s -- %s\n', tag, ...
+P('W1.2 FX-Q1 OBJECT, TWIN-INTERNAL (research/model_build/dd_twin_port/lean/ROW_W1.2.md) -- tag %s -- %s\n', tag, ...
   char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 [~, twh] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
 P('TWIN .mod: git hash-object = %s ; NO production number is read anywhere in this probe\n', strtrim(twh));

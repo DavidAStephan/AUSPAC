@@ -4,7 +4,7 @@ function [LEGS, SHADOW] = shock_legs(rs)
 % in shock_battery_report.txt, asserted by token identity — P51-A) so that
 % equivalence_battery.m cannot drift from it.
 %
-% ⭐ LADDER ROW 0.1 (2026-09-02; research/ecb_ladder_2026-09-02/PREREG_0_1_SHOCK_LEGS.md;
+% ⭐ LADDER ROW 0.1 (2026-09-02; research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_0_1_SHOCK_LEGS.md;
 % SYNTHESIS T17). Until this row TWO columns were NULL and one object was unscored:
 %   govt_investment_pct   [superseded] was NULL on the ground "the twin's fiscal block carries AU_G
 %     only; no public investment". FALSE since M5 STEP B+C: blocks/fiscal.mod:346 carries
@@ -35,7 +35,7 @@ function [LEGS, SHADOW] = shock_legs(rs)
 %     largest unscored impulse in that shock. See probes/tot_impulse_probe_report.txt.
 %     ⚠ SCORING IT against 100*diff(log(AU_PQ_NM)) would compare a KNOWINGLY NARROWER object,
 %     add legs and move every ratchet and pin -- a PRINCIPAL'S DECISION (ruling R2 in
-%     research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md), and deliberately NOT taken here.
+%     research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md), and deliberately NOT taken here.
 %     ⭐ WHAT ROW 0.1 ADDS INSTEAD IS A SHADOW READ: the second output SHADOW maps the NULL leg to
 %     that substitute so both batteries PRINT it beside the NULL row on every shock, marked
 %     REPORTED-NOT-SCORED. It enters NO verdict, NO token and NO ratchet; it exists so R2 can be
@@ -54,7 +54,7 @@ dpiyy = @(s1, s0) yy4(dpi(s1, s0));
 % ⭑⭑⭑ M6 STEP `s_bar` — THE TWIN WAS SCORING A DIFFERENT OBJECT THAN THE CERTIFICATE ON
 % real_exchange_rate_pct, and had been for the whole equivalence programme. The certified
 % column is `100*s_gap + s_bar` — READ AT THE GENERATOR,
-% research/standard_shocks_2026-08-19/make_shock_csvs.m:128, not carried from a comment —
+% research/comparators/standard_shocks_2026-08-19/make_shock_csvs.m:128, not carried from a comment —
 % while this map was `AU_S_GAP` ALONE. production's RER error-corrects to s_bar (e_level's
 % PPP anchor at PPPANCHOR=1, lambda_ppp=0.0937) whereas AU_S_GAP is STATIONARY, so the twin's
 % reported RER had NO permanent component at all and every permanent-shock RER leg was scored

@@ -117,7 +117,7 @@ try
     S = shock_defs('equivalence');
     shidx = find(strcmp({S.cert}, 'eps_g'), 1);
     sh = S(shidx);
-    IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+    IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
     getix = @(nm) IX(strcmp(IX.shock, nm), :);
     ixr = getix('eps_g');
     target = ixr.target_size;

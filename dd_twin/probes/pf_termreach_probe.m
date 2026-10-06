@@ -1,4 +1,4 @@
-% pf_termreach_probe -- LADDER ROW 5.6g (research/lean/ROW_5.6g.md), tag L53P, PROBE-ONLY:
+% pf_termreach_probe -- LADDER ROW 5.6g (research/model_build/dd_twin_port/lean/ROW_5.6g.md), tag L53P, PROBE-ONLY:
 % no `.mod` edit, no battery owed, NO WALL/PIN/RATCHET added.
 %
 % THE QUESTION (CLOSE_THE_AUDIT §3 Tier B, filed at §1.-354): HOW FAR INSIDE THE WINDOW is a

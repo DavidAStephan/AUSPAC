@@ -1,5 +1,5 @@
 #!/bin/zsh
-# clause3_dryrun.sh — THE CLAUSE-3 DRY RUN (completion workflow T0.1, research/lean/ROW_T0.md).
+# clause3_dryrun.sh — THE CLAUSE-3 DRY RUN (completion workflow T0.1, research/model_build/dd_twin_port/lean/ROW_T0.md).
 #
 # ⛔⛔ A PROBE, NEVER EVIDENCE. It mints no .done token, so check_stage S1 gives it no battery relief,
 # and a row may NEVER be sealed on it. It answers ONE question cheaply -- "will this stage kill on

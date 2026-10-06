@@ -42,7 +42,7 @@
 % vacuous-control class at §1.-121). Mis-enumerate one term and the control FAILS VISIBLY.
 %
 % ⛔⛔ PASS 30 RAN THIS PROBE AND ITS OWN K1 VOIDED ALL FOUR LEGS. The record is
-% research/dd_twin_finish_2026-08-23/phase_probe_P30_VOID.{txt,m}; DECISION_RULE_P30.md is NOT
+% research/model_build/dd_twin_port/dd_twin_finish_2026-08-23/phase_probe_P30_VOID.{txt,m}; DECISION_RULE_P30.md is NOT
 % edited. What K1 actually caught: it demanded a RELATIVE reproduction error under 1e-10 against a
 % floor that is ABSOLUTE — the per-quarter residual the backward solver leaves in the host equation,
 % measured at 4.8e-12..9.3e-11 (floor_diag2.txt) — so the wall's stringency varied inversely with
@@ -91,7 +91,7 @@ CLASS_BAND = 2;          % rule §5(A): the classification band, in quarters. TO
 % Read the SAME way parity 1 reads it, from the SAME two artefacts, so the quarters this probe
 % rules on are the quarters the walls are computed from. Never typed.
 pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
-csvfile = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
+csvfile = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
 assert(isfile(pinfile) && isfile(csvfile), 'phase_probe: certified artefacts not found');
 pintxt = fileread(pinfile);
 tok = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');

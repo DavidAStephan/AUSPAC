@@ -1,6 +1,6 @@
 % estimate_esat_bvar.m -- FR-BDF/ECB-MC-style Bayesian system estimation of the E-SAT belief companion.
 %
-% Design (research/ESAT_IMPLEMENTATION_LOG_2026-07-03.md, user-ratified):
+% Design (research/model_build/expectations_pac/ESAT_IMPLEMENTATION_LOG_2026-07-03.md, user-ratified):
 %   * Six dynamics-bearing rows estimated JOINTLY as a Bayesian SUR with an NIW prior via
 %     two-block Gibbs: IS (yhat_nm), mining (q_m), Phillips (pi_gap), Okun (u), policy (i_gap),
 %     US (yhat_us). Near-acyclical nmk/dw rows stay at their dedicated estimators' values.

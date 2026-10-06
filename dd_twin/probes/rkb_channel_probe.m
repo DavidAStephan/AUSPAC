@@ -6,7 +6,7 @@
 % counterparts, so there is no missing belief-layer state to port and the block's
 % 0.9355 relative miss on parity 1 is a channel-STRENGTH result rather than a
 % target-CONTENT gap. That scoping was `[inferred]`. The pre-registered rule
-% (research/dd_twin_ibnm_nullport_2026-08-22/DECISION_RULE.md §2) names three ways it
+% (research/model_build/dd_twin_port/dd_twin_ibnm_nullport_2026-08-22/DECISION_RULE.md §2) names three ways it
 % could be REFUTED, and R2 is the one only a measurement can settle:
 %
 %   the tracked parity/monetary_irf_report.txt ASSERTS IN PROSE that AU_RKB_GAP is

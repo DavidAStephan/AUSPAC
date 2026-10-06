@@ -1,6 +1,6 @@
 %% estimate_phi_pc_narrowing.m -- session 2026-07-29, B: can phi_pc be narrowed?
 %
-% CONTEXT.  Session 2026-07-28 (research/session_2026-07-28/B_commodity_cpi_passthrough.md §5.2)
+% CONTEXT.  Session 2026-07-28 (research/sessions_archive/session_2026-07-28/B_commodity_cpi_passthrough.md §5.2)
 % obtained phi_pc = 0.764, 95% CI [0.48, 1.00], by INVERTING ONE MOMENT: the model's impact
 % consumer ERPT, linear in phi_pc as  ERPT(h=0) ~= 0.0923 - 0.0836*phi_pc, set equal to the
 % full-sample HFCE distributed-lag impact coefficient 0.0284 (se 0.0120).  The CI is nearly the

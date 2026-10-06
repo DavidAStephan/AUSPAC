@@ -1,6 +1,6 @@
 function w = io_content_weights()
 % io_content_weights — the MINING and AGRICULTURE value-added content per $ of basic-price final demand, one field per expenditure leg.
-% ROW IG3 (register §1.-545; research/dd_form_industry_gdpe_module_2026-09-23/ROW_IG3_SPEC.md). ONE definition (the tls_weights /
+% ROW IG3 (register §1.-545; research/blocks/industry/dd_form_industry_gdpe_module_2026-09-23/ROW_IG3_SPEC.md). ONE definition (the tls_weights /
 % iad_weights pattern), called by data/build_dbase.m (the histories of AU_MN_DOM, AU_XR_M, AU_XR_AG and the two buffers) and by
 % blocks/exports.m (the compiled au_mnio_* / au_agio_* parameters); pilot_gate WALL 14 asserts the compiled values equal it.
 %

@@ -12,7 +12,7 @@ feed every pQ/n VAR reader, `b2_pQ`, `b3_ib`, `b5_n`. Pre-2026-08-02 the io_brid
 w_qn_nmk: +7.30% rel). The 2026-08-02 closure rescale (s_m, s_n scalars) makes both hold
 BY CONSTRUCTION (~1e-13). This script is the guard that keeps it that way.
 
-Full derivation: research/weight_closure_2026-08-02/SPEC_A_closure.md (SPEC A, §1-§5).
+Full derivation: research/model_build/accounting_identities/weight_closure_2026-08-02/SPEC_A_closure.md (SPEC A, §1-§5).
 
 SOURCE OF TRUTH
 ----------------
@@ -142,7 +142,7 @@ EQ_HASHES = {
     # ⚠ THE TWO "NUMERICALLY INERT" CLAIMS ABOVE WERE TRUE WHEN WRITTEN AND ARE NOW FALSE, marked
     # here rather than edited away, since they are the record of what was measured at the time.
     # Both edges LANDED later on 2026-08-04, once the derived eigenvalue band was replaced by
-    # bk_ok + drift_ok (research/gdp_identity_closure_2026-08-04/ROOT_DISPLACEMENT_RULING.md §4):
+    # bk_ok + drift_ok (research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/ROOT_DISPLACEMENT_RULING.md §4):
     # the export split is live (m_xres = 0.161535840387) and phi_msub = 1. So the export-correction
     # coefficient and the import-substitution term are both nonzero now, and the hashes those two
     # re-pins recorded are history, not the current model.
@@ -199,7 +199,7 @@ EQ_HASHES = {
     # I-O use table). {ibx, ih, gi} partition GFCF exactly. This is a SUBSTANTIVE rewrite, not a
     # cosmetic one -- and checks (a)/(b) PASS at the re-derived s_m = 1.004045 / s_n = 1.270867,
     # which is the test that matters. See au_pac.mod's m_c block and
-    # research/gdp_identity_closure_2026-08-04/SPEC.md sec 4x.
+    # research/model_build/accounting_identities/gdp_identity_closure_2026-08-04/SPEC.md sec 4x.
     # Previous pins (pre-Phase-1):
     #   dln_Q_nm_dem  4c9366dafc65aa9092d29e58de03c614aab82502f9485164c51c54f0d1208eff
     #   dln_Q_nmk_dem 1685081f6e5297d202d003d87f5fe01708a2fd07b2a0cfc7dccde08719ee1f95
@@ -656,7 +656,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="check_weight_closure.py",
         description="Demand-aggregate adding-up closure guard (Check H). "
-                    "See research/weight_closure_2026-08-02/SPEC_A_closure.md.")
+                    "See research/model_build/accounting_identities/weight_closure_2026-08-02/SPEC_A_closure.md.")
     ap.add_argument("--tol", type=float, default=DEFAULT_TOL,
                      help=f"relative tolerance (default {DEFAULT_TOL:.0e})")
     ap.add_argument("--explain", action="store_true",
@@ -714,7 +714,7 @@ def main(argv=None):
     if n_fail:
         print(f"{RED}WEIGHT CLOSURE GUARD: FAIL  ({len(checks)-n_fail}/{len(checks)} pass){RST}")
         print("  Diagnose further: python3 archive/aux/check_weight_closure.py --explain")
-        print("  Doctrine: research/weight_closure_2026-08-02/SPEC_A_closure.md")
+        print("  Doctrine: research/model_build/accounting_identities/weight_closure_2026-08-02/SPEC_A_closure.md")
         return 1
     print(f"{GREEN}WEIGHT CLOSURE GUARD: PASS  ({len(checks)}/{len(checks)} checks){RST}")
     return 0

@@ -18,7 +18,7 @@
 %       import equation with the alpha_2^mtr trend. NOT FIXED HERE: it needs a real trade-weighted
 %       partner price series (workflow step W2). Until then this script cannot identify theta_rer.
 %
-%   The live measurement of the RER anchor is research/rer_anchor_2026-08-11/R1_rer_reversion.py,
+%   The live measurement of the RER anchor is research/blocks/trade_fx/rer_anchor_2026-08-11/R1_rer_reversion.py,
 %   which decomposes the correction between the price side (this object) and the FX side and finds
 %   the FX side does 89% of it -- the evidence behind lambda_ppp and register §1.-37.
 %
@@ -103,7 +103,7 @@ if ~coint_ok
   Lr{end+1}='  and must NOT be transcribed into au_pac.mod. This is the defect that shipped 0.0067.';
   Lr{end+1}='  Root cause is the foreign-price proxy (-log TWI, competitors ~ const, 1970-2025):';
   Lr{end+1}='  a trend-on-trend artefact. Fix the DATA (workflow W2), then re-run.';
-  Lr{end+1}='  Live measurement meanwhile: research/rer_anchor_2026-08-11/R1_rer_reversion.py';
+  Lr{end+1}='  Live measurement meanwhile: research/blocks/trade_fx/rer_anchor_2026-08-11/R1_rer_reversion.py';
 elseif ~sign_ok
   Lr{end+1}=sprintf('VERDICT: cointegrated but WRONG-SIGNED (theta_rer=%.4f < 0). Do not use.', theta_rer);
 else

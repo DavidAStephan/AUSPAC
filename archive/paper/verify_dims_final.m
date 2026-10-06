@@ -4,7 +4,7 @@ addpath('/Applications/MATLAB_R2026a.app/toolbox/local');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 clear oo_ M_ options_;
 dynare au_pac.mod nograph
-outdir = fullfile('..','research','rdp_fix_2026-07-31','_verifier');
+outdir = fullfile('..','research','paper_rdp/rdp_fix_2026-07-31','_verifier');
 if ~exist(outdir,'dir'); mkdir(outdir); end
 fid = fopen(fullfile(outdir,'dims_live.txt'),'w');
 fprintf(fid,'endo_nbr=%d\n', M_.endo_nbr);

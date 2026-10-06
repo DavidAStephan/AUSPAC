@@ -17,7 +17,7 @@ od = getenv('C3DRY_OUT');
 if isempty(od), report = fullfile(root, 'probes', 'w37_pf_phase_probe_report_LIVE.txt');
 else, report = fullfile(od, 'w37_pf_phase_probe_report.txt'); end
 fid = fopen(report, 'w'); P = @(varargin) fprintf(fid, varargin{:});
-P('ROW 3.7 -- R35 ground for the PF fx_phase row (research/lean/ROW_3.7.md) -- %s\n', ...
+P('ROW 3.7 -- R35 ground for the PF fx_phase row (research/model_build/dd_twin_port/lean/ROW_3.7.md) -- %s\n', ...
   char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 global M_ options_ %#ok<GVMIS>
 T = 200;

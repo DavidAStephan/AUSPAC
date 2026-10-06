@@ -1,6 +1,6 @@
 % pf_gates_twin — the PF HALF OF §6.5: production's §1.-66 PF gate constructions
 % (pf_gates.m R4/G4) ported to the twin. Register §1.-86 (stage 1(c) of the roadmap).
-% Decision rule PRE-REGISTERED in research/dd_twin_pf_parity_2026-08-21/DECISION_RULE_65.md.
+% Decision rule PRE-REGISTERED in research/model_build/dd_twin_port/dd_twin_pf_parity_2026-08-21/DECISION_RULE_65.md.
 %
 % WHAT PORTS AND WHAT DOES NOT. Production's R4 (zero-path returns the steady state)
 % ports as GUESS-INDEPENDENCE — the twin has no steady state (§1.-72), so the portable

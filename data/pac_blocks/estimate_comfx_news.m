@@ -1,6 +1,6 @@
 %% estimate_comfx_news.m  --  C1 Phase A: commodity-NEWS local projection onto the AUD (2026-07-26)
 %
-% Register 4.3 / research/session_2026-07-26/C1_commodity_timing_mechanism.md section 4.1.
+% Register 4.3 / research/sessions_archive/session_2026-07-26/C1_commodity_timing_mechanism.md section 4.1.
 % Precondition for the proposed COMFX wedge (rp_com AR(1) state driven by dln_pcom, entered
 % quasi-differenced in s_gap). NO .mod edit here -- pure estimation. Evaluates kill criteria
 % K4 (LP not significant / too small in the 1993Q2+ sub-sample -> DORMANT) and

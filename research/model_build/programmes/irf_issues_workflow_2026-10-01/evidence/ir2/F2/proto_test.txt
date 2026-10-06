@@ -1,0 +1,42 @@
+ir2_f2_proto_test | 2026-10-06 10:02:18 | launch 2026Q2 | prototype /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/irf_issues_workflow_2026-10-01/tools/proto_f2/condition_path.m
+
+== A1 example policy rate
+   production: hit 0 | S2 true | S3 1 | solves 8 | non-finite 0
+   prototype : hit 0 | S2 true | S3 1 | solves 10 | non-finite 0 | step divisor 1
+   BIT-IDENTICAL path 1, innovations 1; max|diff| 0.000e+00
+
+== A2 example commodity
+   production: hit 0 | S2 true | S3 1 | solves 16 | non-finite 0
+   prototype : hit 0 | S2 true | S3 1 | solves 18 | non-finite 0 | step divisor 1
+   BIT-IDENTICAL path 1, innovations 1; max|diff| 0.000e+00
+
+== A3 example world demand
+   production: hit 0 | S2 true | S3 1 | solves 1 | non-finite 0
+   prototype : hit 0 | S2 true | S3 1 | solves 1 | non-finite 0 | step divisor 1
+   BIT-IDENTICAL path 1, innovations 1; max|diff| 0.000e+00
+
+== A4 near-unit FX (d 1.05)
+   production: hit 3.64e-14 | S2 true | S3 1 | solves 41 | non-finite 0
+   prototype : hit 3.64e-14 | S2 true | S3 1 | solves 43 | non-finite 0 | step divisor 1
+   BIT-IDENTICAL path 1, innovations 1; max|diff| 0.000e+00
+
+== B  G +1% q1-8
+   production: THREW: Undefined function 'dynamic_backward_model_for_simulation' for input arguments of type 'function_handle'.
+   prototype : hit 1.14e-13 | S2 true | S3 1 | solves 69 | non-finite 0 | step divisor 160.4
+   vs log-step reference (12 q, GDP/CPI log x100, U pp): 4.44e-14 / 2.22e-13 / 8.44e-14
+
+== C  consumption +1% q1-4
+   production: THREW: Undefined function 'dynamic_backward_model_for_simulation' for input arguments of type 'function_handle'.
+   prototype : hit 1.14e-13 | S2 true | S3 1 | solves 34 | non-finite 0 | step divisor 363.6
+   vs log-step reference (12 q, GDP/CPI log x100, U pp): 7.77e-14 / 1.78e-13 / 1.17e-13
+
+== D  G +1% and rate +100bp
+   production: THREW: Undefined function 'dynamic_backward_model_for_simulation' for input arguments of type 'function_handle'.
+   prototype : hit [1.14e-13 0] | S2 [true true] | S3 1 | solves 70 | non-finite 0 | step divisor [160.4 1]
+
+== E  CPI level +0.5% q1-4
+   production: THREW: Undefined function 'dynamic_backward_model_for_simulation' for input arguments of type 'function_handle'.
+   prototype : hit 1.14e-13 | S2 true | S3 1 | solves 31 | non-finite 0 | step divisor 155.61
+   vs log-step reference (12 q, GDP/CPI log x100, U pp): 1.44e-13 / 5.22e-13 / 8.53e-14
+
+IR2.F2 PROTO: DONE

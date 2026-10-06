@@ -291,7 +291,7 @@ echo "  Leg D elapsed: $RUNTIME_LEGD"
 # LEG E: provenance guard (estimate claims -> checked-in artefact)
 # ============================================================
 # Fast, MATLAB-free, no Dynare compile. Guards the defect class documented in
-# research/provenance_2026-07-30/A_provenance_guard_design.md:
+# research/audits_reviews/provenance_2026-07-30/A_provenance_guard_design.md:
 #   a number asserted in a comment as an ESTIMATE with no artefact reproducing it.
 # E1 (hard): every @prov tag resolves to a TRACKED artefact containing that exact value,
 #            and the tagged value matches the parameter's actual RHS literal.

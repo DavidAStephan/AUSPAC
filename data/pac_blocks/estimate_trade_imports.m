@@ -151,7 +151,7 @@ gamma_m_hat = b(4) / b0_m_hat;
 b1_m_hat    = b(5);
 
 fprintf('\nRecovered structural parameters (write to b0_m_ne, b1_m_ne, beta_m_ne, gamma_m_ne):\n');
-% PROVENANCE CORRECTION 2026-08-04 (w_iad audit, research/w_iad_audit_2026-08-03/): the four
+% PROVENANCE CORRECTION 2026-08-04 (w_iad audit, research/model_build/accounting_identities/w_iad_audit_2026-08-03/): the four
 % comparators below were attributed to wp1044 but DO NOT APPEAR in its import block. Checked
 % against references/FR-BDF-update.pdf: Eq (108) puts a literal 1 on d_MO with beta0 = 4.70,
 % beta1 = 1.05 (s.e. 1.16 -- insignificant in France too) and beta2 = 0.56; Eq (109) gives

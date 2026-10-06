@@ -1,0 +1,61 @@
+== 0 pre
+dh_cpv: saved 70 .inc files and 1040 literals to research/model_build/programmes/irf_issues_workflow_2026-10-01/evidence/ir62/pre
+== 1 apply + pilot
+apply_IR6_2: wrote /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/irf_issues_workflow_2026-10-01/../../dd_twin/parity/twin_baseline.m (6 anchors)
+PILOT GATE: ALL PASS
+blob 3ccc44b8f675
+== 2 Check H / Check T
+CHECK H: PASS
+CHECK T: PASS
+== 3 C-PV (base joint)
+C-PV (strict): PASS -- 70 .inc files, 1040 literals compared
+P3 joint blob 3ccc44b8f67598b087c466f3abcf4408c64c9b5b
+== 4 C-Q1 (calibration held: the row's own no-shock effect)
+no-shock projection: IR62 vs IR62pre (R0, T=200)   Q1/Q4/Q8/Q20/Q40/Q100/Q200
+  AU_YER     % level     +0.0000   +0.0176   -0.0507   -0.0265   -0.0190   -0.0021   -0.0002
+  AU_Q_M     % level     +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  AU_Q_NM    % level     +0.0000   +0.0239   -0.0775   -0.0295   -0.0228   -0.0014   -0.0000
+  AU_IB_M    % level     +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  AU_HH_COR  % level     +0.0000   +0.0509   -0.0492   -0.0719   -0.0391   -0.0047   -0.0003
+  AU_N       % level     +0.1361   +0.3762   -0.0334   +0.0040   -0.0053   -0.0003   +0.0000
+  AU_U_GAP   abs         -0.1302   -0.3092   +0.0790   -0.0108   +0.0074   +0.0002   -0.0000
+  AU_PI_AU   % level     +0.0000   +1.0891   -0.2429   -0.0169   -0.1941   -0.0040   -0.0000
+  AU_I_AU    % level     +0.0000   +2.0224   +3.2196   +0.7947   +0.6271   +0.0037   +0.0006
+  AU_Y_GAP   abs         +0.0000   +0.0002   -0.0005   -0.0002   -0.0001   -0.0000   +0.0000
+  AU_Q_NMK   % level     +0.0000   +0.0162   -0.0201   -0.0256   -0.0173   -0.0032   -0.0003
+  AU_N_NMK   % level     +0.0000   +0.0041   -0.0051   -0.0065   -0.0044   -0.0008   -0.0001
+  AU_YHAT_NM_DEM abs         +0.0000   +0.0001   -0.0004   -0.0001   -0.0001   -0.0000   +0.0000
+  AU_G       % level     +0.0000   -0.0000   -0.0001   -0.0030   -0.0064   -0.0033   -0.0005
+  AU_KH      % level     +0.0000   +0.0002   -0.0020   -0.0110   -0.0114   -0.0067   -0.0019
+  AU_X_RES   % level     +0.0000   -0.0011   +0.0113   +0.0051   +0.0035   +0.0002   +0.0000
+  AU_NFA_GDP abs         +0.0000   +0.0163   +0.0273   -0.0693   +0.0194   +0.0049   +0.0005
+  AU_TB_GAP  abs         +0.0000   +0.0069   -0.0039   -0.0024   +0.0005   -0.0001   -0.0000
+  AU_S_GAP   abs         +0.0000   +0.0115   +0.0121   -0.0068   -0.0037   -0.0006   -0.0000
+  AU_W_G_GAP abs         +0.0000   +0.0006   -0.0004   -0.0026   -0.0004   -0.0000   +0.0000
+  AU_YEN     % level     +0.0000   +0.0359   -0.0086   -0.0623   -0.0184   -0.0020   -0.0002
+  AU_NFA_BAR abs         +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+C-Q1 REPORTED (not a STOP, PREREG_IR6_2 gate 4): |dYER Q1| = +0.0000 %
+== 5 recalibration + Check RC
+   -> TWIN_REBASE_YUP=-0.02948873606  TWIN_REBASE_NADD=-0.002879711442
+  LRBASE | R0  | AU_Y_GAP         | pp   |    -0.000784 |    -0.000016
+  LRBASE | R0  | AU_U_GAP         | pp   |    +0.030795 |    -0.003187
+CHECK RC: PASS -- calibration fresh (model 099270b29439, 2026-10-06 16:22:03): YUP -0.0294887360637, NADD -0.00287971144245; terminal AU_Y_GAP -0.001637 %, AU_U_GAP -0.003187 pp
+== 6 mini
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/K_over_YSTAR
+  D0: FAIL (KILL) -- 0 new failure(s); row set shrank
+MINI SCORE: 0 new kill-class row(s), 0 R96/R99 family disclosure(s), arms not SOLVED: []
+== 7 pf_phase2 + gates-only
+dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)
+baseline (§1.-88); T = 200 (W1-W3d, legacy W3e ratio), W3E-R at T* = 320 (witness 380); coarse T_valid = 520; fine-Q59 caveat disclosed.
+  LEGACY speed ratio (REPORTED since W3E-R; the pre-W3E-R wall was 5e-2 for ec >= 0.05) at T = 200:
+    AU_HH_COR    ec 0.2006 legacy speed ratio (REPORTED) T=200 2.294e-03 | T*=320 4.365e-03
+    AU_IB_M      ec 0.1269 legacy speed ratio (REPORTED) T=200 3.012e-09 | T*=320 3.118e-09
+    AU_IB_NM     ec 0.0960 legacy speed ratio (REPORTED) T=200 7.807e-02 | T*=320 9.800e-02
+    AU_IH        ec 0.5397 legacy speed ratio (REPORTED) T=200 2.517e-04 | T*=320 1.740e-03
+    AU_N_MKT     ec 0.5034 legacy speed ratio (REPORTED) T=200 5.006e-02 | T*=320 2.004e-02
+    AU_PQ_NM     ec 0.2577 legacy speed ratio (REPORTED) T=200 6.411e-03 | T*=320 3.557e-03
+  W3E-R NEUTRALITY: dg of each PAC host's TARGET, permanent minus control; windows M=Q96-105 L1=Q146-155 L2=Q196-205;
+PF GATES (twin, §6.5 PF half): ALL WALLS PASS
+== 8 C-PV (every joint)
+C-PV (strict): PASS -- 70 .inc files, 1040 literals compared
+CHAIN DONE

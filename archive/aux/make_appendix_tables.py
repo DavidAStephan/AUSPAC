@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """make_appendix_tables.py -- Stage 2 of the Appendix C/D generator pipeline
-(research/rdp_fix_2026-07-31/C_appendix_generators.md §2.2-2.5).
+(research/paper_rdp/rdp_fix_2026-07-31/C_appendix_generators.md §2.2-2.5).
 
 python3, MATLAB-free, no Dynare compile. Reads:
   archive/aux/model_object.json                       (Stage 1 output -- names + values, authoritative)
@@ -14,7 +14,7 @@ Writes:
   documentation/rdp/appendix/gen/D1_parameters_body.tex
   documentation/rdp/appendix/gen/D2_hvectors_body.tex
   documentation/rdp/appendix/gen/D_parameters_values.tsv   (sidecar for check 4.4)
-  research/rdp_fix_2026-07-31/appendix_completeness.txt
+  research/paper_rdp/rdp_fix_2026-07-31/appendix_completeness.txt
 
 Run: python3 archive/aux/make_appendix_tables.py [--repin]
 Exit 0 = PASS, 2 = WARN (known [undescribed] debt, build proceeds), 1 = FAIL.
@@ -30,7 +30,7 @@ VAR_GLOSS = rp('documentation', 'rdp', '_inventory', 'var_glossary.tsv')
 PARAM_GLOSS = rp('documentation', 'rdp', '_inventory', 'param_glossary.tsv')
 BACKLOG = rp('documentation', 'rdp', '_inventory', 'undescribed_backlog.txt')
 GEN_DIR = rp('documentation', 'rdp', 'appendix', 'gen')
-COMPLETENESS = rp('research', 'rdp_fix_2026-07-31', 'appendix_completeness.txt')
+COMPLETENESS = rp('research', 'paper_rdp/rdp_fix_2026-07-31', 'appendix_completeness.txt')
 
 STATUS_CODES = {'Est', 'Cal', 'Imp', 'Cmp', 'Cal-D'}
 
@@ -394,7 +394,7 @@ def main():
                    + " ".join(f"{k}={v}" for k, v in flags.items()) + ", "
                    f"exported {mo['stamp']['generated']})")
     stamp_line3 = "% Descriptions: documentation/rdp/_inventory/{var,param}_glossary.tsv"
-    stamp_line4 = "% Checks: archive/aux/check_appendix_tables.sh (see research/rdp_fix_2026-07-31/C_appendix_generators.md §4)"
+    stamp_line4 = "% Checks: archive/aux/check_appendix_tables.sh (see research/paper_rdp/rdp_fix_2026-07-31/C_appendix_generators.md §4)"
     HEADER = "\n".join([stamp_line1, stamp_line2, stamp_line3, stamp_line4]) + "\n\n"
 
     undescribed = set()

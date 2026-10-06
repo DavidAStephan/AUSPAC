@@ -9,7 +9,7 @@
 % Coefficients of the MODEL are fixed (no per-origin re-estimation), as in the paper; only the
 % AR(1) benchmark is recursive. Output: results_forecast_eval_mh.txt.
 %
-% S2 MIGRATION (2026-07-25, register item 4.7; design research/stages012_2026-07-25/
+% S2 MIGRATION (2026-07-25, register item 4.7; design research/model_build/ll_production/stages012_2026-07-25/
 % S2_design_u_gap_oos.md + required corrections in S2_design_verification.md): migrated to the
 % 11-observable PRODUCTION map via forecast_obsmap.m, adding u_meas_rep (ABS 6202 A84423050A
 % SA u-rate minus a full-history HP(lambda=1e5) NAIRU trend) as an externally-benchmarked
@@ -114,7 +114,7 @@ p('externally-benchmarked unemployment column: RW/AR(1) below are functions of t
 p('u_meas_rep data series only (no model YP/UV/T/R enters the benchmark path). Panel is the');
 p('on-disk 132-obs/1993Q2-2026Q1 estimation_data.mat; this file is NOT bit-identical to the');
 p('pre-S2 committed version (different panel vintage, unrelated to this change) -- see');
-p('research/stages012_2026-07-25/S2_results.md for the old-vs-new reconciliation.');
+p('research/model_build/ll_production/stages012_2026-07-25/S2_results.md for the old-vs-new reconciliation.');
 p('');
 p('variable    | h | N  | RMSE model | m/RW  | m/AR1 | sample');
 p('------------|---|----|------------|-------|-------|----------');

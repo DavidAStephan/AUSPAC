@@ -1,6 +1,6 @@
 %% a_comfx_activate_measure.m -- COMFX activation measurement, ALL THREE REGIMES, 2026-07-26
 %
-% Register 4.3 Phase-A re-adjudication (research/session_2026-07-27/A_comfx_phaseA.md).
+% Register 4.3 Phase-A re-adjudication (research/sessions_archive/session_2026-07-27/A_comfx_phaseA.md).
 % Runs the model with -DCOMFX=1 in REGIME=0/1/2 and, for each of a small menu of
 % (beta_s_news, rho_rp_com) pairs, reports:
 %   - max|eig| and the BK count against the committed band (K1)

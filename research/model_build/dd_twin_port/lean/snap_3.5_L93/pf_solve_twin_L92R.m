@@ -1,0 +1,351 @@
+function [oo, d] = pf_solve_twin(Tn, a, opt)
+% pf_solve_twin — ONE perfect-foresight solve of the twin's MCE variant, with the four
+% corrections §1.-81 measured. Register §1.-81. Runs with CWD = dd_twin/model/.
+%
+% ⚠⚠⚠ WHY THIS FILE EXISTS, AND IT IS NOT THE REASON §1.-80 EXPECTED.
+% §1.-80 found that the forward twin solves at T = 80 and not at T = 160, ruled out the
+% horizon and the initial guess, and inferred that what remained was the TERMINAL
+% CONDITION. `pf_phase3_probe` measured it instead. The inference was wrong:
+%
+%     T     converged  abs resid   the offending equation's own scale   resid/scale
+%     80    true       2.328e-10   AU_YER   7.086e+05                   3.3e-16
+%     100   true       3.492e-10   AU_YER   7.675e+05                   4.6e-16
+%     120   true       9.313e-10   AU_COE   1.504e+07                   6.2e-17
+%     140   true       9.313e-10   AU_COE   1.510e+07                   6.2e-17
+%     160   FALSE      1.863e-09   AU_COE   1.516e+07                   1.2e-16
+%
+% Those absolute residuals are not "small". They are EXACT BINARY MULTIPLES OF THE LAST
+% REPRESENTABLE BIT of the number the equation is written on: eps(7.09e5) = 1.164e-10 and
+% the T=80/100 residuals are 2 and 3 of them; eps(1.51e7) = 1.8626e-09 and the
+% T=120/140/160 residuals are 0.5, 0.5 and 1.0 of them. `sim1.m:151` tests
+% `norm(res,'Inf') < options_.dynatol.f` — an ABSOLUTE test — and 1e-9 is 0.54 ULP of
+% AU_COE's scale. **THE WALL WAS BELOW THE DOUBLE-PRECISION FLOOR FROM T = 120 UP, AND
+% T = 120 AND T = 140 PASSED ON ROUNDING LUCK.** The "cliff" between 140 and 160 is a
+% coin flip about which side of half an ULP the rounding landed, and has nothing to do
+% with the horizon, the guess, or the economics. This is the §1.-73 absolute-tolerance
+% lesson for the third time, and the first time it has been caught by measuring the
+% offending equation's own scale rather than by inferring from what failed.
+%
+% THE FOUR CORRECTIONS, each independently switchable so the staged attribution in
+% `pf_phase2_probe` can show what each is worth (§1.-78 lost an attribution exactly by
+% changing two things at once):
+%
+%   opt.tolmode  'absolute' = §1.-80's typed 1e-9.
+%                'derived'  = max(1e-9, TOL_ULP*eps(scale)) with `scale` READ off the
+%                guess path — the model's own units, never typed. TOL_ULP = 8 is a
+%                stated safety factor and is NOT what does the work: the correctness
+%                assertion is the RELATIVE residual `d.relres`, reported every solve.
+%                ⚠ Loosening an absolute wall cannot stop Newton early here and that is
+%                checkable, not hoped for: convergence is quadratic (the measured trace
+%                runs 3.195 -> 3.32e-4 -> 2.33e-10), so a wall anywhere between two
+%                successive iterates is a five-order-of-magnitude target. The control is
+%                that the achieved residual under the derived wall must still sit AT the
+%                floor, not at the wall.
+%
+%   opt.guess    a continued path. Use `pf_grow_continue`, never a pad of endo_simul's
+%                last column. ⚠ MEASURED (§1.-81): sim1.m writes only
+%                endogenousvariables(:, maximum_lag+(1:periods)), so the terminal column
+%                of a converged solve WAS NEVER SOLVED — it is still the launch level.
+%                §1.-80's horizon continuation padded 80 quarters with it, a worst
+%                |log ratio| of 3.7243 (on AU_U, a -97.6% step) in a model written in
+%                diff(log(.)). That is a real defect and it is fixed here — but it is
+%                NOT the cause: with the continuous guess the T=160 solve still stops at
+%                the same 1.863e-09 floor. §1.-80's "the obstacle is not where Newton
+%                starts" survives; only its continuation code does not.
+%
+%   opt.auxinit  fill the MCE model's OWN auxiliaries from history. ⚠ MEASURED: the
+%                transform drops 41 backward endogenous AND the MCE model declares 49 of
+%                its own, of which 39 are Dynare auxiliaries with NO counterpart name in
+%                the backward model (Dynare numbers auxiliaries by equation index and the
+%                transform adds ten equations). §1.-80 reported the drops in one
+%                direction only, so 39 variables were entering the solve with no initial
+%                condition at all. Reconstructed here from the model's own generated
+%                `dynamic_set_auxiliary_series`.
+%
+%   opt.termPE   terminal PE per host. §1.-80 pinned PE_{T+1} = 0; the twin's targets
+%                DRIFT, so the stationary value is ec*g/(1-(1-ec)*beta). See
+%                `pf_termpe`, where g is MEASURED from each host's own target drift.
+%
+% Also pinned on every solve, both for stated reasons:
+%   options_.dynatol.* — dynare() hands back a FRESH options_ per compile (§1.-80).
+%   options_.no_homotopy — Dynare 7 runs a homotopy loop whose base scenario is
+%   oo_.steady_state repeated. The twin HAS no steady state (§1.-72), so only homotopy
+%   iteration 1 is an honest attempt and everything after it interpolates toward a
+%   non-solution. Off, so a failure is a failure and `deterministic_simulation.error` is
+%   readable as that attempt's final residual.
+
+global M_ options_ oo_
+if nargin < 3, opt = struct(); end
+TOL_ULP = 8;                       % stated safety factor; the relative residual is the test
+TOL_REL = 1e-13;                   % 'relative' tolmode (§1.-95): the STOPPING rule, in the
+                                   % model's own units. [superseded] "~3.8x above the measured
+                                   % floor (2.66e-13 of max|endo| at the worst §1.-94 rung)" was the
+                                   % §1.-95 justification for 1e-12; that floor number was measured
+                                   % at §1.-94's FAILING rung and no longer characterises this
+                                   % harness -- 1e-13 is BELOW it and converges at both horizons,
+                                   % and the real boundary is between 1e-14 and 1e-15 (§1.-112).
+                                   % The CORRECTNESS test is d.relres against the caller's own wall.
+                                   % ⚠ RE-PINNED 1e-12 -> 1e-13 at §1.-112 (rule
+                                   % DECISION_RULE_P13.md), because 1e-12 was measured FAILING the
+                                   % 1e-10 correctness wall at 2T = 520: dynatol.f = TOL_REL*max|endo|
+                                   % grows 9.3x with the horizon, the fixed-point re-solve warm-starts
+                                   % from a converged path, and Newton's SECOND iterate was already
+                                   % inside the grown wall -- it stopped, leaving relres 8.622e-07
+                                   % (§1.-111). ⚠⚠ A BETTER WARM START WITH A LOOSER ABSOLUTE WALL
+                                   % GIVES A WORSE ANSWER; the SEED at the same horizon under the same
+                                   % wall read 6.595e-16. 1e-13 is the LOOSEST value clearing the wall
+                                   % at BOTH 400 and 520 (PASS 12's rule, fixed before the run);
+                                   % 1e-15 fails at 400 (ok false, maxit) and 1e-16 diverges at both,
+                                   % so the usable window is [1e-12, 1e-14] and this sits at its loose
+                                   % end ON PURPOSE -- a stopping rule further from the
+                                   % non-convergence boundary is safer on legs nothing has run.
+                                   % 'absolute' and 'derived' are UNTOUCHED (§1.-95's prohibition).
+
+options_.periods     = Tn;
+options_.dynatol.x   = 1e-12;
+options_.simul.maxit = 200;
+% opt.maxit exists for ONE reason: the negative control. A wall on the relative residual
+% has to be seen failing, and the only way to make this model produce a large relative
+% residual is to stop Newton short of its own floor.
+if isfield(opt, 'maxit') && ~isempty(opt.maxit), options_.simul.maxit = opt.maxit; end
+options_.no_homotopy = true;
+if isfield(opt, 'algo') && ~isempty(opt.algo)
+    options_.stack_solve_algo = opt.algo;
+else
+    options_.stack_solve_algo = 0;
+end
+
+oo_.steady_state = zeros(M_.endo_nbr, 1);
+oo_.steady_state(a.e2p) = a.Binit(:, end);
+oo_.steady_state(a.ipe) = 0;
+oo_.exo_steady_state    = zeros(M_.exo_nbr, 1);
+
+oo = perfect_foresight_setup(M_, options_, oo_);
+
+% ---- exogenous path ------------------------------------------------------------
+oo.exo_simul(:) = 0;
+oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p) = a.Xall(1:Tn, :);
+for kk = 1:a.mlP, oo.exo_simul(kk, a.x2p) = a.Xall(1, :); end
+if isfield(opt, 'shock') && ~isempty(opt.shock) && opt.shock
+    % ROW 5.6c (L45P): OPTIONAL a.shape, a per-quarter multiplier on a.shock, length >=
+    % Tn -- use a.shape(1:Tn). Absent a.shape the branch below is BYTE-IDENTICAL to the
+    % single line this replaces (Q1-only injection, §1.-347's finding). shk_shape's own
+    % column orientation is forced so the Tn-vector broadcasts against a.x2p(a.ishk)'s
+    % (possibly multi-exogenous) row the same way the scalar case already does.
+    if isfield(a, 'shape') && ~isempty(a.shape)
+        shk_shape = a.shape(1:Tn); shk_shape = shk_shape(:);
+        oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p(a.ishk)) = ...
+            oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p(a.ishk)) + shk_shape * a.shock;
+    else
+        oo.exo_simul(a.mlP+1, a.x2p(a.ishk)) = oo.exo_simul(a.mlP+1, a.x2p(a.ishk)) + a.shock;
+    end
+end
+
+% ---- the guess -----------------------------------------------------------------
+if isfield(opt, 'guess') && ~isempty(opt.guess)
+    G = opt.guess;
+    n = min(size(G,2), size(oo.endo_simul,2));
+    oo.endo_simul(:, 1:n) = G(:, 1:n);
+    if n < size(oo.endo_simul,2)
+        oo.endo_simul(:, n+1:end) = repmat(G(:,end), 1, size(oo.endo_simul,2)-n);
+    end
+else
+    oo.endo_simul(a.e2p, a.mlP+1:end) = repmat(a.Binit(:,end), 1, size(oo.endo_simul,2)-a.mlP);
+    oo.endo_simul(a.ipe, :) = 0;
+end
+
+% ---- initial conditions ALWAYS win over the guess -------------------------------
+oo.endo_simul(a.e2p, 1:a.mlP) = a.Binit(:, end-a.mlP+1:end);
+if isfield(opt, 'auxinit') && opt.auxinit && isfield(a, 'auxIdx') && ~isempty(a.auxIdx)
+    oo.endo_simul(a.auxIdx, 1:a.mlP) = a.auxVal(:, end-a.mlP+1:end);
+end
+
+% ---- terminal condition ---------------------------------------------------------
+% Before R-B3(a) the ONLY terminal condition that bound was PE(+1): with maximum_lead
+% = 1 no other variable's terminal column was read. ⚠ THAT SENTENCE IS FALSE SINCE
+% THE FINANCIAL EXTENSION (research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/): the model-consistent
+% 10y reads AU_I_GAP(+1..+H-1), which the preprocessor carries as AUX_ENDO_LEAD_*
+% chains, so the terminal column now binds on those auxiliaries too. The STATED
+% terminal condition (pre-registered, DECISION_RULE §2.2): each lead auxiliary's
+% terminal value is the LED VARIABLE'S OWN terminal value — the policy-rate gap is
+% held flat beyond T+1. Local to the tail by Form A's property; LEG C measures
+% whether it reaches the reported window. A no-op on a model with no lead auxiliaries.
+if isfield(opt, 'termPE') && ~isempty(opt.termPE)
+    oo.endo_simul(a.ipe, end) = opt.termPE(:);
+else
+    oo.endo_simul(a.ipe, end) = 0;
+end
+% ⭐ ROW 10.0 (2026-09-14): a STATED terminal condition for FORWARD PV states. Every AU_PV_* that carries a lead in the compiled model
+% (the forward branches written by build_joint_mce: rows 9.2, 10.1, 10.2) is pinned to 0 at T+1 -- production's own fixed point for
+% every forward pv_* ("cycle-anchored -> fixed point 0", au_pac.mod:2866). MEASURED NEED: without it the T+1 column is the warm start's
+% geometric extrapolation and row 10.1's 2T seed exploded (AU_HH_COR 3e7). No lead => untouched (R0 literals, fin-OFF builds).
+if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
+    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead
+    oo.endo_simul(ipvf, end) = 0;
+end
+ilaux = []; ilsrc = [];                            % ROW 7.5(i): lead auxiliaries and their resolved roots ('fp' only)
+if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars)
+    % ⚠ Dynare 7 lead auxiliaries carry NO orig_index — only orig_expr ('AU_I_GAP(1)' or,
+    % down the chain, 'AUX_ENDO_LEAD_356(1)'), so the led variable is resolved BY NAME and
+    % the chain followed to its root (measured on this probe's first run: the orig_index
+    % read errored out).
+    % opt.leadterm: 'flat' (DEFAULT, the pre-registered condition) or 'ar' — the
+    % rb3a attribution probe's REPORT-ONLY alternative: the led variable decays at
+    % opt.leadrho per quarter beyond T+1. Never the default; measured, not adopted.
+    % ⭐ ROW 7.5(i) (2026-09-15): DEFAULT 'fp' -- the one-step FIXED POINT on the SOLVED path: y_root(T+1) = y_root(T) and every lead
+    % auxiliary carries y_root(T) too, assigned INSIDE the terminal fixed-point loop below. [superseded] DEFAULT 'flat' copied the led
+    % variable's column T+1, which sim1 never solves -- the GUESS's value: two guesses gave two terminals (L86A W1 8.9e-5) and a permanent
+    % shock seeded from the no-shock path kept the no-shock policy gap (L86A W3e 0.387). 'flat' and 'ar' stay reachable for attribution.
+    leadterm = 'fp'; leadrho = 1;
+    if isfield(opt, 'leadterm') && ~isempty(opt.leadterm), leadterm = opt.leadterm; end
+    assert(any(strcmp(leadterm, {'fp', 'flat', 'ar'})), 'pf_solve_twin: unknown opt.leadterm ''%s''', leadterm);
+    if strcmp(leadterm, 'ar'), leadrho = opt.leadrho; end
+    isLead = [M_.aux_vars.type] == 0;              % Dynare type 0 = endogenous lead
+    for av = M_.aux_vars(isLead)
+        nm = regexp(av.orig_expr, '^(\w+)\(', 'tokens', 'once'); nm = nm{1};
+        guard = 0; depth = 1;                      % depth h: the auxiliary carries y(T+1+h)
+        while startsWith(nm, 'AUX_ENDO_LEAD') && guard < 100
+            depth = depth + 1;
+            j = find(strcmp(M_.endo_names, nm), 1);
+            k = find([M_.aux_vars.endo_index] == j & isLead, 1);
+            nm = regexp(M_.aux_vars(k).orig_expr, '^(\w+)\(', 'tokens', 'once'); nm = nm{1};
+            guard = guard + 1;
+        end
+        src = find(strcmp(M_.endo_names, nm), 1);
+        assert(~isempty(src), 'pf_solve_twin: cannot resolve lead auxiliary %s', av.orig_expr);
+        ilaux(end+1) = av.endo_index; ilsrc(end+1) = src;                          %#ok<AGROW>
+        if ~strcmp(leadterm, 'fp'), oo.endo_simul(av.endo_index, end) = leadrho^depth * oo.endo_simul(src, end); end
+    end
+    if ~strcmp(leadterm, 'fp'), ilaux = []; ilsrc = []; end
+end
+ilroot = unique(ilsrc);
+
+% ---- the convergence wall, derived or typed -------------------------------------
+tolmode = 'absolute';
+if isfield(opt, 'tolmode') && ~isempty(opt.tolmode), tolmode = opt.tolmode; end
+switch tolmode
+    case 'derived'
+        % ⚠ NOT TOUCHED at §1.-95, deliberately. pf_phase2_probe's staged-attribution
+        % table is a PINNED historical record (§1.-85 row 5 = 8.137e-03, re-pinned at
+        % §1.-88) whose rows 1 and 2 are DEFINED by 'absolute' and 'derived'. Redefining
+        % either would silently re-baseline a pinned record — the §1.-88 prohibition.
+        scale = max(abs(oo.endo_simul(isfinite(oo.endo_simul))));
+        options_.dynatol.f = max(1e-9, TOL_ULP * eps(scale));
+    case 'absolute'
+        options_.dynatol.f = 1e-9;
+    case 'relative'
+        % §1.-95 (rule research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md).
+        % ⚠⚠⚠ `dynatol.f` IS A STOPPING RULE. `d.relres` IS THE CORRECTNESS TEST.
+        % Conflating them was the defect, and the §1.-94 scale-hygiene pass is what
+        % exposed it: 'derived' was ALREADY a relative wall — 8*eps(S) ~ 1.78e-15*S —
+        % and it only ever passed because the twin's units were 1000x too big, so the
+        % same relative demand bought a 1000x larger absolute budget. Measured at
+        % §1.-94: the stacked PF Newton reaches ~2.7e-13 of max|endo| on this model, not
+        % 1.78e-15, and the achieved ABSOLUTE residual does not move with the units
+        % (3.725e-09 -> 3.9788e-09 across the rescale, same equation AU_COE). So the
+        % wall was never reachable on its own terms and the unhygienic scale was hiding
+        % it. ⚠ DROPPING the 1e-9 floor is MEASURED WRONG, not a fix: at the failing
+        % rung 8*eps(1.497e4) = 2.66e-11, TIGHTER than the 1e-9 that already fails.
+        % TOL_REL is a stated safety factor in exactly the sense TOL_ULP is, and is
+        % NOT what does the work — the caller must assert on d.relres.
+        % ⚠ `opt.tolrel` (§1.-107, rule DECISION_RULE_O.md; DEFAULT = TOL_REL, so this is
+        % bit-identical when unused). It moves the STOPPING rule only — never the correctness
+        % test, which stays d.relres and is the caller's assertion. It exists because PASS 4's
+        % LEG B failure (relres 5.153e-10 vs a 1e-10 wall under the carried-residual baseline)
+        % is EITHER a Newton stopped early OR a worse-conditioned system, and only a sweep can
+        % tell those apart. ⚠ If a tightened value is ever adopted it must apply to EVERY leg,
+        % control and shipped alike — a stopping rule tightened for one configuration only is
+        % the tuning this option exists to avoid.
+        tolrel = TOL_REL;
+        if isfield(opt, 'tolrel') && ~isempty(opt.tolrel)
+            tolrel = opt.tolrel;
+            assert(isscalar(tolrel) && isfinite(tolrel) && tolrel > 0, ...
+                   'pf_solve_twin: opt.tolrel must be a positive scalar');
+        end
+        scale = max(abs(oo.endo_simul(isfinite(oo.endo_simul))));
+        options_.dynatol.f = tolrel * scale;
+    otherwise
+        error('pf_solve_twin: unknown tolmode ''%s''', tolmode);
+end
+
+% ⭐ ROW 10.0b (2026-09-14): the UNANCHORED forward PV's terminal is its OWN fixed point, solved, not guessed. AU_PV_YH = (1-b)*AU_YH_RATIO
+% + b*AU_PV_YH(+1) has fixed point AU_PV_YH = AU_YH_RATIO for a constant driver, so AU_PV_YH(T+1) = AU_YH_RATIO(T) of the SOLVED path --
+% iterated to 1e-14 inside this call (the PESTAR device). MEASURED NEED (L82A): 10.0's 0 pin fails W3e under a permanent shock (the twin's
+% output gap parks, so AU_YH_RATIO(T) ~= 0 and the pin is a terminal wedge); a per-burst copy stalls at 2.9e-10. Anchored PVs keep the 0 pin.
+iyhT = []; iyhD = [];
+if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
+    iyhT = find(strcmp(M_.endo_names(:), 'AU_PV_YH') & M_.lead_lag_incidence(end, :)' > 0);
+    if ~isempty(iyhT), iyhD = find(strcmp(M_.endo_names(:), 'AU_YH_RATIO'), 1); end
+end
+ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux);   % ROW 7.5(i): the lead auxiliaries join the 10.0b fixed point
+for kfp = 1:(1 + 20*hasfp)
+if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end
+if ~isempty(ilaux)
+    oo.endo_simul(ilroot, end) = oo.endo_simul(ilroot, end-1);          % y_root(T+1) = SOLVED y_root(T)
+    oo.endo_simul(ilaux, end)  = oo.endo_simul(ilsrc, end-1);           % each lead aux carries y_root(T+1+h) = y_root(T)
+end
+oo = perfect_foresight_solver(M_, options_, oo);
+
+% ---- ROW 11.15 R1: take the Newton step Dynare's lin_solve REFUSES --------------------------------------------
+% ⚠ MEASURED, research/model_build/dd_twin_port/lean/ROW_11.15.md M5. Dynare 7.0 `lin_solve.m:39-42` returns x = 0 whenever
+% norm(b,2) < sqrt(eps) = 1.49e-8 -- an ABSOLUTE test on the 2-norm. The 'relative' wall above is
+% dynatol.f = TOL_REL*max|endo| ~ 2.4e-9 on the infinity norm. An iterate between the two gets a ZERO step
+% at every later iteration: 11.14's PF eps_i sat 201 iterations at relres 1.310e-10 "identical at maxit
+% 5/20/50/200", and ONE mldivide step on the same stacked system took it to 7.6e-16. Earlier stalls in this
+% file's history attributed to the stopping rule may include this class (not re-measured).
+% Fires ONLY when Dynare did not converge AND the iterate is in that dead zone; no wall moves -- the status
+% it sets is Dynare's own criterion (norm_inf < dynatol.f) evaluated after the refused step.
+% Negative controls stop Newton short on purpose via opt.maxit and are EXEMPT unless opt.polish is set.
+polish = ~(isfield(opt, 'maxit') && ~isempty(opt.maxit));
+if isfield(opt, 'polish') && ~isempty(opt.polish), polish = logical(opt.polish); end
+npolish = 0;
+if polish && ~oo.deterministic_simulation.status && M_.maximum_lead > 0
+    for kp = 1:5
+        yyp = oo.endo_simul(:, a.mlP+(1:Tn));
+        [resp, Jp] = perfect_foresight_problem(yyp(:), oo.endo_simul(:, a.mlP), oo.endo_simul(:, a.mlP+Tn+1), ...
+                         oo.exo_simul, M_.params, oo.steady_state, Tn, M_, options_);
+        if any(~isfinite(resp)) || norm(resp, Inf) < options_.dynatol.f || norm(resp, 2) >= sqrt(eps)
+            break                                   % converged, or not the dead zone: Dynare's own verdict stands
+        end
+        oo.endo_simul(:, a.mlP+(1:Tn)) = yyp - reshape(Jp \ resp, size(yyp));
+        npolish = kp;
+    end
+    if npolish > 0
+        yyp = oo.endo_simul(:, a.mlP+(1:Tn));
+        resp = perfect_foresight_problem(yyp(:), oo.endo_simul(:, a.mlP), oo.endo_simul(:, a.mlP+Tn+1), ...
+                   oo.exo_simul, M_.params, oo.steady_state, Tn, M_, options_);
+        oo.deterministic_simulation.status = all(isfinite(resp)) && norm(resp, Inf) < options_.dynatol.f;
+    end
+end
+if ~hasfp || ~polish, break; end   % ⛔ NEGATIVE CONTROLS (opt.maxit, no opt.polish) get ONE pass and NO extra step (L83A:
+% an unconditional step here defeated the maxit-3 controls in pf_monetary_irf and pf_e2_e3 -- "the wall FIRES : false" -- and voided both)
+% the boundary moved, so the LAST-PERIOD PV equation can sit below Dynare's absolute stopping rule yet above the relative wall (its scale
+% is ~5e-2): one explicit Newton step on the stacked system after the terminal update, the R1 device, for every non-control solve.
+if all(isfinite(oo.endo_simul(:)))
+    yyp = oo.endo_simul(:, a.mlP+(1:Tn));
+    [resp, Jp] = perfect_foresight_problem(yyp(:), oo.endo_simul(:, a.mlP), oo.endo_simul(:, a.mlP+Tn+1), ...
+                     oo.exo_simul, M_.params, oo.steady_state, Tn, M_, options_);
+    if all(isfinite(resp))
+        oo.endo_simul(:, a.mlP+(1:Tn)) = yyp - reshape(Jp \ resp, size(yyp));
+    end
+end
+ntermfp = kfp;
+fpmv = 0;                                                               % ROW 7.5(i): the worst boundary move over EVERY fixed-point terminal
+if ~isempty(iyhT), fpmv = abs(oo.endo_simul(iyhD, end-1) - oo.endo_simul(iyhT, end)) / max(1, abs(oo.endo_simul(iyhD, end-1))); end
+if ~isempty(ilaux)
+    fpmv = max([fpmv; abs(oo.endo_simul(ilsrc, end-1) - oo.endo_simul(ilaux, end)) ./ max(1, abs(oo.endo_simul(ilsrc, end-1)))]);
+end
+if fpmv <= 1e-14, break; end
+end
+d  = pf_resid_twin(oo, Tn, a);
+d.termfp = ntermfp;
+d.nleadfp = numel(ilaux);                                               % ROW 7.5(i): lead auxiliaries on the fixed-point terminal (0 = no-op)
+d.polish = npolish;
+d.tolf    = options_.dynatol.f;
+d.tolmode = tolmode;
+d.ok      = oo.deterministic_simulation.status;
+d.iter    = NaN;
+if isfield(oo.deterministic_simulation, 'iterations')
+    d.iter = oo.deterministic_simulation.iterations;
+end
+end

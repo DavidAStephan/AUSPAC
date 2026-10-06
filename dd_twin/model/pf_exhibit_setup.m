@@ -3,7 +3,7 @@ function S = pf_exhibit_setup(T, bwfn, shk)
 % once so the three exhibit scripts cannot drift apart on it. Register §1.-86 (stage 1
 % of the roadmap; the §1.-85 configuration reproduced verbatim from pf_phase2_probe).
 %
-% ⚠ OPTIONAL 3RD ARG `shk` (ROW 5.6, L44P — research/lean/ROW_5.6.md): a struct with
+% ⚠ OPTIONAL 3RD ARG `shk` (ROW 5.6, L44P — research/model_build/dd_twin_port/lean/ROW_5.6.md): a struct with
 % fields `.name` (an exogenous name, or a cellstr of several — pf_solve_twin's own
 % scalar-broadcast over `a.x2p(a.ishk)` already applies one shock SIZE to every listed
 % column, exactly `shock_run_arm`'s multi-exogenous loop) and `.size` (the impulse).
@@ -63,7 +63,7 @@ function S = pf_exhibit_setup(T, bwfn, shk)
 % after PF runs (§1.-66) — callers judge by their report token, never the exit code.
 
 % ⚠ EVERY SOLVE HERE RUNS ON tolmode 'relative' SINCE §1.-95 (rule
-% research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md). `dynatol.f` is the
+% research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md). `dynatol.f` is the
 % STOPPING rule in the model's own units; the CORRECTNESS test is `d.relres`, which each
 % exhibit reports and gates on. The 'derived' mode is kept for pf_phase2_probe's PINNED
 % staged-attribution record only — see the long note there.

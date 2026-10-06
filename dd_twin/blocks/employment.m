@@ -208,7 +208,7 @@ assert(isscalar(cL1) && isscalar(cdy) && isfinite(tL1) && isfinite(tdy), 'employ
 % ---- ROW LB1 (MW5.1, R153, register 1.-708): the host's legs are taken from the ex-2020Q1-2021Q4 sample, EXACTLY (one free dummy per
 % quarter, on a GENERATED estimation copy of this model -- employment_xcovid_nls.m; the dummies never reach the joint model). The
 % full-sample fit above is kept as the comparator. The pandemic quarters carried the full-sample significance of the growth leg
-% (research/model_weaknesses_workflow_2026-09-29/rows/ROW_MW23.md); theta_h's R138 used the same exclusion.
+% (research/model_build/programmes/model_weaknesses_workflow_2026-09-29/rows/ROW_MW23.md); theta_h's R138 used the same exclusion.
 lb1_full = struct('cL1', cL1, 'tL1', tL1, 'cdy', cdy, 'tdy', tdy);
 lb1_x = employment_xcovid_nls(dbase, rangePAC, eparams_c);
 cL1 = lb1_x.cL1; tL1 = lb1_x.tL1; cdy = lb1_x.cdy; tdy = lb1_x.tdy;

@@ -40,7 +40,7 @@ built_percent = bool(m and '100*log' in m.group(1).replace(' ', '')) and bool(sg
 leg('A1 construction says PERCENT', built_percent,
     f"build_dbase.m: ln_twi = {m.group(1).strip() if m else '?'}  ->  AU_S_GAP = -(ln_twi - mean)")
 
-row = next(r for r in csv.DictReader(open(G('research','standard_shocks_2026-08-19','csv','shock_index.csv')))
+row = next(r for r in csv.DictReader(open(G('research','comparators/standard_shocks_2026-08-19','csv','shock_index.csv')))
            if r['shock'] == 'eps_s')
 tgt, imp = abs(float(row['target_size'])), abs(float(row['impulse_R0']))
 # a 10 % appreciation reads ~10 in PERCENT and ~0.10 in FRACTION. The ratio of the twin's

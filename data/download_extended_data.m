@@ -45,7 +45,7 @@ series = {
     % BIS effective exchange rates. GENUINELY FOREIGN objects: multilateral indices built from
     % PARTNER prices and PARTNER exchange rates with time-varying trade weights, published by the
     % BIS and available from no ABS source -- so the ABS-first policy is satisfied, not bent.
-    % Used by research/rer_anchor_2026-08-11/R2_rer_bis.py, which needs NO constructed foreign
+    % Used by research/blocks/trade_fx/rer_anchor_2026-08-11/R2_rer_bis.py, which needs NO constructed foreign
     % price: z = -ln(REER), FX leg = -ln(NEER), price leg = ln(NEER) - ln(REER), summing exactly.
     % NARROW runs from 1964 (T~250, the long sample that the power problem needs); BROAD from 1994
     % (better modern coverage incl. China) as the robustness check.

@@ -1,11 +1,11 @@
 % m2_r8_channel_probe -- LADDER ROWS 3.1+3.2 (JOINT), PRE-STAGE MEASUREMENT M2.
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_1_3_2_JOINT_v2.md
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_1_3_2_JOINT_v2.md
 %   Sec-1(F2) / Sec0 Part E / Sec0b (M2).
-% PREREG research/ecb_ladder_2026-09-02/PREREG_M2_R8_CHANNEL.md.
+% PREREG research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_M2_R8_CHANNEL.md.
 %
 % WHAT THIS MEASURES. Which of production's five s_gap legs (au_pac.mod:2878) carries the
 % certified eps_pibar_au/real_exchange_rate_pct leg +0.918572 @Q16 (the R8 block's leg,
-% dd_twin/parity certificate; production side, research/standard_shocks_2026-08-19/
+% dd_twin/parity certificate; production side, research/comparators/standard_shocks_2026-08-19/
 % make_shock_csvs.m:128 -- the certified column is 100*s_gap + s_bar). This probe decomposes
 % s_gap ALONE (au_pac.mod:2878); s_bar is a SEPARATE law and is not split here. This is R13's
 % measurement, not the build: it gates whether the R8 block empties at 3.1+3.2 or defers to
@@ -16,7 +16,7 @@
 % SIDE ONLY -- one compile, REGIME=0, no twin model touched, archive/ read-only (compiling writes
 % only its own gitignored build artefacts).
 %
-% SHOCK SIZE. research/standard_shocks_2026-08-19/make_shock_csvs.m:63 names eps_pibar_au
+% SHOCK SIZE. research/comparators/standard_shocks_2026-08-19/make_shock_csvs.m:63 names eps_pibar_au
 % "inflation target +1pp" with target key 'pibar_q1'; :105 normalises so that pibar_au(Q1) =
 % 0.25 (the SAME 100bp/0.25-per-quarter class as eps_i/eps_tp, repin_irf.m:67) -- NOT a raw
 % unit shock. Replicated here directly off the unit-shock IRF of pibar_au itself (no dependency
@@ -69,7 +69,7 @@ m2fid = fopen(reportPath, 'w');
 m2frep = @(varargin) fprintf(m2fid, varargin{:}) + fprintf(varargin{:});
 
 m2frep('dd-twin M2 PRE-STAGE MEASUREMENT -- ladder rows 3.1+3.2 (JOINT), R13 dependency\n');
-m2frep('STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_1_3_2_JOINT_v2.md Sec-1(F2)/Sec0(PartE)/Sec0b(M2)\n');
+m2frep('STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_1_3_2_JOINT_v2.md Sec-1(F2)/Sec0(PartE)/Sec0b(M2)\n');
 m2frep('run stamp: %s\n\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 
 global M_ oo_ options_ %#ok<TLEV>

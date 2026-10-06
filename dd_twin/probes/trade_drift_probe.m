@@ -1,6 +1,6 @@
 % trade_drift_probe — step (ii) opening move: WHAT CARRIES THE TRADE-PAIR DRIFT
 % (register §1.-83; decision rule pre-registered at
-% research/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_step_ii.md, written before
+% research/model_build/dd_twin_port/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_step_ii.md, written before
 % this file ran and not edited after).
 %
 % ⚠ THIS PROBE MEASURES. IT FIXES NOTHING. §1.-82 removed the commodity drift and the
@@ -199,7 +199,7 @@ end
 % sensitivity that measured the second-half alternative and the window was FLAGGED FOR
 % THE PRINCIPAL (no declared break structure — unlike AU_EFF_L — so no terminal segment
 % is derivable and ANY window is a naked calibration). §1.-84 then RULED
-% (session-delegated "read and implement"; research/dd_twin_step_ii_2026-08-21/
+% (session-delegated "read and implement"; research/model_build/dd_twin_port/dd_twin_step_ii_2026-08-21/
 % DECISION_RULE.md) that the default is 'half2', DERIVED INSIDE twin_baseline from its
 % own per-series window — and the SAME session's step 1 (DECISION_RULE_step1.md)
 % SUPERSEDED the window question: production imposes g_world = g_y (au_pac.mod:1198),

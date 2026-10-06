@@ -1,4 +1,4 @@
-% hybrid_exhibit_probe -- ladder row 4c-H1 (research/ecb_ladder_2026-09-02/
+% hybrid_exhibit_probe -- ladder row 4c-H1 (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/
 % STAGE_SPEC_4C_H1_HYBRID_MODE.md). Instrument stage: builds and exercises
 % build_joint_mce(struct('mode','hybrid')), production's REGIME=2 analogue -- Form-A 10y
 % (the R-B3(a) financial extension) with the m=1 PAC host rewrite SKIPPED. No shipped file
@@ -290,7 +290,7 @@ v = regexp(sec2, '100bp eps_i: s_gap peak ([-+][0-9.]+)% @Q(\d+)', 'tokens', 'on
 r2.sgap = str2double(v{1}); r2.sgap_q = str2double(v{2});
 v = regexp(sec2, 'yhat_au trough ([-+][0-9.]+)% @Q(\d+)', 'tokens', 'once');
 r2.yhat = str2double(v{1}); r2.yhat_q = str2double(v{2});
-csvfile = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
+csvfile = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
 Sall = readtable(csvfile);
 cs = struct();
 for rg = [1 2]

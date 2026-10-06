@@ -1,5 +1,5 @@
 % forecast_backtest_divisions.m -- Option 0a satellite value check (I-O linkages scoping 2026-07-23,
-% research/IO_LINKAGES_SCOPING_2026-07-23.md). ADDITIVE file: extends forecast_backtest_industry.m's
+% research/blocks/industry/IO_LINKAGES_SCOPING_2026-07-23.md). ADDITIVE file: extends forecast_backtest_industry.m's
 % (C6) residual-replay methodology to the three report-only market divisions the 0a satellite adds
 % (construction / goods-ex-construction / market services). Same REGIME=0 production mode, same
 % 10-observable shock-inversion set (varobs UNCHANGED), same RW/AR(1) benchmarks re-fit each origin,

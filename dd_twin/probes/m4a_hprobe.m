@@ -1,7 +1,7 @@
 % m4a_hprobe — M4 STEP A: WHY DID THE SHARED-CORE MIGRATION INVERT eps_s/consumption_pct?
 %
-% Pre-registered in research/dd_twin_irf_replication_2026-08-24/DECISION_RULE_M4A.md.
-% Executes research/WORKFLOW_dd_twin_M4_LABOUR_NOMINAL_FX.md §2.2b.
+% Pre-registered in research/model_build/dd_twin_port/dd_twin_irf_replication_2026-08-24/DECISION_RULE_M4A.md.
+% Executes research/model_build/dd_twin_port/WORKFLOW_dd_twin_M4_LABOUR_NOMINAL_FX.md §2.2b.
 %
 % ⭑ WHY THIS IS CHEAP. In the SIMULATED model (dd_twin/model/consumption_joint.mod) the whole
 % of M3 STAGE C is (i) the h_pac_consumption_* literals and (ii) ONE live coefficient
@@ -122,7 +122,7 @@ frep('leave every other h at M3 STAGE C''s. "restore" and "zero" are ONE operati
 SH = shock_defs('equivalence');
 sh = SH(strcmp({SH.cert},'eps_s') & [SH.primary]);
 assert(numel(sh) == 1, 'm4a_hprobe: eps_s primary arm not unique');
-IX = readtable(fullfile(repo,'research','standard_shocks_2026-08-19','csv','shock_index.csv'), ...
+IX = readtable(fullfile(repo,'research','comparators/standard_shocks_2026-08-19','csv','shock_index.csv'), ...
                'TextType','string');
 target = IX.target_size(strcmp(IX.shock,'eps_s'));
 T = 200;

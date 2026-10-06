@@ -1,5 +1,5 @@
 % m4_prod_sgap_legs_probe -- LADDER ROW M4, a PARKED-PHASE MEASUREMENT. Tag M4A.
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_M4_SGAP_LEGS_PERMANENT.md
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_M4_SGAP_LEGS_PERMANENT.md
 %   Sec1 PART (a).
 %
 % WHAT THIS MEASURES. Production's six-leg au_pac.mod:2878 s_gap decomposition
@@ -67,7 +67,7 @@ m4fid = fopen(reportPath, 'w');
 m4frep = @(varargin) fprintf(m4fid, varargin{:}) + fprintf(varargin{:});
 
 m4frep('dd-twin M4a MEASUREMENT -- ladder row M4, PARKED-PHASE (no model change), PART (a) production\n');
-m4frep('STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_M4_SGAP_LEGS_PERMANENT.md Sec1 PART(a)\n');
+m4frep('STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_M4_SGAP_LEGS_PERMANENT.md Sec1 PART(a)\n');
 m4frep('run stamp: %s\n\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 
 global M_ oo_ options_ %#ok<TLEV>
@@ -132,7 +132,7 @@ try
             'nfa_gdp', 'nfa_bar', 'i_gap', 'ibar', 'i_au', 'pibar_au', ...
             's_bar', 'pcom_bar', 'u_star_gap', 'ln_Leff_cyc'};   % A4
 
-    IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+    IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
     baseVarMap = containers.Map({'eps_ustar', 'eps_pop_bar'}, {'u_star_gap', 'ln_Leff_cyc'});
     baseIdxMap = containers.Map({'eps_ustar', 'eps_pop_bar'}, {1, 399});
     certQMap   = containers.Map({'eps_ustar', 'eps_pop_bar'}, {10, 11});
@@ -257,7 +257,7 @@ try
         m4frep('\n');
 
         % ---- P5: certificate reproduction against csv/<shock>.csv regime 0, real_exchange_rate_pct, 1e-5 ----
-        csvPath = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', [shName '.csv']);
+        csvPath = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', [shName '.csv']);
         CT = readtable(csvPath);
         certRow = CT(CT.regime == 0 & CT.quarter == qc, :);
         certCsvVal = certRow.real_exchange_rate_pct;

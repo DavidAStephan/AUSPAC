@@ -6,7 +6,7 @@
 # WHAT THIS GUARDS
 # =============================================================================
 # The defect class: a number asserted in a comment as an ESTIMATE, with no checked-in
-# artefact reproducing it. Root-cause and design: research/provenance_2026-07-30/
+# artefact reproducing it. Root-cause and design: research/audits_reviews/provenance_2026-07-30/
 # A_provenance_guard_design.md. Seven load-bearing instances traced to this class in one
 # week (0.3432 wage-slack misattribution, 91.5% FEER share going stale, the M7 102-number
 # transcription, COMFX Phase-A, ...).
@@ -116,8 +116,8 @@ COMMENT_RE  = re.compile(r'^[ \t]*//')
 # via this collision. FINAL-VERIFIER CORRECTION 2026-07-27: this read "~2.7x ... 48 of 76";
 # 2.7x was 76/28 against a superseded estimate, and 48 is the count over ALL 890 assignment
 # claims that lose their marker, not over the 76 pinned names -- 6 of those 48 were tagged,
-# exempt or classified and were never pinned. See research/provenance_2026-07-30/SESSION_REPORT.md
-# F2 and research/consolidate_2026-07-30/SESSION_REPORT.md V-1.) All markers except IV
+# exempt or classified and were never pinned. See research/audits_reviews/provenance_2026-07-30/SESSION_REPORT.md
+# F2 and research/model_build/ll_production/consolidate_2026-07-30/SESSION_REPORT.md V-1.) All markers except IV
 # stay case-insensitive via the inline (?i:...) group; IV alone is word-bounded AND
 # case-sensitive (real instrumental-variables citations are written as the capitalised
 # abbreviation "IV", never as lowercase "iv").

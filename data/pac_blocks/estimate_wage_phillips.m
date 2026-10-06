@@ -18,7 +18,7 @@
 % disclosed rather than implied.
 %
 % MEASURED, so this is a bounded scope note and not an open defect
-% (research/wapro_scoping_2026-08-13/W1_wage_estimator_vs_equation.m + W1_RESULTS, N=126):
+% (research/blocks/labour/wapro_scoping_2026-08-13/W1_wage_estimator_vs_equation.m + W1_RESULTS, N=126):
 %   * Adding both rw legs moves what this estimator reports by ≤0.025 —
 %     lambda_w −0.1143→−0.1069, gamma_w −0.3687→−0.3593, kappa_w 0.3834→0.3582
 %     (per pp; the ratified anchor is 0.3432). The omission biases nothing material.

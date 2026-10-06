@@ -1,7 +1,7 @@
-% pf_class_shocks_probe -- ROW 5.6 (research/lean/ROW_5.6.md), tag L44P, PROBE-ONLY: no
+% pf_class_shocks_probe -- ROW 5.6 (research/model_build/dd_twin_port/lean/ROW_5.6.md), tag L44P, PROBE-ONLY: no
 % `.mod` edit, no battery owed (the 4c-H1/L36P precedent), NO WALL/PIN/RATCHET added.
 %
-% [superseded by ROW 5.6c (research/lean/ROW_5.6c.md), tag L45P, PROBE-ONLY -- STILL no
+% [superseded by ROW 5.6c (research/model_build/dd_twin_port/lean/ROW_5.6c.md), tag L45P, PROBE-ONLY -- STILL no
 % `.mod` edit, no battery, no wall/pin/ratchet]: the paragraph below beginning "THE SHOCK
 % SHAPE THIS PROBE CAN INJECT..." described L44P's state and is NO LONGER TRUE. Row 5.6c
 % edited `pf_solve_twin.m` (an OPTIONAL `a.shape`, byte-identical when absent -- P1(b))
@@ -62,7 +62,7 @@ assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_class_shocks_probe: C
 root = fileparts(pwd);                                     % dd_twin/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
-csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 pinfile = fullfile(repo, 'dd_twin', 'ported', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'probes', 'pf_class_shocks_report.txt');
 
@@ -424,7 +424,7 @@ if ~p3shape_pass, allpass = false; end
 % shock_defs.m: arm B exists precisely to "measure the size of the convention
 % mismatch") are handed GENUINELY DIFFERENT shapes, so this line now measures whether
 % pf_solve_twin's new branch actually carries that difference through the solve --
-% P2 in this row's own prereg (research/lean/ROW_5.6c.md).
+% P2 in this row's own prereg (research/model_build/dd_twin_port/lean/ROW_5.6c.md).
 iA = find(strcmp({RES.cert},'eps_ustar') & strcmp({RES.arm},'A'), 1);
 iB = find(strcmp({RES.cert},'eps_ustar') & strcmp({RES.arm},'B'), 1);
 frep('C2 (⭐ NO LONGER A TAUTOLOGY -- shapes are now forwarded, so this is a REAL TEST) --\n');

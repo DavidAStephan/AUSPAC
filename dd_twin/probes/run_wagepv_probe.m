@@ -1,5 +1,5 @@
 % run_wagepv_probe — runner for wagepv_probe (ladder row 4b-M6,
-% research/ecb_ladder_2026-09-02/STAGE_SPEC_4B_M6_PV_U_MCE.md). Judge by the report token,
+% research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4B_M6_PV_U_MCE.md). Judge by the report token,
 % never the exit code -- MATLAB may segfault at teardown after PF runs (§1.-66). SESSION SHAPE
 % per rb3a's own runner (run_rb3a_probe.m) / row 4c-H1's (run_hybrid_exhibit_probe.m): set
 % paths, cd to dd_twin/model/, call the probe BY NAME.

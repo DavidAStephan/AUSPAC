@@ -45,7 +45,7 @@ REPO = os.path.dirname(ROOT)
 LEGS = os.path.join(ROOT, 'parity', 'equivalence_legs.csv')
 PIN = os.path.join(HERE, 'equivalence_pin.txt')
 BRPIN = os.path.join(HERE, 'unit_bridges_pin.txt')
-STATUS = os.path.join(REPO, 'research', 'dd_twin_ecb_audit_2026-09-02', 'WORKFLOW_STATUS.md')
+STATUS = os.path.join(REPO, 'research', 'model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02', 'WORKFLOW_STATUS.md')
 OUT = os.path.join(HERE, 'sweep_ratchets_report.txt')
 VERDICTS = ('OPEN', 'MAPPING-FIX-QUEUED', 'RULED')
 

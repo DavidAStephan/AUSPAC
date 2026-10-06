@@ -1,5 +1,5 @@
 % run_epsc_path_regime_probe — runner for epsc_path_regime_probe (ROW 13, ledger 5.6e,
-% research/lean/ROW_5.6e.md). Judge by the report token, never the exit code — MATLAB
+% research/model_build/dd_twin_port/lean/ROW_5.6e.md). Judge by the report token, never the exit code — MATLAB
 % may segfault at teardown after a PF/HY run (§1.-66). SESSION SHAPE per rb3a's own
 % runner (run_rb3a_probe.m) / row 4c-H1's (run_hybrid_exhibit_probe.m): set paths, cd to
 % dd_twin/model/, call the probe BY NAME.

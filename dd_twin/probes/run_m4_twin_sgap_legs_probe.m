@@ -1,7 +1,7 @@
 % run_m4_twin_sgap_legs_probe -- runner for m4_twin_sgap_legs_probe (ladder row M4, PARKED-PHASE
 % MEASUREMENT, PART (b)). SESSION SHAPE IDENTICAL TO run_cq16_sgap_legs_probe.m -- path order and
 % all. MUST be run inside a SCRATCH clone rebuilt to the L35B model (see
-% research/ecb_ladder_2026-09-02/m4_scratch_build.sh); this runner compiles
+% research/model_build/dd_twin_port/ecb_ladder_2026-09-02/m4_scratch_build.sh); this runner compiles
 % $SCR/dd_twin/model/consumption_joint.mod (dynare() resets options_ on every compile, hence the
 % probe's own re-assert of the canonical solver triple).
 %

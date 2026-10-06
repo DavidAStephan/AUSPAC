@@ -1,4 +1,4 @@
-% wagepv_probe -- ladder row 4b-M6 (research/ecb_ladder_2026-09-02/STAGE_SPEC_4B_M6_PV_U_MCE.md).
+% wagepv_probe -- ladder row 4b-M6 (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4B_M6_PV_U_MCE.md).
 % Instrument stage: exercises the wage curve's forward slack PV under the twin's MCE/PF mode --
 % build_joint_mce's opts.wagepv rewrite (AU_PVU_ANCH/AU_PVU_MCE), production's REGIME=1
 % pv_u_gap_mce analogue (au_pac.mod:2693-2704). Default OFF (WAGEPV_DEFAULT = false); this probe

@@ -2,7 +2,7 @@
 """make_coverage_inventory.py -- GENERATE dd_twin/aux/coverage_inventory.csv, one row per
 production equation, from the compiled-build sources. Never hand-maintained.
 
-WHY THIS EXISTS (register §1.-170; workflow research/WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md §4).
+WHY THIS EXISTS (register §1.-170; workflow research/model_build/dd_twin_port/WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md §4).
 The twin's ledger is a LICENCE list -- it records which DIFFERENCES are excused. Under the charter
 reset the mandate is to have no differences, so the artefact that is actually needed is a COVERAGE
 list: for every equation production carries, does the twin carry it, and if not, what blocks it.

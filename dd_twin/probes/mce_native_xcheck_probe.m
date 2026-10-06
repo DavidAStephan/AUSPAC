@@ -2,8 +2,8 @@
 % PAC/MCE machinery (pac_model(..., model_consistent_expectations), pac.initialize,
 % pac.mce.parameters, write_pac_mce_expectations) cross-checked against the twin's hand-rolled
 % m=1 forward recursion (build_joint_mce.m) on the SAME host (AU_IH / pac_ih), same parameters,
-% same driving path. STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_4B_M7_NATIVE_MCE_CERT.md;
-% PREREG research/ecb_ladder_2026-09-02/PREREG_4B_M7_NATIVE_MCE_CERT.md (§0-§4, two V1 corrections).
+% same driving path. STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4B_M7_NATIVE_MCE_CERT.md;
+% PREREG research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_4B_M7_NATIVE_MCE_CERT.md (§0-§4, two V1 corrections).
 % <model-sha1: 81152876c356c591092d579de017fe671ace2b20>
 %
 % NO SHIPPED FILE IS EDITED. Two scratch .mod files are generated at run time

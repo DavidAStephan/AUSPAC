@@ -26,8 +26,8 @@ CORRECTIONS = {
         "CORRECTED 2026-07-27 (C_appendix_generators.md item 10): parameters_db.md/old D:349 "
         "carried status Est and value 0.150, both stale. Live M_.params value is 0.0185 "
         "(re-pinned; single-source re-pin, NEXT_STEPS Sec 1). Status corrected Est->Cal: "
-        "research/EXPECTATIONS_MCE_INVESTIGATION_2026-06-22.md and "
-        "research/COUPLING_RESCALE_DECISION_2026-06-11.md both describe this coefficient as "
+        "research/model_build/expectations_pac/EXPECTATIONS_MCE_INVESTIGATION_2026-06-22.md and "
+        "research/model_build/ll_production/COUPLING_RESCALE_DECISION_2026-06-11.md both describe this coefficient as "
         "calibrated to the ratified UIP/monetary s_gap IRF, never estimated by OLS/regression "
         "on AU data; au_pac.mod:1401 comment gives no estimation statistic either.",
     ),
@@ -40,7 +40,7 @@ CORRECTIONS = {
         "picked up; the LIVE row is old D:235 (351.7, Cal-D), sourced verbatim from "
         "au_pac.mod:1235 assignment comment: \"CLASSIFICATION: CALIBRATED-DISCLOSED (was "
         "mislabelled ESTIMATED/ESAT-BVAR; corrected 2026-07-26, W1 wage-anchor-provenance "
-        "investigation, research/session_2026-07-26/W1_wage_anchor_provenance.md)\". Group "
+        "investigation, research/sessions_archive/session_2026-07-26/W1_wage_anchor_provenance.md)\". Group "
         "corrected Wages-and-prices->Labour market to match D:235's own section, not D:184's "
         "(D:184 is deleted, see design doc §5.3).",
     ),

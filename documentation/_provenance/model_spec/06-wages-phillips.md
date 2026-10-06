@@ -200,7 +200,7 @@ Minor: the paper's Table reports `kappa_w` constrained-OLS slope as `0.3432` / R
 checked-in results files give the contemporaneous OLS slope `0.3387` (t=-2.96, R2=0.77, N=121,
 results_wage_phillips.txt) and the constrained slope `0.5414` (results_wage_phillips_constrained.txt) —
 **RECONCILED 2026-07-26 (W1 wage-anchor-provenance investigation;
-research/session_2026-07-26/W1_wage_anchor_provenance.md).** `0.3432` is the correct anchor and
+research/sessions_archive/session_2026-07-26/W1_wage_anchor_provenance.md).** `0.3432` is the correct anchor and
 the ONLY one still live in `au_pac.mod` (`kappa_w = 351.7 = 100*0.3432/lambda_companion`); it is
 the constrained QP slope from `estimate_wage_phillips_constrained.m`, commit `3829d8b`,
 2026-05-30, on the THEN-current synthetic-ULC `pi_w` regressand (retired as spurious 2026-06-30,

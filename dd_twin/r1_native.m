@@ -38,7 +38,7 @@ function on = r1_native(host, natmap)
 % port section OVERWRITES it. Ported constants that were never natively fitted stay
 % ported in every probe.
 %
-% See research/s9_2026-08-31/PREREG_S9_R1_SPEED_ADJUDICATION.md.
+% See research/model_build/dd_twin_port/s9_2026-08-31/PREREG_S9_R1_SPEED_ADJUDICATION.md.
 
     env = getenv('AUSPAC_R1_NATIVE');
     on  = false;

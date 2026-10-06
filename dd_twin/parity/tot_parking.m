@@ -85,7 +85,7 @@ assert(T_max > 0, 'tot_parking: the no-shock baseline does not solve at any prob
 pr   = (last+1):(last+T_max);
 yv   = sim_probe.AU_YER(pr).data;
 % ⚠⚠ THE VERDICT CRITERION IS EXIT-WITHOUT-SETTLING ON THE FINE PARTITION — RULED BY
-% THE PRINCIPAL AT §1.-87 (memo research/dd_twin_tvalid_wall_2026-08-22/). The old
+% THE PRINCIPAL AT §1.-87 (memo research/model_build/dd_twin_port/dd_twin_tvalid_wall_2026-08-22/). The old
 % launch-band criterion read mining's SETTLED 2.01x transition as baseline invalidity
 % (§1.-84(5): the [0.5x,2x] band GRAZES a transition that PARKS) and, on the fine
 % partition, re-opened T2/T3 unavailability for no measured gain. Restated: a share
@@ -659,7 +659,7 @@ frep('  T6 %.3e (walls 1e-9 / 5e-3 / 5e-3).\n', abs(d_W(Hf) - d_PQ(Hf) - d_ptr(H
 % --- NEGATIVE CONTROL (NEW at §1.-87, the ruling's own requirement: a new wall must
 % be seen failing). The archived §1.-82 pathology is re-injected — the REMOVED
 % au_pcom_drift (+0.010012/q, the P0 record in
-% research/dd_twin_commodity_drift_2026-08-21/) forced onto res_AU_PCOM over the whole
+% research/model_build/dd_twin_port/dd_twin_commodity_drift_2026-08-21/) forced onto res_AU_PCOM over the whole
 % projection — and the ruled criterion is re-derived on that path. Mining's share then
 % compounds instead of parking (it reached 1.11 OF GDP at the P0 record), so the
 % criterion must FIRE with mining among the firing shares. The forcing constant is a
@@ -723,7 +723,7 @@ else
 end
 
 % --- WALL T7 (new at §1.-103, option A of the principal's ruling; rule
-% research/NEXT_SESSION_dd_twin_level_boom.md STEP 2): THE PROJECTION OUTPUT-GAP LEVEL.
+% research/sessions_archive/NEXT_SESSION_dd_twin_level_boom.md STEP 2): THE PROJECTION OUTPUT-GAP LEVEL.
 % Every other wall here reads a DRIFT, a DEVIATION or a SHARE, and the no-shock baseline
 % passed all of them while parking at a +6 % output gap / -5 pp slack / +3.7 %/q cash-rate
 % gap (probes/policy_drift_report.txt). This wall reads the LEVEL: the window mean of

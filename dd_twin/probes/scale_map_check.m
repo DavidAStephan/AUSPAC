@@ -1,5 +1,5 @@
 % scale_map_check — S2's own correctness test: the units map of
-% research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE.md §2, asserted series by
+% research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE.md §2, asserted series by
 % series against the PRE-CHANGE bridge, BEFORE any block is re-estimated.
 %
 % This exists because a units map is a set of falsifiable predictions and the cheapest
@@ -13,7 +13,7 @@
 %   matlab -batch "run('dd_twin/probes/run_scale_map_check.m')"
 
 root = fileparts(fileparts(mfilename('fullpath')));
-oldf = fullfile(root, '..', 'research', 'dd_twin_scale_hygiene_2026-08-22', 'before', 'data', 'dbase_OLD.mat');
+oldf = fullfile(root, '..', 'research', 'model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22', 'before', 'data', 'dbase_OLD.mat');
 assert(isfile(oldf), 'scale_map_check: the pre-change dbase archive is missing');
 report = fullfile(root, 'probes', 'scale_map_check_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});

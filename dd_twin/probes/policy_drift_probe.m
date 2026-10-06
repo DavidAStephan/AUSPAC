@@ -1,4 +1,4 @@
-% policy_drift_probe — D1 step 4 (rule research/dd_twin_d1_nairu_2026-08-22/DECISION_RULE_C.md,
+% policy_drift_probe — D1 step 4 (rule research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/DECISION_RULE_C.md,
 % pre-registered): WHICH TERM OF THE TAYLOR RULE CARRIES THE NO-SHOCK POLICY-GAP DRIFT that
 % killed R-B3(a) at §1.-101 (AU_I_GAP(Q201) = +2.0 %/q and rising, trend-ON baseline)?
 % Report-only; backward model; no harness change. CWD = dd_twin/model, called BY NAME.

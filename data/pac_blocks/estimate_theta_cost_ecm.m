@@ -15,7 +15,7 @@
 %                                 + b1*Dlog p_Q(-1) + g*Dpcost_emp + eps,  HAC SEs.
 %   Robustness: (b) drop the RER control; (c) imports-only cost gap; (d) EST sample 1993Q2+.
 %
-% PRE-REGISTERED PROMOTION RULE (recommendation, research/IO_LINKAGES_SCOPING_2026-07-23.md addendum):
+% PRE-REGISTERED PROMOTION RULE (recommendation, research/blocks/industry/IO_LINKAGES_SCOPING_2026-07-23.md addendum):
 %   PROMOTE theta_cost = point estimate iff theta_cost > 0 with HAC t >= 1.96 in the headline spec
 %   AND the sign+significance survive (b), (c) and (d). Otherwise theta_cost stays 0 (channel
 %   structurally present, empirically dormant) — no pin churn.

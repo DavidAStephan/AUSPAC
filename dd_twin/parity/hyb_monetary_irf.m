@@ -1,4 +1,4 @@
-% hyb_monetary_irf — ladder row 4c-H3 (research/ecb_ladder_2026-09-02/
+% hyb_monetary_irf — ladder row 4c-H3 (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/
 % STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md). Promotes row 4c-H1's PRINTED-ONLY hybrid exhibit
 % (dd_twin/probes/hybrid_exhibit_probe.m) into a BATTERY LEG WITH WALLS: eight sign legs
 % vs certified R1 AND R2, employment falls, fx_ok (R10-P's five-term form), fx_phase_ok,
@@ -411,7 +411,7 @@ v = regexp(sec2, '100bp eps_i: s_gap peak ([-+][0-9.]+)% @Q(\d+)', 'tokens', 'on
 r2.sgap = str2double(v{1}); r2.sgap_q = str2double(v{2});
 v = regexp(sec2, 'yhat_au trough ([-+][0-9.]+)% @Q(\d+)', 'tokens', 'once');
 r2.yhat = str2double(v{1}); r2.yhat_q = str2double(v{2});
-csvfile = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
+csvfile = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'eps_i.csv');
 Sall = readtable(csvfile);
 cs = struct();
 for rg = [1 2]
@@ -573,7 +573,7 @@ if ~ch3, void = true; kill = tern(isempty(kill), 'C-H3', kill); end
 
 % ---- fx_q1_pos_pin.txt | HY -- unconditional in all three §0 outcomes ---------------
 tol = 2*options_.dynatol.f;                      % READ from the solver, never typed
-m1_report = fullfile(repo, 'research', 'ecb_ladder_2026-09-02', 'm1_prestage_report_RUN6.txt');
+m1_report = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm1_prestage_report_RUN6.txt');
 m1_txt = fileread(m1_report);
 tokm1 = regexp(m1_txt, 's_gap path Q1\.\.Q4 = ([-+0-9.eE]+)', 'tokens', 'once');
 assert(~isempty(tokm1), 'hyb_monetary_irf: production Q1 s_gap not found in m1_prestage_report_RUN6.txt');

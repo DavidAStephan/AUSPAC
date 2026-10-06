@@ -1,6 +1,6 @@
 function R = estimate_ecbmc_alignment_stage1()
 %ESTIMATE_ECBMC_ALIGNMENT_STAGE1  Stage 1 of the ECB-MC alignment workflow (2026-07-04).
-%   research/ECBMC_ALIGNMENT_FIX_WORKFLOW_2026-07-04.md — data verdicts that GATE Stages 2-4.
+%   research/comparators/ECBMC_ALIGNMENT_FIX_WORKFLOW_2026-07-04.md — data verdicts that GATE Stages 2-4.
 %   No model edits here; writes data/pac_blocks/results_ecbmc_alignment_stage1.txt.
 %
 %   G1  (1a/1b -> Stage 2 H1): AU labour-share stationarity + EC speed.

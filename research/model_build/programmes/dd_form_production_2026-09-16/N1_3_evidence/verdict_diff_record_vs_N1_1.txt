@@ -1,0 +1,137 @@
+ROW N1.3 -- PASS/FAIL VERDICT DIFF, model of record vs the same + N1.1
+  A = dd_twin/probes/lr_neutrality_report.txt                                    (consumption_joint.mod f45848fc0eca = L103A, the model of record)
+  B = research/model_build/programmes/dd_form_production_2026-09-16/ROW_N1_1_L104A/lr_neutrality_report.txt   (the same + N1.1, battery L104A)
+  produced by cmp_lr_verdicts.py in this folder; no MATLAB, both reports already on disk.
+  "margin%" = |dev@T on the record| / tol -- how much of the wall the record row already used BEFORE N1.1.
+  Section 1 = PASS->FAIL only. Section 2 = every other verdict change (heals, and the AU_YER -> AU_Q_L object swap).
+
+wall  arm            reg  object                tol       rec T      N1.1 T  margin%  verdict
+LR3   eps_c          MCE  AU_M               0.0100   -0.009345   -0.010999    93.4%  PASS->FAIL  x1.18
+LR3   eps_c          MCE  K_over_YSTAR       0.0100   -0.009847   -0.014341    98.5%  PASS->FAIL  x1.46
+LR3   eps_c          MCE  cum_B_G            0.0100   +0.005054   +0.212428    50.5%  PASS->FAIL  x42.03
+LR3   eps_pibar_au   HY   AU_Y_GAP           0.0100   +0.006591   -0.023919    65.9%  PASS->FAIL  x3.63
+LR3   eps_pibar_au   HY   cum_B_G            0.0100   +0.008173   -1.980342    81.7%  PASS->FAIL  x242.30
+LR3   eps_pibar_au   R0   AU_IB              0.0100   -0.006390   +0.011751    63.9%  PASS->FAIL  x1.84
+LR3   eps_pibar_au   R0   AU_KB_NM           0.0100   -0.007608   +0.015793    76.1%  PASS->FAIL  x2.08
+LR3   eps_pibar_au   R0   AU_Y_GAP           0.0100   +0.004595   -0.022072    46.0%  PASS->FAIL  x4.80
+LR3   eps_s          MCE  AU_K               0.0100   +0.009645   +0.012930    96.5%  PASS->FAIL  x1.34
+LR3   eps_tp         MCE  AU_K               0.0100   -0.008723   -0.019809    87.2%  PASS->FAIL  x2.27
+LR3   eps_tp         MCE  K_over_YSTAR       0.0100   -0.005641   -0.012819    56.4%  PASS->FAIL  x2.27
+LR3   eps_ustar_B    MCE  AU_G               0.0100   +0.008364   +0.010330    83.6%  PASS->FAIL  x1.24
+LR4   eps_pibar_perm R0   AU_N               0.0500   +0.047283   +0.055576    94.6%  PASS->FAIL  x1.18
+LR4   eps_pibar_perm R0   AU_Y_GAP           0.0500   -0.042424   -0.893867    84.8%  PASS->FAIL  x21.07
+
+LR1   eps_pop_bar_B  HY   AU_KB_NM                    +1.050726   +0.999981           FAIL->PASS
+LR1   eps_pop_bar_B  HY   AU_Q_L                              -   +0.914326           ABSENT->FAIL
+LR1   eps_pop_bar_B  HY   AU_YER                      +0.850412   +0.853131           FAIL->REPORT
+LR1   eps_pop_bar_B  MCE  AU_HH_COR                   +1.057919   +1.047864           FAIL->PASS
+LR1   eps_pop_bar_B  MCE  AU_LFP_GAP                  -0.050338   -0.046602           FAIL->PASS
+LR1   eps_pop_bar_B  MCE  AU_Q_L                              -   +1.003143           ABSENT->PASS
+LR1   eps_pop_bar_B  MCE  AU_U                        +0.051270   +0.047572           FAIL->PASS
+LR1   eps_pop_bar_B  MCE  AU_U_GAP                    +0.051270   +0.047572           FAIL->PASS
+LR1   eps_pop_bar_B  MCE  AU_YER                      +1.004934   +0.993557           PASS->REPORT
+LR1   eps_pop_bar_B  R0   AU_Q_L                              -   +0.922368           ABSENT->FAIL
+LR1   eps_pop_bar_B  R0   AU_YER                      +0.868115   +0.868399           FAIL->REPORT
+LR2   eps_eff_bar    HY   AU_KB_NM                    +1.051208   +1.000157           FAIL->PASS
+LR2   eps_eff_bar    HY   AU_Q_L                              -   +0.915700           ABSENT->FAIL
+LR2   eps_eff_bar    HY   AU_YER                      +0.851295   +0.854057           FAIL->REPORT
+LR2   eps_eff_bar    MCE  AU_HH_COR                   +1.057017   +1.047577           FAIL->PASS
+LR2   eps_eff_bar    MCE  AU_Q_L                              -   +1.003683           ABSENT->PASS
+LR2   eps_eff_bar    MCE  AU_U                        +0.050848   +0.047071           FAIL->PASS
+LR2   eps_eff_bar    MCE  AU_U_GAP                    +0.050848   +0.047071           FAIL->PASS
+LR2   eps_eff_bar    MCE  AU_YER                      +1.004502   +0.993115           PASS->REPORT
+LR2   eps_eff_bar    R0   AU_K                        +1.051915   +1.026754           FAIL->PASS
+LR2   eps_eff_bar    R0   AU_Q_L                              -   +0.923671           ABSENT->FAIL
+LR2   eps_eff_bar    R0   AU_YER                      +0.869096   +0.869369           FAIL->REPORT
+LR2   eps_hours_bar  HY   AU_KB_NM                    +1.051208   +1.000157           FAIL->PASS
+LR2   eps_hours_bar  HY   AU_Q_L                              -   +0.915700           ABSENT->FAIL
+LR2   eps_hours_bar  HY   AU_YER                      +0.851295   +0.854057           FAIL->REPORT
+LR2   eps_hours_bar  MCE  AU_HH_COR                   +1.057017   +1.047577           FAIL->PASS
+LR2   eps_hours_bar  MCE  AU_Q_L                              -   +1.003683           ABSENT->PASS
+LR2   eps_hours_bar  MCE  AU_U                        +0.050848   +0.047071           FAIL->PASS
+LR2   eps_hours_bar  MCE  AU_U_GAP                    +0.050848   +0.047071           FAIL->PASS
+LR2   eps_hours_bar  MCE  AU_YER                      +1.004502   +0.993115           PASS->REPORT
+LR2   eps_hours_bar  R0   AU_K                        +1.051915   +1.026754           FAIL->PASS
+LR2   eps_hours_bar  R0   AU_Q_L                              -   +0.923671           ABSENT->FAIL
+LR2   eps_hours_bar  R0   AU_YER                      +0.869096   +0.869369           FAIL->REPORT
+LR2   eps_part_bar   HY   AU_KB_NM                    +1.050641   +0.999934           FAIL->PASS
+LR2   eps_part_bar   HY   AU_Q_L                              -   +0.914227           ABSENT->FAIL
+LR2   eps_part_bar   HY   AU_YER                      +0.850344   +0.853058           FAIL->REPORT
+LR2   eps_part_bar   MCE  AU_LFP_GAP                  -0.050864   -0.047393           FAIL->PASS
+LR2   eps_part_bar   MCE  AU_Q_L                              -   +1.004913           ABSENT->PASS
+LR2   eps_part_bar   MCE  AU_U                        +0.051776   +0.048342           FAIL->PASS
+LR2   eps_part_bar   MCE  AU_U_GAP                    +0.051776   +0.048342           FAIL->PASS
+LR2   eps_part_bar   MCE  AU_YER                      +1.006913   +0.996314           PASS->REPORT
+LR2   eps_part_bar   R0   AU_Q_L                              -   +0.922288           ABSENT->FAIL
+LR2   eps_part_bar   R0   AU_YER                      +0.868067   +0.868350           FAIL->REPORT
+LR2   eps_ustar_A    HY   AU_KB_NM                    +1.091313   +1.038652           FAIL->PASS
+LR2   eps_ustar_A    HY   AU_Q_L                              -   +0.949625           ABSENT->FAIL
+LR2   eps_ustar_A    HY   AU_YER                      +0.883278   +0.886097           FAIL->REPORT
+LR2   eps_ustar_A    MCE  AU_LFP_GAP                  -0.052823   -0.049220           FAIL->PASS
+LR2   eps_ustar_A    MCE  AU_Q_L                              -   +1.043834           ABSENT->PASS
+LR2   eps_ustar_A    MCE  AU_YER                      +1.045905   +1.034900           PASS->REPORT
+LR2   eps_ustar_A    R0   AU_K                        +1.089335   +1.063401           FAIL->PASS
+LR2   eps_ustar_A    R0   AU_Q_L                              -   +0.957999           ABSENT->FAIL
+LR2   eps_ustar_A    R0   AU_YER                      +0.901688   +0.901982           FAIL->REPORT
+LR3   eps_c          HY   AU_Q_L                              -   +0.000118           ABSENT->PASS
+LR3   eps_c          HY   AU_YER                      +0.000092           -           PASS->ABSENT
+LR3   eps_c          MCE  AU_Q_L                              -   -0.006317           ABSENT->PASS
+LR3   eps_c          MCE  AU_YER                      -0.007558           -           PASS->ABSENT
+LR3   eps_c          R0   AU_Q_L                              -   +0.000093           ABSENT->PASS
+LR3   eps_c          R0   AU_YER                      +0.000057           -           PASS->ABSENT
+LR3   eps_g          HY   AU_Q_L                              -   +0.000096           ABSENT->PASS
+LR3   eps_g          HY   AU_YER                      +0.000089           -           PASS->ABSENT
+LR3   eps_g          MCE  AU_Q_L                              -   -0.002520           ABSENT->PASS
+LR3   eps_g          MCE  AU_YER                      -0.003466           -           PASS->ABSENT
+LR3   eps_g          R0   AU_Q_L                              -   +0.000078           ABSENT->PASS
+LR3   eps_g          R0   AU_YER                      +0.000069           -           PASS->ABSENT
+LR3   eps_i          HY   AU_Q_L                              -   -0.001247           ABSENT->PASS
+LR3   eps_i          HY   AU_YER                      -0.001570           -           PASS->ABSENT
+LR3   eps_i          MCE  AU_IB                       +0.011544   +0.008584           FAIL->PASS
+LR3   eps_i          MCE  AU_Q_L                              -   +0.000297           ABSENT->PASS
+LR3   eps_i          MCE  AU_YER                      +0.002199           -           PASS->ABSENT
+LR3   eps_i          R0   AU_Q_L                              -   -0.000503           ABSENT->PASS
+LR3   eps_i          R0   AU_YER                      -0.000361           -           PASS->ABSENT
+LR3   eps_pQ_nm      HY   AU_Q_L                              -   -0.000002           ABSENT->PASS
+LR3   eps_pQ_nm      HY   AU_YER                      +0.000001           -           PASS->ABSENT
+LR3   eps_pQ_nm      MCE  AU_Q_L                              -   +0.000276           ABSENT->PASS
+LR3   eps_pQ_nm      MCE  AU_YER                      +0.000296           -           PASS->ABSENT
+LR3   eps_pQ_nm      R0   AU_Q_L                              -   -0.000002           ABSENT->PASS
+LR3   eps_pQ_nm      R0   AU_YER                      -0.000001           -           PASS->ABSENT
+LR3   eps_pibar_au   HY   AU_IB                       -0.022807   -0.006302           FAIL->PASS
+LR3   eps_pibar_au   HY   AU_KB_NM                    -0.029373   -0.007550           FAIL->PASS
+LR3   eps_pibar_au   HY   AU_Q_L                              -   -0.096865           ABSENT->FAIL
+LR3   eps_pibar_au   HY   AU_YER                      -0.069881           -           FAIL->ABSENT
+LR3   eps_pibar_au   MCE  AU_G                        -0.029336   +0.006937           FAIL->PASS
+LR3   eps_pibar_au   MCE  AU_IG                       -0.029714   +0.006575           FAIL->PASS
+LR3   eps_pibar_au   MCE  AU_M                        -0.010046   +0.008110           FAIL->PASS
+LR3   eps_pibar_au   MCE  AU_Q_L                              -   -0.036028           ABSENT->FAIL
+LR3   eps_pibar_au   MCE  AU_YER                      -0.004176           -           PASS->ABSENT
+LR3   eps_pibar_au   MCE  AU_YSTAR_L                  -0.029750   +0.006543           FAIL->PASS
+LR3   eps_pibar_au   R0   AU_Q_L                              -   -0.084291           ABSENT->FAIL
+LR3   eps_pibar_au   R0   AU_YER                      -0.062209           -           FAIL->ABSENT
+LR3   eps_s          HY   AU_Q_L                              -   -0.000061           ABSENT->PASS
+LR3   eps_s          HY   AU_YER                      -0.000052           -           PASS->ABSENT
+LR3   eps_s          MCE  AU_Q_L                              -   +0.003738           ABSENT->PASS
+LR3   eps_s          MCE  AU_YER                      +0.004787           -           PASS->ABSENT
+LR3   eps_s          R0   AU_Q_L                              -   -0.000051           ABSENT->PASS
+LR3   eps_s          R0   AU_YER                      -0.000034           -           PASS->ABSENT
+LR3   eps_tp         HY   AU_Q_L                              -   +0.000166           ABSENT->PASS
+LR3   eps_tp         HY   AU_YER                      +0.000011           -           PASS->ABSENT
+LR3   eps_tp         MCE  AU_Q_L                              -   -0.005499           ABSENT->PASS
+LR3   eps_tp         MCE  AU_YER                      -0.004302           -           PASS->ABSENT
+LR3   eps_tp         R0   AU_Q_L                              -   +0.000098           ABSENT->PASS
+LR3   eps_tp         R0   AU_YER                      -0.000013           -           PASS->ABSENT
+LR3   eps_ustar_B    HY   AU_Q_L                              -   +0.000966           ABSENT->PASS
+LR3   eps_ustar_B    HY   AU_YER                      +0.000695           -           PASS->ABSENT
+LR3   eps_ustar_B    MCE  AU_Q_L                              -   +0.008278           ABSENT->PASS
+LR3   eps_ustar_B    MCE  AU_YER                      +0.010592           -           FAIL->ABSENT
+LR3   eps_ustar_B    R0   AU_Q_L                              -   +0.000822           ABSENT->PASS
+LR3   eps_ustar_B    R0   AU_YER                      +0.000564           -           PASS->ABSENT
+LR4   eps_pibar_perm HY   AU_Q_L                              -   -0.855869           ABSENT->FAIL
+LR4   eps_pibar_perm HY   AU_YER                      +0.070760           -           FAIL->ABSENT
+LR4   eps_pibar_perm MCE  AU_Q_L                              -   +0.200112           ABSENT->FAIL
+LR4   eps_pibar_perm MCE  AU_YER                      +1.214742           -           FAIL->ABSENT
+LR4   eps_pibar_perm R0   AU_M                        +0.089250   -0.015962           FAIL->PASS
+LR4   eps_pibar_perm R0   AU_Q_L                              -   -0.549973           ABSENT->FAIL
+LR4   eps_pibar_perm R0   AU_YER                      +0.161773           -           FAIL->ABSENT

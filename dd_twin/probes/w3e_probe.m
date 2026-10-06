@@ -5,7 +5,7 @@
 % FIXED MULTIPLE: D3's claim is that the real wage BELONGS WITH THE REAL VARIABLES while the
 % nominal levels stand apart — a CLASSIFICATION. T3 is replaced by a threshold-free MAXIMUM-GAP
 % PARTITION. DECISION_RULE_P35.md is NOT edited and its UNPROVEN verdict stands; the report is
-% preserved at research/dd_twin_finish_2026-08-23/w3e_probe_P35_UNPROVEN.txt.
+% preserved at research/model_build/dd_twin_port/dd_twin_finish_2026-08-23/w3e_probe_P35_UNPROVEN.txt.
 %
 % ⛔ THE STAGE-4 QUESTION: `pf_gates_twin` WALL W3e — PE jumpers must revert under the PERMANENT
 % shock — has been RED throughout and has never had a pass of its own. It is a CORRECTNESS

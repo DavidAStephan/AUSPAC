@@ -101,7 +101,7 @@ q1 = dates(sprintf('%dQ%d', year(d1), floor((month(d1)-1)/3)+1));
 
 % ======================================================================
 % THE TWO SCALE BRIDGES (register §1.-94; rule
-% research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE.md).
+% research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE.md).
 %
 % ⚠⚠⚠ `options_.dynatol.f` IS AN ABSOLUTE ∞-NORM RESIDUAL TOLERANCE (`sim1.m:151/158`),
 % so the typed 1e-9 is a meaningful wall ONLY while every equation's own variables are
@@ -491,7 +491,7 @@ LSTARl = NSTARl .* exp(HRS_TR);                                % trend labour in
 
 % ======================================================================
 % POPULATION AND THE DWELLINGS-PER-CAPITA SCARCITY GAP (register §1.-96; rule
-% research/dd_twin_ih_port_2026-08-22/DECISION_RULE.md).
+% research/model_build/dd_twin_port/dd_twin_ih_port_2026-08-22/DECISION_RULE.md).
 %
 % Production's dwelling target loads a SCARCITY gap at a_ih_hd = 0.301 — as large as the
 % income loading itself (au_pac.mod:2192), on

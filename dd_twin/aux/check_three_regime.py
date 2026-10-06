@@ -3,7 +3,7 @@
 
 WHAT IT IS. One machine-checked scoreboard per expectation regime -- R0 backward, HY hybrid,
 MCE (the report's PF column) -- printing the six D-lines of
-`research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` §1:
+`research/model_build/dd_twin_port/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` §1:
 
   D0 long-run neutrality the EXACT tier (dd-form charter §4, 2026-09-16): LR1-LR4 walls, read from
                          run_lr_probe's report by check_lr_neutrality.py; a NEW failure is a KILL

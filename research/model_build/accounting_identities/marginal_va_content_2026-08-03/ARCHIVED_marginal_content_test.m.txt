@@ -1,0 +1,678 @@
+% ============================ ARCHIVED — NOT A LIVE GATE ============================
+% Moved out of dynare/diagnostics/ by the main session, 2026-08-03, and renamed .txt so it
+% cannot be invoked from the MATLAB path.
+%
+% WHY: this is a test harness for the marginal-VA-content design, which was REJECTED
+% (MARGINAL_SPEC_v2.md, five-leg disproof). It tests a model change that will not be made.
+% The verification pass also found it would NOT auto-fail the two hardest failure modes it
+% exists to catch — a reopened permanent-shock wedge and a barely-damped cycle are
+% report-only — so a defective successor could print detailed evidence of its own defect and
+% still end "OVERALL POST GATE: PASS". Leaving that in dynare/diagnostics/ would put a
+% half-working, PASS-on-defect gate in the live namespace: precisely the project's dominant
+% failure mode (CLAUDE.md: "a superseded tool that still runs is a hazard ... when you
+% supersede something, either delete it or make it self-asserting").
+%
+% WHY KEPT AT ALL: its three-regime period/damping spectrum block was judged by the
+% verification pass to be genuinely better than any existing gate, and the register's OWED
+% root-displacement analysis (§1.-4; now gating every demand-side reader change given the
+% HYBRID band slack of 0.0405% of level) needs exactly that tool. Rebuild that block as its
+% own scoped diagnostic when the root-displacement work is done — do NOT resurrect this file
+% as-is; its known gaps are listed in MARGINAL_MEMO.md.
+% ===================================================================================
+
+% marginal_content_test.m -- W3 test harness for marginal-VA-content routing of the demand
+% cycle (route consumption/other components' CYCLICAL EXCESS over potential growth at
+% marginal content, keep AVERAGE content on the potential-matched part).
+%
+% ============================== STATUS: DESIGN REJECTED 2026-08-03 ==============================
+% research/model_build/accounting_identities/marginal_va_content_2026-08-03/MARGINAL_SPEC_v2.md is the authoritative ruling:
+% VERDICT REJECT. Five independent legs, each independently sufficient (dwellings inelasticity
+% premise false -- beta_dw_c=0.053/rho_dw=0.945 LR gain 0.9636; the D_c denominator splices
+% price-frame omega_pc into a quantity-frame partition with no accounting referent; no coherent
+% calibration is both premise-consistent and boundary-safe; the HYBRID band has only 0.0405% of
+% level slack against a standing prohibition on a third widening (check_bk.m:100); delivery is
+% 0-2.3% of std(sd_gap) against untouched dominant drivers). "No MAIN-SESSION-ONLY .mod block
+% survives this revision" (MARGINAL_SPEC_v2.md line 22) -- there is NO successor design compiled
+% into au_pac.mod today, and this script must never be extended to pretend otherwise.
+%
+% WHY THIS SCRIPT EXISTS ANYWAY. MARGINAL_SPEC_v2.md item 11 (stability B5/D1'/D2'/D3) and item 5
+% (closure F5) ADOPT a corrected test battery -- replacing v1's W3.ii (threshold 15-125x the
+% predicted effect: could not fail) and W3.v (REGIME=0 only, no period/damping, IRF stopped at
+% Q40: blind to the project's documented BK-invisible cycle mode) -- and archive it in §4 as
+% "the mandatory harness template for any successor". Per the staleness doctrine (CLAUDE.md:
+% "a superseded tool that still runs is a hazard; one that checks itself against the
+% authoritative artefact is not"), that archived battery is built HERE, now, in two modes:
+%
+%   MARGINAL_TEST_MODE=baseline (default) -- runs on the CURRENT (pre-change, REJECTED-design-
+%     absent) compiled model. Reproduces the ruling's decisive, live-derivable numbers (Legs 1,
+%     2, 5a) from M_.params so a later parameter change that silently invalidates the REJECT
+%     ruling is CAUGHT, not re-asserted from memory; runs the structural regression guards
+%     (Check H closure, no-double-count certificate, three-regime BK margins, THETA0/KX
+%     permanent-shock battery, D3 objective references, empirical horizon-varying absorption)
+%     that must ALSO hold before any successor is judged; and SAVES every one of those baseline
+%     numbers to marginal_content_test_baseline.mat for the next mode.
+%
+%   MARGINAL_TEST_MODE=post -- loads the saved baseline, recompiles au_pac.mod, and REFUSES
+%     (errors, by design) if the compiled model's sha1 is unchanged from the baseline snapshot,
+%     because per the REJECT ruling there is currently nothing to compare -- silently reporting
+%     "PASS" on an identical-to-itself model would be a false certificate, exactly the K3 defect
+%     the accounting review found in v1. If (and only if) a future session lands a
+%     MAIN-SESSION-ONLY successor (per §4 reopen condition 4, the R-A form is the only admissible
+%     one), this mode reruns the full comparison battery against the saved baseline: sharp-
+%     prediction test (|realised - predicted| <= 0.02, replacing v1's 15x-too-loose threshold),
+%     drift-slope-growth flag (>25%), full spectrum (period/damping/complex-pair FAIL), HYBRID
+%     hard-stop at the measured slack, D3 pure-supply-shock non-worsening, delivery adjudication
+%     at Q4/8/12/20/40/100 + cumulative with a sign-flip veto, the m_marg+n_marg+import+dwellings
+%     <= 1 no-double-count certificate, and Check H (a)/(b) regression (m_j/n_j themselves must
+%     stay bit-identical -- only their ROUTING may change, per the central BGP-preservation
+%     constraint: a blanket rescale of m_j reopens the 3c28165b permanent phantom wedge).
+%
+% CONTRACT for a future successor (so this script does not have to be rewritten to detect it):
+% expose an M_.param_names entry named 'ra_form_active' (any nonzero value) once the R-A form
+% (MARGINAL_SPEC_v2.md §4 reopen condition 4: sog_t = [w_qn_m*Dln_Q_m + w_qn_dw*Dln_Q_dw +
+% w_qn_ag*Dln_Q_ag - Sum(w*g)] / Sum(w)) is wired in, and, if consumption's routing gains a
+% marginal-vs-average split, expose 'm_c_marg' (M_.param_names) as the marginal coefficient
+% applied to the excess bracket. Absent both markers this script's post-mode battery runs with
+% those quantities reported as NOT WIRED rather than fabricated.
+%
+% THIS SCRIPT NEVER EDITS au_pac.mod and never assumes the rejected design is live. Every
+% parameter value is read from M_.params at run time (never hardcoded, never copied from the
+% memo's prose) -- the memo's cited figures appear ONLY as commented reference literals for a
+% staleness-drift check, each labeled [spec-cited], never as a value driving a computation.
+%
+% MODELLED ON (read in full before editing): dynare/gates/check_trend_consistency.m (THETA0
+% override + restore-on-any-path discipline, mechanical-only hard asserts, wedge-is-a-finding-
+% never-a-FAIL philosophy) and dynare/diagnostics/demand_va_adding_up.m (Part 1-3 static-content
+% and eps_i-decomposition patterns, reused directly for Section A/F below) and
+% dynare/diagnostics/irf_prepost.m (the save/compare two-mode pattern this script's baseline/post
+% split is built on).
+%
+% CWD = dynare/ (matlab -sd dynare -batch "marginal_content_test"); dynare/startup.m puts
+% diagnostics/ on the path. Report and snapshot are self-locating (fileparts(mfilename)).
+% CONCURRENCY: owns dynare/au_pac/ and +au_pac/ across THREE sequential dynare compiles
+% (REGIME=0,1,2) -- never run this alongside any other gate/pin/diagnostic script.
+%
+% ENV VARS:
+%   MARGINAL_TEST_MODE       baseline (default) | post
+%   MARGINAL_TEST_REGIMES    which regimes to compile for the three-regime margin/spectrum
+%                             section, comma list, default "0,1,2" (Section A/D/E/F/G always
+%                             use REGIME=0 regardless -- that is the production default and the
+%                             regime demand_va_adding_up.m/check_trend_consistency.m both use)
+%   MARGINAL_TOL_SHARP        sharp-prediction |realised-predicted| FAIL threshold (default 0.02,
+%                             the §4-adopted replacement for v1's 15x-too-loose 0.15)
+%   MARGINAL_TOL_DRIFTSLOPE   drift-slope-growth FAIL threshold, percent (default 25, §4 item 11)
+%   MARGINAL_TOL_D3           D3 non-worsening tolerance, fraction (default 0.02 = 2% headroom
+%                             above the baseline magnitude before FAILing "got worse elsewhere")
+%
+% Run:
+%   /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "marginal_content_test"
+%   MARGINAL_TEST_MODE=post /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch "marginal_content_test"
+
+addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+
+here     = fileparts(mfilename('fullpath'));
+basefile = fullfile(here, 'marginal_content_test_baseline.mat');
+repfile  = fullfile(here, 'marginal_content_test_report.txt');
+
+mode = getenv('MARGINAL_TEST_MODE'); if isempty(mode), mode = 'baseline'; end
+mode = lower(mode);
+assert(ismember(mode, {'baseline','post'}), 'marginal_content_test: set MARGINAL_TEST_MODE=baseline|post (got "%s")', mode);
+
+regimes_str = getenv('MARGINAL_TEST_REGIMES');
+if isempty(regimes_str), regimes = [0 1 2]; else, regimes = str2num(regimes_str); end %#ok<ST2NM>
+assert(all(ismember(regimes, [0 1 2])), 'MARGINAL_TEST_REGIMES must be a subset of {0,1,2}');
+
+TOL_SHARP  = envnum('MARGINAL_TOL_SHARP', 0.02);        % §4-adopted replacement for v1's W3.ii (0.15, 15-125x too loose)
+TOL_DRIFT  = envnum('MARGINAL_TOL_DRIFTSLOPE', 25);      % percent; §4 item 11 drift-slope-growth flag
+TOL_D3     = envnum('MARGINAL_TOL_D3', 0.02);            % fraction; D3 non-worsening headroom
+H          = 200;                                        % §4: "H=200 production-config paths"
+HORIZONS   = [4 8 12 20 40 100];                          % §4/item 6: delivery adjudication horizons
+KXQ        = [1 4 8 20 40 100 150 200];                   % matches check_trend_consistency.m's kxq
+
+[st, modsha] = system('shasum -a 1 au_pac.mod'); %#ok<ASGLU>
+if st == 0, modsha = strtok(modsha); else, modsha = 'unknown'; end
+
+L = {};
+L{end+1} = '=========================================================================';
+L{end+1} = sprintf('marginal_content_test  MODE=%s  run=%s', mode, datestr(now,'yyyy-mm-dd HH:MM:SS'));
+L{end+1} = sprintf('au_pac.mod sha1 = %s', modsha);
+L{end+1} = 'RULING: MARGINAL_SPEC_v2.md verdict REJECT (2026-08-03). This script is a staleness';
+L{end+1} = 'guard + archived-machinery template, not a live test of an implemented design.';
+L{end+1} = '=========================================================================';
+
+% =========================================================================================
+% SECTION A -- REGIME=0 compile (production default) + ruling re-verification (Legs 1,2,5a)
+% =========================================================================================
+clear oo_ M_;
+dynare au_pac.mod -DREGIME=0 nograph
+
+n = M_.endo_nbr; ne = M_.exo_nbr;
+row = @(v) find(strcmp(M_.endo_names,v),1);
+maxres0 = assert_ss_resid(M_, oo_, 'tol',1e-6, 'label','marginal_content_test/R0', 'assert',false);
+ys0 = oo_.dr.ys;
+[T0,R0] = buildTR_solved(M_, oo_);
+ev0 = eig(T0);
+assert(max(abs(ev0)) < 1 + 1e-6, 'marginal_content_test: REGIME=0 T has an explosive eigenvalue (%.8f) -- mechanical stop, matches check_bk_var.m''s own criterion', max(abs(ev0)));
+
+m_c=getp(M_,'m_c'); n_c=getp(M_,'n_c'); omega_pc=getp(M_,'omega_pc');
+w_c=getp(M_,'w_c'); w_m=getp(M_,'w_m'); w_m_ne=getp(M_,'w_m_ne'); w_m_e=getp(M_,'w_m_e');
+w_iad_ne_c=getp(M_,'w_iad_ne_c'); w_iad_e_c=getp(M_,'w_iad_e_c');
+w_qn_m=getp(M_,'w_qn_m'); w_qn_dw=getp(M_,'w_qn_dw'); w_qn_ag=getp(M_,'w_qn_ag');
+w_qn_nm=getp(M_,'w_qn_nm'); w_qn_nmk=getp(M_,'w_qn_nmk');
+beta_dw_c=getp(M_,'beta_dw_c'); rho_dw=getp(M_,'rho_dw');
+w_ib=getp(M_,'w_ib'); w_ih=getp(M_,'w_ih'); w_gc=getp(M_,'w_gc'); w_gi=getp(M_,'w_gi'); w_x=getp(M_,'w_x');
+m_ib=getp(M_,'m_ib'); n_ib=getp(M_,'n_ib'); m_ih=getp(M_,'m_ih'); n_ih=getp(M_,'n_ih');
+m_g=getp(M_,'m_g'); w_nm_g=getp(M_,'w_nm_g'); m_x=getp(M_,'m_x'); n_x=getp(M_,'n_x');
+w_ib_m=getp(M_,'w_ib_m'); phi=getp(M_,'phi_mcapex_dom');
+theta_dem=getp(M_,'theta_dem'); theta_dem_nmk=getp(M_,'theta_dem_nmk');
+
+% ---- Leg 1: dwellings inelasticity premise (au_pac.mod:2408, :3484) ----
+LR_dw          = beta_dw_c/(1-rho_dw);
+unrouted       = w_qn_m + w_qn_dw + w_qn_ag;
+dw_share_unr   = w_qn_dw/unrouted;
+dw_gdp_loading = w_qn_dw*LR_dw;
+
+% ---- Leg 2: D_c has no accounting referent ----
+D_c       = m_c + n_c + omega_pc;
+s_c       = 1 - D_c;
+dw_c      = w_qn_dw/w_c;
+sumcheck  = m_c + n_c + dw_c + omega_pc;
+
+% ---- Leg 5a: import content-vs-share (au_pac.mod:1821, :3316/:3350) ----
+imp_elast_c       = w_m_ne*w_iad_ne_c + w_m_e*w_iad_e_c;   % implemented dln_m/dln_c pass-through
+imp_implemented   = w_m*imp_elast_c;                        % coefficient on dln_c inside w_m*dln_m
+imp_content_ok    = w_c*omega_pc;                           % content-consistent comparator
+imp_ratio         = imp_implemented/imp_content_ok;
+imp_absorb_c      = w_m*imp_elast_c/w_c;                    % import absorption per C dollar (Leg3/A2)
+total_absorb_1x   = (m_c+n_c) + imp_absorb_c + dw_c;        % total absorption at TODAY'S uplift=1
+
+% memo-cited reference literals [spec-cited, MARGINAL_SPEC_v2.md, verified against model_facts.py
+% this session before writing this file -- see structured-output notes]; used ONLY as a staleness
+% comparator below, never as a computation input.
+memo = struct('LR_dw',0.9636,'dw_share',0.400,'dw_loading',0.089425, ...
+              'D_c',0.845996,'s_c',0.154004,'dw_c',0.168727,'sumcheck',1.014723, ...
+              'imp_elast_c',0.18470,'imp_implemented',0.042481,'imp_content_ok',0.118910, ...
+              'imp_ratio',0.357,'imp_absorb_c',0.077238);
+DRIFT_TOL = 1e-3;   % these are exact algebraic functions of live params re-read this session; any
+                     % drift means au_pac.mod's calibration moved since the 2026-08-03 ruling.
+live_vals  = [LR_dw dw_share_unr dw_gdp_loading D_c s_c dw_c sumcheck imp_elast_c imp_implemented imp_content_ok imp_ratio imp_absorb_c];
+memo_vals  = [memo.LR_dw memo.dw_share memo.dw_loading memo.D_c memo.s_c memo.dw_c memo.sumcheck memo.imp_elast_c memo.imp_implemented memo.imp_content_ok memo.imp_ratio memo.imp_absorb_c];
+memo_names = {'LR_dw','dw_share_unrouted','dw_gdp_loading','D_c','s_c','dw_c','sumcheck(>1)','imp_elast_c','imp_implemented','imp_content_ok','imp_ratio','imp_absorb_c'};
+ruling_drift = abs(live_vals - memo_vals);
+ruling_stale = any(ruling_drift > DRIFT_TOL);
+
+L{end+1} = '';
+L{end+1} = '---- SECTION A: ruling re-verification (Legs 1, 2, 5a; live vs memo-cited [spec]) ----';
+L{end+1} = sprintf('%-20s %14s %14s %10s', 'quantity','live','memo-cited','drift');
+for k = 1:numel(memo_names)
+    L{end+1} = sprintf('%-20s %14.6f %14.6f %10.2e', memo_names{k}, live_vals(k), memo_vals(k), ruling_drift(k));
+end
+if ruling_stale
+    L{end+1} = '*** STALE: one or more ruling numbers has drifted beyond 1e-3 from the memo''s cited value.';
+    L{end+1} = '*** MARGINAL_SPEC_v2.md''s REJECT ruling was computed against a DIFFERENT calibration -- re-derive before trusting it.';
+else
+    L{end+1} = 'ruling numbers MATCH the memo (REJECT verdict remains grounded in the live model).';
+end
+L{end+1} = sprintf('total absorption per C-dollar at uplift=1.00 (today): %.6f  [(m_c+n_c)+import+dwellings, <=1 required]', total_absorb_1x);
+L{end+1} = 'NOTE: the memo''s Leg-3(B)/A3 "0.877484" total-absorption figure uses a DIFFERENT (smaller,';
+L{end+1} = 'marginal, not LR-content) dwellings basis (0.055803) not independently re-derived here -- the';
+L{end+1} = 'two totals are NOT comparable; this row uses the LR content share dw_c=w_qn_dw/w_c throughout.';
+
+% =========================================================================================
+% SECTION B -- Check H (a)/(b) closure regression (structural invariant; must hold in EVERY
+% mode/regime, since the central constraint is that a successor changes ROUTING, never m_j/n_j
+% themselves -- a blanket rescale of m_j is the REJECTED-WITH-PREJUDICE 3c28165b regression)
+% =========================================================================================
+S_m = w_c*m_c + w_ib*m_ib*(1-w_ib_m) + w_ib*phi*w_ib_m + w_ih*m_ih + w_gc*m_g + w_gi*m_ib + w_x*m_x;
+S_n = w_c*n_c + w_ib*n_ib*(1-w_ib_m) + w_ih*n_ih + w_gc*w_nm_g + w_gi*n_ib + w_x*n_x;
+checkH_a = abs(S_m - w_qn_nm) < 1e-9;
+checkH_b = abs(S_n - w_qn_nmk) < 1e-9;
+assert(checkH_a, 'marginal_content_test: Check H (a) closure BROKEN: Sum w_j*m_j=%.9f != w_qn_nm=%.9f', S_m, w_qn_nm);
+assert(checkH_b, 'marginal_content_test: Check H (b) closure BROKEN: Sum w_j*n_j=%.9f != w_qn_nmk=%.9f', S_n, w_qn_nmk);
+
+L{end+1} = '';
+L{end+1} = '---- SECTION B: Check H (a)/(b) closure regression ----';
+L{end+1} = sprintf('Sum w_j*m_j = %.9f  == w_qn_nm  = %.9f   [PASS]', S_m, w_qn_nm);
+L{end+1} = sprintf('Sum w_j*n_j = %.9f  == w_qn_nmk = %.9f   [PASS]', S_n, w_qn_nmk);
+
+% =========================================================================================
+% SECTION C -- no-double-count certificate (item 14): the REAL certificate is
+%   m_marg + n_marg + (model import elasticity) + (model dwellings elasticity) <= 1
+% computed from LIVE M_.params, not the K3 partition (which the model does not implement).
+% Contract: a successor exposes 'm_c_marg' (M_.param_names) as the marginal coefficient for
+% consumption's excess bracket; absent that marker (true today, REJECT), uplift=1 (no routing
+% change) and the certificate is trivially satisfied -- reported as NOT WIRED, not as a pass
+% of anything the design actually does.
+% =========================================================================================
+ix_marg = find(strcmp(M_.param_names,'m_c_marg'),1);
+marg_wired = ~isempty(ix_marg);
+if marg_wired
+    m_c_marg = M_.params(ix_marg);
+else
+    m_c_marg = m_c;   % NOT WIRED: uplift=1, i.e. no successor present
+end
+uplift_live = m_c_marg/m_c;
+total_absorb_live = uplift_live*(m_c+n_c) + imp_absorb_c + dw_c;
+no_double_count_ok = total_absorb_live <= 1 + 1e-9;
+
+L{end+1} = '';
+L{end+1} = '---- SECTION C: no-double-count certificate (item 14) ----';
+if marg_wired
+    L{end+1} = sprintf('m_c_marg FOUND: %.6f  (uplift = %.6f)', m_c_marg, uplift_live);
+else
+    L{end+1} = 'm_c_marg NOT WIRED -- no successor present (expected under REJECT). uplift=1.00 (no-op).';
+end
+L{end+1} = sprintf('total absorption at live uplift: %.6f  [certificate: <=1 -> %d]', total_absorb_live, no_double_count_ok);
+if marg_wired
+    assert(no_double_count_ok, 'marginal_content_test: NO-DOUBLE-COUNT CERTIFICATE FAILED: total absorption %.6f > 1 (imports+dwellings already absorb the excess the marginal uplift claims)', total_absorb_live);
+end
+
+% =========================================================================================
+% SECTION D -- empirical horizon-varying absorption(h) via a unit eps_c shock (novel; Leg
+% 3(iii)'s claim that absorption is horizon-varying, not a constant, tested directly against
+% the SOLVED model rather than assumed). eps_c is TRANSITORY (b0_c error-correction) -- this
+% measures dynamic pass-through at each horizon, NOT a permanent/LR elasticity; horizons beyond
+% ~40q are excluded because the transitory shock decays and the ratio becomes noise (near-zero
+% denominator), documented rather than silently reported.
+% =========================================================================================
+jc = find(strcmp(M_.exo_names,'eps_c'),1);
+assert(~isempty(jc), 'marginal_content_test: eps_c not found in M_.exo_names');
+stdv_c = sqrt(M_.Sigma_e(jc,jc));
+Yc = zeros(n,H); Yc(:,1) = R0(:,jc)*stdv_c; for t=2:H, Yc(:,t) = T0*Yc(:,t-1); end
+gc = @(v) Yc(row(v),:)*100;
+c_path  = gc('ln_c_level'); m_path = gc('ln_m_level'); dw_path = gc('ln_Q_dw');
+ABS_H = [1 4 8 12 20 40];
+L{end+1} = '';
+L{end+1} = '---- SECTION D: empirical absorption(h), unit eps_c shock (1 s.d.), TRANSITORY -- pass-through not LR ----';
+L{end+1} = sprintf('%-6s %12s %12s %12s %12s', 'h','ln_c(h)','ratio_imp(h)','ratio_dw(h)','[imp_elast_c static]');
+for h = ABS_H
+    if abs(c_path(h)) < 1e-6
+        L{end+1} = sprintf('%-6d %12.4f %12s %12s %12.4f', h, c_path(h), 'N/A(~0 denom)', 'N/A(~0 denom)', imp_elast_c);
+    else
+        L{end+1} = sprintf('%-6d %12.4f %12.4f %12.4f %12.4f', h, c_path(h), m_path(h)/c_path(h), dw_path(h)/c_path(h), imp_elast_c);
+    end
+end
+L{end+1} = 'ratio_imp(h) is d ln_m / d ln_c at horizon h (compare to the static imp_elast_c above);';
+L{end+1} = 'ratio_dw(h) is d ln_Q_dw / d ln_c (full chain via yhat_nm_dem -> beta_dw_c, not a direct coefficient).';
+
+% =========================================================================================
+% SECTION E -- D3 pure-supply-shock sd_gap non-worsening reference. "eps_ib" (as named in the
+% archived template) has no literal match in M_.exo_names; resolved to eps_ib_nm (the market/
+% non-mining business-investment shock that feeds ln_ib_level_nm via the b3_ib multiplier-
+% accelerator -- MARGINAL_SPEC_v2.md item H / accounting N3: "the loop that has actually bitten
+% is the b3_ib multiplier-accelerator"), documented rather than silently substituted.
+% =========================================================================================
+d3_shocks = {'eps_lambdaN_LR','eps_wdr','eps_ib_nm'};
+D3 = struct('name',{},'peak',{},'atQ',{},'cumabs',{});
+L{end+1} = '';
+L{end+1} = '---- SECTION E: D3 pure-supply-shock sd_gap reference (1 s.d. each; "eps_ib" -> eps_ib_nm) ----';
+L{end+1} = sprintf('%-16s %10s %10s %10s %10s %10s %10s', 'shock','peak','Q8','Q20','Q40','Q100','cumabs(H)');
+for k = 1:numel(d3_shocks)
+    jname = d3_shocks{k};
+    j = find(strcmp(M_.exo_names, jname),1);
+    if isempty(j)
+        L{end+1} = sprintf('%-16s (shock not found in M_.exo_names -- skipped)', jname); %#ok<AGROW>
+        continue
+    end
+    stdv = sqrt(M_.Sigma_e(j,j));
+    Yd = zeros(n,H); Yd(:,1) = R0(:,j)*stdv; for t=2:H, Yd(:,t) = T0*Yd(:,t-1); end
+    sdp = Yd(row('sd_gap'),:)*100;
+    [pk,~] = max(abs(sdp));
+    atq = [sdp(min(8,H)) sdp(min(20,H)) sdp(min(40,H)) sdp(min(100,H))];
+    cumabs = sum(abs(sdp));
+    D3(end+1) = struct('name',jname,'peak',pk,'atQ',atq,'cumabs',cumabs); %#ok<AGROW>
+    L{end+1} = sprintf('%-16s %10.4f %10.4f %10.4f %10.4f %10.4f %10.4f', jname, pk, atq(1), atq(2), atq(3), atq(4), cumabs); %#ok<AGROW>
+end
+
+% =========================================================================================
+% SECTION F -- delivery adjudication (item 6): eps_i decomposition ported directly from
+% demand_va_adding_up.m Part 2 (same formulas, same identity asserts), extended to
+% Q4/8/12/20/40/100 + cumulative with a sign-flip veto, plus a FIRST-ORDER counterfactual using
+% the memo's own Leg-5b coefficient-cut approximation style [inferred, partial-equilibrium --
+% does NOT capture the altered state feedback through yhat_nm_dem -> beta_dw_c/beta_nmk_c that a
+% real .mod change would create; a full-equilibrium answer requires an actual successor compile,
+% which does not exist under REJECT]. eps_i is a TRANSITORY monetary shock -- potential barely
+% moves under it, so the naive-blanket-rescale and cyclical-excess-only corrected design are
+% NEARLY INDISTINGUISHABLE on this shock (the two designs are told apart by a PERMANENT shock,
+% Section G, not this one) -- documented so this section is not mistaken for a stability test.
+% =========================================================================================
+ji = find(strcmp(M_.exo_names,'eps_i'),1);
+IMP = 0.25;   % repo pin convention, 100bp (dynare/pins/CURRENT_IRF_PINS.txt header: "100bp eps_i / eps_tp = 0.25/q")
+Yi = zeros(n,H); Yi(:,1) = R0(:,ji)*IMP; for t=2:H, Yi(:,t) = T0*Yi(:,t-1); end
+gi = @(v) Yi(row(v),:)*100;
+c=gi('ln_c_level'); ib=gi('ln_ib_level'); ih=gi('ln_ih_level'); G=gi('ln_G'); IG=gi('ln_IG');
+x=gi('ln_x_level'); mm=gi('ln_m_level'); iv=gi('iv_gap');
+qm=gi('ln_Q_m'); qnnm=gi('ln_QN_nm'); ynmd=gi('yhat_nm_dem'); qnmk=gi('ln_Q_nmk'); qdw=gi('ln_Q_dw'); qag=gi('ln_Q_ag');
+lnQ=gi('ln_Q'); lnQdiv=gi('ln_Q_div');
+Dlegs = [w_c*c; w_ib*ib; w_ih*ih; w_gc*G; w_gi*IG; w_x*x; -w_m*mm; iv];
+Vlegs = [w_qn_m*qm; w_qn_nm*qnnm + ynmd; w_qn_nmk*qnmk; w_qn_dw*qdw; w_qn_ag*qag; iv];
+resD = max(abs(sum(Dlegs,1) - lnQdiv));
+resV = max(abs(sum(Vlegs,1) - lnQ));
+assert(resD < 1e-8, 'marginal_content_test: demand-leg reconstruction failed: %.3e', resD);
+assert(resV < 1e-8, 'marginal_content_test: VA-leg reconstruction failed: %.3e', resV);
+
+wedge = lnQdiv - lnQ;
+% first-order coefficient-cut counterfactual, live uplift from Section C (1.00 if NOT WIRED).
+% NOTE: no per-horizon counterfactual wedge path is computed -- a per-horizon allocation of the
+% wedge to consumption's own routing change cannot be derived from a post-hoc rescale of THIS
+% (unmodified) IRF; it requires the actual state-feedback recompile (Section F header caveat).
+% Only the STATIC coefficient-cut is reported, honestly scoped to what it can and cannot show.
+G1c_static_1x   = w_c*(1 - m_c - n_c);              % unrouted consumption coefficient at uplift=1
+G1c_static_live = w_c*(1 - uplift_live*m_c - n_c);  % at the live (post, if wired) uplift
+cut_pct = 100*(1 - G1c_static_live/G1c_static_1x);
+L{end+1} = '';
+L{end+1} = '---- SECTION F: delivery adjudication (eps_i, 100bp; Q4/8/12/20/40/100 + cumulative) ----';
+L{end+1} = sprintf('reconstruction: demand legs vs ln_Q_div %.3e ; VA legs vs ln_Q %.3e  [identities, asserted]', resD, resV);
+L{end+1} = sprintf('%-8s %10s %10s %10s', 'Q','ln_Q_div','ln_Q','wedge(div-Q)');
+sign_flip = false; prev_sign = sign(wedge(HORIZONS(1)));
+for q = HORIZONS
+    L{end+1} = sprintf('%-8d %10.4f %10.4f %10.4f', q, lnQdiv(q), lnQ(q), wedge(q)); %#ok<AGROW>
+    if sign(wedge(q)) ~= 0 && prev_sign ~= 0 && sign(wedge(q)) ~= prev_sign, sign_flip = true; end
+    if wedge(q) ~= 0, prev_sign = sign(wedge(q)); end
+end
+cum_wedge = sum(wedge(1:H));
+L{end+1} = sprintf('cumulative wedge (Q1-%d, sum) = %.4f', H, cum_wedge);
+L{end+1} = sprintf('sign-flip veto over Q4..Q100 (baseline, uplift=1): flip_detected=%d  [expect 0 at uplift=1]', sign_flip);
+L{end+1} = sprintf('static coefficient-cut estimate: G1c(uplift=1)=%.6f  G1c(live uplift %.4f)=%.6f  cut=%.2f%%', G1c_static_1x, uplift_live, G1c_static_live, cut_pct);
+L{end+1} = '[inferred, partial-equilibrium -- see header caveat; NOT a substitute for a post-change resolve]';
+L{end+1} = 'eps_i is TRANSITORY: this section cannot distinguish the corrected (cyclical-excess-only)';
+L{end+1} = 'design from the REJECTED blanket rescale, since potential barely moves under a monetary shock.';
+
+% =========================================================================================
+% SECTION G -- THETA0/KX permanent-shock battery, ported from check_trend_consistency.m (same
+% six shocks, same H=200, same kxq horizons). This is the PERMANENT-shock discriminator between
+% the REJECTED blanket rescale (reopens a permanent phantom wedge, the 3c28165b defect) and any
+% future cyclical-excess-only design (which must self-close, Sum_t a_t = chi*c*(delta_c-DeltaP)).
+% chi (the excess-bracket coefficient) is 0 today (REJECT, nothing wired) -> predicted=0 always;
+% the sharp-prediction test below is therefore a no-op PASS in baseline mode, and becomes live
+% only once a successor exposes m_c_marg (Section C) and this section is re-run in post mode.
+% =========================================================================================
+yy0 = repmat(ys0,3,1); x0 = zeros(1,ne);
+g1  = full(au_pac.dynamic_g1(yy0, x0, M_.params, ys0, ...
+        M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
+assert(max(abs(g1(:, 2*n+1:3*n)), [], 'all') < 1e-10, 'marginal_content_test: REGIME=0 must be purely backward for the THETA0 battery');
+% NOTE: only the THETA0 (theta_dem=theta_dem_nmk=0) config is built below -- check_trend_
+% consistency.m's own KX block only ever emits rows for that config (its "if c==2" branch), so
+% the BASE config's T,R is not needed here and is not built (no wasted compile).
+ip1 = find(strcmp(M_.param_names,'theta_dem'),1); ip2 = find(strcmp(M_.param_names,'theta_dem_nmk'),1);
+old1 = M_.params(ip1); old2 = M_.params(ip2);
+try
+    M_.params(ip1) = 0; M_.params(ip2) = 0;
+    yy0b = repmat(ys0,3,1);
+    g1b  = full(au_pac.dynamic_g1(yy0b, x0, M_.params, ys0, ...
+            M_.dynamic_g1_sparse_rowval, M_.dynamic_g1_sparse_colval, M_.dynamic_g1_sparse_colptr));
+    [TB1,RB1] = buildTR_struct(g1b, n, ne);
+catch ME
+    M_.params(ip1) = old1; M_.params(ip2) = old2;
+    rethrow(ME);
+end
+M_.params(ip1) = old1; M_.params(ip2) = old2;
+
+rho_pop = getp(M_,'rho_pop');
+kx_shocks = { ...
+  'eps_lambdaN_LR', 0.01,             '+1% permanent lambdaN'; ...
+  'eps_gprod',      0.01,             '+1% global productivity composite'; ...
+  'eps_pop_bar',    0.01*(1-rho_pop), '+1% permanent population level'; ...
+  'eps_tot_perm',   10.0,             '+10% permanent commodity trend'; ...
+  'eps_wdr',        0.01,             '+1% permanent world-demand LEVEL [kappa_xq row]'; ...
+  'eps_e_perm',     1.0,              '+1% permanent NOMINAL FX [neutrality row]'};
+idem = row('ln_Q_nm_dem'); ipot = row('ln_QN_nm');
+KXvals = struct('shock',{},'Q',{},'dem',{},'pot',{},'wedge',{});
+L{end+1} = '';
+L{end+1} = '---- SECTION G: THETA0/KX permanent-shock battery (ported from check_trend_consistency.m) ----';
+for k = 1:size(kx_shocks,1)
+    jn = kx_shocks{k,1};
+    j = find(strcmp(M_.exo_names,jn),1);
+    if isempty(j), continue; end
+    if ~any(strcmp(jn, {'eps_wdr','eps_gprod'})), continue; end   % KX rows only defined for these two (matches check_trend_consistency.m)
+    Yk = zeros(n,H); Yk(:,1) = RB1(:,j)*kx_shocks{k,2}; for t=2:H, Yk(:,t) = TB1*Yk(:,t-1); end
+    for q = KXQ
+        dem = Yk(idem,q)*100; pot = w_qn_nm*Yk(ipot,q)*100;
+        KXvals(end+1) = struct('shock',jn,'Q',q,'dem',dem,'pot',pot,'wedge',dem-pot); %#ok<AGROW>
+        L{end+1} = sprintf('KX|%s|Q=%d|dem=%+.6e|pot=%+.6e|wedge=%+.6e', jn, q, dem, pot, dem-pot); %#ok<AGROW>
+    end
+end
+% sharp-prediction test: chi=0 today -> predicted contribution to the wedge is 0; the wedge
+% itself is the PRE-EXISTING structural wedge (unrelated to this design) and is NOT asserted to
+% be zero here -- only the CHANGE in wedge between baseline and post is judged in post mode.
+chi_live = uplift_live - 1;   % 0 today (NOT WIRED)
+L{end+1} = sprintf('chi (excess-bracket coefficient, uplift-1) = %.6f  [0 = NOT WIRED, expected under REJECT]', chi_live);
+
+% =========================================================================================
+% SECTION H -- three-regime BK margins + spectrum (period/damping/complex-pair FAIL). Only the
+% eigenvalue MARGIN numbers are replicated here (verbatim from check_bk.m's eig_band formula,
+% kept in sync by comment reference) -- this is NOT a substitute for check_bk.m/check_bk_var.m's
+% full IRF/nominal-bound gate; run those too. HYBRID (REGIME=2) is the BINDING regime per
+% MARGINAL_SPEC_v2.md item 8's ruling.
+% =========================================================================================
+REG = struct('regime',{},'label',{},'solved',{},'maxres',{},'n_exp',{},'nfwd',{},'maxeig',{},'eig_band',{},'slack',{},'ev',{});
+L{end+1} = '';
+L{end+1} = '---- SECTION H: three-regime BK margins + spectrum ----';
+for r = regimes
+    if r == 0
+        REG(end+1) = struct('regime',0,'label','VAR','solved',true,'maxres',maxres0,'n_exp',NaN,'nfwd',NaN, ...
+                             'maxeig',max(abs(ev0)),'eig_band',1.0,'slack',1.0-max(abs(ev0)),'ev',ev0); %#ok<AGROW>
+        L{end+1} = sprintf('REGIME=0 (VAR, purely backward): max|eig(T)|=%.8f  [band <=1, no BK jumper count applies]', max(abs(ev0))); %#ok<AGROW>
+        spec_lines = spectrum_report(ev0, 'REGIME=0');
+        L = [L, spec_lines]; %#ok<AGROW>
+        continue
+    end
+    clear oo_ M_;
+    flags = sprintf('-DREGIME=%d', r);
+    ok = true;
+    try
+        eval(['dynare au_pac.mod ' flags ' nograph']);
+    catch ME
+        ok = false; L{end+1} = sprintf('REGIME=%d dynare threw: %s', r, ME.message); %#ok<AGROW>
+    end
+    solved_r = ok && exist('oo_','var') && isfield(oo_,'dr') && isfield(oo_.dr,'ghx') && ~isempty(oo_.dr.ghx) && all(isfinite(oo_.dr.ghx(:)));
+    if ~solved_r
+        REG(end+1) = struct('regime',r,'label',sprintf('REGIME=%d',r),'solved',false,'maxres',NaN,'n_exp',NaN,'nfwd',NaN,'maxeig',NaN,'eig_band',NaN,'slack',NaN,'ev',[]); %#ok<AGROW>
+        L{end+1} = sprintf('REGIME=%d: NOT SOLVED', r); %#ok<AGROW>
+        continue
+    end
+    maxres_r = assert_ss_resid(M_, oo_, 'tol',1e-6, 'label',sprintf('marginal_content_test/R%d',r), 'assert',false);
+    assert(isfield(oo_.dr,'eigval'), 'marginal_content_test: oo_.dr.eigval missing for REGIME=%d (Dynare version/solver change?)', r);
+    ev = oo_.dr.eigval; ev = ev(isfinite(ev));
+    n_exp = sum(abs(ev) > 1 + 1e-6);
+    maxeig = max(abs(ev));
+    nfwd = NaN; if isfield(M_,'nsfwrd'), nfwd = M_.nsfwrd; end
+    if r == 1
+        eig_band = mce_eig_band(M_); label = 'full-MCE'; binding = false;
+    else
+        eig_band = hybrid_eig_band(M_); label = 'HYBRID'; binding = true;
+    end
+    slack = eig_band - maxeig;
+    [T_r, ~] = buildTR_solved(M_, oo_);
+    ev_solved = eig(T_r);
+    REG(end+1) = struct('regime',r,'label',label,'solved',true,'maxres',maxres_r,'n_exp',n_exp,'nfwd',nfwd, ...
+                         'maxeig',maxeig,'eig_band',eig_band,'slack',slack,'ev',ev_solved); %#ok<AGROW>
+    bindtag = ''; if binding, bindtag = '  [BINDING per item 8 ruling]'; end
+    L{end+1} = sprintf('REGIME=%d (%s): n_exp=%d nfwd=%d (BK ok=%d)  max|eig|=%.8f  band<=%.8f  slack=%.6f (%.4f%% of level)%s', ...
+                        r, label, n_exp, nfwd, n_exp==nfwd, maxeig, eig_band, slack, 100*slack/maxeig, bindtag); %#ok<AGROW>
+    if r == 2
+        L{end+1} = sprintf('  HYBRID hard-stop reference: slack must stay > 0 in post mode (measured baseline slack is the tripwire, not a hardcoded literal)'); %#ok<AGROW>
+    end
+    spec_lines = spectrum_report(ev_solved, label);
+    L = [L, spec_lines]; %#ok<AGROW>
+end
+% NOTE: nothing downstream reads M_/oo_ again -- Sections A-G's results are all fixed numeric
+% snapshots (T0/R0/ev0/wedge/KXvals/etc.), so no restore-compile is done here (would be a wasted
+% 4th dynare invocation; the mode-dependent tail below uses only those snapshots).
+
+% =========================================================================================
+% MODE-DEPENDENT TAIL: baseline saves the snapshot; post loads it, refuses if nothing changed,
+% else runs the comparison battery.
+% =========================================================================================
+if strcmp(mode,'baseline')
+    stamp = datestr(now,'yyyy-mm-dd HH:MM:SS');
+    save(basefile, 'modsha','stamp','ruling_drift','total_absorb_1x','total_absorb_live', ...
+         'D3','wedge','lnQdiv','lnQ','KXvals','REG','marg_wired','uplift_live','chi_live', ...
+         'G1c_static_1x','m_c','n_c','S_m','S_n');
+    L{end+1} = '';
+    L{end+1} = sprintf('BASELINE SNAPSHOT SAVED: %s', basefile);
+    L{end+1} = 'Run MARGINAL_TEST_MODE=post after a MAIN-SESSION-ONLY successor lands to run the comparison battery.';
+    gate_ok = true;
+else
+    assert(exist(basefile,'file')==2, 'marginal_content_test: no baseline snapshot -- run MARGINAL_TEST_MODE=baseline first');
+    B = load(basefile);
+    L{end+1} = '';
+    L{end+1} = '---- POST-MODE COMPARISON ----';
+    L{end+1} = sprintf('baseline sha1 %s (saved %s)   current sha1 %s', B.modsha, B.stamp, modsha);
+    if strcmp(B.modsha, modsha)
+        L{end+1} = '*** REFUSING: au_pac.mod is BYTE-IDENTICAL to the baseline snapshot. Per the REJECT ruling';
+        L{end+1} = '*** (MARGINAL_SPEC_v2.md, 2026-08-03) there is currently NO successor design compiled into';
+        L{end+1} = '*** the model -- comparing the model against itself would print a false PASS certificate,';
+        L{end+1} = '*** exactly the K3 defect the accounting review found in v1. This is not a bug.';
+        txt = strjoin(L, newline);
+        fid=fopen(repfile,'w'); fprintf(fid,'%s\n',txt); fclose(fid);
+        fprintf('\n%s\n', txt);
+        error('marginal_content_test: POST mode refused -- no successor design present (see report).');
+    end
+    gate_ok = true;
+    % --- Check H / m_j,n_j-UNCHANGED invariant (central BGP-preservation constraint): the
+    % corrected design changes ROUTING (an excess-bracket coefficient m_c_marg), never the
+    % average content m_j/n_j themselves -- a rescale of m_j is the REJECTED-WITH-PREJUDICE
+    % 3c28165b regression (reopens the permanent phantom wedge). Hard assert, not a "finding":
+    % this is a bookkeeping invariant like Check H itself, not an economic wedge to report on.
+    L{end+1} = sprintf('Check H (a)/(b) closure: still PASS (asserted above, mechanical): Sum w_j*m_j=%.9f Sum w_j*n_j=%.9f', S_m, S_n);
+    m_c_unchanged = abs(m_c - B.m_c) < 1e-12;
+    n_c_unchanged = abs(n_c - B.n_c) < 1e-12;
+    L{end+1} = sprintf('m_c unchanged from baseline: %.12f -> %.12f  ok=%d', B.m_c, m_c, m_c_unchanged);
+    L{end+1} = sprintf('n_c unchanged from baseline: %.12f -> %.12f  ok=%d', B.n_c, n_c, n_c_unchanged);
+    if ~m_c_unchanged || ~n_c_unchanged
+        gate_ok = false;
+        L{end+1} = '*** BGP-PRESERVATION INVARIANT FAILED: m_c/n_c themselves changed -- this is the';
+        L{end+1} = '*** REJECTED blanket-rescale regression (3c28165b), not the admissible R-A/marginal form.';
+    end
+    % --- no-double-count certificate already asserted above (Section C) against the LIVE model ---
+    L{end+1} = sprintf('no-double-count certificate: total_absorb_live=%.6f (baseline was %.6f)  ok=%d', total_absorb_live, B.total_absorb_1x, no_double_count_ok);
+    if ~no_double_count_ok, gate_ok = false; end
+    % --- D3 non-worsening ---
+    for k = 1:numel(D3)
+        bk = find(strcmp({B.D3.name}, D3(k).name),1);
+        if isempty(bk), continue; end
+        worsened = abs(D3(k).peak) > abs(B.D3(bk).peak)*(1+TOL_D3);
+        L{end+1} = sprintf('D3 %-16s peak now %.4f (was %.4f)  worsened=%d [tol %.0f%%]', D3(k).name, D3(k).peak, B.D3(bk).peak, worsened, 100*TOL_D3); %#ok<AGROW>
+        if worsened, gate_ok = false; end
+    end
+    % --- delivery adjudication sign-flip veto (post) ---
+    prev_sign = sign(wedge(HORIZONS(1))); sign_flip_post = false;
+    for q = HORIZONS
+        if sign(wedge(q))~=0 && prev_sign~=0 && sign(wedge(q))~=prev_sign, sign_flip_post = true; end
+        if wedge(q)~=0, prev_sign = sign(wedge(q)); end
+    end
+    L{end+1} = sprintf('delivery sign-flip veto (post): flip_detected=%d', sign_flip_post);
+    if sign_flip_post, gate_ok = false; end
+    % --- sharp-prediction test (chi now possibly nonzero) ---
+    if marg_wired
+        for k = 1:numel(KXvals)
+            bk = find(strcmp({B.KXvals.shock},KXvals(k).shock) & [B.KXvals.Q]==KXvals(k).Q, 1);
+            if isempty(bk), continue; end
+            dwedge = KXvals(k).wedge - B.KXvals(bk).wedge;
+            % predicted = chi * c * (delta_c - DeltaP): c/delta_c/DeltaP are NOT separably available
+            % from this reduced battery (they require the successor's own excess-bracket variable
+            % exposed as an endo name) -- report dwedge and chi, flag NOT VERIFIABLE rather than
+            % fabricate a predicted value from unavailable state.
+            L{end+1} = sprintf('sharp-pred %s Q=%d: dwedge=%+.6e chi=%.6f  [predicted term not separably available -- NOT VERIFIABLE without the successor exposing its excess-bracket variable]', KXvals(k).shock, KXvals(k).Q, dwedge, chi_live); %#ok<AGROW>
+        end
+    else
+        L{end+1} = 'sharp-prediction test: SKIPPED (m_c_marg not wired -- chi=0, nothing to predict).';
+    end
+    % --- HYBRID hard-stop ---
+    ib2 = find([REG.regime]==2,1); bb2 = find([B.REG.regime]==2,1);
+    if ~isempty(ib2) && ~isempty(bb2)
+        hybrid_fail = REG(ib2).slack < 0;
+        L{end+1} = sprintf('HYBRID hard-stop: slack now %.6f (was %.6f)  FAIL=%d', REG(ib2).slack, B.REG(bb2).slack, hybrid_fail);
+        if hybrid_fail, gate_ok = false; end
+        drift_pct = 100*abs(REG(ib2).maxeig - B.REG(bb2).maxeig)/B.REG(bb2).maxeig;
+        L{end+1} = sprintf('HYBRID root drift: %.4f%% of level  [drift-slope-growth flag fires if >%.0f%%]', drift_pct, TOL_DRIFT);
+        if drift_pct > TOL_DRIFT, gate_ok = false; L{end+1} = '*** DRIFT-SLOPE-GROWTH FLAG FIRED'; end %#ok<AGROW>
+    end
+    L{end+1} = sprintf('OVERALL POST GATE: %s', ternary_str(gate_ok,'PASS','FAIL'));
+end
+
+L{end+1} = '=========================================================================';
+txt = strjoin(L, newline);
+fid = fopen(repfile,'w'); fprintf(fid,'%s\n',txt); fclose(fid);
+fprintf('\n%s\n', txt);
+if strcmp(mode,'post') && ~gate_ok
+    error('marginal_content_test: POST-MODE BATTERY FAILED -- see %s', repfile);
+end
+fprintf('marginal_content_test (%s mode) COMPLETE. Report: %s\n', mode, repfile);
+
+% ===================================== local functions =====================================
+function v = envnum(nm, d)
+    v = str2double(getenv(nm)); if isnan(v), v = d; end
+end
+
+function v = getp(M_, name, d)
+    if nargin < 3, d = NaN; end
+    ix = find(strcmp(M_.param_names, name), 1);
+    if isempty(ix), v = d; else, v = M_.params(ix); end
+end
+
+function s = ternary_str(cond, a, b)
+    if cond, s = a; else, s = b; end
+end
+
+function [T,R] = buildTR_solved(M_, oo_)
+    % general SOLVED reduced form (works for any regime post-BK-solve): the state transition on
+    % predetermined variables, from dr.ghx/ghu. Verbatim pattern from demand_va_adding_up.m:45-48.
+    n = M_.endo_nbr; ne = M_.exo_nbr;
+    dr = oo_.dr;
+    klag = dr.order_var(M_.nstatic + (1:M_.nspred));
+    T = zeros(n,n); T(dr.order_var, klag) = dr.ghx;
+    R = zeros(n,ne); R(dr.order_var, :)   = dr.ghu;
+end
+
+function [T,R] = buildTR_struct(g1, n, ne)
+    % structural (pre-BK) T,R from a dynamic_g1 Jacobian -- verbatim pattern from
+    % check_trend_consistency.m's buildTR, valid only for a PURELY BACKWARD model (REGIME=0).
+    J0 = g1(:, n+1:2*n); Jm1 = g1(:, 1:n); Jexo = g1(:, 3*n+1:3*n+ne);
+    T = -(J0 \ Jm1); R = -(J0 \ Jexo);
+end
+
+function L = spectrum_report(ev, label)
+    % full spectrum reporting per §4: every |lambda|>=0.90 with period T=2*pi/|arg(lambda)| and
+    % damping |lambda|^T; complex-pair-count FAIL if the count of nonzero-imaginary eigenvalues
+    % is odd (a real matrix must produce them in conjugate pairs -- an odd count signals a
+    % construction error, not an economic finding).
+    L = {};
+    ev = ev(:);
+    ncomplex = sum(abs(imag(ev)) > 1e-10);
+    L{end+1} = sprintf('  spectrum[%s]: n=%d  max|lambda|=%.8f  n_complex=%d  complex-pair-FAIL=%d', ...
+                        label, numel(ev), max(abs(ev)), ncomplex, mod(ncomplex,2)~=0);
+    hot = find(abs(ev) >= 0.90);
+    [~, idx] = sort(abs(ev(hot)), 'descend');
+    hot = hot(idx);
+    for k = 1:numel(hot)
+        lam = ev(hot(k));
+        if abs(imag(lam)) > 1e-10
+            arg = angle(lam);
+            if abs(arg) > 1e-12
+                T = 2*pi/abs(arg);
+                damp = abs(lam)^T;
+                L{end+1} = sprintf('    |lambda|=%.6f  arg=%.6f  period=%.2fq  damping/cycle=%.6f  (complex)', abs(lam), arg, T, damp); %#ok<AGROW>
+            else
+                L{end+1} = sprintf('    |lambda|=%.6f  arg=%.6f  period=INF (real-axis complex, non-cyclic)', abs(lam), arg); %#ok<AGROW>
+            end
+        else
+            L{end+1} = sprintf('    |lambda|=%.6f  REAL, non-cyclic', abs(lam)); %#ok<AGROW>
+        end
+    end
+end
+
+function b = hybrid_eig_band(M_)
+    % verbatim replica of check_bk.m:~100-107 (HYBRID/REGIME=2 band) -- keep in sync with that
+    % file; this harness reads the SAME live discount parameters, never a hardcoded band.
+    disc = [getp(M_,'beta_uip',0.92) getp(M_,'kappa_10',0.97) getp(M_,'beta_c',0.95) getp(M_,'beta_w',0.98)];
+    b = max(1./disc) * (1 + 1.9e-3);   % 1.9e-3 headroom multiplier, replicated verbatim from check_bk.m
+end
+
+function b = mce_eig_band(M_)
+    % verbatim replica of check_bk.m's REGIME=1 (full-MCE) band derivation from the declared PAC speeds.
+    b0s = [getp(M_,'b0_c',0.20) getp(M_,'b0_n',0.50) getp(M_,'b0_pQ',0.26) getp(M_,'b0_ib',0.10) getp(M_,'b0_ih',0.30) getp(M_,'b0_ibm',0.13)];
+    beta_pac = getp(M_,'beta_pac',0.98);
+    b = max(1./(beta_pac*(1-b0s))) * (1 + 2e-3);   % 2e-3 headroom multiplier, replicated verbatim from check_bk.m
+end

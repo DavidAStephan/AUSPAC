@@ -1,4 +1,4 @@
-% lr_probe -- PHASE N0 of the dd-form production programme (research/dd_form_production_2026-09-16/prompt.md §4, §8).
+% lr_probe -- PHASE N0 of the dd-form production programme (research/model_build/programmes/dd_form_production_2026-09-16/prompt.md §4, §8).
 % THE EXACT TIER'S INSTRUMENT. Nothing in the battery before this read a long-run LEVEL response: BGP coherence walls growth
 % RATES, W3 walls PE-jumper REVERSION. This probe reads, per arm and per regime (R0 backward VAR, MCE full, HY hybrid), the
 % deviation of every named object from the no-shock baseline at T/2 and at the terminal T, and scores the charter's walls:

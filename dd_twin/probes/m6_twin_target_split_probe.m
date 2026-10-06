@@ -3,7 +3,7 @@
 % L35B decision, Sec1.1: the L35B scratch predates row 4a-B3 and has no AU_PV_U, so the one leg
 % this stage owes could not be measured on it at all).
 %
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_M6_TARGET_SPLIT.md Sec1.
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_M6_TARGET_SPLIT.md Sec1.
 % TEMPLATE: dd_twin/probes/m5_twin_cpi_perm_probe.m (ARM-S skeleton, cq_run_norm_arm, the C-M7
 % LHS-tagged equation scan, the C-M9 triple, C-M10 pre-flight with c0dbase.name, the run-7+
 % LEVEL-2 flow discipline, the self-test with yRef(1) assigned BEFORE its loop, the dates-object
@@ -38,7 +38,7 @@ REAL_REPO = fileparts(root);                            % ALWAYS the real repo -
 assert(strcmp(REAL_REPO, '/Users/davidstephan/Documents/AUSPAC'), ...
     'm6_twin_target_split_probe: ARM S runs on the REAL repo only, no scratch');
 
-reportPath = fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', 'm6_twin_target_split_report_M6A.txt');
+reportPath = fullfile(REAL_REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm6_twin_target_split_report_M6A.txt');
 doneGuard = fullfile(root, 'ledger', 'M6A.done');
 
 global M_ options_ %#ok<TLEV>
@@ -144,7 +144,7 @@ try
     cqrep('C-N9 (2 of 2) solver triple re-asserted after twin_baseline: PASS\n\n');
 
     S = shock_defs('equivalence');
-    IX = readtable(fullfile(REAL_REPO, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+    IX = readtable(fullfile(REAL_REPO, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
 
     % ---- C-N7: compiled equation scan, VERBATIM, tagged by LHS variable name ----
     modTxt = fileread('consumption_joint.mod');
@@ -293,7 +293,7 @@ try
         cm1a_val('eps_ustar'), cm1a_q('eps_ustar'), cm1a_val('eps_pop_bar'), cm1a_q('eps_pop_bar'));
 
     % ---- C-N1b: RE-READ M5 ARM-S LEVEL-2 report, Q6 TARGET/ULC, never typed ----
-    m5Path = fullfile(REAL_REPO, 'research', 'ecb_ladder_2026-09-02', 'm5_twin_cpi_perm_report_M5A_SHIPPED.txt');
+    m5Path = fullfile(REAL_REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm5_twin_cpi_perm_report_M5A_SHIPPED.txt');
     m5q6lines = {};
     if isfile(m5Path)
         m5Txt = fileread(m5Path);

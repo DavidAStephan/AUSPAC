@@ -8,7 +8,7 @@ repository.
 ## ONE MODEL: the dd-form model in `dd_twin/`
 
 **AUSPAC has one model: the dd-form model in `dd_twin/`.** It is the model of record since the cutover of 2026-09-26 (register
-§1.-614/-615), declared production-ready in `research/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`
+§1.-614/-615), declared production-ready in `research/model_build/programmes/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`
 (Amendments 1–5). The folder name is historical: it began as a "twin" of the older model and is no longer a twin of anything. It is
 not renamed because hundreds of scripts, pins, sealed manifests and register entries address it by that path.
 
@@ -168,7 +168,7 @@ old §3 items 1–10 belong to the frozen reference and are listed in the last s
 - **Staleness is this project's dominant failure mode.** A superseded tool that still runs is
   a hazard; one that checks itself against the authoritative artefact is not. When you supersede
   something, either delete it or make it self-asserting.
-- Research deliverables go in `research/<topic>_<date>/`; the paper is
+- Research deliverables go in `research/<group>/<topic>_<date>/` (groups by model area: `research/README.md`; old paths: `research/PATH_MAP.tsv`); the paper is
   `documentation/rdp/` (native LaTeX, built with `documentation/rdp/build.sh`).
 
 ## Review subagents
@@ -247,7 +247,7 @@ Its §3 lists the **gate battery for `au_pac.mod`**. Since the freeze (§1.-695)
    went 30 days stale across two promotion cycles.
 2. `bash archive/aux/check_tier3_sync.sh` — four legs (h_pac regen, kappa_c_gn, PV-literal
    hashes, kappa_w lambda drift). Requires a **clean tree**; it git-mutates and restores.
-3. `research/fix_workflow_2026-07-23/C21_fragility_register_run.m` — fragility register.
+3. `research/model_build/programmes/fix_workflow_2026-07-23/C21_fragility_register_run.m` — fragility register.
 4. `check_gn_residuals` — growth-neutrality identity, and the single source for the RDP's GN
    tables.
 5. `repin_irf` — regenerates `archive/pins/CURRENT_IRF_PINS.txt` end to end; follow with
@@ -342,7 +342,7 @@ verdict per candidate — detection is deliberately over-inclusive and false pos
 adjudicated once rather than filtered heuristically. **The rename itself was rejected**: the
 `O`-prefix flattens seven semantic classes into one, and it is a consequence of ECB-MC's variable
 names being AWM database keys, not a design insight. See `research/AU_PAC_MODEL_RATIONALE.md`
-("ECM target naming") and `research/otarget_rename_scoping_2026-08-13/`.
+("ECM target naming") and `research/model_build/expectations_pac/otarget_rename_scoping_2026-08-13/`.
 
 **A wrong SIGN passes every magnitude gate.** The production-VAR pin carried a 100bp tightening
 *depreciating* the AUD (`s_gap` +0.745 % @Q20) across several re-pin cycles while both forward

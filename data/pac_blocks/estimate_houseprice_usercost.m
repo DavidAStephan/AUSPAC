@@ -5,7 +5,7 @@ function res = estimate_houseprice_usercost(outfile)
 %   depreciation), and recovers the proposed AUSPAC ph_eq loadings:
 %     ph_eq = beta_rent*rent_real_gap - theta_uc*uc_gap   (beta_rent expect ~1; theta_uc>0)
 %   plus the EC speed lambda_ph. Replaces the AU-REJECTED income reduced-form (Issue 1).
-%   Scoping: research/HOUSE_PRICE_RESPEC_SCOPING_2026-06-20.md.
+%   Scoping: research/blocks/households/HOUSE_PRICE_RESPEC_SCOPING_2026-06-20.md.
 %
 %   Long-run identity (logs):  ln P = ln R - ln(uc)  => price-rent ratio = 1/uc.
 %   So the price-rent ratio (p-r) should fall with the real user cost (falling AU rates

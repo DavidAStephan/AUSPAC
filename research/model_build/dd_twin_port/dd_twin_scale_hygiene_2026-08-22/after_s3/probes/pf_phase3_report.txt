@@ -1,0 +1,124 @@
+dd-twin PF PHASE-3 PROBE — WHY THE 2T SOLVE FAILS (§1.-81, diagnostic only)
+run stamp: 2026-08-21 07:01:32
+decision rule PRE-REGISTERED at research/model_build/dd_twin_port/dd_twin_pf_terminal_2026-08-21/DECISION_RULE.md
+  candidates: A absolute-tolerance floor | B discontinuous continuation guess |
+              C terminal condition | D path leaves the model domain | E conditioning/algo
+
+STAGE 0  THE VARIABLE MAP, BOTH DIRECTIONS (a superset assumption is a defect, §1.-80)
+  backward endogenous                        118
+  MCE endogenous                             126
+  in BOTH (receive an initial condition)     77
+  backward-only (dropped by the transform)   41
+  MCE-only                                   49   of which PE_MCE_* = 10
+  ⚠ MCE-only and NOT a PE state              39  — these carry NO history
+      AUX_DIFF_102
+      AUX_DIFF_117
+      AUX_DIFF_129
+      AUX_DIFF_159
+      AUX_DIFF_178
+      AUX_DIFF_191
+      AUX_DIFF_245
+      AUX_DIFF_263
+      AUX_DIFF_277
+      AUX_DIFF_302
+      AUX_DIFF_320
+      AUX_DIFF_358
+      AUX_DIFF_428
+      AUX_DIFF_469
+      AUX_DIFF_475
+      AUX_DIFF_486
+      AUX_DIFF_512
+      AUX_DIFF_530
+      AUX_DIFF_568
+      AUX_DIFF_604
+      AUX_DIFF_652
+      AUX_DIFF_664
+      AUX_DIFF_LAG_121
+      AUX_DIFF_LAG_183
+      AUX_DIFF_LAG_268
+      AUX_DIFF_LAG_325
+      AUX_DIFF_LAG_443
+      AUX_DIFF_LAG_535
+      AUX_DIFF_LAG_609
+      AUX_DIFF_LAG_672
+      AUX_DIFF_LAG_91
+      AUX_ENDO_LAG_24_1
+      AUX_ENDO_LAG_27_1
+      AUX_ENDO_LAG_35_1
+      AUX_ENDO_LAG_39_1
+      AUX_ENDO_LAG_54_1
+      AUX_ENDO_LAG_56_1
+      AUX_ENDO_LAG_60_1
+      AUX_EXO_LAG_251_0
+
+STAGE 1  THE CLIFF IN §1.-80's CONTINUATION GUESS (negative control for candidate B)
+  FACT, read out of sim1.m: the terminal column of endo_simul is NEVER SOLVED —
+  sim1 writes only endogenousvariables(:, maximum_lag+(1:periods)). So the last
+  column of a converged T-solve is still whatever the caller put there, which for
+  the twin is Binit(:,end): THE LAUNCH LEVEL.
+  T = 80 solve converged                     : true
+  last SOLVED column (Q80) vs terminal column, worst |log ratio| = 3.7243  on AU_U
+  i.e. §1.-80 padded 80 further quarters with a level -97.6% away from where the
+  path actually was — a discontinuity, in a model written in diff(log(.)).
+  VERDICT on B's precondition: true
+
+STAGE 2  THE HORIZON LADDER — growth-continued guess, each rung seeding the next
+  policy: extrapolate the LAST SOLVED column by the mean growth of the last 20
+  solved quarters (geometric where the tail is strictly positive, linear where it
+  is not). Continuous by construction, unlike the terminal-column pad.
+  T     converged abs resid    rel resid    iter   wall s   worst equation @ period
+  80    true      2.328e-10    3.286e-16    8      (stage1) AU_YER @ Q2
+  100   true      3.492e-10    4.551e-16    6      0.4      AU_YER @ Q24
+  120   true      9.313e-10    6.194e-17    6      0.2      AU_COE @ Q109
+  140   true      9.313e-10    6.169e-17    7      0.1      AU_COE @ Q124
+  160   false     1.863e-09    1.229e-16    201    0.5      AU_COE @ Q139
+
+  the same top rung under the two guesses §1.-80 tried:
+  guess policy                 converged abs resid    rel resid    wall s   worst equation @ period
+  §1.-80 terminal-column pad   false     1.863e-09    1.225e-16    0.4      AU_COE @ Q144
+  flat at launch (Phase-0)     false     1.863e-09    1.227e-16    0.4      AU_COE @ Q141
+
+STAGE 3  HAS PE CONVERGED BY ITS OWN END? (direct test of candidate C, unconditional)
+  PE* = ec*g/(1-(1-ec)*beta) with g MEASURED from that host's own target drift on
+  the no-shock baseline — derived from the model's own path, never typed (§1.-70).
+  Two independent computations of PE*: the closed form, and the numerically summed
+  sum_k ((1-ec)*beta)^k * ec * dTARGET_{t+k} off the solved path. They must agree.
+  host         ec       g (/q)     PE* closed  PE* summed  PE @Q20     PE @Q40     PE @Q80     |PE_T-PE*|/|PE*|
+  AU_HH_COR    0.1329   1.743e-03  1.542e-03   1.716e-02   2.312e-03   1.815e-03   1.719e-04   0.889
+  AU_IB_M      0.0347   9.961e-03  6.401e-03   1.774e-01   6.185e-03   5.744e-03   3.458e-04   0.946
+  AU_IB_NM     0.0586   -1.349e-05 -1.021e-05  -1.505e-03  -9.157e-05  -4.757e-05  3.186e-07   1.031
+  AU_IH        0.0797   -2.535e-05 -2.060e-05  -2.490e-03  -2.056e-04  -1.097e-04  9.723e-07   1.047
+  AU_N         0.0717   2.522e-05  2.003e-05   1.130e-03   9.257e-05   3.428e-05   -3.509e-06  1.175
+  AU_PQ        0.0491   8.301e-03  5.983e-03   2.173e-01   1.077e-02   8.666e-03   2.606e-04   0.956
+  AU_W         0.0662   8.951e-03  6.982e-03   1.845e-01   1.232e-02   1.037e-02   4.065e-04   0.942
+  AU_X         0.0476   -2.263e-04 -1.616e-04  -6.428e-03  -2.971e-04  -2.753e-04  -6.232e-06  0.961
+  AU_M         0.0639   1.698e-03  1.313e-03   3.443e-02   2.230e-03   1.835e-03   5.542e-05   0.958
+  AU_G         0.0284   1.390e-03  8.248e-04   3.949e-02   1.167e-03   8.322e-04   2.951e-05   0.964
+
+  READING (pre-registered): a large |PE_T - PE*|/|PE*| means the ZERO terminal
+  condition is binding INSIDE the window a parity exercise reports, and LEG C was
+  never going to pass on those numbers whatever the solver did. PE_t ~ PE* across
+  the window means the wedge is confined to the last quarters and C is weak.
+
+STAGE 4  stack_solve_algo ALTERNATIVES at T = 160 (separates candidate E)
+  algo   converged abs resid    wall s   note
+  0      false     1.863e-09    0.4      
+  2      error     n/a          0.3      No progress between two successive iterations in GMRES/BiCGStab. You may want to increase the iter_tol option.
+  7      false     1.580e+05    12.5     
+
+STAGE 5  WHAT 1e-9 MEANS ON THIS MODEL (context for candidate A)
+  dynatol.f is ABSOLUTE (§1.-73). The scale of the equation carrying the worst
+  residual is what decides whether 1e-9 is a tight test or an impossible one.
+  T = 80   worst equation AU_YER                 @ Q2     abs 2.328e-10  its own scale 7.086e+05  ratio 3.286e-16
+  T = 100  worst equation AU_YER                 @ Q24    abs 3.492e-10  its own scale 7.675e+05  ratio 4.551e-16
+  T = 120  worst equation AU_COE                 @ Q109   abs 9.313e-10  its own scale 1.504e+07  ratio 6.194e-17
+  T = 140  worst equation AU_COE                 @ Q124   abs 9.313e-10  its own scale 1.510e+07  ratio 6.169e-17
+  T = 160  worst equation AU_COE                 @ Q139   abs 1.863e-09  its own scale 1.516e+07  ratio 1.229e-16
+
+THE VERDICT, read through the PRE-REGISTERED rule and nothing else
+  FIRES: A (stall at an absolute wall the model's own scale cannot meet)
+
+  ⚠ This probe is DIAGNOSTIC. It walls nothing and it fixes nothing. R6 stands:
+  a PF path certifies EXISTENCE only, never uniqueness.
+
+PF PHASE-3 PROBE: MEASURED

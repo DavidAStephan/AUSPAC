@@ -54,7 +54,7 @@ if isfield(opt, 'guess'), opt = rmfield(opt, 'guess'); end
 prev = []; prevT = 0;
 oo = []; d = struct('ok', false);
 modes = strings(0);
-% ⚠ ROW 11.15 R2 (research/lean/ROW_11.15.md M6): a rung that fails is retried from the last GOOD rung at the
+% ⚠ ROW 11.15 R2 (research/model_build/dd_twin_port/lean/ROW_11.15.md M6): a rung that fails is retried from the last GOOD rung at the
 % MIDPOINT horizon, halving down to MINSTEP quarters. Measured need: on the 11.14 model the HY no-shock rung 100
 % warm start (pf_grow_continue's 50-quarter extrapolation) carried residual 20.7 in the grown tail and the first
 % undamped Newton step drove AU_IB_NM non-finite. A rung that succeeds is untouched, so a ramp that never fails

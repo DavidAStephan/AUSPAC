@@ -19,7 +19,7 @@ od = getenv('C3DRY_OUT');
 if isempty(od), report = fullfile(root, 'probes', 'b2_history_probe_report_LIVE.txt');
 else, report = fullfile(od, 'b2_history_probe_report.txt'); end
 fid = fopen(report, 'w'); P = @(varargin) fprintf(fid, varargin{:});
-P('ROW B2 -- belief-state starting-value sensitivity (research/lean/ROW_B2.md) -- %s\n', ...
+P('ROW B2 -- belief-state starting-value sensitivity (research/model_build/dd_twin_port/lean/ROW_B2.md) -- %s\n', ...
   char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 T = 60; Q = 40;
 [init, innov0, exon, last] = twin_baseline(T);

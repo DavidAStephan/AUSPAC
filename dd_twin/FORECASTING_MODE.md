@@ -50,7 +50,7 @@ The conditioning loop is `dd_twin/scenario/condition_path.m`, the one copy. Its 
 - **partnered**: when the conditioned residual has a belief partner (`dd_twin/belief_partner.m`: the policy-rate gap and the
   exchange-rate gap), the partner receives the same innovation inside the loop. This is how the certified IRF arms fire, and a
   partnered one-quarter +100 bp path reproduces the eps_i arm exactly (DH2a control C-EQ).
-- **naive**: the live residual only; the sensitivity. Measured on the record (`research/dd_form_deployment_hardening_2026-09-28/evidence/dh2/belief_conventions.txt`):
+- **naive**: the live residual only; the sensitivity. Measured on the record (`research/model_build/programmes/dd_form_deployment_hardening_2026-09-28/evidence/dh2/belief_conventions.txt`):
   a +100 bp policy path held four quarters gives a GDP trough of −0.62 % partnered against −0.38 % naive, and naive leaves the
   exchange rate almost unmoved because the UIP leg reads the belief state. On the exchange-rate path the two differ by < 0.01.
 - Drivers without a partner (government spending, commodity prices, world demand, …) leave the insulated belief VAR to its own laws
@@ -71,7 +71,7 @@ BL1b's pattern). So the first quarters no longer carry the host's 0.5/q correcti
 
 - **Switch:** `TWIN_REBASE_NTGT_DECAY` — unset = ρ 0.9 (the default); `0` = off (the pre-IR6.2 behaviour, a sensitivity); any value in
   (0, 1] = that ρ. `0.0` is NOT a switch: it reaches the (0, 1] assert and errors.
-- **Measured** (`research/irf_issues_workflow_2026-10-01/evidence/ir6`, `ir62`):
+- **Measured** (`research/model_build/programmes/irf_issues_workflow_2026-10-01/evidence/ir6`, `ir62`):
   - on the evaluation's T0 history, unemployment RMSE at h1–h4 roughly halves (reporting only, never a landing criterion);
   - IRFs move by ≤ 1.4 % of a cell;
   - at the 2026Q2 launch the u-gap path is +0.13 / +0.55 / +1.27 pp at Q1 / Q4 / Q8, against +0.26 / +0.86 / +1.19 with the add-factor off.

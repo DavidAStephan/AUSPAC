@@ -1,4 +1,4 @@
-% p4b3_pv_u_gap_probe -- STAGE_SPEC_4A_B3_PV_U_GAP.md (research/ecb_ladder_2026-09-02/)
+% p4b3_pv_u_gap_probe -- STAGE_SPEC_4A_B3_PV_U_GAP.md (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/)
 % Sec0b PROBE P4B3, Sec3 "Probe P4B3" controls PC0-PC6, Sec4, Sec5 item 1. Read-only: MEASURES
 % on the SHIPPED model (mod_sha1 6d584195df63, no edit) the 13-omitted-term contribution to
 % production's pv_u_gap literal against the ONE term the twin already carries
@@ -90,7 +90,7 @@ try
         'p4b3: canonical solver triple not asserted after twin compile/baseline');
 
     S = shock_defs('equivalence');
-    IX = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+    IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
     EL = readtable(fullfile(root, 'parity', 'equivalence_legs.csv'), 'TextType', 'string');
 
     % ---- the 14 coefficients, PARSED at run time from archive/au_pac.mod:2691 (wages.m:33-38's

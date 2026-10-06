@@ -2,7 +2,7 @@
 > **FRED-sourced E-SAT** layer (19 cols). It does **NOT** cover the production ABS/RBA estimation pipeline. The current,
 > authoritative dictionary for every production data series (name · mnemonic/series-ID · type · source · status) is
 > **[`data/DATA_DICTIONARY.md`](../data/DATA_DICTIONARY.md)** (built by the 2026-06-22 deep data audit,
-> `research/DATA_AUDIT_2026-06-22.md`). Several series below are stale (FRED ends 2023Q3) — see the audit's GDP-F3/F4 findings.
+> `research/audits_reviews/DATA_AUDIT_2026-06-22.md`). Several series below are stale (FRED ends 2023Q3) — see the audit's GDP-F3/F4 findings.
 
 # AU-PAC Model Data Dictionary (LEGACY E-SAT/FRED layer)
 

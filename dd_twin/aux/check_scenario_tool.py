@@ -3,7 +3,7 @@
 (row DH6.1, register §1.-675; rulings R132, R136).
 
   S1  ONE LOOP: dd_twin/scenario/condition_path.m is the only file under dd_twin/ that defines `function ... condition_path`, and the two
-      earlier conditioning scripts (research/dd_form_production_workflow_2026-09-25/tools/fc1_forecast_mode.m and
+      earlier conditioning scripts (research/model_build/programmes/dd_form_production_workflow_2026-09-25/tools/fc1_forecast_mode.m and
       dd_twin/probes/forecast_mode_smoke.m) CALL it rather than carrying their own inversion loop. A second copy of the loop is how a
       convention (the belief partner) drifts between the tool and the evidence.
   S2  DISCLOSURES: dd_twin/scenario/DISCLOSURES.txt exists, is non-empty, and every line cites a register entry `§1.-N` that exists in
@@ -47,7 +47,7 @@ callers = sorted(str(p.relative_to(R)) for p in T.rglob('*.m') if '/+' not in st
                  and re.search(r'(?m)^[^%\n]*\bcondition_path_fwd\(', p.read_text(errors='replace')))
 if callers != ['dd_twin/scenario/optcontrol_run.m', 'dd_twin/scenario/scenario_run_fwd.m']:
     f.append(f'S5 condition_path_fwd is called from {callers} (expected scenario_run_fwd.m and optcontrol_run.m)')
-for rel in ('research/dd_form_production_workflow_2026-09-25/tools/fc1_forecast_mode.m', 'dd_twin/probes/forecast_mode_smoke.m'):
+for rel in ('research/model_build/programmes/dd_form_production_workflow_2026-09-25/tools/fc1_forecast_mode.m', 'dd_twin/probes/forecast_mode_smoke.m'):
     t = (R/rel).read_text(errors='replace') if (R/rel).exists() else ''
     if 'condition_path(' not in t: f.append(f'S1 {rel} does not call condition_path (a second conditioning loop)')
 # S2

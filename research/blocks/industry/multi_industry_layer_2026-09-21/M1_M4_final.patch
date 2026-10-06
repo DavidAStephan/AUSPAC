@@ -1,0 +1,515 @@
+diff --git a/dd_twin/aux/coverage_map_pin.txt b/dd_twin/aux/coverage_map_pin.txt
+index 9cfc3973..418a2d1a 100644
+--- a/dd_twin/aux/coverage_map_pin.txt
++++ b/dd_twin/aux/coverage_map_pin.txt
+@@ -111,7 +111,7 @@ hd_gap | AU_HD_GAP | PORT | housing-demand gap
+ 
+ # ---- employment --------------------------------------------------------------------------------
+ ln_n_level_nm | AU_N | PORT | PAC host
+-n_hat | AU_N_TARGET | SUBST | ⛔ A DIFFERENT DRIVING OBJECT: production reads NON-MINING demand (yhat_nm_dem/w_qn_nm), the real wage and dln_pop_bar*a_n_pop; the twin reads the AGGREGATE output gap and AU_NSTAR_L only (§1.-168(3)/(4), ten mechanical scans)
++n_hat | AU_N_TARGET | SUBST | ⭐ UPDATED 2026-09-21 (dd-form ROWS N1.12/N1.13, registers §1.-492/-493): the sentence below is [superseded] -- since N1.13 the twin's R0/HY target reads the LEVEL output gap AU_Y_GAP(-1) at production's a_n_y through au_nlive*au_n_mkt_w (ECB-MC's labour-demand condition has a unit output elasticity too); the real-wage leg exists behind DD_TWIN_NLEG=ygap_rw (N1.14) and is NOT the default (§1.-502); MCE carries both legs, referenced. STILL SUBST: the driving object is the economy-wide gap, not production's non-mining demand accumulator -- deliberately (the accumulator is a fixed-weight integrator that drifts and parked HY investment at 0.93). || ⛔ A DIFFERENT DRIVING OBJECT: production reads NON-MINING demand (yhat_nm_dem/w_qn_nm), the real wage and dln_pop_bar*a_n_pop; the twin reads the AGGREGATE output gap and AU_NSTAR_L only (§1.-168(3)/(4), ten mechanical scans)
+ pac_expectation_pac_n_nm | pe_n_o+pe_n_hat | PARTIAL | ⭑ M3 STAGE A (§1.-176): the loose AU_Y_GAP leg is replaced by ONE component carrying production's whole var_n + var_dln_pop_bar, on the SHARED BELIEF CORE. Check B REPRODUCED 14.92 -> 99.99 %, sign 1/1 -> 8/8, MISSING 7 -> 0, every scored state at ratio 1.00. NOT `PORT`: the comparator is DORMANT (kappa_pac_n, au_pac.mod:2250) and AU_Y_GAP still substitutes for yhat_nm
+ # [superseded] M6 STAGE 3, GATE G4 — this row is REPLACED by the `u_gap | AU_U_GAP | PORT` line in the
+ # M6 STAGE 3 section below, and it is COMMENTED OUT rather than deleted so the change of verdict is
+@@ -156,7 +156,7 @@ p_food_star_level | AU_P_FOOD_STAR_L | SUBST | au_pac.mod:3290 = pQ_level_nm + o
+ pi_au_food | AU_PI_AU_FOOD | PORT | au_pac.mod:3296, the FOOD CPI component's inflation rate, at rho_food 0.3667, b_ECM_food 0.0695, PORTED and asserted to 1e-12. ⭐ BUILT 2026-09-02. PORT on the same rule as pi_au_energy: every production term present, the SUBST star read INDIRECTLY, and the delta_food_pcom leg omitted as a STRUCTURAL ZERO (it too SHIPS 0; EF-C6 asserts it). Seeded at AU_PIBAR for the same algebraic reason.
+ p_food_level | AU_P_FOOD_L | PORT | au_pac.mod:3293 = p_food_level(-1) + (pi_au_food - pibar_au) + pi_ss_au, the FOOD component's LEVEL. ⭐ BUILT 2026-09-02. The same family, the same PORT precedent, the same ECM-ZERO-AT-LAUNCH seed (EF-C4 measures 0.000e+00), and the same Check H fix as AU_P_EN_L — its first version breached by exactly au_piss_au for the same flat-fill reason.
+ # ---- STAGE 3a (2026-09-02): the pi_au AGGREGATE, three equations. Register §1.-274.
+-pi_c | AU_PI_C | PARTIAL | au_pac.mod:3063, consumer-price (CORE) inflation. ⭐ EXTRACTED 2026-09-02 (STAGE 3a) into its own variable; the law itself has been in this block since PQ1 as AU_CPI's right-hand side, and every coefficient (au_pc_rho, au_pc_omega, au_pc_w_nm, au_pc_w_nmk, au_pc_gst) was already PORTED and asserted to 1e-12. ⛔ PARTIAL, NOT PORT, ON TWO NAMED GROUNDS AND NEITHER IS NEW. (1) THE b_ECM_pc CPI-LEVEL LEG IS ABSENT: b_ECM_pc = 0.03 is NOT zero, so this is a real debt (§6.1's INVERSE class). §1.-268 BUILT it, with p_C_star_level and p_C_level, MEASURED it and REVERTED on kill clause 3 — so its absence here is a recorded outcome, not an oversight, and re-litigating it is out of this stage's scope. (2) It reads AU_P_QNM_L's substitute DIRECTLY through 100*diff(log(AU_PQ_NM)) — the §1.-245(7) PERMANENT ruling, read directly, which demotes under this file's rule (:102). ⭐⭐ WHAT THE EXTRACTION REPAIRS, AND IT IS A SECOND OBJECT MISMATCH NOBODY HAD NAMED: AU_CPI writes its AR term as au_pc_rho*diff(log(AU_PQ(-1))) — LAGGED HEADLINE — where production's pi_c writes rho_pc*pi_c(-1), LAGGED CORE. AU_PI_C uses AU_PI_C(-1). The repair changes NO leg at STAGE 3a because nothing reads AU_PI_C; it lands with STAGE 3b's repoint, whose attribution therefore covers BOTH the aggregate and the AR object. ⭑ UNITS: AU_PI_C is PERCENT (production's class), which is why AU_CPI's three /100 bridges become ONE visible 100* on diff(log(AU_PQ_NM)).
++pi_c | AU_PI_C | PARTIAL | ⭐ UPDATED 2026-09-21 (dd-form ROW N3.3, register §1.-494): ground (1) below is [superseded] -- THE b_ECM_pc CPI-LEVEL LEG IS NOW PRESENT, launch-normalised (au_pc_lvl0), on the composite AU_P_M_L this equation's own rate law reads; history carries the leg in res_AU_PI_C so no series moved. The row STAYS PARTIAL on ground (2) and on that import-object difference (production's star level reads p_M_ne_level). §1.-268's revert was a production-parity verdict and stands as measured. || au_pac.mod:3063, consumer-price (CORE) inflation. ⭐ EXTRACTED 2026-09-02 (STAGE 3a) into its own variable; the law itself has been in this block since PQ1 as AU_CPI's right-hand side, and every coefficient (au_pc_rho, au_pc_omega, au_pc_w_nm, au_pc_w_nmk, au_pc_gst) was already PORTED and asserted to 1e-12. ⛔ PARTIAL, NOT PORT, ON TWO NAMED GROUNDS AND NEITHER IS NEW. (1) THE b_ECM_pc CPI-LEVEL LEG IS ABSENT: b_ECM_pc = 0.03 is NOT zero, so this is a real debt (§6.1's INVERSE class). §1.-268 BUILT it, with p_C_star_level and p_C_level, MEASURED it and REVERTED on kill clause 3 — so its absence here is a recorded outcome, not an oversight, and re-litigating it is out of this stage's scope. (2) It reads AU_P_QNM_L's substitute DIRECTLY through 100*diff(log(AU_PQ_NM)) — the §1.-245(7) PERMANENT ruling, read directly, which demotes under this file's rule (:102). ⭐⭐ WHAT THE EXTRACTION REPAIRS, AND IT IS A SECOND OBJECT MISMATCH NOBODY HAD NAMED: AU_CPI writes its AR term as au_pc_rho*diff(log(AU_PQ(-1))) — LAGGED HEADLINE — where production's pi_c writes rho_pc*pi_c(-1), LAGGED CORE. AU_PI_C uses AU_PI_C(-1). The repair changes NO leg at STAGE 3a because nothing reads AU_PI_C; it lands with STAGE 3b's repoint, whose attribution therefore covers BOTH the aggregate and the AR object. ⭑ UNITS: AU_PI_C is PERCENT (production's class), which is why AU_CPI's three /100 bridges become ONE visible 100* on diff(log(AU_PQ_NM)).
+ pi_au_core | AU_PI_AU_CORE | PORT | au_pac.mod:3314 = pi_c + eps_pi, the CORE component of the CPI aggregate. ⭐ BUILT 2026-09-02 (STAGE 3a). A PURE IDENTITY with NO coefficient, carrying production's own eps_pi as res_AU_PI_AU_CORE with a history identically ZERO (the res_AU_PI_IB idiom; CONTROL AG-C5 asserts it). PORT on the pcm_aud_level rule (:102): the equation's own form is production's exactly, and its read of the PARTIAL AU_PI_C is INDIRECT with respect to the ruled substitute — AU_PI_C's SUBST content is AU_P_QNM_L, which THIS equation does not read. ⭑ §1.-272 measured that pi_au_core IS pi_c numerically in production (both -0.0610 at Q1 on eps_tot_perm), which is exactly what this identity encodes.
+ pi_au | AU_PI_AU | PORT | au_pac.mod:2293, the CPI as a structural aggregate of food / energy / rent / core. ⭐ BUILT 2026-09-02 (STAGE 3a), at au_cpi_w_food = 0.17, au_cpi_w_en = 0.07, au_cpi_w_rent = 0.065 PORTED via pprod, with the CORE weight DERIVED as (1 - the three) = 0.695 exactly as production writes it. RESIDUAL-FREE, as production's is. ⭐⭐⭐ THIS IS THE OBJECT THE PARITY BATTERY HAS BEEN SCORING AGAINST ALL ALONG: make_shock_csvs.m:22 defines cpi_inflation_qtr_pp as pi_au, and §1.-272 decomposed it on a PRODUCTION run (residual ~1e-17) to find its ENTIRE +0.1965 Q1 spike on eps_tot_perm is FOOD (+0.1055) and ENERGY (+0.1335) against CORE at -0.0424. The twin had none of that structure; it had a CORE-shaped CPI and was being compared to a HEADLINE. PORT: every term is production's, all four weights are production's, and it reads NO substitute directly — its four inputs are the two STAGE 2 component rates (PORT), AU_PIBAR, and AU_PI_Q_DW (PORT). ⭐ CONTROL AG-C4 asserts the four weights sum to EXACTLY 1, which is what gives the aggregate a steady state. ⛔ INERT AT THIS STAGE: nothing reads AU_PI_AU until STAGE 3b repoints AU_CPI, and CONTROL AG-C9 ASSERTS that AU_CPI is still unrepointed — which is what makes `0 legs moved` a prediction rather than a hope (§7.1).
+ pac_expectation_pac_pQ_nm | pe_pq_o+pe_pq_hat | SUBST | 2 twin terms for 1 production equation (was 6: pe_pq_piw/igap/ygap/pigap/ugap RETIRED at M2 step pQ_nm, 2026-08-26, when production's var_piQ_hat was ported as ONE ll component -- its target PARTIALLY ADJUSTS toward a combination of those states at rho_pQ_aux rather than decomposing along them). ⭑ THIS IS THE STRONGEST BELIEF-LAYER RESULT IN THE TWIN SO FAR AND IT IS STILL NOT `PORT`: Check B measures REPRODUCED 99.97 % (was 73.5 % when this note was written, and 2.2 % before that), sign 16/16, with EVERY production state present. ⛔ IT REMAINS `SUBST`, AND THAT VERDICT IS UNCHANGED -- BUT ITS GROUND HAS NARROWED FROM THREE REASONS TO ONE, WHICH IS RECORDED RATHER THAN QUIETLY ABSORBED. (1) STANDS, and it is now the ONLY thing between this row and PORT: the twin's AU_PQ IS au_cpi (build_dbase.m:186), NOT production's non-mining VA deflator -- a DIFFERENT OBJECT, and Check B is structurally blind to that. It is the §1.-193 spine class. (2) IS DISCHARGED at M6 STAGE 7 STEP D (2026-08-29): the '10 production states still absent, worth 27.1 % of |h|, of which tau_GST_gap (4.84 %) is a DATA blocker with no milestone' is now ZERO absent -- and the tau_GST clause was doubly wrong, because the blocker was never DATA. (3) IS DISCHARGED at M5 STEP E: AU_PQ_HAT reads AU_YHAT_NM, not AU_Y_GAP, so the 1.58x substitution is gone. ⚠ TWO OF THE THREE WERE ALREADY FALSE OR ABOUT TO BE WHEN LAST READ, which is this file's own staleness hazard in miniature -- a SUBST verdict that survives on reasons nobody re-checks. §1.-171(3): an equation being PRESENT and production being REPRODUCED are different claims.
+@@ -322,7 +322,7 @@ ln_ib_m_cyc | AU_IB_M | DDFORM | au_pac.mod:2403 = ln_ib_m_cyc(-1) + dln_ib_m, t
+ # ⇒ SUBST, on the `ln_QN | AU_YSTAR_L` precedent three rows above. ⛔ NOT coverage.
+ 
+ u_gap | AU_U_GAP | PORT | au_pac.mod:2684 = -ln_n_level + phi_lfp*lfp_gap, the labour-market accounting IDENTITY. ⭐ GATE G4: this RETIRES the twin's reduced-form Okun (blocks/supply.mod, au_u_rho/au_okun, dyn_ols-ESTIMATED), which had NO production counterpart at all — not a different calibration, no equation. phi_lfp = 0.5 PORTED and asserted to 1e-12. ⛔ ONE VISIBLE 100x: AU_N_LEVEL and AU_LFP_GAP are FRACTION, AU_U_GAP is PERCENT and must stay so — thirty-two belief loadings were minted against that convention (check_belief_fidelity.py BRIDGE_CONST `u_gap: x100`). ⚠ The identity is reproduced TERM FOR TERM; one of its two inputs is a SUBST object, and the next row is what keeps that visible.
+-ln_n_level | AU_N_LEVEL | SUBST | au_pac.mod:2196 DETERMINES the employment gap as a FOUR-SECTOR VA-weighted composite (ln_n_level_nm, ln_N_nmk, ln_N_m, ln_N_ag); three of the four are gate-G12 STAGE 8 quasi-industries. The twin's AU_N_LEVEL = log(AU_N) - AU_NSTAR_L is production's OWN algebra from au_pac.mod:2608 applied to a SINGLE aggregate employment host. Counterpart present, object different ⇒ SUBST, NOT coverage. ⚠ AU_N and AU_N_LEVEL are different twin equations, so this does not disturb the ln_N DDFORM row above.
++ln_n_level | AU_N_LEVEL_AGG | PARTIAL | au_pac.mod:2196, the FOUR-SECTOR employment gap. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M4: au_share_n_mkt*AU_N_LEVEL + the three leaves at production's own weights (READ; they sum to 1), read by AU_U_GAP through the visible switch au_nsec (default 1). ⛔ PARTIAL, leg named: production's market term is a separate PAC CLONE (ln_n_level_nm); the twin's is its ONE employment host's gap, which was estimated as the aggregate. [superseded] SUBST 'a different driving object'.
+ lfp_gap | AU_LFP_GAP | PORT | au_pac.mod:2731 = rho_lfp*lag + alpha_lfp_u*u_gap(-1) + eps_lfp, the discouraged-worker feedback. Both constants PORTED (0.85, -0.15) and asserted. ⭑ Its HISTORY is not new data: build_dbase.m has been running detrend_cyc on log(participation_rate_sa) since §1.-76 and keeping only the trend — the gap is the residual of that same decomposition, measured sd 0.00747 and trendless to +0.000003/q. ⚠ VISIBLE /100 on AU_U_GAP(-1): production reads u_gap in FRACTION.
+ h_gap | AU_H_GAP | PORT | au_pac.mod:2736 = rho_h*lag + alpha_h_y*yhat_au(-1) - lambda_h*(lag - h_star_gap(-1)) + eps_h, labour hoarding error-correcting to trend hours. rho_h/alpha_h_y/lambda_h PORTED. ⚠ IT READS yhat_au — the AGGREGATE gap, AU_Y_GAP — and NOT the object M5 STEP E repointed the employment and consumption targets to. ⭑ h_gap is read by ZERO production equations, so a twin AU_H_GAP that nothing reads REPRODUCES production's own inertness rather than manufacturing a weightless channel.
+ h_star_gap | AU_H_STAR_GAP | PORT | au_pac.mod:3447 = rho_hstar*lag + eps_hstar, the trend-hours target AU_H_GAP corrects to. rho_hstar = 0.9 PORTED. A pure shock process with SS = 0 and no data behind it, so ZERO on history and the EC leg collapses to -lambda_h*lag — which is what production's does too. Written out and carried rather than folded away: a channel only a shock can open must still be visible.
+@@ -453,7 +453,7 @@ s_H_gap | AU_S_H_GAP | PARTIAL | au_pac.mod:3399, the household saving gap. IDEN
+ yh_inc_agg | AU_YH_INC_AGG | PARTIAL | au_pac.mod:3406, aggregate household income with transfers NET of the fiscal component (production's Ricardian netting). IDENTITY. PARTIAL through tr_H_real_gap and tr_H_fisc. ⭐ The denominator of the c_hat re-mint's three composition legs.
+ yh_dis_rep | AU_YH_DIS_REP | PARTIAL | au_pac.mod:3408, the disposable-income reporting bridge -- puts the fiscal transfer component back in. REPORTING-ONLY on both sides (adjudicated, not assumed: nothing reads it in production or the twin). IDENTITY. PARTIAL through its inputs.
+ fwstock_gap | AU_FWSTOCK_GAP | PARTIAL | au_pac.mod:3388, net financial wealth as a STOCK-FLOW ACCUMULATION (production's XM-P4, replacing a free AR). (1-theta_fw) is the accumulation carry and s_fw the structural flow-to-stock rate; alpha_fw_y/alpha_fw_i are production's own DISCLOSED revaluation proxies -- it has no equity-price object either, so the twin inherits the gap rather than inventing one. PARTIAL through s_H_gap.
+-wealth_gap | AU_WEALTH_GAP | PARTIAL | au_pac.mod:3392, the composite wealth gap -- the deepest row of the chain (wave 4). rho_w, kappa_ph, kappa_ihq, kappa_debt, kappa_fw PORTED. ⛔⛔ IT IS A STAGE-7 ROW, NOT STAGE 6, AND THAT IS A CORRECTION TO THE STANDING WORKFLOW: M6_STAGES_6_TO_8.md §3.3 files it under STAGE 6 with nfa_gdp as its blocker, but kappa_nfa = 0 EXACTLY and is a CLOSED register item, so the nfa_gdp leg is worth nothing and the row was never STAGE 6's. That is the third instance in two sessions of reading the blocker column (equation TEXT) without reading the coefficient VALUE. ⛔ TWO reasons for PARTIAL, both named: (1) the zero-weighted nfa_gdp leg is DROPPED rather than written out, because nfa_gdp does NOT exist in the twin -- §6 trap 11's condition fails, exactly as for i_lh's i_10y; (2) ⭐ A DISCLOSED FIDELITY LIMIT MEASURED BY CONTROL C3: production's ln_ih_level is a STATIONARY PAC level, while the twin's counterpart 100*(log(AU_IH) - AU_IH_O) is only 1.7x tighter than the raw log level and still carries ~2.3 sd of drift, because AU_IH_O is an ESTIMATED dd-target where production's ih_hat is a stationary PAC target. ⇒ the housing-QUANTITY leg carries MORE low-frequency content in the twin than in production. Stated here rather than left to be rediscovered.
++wealth_gap | AU_WEALTH_GAP | PARTIAL | ⭐ UPDATED 2026-09-21: the statement below that 'nfa_gdp does NOT exist in the twin' is [superseded] -- AU_NFA_GDP exists since dd-form ROW N2.1 (§1.-472). The dropped leg is still worth nothing (kappa_nfa = 0, a CLOSED item), so the verdict is unchanged. || au_pac.mod:3392, the composite wealth gap -- the deepest row of the chain (wave 4). rho_w, kappa_ph, kappa_ihq, kappa_debt, kappa_fw PORTED. ⛔⛔ IT IS A STAGE-7 ROW, NOT STAGE 6, AND THAT IS A CORRECTION TO THE STANDING WORKFLOW: M6_STAGES_6_TO_8.md §3.3 files it under STAGE 6 with nfa_gdp as its blocker, but kappa_nfa = 0 EXACTLY and is a CLOSED register item, so the nfa_gdp leg is worth nothing and the row was never STAGE 6's. That is the third instance in two sessions of reading the blocker column (equation TEXT) without reading the coefficient VALUE. ⛔ TWO reasons for PARTIAL, both named: (1) the zero-weighted nfa_gdp leg is DROPPED rather than written out, because nfa_gdp does NOT exist in the twin -- §6 trap 11's condition fails, exactly as for i_lh's i_10y; (2) ⭐ A DISCLOSED FIDELITY LIMIT MEASURED BY CONTROL C3: production's ln_ih_level is a STATIONARY PAC level, while the twin's counterpart 100*(log(AU_IH) - AU_IH_O) is only 1.7x tighter than the raw log level and still carries ~2.3 sd of drift, because AU_IH_O is an ESTIMATED dd-target where production's ih_hat is a stationary PAC target. ⇒ the housing-QUANTITY leg carries MORE low-frequency content in the twin than in production. Stated here rather than left to be rediscovered.
+ to_gap | AU_TO_GAP | PARTIAL | au_pac.mod:3354, the housing turnover gap. rho_to, a_to_ph, a_to_stamp, a_to_r PORTED. ⭑ a_to_stamp = 1.50 is a CLOSED register item -- ported, not re-litigated. ⛔ The /100 on the rate leg is PRODUCTION'S OWN. PARTIAL through dln_ph, whose PARTIAL is about its HISTORY (a declared de-trending normalisation), not its equation.
+ d2y_gap | AU_D2Y_GAP | PARTIAL | au_pac.mod:3357, the household debt-to-income gap. rho_d2y and a_d2y_to PORTED. PARTIAL through to_gap.
+ DSR_gap | AU_DSR_GAP | PORT | au_pac.mod:3362, the debt-service-ratio gap. rho_DSR, d2y_ss, kappa_dsr_d2y PORTED. Its (i_lh - (i_ss + (1-omega_lh)*tp_ss + spread_lh)) bracket is i_lh MINUS ITS OWN STEADY STATE, and au_lh_anchor is that SS -- DERIVED in fiscal.m from production's expression (au_pac.mod:3614), never typed, and recomputed rather than cross-imported from dwelling.m so the two cannot silently diverge. ⭐ PORT DESPITE READING A `PARTIAL` OBJECT: omega_lh = 1 EXACTLY, so AU_I_LH's dropped i_10y leg is worth zero and AU_I_LH IS production's i_lh numerically. See the header rule above.
+@@ -727,43 +727,43 @@ ln_GN | AU_GN_L | PORT | au_pac.mod:2921 = ln_G + p_Qg_level/100, nominal govern
+ # a row at SUBST or PARTIAL; an INDIRECT one does not demote. Judged by DEFECTS CLOSED, never by
+ # the count (SYNTHESIS §7.3 row 2.6): this block closes none and says so per row.
+ pcost_nm_rel |  | ABSENT | DEFERRED: au_pac.mod:2217, the external relative-cost index beta_cost_imp*(import-price composite - pQ_level_nm_cyc) + beta_cost_qm*(pcm_aud_level - pQ_level_nm_cyc). READ BY NOTHING in production (au_pac.mod: its only occurrences are the declaration, the equation and the stoch_simul list), so it is reporting-only in effect. Both brackets read pQ_level_nm_cyc DIRECTLY, the §1.-245(7) PERMANENT substitute, so a build could reach SUBST at most (this file:102's rule). The twin already carries the mining bracket as AU_RER_PQ_GAP (row 2.1's theta_rer fold) and the import-price composite as AU_P_M_NE_L/AU_P_M_E_L; a two-line AU_PCOST_NM_REL is constructible but buys no coverage and closes no defect.
+-def_p_C_star_level |  | ABSENT | DEFERRED: au_pac.mod:2306 p_C_star_level = (1-omega_pc)*pQ_level_nm + omega_pc*p_M_ne_level, the consumer-price LEVEL target read only by pi_c's b_ECM_pc leg. §1.-268 BUILT it with p_C_level, MEASURED the ECM leg and REVERTED on kill clause 3 (three faithful price-block ports each made eps_tot_perm/cpi worse); the pi_c row (PARTIAL) names that leg as its recorded remainder. A rebuild reaches SUBST at most (67.8 % of the object is the §1.-245(7) substitute, the def_p_IB_star_level precedent) and is the pi_c row's question, not this one's.
++def_p_C_star_level | AU_PI_C | DDFORM | au_pac.mod:2306 p_C_star_level = (1-omega_pc)*pQ_level_nm + omega_pc*p_M_ne_level. ⭐ BUILT by dd-form ROW N3.3 (2026-09-21, register §1.-494), FOLDED INLINE into AU_PI_C's b_ECM_pc leg -- no separate twin variable, hence DDFORM. ⚠ Two disclosed differences: the import object is the COMPOSITE AU_P_M_L (the one AU_PI_C's own rate law reads; production's p_M_ne_level would re-open §1.-268's object mismatch), and the gap is normalised at LAUNCH (au_pc_lvl0). §1.-268's revert was a production-parity verdict and stands as measured.
+ piQ | AU_PQ_NM | SUBST | au_pac.mod:2340-2345, the GDP-deflator inflation as a five-sector nominal-share-weighted composite of sector price-level changes. The twin's counterpart is 100*diff(log(AU_PQ_NM)), the ABS 5206 DFD IPD -- the RULED substitute R2 prints beside the NULL gdp_deflator leg at every battery (§1.-275(1c)). Direct reads of pQ_level and pQ_level_nm (both SUBST, the §1.-245(7) spine) and of the five share_Q*_nom rows the twin does not carry. Counterpart present, object different => SUBST.
+ piQ_dom | AU_PQ_NM | SUBST | au_pac.mod:2350, ex-mining VA-deflator inflation, ((pQ_level growth - pi_ss_au) - w_pq_m*p_Qm_level growth)/(1 - w_pq_m) + pi_ss_au. Direct read of pQ_level (SUBST). Its twin stand-in is 100*diff(log(AU_PQ_NM)), the DFD deflator, which is ALREADY the adjudicated substitution at BOTH of its production readers: rw_gap (this file's rw_gap row: 'piQ_dom by AU_PQ_NM') and pi_au_trim (below). Same object as the piQ row's substitute, ex-mining by the DFD deflator's own construction; the wedge (production's four-sector ex-mining VA price vs the twin's non-mining expenditure deflator) is the §1.-245(7) one.
+ dln_y_star_m | AU_QNM_CYC | PARTIAL | au_pac.mod:2415-2419, mining potential GROWTH: kappa_qk_m*(sixteen time-to-build weighted dln_k_m lags) + (1-kappa_qk_m)*(dln_pop_bar + dln_lambdaN + dln_emprate + dln_lfp_star + dln_h_star) - dep_m. The twin FUSES :2419 and :2464 into ONE accumulator, AU_QNM_CYC (mining.mod), whose increment is the kappa_qk_m capital leg with all fourteen weights EXACT -- the dln_Q_nm_dem/ln_Q_nm_dem arrangement, and the ln_QN_m_cyc row above is already PARTIAL against the same equation. MISSING, named: the (1-kappa_qk_m) = 0.49 labour-supply leg (its inputs dln_lambdaN/dln_emprate are SUBST and the ln_QN_m_cyc row records the omission). dep_m = 0 in production (model_facts), a structural zero not carried.
+ dln_k_nm | AU_KB_NM | SUBST | au_pac.mod:2423 dln_k_nm = (dln_k - w_ib_m*dln_k_m)/(1 - w_ib_m): non-mining capital GROWTH as the RESIDUAL of the log-linearised aggregate BGP loading dln_k = (1-delta-g)*dln_k(-1) + (delta+g)*(dln_ib - g_ib) (:2366). The twin accumulates the STOCK exactly, AU_KB_NM = (1-delta_k)*AU_KB_NM(-1) + AU_IB_NM (supply.mod:510), and diff(log(AU_KB_NM)) is its growth. SUBST, NOT DDFORM, on a MEASUREMENT this file already holds: the dln_k row ported the linearised recursion beside the twin's exact stock and found them NOT the same series (corr 0.69, mean abs diff 0.47 %/q, means differing in sign). ⭐ THE FORM DIFFERENCE IS THE T15 OBJECT (§1.-299(4), §1.-77(4)): production's target moves with alpha_nm*k_t under the BGP loading; the twin's investment flow has no I/K closure -- the principal's closure question, not a port. supply.m CONTROL L2-C1 still holds AU_DLN_KAGG unwired for exactly this reason (the T9 tranche-2 refusal above): two disagreeing capital objects must not both go live.
+ dln_y_star_nm | AU_QN_NM_L | SUBST | au_pac.mod:2425, non-mining potential GROWTH as a Cobb-Douglas-loaded law: g_qnm + alpha_nm*dln_k_nm + (1-alpha_nm)*(labour-supply trend) + kappa_xq*(export-capacity term). The twin's non-mining potential is the CES LEVEL AU_QN_NM_L (supply.mod:558, PARTIAL for ln_QN_nm), so its growth is diff(AU_QN_NM_L) -- a different construction of the same quantity (CES level vs CD growth), reading dln_k_nm (SUBST above), dln_lambdaN and dln_emprate (both SUBST) DIRECTLY. Production carries BOTH :2482's CES level and this growth law and accumulates the latter into ln_QN_nm_cyc; the twin carries only the level. The alpha_nm*dln_k_nm deepening term is T15's object (the dln_k_nm row).
+ dln_y_star_dw |  | ABSENT | DEFERRED: au_pac.mod:2437 dwelling potential growth = g_y + dln_y_star_dw_rep + (1-kappa_qh)*(labour-supply trend). The twin carries the first term (AU_DLN_YSTAR_DW_REP, PORT) and the labour trend only as the SUBST level AU_ELS_L (diff of a substituted level, the dln_lambdaN precedent), so a build reaches SUBST at most. Its only reader dln_y_star is SUBST (the five-way potential the twin does not carry). Closes nothing.
+-ln_Q_m |  | ABSENT | DEFERRED: au_pac.mod:2440 ln_Q_m = ln_QN_m + q_m_gap, realised mining VA level. Needs ln_QN_m (SUBST below: the REFUSED ln_Leff_cyc is a direct read) and AU_QM_GAP (PARTIAL), so a build is SUBST at most; constructible as AU_QNM_CYC + AU_QM_TREND + AU_QM_GAP. Readers: ln_Q (SUBST), share_Qm_nom (ABSENT), dln_Q_m -> ln_N_m (sector employment, DESIGN) and dln_x_res (reporting). Closes nothing.
+-dln_Q_m |  | ABSENT | DEFERRED: au_pac.mod:2442, the first difference of ln_Q_m (ABSENT above). Inherits.
+-ln_N_m |  | ABSENT | DESIGN: au_pac.mod:2446, the mining Leontief employment leaf (n_q_m = 0.2414, a3_nem = 0.1762) feeding production's FOUR-sector ln_n_level (:2196). The twin has ONE employment host, AU_N, and this file adjudicates ln_n_level SUBST on exactly that ground; a sector employment leaf would be a second employment object beside the aggregate host, the §1.-254(3) class, and it reads dln_lambdaN/dln_emprate (SUBST) directly. The same ground holds ln_N_nmk and ln_N_ag (the dln_Q_nmk row already HELD ln_N_nmk BACK by name).
++ln_Q_m | AU_Q_M | DDFORM | au_pac.mod:2440 ln_Q_m = ln_QN_m + q_m_gap. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. A LEVEL identity: exp(capital leg of capacity + its trend + the (1-kappa_qk_m) effective-labour leg + the mining gap + a data add-factor carrying ABS 5206 T6). DDFORM, not PORT: the level is $bn chain volume, not a de-drifted log, and the labour leg reads AU_ELS_L for the refused ln_Leff_cyc.
++dln_Q_m | AU_Q_M | DDFORM | au_pac.mod:2442, the first difference of ln_Q_m. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. The dd-form model carries the LEVEL (AU_Q_M); its growth is diff(log()) of it, read directly by AU_NLEAF_M in level form.
++ln_N_m | AU_NLEAF_M | DDFORM | au_pac.mod:2446, the mining Leontief employment leaf. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. In LEVELS: n_q_m*(log(AU_Q_M) - AU_ELS_L) + a3_nem*(log(AU_IB_M) - AU_KM_L), centred on the launch window; production nets the same labour-supply trend growth by growth. Coefficients READ. [superseded] the DESIGN ground 'one employment host': since STAGE M4 the unemployment gap reads the four-sector composite.
+ ln_QN_m | AU_QNM_CYC | SUBST | au_pac.mod:2457-2462, mining capacity LEVEL: kappa_qk_m*(time-to-build weighted ln_K_m lags) + (1-kappa_qk_m)*(ln_pot_trend + ln_Leff_cyc) + a lag-offset constant. The twin's mining capacity level is AU_QNM_CYC (the de-drifted cycle, a named equation, PARTIAL for ln_QN_m_cyc) plus AU_QM_TREND (an EXOGENOUS trend series, no law) -- which is how the export target reads it (exports.mod: au_w_x_res*(AU_QNM_CYC + AU_QM_TREND) where production's ln_x_eq reads ln_QN_m). Direct read of ln_Leff_cyc, REFUSED at §1.-254(3). Counterpart present inside a named equation, object different => SUBST (the dln_emprate precedent).
+ ln_K_nm | AU_KB_NM | SUBST | au_pac.mod:2466 ln_K_nm = ln_K_nm(-1) + dln_k_nm + g_y, the non-mining capital LEVEL accumulated from dln_k_nm (SUBST above). This file's own rule at ln_QN/ln_QN_cyc: a level accumulated from a substituted growth rate is substituted. The twin's AU_KB_NM IS the non-mining capital stock, exactly, on a different form (the T15 object).
+ ln_QN_nm_cyc | AU_QN_NM_L | SUBST | au_pac.mod:2486 ln_QN_nm_cyc = ln_QN_nm_cyc(-1) + (dln_y_star_nm - g_qnm), the DE-DRIFTED non-mining capacity accumulated from dln_y_star_nm (SUBST above). The ln_QN_cyc -> AU_YSTAR_L (SUBST) precedent (STEP L3) applied to the sector: a de-drifted level accumulated from a substituted growth rate is substituted, and it is NOT DDFORM because the quantity (CD-growth accumulation) is not what the CES level AU_QN_NM_L computes. ⭐ Its live reader is ib_hat (:2147), whose twin counterpart AU_IB_NM_O scales on AU_ELS_L instead -- the ln_QN_m_cyc row left this row open on exactly this question, and §1.-299 answered it: the FORM difference is T15's deepening dynamics, a closure question the principal holds (§1.-77(4)). The three ln_q_*_rep reporting readers are ABSENT below.
+-ln_N_nmk |  | ABSENT | DESIGN: au_pac.mod:2501, the non-market Leontief employment leaf (n_q_nmk = 0.2538) feeding ln_n_level at share_n_nmk = 0.31 -- the one IRF-moving row of the nmk chain, which the dln_Q_nmk row HELD BACK by name. The twin has ONE employment host (ln_n_level is SUBST on the four-sector ground); a sector leaf beside it is the §1.-254(3) class, and it reads dln_lambdaN/dln_emprate (SUBST) directly. §1.-186(3) kept Tier C out for rewriting the employment identity; ITEM D later ported the nmk VA chain and left this row, deliberately.
++ln_N_nmk | AU_NLEAF_NMK | DDFORM | au_pac.mod:2501, the non-market Leontief employment leaf. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. n_q_nmk*(log(AU_Q_NMK) - AU_ELS_L), level form. ⚠ production also nets its care-economy trend nmk_trend; the twin's leaf is centred on the launch window instead (disclosed).
+ dln_y_star_ag | AU_ELS_L | SUBST | au_pac.mod:2506 dln_y_star_ag = g_y + (dln_pop_bar + dln_emprate + dln_lfp_star + dln_h_star + dln_lambdaN) + eps_y_ag: farm potential growth IS the effective-labour-supply trend plus a drift and a farm shock. The twin carries that trend as diff(AU_ELS_L) (the dln_x_ag_cap row says so: 'ln_QN_ag growth net of g_y IS the effective-labour-supply trend the twin carries as diff(AU_ELS_L)', read inside AU_X_AG_CAP). AU_ELS_L is SUBST (ln_Leff_cyc REFUSED §1.-254(3)); a first difference of a substituted object is substituted (the dln_lambdaN precedent). eps_y_ag has no twin shock.
+ ln_QN_ag | AU_ELS_L | SUBST | au_pac.mod:2508 ln_QN_ag = ln_QN_ag(-1) + dln_y_star_ag: farm potential LEVEL, i.e. AU_ELS_L plus a deterministic g_y trend plus the accumulated farm shock. A level accumulated from a substituted growth rate is substituted (ln_QN precedent). Readers: ln_Q_ag (ABSENT), ln_QN_recon (ABSENT), dln_x_ag_cap (PORT, already reads diff(AU_ELS_L)).
+-ln_Q_ag |  | ABSENT | DEFERRED: au_pac.mod:2512 ln_Q_ag = ln_QN_ag + yhat_ag_gap, realised farm VA. Constructible as AU_ELS_L + trend + AU_YHAT_AG_GAP but inherits ln_QN_ag's SUBST. Its live readers already read the twin's own farm objects: ln_x_eq's farm-capacity leg is AU_X_AG_USE/AU_X_AG_CAP (rows PORT), ln_Q_nonfarm's gap form is AU_YHAT_NONFARM (PORT); ln_Q is SUBST; share_Qag_nom ABSENT. Closes nothing.
+-dln_Q_ag |  | ABSENT | DEFERRED: au_pac.mod:2514, the first difference of ln_Q_ag (ABSENT). Its only reader ln_N_ag is DESIGN.
+-ln_N_ag |  | ABSENT | DESIGN: au_pac.mod:2516, the farm Leontief employment leaf (n_q_ag = 0.25) feeding the four-sector ln_n_level. One employment host in the twin (the ln_N_m ground); reads dln_lambdaN/dln_emprate (SUBST) directly.
+-ln_QN_dw |  | ABSENT | DEFERRED: au_pac.mod:2520 ln_QN_dw = kappa_qh*ln_K_dw(-1) + (1-kappa_qh)*(ln_pot_trend + ln_Leff_cyc) + kappa_qh*g_y, dwelling-services potential. The twin has AU_KDW_L (PORT, ported UNWIRED with this row named as its later reader) and AU_POT_TREND (PORT); the third input is ln_Leff_cyc, REFUSED at §1.-254(3), so the build reaches SUBST at most with AU_ELS_L in its place. Readers: ln_Q_dw (ABSENT), ln_QN_recon (ABSENT). Constructible in one line; buys no coverage and closes no defect.
+-ln_Q_dw |  | ABSENT | DEFERRED: au_pac.mod:2544 ln_Q_dw = ln_QN_dw + yhat_dw_gap. Needs ln_QN_dw (ABSENT, SUBST at most); AU_YHAT_DW_GAP is PARTIAL. Readers ln_Q (SUBST), share_Qdw_nom (ABSENT).
++ln_Q_ag | AU_Q_AG | DDFORM | au_pac.mod:2512 ln_Q_ag = ln_QN_ag + yhat_ag_gap. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. exp(AU_ELS_L + AU_YHAT_AG_GAP + add-factor).
++dln_Q_ag | AU_Q_AG | DDFORM | au_pac.mod:2514, the first difference of ln_Q_ag. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. The LEVEL is carried; AU_NLEAF_AG reads it in level form.
++ln_N_ag | AU_NLEAF_AG | DDFORM | au_pac.mod:2516, the farm Leontief employment leaf. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. n_q_ag*(log(AU_Q_AG) - AU_ELS_L), level form.
++ln_QN_dw | AU_Q_DW | DDFORM | au_pac.mod:2520 dwelling-services potential. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. FOLDED into AU_Q_DW: kappa_qh*AU_KDW_L(-1) + (1-kappa_qh)*AU_ELS_L is production's law with AU_ELS_L for the refused ln_Leff_cyc; no separate potential variable.
++ln_Q_dw | AU_Q_DW | DDFORM | au_pac.mod:2544 ln_Q_dw = ln_QN_dw + yhat_dw_gap. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. exp(potential + AU_YHAT_DW_GAP + add-factor), $bn chain volume.
+ ln_QN_recon |  | ABSENT | DESIGN: au_pac.mod:2546, the reporting-only closure check that the five-way potential partition re-sums to ln_QN. The twin's potential is the aggregate CES AU_YSTAR_L (dln_y_star and ln_QN both SUBST on the five-way ground) and it has no ln_QN_m/ln_QN_ag/ln_QN_dw levels to re-sum; the check has no object in a two-way split.
+ ln_Q | AU_YER | SUBST | au_pac.mod:2552, GDP(P): the five-way VA composition w_qn_m*ln_Q_m + w_qn_nm*ln_QN_nm + yhat_nm_dem + w_qn_nmk*ln_Q_nmk + w_qn_dw*ln_Q_dw + iv_gap + w_qn_ag*ln_Q_ag, a de-drifted level. The twin's GDP is the raw EXPENDITURE identity AU_YER = C + IB + IH + X - M + G + IG + REST (identities), its ONLY GDP: production-side and expenditure-side GDP coincide by construction and sd_gap is identically zero. The gap yhat_au = ln_Q - ln_QN IS reproduced as AU_Y_GAP = log(AU_YER) - AU_YSTAR_L (that row is PORT, per equation); ln_Q itself is not -- the twin carries no ln_Q_m, ln_Q_dw or ln_Q_ag level. Counterpart present, object different => SUBST. AU_YER carries no PORT row, so NC-A is not touched.
+-share_Qm_nom |  | ABSENT | DESIGN: au_pac.mod:2555, the mining nominal VA share in deviation, 100*w_qn_m*(ln_Q_m - ln_Q) + w_qn_m*(p_Qm_level - pQ_level). Needs de-drifted sector VA levels (ln_Q_m ABSENT, ln_Q SUBST) and the de-drifted composite deflator pQ_level (SUBST, the §1.-245(7) spine): the twin's AU_YER is a raw $bn level and its price object a raw index, the ln_P class (a raw level in a slot reserved for a de-drifted deviation, which no visible /100 fixes). Live reader piQ is SUBST; share_VA_sum_nom is a reporting closure.
+-share_Qnm_nom |  | ABSENT | DESIGN: au_pac.mod:2557, the non-mining nominal VA share; direct read of pQ_level_nm AND pQ_level (both the PERMANENT §1.-245(7) substitute). The share_Qm_nom ground.
+-share_Qnmk_nom |  | ABSENT | DESIGN: au_pac.mod:2559, the non-market nominal VA share. The share_Qm_nom ground (ln_Q SUBST, pQ_level SUBST; the twin carries AU_Q_NMK_L and AU_P_QG_L but no de-drifted GDP level or composite deflator to difference against).
+-share_Qdw_nom |  | ABSENT | DESIGN: au_pac.mod:2561, the dwellings nominal VA share (ln_Q_dw ABSENT, ln_Q SUBST, pQ_level SUBST). The share_Qm_nom ground.
+-share_Qag_nom |  | ABSENT | DESIGN: au_pac.mod:2563, the farm nominal VA share (ln_Q_ag ABSENT, ln_Q SUBST; direct reads of pQ_level_nm and pQ_level). The share_Qm_nom ground.
+-share_VA_sum_nom |  | ABSENT | DESIGN: au_pac.mod:2565, the reporting closure of the five VA shares (production's own comment: residual = -100*iv_gap + the price wedge). No shares, no closure.
+-share_x_nom |  | ABSENT | DESIGN: au_pac.mod:2567, the export nominal expenditure share in deviation, 100*w_x*(ln_x_level - ln_Q) + w_x*(p_X_level - pQ_level). The twin has AU_P_X_L (PORT, row 2.4a) and AU_X (DDFORM for ln_x_level) but ln_Q is SUBST and pQ_level is the §1.-245(7) substitute read DIRECTLY, and the deviation form needs de-drifted levels the dd twin does not carry (the ln_P class). Reporting-only; reader share_E_sum_nom is a closure.
+-share_m_nom |  | ABSENT | DESIGN: au_pac.mod:2569, the import nominal share (ln_m_level DDFORM, the import-price composite PORT, ln_Q SUBST, pQ_level direct). The share_x_nom ground.
+-share_c_nom |  | ABSENT | DESIGN: au_pac.mod:2573, the consumption nominal share (ln_C DDFORM below, p_C_level PORT, ln_Q SUBST, pQ_level direct). The share_x_nom ground.
+-share_ib_nom |  | ABSENT | DESIGN: au_pac.mod:2575, the business-investment nominal share (ln_IB DDFORM, p_IB_level PORT, ln_Q SUBST, pQ_level direct). The share_x_nom ground.
+-share_ih_nom |  | ABSENT | DESIGN: au_pac.mod:2577, the dwelling-investment nominal share (ln_IH DDFORM, p_IH_level PORT, ln_Q SUBST, pQ_level direct). The share_x_nom ground.
+-share_g_nom |  | ABSENT | DESIGN: au_pac.mod:2579, the government-consumption nominal share (ln_G DDFORM, p_Qg_level PORT, ln_Q SUBST, pQ_level direct). The share_x_nom ground.
+-share_ig_nom |  | ABSENT | DESIGN: au_pac.mod:2581, the government-investment nominal share (ln_IG DDFORM, p_Qg_level PORT, ln_Q SUBST, pQ_level direct). The share_x_nom ground.
+-share_E_sum_nom |  | ABSENT | DESIGN: au_pac.mod:2583, the reporting closure of the seven expenditure shares. No shares, no closure.
++share_Qm_nom | AU_SH_M | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_Qnm_nom | AU_SH_NM | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_Qnmk_nom | AU_SH_NMK | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_Qdw_nom | AU_SH_DW | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_Qag_nom | AU_SH_AG | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_VA_sum_nom | AU_GVAN | DDFORM | au_pac.mod:2565, the reporting closure of the five VA shares. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. The closure is EXACT by construction (the five AU_SH_* are AU_VN_i/AU_GVAN); the object that carries it is nominal GVA.
++share_x_nom | AU_SHE_X | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_m_nom | AU_SHE_M | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_c_nom | AU_SHE_C | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_ib_nom | AU_SHE_IB | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_ih_nom | AU_SHE_IH | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_g_nom | AU_SHE_G | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_ig_nom | AU_SHE_IG | DDFORM | production's nominal share in first-order DEVIATION form (au_pac.mod:2555-2581). ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: the EXACT current-weighted nominal share, nominal component / nominal total. Production could not carry this -- at order=1 nominal = P*Q is a product of two SS-zero deviations and is exactly zero (research/sessions_archive/NEXT_PROJECT_nominal_PQ_migration_2026-06-17.md); the dd-form model is solved nonlinearly, so the identity holds every period and the shares sum to 1 to 2e-16.
++share_E_sum_nom | AU_SHE_REST | DDFORM | au_pac.mod:2583, the reporting closure of the expenditure shares. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. AU_SHE_REST (inventories + the unidentified remainder) makes C+IB+IH+G+IG+X-M+REST = 1 exactly.
+ ln_C_star |  | ABSENT | DEFERRED: au_pac.mod:2587 ln_C_star = ln_C_star(-1) + dln_c_star_bar + g_c, the ll-form TREND consumption level. The twin's raw AU_HH_COR carries its own trend (ln_C is DDFORM below), so nothing reads this object; ln_IB_star was nevertheless PORTED (AU_IB_STAR_L, unwired) and this row could follow the same way once dln_c_star_bar (DEFERRED below) exists. Recipe: AU_C_STAR_L = AU_C_STAR_L(-1) + AU_DLN_C_STAR_BAR + au_g_c/100 (fraction class, the AU_IB_STAR_L idiom), seeded at 0 at launch, with an own-lag Check H HEAD row. Buys coverage and closes nothing.
+ ln_C | AU_HH_COR | DDFORM | au_pac.mod:2590 ln_C = ln_C_star + ln_c_level + chi_csup*s_crent*yhat_dw_gap, the TREND+CYCLE recomposition of total consumption plus the rent leg (production's own comment: 'Delta(this) == the dln_c push'). Under dd the twin's AU_HH_COR IS the recomposed raw level and its growth law carries the rent leg (M6 STAGE 8 ITEM B), so diff(log(AU_HH_COR)) = AU_DLN_C = production's dln_c = Delta ln_C exactly. The ln_IB -> AU_IB (DDFORM) precedent, to the letter. AU_HH_COR already serves ln_c_level as PORT; PORT + DDFORM on one twin equation is the AU_IH arrangement (ln_ih_level PORT, ln_IH DDFORM) and NC-A is PORT-vs-SUBST only.
+ ln_IH_star |  | ABSENT | DEFERRED: au_pac.mod:2599 ln_IH_star = ln_IH_star(-1) + dln_ih_star_bar + g_ih, the trend dwelling-investment level. The ln_C_star ground and recipe (AU_IH_STAR_L on AU_DLN_IH_STAR_BAR, DEFERRED below); the twin's raw AU_IH carries its own trend (ln_IH DDFORM).
+@@ -783,11 +783,11 @@ i_LB_firms |  | ABSENT | RULED: au_pac.mod:2854 i_LB_firms = omega_lb*i_au + (1-
+ i_BBB |  | ABSENT | RULED: au_pac.mod:2857 i_BBB = omega_bbb*i_au + (1-omega_bbb)*i_10y + s_BBB, read only by wacc; the i_LB_firms ground at weight 1-omega_bbb = 0.9. AU_S_BBB_GAP (PORT) is the spread; the i_10y LEVEL is R-B3's.
+ wacc | AU_RKB_GAP | SUBST | au_pac.mod:2860 wacc = w_COE*i_COE + w_LB_firms*i_LB_firms + w_BBB*i_BBB, the weighted cost of capital that is uc_k's first term. The twin's WACC is the demeaned real 10-y proxy inside AU_RKB_GAP (the uc_k row: 'wacc -> the real-10-y proxy under R-B3'), a counterpart in a named equation whose object differs by the CLOSED credit-chain ruling; i_COE exists (AU_I_COE_GAP, PARTIAL) and the two blended rates are ABSENT-RULED above. SUBST, the fifth production row on AU_RKB_GAP (see uc_k_gap).
+ pv_i_uip | AU_I10Y_GAP | SUBST | au_pac.mod:2864, the belief-VAR present value of the (i - i_us) differential (with -0.08 on the US rate), the UIP object under s_gap's alpha_s_uip leg. The twin's UIP leg is -au_s_uip*AU_I10Y_GAP inside AU_S_GAP -- an OWN-ESTIMATED loading on the 10-y gap where production loads the PV of the rate DIFFERENTIAL (SYNTHESIS §3 T10: 'the twin's UIP object does not exist'). Counterpart present, object different => SUBST against the object it multiplies. Ledger row 3.2 builds AU_PV_I_UIP on (AU_I_GAP - AU_I_US_GAP) and retires au_s_uip; the R8 leg eps_pibar_au/real_exchange_rate_pct (+0.92 certified through this object, twin +/-0.01) is that row's acceptance test (§1.-288).
+-ln_YEN |  | ABSENT | DEFERRED: au_pac.mod:2908 ln_YEN = ln_Q + pQ_level/100, nominal GDP. The GDP deflator level is the §1.-245(7) substitute read DIRECTLY and ln_Q is SUBST, so a build (log(AU_YER) + AU_P_QNM_L/100, nominal GDP on the DFD deflator) reaches SUBST at most. Reporting-only; its only reader tbn_gdp is a closure. The three overlay siblings whose deflator IS production's (ln_XN, ln_CN, ln_IHN) land as PORT at this row.
++ln_YEN | AU_YEN | DDFORM | au_pac.mod:2908 ln_YEN = ln_Q + pQ_level/100, nominal GDP. ⭐ BUILT by the MULTI-INDUSTRY LAYER (2026-09-21, registers §1.-510/-511/-512); ABSENT until then. STAGE M2: nominal GDP(E) as the SUM of price x volume over the expenditure components, exact every period (production's is a log sum at a CPI-spine deflator, and first-order).
+ tbn_gdp |  | ABSENT | DEFERRED: au_pac.mod:2923 tbn_gdp = w_x*(ln_XN - ln_YEN) - w_m*(ln_MN - ln_YEN), the nominal trade balance ratio. Needs ln_YEN (ABSENT, SUBST at most); AU_XN_L and AU_MN_L exist. Reporting-only, read by nothing.
+-tb_gap |  | ABSENT | DEFERRED: au_pac.mod:2934 tb_gap = 100*(-w_x*x_gap + w_m*(w_m_ne*m_ne_gap + w_m_e*m_e_gap)) + w_x_res*w_x*pcom_gap, the trade-balance gap. AU_X_GAP (PARTIAL) and AU_PCOM_GAP (PORT) exist; the two import gaps are the ENERGY/NON-ENERGY split the twin folds into one aggregate (dln_m PARTIAL, m_ne_gap SUBST below, m_e_gap ABSENT), so a build is PARTIAL at most. Its live reader nfa_gdp feeds s_gap's alpha_s_nfa leg, NOT PORTED by disclosed ruling P65 §5 (the s_gap row), so the whole tb_gap/inc_out_gap/nfa_gdp chain is inert on arrival. Closes nothing until that leg's ruling moves.
+-inc_out_gap |  | ABSENT | DEFERRED: au_pac.mod:2936, the foreign-income outflow gap phi_fo*w_qn_m*(pcom_level + 100*q_m_gap) - chi_nfa_i*((i_ss+tp_ss)/100)*nfa_gdp(-1). The twin carries its TREND half inside AU_NFA_BAR (§1.-200(6): -(AU_PCOM_BAR - au_pcom_norm)*100*au_phi_fo*au_wqn_m) and not the gap; needs nfa_gdp (ABSENT). The tb_gap ground: the chain's reader is the refused alpha_s_nfa leg.
+-nfa_gdp |  | ABSENT | DEFERRED: au_pac.mod:2938, the NIIP/GDP stock law with its theta_nfa error-correction, tb_gap - inc_out_gap and the revaluation leg. AU_NFA_BAR (PORT for nfa_bar) is its trend half; the gap needs tb_gap and inc_out_gap (both ABSENT). Its live reader is s_gap's alpha_s_nfa leg, NOT PORTED by disclosed ruling P65 §5 (this file's s_gap row), and the twin's theta_nfa/alpha_s_nfa pairing (the C2 ruling of 2026-08-11) is not reopened here. Inert on arrival; closes nothing.
++tb_gap | AU_TB_GAP | PARTIAL | au_pac.mod:2934. ⭐ BUILT by dd-form ROW N2.1 (2026-09-19, register §1.-472); this row read ABSENT/DEFERRED until 2026-09-21 (§1.-507). Same form and weights: 100*(-w_x*x_gap + w_m*m_gap) + w_x_res*w_x*pcom_gap. ⛔ PARTIAL, leg named: production splits the import gap w_m_ne*m_ne_gap + w_m_e*m_e_gap; the twin reads the COMPOSITE AU_M_O - log(AU_M), because it has no energy-import VOLUME (the m_e rows below, DATA).
++inc_out_gap | AU_INC_OUT_GAP | PORT | au_pac.mod:2936. ⭐ BUILT by dd-form ROW N2.1 (§1.-472); ABSENT/DEFERRED until 2026-09-21 (§1.-507). phi_fo*w_qn_m*(pcom_level + 100*q_m_gap) - chi_nfa_i*((i_ss+tp_ss)/100)*nfa_gdp(-1): the twin's 100*(AU_PCOM_L - au_pcom_norm) IS production's percent pcom_level, the *100 bridge visible; coefficients READ.
++nfa_gdp | AU_NFA_GDP | PORT | au_pac.mod:2938. ⭐ BUILT by dd-form ROW N2.1 (§1.-472); ABSENT/DEFERRED until 2026-09-21 (§1.-507). The NIIP/GDP stock law: own lag, the theta_nfa stock-EC (production's nfa_gdp_ss is 0, so -theta_nfa*nfa_gdp(-1) is the same term), tb_gap - inc_out_gap, and the revaluation leg on the change in the FX gap (AU_S_GAP is percent, as production's 100*s_gap). kappa_nfa = 0 is untouched (CLAUDE.md closed item).
+ ca_gap |  | ABSENT | DEFERRED: au_pac.mod:2945 ca_gap = tb_gap - inc_out_gap, reporting-only; both inputs ABSENT.
+ gni_gap |  | ABSENT | DEFERRED: au_pac.mod:2948 gni_gap = 100*yhat_au + w_x_res*w_x*pcom_level - inc_out_gap, reporting-only; inc_out_gap ABSENT. AU_Y_GAP and AU_PCOM_L exist.
+ dln_wdr |  | ABSENT | DEFERRED: au_pac.mod:2956 dln_wdr = g_world + eps_wdr + eps_gprod, world-demand growth as a law on two shocks. The twin carries AU_WDR_L as OBSERVED DATA with no law (a varexo), which is why Check C's S2 refused the M6 STAGE 1 row that mapped this equation to it (the comment block above: an object the twin HAS is not an equation the twin REPRODUCES). Constructible as a two-line random walk with drift AU_G_WORLD/100 on a residual -- but that would make AU_WDR_L ENDOGENOUS, changing how the shock battery applies eps_wdr (today it perturbs the exogenous series) and how AU_WDR_DD/AU_WDR_CAP (both PORT) are seeded: a design change to the exports block's forcing, its own prereg, not an adjudication.
+diff --git a/dd_twin/aux/pin_provenance_pin.txt b/dd_twin/aux/pin_provenance_pin.txt
+index cc50e1d7..6772f271 100644
+--- a/dd_twin/aux/pin_provenance_pin.txt
++++ b/dd_twin/aux/pin_provenance_pin.txt
+@@ -23,3 +23,4 @@
+ #          OK           adjudicated legitimate on evidence named in the line
+ #
+ 87471916:equivalence_pin.txt | STRUCTURAL | ⛔⭐⭐⭐ CHECK PP INDEPENDENTLY REDISCOVERS ROW 1.2b's FINDING, FROM THE OPPOSITE DIRECTION. This commit (§1.-166) re-adjudicated Check Z's pin by hand — a documented pass retiring nine stale DEFECT lines and adding nineteen true ones — and moved the measured `UNPORTED | ib_nm | 7` count with no battery token in the commit. It is NOT a shortcut: `equivalence_pin.txt` HAS NO WRITER AT ALL (all ten referencing scripts only read it, §1.-374), so its measured rows CANNOT be run-written and this rule is unsatisfiable for them — exactly the defect row 1.2b filed against `check_stage` S4 and refused to widen S4 to hide. Two guards built for different questions now name the same gap, which is the strongest evidence it is real. ⚖ OPEN, and the remedy is the one 1.2b named: give `equivalence_pin.txt` a writer, or reclassify its ratchet numbers. Ratcheted so it is recorded once, not re-reported every run.
++01d0da57:unit_bridges_pin.txt | ADJUDICATED | the row added (au_b_ecm_pc, ROW N3.3, §1.-494/§1.-504) is a HAND ADJUDICATION of a newly ported coefficient's unit classes (pct<-pct x 1) -- exactly what Check BR's backlog ratchet demands when a port lands -- and carries no run-written number. No battery token exists for it because no battery had scored N3.3 when it was committed; L112A (§1.-509) has since run on that model with Check BR green.
+diff --git a/dd_twin/aux/run_guard_sweep.sh b/dd_twin/aux/run_guard_sweep.sh
+index 9eee2099..f33203e0 100755
+--- a/dd_twin/aux/run_guard_sweep.sh
++++ b/dd_twin/aux/run_guard_sweep.sh
+@@ -76,6 +76,11 @@ GUARDS=(
+                              #    steady-state scalars from parity/rebase_calibration.txt, stamped with the MD5 of the model they
+                              #    were calibrated on. A calibration made on a DIFFERENT model still runs -- a differenced experiment
+                              #    does not care -- but the unconditional solve then closes only approximately and nothing else says so.
++  check_sector_layer         # SEC ⭐ ADDED 2026-09-21 (multi-industry layer, registers §1.-510..-512): the five sector levels + the wedge
++                             #    ADD UP to GDP, the nominal shares SUM TO ONE on three paths, every sector SCALES on a permanent
++                             #    productivity shock, and the mining share RISES on a permanent terms-of-trade rise. Reads
++                             #    probes/sector_layer_report.txt (zsh dd_twin/run_sector_probe.sh); a report made on another model,
++                             #    or a truncated one, is NOT MEASURED -- never a pass.
+   check_spiral_drift         # SD ⭐ ADDED 2026-09-16 (R65, register §1.-449): R51 pins the spiral
+                              #    state as `STATE | host | p | margin` and its comparator tests the
+                              #    STATE WORD ONLY -- so the most-parked HOST can change identity
+diff --git a/dd_twin/aux/twin_claims_pin.txt b/dd_twin/aux/twin_claims_pin.txt
+index 1717fac4..6ae12a47 100644
+--- a/dd_twin/aux/twin_claims_pin.txt
++++ b/dd_twin/aux/twin_claims_pin.txt
+@@ -488,3 +488,5 @@ SCOPED      dd_twin/parity/twin_baseline.m|AU_TB_GAP|14fa09c9ac   # same line: s
+ SCOPED      dd_twin/parity/twin_baseline.m|AU_X_GAP|14fa09c9ac    # same line, same ground
+ SCOPED      dd_twin/probes/r0_supply_diag.m|AU_ELS_L|ce532458be   # the claim is about the DIFFERENCE AU_ELS_L - AU_QM_TREND being constant on the bgp baseline (twin_baseline qm_trend_mode 'bgp'), not about AU_ELS_L
+ TRUE        dd_twin/probes/class_table_probe.m|AU_ELS_L|d8db54a5b1   # ROW N1.10 (§1.-487): "the eps_pibar_au shock never moves AU_ELS_L" -- MEASURED, not reasoned: AU_ELS_L and AU_UBAR_EFF are ABSENT from the all-endogenous MCE deviation dump of that arm (mce_supply_diag, threshold 1e-7); its drivers AU_EFF_L / AU_LSUP_L / AU_UBAR_EFF are not reached by res_AU_PIBAR
++TRUE        dd_twin/blocks/supply.m|AU_N_LEVEL_AGG|e446dce0e7   # STAGE M4 (§1.-512): the comment says AU_N_LEVEL_AGG's history is written AFTER every block by data/build_sector_layer.m and a zero placeholder stands in on a cold build -- true by construction (run_pilot step 6z), and it is a statement about BUILD ORDER, not about what the variable feeds
++TRUE        dd_twin/blocks/supply.m|AU_U_GAP|e446dce0e7   # the same comment line, matched on AU_U_GAP: it says AU_N_LEVEL_AGG is a foreign read of AU_U_GAP behind au_nsec -- true (supply.mod, the M4 switch line)
+diff --git a/dd_twin/aux/unit_bridges_pin.txt b/dd_twin/aux/unit_bridges_pin.txt
+index 485ae3b4..f4f8bbd8 100644
+--- a/dd_twin/aux/unit_bridges_pin.txt
++++ b/dd_twin/aux/unit_bridges_pin.txt
+@@ -65,6 +65,14 @@ au_beta_pih_m | beta_pih_m | pct | pct  | pct  | pct  | 1     | EXPECTED | ladde
+ au_pih_wq  | omega_pih  | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: the star level's weight on AU_P_QNM_L vs AU_P_M_L, level on level, no bridge
+ au_b_ecm_pih | b_ECM_pih | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih's EC speed on the level gap AU_P_IH_STAR_L - AU_P_IH_L, %/q on pct-level, factor 1 as b_ECM_pib
+ au_b_ecm_pc | b_ECM_pc | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW N3.3 (register 1.-494): pi_c's EC speed on the CPI level gap (1-omega)*AU_P_QNM_L + omega*AU_P_M_L - AU_P_C_L - au_pc_lvl0, %/q on pct-level, factor 1 as b_ECM_pih
++# STAGES M3/M4 (2026-09-21, register 1.-512): production's sector employment constants. Every leaf is a LOG deviation (fraction) built from log output against log effective labour (fraction), and the shares are pure weights on fraction-class gaps: NO bridge anywhere.
++au_share_n_m   | share_n_m   | frac | frac | frac | frac | 1 | EXPECTED | STAGE M4: weight of the mining leaf in the four-sector employment gap (au_pac.mod:2196)
++au_share_n_nmk | share_n_nmk | frac | frac | frac | frac | 1 | EXPECTED | STAGE M4: weight of the non-market leaf
++au_share_n_ag  | share_n_ag  | frac | frac | frac | frac | 1 | EXPECTED | STAGE M4: weight of the farm leaf
++au_n_q_m       | n_q_m       | frac | frac | frac | frac | 1 | EXPECTED | STAGE M3: mining Leontief employment-output coefficient (au_pac.mod:2446), log on log
++au_n_q_nmk     | n_q_nmk     | frac | frac | frac | frac | 1 | EXPECTED | STAGE M3: non-market Leontief coefficient (:2501)
++au_n_q_ag      | n_q_ag      | frac | frac | frac | frac | 1 | EXPECTED | STAGE M3: farm Leontief coefficient (:2516)
++au_a3_nem      | a3_nem      | frac | frac | frac | frac | 1 | EXPECTED | STAGE M3: the mining build-phase leg on the log investment-to-capital ratio (:2446)
+ # ladder row 2.6 (2026-09-03, §1.-300): the tradables-inflation proxy [T], reporting-only, PORTED UNWIRED. Every term PERCENT on
+ # both sides. au_delta_trad_s: production writes delta_trad_s*(100*s_gap) because ITS s_gap is FRACTION; the twin's AU_S_GAP is
+ # ALREADY PERCENT so the x100 vanishes and the REGRESSOR is percent both sides -> factor 1 (prices.m R26-C4 asserts the absence).
+diff --git a/dd_twin/blocks/supply.m b/dd_twin/blocks/supply.m
+index 62a20917..a87ec320 100644
+--- a/dd_twin/blocks/supply.m
++++ b/dd_twin/blocks/supply.m
+@@ -5,6 +5,12 @@
+ rng(20260820, 'twister');
+ 
+ dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
++% STAGE M4 (register 1.-512): AU_N_LEVEL_AGG is a foreign read of AU_U_GAP, behind the switch au_nsec. Its history is written by
++% data/build_sector_layer.m AFTER every block, so on a COLD build it does not exist yet: a ZERO placeholder keeps this block's database
++% complete (at au_nsec = 0 the term is multiplied by zero; twin_baseline re-inverts every residual from the FINAL database anyway).
++for ph34 = {'AU_N_LEVEL_AGG',0; 'AU_NLEAF_M',0; 'AU_NLEAF_NMK',0; 'AU_NLEAF_AG',0; 'AU_NADJ_M',0; 'AU_NADJ_NMK',0; 'AU_NADJ_AG',0; 'AU_Q_M',1; 'AU_Q_NMK',1; 'AU_Q_AG',1}'
++    if ~any(strcmp(dbase.name, ph34{1})), dbase.(ph34{1}) = dseries(ph34{2}*ones(dbase.nobs, 1), dbase.dates(1), ph34{1}); end   % COLD-BUILD placeholders; build_sector_layer.m overwrites every one
++end
+ 
+ % Every series this block touches goes in the mask. The labour panel ends 2025Q4, a
+ % quarter before the consumption panel, and the symptom of forgetting is
+@@ -323,6 +329,11 @@
+ fprintf(fid, '\nported labour constants (every one READ from model_object.json, asserted 1e-12):\n');
+ fprintf(fid, '  %-24s = %+.10f   (production g_pop, %%/q: the population drift AU_HD_GAP nets since ladder row 1.5, READ via supply_calib.mat)\n', 'au_g_pop', pval('au_g_pop'));
+ fprintf(fid, '  %-24s = %+.10f   (production kappa_qh, au_pac.mod -- the dwelling-services\n', 'au_kappa_qh', pval('au_kappa_qh'));
++fprintf(fid, '  %-24s = %+.10f   <- production share_n_nm - share_n_nmk - share_n_ag   (DERIVED, STAGE M4: the market weight of the four-sector employment gap, au_pac.mod:2196)\n', 'au_nmkt_share', pval('au_nmkt_share'));
++for r34 = {'au_share_n_m','share_n_m'; 'au_share_n_nmk','share_n_nmk'; 'au_share_n_ag','share_n_ag'; 'au_n_q_m','n_q_m'; 'au_n_q_nmk','n_q_nmk'; 'au_n_q_ag','n_q_ag'; 'au_a3_nem','a3_nem'}'
++    fprintf(fid, '  %-24s = %+.10f   <- production %s   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)\n', r34{1}, pval(r34{1}), r34{2});
++end
++fprintf(fid, '  %-24s = %+.10f   (IMPOSED, STAGE M4: the twin''s VISIBLE SWITCH -- 0 = the host''s gap alone, 1 = production''s four-sector composite)\n', 'au_nsec', pval('au_nsec'));
+ fprintf(fid, '  %-24s = %+.10f   (1 - production kappa_qk_m, READ: the effective-labour leg of mining capacity on the USE side, AU_X_RES_USE -- ROW N1.10c, mirroring ROW N1.2''s au_x_qm_leff on the export TARGET)\n', 'au_xres_leff', 1 - pprod('kappa_qk_m'));   % Check V tag
+ fprintf(fid, '                              potential loading on lagged dwelling-capital growth.\n');
+ fprintf(fid, '                              M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)\n');
+@@ -569,6 +580,16 @@
+ % re-asserted. au_w_qn_ag was already live; a row now rests on it, so it is checked here rather
+ % than assumed to have stayed right.
+ set_param_value('au_kappa_qh', pprod('kappa_qh'));
++% STAGES M3/M4 (register 1.-512): production's sector employment constants, READ and asserted. au_nmkt_share (NOT au_share_n_mkt: Check D -- au_share_n_m would be a SUBSTRING of it, and dyn_ols resolves parameters by substring) is production's own market weight
++% share_n_nm - share_n_nmk - share_n_ag (au_pac.mod:2196). au_nsec is NOT read from anywhere: it is the twin's visible switch and keeps its .mod value.
++m34 = struct('au_share_n_m', pprod('share_n_m'), 'au_share_n_nmk', pprod('share_n_nmk'), 'au_share_n_ag', pprod('share_n_ag'), ...
++             'au_nmkt_share', pprod('share_n_nm') - pprod('share_n_nmk') - pprod('share_n_ag'), ...
++             'au_n_q_m', pprod('n_q_m'), 'au_n_q_nmk', pprod('n_q_nmk'), 'au_n_q_ag', pprod('n_q_ag'), 'au_a3_nem', pprod('a3_nem'));
++for fn34 = fieldnames(m34)'
++    assert(abs(pval(fn34{1}) - m34.(fn34{1})) <= 1e-3*max(abs(m34.(fn34{1})), eps), 'supply M3/M4: the .mod placeholder %s = %.10g is not production''s %.10g -- a typo', fn34{1}, pval(fn34{1}), m34.(fn34{1}));
++    set_param_value(fn34{1}, m34.(fn34{1}));
++end
++assert(abs(m34.au_nmkt_share + m34.au_share_n_nmk + m34.au_share_n_m + m34.au_share_n_ag - 1) < 1e-12, 'supply M3/M4: production''s four employment weights no longer sum to 1');
+ set_param_value('au_xres_leff', 1 - pprod('kappa_qk_m'));   % ROW N1.10c: READ, never typed
+ assert(abs(pval('au_kappa_qh') - pprod('kappa_qh')) < 1e-12, ...
+     'supply STAGE 8b (C1): au_kappa_qh did not land production''s kappa_qh');
+@@ -1208,7 +1229,9 @@
+      ... % ---- T9 TRANCHE 1 (G13): the three division reporting gaps + their sum. RULE 15.
+      'AU_YHAT_CST_REP', 'AU_YHAT_GDS_REP', 'AU_YHAT_SVC_REP', 'AU_YHAT_SAT_SUM_REP', ...
+      ... % ---- T9 TRANCHE 2: the accumulator. RULE 15. (AU_DLN_K_NM refused by L2-C1.)
+-     'AU_D_IAD_E'}, false);
++     'AU_D_IAD_E', ...
++     ... % ---- STAGES M3/M4: the three employment leaves + the four-sector gap. RULE 15.
++     'AU_NLEAF_M', 'AU_NLEAF_NMK', 'AU_NLEAF_AG', 'AU_N_LEVEL_AGG'}, false);
+                                                                % §1.-96: the REALIZED
+                                                                % scarcity law (the dwelling
+                                                                % block's is the perceived one
+diff --git a/dd_twin/blocks/supply.mod b/dd_twin/blocks/supply.mod
+index 8339a7d4..090e6faa 100644
+--- a/dd_twin/blocks/supply.mod
++++ b/dd_twin/blocks/supply.mod
+@@ -142,9 +142,13 @@ AU_YHAT_SAT_SUM_REP
+ // ---- T9 TRANCHE 2: one accumulator over an object this block already carries ----
+ // ⛔ AU_DLN_K_NM IS NOT HERE, AND ITS ABSENCE IS A RULING, NOT AN OMISSION -- see [E10] below.
+ AU_D_IAD_E
++// STAGES M3/M4 (register 1.-512): the three Leontief employment leaves and production's four-sector employment gap
++AU_NLEAF_M AU_NLEAF_NMK AU_NLEAF_AG AU_N_LEVEL_AGG
+ ;
+ 
+ varexo
++AU_Q_M AU_Q_NMK AU_Q_AG AU_KM_L   // STAGE M3: sector output levels (identities) and mining capital (mining block), foreign reads
++AU_NADJ_M AU_NADJ_NMK AU_NADJ_AG   // STAGE M3: the leaves' launch-window centring constants (data/build_sector_layer.m)
+ AU_QM_TREND   // ROW N1.10c: the mining trend (exogenous), foreign read -- the use identity's labour leg de-trends against it
+ AU_IB_M
+ AU_IB_NM
+@@ -294,6 +298,8 @@ au_chi_wdrcap
+ au_g_y au_g_c au_g_ib au_g_ih au_g_g au_g_x au_g_m
+ // M6 STAGE 8b TRANCHE 1 -- READ from production's kappa_qh by supply.m
+ au_kappa_qh
++// STAGES M3/M4 (register 1.-512): production's four-sector employment composite. All READ by supply.m; au_nsec is the VISIBLE SWITCH.
++au_share_n_m au_share_n_nmk au_share_n_ag au_nmkt_share au_n_q_m au_n_q_nmk au_n_q_ag au_a3_nem au_nsec
+ // M6 STAGE 8b TRANCHE 2 -- the NON-MARKET domestic-content shares. All READ from
+ // production by supply.m and asserted to 1e-12.
+ // ⛔⛔ au_n_gi IS DECLARED HERE AND THAT COST A BLOCK CHECK. It is already live in the
+@@ -361,6 +367,8 @@ au_g_pop       = 0.35;    // placeholder; supply.m overwrites from supply_calib.
+ // DECLARED NORMALISATION estimated on history (see the equation), not a ported value.
+ au_g_y = 0.75; au_g_c = 0.75; au_g_ib = 0.75; au_g_ih = 0.75; au_g_g = 0.75;
+ au_kappa_qh = 0.95;   // placeholder; supply.m READS production's kappa_qh
++au_share_n_m = 0.02; au_share_n_nmk = 0.31; au_share_n_ag = 0.026; au_nmkt_share = 0.644; au_n_q_m = 0.2414; au_n_q_nmk = 0.2538; au_n_q_ag = 0.25; au_a3_nem = 0.1762;   // placeholders; supply.m READS and asserts every one
++au_nsec = 1;   // STAGE M4 SWITCH, DEFAULT 1 (principal: 'M4 now'; measured in R0 before the flip, register 1.-512): 1 = production's four-sector composite AU_N_LEVEL_AGG; 0 = the unemployment gap reads the ONE host's gap (the pre-M4 model, exactly)
+ // TRANCHE 2 placeholders; supply.m READS production's n_cnr/n_crent/n_ib/phi_mcapex_nmk/
+ // n_ih/n_xoth/n_xres/n_xag/w_qn_nmk and overwrites every one. Never used as written.
+ au_n_cnr = 0.1; au_n_crent = 0.002; au_n_ib = 0.02; au_phi_mcapex_nmk = 0.02;
+@@ -662,8 +670,25 @@ model;
+   [name='AU_N_LEVEL']
+   AU_N_LEVEL = log(AU_N) - AU_NSTAR_L;
+ 
++  // ==== STAGES M3/M4 (2026-09-21, register 1.-512): SECTOR EMPLOYMENT. Production's employment gap is a FOUR-SECTOR composite
++  // (au_pac.mod:2196): the market PAC clone at weight share_n_nm - share_n_nmk - share_n_ag + three Leontief leaves (:2446, :2501, :2516).
++  // The leaves are written in LEVELS -- sector output against effective labour supply, so a productivity or population shock leaves them
++  // at zero in the long run (production nets the same labour-supply trend, growth by growth) -- and centred on the launch window by
++  // AU_NADJ_*. ⚠ THEY LIVE IN THIS BLOCK, NOT IN simulation/identities, FOR A MEASURED REASON: aggregate() carries into the joint model
++  // only the parameters a CHERRYPICKED equation uses; from identities the build died on 'Unknown symbol: au_n_q_m'.
++  [name='AU_NLEAF_M']
++  AU_NLEAF_M = au_n_q_m*(log(AU_Q_M) - AU_ELS_L) + au_a3_nem*(log(AU_IB_M) - AU_KM_L) + AU_NADJ_M;
++  [name='AU_NLEAF_NMK']
++  AU_NLEAF_NMK = au_n_q_nmk*(log(AU_Q_NMK) - AU_ELS_L) + AU_NADJ_NMK;
++  [name='AU_NLEAF_AG']
++  AU_NLEAF_AG = au_n_q_ag*(log(AU_Q_AG) - AU_ELS_L) + AU_NADJ_AG;
++  [name='AU_N_LEVEL_AGG']
++  AU_N_LEVEL_AGG = au_nmkt_share*AU_N_LEVEL + au_share_n_nmk*AU_NLEAF_NMK + au_share_n_m*AU_NLEAF_M + au_share_n_ag*AU_NLEAF_AG;
++
+   [name='AU_U_GAP']
+-  AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;
++  // STAGE M4 (register 1.-512): the employment gap inside the unemployment gap is the host's alone (au_nsec = 0) or production's four-sector
++  // composite (au_nsec = 1). At 0 this line is algebraically the old one.
++  AU_U_GAP = 100*( -((1 - au_nsec)*AU_N_LEVEL + au_nsec*AU_N_LEVEL_AGG) + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;
+ 
+   // ---- production's lfp_gap (au_pac.mod:2731): the discouraged-worker feedback from the
+   // LAGGED unemployment gap. ⛔ Production reads u_gap(-1) in FRACTION; AU_U_GAP is
+diff --git a/dd_twin/run_pilot.m b/dd_twin/run_pilot.m
+index 5feb190a..6850613c 100644
+--- a/dd_twin/run_pilot.m
++++ b/dd_twin/run_pilot.m
+@@ -194,6 +194,9 @@
+     cd(fullfile(root, 'blocks'));
+     fiscal;
+ 
++    fprintf('=== PILOT step 6z: STAGE M1 -- the five-sector value-added history (AFTER the last block: it reads every block''s series) ===\n');
++    run(fullfile(root, 'data', 'build_sector_layer.m'));
++
+     fprintf('=== PILOT step 7: aggregate + compile joint model ===\n');
+     cd(fullfile(root, 'model'));
+     build_joint;
+diff --git a/dd_twin/simulation/identities/endogenous.inc b/dd_twin/simulation/identities/endogenous.inc
+index 73cad1dd..2aeaf0c2 100644
+--- a/dd_twin/simulation/identities/endogenous.inc
++++ b/dd_twin/simulation/identities/endogenous.inc
+@@ -3,4 +3,44 @@ var
+ 	AU_ABS
+ 	AU_Y_GAP
+ 	AU_COE
+-	AU_HH_DIR;
++	AU_HH_DIR
++	AU_Q_M
++	AU_Q_NM
++	AU_Q_NMK
++	AU_Q_DW
++	AU_Q_AG
++	AU_Q_WEDGE
++	AU_PTREND_L
++	AU_VN_M
++	AU_VN_NM
++	AU_VN_NMK
++	AU_VN_DW
++	AU_VN_AG
++	AU_GVAN
++	AU_PGVA
++	AU_SH_M
++	AU_SH_NM
++	AU_SH_NMK
++	AU_SH_DW
++	AU_SH_AG
++	AU_EN_C
++	AU_EN_IB
++	AU_EN_IH
++	AU_EN_G
++	AU_EN_IG
++	AU_EN_X
++	AU_EN_M
++	AU_YEN
++	AU_PGDP
++	AU_SHE_C
++	AU_SHE_IB
++	AU_SHE_IH
++	AU_SHE_G
++	AU_SHE_IG
++	AU_SHE_X
++	AU_SHE_M
++	AU_SHE_REST
++	AU_N_M
++	AU_N_NMK
++	AU_N_AG
++	AU_N_MKT;
+diff --git a/dd_twin/simulation/identities/exogenous.inc b/dd_twin/simulation/identities/exogenous.inc
+index 95758132..301152fa 100644
+--- a/dd_twin/simulation/identities/exogenous.inc
++++ b/dd_twin/simulation/identities/exogenous.inc
+@@ -4,4 +4,18 @@ varexo
+ 	res_AU_ABS
+ 	res_AU_Y_GAP
+ 	res_AU_COE
+-	res_AU_HH_DIR;
++	res_AU_HH_DIR
++	AU_QADJ_M
++	AU_QADJ_NM
++	AU_QADJ_NMK
++	AU_QADJ_DW
++	AU_QADJ_AG
++	AU_PADJ_M
++	AU_PADJ_NM
++	AU_PADJ_NMK
++	AU_PADJ_DW
++	AU_PADJ_C
++	AU_PADJ_IB
++	AU_PADJ_IH
++	AU_PADJ_X
++	AU_PADJ_IMP;
+diff --git a/dd_twin/simulation/identities/model.inc b/dd_twin/simulation/identities/model.inc
+index 968d29a6..50650e6a 100644
+--- a/dd_twin/simulation/identities/model.inc
++++ b/dd_twin/simulation/identities/model.inc
+@@ -12,3 +12,124 @@ AU_COE = AU_W * AU_N + res_AU_COE;
+ 
+ [name='AU_HH_DIR', type='longrun']
+ AU_HH_DIR = AU_COE / AU_PQ + res_AU_HH_DIR;
++
++[name='AU_Q_M', type='longrun']
++AU_Q_M = exp(AU_QNM_CYC + AU_QM_TREND + au_x_qm_leff*(AU_ELS_L - AU_QM_TREND) + AU_QM_GAP + AU_QADJ_M);   // STAGE M1 (2026-09-21, register 1.-510): THE MULTI-INDUSTRY LAYER, REAL SIDE -- five sector VA LEVELS ($bn chain volume, AU_YER's units) + the wedge to GDP; EXACT, RESIDUAL-FREE, READ BY NOTHING. AU_QADJ_* = exogenous log add-factors carrying ABS 5206 T6 on history, HELD at launch on the projection. | mining: the CAPITAL leg of capacity (AU_QNM_CYC + its trend) + the EFFECTIVE-LABOUR leg at 1-kappa_qk_m (production ln_QN_m :2457-2462; the same leg ROW N1.10 put in the export target -- MEASURED without it: mining +0.50 for a +1 % productivity shock) + the mining gap
++
++[name='AU_Q_NM', type='longrun']
++AU_Q_NM = exp(AU_QN_NM_L + AU_YHAT_NM_DEM/au_w_qn_nm + AU_QADJ_NM);   // non-mining MARKET: the CES potential + the demand gap in the sector's OWN units (it is carried in GDP units)
++
++[name='AU_Q_NMK', type='longrun']
++AU_Q_NMK = exp(AU_Q_NMK_L + AU_QADJ_NMK);   // non-market (O+P+Q): the level the fiscal block already carries (production ln_Q_nmk, :2497)
++
++[name='AU_Q_DW', type='longrun']
++AU_Q_DW = exp(au_kappa_qh*AU_KDW_L(-1) + (1-au_kappa_qh)*AU_ELS_L + AU_YHAT_DW_GAP + AU_QADJ_DW);   // dwellings: production ln_QN_dw (:2520) with AU_ELS_L for the refused ln_Leff_cyc, + the dwelling gap (:2544)
++
++[name='AU_Q_AG', type='longrun']
++AU_Q_AG = exp(AU_ELS_L + AU_YHAT_AG_GAP + AU_QADJ_AG);   // agriculture: labour-supply capacity + the farm gap (production ln_Q_ag, :2512)
++
++[name='AU_Q_WEDGE', type='longrun']
++AU_Q_WEDGE = AU_YER - AU_Q_M - AU_Q_NM - AU_Q_NMK - AU_Q_DW - AU_Q_AG;   // GDP - GVA: taxes less subsidies on products + the statistical discrepancy. Adding-up is EXACT by construction; Check SEC watches its SHARE.
++
++[name='AU_PTREND_L', type='longrun']
++AU_PTREND_L = AU_PTREND_L(-1) + au_piss_au + AU_PITAR_DEV;   // STAGE M2 (2026-09-21, register 1.-511): THE EXACT NOMINAL LAYER, inert. The cumulated inflation TARGET (percent): what turns a gap-form price level into an absolute one
++
++[name='AU_VN_M', type='longrun']
++AU_VN_M = AU_Q_M*exp((AU_P_QM_L + AU_PTREND_L + AU_PADJ_M)/100);   // mining nominal VA: volume x the ABSOLUTE mining VA deflator (AU_P_QM_L is gap form, vs steady inflation), re-based to the ABS reference year
++
++[name='AU_VN_NM', type='longrun']
++AU_VN_NM = AU_Q_NM*exp((AU_P_QNM_L + AU_PADJ_NM)/100);   // market nominal VA (AU_P_QNM_L is already absolute)
++
++[name='AU_VN_NMK', type='longrun']
++AU_VN_NMK = AU_Q_NMK*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // non-market nominal VA (AU_P_QG_L is net of the anchor)
++
++[name='AU_VN_DW', type='longrun']
++AU_VN_DW = AU_Q_DW*exp((AU_P_QDW_LEVEL + AU_PTREND_L + AU_P_STAR_L + AU_PADJ_DW)/100);   // dwellings nominal VA (rents are gap form vs the ANCHOR)
++
++[name='AU_VN_AG', type='longrun']
++AU_VN_AG = AU_Q_AG*exp((AU_P_QNM_L + AU_PADJ_NM)/100);   // farm nominal VA at the MARKET sector's deflator -- agriculture has no deflator of its own, as in production (disclosed)
++
++[name='AU_GVAN', type='longrun']
++AU_GVAN = AU_VN_M + AU_VN_NM + AU_VN_NMK + AU_VN_DW + AU_VN_AG;   // nominal gross value added
++
++[name='AU_PGVA', type='longrun']
++AU_PGVA = AU_GVAN/(AU_YER - AU_Q_WEDGE);   // the IMPLICIT GVA deflator (index, 1 in the ABS reference year): nominal / real, an identity
++
++[name='AU_SH_M', type='longrun']
++AU_SH_M = AU_VN_M/AU_GVAN;   // current-weighted nominal VA shares; the five sum to 1 EXACTLY (production's first-order share deviations close only up to sd_gap + a price wedge)
++
++[name='AU_SH_NM', type='longrun']
++AU_SH_NM = AU_VN_NM/AU_GVAN;
++
++[name='AU_SH_NMK', type='longrun']
++AU_SH_NMK = AU_VN_NMK/AU_GVAN;
++
++[name='AU_SH_DW', type='longrun']
++AU_SH_DW = AU_VN_DW/AU_GVAN;
++
++[name='AU_SH_AG', type='longrun']
++AU_SH_AG = AU_VN_AG/AU_GVAN;
++
++[name='AU_EN_C', type='longrun']
++AU_EN_C = AU_HH_COR*exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100);   // nominal expenditure components: volume x the ABSOLUTE deflator (each *_L here is net of the anchor)
++
++[name='AU_EN_IB', type='longrun']
++AU_EN_IB = AU_IB*exp((AU_P_IB_L + AU_P_STAR_L + AU_PADJ_IB)/100);
++
++[name='AU_EN_IH', type='longrun']
++AU_EN_IH = AU_IH*exp((AU_P_IH_L + AU_P_STAR_L + AU_PADJ_IH)/100);
++
++[name='AU_EN_G', type='longrun']
++AU_EN_G = AU_G*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // government consumption at the non-market deflator, as production
++
++[name='AU_EN_IG', type='longrun']
++AU_EN_IG = AU_IG*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // government investment: the same deflator (production's proxy)
++
++[name='AU_EN_X', type='longrun']
++AU_EN_X = AU_X*exp((AU_P_X_L + AU_P_STAR_L + AU_PADJ_X)/100);
++
++[name='AU_EN_M', type='longrun']
++AU_EN_M = AU_M*exp((AU_P_M_L + AU_P_STAR_L + AU_PADJ_IMP)/100);
++
++[name='AU_YEN', type='longrun']
++AU_YEN = (AU_EN_C + AU_EN_IB + AU_EN_IH + AU_EN_G + AU_EN_IG + AU_EN_X - AU_EN_M)*AU_YER/(AU_HH_COR + AU_IB + AU_IH + AU_G + AU_IG + AU_X - AU_M);   // NOMINAL GDP(E): inventories and the unidentified remainder are valued at the identified components' own implicit deflator
++
++[name='AU_PGDP', type='longrun']
++AU_PGDP = AU_YEN/AU_YER;   // THE IMPLICIT GDP DEFLATOR = nominal / real (principal's decision 4). AU_PQ, the CPI, stays the behavioural price
++
++[name='AU_SHE_C', type='longrun']
++AU_SHE_C = AU_EN_C/AU_YEN;   // nominal expenditure shares of GDP; imports enter the identity with a minus
++
++[name='AU_SHE_IB', type='longrun']
++AU_SHE_IB = AU_EN_IB/AU_YEN;
++
++[name='AU_SHE_IH', type='longrun']
++AU_SHE_IH = AU_EN_IH/AU_YEN;
++
++[name='AU_SHE_G', type='longrun']
++AU_SHE_G = AU_EN_G/AU_YEN;
++
++[name='AU_SHE_IG', type='longrun']
++AU_SHE_IG = AU_EN_IG/AU_YEN;
++
++[name='AU_SHE_X', type='longrun']
++AU_SHE_X = AU_EN_X/AU_YEN;
++
++[name='AU_SHE_M', type='longrun']
++AU_SHE_M = AU_EN_M/AU_YEN;
++
++[name='AU_SHE_REST', type='longrun']
++AU_SHE_REST = 1 - AU_SHE_C - AU_SHE_IB - AU_SHE_IH - AU_SHE_G - AU_SHE_IG - AU_SHE_X + AU_SHE_M;   // inventories + the unidentified remainder, so C+IB+IH+G+IG+X-M+REST = 1 EXACTLY
++
++[name='AU_N_M', type='longrun']
++AU_N_M = au_share_n_m*exp(AU_NSTAR_L + AU_NLEAF_M);   // sector employment LEVELS (millions, AU_N's units): the sector's share of trend employment, moved by its leaf
++
++[name='AU_N_NMK', type='longrun']
++AU_N_NMK = au_share_n_nmk*exp(AU_NSTAR_L + AU_NLEAF_NMK);
++
++[name='AU_N_AG', type='longrun']
++AU_N_AG = au_share_n_ag*exp(AU_NSTAR_L + AU_NLEAF_AG);
++
++[name='AU_N_MKT', type='longrun']
++AU_N_MKT = AU_N - AU_N_M - AU_N_NMK - AU_N_AG;   // MARKET employment is the RESIDUAL of the aggregate the twin's one host determines: adding-up is exact
++

@@ -7,7 +7,7 @@
 %   (3) Documenting the identification failure (wrong sign, immaterial purge)
 %
 %   RESULT: b_fill_n NOT IDENTIFIED. b_fill_n stays 0 (default OFF, au_pac.mod).
-%   See research/BEVERIDGE_IDENTIFICATION_2026-07-24.md for full analysis.
+%   See research/blocks/labour/BEVERIDGE_IDENTIFICATION_2026-07-24.md for full analysis.
 %
 %   Data:
 %     ABS 6150.0.55.003  : data/abs_rba/abs_6150_filled_jobs_vacancies_sa.csv
@@ -232,7 +232,7 @@ fprintf('  3. No valid instrument: no quarterly AUS gross-hires/separation serie
 fprintf('  4. ex-COVID is MORE negative (%.4f, t=%.1f) -> not COVID artifact.\n', b2r(4), t2r(4));
 fprintf('Recommended b_fill_n: 0.00 (unchanged, default OFF).\n');
 fprintf('xi_match: AU data suggests 0.12-0.18 (vs PP prior 0.50), but weakly identified.\n');
-fprintf('See research/BEVERIDGE_IDENTIFICATION_2026-07-24.md for full analysis.\n');
+fprintf('See research/blocks/labour/BEVERIDGE_IDENTIFICATION_2026-07-24.md for full analysis.\n');
 
 % ============================================================
 %  SAVE RESULTS

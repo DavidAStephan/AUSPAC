@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""port_order_map.py -- THE PORT-ORDER MAP (completion workflow T0.2, research/lean/ROW_T0.md).
+"""port_order_map.py -- THE PORT-ORDER MAP (completion workflow T0.2, research/model_build/dd_twin_port/lean/ROW_T0.md).
 
 WHY IT EXISTS. The completion workflow's §E: every reverted row was a correct port that flipped legs
 while the REST OF ITS BLOCK was missing. "Which equation next" was a guess. This turns it into a
@@ -160,7 +160,7 @@ def main():
     L = []
     out = []
     P = out.append
-    P('PORT-ORDER MAP -- completion workflow T0.2 (research/lean/ROW_T0.md). GENERATED; never hand-edited.')
+    P('PORT-ORDER MAP -- completion workflow T0.2 (research/model_build/dd_twin_port/lean/ROW_T0.md). GENERATED; never hand-edited.')
     P('inputs: coverage_inventory.csv (%d rows) · coverage_map_pin.txt · equivalence_legs.csv (%d legs) · blocks/*.mod tags'
       % (len(inv), len(legs)))
     P('')

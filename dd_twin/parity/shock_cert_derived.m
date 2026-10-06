@@ -1,8 +1,8 @@
 function C = shock_cert_derived(C)
 % shock_cert_derived — DERIVED certified columns, in ONE place (ladder row 0.1, 2026-09-02;
-% research/ecb_ladder_2026-09-02/PREREG_0_1_SHOCK_LEGS.md).
+% research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_0_1_SHOCK_LEGS.md).
 %
-% The certified CSVs (research/standard_shocks_2026-08-19/csv, make_shock_csvs.m) carry the
+% The certified CSVs (research/comparators/standard_shocks_2026-08-19/csv, make_shock_csvs.m) carry the
 % QUARTERLY CPI-inflation deviation `cpi_inflation_qtr_pp` (production's pi_au, %/q). The RBA's
 % own comparator band (-0.10..-0.25 pp per +100 bp) and MARTIN quote YEAR-ENDED inflation, so a
 % year-ended leg is needed to read either off the twin. For a log-difference rate the year-ended

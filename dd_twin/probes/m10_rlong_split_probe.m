@@ -1,5 +1,5 @@
 % m10_rlong_split_probe -- LADDER ROW 16 (ledger M10), tag L49A. A PARKED-PHASE MEASUREMENT (no
-% .mod, no coefficient, no pin, no wall, no leg scored -- P6). STAGE SPEC research/lean/ROW_M10.md.
+% .mod, no coefficient, no pin, no wall, no leg scored -- P6). STAGE SPEC research/model_build/dd_twin_port/lean/ROW_M10.md.
 %
 % OBJECT. au_pac.mod:2878's rlong term inside the production s_gap law is, by PRODUCTION'S OWN
 % ALGEBRA (not a design of this probe's), a RATES half minus its US counterpart, less a PRICES
@@ -136,7 +136,7 @@ frep(['  P4 (gain MATCHED across the two models): BY CONSTRUCTION, not an empiri
 % MAIN LOOP -- one shock at a time
 % ================================================================================================
 S = shock_defs('equivalence');
-IXt = readtable(fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
+IXt = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
 
 % ---- C-M10 dbase pre-flight (trap 63 idiom, m4_twin's own C-M10), sentinels extended with this
 % row's six constituents ----

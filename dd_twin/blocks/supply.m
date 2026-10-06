@@ -1119,7 +1119,7 @@ end
 % ⭑⭑⭑ T9 TRANCHE 1 (G13's reporting-only rows) — THE THREE DIVISIONAL REPORTING GAPS AND
 % THEIR SUM (au_pac.mod:3165, :3167, :3169, :3171 -> AU_YHAT_{CST,GDS,SVC}_REP and
 % AU_YHAT_SAT_SUM_REP). Pre-registration:
-% research/t9_2026-08-31/PREREG_T9_TRANCHE1_YHAT_REP.md
+% research/model_build/dd_twin_port/t9_2026-08-31/PREREG_T9_TRANCHE1_YHAT_REP.md
 %
 % ⭑ ALGEBRAIC, so the histories are built by DIRECT EVALUATION, not recursion. That is not a
 % shortcut: these rows have no own lag, so they have no seed and none of the head artefact
@@ -1176,7 +1176,7 @@ fprintf(['T9 TRANCHE 1 supply: four REPORTING-ONLY division rows built. C1 colla
 % ======================================================================
 % ⭑⭑⭑ T9 TRANCHE 2 [E10]/[E11] — TWO IDENTITIES OVER OBJECTS THIS BLOCK ALREADY CARRIES
 % (au_pac.mod:2423 dln_k_nm, :3024 ln_d_iad_e). Pre-registration:
-% research/t9_2026-08-31/PREREG_T9_TRANCHE2_NOMINAL_AND_IDENTITIES.md
+% research/model_build/dd_twin_port/t9_2026-08-31/PREREG_T9_TRANCHE2_NOMINAL_AND_IDENTITIES.md
 % ⛔ NO NEW PARAMETER: au_w_ib_m is already ported and asserted elsewhere in this file.
 % ⛔⛔ [E10] dln_k_nm IS NOT PORTED. It was written and CONTROL L2-C1 above REFUSED it on this
 % block check -- AU_DLN_KAGG is ported DELIBERATELY UNWIRED and giving it a reader, even an inert

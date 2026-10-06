@@ -227,7 +227,7 @@ end
 % from the report THIS script overwrites at its fopen below -- the regenerated report carries no
 % `au_w_slack = <number>` line, so a live-file read passes the first battery and aborts every
 % later one (the PREREG_3_1 A2 shape). Frozen copy = HEAD's L36A/L35R report in the snapshot.
-r4b3_frozen_rep = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'research', 'ecb_ladder_2026-09-02', 'snapshot_pre_4a_B3', 'wages_block_report.txt');
+r4b3_frozen_rep = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'snapshot_pre_4a_B3', 'wages_block_report.txt');
 assert(isfile(r4b3_frozen_rep), 'wages ROW 4a-B3 (C-EQ): frozen L35R report missing at %s', r4b3_frozen_rep);
 r4b3_ceq_tok = regexp(fileread(r4b3_frozen_rep), 'au_w_slack\s*=\s*([-+][0-9.eE]+)', 'tokens', 'once');
 assert(~isempty(r4b3_ceq_tok), 'wages ROW 4a-B3 (C-EQ): frozen report carries no au_w_slack value');

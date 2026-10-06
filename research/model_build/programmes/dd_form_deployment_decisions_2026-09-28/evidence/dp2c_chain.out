@@ -1,0 +1,50 @@
+== 0 pre
+dh_cpv: saved 70 .inc files and 1040 literals to research/model_build/programmes/dd_form_deployment_decisions_2026-09-28/evidence/dp2c/pre
+== 1 apply + pilot
+apply_DP2: E0 PASS -- 1 + 1 anchors found exactly once; eps_mining 0.0663 READ from tier0.txt; phi_fo_w_qn_m = 0.7 * 0.0663 = 0.046410
+apply_DP2: applied to /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/consumption.m and /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/consumption.mod
+PILOT GATE: ALL PASS
+blob 900957fc0fca
+== 2 Check H / Check T
+CHECK H: PASS
+CHECK T: PASS
+== 3 C-PV (base joint)
+  .inc ALLOWED simulation/estimation/consumption/parameter-values.inc: au_consumption_tar_const = -0.5290226003323159; -> au_consumption_tar_const = -0.5369016560969745;
+  .inc ALLOWED simulation/estimation/consumption/parameter-values.inc: h_pac_consumption_component1_constant = 0.006004336155316288; -> h_pac_consumption_component1_constant = 0.006153983710018295;
+  .inc ALLOWED simulation/estimation/consumption/parameter-values.inc: h_pac_consumption_component1_var_AUX_DIFF_10_lag_1 = 0.02155591652302264; -> h_pac_consumption_component1_var_AUX_DIFF_10_lag_1 = 0.02127265667554996;
+  .inc ALLOWED simulation/estimation/consumption/parameter-values.inc: phi_fo_w_qn_m = 0.08259999999999999; -> phi_fo_w_qn_m = 0.04640999999999999;
+  literal ALLOWED consumption_joint.mod:h_pac_consumption_component1_constant: 0.006004336155316288 -> 0.006153983710018295
+  literal ALLOWED consumption_joint.mod:h_pac_consumption_component1_var_AUX_DIFF_10_lag_1: 0.02155591652302264 -> 0.02127265667554996
+C-PV (strict): PASS -- 70 .inc files, 1040 literals compared
+== 5 recalibration + Check RC
+   -> TWIN_REBASE_YUP=-0.006967601762  TWIN_REBASE_NADD=-0.006390023585
+  LRBASE | R0  | AU_Y_GAP         | pp   |    -0.000621 |    -0.000038
+  LRBASE | R0  | AU_U_GAP         | pp   |    +0.027442 |    +0.001335
+CHECK RC: PASS -- calibration fresh (model 5238df9d6021, 2026-09-29 06:50:12): YUP -0.00696760176242, NADD -0.00639002358532; terminal AU_Y_GAP -0.003802 %, AU_U_GAP +0.001335 pp
+   (R147: C-Q1 read AFTER the recalibration)
+== 4 C-Q1 (calibration held: the row's own no-shock effect)
+no-shock projection: DP2c vs DP2cpre (R0, T=200)   Q1/Q4/Q8/Q20/Q40/Q100/Q200
+  AU_YER     % level     +0.0413   +0.1629   +0.1951   +0.1428   +0.0944   +0.0685   +0.0831
+  AU_Q_M     % level     +0.0000   +0.0000   +0.0012   +0.0218   +0.0679   +0.1366   +0.1604
+  AU_Q_NM    % level     +0.0545   +0.2280   +0.2455   +0.1233   +0.0353   -0.0166   -0.0092
+  AU_IB_M    % level     +0.0407   +0.1417   +0.2224   +0.3045   +0.3201   +0.3209   +0.3209
+  AU_HH_COR  % level     +0.0792   +0.1910   +0.3264   +0.2846   +0.1157   -0.0718   -0.0867
+  AU_N       % level     +0.0182   +0.0723   +0.1016   +0.0529   +0.0292   +0.0054   -0.0020
+  AU_U_GAP   abs         -0.0175   -0.0625   -0.0781   -0.0235   -0.0193   -0.0032   +0.0013
+  AU_PI_AU   % level     +0.4715   +2.3650   +2.0180   -1.0164   +0.0027   -0.0331   -0.0031
+  AU_I_AU    % level     +0.0000   +0.3770   +1.3142   +2.6494   +1.4075   +0.4009   -0.0507
+  AU_Y_GAP   abs         +0.0004   +0.0016   +0.0018   +0.0012   +0.0006   +0.0001   -0.0000
+  AU_Q_NMK   % level     +0.0384   +0.1204   +0.1980   +0.2489   +0.2508   +0.2376   +0.2590
+  AU_N_NMK   % level     +0.0097   +0.0306   +0.0503   +0.0632   +0.0637   +0.0603   +0.0657
+  AU_YHAT_NM_DEM abs         +0.0007   +0.0017   +0.0017   +0.0010   +0.0005   +0.0001   -0.0000
+  AU_G       % level     +0.0160   +0.0596   +0.1093   +0.2159   +0.3077   +0.3862   +0.4316
+  AU_KH      % level     +0.0022   +0.0189   +0.0346   +0.0662   +0.1117   +0.2114   +0.2885
+  AU_X_RES   % level     -0.0072   -0.0438   -0.0505   -0.0187   +0.0428   +0.1261   +0.1528
+  AU_NFA_GDP abs         +0.0352   +0.2506   +0.5637   +0.8294   +0.5638   +0.1184   -0.0024
+  AU_TB_GAP  abs         +0.0335   +0.0821   +0.0797   +0.0129   -0.0033   -0.0015   -0.0002
+  AU_S_GAP   abs         +0.0037   +0.0245   +0.0237   -0.0884   -0.0526   -0.0120   +0.0001
+  AU_W_G_GAP % level     +1.1988   +9.7110  +26.8678  +10.4682   +3.2689   -4.3611   -7.2147
+  AU_YEN     % level     +0.0448   +0.1949   +0.2808   +0.2259   +0.1263   +0.0853   +0.1005
+  AU_NFA_BAR abs         +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+STOP: P5 C-Q1 |dYER Q1| = +0.0413 %
+CHAIN STOPPED

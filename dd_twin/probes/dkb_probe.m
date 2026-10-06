@@ -1,4 +1,4 @@
-% dkb_probe -- READ-ONLY diagnosis instrument for D-KB (research/nonlinear_scope_2026-09-26/specs/DESIGN_D-KB.md,
+% dkb_probe -- READ-ONLY diagnosis instrument for D-KB (research/model_build/programmes/nonlinear_scope_2026-09-26/specs/DESIGN_D-KB.md,
 % model-sha1 491d626c3d1793957fd89de87336d2afd63d48fe, ruling R124, register §1.-660). MEASURES ONLY; NEVER WRITES
 % A PARAMETER, NEVER EDITS THE MODEL. Diagnoses the HY-vs-R0 AU_KB_NM overshoot on the eps_ustar_A arm of LR2 by
 % decomposing the business-investment host's long-run fixed point (design doc "(1) The algebra").
@@ -33,7 +33,7 @@
 %   DKB_REGIMES  -- comma list, subset of {R0,HY} (default 'R0,HY').
 %
 % ============================================================================ OUTPUT
-% Writes ONLY to research/nonlinear_scope_2026-09-26/evidence_DKB/dkb_T<T>_<cut-or-none>.txt (directory
+% Writes ONLY to research/model_build/programmes/nonlinear_scope_2026-09-26/evidence_DKB/dkb_T<T>_<cut-or-none>.txt (directory
 % created if missing). NEVER touches dd_twin/probes/lr_neutrality_report.txt, lr_transition_dump.txt, or any
 % other tracked report. LR_DUMP is never set by this script.
 %
@@ -126,7 +126,7 @@ QLIST = STDQ(STDQ <= T);
 assert(~isempty(QLIST), 'dkb_probe: DKB_T=%d is too small for any of the design''s report quarters {100,160,200,360,400}', T);
 
 % ---------------------------------------------------------------------------- OUTPUT PATH
-outdir = fullfile(repo, 'research', 'nonlinear_scope_2026-09-26', 'evidence_DKB');
+outdir = fullfile(repo, 'research', 'model_build/programmes/nonlinear_scope_2026-09-26', 'evidence_DKB');
 if ~exist(outdir, 'dir'), mkdir(outdir); end
 cutlabel = cutname; if isempty(cutlabel), cutlabel = 'none'; end
 outfile = fullfile(outdir, sprintf('dkb_T%d_%s.txt', T, cutlabel));

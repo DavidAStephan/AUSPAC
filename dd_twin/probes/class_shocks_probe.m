@@ -1,4 +1,4 @@
-% class_shocks_probe -- ROW 5.1 (research/lean/ROW_5.1.md), tag L43P, PROBE-ONLY: no
+% class_shocks_probe -- ROW 5.1 (research/model_build/dd_twin_port/lean/ROW_5.1.md), tag L43P, PROBE-ONLY: no
 % `.mod` edit, no battery owed (the 4c-H1/L36P precedent). Measures the new
 % shock_defs('class') mode's cost-push comparator against production's
 % CURRENT_IRF_PINS.txt pin block, and separately falsifies (or confirms) the row's

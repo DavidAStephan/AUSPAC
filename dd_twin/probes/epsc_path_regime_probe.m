@@ -1,4 +1,4 @@
-% epsc_path_regime_probe -- ROW 13 (ledger 5.6e), research/lean/ROW_5.6e.md, tag L50P,
+% epsc_path_regime_probe -- ROW 13 (ledger 5.6e), research/model_build/dd_twin_port/lean/ROW_5.6e.md, tag L50P,
 % PROBE-ONLY: no `.mod` edit, no battery owed, no wall/pin/ratchet added.
 %
 % WHAT THIS IS. §1.-349 recorded `eps_c` REFUSING on the HY multi-shock sweep
@@ -61,7 +61,7 @@ assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'epsc_path_regime_probe: 
 root = fileparts(pwd);                                     % dd_twin/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
-csvdir  = fullfile(repo, 'research', 'standard_shocks_2026-08-19', 'csv');
+csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 report  = fullfile(root, 'probes', 'epsc_path_regime_report.txt');
 
 fid  = fopen(report, 'w');

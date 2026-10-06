@@ -1,5 +1,5 @@
 % scale_inventory — S1 of the SCALE-HYGIENE pass (register §1.-94; rule
-% research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE.md).
+% research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE.md).
 %
 % WHAT THIS MEASURES AND WHY IT IS THE UNITS MAP'S EVIDENCE. §1.-93 established that
 % the §1.-90 kill is the ABSOLUTE-TOLERANCE class: `options_.dynatol.f` is an ABSOLUTE

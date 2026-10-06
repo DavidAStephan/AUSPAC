@@ -1,5 +1,5 @@
 % run_phase_attribution — STAGE 1b: the measured attribution for the legs shock_battery left
-% UNATTRIBUTED. Rule research/dd_twin_rdp_2026-08-23/DECISION_RULE_P41.md.
+% UNATTRIBUTED. Rule research/paper_rdp/dd_twin_rdp_2026-08-23/DECISION_RULE_P41.md.
 %
 % ⛔ Runs no battery item and writes no sealed report. Judge by
 % parity/phase_attribution_report.txt's final token, never the exit code (§1.-66).

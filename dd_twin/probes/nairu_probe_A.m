@@ -1,5 +1,5 @@
 % nairu_probe_A — D1 step 2 (register §1.-93; rule DECISION_RULE_A.md in
-% research/dd_twin_d1_nairu_2026-08-22/). Exact death quarter, divergence vs
+% research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/). Exact death quarter, divergence vs
 % marginality, fixed-size NAIRU sweep — on the RE-APPLIED state port. CWD = model.
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nairu_probe_A: CWD must be dd_twin/model');
 assert(any(strcmp(M_.endo_names, 'AU_YH_RATIO')), 'nairu_probe_A: port not applied');

@@ -9,7 +9,7 @@ function s = ydom_launch_shares(L)
 % :111 addpath(fullfile(root,'blocks'))), so both callers reach it.
 %
 % L: a struct with numeric COLUMN fields HH_COR, IB, IH, G, IG, X, M, IB_M, YER -- the nine dbase
-% histories research/nonlinear_scope_2026-09-26/nl4_e3_t0.m's own T0 probe reads and prints (its
+% histories research/model_build/programmes/nonlinear_scope_2026-09-26/nl4_e3_t0.m's own T0 probe reads and prints (its
 % LAUNCH SHARES line is this function's own convention, inlined there since T0 makes NO model
 % change; verified to reproduce that line's 6 d.p. values before this file was written).
 %

@@ -2,7 +2,7 @@
 % and whether its forward baseline carries any trend at all. Register §1.-81 ITEM 3.
 %
 % ⚠ THIS PROBE MEASURES. IT DOES NOT FIX. Decision rule pre-registered at
-% research/dd_twin_bgp_2026-08-21/DECISION_RULE_step_i.md, written before this ran and not
+% research/model_build/dd_twin_port/dd_twin_bgp_2026-08-21/DECISION_RULE_step_i.md, written before this ran and not
 % edited after.
 %
 % WHY. `bgp_probe` returned verdict D — the twin has no common trend growth rate, the top

@@ -385,7 +385,7 @@ sur(dbase, {'au_hh_ocor_drift', 'au_hh_ocor_ar_L1'}, ...
 % P48-era object that was NOT the belief core), collapsing production's pv_yh into three
 % parameters. consumption.mod's AU_PV_YH now carries production's own 15-leg literal instead.
 % ⛔ THE CHAIN WAS NOT MERELY COARSE, IT WAS MEASURABLY WRONG. Compared against production in
-% its OWN convention and with Check B's own unit bridges (research/t16_2026-09-01/):
+% its OWN convention and with Check B's own unit bridges (research/model_build/dd_twin_port/t16_2026-09-01/):
 %     b_yhat_nm +46.4 %, b_i_gap +41.1 %, b_pi_au_gap +41.1 %, b_u_gap -37.3 %,
 %     and ELEVEN states invisible to it = 13.8 % of the PV weight mass.
 % It also used wpv = (1-b)e'(I-bF)^-1 with NO trailing F -- the t-dated PV where production's
@@ -676,7 +676,7 @@ end
 % state or a closed ruling.
 g7_refused = {'beta_ct'};
 % ⭐⭐⭐ S1.2 / G24 RETRY SWITCH (2026-09-01; register §1.-245, prereg
-% research/g10_2026-09-01/PREREG_S1_2_BETA_CT_RETRY.md). AUSPAC_S7G_RETRY_BETA_CT=1 LIFTS the
+% research/model_build/dd_twin_port/g10_2026-09-01/PREREG_S1_2_BETA_CT_RETRY.md). AUSPAC_S7G_RETRY_BETA_CT=1 LIFTS the
 % refusal for ONE probe run, wiring beta_ct at production's own value. It mirrors AUSPAC_S7G_OFF
 % and it is ADDITIVE: unset -- every ordinary run, every battery, every commit -- beta_ct stays
 % refused at 0 and every control below keeps its current meaning.
@@ -732,7 +732,7 @@ if g7_retry_ct
     g7_refused = {};
     fprintf(['\n⚠⚠⚠ G24 RETRY ACTIVE (AUSPAC_S7G_RETRY_BETA_CT): beta_ct is wired at ' ...
              'PRODUCTION''S value, not refused.\n    PROBE, not a landed configuration. Prereg: ' ...
-             'research/g10_2026-09-01/PREREG_S1_2_BETA_CT_RETRY.md\n\n']);
+             'research/model_build/dd_twin_port/g10_2026-09-01/PREREG_S1_2_BETA_CT_RETRY.md\n\n']);
 end
 for k = 1:size(g7map,1)
     if ismember(g7map{k,2}, g7_zero) || ismember(g7map{k,2}, g7_refused)

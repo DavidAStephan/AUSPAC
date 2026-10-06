@@ -4,7 +4,7 @@ function diag_pv_u_scale(mode)
 % Two estimators, both computed every run:
 %   LEGACY (Monte-Carlo, T=30000, rng(7)) -- kept for continuity; prints the original
 %     'SCALE lambda=...' line unchanged. ~0.706% relative sampling sd across seeds (see
-%     research/long_horizon_2026-07-25/A2_kappa_w_regime2_design.md C3) -- NOT suitable for a
+%     research/model_build/ll_production/long_horizon_2026-07-25/A2_kappa_w_regime2_design.md C3) -- NOT suitable for a
 %     commit-time drift gate.
 %   EXACT (stationary-covariance / Lyapunov-doubling) -- deterministic to machine precision.
 %     Prints 'LAMBDA_EXACT = ...' unconditionally; this is the line
@@ -164,7 +164,7 @@ fprintf(fid, '%% Measured forward-branch (REGIME=1) lambda is 0.078787 -- the ap
 fprintf(fid, '%% AND has the differential''s sign backwards (the forward regime is WEAKER, not stronger). It failed\n');
 fprintf(fid, '%% because it substituted the BELIEF AR(1) rho_u_gap=0.9123 for the model-solved live u_gap process,\n');
 fprintf(fid, '%% and because a univariate AR(1) PV ratio is not the OLS slope. Do not re-derive from it.\n%%\n');
-fprintf(fid, '%% ADJUDICATED-KEEP (2026-07-25, research/stages012_2026-07-25/Q3_doctrine_ruling.md): AUSPAC pins\n');
+fprintf(fid, '%% ADJUDICATED-KEEP (2026-07-25, research/model_build/ll_production/stages012_2026-07-25/Q3_doctrine_ruling.md): AUSPAC pins\n');
 fprintf(fid, '%% transmission normalisation constants to the belief companion''s own sustained/long-run moments\n');
 fprintf(fid, '%% (the agents'' forecasting model), because that is the only pinning space that is deterministic,\n');
 fprintf(fid, '%% shock-mix-free, and regime-invariant; realised live-simulation moments are diagnostics whose\n');
@@ -178,7 +178,7 @@ fprintf(fid, '%% lambda_model(REGIME=0)=0.106617 vs lambda_companion=%.8f (+8.8%
 fprintf(fid, '%% regime dependence. (This regime note is a 2026-07-25 measurement; the sentence here used to\n');
 fprintf(fid, '%% end "kappa_w stays 351.7", another hardcoded claim about a literal this file does not set -- removed\n');
 fprintf(fid, '%% 2026-08-11.) Full adjudication of record:\n');
-fprintf(fid, '%% research/stages012_2026-07-25/Q3_doctrine_ruling.md (also see A2_kappa_w_regime2_design.md).\n');
+fprintf(fid, '%% research/model_build/ll_production/stages012_2026-07-25/Q3_doctrine_ruling.md (also see A2_kappa_w_regime2_design.md).\n');
 fprintf(fid, '%% ===============================================================================================\n');
 fclose(fid);
 fprintf('Wrote kappa_w_lambda_cache.txt (lambda_companion=%.8f, offset=%.3f%%)\n', lambda_exact, kw_off*100);

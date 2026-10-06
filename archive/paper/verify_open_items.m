@@ -3,7 +3,7 @@
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 clear oo_ M_ options_;
 dynare au_pac.mod nograph
-outdir = fullfile('..','research','rdp_fix_2026-07-31','_verifier');
+outdir = fullfile('..','research','paper_rdp/rdp_fix_2026-07-31','_verifier');
 fid = fopen(fullfile(outdir,'open_items_18_27_28.txt'),'w');
 sc = 0.25/0.1105;   % pin convention: 100bp eps_i
 fprintf(fid,'scale = 0.25/0.1105 = %.6f\n', sc);

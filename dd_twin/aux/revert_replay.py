@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""revert_replay.py -- ROW T2.1 (research/lean/ROW_T2.1.md): REPLAY EVERY HISTORICAL REVERT.
+"""revert_replay.py -- ROW T2.1 (research/model_build/dd_twin_port/lean/ROW_T2.1.md): REPLAY EVERY HISTORICAL REVERT.
 
 WHY IT EXISTS. The completion workflow's Tier 2 asks whether §C1's two clause-3 amendments (KE1, KE2)
 change the historical revert rate. A memory of the rows cannot answer that; the rows' own scored CSVs
@@ -41,7 +41,7 @@ OUT = os.path.join(HERE, 'revert_replay_report.txt')
 REL = 'dd_twin/parity/biphasic_legs.csv'
 REG = 'research/open project issues.md'
 OLD_BLOB = 'ea84bdc64fe6d100d512f1ba84d68b7c3172b760'   # clause3_scan.py before row T2.1 (snap_T2.1/HASHES.txt)
-E = 'research/ecb_ladder_2026-09-02/'
+E = 'research/model_build/dd_twin_port/ecb_ladder_2026-09-02/'
 UNCOUNTED = ('R17-LICENSED', 'NOT A TRIP', 'NOT MEASURED', 'RECORDED ONLY')
 
 # (tag, ledger rows, pre, post, the row's own adjudication record [files, 'REG:<section>'], [(clause, text, cite)])
@@ -49,13 +49,13 @@ ATTEMPTS = [
     ('L31C', ['3.1'], E + 'biphasic_legs_BEFORE_3_1.csv', E + 'biphasic_legs_AFTER_3_1_L31C.csv',
      [E + 'ADJUDICATION_3_1_L31B.md', 'REG:306'],
      [('1', 'R17-LICENSED: fx_ok FALSE in R0 is the FX_Q1_POS_PIN breach of a lagged-10y stage -- R17 (§5(2)) re-pins '
-            'the first such breach if the row otherwise lands', '§1.-306 headline; research/lean/ROW_3.1.md:27,62'),
+            'the first such breach if the row otherwise lands', '§1.-306 headline; research/model_build/dd_twin_port/lean/ROW_3.1.md:27,62'),
       # verifier read 3: clause 4 was never re-read for this attempt. Its own record calls C5 "NOT TRIPPED, degraded
       # and disclosed"; but C5 parsed the coefficients against the SAME table that wrote the history, a control that
       # could not fail -- the class row 3.8C counted as a clause-4 STOP. The one-test rule counts it here too.
       ('4', 'a control that could not fail: C5 read the same table that wrote the history (its own record: "degraded '
             'and disclosed", NOT TRIPPED); counted as row 3.8C counted its tautological controls',
-       E + 'ADJUDICATION_3_1_L31B.md:25; research/lean/ROW_3.8C.md clause line')]),
+       E + 'ADJUDICATION_3_1_L31B.md:25; research/model_build/dd_twin_port/lean/ROW_3.8C.md clause line')]),
     ('L34A', ['3.1', '3.2', '1.3'], E + 'biphasic_legs_BEFORE_3_1_3_2.csv', E + 'L34A_reports/biphasic_legs_L34A.csv',
      [E + 'ADJUDICATION_3_1_3_2_L34A.md', 'REG:321'],
      # verifier read 5: this attempt's clause 4 was silent
@@ -67,25 +67,25 @@ ATTEMPTS = [
      [('4', 'printing obligation: C1-C3, C5-C8, C17, C18, C-W1..3 did not print (a STOP)',
        E + 'ADJUDICATION_3_1_3_2_3_3_L35B.md "4 -- TRIPPED (STOP)"')]),
     ('L54A', ['3.1'], 'git:70f08062^', E + 'L54A_evidence/parity/biphasic_legs.csv',
-     ['research/lean/ROW_3.1.md', 'REG:367'],
+     ['research/model_build/dd_twin_port/lean/ROW_3.1.md', 'REG:367'],
      [('1', 'R17-LICENSED: fx_ok FALSE in R0 (irf_s(1) = +2.36e-08) and PF (fx(1) = -2.61e-04) is the FX_Q1_POS_PIN '
             'breach of a lagged-10y stage; the row itself says R17 re-pins it if the row otherwise lands',
-       'research/lean/ROW_3.1.md:27,36,62'),
+       'research/model_build/dd_twin_port/lean/ROW_3.1.md:27,36,62'),
       ('2', 'RECORDED ONLY: TOTALGAP 103 -> 106, INSIDE 22 -> 19, Check Z 41 -> 47 -- its Check-Z half is scored below',
-       'research/lean/ROW_3.1.md:37; dd_twin/L54A_guards.log:12 (gitignored run log)'),
+       'research/model_build/dd_twin_port/lean/ROW_3.1.md:37; dd_twin/L54A_guards.log:12 (gitignored run log)'),
       # verifier read 4: this attempt's clause 4 was never entered
       ('4', 'NOT MEASURED: rb3a_probe ABORTED because its R-B3(a) rewrite anchors on the perceived-law AU_I10Y_GAP line 3.1 '
             'RETIRES -- probe and stage are mutually exclusive as written (a battery probe\'s walls unmeasured, not a failed '
-            'control of the row\'s own; a re-land must resolve it)', 'research/lean/ROW_3.1.md:37,39,58-61')]),
+            'control of the row\'s own; a re-land must resolve it)', 'research/model_build/dd_twin_port/lean/ROW_3.1.md:37,39,58-61')]),
     ('L55A', ['3.8C'], 'git:da0719e0^', E + 'L55A_evidence/biphasic_legs.csv',
-     ['research/lean/ROW_3.8C.md', 'REG:369'],
-     [('1', 'NOT MEASURED: PF and RB3A aborted on the row\'s own typed pf_termpe wall', 'research/lean/ROW_3.8C.md P5'),
+     ['research/model_build/dd_twin_port/lean/ROW_3.8C.md', 'REG:369'],
+     [('1', 'NOT MEASURED: PF and RB3A aborted on the row\'s own typed pf_termpe wall', 'research/model_build/dd_twin_port/lean/ROW_3.8C.md P5'),
       ('2', 'RECORDED ONLY: TOTALGAP 103 -> 104, INSIDE 22 -> 21, Check Z 41 -> 50 -- its Check-Z half is scored below',
-       'research/lean/ROW_3.8C.md clause line'),
+       'research/model_build/dd_twin_port/lean/ROW_3.8C.md clause line'),
       ('4', 'the row\'s own controls defective -- "FOUR OF THIS ROW\'S OWN CONTROLS WERE DEFECTIVE" (its clause line says '
-            'three) -- a STOP', 'research/lean/ROW_3.8C.md settle 4 and clause line; §1.-369'),
+            'three) -- a STOP', 'research/model_build/dd_twin_port/lean/ROW_3.8C.md settle 4 and clause line; §1.-369'),
       ('5', 'NOT A TRIP: Check H FAIL, but clause 5 reads "fix the construction, never the pin" -- not a revert',
-       'dd_twin/aux/STANDING_CLAUSES.md clause 5; research/lean/ROW_3.8C.md clause line')]),
+       'dd_twin/aux/STANDING_CLAUSES.md clause 5; research/model_build/dd_twin_port/lean/ROW_3.8C.md clause line')]),
     ('L26A', ['2.5'], E + 'biphasic_legs_BEFORE_2_5.csv', E + 'biphasic_legs_AFTER_2_5_L26A.csv',
      [E + 'PREREG_2_5_T15_LR_USER_COST.md', 'REG:299'],
      [('2', 'RECORDED ONLY: INSIDE 16 -> 15 and TOTALGAP 109 -> 110, both ATTRIBUTED -- the row\'s clause 2 needs an '
@@ -104,19 +104,19 @@ ATTEMPTS = [
     ('L14A', ['1.4'], None, None, [],
      [('3', 'UNDETERMINED: eps_s/dwelling_investment_pct -0.237 -> +0.226 vs cert -1.168 was scored at ARGMAX before the '
             'T1 labels existed; clause 3(b)\'s LOBE-ORDER exemption cannot be ruled out without a scored csv',
-       'research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md row 1.4; §1.-281'),
+       'research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md row 1.4; §1.-281'),
       ('5', 'NOT A TRIP: its clause 5 (PREREG_CPI_AGGREGATE §4, adopted verbatim at PREREG_1_4:42) reads "Check H '
             'disagrees with any of the three => fix the construction, not a pin"; AU_IH_TARGET is not one of the three',
-       'research/phase_c_2026-09-02/PREREG_CPI_AGGREGATE.md:101'),
+       'research/model_build/dd_twin_port/phase_c_2026-09-02/PREREG_CPI_AGGREGATE.md:101'),
       # ⛔ verifier read 6: first cited the CPI-aggregate controls AG-C1..C9 and said "no result survives" -- both wrong.
       ('4', 'UNDETERMINED ON ONE CONTROL: the row\'s own are L14-C1..C3; §1.-281 records L14-C2 (Check B PASS) and '
             'reports the L14-C3 diff read, but L14-C1\'s result is not stated ("dwelling.m\'s cross-check restated")',
-       'research/ecb_ladder_2026-09-02/PREREG_1_4_IH_TARGET_LR_LOADINGS.md:39-41; §1.-281')]),
+       'research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_1_4_IH_TARGET_LR_LOADINGS.md:39-41; §1.-281')]),
     ('L38D', ['4b-M6'], None, None, [],
      [('1', 'P8: pf_termpe REFUSED AU_PQ_NM on the SPREAD wall (0 of 145 legs moved, both csvs byte-identical)',
        'research/open project issues.md §1.-334'),
       ('4', 'NOT MEASURED: C-BI / C-EQ / C-LIT PASS; nine controls NOT REACHED (the run stopped on clause 1 first)',
-       'research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md row 4b-M6; §1.-334')]),
+       'research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md row 4b-M6; §1.-334')]),
 ]
 LEDGER = {'3.1': 'L54A', '3.2': 'L35B', '3.3': 'L35B', '1.3': 'L35B', '1.4': 'L14A', '2.5': 'L26A',
           '4b-M6': 'L38D', '3.8C': 'L55A'}
@@ -237,7 +237,7 @@ def main():
     R8 = new.r8_members()
     out = []
     P = out.append
-    P('REVERT REPLAY -- row T2.1 (research/lean/ROW_T2.1.md). GENERATED; never hand-edited.')
+    P('REVERT REPLAY -- row T2.1 (research/model_build/dd_twin_port/lean/ROW_T2.1.md). GENERATED; never hand-edited.')
     P('OLD scorer = clause3_scan.py blob %s (before row T2.1) ; NEW = the working clause3_scan.py' % OLD_BLOB[:12])
     P('floor NEGL = %.3e (negl_floor.m) ; KNIFE = %.2f (equivalence_battery.m) -- both parsed, never typed' % (new.NEGL, new.KNIFE))
     P('clause 2 Check-Z half, the STATED READING: a new DEFECT is adjudicated iff the row\'s own record NAMES it '

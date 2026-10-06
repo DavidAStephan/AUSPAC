@@ -1,6 +1,6 @@
 #!/bin/zsh
 # run_block_check.sh <block> <tag> — the STAGE 2 per-block cycle of
-# research/WORKFLOW_dd_twin_BELIEF_CORE_FANOUT.md §4:
+# research/model_build/dd_twin_port/WORKFLOW_dd_twin_BELIEF_CORE_FANOUT.md §4:
 #     wire -> block compile+mint -> build_joint -> CHECK B -> record.
 #
 # ⭑ WHY build_joint IS IN THE LOOP AND NOT OPTIONAL. Check B reads

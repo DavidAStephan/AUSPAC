@@ -3,7 +3,7 @@
 % READ-ONLY w.r.t. au_pac.mod: it never edits the .mod. It compiles ONCE and then varies
 % M_.params in memory. Output -> fx_joint_sweep_out.txt (gitignored) or $FX_SWEEP_OUT.
 %
-% WHY THIS EXISTS. research/sgap_wedge_2026-08-11/FX_BLOCK_REDERIVATION_SPEC.md 5(2): the FX block
+% WHY THIS EXISTS. research/blocks/trade_fx/sgap_wedge_2026-08-11/FX_BLOCK_REDERIVATION_SPEC.md 5(2): the FX block
 % has FIVE calibrated coefficients and at least four properties that must hold at once. Every past
 % attempt (M6, M7 FIX-A, R1, V1, V2a, V2b) moved ONE coefficient and read ONE number. Two
 % predictions about this block were wrong inside a single session, so the rule is now: sweep and

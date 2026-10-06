@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # check_appendix_tables.sh -- Stage 3 acceptance checks for the Appendix C/D generator
-# pipeline (research/rdp_fix_2026-07-31/C_appendix_generators.md §4). Read-only, no Dynare
+# pipeline (research/paper_rdp/rdp_fix_2026-07-31/C_appendix_generators.md §4). Read-only, no Dynare
 # compile, no clean-tree precondition -- a viable Tier-3 Leg F candidate. Thin wrapper: the
 # actual logic is check_appendix_tables.py (kept as pure python3 for testability).
 #

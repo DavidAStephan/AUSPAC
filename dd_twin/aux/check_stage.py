@@ -7,7 +7,7 @@ checked are MECHANICAL, and an agent doing mechanical work costs a context windo
 those four; the agent's ONE remaining read moves to AFTER the run, where it catches the things a
 script cannot (a false narrative claim, a mislabelled unit, an over-claimed header).
 
-WHAT IT CHECKS, from research/lean/ROW_<id>.md's own declarations:
+WHAT IT CHECKS, from research/model_build/dd_twin_port/lean/ROW_<id>.md's own declarations:
   S1  every anchor in the `Files:` list is a real tracked path, and the working tree modifies
       EXACTLY that set (no more, no less) -- the scope claim a prereg makes is usually wrong by
       the ledger row it also had to touch, so ledger/plan/register paths are ALLOWED and PRINTED.
@@ -30,10 +30,10 @@ CLAUSES = os.path.join('dd_twin', 'aux', 'STANDING_CLAUSES.md')
 # Paths a stage is ALWAYS allowed to touch: the ladder's own bookkeeping. Check O's S1 requires
 # the ledger row and the plan paragraph to exist BEFORE the row does, so a prereg that declares
 # "only my two files" is routinely wrong by these -- that was a real disclosure on 2026-09-07.
-BOOKKEEPING = ('research/lean/', 'research/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md',
-               'research/dd_twin_ecb_audit_2026-09-02/SYNTHESIS_AND_WORKFLOW.md',
-               'research/open project issues.md', 'research/workflow_sep2.md',
-               'research/ecb_ladder_2026-09-02/')
+BOOKKEEPING = ('research/model_build/dd_twin_port/lean/', 'research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md',
+               'research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/SYNTHESIS_AND_WORKFLOW.md',
+               'research/open project issues.md', 'research/sessions_archive/workflow_sep2.md',
+               'research/model_build/dd_twin_port/ecb_ladder_2026-09-02/')
 
 # ⭐ BATTERY OUTPUTS (2026-09-07, ladder row 5.4 -- the LEAN ladder's first battery row). S1 was
 # built for probe-only rows, where the touched set is two or three files. A BATTERY legitimately
@@ -57,7 +57,7 @@ def main():
     if len(sys.argv) != 2:
         print(__doc__.strip().split('USAGE:')[1].strip()); return 1
     rid = sys.argv[1]
-    rowf = os.path.join('research', 'lean', 'ROW_%s.md' % rid)
+    rowf = os.path.join('research', 'model_build/dd_twin_port/lean', 'ROW_%s.md' % rid)
     ap = os.path.join(REPO, rowf)
     if not os.path.isfile(ap):
         print('CHECK STAGE: FAIL -- %s does not exist' % rowf); return 1

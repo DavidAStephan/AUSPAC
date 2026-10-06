@@ -1,6 +1,6 @@
 % pf_hosts_loo_probe — LADDER ROW 4b-M9 (S4): a LEAVE-ONE-OUT over the eleven `res_carry =
 % 'hosts'` constants, measuring which carried residual(s) drive the price host's PF excess.
-% STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_4BM8_M9.md §1.2 (2026-09-04).
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4BM8_M9.md §1.2 (2026-09-04).
 % <model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin after L29A: endo 372 (aux 66) |
 %  exo 122 | param 738 | mod_sha1 6d584195df63>
 %

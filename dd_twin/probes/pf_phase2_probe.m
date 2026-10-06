@@ -50,7 +50,7 @@
 % the model's own mixed-sign mode superposition — the worst-quarter error changes SIGN
 % between rungs 60 and 80 and |error| stalls at rung 100; warm-start chain acquitted at
 % 3.6e-13 pp, terminal machinery acquitted by a termPE = 0 control ladder), so a longer
-% horizon can be read. Rule: research/dd_twin_leg_c_horizon_2026-08-21/DECISION_RULE.md.
+% horizon can be read. Rule: research/model_build/dd_twin_port/dd_twin_leg_c_horizon_2026-08-21/DECISION_RULE.md.
 %
 % CWD CONTRACT: CWD = dd_twin/model/, called BY NAME. Judge by the report's token.
 % ⚠ MATLAB segfaults at TEARDOWN after a PF run (§1.-66) — the exit code is not the
@@ -236,7 +236,7 @@ frep('  %-31s %-9s %-11s %-12s %-11s %-5s %-10s %-10s\n', '   the §1.-95 correc
 %     negative-control block.]
 %   - The abs-resid / wall / iter columns are NOT comparable to the published table and
 %     are labelled as such in the report. The published §1.-85/§1.-88 vintage is archived
-%     at research/dd_twin_scale_hygiene_2026-08-22/before/probes/pf_phase2_report.txt.
+%     at research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/before/probes/pf_phase2_report.txt.
 stages = { ...
   'baseline (stopping rule §1.-95)', struct('tolmode','relative'); ...
   '+ [obsolete] scale-aware wall',   struct('tolmode','relative'); ...
@@ -258,7 +258,7 @@ stages = { ...
 % (the fp's 2T seed is itself RAMPED — a single T -> 2T grow-continuation is too far
 % under trend-ON, measured on this session's first attempt)
 % ⚠⚠⚠ THE LIVE LEGS RUN ON tolmode 'relative' AND ARE GATED ON THE RELATIVE RESIDUAL
-% (§1.-95; rule research/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md).
+% (§1.-95; rule research/model_build/dd_twin_port/dd_twin_scale_hygiene_2026-08-22/DECISION_RULE_RS2.md).
 % `dynatol.f` is a STOPPING rule; `d.relres` is the CORRECTNESS test; asserting on
 % Dynare's absolute status conflated the two. §1.-94's scale-hygiene pass exposed it:
 % once the units were hygienic the 'derived' wall collapsed onto its typed 1e-9 floor,
@@ -1037,7 +1037,7 @@ frep('\n');
 % terminal machinery. The criterion is testing |.| of a signed, sign-crossing object;
 % whether that criterion should be restated is STATED FOR THE PRINCIPAL, not taken here.
 %
-% The restatement, PRE-REGISTERED in research/dd_twin_pf_terminal_2026-08-21/DECISION_RULE.md
+% The restatement, PRE-REGISTERED in research/model_build/dd_twin_port/dd_twin_pf_terminal_2026-08-21/DECISION_RULE.md
 % before this run: a horizon LADDER over one fixed reported window, asserting that the IRF
 % CONVERGES in the horizon and DISCLOSING what is left. That is a stronger claim than one
 % T-vs-2T comparison — it establishes the shape of the dependence, not just its size at one

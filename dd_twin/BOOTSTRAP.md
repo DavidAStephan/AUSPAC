@@ -27,7 +27,7 @@ runners; edit them for a different machine).
   `data/wdr_observable_q.csv` (build_dbase's five readtable sources).
 - Frozen-reference artefacts (READ-only; frozen by Check FZ, §1.-695): `dd_twin/ported/model_object.json`
   (the ported parameter source every block asserts against),
-  `dd_twin/ported/CURRENT_IRF_PINS.txt`, `research/standard_shocks_2026-08-19/csv/eps_i.csv`,
+  `dd_twin/ported/CURRENT_IRF_PINS.txt`, `research/comparators/standard_shocks_2026-08-19/csv/eps_i.csv`,
   `archive/pf/pf_e2_report.txt` (exhibit comparators).
 - Everything else the battery loads (`dbase.mat`, `supply_calib.mat`,
   `consumption_design2_mint.mat`, the compiled joints) is BUILT by the run itself.

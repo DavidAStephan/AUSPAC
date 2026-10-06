@@ -51,7 +51,7 @@ fprintf('    Market-VA closure S (full: strip + C4 add-back) = %.12f  vs w_qn_nm
 nmkclose = P('w_c')*P('n_c')+P('w_ib')*P('n_ib')*(1-P('w_ib_m'))+P('w_ib')*P('phi_mcapex_nmk')*P('w_ib_m')+P('w_ih')*P('n_ih')+P('w_gc')*P('w_nm_g')+P('w_gi')*P('n_gi')+P('w_x')*P('n_x');   % FULL-S_nmk: mining strip on the ib leg PLUS the Stage J non-market add-back -- same formula as check (b). Before Stage J (2026-08-04) there was NO add-back here, because dln_Q_nmk_dem had none: a mining-capex dollar generated exactly zero non-market VA. phi_mcapex_nmk is 0 at chi_mcapex=0, so this term is inert on the pre-J model.
 nres = abs(nmkclose - P('w_qn_nmk'))/P('w_qn_nmk');
 fprintf('    Non-mkt-VA closure S_nmk (full)                 = %.12f  vs w_qn_nmk = %.6f  rel resid = %.2e  (BY CONSTRUCTION since 2026-08-02; tol 1e-9)\n', nmkclose, P('w_qn_nmk'), nres);
-assert(mres <= 1e-9 && nres <= 1e-9, 'WEIGHT CLOSURE violated (S or S_nmk off target). Diagnose: python3 archive/aux/check_weight_closure.py --explain; doctrine: research/weight_closure_2026-08-02/SPEC_A_closure.md');
+assert(mres <= 1e-9 && nres <= 1e-9, 'WEIGHT CLOSURE violated (S or S_nmk off target). Diagnose: python3 archive/aux/check_weight_closure.py --explain; doctrine: research/model_build/accounting_identities/weight_closure_2026-08-02/SPEC_A_closure.md');
 
 % --- stochastic simulation (fixed seed) ---
 rng(12345); H = 6000; burn = 1000;

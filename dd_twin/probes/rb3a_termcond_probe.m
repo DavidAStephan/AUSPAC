@@ -1,5 +1,5 @@
 % rb3a_termcond_probe — REPORT-ONLY attribution of the R-B3(a) K6 kill (LEG C 1.510e-03
-% against 1e-3; research/dd_twin_rb3a_2026-08-22/). Question: is the horizon dependence
+% against 1e-3; research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/). Question: is the horizon dependence
 % the TERMINAL CONTINUATION of the 10y's lead auxiliaries (a harness object — the
 % policy-rate gap held FLAT beyond T+1, the pre-registered condition) or the economics?
 % Two conditions, same everything else: 'flat' (reproduces the kill) and 'ar' (the gap

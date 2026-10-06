@@ -1,4 +1,4 @@
-% pretest_division_speeds.m -- Option B decision gate (research/IO_LINKAGES_SCOPING_2026-07-23.md,
+% pretest_division_speeds.m -- Option B decision gate (research/blocks/industry/IO_LINKAGES_SCOPING_2026-07-23.md,
 % recommended-path pre-test (ii)). PRE-REGISTERED RULE (from the scoping doc): a LIVE quantity-side
 % split of the non-mining market changes aggregate IRFs only if division adjustment speeds are
 % materially and robustly different from the aggregate; otherwise Option B stays "never by default"

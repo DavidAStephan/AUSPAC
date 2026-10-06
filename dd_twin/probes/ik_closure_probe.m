@@ -1,6 +1,6 @@
 % ik_closure_probe — step (ii) step 2: THE I/K CLOSURE, MEASURED NOT WRITTEN
 % (register §1.-84; decision rule pre-registered at
-% research/dd_twin_step_ii_2026-08-21/DECISION_RULE_step2.md, written before this
+% research/model_build/dd_twin_port/dd_twin_step_ii_2026-08-21/DECISION_RULE_step2.md, written before this
 % file and not edited after).
 %
 % §1.-77 named the I/K stock-flow closure as a debt; §1.-81 ruled it could not be the

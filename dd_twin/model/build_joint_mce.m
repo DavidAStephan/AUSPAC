@@ -43,7 +43,7 @@ function info = build_joint_mce(opts)
 % Deleting them would change the variable set and with it every by-name mapping the
 % probes rely on.
 
-% R-B3(a) (register §1.-89 ruling, probe research/dd_twin_rb3a_2026-08-22/): the
+% R-B3(a) (register §1.-89 ruling, probe research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/): the
 % FINANCIAL/FX extension of the transform. The twin's 10y is ALREADY a 40-quarter
 % expectations-hypothesis average — computed off the PERCEIVED policy law
 % (au_i10y_i0/i1, DERIVED in blocks/financial.m from au_taylor_rho). Under perfect

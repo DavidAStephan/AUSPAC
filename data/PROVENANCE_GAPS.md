@@ -1,6 +1,6 @@
 # AUSPAC data provenance (derived intermediates)
 
-Tracked from the 2026-06-22 deep data audit (`research/DATA_AUDIT_2026-06-22.md`, findings FRX-1 / HGI-05 / PCC-2 / HD-2).
+Tracked from the 2026-06-22 deep data audit (`research/audits_reviews/DATA_AUDIT_2026-06-22.md`, findings FRX-1 / HGI-05 / PCC-2 / HD-2).
 Status updated 2026-06-22 after a reconstruction pass: where a derived product could be reproduced from committed raw, a
 **verified builder is now committed**; where it cannot, the **source series are identified** and the exact blocker is recorded.
 
@@ -32,4 +32,4 @@ trends); AUSPAC imposes beta_x = beta_m_ne = 1 with constant drifts (g_x, g_m) i
 BGP-consistent in simulation, but over history import penetration grew faster than absorption.
 **Any future re-estimation of beta_x/beta_m_* on LEVELS data must include a deterministic trend
 term, or the elasticity estimates will be biased upward** (they will absorb the penetration trend).
-Source: research/ECBMC_COMPARISON_GAPS_VS_LEVELS_2026-07-04.md item T4/S11.
+Source: research/comparators/ECBMC_COMPARISON_GAPS_VS_LEVELS_2026-07-04.md item T4/S11.
