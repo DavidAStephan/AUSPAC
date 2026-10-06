@@ -17,7 +17,7 @@ for a = 1:numel(sh.exo)
         error('shock_run_arm: unknown shock kind %s', sh.kind);
     end
 end
-s1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
+s1 = twin_simul_bw(init, T, dseries(X1, last+1, exon));
 switch sh.kind
   case 'res',   dbg = sprintf('applied as a Q1 innovation to %s', strjoin(sh.exo, ' + '));
   case 'level', dbg = sprintf('applied as a PERMANENT level shift to %s (all %d quarters)', ...

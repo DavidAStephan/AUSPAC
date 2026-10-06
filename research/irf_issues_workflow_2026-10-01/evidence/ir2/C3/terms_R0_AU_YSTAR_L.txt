@@ -1,0 +1,10 @@
+# cons_1pctgdp_fxfix | R0 | model consumption_joint (line 3010) | eq AU_YSTAR_L
+#   AU_YSTAR_L = AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(1+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_K)-AU_ELS_L))-au_ces_alpha)
+# deviation (s1 - s0) of each top-level term, x100; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=4        h=8       h=12       h=20       h=30       h=40       h=60       h=99
++ AU_ELS_L                                                                   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ au_ces_gamma_l                                                             +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ au_ces_sigma / (au_ces_sigma - 1) * log(1 + au_ces_alpha * exp((au_...     +0.00026   +0.01230   +0.00571   -0.00873   -0.02052   -0.01789   -0.01639   -0.01054   -0.00399
+= sum of terms                                                               +0.00026   +0.01230   +0.00571   -0.00873   -0.02052   -0.01789   -0.01639   -0.01054   -0.00399
+LHS AU_YSTAR_L                                                               +0.00026   +0.01230   +0.00571   -0.00873   -0.02052   -0.01789   -0.01639   -0.01054   -0.00399
+# identity residual max|LHS - sum| over h >= 0: shocked 7.994e-15, no-shock 9.770e-15

@@ -46,7 +46,7 @@ G = {'AU_Y_GAP','AU_U_GAP','AU_I_GAP','AU_PI_GAP','AU_S_GAP','AU_H_GAP','AU_YHAT
 for it = 0:NIT
     M_.params = P0; setenv('TWIN_REBASE_YUP', sprintf('%.10g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.10g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.10g', mup));
     [initB, innov0B, ~, lastB] = twin_baseline(T);
-    sim0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+    sim0 = twin_simul_bw(initB, T, innov0B); rs = (lastB+1):(lastB+T);
     g = @(v) sim0{v}(rs).data; yg = g('AU_Y_GAP'); ug = g('AU_U_GAP'); mg = g('AU_YHAT_NM_DEM');
     v = cellfun(@(n) sim0{n}(rs(end)).data, G);
     fprintf(fid,'%4d %+12.6f %+12.6f | %+12.5f %+12.5f %+12.5f %+12.5f %+12.5f %+12.5f\n', it, yup, nadd, 100*v(1), v(2), v(3), v(4), v(5), 100*v(6));

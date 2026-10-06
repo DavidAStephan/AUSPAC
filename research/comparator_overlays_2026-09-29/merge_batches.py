@@ -2,10 +2,16 @@
 """merge_batches.py -- stack auspac_ddform.csv (the first run's R0 rows) with every auspac_ddform_<suffix>.csv written by
 run_batches.sh into auspac_ddform.csv, later files replacing earlier rows with the same (source_ref, variant, variable, unit, horizon).
 Also concatenates the batch reports into comparator_arms_report.txt (after the first run's R0 section)."""
-import csv, glob, os
+import csv, glob, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 main = os.path.join(HERE, 'auspac_ddform.csv')
-files = [main] + sorted(glob.glob(os.path.join(HERE, 'auspac_ddform_*.csv')), key=os.path.getmtime)
+# IR1 (2026-10-05): --only PREFIX builds auspac_ddform.csv FRESH from auspac_ddform_<PREFIX>*.csv alone (and the report from
+# comparator_arms_report_<PREFIX>*.txt alone), so a re-run with a new arm set carries no rows from an earlier run. Default unchanged.
+ONLY = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
+if ONLY:
+    files = sorted(glob.glob(os.path.join(HERE, 'auspac_ddform_%s*.csv' % ONLY)), key=os.path.getmtime)
+else:
+    files = [main] + sorted(glob.glob(os.path.join(HERE, 'auspac_ddform_*.csv')), key=os.path.getmtime)
 rows, hdr = {}, None
 for f in files:
     with open(f, encoding='utf-8') as fh:
@@ -21,8 +27,9 @@ print('merged -> auspac_ddform.csv:', len(rows), 'rows')
 arms = sorted({(k[0], k[1]) for k in rows})
 print('arm x regime cells:', len(arms))
 rep = os.path.join(HERE, 'comparator_arms_report.txt')
-parts = [open(rep, encoding='utf-8').read().split('\nPF SETUP')[0]]
-for f in sorted(glob.glob(os.path.join(HERE, 'comparator_arms_report_*.csv')) + glob.glob(os.path.join(HERE, 'comparator_arms_report_*.txt')), key=os.path.getmtime):
+parts = [] if ONLY else [open(rep, encoding='utf-8').read().split('\nPF SETUP')[0]]
+pat = 'comparator_arms_report_%s*.txt' % ONLY if ONLY else 'comparator_arms_report_*.txt'
+for f in sorted(glob.glob(os.path.join(HERE, pat)) + ([] if ONLY else glob.glob(os.path.join(HERE, 'comparator_arms_report_*.csv'))), key=os.path.getmtime):
     parts.append('\n===== %s =====\n' % os.path.basename(f) + open(f, encoding='utf-8').read())
 open(rep, 'w', encoding='utf-8').write('\n'.join(parts))
 print('report merged')

@@ -9,6 +9,40 @@ model-consistent), and draw the twin over the paper's digitised lines. The paper
 
 ⚠ **[updated 2026-09-30 evening] Every arm was RE-RUN on the record L169A** (rows UC1 and LB1; register §1.-711; driver `run_rerun_record.sh`, reports `comparator_arms_report_rec169_*.txt`, 157/157 arm-regime cells, 0 failures, nominal pins ≤ 9.8e-07). `auspac_ddform.csv`, `SUMMARY_peaks.md` and `overlays/` are the record. The results paragraphs below were written on L167A; where they quote a number, the section "Record re-run on L169A" at the end supersedes it.
 
+⭐ **[2026-10-05] IR1 INSTRUMENT** (programme `research/irf_issues_workflow_2026-10-01/`, rulings R160/R161, register §1.-719). The
+L169A outputs are archived unchanged in **`asis_L169A/`** (CSV, overlays, report, SUMMARY, pins, map, probe), so every change below is
+diffable. No model number changes. What changed in the instrument:
+
+| row | finding | change |
+|---|---|---|
+| IR1.1 | C1 | **`_neerw` arms** (R161 option (a)): the nominal rate is pinned over the paper's window W only — ECB-MC 16 q (its "partialization", p.28), ECB-BASE 20, ECB-(RE)BASE and FR-BDF 2019 40, FR-BDF 2026 41 (each figure's display horizon; `neer_windows` reads the arm's figures from the map) — then RELEASED: the exchange-rate law stays live (variants `neerwin`, `rulefix_neerwin`, …) and the pin residual is zero after W. The full-horizon `_neer` arms (option (b)) stay; both are drawn, (a) dash-dot, for one cycle. The pin update is passed through the live law's inverse AR filter (`u_t − ρ_s·u_{t−1}`; identity when ρ_s = 0, so `_neer` is unchanged). |
+| IR1.2 | C2 | **fiscal hold** `fiscfix`: zeroes the nine stabiliser feedback coefficients `au_tauG_ygap`, `au_rho_stab_2`, `au_kappa_wG_stab` (AU_TAU_G_GAP, `consumption_joint.mod` :2852), `au_tau_gst_y` (:2579), `au_cit_ygap` (:2900), `alpha_tau` (:2198), `au_alpha_tr_u`, `au_alpha_tr_tauG`, `au_alpha_tr_payg` (:2888, :2945). Used where the paper holds its fiscal rule: the five ECB-MC arms (`rulefix_fiscfix_fxfix`) and the ECB-BASE arms (`mon_100bp_fiscfix` for D.3, `tp_100bp_rho06`, `wdr_1pct_permanent`, `costpush_gdpd1pp_fiscfix`; §4.2 "exogenous fiscal and external blocks"). Control printed per arm: `FISC-HOLD max\|d instr\|` over h ≤ 40 (0.0 in the smoke run). Debt is unanchored under the hold; every path still reverts by h ≈ 40. |
+| IR1.3 | C3 | **sizing**: ECB-BASE D.9 normalised on its stated "+1 pp on annual GDP-deflator inflation" (`costpush_gdpd1pp_fiscfix`, replaces `costpush_025_endo`; it needs a +0.90 % VA-price impulse, 3.6× the old +0.25 %, which is M12's pass-through question); ECB-(RE)BASE Figs 8–9 on "potential GDP +1 % on impact" (`AU_EFF_L` scale 1.517 / 1.513; potential was +0.66); FR-BDF 2019's term premium at its own long-rate decay 0.80/q (`tp_100bp_rho080_ruleoff`; the FR-BDF 2026 line decays 0.906/q and keeps the 0.91 arm — 4.2.1 is split by paper line). |
+| IR1.4 | C4 | **variables**: `real_wage` → `wage_to_productivity` (100·AU_RW_L) and a TRUE `real_wage` (AU_W/AU_PQ); `real_exchange_rate` → `rer_gap_plus_bar` (−(AU_S_GAP+AU_S_BAR), the model's gap STATE) and a TRUE `real_exchange_rate` (−(AU_PCM_AUD_L − AU_PQ_NM_CYC), VA-price-deflated, the PPP object of AU_E_L); `trade_balance` → NOMINAL (dAU_TBN_GDP) and `trade_balance_volume`; new `inflation_va` (non-mining VA price), drawn against FR-BDF's "GDP deflator", which is FR-BDF's value-added price (TWINVAR); `current_account` → `nfa_ratio_change`: ⚠ **the L169A `current_account` was 100× too large** (it multiplied AU_NFA_GDP, already in percent, by 100) and is a stock, not the current-account flow — no paper draws it, so no overlay was affected. |
+| IR1.5 | C5 | **display and paths**: ECB-MC panels to h = 40 with the paper window shaded; R0 drawn last with markers; FR-BDF 6.3.1 adds the twin's GDP and CPI panels; multi-arm figures keep the regime colours; nominal-held FX panels labelled; titles wrapped, never truncated. Every government-spending arm now PINS log G to its stated path (`G-PIN`, res_AU_G iterated; the open-loop residual drifted 4.37 → 3.90 % by regime). ECB-BASE D.8 gains a nominal-held arm (`wdr_1pct_permanent_neer`/`_neerw`). |
+| IR1.6 | C6 | superseded sentences marked ⚪ below (fiscal rule, oil export-price channel, ECB-MC Fig 11, the world-demand attribution). |
+
+**IR1 re-run result (2026-10-06):** 84 arms, 242 arm × regime cells, every forward residual ≤ 1.95e-13; nominal pins ≤ 9.9e-07, G
+pins ≤ 9.5e-07; two MCE sustained-G nominal-held arms needed 16 joint-pin iterations and were re-run with `COMPARM_NEERMAX_F=40`
+(`ir1_mce_REP`). Per finding (`research/irf_issues_workflow_2026-10-01/evidence/ir1/rescore.md`): the exchange-rate shock's
+non-reversion (M18) and world demand's permanent real gap (C1) are GONE under the window pin and exist only under the 100-quarter pin;
+the ECB-MC fiscal arm's consumption and investment shortfalls shrink by about a third and a half with the fiscal rule held (M17) but
+remain; the productivity CPI lobes grow 1.52× with the paper's sizing and keep their sign pattern (M1); FR-BDF 5.2.6's VA inflation is
++1.00 at impact on the like-for-like object (M12's magnitude reading was the wrong object). ⚠ New: under the 100-quarter nominal pin the
+gap STATE and the price-deflated real exchange rate diverge (+11.0 vs −0.3 at h = 99 on the FX arm), and exports read the state (M19).
+
+**IR10.2 (2026-10-07, register §1.-731): the overlays and `SUMMARY_peaks.md` now come from the FINAL record of the IR programme.**
+- The model is the same blob, with IR6.2's employment launch convention (§1.-729); IR8.2 was reverted (§1.-730).
+- Driver `run_rerun_ir10.sh` (a copy of the IR1 driver, suffix `ir10_*`; the C8 fix has been in the probe since IR5.1): 38 batches,
+  0 failed, worst forward relres 3.1e-13. Then `merge_batches.py --only ir10_` (192 arm × regime cells; the retired `_neer` clones were
+  not re-run, R164).
+- Against the IR1 run the twin's cells moved by at most about 1.4 % (IR6.2's measured bound).
+- The IR1 batch outputs (`*_ir1_*`) are kept as history.
+
+Driver `run_rerun_ir1.sh` (suffix `ir1_*`), then `python3 merge_batches.py --only ir1_` (a FRESH merge: no earlier rows), then
+`summarise_overlays.py > SUMMARY_peaks.md` and `overlay_irfs.py`. The probe's three research hooks `COMPARM_OUTDIR` / `COMPARM_SET` /
+`COMPARM_DUMP` (IR0.3) are inert when unset.
+
 **Status: PROBE-ONLY.** No pin, no wall, no ratchet, no model edit. Every twin number is a difference from a no-shock path solved
 under the same conditioning variant (R9-P). Judge a run by `comparator_arms_report.txt`, which prints, per arm and regime, the
 solver's correctness residual (wall 1e-10, the repo's own), the route (primary / 2T-seed retry / per-equation fallback, the
@@ -43,7 +77,7 @@ reader can see how far feedback moved it.
 | endo | none | ECB-BASE; ECB-(RE)BASE's fully endogenous monetary figures; FR-BDF's monetary figures |
 | rulefix | au_taylor_rho = au_taylor_pi_r = au_taylor_u_r = 0 (the policy rate equals its residual) | FR-BDF's exchange-rate shock (EA rate exogenous to France) |
 | fxfix | au_s_rho = au_s_uip = au_s_tot = au_s_pi = au_s_nfa = 0 (the exchange-rate gap equals its residual) | ECB-(RE)BASE's "FX and spreads exogenised" figures; FR-BDF C.4 |
-| rulefix_fxfix | both | ECB-MC's basic model elasticities (rule, exchange rate and fiscal rule held); FR-BDF's non-monetary shocks (short rate and NEER unchanged) |
+| rulefix_fxfix | both | FR-BDF's non-monetary shocks (short rate and NEER unchanged). ⚪ [superseded 2026-10-05, IR1.2: "ECB-MC's basic model elasticities (rule, exchange rate and fiscal rule held)" — this variant never held the fiscal rule: it zeroes only the Taylor and exchange-rate coefficients, and the tax and transfer stabilisers stayed live. ECB-MC's arms now use `rulefix_fiscfix_fxfix`, see "IR1 instrument"] |
 | neerfix / rulefix_neerfix | fxfix (/ rulefix_fxfix) PLUS a `res_AU_S_GAP` path, iterated so that the NOMINAL rate `AU_E_L` equals its no-shock path (or an imposed nominal path), mirrored into the belief partner | every paper figure whose text holds (or leaves flat) the NOMINAL rate: the `_neer` arms (row MW1.2, R149, 2026-09-29) |
 
 ⚠ **[added 2026-09-29, row MW1.2, register §1.-701] `fxfix` holds the twin's REAL exchange-rate gap `AU_S_GAP`, not the nominal rate.**
@@ -143,12 +177,16 @@ positive (standing D3 disagreement).
 +0.18) and not for the exchange-rate-held arm.]
 
 **Exchange rate.** A 10 % appreciation held eight quarters (FR-BDF 2026 4.3.1) costs the twin -2.1 % of GDP against France's -1.0;
-per unit of effective appreciation (France's NEER moves 5.7 %) the two are close, and the twin matches ECB-MC's -1.3..-1.5 on the
-four-year version (Fig 11).
+per unit of effective appreciation (France's NEER moves 5.7 %) the two are close. ⚪ [superseded 2026-10-05, IR1.6: "and the twin
+matches ECB-MC's -1.3..-1.5 on the four-year version (Fig 11)" — on L169A the twin's Fig 11 GDP trough is −1.96 (real-held) and −2.84
+(nominal-held), outside that range.]
 
 **Oil.** The one sign disagreement of the set: the papers' oil price is a terms-of-trade loss (GDP -0.2), the twin's imported fuel
-price arm leaves GDP flat to slightly positive (+0.05) because the fuel price also enters export prices. An oil shock is not the
-same object for an energy exporter; the CPI panels are the comparable ones.
+price arm leaves GDP flat to slightly positive (+0.05). ⚪ [superseded 2026-10-05, IR1.6: "because the fuel price also enters export
+prices" — WRONG: `AU_P_OIL_USD_L` reads only `AU_DPCOM` and `AU_PCOM_BAR`, and the fuel price's only readers are the energy-import price
+and its inflation (`consumption_joint.mod` :2342, :2669, :2681, :2684). No export-price channel exists. Why an imported-fuel price rise
+is expansionary is open: FINDINGS M5, IR2.D1.] An oil shock is not the same object for an energy exporter; the CPI panels are the
+comparable ones.
 
 **Term premium.** FR-BDF: the twin is 3-10 times the paper on GDP (-0.53 / -0.53 / -0.37 against -0.05 / -0.19), the known
 production finding (X4). ECB-BASE D.7: -0.27 / -0.27 / -0.15 against -0.27, on top of it. ECB-MC's four-year version: -0.81 (R0 and
@@ -195,7 +233,8 @@ labour diagnosis (MW2.3).
 **What the nominal pin changes elsewhere.** Monetary, fiscal, oil, term-premium and productivity arms move by at most a few hundredths
 (table below). World demand moves most among the transitory arms: the ECB-(RE)BASE 1 %-of-GDP arm rises from +0.64 to +0.98 (paper
 +1.19..+1.22), because under a held nominal rate the equilibrium real appreciation (the FEER reads world demand) cannot come through the
-nominal rate. ⚠ **Where the pin must hold the nominal rate far from PPP for long, `AU_S_GAP` accumulates the PPP pull**: holding
+nominal rate. ⚪ [qualified 2026-10-05, IR1.6: part of that rise is produced by the full-horizon pin itself, which builds a real gap
+that never unwinds (FINDINGS C1); the window-held arm of IR1.1 separates the two.] ⚠ **Where the pin must hold the nominal rate far from PPP for long, `AU_S_GAP` accumulates the PPP pull**: holding
 `dE_L` at a target requires `ΔS_GAP = … + λ_ppp·(target − dPQ_cyc − dS_BAR)` every quarter. On the two exchange-rate shocks (a 10 %
 NOMINAL appreciation, as both papers impose it) the twin's real gap reaches +16 % (8 q) and +22 % (16 q), and GDP −2.8 / −3.0 % against
 −2.1 / −2.0 real-held; that excess is the twin's exchange-rate law, not a price effect, so for the FX figures read the real-held

@@ -1,0 +1,22 @@
+comparator_arms_probe | 2026-10-06 07:29:17 | model sha1 3ccc44b8f67598b087c466f3abcf4408c64c9b5b | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5131 IB_NM 0.1220 X_NR 0.1116
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+2 arms; regimes MCE,HY
+COMPARM_SET (after each variant): au_ecm_pac_pq=0
+COMPARM_DUMP: /Users/davidstephan/Documents/AUSPAC/research/irf_issues_workflow_2026-10-01/tools/../evidence/probe/a12f_ecmpq0/dump
+  NORM prod_1pct_sustained_fxfix: scale 1.51697 realised 0.999238 target 1
+
+PF SETUP: 6 hosts, beta 0.9800
+PF  no-shock [endo]: ok=0 relres Inf : false
+  PF variant endo ABSENT (no-shock reference did not converge)
+PF  no-shock [fxfix]: ok=0 relres Inf : false
+  PF variant fxfix ABSENT (no-shock reference did not converge)
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [endo]: ok=1 relres 9.128e-15 : true
+HY  mon_100bp                        endo           relres 6.37e-15  policy pp_ann Q1 +1.000 Q4 +0.850 Q16 +0.043 Q17 -0.006 Q20 -0.103
+HY  no-shock [fxfix]: ok=1 relres 2.493e-14 : true
+HY  prod_1pct_sustained_fxfix        fxfix          relres 1.64e-14  EFF % Q1 NaN Q20 NaN Q40 NaN; YSTAR Q1 +0.999 Q20 +1.186
+
+COMPARATOR ARMS PROBE: DONE

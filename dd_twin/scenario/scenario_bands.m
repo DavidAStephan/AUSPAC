@@ -40,7 +40,7 @@ for m = mods
                 Pv = P0; for e = 1:numel(est), j = strcmp(M_.param_names, est{e}{1}); Pv(j) = min(0.995, max(1e-4, est{e}{2} + est{e}{3}*randn)); end
                 M_.params = Pv; [ini, ib] = twin_baseline(H, struct('res_carry', S.res_carry, 'trend', logical(S.trend)));
             end
-            sb0 = simul_backward_model(ini, H, ib); sb1 = condition_path(ini, H, ib, exon, last, sb0, L, struct('beliefs', S.beliefs));
+            sb0 = twin_simul_bw(ini, H, ib); sb1 = condition_path(ini, H, ib, exon, last, sb0, L, struct('beliefs', S.beliefs));
             BL(:, :, b) = bl(sb0); DV(:, :, b) = devf(sb1, sb0);
         catch
             fail = fail + 1;

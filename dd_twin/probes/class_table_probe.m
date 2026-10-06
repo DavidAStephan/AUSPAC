@@ -111,7 +111,7 @@ IX = readtable(fullfile(csvdir, 'shock_index.csv'), 'TextType', 'string');
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 enames = M_.endo_names; xnamesB = M_.exo_names;
 [initB, innov0B, exonB, lastB, bdescB] = twin_baseline(T);
-sim0B = simul_backward_model(initB, T, innov0B);
+sim0B = twin_simul_bw(initB, T, innov0B);
 rs0   = (lastB+1):(lastB+T);                    % R0's own convention (dates-range), UNCHANGED
 [LEGS0, SHADOW0] = shock_legs(rs0);
 % ⭐ ROW 11.12 (2026-09-14): CLASS-TABLE-ONLY legs, appended here and NEVER to shock_legs.m (shared with the equivalence battery, whose

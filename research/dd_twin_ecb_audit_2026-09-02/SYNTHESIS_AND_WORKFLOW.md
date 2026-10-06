@@ -1384,3 +1384,55 @@ GDP delivery re-measured, text only), **MW2.1** (user-cost Tier 0), **MW2.2** (c
 and IV audit), **MW3.1** (UC1 decision under R151), **MW3.2** (LB1 / CS1 rulings), **MW4.1** (UC1 build and mini), **MW4.2** (UC1 phase
 battery), **MW5.1** / **MW5.2** (LB1), **MW6.1** / **MW6.2** (CS1), **MW7.1** (record battery and comparator re-run), **MW7.2** (hand acts,
 DISCLOSURES, sweep), **MW7.3** (declaration amendment and register close-out).
+
+## ADDENDUM A54 (2026-10-05) — THE IRF AND FORECAST ISSUES (register §1.-718; rulings R160–R163, the principal)
+`research/irf_issues_workflow_2026-10-01/WORKFLOW_IRF_ISSUES.md` (inventory `FINDINGS.md`; decisions `DECISIONS_IR_2026-10-05.md`).
+Ledger rows, in order: **IR0.1** (setup), **IR0.2** (baseline read), **IR0.3** (tools), **IR0.4** (re-verification of every R/I finding),
+**IR0.5** (triage), **IR0.6** (rulings R160–R163); **IR1.1** (C1 nominal-pin release), **IR1.2** (C2 fiscal-rule hold), **IR1.3** (C3
+shock re-sizing), **IR1.4** (C4 variable definitions), **IR1.5** (C5 display), **IR1.6** (C6 README), **IR1.7** (comparator re-run and
+re-score); Tier-0 diagnosis **IR2.A1** (M1), **IR2.A2** (M2), **IR2.A3** (M3), **IR2.A4** (M16), **IR2.A5** (M11), **IR2.B1** (M7),
+**IR2.B2** (F1), **IR2.C1** (M6), **IR2.C2** (M10), **IR2.C3** (M15), **IR2.D1** (M5), **IR2.D2** (M4), **IR2.D3** (M8), **IR2.D4** (M9,
+M14), **IR2.E1** (M12), **IR2.E2** (M13), **IR2.E3** (F4), **IR2.E4** (F3), **IR2.E5** (F8, F9), **IR2.F1** (F2), **IR2.F2** (F5),
+**IR2.F3** (F6), **IR2.F4** (F7); rulings **IR3.A**, **IR3.B**, **IR3.C**, **IR3.D**, **IR3.E**, **IR3.F**; data and tool rows **IR4.1**
+(F4), **IR4.2** (F2), **IR4.3** (F5), **IR4.4** (F3), **IR4.5** (F6/F7); close-out **IR10.1** (record battery and hand acts), **IR10.2**
+(comparator re-run and final classification), **IR10.3** (forecast T0 re-check), **IR10.4** (DISCLOSURES, register, memory). Fix rows
+IR5.n–IR9.n are named when IR3 rules them, and this list is then superseded by a later addendum.
+
+## ADDENDUM A55 (2026-10-06) — IR2.D5 ADDED (register §1.-719; rulings R164–R165, the principal)
+Supersedes A54's row list by ONE addition: **IR2.D5** (M19 — under a long nominal hold the real-gap state and the price-deflated real
+exchange rate diverge; which one exports should read; measure only, R165). Every other A54 row id stands. R164 retires the comparator's
+100-quarter `_neer` arms from the run (no ledger row).
+
+## ADDENDUM A56 (2026-10-06) — IR3.A RULED; IR5.1 AND IR5.2 ADDED (register §1.-720; rulings R166–R169, the principal)
+Cluster A (nominal block) ends in disclosures for M1, M2, M3 and M16 (R166–R168, written at IR10.4) and one instrument fix. Supersedes
+A54/A55's list by two additions: **IR5.1** (C8: the comparator's rule-off rate-hold arms feed the belief partner the open-loop path through
+its own law; re-run the affected arms) and **IR5.2** (check the scenario tool's belief-partner exposure). No cluster-A model row is opened.
+
+## ADDENDUM A57 (2026-10-06) — IR3.B RULED; IR6.1 ADDED (register §1.-722; rulings R170–R171, the principal)
+Cluster B ends in two disclosures (M7, F1; written at IR10.4) and one scoping row: **IR6.1** (F1 — a forecasting-mode launch convention
+carrying the employment target's launch add-factor so the host starts at its target; scope, IRF-inertness, T0 re-score, back to the
+principal before landing; after IR4 under R162). Supersedes A54–A56's list by that one addition.
+
+## ADDENDUM A58 (2026-10-06) — IR3.D RULED; IR8.1 ADDED (register §1.-724; rulings R174–R176, the principal)
+Cluster D ends in disclosures for M4, M8, M19 and M5/M9, and one scoping row: **IR8.1** (M5/M9 — real rates on underlying inflation and an
+import real-income channel; R163's bar fixed in advance; back to the principal before any build). Supersedes A54–A57's list by that one
+addition.
+
+
+## ADDENDUM A59 (2026-10-06) — IR6.1 AND IR8.1 RULED; IR6.2 AND IR8.2 ADDED (register §1.-728; rulings R184–R185, the principal)
+The two scoping rows returned and were ruled. Two LIVE rows are added, one at a time on the record:
+- **IR6.2** (R184): the employment target's launch add-factor (ρ 0.9) becomes the forecasting mode's default. Pre-registered in
+  `research/irf_issues_workflow_2026-10-01/PREREG_IR6_2.md`. It touches R74/R145; any landing returns to the principal with R145's
+  purpose test measured.
+- **IR8.2** (R185): the consumption target's and house-price growth's real rates read core inflation, plus an import-price real-income
+  channel with a calibrated share keeping D2′. It is built after IR6.2 closes.
+
+Supersedes A54–A58's list by these two additions.
+
+## ADDENDUM A60 (2026-10-07) — THE IR PROGRAMME CLOSED (register §1.-727..-731)
+- IR4 landed three tool rows and a gate-instrument row (R180–R183).
+- IR6.2 landed (R184/R186).
+- IR8.2 was reverted (R185/R187/R188), with the redesign parked as register §4 item 4.12.
+- IR10 closed the programme: every FINDINGS item is FIXED, DISCLOSED or GONE, and none is open.
+
+No row is added; the Phase IR list of A54–A59 is complete.

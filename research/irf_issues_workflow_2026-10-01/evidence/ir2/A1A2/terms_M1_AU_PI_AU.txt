@@ -1,0 +1,11 @@
+# prod_1pct_sustained_fxfix | R0 | model consumption_joint (line 2722) | eq AU_PI_AU
+#   AU_PI_AU = AU_PI_AU_FOOD*au_cpi_w_food+AU_PI_AU_EN*au_cpi_w_en+au_cpi_w_rent*(AU_PIBAR+AU_PI_Q_DW)+AU_PI_AU_CORE*(1-au_cpi_w_food-au_cpi_w_en-au_cpi_w_rent)
+# deviation (s1 - s0) of each top-level term; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=1        h=2        h=3        h=4        h=5        h=6        h=7        h=8       h=10       h=12       h=16
++ AU_PI_AU_FOOD * au_cpi_w_food                                              -0.04021   -0.02140   -0.00972   +0.00896   +0.02032   +0.02200   +0.01766   +0.01134   +0.00576   +0.00101   +0.00249   -0.00014
++ AU_PI_AU_EN * au_cpi_w_en                                                  -0.01447   -0.00491   -0.00209   +0.00338   +0.00593   +0.00571   +0.00422   +0.00257   +0.00132   +0.00062   +0.00124   +0.00023
++ au_cpi_w_rent * (AU_PIBAR + AU_PI_Q_DW)                                    -0.00502   -0.00100   +0.00042   +0.00068   +0.00061   +0.00049   +0.00037   +0.00024   +0.00011   +0.00008   +0.00042   +0.00078
++ AU_PI_AU_CORE * (1 - au_cpi_w_food - au_cpi_w_en - au_cpi_w_rent)          -0.05087   -0.04063   -0.03113   -0.00570   +0.01823   +0.03201   +0.03534   +0.03149   +0.02444   +0.01306   +0.01171   +0.00696
+= sum of terms                                                               -0.11057   -0.06793   -0.04252   +0.00733   +0.04510   +0.06021   +0.05760   +0.04564   +0.03163   +0.01477   +0.01586   +0.00784
+LHS AU_PI_AU                                                                 -0.11057   -0.06793   -0.04252   +0.00733   +0.04510   +0.06021   +0.05760   +0.04564   +0.03163   +0.01477   +0.01586   +0.00784
+# identity residual max|LHS - sum| over h >= 0: shocked 0.000e+00, no-shock 0.000e+00

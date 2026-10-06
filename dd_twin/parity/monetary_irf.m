@@ -161,7 +161,7 @@ T = 60;
 global options_   % R10-P (§1.-319): options_.dynatol.f is set inside twin_baseline (global
                   % M_ options_); declared here so the Q1 ratchet's tolerance can read it below.
 [init, innov0, exon, last, bdesc] = twin_baseline(T);
-sim0 = simul_backward_model(init, T, innov0);
+sim0 = twin_simul_bw(init, T, innov0);
 
 % Shocked: +100bp (in the pin file's own units) on the policy-rate residual, Q1.
 ishk = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner (production's shared eps_i)
@@ -169,7 +169,7 @@ assert(numel(ishk) == 2, 'monetary_irf ROW B1b: expected res_AU_I_GAP AND res_bs
 assert(~isempty(ishk), ['monetary_irf: res_AU_I_GAP is not an exogenous of the joint model — ' ...
                         'the policy block must be cherrypicked and aggregated first']);
 X1 = innov0.data; X1(1, ishk) = X1(1, ishk) + shock_size;
-sim1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
+sim1 = twin_simul_bw(init, T, dseries(X1, last+1, exon));
 
 rng_sim = (last+1):(last+T);
 % ROW B1b: the belief partner FIRED -- read BACK off the simulated path, never trusted from the innovation matrix.

@@ -1,0 +1,27 @@
+comparator_arms_probe | 2026-10-05 17:43:53 | model sha1 3ccc44b8f67598b087c466f3abcf4408c64c9b5b | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5131 IB_NM 0.1220 X_NR 0.1116
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+17 arms; regimes R0
+R0  mon_100bp                        endo           policy pp_ann Q1 +1.000 Q4 +0.854 Q16 +0.244 Q17 +0.226 Q20 +0.211
+R0  fx_10pct_8q_ruleoff              rulefix        RER apprec % Q1 +10.492 Q8 +10.450 Q9 +9.230 Q16 +3.048
+R0  fisc_1pct_sustained_fxfix        fxfix          G % Q1 +4.373 Q8 +4.373 Q20 +4.373 Q40 +4.373 (target +4.373 at Q1; max|G - target| 3.2e-05 %) G-PIN iters 12 max|dlogG| 3.20e-07
+  NORM prod_1pct_sustained_fxfix: scale 1.51697 realised 0.999238 target 1
+R0  prod_1pct_sustained_fxfix        fxfix          EFF % Q1 +1.517 Q20 +1.517 Q40 +1.517; YSTAR Q1 +0.999 Q20 +1.174
+  NORM prod_1pct_ant20_fxfix: scale 1.51261 realised 0.999249 target 1
+R0  prod_1pct_ant20_fxfix            fxfix          EFF % Q1 +0.000 Q20 +1.513 Q40 +1.513; YSTAR Q1 +0.000 Q20 +0.999
+R0  tp_100bp_rho080_ruleoff          rulefix_fxfix  10y pp_ann Q1 +1.000 Q4 +0.512 Q16 +0.035
+R0  wdr_ar09_1pctgdp_fxfix_neer      neerfix        WDR % Q1 +8.963 Q8 +4.287 Q20 +1.211; X_NR % Q1 +0.109 NEER-PIN iters 10 max|dE_L| 1.29e-07
+R0  fx_10pct_8q_ruleoff_neer         rulefix_neerfix RER apprec % Q1 +10.000 Q8 +15.998 Q9 +15.760 Q16 +14.195 NEER-PIN iters 10 max|dE_L| 7.79e-07
+R0  wdr_ar09_1pctgdp_fxfix_neerw     neerwin        WDR % Q1 +8.963 Q8 +4.287 Q20 +1.211; X_NR % Q1 +0.109 NEER-PIN iters 8 max|dE_L| 7.74e-07 over W=40 (released after)
+R0  fx_10pct_8q_ruleoff_neerw        rulefix_neerwin RER apprec % Q1 +10.000 Q8 +16.007 Q9 +15.769 Q16 +14.207 NEER-PIN iters 8 max|dE_L| 6.38e-07 over W=41 (released after)
+R0  wdr_1pct_permanent               fiscfix        WDR % Q1 +1.000 Q8 +1.000 Q20 +1.000; X_NR % Q1 -0.001; FISC-HOLD max|d instr| 0.0e+00
+  NORM costpush_gdpd1pp_fiscfix: scale 0.00894725 realised 1.00024 target 1
+R0  costpush_gdpd1pp_fiscfix         fiscfix        PQ_NM level % Q1 +0.896 Q4 +0.552; GDP-deflator pp_ann Q1 +1.000; FISC-HOLD max|d instr| 0.0e+00
+R0  wdr_1pct_permanent_neer          fiscfix_neerfix WDR % Q1 +1.000 Q8 +1.000 Q20 +1.000; X_NR % Q1 +0.012; FISC-HOLD max|d instr| 0.0e+00 NEER-PIN iters 9 max|dE_L| 4.10e-07
+R0  wdr_1pct_permanent_neerw         fiscfix_neerwin WDR % Q1 +1.000 Q8 +1.000 Q20 +1.000; X_NR % Q1 +0.012; FISC-HOLD max|d instr| 0.0e+00 NEER-PIN iters 7 max|dE_L| 2.03e-07 over W=20 (released after)
+R0  fisc_1pct_16q_ruleoff            rulefix_fiscfix_fxfix G % Q1 +4.373 Q8 +4.373 Q20 +0.000 Q40 +0.000 (target +4.373 at Q1; max|G - target| 9.5e-05 %); FISC-HOLD max|d instr| 0.0e+00 G-PIN iters 10 max|dlogG| 9.49e-07
+R0  fisc_1pct_16q_ruleoff_neer       rulefix_fiscfix_neerfix G % Q1 +4.373 Q8 +4.373 Q20 +0.000 Q40 +0.000 (target +4.373 at Q1; max|G - target| 3.0e-05 %); FISC-HOLD max|d instr| 0.0e+00 NEER-PIN iters 11 max|dE_L| 8.17e-07 G-PIN iters 11 max|dlogG| 2.95e-07
+R0  fisc_1pct_16q_ruleoff_neerw      rulefix_fiscfix_neerwin G % Q1 +4.373 Q8 +4.373 Q20 +0.000 Q40 +0.000 (target +4.373 at Q1; max|G - target| 6.9e-05 %); FISC-HOLD max|d instr| 0.0e+00 NEER-PIN iters 10 max|dE_L| 8.29e-11 over W=16 (released after) G-PIN iters 10 max|dlogG| 6.92e-07
+
+COMPARATOR ARMS PROBE: DONE

@@ -1,0 +1,24 @@
+# fisc_1pct_16q_ruleoff | R0 | model consumption_joint (line 2179) | eq AU_HH_COR
+#   diff(log(AU_HH_COR)) = pe_ocor+au_ecm_pac_consumption*(AU_HH_TARGET(-1)-log(AU_HH_COR(-1)))+au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))+b3_c*AU_Y_GAP+alpha_c_wb*diff(AU_WB_L(-1))+au_c_dsr*AU_DSR_GAP-au_c_dsr*AU_DSR_GAP(-1)+au_c_dep*AU_DEP_INC_GAP-au_c_dep*AU_DEP_INC_GAP(-1)+AU_TR_H_REAL_GAP(-1)*au_c_trwb-au_c_trwb*AU_TR_H_REAL_GAP(-2)+diff(AU_HH_OCOR_L(-1))*pac_consumption_component1_pac_growth_neutrality_correction+pe_i_gap*au_c_tw_i+pe_pi_gap*au_c_tw_pi+pe_yh*au_c_tw_yh+pe_c_tau*au_c_tw_tau+res_AU_HH_COR
+# deviation (s1 - s0) of each top-level term, x100; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=2        h=4        h=8       h=12       h=15       h=16       h=20
++ pe_ocor                                                                    +0.00000   -0.01494   +0.00004   +0.00005  -3.89e-06  +5.41e-06   +0.00001  -2.06e-06
++ au_ecm_pac_consumption * (AU_HH_TARGET(-1) - log(AU_HH_COR(-1)))           +0.00000   -0.15216   -0.09758   -0.09212   -0.08190   -0.06948   -0.06967   +0.03314
++ au_hh_cor_pac_L1 * diff(log(AU_HH_COR(-1)))                                +0.00000   +0.00096   -0.00064   +0.00013   -0.00032   -0.00011   -0.00001   +0.00057
++ b3_c * AU_Y_GAP                                                            +0.02487   +0.03057   +0.02513   +0.02026   +0.01918   +0.01959   -0.00469   -0.00476
++ alpha_c_wb * diff(AU_WB_L(-1))                                             +0.00000   +0.01871   -0.00918   +0.03358   -0.01972   +0.00181   +0.00612   +0.00044
++ au_c_dsr * AU_DSR_GAP                                                      +0.00000   +0.00000  -1.64e-07  -9.61e-07  -1.09e-07  +5.39e-07  +6.37e-07  +8.85e-07
+- au_c_dsr * AU_DSR_GAP(-1)                                                  +0.00000   +0.00000  +3.72e-08  +8.65e-07  +4.18e-07  -3.87e-07  -5.39e-07  -7.80e-07
++ au_c_dep * AU_DEP_INC_GAP                                                  +0.00000  +6.02e-08  +3.42e-07  +1.42e-06  +2.23e-06  +2.36e-06  +2.30e-06  +1.34e-06
+- au_c_dep * AU_DEP_INC_GAP(-1)                                              +0.00000  -1.19e-08  -1.67e-07  -1.14e-06  -2.09e-06  -2.37e-06  -2.36e-06  -1.71e-06
++ AU_TR_H_REAL_GAP(-1) * au_c_trwb                                           +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
+- au_c_trwb * AU_TR_H_REAL_GAP(-2)                                           +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ diff(AU_HH_OCOR_L(-1)) * pac_consumption_component1_pac_growth_neut...     +0.00000   -0.05023   +0.00012   +0.00017   -0.00001   +0.00002   +0.00004  -6.91e-06
++ pe_i_gap * au_c_tw_i                                                       +0.00000   -0.01005   -0.00623   -0.01224   -0.00565   -0.00326   -0.00412   +0.00262
++ pe_pi_gap * au_c_tw_pi                                                     +0.00000   +0.00231   +0.00082   -0.00022   -0.00014   -0.00022   -0.00023   -0.00085
++ pe_yh * au_c_tw_yh                                                         +0.00000   +0.02833   +0.03962   +0.05941   +0.05714   +0.05023   +0.05014   +0.00966
++ pe_c_tau * au_c_tw_tau                                                     +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ res_AU_HH_COR                                                              +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
+= sum of terms                                                               +0.02487   -0.14650   -0.04790   +0.00902   -0.03142   -0.00141   -0.02243   +0.04082
+LHS diff(log(AU_HH_COR))                                                     +0.02487   -0.14650   -0.04790   +0.00902   -0.03142   -0.00141   -0.02243   +0.04082
+# identity residual max|LHS - sum| over h >= 0: shocked 4.583e-10, no-shock 2.130e-10

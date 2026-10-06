@@ -38,13 +38,13 @@ cd(fullfile(root, 'model')); global M_ options_ oo_ %#ok<GVMIS>
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 setenv('TWIN_RES_CARRY', '');
 H = S.H; [init, innov0, exon, last, desc] = twin_baseline(H, struct('res_carry', S.res_carry, 'trend', logical(S.trend)));
-s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+s0 = twin_simul_bw(init, H, innov0); rs = (last+1):(last+H);
 [s1, X, info] = condition_path(init, H, innov0, exon, last, s0, L, struct('beliefs', S.beliefs));
 % ---- C-EQ
 ji = find(strcmp(exon, 'res_AU_I_GAP')); jp = find(strcmp(exon, 'res_bs_i_gap'));
 leg1 = struct('var', 'AU_I_GAP', 'instr', 'res_AU_I_GAP', 'mode', 'delta', 'path', 0.25, 'window', [1 1]);
 sc = condition_path(init, H, innov0, exon, last, s0, leg1, struct('beliefs', 'partnered'));
-Xa = innov0.data; Xa(1, [ji jp]) = Xa(1, [ji jp]) + 0.25; sa = simul_backward_model(init, H, dseries(Xa, last+1, exon));
+Xa = innov0.data; Xa(1, [ji jp]) = Xa(1, [ji jp]) + 0.25; sa = twin_simul_bw(init, H, dseries(Xa, last+1, exon));
 ceq = max(abs(sc.AU_YER(rs).data - sa.AU_YER(rs).data) ./ sa.AU_YER(rs).data) + max(abs(sc.AU_U_GAP(rs).data - sa.AU_U_GAP(rs).data));
 % ---- outputs
 [LEGS, ~] = shock_legs(rs); names = {}; D = [];

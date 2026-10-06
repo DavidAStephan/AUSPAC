@@ -44,6 +44,7 @@
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pilot_gate: CWD must be dd_twin/model');
 root = fileparts(pwd);                                 % dd_twin/
 addpath(fullfile(root, 'blocks'));                     % design2_spec, for WALL 5b
+addpath(fullfile(root, 'parity'));                     % twin_simul_bw, the production backward simulation (R180, §1.-726)
 report = fullfile(root, 'gates', 'pilot_gate_report.txt');
 fid = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
@@ -73,6 +74,12 @@ allpass = true;
 % makes the identity simultaneous, and the iteration then has to converge for real.
 % 1e-9 absolute is 1e-14 relative on that identity and three orders below the 1e-6
 % replication wall in log space.
+% ⚠ R183 (register §1.-726, IR2.F4): "three orders below" holds only for a variable whose row of the
+% contemporaneous inverse Jacobian is O(1). AU_S_GAP's row amplifies a residual-sized solver error
+% 319x (record) to 389x (a 2020Q2 T2 build), mostly through the CPI-level equation, so 1e-9 can leave
+% 3-4e-7 per quarter in it; post-COVID T2 builds then failed this wall on solver precision alone
+% (1.0-1.5e-6, scaling with dynatol). WALL 1's replication therefore runs at dynatol.f 1e-11 / x 1e-14
+% (reachable; 1e-13 is not), and the 1e-6 wall is unchanged. Every other wall keeps 1e-9 / 1e-12.
 options_.dynatol.f = 1e-9;
 options_.dynatol.x = 1e-12;
 if ~isempty(getenv('TWIN_SOLVE_ALGO')), options_.solve_algo = str2double(getenv('TWIN_SOLVE_ALGO')); fprintf('pilot_gate: TWIN_SOLVE_ALGO -- backward solver solve_algo %d (forecast evaluation T2-F, register 1.-715 A1)\n', options_.solve_algo); end
@@ -158,8 +165,10 @@ dbase_full = merge(dbase, residuals);
 innovations = dbase_full{M_.exo_names{:}};
 all_vars  = [setdiff(M_.exo_names, residuals.name); M_.endo_names];
 dbase_mod = dbase{all_vars{:}};
-sim = simul_backward_model(dbase_mod(firstobservedperiod(dbase_mod):start_date-1), ...
+options_.dynatol.f = 1e-11; options_.dynatol.x = 1e-14;   % R183: the replication solve only (see the note above)
+sim = twin_simul_bw(dbase_mod(firstobservedperiod(dbase_mod):start_date-1), ...
     length(start_date:end_date), innovations(start_date:end_date));
+options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12;    % restored for every later wall
 
 worst = 0; worstname = '';
 repvars = {'AU_HH_COR', true; 'AU_HH_OCOR_L', false; 'AU_YER', true; ...
@@ -215,11 +224,11 @@ for k = 1:size(repvars,1)
     v = repvars{k,1}; takelog = repvars{k,2};
     a = sim{v}(start_date:end_date).data; b = dbase{v}(start_date:end_date).data;
     if takelog, a = log(a); b = log(b); end
-    gap = max(abs(a - b));
+    gap = max(abs(a - b), [], 'includenan'); if ~isfinite(gap), gap = Inf; end   % R183: a NaN path fails (max() omits NaN by default)
     frep('WALL 1 replication %-14s max|log-space sim-data| = %.3e\n', v, gap);
     if gap > worst, worst = gap; worstname = v; end
 end
-frep('WALL 1 replication worst = %.3e on %s (wall 1e-6, solver-tolerance-sized) : %s\n', ...
+frep('WALL 1 replication worst = %.3e on %s (wall 1e-6; replication solved at dynatol.f 1e-11, R183) : %s\n', ...
     worst, worstname, string(worst < 1e-6));
 if ~(worst < 1e-6), allpass = false; end
 
@@ -231,7 +240,7 @@ if ~(worst < 1e-6), allpass = false; end
 % that cannot visibly FAIL proves nothing).
 innovations0 = innovations;
 innovations0.res_AU_HH_COR = innovations0.res_AU_HH_COR*0;
-sim0 = simul_backward_model(dbase_mod(firstobservedperiod(dbase_mod):start_date-1), ...
+sim0 = twin_simul_bw(dbase_mod(firstobservedperiod(dbase_mod):start_date-1), ...
     length(start_date:end_date), innovations0(start_date:end_date));
 fin0 = all(isfinite(sim0.AU_HH_COR(start_date:end_date).data)) && all(isfinite(sim0.AU_YER(start_date:end_date).data));
 moved = max(abs(log(sim0.AU_HH_COR(start_date:end_date).data) - log(dbase.AU_HH_COR(start_date:end_date).data)));

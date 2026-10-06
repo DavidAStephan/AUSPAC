@@ -1,0 +1,14 @@
+# mon_100bp_ant20 | MCE | model consumption_joint_mce (line 2297) | eq AU_IB_NM
+#   diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1)-log(AU_IB_NM(-1)))+diff(log(AU_IB_NM(-1)))*au_ib_nm_pac_L1+au_ib_nm_pac_L2*AU_DLN_IB1(-1)+au_binv_ygap*diff(AU_YHAT_NM_DEM(-1))+au_binv_kacc*AU_Q_GAP(-1)+PE_MCE_AU_IB_NM+res_AU_IB_NM
+# deviation (s1 - s0) of each top-level term, x100; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=4        h=8       h=12       h=15       h=17       h=18       h=19       h=20       h=22       h=25
++ au_ecm_pac_binv * (AU_IB_NM_TARGET(-1) - log(AU_IB_NM(-1)))                +0.00000   -0.02489   +0.06659   +0.09211   +0.09020   +0.08589   +0.08334   +0.08058   +0.07763   +0.08050   +0.08621
++ diff(log(AU_IB_NM(-1))) * au_ib_nm_pac_L1                                       nan   -0.12021   -0.06707   -0.01714   -0.00335   +0.00015   +0.00126   +0.00218   +0.00301   +0.00603   +0.03417
++ au_ib_nm_pac_L2 * AU_DLN_IB1(-1)                                           +0.00000   -0.03748   -0.02814   -0.00861   -0.00212   -0.00043   +0.00005   +0.00042   +0.00073   +0.00053   +0.00762
++ au_binv_ygap * diff(AU_YHAT_NM_DEM(-1))                                         nan   -0.04240   -0.00985   +0.00455   +0.00142   -0.00310   -0.00596   -0.00931   -0.01990   -0.01499   +0.02431
++ au_binv_kacc * AU_Q_GAP(-1)                                                +0.00000   -0.10502   -0.10903   -0.10949   -0.10868   -0.10795   -0.10758   -0.10723   -0.10691   -0.09036   -0.06503
++ PE_MCE_AU_IB_NM                                                            -0.12141   -0.01752   -0.00708   +0.00589   +0.01859   +0.02927   +0.03551   +0.04248   +0.05029   +0.05862   +0.05075
++ res_AU_IB_NM                                                               +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
+= sum of terms                                                                    nan   -0.34753   -0.15457   -0.03269   -0.00395   +0.00382   +0.00661   +0.00911   +0.00484   +0.04032   +0.13804
+LHS diff(log(AU_IB_NM))                                                      -0.12141   -0.34753   -0.15457   -0.03269   -0.00395   +0.00382   +0.00661   +0.00911   +0.00484   +0.04032   +0.13804
+# identity residual max|LHS - sum| over h >= 0: shocked 1.497e-15, no-shock 1.485e-15  (1 h with NaN: a lag/lead beyond the dump)

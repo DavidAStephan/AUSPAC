@@ -42,7 +42,9 @@ teardown after writing everything.
 
 Units are the variable's own: the policy-rate gap `AU_I_GAP` is %/q (0.25 = +100 bp annualised); the exchange-rate gap `AU_S_GAP` is
 percent, negative = appreciation; commodity prices `AU_PCOM_L` and world demand `AU_WDR_L` are logs (0.10 = +10 %); government
-consumption is conditioned through `res_AU_G`.
+consumption is conditioned through `res_AU_G`. A host written in `diff(log(X))` (consumption, imports, government consumption, the
+CPI level, investment, exports, wages, employment) is conditioned in its own LEVEL units like any other leg; the R0 loop measures each
+leg's impact derivative and steps by it (R181, register §1.-726), so `res_AU_G` and the other log-form residuals hit their paths.
 
 ## Walls (in every report)
 

@@ -1,0 +1,16 @@
+comparator_arms_probe | 2026-10-05 18:01:45 | model sha1 3ccc44b8f67598b087c466f3abcf4408c64c9b5b | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2287 C 0.5131 IB_NM 0.1220 X_NR 0.1116
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+3 arms; regimes HY
+  NORM prod_1pct_sustained_fxfix: scale 1.51697 realised 0.999238 target 1
+
+HY MODEL BUILT: mode=hybrid fin.on=1
+HY  no-shock [fxfix]: ok=1 relres 1.706e-14 : true
+HY  prod_1pct_sustained_fxfix        fxfix          relres 1.14e-14  EFF % Q1 NaN Q20 NaN Q40 NaN; YSTAR Q1 +0.999 Q20 +1.191
+HY  no-shock [rulefix_neerwin]: ok=1 relres 9.121e-15 : true
+HY  fx_10pct_8q_ruleoff_neerw        rulefix_neerwin relres 7.41e-15 NEER-PIN iters 6 max|dE_L| 4.77e-07 over W=41 (released after) RER apprec % Q1 +10.000 Q8 +16.007 Q9 +15.769 Q16 +14.207
+HY  no-shock [rulefix_fiscfix_fxfix]: ok=1 relres 2.044e-14 : true
+HY  fisc_1pct_16q_ruleoff            rulefix_fiscfix_fxfix relres 2.12e-14 G-PIN iters 1 max|dlogG| 8.73e-07 G % Q1 +4.373 Q8 +4.373 Q20 +0.000 Q40 +0.000 (target +4.373 at Q1; max|G - target| 8.7e-05 %); FISC-HOLD max|d instr| 0.0e+00
+
+COMPARATOR ARMS PROBE: DONE

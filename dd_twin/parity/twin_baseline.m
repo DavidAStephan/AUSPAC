@@ -348,6 +348,7 @@ nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the 
 tgtshift = cell(0, 2);   % ROW BL1b (register 1.-570): each 'T' target's launch STATE shift, applied to init at the end (the pqshift pattern)
 rwshift = 0;   % ROW L3 (RW1d, register 1.-596): the real-wage launch-state shift, applied to init at the end (the BL1b pattern)
 pqshift = 0;   % ROW RW1b: the price target's launch-state shift, applied to init at the end (the nmshift pattern)
+ntshift = 0;   % R184 (row IR6.2): the employment target's launch-state shift under TWIN_REBASE_NTGT_DECAY (ON by default, rho 0.9; =0 disables)
 mup = 0;       % ROW IG2 (register 1.-539): MUP, the market-potential steady-state scalar -- READ inside the rebase block, applied with the AU_SD block below
 if strcmp(res_carry, 'rebase')
     % {residual, host, target, mode, ecm/const}. mode 'T': the add-factor sits on the TARGET's own residual and equals D_j, so EVERY
@@ -491,6 +492,26 @@ if strcmp(res_carry, 'rebase')
         assert(isfinite(Dp), 'twin_baseline ROW RW1b: no finite launch-window price-target distance');
         X0(:, jpo) = X0(:, jpo) + Dp; pqshift = Dp;   % the LAUNCH-QUARTER target too: the host reads AU_PQ_TARGET(-1) at Q1
         fprintf('  %-14s D = %+8.4f  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O\n', 'AU_PQ_NM', Dp);
+    end
+    % ⭐ R184 (register §1.-728, row IR6.2): THE FORECASTING MODE'S DEFAULT, rho = 0.9 (unset = 0.9; TWIN_REBASE_NTGT_DECAY=0 = OFF, the
+    % pre-row behaviour, kept as a sensitivity). Measured at IR6.1 (R171): T0 unemployment RMSE h1-h4 halves, IRFs within 0.8 % of a peak; the
+    % momentum term (0.80 x the launch quarter's employment growth) still moves the first quarter (DISCLOSURES line 6).
+    % IR6.1's design note: TWIN_REBASE_NTGT_DECAY=rho
+    % (0 < rho <= 1) gives the EMPLOYMENT target a LAUNCH add-factor that closes the launch distance D_n = AU_N_TARGET - log AU_N_MKT at the
+    % launch quarter and decays at rho per quarter (af*rho^h on res_AU_N_O), with the launch STATE shifted as BL1b does, so the host starts
+    % at its target and the first-year unemployment path is driven by the forecast, not by closing D_n at 0.503/q (IR2.B2). It must DECAY:
+    % NADD, calibrated by unconditional_close on the same residual, pins the terminal state, so a permanent add-factor would be undone by
+    % the next re-fit. A forecasting-mode convention (R74/R145): measured at IR6.1, landed as the default under R184 (row IR6.2).
+    nenv = getenv('TWIN_REBASE_NTGT_DECAY'); if isempty(nenv), nenv = '0.9'; end   % R184: ON by default
+    if ~strcmp(strtrim(nenv), '0')
+        nrho = str2double(nenv);
+        assert(isfinite(nrho) && nrho > 0 && nrho <= 1, 'twin_baseline IR6.1: TWIN_REBASE_NTGT_DECAY must be in (0, 1]');
+        jno = find(strcmp(exon, 'res_AU_N_O'), 1); assert(~isempty(jno), 'twin_baseline IR6.1: res_AU_N_O is not exogenous');
+        Dn = dbase_full{'AU_N_TARGET'}(last).data - log(dbase_full{'AU_N_MKT'}(last).data);
+        assert(isfinite(Dn), 'twin_baseline IR6.1: no finite launch distance D_n');
+        ntshift = -Dn;
+        X0(:, jno) = X0(:, jno) + ntshift * (nrho .^ (1:T)');
+        fprintf('  %-14s D_n = %+8.4f  employment-target launch add-factor %+.6f decaying at %.3f/q on res_AU_N_O (R184; =0 disables)\n', 'AU_N_MKT', Dn, ntshift, nrho);
     end
     % ROW RW1c STAGE 2 (pre-registered): MEASURED AND DROPPED -- the wage host's launch-window residual is POSITIVE (+0.0037), so carrying it
     % raised wage growth and worsened the u-gap hump (+0.85 -> +0.87 pp) and the investment dip (-2.03 -> -2.16 %%). Not built (register 1.-560).
@@ -985,6 +1006,12 @@ for kts = 1:size(tgtshift, 1)   % ROW BL1b: the host reads TARGET(-1) at Q1 -- t
 end
 if ~isempty(tgtshift)   % ROW BL1b: the AUXILIARY lags Dynare built from the targets (e.g. AUX_ENDO_LAG = AU_IB_M_O(-1)) must move with them --
     % the backward simulator rebuilds them, the PF harness reads them from init (measured: PF phase-0 LEG 4 failed 8.5 on AU_KB without this)
+    init = feval([M_.fname '.dynamic_set_auxiliary_series'], init, M_.params);
+end
+if ntshift ~= 0   % R184 (row IR6.2): the employment target's launch STATE carries the add-factor (BL1b's pattern, whole history so no diff jumps)
+    for ntv = {'AU_N_O', 'AU_N_TARGET'}
+        init{ntv{1}} = dseries(init{ntv{1}}.data + ntshift, init.dates(1), ntv{1});
+    end
     init = feval([M_.fname '.dynamic_set_auxiliary_series'], init, M_.params);
 end
 if pqshift ~= 0   % ROW RW1b: the price target's launch STATE, shifted as the add-factor shifts it on the projection, so Q1 reads no history distance

@@ -63,6 +63,22 @@ Q40, while the output gap stays within ±0.25 %. The market employment host star
 distance in about six quarters; the rebase carries nothing on the cyclical hosts (R74), so this is the pure model's launch correction,
 not a demand forecast. Read it as a property of the baseline in every projection chart.
 
+### The employment target's launch add-factor (row IR6.2, register §1.-729, rulings R184/R186; default since 2026-10-06)
+
+The rebase now also starts the market employment host AT its target: D_n = `AU_N_TARGET` − log `AU_N_MKT` at the launch quarter is
+closed by a launch add-factor on `res_AU_N_O`, which decays at ρ = 0.9/q, with the launch state shifted (`parity/twin_baseline.m`,
+BL1b's pattern). So the first quarters no longer carry the host's 0.5/q correction of the launch distance.
+
+- **Switch:** `TWIN_REBASE_NTGT_DECAY` — unset = ρ 0.9 (the default); `0` = off (the pre-IR6.2 behaviour, a sensitivity); any value in
+  (0, 1] = that ρ. `0.0` is NOT a switch: it reaches the (0, 1] assert and errors.
+- **Measured** (`research/irf_issues_workflow_2026-10-01/evidence/ir6`, `ir62`):
+  - on the evaluation's T0 history, unemployment RMSE at h1–h4 roughly halves (reporting only, never a landing criterion);
+  - IRFs move by ≤ 1.4 % of a cell;
+  - at the 2026Q2 launch the u-gap path is +0.13 / +0.55 / +1.27 pp at Q1 / Q4 / Q8, against +0.26 / +0.86 / +1.19 with the add-factor off.
+- **What it does not remove:**
+  - The host's momentum term (0.80 × the launch quarter's own employment growth) still moves the first quarter.
+  - The hump below is re-timed, not removed (the pattern R145 found, §1.-690). It stays a disclosed property (DISCLOSURES line 6).
+
 ## What the mode does NOT claim
 
 - **It is a backward mode.** The forward regimes (PF/MCE, HY) publish only *differences* from their own no-shock paths (R9-P): those

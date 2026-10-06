@@ -96,7 +96,7 @@ global M_ options_ oo_ %#ok<GVMIS,NUSED>
 cd(fullfile(root, 'model')); setenv('TWIN_RES_CARRY', '');
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 [init, innov0, exon, last, desc] = twin_baseline(Hl, struct('res_carry', S.res_carry, 'trend', logical(S.trend)));
-s0 = simul_backward_model(init, Hl, innov0); rs = (last+1):(last+Hl);
+s0 = twin_simul_bw(init, Hl, innov0); rs = (last+1):(last+Hl);
 pis = M_.params(strcmp(M_.param_names, 'au_pi_ss'));
 getR = @(s) @(v) s.(v)(last:(last+Hl)).data;          % launch quarter, then Hl projected quarters
 Zfc = zvars(getR(s0), pis, S.activity, xv);            % the forecast of record, no scenario
@@ -111,7 +111,7 @@ if ~fwd
         [s1, Xs, sinfo] = condition_path(init, Hl, innov0, exon, last, s0, SL, struct('beliefs', S.beliefs));
         Zsc = zvars(getR(s1), pis, S.activity, xv);
     end
-    simE = @(X, e) simul_backward_model(init, Hl, dseries(addc(X, cols, e), last+1, exon));
+    simE = @(X, e) twin_simul_bw(init, Hl, dseries(addc(X, cols, e), last+1, exon));
     zE = @(e) r0_eval(@(ee) simE(Xs, ee), getR, e, pis, S.activity, xv);
     armE = @() r0_eval(@(ee) simE(innov0.data, ee), getR, e1q, pis, S.activity, xv);
     Zr = zE(zeros(Hc, 1)); base_err = maxdiff(Zr, Zsc);

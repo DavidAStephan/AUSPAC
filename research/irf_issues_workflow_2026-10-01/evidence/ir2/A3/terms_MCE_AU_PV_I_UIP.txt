@@ -1,0 +1,9 @@
+# mon_100bp | MCE | model consumption_joint_mce (line 2373) | eq AU_PV_I_UIP
+#   AU_PV_I_UIP = 0.07999999999999996*(AU_I_GAP-(AU_I_US-AU_IBAR_US)-AU_PV_ANCHOR_UIP)+0.92*AU_PV_I_UIP(1)
+# deviation (s1 - s0) of each top-level term; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=1        h=2        h=4        h=8       h=12       h=16       h=20       h=24       h=30       h=40
++ 0.07999999999999996 * (AU_I_GAP - (AU_I_US - AU_IBAR_US) - AU_PV_AN...     +0.01990   +0.01878   +0.01762   +0.01515   +0.01076   +0.00785   +0.00614   +0.00512   +0.00415   +0.00277   +0.00098
++ 0.92 * AU_PV_I_UIP(1)                                                      +0.11837   +0.10988   +0.10182   +0.08733   +0.06547   +0.05076   +0.04022   +0.03103   +0.02268   +0.01202   +0.00025
+= sum of terms                                                               +0.13827   +0.12866   +0.11943   +0.10248   +0.07623   +0.05862   +0.04636   +0.03615   +0.02683   +0.01478   +0.00124
+LHS AU_PV_I_UIP                                                              +0.13827   +0.12866   +0.11943   +0.10248   +0.07623   +0.05862   +0.04636   +0.03615   +0.02683   +0.01478   +0.00124
+# identity residual max|LHS - sum| over h >= 0: shocked 5.551e-17, no-shock 2.776e-17  (1 h with NaN: a lag/lead beyond the dump)

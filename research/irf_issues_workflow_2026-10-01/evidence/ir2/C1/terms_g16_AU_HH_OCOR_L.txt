@@ -1,0 +1,11 @@
+# fisc_1pct_16q_ruleoff | R0 | model consumption_joint (line 2182) | eq AU_HH_OCOR_L
+#   AU_HH_OCOR_L = res_AU_HH_OCOR+au_consumption_tar_const+au_hh_ypot*log(AU_HH_YPOT(-1))+au_c_tg*log(1+au_tg_res*(AU_VN_M(-1)/exp((AU_P_C_L(-1)+AU_P_STAR_L(-1)+AU_PADJ_C(-1))/100)-au_tg_rp0*AU_Q_M(-1))/AU_HH_YPOT(-1))
+# deviation (s1 - s0) of each top-level term, x100; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=1        h=2        h=4        h=8       h=12       h=15       h=16       h=20
++ res_AU_HH_OCOR                                                             +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ au_consumption_tar_const                                                   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ au_hh_ypot * log(AU_HH_YPOT(-1))                                           +0.00000   -0.69971   -0.69597   -0.68573   -0.67694   -0.68080   -0.68416   -0.68485   -0.00684
++ au_c_tg * log(1 + au_tg_res * (AU_VN_M(-1) / exp((AU_P_C_L(-1) + AU...     +0.00000   +0.00095   -0.00198   -0.00814   -0.00713   -0.00259   +0.00150   +0.00285   +0.01316
+= sum of terms                                                               +0.00000   -0.69876   -0.69796   -0.69387   -0.68407   -0.68339   -0.68266   -0.68200   +0.00632
+LHS AU_HH_OCOR_L                                                             +0.00000   -0.69876   -0.69796   -0.69387   -0.68407   -0.68339   -0.68266   -0.68200   +0.00632
+# identity residual max|LHS - sum| over h >= 0: shocked 0.000e+00, no-shock 0.000e+00

@@ -1,0 +1,17 @@
+# oil_10pct_8q_ruleoff | R0 | model consumption_joint (line 2482) | eq AU_IH
+#   diff(log(AU_IH)) = pe_ih_o+au_ecm_pac_ih*(AU_IH_TARGET(-1)-log(AU_IH(-1)))+au_ih_pac_L1*diff(log(AU_IH(-1)))+diff(AU_IH_O(-1))*pac_ih_component1_pac_growth_neutrality_correction+pe_ih_hat*au_ih_hat_w+au_ih_ygap_sr*diff(AU_Y_GAP)+au_ih_pop*diff(AU_POP_L)+au_ih_dy*diff(log(AU_YER))+au_ih_ceg*AU_DLN_PH(-1)+res_AU_IH
+# deviation (s1 - s0) of each top-level term, x100; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=1        h=2        h=3        h=4        h=6        h=8       h=10       h=12
++ pe_ih_o                                                                    +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ au_ecm_pac_ih * (AU_IH_TARGET(-1) - log(AU_IH(-1)))                        +0.00000   +0.00000   +0.03237   -0.09705   -0.13211   -0.05329   +0.06937   +0.04473   +0.01090
++ au_ih_pac_L1 * diff(log(AU_IH(-1)))                                        +0.00000   +0.00000   +0.02475   +0.10445   +0.05311   -0.08298   -0.05455   +0.02485   +0.00954
++ diff(AU_IH_O(-1)) * pac_ih_component1_pac_growth_neutrality_correction     +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ pe_ih_hat * au_ih_hat_w                                                    +0.00000   +0.03958   +0.03638   +0.02960   +0.02291   +0.01102   +0.00306   -0.00670   -0.01061
++ au_ih_ygap_sr * diff(AU_Y_GAP)                                             +0.00000   +0.00410   +0.00310   +0.00134   -0.00036   -0.00199   -0.00023   +0.00023   -0.00034
++ au_ih_pop * diff(AU_POP_L)                                                 +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ au_ih_dy * diff(log(AU_YER))                                               +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ au_ih_ceg * AU_DLN_PH(-1)                                                  +0.00000   +0.00000   +0.08777   +0.05541   +0.01231   -0.03171   -0.02905   -0.02119   -0.01514
++ res_AU_IH                                                                  +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
+= sum of terms                                                               +0.00000   +0.04368   +0.18437   +0.09374   -0.04415   -0.15895   -0.01139   +0.04191   -0.00565
+LHS diff(log(AU_IH))                                                         +0.00000   +0.04368   +0.18437   +0.09374   -0.04415   -0.15895   -0.01139   +0.04191   -0.00565
+# identity residual max|LHS - sum| over h >= 0: shocked 6.223e-10, no-shock 2.764e-10

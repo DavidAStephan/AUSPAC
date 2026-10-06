@@ -1,0 +1,17 @@
+# prod_1pct_sustained_fxfix | HY | model consumption_joint_hyb (line 2421) | eq AU_PQ_NM
+#   diff(log(AU_PQ_NM)) = pe_pq_o+au_ecm_pac_pq*(AU_PQ_TARGET(-1)-log(AU_PQ_NM(-1)))+au_pq_pac_L1*diff(log(AU_PQ_NM(-1)))+diff(AU_PQ_O(-1))*pac_pq_component1_pac_growth_neutrality_correction+pe_pq_hat*au_pq_hat_tw+AU_PIW_GAP*au_pq_ulc_sr/100+au_pq_rer*AU_RER_PQ_GAP(-1)+AU_YHAT_NM_DEM*au_pq_ygap_sr+au_pq_uck_sr*diff(AU_RKB_GAP)+res_AU_PQ_NM
+# deviation (s1 - s0) of each top-level term, x400; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=1        h=2        h=3        h=4        h=5        h=6        h=8
++ pe_pq_o                                                                    +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ au_ecm_pac_pq * (AU_PQ_TARGET(-1) - log(AU_PQ_NM(-1)))                     +0.00000   +0.38630   +0.07485   +0.51019   +0.43257   +0.23751   +0.07138   -0.09093
++ au_pq_pac_L1 * diff(log(AU_PQ_NM(-1)))                                          nan   -0.45526   -0.05718   -0.01257   +0.14458   +0.18756   +0.15590   +0.05122
++ diff(AU_PQ_O(-1)) * pac_pq_component1_pac_growth_neutrality_correction          nan   +0.00000   +0.00000  -4.12e-15  +8.25e-15   +0.00000  -4.13e-15  +4.12e-15
++ pe_pq_hat * au_pq_hat_tw                                                   +0.00000   -0.17927   +0.03548   +0.04770   +0.03395   +0.02207   +0.01444   +0.00379
++ AU_PIW_GAP * au_pq_ulc_sr / 100                                            -1.11329   +0.57463   +0.27320   +0.11373   +0.04525   +0.01672   -0.00096   -0.02254
++ au_pq_rer * AU_RER_PQ_GAP(-1)                                              +0.00000   +0.01004   +0.01036   +0.00967   +0.00557   +0.00091   -0.00261   -0.00530
++ AU_YHAT_NM_DEM * au_pq_ygap_sr                                             -0.38084   -0.52404   -0.37772   -0.19237   -0.04380   +0.04938   +0.09566   +0.12319
++ au_pq_uck_sr * diff(AU_RKB_GAP)                                            -0.00492   -0.00067   -0.00039   -0.00028   -0.00054   -0.00082   -0.00089   -0.00036
++ res_AU_PQ_NM                                                               +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
+= sum of terms                                                                    nan   -0.18826   -0.04140   +0.47608   +0.61759   +0.51334   +0.33291   +0.05909
+LHS diff(log(AU_PQ_NM))                                                      -1.49905   -0.18826   -0.04140   +0.47608   +0.61759   +0.51334   +0.33291   +0.05909
+# identity residual max|LHS - sum| over h >= 0: shocked 1.654e-15, no-shock 1.617e-15  (1 h with NaN: a lag/lead beyond the dump)

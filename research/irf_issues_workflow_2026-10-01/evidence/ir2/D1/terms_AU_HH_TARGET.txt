@@ -1,0 +1,21 @@
+# oil_10pct_8q_ruleoff | R0 | model consumption_joint (line 2191) | eq AU_HH_TARGET
+#   AU_HH_TARGET = AU_HH_OCOR_L+au_c_tw_tau*AU_TAU_PAYG_GAP+AU_PV_YH+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+beta_cl*AU_WT_H_REAL_GAP(-1)-beta_cl*AU_YH_INC_AGG(-1)+AU_TR_H_REAL_GAP(-1)*beta_ct-beta_ct*AU_TR_H_FISC(-1)-AU_YH_INC_AGG(-1)*beta_ct+beta_cp*AU_PROP_H_REAL_GAP(-1)-AU_YH_INC_AGG(-1)*beta_cp+au_c_w*AU_WEALTH_GAP(-1)-AU_YH_INC_AGG(-1)*au_c_w
+# deviation (s1 - s0) of each top-level term, x100; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=1        h=2        h=4        h=8       h=12
++ AU_HH_OCOR_L                                                               +0.00000   -0.00115   -0.00223   -0.00258   -0.00141   +0.00097
++ au_c_tw_tau * AU_TAU_PAYG_GAP                                              +0.00000   +0.00000   -0.00022   -0.00102   -0.00178   -0.00191
++ AU_PV_YH                                                                   +0.00000   +0.00000   +0.00016   +0.00119   +0.00231   +0.00176
++ AU_I_GAP * au_c_tw_i_live                                                  +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ AU_PI_GAP * au_c_tw_pi_live                                                +0.22229   +0.06816   +0.01983   +0.00287   -0.02764   -0.02727
++ beta_cl * AU_WT_H_REAL_GAP(-1)                                             +0.00000   -0.01506   -0.02422   -0.03212   -0.03944   -0.02830
+- beta_cl * AU_YH_INC_AGG(-1)                                                +0.00000   +0.01310   +0.01828   +0.02303   +0.03655   +0.02724
++ AU_TR_H_REAL_GAP(-1) * beta_ct                                             +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
+- beta_ct * AU_TR_H_FISC(-1)                                                 +0.00000   +0.00000   +0.00000   +0.00000   -0.00000   +0.00000
+- AU_YH_INC_AGG(-1) * beta_ct                                                +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ beta_cp * AU_PROP_H_REAL_GAP(-1)                                           +0.00000   -0.00275   +0.00005   +0.00228   -0.00966   -0.00824
+- AU_YH_INC_AGG(-1) * beta_cp                                                +0.00000   +0.00239   +0.00334   +0.00420   +0.00667   +0.00497
++ au_c_w * AU_WEALTH_GAP(-1)                                                 +0.00000   +0.00000   +0.00000   +0.00512   +0.01217   +0.00780
+- AU_YH_INC_AGG(-1) * au_c_w                                                 +0.00000   +0.00304   +0.00425   +0.00535   +0.00849   +0.00633
+= sum of terms                                                               +0.22229   +0.06772   +0.01922   +0.00832   -0.01373   -0.01664
+LHS AU_HH_TARGET                                                             +0.22229   +0.06772   +0.01922   +0.00832   -0.01373   -0.01664
+# identity residual max|LHS - sum| over h >= 0: shocked 0.000e+00, no-shock 0.000e+00

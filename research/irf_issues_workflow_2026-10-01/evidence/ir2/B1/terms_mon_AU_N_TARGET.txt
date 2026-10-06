@@ -1,0 +1,9 @@
+# mon_100bp | R0 | model consumption_joint (line 2536) | eq AU_N_TARGET
+#   AU_N_TARGET = AU_N_O+au_n_hat_w*AU_N_HAT
+# deviation (s1 - s0) of each top-level term, x100; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=4        h=8       h=12       h=16       h=20       h=24
++ AU_N_O                                                                     +0.00000   +0.01716   +0.03003   +0.03173   +0.02660   +0.02020   +0.01622
++ au_n_hat_w * AU_N_HAT                                                      +0.00000   -0.09667   -0.31626   -0.31830   -0.13974   +0.04196   +0.11008
+= sum of terms                                                               +0.00000   -0.07951   -0.28624   -0.28657   -0.11315   +0.06215   +0.12630
+LHS AU_N_TARGET                                                              +0.00000   -0.07951   -0.28624   -0.28657   -0.11315   +0.06215   +0.12630
+# identity residual max|LHS - sum| over h >= 0: shocked 0.000e+00, no-shock 0.000e+00

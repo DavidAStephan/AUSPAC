@@ -1,0 +1,9 @@
+# mon_100bp_ant20 | MCE | model consumption_joint_mce (line 2301) | eq AU_IB_NM_TARGET
+#   AU_IB_NM_TARGET = AU_IB_NM_O+AU_RKB_GAP(-1)*sigma_nm_w
+# deviation (s1 - s0) of each top-level term, x100; h = quarters after impact (0 = impact)
+term                                                                              h=0        h=4        h=8       h=12       h=15       h=17       h=18       h=19       h=20       h=22       h=25
++ AU_IB_NM_O                                                                 +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000   +0.00000
++ AU_RKB_GAP(-1) * sigma_nm_w                                                +0.00000   -1.39733   -1.54455   -1.66990   -1.74775   -1.79422   -1.81634   -1.83793   -1.85920   -1.69297   -1.42790
+= sum of terms                                                               +0.00000   -1.39733   -1.54455   -1.66990   -1.74775   -1.79422   -1.81634   -1.83793   -1.85920   -1.69297   -1.42790
+LHS AU_IB_NM_TARGET                                                          +0.00000   -1.39733   -1.54455   -1.66990   -1.74775   -1.79422   -1.81634   -1.83793   -1.85920   -1.69297   -1.42790
+# identity residual max|LHS - sum| over h >= 0: shocked 8.882e-16, no-shock 8.882e-16

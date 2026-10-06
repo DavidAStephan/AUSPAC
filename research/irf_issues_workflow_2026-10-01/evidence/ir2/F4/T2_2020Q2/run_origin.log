@@ -1,0 +1,35 @@
+run_origin T2 2020Q2 | 2026-10-06 10:13:47 | clone /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/49c33e8e-aae9-4c12-adc2-a0fc06cc194f/scratchpad/f4_clones/T2_2020Q2/AUSPAC
+== pilot (TWIN_DATA_END=2020Q2)
+NOTE pilot aborted in step 9-10 (log line 7672), after the gate
+PILOT: ABORTED
+Error using assert
+twin_baseline: AU_REST_DEM terminal level must be positive to grow
+geometrically
+
+Error in twin_baseline (line 935)
+        assert(isfinite(lvl) && lvl > 0, 'twin_baseline: AU_REST_DEM terminal level must be positive to grow geometrically');
+6:twin_cut: manual_data_quarterly.csv                      TWIN_DATA_END=2020Q2 keeps 110 of 134 rows
+7:twin_cut: mining_investment_quarterly_cvm.csv            TWIN_DATA_END=2020Q2 keeps 132 of 156 rows
+8:twin_cut: model_data_quarterly.csv                       TWIN_DATA_END=2020Q2 keeps 294 of 319 rows
+9:twin_cut: dwelling_data_quarterly.csv                    TWIN_DATA_END=2020Q2 keeps 244 of 268 rows
+10:twin_cut: au_domestic_deflators_q.csv                    TWIN_DATA_END=2020Q2 keeps 244 of 268 rows
+16:twin_cut: wdr_observable_q.csv                           TWIN_DATA_END=2020Q2 keeps 118 of 142 rows
+17:twin_cut: labour_macro_series.csv                        TWIN_DATA_END=2020Q2 keeps 244 of 268 rows
+46:twin_cut: abs_bop_goods_exports_cvm_2026q2.csv           TWIN_DATA_END=2020Q2 keeps 1464 of 1608 rows
+47:twin_cut: sector_va_panel.csv                            TWIN_DATA_END=2020Q2 keeps 244 of 268 rows
+65:twin_cut: abs_labour_account_emp_by_division_q.csv       TWIN_DATA_END=2020Q2 keeps 624 of 768 rows
+1154:supply ROW NL4-E3: launch shares at 2020Q2: c=0.479321 ibt=0.127519 ih=0.054286 gc=0.223798 gi=0.040741 x=0.264165 m=0.184933 ibm=0.029355; market-slice signed sum 0.875743 (production 0.884580)
+1155:supply ROW NL4-E3 CONTROL C-E3: (i) law_B==dbase.AU_YHAT_NM to 6.939e-18 (<=1e-12); (ii) arm L max|law_A-law_B|=4.540488e-03 (>= bar 1.469823e-04); (iii) K-ID 0.000e+00 (<1e-15)
+1158:twin_cut: sector_va_panel.csv                            TWIN_DATA_END=2020Q2 keeps 244 of 268 rows
+1322:ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 6.939e-18; arm L max|law_A-law_B|=4.540488e-03 (bar 1.469823e-04); K-ID 0.000e+00
+5177:twin_cut: au_mortgage_rate_q.csv                         TWIN_DATA_END=2020Q2 keeps 110 of 128 rows
+5734:twin_cut: house_price_spliced_ext.csv                    TWIN_DATA_END=2020Q2 keeps 244 of 268 rows
+7007:twin_cut: sector_va_panel.csv                            TWIN_DATA_END=2020Q2 keeps 244 of 268 rows
+7034:twin_cut: sector_va_panel.csv                            TWIN_DATA_END=2020Q2 keeps 244 of 268 rows
+7428:twin_cut: sector_va_panel.csv                            TWIN_DATA_END=2020Q2 keeps 244 of 268 rows
+7450:twin_cut_guard: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/49c33e8e-aae9-4c12-adc2-a0fc06cc194f/scratchpad/f4_clones/T2_2020Q2/AUSPAC/dd_twin/data/dbase.mat -- 127 series, last dated quarter 2020Q2, nothing after TWIN_DATA_END=2020Q2 : PASS
+7451:twin_cut_guard: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/49c33e8e-aae9-4c12-adc2-a0fc06cc194f/scratchpad/f4_clones/T2_2020Q2/AUSPAC/dd_twin/data/dbase_updated.mat -- 497 series, last dated quarter 2020Q2, nothing after TWIN_DATA_END=2020Q2 : PASS
+pilot: gate ALL PASS lines 0, gate mtime 1791242078 | WALL1 pilot gate not ALL PASS or not fresh (mtime 1791242078, start 1791242029)
+FAILED: WALL1 pilot gate not ALL PASS or not fresh (mtime 1791242078, start 1791242029)
+main tree untouched (witness mtimes unchanged)
+elapsed 53 s

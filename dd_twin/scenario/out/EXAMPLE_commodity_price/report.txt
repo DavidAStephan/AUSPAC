@@ -1,43 +1,43 @@
 SCENARIO EXAMPLE_commodity_price: WALLS PASS
-run 2026-09-30 12:36:41 | model sha1 3ccc44b8f67598b087c466f3abcf4408c64c9b5b | consumption_joint.mod md5 099270b294392e7483626bb5024109bc | calibration md5 099270b294392e7483626bb5024109bc (FRESH) | class table 2026-09-30 11:24:40
+run 2026-10-06 19:30:54 | model sha1 3ccc44b8f67598b087c466f3abcf4408c64c9b5b | consumption_joint.mod md5 099270b294392e7483626bb5024109bc | calibration md5 099270b294392e7483626bb5024109bc (FRESH) | class table 2026-10-06 18:14:01
 spec dd_twin/scenario/specs/EXAMPLE_commodity_price.json sha256 bf6e3f40f6103a42e63c3e4955cec14c8c8e1169ea148c2a2fcbcb04d12127f1
 baseline (twin_baseline, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | launch 2026Q2 | H 40 | beliefs partnered
 leg 1: AU_PCOM_L via res_AU_PCOM (delta) window Q1-Q8 path [0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1] | hit 0.00e+00 | partner none
-WALLS: S2 1 | S3 1 | S4 1 | C-EQ 1 (0.00e+00) | solves 16
+WALLS: S2 1 | S3 1 | S4 1 | C-EQ 1 (0.00e+00) | solves 18
 
 DEVIATIONS from the baseline (class-table units)          Q1       Q2       Q4       Q8      Q12      Q20      Q40   | peak (argmax |.|)
-  gdp_pct                           +0.0163  +0.0849  +0.2921  +0.4499  +0.5181  +0.5097  +0.4579   |   +0.5189 @Q13
-  consumption_pct                   +0.0004  +0.0480  +0.3376  +0.7857  +1.1171  +1.2130  +1.0574   |   +1.2214 @Q18
-  business_investment_pct           +0.1862  +0.7361  +1.1073  +1.4944  +1.1835  +0.1732  -0.8288   |   +1.4944 @Q8
-  dwelling_investment_pct           +0.0034  +0.0552  +0.3857  +0.0475  -0.0121  -0.1238  -0.1389   |   +0.4095 @Q5
+  gdp_pct                           +0.0163  +0.0849  +0.2923  +0.4506  +0.5187  +0.5096  +0.4579   |   +0.5195 @Q13
+  consumption_pct                   +0.0004  +0.0480  +0.3380  +0.7874  +1.1187  +1.2140  +1.0575   |   +1.2227 @Q18
+  business_investment_pct           +0.1862  +0.7362  +1.1078  +1.4972  +1.1855  +0.1723  -0.8289   |   +1.4972 @Q8
+  dwelling_investment_pct           +0.0034  +0.0552  +0.3857  +0.0478  -0.0121  -0.1243  -0.1389   |   +0.4096 @Q5
   govt_consumption_pct              +0.0000  +0.0000  +0.0002  +0.0030  +0.0092  +0.0251  +0.0342   |   +0.0375 @Q33
   govt_investment_pct               +0.0000  +0.0000  +0.0009  +0.0101  +0.0318  +0.0763  +0.0190   |   +0.0799 @Q23
-  exports_pct                       -0.0144  -0.0676  -0.0188  -0.1814  -0.2068  +0.1066  +0.4850   |   +0.4887 @Q37
-  imports_pct                       +0.0352  +0.1635  +0.3909  +0.6868  +0.8355  +0.7444  +0.4358   |   +0.8418 @Q13
-  unemployment_rate_pp              -0.0060  -0.0260  -0.0772  -0.1731  -0.2480  -0.1478  -0.1590   |   -0.2480 @Q12
-  unemployment_gap_pp               -0.0060  -0.0260  -0.0772  -0.1731  -0.2480  -0.1478  -0.1590   |   -0.2480 @Q12
-  cpi_inflation_qtr_pp              +0.1755  +0.0986  +0.0609  +0.0478  +0.0094  -0.0074  -0.0019   |   +0.1755 @Q1
-  cpi_inflation_yy_pp               +0.1755  +0.2741  +0.4034  +0.2128  +0.0798  -0.0268  -0.0049   |   +0.4034 @Q4
-  policy_rate_ann_pp                +0.0000  +0.0273  +0.0563  +0.1193  +0.1971  +0.2674  +0.3086   |   +0.3086 @Q40
-  policy_rate_qtr_pp                +0.0000  +0.0068  +0.0141  +0.0298  +0.0493  +0.0668  +0.0772   |   +0.0772 @Q40
-  real_exchange_rate_pct            -0.1245  -0.3136  -0.6510  -1.0841  -1.2525  -1.0388  -0.4585   |   -1.2525 @Q12
-  nominal_gdp_pct                   +1.3413  +1.5446  +2.1346  +3.0765  +3.3747  +3.4629  +3.4826   |   +3.4966 @Q34
-  nfa_gdp_pp                        +0.3835  +0.5873  +1.2075  +2.8900  +4.2439  +5.1528  +4.0953   |   +5.1528 @Q20
-  govt_debt_gap_pp                  +0.0128  +0.0171  +0.0291  +0.0505  +0.0608  +0.0588  +0.0508   |   +0.0620 @Q14
-  trade_balance_gap_pp_gdp          +1.2656  +1.1219  +1.2599  +1.3411  +0.9395  +0.3421  +0.0351   |   +1.3411 @Q8
-  hours_per_worker_gap_pct          +0.0000  +0.0077  +0.1215  +0.4170  +0.5385  +0.5519  +0.5689   |   +0.5819 @Q33
-  participation_gap_pct             +0.0000  +0.0009  +0.0116  +0.0610  +0.1368  +0.1718  +0.1579   |   +0.1771 @Q17
-  employment_pct                    +0.0062  +0.0277  +0.0870  +0.2133  +0.3284  +0.2397  +0.2450   |   +0.3284 @Q12
-  output_gap_pp                     +0.0155  +0.0808  +0.2785  +0.4122  +0.4610  +0.4439  +0.4482   |   +0.4666 @Q30
+  exports_pct                       -0.0144  -0.0676  -0.0188  -0.1814  -0.2069  +0.1064  +0.4850   |   +0.4887 @Q37
+  imports_pct                       +0.0352  +0.1635  +0.3912  +0.6879  +0.8366  +0.7450  +0.4359   |   +0.8430 @Q13
+  unemployment_rate_pp              -0.0060  -0.0260  -0.0775  -0.1732  -0.2485  -0.1477  -0.1590   |   -0.2485 @Q12
+  unemployment_gap_pp               -0.0060  -0.0260  -0.0775  -0.1732  -0.2485  -0.1477  -0.1590   |   -0.2485 @Q12
+  cpi_inflation_qtr_pp              +0.1755  +0.0986  +0.0609  +0.0478  +0.0094  -0.0075  -0.0019   |   +0.1755 @Q1
+  cpi_inflation_yy_pp               +0.1755  +0.2741  +0.4034  +0.2130  +0.0799  -0.0270  -0.0048   |   +0.4034 @Q4
+  policy_rate_ann_pp                +0.0000  +0.0273  +0.0563  +0.1195  +0.1974  +0.2677  +0.3087   |   +0.3087 @Q40
+  policy_rate_qtr_pp                +0.0000  +0.0068  +0.0141  +0.0299  +0.0493  +0.0669  +0.0772   |   +0.0772 @Q40
+  real_exchange_rate_pct            -0.1245  -0.3136  -0.6510  -1.0839  -1.2525  -1.0392  -0.4587   |   -1.2525 @Q12
+  nominal_gdp_pct                   +1.3413  +1.5444  +2.1346  +3.0783  +3.3759  +3.4640  +3.4828   |   +3.4970 @Q34
+  nfa_gdp_pp                        +0.3835  +0.5872  +1.2070  +2.8911  +4.2465  +5.1560  +4.0974   |   +5.1560 @Q20
+  govt_debt_gap_pp                  +0.0128  +0.0171  +0.0291  +0.0505  +0.0608  +0.0589  +0.0507   |   +0.0621 @Q14
+  trade_balance_gap_pp_gdp          +1.2656  +1.1218  +1.2596  +1.3418  +0.9397  +0.3421  +0.0351   |   +1.3418 @Q8
+  hours_per_worker_gap_pct          +0.0000  +0.0077  +0.1215  +0.4176  +0.5393  +0.5521  +0.5689   |   +0.5819 @Q33
+  participation_gap_pct             +0.0000  +0.0009  +0.0116  +0.0612  +0.1370  +0.1719  +0.1579   |   +0.1774 @Q17
+  employment_pct                    +0.0062  +0.0277  +0.0871  +0.2136  +0.3290  +0.2397  +0.2451   |   +0.3290 @Q12
+  output_gap_pp                     +0.0155  +0.0808  +0.2786  +0.4130  +0.4616  +0.4439  +0.4482   |   +0.4666 @Q30
 
 BANDS: DIAGNOSTIC -- NOT GATE EVIDENCE (R136). 60 draws per method, seed 20260928.
   residual pool: 17 columns, 109 quarters (1996Q4..launch, 2020-21 excluded), demeaned; largest s.d.: res_AU_S_GAP 4.203, res_AU_I10Y 0.3456, res_AU_IG 0.1525, res_AU_IB_M 0.09718, res_AU_I_GAP 0.08705
   residual: 60 of 60 draws solved (0 refused)
   calibration: 1-q-ahead GDP growth 16-84 half-width 4.77 pp ann vs history's s.d. of q/q growth 4.04 pp ann (last 108 q of the initial conditions)
-  residual @Q8: baseline GDP growth 2.22 [-2.29, 7.03] %ann, u-gap 0.94 [-2.29, 3.89] pp; deviation GDP 0.469 [0.365, 0.560], u-gap -0.183 [-0.218, -0.147]
+  residual @Q8: baseline GDP growth 2.16 [-2.34, 6.96] %ann, u-gap 1.02 [-2.20, 3.97] pp; deviation GDP 0.469 [0.365, 0.561], u-gap -0.183 [-0.218, -0.148]
   parameter fan draws: au_ih_pac_L1 0.5665 (s.e. 0.1256); au_n_pac_L1 0.7980 (s.e. 0.2463); au_n_dy 0.2314 (s.e. 0.1123); au_taylor_rho 0.9525 (s.e. 0.0163); au_taylor_pi_r 0.0380 (s.e. 0.0135); au_w_pac_L1 0.5260 (s.e. 0.0806)
   parameter: 60 of 60 draws solved (0 refused)
-  parameter @Q8: baseline GDP growth 2.57 [2.50, 2.64] %ann, u-gap 1.21 [1.00, 1.41] pp; deviation GDP 0.452 [0.442, 0.458], u-gap -0.169 [-0.192, -0.153]
+  parameter @Q8: baseline GDP growth 2.52 [2.44, 2.59] %ann, u-gap 1.32 [1.08, 1.47] pp; deviation GDP 0.453 [0.442, 0.458], u-gap -0.169 [-0.192, -0.153]
 
 DISCLOSURES (dd_twin/scenario/DISCLOSURES.txt; each line is removed only by the landing that closes it)
 1. Unemployment over-responds to demand shocks, read unemployment paths as an upper bound: per 1 % of GDP of government spending the peak is about -0.49 pp in R0 (MCE -0.31, HY -0.44; class -0.44..-0.19), about half of it public-sector hiring (line 15); the market employment host's short-run leg on market GVA growth is 0.23 (t 2.06, estimated excluding 2020Q1-2021Q4, R153; on the full sample it was 0.48, carried by the pandemic quarters); per +100 bp the peak is about +0.29 pp in R0 (MCE +0.13, HY +0.36; class +0.11..+0.22), larger than before row LB1 because the host's lag is now 0.79 (§1.-683, §1.-688, §1.-707, §1.-708, §1.-710).
@@ -45,7 +45,7 @@ DISCLOSURES (dd_twin/scenario/DISCLOSURES.txt; each line is removed only by the 
 3. The price host's demand leg is CALIBRATED to FR-BDF (0.09 on the aggregate gap); the AU estimate is not identified. It restores the class sign of the fiscal CPI response (+0.22 pp) and deepens the monetary disinflation (-0.17 pp y/y per 100 bp, inside the RBA band); an exchange-rate shock's CPI response is now 0.07 pp past the class band (-0.87 against -0.80) (§1.-673, §1.-685).
 4. Terms of trade: household income counts the residents' trading gain, so a permanent commodity gain raises consumption (peak about +0.60 %); the oil-into-food CPI leg is removed (R140), so ToT CPI y/y is +0.11 against class +0.01..+0.10; the anchor's foreign-owned mining slice still over-subtracts (F-DH5a: re-weighting it moves the model's launch point -- the steady-state demand scalar shifts 0.32 pp -- so R139 is closed and the over-subtraction is a standing property), and the permanent output-gap trace is about +0.25 % at Q200; read the long-run ToT gap as an upper bound (§1.-674, §1.-682, §1.-691, §1.-694, §1.-700).
 5. Nominal ratios drift in the baseline: the government deflator runs about 0.09 pp/q above target (Baumol, kept by ruling R110), so debt and NFA ratios drift over long horizons (§1.-638).
-6. The no-shock projection carries a launch u-gap swing (L169A, the June-quarter 2026 vintage with rows UC1 and LB1: about +0.26 pp at launch rising to +1.19 pp at Q8; +0.18 -> +1.09 pp @Q9 after UC1, +0.03 -> +0.87 pp @Q9 on L167A) from the employment host's launch distance; every decaying carry tried (target at 0.806 and 0.913, host residual at 0.806) made the swing larger, so by R145's rule it is a disclosed property; scenarios publish deviations from the no-shock path, so the swing does not enter them (§1.-670, §1.-690, §1.-700, §1.-706, §1.-710).
+6. The no-shock projection carries a launch u-gap swing (record model, 2026Q2 launch, IR6.2 default: about +0.13 pp at Q1, +0.55 at Q4, +1.27 at Q8; with the employment launch add-factor off, TWIN_REBASE_NTGT_DECAY=0, +0.26 -> +1.19 pp). Since IR6.2 (R184, R186) the employment target starts at its launch level, so the early quarters no longer close the host's launch distance, but the host's momentum term still carries the launch quarter's own employment growth (0.80x) and the Q8 peak is slightly higher -- the re-timing R145 found for every decaying carry; it stays a disclosed property; scenarios publish deviations from the no-shock path, so the swing does not enter them (§1.-690, §1.-710, §1.-728, §1.-729).
 7. Permanent world-demand and commodity-price shocks leave small permanent output and unemployment gaps (the N4.1 class, R108) (§1.-516, §1.-637).
 8. Beliefs are partnered on the policy rate and the exchange rate only; other drivers leave the insulated belief VAR to its own laws (§1.-671).
 9. Forward-regime scenarios (regime MCE or HY) are paths ANNOUNCED AT LAUNCH AND FULLY CREDIBLE (perfect foresight), reported only as deviations from that regime's own no-shock path, never as levels and without bands (R9-P, §1.-314); the MCE and HY no-shock paths use different baseline calibration pairs (ref and default), and a sequence of unannounced surprises is not available (§1.-697).
