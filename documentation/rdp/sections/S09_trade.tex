@@ -187,8 +187,7 @@ from the shipment margin. The supply-side half of that identity is the mining in
 position (Section~\ref{sec:supply}); the demand-side half is the crowd-out above: the
 mining-content-weighted absorption object $a^{\secm}_t$ (I-O raw-basis contents of the
 domestic final-demand legs) displaces resource shipments one-for-one in mining-VA terms
-($\chi_{xdd}=1$, the PEER-B closure \citealp{peerB2024} moved to the shipment margin,
-with the PEER-A partial crowd-out as the estimated comparator). The displacement is
+($\chi_{xdd}=1$, a residual-exports closure applied at the shipment margin). The displacement is
 short-run only: the export level error-corrects back to the capacity-anchored target
 (eq.~\ref{eq:x_target}), so capacity determines exports in the long run while absorption flexes
 shipments within the adjustment horizon. On aggregate ABS trade-volume data the crowd-out
@@ -337,7 +336,7 @@ $\beta_m = 1.50$ on an HP-detrended demand target, intended to capture rising im
 HP-detrended target destroyed the cointegration: free OLS on the HP-gap returned an income
 elasticity of $\approx 0$, with the speed $b^{ne}_0$ collapsing to near-zero. The live model
 imposes the unit theory elasticity against the genuine I(1) demand index and estimates the dynamics
-against it. MARTIN \citep{cusbert2018martin} and PEER-A \citep{peerA2020} capture rising
+against it. MARTIN \citep{cusbert2018martin} captures rising
 import openness with a deterministic trend, which violates balanced growth; we rely instead on the
 I(1) demand index to carry the secular trend endogenously.
 
@@ -437,8 +436,7 @@ target's income base, ensuring that national income and GDP diverge by the corre
 predominantly foreign-owned mining sector.
 
 The second leg is the debt-dynamics feedback: a better net foreign position earns interest, so
-the outflow falls. It is the AUSPAC counterpart of PEER-A's D19/D21 interest-payment identities,
-PEER-B's $YDEZ_{xy} = VDEZ_{xy,t-1}\,rde_{xy}$ income flows, and ECB-MC's equations~(64)--(65), in
+the outflow falls. It is the AUSPAC counterpart of ECB-MC's equations~(64)--(65), in
 which foreign assets earn the foreign long rate and foreign liabilities pay the domestic one.
 Its scale is estimated, not assumed. Regressing net interest income on foreign debt against the
 product of the ten-year yield and the net foreign debt stock (ABS 5302 Table~16, 1993Q1--2026Q1)
@@ -447,8 +445,8 @@ $R^2 = 0.70$); the estimate is stable across subsamples ($0.483$ ex-COVID, $0.50
 half). The coefficient is a half rather than unity because the concept is \emph{net}: gross
 foreign assets earn interest back, and a large share of the liabilities is short-dated or hedged.
 It is applied to the whole NIIP rather than to a debt slice because Australia's NIIP is
-$94$~per~cent net debt ($-47.0$ against $-49.8$~per~cent of annual GDP) and, as PEER-A's D37 makes
-explicit, the marginal financing instrument is debt.
+$94$~per~cent net debt ($-47.0$ against $-49.8$~per~cent of annual GDP) and the marginal
+financing instrument is debt.
 
 Two features of the Australian external position discipline this block, and both are measured on
 ABS 5302 Table~1 over 1988Q3--2026Q1 in per cent of annual GDP. First, the current account
@@ -460,8 +458,7 @@ of equation~\eqref{eq:inc_out} are specified differently on purpose. Net interes
 with the debt stock, as above; equity income does \emph{not} scale with the net foreign equity
 stock, and a regression of one on the other returns a perversely signed coefficient
 ($t = -3.18$, $R^2 = 0.07$). The dividend leg is therefore written off mining profitability rather
-than off a stock and a yield --- which is also how PEER-A writes its D17, driving remitted profits
-off the realised return on capital.
+than off a stock and a yield, driving remitted profits off the realised return on capital.
 
 The FEER anchor $\overline{nfa}_t$ is model-consistent: it follows the same recursion the NIIP
 law follows under the permanent foreign-dividend outflow, so a permanent terms-of-trade shift
@@ -495,8 +492,7 @@ $\theta_{nfa}$ one thing is now known and it is negative: the stock error correc
 counterpart in the data. An AR(1) fitted to Australian NIIP/GDP over 1988Q3--2026Q1 returns
 $\rho = 1.008$ (standard error $0.015$), so a unit root is not rejected and the point estimate
 lies above one. Nor does it have a counterpart in the peer models: ECB-MC's equation~(62) is a
-pure accumulation, $N\!F\!A_t - N\!F\!A_{t-1} = TB_t + REST_t$; peer AU models's D38 accumulate
-flows into stocks without correction; and FR-BDF's stabilisation rules act on net \emph{lending}
+pure accumulation, $N\!F\!A_t - N\!F\!A_{t-1} = TB_t + REST_t$; and FR-BDF's stabilisation rules act on net \emph{lending}
 ratios rather than on the stock, and are explicitly non-aggressive. $\theta_{nfa}$ is what keeps
 $nfa\_gdp$ stationary and Blanchard--Kahn safe under the forward jumpers and so cannot simply be
 removed, but the $1/\theta_{nfa} = 20$ level gain it hands the FEER stabiliser should be read as
@@ -926,17 +922,17 @@ AUSPAC's deeper point is that terms-of-trade \emph{cycles} have modest real effe
 channel --- the Dutch-disease RER trend $\trend{s} = -\theta_{rer,com}\,\trend{pcom}$ --- that
 carries it, as a permanent real-exchange-rate appreciation rather than a permanent output gain.
 
-The structural levers of PEER-B \citep{peerB2024} and PEER-A \citep{peerA2020} were
-benchmarked on Australian data (\texttt{results\_mining\_structural\_tests.txt}). Rate-sensitive
-mining investment (PEER-B's Tobin's-q form) is rejected: mining capex is insensitive to both the
-policy rate and the real long rate ($t = -0.76$). The resource-export relative-price elasticity
-(PEER-B's constant-elasticity-of-transformation supply) is not warranted: Australian resource
+Three structural commodity levers were benchmarked on Australian data
+(\texttt{results\_mining\_structural\_tests.txt}). Rate-sensitive mining investment (a
+Tobin's-q form) is rejected: mining capex is insensitive to both the policy rate and the real
+long rate ($t = -0.76$). The resource-export relative-price elasticity (a
+constant-elasticity-of-transformation supply) is not warranted: Australian resource
 volumes are price-taker and capacity-bound, with insufficient TWI history to identify the leg.
-The PEER-A treatment of decreasing returns --- CES capital share below one plus capital-augmenting
-efficiency, without an explicit fixed-factor state --- is adopted: the mining capital elasticity
-is $\kappa^{QK}_{\secm} = 0.51$ (calibrated; bracketed by the PEER-B reproducible-capital anchor
+Decreasing returns --- CES capital share below one plus capital-augmenting efficiency, without
+an explicit fixed-factor state --- are adopted: the mining capital elasticity
+is $\kappa^{QK}_{\secm} = 0.51$ (calibrated; bracketed by a reproducible-capital anchor
 and by a levels regression, both as documented in Section~\ref{sec:supply}). The verdict is
-that the peer AU models structural commodity levers are largely not supported on Australian data,
+that these structural commodity levers are largely not supported on Australian data,
 so the modest commodity IRF is the honest data-grounded magnitude rather than a tuning choice.
 
 %% =========================================================================

@@ -73,10 +73,9 @@ change.  It is not costless for long projections.  Over a ten-year forecast hori
 re-weighting of the scale Australia experienced across the mining boom would appear in
 AUSPAC as persistent sector-level residuals rather than as share drift, and any
 projection at that horizon inherits the shares of the end of the estimation sample.
-Users should read long-horizon industry detail accordingly.  Two reference models do
-allow the drift---PEER-B partial-adjusts its industry employment shares toward actuals each
-quarter, and FR-BDF carries a slowly-moving filtered market-employment share
-(\citealt{lemoine2019frbdf}, eq.~43)---and neither imposes the exact-$g_y$ aggregate
+Users should read long-horizon industry detail accordingly.  FR-BDF does allow the
+drift, carrying a slowly-moving filtered market-employment share
+(\citealt{lemoine2019frbdf}, eq.~43), but it does not impose the exact-$g_y$ aggregate
 restriction that AUSPAC enforces mechanically.  If share drift is ever wanted here, it
 belongs in the reporting-only division satellite and not in the $\Sigma = 1$ structural
 weights, on which the growth-neutrality gate depends.
@@ -297,8 +296,7 @@ The WACC is a fixed-weight blend of equity, A-rated loan and BBB bond costs.
 \paragraph{The non-mining business investment PAC.}
 
 The PAC investment law error-corrects toward the CES target with a forward PAC term,
-an output-gap accelerator, and the PEER-A Tobin-Q capital-stock accelerator
-\citep{peerA2020}:
+an output-gap accelerator, and a Tobin-Q capital-stock accelerator:
 \begin{align}
 \Delta\ln I^B_{\secnm,t}
   &= b^0_{ib}\bigl(\hat{ib}_{t-1} - \ln I^{B,cyc}_{\secnm,t-1}\bigr)
@@ -352,8 +350,8 @@ The long-run productivity level in \eqref{eq:tfp} is driven by a second shock as
 its own: a global-productivity composite $\varepsilon^{gprod}$ that moves market-sector
 labour efficiency and world demand simultaneously, with the non-market sector riding its
 share (Appendix~\ref{app:equations}).  This shock is an AUSPAC innovation and is disclosed
-as one: it has no counterpart in the published shock menu of any of the four reference
-models---FR-BDF, ECB-BASE, ECB-MC, or PEER-B---each of which carries domestic technology and
+as one: it has no counterpart in the published shock menu of any of the three reference
+models---FR-BDF, ECB-BASE, or ECB-MC---each of which carries domestic technology and
 foreign demand as separate disturbances.  The composite exists because
 Australia is small and open: a productivity improvement in the world economy is not an
 Australian technology event and a world-demand event in sequence, but one event, and
@@ -543,8 +541,8 @@ commodity cycles.
 \label{sec:supply_dw}
 % ---------------------------------------------------------------------------
 
-Ownership of dwellings is a single quasi-industry producing imputed rent through an
-PEER-A Production-of-Rent capacity ratchet \citep{peerA2020}.
+Ownership of dwellings is a single quasi-industry producing imputed rent through a
+Production-of-Rent capacity ratchet.
 Dwelling-services capacity has a $\kappa_{qh} \approx 1$ elasticity to the actual
 dwelling capital stock plus a $(1-\kappa_{qh})$ housing-land leg that grows with
 effective labour supply:
@@ -571,10 +569,9 @@ where $\ln pot\_trend_t$ is the shared balanced-growth-path trend intercept accu
 at drift $g_y$, read by every sector's trending level-production function so they all
 share a single BGP intercept rather than each re-declaring the drift.
 
-The calibrated $\kappa_{qh} = 0.95$ (Table~\ref{tab:satellite_params}) validates the
-PEER-A Production-of-Rent capital elasticity $\approx 1$; the land leg follows PEER-B's
-design in which the supply of housing land grows with working-age population and
-efficiency, so dwellings VA scales 1:1 under a uniform productivity, population or
+The calibrated $\kappa_{qh} = 0.95$ (Table~\ref{tab:satellite_params}) keeps the
+Production-of-Rent capital elasticity close to unity; in the land leg the supply of
+housing land grows with working-age population and efficiency, so dwellings VA scales 1:1 under a uniform productivity, population or
 NAIRU gain.
 
 Realised dwelling VA adds a near-acyclical utilisation gap,
@@ -598,7 +595,7 @@ cyclical content to the monetary gap.
 
 \paragraph{Agriculture (farm) quasi-industry.}
 
-Agriculture is carved from the non-mining-market slice as a thin PEER-A-style
+Agriculture is carved from the non-mining-market slice as a thin
 quasi-industry, at VA weight $w^{QN}_\secag = 0.0213$.
 Farm potential trends at the full effective-labour-supply rate, and realised farm VA
 adds an acyclical weather gap:
@@ -621,8 +618,8 @@ adds an acyclical weather gap:
 \ln Q^\secag_t = \ln Q^N_{\secag,t} + \hat{y}^{\secag,gap}_t,
 \label{eq:yag_gap}
 \end{equation}
-with $\rho_{ag} = 0.6766$ ($t = 11.0$; Table~\ref{tab:satellite_params}) capturing the
-PEER-A GRAIN distributed-lag rainfall persistence.
+with $\rho_{ag} = 0.6766$ ($t = 11.0$; Table~\ref{tab:satellite_params}) capturing
+distributed-lag rainfall persistence.
 The weather gap carries no output, rate or commodity-price loading, so a drought or
 bumper harvest moves farm VA at the 0.0213 GVA weight without contaminating the
 cyclical monetary gap.
@@ -642,7 +639,7 @@ output volatility (farm-gap std $= 8.13$).
 \paragraph{The demand-determined non-market sector.}
 
 The non-market public-services branch (health, education and government) is a
-demand-determined HUC industry in the PEER-A tradition \citep{peerA2020},
+demand-determined human-use-cost (HUC) industry,
 cloning the live market machinery.
 Its supply norm (potential) is a pure cost-anchored capacity reading public capital at
 the cost-share elasticity $\kappa_{qk,g} = 0.1079$ plus an aggregate-potential drag:
@@ -816,12 +813,12 @@ AU DSGEs, and we read this as a feature of Australian commodity transmission rat
 a modelling error.
 
 Three Australian commodity levers were tested against the data.
-Rate-sensitive mining investment (an PEER-B-style Tobin's-Q on the real long rate) is
+Rate-sensitive mining investment (a Tobin's-Q on the real long rate) is
 \emph{rejected} ($\sigma_{ibm} = 0$; long-rate $t = -0.76$).
-A resource-export relative-price and real exchange rate elasticity of the kind in PEER-B's
+A resource-export relative-price and real exchange rate elasticity of the kind in a
 CET export supply is \emph{not warranted}: Australian resource volumes are price-takers
 and capacity-bound.
-Decreasing returns to mining capital---the PEER-A approach---is \emph{adopted}
+Decreasing returns to mining capital is \emph{adopted}
 ($\kappa^{QK}_\secm = 0.51 < 1$ plus the labour-supply leg).
 The modest commodity IRF is the data-grounded magnitude that survives these tests.
 

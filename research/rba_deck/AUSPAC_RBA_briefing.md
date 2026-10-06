@@ -97,9 +97,9 @@ Selected by a single compile-time switch; the *same* `.mod` file solves under al
 | Block | VA weight | What makes it distinctive |
 |---|---:|---|
 | **Non-mining market** (ex-agriculture) | **0.583** | The *only* block carrying the full FR-BDF engine: CES + factor-demand FOC + PAC core |
-| **Non-market / public** | **0.185** | Demand-determined (PEER-A HUC style); near-acyclical |
+| **Non-market / public** | **0.185** | Demand-determined (human-use-cost style); near-acyclical |
 | **Mining** | **0.118** | Thin, rate-insensitive *supply* chain; forward-PAC capex on a commodity cash-flow target |
-| **Dwellings** | **0.093** | PEER-A "Production-of-Rent"; capital elasticity $\kappa_{qh}\approx 1$ |
+| **Dwellings** | **0.093** | "Production-of-Rent" capacity; capital elasticity $\kappa_{qh}\approx 1$ |
 | **Agriculture** | **0.021** | AR(1) weather gap; no output/rate/price loading |
 
 Weights are **calibrated** from the ABS input-output tables (5209.0, cross-checked against 5206.0 industry GVA); $\;\Sigma\,w=1$.
@@ -245,6 +245,6 @@ $$s^{\text{gap}}_t = \rho_s\,s^{\text{gap}}_{t-1} - \alpha^{uip}_s\,pv^{uip}_t +
 
 - **Working paper:** *AU-PAC: A Semi-Structural Macroeconomic Model for Australia* (this project) — full equation set, parameter tables, and identification diagnostics (Appendices A–H).
 - **Lineage:** Lemoine et al. (2019), *FR-BDF*, Banque de France WP 736 · Dubois et al. (2026), WP 1044 · ECB-BASE (Angelini et al.) · ECB-MC.
-- **Australian comparators:** RBA MARTIN; Treasury PEER-B; PEER-A.
+- **Australian comparator:** RBA MARTIN.
 
 *Questions & discussion welcome.*

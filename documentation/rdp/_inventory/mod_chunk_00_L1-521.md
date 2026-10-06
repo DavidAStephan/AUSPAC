@@ -282,8 +282,8 @@ Declared in the `var` block, lines 60–326. Total: **234 endogenous variables**
 
 | Symbol | Description (verbatim comment) |
 |---|---|
-| `vstar_gap` | PEER-A: EQUILIBRIUM vacancy-rate gap (v* consistent with u=u*); SS=0 |
-| `q_gap` | PEER-A: vacancy-FILLING-rate gap = −xi_match*theta_gap (falls with tightness); SS=0 |
+| `vstar_gap` | EQUILIBRIUM vacancy-rate gap (v* consistent with u=u*); SS=0 |
+| `q_gap` | vacancy-FILLING-rate gap = −xi_match*theta_gap (falls with tightness); SS=0 |
 
 **Total declared variables in L60–326:** 237 (230 unconditional + 5 BEVERIDGE≥1 + 2 BEVERIDGE=2; all active under production default `BEVERIDGE=2`).
 
@@ -452,7 +452,7 @@ Declared in the `parameters` block beginning at line 327; the declaration contin
 | Symbol | Purpose |
 |---|---|
 | `delta_h` | Dwellings depreciation rate |
-| `kappa_qh` | Dwellings production-of-rent elasticity (≈0.95, validates PEER-A) |
+| `kappa_qh` | Dwellings production-of-rent elasticity (≈0.95) |
 | `rho_pdw` | Dwellings price AR coefficient |
 | `phi_w_pdw` | Dwellings price: wage passthrough |
 | `w_cpi_rent` | CPI rent weight |

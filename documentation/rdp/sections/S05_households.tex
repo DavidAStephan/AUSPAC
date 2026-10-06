@@ -265,7 +265,7 @@ wage Phillips curve and the employment block reach household \emph{prices} and t
 unemployment gap but never household \emph{income}.  The regressor is
 \emph{wages plus transfers} in every reference model --- FR-BDF's
 $\Delta\log[(W_{H}+TG_{H})/P^{VAT}_{C}] - \Delta\tilde{y}$, ECB-BASE's and ECB-MC's
-$\theta\,\Delta(yh^{L}+yh^{T})$, PEER-B's growth rate of total real household income
+$\theta\,\Delta(yh^{L}+yh^{T})$
 \citep{dubois2026frbdf,angelini2019ecbbase} --- never wages alone.
 [\textsc{superseded}: the leg carried the wage bill only when it was introduced, and
 its loading was then a disclosed conservative calibration owed to the next estimation
@@ -317,7 +317,7 @@ The level-gap legs $b_{HtM}$, $b_{HtM,tr}$ and $b_{HtM,pr}$ are all set to zero.
 Three reasons converge.  (i)~\emph{Form}: a level gap inside a growth equation implies
 a long-run level effect of $b_{HtM}/b^{c}_{0} = 1.60$ times the gap, sitting outside the
 target the error correction is supposed to define; no reference model does this, since
-FR-BDF, ECB-BASE, ECB-MC and PEER-B all use growth forms with no long-run level content.
+FR-BDF, ECB-BASE and ECB-MC all use growth forms with no long-run level content.
 (ii)~\emph{Double carry}: once the rule-of-thumb growth leg $\alpha_{c,wb}$ was added,
 the equation held both forms of the same channel at $0.32 + 0.18$, against a family
 liquidity-constrained share of $0.10$--$0.36$; FR-BDF \emph{replaced} its proxy with
@@ -521,8 +521,7 @@ less an adaptive capital gain --- rather than through the bare real \emph{policy
 Every reference puts a user cost in this target and none uses the policy rate: ECB-BASE
 and ECB-MC use $uc^H = \alpha^{uc,H} + \delta^H + r^{NFC} - E\Delta rp^H$ on the
 \emph{corporate} lending rate (residential investment is modelled from the firm's side),
-FR-BDF uses the household lending rate, PEER-B the ten-year bond with a yield-curve slope
-term, and PEER-A a short/long mix with the mortgage rate inside its affordability term.
+and FR-BDF uses the household lending rate.
 [\textsc{superseded}: through the 2026-08-08 vintage the rate channel was
 $a_{ih,i}\tilde{\imath}/100 + a_{ih,\pi}\tilde{\pi}^{au}/100$ with the real-rate
 restriction $a_{ih,i} = -a_{ih,\pi} = -0.3132$, and both $a_{ih,u}$ and $a_{ih,uc}$ were
@@ -539,8 +538,7 @@ seven to nine times larger, which remains a disclosed divergence.
 
 The \emph{scarcity} leg $a_{ih,hd}\,hd^{gap}$ is new.  The dwellings-per-capita gap
 drove house prices hard ($\alpha_{ph,hd} = 0.855$) but reached supply nowhere: a housing
-shortage raised prices and touched construction only second-hand.  PEER-A wires its
-dwelling-demand shifter directly into investment and into the trend.  For an economy
+shortage raised prices and touched construction only second-hand.  For an economy
 whose housing debate is precisely the responsiveness of supply to shortage, a supply
 block that cannot see the shortage is the wrong shape.  The elasticity is imposed at
 unity on the same construction as $a_{ih,y}$ and for the same reason --- a one per cent
@@ -647,7 +645,7 @@ The dwellings quasi-industry (Production-of-Rent) and the house-price law are su
 inputs to the model rather than principal behavioural equations.  Dwelling-services
 capacity ratchets one-for-one off the dwelling capital stock (elasticity
 $\kappa_{qh} = 0.95$, $t = 6.7$; `results\_dwelling\_supply.txt'), validating the
-PEER-A ``Production of Rent'' architecture \citep{peerA2020}.  The house-price
+``Production of Rent'' architecture.  The house-price
 error-correction speed $\lambda_{ph} = 0.184$ ($t = -4.29$, $N = 113$) establishes
 that prices revert to the fundamentals trend even on a sample where the Engle--Granger
 long-run income and rate loadings are not separately identified; population pressure
@@ -739,11 +737,9 @@ three-year effect.  Matching the sustained estimate would require $a_{to,stamp}
 \approx 3.8$--$4.3$.  The direction of any future revision is therefore up, not down,
 and the calibration understates rather than overstates the lock-in.
 Real ownership-transfer costs --- roughly 1.8 per cent of GDP, or approximately
-one-third of dwelling investment --- ride on dwelling investment via the PEER-A
+one-third of dwelling investment --- ride on dwelling investment via the
 template $iotc = \xi_{iotc}\,\ln I^H$ with $\xi_{iotc} = 0.32$, calibrated to
-ABS 5206.0 (series A2304099V/A2304098T) \citep{peerA2020}.  PEER-A is the only
-reference model that carves ownership-transfer costs from gross dwelling investment;
-the AUSPAC treatment follows this precedent directly.
+ABS 5206.0 (series A2304099V/A2304098T).
 
 \subsubsection{Leverage, debt-service ratio, and net-equity wealth}
 
@@ -837,8 +833,7 @@ fwstock^{gap}_t = (1-\theta_{fw})\,fwstock^{gap}_{t-1}
 \label{eq:fwstock}
 \end{equation}
 %
-which is ECB-MC's $NFW_t = (Y_t - C_t - IH_t) + NFW_{t-1}REV_t$ in gap space, and which
-PEER-B carries as the exact identity $YHSZ = ygdiz - conz - dhuz$.  The carry
+which is ECB-MC's $NFW_t = (Y_t - C_t - IH_t) + NFW_{t-1}REV_t$ in gap space.  The carry
 $1-\theta_{fw} = 0.95$ makes the stock's persistence an \emph{implication} of
 accumulation, and $s_{fw} = 0.0625$ is the structural flow-to-stock rate --- the inverse
 of a household financial-wealth-to-quarterly-GDP ratio of about sixteen --- so a saving
@@ -847,8 +842,7 @@ $\alpha_{fw,y}$ and $\alpha_{fw,i} = -0.675$ ($t = -2.56$, ABS 5232.0 series A83
 remain as disclosed revaluation proxies: financial wealth falls with the policy rate
 through equity and bond revaluation, which is the wealth channel of monetary policy
 operating through the financial leg of \eqref{eq:wealth}.  AUSPAC has no endogenous
-equity price (PEER-A endogenises the All Ordinaries from sectoral Tobin's $Q$; out of
-scope here), so that proxy is the disclosed gap in the construction.
+equity price (out of scope here), so that proxy is the disclosed gap in the construction.
 [\textsc{superseded}: through the 2026-08-08 vintage $fwstock^{gap}$ was a free AR(1)
 with persistence $\rho_{fw} = 0.802$ ($t = 13.7$) and a saving-inflow weight
 $\omega_{sav} = 0.10$, so a sustained saving boom barely reached wealth and the stock's
@@ -909,8 +903,8 @@ and the two consumption-facing channels --- the DSR cash-flow loading ($t = -0.3
 and the housing-wealth MPC --- are weak or weakly identified, so the GDP feedbacks
 are deliberately small.  What is firmly estimated is the dwelling capacity elasticity,
 the house-price error-correction, the housing-investment ECM, the rent pass-through,
-the DSR long-run slope, and the mortgage-rate cash-rate anchor.  Among the reference
-models, PEER-A is the closest comparator; no reference model carries mortgage turnover
+the DSR long-run slope, and the mortgage-rate cash-rate anchor.  No reference
+model carries mortgage turnover
 or a stamp-duty wealth-liquidity channel, so the turnover-unified
 $\{$OTC, leverage, DSR$\}$ block is best-in-class for AU policy analysis but
 correspondingly the least-anchored part of the model.

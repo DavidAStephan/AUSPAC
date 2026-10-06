@@ -375,7 +375,7 @@
 | `f_gap` | `f_gap` | Job-finding-rate gap | gap | BEVERIDGE≥1 |
 | `u_hat_bev` | `u_hat_bev` | Unemployed count log-deviation | gap | BEVERIDGE≥1 |
 | `u_meas_bev` | `u_meas_bev` | Unemployment level (pp, floored at 0) | percent | BEVERIDGE≥1 |
-| `vstar_gap` | `vstar_gap` | Equilibrium vacancy-rate gap (PEER-A buffer-stock) | gap | BEVERIDGE=2 |
+| `vstar_gap` | `vstar_gap` | Equilibrium vacancy-rate gap (buffer-stock) | gap | BEVERIDGE=2 |
 | `q_gap` | `q_gap` | Vacancy-filling-rate gap | gap | BEVERIDGE=2 |
 
 ---

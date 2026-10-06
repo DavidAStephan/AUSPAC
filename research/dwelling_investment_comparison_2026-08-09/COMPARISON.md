@@ -199,7 +199,7 @@ fast EC divides them down).
 `hd_gap` (dwellings per capita) drives house prices hard — `alpha_ph_hd = 0.8547`, described in
 the `.mod` as *"the only adopted hd leg"* — but it does **not** enter `ih_hat` or the short-run
 investment equation. A housing shortage therefore raises prices, and reaches construction only
-second-hand through `b_ph_ih = 0.0778`. PEER-A wires dwelling demand `qdemd` **directly** into
+second-hand through `b_ph_ih = 0.0778`. PEER-A wires dwelling demand `qdemd` **directly** into [superseded]
 investment (`a11dw`) *and* into the trend `grdw`. This is the most economically consequential
 structural asymmetry found: in an economy where the policy debate is supply responsiveness to
 shortage, AUSPAC's supply does not see the shortage.

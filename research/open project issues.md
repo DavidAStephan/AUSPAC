@@ -489,6 +489,43 @@ for the claim's CONSEQUENCE, not just for its wording.**
 
 ### 1.-685 ✅⭐⭐⭐ 2026-09-28: [dd-form production] ✅ **DP7.1 — THE SCORING BATTERY L165A (DP3 + DP5 on joint blob 44b24ff0677f): NO KILL. DP3 (§1.-682) AND DP5 (§1.-683) STAND LANDED; THIS IS THE NEW RECORD. D3 PASS with 2 REGAINED (eps_tot_perm/dwelling R0 and HY), 11 standing; D2 18/20/17 (MCE −3, edge crossings adjudicated before the battery); the 2×-edge list clears eps_tot_perm/CPI in all three regimes; every pre-registered prediction held.** `dd_twin/L165A.done`; prereg `research/dd_form_deployment_decisions_2026-09-28/PREREG_DP7.md` (37cec775, the class-table pre-run as its predictions). Every D-row read. **D0 OPEN:** LR1/LR2/LR4 PASS in every regime; LR3 R0 5 / MCE 12 / HY 14 = 31 standing, each at its pinned value (e.g. R96 family LR3/eps_pibar_au/R0/AU_IG −0.0126, pinned −0.0126), **no new failure**; R75 converging 80 rows disclosed; LD1 (permanent ToT, Q200) R0 Y-gap +0.249 / u −0.114 / rate +0.262 (unchanged from L164A); N4.1 world demand ≈ 0. **D1 PASS. D2′ PASS** (0 implausible). **D2** R0 18/40, MCE 20/40 (pinned 23), HY 17/40; 2×-edge 6 (pinned 9, NEW 0, cleared R0/MCE/HY eps_tot_perm CPI). **D3 PASS:** 174 tests, 163 agree, 11 standing (all ratcheted), regained R0/HY eps_tot_perm/dwelling_investment. **D4:** eps_i GDP R0 −0.5294, MCE −0.4335, HY −0.6267 (HY outside the bracket, disclosed); anticipation PASS. **D5 PASS** (PILOT, W2, W3a/b/c/e, E2/E3, tier 1 ×3); BGP coherence WALLS PASS; Parity 2/3 WALL FAILURE unchanged from L164A (standing). **Predictions checked:** the battery's class table equals the pre-run (0 differing lines outside the stamp); all four joints (base, PF, MCE, HY) carry au_food_omega = 0 and the AU_Q_NM leg, so Check A is GREEN; one miss disclosed — PREREG_DP7 expected no dimension change, but the new leg's lag adds one auxiliary (483 endo / 74 aux). **Hand acts (the §1.-677 recipe), taken by the agent on the principal's 2026-09-27/28 instruction:** `check_three_regime.py --repin` and `check_lr_neutrality.py --repin` (31 open, 993 rows); README §6.2 business inv −1.6995 → −1.695, GDP −0.4352 → −0.4335, parity-1 91.84 → 91.19 % (Check U PASS); RDP dimensions 482/73 → 483/74 in S02, main.tex and H_record (Check I PASS, 48 claims); parity record re-frozen `--refreeze --register=§1.-685` (Check W PASS); regime table and the R89 estimates table regenerated (TT; RDP-H now shows au_n_dy 0.4793 t 4.51, au_n_pac_L1 0.5518 t 5.27); sector probe re-run (SEC PASS); twin model object exported (model_facts FRESH: 483 endo / 74 aux, 163 exo, 785 params, mod_sha1 44b24ff0677f); the three DH6 example scenarios re-run, each WALLS PASS (policy rate +100 bp × 4 q: GDP −0.60 % @Q8; commodity +10 % × 8 q: GDP +0.56 % @Q22, consumption +1.25 % @Q18; world demand +1 % × 8 q: GDP +0.08 % @Q5) (SCN PASS); `dd_twin/scenario/DISCLOSURES.txt` lines 1–4 and 6 rewritten from this record; text fixes: prices.m's au_food_omega report tag (PORTED → IMPOSED 0, RULED; ⚠ the generated prices_block_report.txt keeps the old text until the next pilot), pf_gates_twin.m:341 comment, coverage_map_pin.txt's '0.1171 PORTED' marked [superseded]. **Full sweep `research/dd_form_deployment_decisions_2026-09-28/evidence/dp7_final_guard_sweep.txt`: 26/26 PASS**; Check P PASS.
 ### 1.-691 ✅⭐⭐⭐ 2026-09-28: [dd-form production] ✅ **DP7b.1 — THE SCORING BATTERY L166A (DP1b on joint blob 5c887c9bd23f): NO KILL. θ_h = 0.3230 (R138, ESTIMATED) STANDS LANDED; THIS IS THE NEW RECORD. D3 PASS, 9 standing (from 11), 2 REGAINED (eps_s/unemployment R0 and HY); D2 18/21/19 (from 18/20/17); 2×-edge 5 (cleared R0 eps_g/business investment).** `dd_twin/L166A.done`; prereg `research/dd_form_deployment_decisions_2026-09-28/PREREG_DP7b.md` (bd80f278). Every D-row read. **D0 OPEN, no new failure:** LR1/LR2 PASS; LR4 PASS except the two R143 rows, DISCLOSED as family rows (HY eps_pibar_perm AU_K +0.0593, AU_KB_NM +0.1232 at T, as predicted); LR3 R0 9 / MCE 8 / HY 11 — 30 standing, seven HEALED (eps_g HY/MCE NFA and X; eps_pibar_au HY YER, MCE G/HH_COR/Q_NMK_L), and four R0 eps_pibar_au rows tipped into the R96 family and are disclosed under R96/R99 — each SMALLER at T than the record's LR_REF (AU_K −0.0314 vs −0.0350, AU_KB_NM −0.0669 vs −0.0691, AU_YSTAR_L −0.0107 vs −0.0119, K_over_YSTAR −0.0208 vs −0.0231): improved and turned non-monotone, the case R99 was written for. **D1 PASS. D2′ PASS. D3 PASS. D4** anticipation PASS (HY outside the bracket, disclosed). **D5 PASS**; Parity 2/3 WALL FAILURE unchanged (standing). **Predictions checked:** the class table equals the pre-run (0 differing lines); all four joints carry au_theta_h = 0.3230. **Hand acts (the §1.-685 recipe, on the principal's instruction):** `check_three_regime.py --repin`; `check_lr_neutrality.py --repin` (30 open, 993 rows; the R143 rows pinned OPEN, owner Phase N3, with LR_REF); README §6.2 business inv −1.695 → −1.7899, GDP −0.4335 → −0.4469, parity-1 91.19 → 91.42 % (Check U PASS); RDP S02 coherence economy 0.0001 → 0.0002, sector 0.0030 → 0.0031 (inside walls); dimensions unchanged (Check I PASS); parity record re-frozen `--register=§1.-691` (W PASS); regime table and R89 estimates table regenerated (TT, RDP-H PASS); sector probe (SEC PASS); twin model object exported (model_facts: au_theta_h 0.323 compiled; 483/74, 163, 785); the three DH6 examples re-run, WALLS PASS (policy rate: GDP −0.60 % @Q8; commodity: GDP +0.59 % @Q22, consumption +1.27 % @Q19; world demand: GDP +0.08 % @Q5) (SCN PASS); DISCLOSURES lines 1, 2, 4, 6 rewritten from this record. **Full sweep `research/dd_form_deployment_decisions_2026-09-28/evidence/dp7b_final_guard_sweep.txt`: 26/26 PASS**; Check P PASS.
+### 1.-732 ⚖⭐⭐⭐ 2026-10-07: [repo] ⚖ **UNFREEZE (TEXT ONLY): TWO AUSTRALIAN PEER MODELS' NAMES REMOVED FROM THE REPOSITORY AT THE PRINCIPAL's INSTRUCTION. NO EQUATION, PARAMETER, PIN VALUE OR SCORED NUMBER CHANGES.**
+
+**The instruction.** The principal asked (2026-10-07) that every mention of two Australian peer comparator models be stripped from
+`research/` and from the repository entirely, including git history. The principal chose three things (AskUserQuestion):
+- delete the files whose subject they are;
+- reword every other mention rule-based;
+- rewrite the history.
+
+**What changed `[stated]`:**
+- **Deleted:**
+  - a scoping note;
+  - a residual-exports research folder;
+  - a cross-check note in the industry/GDP(E) module;
+  - a NAIRU sub-study under the cross-model comparison;
+  - a session prompt;
+  - three memory notes (outside the repo).
+- **Reworded:** 567 tracked files outside the paper, by ordered rules:
+  - pair forms → "peer AU models";
+  - pairings with MARTIN → "MARTIN";
+  - single names → neutral labels PEER-A / PEER-B, with path and identifier tokens to match;
+  - base64 runs skipped.
+
+  The script stays outside the repository, because its patterns name the models.
+- **The RDP paper** was edited by hand (the comparisons removed, not labelled) and rebuilt.
+- **The briefing deck:** Markdown and HTML reworded, the PDF reprinted with Chrome, the PowerPoint regenerated with pandoc.
+- **`CLAUDE.md`'s comparator list** is shortened.
+
+**The UNFREEZE.** The frozen feature reference `archive/au_pac.mod` carries the names only in comments. They are reworded here (and in
+four `archive/` diagnostics, `aux/classify_param_status.py` and Check M's `target_convention_pin.txt` notes). Check FZ is re-pinned
+under this entry (`check_frozen_reference.py --repin 1.-732`). The ported copies (`dd_twin/ported/model_object.json`,
+`CURRENT_IRF_PINS.txt`) did not change.
+
+**What did not change.** In `dd_twin/`, only comments, printed strings, report text and one class-band NOTE changed (its band values
+are unchanged); the joint model's blob is unchanged. History records keep their content apart from the reworded names.
+
+**Nothing pushed until the history rewrite.**
+
 ### 1.-731 ✅⚖⭐⭐⭐ 2026-10-07: [dd-form production] ✅ **IR PROGRAMME CLOSED (IR10.1–IR10.4): EVERY FINDINGS ITEM IS FIXED, DISCLOSED OR GONE; NONE OPEN; THREE PARKED (§4 4.10, 4.11, 4.12). THE FINAL RECORD IS BLOB 3ccc44b8f675 WITH IR6.2's LAUNCH CONVENTION. DISCLOSURES GROWS TO 28 OWNED ITEMS; THE COMPARATOR OVERLAYS ARE RE-DRAWN ON THE FINAL RECORD; THE T0 FORECAST RE-CHECK HALVES UNEMPLOYMENT ERRORS AT h1–h4.** Classification `research/irf_issues_workflow_2026-10-01/evidence/ir10/final.md`.
 
 **IR10.1 (record battery and hand acts).**
@@ -8826,7 +8863,7 @@ model rather than trusted from disk.
   dynare/aux/check_appendix_tables.py` is cheap and MATLAB-free and belongs in §3's
   MATLAB-free trio.**
 
-- **Also fixed: the paper mis-attributed PEER-B for its entire life.** `refs.bib`'s `peerB2024`
+- **Also fixed: the paper mis-attributed PEER-B for its entire life.** `refs.bib`'s `rba2024peerb`
   read *author = {{Reserve Bank of Australia}}, title = {PEER-B: The RBA's Economy-wide Multi-sector
   Macroeconomic Model}, year = 2024*. **PEER-B is Treasury's** — *The Treasury Macroeconometric Model
   of Australia*, Treasury Paper 2021-09, Bullen, Conigrave, Elderfield, Karmel, Lucas, Murphy,

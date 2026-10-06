@@ -44,7 +44,7 @@ Model stamp: mod_sha1 8e5eca8c, head e675dac, REGIME=0; all values below from `m
 - **alpha_c_r=0** (closed, load-bearing) diverges from FR-BDF's live α1 rate term in the *target* — but AUSPAC keeps LR rate sensitivity via a_c_i in c_hat, so the channel exists in different clothing.
 - **beta_c=0.95** matches FR-BDF's risk-adjusted discount exactly; ECB-BASE's ≈0.93/q is the same Reifschneider logic.
 - **b_HtM=0.32** ≈ ECB-BASE's estimated θ "slightly above a third" and FRB/US's 0.5 calibration bracket — well-placed.
-- **DSR_gap + dep_inc_gap + endogenous leverage (to_gap→d2y_gap)**: none of the four references has an explicit debt-service-ratio cash-flow channel — AUSPAC is *ahead* here, appropriate for variable-rate AU mortgages (omega_lh=0.88 cash-rate share). ECB-MC routes the equivalent through net interest income; PEER-A has only affordability terms in housing.
+- **DSR_gap + dep_inc_gap + endogenous leverage (to_gap→d2y_gap)**: none of the four references has an explicit debt-service-ratio cash-flow channel — AUSPAC is *ahead* here, appropriate for variable-rate AU mortgages (omega_lh=0.88 cash-rate share). ECB-MC routes the equivalent through net interest income; PEER-A has only affordability terms in housing. [superseded]
 - **No durables split**: ECB-BASE also skips it (proxied by a lending spread); peer AU models's demand systems are out of scope for a gaps model.
 - **Gap-form income categories** instead of full sectoral accounting (PEER-B 16b:183): the all-gaps monolith is a documented deliberate choice.
 - Not re-opened: kappa_nfa=0, a_to_stamp=1.50, lambda_hyst=0, theta drains, HtM/DSR microdata pinning.

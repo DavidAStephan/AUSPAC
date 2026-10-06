@@ -146,7 +146,7 @@
 | `f_gap` | BEHAVIOURAL | $f^{gap}_t = \eta_{match}\,\theta^{gap}_t + \cdots$ [BEVERIDGE≥1] | Job-finding-rate gap |
 | `u_hat_bev` | IDENTITY | $u^{hat,bev}_t = u^{gap}_t / u_{ss}$ [BEVERIDGE≥1] | Unemployed count log-deviation |
 | `u_meas_bev` | IDENTITY | $u^{meas,bev}_t$ [BEVERIDGE≥1] | Unemployment level (pp, floored at 0) |
-| `vstar_gap` | TREND | $v^{*,gap}_t$ [BEVERIDGE=2] | Equilibrium vacancy-rate gap (PEER-A buffer-stock) |
+| `vstar_gap` | TREND | $v^{*,gap}_t$ [BEVERIDGE=2] | Equilibrium vacancy-rate gap (buffer-stock) |
 | `q_gap` | BEHAVIOURAL | $q^{gap}_t = -\xi_{match}\,\theta^{gap}_t$ [BEVERIDGE=2] | Vacancy-filling-rate gap |
 
 ---

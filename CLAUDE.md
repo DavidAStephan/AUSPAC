@@ -139,7 +139,7 @@ old §3 items 1–10 belong to the frozen reference and are listed in the last s
 - **Comparator bands are WARNINGS, not blockers** (ruled 2026-08-18). The empirical comparator
   bands — the RBA year-ended-CPI band `−0.10..−0.25 pp`, the AU event-study 10y band
   `+20..40 bp per +100 bp`, and any family-magnitude range quoted from FR-BDF / ECB-BASE /
-  ECB-(RE)BASE / peer AU models — exist to make you **double-check a result and disclose it**.
+  ECB-(RE)BASE — exist to make you **double-check a result and disclose it**.
   They do **not** stop an implementation, and a result outside one is not a defect by that fact
   alone. Landing outside a band obliges you to: re-verify the number, say plainly that it sits
   outside and by how much, and record why the model produces it. It does not oblige you to tune

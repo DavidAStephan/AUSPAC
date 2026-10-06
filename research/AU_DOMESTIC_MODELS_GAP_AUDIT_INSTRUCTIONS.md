@@ -31,7 +31,7 @@ The #1 failure mode is re-discovering already-closed gaps. Verify every candidat
 - **ToT income channel (Option A, 2026-06-23):** `prop_H_real_gap` loads the commodity windfall (`alpha_prop_com·(pcom_gap(-1)/100)`, =0.01) → household property income → consumption. (Small — AU foreign-ownership mute.)
 
 **Deliberately GATED (architecture/BK — flag scope + go-live prerequisites, NOT as oversights):**
-- **Live fiscal / government budget**: report-only. `kappa_debt=0.05` debt-rule scaffold exists, but no live debt accumulator → multiplier feedback (live debt = I(1) stock the gap model can't host). *This is the most likely genuine PEER-B gap — see §9 F1.*
+- **Live fiscal / government budget**: report-only. `kappa_debt=0.05` debt-rule scaffold exists, but no live debt accumulator → multiplier feedback (live debt = I(1) stock the gap model can't host). *This is the most likely genuine PEER-B gap — see §9 F1.* [superseded]
 - **Live current-account / NFA closure**: `kappa_nfa=0.00`; full machinery (`tb_gap`/`nfa_gdp`/`gni_gap`/`inc_out_gap`) built but report-only (I(2)-boundary).
 
 **Deliberately REJECTED on AU data (would be UNFAITHFUL to add — do NOT report as gaps):**
