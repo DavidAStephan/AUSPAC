@@ -50,11 +50,16 @@ REP=auspac/probes/lr_neutrality_report.txt
 #     (HY) (§1.-462). That row must add its arm via MINI_ARMS, and its prereg must say so.
 ARMS=${MINI_ARMS:-eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm}
 T=${MINI_T:-200}
+# ⚡ MINI_REGIMES (2026-10-07, auspac/BATTERY_TIERS.md tier T1a): R0 alone runs the four arms in about a minute, for the iteration
+#   loop of a row. The probe already downgrades its token when fewer than three regimes run (lr_probe.m REGSEL), so this cannot
+#   be mistaken for the three-regime mini, let alone for D0. The full mini (all three regimes) is still owed before any claim.
+REGS=${MINI_REGIMES:-R0,MCE,HY}; export LR_REGIMES="$REGS"
 
 {
 echo "=============================================================================="
 echo "MINI BATTERY '$L'  —  $(date '+%Y-%m-%d %H:%M:%S')"
 echo "  arms : $ARMS"
+echo "  regimes: $REGS   (fewer than three = tier T1a iteration check, NOT the mini)"
 echo "  T    : $T   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)"
 echo "  model: $(git --no-pager hash-object auspac/model/consumption_joint.mod | cut -c1-12) (git blob hash, as the probe stamps it)"
 echo "  swap : $(sysctl -n vm.swapusage)"

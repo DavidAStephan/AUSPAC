@@ -26,6 +26,18 @@ cd "$(dirname "$0")/.."
 #   L111A logged 35 sleep events in 3 h and woke only when someone looked at it -- its '2.5 h PF phase' was mostly SUSPENSION (solver time 24 min),
 #   and a Tier 2 run lost 43 min the same way. caffeinate -i holds an idle-sleep assertion for exactly as long as THIS script lives.
 caffeinate -i -w $$ &
+# ⚡ THE IDENTITY GATE (2026-10-07, lean-battery rule; auspac/BATTERY_TIERS.md §2; auspac/aux/battery_key.py). R97 says an identical
+#   model owes no battery, and IR4/IR6 each spent ~55 min on a byte-identical joint because nothing measured identity. The key hashes
+#   every input a leg consumes (joint .mod, .inc, block code, bridge, raw CSVs, baseline + calibration, solvers, instruments, bands).
+#   Equal key => refuse and name the battery to cite. BATTERY_FORCE=1 runs anyway (say why in the register). BATTERY_CHECK_ONLY=1 asks
+#   "is a battery owed?" and exits without running MATLAB.
+KEY=$(python3 auspac/aux/battery_key.py --key); PREV=$(python3 auspac/aux/battery_key.py --match)
+if [ -n "$PREV" ] && [ "${BATTERY_FORCE:-0}" != 1 ]; then
+  echo "NO BATTERY OWED (R97): identity key $KEY equals battery $PREV -- cite auspac/ledger/$PREV.done; BATTERY_FORCE=1 to run anyway"
+  exit 0
+fi
+echo "BATTERY KEY $KEY ($(python3 auspac/aux/battery_key.py --count) files)${PREV:+ -- FORCED re-run of $PREV}"
+[ "${BATTERY_CHECK_ONLY:-0}" = 1 ] && { echo "battery OWED (no recorded battery has this key); BATTERY_CHECK_ONLY=1 so not run"; exit 0; }
 rm -f auspac/ledger/$S.done
 $M -batch "run('auspac/run_pilot.m')"                    > auspac/${S}_pilot.log 2>&1
 $M -batch "run('auspac/probes/run_pf_battery.m')"        > auspac/${S}_pf.log 2>&1
@@ -79,6 +91,8 @@ $M -batch "run('auspac/probes/run_lr_probe.m')" > auspac/${S}_lr.log 2>&1
 zsh auspac/aux/run_guard_sweep.sh > auspac/${S}_guards.log 2>&1
 {
 echo "== $S TOKENS =="
+# ⚡ the identity key this battery ran on (auspac/aux/battery_key.py --match reads it; the manifest names what changed next time)
+echo "BATTERY KEY $(python3 auspac/aux/battery_key.py --write-manifest $S) ($(python3 auspac/aux/battery_key.py --count) files; auspac/aux/battery_key.py; manifest auspac/ledger/$S.keyfiles)"
 # ⭐⭐⭐ MTIME BESIDE EVERY TOKEN (2026-09-01, G10 PHASE 0; register §1.-245). TRAP 43 SAYS
 # "report mtimes are the only proof a gate ran", and until now this token block printed the
 # TOKEN and not the MTIME -- so a report that did NOT regenerate printed exactly like one that
